@@ -7126,8 +7126,12 @@ are limited to expected fields (checksum/timestamp) and documented.
   both, and `Engine.XBoxPlayerInput`'s 25 widened intervals include `121..127` and `122..127`, which swallow that
   class's own published block start at 123. `committed_any()` is used where the array's end fixes the offset;
   `committed_group()` stays what the chooser scans with.
-- **What is still open**: the wire encoding of the stored script tokens (the walker at `0x398e0`, an archive in load
-  mode), and the chooser's own start on the two `Core`-opening rows, which the record's group now overrules.
+- **The chooser and the record disagree on exactly one of the fifteen.** Seven of the eight export-half rows whose
+  record closes on an empty block already publish `defaults = 0`, so the census and the record agree;
+  `Engine.PlaylistParserBase` publishes 108, whose first tag is the package name `DT_VerticalSprite`, while the
+  record's group begins at 120 and its own end 127 opens one property (`SpecialChars`). A rule refusing a start whose
+  first tag is a package-level name would move 144 of the 544 straddled starts, so it is `class-defaults.py`'s next
+  instrument and **not in this PR**.
 - Tool (`tools/class-record-chain.py`: `committed_any`/`ref_kind`/`ref_object`/`wide_intervals`, `group_end_at`
   returning its reference, `store_head`'s forward-group witness on both halves, five columns and three `--check`
   cases) + `inventory/class_record_chain.csv` (2,204 rows, 2,204 closed, 68 columns) + `docs/NATIVE_VM.md` (*The

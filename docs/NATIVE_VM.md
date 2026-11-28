@@ -3827,6 +3827,14 @@ inside them would refuse a real one. So `committed_any()` is used where the arra
 Reads the packages and three committed artifacts; the class headers are the packages' own shipped script text, no
 boot, no Ghidra round, no property value decoded.
 
+**The chooser and the record disagree on one of the fifteen.** Seven of the eight export-half rows whose record closes
+on an empty block publish `defaults = 0` in `inventory/class_defaults_per_class.csv`, so the census and the record
+agree. `Engine.PlaylistParserBase` does not: the chooser publishes the start 108, the record's group begins at 120 and
+its own end 127 opens one property (`SpecialChars`), and the start 108 opens on `DT_VerticalSprite` -- a package name,
+which no class can declare -- plus `SpecialChars`, which is why its declared fraction is 0.5. Refusing a candidate
+whose first tag is a package-level name would move 144 of the 544 straddled starts, so that rule belongs to
+`class-defaults.py`'s instrument rather than this walk's; the record now names the row.
+
 ### The stored script is the executed script, with its references compact
 
 The record's fourth front field is an expanded size -- the record stores 0.777 to 0.857 of it -- and what expands was
