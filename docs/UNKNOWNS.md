@@ -3821,6 +3821,35 @@ widening on 62 of 62. Numbers: `docs/NATIVE_VM.md`, *The group's reference is wr
 class*; `inventory/class_record_chain.csv` (`group_ref`, `group_ref_kind`, `group_object`).
 
 
+**2026-11-28 (twenty-first): the chooser and the record are one witness on 1,955 starts, and four classes moved onto
+the record's own group end.** The twentieth note closed the script stream, so the record's field set was complete; what
+was left of the thread was the chooser's side of the join, and the record is now the instrument for it.
+`tools/class-defaults-chain-join.py` (`inventory/class_defaults_chain_join.csv`, 2,204 rows, no dump) joins the
+published `block_start` to the chain's `group_end`: the two walks share no grammar, so an agreement is a second
+witness. **1,955 of the 1,960 starts published on record-closed classes are exactly the group end** (0 one byte
+before, 0 one after, 0 two after -- the group end is not a target a scan lands on), **244 publish nothing** where the
+group's end is the defaults stream's `None` alone (the class ships no defaults: the withheld ledger's question
+answered), and **5 disagree**, each an early start on an empty-block record -- exactly the ledger's
+`type-contradiction` five (`Engine.ArmorPickup` by 166, `IpDrv.ClientBeaconReceiver` 17, `IpDrv.MasterServerClient`
+14, `GamePlay.SP_Timer` and `StargateMenus.MultiplayerMapFileList` 8). The record's end opens a one-tag block on 291
+rows and two or more tags on 4 (`GUI.MenuItemOverlay`, the two `StargateMenus` menu pages, `SelectTeamPage`).
+
+The chooser's own rule moved four classes onto that end. Its end-witness pass read `outermost(parses)`, and on three
+classes the *outer* committed parse is the invented one over the writer's group (`ZatGun_Weak` `82..92` over
+`87..96`; `ZatGun_JaffaCaptain`, `HighlightStaticMeshActor` likewise), so the group's end never reached the candidate
+set and the start was a parse of the record's own bytes (75, 93, 78). `Engine.PlaylistParserBase` adds the export half
+(reference 384, positive and inside `Engine`'s export table, refused by `committed_group` at scan scale). Both changes
+are gated on the **end** witness -- the parse's end opens a block the class declares that tiles the payload -- so the
+refusal set still keeps the import half (on `Engine.XBoxPlayerInput` the export half's intervals `121..127` and
+`122..127` swallow the real start at 123). Result: 75/93/78/108 -> 96/96/96/127, four one-tag blocks (`AmmoName`
+twice, `bStatic`, `SpecialChars`), 0 lost, 0 gained, `fully_declared` unchanged at 1,664; the renderer goes 1,982 ->
+**1,986** blocks (1,981 clean), the withheld ledger 342 -> 338 rows, `single-declared` 313 -> **317**, `empty-block`
+334 -> **331**. **What is still open** is the 4 zero-fraction starts that are not empty-block rows, and whether a
+one-tag block is complete for its class (no byte test decides it; the floor keeps withholding the verdict). Numbers:
+`docs/CLASS_DEFAULTS.md`, *The record's group end is the chooser's second witness on 1,955 starts* and
+`docs/NATIVE_VM.md`, the section of the same name; `inventory/class_defaults_chain_join.csv`,
+`inventory/class_defaults_per_class.csv`, `inventory/class_defaults_emit_classes.csv`.
+
 **2026-11-28 (twentieth): the stored encoding is the executed stream with its references compact, and the field is
 that widening on 62 of 62.** The nineteenth note left the wire encoding of the stored script tokens open, with the
 walker at `0x398e0` as the instrument. The two bodies were already on disk: `UStruct::Serialize` (`0x392b0`) keeps

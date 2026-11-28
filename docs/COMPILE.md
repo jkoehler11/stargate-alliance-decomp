@@ -24,12 +24,12 @@ Per class, four things a compiler would need:
 |---|---:|---|
 | `read` — a block whose every property the class declares | 955 | no |
 | `not-applicable` — no properties anywhere in its ancestry | 869 | no |
-| `ambiguous` — block found, not every property declared | 245 | yes |
-| `none` — declares properties, no block located | 250 | yes |
+| `ambiguous` — block found, not every property declared | 247 | yes |
+| `none` — declares properties, no block located | 248 | yes |
 
 | package | classes | ready | no block | ambiguous |
 |---|---:|---:|---:|---:|
-| `StargateContent` | 567 | 92.9% | 12 | 28 |
+| `StargateContent` | 567 | 92.9% | 10 | 30 |
 | `Engine` | 367 | 58.3% | 84 | 69 |
 | `StargateGame` | 306 | 74.5% | 43 | 35 |
 | `GamePlay` | 262 | 76.7% | 22 | 39 |
@@ -48,7 +48,7 @@ Per class, four things a compiler would need:
 | `Fire` | 7 | 0.0% | 7 | 0 |
 | `UPreview` | 4 | 75.0% | 0 | 1 |
 
-Blockers across the tree: no-defaults-block 250, defaults-ambiguous 245.
+Blockers across the tree: no-defaults-block 248, defaults-ambiguous 247.
 
 <!-- /generated -->
 

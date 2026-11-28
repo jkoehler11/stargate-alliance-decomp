@@ -1,5 +1,5 @@
 kind,package,class,payload,anchor,terminator,groups,tail_at_terminator,group_start,group_len,name_count,names,names_package,ref,ref_import,ref_in_range,own_package,latest_end,residue,ends,density,shape,verdict,classes,payload_bytes,anchored,found,package_names,own_ref,residue_bytes,window,long,long_found,long_residue,control_scanned,control_found,control_package_names,control_own_ref,group_limit
-census,,,,,,,,,,,,,,,,,,,,,,,334,61873,334,331,275,294,14,153,181,178,14,2200,1665,1429,1468,20000
+census,,,,,,,,,,,,,,,,,,,,,,,331,61568,331,331,275,294,0,153,178,178,0,2200,1665,1429,1468,20000
 class,AmbientCreatures,AmbientCreature,93,92,92,11,1,85,7,3,1;2;3,3,-7,1,1,1,92,0,8,0.086,packages,tail-at-terminator,,,,,,,,,,,,,,,,
 class,AmbientCreatures,HerdAnimal,1365,1364,1364,10,1,1357,7,3,1;2;3,3,-7,1,1,1,1364,0,8,0.0059,packages,tail-at-terminator,,,,,,,,,,,,,,,,
 class,Core,Locale,91,90,90,2,1,85,5,1,4,1,3,0,0,1,90,0,2,0.022,packages,tail-at-terminator,,,,,,,,,,,,,,,,
@@ -194,8 +194,6 @@ class,StargateContent,SuperSoldierVoicePack,108,107,107,8,1,87,20,4,13;18;17;12,
 class,StargateContent,TERWeaponAttachment,97,96,96,10,1,87,9,4,13;18;17;12,4,-6,1,1,1,96,0,8,0.0825,packages,tail-at-terminator,,,,,,,,,,,,,,,,
 class,StargateContent,TestScreenplay,96,95,95,9,1,88,7,3,13;17;12,3,-6,1,1,1,95,0,7,0.0729,packages,tail-at-terminator,,,,,,,,,,,,,,,,
 class,StargateContent,TokraVoicePack,108,107,107,8,1,87,20,4,13;18;17;12,4,-6,1,1,1,108,0,8,0.0741,packages,tail-at-terminator,,,,,,,,,,,,,,,,
-class,StargateContent,ZatGun_JaffaCaptain,102,101,101,8,0,,,,,,,,,,96,5,8,0.0784,,no-group,,,,,,,,,,,,,,,,
-class,StargateContent,ZatGun_Weak,102,101,101,9,0,,,,,,,,,,96,5,9,0.0882,,no-group,,,,,,,,,,,,,,,,
 class,StargateContent,ZatPulse_JaffaCaptain,97,96,96,8,1,87,9,4,13;18;17;12,4,-6,1,1,1,96,0,6,0.0619,packages,tail-at-terminator,,,,,,,,,,,,,,,,
 class,StargateContent,ZatPulse_Weak,97,96,96,8,1,87,9,4,13;18;17;12,4,-6,1,1,1,96,0,6,0.0619,packages,tail-at-terminator,,,,,,,,,,,,,,,,
 class,StargateGame,ACTION_ChangeBotWeapon,163,162,162,5,1,154,8,3,2;32;1,2,-7,1,1,1,162,0,4,0.0245,mixed,tail-at-terminator,,,,,,,,,,,,,,,,
@@ -220,7 +218,6 @@ class,StargateGame,DMMapList,103,102,102,4,1,89,13,3,2;6;1,3,-7,1,1,1,102,0,3,0.
 class,StargateGame,DMRoster,147,146,146,7,1,133,13,3,2;6;1,3,-7,1,1,1,146,0,6,0.0408,packages,tail-at-terminator,,,,,,,,,,,,,,,,
 class,StargateGame,DustStormVolume,257,256,256,8,1,249,7,3,2;6;1,3,-7,1,1,1,256,0,7,0.0272,packages,tail-at-terminator,,,,,,,,,,,,,,,,
 class,StargateGame,GameMenu,355,354,354,5,1,348,6,2,2;1,2,-7,1,1,1,354,0,5,0.0141,packages,tail-at-terminator,,,,,,,,,,,,,,,,
-class,StargateGame,HighlightStaticMeshActor,101,100,100,10,0,,,,,,,,,,96,4,8,0.0792,,no-group,,,,,,,,,,,,,,,,
 class,StargateGame,HoldSpot,97,96,96,7,1,88,8,4,2;32;6;1,3,-7,1,1,1,96,0,5,0.0515,mixed,tail-at-terminator,,,,,,,,,,,,,,,,
 class,StargateGame,IceSurface,97,96,96,8,1,88,8,3,2;6;1,3,-7,1,1,1,96,0,5,0.0515,packages,tail-at-terminator,,,,,,,,,,,,,,,,
 class,StargateGame,ItemMessagePlus,104,103,103,3,1,89,14,4,2;32;6;1,3,-7,1,1,1,103,0,3,0.0288,mixed,tail-at-terminator,,,,,,,,,,,,,,,,

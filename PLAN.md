@@ -6956,6 +6956,44 @@ are limited to expected fields (checksum/timestamp) and documented.
   tail's widths are named*) + `docs/UNKNOWNS.md` U17 + `make class-record-fields` + this note. Reads the packages
   and the committed prefix table; no boot, no value decoded.
 
+### Execution notes (2026-11-28, the record's group end is the chooser's second witness, and four classes move onto it)
+
+- **The join is the instrument the last note named, and it closes the ledger's question.** `tools/class-defaults-chain-join.py`
+  (`inventory/class_defaults_chain_join.csv`, 2,204 rows, no dump) joins the chooser's published `block_start` to the
+  chain's `group_end`. Two walks that share no grammar: **1,955 of the 1,960 starts published on record-closed classes
+  are exactly the group end**, **244 publish nothing** where the group's end is the defaults stream's `None` alone,
+  and **5 disagree** -- each an early start on an empty-block record, and each a row of the ledger's
+  `type-contradiction` five (`Engine.ArmorPickup` by 166, `IpDrv.ClientBeaconReceiver` 17, `IpDrv.MasterServerClient`
+  14, `GamePlay.SP_Timer` and `StargateMenus.MultiplayerMapFileList` 8). Controls: 0 starts one byte either side of the
+  group end and 0 two bytes past it.
+- **The withheld ledger's "component table or no defaults" question is answered by the record.** 244 classes publish
+  nothing and 249 of the closed records end on the empty block, so "this class ships no defaults" is the record's own
+  reading; a component table would have to sit between the group's end and the terminator, and the recordend census
+  closes 331 of 331 on the terminator with 0 residue. 192 of `class_defaults_silent.csv`'s 196 zero-fraction starts are
+  those empty-block rows (the page's "132 not yet walked" is now 4).
+- **The end witness reads every committed parse, and the reference half only at the end.** The chooser's end-witness
+  pass read `outermost(parses)`, which keeps an *outer* spurious parse over the writer's group on three classes
+  (`StargateContent.ZatGun_Weak` `82..92` over `87..96`, `ZatGun_JaffaCaptain` and `StargateGame.HighlightStaticMeshActor`
+  likewise), so their group's end never reached the candidate set and the start was a parse of the record's own bytes --
+  75, 93 and 78, naming `Subject`/`Tweak_Weapons_*`/`FontArrayNames`. Reading every parse, and admitting a positive
+  (export) reference **only** where the parse's end opens a declared one-tag block that tiles the payload, adds
+  `Engine.PlaylistParserBase` (108 -> 127, `DT_VerticalSprite` -> `SpecialChars`). The refusal set keeps the import
+  half: refusing on both halves costs 26 blocks elsewhere, `Engine.XBoxPlayerInput`'s `121..127` / `122..127` being the
+  case the nineteenth note named.
+- **Four starts move, none lost or gained, and the verdict does not budge.** 75/93/78/108 -> 96/96/96/127, four one-tag
+  blocks (`AmmoName` twice, `bStatic`, `SpecialChars`), `fully_declared` 1,664 unchanged (the floor withholds a
+  one-tag verdict: `single-declared` 313 -> 317, `empty-block` 334 -> 331). Renderer 1,982 -> **1,986** blocks, 1,981
+  clean, 15,838 properties; withheld ledger 342 -> 338 rows; compile-readiness `no-defaults-block` 248.
+- Tool (`tools/class-defaults.py`: `group_scan`, the end-witness over both halves, `--check` unchanged) +
+  `tools/class-defaults-chain-join.py` (`--sweep`/`--report`/`--class`/`--check`) +
+  `inventory/class_defaults_chain_join.csv` (2,204 rows) + the regenerated defaults artifacts
+  (`class_defaults_per_class/coverage/emit/emit_classes/misses/withheld/recordend`, `class_blockstart_guard`,
+  `compile_readiness*`) + `docs/CLASS_DEFAULTS.md` (*The record's group end is the chooser's second witness on 1,955
+  starts*, the withheld bullet answered, the recordend section's residue read) + `docs/NATIVE_VM.md` (the section of
+  the same name, and the nineteenth note's chooser paragraph corrected) + `docs/UNKNOWNS.md` U17 (twenty-first) +
+  `make class-defaults-chain-join` + this note. Reads the packages and the committed artifacts; no boot, no Ghidra
+  round, no value decoded.
+
 ### Execution notes (2026-11-28, the class record's middle closes on the closing group, and its front is a skeleton)
 
 - **The array's count is in the stream, and the anchor that shows it is the closing group.** `class-record-gap.py`

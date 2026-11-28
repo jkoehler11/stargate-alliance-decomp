@@ -264,7 +264,7 @@ Engine,PlayerReplicationInfo,38,2,53,53,6,1,read,
 Engine,PlayerStart,0,0,7,7,6,1,read,
 Engine,PlayerStatCache,10,1,5,12,0,0,none,no-defaults-block
 Engine,PlayerStats,29,18,7,7,1,0,ambiguous,defaults-ambiguous
-Engine,PlaylistParserBase,8,0,5,6,2,0,ambiguous,defaults-ambiguous
+Engine,PlaylistParserBase,8,0,5,6,1,0,ambiguous,defaults-ambiguous
 Engine,PolyMarker,0,0,0,0,1,0,not-applicable,
 Engine,PotShotAttackPoint,0,0,0,48,1,0,ambiguous,defaults-ambiguous
 Engine,PotentialClimbWatcher,1,0,0,7,0,0,none,no-defaults-block
@@ -1556,8 +1556,8 @@ StargateContent,ZatGunAmmo,0,0,0,0,8,1,not-applicable,
 StargateContent,ZatGunAmmo_JaffaCaptain,0,0,0,0,1,0,not-applicable,
 StargateContent,ZatGunAmmo_Weak,0,0,0,0,1,0,not-applicable,
 StargateContent,ZatGunPickup,0,0,0,3,3,1,read,
-StargateContent,ZatGun_JaffaCaptain,0,0,0,3,0,0,none,no-defaults-block
-StargateContent,ZatGun_Weak,0,0,0,3,0,0,none,no-defaults-block
+StargateContent,ZatGun_JaffaCaptain,0,0,0,3,1,0,ambiguous,defaults-ambiguous
+StargateContent,ZatGun_Weak,0,0,0,3,1,0,ambiguous,defaults-ambiguous
 StargateContent,ZatMeleeAmmo,0,0,0,0,6,1,not-applicable,
 StargateContent,ZatPulse,5,0,1,1,14,1,read,
 StargateContent,ZatPulse_JaffaCaptain,0,0,0,1,0,0,none,no-defaults-block
@@ -1681,7 +1681,7 @@ StargateGame,HelpJacksonWaypoint,0,0,0,12,5,1,read,
 StargateGame,HelpSGBotWaypoint,0,0,0,12,5,1,read,
 StargateGame,HelponeillWaypoint,0,0,0,12,5,1,read,
 StargateGame,HelptealcWaypoint,0,0,0,12,5,1,read,
-StargateGame,HighlightStaticMeshActor,0,0,0,0,0,0,not-applicable,
+StargateGame,HighlightStaticMeshActor,0,0,0,0,1,0,not-applicable,
 StargateGame,HitEffectManager,7,0,9,9,18,1,read,
 StargateGame,HoldSpot,1,0,0,15,0,0,none,no-defaults-block
 StargateGame,IceSurface,0,0,0,0,0,0,not-applicable,
