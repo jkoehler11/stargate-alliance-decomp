@@ -103,7 +103,7 @@ COLUMNS = ["package", "class", "payload", "prefix_end", "block_start", "x", "x_l
            "ctl_aim", "ctl_modal", "slack", "slack_hex", "script_len", "tb_size", "array_span", "group_span",
            "stride_ok", "group_end", "block_delta", "witness_props", "witness_first", "block_first",
            "witness_len", "block_tail", "block_first_pkg", "head_count", "array_block_gap",
-           "array_past_block", "past_group_len", "past_group_ref", "ctl_fwd", "fwd_group"]
+           "array_past_block", "past_group_len", "past_group_ref", "ctl_fwd", "fwd_group", "nolen_chain"]
 
 PACKAGE_NAMES = set()   # the corpus's package names; empty under --check, so the column stays blank there
 
@@ -190,11 +190,12 @@ def read_index(buf, off):
     return (-val if sign else val), off
 
 
-def read_front(data, start, name_index=None):
+def read_front(data, start, name_index=None, no_len=False):
     """The front's fields in the writer's order, read without a known end.
 
     Returns `(fields, end)`; `fields` is `None` and `end` a refusal string when a field overruns the payload or the
     name compact does not decode to `name_index` (which is read from the export table, not from the bytes).
+    `no_len` reads the fourth field as absent -- the null the 62 rows that read it nonzero are tested against.
     """
     out = {"x": "", "x_len": "", "name": "", "name_len": "", "script_len": ""}
     try:
@@ -210,7 +211,7 @@ def read_front(data, start, name_index=None):
             return None, "name is not the class"
         if q + FRONT_DWORDS > len(data):
             return None, "overruns the payload"
-        script_len = int.from_bytes(data[q + FRONT_DWORDS - 4:q + FRONT_DWORDS], "little")
+        script_len = 0 if no_len else int.from_bytes(data[q + FRONT_DWORDS - 4:q + FRONT_DWORDS], "little")
         out["script_len"] = script_len
         p = q + FRONT_DWORDS + script_len + STATE_BYTES + CLASS_DWORDS
         if p > len(data):
@@ -277,13 +278,13 @@ def group_end_at(data, start, block, nnames, nimp):
     return e, e - q
 
 
-def chain(data, pe, block, nexp, nimp, nnames, name_index, pkg=None, block_from_group=True):
+def chain(data, pe, block, nexp, nimp, nnames, name_index, pkg=None, block_from_group=True, no_len=False):
     """The whole walk: front, array, group. Returns a dict of what each link answered."""
     out = {"x": "", "x_len": "", "name": "", "name_len": "", "name_matches": 0, "script_len": "", "front_len": "",
            "count": "", "ref_widths": "", "array_len": "", "array_end": "", "verdict_walk": "", "group_len": "",
            "chain": "", "array_span": "", "group_span": "", "stride_ok": "", "group_end": "", "block_delta": "",
            "witness_props": "", "witness_first": "", "block_first": ""}
-    front, front_end = read_front(data, pe, name_index)
+    front, front_end = read_front(data, pe, name_index, no_len)
     if front is None:
         out["chain"] = "front: %s" % front_end
         return out
@@ -489,6 +490,11 @@ def measure(data, row, anchor_row, nexp, nimp, nnames, name_index, pkg=None, tb_
         out["best_end"], out["best_count"] = end, count
         out["best_delta"] = (int(end) - int(out["front_len"])) if end != "" else ""
         out["ctl_offsets"] = hits
+    # the fourth front field's own null: the same record with the length read as absent. Only the rows that read
+    # it nonzero are asked, and the answer is a column so the null is reproducible from the artifact alone.
+    if out["script_len"] not in ("", "0"):
+        out["nolen_chain"] = chain(data, pe, block, nexp, nimp, nnames, name_index, pkg, block_from_group,
+                                   no_len=True)["chain"]
     out["ctl_shift"] = int(chain(data, pe + 1, block, nexp, nimp, nnames, name_index, None, False)
                            ["chain"] == "close")
     if out["array_end"] != "":
@@ -644,6 +650,8 @@ def report(rows=None):
     print("  the class's own TextBuffer export holds bytes on: %d; of those the field equals that size on: %d"
           % (len(withb), sum(1 for r in withb if r["script_len"] == r["tb_size"])))
     print("  how they stop: %s" % _share(longf, "chain"))
+    print("  read as absent -- the same record with the length dropped -- they stop: %s (closing %d)"
+          % (_share(longf, "nolen_chain"), sum(1 for r in longf if str(r["nolen_chain"]).startswith("close"))))
 
     res = [r for r in rows if not r["chain"].startswith("close") and r["best_end"] != ""]
     print("\nthe %d rows the decoded front does not close, a searched end in [%d, %d] closes: %d; the end it finds "
@@ -657,6 +665,9 @@ def report(rows=None):
     print("  the %d rows with one: bytes at the join: %s" % (len(odd), _share(odd, "slack_hex")))
     print("  their anchored head as an array start, count: %s; the walk's own end, count: %s"
           % (_share(odd, "head_count"), _share(odd, "count")))
+    print("  the chain closes from the front's own end on %d of them: %s; the group's end past the located "
+          "start: %s" % (sum(1 for r in odd if r["chain"].startswith("close")), _share(odd, "chain"),
+                         _share(odd, "block_delta")))
     print("\ncontrols: one byte later closes %d; the group aimed %d bytes past the array parses on %d; "
           "the array at the modal front (%d bytes) closes the chain on %d"
           % (sum(int(r["ctl_shift"]) for r in rows), CTL_SHIFT, sum(int(r["ctl_aim"]) for r in rows),
@@ -773,6 +784,12 @@ def self_check():
     loose[pe + 60 + 19 + 3] = 0x03                       # the group's reference: +3, an export-shaped value
     gotL = chain(bytes(loose), pe, pe + 60 + 9, 9, 9, names_n, 1, stub)
     assert gotL["chain"] == "array: array overruns, group ref 3 uncommitted", gotL
+    # the fourth front field's null: a record whose length is six bytes longer closes with it read, and the same
+    # record with the field dropped does not -- the flag bites, and the length is where the writer puts it.
+    lng = front[:14] + (6).to_bytes(4, "little") + b"\xaa" * 6 + front[18:]
+    lb = bytes(4) + lng + array + group + b"\x00"
+    assert chain(lb, pe, pe + len(lng) + 9, 9, 9, names_n, 1, stub)["chain"] == "close (empty block)"
+    assert chain(lb, pe, pe + len(lng) + 9, 9, 9, names_n, 1, stub, no_len=True)["chain"] != "close (empty block)"
     print("ok   class-record-chain: the front, array and group close on a synthetic payload; a wrong name, an "
           "out-of-table reference, an out-of-grammar count and a short block all refuse; a block inside the group "
           "closes on the group's end and says the tag stream is unwitnessed; a nine-element array closes with its "
