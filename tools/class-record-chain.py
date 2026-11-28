@@ -87,6 +87,7 @@ FRONT_DWORDS = 4 + 8 + 4           # `+0x5c`, then `+0x58`/`+0x54`, then the scr
 STATE_BYTES = 8 + 8 + 2 + 4        # `+0x80`, `+0x88`, `+0x94`, `+0x90`
 CLASS_DWORDS = 4 + 16              # the flags word and `+0x4a0`..`+0x4ac`
 FIXED_TAIL = FRONT_DWORDS + STATE_BYTES + CLASS_DWORDS
+FRONT_TAIL = STATE_BYTES + CLASS_DWORDS   # the front's own tail, read as the witness of where a store ends
 ELEMENT_BODY = 8                   # the two dwords `FUN_0003d900` streams after each reference
 MAX_FIELD = 5                      # one compact field is 1 to 5 bytes
 MAX_COUNT = 512                    # the anchored rows hold 2; the count-outside rows hold 9 to 49 (see the docstring)
@@ -100,7 +101,8 @@ COLUMNS = ["package", "class", "payload", "prefix_end", "block_start", "x", "x_l
            "name_matches", "front_len", "head_tail", "head_walk", "head_match", "heads", "count", "ref_widths",
            "array_len", "array_end", "group_start_tail", "group_off", "verdict_tail", "verdict_walk", "group_len",
            "chain", "heads_all", "head_index", "best_end", "best_delta", "best_count", "ctl_offsets", "ctl_shift",
-           "ctl_aim", "ctl_modal", "slack", "slack_hex", "script_len", "tb_size", "array_span", "group_span",
+           "ctl_aim", "ctl_modal", "slack", "slack_hex", "script_len", "script_store", "store_head", "store_hits",
+           "store_wide", "store_flags", "tb_size", "array_span", "group_span",
            "stride_ok", "group_end", "block_delta", "witness_props", "witness_first", "block_first",
            "witness_len", "block_tail", "block_first_pkg", "head_count", "array_block_gap",
            "array_past_block", "past_group_len", "past_group_ref", "ctl_fwd", "fwd_group", "nolen_chain"]
@@ -278,6 +280,46 @@ def group_end_at(data, start, block, nnames, nimp):
     return e, e - q
 
 
+def front_tail_ok(data, at):
+    """The front's own 42-byte tail, read as its witnesses: `+0x80`, eight `0xff`, two `0xff`, four zeros, the class
+    flags and sixteen zeros. Two `0xff` runs of that width and a sixteen-byte zero run are not a coincidence."""
+    if at < 0 or at + FRONT_TAIL > len(data):
+        return False
+    tail = data[at:at + FRONT_TAIL]
+    return (tail[8:16] == b"\xff" * 8 and tail[16:18] == b"\xff" * 2
+            and tail[18:22] == b"\x00" * 4 and tail[26:42] == b"\x00" * 16)
+
+
+def store_head(data, front_end, declared, block, nexp, nimp, nnames, wide=False):
+    """Where the script store ends, anchored on the front's own tail rather than fitted.
+
+    The fourth front field is the **expanded** size, not the stored byte count: `UStruct::Serialize` (`0x392b0`)
+    appends its `'G'` terminator and writes the size, then calls the token walker once per token, and the loader
+    resets the script array and preallocates `size + 3*size/8 + 4` bytes *before* the same walk -- headroom for an
+    expansion, so the stored stream is shorter than the field on every row that has one. The front's remaining
+    fields sit after the store, so the array's head is `base + stored + 42`, not `base + declared + 42`.
+
+    A candidate end is accepted only where the 42 bytes in front of it read as the front's own tail (the same
+    joint the front grammar is validated on) *and* an array starting there closes on the block. `wide` runs the
+    same test over the whole payload instead of the field's bound, which is the base rate the bound is measured
+    against. Returns `(base, hits)`; `base` is the store's start, so `hits[i][0] - base - FRONT_TAIL` is the store.
+    """
+    base = front_end - declared - FRONT_TAIL
+    lo = base + FRONT_TAIL + 1
+    hi = min(block, len(data)) if wide else front_end
+    hits = []
+    for h in range(lo, hi + 1):
+        if not front_tail_ok(data, h - FRONT_TAIL):
+            continue
+        count, _w, aend = read_array(data, h, block, nexp, nimp)
+        if count is None:
+            continue
+        got = tail_run().parse_group(data, aend, block, nnames)
+        if got and got["ok"]:
+            hits.append((h, count))
+    return base, hits
+
+
 def chain(data, pe, block, nexp, nimp, nnames, name_index, pkg=None, block_from_group=True, no_len=False):
     """The whole walk: front, array, group. Returns a dict of what each link answered."""
     out = {"x": "", "x_len": "", "name": "", "name_len": "", "name_matches": 0, "script_len": "", "front_len": "",
@@ -296,16 +338,28 @@ def chain(data, pe, block, nexp, nimp, nnames, name_index, pkg=None, block_from_
     out["block_first_pkg"] = int(bfirst in PACKAGE_NAMES) if bfirst else ""
     out["front_len"] = front_end - pe
     out["head_walk"] = out["front_len"]
-    count, widths, array_end = read_array(data, front_end, block, nexp, nimp)
+    head = front_end
+    if out["script_len"] not in ("", "0"):
+        # a nonzero field is an expanded size: the store ends inside the field's own bound, and its end is the
+        # front's own tail witness. The whole-payload count is recorded beside the bounded one as the base rate.
+        base, hits = store_head(data, front_end, int(out["script_len"]), block, nexp, nimp, nnames)
+        _b, wide = store_head(data, front_end, int(out["script_len"]), block, nexp, nimp, nnames, wide=True)
+        out["store_hits"], out["store_wide"] = len(hits), len(wide)
+        if len(hits) == 1:
+            head = hits[0][0]
+            out["store_head"] = head - pe
+            out["script_store"] = head - base - FRONT_TAIL
+            out["store_flags"] = int.from_bytes(data[head - 20:head - 16], "little")
+    count, widths, array_end = read_array(data, head, block, nexp, nimp)
     if count is None:
         if widths == "array overruns":
-            return past_block(data, out, front_end, block, nexp, nimp, nnames, pkg)
+            return past_block(data, out, head, block, nexp, nimp, nnames, pkg)
         out["chain"] = "array: %s" % widths
         return out
     out["count"], out["ref_widths"] = count, "+".join(str(w) for w in widths)
-    out["array_len"] = array_end - front_end
+    out["array_len"] = array_end - head
     out["array_end"] = array_end
-    out["array_span"] = array_end - front_end
+    out["array_span"] = array_end - head
     got = tail_run().parse_group(data, array_end, block, nnames)
     out["verdict_walk"] = tail_run().verdict(got)
     out["group_len"] = block - array_end
@@ -652,6 +706,29 @@ def report(rows=None):
     print("  read as absent -- the same record with the length dropped -- they stop: %s (closing %d)"
           % (_share(longf, "nolen_chain"), sum(1 for r in longf if str(r["nolen_chain"]).startswith("close"))))
 
+    # --- the store: the field is an expanded size, so the array's head is inside its own bound
+    print("\nthe script store: the field is the expanded size, and the head is inside it")
+    print("  closing heads inside the field's bound: %s" % _share(longf, "store_hits"))
+    print("  closing heads over the whole payload, the same rows: %s" % _share(longf, "store_wide"))
+    one = [r for r in longf if r["store_hits"] == "1"]
+    nos = [r for r in longf if r["store_hits"] == "0"]
+    many = [r for r in longf if r["store_hits"] not in ("", "0", "1")]
+    print("  the store located on %d; refused for none on %d and for two or more on %d"
+          % (len(one), len(nos), len(many)))
+    ratios = sorted(int(r["script_store"]) / int(r["script_len"]) for r in one)
+    if ratios:
+        print("  stored / declared: min **%.3f**, median **%.3f**, max **%.3f**; stored set %s"
+              % (ratios[0], ratios[len(ratios) // 2], ratios[-1],
+                 sorted(set(int(r["script_store"]) for r in one))))
+        print("  every located store is shorter than its field: %d of %d" % (sum(1 for r in one
+              if int(r["script_store"]) < int(r["script_len"])), len(one)))
+    print("  how the located rows close: %s" % _share(one, "chain"))
+    print("  the class flags word in front of the located head carries 0x12 on %d of %d; its values %s"
+          % (sum(1 for r in one if int(r["store_flags"] or 0) & 0x12), len(one), _share(one, "store_flags")))
+    print("  the rows whose head lies outside the bound (the bound is what excludes them): %d; their store_wide "
+          "counts %s" % (sum(1 for r in longf if r["store_wide"] not in ("", "0") and r["store_hits"] == "0"),
+                         _share(nos, "store_wide")))
+
     res = [r for r in rows if not r["chain"].startswith("close") and r["best_end"] != ""]
     print("\nthe %d rows the decoded front does not close, a searched end in [%d, %d] closes: %d; the end it finds "
           "against the decoded one: %s"
@@ -789,10 +866,23 @@ def self_check():
     lb = bytes(4) + lng + array + group + b"\x00"
     assert chain(lb, pe, pe + len(lng) + 9, 9, 9, names_n, 1, stub)["chain"] == "close (empty block)"
     assert chain(lb, pe, pe + len(lng) + 9, 9, 9, names_n, 1, stub, no_len=True)["chain"] != "close (empty block)"
+    # the store: the field is the expanded size, so a record whose store is six bytes but declares ten has its
+    # array's head inside the bound -- and the store's own length is then an output, not the field
+    over = front[:14] + (10).to_bytes(4, "little") + b"\xaa" * 6 + front[18:]
+    ob = bytes(4) + over + array + group + b"\x00"
+    gotO = chain(ob, pe, pe + len(over) + 25, 9, 9, names_n, 1, stub)
+    assert gotO["chain"].startswith("close"), gotO
+    assert gotO["store_hits"] == 1 and gotO["store_wide"] == 1 and gotO["script_store"] == 6, gotO
+    assert gotO["store_head"] == len(over) and gotO["store_flags"] == 0x12, gotO
+    # and the witness bites: the same record with one `0xff` of the tail broken has no candidate at all
+    broken = bytearray(ob)
+    broken[pe + len(over) - FRONT_TAIL + 9] = 0x00          # `+0x88`'s second byte
+    gotB = chain(bytes(broken), pe, pe + len(over) + 25, 9, 9, names_n, 1, stub)
+    assert gotB["store_hits"] == 0, gotB
     print("ok   class-record-chain: the front, array and group close on a synthetic payload; a wrong name, an "
           "out-of-table reference, an out-of-grammar count and a short block all refuse; a block inside the group "
           "closes on the group's end and says the tag stream is unwitnessed; a nine-element array closes with its "
-          "stride; a block that is the stream's None alone closes on an empty block and one with a byte behind it "
+          "stride; a store shorter than its field is located inside the bound; a block that is the stream's None alone closes on an empty block and one with a byte behind it "
           "does not; both nulls miss")
     return 0
 
