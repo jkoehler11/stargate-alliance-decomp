@@ -1,0 +1,2205 @@
+package,class,published_start,group_end,delta,placement,record_close,witness_props,witness_first,witness_len,block_tail,record_block,verdict,declared_fraction,fully_declared
+AmbientCreatures,AmbientCreature,,92,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+AmbientCreatures,AmbientCreatureManager,441,441,0,on-group-end,close,,,,,group-end,agree,1.0,1
+AmbientCreatures,AmbientPawn,92,92,0,on-group-end,close (group end),1,bAmbientCreature,5,0,one-tag,agree,1.0,0
+AmbientCreatures,Bird,155,155,0,on-group-end,close,,,,,group-end,agree,1.0,1
+AmbientCreatures,Birds,272,272,0,on-group-end,close,,,,,group-end,agree,1.0,1
+AmbientCreatures,Carp,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+AmbientCreatures,CarpSchool,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+AmbientCreatures,CirclingBirds,309,309,0,on-group-end,close,,,,,group-end,agree,1.0,1
+AmbientCreatures,FishBase,111,111,0,on-group-end,close,,,,,group-end,agree,1.0,1
+AmbientCreatures,FishSchool,381,381,0,on-group-end,close,,,,,group-end,agree,1.0,1
+AmbientCreatures,FishSpawner,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
+AmbientCreatures,HerdAnimal,,1364,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+AmbientCreatures,MigratingBirds,471,471,0,on-group-end,close,,,,,group-end,agree,1.0,1
+AmbientCreatures,OpenTerrainAmbientCreatures,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
+AmbientCreatures,TransientAmbientCreature,515,515,0,on-group-end,close,,,,,group-end,agree,1.0,1
+AmbientCreatures,TransientAmbientPawn,398,398,0,on-group-end,close,,,,,group-end,agree,1.0,1
+AmbientCreatures,WanderingBirds,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+AmbientCreatures,WaterAmbientCreatures,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Core,Commandlet,88,88,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Core,HelloWorldCommandlet,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Core,SimpleCommandlet,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Core,Time,,90,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Editor,BrushBuilder,89,89,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Editor,ConeBuilder,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Editor,CubeBuilder,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Editor,CurvedStairBuilder,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Editor,CylinderBuilder,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Editor,EditorEngine,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Editor,FractalTextureFactory,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Editor,LinearStairBuilder,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Editor,RawMaterialFactory,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Editor,SheetBuilder,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Editor,SpiralStairBuilder,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Editor,TerrainBuilder,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Editor,TetrahedronBuilder,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Editor,VolumetricBuilder,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,AIController,412,412,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,AIMarker,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,AIMessage,660,660,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,AIMsgManager,1912,1912,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,AIScript,197,197,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,AbstractUIXInteraction,,94,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,AccessControl,1182,1182,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,ActionMoveCamera,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,ActionPause,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,Actor,2451,2451,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Admin,,208,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,AdminBase,724,724,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,AmbientSound,104,104,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Ammo,283,283,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Ammunition,270,270,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,AnimNotify,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,AnimNotify_DestroyEffect,98,98,0,on-group-end,close (group end),1,bExpireParticles,5,0,one-tag,agree,1.0,0
+Engine,AnimNotify_Effect,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,AnimNotify_LIPSinc,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,AnimNotify_MatSubAction,,98,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,AnimNotify_Script,,98,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,AnimNotify_Scripted,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,AnimNotify_Sound,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,AnimNotify_Trigger,,107,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,AnnouncerQueueManager,200,200,0,on-group-end,close (group end),1,GapTime,8,0,one-tag,agree,1.0,0
+Engine,AnnouncerVoice,163,163,0,on-group-end,close (group end),1,AlternateFallbackSoundPackage,23,0,one-tag,agree,1.0,0
+Engine,AntiPortalActor,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,ArmorPickup,68,234,-166,early,close (empty block),0,,1,0,empty,disagree,0.5,0
+Engine,AutoDoor,99,99,0,on-group-end,close (group end),1,bCollideWhenPlacing,5,0,one-tag,agree,1.0,0
+Engine,AutoLadder,99,99,0,on-group-end,close (group end),1,bCollideWhenPlacing,5,0,one-tag,agree,1.0,0
+Engine,AvoidMarker,224,224,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,AvoidanceWaypoint,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,B4SParser,,98,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,BackBufferTexture,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,BaseGUIController,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,BeamEmitter,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,BitmapMaterial,96,96,0,on-group-end,close (group end),1,MaterialType,7,0,one-tag,agree,1.0,0
+Engine,BlockingVolume,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,BroadcastHandler,763,763,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Brush,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Camera,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,CameraEffect,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Canvas,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,ChatRoomMessage,111,111,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,CheatManager,,1984,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,ClientMover,104,104,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,ClipMarker,95,95,0,on-group-end,close (group end),1,bEdShouldSnap,5,0,one-tag,agree,1.0,0
+Engine,ColorModifier,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Combiner,95,95,0,on-group-end,close (group end),1,MaterialType,7,0,one-tag,agree,1.0,0
+Engine,Condition,,106,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,Console,256,256,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,ConstantColor,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,ConstantMaterial,95,95,0,on-group-end,close (group end),1,MaterialType,7,0,one-tag,agree,1.0,0
+Engine,Controller,2021,2021,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,CrosshairPack,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,Crushed,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Cubemap,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,DamRanOver,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,DamTypeTelefragged,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,DamageType,182,182,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,DecoCollideActor,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,DecoVolumeObject,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Decoration,268,268,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,DefaultPhysicsVolume,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,DemoRecSpectator,312,312,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Door,470,470,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,DynamicLight,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,DynamicProjector,106,106,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,EFFECT_WaterVolume,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Effects,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Emitter,153,153,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Engine,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Exploded,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,FadeColor,,98,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,FailedConnect,102,102,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,FellLava,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,FileLog,,99,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,FinalBlend,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,FluidSurfaceInfo,221,221,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,FluidSurfaceOscillator,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,FlyingPathNode,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Fragment,132,132,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,GameEngine,97,97,0,on-group-end,close (group end),1,CacheSizeMegs,8,0,one-tag,agree,1.0,0
+Engine,GameInfo,5682,5682,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,GameMessage,184,184,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,GameProfile,484,484,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,GameReplicationInfo,445,445,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,GameRules,,230,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,GameStats,880,880,0,on-group-end,close (group end),1,LogFileName,33,0,one-tag,agree,1.0,0
+Engine,Gibbed,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,HUD,2287,2287,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,HudOverlay,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,I3DL2Listener,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,IMusicActor,361,361,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,IMusicController,253,253,0,on-group-end,close (group end),1,bHidden,5,0,one-tag,agree,1.0,0
+Engine,Info,108,108,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Interaction,105,105,0,on-group-end,close (group end),1,bActive,5,0,one-tag,agree,1.0,0
+Engine,InteractionMaster,,420,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,Interactions,,94,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,InternetInfo,,101,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,InterpolationPoint,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Inventory,474,474,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,InventoryAttachment,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,InventorySpot,137,137,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,JumpDest,486,486,0,on-group-end,close (group end),1,bSpecialForced,5,0,one-tag,agree,1.0,0
+Engine,JumpPad,297,297,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,KActor,193,193,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,KBSJoint,,94,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,KBSTriggeredJoint,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,KCarWheelJoint,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,KConeLimit,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,KConstraint,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,KHinge,151,151,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,KRepulsor,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,KTire,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,KVehicle,626,626,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,KarmaParams,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,KarmaParamsCollision,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,KarmaParamsRBFull,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,KarmaParamsSkel,97,97,0,on-group-end,close (group end),1,KConvulseSpacing,19,0,one-tag,agree,1.0,0
+Engine,Keypoint,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Ladder,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,LadderInfo,544,544,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,LadderVolume,462,462,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,LevelGravityChange,131,131,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,LevelInfo,402,402,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,LevelLoadingView,99,99,0,on-group-end,close (group end),1,bDirectional,5,0,one-tag,agree,1.0,0
+Engine,LiftCenter,353,353,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,LiftExit,630,630,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Light,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,LineOfSightTrigger,106,106,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,LinkedReplicationInfo,122,122,0,on-group-end,close (group end),1,NetUpdateFrequency,8,0,one-tag,agree,1.0,0
+Engine,LocalMessage,253,253,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Localizer,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,LogEntry,164,164,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,LookTarget,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,M3UParser,,108,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,MapList,,292,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,MapVolume,115,115,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,MaplistManager,638,638,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,MaplistManagerBase,,99,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,MaplistRecord,,129,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,MatAction,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,MatDemoActor,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,MatSubAction,96,96,0,on-group-end,close (group end),1,Desc,10,0,one-tag,agree,1.0,0
+Engine,Material,112,112,0,on-group-end,close (group end),1,DefaultMaterial,6,0,one-tag,agree,1.0,0
+Engine,MaterialTrigger,115,115,0,on-group-end,close (group end),1,bCollideActors,5,0,one-tag,agree,1.0,0
+Engine,MeshEmitter,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,MissionObjective,273,273,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Mover,1085,1085,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,MovieTexture,95,95,0,on-group-end,close (group end),1,FrameRate,8,0,one-tag,agree,1.0,0
+Engine,MultiLayerSound,,156,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,MultiPassMaterial,106,106,0,on-group-end,close (group end),1,MaterialType,7,0,one-tag,agree,1.0,0
+Engine,MusicTrigger,97,97,0,on-group-end,close (group end),1,bCollideActors,5,0,one-tag,agree,1.0,0
+Engine,Mutator,568,568,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,NavigationPoint,225,225,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Note,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,ObjectPool,,103,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,PLSParser,,98,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,PSBackBufferEffect,97,97,0,on-group-end,close (group end),1,PixelShaderType,5,0,one-tag,agree,1.0,0
+Engine,PSBlendedDistortionMaterial,99,99,0,on-group-end,close (group end),1,MaterialType,7,0,one-tag,agree,1.0,0
+Engine,PSBloomSelectMaterial,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PSBlurMaterial,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PSBump,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PSBumpBSP,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PSBumpSpecular,101,101,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PSDepthOfFieldMaterial,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PSDistortionBaseMaterial,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PSEmissiveShader,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PSLuminanceTexIndexMaterial,96,96,0,on-group-end,close (group end),1,PixelShaderType,5,0,one-tag,agree,1.0,0
+Engine,PSMotionBlurMaterial,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PSRefractionMaterial,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PSReplicatorVision,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PSShieldMaterial,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PSSimple,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PSUseTexIndexMaterial,98,98,0,on-group-end,close (group end),1,PixelShaderType,5,0,one-tag,agree,1.0,0
+Engine,PSVDM,102,102,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PSWater,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,ParticleEmitter,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,ParticleMaterial,97,97,0,on-group-end,close (group end),1,MaterialType,7,0,one-tag,agree,1.0,0
+Engine,PathNode,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Pawn,3992,3992,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PhysicsVolume,646,646,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Pickup,478,478,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PixelShaderMaterial,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PlayInfo,,130,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,Player,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PlayerChatManager,100,100,0,on-group-end,close (group end),1,RemoteRole,4,0,one-tag,agree,1.0,0
+Engine,PlayerController,13665,13665,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PlayerInput,217,217,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PlayerProfile,299,299,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PlayerReplicationInfo,959,959,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PlayerStart,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PlayerStatCache,,147,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,PlayerStats,94,94,0,on-group-end,close (group end),1,bRecording,5,0,one-tag,agree,1.0,0
+Engine,PlaylistParserBase,127,127,0,on-group-end,close (group end),1,SpecialChars,181,0,one-tag,agree,1.0,0
+Engine,PolyMarker,95,95,0,on-group-end,close (group end),1,bEdShouldSnap,5,0,one-tag,agree,1.0,0
+Engine,PotShotAttackPoint,97,97,0,on-group-end,close (group end),1,CollisionRadius,7,0,one-tag,agree,1.0,0
+Engine,PotentialClimbWatcher,,165,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,ProceduralSound,,97,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,Projectile,755,755,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Projector,148,148,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,ProjectorMaterial,98,98,0,on-group-end,close (group end),1,MaterialType,7,0,one-tag,agree,1.0,0
+Engine,RandomPitch,116,116,0,on-group-end,close (group end),1,PitchRange,19,0,one-tag,agree,1.0,0
+Engine,RandomVolume,116,116,0,on-group-end,close (group end),1,VolumeRange,19,0,one-tag,agree,1.0,0
+Engine,RenderedMaterial,,94,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,ReplicationInfo,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,ReplicatorPathNode,101,101,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,RoadPathNode,101,101,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,SGInteraction,148,148,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,SGUseTrigger,206,206,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,SVehicle,386,386,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,SVehicleFactory,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,SVehicleTrigger,152,152,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,SVehicleWheel,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,SavedMove,,359,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,SceneManager,725,725,0,on-group-end,close (group end),1,bHideHUD,5,0,one-tag,agree,1.0,0
+Engine,SceneReplicationInfo,112,112,0,on-group-end,close (group end),1,NetUpdateFrequency,8,0,one-tag,agree,1.0,0
+Engine,SceneSubtitles,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,ScoreBoard,496,496,0,on-group-end,close (group end),1,HudClass,5,0,one-tag,agree,1.0,0
+Engine,Scout,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Screenplay,779,779,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,ScriptEvent,,224,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,ScriptedTexture,,97,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,Security,,130,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,Shader,241,241,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,ShadowBitmapMaterial,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,ShadowProjector,283,283,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Shield,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,SkyZoneInfo,100,100,0,on-group-end,close (group end),1,RemoteRole,4,0,one-tag,agree,1.0,0
+Engine,SmallNavigationPoint,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Sound,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,SoundGroup,,97,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,SoundModifier,,123,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,SoundTrigger,114,114,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,SparkEmitter,97,97,0,on-group-end,close (group end),1,LineSegmentsRange,19,0,one-tag,agree,1.0,0
+Engine,Speech,139,139,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,SpriteEmitter,97,97,0,on-group-end,close (group end),1,ProjectionNormal,17,0,one-tag,agree,1.0,0
+Engine,StaticMeshActor,164,164,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,StationaryWeapons,142,142,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,StatsQuery,,104,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,Stream,136,136,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,StreamCommandlet,,97,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,StreamInteraction,394,394,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,StreamPlaylist,267,267,0,on-group-end,close (group end),1,bNeedSave,5,0,one-tag,agree,1.0,0
+Engine,StreamPlaylistManager,477,477,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,StreamTag,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,SubActionCameraEffect,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,SubActionCameraShake,97,97,0,on-group-end,close (group end),1,Desc,12,0,one-tag,agree,1.0,0
+Engine,SubActionFOV,97,97,0,on-group-end,close (group end),1,Desc,10,0,one-tag,agree,1.0,0
+Engine,SubActionFade,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,SubActionGameSpeed,97,97,0,on-group-end,close (group end),1,Desc,16,0,one-tag,agree,1.0,0
+Engine,SubActionOrientation,95,95,0,on-group-end,close (group end),1,Desc,18,0,one-tag,agree,1.0,0
+Engine,SubActionPlayMovie,97,97,0,on-group-end,close (group end),1,Desc,24,0,one-tag,agree,1.0,0
+Engine,SubActionSceneSpeed,97,97,0,on-group-end,close (group end),1,Desc,18,0,one-tag,agree,1.0,0
+Engine,SubActionShowText,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,SubActionSubTitle,97,97,0,on-group-end,close (group end),1,Desc,15,0,one-tag,agree,1.0,0
+Engine,SubActionTrigger,97,97,0,on-group-end,close (group end),1,Desc,14,0,one-tag,agree,1.0,0
+Engine,Suicided,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,SurfaceInfo,824,824,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,TeamInfo,466,466,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Teleporter,683,683,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,TerrainInfo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,TerrainMaterial,,98,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,TestInfo,422,422,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,TexEnvMap,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,TexModifier,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,TexOscillator,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,TexOscillatorTriggered,136,136,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,TexPannerTriggered,136,136,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,TexScaler,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,TextToSpeechAlias,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Texture,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,TextureEditable,96,96,0,on-group-end,close (group end),1,Initialise,8,0,one-tag,agree,1.0,0
+Engine,TrailEmitter,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Trigger,455,455,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,TriggeredProjector,97,97,0,on-group-end,close (group end),1,bStatic,5,0,one-tag,agree,1.0,0
+Engine,Triggers,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,USoundEmitter,132,132,0,on-group-end,close (group end),1,SoundLayers,32,0,one-tag,agree,1.0,0
+Engine,UseTrigger,,115,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,Vehicle,3410,3410,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,VehicleTriggerMarker,,99,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,VertexColor,96,96,0,on-group-end,close (group end),1,MaterialType,7,0,one-tag,agree,1.0,0
+Engine,Vignette,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,VoiceChatReplicationInfo,375,375,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,VoiceChatRoom,119,119,0,on-group-end,close (group end),1,ChannelIndex,8,0,one-tag,agree,1.0,0
+Engine,VoicePack,100,100,0,on-group-end,close (group end),1,LifeSpan,8,0,one-tag,agree,1.0,0
+Engine,Volume,132,132,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,VolumeTimer,,109,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,VotingHandler,,100,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,VotingReplicationInfoBase,,123,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,WarpZoneInfo,,430,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,WarpZoneMarker,150,150,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,WaterSceneManager,,98,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,WayBeacon,95,95,0,on-group-end,close (group end),1,bObsolete,5,0,one-tag,agree,1.0,0
+Engine,Weapon,2580,2580,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,WeaponAttachment,136,136,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,WeaponPickup,590,590,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,WeaponTurret,,421,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,XBoxPlayerInput,123,123,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,ZoneInfo,156,156,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,fell,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,xAdminConfigBase,,97,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,xAdminGroupList,,126,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,xAdminUser,,636,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,xEmitter,186,186,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,xMaterialController,257,257,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,xPickUpBase,232,232,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,xProcMesh,122,122,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,xWeatherEffect,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Fire,FireTexture,,91,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Fire,FluidTexture,,90,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Fire,FractalTexture,,90,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Fire,IceTexture,,91,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Fire,WaterTexture,,90,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Fire,WaveTexture,,91,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Fire,WetTexture,,92,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GUI,ControllerButton,173,173,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,ExtendedConsole,427,427,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIArrowScrollPanel,490,490,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIButton,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUICheckBoxButton,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIComboBox,704,704,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIComboButton,93,93,0,on-group-end,close (group end),1,OnClickSound,5,0,one-tag,agree,1.0,0
+GUI,GUIComponent,480,480,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIController,1681,1681,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIEditBox,136,136,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIFont,,93,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GUI,GUIHorzGripButton,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIHorzList,202,202,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIHorzScrollBar,304,304,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIHorzScrollButton,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIHorzScrollZone,101,101,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIImage,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIImageList,335,335,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIImageListMap,184,184,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUILabel,109,109,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUILabelButton,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIListBase,136,136,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIListBox,139,139,0,on-group-end,close (group end),1,List,5,0,one-tag,agree,1.0,0
+GUI,GUIListBoxBase,236,236,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIMenuOption,353,353,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIMessageBox,726,726,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIMultiColumnList,118,118,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIMultiColumnListBox,134,134,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIMultiColumnListHeader,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIMultiComponent,496,496,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUINumericEdit,222,222,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIPage,108,108,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIPanel,127,127,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIProgressBar,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIScrollBar,966,966,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIScrollBarBase,109,109,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIScrollText,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIScrollTextBox,247,247,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIScrollingPanel,317,317,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUISectionBackground,92,92,0,on-group-end,close (group end),1,img_Outline,6,0,one-tag,agree,1.0,0
+GUI,GUISlider,299,299,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUISpinnerButton,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIStyles,101,101,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUITabButton,118,118,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUITabControl,777,777,0,on-group-end,close (group end),1,TabHeight,8,0,one-tag,agree,1.0,0
+GUI,GUITabPanel,91,91,0,on-group-end,close (group end),1,PropagateVisibility,5,0,one-tag,agree,1.0,0
+GUI,GUITitleBar,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIUserKeyBinding,,94,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GUI,GUIVertGripButton,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIVertList,192,192,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIVertScrollBar,372,372,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIVertScrollButton,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUIVertScrollZone,101,101,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GameStartInfo,148,148,0,on-group-end,close (group end),1,Map,15,0,one-tag,agree,1.0,0
+GUI,ListObjectPropsCommandlet,149,149,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,MenuItemOverlay,568,568,0,on-group-end,close (group end),20,img_Overlay,161,0,tags,agree,1.0,1
+GUI,SGLabel,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,SGListBox,112,112,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,SGScrollTextBox,130,130,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,SGVertScrollBar,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_ArrowScrollPanel,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_AvarisButton,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_BigText,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_CharacterButton,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_CheckboxButton,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_ComboListBox,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_ControllerButtons,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_Footer,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_GroupingBox,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_Header,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_ImageListCursor,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_ImageListItem,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_ImageStyle_13816BFF,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_ListBox,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_ListBoxHeader,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_ListBoxItem,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_LockedCharacterButton,93,93,0,on-group-end,close (group end),1,KeyName,27,0,one-tag,agree,1.0,0
+GUI,STY_MainMenu,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_MessageBox,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_MessageBoxButton,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_NoBackground,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_OnScreenKeyboardButton,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_OnScreenKeyboardButtonPressed,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_ProfileList,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_ProfileListItem,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_RoundButton,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_RoundScaledButton,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SGCentralPanel,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SGDialogBox,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SGDialogue,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SGHeader,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SGLabel,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SGListBox,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SGListBoxItem,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SGMenuButton,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SGObjectiveListItem,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SGScrollBox,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SGScrollBoxItem,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SGScrollButton,91,91,0,on-group-end,close (group end),1,KeyName,19,0,one-tag,agree,1.0,0
+GUI,STY_SGServerListItem,93,93,0,on-group-end,close (group end),1,KeyName,22,0,one-tag,agree,1.0,0
+GUI,STY_ScrollBox,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_ScrollZone,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SectionPanel,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_ServerList,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_ServerListItem,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SliderCaption,91,91,0,on-group-end,close (group end),1,KeyName,19,0,one-tag,agree,1.0,0
+GUI,STY_SmallListItem,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SmallText,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SmallTextNoBorder,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SquareBar,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_SquareButton,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_Sui12pt_C8C8C8FF,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_Sui18pt_C8C8C8FF,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_Sui18pt_FF9C00FF,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_Sui18pt_FFFFFFFF,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_Sui20pt_C8C8C87F,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_Sui24pt_C8C8C8FF,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_Sui28pt_C8C8C8FF,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_TabButton,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_TextButton,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_TextLabel,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,STY_XBoxButton,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,SpinnyWeap,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,UIXInteraction,199,199,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,fntDefaultFont,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,fntHeaderFont,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,fntHugeFont,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,fntLargeFont,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,fntMediumFont,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,fntMediumLargeFont,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,fntMenuFont,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,fntSmallFont,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,fntSmallHeaderFont,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,fntSmallMediumFont,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,fntSmallestFont,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,fntXboxSymbols,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,moCheckBox,152,152,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,moComboBox,162,162,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,moEditBox,157,157,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,moImageListMap,330,330,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,moListEditBox,508,508,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,moNumericEdit,154,154,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,moSlider,174,174,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,moTextOption,499,499,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_ChangeLevel,129,129,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_ChangeScript,111,111,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_ChangeTeam,102,102,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_ChangeWeapon,,147,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,ACTION_ConsoleCommand,102,102,0,on-group-end,close (group end),1,ActionString,21,0,one-tag,agree,1.0,0
+GamePlay,ACTION_CounterAdd,122,122,0,on-group-end,close (group end),1,ActionString,31,0,one-tag,agree,1.0,0
+GamePlay,ACTION_Crouch,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_DamageInstigator,120,120,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_DestroyActor,138,138,0,on-group-end,close (group end),1,ActionString,19,0,one-tag,agree,1.0,0
+GamePlay,ACTION_DestroyPawn,102,102,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_DisplayMessage,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_EndSection,147,147,0,on-group-end,close (group end),1,ActionString,17,0,one-tag,agree,1.0,0
+GamePlay,ACTION_FadeOutAmbientSound,165,165,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_FadeView,246,246,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_FinishRotation,111,111,0,on-group-end,close (group end),1,ActionString,21,0,one-tag,agree,1.0,0
+GamePlay,ACTION_ForceMoveToPoint,,255,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,ACTION_Freeze,165,165,0,on-group-end,close (group end),1,ActionString,12,0,one-tag,agree,1.0,0
+GamePlay,ACTION_FreezeOnAnimEnd,,185,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,ACTION_GotoAction,111,111,0,on-group-end,close (group end),1,ActionString,18,0,one-tag,agree,1.0,0
+GamePlay,ACTION_IfCondition,120,120,0,on-group-end,close (group end),1,ActionString,18,0,one-tag,agree,1.0,0
+GamePlay,ACTION_IfRandomPct,,102,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,ACTION_KeepCurrentRotation,102,102,0,on-group-end,close (group end),1,ActionString,27,0,one-tag,agree,1.0,0
+GamePlay,ACTION_KillActor,174,174,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_Killinstigator,129,129,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_LeaveSequence,93,93,0,on-group-end,close (group end),1,ActionString,19,0,one-tag,agree,1.0,0
+GamePlay,ACTION_MoveToPlayer,210,210,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_MoveToPoint,300,300,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_PlayAmbientSound,264,264,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_PlayLocalSound,120,120,0,on-group-end,close (group end),1,ActionString,15,0,one-tag,agree,1.0,0
+GamePlay,ACTION_PlayMusic,183,183,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_PlaySound,138,138,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_Run,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_SetAlertness,111,111,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_SetGodMode,129,129,0,on-group-end,close (group end),1,ActionString,18,0,one-tag,agree,1.0,0
+GamePlay,ACTION_SetHidden,,129,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,ACTION_SetIMusic,167,167,0,on-group-end,close (group end),1,ActionString,37,0,one-tag,agree,1.0,0
+GamePlay,ACTION_SetIMusicState,139,139,0,on-group-end,close (group end),1,ActionString,33,0,one-tag,agree,1.0,0
+GamePlay,ACTION_SetPhysics,111,111,0,on-group-end,close (group end),1,ActionString,24,0,one-tag,agree,1.0,0
+GamePlay,ACTION_SetStance,111,111,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_SetViewTarget,219,219,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_ShootTarget,255,255,0,on-group-end,close (group end),1,ActionString,18,0,one-tag,agree,1.0,0
+GamePlay,ACTION_SpawnActor,210,210,0,on-group-end,close (group end),1,ActionString,17,0,one-tag,agree,1.0,0
+GamePlay,ACTION_SpecialMove,120,120,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_Sprint,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_StopAnimation,102,102,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_StopShooting,,111,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,ACTION_TeleportSpecificPawn,,246,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,ACTION_TeleportToPoint,,247,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,ACTION_ThrowWeapon,174,174,0,on-group-end,close (group end),1,ActionString,18,0,one-tag,agree,1.0,0
+GamePlay,ACTION_TriggerEvent,120,120,0,on-group-end,close (group end),1,ActionString,19,0,one-tag,agree,1.0,0
+GamePlay,ACTION_TriggerMatinee,121,121,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_TriggerStaticEvent,129,129,0,on-group-end,close (group end),1,ActionString,26,0,one-tag,agree,1.0,0
+GamePlay,ACTION_TurnTowardPlayer,129,129,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_UseActor,138,138,0,on-group-end,close (group end),1,ActionString,17,0,one-tag,agree,1.0,0
+GamePlay,ACTION_UseScriptRotation,102,102,0,on-group-end,close (group end),1,ActionString,27,0,one-tag,agree,1.0,0
+GamePlay,ACTION_WaitForAnimEnd,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_WaitForConditions,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_WaitForEvent,183,183,0,on-group-end,close (group end),1,ActionString,29,0,one-tag,agree,1.0,0
+GamePlay,ACTION_WaitForPlayer,120,120,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_WaitForTimer,129,129,0,on-group-end,close (group end),1,ActionString,19,0,one-tag,agree,1.0,0
+GamePlay,ACTION_Walk,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ACTION_____________NONE,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,Action_PLAYANIM,246,246,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,AlternatePath,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,AmbushInfo,136,136,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,Ambushpoint,116,116,0,on-group-end,close (group end),1,bDirectional,5,0,one-tag,agree,1.0,0
+GamePlay,AnimNotify_FireWeapon,,187,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,BlockAll,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,BlockMonsters,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,BlockPlayer,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,BlockedPath,97,97,0,on-group-end,close (group end),1,bBlocked,5,0,one-tag,agree,1.0,0
+GamePlay,BumpSpecularShader,99,99,0,on-group-end,close (group end),1,Normalizer,6,0,one-tag,agree,1.0,0
+GamePlay,Burned,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,CameraTextureClient,164,164,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,Corroded,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,CountTrigger,93,93,0,on-group-end,close (group end),1,bCollideActors,4,0,one-tag,agree,1.0,0
+GamePlay,CriticalEventLowPlus,,100,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,CriticalEventPlus,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,CriticalStringPlus,100,100,0,on-group-end,close (group end),1,Lifetime,8,0,one-tag,agree,1.0,0
+GamePlay,DecisionTrigger,92,92,0,on-group-end,close (group end),1,bObsolete,4,0,one-tag,agree,1.0,0
+GamePlay,DefensePoint,99,99,0,on-group-end,close (group end),1,SoundVolume,5,0,one-tag,agree,1.0,0
+GamePlay,Depressurized,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,Dispatcher,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,Drowned,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Alley,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Arena,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Auditorium,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Bathroom,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_CASTLE_ALCOVE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_CASTLE_COURTYARD,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_CASTLE_CUPBOARD,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_CASTLE_HALL,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_CASTLE_LARGEROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_CASTLE_LONGPASSAGE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_CASTLE_MEDIUMROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_CASTLE_SHORTPASSAGE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_CASTLE_SMALLROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_CHAPEL,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_CITY_ABANDONED,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_CITY_LIBRARY,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_CITY_MUSEUM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_CITY_STREETS,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_CITY_SUBWAY,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_CITY_UNDERPASS,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_CarpetedHallway,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Cave,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_City,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_ConcertHall,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_DOME_SAINTPAULS,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_DOME_TOMB,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_DRIVING_COMMENTATOR,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_DRIVING_EMPTYGRANDSTAND,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_DRIVING_FULLGRANDSTAND,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_DRIVING_INCAR_LUXURY,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_DRIVING_INCAR_RACER,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_DRIVING_INCAR_SPORTS,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_DRIVING_PITGARAGE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_DRIVING_TUNNEL,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_DUSTYROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Dizzy,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Drugged,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_FACTORY_ALCOVE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_FACTORY_COURTYARD,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_FACTORY_CUPBOARD,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_FACTORY_HALL,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_FACTORY_LARGEROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_FACTORY_LONGPASSAGE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_FACTORY_MEDIUMROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_FACTORY_SHORTPASSAGE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_FACTORY_SMALLROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Forest,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Hallway,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Hangar,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_ICEPALACE_ALCOVE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_ICEPALACE_COURTYARD,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_ICEPALACE_CUPBOARD,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_ICEPALACE_HALL,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_ICEPALACE_LARGEROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_ICEPALACE_LONGPASSAGE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_ICEPALACE_MEDIUMROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_ICEPALACE_SHORTPASSAGE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_ICEPALACE_SMALLROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Livingroom,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_MOOD_HEAVEN,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_MOOD_HELL,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_MOOD_MEMORY,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Mountains,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_None,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_OUTDOORS_BACKYARD,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_OUTDOORS_CREEK,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_OUTDOORS_DEEPCANYON,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_OUTDOORS_ROLLINGPLAINS,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_OUTDOORS_VALLEY,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_PIPE_LARGE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_PIPE_LONGTHIN,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_PIPE_RESONANT,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_PIPE_SMALL,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_PREFAB_CARAVAN,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_PREFAB_OUTHOUSE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_PREFAB_PRACTISEROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_PREFAB_SCHOOLROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_PREFAB_WORKSHOP,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_PaddedCell,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Parkinglot,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Psychotic,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Quarry,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Room,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_SMALLWATERROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_SPACESTATION_ALCOVE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_SPACESTATION_CUPBOARD,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_SPACESTATION_HALL,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_SPACESTATION_LARGEROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_SPACESTATION_LONGPASSAGE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_SPACESTATION_MEDIUMROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_SPACESTATION_SHORTPASSAGE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_SPACESTATION_SMALLROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_SPORT_EMPTYSTADIUM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_SPORT_FULLSTADIUM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_SPORT_GYMNASIUM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_SPORT_SMALLSWIMMINGPOOL,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_SPORT_SQUASHCOURT,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_SPORT_STADIUMTANNOY,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Sewerpipe,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_StoneCorridor,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Stoneroom,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_Underwater,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_WOODEN_ALCOVE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_WOODEN_COURTYARD,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_WOODEN_CUPBOARD,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_WOODEN_HALL,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_WOODEN_LARGEROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_WOODEN_LONGPASSAGE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_WOODEN_MEDIUMROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_WOODEN_SHORTPASSAGE,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,EFFECT_WOODEN_SMALLROOM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ENGAGE_ORDER_Investigate,94,94,0,on-group-end,close (group end),1,bCanInvestigate,5,0,one-tag,agree,1.0,0
+GamePlay,ENGAGE_ORDER_ShootOnSight,94,94,0,on-group-end,close (group end),1,bCanAttack,5,0,one-tag,agree,1.0,0
+GamePlay,ENGAGE_ORDER_WaitUntilDamaged,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,EngagementOrder,,93,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,FadeViewTrigger,129,129,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,FearSpot,122,122,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,Impact,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,LatentScriptedAction,,137,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,LavaVolume,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,LavaZone,98,98,0,on-group-end,close (group end),1,bObsolete,4,0,one-tag,agree,1.0,0
+GamePlay,LevelChange,93,93,0,on-group-end,close (group end),1,bObsolete,4,0,one-tag,agree,1.0,0
+GamePlay,LocalMessagePlus,,100,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,MOVE_ORDER_Advance,192,192,0,on-group-end,close (group end),1,MaxCoverRange,8,0,one-tag,agree,1.0,0
+GamePlay,MOVE_ORDER_Charge,,156,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,MOVE_ORDER_Fallback,147,147,0,on-group-end,close (group end),1,MaxCoverRange,8,0,one-tag,agree,1.0,0
+GamePlay,MOVE_ORDER_Flee,338,338,0,on-group-end,close (group end),1,bStopWhenHidden,5,0,one-tag,agree,1.0,0
+GamePlay,MOVE_ORDER_HoldPosition,102,102,0,on-group-end,close (group end),1,AllowedRadius,8,0,one-tag,agree,1.0,0
+GamePlay,MOVE_ORDER_MaintainCover,111,111,0,on-group-end,close (group end),1,MaxCoverRange,8,0,one-tag,agree,1.0,0
+GamePlay,MessageTextureClient,200,200,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,MoveOrder,137,137,0,on-group-end,close (group end),1,bCancelIfUnreachable,5,0,one-tag,agree,1.0,0
+GamePlay,MusicEvent,165,165,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,PawnTouchTrigger,93,93,0,on-group-end,close (group end),1,TriggerType,5,0,one-tag,agree,1.0,0
+GamePlay,PressureVolume,498,498,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,PressureZone,98,98,0,on-group-end,close (group end),1,bObsolete,4,0,one-tag,agree,1.0,0
+GamePlay,PuzzleMover,148,148,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,PuzzleTrigger,,201,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,RedirectionTrigger,,111,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,RockingSkyZoneInfo,,101,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,RoundRobin,93,93,0,on-group-end,close (group end),1,bObsolete,4,0,one-tag,agree,1.0,0
+GamePlay,SHOOT_ORDER_Burst,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,SHOOT_ORDER_Charge,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,SHOOT_ORDER_Continuous,,93,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,SHOOT_ORDER_Single,92,92,0,on-group-end,close (group end),1,ShotsPerBurst,8,0,one-tag,agree,1.0,0
+GamePlay,SHOOT_ORDER_Snipe,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,SP_IntVar,,104,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,SP_TargetList,93,93,0,on-group-end,close (group end),1,bHidden,5,0,one-tag,agree,1.0,0
+GamePlay,SP_Timer,132,140,-8,early,close (empty block),0,,1,0,empty,disagree,0.5,0
+GamePlay,SP_Trigger,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ScaledSprite,94,94,0,on-group-end,close (group end),1,DrawType,5,0,one-tag,agree,1.0,0
+GamePlay,ScriptedAction,182,182,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ScriptedController,1113,1113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ScriptedSequence,534,534,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,ScriptedTrigger,,122,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,ScriptedTriggerController,,139,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,ShootOrder,,92,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,SlimeVolume,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,SlimeZone,98,98,0,on-group-end,close (group end),1,bObsolete,4,0,one-tag,agree,1.0,0
+GamePlay,SpecialEvent,,94,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,SpecialEventTrigger,299,299,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,SpectatorCam,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,Spotlight,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,Sunlight,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,TeamTrigger,,291,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,TimedTrigger,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,TournamentConsole,208,208,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,TriggerLight,221,221,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,TriggeredCondition,,92,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+GamePlay,TriggeredPlayerStart,99,99,0,on-group-end,close (group end),1,bStatic,5,0,one-tag,agree,1.0,0
+GamePlay,TriggeredScript,448,448,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,VacuumVolume,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,VacuumZone,98,98,0,on-group-end,close (group end),1,bObsolete,4,0,one-tag,agree,1.0,0
+GamePlay,ViewShaker,146,146,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,VisibleTeleporter,98,98,0,on-group-end,close (group end),1,bObsolete,4,0,one-tag,agree,1.0,0
+GamePlay,WaterVolume,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GamePlay,WaterZone,98,98,0,on-group-end,close (group end),1,bObsolete,4,0,one-tag,agree,1.0,0
+GamePlay,counter,111,111,0,on-group-end,close,,,,,group-end,agree,1.0,1
+IpDrv,BufferedTCPLink,128,128,0,on-group-end,close (group end),1,ReceiveMode,5,0,one-tag,agree,1.0,0
+IpDrv,ClientBeaconReceiver,102,119,-17,early,close (empty block),0,,1,0,empty,disagree,0.2,0
+IpDrv,InternetLink,,98,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+IpDrv,LANQueryClient,100,100,0,on-group-end,close (group end),1,bLANQuery,5,0,one-tag,agree,1.0,0
+IpDrv,MasterServerClient,87,101,-14,early,close (empty block),0,,1,0,empty,disagree,0.25,0
+IpDrv,MasterServerGameStats,,108,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+IpDrv,MasterServerLink,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,1
+IpDrv,MasterServerUplink,255,255,0,on-group-end,close,,,,,group-end,agree,1.0,1
+IpDrv,ServerQueryClient,,137,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+IpDrv,TcpLink,101,101,0,on-group-end,close (group end),1,bAlwaysTick,4,0,one-tag,agree,1.0,0
+IpDrv,UdpBeacon,134,134,0,on-group-end,close,,,,,group-end,agree,1.0,1
+IpDrv,UdpGamespyQuery,856,856,0,on-group-end,close,,,,,group-end,agree,1.0,1
+IpDrv,UdpGamespyUplink,116,116,0,on-group-end,close,,,,,group-end,agree,1.0,1
+IpDrv,UdpLink,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,Barrel_Explode,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,ExamplePot_2_Smash,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,ExamplePot_Smash,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,M07_PotSmash_Md,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,M07_PotSmash_Sm,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,M21_Haaken_Pod_Activate,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,Pillar_Smash,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_3rd_KullDisruptorMuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_3rd_P90MuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_3rd_PistolMuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_3rd_SniperMuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_3rd_StaffWeaponMuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_AdvExplosiveMeshActor,277,277,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_AnimatedActor,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_BarrelHit,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_Binoculars_Zoom,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_CaptainStaffWeaponImpactEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_Decals,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_DirtImpact,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_DirtWheel,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_Explosion_2_Blue,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_Explosion_Blue,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_ExplosiveKActor,321,321,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_ExtreniteWeaponProjectileAltEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_ExtreniteWeaponProjectileEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_ExtreniteWeaponSmoke,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_Fire_Small,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_GoaAutoTurretMk2MuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_GoaAutoTurretMk2ProjectileEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_GoaAutoTurretMk2ProjectileImpactEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_GoaAutoTurretMk3MuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_GoaAutoTurretMk3ProjectileEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_GoaAutoTurretMk3ProjectileImpactEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_GoaAutoTurretMuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_GoaAutoTurretProjectileEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_GoaAutoTurretProjectileImpactEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_GoaDropTurretMuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_GoaDropTurretProjectileEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_GoaDropTurretProjectileImpactEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_GoauldTurretMuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_GoauldTurretProjectileEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_GoauldTurretProjectileImpactEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_GrassImpact,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_GrenadeThrowEffect,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HOL_AstralSenseGlowEffect,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HOL_AstralSenseParticle,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HOL_BurnLoop,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HOL_BurnLoopEyes,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HOL_HandCharge,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HOL_Idle,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HOL_Initial,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HOL_NotActive,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HOL_Shoot,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HaakenWeaponAltFireProjectileEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HaakenWeaponChargingEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HaakenWeaponFullImpactEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HaakenWeaponImpactEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HaakenWeaponProjectileEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HaakenWeaponShieldDeploy,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HaakenWeaponShieldDisabled,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_Haaken_Gas,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_Haaken_Gas_01,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HeatShimmer,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_HeatShimmer_01,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_KullDisruptorMuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_KullDisruptorProjectileEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_KullImpact,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_M60TurretMuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_MetalHit,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_MetalImpact,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_Monitor_Explode,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_Monitor_Smoke,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_P90MuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_PistolMuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_RandomTrigger,,93,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Sharpeffects,SE_RibbonDeviceMuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_RockImpact,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_ShotgunMuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_SimpleSmoke,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_SniperMuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_SniperTrail,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_SnowImpact,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_SprinklerEffect,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_StaffCannonBarrelElectric,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_StaffCannonBarrelSmoke,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_StaffCannonChargingEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_StaffCannonMuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_StaffCannonProjectileEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_StaffCannonProjectileImpactEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_StaffWeaponChargingEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_StaffWeaponFullyChargedEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_StaffWeaponImpactEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_StaffWeaponImpactEmitterL,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_StaffWeaponImpactEmitterM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_StaffWeaponMuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_StaffWeaponProjectileEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_StaffWeaponProjectileEmitterL,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_StaffWeaponProjectileEmitterM,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_SuperSoldierProjectileEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_SuperSoldierProjectileImpactEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_ToggleStaticMeshActor,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_Warehouse_Beam,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_WaterWheel,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_ZatExplosion,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_ZatRayEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SimpleSmoke,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,StargateEffect,161,161,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletDecal_Carpet,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletDecal_Default,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletDecal_Dirt,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletDecal_Flesh,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletDecal_Glass,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletDecal_Grass,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletDecal_Ice,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletDecal_Metal,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletDecal_MetalGrate,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletDecal_Rock,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletDecal_Sand,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletDecal_Snow,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletDecal_Wood,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletHit_Default,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletHit_Dirt,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletHit_Flesh,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletHit_Glass,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletHit_Grass,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletHit_Metal,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletHit_Pipe,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletHit_Rock,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletHit_Sand,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletHit_Snow,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletHit_Water,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_BulletHit_Wood,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_EnergyWeaponDecal_Default,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeDecal_Carpet,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeDecal_Default,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeDecal_Dirt,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeDecal_Glass,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeDecal_Grass,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeDecal_Ice,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeDecal_Metal,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeDecal_MetalGrate,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeDecal_Rock,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeDecal_Sand,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeDecal_Snow,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeDecal_Wood,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeExplosion_Default,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeExplosion_Dirt,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeExplosion_Grass,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeExplosion_Metal,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeExplosion_MetalGrate,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeExplosion_Rock,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeExplosion_Sand,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeExplosion_Snow,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_GrenadeExplosion_Water,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,WE_ShockGrenadeExplosion_Default,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,barrel_damage,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,cloth01_anim,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ACTION_ActivateAstralSight,133,133,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ACTION_ChangePodLock,116,116,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ACTION_ChangeVehicleStatus,135,135,0,on-group-end,close (group end),1,ActionString,28,0,one-tag,agree,1.0,0
+StargateContent,ACTION_DeactivateAstralSight,133,133,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ACTION_GivePlayerHint,116,116,0,on-group-end,close (group end),1,ActionString,23,0,one-tag,agree,1.0,0
+StargateContent,ACTION_Hack,143,143,0,on-group-end,close (group end),1,ActionString,11,0,one-tag,agree,1.0,0
+StargateContent,ACTION_IfProximity,178,178,0,on-group-end,close (group end),1,ActionString,26,0,one-tag,agree,1.0,0
+StargateContent,ACTION_Jump,124,124,0,on-group-end,close (group end),1,ActionString,11,0,one-tag,agree,1.0,0
+StargateContent,ACTION_MindControl,142,142,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ACTION_SetAlertnessVariables,106,106,0,on-group-end,close (group end),1,ActionString,38,0,one-tag,agree,1.0,0
+StargateContent,ACTION_SetBotMoveMode,205,205,0,on-group-end,close (group end),1,ActionString,25,0,one-tag,agree,1.0,0
+StargateContent,ACTION_SetBotShootMode,142,142,0,on-group-end,close (group end),1,ActionString,25,0,one-tag,agree,1.0,0
+StargateContent,ACTION_SetSquadFormation,142,142,0,on-group-end,close (group end),1,ActionString,35,0,one-tag,agree,1.0,0
+StargateContent,ACTION_SetSquadScript,133,133,0,on-group-end,close (group end),1,ActionString,28,0,one-tag,agree,1.0,0
+StargateContent,ACTION_SquadEnterVehicle,133,133,0,on-group-end,close (group end),1,ActionString,26,0,one-tag,agree,1.0,0
+StargateContent,ACTION_SquadGetIntoFormation,115,115,0,on-group-end,close (group end),1,ActionString,26,0,one-tag,agree,1.0,0
+StargateContent,ACTION_SquadMoveInFormation,695,695,0,on-group-end,close (group end),1,ActionString,30,0,one-tag,agree,1.0,0
+StargateContent,ACTION_SquadMoveToPlayer,647,647,0,on-group-end,close (group end),1,ActionString,30,0,one-tag,agree,1.0,0
+StargateContent,ACTION_SquadSetBotScript,124,124,0,on-group-end,close (group end),1,ActionString,27,0,one-tag,agree,1.0,0
+StargateContent,ACTION_SquadWander,323,323,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,AlarmLight,106,106,0,on-group-end,close (group end),1,InitialState,6,0,one-tag,agree,1.0,0
+StargateContent,AlarmSiren,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Anubis,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,AttachedMothershipTurret,157,157,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,AttachedMothershipTurretController,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,AttachedMothershipTurretGun,124,124,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,AttachedMothershipTurretGunAmmo,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,AttachedMothershipTurretGunProjectile,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,AttachmentP90Weap,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,AttachmentRepAcidJet,218,218,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,AttachmentZatGun,95,95,0,on-group-end,close (group end),1,Mesh,5,0,one-tag,agree,1.0,0
+StargateContent,BigReplicator,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,BinocularCommandTrigger,181,181,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Binoculars,1111,1111,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,BloodyGrahamCoulder,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,BodySwapTrigger,564,564,0,on-group-end,close (group end),1,SquadMessage,51,0,one-tag,agree,1.0,0
+StargateContent,BotGoauld,215,215,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,C4Ammo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,C4Mission,266,266,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,C4Pickup,104,104,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,C4Prop,216,216,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,C4Weapon,272,272,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,CTFDialHomeDevice,114,114,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,CTFEventHorizon,,94,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,CTFGate,121,121,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,CTFGateTeleporter,,100,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,CaptainStaffWeapon,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,CaptainStaffWeaponAmmo,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,CaptainStaffWeaponAttachment,95,95,0,on-group-end,close (group end),1,Mesh,5,0,one-tag,agree,1.0,0
+StargateContent,CaptainStaffWeaponDamage,95,95,0,on-group-end,close (group end),1,DamageWeaponName,31,0,one-tag,agree,1.0,0
+StargateContent,CaptainStaffWeaponMeleeAmmo,97,97,0,on-group-end,close (group end),1,HitDamage,8,0,one-tag,agree,1.0,0
+StargateContent,CaptainStaffWeaponPickup,95,95,0,on-group-end,close (group end),1,InventoryType,6,0,one-tag,agree,1.0,0
+StargateContent,CaptainStaffWeaponProjectile,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Carter,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,CarterVoicePack,108,108,0,on-group-end,close (group end),1,VoiceSets,167,0,one-tag,agree,1.0,0
+StargateContent,Cond_WhenIntVar,135,135,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Cond_WhenPlayerTriggerChanges,200,200,0,on-group-end,close (group end),1,_nNumParamsDefined,8,0,one-tag,agree,1.0,0
+StargateContent,Cond_WhenTimerEnds,125,125,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,CrystalTunnel,394,394,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,CrystalTunnelCrushed,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,CrystalTunnelLayer,344,344,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,CrystalTunnelPiece,174,174,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,DGPlasmaAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,DecipheringPawn,300,300,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,DecipheringProjectile,185,185,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,DecipheringTrigger,,94,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,DemoSGTeamCarterRoster,107,107,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,DemoSGTeamRoster,107,107,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,DestructableActor,193,193,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,DialHomeDevice,351,351,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Dir_CreateIntVar,105,105,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Dir_CreateTimer,105,105,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Dir_JumpOnIntVar,125,125,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Dir_RunConsoleCommand,114,114,0,on-group-end,close (group end),1,_nNumParamsDefined,8,0,one-tag,agree,1.0,0
+StargateContent,Dir_SceneJump,105,105,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Dir_SetIntVar,125,125,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Dir_SetPlayerStart,165,165,0,on-group-end,close (group end),1,_nNumParamsDefined,8,0,one-tag,agree,1.0,0
+StargateContent,Dir_StartTimer,125,125,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Dir_StopTimer,115,115,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Dir_TriggerActive,115,115,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ElectricDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ElectricLight,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ElectricSparks,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ElectricStaticMeshActor,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ElectrifiedObject,555,555,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,EmptyHands,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,EnslaveRibbonAmmo,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,EnslaveRibbonDevice,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,EnslaveRibbonPickup,95,95,0,on-group-end,close (group end),1,InventoryType,6,0,one-tag,agree,1.0,0
+StargateContent,EnslaveRibbonProjectile,96,96,0,on-group-end,close (group end),1,Damage,8,0,one-tag,agree,1.0,0
+StargateContent,ExplosiveStaticMeshActor,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Extrenite,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ExtreniteAutoTurret,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ExtreniteAutoTurretController,192,192,0,on-group-end,close (group end),1,FovAngle,8,0,one-tag,agree,1.0,0
+StargateContent,ExtreniteAutoTurretGun,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ExtreniteAutoTurretGunAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ExtreniteAutoTurretGunDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ExtreniteAutoTurretGunProjectile,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ExtreniteChild,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ExtreniteSG,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ExtreniteWeapon,214,214,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ExtreniteWeaponAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ExtreniteWeaponAmmo_Enemy,95,95,0,on-group-end,close (group end),1,ProjectileClass,6,0,one-tag,agree,1.0,0
+StargateContent,ExtreniteWeaponAttachment,95,95,0,on-group-end,close (group end),1,DrawScale,8,0,one-tag,agree,1.0,0
+StargateContent,ExtreniteWeaponDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ExtreniteWeaponPickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ExtreniteWeaponProjectile,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ExtreniteWeaponProjectileAlt,248,248,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ExtreniteWeapon_Enemy,96,96,0,on-group-end,close (group end),1,AmmoName,6,0,one-tag,agree,1.0,0
+StargateContent,FORMATION_2Column,107,107,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,FORMATION_HaakenPod,107,107,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,FORMATION_SingleFile,107,107,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,FORMATION_SingleFileSpreadOut,107,107,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,FORMATION_Wedge,107,107,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,FemaleDoctor,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ForceField,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,FragGrenade,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,FragGrenadeAmmo,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,FragGrenadeAttachment,95,95,0,on-group-end,close (group end),1,Mesh,5,0,one-tag,agree,1.0,0
+StargateContent,FragGrenadeExplosion,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,FragGrenadePickup,104,104,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,FragGrenadeProjectile,133,133,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GOAULDRIBBONDEVICE,168,168,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GRENADE,680,680,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Gate,376,376,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GateChevrons,115,115,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GateEventHorizon,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GateIris,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GateKawoosh,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GateSymbolRing,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GeneralHammond,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaAutoTurret,252,252,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaAutoTurretBase,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaAutoTurretController,241,241,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaAutoTurretGun,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaAutoTurretGunAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaAutoTurretGunDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaAutoTurretGunProjectile,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaAutoTurretMK2Controller,358,358,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaAutoTurretMK2Gun,104,104,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaAutoTurretMK2GunAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaAutoTurretMK2GunProjectile,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaAutoTurretMK2Pawn,214,214,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaAutoTurretMK3Gun,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaAutoTurretMK3GunAmmo,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaAutoTurretMK3GunProjectile,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaAutoTurretMK3Pawn,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaDropTurret,259,259,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaDropTurretBase,122,122,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaDropTurretGun,132,132,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaDropTurretGunAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaDropTurretGunDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaDropTurretProjectile,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Goauld,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoauldFirstPrime,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoauldRibbonAmmo,124,124,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoauldRibbonAttachment,,114,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,GoauldRibbonDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoauldRibbonMeleeAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoauldRibbonPickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoauldRibbonProjectile,197,197,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoauldShield,150,150,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoauldShieldEffect,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,GrahamCoulder,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GrenadeAmmo,125,125,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GrenadeMeleeAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GrenadeSand,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HANDOFLIGHT,429,429,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenBot,604,604,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenGrunt,167,167,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenLeader,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenLeaderBot,740,740,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenMK1Weapon,317,317,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenMK1WeaponPickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenMK1Weapon_Bot,96,96,0,on-group-end,close (group end),1,AmmoName,6,0,one-tag,agree,1.0,0
+StargateContent,HaakenMK2Weapon,295,295,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenMK2WeaponAttachment,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,HaakenMK2WeaponPickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenMK2Weapon_Bot,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,HaakenPod,365,365,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenPodDoor,102,102,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenPunchDamage,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,HaakenSwordDamage,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,HaakenVoicePack,107,107,0,on-group-end,close (group end),1,VoiceSets,13,0,one-tag,agree,1.0,0
+StargateContent,HaakenWarrior,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenWeaponAmmo,104,104,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenWeaponAmmo_Bot,96,96,0,on-group-end,close (group end),1,ProjectileClass,6,0,one-tag,agree,1.0,0
+StargateContent,HaakenWeaponAttachment,95,95,0,on-group-end,close (group end),1,Mesh,5,0,one-tag,agree,1.0,0
+StargateContent,HaakenWeaponDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenWeaponProjectile,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenWeaponProjectileFull,279,279,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenWeaponShield,240,240,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenWeaponShieldEffect,201,201,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HackableObject,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HackingPanel,,94,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,HackingPanelCodeA,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HackingPanelCodeB,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HackingPanelCodeC,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HackingPanelCodeD,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HackingPanelGadget,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HackingPanelRingA,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HackingPanelRingB,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HackingPanelRingC,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HackingPanelRingD,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HackingPawn,277,277,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HackingPawnForBot,205,205,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HandOfLightAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HandOfLightAttachment,95,95,0,on-group-end,close (group end),1,Mesh,5,0,one-tag,agree,1.0,0
+StargateContent,HandOfLightMeleeAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HandOfLight_AstralSenseParticle,167,167,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HealthPickup,141,141,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,InfiniteAmmo,94,94,0,on-group-end,close (group end),1,AmmoAmount,8,0,one-tag,agree,1.0,0
+StargateContent,InteractionHands,232,232,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Jackson,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JacksonVoicePack,108,108,0,on-group-end,close (group end),1,VoiceSets,145,0,one-tag,agree,1.0,0
+StargateContent,Jacob_Selmak,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaBase,266,266,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaBotHeavy,869,869,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaBotLight,910,910,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaBotMedium,431,431,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaCaptain,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaGrunt,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaHVoicePack,107,107,0,on-group-end,close (group end),1,VoiceSets,18,0,one-tag,agree,1.0,0
+StargateContent,JaffaHelmetAttachment,114,114,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaHorusH,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaHorusL,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaHorusM,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaJackalH,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaJackalL,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaJackalM,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaKreeStaffWeapon,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaKreeStaffWeaponAmmo,96,96,0,on-group-end,close (group end),1,ProjectileClass,6,0,one-tag,agree,1.0,0
+StargateContent,JaffaKreeStaffWeaponMeleeAmmo,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,JaffaLVoicePack,107,107,0,on-group-end,close (group end),1,VoiceSets,20,0,one-tag,agree,1.0,0
+StargateContent,JaffaMVoicePack,107,107,0,on-group-end,close (group end),1,VoiceSets,20,0,one-tag,agree,1.0,0
+StargateContent,JaffaSerpentH,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaSerpentL,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaSerpentM,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaTeamRoster,107,107,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Jonas,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,KOniellRagdoll,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,KULLDISRUPTOR,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,KeyInventory_SGC,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,KeyPickup_SGC,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,KullDisruptorAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,KullDisruptorAmmoPickup,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,KullDisruptorAttachment,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,KullDisruptorDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,KullDisruptorFull,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,KullDisruptorFullAmmo,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,KullDisruptorFullPickup,95,95,0,on-group-end,close (group end),1,InventoryType,6,0,one-tag,agree,1.0,0
+StargateContent,KullDisruptorFullProjectile,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,KullDisruptorMeleeAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,KullDisruptorPickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,KullDisruptorProjectile,159,159,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,LCDScreen,144,144,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Langaran,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Langaran_Minister,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,LinkedGate,299,299,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,LinkedGateEventHorizon,,249,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,LinkedGateTeleporter,609,609,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,M10_SuperSoldierBattleManager,,133,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,MediumGreenReplicator,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,MediumPurpleReplicator,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,MindControlBase,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,MindControlCrystal,827,827,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,MindControlLinkEmitter,122,122,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,MindControlledBot,240,240,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,MorphTest,104,104,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,NPC,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ONeillVoicePack,108,108,0,on-group-end,close (group end),1,VoiceSets,159,0,one-tag,agree,1.0,0
+StargateContent,ONeill_Lite,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Oma,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Oneill,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,P90Ammo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,P90MeleeAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,P90MuzzleFlash,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,P90Pickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,P90Prototype,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,P90Torch,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,P90TorchPickup,95,95,0,on-group-end,close (group end),1,InventoryType,6,0,one-tag,agree,1.0,0
+StargateContent,PistolAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,PistolAttachment,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,PistolMeleeAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,PistolPickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,PistolPrototype,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ProjDGLightPlasmaPrimary,264,264,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Ptero,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,PteroBoss,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,PteroBossAmmo,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,PteroBossBot,704,704,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,PteroBossClaws,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,PteroBossVoicePack,,107,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,PteroBot,628,628,0,on-group-end,close (group end),1,MinFlyingAroundTime,8,0,one-tag,agree,1.0,0
+StargateContent,PteroClaws,230,230,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,PteroClawsAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,PteroLandingPoint,,102,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,PteroVoicePack,,107,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,Reetou,124,124,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ReetouBot,1607,1607,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ReetouDevice,259,259,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ReetouDeviceAmmo,223,223,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ReetouDevicePickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ReetouDeviceSpray,117,117,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ReetouMeleeAmmo,186,186,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ReetouMeleeAttack,194,194,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ReetouProtector,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ReetouProtectorBot,,394,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,ReetouSuperMeleeAttack,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ReetouVoicePack,107,107,0,on-group-end,close (group end),1,VoiceSets,10,0,one-tag,agree,1.0,0
+StargateContent,ReetouWeapon,178,178,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ReetouWeaponAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ReetouWeaponAttachment,95,95,0,on-group-end,close (group end),1,Mesh,5,0,one-tag,agree,1.0,0
+StargateContent,ReetouWeaponDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ReetouWeaponProjectile,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,RepAmmo,195,195,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,RepQueenEnergyWeapon,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,RepQueenEnergyWeaponAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,RepQueenEnergyWeaponAttachment,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,RepQueenEnergyWeaponDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,RepQueenEnergyWeaponProjectile,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,RepTeamRoster,107,107,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Replicator,426,426,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ReplicatorPossess,503,503,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ReplicatorQueen,104,104,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ReplicatorQueenBot,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,ReplicatorQueenVoicePack,,107,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,ReplicatorVoicePack,,107,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,Roster_Anubis,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_BloodyGrahamCoulder,130,130,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_DropTurret_Horus,140,140,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_DropTurret_Jackal,140,140,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_DropTurret_Serpent,140,140,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Extrenite,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_ExtreniteChild,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_ExtreniteSG,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_FemaleDoctor,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_GeneralHammond,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Goauld,139,139,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_GoauldFirstPrime,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_GoauldGrahamCoulder,141,141,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_GrahamCoulder,112,112,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Haaken,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_HaakenLeader,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Haaken_Warrior,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Jacob_Selmak,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_JaffaHorusH,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_JaffaHorusL,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_JaffaHorusM,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_JaffaHorusSniper,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_JaffaJackalH,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_JaffaJackalL,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_JaffaJackalM,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_JaffaJackalSniper,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_JaffaSerpentH,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_JaffaSerpentL,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_JaffaSerpentM,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_JaffaSerpentSniper,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Jaffa_Captain,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Jaffa_Grunt,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Jonas,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Langaran,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Langaran_Minister,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Oma,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Ptero,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_PteroBoss,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Reetou,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Replicator,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_ReplicatorQueen,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_SGC,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_SGCEngineer,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_SGCMedic,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_SGCOfficer,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_SGCWalter,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Scarab,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Shifu_Harsisis,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_SuperSoldier,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Thor,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Tokra,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Tokra_Armed,95,95,0,on-group-end,close (group end),1,PawnClass,5,0,one-tag,agree,1.0,0
+StargateContent,Roster_Tokra_Councillor,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Roster_Tokra_CouncillorFemale,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SE_BulletTracerProjectile,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SG1Pawn,143,143,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SG1VoicePack,224,224,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SGAssaultRifleShells,122,122,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SGCEngineer,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SGCGrunt,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SGCMedic,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SGCOfficer,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SGCVoicePack,,107,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,SGCWalter,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SGC_DestructibleSecurityDoor,369,369,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SGC_SecurityDoor,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SGC_SecurityDoorObjective,,103,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,SGC_SecurityReader,191,191,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SGDamageBurning,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SGDamageMelee,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SGDamageRepAcid,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SGDamageRifle,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SGDamageZAT,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SGTeamRoster,107,107,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SHOTGUN,340,340,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SNIPERRIFLE,715,715,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Anubis,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_BloodyGrahamCoulder,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_DropTurret_Horus,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_DropTurret_Jackal,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_DropTurret_Serpent,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_ExtreniteChild,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_ExtreniteSG_Quad,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Extrenite_Quad,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Extrenite_Single,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_FemaleDoctor,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_GeneralHammond,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Goauld,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_GoauldFirstPrime,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_GoauldGrahamCoulder,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_GrahamCoulder,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Haaken,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_HaakenLeader,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_HaakenPod,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Haaken_Warrior,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Jacob_Selmak,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_JaffaHorusH_Single,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_JaffaHorusL_Single,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_JaffaHorusM_Single,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_JaffaJackalH_Single,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_JaffaJackalL_Single,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_JaffaJackalM_Single,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_JaffaSerpentH_Patrol,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_JaffaSerpentH_Single,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_JaffaSerpentL_Patrol,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_JaffaSerpentL_Single,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_JaffaSerpentM_Patrol,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_JaffaSerpentM_Single,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Jaffa_Captain,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Jaffa_Full_Patrol,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Jaffa_Patrol,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Jaffa_Single,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Jonas,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Langaran,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Langaran_Minister,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Oma,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_PteroBoss_Single,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Ptero_Flock,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Ptero_Single,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Reetou_Single,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Replicator,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_ReplicatorQueen,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_SGC,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_SGCEngineer,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_SGCMedic,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_SGCOfficer,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_SGCWalter,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Scarab,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Shifu_Harsisis,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_SuperSoldier,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Thor,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Tokra_Armed,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Tokra_Councillor,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Tokra_CouncillorFemale,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SQUAD_Tokra_Single,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,STAFFWEAPON,503,503,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,STINGER,570,570,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Scarab,223,223,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ScarabClawsAmmo,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SearchLight,413,413,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ShieldPickup,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Shifu_Harsisis,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ShockGrenade,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ShockGrenadeAmmo,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ShockGrenadeExplosion,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ShockGrenadePickup,104,104,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ShockGrenadeProjectile,115,115,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ShotgunAmmo,167,167,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ShotgunAttachment,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ShotgunMeleeAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ShotgunPickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SniperRifleAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SniperRifleAttachment,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SniperRifleDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SniperRiflePickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SniperTrail,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StaffCannon,172,172,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StaffCannonAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StaffCannonDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StaffCannonFullyChargedProjectile,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StaffCannonGun,427,427,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StaffCannonGunAttachment,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,StaffCannonProjectile,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StaffWeaponAmmo,123,123,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StaffWeaponAttachment,332,332,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StaffWeaponDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StaffWeaponMeleeAmmo,149,149,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StaffWeaponPickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StaffWeaponProjectile,122,122,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StargateAmmoPickup,94,94,0,on-group-end,close (group end),1,MessageClass,6,0,one-tag,agree,1.0,0
+StargateContent,StargateGrenadeProjectile,320,320,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StargateWeaponPickup,246,246,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StaticReplicator,104,104,0,on-group-end,close (group end),1,Health,8,0,one-tag,agree,1.0,0
+StargateContent,StingerAmmo,141,141,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StingerAttachment,95,95,0,on-group-end,close (group end),1,Mesh,5,0,one-tag,agree,1.0,0
+StargateContent,StingerDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StingerExplode,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StingerPickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StingerProjectile,530,530,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,StingerTrail,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SuperSoldier,238,238,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SuperSoldierAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SuperSoldierBot,601,601,0,on-group-end,close (group end),1,bUseScriptFacing,5,0,one-tag,agree,1.0,0
+StargateContent,SuperSoldierGun,186,186,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SuperSoldierGunAttachment,95,95,0,on-group-end,close (group end),1,Mesh,5,0,one-tag,agree,1.0,0
+StargateContent,SuperSoldierGunDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SuperSoldierGunPickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SuperSoldierProjectile,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SuperSoldierPunchDamage,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,SuperSoldierVoicePack,,107,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,TERWEAPON,503,503,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,TERWeaponAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,TERWeaponAttachment,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,TERWeaponDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,TERWeaponPickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,TERWeaponProjectile,140,140,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Tealc,122,122,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,TealcVoicePack,108,108,0,on-group-end,close (group end),1,VoiceSets,179,0,one-tag,agree,1.0,0
+StargateContent,TeamVoicePack,665,665,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,TestScreenplay,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,Thor,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Tokra,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,TokraVoicePack,,107,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,Tokra_Armed,96,96,0,on-group-end,close (group end),1,RequiredEquipment,34,0,one-tag,agree,1.0,0
+StargateContent,Tokra_Councillor,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Tokra_CouncillorFemale,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,Train,227,227,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,TrainWagon,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,TransportPlatform,173,173,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,TransportPlatformTeleporter,725,725,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,VoiceSG,107,107,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,WeapRepDefault,371,371,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,WeapScarabNipper,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ZATGUN,206,206,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ZatExplosion,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ZatGunAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ZatGunAmmo_JaffaCaptain,96,96,0,on-group-end,close (group end),1,ProjectileClass,6,0,one-tag,agree,1.0,0
+StargateContent,ZatGunAmmo_Weak,96,96,0,on-group-end,close (group end),1,ProjectileClass,6,0,one-tag,agree,1.0,0
+StargateContent,ZatGunPickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ZatGun_JaffaCaptain,96,96,0,on-group-end,close (group end),1,AmmoName,6,0,one-tag,agree,1.0,0
+StargateContent,ZatGun_Weak,96,96,0,on-group-end,close (group end),1,AmmoName,6,0,one-tag,agree,1.0,0
+StargateContent,ZatMeleeAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ZatPulse,171,171,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ZatRayEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ACTION_ActivateHelmet,108,108,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ACTION_ChangeBotWeapon,,162,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,ACTION_ChangeVehicleStatus,135,135,0,on-group-end,close (group end),1,ActionString,28,0,one-tag,agree,1.0,0
+StargateGame,ACTION_DespawnEnemies,,153,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,ACTION_DisplaySGText,153,153,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ACTION_ForceBotEnemy,,207,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,ACTION_GuardActor,171,171,0,on-group-end,close (group end),1,ActionString,25,0,one-tag,agree,1.0,0
+StargateGame,ACTION_GuardPlayer,144,144,0,on-group-end,close (group end),1,ActionString,26,0,one-tag,agree,1.0,0
+StargateGame,ACTION_Lookat,171,171,0,on-group-end,close (group end),1,ActionString,20,0,one-tag,agree,1.0,0
+StargateGame,ACTION_PlaySGSound,431,431,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ACTION_ResetSG1,,153,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,ACTION_ReviveSG1,,153,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,ACTION_SGWaitForPlayer,243,243,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ACTION_SaveGame,,144,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,ACTION_SetBotScript,279,279,0,on-group-end,close (group end),1,ActionString,26,0,one-tag,agree,1.0,0
+StargateGame,ACTION_SetBotShootState,180,180,0,on-group-end,close (group end),1,PriorityModifierWhenEnemyNotVisible,8,0,one-tag,agree,1.0,0
+StargateGame,ACTION_SetBotTargetPriority,162,162,0,on-group-end,close (group end),1,NewTargetPriority,8,0,one-tag,agree,1.0,0
+StargateGame,ACTION_SetBotToSnipe,199,199,0,on-group-end,close (group end),1,ActionString,45,0,one-tag,agree,1.0,0
+StargateGame,ACTION_SetCommandStatus,,126,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,ACTION_SetPawnHealth,126,126,0,on-group-end,close (group end),1,ActionString,16,0,one-tag,agree,1.0,0
+StargateGame,ACTION_SetPlayerMoveRestrictions,153,153,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ACTION_SetPosture,,108,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,ACTION_SetTeamAggroStatus,180,180,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ACTION_SpawnBot,235,235,0,on-group-end,close (group end),1,ActionString,16,0,one-tag,agree,1.0,0
+StargateGame,ACTION_SpawnScriptedActor,236,236,0,on-group-end,close (group end),1,ActionString,27,0,one-tag,agree,1.0,0
+StargateGame,ACTION_SpawnSquad,182,182,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ACTION_StopGuardPlayer,117,117,0,on-group-end,close (group end),1,ActionString,31,0,one-tag,agree,1.0,0
+StargateGame,ACTION_SuggestNextState,126,126,0,on-group-end,close (group end),1,ActionString,24,0,one-tag,agree,1.0,0
+StargateGame,ACTION_Talk,550,550,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ACTION_VehicleEnter,171,171,0,on-group-end,close (group end),1,ActionString,20,0,one-tag,agree,1.0,0
+StargateGame,ACTION_VehicleExit,144,144,0,on-group-end,close (group end),1,ActionString,19,0,one-tag,agree,1.0,0
+StargateGame,ACTION_WaitForPlayerGettingInVehicle,153,153,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,AIMSG_Cloak,,178,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,AIMSG_ConcentrateFire,,683,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,AIMSG_Stargate,,537,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,AIMSG_TakeCover,,250,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,AlarmPanel,257,257,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,AmmoAttachment,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,AssaultPath,351,351,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,AutosaveCheckpoint,142,142,0,on-group-end,close (group end),1,bTriggerOnceOnly,5,0,one-tag,agree,1.0,0
+StargateGame,Beacons,198,198,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,BeamArc,106,106,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,BlueFlag,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,BlueFlagBase,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,BotBase,2950,2950,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,BotEnemy,11508,11508,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,BotGuide,,566,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,BotLeader,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,BotLite,,793,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,BotSG,5674,5674,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,CTFBase,367,367,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,CTFFlag,823,823,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,CTFFlagMesh,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,CTFGame,1101,1101,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,CTFMessage,329,329,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,CTFScoreboard,735,735,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,CarpetSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,CommandInterface,2464,2464,0,on-group-end,close (group end),1,bVisible,5,0,one-tag,agree,1.0,0
+StargateGame,ConcreteSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,Constructions,,94,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,CoverInfo,253,253,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,DMMutator,186,186,0,on-group-end,close (group end),1,AirControl,8,0,one-tag,agree,1.0,0
+StargateGame,DMRoster,,146,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,DeathMatch,2708,2708,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,DestroyableObjective,245,245,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,DirtImpact,96,96,0,on-group-end,close (group end),1,bNoDelete,5,0,one-tag,agree,1.0,0
+StargateGame,DirtSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,DirtWheel,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,DisplayActor,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,DrawOpBase,149,149,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,DrawOpImage,226,226,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,DrawOpText,231,231,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,DustStormVolume,,256,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,Electrocutor,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ExplosiveMeshActor,124,124,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,FORMATION_4_Diamond,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,FORMATION_4_Diamond_Combat,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,FORMATION_4_Line,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,FORMATION_4_Y,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,FORMATION_4_Y_Tight,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,FORMATION_Transporter,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,FabricSurface,96,96,0,on-group-end,close (group end),1,ImpactSounds,8,0,one-tag,agree,1.0,0
+StargateGame,FadeScreenEffect,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,FarClipChange,132,132,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,FirstPersonHandsAttachment,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,FleshSurface,96,96,0,on-group-end,close (group end),1,ImpactSounds,8,0,one-tag,agree,1.0,0
+StargateGame,FontInfo,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GameHud,4476,4476,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GameObject,627,627,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GameObjective,468,468,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GlassSurface,96,96,0,on-group-end,close (group end),1,ImpactSounds,8,0,one-tag,agree,1.0,0
+StargateGame,GoauldConsole,289,289,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GoauldConsoleCrystal,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GoauldConsoleFillVessel,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GoauldConsoleHud,2678,2678,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GoauldConsoleSocket,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GoauldConsoleTrigger,441,441,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GoauldConsoleVessel,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GrassImpact,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GrassSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GravCrane,549,549,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GravCraneConsole,447,447,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GravCraneConsoleScreen,194,194,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GravCraneCorner,152,152,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GravCraneLifter,990,990,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GravCraneProjector,124,124,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,HOLEffect,96,96,0,on-group-end,close (group end),1,shieldMat,6,0,one-tag,agree,1.0,0
+StargateGame,HOLScreenEffect,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,HealthRegenerator,197,197,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,HelmetAttachment,124,124,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,HelpCarterWaypoint,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,HelpJacksonWaypoint,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,HelpSGBotWaypoint,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,HelponeillWaypoint,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,HelptealcWaypoint,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,HighlightStaticMeshActor,96,96,0,on-group-end,close (group end),1,bStatic,5,0,one-tag,agree,1.0,0
+StargateGame,HitEffectManager,239,239,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,HoldSpot,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,IceSurface,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,Influence,112,112,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,IntelligentSpawner,323,323,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,KarmaTowActor,327,327,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,KeyInventory,,115,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,KeyPickup,116,116,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,KillerMessagePlus,122,122,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,LastManScoreboard,681,681,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,LastManStandingGame,115,115,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,LastManStandingRules,,184,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,LastManTeamGame,115,115,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,LastManTeamRules,,202,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,LevelGamePlay,101,101,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,LevelGamePlay_DeathMatch,101,101,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,LevelGameRules,166,166,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,LimitationVolume,,135,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,LinkedTacticalTarget,122,122,0,on-group-end,close (group end),1,bCollideActors,5,0,one-tag,agree,1.0,0
+StargateGame,LockedObjective,385,385,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,MarbleSurface,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,MetalGrateSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,MetalImpact,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,MetalSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,MobileShield,95,95,0,on-group-end,close (group end),1,Health,8,0,one-tag,agree,1.0,0
+StargateGame,MovementMarker,135,135,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,MudSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,MuzzleFlashAttachment,106,106,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,NotificationManager,158,158,0,on-group-end,close (group end),1,NotificationLifeTime,8,0,one-tag,agree,1.0,0
+StargateGame,PickupMessagePlus,123,123,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,PipeSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,PlantSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ProgressTrigger,628,628,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,RechargingAmmo,142,142,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,RedFlag,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,RedFlagBase,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,RedSayMessagePlus,102,102,0,on-group-end,close (group end),1,DrawColor,9,0,one-tag,agree,1.0,0
+StargateGame,ReflectionCamera,217,217,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,RefractionCamera,144,144,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,RepAcidHitsWall,126,126,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ReplicatorHUD,2788,2788,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,RockImpact,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,RockSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,RosterEntry,320,320,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SG1AIMsgManager,,448,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,SG1HealthRegenerator,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,SG1ShieldBelt,132,132,0,on-group-end,close (group end),1,InvisDrainingRate,8,0,one-tag,agree,1.0,0
+StargateGame,SGEtherealObjective,,94,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,SGFontInfo,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGFormation,599,599,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGGenericOrderActor,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGInsetCamera,197,197,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGInsetCameraLookAt,,128,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,SGInsetCameraTarget,214,214,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGInsetMatineeTarget,98,98,0,on-group-end,close (group end),1,bObsolete,5,0,one-tag,agree,1.0,0
+StargateGame,SGInsetTriggerTarget,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,SGLevel,94,94,0,on-group-end,close (group end),1,bHidden,5,0,one-tag,agree,1.0,0
+StargateGame,SGLevelGamePlay,102,102,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGLoadingPageBase,,216,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,SGMenuInteraction,5296,5296,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGOrder,179,179,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGOrderAttack,476,476,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGOrderDecypher,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGOrderEngineer,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGOrderFollow,268,268,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGOrderGoto,350,350,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGOrderHold,340,340,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGOrderHoldFire,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGOrderMission,96,96,0,on-group-end,close (group end),1,Description,29,0,one-tag,agree,1.0,0
+StargateGame,SGOrderOpenFire,269,269,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGOrderTakePoint,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGOrderUse,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGPlayerOrders,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,SGScreenBloom,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGScreenBlur,,98,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,SGScreenComboFlash,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,SGScreenDOF,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGScreenEmissive,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGScreenEmissiveWithBloom,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,SGScreenMenuPause,96,96,0,on-group-end,close (group end),1,FadeTime,8,0,one-tag,agree,1.0,0
+StargateGame,SGScreenMotionBlur,,98,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,SGScreenRadialBlur,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGScreenSniperOverlay,98,98,0,on-group-end,close (group end),1,RadialBlurAmount,8,0,one-tag,agree,1.0,0
+StargateGame,SGServerLoading,203,203,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGTeamAI,99,99,0,on-group-end,close (group end),1,SquadType,5,0,one-tag,agree,1.0,0
+StargateGame,SGTriggeredCondition,,98,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,SGVoicePackExtended,1490,1490,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SandSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SayMessagePlus,221,221,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ScopedWeapon,927,927,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ScriptedSpawner,119,119,0,on-group-end,close (group end),1,Actions,8,0,one-tag,agree,1.0,0
+StargateGame,SelectionMenu,907,907,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,Sequence_GotoActor,97,97,0,on-group-end,close (group end),1,Actions,15,0,one-tag,agree,1.0,0
+StargateGame,ShadowManager,246,246,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ShieldBelt,540,540,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ShieldBeltAttach,154,154,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ShieldBeltMP,94,94,0,on-group-end,close (group end),1,bEnableRecharge,5,0,one-tag,agree,1.0,0
+StargateGame,ShieldEffect,115,115,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SkinSwapUseTrigger,152,152,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SnipingVolume,,133,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,SnowImpact,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SnowSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SquadAIBasic,4347,4347,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SquadAISG,3057,3057,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SquadMenu,855,855,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SquadRoster,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StargateAIMsgManager,,133,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,StargateAmmo,532,532,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StargateArmor,,204,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,StargateDamageType,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,StargateDeathMatch,477,477,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StargateDeathMessage,305,305,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StargateDestroyableObjective,,100,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,StargateGameReplicationInfo,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StargateHUD,3528,3528,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StargateLockedObjective,,100,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,StargatePassengerTrigger,,107,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,StargatePawn,4587,4587,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StargatePlayer,5503,5503,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StargateProjectile,318,318,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StargateRechargeWeapons,308,308,0,on-group-end,close (group end),1,AmmoName,6,0,one-tag,agree,1.0,0
+StargateGame,StargateScoreBoard,1390,1390,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StargateStationaryWeapon,211,211,0,on-group-end,close (group end),1,WarmUpTime,8,0,one-tag,agree,1.0,0
+StargateGame,StargateTeamHUD,449,449,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StargateTextTrigger,268,268,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StargateTriggeredObjective,,100,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,StargateVehicle,1320,1320,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StargateVehiclePassenger,1241,1241,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StargateVehicleSound,93,93,0,on-group-end,close (group end),1,SoundVolume,5,0,one-tag,agree,1.0,0
+StargateGame,StargateVoicePack,2041,2041,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StargateWeapon,3406,3406,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StargateWeaponAttachment,378,378,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StargateWeaponEmplacement,564,564,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StartupMessage,374,374,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StaticMenuPane,248,248,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StoryModeGame,5444,5444,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StoryModeScoreboard,419,419,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SubActionDepthOfField,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,TacticalTarget,374,374,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,TeamAI,1678,1678,0,on-group-end,close (group end),1,SquadType,5,0,one-tag,agree,1.0,0
+StargateGame,TeamDeathMatch,1547,1547,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,TeamPlayerReplicationInfo,,112,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,TeamSayMessagePlus,266,266,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,TeamScriptedSequence,96,96,0,on-group-end,close (group end),1,TeamIndex,8,0,one-tag,agree,1.0,0
+StargateGame,TeamStartToggleTrigger,,201,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,TeamTeleporter,176,176,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,TextTrigger,178,178,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,TimeMessage,122,122,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,TransportRingMesh,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,TransportRings,403,403,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,TriggerablePhysicsVolume,96,96,0,on-group-end,close (group end),1,bStatic,5,0,one-tag,agree,1.0,0
+StargateGame,TriggeredObjective,,290,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,UIProgressBar,275,275,0,on-group-end,close (group end),1,ProgressColour,9,0,one-tag,agree,1.0,0
+StargateGame,UITextBox,617,617,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,UIWidget,909,909,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,UnrealMPGameInfo,758,758,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,UnrealPawn,670,670,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,UnrealPlayer,1115,1115,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,UnrealScriptedSequence,188,188,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,UnrealTeamInfo,387,387,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,VehicleWaypoint,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,VehicleWeapon,,263,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,VehicleWeaponAttachment,124,124,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,VentSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,VictimMessage,122,122,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,VoiceSelector,580,580,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,WarpPortalTrigger,254,254,0,on-group-end,close (group end),1,Delay,8,0,one-tag,agree,1.0,0
+StargateGame,WaterSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,WaterVolumeMovable,97,97,0,on-group-end,close (group end),1,bStatic,5,0,one-tag,agree,1.0,0
+StargateGame,WaterWheel,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,Waypoint,682,682,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,WeaponMenu,620,620,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,WeaponZoomInteraction,,115,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,WillowWhisp,169,169,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,WoodSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ZoneFogChange,196,196,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,defaultsurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,ChapterList,139,139,0,on-group-end,close (group end),1,Hint,32,0,one-tag,agree,1.0,0
+StargateMenus,ChapterSelectionPanel,123,123,0,on-group-end,close (group end),1,ChapterList,6,0,one-tag,agree,1.0,0
+StargateMenus,CharacterSelectionList,183,183,0,on-group-end,close (group end),1,Hint,34,0,one-tag,agree,1.0,0
+StargateMenus,CharacterSelectionPanel,92,92,0,on-group-end,close (group end),1,CharList,6,0,one-tag,agree,1.0,0
+StargateMenus,ConnectPanel,102,102,0,on-group-end,close (group end),1,MessageDisplay,6,0,one-tag,agree,1.0,0
+StargateMenus,CoopPlayerPanel,573,573,0,on-group-end,close (group end),1,PlayerListBox,6,0,one-tag,agree,1.0,0
+StargateMenus,CreditsPage,93,93,0,on-group-end,close (group end),2,TempLB,18,0,tags,agree,1.0,1
+StargateMenus,CurrentChapterPanel,140,140,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,CurrentCharPanel,130,130,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,CurrentGameModePanel,131,131,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,CurrentProfilePanel,158,158,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,DeleteProfilePage,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,DeleteSavedGamePage,138,138,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,ErrorPage,138,138,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,ExtrasPage,93,93,0,on-group-end,close (group end),2,TempLB,17,0,tags,agree,1.0,1
+StargateMenus,GameModeList,157,157,0,on-group-end,close (group end),1,Hint,34,0,one-tag,agree,1.0,0
+StargateMenus,GameModeSelectionPanel,103,103,0,on-group-end,close (group end),1,ModeList,6,0,one-tag,agree,1.0,0
+StargateMenus,HintScreen,186,186,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,InGameInfoPanel,247,247,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,InGameInfoScreen,131,131,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,InGameMenu,138,138,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,InGameScoreboard,473,473,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,LeftLockingPanel,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,LoadGameMenu,210,210,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,MainMenu,120,120,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,MapFileList,150,150,0,on-group-end,close (group end),1,Hint,28,0,one-tag,agree,1.0,0
+StargateMenus,MapSelectionPanel,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,MissionBriefingPanel,133,133,0,on-group-end,close (group end),1,MissionTextBox,6,0,one-tag,agree,1.0,0
+StargateMenus,MultiPlayerInGame,104,104,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,MultiplayerCharSelect,255,255,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,MultiplayerGameSelect,259,259,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,MultiplayerMapFileList,87,95,-8,early,close (empty block),0,,1,0,empty,disagree,0.5,0
+StargateMenus,MultiplayerMapSelect,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,MultiplayerMapSelectionPanel,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,MultiplayerMenu,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,MultiplayerServerSelect,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,NoMatchFoundPage,102,102,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,NotYetImplementedPage,102,102,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,ObjectivesPanel,771,771,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,OptionsEditAppearance,230,230,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,OptionsEditAudio,221,221,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,OptionsEditBase,165,165,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,OptionsEditProfile,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,OptionsEditVideo,329,329,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,OptionsPage,176,176,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,OverwriteSavedGamePage,140,140,0,on-group-end,close (group end),1,Desc,6,0,one-tag,agree,1.0,0
+StargateMenus,ProfilePanel,132,132,0,on-group-end,close (group end),1,ProfileList,6,0,one-tag,agree,1.0,0
+StargateMenus,QuestionPage,129,129,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,QuickLoadMapTempPage,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,QuitPage,122,122,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,RestartGame,131,131,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,ReturnToMainPage,94,94,0,on-group-end,close (group end),1,Question,31,0,one-tag,agree,1.0,0
+StargateMenus,RightLockingMenuPanel,155,155,0,on-group-end,close (group end),1,HintLB,6,0,one-tag,agree,1.0,0
+StargateMenus,RightLockingPanel,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,SGPageBase,299,299,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,SaveGameMenu,246,246,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,SaveGamePanel,132,132,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,SavedGameList,,275,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateMenus,SelectPawnPage,207,207,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,SelectPawnPanel,148,148,0,on-group-end,close (group end),1,PawnListBox,6,0,one-tag,agree,1.0,0
+StargateMenus,SelectTeamPage,161,161,0,on-group-end,close (group end),6,SelTeamPanel,40,0,tags,agree,1.0,1
+StargateMenus,SelectTeamPanel,238,238,0,on-group-end,close (group end),1,TeamListBox,6,0,one-tag,agree,1.0,0
+StargateMenus,ServerList,156,156,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,ServerSelectionListBox,459,459,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,ServerSelectionPage,177,177,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,ServerSelectionPanel,114,114,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,SinglePlayerChapterSelect,190,190,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,SinglePlayerInGame,122,122,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,SinglePlayerMenu,138,138,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,SinglePlayerNewGame,132,132,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,SinglePlayerSelectProfile,231,231,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,SinglePlayerTutorial,139,139,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,SystemLinkMenu,138,138,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,TextGameInfo,139,139,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,VSMainMenu,202,202,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,VirtualKeyboardPage,186,186,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,VirtualKeyboardPanel,1121,1121,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,WaitingForPlayers,246,246,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,XBoxLiveFindGameMenu,354,354,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,XBoxLiveFriendsMenu,273,273,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,XBoxLiveMenu,552,552,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,XBoxLivePlayMenu,363,363,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,XBoxLiveServerSelect,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,XBoxLiveServerSelectionListBox,158,158,0,on-group-end,close (group end),1,bIsLan,5,0,one-tag,agree,1.0,0
+StargateMenus,XBoxLiveServerSelectionPanel,92,92,0,on-group-end,close (group end),1,ServerListBox,6,0,one-tag,agree,1.0,0
+StargateMenus,XBoxLiveSignOutConfirm,129,129,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,ACTION_CarpetBombing,160,160,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,ACTION_MoveToLandingPoint,151,151,0,on-group-end,close (group end),1,ActionString,20,0,one-tag,agree,1.0,0
+StargateVehicles,ACTION_VehicleActivateTurret,178,178,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,ACTION_VehicleTransportRings,142,142,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,APC,266,266,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,APCInteriorSeat,93,93,0,on-group-end,close (group end),1,ExitPositions,17,0,one-tag,agree,1.0,0
+StargateVehicles,APCM60Gun,306,306,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,APCM60GunAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,APCM60GunAttachment,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,APCM60GunDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,APCM60GunMuzzleFlash,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,APCM60Turret,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AirborneTurret,,115,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateVehicles,AlkeshBomb,149,149,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AlkeshBombAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AlkeshBombDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AlkeshBombProjectile,247,247,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AlkeshBomber,744,744,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AlkeshBomberBot,1796,1796,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AlkeshCannon,203,203,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AlkeshCannonAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AlkeshCannonAttachment,94,94,0,on-group-end,close (group end),1,Mesh,5,0,one-tag,agree,1.0,0
+StargateVehicles,AlkeshCannonDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AlkeshCannonProjectile,149,149,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AlkeshCockpit,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AlkeshEngine,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AlkeshLandingZone,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AlkeshUnderHull,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AttachedAlkeshTurret,123,123,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AttachedAlkeshTurretController,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateVehicles,AttachedAlkeshTurretGun,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AttachedAlkeshTurretGunAmmo,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AttachedAlkeshTurretGunProjectile,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AttachedDeathGliderTurret,195,195,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AttachedDeathGliderTurretController,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateVehicles,AttachedDeathGliderTurretGun,152,152,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AttachedDeathGliderTurretGunAmmo,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,AttachedDeathGliderTurretGunProjectile,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,DeathGlider,586,586,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,DeathGliderBot,841,841,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,DeathGliderGun,266,266,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,DeathGliderGunAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,DeathGliderGunDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,DeathGliderGunProjectile,262,262,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,FlipVehicleTrigger,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,GatlingGun,135,135,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,GatlingGunAttachment,124,124,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,GoauldDrone,175,175,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,GoauldDroneBot,1135,1135,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,GoauldDroneWeapon,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,GoauldDroneWeaponAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,GoauldDroneWeaponAttachment,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,GoauldDroneWeaponDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,GoauldDroneWeaponProjectile,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,GoauldKillerDroid,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,GoauldKillerDroidBot,271,271,0,on-group-end,close (group end),1,PauseTime,8,0,one-tag,agree,1.0,0
+StargateVehicles,GoauldKillerDroidMeleeAmmo,212,212,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,GoauldKillerDroidWeapon,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,GoauldTurretEmplacement,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,GoauldTurretEmplacementGun,159,159,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,GoauldTurretEmplacementGunAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,GoauldTurretEmplacementGunDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,GoauldTurretEmplacementProjectile,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverCraft,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverCraftFixedGun,275,275,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverCraftFixedGunAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverCraftFixedGunDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverCraftLaserProjectile,224,224,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverCraftPlasmaProjectile,262,262,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverCraftPortSeat,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverCraftStarboardSeat,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverCraftTurretGun,295,295,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverCraftTurretGunAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverCraftTurretGunAttachment,105,105,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverCraftTurretGunDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverCraftTurretGunPawn,157,157,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverTank,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverTankCannon,298,298,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverTankCannonAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverTankCannonAttachment,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverTankCannonDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverTankCannonProjectile,224,224,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HoverTankPilotBot,270,270,0,on-group-end,close (group end),1,SpawnBone,6,0,one-tag,agree,1.0,0
+StargateVehicles,HoverTankTurret,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,Hummvee,266,266,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HummveeInteriorSeat,93,93,0,on-group-end,close (group end),1,ExitPositions,29,0,one-tag,agree,1.0,0
+StargateVehicles,HummveeM60Gun,96,96,0,on-group-end,close (group end),1,AttachmentClass,6,0,one-tag,agree,1.0,0
+StargateVehicles,HummveeM60GunAttachment,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HummveeMachineGun,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HummveeTurretRear,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HummveeTurretRearLeft,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,HummveeTurretRearRight,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,Jeep,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,M60TurretEmplacement,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,M60TurretGun,276,276,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,QuadBike,266,266,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,QuadBikeSeat,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,Roster_Alkesh_Bomber,150,150,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,Roster_DeathGlider,114,114,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,Roster_Goauld_Drone,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,Roster_Goauld_Killer_Droid,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,Roster_HoverTank,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,Roster_HoverTankPilot,95,95,0,on-group-end,close (group end),1,PawnClass,6,0,one-tag,agree,1.0,0
+StargateVehicles,Roster_Teltak,105,105,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SQUAD_Alkesh_Bomber_Single,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SQUAD_DeathGlider_Single,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SQUAD_Goauld_Drone_Single,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SQUAD_Goauld_Killer_Droid_Single,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SQUAD_HoverTankPilots,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SQUAD_HoverTank_Single,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SQUAD_Teltak_Single,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,Semektet,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SemektetAttachment,105,105,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SemektetMortarGun,422,422,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SemektetMortarGunAmmo,114,114,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SemektetMortarGunAttachment,95,95,0,on-group-end,close (group end),1,DriverAttachmentBone,6,0,one-tag,agree,1.0,0
+StargateVehicles,SemektetMortarGunProjectile,276,276,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SemektetMortarGunTarget,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SemektetMortarTurret,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SemektetStaffCannonAttachment,95,95,0,on-group-end,close (group end),1,DriverAttachmentBone,6,0,one-tag,agree,1.0,0
+StargateVehicles,SemektetStaffCannonGun,164,164,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SemektetStaffCannonGunAmmo,125,125,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SemektetStaffCannonProjectile,97,97,0,on-group-end,close (group end),1,ProjectileEmitterClass,6,0,one-tag,agree,1.0,0
+StargateVehicles,SemektetStaffTurret,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SemektetStaffTurretLeft,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,SemektetStaffTurretRight,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,StargateCar,681,681,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,StargateCopter,277,277,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,StargateHover,718,718,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,StargateVehicleGunAttachment,,114,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateVehicles,StargateVehicleSeat,311,311,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,Teltak,285,285,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,TeltakBot,1155,1155,0,on-group-end,close (group end),1,bBotLightVersion,5,0,one-tag,agree,1.0,0
+StargateVehicles,TempleTurretEmplacement,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,TempleTurretGun,258,258,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,TempleTurretGunAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,TempleTurretGunDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,TempleTurretGunProjectile,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,VehicleRemoteTurret,,112,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateVehicles,VehicleTurret,205,205,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateVehicles,VehicleWeakPoint,107,107,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,AcidBurn,102,102,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,AlkeshBombEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,AlkeshBombExplosionEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,AlkeshExplosionEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,AlkeshHeavyPlasmaEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,AlkeshHeavyPlasmaExplosionEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,AnimSpriteEffect,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,Blood,101,101,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,BloodBurst,91,91,0,on-group-end,close (group end),1,bNoDelete,4,0,one-tag,agree,1.0,0
+Stargateeffects,BloodDecal,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,BloodHit,,102,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Stargateeffects,BloodSmudge,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,BloodSpray,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,BulletTracer,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,BurningEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,Chip,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,CrystalTunnelDissolve,111,111,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,CrystalTunnelGrow,111,111,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,DGLightPlasmaEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,Danger_Notify,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,DecipheringEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,DustStormEmitter,110,110,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,DustStormEmitterLite,92,92,0,on-group-end,close (group end),1,Emitters,11,0,one-tag,agree,1.0,0
+Stargateeffects,ExplosiveCrateChips,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,ExplosiveCrateEmitterA,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,ExplosiveCrateEmitterB,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,ExplosiveCrateEmitterC,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,ExplosiveExplosionEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,ExplosiveScorch,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,ForceFieldImpactEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,GoaAutoTurretExplosionEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,GoauldDroneExplosionEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,GoauldDroneWeaponProjectileEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,GravCranePowerEmitter,138,138,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,GravEffect,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,HaakenPodDoorOpenEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,HaakenPodLaunchEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,HoverCraftLaserEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,HoverCraftPlasmaEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,HoverTankHeavyPlasmaEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,P90Shells,118,118,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,PclQuickRepAcidSmoke,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,PclRepAcid,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,PclRepAcidSmoke,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,PclZatOverheatSmoke,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,Pock,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,Pot_2_Smash,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,Pot_Smash,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,ReetouWeaponProjectileEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,RepQueenEnergyProjectileEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,RepScarProjSmall,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,RepScarProjSmallest,92,92,0,on-group-end,close (group end),1,EndScale,8,0,one-tag,agree,1.0,0
+Stargateeffects,RingTransportEmitter,174,174,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,SE_BloodSpray,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,SE_GibbEffect,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,SE_HOLDeathEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,SGBreakingGlassEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,SGPock,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,SGScarabTrail,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,SGShotgunPock,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,SGVehicleFragment,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,SG_SpriteBloodPuff,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,SG_SpriteSmokePuff,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,ScarabPuff,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,ScarabSplat,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,Scorch,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,TorchFire,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,TrainSmokeEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,TransportRingSpawn,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,UT_SpriteSmokePuff,101,101,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,bigRepScarProj,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,burnGrate,,94,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Stargateeffects,burnProjector,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,pclSGAssaultRifleShells,120,120,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,scaleWall,,93,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UDebugMenu,UDebugBlueLookAndFeel,5273,5273,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UDebugGraphWindow,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UDebugMapList,,140,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UDebugMenu,UDebugMapListBox,158,158,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UDebugMapListWindow,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UDebugMenuBar,,1683,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UDebugMenu,UDebugOpenCW,639,639,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UDebugOpenWindow,289,289,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UDebugRootWindow,261,261,0,on-group-end,close (group end),1,LookAndFeelClass,39,0,one-tag,agree,1.0,0
+UDebugMenu,UDebugSmallLoadMapButton,,238,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UDebugMenu,UDebugVideoClient,427,427,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UDebugVideoWindow,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphBSPPage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphBatchPage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphCollisionPage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphDecoLayerPage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphFluidPage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphFramePage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphGame2Page,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphGamePage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphHardware2Page,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphHardwarePage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphKarmaPage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphLightMapPage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphMatineePage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphMeshPage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphMiscGamePage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphNetPage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphParticlePage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphProjectorPage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphStaticMeshPage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphStatsPage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphStencilPage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphTerrainPage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UGraphVisibilityPage,401,401,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UPreview,UPreviewMapListClient,679,679,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UPreview,UPreviewRootWindow,138,138,0,on-group-end,close (group end),1,LookAndFeelClass,38,0,one-tag,agree,1.0,0
+UPreview,UPreviewSkinnedButton,200,200,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UPreview,UPreviewSkinnedDialogClientWindow,227,227,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UWindow,UWindowBase,,102,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowBitmap,,93,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowButton,201,201,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UWindow,UWindowCheckbox,,113,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowClientWindow,,102,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowComboButton,230,230,0,on-group-end,close (group end),1,bNoKeyboard,5,0,one-tag,agree,1.0,0
+UWindow,UWindowComboControl,472,472,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UWindow,UWindowComboLeftButton,149,149,0,on-group-end,close (group end),1,bNoKeyboard,5,0,one-tag,agree,1.0,0
+UWindow,UWindowComboList,844,844,0,on-group-end,close (group end),1,MaxVisible,8,0,one-tag,agree,1.0,0
+UWindow,UWindowComboListItem,,146,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowComboRightButton,149,149,0,on-group-end,close (group end),1,bNoKeyboard,5,0,one-tag,agree,1.0,0
+UWindow,UWindowConsoleClientWindow,,297,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowConsoleTextAreaControl,94,94,0,on-group-end,close (group end),1,MaxLines,8,0,one-tag,agree,1.0,0
+UWindow,UWindowConsoleWindow,192,192,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UWindow,UWindowControlFrame,,120,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowDialogClientWindow,,203,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowDialogControl,219,219,0,on-group-end,close (group end),1,TextColor,9,0,one-tag,agree,1.0,0
+UWindow,UWindowDynamicTextArea,769,769,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UWindow,UWindowDynamicTextRow,,92,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowEditBox,,443,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowEditBoxHistory,,93,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowEditControl,,227,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowFrameCloseBox,,104,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowFramedWindow,407,407,0,on-group-end,close (group end),1,ClientClass,6,0,one-tag,agree,1.0,0
+UWindow,UWindowGrid,685,685,0,on-group-end,close (group end),1,RowHeight,8,0,one-tag,agree,1.0,0
+UWindow,UWindowGridClient,,93,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowGridColumn,,597,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowHScrollbar,,372,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowHSliderControl,,183,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowHSplitter,210,210,0,on-group-end,close (group end),1,bSizable,5,0,one-tag,agree,1.0,0
+UWindow,UWindowHTMLTextArea,798,798,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UWindow,UWindowHTMLTextRow,,92,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowHotkeyWindowList,,113,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowLabelControl,,129,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowLayoutBase,,93,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowLayoutCell,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowLayoutControl,,195,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowLayoutRow,,135,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowList,,1229,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowListBox,746,746,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UWindow,UWindowListBoxItem,,92,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowListControl,129,129,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UWindow,UWindowLookAndFeel,,120,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowMenuBar,,644,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowMenuBarItem,,270,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowMessageBox,167,167,0,on-group-end,close (group end),1,ClientClass,6,0,one-tag,agree,1.0,0
+UWindow,UWindowMessageBoxArea,,147,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowMessageBoxCW,622,622,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UWindow,UWindowPageControl,905,905,0,on-group-end,close (group end),1,ListClass,5,0,one-tag,agree,1.0,0
+UWindow,UWindowPageControlPage,,102,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowPageWindow,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowProgressBar,,255,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowPulldownMenu,1007,1007,0,on-group-end,close (group end),1,bAlwaysOnTop,5,0,one-tag,agree,1.0,0
+UWindow,UWindowPulldownMenuItem,,236,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowRightClickMenu,,93,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowRootWindow,976,976,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UWindow,UWindowSBDownButton,,221,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowSBLeftButton,,167,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowSBRightButton,,167,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowSBUpButton,,167,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowScrollingDialogClient,687,687,0,on-group-end,close (group end),1,ClientClass,6,0,one-tag,agree,1.0,0
+UWindow,UWindowSmallButton,,139,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowSmallCancelButton,95,95,0,on-group-end,close (group end),1,CancelText,13,0,one-tag,agree,1.0,0
+UWindow,UWindowSmallCloseButton,102,102,0,on-group-end,close (group end),1,CloseText,12,0,one-tag,agree,1.0,0
+UWindow,UWindowSmallOKButton,95,95,0,on-group-end,close (group end),1,OKText,8,0,one-tag,agree,1.0,0
+UWindow,UWindowTabControl,449,449,0,on-group-end,close (group end),1,ListClass,5,0,one-tag,agree,1.0,0
+UWindow,UWindowTabControlItem,,92,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowTabControlLeftButton,122,122,0,on-group-end,close (group end),1,bNoKeyboard,5,0,one-tag,agree,1.0,0
+UWindow,UWindowTabControlRightButton,122,122,0,on-group-end,close (group end),1,bNoKeyboard,5,0,one-tag,agree,1.0,0
+UWindow,UWindowTabControlTabArea,,1022,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowTextAreaControl,345,345,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UWindow,UWindowURLTextArea,203,203,0,on-group-end,close (group end),1,bIgnoreLDoubleClick,5,0,one-tag,agree,1.0,0
+UWindow,UWindowVScrollbar,,372,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowVSplitter,192,192,0,on-group-end,close (group end),1,bSizable,5,0,one-tag,agree,1.0,0
+UWindow,UWindowWin95LookAndFeel,4861,4861,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UWindow,UWindowWindow,,3678,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,UWindowWrappedTextArea,,185,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UWindow,WindowConsole,1248,1248,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UnrealEd,AnimBrowserMesh,90,90,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UnrealEd,AnimEditProps,90,90,0,on-group-end,close (group end),1,GlobalCompression,7,0,one-tag,agree,1.0,0
+UnrealEd,BlendEditProps,90,90,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UnrealEd,BoneWeighting,,90,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UnrealEd,LIPSincAnimProps,90,90,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UnrealEd,LIPSincControllerProps,,90,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UnrealEd,LIPSincPrefsProps,,90,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UnrealEd,MeshEditProps,90,90,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UnrealEd,NotifyProperties,,89,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UnrealEd,SequEditProps,,91,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+UnrealEd,SkelPrefsEditProps,91,91,0,on-group-end,close (group end),1,AnimSlomo,7,0,one-tag,agree,1.0,0
