@@ -7078,6 +7078,30 @@ are limited to expected fields (checksum/timestamp) and documented.
   committed artifacts; no boot, no Ghidra round, no value decoded.
 
 
+### Execution notes (2026-11-28, the stored encoding is the executed stream with its references compact)
+
+- **The record's fourth field is one widening, and the two writers say which.** `UStruct::Serialize` (`0x392b0`)
+  keeps the script at `+0x48`/`+0x4c`/`+0x50`: saving appends `0x47` (`EndOfScript`) when the last byte is not one and
+  counts it, and loading empties the array, sets `Num` to the field, reserves `Num * 11/8 + 4` and walks the stream
+  through the struct's vtable slot `+0xa0` -- `FFrame::Step` (`0x398e0`) -- which writes each token's bytes back
+  through the archive and routes the operand kinds that are pointers in memory through the reference slot `+0x18` or
+  the name slot `+0x1c` (one compact index) while advancing the in-memory cursor by four. Nothing else differs.
+- **The identity holds on every located store: 62 of 62.** `tools/class-script-expand.py` walks each stored stream
+  with `inventory/opcode_table.csv`, adds `4 - width` per compact operand and compares with the field: stored 12 to
+  1,374 bytes against 14 to 1,652, **371** operands (97 one byte, 274 two), `0x47` last on **62 of 62**,
+  `Engine.Actor` the largest (791 tokens, 131 operands, 278 bytes of widening). The loader's reserve exceeds the
+  widening on all 62 -- 6 bytes at its tightest (`Engine.Mover`), 345 at its widest (`Engine.Actor`) -- so `11/8 + 4`
+  is a bound on the widening, not a codec's ratio.
+- **What the corpus does not exercise** is a three-, four- or five-byte operand: none of the 62 carries one, so the
+  widening's other end is `FCompactIndex`'s own encoding rather than a measurement here.
+- Tool (`tools/class-script-expand.py`: `--sweep`, `--report`, and a `--check` that covers one- and two-byte
+  operands, a string, the terminator and three refusals) + `inventory/class_script_expand.csv` (62 rows) +
+  `docs/NATIVE_VM.md` (*The stored script is the executed script, with its references compact*) + `docs/UNKNOWNS.md`
+  U17 (twentieth, and the nineteenth's open clause now points at it) + `make class-script-expand` + this note. Reads
+  the packages, `inventory/class_record_chain.csv` and `inventory/opcode_table.csv`; no boot, no Ghidra round (the two
+  bodies were read from the round of 2026-11-19), no value decoded.
+
+
 ### Execution notes (2026-11-28, the group's reference is written in whichever half of the field names the class)
 
 - **The eight residue rows are one field read in one half.** The group's reference is an object index in the

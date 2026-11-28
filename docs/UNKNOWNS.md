@@ -3815,10 +3815,30 @@ group past it ends on the empty block. The chain closes **2,204 of 2,204** with 
 changed, and the three controls are identical before and after (one byte later 524, the group aimed two bytes past
 the array 0, the array at the modal front 805). The chooser's guard keeps the import half deliberately: the two-half
 test is a witness at a known position, not a filter over a scan, and on `Engine.XBoxPlayerInput` the widened scan's
-intervals `121..127` and `122..127` swallow that class's own published start at 123. **What is still open** is the
-wire encoding of the stored script tokens: the walker at `0x398e0` reading an archive in load mode is the
-instrument. Numbers: `docs/NATIVE_VM.md`, *The group's reference is written in whichever half of the field names the
+intervals `121..127` and `122..127` swallow that class's own published start at 123. **What was still open** was the wire encoding of the stored
+script tokens; the twentieth note settles it -- `0x398e0` reads and writes both forms, and the field is the
+widening on 62 of 62. Numbers: `docs/NATIVE_VM.md`, *The group's reference is written in whichever half of the field names the
 class*; `inventory/class_record_chain.csv` (`group_ref`, `group_ref_kind`, `group_object`).
+
+
+**2026-11-28 (twentieth): the stored encoding is the executed stream with its references compact, and the field is
+that widening on 62 of 62.** The nineteenth note left the wire encoding of the stored script tokens open, with the
+walker at `0x398e0` as the instrument. The two bodies were already on disk: `UStruct::Serialize` (`0x392b0`) keeps
+the script at `+0x48`/`+0x4c`/`+0x50`, writes the length and then walks the stream one token at a time through the
+struct's vtable slot `+0xa0` -- `FFrame::Step` (`0x398e0`) -- whose dispatcher writes each token's bytes back through
+the archive and, for the operand kinds that are pointers in memory, through the archive's reference slot `+0x18` or
+its name slot `+0x1c` (one compact index) while advancing the in-memory cursor by four. Saving appends `0x47`
+(`EndOfScript`) when the last byte is not already one and counts it; loading empties the array, sets `Num` to the
+field and reserves `Num * 11/8 + 4` before the walk. So nothing is compressed: the stored stream is the executed
+stream with a four-byte slot standing where one compact index sits. Measured (`tools/class-script-expand.py`,
+`inventory/class_script_expand.csv`): walking the stored stream with `inventory/opcode_table.csv` and adding
+`4 - width` per compact operand equals the front's fourth field on **62 of 62** rows -- stored 12 to 1,374 bytes
+against a field of 14 to 1,652, **371** compact operands (97 one byte, 274 two), `0x47` the last stored byte on
+**62 of 62**, and the loader's reserve exceeds the widening on all 62 (6 bytes at its tightest, 345 at its widest).
+No row carries a three-, four- or five-byte operand, so the widening's upper end rests on `FCompactIndex`'s own
+encoding rather than on this corpus. **This closes U17's last count**: the record's field set, its widths, its
+defaults block and now its script stream are all accounted for by the writers. Numbers: `docs/NATIVE_VM.md`, *The
+stored script is the executed script, with its references compact*; `inventory/class_script_expand.csv`.
 
 
 ## U18. What a `delegate` property's default value is — closed: it is `{object, name}`, and three of the 42 were a locator offset

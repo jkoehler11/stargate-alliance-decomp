@@ -3826,3 +3826,69 @@ inside them would refuse a real one. So `committed_any()` is used where the arra
 
 Reads the packages and three committed artifacts; the class headers are the packages' own shipped script text, no
 boot, no Ghidra round, no property value decoded.
+
+### The stored script is the executed script, with its references compact
+
+The record's fourth front field is an expanded size -- the record stores 0.777 to 0.857 of it -- and what expands was
+still open. It is one thing, and the two bodies that write and read the field say which.
+
+`UStruct::Serialize` (`0x000392b0`, 486 bytes) keeps the script in `+0x48` (the bytes), `+0x4c` (`Num`) and `+0x50`
+(`Max`), and serializes the length before the bytes. **Saving** appends `0x47` when the last byte is not already one
+and counts it, which is why the field is at least one more than the bytes the writer had:
+
+```
+0x3937f  mov  ebx,[edi+0x48]              ; Script bytes
+0x39387  cmp  byte [ebx+eax-1], dl        ; dl = 0x47 ('G', EndOfScript)
+0x3938b  jz   0x3939f                     ; already terminated
+0x3938d  push &byte(0x47); call 0x36740   ; append it
+0x3939b  inc  dword [esp+0xc]             ; and count it
+```
+
+**Loading** empties the array, sets `Num` to the field's own value and reserves `Num * 11/8 + 4` bytes, then walks
+the stream one token at a time through the struct's vtable slot `+0xa0`:
+
+```
+0x393b4  lea  ebx,[edi+0x48]              ; the TArray
+0x393bb  mov  dword [ebx+4],0             ; Num = 0
+0x393bb  mov  dword [ebx+8],0             ; Max = 0
+0x393ce  mov  ecx,[ebx+4]; add ecx,eax    ; Num += the field
+0x393e1  lea  eax,[ecx+ecx*2]; sar eax,3  ; (Num * 3) / 8
+0x393ed  lea  edx,[eax+ecx+4]             ; Max = Num + Num*3/8 + 4
+...
+while (0 < left) (*this->vt[0xa0])(&pos, Ar);
+```
+
+Slot `+0xa0` is `FFrame::Step` (`0x000398e0`, 1,373 bytes), and it is the reader of both forms: it dispatches on
+`Script[*pos]`, writes the token's bytes back through the archive (`0x37040`, `0x37080`, `0x37110`), and for the
+operand kinds that are pointers in memory calls the archive's **reference slot `+0x18`** (tokens `0x00`, `0x01`,
+`0x02`, `0x20`, `0x29`; then `0x13`, `0x2e`, `0x36`, `0x32`, `0x33`, `0x43`) or its **name slot `+0x1c`** (`0x21`,
+`0x44`, `0x1b`, `0x1c`) -- one compact index each -- while advancing the in-memory cursor by **four** bytes:
+
+```
+case 0x00: case 0x01: case 0x02: case 0x20: case 0x29:
+    (**(code **)(*Ar + 0x18))(Script + *pos);   ; one compact index on disk
+    *pos += 4;                                   ; a four-byte slot in memory
+```
+
+Everything else is byte-for-byte: fixed operands by width, strings as their own bytes (`0x1f` ANSI, `0x34` UTF-16,
+NUL-terminated), a parameter list as tokens up to `0x16`, and `0x47` as the last byte.
+
+**Measured on the 62 classes whose store the record chain locates.** `tools/class-script-expand.py` walks each
+stored stream with `inventory/opcode_table.csv`, adds `4 - width` for every compact operand and compares the total
+with the front's field: **62 of 62 are exact**, stored 12 to 1,374 bytes against a field of 14 to 1,652, with
+**371** compact operands (97 one byte, 274 two bytes) and `0x47` the last stored byte on **62 of 62**. The largest
+is `Engine.Actor`: 791 tokens, 131 operands, 1,374 stored / 1,652 declared, a widening of 278. So the field is not a
+codec's output and the loader's `11/8 + 4` is a **bound** on this widening rather than a compression ratio: on all 62
+rows the reserve exceeds the measured widening, by 6 bytes at its tightest (`Engine.Mover`, 3 against 9) and 345 at
+its widest (`Engine.Actor`, 278 against 623).
+
+What the corpus does not exercise is a *three-, four- or five-byte* operand: none of the 62 carries one, so the
+widening's other end is the encoding's own (`FCompactIndex`'s continuation bits) rather than a measurement here.
+
+    make class-script-expand
+    python3 tools/class-script-expand.py --dump $SG1_DUMP/Stargate_SG-1_-_The_Alliance-2005-12-15 --sweep -o inventory
+    python3 tools/class-script-expand.py --report
+    python3 tools/class-script-expand.py --check
+
+Reads the packages, `inventory/class_record_chain.csv` and `inventory/opcode_table.csv`; no boot, no Ghidra round, no
+value decoded.
