@@ -3827,13 +3827,18 @@ inside them would refuse a real one. So `committed_any()` is used where the arra
 Reads the packages and three committed artifacts; the class headers are the packages' own shipped script text, no
 boot, no Ghidra round, no property value decoded.
 
-**The chooser and the record disagree on one of the fifteen.** Seven of the eight export-half rows whose record closes
-on an empty block publish `defaults = 0` in `inventory/class_defaults_per_class.csv`, so the census and the record
-agree. `Engine.PlaylistParserBase` does not: the chooser publishes the start 108, the record's group begins at 120 and
-its own end 127 opens one property (`SpecialChars`), and the start 108 opens on `DT_VerticalSprite` -- a package name,
-which no class can declare -- plus `SpecialChars`, which is why its declared fraction is 0.5. Refusing a candidate
-whose first tag is a package-level name would move 144 of the 544 straddled starts, so that rule belongs to
-`class-defaults.py`'s instrument rather than this walk's; the record now names the row.
+**The chooser has since taken that row, and the join says how far the two walks agree.** The rule the paragraph above
+declined -- refusing a start whose first tag a package cannot declare -- would indeed move 144 of the 544 straddled
+starts, but it is not what settled the row: the chooser's own end witness is. `Engine.PlaylistParserBase` now publishes
+127 (`SpecialChars`, a one-tag block) and the chooser and the record agree on every one of the fifteen.
+`tools/class-defaults-chain-join.py` (`inventory/class_defaults_chain_join.csv`) joins the published start to
+`group_end` on all 2,204 classes whose record closes: **1,955 of the 1,960 published starts are exactly the group end**
+(0 one byte before, 0 one after, 0 two after), 244 classes publish nothing where the group's end is the defaults
+stream's `None`, and the 5 that remain are the ledger's `type-contradiction` five, each an early start on an
+empty-block record. The chooser's rule that moved the row admits the export half **only** where the parse's end opens
+a block the class declares that tiles the payload -- the end is the witness, the reference is not -- which is why
+`committed_group()` can keep refusing the export half at scan scale. `docs/CLASS_DEFAULTS.md`, *The record's group end
+is the chooser's second witness on 1,955 starts*.
 
 ### The stored script is the executed script, with its references compact
 
@@ -3900,3 +3905,35 @@ widening's other end is the encoding's own (`FCompactIndex`'s continuation bits)
 
 Reads the packages, `inventory/class_record_chain.csv` and `inventory/opcode_table.csv`; no boot, no Ghidra round, no
 value decoded.
+
+### The chooser's start is the record's group end on 1,955 of 1,960
+
+The two walks are independent by construction, so joining them is a second witness rather than a re-derivation:
+`tools/class-defaults-chain-join.py` (`make class-defaults-chain-join`,
+`inventory/class_defaults_chain_join.csv`, 2,204 rows) reads only the two committed artifacts.
+
+**1,955 of the 1,960 starts the chooser publishes on record-closed classes are exactly `group_end`**; the five that
+are not sit 8, 14, 17 and 166 bytes before the group on payloads whose record ends on the defaults stream's `None`
+alone, and every one is a `type-contradiction` row of the withheld ledger. **244 classes publish nothing** there, which
+is the empty block this walk reads: the class ships no defaults. The control is the distance -- **0** starts one byte
+before the group end, **0** one byte after, **0** two after -- and the record's end opens a one-tag block on 291 rows,
+two or more tags on 4 (`GUI.MenuItemOverlay`, `StargateMenus.CreditsPage`, `.ExtrasPage`, `.SelectTeamPage`, all
+named here already from the tag side) and an empty block on 249.
+
+**The four classes the join then moved onto the group end are the end witness's, not the reference's.**
+`StargateContent.ZatGun_Weak`, `ZatGun_JaffaCaptain` and `StargateGame.HighlightStaticMeshActor` each carry two
+overlapping committed parses, the *outer* one invented (`82..92` over the record's `87..96` for the first) -- and
+`outermost()` kept the wrong one, so the group's end never reached the chooser. `Engine.PlaylistParserBase` is the
+export half: its group's reference is 384, positive and inside `Engine`'s export table, which `committed_group()`
+refuses. The chooser now reads every committed parse's end and admits both halves there, but only where the end opens
+a block the class declares that tiles the payload, so its refusal set stays the import half (the export half's
+intervals swallow `Engine.XBoxPlayerInput`'s real start at 123). Four one-tag blocks -- `AmmoName` twice, `bStatic`,
+`SpecialChars` -- and 0 starts lost or gained.
+
+    make class-defaults-chain-join
+    python3 tools/class-defaults-chain-join.py --sweep -o inventory
+    python3 tools/class-defaults-chain-join.py --report
+    python3 tools/class-defaults-chain-join.py --check
+
+Reads `inventory/class_defaults_per_class.csv`, `inventory/class_record_chain.csv` and (for one line of the report)
+`inventory/class_defaults_silent.csv`; no dump, no packages, no boot.

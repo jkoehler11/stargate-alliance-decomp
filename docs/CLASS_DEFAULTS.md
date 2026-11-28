@@ -50,7 +50,7 @@ before this change):
 | `StargateMenus` | 98 | 94 | 66 |
 | `UWindow` | 78 | 33 | 12 |
 | others (9 packages) | 193 | 158 | 145 |
-| **total** | **2,319** | **1,983** | **1,664 (71.8%)** |
+| **total** | **2,319** | **1,986** | **1,664 (71.8%)** |
 
 ### The scan window was the biggest single defect
 
@@ -980,9 +980,13 @@ often?
   layout is an object reference plus a function name, and those three rows are locator offsets — the two menu pages'
   blocks open ten bytes later on `TempLB` and the overlay's 108 bytes later on `img_Overlay`, so none of them ships a
   delegate default and `tools/defaults-residue.py`'s corpus census refuses **0 of 15,521** values.
-* **The 545 withheld blocks.** Their candidate parses a package name as a property, so it reads a record and
-  not a tag stream — but whether that record means "this class sets no defaults" or is a component table is not
-  settled (see the section above for the three explanations already tested and rejected).
+* ~~**The 545 withheld blocks.**~~ **Answered, and the record is the witness** (`tools/class-defaults-chain-join.py`,
+  `inventory/class_defaults_chain_join.csv`): on the 2,204 classes whose record closes, the published start **is** the
+  record's group end on 1,955 and the record's end opens an empty block on 249 -- 244 of those publish nothing, so
+  "this class sets no defaults" is the record's own reading rather than a missing parse. The five that still disagree
+  are the ledger's `type-contradiction` five, each an early start on an empty-block record. A component table would
+  have to sit between the group's end and the payload's terminator, and the recordend census leaves no room for one:
+  331 of 331 close on the terminator with 0 residue bytes.
 * **Whether a compiler accepts the output.** Nothing here has been through `ucc`: the text is shaped like the
   shipped source (verified character by character on the two blocks above that do agree), not compiled. 3.6 is
   where that gets tested.
@@ -1370,15 +1374,17 @@ second names array, `tools/class-tail-run.py`) and on the located population tha
 defaults block's first byte. A payload that holds a record and nothing else must therefore have that group end
 exactly on its own terminator.
 
-`tools/class-defaults-recordend.py` (`make class-defaults-recordend`, `inventory/class_defaults_recordend.csv`, 334
-rows and a census) parses that group at **every** offset of every one of the 334 payloads with no required end --
+`tools/class-defaults-recordend.py` (`make class-defaults-recordend`, `inventory/class_defaults_recordend.csv`, 331
+rows and a census) parses that group at **every** offset of every payload the ledger calls `empty-block`, with no
+required end --
 every index inside the name table, both arrays empty refused -- and compares the ends it reaches with the payload's
 own terminator (its last byte, which the artifact carries as `anchor`). The located population is read the same way
 with the published block start as the anchor (`class_record_bound.csv`), which is the same question with a known
 answer.
 
-**331 of the 334 close the group exactly on the terminator**: 153 of 153 inside the record window and **178 of the
-181** beyond it (99.1% overall, 98.3% of the long half). The record's last field is the payload's last record byte,
+**All 331 close the group exactly on the terminator**: 153 of 153 inside the record window and 178 of 178 beyond it
+(the first run of this measurement read 331 of 334 and 178 of 181; the three short ones are the block the next
+section reads). The record's last field is the payload's last record byte,
 so no defaults buffer follows it -- these classes ship the empty block's single `00` and nothing else, which is what
 `empty-block` said. The record's own length is measured for the first time on this population: **80 to 3,678 bytes,
 median 102, p90 292**, so the long half is long *records*, not a defaults buffer no parse reached.
@@ -1389,11 +1395,12 @@ population's block start finds its group on **1,665 of 2,200** (75.7%). The shap
 the control's own rate: **275 of the 331** name nothing but packages and **294** name the class's own package with a
 reference inside the import table (the control: 1,429 package-shaped of 1,665, 1,468 own-package-and-import).
 
-**Three payloads have bytes after the record, and they are the only ones.**
+**The three payloads that had bytes after the record are the first blocks this page could name.**
 `StargateContent.ZatGun_JaffaCaptain` and `.ZatGun_Weak` (102 bytes, the group ending at 96) and
-`StargateGame.HighlightStaticMeshActor` (101, ending at 96) leave 5, 5 and 4 bytes between the record and the
-terminator -- **14 bytes in the whole population**, listed per row in the artifact's `residue` column. Nothing in this
-measurement accounts for those 14; they are named rather than explained.
+`StargateGame.HighlightStaticMeshActor` (101, ending at 96) left 5, 5 and 4 bytes between the record and the
+terminator -- **14 bytes in the whole population**, the `residue` column of that run, now empty on all 331 rows. The
+next section reads them: each is a one-tag defaults block (`AmmoName` twice, `bStatic`) that the chooser publishes at
+the record's own end.
 
 **Where the locator's own start falls is inside the record.** Of the 243 payloads that carry a published block start,
 **68** publish exactly the closing group's first byte -- `UWindow.UWindowWindow`'s 3,671 of 3,679 is one, its seven
@@ -1402,11 +1409,61 @@ earlier (median 13), where the record's own bytes form a tag-shaped run that end
 shape the previous section saw from the other side, when it read the payload's best parse as package and function
 references rather than properties.
 
-**What this settles**: no floor, name-map or type correction can promote these 334, because there is no defaults
+**What this settles**: no floor, name-map or type correction can promote these classes, because there is no defaults
 buffer in their payloads to promote -- the withholding is correct on the bytes, and the 181 are not a shorter version
 of the 655. **What it does not settle**: whether any of them *should* declare defaults. The shipped text is not an
 oracle for that question on this build (see the section above), so a zero here is a property of what the package
 carries, not a claim about the class's intent.
+
+## The record's group end is the chooser's second witness on 1,955 starts
+
+`tools/class-defaults-chain-join.py` (`make class-defaults-chain-join`, `inventory/class_defaults_chain_join.csv`,
+2,204 rows) joins the start `class_defaults_per_class.csv` publishes to the `group_end`
+`inventory/class_record_chain.csv` walks to. The two walks share no grammar: the chooser scans every offset for a tag
+stream whose names the class declares, the record walk reads the front, the array and the four-field closing group
+and never reads a property tag. So a start both name has two independent witnesses, and the join is what turns that
+into a count rather than a claim.
+
+**1,955 of the 1,960 starts published on record-closed classes are exactly the group end (99.7%)**; of all 1,986
+published starts it is 1,955, the other 26 being classes whose record does not close. The 249 classes that are not an
+agreement split two ways: **244 publish nothing** where the group's end is the defaults stream's `None` alone -- the
+empty block the section above measured, which the record turns from a miss into a reading -- and **5 disagree**, each
+a start before the record's group on a payload whose record ends on that `None`: `Engine.ArmorPickup` by 166 bytes,
+`IpDrv.ClientBeaconReceiver` by 17, `IpDrv.MasterServerClient` by 14, and `GamePlay.SP_Timer` /
+`StargateMenus.MultiplayerMapFileList` by 8. Every one of the five is a row of the withheld ledger's
+`type-contradiction` rows, and the record's answer to "why is this parse not a block" is the ledger's: the bytes are
+the record's own.
+
+**The control is the distance.** 1,955 starts sit on the group end, **0** one byte before it, **0** one byte after it
+and **0** two bytes after it: the group end is not somewhere a scan lands by chance. What the record's end opens is
+the other half of the reading -- an empty block on **249** rows, a one-tag block on **291**, and two or more tags on
+**4**. The four with tags are the classes this page has already named from the other side: `GUI.MenuItemOverlay` (20
+tags, `img_Overlay`), `StargateMenus.CreditsPage` and `.ExtrasPage` (2, `TempLB`) and `.SelectTeamPage` (6,
+`SelTeamPanel`).
+
+**Four classes moved onto it, and the rule that moved them is the end witness's, not the reference's.** The chooser's
+end-witness pass read `outermost(parses)` -- the committed groups after the rule that drops a parse beginning inside
+another. On three classes the *outer* parse is the invented one and the writer's group is inside it
+(`StargateContent.ZatGun_Weak` parses at `82..92` over the record's `87..96`; likewise `ZatGun_JaffaCaptain` and
+`StargateGame.HighlightStaticMeshActor`), so the group's end never reached the candidate set and the published start
+was a parse of the record's own bytes -- 75, 93 and 78, naming `Subject`, `Tweak_Weapons_*`, and `FontArrayNames` /
+`Engine` / `System`. The pass now reads **every** committed parse, and `Engine.PlaylistParserBase` adds the second
+half: its group at `120..127` carries reference 384, positive and inside `Engine`'s export table (the export half of
+the field), which `committed_group` refuses at scan scale. Both halves are admitted **only where the parse's end
+opens a block the class declares that tiles the payload** -- the end is the witness, the reference is not. That is
+also why the refusal set keeps the import half alone: on `Engine.XBoxPlayerInput` the export half's intervals
+`121..127` and `122..127` swallow the class's real start at 123, and refusing on both halves costs 26 blocks
+elsewhere. The four moves are 75 / 93 / 78 / 108 -> 96 / 96 / 96 / 127, every one a one-tag block at the record's own
+end (`AmmoName` twice, `bStatic`, `SpecialChars`); 0 starts are lost, 0 gained, and `fully_declared` stays at 1,664
+because a one-tag block is `single-declared` under the floor.
+
+**And the 196 zero-fraction starts are the same empty block.** `inventory/class_defaults_silent.csv` measures 196
+starts that name none of the class's declared properties; **192** of them are rows the record calls an empty block,
+so that section's open half ("the 132 whose record has not been walked to an empty block") is now **4**, not 132: the
+grammar's permissive one-byte parse is the record's terminator on nearly the whole population.
+
+**The 115 classes the record does not close keep the tag grammar alone.** They are in
+`class_defaults_per_class.csv` and not in the chain; 26 publish a start, and nothing here moves them.
 
 ## The emitter takes the guard, and the file it gains is the block at the record's end
 
@@ -1422,21 +1479,25 @@ old set and reproduces the artifact of the commit before this change byte for by
 
 | | before (unguarded) | after (guarded) |
 |---|---|---|
-| class blocks chosen | 1,898 | 1,983 |
-| clean blocks emitted | 1,664 | **1,977** |
+| class blocks chosen | 1,898 | 1,986 |
+| clean blocks emitted | 1,664 | **1,981** |
 | withheld, the class does not account for the parse | 234 | 7 |
 | chosen parse names no declared property | 311 | 199 |
 | no candidate | 110 | 137 |
-| properties in emitted blocks | 15,521 | 15,834 |
+| properties in emitted blocks | 15,521 | 15,838 |
 | subobject references rendered | 1,339 | 1,697 |
 | inline properties (of them rendered) | 16,065 (16,057) | 17,089 (17,081) |
+
+The "after" column is the run of the section above the emitter one: 1,983 and 1,977 were this adoption's own numbers,
+and the four classes the record's group end gave back (`ZatGun_Weak`, `ZatGun_JaffaCaptain`,
+`HighlightStaticMeshActor`, `PlaylistParserBase`) make it 1,986 and 1,981 with four more properties.
 
 **The 227 that move were all withheld, and their replacement is one tag.** The 234 classes the old chooser withheld
 split three ways: **227** are the guard's moved starts, **6** keep a parse the class does not account for
 (`Engine.PlaylistParserBase`, `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`,
 `IpDrv.MasterServerClient`, `StargateMenus.MultiplayerMapFileList`), and **1** loses its block
-(`StargateGame.HighlightStaticMeshActor`, whose unguarded start sits inside the record's group and whose
-replacement the trailer floor withdraws). The 86 gained come from **61** classes whose chosen parse named no
+(`StargateGame.HighlightStaticMeshActor`, whose unguarded start sits inside the record's group and whose replacement the
+trailer floor withdrew -- the record's own end gave it a one-tag block back in the section above). The 86 gained come from **61** classes whose chosen parse named no
 declared property and **25** with no candidate at all. Every one of the 313 publishes a start with exactly one tag,
 ending on the payload's last byte. The arithmetic closes: 1,664 + 227 + 86 = 1,977, and no class that was clean
 stops being clean.
@@ -1448,10 +1509,11 @@ policy question into a defect: a start inside a committed record field is not a 
 The other 33 moved to a different block-shaped start the guard leaves.
 
 **What the adoption costs, named.** 199 classes still get no file for naming no declared property, 137 have no
-candidate, and 6 hold a parse the class does not account for (17 properties withheld, against 491 before). One
-class -- `HighlightStaticMeshActor` -- loses a two-property block. Whether a one-tag block is *complete* for its
-class stays unmeasured, and no byte test can decide it: `class_defaults_misses.csv` still calls each of the 313
-`single-declared`, which is the verdict rule's honest answer, not the emitter's.
+candidate, and 6 hold a parse the class does not account for (17 properties withheld, against 491 before). The one
+class that lost a two-property block -- `HighlightStaticMeshActor` -- carries a one-tag block at the record's own end
+now. Whether a one-tag block is *complete* for its class stays unmeasured, and no byte test can decide it:
+`class_defaults_misses.csv` still calls each of the 317 `single-declared`, which is the verdict rule's honest answer,
+not the emitter's.
 
 **The per-class artifact, and the gate.** `--sweep -o inventory` now also writes
 `inventory/class_defaults_emit_classes.csv` (2,319 rows: status, start, the start's origin in the guard's candidate
