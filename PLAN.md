@@ -7078,6 +7078,41 @@ are limited to expected fields (checksum/timestamp) and documented.
   committed artifacts; no boot, no Ghidra round, no value decoded.
 
 
+### Execution notes (2026-11-28, the group's reference is written in whichever half of the field names the class)
+
+- **The eight residue rows are one field read in one half.** The group's reference is an object index in the
+  archive's encoding: negative for an import, **positive and 1-based for an export of the same package**.
+  `class-defaults.py`'s `committed_group` accepts the import half only, so `Core.Time` (`Object`), `Engine.CheatManager`
+  and `Engine.AdminBase` (`PlayerController`), the four playlist parsers (`StreamPlaylistManager`) and
+  `Engine.StreamTag` (`Stream`) were read as uncommitted. Read at the array's end the export half is on **15 of
+  2,204** located classes and every one names a `Class` export; the classes' own shipped headers agree on **15 of
+  15** -- eleven declare that `within` and it is the object, the four `Core` classes declare none and name `Object` --
+  which names the field as `ClassWithin`.
+- **The two `Core`-opening rows are the same field read one position early.** `Engine.Admin` and `Engine.M3UParser`
+  have their array's end exactly on the located start, so that start is the group's own first byte (its "first tag"
+  is the package name `Core`), the group runs 6-7 bytes past it and its end opens the block -- the empty one.
+- **The chain closes the whole located population, and nothing outside the eight moves.** **2,196 -> 2,204 of 2,204**:
+  1,660 on the located block, **295** on the group's own end, **249** on an empty block. The artifact diff is those
+  eight rows plus five columns (`group_ref`, `group_ref_kind`, `group_object`, `past_group_kind`,
+  `past_group_object`); the three controls are bit-identical before and after -- one byte later **524**, the group
+  aimed two bytes past the array **0**, the array at the modal front **805** -- so the wider test buys the eight rows
+  and costs the controls nothing.
+- **The guard keeps the import half, and that is measured.** The two-half test is a witness at a *known* position, not
+  a filter over a scan: the widened scan parses 0-1 groups per residue payload on the import half against 3-47 on
+  both, and `Engine.XBoxPlayerInput`'s 25 widened intervals include `121..127` and `122..127`, which swallow that
+  class's own published block start at 123. `committed_any()` is used where the array's end fixes the offset;
+  `committed_group()` stays what the chooser scans with.
+- **What is still open**: the wire encoding of the stored script tokens (the walker at `0x398e0`, an archive in load
+  mode), and the chooser's own start on the two `Core`-opening rows, which the record's group now overrules.
+- Tool (`tools/class-record-chain.py`: `committed_any`/`ref_kind`/`ref_object`/`wide_intervals`, `group_end_at`
+  returning its reference, `store_head`'s forward-group witness on both halves, five columns and three `--check`
+  cases) + `inventory/class_record_chain.csv` (2,204 rows, 2,204 closed, 68 columns) + `docs/NATIVE_VM.md` (*The
+  group's reference is written in whichever half of the field names the class* added) + `docs/UNKNOWNS.md` U17
+  (nineteenth) + `tools/class-defaults.py` (`committed_group`'s docstring names the second half and why the guard does
+  not take it) + `make class-record-chain` + this note. Reads the packages and three committed artifacts; no boot, no
+  Ghidra round, no value decoded.
+
+
 ### Execution notes (2026-11-28, the array's count is its payload's capacity, and the last eleven stores were behind it)
 
 - **The count bound was a sample of the anchored rows, and the seven rows it refused are the build's largest classes.**

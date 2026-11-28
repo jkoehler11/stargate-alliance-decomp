@@ -3766,3 +3766,63 @@ chooser's, not this walk's.
     python3 tools/class-record-chain.py --check
 
 Reads the packages and three committed artifacts; no boot, no Ghidra round, no property value decoded.
+
+### The group's reference is written in whichever half of the field names the class
+
+`class-defaults.py`'s commitment test reads the record's four-field group with the reference as an **import** slot:
+negative, and no larger than the import table (`-ref <= 120` in `Engine`). The field is an object reference, and the
+archive writes it negative when the object is an import of the package and **positive and 1-based** when the package
+exports it itself. Read at the array's end -- the one position the walk knows without consulting the field -- the
+export half is there on **15 of the 2,204** located classes, and the object it names is a `Class` export on every
+one of them:
+
+| class | ref | resolves to | the class's own header |
+|---|---|---|---|
+| `Core.Commandlet` | 3 | `Object` | `class Commandlet extends Object` |
+| `Core.HelloWorldCommandlet` | 3 | `Object` | `class HelloWorldCommandlet extends Commandlet` |
+| `Core.SimpleCommandlet` | 3 | `Object` | `class SimpleCommandlet extends Commandlet` |
+| `Core.Time` | 3 | `Object` | `class Time extends Object` |
+| `Engine.AIMsgManager` | 6 | `Controller` | `class AIMsgManager extends Object within Controller` |
+| `Engine.Admin` | 7 | `PlayerController` | `class Admin extends AdminBase within PlayerController` |
+| `Engine.AdminBase` | 7 | `PlayerController` | `class AdminBase extends Object within PlayerController` |
+| `Engine.B4SParser` | 384 | `StreamPlaylistManager` | `class B4SParser extends PlaylistParserBase within StreamPlaylistManager` |
+| `Engine.CheatManager` | 7 | `PlayerController` | `class CheatManager extends Object within PlayerController` |
+| `Engine.M3UParser` | 384 | `StreamPlaylistManager` | `class M3UParser extends PlaylistParserBase within StreamPlaylistManager` |
+| `Engine.PLSParser` | 384 | `StreamPlaylistManager` | `class PLSParser extends PlaylistParserBase within StreamPlaylistManager` |
+| `Engine.PlayerInput` | 7 | `PlayerController` | `class PlayerInput extends Object within PlayerController` |
+| `Engine.PlaylistParserBase` | 384 | `StreamPlaylistManager` | `class PlaylistParserBase extends StreamInterface within StreamPlaylistManager` |
+| `Engine.StreamTag` | 132 | `Stream` | `class StreamTag extends StreamBase within Stream` |
+| `Engine.XBoxPlayerInput` | 7 | `PlayerController` | `class XBoxPlayerInput extends PlayerInput within PlayerController` |
+
+The eleven classes that declare a `within` name exactly that class, and the four `Core` classes that declare none
+name `Object` -- so the field is the class's `ClassWithin`, which is the pair `UStruct::Serialize` puts in the
+record as a reference and a config name rather than the config name alone. The reference is not "the import table's
+index" or "the export table's index": it is one object index in the archive's own encoding, and its sign is which
+table the object sits in.
+
+**What it closes.** The eight rows the walk left open were two readings of this one field. Six ended their array at
+a group whose reference was 3, 7, 132 or 384 (`Engine.CheatManager` and `Engine.AdminBase` at `PlayerController`, the
+four playlist parsers at `StreamPlaylistManager`, `Engine.StreamTag` at `Stream`, `Core.Time` at `Object`) and were
+called uncommitted. The other two -- `Engine.Admin`, `Engine.M3UParser` -- have their array's end *exactly* on the
+located start, which is why that start's "first tag" is the package name `Core`: the located start is the group's
+own first byte, the group runs 6-7 bytes past it, and its own end opens the block. With both halves read, the eight
+close (5 on an empty block, 1 on the group's end, 2 on an empty block past the group), and **no other row moves**:
+the artifact diff is those eight rows and the five new columns, with the three controls identical before and after
+(one byte later closes 524, the group aimed two bytes past the array parses 0, the array at the modal front closes
+805). The chain is **2,204 of 2,204**: 1,660 on the located block, 295 on the group's own end, 249 on an empty
+block, and the export half is recorded per row in `group_ref`, `group_ref_kind` and `group_object`.
+
+**The chooser's guard keeps the import half, and that is the measurement rather than an omission.** The two-half
+test is a witness at a *known* position, not a filter over a scan. Applied at every offset it parses 0-1 groups per
+residue payload on the import half and 3-47 on both, and on `Engine.XBoxPlayerInput` its 25 intervals include
+`121..127` and `122..127`, which swallow the class's own published block start at 123 -- a guard that refused starts
+inside them would refuse a real one. So `committed_any()` is used where the array's end fixes the offset, and
+`committed_group()` stays as it is where the offsets are what is being searched.
+
+    make class-record-chain
+    python3 tools/class-record-chain.py --dump $SG1_DUMP/Stargate_SG-1_-_The_Alliance-2005-12-15 --sweep -o inventory
+    python3 tools/class-record-chain.py --report
+    python3 tools/class-record-chain.py --check
+
+Reads the packages and three committed artifacts; the class headers are the packages' own shipped script text, no
+boot, no Ghidra round, no property value decoded.

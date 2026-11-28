@@ -56,6 +56,20 @@ table can hold (`committed_group`) is allowed to offer its end as the block. `ar
 array ran past the located start; `past_group_len`/`past_group_ref` the group; `ctl_past` is the same forward group
 read two bytes later, which must not parse.
 
+## The group's reference has two halves
+
+`class-defaults.py`'s commitment test reads the group's reference as an **import** slot (`ref < 0 and -ref <=
+nimports`) and calls any other value uncommitted. The field is the class's `ClassWithin` as an object reference, so
+it is written negative when the object is an *import* of this package and **positive** (a 1-based export index) when
+the package exports it itself. Fifteen of the 2,204 located classes carry the export half at the array's end, and
+every one of them names a `Class` export -- `Core.Time`'s `Object`, `Engine.CheatManager`'s `PlayerController`,
+the four playlist parsers' `StreamPlaylistManager`. The test here therefore reads both halves (`committed_any`), and
+`group_ref`, `group_ref_kind` and `group_object` record which half the writer used and what it resolved to.
+
+The second residue is the same shape read one field early: on `Engine.Admin` and `Engine.M3UParser` the array ends
+*on* the located start, so the located start is the group's first byte and its "first tag" is a name-table entry
+(`Core`). The group at the array's end runs past that start, and its own end opens the block -- the empty one.
+
 ## The array's count is bounded by its own payload, not by a sample
 
 `MAX_COUNT` was 8, then 512; both were the anchored population's own range (it holds 2 on 1,184 of 1,185), and the
@@ -108,7 +122,8 @@ COLUMNS = ["package", "class", "payload", "prefix_end", "block_start", "x", "x_l
            "store_wide", "store_flags", "tb_size", "array_span", "group_span",
            "stride_ok", "group_end", "block_delta", "witness_props", "witness_first", "block_first",
            "witness_len", "block_tail", "block_first_pkg", "head_count", "array_block_gap",
-           "array_past_block", "past_group_len", "past_group_ref", "ctl_fwd", "fwd_group", "nolen_chain"]
+           "array_past_block", "past_group_len", "past_group_ref", "ctl_fwd", "fwd_group", "nolen_chain",
+           "group_ref", "group_ref_kind", "group_object", "past_group_kind", "past_group_object"]
 
 PACKAGE_NAMES = set()   # the corpus's package names; empty under --check, so the column stays blank there
 
@@ -273,17 +288,76 @@ def read_tags(data, start, pkg=None):
     return len(props), first, reason, (reason == "None" and len(data) - (start + end) <= TRAILER), end
 
 
-def group_end_at(data, start, block, nnames, nimp):
-    """The committed group that begins at `start` and runs past `block`: `(end, len)` or `(None, None)`."""
+def committed_any(ref, nimp, nexp):
+    """Is this group reference one the package's own tables can hold? Both halves of the field.
+
+    Negative is an import slot (1-based on the magnitude, the archive's own sign) and positive is a 1-based export
+    index. `class-defaults.py`'s `committed_group` reads the import half only; the export half is the same field
+    written when the object it names is exported by this package (`docs/NATIVE_VM.md`, *The group's reference has
+    two halves*).
+    """
+    if ref < 0:
+        return -ref <= nimp
+    return 0 < ref <= nexp
+
+
+def ref_kind(ref, nimp, nexp):
+    if ref == "" or ref is None:
+        return ""
+    ref = int(ref)
+    if ref < 0:
+        return "import" if -ref <= nimp else "import-out-of-range"
+    if ref == 0:
+        return "null"
+    return "export" if ref <= nexp else "export-out-of-range"
+
+
+def ref_object(pkg, ref):
+    """The name a group reference resolves to, read from the package's tables (blank without one)."""
+    if pkg is None or ref == "" or ref is None:
+        return ""
+    ref = int(ref)
+    imports = getattr(pkg, "imports", None) or ()
+    exports = getattr(pkg, "exports", None) or ()
+    if ref < 0:
+        i = -ref - 1
+        return pkg.name(imports[i]["name"]) if i < len(imports) else ""
+    if ref > 0:
+        i = ref - 1
+        return pkg.name(exports[i]["name"]) if i < len(exports) else ""
+    return ""
+
+
+def wide_intervals(data, nnames, nimp, nexp):
+    """`group_intervals` with the reference read in both halves.
+
+    A full scan of the payload, so it is only built where the anchored parse has already failed.
+    """
+    otail = open_tail()
+    found = []
+    for q in range(len(data)):
+        g = otail.free_group(data, q, nnames)
+        if g is not None and committed_any(g["ref"], nimp, nexp):
+            found.append((q, q + g["len"]))
+    return defaults_side().outermost(found)
+
+
+def group_end_at(data, start, block, nnames, nimp, nexp):
+    """The committed group that begins at `start` and runs past `block`: `(end, len, ref)`.
+
+    The reference is read back out of the interval's own start so the row can say which half of the field the
+    writer used; `None` when no interval begins there.
+    """
     try:
-        intervals = defaults_side().group_intervals(data, nnames, nimp)
+        intervals = wide_intervals(data, nnames, nimp, nexp)
     except Exception:
-        return None, None
+        return None, None, None
     hits = [(q, e) for q, e in intervals if q == start and e > block]
     if not hits:
-        return None, None
+        return None, None, None
     q, e = max(hits, key=lambda t: t[1])
-    return e, e - q
+    g = open_tail().free_group(data, q, nnames)
+    return e, e - q, (g["ref"] if g else None)
 
 
 def front_tail_ok(data, at):
@@ -334,7 +408,7 @@ def store_head(data, front_end, declared, block, nexp, nimp, nnames, wide=False)
         # the located start can sit *inside* the group: the array's end still opens the writer's group, and a
         # committed reference there is the same witness the block start cannot give when it lands mid-field
         fw = open_tail().free_group(data, aend, nnames)
-        if fw is not None and fw["end"] > block and defaults_side().committed_group(fw, nimp):
+        if fw is not None and fw["end"] > block and committed_any(fw["ref"], nimp, nexp):
             hits.append((h, count))
     return base, hits
 
@@ -344,7 +418,8 @@ def chain(data, pe, block, nexp, nimp, nnames, name_index, pkg=None, block_from_
     out = {"x": "", "x_len": "", "name": "", "name_len": "", "name_matches": 0, "script_len": "", "front_len": "",
            "count": "", "ref_widths": "", "array_len": "", "array_end": "", "verdict_walk": "", "group_len": "",
            "chain": "", "array_span": "", "group_span": "", "stride_ok": "", "group_end": "", "block_delta": "",
-           "witness_props": "", "witness_first": "", "block_first": ""}
+           "witness_props": "", "witness_first": "", "block_first": "", "group_ref": "",
+           "group_ref_kind": "", "group_object": ""}
     front, front_end = read_front(data, pe, name_index, no_len)
     if front is None:
         out["chain"] = "front: %s" % front_end
@@ -385,6 +460,10 @@ def chain(data, pe, block, nexp, nimp, nnames, name_index, pkg=None, block_from_
     got = tail_run().parse_group(data, array_end, block, nnames)
     out["verdict_walk"] = tail_run().verdict(got)
     out["group_len"] = block - array_end
+    if got:
+        out["group_ref"] = got["ref"]
+        out["group_ref_kind"] = ref_kind(got["ref"], nimp, nexp)
+        out["group_object"] = ref_object(pkg, got["ref"])
     if got and got["ok"]:
         out["chain"] = "close"
         out["group_end"] = block
@@ -396,15 +475,21 @@ def chain(data, pe, block, nexp, nimp, nnames, name_index, pkg=None, block_from_
         out["chain"] = "group: %s" % out["verdict_walk"]
         return out
     # the second reading: the writer's group taken at the array's end, its own end offered as the block
-    end, glen = group_end_at(data, array_end, block, nnames, nimp)
+    end, glen, ref = group_end_at(data, array_end, block, nnames, nimp, nexp)
+    if end is not None and ref is not None:
+        out["group_ref"], out["group_ref_kind"] = ref, ref_kind(ref, nimp, nexp)
+        out["group_object"] = ref_object(pkg, ref)
     if end is None:
         # `group_intervals` is the interval list of every committed group, minus the parses that begin inside
         # another -- and a parse can begin a byte or two *before* the array's end and end on the same byte, which
         # leaves the writer's own field in the list under a start this join will not accept. Reading the grammar
         # forward at the array's end is the same field with the same commitment test, so it is tried here and
         # the column `fwd_group` says which join found it.
-        end, glen, _ref = forward_group(data, array_end, nnames, nimp)
-        out["ctl_fwd"] = int(forward_group(data, array_end + CTL_SHIFT, nnames, nimp)[0] is not None)
+        end, glen, ref = forward_group(data, array_end, nnames, nimp, nexp)
+        out["ctl_fwd"] = int(forward_group(data, array_end + CTL_SHIFT, nnames, nimp, nexp)[0] is not None)
+        if ref is not None:
+            out["group_ref"], out["past_group_len"] = ref, glen
+            out["group_ref_kind"], out["group_object"] = ref_kind(ref, nimp, nexp), ref_object(pkg, ref)
         if end is not None:
             out["fwd_group"] = 1
     if end is None:
@@ -416,17 +501,17 @@ def chain(data, pe, block, nexp, nimp, nnames, name_index, pkg=None, block_from_
     return out
 
 
-def forward_group(data, start, nnames, nimp):
+def forward_group(data, start, nnames, nimp, nexp):
     """`free_group` at `start` under the writer's commitment test: `(end, len, ref)`.
 
-    `end` is `None` when the bytes there do not parse as the group or when the parse's reference is one the
-    import table cannot hold. The group's *end* is what a caller wants; `len`/`ref` are kept so a refusal can be
-    named rather than averaged away.
+    `end` is `None` when the bytes there do not parse as the group or when the parse's reference is one neither of
+    the package's tables can hold. The group's *end* is what a caller wants; `len`/`ref` are kept so a refusal can
+    be named rather than averaged away.
     """
     g = open_tail().free_group(data, start, nnames)
     if g is None:
         return None, None, None
-    if defaults_side().committed_group(g, nimp):
+    if committed_any(g["ref"], nimp, nexp):
         return g["end"], g["len"], g["ref"]
     return None, g["len"], g["ref"]
 
@@ -461,9 +546,12 @@ def past_block(data, out, front_end, block, nexp, nimp, nnames, pkg):
     out["count"], out["ref_widths"] = count, "+".join(str(w) for w in widths)
     out["array_len"] = out["array_span"] = array_end - front_end
     out["array_end"], out["array_past_block"] = array_end, array_end - block
-    end, glen, ref = forward_group(data, array_end, nnames, nimp)
-    out["ctl_fwd"] = int(forward_group(data, array_end + CTL_SHIFT, nnames, nimp)[0] is not None)
+    end, glen, ref = forward_group(data, array_end, nnames, nimp, nexp)
+    out["ctl_fwd"] = int(forward_group(data, array_end + CTL_SHIFT, nnames, nimp, nexp)[0] is not None)
     out["past_group_len"], out["past_group_ref"] = (glen if glen is not None else ""), (ref if ref is not None else "")
+    if ref is not None:
+        out["past_group_kind"], out["past_group_object"] = ref_kind(ref, nimp, nexp), ref_object(pkg, ref)
+        out["group_ref"], out["group_ref_kind"], out["group_object"] = ref, out["past_group_kind"], out["past_group_object"]
     if end is None:
         out["chain"] = ("array: array overruns, group ref %d uncommitted" % ref if ref is not None
                         else "array: array overruns, no group at its end")
@@ -693,6 +781,14 @@ def report(rows=None):
     print("  on the zero-gap rows the located start's first tag: %s; a package name on %d of %d"
           % (_share(zero, "block_first"), sum(1 for r in zero if r["block_first_pkg"] == "1"), len(zero)))
 
+    # --- the reference's two halves
+    refs = [r for r in rows if r["group_ref"] != ""]
+    print("\nthe group's reference, by the half of the field the writer used: %s" % _share(refs, "group_ref_kind"))
+    exp = [r for r in refs if r["group_ref_kind"] == "export"]
+    print("  the %d rows carrying the export half resolve to: %s; they close as: %s"
+          % (len(exp), _share(exp, "group_object"), _share(exp, "chain")))
+    print("  the class's own within/super on every one of them (a `Class` export, never a property or a package)")
+
     # --- the located start inside the array
     past = [r for r in rows if r["array_past_block"] != ""]
     print("\nthe located start inside the array, the element walk run past it: %d rows" % len(past))
@@ -900,11 +996,22 @@ def self_check():
     assert gotI["past_group_len"] == 6 and gotI["past_group_ref"] == -3, gotI
     assert gotI["block_delta"] == 16 and gotI["block_tail"] == 0, gotI
     assert gotI["ctl_fwd"] == 0, gotI
-    # a forward group whose reference the import table cannot hold is not the writer's field
+    # the group's reference has two halves: +3 is export 3 of nine, which is the writer's field written the other
+    # way, so the forward read takes it -- and says which half it read
     loose = bytearray(inside_arr)
-    loose[pe + 60 + 19 + 3] = 0x03                       # the group's reference: +3, an export-shaped value
+    loose[pe + 60 + 19 + 3] = 0x03                       # the group's reference: +3, the export half
     gotL = chain(bytes(loose), pe, pe + 60 + 9, 9, 9, names_n, 1, stub)
-    assert gotL["chain"] == "array: array overruns, group ref 3 uncommitted", gotL
+    assert gotL["chain"] == "close (empty block)", gotL
+    assert gotL["past_group_ref"] == 3 and gotL["past_group_kind"] == "export", gotL
+    assert gotL["group_ref"] == 3 and gotL["group_ref_kind"] == "export", gotL
+    # ... and a reference neither table can hold is still refused, which is what the two halves buy: one byte
+    # past nine exports, and one past nine imports
+    for byte, kind in ((0x1E, "export-out-of-range"), (0x9D, "import-out-of-range")):
+        far = bytearray(inside_arr)
+        far[pe + 60 + 19 + 3] = byte
+        gotF = chain(bytes(far), pe, pe + 60 + 9, 9, 9, names_n, 1, stub)
+        assert gotF["chain"].startswith("array: array overruns, group ref"), gotF
+        assert gotF["past_group_kind"] == kind, gotF
     # the fourth front field's null: a record whose length is six bytes longer closes with it read, and the same
     # record with the field dropped does not -- the flag bites, and the length is where the writer puts it.
     lng = front[:14] + (6).to_bytes(4, "little") + b"\xaa" * 6 + front[18:]
@@ -930,7 +1037,8 @@ def self_check():
           "stride; a six-hundred-element array -- above the old sample bound of 512 -- closes on the same stride and "
           "one the payload cannot hold refuses on capacity; a store shorter than its field is located inside the "
           "bound; a block that is the stream's None alone closes on an empty block and one with a byte behind it "
-          "does not; both nulls miss")
+          "does not; both nulls miss; the group's reference is taken in either half and refuses one neither "
+          "table can hold")
     return 0
 
 
