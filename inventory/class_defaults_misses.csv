@@ -44,7 +44,7 @@ Engine,GameStats,279,single-declared,2,1,0,LogFileName
 Engine,ScoreBoard,276,single-declared,1,1,0,HudClass
 Engine,Modifier,12,single-declared,1,1,0,MaterialType
 Engine,CacheManager,15,empty-block,82,47,-1,
-Engine,PlaylistParserBase,11,single-declared,34,1,0,SpecialChars
+Engine,PlaylistParserBase,11,single-declared,35,1,0,SpecialChars
 Engine,ReachSpec,14,empty-block,80,48,-1,
 Engine,AbstractUIXInteraction,11,empty-block,77,48,-1,
 Engine,SoundModifier,5,empty-block,111,60,-1,
@@ -363,8 +363,8 @@ StargateContent,CaptainStaffWeaponPickup,294,single-declared,4,1,0,InventoryType
 StargateContent,CaptainStaffWeaponMeleeAmmo,310,single-declared,2,1,0,HitDamage
 StargateContent,CaptainStaffWeaponAttachment,291,single-declared,1,1,0,Mesh
 StargateContent,AttachmentZatGun,291,single-declared,1,1,0,Mesh
-StargateContent,ZatGun_Weak,479,empty-block,83,44,91,
-StargateContent,ZatGun_JaffaCaptain,479,empty-block,83,44,91,
+StargateContent,ZatGun_Weak,479,single-declared,4,1,0,AmmoName
+StargateContent,ZatGun_JaffaCaptain,479,single-declared,3,1,0,AmmoName
 StargateContent,TestScreenplay,280,empty-block,80,46,85,
 StargateContent,SuperSoldierVoicePack,299,empty-block,74,46,97,
 StargateContent,StaticReplicator,270,single-declared,2,1,0,Health
@@ -481,7 +481,7 @@ StargateGame,LinkedTacticalTarget,282,single-declared,4,1,0,bCollideActors
 StargateGame,LimitationVolume,283,empty-block,108,62,-1,
 StargateGame,ItemMessagePlus,288,empty-block,78,48,92,
 StargateGame,HOLEffect,271,single-declared,4,1,0,shieldMat
-StargateGame,HighlightStaticMeshActor,269,empty-block,89,47,89,
+StargateGame,HighlightStaticMeshActor,269,single-declared,3,1,0,bStatic
 StargateGame,DustStormVolume,319,empty-block,227,111,115,
 StargateGame,DMMapList,276,empty-block,77,47,91,
 StargateGame,DirtImpact,285,single-declared,3,1,0,bNoDelete

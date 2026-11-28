@@ -140,7 +140,7 @@ Engine,Shader,clean,241,candidate,3,0,241
 Engine,WeaponAttachment,clean,136,candidate,3,0,136
 Engine,Modifier,clean,132,group-end,1,1,
 Engine,CacheManager,none,,,0,0,
-Engine,PlaylistParserBase,dirty,108,candidate,2,0,108
+Engine,PlaylistParserBase,clean,127,group-end,1,1,108
 Engine,ReachSpec,none,,,0,0,
 Engine,AbstractUIXInteraction,no-declared-name,,,0,0,
 Engine,Effects,clean,92,candidate,7,0,92
@@ -1396,8 +1396,8 @@ StargateContent,AttachedMothershipTurretGunAmmo,clean,96,candidate,2,0,96
 StargateContent,AttachedMothershipTurretGun,clean,124,candidate,3,0,124
 StargateContent,Anubis,clean,94,candidate,4,0,94
 StargateContent,ZatRayEmitter,clean,92,candidate,5,0,92
-StargateContent,ZatGun_Weak,no-declared-name,,,0,0,
-StargateContent,ZatGun_JaffaCaptain,no-declared-name,,,0,0,
+StargateContent,ZatGun_Weak,clean,96,group-end,1,1,
+StargateContent,ZatGun_JaffaCaptain,clean,96,group-end,1,1,
 StargateContent,ZatExplosion,clean,92,candidate,5,0,92
 StargateContent,WeapScarabNipper,clean,96,candidate,4,0,96
 StargateContent,WeapRepDefault,clean,371,candidate,15,0,371
@@ -1815,7 +1815,7 @@ StargateGame,KarmaTowActor,clean,327,candidate,7,0,327
 StargateGame,ItemMessagePlus,none,,,0,0,
 StargateGame,HOLScreenEffect,clean,94,candidate,9,0,94
 StargateGame,HOLEffect,clean,96,group-end,1,1,92
-StargateGame,HighlightStaticMeshActor,no-declared-name,,,0,0,92
+StargateGame,HighlightStaticMeshActor,clean,96,group-end,1,1,92
 StargateGame,GrassImpact,clean,96,candidate,2,0,96
 StargateGame,FORMATION_4_Line,clean,100,candidate,5,0,100
 StargateGame,FORMATION_4_Diamond,clean,100,candidate,10,0,100

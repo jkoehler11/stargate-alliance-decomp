@@ -72,7 +72,7 @@ force*) withdrew 16 starts that left bytes behind. **The totals below are render
 the files disagree, so a count here cannot drift from the run that produced it:
 
 <!-- generated:defaults-totals -->
-**1,664 of the 2,319 classes are fully declared (71.8%), 655 are not, and 336 of those have no block at all**
+**1,664 of the 2,319 classes are fully declared (71.8%), 655 are not, and 333 of those have no block at all**
 -- `inventory/class_defaults_per_class.csv` and `inventory/class_defaults_misses.csv`, rendered by
 `python3 tools/class-defaults.py --write-doc`
 <!-- /generated:defaults-totals -->
@@ -92,8 +92,8 @@ Where it still fails:
 
   | reason | classes | what it means |
   |---|---:|---|
-  | `empty-block` | 334 | the payload parses a valid **empty** block, and no offset anywhere yields a parse holding two of the class's properties -- *The 334 payloads with no start name the record's own references* above measures what they hold instead |
-  | `single-declared` | 314 | the payload's tail is a one-property block whose name the class declares, and no parse holds two declared names -- the floor-of-one measurement below |
+  | `empty-block` | 331 | the payload parses a valid **empty** block, and no offset anywhere yields a parse holding two of the class's properties -- *The 334 payloads with no start name the record's own references* above measures what they hold instead |
+  | `single-declared` | 317 | the payload's tail is a one-property block whose name the class declares, and no parse holds two declared names -- the floor-of-one measurement below |
   | `type-contradiction` | 5 | a block was chosen whose names are declared, but at least one tag's type the declared kind cannot carry (below) |
   | `incomplete` | 0 | a block was chosen, but it holds names the class does not declare -- the tie below |
   | `single-property` | 1 | only one-property blocks parse |
@@ -102,12 +102,16 @@ Where it still fails:
 
   `single-declared` is new and it is a *reason*, not a located block: the `property` column names the tag a
   floor of one would have promoted the class on, and the tag is usually the payload's own tail rather than its
-  block. This count moved 285 -> 314 when `--misses` was routed through the chooser's own guarded candidate set:
+  block. This count moved 285 -> 313 when `--misses` was routed through the chooser's own guarded candidate set, and
+  313 -> 317 when the chooser's end witness read every committed parse of both reference halves instead of the
+  outermost import-half ones (three classes whose writer's group an overlapping spurious parse had covered, and
+  `Engine.PlaylistParserBase`, whose group carries the export half); each of the four is a one-tag block on the
+  record's own group end. The older sections below quote 334 and 313/314 as the numbers of their own runs:
   the one-tag block that begins where a record's closing group ends, and that `class_defaults_per_class.csv` had
   already published a `block_start` for, was invisible to the unguarded re-derivation there, so 25 rows were
   reported as `type-contradiction` and 4 as `incomplete` on a parse *inside* the group. The twelve container
   panels (`RightLockingMenuPanel`, `ChapterSelectionPanel`, `GUIListBox`, ...) are of this shape: each block is
-  exactly one tag, naming a child object its own class owns. Nine of the 314 name `VoiceSets` — the nine packs that set the `array<VoiceSet>` — and
+  exactly one tag, naming a child object its own class owns. Nine of the 317 name `VoiceSets` — the nine packs that set the `array<VoiceSet>` — and
   `tools/voice-sets.py` reads that same array independently, so *those* rows are a real one-property block. `ActionString` is the tag for **53** of them, which
   is a menu-table tail shared across classes, and `VoicePack` itself would be "fully declared" on `LifeSpan` out of
   a 108-byte payload that holds no `defaultproperties` at all. The `empty-block` and `type-contradiction`
@@ -116,9 +120,9 @@ Where it still fails:
   different finding.
 
   That reading is superseded. Asking the stronger question, *does any parse hold a property this class declares*,
-  answers 0 or 1 for every class with no block (281 at 0 and 53 at 1 among the 334 `empty-block` rows), so no block
-  being truncated and raising the bound recovers nothing: the `< 2` and `<= 64` guards are innocent. What the 334 do
-  hold is measured above -- not a tag stream, but the record's own references -- and whether a record accounts for
+  answers 0 or 1 for every class with no block (281 at 0 and 53 at 1 among the 334 `empty-block` rows of that run), so
+  no block being truncated and raising the bound recovers nothing: the `< 2` and `<= 64` guards are innocent. What
+  the 334 did hold is measured above -- not a tag stream, but the record's own references -- and whether a record accounts for
   each payload whole (153 are inside the 100-byte window where it can, 181 are not) is what stays open.
 * **Dropping the two-property floor was measured, and it is why the guard is two.** A floor of one promotes **320**
   classes to "fully declared" (1,664 → **1,984** of 2,319), and every one of those verdicts rests on a single tag.
@@ -1488,14 +1492,13 @@ list holds (`unguarded`) -- the reading the older mode reported. A `none` row ho
 <!-- generated:defaults-withheld -->
 | reason | classes | parse the row describes | what it says |
 |---|---:|---|---|
-| `partial` | 6 | chosen 6 | one tag names a declared property and the rest name nothing the class's chain declares |
-| `names-no-declared-property` | 199 | candidate 199 | the best parse names none of the class's properties |
+| `partial` | 5 | chosen 5 | one tag names a declared property and the rest name nothing the class's chain declares |
+| `names-no-declared-property` | 196 | candidate 196 | the best parse names none of the class's properties |
 | `no-candidate` | 137 | none 85, unguarded 52 | no offset parses two tags to the payload's last byte |
 
 | class | tags | declared | undeclared | one-byte undeclared | trailer | the declared tag | its kind | its type | type agrees | the first tag | its type |
 |---|---:|---:|---:|---:|---:|---|---|---|---|---|---|
 | `Engine.ArmorPickup` | 2 | 1 | 1 | 0 | 12 | `bDirectional` | UBoolProperty | Invalid | **no** | `ConsoleCommand` | Name |
-| `Engine.PlaylistParserBase` | 2 | 1 | 1 | 0 | 0 | `SpecialChars` | UArrayProperty | Array | yes | `DT_VerticalSprite` | Byte |
 | `GamePlay.SP_Timer` | 2 | 1 | 1 | 1 | 0 | `bBlockPlayers` | UBoolProperty | Byte | **no** | `bBlockPlayers` | Byte |
 | `IpDrv.ClientBeaconReceiver` | 5 | 1 | 4 | 4 | 0 | `bAlwaysTick` | UBoolProperty | Class | **no** | `bAlwaysTick` | Class |
 | `IpDrv.MasterServerClient` | 4 | 1 | 3 | 3 | 0 | `Class` | UClassProperty | Vector | **no** | `Class` | Vector |
@@ -1507,7 +1510,7 @@ list holds (`unguarded`) -- the reading the older mode reported. A `none` row ho
 | no parse at all, on either candidate list | 85 |
 | a parse only the unguarded list holds | 52 |
 
-342 withheld: the locator's 336 classes with no block (`inventory/class_defaults_per_class.csv`) plus the 6 whose parse names a declared property, and every class with no block is here -- `inventory/class_defaults_withheld.csv`, written by `python3 tools/defaults-emit.py --explain -o inventory` and rendered here by `--explain-doc`.
+338 withheld: the locator's 333 classes with no block (`inventory/class_defaults_per_class.csv`) plus the 5 whose parse names a declared property, and every class with no block is here -- `inventory/class_defaults_withheld.csv`, written by `python3 tools/defaults-emit.py --explain -o inventory` and rendered here by `--explain-doc`.
 <!-- /generated:defaults-withheld -->
 
 **The ledger is the locator's no-block population plus six.** Every class the locator reports with no block

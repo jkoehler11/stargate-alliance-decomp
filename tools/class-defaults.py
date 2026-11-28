@@ -318,15 +318,29 @@ def outermost(found):
     return [(q, e) for q, e in found if not any(q0 < q < e0 for q0, e0 in found)]
 
 
-def group_parses(data, nnames, nimports):
-    """Every offset where the writer's four-field group parses with a committed reference, as `(start, end)`."""
+def group_scan(data, nnames, nimports, nexports=0):
+    """Every offset where the writer's four-field group parses, with the half of the reference it carries.
+
+    The archive writes one object index: negative for an import, positive and 1-based for an object the package
+    exports itself. The two halves are not interchangeable -- see `guarded()` for why only one of them may refuse a
+    candidate.
+    """
     otail = _load_otail()
     out = []
     for q in range(len(data)):
         g = otail.free_group(data, q, nnames)
-        if g is not None and committed_group(g, nimports):
-            out.append((q, q + g["len"]))
+        if g is None:
+            continue
+        if committed_group(g, nimports):
+            out.append((q, q + g["len"], "import"))
+        elif 0 < g["ref"] <= nexports:
+            out.append((q, q + g["len"], "export"))
     return out
+
+
+def group_parses(data, nnames, nimports):
+    """Every offset where the writer's four-field group parses with a committed reference, as `(start, end)`."""
+    return [(q, end) for q, end, half in group_scan(data, nnames, nimports) if half == "import"]
 
 
 def group_intervals(data, nnames, nimports):
@@ -352,11 +366,24 @@ def guarded(cands, data, pkg, decl, kinds, nimports):
     block's first byte. The group's **end** joins the set (often a one-property block the two-property floor
     withholds), and when that end reads as an *empty* block every offset in `[end, end + GROUP_TAIL)` that opens a
     block reaching the payload's last byte is offered as well: that is where the block sits past a record tail.
+
+    **The two jobs read the scan differently, and that is measured rather than tidy.** The refusal set is the
+    outermost *import-half* parses only. The end witness reads **every** parse of **both** halves:
+
+    * an overlapping parse may start before the writer's group, and `outermost()` then keeps the wrong one
+      (`ZatGun_Weak` parses at `82..92` over the record's `87..96`), so its end never reaches the candidate set and
+      the import-half rule alone loses three classes whose block sits exactly on the record's own end;
+    * the export half is a witness at a *known* position but not a filter over a scan: on `Engine.XBoxPlayerInput`
+      its intervals `121..127` and `122..127` swallow the class's real start at 123, and refusing on both halves
+      costs 26 blocks elsewhere (`docs/CLASS_DEFAULTS.md`). A parse is only used here when its end opens a block the
+      class declares and that tiles the payload -- the end witness is the evidence, not the reference.
     """
     mod = load_prop_stream()
     nnames = len(pkg.names or [])
-    parses = group_parses(data, nnames, nimports)
+    scan = group_scan(data, nnames, nimports, len(pkg.exports or []))
+    parses = [(q, end) for q, end, half in scan if half == "import"]
     intervals = outermost(parses)
+    ends = [(q, end) for q, end, _half in scan]
     kept = [c for c in cands if covered(intervals, c[1]) is None]
     # The guard refused something: what remains has to be the block's own witness, so a candidate must run to the
     # payload's last byte (`trailer == 0`). A start that leaves bytes behind only won before because it carried more
@@ -370,7 +397,7 @@ def guarded(cands, data, pkg, decl, kinds, nimports):
     # then moved earlier to carry one more declared name and leave bytes behind.
     refused = any(covered(parses, c[1]) is not None for c in cands)
     origins = {c[1]: "candidate" for c in kept}
-    for _q, end in intervals:
+    for _q, end in ends:
         if not (0 < end < len(data)) or end in origins:
             continue
         try:

@@ -140,7 +140,7 @@ Engine,Shader,3,1.0,241,1
 Engine,WeaponAttachment,3,1.0,136,1
 Engine,Modifier,1,1.0,132,0
 Engine,CacheManager,0,0.0,,0
-Engine,PlaylistParserBase,2,0.5,108,0
+Engine,PlaylistParserBase,1,1.0,127,0
 Engine,ReachSpec,0,0.0,,0
 Engine,AbstractUIXInteraction,0,0.0,,0
 Engine,Effects,7,1.0,92,1
@@ -1396,8 +1396,8 @@ StargateContent,AttachedMothershipTurretGunAmmo,2,1.0,96,1
 StargateContent,AttachedMothershipTurretGun,3,1.0,124,1
 StargateContent,Anubis,4,1.0,94,1
 StargateContent,ZatRayEmitter,5,1.0,92,1
-StargateContent,ZatGun_Weak,0,0.0,,0
-StargateContent,ZatGun_JaffaCaptain,0,0.0,,0
+StargateContent,ZatGun_Weak,1,1.0,96,0
+StargateContent,ZatGun_JaffaCaptain,1,1.0,96,0
 StargateContent,ZatExplosion,5,1.0,92,1
 StargateContent,WeapScarabNipper,4,1.0,96,1
 StargateContent,WeapRepDefault,15,1.0,371,1
@@ -1815,7 +1815,7 @@ StargateGame,KarmaTowActor,7,1.0,327,1
 StargateGame,ItemMessagePlus,0,0.0,,0
 StargateGame,HOLScreenEffect,9,1.0,94,1
 StargateGame,HOLEffect,1,1.0,96,0
-StargateGame,HighlightStaticMeshActor,0,0.0,,0
+StargateGame,HighlightStaticMeshActor,1,1.0,96,0
 StargateGame,GrassImpact,2,1.0,96,1
 StargateGame,FORMATION_4_Line,5,1.0,100,1
 StargateGame,FORMATION_4_Diamond,10,1.0,100,1
