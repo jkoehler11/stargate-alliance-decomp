@@ -7015,6 +7015,42 @@ are limited to expected fields (checksum/timestamp) and documented.
   sections corrected in place) + `docs/UNKNOWNS.md` U17 (twelfth) + `make class-record-front` + this note. Reads the
   packages and one committed artifact; no boot, no value decoded, no game data written.
 
+### Execution notes (2026-11-28, the array is walked past the located start, and the record closes from its own end)
+
+- **The 175 overruns were the bound, not the array.** `read_array` was given the located block as its stop, so a start
+  that sits inside the record cut the element walk off. With the payload as the bound the array ends, the group is read
+  **forward** from its end (`class-record-open-tail.py`'s `free_group`) under the import-table commitment test, and the
+  group's own end opens a block on **164 of the 175**: **125** on the stream's `None` alone that ends the payload,
+  **39** on one tag, `block_tail` 0 on all 164. The same forward read aimed 2 bytes late parses a committed group on
+  **0 of 172**, which is what makes it a join; the group's own shapes are 6-9 bytes with references -3 (56), -6 (41),
+  -9 (21), -7 (20).
+- **The 27 no-group rows were a join's precision.** `group_end_at` joins `group_intervals` on `q == array_end`, and
+  `outermost` keeps a parse that begins one or two bytes *before* the array's end under a start the join rejects
+  (`UWindow.UWindowList`: array ends 1,222, interval `(1221, 1229)`, the field reads forward from 1,222 as
+  `03 01 04 05 89 03 00`). The forward read closes **17 of the 27** (8 one-tag, 9 empty); the 10 that remain are 2
+  whose forward group's reference is export-shaped (+7, +384) and 8 whose array count latches early (41-5,348 bytes
+  short of the located start, a 0 reference on two of them).
+- **The 1-3 byte join is a second head, not a field.** The 29 rows whose anchored head sits 1-3 bytes past the front's
+  end close from the **front's own end** on **24** (14 on the located start with `block_delta` 0, 9 on an empty block,
+  1 on a group's end), so nothing has to be inserted there: the anchor's head is a search over offsets that happens to
+  land 1-3 bytes late, and the front's field list is the rule-backed head.
+- **The fourth front field is a length, and the 62 are not a front problem.** The `nolen_chain` column walks the same
+  record with the field read as absent: it closes **0 of the 62** and moves the refusals the wrong way (`count 0` 15 ->
+  37, eight reference-outside rows answer -17,179,869,183). Those records break at the array's own head; they are the
+  function-rich base classes and need a payload-shape read, not this walk.
+- **The chain closes 1,946 -> 2,127 of 2,204 (88.3% -> 96.5%)**: 1,600 on the located block, 290 on the group's own
+  end, 237 on an empty block. The one-byte-late control stays 509 and the two-byte-late forward group is 0.
+- **What is still open**: the 15 `count 0` and 18 reference-outside arrays (where the 62 fronts stop), the 2 rows whose
+  unbound walk refuses, the 6 forward groups whose reference the import table cannot hold, and the 6 payloads whose
+  array count latches early.
+- Tool (`tools/class-record-chain.py`: `past_block()`, `forward_group()`, `read_block_end()`, the `no_len` read and
+  five new columns -- `array_past_block`, `past_group_len`/`past_group_ref`, `ctl_fwd`, `fwd_group`, `nolen_chain`;
+  `--check` gains a block-inside-the-array case and the length's null) + `inventory/class_record_chain.csv` (2,204
+  rows) + `docs/NATIVE_VM.md` (*The located start inside the array* added, the 29-row paragraph and the fourth-field
+  paragraph corrected in place, the chain table and its head-line extended) + `docs/UNKNOWNS.md` U17 (sixteenth) +
+  `make class-record-chain` + this note. Reads the packages and three committed artifacts; no boot, no Ghidra, no
+  value decoded.
+
 ### Execution notes (2026-11-28, the block the group's end opens is sometimes the stream's only byte)
 
 - **The 71 empty group ends are an empty block, not an unreadable one.** On all **103** rows that offer a group end
