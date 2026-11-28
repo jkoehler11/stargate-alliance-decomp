@@ -46,6 +46,16 @@ block, not a failed parse -- 103 of the 346 straddled rows close that way. The r
 the byte has to terminate the payload, so the same `None` with anything behind it stays open, and `block_tail` (the
 bytes after the block's end) is recorded for both readings.
 
+## The located start inside the array
+
+A row whose element walk runs past the located block start is not a failed array: on most of them the located start
+sits *inside* the record, because the defaults chooser's start is a name-table entry. The array is re-walked with the
+payload as its bound, the group is parsed **forward** from the array's end (`class-record-open-tail.py`'s
+`free_group`: names, reference, name, list, with the end as an output), and only a group whose reference the import
+table can hold (`committed_group`) is allowed to offer its end as the block. `array_past_block` records how far the
+array ran past the located start; `past_group_len`/`past_group_ref` the group; `ctl_past` is the same forward group
+read two bytes later, which must not parse.
+
 ## The array's count bound
 
 `MAX_COUNT` was 8 -- the anchored population holds 2 on 1,184 of 1,185. The rows the bound refused are not noise:
@@ -92,7 +102,8 @@ COLUMNS = ["package", "class", "payload", "prefix_end", "block_start", "x", "x_l
            "chain", "heads_all", "head_index", "best_end", "best_delta", "best_count", "ctl_offsets", "ctl_shift",
            "ctl_aim", "ctl_modal", "slack", "slack_hex", "script_len", "tb_size", "array_span", "group_span",
            "stride_ok", "group_end", "block_delta", "witness_props", "witness_first", "block_first",
-           "witness_len", "block_tail", "block_first_pkg", "head_count", "array_block_gap"]
+           "witness_len", "block_tail", "block_first_pkg", "head_count", "array_block_gap",
+           "array_past_block", "past_group_len", "past_group_ref", "ctl_fwd", "fwd_group"]
 
 PACKAGE_NAMES = set()   # the corpus's package names; empty under --check, so the column stays blank there
 
@@ -100,6 +111,7 @@ _TR = None
 _GA = None
 _CD = None
 _PS = None
+_OT = None
 
 
 def package_names(dump):
@@ -150,6 +162,17 @@ def prop_stream():
     if _PS is None:
         _PS = defaults_side().load_prop_stream()
     return _PS
+
+
+def open_tail():
+    """`tools/class-record-open-tail.py`, for `free_group`: the writer's group with its end as an output."""
+    global _OT
+    if _OT is None:
+        path = os.path.join(HERE, "class-record-open-tail.py")
+        spec = importlib.util.spec_from_file_location("class_record_open_tail", path)
+        _OT = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_OT)
+    return _OT
 
 
 def read_index(buf, off):
@@ -274,6 +297,8 @@ def chain(data, pe, block, nexp, nimp, nnames, name_index, pkg=None, block_from_
     out["head_walk"] = out["front_len"]
     count, widths, array_end = read_array(data, front_end, block, nexp, nimp)
     if count is None:
+        if widths == "array overruns":
+            return past_block(data, out, front_end, block, nexp, nimp, nnames, pkg)
         out["chain"] = "array: %s" % widths
         return out
     out["count"], out["ref_widths"] = count, "+".join(str(w) for w in widths)
@@ -296,21 +321,79 @@ def chain(data, pe, block, nexp, nimp, nnames, name_index, pkg=None, block_from_
     # the second reading: the writer's group taken at the array's end, its own end offered as the block
     end, glen = group_end_at(data, array_end, block, nnames, nimp)
     if end is None:
+        # `group_intervals` is the interval list of every committed group, minus the parses that begin inside
+        # another -- and a parse can begin a byte or two *before* the array's end and end on the same byte, which
+        # leaves the writer's own field in the list under a start this join will not accept. Reading the grammar
+        # forward at the array's end is the same field with the same commitment test, so it is tried here and
+        # the column `fwd_group` says which join found it.
+        end, glen, _ref = forward_group(data, array_end, nnames, nimp)
+        out["ctl_fwd"] = int(forward_group(data, array_end + CTL_SHIFT, nnames, nimp)[0] is not None)
+        if end is not None:
+            out["fwd_group"] = 1
+    if end is None:
         out["chain"] = "group: %s" % out["verdict_walk"]
         return out
-    nprops, first, reason, ok, blen = read_tags(data, end, pkg)
     out["group_end"], out["block_delta"], out["group_span"] = end, end - block, glen
+    out["stride_ok"] = 1
+    out["chain"] = read_block_end(data, out, end, block, pkg)
+    return out
+
+
+def forward_group(data, start, nnames, nimp):
+    """`free_group` at `start` under the writer's commitment test: `(end, len, ref)`.
+
+    `end` is `None` when the bytes there do not parse as the group or when the parse's reference is one the
+    import table cannot hold. The group's *end* is what a caller wants; `len`/`ref` are kept so a refusal can be
+    named rather than averaged away.
+    """
+    g = open_tail().free_group(data, start, nnames)
+    if g is None:
+        return None, None, None
+    if defaults_side().committed_group(g, nimp):
+        return g["end"], g["len"], g["ref"]
+    return None, g["len"], g["ref"]
+
+
+def read_block_end(data, out, end, block, pkg):
+    """Offer `end` as the block: the two witnesses the tool uses, recorded in `out`. Returns the chain verdict."""
+    nprops, first, reason, ok, blen = read_tags(data, end, pkg)
     out["witness_props"], out["witness_first"], out["witness_len"] = nprops, first, blen
     if blen != "":
         out["block_tail"] = len(data) - (end + blen)
-    out["stride_ok"] = 1
     if ok and int(nprops or 0) >= 1:
-        out["chain"] = "close (group end)"
-    elif ok and nprops == 0 and blen == 1 and end + blen == len(data):
+        return "close (group end)"
+    if ok and nprops == 0 and blen == 1 and end + blen == len(data):
         # a class that ships no defaults: the block is the stream's own `None`, and it ends the payload
-        out["chain"] = "close (empty block)"
-    else:
-        out["chain"] = "group end: %s, %s tags" % (reason, nprops)
+        return "close (empty block)"
+    return "group end: %s, %s tags" % (reason, nprops)
+
+
+def past_block(data, out, front_end, block, nexp, nimp, nnames, pkg):
+    """The located start sits inside the array: walk the array to the payload, then the group forward.
+
+    The block bound is what made the array overrun, so the walk is given the payload instead. What follows the
+    array's end has to be the writer's group *with a reference the import table can hold* -- the same test the
+    defaults chooser's committed groups pass -- and the group's end is then offered as the block under the two
+    witnesses the rest of this tool uses (a tag stream that reaches the payload's end, or the `None` alone that
+    ends it). A forward group is cheap to fit, so the caller records the two-byte-late control beside it.
+    """
+    count, widths, array_end = read_array(data, front_end, len(data), nexp, nimp)
+    if count is None:
+        out["chain"] = "array: array overruns, unbound walk: %s" % widths
+        return out
+    out["count"], out["ref_widths"] = count, "+".join(str(w) for w in widths)
+    out["array_len"] = out["array_span"] = array_end - front_end
+    out["array_end"], out["array_past_block"] = array_end, array_end - block
+    end, glen, ref = forward_group(data, array_end, nnames, nimp)
+    out["ctl_fwd"] = int(forward_group(data, array_end + CTL_SHIFT, nnames, nimp)[0] is not None)
+    out["past_group_len"], out["past_group_ref"] = (glen if glen is not None else ""), (ref if ref is not None else "")
+    if end is None:
+        out["chain"] = ("array: array overruns, group ref %d uncommitted" % ref if ref is not None
+                        else "array: array overruns, no group at its end")
+        return out
+    out["group_span"], out["stride_ok"] = glen, 1
+    out["group_end"], out["block_delta"] = end, end - block
+    out["chain"] = read_block_end(data, out, end, block, pkg)
     return out
 
 
@@ -519,6 +602,8 @@ def report(rows=None):
     # --- the rows with no committed group at the array's end
     nog = [r for r in rows if r["chain"] == "group: no-parse"]
     print("\nthe %d rows with no committed group at the array's end:" % len(nog))
+    print("  the forward read at the array's end found the group and closed its end: %d of them"
+          % sum(1 for r in rows if r["fwd_group"] == "1" and r["chain"].startswith("close")))
     print("  the array's end is the located start on %d (a zero-length group no candidate can be `> block`)"
           % sum(1 for r in nog if r["array_block_gap"] == "0"))
     print("  the gap to the located start, when it is not zero: %s"
@@ -526,6 +611,20 @@ def report(rows=None):
     zero = [r for r in nog if r["array_block_gap"] == "0"]
     print("  on the zero-gap rows the located start's first tag: %s; a package name on %d of %d"
           % (_share(zero, "block_first"), sum(1 for r in zero if r["block_first_pkg"] == "1"), len(zero)))
+
+    # --- the located start inside the array
+    past = [r for r in rows if r["array_past_block"] != ""]
+    print("\nthe located start inside the array, the element walk run past it: %d rows" % len(past))
+    print("  how far past it the array's end runs: %s" % _share(past, "array_past_block"))
+    print("  how they close: %s" % _share(past, "chain"))
+    print("  the forward group's length: %s; its reference: %s"
+          % (_share(past, "past_group_len"), _share(past, "past_group_ref")))
+    print("  the block at the group's end, tags: %s; bytes after it: %s"
+          % (_share(past, "witness_props"), _share(past, "block_tail")))
+    print("  the located start's own first tag on them: %s (a package name on %d of %d)"
+          % (_share(past, "block_first"), sum(1 for r in past if r["block_first_pkg"] == "1"), len(past)))
+    print("  control: a committed group %d bytes past the array's end on %d of %d"
+          % (CTL_SHIFT, sum(int(r["ctl_fwd"]) for r in past if r["ctl_fwd"] != ""), len(past)))
 
     # --- the array's count bound and the stride identity
     print("\nthe array's count bound (%d) and the join at the array's end:" % MAX_COUNT)
@@ -660,6 +759,20 @@ def self_check():
     assert chain(body, pe + 1, block, 9, 9, names_n, 1)["chain"] != "close"
     aimed = tail_run().parse_group(body, pe + 60 + 19 + CTL_SHIFT, block, names_n)
     assert not aimed or not aimed["ok"]
+    # the located start *inside* the array: the walk is given the payload, the group is read forward from the
+    # array's end, and its own end is the block. The block is the stream's `None` here, so the row closes empty.
+    inside_arr = bytes(4) + front + array + group + b"\x00"
+    gotI = chain(inside_arr, pe, pe + 60 + 9, 9, 9, names_n, 1, stub)
+    assert gotI["chain"] == "close (empty block)", gotI
+    assert gotI["array_past_block"] == 10 and gotI["count"] == 2, gotI
+    assert gotI["past_group_len"] == 6 and gotI["past_group_ref"] == -3, gotI
+    assert gotI["block_delta"] == 16 and gotI["block_tail"] == 0, gotI
+    assert gotI["ctl_fwd"] == 0, gotI
+    # a forward group whose reference the import table cannot hold is not the writer's field
+    loose = bytearray(inside_arr)
+    loose[pe + 60 + 19 + 3] = 0x03                       # the group's reference: +3, an export-shaped value
+    gotL = chain(bytes(loose), pe, pe + 60 + 9, 9, 9, names_n, 1, stub)
+    assert gotL["chain"] == "array: array overruns, group ref 3 uncommitted", gotL
     print("ok   class-record-chain: the front, array and group close on a synthetic payload; a wrong name, an "
           "out-of-table reference, an out-of-grammar count and a short block all refuse; a block inside the group "
           "closes on the group's end and says the tag stream is unwitnessed; a nine-element array closes with its "
