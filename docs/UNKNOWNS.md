@@ -3744,6 +3744,28 @@ and the 62 nonzero fourth fields. Numbers: `docs/NATIVE_VM.md`, *The closing gro
 opens is sometimes the stream's only byte*; `inventory/class_record_chain.csv` (`witness_len`, `block_tail`,
 `block_first_pkg`, `head_count`, `array_block_gap`).
 
+**2026-11-28 (eighteenth): the array's count is its payload's capacity, and the last eleven stores were behind it.**
+The chain's count bound had been a sample of the anchored rows (8, then 512) and the seven rows it refused are the
+build's **largest** classes -- `Engine.PlayerController` holds **1,454** elements, `StargateGame.BotEnemy` 1,259,
+`BotSG` 618, `Engine.GameInfo` 610, `StoryModeGame` 585, `SGMenuInteraction` 578, `StargatePlayer` 578,
+`UDebugBlueLookAndFeel` 564, `UWindowWin95LookAndFeel` 514 -- and every one walks to a group that ends exactly on the
+located block with the stride identity intact. The bound is now the payload's own arithmetic: an element is a compact
+reference at its narrowest (one byte) plus eight bytes of body, so a count that cannot fit in the bytes behind it is
+refused on structure, and the corpus's closest row keeps one element of slack. That closes all nine, and it also
+carries the stores: **62 of 62** rows with a script field now locate their store (0.777 to 0.857 of the field, median
+0.837, every one shorter, class flags carrying `0x12` on all 62), because the array at a tail-witnessed head could not
+be walked while the count was over the constant. `Engine.PlayerController` is not an exception to the store rule --
+its 13,012-byte middle is that record array, and its store is 310 of its 399 field. The chain goes
+**2,178 -> 2,196 of 2,204 (99.6%)**: 1,660 on the located block, 294 on the group's own end, 242 on an empty block.
+**What is still open** is eight rows with no script field, and their cause is a count rather than a grammar: six end
+their array at a group whose reference is 3, 7, 132 or 384 (384 on three Engine parser classes, a value only the
+export table can hold) and two have a located start that opens on the package name `Core`, i.e. the defaults
+chooser's start is a name-table parse there. **What would settle them** is that chooser's own instrument -- a tag
+walk from the array's end that decides whether the four fields are being read at the right offset -- and, for the
+stored encoding itself, the walker at `0x398e0` driven with an archive in load mode. Depth: `docs/NATIVE_VM.md`,
+*The array's count is its payload's capacity, and the last eleven stores were behind it*;
+`inventory/class_record_chain.csv` (`count`, `count_slack`, `store_head`, `store_hits`, `script_store`).
+
 **2026-11-28 (seventeenth): the 62 nonzero fourth fields are stores, and the store ends where the front's own tail
 is.** The 62 rows whose fourth front field read 14 to 1,652 bytes were the largest refusal on the class-record chain,
 and the field is not a byte count of what the record stores: on the 51 rows where the store's end can be located the

@@ -56,13 +56,15 @@ table can hold (`committed_group`) is allowed to offer its end as the block. `ar
 array ran past the located start; `past_group_len`/`past_group_ref` the group; `ctl_past` is the same forward group
 read two bytes later, which must not parse.
 
-## The array's count bound
+## The array's count is bounded by its own payload, not by a sample
 
-`MAX_COUNT` was 8 -- the anchored population holds 2 on 1,184 of 1,185. The rows the bound refused are not noise:
-on **409** of the 549 a committed group ends *exactly* on the located block, so the group's start is known from the
-block side, and `1 + sum(reference width + 8)` from the front's end lands on it. The bound is **512** and the stride
-identity is recorded per row (`array_span`, `group_span`, `stride_ok`), because the bound alone raises the one-byte-late
-control in step with the closures.
+`MAX_COUNT` was 8, then 512; both were the anchored population's own range (it holds 2 on 1,184 of 1,185), and the
+seven rows the 512 refused turned out to be **the build's largest classes**, not a misparse: `Engine.GameInfo` holds
+610 elements, `StargateGame.BotEnemy` 1,259, and every one of the seven walks to a group that ends *exactly* on the
+located block with the stride identity intact (`count + sum(reference width + 8)`). The bound is now the payload's own
+arithmetic: an element is a compact reference (1 byte at its narrowest) plus eight bytes of body, so a count that
+cannot fit in the bytes behind it is refused on structure (`ELEMENT_MIN`). That is what a count field means, and it
+does not move when a bigger class is found.
 
     python3 tools/class-record-chain.py --dump $SG1_DUMP --sweep -o inventory
     python3 tools/class-record-chain.py --report
@@ -90,7 +92,7 @@ FIXED_TAIL = FRONT_DWORDS + STATE_BYTES + CLASS_DWORDS
 FRONT_TAIL = STATE_BYTES + CLASS_DWORDS   # the front's own tail, read as the witness of where a store ends
 ELEMENT_BODY = 8                   # the two dwords `FUN_0003d900` streams after each reference
 MAX_FIELD = 5                      # one compact field is 1 to 5 bytes
-MAX_COUNT = 512                    # the anchored rows hold 2; the count-outside rows hold 9 to 49 (see the docstring)
+ELEMENT_MIN = 9                    # the narrowest element: a one-byte compact reference plus eight bytes of body
 SEARCH_LO, SEARCH_HI = 56, 80      # where a front's end can sit, in bytes after the prefix
 GROUP_MAX = 64                     # the group is 6-11 bytes on the anchored rows; a walk that needs more failed
 MODAL_FRONT = 61                   # the front's modal length over the anchored rows
@@ -98,7 +100,8 @@ CTL_SHIFT = 2                      # the group's null aim, in bytes past the arr
 TRAILER = 64                       # class-defaults.py's own trailer bound for a block that reaches the payload's end
 ARTIFACT = "class_record_chain.csv"
 COLUMNS = ["package", "class", "payload", "prefix_end", "block_start", "x", "x_len", "name", "name_len",
-           "name_matches", "front_len", "head_tail", "head_walk", "head_match", "heads", "count", "ref_widths",
+           "name_matches", "front_len", "head_tail", "head_walk", "head_match", "heads", "count", "count_slack",
+           "ref_widths",
            "array_len", "array_end", "group_start_tail", "group_off", "verdict_tail", "verdict_walk", "group_len",
            "chain", "heads_all", "head_index", "best_end", "best_delta", "best_count", "ctl_offsets", "ctl_shift",
            "ctl_aim", "ctl_modal", "slack", "slack_hex", "script_len", "script_store", "store_head", "store_hits",
@@ -232,8 +235,11 @@ def read_array(data, start, stop, nexp, nimp):
         count, o = read_index(data, start)
     except IndexError:
         return None, "count overruns", None
-    if count <= 0 or count > MAX_COUNT:
-        return None, "count %d outside 1..%d" % (count, MAX_COUNT), None
+    if count <= 0:
+        return None, "count %d is not positive" % count, None
+    if o + count * ELEMENT_MIN > len(data):
+        # the count cannot fit in the bytes behind it even at the narrowest element: not a count field
+        return None, "count %d over the %d bytes behind it" % (count, len(data) - o), None
     widths = []
     for _ in range(count):
         try:
@@ -300,9 +306,14 @@ def store_head(data, front_end, declared, block, nexp, nimp, nnames, wide=False)
     fields sit after the store, so the array's head is `base + stored + 42`, not `base + declared + 42`.
 
     A candidate end is accepted only where the 42 bytes in front of it read as the front's own tail (the same
-    joint the front grammar is validated on) *and* an array starting there closes on the block. `wide` runs the
-    same test over the whole payload instead of the field's bound, which is the base rate the bound is measured
-    against. Returns `(base, hits)`; `base` is the store's start, so `hits[i][0] - base - FRONT_TAIL` is the store.
+    joint the front grammar is validated on) *and* the array starting there answers -- and the array is walked to
+    the payload, not to the located start, because that start can sit inside the group (the 527 straddled rows) or
+    inside the array itself. Its end has to open the writer's group under one of the two witnesses the rest of this
+    tool uses: a group that ends on the located block, or a committed group (a reference the import table can hold)
+    that ends past it. `wide` runs the same test over the whole payload up to the located start instead of the
+    field's bound, which is the base rate the bound is measured against -- so a head *past* that start reads 0 there
+    and 1 in the bounded column, and the two columns are quoted with that bound rather than as agreement. Returns
+    `(base, hits)`; `base` is the store's start, so `hits[i][0] - base - FRONT_TAIL` is the store.
     """
     base = front_end - declared - FRONT_TAIL
     lo = base + FRONT_TAIL + 1
@@ -311,11 +322,19 @@ def store_head(data, front_end, declared, block, nexp, nimp, nnames, wide=False)
     for h in range(lo, hi + 1):
         if not front_tail_ok(data, h - FRONT_TAIL):
             continue
-        count, _w, aend = read_array(data, h, block, nexp, nimp)
+        # the array is walked to the payload, not to the located start: on the rows that block start is a
+        # few bytes inside the group, so a block bound would refuse the head the tail just witnessed
+        count, _w, aend = read_array(data, h, len(data), nexp, nimp)
         if count is None:
             continue
         got = tail_run().parse_group(data, aend, block, nnames)
         if got and got["ok"]:
+            hits.append((h, count))
+            continue
+        # the located start can sit *inside* the group: the array's end still opens the writer's group, and a
+        # committed reference there is the same witness the block start cannot give when it lands mid-field
+        fw = open_tail().free_group(data, aend, nnames)
+        if fw is not None and fw["end"] > block and defaults_side().committed_group(fw, nimp):
             hits.append((h, count))
     return base, hits
 
@@ -357,6 +376,9 @@ def chain(data, pe, block, nexp, nimp, nnames, name_index, pkg=None, block_from_
         out["chain"] = "array: %s" % widths
         return out
     out["count"], out["ref_widths"] = count, "+".join(str(w) for w in widths)
+    # elements of headroom between the count and the payload's capacity at this head: the structural bound's own
+    # slack, so the rule can be read off the artifact instead of trusted
+    out["count_slack"] = (len(data) - head) // ELEMENT_MIN - count
     out["array_len"] = array_end - head
     out["array_end"] = array_end
     out["array_span"] = array_end - head
@@ -685,11 +707,25 @@ def report(rows=None):
     print("  control: a committed group %d bytes past the array's end on %d of %d"
           % (CTL_SHIFT, sum(int(r["ctl_fwd"]) for r in past if r["ctl_fwd"] != ""), len(past)))
 
-    # --- the array's count bound and the stride identity
-    print("\nthe array's count bound (%d) and the join at the array's end:" % MAX_COUNT)
+    # --- the array's count, the payload's own capacity, and the stride identity
+    print("\nthe array's count, the payload's own capacity (9 bytes per element at its narrowest), and the join:")
     big = [r for r in rows if r["count"] != "" and int(r["count"]) > 8]
     print("  rows whose count is above the old bound of 8: %d; counts: %s"
           % (len(big), _share(big, "count")))
+    over = [r for r in rows if r["count"] != "" and int(r["count"]) > 512]
+    print("  rows with a count over 512: %d; their counts %s" % (len(over), _share(over, "count")))
+    if over:
+        sl = sorted(int(r["count_slack"]) for r in over if r["count_slack"] != "")
+        print("  of them the count is short of the payload's own capacity by %d to %d elements (median %d)"
+              % (sl[0], sl[-1], sl[len(sl) // 2]))
+    tight = sorted((int(r["count_slack"]), r["package"] + "." + r["class"]) for r in rows
+                   if r["count_slack"] not in ("", None))
+    if tight:
+        print("  the whole corpus's slack against that capacity: %d at its tightest (%s), %d at its widest"
+              % (tight[0][0], tight[0][1], tight[-1][0]))
+    print("  refused on capacity: %s"
+          % _share([r for r in rows if r["chain"].startswith("array: count ") and "bytes behind" in r["chain"]],
+                   "chain"))
     print("  of them the group ends exactly on the located start and begins exactly at the array's end: %d"
           % sum(1 for r in big if r["block_delta"] == "0"))
     print("  their array's own length against the group's: %s"
@@ -822,6 +858,15 @@ def self_check():
     assert inside["witness_props"] == "" and inside["block_first"] == "", inside
     off = chain(body, pe, block - 4, 9, 9, names_n, 1, block_from_group=False)
     assert off["chain"].startswith("group:"), off
+    # an array count above the old sample bound of 512 is legal grammar, and the stride it implies is recorded
+    wide5 = bytes(4) + front + b"\x58\x09" + (b"\x02" + b"\x11" * 8) * 600 + group
+    got5 = chain(wide5, pe, len(wide5), 9, 9, names_n, 1)
+    assert got5["chain"] == "close" and got5["count"] == 600, got5
+    assert got5["stride_ok"] == 1 and got5["array_span"] == 2 + 600 * 9, got5
+    # ... and a count the payload cannot hold is refused on structure, not on a constant
+    short = bytes(4) + front + b"\x58\x09" + (b"\x02" + b"\x11" * 8) * 9 + group
+    gots = chain(short, pe, len(short), 9, 9, names_n, 1)
+    assert gots["chain"].startswith("array: count 600 over the "), gots
     # an array count above the old bound of eight is legal grammar now, and the stride it implies is recorded
     wide = bytes(4) + front + b"\x09" + (b"\x02" + b"\x11" * 8) * 9 + group
     gotw = chain(wide, pe, len(wide), 9, 9, names_n, 1)
@@ -882,13 +927,14 @@ def self_check():
     print("ok   class-record-chain: the front, array and group close on a synthetic payload; a wrong name, an "
           "out-of-table reference, an out-of-grammar count and a short block all refuse; a block inside the group "
           "closes on the group's end and says the tag stream is unwitnessed; a nine-element array closes with its "
-          "stride; a store shorter than its field is located inside the bound; a block that is the stream's None alone closes on an empty block and one with a byte behind it "
+          "stride; a six-hundred-element array -- above the old sample bound of 512 -- closes on the same stride and "
+          "one the payload cannot hold refuses on capacity; a store shorter than its field is located inside the "
+          "bound; a block that is the stream's None alone closes on an empty block and one with a byte behind it "
           "does not; both nulls miss")
     return 0
 
 
 def main():
-    global MAX_COUNT
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dump", default=os.environ.get("SG1_DUMP", ""))
     ap.add_argument("--sweep", action="store_true")
@@ -896,7 +942,6 @@ def main():
     ap.add_argument("--class", dest="cls", help="one class, `Package.Class` or with --package")
     ap.add_argument("--package", default="")
     ap.add_argument("--report", action="store_true")
-    ap.add_argument("--max-count", type=int, default=MAX_COUNT, help="the array's count bound (default %d)" % MAX_COUNT)
     ap.add_argument("--block-from-group", dest="block_from_group", action="store_true", default=True,
                     help="offer the closing group's own end as the block start (default)")
     ap.add_argument("--no-block-from-group", dest="block_from_group", action="store_false")
@@ -904,7 +949,6 @@ def main():
     args = ap.parse_args()
     if args.check:
         return self_check()
-    MAX_COUNT = args.max_count
     if args.report:
         return report()
     if not args.dump:

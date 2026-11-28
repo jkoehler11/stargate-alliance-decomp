@@ -7078,6 +7078,52 @@ are limited to expected fields (checksum/timestamp) and documented.
   committed artifacts; no boot, no Ghidra round, no value decoded.
 
 
+### Execution notes (2026-11-28, the array's count is its payload's capacity, and the last eleven stores were behind it)
+
+- **The count bound was a sample of the anchored rows, and the seven rows it refused are the build's largest classes.**
+  `MAX_COUNT` had gone 8 -> 512 by reading what the anchored population holds (2 on 1,184 of 1,185); the counts over
+  512 run 514 to 1,454 and every one of them walks to a group that ends *exactly* on the located block with the
+  stride identity intact: `Engine.PlayerController` **1,454**, `StargateGame.BotEnemy` 1,259, `BotSG` 618,
+  `Engine.GameInfo` 610, `StoryModeGame` 585, `SGMenuInteraction` 578, `StargatePlayer` 578,
+  `UDebugBlueLookAndFeel` 564, `UWindowWin95LookAndFeel` 514. The bound is now the payload's own arithmetic -- an
+  element is a compact reference at its narrowest (one byte) plus eight bytes of body, so a count that cannot fit in
+  the bytes behind it is refused on structure -- and the corpus's tightest row has **1** element of slack
+  (`AmbientCreatures.AmbientPawn`), its widest 287, so the rule bites where a count is not a count. Chain
+  **2,178 -> 2,187 of 2,204 (99.2%)**; the one-byte-late control 521 -> 524, the group aimed two bytes past the array
+  stays **0**, the array at the modal front 803 -> 805.
+- **`Engine.PlayerController`'s middle is the record array, not a different structure** -- the last note's inference
+  was the bound's. Its payload holds exactly one front tail (at 336), the store is **310 of its 399 field (0.777)**,
+  the array behind it holds **1,454** elements, and the chain closes on the located block: the 13,198 bytes between
+  the decoded front end and the block are that array (13,280 from the store's own end, its head 89 bytes before the
+  decoded front end) plus a 7-byte group. Nothing about the record is exceptional except its size.
+- **The store head's second witness is a committed group at the array's end.** The located start can sit *inside*
+  the closing group (the 527 straddled rows the page already measures), and then no head whose array "closes on the
+  block" exists, so `store_head()` fell back to the decoded front end on rows that have a tail witness. Accepting a
+  head whose array's end opens a group with a reference the import table can hold, ending past the located start,
+  closes **5** more -- `Engine.LinkedReplicationInfo`, `SceneReplicationInfo`, `Security`,
+  `StargateGame.StargateStationaryWeapon`, `VehicleWeapon` -- with **0** rows outside those five changed at all.
+- **At a tail-witnessed head the array is walked to the payload, not to the located start**, which is the reading
+  `past_block()` already makes for a head that overruns. 4 more close -- `VotingReplicationInfoBase`, `WarpZoneInfo`
+  and `TeamPlayerReplicationInfo` on an empty block, `StargateRechargeWeapons` on the group's end -- again with **0**
+  collateral rows. Chain **2,196 of 2,204 (99.6%)**: 1,660 on the located block + 294 on the group's own end + 242 on
+  an empty block.
+- **The store population is complete: 62 of 62 located, `store_hits` 0 on none.** 0.777-0.857 of the field (median
+  0.837), every one shorter than its field, the class flags carrying `0x12` on **62 of 62**, stores 11 to 1,374 bytes.
+  The `store_wide` control is searched only up to the located start, so `TeamPlayerReplicationInfo` reads 0 there and
+  1 in the bounded column -- a head *past* the located start, which is the reading the bullet above added; the column
+  is quoted with that bound.
+- **The eight that remain all have no script field**, and the cause is named rather than averaged: 6 whose array ends
+  at a group whose reference is 3, 7, 132 or 384 (`384` on three Engine parser classes -- export-shaped, since
+  `Engine` holds 17,980 exports and 120 imports) and 2 whose located start opens on the build's own package name
+  `Core` (`Engine.Admin`, `Engine.M3UParser`), i.e. the chooser's start there is a name-table parse. `ctl_fwd` is 0
+  on all eight. That population is `class-defaults.py`'s, not the walk's.
+- Tool (`tools/class-record-chain.py`: `ELEMENT_MIN` replaces `MAX_COUNT`, `read_array()`'s capacity refusal,
+  `store_head()`'s two witness rules, a `count_slack` column, three `--check` cases and the report's count section) +
+  `inventory/class_record_chain.csv` (2,204 rows, 2,196 closed) + `docs/NATIVE_VM.md` (*The array's count is its
+  payload's capacity* added, the `PlayerController` sentence and the count-latching clause corrected in place) +
+  `docs/UNKNOWNS.md` U17 (eighteenth) + this note. Reads the packages and three committed artifacts; no boot, no
+  Ghidra round, no value decoded.
+
 ### Execution notes (2026-11-28, the block the group's end opens is sometimes the stream's only byte)
 
 - **The 71 empty group ends are an empty block, not an unreadable one.** On all **103** rows that offer a group end
