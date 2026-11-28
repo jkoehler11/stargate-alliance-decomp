@@ -7050,6 +7050,33 @@ are limited to expected fields (checksum/timestamp) and documented.
   paragraph corrected in place, the chain table and its head-line extended) + `docs/UNKNOWNS.md` U17 (sixteenth) +
   `make class-record-chain` + this note. Reads the packages and three committed artifacts; no boot, no Ghidra, no
   value decoded.
+- **The 62 nonzero fourth fields are stores, and the store is shorter than the field.** The field had been read as a
+  byte count the walk steps over; the writer does not write one. `UStruct::Serialize` (`0x392b0`) appends its `'G'`
+  byte when the script's last byte is not one, writes the size after that increment, and then calls the token walker
+  (vtable `+0xa0`) once per token -- and the **loading** branch empties the script array and preallocates
+  `size + 3*size/8 + 4` bytes before the same walk, which is only meaningful if the stored stream is smaller than the
+  field. It is: on the 51 rows whose store can be located the record holds **0.786-0.857** of the field (median
+  0.837) and every one is shorter.
+- **The store's end is the front's own tail, not an offset the field gives.** A candidate end is accepted only where
+  the 42 bytes in front of it read as the front's tail -- `+0x80`, eight `0xff`, two `0xff`, four zeros, the class
+  flags carrying `0x12`, sixteen zeros -- **and** an array starting there closes on the located block. That closes
+  **51 of the 62**, and the joint occurs **0** times anywhere else in the same 51 payloads (the whole-payload count
+  equals the field-bounded one on all 62), so it is the writer's joint rather than a fit. `store_hits`/`store_wide`/
+  `script_store`/`store_head`/`store_flags` are the columns; 11 rows have no candidate at all.
+- **The chain closes 2,127 -> 2,178 of 2,204 (96.5% -> 98.8%)**, all 51 on the located block: 1,651 + 290 + 237. The
+  one-byte-late control rises **509 -> 521** (a store is found from the payload, so a shifted start still reaches it)
+  while the group-aimed-two-bytes-late control stays **0** and the modal-front control stays **803** -- quoted
+  together, because the shift null is weaker on these rows than on the field-list ones. No row outside the 51 changed.
+- **The 26 that remain are named**: the 11 of the 62 with `store_hits` 0 (`Engine.PlayerController` the extreme case,
+  a 13,012-byte middle with no tail witness, so that record's middle is a different structure) and 15 older ones -- 2
+  `group: no-parse`, 7 forward groups whose reference the table cannot hold (384 on 3, 3/7/132 on one each) and 7
+  counts above the bound (514-1,259), which is the array's count latching early.
+- Tool (`tools/class-record-chain.py`: `store_head()`, `front_tail_ok()`, the `FRONT_TAIL` constant, five columns and
+  a store case in `--check`) + `inventory/class_record_chain.csv` (2,204 rows, 51 rows closed) + `docs/NATIVE_VM.md`
+  (*The 62 rows that carry a script* added, the fourth-field paragraph answered in place, the chain head-line and the
+  two history sentences extended) + `docs/UNKNOWNS.md` U17 (seventeenth) + this note. Reads the packages and three
+  committed artifacts; no boot, no Ghidra round, no value decoded.
+
 
 ### Execution notes (2026-11-28, the block the group's end opens is sometimes the stream's only byte)
 

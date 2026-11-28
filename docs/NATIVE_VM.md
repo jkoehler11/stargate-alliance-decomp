@@ -1893,8 +1893,9 @@ which is exactly the 19/20/21 the census saw (`0x12` = one byte, `0x216` = two, 
 
 **What the values say.** The flags word carries both compiler bits (`0x12`) on all 1,156 -- the bits
 `FUN_0003af60` `or`s into `+0x498` -- and 55 distinct values, the commonest `0x216` (267), `0x1012` (115),
-`0x6000036` (92), `0x16` (79), `0x3012` (67) and `0x4003032` (66). The script length is zero on every row, so a class
-record in this build carries no script bytes at all and the class's `ScriptText` export is the only copy. And the
+`0x6000036` (92), `0x16` (79), `0x3012` (67) and `0x4003032` (66). The script length is zero on every one of these 1,156 rows, so the anchored population carries no script bytes --
+but 51 other classes do, and there the class's `ScriptText` export is not the only copy (*The 62 rows that carry a
+script* below). And the
 `FriendlyName` here is the *record's* copy of the class's own name, which the package's export table already gives.
 
 **The close is not the discriminator; the values are.** Aimed at the array's head, the same walk closes on **0 of
@@ -1928,7 +1929,7 @@ walks exactly that, and each link is anchored on something outside the payload b
 | measure | value |
 |---|---|
 | located classes walked | 2,204 |
-| the chain closes on the defaults block | **1,228 (55.7%)** at this change; **1,600 (72.6%)** with the group's end offered, **1,946 (88.3%)** of 2,204 with the empty block and **2,127 (96.5%)** with the unbound array and the forward group (*The closing group is real on the 373* and *The located start inside the array* below) |
+| the chain closes on the defaults block | **1,228 (55.7%)** at this change; **1,600 (72.6%)** with the group's end offered, **1,946 (88.3%)** of 2,204 with the empty block, **2,127 (96.5%)** with the unbound array and the forward group, and **2,178 (98.8%)** with the script store (*The closing group is real on the 373*, *The located start inside the array* and *The 62 rows that carry a script* below) |
 | the front's name is the class's own export-name index | **2,204 of 2,204** |
 | where it stops: array count outside 1..8 / group `no-parse` / array overruns the block / reference outside the tables | 549 / 279 / 134 / 14 (corrected below: 466 / 27 / 175 / 18) |
 | control: the same chain one byte later | **281** at this change (509 at the current reading) |
@@ -1968,12 +1969,15 @@ head the walk is short by two on 13, by three on 7, by one on 4, past it by 5/3/
 (the row whose walk overruns the front). The bytes at the join are a compact-shaped value -- `035291`, `085694`,
 `034d95`, `03678c`, `045c95`, `04438b`, `0644`, a bare `4f` -- reported and not named: they are the next read on this page.
 
-**A nonzero script length is read on 62 rows and none of them closes.** On every anchored row the front's script
-length is 0; on 62 located classes the same field reads 13 to 1,715 bytes (the largest under `Engine.Actor`) and the
-walk steps over that many bytes. Every one of the 62 fails at the array (a count of 0 on 15, a reference outside the
-tables on 14, 62, 12 and a spread of impossible values on the rest), so either those records do carry script bytes
-and the fields after them are not in the same order, or the value is read where the front's shape differs. Open, and
-named here rather than folded into the 1,228. **Corrected 2026-11-28:** the field is recorded beside the class's own `TextBuffer` size in *The closing group is real on the 373* -- 8 of the 62 ship bytes there and the field equals that size on none of them, so it is not the script's length.
+**A nonzero script length is read on 62 rows, and 51 of them close once the field is read as what it is.** On every
+anchored row the front's script length is 0; on 62 located classes the same field reads 14 to 1,652 bytes (the largest
+under `Engine.Actor`) and stepping over that many bytes fails at the array on every one of them. The field is the
+**expanded** size, not the stored byte count: the record stores 0.786 to 0.857 of it, and the array's head is where
+the store really ends -- which the front's own 42-byte tail witnesses. 51 of the 62 close that way and the chain goes
+2,127 -> **2,178 of 2,204 (98.8%)**; the 11 that do not are one named population (*The 62 rows that carry a script*
+below). **Corrected 2026-11-28:** the field is also recorded beside the class's own `TextBuffer` size in *The closing
+group is real on the 373* -- 8 of the 62 ship bytes there and the field equals that size on none of them, so it is not
+the size of the class's text either.
 
 **The element bound is not measured here, so the default stays at the anchored grammar's 1..8** -- *The closing group is real on the 373* below measures the count at 9 to 49 from the block side and raises it to 512. Raising it is not free:
 the extra closures rise with the one-byte-late control rather than against it.
@@ -2039,8 +2043,9 @@ and the defaults chooser's guard are measuring one thing from two directions.
 `>= 1` tag, so a block that is the stream's own terminator read as a failure. It is not: on all **103** the byte at
 the group's end is **`00`**, the payload ends immediately after it, and **0** bytes follow the block -- the same
 `block_tail` the 243 one-tag closes have. So the block is `None` alone, and 1,600 + 243 + 103 = **1,946 of 2,204
-(88.3%)** of the located classes closed end to end at this reading, and **2,127 (96.5%)** with the unbound array and
-the forward group (*The located start inside the array* below). The defaults census already agrees with the reading it
+(88.3%)** of the located classes closed end to end at this reading, **2,127 (96.5%)** with the unbound array and
+the forward group (*The located start inside the array* below) and **2,178 (98.8%)** with the script store (*The 62
+rows that carry a script*). The defaults census already agrees with the reading it
 withheld: **102 of the 103** carry `defaults = 0` and `declared_fraction = 0`, and **64 of those are the very rows**
 `inventory/class_defaults_silent.csv` walks as its **196** zero-fraction starts -- those are settled, because a class
 that ships no defaults has no block to find at any offset, which is what that page's "no declared block exists at any
@@ -2141,7 +2146,8 @@ forward group whose reference the table cannot hold (`Engine.Admin` +7, `Engine.
 `StargateGame.StargatePlayer` and `Engine.StationaryWeapons`): a payload-shape question, not a join one.
 
 **The chain now closes 2,127 of 2,204 (96.5%)**: 1,600 on the located block, 290 on the group's own end and 237 on an
-empty one, against 1,946 (88.3%) before this reading.
+empty one, against 1,946 (88.3%) before this reading -- and **2,178 (98.8%)** once the 62 nonzero fourth fields are
+read as stores (*The 62 rows that carry a script*).
 
 **And the 1-3 byte join is a second head, not a field.** The 29 rows where the anchor's head sits a byte or three
 past the front's end close from the **front's own end** on **24 of them** (14 on the located start, 9 on an empty
@@ -3620,3 +3626,62 @@ exposure is `python3 tools/class-defaults-moved.py --report`. No boot, no Ghidra
 **What is still open.** The **196** zero-fraction blocks. The moves here say the start is a name-table entry in three
 cases in four, and no byte test settles those: what would is a reader -- a walk of the tag grammar past the group over
 those payloads, or one stock `ucc` build of a class whose block is a single declared tag.
+
+
+### The 62 rows that carry a script: the store is shorter than its field, and the front's own tail says where it ends
+
+The 62 rows whose fourth front field reads nonzero had been the page's largest single refusal, and the last paragraph
+called them "a payload-shape read, not another walk of this chain". It is. `tools/class-record-chain.py` now reads the
+store instead of stepping over the field: a candidate end is accepted only where **the 42 bytes in front of it are the
+front's own tail** -- `+0x80`'s eight bytes, eight `0xff`, two `0xff`, four zeros, the class flags, sixteen zeros --
+**and an array starting there closes on the located block**. That joint is the one the front grammar is validated on
+(1,156 of 1,156 rows, *The front is the writer's field list, twice over*), so the head is anchored on the writer's
+bytes rather than fitted, and the field's own bound is recorded beside the whole-payload count as its base rate.
+
+| measure | value |
+|---|---|
+| rows whose fourth field reads nonzero | **62** (14 to 1,652: `14` on 23, `25` on 9, `49` on 7, `38` on 4 ...) |
+| the store located (exactly one candidate end in the payload) | **51** |
+| the store as a fraction of the field | min **0.786**, median **0.837**, max **0.857** |
+| every located store shorter than its field | **51 of 51** |
+| the class flags word in front of the located head carries `0x12` | **51 of 51** |
+| candidate ends anywhere else in the same payload | **0** -- the whole-payload count equals the bounded one on all 62 |
+| rows with no candidate end at all | **11**; two or more, **0** |
+| what the 51 close | **2,127 -> 2,178 of 2,204 (98.8%)**, every one on the located block |
+
+**The writer explains the short store, and this is not a guess.** `UStruct::Serialize`'s body (`0x392b0`,
+`$WORK/module-export/Core/000392b0_Core_UnClass.c`) appends a `'G'` byte when the script's last byte is not already
+one and writes the size **after** that increment, then calls the token walker (vtable `+0xa0`) once per token; the
+loading branch zeroes the struct's script array and **preallocates `size + 3*size/8 + 4` bytes before the same walk**,
+then copies `size` bytes out of what the walk produced. Headroom of 37.5% is only meaningful if the walked stream can
+be *larger* than the stored one, which is what 0.786-0.857 measures. So the field counts the expanded bytes, the stored
+form is smaller by 14-21%, and no reader can find the array from the field alone: it needs the store's own end, which
+is the tail witness. **What the stored encoding is remains open** (`docs/UNKNOWNS.md` U17, seventeenth): the routes are
+the walker at `0x398e0` driven with an archive in load mode, and the `'G'` marker on a script that already ends with
+one.
+
+**The 11 refusals are a population, not an error.** `Engine.PlayerController` is the extreme case: its payload holds a
+13,012-byte middle with no tail witness in it at all, so that record's middle is not this store. The other ten are
+`Engine.LinkedReplicationInfo`, `Security`, `SceneReplicationInfo`, `WarpZoneInfo`, `VotingReplicationInfoBase`,
+`StargateGame.StargatePlayer`, `RechargeWeapons`, `StationaryWeapon`, `TeamPlayerReplicationInfo` and
+`VehicleWeapon`, payloads of 113 to 5,756 bytes -- all eleven carry `store_hits` 0 in the artifact, and the report
+counts them.
+
+**Two controls moved and one did not.** The one-byte-late chain rises **509 -> 521** (+12 of the 51) because a store's
+end is found from the payload rather than from the front's start, so shifting the start still reaches it; the group
+aimed two bytes past the array still parses on **0**, and the array at the modal 61-byte front still closes **803** --
+unchanged. Quote the three together: a witness that locates 51 rows and a shift control that grows by 12 is still a
+join, but it is a weaker shift null than the one the field-list rows have, and the page says so rather than quoting
+509.
+
+    make class-record-chain
+    python3 tools/class-record-chain.py --dump $SG1_DUMP/Stargate_SG-1_-_The_Alliance-2005-12-15 --sweep -o inventory
+    python3 tools/class-record-chain.py --report
+
+Reads the packages and three committed artifacts; no boot, no Ghidra round, no property value decoded.
+
+**What is still open.** The **26** rows, in two named populations. The 11 above stop as 4 `count 0`, 3 references
+outside the tables, 1 `group: no-parse`, 1 count of `-61`, 1 unbound walk and 1 array with no group at its end. The 15
+older ones are 2 `group: no-parse`, 7 forward groups whose reference the import table cannot hold (384 on 3, and 3, 7,
+132 on one each) and 7 counts above the bound (514 to 1,259) -- and that last group is the array's own count latching
+early, which the report's count-bound section measures.

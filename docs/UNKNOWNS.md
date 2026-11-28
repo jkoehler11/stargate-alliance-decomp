@@ -3744,6 +3744,20 @@ and the 62 nonzero fourth fields. Numbers: `docs/NATIVE_VM.md`, *The closing gro
 opens is sometimes the stream's only byte*; `inventory/class_record_chain.csv` (`witness_len`, `block_tail`,
 `block_first_pkg`, `head_count`, `array_block_gap`).
 
+**2026-11-28 (seventeenth): the 62 nonzero fourth fields are stores, and the store ends where the front's own tail
+is.** The 62 rows whose fourth front field read 14 to 1,652 bytes were the largest refusal on the class-record chain,
+and the field is not a byte count of what the record stores: on the 51 rows where the store's end can be located the
+record holds **0.786 to 0.857 of it** (median 0.837), and every one of the 51 is shorter than its field. The end is
+found by the front's own 42-byte tail -- `+0x80`, eight `0xff`, two `0xff`, four zeros, the class flags carrying
+`0x12`, sixteen zeros -- followed by an array that closes on the located block: exactly one such place exists in each
+of the 51 payloads, and **0** anywhere else in the same payloads, so the joint is the anchor rather than a fit.
+`UStruct::Serialize` (`0x392b0`) says why: the loading branch empties the script array and preallocates
+`size + 3*size/8 + 4` bytes **before** the token walk, i.e. the stored stream is expanded into a buffer larger than
+the field. The chain goes **2,127 -> 2,178 of 2,204 (98.8%)**; the 11 refusals are named in the artifact.
+**What would settle the encoding** is the walker at `0x398e0` driven with an archive in load mode (it reads the stored
+tokens and writes the expanded ones, so one decompiled iteration names the encoding), or the `'G'` marker's role on a
+script that already ends with it. Depth: `docs/NATIVE_VM.md`, *The 62 rows that carry a script*.
+
 **2026-11-28 (sixteenth): the overruns were the located start inside the record, and the chain closes 2,127 of
 2,204.** The fifteenth note left the 175 array overruns, the 27 no-group rows, the 1-3 byte join and the 62 nonzero
 fourth fields open. The overruns were an artefact of the bound: the element walk was given the located block as its
