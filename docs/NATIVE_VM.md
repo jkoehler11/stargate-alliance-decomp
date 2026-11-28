@@ -3766,3 +3766,137 @@ chooser's, not this walk's.
     python3 tools/class-record-chain.py --check
 
 Reads the packages and three committed artifacts; no boot, no Ghidra round, no property value decoded.
+
+### The group's reference is written in whichever half of the field names the class
+
+`class-defaults.py`'s commitment test reads the record's four-field group with the reference as an **import** slot:
+negative, and no larger than the import table (`-ref <= 120` in `Engine`). The field is an object reference, and the
+archive writes it negative when the object is an import of the package and **positive and 1-based** when the package
+exports it itself. Read at the array's end -- the one position the walk knows without consulting the field -- the
+export half is there on **15 of the 2,204** located classes, and the object it names is a `Class` export on every
+one of them:
+
+| class | ref | resolves to | the class's own header |
+|---|---|---|---|
+| `Core.Commandlet` | 3 | `Object` | `class Commandlet extends Object` |
+| `Core.HelloWorldCommandlet` | 3 | `Object` | `class HelloWorldCommandlet extends Commandlet` |
+| `Core.SimpleCommandlet` | 3 | `Object` | `class SimpleCommandlet extends Commandlet` |
+| `Core.Time` | 3 | `Object` | `class Time extends Object` |
+| `Engine.AIMsgManager` | 6 | `Controller` | `class AIMsgManager extends Object within Controller` |
+| `Engine.Admin` | 7 | `PlayerController` | `class Admin extends AdminBase within PlayerController` |
+| `Engine.AdminBase` | 7 | `PlayerController` | `class AdminBase extends Object within PlayerController` |
+| `Engine.B4SParser` | 384 | `StreamPlaylistManager` | `class B4SParser extends PlaylistParserBase within StreamPlaylistManager` |
+| `Engine.CheatManager` | 7 | `PlayerController` | `class CheatManager extends Object within PlayerController` |
+| `Engine.M3UParser` | 384 | `StreamPlaylistManager` | `class M3UParser extends PlaylistParserBase within StreamPlaylistManager` |
+| `Engine.PLSParser` | 384 | `StreamPlaylistManager` | `class PLSParser extends PlaylistParserBase within StreamPlaylistManager` |
+| `Engine.PlayerInput` | 7 | `PlayerController` | `class PlayerInput extends Object within PlayerController` |
+| `Engine.PlaylistParserBase` | 384 | `StreamPlaylistManager` | `class PlaylistParserBase extends StreamInterface within StreamPlaylistManager` |
+| `Engine.StreamTag` | 132 | `Stream` | `class StreamTag extends StreamBase within Stream` |
+| `Engine.XBoxPlayerInput` | 7 | `PlayerController` | `class XBoxPlayerInput extends PlayerInput within PlayerController` |
+
+The eleven classes that declare a `within` name exactly that class, and the four `Core` classes that declare none
+name `Object` -- so the field is the class's `ClassWithin`, which is the pair `UStruct::Serialize` puts in the
+record as a reference and a config name rather than the config name alone. The reference is not "the import table's
+index" or "the export table's index": it is one object index in the archive's own encoding, and its sign is which
+table the object sits in.
+
+**What it closes.** The eight rows the walk left open were two readings of this one field. Six ended their array at
+a group whose reference was 3, 7, 132 or 384 (`Engine.CheatManager` and `Engine.AdminBase` at `PlayerController`, the
+four playlist parsers at `StreamPlaylistManager`, `Engine.StreamTag` at `Stream`, `Core.Time` at `Object`) and were
+called uncommitted. The other two -- `Engine.Admin`, `Engine.M3UParser` -- have their array's end *exactly* on the
+located start, which is why that start's "first tag" is the package name `Core`: the located start is the group's
+own first byte, the group runs 6-7 bytes past it, and its own end opens the block. With both halves read, the eight
+close (5 on an empty block, 1 on the group's end, 2 on an empty block past the group), and **no other row moves**:
+the artifact diff is those eight rows and the five new columns, with the three controls identical before and after
+(one byte later closes 524, the group aimed two bytes past the array parses 0, the array at the modal front closes
+805). The chain is **2,204 of 2,204**: 1,660 on the located block, 295 on the group's own end, 249 on an empty
+block, and the export half is recorded per row in `group_ref`, `group_ref_kind` and `group_object`.
+
+**The chooser's guard keeps the import half, and that is the measurement rather than an omission.** The two-half
+test is a witness at a *known* position, not a filter over a scan. Applied at every offset it parses 0-1 groups per
+residue payload on the import half and 3-47 on both, and on `Engine.XBoxPlayerInput` its 25 intervals include
+`121..127` and `122..127`, which swallow the class's own published block start at 123 -- a guard that refused starts
+inside them would refuse a real one. So `committed_any()` is used where the array's end fixes the offset, and
+`committed_group()` stays as it is where the offsets are what is being searched.
+
+    make class-record-chain
+    python3 tools/class-record-chain.py --dump $SG1_DUMP/Stargate_SG-1_-_The_Alliance-2005-12-15 --sweep -o inventory
+    python3 tools/class-record-chain.py --report
+    python3 tools/class-record-chain.py --check
+
+Reads the packages and three committed artifacts; the class headers are the packages' own shipped script text, no
+boot, no Ghidra round, no property value decoded.
+
+**The chooser and the record disagree on one of the fifteen.** Seven of the eight export-half rows whose record closes
+on an empty block publish `defaults = 0` in `inventory/class_defaults_per_class.csv`, so the census and the record
+agree. `Engine.PlaylistParserBase` does not: the chooser publishes the start 108, the record's group begins at 120 and
+its own end 127 opens one property (`SpecialChars`), and the start 108 opens on `DT_VerticalSprite` -- a package name,
+which no class can declare -- plus `SpecialChars`, which is why its declared fraction is 0.5. Refusing a candidate
+whose first tag is a package-level name would move 144 of the 544 straddled starts, so that rule belongs to
+`class-defaults.py`'s instrument rather than this walk's; the record now names the row.
+
+### The stored script is the executed script, with its references compact
+
+The record's fourth front field is an expanded size -- the record stores 0.777 to 0.857 of it -- and what expands was
+still open. It is one thing, and the two bodies that write and read the field say which.
+
+`UStruct::Serialize` (`0x000392b0`, 486 bytes) keeps the script in `+0x48` (the bytes), `+0x4c` (`Num`) and `+0x50`
+(`Max`), and serializes the length before the bytes. **Saving** appends `0x47` when the last byte is not already one
+and counts it, which is why the field is at least one more than the bytes the writer had:
+
+```
+0x3937f  mov  ebx,[edi+0x48]              ; Script bytes
+0x39387  cmp  byte [ebx+eax-1], dl        ; dl = 0x47 ('G', EndOfScript)
+0x3938b  jz   0x3939f                     ; already terminated
+0x3938d  push &byte(0x47); call 0x36740   ; append it
+0x3939b  inc  dword [esp+0xc]             ; and count it
+```
+
+**Loading** empties the array, sets `Num` to the field's own value and reserves `Num * 11/8 + 4` bytes, then walks
+the stream one token at a time through the struct's vtable slot `+0xa0`:
+
+```
+0x393b4  lea  ebx,[edi+0x48]              ; the TArray
+0x393bb  mov  dword [ebx+4],0             ; Num = 0
+0x393bb  mov  dword [ebx+8],0             ; Max = 0
+0x393ce  mov  ecx,[ebx+4]; add ecx,eax    ; Num += the field
+0x393e1  lea  eax,[ecx+ecx*2]; sar eax,3  ; (Num * 3) / 8
+0x393ed  lea  edx,[eax+ecx+4]             ; Max = Num + Num*3/8 + 4
+...
+while (0 < left) (*this->vt[0xa0])(&pos, Ar);
+```
+
+Slot `+0xa0` is `FFrame::Step` (`0x000398e0`, 1,373 bytes), and it is the reader of both forms: it dispatches on
+`Script[*pos]`, writes the token's bytes back through the archive (`0x37040`, `0x37080`, `0x37110`), and for the
+operand kinds that are pointers in memory calls the archive's **reference slot `+0x18`** (tokens `0x00`, `0x01`,
+`0x02`, `0x20`, `0x29`; then `0x13`, `0x2e`, `0x36`, `0x32`, `0x33`, `0x43`) or its **name slot `+0x1c`** (`0x21`,
+`0x44`, `0x1b`, `0x1c`) -- one compact index each -- while advancing the in-memory cursor by **four** bytes:
+
+```
+case 0x00: case 0x01: case 0x02: case 0x20: case 0x29:
+    (**(code **)(*Ar + 0x18))(Script + *pos);   ; one compact index on disk
+    *pos += 4;                                   ; a four-byte slot in memory
+```
+
+Everything else is byte-for-byte: fixed operands by width, strings as their own bytes (`0x1f` ANSI, `0x34` UTF-16,
+NUL-terminated), a parameter list as tokens up to `0x16`, and `0x47` as the last byte.
+
+**Measured on the 62 classes whose store the record chain locates.** `tools/class-script-expand.py` walks each
+stored stream with `inventory/opcode_table.csv`, adds `4 - width` for every compact operand and compares the total
+with the front's field: **62 of 62 are exact**, stored 12 to 1,374 bytes against a field of 14 to 1,652, with
+**371** compact operands (97 one byte, 274 two bytes) and `0x47` the last stored byte on **62 of 62**. The largest
+is `Engine.Actor`: 791 tokens, 131 operands, 1,374 stored / 1,652 declared, a widening of 278. So the field is not a
+codec's output and the loader's `11/8 + 4` is a **bound** on this widening rather than a compression ratio: on all 62
+rows the reserve exceeds the measured widening, by 6 bytes at its tightest (`Engine.Mover`, 3 against 9) and 345 at
+its widest (`Engine.Actor`, 278 against 623).
+
+What the corpus does not exercise is a *three-, four- or five-byte* operand: none of the 62 carries one, so the
+widening's other end is the encoding's own (`FCompactIndex`'s continuation bits) rather than a measurement here.
+
+    make class-script-expand
+    python3 tools/class-script-expand.py --dump $SG1_DUMP/Stargate_SG-1_-_The_Alliance-2005-12-15 --sweep -o inventory
+    python3 tools/class-script-expand.py --report
+    python3 tools/class-script-expand.py --check
+
+Reads the packages, `inventory/class_record_chain.csv` and `inventory/opcode_table.csv`; no boot, no Ghidra round, no
+value decoded.

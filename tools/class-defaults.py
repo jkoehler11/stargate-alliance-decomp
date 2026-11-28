@@ -291,6 +291,16 @@ def committed_group(g, nimports):
     five-byte compact. The archive writes an import index negative and the class declares its import -- so a
     committed group's magnitude is one the package's import table can hold (`|ref| <= nimports`), which is the one
     test the control population supports (1,653 of 1,654 groups whose end is the shipped start pass it).
+
+    **The field has a second half, and this guard deliberately does not take it.** The reference is one object index
+    in the archive's encoding, so it is positive and 1-based when the object it names is exported by the same package:
+    at the array's end, where the offset is known without the field, **15 of the 2,204** located classes carry the
+    export half and every one resolves to a `Class` export naming that class's own `within` (`docs/NATIVE_VM.md`,
+    *The group's reference is written in whichever half of the field names the class*). `tools/class-record-chain.py`
+    reads both halves there (`committed_any`). Here the test runs at every offset of a scan, and the export half is
+    not a filter at that scale: on `Engine.XBoxPlayerInput` it parses 25 groups against this test's one, and two of
+    them (`121..127`, `122..127`) swallow the class's published start at 123 -- so a guard built on both halves would
+    refuse a real block.
     """
     return g["ref"] < 0 and -g["ref"] <= nimports
 

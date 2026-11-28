@@ -7078,6 +7078,69 @@ are limited to expected fields (checksum/timestamp) and documented.
   committed artifacts; no boot, no Ghidra round, no value decoded.
 
 
+### Execution notes (2026-11-28, the stored encoding is the executed stream with its references compact)
+
+- **The record's fourth field is one widening, and the two writers say which.** `UStruct::Serialize` (`0x392b0`)
+  keeps the script at `+0x48`/`+0x4c`/`+0x50`: saving appends `0x47` (`EndOfScript`) when the last byte is not one and
+  counts it, and loading empties the array, sets `Num` to the field, reserves `Num * 11/8 + 4` and walks the stream
+  through the struct's vtable slot `+0xa0` -- `FFrame::Step` (`0x398e0`) -- which writes each token's bytes back
+  through the archive and routes the operand kinds that are pointers in memory through the reference slot `+0x18` or
+  the name slot `+0x1c` (one compact index) while advancing the in-memory cursor by four. Nothing else differs.
+- **The identity holds on every located store: 62 of 62.** `tools/class-script-expand.py` walks each stored stream
+  with `inventory/opcode_table.csv`, adds `4 - width` per compact operand and compares with the field: stored 12 to
+  1,374 bytes against 14 to 1,652, **371** operands (97 one byte, 274 two), `0x47` last on **62 of 62**,
+  `Engine.Actor` the largest (791 tokens, 131 operands, 278 bytes of widening). The loader's reserve exceeds the
+  widening on all 62 -- 6 bytes at its tightest (`Engine.Mover`), 345 at its widest (`Engine.Actor`) -- so `11/8 + 4`
+  is a bound on the widening, not a codec's ratio.
+- **What the corpus does not exercise** is a three-, four- or five-byte operand: none of the 62 carries one, so the
+  widening's other end is `FCompactIndex`'s own encoding rather than a measurement here.
+- Tool (`tools/class-script-expand.py`: `--sweep`, `--report`, and a `--check` that covers one- and two-byte
+  operands, a string, the terminator and three refusals) + `inventory/class_script_expand.csv` (62 rows) +
+  `docs/NATIVE_VM.md` (*The stored script is the executed script, with its references compact*) + `docs/UNKNOWNS.md`
+  U17 (twentieth, and the nineteenth's open clause now points at it) + `make class-script-expand` + this note. Reads
+  the packages, `inventory/class_record_chain.csv` and `inventory/opcode_table.csv`; no boot, no Ghidra round (the two
+  bodies were read from the round of 2026-11-19), no value decoded.
+
+
+### Execution notes (2026-11-28, the group's reference is written in whichever half of the field names the class)
+
+- **The eight residue rows are one field read in one half.** The group's reference is an object index in the
+  archive's encoding: negative for an import, **positive and 1-based for an export of the same package**.
+  `class-defaults.py`'s `committed_group` accepts the import half only, so `Core.Time` (`Object`), `Engine.CheatManager`
+  and `Engine.AdminBase` (`PlayerController`), the four playlist parsers (`StreamPlaylistManager`) and
+  `Engine.StreamTag` (`Stream`) were read as uncommitted. Read at the array's end the export half is on **15 of
+  2,204** located classes and every one names a `Class` export; the classes' own shipped headers agree on **15 of
+  15** -- eleven declare that `within` and it is the object, the four `Core` classes declare none and name `Object` --
+  which names the field as `ClassWithin`.
+- **The two `Core`-opening rows are the same field read one position early.** `Engine.Admin` and `Engine.M3UParser`
+  have their array's end exactly on the located start, so that start is the group's own first byte (its "first tag"
+  is the package name `Core`), the group runs 6-7 bytes past it and its end opens the block -- the empty one.
+- **The chain closes the whole located population, and nothing outside the eight moves.** **2,196 -> 2,204 of 2,204**:
+  1,660 on the located block, **295** on the group's own end, **249** on an empty block. The artifact diff is those
+  eight rows plus five columns (`group_ref`, `group_ref_kind`, `group_object`, `past_group_kind`,
+  `past_group_object`); the three controls are bit-identical before and after -- one byte later **524**, the group
+  aimed two bytes past the array **0**, the array at the modal front **805** -- so the wider test buys the eight rows
+  and costs the controls nothing.
+- **The guard keeps the import half, and that is measured.** The two-half test is a witness at a *known* position, not
+  a filter over a scan: the widened scan parses 0-1 groups per residue payload on the import half against 3-47 on
+  both, and `Engine.XBoxPlayerInput`'s 25 widened intervals include `121..127` and `122..127`, which swallow that
+  class's own published block start at 123. `committed_any()` is used where the array's end fixes the offset;
+  `committed_group()` stays what the chooser scans with.
+- **The chooser and the record disagree on exactly one of the fifteen.** Seven of the eight export-half rows whose
+  record closes on an empty block already publish `defaults = 0`, so the census and the record agree;
+  `Engine.PlaylistParserBase` publishes 108, whose first tag is the package name `DT_VerticalSprite`, while the
+  record's group begins at 120 and its own end 127 opens one property (`SpecialChars`). A rule refusing a start whose
+  first tag is a package-level name would move 144 of the 544 straddled starts, so it is `class-defaults.py`'s next
+  instrument and **not in this PR**.
+- Tool (`tools/class-record-chain.py`: `committed_any`/`ref_kind`/`ref_object`/`wide_intervals`, `group_end_at`
+  returning its reference, `store_head`'s forward-group witness on both halves, five columns and three `--check`
+  cases) + `inventory/class_record_chain.csv` (2,204 rows, 2,204 closed, 68 columns) + `docs/NATIVE_VM.md` (*The
+  group's reference is written in whichever half of the field names the class* added) + `docs/UNKNOWNS.md` U17
+  (nineteenth) + `tools/class-defaults.py` (`committed_group`'s docstring names the second half and why the guard does
+  not take it) + `make class-record-chain` + this note. Reads the packages and three committed artifacts; no boot, no
+  Ghidra round, no value decoded.
+
+
 ### Execution notes (2026-11-28, the array's count is its payload's capacity, and the last eleven stores were behind it)
 
 - **The count bound was a sample of the anchored rows, and the seven rows it refused are the build's largest classes.**

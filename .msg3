@@ -1,0 +1,7 @@
+docs: the record now names the one row where the defaults chooser and the record disagree
+
+Engine.PlaylistParserBase publishes the start 108, whose first tag is the package name DT_VerticalSprite; the
+record's group begins at 120 and its own end 127 opens one property (SpecialChars). The other seven export-half
+rows whose record closes on an empty block already publish defaults = 0, so the census and the record agree there.
+Refusing a start whose first tag is a package-level name would move 144 of the 544 straddled starts, so that rule is
+class-defaults.py's next instrument and not part of this change.
