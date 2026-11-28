@@ -1928,7 +1928,7 @@ walks exactly that, and each link is anchored on something outside the payload b
 | measure | value |
 |---|---|
 | located classes walked | 2,204 |
-| the chain closes on the defaults block | **1,228 (55.7%)** at this change; **1,600 (72.6%)** with the group's end offered and **1,946 (88.3%)** of 2,204 with the empty block (*The closing group is real on the 373* below) |
+| the chain closes on the defaults block | **1,228 (55.7%)** at this change; **1,600 (72.6%)** with the group's end offered, **1,946 (88.3%)** of 2,204 with the empty block and **2,127 (96.5%)** with the unbound array and the forward group (*The closing group is real on the 373* and *The located start inside the array* below) |
 | the front's name is the class's own export-name index | **2,204 of 2,204** |
 | where it stops: array count outside 1..8 / group `no-parse` / array overruns the block / reference outside the tables | 549 / 279 / 134 / 14 (corrected below: 466 / 27 / 175 / 18) |
 | control: the same chain one byte later | **281** at this change (509 at the current reading) |
@@ -2039,7 +2039,8 @@ and the defaults chooser's guard are measuring one thing from two directions.
 `>= 1` tag, so a block that is the stream's own terminator read as a failure. It is not: on all **103** the byte at
 the group's end is **`00`**, the payload ends immediately after it, and **0** bytes follow the block -- the same
 `block_tail` the 243 one-tag closes have. So the block is `None` alone, and 1,600 + 243 + 103 = **1,946 of 2,204
-(88.3%)** of the located classes now close end to end. The defaults census already agrees with the reading it
+(88.3%)** of the located classes closed end to end at this reading, and **2,127 (96.5%)** with the unbound array and
+the forward group (*The located start inside the array* below). The defaults census already agrees with the reading it
 withheld: **102 of the 103** carry `defaults = 0` and `declared_fraction = 0`, and **64 of those are the very rows**
 `inventory/class_defaults_silent.csv` walks as its **196** zero-fraction starts -- those are settled, because a class
 that ships no defaults has no block to find at any offset, which is what that page's "no declared block exists at any
@@ -2054,17 +2055,17 @@ the array's end **is** the located start, and a group that ends exactly on the b
 already records for a candidate list that bounds its own overshoot. Their stream at that start opens on `System` (7),
 `Core` (2) or `SGenericType` (2), the same end-witness names, so the located start is again not the block. Three more
 sit 3 bytes from the array's end (`03 02 06`, `03 01 04`) with the same opening, and the other 13 are 11 to 5,348
-bytes away. So none of the 27 is a record whose group is absent: the group there is unread, and the block is
-elsewhere.
+bytes away. **The forward read resolves 17 of the 27** and names the rest (*The located start inside the array*
+below), so this population was a join's precision and not an absent field.
 
-**The 1-3 byte join on the 29 is the head's, not a field the walk skipped.** On the rows where the front's walk ends
-1 to 3 bytes before the anchored head, the head parses as an array on **29 of 29** -- count **2** on 28 (5 on
+**The 1-3 byte join on the 29 is a second head, not a field the walk skipped.** On the rows where the front's walk
+ends 1 to 3 bytes before the anchored head, the head parses as an array on **29 of 29** -- count **2** on 28 (5 on
 `UWindow.UWindowPulldownMenuItem`) -- while the walk's own end answers a count of **3 to 161** or refuses, and the
-anchored group's start is what the head's element walk lands on. So the head is the array, the walk is short, and the
-join is a **front field the grammar does not read**: 1 to 3 bytes, the last byte always `>= 0x40` (`035291`, `085694`,
-`034d95`, `03678c`, `045c95`, `04438b`, `0644`, `0976`, `1043`, `4f`, `40`), and not one compact forward from its
-first byte. Naming that field is the next read on this page. The four negative rows (`-5`, `-3`, `-2`, `-7`) are the
-other direction -- the anchor's head before the walk's end -- and stay open with them.
+anchored group's start is what the head's element walk lands on. What decides it is not the head's parse but the
+record's own end: from the **front's own end** the chain closes **24 of the 29** (*The located start inside the
+array* below), so the head is not a field the grammar must insert -- it is a second head the anchor fits one to three
+bytes late, at the price of a search over offsets that the front's field list does not need. The four negative rows
+(`-5`, `-3`, `-2`, `-7`) are the other direction -- the anchor's head before the walk's end -- and stay open with them.
 
 **The array's count bound was the other half of the question.** The bound was **8**, from the anchored population's
 2 records. Rows the bound refused are not noise: **466** hold 9 to 49 records (9 on 27, 36 on 25, 12 on 21, 10 on 21,
@@ -2077,26 +2078,78 @@ control rises in step with the closures (**281 -> 509**), which is why the bound
 |---|---|---|---|---|---|
 | 8, no group end | 1,228 | -- | -- | 281 | 134 |
 | 512, group end offered | 1,600 | 243 | -- | 509 | 175 |
-| **512, group end and empty block** | **1,600** | **243** | **103** | 509 | 175 |
+| 512, group end and empty block | 1,600 | 243 | 103 | 509 | 175 |
+| **512, unbound array and forward group** | **1,600** | **290** | **237** | 509 | **0** |
 
-**The front's fourth field is not the script's length.** The `script_len` column carries the field with the size of
-the `TextBuffer` export outered to the class beside it (`tb_size`). On the **62** rows that read nonzero (13 to 1,715
-bytes), **8** ship `TextBuffer` bytes at all and the field equals that size on **none** of them; the other 54 have no
-such bytes to be a length of. So the value is not a byte count, and those fronts remain open -- they are the
-function-rich base classes (`Engine.Actor` 1,715, `Engine.Controller` 147, `Engine.LevelInfo` 49, `Engine.Mover` 14).
+**The front's fourth field is a length, and the 62 rows that read it nonzero are not a front problem.** The `nolen_chain`
+column is the null: the same record walked with that field read as **absent**. It closes **0 of the 62**, and the
+refusals behind them move the wrong way -- `count 0` rises from **15 to 37** and eight rows that answer a reference
+outside the tables answer a count of -17,179,869,183 instead. So the length is where `UStruct::Serialize` puts it
+(zero on the other 2,142 rows) and those records break at the array's own head; they are the function-rich base
+classes (`Engine.Actor` 1,715, `Engine.Controller` 147, `Engine.LevelInfo` 49, `Engine.Mover` 14), and what they need
+is a payload-shape read of their middles rather than this walk.
 
 Reproduce with `make class-record-chain`; `--no-block-from-group` and `--max-count 8` restore the previous readings,
 and `--check` closes a synthetic front/array/group, refuses a wrong name, an out-of-table reference and an
 out-of-grammar count, closes a nine-record array with its stride, closes an empty block that ends the payload and
-refuses the same `None` with a byte behind it, and reports a block inside the group as unwitnessed when no package is
-passed. `inventory/class_record_chain.csv` carries `script_len`, `tb_size`, `array_span`, `group_span`, `stride_ok`,
-`group_end`, `block_delta`, `witness_props`, `witness_first`, `block_first`, `witness_len`, `block_tail`,
-`block_first_pkg`, `head_count` and `array_block_gap`.
+refuses the same `None` with a byte behind it, closes a record whose block start sits **inside** the array on the
+forward group's end and refuses that group when its reference is export-shaped, and shows the length's null biting on
+a record that ships script bytes. `inventory/class_record_chain.csv` carries `script_len`, `tb_size`, `array_span`,
+`group_span`, `stride_ok`, `group_end`, `block_delta`, `witness_props`, `witness_first`, `block_first`, `witness_len`,
+`block_tail`, `block_first_pkg`, `head_count`, `array_block_gap`, `array_past_block`, `past_group_len`,
+`past_group_ref`, `ctl_fwd`, `fwd_group` and `nolen_chain`.
 
-**What is still open.** The **27** rows with no committed group (a zero-length group and a 3-byte one are the two
-shapes that survive); the **175** rows whose array now overruns the located block (41 more than at the old bound,
-because a legal count can run past it); the 1-3 byte front field on the **29**; and the 62 fronts above.
+**What is still open.** The **15** `count 0` and **18** reference-outside arrays (where the 62 fronts stop), the **2**
+rows whose unbound walk also refuses, the **6** whose forward group carries a reference the import table cannot hold,
+and the **6** payloads whose array count latches early (41 to 4,227 bytes short of the located start) -- a
+payload-shape question each, not a walk one.
 
+
+### The located start inside the array: the record closes from the array's own end
+
+The 175 rows whose element walk overran the located block start were the largest residue on this page, and they were
+never an array failure: the walk was bounded by `block`, so a located start that sits *inside* the record cut the
+array off. `tools/class-record-chain.py` now re-walks the array with the **payload** as its bound on exactly those
+rows, reads the writer's group **forward** from the array's end (`class-record-open-tail.py`'s `free_group`: names,
+reference, name, list, with the end as an output), requires the reference to be one the import table can hold
+(`committed_group`), and offers the group's own end as the block under the two witnesses the rest of the tool uses.
+
+| measure | value |
+|---|---|
+| rows whose array runs past the located start | **172** |
+| ... close on the group's end / on an empty block | **164** -- 39 on a one-tag block, **125** on the `None` that ends the payload |
+| ... whose forward group is refused (reference the table cannot hold / no parse) | **6** / 2 |
+| how far past the located start the array's end runs | **1** on 32, 2 on 18, 86 on 15, 13 on 11, 12 on 11, 3 on 9, 41 on 9, 4 on 9 |
+| the forward group's own length / its reference | **7** (56), 6 (36), 8 (33), 9 (17) / **-3** (56), -6 (41), -9 (21), -7 (20) |
+| bytes after the block at the group's end | **0** on **164 of 164**, the one-tag closes included |
+| the located start's own first tag on them | `Subject` (11), `KarmaConstraint` (6), `Engine` (6), `GetMeshName` (5), `Core`/`System`/`DeleteMe` (5) -- a package name on **13 of 172** |
+| control: a committed group **2** bytes past the array's end | **0 of 172** |
+
+**The control is what makes this a join and not a fit.** A forward group is cheap to fit -- five fields, most of them
+compacts -- so the same read aimed two bytes later must be the null, and it is: **0 of 172**. On the 125 empty-block
+rows the record's last three links are then front -> array -> group -> the stream's own `None` with nothing behind
+it, which is the same witness the 237 one-tag and empty closes carry (`block_tail` 0).
+
+**The same forward read is what the 27 rows with no committed group needed.** `group_end_at` joins the interval list
+of every committed group on `q == array_end`, and `outermost` drops a parse that begins inside another -- so a group
+whose parse begins a byte or two *before* the array's end and ends on the same byte is in the list under a start the
+join will not accept. `UWindow.UWindowList` is the shape: the array ends at 1,222, the committed interval is
+`(1221, 1229)`, and the writer's own field reads forward from 1,222 as `03 01 04 05 89 03 00` and ends on 1,229.
+The forward read closes **17 of the 27** (8 on a one-tag block, 9 on an empty one), and the **10** that remain are the
+rows where the array's own count latched early -- its end 41 to 5,348 bytes short of the located start -- with a
+forward group whose reference the table cannot hold (`Engine.Admin` +7, `Engine.M3UParser` +384, 0 on
+`StargateGame.StargatePlayer` and `Engine.StationaryWeapons`): a payload-shape question, not a join one.
+
+**The chain now closes 2,127 of 2,204 (96.5%)**: 1,600 on the located block, 290 on the group's own end and 237 on an
+empty one, against 1,946 (88.3%) before this reading.
+
+**And the 1-3 byte join is a second head, not a field.** The 29 rows where the anchor's head sits a byte or three
+past the front's end close from the **front's own end** on **24 of them** (14 on the located start, 9 on an empty
+block, 1 on a group's end), with `block_delta` 0 on all 14 of the first kind. Both readings reach the same group
+because a two-record array started one to three bytes later can end on the same byte, but only the front's own end
+has a rule behind it: the field list's widths are measured and its name field is checked against the export table,
+while the anchor's head is a *search* over offsets. So the join is where the writer's array head and a fitted second
+head differ, and nothing has to be inserted there.
 
 ### The tail is a count of name/reference pairs, and not an `FName` array
 

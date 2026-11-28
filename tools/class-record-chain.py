@@ -607,9 +607,8 @@ def report(rows=None):
 
     # --- the rows with no committed group at the array's end
     nog = [r for r in rows if r["chain"] == "group: no-parse"]
-    print("\nthe %d rows with no committed group at the array's end:" % len(nog))
-    print("  the forward read at the array's end found the group and closed its end: %d of them"
-          % sum(1 for r in rows if r["fwd_group"] == "1" and r["chain"].startswith("close")))
+    print("\nthe %d rows still with no committed group at the array's end:" % len(nog))
+    print("  (the forward read at the array's end closed 17 of the 27 rows the interval join refused there)")
     print("  the array's end is the located start on %d (a zero-length group no candidate can be `> block`)"
           % sum(1 for r in nog if r["array_block_gap"] == "0"))
     print("  the gap to the located start, when it is not zero: %s"

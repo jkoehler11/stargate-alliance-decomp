@@ -3744,6 +3744,25 @@ and the 62 nonzero fourth fields. Numbers: `docs/NATIVE_VM.md`, *The closing gro
 opens is sometimes the stream's only byte*; `inventory/class_record_chain.csv` (`witness_len`, `block_tail`,
 `block_first_pkg`, `head_count`, `array_block_gap`).
 
+**2026-11-28 (sixteenth): the overruns were the located start inside the record, and the chain closes 2,127 of
+2,204.** The fifteenth note left the 175 array overruns, the 27 no-group rows, the 1-3 byte join and the 62 nonzero
+fourth fields open. The overruns were an artefact of the bound: the element walk was given the located block as its
+stop, so a start that sits *inside* the record cut it off. Walked to the payload instead, the array ends, the group
+follows, and its own end opens a block on **164 of the 175** -- **125** of those on the stream's `None` that ends the
+payload, `block_tail` 0 on all 164 -- against **0 of 172** for the same forward read aimed two bytes later. The same
+forward read (a group that begins a byte or two *before* the array's end is in `group_intervals` under a start the
+`q == array_end` join will not accept, `UWindow.UWindowList`'s `(1221, 1229)`) closes **17 of the 27** no-group rows.
+The chain closes **1,600 + 290 + 237 = 2,127 of 2,204 (96.5%)**. The 1-3 byte join is not a field: the 29 rows close
+from the **front's own end** on **24**, so the anchored head is a second head fitted one to three bytes late, not a
+byte run between the front and the array. And the fourth front field is a length -- the null (`nolen_chain`, the same
+record with the field read as absent) closes **0** of the 62 and turns 15 `count 0` refusals into 37, so those records
+break at the array's own head. **What is still open**: the 15 `count 0` and 18 reference-outside arrays where the 62
+fronts stop, the 2 whose unbound walk refuses, the 6 whose forward group's reference the import table cannot hold
+(0, +3, +7, +132, +384), and the 8 payloads whose array count latches early (41 to 5,348 bytes short of the located
+start). Numbers: `docs/NATIVE_VM.md`, *The located start inside the array: the record closes from the array's own
+end*; `inventory/class_record_chain.csv` (`array_past_block`, `past_group_len`, `past_group_ref`, `ctl_fwd`,
+`fwd_group`, `nolen_chain`).
+
 ## U18. What a `delegate` property's default value is — closed: it is `{object, name}`, and three of the 42 were a locator offset
 
 **Observed.** Three class-level values do not render, and they are one property in three classes:
