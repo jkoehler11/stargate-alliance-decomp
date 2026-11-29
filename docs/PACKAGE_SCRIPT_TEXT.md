@@ -57,13 +57,43 @@ writes to `$WORK`; nothing here prints or commits source.
 | measure | value |
 |---|---:|
 | classes with text | **2,319 of 2,319** |
-| source bytes recovered | 6,113,909 |
-| classes whose first line is `class X extends Y` | 2,319 |
+| source bytes recovered | **6,122,240** |
+| classes whose text declares a class | 2,319 |
+| classes whose *first* line is that declaration | **970** — the other 1,349 open on a banner, a blank line or a directive |
 | `native` function declarations found | 707 (26 disabled — 6 in a `/* */`, 20 in a `//` — so **681 live**) |
 | `native` declarations recorded in `inventory/classes.csv` | 797 |
 
-The text is the real thing: `SGOrder`'s first line is `class SGOrder extends Order editinlinenew native;`,
-it parses as 219 lines with 44 comment lines, and its declarations match the export table's function list.
+The text is the real thing: `SGOrder` opens on `class SGOrder extends Order editinlinenew native;` (one of the
+970 classes whose head is the declaration), it parses as 219 lines with 44 comment lines, and its declarations
+match the export table's function list.
+
+### The text starts at a field, and its head is part of it
+
+A `TextBuffer` export is `<9 zero bytes><compact index length><text><NUL>`, and the three parts account for the
+export's whole byte range on **2,319 of 2,319** `ScriptText` payloads. `tools/ue2pkg.py`'s `text_buffer` reads
+the text from that length field; `tools/header-run.py` found it (the compiler's own line and character words
+only line up when the count starts there) and the reader lives beside the package parser so one function serves
+the extraction, the header census and every consumer downstream.
+
+The search it replaces — the first `class ` or `//` in the first 4 KiB — **cut the head of 152 classes**, and
+each shape it misread is a measurement:
+
+* **101** open on blank lines (98 with one, 3 with two), and the cut lost them;
+* **38** open on a `/* ... */` banner block, which carries neither token, so the cut landed after the block;
+* **2** open on an `#ifdefPC`/`#exec` directive pair (`Engine.FluidSurfaceInfo`, `Engine.FluidSurfaceOscillator`);
+* **6** open on a `//` banner but were cut anyway: on **five** the length field's own last byte is `0x2F` (`/`), so
+  the search matched the second half of the field and began one byte *before* the text, and on one a tab precedes
+  the `//`;
+* **5** open on their declaration and were cut by the whitespace in front of it (one space, one tab, five spaces on
+  two) — and by **the keyword spelled `Class` in capitals** on `StargateContent.BotScarab`, which the case-sensitive
+  search skipped entirely to the class's first `//`, 154 characters in.
+
+Restoring the head is what makes the counting rules on this page sound. `tools/pkg-script-text.py`'s
+`live_text()` now strips comments and `#` directives before it looks for the declaration and before it counts
+anything, and its `--stats` reports the head shape per class. Three counts move because of it, and the rest of
+this page carries the corrected figures: 280 classes ship a block comment instead of 252, 53 have their whole
+body inside one instead of 39, and **0 texts now begin inside a `/* ... */` comment** — the 22 that did were the
+cut, not the source, which is also why the corpus's one `else` outside every block disappeared.
 
 ### Native functions can be named from the source
 
@@ -148,18 +178,23 @@ than a nightly stage.
 ## Extracting the whole tree, and what it is not
 
 `python3 tools/pkg-script-text.py DUMP/System --tree --write $WORK/source-tree` writes one `.uc` per class.
-Measured on 2026-10-24:
+Re-measured on 2026-11-29, after the reader moved to the payload's own length field (the declaration counts are
+of the *live* text, comments and `#` directives stripped, with this tool's own declaration pattern):
 
 | | |
 |---|---:|
 | files written | **2,319** |
-| bytes of source | 6,113,909 |
+| bytes of source | **6,122,240** (5,889,086 with CRLF folded) |
 | files whose braces balance | 2,317 |
 | files containing `defaultproperties` | **15** |
-| files declaring functions | 1,182 |
-| function declarations in the tree | 10,608 |
+| files declaring functions | **1,159** |
+| function declarations in the tree | **9,868** |
 | function counts recorded in `inventory/classes.csv` | 10,335 |
-| classes whose function count matches exactly | **1,789 of 2,319** |
+| classes whose function count matches exactly | **1,781 of 2,319** |
+
+The three moves are the head: 152 classes now carry a banner or a leading blank line the extraction used to
+drop, and counting over live text stops crediting the 226 declarations a block comment disables. The two
+files that do not balance their braces are the two the text itself truncates (`GameInfo`, `WarpZoneMarker`).
 
 `inventory/source_tree_summary.csv` holds the per-package file counts.
 
@@ -181,39 +216,41 @@ enthusiasm of the previous section: `ScriptText` is the class declaration and it
 
 The counts above count the whole buffer, and part of the buffer is commented out. Measured over the packages
 rather than over the extracted tree (`tools/class-text-comments.py`, `make class-text-comments`,
-`inventory/class_text_comments.csv`): **252 of the 2,319 classes** carry a `/* ... */` block, and in **39** of
-them the remainder outside every comment is the class declaration alone. Those 39 are classes whose body --
+`inventory/class_text_comments.csv`): **280 of the 2,319 classes** carry a `/* ... */` block, and in **53** of
+them the remainder outside every comment is the class declaration alone. Those 53 are classes whose body --
 natives, vars, functions, and in two cases a `defaultproperties` block -- sits *inside* the comment, which is
-what a disabled revision of a class looks like in this build's own source. The other 213 carry a live body
+what a disabled revision of a class looks like in this build's own source. The other 227 carry a live body
 beside the comment, so a block comment is not the finding by itself; what separates the two populations is what
-the live remainder declares.
+the live remainder declares. **Before the reader moved these counts were 252 and 39**: on 38 classes the cut landed *after* the
+`/* ... */` banner, so a block that held the class's whole body was never counted — 28 of the 280 and 14 of the
+53 are those banners.
 
 <!-- generated:class-text-comments -->
-**252 of 2319 classes ship a commented-out block, and 39 of them have nothing live but the declaration.** The other 213 carry a live body beside the comment, so a block comment is not itself the finding -- what separates the two is what the live remainder declares.
+**280 of 2319 classes ship a commented-out block, and 53 of them have nothing live but the declaration.** The other 227 carry a live body beside the comment, so a block comment is not itself the finding -- what separates the two is what the live remainder declares.
 
 | measure | value |
 |---|---|
 | classes with a `ScriptText` | **2319** |
-| carrying a `/* ... */` block | **252** |
-| live part declares no `function` and no `var` | **39** |
-| live part declares a body | **213** |
+| carrying a `/* ... */` block | **280** |
+| live part declares no `function` and no `var` | **53** |
+| live part declares a body | **227** |
 | `function` declarations inside a block comment | **226** |
 | of those, naming a function the same class still exports | **134** |
 | ... also declared in the same class's live text | **45** |
 | ... naming a function another class of the package exports | **33** |
 | ... naming no function the package exports at all | **59** |
-| live `function` declarations in the same classes / naming an export | **5927** / **5890** |
+| live `function` declarations in the same classes / naming an export | **5965** / **5928** |
 | `var` declarations inside a block comment | **51** |
 | `native function` declarations inside a block comment | **6** |
 | `native function` declarations inside a `//` run | **20** |
 | native declarations left live | **681** of 707 |
 | `defaultproperties` blocks inside a block comment | **2** |
 | `defaultproperties` blocks outside every comment | **0** |
-| bytes of text / of it inside a block comment | **5881021** / **278024** |
+| bytes of text / of it inside a block comment | **5889044** / **290307** |
 
-**The class record agrees, and the base rate is why that alone proves nothing.** All **39** body-in-comment classes are `functions=0, properties=0` in `inventory/classes.csv`, and **0** of the 213 classes that keep a live body are -- but **953 of the corpus's 2319** classes record `0/0` anyway, so a record cannot name one. The text can, and the pair of rates is the control: inside the comment population the split is 39 of 39 against 0 of 213.
+**The class record agrees, and the base rate is why that alone proves nothing.** All **53** body-in-comment classes are `functions=0, properties=0` in `inventory/classes.csv`, and **1** of the 227 classes that keep a live body are -- but **953 of the corpus's 2319** classes record `0/0` anyway, so a record cannot name one. The text can, and the pair of rates is the control: inside the comment population the split is 53 of 53 against 1 of 227.
 
-**The comment is mostly a revision of the class that shipped, and a third of its declarations name a function the build does not carry.** Joined name by name against the package's own exports, **134 of 226** `function` declarations inside a block comment name a function the same class still exports, **33** name a function another class of the same package exports (the declaration moved) and **59** name nothing the package exports at all. The control says the join is not the weak part: the same matcher over the same classes' live declarations places **5890 of 5927 (99.4%)**, against **134 of 226 (59.3%)** for the commented ones. **45** of the placed ones are also declared in the live text, so those classes carry both revisions of the same function. The absent ones split by population: **46** sit in a class that keeps a live body -- classes this build compiled, where the function is simply not there -- and **13** in the 39 classes whose whole body is the comment, where the class itself exports nothing at all. **4** of the absent names still occur somewhere in the live text, but as a mention rather than a declaration, so they stay counted absent.
+**The comment is mostly a revision of the class that shipped, and a third of its declarations name a function the build does not carry.** Joined name by name against the package's own exports, **134 of 226** `function` declarations inside a block comment name a function the same class still exports, **33** name a function another class of the same package exports (the declaration moved) and **59** name nothing the package exports at all. The control says the join is not the weak part: the same matcher over the same classes' live declarations places **5928 of 5965 (99.4%)**, against **134 of 226 (59.3%)** for the commented ones. **45** of the placed ones are also declared in the live text, so those classes carry both revisions of the same function. The absent ones split by population: **46** sit in a class that keeps a live body -- classes this build compiled, where the function is simply not there -- and **13** in the 53 classes whose whole body is the comment, where the class itself exports nothing at all. **4** of the absent names still occur somewhere in the live text, but as a mention rather than a declaration, so they stay counted absent.
 
 The 22 classes that keep a live body and still carry a commented declaration the package does not export, `declared` being every `function` declaration in the comment:
 
@@ -246,28 +283,36 @@ Per package (`classes` / `with a comment` / `body in the comment`):
 
 | package | classes | with a block comment | body in the comment |
 |---|---:|---:|---:|
-| `AmbientCreatures` | 18 | 2 | 0 |
+| `AmbientCreatures` | 18 | 13 | 6 |
 | `Core` | 7 | 3 | 2 |
-| `Engine` | 367 | 85 | 10 |
-| `GUI` | 148 | 40 | 21 |
+| `Engine` | 367 | 88 | 12 |
+| `GUI` | 148 | 50 | 27 |
 | `GamePlay` | 262 | 8 | 2 |
 | `IpDrv` | 14 | 1 | 0 |
 | `StargateContent` | 567 | 26 | 1 |
-| `StargateGame` | 306 | 62 | 2 |
+| `StargateGame` | 306 | 66 | 2 |
 | `StargateMenus` | 98 | 4 | 1 |
 | `StargateVehicles` | 142 | 10 | 0 |
 | `Stargateeffects` | 77 | 1 | 0 |
 | `UDebugMenu` | 38 | 3 | 0 |
 | `UWindow` | 78 | 7 | 0 |
 
-The 39 body-in-comment classes, `payload` being the class export's serial size:
+The 53 body-in-comment classes, `payload` being the class export's serial size:
 
 | class | payload | text bytes | commented | `function` declarations | absent | `defaultproperties` in the comment |
 |---|---:|---:|---:|---:|---:|---:|
+| `AmbientCreatures.CarpSchool` | 107 | 216 | 178 | 0 | 0 | - |
+| `AmbientCreatures.AmbientCreature` | 93 | 227 | 180 | 0 | 0 | - |
+| `AmbientCreatures.WanderingBirds` | 102 | 281 | 243 | 0 | 0 | - |
+| `AmbientCreatures.WaterAmbientCreatures` | 115 | 297 | 234 | 0 | 0 | - |
+| `AmbientCreatures.OpenTerrainAmbientCreatures` | 125 | 315 | 246 | 0 | 0 | - |
+| `AmbientCreatures.FishSpawner` | 122 | 287 | 234 | 0 | 0 | - |
 | `Core.Time` | 91 | 3123 | 1701 | 3 | 3 | - |
 | `Core.Locale` | 91 | 6355 | 6024 | 9 | 9 | 1 |
 | `Engine.WaterSceneManager` | 99 | 390 | 267 | 0 | 0 | - |
 | `Engine.xMaterialTrigger` | 94 | 2814 | 2759 | 6 | 0 | - |
+| `Engine.AutoLadder` | 104 | 342 | 231 | 0 | 0 | - |
+| `Engine.AutoDoor` | 104 | 254 | 200 | 0 | 0 | - |
 | `Engine.PSLuminanceTexIndexMaterial` | 101 | 529 | 390 | 0 | 0 | - |
 | `Engine.PSBumpBSP` | 109 | 537 | 365 | 0 | 0 | - |
 | `Engine.PSBumpSpecularBSP` | 107 | 974 | 274 | 0 | 0 | - |
@@ -281,21 +326,27 @@ The 39 body-in-comment classes, `payload` being the class export's serial size:
 | `GUI.SGVertScrollBar` | 106 | 808 | 594 | 0 | 0 | 1 |
 | `GUI.STY_CharacterButton` | 131 | 296 | 248 | 0 | 0 | - |
 | `GUI.fntXboxSymbols` | 244 | 273 | 215 | 0 | 0 | - |
+| `GUI.STY_XBoxButton` | 190 | 317 | 274 | 0 | 0 | - |
 | `GUI.STY_Sui28pt_C8C8C8FF` | 221 | 347 | 275 | 0 | 0 | - |
 | `GUI.STY_Sui24pt_C8C8C8FF` | 265 | 347 | 275 | 0 | 0 | - |
 | `GUI.STY_Sui18pt_FFFFFFFF` | 234 | 339 | 267 | 0 | 0 | - |
 | `GUI.STY_Sui18pt_FF9C00FF` | 265 | 339 | 267 | 0 | 0 | - |
 | `GUI.STY_Sui18pt_C8C8C8FF` | 226 | 345 | 273 | 0 | 0 | - |
 | `GUI.STY_Sui12pt_C8C8C8FF` | 226 | 345 | 273 | 0 | 0 | - |
+| `GUI.STY_SmallListItem` | 126 | 420 | 368 | 0 | 0 | - |
+| `GUI.STY_SectionPanel` | 165 | 326 | 274 | 0 | 0 | - |
 | `GUI.STY_ScrollBox` | 195 | 267 | 224 | 0 | 0 | - |
 | `GUI.STY_OnScreenKeyboardButtonPressed` | 147 | 375 | 248 | 0 | 0 | - |
 | `GUI.STY_MessageBoxButton` | 255 | 297 | 249 | 0 | 0 | - |
 | `GUI.STY_MessageBox` | 301 | 259 | 196 | 0 | 0 | - |
+| `GUI.STY_LockedCharacterButton` | 120 | 361 | 297 | 0 | 0 | - |
 | `GUI.STY_ListBoxHeader` | 157 | 281 | 225 | 0 | 0 | - |
 | `GUI.STY_ImageStyle_13816BFF` | 268 | 353 | 275 | 0 | 0 | - |
 | `GUI.STY_ImageListItem` | 144 | 293 | 225 | 0 | 0 | - |
 | `GUI.STY_ImageListCursor` | 127 | 290 | 220 | 0 | 0 | - |
 | `GUI.STY_GroupingBox` | 186 | 286 | 223 | 0 | 0 | - |
+| `GUI.STY_CheckboxButton` | 144 | 328 | 274 | 0 | 0 | - |
+| `GUI.STY_AvarisButton` | 185 | 356 | 294 | 0 | 0 | - |
 | `GUI.STY_ArrowScrollPanel` | 140 | 313 | 240 | 0 | 0 | - |
 | `GamePlay.BumpSpecularShader` | 105 | 368 | 316 | 0 | 0 | - |
 | `GamePlay.BumpShader` | 103 | 352 | 316 | 0 | 0 | - |
@@ -311,46 +362,48 @@ The 39 body-in-comment classes, `payload` being the class export's serial size:
 
 **The other comment form disables more of them: 20 `native function` declarations sit inside a `//` run**, in 9 classes of which 2 carry no block at all (`Engine.Pawn`, `Engine.Controller`, `Engine.PlayerController`, `Engine.GameInfo`, `Engine.PlayerStats`, `Engine.AIMsgManager`, `Engine.KConeLimit`, `GUI.GUIController`, `GUI.UIXInteraction`). A block-only count is what called this corpus 701 live; with both forms subtracted the source declares **681** live native functions, so any per-class attribution that starts from the whole-buffer number inherits the 26 disabled ones.
 
-Census: 2319 classes read, 252 with a block comment.
+Census: 2319 classes read, 280 with a block comment.
 <!-- /generated:class-text-comments -->
 
 Three consequences, each measured rather than argued:
 
-* **A declaration count over the whole buffer counts disabled declarations.** 208 `function` and 51 `var`
+* **A declaration count over the whole buffer counts disabled declarations.** 226 `function` and 51 `var`
   declarations, and 6 `native function` declarations, sit inside a block comment, so a per-class count that
   scans the whole text is an upper bound on what the class compiles.
 * **The comment is a revision of the class, and what it declares that the build does not is the residue.** Joined
-  name by name against the package's own `Function` exports, **124 of the 208** commented declarations name a
-  function the same class still exports, **29** name one another class of the package exports, and **55** name
+  name by name against the package's own `Function` exports, **134 of the 226** commented declarations name a
+  function the same class still exports, **33** name one another class of the package exports, and **59** name
   no export of the package at all. The control is the same matcher over the same classes' live declarations:
-  **4,872 of 4,890** place, against 59.6% for the commented ones, so the join is not the weak part. The 55 are
+  **5,928 of 5,965 (99.4%)** place, against 59.3% for the commented ones, so the join is not the weak part. The 59 are
   concentrated: `StargateGame.TeamAI` alone declares ten functions the package never compiles and
   `Engine.xAdminGroup` six, each beside a live class that carries a different set of functions -- a replaced
   revision rather than a renamed one. The generated block above carries the per-class table.
-* **The tree row above counts mentions.** Of the 16 classes whose text contains the word `defaultproperties`,
+* **The tree row above counts mentions.** Of the 15 classes whose text contains the word `defaultproperties`,
   only **2** carry a block, and both are commented out -- the rest are prose in a comment (`Engine.Actor`'s
   clipboard help text, a `// defaultproperties` banner in eight classes, and two classes whose disabled
   revision keeps a commented block: `StargateContent.P90Torch`, `StargateGame.Constructions`).
 * **The two blocks are not this build's defaults.** `Core.Locale` (50 properties) and `GUI.SGVertScrollBar`
-  (13) are both in the 39, so `tools/defaults-emit.py --verify` has been comparing the renderer against a
+  (13) are both in the 53, so `tools/defaults-emit.py --verify` has been comparing the renderer against a
   revision the package did not compile. That closes the three candidate explanations `docs/CLASS_DEFAULTS.md`
   left open for the `WinWidth` mismatch (`0.02` in the text, `20.0` in the package): the text is a different
   revision, and the instrument now prints the comment status of each block it verifies.
 
 ### Where the function count drifts
 
-1,789 of 2,319 classes match the inventory's function count exactly; the rest differ by one or two in either
-direction. Four causes are visible in the data, and one is not yet explained:
+1,781 of 2,319 classes match the inventory's function count exactly (live declarations, comments stripped); the
+rest differ by one or two in either direction. Three causes are visible in the data, and one is not yet
+explained:
 
 * **state-scoped functions** are declared inside `state` blocks and are counted by the source reader but not
   always by the inventory's per-class count (the inventory counts states separately: 553 in total);
 * **`event` declarations** parse as functions in some classes;
 * truncated tails (`GameInfo.uc` and `WarpZoneMarker.uc` do not balance their braces — the extraction stops
   where the text does).
-* front-truncated buffers: **22** of the 2,319 `ScriptText`s carry more `/* ... */` closes than opens, i.e. the
-  export begins inside a doc comment, so the leading prose parses as declarations and code. `GUI.MenuItemOverlay`
-  is one, and it is where the corpus's only keyword outside every function and every block sits
-  (`inventory/text_branches.csv`, `tools/text-branches.py` counts the population).
+
+Front-truncated buffers are no longer a cause: the token search began **22** `ScriptText`s inside a doc comment,
+so their leading prose parsed as declarations and code, and one class's `else` sat outside every function and
+every block because of it. With the text read from the payload's length field **0 of the 2,319** texts carry more
+`/* ... */` closes than opens, and `inventory/text_branches.csv` finds no `else` outside every block.
 
 The unexplained residue is small but real: 530 classes' counts disagree and this file does not claim to know
 which side is right. Both numbers are recorded; the disagreement is the finding.
@@ -414,15 +467,15 @@ tables if nowhere else.
 
 
 <!-- generated:class-text-bodies -->
-**198 of the 226 declarations a block comment disables also carry their body inside that comment, and 25 of them have a live twin of the same name in the same class's text.** The reader is not the weak part: over the same classes' live text it finds a body for **5318 of 5927 declarations (89.7%)**, against **87.6%** inside the comments -- so the shortfall is the comment's own residue, not the pattern's. What the 25 pairs say is that a commented revision is **not** the function the build carries: **1** are byte-identical, **6** keep the operator multiset with a different layout, **12** move at least one operator and **6** leave a live body of 32 bytes or fewer behind a substantial comment -- 10684 commented bytes against 7672 live ones over the population.
+**198 of the 226 declarations a block comment disables also carry their body inside that comment, and 25 of them have a live twin of the same name in the same class's text.** The reader is not the weak part: over the same classes' live text it finds a body for **5354 of 5965 declarations (89.8%)**, against **87.6%** inside the comments -- so the shortfall is the comment's own residue, not the pattern's. What the 25 pairs say is that a commented revision is **not** the function the build carries: **1** are byte-identical, **6** keep the operator multiset with a different layout, **12** move at least one operator and **6** leave a live body of 32 bytes or fewer behind a substantial comment -- 10684 commented bytes against 7672 live ones over the population.
 
 | measure | value |
 |---|---|
-| classes with a `ScriptText` / carrying a block comment | **2319** / **252** |
+| classes with a `ScriptText` / carrying a block comment | **2319** / **280** |
 | declarations inside a block comment | **226** |
 | ... with a body in the same comment | **198** |
 | ... a declaration without a body | **28** |
-| live declarations / whose body the reader finds | **5927** / **5318** |
+| live declarations / whose body the reader finds | **5965** / **5354** |
 | commented bodies with a live twin of the same name | **25** |
 | ... byte-identical | **1** |
 | ... same operator multiset, different layout | **6** |
@@ -437,8 +490,8 @@ tables if nowhere else.
 | distinct call names in those bodies | **361** |
 | ... declared by the body's own class / elsewhere in the corpus / by nothing | **88** / **238** / **35** |
 | ... of which a cast rather than a call (in the earlier revision's count) | **39** of **400** |
-| the same read over every live body of the commented classes (control) | **3522** / **6503** / **119** of **10144** |
-| ... of which a cast rather than a call (in the earlier revision's count) | **1272** of **11416** |
+| the same read over every live body of the commented classes (control) | **3536** / **6591** / **122** of **10249** |
+| ... of which a cast rather than a call (in the earlier revision's count) | **1308** of **11557** |
 | unresolved call names, typed by evidence / their call sites | **28** / **35** |
 | ... declared inside a block comment / a member call on a type / nowhere / `#ifdef` | **9** / **12** / **7** / **0** |
 | ... a `state` name / a state label / only a name in a table / in no name table | **0** / **1** / **3** / **24** |
@@ -447,9 +500,9 @@ tables if nowhere else.
 | distinct state-label names / also a `Function` export | **63** / **7** |
 
 
-**The rule needed three shapes the grammar's first form did not have, and each is its own number.** A declaration is introduced by `event`, `delegate` or the operator family as well as by `function`, carries any of the grammar's modifiers, may put a modifier after the keyword (`function static`) and may start its parameter list on the next line -- which is how the engine's own `PlayerController` and `GameProfile` write theirs. Counted with the four-modifier `function`-only rule the corpus reads **5098** declarations over the classes that carry a comment; with the grammar's modifiers and keywords but the parameter list required on the same line, **6112**; with the parameter list allowed on its own line, **6153** -- of which **6115** are same-line and **3** carry a trailing modifier. What that does to this census is the three readings side by side: commented declarations **208 -> 226 -> 226**, live declarations **4890 -> 5886 -> 5927**, pairs **22 -> 25 -> 25** and disabled bodies **158 -> 172 -> 172** (first rule, same-line rule, this rule), so every figure the page quoted before was a floor under a rule that could not see the declarations it was counting.
+**The rule needed three shapes the grammar's first form did not have, and each is its own number.** A declaration is introduced by `event`, `delegate` or the operator family as well as by `function`, carries any of the grammar's modifiers, may put a modifier after the keyword (`function static`) and may start its parameter list on the next line -- which is how the engine's own `PlayerController` and `GameProfile` write theirs. Counted with the four-modifier `function`-only rule the corpus reads **5129** declarations over the classes that carry a comment; with the grammar's modifiers and keywords but the parameter list required on the same line, **6149**; with the parameter list allowed on its own line, **6191** -- of which **6153** are same-line and **4** carry a trailing modifier. What that does to this census is the three readings side by side: commented declarations **208 -> 226 -> 226**, live declarations **4921 -> 5923 -> 5965**, pairs **22 -> 25 -> 25** and disabled bodies **158 -> 172 -> 172** (first rule, same-line rule, this rule), so every figure the page quoted before was a floor under a rule that could not see the declarations it was counting.
 
-**The state read was case-sensitive and the text is not.** UnrealScript folds keywords, and **35** of the **261** `state` declarations this read finds over the same classes are spelled `State` -- lost to the case-sensitive pattern that a previous revision counted with, which is why the tree once recorded five states (`GetInFormation`, `MoveInFormation`, `TakePoint`, `WaitingForFormation`, `Broken`) as ones no text declares: the text declares them, in a capitalised block.
+**The state read was case-sensitive and the text is not.** UnrealScript folds keywords, and **38** of the **264** `state` declarations this read finds over the same classes are spelled `State` -- lost to the case-sensitive pattern that a previous revision counted with, which is why the tree once recorded five states (`GetInFormation`, `MoveInFormation`, `TakePoint`, `WaitingForFormation`, `Broken`) as ones no text declares: the text declares them, in a capitalised block.
 Every pair, `ops` being the operator multiset and `stmts` the statements at the body's own brace depth:
 
 | class.function | verdict | commented ops / stmts / bytes | live ops / stmts / bytes | operators that moved |
@@ -480,7 +533,7 @@ Every pair, `ops` being the operator multiset and `stmts` the statements at the 
 | `StargateGame.StargateWeaponEmplacement.updateaimingrotation` | same-operators | 1 / 17 / 613 | 1 / 15 / 487 | - |
 | `StargateVehicles.SemektetStaffCannonGun.getfirestart` | same-operators | 6 / 3 / 243 | 6 / 3 / 243 | - |
 
-**A cast is not a call, and with the conversions out the disabled bodies' residue is not a base rate.** The reader counts every identifier in front of a parenthesis, so a type conversion came in as a call: **39 of the 400** distinct names the disabled bodies make name a `Class`/`Struct`/`Enum` export or a built-in constructor and are no function, and the same filter takes **1272 of 11416** out of the control. What is left is **361** names: **88** declared by the body's own class, **238** by another class of the corpus and **35** by nothing at all (**9.7%**), against **1.2%** over every live body of the classes that carry a comment (10025 of 10144 names resolve). The page's previous revision read **18.5%** against **12.2%** and called the difference the live base rate; its control residue was almost entirely conversions -- **1272 of that read's 1391** unresolved control names were casts -- so the pair it quoted was the reader's, not the corpus's.
+**A cast is not a call, and with the conversions out the disabled bodies' residue is not a base rate.** The reader counts every identifier in front of a parenthesis, so a type conversion came in as a call: **39 of the 400** distinct names the disabled bodies make name a `Class`/`Struct`/`Enum` export or a built-in constructor and are no function, and the same filter takes **1308 of 11557** out of the control. What is left is **361** names: **88** declared by the body's own class, **238** by another class of the corpus and **35** by nothing at all (**9.7%**), against **1.2%** over every live body of the classes that carry a comment (10127 of 10249 names resolve). The page's previous revision read **18.5%** against **12.4%** and called the difference the live base rate; its control residue was almost entirely conversions -- **1308 of that read's 1430** unresolved control names were casts -- so the pair it quoted was the reader's, not the corpus's.
 
 **The 28 names behind those 35 sites are typed by evidence the text carries.** 9 are declared as a `function`/`event`/`delegate` inside a block comment themselves -- the caller and the callee are both revisions the comment disabled -- 12 are member calls whose receiver's declared type declares no such function, 7 are declared nowhere in the eighteen packages. The member calls are concentrated: **9 of the 12** are called from one body, `StargateGame.TeamAI.setorders`.
 
@@ -553,7 +606,7 @@ That is the whole answer for the AI override API's **names**: `StargateGame.Team
 | `utpasswordwindow` | 1 | unresolved | `GamePlay.TournamentConsole.connectfailure` | absent | - | no declaration anywhere in the corpus's text |
 
 
-**The operator family is a declaration kind the rule could not name, and it is bodies, not a residue.** An operator declares its name as a symbol (`operator(24) bool == ( .. )`) and writes its priority in parentheses where a parameter list would start, so the grammar above read none of them: **2** operator-family declarations over the eighteen packages, **2** of them carrying a body (396 bytes over the population) and **0** declaration-only, beside **97** `native` operators, which are `tools/native-operators.py`'s population and never a body. A `break` inside one of the bodies was counted outside every declaration before this rule -- `inventory/break_sites.csv`'s `outside_body` column, not a state's label code. A body's row is keyed by the name the build gives it, the composed record name (`==` over two `MapItem` operands is `EqualEqual_MapItemMapItem`), which **2** of them need, because every other census keys a function by its export name and the symbol is not one.
+**The operator family is a declaration kind the rule could not name, and it is bodies, not a residue.** An operator declares its name as a symbol (`operator(24) bool == ( .. )`) and writes its priority in parentheses where a parameter list would start, so the grammar above read none of them: **2** operator-family declarations over the eighteen packages, **2** of them carrying a body (396 bytes over the population) and **0** declaration-only, beside **110** `native` operators, which are `tools/native-operators.py`'s population and never a body. A `break` inside one of the bodies was counted outside every declaration before this rule -- `inventory/break_sites.csv`'s `outside_body` column, not a state's label code. A body's row is keyed by the name the build gives it, the composed record name (`==` over two `MapItem` operands is `EqualEqual_MapItemMapItem`), which **2** of them need, because every other census keys a function by its export name and the symbol is not one.
 
 | class.operator | declared | bytes | ops | stmts |
 |---|---|---|---:|---:|---:|
@@ -575,7 +628,7 @@ The largest of the 172 disabled bodies (`ops` / `stmts` at the body's own brace 
 | `StargateGame.StargatePawn.getweaponclass` | 1273 | 4 | 4 |
 | `StargateGame.StargateAIMsgManager.checkmsgtype` | 1241 | 26 | 27 |
 
-Census: 2319 classes read, 252 with a block comment, 198 commented bodies.
+Census: 2319 classes read, 280 with a block comment, 198 commented bodies.
 <!-- /generated:class-text-bodies -->
 
 ## The operator family is a declaration kind, not a residue
@@ -646,7 +699,7 @@ to say whether a body the text does not spell *moved into a comment* rather than
 it and this block.
 
 <!-- generated:text-stubs -->
-**Of the 11,413 declarations the grammar's rule reads, 10,507 carry a body the brace walk resolves and 906 are declaration-only** (7.9%) -- and every one of them has an export, because a declaration is a `Function` object whether or not it has statements. Read against that export, a stub is one of two things: **903 carry the compiler's empty script** (`04 0b 47`, `Return` and nothing else), so the text and the build agree there is no body, and **3 carry a longer script**, a body the package kept. Of those **2** are forward declarations -- the same text declares the name again, with a body, further down -- and **0** are the mirror case, a body the class spells *above* the declaration (a bodyless re-declaration of a name the class already defines), so the residue is **1 declaration** whose script no live body in the `ScriptText` spells**. The control is what keeps that from being a stub test: **370 of the 10,507 bodied declarations compile to the same empty script too** -- **369** an empty `{}` body and **1** a body carrying only locals, comments or structure -- so the test separates *no code* from *code* and not a stub from a body. 0 of the 369 empty-`{}` bodies carry a longer payload than it.
+**Of the 11,414 declarations the grammar's rule reads, 10,508 carry a body the brace walk resolves and 906 are declaration-only** (7.9%) -- and every one of them has an export, because a declaration is a `Function` object whether or not it has statements. Read against that export, a stub is one of two things: **903 carry the compiler's empty script** (`04 0b 47`, `Return` and nothing else), so the text and the build agree there is no body, and **3 carry a longer script**, a body the package kept. Of those **2** are forward declarations -- the same text declares the name again, with a body, further down -- and **0** are the mirror case, a body the class spells *above* the declaration (a bodyless re-declaration of a name the class already defines), so the residue is **1 declaration** whose script no live body in the `ScriptText` spells**. The control is what keeps that from being a stub test: **370 of the 10,508 bodied declarations compile to the same empty script too** -- **369** an empty `{}` body and **1** a body carrying only locals, comments or structure -- so the test separates *no code* from *code* and not a stub from a body. 0 of the 369 empty-`{}` bodies carry a longer payload than it.
 
 | shape | stubs | what it is |
 |---|---:|---|
@@ -691,7 +744,7 @@ The concentration is a handful of classes, not a spread: **15 classes are all st
 
 **A `state`'s declaration belongs to the state.** **254 of the 906 stubs are written inside a `state` block**, and each one resolves to that state's own `Function` export rather than the class's: **254** of them compile to the empty script and **0** carry one, against **649** empty and **3** bodied at the class's own level. Asking the class for the name -- a class-over-state preference -- credits a state's bodyless declaration with the class's script, which is how a census can read a body the text does not spell where the text spells nothing missing at all.
 
-**A bodied declaration that names no export is a scope question, and the header's spelling answers most of it.** 38 of the 10,507 bodied declarations resolve to nothing against their class, and **1,695** of them are written inside a `state` block: a state's `Function` record is outered to the `UState`, not to the class, so a class-keyed walk cannot answer the name, and the header pattern this module carried (`state Name {`) missed four of the five spellings the shipped text uses -- `state() Name` (every state in `Engine.Mover`), `state(0) Name`, `simulated state X extends Y` and a capitalised `State X`: over the whole corpus the plain header finds **424** of the **554** blocks the class texts declare. Read through `class-text-bodies.state_blocks` instead, **1,695** bodied declarations are placed in a state and **8,812** are not; of the residue, **38** are written inside a preprocessor block this build does not compile (`pc` and `ps2` guard whole functions, **5** of those inside a state) and **0** sit in a live region. Those rows are named below -- the count is the artifact's, not a reader's claim.
+**A bodied declaration that names no export is a scope question, and the header's spelling answers most of it.** 38 of the 10,508 bodied declarations resolve to nothing against their class, and **1,695** of them are written inside a `state` block: a state's `Function` record is outered to the `UState`, not to the class, so a class-keyed walk cannot answer the name, and the header pattern this module carried (`state Name {`) missed four of the five spellings the shipped text uses -- `state() Name` (every state in `Engine.Mover`), `state(0) Name`, `simulated state X extends Y` and a capitalised `State X`: over the whole corpus the plain header finds **424** of the **554** blocks the class texts declare. Read through `class-text-bodies.state_blocks` instead, **1,695** bodied declarations are placed in a state and **8,813** are not; of the residue, **38** are written inside a preprocessor block this build does not compile (`pc` and `ps2` guard whole functions, **5** of those inside a state) and **0** sit in a live region. Those rows are named below -- the count is the artifact's, not a reader's claim.
 
 | declaration | line | scope | why no export |
 |---|---:|---|---|

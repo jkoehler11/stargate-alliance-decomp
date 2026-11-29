@@ -717,6 +717,8 @@ ci:
 	@$(PYTHON) -m py_compile tools/map-list-order.py && echo "ok   map-list-order: tools/map-list-order.py compiles"
 	@$(PYTHON) tools/map-list-order.py --selftest
 	@$(PYTHON) tools/class-reach.py --check
+	@$(PYTHON) -m py_compile tools/pkg-script-text.py && echo "ok   pkg-script-text: tools/pkg-script-text.py compiles"
+	@$(PYTHON) tools/pkg-script-text.py --selftest
 	@$(PYTHON) tools/pkg-write.py --selftest
 	@$(PYTHON) tools/thunk-targets.py --check
 	@$(PYTHON) tools/inventory-index.py --check

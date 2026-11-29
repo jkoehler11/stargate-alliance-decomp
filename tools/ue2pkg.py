@@ -23,6 +23,55 @@ import sys
 TAG = 0x9E2A83C1
 
 
+def read_compact(data, off):
+    """`(value, next offset)` for one UE2 compact index in a **payload**: bit 7 ends the run.
+
+    `Package.read_index` tests `b & 0x7f` for the continuation instead of bit 7, which is right for every index
+    the import and export tables hold and wrong for the first multi-byte value this project reads out of a
+    payload: the `ScriptText` length. Both codecs agree on a one-byte index, which is why the tables never
+    showed the difference; the payload reader keeps its own function rather than "fixing" a table decoder that
+    has parsed 425 packages (see `docs/PACKAGE_READER.md`).
+    """
+    b = data[off]
+    off += 1
+    sign, more, val, shift = b & 0x80, b & 0x40, b & 0x3F, 6
+    while more and shift < 40:
+        b = data[off]
+        off += 1
+        val |= (b & 0x7F) << shift
+        shift += 7
+        more = b & 0x80
+    return (-val if sign else val), off
+
+
+def text_buffer(raw, where=""):
+    """A `TextBuffer.ScriptText` payload's text, cut by the export's own length field.
+
+    The payload is `<9 zero bytes><compact index length><text><NUL>`, and the three parts account for the
+    export's whole byte range on **2,319 of 2,319** `ScriptText` exports in the 18 `System/*.u` packages -- so
+    the start of a class's text is a field to read, not a token to guess at (`tools/header-run.py` measured it
+    against the compiler's own line/character words; `docs/PACKAGE_SCRIPT_TEXT.md`). The token search this
+    replaces -- the first `class ` or `//` in 4 KiB, walked back over the blank lines it swallowed -- began the
+    text of 101 classes after their `/* ... */` banner block and of five more after a leading space or tab, so
+    every count taken over the text was taken over a buffer with its head cut off.
+
+    A payload whose three parts do not add up **raises** instead of guessing a start: every number a caller
+    takes from the text depends on this offset.
+    """
+    if len(raw) < 11:
+        raise ValueError("%s: a %d-byte ScriptText is too short for the length field"
+                         % (where or "?", len(raw)))
+    if raw[:9] != b"\x00" * 9:
+        raise ValueError("%s: the ScriptText prologue is %r, not nine zero bytes"
+                         % (where or "?", raw[:9]))
+    n, off = read_compact(raw, 9)
+    if off + n != len(raw) or raw[-1:] != b"\x00":
+        raise ValueError("%s: the ScriptText length %d from offset %d does not account for the %d-byte export "
+                         "(prefix 9, index %d, text+NUL %d)"
+                         % (where or "?", n, off, len(raw), off - 9, len(raw) - off))
+    return raw[off:off + n - 1].decode("latin1", "replace")
+
+
 class Package:
     def __init__(self, path):
         self.path = path
@@ -139,6 +188,33 @@ class Package:
         self.exports = out
         self.export_table_end = off
         return out
+
+    def child(self, export, cls, name=None):
+        """The first child of `export` whose class is `cls` (and whose own name is `name`), or `None`.
+
+        A class's `ScriptText` is a `TextBuffer` child of the `Class` export, and the engine keeps other
+        `TextBuffer` children in some objects, so the name is part of the match when the caller gives one.
+        """
+        idx = export["index"] + 1
+        for kid in self.exports:
+            if kid["outer"] != idx or self.class_name_of(kid) != cls:
+                continue
+            if name is not None and self.name(kid["name"]) != name:
+                continue
+            return kid
+        return None
+
+    def script_text(self, export, name="ScriptText"):
+        """The class's shipped source text, or `None` when it carries no `ScriptText` child.
+
+        The bytes are read by `text_buffer`, so the text starts where the export's own length field says it
+        does; a payload that does not add up raises rather than answering a shortened text.
+        """
+        kid = self.child(export, "TextBuffer", name)
+        if kid is None:
+            return None
+        raw = self.data[kid["offset"]:kid["offset"] + kid["size"]]
+        return text_buffer(raw, "%s.%s" % (os.path.basename(self.path), self.name(export["name"])))
 
     def class_name_of(self, export):
         idx = export["class"]

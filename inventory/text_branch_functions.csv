@@ -2086,11 +2086,11 @@ GUI,GUIVertScrollButton,initcomponent,agree,body,jump,1,1,0,0,1,0,0,0,0,0,0,0,0,
 GUI,GUIVertScrollZone,internalonclick,agree,body,jump,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,,0,1,0,0,0,1,agree,agree,0,0,0,,,
 GUI,ListObjectPropsCommandlet,main,agree,body,jump,0,2,0,0,2,0,0,0,0,0,0,0,0,0,0,,0,2,0,0,0,2,agree,agree,0,0,0,,,
 GUI,ListObjectPropsCommandlet,writeresults,agree,body,jump,0,1,0,3,4,0,0,0,0,0,0,0,0,0,0,,0,4,0,0,0,4,agree,agree,0,0,0,,,
-GUI,MenuItemOverlay,gettargetposition,more,body,jump,4,13,0,0,13,4,1,0,0,0,0,0,0,0,0,,4,9,0,0,0,13,agree,agree,0,0,0,,,
-GUI,MenuItemOverlay,hookcurrenttarget,more,body,jump,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,,0,1,0,0,0,1,agree,agree,0,0,0,,,
-GUI,MenuItemOverlay,initposition,more,body,jump,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,,0,1,0,0,0,1,agree,agree,0,0,0,,,
-GUI,MenuItemOverlay,stickto,more,body,jump,1,6,0,0,6,0,1,0,0,0,0,0,0,0,0,,1,5,0,0,0,6,agree,agree,0,0,0,,,
-GUI,MenuItemOverlay,unhookcurrenttarget,more,body,jump,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,,0,1,0,0,0,1,agree,agree,0,0,0,,,
+GUI,MenuItemOverlay,gettargetposition,agree,body,jump,4,13,0,0,13,4,1,0,0,0,0,0,0,0,0,,4,9,0,0,0,13,agree,agree,0,0,0,,,
+GUI,MenuItemOverlay,hookcurrenttarget,agree,body,jump,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,,0,1,0,0,0,1,agree,agree,0,0,0,,,
+GUI,MenuItemOverlay,initposition,agree,body,jump,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,,0,1,0,0,0,1,agree,agree,0,0,0,,,
+GUI,MenuItemOverlay,stickto,agree,body,jump,1,6,0,0,6,0,1,0,0,0,0,0,0,0,0,,1,5,0,0,0,6,agree,agree,0,0,0,,,
+GUI,MenuItemOverlay,unhookcurrenttarget,agree,body,jump,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,,0,1,0,0,0,1,agree,agree,0,0,0,,,
 GUI,moCheckBox,internalonchange,agree,body,jump,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,,0,1,0,0,0,1,agree,agree,0,0,0,,,
 GUI,moCheckBox,internalonxcontrollerevent,agree,body,jump,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,,0,1,0,0,0,1,agree,agree,0,0,0,,,
 GUI,moCheckBox,setvalue,agree,body,jump,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,,1,0,0,0,0,1,agree,agree,0,0,0,,,
@@ -2438,7 +2438,7 @@ StargateContent,BotGoauld,switchtobestweapon,agree,body,jump,0,1,0,0,1,1,0,0,0,0
 StargateContent,BotGoauld,tick,agree,body,jump,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,,0,1,0,0,0,1,agree,agree,0,0,0,,,
 StargateContent,BotGoauld,weaponfireagain,agree,body,jump,0,2,0,0,2,0,0,0,0,0,0,0,0,0,0,,0,2,0,0,0,2,agree,agree,0,0,0,,,
 StargateContent,BotScarab,beginstate,agree,body,jump,1,3,0,0,3,0,0,0,0,0,0,0,0,0,0,,1,2,0,0,0,3,agree,agree,0,0,0,,,
-StargateContent,BotScarab,dobury,agree,,jump,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,0,1,0,0,0,1,no-text,no-text,0,0,0,,,
+StargateContent,BotScarab,dobury,agree,body,jump,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,,0,1,0,0,0,1,agree,agree,0,0,0,,,
 StargateContent,BotScarab,endstate,agree,body,jump,0,2,0,0,2,0,0,0,0,0,0,0,0,0,0,,0,2,0,0,0,2,agree,agree,0,0,0,,,
 StargateContent,BotScarab,evalwhattodonext,agree,body,jump,0,2,0,0,2,0,0,0,0,0,0,0,0,0,0,,0,2,0,0,0,2,agree,agree,0,0,0,,,
 StargateContent,BotScarab,fightenemy,agree,body,jump,4,8,0,0,8,0,0,0,0,0,0,0,0,0,0,,4,4,0,0,0,8,agree,agree,0,0,0,,,
@@ -5772,31 +5772,31 @@ UWindow,WindowConsole,resetuwindow,agree,body,jump,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0
 UWindow,WindowConsole,showconsole,agree,body,jump,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,,0,1,0,0,0,1,agree,agree,0,0,0,,,
 UWindow,WindowConsole,tick,agree,body,jump,0,3,0,0,3,2,0,0,0,0,0,0,0,0,0,,0,3,0,0,0,3,agree,agree,0,0,0,,,
 census,,functions,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,functions either side names with a branch in it,5772
-census,,text_functions,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,functions the live text declares with a body that carries a condition,5771
+census,,text_functions,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,functions the live text declares with a body that carries a condition,5772
 census,,record_functions,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,functions the branch census has at least one `JumpIfNot` in,5741
-census,,both,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,functions both sides have,5740
+census,,both,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,functions both sides have,5741
 census,,text_only,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,a body with a condition and no jump in the record,31
-census,,record_only,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,a jump in the record and no declared body,1
-census,,else_agree,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,`both` functions whose `else` count is equal on the two sides,5719
+census,,record_only,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,a jump in the record and no declared body,0
+census,,else_agree,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,`both` functions whose `else` count is equal on the two sides,5720
 census,,else_short,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,the record has more `else` arms than the text spells,21
 census,,else_surplus,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,the text spells more `else` than the record has arms,0
 census,,else_unpaired,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,the text spells `else` in a body the record gives no arm at all,0
-census,,else_none,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,`both` functions with no `else` on either side (counted as equal above),3699
+census,,else_none,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,`both` functions with no `else` on either side (counted as equal above),3700
 census,,else_test,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,`both` functions with an `else` arm or keyword on either side,2041
 census,,else_test_agree,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"of those, equal on the count",2020
-census,,term_agree,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,`both` functions whose condition-term count equals their `JumpIfNot` count,5684
+census,,term_agree,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,`both` functions whose condition-term count equals their `JumpIfNot` count,5685
 census,,term_short,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,more `JumpIfNot` tokens than `if` + `while` + `for`,56
 census,,term_surplus,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,more condition terms than `JumpIfNot` tokens,0
 census,,op_functions,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,`both` functions whose text carries `&&` or `||`,2059
 census,,op_agree,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"of those, exact on the term count",2027
-census,,nop_functions,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,`both` functions whose text carries neither,3681
-census,,nop_agree,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"of those, exact on the term count",3657
-census,,agree_both,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,`both` functions inside a class whose own `else` count agrees,4741
-census,,agree_else_agree,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"of those, exact on `else` per function",4741
+census,,nop_functions,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,`both` functions whose text carries neither,3682
+census,,nop_agree,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"of those, exact on the term count",3658
+census,,agree_both,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,`both` functions inside a class whose own `else` count agrees,4747
+census,,agree_else_agree,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"of those, exact on `else` per function",4747
 census,,agree_else_short,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"of those, short of the record",0
 census,,agree_else_surplus,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"of those, ahead of the record",0
-census,,more_both,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,`both` functions inside a `more` class,573
-census,,more_else_agree,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"of those, exact on `else`",573
+census,,more_both,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,`both` functions inside a `more` class,568
+census,,more_else_agree,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"of those, exact on `else`",568
 census,,more_else_short,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"of those, short of the record",0
 census,,more_else_surplus,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"of those, ahead of the record",0
 census,,less_both,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,`both` functions inside a `less` class,426
@@ -5807,11 +5807,11 @@ census,,agree_else_unpaired,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"of those, spelled in
 census,,more_else_unpaired,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"of those, spelled in a body with no arm at all",0
 census,,less_else_unpaired,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"of those, spelled in a body with no arm at all",0
 census,,arms,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,`else` arms the joined functions carry,3758
-census,,terms,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,condition terms those functions declare,17405
+census,,terms,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,condition terms those functions declare,17406
 census,,jumpifnot,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,`JumpIfNot` tokens those functions carry,17469
-census,,terms_outside,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,condition terms in the class texts that sit outside every function body,773
+census,,terms_outside,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,condition terms in the class texts that sit outside every function body,767
 census,,term_over,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"terms above the `JumpIfNot` count, summed over the functions",0
-census,,term_under,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"terms below it, summed likewise",64
+census,,term_under,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"terms below it, summed likewise",63
 census,,jumps_unresolved,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"`JumpIfNot` tokens the graph resolved that no function row accounts for -- zero when every resolved token carries a branch row, which is what `--check-functions` requires",0
 census,,pp_functions,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,functions whose declaration sits inside a `#if…#endif` guard,70
 census,,text_only_pp,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"of the text-only functions, those inside such a guard",19

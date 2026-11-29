@@ -122,7 +122,7 @@ Two findings change how the rest of this page should be read.
   is what the tool does before it counts an edge.
 
 <!-- generated:ai-states -->
-**165 states over 36 classes: 22 declare a literal `GotoState`, 4 a dynamic one, 237 labels, 203 latent sleeps; the classes' own functions add 115 `GotoState` calls outside every state, 4 of them computed.**
+**165 states over 36 classes: 22 declare a literal `GotoState`, 4 a dynamic one, 237 labels, 203 latent sleeps; the classes' own functions add 116 `GotoState` calls outside every state, 4 of them computed.**
 | class | states in text | states in record | labels | `GotoState` |
 |---|---:|---:|---:|---:|
 | `AirborneTurretController` | 1 | 1 | 0 | 0 |
