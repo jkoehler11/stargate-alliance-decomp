@@ -114,6 +114,33 @@ staged `UnrealGame` package (the staging replaced the stock class table). No
 `UnrealGame.u` was restored and the staged `UnrealGame/Classes` was removed after
 the run; no generated package is kept.
 
+## Why this is an intrinsic, not a declaration gap
+
+The 2005 and 3374 class texts were read with
+`tools/pkg-script-text.py <System>/<Package>.u --class <Name> --print`:
+
+- Both `Core.Object` texts declare the same `Name` property (type `name`) and
+  neither declares a `name(...)` function. The 3374 `Object` is not a fork of the
+  2005 one in this respect.
+- Both `Engine.BeamEmitter` texts declare `ParticleBeamEndPoint.ActorTag` as a
+  `name`. The structural row in `inventory/stock_decl_diff.csv` is
+  `Engine,BeamEmitter`: 36/36 vars, 0 added, 0 removed, verdict `same`;
+  `stock_decl_names.csv` has no `BeamEmitter` rows because there is no
+  declaration difference to list.
+
+So `name(expr)` is a **compiler type-conversion intrinsic**, not a global function
+and not a stock-versus-fork declaration difference. The 2005 compiler yields a
+`Name`; the 3374 compiler yields a `string` for the same expression. The
+declaration tables cannot see the difference, and a `same` verdict is not a
+semantic agreement.
+
+A de-duplicated walk of the 2005 package tree, with comment lines excluded, finds
+**16 real `name(` sites in 15 classes**; `Stargateeffects` has one of them. The
+front end's rule is therefore `name(expr)` -> `Name`, with no declaration lookup
+and the argument treated as a string. A source port cannot express the 2005
+conversion in stock UnrealScript; it needs a shim/native helper or a source patch.
+The 16 sites are the scope of that helper.
+
 ## What this settles
 
 - The extracted `Stargateeffects` source is **otherwise clean** under the 3374
@@ -121,9 +148,12 @@ the run; no generated package is kept.
   `name(Tag$i)` line is replaced. The first error in the unmodified run is the
   only source-level 3374 gap in this package.
 - The 3374 compiler has **no string-to-`Name` conversion** that matches the 2005
-  `name(string)` expression; the 2005 source uses it once. The front end must
-  model the conversion; a source port needs a shim or a source patch. Do not
-  rename or case-fold the call — the capitalised form does not parse either.
+  `name(string)` expression. Both `Object` texts declare the same `Name` property
+  and no `name(...)` function, and the `Engine,BeamEmitter` declaration row is
+  `same`: this is compiler semantics, not a declaration gap. The 2005 corpus uses
+  it at 16 sites (one in this package). The front end must model it; a source port
+  needs a shim or a source patch. Do not rename or case-fold the call — the
+  capitalised form does not parse either.
 - The compiler gate is unchanged. Neither run asks a compiler to read the 130/4
   packages, and neither emits a 130/4 package. This is an L1/type smoke test, not
   a rebuild.
@@ -133,7 +163,8 @@ the run; no generated package is kept.
 
 ## Not measured
 
-- A semantic replacement for `name(string)` that preserves the dynamic tag.
+- A semantic replacement for `name(string)` that preserves the dynamic tag; the
+  16-site shim/patch is not built.
 - A package-selection route that compiles `Stargateeffects` under its own name
   without the `UnrealGame/Classes` staging trick.
 - Any 130/4 bytecode match. The run cannot produce one.
