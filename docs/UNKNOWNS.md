@@ -3974,7 +3974,8 @@ text's **230** clauses are labelled examples. `tools/state-mask-labels.py` joins
 every row that clears a bit has to name its label, the sets are pruned and the pass repeated to a fixed point. **208**
 of the clauses are state-level and all 208 join a state record; the other 22 are a default-state clause on a bot or
 pawn class (`BotBase`, `JaffaBotHeavy`, `StargatePawn`, ...) whose record the front walk never reaches, so they neither
-confirm nor refute anything. The text ships some classes twice, so the 208 join to **104 distinct (class, state,
+confirm nor refute anything *(corrected by the twenty-sixth entry: they are capital-`State` blocks the reader missed,
+and every clause in the tree joins a record)*. The text ships some classes twice, so the 208 join to **104 distinct (class, state,
 name-set, mask) rows over 30 classes in 7 packages** -- deduplicated within a class, never across classes. Ten
 positions are named: **6 `Trigger`, 7 `UnTrigger`, 8 `Timer`, 12 `PhysicsVolumeChange`, 15 `Bump`, 40 `SeePlayer`,
 41 `EnemyNotVisible`, 42 `HearNoise`, 48 `NotifyBump`, 53 `NotifyHitWall`**, with carriers from 3 rows to **69**
@@ -3989,6 +3990,25 @@ exactly while **28 of the 45** names the clauses use carry no position.
 table (`FuncMap`, version 160). **What U17 holds open now** is those 28 names and the positions no clause's carrier
 reaches; the mask's bytes themselves are fully accounted for. Numbers: `inventory/state_mask_labels.csv`,
 `docs/NATIVE_VM.md`, *The `ignores` clause is the mask's label table*.
+
+**2026-11-29 (twenty-sixth): the "default-state" residue was a spelling, and three positions came out of it.** The
+twenty-fifth entry's 22 orphaned clauses were never class-level. `tools/state-mask-labels.py`'s span reader matched only
+the lowercase `state`, and eleven classes -- `Bird`, `Pawn`, `UnrealPawn`, `TransientAmbientPawn`, `BotBase`,
+`BotEnemy`, `BotLite`, `BotRep`, `Controller`, `KeyPickup`, `Pickup` -- spell the keyword **`State`** in 16
+clause-carrying blocks (112 of the tree's 1,108 blocks). Their bodies landed at the class's top level, where the clause
+joined only a class-level record whose `IgnoreMask` is all ones. Folded (`(?i:state)`, with a lookahead so `stateTime`
+is not a state), **every one of the 242 clauses is state-level and joins a state record, and 0 classes declare
+`ignores` outside a block**: the join moves from 104 rows over 30 classes to **121 over 36**, 75 rows explained exactly
+to **87**, and 45 names on a row to **49**. Three positions are the difference: `HitWall` and `Falling` separate (bits
+**9** and **10**) on one carrier -- `UnrealPawn.FeigningDeath` clears 9 and 15 and its clause names `Bump`, `HitWall`
+and not `Falling` -- `Touch` is named at **13** on three rows over two classes in two packages (`KeyPickup.Sleeping`,
+`Pickup.Sleeping`, `Pickup.WaitingForMatch`, each clause naming it alone), and the probe side gains the same bodies'
+declarations (bit 11 `{BeginState}` 5/5/3 -> 11/11/5, bit 18 3/3/2 -> 7/7/4). The 28 names that carry no position are
+now rows of the artifact, split by cause: **19** have a candidate position another name already holds (their carriers
+are a subset of the coarser name's) and **9** share no cleared bit at all. **What U17 holds open** is unchanged in
+kind -- a state that ignores one member of a co-ignored pair (none ships) or `FuncMap` (version 160); the switch
+reader `tools/text-switches.py` has the same case blind spot on 108 blocks and is the switch thread's fix. Numbers:
+`inventory/state_mask_labels.csv` (63 rows), `docs/NATIVE_VM.md`, *The `ignores` clause is the mask's label table*.
 
 
 ## U18. What a `delegate` property's default value is — closed: it is `{object, name}`, and three of the 42 were a locator offset
