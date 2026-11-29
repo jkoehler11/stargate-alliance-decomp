@@ -144,10 +144,11 @@ ask them for an ini and the declaration gives it no name to ask for — and the 
 field of its own (`tools/class-record-open-tail.py` reads the closing group), which is the next instrument for
 that gap.
 
-Taken together, the placement result is the corpus's own evidence about the loader: if sections were only read
-from the class's own config file, 29 sections and every key on them would be dead, and the inheritance surface
-would be unreachable by construction. The corpus is laid out as if sections are looked up *corpus-wide* — the
-same reading the port's inheritance claim implies.
+Taken together, the placement result is a fact about the corpus, not yet about the loader. **The loader has since
+been read (below): it looks a section up inside one parsed file, so a misplaced section is not rescued by being
+corpus-wide -- it is dead unless some class's name opens the file it sits in.** That moves the question onto the
+names (each ancestor's own `config(...)`, and the record's `ConfigName` for the classes whose declaration has
+none), not onto a corpus-wide search.
 
 ## Tuned against the decoded defaults
 
@@ -166,16 +167,112 @@ section sets:
 The restatement figure is the useful one for reconstruction: 434 keys are redundantly written, which is what a
 shipped tweak file looks like when it was produced by dumping a class's defaults and editing a handful.
 
-## What would settle the loader question
+## The loader's section test (measured 2026-11-29)
 
-Two reads, both named rather than guessed:
+The question the placement census left -- one file per class, or a corpus-wide search -- is answered by the
+reader's own code, and it answers **one file**. Four bodies, all read from the image:
 
-1. **The section lookup.** `0x00287d0` composes the `Tweak_` path and `0x0028a13` takes the file-manager's
-   negative branch (`docs/systems/CHECKPOINTS.md`); the section test itself — whether the loader resolves a
-   section by the object's class path against one file or against the whole corpus — is inside that routine's
-   reader, and it decides the 29 misplaced sections and the 1,938 inherited keys at once.
-2. **The `ConfigName` a class record carries**, for the 15 classes whose declaration has no `config(...)` but
-   whose record sets `0x4:Config`. `tools/class-record-open-tail.py` already parses that closing group.
+* **`FUN_000287d0` is the reader**, and its argument is a *name*, not a path. It appends `.ini` when the name
+  does not already end in a dot (`0x28841`), then takes one of three arms: `System`/`User` (case-insensitive,
+  `0x28853`/`0x2888c`) are prefixed with a member string (`+0x24`, the profile directory `CHECKPOINTS.md`
+  measured); a name carrying `_` whose first six characters are `Tweak_` (`0x288c5`-`0x288f2`) is prefixed with
+  the literal `D:\System\` (`0x4d0ff8`, one site, `0x288fb`) and every `_` is rewritten to `\`; **any other name
+  is used as written**, relative to the process's working directory. The corpus's names are `Tweak_...` or
+  `User`, so its files are exactly `D:\System\Tweak\<dir>\<name>.ini`.
+* **The parse result is cached per composed path.** `FUN_00028a80` hashes the name into the cache at `[this+4]`
+  (0x30-byte records) and returns the record for a name already parsed (`0x289c1`); a miss creates the record
+  (`FUN_00029400`, `0x28a36`) and parses into it (`FUN_00028b20`, `0x28a54`).
+* **The sections live inside that file's record.** The parser hashes each `[section]` header into the record's
+  own table (`FUN_00028dc0`, 0x24-byte section records of name plus a 0x1c-byte key/value list), so the cache's
+  outer key is the file and the inner key is the section -- one file's sections are never in another's record.
+* **The query path reads one file and searches only it.** `FUN_00029800(file, section, out)` calls the reader
+  for the one name it was handed (`0x2982a`) and then looks the section up in *that* returned record
+  (`0x29852` -> `FUN_00028dc0`). There is no walk over the cache's other files, so the lookup cannot be
+  corpus-wide: **a section is visible only inside the file it was parsed from**, which is the file its class's
+  name composes to.
+
+The file-existence gate is not a second answer to this. When the reader's second argument is 0 it asks the file
+manager singleton `[0x005bf514]` for slot `+0x0c` (`0x28a13`) and skips the parse on a negative answer; that slot
+is `-1`-answering in the *static* error table (`0x000341e0`), but the live table `0x004c8db8` overrides it with
+`FUN_0001ddc0` (818 bytes), so `CHECKPOINTS.md`'s "why a `Tweak_` ini is never found" is a statement about the
+fallback object, not about the tuning reader.
+
+**What that does to the corpus.** The join is one row per section occurrence, and it moves the page's earlier
+inference: the 1,938 inherited keys are not evidence of a corpus-wide search. They are reachable only through
+each ancestor's *own* name -- the ancestor's file has to be the one its section sits in, which the corpus does
+supply for the great majority of sections. Measured against the declarations:
+
+<!-- generated:tweak-loader -->
+| | count | |
+|---|---:|---|
+| section occurrences | 337 | the census's own population |
+| the class's name composes to that section's file | 313 | reachable whatever the file order |
+| the class reads a different file | 12 | the section is dead unless its own file is the one named |
+| the class declares no `config(...)` | 6 | no file name to compose |
+| the section names no class | 6 | no object to load it |
+| keys on an own-file section | 2501 | applied when that class loads its file |
+| keys on a section outside its class's file | 24 | not applied through that class |
+| INI files carrying a section | 134 | |
+| files no class's name composes to | 3 | never opened by the tuning reader |
+| sections in those files | 5 | |
+| name arms | tweak 319, profile 6, written 0, none 12 | `Tweak_`, `System`/`User`, other, none |
+
+| file | section | verdict |
+|---|---|---|
+| `MP/GameModes.ini` | `StargateMP.SL_ShieldGenerator` | no_class |
+| `MP/GameModes.ini` | `StargateMP.SystemLordGame` | no_class |
+| `Misc/Elevator.ini` | `Stargatecontent.SGC_Elevator` | no_class |
+| `Misc/JaffaKreeHealthRegen.ini` | `StargateGame.JaffaKreeHealthRegen` | no_class |
+| `Misc/PlayerController.ini` | `Engine.Controller` | other |
+| `Pawns/HaakenLeader.ini` | `Stargatecontent.HaakenBot` | other |
+| `Pawns/StargatePawn.ini` | `Stargatecontent.StargatePawn` | no_class |
+| `Pawns/Thor.ini` | `Stargatecontent.Tealc` | other |
+| `Vehicles/APC.ini` | `Engine.Pawn` | other |
+| `Vehicles/APC.ini` | `Engine.Vehicle` | no_name |
+| `Vehicles/AlkeshBomber.ini` | `Stargatevehicles.AlkeshBomb` | other |
+| `Vehicles/Hummvee.ini` | `Engine.Pawn` | other |
+| `Vehicles/Hummvee.ini` | `Engine.Vehicle` | no_name |
+| `Vehicles/Hummvee.ini` | `Stargategame.StargateVehicleSound` | other |
+| `Vehicles/WarHawk.ini` | `Engine.Pawn` | other |
+| `Vehicles/WarHawk.ini` | `Engine.Vehicle` | no_name |
+| `Weapons/AttachedDeathGliderTurretGun.ini` | `StargateContent.AttachedDeathGliderTurret` | no_name |
+| `Weapons/AttachedDeathGliderTurretGun.ini` | `StargateContent.AttachedDeathGliderTurretGun` | no_name |
+| `Weapons/AttachedDeathGliderTurretGun.ini` | `Stargatecontent.AttachedDeathGliderTurretGunProjectile` | no_name |
+| `Weapons/HaakenWeaponBot.ini` | `StargateContent.HaakenMK2Weapon` | other |
+| `Weapons/HaakenWeaponBot.ini` | `StargateContent.HaakenWeaponShield` | other |
+| `Weapons/ReetouMelee.ini` | `Stargatecontent.ReetouMeleeAmmo` | other |
+| `Weapons/StaffWeapon.ini` | `Stargatecontent.StaffWeaponAttachment` | other |
+| `Weapons/StargateWeapon.ini` | `StargateGame.StargateWeaponPickup` | no_class |
+<!-- /generated:tweak-loader -->
+
+The tool is `tools/tweak-loader.py`; `--check` reconciles the rows, their composed paths and this block without
+the dump.
+
+## The class record's `ConfigName`
+
+The one disagreement between the record and the declaration is the classes whose record sets `0x4:Config` while
+their `ScriptText` declares no `config(...)`: 15 section occurrences over 13 classes. The closing group after
+the record's units carries the name (`tools/class-tail-run.py`'s `cfg_name`, `class-record-open-tail.py`'s
+group), and `tools/class-config-name.py` joins it to the package name table. It reads the field on **2,083
+classes**: 375 agree with the declaration to the letter, none differ, and the rest are classes that declare
+nothing -- the engine's own `System`/`User` names, or a `Tweak_` file. On the corpus's flagged-but-nameless
+population it names seven:
+
+* **five game-mode classes read `Tweak_MP_GameModes`** -- `CTFGame`, `StargateDeathMatch`, `StoryModeGame`,
+  `TeamDeathMatch`, `UnrealMPGameInfo` -- exactly the file their sections sit in, which the declaration census
+  had scored `no_config`;
+* **`StaffWeaponAttachment` and `StargateVehicleSound` carry `System`**, the stock profile config, so their
+  tweak-file sections are not read through that name.
+
+Six of the 13 stay unread: `Engine.Vehicle` and `StargatePawn` have no element walk for the group reader to
+start from, and the three `AttachedDeathGlider*` sections name classes in `StargateVehicles` under a
+`StargateContent` prefix, so the census's own row never reached the class. The next instrument for those is the
+element walk (`tools/class-record-array-head.py`) rather than another read of this field.
+
+    python3 tools/class-config-name.py --dump $(SG1_DUMP)/System -o inventory
+    python3 tools/tweak-loader.py --dump $(SG1_DUMP)/System -o inventory
+    python3 tools/tweak-loader.py --write-doc docs/systems/TUNING.md
+    python3 tools/class-config-name.py --check && python3 tools/tweak-loader.py --check
 
 ## Artifacts
 
@@ -184,6 +281,8 @@ Two reads, both named rather than guessed:
 | `inventory/tweak_sections.csv` | one per section occurrence | file, line, section, resolution, key split, duplicate conflicts, the class's config file and flag |
 | `inventory/tweak_keys.csv` | one per (class, key, index) | the declaration it reaches, its `config` flag, and how it relates to the decoded default |
 | `inventory/tweak_summary.csv` | one row per metric | the totals the block above renders |
+| `inventory/tweak_loader.csv` | one per section occurrence | the name its class declares (or its record carries), the reader's arm, the file that name composes to, and whether the section sits in it |
+| `inventory/class_config_names.csv` | one per class with a readable closing group | the declared `config(...)` name beside the record's `ConfigName` field and whether they agree |
 
 `--check` reconciles the three with each other and with the block — the section rows' key lines against the key
 rows' occurrences, every verdict against its declared set, the summary against what the rows recompute — so a

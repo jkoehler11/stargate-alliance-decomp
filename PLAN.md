@@ -21007,12 +21007,41 @@ settle it.
 
 - [x] 2.5x **tuning inventory**: parsed all 137 files, resolved 331 of 337 sections to their own package, measured
       the inheritance surface and compared every own key with the decoded class default. `docs/systems/TUNING.md`.
-- [ ] 2.5y **the loader's section lookup**: `0x00287d0` composes the `Tweak_` path and `0x0028a13` takes the file
-      manager's negative branch; the section test inside that routine decides the 29 misplaced sections and the
-      1,938 inherited keys at once.
-- [ ] 2.5z **the class record's `ConfigName`** for the 15 classes that carry `0x4:Config` but declare no
-      `config(...)` -- `tools/class-record-open-tail.py` already parses the closing group that holds it.
+- [x] 2.5y **the loader's section lookup**: read `FUN_000287d0` (the reader: `.ini` appended, `Tweak_` -> `D:\System\`
+      with `_` rewritten to `\`, `System`/`User` from the profile member, any other name as written), the per-path
+      cache (`FUN_00028a80`/`FUN_00029400`), the per-file section table (`FUN_00028b20`/`FUN_00028dc0`) and the
+      query that parses one file and searches only it (`FUN_00029800`). The section test is **per file**, so the
+      page's corpus-wide reading is withdrawn; measured in `inventory/tweak_loader.csv` (313 own, 12 other,
+      6 no-name, 6 no-class).
+- [x] 2.5z **the class record's `ConfigName`**: `tools/class-config-name.py` resolves the closing group's name
+      field through the package name table on 2,083 classes (375 agree with the declaration, 0 differ) and names
+      seven of the corpus's 13 flagged-but-nameless classes -- five game modes read `Tweak_MP_GameModes`, two
+      read `System`; the other six have no readable group and their next instrument is the element walk.
 - [ ] 4.8x **engine-lineage second tree** and the eleven packages with no stock twin, as before.
 
 Files: `tools/tweak-census.py`, `docs/systems/TUNING.md`, `docs/EXTERNAL_REDIAL.md`, `inventory/tweak_sections.csv`,
 `inventory/tweak_keys.csv`, `inventory/tweak_summary.csv`, `Makefile`, `PLAN.md`.
+
+**2026-11-29 -- the loader's section test, and the record's name.** `FUN_000287d0` is the reader: it appends `.ini`
+when the name has no trailing dot, prefixes `System`/`User` with the profile-directory member (`+0x24`), prefixes a
+`Tweak_` name with `D:\System\` (`0x4d0ff8`, site `0x288fb`) and rewrites its `_` to `\`, and uses any other name
+as written. The parse is cached by the **composed path** (`FUN_00028a80` finds, `FUN_00029400` creates, `FUN_00028b20`
+parses) and each `[section]` is hashed into *that record's* table (`FUN_00028dc0`, 0x24-byte section records), so the
+sections of one file are never in another file's record. The query settles the thread: `FUN_00029800(file, section,
+out)` parses the one name it was handed (`0x2982a`) and searches the record it got back (`0x29852`) -- there is no
+walk over the other files, so the lookup is **per file**, not corpus-wide, and the page's earlier inference from
+placement is withdrawn. The file-existence gate at `0x28a13` asks the *static* file manager's `+0x0c` (`-1`), but the
+live table overrides that slot with `FUN_0001ddc0`, so `CHECKPOINTS.md`'s "never found" belongs to the fallback.
+
+The join that follows is `tools/tweak-loader.py` + `inventory/tweak_loader.csv`: 313 of 337 sections sit in the file
+their class's name composes to, 12 read a different file (6 truly misplaced, 4 `config(User)`, 2 record names of
+`System`), 6 classes name nothing, 6 sections name no class; **3 of the 134 section-bearing files are opened by no
+class's name** (5 sections). And `tools/class-config-name.py` + `inventory/class_config_names.csv` reads the closing
+group's name field for 2,083 classes: 375 agree with the declaration, none differ, and the corpus's flagged-but-nameless
+population resolves for seven -- `CTFGame`, `StargateDeathMatch`, `StoryModeGame`, `TeamDeathMatch`, `UnrealMPGameInfo`
+carry `Tweak_MP_GameModes` (the file their sections sit in), `StaffWeaponAttachment` and `StargateVehicleSound` carry
+`System`. Six stay unread: `Engine.Vehicle`, `StargatePawn` (no element walk) and the three `AttachedDeathGlider*`
+sections, which name `StargateVehicles` classes under a `StargateContent` prefix.
+
+Files: `tools/tweak-loader.py`, `tools/class-config-name.py`, `inventory/tweak_loader.csv`,
+`inventory/class_config_names.csv`, `docs/systems/TUNING.md`, `Makefile`, `PLAN.md`.
