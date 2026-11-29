@@ -20795,3 +20795,41 @@ reconstruction — reproduce the 2005 behavior, not the port's fix.
       what the image actually implements.
 
 Files: `docs/EXTERNAL_REDIAL.md`, `PLAN.md`. No game data, no artifact changes.
+
+### Execution notes (2026-11-29, the UT2004 stock compiler run: 30 classes in, and the content packages are the gate)
+
+**What was run.** The staged `Stargateeffects` source (77 `.uc`, `#exec` lines commented in the scratch copy) was
+compiled twice. (A) Epic's UE2 Runtime 2226 (126/0) under Wine, with a one-class `DynamicProjector` shim extending
+`Projector`. (B) The UT2004 3374 Linux patch's native `System/UCC` against the patch's stock 3374 script packages.
+Both runs stayed under `$WORK`; no source, package, map or compiler tree was committed.
+
+**Result A.** **78 parsed** (77 classes plus the shim), **30 compiled**, no `Stargateeffects.u`. The first error is
+`DustStormEmitter.uc(91) : Error, Unrecognized member 'Opacity' in class 'ParticleEmitter'`. This is a version gap,
+not a fork gap: UT2004's stock `ParticleEmitter.uc` declares `Opacity` and its `DynamicProjector.uc` exists, so the
+126 runtime is older than the fork's base for that member. Thirty classes reached `Compiling` with no syntax error,
+which is the useful part.
+
+**Result B.** The 3374 `UCC` runs and loads Core, Engine, Fire, Editor, UnrealEd, IpDrv, UWeb and GamePlay, then fails
+to load `UnrealGame` because the patch tree has the script packages but not the content packages its class defaults
+reference (`AS_FX_TX`, `GameSounds`, `AnnouncerAssault`, `EpicParticles`, `InterfaceContent`, `AW-2004Particles`). No
+`Stargateeffects` class reaches `Parsing`. The patch is a script-only update, not a full install: the missing input is
+the stock content tree, not another compiler. The `-mod=<name>` path also needs `<mod>/UT2K4MOD.ini` at the mod root
+(`Core/Src/UnMisc.cpp`); with it the compiler reaches the `Stargateeffects - Release` banner but exits at
+`Analyzing...` in the content-less tree, cause unmeasured.
+
+**What it settles.** The extracted text is parseable by a real UE2.5 compiler: 30 classes compile clean before the
+first API gap, and the gap is a measured stock-version difference. The compiler gate is unchanged — neither run reads
+or emits a 130/4 package. The next blocker is a full UT2004 3374 install with its content packages. The full ECE ISO's
+InstallShield cabs are split across volumes (`Core.u` is in `data6.cab`, which the single ISO does not carry), so the
+ISO extraction did not produce a usable tree.
+
+**Next.**
+
+- [ ] 3.6x **full UT2004 install**: use the Windows full-game installer or a known-good Steam/GOG copy, then rerun the
+      same `Stargateeffects` stage with `UCC 3374` and record the next error classes. `docs/COMPILER_UT2004.md` holds
+      the run and the staging recipe.
+- [ ] 4.8x **stock declaration diff**: the 3374 source tree has `ParticleEmitter.Opacity` and `DynamicProjector`; use
+      its class table for the declaration-level diff, not the 126 runtime.
+- [ ] 2.5x **tuning inventory** and 7.4x **regression matrix** stay as in the prior note.
+
+Files: `docs/COMPILER_UT2004.md`, `PLAN.md`. No game data, no artifact changes.
