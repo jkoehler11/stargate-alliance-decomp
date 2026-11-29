@@ -44,31 +44,77 @@ def read_compact(data, off):
     return (-val if sign else val), off
 
 
+def text_prologue(raw):
+    """The four-byte word a `ScriptText` payload opens with, as an int.
+
+    It is **zero in the fork's 130/4 packages and a per-package constant in stock 128/0 ones** -- UT2004's
+    `GamePlay.u` opens all 210 of its `TextBuffer` exports with `7e 0e 00 00` (0x0e7e), its `Engine.u` with
+    `5c 89 01 00` (0x1895c). The reader does not interpret it; it is reported so a caller can census it.
+    """
+    return struct.unpack_from("<I", raw, 0)[0] if len(raw) >= 4 else -1
+
+
+def text_parts(raw):
+    """(index offset, text offset, length) for a `TextBuffer` payload, or None.
+
+    The payload is `<4-byte word><zero run><compact index length><text><NUL>`, and **the zero run is not the
+    same length in every writer**: nine bytes in the fork (the word is zero, then five zeros) and in three
+    stock v119-v121 packages, ten in 29 stock packages, eleven in the stock `Engine.u` (`docs/PACKAGE_SCRIPT_TEXT.md`).
+    So the index is *found*, not assumed: a candidate offset counts only when the length it carries accounts
+    for the whole export (`off + n == len(raw)`) and the last byte is the NUL. That test is strong enough that
+    **exactly one** of offsets 9/10/11 passes on all 7,394 `TextBuffer` exports of the three trees measured
+    (2,319 fork, 2,510 UT2004 3374, 2,565 UT2004 3339) -- no export is ambiguous and none is unread.
+    """
+    if len(raw) < 12:
+        return None
+    hits = []
+    for start in (9, 10, 11):
+        if raw[4:start] != b"\x00" * (start - 4):
+            continue
+        try:
+            n, off = read_compact(raw, start)
+        except (IndexError, struct.error):
+            continue
+        if n > 0 and off + n == len(raw) and raw[-1:] == b"\x00":
+            hits.append((start, off, n))
+    return hits[0] if len(hits) == 1 else (None if not hits else ("ambiguous", hits))
+
+
+def text_layout(raw):
+    """The index offset this payload needed (9, 10 or 11), or -1 when no offset accounts for it."""
+    parts = text_parts(raw)
+    if not parts or parts[0] == "ambiguous":
+        return -1
+    return parts[0]
+
+
 def text_buffer(raw, where=""):
     """A `TextBuffer.ScriptText` payload's text, cut by the export's own length field.
 
-    The payload is `<9 zero bytes><compact index length><text><NUL>`, and the three parts account for the
-    export's whole byte range on **2,319 of 2,319** `ScriptText` exports in the 18 `System/*.u` packages -- so
-    the start of a class's text is a field to read, not a token to guess at (`tools/header-run.py` measured it
-    against the compiler's own line/character words; `docs/PACKAGE_SCRIPT_TEXT.md`). The token search this
-    replaces -- the first `class ` or `//` in 4 KiB, walked back over the blank lines it swallowed -- began the
-    text of 101 classes after their `/* ... */` banner block and of five more after a leading space or tab, so
-    every count taken over the text was taken over a buffer with its head cut off.
+    The payload is `<4-byte word><zero run><compact index length><text><NUL>`, and the parts account for the
+    export's whole byte range on **2,319 of 2,319** `ScriptText` exports in the 18 `System/*.u` packages --
+    so the start of a class's text is a field to read, not a token to guess at (`tools/header-run.py`
+    measured it against the compiler's own line/character words; `docs/PACKAGE_SCRIPT_TEXT.md`). The token
+    search this replaces -- the first `class ` or `//` in 4 KiB, walked back over the blank lines it swallowed
+    -- began the text of 101 classes after their `/* ... */` banner block and of five more after a leading
+    space or tab, so every count taken over the text was taken over a buffer with its head cut off.
 
-    A payload whose three parts do not add up **raises** instead of guessing a start: every number a caller
+    **A nine-zero prologue is the fork's alone.** A strict nine-zero test reads all 2,319 fork texts and
+    refuses every stock one, whose word is a non-zero per-package constant and whose zero run is a byte or two
+    longer. `text_parts()` finds the index by the whole-payload arithmetic instead, and the census over the
+    three trees shows the rule is exact rather than permissive: 7,394 of 7,394 texts read, none at two offsets.
+
+    A payload whose parts do not add up **raises** instead of guessing a start: every number a caller
     takes from the text depends on this offset.
     """
-    if len(raw) < 11:
+    if len(raw) < 12:
         raise ValueError("%s: a %d-byte ScriptText is too short for the length field"
                          % (where or "?", len(raw)))
-    if raw[:9] != b"\x00" * 9:
-        raise ValueError("%s: the ScriptText prologue is %r, not nine zero bytes"
-                         % (where or "?", raw[:9]))
-    n, off = read_compact(raw, 9)
-    if off + n != len(raw) or raw[-1:] != b"\x00":
-        raise ValueError("%s: the ScriptText length %d from offset %d does not account for the %d-byte export "
-                         "(prefix 9, index %d, text+NUL %d)"
-                         % (where or "?", n, off, len(raw), off - 9, len(raw) - off))
+    parts = text_parts(raw)
+    if parts is None or parts[0] == "ambiguous":
+        raise ValueError("%s: no single length field accounts for the %d-byte export (prologue %r, word 0x%x)"
+                         % (where or "?", len(raw), raw[:12], text_prologue(raw)))
+    _start, off, n = parts
     return raw[off:off + n - 1].decode("latin1", "replace")
 
 
