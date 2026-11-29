@@ -20524,6 +20524,55 @@ sequence.
   reaches -- both need either a state that ignores one member of a co-ignored pair (none ships) or the compiler's own
   `FuncMap`.
 
+### Execution notes (2026-11-29, the switch text census reads one state rule and a token is not a statement)
+
+- **Task.** #1038 closed with the switch thread named as the next: `tools/text-switches.py`'s `STATE_DECL` had no
+  case fold (the last reader in the tree still carrying its own state-header pattern), and the page's switch counts
+  had grown a "112 switches without parentheses" that no statement census could confirm. Both are one defect family
+  -- a reader anchored on a pattern instead of on the construct -- and they are one bundle.
+- **The state rule.** `state_spans` now reads `class-text-bodies.state_blocks` (UNKNOWNS U24), the one header rule,
+  and keeps its own plain, case-sensitive `state Name {` pattern beside it so the miss is a census number. Over the
+  same 2,319 class texts the local pattern sees **429** of the **554** blocks; the 125 it misses split (overlapping)
+  into **56** spelling `State`, **34** opening with `state()`, **36** carrying an `extends` clause and **15** a
+  modifier its `auto`-only prefix did not cover. Function bodies attributed to a state move **1,318 -> 1,695**, and
+  no arm row moves: the join already keyed on the body, and only two bodies carry a state in their bytecode path
+  (`WindowConsole.UWindow.KeyEvent` 14 arms, `UWindowRootWindow.UWindows.KeyEvent` 12). **8** of the corpus's 200
+  statements sit inside a state body -- 4 in each of those two.
+  The earlier note's "858 of the tree's 966 blocks" was the reconstructed `$WORK` tree, a different corpus; over the
+  shipped `ScriptText` the same pattern reads 429 of 554.
+- **A `switch` token is not a switch statement.** The census counted tokens: **312** against **200** statements.
+  **111** of the 112 non-statements name or compare the `int Switch` parameter of the `ReceiveLocalizedMessage`
+  family (`optional int Switch`, `Switch,` as an argument, `if ( Switch < 7 )`) and **1** is a function --
+  `AdminBase`'s `exec function Switch( string URL )`, the console command. A token opens a block only when it
+  reaches a `{` at paren depth 0 before a `;` or a `)` it did not open, and not behind a declaration keyword
+  (`switch_head`). `text_switch` **312 -> 200**, the class column with it, and a new `text_switch_token` /
+  `switch_identifiers` pair keeps the 312 reproducible.
+- **The text's statements now reconcile with the bytecode's sites.** `text_switch_in_bodies` **200** (no statement
+  sits outside a function body), `switch_heads_unlisted` **2**, `byte_lists` **198** -- and `--check-doc` asserts
+  `in_bodies - unlisted == byte_lists` from the committed artifacts alone. The two unlisted are
+  `StargateMenus.ExtrasPage.ButtonClick` and `StargateMenus.CreditsPage.ButtonClick`, whose entire case list sits in
+  a block comment (`switch (Sender) { /* ... */ }`): the package carries no `Case` token and `switch_join.csv` reads
+  0 census / 0 chain for both. The page's "the two lists that a `switch` with no case writes as a `default:` row" is
+  corrected -- a switch with no case writes nothing, and these two are not `default:`-only lists.
+- **Two page numbers were the same defect.** "112 switches are spelled `switch Expr` with no parentheses" is the
+  parameter: the corpus spells exactly **1** (`CountTrigger.ChangeCount`'s `switch TriggerWhen`), which is why the
+  paren-anchored walk missed so much. And "133 of 136 classes agree, three spell one or two more" is stale: the
+  artifact says **136 of 136**, because the dead guard labels and the commented-out `PlayerSpeech` are dropped now.
+- **The block census does not move, and that is measured.** `switch_break` stays **664** with the statement-head
+  rule: the **108** phantom blocks the token count opened carried no label, and the census's whole-function window
+  binds their breaks to the `for`/`while` that hold them (read alone, a window holding only the phantom block binds
+  **28** of them to a `switch` that is not there -- which is why the rule is a rule). `switch_continue` stays **0**.
+- Controls: `make text-switches` reproduces `inventory/text_switches.csv` (3,387 rows) with every class, function
+  and arm row byte-identical to the committed one before the change -- only the census block moves; `--check` gains
+  two synthetic cases (`optional int Switch` + `if ( Switch < 7 )` + `exec function Switch(...)` against one real
+  head; `State Dying` / `state() Mover` / `auto state Idle` against the local pattern's two blocks); `--check-doc`
+  renders the block from the artifact and asserts the three new identities, all without the dump.
+- Tool (`tools/text-switches.py`: `STATE_DECL_LOCAL`, `local_state_spans`, `state_spans`, `switch_head`,
+  `switch_heads`, `counts`, `listed_paths`, six new census keys), `inventory/text_switches.csv`,
+  `docs/BYTECODE.md` (the switch section's prose corrected in place, its generated block re-rendered),
+  `docs/UNKNOWNS.md` U24, this note.
+- **Not in this PR:** the `text_default` asymmetry (42 of 198 lists spell a `default:` label) is measured but not
+  explained; the two commented-out menu lists are named, not read for what the menu once did.
 ### Execution notes (2026-11-29, the keyword's case: eleven classes' clauses that never joined)
 
 - **Task.** #1037 left three residuals on the mask thread: the 28 clause names no bit separates, the positions no

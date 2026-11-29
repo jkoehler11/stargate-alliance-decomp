@@ -5202,6 +5202,18 @@ drops declarations, and it also hides the `exec final function` spelling -- 15 c
 sits in a live block and still names no export is now a population of zero, so the next question is not a scope
 one.
 
+**Answered for the last reader: `text-switches` also took the one rule (2026-11-29).** The switch census carried its
+own plain, case-sensitive `state Name {` pattern and read **429** of the same **554** blocks over the same 2,319 class
+texts, so **1,318 -> 1,695** function bodies were attributed to a state; the 125 it missed split (overlapping) into
+**56** spelling `State`, **34** opening with `state()`, **36** carrying an `extends` clause and **15** a modifier its
+`auto`-only prefix did not cover. The reader now calls `state_blocks` and keeps its own pattern beside it as a census
+row (`state_blocks` / `state_blocks_local`), so a regression to a private copy is a number in the artifact rather than
+a silent re-count. No arm row moved: the switch join already keyed on the body, and only two bodies carry a state in
+their bytecode path. The same walk corrected the switch count itself -- **312** `switch` tokens against **200**
+statements, because **111** tokens name or compare the `int Switch` parameter and one is `AdminBase`'s
+`exec function Switch( string URL )`; `docs/BYTECODE.md`'s switch section carries the correction and the two
+`StargateMenus` pages whose case list is a block comment.
+
 ## U25. Where a state's own `GotoState` and `GotoLabel` calls live — answered: in the `State` payload, the entry census was walking `Function` exports only, and the label jumps join the text to the site
 
 **Status.** **Answered 2026-11-18**, no boot. The entry census (`tools/state-entry.py`) walked `Function` payloads

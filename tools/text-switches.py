@@ -61,6 +61,7 @@ CENSUS_NOTE = {
     "text_switch_in_bodies": "statement heads inside a function body",
     "switch_heads_unlisted": "of those, the ones the arm census gave no case list (a switch whose labels are all "
                              "inside a block comment)",
+    "switch_heads_state": "of those, the ones inside a `state` body",
     "switch_identifiers": "of those tokens, the ones that name something (`optional int Switch`, "
                           "`exec function Switch(string URL)`, `if ( Switch < 7 )`), not a statement",
     "text_case": "`case` labels in the live text",
@@ -115,7 +116,7 @@ CENSUS_NOTE = {
 }
 
 CENSUS_ORDER = ("text_switch", "text_switch_token", "switch_identifiers", "text_switch_in_bodies",
-                "switch_heads_unlisted", "text_case", "text_default", "text_break", "byte_lists", "byte_arms",
+                "switch_heads_unlisted", "switch_heads_state", "text_case", "text_default", "text_break", "byte_lists", "byte_arms",
                 "byte_defaults", "byte_break", "classes_joined", "label_agree", "label_more", "label_less",
                 "text_only", "bytes_only", "labels_found", "labels_missing", "labels_by_position", "end_agree",
                 "end_checked", "empty_agree", "fallthrough_text_other", "loop_text_other", "functions_joined",
@@ -619,6 +620,8 @@ def walk(system_dir):
                                                                        function_spans(live, local) if st),
                                              "switch_heads": sum(len(switch_spans(live, sp[0], sp[1]))
                                                                  for _n, sp, _st in tagged),
+                                             "switch_heads_state": sum(len(switch_spans(live, sp[0], sp[1]))
+                                                                       for _n, sp, st in tagged if st),
                                              "counts": counts(tb.mask(clive)[0], dead)}
     return rows
 
@@ -952,6 +955,7 @@ def join(texts, arms_c, arms_f, meta):
             census[k] += int((t or {}).get(k, 0))
         if t is not None:
             census["text_switch_in_bodies"] += int(t.get("switch_heads", 0))
+            census["switch_heads_state"] += int(t.get("switch_heads_state", 0))
             # A statement head in a function body the arm census gave no case list: the two menus whose whole case
             # list is a block comment (`ExtrasPage.ButtonClick`, `CreditsPage.ButtonClick`) are the population, and
             # this count is what makes `text heads - unlisted == byte lists` an identity the check can assert.
@@ -1161,12 +1165,14 @@ def doc_block(rows):
               "**56** spell `State`, **34** open with `state()` (`Engine.mover`'s "
               "`state() StandOpenTimed extends OpenTimedMover` among them), **36** carry an `extends` clause and "
               "**15** a modifier the pattern's `auto`-only prefix did not cover. Under the rule **%s** bodies sit "
-              "inside a state, against the local pattern's **%s**. A state's function is a second body the bytecode names apart "
+              "inside a state, against the local pattern's **%s**, and **%s** of the corpus's **%s** statements "
+              "fall inside one. A state's function is a second body the bytecode names apart "
               "(`WindowConsole.KeyEvent` is 3 arms and `WindowConsole.UWindow.KeyEvent` 14), so the join keys on "
               "the body: **%s** joined function(s) carry a state in their path, over **%s** arm(s)."
               % (comma(census_value(rows, "state_blocks")), comma(census_value(rows, "state_blocks_local")),
                  comma(census_value(rows, "state_bodies") - census_value(rows, "state_bodies_local")),
                  comma(census_value(rows, "state_bodies")), comma(census_value(rows, "state_bodies_local")),
+                 comma(census_value(rows, "switch_heads_state")), comma(census_value(rows, "text_switch")),
                  comma(census_value(rows, "bodies_state")), comma(census_value(rows, "arms_state")))]
     lines += ["",
               "**How an arm leaves agrees with the source, on the arms the text could be read for.** Of **%s** "

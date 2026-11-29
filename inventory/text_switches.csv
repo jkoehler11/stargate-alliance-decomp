@@ -3339,6 +3339,7 @@ census,,,,,,,,,,,,,,,,,,,,,,,,312,"`switch` tokens there, the name `Switch` incl
 census,,,,,,,,,,,,,,,,,,,,,,,,112,"of those tokens, the ones that name something (`optional int Switch`, `exec function Switch(string URL)`, `if ( Switch < 7 )`), not a statement"
 census,,,,,,,,,,,,,,,,,,,,,,,,200,statement heads inside a function body
 census,,,,,,,,,,,,,,,,,,,,,,,,2,"of those, the ones the arm census gave no case list (a switch whose labels are all inside a block comment)"
+census,,,,,,,,,,,,,,,,,,,,,,,,8,"of those, the ones inside a `state` body"
 census,,,,,,,,,,,,,,,,,,,,,,,,844,`case` labels in the live text
 census,,,,,,,,,,,,,,,,,,,,,,,,42,`default:` labels in the live text (`default.`/`defaultproperties` excluded)
 census,,,,,,,,,,,,,,,,,,,,,,,,986,`break;` statements in the live text
