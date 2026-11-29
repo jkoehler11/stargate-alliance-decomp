@@ -16,8 +16,9 @@ rewrites it from the new body, and refuses when the shipped payload's own field 
     python3 tools/l1-change.py --package DUMP/System/X.u --function Foo --body 041d9a020000 -o /tmp/X.u
 
 The result is written, re-read with the project's own reader, and checked: the file parses, the function's script reads back
-as exactly the bytes given, and no other export's payload moved. What it does **not** show is that the game loads it — that
-needs the ISO and xemu, and is the next experiment.
+as exactly the bytes given, and no other export's payload moved. Booting it is the other half and lives outside this
+tool: `docs/L1_READINESS.md`'s last two sections record compiled bodies -- one literal, one computed -- booting at the
+shipped length, two bytes longer and three bytes shorter.
 """
 
 import argparse
@@ -267,9 +268,10 @@ def main():
     # A name is not a unique handle: `LogDropped` is carried by two exports and `QueueForceFire` by more than one, so a
     # name lookup silently rewrites whichever the table lists first -- and still reports the size it chose.
     ap.add_argument("--index", type=int)
-    # A body may not change the package's length on disk: growing one payload pushes every later payload to a new
-    # offset, and the game faults on that (CR2=0xfff0007b, kernel idle) while this project's reader accepts the file.
-    # Same-length edits boot and play. Refuse the fault by default; `--allow-resize` is for the experiment, not the tool.
+    # A length change is refused by default because a splice that moves a payload without rewriting the header dword
+    # is what the game faults on (CR2=0xfff0007b, kernel idle) -- measured on nine builds before `--size-field` existed.
+    # With the field written (`auto`, the default) both directions boot: payload 81 -> 83 and 81 -> 78 played
+    # (docs/L1_READINESS.md, 2026-11-28). `--allow-resize` is still opt-in: it is the experiment, not the tool.
     ap.add_argument("--allow-resize", action="store_true",
                     help="permit a body of a different length (see docs/L1_READINESS.md for what it still cannot do)")
     ap.add_argument("--size-field", default="auto", metavar="auto|keep|N",
@@ -303,8 +305,8 @@ def main():
     payload = pkg.data[export["offset"]:export["offset"] + export["size"]]
     status, old_script, start, end, name_end, _front = sd.locate(export, pkg.data)
     if len(script) != len(old_script) and not args.allow_resize:
-        print("FAIL l1-change: %d bytes -> %d bytes changes a payload's size, which the loader compares "
-              "(docs/L1_READINESS.md); pad the body to its shipped length, or pass --allow-resize to measure it"
+        print("FAIL l1-change: %d bytes -> %d bytes changes a payload's size; the header dword at "
+              "name_end+12 must move with it (docs/L1_READINESS.md). Pass --allow-resize to grow or shrink it"
               % (len(old_script), len(script)))
         return 1
     if status != "ok":
