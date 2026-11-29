@@ -73,7 +73,33 @@ _CLASS_PKG = {}          # {class: package} for a name only one package declares
 TRAILER = bytes([0x04, 0x0B, 0x47])          # Return Nothing; EndOfScript -- every shipped body ends with it
 ARTIFACT = os.path.join(ROOT, "inventory", "uscript_emit.csv")
 FIELDS = ["package", "class", "state", "function", "model", "rettype", "source", "ours", "theirs",
-          "verdict", "walked", "differ"]
+          "verdict", "walked", "differ", "decl"]
+# A declaration a class's shipped text does not carry, read out of the body's own bytes and committed as an **input**
+# (`symbols/recovered_decls.csv`). One walked body in the corpus sits here: `BotScarab.DoBury`, whose class text stops
+# before it. A recovered declaration is compiled exactly like a text one -- nothing about the walk changes -- and the
+# artifact's `decl` column marks the row, so a reader can tell a shipped declaration from a reading.
+RECOVERED = os.path.join(ROOT, "symbols", "recovered_decls.csv")
+
+
+def load_recovered(path=None):
+    """`{(class, function): declaration}` for the bodies a class text does not carry.
+
+    Keyed by class and function, lowercased, because the text walk keys its index that way. A row with an empty name or
+    an empty declaration is skipped rather than injected: an empty text parses to no function, which would read
+    downstream as "the text still does not carry it" and leave the body silently unjoined.
+    """
+    out = {}
+    path = path or RECOVERED
+    if not path or not os.path.exists(path):
+        return out
+    with open(path, newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            cls = (row.get("class") or "").strip().lower()
+            fn = (row.get("function") or "").strip().lower()
+            decl = row.get("decl") or ""
+            if cls and fn and decl.strip():
+                out[(cls, fn)] = decl
+    return out
 
 # `function native static final int Foo()` -- the type is whatever is left after the modifiers.
 MODIFIERS = {"native", "static", "final", "simulated", "latent", "iterator", "singular", "private", "protected",
@@ -6971,7 +6997,7 @@ VAR_DECL_MOD = re.compile(r"(?m)^[ \t]*(?:var|Automated)\s*(?:\([^)]*\))?\s*"
                           r"((?:,\s*[A-Za-z_]\w*\s*(?:\[[^\]\n]*\])?\s*)*)", re.I)
 
 
-def _source_index(tree):
+def _source_index(tree, recovered=None):
     """`{(class, state, function): (rettype, body, text, native, final)}` from the extracted corpus, plus every
     declaration's parameter list, every enum constant and every callee's return type -- the three joins a cast's
     slot and an argument's token need -- and every `local Type Name;`, which is how a receiver's class is read when
@@ -7012,6 +7038,13 @@ def _source_index(tree):
                 text = fh.read()
             files += 1
             cls = os.path.splitext(os.path.basename(path))[0].lower()
+            if recovered:
+                extra = [d for (rc, _fn), d in recovered.items() if rc == cls]
+                if extra:
+                    # A recovered declaration rides on the class's own text, so every table below reads it exactly as it
+                    # reads a shipped declaration: `functions_of` finds the body, `params`/`rets` get its signature, and
+                    # `score` compiles it against the class it belongs to. Nothing is special-cased further down.
+                    text = text + "\n" + "\n".join(extra)
             # A state header names the state it `extends` (`state ClientPreparingToFire extends PreparingToFire`),
             # and that clause is the `Super` a `Super.F()` inside it resolves to -- the class parent is only the
             # fallback. Read once per file, keyed by class and state.
@@ -7113,12 +7146,14 @@ def _source_index(tree):
             classrefs, localtypes_fn, classrefs_fn, (enum_members, proptypes_mod), voids, rets_state)
 
 
-def score(tree, dump, out_dir, residue_dir=None, only=None):
+def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None):
     dis = _dis()
     from ue2pkg import Package                                  # noqa: PLC0415 - only with a real dump
 
+    recovered = load_recovered(recovered_path)
     index, files, params, enums, enum_names, rets, localtypes, proptypes, withins, dims, consts, stateparents, \
-        classrefs, localtypes_fn, classrefs_fn, (enum_members, proptypes_mod), voids, rets_state = _source_index(tree)
+        classrefs, localtypes_fn, classrefs_fn, (enum_members, proptypes_mod), voids, rets_state = \
+        _source_index(tree, recovered)
     src_texts = {}
     for key, value in index.items():
         src_texts.setdefault(key[0], []).append(value[2])
@@ -7362,7 +7397,8 @@ def score(tree, dump, out_dir, residue_dir=None, only=None):
             rows.append({"package": fn, "class": cls, "function": fname, "state": state,
                          "model": model, "rettype": rettype, "source": shape,
                          "ours": ours.hex(), "theirs": body.hex(), "verdict": verdict,
-                         "walked": "", "differ": ""})
+                         "walked": "", "differ": "",
+                         "decl": "recovered" if (cls.lower(), fname.lower()) in recovered else "text"})
     rows.sort(key=lambda r: (r["package"], r["class"].lower(), r["state"].lower(), r["function"].lower()))
     census = {"package": "(census)", "class": "", "state": "", "function": "", "model": "census", "rettype": "",
               "source": "", "ours": str(tally["modelled"]), "theirs": str(tally["identical"]),
@@ -7391,6 +7427,9 @@ def score(tree, dump, out_dir, residue_dir=None, only=None):
     print("%d source file(s); %d bod(ies) walked, %d joined to a declaration (%d class-scope names and %d state "
           "names the text does not carry), %d not modelled"
           % (files, tally["walked"], joined, tally["no-source"], tally["no-state-source"], tally["not-modelled"]))
+    if recovered:
+        print("recovered declarations: %d (%s)"
+              % (len(recovered), ", ".join("%s.%s" % k for k in sorted(recovered))))
     print("every body ends on the trailer %d of %d (and %d are the trailer alone)"
           % (tally["trailer"], tally["walked"], tally["bare-trailer"]))
     print("modelled %d: %d identical, %d differ" % (tally["modelled"], tally["identical"], tally["differ"]))
@@ -8008,6 +8047,21 @@ REFUSE = ("wrongargc", "nativestub", "callbadnative", "callmissing",
 
 def check(args):
     """Synthetic corpus plus the committed artifact's own consistency: no dump, no writes."""
+    if os.path.exists(args.recovered or RECOVERED):
+        path = args.recovered or RECOVERED
+        rows = list(csv.DictReader(open(path, newline="", encoding="utf-8")))
+        if not rows:
+            print("FAIL uscript-emit: %s carries no recovered declaration" % path)
+            return 1
+        for row in rows:
+            decl = row.get("decl") or ""
+            if "{" not in decl or "}" not in decl:
+                print("FAIL uscript-emit: %s: %s.%s is not a declaration with a body"
+                      % (path, row.get("class"), row.get("function")))
+                return 1
+            if not (row.get("class") or "").strip() or not (row.get("function") or "").strip():
+                print("FAIL uscript-emit: %s: a row names no class or no function" % path)
+                return 1
     names = {"weapon_bone": 2063, "probe": 5, "ping": 51, "pong": 52, "say": 53,
              "getbox": 54, "getregion": 55, "internalonchange": 62, "onchange": 26,
              # the name-valued const's own literal: `const CONST_NAME = 'ProbeState';`
@@ -9613,6 +9667,8 @@ def main():
     ap.add_argument("--residue-out", metavar="DIR", help="write the refused bodies and their reasons here")
     ap.add_argument("--only", metavar="PKG", help="score only these packages (comma separated). A debug aid -- the "
                                                   "artifact it writes is partial and must not be committed")
+    ap.add_argument("--recovered", metavar="PATH",
+                    help="declarations a class text does not carry, as an input CSV (default symbols/recovered_decls.csv)")
     args = ap.parse_args()
     if args.check:
         return check(args)
@@ -9620,7 +9676,7 @@ def main():
         print("FAIL uscript-emit: --tree and --dump are required (the corpus and the dump stay outside the repo)")
         return 2
     only = {p.strip().lower() for p in args.only.split(",") if p.strip()} if args.only else None
-    return score(args.tree, args.dump, args.out, args.residue_out, only)
+    return score(args.tree, args.dump, args.out, args.residue_out, only, args.recovered)
 
 
 if __name__ == "__main__":

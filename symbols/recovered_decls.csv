@@ -1,0 +1,2 @@
+class,function,decl,ours,why
+BotScarab,DoBury,function DoBury() { if(GetStateName() != 'Buried') GotoState('Buried'); },071400ff611c16214b061671214b0616040b47,BotScarab.uc stops before this function (the class text is a fragment) and its 19-byte body reads as that if and one statement

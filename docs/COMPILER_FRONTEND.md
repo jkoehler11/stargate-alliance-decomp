@@ -2202,7 +2202,7 @@ node's own shape, the next thing to read here, not a typing question.
 152-body compound-expression family, and the four differs above.
 
 <!-- BEGIN emit-differ -->
-**No emitted body differs from the shipped bytes**: every one of the 11,686 bodies this walk models is the package's own bytes (`inventory/uscript_emit.csv`), and every body it does not model is a named refusal in the residue.
+**No emitted body differs from the shipped bytes**: every one of the 11,687 bodies this walk models is the package's own bytes (`inventory/uscript_emit.csv`), and every body it does not model is a named refusal in the residue.
 <!-- END emit-differ -->
 
 Two things the classification settles for the next run. A **jump distance** whose word moved by exactly the body's

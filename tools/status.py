@@ -94,7 +94,8 @@ def collect():
     out.append(("Script", "classes compiling clean (L1)", None, None,
                 "compilation is unmeasured; the emitter's distance is inventory/l1_ready.csv (docs/L1_READINESS.md)"))
     # The emitter's own verdicts: a modelled body is the package's byte-identical script, and the census row carries
-    # how many bodies the walk reached. The gap is the one body whose source text is missing (BotScarab.DoBury).
+    # how many bodies the walk reached. The two are now the same number: the last body the text does not declare
+    # (`BotScarab.DoBury`) is compiled from a declaration recovered from its own bytes (`symbols/recovered_decls.csv`).
     emit_census = rows_of("inventory/uscript_emit.csv")
     census = next((r for r in emit_census if (r.get("package") or "").strip() == "(census)"), None)
     if census:
