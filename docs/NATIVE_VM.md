@@ -2204,6 +2204,114 @@ anywhere in the code sections; the halves are only ever loaded whole or combined
 (version 130, and `FuncMap` is 160), which is why U17's next instrument is a population -- the bits against the
 declarations of the classes whose mask differs from its parent's -- and not another reader.
 
+### The `ignores` clause is the mask's label table
+
+The positions of `IgnoreMask` are named by the language itself. A state may declare `ignores Trigger, Timer;`, and
+the compiler clears exactly those positions in that state's record, so every clause is a labelled example of an index
+space whose own table (`UState::FuncMap`) arrives at package version 160 while this build is 130. The shipped class
+text (`tools/pkg-script-text.py --all --write $WORK/scripts-all`) carries **230** clauses, and
+`tools/state-mask-labels.py` (`make state-mask-labels`, `inventory/state_mask_labels.csv`, `--check` and
+`--check-doc docs/NATIVE_VM.md` in `make ci`) joins each one to its record through the two committed artifacts that
+already hold both sides -- `inventory/state_code.csv` for a state's `ProbeMask`/`IgnoreMask`,
+`inventory/class_record_front_fields.csv` for a class's default-state header -- so nothing is re-read from the dump.
+
+The table is solved, not counted. For a position `b` and a name `n`, **every row that clears `b` has to name `n`**:
+one carrier whose clause omits the name is enough to eliminate it, which is what rejects the obvious pairings (the 26
+rows that clear 41 never mention `SeePlayer`, so 41 is not `SeePlayer`; it is `EnemyNotVisible`, which all 26 do
+name). A name and a bit are assigned when each is the other's only surviving candidate, both sets are pruned of what
+the assignment used, and the pass repeats to a fixed point. What the corpus cannot separate is published as a
+**group**, never as a guess.
+
+* **Ten positions are named, and they run from the engine's touch and hit family to the AI's sight and noise
+  family**: 6 `Trigger`, 7 `UnTrigger`, 8 `Timer`, 12 `PhysicsVolumeChange`, 15 `Bump`, 40 `SeePlayer`,
+  41 `EnemyNotVisible`, 42 `HearNoise`, 48 `NotifyBump`, 53 `NotifyHitWall`. Support is 1.0000 on all ten *by
+  construction* -- that is what the implication rule means -- so the informative number is the carrier count:
+  `HearNoise` on 67 rows over 14 classes in 4 packages, `SeePlayer` on 56/14/4, `Bump` on 27/7/3, `Trigger` on
+  12/10/5, down to `Timer` and `PhysicsVolumeChange` on 3 rows each. A label resting on three rows is still a
+  label the corpus states (every carrier names it), and it is marked as such by its count rather than by a
+  confidence word.
+* **Four name-sets never separate**, because the shipped text always ignores their members together: bits **9 and 10**
+  are `{HitWall, Falling}` in either order on all 15 rows that mention either, bits **49 and 51** are
+  `{NotifyHeadVolumeChange, NotifyPhysicsVolumeChange}` on 26 rows, bit **52** is
+  `{NotifyHeadVolumeChange, NotifyLanded, NotifyPhysicsVolumeChange}` on 12, and bit **30** names four on 2 rows.
+  Those four groups are a wide part of the table's reach rather than an edge case, and a `{...}` cell says exactly
+  that, in the order the clause lists them.
+* **The other mask reads the same table from the other side.** A state's `ProbeMask` sets the positions of the
+  functions the state declares, so the same strict rule applied to `(declared functions, set bits)` synthesises the
+  table again from different data: **bit 7 = `UnTrigger`** on 12 rows over 7 classes in 4 packages, bit 15 = `Bump`
+  and bit 37 = `PlayerTick`. Bit 7 is the one position both sides name, and they agree -- the clause side clears 7
+  where a state writes `ignores Untrigger`, the declaration side sets 7 where a state `function Untrigger` -- which
+  is the only cross-check in the thread that reads the other mask instead of another clause. `PlayerTick` at 37 is a position the
+  clause side never reaches (no state in the corpus ignores it), so the probe side is not redundant.
+* **Coverage is counted, not rounded up.** 70 of the 98 rows are *explained exactly* -- the bits they clear are
+  precisely the bits of the names they list -- and 28 of the 45 names the clauses use carry no position at all,
+  because no bit is cleared by every row that mentions them. Those rows are residue, and the table says so.
+
+The census behind the join also settles two sizes the mask thread had only from the class side: **553** `State`
+records decode a mask pair, **110** of them clear at least one position (the other 443 carry the all-ones "ignore
+nothing"), the state side holds **32** distinct `IgnoreMask` values, and all **1,181** class-level headers are all
+ones -- so every non-default `IgnoreMask` in the build belongs to a state, which is what makes the clause the right
+label table and the class header the wrong one.
+
+Two reading traps are in the tool rather than in this page's prose. `state() Name` is a real spelling (`KHinge`
+uses it for every state it has) and a reader that requires `state <name>` leaves those bodies at the class's top
+level, where their clauses read as the default state's -- the reader accepts both. And an `FName` is
+case-insensitive, so `ignores untrigger` joins `UnTrigger`: the join folds case on both sides and the artifact prints
+the name lowercased.
+
+<!-- generated:state-mask-labels -->
+
+| measure | value |
+|---|---|
+| `State` records the census decoded | 553 |
+| records whose `IgnoreMask` clears a bit | 110 |
+| distinct `IgnoreMask` values | 32 |
+| class-level records / with `IgnoreMask` all ones | 1181 / 1181 |
+| `ignores` clauses in the class text | 230 |
+| unique (class, state) rows joined to a record | 98 over 28 classes in 7 packages |
+| rows whose cleared bits are exactly their named bits | 70 |
+| names the clauses use / that carry a bit / that carry none | 45 / 17 / 28 |
+
+**`IgnoreMask`: the `ignores` clause**
+
+| bit | name | rows | classes | packages | how |
+|---|---|---|---|---|---|
+| 6 | `trigger` | 12 | 10 | 5 | implication |
+| 7 | `untrigger` | 8 | 4 | 3 | implication |
+| 8 | `timer` | 3 | 3 | 2 | implication |
+| 12 | `physicsvolumechange` | 3 | 3 | 3 | implication |
+| 15 | `bump` | 27 | 7 | 3 | implication |
+| 40 | `seeplayer` | 56 | 14 | 4 | implication |
+| 41 | `enemynotvisible` | 26 | 7 | 2 | implication |
+| 42 | `hearnoise` | 67 | 14 | 4 | implication |
+| 48 | `notifybump` | 35 | 9 | 3 | implication |
+| 53 | `notifyhitwall` | 19 | 7 | 2 | implication |
+| 9 | `{falling, hitwall}` | 15 | 5 | 3 | a group, in either order |
+| 10 | `{falling, hitwall}` | 15 | 5 | 3 | a group, in either order |
+| 30 | `{breathtimer, falling, headvolumechange, hitwall}` | 2 | 2 | 2 | a group, in either order |
+| 49 | `{notifyheadvolumechange, notifyphysicsvolumechange}` | 26 | 8 | 3 | a group, in either order |
+| 51 | `{notifyheadvolumechange, notifyphysicsvolumechange}` | 26 | 8 | 3 | a group, in either order |
+| 52 | `{notifyheadvolumechange, notifylanded, notifyphysicsvolumechange}` | 12 | 5 | 2 | a group, in either order |
+
+**`ProbeMask`: what the state declares**
+
+| bit | name | rows | classes | packages | how |
+|---|---|---|---|---|---|
+| 7 | `untrigger` | 12 | 7 | 4 | implication |
+| 15 | `bump` | 2 | 1 | 1 | implication |
+| 37 | `playertick` | 3 | 3 | 2 | implication |
+| 9 | `{beginstate}` | 2 | 2 | 1 | a group, in either order |
+| 11 | `{beginstate}` | 4 | 4 | 3 | a group, in either order |
+| 12 | `{beginstate, timer}` | 2 | 2 | 2 | a group, in either order |
+| 18 | `{beginstate}` | 2 | 2 | 2 | a group, in either order |
+| 19 | `{attach, cantrigger, disabletrigger, enabletrigger, shouldretrigger}` | 1 | 1 | 1 | a group, in either order |
+| 25 | `{beginstate, endedrotation}` | 1 | 1 | 1 | a group, in either order |
+| 33 | `{beginstate, timer}` | 3 | 2 | 1 | a group, in either order |
+| 42 | `{beginstate, hearnoise}` | 2 | 2 | 2 | a group, in either order |
+| 51 | `{beginstate, endstate, enemynotvisible, notifyheadvolumechange, notifyhitwall, pickdestination, timer}` | 1 | 1 | 1 | a group, in either order |
+
+<!-- /generated:state-mask-labels -->
+
 ### The record closes from the prefix's end: front, array, group, and the fault behind the head-less 954
 
 `class-record-group-anchor.py` can only look for the array's head where the element walk ends *exactly* on the

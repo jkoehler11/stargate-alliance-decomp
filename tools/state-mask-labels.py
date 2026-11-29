@@ -31,7 +31,7 @@ state's own paper trail visible, because that side also carries what a state inh
 
     python3 tools/state-mask-labels.py --lines "$WORK/scripts-all" -o inventory --write-doc docs/NATIVE_VM.md
     python3 tools/state-mask-labels.py --report
-    python3 tools/state-mask-labels.py --check-doc docs/NATIVE_VM.md   # from the committed artifact
+    python3 tools/state-mask-labels.py --check-doc docs/NATIVE_VM.md   # reads the committed artifact, no dump
     python3 tools/state-mask-labels.py --check                          # synthetic, no dump, writes nothing
 
 Reads the class text and two committed artifacts (`state_code.csv`, `class_record_front_fields.csv`); no package
@@ -326,10 +326,11 @@ def report(rows_in, side):
     print("[%s side] %d bits named, %d groups" % (side, len(named), len(groups)))
     for r in named:
         print("  bit %2d  %-24s  rows %3d  classes %2d  packages %d  support %s"
-              % (r["bit"], r["name"], r["rows"], r["classes"], r["packages"], r["support"]))
+              % (int(r["bit"]), r["name"], int(r["rows"]), int(r["classes"]), int(r["packages"]),
+                 r["support"]))
     for r in groups:
         print("  bit %2d  {%s}  rows %3d -- the corpus cannot separate these"
-              % (r["bit"], ", ".join(r["competes"].split()), r["rows"]))
+              % (int(r["bit"]), ", ".join(r["competes"].split()), int(r["rows"])))
 
 
 def doc_block(rows_in):
@@ -375,6 +376,12 @@ def write_doc(path, block):
     _old, tail = rest.split(DOC_MARK[1], 1)
     open(path, "w", encoding="utf-8").write(head + block + tail)
     print("wrote %s" % path)
+
+
+def read_artifact(path=None):
+    """The committed artifact as rows -- what `--write-doc`/`--check-doc` render from, so a doc check needs no dump."""
+    with open(path or os.path.join(ROOT, "inventory", ARTIFACT), newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
 
 
 def check_doc(path, block):
@@ -431,14 +438,19 @@ def main():
     if args.check:
         self_check()
         return 0
+    if args.check_doc:
+        check_doc(args.check_doc, doc_block(read_artifact()))
+        return 0
     if args.report:
-        with open(os.path.join(ROOT, "inventory", ARTIFACT), newline="", encoding="utf-8") as fh:
-            rows = list(csv.DictReader(fh))
+        rows = read_artifact()
         for side in ("ignore", "probe"):
             report([r for r in rows if r["side"] == side], side)
         stat = [r for r in rows if r["rule"] == "summary"][0]
         print("\n%s of %s rows explained exactly; %s of %s names carry a bit"
               % (stat["exact"], stat["rows"], int(stat["names"]) - int(stat["unmapped"]), stat["names"]))
+        return 0
+    if args.write_doc and not args.lines:
+        write_doc(args.write_doc, doc_block(read_artifact()))
         return 0
     if not args.lines or not args.out:
         ap.error("--lines and -o are required to measure")

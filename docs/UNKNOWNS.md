@@ -3966,6 +3966,26 @@ this build is 130), which is the mask thread's next instrument and no longer thi
 `docs/NATIVE_VM.md`, *The closing group starts at the array's end on 1,181 of 1,181* and *`UWindowPulldownMenuItem`'s
 98-byte residue is the array's own first 98 bytes*; `inventory/class_record_front_fields.csv` (71 columns).
 
+**2026-11-29 (twenty-fifth): the `ignores` clause is the label table, and it names ten positions.** The question the
+previous three entries held open -- what the eight bytes at `+0x80`/`+0x88` are indexed by -- is answered without
+`FuncMap`: a state may write `ignores Trigger, Timer;`, and the compiler clears exactly those positions, so the shipped
+text's **230** clauses are labelled examples. `tools/state-mask-labels.py` joins each clause to its record through
+`inventory/state_code.csv` and `inventory/class_record_front_fields.csv` and solves the table by strict implication --
+every row that clears a bit has to name its label, the sets are pruned and the pass repeated to a fixed point -- over
+**98 unique (class, state) rows in 28 classes across 7 packages**. Ten positions are named: **6 `Trigger`,
+7 `UnTrigger`, 8 `Timer`, 12 `PhysicsVolumeChange`, 15 `Bump`, 40 `SeePlayer`, 41 `EnemyNotVisible`, 42 `HearNoise`,
+48 `NotifyBump`, 53 `NotifyHitWall`**, with carriers from 3 rows to 67 (`HearNoise`, 14 classes, 4 packages); the
+26 rows that clear 41 never name `SeePlayer`, which is what makes the rule a filter rather than a guess. Four
+name-sets never separate and are published as groups, not assigned: 9/10 `{HitWall, Falling}`, 30, 49/51 and 52
+`{NotifyHeadVolumeChange, NotifyLanded, NotifyPhysicsVolumeChange}`. The other mask confirms one independently --
+the same rule over `ProbeMask` against the functions a state declares names **bit 7 = `UnTrigger`** on 12 rows over
+7 classes in 4 packages, plus 15 `Bump` and 37 `PlayerTick` -- and 70 of the 98 rows are explained exactly while
+**28 of the 45** names the clauses use carry no position.
+**What would name the rest** is a state that ignores one member of a co-ignored pair (none ships) or the compiler's own
+table (`FuncMap`, version 160). **What U17 holds open now** is those 28 names and the positions no clause's carrier
+reaches; the mask's bytes themselves are fully accounted for. Numbers: `inventory/state_mask_labels.csv`,
+`docs/NATIVE_VM.md`, *The `ignores` clause is the mask's label table*.
+
 ## U18. What a `delegate` property's default value is — closed: it is `{object, name}`, and three of the 42 were a locator offset
 
 **Observed.** Three class-level values do not render, and they are one property in three classes:
