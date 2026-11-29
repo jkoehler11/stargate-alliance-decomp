@@ -58,13 +58,22 @@ share that prefix, so it cannot name a bit. `FuncMap` is not serialized below ve
 remaining route is the code that reads the field, not another ordering of the exports.
 
 The residue the short rows leave (1-3 bytes between the field list's end and the anchor's head) is measured as three
-readings: the record array's own head (a compact count plus at least nine bytes per element), a names array (a
-compact count plus one compact per element), and a run of whole compact values ending on the head. Each row records
+readings: the record array's own head (a compact count plus 9 to 13 bytes per element -- a reference of one to
+three bytes and eight bytes of body), a names array (a compact count plus one compact per element), and a run of
+whole compact values ending on the head. Each row records
 the bytes to the group's start and whether that reading can reach it, so the arm the previous run named -- an anchor
 one to three bytes late -- is decided arithmetically rather than by another guess.
 
 Reads the packages, the committed anchor artifact, `inventory/class_reach.csv` and the class text; no boot, no
 Ghidra round, no game data written.
+
+`--array-report` reads the record array from the field list's own end and then anchors the record's **closing
+group** on that array's end -- `class-defaults-recordend.py`'s free walk, which needs no boundary, so the question
+is where the group ends rather than whether a given byte is it. The group starts at the array's end on every one of
+the 1,181 walkable fronts and ends exactly on the located block start on 998; where the array ends *at* the
+locator's start the group begins there and ends on the payload's terminator, which is what those rows were missing.
+`grp_ctl1`/`grp_prev` are the null moved to the anchor: the same four fields aimed one byte later and one byte
+earlier, so `grp_ok` and `grp_to_block` cannot be an artefact of a permissive grammar.
 """
 import argparse
 import collections
@@ -87,6 +96,7 @@ def _load(name, filename):
 
 
 ctr = _load("ctr", "class-tail-run")   # `parse_group` is the closing group's grammar, imported not re-guessed
+rec = _load("crec", "class-defaults-recordend")   # `walk_group`: the same four fields with no required end
 
 ROOT = os.path.dirname(HERE)
 GAP_ARTIFACT = "class_record_gap_front.csv"
@@ -146,7 +156,9 @@ FIELDS_COLUMNS = ["package", "class", "payload", "prefix_end", "head", "front_le
                   "res_to_group", "res_array_end", "res_names_end", "res_end", "res_ctl_end",
                   "arr_start", "arr_count", "arr_ref_widths", "arr_ref_max", "arr_ref_ok", "arr_end",
                   "arr_to_block", "arr_group_ok",
-                  "ctl_shift", "ctl_shift_name", "ctl_head", "ctl_offsets", "flags_stamp"]
+                  "ctl_shift", "ctl_shift_name", "ctl_head", "ctl_offsets", "flags_stamp",
+                  "arr_payload", "grp_ok", "grp_end", "grp_to_block", "grp_to_payload", "grp_names",
+                  "grp_ref", "grp_ref_ok", "grp_ctl1", "grp_prev"]
 REACH_ARTIFACT = "class_reach.csv"
 ELEMENT_MIN = 9          # a record element at its narrowest: one compact reference and two dwords
 _CLASSES = {}
@@ -265,7 +277,9 @@ def array_at(buf, start, block, nexports, nimports, nnames):
     Returns the columns `arr_*`; an empty dict when the count itself does not read.
     """
     out = {"arr_start": start, "arr_count": "", "arr_ref_widths": "", "arr_ref_max": "", "arr_ref_ok": "",
-           "arr_end": "", "arr_to_block": "", "arr_group_ok": 0}
+           "arr_end": "", "arr_to_block": "", "arr_group_ok": 0, "arr_payload": "",
+           "grp_ok": 0, "grp_end": "", "grp_to_block": "", "grp_to_payload": "", "grp_names": "",
+           "grp_ref": "", "grp_ref_ok": 0, "grp_ctl1": 0, "grp_prev": 0}
     if not 0 <= start < len(buf):
         return out
     try:
@@ -299,8 +313,23 @@ def array_at(buf, start, block, nexports, nimports, nnames):
         return out
     out["arr_end"] = o
     out["arr_to_block"] = block - o
+    out["arr_payload"] = len(buf) - o
     got = ctr.parse_group(buf, o, block, nnames)
     out["arr_group_ok"] = 1 if got else 0
+    # the closing group starts at the array's end: `parse_group` needs a known boundary, `walk_group` does not
+    free = rec.walk_group(buf, o, len(buf), nnames)
+    if free:
+        out["grp_ok"] = 1
+        out["grp_end"] = free["end"]
+        out["grp_to_block"] = block - free["end"]
+        out["grp_to_payload"] = len(buf) - free["end"]
+        out["grp_names"] = free["names"]["count"]
+        out["grp_ref"] = free["ref"]
+        out["grp_ref_ok"] = 1 if -nimports <= free["ref"] < 0 else 0
+    # the null shifts the anchor, not the grammar: one byte later and one byte earlier, same four fields
+    for key, pos in (("grp_ctl1", o + 1), ("grp_prev", o - 1)):
+        other = rec.walk_group(buf, pos, len(buf), nnames) if 0 <= pos < len(buf) else None
+        out[key] = 1 if other and other["end"] == block else 0
     return out
 
 
@@ -637,7 +666,9 @@ def fields_package(pkgname, rows, dump, out, tree=None):
                "line_src": "", "residue_len": "", "residue_hex": "", "head_byte": "",
                "ctl_shift": 0, "ctl_shift_name": 0, "ctl_head": 0, "ctl_offsets": 0,
                "arr_start": "", "arr_count": "", "arr_ref_widths": "", "arr_ref_max": "", "arr_ref_ok": "",
-               "arr_end": "", "arr_to_block": "", "arr_group_ok": ""}
+               "arr_end": "", "arr_to_block": "", "arr_group_ok": "",
+               "arr_payload": "", "grp_ok": 0, "grp_end": "", "grp_to_block": "", "grp_to_payload": "",
+               "grp_names": "", "grp_ref": "", "grp_ref_ok": 0, "grp_ctl1": 0, "grp_prev": 0}
         out.append(row)
         exp = classes.get(r["class"])
         if exp is None:
@@ -912,14 +943,43 @@ def report_array(rows):
     print("  widest reference per row: %s" % ", ".join(
         "%s byte(s) on %d" % (k, v) for k, v in sorted(widths.items()) if k))
     print("  no walk (the front overruns): %d" % sum(1 for r in rows if r.get("arr_count", "") == ""))
+    # the closing group, anchored at the array's end rather than at the locator's start
+    walk = [r for r in got if r.get("arr_ref_ok") == "1" and r.get("arr_end", "") != ""]
+    grp = [r for r in walk if str(r.get("grp_ok")) == "1"]
+    refok = [r for r in grp if str(r.get("grp_ref_ok")) == "1"]
+    print("a four-field group parses at the array's end on %d of %d (%.1f%%), carries a negative reference"
+          " inside the import table on %d, and ends exactly on the located block start on %d"
+          % (len(grp), len(walk), _pct(len(grp), len(walk)), len(refok),
+             sum(1 for r in grp if str(r.get("grp_to_block")) == "0")))
+    before = [r for r in walk if int(r["arr_to_block"]) > 0]
+    at = [r for r in walk if int(r["arr_to_block"]) == 0]
+    past = [r for r in walk if int(r["arr_to_block"]) < 0]
+    print("  the array ends before the block start on %d rows and the group closes those bytes on %d (%.1f%%)"
+          % (len(before), sum(1 for r in before if str(r.get("grp_to_block")) == "0"),
+             _pct(sum(1 for r in before if str(r.get("grp_to_block")) == "0"), len(before))))
+    print("  at it on %d rows: the group starts there and ends on the payload's terminator (one byte before the"
+          " end) on %d, so what those rows miss is the group, which the locator's start sits on"
+          % (len(at), sum(1 for r in at if str(r.get("grp_to_payload")) == "1")))
+    print("  past it on %d rows (%s): the group starts at the array's end and ends on the payload's terminator"
+          " on %d, so the located start is inside the array"
+          % (len(past), ", ".join("%s.%s by %s" % (r["package"], r["class"], -int(r["arr_to_block"]))
+                                  for r in past),
+             sum(1 for r in past if str(r.get("grp_to_payload")) == "1")))
+    print("  the null shifts the anchor, not the grammar: the same walk one byte later ends on the block start"
+          " on %d rows, one byte before it on %d (of %d)"
+          % (sum(1 for r in walk if str(r.get("grp_ctl1")) == "1"),
+             sum(1 for r in walk if str(r.get("grp_prev")) == "1"), len(walk)))
+    print("  group ends on the payload's terminator on %d rows overall" %
+          sum(1 for r in grp if str(r.get("grp_to_payload")) == "1"))
     print("  the %d short fronts: %d close, %d end at the block start, %d elsewhere" % (
         len(short), sum(1 for r in short if r.get("arr_group_ok") == "1"),
         sum(1 for r in short if r.get("arr_group_ok") != "1" and r.get("arr_to_block") in ("0", "1")),
         sum(1 for r in short if r.get("arr_group_ok") != "1" and r.get("arr_to_block") not in ("0", "1"))))
     for r in short:
-        print("    %-16s %-24s residue %-3s count %-4s refs %-10s to block %-4s group %s" % (
+        print("    %-16s %-24s residue %-3s count %-4s refs %-10s to block %-4s group %s end %s delta %s" % (
             r["package"], r["class"], r["residue_len"], r["arr_count"],
-            r["arr_ref_widths"][:10], r["arr_to_block"], r["arr_group_ok"]))
+            r["arr_ref_widths"][:10], r["arr_to_block"], r["arr_group_ok"], r.get("grp_end", ""),
+            r.get("grp_to_payload", "")))
 
 
 def self_check():
@@ -1044,12 +1104,33 @@ def self_check():
     # a group that does not end on the block is not a close
     got = array_at(one[:-1], 0, len(one) - 1, 4, 2, 8)
     assert got["arr_group_ok"] == 0, got
+    # the closing group starts at the array's end: a names array, a negative import reference, a name, an empty
+    # list; the free walk finds it without a boundary, the anchored parse agrees where the boundary is known
+    def free_group(ref=0x82):
+        return bytes([1]) + bytes([2]) + bytes([ref]) + bytes([0]) + bytes([0])
+    gap = bytes([1]) + bytes([1]) + bytes(8)              # one element: reference 1, two dwords
+    body = gap + free_group()
+    got = array_at(body, 0, len(body), 4, 2, 8)
+    assert (got["arr_count"], got["arr_end"], got["arr_payload"]) == (1, 10, 5), got
+    assert (got["grp_ok"], got["grp_end"], got["grp_to_block"], got["grp_to_payload"]) == (1, 15, 0, 0), got
+    assert (got["grp_names"], got["grp_ref"], got["grp_ref_ok"]) == (1, -2, 1), got
+    assert got["arr_group_ok"] == 1, got
+    assert (got["grp_ctl1"], got["grp_prev"]) == (0, 0), got      # the null moves the anchor, and finds nothing
+    # the locator starting *on* the group: the anchored parse refuses, the free walk still ends on the payload
+    got = array_at(body, 0, 10, 4, 2, 8)
+    assert (got["arr_group_ok"], got["grp_ok"], got["grp_to_block"]) == (0, 1, -5), got
+    # a group that runs to the payload's terminator, and a reference the import table cannot hold
+    got = array_at(body + b"\x00", 0, len(body) + 1, 4, 2, 8)
+    assert got["grp_to_payload"] == 1, got
+    got = array_at(gap + free_group(0x83), 0, len(gap) + 5, 4, 2, 8)
+    assert (got["grp_ok"], got["grp_ref_ok"]) == (1, 0), got
     print("self-check ok: front values, the declared-name reading, a two-byte value and two refusals;")
     print("               the writer-order walk closes on a synthetic front and refuses a short one;")
     print("               a residue is reported with its bytes, and `Line`/`TextPos` is checked against a text;")
     print("               the mask's bits name positions in the ancestor chain, and a residue read as an array")
     print("               head is refuted by its own count's span; a residue's compact run reports where it ends;")
-    print("               the array walk reads a one- and a two-byte count, a three-byte reference and refuses one")
+    print("               the array walk reads a one- and a two-byte count, a three-byte reference and refuses one,")
+    print("               and the closing group is found at the array's end with no boundary, with the null moved")
     return 0
 
 
