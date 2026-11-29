@@ -20039,6 +20039,25 @@ sequence.
       the fragment file is read. Files: `tools/l1-ready.py`, `tools/status.py`, `Makefile`,
       `docs/L1_READINESS.md`, `docs/STATUS.md`, `docs/ARTIFACTS.md`, `README.md`, `PLAN.md`.
 
+- [~] 3.6 the last body the class text does not declare, and a compiled body on screen: **11,686 -> 11,687 modelled /
+      11,687 byte-identical, the differ census 0 rows, the residue empty and the join 11,687 joined / 0 not** — one
+      whole-corpus run over 18 packages (`--tree $WORK/scripts-all`, 420 s) with the emitter given the recovery input.
+      Three items: (1) **the emitter takes `--recovered symbols/recovered_decls.csv`** — a class/function keyed declaration
+      appended to that class's text before the walk, so `BotScarab.DoBury` (whose `.uc` file stops before the function)
+      compiles from a declaration read out of its own bytecode, and the row carries `decl=recovered`; a plain run
+      reproduces the artifact, and a wrong declaration would show up as a differing body rather than as a silent skip.
+      (2) **`make l1-ready` runs the whole cascade** and writes `inventory/uscript_emit.csv`, `emit_differ.csv`,
+      `l1_ready.csv`, both page blocks (`docs/COMPILER_FRONTEND.md`, `docs/L1_READINESS.md`), `docs/STATUS.md`,
+      `docs/ARTIFACTS.md` and `artifact_hashes.csv` — the L1 page's head paragraph and its "what is not" prose rewritten
+      for the recovery, and the status row's two counts now equal. (3) **A compiled body reaches the screen**: `MainMenu.uc`
+      `"Build: "` → `"Xuild: "` compiles to a 50-byte body whose only difference is `1f 42` → `1f 58`, installs at
+      payload 81 → 81 (file 285,884, one byte on disk), and a boot of the dump with that package shows
+      `Xuild: Dec 15 2005 12:02:54` on the title with the guest executing (3 EIP samples, 0 in kernel) — the first time the
+      pixel evidence is a body this project compiled rather than a literal patched into shipped bytecode. Doc:
+      `docs/L1_READINESS.md`, section of the same name. Not in this PR: a compiled body at a **new** length (the loader's
+      comparison is still the frontier), and a control ISO boot re-run — the shipped `Build:` stamp it would compare
+      against is the 2026-11-24 measurement.
+
 - [~] 3.7 the label join reads the source's symbolic values: **836 of 844 arms placed** (from 794) and the
       unmatched **50 -> 8**, with **344** pairings that were an inferred position now a value match -- three
       increments on one thread, each measured on the corpus and held by `make ci`.

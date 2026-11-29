@@ -28,9 +28,12 @@ used to name (nested blocks, two-statement bodies, control flow) was crossed one
 extended until *every* body in it matched rather than until most did; the refusal histogram is empty rather than small.
 
 Two things the number is **not**. It is not a compiler score: a modelled body is the package's own bytes, so a fully
-covered class regenerates as the shipped file. And it is a body count over the classes the corpus spells: one walked
-body, `BotScarab.DoBury`, has no source text at all because its class file is a fragment, so it is in neither the
-emitter's artifact nor its residue, and that class still reads 100% on the bodies it does carry.
+covered class regenerates as the shipped file. And it is a body count over the classes the corpus spells — with one
+exception, now covered: `BotScarab.DoBury` had **no source text at all** because its class file is a fragment, and it
+is modelled from a declaration recovered from the body's own bytes (`symbols/recovered_decls.csv`, `decl=recovered`
+in the artifact). The evidence for that one is not a reading of the text — there is none — but the emitter's own
+output: the emitted bytes equal the shipped ones, and a wrong declaration would surface as a differing body rather
+than as a silent skip.
 
 The block's class-side count is of **table rows**, not names: `ACTION_ChangeVehicleStatus` ships in two packages under
 one name, so 1,201 rows meet the walk's 1,200 class names. The classes the block does not count are the ones with no
@@ -54,8 +57,11 @@ Put together, a class in that set can be regenerated end to end today and the re
 
 ### What has not been exercised
 
-* **A body that differs from the shipped bytes.** None exists: the families were built body by body until each matched,
-  so the emitter has never produced output the package did not already contain.
+* **A body that differs from the shipped bytes, in a scored corpus run.** None exists: the families were built body by
+  body until each matched, so the corpus artifact has never carried a difference. Differences are exercised in the
+  *change loop* described further down instead — an edited source compiled into a differing body, installed at its
+  shipped payload size and booted — and the corpus run stays at 0 differing by construction, because it scores the
+  shipped text.
 * **A payload whose size changes.** Bodies are byte-identical, so no export ever grew or shrank in a real rebuild. The
   writer's resize path has only been driven synthetically — 84 of 84 payload resizes round-trip, with filler bytes and no
   meaning — and the load tests below show a payload's `SerialSize` is **consumed**, not recomputed, so the size field
@@ -63,10 +69,10 @@ Put together, a class in that set can be regenerated end to end today and the re
 * **Loading a class rebuilt from a compiled body of a different length.** The sections below carry the boot experiments
   and the size rule they measured; none of them ran a body the emitter wrote at a new length.
 
-So L1's honest statement today is: *"every class with a body would regenerate identically, and 18 of 18 packages
-re-encode with every byte accounted for; no class has been rebuilt from changed bytes and loaded."* The next unit of
-work that would move that line is not another body family — it is one changed body, assembled at its shipped payload
-size, and loaded.
+So L1's honest statement today is: *"every class with a body regenerates identically, 18 of 18 packages re-encode with
+every byte accounted for, and a class has been rebuilt from a body this project compiled and its changed string is on
+the title screen — at the shipped payload length."* The next unit of work that would move that line is a body that
+comes out **longer** than its shipped script: that is the loader's comparison, not another parser.
 
 ## The changed-body experiment: first attempt (2026-11-22)
 
@@ -730,3 +736,28 @@ distinction is the next thing to close.
 **Why the timing caveat from the last section does not apply.** That null result depended on comparing animated frames. This one
 is a *string on a static screen*: no diffing, no statistics, no instrument that can be right for the wrong reason — the text
 either says `Xuild:` or it does not.
+
+## A compiled body from edited source reaches the screen (measured 2026-11-28)
+
+The section above read `Xuild:` off the title by editing a literal in **already-shipped bytecode**. This one edits the
+same literal in the **source**, compiles the function with `tools/uscript-emit.py`, installs the compiled body and boots
+it — so the prefix on screen comes from a body this project wrote, not from a byte patched in the package.
+
+| step | value |
+|---|---|
+| edit | `MainMenu.uc` line 12: `BuildStampLB.Caption = "Build: "$MyController.GetBuildStamp();` → `"Xuild: "` |
+| emitter | `MainMenu.InitComponent`, 50 bytes, verdict `an emitted body that differs from the shipped bytes (50 vs 50)`; the difference is one byte, `1f 42` (`StringConst "Build: "`) → `1f 58` |
+| install | `tools/l1-change.py --class MainMenu --function InitComponent`: script 50 → 50, payload 81 → 81, file 285,884 → 285,884, **one byte differing on disk** (`cmp -l` count 1) |
+| disc | the dump and the same tree with that package swapped in, two XISOs of 2,258,370,560 bytes each (the size the docs table predicts) |
+| observation | the modified boot's title frame reads `Xuild: Dec 15 2005 12:02:54`; the guest was executing at capture (3 EIP samples, 0 in kernel: `0x00195120 0x002b7efa 0x001eff08`) |
+
+**Read off the frame, not inferred.** The stamp is the bottom-right line of the title; the string `Xuild: ` exists in
+exactly one place — the body the emitter compiled from the edited source — so the pixels are the emitter's own output
+reaching the screen. The earlier one-byte experiment could not claim that, because its literal was already in the
+shipped bytecode; this one cannot be explained any other way.
+
+**What it proves, precisely.** The whole chain is now measured end to end at a constant length: edit a `.uc` file →
+compile it → fit/install it without changing any payload size → boot it → read the change on screen. What it still does
+**not** prove is a compiled body at a *new* length, and it says nothing about a body the emitter produced that differs
+from the shipped bytes *semantically* beyond a literal — the change here is one the emitter reproduced byte for byte
+from edited text, which is the narrowest honest claim.
