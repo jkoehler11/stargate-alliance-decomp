@@ -1,9 +1,8 @@
 # The UT2004 stock compiler: the staged `Stargateeffects` run
 
-Status: partial, measured 2026-11-29. This page records the extracted
-`Stargateeffects` source against two stock UE2.5 compilers. It is **not** a clean
-L1: the 3374 run parses all 77 classes and compiles 34 before the first type
-error.
+Status: partial, measured 2026-11-29. The original source stops at class 35; a
+one-line compile-ahead probe shows the other 42 classes are clean. This is **not**
+a clean L1: the 3374 compiler cannot compile the 2005 `name(string)` conversion.
 
 ## What was run
 
@@ -21,7 +20,8 @@ error.
   `InterfaceContent`, `GameSounds`, `AnnouncerAssault`) are present.
 - Method: stage the source under `<root>/Stargateeffects/Classes`, then run
   `UCC make -log` and count `Parsing`/`Compiling` occurrences. Nothing is written
-  outside `$WORK`.
+  outside `$WORK`. `UCC` writes progress with `\r`, so the counts are
+  `grep -o 'Parsing ' "$log" | wc -l`, not `grep -c`.
 
 ## Result A: UE2 Runtime 2226
 
@@ -84,31 +84,56 @@ BeamEmitter(Emitters[0]).BeamEndPoints[i].ActorTag = name(Tag$i);
 ```
 
 `ActorTag` is a `Name` property in the 3374 `BeamEmitter`; the 3374 compiler
-resolves `name(Tag$i)` to a **string**, not a name. That is a **compiler/API
-difference from the 2005 build**, not a missing file or a syntax error. The
-backup `UnrealGame.u` was restored and the staged `UnrealGame/Classes` was
-removed after the run; no generated package is kept. This staging trick is a way
-to feed the source to the compiler, not a claim that the classes belong to
-`UnrealGame`.
+resolves `name(Tag$i)` to a **string**, not a name. A capitalised `Name(Tag$i)`
+variant does not parse either (0 parsed, 0 compiled), so this is not a
+case-sensitivity issue. It is a compiler/API difference from the 2005 build.
+
+## Result C: the compile-ahead probe
+
+To find out whether `GravCranePowerEmitter` is the only source-level gap, the
+staged copy of that one line was replaced by a name literal:
+
+```unrealscript
+BeamEmitter(Emitters[0]).BeamEndPoints[i].ActorTag = 'GravCrane';
+```
+
+This is a **probe**, not a source fix: it drops the dynamic tag. With that one
+line in place, the same 3374 run reports:
+
+| measure | value |
+|---|---:|
+| classes parsed | 77 |
+| classes compiled | 77 |
+| classes with defaults imported | 77 |
+| `.uc(...) : Error` lines | 0 |
+
+The process still exits 1, but not on `Stargateeffects`: after importing the 77
+defaults, the stock set reaches `XGame_rc`/`XEffects`, which fail against the
+staged `UnrealGame` package (the staging replaced the stock class table). No
+`Stargateeffects` source error appears after the `name()` line. The backup
+`UnrealGame.u` was restored and the staged `UnrealGame/Classes` was removed after
+the run; no generated package is kept.
 
 ## What this settles
 
-- The extracted text is parseable by a real UE2.5 compiler. The 3374 compiler
-  parses **all 77** classes and compiles **34** before the first type error; the
-  126 runtime compiles 30 before its `Opacity` gap.
-- The content tree is no longer the blocker. The 3339 server + 3374 patch supplies
-  the stock content packages; the remaining failures are compiler/API
-  differences in the source.
-- The first 3374 error is a concrete type-conversion case: `name(Tag$i)` is a
-  `string` to the 3374 compiler and a `Name` to the 2005 compiler. That is a
-  front-end rule to encode, not a reason to change the source.
+- The extracted `Stargateeffects` source is **otherwise clean** under the 3374
+  compiler: 77 parsed, 77 compiled, 77 defaults imported once the one
+  `name(Tag$i)` line is replaced. The first error in the unmodified run is the
+  only source-level 3374 gap in this package.
+- The 3374 compiler has **no string-to-`Name` conversion** that matches the 2005
+  `name(string)` expression; the 2005 source uses it once. The front end must
+  model the conversion; a source port needs a shim or a source patch. Do not
+  rename or case-fold the call — the capitalised form does not parse either.
 - The compiler gate is unchanged. Neither run asks a compiler to read the 130/4
   packages, and neither emits a 130/4 package. This is an L1/type smoke test, not
   a rebuild.
+- The `UnrealGame/Classes` staging trick is a way to reach the parser. It is not a
+  claim that the classes belong to `UnrealGame`, and the resulting package is not
+  a usable `Stargateeffects.u`.
 
 ## Not measured
 
-- The error classes after `GravCranePowerEmitter`.
-- Whether the 3374 compiler can be made to compile a package with a name other
-  than a stock `EditPackages` entry without the `UnrealGame` staging trick.
+- A semantic replacement for `name(string)` that preserves the dynamic tag.
+- A package-selection route that compiles `Stargateeffects` under its own name
+  without the `UnrealGame/Classes` staging trick.
 - Any 130/4 bytecode match. The run cannot produce one.
