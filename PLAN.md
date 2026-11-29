@@ -20423,3 +20423,32 @@ sequence.
 - **Not in this PR:** the array head `0x3d160` writes as a scaled dword against the anchor's one-byte compact count
   (named in U17 as the residue's settling instrument), and the population instrument that would name a mask bit.
 
+### Execution notes (2026-11-29, the residue is the array's own head, and one mask bit has a declaration)
+
+- **Task.** U17's twenty-second entry left two instruments: the record array's head re-derived from its writer, and
+  the mask's population. Both were measured in one bundle, in the same tool that owns each artifact.
+- **The count is a compact index and the element is 9 to 13 bytes.** `FUN_0003d900` and `FUN_0003d160` write their
+  `Num` through `FUN_000637e0` -- six bits and a `0x40` continuation in the first byte, seven bits and `0x80` after,
+  the raw dword only when both archive flags at `+0x10`/`+0x14` are clear, and a `L"Mismatch: %08X %08X"` assert on
+  load -- so `push count*4` at `0x3d177` is the memory reservation, and a count of 143 needs two bytes on disk.
+  Measured over the corpus: the widest reference is 2 bytes on 1,026 fronts and 3 on 117 (1 on 38).
+- **Walked from the field list's end, the record closes on 998 of 1,185 fronts** (the array plus the closing group
+  ending exactly on the block start), and on **14 of the 25** short ones. The anchor's head sits inside the count or
+  the first reference on **24 of 25** short rows; the four one-byte residues are exactly the four two-byte counts
+  (143, 145, 161, 128). Eight more end at or one byte before the located block start, so the group is what is
+  absent there; `HerdAnimal`, `UWindowPulldownMenuItem` and `LinkedGateEventHorizon` are the three outliers.
+- **The mask: one of fourteen positions separates.** `tools/state-mask-population.py` cross-tabulates each bit's
+  newly-setting population with the declarations it carries: bits 18/32/35 share one population (six physics
+  volumes, all declaring the `State` `AssociatedTouch`), **bit 46 = `IsLinkedToActor`** is a population of its own
+  (4 of 4 new, 11 of 760 other), and no other bit is covered by a single declaration (bit 6 `Trigger` 9 of 15).
+- Control: the front artifact's 53 committed columns reproduce byte for byte (0 differences over 1,185 rows);
+  `--check` in both tools drives the new cases (a two-byte count, a three-byte reference, a reference outside the
+  tables; a separated bit, an unseparated one, a missing ancestor).
+- Tool (`tools/class-record-front.py`: `array_at`, the `arr_*` columns, `--array-report`;
+  `tools/state-mask-population.py`: `masks`, `classes`, `parent_mask`, `chain_declarations`, `population`) +
+  `inventory/class_record_front_fields.csv` (1,185 rows, 61 columns) + `inventory/state_mask_population.csv`
+  (95 rows) + `docs/NATIVE_VM.md` (two sections, one paragraph corrected in place) + `docs/UNKNOWNS.md` U17 +
+  `make state-mask-population` + this note. Reads the packages, two committed tables and the image's own bodies; no
+  boot, no Ghidra round.
+- **Not in this PR:** `UWindowPulldownMenuItem`'s 98-byte residue, and the label table that would finish naming a
+  mask bit (`UState`'s `FuncMap` arrives at version 160).
