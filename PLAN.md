@@ -20631,3 +20631,25 @@ sequence.
 - **Not in this PR:** the 19 names whose candidate position another name holds (they need a state that ignores one
   member of a co-pair), the 9 that share no bit (their carriers' clauses differ on every bit), and the switch reader's
   108 unseen blocks.
+
+### Execution notes (2026-11-29, the header run is on every Function export: the operator front and the ignores list)
+
+- **The 112 operator payloads decode, and the run is on all 12,472 exports.** They are the operator declarations, and
+  their front is the same six values in the same order with one difference: the sixth is the operator's own **symbol**
+  in the name table (`-`, `*`, `Dot`, `+=`, ...), not the export's name -- which appears nowhere in the payload -- so
+  the name test in `locate()` was the whole of the refusal. Their bodies end on `04 0b 47` or on a bare `0b 47` with
+  the 7-byte tail behind it (native token, precedence, flags), and the flags carry `Operator|PreOperator`. The new
+  `operator_run()` reads them without the name test: **112 of 112** decode, `front5` names a symbol on all 112, and
+  the run now covers **12,472 of 12,472** `Function` exports with `w0` zero on every one.
+- **The 106 rows that named no declaration are 105 `ignores` entries plus one.** A class's `ignores A, B;` list makes
+  the compiler write a stub `Function` for each ignored event, and the run's line word is the line of the **name
+  inside that list** on **105 of 105** (a new `decl_kind`, `ignores`). The last row, `BotScarab.DoBury`, is absent
+  from its class's text altogether (`w1` 7, no mention anywhere), and that same class is in the 113-row residue.
+- **The 113 line rows are not a counting rule.** Two rivals are measured negatives with their controls: block
+  comments (38 of the 113 carry one before the offset, but 4,909 exact rows do too) and `#`/`#exec` directives (1
+  against 1,263), and the shift changes sign inside a single class (`TransientAmbientCreature` +1..+4 then -1..-2),
+  which rules out a constant per-class offset as well. It stays a text-revision residue in 20 classes, and the next
+  instrument is a diff of those classes' texts against their payloads' first token, not a fourth counting rule.
+- Files: `tools/header-run.py` (`operator_run`, the `ignores` declaration kind, the `front5` column, two new
+  `--check` assertions), `inventory/header_run.csv`, `docs/BYTECODE.md` (regenerated block and prose), this note.
+  Not in this PR: the 113-row text diff itself and `BotScarab.DoBury`'s missing declaration.

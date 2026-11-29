@@ -27,14 +27,25 @@ exports):
   class), and 405 of the 481 restored rows are then exact. The 113 that still disagree sit in 20 classes and are a
   different fact: on **all 113** the offset does not land in the declaration's line either (`w2_in_line` 0), so the
   text this tool reads and the text the compiler read differ *before* the function, not in how lines are counted.
+  Two rival counting rules are now measured negatives with their controls: block comments (38 of the 113 carry one
+  before the offset, but **4,909** exact rows do too) and `#`/`#exec` directives (1 of the 113, against **1,263**
+  exact rows), so neither is what the compiler counted differently. The shift also changes sign inside a single
+  class (`TransientAmbientCreature` runs +1..+4 and then -1..-2), which rules out a constant per-class offset.
 * `w3` is the script's size **in memory**, with every compact index operand widened to four bytes -- the field
   `--sizefield` measures exactly (11,687 of 11,687); this tool prints the same word as a control, not as a new claim.
+* **All 12,472 `Function` exports carry the run, the 112 operator declarations included.** Their front decodes at
+  the same offset (eight bytes) and in the same shape, but its sixth value is the operator's own **symbol** in the
+  name table (`-`, `*`, `+=`, ...) rather than the export's name, and the export's name index appears nowhere in the
+  payload -- which is the whole of what made `locate()` answer `unaligned` for them. Their body ends on a two-byte
+  `0b 47` where a scripted body carries `04 0b 47`, so the run is read here without the name test and the script's
+  end is taken from that marker. `front5` records the symbol the sixth value names.
 
-The declaration each row is measured against comes from the tree's own pattern first (`strict`), then from two looser
-shapes the tree's pattern cannot spell: a `delegate` declaration and a `function` whose modifiers sit between `native(`
-and the keyword (`native(225) static final function float VSize(...)`). `decl_kind` records which shape found it, so
-the 203 rows that read "no declaration" before this read are **80 delegate + 17 hidden-modifier + 106 truly absent**
-rather than one undifferentiated residue.
+The declaration each row is measured against comes from the tree's own pattern first (`strict`), then from three
+looser shapes the tree's pattern cannot spell: a `delegate` declaration, a `function` whose modifiers sit between
+`native(` and the keyword (`native(225) static final function float VSize(...)`), and an entry in a class's
+`ignores ...;` list. `decl_kind` records which shape found it: **105** of the 106 rows that read "no declaration" are
+`ignores` entries (the compiler writes a stub `Function` per ignored event, and its line word points at the name
+inside the list on **105 of 105**), and the last one, `BotScarab.DoBury`, is absent from its class's text altogether.
 
 `--check` needs no dump: every row's status is counted per package and compared with `inventory/matching_baseline.csv`'s
 `scripted` / `scriptless` / `operator` columns, which is the same corpus counted by a different generator.
@@ -53,8 +64,13 @@ DOC_START = "<!-- generated:header-run -->"
 DOC_END = "<!-- /generated:header-run -->"
 BASELINE = os.path.join("inventory", "matching_baseline.csv")
 
+# `Operator | PreOperator` in the `FunctionFlags` dword a payload's tail ends on: an operator declaration's front
+# cannot be aligned by its name (see `operator_run`), so the flags are the only thing that identifies it.
+FLAGS_OPERATOR = 0x1000 | 0x2000
+
 ROW = ["package", "class", "function", "status", "w0", "w1", "w2", "w3", "script_bytes",
-       "decls", "decl_kind", "decl_line", "decl_off", "line_at_w2", "shift", "w2_in_line", "blanks"]
+       "decls", "decl_kind", "decl_line", "decl_off", "line_at_w2", "shift", "w2_in_line", "blanks",
+       "front5"]
 
 # `_SRC_FUNC` is `uscript-dis.py`'s own declaration pattern; the position of a declaration is the property this tool
 # measures, so it reads the same pattern the rest of the project keys declarations with rather than a second copy.
@@ -63,9 +79,23 @@ UD = None
 # The tree's pattern lists its modifiers in one order on one line, so two real spellings are invisible to it. The
 # header's question is where a declaration sits, not how the rest of the tree keys one, so a strict miss falls back
 # to these shapes and the row records which one found it. The strict census is unchanged by this, which is why the
-# fallback is local to this tool instead of an edit to the shared pattern.
+# fallback is local to this tool instead of an edit to the shared pattern. `IGNORES` is a third shape: a class's
+# `ignores A, B, C;` list names events it overrides with a stub, and the compiler writes a `Function` export for
+# each -- its line word points at the name inside that list (measured 105 of 105).
 LOOSE = (("delegate", r"\bdelegate\b[^\n;{}]*?\b%s\s*\("),
          ("loose", r"\bfunction\b[^\n;{}]*?\b%s\s*\("))
+IGNORES = r"\bignores\b[^;]*?\b%s\b[^;]*;"
+
+
+class Hit:
+    """A declaration found without a match of its own: an `ignores` list names its event by bare identifier, so
+    the only position it can report is the identifier's."""
+
+    def __init__(self, start):
+        self._start = start
+
+    def start(self):
+        return self._start
 
 
 def ud():
@@ -139,7 +169,8 @@ STATUS = {"ok": "scripted", "scriptless": "scriptless", "unaligned": "operator",
 
 
 def declarations(text, fname):
-    """(hits, kind): the declaration matches and which shape found them -- `strict`, `delegate`, `loose`, `none`."""
+    """(hits, kind): the declaration matches and which shape found them -- `strict`, `delegate`, `loose`,
+    `ignores`, `none`."""
     hits = [m for m in ud()._SRC_FUNC.finditer(text) if m.group(2).lower() == fname.lower()]
     if hits:
         return hits, "strict"
@@ -147,7 +178,53 @@ def declarations(text, fname):
         hits = list(re.finditer(pattern % re.escape(fname), text, re.I))
         if hits:
             return hits, kind
+    hits = []
+    for m in re.finditer(IGNORES % re.escape(fname), text, re.I):
+        span = text[m.start():m.end()].lower()
+        at = span.find(fname.lower())
+        if at >= 0:
+            hits.append(Hit(m.start() + at))
+    if hits:
+        return hits, "ignores"
     return [], "none"
+
+
+def operator_run(pay):
+    """`(w0..w3, start, end, front5)` for an operator payload `locate()` refuses, or `None`.
+
+    An operator declaration's payload decodes its front at the same eight bytes and in the same shape as every other
+    `Function`, but the sixth value is the operator's **symbol** in the name table (not the export's name), so the
+    name test is the only thing that fails. Its body ends on a two-byte `0b 47` where a scripted body carries a third
+    byte (`04`) in front of it, and the 7-byte tail behind that still holds the native token, the precedence and the
+    flags -- the flags are what say this is an operator and not a desynced front.
+    """
+    import struct                                                 # noqa: PLC0415 - stdlib, kept local to the matcher
+    n = len(pay)
+    if n < 6 + 16 + 7:
+        return None
+    flags = struct.unpack_from("<I", pay, n - 4)[0]
+    if not flags & FLAGS_OPERATOR:
+        return None
+    front, off = [], 0
+    for _ in range(6):
+        try:
+            v, off = ud().read_index(pay, off)
+        except IndexError:
+            return None
+        front.append(v)
+    if not 6 <= off <= 12:
+        return None                                   # the six-value front's width: 8 on 12,360 rows, 9 where the
+                                                      # sixth value is a two-byte compact (`Dot`, `Cross`, ...)
+    if pay[n - 10:n - 7] == ud().EPILOGUE:
+        end = n - 7
+    elif pay[n - 9:n - 7] == b"\x0b\x47":
+        end = n - 9
+    else:
+        return None
+    start = off + 16
+    if start >= end:
+        return None
+    return struct.unpack_from("<4I", pay, off), start, end, front[5]
 
 
 def census(path):
@@ -172,7 +249,13 @@ def census(path):
             row = {"package": pname, "class": cname, "function": fname,
                    "status": STATUS.get(status, status), "script_bytes": end - start}
             pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
-            if name_end and name_end + 16 <= len(pay) and status in ("ok", "scriptless"):
+            op = operator_run(pay) if status == "unaligned" else None
+            if op:
+                w, start, end, front5 = op
+                row["status"] = "operator"
+                row["script_bytes"] = end - start
+                row["front5"] = pkg.name(front5) if 0 < front5 < len(pkg.names) else ""
+            elif name_end and name_end + 16 <= len(pay) and status in ("ok", "scriptless"):
                 w = struct.unpack_from("<4I", pay, name_end)
             else:
                 w = (None, None, None, None)
@@ -215,6 +298,8 @@ def totals(rows):
             c["kind:" + kind] += 1
             c["decls_known"] += 1 if kind != "none" else 0
             c["decls_one"] += 1 if str(r.get("decls")) == "1" else 0
+            if kind == "ignores":
+                c["ignores_exact"] += 1 if str(r.get("shift")) == "0" else 0
             c["no_decl"] += 1 if kind == "none" else 0
             c["blank_rows"] += 1 if str(r.get("blanks") or "0") != "0" else 0
             if str(r.get("blanks") or "0") != "0":
@@ -231,6 +316,10 @@ def totals(rows):
         if r.get("w3") not in ("", None) and r.get("script_bytes") not in ("", None):
             c["w3_ge"] += 1 if int(r["w3"]) >= int(r["script_bytes"]) else 0
             c["w3_eq"] += 1 if int(r["w3"]) == int(r["script_bytes"]) else 0
+        if r["status"] == "operator":
+            c["op_run"] += 1 if r.get("w3") not in ("", None) else 0
+            c["op_symbol"] += 1 if r.get("front5") else 0
+            c["op_extra"] += 1 if r.get("front5") and r["front5"] != r["function"] else 0
     c["blank_classes"] = len(blank_keys)
     return c
 
@@ -267,13 +356,13 @@ def block(rows):
     a("| measure | answer |")
     a("|---|---|")
     a("| `Function` payloads carrying the run | **%d** of %d exports (%d scripted, %d scriptless; the %d operator "
-      "declarations write their three names in front of the header, which is why `locate()` refuses them) |"
+      "declarations carry it too, read without the name test) |"
       % (n, c["rows"], c["status:scripted"], c["status:scriptless"], c["status:operator"]))
     a("| `w0` == 0 | **%d of %d** -- the dword behind `Ar.Ver() >= 0x77`, live at version 130 and always zero |"
       % (c["w0_zero"], n))
     a("| `w3` >= the stored script | **%d of %d**; equal on %d, larger wherever the script carries a compact index "
       "operand (`w3` is the in-memory size `--sizefield` measures) |"
-      % (c["w3_ge"], c["status:scripted"] + c["status:scriptless"], c["w3_eq"]))
+      % (c["w3_ge"], c["run"], c["w3_eq"]))
     if c["shift_known"]:
         a("| `w1`/`w2` are a (line, offset) pair | the line `w2` falls on is `w1` on **%d** of %d, within two lines "
           "on **%d**; %d above and %d below |"
@@ -282,9 +371,15 @@ def block(rows):
           "swallows, and the restored count is exact on **%d** of them |"
           % (c["blank_rows"], c["blank_classes"], c["blank_exact"]))
     a("| declaration found in the shipped text | **%d** of %d scripted rows (%d strict, %d `delegate`, %d with the "
-      "modifiers the pattern hides, %d by none); %d name it more than once |"
+      "modifiers the pattern hides, %d an `ignores` entry, %d by none); %d name it more than once |"
       % (c["decls_known"], c["status:scripted"], c["kind:strict"], c["kind:delegate"], c["kind:loose"],
-         c["kind:none"], c["decls_known"] - c["decls_one"]))
+         c["kind:ignores"], c["kind:none"], c["decls_known"] - c["decls_one"]))
+    a("| the `ignores` rows are the compiler's stub list | **%d** `Function` exports answer to an `ignores ...;` "
+      "entry, and on **%d** of them the run's line word is the line of the **name inside that list** |"
+      % (c["kind:ignores"], c["ignores_exact"]))
+    a("| the operator payloads' front | **%d** of %d operator payloads decode the same six-value front; the sixth "
+      "value names an operator symbol (`front5`) on **%d** and the export's own name on %d |"
+      % (c["op_run"], c["status:operator"], c["op_symbol"], c["op_run"] - c["op_symbol"]))
     return "\n".join(lines)
 
 
@@ -346,24 +441,45 @@ def check():
     if c["w0_zero"] != c["run"]:
         print("FAIL header-run: %d of %d rows carry a non-zero w0" % (c["run"] - c["w0_zero"], c["run"]))
         fails += 1
-    if c["kind:strict"] + c["kind:delegate"] + c["kind:loose"] + c["kind:none"] != c["status:scripted"]:
+    if c["kind:strict"] + c["kind:delegate"] + c["kind:loose"] + c["kind:ignores"] + c["kind:none"] \
+            != c["status:scripted"]:
         print("FAIL header-run: the declaration kinds do not add up to the scripted rows")
         fails += 1
+    if c["op_run"] != c["status:operator"]:
+        print("FAIL header-run: %d of %d operator rows carry no run (%s)"
+              % (c["status:operator"] - c["op_run"], c["status:operator"],
+                 ", ".join("%s.%s" % (r["class"], r["function"]) for r in rows
+                           if r["status"] == "operator" and r.get("w3") in ("", None))[:400]))
+        fails += 1
+    for r in rows:
+        if r["status"] == "operator" and r.get("front5") in ("", None):
+            print("FAIL header-run: operator row %s.%s names no symbol (%s)"
+                  % (r["class"], r["function"], r["status"]))
+            fails += 1
+            break
+    if c["kind:ignores"] and c["ignores_exact"] != c["kind:ignores"]:
+        print("FAIL header-run: %d of %d ignores rows do not land on the name inside the list"
+              % (c["kind:ignores"] - c["ignores_exact"], c["kind:ignores"]))
+        fails += 1
     if not fails:
-        print("ok   header-run: %d rows, %d carry the run, w0 zero on all, per-package counts equal to "
-              "matching_baseline.csv" % (c["rows"], c["run"]))
+        print("ok   header-run: %d rows, %d carry the run (operator included), w0 zero on all, per-package counts "
+              "equal to matching_baseline.csv" % (c["rows"], c["run"]))
     return 1 if fails else 0
 
 
 def report(rows):
     c = totals(rows)
-    print("header-run: %d Function exports, %d carry the 16-byte run (%d scripted, %d scriptless); %d operator "
-          "declarations are refused by the locator" % (c["rows"], c["run"], c["status:scripted"],
-                                                       c["status:scriptless"], c["status:operator"]))
+    print("header-run: %d Function exports, %d carry the 16-byte run (%d scripted, %d scriptless, %d operator); "
+          "%d ignored events answer to an ignores list, %d rows name no declaration at all"
+          % (c["rows"], c["run"], c["status:scripted"], c["status:scriptless"], c["status:operator"],
+             c["kind:ignores"], c["kind:none"]))
     print("  w0 == 0: %d of %d" % (c["w0_zero"], c["run"]))
     print("  w3 >= the stored script: %d, equal on %d" % (c["w3_ge"], c["w3_eq"]))
-    print("  declarations: %d strict, %d delegate, %d loose, %d none of %d scripted"
-          % (c["kind:strict"], c["kind:delegate"], c["kind:loose"], c["kind:none"], c["status:scripted"]))
+    print("  declarations: %d strict, %d delegate, %d loose, %d ignores, %d none of %d scripted"
+          % (c["kind:strict"], c["kind:delegate"], c["kind:loose"], c["kind:ignores"], c["kind:none"],
+             c["status:scripted"]))
+    print("  operator payloads: %d of %d decoded without the name test, %d name a symbol in front5"
+          % (c["op_run"], c["status:operator"], c["op_symbol"]))
     if c["shift_known"]:
         print("  line(w2) - w1: exact %d, within two lines %d, above %d, below %d, of %d"
               % (c["shift_zero"], c["shift_two"], c["shift_pos"], c["shift_neg"], c["shift_known"]))
