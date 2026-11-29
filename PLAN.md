@@ -21027,7 +21027,7 @@ settle it.
       own class `ConfigName` (`[class+0x4b4]`); its upward recursion passes arg3 = 0, so one file per object.
       `tools/tweak-cache-slots.py` + `inventory/tweak_cache_slots.csv` record the cache's 21-slot interface
       (8 reach the file reader, 5 have a direct caller). What is left is whether any caller supplies arg3.
-- [~] 4.8x **engine-lineage second tree**; the eleven packages with no stock twin are measured in the next note.
+- [x] 4.8x **engine-lineage second tree**; the eleven packages with no stock twin are measured in the next note.
 
 Files: `tools/tweak-census.py`, `docs/systems/TUNING.md`, `docs/EXTERNAL_REDIAL.md`, `inventory/tweak_sections.csv`,
 `inventory/tweak_keys.csv`, `inventory/tweak_summary.csv`, `Makefile`, `PLAN.md`.
@@ -21151,7 +21151,7 @@ only oracle, and the 126/0 engine-lineage tree cannot give them a stock twin. Th
 
 Files: `docs/systems/FORK_SURFACE.md`, `PLAN.md`. No game data, no package, no generated artifact.
 
-### Execution notes (2026-11-29, the 126/0 lineage: 606 texts, 111 drift rows, and only 39 clean fork rows)
+### Execution notes (2026-11-29, the first 126/0 pass (superseded): 606 texts, 111 drift rows, 39 fork rows)
 
 **What was measured.** The UE2 Runtime 2226 tree (126 / licensee 0) ships `TextBuffer` text: `stock-decl-diff.py` parses
 **606 classes**, all with the text index at 9; the six packages counted carry 633 `TextBuffer` exports (Core 7, Engine
@@ -21170,15 +21170,46 @@ count; 71 of those have a 126 twin, leaving **1,563** with no stock twin of any 
 
 **Limits.** The 126 `Gameplay` package is spelled `Gameplay`; the current join is case-sensitive. A scratch
 case-fold joins it but makes **70** of its classes `no-text` (compared falls to 615), so the Gameplay half is not in
-the numbers above. The committed `stock_decl_*` artifacts remain the 3374-primary table; the 126 run is scratch until
-the Gameplay text gap and the GUI primary are settled.
+the numbers above. **Superseded by the next note:** the Gameplay case is folded, the 70 are secondary rows, and the artifacts
+now include the 126 stock; the GUI primary remains separate.
 
 **Next.**
 
 - [~] 4.8x **engine-lineage second tree** — the 126 text is read and the drift split is measured; the Gameplay
       case/no-text gap and the GUI-primary artifact remain.
-- [ ] 4.8x **package-case join and Gameplay text** — fold `Gameplay`/`GamePlay` and name the 70 unparsed classes.
+- [x] 4.8x **package-case join and Gameplay text** — fold `Gameplay`/`GamePlay` and name the 70 unparsed classes.
 - [ ] 4.8x **GUI-primary artifact** — decide whether to commit a 126-primary GUI table or fold it into the main one.
 - [ ] 2.5x **tuning inheritance** and 7.4x **regression matrix** as before.
 
 Files: `docs/systems/FORK_SURFACE.md`, `PLAN.md`. No game data, no package, no generated artifact.
+
+### Execution notes (2026-11-29, the 126/0 lineage completed: 329 primary same, 27 primary fork, 125 drift, 134 no-stock, 70 secondary)
+
+**What changed.** `tools/stock-decl-diff.py` now folds the package spelling (`Gameplay` -> `GamePlay`) and, when a
+class is absent from the primary stock but present in a secondary one, compares it against the first present stock
+as a **secondary row** instead of dropping it as `no-text`. The 70 classes the earlier pass called `no-text` are not
+unparsed: `Gameplay.u` parses 214/214 with `uscript-decls.parse`; they are fork `GamePlay` classes with no 3374 class
+and a 126 twin. The committed artifacts are regenerated with the 126 tree as a third `--stock`; `make stock-decl-diff`
+now includes `--stock 126=$(HOME)/sg1/tools/ue2rt/x/System`.
+
+**The committed table.** 685 classes: **329 primary same, 27 primary fork, 125 drift, 134 no-stock**, plus **70
+secondary rows** (58 same, 12 fork), i.e. 387 same / 39 fork / 125 drift / 134 no-stock overall. `stock_decl_names.csv`
+has **125** declarations behind the 39 fork rows; the summary carries `secondary_rows=70`. Of the 39 fork rows, 27
+are primary (`Engine` 24, `GamePlay` 3) and 12 are secondary 126 (`GamePlay` 12: eleven `ACTION_*` plus
+`Ambushpoint`). The 125 drift rows are `Engine` 95, `GamePlay` 14, `IpDrv` 9, `UnrealEd` 4, `Editor` 2, `Core` 1;
+the 134 no-stock are `Engine` 83, `GamePlay` 49, `UnrealEd` 2. The 126 `GUI` partial twin remains 71 of 148 (38 same,
+33 fork), 77 no-stock; the no-twin count is **1,563**.
+
+**What it settles.** The clean fork surface is the **27 primary fork rows**; the 12 secondary forks are against 126
+only, not UT2004. The 125 drift rows are stock-lineage disagreements and stay unresolved. The earlier "105 fork / 39
+clean" table is superseded: the large `Weapon`/`Pawn` differences are drift, not clean fork edits.
+
+**Next.**
+
+- [x] 4.8x **engine-lineage second tree** — 126 text read, Gameplay join fixed, table and artifacts committed.
+- [x] 4.8x **package-case join and Gameplay text** — the 70 are secondary rows, not unparsed.
+- [ ] 4.8x **GUI-primary artifact** — decide whether to commit a 126-primary GUI table or fold it into the main one.
+- [ ] 2.5x **tuning inheritance** and 7.4x **regression matrix** as before.
+
+Files: `tools/stock-decl-diff.py`, `Makefile`, `inventory/stock_decl_*.csv`, `docs/systems/FORK_SURFACE.md`,
+`docs/ARTIFACTS.md`, `PLAN.md`. No game data, no package, no generated package artifact.

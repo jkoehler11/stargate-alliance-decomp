@@ -7,20 +7,22 @@ exists in the stock trees themselves -- this tool reads it and joins it to the f
 
     python3 tools/stock-decl-diff.py --dump $(SYSTEM_DIR) \
         --stock 3374=$(WORK)/ut2004/patch/System \
-        --stock 3339=$(WORK)/ut2004/server3339/ut-server/System -o inventory
+        --stock 3339=$(WORK)/ut2004/server3339/ut-server/System \
+        --stock 126=$(HOME)/sg1/tools/ue2rt/x/System -o inventory
     python3 tools/stock-decl-diff.py --census --stock 3374=... --stock 3339=...
     python3 tools/stock-decl-diff.py --check          # committed artifacts, no trees needed
 
-Two stock trees are read on purpose. The 3339 server tree and the 3374 patch tree are both stock, so a class
-whose declarations differ **between them** is version drift; a class where they agree and the fork differs is
-the fork's own change. That split is the whole point: without it every diff is "stock or fork?", unanswerable.
+Three stock trees are read on purpose. 3339 and 3374 are UT2004 builds, so a class whose declarations differ
+between them is version drift; 126 is the older UE2 Runtime lineage, and a class absent from the primary but
+present in 126 is a secondary row compared against 126. A class where the present stocks agree and the fork
+differs is the fork's own change. That split is the whole point.
 
 The declaration read is `tools/uscript-decls.py`'s `parse()` -- the same name-level parser the front end uses,
 so "a declaration" means the same thing on both sides. Nothing game-derived is written: the artifacts are
 names, counts and verdicts, and the texts themselves stay in the dump and the stock trees.
 
 Artifacts:
-  inventory/stock_decl_diff.csv   one row per class in a package the two trees share
+  inventory/stock_decl_diff.csv   one row per class in a package the three trees share
   inventory/stock_decl_names.csv  one row per declaration that differs on a `fork` row
   inventory/stock_decl_summary.csv one row of totals (the doc's table is rendered from it)
 """
@@ -42,6 +44,7 @@ decls = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(decls)
 
 KINDS = list(decls.KINDS)                     # var, function, native_function, state, struct, enum, const
+PACKAGE_CASE = {"gameplay": "GamePlay"}      # Unreal package names are case-insensitive
 VERDICTS = ("same", "fork", "drift", "no-stock", "no-text")
 DIFF_FIELDS = (["package", "class", "super_ours", "super_stock", "stock_package", "present",
                 "drift", "text_chars"]
@@ -60,6 +63,7 @@ def read_tree(system_dir, packages=None):
     rows, census = {}, collections.Counter()
     for path in sorted(glob.glob(os.path.join(system_dir, "*.u"))):
         package = os.path.basename(path)[:-2]
+        package = PACKAGE_CASE.get(package.lower(), package)
         if packages is not None and package not in packages:
             continue
         pkg = ue2pkg.Package(path)
@@ -142,12 +146,14 @@ def build(dump, trees, primary):
             row["verdict"] = "no-stock"
             rows.append(row)
             continue
-        if primary not in present:
-            counts["no-text"] += 1
-            continue
-        base = stock[primary][(package, cls)]
-        pair, differing = compare(ours, base, primary)
+        base_label = primary if primary in present else present[0]
+        secondary = base_label != primary
+        base = stock[base_label][(package, cls)]
+        pair, differing = compare(ours, base, base_label)
         row.update(pair)
+        if secondary:
+            row["stock_package"] = base_label
+            counts["secondary"] += 1
         # drift: the stock trees themselves disagree about this class
         drift = ""
         if len(present) > 1:
@@ -186,7 +192,8 @@ def summarize(rows, names_rows, counts, our_rows, shared, census, stock_census, 
     for key in sorted(totals):
         out.append(("fork_" + key, totals[key], "declarations on fork rows"))
     out.append(("fork_rows_with_a_difference", sum(1 for r in rows if r["verdict"] == "fork"), ""))
-    out.append(("drift_rows", sum(1 for r in rows if r["drift"]), "stock 3339 vs 3374 disagree"))
+    out.append(("drift_rows", sum(1 for r in rows if r["drift"]), "stock trees disagree"))
+    out.append(("secondary_rows", counts["secondary"], "compared against a non-primary stock"))
     out.append(("name_rows", len(names_rows), ""))
     for label in labels:
         for key, n in sorted(stock_census[label].items()):

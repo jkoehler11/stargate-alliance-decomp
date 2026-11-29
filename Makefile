@@ -15,6 +15,7 @@ WORK     ?= $(HOME)/sg1/work
 # Stock UE2.5 trees for the declaration diff (PLAN 4.8x). Paths only: a stock install is never an input.
 STOCK_3374 ?= $(WORK)/ut2004/patch/System
 STOCK_3339 ?= $(WORK)/ut2004/server3339/ut-server/System
+STOCK_126 ?= $(HOME)/sg1/tools/ue2rt/x/System
 # The XDK static libraries a supplied set brings (PLAN 4.2, U9). Never committed: it is a path, not an input.
 XDK_LIBS ?= $(HOME)/sg1/work/xdk/libs-all
 # UE Viewer (PLAN 5.1). Built from source: the project's prebuilt Linux archive is a 404 and its
@@ -78,7 +79,7 @@ help:
 	@echo "  argc-pass     read a native's arity, calling convention and call sites (VA=0x0006f4b0)"
 	@echo "  sgs-write     rebuild a checkpoint package and add its [Saved Games] row (needs the dump)"
 	@echo "  fork-surface  list every class the fork inserts onto a stock UE2.5 base (PLAN 4.8)"
-	@echo "  stock-decl-diff  diff the fork against stock UT2004 script text (PLAN 4.8x)"
+	@echo "  stock-decl-diff  diff the fork against stock UE2.5 script text (PLAN 4.8x)"
 	@echo "  tweak-census  census System/tweak: sections, key reach, inheritance, defaults (PLAN 2.5x)"
 	@echo "  class-config-name  the class record's ConfigName against the declared config(...) (PLAN 2.5z)"
 	@echo "  tweak-loader  which file each section's class name composes to, per the reader (PLAN 2.5y)"
@@ -946,10 +947,11 @@ fork-surface:
 	@$(PYTHON) tools/fork-surface.py -o inventory
 
 # The declaration-level diff against stock UE2.5, read from UT2004's shipped script text (PLAN 4.8x,
-# docs/systems/FORK_SURFACE.md). Both stock trees are paths, never inputs: point them at your own copy.
+# docs/systems/FORK_SURFACE.md). The stock trees are paths, never inputs: point them at your own copy.
 stock-decl-diff:
 	@$(PYTHON) tools/stock-decl-diff.py --dump "$(SYSTEM_DIR)" \
-		--stock 3374="$(STOCK_3374)" --stock 3339="$(STOCK_3339)" -o inventory
+		--stock 3374="$(STOCK_3374)" --stock 3339="$(STOCK_3339)" \
+		--stock 126="$(STOCK_126)" -o inventory
 
 # The tuning corpus: 137 INIs under System/tweak whose sections are class paths (PLAN 2.5x,
 # docs/systems/TUNING.md). Reads the packages for the decoded defaults, so it needs the dump; `--check`
