@@ -38,12 +38,22 @@ build, and both are falsifiable against something outside the record: a `Childre
 `TextPos` has to be the character position of `Line` in the class's own `.uc` file. `--lines DIR` reads
 `DIR/<Class>.uc` and checks the second; without it the columns stay empty rather than guessed.
 
-Reads the packages and the committed gap census; no boot, no value decoded, no game data written.
+`--fields-report` names the record's state header. The 22 bytes between the script and `UClass`'s five dwords are
+`UState`'s four fields in `UState::Serialize`'s order -- `ProbeMask` (8), `IgnoreMask` (8), `LabelTableOffset` (2),
+`StateFlags` (4) -- which is also the order and width the reader for this package version (130: below 160 for
+`FuncMap` and below 691 for the 64-bit masks) decodes. Their values are the class-level ones: `IgnoreMask` all ones,
+`LabelTableOffset` `0xffff`, `StateFlags` zero, and `ProbeMask` the only field carrying content. With `--lines` the
+report also repeats the mask inside the families that declare the same `extends`, counts the bits that land beyond the
+class's own `Function` exports, and reads the `ClassFlags` dword against the class's own declaration -- `abstract`,
+`transient`, `noexport`, `editinlinenew`, `collapsecategories`, `exportstructs` and `config(...)` each have a bit.
+
+Reads the packages, the committed gap census and the class text; no boot, no Ghidra round, no game data written.
 """
 import argparse
 import collections
 import csv
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -99,7 +109,9 @@ ANCHOR_ARTIFACT = "class_record_group_" "anchor.csv"   # split: a name in this f
 TAIL_DWORDS = 16         # `+0x4a0`, `+0x4a4`, `+0x4a8`, `+0x4ac` -- `UClass`'s four cleared dwords
 FIELDS_COLUMNS = ["package", "class", "payload", "prefix_end", "head", "front_len", "x", "x_len",
                   "name", "name_len", "name_matches", "dword_5c", "dword_58", "dword_54", "script_len",
-                  "span_80", "span_88", "span_94", "dword_90", "flags", "span_tail", "ends", "status",
+                  "span_80", "span_88", "span_94", "dword_90", "probe_mask", "ignore_mask", "label_offset",
+                  "state_flags", "own_functions", "probe_beyond", "decl_super", "flags", "span_tail", "ends",
+                  "status",
                   "child", "child_kind", "child_owner", "owned", "line_src", "residue_len", "residue_hex",
                   "ctl_shift", "ctl_shift_name", "ctl_head", "ctl_offsets"]
 
@@ -278,7 +290,8 @@ def parse_fields(buf):
     Returns one dict per front; `status` is `close` or `ends+-N` and `ends` is the signed overshoot.
     """
     out = {"x": "", "x_len": "", "name": "", "name_len": "", "dword_5c": "", "dword_58": "", "dword_54": "",
-           "script_len": "", "span_80": "", "span_88": "", "span_94": "", "dword_90": "", "flags": "",
+           "script_len": "", "span_80": "", "span_88": "", "span_94": "", "dword_90": "", "probe_mask": "",
+           "ignore_mask": "", "label_offset": "", "state_flags": "", "flags": "",
            "span_tail": "", "ends": "", "status": "", "residue_len": "", "residue_hex": ""}
 
     def need(p, n):
@@ -310,6 +323,10 @@ def parse_fields(buf):
         out["span_88"] = buf[p + 8:p + 16].hex()
         out["span_94"] = buf[p + 16:p + 18].hex()
         out["dword_90"] = read_le32(buf, p + 18)
+        out["probe_mask"] = int.from_bytes(buf[p:p + 8], "little")
+        out["ignore_mask"] = int.from_bytes(buf[p + 8:p + 16], "little")
+        out["label_offset"] = int.from_bytes(buf[p + 16:p + 18], "little")
+        out["state_flags"] = out["dword_90"]
         out["flags"] = read_le32(buf, p + 22)
         out["span_tail"] = buf[p + 26:p + 26 + TAIL_DWORDS].hex()
         p += 26 + TAIL_DWORDS
@@ -355,6 +372,39 @@ def source_position(tree, cls, line, textpos):
     return int(lines[line - 1].strip() == b"{" and textpos == off + 1)
 
 
+DECL_WORDS = ("abstract", "native", "config", "transient", "placeable", "noexport", "perobjectconfig",
+              "notplaceable", "editinlinenew", "hidedropdown", "collapsecategories", "deprecated",
+              "safereplace", "exportstructs", "instanced", "within")
+
+
+def declaration_of(raw):
+    """`class X extends Y <modifiers>;` as `(name, super, keywords)`, or `None` when the text carries none.
+
+    Comments are stripped first: `PSBumpSpecular` carries `// abstract //TODO: abstract all the engine shaders` between
+    its modifiers, and a keyword read out of a comment puts that class in the wrong population.
+    """
+    raw = re.sub(r"/\*.*?\*/", " ", raw, flags=re.S)
+    raw = re.sub(r"//[^\n]*", " ", raw)
+    m = re.search(r"(?m)^\s*class\s+(\w+)(.*?);", raw, re.S)
+    if not m:
+        return None
+    body = m.group(2)
+    sup = re.search(r"extends\s+(\w+)", body)
+    words = set(w for w in DECL_WORDS if re.search(r"\b%s\b" % w, body.lower()))
+    return (m.group(1), sup.group(1) if sup else "", words)
+
+
+def declaration(tree, pkgname, cls):
+    """The class's own declaration read from the script tree (`$WORK/scripts-all`), by package and flat."""
+    if not tree:
+        return None
+    for path in (os.path.join(tree, pkgname, cls + ".uc"), os.path.join(tree, cls + ".uc")):
+        if os.path.exists(path):
+            with open(path, "rb") as fh:
+                return declaration_of(fh.read().decode("latin-1"))
+    return None
+
+
 def fields_package(pkgname, rows, dump, out, tree=None):
     pkg = Package(os.path.join(dump, "System", pkgname + ".u"))
     pkg.read_names()
@@ -369,7 +419,9 @@ def fields_package(pkgname, rows, dump, out, tree=None):
         row = {"package": pkgname, "class": r["class"], "payload": r["payload"], "prefix_end": r["prefix_end"],
                "head": r["head"], "front_len": "", "x": "", "x_len": "", "name": "", "name_len": "",
                "name_matches": 0, "dword_5c": "", "dword_58": "", "dword_54": "", "script_len": "",
-               "span_80": "", "span_88": "", "span_94": "", "dword_90": "", "flags": "", "span_tail": "",
+               "span_80": "", "span_88": "", "span_94": "", "dword_90": "", "probe_mask": "",
+               "ignore_mask": "", "label_offset": "", "state_flags": "", "own_functions": "",
+               "probe_beyond": "", "decl_super": "", "flags": "", "span_tail": "",
                "ends": "", "status": "", "child": "", "child_kind": "", "child_owner": "", "owned": "",
                "line_src": "", "residue_len": "", "residue_hex": "",
                "ctl_shift": 0, "ctl_shift_name": 0, "ctl_head": 0, "ctl_offsets": 0}
@@ -384,6 +436,13 @@ def fields_package(pkgname, rows, dump, out, tree=None):
         got = parse_fields(front)
         row.update(got)
         row["name_matches"] = int(got["name"] != "" and got["name"] == exp["name"])
+        row["own_functions"] = sum(1 for e in pkg.exports
+                                   if e.get("outer") == exp["_index"] and pkg.class_name_of(e) == "Function")
+        if got.get("probe_mask", "") != "":
+            pm = got["probe_mask"]
+            row["probe_beyond"] = sum(1 for b in range(64) if pm >> b & 1 and b >= row["own_functions"])
+        declared = declaration(tree, pkgname, r["class"])
+        row["decl_super"] = declared[1] if declared else ""
         # `x` is `Children` when it is an export of this package whose Outer is the class itself
         row["owned"] = sum(1 for e in pkg.exports
                            if e.get("outer") == exp["_index"] and is_field(pkg.class_name_of(e)))
@@ -426,7 +485,7 @@ def grammar_sweep(args):
             w.writeheader()
             w.writerows(out)
         print("wrote %s: %d rows" % (path, len(out)))
-    report_fields(out)
+    report_fields(out, getattr(args, "lines", None))
     return 0
 
 
@@ -434,7 +493,7 @@ def _share(rows, key, pred):
     return sum(1 for r in rows if r[key] not in ("", None) and pred(r[key]))
 
 
-def report_fields(rows):
+def report_fields(rows, tree=None):
     rows = [r for r in rows if r.get("status")]
     if not rows:
         print("no front rows")
@@ -466,8 +525,30 @@ def report_fields(rows):
     xw = collections.Counter(int(r["x_len"]) for r in closed if r["x_len"] != "")
     print("  the leading compact: width %s; null on %d of %d, %d distinct values"
           % (xw.most_common(4), xvals.get("0", 0), len(closed), len(xvals)))
-    print("  the state's `+0x80` span: %d distinct, commonest %s"
-          % (len(set(r["span_80"] for r in closed)), collections.Counter(r["span_80"] for r in closed).most_common(4)))
+    # the 22 bytes are `UState`'s four fields, in `UState::Serialize`'s order
+    masks = [int(r["probe_mask"]) for r in closed if str(r.get("probe_mask", "")) != ""]
+    ones = str((1 << 64) - 1)
+    print("  the 22 bytes are `UState`'s four fields: `ProbeMask` (%d distinct, zero on %d), `IgnoreMask`"
+          " (all ones on %d of %d), `LabelTableOffset` (`0xffff` on %d of %d), `StateFlags` (zero on %d of %d)"
+          % (len(set(masks)), sum(1 for m in masks if m == 0),
+             sum(1 for r in closed if str(r.get("ignore_mask", "")) == ones), len(closed),
+             sum(1 for r in closed if str(r.get("label_offset", "")) == str(0xffff)), len(closed),
+             sum(1 for r in closed if str(r.get("state_flags", "")) == "0"), len(closed)))
+    print("  `ProbeMask`'s commonest values: %s"
+          % [(hex(m), n) for m, n in collections.Counter(masks).most_common(5)])
+    fam = collections.defaultdict(list)
+    for r in closed:
+        if str(r.get("decl_super", "")) != "":
+            fam[(r["package"], r["decl_super"])].append(int(r["probe_mask"]))
+    multi = [v for v in fam.values() if len(v) > 1]
+    same = sum(collections.Counter(v).most_common(1)[0][1] for v in multi)
+    print("  the mask is the family's: %d of %d rows in the %d families that declare the same `extends` carry their"
+          " family's modal mask (%d distinct masks over %d rows)"
+          % (same, sum(len(v) for v in multi), len(multi), len(set(masks)), len(masks)))
+    print("  %d set bits land at or beyond the class's own `Function` exports (%d own declarations in all), so the"
+          " bits index a map that includes the inherited functions"
+          % (sum(int(r["probe_beyond"]) for r in closed if str(r.get("probe_beyond", "")) != ""),
+             sum(int(r["own_functions"]) for r in closed if str(r.get("own_functions", "")) != "")))
     print("controls: the same walk one byte later closes %d (naming the class %d); at the array's head %d;"
           % (sum(int(r["ctl_shift"]) for r in rows), sum(int(r["ctl_shift_name"]) for r in rows),
              sum(int(r["ctl_head"]) for r in rows)))
@@ -500,6 +581,29 @@ def report_fields(rows):
     print("the %d rows that do not close: %d declare a non-empty script region (the only ones in the corpus) and %d"
           " carry a residue the field list does not name, by length %s"
           % (len(nonclose), len(scripts), len(nonclose) - len(scripts), sorted(residues.items())))
+    if tree:
+        print("`ClassFlags` (%d distinct values) against the class's own declaration:"
+              % len(set(int(r["flags"]) for r in closed)))
+        decls = {}
+        for r in closed:
+            decls[(r["package"], r["class"])] = declaration(tree, r["package"], r["class"])
+        for kw in ("abstract", "transient", "noexport", "placeable", "editinlinenew", "collapsecategories",
+                   "exportstructs", "config", "native", "deprecated", "safereplace"):
+            has, no = [], []
+            for r in closed:
+                d = decls.get((r["package"], r["class"]))
+                if d is None:
+                    continue
+                (has if kw in d[2] else no).append(int(r["flags"]))
+            if not has:
+                continue
+            cells = []
+            for b in range(32):
+                ph = sum(1 for f in has if f >> b & 1) / len(has)
+                pn = sum(1 for f in no if f >> b & 1) / len(no) if no else 0.0
+                if (ph > 0.95 and pn < 0.05) or (ph < 0.05 and pn > 0.95) or abs(ph - pn) > 0.5:
+                    cells.append("bit %d %.0f%% vs %.0f%%" % (b, 100 * ph, 100 * pn))
+            print("  %-18s %4d rows: %s" % (kw, len(has), ", ".join(cells) or "no bit separates"))
 
 
 def fields_one(args):
@@ -558,6 +662,21 @@ def self_check():
     assert extra["status"] == "ends-2", extra
     assert (extra["residue_len"], extra["residue_hex"]) == (2, "0644"), extra
     assert parse_fields(front)["residue_len"] == "", parse_fields(front)
+    # the 22 bytes are `UState`'s four fields in the payload's own order
+    st = (bytes(4) + bytes(8) + bytes(4) + (0x800040).to_bytes(8, "little") + b"\xff" * 8 + b"\xff\xff"
+          + bytes(4) + (0x12).to_bytes(4, "little") + bytes(TAIL_DWORDS))
+    got = parse_fields(compact(0) + compact(1) + st)
+    assert got["status"] == "close", got
+    assert (got["probe_mask"], got["ignore_mask"], got["label_offset"], got["state_flags"]) == \
+        (0x800040, 0xffffffffffffffff, 0xffff, 0), got
+    assert (got["x"], got["name"], got["flags"]) == (0, 1, 0x12), got
+    # the declaration names the `ClassFlags` bits: `abstract`, `transient`, `noexport`, `config(...)` are keywords,
+    # the class name is not, and `extends` names the family the mask repeats in
+    assert declaration_of("class Foo extends Bar abstract config(Engine);") == ("Foo", "Bar", {"abstract", "config"})
+    assert declaration_of("class Plain extends Object;") == ("Plain", "Object", set())
+    text = "class Foo extends Bar" + chr(10) + chr(9) + "native" + chr(10) + chr(9) + "// abstract //TODO"
+    assert declaration_of(text + chr(10) + chr(9) + ";") == ("Foo", "Bar", {"native"})
+    assert declaration_of("// no declaration here\n") is None
     # `TextPos` is the 1-based character position of `Line` in a text whose newlines are two bytes
     import shutil
     import tempfile
@@ -602,7 +721,7 @@ def main():
         return 0
     if args.fields_report:
         with open(os.path.join(ROOT, "inventory", FIELDS_ARTIFACT), newline="", encoding="utf-8") as fh:
-            report_fields(list(csv.DictReader(fh)))
+            report_fields(list(csv.DictReader(fh)), args.lines)
         return 0
     if not args.dump:
         ap.error("--dump is required (or --check)")
