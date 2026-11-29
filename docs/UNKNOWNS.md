@@ -3900,8 +3900,11 @@ the record array's own head (a compact count then at least nine bytes per elemen
 the group's start on 21 of the 25 rows, and its own compact run ends exactly **one byte past** the anchor's head on
 **25 of 25** (against 0 of 25 for the equal-length window one window earlier), so the boundary sits inside a value
 that begins in the residue and the field list is one byte short there rather than the head being late. **What would
-settle what the field is**: `UClass::Serialize` (`0x3a800`) between `UState`'s header and its array call at
-`0x3a8a6` -- the only place that body writes a variable-length value in front of the record array. Numbers:
+settle what the bytes are**: which of the record's variable-width values is 1-3 bytes wider on those 25 classes. The
+`UClass::Serialize` listing rules its own body out -- `UState`'s 22 bytes at `0x3a822`, the four dwords at
+`+0x4a0`..`+0x4ac` through `0x370e0` (`0x3a874`-`0x3a88f`), then the array at `+0x4d0` with its count at `+0x4dc`
+(`0x3a897`-`0x3a8a6`), nothing between them -- so the candidates are the `Children` compact, the `FriendlyName` and
+the script field, each read from the archive's own writers (`0x394c0`, `0x392b0`). Numbers:
 `docs/NATIVE_VM.md`, *The 22 bytes are `UState`'s header, and `ClassFlags`'s bits are the declaration's*.
 
 

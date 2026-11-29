@@ -1952,11 +1952,15 @@ on every row that reads as a count**: its first byte decodes as 3 to 20 elements
 (one compact reference plus two dwords), and only 18 to 20 bytes separate the head from the group's start, so the
 shortest such array ends **12 to 678 bytes past** the group's start on 21 of the 25 rows (the other four do not
 decode as a count at all). The residue's own compact run ends exactly **one byte past** the anchor's head on **25 of
-25** -- its last value takes the head's byte as a continuation -- against 0 of 25 for the equal-length window one
-window earlier, so the boundary is inside a value that begins in the residue, and the field list is one byte short
-there rather than the head being late. What the field *is* stays open: its bytes are 1-3 and the four one-byte rows
-carry `4f`, `51`, `61` and `40`, none of which is a whole compact (all four set bit 6), so the width is not a
-compact's on those rows.
+25** -- its last value takes the head's byte as a continuation -- against **0 of 25** for the equal-length window one
+window earlier, and read as one value from the residue's first byte the bytes are **3 to 20** on the 2- and 3-byte
+rows and **128 to 161** where the value spans the head, none of which is an element count the 19 to 21 bytes to the
+group's start can hold. Neither arm is therefore available as stated, and `UClass::Serialize`'s own listing says why:
+the body writes `UState`'s 22 bytes (`0x3a822`), then the four dwords at `+0x4a0`..`+0x4ac` through `0x370e0`
+(`0x3a874`-`0x3a88f`), then the array at `+0x4d0` with its count at `+0x4dc` (`0x3a897`-`0x3a8a6`) -- **nothing
+between the dwords and the array** (the 4 bytes at `0x3a83d` are the version<=61 branch this build's 130 never
+takes). So the 1-3 bytes are not a `UClass` field: they sit inside one of the record's variable-width values -- the
+`Children` compact, the `FriendlyName`, or the script field -- and that value's own read is the next instrument.
 
 **Control.** The 27 columns the previous run wrote reproduce **byte for byte** on the same packages (0 differences
 over 1,185 rows), so the new columns ride on the old walk rather than replacing it. The `--check` fixture asserts

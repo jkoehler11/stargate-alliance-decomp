@@ -6976,8 +6976,12 @@ are limited to expected fields (checksum/timestamp) and documented.
   bytes past** the group's start on **21 of 25** rows, so the count cannot be there; its own compact run ends exactly
   **one byte past** the anchor's head on **25 of 25** (against **0 of 25** for the equal-length window one window
   earlier), so the boundary is inside a value that begins in the residue and the field list is a byte short there.
-  What the field is stays open: the four one-byte rows carry `4f`, `51`, `61` and `40`, none of which is a whole
-  compact (all set bit 6).
+  Read as one value from the residue's first byte the bytes are 3 to 20 on the 2- and 3-byte rows and 128 to 161
+  where the value spans the head, so no element count the 19-21 bytes can hold. `UClass::Serialize`'s listing then
+  rules its own body out: `UState`'s 22 bytes at `0x3a822`, the four dwords at `+0x4a0`..`+0x4ac` through `0x370e0`
+  (`0x3a874`-`0x3a88f`), then the array at `+0x4d0` and its count at `+0x4dc` (`0x3a897`-`0x3a8a6`), with nothing
+  between them -- so the 1-3 bytes are inside the `Children` compact, the `FriendlyName` or the script field, and
+  that value's read is the next instrument.
 - Control: the 42 committed columns reproduce **byte for byte** on the same packages (0 cell differences over 1,185
   rows) and the 10 new ones ride on the same walk; `--check` grew the mask reader (a bit past the list is counted,
   not named), the ancestor chain (root first, functions following it) and the residue's three readings (a count of 3
@@ -6987,8 +6991,8 @@ are limited to expected fields (checksum/timestamp) and documented.
   rows, 52 columns) + `docs/NATIVE_VM.md` (*The 22 bytes are `UState`'s header...*, corrected in place) +
   `docs/UNKNOWNS.md` U17 (twenty-first) + `make class-record-front` (unchanged) + this note. Reads the packages, the
   anchor artifact, `inventory/class_reach.csv` and the class text; no boot, no Ghidra round, no value decoded.
-- **Not in this PR:** the reader of `+0x80` in `default.xbe` (the route that names a bit), and which writer emits the
-  1-3 bytes in front of the record array.
+- **Not in this PR:** the reader of `+0x80` in `default.xbe` (the route that names a bit), and which of the three
+  variable-width values is 1-3 bytes wider on the 25 short classes.
 
 ### Execution notes (2026-11-28g, the 22 bytes are `UState`'s header, and the flags dword is the declaration's)
 
