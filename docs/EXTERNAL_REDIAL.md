@@ -106,28 +106,29 @@ declaration-level diff against the stock tree, not a count.
 
 ## The tuning corpus
 
-`System/tweak/` is **137 `.ini` files**. They carry **338 section headers**, **328
-unique class sections**, and 8 sections that repeat (maximum 3: `Engine.Vehicle` and
-`Engine.Pawn`). The sections are class names, not file names: `System/tweak/Misc/BotEnemy.ini`
-holds `[Stargategame.BotEnemy]`, and `System/tweak/Pawns/Carter.ini` holds
-`[Stargatecontent.Carter]`. Four unique sections name classes the 2,319-class inventory
-does not carry:
+`System/tweak/` is **137 `.ini` files** carrying **337 section occurrences over 327
+names** (328 byte-distinct spellings: one section is spelled two ways, and names are
+case-insensitive). Ten occurrences repeat a name -- `Engine.Vehicle` and `Engine.Pawn`
+three times each, six more names twice -- and five of those names disagree with
+themselves on a value. The sections are class paths, not file names:
+`System/tweak/Misc/BotEnemy.ini` holds `[Stargategame.BotEnemy]`, and
+`System/tweak/Pawns/Carter.ini` holds `[Stargatecontent.Carter]`.
 
-- `StargateMP.SystemLordGame`
-- `StargateMP.SL_ShieldGenerator`
-- `StargateContent.SGC_Elevator`
-- `StargateGame.JaffaKreeHealthRegen`
-
-`StargateMP` is not one of the 18 shipped `.u` packages; the other two may be
-map-embedded or cut. This is a tuning-side population to reconcile, not a claim that
-the classes are absent from the build.
+Six sections do not name the class they sit under. Four name no class at all --
+`StargateMP.SystemLordGame`, `StargateMP.SL_ShieldGenerator` (`StargateMP` is not one
+of the 18 shipped `.u` packages), `StargateContent.SGC_Elevator` and
+`StargateGame.JaffaKreeHealthRegen` -- and two name a class that exists under another
+package (`StargateContent.StargatePawn`, `StargateGame.StargateWeaponPickup`). Both are
+the same failure: a section's path is its key, so a wrong prefix is a dead section even
+when the class is in the tree.
 
 The port reports that the 2005 engine gave a class the keys of its parent class's
 tuning section for every key its own section left out, independent of load order
-(UT2004 only did that when the parent happened to load first). That is **not measured
-here**. The corpus is the place to measure it: the section is a class, the parent
-chain is in the class table, and the effective value is the first key found on that
-chain.
+(UT2004 only did that when the parent happened to load first). The rule itself is still
+the loader's question; its population is measured on the corpus -- **1,938 keys across
+180 of the 324 classes** are carried only by an ancestor's section -- in
+`docs/systems/TUNING.md`, which also reports which sections sit in a file their class
+can read and which keys name a property the loader can apply.
 
 ## A behavior matrix to test, not to copy
 
@@ -185,10 +186,11 @@ These are cross-checks for our asset work, not blockers for the decompilation.
 2. **Stock declaration diff (PLAN 4.8 / FORK_SURFACE).** Build the stock class table
    from the UT2004 source or packages and produce a declaration-level diff per package;
    bucket version drift before calling a difference a fork change.
-3. **Tuning inventory (PLAN 2.5 follow-up).** Parse all 137 files, map the 328 sections
-   to classes, implement parent-section inheritance, and compare the effective values
-   with the decoded class defaults. Add `inventory/tweak_sections.csv` and a
-   `docs/systems/TUNING.md` only when the measurement exists.
+3. **Tuning inventory (PLAN 2.5 follow-up).** Done: `tools/tweak-census.py` parses all
+   137 files, resolves the sections against the class table, measures the inheritance
+   surface and compares values with the decoded class defaults without writing a value.
+   `inventory/tweak_sections.csv`, `inventory/tweak_keys.csv`,
+   `inventory/tweak_summary.csv` and `docs/systems/TUNING.md`.
 4. **Regression matrix (PLAN 7.4).** Turn the mission-level fixes into
    `docs/REGRESSION.md` acceptance tests, each with the class/state and the observable
    behavior it would change.
