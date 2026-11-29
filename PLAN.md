@@ -20825,7 +20825,7 @@ ISO extraction did not produce a usable tree.
 
 **Next.**
 
-- [ ] 3.6x **full UT2004 install**: use the Windows full-game installer or a known-good Steam/GOG copy, then rerun the
+- [x] 3.6x **full UT2004 install**: use the Windows full-game installer or a known-good Steam/GOG copy, then rerun the
       same `Stargateeffects` stage with `UCC 3374` and record the next error classes. `docs/COMPILER_UT2004.md` holds
       the run and the staging recipe.
 - [ ] 4.8x **stock declaration diff**: the 3374 source tree has `ParticleEmitter.Opacity` and `DynamicProjector`; use
@@ -20833,3 +20833,42 @@ ISO extraction did not produce a usable tree.
 - [ ] 2.5x **tuning inventory** and 7.4x **regression matrix** stay as in the prior note.
 
 Files: `docs/COMPILER_UT2004.md`, `PLAN.md`. No game data, no artifact changes.
+
+### Execution notes (2026-11-29, full stock content: 77 parsed, 34 compiled, and the first type gap)
+
+**What was run.** A full UT2004 **dedicated-server 3339 + bonus pack** tree (914,101,271 B archive,
+`~/sg1/work/ut2004/server3339/ut-server`) was overlaid with the **3374 Linux patch**. The six content packages that
+blocked the earlier run are present: `AS_FX_TX`, `AW-2004Particles`, `EpicParticles`, `InterfaceContent`, `GameSounds`
+and `AnnouncerAssault`. The 3374 `UCC` default route builds its own stock `EditPackages` list and reports `Success`;
+changing `[Editor.EditorEngine] EditPackages` in `Default.ini`/`UT2004.ini` does not add a new package. The
+`-mod=<name>` route reads the mod's `EditPackages` and prints the package banner, but exits at `Analyzing...` with no
+error line even for a one-class `MiniPkg`, so it is not a usable package-selection route in this tree.
+
+**Result.** To feed the source to the compiler, the 77 `Stargateeffects` files were staged as `UnrealGame/Classes`, the
+stock `UnrealGame.u` was backed up and removed, and `UCC make` was run with the stock list. The compiler **parsed 77**
+classes and **compiled 34** before the first error:
+
+```
+GravCranePowerEmitter.uc(12) : Error, Can't convert 'StrProperty' to 'NameProperty'
+```
+
+The line is `BeamEmitter(Emitters[0]).BeamEndPoints[i].ActorTag = name(Tag$i);`. In the 3374 source, `ActorTag` is a
+`Name`; the 3374 compiler resolves `name(Tag$i)` to a `string`. That is a compiler/API difference from the 2005 build,
+not a missing file and not a syntax error. The stock `UnrealGame.u` was restored and `UnrealGame/Classes` removed after
+the run; the staging trick is only a way to reach the parser, not a claim about the package.
+
+**What it settles.** The content tree is no longer the blocker: the 3374 compiler parses all 77 classes and compiles
+34 before its first type error, while the 126 runtime compiled 30 before `ParticleEmitter.Opacity`. The next work is
+the front-end rule for `name(...)`/string-to-Name conversion and the error classes after `GravCranePowerEmitter`.
+
+**Next.**
+
+- [x] 3.6x **full UT2004 install** — the 3339 server + 3374 patch content tree is installed under `$WORK`; the
+      `Stargateeffects` source now reaches the 3374 parser.
+- [ ] 3.6y **classify the 3374 type errors** — `name(Tag$i)` first; then the classes after `GravCranePowerEmitter`.
+      Use the `UnrealGame/Classes` staging trick, backing up and restoring `UnrealGame.u` each time.
+- [ ] 4.8x **stock declaration diff** — `BeamEmitter.BeamEndPoints.ActorTag` (`Name`), the `Emitter` members, and the
+      other types the error classes use; compare against the 2005 declarations.
+- [ ] 2.5x **tuning inventory** and 7.4x **regression matrix** as before.
+
+Files: `docs/COMPILER_UT2004.md`, `PLAN.md`. No game data, no package, no generated artifact.
