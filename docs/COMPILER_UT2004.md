@@ -137,9 +137,12 @@ semantic agreement.
 A de-duplicated walk of the 2005 package tree, with comment lines excluded, finds
 **16 real `name(` sites in 15 classes**; `Stargateeffects` has one of them. The
 front end's rule is therefore `name(expr)` -> `Name`, with no declaration lookup
-and the argument treated as a string. A source port cannot express the 2005
-conversion in stock UnrealScript; it needs a shim/native helper or a source patch.
-The 16 sites are the scope of that helper.
+and the argument treated as a string. The front end **already encodes it**:
+`CAST_TYPES` includes `name`, and `inventory/uscript_emit.csv` has
+`GravCranePowerEmitter.SetEndPointTag` identical, so the exact body containing
+`name(Tag$i)` is reproduced byte for byte. The 3374 compiler is the side that lacks
+the conversion. A source port still cannot express it in stock UnrealScript; it
+needs a shim/native helper or a source patch across the 16 sites.
 
 ## What this settles
 
@@ -151,9 +154,10 @@ The 16 sites are the scope of that helper.
   `name(string)` expression. Both `Object` texts declare the same `Name` property
   and no `name(...)` function, and the `Engine,BeamEmitter` declaration row is
   `same`: this is compiler semantics, not a declaration gap. The 2005 corpus uses
-  it at 16 sites (one in this package). The front end must model it; a source port
-  needs a shim or a source patch. Do not rename or case-fold the call — the
-  capitalised form does not parse either.
+  it at 16 sites (one in this package). The front end already models it
+  (`CAST_TYPES` includes `name`; the `SetEndPointTag` body is identical); the 3374
+  compiler lacks it. A source port needs a shim or a source patch. Do not rename
+  or case-fold the call — the capitalised form does not parse either.
 - The compiler gate is unchanged. Neither run asks a compiler to read the 130/4
   packages, and neither emits a 130/4 package. This is an L1/type smoke test, not
   a rebuild.
