@@ -20398,3 +20398,28 @@ sequence.
 - **Not in this PR:** a body that uses a construct no shipped body exercises (a front-end question), and the
   sampler/driver contradiction on one ISO (the page's "honest next step", still unmeasured).
 - **Files:** `docs/L1_READINESS.md`, `tools/l1-change.py`, `tools/uscript-dis.py`, `PLAN.md`.
+### Execution notes (2026-11-29, the state header's code side, and the residue ground-truthed out of every field)
+
+- **Task.** #1033 left two items on the class record's front: which of the record's variable-width values is one to
+  three bytes wider on the 25 short rows, and the reader of the mask pair at `+0x80` that could name a bit. Both were
+  measured in one bundle.
+- **The residue is not in `Children`, `FriendlyName` or the script.** The front carries `ClassFlags`, whose `0x12`
+  is `or`ed in at registration on every class of the build, so a field read one to three bytes wider *before* the
+  flags moves the flags and loses the stamp: on the 25 short rows the stamp holds on **25 of 25** and the
+  `FriendlyName` is the class's own export index on **25 of 25**. The residue is after `+0x4ac`, where
+  `UClass::Serialize`'s four `0x370e0` writes (`0x3a874`-`0x3a88f`) leave nothing before the array at `0x3a897`.
+- **The masks' code side: one combiner, no bit test.** `tools/state-mask-readers.py` decodes every operand at
+  `+0x80`..`+0x97` in the image's code sections (5,006 sites, 1,129 functions): 50 functions name all four mask
+  dwords, exactly one combines them, and its instruction window is
+  `(Old->ProbeMask | New->ProbeMask) & New->IgnoreMask` stored as two dwords into the frame at `+0x20`/`+0x24`. Both
+  masks are 64-bit from the code side, `IgnoreMask`'s eight `0xff` is an opt-out `and`, and `ProbeMask` accumulates
+  by `or` down the state chain. **No dword or qword immediate test of either mask exists**, so no reader names a bit.
+- **Control.** The 52 committed columns of the front artifact reproduce **byte for byte** (0 cell differences over
+  1,185 rows) and the new column is the 53rd; the mask census is byte-identical over two consecutive runs; `--check`
+  in both tools is a synthetic self-test (23 assertions in the new one, no dump, no writes).
+- **Files:** `tools/state-mask-readers.py`, `inventory/state_mask_readers.csv`, `tools/class-record-front.py`
+  (`flags_stamp` + the attribution line), `inventory/class_record_front_fields.csv`, `docs/NATIVE_VM.md` (two
+  sections added, two sentences corrected in place), `docs/UNKNOWNS.md` U17, `Makefile`, this note.
+- **Not in this PR:** the array head `0x3d160` writes as a scaled dword against the anchor's one-byte compact count
+  (named in U17 as the residue's settling instrument), and the population instrument that would name a mask bit.
+

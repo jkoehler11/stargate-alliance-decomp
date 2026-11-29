@@ -1959,8 +1959,9 @@ group's start can hold. Neither arm is therefore available as stated, and `UClas
 the body writes `UState`'s 22 bytes (`0x3a822`), then the four dwords at `+0x4a0`..`+0x4ac` through `0x370e0`
 (`0x3a874`-`0x3a88f`), then the array at `+0x4d0` with its count at `+0x4dc` (`0x3a897`-`0x3a8a6`) -- **nothing
 between the dwords and the array** (the 4 bytes at `0x3a83d` are the version<=61 branch this build's 130 never
-takes). So the 1-3 bytes are not a `UClass` field: they sit inside one of the record's variable-width values -- the
-`Children` compact, the `FriendlyName`, or the script field -- and that value's own read is the next instrument.
+takes). So the 1-3 bytes are not a `UClass` field. **Which of the record's variable-width values they sit in is measured
+below and it is none of them** (*The residue is not in a variable-width value, and not before the flags*): the
+`ClassFlags` stamp holds on 25 of 25 of these rows, which a mid-record widening would lose.
 
 **Control.** The 27 columns the previous run wrote reproduce **byte for byte** on the same packages (0 differences
 over 1,185 rows), so the new columns ride on the old walk rather than replacing it. The `--check` fixture asserts
@@ -2004,9 +2005,10 @@ declarations and 2.26 for the chain sorted by name. That consistency is **circul
 value is inherited, so every class carrying it shares the chain prefix the bits fall in, and any
 inherited-prefix-first order reproduces it. What the payload cannot supply is the map itself -- `UState::FuncMap`
 arrives at package version 160 and this build is 130, so the compiler's table is not serialized and the bits were
-numbered over something no shipped field records. The route that settles a bit is therefore the code that reads
-`+0x80`: the field is 8 bytes wide and no shipped export list is 58 entries long, so a reader of the pair is the
-instrument, not another ordering.
+numbered over something no shipped field records. The route that settles it was therefore the code that reads `+0x80`, and **it has now been walked and it does
+not name a bit either** (*The code combines the two masks and names no bit*, below): the image combines the two
+halves and never tests one, so the instrument that can still name a bit is a population rather than a reader --
+the bits against the declarations of the classes whose mask differs from their parent's.
 
 **`ClassFlags` is the dword after the header, and its bits are the class's own declaration.** Each of its low bits
 separates the classes whose declaration carries the matching keyword from those that do not, and the declaration
@@ -2025,6 +2027,54 @@ on 80% against 29%, so no single bit separates it -- and `native` separates noth
     python3 tools/class-record-front.py --dump $SG1_DUMP --grammar --class Engine.KHinge --lines "$WORK/scripts-all"
 
 Reads the packages, the anchor artifact and the class text; no boot, no Ghidra round, no value decoded.
+
+### The residue is not in a variable-width value, and not before the flags
+
+`tools/class-record-front.py` now stamps every front with the one ground truth a mid-record widening cannot survive:
+`ClassFlags` carries `0x12` on every class of this build -- both compiler bits, `FUN_0003af60` `or`s them in at
+registration (`tools/class-flag-word.py`) -- so a field read one to three bytes wider *before* the flags reads the
+flags at the wrong offset and loses the stamp. On the 25 short rows **the stamp holds on 25 of 25** and the
+`FriendlyName` is the class's own export index on 25 of 25, so `Children`, `FriendlyName` and the script are all the
+widths the walk reads. The residue is therefore **after `+0x4ac`**, where `UClass::Serialize`'s own call sequence
+(four `call 0x370e0` at `0x3a874`-`0x3a88f`, then the array at `0x3a897`) leaves nothing before the array: the
+previous reading of these bytes as a variable-width value of the record is refuted rather than narrowed.
+
+What the bytes still are is the array's head region, and the writer disagrees with the anchor about it: `0x3d160`
+writes the array's count as a **scaled dword** (`push count*4` at `0x3d177`, through archive slot `+0x14`) and its
+elements through the name slot `+0x1c`, where the group anchor reads a one-byte compact count. So the head has to be
+re-derived from the writer rather than from the group walk, and `docs/UNKNOWNS.md` U17 asks it in those terms.
+
+    make class-record-front
+    python3 tools/class-record-front.py --fields-report --lines "$WORK/scripts-all"
+
+### The code combines the two masks and names no bit
+
+`tools/state-mask-readers.py` (`make state-mask-readers`, `inventory/state_mask_readers.csv`, `--check` in
+`make ci`) decodes every memory operand at `+0x80`..`+0x97` with a register base in the image's code sections --
+objdump is the decoder, the symbol map names the owner, and the instruction has to sit on a boundary of its own
+function's disassembly -- and classifies what the site does with the operand: a vtable slot, another struct's float,
+an address, a store, a load, an immediate test, a compare. 5,006 sites over 1,129 functions; **50 functions name all
+four mask dwords**, which is what two 64-bit fields at `+0x80`/`+0x88` look like in a struct that is common, and
+exactly one of them combines the pair:
+
+| site | what it does |
+|---|---|
+| `0x0004900d`-`0x0004902d` | `mov edx,[eax+0x80]`, `mov ecx,[edi+0x80]`, `mov eax,[eax+0x84]`, `or edx,ecx`, `or eax,[edi+0x84]`, `and edx,[edi+0x88]`, `and eax,[edi+0x8c]` -- `FUN_00048e90`, 578 bytes |
+| `0x00049038`-`0x0004903b` | `mov [ecx+0x20],edx`, `mov [ecx+0x24],eax` -- the result, into the frame |
+
+That is `Frame.ProbeMask = (Old->ProbeMask | New->ProbeMask) & New->IgnoreMask`, in two dword halves, and three
+things follow from the code rather than from a header: **both fields are 64-bit** (both halves are read and written,
+the high dwords at `+0x84`/`+0x8c`); **`IgnoreMask` is an `and`**, an opt-out filter, so the eight `0xff` every
+class carries means "ignore nothing" and is not a sentinel; and **`ProbeMask` accumulates by `or` along the state
+chain**, which is why a family whose states define no new functions carries one value. The block's writer is
+`UState::Serialize` (`0x000394c0`), called twice -- 8 + 8 + 2 + 4 bytes.
+
+**No reader names a bit.** Every immediate test at those displacements -- 37 of them -- is a **byte** or **word**
+test on another struct's flag byte at the same offset, and no dword or qword immediate test of either mask exists
+anywhere in the code sections; the halves are only ever loaded whole or combined as above. So there is no
+`1 << index` in this build to read: the index space was assigned by the compiler that cooked these packages
+(version 130, and `FuncMap` is 160), which is why U17's next instrument is a population -- the bits against the
+declarations of the classes whose mask differs from its parent's -- and not another reader.
 
 ### The record closes from the prefix's end: front, array, group, and the fault behind the head-less 954
 

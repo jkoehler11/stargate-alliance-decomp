@@ -133,7 +133,7 @@ FIELDS_COLUMNS = ["package", "class", "payload", "prefix_end", "head", "front_le
                   "head_byte",
                   "chain_len", "probe_bit_max", "probe_named", "probe_names", "probe_own_names",
                   "res_to_group", "res_array_end", "res_names_end", "res_end", "res_ctl_end",
-                  "ctl_shift", "ctl_shift_name", "ctl_head", "ctl_offsets"]
+                  "ctl_shift", "ctl_shift_name", "ctl_head", "ctl_offsets", "flags_stamp"]
 REACH_ARTIFACT = "class_reach.csv"
 ELEMENT_MIN = 9          # a record element at its narrowest: one compact reference and two dwords
 _CLASSES = {}
@@ -433,7 +433,8 @@ def parse_fields(buf):
     out = {"x": "", "x_len": "", "name": "", "name_len": "", "dword_5c": "", "dword_58": "", "dword_54": "",
            "script_len": "", "span_80": "", "span_88": "", "span_94": "", "dword_90": "", "probe_mask": "",
            "ignore_mask": "", "label_offset": "", "state_flags": "", "flags": "",
-           "span_tail": "", "ends": "", "status": "", "residue_len": "", "residue_hex": ""}
+           "span_tail": "", "ends": "", "status": "", "residue_len": "", "residue_hex": "",
+           "flags_stamp": ""}
 
     def need(p, n):
         if p + n > len(buf):
@@ -469,6 +470,9 @@ def parse_fields(buf):
         out["label_offset"] = int.from_bytes(buf[p + 16:p + 18], "little")
         out["state_flags"] = out["dword_90"]
         out["flags"] = read_le32(buf, p + 22)
+        # both compiler bits are set at registration on every class of this build: the one stamp the front
+        # carries that a mid-record shift cannot fake (`tools/class-flag-word.py` measures the or)
+        out["flags_stamp"] = 1 if out["flags"] & 0x12 == 0x12 else 0
         out["span_tail"] = buf[p + 26:p + 26 + TAIL_DWORDS].hex()
         p += 26 + TAIL_DWORDS
     except IndexError:
@@ -742,6 +746,15 @@ def report_fields(rows, tree=None):
     short = [r for r in nonclose if str(r.get("residue_len", "")) != ""]
     print("  the byte the anchor's head opens on, on the %d short rows: %s"
           % (len(short), collections.Counter(r.get("head_byte", "") for r in short).most_common(4)))
+    # which of the record's variable-width values the residue could be in: the two ground truths settle it,
+    # because a field wider by one to three bytes *before* the flags carries the flags with it
+    named = sum(1 for r in short if str(r.get("name_matches", "")) == "1")
+    stamped = sum(1 for r in short if str(r.get("flags_stamp", "")) == "1")
+    print("  on those %d rows the FriendlyName is the class's own export index on %d and the flags dword at"
+          " the walked offset carries 0x12 on %d, so `Children`, `FriendlyName` and the script are all the"
+          " widths the walk reads -- a residue in any of them would move the flags -- and the bytes sit after"
+          " `+0x4ac`, where `UClass::Serialize` writes nothing before the array"
+          % (len(short), named, stamped))
     over = [int(r["res_array_end"]) - (int(r["head"]) + int(r["res_to_group"]))
             for r in short if str(r.get("res_array_end", "")) != ""]
     print("  read as the record array's own head (a compact count then at least %d bytes per element) the residue"
@@ -865,6 +878,9 @@ def self_check():
     assert (got["probe_mask"], got["ignore_mask"], got["label_offset"], got["state_flags"]) == \
         (0x800040, 0xffffffffffffffff, 0xffff, 0), got
     assert (got["x"], got["name"], got["flags"]) == (0, 1, 0x12), got
+    assert got["flags_stamp"] == 1, got                    # 0x12 is the stamp
+    assert parse_fields(compact(0) + compact(1) + bytes(4) + b"\xff" * 8 + bytes(4) + bytes(8)
+                       + b"\xff" * 8 + b"\xff\xff" + bytes(4) + bytes(4) + bytes(TAIL_DWORDS))["flags_stamp"] == 0
     # the declaration names the `ClassFlags` bits: `abstract`, `transient`, `noexport`, `config(...)` are keywords,
     # the class name is not, and `extends` names the family the mask repeats in
     assert declaration_of("class Foo extends Bar abstract config(Engine);") == ("Foo", "Bar", {"abstract", "config"})
