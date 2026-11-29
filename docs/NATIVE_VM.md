@@ -2222,29 +2222,40 @@ name). A name and a bit are assigned when each is the other's only surviving can
 the assignment used, and the pass repeats to a fixed point. What the corpus cannot separate is published as a
 **group**, never as a guess.
 
+Which clauses reach a record is a measurement too. **208 of the 230 clauses are state-level, and all 208 join a state
+record**; the other 22 are a class's default-state clause, and their classes are the bot and pawn families
+(`BotBase`, `JaffaBotHeavy`, `StargatePawn`, `PlayerController`, ...) whose records the front walk never reaches, so
+they can neither confirm nor refute a position -- and four names appear *only* there (`AnimEnd`, `BaseChange`, `Landed`
+and `Touch`), so the table never sees them even though the last two are obvious candidates for positions that stay
+unnamed. The class text ships some classes twice (a package directory and the root), so the 208 join to **104 distinct
+(class, state, name-set, mask) rows over 30 classes in 7 packages** -- deduplicated within a class and never across
+classes, because two classes carrying the same clause are two carriers. Of the text's 49 distinct clause names, 45 ride
+a joined row.
+
 * **Ten positions are named, and they run from the engine's touch and hit family to the AI's sight and noise
   family**: 6 `Trigger`, 7 `UnTrigger`, 8 `Timer`, 12 `PhysicsVolumeChange`, 15 `Bump`, 40 `SeePlayer`,
   41 `EnemyNotVisible`, 42 `HearNoise`, 48 `NotifyBump`, 53 `NotifyHitWall`. Support is 1.0000 on all ten *by
   construction* -- that is what the implication rule means -- so the informative number is the carrier count:
-  `HearNoise` on 67 rows over 14 classes in 4 packages, `SeePlayer` on 56/14/4, `Bump` on 27/7/3, `Trigger` on
+  `HearNoise` on 69 rows over 14 classes in 4 packages, `SeePlayer` on 58/14/4, `Bump` on 27/7/3, `Trigger` on
   12/10/5, down to `Timer` and `PhysicsVolumeChange` on 3 rows each. A label resting on three rows is still a
   label the corpus states (every carrier names it), and it is marked as such by its count rather than by a
   confidence word.
 * **Four name-sets never separate**, because the shipped text always ignores their members together: bits **9 and 10**
   are `{HitWall, Falling}` in either order on all 15 rows that mention either, bits **49 and 51** are
-  `{NotifyHeadVolumeChange, NotifyPhysicsVolumeChange}` on 26 rows, bit **52** is
-  `{NotifyHeadVolumeChange, NotifyLanded, NotifyPhysicsVolumeChange}` on 12, and bit **30** names four on 2 rows.
+  `{NotifyHeadVolumeChange, NotifyPhysicsVolumeChange}` on 27 rows, bit **52** is
+  `{NotifyHeadVolumeChange, NotifyLanded, NotifyPhysicsVolumeChange}` on 13, and bit **30** names four on 2 rows.
   Those four groups are a wide part of the table's reach rather than an edge case, and a `{...}` cell says exactly
   that, in the order the clause lists them.
 * **The other mask reads the same table from the other side.** A state's `ProbeMask` sets the positions of the
   functions the state declares, so the same strict rule applied to `(declared functions, set bits)` synthesises the
-  table again from different data: **bit 7 = `UnTrigger`** on 12 rows over 7 classes in 4 packages, bit 15 = `Bump`
-  and bit 37 = `PlayerTick`. Bit 7 is the one position both sides name, and they agree -- the clause side clears 7
-  where a state writes `ignores Untrigger`, the declaration side sets 7 where a state `function Untrigger` -- which
-  is the only cross-check in the thread that reads the other mask instead of another clause. `PlayerTick` at 37 is a position the
-  clause side never reaches (no state in the corpus ignores it), so the probe side is not redundant.
-* **Coverage is counted, not rounded up.** 70 of the 98 rows are *explained exactly* -- the bits they clear are
-  precisely the bits of the names they list -- and 28 of the 45 names the clauses use carry no position at all,
+  table again from different data: **bit 7 = `UnTrigger`** on 14 rows over 9 classes in 4 packages, bit 15 = `Bump`
+  on 2 rows and bit 37 = `PlayerTick` on 3. Bit 7 is the one position both sides name, and they agree -- the clause
+  side clears 7 where a state writes `ignores Untrigger`, the declaration side sets 7 where a state `function
+  Untrigger` -- so it is the one cross-check in the thread that reads the other mask instead of another clause.
+  `PlayerTick` at 37 is a position the clause side cannot reach at all: no clause in the corpus ignores it, so the
+  probe side is not redundant.
+* **Coverage is counted, not rounded up.** 75 of the 104 rows are *explained exactly* -- the bits they clear are
+  precisely the bits of the names they list -- and 28 of the 45 names that ride a joined row carry no position at all,
   because no bit is cleared by every row that mentions them. Those rows are residue, and the table says so.
 
 The census behind the join also settles two sizes the mask thread had only from the class side: **553** `State`
@@ -2268,8 +2279,8 @@ the name lowercased.
 | distinct `IgnoreMask` values | 32 |
 | class-level records / with `IgnoreMask` all ones | 1181 / 1181 |
 | `ignores` clauses in the class text | 230 |
-| unique (class, state) rows joined to a record | 98 over 28 classes in 7 packages |
-| rows whose cleared bits are exactly their named bits | 70 |
+| unique (class, state) rows joined to a record | 104 over 30 classes in 7 packages |
+| rows whose cleared bits are exactly their named bits | 75 |
 | names the clauses use / that carry a bit / that carry none | 45 / 17 / 28 |
 
 **`IgnoreMask`: the `ignores` clause**
@@ -2281,29 +2292,29 @@ the name lowercased.
 | 8 | `timer` | 3 | 3 | 2 | implication |
 | 12 | `physicsvolumechange` | 3 | 3 | 3 | implication |
 | 15 | `bump` | 27 | 7 | 3 | implication |
-| 40 | `seeplayer` | 56 | 14 | 4 | implication |
-| 41 | `enemynotvisible` | 26 | 7 | 2 | implication |
-| 42 | `hearnoise` | 67 | 14 | 4 | implication |
-| 48 | `notifybump` | 35 | 9 | 3 | implication |
-| 53 | `notifyhitwall` | 19 | 7 | 2 | implication |
+| 40 | `seeplayer` | 58 | 14 | 4 | implication |
+| 41 | `enemynotvisible` | 27 | 7 | 2 | implication |
+| 42 | `hearnoise` | 69 | 14 | 4 | implication |
+| 48 | `notifybump` | 36 | 9 | 3 | implication |
+| 53 | `notifyhitwall` | 20 | 7 | 2 | implication |
 | 9 | `{falling, hitwall}` | 15 | 5 | 3 | a group, in either order |
 | 10 | `{falling, hitwall}` | 15 | 5 | 3 | a group, in either order |
 | 30 | `{breathtimer, falling, headvolumechange, hitwall}` | 2 | 2 | 2 | a group, in either order |
-| 49 | `{notifyheadvolumechange, notifyphysicsvolumechange}` | 26 | 8 | 3 | a group, in either order |
-| 51 | `{notifyheadvolumechange, notifyphysicsvolumechange}` | 26 | 8 | 3 | a group, in either order |
-| 52 | `{notifyheadvolumechange, notifylanded, notifyphysicsvolumechange}` | 12 | 5 | 2 | a group, in either order |
+| 49 | `{notifyheadvolumechange, notifyphysicsvolumechange}` | 27 | 8 | 3 | a group, in either order |
+| 51 | `{notifyheadvolumechange, notifyphysicsvolumechange}` | 27 | 8 | 3 | a group, in either order |
+| 52 | `{notifyheadvolumechange, notifylanded, notifyphysicsvolumechange}` | 13 | 5 | 2 | a group, in either order |
 
 **`ProbeMask`: what the state declares**
 
 | bit | name | rows | classes | packages | how |
 |---|---|---|---|---|---|
-| 7 | `untrigger` | 12 | 7 | 4 | implication |
+| 7 | `untrigger` | 14 | 9 | 4 | implication |
 | 15 | `bump` | 2 | 1 | 1 | implication |
 | 37 | `playertick` | 3 | 3 | 2 | implication |
 | 9 | `{beginstate}` | 2 | 2 | 1 | a group, in either order |
-| 11 | `{beginstate}` | 4 | 4 | 3 | a group, in either order |
+| 11 | `{beginstate}` | 5 | 5 | 3 | a group, in either order |
 | 12 | `{beginstate, timer}` | 2 | 2 | 2 | a group, in either order |
-| 18 | `{beginstate}` | 2 | 2 | 2 | a group, in either order |
+| 18 | `{beginstate}` | 3 | 3 | 2 | a group, in either order |
 | 19 | `{attach, cantrigger, disabletrigger, enabletrigger, shouldretrigger}` | 1 | 1 | 1 | a group, in either order |
 | 25 | `{beginstate, endedrotation}` | 1 | 1 | 1 | a group, in either order |
 | 33 | `{beginstate, timer}` | 3 | 2 | 1 | a group, in either order |

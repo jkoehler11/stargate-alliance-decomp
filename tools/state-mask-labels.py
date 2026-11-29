@@ -192,8 +192,10 @@ def census(recs):
 def joined(textdir, recs):
     """One row per (class, state) with a record: its clause's names and the bits it clears, or its declarations.
 
-    Two rows that agree on the state, the names and the mask are counted once -- the text ships some classes
-    twice (a package directory and the root), and a duplicated row would read as agreement it is not.
+    Two rows of the *same class* that agree on the state, the names and the mask are counted once -- the text
+    ships some classes twice (a package directory and the root), and a duplicated row would read as agreement it
+    is not. Two different classes with identical clauses are kept apart: they are separate carriers, and collapsing
+    them would understate every count the artifact reports.
     """
     by_class = collections.defaultdict(list)
     for (pkg, cls, state) in recs:
@@ -214,13 +216,13 @@ def joined(textdir, recs):
                     cleared = frozenset(i for i in range(64) if (FULL & ~ignore) >> i & 1)
                     sets = frozenset(i for i in range(64) if probe >> i & 1)
                     if names:
-                        key = ("ignore", key_state, names, cleared)
+                        key = ("ignore", cls, key_state, names, cleared)
                         if key not in seen:
                             seen.add(key)
                             ignore_rows.append({"package": pkg, "class": cls, "state": key_state,
                                                 "names": names, "bits": cleared})
                     if declared and key_state:
-                        key = ("probe", key_state, declared, sets)
+                        key = ("probe", cls, key_state, declared, sets)
                         if key not in seen:
                             seen.add(key)
                             probe_rows.append({"package": pkg, "class": cls, "state": key_state,
