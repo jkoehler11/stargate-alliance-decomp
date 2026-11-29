@@ -162,7 +162,7 @@ not a claim that the fix is script-only; `engine` marks a native/engine behavior
 | M-05 | M14A | `Engine.ActionPause` / `MatActionWaitForEvent` | The wait loop yields instead of freezing the game. | script unit |
 | M-06 | M10D | `Engine.MissionObjective` / `StargateContent.SuperSoldier` | The SuperSoldier follows Teal'c onto the bait ledge after the dialogue; the objective completes. | manual |
 | M-07 | M19D | `StargateGame.IntelligentSpawner` / `SquadAIBasic.Spawner` | The first Jaffa wave after the second wall attacks; the spawner name resolves. | script unit |
-| M-08 | M12D | `Engine.SceneManager` / `GameInfo.SceneStarted` / `SceneEnded` | Control returns when the last of two overlapping cutscenes ends; no black screen. | manual |
+| M-08 | M12D | `Engine.SceneManager` / `GameInfo.SceneStarted` / `GameInfo.SceneEnded` | Control returns when the last of two overlapping cutscenes ends; no black screen. | manual |
 | M-09 | M17D | `Engine.MissionObjective` / `StargateContent.C4Prop` | A C4 planted before Carter and Teal'c's lines counts; the level can end. | manual |
 | M-10 | M13C | `Engine.LevelInfo` (event history) / `StargateContent.Jacob_Selmak` | Jacob recognizes that the last captain is already dead; the end is not blocked; the event history is not capped at 64. | script unit |
 | M-11 | M17A | `StargateGame.SquadAIBasic` / `SGOrder` | No crash when the SuperSoldier's body is removed; the charge and its objective complete. | manual |
@@ -180,3 +180,5 @@ class/state in a test map and asserts the transition (teleport tag, dialogue cha
 history); `manual` rows need a played mission. None of these rows is an automated assertion yet: this matrix is
 the 7.4x definition, and the next instrument is the 7.4y script-level mission driver. Animation, audio, UI,
 network and tuning fixes are outside this mission-level matrix.
+
+The matrix's anchors are resolved by `tools/mission-anchors.py` (39 anchors over 19 rows, all resolve); `--check` is part of `make ci`.
