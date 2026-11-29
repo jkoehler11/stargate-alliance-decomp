@@ -1246,20 +1246,23 @@ package from the same build that ships the same property with a value short enou
 
 **The route is empty, and this is the whole population of it.** A delegate property is inherited, so the
 declaration count is not the value count: 2,319 classes hold **5,533** declared delegate slots (a class and each of
-its ancestors), of which **42 ship a value** in a located block, **5,052** are inherited but unset, and **439** sit
-in the 21 classes whose block the locator does not place. The 42 all live in two packages, `GUI` and
+its ancestors), of which **39 ship a value** in a located block, **5,394** are inherited but unset, and **100** sit
+in the **10** classes whose block the locator does not place (the guarded locator's reading; the 42 / 5,052 / 439
+figures this paragraph carried were the unguarded start's). The 39 all live in two packages, `GUI` and
 `StargateMenus`, and **39** of them are the `{object, name}` pair, every one binding the class to itself and to a
 function it declares. `__OnXControllerEvent__Delegate`, the property both this page and U18 turn on, ships in
 **12** classes: **nine** decode at 2-3 bytes and **three** are the residue. No class is left in the build that
 ships the property at a width the reader can read directly, so the second route has no member.
 
-**The residue's tag is not a delegate tag, and an enum property is the control.** Every tag in the 1,898 located
-blocks was typed: 16,012 tags, of which **42** are delegate-named (39 of type 7 -- the type this build's delegate
-tags land on -- two of type 15 and one of type 0), and **exactly three** carry type nibble 15, UELib's
-`FixedArray`. All three carry size class 3, i.e. a fixed 12 bytes, and an array-index byte; and one of the three is
-`Engine.TriggeredProjector.DrawType`, an enum byte property (`property kind UByteProperty`), a kind that cannot
-hold 12 bytes there. Three tags of one shape where one sits on a property that cannot carry the value: the shape is
-a **tag-stream mis-split**, not a delegate type, and the two menu pages are its only other instances.
+**The residue's tag is not a delegate tag, and an enum property is the control.** Every tag in the 1,986 located
+blocks was typed: 15,853 tags, of which **39** are delegate-named, every one of type 7 -- the type this build's
+delegate tags land on -- and **none** carries type nibble 15, UELib's `FixedArray`. The unguarded block start this
+page was first written against read **three** tags of that shape, all with size class 3 (a fixed 12 bytes) and an
+array-index byte, and one of them was `Engine.TriggeredProjector.DrawType`, an enum byte property (`property kind
+UByteProperty`), a kind that cannot hold 12 bytes there. Three tags of one shape where one sits on a property that
+cannot carry the value: the shape is a **tag-stream mis-split**, not a delegate type, and the two menu pages are
+its only other instances. The guarded start -- `block_of`'s default now -- does not read that front as tags at all,
+so all three are gone, and the control row's disappearance is the mis-split reading confirmed from the other side.
 
 Their twelve bytes then have no reading as a binding. They tile as **ten** compact indices
 (`03 07 08 06 90 0a 00 67 03 15 6a 19`; the same ten in both classes but for one byte -- 1642 in `ExtrasPage`,
@@ -1344,7 +1347,8 @@ inline object, **five** more subobject references whose **23** properties all re
 15,821**); `GUI` and `StargateMenus` now render every property their blocks carry. The delegate census closes
 with them: **39** delegate slots ship a value (was 42), **39 of 39** decode as `{object, name}`, the type-15 tag
 count falls from 3 to **1** -- `Engine.TriggeredProjector.DrawType`, the enum property that cannot hold 12 bytes and
-is the control, not a delegate -- and the census's `residue_starts` falls from 6 to **0**.
+is the control, not a delegate -- and, once the guarded start became `block_of`'s default, to **0**; the census's
+`residue_starts` falls from 6 to **0**.
 `inventory/defaults_residue.csv` keeps no rows for the two menu pages, and `inventory/delegate_blockstart.csv`
 drops the six residue-start rows. U18's delegate question is answered in the same commit: there is no delegate
 default in those classes to read, and no residue left in the build.

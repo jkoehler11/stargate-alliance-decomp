@@ -6860,44 +6860,56 @@ member gap this entry described is closed; what remains on those bodies belongs 
   lost is the one row family that cannot be checked from the packages alone.
 
 
-## U45. Five artifacts have no generator, and their committed copies no longer reproduce
+## U45. Five front-end artifacts had no generator -- answered: each has a target that states its tree
 
-**Observed.** `docs/ARTIFACTS.md` still lists seven artifacts whose row reads *"no target runs it"*:
+**Observed (2026-11-28).** `docs/ARTIFACTS.md` listed seven artifacts whose row read *"no target runs it"*:
 `delegate_value_census.csv`, `emit_receiver_join.csv`, `gap_lib_names.csv`, `uscript_calls.csv`,
-`uscript_decls_residue.csv`, `uscript_signatures.csv` and `xdk_lib_residue.csv`. Two of them
-(`gap_lib_names`, `xdk_lib_residue`) read XDK `.lib` archives that are not in the repo, so they cannot be rebuilt from a
-clone at all. The other five are dump- or tree-side and should be reproducible; none of them is.
+`uscript_decls_residue.csv`, `uscript_signatures.csv` and `xdk_lib_residue.csv`. Two of them (`gap_lib_names`,
+`xdk_lib_residue`) read XDK `.lib` archives that are not in the repo and cannot be rebuilt from a clone at all. The
+other five are dump- or tree-side, and none of the five reproduced: `uscript_decls.csv` predated its own parser,
+`uscript_calls.csv` was one operator behind, and `emit_receiver_join.csv` was *unbuildable* rather than stale.
 
-**Measured 2026-11-28, against the real dump and the extracted tree.**
+**Answered (2026-11-28): every one of the five has a target, and the target states the tree and the de-duplication
+rule it assumes.**
 
-* **`uscript_decls.csv` (2,319 rows) predates its own parser.** `tools/uscript-decls.py` writes `file` as the
-  *tree-relative path* and one row per file walked: 4,637 rows over `$WORK/scripts-all` (the two-copy extraction) and
-  2,319 over the per-package tree `$WORK/UnrealScript`, where one row is a `duplicate` (`ACTION_ChangeVehicleStatus`
-  ships in `StargateGame` and `StargateContent`). Rewriting the `file` column as the bare name and sorting the rows --
-  the shape the artifact has -- reproduces its 2,319-row population, and **207 rows still differ, every one in the
-  `class` column's case** (`Action_ConsoleCommand` in the artifact against `ACTION_ConsoleCommand` read from the same
-  file's text), so the artifact is older than the parser's class-name fix. The tool at the commit that last touched the
-  artifact (`ca5939f`) writes the relpath too (4,638 rows), so no committed version of the tool produces it: the tree it
-  was generated from was flat, and that tree is gone.
-* **`uscript_calls.csv` is one operator behind.** A fresh run over `$WORK/scripts-all` reports the artifact's row count
-  exactly (19,142 bodies, 14,428 of 14,442 recorded call targets found, 99.90%) and differs on **496 rows in the `ops`
-  column**, every one of them a `~` the artifact counts and the tool does not (`Left,||;~` against `Left,||`). The
-  recall figure is unaffected, so this is the operator set moving under a stable artifact rather than a scoring change.
-* **`emit_receiver_join.csv` has no input in the repo.** `tools/receiver-join.py` raises
-  `KeyError: 'reason'` on the only residue artifact that is committed (`inventory/uscript_decls_residue.csv`, columns
-  `class,kind,side,name,cause`): the rows it wants are the *emitter's* residue (`reason`, `member`, `receiver`, `why`),
-  which `tools/uscript-emit.py` writes to `$WORK` on every run and which is never committed. So the join is not stale,
-  it is unbuildable from a clone.
+* **The tree was the missing input, not the parser.** `make uscript-tree` extracts `$(WORK)/scripts-dedup` from the
+  packages with `pkg-script-text.py --tree` in 2 s -- one `<Package>/<Class>.uc` per class, 2,319 files. The extracted
+  corpus holds every class **twice** (a flat `<Class>.uc` and a `<Package>/<Class>.uc`, 4,637 files for 2,319
+  classes), which is why the older figures read 20,292 signatures declarations for 10,147 and 19,142 call bodies for
+  9,572: those were the two-copy tree, not the population. `make uscript-decls`, `make uscript-signatures` and
+  `make uscript-calls` walk the one-copy tree, and the artifacts' `file` column is that tree-relative path.
+* **The regeneration is a measurement, not a re-baseline.** `uscript_decls.csv` is 2,319 rows whose class column is
+  **identical to the committed copy on every row** -- what changes is the `file` column (bare name to tree-relative
+  path) and the order, not the reading; `uscript_signatures.csv` is 10,147 rows, 687 joined and
+  **687 of 687** parameter slots; `uscript_calls.csv` is 9,572 body rows with recall unchanged at **14,428 of 14,442
+  (99.90%)**. `uscript_decls_residue.csv` is **byte-identical** to the committed copy -- 113 names, same order -- which
+  is the control: the walk changed and the reading did not.
+* **Which tree you read is visible in the class column.** Over `$WORK/UnrealScript` (the reconstruction) 47 rows differ
+  from the committed artifact's class spelling, 40 of them case only; over the package-built tree **none** does. The
+  earlier note's 207-row count is superseded by that pair -- the artifact was not older than the parser, the
+  reconstructed tree spells a class the way its own source did.
+* **The writers sort, because the walk does not.** `os.walk` yields directories in filesystem order, so an unsorted
+  artifact is a fresh permutation on every run and cannot be quoted as a control. All three now sort their rows by
+  their own key; two consecutive `make` runs over the same dump have the same md5.
+* **`uscript_calls.csv`'s `ops` column moved for a lexer reason, not a scoring one.** The 246 rows carrying a `~` were
+  the older lexer splitting `~=` into two tokens; `~=` is one operator, is now recorded as one, and `ComplementEqual`
+  maps to `~=` in the operator table. No recorded target in this corpus carries that prefix, so recall is untouched --
+  the column's `~` rows were a tokenisation artefact of the run that wrote them.
+* **`make receiver-join` produces the input it was missing.** `receiver-join.py` needs the **emitter's** residue
+  (`reason`, `member`, `receiver`, `why`), whose rows carry emitted and shipped bytes and therefore can never be
+  committed; the target runs `uscript-emit.py` into `$(WORK)` with `--residue-out` and joins that run, reading that
+  run's emit table too so both halves come from one score.
+* **`make delegate-value-census` moved its artifact, because the locator it reads changed under it.** `block_of` takes
+  its guard by default now, and the guarded start does not read the class record's front bytes as tags: 1,898 -> **1,986**
+  blocks (classes with no located block 21 -> **10**), 16,012 -> **15,853** tags, 439 -> **100** unplaced slots. The
+  corpus's only type-15 tag went with them -- the row `docs/CLASS_DEFAULTS.md` had already called a tag-stream
+  mis-split, so its disappearance confirms that reading from the other side, and the three passages quoting the
+  old figures are corrected with the artifact in the same commit.
 
-**Why it matters.** The ARTIFACTS page's own rule is that an artifact with no target drifts silently, and these are the
-three the front end's prose quotes highest (10,147 signatures, 19,142 call bodies, 687 joined). Nothing in `make ci`
-can see a drift here: each tool's `--check` is a synthetic self-test, so the committed CSV is never compared with what
-the tool would write today.
+**What still has no generator.** `gap_lib_names.csv` and `xdk_lib_residue.csv` read XDK `.lib` archives (PLAN 4.2's
+`XDK_LIBS`) that are not in the repo. Both are named on `docs/ARTIFACTS.md`'s page; neither can be made reproducible
+from a clone.
 
-**What would settle it.** One target per artifact, each stating the tree and the de-duplication rule it assumes
-(`make uscript-decls` over `$(WORK)/UnrealScript`, rows sorted by the bare file name), then a single regeneration that
-also corrects the five doc blocks quoting the numbers; and for the join, either commit the emitter's residue next to the
-artifact or give `receiver-join.py` a `--residue` default that reads the emitter's own run. The first instrument is
-cheap: run each tool at the commit that last touched its artifact (`git log -1 --format=%h -- inventory/<file>`) and at
-`HEAD` over the same tree; where both differ from the artifact the tree layout is the cause, and where only `HEAD`
-differs it is the parser.
+**The rule this leaves.** A committed CSV's target has to state the tree and the de-duplication rule it assumes, and
+its writer has to sort, or "regenerated" is a fresh measurement every time and the artifact can never be the control
+its own page quotes it as.

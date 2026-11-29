@@ -26,6 +26,11 @@ Three populations, one artifact (`kind` column):
     python3 tools/delegate-value-census.py --check        # synthetic self-test, no dump, writes nothing
 
 Rows never carry a value's bytes, only its shape and resolution.
+
+The block a property is read from is `defaults-emit.block_of`, which takes its guard by default, and that choice is
+part of the reading: the unguarded start reads the class record's front bytes as tags, so it locates 88 fewer blocks
+and types 159 more tags than the guarded one -- including the only type nibble 15 this tool ever reported. A run that
+does not say which locator it used is comparing two measurements.
 """
 import argparse
 import collections
@@ -230,6 +235,7 @@ def sweep(system_dir, pkgs):
     declared_all = cd.declared_properties()
     props_meta = de.property_meta()
     rows, tally = [], collections.Counter()
+    reasons = collections.Counter()      # why a class with a delegate slot has no located block
     for pkg_name in pkgs:
         path = os.path.join(system_dir, pkg_name + ".u")
         if not os.path.isfile(path):
@@ -246,10 +252,12 @@ def sweep(system_dir, pkgs):
             slots = {k: v for k, v in decl_map.items() if is_delegate(k, v[1])}
             tally["classes"] += 1
             tally["declared_slots"] += len(slots)
-            got, _why = de.block_of(pkg, cls, supers, declared_all, want_score=True)
+            got, why = de.block_of(pkg, cls, supers, declared_all, want_score=True)
             if got is None:
                 tally["slots_without_a_block"] += len(slots)
                 tally["classes_without_a_block"] += 1 if slots else 0
+                if slots:
+                    reasons[why or "unstated"] += 1
                 continue
             props, start, _clean = got
             tally["blocks"] += 1
@@ -280,6 +288,12 @@ def sweep(system_dir, pkgs):
                     tally["residue_own_first"] += sum(1 for r in extra if r["verdict"] == "own-first")
             tally["slots_shipped"] += len(seen & set(slots))
             tally["slots_inherited_unset"] += len(set(slots) - seen)
+    if reasons:
+        # A count of unlocated blocks cannot say which refusal moved when the locator changes; the reason
+        # can. Printed, not written -- the artifact's rows stay a measurement.
+        print("blocks not located (%d class(es) that declare a delegate slot):" % sum(reasons.values()))
+        for why, n in sorted(reasons.items(), key=lambda kv: (-kv[1], kv[0])):
+            print("   %-78s %4d" % (why[:78], n))
     for row in rows:
         if row["kind"] == "value":
             tally["value_" + row["verdict"]] += 1

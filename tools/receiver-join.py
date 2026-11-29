@@ -167,6 +167,17 @@ def render(rows, census):
     for r in rows:
         by[(r["family"], r["where"])] += int(r["bodies"])
     lines = []
+    if total == 0:
+        # The join's input is the emitter's residue, and the emitter can have none: a body is in that CSV only
+        # while it is refused or emits-and-differs. Emitting the family tables anyway puts a caption counting
+        # refusals above an empty table, which reads as a parser that found nothing rather than a corpus with
+        # nothing left to refuse.
+        return ("**No body is refused, so there is nothing to join** (`inventory/emit_receiver_join.csv`; "
+                "{:,} modelled of {:,} walked). The four-family table this block carried -- 353 refusals over the "
+                "bare-call, member-call and member-read families -- is the snapshot of the run that still had a "
+                "residue: every body in the corpus now emits and matches its shipped bytes, so this instrument has "
+                "nothing to classify until a refusal is introduced.").format(
+                    census.get("modelled", 0), census.get("walked", 0))
     lines.append("**{:,} refused bodies over the four receiver families, joined to the corpus's own "
                  "declarations** (`inventory/emit_receiver_join.csv`; {:,} modelled of {:,} walked, so the join is "
                  "over the residue and not over the corpus).".format(
@@ -227,7 +238,11 @@ def render(rows, census):
 
 
 def read_artifact(path):
+    """(family rows, census row). An artifact whose join found nothing is a census row and no families, which is not
+    the same thing as a missing file -- so a caller tests `census`, never `rows`."""
     rows, census = [], {}
+    if not os.path.exists(path):
+        return rows, census
     with open(path, newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
             if r["family"] == "(census)":
@@ -354,8 +369,8 @@ def main():
     if args.check:
         return self_check()
     if args.check_doc:
-        rows, _census = read_artifact(OUT)
-        if not rows:
+        rows, census = read_artifact(OUT)
+        if not census:
             print("FAIL receiver-join: %s is missing" % OUT)
             return 1
         block = render(rows, emit_census(args.emit))
@@ -371,8 +386,8 @@ def main():
         print("ok   receiver-join: %s reproduces from the committed CSV" % args.check_doc)
         return 0
     if args.report or args.write_doc:
-        rows, _census = read_artifact(OUT)
-        if not rows:
+        rows, census = read_artifact(OUT)
+        if not census:
             print("FAIL receiver-join: %s is missing" % OUT)
             return 1
         block = render(rows, emit_census(args.emit))

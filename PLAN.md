@@ -19511,6 +19511,41 @@ sequence.
   doc blocks quoting the numbers, and a committed (or defaulted) emitter residue for the join. Depth: `docs/UNKNOWNS.md`
   U45.
 
+### Execution notes (2026-11-28b, the front end: five artifacts no tool rebuilt now have targets, and each states its tree)
+
+- **Task.** U45 named five front-end artifacts with no generator -- `uscript_decls.csv`, `uscript_decls_residue.csv`,
+  `uscript_signatures.csv`, `uscript_calls.csv`, `emit_receiver_join.csv` -- and `docs/ARTIFACTS.md` called them "no
+  target runs it". Three did not reproduce, and the join was unbuildable.
+- **The tree was the missing input.** Every stage walks a directory, and the extracted corpus holds each class twice
+  (4,637 files / 2,319 classes), so the artifacts carried the two-copy populations: 20,292 signature declarations for
+  10,147 and 19,142 call bodies for 9,572. `make uscript-tree` extracts the one-copy tree from the packages in 2 s and
+  the three stages walk it, so the dedup rule is now a stated property of the target instead of a property of whichever
+  tree the last hand-run happened to use.
+- **Regenerated: 2,319 decl rows**, the class column identical to the committed copy on every row (the `file` column
+  becomes the tree-relative path and the rows sort),
+  **10,147 signatures / 687 joined / 687 of 687 slots**, **9,572 call bodies with recall unchanged at 14,428 of 14,442
+  (99.90%)**. `uscript_decls_residue.csv` reproduces **byte-identically** (113 names, same order): the walk moved and
+  the reading did not, which is the control this bundle quotes. The writers now sort their rows -- `os.walk`'s order is
+  the filesystem's, so an unsorted artifact is a new permutation each run and cannot be a gate.
+- **The `ops` column's `~` was a lexer artefact.** 246 rows carried `~` because the older lexer split `~=` into two
+  tokens; `~=` is one operator (`ComplementEqual`) and is recorded as one now. Recall is untouched -- no recorded
+  target in this corpus uses that prefix.
+- **`uscript_signatures.csv`'s 41-row question is the tree's.** Over `$WORK/UnrealScript` (Sg1Tool's reconstruction,
+  2,319 files) the stage reads 10,106 declarations and joins 686 of 687, one parameter slot short; over the
+  package-built tree it is 10,147 / 687 / 687. The 41 declarations are text only the shipped `ScriptText` carries.
+- **`make receiver-join` builds its own input.** The join reads the emitter's residue, whose rows carry emitted and
+  shipped bytes, so it can never be committed and the artifact was unbuildable rather than stale; the target runs the
+  emitter into `$(WORK)` and joins that run.
+- **`make delegate-value-census` moved its artifact.** `block_of` now takes its guard by default, and the guarded start
+  no longer reads the class record's front bytes as tags: 1,898 -> 1,986 blocks, 16,012 -> 15,853 tags, 439 -> 100
+  unplaced slots, and the corpus's only type-15 tag is gone -- the row `docs/CLASS_DEFAULTS.md` had already called a
+  mis-split. That page's three passages and this ledger's U45 are corrected with the artifact.
+- **Not in this PR.** The two XDK-side artifacts (`gap_lib_names.csv`, `xdk_lib_residue.csv`) still have no generator:
+  they read archives the repo does not carry. The emitter's own run is unchanged and so is `l1_ready.csv`.
+- **Gates.** `make ci` green; the three stage-2 targets reproduce byte-identically over two consecutive runs (md5),
+  and each tool's `--check` is the synthetic self-test `tool-check-contract` drives. `make -n help` parses the new
+  `.PHONY` line, which is edited by structure rather than by anchor.
+
 ### Execution notes (2026-11-22, the extents' tail read past its window, the loop back-edge, and the fragment in a hole the map never entered: 4 rows and 720 bytes)
 
 - **Task.** The last note left the `no-close`/long-tail window (`0x003b0ef0`, a 707-byte gap behind it) and the
