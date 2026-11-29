@@ -1383,8 +1383,9 @@ opcode-refusals:
 header-run:
 	@$(PYTHON) tools/header-run.py "$(SG1_DUMP)/Stargate_SG-1_-_The_Alliance-2005-12-15/System" -o inventory
 	@$(PYTHON) tools/header-run.py --profile -o inventory
+	@$(PYTHON) tools/header-run.py --residue -o inventory
 	@$(PYTHON) tools/header-run.py --write-doc docs/BYTECODE.md
-	@echo "wrote inventory/header_run.csv, inventory/header_run_profile.csv, docs/BYTECODE.md"
+	@echo "wrote inventory/header_run.csv, inventory/header_run_profile.csv, inventory/header_run_residue.csv, docs/BYTECODE.md"
 
 matching-baseline:
 	@$(PYTHON) tools/uscript-dis.py --baseline "$(SG1_DUMP)/Stargate_SG-1_-_The_Alliance-2005-12-15/System" -o inventory

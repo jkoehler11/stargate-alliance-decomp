@@ -8,6 +8,7 @@ between `FriendlyName` and the script -- the offset `--start` measured three way
 
     python3 tools/header-run.py SYSTEM_DIR -o inventory     # writes inventory/header_run.csv
     python3 tools/header-run.py --profile -o inventory      # writes inventory/header_run_profile.csv
+    python3 tools/header-run.py --residue -o inventory      # writes inventory/header_run_residue.csv
     python3 tools/header-run.py --report                    # the same read, printed
     python3 tools/header-run.py --write-doc docs/BYTECODE.md
     python3 tools/header-run.py --check-doc docs/BYTECODE.md
@@ -21,11 +22,13 @@ exports):
 * `w1`/`w2` are a **source line and character offset** pair, and the position is the function's **body**, not its
   declaration: `w2` is the first character after the declaration's `{` (the column histogram peaks at 1 -- the
   first character of the body's first line -- and `w2 - first token` is 0 on 6,269 rows), and the line `w2` falls on
-  is `w1` on **11,564 of 11,677** (99.0%). The count starts at the **text start**, not at the first `class `/`//`
-  token: 52 classes begin with one or more blank lines before that token (409 rows with one, 60 with two, 12 with
-  four), the compiler counted them, and the token strip swallows them -- which is what the 430 rows that looked one
-  line early were. Walking the cut back over every leading `\\r\\n` is the rule (`blanks` says what it restored per
-  class), and 405 of the 481 restored rows are then exact.
+  is `w1` on **11,564 of 11,677** (99.0%). The count starts at the **text start**, and the `TextBuffer` export says
+  where that is: every one of the 2,319 `ScriptText` exports in the 18 packages is `<9 zero bytes><compact index
+  length><text><NUL>` with `prefix + length + 1 == size` on all 2,319, so `text_buffer()` reads the start instead of
+  searching for a token. The token search this replaces -- `class `/`//` in the first 4 KiB, walked back over the
+  `\\r\\n` it swallowed -- began the text of 101 classes after their `/* ... */` banner block and of five more after a
+  leading space or tab, and what a class loses at its head reads as a constant `d_char` on every row of that class:
+  that was the whole `head` population, not a revision of those sources.
 * `w3` is the script's size **in memory**, with every compact index operand widened to four bytes -- the field
   `--sizefield` measures exactly (11,687 of 11,687); this tool prints the same word as a control, not as a new claim.
 
@@ -73,6 +76,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = "header_run.csv"
 PROFILE = "header_run_profile.csv"
+RESIDUE = "header_run_residue.csv"
 DOC_START = "<!-- generated:header-run -->"
 DOC_END = "<!-- /generated:header-run -->"
 BASELINE = os.path.join("inventory", "matching_baseline.csv")
@@ -91,6 +95,13 @@ ROW = ["package", "class", "function", "status", "w0", "w1", "w2", "w3", "script
 PROFILE_ROW = ["package", "class", "samples", "first_off", "last_off", "head_dc", "head_dl", "last_dc", "last_dl",
                "min_dc", "max_dc", "min_dl", "max_dl", "steps", "steps_up", "steps_down", "max_step",
                "max_step_after", "span_chars", "exact_chars", "const_chars", "step_chars", "trend"]
+
+# One row per place a class's delta moves -- the same read as the profile, one change point per row instead of one
+# class. `header_run.csv` carries a delta per sample and the profile names only the biggest step; a reader who wants
+# to look at the text a difference sits in needs every step and the two spans on either side of it.
+RESIDUE_ROW = ["package", "class", "order", "kind", "from_function", "from_dc", "from_dl", "to_function",
+               "to_dc", "to_dl", "step_chars", "step_lines", "before_chars", "before_lines",
+               "after_chars", "after_lines"]
 
 # `_SRC_FUNC` is `uscript-dis.py`'s own declaration pattern; the position of a declaration is the property this tool
 # measures, so it reads the same pattern the rest of the project keys declarations with rather than a second copy.
@@ -171,14 +182,60 @@ def packages(path):
     return [path]
 
 
-def class_texts(pkg):
-    """{class name: (its `ScriptText` cut where the compiler's line count started, blank lines restored)}.
+def compact_index(raw, off):
+    """`(value, next offset)` for one UE2 compact index: 6 bits, then 7 per byte, bit 7 ends the run.
 
-    The rest of the tree cuts the buffer at its first `class ` or `//` token, which is right whenever that token
-    opens the buffer's text. It is wrong for the 51 classes whose text begins with blank line(s) before the token:
-    the compiler counted those lines, the strip removes them, and every line word in that class then reads one (or
-    two, or four) too large. Walking the cut back over every leading `\\r\\n` restores the count -- measured, that is
-    the whole of the 430-row "one line early" population -- and `blanks` keeps what each class needed.
+    `ue2pkg.read_index` tests `b & 0x7f` for the continuation instead of bit 7, which is right for every index the
+    export and import tables hold and wrong for the first multi-byte value this project reads from a payload: the
+    `ScriptText` length. Both codecs agree on a one-byte index, which is why the tables never showed the difference.
+    """
+    b = raw[off]
+    off += 1
+    sign, more, val, shift = b & 0x80, b & 0x40, b & 0x3F, 6
+    while more and shift < 40:
+        b = raw[off]
+        off += 1
+        val |= (b & 0x7F) << shift
+        shift += 7
+        more = b & 0x80
+    return (-val if sign else val), off
+
+
+def text_buffer(raw, where=""):
+    """A `TextBuffer.ScriptText` payload's text, cut by the export's own length field.
+
+    The payload is `<9 zero bytes><compact index length><text><NUL>`, and the three parts account for the export's
+    whole byte range on **2,319 of 2,319** `ScriptText` exports in the 18 `System/*.u` packages -- so the start of
+    the class's text is a field to read, not a token to guess at. The token search this replaces (the first `class `
+    or `//` in 4 KiB, walked back over the blank lines it swallowed) is what made 101 classes' banner blocks and
+    five classes' leading space or tab disappear; every sample in such a class then reads one constant offset late,
+    which the profile reported as a `head` shape.
+
+    A payload whose three parts do not add up refuses by name instead of guessing a start: the rest of the tool's
+    numbers depend on this offset.
+    """
+    if len(raw) < 11:
+        raise SystemExit("header-run: %s: a %d-byte ScriptText is too short for the length field"
+                         % (where or "?", len(raw)))
+    if raw[:9] != b"\x00" * 9:
+        raise SystemExit("header-run: %s: the ScriptText prologue is %r, not nine zero bytes"
+                         % (where or "?", raw[:9]))
+    n, off = compact_index(raw, 9)
+    if off + n != len(raw) or raw[-1:] != b"\x00":
+        raise SystemExit("header-run: %s: the ScriptText length %d from offset %d does not account for the "
+                         "%d-byte export (prefix 9, index %d, text+NUL %d)"
+                         % (where or "?", n, off, len(raw), off - 9, len(raw) - off))
+    return raw[off:off + n - 1].decode("latin1", "replace")
+
+
+def class_texts(pkg):
+    """{class name: (its `ScriptText`, the blank lines it begins with)}.
+
+    The text starts where the export's length field says it does, so a class's leading banner comment and its
+    leading blank lines are part of the count the compiler wrote (`blanks` is measured, not restored). The other
+    reader of the same payload in this tree, `tools/pkg-script-text.py`, still locates the text by its first token;
+    its consumers count declarations and comments rather than positions, so the banner is a display difference
+    there -- `docs/PACKAGE_SCRIPT_TEXT.md` names it as the follow-up.
     """
     out = {}
     for i, e in enumerate(pkg.exports, 1):
@@ -190,15 +247,12 @@ def class_texts(pkg):
             if pkg.class_name_of(kid) != "TextBuffer" or pkg.name(kid["name"]) != "ScriptText":
                 continue
             raw = pkg.data[kid["offset"]:kid["offset"] + kid["size"]]
-            starts = [x for x in (raw.find(b"class ", 0, 4096), raw.find(b"//", 0, 4096)) if x >= 0]
-            if not starts:
-                break
-            cut = min(starts)
-            blanks = 0
-            while cut >= 2 and raw[cut - 2:cut] == b"\r\n":
-                cut -= 2
+            text = text_buffer(raw, "%s.%s" % (os.path.basename(pkg.path), pkg.name(e["name"])))
+            blanks, probe = 0, 0
+            while text.startswith("\r\n", probe) or text.startswith("\n", probe):
+                probe += 2 if text.startswith("\r\n", probe) else 1
                 blanks += 1
-            out[pkg.name(e["name"])] = (raw[cut:].rstrip(b"\x00").decode("latin1", "replace"), blanks)
+            out[pkg.name(e["name"])] = (text, blanks)
             break
     return out
 
@@ -233,8 +287,14 @@ def anchor(text, m):
     """The text offset the payload's `w2` names, or `None` when the declaration has no body to name.
 
     A `;` before any `{` is a declaration with no body (`delegate OnAdjustVolume( float NewVolume );`), and the pair
-    points at that `;`. Otherwise skip whitespace, `//` and `/* */` comments and `local` lines and answer the first
-    character left -- which is the closing brace for an empty body.
+    points at that `;`. Otherwise skip whitespace, `//` and `/* */` comments, `local` lines and preprocessor lines
+    and answer the first character left -- which is the closing brace for an empty body.
+
+    **A `#` line carries no statement, and the compiler's word is past it.** A body that opens with
+    `#ifndefPS2` / `#ifdefPS2` (the shape 27 `StargatePawn` bodies use) put the anchor on the `#` while `w2` named
+    the first statement after the directive's `local`s, so every such row measured the directive preamble as its
+    `d_char`: 58 rows in 22 classes, and exactly the rows whose `d_char` matched the character count of the lines
+    between the `#` and the statement.
     """
     i = m.start()
     brace = text.find("{", i)
@@ -258,6 +318,9 @@ def anchor(text, m):
                 return None
             pos = e + 2
         elif LOCAL.match(text, pos):
+            e = text.find("\n", pos)
+            pos = end if e < 0 else e + 1
+        elif text[pos] == "#":
             e = text.find("\n", pos)
             pos = end if e < 0 else e + 1
         else:
@@ -436,6 +499,15 @@ def totals(rows):
                                     if (srt[i + 1][1], srt[i + 1][2]) != (srt[i][1], srt[i][2]))
     c["blank_classes"] = len(blank_keys)
     c["shift_classes"] = len(shift_keys)
+    res = residue(rows)
+    c["res_rows"] = len(res)
+    c["res_classes"] = len({(r["package"], r["class"]) for r in res})
+    c["res_head"] = sum(1 for r in res if r["kind"] == "head")
+    c["res_steps"] = sum(1 for r in res if r["kind"] == "step")
+    c["res_max"] = max([abs(int(r["step_chars"])) for r in res] or [0])
+    c["res_max_after"] = next(("%s.%s" % (r["class"], r["to_function"]) for r in res
+                               if abs(int(r["step_chars"])) == c["res_max"]), "")
+    c["res_small"] = sum(1 for r in res if abs(int(r["step_lines"])) <= 4)
     for p in profile(rows):
         c["prof_classes"] += 1
         c["prof_" + p["trend"]] += 1
@@ -523,6 +595,69 @@ def read_profile(path=None):
         return list(csv.DictReader(fh))
 
 
+def residue(rows):
+    """One row per place a class's delta moves: the head, and every change point after it.
+
+    `header_run.csv` carries one delta per sample, and a reader who wants to look at the text where the difference
+    sits needs the *span*: which declaration the delta moves after, by how much, and how many characters and lines
+    of the class's text sit between that sample and the next one. That is the span the difference has to be inside,
+    because both ends of it are measured positions.
+
+    `kind` is `head` when the class's first sample is already off -- the difference is in its head and never comes
+    back -- and `step` at every change point after it. A class with two samples can only show a `head`.
+    """
+    by = collections.defaultdict(list)
+    for r in rows:
+        if str(r.get("anchored")) != "1":
+            continue
+        by[(r["package"], r["class"])].append((int(r["body_off"]), r["function"], int(r["d_line"]),
+                                               int(r["d_char"]), int(r["body_line"])))
+    out = []
+    for key in sorted(by):
+        v = sorted(by[key])
+        first = (v[0][2], v[0][3])
+        if first != (0, 0):
+            out.append({"package": key[0], "class": key[1], "order": 0, "kind": "head",
+                        "from_function": "", "from_dc": "", "from_dl": "",
+                        "to_function": v[0][1], "to_dc": v[0][3], "to_dl": v[0][2],
+                        "step_chars": v[0][3], "step_lines": v[0][2],
+                        "before_chars": 0, "before_lines": 0,
+                        "after_chars": (v[1][0] - v[0][0]) if len(v) > 1 else 0,
+                        "after_lines": (v[1][4] - v[0][4]) if len(v) > 1 else 0})
+        for i in range(1, len(v)):
+            d0, d1 = (v[i - 1][2], v[i - 1][3]), (v[i][2], v[i][3])
+            if d0 == d1:
+                continue
+            out.append({"package": key[0], "class": key[1], "order": i, "kind": "step",
+                        "from_function": v[i - 1][1], "from_dc": d0[1], "from_dl": d0[0],
+                        "to_function": v[i][1], "to_dc": d1[1], "to_dl": d1[0],
+                        "step_chars": d1[1] - d0[1], "step_lines": d1[0] - d0[0],
+                        "before_chars": v[i][0] - v[i - 1][0],
+                        "before_lines": v[i][4] - v[i - 1][4],
+                        "after_chars": (v[i + 1][0] - v[i][0]) if i + 1 < len(v) else 0,
+                        "after_lines": (v[i + 1][4] - v[i][4]) if i + 1 < len(v) else 0})
+    return out
+
+
+def write_residue(out, rows):
+    path = os.path.join(out, RESIDUE)
+    os.makedirs(out, exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        wr = csv.DictWriter(fh, fieldnames=RESIDUE_ROW, lineterminator="\n")
+        wr.writeheader()
+        for r in residue(rows):
+            wr.writerow(r)
+    return path
+
+
+def read_residue(path=None):
+    path = path or os.path.join(ROOT, "inventory", RESIDUE)
+    if not os.path.exists(path):
+        raise SystemExit("header-run: %s is missing (run `make header-run`)" % path)
+    with open(path, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
 def read_rows(path=None):
     path = path or os.path.join(ROOT, "inventory", OUT)
     if not os.path.exists(path):
@@ -566,8 +701,8 @@ def block(rows):
         a("| `w1`/`w2` are a (line, offset) pair | the line `w2` falls on is `w1` on **%d** of %d, within two lines "
           "on **%d**; %d above and %d below |"
           % (c["shift_zero"], c["shift_known"], c["shift_two"], c["shift_pos"], c["shift_neg"]))
-        a("| the count starts at the text start | **%d** rows in **%d** classes carry a blank line the token strip "
-          "swallows, and the restored count is exact on **%d** of them |"
+        a("| the count starts at the text start | the text begins where the `TextBuffer` export's length field says "
+          "it does, so **%d** rows in **%d** classes open with a blank line, and the count is exact on **%d** of them |"
           % (c["blank_rows"], c["blank_classes"], c["blank_exact"]))
     a("| the pair names a position the text spells | a declaration's is its body's first statement (`anchor`), an "
       "`ignores` entry's is the character after the name; both are exact (`d_char` and `d_line` 0) on **%d** of "
@@ -590,9 +725,19 @@ def block(rows):
       "reproduces after the head), **%d** `tail` (only the last sample is off) and **%d** `interior` (the delta comes "
       "and goes) |"
       % (c["prof_clean"], c["prof_head"], c["prof_tail"], c["prof_interior"]))
-    a("| the line word alone under-reports it | `shift` is non-zero on **%d** rows in **%d** classes only, because a "
-      "character delta that spans whole lines leaves the line word equal |"
-      % (c["shift_pos"] + c["shift_neg"], c["shift_classes"]))
+    a("| where the delta moves | **%d** rows in **%d** classes (`inventory/header_run_residue.csv`): **%d** off from "
+      "the class's first sample and **%d** change points, each with the declaration it moves after and the text span "
+      "on either side; the largest is **%d** characters (`%s`), and **%d** of the rows move by four lines or less |"
+      % (c["res_rows"], c["res_classes"], c["res_head"], c["res_steps"], c["res_max"], c["res_max_after"],
+         c["res_small"]))
+    if c["shift_pos"] + c["shift_neg"]:
+        a("| the line word alone under-reports it | `shift` is non-zero on **%d** rows in **%d** classes only, because a "
+          "character delta that spans whole lines leaves the line word equal |"
+          % (c["shift_pos"] + c["shift_neg"], c["shift_classes"]))
+    else:
+        a("| the two words agree | `w2` falls on `w1`'s line on **every** row (%d of %d) once the text starts where "
+          "the export says it does: the head this reader used to cut was the only thing that separated them |"
+          % (c["shift_zero"], c["shift_known"]))
     a("| the declaration the pair picked | **%d** of %d scripted rows: %d strict, %d `delegate`, %d with the "
       "modifiers the pattern hides, %d an `ignores` entry, %d by none |"
       % (c["decls_known"], c["status:scripted"], c["kind:strict"], c["kind:delegate"], c["kind:loose"],
@@ -716,6 +861,30 @@ def check():
                          {k: g.get(k) for k in PROFILE_ROW}, w))
                 fails += 1
                 break
+    want = residue(rows)
+    got = read_residue()
+    if len(got) != len(want):
+        print("FAIL header-run: %s has %d rows, the artifact gives %d" % (RESIDUE, len(got), len(want)))
+        fails += 1
+    else:
+        for g, w in zip(got, want):
+            if any(str(g.get(k, "")) != str(w[k]) for k in RESIDUE_ROW):
+                print("FAIL header-run: %s row %s.%s order %s is stale: %r vs %r"
+                      % (RESIDUE, w["package"], w["class"], w["order"],
+                         {k: g.get(k) for k in RESIDUE_ROW}, w))
+                fails += 1
+                break
+    # The two artifacts read the same change points: a class's steps plus its head is how many rows the residue
+    # must carry, and a disagreement means one of the two readings lost a change point rather than found one.
+    prof = {(p["package"], p["class"]): p for p in profile(rows)}
+    counts = collections.Counter((r["package"], r["class"]) for r in want)
+    for key, p in prof.items():
+        head = 1 if (int(p["head_dc"]), int(p["head_dl"])) != (0, 0) else 0
+        if counts[key] != int(p["steps"]) + head:
+            print("FAIL header-run: %s.%s has %d residue rows but %d change points and head %d"
+                  % (key[0], key[1], counts[key], int(p["steps"]), head))
+            fails += 1
+            break
     if c["delta_rows"] != c["dc_nonzero"] or c["dc_nonzero"] < c["dl_nonzero"]:
         print("FAIL header-run: the delta columns disagree (dc %d, dl %d, rows %d): a row with a line delta and no "
               "character delta is impossible in one text" % (c["dc_nonzero"], c["dl_nonzero"], c["delta_rows"]))
@@ -746,7 +915,7 @@ def report(rows):
     if c["shift_known"]:
         print("  line(w2) - w1: exact %d, within two lines %d, above %d, below %d, of %d"
               % (c["shift_zero"], c["shift_two"], c["shift_pos"], c["shift_neg"], c["shift_known"]))
-        print("  rows whose class text needed a blank line restored: %d in %d classes"
+        print("  rows whose class text opens with a blank line: %d in %d classes"
               % (c["blank_rows"], c["blank_classes"]))
         print("  the pair to the body's first statement: exact on %d of %d declared rows; %d rows in %d classes "
               "carry a delta (max %d chars, %d lines; %d classes constant, %d varying over %d change points)"
@@ -771,6 +940,8 @@ def main():
     ap.add_argument("--check", action="store_true", help="no dump: reconcile with matching_baseline.csv")
     ap.add_argument("--profile", action="store_true",
                     help="write inventory/header_run_profile.csv from the committed artifact (no dump)")
+    ap.add_argument("--residue", action="store_true",
+                    help="write inventory/header_run_residue.csv from the committed artifact (no dump)")
     args = ap.parse_args()
 
     if args.check:
@@ -782,6 +953,11 @@ def main():
         rows = read_rows(os.path.join(args.out, OUT) if args.out else None)
         print("wrote %s (%d classes)" % (write_profile(args.out or os.path.join(ROOT, "inventory"), rows),
                                          len(profile(rows))))
+        return 0
+    if args.residue:
+        rows = read_rows(os.path.join(args.out, OUT) if args.out else None)
+        print("wrote %s (%d change points)" % (write_residue(args.out or os.path.join(ROOT, "inventory"), rows),
+                                               len(residue(rows))))
         return 0
     if args.report:
         return report(read_rows(os.path.join(args.out, OUT) if args.out else None))
