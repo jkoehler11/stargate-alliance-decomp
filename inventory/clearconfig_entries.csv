@@ -1,0 +1,7 @@
+kind,site,owner,pushes,arg1,arg2,arg3,arg4,arg5,arg6,arg7,filename,dword_refs,evidence
+native,0x0004bb6f,execClearConfig+0xaf,2,reg:eax,reg:ecx,,,,,,,,"2-push; annotated: native 537 `ClearConfig`: class = [ebp+0x24], name = the FFrame's optional string"
+native,0x0004bca8,Core_UnClass+0xe8,2,reg:ecx,reg:edi,,,,,,,,"2-push; annotated: the static native (0) behind the binder name `execStaticClearConfig`; ecx is reloaded with the class's defaults object at 0x4bca2, after the pushes"
+defaults,0x0006d18d,Core_UnClass+0x25d,2,reg:ebp,reg:edi,,,,,,,,"2-push; annotated: UnClass.cpp defaults arm: this = [ebp+0x4e8], guarded by `Defaults.Num()==GetPropertiesSize()`"
+defaults,0x0006d3a9,Core_UnClass+0x479,2,reg:ebp,reg:edi,,,,,,,,"2-push; annotated: UnClass.cpp defaults arm, second copy in the same body"
+defaults,0x0006d4e7,Core_UnClass+0x5b7,2,reg:ebp,reg:ecx,,,,,,,,"2-push, arguments inherited from the call before it; annotated: UnClass.cpp arm through 0x357d0, the object lookup the debug arms use; its two arguments are the ones the preceding call was given"
+target,0x0006c100,UObject::ClearConfig,0,,,,,,,,,0,no table holds a pointer: the image has 0 dword reference(s)

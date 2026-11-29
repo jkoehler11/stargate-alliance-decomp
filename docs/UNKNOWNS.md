@@ -7125,9 +7125,26 @@ path, and their 298 keys are dead. The port's inheritance rule is therefore the 
 inherited keys that would tune a decoded default are the observable difference if a build with another
 loader appears.
 
-**What is left.** The buffer at `0x6c57c` is filled by the config cache's slot 14 (`0x38`,
-`FUN_00028020`) inside a loop; naming that loop is a decompile of `0x6c100`, not a boot. A future build
-needs the same census before its loader is assumed to behave the same way.
+**Answered 2026-11-29 (2.5ad) -- the last entry names the same file.** The body behind `0x6c57c` is
+`UObject::ClearConfig` (`FUN_0006c100`, 1,282 bytes, two arguments, five `E8` entries and no dword
+anywhere holding its address). It composes the section `Name.Class` and the `.ini` name from the class
+record's `ConfigName` (`0x6c1ae`, `0x6c331`), prints both in its own debug line (`0x4df038`), clears the
+section through cache slot 8 or one key through slots 7 and 14, and re-enters `LoadConfig` with the name
+it composed. So this is the fourth entry that names a file and it names the object's own: the clear path
+cannot reach an ancestor's `.ini` either.
+
+**Slot 14, named.** The earlier reading ("the buffer is filled by slot 14 inside a loop") was wrong:
+`FUN_00028020` is called once, with the `.ini` name, and walks the cache's 0x30-byte file records
+comparing their names with `__wcsicmp` (and with a candidate built from the record name split at its
+`.`), dropping the match -- a per-file eviction of the parsed record, which is what makes the following
+`LoadConfig` re-read the file. Its entry population is `inventory/clearconfig_entries.csv`: two script
+natives (`execClearConfig` `0x4bac0`, the static native 0 at `0x4bbc0`) and three arms of one
+`UnClass.cpp` body (`0x6cf30`) that clears a class's default object under
+`Defaults.Num()==GetPropertiesSize()`.
+
+**What is left.** Not the file question, which is now closed from both ends. A runtime read of
+`(section, filename)` at `0x6b622` is still the only way to see a level apply the loader (2.5x), and a
+future build needs both censuses before its loader is assumed to behave the same way.
 
 ## U46. The shipped `ScriptText` is not the source the compiler read, and the header run measures by how much
 

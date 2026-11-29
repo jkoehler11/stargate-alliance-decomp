@@ -21237,6 +21237,52 @@ Files: `tools/stock-decl-gui.py`, `inventory/stock_decl_gui*.csv`, `Makefile`, `
 `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`, `PLAN.md`. No game data, no package, no generated package
 artifact.
 
+### Execution notes (2026-11-29, the clear path: `ClearConfig` is `0x6c100`, and its reload names the object's own file)
+
+**What was measured.** 2.5ac's one leftover was the body that passes a filename at `0x6c57c`. It is
+`UObject::ClearConfig` (`FUN_0006c100`, 1,282 bytes, `(UClass*, const TCHAR* PropName)`), reached from
+`execClearConfig` (`0x4bac0`, native 537) and the static native 0 (`0x4bbc0`) -- both parse the FFrame's
+optional string and call it with the object's class from `[obj+0x24]` -- and from three arms of one
+`UnClass.cpp` body (`0x6cf30`, 1,513 bytes) that clears a class's default object under
+`Defaults.Num()==GetPropertiesSize()` (`0x4d3170`). Five `E8` sites in all, and no dword anywhere in the
+image holds `0x6c100`, so the `E8` sites are the whole population, as with the loader.
+
+**The body.** It composes the section `Name.Class` (`0x6c2dc`) and the `.ini` name from the class
+record's `ConfigName` (`0x6c1ae`), prints both (`0x4df038`, `0x4df088`), then: no property name calls
+cache slot 8 (`FUN_00029d80`) on the whole section; one property asks slot 7 (`FUN_000299a0`) for the
+section's lines, finds the property's line and hands it to `0x76e90`, then calls slot 14
+(`FUN_00028020`) once with the `.ini` name, and finally re-enters `LoadConfig` at `0x6c57c` with the
+name it composed. **Slot 14 is a per-file eviction, not a buffer fill**: it walks the cache's 0x30-byte
+file records, compares each name with `__wcsicmp` against the argument and against a candidate built
+from the record name split at its `.` (`FUN_000281d0`, the `L"."` at `0x4cfb98`), and calls `0x282c0`
+for each match, so the `LoadConfig` that follows re-reads the file from disk.
+
+**The decoder gap behind it.** The `0x6c57c` argument run crosses `sete dl` (`0F 94 /r`) at `0x6c565`,
+which the backward walker did not decode, so 2.5ac shipped that row at six pushes with a "caller
+buffer" annotation. With `0F 9x` decoded the site reads seven arguments like every other entry, arg3
+is the stack buffer holding `ConfigName + ".ini"`, and the page's count is **14 of 14 sites at the
+body's arity** instead of 13. A second annotation rule came out of the clear census: a site whose
+arguments were pushed for the call in front of it is now marked inherited from the instruction order
+(the nearest instruction behind the site), not from "a call appears anywhere in the window" -- which
+had marked two `UnClass` arms inherited when their pushes sit between the `debugf` and the call.
+
+**What it settles.** The clear path is one more mechanism that cannot reach an ancestor's `.ini`: it
+edits and re-reads the object's own file. The script side is live (`ClearConfig` on a record in
+`Engine/MaplistManager.uc` and on a playlist entry in `Engine/StreamPlaylistManager.uc`), so this is the
+engine's own clearing path, not dead code.
+
+**Next.**
+
+- [x] 2.5ad **the body at `0x6c100`** -- `UObject::ClearConfig`, its five entries, the `.ini` reload and
+      the slot-14 eviction; `inventory/clearconfig_entries.csv`.
+- [ ] 2.5x **tuning inheritance at runtime** -- the static half is closed from every entry; a breakpoint
+      on `0x6b622` during a mission load reads the `(section, filename)` the level actually asks for.
+- [ ] 7.4x **regression matrix** as before.
+
+Files: `tools/loadconfig-entries.py`, `inventory/loadconfig_entries.csv`,
+`inventory/clearconfig_entries.csv`, `docs/systems/TUNING.md`, `docs/UNKNOWNS.md`, `docs/ARTIFACTS.md`,
+`inventory/artifact_hashes.csv`, `Makefile`, `PLAN.md`. No game data, no package, no decompiled output.
+
 ### Execution notes (2026-11-29, the entries into `LoadConfig`: fourteen sites, four with a filename, and the recursion that cannot change the file)
 
 **What was measured.** 2.5ab's sentence "the five `E8` sites into the body all pass zero" is wrong on both
