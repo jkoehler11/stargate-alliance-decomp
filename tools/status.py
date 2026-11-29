@@ -91,7 +91,15 @@ def collect():
     l2_funcs = sum(int(r["functions"]) for r in l2_rows)
     out.append(("Script", "functions whose shipped bytecode matches (L2)", l2_match, l2_funcs,
                 "inventory/matching_baseline.csv (l2 / functions)"))
-    out.append(("Script", "classes compiling clean (L1)", None, None, "PLAN 3.6 has not started (inputs: docs/COMPILE.md)"))
+    out.append(("Script", "classes compiling clean (L1)", None, None,
+                "compilation is unmeasured; the emitter's distance is inventory/l1_ready.csv (docs/L1_READINESS.md)"))
+    # The emitter's own verdicts: a modelled body is the package's byte-identical script, and the census row carries
+    # how many bodies the walk reached. The gap is the one body whose source text is missing (BotScarab.DoBury).
+    emit_census = rows_of("inventory/uscript_emit.csv")
+    census = next((r for r in emit_census if (r.get("package") or "").strip() == "(census)"), None)
+    if census:
+        out.append(("Script", "function bodies the emitter reproduces", int(census["theirs"]), int(census["walked"]),
+                    "inventory/uscript_emit.csv (census: modelled / walked bodies)"))
     cd_rows = rows_of("inventory/class_defaults_coverage.csv")
     cd_total = sum(int(r["classes"]) for r in cd_rows)
     cd_read = sum(int(r["fully_declared"]) for r in cd_rows)

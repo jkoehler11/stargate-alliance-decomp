@@ -179,11 +179,11 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/delegate_defaults.csv` | 39 | 14 | `make delegate-defaults` |
 | `inventory/delegate_value_census.csv` | 55 | 17 | **delegate-value-census.py (no target runs it)** |
 | `inventory/dialogue_by_mission.csv` | 16 | 5 | `make dialogue-index` |
-| `inventory/directories.csv` | 12 | 3 | `make artifact-hashes` |
+| `inventory/directories.csv` | 12 | 3 | `make l1-ready` |
 | `inventory/dsound_methods.csv` | 35 | 9 | `make native-method-notes` |
 | `inventory/dsound_object_methods.csv` | 14 | 9 | `make native-method-notes` |
 | `inventory/dsound_voice_methods.csv` | 10 | 9 | `make native-method-notes` |
-| `inventory/emit_differ.csv` | 1 | 6 | `make ci` |
+| `inventory/emit_differ.csv` | 1 | 6 | `make l1-ready` |
 | `inventory/emit_receiver_join.csv` | 20 | 5 | **receiver-join.py (no target runs it)** |
 | `inventory/event_targets.csv` | 148 | 18 | `make ci` |
 | `inventory/event_wiring.csv` | 182 | 22 | `make ci` |
@@ -232,7 +232,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/jump_census.csv` | 6149 | 14 | `make jump-census` |
 | `inventory/jump_graph.csv` | 24805 | 11 | `make jump-graph` |
 | `inventory/karma_runtime.csv` | 50 | 5 | `make karma-runtime` |
-| `inventory/l1_ready.csv` | 1200 | 6 | **l1-ready.py (no target runs it)** |
+| `inventory/l1_ready.csv` | 1200 | 6 | `make l1-ready` |
 | `inventory/library_bodies.csv` | 3109 | 16 | `make library-bodies` |
 | `inventory/linker_purge.csv` | 156 | 5 | `make linker-purge` |
 | `inventory/lipsinc_bone_owners.csv` | 21 | 5 | `make lipsinc-bone-owners` |
@@ -387,11 +387,11 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/ui_list_rows.csv` | 48 | 9 | `make ci` |
 | `inventory/uixnamespace_methods.csv` | 40 | 7 | **no generator** |
 | `inventory/uscript_calls.csv` | 19142 | 8 | **uscript-calls.py (no target runs it)** |
-| `inventory/uscript_decls.csv` | 2319 | 13 | **uscript-calls.py (no target runs it)** |
+| `inventory/uscript_decls.csv` | 2319 | 13 | `make l1-ready` |
 | `inventory/uscript_decls_residue.csv` | 113 | 5 | **uscript-decls.py (no target runs it)** |
-| `inventory/uscript_emit.csv` | 11687 | 12 | `make ci` |
-| `inventory/uscript_emit_join.csv` | 2 | 5 | **uscript-emit.py (no target runs it)** |
-| `inventory/uscript_lex.csv` | 4637 | 14 | **uscript-calls.py (no target runs it)** |
+| `inventory/uscript_emit.csv` | 11687 | 12 | `make l1-ready` |
+| `inventory/uscript_emit_join.csv` | 2 | 5 | `make ci` |
+| `inventory/uscript_lex.csv` | 4637 | 14 | `make l1-ready` |
 | `inventory/uscript_signatures.csv` | 10147 | 10 | **uscript-signatures.py (no target runs it)** |
 | `inventory/value_layouts.csv` | 215 | 4 | `make ci` |
 | `inventory/vcall_dispatch_sites.csv` | 141 | 7 | `make vcall-dispatch` |
