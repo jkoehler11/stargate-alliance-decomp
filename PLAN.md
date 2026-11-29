@@ -21111,3 +21111,35 @@ only oracle, and the 126/0 engine-lineage tree cannot give them a stock twin. Th
 - [ ] 2.5x **tuning inventory** and 7.4x **regression matrix** as before.
 
 Files: `docs/systems/FORK_SURFACE.md`, `PLAN.md`. No game data, no package, no generated artifact.
+
+### Execution notes (2026-11-29, the 126/0 lineage: 606 texts, 111 drift rows, and only 39 clean fork rows)
+
+**What was measured.** The UE2 Runtime 2226 tree (126 / licensee 0) ships `TextBuffer` text: `stock-decl-diff.py` parses
+**606 classes**, all with the text index at 9; the six packages counted carry 633 `TextBuffer` exports (Core 7, Engine
+266, GUI 123, Gameplay 214, Editor 16, Fire 7), so 27 are not parsed by the run. Adding the tree as a third stock to
+the 3374 primary (`--stock 3374=... --stock 3339=... --stock 126=...`) gives **331 same, 39 fork, 111 drift, 195
+no-stock, 9 no-text; 676 compared**, against the committed **376 same, 105 fork, 204 no-stock; 685 compared**.
+
+**How the 105 fork rows split.** **66 become `drift`, 39 stay `fork`**; of the old `same` rows, **45 become `drift`**
+and 331 stay `same`; 195 stay `no-stock` and 9 become `no-text`. So only **39** of the 105 fork rows are cleanly
+attributable; the other 66 are stock-lineage disagreements and remain unresolved. The 111 drift rows are the
+unresolved set, not a fork-change count.
+
+**The 126 GUI twin.** `--primary 126` on the `GUI` package gives 71 of the fork's 148 GUI classes a stock twin
+(38 same, 33 fork), with 77 no-stock. That refines the no-twin table: the **1,634** figure is the 3374-primary
+count; 71 of those have a 126 twin, leaving **1,563** with no stock twin of any lineage checked so far.
+
+**Limits.** The 126 `Gameplay` package is spelled `Gameplay`; the current join is case-sensitive. A scratch
+case-fold joins it but makes **70** of its classes `no-text` (compared falls to 615), so the Gameplay half is not in
+the numbers above. The committed `stock_decl_*` artifacts remain the 3374-primary table; the 126 run is scratch until
+the Gameplay text gap and the GUI primary are settled.
+
+**Next.**
+
+- [~] 4.8x **engine-lineage second tree** — the 126 text is read and the drift split is measured; the Gameplay
+      case/no-text gap and the GUI-primary artifact remain.
+- [ ] 4.8x **package-case join and Gameplay text** — fold `Gameplay`/`GamePlay` and name the 70 unparsed classes.
+- [ ] 4.8x **GUI-primary artifact** — decide whether to commit a 126-primary GUI table or fold it into the main one.
+- [ ] 2.5x **tuning inheritance** and 7.4x **regression matrix** as before.
+
+Files: `docs/systems/FORK_SURFACE.md`, `PLAN.md`. No game data, no package, no generated artifact.
