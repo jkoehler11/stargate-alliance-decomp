@@ -12,18 +12,29 @@ between `FriendlyName` and the script -- the offset `--start` measured three way
     python3 tools/header-run.py --check-doc docs/BYTECODE.md
     python3 tools/header-run.py --check                     # no dump: reconciles with matching_baseline.csv
 
-Four words, four answers (measured 2026-11-28 over all 18 packages, 12,472 `Function` exports):
+Four words, four answers (measured 2026-11-28, re-measured 2026-11-29 over all 18 packages, 12,472 `Function`
+exports):
 
 * `w0` is **zero in every payload that carries the run** (12,360 of 12,360). It is the version-gated field, not a
   header value the locator can use: nothing about it varies, so a reader would gain nothing from it.
 * `w1`/`w2` are a **source line and character offset** pair, and the position is the function's **body**, not its
   declaration: `w2` is the first character after the declaration's `{` (the column histogram peaks at 1 -- the
-  first character of the body's first line -- and `w2 - first token` is 0 on 6,269 rows), and `line(w2)` equals `w1`
-  on **10,967 of 11,477** (95.6%). The earlier reading that put the pair on the declaration line came from a text
-  that still carried the raw buffer's leading fragment; the pair only reproduces after the class text is cut at its
-  first `class ` / `//` token, which is the strip `pkg-script-text.py` makes.
+  first character of the body's first line -- and `w2 - first token` is 0 on 6,269 rows), and the line `w2` falls on
+  is `w1` on **11,459 of 11,572** (99.0%). The count starts at the **text start**, not at the first `class `/`//`
+  token: 52 classes begin with one or more blank lines before that token (409 rows with one, 60 with two, 12 with
+  four), the compiler counted them, and the token strip swallows them -- which is what the 430 rows that looked one
+  line early were. Walking the cut back over every leading `\\r\\n` is the rule (`blanks` says what it restored per
+  class), and 405 of the 481 restored rows are then exact. The 113 that still disagree sit in 20 classes and are a
+  different fact: on **all 113** the offset does not land in the declaration's line either (`w2_in_line` 0), so the
+  text this tool reads and the text the compiler read differ *before* the function, not in how lines are counted.
 * `w3` is the script's size **in memory**, with every compact index operand widened to four bytes -- the field
   `--sizefield` measures exactly (11,687 of 11,687); this tool prints the same word as a control, not as a new claim.
+
+The declaration each row is measured against comes from the tree's own pattern first (`strict`), then from two looser
+shapes the tree's pattern cannot spell: a `delegate` declaration and a `function` whose modifiers sit between `native(`
+and the keyword (`native(225) static final function float VSize(...)`). `decl_kind` records which shape found it, so
+the 203 rows that read "no declaration" before this read are **80 delegate + 17 hidden-modifier + 106 truly absent**
+rather than one undifferentiated residue.
 
 `--check` needs no dump: every row's status is counted per package and compared with `inventory/matching_baseline.csv`'s
 `scripted` / `scriptless` / `operator` columns, which is the same corpus counted by a different generator.
@@ -43,11 +54,18 @@ DOC_END = "<!-- /generated:header-run -->"
 BASELINE = os.path.join("inventory", "matching_baseline.csv")
 
 ROW = ["package", "class", "function", "status", "w0", "w1", "w2", "w3", "script_bytes",
-       "decls", "decl_line", "decl_off", "line_at_w2", "shift", "w2_in_line"]
+       "decls", "decl_kind", "decl_line", "decl_off", "line_at_w2", "shift", "w2_in_line", "blanks"]
 
 # `_SRC_FUNC` is `uscript-dis.py`'s own declaration pattern; the position of a declaration is the property this tool
 # measures, so it reads the same pattern the rest of the project keys declarations with rather than a second copy.
 UD = None
+
+# The tree's pattern lists its modifiers in one order on one line, so two real spellings are invisible to it. The
+# header's question is where a declaration sits, not how the rest of the tree keys one, so a strict miss falls back
+# to these shapes and the row records which one found it. The strict census is unchanged by this, which is why the
+# fallback is local to this tool instead of an edit to the shared pattern.
+LOOSE = (("delegate", r"\bdelegate\b[^\n;{}]*?\b%s\s*\("),
+         ("loose", r"\bfunction\b[^\n;{}]*?\b%s\s*\("))
 
 
 def ud():
@@ -70,7 +88,14 @@ def packages(path):
 
 
 def class_texts(pkg):
-    """{class name: its `ScriptText`} once per package -- the buffer, from its own `TextBuffer` export."""
+    """{class name: (its `ScriptText` cut where the compiler's line count started, blank lines restored)}.
+
+    The rest of the tree cuts the buffer at its first `class ` or `//` token, which is right whenever that token
+    opens the buffer's text. It is wrong for the 51 classes whose text begins with blank line(s) before the token:
+    the compiler counted those lines, the strip removes them, and every line word in that class then reads one (or
+    two, or four) too large. Walking the cut back over every leading `\\r\\n` restores the count -- measured, that is
+    the whole of the 430-row "one line early" population -- and `blanks` keeps what each class needed.
+    """
     out = {}
     for i, e in enumerate(pkg.exports, 1):
         if pkg.class_name_of(e) != "Class":
@@ -84,7 +109,12 @@ def class_texts(pkg):
             starts = [x for x in (raw.find(b"class ", 0, 4096), raw.find(b"//", 0, 4096)) if x >= 0]
             if not starts:
                 break
-            out[pkg.name(e["name"])] = raw[min(starts):].rstrip(b"\x00").decode("latin1", "replace")
+            cut = min(starts)
+            blanks = 0
+            while cut >= 2 and raw[cut - 2:cut] == b"\r\n":
+                cut -= 2
+                blanks += 1
+            out[pkg.name(e["name"])] = (raw[cut:].rstrip(b"\x00").decode("latin1", "replace"), blanks)
             break
     return out
 
@@ -106,6 +136,18 @@ def outer_class(pkg, e):
 # `operator`; the mapping is one name per population, so a count in one artifact can be checked against the other.
 STATUS = {"ok": "scripted", "scriptless": "scriptless", "unaligned": "operator", "short": "short",
           "empty": "empty"}
+
+
+def declarations(text, fname):
+    """(hits, kind): the declaration matches and which shape found them -- `strict`, `delegate`, `loose`, `none`."""
+    hits = [m for m in ud()._SRC_FUNC.finditer(text) if m.group(2).lower() == fname.lower()]
+    if hits:
+        return hits, "strict"
+    for kind, pattern in LOOSE:
+        hits = list(re.finditer(pattern % re.escape(fname), text, re.I))
+        if hits:
+            return hits, kind
+    return [], "none"
 
 
 def census(path):
@@ -136,10 +178,11 @@ def census(path):
                 w = (None, None, None, None)
             row.update({"w0": w[0], "w1": w[1], "w2": w[2], "w3": w[3]})
             if status == "ok" and cname:
-                text = texts.get(cname)
+                text, blanks = texts.get(cname, ("", 0))
+                row["blanks"] = blanks
                 if text:
-                    hits = [m for m in ud()._SRC_FUNC.finditer(text)                  # noqa: SLF001 - shared pattern
-                            if m.group(2).lower() == fname.lower()]
+                    hits, kind = declarations(text, fname)
+                    row["decl_kind"] = kind
                     row["decls"] = len(hits)
                     if hits:
                         # The pair is a (line, offset); the candidate whose line is nearest `w1` is the one the
@@ -160,6 +203,7 @@ def census(path):
 def totals(rows):
     """The counts the page quotes and `--check` reconciles, all from the CSV."""
     c = collections.Counter()
+    blank_keys = set()
     for r in rows:
         c["rows"] += 1
         c["status:" + r["status"]] += 1
@@ -167,19 +211,27 @@ def totals(rows):
             c["run"] += 1
             c["w0_zero"] += 1 if int(r["w0"]) == 0 else 0
         if r["status"] == "scripted":
-            c["decls_known"] += 1 if r.get("decls") not in ("", None) else 0
+            kind = r.get("decl_kind") or "none"
+            c["kind:" + kind] += 1
+            c["decls_known"] += 1 if kind != "none" else 0
             c["decls_one"] += 1 if str(r.get("decls")) == "1" else 0
-            c["no_decl"] += 1 if r.get("decls") == "0" else 0
+            c["no_decl"] += 1 if kind == "none" else 0
+            c["blank_rows"] += 1 if str(r.get("blanks") or "0") != "0" else 0
+            if str(r.get("blanks") or "0") != "0":
+                blank_keys.add((r["package"], r["class"]))
+                c["blank_exact"] += 1 if str(r.get("shift")) == "0" else 0
             if r.get("shift") not in ("", None):
                 s = int(r["shift"])
                 c["shift_known"] += 1
                 c["shift_zero"] += 1 if s == 0 else 0
                 c["shift_two"] += 1 if abs(s) <= 2 else 0
                 c["shift_neg"] += 1 if s < 0 else 0
+                c["shift_pos"] += 1 if s > 0 else 0
             c["in_line"] += int(r.get("w2_in_line") or 0)
         if r.get("w3") not in ("", None) and r.get("script_bytes") not in ("", None):
             c["w3_ge"] += 1 if int(r["w3"]) >= int(r["script_bytes"]) else 0
             c["w3_eq"] += 1 if int(r["w3"]) == int(r["script_bytes"]) else 0
+    c["blank_classes"] = len(blank_keys)
     return c
 
 
@@ -224,11 +276,15 @@ def block(rows):
       % (c["w3_ge"], c["status:scripted"] + c["status:scriptless"], c["w3_eq"]))
     if c["shift_known"]:
         a("| `w1`/`w2` are a (line, offset) pair | the line `w2` falls on is `w1` on **%d** of %d, within two lines "
-          "on **%d**, below it on %d |"
-          % (c["shift_zero"], c["shift_known"], c["shift_two"], c["shift_neg"]))
-    a("| declaration found in the shipped text | **%d** of %d scripted rows (%d name it more than once, %d not at "
-      "all) |" % (c["decls_known"] - c["no_decl"], c["status:scripted"], c["decls_known"] - c["decls_one"],
-                  c["no_decl"]))
+          "on **%d**; %d above and %d below |"
+          % (c["shift_zero"], c["shift_known"], c["shift_two"], c["shift_pos"], c["shift_neg"]))
+        a("| the count starts at the text start | **%d** rows in **%d** classes carry a blank line the token strip "
+          "swallows, and the restored count is exact on **%d** of them |"
+          % (c["blank_rows"], c["blank_classes"], c["blank_exact"]))
+    a("| declaration found in the shipped text | **%d** of %d scripted rows (%d strict, %d `delegate`, %d with the "
+      "modifiers the pattern hides, %d by none); %d name it more than once |"
+      % (c["decls_known"], c["status:scripted"], c["kind:strict"], c["kind:delegate"], c["kind:loose"],
+         c["kind:none"], c["decls_known"] - c["decls_one"]))
     return "\n".join(lines)
 
 
@@ -290,6 +346,9 @@ def check():
     if c["w0_zero"] != c["run"]:
         print("FAIL header-run: %d of %d rows carry a non-zero w0" % (c["run"] - c["w0_zero"], c["run"]))
         fails += 1
+    if c["kind:strict"] + c["kind:delegate"] + c["kind:loose"] + c["kind:none"] != c["status:scripted"]:
+        print("FAIL header-run: the declaration kinds do not add up to the scripted rows")
+        fails += 1
     if not fails:
         print("ok   header-run: %d rows, %d carry the run, w0 zero on all, per-package counts equal to "
               "matching_baseline.csv" % (c["rows"], c["run"]))
@@ -303,12 +362,13 @@ def report(rows):
                                                        c["status:scriptless"], c["status:operator"]))
     print("  w0 == 0: %d of %d" % (c["w0_zero"], c["run"]))
     print("  w3 >= the stored script: %d, equal on %d" % (c["w3_ge"], c["w3_eq"]))
-    print("  declarations found: %d of %d scripted; %d ambiguous, %d absent"
-          % (c["decls_known"] - c["no_decl"], c["status:scripted"],
-             c["decls_known"] - c["decls_one"], c["no_decl"]))
+    print("  declarations: %d strict, %d delegate, %d loose, %d none of %d scripted"
+          % (c["kind:strict"], c["kind:delegate"], c["kind:loose"], c["kind:none"], c["status:scripted"]))
     if c["shift_known"]:
-        print("  line(w2) - w1: exact %d, within two lines %d, below %d, of %d"
-              % (c["shift_zero"], c["shift_two"], c["shift_neg"], c["shift_known"]))
+        print("  line(w2) - w1: exact %d, within two lines %d, above %d, below %d, of %d"
+              % (c["shift_zero"], c["shift_two"], c["shift_pos"], c["shift_neg"], c["shift_known"]))
+        print("  rows whose class text needed a blank line restored: %d in %d classes"
+              % (c["blank_rows"], c["blank_classes"]))
     return 0
 
 

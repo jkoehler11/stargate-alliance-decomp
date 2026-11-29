@@ -20304,12 +20304,20 @@ sequence.
   (`inventory/header_run.csv`, `make header-run`) reads the 16 bytes between `FriendlyName` and the script over all
   12,472 `Function` exports. `UStruct::Serialize`'s `Ar.Ver() >= 0x77` gate is live at version 130, so the run is
   four dwords: the gated field (zero on **12,360 of 12,360**), a **(line, character offset)** pair that points at the
-  function's **body** (the line `w2` falls on is `w1` on **10,967 of 11,477**, and `w2` is the first character after
+  function's **body** (the line `w2` falls on is `w1` on **11,459 of 11,572**, and `w2` is the first character after
   the declaration's `{`), and the script's **in-memory size** (`--sizefield`'s field, re-derived here as a control).
-  The pair reproduces only against the text cut at its first `class `/`//` token -- the raw `TextBuffer`'s leading
-  fragment is two lines and ~95 bytes the compiler did not count -- which retires this page's earlier "declaration
-  position" reading. `--check` needs no dump: the per-package status counts reconcile with
-  `inventory/matching_baseline.csv`'s `scripted`/`scriptless`/`operator` columns.
+  The pair reproduces against the class text cut where the compiler's line count started, and that is the
+  **text start**, not the token strip: **52 classes** begin with one or more blank lines before their first
+  `class `/`//` token (409 rows with one, 60 with two, 12 with four), the compiler counted them, and the strip
+  swallows them. Walking the cut back over each leading `\r\n` takes the exact count from **10,967 of 11,477** to
+  **11,459 of 11,572 (99.0%)**; the 113 rows left sit in 20 classes and on every one the offset misses the
+  declaration's line too, so that residue is the shipped text differing from the compiled source, not a counting
+  rule. The artifact also carries `decl_kind`: the 203 rows that read "no declaration" are **80** `delegate`,
+  **17** with their modifiers between `native(` and `function` (`native(225) static final function float
+  VSize(...)`), and **106** with no declaration in the text at all -- the tree's own pattern is untouched, the
+  fallback is this header's need. `--check` needs no dump: the declaration kinds add up to the scripted rows, and
+  the per-package status counts reconcile with `inventory/matching_baseline.csv`'s
+  `scripted`/`scriptless`/`operator` columns.
 
 ### Execution notes (2026-11-28c, L1: the header's size dword is what a length change has to move, and a compiled body at a new length is on screen)
 
