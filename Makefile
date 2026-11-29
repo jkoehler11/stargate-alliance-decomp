@@ -735,6 +735,7 @@ ci:
 	@$(PYTHON) tools/pkg-script-text.py --selftest
 	@$(PYTHON) tools/pkg-write.py --selftest
 	@$(PYTHON) tools/thunk-targets.py --check
+	@$(PYTHON) tools/mission-anchors.py --check
 	@$(PYTHON) tools/inventory-index.py --check
 	@$(PYTHON) tools/status.py --check
 	@$(PYTHON) tools/status.py --selftest

@@ -180,6 +180,7 @@ def check(root: Path, matrix: Path, out_path: Path):
     with out_path.open(newline="", encoding="utf-8") as fh:
         have = {(r["row"], r["anchor"]): r for r in csv.DictReader(fh)}
     errors = []
+    expected = {(r["row"], r["anchor"]) for r in rows}
     for r in rows:
         got = have.get((r["row"], r["anchor"]))
         if not got:
@@ -189,6 +190,9 @@ def check(root: Path, matrix: Path, out_path: Path):
         elif got.get("class", "").lower() != r["class"].lower():
             errors.append("%s %s: artifact resolves to %s, tool resolves to %s" % (
                 r["row"], r["anchor"], got.get("class"), r["class"]))
+    # Both directions: an anchor the matrix dropped, or a row the CSV still carries, is drift too.
+    for key in sorted(set(have) - expected):
+        errors.append("%s %s: in %s but no longer in the matrix" % (key[0], key[1], out_path))
     if errors:
         for e in errors:
             print("FAIL", e, file=sys.stderr)

@@ -281,7 +281,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/member_access_census.csv` | 217 | 19 | `make member-access-census` |
 | `inventory/member_assert_names.csv` | 34 | 8 | `make member-assert-names` |
 | `inventory/menu_flow.csv` | 614 | 11 | `make ci` |
-| `inventory/mission_anchors.csv` | 39 | 8 | `make mission-anchors` |
+| `inventory/mission_anchors.csv` | 39 | 8 | `make ci` |
 | `inventory/module_export_census.csv` | 6206 | 17 | `make module-census` |
 | `inventory/module_export_plan.csv` | 12 | 8 | `make module-split` |
 | `inventory/module_export_rounds.csv` | 33 | 9 | **no generator** |
