@@ -1635,22 +1635,31 @@ carries it now (`label_kind`/`label`: a `ByteConst`, a compact int token, a `Str
 through the name table, or an expression the compiler emitted), and `tools/text-switches.py`
 (`make text-switches`, `inventory/text_switches.csv`) reads the source against it -- one arm to one `case` label.
 
-**The label counts agree to four in 844.** The live text spells **312** `switch` and **848** `case`; the packages
-carry **198** list rows plus the two lists that a `switch` with no case writes as a `default:` row, and **844**
-testable arms. **133** of the **136** classes that carry both readings spell exactly as many `case` labels as their
-class has `Case` tokens, and the three that do not are each *one or two* more, never fewer: `TeamVoicePack` 8
-against 6, `SGMenuInteraction` 13 against 12, `WeaponZoomInteraction` 5 against 4. That is text a class ships and
-its package does not compile -- the shape the `else` census found too, at three classes rather than 45.
+**The label counts agree to four in 844, and the statements agree to the sites.** The live text spells **200**
+`switch` statements and **848** `case`; `inventory/switch_join.csv` carries **200** `Switch` sites over **174**
+functions, **198** of them with a case list, and **844** testable arms. The only two statements with no list are
+`StargateMenus.ExtrasPage.ButtonClick` and `StargateMenus.CreditsPage.ButtonClick`, whose entire case list sits
+inside a block comment (`switch (Sender) { /* ... */ }`), so the package carries no `Case` token for them and the
+chain reads 0 -- which is what a `switch` with no case *does*, not a `default:`-only list, as this page said until
+2026-11-29. **136** of the **136** classes that carry both readings spell exactly as many `case` labels as their class has
+`Case` tokens (the three that once read one or two *more* -- `TeamVoicePack` 8 against 6, `SGMenuInteraction` 13
+against 12, `WeaponZoomInteraction` 5 against 4 -- were the dead build-guard labels and the commented-out
+`PlayerSpeech`, which the census drops now; see *Two parts of the source are not labels of the build* below).
 
-**The text census folds keyword case, and two of the four corrections came from that.** UnrealScript folds
-`Switch`/`switch` and `State`/`state`, and this build's own text spells `Switch(Role)` in `Actor.DisplayDebug`:
-the pattern was case-sensitive, so **nine** `switch` keywords were invisible, five functions' label groups were
-never found, and a census that already knew the rule from the `State` blocks (`tools/text-branches.py`'s 55
-capitalised declarations) had it unapplied here. **191** `switch` became **200** once the pattern folded case --
-and **312** once it stopped requiring a `(`: **112** of this corpus's switches are spelled `switch Expr` with no
-parentheses (`CountTrigger.ChangeCount` opens one with `switch TriggerWhen`), so a pattern anchored on `switch (`
-could not see them at all, and their label groups were never formed either. The block totals moved with it: the
-block census now bounds **664** `break` statements instead of the **71** the paren-only walk reached.
+**The text census folds keyword case, and a token is not a statement.** UnrealScript folds `Switch`/`switch` and
+`State`/`state`, and this build's own text spells `Switch(Role)` in `Actor.DisplayDebug`: the pattern was
+case-sensitive, so **nine** `switch` statements were invisible, five functions' label groups were never found, and a
+census that already knew the rule from the `State` blocks (`tools/text-branches.py`'s 55 capitalised declarations)
+had it unapplied here -- **191** statements became **200**. The count then read **312** because the pattern counted
+*tokens*, and **112** of this corpus's `switch` tokens are not statements at all: **111** name or compare the
+`int Switch` parameter of the `ReceiveLocalizedMessage` family (`optional int Switch`, `Switch,` as an argument, and
+the comparisons `if ( Switch < 7 )`), and **1** is a *function* named `Switch` -- `AdminBase`'s
+`exec function Switch( string URL )`, the console command. So the corpus holds **200** `switch` statements, and exactly **one** of them is spelled without
+parentheses (`CountTrigger.ChangeCount`'s `switch TriggerWhen`), not 112. A token opens a block only when it reaches
+a `{` at paren depth 0 before a `;` or a `)` it did not open (`tools/text-switches.py`'s `switch_head`), and the
+block census does not move with the rule: it still bounds **664** `break` statements in a `switch`, because the
+**108** phantom blocks the token count opened carried no label -- though read alone (a window that holds only the
+block) **28** `break`s bind to such a block, which is the reason the rule is a rule.
 
 **A `default:` label is optional, and the corpus is the control.** Only **42** of the **198** lists spell one,
 because the grammar does not require it; the `0xffff` terminator case exists in the token stream whether or not the
@@ -1660,13 +1669,15 @@ written to make that visible rather than to subtract it silently.
 <!-- generated:text-switches -->
 **The shipped source spells the switches, and on most classes it spells the same number of labels the token stream does.** **136** classes carry a readable `ScriptText` and at least one arm: **136** spell exactly as many `case` labels as their package has `Case` tokens, **0** spell more and **0** fewer, with **0** text-only and **0** bytes-only population(s) beside them.
 
-**Corpus totals:** **312** `switch` and **844** `case` in the live text against **844** arm(s) and **198** terminator case(s) in `inventory/switch_arms.csv`, so the source spells a `default:` label for **42** of the **198** lists and a `case` label for **844** of the **844** arms.
+**Corpus totals:** **200** `switch` statement head(s) and **844** `case` in the live text against **844** arm(s) and **198** terminator case(s) in `inventory/switch_arms.csv`, so the source spells a `default:` label for **42** of the **198** lists and a `case` label for **844** of the **844** arms. **200** of those heads sit inside a function body and all but **2** pair with a case list; the two that carry none are `ExtrasPage.ButtonClick` and `CreditsPage.ButtonClick`, a `switch` whose whole case list is a block comment (`switch_join.csv` reads 0 cases and 0 in the chain for both), so the package writes no `Case` for them at all. The token count is **312**: **112** of the corpus's `switch` tokens name something -- a parameter (`ReceiveLocalizedMessage(... optional int Switch ...)`), a comparison (`if ( Switch < 7 )`) or a function (`exec function Switch( string URL )`) -- and a token that reaches a `)` it did not open, a `;` before any `{`, or a declaration keyword of that `{` opens no block.
 
 **An arm is matched by its own value, and that is what the label column in the arms census bought.** **715** of **844** arms find a `case` label with the same canonical value in their function's text; **129** more are paired **by position** -- either because every label in that list is a symbolic constant (`case MB_OK:`) with no value the corpus declares, or because the list's leftovers are one expression-valued arm (`case ConsoleHotKey:` compiles to a `Case` whose operand the VM evaluates, so the arm census reads it as `expr`/`InstanceVariable`) beside the one symbolic label the list has left. Both are a different reading from a value match and are counted apart; **0** are matched by neither -- an expression-valued case with no label beside it, or a text that is not the revision the package compiled.
 
 **The source's symbolic labels are folded by the corpus's own enum declarations, and the declaring class's table is the authority.** **225** `enum` bodies in the class texts declare **1,642** members, **363** `case` label(s) are spelled as one of those members -- `case EInputKey.IK_Escape:` qualified or `case IST_Press:` bare -- and **29** are spelled as a hex integer (`case 0x26:`), which the integer rule reads as its value. A member's value is its declaration ordinal, so the arm's integer and the label meet as equal values; the two spellings agree where a function writes one and another writes the other: `UWindowPulldownMenu.KeyDown` spells `0x26` for the arm `WindowConsole.KeyEvent` spells `IK_Up`, and both names exist in this build's `EInputKey`. The same enum is declared again by classes that are not its owner and the declarations disagree: `TriggeredScript` declares `ETriggerType` with `TT_PlayerProximity` first, and a re-declaration without the commented-out `TT_PawnProximity` puts `TT_HumanPlayerProximity` one ordinal higher. A label folds through the table of the class that spells it, so `TT_ClassProximity` is 1 in `TriggeredScript.IsRelevant` and `SG1_TEALC` is 3 in `CommandInterface.ConvertEnumToName` (bare in a class that declares `InteractionType` beside `TranslationUser`), and **0** label(s) stay unfolded because no table places them.
 
-**Three parts of the source are not labels of the build, and the state bodies are a second function under one name.** The mask reads all three apart: **2** `case` label(s) sit inside a build-guard part this build never compiles (`SGMenuInteraction.KeyEvent`'s `#ifdefPS2` `IK_Tab`, `WeaponZoomInteraction.KeyEvent`'s `IK_Joy1` in the same guard); **24** sit inside a block comment, in **6** class texts that comment out a switch -- of those, the two that a first-`*/` rule left live are `StargateContent.TeamVoicePack`'s `TAUNT` and `OTHER` cases, inside a whole disabled copy of `PlayerSpeech` whose own `ORDER` arm carries a second `/* */`, so the depth is counted (the arm count is the check: the package carries 6 arms for that switch, not 8); and 2 function body(ies) hold **26** arm(s) inside a `state` block. The bytecode names that body apart -- `WindowConsole.KeyEvent` is 3 arms and `WindowConsole.UWindow.KeyEvent` is 14 -- so the join keys on the body, and a `case` list of the state's pairs with the state's arms.
+**Two parts of the source are not labels of the build.** The mask reads them apart: **2** `case` label(s) sit inside a build-guard part this build never compiles (`SGMenuInteraction.KeyEvent`'s `#ifdefPS2` `IK_Tab`, `WeaponZoomInteraction.KeyEvent`'s `IK_Joy1` in the same guard); and **24** sit inside a block comment, in **6** class texts that comment out a switch -- of those, the two that a first-`*/` rule left live are `StargateContent.TeamVoicePack`'s `TAUNT` and `OTHER` cases, inside a whole disabled copy of `PlayerSpeech` whose own `ORDER` arm carries a second `/* */`, so the depth is counted (the arm count is the check: the package carries 6 arms for that switch, not 8).
+
+**The `state` blocks come from the one header rule, and this reader's own pattern was the last copy of it.** The class texts declare **554** `state` blocks (`class-text-bodies.state_blocks`: `state Name`, `state() Name`, `state(0) Name`, `auto state Name`, `simulated state X extends P.Y` and the folded `State Name`); the plain, case-sensitive `state Name {` pattern this census carried sees **429** of them, so **377** function bodies were attributed to the class body instead of the state they sit in. The shapes it missed overlap: **56** spell `State`, **34** open with `state()` (`Engine.mover`'s `state() StandOpenTimed extends OpenTimedMover` among them), **36** carry an `extends` clause and **15** a modifier the pattern's `auto`-only prefix did not cover. Under the rule **1,695** bodies sit inside a state, against the local pattern's **1,318**. A state's function is a second body the bytecode names apart (`WindowConsole.KeyEvent` is 3 arms and `WindowConsole.UWindow.KeyEvent` 14), so the join keys on the body: **2** joined function(s) carry a state in their path, over **26** arm(s).
 
 **How an arm leaves agrees with the source, on the arms the text could be read for.** Of **844** matched arms, **844** leave the way the token stream says (`break` to a `break;`, `return` to a `return`, `continue` to a `continue`/`goto`, a loop's back edge to a `for`/`while` body that ends the case); the shared `case A: case B:` body is spelled with no body in **40** of them, and **10** of the arms that stop with no jump at all also end their source `case` with no `break`/`return`, **2** of the loop-back arms on a control construct.
 
@@ -1804,10 +1815,12 @@ now, because `tools/class-text-bodies.py`'s `declared_name` reads the parameter 
 `JumpIfNot` tokens, `else` 0 on both sides and verdict `agree`, and the text-only population is **34** again (the
 empty then-arms took it to **31**; see *The text-only population is the guards* below).
 
-**A `switch` may write no parentheses.** `switch TriggerWhen` is legal and this corpus uses it 112 times; a body
-census anchored on `switch (` cannot see those blocks at all, which is why `tools/text-switches.py`'s pattern now
-matches the keyword and lets its body reader find the `{`. That single change moved the block census from **71** to
-**664** break statements: a walk anchored on the paren form reaches an eighth of the population it is counting.
+**A `switch` may write no parentheses, and this corpus does it exactly once.** `switch TriggerWhen` is legal
+(`GamePlay.CountTrigger.ChangeCount` is the site); a body census anchored on `switch (` cannot see that block at
+all, so `tools/text-switches.py` matches the keyword and lets its body reader find the `{`. The earlier reading said
+the form was used **112** times, which was the `int Switch` parameter counted as a keyword: the paren form and the
+bare form together are **200** statements, and the block census's **664** `break` statements stand with the
+statement-head rule as they did without it.
 
 ## The run between `FriendlyName` and the script: four words, measured (2026-11-28)
 

@@ -68,7 +68,7 @@ arm,Engine,AccessControl,getdescriptiontext,3,string,AdminPassword,,,,,,,,,,,ret
 arm,Engine,AccessControl,getdescriptiontext,4,string,LoginDelaySeconds,,,,,,,,,,,return,,,return,yes,,,,site 1
 class,Engine,ActionMoveCamera,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,ActionPause,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,Engine,Actor,,,,,9,38,0,39,5,38,5,38,,,,,,,,,agree,,
+class,Engine,Actor,,,,,5,38,0,39,5,38,5,38,,,,,,,,,agree,,
 function,Engine,Actor,displaydebug,,value,,,,,,,38,,,38,0,,,,,38,38,agree,,
 arm,Engine,Actor,displaydebug,1,byte,0,,,,,,,,,,,break,,tail,break,yes,,,,site 1
 arm,Engine,Actor,displaydebug,2,byte,1,,,,,,,,,,,break,,tail,break,yes,,,,site 1
@@ -109,7 +109,7 @@ arm,Engine,Actor,displaydebug,7,byte,6,,,,,,,,,,,break,,tail,break,yes,,,,site 5
 arm,Engine,Actor,displaydebug,8,byte,7,,,,,,,,,,,break,,tail,break,yes,,,,site 5
 arm,Engine,Actor,displaydebug,9,byte,8,,,,,,,,,,,break,,tail,break,yes,,,,site 5
 class,Engine,Admin,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,Engine,AdminBase,,,,,2,5,0,11,1,5,1,4,,,,,,,,,agree,,
+class,Engine,AdminBase,,,,,1,5,0,11,1,5,1,4,,,,,,,,,agree,,
 function,Engine,AdminBase,maplistcommand,,value,,,,,,,5,,,5,0,,,,,5,5,agree,,
 arm,Engine,AdminBase,maplistcommand,1,string,LIST,,,,,,,,,,,break,,tail,break,yes,,,,site 1
 arm,Engine,AdminBase,maplistcommand,2,string,USED,,,,,,,,,,,break,,tail,break,yes,,,,site 1
@@ -133,7 +133,7 @@ class,Engine,AnimNotify_Script,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,AnimNotify_Scripted,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,AnimNotify_Sound,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,AnimNotify_Trigger,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,Engine,AnnouncerQueueManager,,,,,6,0,0,0,0,0,0,0,,,,,,,,,,,
+class,Engine,AnnouncerQueueManager,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,AnnouncerVoice,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,AntiPortalActor,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,Armor,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
@@ -149,7 +149,7 @@ class,Engine,BeamEmitter,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,Bitmap,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,BitmapMaterial,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,BlockingVolume,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,Engine,BroadcastHandler,,,,,9,2,0,0,1,2,1,0,,,,,,,,,agree,,
+class,Engine,BroadcastHandler,,,,,1,2,0,0,1,2,1,0,,,,,,,,,agree,,
 function,Engine,BroadcastHandler,getdescriptiontext,,value,,,,,,,2,,,2,0,,,,,2,2,agree,,
 arm,Engine,BroadcastHandler,getdescriptiontext,1,string,bMuteSpectators,,,,,,,,,,,return,,,return,yes,,,,site 1
 arm,Engine,BroadcastHandler,getdescriptiontext,2,string,bPartitionSpectators,,,,,,,,,,,return,,,return,yes,,,,site 1
@@ -216,7 +216,7 @@ class,Engine,Emitter,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,Engine,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,Exploded,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,FadeColor,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,Engine,FailedConnect,,,,,2,0,0,0,0,0,0,0,,,,,,,,,,,
+class,Engine,FailedConnect,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,fell,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,FellLava,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,FileLog,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
@@ -226,7 +226,7 @@ class,Engine,FluidSurfaceOscillator,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,FlyingPathNode,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,Fragment,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,GameEngine,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,Engine,GameInfo,,,,,4,26,0,4,2,26,2,0,,,,,,,,,agree,,
+class,Engine,GameInfo,,,,,2,26,0,4,2,26,2,0,,,,,,,,,agree,,
 function,Engine,GameInfo,getdisplaytext,,value,,,,,,,13,,,13,0,,,,,13,13,agree,,
 arm,Engine,GameInfo,getdisplaytext,1,string,GameDifficulty,,,,,,,,,,,return,,,return,yes,,,,site 1
 arm,Engine,GameInfo,getdisplaytext,2,string,bWeaponStay,,,,,,,,,,,return,,,return,yes,,,,site 1
@@ -255,7 +255,7 @@ arm,Engine,GameInfo,getdescriptiontext,10,string,bAllowBehindview,,,,,,,,,,,retu
 arm,Engine,GameInfo,getdescriptiontext,11,string,bAdminCanPause,,,,,,,,,,,return,,,return,yes,,,,site 1
 arm,Engine,GameInfo,getdescriptiontext,12,string,MaxIdleTime,,,,,,,,,,,return,,,return,yes,,,,site 1
 arm,Engine,GameInfo,getdescriptiontext,13,string,bWeaponShouldViewShake,,,,,,,,,,,return,,,return,yes,,,,site 1
-class,Engine,GameMessage,,,,,3,17,0,17,1,17,1,17,,,,,,,,,agree,,
+class,Engine,GameMessage,,,,,1,17,0,17,1,17,1,17,,,,,,,,,agree,,
 function,Engine,GameMessage,getstring,,value,,,,,,,17,,,17,0,,,,,17,17,agree,,
 arm,Engine,GameMessage,getstring,1,int,0,,,,,,,,,,,break,,tail,break,yes,,,,site 1
 arm,Engine,GameMessage,getstring,2,int,1,,,,,,,,,,,break,,tail,break,yes,,,,site 1
@@ -290,7 +290,7 @@ arm,Engine,GameReplicationInfo,getdescriptiontext,4,string,MessageOfTheDay,,,,,,
 class,Engine,GameRules,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,GameStats,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,Gibbed,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,Engine,HUD,,,,,3,0,0,6,0,0,0,0,,,,,,,,,,,
+class,Engine,HUD,,,,,0,0,0,6,0,0,0,0,,,,,,,,,,,
 class,Engine,HudOverlay,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,I3DL2Listener,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,IMusicActor,,,,,1,4,1,0,1,4,1,0,,,,,,,,,agree,,
@@ -368,7 +368,7 @@ class,Engine,Light,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,LineOfSightTrigger,,,,,0,0,0,1,0,0,0,0,,,,,,,,,,,
 class,Engine,LinkedReplicationInfo,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,Localizer,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,Engine,LocalMessage,,,,,17,0,0,0,0,0,0,0,,,,,,,,,,,
+class,Engine,LocalMessage,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,LogEntry,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,LookTarget,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,M3UParser,,,,,0,0,0,1,0,0,0,0,,,,,,,,,,,
@@ -415,7 +415,7 @@ class,Engine,Palette,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,ParticleEmitter,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,ParticleMaterial,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,PathNode,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,Engine,Pawn,,,,,3,21,1,28,1,21,1,21,,,,,,,,,agree,,
+class,Engine,Pawn,,,,,1,21,1,28,1,21,1,21,,,,,,,,,agree,,
 function,Engine,Pawn,convertinttosurface,,value,,,,,,,21,,,21,0,,,,,21,21,agree,,
 arm,Engine,Pawn,convertinttosurface,1,int,0,,,,,,,,,,,break,,tail,break,yes,,,,site 1
 arm,Engine,Pawn,convertinttosurface,2,int,1,,,,,,,,,,,break,,tail,break,yes,,,,site 1
@@ -439,11 +439,11 @@ arm,Engine,Pawn,convertinttosurface,19,int,18,,,,,,,,,,,break,,tail,break,yes,,,
 arm,Engine,Pawn,convertinttosurface,20,int,19,,,,,,,,,,,break,,tail,break,yes,,,,site 1
 arm,Engine,Pawn,convertinttosurface,21,int,20,,,,,,,,,,,break,,tail,break,yes,,,,site 1
 class,Engine,PhysicsVolume,,,,,0,0,0,1,0,0,0,0,,,,,,,,,,,
-class,Engine,Pickup,,,,,1,0,0,0,0,0,0,0,,,,,,,,,,,
+class,Engine,Pickup,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,PixelShaderMaterial,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,Player,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,Engine,PlayerChatManager,,,,,1,0,0,0,0,0,0,0,,,,,,,,,,,
-class,Engine,PlayerController,,,,,11,19,3,27,5,19,5,18,,,,,,,,,agree,,
+class,Engine,PlayerChatManager,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
+class,Engine,PlayerController,,,,,5,19,3,27,5,19,5,18,,,,,,,,,agree,,
 function,Engine,PlayerController,servermove,,value,,,,,,,5,,,5,0,,,,,5,5,agree,,
 arm,Engine,PlayerController,servermove,1,int,0,,,,,,,,,,,break,,tail,break,yes,,,,site 1
 arm,Engine,PlayerController,servermove,2,int,1,,,,,,,,,,,break,,tail,break,yes,,,,site 1
@@ -488,7 +488,7 @@ class,Engine,PLSParser,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,PolyMarker,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,PotentialClimbWatcher,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,PotShotAttackPoint,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,Engine,Powerups,,,,,1,0,0,0,0,0,0,0,,,,,,,,,,,
+class,Engine,Powerups,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,PrecacheHack,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,ProceduralSound,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,Engine,Projectile,,,,,0,0,0,1,0,0,0,0,,,,,,,,,,,
@@ -1748,7 +1748,7 @@ class,StargateContent,P90Pickup,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateContent,P90Prototype,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateContent,P90Torch,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateContent,P90TorchPickup,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,StargateContent,PickupMessagePlus_Weapon,,,,,1,0,0,0,0,0,0,0,,,,,,,,,,,
+class,StargateContent,PickupMessagePlus_Weapon,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateContent,PistolAmmo,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateContent,PistolAttachment,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateContent,PistolMeleeAmmo,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
@@ -2110,7 +2110,7 @@ class,StargateGame,CTFBase,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,CTFFlag,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,CTFFlagMesh,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,CTFGame,,,,,0,0,0,1,0,0,0,0,,,,,,,,,,,
-class,StargateGame,CTFMessage,,,,,7,14,0,11,2,14,2,11,,,,,,,,,agree,,
+class,StargateGame,CTFMessage,,,,,2,14,0,11,2,14,2,11,,,,,,,,,agree,,
 function,StargateGame,CTFMessage,clientreceive,,value,,,,,,,7,,,7,0,,,,,7,7,agree,,
 arm,StargateGame,CTFMessage,clientreceive,1,int,0,,,,,,,,,,,break,,tail,break,yes,,,,site 1
 arm,StargateGame,CTFMessage,clientreceive,2,int,1,,,,,,,,,,,empty,,,empty,yes,,,,site 1
@@ -2174,7 +2174,7 @@ class,StargateGame,GlassSurface,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,GoauldConsole,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,GoauldConsoleCrystal,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,GoauldConsoleFillVessel,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,StargateGame,GoauldConsoleHud,,,,,10,5,1,4,1,5,1,3,,,,,,,,,agree,,
+class,StargateGame,GoauldConsoleHud,,,,,1,5,1,4,1,5,1,3,,,,,,,,,agree,,
 function,StargateGame,GoauldConsoleHud,message,,value,,,,,,,5,,,5,0,,,,,5,5,agree,,
 arm,StargateGame,GoauldConsoleHud,message,1,name,Say,,,,,,,,,,,break,,tail,break,yes,,,,site 1
 arm,StargateGame,GoauldConsoleHud,message,2,name,TeamSay,,,,,,,,,,,break,,tail,break,yes,,,,site 1
@@ -2211,7 +2211,7 @@ class,StargateGame,ItemMessagePlus,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,KarmaTowActor,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,KeyInventory,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,KeyPickup,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,StargateGame,KillerMessagePlus,,,,,2,0,0,0,0,0,0,0,,,,,,,,,,,
+class,StargateGame,KillerMessagePlus,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,LastManScoreboard,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,LastManStandingGame,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,LastManStandingRules,,,,,0,0,0,1,0,0,0,0,,,,,,,,,,,
@@ -2239,7 +2239,7 @@ class,StargateGame,MudSurface,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,MultiSkyZoneInfo,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,MuzzleFlashAttachment,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,NotificationManager,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,StargateGame,PickupMessagePlus,,,,,2,0,0,0,0,0,0,0,,,,,,,,,,,
+class,StargateGame,PickupMessagePlus,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,PipeSurface,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,PlantSurface,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,ProgressTrigger,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
@@ -2250,7 +2250,7 @@ class,StargateGame,RedSayMessagePlus,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,ReflectionCamera,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,RefractionCamera,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,RepAcidHitsWall,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,StargateGame,ReplicatorHUD,,,,,10,5,1,4,1,5,1,3,,,,,,,,,agree,,
+class,StargateGame,ReplicatorHUD,,,,,1,5,1,4,1,5,1,3,,,,,,,,,agree,,
 function,StargateGame,ReplicatorHUD,message,,value,,,,,,,5,,,5,0,,,,,5,5,agree,,
 arm,StargateGame,ReplicatorHUD,message,1,name,Say,,,,,,,,,,,break,,tail,break,yes,,,,site 1
 arm,StargateGame,ReplicatorHUD,message,2,name,TeamSay,,,,,,,,,,,break,,tail,break,yes,,,,site 1
@@ -2261,7 +2261,7 @@ class,StargateGame,RockImpact,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,RockSurface,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,RosterEntry,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,SandSurface,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,StargateGame,SayMessagePlus,,,,,2,0,0,0,0,0,0,0,,,,,,,,,,,
+class,StargateGame,SayMessagePlus,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,ScopedWeapon,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,ScriptedSpawner,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,SelectionMenu,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
@@ -2342,10 +2342,10 @@ class,StargateGame,StargateAmmo,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,StargateArmor,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,StargateDamageType,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,StargateDeathMatch,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,StargateGame,StargateDeathMessage,,,,,7,0,0,0,0,0,0,0,,,,,,,,,,,
+class,StargateGame,StargateDeathMessage,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,StargateDestroyableObjective,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,StargateGameReplicationInfo,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,StargateGame,StargateHUD,,,,,3,4,1,8,1,4,1,3,,,,,,,,,agree,,
+class,StargateGame,StargateHUD,,,,,1,4,1,8,1,4,1,3,,,,,,,,,agree,,
 function,StargateGame,StargateHUD,message,,value,,,,,,,4,,,4,0,,,,,4,4,agree,,
 arm,StargateGame,StargateHUD,message,1,name,Say,,,,,,,,,,,break,,tail,break,yes,,,,site 1
 arm,StargateGame,StargateHUD,message,2,name,TeamSay,,,,,,,,,,,break,,tail,break,yes,,,,site 1
@@ -2406,7 +2406,7 @@ arm,StargateGame,StargateWeapon,playfiring,2,byte,1,,,,,,,,,,,empty,,,empty,yes,
 arm,StargateGame,StargateWeapon,playfiring,3,byte,2,,,,,,,,,,,break,,tail,break,yes,,,,site 1
 class,StargateGame,StargateWeaponAttachment,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,StargateWeaponEmplacement,,,,,0,0,0,1,0,0,0,0,,,,,,,,,,,
-class,StargateGame,StartupMessage,,,,,12,0,0,0,0,0,0,0,,,,,,,,,,,
+class,StargateGame,StartupMessage,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,StaticMenuPane,,,,,1,4,1,4,1,4,1,3,,,,,,,,,agree,,
 function,StargateGame,StaticMenuPane,update,,value,,,,,,,4,,,4,0,,,,,4,4,agree,,
 arm,StargateGame,StaticMenuPane,update,1,int,1,,,,,,,,,,,break,,tail,break,yes,,,,site 1
@@ -2415,14 +2415,14 @@ arm,StargateGame,StaticMenuPane,update,3,int,3,,,,,,,,,,,break,,tail,break,yes,,
 arm,StargateGame,StaticMenuPane,update,4,int,0,,,,,,,,,,,other,,,into-default,yes,,,,site 1
 class,StargateGame,StoryModeGame,,,,,0,0,0,6,0,0,0,0,,,,,,,,,,,
 class,StargateGame,StoryModeScoreboard,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,StargateGame,StringMessagePlus,,,,,1,0,0,0,0,0,0,0,,,,,,,,,,,
+class,StargateGame,StringMessagePlus,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,SubActionDepthOfField,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,TacticalTarget,,,,,0,0,0,2,0,0,0,0,,,,,,,,,,,
 class,StargateGame,TeamAI,,,,,0,0,0,3,0,0,0,0,,,,,,,,,,,
 class,StargateGame,TeamDeathMatch,,,,,0,0,0,1,0,0,0,0,,,,,,,,,,,
 class,StargateGame,TeamMemberStatusIcon,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,TeamPlayerReplicationInfo,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,StargateGame,TeamSayMessagePlus,,,,,2,0,0,0,0,0,0,0,,,,,,,,,,,
+class,StargateGame,TeamSayMessagePlus,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,TeamScoreboard,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,TeamScriptedSequence,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,TeamStartToggleTrigger,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
@@ -2445,7 +2445,7 @@ class,StargateGame,VehicleWaypoint,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,VehicleWeapon,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,VehicleWeaponAttachment,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,VentSurface,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-class,StargateGame,VictimMessage,,,,,2,0,0,0,0,0,0,0,,,,,,,,,,,
+class,StargateGame,VictimMessage,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,VoiceSelector,,,,,0,0,0,4,0,0,0,0,,,,,,,,,,,
 class,StargateGame,VoiceSet,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,StargateGame,WarpPortalTrigger,,,,,0,0,0,2,0,0,0,0,,,,,,,,,,,
@@ -3334,7 +3334,11 @@ class,UnrealEd,NotifyProperties,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,UnrealEd,SequEditProps,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,UnrealEd,SkelPrefsEditProps,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
 class,UnrealEd,UnrealEdEngine,,,,,0,0,0,0,0,0,0,0,,,,,,,,,,,
-census,,,,,,,,,,,,,,,,,,,,,,,,312,`switch` keywords in the live text
+census,,,,,,,,,,,,,,,,,,,,,,,,200,`switch` statement heads in the live text
+census,,,,,,,,,,,,,,,,,,,,,,,,312,"`switch` tokens there, the name `Switch` included"
+census,,,,,,,,,,,,,,,,,,,,,,,,112,"of those tokens, the ones that name something (`optional int Switch`, `exec function Switch(string URL)`, `if ( Switch < 7 )`), not a statement"
+census,,,,,,,,,,,,,,,,,,,,,,,,200,statement heads inside a function body
+census,,,,,,,,,,,,,,,,,,,,,,,,2,"of those, the ones the arm census gave no case list (a switch whose labels are all inside a block comment)"
 census,,,,,,,,,,,,,,,,,,,,,,,,844,`case` labels in the live text
 census,,,,,,,,,,,,,,,,,,,,,,,,42,`default:` labels in the live text (`default.`/`defaultproperties` excluded)
 census,,,,,,,,,,,,,,,,,,,,,,,,986,`break;` statements in the live text
@@ -3375,5 +3379,9 @@ census,,,,,,,,,,,,,,,,,,,,,,,,0,"`case` labels a bare enum member two enums plac
 census,,,,,,,,,,,,,,,,,,,,,,,,2,`case` labels inside a build-guard part this build never compiles
 census,,,,,,,,,,,,,,,,,,,,,,,,24,`case` labels inside a block comment (a commented-out copy of a function)
 census,,,,,,,,,,,,,,,,,,,,,,,,6,class texts carrying a `case` label inside a block comment
-census,,,,,,,,,,,,,,,,,,,,,,,,2,function bodies the text declares inside a `state` block
-census,,,,,,,,,,,,,,,,,,,,,,,,26,arms those state bodies carry
+census,,,,,,,,,,,,,,,,,,,,,,,,554,"`state` blocks the class texts declare, read with the one header rule (`class-text-bodies`)"
+census,,,,,,,,,,,,,,,,,,,,,,,,429,"of those, what this reader's own plain, case-sensitive `state Name {` pattern sees"
+census,,,,,,,,,,,,,,,,,,,,,,,,1695,function bodies declared inside a `state` block
+census,,,,,,,,,,,,,,,,,,,,,,,,1318,"of those, the bodies the plain pattern attributed to a state"
+census,,,,,,,,,,,,,,,,,,,,,,,,2,joined functions the bytecode keys by `Class.State.Function`
+census,,,,,,,,,,,,,,,,,,,,,,,,26,arms those state-keyed functions carry

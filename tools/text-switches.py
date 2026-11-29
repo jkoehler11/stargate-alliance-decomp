@@ -56,7 +56,13 @@ FIELDS = ["kind", "package", "class", "function", "arm", "label_kind", "label", 
           "verdict", "count", "note"]
 
 CENSUS_NOTE = {
-    "text_switch": "`switch` keywords in the live text",
+    "text_switch": "`switch` statement heads in the live text",
+    "text_switch_token": "`switch` tokens there, the name `Switch` included",
+    "text_switch_in_bodies": "statement heads inside a function body",
+    "switch_heads_unlisted": "of those, the ones the arm census gave no case list (a switch whose labels are all "
+                             "inside a block comment)",
+    "switch_identifiers": "of those tokens, the ones that name something (`optional int Switch`, "
+                          "`exec function Switch(string URL)`, `if ( Switch < 7 )`), not a statement",
     "text_case": "`case` labels in the live text",
     "text_default": "`default:` labels in the live text (`default.`/`defaultproperties` excluded)",
     "text_break": "`break;` statements in the live text",
@@ -100,19 +106,24 @@ CENSUS_NOTE = {
     "labels_dead": "`case` labels inside a build-guard part this build never compiles",
     "labels_commented": "`case` labels inside a block comment (a commented-out copy of a function)",
     "classes_commented": "class texts carrying a `case` label inside a block comment",
-    "bodies_state": "function bodies the text declares inside a `state` block",
-    "arms_state": "arms those state bodies carry",
+    "state_blocks": "`state` blocks the class texts declare, read with the one header rule (`class-text-bodies`)",
+    "state_blocks_local": "of those, what this reader's own plain, case-sensitive `state Name {` pattern sees",
+    "state_bodies": "function bodies declared inside a `state` block",
+    "state_bodies_local": "of those, the bodies the plain pattern attributed to a state",
+    "bodies_state": "joined functions the bytecode keys by `Class.State.Function`",
+    "arms_state": "arms those state-keyed functions carry",
 }
 
-CENSUS_ORDER = ("text_switch", "text_case", "text_default", "text_break", "byte_lists", "byte_arms",
+CENSUS_ORDER = ("text_switch", "text_switch_token", "switch_identifiers", "text_switch_in_bodies",
+                "switch_heads_unlisted", "text_case", "text_default", "text_break", "byte_lists", "byte_arms",
                 "byte_defaults", "byte_break", "classes_joined", "label_agree", "label_more", "label_less",
                 "text_only", "bytes_only", "labels_found", "labels_missing", "labels_by_position", "end_agree",
                 "end_checked", "empty_agree", "fallthrough_text_other", "loop_text_other", "functions_joined",
                 "arm_continue", "switch_continue", "arm_continue_all", "default_continue",
                 "arm_break", "arm_break_inner", "switch_break", "arm_break_all", "arm_break_interior",
                 "default_break", "enums_declared", "enum_members", "labels_enum", "labels_hex",
-                "labels_ambiguous", "labels_dead", "labels_commented", "classes_commented", "bodies_state",
-                "arms_state")
+                "labels_ambiguous", "labels_dead", "labels_commented", "classes_commented", "state_blocks",
+                "state_blocks_local", "state_bodies", "state_bodies_local", "bodies_state", "arms_state")
 
 # A `case` label's expression: everything up to the `:` that is not a `::`, on one line, no statement separator.
 # UnrealScript folds keyword case -- `Switch(Role)` and `State` are the build's own spelling -- so every pattern here
@@ -140,7 +151,15 @@ CLASS_ENUMS = {}                # (package, class lower) -> {enum lower: [member
 # A `state` block holds `function` bodies of its own, and a class may declare one under the name its class body
 # already uses: the bytecode carries `WindowConsole.KeyEvent` and `WindowConsole.UWindow.KeyEvent` as two
 # functions, so the text side has to know which body a span belongs to before the two can be joined.
-STATE_DECL = re.compile(r"(?m)^[ \t]*(?:auto[ \t]+)?state[ \t]+(\w+)[ \t\r\n]*\{")
+#
+# The header rule is `tools/class-text-bodies.py`'s -- the *one* rule for every spelling this corpus uses
+# (`state() LeadInOutLooper`, `state(0) Name`, `auto state Idle`, `simulated state X extends P.Waiting`, and the
+# folded `State FadeOut`). This reader carried its own plain, case-sensitive `state Name {` pattern, which sees
+# 429 of the corpus's 554 blocks: the 125 it missed (`Engine.mover`'s twelve `state() Name` blocks, the 56 the
+# fold alone recovers) had every one of their function bodies read as class-level, so a state's `KeyEvent` and a
+# class's `KeyEvent` of the same name arrived at the join as two spans of one body. The local pattern is kept,
+# and counted beside the rule, so the miss is a number in the artifact rather than a claim in this comment.
+STATE_DECL_LOCAL = re.compile(r"(?m)^[ \t]*(?:auto[ \t]+)?state[ \t]+(\w+)[ \t\r\n]*\{")
 
 
 def load_enums(texts):
@@ -272,9 +291,12 @@ def counts(text, dead=None):
     than its bytecode.
     """
     c = collections.Counter()
-    for name, rx in (("switch", SWITCH), ("case", CASE), ("default", DEFAULT), ("break", BREAK),
-                     ("return", RETURN)):
+    for name, rx in (("case", CASE), ("default", DEFAULT), ("break", BREAK), ("return", RETURN)):
         c[name] = sum(1 for m in rx.finditer(text) if dead is None or not dead[m.start()])
+    # `switch` has two counts, because the token is not the statement: `optional int Switch` is this corpus's own
+    # spelling of a parameter, and the census that counted tokens read 312 where the corpus holds 201 statements.
+    c["switch_token"] = sum(1 for m in SWITCH.finditer(text) if dead is None or not dead[m.start()])
+    c["switch"] = sum(1 for m in switch_heads(text) if dead is None or not dead[m.start()])
     return c
 
 
@@ -415,14 +437,64 @@ def closing_brace(clive, start, limit):
     return limit
 
 
+# A declaration keyword immediately in front of the token names a *function* called `Switch`: `AdminBase` ships
+# `exec function Switch( string URL )`, the console command, whose body the head test below would otherwise take for
+# a switch's block. Only the word directly before the token counts, so `function f() { switch (x)` is unaffected.
+DECL_BEFORE = re.compile(r"\b(?:function|event|delegate|operator|preoperator|postoperator)[ \t]+$", re.I)
+
+
+def switch_head(live, m):
+    """True when the `switch` token `m` is a **statement head**, not a name.
+
+    This corpus spells `switch` both ways and also uses `Switch` as a name -- `ReceiveLocalizedMessage(
+    class<LocalMessage> Message, optional int Switch, ...)` and `exec function Switch( string URL )` -- and a
+    census that counted tokens read **312** `switch` keywords where the corpus holds **200** statements, the other
+    **112** being names (a parameter, an argument, a comparison such as `if ( Switch < 7 )`, a function).
+
+    A statement head reaches a `{` at paren depth 0 before any `;` or an unbalanced `)`, and a name never does: a
+    parameter list closes with a `)` the token did not open, a use ends on `;`, a comparison's `)` closes the
+    `if`'s own paren, and a declaration's `(` is balanced but its `{` is the function's body, which the keyword in
+    front of the token excludes. That last case is not cosmetic: a token inside a parameter list whose "block" is
+    the next function's body made a block no `switch` owns, and the block census's own window found **28**
+    `break` statements inside such a block (they bind to their real `for`/`while` when the census reads the whole
+    function, so the block census' totals do not move -- the count is the reason this rule is a rule).
+    """
+    head = live[max(0, m.start() - 40):m.start()]
+    if DECL_BEFORE.search(head):
+        return False
+    depth = 0
+    for i in range(m.end(), len(live)):
+        c = live[i]
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            if depth == 0:
+                return False
+            depth -= 1
+        elif c == "{":
+            if depth == 0:
+                return True
+        elif c in ";}":
+            if depth == 0:
+                return False
+    return False
+
+
+def switch_heads(live, start=0, end=None):
+    """The `match` objects of the `switch` **tokens** that are statement heads, in source order."""
+    end = len(live) if end is None else end
+    return [m for m in SWITCH.finditer(live, start, end) if switch_head(live, m)]
+
+
 def switch_spans(live, start, end):
     """`[(open_brace, close_brace)]` for every `switch (...) {...}` block in one function body, in source order.
 
     Found on `live`, the buffer whose literals are blanked: a `{` inside a string is not a block. A nested switch's
-    span sits inside its parent's, so the two are distinguishable by position alone.
+    span sits inside its parent's, so the two are distinguishable by position alone. Only a statement head opens a
+    block -- see `switch_head`.
     """
     out = []
-    for m in SWITCH.finditer(live, start, end):
+    for m in switch_heads(live, start, end):
         ob = live.find("{", m.end(), end)
         if ob < 0:
             continue
@@ -474,21 +546,28 @@ def state_spans(live):
 
     A state body is where a class's second `KeyEvent` lives, and the bytecode names it in the function's path
     (`WindowConsole.UWindow.KeyEvent`), so a span has to carry the state it sits in for the two sides to meet.
+    The blocks are `class-text-bodies.state_blocks` -- the one header rule (UNKNOWNS U24), under which `state()
+    LeadInOutLooper`, `state(0) Name`, `auto state Idle` and the folded `State FadeOut` are all states.
     """
+    return [(name, (a, b)) for a, b, name, _parent in ctb_tool().state_blocks(live)]
+
+
+def local_state_spans(live):
+    """The blocks this reader's own plain, case-sensitive `state Name {` pattern sees -- the rule it replaced."""
     ctb = ctb_tool()
     out = []
-    for m in STATE_DECL.finditer(live):
+    for m in STATE_DECL_LOCAL.finditer(live):
         span = ctb.body_span(live, m.start(), len(live))
         if span is not None:
             out.append((m.group(1).lower(), span))
     return out
 
 
-def function_spans(live):
+def function_spans(live, states=None):
     """`[(name, span, state)]` for one class text: the declaration rule and brace walk `tools/class-text-bodies.py`
     owns, plus the `state` block the declaration sits in (`""` for the class body)."""
     ctb = ctb_tool()
-    states = state_spans(live)
+    states = state_spans(live) if states is None else states
     ms = list(ctb.FUNC.finditer(live))
     out = []
     for k, m in enumerate(ms):
@@ -522,7 +601,10 @@ def walk(system_dir):
             dead, _parts = tb.guard_map(live)
             clive = mask_comments(text)
             funcs = collections.defaultdict(list)
-            for name, span, state in function_spans(live):
+            states = state_spans(live)
+            local = local_state_spans(live)
+            tagged = function_spans(live, states)
+            for name, span, state in tagged:
                 funcs[name].append((span, state))
             name = pkg.name(exp["name"])
             # The class counts read the same two masks the join's labels do: comments by `mask_comments` (which
@@ -531,11 +613,28 @@ def walk(system_dir):
             # commented-out function live and one class reading "more" than its bytecode.
             rows[(package, name.lower())] = {"class": name, "live": live, "clive": clive, "raw": text,
                                              "dead": dead, "functions": funcs,
+                                             "state_blocks": len(states), "state_blocks_local": len(local),
+                                             "state_bodies": sum(1 for _n, _s, st in tagged if st),
+                                             "state_bodies_local": sum(1 for _n, _s, st in
+                                                                       function_spans(live, local) if st),
+                                             "switch_heads": sum(len(switch_spans(live, sp[0], sp[1]))
+                                                                 for _n, sp, _st in tagged),
                                              "counts": counts(tb.mask(clive)[0], dead)}
     return rows
 
 
 # --- the bytecode side ------------------------------------------------------------------------------
+def listed_paths(path=ARMS_CSV):
+    """`(package, path)` of every function the arm census gave a case list, lowercased -- the join's key."""
+    out = set()
+    if not os.path.exists(path):
+        return out
+    for r in csv.DictReader(open(path, encoding="utf-8")):
+        if r.get("kind") == "list":
+            out.add((r["package"], (r.get("path") or "").lower()))
+    return out
+
+
 def arms_by_class(path=ARMS_CSV):
     """`(package, class) -> arm rows`, `(package, class, function, state) -> rows` and the per-class counters, from
     the committed census: the arms, the lists and the `break`s each class carries.
@@ -826,6 +925,7 @@ def label_spelling_census(texts):
 
 def join(texts, arms_c, arms_f, meta):
     census = collections.Counter()
+    listed = listed_paths()
     rows = []
     for key in sorted(set(texts) | set(arms_c)):
         t = texts.get(key)
@@ -835,15 +935,33 @@ def join(texts, arms_c, arms_f, meta):
         mine = meta.get(key, collections.Counter())
         byte_labels = len(arms)          # one `Case` token per arm, the terminator's excluded here
         row = {"kind": "class", "package": key[0], "class": cls_name,
-               "text_switch": text_counts.get("switch", ""), "text_case": text_counts.get("case", ""),
+               "text_switch": text_counts.get("switch", ""), "text_switch_token": text_counts.get("switch_token", ""),
+               "switch_identifiers": (int(text_counts.get("switch_token", 0) or 0)
+                                      - int(text_counts.get("switch", 0) or 0)),
+               "text_case": text_counts.get("case", ""),
                "text_default": text_counts.get("default", ""), "text_break": text_counts.get("break", ""),
                "byte_lists": mine.get("lists", 0), "byte_arms": byte_labels,
                "byte_defaults": mine.get("defaults", 0), "byte_break": mine.get("break", 0),
                "verdict": "", "count": "", "note": ""}
-        for k in ("text_switch", "text_case", "text_default", "text_break"):
+        for k in ("text_switch", "text_switch_token", "switch_identifiers", "text_case", "text_default",
+                  "text_break"):
             census[k] += int(row[k] or 0)
         for k in ("byte_lists", "byte_arms", "byte_defaults", "byte_break"):
             census[k] += int(row[k] or 0)
+        for k in ("state_blocks", "state_blocks_local", "state_bodies", "state_bodies_local"):
+            census[k] += int((t or {}).get(k, 0))
+        if t is not None:
+            census["text_switch_in_bodies"] += int(t.get("switch_heads", 0))
+            # A statement head in a function body the arm census gave no case list: the two menus whose whole case
+            # list is a block comment (`ExtrasPage.ButtonClick`, `CreditsPage.ButtonClick`) are the population, and
+            # this count is what makes `text heads - unlisted == byte lists` an identity the check can assert.
+            for fn, spans in t["functions"].items():
+                for span, st in spans:
+                    if not len(switch_spans(t["live"], span[0], span[1])):
+                        continue
+                    path = ("%s.%s%s" % (t["class"], (st + ".") if st else "", fn)).lower()
+                    if (key[0], path) not in listed:
+                        census["switch_heads_unlisted"] += len(switch_spans(t["live"], span[0], span[1]))
         if t is not None and arms:
             census["classes_joined"] += 1
             verdict = "agree" if row["text_case"] == byte_labels else ("more" if row["text_case"] > byte_labels
@@ -971,13 +1089,24 @@ def doc_block(rows):
                 comma(census_value(rows, "label_less")), comma(census_value(rows, "text_only")),
                 comma(census_value(rows, "bytes_only")))]
     lines += ["",
-              "**Corpus totals:** **%s** `switch` and **%s** `case` in the live text against **%s** arm(s) and "
-              "**%s** terminator case(s) in `inventory/switch_arms.csv`, so the source spells a `default:` label "
-              "for **%s** of the **%s** lists and a `case` label for **%s** of the **%s** arms."
+              "**Corpus totals:** **%s** `switch` statement head(s) and **%s** `case` in the live text against "
+              "**%s** arm(s) and **%s** terminator case(s) in `inventory/switch_arms.csv`, so the source spells a "
+              "`default:` label for **%s** of the **%s** lists and a `case` label for **%s** of the **%s** arms. "
+              "**%s** of those heads sit inside a function body and all but **%s** pair with a case list; the two "
+              "that carry none are `ExtrasPage.ButtonClick` and `CreditsPage.ButtonClick`, a `switch` whose whole "
+              "case list is a block comment (`switch_join.csv` reads 0 cases and 0 in the chain for both), so the "
+              "package writes no `Case` for them at all. The token count is **%s**: **%s** of the corpus's "
+              "`switch` tokens name something -- a parameter "
+              "(`ReceiveLocalizedMessage(... optional int Switch ...)`), a comparison (`if ( Switch < 7 )`) or a "
+              "function (`exec function Switch( string URL )`) -- and a token that reaches a `)` it did not open, "
+              "a `;` before any `{`, or a declaration keyword of that `{` opens no block."
               % (comma(census_value(rows, "text_switch")), comma(census_value(rows, "text_case")),
                  comma(census_value(rows, "byte_arms")), comma(census_value(rows, "byte_defaults")),
                  comma(census_value(rows, "text_default")), comma(census_value(rows, "byte_defaults")),
-                 comma(census_value(rows, "text_case")), comma(census_value(rows, "byte_arms")))]
+                 comma(census_value(rows, "text_case")), comma(census_value(rows, "byte_arms")),
+                 comma(census_value(rows, "text_switch_in_bodies")),
+                 comma(census_value(rows, "switch_heads_unlisted")),
+                 comma(census_value(rows, "text_switch_token")), comma(census_value(rows, "switch_identifiers")))]
     lines += ["",
               "**An arm is matched by its own value, and that is what the label column in the arms census bought.** "
               "**%s** of **%s** arms find a `case` label with the same canonical value in their function's text; "
@@ -1012,20 +1141,33 @@ def doc_block(rows):
                  comma(census_value(rows, "labels_enum")), comma(census_value(rows, "labels_hex")),
                  comma(census_value(rows, "labels_ambiguous")))]
     lines += ["",
-              "**Three parts of the source are not labels of the build, and the state bodies are a second function "
-              "under one name.** The mask reads all three apart: **%s** `case` label(s) sit inside a build-guard "
-              "part this build never compiles (`SGMenuInteraction.KeyEvent`'s `#ifdefPS2` `IK_Tab`, "
-              "`WeaponZoomInteraction.KeyEvent`'s `IK_Joy1` in the same guard); **%s** sit inside a block comment, "
-              "in **%s** class texts that comment out a switch -- of those, the two that a first-`*/` rule left live "
-              "are `StargateContent.TeamVoicePack`'s `TAUNT` and `OTHER` cases, inside a whole disabled copy of "
-              "`PlayerSpeech` whose own `ORDER` arm carries a second `/* */`, so the depth is counted (the arm "
-              "count is the check: the package carries 6 arms for that switch, not 8); and %s function body(ies) "
-              "hold **%s** arm(s) inside a `state` block. The bytecode names that body apart -- "
-              "`WindowConsole.KeyEvent` is 3 arms and `WindowConsole.UWindow.KeyEvent` is 14 -- so the join keys on "
-              "the body, and a `case` list of the state's pairs with the state's arms."
+              "**Two parts of the source are not labels of the build.** The mask reads them apart: **%s** `case` "
+              "label(s) sit inside a build-guard part this build never compiles (`SGMenuInteraction.KeyEvent`'s "
+              "`#ifdefPS2` `IK_Tab`, `WeaponZoomInteraction.KeyEvent`'s `IK_Joy1` in the same guard); and **%s** "
+              "sit inside a block comment, in **%s** class texts that comment out a switch -- of those, the two "
+              "that a first-`*/` rule left live are `StargateContent.TeamVoicePack`'s `TAUNT` and `OTHER` cases, "
+              "inside a whole disabled copy of `PlayerSpeech` whose own `ORDER` arm carries a second `/* */`, so "
+              "the depth is counted (the arm count is the check: the package carries 6 arms for that switch, not "
+              "8)."
               % (comma(census_value(rows, "labels_dead")), comma(census_value(rows, "labels_commented")),
-                 comma(census_value(rows, "classes_commented")), comma(census_value(rows, "bodies_state")),
-                 comma(census_value(rows, "arms_state")))]
+                 comma(census_value(rows, "classes_commented")))]
+    lines += ["",
+              "**The `state` blocks come from the one header rule, and this reader's own pattern was the last copy "
+              "of it.** The class texts declare **%s** `state` blocks "
+              "(`class-text-bodies.state_blocks`: `state Name`, `state() Name`, `state(0) Name`, `auto state "
+              "Name`, `simulated state X extends P.Y` and the folded `State Name`); the plain, case-sensitive "
+              "`state Name {` pattern this census carried sees **%s** of them, so **%s** function bodies were "
+              "attributed to the class body instead of the state they sit in. The shapes it missed overlap: "
+              "**56** spell `State`, **34** open with `state()` (`Engine.mover`'s "
+              "`state() StandOpenTimed extends OpenTimedMover` among them), **36** carry an `extends` clause and "
+              "**15** a modifier the pattern's `auto`-only prefix did not cover. Under the rule **%s** bodies sit "
+              "inside a state, against the local pattern's **%s**. A state's function is a second body the bytecode names apart "
+              "(`WindowConsole.KeyEvent` is 3 arms and `WindowConsole.UWindow.KeyEvent` 14), so the join keys on "
+              "the body: **%s** joined function(s) carry a state in their path, over **%s** arm(s)."
+              % (comma(census_value(rows, "state_blocks")), comma(census_value(rows, "state_blocks_local")),
+                 comma(census_value(rows, "state_bodies") - census_value(rows, "state_bodies_local")),
+                 comma(census_value(rows, "state_bodies")), comma(census_value(rows, "state_bodies_local")),
+                 comma(census_value(rows, "bodies_state")), comma(census_value(rows, "arms_state")))]
     lines += ["",
               "**How an arm leaves agrees with the source, on the arms the text could be read for.** Of **%s** "
               "matched arms, **%s** leave the way the token stream says (`break` to a `break;`, `return` to a "
@@ -1091,6 +1233,22 @@ def check_doc(path, rows):
     if n != census_value(rows, "arm_continue"):
         bad.append("the `arm_continue` census row says %d, the arm rows hold %d"
                    % (census_value(rows, "arm_continue"), n))
+    # The text's statement heads and the bytecode's sites are one population, and the identity is checkable from
+    # the two committed artifacts: every head sits in a function body, and all but the two commented-out menus'
+    # pair with a case list.
+    if census_value(rows, "text_switch") != census_value(rows, "text_switch_in_bodies"):
+        bad.append("%d statement head(s) in the live text, %d inside a function body"
+                   % (census_value(rows, "text_switch"), census_value(rows, "text_switch_in_bodies")))
+    if census_value(rows, "text_switch_in_bodies") - census_value(rows, "switch_heads_unlisted") \
+            != census_value(rows, "byte_lists"):
+        bad.append("%d heads in bodies - %d unlisted != %d case list(s) in the arms census"
+                   % (census_value(rows, "text_switch_in_bodies"), census_value(rows, "switch_heads_unlisted"),
+                      census_value(rows, "byte_lists")))
+    if census_value(rows, "text_switch") + census_value(rows, "switch_identifiers") \
+            != census_value(rows, "text_switch_token"):
+        bad.append("the `switch` tokens (%d) do not split into %d statement heads and %d identifiers"
+                   % (census_value(rows, "text_switch_token"), census_value(rows, "text_switch"),
+                      census_value(rows, "switch_identifiers")))
     if census_value(rows, "switch_continue") != (census_value(rows, "arm_continue_all")
                                                  + census_value(rows, "default_continue")):
         bad.append("the block census (%d) does not split into its arm (%d) and `default:` (%d) halves"
@@ -1139,6 +1297,19 @@ def selftest():
         fails.append("counts read %r" % (dict(c),))
     if DEFAULT.findall(live) and len(DEFAULT.findall(live)) != 1:
         fails.append("`default.Health` was read as a `default:` label")
+    # A `switch` token is not always a statement. This corpus spells `optional int Switch` as a parameter name and
+    # `if ( Switch < 7 )` as a comparison, and counting the token read 312 `switch` keywords where it holds 201
+    # statements -- and opened 108 blocks whose `{` was the next function's body.
+    heads = ("event bool ReceiveLocalizedMessage(class<LocalMessage> M, optional int Switch, optional int B)\n{\n"
+             "\tif ( Switch < 7 )\n\t{\n\t\treturn true;\n\t}\n\treturn false;\n}\n\n"
+             "function f()\n{\n\tswitch TriggerWhen\n\t{\n\t\tcase 1:\n\t\t\tbreak;\n\t}\n}\n\n"
+             "exec function Switch( string URL )\n{\n\tDoSwitch(URL);\n}\n")
+    hc = counts(body(heads))
+    if hc["switch"] != 1 or hc["switch_token"] != 4:
+        fails.append("the head rule read switch=%d of %d token(s)" % (hc["switch"], hc["switch_token"]))
+    if len(switch_spans(body(heads), 0, len(heads))) != 1:
+        fails.append("%d block(s) opened from 4 `switch` tokens, 1 of them a statement"
+                     % len(switch_spans(body(heads), 0, len(heads))))
     if last_statement("return 1;") != "return":
         fails.append("`return 1;` read %r" % last_statement("return 1;"))
     if last_statement("DoThing(); break;") != "break":
@@ -1277,18 +1448,39 @@ def selftest():
         fails.append("a nested block comment's labels reached the list")
     # A `state` body's function is a second body under the same name: the class body's `KeyEvent` and `state
     # UWindow`'s are two functions the bytecode names apart (`WindowConsole.KeyEvent`, `WindowConsole.UWindow.
-    # KeyEvent`), so a span carries the state it sits in and the join pairs body with body.
+    # KeyEvent`), so a span carries the state it sits in and the join pairs body with body. The three spellings
+    # this corpus ships beyond the plain one are here as well -- `State Dying` (folded), `state() Mover` (empty
+    # parentheses, every `Engine.Mover` state) and `auto state Idle` (a modifier) -- because a reader that carries
+    # its own `state Name {` pattern attributes all three to the class body and pairs them with the wrong arms.
     stated = ("function bool KeyEvent(EInputKey K)\n{\n\tswitch (K)\n\t{\n\tcase 1:\n\t\treturn true;\n\t}\n"
               "\treturn false;\n}\n\nstate UWindow\n{\n\tfunction bool KeyEvent(EInputKey K)\n\t{\n"
-              "\t\tswitch (K)\n\t\t{\n\t\tcase 2:\n\t\t\treturn true;\n\t\t}\n\t\treturn false;\n\t}\n}\n")
+              "\t\tswitch (K)\n\t\t{\n\t\tcase 2:\n\t\t\treturn true;\n\t\t}\n\t\treturn false;\n\t}\n}\n"
+              "\nState Dying\n{\n\tfunction bool KeyEvent(EInputKey K)\n\t{\n\t\tswitch (K)\n\t\t{\n"
+              "\t\tcase 3:\n\t\t\treturn true;\n\t\t}\n\t}\n}\n"
+              "\nstate() Mover\n{\n\tfunction bool KeyEvent(EInputKey K)\n\t{\n\t\tswitch (K)\n\t\t{\n"
+              "\t\tcase 4:\n\t\t\treturn true;\n\t\t}\n\t}\n}\n"
+              "\nauto state Idle\n{\n\tfunction bool KeyEvent(EInputKey K)\n\t{\n\t\tswitch (K)\n\t\t{\n"
+              "\t\tcase 5:\n\t\t\treturn true;\n\t\t}\n\t}\n}\n")
     slive, _sc = text_tool().mask(stated)
     tagged = function_spans(slive)
-    if [(n, st) for n, _sp, st in tagged] != [("keyevent", ""), ("keyevent", "uwindow")]:
+    want_states = [("keyevent", ""), ("keyevent", "uwindow"), ("keyevent", "dying"),
+                   ("keyevent", "mover"), ("keyevent", "idle")]
+    if [(n, st) for n, _sp, st in tagged] != want_states:
         fails.append("the state bodies read %r" % ([(n, st) for n, _sp, st in tagged],))
+    # The control: the local pattern this reader carried sees one block of the four, so the rule is what places
+    # the other three -- and a reader that regresses to it fails the assertion above, not silently re-counts.
+    local_tags = function_spans(slive, local_state_spans(slive))
+    want_local = [("keyevent", ""), ("keyevent", "uwindow"), ("keyevent", ""), ("keyevent", ""),
+                  ("keyevent", "idle")]
+    if [(n, st) for n, _sp, st in local_tags] != want_local:
+        fails.append("the local plain pattern attributed %r" % ([(n, st) for n, _sp, st in local_tags],))
+    if len(state_spans(slive)) != 4:
+        fails.append("the one header rule read %d state blocks of 4" % len(state_spans(slive)))
     for _name, span, st in tagged:
         got_lab = [lab[1] for _o, _c, marks in label_groups(mask_comments(stated), slive, span)
                    for lab, _s, _e in marks]
-        if got_lab != [("1" if st == "" else "2")]:
+        want = {"": "1", "uwindow": "2", "dying": "3", "mover": "4", "idle": "5"}[st]
+        if got_lab != [want]:
             fails.append("the %r body's labels read %r" % (st, got_lab))
     if fails:
         for f in fails:
