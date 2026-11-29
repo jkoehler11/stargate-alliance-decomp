@@ -6956,6 +6956,33 @@ are limited to expected fields (checksum/timestamp) and documented.
   tail's widths are named*) + `docs/UNKNOWNS.md` U17 + `make class-record-fields` + this note. Reads the packages
   and the committed prefix table; no boot, no value decoded.
 
+### Execution notes (2026-11-28f, the front's leading compact is `Children`, and the pair is `Line`/`TextPos`)
+
+- **The compact before the `FriendlyName` is `Children`.** `UStruct::Serialize` (`0x392b0`) writes `+0x3c` in front
+  of the name it asserts `!= NAME_None`, and of the 1,156 fronts that close **291 carry a non-null value and every one
+  is an export whose `Outer` is the class** (`Function` 172, `ObjectProperty` 34, `State` 10, `IntProperty` 10,
+  `Enum` 10, `FloatProperty` 10, ...) -- read out of the export table, not the payload. The control: **865 read null
+  and 865 own no `UField` export at all**; all 865 do own their `ScriptText` `TextBuffer` and 314 own subobjects
+  (`SpriteEmitter` 519, `VoiceSet` 334, `RosterEntry` 134, ...), so the exclusion of the kinds that are not `UField`
+  is what makes the null population close rather than look wrong.
+- **The pair at `+0x58`/`+0x54` is `Line`/`TextPos`, and the class text says where.** 20 of the 1,185 rows carry a
+  pair (1,165 read `-1`/`-1`) and on **20 of 20** the line is the class body's opening brace with the second value
+  its 1-based character position in a two-byte-newline text (`KRepulsor` 25/587 against `KRepulsor.uc`'s line 25 `{`
+  at 586 bytes in). Controls: one character early names no line on any of the 20, and a line that is not the brace
+  fails on every other. 4 of the 20 are also among the 62 rows that carry a script store.
+- **The 29 rows the grammar does not close split in two and neither is a defect.** The 4 overruns are the script
+  store's (the field counts the widened stream -- *The 62 rows that carry a script*), and the 25 short ones carry a
+  residue of 1-3 bytes (4/13/7) plus one of 98 whose head opens `05` where the other 24 open on the array's `02`.
+  The residue is now a column (`residue_len`, `residue_hex`) so the next run reads its bytes from the artifact.
+- Control: the extended tool reproduces the 27 previously committed columns **byte for byte** on the same packages
+  (0 differences over 1,185 rows), and `--check` grew a residue assertion and a `Line`/`TextPos` text check (a line
+  one character early, a line that is not the brace, no text at all).
+- Tool (`tools/class-record-front.py`: `--lines`, `child`/`child_kind`/`child_owner`/`owned`/`line_src` and the
+  residue columns) + `inventory/class_record_front_fields.csv` (1,185 rows, 34 columns) + `docs/NATIVE_VM.md` (*The
+  front's leading compact is `Children`, and the pair is the parser's `Line`/`TextPos`*, the field table's two rows
+  and the paragraph after it corrected in place) + `make class-record-front` (now hands `$(WORK)/scripts-all`) + this
+  note. Reads the packages, one committed artifact and the class text; no boot, no Ghidra round, no value decoded.
+
 ### Execution notes (2026-11-28, the record's group end is the chooser's second witness, and four classes move onto it)
 
 - **The join is the instrument the last note named, and it closes the ledger's question.** `tools/class-defaults-chain-join.py`

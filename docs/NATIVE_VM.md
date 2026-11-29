@@ -1864,10 +1864,10 @@ bytes, so it cannot be a lucky parse:
 
 | field | writer | width | value on the 1,156 closing rows |
 |---|---|---|---|
-| one compact | none named | 1-3 | **null on 865**; 290 distinct, up to 900 |
+| **`Children`** | the compact at `+0x3c`; `UStruct::Serialize` writes it in front of the `FriendlyName` | 1-3 | **null on 865**; every one of the 291 non-null is an export whose `Outer` is this class, and the 865 null rows own no `UField` export at all |
 | **`FriendlyName`** | name slot at `+0x44`, asserted `!= NAME_None` (`UnClass.cpp:0x2e2`) | 1-5 (`2` on 1,123) | **the class's own name**, 1,185 of 1,185 |
 | `+0x5c` | `0x370e0`, version > 0x77 | 4 | **0 on every row** |
-| `+0x58`, `+0x54` | two `0x37110` | 4 + 4 | **`-1`/`-1` on 1,141**, a small pair on 15 |
+| **`Line`**, **`TextPos`** | two `0x37110` | 4 + 4 | **`-1`/`-1` on 1,141**; the 15 that carry a pair (20 of the 1,185 fronts) name the class body's `{` and its 1-based character position |
 | script: `+0x4c` then the walker at `+0xa0` | `0x37110` + vtable `+0xa0` | 4 + n | **length 0 on every row** -- no script in the record |
 | `+0x80` | `0x371d0` (8 bytes) | 8 | 47 distinct, **zero on 411** |
 | `+0x88` | `0x371d0` (8 bytes) | 8 | **eight `0xff` on every row** |
@@ -1877,9 +1877,9 @@ bytes, so it cannot be a lucky parse:
 | `+0x4a0`..`+0x4ac` | four `0x370e0` | 16 | **sixteen zero bytes on every row** |
 
 **So the front is the writer's fields in the writer's order, and the skeleton's two `0xff` runs are state, not
-markers.** The first run is `+0x58`/`+0x54` at `-1`, and the 15 rows that carry a value there carry a pair of small
-numbers instead (`KRepulsor` 25 and 587, `KarmaParams` 62 and 2,906), which is the shape of a recorded source line and
-text position and is reported rather than named. The second run is `+0x88`'s eight `0xff` **and** `+0x94`'s two,
+markers.** The first run is `Line`/`TextPos` at `-1`, and the rows that carry a value there carry the position the
+parser was at instead (`KRepulsor` 25 and 587, `KarmaParams` 62 and 2,906) -- named against the class's own text
+below, *The front's leading compact is `Children`, and the pair is the parser's `Line`/`TextPos`*. The second run is `+0x88`'s eight `0xff` **and** `+0x94`'s two,
 which the two writers put next to each other; `+0x80`, the eight bytes in front of them, is the only state field with
 real variance (47 values, its commonest a `0x00800000` high dword).
 
@@ -1905,12 +1905,57 @@ whole 60-66 bytes, the rest at most two. What no shift reproduces is the joint o
 the four zeros, the sixteen zeros and a flags dword carrying `0x12`, which is 1,156 of 1,156 on every field at once.
 
 **The 29 rows the walk does not close on** are 13 short by two, 7 by three, 4 by one, one by 98 and 4 that overrun --
-the same population the front census found at 60 and 66 bytes, and the next question on this page rather than a defect
-in the grammar.
+the same population the front census found at 60 and 66 bytes. The 4 are the store's: the field counts the *widened*
+stream, so a front read by that field overruns (*The 62 rows that carry a script*). The 25 short ones now carry their
+bytes in the artifact (`residue_len`, `residue_hex`) -- 4 of one byte, 13 of two, 7 of three, and one of 98 whose head
+is the one the anchor finds late (it opens `05` where the other 24 open on the array's `02`) -- and that residue is
+the next instrument on this page rather than a defect in the grammar.
 
     make class-record-front
     python3 tools/class-record-front.py --dump $SG1_DUMP/Stargate_SG-1_-_The_Alliance-2005-12-15 --grammar --class Engine.KarmaParams
     python3 tools/class-record-front.py --fields-report
+
+### The front's leading compact is `Children`, and the pair is the parser's `Line`/`TextPos`
+
+The writer's order named every field of the front except two, and both are settled by a value that has to be
+something outside the record -- which is why each took a column rather than a reading.
+
+**`Children`.** `UStruct::Serialize` (`0x392b0`) writes the compact at `+0x3c` immediately before the `FriendlyName`
+it asserts is not `NAME_None`, and `+0x3c` is `UStruct::Children`, the head of the class's own field chain. Of the
+1,156 fronts that close, **291 carry a non-null value and every one resolves to an export whose `Outer` is the class
+itself**: `Function` 172, `ObjectProperty` 34, `State` 10, `IntProperty` 10, `Enum` 10, `FloatProperty` 10 and the
+rest of the property kinds. That index is read out of the package's export table, not out of the payload, so no value
+lands there by luck. The control is the null population: **865 rows read null and 865 of them own no `UField` export
+at all**. Every one of the 865 does own an export whose `Outer` is the class -- its `ScriptText` `TextBuffer` -- and
+314 own subobjects as well (`SpriteEmitter` 519, `VoiceSet` 334, `RosterEntry` 134, `MeshEmitter` 72, `BeamEmitter`
+51, `MultiLayerSound` 49), so a reader that stops at "an export whose `Outer` is the class" puts a value in that slot
+on 865 rows where the record has none. Excluding the kinds that are not `UField` is the whole of the difference
+between a null population that looks wrong and one that closes 865 of 865.
+
+**`Line`/`TextPos`.** The two `0x37110` writes after the version-gated dword are the parser's own position, and the
+class's `.uc` text says so: **20 of the 1,185 rows carry a pair (the other 1,165 read `-1`/`-1`), and on 20 of 20 the
+line is the class body's opening brace and the second value is that line's first character counted from 1**, in a
+text whose newlines are two bytes. `Engine.KRepulsor` carries 25 and 587: line 25 of `KRepulsor.uc` is `{`, and 587
+is one past the 586 bytes in front of it. `StargateVehicle` carries 141 and 4,975, `KarmaParams` 62 and 2,906. Two
+controls bound it: the same read one character early names no line (0 of 20), and a line that is not the brace fails
+on every row that is not one of the 20. The `-1`/`-1` population is `INDEX_NONE`; 4 of the 20 are also among the 62
+rows that carry a script store.
+
+**What is still unnamed.** `+0x80`'s eight bytes (47 values, its commonest `0x4000000000008000`) and the three fields
+around `+0x88`/`+0x90`/`+0x94` keep their labels, and the 25 short fronts' 1-3 byte residue is the next instrument --
+the artifact now carries it (`residue_len`, `residue_hex`), so the next run reads it out of the CSV instead of
+re-deriving it.
+
+**Control.** The 27 columns the previous run wrote reproduce **byte for byte** on the same packages (0 differences
+over 1,185 rows), so the new columns ride on the old walk rather than replacing it. The `--check` fixture asserts
+that a residue is reported with its bytes, and that `Line`/`TextPos` is checked against a synthetic text -- a line
+one character early, a line that is not the brace, and no text at all (which reads `""`, not `0`).
+
+    make class-record-front
+    python3 tools/class-record-front.py --fields-report
+    python3 tools/class-record-front.py --dump $SG1_DUMP/Stargate_SG-1_-_The_Alliance-2005-12-15 --grammar --class Engine.KRepulsor --lines $WORK/scripts-all
+
+Reads the packages and the committed anchor artifact; no boot, no Ghidra round, no value decoded.
 
 ### The record closes from the prefix's end: front, array, group, and the fault behind the head-less 954
 
