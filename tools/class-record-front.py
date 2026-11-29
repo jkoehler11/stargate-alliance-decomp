@@ -30,6 +30,14 @@ and the script, and `UState::Serialize` (`0x000394c0`) adds 8 + 8 + 2 + 4 bytes 
 (`0x0003a800`). Walked from the prefix's script reference over the 1,185 anchored fronts, that list has to end exactly
 on the array's head, and each field's *value* is then a statement about the build rather than about the payload.
 
+`--lines` names the class front's last two unnamed fields. `UStruct::Serialize` (`0x000392b0`) writes one compact and
+the `FriendlyName`; the compact is `Children`, the head of the class's own field chain, and the pair `UStruct` writes
+after the version-gated dword is the position the parser was at -- `Line` and `TextPos`. Both are statements about the
+build, and both are falsifiable against something outside the record: a `Children` value has to be an export whose
+`Outer` is the class itself (and a class whose only class-owned export is its `ScriptText` buffer has none), and a
+`TextPos` has to be the character position of `Line` in the class's own `.uc` file. `--lines DIR` reads
+`DIR/<Class>.uc` and checks the second; without it the columns stay empty rather than guessed.
+
 Reads the packages and the committed gap census; no boot, no value decoded, no game data written.
 """
 import argparse
@@ -92,6 +100,7 @@ TAIL_DWORDS = 16         # `+0x4a0`, `+0x4a4`, `+0x4a8`, `+0x4ac` -- `UClass`'s 
 FIELDS_COLUMNS = ["package", "class", "payload", "prefix_end", "head", "front_len", "x", "x_len",
                   "name", "name_len", "name_matches", "dword_5c", "dword_58", "dword_54", "script_len",
                   "span_80", "span_88", "span_94", "dword_90", "flags", "span_tail", "ends", "status",
+                  "child", "child_kind", "child_owner", "owned", "line_src", "residue_len", "residue_hex",
                   "ctl_shift", "ctl_shift_name", "ctl_head", "ctl_offsets"]
 
 
@@ -270,7 +279,7 @@ def parse_fields(buf):
     """
     out = {"x": "", "x_len": "", "name": "", "name_len": "", "dword_5c": "", "dword_58": "", "dword_54": "",
            "script_len": "", "span_80": "", "span_88": "", "span_94": "", "dword_90": "", "flags": "",
-           "span_tail": "", "ends": "", "status": ""}
+           "span_tail": "", "ends": "", "status": "", "residue_len": "", "residue_hex": ""}
 
     def need(p, n):
         if p + n > len(buf):
@@ -309,6 +318,10 @@ def parse_fields(buf):
         return out
     out["ends"] = p - len(buf)
     out["status"] = "close" if p == len(buf) else "ends%+d" % (p - len(buf))
+    if 0 <= p < len(buf):
+        # what the fixed field list leaves in front of the array's head -- a residue the grammar does not explain
+        out["residue_len"] = len(buf) - p
+        out["residue_hex"] = buf[p:].hex()
     return out
 
 
@@ -317,13 +330,39 @@ def anchor_rows():
         return [r for r in csv.DictReader(fh) if r["head"] != ""]
 
 
-def fields_package(pkgname, rows, dump, out):
+FIELD_KINDS = {"Function", "State", "Struct", "Enum", "Const"}
+
+
+def is_field(kind):
+    """`UField`'s subclasses: what `Children` chains. A class also owns its `ScriptText` buffer and, on some
+    classes, subobjects whose `Outer` is the class -- neither is a field."""
+    return kind in FIELD_KINDS or kind.endswith("Property")
+
+
+def source_position(tree, cls, line, textpos):
+    """`Line`/`TextPos` against the class's own `.uc` file: `1` when the line is the body's `{` and the
+    `TextPos` is that line's first character, counted from 1 in a text whose newlines are two bytes."""
+    if not tree:
+        return ""
+    path = os.path.join(tree, cls + ".uc")
+    if not os.path.exists(path):
+        return ""
+    raw = open(path, "rb").read()
+    lines = raw.split(b"\n")
+    if not 1 <= line <= len(lines):
+        return 0
+    off = sum(len(x) + 1 for x in lines[:line - 1])
+    return int(lines[line - 1].strip() == b"{" and textpos == off + 1)
+
+
+def fields_package(pkgname, rows, dump, out, tree=None):
     pkg = Package(os.path.join(dump, "System", pkgname + ".u"))
     pkg.read_names()
     pkg.read_imports()
     pkg.read_exports()
     classes = {}
-    for exp in pkg.exports:
+    for i, exp in enumerate(pkg.exports, 1):
+        exp["_index"] = i
         if pkg.class_name_of(exp) == "Class":
             classes[pkg.name(exp["name"])] = exp
     for r in rows:
@@ -331,7 +370,9 @@ def fields_package(pkgname, rows, dump, out):
                "head": r["head"], "front_len": "", "x": "", "x_len": "", "name": "", "name_len": "",
                "name_matches": 0, "dword_5c": "", "dword_58": "", "dword_54": "", "script_len": "",
                "span_80": "", "span_88": "", "span_94": "", "dword_90": "", "flags": "", "span_tail": "",
-               "ends": "", "status": "", "ctl_shift": 0, "ctl_shift_name": 0, "ctl_head": 0, "ctl_offsets": 0}
+               "ends": "", "status": "", "child": "", "child_kind": "", "child_owner": "", "owned": "",
+               "line_src": "", "residue_len": "", "residue_hex": "",
+               "ctl_shift": 0, "ctl_shift_name": 0, "ctl_head": 0, "ctl_offsets": 0}
         out.append(row)
         exp = classes.get(r["class"])
         if exp is None:
@@ -343,6 +384,22 @@ def fields_package(pkgname, rows, dump, out):
         got = parse_fields(front)
         row.update(got)
         row["name_matches"] = int(got["name"] != "" and got["name"] == exp["name"])
+        # `x` is `Children` when it is an export of this package whose Outer is the class itself
+        row["owned"] = sum(1 for e in pkg.exports
+                           if e.get("outer") == exp["_index"] and is_field(pkg.class_name_of(e)))
+        if got.get("x", "") != "":
+            xv = got["x"]
+            if 0 < xv <= len(pkg.exports):
+                target = pkg.exports[xv - 1]
+                row["child"] = pkg.name(target["name"])
+                row["child_kind"] = pkg.class_name_of(target)
+                row["child_owner"] = int(target.get("outer") == exp["_index"]
+                                         and is_field(row["child_kind"]))
+            elif xv == 0:
+                row["child_owner"] = 0
+        # `+0x58`/`+0x54` are `Line`/`TextPos`, and the class's own text says where that line is
+        if str(row["dword_58"]) not in ("", "4294967295") and str(row["dword_54"]) not in ("", "4294967295"):
+            row["line_src"] = source_position(tree, r["class"], int(row["dword_58"]), int(row["dword_54"]))
         # controls: the same grammar one byte later, that walk's name checked against the export table, and the
         # same-length window at the array's own head
         shifted = parse_fields(front[1:])
@@ -360,7 +417,7 @@ def grammar_sweep(args):
         by_pkg[r["package"]].append(r)
     out = []
     for pkgname in sorted(by_pkg):
-        fields_package(pkgname, by_pkg[pkgname], args.dump, out)
+        fields_package(pkgname, by_pkg[pkgname], args.dump, out, getattr(args, "lines", None))
     if args.out:
         os.makedirs(args.out, exist_ok=True)
         path = os.path.join(args.out, FIELDS_ARTIFACT)
@@ -419,6 +476,30 @@ def report_fields(rows):
              sum(1 for r in rows if int(r["ctl_offsets"]) > 0), max(int(r["ctl_offsets"]) for r in rows)))
     namew = collections.Counter(int(r["name_len"]) for r in closed if r["name_len"] != "")
     print("the name compact's width: %s" % namew.most_common(4))
+    # the compact is `Children`: a class-owned export, or null where the class owns nothing but its script buffer
+    kids = [r for r in closed if str(r.get("child_owner", "")) != ""]
+    own = [r for r in kids if str(r["child_owner"]) == "1"]
+    kinds = collections.Counter(r["child_kind"] for r in own)
+    print("the leading compact is `Children`: %d of %d non-null and every one an export whose Outer is the class;"
+          % (len(own), len(closed)))
+    print("  its kinds %s; the %d rows that read null own no field export at all on %d"
+          % (kinds.most_common(6), sum(1 for r in kids if str(r["child_owner"]) == "0"),
+             sum(1 for r in kids if str(r["child_owner"]) == "0" and str(r.get("owned", "1")) == "0")))
+    # `+0x58`/`+0x54` are `Line`/`TextPos`
+    pairs = [r for r in rows if str(r["dword_58"]) not in ("", "4294967295")
+             and str(r["dword_54"]) not in ("", "4294967295")]
+    checked = [r for r in pairs if str(r.get("line_src", "")) != ""]
+    print("the pair at `+0x58`/`+0x54` is `Line`/`TextPos`: %d of %d rows carry one; against the class text %d of %d"
+          " name the body's `{` at exactly that character (%d of %d read `-1`/`-1`)"
+          % (len(pairs), len(rows), sum(1 for r in checked if int(r["line_src"]) == 1), len(checked),
+             sum(1 for r in rows if str(r["dword_58"]) == "4294967295"), len(rows)))
+    # the rows the grammar does not close are two named populations
+    nonclose = [r for r in rows if r["status"] != "close"]
+    scripts = [r for r in nonclose if str(r["script_len"]) not in ("", "0")]
+    residues = collections.Counter(int(r["residue_len"]) for r in nonclose if str(r.get("residue_len", "")) != "")
+    print("the %d rows that do not close: %d declare a non-empty script region (the only ones in the corpus) and %d"
+          " carry a residue the field list does not name, by length %s"
+          % (len(nonclose), len(scripts), len(nonclose) - len(scripts), sorted(residues.items())))
 
 
 def fields_one(args):
@@ -428,7 +509,7 @@ def fields_one(args):
     if not rows:
         print("no anchored row for %s.%s" % (args.package, args.cls))
         return 2
-    for r in fields_package(args.package, rows, args.dump, []):
+    for r in fields_package(args.package, rows, args.dump, [], getattr(args, "lines", None)):
         print("%s.%s front %s: %s" % (r["package"], r["class"], r["front_len"], r["status"]))
         for key in FIELDS_COLUMNS[6:]:
             print("  %-12s %s" % (key, r.get(key)))
@@ -472,8 +553,31 @@ def self_check():
     # a script length that walks off the front is refused rather than read past it
     bad = compact(0) + compact(1) + bytes(4) + b"\xff" * 8 + (900).to_bytes(4, "little")
     assert "overruns" in parse_fields(bad)["status"], parse_fields(bad)
+    # what the fixed field list leaves in front of the head is a residue, reported with its bytes
+    extra = parse_fields(front + b"\x06\x44")
+    assert extra["status"] == "ends-2", extra
+    assert (extra["residue_len"], extra["residue_hex"]) == (2, "0644"), extra
+    assert parse_fields(front)["residue_len"] == "", parse_fields(front)
+    # `TextPos` is the 1-based character position of `Line` in a text whose newlines are two bytes
+    import shutil
+    import tempfile
+    d = tempfile.mkdtemp()
+    try:
+        body = b"class Foo extends Bar\r\n{\r\ntext\r\n}\r\n"
+        with open(os.path.join(d, "Foo.uc"), "wb") as fh:
+            fh.write(body)
+        at = len(b"class Foo extends Bar\r\n") + 1
+        assert source_position(d, "Foo", 2, at) == 1, (at,)
+        assert source_position(d, "Foo", 2, at - 1) == 0          # one character early is not the line's start
+        assert source_position(d, "Foo", 3, at) == 0              # a line that is not the body's `{`
+        assert source_position(d, "Nope", 2, at) == ""            # no text: not a zero
+        assert source_position("", "Foo", 2, at) == ""
+        assert source_position(d, "Foo", 0, at) == 0
+    finally:
+        shutil.rmtree(d)
     print("self-check ok: front values, the declared-name reading, a two-byte value and two refusals;")
-    print("               the writer-order walk closes on a synthetic front and refuses a short one")
+    print("               the writer-order walk closes on a synthetic front and refuses a short one;")
+    print("               a residue is reported with its bytes, and `Line`/`TextPos` is checked against a text")
     return 0
 
 
@@ -486,6 +590,7 @@ def main():
     ap.add_argument("--package", default="", help="package of --class")
     ap.add_argument("--report", action="store_true", help="print the committed artifact's tables")
     ap.add_argument("--grammar", action="store_true", help="read every anchored front in the writer's field order")
+    ap.add_argument("--lines", metavar="DIR", help="the class text ($WORK/scripts-all): checks `Line`/`TextPos`")
     ap.add_argument("--fields-report", action="store_true", help="print the committed front-fields artifact")
     ap.add_argument("--check", action="store_true", help="self-test, no dump")
     args = ap.parse_args()

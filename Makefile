@@ -2401,7 +2401,7 @@ class-defaults-chain-join:
 class-record-front:
 	python3 tools/class-record-front.py --dump $(SG1_DUMP)/Stargate_SG-1_-_The_Alliance-2005-12-15 --sweep -o inventory
 	@python3 tools/class-record-front.py --report
-	python3 tools/class-record-front.py --dump $(SG1_DUMP)/Stargate_SG-1_-_The_Alliance-2005-12-15 --grammar -o inventory
+	python3 tools/class-record-front.py --dump $(SG1_DUMP)/Stargate_SG-1_-_The_Alliance-2005-12-15 --grammar -o inventory --lines "$(WORK)/scripts-all"
 	@python3 tools/class-record-front.py --fields-report
 
 archive-slots:
