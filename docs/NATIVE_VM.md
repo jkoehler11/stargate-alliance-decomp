@@ -1944,7 +1944,7 @@ on every row that is not one of the 20. The `-1`/`-1` population is `INDEX_NONE`
 rows that carry a script store.
 
 **What is still unnamed.** The 25 short fronts' 1-3 byte residue, which the artifact now carries (`residue_len`,
-`residue_hex`), and the *meaning* of `ProbeMask`'s bits: 2,541 of them land at or beyond the class's own `Function`
+`residue_hex`, and `head_byte` for the byte the anchor's head opens on), and the *meaning* of `ProbeMask`'s bits: 2,541 of them land at or beyond the class's own `Function`
 exports (419 own declarations in all), so the bits index a map that includes the inherited functions and cannot be
 read out of the class's own declarations.
 

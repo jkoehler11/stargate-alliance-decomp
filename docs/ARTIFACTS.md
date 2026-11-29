@@ -102,7 +102,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/class_record_element_fields.csv` | 395 | 11 | `make class-record-element-fields` |
 | `inventory/class_record_fields.csv` | 2209 | 13 | `make class-record-fields` |
 | `inventory/class_record_front.csv` | 1626 | 22 | `make class-record-front` |
-| `inventory/class_record_front_fields.csv` | 1185 | 41 | `make class-record-front` |
+| `inventory/class_record_front_fields.csv` | 1185 | 42 | `make class-record-front` |
 | `inventory/class_record_gap.csv` | 549 | 66 | `make class-record-array-head` |
 | `inventory/class_record_gap_front.csv` | 1626 | 10 | `make class-record-array-head` |
 | `inventory/class_record_group_anchor.csv` | 2139 | 22 | `make class-record-group-anchor` |

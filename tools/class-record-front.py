@@ -113,6 +113,7 @@ FIELDS_COLUMNS = ["package", "class", "payload", "prefix_end", "head", "front_le
                   "state_flags", "own_functions", "probe_beyond", "decl_super", "flags", "span_tail", "ends",
                   "status",
                   "child", "child_kind", "child_owner", "owned", "line_src", "residue_len", "residue_hex",
+                  "head_byte",
                   "ctl_shift", "ctl_shift_name", "ctl_head", "ctl_offsets"]
 
 
@@ -423,7 +424,7 @@ def fields_package(pkgname, rows, dump, out, tree=None):
                "ignore_mask": "", "label_offset": "", "state_flags": "", "own_functions": "",
                "probe_beyond": "", "decl_super": "", "flags": "", "span_tail": "",
                "ends": "", "status": "", "child": "", "child_kind": "", "child_owner": "", "owned": "",
-               "line_src": "", "residue_len": "", "residue_hex": "",
+               "line_src": "", "residue_len": "", "residue_hex": "", "head_byte": "",
                "ctl_shift": 0, "ctl_shift_name": 0, "ctl_head": 0, "ctl_offsets": 0}
         out.append(row)
         exp = classes.get(r["class"])
@@ -433,6 +434,7 @@ def fields_package(pkgname, rows, dump, out, tree=None):
         pe, head = int(r["prefix_end"]), int(r["prefix_end"]) + int(r["head"])
         front = data[pe:head]
         row["front_len"] = len(front)
+        row["head_byte"] = data[head:head + 1].hex()      # what the anchor's head opens on
         got = parse_fields(front)
         row.update(got)
         row["name_matches"] = int(got["name"] != "" and got["name"] == exp["name"])
@@ -581,6 +583,10 @@ def report_fields(rows, tree=None):
     print("the %d rows that do not close: %d declare a non-empty script region (the only ones in the corpus) and %d"
           " carry a residue the field list does not name, by length %s"
           % (len(nonclose), len(scripts), len(nonclose) - len(scripts), sorted(residues.items())))
+    short = [r for r in nonclose if str(r.get("residue_len", "")) != ""]
+    print("  the byte the anchor's head opens on, on the %d short rows: %s -- and the byte the grammar stops on"
+          " decodes as a count of 0-20, so the two cannot both be the array's count"
+          % (len(short), collections.Counter(r.get("head_byte", "") for r in short).most_common(4)))
     if tree:
         print("`ClassFlags` (%d distinct values) against the class's own declaration:"
               % len(set(int(r["flags"]) for r in closed)))

@@ -6985,8 +6985,11 @@ are limited to expected fields (checksum/timestamp) and documented.
   paragraphs that called them unnamed) + `docs/UNKNOWNS.md` U17 + `make class-record-front` (its `--fields-report`
   now takes `--lines`) + this note. Reads the packages, the anchor artifact and the class text; no boot, no Ghidra
   round, no value decoded.
-- **Not in this PR:** the 25 short fronts' 1-3 byte residue (its bytes are in the artifact) and the `ProbeMask` bit
-  positions.
+- **Not in this PR, and one step further than it was:** the 25 short fronts' residue now carries the byte the
+  anchor's head opens on, and that byte is `02` on 24 of them (`05` on the 98-byte one) while the byte the grammar
+  stops on decodes as a count of 0-20 -- so the residue is either a field these classes carry or an anchor one to
+  three bytes late, and the two are told apart by walking the record's tail from each. The `ProbeMask` bit positions
+  are the page's other open item.
 
 ### Execution notes (2026-11-28f, the front's leading compact is `Children`, and the pair is `Line`/`TextPos`)
 
