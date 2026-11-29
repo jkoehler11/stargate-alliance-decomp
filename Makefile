@@ -86,7 +86,7 @@ help:
 	@echo "  tweak-loader  which file each section's class name composes to, per the reader (PLAN 2.5y)"
 	@echo "  tweak-inherit which file each ancestor's section sits in, per inherited key (PLAN 2.5aa)"
 	@echo "  tweak-cache-slots  the config cache vtable: 21 slots, arities, who opens a file (PLAN 2.5ab)"
-	@echo "  loadconfig-entries  every entry into LoadConfig and the filename each supplies (PLAN 2.5ac)"
+	@echo "  loadconfig-entries  every entry into LoadConfig and into ClearConfig, with the arguments each supplies (PLAN 2.5ac, 2.5ad)"
 
 	@echo "  ucpp-vtables  resolve the class tables of the six ucpp-native classes (PLAN 4.7)"
 	@echo "  release-notes generate the body for a milestone release (MILESTONE=a..f)"
@@ -988,8 +988,8 @@ tweak-cache-slots:
 # Every entry into UObject::LoadConfig and the filename each supplies: the body's own recursion, the
 # nine callers outside it, and the four sites that name a file (docs/systems/TUNING.md, PLAN 2.5ac).
 loadconfig-entries:
-	@$(PYTHON) tools/loadconfig-entries.py --xbe "$(GAME_DIR)/default.xbe" -o inventory
-	@$(PYTHON) tools/loadconfig-entries.py --write-doc
+	@$(PYTHON) tools/loadconfig-entries.py --xbe "$(GAME_DIR)/default.xbe" -o inventory --clear
+	@$(PYTHON) tools/loadconfig-entries.py --write-doc --write-clear-doc
 
 # Vtable slots of the six classes that declare ucpp natives (docs/systems/UCPP_NATIVES.md). Needs the dump.
 ucpp-vtables:

@@ -8,7 +8,7 @@ recursion,0x0006a6a1,Core_UnObj+0x3d3,7,zero,reg:eax,zero,reg:edx,zero,zero,reg:
 recursion,0x0006a831,Core_UnObj+0x563,7,zero,reg:ecx,zero,reg:eax,zero,reg:edx,reg:eax,none,,"7-push, args reused across one call"
 recursion,0x0006a97d,Core_UnObj+0x6af,7,zero,reg:eax,zero,reg:edx,zero,zero,reg:edx,none,,7-push
 entry,0x0006c0e7,Core_UnClass+0x647,7,reg:eax,zero,reg:edx,zero,reg:ecx,zero,zero,data,,"7-push, args reused across one call; annotated: edx = [esp+0x10], the filename this body composed at 0x6bb4a"
-entry,0x0006c57c,FUN_0006c100+0x47c,6,reg:edi,reg:edi,reg:eax,imm:0x1,imm:0x1,reg:edx,,stack,,"6-push, run ends early; annotated: eax = lea [esp+0x144], a caller buffer"
+entry,0x0006c57c,FUN_0006c100+0x47c,7,reg:edi,reg:edi,reg:eax,imm:0x1,imm:0x1,reg:edx,reg:ecx,stack,,"7-push; annotated: eax = lea [esp+0x144]: the `.ini` name this body composed (ConfigName at 0x6c1ae, `.ini` appended at 0x6c331); arg7 = [esp+0x10]"
 entry,0x0006ce42,Core_UnObj+0x5a2,7,zero,zero,zero,zero,zero,zero,zero,none,,7-push
 entry,0x0006d449,Core_UnClass+0x519,7,reg:ebx,reg:ebx,reg:eax,reg:ebx,imm:0x1,imm:0x1,reg:ecx,empty,,"7-push; annotated: eax = 0x4c85ac when [esp+0x2c] is null (mov eax,0x4c85ac at 0x6d3e0)"
 entry,0x0014e45f,Core_UnClass+0x37f,7,imm:0x1,reg:ebx,reg:ebx,reg:ebx,reg:ebx,reg:ebx,reg:ebx,none,,"7-push, args reused across one call; annotated: ebx is zeroed at 0x14e3ac in the same body"

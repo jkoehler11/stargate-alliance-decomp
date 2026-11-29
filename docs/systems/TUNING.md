@@ -453,15 +453,18 @@ dispatch entry: the `E8` sites are the whole population.
 **What it settles for the corpus.** The recursion is the only mechanism that could name a different file
 per ancestor, and all five of its sites pass arg3 = 0 -- so a `Super` level cannot change the file. The
 four entries that do name a file name the *same* object's file: `0x6c0e7` is the saving body reloading
-the name it composed at `0x6bb4a`, `0x6c57c` passes a caller buffer in a body (`0x6c100`) whose own
-preamble composes the same `[class+0x4b4]` name, and `0x6d449`/`0x1bf8ab` pass `0x4c85ac`, the zero-dword
+the name it composed at `0x6bb4a`, `0x6c57c` is `UObject::ClearConfig` passing the `.ini` name it
+composed at `0x6c331` (see the clear path below), and `0x6d449`/`0x1bf8ab` pass `0x4c85ac`, the zero-dword
 constant the class record's `ConfigName` itself falls back to. **The 1,323 inherited keys that only an
 ancestor's file carries stay unreachable through this loader**, so the port's inheritance rule is the
 port's behavior -- and the 670 inherited keys that would tune a decoded default are the observable
 difference if a build with another loader ever appears.
 
-**What is still open.** The buffer at `0x6c57c` is filled by slot 14 of the config cache (`0x38`,
-`FUN_00028020`) inside a loop; naming that loop is a decompile of `0x6c100`, not a boot.
+**The reload entry, read at last.** `0x6c57c` cost this census a row: the walk read six pushes and
+stopped, because the argument run crosses a `sete` (`0x6c565`) the decoder did not know. With that
+form decoded the site carries seven arguments like every other entry, arg3 is `lea [esp+0x144]` --
+the stack buffer the body filled with the class record's `ConfigName` plus `.ini` -- and the count
+below is 14 of 14 sites at the body's arity instead of 13.
 
 <!-- generated:loadconfig-entries -->
 | kind | site | owner | args | filename (arg3) |
@@ -475,7 +478,7 @@ difference if a build with another loader ever appears.
 | recursion | `0x0006a831` | `Core_UnObj+0x563` | 7 | none (zero) |
 | recursion | `0x0006a97d` | `Core_UnObj+0x6af` | 7 | none (zero) |
 | entry | `0x0006c0e7` | `Core_UnClass+0x647` | 7 | data (reg:edx) |
-| entry | `0x0006c57c` | `FUN_0006c100+0x47c` | 6 | stack (reg:eax) |
+| entry | `0x0006c57c` | `FUN_0006c100+0x47c` | 7 | stack (reg:eax) |
 | entry | `0x0006ce42` | `Core_UnObj+0x5a2` | 7 | none (zero) |
 | entry | `0x0006d449` | `Core_UnClass+0x519` | 7 | empty (reg:eax) |
 | entry | `0x0014e45f` | `Core_UnClass+0x37f` | 7 | none (reg:ebx) |
@@ -486,7 +489,7 @@ difference if a build with another loader ever appears.
 | entries into the body | 14 | `E8` sites, the body's own recursion included |
 | outside the body | 9 | callers that start a load |
 | the body's own recursion | 5 | every one passes arg3 = 0 |
-| sites decoding seven arguments | 13 | the body's arity (`ret 0x1c`) |
+| sites decoding seven arguments | 14 | the body's arity (`ret 0x1c`) |
 | filename slot zero | 10 | the class record's `ConfigName` decides |
 | filename slot empty-string pointer | 2 | `0x4c85ac`, the constant the record falls back to |
 | filename slot a data pointer | 1 | a `.rdata` string |
@@ -499,6 +502,57 @@ difference if a build with another loader ever appears.
     python3 tools/loadconfig-entries.py --write-doc docs/systems/TUNING.md
     python3 tools/loadconfig-entries.py --check     # artifact and this block, no dump, writes nothing
 
+## The clear path (measured 2026-11-29)
+
+`UObject::ClearConfig(UClass*, const TCHAR* PropName)` is `FUN_0006c100`: 1,282 bytes, two stack
+arguments, five `E8` entries, and no dword anywhere in the image holding its address. Two entries are
+the script natives -- `native(537) ClearConfig` (`execClearConfig`, `0x4bac0`) and the static native
+`0` (`0x4bbc0`, the binder's `execStaticClearConfig`) -- and three are one `UnClass.cpp` body
+(`0x6cf30`, 1,513 bytes) that clears a class's default object under
+`Defaults.Num()==GetPropertiesSize()`.
+
+**What the body does.** It composes the section `Name.Class` (the object's own name unless the
+per-object flag is set) and the `.ini` name from the class record's `ConfigName`, prints both in its
+own debug line (`"Clearing configuration for %s from %s"`, `0x4df038`), and then: with no property
+name it calls cache slot 8 (`FUN_00029d80`) on the whole section; with one it asks slot 7
+(`FUN_000299a0`) for the section's lines, finds the line the property names, hands it to `0x76e90`,
+and calls slot 14 (`FUN_00028020`) once with the `.ini` name. Slot 14 is **not** a buffer fill: it
+walks the cache's 0x30-byte file records, compares each record's name with the argument
+(`__wcsicmp`) and with a second candidate built from the record name split at its `.`, and calls
+`0x282c0` for each match -- a per-file eviction of the parsed record, which is what makes the
+`LoadConfig` that follows re-read the file.
+
+**Why it matters for the corpus.** The reload is the fourth entry that names a file and it names the
+*same* one: a clear edits the object's own `.ini` and re-reads it, so the clear path is one more
+mechanism that cannot reach an ancestor's file.
+
+<!-- generated:clearconfig-entries -->
+| kind | site | owner | args | what the site clears |
+|---|---|---|---:|---|
+| native | `0x0004bb6f` | `execClearConfig+0xaf` | 2 | 2-push; annotated: native 537 `ClearConfig`: class = [ebp+0x24], name = the FFrame's optional string (reg:eax, reg:ecx) |
+| native | `0x0004bca8` | `Core_UnClass+0xe8` | 2 | 2-push; annotated: the static native (0) behind the binder name `execStaticClearConfig`; ecx is reloaded with the class's defaults object at 0x4bca2, after the pushes (reg:ecx, reg:edi) |
+| defaults | `0x0006d18d` | `Core_UnClass+0x25d` | 2 | 2-push; annotated: UnClass.cpp defaults arm: this = [ebp+0x4e8], guarded by `Defaults.Num()==GetPropertiesSize()` (reg:ebp, reg:edi) |
+| defaults | `0x0006d3a9` | `Core_UnClass+0x479` | 2 | 2-push; annotated: UnClass.cpp defaults arm, second copy in the same body (reg:ebp, reg:edi) |
+| defaults | `0x0006d4e7` | `Core_UnClass+0x5b7` | 2 | 2-push, arguments inherited from the call before it; annotated: UnClass.cpp arm through 0x357d0, the object lookup the debug arms use; its two arguments are the ones the preceding call was given (reg:ebp, reg:ecx) |
+
+| | count | |
+|---|---:|---|
+| entries into the body | 5 | `E8` sites, no table holds the address |
+| the two script natives | 2 | native 537 `ClearConfig` and the static native (0) |
+| the `UnClass.cpp` defaults arms | 3 | one body clears a class's default object |
+| sites decoding both arguments | 5 | the body's arity (two stack arguments) |
+| dword references to the body | 0 | no vtable, thunk pool or dispatch table names it |
+<!-- /generated:clearconfig-entries -->
+
+The script side is live: `inventory/uscript_calls.csv` carries four `ClearConfig` call sites -- two
+in `Engine/MaplistManager.uc` (`initializemaplistrecords`, `removerecord`) and two in
+`Engine/StreamPlaylistManager.uc` (`removeplaylistat`, `renameplaylist`) -- each on a record or a
+playlist entry that carries ini-shaped state.
+
+    python3 tools/loadconfig-entries.py --xbe $(SG1_DUMP)/default.xbe -o inventory --clear
+    python3 tools/loadconfig-entries.py --write-doc docs/systems/TUNING.md --write-clear-doc
+    python3 tools/loadconfig-entries.py --check     # both artifacts and both blocks, no dump
+
 ## Artifacts
 
 | artifact | rows | what a row is |
@@ -509,6 +563,8 @@ difference if a build with another loader ever appears.
 | `inventory/tweak_loader.csv` | one per section occurrence | the name its class declares (or its record carries), the reader's arm, the file that name composes to, and whether the section sits in it |
 | `inventory/class_config_names.csv` | one per class with a readable closing group | the declared `config(...)` name beside the record's `ConfigName` field and whether they agree |
 | `inventory/tweak_inherit.csv` | one per (class, ancestor) pair carrying inherited keys | both files the pair names, where the ancestor's section actually sits, and the keys it decides |
+| `inventory/loadconfig_entries.csv` | one per entry into `UObject::LoadConfig` | the site, its decoded arguments, and what its filename slot holds |
+| `inventory/clearconfig_entries.csv` | one per entry into `UObject::ClearConfig` | the site, its two decoded arguments, and whether it is a native or a defaults arm |
 
 `--check` reconciles the three with each other and with the block — the section rows' key lines against the key
 rows' occurrences, every verdict against its declared set, the summary against what the rows recompute — so a
