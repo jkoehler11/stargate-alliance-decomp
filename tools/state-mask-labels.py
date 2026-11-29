@@ -76,7 +76,8 @@ FRONT_ARTIFACT = "class_record_front_fields.csv"
 DOC_MARK = ("<!-- generated:state-mask-labels -->", "<!-- /generated:state-mask-labels -->")
 COLUMNS = ["side", "bit", "name", "rows", "classes", "packages", "support", "rule", "competes",
            "clauses", "exact", "names", "unmapped", "records", "cleared", "values", "class_rows",
-           "class_all_ones", "state_blocks", "state_blocks_capital", "class_scope"]
+           "class_all_ones", "state_blocks", "state_blocks_capital", "class_scope",
+           "bits_named", "bits_grouped", "bits_unreached"]
 FULL = (1 << 64) - 1
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
@@ -384,6 +385,13 @@ def name_rows(rows, assigned, unresolved):
     return out
 
 
+def partition(assigned, unresolved):
+    """The 64 positions split three ways: named, held by a group, or no clause's carrier reaches them at all."""
+    named = len(set(assigned.values()))
+    grouped = len(unresolved)
+    return {"bits_named": named, "bits_grouped": grouped, "bits_unreached": 64 - named - grouped}
+
+
 def summary(rows, assigned, unresolved, text_stat, cen):
     ignored = set()
     for r in rows:
@@ -394,6 +402,7 @@ def summary(rows, assigned, unresolved, text_stat, cen):
            "classes": len({r["class"] for r in rows}), "packages": len({r["package"] for r in rows}),
            "support": "", "rule": "summary", "competes": "",
            "exact": exact, "names": len(ignored), "unmapped": len(ignored - mapped)}
+    row.update(partition(assigned, unresolved))
     row.update(text_stat)
     row.update(cen)
     return row
@@ -449,6 +458,8 @@ def doc_block(rows_in):
              "| rows whose cleared bits are exactly their named bits | %s |" % stat["exact"],
              "| names the clauses use / that carry a bit / that carry none | %s / %s / %s |"
              % (stat["names"], int(stat["names"]) - int(stat["unmapped"]), stat["unmapped"]),
+             "| positions named / held by a group / no clause's carrier reaches | %s / %s / %s |"
+             % (stat["bits_named"], stat["bits_grouped"], stat["bits_unreached"]),
              ""]
     for side, title in (("ignore", "`IgnoreMask`: the `ignores` clause"),
                         ("probe", "`ProbeMask`: what the state declares")):
@@ -551,9 +562,51 @@ def self_check():
                               "bits": frozenset([6])}], assigned, unresolved)
     got = {r["name"]: (r["rule"], r["competes"]) for r in nrows}
     assert got == {"takedamage": ("no-common-bit", ""), "fearthisspot": ("held", "6=trigger")}, got
+    part = partition(assigned, unresolved)
+    assert part == {"bits_named": 2, "bits_grouped": 2, "bits_unreached": 60}, part
+    assert sum(part.values()) == 64, part
     print("state-mask-labels: 10 assertions ok (implication separates, a co-ignored pair stays a group, case "
           "folds, residue stays unassigned, the two readers read, `state() Name` and `State Name` are states while "
           "`stateTime` is not, and the name side splits a shared bit from a held one)")
+
+
+def cross(rows_in):
+    """Compare each named position with the declaration-side population `inventory/state_mask_population.csv`.
+
+    That artifact asks a different question of the same records -- which classes newly set a bit, and what they
+    declare there -- so it is a second witness for a label and not a re-run of this one. Only its `own` space is
+    comparable: `chain` includes inherited functions, so its best candidate is a name the class does not declare.
+    """
+    path = os.path.join(ROOT, "inventory", "state_mask_population.csv")
+    if not os.path.exists(path):
+        print("no inventory/state_mask_population.csv to compare against")
+        return
+    best = {}
+    with open(path, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if r.get("space") != "own" or r.get("kind") != "Function":
+                continue
+            b = int(r["bit"])
+            share = float(r.get("in_new_share") or 0)
+            if b not in best or share > best[b][1]:
+                best[b] = (r["name"].lower(), share)
+    agree = disagree = absent = 0
+    for r in sorted((r for r in rows_in if r["side"] == "ignore" and r["rule"] == "implication"),
+                    key=lambda r: int(r["bit"])):
+        b = int(r["bit"])
+        if b not in best:
+            absent += 1
+            print("  bit %2d  %-22s  no own-space population row" % (b, r["name"]))
+        elif best[b][0] == r["name"]:
+            agree += 1
+            print("  bit %2d  %-22s  population agrees (%s, %.4f of newly-setting)" % (b, r["name"], best[b][0],
+                                                                                       best[b][1]))
+        else:
+            disagree += 1
+            print("  bit %2d  %-22s  population's own-space best is %s (%.4f)" % (b, r["name"], best[b][0],
+                                                                                  best[b][1]))
+    print("[cross] %d of %d named positions have an own-space population row: %d agree, %d differ, %d absent"
+          % (agree + disagree, agree + disagree + absent, agree, disagree, absent))
 
 
 def main():
@@ -564,12 +617,16 @@ def main():
     ap.add_argument("--write-doc")
     ap.add_argument("--check-doc")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--cross", action="store_true", help="compare with the declaration-side population artifact")
     args = ap.parse_args()
     if args.check:
         self_check()
         return 0
     if args.check_doc:
         check_doc(args.check_doc, doc_block(read_artifact()))
+        return 0
+    if args.cross:
+        cross(read_artifact())
         return 0
     if args.report:
         rows = read_artifact()
@@ -580,6 +637,7 @@ def main():
               % (stat["exact"], stat["rows"], int(stat["names"]) - int(stat["unmapped"]), stat["names"],
                  stat["state_blocks_capital"], stat["state_blocks"]))
         residue_report(rows)
+        cross(rows)
         return 0
     if args.write_doc and not args.lines:
         write_doc(args.write_doc, doc_block(read_artifact()))

@@ -4006,9 +4006,12 @@ and not `Falling` -- `Touch` is named at **13** on three rows over two classes i
 declarations (bit 11 `{BeginState}` 5/5/3 -> 11/11/5, bit 18 3/3/2 -> 7/7/4). The 28 names that carry no position are
 now rows of the artifact, split by cause: **19** have a candidate position another name already holds (their carriers
 are a subset of the coarser name's) and **9** share no cleared bit at all. **What U17 holds open** is unchanged in
-kind -- a state that ignores one member of a co-ignored pair (none ships) or `FuncMap` (version 160); the switch
-reader `tools/text-switches.py` has the same case blind spot on 108 blocks and is the switch thread's fix. Numbers:
-`inventory/state_mask_labels.csv` (63 rows), `docs/NATIVE_VM.md`, *The `ignores` clause is the mask's label table*.
+kind -- a state that ignores one member of a co-ignored pair (none ships) or `FuncMap` (version 160). The position
+space is now partitioned in the artifact: **13 named, 7 held by a group, 44 that no clause's carrier reaches**, and the
+declaration-side population (`inventory/state_mask_population.csv`, read by `--cross`) agrees on three of the four
+positions it can see. The switch reader `tools/text-switches.py` has the same case blind spot on 108 blocks and is the
+switch thread's fix. Numbers: `inventory/state_mask_labels.csv` (63 rows), `docs/NATIVE_VM.md`, *The `ignores` clause
+is the mask's label table*.
 
 
 ## U18. What a `delegate` property's default value is — closed: it is `{object, name}`, and three of the 42 were a locator offset

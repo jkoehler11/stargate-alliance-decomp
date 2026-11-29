@@ -20550,6 +20550,15 @@ sequence.
   every row that mentions them" -- was true of 9 of them.
 - **The probe side reads the same capital blocks.** Its groups gain rows: bit 11 `{BeginState}` 5/5/3 -> 11/11/5, bit
   18 3/3/2 -> 7/7/4, and bits 13/14 hold `{BeginState, Touch, Untouch}` on one row each.
+- **The position space is now partitioned in the artifact.** The summary carries the 64 positions split three ways:
+  **13 named, 7 held by a group, 44 that no clause's carrier reaches** -- the third of those closes the "positions no
+  clause's carrier reaches" residue as a number instead of a sentence, and `--check` asserts the three add to 64.
+- **A third witness is compared rather than assumed.** `--cross` reads `inventory/state_mask_population.csv` (the
+  declaration side of the same records) and compares its `own` space with the label: it speaks to four of the
+  thirteen, and agrees on three -- bit 6 `Trigger` (0.6 of newly-setting), 7 `UnTrigger` (1.0), 8 `Timer` (0.06) --
+  while bit 13's best own-space declaration is `PostBeginPlay` 0.2 ahead of `Touch` 0.1, which does not contradict a
+  position that only three rows clear and all three name. The `chain` space is not comparable (its best candidate is a
+  function the class inherits), so only `own` is read.
 - **A sibling reader has the same blind spot, measured and not touched.** `tools/text-switches.py`'s `STATE_DECL` has
   no `re.I` and finds 858 of the tree's 966 `state` blocks (108 unseen, over 72 files); `text-branches.py` and
   `text-stubs.py` already fold case. That is the switch thread's fix, not this bundle's.
@@ -20558,7 +20567,8 @@ sequence.
   is not a block, and the name side splits a held candidate from a shared one); `--check-doc` renders the block from
   the committed artifact, so the doc gate still needs no dump.
 - Tool (`tools/state-mask-labels.py`: `STATE_KW`, `state_spans`'s keyword, `read_text`'s block census, `joined`'s
-  census, `name_rows`, `residue_report`, `doc_block`) + `inventory/state_mask_labels.csv` (63 rows, 3 new columns) +
+  census, `name_rows`, `partition`, `residue_report`, `cross`, `doc_block`) + `inventory/state_mask_labels.csv`
+  (63 rows, 6 new columns) +
   `docs/NATIVE_VM.md` (the section's prose, corrected in place, and its generated block) + `docs/UNKNOWNS.md` U17 +
   this note. Reads the class text and two committed tables; no boot, no Ghidra round.
 - **Not in this PR:** the 19 names whose candidate position another name holds (they need a state that ignores one

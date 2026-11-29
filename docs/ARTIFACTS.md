@@ -358,8 +358,8 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/state_code.csv` | 615 | 46 | `make state-code` |
 | `inventory/state_entry.csv` | 1369 | 15 | `make state-entry` |
 | `inventory/state_exports.csv` | 165 | 10 | `make state-exports` |
-| `inventory/state_mask_labels.csv` | 63 | 21 | `make ci` |
-| `inventory/state_mask_population.csv` | 95 | 16 | `make state-mask-population` |
+| `inventory/state_mask_labels.csv` | 63 | 24 | `make ci` |
+| `inventory/state_mask_population.csv` | 95 | 16 | `make ci` |
 | `inventory/state_mask_readers.csv` | 4969 | 9 | `make state-mask-readers` |
 | `inventory/state_members.csv` | 20 | 8 | `make state-members` |
 | `inventory/state_natives.csv` | 79 | 7 | `make state-natives` |

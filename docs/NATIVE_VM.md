@@ -2270,6 +2270,16 @@ two carriers -- and all **49** of the text's distinct clause names now ride a ro
   probe side is not redundant. The capital-`State` bodies declare into this side too, which is why its groups carry
   more rows than they did: `{BeginState}` at bit 11 on 11 rows over 11 classes in 5 packages (was 5/5/3), at bit 18
   on 7/7/4 (was 3/3/2), and bits 13 and 14 hold `{BeginState, Touch, Untouch}` on one row each.
+* **A third witness reads the same positions off the class side, and agrees where it can see.** `tools/state-mask-labels.py
+  --cross` compares each label with `inventory/state_mask_population.csv`, which asks the records a different question
+  (which classes newly set a bit, and what they declare there) and only speaks to four of the thirteen: bit 6 →
+  `Trigger` on 0.6 of its newly-setting classes, bit 7 → `UnTrigger` on 1.0, bit 8 → `Timer` on 0.06 -- all three the
+  clause's own label -- and bit 13, where the population's best *own*-space declaration is `PostBeginPlay` (0.2) ahead
+  of `Touch` (0.1). That is not a contradiction: three rows clear 13, all three name `Touch`, and no other row in the
+  corpus clears it, while a class that newly sets 13 usually declares `PostBeginPlay` for reasons that have nothing to
+  do with the position. The other nine positions have no `own`-space row at all -- bit 12 has only a `chain` row, whose
+  best candidate `PlayCall` (1.0) is a function its newly-setting class inherits rather than declares, which is why
+  `chain` is not comparable and the cross-check reads `own` alone.
 * **Coverage is counted, not rounded up.** 87 of the 121 rows are *explained exactly* -- the bits they clear are
   precisely the bits of the names they list -- and 28 of the 49 names that ride a joined row carry no position. Those
   28 are two different residues, and the artifact lists them row by row: **19** have a candidate position that another
@@ -2307,6 +2317,7 @@ the name lowercased.
 | unique (class, state) rows joined to a record | 121 over 36 classes in 7 packages |
 | rows whose cleared bits are exactly their named bits | 87 |
 | names the clauses use / that carry a bit / that carry none | 49 / 21 / 28 |
+| positions named / held by a group / no clause's carrier reaches | 13 / 7 / 44 |
 
 **`IgnoreMask`: the `ignores` clause**
 
