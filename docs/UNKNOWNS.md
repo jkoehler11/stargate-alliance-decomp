@@ -7092,31 +7092,42 @@ its writer has to sort, or "regenerated" is a fresh measurement every time and t
 its own page quotes it as.
 
 
-## U47. Which file the class-config chain reads -- the body names one file, and the corpus needs another
+## U47. Which file the class-config chain reads -- answered: one file, the object's own class name
 
 **The question.** 2.5aa measured where the shipped content put each ancestor's section: **1,323 of the 1,938
-inherited keys sit in the ancestor's own `Tweak_` file**, 982 of them in no other file, and 362 in the class's own
-file. That made "the loop names each ancestor's own file" the reading a rebuild has to match.
+inherited keys sit in the ancestor's own `Tweak_` file**, 982 of them in no other file, so "the loop names
+each ancestor's own file" was the rule a rebuild had to match.
 
-**Measured 2026-11-29.** The loader is `UObject::LoadConfig`, `FUN_0006a260` (5,479 bytes, `ret 0x1c`), and the
-filename it passes to the read (cache slot 3, `0x6b622`) comes from `[obj->Class + 0x4b4]` -- the class record's
-`ConfigName` -- when the caller passes none. Its upward recursion to `Super` passes arg3 = 0 and the same object, so
-every level recomputes the same filename and the same section (the object's name, plus `.` and the class's name
-unless the per-object flag is set) and only the property list changes. A named, non-default object takes its
-outer's name as the file instead. So **the file this body names carries 362 of the 1,938 keys**, and the ancestor's
-file is not among them.
+**Answered 2026-11-29 (2.5ac).** The loader is `UObject::LoadConfig`, `FUN_0006a260` (5,479 bytes,
+`ret 0x1c`). Its working arguments are measured at their use sites: arg1 `bCreateIfMissing` (`0x6a2ea`),
+arg2 the class whose config is loaded (`0x6a314`, defaulted in the prologue from `[obj+0x24]`), arg3 the
+filename (`0x6aad1`; zero falls back to `[class+0x4b4]`, the class record's `ConfigName`). Whichever value
+it settles on is pushed to the cache's slot-3 read at `0x6b622`.
 
-**What would settle it.** A guest breakpoint on the read call at `0x6b622`, logging the two pointers it is handed
-(section, filename) while a level loads: `tools/xemu/bp-args.py --break 0x6b622 --stops N --json …` records the
-stack words and the printable string at each mapped address. If the filename is constant across a class chain, the
-corpus's ancestor-file keys are dead content and the port's inheritance rule is a port behavior; if it changes per
-level, then a caller supplies arg3 and the source of that name is the next read (the five `E8` callers and the
-native entry are the population to check).
+`tools/loadconfig-entries.py` and `inventory/loadconfig_entries.csv` enumerate the whole entry population:
+**14 `E8` sites** -- five are the body's own recursion, nine are callers outside it -- and no dword anywhere
+in the image holds `0x6a260`, so there is no table, vtable or thunk-pool entry to miss. Every site's seven
+arguments are decoded:
 
-**What this is not.** Not a negative about the corpus: a filename the body does not compose can still arrive as an
-argument, and the section's two name sources (`[obj+0x20]`, `[class+0x20]`) do not by themselves explain the
-corpus's `Package.Class` spelling under a *different* package (the 298 `misspelled` keys), so that spelling is an
-open question of the same instrument.
+* **the recursion passes arg3 = 0 at all five of its sites**, so a `Super` walk recomputes the section and
+  the filename from the same object's class and only the property list changes;
+* **four external entries name a file**: `0x6c0e7` is the saving body reloading the name it composed at
+  `0x6bb4a`; `0x6c57c` passes a caller buffer inside `0x6c100`, whose own preamble composes the same
+  `[class+0x4b4]` name at `0x6c1ae`; `0x6d449` and `0x1bf8ab` pass `0x4c85ac`, the zero-dword constant the
+  class record's `ConfigName` itself falls back to;
+* **five pass none.**
+
+**What it settles.** The file a class reads is its own `ConfigName`, so the 1,323 ancestor-file keys are not
+read by this build. The section is composed from the object's name and its class's, so the corpus's two
+wrong-package sections (`StargateContent.StargatePawn` for a `StargateGame` class and the reverse for
+`StargateWeaponPickup`) can never be the section of those classes: they are content typos, not a lookup
+path, and their 298 keys are dead. The port's inheritance rule is therefore the port's behavior -- the 670
+inherited keys that would tune a decoded default are the observable difference if a build with another
+loader appears.
+
+**What is left.** The buffer at `0x6c57c` is filled by the config cache's slot 14 (`0x38`,
+`FUN_00028020`) inside a loop; naming that loop is a decompile of `0x6c100`, not a boot. A future build
+needs the same census before its loader is assumed to behave the same way.
 
 ## U46. The shipped `ScriptText` is not the source the compiler read, and the header run measures by how much
 

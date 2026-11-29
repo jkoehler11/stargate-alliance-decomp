@@ -435,6 +435,70 @@ one class at every level and only the property list that is loaded changes.
     python3 tools/tweak-cache-slots.py --write-doc docs/systems/TUNING.md
     python3 tools/tweak-cache-slots.py --check     # artifact and this block, no dump, writes nothing
 
+## Every entry into `UObject::LoadConfig` (measured 2026-11-29)
+
+2.5ab reported that *"the five `E8` sites into the body all pass zero"*. Scanned over the whole code
+section the body has **fourteen** entries: five are its own recursion and nine are callers outside it.
+Four of the nine do pass something in the filename slot, so the count and the reading it supported both
+need correcting.
+
+The body fixes the three arguments that matter. **arg1** is `bCreateIfMissing` (tested at `0x6a2ea`).
+**arg2** is the class whose config is loaded (`[esp+0x220]` at `0x6a314`; the prologue defaults it from
+`[obj+0x24]`, and the value is what the section name is built from). **arg3** is the filename
+(`[esp+0x224]` at `0x6aad1`): when it is zero the body falls back to the class record's `ConfigName`
+(`[class+0x4b4]`), and whichever value it settles on is pushed to the cache's slot-3 read at `0x6b622`.
+A `dword` scan of the image finds `0x6a260` in **no table at all**, so there is no vtable, thunk-pool or
+dispatch entry: the `E8` sites are the whole population.
+
+**What it settles for the corpus.** The recursion is the only mechanism that could name a different file
+per ancestor, and all five of its sites pass arg3 = 0 -- so a `Super` level cannot change the file. The
+four entries that do name a file name the *same* object's file: `0x6c0e7` is the saving body reloading
+the name it composed at `0x6bb4a`, `0x6c57c` passes a caller buffer in a body (`0x6c100`) whose own
+preamble composes the same `[class+0x4b4]` name, and `0x6d449`/`0x1bf8ab` pass `0x4c85ac`, the zero-dword
+constant the class record's `ConfigName` itself falls back to. **The 1,323 inherited keys that only an
+ancestor's file carries stay unreachable through this loader**, so the port's inheritance rule is the
+port's behavior -- and the 670 inherited keys that would tune a decoded default are the observable
+difference if a build with another loader ever appears.
+
+**What is still open.** The buffer at `0x6c57c` is filled by slot 14 of the config cache (`0x38`,
+`FUN_00028020`) inside a loop; naming that loop is a decompile of `0x6c100`, not a boot.
+
+<!-- generated:loadconfig-entries -->
+| kind | site | owner | args | filename (arg3) |
+|---|---|---|---:|---|
+| entry | `0x00016a72` | `Core_UnObjBas+0x4452` | 7 | none (reg:ebx) |
+| entry | `0x0003975a` | `Core_UnClass+0x23a` | 7 | none (reg:ebp) |
+| entry | `0x0003abd7` | `Core_UnClass+0x3d7` | 7 | none (zero) |
+| recursion | `0x0006a383` | `Core_UnObj+0xb5` | 7 | none (zero) |
+| recursion | `0x0006a53f` | `Core_UnObj+0x271` | 7 | none (zero) |
+| recursion | `0x0006a6a1` | `Core_UnObj+0x3d3` | 7 | none (zero) |
+| recursion | `0x0006a831` | `Core_UnObj+0x563` | 7 | none (zero) |
+| recursion | `0x0006a97d` | `Core_UnObj+0x6af` | 7 | none (zero) |
+| entry | `0x0006c0e7` | `Core_UnClass+0x647` | 7 | data (reg:edx) |
+| entry | `0x0006c57c` | `FUN_0006c100+0x47c` | 6 | stack (reg:eax) |
+| entry | `0x0006ce42` | `Core_UnObj+0x5a2` | 7 | none (zero) |
+| entry | `0x0006d449` | `Core_UnClass+0x519` | 7 | empty (reg:eax) |
+| entry | `0x0014e45f` | `Core_UnClass+0x37f` | 7 | none (reg:ebx) |
+| entry | `0x001bf8ab` | `FUN_001bf7b0+0xfb` | 7 | empty (reg:ecx) |
+
+| | count | |
+|---|---:|---|
+| entries into the body | 14 | `E8` sites, the body's own recursion included |
+| outside the body | 9 | callers that start a load |
+| the body's own recursion | 5 | every one passes arg3 = 0 |
+| sites decoding seven arguments | 13 | the body's arity (`ret 0x1c`) |
+| filename slot zero | 10 | the class record's `ConfigName` decides |
+| filename slot empty-string pointer | 2 | `0x4c85ac`, the constant the record falls back to |
+| filename slot a data pointer | 1 | a `.rdata` string |
+| filename slot a caller buffer | 1 | `[esp+..]` / `[ebp+..]` or a `lea` |
+| dword references to the body | 0 | no vtable, thunk pool or dispatch table names it |
+<!-- /generated:loadconfig-entries -->
+
+    python3 tools/loadconfig-entries.py --xbe $(SG1_DUMP)/default.xbe -o inventory
+    python3 tools/loadconfig-entries.py --report
+    python3 tools/loadconfig-entries.py --write-doc docs/systems/TUNING.md
+    python3 tools/loadconfig-entries.py --check     # artifact and this block, no dump, writes nothing
+
 ## Artifacts
 
 | artifact | rows | what a row is |
