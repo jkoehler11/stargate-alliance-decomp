@@ -317,6 +317,8 @@ in neither:
 |   `misspelled` | 67 pairs | the corpus names the class under another package -- 298 keys |
 |   `absent` | 0 pairs | no section names the ancestor -- 0 keys |
 | keys either name can reach | 1344 | 649 tune; the other 594 need a section no lookup of this pair sees |
+| the file the loader's own body names (the class's own) | 362 | 121 tune; the body reads `[class+0x4b4]`, the class record's `ConfigName` |
+| keys a file no level of that body names | 1576 | 549 tune; they sit in the ancestor's own file or a third class's |
 
 | the pair's path name | the corpus spells it | pairs | keys |
 |---|---|---:|---:|
@@ -341,11 +343,16 @@ classes. **296 sit only in a third class's file**: `[Engine.Pawn]` and `[Engine.
 `Vehicles/APC.ini`, `Hummvee.ini` and `WarHawk.ini` and nowhere else, so the pawn and weapon classes that inherit
 from `Engine.Pawn` see those keys only if some other class's file happens to be the one opened.
 
-**So the loop a rebuild needs is one lookup per ancestor, naming that ancestor's own `config(...)` file and that
-ancestor's path name** -- not the object's file with the ancestor's name (that loses the 982 keys that exist in
-no other file) and not one file for the whole chain. The next instrument is that loop's own body: the caller that
-walks `Super` and hands the getter a filename it composed for each ancestor. Until that body is read, this is a
-statement about the corpus the loader was written for, which is the strongest claim its content can support.
+**The loop turned out to be a single recursive body, and it names the class's own file.** `UObject::LoadConfig`
+(`FUN_0006a260`, 5,479 bytes, `ret 0x1c`) recurses to the class's `Super` -- "propagating call to LoadConfig()
+upwards" -- but every recursion passes arg3 as zero, so the filename is recomputed from *the object's own class
+`ConfigName`* (`[obj->Class + 0x4b4]`, resolved through the name table), the same field 2.5z read as the class
+record's config name. So the corpus statement above is what the content needs, not what this body does: **the
+loader's own file carries 362 of the 1,938 keys**, and the 1,323 in the ancestor's file are reachable only through
+a filename this body does not name. Whether a caller supplies one (arg3) is the remaining read -- the five
+`E8` sites into the body all pass zero, and the other callers are native/script entries -- and it is settled by a
+guest breakpoint on the read call at `0x6b622`, not by another corpus join. Depth: "The cache's interface and the
+loader's own body" below, and `docs/UNKNOWNS.md` U47.
 
     python3 tools/tweak-inherit.py -o inventory
     python3 tools/tweak-inherit.py --report
@@ -355,6 +362,78 @@ statement about the corpus the loader was written for, which is the strongest cl
 The tool reads five committed artifacts and nothing else (`classes.csv`, `tweak_keys.csv`, `tweak_sections.csv`,
 `tweak_loader.csv`, `class_config_names.csv`), so the whole table is one second in the container. `--check`
 recomputes every row and the block from them, so a hand-edited or half-regenerated artifact fails the gate.
+
+## The cache's interface and the loader's own body (measured 2026-11-29)
+
+Every config read goes through one object: the cache at `[0x005fbed4]`, whose vtable at `0x4d0ec8` is installed
+by its own constructors (`mov [esi],0x4d0ec8` at `0x27c63` and `0x2a1cf`). A virtual call is `call [reg+slot*4]`,
+so no address census can list the callers -- but the interface reads out of the image: each slot's body, the byte
+count its own `ret imm16` pops, and whether the body reaches the name -> record reader `FUN_000287d0`, i.e.
+whether that method can open a file by name at all. A body's end is its `cc cc` pad, or the map's size where the
+map has one and it ends first: two bodies can abut with no pad between them, and `0x27f20` ends at `0x27f7d` while
+`0x27f80` begins at once. The map is not a safe size for the loader itself -- it splits `FUN_0006a260` at
+`0x6a2ce` into a 110-byte row and a 6,098-byte one, so that body's decompile is in two files.
+
+<!-- generated:tweak-cache -->
+| slot | +disp | target | name | map size | body | args | opens a file | calls | E8 callers |
+|---:|---:|---|---|---:|---:|---:|:---:|---:|---:|
+| 0 | `0x00` | `0x00027d90` | `FUN_00027d90` | 0 | 209 | 4 | no | 3 | 0 |
+| 1 | `0x04` | `0x00027cd0` | `FUN_00027cd0` | 0 | 89 | 4 | no | 1 | 0 |
+| 2 | `0x08` | `0x00027d30` | `FUN_00027d30` | 0 | 89 | 4 | no | 1 | 0 |
+| 3 | `0x0c` | `0x00027f20` | `FUN_00027f20` | 96 | 96 | 4 | no | 2 | 0 |
+| 4 | `0x10` | `0x00029800` | `FUN_00029800` | 243 | 243 | 5 | yes | 8 | 1 |
+| 5 | `0x14` | `0x00027ca0` | `FUN_00027ca0` | 46 | 46 | 3 | no | 1 | 0 |
+| 6 | `0x18` | `0x000299a0` | `FUN_000299a0` | 0 | 357 | 4 | yes | 7 | 0 |
+| 7 | `0x1c` | `0x00029b10` | `FUN_00029b10` | 0 | 229 | 4 | yes | 7 | 0 |
+| 8 | `0x20` | `0x00029d80` | `FUN_00029d80` | 0 | 332 | 2 | yes | 10 | 0 |
+| 9 | `0x24` | `0x00029f60` | `FUN_00029f60` | 0 | 442 | 2 | yes | 10 | 0 |
+| 10 | `0x28` | `0x00027ec0` | `FUN_00027ec0` | 0 | 46 | 4 | no | 0 | 0 |
+| 11 | `0x2c` | `0x00027e20` | `FUN_00027e20` | 0 | 65 | 4 | no | 1 | 0 |
+| 12 | `0x30` | `0x00027e70` | `FUN_00027e70` | 0 | 70 | 4 | no | 1 | 0 |
+| 13 | `0x34` | `0x00029c00` | `FUN_00029c00` | 375 | 375 | 5 | yes | 15 | 2 |
+| 14 | `0x38` | `0x00028020` | `FUN_00028020` | 429 | 429 | 2 | no | 10 | 1 |
+| 15 | `0x3c` | `0x000287a0` | `FUN_000287a0` | 0 | 34 | 1 | yes | 2 | 0 |
+| 16 | `0x40` | `0x000297e0` | `FUN_000297e0` | 0 | 26 | 1 | yes | 1 | 0 |
+| 17 | `0x44` | `0x00027ef0` | `FUN_00027ef0` | 0 | 33 | 3 | no | 2 | 0 |
+| 18 | `0x48` | `0x00027c90` | `FUN_00027c90` | 0 | 10 | 0 | no | 0 | 0 |
+| 19 | `0x4c` | `0x00027f80` | `FUN_00027f80` | 0 | 34 | 1 | no | 2 | 0 |
+| 20 | `0x50` | `0x0002a180` | `FUN_0002a180` | 33 | 33 | 1 | no | 1 | 0 |
+
+| | count | |
+|---|---:|---|
+| slots | 21 | the vtable at `0x4d0ec8` |
+| reach the name -> file reader | 8 | `FUN_000287d0`, so these take a filename |
+| five-argument bodies | 2 | the query's arity (`ret 0x14`) |
+| no-argument bodies | 1 | `ret` / `ret 0` |
+| reached by a direct `E8` call | 3 | 18 are dispatched only through the vtable |
+| bodies the map has no row for | 15 | the `cc cc` pad bounds those |
+<!-- /generated:tweak-cache -->
+
+**The three methods a read uses.** Slot 4 is the per-file query 2.5y read: `FUN_00029800(section, key, buffer,
+size, filename)`, `ret 0x14`. Slot 3 is the one the loader calls: `FUN_00027f20`, `ret 0x10`, `(section, key, out,
+filename)` -- its body pushes `[ebp+0x14]` (the filename), a 0x1000-character local buffer, `[ebp+0xc]` and
+`[ebp+8]` into slot 4 (`0x27f64`) and assigns the answer into the `FString` at `[ebp+0x10]`. Slot 5 is the same
+read into a 2 KB block from the static scratch allocator and returns the pointer (`ret 0xc`), and slot 18 is a
+ten-byte `ret` body. Eight of the 21 slots reach the reader and so can open a file; the other thirteen work on a
+record they were handed. Only three slots have a direct `E8` caller -- slot 4's is the `cache.ini` reader at
+`0x14b574` from 2.5aa, slot 13 has two and slot 14 one -- and the other eighteen are dispatched solely through the
+vtable, which is why an address census could not find the loader.
+
+**`UObject::LoadConfig` is `FUN_0006a260`.** The body is 5,479 bytes (`0x6a260`-`0x6ba89`), takes seven arguments
+plus `this` (`ret 0x1c`), and reads one key through slot 3 at `0x6b622` as `(section, key, &value, filename)`. The
+filename, when the caller supplies none (arg3 == 0), is `[obj->Class + 0x4b4]` looked up in the name table at
+`0x6be0d8` -- the class record field 2.5z read, whose store is `mov [esi+0x4b4],ecx` in `0x3af60` -- except for a
+named, non-default object, which takes its outer's name instead. The section is built in the same block: the
+object's own name (`[obj+0x20]`) and, unless the per-object flag is set, `.` plus the class's name. The fork's two
+extra arms are in the same body: "Iterating LoadConfig() to all child classes" walks the class tree (`+0x28`
+chains, reloading a found class's object through `0x357d0`), and "propagating call to LoadConfig() upwards"
+recurses to the `Super` -- with the object unchanged, so the section and the filename are recomputed from the same
+one class at every level and only the property list that is loaded changes.
+
+    python3 tools/tweak-cache-slots.py --xbe $(SG1_DUMP)/Stargate_SG-1_-_The_Alliance-2005-12-15/default.xbe -o inventory
+    python3 tools/tweak-cache-slots.py --report
+    python3 tools/tweak-cache-slots.py --write-doc docs/systems/TUNING.md
+    python3 tools/tweak-cache-slots.py --check     # artifact and this block, no dump, writes nothing
 
 ## Artifacts
 

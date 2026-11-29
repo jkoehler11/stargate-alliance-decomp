@@ -259,6 +259,10 @@ def doc_table(rows):
         % (t["verdict_absent"], t["keys_absent"]),
         "| keys either name can reach | %d | %d tune; the other %d need a section no lookup of this pair sees |"
         % (t["reachable_keys"], t["reachable_tune"], t["lost_keys"]),
+        "| the file the loader's own body names (the class's own) | %d | %d tune; the body reads "
+        "`[class+0x4b4]`, the class record's `ConfigName` |" % (t["in_class_keys"], t["in_class_tune"]),
+        "| keys a file no level of that body names | %d | %d tune; they sit in the ancestor's own file or a "
+        "third class's |" % (t["keys"] - t["in_class_keys"], t["tune"] - t["in_class_tune"]),
     ] + misspelled_rows(rows))
 
 

@@ -21022,6 +21022,11 @@ settle it.
       the *ancestor's* own file, 341 of the 362 in the class's file are the same family-file rows, and 594 are
       dead (298 under a wrong package prefix, 296 only in a third class's file) -- so the loop names each
       ancestor's own `config(...)` file, not the object's.
+- [x] 2.5ab **the loader's own body**: `UObject::LoadConfig` is `FUN_0006a260` (5,479 bytes, `ret 0x1c`,
+      seven arguments), reads one key through cache slot 3 at `0x6b622`, and names the filename from the object's
+      own class `ConfigName` (`[class+0x4b4]`); its upward recursion passes arg3 = 0, so one file per object.
+      `tools/tweak-cache-slots.py` + `inventory/tweak_cache_slots.csv` record the cache's 21-slot interface
+      (8 reach the file reader, 5 have a direct caller). What is left is whether any caller supplies arg3.
 - [~] 4.8x **engine-lineage second tree**; the eleven packages with no stock twin are measured in the next note.
 
 Files: `tools/tweak-census.py`, `docs/systems/TUNING.md`, `docs/EXTERNAL_REDIAL.md`, `inventory/tweak_sections.csv`,
@@ -21084,6 +21089,40 @@ boot or a Ghidra import. The same-file figure also settles the page's "corpus-wi
 side: a corpus-wide search would reach the two misspelled sections and nothing else.
 
 Files: `tools/tweak-inherit.py`, `inventory/tweak_inherit.csv`, `docs/systems/TUNING.md`, `Makefile`, `PLAN.md`.
+### Execution notes (2026-11-29, the loader's own body: one file per object, and the recursion that does not change it)
+
+**What was measured.** The class-config loop has no separate body: `UObject::LoadConfig` is `FUN_0006a260`, a
+5,479-byte function from `0x6a260` to `0x6ba89` with `ret 0x1c` (seven arguments plus `this`), which the symbol map
+splits at `0x6a2ce` (a 110-byte row, then a 6,098-byte one) -- which is why its decompile sits in two files and why
+the map's size must not bound a body read here. It reads one key through the cache's **slot 3**
+(`FUN_00027f20`, `ret 0x10`, `(section, key, out FString, filename)`), which forwards section, key, a
+0x1000-character local buffer and the filename into slot 4 (`0x27f64`) and assigns the answer. The filename, when
+the caller passes none, is `[obj->Class + 0x4b4]` resolved through the name table at `0x6be0d8`: the field
+`class-tail-run` measured as the class record's `ConfigName` (`mov [esi+0x4b4],ecx` in `0x3af60`). A named,
+non-default object instead uses its outer's name. The section is the object's own name plus `.` and the class's
+name unless the per-object flag is set. The fork's two debug arms -- "Iterating LoadConfig() to all child classes"
+and "propagating call to LoadConfig() upwards" -- walk the class tree through `+0x28` and reload a found class's
+object through `0x357d0`; the upward recursion passes **arg3 = 0 and the same object**, so the section and the
+filename are recomputed from the same class at each level and only the property list changes.
+
+**What it settles.** 2.5aa's corpus statement said a loop *must* name each ancestor's own file, because 1,323 of
+the 1,938 inherited keys sit in the ancestor's file and 982 of them exist in no other. The body read says the
+filename is the object's class's `ConfigName`, i.e. the class's own file, so **the loader's own file carries 362 of
+the 1,938 keys (121 tune)** and the ancestor's-file keys are reachable only through a filename this body does not
+compose. That is not "the corpus is wrong": it is that the corpus was written for a loader whose filename source is
+still unidentified. The five `E8` sites into the body all pass zero; a native or script entry could pass a
+filename, and a guest breakpoint on `0x6b622` reads `(section, filename)` as the game runs -- `tools/xemu/bp-args.py`
+already arms and reads stack arguments.
+
+**The cache's interface.** `tools/tweak-cache-slots.py` + `inventory/tweak_cache_slots.csv`: the 21 slots of the
+vtable at `0x4d0ec8` with each body's own arity (`ret imm16`), whether it reaches the reader `FUN_000287d0`, its
+`E8` caller count, and the map size beside the measured body -- **21 slots, 8 reach the file reader, 5 have a
+direct `E8` caller, 16 are vtable-only**, slot 4 the five-argument query and slot 18 (`0x27c90`) a ten-byte
+`ret` body. The doc block is generated from the artifact and `--check` reconciles both without the dump.
+
+Files: `tools/tweak-cache-slots.py`, `inventory/tweak_cache_slots.csv`, `docs/systems/TUNING.md`, `Makefile`,
+`PLAN.md`, `docs/UNKNOWNS.md`.
+
 ### Execution notes (2026-11-29, the eleven packages with no stock twin: 1,634 classes, 70.5% with no declaration oracle)
 
 **What was measured.** `inventory/stock_decl_diff.csv` covers the seven packages that exist under the same name

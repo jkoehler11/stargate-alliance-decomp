@@ -7092,6 +7092,32 @@ its writer has to sort, or "regenerated" is a fresh measurement every time and t
 its own page quotes it as.
 
 
+## U47. Which file the class-config chain reads -- the body names one file, and the corpus needs another
+
+**The question.** 2.5aa measured where the shipped content put each ancestor's section: **1,323 of the 1,938
+inherited keys sit in the ancestor's own `Tweak_` file**, 982 of them in no other file, and 362 in the class's own
+file. That made "the loop names each ancestor's own file" the reading a rebuild has to match.
+
+**Measured 2026-11-29.** The loader is `UObject::LoadConfig`, `FUN_0006a260` (5,479 bytes, `ret 0x1c`), and the
+filename it passes to the read (cache slot 3, `0x6b622`) comes from `[obj->Class + 0x4b4]` -- the class record's
+`ConfigName` -- when the caller passes none. Its upward recursion to `Super` passes arg3 = 0 and the same object, so
+every level recomputes the same filename and the same section (the object's name, plus `.` and the class's name
+unless the per-object flag is set) and only the property list changes. A named, non-default object takes its
+outer's name as the file instead. So **the file this body names carries 362 of the 1,938 keys**, and the ancestor's
+file is not among them.
+
+**What would settle it.** A guest breakpoint on the read call at `0x6b622`, logging the two pointers it is handed
+(section, filename) while a level loads: `tools/xemu/bp-args.py --break 0x6b622 --stops N --json …` records the
+stack words and the printable string at each mapped address. If the filename is constant across a class chain, the
+corpus's ancestor-file keys are dead content and the port's inheritance rule is a port behavior; if it changes per
+level, then a caller supplies arg3 and the source of that name is the next read (the five `E8` callers and the
+native entry are the population to check).
+
+**What this is not.** Not a negative about the corpus: a filename the body does not compose can still arrive as an
+argument, and the section's two name sources (`[obj+0x20]`, `[class+0x20]`) do not by themselves explain the
+corpus's `Package.Class` spelling under a *different* package (the 298 `misspelled` keys), so that spelling is an
+open question of the same instrument.
+
 ## U46. The shipped `ScriptText` is not the source the compiler read, and the header run measures by how much
 
 **Revised 2026-11-29: the text is the source the compiler read, over all but 19 rows.** Two reader defects, not a
