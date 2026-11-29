@@ -30,8 +30,14 @@ file_config_other,4,a class with a non-`Tweak_` config name
 file_no_config,15,a class declaring no `config(...)`
 file_class_absent,4,a class not in the table
 default_same,434,restate the decoded default
+inherited_same,735,inherited keys that would restate the decoded default
 default_differs,1015,tune it
+inherited_differs,670,inherited keys that would tune it
 default_no_default,839,name a property the chain decodes no default for
+inherited_no_default,466,inherited keys that would name a property the chain decodes no default for
 default_no_block,22,name a property on a chain with no located defaults block
+inherited_no_block,0,inherited keys that would name a property on a chain with no located defaults block
 default_uncompared,213,"carry a shape out of scope (struct, array, object)"
+inherited_uncompared,67,"inherited keys that would carry a shape out of scope (struct, array, object)"
 default_conflict,2,disagree between duplicate occurrences
+inherited_conflict,0,inherited keys that would disagree between duplicate occurrences

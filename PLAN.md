@@ -20961,11 +20961,14 @@ sections plus `SGC_Elevator` and `JaffaKreeHealthRegen`); 5 sections are empty h
 class's own section: **2,439 name a `CPF_Config` property**, 21 a declared non-config property, and 65 nothing --
 34 distinct names headed by `weaponleadlag` on 28 weapon classes. Values against the decoded defaults (compared by
 declared type, values never printed): **1,015 tune**, **434 restate**, 839 have no explicit default on the chain,
-22 sit on a chain with no located block, 213 are shapes out of scope, and 2 are duplicate-file conflicts.
+22 sit on a chain with no located block, 213 are shapes out of scope, and 2 are duplicate-file conflicts. The same
+comparison runs on the inherited keys, against the value the derived class would otherwise have.
 
 **What it settles, and what it does not.** The inheritance rule the port reports -- a class gets its ancestors'
 keys for every key it omits -- is still not measured here; what is now measured is its population: **1,938 keys
-across 180 of the 324 classes**, 1,841 of them `CPF_Config`. The placement measurement is the corpus's own evidence
+across 180 of the 324 classes**, 1,841 of them `CPF_Config`, and judged against each class's decoded default
+**670 of those would tune** a value the class already has while 735 would restate it -- the observable half of the
+rule. The placement measurement is the corpus's own evidence
 about that rule: **308 of 337 sections sit in the class's own `Tweak_` file**, 6 in another class's file, 15 under
 a class that declares no `config(...)` and 4 under a `config(User)` class -- so if the loader used the config-name
 to file rule alone, 29 sections and the whole inheritance surface would be dead. The corpus is laid out as if

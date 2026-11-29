@@ -389,6 +389,34 @@ def build(system_dir, tweak_dir, inv):
                 "config_flag": "yes" if "0x4:Config" in flags.get(cls, "") else "no",
             })
 
+    def compare(cls, key, idx, values):
+        """How a tuned value relates to the class chain's decoded default: one rule for own and inherited keys.
+
+        The chain's nearest explicit default is the comparison base, so an inherited key is judged against the
+        value the derived class would otherwise have -- which is what makes an inherited key's consequence
+        visible rather than only its existence.
+        """
+        if idx:
+            return "uncompared"
+        hit = declaration(cls, key)
+        shape = COMPARABLE.get(hit[0]) if hit else None
+        dflt, known = effective_default(cls, key)
+        if not known:
+            return "no_block"
+        if dflt is None:
+            return "no_default"
+        verdicts = set()
+        for value in values:
+            a = ini_value(shape, value)
+            b = decoded_value(shape, dflt[1])
+            if a is None or b is None:
+                verdicts.add("uncompared")
+            elif shape == "float":
+                verdicts.add("same" if abs(a - b) <= 1e-6 * max(1.0, abs(b)) else "differs")
+            else:
+                verdicts.add("same" if a == b else "differs")
+        return verdicts.pop() if len(verdicts) == 1 else "conflict"
+
     # ---- key rows: one per (class, key[, index]) with the reach that key has
     key_rows = []
     for cls_key, group in sorted(by_class.items()):
@@ -407,26 +435,7 @@ def build(system_dir, tweak_dir, inv):
                         inherited.setdefault((k, idx), (c, v.strip()))
         for (k, idx), values in own.items():
             hit = declaration(cls, k)
-            shape = COMPARABLE.get(hit[0]) if hit else None
-            dflt, known = effective_default(cls, k)
-            if idx:
-                verdict = "uncompared"
-            elif not known:
-                verdict = "no_block"
-            elif dflt is None:
-                verdict = "no_default"
-            else:
-                verdicts = set()
-                for value in values:
-                    a = ini_value(shape, value)
-                    b = decoded_value(shape, dflt[1])
-                    if a is None or b is None:
-                        verdicts.add("uncompared")
-                    elif shape == "float":
-                        verdicts.add("same" if abs(a - b) <= 1e-6 * max(1.0, abs(b)) else "differs")
-                    else:
-                        verdicts.add("same" if a == b else "differs")
-                verdict = verdicts.pop() if len(verdicts) == 1 else "conflict"
+            verdict = compare(cls, k, idx, values)
             key_rows.append({
                 "class": cls, "key": k, "indexed": 1 if idx else 0, "occurrences": len(values),
                 "declaration": "own" if hit and hit[3].lower() == cls.lower() else ("inherited" if hit else "absent"),
@@ -439,7 +448,8 @@ def build(system_dir, tweak_dir, inv):
                 "class": cls, "key": k, "indexed": 1 if idx else 0, "occurrences": 0,
                 "declaration": "own" if hit and hit[3].lower() == cls.lower() else ("inherited" if hit else "absent"),
                 "config": "yes" if hit and "0x4000" in hit[2] else "no",
-                "kind": hit[0] if hit else "", "source": "ancestor:" + owner, "default": "",
+                "kind": hit[0] if hit else "", "source": "ancestor:" + owner,
+                "default": compare(cls, k, idx, [_value]),
             })
     key_rows.sort(key=lambda r: (r["class"].lower(), r["key"], r["indexed"], r["source"]))
     summary = summarise(files, section_rows, key_rows)
@@ -502,6 +512,8 @@ def summarise(files, section_rows, key_rows):
                            ("uncompared", "carry a shape out of scope (struct, array, object)"),
                            ("conflict", "disagree between duplicate occurrences")):
         m["default_" + verdict] = (sum(1 for r in own if r["default"] == verdict), label)
+        m["inherited_" + verdict] = (sum(1 for r in anc if r["default"] == verdict),
+                                     "inherited keys that would " + label)
     return m
 
 
@@ -579,6 +591,11 @@ def doc_table(summary):
     lines.append("| **own keys against the decoded class defaults** | | |")
     for verdict in DEFAULTS:
         lines.append("| %s | %d | %s |" % (verdict, s["default_" + verdict], summary["default_" + verdict][1]))
+    lines.append("| | | |")
+    lines.append("| **inherited keys against the same defaults** | | |")
+    for verdict in DEFAULTS:
+        lines.append("| %s | %d | %s |"
+                     % (verdict, s["inherited_" + verdict], summary["inherited_" + verdict][1]))
     return "\n".join(lines)
 
 
@@ -682,9 +699,8 @@ def check(path=DOC):
         if not is_own and not r["source"].startswith("ancestor:"):
             print("FAIL tweak-census: %s.%s source %r" % (r["class"], r["key"], r["source"]))
             return 1
-        if is_own != bool(r["default"]):
-            print("FAIL tweak-census: %s.%s source %r with default %r"
-                  % (r["class"], r["key"], r["source"], r["default"]))
+        if not r["default"]:
+            print("FAIL tweak-census: %s.%s carries no default verdict" % (r["class"], r["key"]))
             return 1
         if is_own and int(r["occurrences"]) < 1:
             print("FAIL tweak-census: %s.%s is an own key with no occurrence" % (r["class"], r["key"]))

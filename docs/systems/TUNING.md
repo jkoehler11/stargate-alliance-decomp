@@ -52,6 +52,14 @@ against the decoded class defaults publishes only *whether* a tuned value equals
 | no_block | 22 | name a property on a chain with no located defaults block |
 | uncompared | 213 | carry a shape out of scope (struct, array, object) |
 | conflict | 2 | disagree between duplicate occurrences |
+| | | |
+| **inherited keys against the same defaults** | | |
+| same | 735 | inherited keys that would restate the decoded default |
+| differs | 670 | inherited keys that would tune it |
+| no_default | 466 | inherited keys that would name a property the chain decodes no default for |
+| no_block | 0 | inherited keys that would name a property on a chain with no located defaults block |
+| uncompared | 67 | inherited keys that would carry a shape out of scope (struct, array, object) |
+| conflict | 0 | inherited keys that would disagree between duplicate occurrences |
 <!-- /generated:tuning -->
 
 ## The corpus, counted
@@ -108,9 +116,12 @@ section, 88 on two or three and one on four, and three classes set *every* key t
 The largest surface is `StargatePlayer` with 51 inherited keys, then `CTFGame` and `TeamDeathMatch` with 36
 each, and `Carter` and `Jackson` with 35.
 
-If the rule does not hold, those 1,938 keys are simply not read — which makes them the cheapest falsification
-target in the corpus: a class whose own section is empty and whose ancestor section carries a key the default
-decoding proves is not the zero value.
+If the rule does not hold, those 1,938 keys are simply not read. The comparison against the decoded defaults
+says which of them would be *observable*: of the 1,938, **670 would tune** the value the class already has and
+**735 would restate** it, 466 name a property the chain decodes no explicit default for, and 67 carry a
+struct/array shape the comparison cannot judge. The 670 are the cheapest falsification target in the corpus: a
+class whose own section is empty and whose ancestor section carries a tuned value is a behaviour difference
+between reading the corpus corpus-wide and reading it per class.
 
 ## Where a section sits, and why it matters
 
