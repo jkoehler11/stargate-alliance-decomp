@@ -7,17 +7,17 @@ block below is generated from that artifact (and the two joins beside it) by `to
 `make ci` fails when it drifts from it.
 
 <!-- BEGIN l1-ready -->
-**Every body whose source text exists is modelled, and every modelled body is the package's own bytes: 11,686 of 11,686** (`inventory/uscript_emit.csv`; the `emit_differ.csv` census reads 0 differing and the residue from the same run is empty). **1,200 classes carry a body and all 1,200 are fully covered**, so the emitter's verdict is no longer what stands between a class and a rebuild.
+**Every walked body is modelled, and every modelled body is the package's own bytes: 11,687 of 11,687** (`inventory/uscript_emit.csv`; the `emit_differ.csv` census reads 0 differing and the residue from the same run is empty). **1,200 classes carry a body and all 1,200 are fully covered**, so the emitter's verdict is no longer what stands between a class and a rebuild.
 
 | set | classes | bodies |
 |---|---:|---:|
-| **fully covered today** -- every body modelled, so nothing in the emitter blocks them | **1,200** | 11,686 |
+| **fully covered today** -- every body modelled, so nothing in the emitter blocks them | **1,200** | 11,687 |
 | **one refusal away** -- a single body stands between the class and coverage | **0** | 0 |
 | the rest | 0 | 0 |
 
 **The class side of the same join** (`inventory/classes.csv`, 2,319 class rows): **1118 rows carry no body at all**, and none of them declares a non-native function, so nothing that has a body is missing from the walk.
 
-One walked body is in neither file: `BotScarab.DoBury` -- *the text does not carry the name* (`inventory/uscript_emit_join.csv`). A body whose source text is missing is not a refusal, and the class it belongs to reads 100% on the bodies it does carry.
+**1 bod in this walk is compiled from a declaration recovered from the body's own bytes**, not from the class text (`BotScarab.DoBury`; `decl=recovered` in `inventory/uscript_emit.csv`). The class's file stops before the function, so the reading comes from its bytecode and the evidence is the emitter's own output: the emitted bytes equal the shipped ones. The recovery is an **input** (`symbols/recovered_decls.csv`), keyed by class and function, so a plain run reproduces the artifact and a wrong declaration shows up as a differing body rather than as a silent skip.
 <!-- END l1-ready -->
 
 ## What the distance is now
