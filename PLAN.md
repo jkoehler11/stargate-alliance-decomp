@@ -20872,3 +20872,42 @@ the front-end rule for `name(...)`/string-to-Name conversion and the error class
 - [ ] 2.5x **tuning inventory** and 7.4x **regression matrix** as before.
 
 Files: `docs/COMPILER_UT2004.md`, `PLAN.md`. No game data, no package, no generated artifact.
+### Execution notes (2026-11-29, the stock table: 105 of 481 stock-named classes differ, and UT2004's two trees ship the same text)
+
+**What was built.** `tools/stock-decl-diff.py` reads stock UE2.5 script text (UT2004's packages ship it, like
+the fork's) and diffs it against the fork's by package and class, through the same declaration parser the front
+end uses (`tools/uscript-decls.py`'s `parse()`), so "a declaration" means the same thing on both sides. Three
+artifacts: `inventory/stock_decl_diff.csv` (per class), `inventory/stock_decl_names.csv` (per differing
+declaration) and `inventory/stock_decl_summary.csv` (totals). `make stock-decl-diff` runs it; `--check`
+reconciles the names against the counts with no trees present.
+
+**The reader had to change first.** `ue2pkg.text_buffer()` demanded nine zero bytes before the length field --
+exact for the fork's 2,319 texts and it refuses every stock package, whose word is a non-zero per-package
+constant and whose zero run is a byte or two longer. The index is now *found* by the whole-payload arithmetic
+(text offset plus `n` equals the export size, payload ends on the NUL): exactly one of offsets 9/10/11 passes
+on all **7,394** texts of the three trees (2,319 fork, 2,510 stock 3374, 2,565 stock 3339), none ambiguous,
+none unread (`docs/PACKAGE_SCRIPT_TEXT.md`).
+
+**The measurement.** Seven packages exist under the same name in both trees and hold 685 of the fork's 2,319
+classes: **376 identical, 105 forked, 204 classes the fork added to a stock-named package**, and 1,388
+differing declarations behind the 105 (var +556/-173, function +377/-113, native +43/-28, struct +17/-2,
+enum +15/-1, const +44/-3, state +9/-3). By class: `Weapon` +149/-124, `Pawn` +136/-20, `PlayerController`
++120/-29, `Actor` +90/-15; two classes reparented. `docs/systems/FORK_SURFACE.md` carries the tables.
+
+**What it settles, and what it does not.** The drift bucket is empty because the 3339 server tree and the 3374
+patch tree ship **byte-identical** script text over all 657 texts they share -- the patch was a binary update.
+So a difference against UT2004 is the fork *plus* the 2005 engine revision, and only the additions are
+attributable; `Weapon`'s 124 removals are the shape of that. Splitting it needs a second engine lineage, not a
+second UT2004 build.
+
+**Next.**
+
+- [ ] 4.8x **engine-lineage second tree**: read the UE2 Runtime 126/0 packages' script text (if it ships any)
+      and bucket each removal as lineage versus fork; only a removal the runtime also carries is the fork's.
+- [ ] 4.8x **the packages with no stock twin**: `UWindow`, `GUI`, `UPreview`, `AmbientCreatures` and the seven
+      fork packages; a stock UE1/UE2 `UWindow` tree would measure `UWindow`'s 78 classes.
+- [ ] 2.5x **tuning inventory** stays as in the prior note.
+
+Files: `tools/stock-decl-diff.py`, `tools/ue2pkg.py`, `docs/PACKAGE_SCRIPT_TEXT.md`,
+`docs/systems/FORK_SURFACE.md`, `inventory/stock_decl_diff.csv`, `inventory/stock_decl_names.csv`,
+`inventory/stock_decl_summary.csv`, `Makefile`, `PLAN.md`.

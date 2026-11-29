@@ -93,7 +93,55 @@ Measured while writing `docs/systems/UI.md`: `SGListBox` and its seven subclasse
 `StargateMenus` has exactly one class whose name starts with `SG`. The fork therefore added classes to
 stock-named packages, which makes the 503 insertion points a **lower bound** rather than a count, and rules
 out both "package starts with `Stargate`" and "class starts with `SG`" as ways to separate stock from fork.
-Doing that properly needs a stock UE2.5 class table to diff against.
+The stock table this needed is measured below: of the 685 classes in the seven packages both trees ship,
+**204 have no stock class at all**.
+
+## The stock table, measured
+
+The gap this page ended on was a stock UE2.5 class table. UT2004's packages ship their own `ScriptText`
+(`docs/PACKAGE_SCRIPT_TEXT.md`), so the table can be read from them:
+
+    python3 tools/stock-decl-diff.py --dump $(SYSTEM_DIR) \
+        --stock 3374=$(WORK)/ut2004/patch/System \
+        --stock 3339=$(WORK)/ut2004/server3339/ut-server/System -o inventory
+
+Seven packages exist under the same name in both trees -- `Core`, `Editor`, `Engine`, `Fire`, `GamePlay`,
+`IpDrv`, `UnrealEd` -- and they hold **685 of the fork's 2,319 classes**. Of those:
+
+| verdict | classes | meaning |
+|---|---:|---|
+| identical declarations | **376** | the class is stock, unchanged |
+| forked | **105** | at least one declaration differs |
+| no stock class | **204** | the fork added the class to a stock-named package |
+
+`inventory/stock_decl_diff.csv` has one row per class (per-kind counts, ours/stock/added/removed);
+`inventory/stock_decl_names.csv` has the **1,388** declarations behind the 105 rows, by name and side;
+`inventory/stock_decl_summary.csv` is the table above with its totals.
+
+| kind | added | removed | classes touched |
+|---|---:|---:|---:|
+| `var` | 556 | 173 | 71 add / 36 remove |
+| `function` | 377 | 113 | 49 / 29 |
+| `native function` | 43 | 28 | 11 / 9 |
+| `struct` | 17 | 2 | 9 / 2 |
+| `enum` | 15 | 1 | 6 / 1 |
+| `const` | 44 | 3 | 6 / 3 |
+| `state` | 9 | 3 | 4 / 3 |
+
+Fifty-two of the 105 are pure additions, seventeen pure removals, thirty-six both. By package the fork's
+engine edits are `Engine` 80, `GamePlay` 15, `IpDrv` 5, `UnrealEd` 3, `Core` 1, `Editor` 1. By class the
+largest are `Weapon` (+149/-124), `Pawn` (+136/-20), `PlayerController` (+120/-29) and `Actor` (+90/-15);
+two classes are reparented (`SequEditProps` and `SkelPrefsEditProps` move from `Object` to `MeshObject`).
+
+**What the drift bucket measured, and why it is empty.** The two stock trees were read so that a declaration
+they disagree about could be called version drift rather than a fork change. They do not disagree at all: the
+657 `TextBuffer` texts they share over nine packages are **byte-identical**, so `drift` is 0 on every row and
+the 3374 patch is a binary update, not a script one. That leaves one honest caveat -- a difference against
+UT2004 is the fork **plus whatever the 2005 engine revision changed**, and these two trees cannot split that.
+The shape of it is visible in the removals: `Weapon`'s 124 lost declarations are not plausible hand edits to a
+subclass, they are UT2004's `Weapon` against a later UE2.5 one. Splitting that needs a second engine lineage
+(the 126/0 runtime's packages), not a second UT2004 build. Until then the additions are the trustworthy half
+of the table.
 
 ## Not measured
 
@@ -101,5 +149,7 @@ Doing that properly needs a stock UE2.5 class table to diff against.
   policy is not committed.
 * The C++ side of the fork beyond ucpp natives. Only native declarations show up in the class table;
   changes inside stock engine functions are invisible to this measurement and belong to 4.8's native half.
-* A stock UE2.5 class table to diff against. Without it, "changed" means "subclassed", not "modified" —
-  a class could be identical to a stock subclass and still appear here.
+* A stock table from the fork's own engine lineage. The table measured above is UT2004's, two years older, so
+  a difference is "fork or later engine revision" and only the additions are attributable -- `Weapon`'s 124
+  removals are the shape of that ambiguity. A second lineage (the UE2 Runtime 126/0 packages the compile loop
+  already runs) would split it.

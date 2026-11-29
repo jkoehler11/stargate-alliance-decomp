@@ -851,3 +851,32 @@ That is not a technicality — it is the difference between an inventory and a c
   11,687, `docs/BYTECODE.md`), and native-versus-script is separated per record in `inventory/native_reconcile.csv`
   (797 records = 683 matched + 112 an `operator` statement expands into + 2 with no declaration, against 692 live
   declarations = 683 matched + 9 with no record). `docs/systems/UCPP_NATIVES.md` has the native side.
+
+## The stock prologue: three zero runs and one rule
+
+`tools/ue2pkg.text_buffer()` used to demand nine zero bytes before the length field. That is exact for the
+fork (2,319 of 2,319) and refuses **every** stock UT2004 package: a stock payload opens with a non-zero
+four-byte word, constant within its package (`GamePlay.u` 0x0e7e on all 210 exports, `Engine.u` 0x1895c on all
+281), followed by a zero run of five, six or seven bytes rather than five.
+
+The rule that reads both is the arithmetic, not the prologue's length: a candidate index offset (9, 10 or 11)
+counts only when the length it carries accounts for the whole export -- text offset plus `n` equals the export
+size, and the payload ends on its NUL. `python3 tools/stock-decl-diff.py --census --stock 3374=…` prints the
+split:
+
+| tree | texts | index at 9 | at 10 | at 11 |
+|---|---:|---:|---:|---:|
+| the fork's 18 packages (130/4) | 2,319 | **2,319** | 0 | 0 |
+| UT2004 3374 `patch/System` (128/0) | 2,510 | 1 | 2,228 | 281 |
+| UT2004 3339 `ut-server/System` | 2,565 | 15 | 2,269 | 281 |
+
+**No export is ambiguous and none is unread**: exactly one of the three offsets passes on all 7,394 texts.
+The 281 at eleven are all `Engine.u`'s, in both stock trees. The 15 at nine are fourteen exports in three
+v119-v127 packages (`XVehicles_rc` 6, `PROUI` 7, `ServerLogo` 1, whose word is zero like the fork's) plus
+`AssaultBP.u`'s single export, which needs nine in both trees with a non-zero word.
+
+That the run length is a property of the writer rather than of the package version is the odd part, and it is
+recorded as measured rather than explained: `PROUI` (v121) needs nine, its neighbour `XWeapons` (v128) needs
+ten. What is settled is that the arithmetic alone decides, so the reader needs no per-package table and no
+version switch -- and that a text read this way is a real class text, which `tools/stock-decl-diff.py` proves
+by parsing 2,510 and 2,565 of them into declarations.
