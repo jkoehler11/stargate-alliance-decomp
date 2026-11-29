@@ -143,10 +143,43 @@ subclass, they are UT2004's `Weapon` against a later UE2.5 one. Splitting that n
 (the 126/0 runtime's packages), not a second UT2004 build. Until then the additions are the trustworthy half
 of the table.
 
-## The eleven packages with no stock twin
+## The 126/0 lineage: it ships the text, and it splits the drift
+
+The second lineage the paragraph above asked for is the UE2 Runtime 2226 tree
+(126 / licensee 0). It ships `TextBuffer` text too: the run parses **606
+classes**, all with the text index at **9**. The six packages counted carry 633
+`TextBuffer` exports — Core 7, Engine 266, GUI 123, Gameplay 214, Editor 16,
+Fire 7 — so 27 are not parsed by this run. Adding the tree as a third `--stock`
+to the 3374 primary reclassifies the table:
+
+| verdict | 3374 + 3339 | + 126 |
+|---|---:|---:|
+| same | 376 | 331 |
+| fork | 105 | 39 |
+| drift | 0 | 111 |
+| no-stock | 204 | 195 |
+| no-text | 0 | 9 |
+| compared | 685 | 676 |
+
+The 105 old `fork` rows split **66 to `drift`, 39 stay `fork`**; 45 old `same`
+rows become `drift`. So only **39** of the 105 fork rows are cleanly
+attributable to the fork; the other 66 sit on stock-lineage disagreements and are
+not cleanly attributable. The 111 `drift` rows are the unresolved set, not a
+fork-change count.
+
+The 126 tree also gives `GUI` — a package the 3374 table cannot see at all — a
+**partial twin**: 71 of the fork's 148 `GUI` classes (38 same, 33 fork), with 77
+`no-stock`. The 126 `Gameplay` package is spelled `Gameplay`; the current join is
+case-sensitive, and a scratch case-fold makes **70** of its classes `no-text`
+(compared falls to 615), so the Gameplay half is **not** in the numbers above.
+The committed `stock_decl_*` artifacts remain the 3374-primary table; the 126
+run is a scratch measurement until the Gameplay text gap and the GUI primary are
+settled.
+
+## The eleven packages with no 3374 twin
 
 The table above covers the seven packages that exist under the same name in both
-trees (685 classes). The other **eleven packages have no stock row at all**:
+trees (685 classes). The other **eleven packages have no 3374 row at all**:
 **1,634 classes — 70.5% of the fork's 2,319**.
 
 | package | classes | functions | native functions | states | properties |
@@ -163,6 +196,10 @@ trees (685 classes). The other **eleven packages have no stock row at all**:
 | `AmbientCreatures` | 18 | 63 | 0 | 11 | 46 |
 | `UPreview` | 4 | 11 | 2 | 1 | 20 |
 | **total** | **1634** | **6152** | **104** | **447** | **6348** |
+
+The 126/0 lineage gives `GUI` a partial twin — 71 of its 148 classes (38 same,
+33 fork; 77 no-stock), so 71 of these 1,634 have a stock declaration in the older
+lineage and **1,563** have no stock twin of any lineage checked so far.
 
 Two groups:
 
