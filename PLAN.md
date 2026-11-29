@@ -20970,3 +20970,49 @@ source patch across the 16 sites. The stock-decl-diff `same` verdict is declarat
 - [ ] 2.5x **tuning inventory** and 7.4x **regression matrix** as before.
 
 Files: `docs/COMPILER_UT2004.md`, `PLAN.md`. No game data, no package, no generated artifact.
+
+### Execution notes (2026-11-29, the tuning corpus: 337 sections, 2,439 applicable keys, and a 1,938-key inheritance surface)
+
+**What was built.** `tools/tweak-census.py` reads `System/tweak/**.ini` as a table of class paths to keys and
+measures it in four directions at once, with no value ever written: `inventory/tweak_sections.csv` (one row per
+section occurrence: file, line, resolution, the key split, duplicate conflicts, the class's config file and the
+record's `0x4:Config` flag), `inventory/tweak_keys.csv` (one row per class+key+index: the declaration it reaches,
+its `config` flag, whether only an ancestor's section carries it, and how its value relates to the decoded
+default) and `inventory/tweak_summary.csv` (the totals `docs/systems/TUNING.md` renders). `make tweak-census`
+runs it; `--check` reconciles the three artifacts and the doc block without the dump, so it is a per-commit gate.
+
+**The measurement.** 137 files, **337 section occurrences over 327 names** -- the first count, from a directory
+listing, said 338/328 and missed that names are case-insensitive. 324 classes, of which 331 occurrences resolve to
+the class's own package, 2 name a class that lives under another package and 4 name no class (the two `StargateMP`
+sections plus `SGC_Elevator` and `JaffaKreeHealthRegen`); 5 sections are empty headers. **2,525 keys** are set by a
+class's own section: **2,439 name a `CPF_Config` property**, 21 a declared non-config property, and 65 nothing --
+34 distinct names headed by `weaponleadlag` on 28 weapon classes. Values against the decoded defaults (compared by
+declared type, values never printed): **1,015 tune**, **434 restate**, 839 have no explicit default on the chain,
+22 sit on a chain with no located block, 213 are shapes out of scope, and 2 are duplicate-file conflicts. The same
+comparison runs on the inherited keys, against the value the derived class would otherwise have.
+
+**What it settles, and what it does not.** The inheritance rule the port reports -- a class gets its ancestors'
+keys for every key it omits -- is still not measured here; what is now measured is its population: **1,938 keys
+across 180 of the 324 classes**, 1,841 of them `CPF_Config`, and judged against each class's decoded default
+**670 of those would tune** a value the class already has while 735 would restate it -- the observable half of the
+rule. The placement measurement is the corpus's own evidence
+about that rule: **308 of 337 sections sit in the class's own `Tweak_` file**, 6 in another class's file, 15 under
+a class that declares no `config(...)` and 4 under a `config(User)` class -- so if the loader used the config-name
+to file rule alone, 29 sections and the whole inheritance surface would be dead. The corpus is laid out as if
+sections are looked up corpus-wide. The one disagreement between the class record and the declaration is the 15
+classes whose record sets `0x4:Config` with no `config(...)` name; the record's own `ConfigName` field is where to
+settle it.
+
+**Next.**
+
+- [x] 2.5x **tuning inventory**: parsed all 137 files, resolved 331 of 337 sections to their own package, measured
+      the inheritance surface and compared every own key with the decoded class default. `docs/systems/TUNING.md`.
+- [ ] 2.5y **the loader's section lookup**: `0x00287d0` composes the `Tweak_` path and `0x0028a13` takes the file
+      manager's negative branch; the section test inside that routine decides the 29 misplaced sections and the
+      1,938 inherited keys at once.
+- [ ] 2.5z **the class record's `ConfigName`** for the 15 classes that carry `0x4:Config` but declare no
+      `config(...)` -- `tools/class-record-open-tail.py` already parses the closing group that holds it.
+- [ ] 4.8x **engine-lineage second tree** and the eleven packages with no stock twin, as before.
+
+Files: `tools/tweak-census.py`, `docs/systems/TUNING.md`, `docs/EXTERNAL_REDIAL.md`, `inventory/tweak_sections.csv`,
+`inventory/tweak_keys.csv`, `inventory/tweak_summary.csv`, `Makefile`, `PLAN.md`.
