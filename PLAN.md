@@ -20721,3 +20721,77 @@ sequence.
 - Files: `tools/header-run.py` (`operator_run`, the `ignores` declaration kind, the `front5` column, two new
   `--check` assertions), `inventory/header_run.csv`, `docs/BYTECODE.md` (regenerated block and prose), this note.
   Not in this PR: the 113-row text diff itself and `BotScarab.DoBury`'s missing declaration.
+
+### Execution notes (2026-11-29, the external source port: a verified dump manifest, a UT2004 compile path, and a behavior matrix)
+
+**What was read.** [`alliance-redial`](https://github.com/Stargate-Redial/alliance-redial) is a **source port to
+UT2004 + OldUnreal**, not a decompilation and not a recompilation. It does not reconstruct `default.xbe`; it
+extracts the `ScriptText` exports the 2005 packages already carry, stages them for UT2004, recompiles them with
+UT2004's `UCC`, and converts maps and assets. Its repository is documentation only; the installer is a
+closed-source Nuitka binary and the game data is rebuilt locally on the user's machine. The port is useful as an
+oracle, not as ground truth: its scripts are patched for playability and its engine is UT2004, not Perception's
+fork. `docs/EXTERNAL_REDIAL.md` records the full reading, the behavior matrix and the tasks below.
+
+**Measured against our freeze.** The installer carries `app/tools/dump-manifest.sha256`, an independent SHA-256
+list of `README.txt` and the release files. Compared with `inventory/manifest.sha256` after normalising the
+release-folder prefix: **4,006 paths in common, 4,006 matching SHA-256 values, 0 mismatches**. Its
+`app/tools/pins.json` records the same archive hash
+`d70e15d5ceb479bb8443f2c0bcf2d8884f913a02033d7d8a8e33f80e622d47f4` and size `1,015,500,550` bytes as PLAN §0. This
+is an external check of the same 2019 release, not a new committed artifact; the two manifests are the evidence.
+
+**The compile path.** The installer's stage list reads `verify-dump -> extract -> build env -> content -> ...
+-> scripts-extract -> scripts-merge -> ut2004-src -> stock-export -> scripts-patch -> scripts-stage -> tweaks ->
+scripts-compile -> content-check -> maps -> install -> ...` and its package chain is `SGShim -> SGEngine -> SGGUI
+-> SGBase -> Stargateeffects -> StargateMenus -> StargateGame -> Sharpeffects -> StargateContent ->
+StargateVehicles -> AmbientCreatures`. The consequential part is what it does **not** do: it never asks `UCC` to
+load the 130/4 packages. It extracts the source text first and compiles it against UT2004's stock 129 packages plus
+four compatibility packages (`SGShim`, `SGEngine`, `SGGUI`, `SGBase`). That is why the `SerializeExpr` token
+grammar measured in `docs/COMPILER.md` does not stop it. It buys an **L1/type oracle** — whether a staged class
+parses and type-checks under a real UE2.5 compiler, and which members the stock engine is missing — but not a 130
+compiler and not bytecode. The four `SG*` names are a compatibility map for the 2005 `Engine`, `GUI`/`UWindow` and
+`GamePlay` layers; 3.6's gate stands.
+
+**The stock baseline.** UT2004 is free through OldUnreal's full-game installer, the Linux/macOS patch ships a
+working `UCC`, and the public [`K-Adam/UT2004`](https://github.com/K-Adam/UT2004) tree publishes 2,507 `.uc` files
+across the stock packages (Epic's code is not licensed there; read it locally, never commit it). A roster-only
+comparison — class names per package, run once on 2026-11-29, **not yet a committed artifact** — gives **279 of
+our 367 `Engine` classes** with a same-named stock class (88 fork-only), **152 of 262 `GamePlay`** (110 fork-only),
+and **0 of 78 `UWindow`** (UT2004 has no `UWindow` package, which is why the port needs `SGGUI`). The stock tree is
+3369, so this mixes version drift with fork change; the next step is a declaration-level diff, not a count.
+
+**The tuning corpus.** `System/tweak/` is **137 `.ini` files** carrying **338 section headers, 328 unique class
+sections**, and 8 repeated sections (maximum 3: `Engine.Vehicle`, `Engine.Pawn`). The sections are class names,
+not file names: `System/tweak/Misc/BotEnemy.ini` holds `[Stargategame.BotEnemy]`, and
+`System/tweak/Pawns/Carter.ini` holds `[Stargatecontent.Carter]`. Four unique sections name classes the 2,319-class
+inventory does not carry: `StargateMP.SystemLordGame`, `StargateMP.SL_ShieldGenerator`,
+`StargateContent.SGC_Elevator`, `StargateGame.JaffaKreeHealthRegen`; `StargateMP` is not one of the 18 shipped
+`.u` packages. The port reports that the 2005 engine inherited a class's omitted tuning keys from its parent
+class's section, independent of load order (UT2004 only did that when the parent loaded first). That is **not
+measured here**; the corpus and the class table are where to measure it.
+
+**The behavior matrix.** The port's changelog names fork behavior the script tree cannot explain: an upper-body
+weapon-pose layer, jump/land, walk/run/sprint selection, crouch and seat-exit animation; the tuning inheritance
+above; a 64-entry event history (their M13C soft-lock; they raise it to 1,024); reload forwarding; vehicles versus
+moving doors; rotating objects on lifts; far-view limit, static-mesh batching and refraction; and the script-level
+bugs behind M02A/M02B, M12D, M13C, M17D, M14A, M10D and M19D. Everything in the table is their report, not an
+independent measurement here. It is a list of behaviors to locate in the image, and the goal is bug-compatible
+reconstruction — reproduce the 2005 behavior, not the port's fix.
+
+**Next.**
+
+- [ ] 3.6x **UT2004 L1 experiment**: install UT2004 Linux + OldUnreal (free), generate declaration-only
+      `SGEngine`/`SGBase`/`SGGUI` stubs from `inventory/classes.csv` and `inventory/uscript_decls.csv`, and compile
+      `Stargateeffects` first; record the error classes. Do not claim the 130 gate is solved.
+- [ ] 4.8x **stock declaration diff**: build the stock class table from the UT2004 source or packages and produce a
+      declaration-level diff per package for `docs/systems/FORK_SURFACE.md`; bucket version drift before calling a
+      difference a fork change.
+- [ ] 2.5x **tuning inventory**: parse all 137 files, map the 328 sections to classes, implement the parent-section
+      inheritance, and compare effective values with the decoded class defaults. Add `inventory/tweak_sections.csv`
+      and a `docs/systems/TUNING.md` only when the measurement exists.
+- [ ] 7.4x **regression matrix**: turn the mission-level fixes into `docs/REGRESSION.md` acceptance tests, each with
+      the class/state and the observable behavior it would change.
+- [ ] 8.3x **animation write-up**: the port's animation report names a fork layer (upper-body pose, jump/land,
+      walk/run/sprint, crouch, seat exit) that no system page yet covers; read the `Pawn` native/ucpp path and record
+      what the image actually implements.
+
+Files: `docs/EXTERNAL_REDIAL.md`, `PLAN.md`. No game data, no artifact changes.
