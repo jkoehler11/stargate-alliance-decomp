@@ -2039,13 +2039,73 @@ widths the walk reads. The residue is therefore **after `+0x4ac`**, where `UClas
 (four `call 0x370e0` at `0x3a874`-`0x3a88f`, then the array at `0x3a897`) leaves nothing before the array: the
 previous reading of these bytes as a variable-width value of the record is refuted rather than narrowed.
 
-What the bytes still are is the array's head region, and the writer disagrees with the anchor about it: `0x3d160`
-writes the array's count as a **scaled dword** (`push count*4` at `0x3d177`, through archive slot `+0x14`) and its
-elements through the name slot `+0x1c`, where the group anchor reads a one-byte compact count. So the head has to be
-re-derived from the writer rather than from the group walk, and `docs/UNKNOWNS.md` U17 asks it in those terms.
+What the bytes still are is the array's head region, and the writer settles it (*The residue is the array's count
+and its first reference, and the anchor is what is late* below): the count is a compact index through
+`FUN_000637e0`, the `count*4` at `0x3d177` is the **reservation in memory**, and a reference is one to three bytes,
+so an element is 9 to 13 bytes on disk rather than "at least nine". The section that follows measures it from the
+field list's own end.
 
     make class-record-front
+    python3 tools/class-record-front.py --array-report
     python3 tools/class-record-front.py --fields-report --lines "$WORK/scripts-all"
+
+### The residue is the array's count and its first reference, and the anchor is what is late
+
+`tools/class-record-front.py` now walks the record array from the **field list's own end** instead of from the
+group anchor, and reports it in eight columns (`arr_start`, `arr_count`, `arr_ref_widths`, `arr_ref_max`,
+`arr_ref_ok`, `arr_end`, `arr_to_block`, `arr_group_ok`). The head it walks from is what the writer puts there:
+`UClass::Serialize`'s four `0x370e0` calls end at `0x3a894` and the array begins at `0x3a897`, with nothing between
+them, so on a front that closes the count is the next byte after `+0x4ac`.
+
+* **The count is a compact index, not a dword.** `FUN_0003d900` (the record array) and `FUN_0003d160` (both
+  `TArray<FName>`) write their `Num` through `FUN_000637e0`, the archive's index codec: the first byte carries six
+  bits, a `0x40` continuation and the `0x80` sign; every following byte carries seven bits with `0x80` continuing,
+  up to five bytes; the raw-dword path (`0x37110`) is taken only when **both** archive flag dwords at `+0x10` and
+  `+0x14` are zero, which never holds while saving; the loading path asserts the value round-trips
+  (`L"Mismatch: %08X %08X"`, `0x574d0`). So `push count*4` at `0x3d177` is the array's **reservation in memory**
+  (four bytes an `FName`), not its disk width, and a count of 64 or more needs **two** bytes on disk.
+* **The element is 9 to 13 bytes.** Of the 1,181 fronts whose array reads, the widest reference is 1 byte on 38
+  rows, **2 on 1,026** and **3 on 117**; the element is a reference plus the two dwords `0x3d900` streams after it,
+  so a bound of nine bytes an element is a lower bound. That bound is what refuted the "residue is the array's head"
+  reading on 21 of the 25 short rows (`class-record-front.py`'s `res_array_end` column, `ELEMENT_MIN*count`): the
+  same walk with the writer's widths lands on the block start on **998 of 1,185** rows (the array plus
+  `class-tail-run`'s closing group, `arr_group_ok`), and on **14 of the 25** short ones.
+* **The anchor, not the front, is late.** On the 25 short rows the anchor's head sits **inside the array's count or
+  its first reference on 24 of 25** (`head - arr_start` is 1-3). The four one-byte residues are exactly the four
+  arrays whose count needs two bytes (`HerdAnimal` 143, `StargateScoreBoard` 145, `TeamDeathMatch` 161,
+  `UWindowList` 128), and every two- or three-byte residue is a one-byte count followed by a two- or three-byte
+  first reference. `UWindowPulldownMenuItem`'s 98-byte residue is a different shape (a repeated sixteen-byte run)
+  and stays unexplained.
+* **Eight more are a locator result.** `UWindowList`, `UWindowLayoutRow`, the four `UWindowSB*Button`s, `M3UParser`
+  and `MaterialTrigger` end the array **at or one byte before** the located block start (`arr_to_block` 0 or 1), so
+  on those the group is what is missing and the front is complete; the three that disagree are `HerdAnimal` (-137),
+  `UWindowPulldownMenuItem` (-12) and `LinkedGateEventHorizon` (-1).
+
+Control: the 53 columns already committed reproduce **byte for byte** over the 1,185 rows (0 cell differences), and
+`--check` grew the array walk's cases (a two-byte count, a three-byte reference, a reference outside the tables).
+
+### Every mask position has a population, and one of fourteen has a declaration of its own
+
+`tools/state-mask-population.py` (`make state-mask-population`, `inventory/state_mask_population.csv`, `--check` in
+`make ci`) takes the one instrument U17 had left for the mask: for each of the positions, the classes whose
+`ProbeMask` sets it and whose nearest ancestor's mask does not, cross-tabbed with the `Function` and `State` exports
+that population carries. A bit is **named** only when one declaration is in every newly-setting class *and* the
+population it names is not another bit's.
+
+* **Fourteen bits have a newly-setting population** of 1 to 23 classes (1,181 fronts, 464 with an ancestor that
+  carries one; a class whose chain holds none is counted as `parent_missing`, never as a zero parent).
+* **Four are carried by every newly-setting class, and three of those are one family.** Bits 18, 32 and 35 have the
+  same six-class population and all six declare the **`State`** `AssociatedTouch` (`DefaultPhysicsVolume`,
+  `LavaVolume`, `SlimeVolume`, `VacuumVolume`, `WaterVolume`, `TriggerablePhysicsVolume`), so the declaration names
+  the family and not a position.
+* **One bit is its own: 46 = `IsLinkedToActor`**, declared by all four newly-setting classes
+  (`CountTrigger`, `PawnTouchTrigger`, `TimedTrigger`, `SE_ToggleStaticMeshActor`) and by 11 of the 749 that newly
+  set nothing else (base rate 1.5%). It is the first position with a declaration that separates it.
+* **The rest are not separated**: bit 6 `Trigger` on 9 of 15, bit 8 `PlayerSpeech` on 10 of 17 (voice packs), bit 57
+  `PostBeginPlay` on 6 of 23 -- no single declaration covers a population, and the `own`-declaration space finds
+  **0 of 13**. A `State` being the best candidate matches what `ProbeMask` indexes (a state's labels), which is
+  also why the class's own functions do not name it.
+* The tool reads the packages, `inventory/classes.csv` and the front artifact; no boot, no Ghidra round.
 
 ### The code combines the two masks and names no bit
 

@@ -3926,6 +3926,27 @@ from that writer rather than from the group walk. Numbers: `inventory/state_mask
 `inventory/class_record_front_fields.csv` (`flags_stamp`), `docs/NATIVE_VM.md` *The residue is not in a
 variable-width value, and not before the flags* and *The code combines the two masks and names no bit*.
 
+**2026-11-29 (twenty-third): the residue is the array's count and first reference, and one bit of fourteen has a
+declaration.** Both questions the previous entry left are answered from the writer and from the population. (1) The
+record array's count goes through the archive's index codec (`FUN_000637e0`, called from `FUN_0003d900` and
+`FUN_0003d160`), so it is one byte below 64 and two above; `count*4` at `0x3d177` is the in-memory reservation. A
+reference is one to three bytes (max 2 on 1,008 of 1,181 fronts, 3 on 111), so an element is **9 to 13** bytes and
+the "at least nine" bound that refuted this head was a lower bound. Walked from the field list's own end, the array
+plus the closing group lands exactly on the block start on **998 of 1,185** rows and on **14 of the 25** short ones;
+the anchor's head sits inside the count or the first reference on **24 of 25** of those (the four one-byte residues
+are the four counts that need two bytes: 143, 145, 161, 128), and on seven more the array ends *at* the located
+block start, so the group is what is missing there. `UWindowPulldownMenuItem`'s 98-byte residue stays open.
+(2) The mask's population instrument
+(`tools/state-mask-population.py`, `inventory/state_mask_population.csv`) finds 14 bits with a newly-setting
+population, four of them carried by every such class, three of those one family (bits 18/32/35 = the `State`
+`AssociatedTouch` on six physics volumes) and one a position of its own (**bit 46 = `IsLinkedToActor`**, 4 of 4 new,
+11 of 760 other). No bit's population is covered by one declaration otherwise: bit 6 `Trigger` 9 of 15, bit 8
+`PlayerSpeech` 10 of 17, bit 57 `PostBeginPlay` 6 of 23, and the `own` space names **0 of 13**. **What would settle
+a bit completely** is the label table a `State` carries (the version-130 build has no `FuncMap`), or a compiler of
+this version that emits the mask. Numbers: `docs/NATIVE_VM.md`, *The residue is the array's count and its first
+reference, and the anchor is what is late* and *Every mask position has a population, and one of fourteen has a
+declaration of its own*.
+
 ## U18. What a `delegate` property's default value is — closed: it is `{object, name}`, and three of the 42 were a locator offset
 
 **Observed.** Three class-level values do not render, and they are one property in three classes:

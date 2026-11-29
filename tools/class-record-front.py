@@ -77,6 +77,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from ue2pkg import Package  # noqa: E402
 
+
+def _load(name, filename):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, filename + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+ctr = _load("ctr", "class-tail-run")   # `parse_group` is the closing group's grammar, imported not re-guessed
+
 ROOT = os.path.dirname(HERE)
 GAP_ARTIFACT = "class_record_gap_front.csv"
 ARTIFACT = "class_record_front.csv"
@@ -133,6 +144,8 @@ FIELDS_COLUMNS = ["package", "class", "payload", "prefix_end", "head", "front_le
                   "head_byte",
                   "chain_len", "probe_bit_max", "probe_named", "probe_names", "probe_own_names",
                   "res_to_group", "res_array_end", "res_names_end", "res_end", "res_ctl_end",
+                  "arr_start", "arr_count", "arr_ref_widths", "arr_ref_max", "arr_ref_ok", "arr_end",
+                  "arr_to_block", "arr_group_ok",
                   "ctl_shift", "ctl_shift_name", "ctl_head", "ctl_offsets", "flags_stamp"]
 REACH_ARTIFACT = "class_reach.csv"
 ELEMENT_MIN = 9          # a record element at its narrowest: one compact reference and two dwords
@@ -235,6 +248,59 @@ def residue_readings(buf, stop, group_start, head):
         out["res_names_end"] = after + count
     out["res_end"] = compact_run(buf, stop, head) - head
     out["res_ctl_end"] = compact_run(buf, stop - (head - stop), stop) - stop
+    return out
+
+
+ELEMENT_TAIL = 8       # the two dwords `FUN_0003d900` streams after each reference
+
+
+def array_at(buf, start, block, nexports, nimports, nnames):
+    """The record array at the writer's head: a compact count, then `count` x (compact ref, dword, dword).
+
+    `FUN_0003d900` writes the count through the archive's compact-index codec (`FUN_000637e0`) and one element
+    per unit; a reference is 1 to 5 bytes, so an element is **9 to 13** bytes on disk and a bound of nine per
+    element is a lower bound, not the span. A row counts only when every reference lands inside the package's own
+    tables and `class-tail-run`'s closing group (`names, reference, config name, list`) ends on the block start.
+
+    Returns the columns `arr_*`; an empty dict when the count itself does not read.
+    """
+    out = {"arr_start": start, "arr_count": "", "arr_ref_widths": "", "arr_ref_max": "", "arr_ref_ok": "",
+           "arr_end": "", "arr_to_block": "", "arr_group_ok": 0}
+    if not 0 <= start < len(buf):
+        return out
+    try:
+        count, o = read_index(buf, start)
+    except IndexError:
+        return out
+    if count < 0 or count > 4096:
+        return out
+    out["arr_count"] = count
+    widths, ok = [], 1
+    for _ in range(count):
+        if o >= len(buf):
+            ok = 0
+            break
+        try:
+            v, e = read_index(buf, o)
+        except IndexError:
+            ok = 0
+            break
+        widths.append(e - o)
+        if not (0 < v <= nexports or -nimports <= v < 0):
+            ok = 0
+        o = e + ELEMENT_TAIL
+        if o > len(buf):
+            ok = 0
+            break
+    out["arr_ref_widths"] = "+".join(str(w) for w in widths)
+    out["arr_ref_max"] = max(widths) if widths else ""
+    out["arr_ref_ok"] = ok
+    if not ok:
+        return out
+    out["arr_end"] = o
+    out["arr_to_block"] = block - o
+    got = ctr.parse_group(buf, o, block, nnames)
+    out["arr_group_ok"] = 1 if got else 0
     return out
 
 
@@ -569,7 +635,9 @@ def fields_package(pkgname, rows, dump, out, tree=None):
                "probe_beyond": "", "decl_super": "", "flags": "", "span_tail": "",
                "ends": "", "status": "", "child": "", "child_kind": "", "child_owner": "", "owned": "",
                "line_src": "", "residue_len": "", "residue_hex": "", "head_byte": "",
-               "ctl_shift": 0, "ctl_shift_name": 0, "ctl_head": 0, "ctl_offsets": 0}
+               "ctl_shift": 0, "ctl_shift_name": 0, "ctl_head": 0, "ctl_offsets": 0,
+               "arr_start": "", "arr_count": "", "arr_ref_widths": "", "arr_ref_max": "", "arr_ref_ok": "",
+               "arr_end": "", "arr_to_block": "", "arr_group_ok": ""}
         out.append(row)
         exp = classes.get(r["class"])
         if exp is None:
@@ -620,6 +688,11 @@ def fields_package(pkgname, rows, dump, out, tree=None):
                 row["probe_own_names"] = " ".join(own)
         if str(row.get("residue_len", "")) not in ("", None) and r.get("group_start"):
             row.update(residue_readings(data, head - int(row["residue_len"]), int(r["group_start"]), head))
+        # the array at the *field list's* end -- the head the writer puts there, independent of the anchor
+        walk = head - int(row["residue_len"] or 0) + max(0, int(got.get("ends") or 0))
+        if r.get("block_start") and got.get("status", "").startswith(("close", "ends")):
+            row.update(array_at(data, walk, int(r["block_start"]), len(pkg.exports), len(pkg.imports),
+                                len(pkg.names)))
         # controls: the same grammar one byte later, that walk's name checked against the export table, and the
         # same-length window at the array's own head
         shifted = parse_fields(front[1:])
@@ -828,6 +901,27 @@ def fields_one(args):
     return 0
 
 
+def report_array(rows):
+    """What the array at the field list's end does, over the committed artifact."""
+    got = [r for r in rows if r.get("arr_count", "") != ""]
+    ok = [r for r in got if r.get("arr_group_ok") == "1"]
+    short = [r for r in rows if r.get("residue_len", "") not in ("", "0")]
+    widths = collections.Counter(r.get("arr_ref_max", "") for r in got)
+    print("%d fronts; the array reads on %d and the record closes from its end on %d (%.1f%%)" % (
+        len(rows), len(got), len(ok), 100.0 * len(ok) / len(got) if got else 0.0))
+    print("  widest reference per row: %s" % ", ".join(
+        "%s byte(s) on %d" % (k, v) for k, v in sorted(widths.items()) if k))
+    print("  no walk (the front overruns): %d" % sum(1 for r in rows if r.get("arr_count", "") == ""))
+    print("  the %d short fronts: %d close, %d end at the block start, %d elsewhere" % (
+        len(short), sum(1 for r in short if r.get("arr_group_ok") == "1"),
+        sum(1 for r in short if r.get("arr_group_ok") != "1" and r.get("arr_to_block") in ("0", "1")),
+        sum(1 for r in short if r.get("arr_group_ok") != "1" and r.get("arr_to_block") not in ("0", "1"))))
+    for r in short:
+        print("    %-16s %-24s residue %-3s count %-4s refs %-10s to block %-4s group %s" % (
+            r["package"], r["class"], r["residue_len"], r["arr_count"],
+            r["arr_ref_widths"][:10], r["arr_to_block"], r["arr_group_ok"]))
+
+
 def self_check():
     """A synthetic payload: a 42-byte prelude, a three-value front, sixteen zeros, then a block."""
     def compact(v):
@@ -928,11 +1022,34 @@ def self_check():
     assert got["res_end"] == 1, got          # bit 6 set: it takes the head's byte as its continuation
     got = residue_readings(bytes([6, 0x44, 2]) + bytes(18), 0, 20, 2)
     assert (got["res_array_end"], got["res_end"]) == (1 + 54, 1), got
+    # the record array at the field list's end: a one-byte count, a two-byte count, a three-byte reference,
+    # a reference outside the tables, and the closing group (`names, reference, config name, list`)
+    def group(ok=True):
+        return bytes([0]) + (bytes([1]) if ok else bytes([5])) + bytes([0]) + bytes([0])
+    one = bytes([2]) + bytes([1]) + bytes(8) + bytes([2]) + bytes(8) + group()
+    got = array_at(one, 0, len(one), 4, 2, 8)
+    assert (got["arr_count"], got["arr_ref_widths"], got["arr_end"], got["arr_to_block"]) == \
+        (2, "1+1", len(one) - 4, 4), got
+    assert got["arr_group_ok"] == 1, got
+    two = bytes([0x4f, 0x02]) + bytes([1]) + bytes(8) + group()
+    got = array_at(two, 0, len(two), 4, 2, 8)
+    assert got["arr_count"] == 143, got        # a count of 64 or more needs two bytes
+    assert got["arr_ref_ok"] == 0, got         # and the 143 elements are not there: refused, not guessed
+    wide = bytes([1]) + bytes([0x67, 0x8c, 0x02]) + bytes(8) + group()
+    got = array_at(wide, 0, len(wide), 40000, 2, 8)   # 0x67 0x8c 0x02 is export 17,490
+    assert (got["arr_count"], got["arr_ref_widths"], got["arr_ref_max"], got["arr_ref_ok"]) == (1, "3", 3, 1), got
+    outside = bytes([1]) + bytes([0x7f]) + bytes(8) + group()
+    got = array_at(outside, 0, len(outside), 4, 2, 8)
+    assert (got["arr_ref_ok"], got["arr_group_ok"]) == (0, 0), got
+    # a group that does not end on the block is not a close
+    got = array_at(one[:-1], 0, len(one) - 1, 4, 2, 8)
+    assert got["arr_group_ok"] == 0, got
     print("self-check ok: front values, the declared-name reading, a two-byte value and two refusals;")
     print("               the writer-order walk closes on a synthetic front and refuses a short one;")
     print("               a residue is reported with its bytes, and `Line`/`TextPos` is checked against a text;")
     print("               the mask's bits name positions in the ancestor chain, and a residue read as an array")
-    print("               head is refuted by its own count's span; a residue's compact run reports where it ends")
+    print("               head is refuted by its own count's span; a residue's compact run reports where it ends;")
+    print("               the array walk reads a one- and a two-byte count, a three-byte reference and refuses one")
     return 0
 
 
@@ -947,6 +1064,7 @@ def main():
     ap.add_argument("--grammar", action="store_true", help="read every anchored front in the writer's field order")
     ap.add_argument("--lines", metavar="DIR", help="the class text ($WORK/scripts-all): checks `Line`/`TextPos`")
     ap.add_argument("--fields-report", action="store_true", help="print the committed front-fields artifact")
+    ap.add_argument("--array-report", action="store_true", help="print the record array read from the field list's end")
     ap.add_argument("--check", action="store_true", help="self-test, no dump")
     args = ap.parse_args()
     if args.check:
@@ -954,6 +1072,10 @@ def main():
     if args.report:
         with open(os.path.join(ROOT, "inventory", ARTIFACT), newline="", encoding="utf-8") as fh:
             report(list(csv.DictReader(fh)))
+        return 0
+    if args.array_report:
+        with open(os.path.join(ROOT, "inventory", FIELDS_ARTIFACT), newline="", encoding="utf-8") as fh:
+            report_array(list(csv.DictReader(fh)))
         return 0
     if args.fields_report:
         with open(os.path.join(ROOT, "inventory", FIELDS_ARTIFACT), newline="", encoding="utf-8") as fh:
