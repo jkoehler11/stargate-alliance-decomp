@@ -21022,7 +21022,7 @@ settle it.
       the *ancestor's* own file, 341 of the 362 in the class's file are the same family-file rows, and 594 are
       dead (298 under a wrong package prefix, 296 only in a third class's file) -- so the loop names each
       ancestor's own `config(...)` file, not the object's.
-- [ ] 4.8x **engine-lineage second tree** and the eleven packages with no stock twin, as before.
+- [~] 4.8x **engine-lineage second tree**; the eleven packages with no stock twin are measured in the next note.
 
 Files: `tools/tweak-census.py`, `docs/systems/TUNING.md`, `docs/EXTERNAL_REDIAL.md`, `inventory/tweak_sections.csv`,
 `inventory/tweak_keys.csv`, `inventory/tweak_summary.csv`, `Makefile`, `PLAN.md`.
@@ -21084,3 +21084,30 @@ boot or a Ghidra import. The same-file figure also settles the page's "corpus-wi
 side: a corpus-wide search would reach the two misspelled sections and nothing else.
 
 Files: `tools/tweak-inherit.py`, `inventory/tweak_inherit.csv`, `docs/systems/TUNING.md`, `Makefile`, `PLAN.md`.
+### Execution notes (2026-11-29, the eleven packages with no stock twin: 1,634 classes, 70.5% with no declaration oracle)
+
+**What was measured.** `inventory/stock_decl_diff.csv` covers the seven packages that exist under the same name
+in both trees (685 of the fork's 2,319 classes). The other eleven packages have no stock row at all: **1,634 classes,
+6,152 functions, 104 native functions, 447 states and 6,348 properties**. `docs/systems/FORK_SURFACE.md` now carries
+the per-package table and the two groups:
+
+- Engine-side packages with no UT2004 twin: `GUI` 148, `UWindow` 78, `UDebugMenu` 38, `AmbientCreatures` 18,
+  `UPreview` 4 — 286 classes. UT2004 ships `GUI2K4`, not `GUI`, and has no UWindow/UDebugMenu/UPreview/
+  AmbientCreatures package.
+- Fork packages: `StargateContent` 567, `StargateGame` 306, `Sharpeffects` 158, `StargateVehicles` 142,
+  `StargateMenus` 98, `Stargateeffects` 77 — 1,348 classes.
+
+**What it settles.** The 4.8x stock-declaration table can speak to **685 of 2,319 classes (29.5%)**. The 204
+`no-stock` rows are a different bucket: classes *inside* a shared package whose name has no stock class. For the
+eleven no-twin packages there is no stock declaration to diff; the 2005 `ScriptText` and the shipped bytecode are the
+only oracle, and the 126/0 engine-lineage tree cannot give them a stock twin. The counts are sums of
+`inventory/classes.csv` by package; the shared set is `packages_shared` in `inventory/stock_decl_summary.csv`.
+
+**Next.**
+
+- [x] 4.8x **eleven packages with no stock twin** — the census is in `docs/systems/FORK_SURFACE.md`.
+- [ ] 4.8x **engine-lineage second tree** — still the separate question of whether the 126/0 packages ship
+      `TextBuffer` text that can split version drift from fork change in the seven shared packages.
+- [ ] 2.5x **tuning inventory** and 7.4x **regression matrix** as before.
+
+Files: `docs/systems/FORK_SURFACE.md`, `PLAN.md`. No game data, no package, no generated artifact.

@@ -143,6 +143,50 @@ subclass, they are UT2004's `Weapon` against a later UE2.5 one. Splitting that n
 (the 126/0 runtime's packages), not a second UT2004 build. Until then the additions are the trustworthy half
 of the table.
 
+## The eleven packages with no stock twin
+
+The table above covers the seven packages that exist under the same name in both
+trees (685 classes). The other **eleven packages have no stock row at all**:
+**1,634 classes — 70.5% of the fork's 2,319**.
+
+| package | classes | functions | native functions | states | properties |
+|---|---:|---:|---:|---:|---:|
+| `StargateContent` | 567 | 1165 | 0 | 202 | 1076 |
+| `StargateGame` | 306 | 2427 | 17 | 159 | 2656 |
+| `Sharpeffects` | 158 | 33 | 0 | 2 | 120 |
+| `GUI` | 148 | 795 | 81 | 1 | 659 |
+| `StargateVehicles` | 142 | 400 | 4 | 62 | 455 |
+| `StargateMenus` | 98 | 334 | 0 | 0 | 252 |
+| `UWindow` | 78 | 723 | 0 | 2 | 558 |
+| `Stargateeffects` | 77 | 46 | 0 | 6 | 32 |
+| `UDebugMenu` | 38 | 155 | 0 | 1 | 474 |
+| `AmbientCreatures` | 18 | 63 | 0 | 11 | 46 |
+| `UPreview` | 4 | 11 | 2 | 1 | 20 |
+| **total** | **1634** | **6152** | **104** | **447** | **6348** |
+
+Two groups:
+
+* **Engine-side, no UT2004 twin:** `GUI` 148, `UWindow` 78, `UDebugMenu` 38,
+  `AmbientCreatures` 18, `UPreview` 4 — **286 classes** (1,747 functions, 83
+  native functions, 16 states, 1,757 properties). UT2004 ships `GUI2K4`, not
+  `GUI`, and has no `UWindow`/`UDebugMenu`/`UPreview`/`AmbientCreatures` package.
+* **Fork packages:** `StargateContent` 567, `StargateGame` 306, `Sharpeffects`
+  158, `StargateVehicles` 142, `StargateMenus` 98, `Stargateeffects` 77 —
+  **1,348 classes** (4,405 functions, 21 native functions, 431 states, 4,591
+  properties).
+
+`stock_decl_diff.csv` has no row for any of these classes: the 4.8x table can
+compare only **685 of 2,319 classes (29.5%)**, and its 204 `no-stock` rows are a
+different bucket — classes inside a shared package whose name has no stock class.
+For the eleven packages there is no stock declaration to diff; the 2005
+`ScriptText` and the shipped bytecode are the only oracle. The engine-lineage
+second tree (126/0) would only help the seven shared packages and cannot give
+these eleven a stock twin.
+
+The counts are sums of `inventory/classes.csv`'s `functions`,
+`native_functions`, `states` and `properties` by `package`; the shared set is the
+`packages_shared` row of `inventory/stock_decl_summary.csv`.
+
 ## Not measured
 
 * What any of these classes do. The bodies are the script decompilation (`$WORK/UnrealScript`), which by
