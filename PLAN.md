@@ -20632,6 +20632,30 @@ sequence.
   member of a co-pair), the 9 that share no bit (their carriers' clauses differ on every bit), and the switch reader's
   108 unseen blocks.
 
+### Execution notes (2026-11-29b, the header run's residue is 357 rows, not 113, and the difference has a size)
+
+- **Task.** The previous note's next instrument was a diff of the 20 residue classes' texts against their payloads'
+  first token. It is done as a rule instead of a diff: the pair names the body's first statement, so the text can be
+  asked for the same position.
+- **The rule.** Skip the `{`, blank lines, `//` and `/* */` comments and `local` declarations; take the first
+  character left (a declaration with no body names its `;`, an empty body names its `}`). Learned from the rows that
+  already agreed -- `w2` never lands on a comment, a blank line or a `local` -- and it reproduces the payload to the
+  character and the line on **11,224 of 11,581** declared rows.
+- **The finding.** The other **357 rows** in **85 classes** carry a delta: `d_char` up to **96,153** characters and
+  `d_line` up to **3,503** lines. **27** classes hold one constant offset (a head difference -- 10 characters in
+  `Engine.StatsQuery`, 146 characters and 8 lines in `StargateContent.BotScarab`); **58** change it between
+  declarations (**259** change points). The 113 rows the line word catches are the subset whose character delta is
+  not a whole number of lines, so the page's "20 classes" under-reported the population by a factor of four.
+- **`BotScarab.DoBury` is explained, not missing.** Its pair is (7, 89) with a 19-byte script, and its class's head
+  is 8 lines / 146 characters shorter in the shipped text than in the compiled source: the declaration sat in the
+  part of the head the text lost, which is the same fact as its class's constant delta.
+- **What would settle the direction** (which side moved) is in `docs/UNKNOWNS.md` U46: a second shipped build of
+  the same package, or a class whose text and payload both survive twice.
+- Files: `tools/header-run.py` (the anchor rule, `anchored`/`body_off`/`body_line`/`d_char`/`d_line`, three block
+  rows, four `--check` invariants), `inventory/header_run.csv`, `docs/BYTECODE.md` (regenerated block and the
+  residue bullet), this note. Not in this PR: the direction question, and the 58 multi-declaration rows' deltas,
+  which are candidates until the right declaration is picked per row.
+
 ### Execution notes (2026-11-29, the header run is on every Function export: the operator front and the ignores list)
 
 - **The 112 operator payloads decode, and the run is on all 12,472 exports.** They are the operator declarations, and

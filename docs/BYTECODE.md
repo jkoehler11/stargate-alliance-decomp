@@ -1846,13 +1846,18 @@ build's packages are version **130**, so the gate fires and every `Function` pay
   lines early on three quarters of the corpus -- the reading this page carried before, which this measurement
   corrects. The 11 or 12 bytes in front of the text are a NUL run and a compact value whose width varies; none of
   them is a line the compiler counted, so the "two lines and ~95 bytes" this page used to blame were never there.
-* **The 113 rows that still disagree are a text difference, not a counted one.** They sit in **20 classes** -- 93
-  with the text ahead of the compiler's line, 20 behind -- and on **all 113** the character offset does not land in
-  the found declaration's own line either (`w2_in_line` 0), so the shipped text and the source that was compiled
-  differ *before* those functions rather than in how lines are counted. The largest shares are `GUI.moTextOption`
-  (24 rows), `AmbientCreatures.TransientAmbientCreature` (14), `StargateContent.BotScarab` (11) and
-  `Engine.PlayerStatCache` (9); the full list is the artifact's rows with a non-zero `shift`, and what those twenty
-  texts have in common is the next read.
+* **The pair names the body's first statement, and the text is a different revision wherever it does not.** Skip
+  the `{`, the blank lines, the `//` and `/* */` comments and the `local` declarations and the first character left
+  is the one the pair names (a declaration with no body names its `;`). That rule reproduces the payload to the
+  character *and* the line on **11,224 of the 11,581** declared rows, which is what makes the other **357 rows in 85
+  classes** a measurement rather than a parse: `d_char`/`d_line` record how far the shipped text sits from the
+  compiled source before each function. In **27** of those classes the offset is one constant for every function --
+  the class head differs, by 10 characters in `Engine.StatsQuery`, 146 and 8 lines in `StargateContent.BotScarab`,
+  96,153 characters and 3,503 lines in `Engine.PlayerController`, whose shipped text is a shorter revision rather
+  than a trimmed head. The other **58** classes change it between declarations (**259** change points), so the
+  difference is inside the class as well. The line word alone sees **113 of the 357**, in 20 classes: those are the
+  rows where the character delta is not a whole number of lines. The delta is a candidate on the 58 rows that name
+  their function in more than one declaration, because the nearest-line choice may have picked the other one.
 * **`w3` is the script's size in memory** (`--sizefield`'s field, 11,687 of 11,687): this artifact re-derives it
   from a second path as a control -- equal to the stored script on 2,141 rows and never smaller.
 * The population: **12,360** payloads carry the run (11,687 scripted + 673 scriptless). The 112 operator
@@ -1874,6 +1879,9 @@ build's packages are version **130**, so the gate fires and every `Function` pay
 | `w3` >= the stored script | **12472 of 12472**; equal on 2141, larger wherever the script carries a compact index operand (`w3` is the in-memory size `--sizefield` measures) |
 | `w1`/`w2` are a (line, offset) pair | the line `w2` falls on is `w1` on **11564** of 11677, within two lines on **11615**; 93 above and 20 below |
 | the count starts at the text start | **481** rows in **52** classes carry a blank line the token strip swallows, and the restored count is exact on **407** of them |
+| the pair names the body's first statement | the rule below reproduces it to the character and the line (`d_char` and `d_line` both 0) on **11224** of **11581** declared rows |
+| the rows it cannot place | **357** rows in **85** classes carry a delta: up to **96153** characters and **3503** lines. **27** of those classes hold one constant offset (the class head differs), **58** change it between declarations (**259** change points) |
+| the line word alone under-reports it | `shift` is non-zero on **113** rows in **20** classes only, because a character delta that spans whole lines leaves the line word equal |
 | declaration found in the shipped text | **11686** of 11687 scripted rows (11484 strict, 80 `delegate`, 17 with the modifiers the pattern hides, 105 an `ignores` entry, 1 by none); 1911 name it more than once |
 | the `ignores` rows are the compiler's stub list | **105** `Function` exports answer to an `ignores ...;` entry, and on **105** of them the run's line word is the line of the **name inside that list** |
 | the operator payloads' front | **112** of 112 operator payloads decode the same six-value front; the sixth value names an operator symbol (`front5`) on **112** and the export's own name on 0 |
