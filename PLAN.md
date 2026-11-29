@@ -20301,6 +20301,14 @@ sequence.
       `tools/text-branches.py`. Artifacts: `inventory/jump_branches.csv`, `inventory/text_branches.csv`,
       `inventory/text_branch_functions.csv`.
 - [~] 3.7 **The `Function` payload's header run is measured, word by word**: `tools/header-run.py`
+  **2026-11-29 (later):** the residue was two reader defects and is now **19 rows in 17 classes**. The class text
+  starts at the `TextBuffer` export's length field (`<9 zero bytes><compact index length><text><NUL>`, exact on
+  2,319/2,319 exports; the token search it replaced mis-started **51** classes) and `anchor()` now skips `#`
+  preprocessor lines like comments and `local`s (58 rows in 22 classes had measured a directive preamble). Exact on
+  **11,668 of 11,687** rows, the line word exact on all 11,687, `const_chars` 0, and `--residue` writes
+  `inventory/header_run_residue.csv` -- one row per change point with the declaration it follows and the text spans
+  on either side. The 19 remaining spans hold text the compiler parsed but did not compile; the biggest is
+  `StargateHUD.PlayMovieDirectFS` at 574 characters / 33 lines, a truncated tail.
   (`inventory/header_run.csv`, `make header-run`) reads the 16 bytes between `FriendlyName` and the script over all
   12,472 `Function` exports. `UStruct::Serialize`'s `Ar.Ver() >= 0x77` gate is live at version 130, so the run is
   four dwords: the gated field (zero on **12,360 of 12,360**), a **(line, character offset)** pair that points at the

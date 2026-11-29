@@ -1824,6 +1824,21 @@ statement-head rule as they did without it.
 
 ## The run between `FriendlyName` and the script: four words, measured (2026-11-28)
 
+**Corrected 2026-11-29: the text start is a field, and a `#` line is not a statement.** Two readings under the
+bullets below moved **250 of the 269 residue rows** into exact agreement, and both were the reader, not the shipped
+text. (1) The class text begins where the `TextBuffer` export's own length field says it does -- `<9 zero
+bytes><compact index length><text><NUL>`, accounting for the whole export on **2,319 of 2,319** `ScriptText` exports
+-- and the token search this page described started **51 classes' texts in the wrong place** (inside a `/* ... */`
+banner on 38, after blank lines or a leading space or tab on 10, after a `#ifdefPC`/`#exec` prologue on 2, after
+`Class BotScarab`'s capitalised keyword on 1); a class that loses characters at its head reads one constant
+`d_char` on every row, which is the whole `head` population this page called a different revision. (2) A body that
+opens with `#ifndefPS2`/`#ifdefPS2` put the anchor on the `#` while `w2` named the first statement past the
+directive, so those rows measured the directive preamble: **58 rows in 22 classes**. With both, the pair is exact on
+**11,668 of 11,687** rows, the line word agrees with the character word on **all 11,687**, and the residue is **19
+rows in 17 classes** -- listed per change point in `inventory/header_run_residue.csv` (`--residue`, dump-free) with
+the declaration each step follows and the text span on either side. The bullets below keep the reasoning that
+produced the earlier numbers; the table under them is regenerated from the artifact.
+
 `--start` fixed where the script begins (16 bytes past `FriendlyName`) without saying what those 16 bytes hold.
 `UStruct::Serialize` (`0x000392b0`) says what: after `Super`, `Children` and `FriendlyName` (the archive's `+0x1c`
 name method) it writes a dword behind the **`Ar.Ver() >= 0x77` gate**, two more dwords, and the script -- and the
@@ -1900,16 +1915,17 @@ build's packages are version **130**, so the gate fires and every `Function` pay
 | `Function` payloads carrying the run | **12472** of 12472 exports (11687 scripted, 673 scriptless; the 112 operator declarations carry it too, read without the name test) |
 | `w0` == 0 | **12472 of 12472** -- the dword behind `Ar.Ver() >= 0x77`, live at version 130 and always zero |
 | `w3` >= the stored script | **12472 of 12472**; equal on 2141, larger wherever the script carries a compact index operand (`w3` is the in-memory size `--sizefield` measures) |
-| `w1`/`w2` are a (line, offset) pair | the line `w2` falls on is `w1` on **11564** of 11677, within two lines on **11615**; 93 above and 20 below |
-| the count starts at the text start | **481** rows in **52** classes carry a blank line the token strip swallows, and the restored count is exact on **407** of them |
-| the pair names a position the text spells | a declaration's is its body's first statement (`anchor`), an `ignores` entry's is the character after the name; both are exact (`d_char` and `d_line` 0) on **11417** of **11686** anchored rows |
-| how many positions the text offers | **11686** of 11687 rows place the declaration, **10657** of them at more than one position; the pair picks the one it names (nearest line, then nearest character) |
+| `w1`/`w2` are a (line, offset) pair | the line `w2` falls on is `w1` on **11687** of 11687, within two lines on **11687**; 0 above and 0 below |
+| the count starts at the text start | the text begins where the `TextBuffer` export's length field says it does, so **406** rows in **41** classes open with a blank line, and the count is exact on **406** of them |
+| the pair names a position the text spells | a declaration's is its body's first statement (`anchor`), an `ignores` entry's is the character after the name; both are exact (`d_char` and `d_line` 0) on **11668** of **11687** anchored rows |
+| how many positions the text offers | **11687** of 11687 rows place the declaration, **10658** of them at more than one position; the pair picks the one it names (nearest line, then nearest character) |
 | the `ignores` rows are the compiler's stub list | **193** `Function` exports answer to an `ignores ...;` entry, and on **193** of them the run points at the character **after** the name in that list |
-| the rows it cannot place | **269** rows in **72** classes carry a delta: up to **585** characters and **34** lines, and **70** of the rows are within four characters |
-| what the pair confirms | over **1201** classes and 11686 samples, **4056310** characters of the class text sit between two exact samples, 78431 at a constant offset and 103383 across a change point |
-| the residue by class shape | **1129** classes are `clean`, **27** `head` (one constant delta: the text reproduces after the head), **3** `tail` (only the last sample is off) and **42** `interior` (the delta comes and goes) |
-| the line word alone under-reports it | `shift` is non-zero on **113** rows in **20** classes only, because a character delta that spans whole lines leaves the line word equal |
-| the declaration the pair picked | **11686** of 11687 scripted rows: 11400 strict, 80 `delegate`, 13 with the modifiers the pattern hides, 193 an `ignores` entry, 1 by none |
+| the rows it cannot place | **19** rows in **17** classes carry a delta: up to **574** characters and **33** lines, and **0** of the rows are within four characters |
+| what the pair confirms | over **1201** classes and 11687 samples, **4218929** characters of the class text sit between two exact samples, 0 at a constant offset and 19569 across a change point |
+| the residue by class shape | **1184** classes are `clean`, **0** `head` (one constant delta: the text reproduces after the head), **3** `tail` (only the last sample is off) and **14** `interior` (the delta comes and goes) |
+| where the delta moves | **33** rows in **17** classes (`inventory/header_run_residue.csv`): **4** off from the class's first sample and **29** change points, each with the declaration it moves after and the text span on either side; the largest is **574** characters (`StargateHUD.PlayMovieDirectFS`), and **24** of the rows move by four lines or less |
+| the two words agree | `w2` falls on `w1`'s line on **every** row (11687 of 11687) once the text starts where the export says it does: the head this reader used to cut was the only thing that separated them |
+| the declaration the pair picked | **11687** of 11687 scripted rows: 11401 strict, 80 `delegate`, 13 with the modifiers the pattern hides, 193 an `ignores` entry, 0 by none |
 | the operator payloads' front | **112** of 112 operator payloads decode the same six-value front; the sixth value names an operator symbol (`front5`) on **112** and the export's own name on 0 |
 <!-- /generated:header-run -->
 

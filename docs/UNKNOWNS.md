@@ -7094,6 +7094,26 @@ its own page quotes it as.
 
 ## U46. The shipped `ScriptText` is not the source the compiler read, and the header run measures by how much
 
+**Revised 2026-11-29: the text is the source the compiler read, over all but 19 rows.** Two reader defects, not a
+revision of the sources, produced almost the whole of the residue below. The class text starts where the
+`TextBuffer` export's length field says it does (`<9 zero bytes><compact index length><text><NUL>`, exact on 2,319
+of 2,319 `ScriptText` exports), and the token search that stood in for it began **51 classes' texts** inside a
+`/* ... */` banner (38), after blank lines or a leading space or tab (10), after a `#ifdefPC`/`#exec` prologue (2)
+or after `Class BotScarab` (1) -- a head loss reads as one constant delta on every row of a class, which is the
+`head` shape; and a body opening on `#ifndefPS2`/`#ifdefPS2` put the anchor on the `#` where the compiler's word
+named the first statement past it (**58 rows in 22 classes**). Corrected: the pair reproduces the payload to the
+character and the line on **11,668 of 11,687** anchored rows, the line word is exact on **11,687 of 11,687**, the
+profile's `const_chars` is **0**, and the residue is **19 rows in 17 classes** (`inventory/header_run_residue.csv`,
+one row per change point). The 19 are one declaration's span each, and the compiled code holds no statement the
+text does not spell: `STAFFWEAPON.PlaySelect` and `HaakenMK1Weapon.PlaySelect` compile to a single
+`Super.PlaySelect()` call (7-byte scripts) against texts carrying an `#ifdefPS2` precache block, and
+`StargateWeapon.TweenWeaponAnim` to one `return TweenAnim(...)`. So what differs is text the compiler read but did
+not compile as code, inside spans that hold a commented-out declaration (342 characters) and an `#ifdefPS2` block
+(340) around a 295-character step -- neither block is the whole step. The largest remaining row is
+`StargateHUD.PlayMovieDirectFS`, **574 characters / 33 lines**, whose text ends at a comment banner after that
+function rather than at a statement: a truncated tail, with `GateEventHorizon` and `SemektetAttachment` the other
+two. Both routes to the direction question below now apply to 19 spans instead of 269.
+
 **Observed (2026-11-29).** A `Function` payload's `w1`/`w2` pair names a position in the class text: a declaration's
 body's first statement, or -- for the stub the compiler writes per `ignores` entry -- the character after the name.
 The rule that finds it from the shipped `ScriptText` reproduces the pair to the character and the line on **11,417 of
