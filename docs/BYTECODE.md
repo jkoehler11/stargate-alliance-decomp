@@ -1869,12 +1869,14 @@ build's packages are version **130**, so the gate fires and every `Function` pay
 <!-- generated:header-run -->
 | measure | answer |
 |---|---|
-| `Function` payloads carrying the run | **12360** of 12472 exports (11687 scripted, 673 scriptless; the 112 operator declarations write their three names in front of the header, which is why `locate()` refuses them) |
-| `w0` == 0 | **12360 of 12360** -- the dword behind `Ar.Ver() >= 0x77`, live at version 130 and always zero |
-| `w3` >= the stored script | **12360 of 12360**; equal on 2141, larger wherever the script carries a compact index operand (`w3` is the in-memory size `--sizefield` measures) |
-| `w1`/`w2` are a (line, offset) pair | the line `w2` falls on is `w1` on **11459** of 11572, within two lines on **11510**; 93 above and 20 below |
-| the count starts at the text start | **481** rows in **52** classes carry a blank line the token strip swallows, and the restored count is exact on **405** of them |
-| declaration found in the shipped text | **11581** of 11687 scripted rows (11484 strict, 80 `delegate`, 17 with the modifiers the pattern hides, 106 by none); 1816 name it more than once |
+| `Function` payloads carrying the run | **12472** of 12472 exports (11687 scripted, 673 scriptless; the 112 operator declarations carry it too, read without the name test) |
+| `w0` == 0 | **12472 of 12472** -- the dword behind `Ar.Ver() >= 0x77`, live at version 130 and always zero |
+| `w3` >= the stored script | **12472 of 12472**; equal on 2141, larger wherever the script carries a compact index operand (`w3` is the in-memory size `--sizefield` measures) |
+| `w1`/`w2` are a (line, offset) pair | the line `w2` falls on is `w1` on **11564** of 11677, within two lines on **11615**; 93 above and 20 below |
+| the count starts at the text start | **481** rows in **52** classes carry a blank line the token strip swallows, and the restored count is exact on **407** of them |
+| declaration found in the shipped text | **11686** of 11687 scripted rows (11484 strict, 80 `delegate`, 17 with the modifiers the pattern hides, 105 an `ignores` entry, 1 by none); 1911 name it more than once |
+| the `ignores` rows are the compiler's stub list | **105** `Function` exports answer to an `ignores ...;` entry, and on **105** of them the run's line word is the line of the **name inside that list** |
+| the operator payloads' front | **112** of 112 operator payloads decode the same six-value front; the sixth value names an operator symbol (`front5`) on **112** and the export's own name on 0 |
 <!-- /generated:header-run -->
 
 ## Not measured
