@@ -80,6 +80,7 @@ help:
 	@echo "  sgs-write     rebuild a checkpoint package and add its [Saved Games] row (needs the dump)"
 	@echo "  fork-surface  list every class the fork inserts onto a stock UE2.5 base (PLAN 4.8)"
 	@echo "  stock-decl-diff  diff the fork against stock UE2.5 script text (PLAN 4.8x)"
+	@echo "  stock-decl-gui  the 126-primary GUI table (PLAN 4.8x)"
 	@echo "  tweak-census  census System/tweak: sections, key reach, inheritance, defaults (PLAN 2.5x)"
 	@echo "  class-config-name  the class record's ConfigName against the declared config(...) (PLAN 2.5z)"
 	@echo "  tweak-loader  which file each section's class name composes to, per the reader (PLAN 2.5y)"
@@ -952,6 +953,10 @@ stock-decl-diff:
 	@$(PYTHON) tools/stock-decl-diff.py --dump "$(SYSTEM_DIR)" \
 		--stock 3374="$(STOCK_3374)" --stock 3339="$(STOCK_3339)" \
 		--stock 126="$(STOCK_126)" -o inventory
+
+.PHONY: stock-decl-gui
+stock-decl-gui:
+	@$(PYTHON) tools/stock-decl-gui.py --dump "$(SYSTEM_DIR)" --stock 126="$(STOCK_126)" -o inventory
 
 # The tuning corpus: 137 INIs under System/tweak whose sections are class paths (PLAN 2.5x,
 # docs/systems/TUNING.md). Reads the packages for the decoded defaults, so it needs the dump; `--check`

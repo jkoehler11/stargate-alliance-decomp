@@ -1,0 +1,8 @@
+metric,value,detail
+package,GUI,
+classes_ours,148,
+classes_compared,148,
+verdict_same,38,
+verdict_fork,33,
+verdict_no-stock,77,
+name_rows,716,

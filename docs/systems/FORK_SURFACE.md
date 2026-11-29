@@ -185,7 +185,9 @@ three trees (685 classes). The other **eleven packages have no 3374 row at all**
 
 The 126/0 lineage gives `GUI` a partial twin — 71 of its 148 classes (38 same,
 33 fork; 77 no-stock), so 71 of these 1,634 have a stock declaration in the older
-lineage and **1,563** have no stock twin of any lineage checked so far.
+lineage and **1,563** have no stock twin of any lineage checked so far. The rows
+are in `inventory/stock_decl_gui.csv` (148 rows; `stock_decl_gui_names.csv`
+holds the 716 declarations); `make stock-decl-gui` regenerates them.
 
 Two groups:
 
