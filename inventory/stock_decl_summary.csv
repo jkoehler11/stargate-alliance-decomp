@@ -2,28 +2,29 @@ metric,value,detail
 packages_shared,7,"Core,Editor,Engine,Fire,GamePlay,IpDrv,UnrealEd"
 classes_ours,2319,all 18 packages
 classes_compared,685,in the shared packages
-verdict_same,376,
-verdict_fork,105,
-verdict_drift,0,
-verdict_no-stock,204,
+verdict_same,387,
+verdict_fork,39,
+verdict_drift,125,
+verdict_no-stock,134,
 verdict_no-text,0,
-fork_const_added,44,declarations on fork rows
-fork_const_removed,3,declarations on fork rows
-fork_enum_added,15,declarations on fork rows
-fork_enum_removed,1,declarations on fork rows
-fork_function_added,377,declarations on fork rows
-fork_function_removed,113,declarations on fork rows
-fork_native_function_added,43,declarations on fork rows
-fork_native_function_removed,28,declarations on fork rows
-fork_state_added,9,declarations on fork rows
-fork_state_removed,3,declarations on fork rows
-fork_struct_added,17,declarations on fork rows
-fork_struct_removed,2,declarations on fork rows
-fork_var_added,556,declarations on fork rows
-fork_var_removed,173,declarations on fork rows
-fork_rows_with_a_difference,105,
-drift_rows,0,stock 3339 vs 3374 disagree
-name_rows,1388,
+fork_const_added,0,declarations on fork rows
+fork_const_removed,0,declarations on fork rows
+fork_enum_added,1,declarations on fork rows
+fork_enum_removed,0,declarations on fork rows
+fork_function_added,38,declarations on fork rows
+fork_function_removed,7,declarations on fork rows
+fork_native_function_added,1,declarations on fork rows
+fork_native_function_removed,0,declarations on fork rows
+fork_state_added,0,declarations on fork rows
+fork_state_removed,0,declarations on fork rows
+fork_struct_added,0,declarations on fork rows
+fork_struct_removed,1,declarations on fork rows
+fork_var_added,68,declarations on fork rows
+fork_var_removed,9,declarations on fork rows
+fork_rows_with_a_difference,39,
+drift_rows,125,stock trees disagree
+secondary_rows,70,compared against a non-primary stock
+name_rows,125,
 census_3374_parsed,2510,
 census_3374_text_index_at_10,2228,
 census_3374_text_index_at_11,281,
@@ -32,5 +33,7 @@ census_3339_parsed,2565,
 census_3339_text_index_at_10,2269,
 census_3339_text_index_at_11,281,
 census_3339_text_index_at_9,15,
+census_126_parsed,606,
+census_126_text_index_at_9,606,
 census_dump_parsed,2319,
 census_dump_text_index_at_9,2319,

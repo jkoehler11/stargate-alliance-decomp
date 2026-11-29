@@ -93,93 +93,79 @@ Measured while writing `docs/systems/UI.md`: `SGListBox` and its seven subclasse
 `StargateMenus` has exactly one class whose name starts with `SG`. The fork therefore added classes to
 stock-named packages, which makes the 503 insertion points a **lower bound** rather than a count, and rules
 out both "package starts with `Stargate`" and "class starts with `SG`" as ways to separate stock from fork.
-The stock table this needed is measured below: of the 685 classes in the seven packages both trees ship,
-**204 have no stock class at all**.
+The stock table this needed is measured below: of the 685 classes in the seven packages the three stock trees share,
+**134 have no stock class in any of them; another 70 have a 126 twin but no 3374 twin**.
 
 ## The stock table, measured
 
 The gap this page ended on was a stock UE2.5 class table. UT2004's packages ship their own `ScriptText`
-(`docs/PACKAGE_SCRIPT_TEXT.md`), so the table can be read from them:
+(`docs/PACKAGE_SCRIPT_TEXT.md`), and the UE2 Runtime 126/0 tree ships it too, so the table can be read from
+them:
 
     python3 tools/stock-decl-diff.py --dump $(SYSTEM_DIR) \
         --stock 3374=$(WORK)/ut2004/patch/System \
-        --stock 3339=$(WORK)/ut2004/server3339/ut-server/System -o inventory
+        --stock 3339=$(WORK)/ut2004/server3339/ut-server/System \
+        --stock 126=$(HOME)/sg1/tools/ue2rt/x/System -o inventory
 
-Seven packages exist under the same name in both trees -- `Core`, `Editor`, `Engine`, `Fire`, `GamePlay`,
-`IpDrv`, `UnrealEd` -- and they hold **685 of the fork's 2,319 classes**. Of those:
+`126` is the older UE2 Runtime 2226 tree; the first stock (3374) is the diff base. Seven packages exist under
+the same name in all three trees -- `Core`, `Editor`, `Engine`, `Fire`, `GamePlay`, `IpDrv`, `UnrealEd` -- and
+they hold **685 of the fork's 2,319 classes**. Of those:
 
 | verdict | classes | meaning |
 |---|---:|---|
-| identical declarations | **376** | the class is stock, unchanged |
-| forked | **105** | at least one declaration differs |
-| no stock class | **204** | the fork added the class to a stock-named package |
+| identical declarations (3374 base) | **329** | the class is stock, unchanged against the 3374 primary |
+| forked (3374 base) | **27** | differs from the 3374 primary; the present stock trees agree |
+| version drift | **125** | the stock trees disagree; the fork relation is unresolved |
+| no stock class | **134** | no class in any of the three trees |
+| secondary 126 row | **70** | no 3374 class; 58 same + 12 fork against 126 |
 
 `inventory/stock_decl_diff.csv` has one row per class (per-kind counts, ours/stock/added/removed);
-`inventory/stock_decl_names.csv` has the **1,388** declarations behind the 105 rows, by name and side;
-`inventory/stock_decl_summary.csv` is the table above with its totals.
+`inventory/stock_decl_names.csv` has the **125** declarations behind the **39 fork rows** (27 primary + 12
+secondary), by name and side; `inventory/stock_decl_summary.csv` has the totals and `secondary_rows=70`.
 
-| kind | added | removed | classes touched |
-|---|---:|---:|---:|
-| `var` | 556 | 173 | 71 add / 36 remove |
-| `function` | 377 | 113 | 49 / 29 |
-| `native function` | 43 | 28 | 11 / 9 |
-| `struct` | 17 | 2 | 9 / 2 |
-| `enum` | 15 | 1 | 6 / 1 |
-| `const` | 44 | 3 | 6 / 3 |
-| `state` | 9 | 3 | 4 / 3 |
+| kind | added | removed |
+|---|---:|---:|
+| `var` | 68 | 9 |
+| `function` | 38 | 7 |
+| `native function` | 1 | 0 |
+| `struct` | 0 | 1 |
+| `enum` | 1 | 0 |
+| `const` | 0 | 0 |
+| `state` | 0 | 0 |
+| **total** | **108** | **17** |
 
-Fifty-two of the 105 are pure additions, seventeen pure removals, thirty-six both. By package the fork's
-engine edits are `Engine` 80, `GamePlay` 15, `IpDrv` 5, `UnrealEd` 3, `Core` 1, `Editor` 1. By class the
-largest are `Weapon` (+149/-124), `Pawn` (+136/-20), `PlayerController` (+120/-29) and `Actor` (+90/-15);
-two classes are reparented (`SequEditProps` and `SkelPrefsEditProps` move from `Object` to `MeshObject`).
+Of the 39 fork rows, **27 are primary** (`Engine` 24, `GamePlay` 3) and **12 are secondary 126** (`GamePlay`
+12: eleven `ACTION_*` classes plus `Ambushpoint`). The 125 drift rows are `Engine` 95, `GamePlay` 14, `IpDrv`
+9, `UnrealEd` 4, `Editor` 2, `Core` 1; the 134 no-stock are `Engine` 83, `GamePlay` 49, `UnrealEd` 2. The
+large `Weapon`/`Pawn` differences are in the drift bucket, not clean fork changes; do not cite them as fork
+edits.
 
-**What the drift bucket measured, and why it is empty.** The two stock trees were read so that a declaration
-they disagree about could be called version drift rather than a fork change. They do not disagree at all: the
-657 `TextBuffer` texts they share over nine packages are **byte-identical**, so `drift` is 0 on every row and
-the 3374 patch is a binary update, not a script one. That leaves one honest caveat -- a difference against
-UT2004 is the fork **plus whatever the 2005 engine revision changed**, and these two trees cannot split that.
-The shape of it is visible in the removals: `Weapon`'s 124 lost declarations are not plausible hand edits to a
-subclass, they are UT2004's `Weapon` against a later UE2.5 one. Splitting that needs a second engine lineage
-(the 126/0 runtime's packages), not a second UT2004 build. Until then the additions are the trustworthy half
-of the table.
+**What the drift bucket measured.** The 3339 and 3374 texts are byte-identical, so with only those two trees
+`drift` is 0. The 126/0 lineage differs; adding it moves **125 rows to `drift`** and **70 rows to the
+secondary bucket** (58 same, 12 fork). The **27 primary fork rows** are the clean fork changes; the **125
+drift rows** are stock-lineage disagreements and stay unresolved. The 12 secondary forks are against 126 only,
+not against UT2004. The 126 `GUI` package also gives a partial twin (71 of 148, 38 same / 33 fork; 77
+no-stock), but `GUI` is not in the 3374 primary table.
 
 ## The 126/0 lineage: it ships the text, and it splits the drift
 
-The second lineage the paragraph above asked for is the UE2 Runtime 2226 tree
-(126 / licensee 0). It ships `TextBuffer` text too: the run parses **606
-classes**, all with the text index at **9**. The six packages counted carry 633
-`TextBuffer` exports — Core 7, Engine 266, GUI 123, Gameplay 214, Editor 16,
-Fire 7 — so 27 are not parsed by this run. Adding the tree as a third `--stock`
-to the 3374 primary reclassifies the table:
+The UE2 Runtime 2226 (126/0) ships `TextBuffer` text: the run parses **606 classes**, all with the text index
+at **9**; the six packages counted carry 633 exports (Core 7, Engine 266, GUI 123, Gameplay 214, Editor 16,
+Fire 7), so 27 are not parsed by the run. The package spelling is folded (`Gameplay` -> `GamePlay`); a class
+absent from the 3374 primary but present in 126 is now a **secondary row** compared against 126 instead of
+being dropped as no-text.
 
-| verdict | 3374 + 3339 | + 126 |
-|---|---:|---:|
-| same | 376 | 331 |
-| fork | 105 | 39 |
-| drift | 0 | 111 |
-| no-stock | 204 | 195 |
-| no-text | 0 | 9 |
-| compared | 685 | 676 |
+The 70 secondary rows are 61 `GamePlay` (49 same + 12 fork), 5 `Engine` same, 2 `Core` same, 2 `IpDrv` same.
+The 12 forks are the GamePlay `ACTION_*` classes plus `Ambushpoint`. The 126 `GUI` partial twin is measured with
+a 126-primary run, not this table: 71 of the fork's 148 GUI classes (38 same, 33 fork), 77 no-stock.
 
-The 105 old `fork` rows split **66 to `drift`, 39 stay `fork`**; 45 old `same`
-rows become `drift`. So only **39** of the 105 fork rows are cleanly
-attributable to the fork; the other 66 sit on stock-lineage disagreements and are
-not cleanly attributable. The 111 `drift` rows are the unresolved set, not a
-fork-change count.
-
-The 126 tree also gives `GUI` — a package the 3374 table cannot see at all — a
-**partial twin**: 71 of the fork's 148 `GUI` classes (38 same, 33 fork), with 77
-`no-stock`. The 126 `Gameplay` package is spelled `Gameplay`; the current join is
-case-sensitive, and a scratch case-fold makes **70** of its classes `no-text`
-(compared falls to 615), so the Gameplay half is **not** in the numbers above.
-The committed `stock_decl_*` artifacts remain the 3374-primary table; the 126
-run is a scratch measurement until the Gameplay text gap and the GUI primary are
-settled.
+`make stock-decl-diff` now reads the 126 tree as a third `--stock`; the committed artifacts are this table.
+`stock_decl_summary.csv` carries `secondary_rows=70`.
 
 ## The eleven packages with no 3374 twin
 
-The table above covers the seven packages that exist under the same name in both
-trees (685 classes). The other **eleven packages have no 3374 row at all**:
+The table above covers the seven packages that exist under the same name in all
+three trees (685 classes). The other **eleven packages have no 3374 row at all**:
 **1,634 classes — 70.5% of the fork's 2,319**.
 
 | package | classes | functions | native functions | states | properties |
@@ -230,7 +216,6 @@ The counts are sums of `inventory/classes.csv`'s `functions`,
   policy is not committed.
 * The C++ side of the fork beyond ucpp natives. Only native declarations show up in the class table;
   changes inside stock engine functions are invisible to this measurement and belong to 4.8's native half.
-* A stock table from the fork's own engine lineage. The table measured above is UT2004's, two years older, so
-  a difference is "fork or later engine revision" and only the additions are attributable -- `Weapon`'s 124
-  removals are the shape of that ambiguity. A second lineage (the UE2 Runtime 126/0 packages the compile loop
-  already runs) would split it.
+* The fork's own 2005 engine revision. The 126/0 lineage splits UT2004-versus-2005 drift, but it is not
+  Perception's fork lineage; a difference that is neither stock nor clean fork remains unresolved in the
+  125 drift rows.
