@@ -3244,6 +3244,16 @@ field set is not: what would settle the 545 is the writer that produced the per-
 and the defaults block, and the record's own `+0x4d0` array is now known to be a streamed 9-byte record rather
 than a fixed table. Numbers: `docs/NATIVE_VM.md`, *The record's field widths are compact, and a 12-byte record is
 nine*; `docs/CLASS_DEFAULTS.md`, *The tail's widths are named*.
+**2026-11-28: the 22 bytes are `UState`'s header.** The four fields `UState::Serialize` writes between the script and
+`UClass`'s own fields are `ProbeMask`, `IgnoreMask`, `LabelTableOffset` and `StateFlags` -- the order and width the
+reader for a version-130 package decodes, and the order `tools/state-members.py` read out of the writer's call sites.
+Three of them are the class-level defaults on all 1,156 closing rows (all ones, `0xffff`, zero); `ProbeMask` is a
+property of the family (1,004 of 1,021 rows carry their family's modal value) and its bits index a map that includes
+the inherited functions (2,541 bits land at or beyond the class's own `Function` exports); and the dword after the
+header is `ClassFlags`, whose bits 0, 3, 8, 9, 12, 13 and 14 the class's own declaration names -- `abstract`,
+`transient`, `noexport`, `placeable`/`notplaceable`, `editinlinenew`, `collapsecategories`, `exportstructs`. Numbers:
+`docs/NATIVE_VM.md`, *The 22 bytes are `UState`'s header, and `ClassFlags`'s bits are the declaration's*;
+`inventory/class_record_front_fields.csv`.
 **2026-11-12: the middle is measured -- a record array found by its period, and a tail that is not one
 grammar.** `tools/class-record-middle.py` locates the 9-byte record array by its *period* (a run of >=3 identical
 units whose reference byte varies) on **536 of 2,204** classes -- median 5 units, max 269 -- against **13** in a

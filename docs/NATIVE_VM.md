@@ -1869,19 +1869,21 @@ bytes, so it cannot be a lucky parse:
 | `+0x5c` | `0x370e0`, version > 0x77 | 4 | **0 on every row** |
 | **`Line`**, **`TextPos`** | two `0x37110` | 4 + 4 | **`-1`/`-1` on 1,141**; the 15 that carry a pair (20 of the 1,185 fronts) name the class body's `{` and its 1-based character position |
 | script: `+0x4c` then the walker at `+0xa0` | `0x37110` + vtable `+0xa0` | 4 + n | **length 0 on every row** -- no script in the record |
-| `+0x80` | `0x371d0` (8 bytes) | 8 | 47 distinct, **zero on 411** |
-| `+0x88` | `0x371d0` (8 bytes) | 8 | **eight `0xff` on every row** |
-| `+0x94` | `0x37080` (2 bytes) | 2 | **two `0xff` on every row** |
-| `+0x90` | `0x370e0` | 4 | **0 on every row** |
-| `+0x498` | `0x370e0`, the class flags | 4 | 55 distinct, **every one carrying `0x12`** |
+| **`ProbeMask`** | `0x371d0` (8 bytes), the `UState` field at `+0x80` | 8 | 47 distinct, **zero on 411**; a property of the family (1,004 of 1,021 rows carry their `extends` family's modal value) |
+| **`IgnoreMask`** | `0x371d0` (8 bytes), the `UState` field at `+0x88` | 8 | **eight `0xff` on every row** -- the class-level default |
+| **`LabelTableOffset`** | `0x37080` (2 bytes), the `UState` field at `+0x94` | 2 | **two `0xff` on every row** -- no label table |
+| **`StateFlags`** | `0x370e0`, the `UState` field at `+0x90` | 4 | **0 on every row** |
+| **`ClassFlags`** | `0x370e0`, the class flags at `+0x498` | 4 | 55 distinct, **every one carrying `0x12`**; eight bits named by the class's own declaration |
 | `+0x4a0`..`+0x4ac` | four `0x370e0` | 16 | **sixteen zero bytes on every row** |
 
 **So the front is the writer's fields in the writer's order, and the skeleton's two `0xff` runs are state, not
 markers.** The first run is `Line`/`TextPos` at `-1`, and the rows that carry a value there carry the position the
 parser was at instead (`KRepulsor` 25 and 587, `KarmaParams` 62 and 2,906) -- named against the class's own text
-below, *The front's leading compact is `Children`, and the pair is the parser's `Line`/`TextPos`*. The second run is `+0x88`'s eight `0xff` **and** `+0x94`'s two,
-which the two writers put next to each other; `+0x80`, the eight bytes in front of them, is the only state field with
-real variance (47 values, its commonest a `0x00800000` high dword).
+below, *The front's leading compact is `Children`, and the pair is the parser's `Line`/`TextPos`*. The 22 bytes between them are `UState`'s header, and its three constant fields
+are the class-level defaults -- `IgnoreMask` all ones, `LabelTableOffset` `0xffff`, `StateFlags` zero -- so
+`ProbeMask`, the eight bytes in front of them, is the only state field with content (47 values, its commonest
+`0x80000000000040`, i.e. the bytes `40 00 00 00 00 00 00 80`). Named below, *The 22 bytes are `UState`'s header,
+and `ClassFlags`'s bits are the declaration's*.
 
 **And the fifty-eight bytes the earlier reading assigned to `UStruct` are the five dwords plus the flags word.** The
 sixteen zero bytes at the front's end are `+0x4a0`..`+0x4ac` -- the four dwords `UClass::Serialize` writes after the
@@ -1941,10 +1943,10 @@ controls bound it: the same read one character early names no line (0 of 20), an
 on every row that is not one of the 20. The `-1`/`-1` population is `INDEX_NONE`; 4 of the 20 are also among the 62
 rows that carry a script store.
 
-**What is still unnamed.** `+0x80`'s eight bytes (47 values, its commonest `0x4000000000008000`) and the three fields
-around `+0x88`/`+0x90`/`+0x94` keep their labels, and the 25 short fronts' 1-3 byte residue is the next instrument --
-the artifact now carries it (`residue_len`, `residue_hex`), so the next run reads it out of the CSV instead of
-re-deriving it.
+**What is still unnamed.** The 25 short fronts' 1-3 byte residue, which the artifact now carries (`residue_len`,
+`residue_hex`, and `head_byte` for the byte the anchor's head opens on), and the *meaning* of `ProbeMask`'s bits: 2,541 of them land at or beyond the class's own `Function`
+exports (419 own declarations in all), so the bits index a map that includes the inherited functions and cannot be
+read out of the class's own declarations.
 
 **Control.** The 27 columns the previous run wrote reproduce **byte for byte** on the same packages (0 differences
 over 1,185 rows), so the new columns ride on the old walk rather than replacing it. The `--check` fixture asserts
@@ -1956,6 +1958,44 @@ one character early, a line that is not the brace, and no text at all (which rea
     python3 tools/class-record-front.py --dump $SG1_DUMP/Stargate_SG-1_-_The_Alliance-2005-12-15 --grammar --class Engine.KRepulsor --lines $WORK/scripts-all
 
 Reads the packages and the committed anchor artifact; no boot, no Ghidra round, no value decoded.
+
+### The 22 bytes are `UState`'s header, and `ClassFlags`'s bits are the declaration's
+
+`UState::Serialize` (`0x000394c0`) writes 22 bytes between the script and `UClass`'s own fields, and the reader for
+this package version names all four: `ProbeMask` (8 bytes at `+0x80`), `IgnoreMask` (8 at `+0x88`),
+`LabelTableOffset` (2 at `+0x94`) and `StateFlags` (4 at `+0x90`). UELib's `UState` decodes exactly that order and
+that width for a version-130 package -- both masks are 64-bit because the split comes at 691, and there is no
+`FuncMap` because that field is added at 160 -- and it is the same order `tools/state-members.py` read out of the
+writer's own call sites. Three of the four are the class-level defaults on all 1,156 closing rows: `IgnoreMask` reads
+eight `0xff`, `LabelTableOffset` `0xffff` (no label table) and `StateFlags` zero. So the header is a `UState`
+header, and the only field carrying per-class content is `ProbeMask`.
+
+**`ProbeMask` is a property of the family.** It takes 47 distinct values over the 1,156 rows (zero on 411, then
+`0x80000000000040` on 199, `0x80000000000000` on 130 and `0x80000000000002` on 74), and it repeats inside a family:
+**1,004 of the 1,021 rows whose `extends` is known carry the modal value of their family**, over the 132 families
+with two or more rows -- the 114 `Emitter` subclasses in `Sharpeffects` all read `0x80000000000040`, the 111
+`I3DL2Listener` subclasses zero, the 27 `Scorch` subclasses `0x280000000006000`. Its bits are not indices into the
+class's own declarations: **2,541 of them land at or beyond the number of `Function` exports the class owns** (419
+own declarations in all), so the index space is a function map that includes the inherited functions -- which is why
+the value is stable down a tree. Naming a bit needs that map's order; that is the next instrument on this page.
+
+**`ClassFlags` is the dword after the header, and its bits are the class's own declaration.** Each of its low bits
+separates the classes whose declaration carries the matching keyword from those that do not, and the declaration
+reader strips comments first -- `PSBumpSpecular` carries `// abstract //TODO: abstract all the engine shaders`
+between its modifiers, and reading that comment put it in the wrong population until the reader was fixed:
+`abstract` to bit 0 (**41 of 41**, 0 of the 1,115 that do not declare it), `transient` to bit 3 (9/9, 0), `noexport`
+to bit 8 (24/24, 0), `editinlinenew` to bit 12 (148/148, 23% of the rest), `collapsecategories` to bit 13 (14/14,
+14%), `exportstructs` to bit 14 (2/2, 0), and `placeable` to bit 9 **both ways**: 48 of the 48 that declare it carry
+it, and **0 of the 26** that declare `notplaceable` do. The 354 carriers that declare neither are the bit's other
+population, and only 5 of those inherit the keyword from an ancestor, so `placeable` is not the whole of it.
+`config(...)` is reported and not named -- bit 26 is set on 74% of the 179 that declare it and 17% of the rest, bit 5
+on 80% against 29%, so no single bit separates it -- and `native` separates nothing at all.
+
+    make class-record-front
+    python3 tools/class-record-front.py --fields-report --lines "$WORK/scripts-all"
+    python3 tools/class-record-front.py --dump $SG1_DUMP --grammar --class Engine.KHinge --lines "$WORK/scripts-all"
+
+Reads the packages, the anchor artifact and the class text; no boot, no Ghidra round, no value decoded.
 
 ### The record closes from the prefix's end: front, array, group, and the fault behind the head-less 954
 

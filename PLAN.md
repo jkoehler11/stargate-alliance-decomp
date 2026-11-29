@@ -6956,6 +6956,41 @@ are limited to expected fields (checksum/timestamp) and documented.
   tail's widths are named*) + `docs/UNKNOWNS.md` U17 + `make class-record-fields` + this note. Reads the packages
   and the committed prefix table; no boot, no value decoded.
 
+### Execution notes (2026-11-28g, the 22 bytes are `UState`'s header, and the flags dword is the declaration's)
+
+- **The state header is named, and three of its four fields are constants.** `UState::Serialize` (`0x394c0`) writes
+  8 + 8 + 2 + 4 bytes between the script and `UClass`'s own fields, and UELib's `UState` for a version-130 package
+  decodes exactly that sequence as `ProbeMask` (8, `+0x80`), `IgnoreMask` (8, `+0x88`), `LabelTableOffset` (2,
+  `+0x94`) and `StateFlags` (4, `+0x90`) -- the masks 64-bit because their split is at 691, no `FuncMap` because that
+  field arrives at 160. On the 1,156 closing rows `IgnoreMask` reads eight `0xff`, `LabelTableOffset` `0xffff` and
+  `StateFlags` zero, so the header is a class's default state and `ProbeMask` is its only field with content.
+- **`ProbeMask` is the family's, not the class's.** 47 distinct values (zero on 411, `0x80000000000040` on 199), and
+  **1,004 of the 1,021 rows whose `extends` is known carry the modal value of their family** over the 132 families
+  with two or more rows (the 114 `Emitter` subclasses all read one value); **2,541 set bits land at or beyond the
+  class's own `Function` exports** (419 own declarations in all), so the bits index a function map that includes the
+  inherited functions. That map's order is the next instrument.
+- **The flags dword is `ClassFlags`, and seven of its bits are the declaration's.** With the comment-stripping
+  reader: `abstract` to bit 0 (41 of 41, 0 of the 1,115 that do not declare it), `transient` to 3 (9/9),
+  `noexport` to 8 (24/24), `editinlinenew` to 12 (148/148, 23% of the rest), `collapsecategories` to 13 (14/14,
+  14%), `exportstructs` to 14 (2/2), and `placeable` to 9 both ways (48 of 48 that declare it carry it, 0 of the 26
+  that declare `notplaceable`). `config(...)` moves bits 5 and 26 (80% against 29%, 74% against 17%) and is reported
+  rather than named; `native` separates nothing.
+- Control: the 34 committed columns reproduce **byte for byte** on the same packages (0 cell differences over 1,185
+  rows) and the 7 new ones ride on the same walk; `--check` grew the state-header fixture and the declaration reader
+  (a keyword inside a comment is not a modifier -- the `PSBumpSpecular` case, which the first reading got wrong).
+- Tool (`tools/class-record-front.py`: `probe_mask`, `ignore_mask`, `label_offset`, `state_flags`, `own_functions`,
+  `probe_beyond`, `decl_super`, `declaration_of`, the `ClassFlags` table) +
+  `inventory/class_record_front_fields.csv` (1,185 rows, 41 columns) + `docs/NATIVE_VM.md` (*The 22 bytes are
+  `UState`'s header, and `ClassFlags`'s bits are the declaration's*, plus the field table's five rows and the two
+  paragraphs that called them unnamed) + `docs/UNKNOWNS.md` U17 + `make class-record-front` (its `--fields-report`
+  now takes `--lines`) + this note. Reads the packages, the anchor artifact and the class text; no boot, no Ghidra
+  round, no value decoded.
+- **Not in this PR, and one step further than it was:** the 25 short fronts' residue now carries the byte the
+  anchor's head opens on, and that byte is `02` on 24 of them (`05` on the 98-byte one) while the byte the grammar
+  stops on decodes as a count of 0-20 -- so the residue is either a field these classes carry or an anchor one to
+  three bytes late, and the two are told apart by walking the record's tail from each. The `ProbeMask` bit positions
+  are the page's other open item.
+
 ### Execution notes (2026-11-28f, the front's leading compact is `Children`, and the pair is `Line`/`TextPos`)
 
 - **The compact before the `FriendlyName` is `Children`.** `UStruct::Serialize` (`0x392b0`) writes `+0x3c` in front
