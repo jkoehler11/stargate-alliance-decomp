@@ -8,6 +8,11 @@ between "3,056 bodies are byte-exact" and "a class compiles".
 A Function's payload is not just its script: `uscript-dis.locate` finds the script range inside the header and epilogue, so
 the new bytes are spliced at `start..end` and the rest of the payload is carried through untouched.
 
+The header carries the script's **in-memory size** at `name_end + 12` (`--sizefield`, `inventory/header_run.csv`'s `w3`):
+the script's own length plus the widening of every compact index operand to four bytes. A splice that changes the script's
+length and leaves that dword alone hands the loader a size it will not agree with, so `--size-field auto` (the default)
+rewrites it from the new body, and refuses when the shipped payload's own field does not follow the rule.
+
     python3 tools/l1-change.py --package DUMP/System/X.u --function Foo --body 041d9a020000 -o /tmp/X.u
 
 The result is written, re-read with the project's own reader, and checked: the file parses, the function's script reads back
@@ -16,6 +21,7 @@ needs the ISO and xemu, and is the next experiment.
 """
 
 import argparse
+import csv
 import importlib.util
 import os
 import struct
@@ -49,6 +55,28 @@ def find_function(pkg, cls, name):
         # the new bytes to the *next* export -- which is exactly the kind of off-by-one that reads as a corrupt payload
         return e["index"]
     return None
+
+
+def wide_size(body):
+    """The size the loader sees for `body`: its own length plus each compact index widened to four bytes.
+
+    The rule `--sizefield` measures (`docs/BYTECODE.md`, `inventory/header_run.csv`'s `w3`): the dword at
+    `name_end + 12` equals this, not `len(body)`, on 11,485 of the 11,602 payloads a walk can span. It is the
+    number a length-changing splice has to write back, and the reason a splice that changes a script without
+    touching it is a payload whose header disagrees with its own script.
+    """
+    spans = sd.operand_spans(body, sd.Table())
+    return len(body) + sum(4 - (b - a) for a, b, kind in spans if kind == "index")
+
+
+def read_size_field(payload, name_end):
+    return struct.unpack_from("<I", payload, name_end + 12)[0]
+
+
+def write_size_field(payload, name_end, value):
+    out = bytearray(payload)
+    struct.pack_into("<I", out, name_end + 12, value)
+    return bytes(out)
 
 
 def rebuild_with(pkg, index, blob, append=False):
@@ -186,6 +214,49 @@ def check(_args):
             print("FAIL l1-change: %s resolved to index %r, expected %r" % (fake.name(i), got, want))
             return 1
     print("ok l1-change: export indices are 0-based, three of three resolve to themselves")
+
+    # The size field's rule, held to the two committed artifacts: `header_run.csv`'s `w3` is the dword, and
+    # `uscript_emit.csv` carries the shipped body it describes. No dump: both files are in the tree.
+    emit_csv = os.path.join(ROOT, "inventory", "uscript_emit.csv")
+    run_csv = os.path.join(ROOT, "inventory", "header_run.csv")
+    if not (os.path.exists(emit_csv) and os.path.exists(run_csv)):
+        print("FAIL l1-change: inventory/uscript_emit.csv or inventory/header_run.csv is missing")
+        return 1
+
+    def key(package, cls, fn):
+        return (package.lower(), cls.lower(), fn.lower())
+
+    # A `(package, class, function)` key is not unique -- a state function and the class function of the same name
+    # share it, and a body paired with another row's `w3` reads as a rule failure (it did: 963 rows "disagreed").
+    # Only the keys that name one row on each side are joined, and on those the rule has no residue.
+    bodies, runs = {}, {}
+    with open(emit_csv, newline="") as handle:
+        for row in csv.DictReader(handle):
+            if row["theirs"]:
+                bodies.setdefault(key(row["package"], row["class"], row["function"]), []).append(row["theirs"])
+    with open(run_csv, newline="") as handle:
+        for row in csv.DictReader(handle):
+            if row["w3"]:
+                runs.setdefault(key(row["package"], row["class"], row["function"]), []).append(int(row["w3"]))
+    agree = differ = 0
+    for k, hexbodies in bodies.items():
+        fields = runs.get(k)
+        if len(hexbodies) != 1 or not fields or len(fields) != 1:
+            continue
+        try:
+            predicted = wide_size(bytes.fromhex(hexbodies[0]))
+        except (sd.Refused, IndexError, struct.error):
+            continue
+        if predicted == fields[0]:
+            agree += 1
+        else:
+            differ += 1
+    if agree < 9000 or differ:
+        print("FAIL l1-change: the widening rule agrees with the header on %d of %d singly-named bodies"
+              % (agree, agree + differ))
+        return 1
+    print("ok l1-change: the size-field rule equals inventory/header_run.csv's dword on %d of %d singly-named bodies"
+          % (agree, agree + differ))
     return 0
 
 
@@ -200,7 +271,10 @@ def main():
     # offset, and the game faults on that (CR2=0xfff0007b, kernel idle) while this project's reader accepts the file.
     # Same-length edits boot and play. Refuse the fault by default; `--allow-resize` is for the experiment, not the tool.
     ap.add_argument("--allow-resize", action="store_true",
-                    help="permit a body of a different length (the game faults on this; see docs/L1_READINESS.md)")
+                    help="permit a body of a different length (see docs/L1_READINESS.md for what it still cannot do)")
+    ap.add_argument("--size-field", default="auto", metavar="auto|keep|N",
+                    help="the header dword at name_end+12 (the script's in-memory size): rewrite it from the new "
+                         "body (default), leave it alone, or write N")
     ap.add_argument("--append", action="store_true",
                     help="append the new payload and patch one table entry in place instead of re-laying out the file")
     ap.add_argument("--insert", action="store_true",
@@ -227,9 +301,9 @@ def main():
         return 1
     export = next(e for e in pkg.exports if e["index"] == index)
     payload = pkg.data[export["offset"]:export["offset"] + export["size"]]
-    status, old_script, start, end, _name_end, _front = sd.locate(export, pkg.data)
+    status, old_script, start, end, name_end, _front = sd.locate(export, pkg.data)
     if len(script) != len(old_script) and not args.allow_resize:
-        print("FAIL l1-change: %d bytes -> %d bytes moves payload offsets, which faults the guest "
+        print("FAIL l1-change: %d bytes -> %d bytes changes a payload's size, which the loader compares "
               "(docs/L1_READINESS.md); pad the body to its shipped length, or pass --allow-resize to measure it"
               % (len(old_script), len(script)))
         return 1
@@ -238,6 +312,29 @@ def main():
         return 1
     new_payload = payload[:start] + script + payload[end:]
 
+    # The header's own copy of the script's in-memory size. A length-changing splice leaves it describing the *old*
+    # body, so the payload's header and its script disagree -- which is what every size-changing build on
+    # docs/L1_READINESS.md did, and the first thing the loader can notice.
+    shipped_field = read_size_field(payload, name_end)
+    field_note = ""
+    if args.size_field != "keep":
+        try:
+            predicted_old = wide_size(old_script)
+            predicted_new = wide_size(script)
+        except (sd.Refused, IndexError, struct.error) as exc:
+            print("FAIL l1-change: the script does not walk, so its in-memory size is unknown (%s)" % exc)
+            return 1
+        if args.size_field == "auto":
+            if shipped_field != predicted_old:
+                print("FAIL l1-change: the shipped payload's size field is %d, the widening rule says %d -- this "
+                      "payload does not follow the rule, so the new value is not knowable (pass --size-field N or "
+                      "keep)" % (shipped_field, predicted_old))
+                return 1
+            want = predicted_new
+        else:
+            want = int(args.size_field)
+        new_payload = write_size_field(new_payload, name_end, want)
+        field_note = "; size field %d -> %d" % (shipped_field, want)
     new_file = rebuild_with(pkg, index, new_payload, append="insert" if args.insert else args.append)
     with open(args.out, "wb") as fh:
         fh.write(new_file)
@@ -250,13 +347,19 @@ def main():
     if target is None:
         print("FAIL l1-change: export %d vanished from the rebuilt package" % index)
         return 1
-    status2, got, _s, _e, _ne, _f = sd.locate(target, back.data)
-    print("%s: script %d -> %d bytes (%+d), payload %d -> %d, file %d -> %d"
-          % (args.function, len(old_script), len(script), len(script) - len(old_script),
-             len(payload), target["size"], len(pkg.data), len(new_file)))
+    status2, got, _s, _e, name_end2, _f = sd.locate(target, back.data)
+    label = args.function or pkg.name(export["name"])
+    print("%s: script %d -> %d bytes (%+d), payload %d -> %d, file %d -> %d%s"
+          % (label, len(old_script), len(script), len(script) - len(old_script),
+             len(payload), target["size"], len(pkg.data), len(new_file), field_note))
     if status2 != "ok":
         print("FAIL l1-change: the rebuilt script does not locate (%s)" % status2)
         return 1
+    if args.size_field != "keep":
+        back_field = read_size_field(back.data[target["offset"]:target["offset"] + target["size"]], name_end2)
+        if back_field != want:
+            print("FAIL l1-change: the rebuilt size field reads %d, expected %d" % (back_field, want))
+            return 1
     if got != script:
         print("FAIL l1-change: read back %s, expected %s" % (got.hex(), script.hex()))
         return 1
