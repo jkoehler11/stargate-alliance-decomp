@@ -126,8 +126,8 @@ class,Engine,fell,,0,0,0,0,0,0,0,0,0,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0
 class,Engine,FellLava,,0,0,0,0,0,0,0,0,0,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
 class,Engine,FileLog,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
 class,Engine,FinalBlend,,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
-class,Engine,FluidSurfaceInfo,,2,0,0,0,3,1,8,0,0,8,0,0,0,0,2,3,2,6,0,0,0,2,0,0,0,0,0,0,0,0,0,2,0,0,agree,agree,,
-class,Engine,FluidSurfaceOscillator,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
+class,Engine,FluidSurfaceInfo,,2,0,0,0,3,1,8,0,0,8,0,0,1,1,2,3,2,6,0,0,0,2,0,0,0,0,0,0,0,0,0,2,0,0,agree,agree,,
+class,Engine,FluidSurfaceOscillator,,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
 class,Engine,FlyingPathNode,,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
 class,Engine,Fragment,,2,0,0,0,4,0,11,0,0,11,0,0,0,0,10,4,2,9,0,0,0,2,0,0,0,0,0,0,0,0,0,2,0,0,agree,agree,,
 class,Engine,GameEngine,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
@@ -316,7 +316,7 @@ class,Engine,SpriteEmitter,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 class,Engine,StatGraphics,,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
 class,Engine,StaticMeshActor,,0,0,0,0,0,0,2,0,0,2,0,0,3,1,3,3,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,agree,agree,,
 class,Engine,StationaryWeapons,,0,0,0,0,0,2,3,0,0,3,0,0,0,0,9,9,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,agree,agree,,
-class,Engine,StatsQuery,,0,0,0,0,0,0,0,0,2,2,0,0,0,0,2,8,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
+class,Engine,StatsQuery,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,8,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
 class,Engine,StatsWrite,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
 class,Engine,Stream,,0,0,0,0,0,1,1,0,0,1,0,0,0,0,13,15,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,agree,agree,,
 class,Engine,StreamBase,,0,0,0,0,2,2,16,0,0,16,0,0,0,0,11,15,0,17,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,agree,agree,,
@@ -431,7 +431,7 @@ class,GUI,fntXboxSymbols,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,0
 class,GUI,GameStartInfo,,5,0,0,0,3,4,19,0,6,25,0,0,0,0,8,8,5,15,0,0,5,5,0,0,0,0,0,0,0,0,0,5,0,0,agree,agree,,
 class,GUI,GUI,,1,0,0,0,0,1,7,2,1,10,0,0,0,0,4,5,1,9,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,agree,agree,,
 class,GUI,GUIArrowScrollPanel,,0,0,0,0,0,0,6,0,2,8,0,0,0,0,3,3,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,agree,agree,,
-class,GUI,GUIButton,,0,0,0,0,5,1,6,0,1,7,0,0,0,0,6,6,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,agree,agree,,
+class,GUI,GUIButton,,0,0,0,0,5,1,6,0,0,6,0,0,0,0,6,6,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,agree,agree,,
 class,GUI,GUICheckBoxButton,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
 class,GUI,GUIComboBox,,4,0,0,0,1,0,10,0,1,11,0,0,0,0,26,26,4,7,0,0,0,4,0,0,0,0,0,0,0,0,0,4,0,0,agree,agree,,
 class,GUI,GUIComboButton,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
@@ -467,7 +467,7 @@ class,GUI,GUIScrollBarBase,,0,0,0,0,1,0,1,0,1,2,0,0,0,0,4,4,0,2,0,0,0,0,0,0,0,0,
 class,GUI,GUIScrollingPanel,,0,0,0,0,3,0,4,0,2,6,0,0,0,0,2,3,1,5,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,less,less,,
 class,GUI,GUIScrollText,,9,0,0,0,3,0,20,0,0,20,0,0,0,0,12,13,9,11,0,0,0,9,0,0,0,0,0,0,0,0,0,9,0,0,agree,agree,,
 class,GUI,GUIScrollTextBox,,3,0,0,0,8,0,19,1,0,20,0,0,0,0,8,8,3,17,0,0,0,3,0,0,0,0,0,0,0,0,0,3,0,0,agree,agree,,
-class,GUI,GUISectionBackground,,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
+class,GUI,GUISectionBackground,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
 class,GUI,GUISlider,,2,0,0,0,0,0,4,0,0,4,0,0,0,0,7,7,2,2,0,0,0,2,0,0,0,0,0,0,0,0,0,2,0,0,agree,agree,,
 class,GUI,GUISpinnerButton,,1,0,0,0,0,0,1,0,0,1,0,0,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,agree,agree,,
 class,GUI,GUIStyles,,0,0,0,0,0,0,2,0,1,3,0,0,0,0,3,7,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,agree,agree,,
@@ -482,7 +482,7 @@ class,GUI,GUIVertScrollBar,,4,0,0,0,0,1,6,0,0,6,0,0,0,0,11,11,4,2,0,0,0,4,0,0,0,
 class,GUI,GUIVertScrollButton,,1,0,0,0,0,0,1,0,0,1,0,0,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,agree,agree,,
 class,GUI,GUIVertScrollZone,,0,0,0,0,0,0,1,0,0,1,0,0,0,0,3,3,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,agree,agree,,
 class,GUI,ListObjectPropsCommandlet,,0,0,0,0,0,0,3,0,3,6,0,0,0,0,3,3,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,agree,agree,,
-class,GUI,MenuItemOverlay,,6,0,0,0,4,2,22,0,1,23,0,0,0,0,7,7,5,17,0,0,0,5,0,0,0,1,0,0,0,1,0,5,0,0,more,agree,,
+class,GUI,MenuItemOverlay,,5,0,0,1,4,2,22,0,0,22,0,0,0,0,7,7,5,17,0,0,0,5,0,0,0,0,0,0,0,0,0,5,0,0,agree,agree,,
 class,GUI,moCheckBox,,1,0,0,0,0,0,3,0,0,3,0,0,0,0,7,7,1,2,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,agree,agree,,
 class,GUI,moComboBox,,1,0,0,0,0,0,2,0,0,2,0,0,0,0,5,5,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,agree,agree,,
 class,GUI,moEditBox,,1,0,0,0,0,0,2,0,0,2,0,0,0,0,6,6,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,agree,agree,,
@@ -1033,7 +1033,7 @@ class,StargateContent,Binoculars,,12,0,0,2,13,5,42,0,0,42,0,0,1,1,24,16,12,26,0,
 class,StargateContent,BloodyGrahamCoulder,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
 class,StargateContent,BodySwapTrigger,,2,0,0,0,3,2,28,0,3,31,0,0,0,0,5,5,2,27,0,0,2,2,0,0,0,0,0,0,0,0,0,2,0,0,agree,agree,,
 class,StargateContent,BotGoauld,,1,0,0,0,1,0,13,0,0,13,0,0,0,0,16,11,1,12,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,agree,agree,,
-class,StargateContent,BotScarab,,8,0,0,11,1,1,27,0,0,27,0,0,0,0,11,3,8,17,0,0,0,8,0,0,0,0,0,0,0,0,0,8,0,0,agree,agree,,
+class,StargateContent,BotScarab,,8,0,0,11,1,1,28,0,0,28,0,0,0,0,12,3,8,17,0,0,0,8,0,0,0,0,0,0,0,0,0,8,0,0,agree,agree,,
 class,StargateContent,C4Ammo,,1,0,0,0,0,0,2,0,0,2,0,0,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,agree,agree,,
 class,StargateContent,C4Mission,,3,0,0,0,1,0,14,0,1,15,0,0,2,0,14,6,3,11,1,0,0,3,0,0,0,0,0,0,0,0,0,3,0,0,agree,agree,,
 class,StargateContent,C4Pickup,,0,0,0,0,0,0,2,0,0,2,0,0,0,0,1,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,agree,agree,,
@@ -1767,7 +1767,7 @@ class,StargateGame,SGPlayerInput,,11,0,0,1,3,2,16,0,0,16,0,0,5,2,1,1,11,5,0,0,0,
 class,StargateGame,SGPlayerOrders,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
 class,StargateGame,SGSceneManager,,0,0,0,1,0,0,2,0,0,2,0,0,0,0,2,2,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,agree,agree,,
 class,StargateGame,SGScreenBloom,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
-class,StargateGame,SGScreenBlur,,1,0,0,0,0,1,1,0,1,2,0,0,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,agree,agree,,
+class,StargateGame,SGScreenBlur,,1,0,0,0,0,1,1,0,0,1,0,0,0,0,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,agree,agree,,
 class,StargateGame,SGScreenComboFlash,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
 class,StargateGame,SGScreenDOF,,1,0,0,0,0,0,2,0,0,2,0,0,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,agree,agree,,
 class,StargateGame,SGScreenEmissive,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
@@ -2319,20 +2319,19 @@ class,UnrealEd,SequEditProps,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 class,UnrealEd,SkelPrefsEditProps,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
 class,UnrealEd,UnrealEdEngine,,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,,0,0,0,0,no-branch,,,
 verdict,,less,,239,,,,,,,,,,,,,,,,264,,,,,264,0,26,,1,1,,,0,0,,,,,,18,the `less` population
-verdict,,agree,,2934,,,,,,,,,,,,,,,,2934,,,,,2934,0,0,,0,0,,,0,0,,,,,,915,the `agree` population
-verdict,,more,,812,,,,,,,,,,,,,,,,560,,,,,560,0,0,,252,251,,,1,0,,,,,,34,the `more` population
-top,GUI,MenuItemOverlay,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1,`else` outside every function and every block
+verdict,,agree,,2939,,,,,,,,,,,,,,,,2939,,,,,2939,0,0,,0,0,,,0,0,,,,,,916,the `agree` population
+verdict,,more,,806,,,,,,,,,,,,,,,,555,,,,,555,0,0,,251,251,,,0,0,,,,,,33,the `more` population
 package,AmbientCreatures,,,32,,,,,,,,,141,,,,,,,29,,,,,,,,,,,,,,,,,,,,18,"agree 9, more 1, less 0, no-branch 8"
 package,Core,,,1,,,,,,,,,9,,,,,,,1,,,,,,,,,,,,,,,,,,,,7,"agree 2, more 0, less 0, no-branch 5"
 package,Editor,,,12,,,,,,,,,85,,,,,,,12,,,,,,,,,,,,,,,,,,,,16,"agree 12, more 0, less 0, no-branch 4"
-package,Engine,,,879,,,,,,,,,5059,,,,,,,886,,,,,,,,,,,,,,,,,,,,367,"agree 152, more 1, less 6, no-branch 208"
+package,Engine,,,879,,,,,,,,,5057,,,,,,,886,,,,,,,,,,,,,,,,,,,,367,"agree 152, more 1, less 6, no-branch 208"
 package,Fire,,,0,,,,,,,,,0,,,,,,,0,,,,,,,,,,,,,,,,,,,,7,"agree 0, more 0, less 0, no-branch 7"
-package,GUI,,,215,,,,,,,,,1097,,,,,,,217,,,,,,,,,,,,,,,,,,,,148,"agree 53, more 1, less 3, no-branch 91"
+package,GUI,,,214,,,,,,,,,1094,,,,,,,217,,,,,,,,,,,,,,,,,,,,148,"agree 54, more 0, less 3, no-branch 91"
 package,GamePlay,,,91,,,,,,,,,508,,,,,,,85,,,,,,,,,,,,,,,,,,,,262,"agree 80, more 1, less 0, no-branch 181"
 package,IpDrv,,,39,,,,,,,,,121,,,,,,,39,,,,,,,,,,,,,,,,,,,,14,"agree 8, more 0, less 0, no-branch 6"
 package,Sharpeffects,,,11,,,,,,,,,66,,,,,,,11,,,,,,,,,,,,,,,,,,,,158,"agree 6, more 0, less 0, no-branch 152"
-package,StargateContent,,,535,,,,,,,,,2246,,,,,,,479,,,,,,,,,,,,,,,,,,,,567,"agree 183, more 12, less 0, no-branch 372"
-package,StargateGame,,,1547,,,,,,,,,6474,,,,,,,1437,,,,,,,,,,,,,,,,,,,,306,"agree 187, more 5, less 7, no-branch 107"
+package,StargateContent,,,535,,,,,,,,,2247,,,,,,,479,,,,,,,,,,,,,,,,,,,,567,"agree 183, more 12, less 0, no-branch 372"
+package,StargateGame,,,1547,,,,,,,,,6473,,,,,,,1437,,,,,,,,,,,,,,,,,,,,306,"agree 187, more 5, less 7, no-branch 107"
 package,StargateMenus,,,76,,,,,,,,,309,,,,,,,77,,,,,,,,,,,,,,,,,,,,98,"agree 66, more 0, less 1, no-branch 31"
 package,StargateVehicles,,,219,,,,,,,,,662,,,,,,,154,,,,,,,,,,,,,,,,,,,,142,"agree 54, more 13, less 0, no-branch 75"
 package,Stargateeffects,,,6,,,,,,,,,30,,,,,,,6,,,,,,,,,,,,,,,,,,,,77,"agree 11, more 0, less 0, no-branch 66"
@@ -2344,37 +2343,37 @@ census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,2319,classes whose `ScriptText` wa
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,18,packages with at least one joined class
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,967,"of those, classes the branch census also has"
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,967,classes with a readable class text and a branch in the record (the function-scope verdict)
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,915,classes whose live text spells exactly the `else` arms the bytecode has
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,34,classes whose live text spells more `else` than the bytecode has arms
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,916,classes whose live text spells exactly the `else` arms the bytecode has
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,33,classes whose live text spells more `else` than the bytecode has arms
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,18,classes whose live text spells fewer
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,949,"of those, the ones whose in-body `else` count equals the record's `else` arms"
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,"of those, the text spells more inside its function bodies"
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,18,"of those, the record carries more arms than the in-body text spells"
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1352,classes with readable text and no branch at all in the bytecode
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,classes with branch arms but no readable `ScriptText`
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,3985,"`else` keywords in the live text, i.e. the parts this build compiles"
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,3984,"`else` keywords in the live text, i.e. the parts this build compiles"
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,62,`else` keywords inside a build guard this build does not compile
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,4,"`else` keywords whose block is empty (`else { }`), which has no arm to skip"
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,263,`if` keywords in those parts
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,`while` keywords in those parts
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,11,`for` keywords in those parts
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,274,`if` + `while` + `for` in those parts
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,724,`#if…#endif` parts (a then-segment or an `#else` segment)
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,322,"of those, the parts no enclosing branch of this build compiles"
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,186,class texts carrying at least one guard part
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,726,`#if…#endif` parts (a then-segment or an `#else` segment)
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,324,"of those, the parts no enclosing branch of this build compiles"
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,188,class texts carrying at least one guard part
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,62,dead `else` keywords inside a function body
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,dead `else` keywords outside every function body
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,386,`else` keywords inside comments (the disabled-body signature)
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,387,`else` keywords inside comments (the disabled-body signature)
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,3686,`&&` in the live text
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1568,`||`
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,16711,`if` keywords in the live text
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,16712,`if` keywords in the live text
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,172,`while`
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1295,`for`
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,18178,"`if` + `while` + `for`, the condition terms one `JumpIfNot` each should compile"
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1289,`for`
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,18173,"`if` + `while` + `for`, the condition terms one `JumpIfNot` each should compile"
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,"`#else` preprocessor directives, not branches"
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,11525,`function` declarations in the live text
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,11526,`function` declarations in the live text
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,566,function declarations in the live text of classes with no branch at all
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,13,condition terms in that population
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,10,condition terms in that population
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,68,the largest class-level difference between text `else` and bytecode arms
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,3758,`else` arms in `inventory/jump_branches.csv`
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,13410,straight `if` arms there
@@ -2382,22 +2381,22 @@ census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,11,empty then-arms there
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,jumps inside a condition there
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,290,then-arms that end by leaving their own loop -- a `break` there
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,17469,`JumpIfNot` tokens the branch census reports
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,841,joined classes whose term count equals their `JumpIfNot` count exactly
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,844,joined classes whose term count equals their `JumpIfNot` count exactly
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,424,joined classes whose live text carries no `&&` or `||`
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,413,"of those, the ones whose term count is exact"
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,543,joined classes whose live text carries a `&&` or `||`
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,428,"of those, the ones whose term count is exact -- an operator that added a jump would"
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,431,"of those, the ones whose term count is exact -- an operator that added a jump would"
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,4,`less` classes whose live text declares fewer functions than their record has
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,12,`less` classes that declare exactly as many
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,2,`less` classes that declare more
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,49,`agree` classes that declare fewer functions than their record has -- the control for the above
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,733,`agree` classes that declare exactly as many
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,734,`agree` classes that declare exactly as many
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,133,`agree` classes that declare more
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,distinct function names behind the `less` classes' absent arms
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,9860,declarations the previous rule counted (`simulated`/`static`/`final`/`latent` only)
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,11525,"declarations the grammar has, any modifier"
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,9861,declarations the previous rule counted (`simulated`/`static`/`final`/`latent` only)
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,11526,"declarations the grammar has, any modifier"
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1162,declarations introduced by `event`/`delegate`/`operator` rather than the word `function`
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,11481,declarations read with the parameter list required on the same line -- `#635`'s rule
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,11482,declarations read with the parameter list required on the same line -- `#635`'s rule
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,5,declarations with a modifier after the keyword (`function static`)
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,55,"`state` declarations spelled `State` with a capital (strict shape, not a regex diff)"
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,35,classes carrying one -- lost to a case-sensitive read
@@ -2405,9 +2404,9 @@ census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,252,`else` keywords inside a `stat
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,118,"of those, at the state body's own statement level (label code)"
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,134,"of those, inside a nested brace of that statement level"
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,34,classes carrying at least one such keyword
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1,`else` keywords outside every function and every block
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1,"classes carrying one, named in the table below"
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,`else` keywords outside every function and every block
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,"classes carrying one, named in the table below"
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,554,"`state` declarations with a braced body, read with the one header rule"
 census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,513,"of those, the blocks the local pattern this census replaced could see"
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,22,class texts whose buffer begins inside a `/* ... */` comment
-census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,1,`else` keywords outside every function in those texts -- their leading prose
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,class texts whose buffer begins inside a `/* ... */` comment
+census,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,0,`else` keywords outside every function in those texts -- their leading prose

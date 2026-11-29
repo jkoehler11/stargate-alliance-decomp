@@ -25,9 +25,11 @@ exports):
   is `w1` on **11,564 of 11,677** (99.0%). The count starts at the **text start**, and the `TextBuffer` export says
   where that is: every one of the 2,319 `ScriptText` exports in the 18 packages is `<9 zero bytes><compact index
   length><text><NUL>` with `prefix + length + 1 == size` on all 2,319, so `text_buffer()` reads the start instead of
-  searching for a token. The token search this replaces -- `class `/`//` in the first 4 KiB, walked back over the
-  `\\r\\n` it swallowed -- began the text of 101 classes after their `/* ... */` banner block and of five more after a
-  leading space or tab, and what a class loses at its head reads as a constant `d_char` on every row of that class:
+  searching for a token -- the reader now lives in `ue2pkg` and every consumer of the text uses it. The token search
+  it replaces cut the head of **152 classes**: 101 open on blank lines, 38 on a `/* ... */` banner, 2 on an
+  `#ifdefPC`/`#exec` pair, 6 on a `//` line the search still cut (five because the length field's last byte is `/`,
+  one behind a tab), and 5 on their declaration (four behind whitespace, and `BotScarab`, which spells the keyword
+  `Class` in capitals). What a class loses at its head reads as a constant `d_char` on every row of that class:
   that was the whole `head` population, not a revision of those sources.
 * `w3` is the script's size **in memory**, with every compact index operand widened to four bytes -- the field
   `--sizefield` measures exactly (11,687 of 11,687); this tool prints the same word as a control, not as a new claim.
@@ -74,6 +76,9 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from ue2pkg import Package, read_compact, text_buffer  # noqa: E402
+
 OUT = "header_run.csv"
 PROFILE = "header_run_profile.csv"
 RESIDUE = "header_run_residue.csv"
@@ -182,78 +187,28 @@ def packages(path):
     return [path]
 
 
-def compact_index(raw, off):
-    """`(value, next offset)` for one UE2 compact index: 6 bits, then 7 per byte, bit 7 ends the run.
-
-    `ue2pkg.read_index` tests `b & 0x7f` for the continuation instead of bit 7, which is right for every index the
-    export and import tables hold and wrong for the first multi-byte value this project reads from a payload: the
-    `ScriptText` length. Both codecs agree on a one-byte index, which is why the tables never showed the difference.
-    """
-    b = raw[off]
-    off += 1
-    sign, more, val, shift = b & 0x80, b & 0x40, b & 0x3F, 6
-    while more and shift < 40:
-        b = raw[off]
-        off += 1
-        val |= (b & 0x7F) << shift
-        shift += 7
-        more = b & 0x80
-    return (-val if sign else val), off
-
-
-def text_buffer(raw, where=""):
-    """A `TextBuffer.ScriptText` payload's text, cut by the export's own length field.
-
-    The payload is `<9 zero bytes><compact index length><text><NUL>`, and the three parts account for the export's
-    whole byte range on **2,319 of 2,319** `ScriptText` exports in the 18 `System/*.u` packages -- so the start of
-    the class's text is a field to read, not a token to guess at. The token search this replaces (the first `class `
-    or `//` in 4 KiB, walked back over the blank lines it swallowed) is what made 101 classes' banner blocks and
-    five classes' leading space or tab disappear; every sample in such a class then reads one constant offset late,
-    which the profile reported as a `head` shape.
-
-    A payload whose three parts do not add up refuses by name instead of guessing a start: the rest of the tool's
-    numbers depend on this offset.
-    """
-    if len(raw) < 11:
-        raise SystemExit("header-run: %s: a %d-byte ScriptText is too short for the length field"
-                         % (where or "?", len(raw)))
-    if raw[:9] != b"\x00" * 9:
-        raise SystemExit("header-run: %s: the ScriptText prologue is %r, not nine zero bytes"
-                         % (where or "?", raw[:9]))
-    n, off = compact_index(raw, 9)
-    if off + n != len(raw) or raw[-1:] != b"\x00":
-        raise SystemExit("header-run: %s: the ScriptText length %d from offset %d does not account for the "
-                         "%d-byte export (prefix 9, index %d, text+NUL %d)"
-                         % (where or "?", n, off, len(raw), off - 9, len(raw) - off))
-    return raw[off:off + n - 1].decode("latin1", "replace")
-
-
 def class_texts(pkg):
     """{class name: (its `ScriptText`, the blank lines it begins with)}.
 
-    The text starts where the export's length field says it does, so a class's leading banner comment and its
-    leading blank lines are part of the count the compiler wrote (`blanks` is measured, not restored). The other
-    reader of the same payload in this tree, `tools/pkg-script-text.py`, still locates the text by its first token;
-    its consumers count declarations and comments rather than positions, so the banner is a display difference
-    there -- `docs/PACKAGE_SCRIPT_TEXT.md` names it as the follow-up.
+    The reader is `ue2pkg.text_buffer`, shared with `tools/pkg-script-text.py` and every consumer of the extracted
+    tree: the text starts where the export's own length field says, so a class's leading banner comment and its
+    leading blank lines are part of the count the compiler wrote (`blanks` is measured, not restored).
     """
     out = {}
-    for i, e in enumerate(pkg.exports, 1):
+    for e in pkg.exports:
         if pkg.class_name_of(e) != "Class":
             continue
-        for kid in pkg.exports:
-            if kid["outer"] != i:
-                continue
-            if pkg.class_name_of(kid) != "TextBuffer" or pkg.name(kid["name"]) != "ScriptText":
-                continue
-            raw = pkg.data[kid["offset"]:kid["offset"] + kid["size"]]
-            text = text_buffer(raw, "%s.%s" % (os.path.basename(pkg.path), pkg.name(e["name"])))
-            blanks, probe = 0, 0
-            while text.startswith("\r\n", probe) or text.startswith("\n", probe):
-                probe += 2 if text.startswith("\r\n", probe) else 1
-                blanks += 1
-            out[pkg.name(e["name"])] = (text, blanks)
-            break
+        try:
+            text = pkg.script_text(e)
+        except ValueError as exc:
+            raise SystemExit("header-run: %s" % exc)
+        if text is None:
+            continue
+        blanks, probe = 0, 0
+        while text.startswith("\r\n", probe) or text.startswith("\n", probe):
+            probe += 2 if text.startswith("\r\n", probe) else 1
+            blanks += 1
+        out[pkg.name(e["name"])] = (text, blanks)
     return out
 
 

@@ -83,8 +83,8 @@ StargateGame,BotSG,Roaming,,no,2,3,Begin DoneRoaming DoStrafe,4,0,0,2,Begin,1,14
 StargateGame,BotSG,Stakeout,,no,1,1,Begin,8,1,0,0,,2,156,StakeOut,10,1,ConcentrateFire HuntMellee InvisibleRest RestFormation Roaming Scripting StaggeredAssist Stakeout TacticalMove,10
 StargateGame,BotSG,TacticalMove,,no,2,5,Begin DoMove FinishedStrafe RecoverEnemy TacticalTick,8,1,0,2,DoMove FinishedStrafe,3,266,TacticalMove,10,1,ConcentrateFire HuntMellee InvisibleRest RestFormation Roaming Scripting StaggeredAssist Stakeout TacticalMove,10
 StargateGame,BotSG,Waiting,,yes,0,2,Begin DecideNext,0,0,0,1,DecideNext,3,24,,10,1,ConcentrateFire HuntMellee InvisibleRest RestFormation Roaming Scripting StaggeredAssist Stakeout TacticalMove,10
-StargateContent,BotScarab,Buried,,no,0,2,Begin DecideNext,3,1,0,1,DecideNext,2,41,Buried,1,0,Buried,2
-StargateContent,BotScarab,Mellee,,no,0,3,Begin DoMove DoPickDest,6,4,0,1,Begin,0,163,Buried Mellee Surfaced,1,0,Buried,2
+StargateContent,BotScarab,Buried,,no,0,2,Begin DecideNext,3,1,0,1,DecideNext,2,41,Buried,2,0,Buried,2
+StargateContent,BotScarab,Mellee,,no,0,3,Begin DoMove DoPickDest,6,4,0,1,Begin,0,163,Buried Mellee Surfaced,2,0,Buried,2
 AmbientCreatures,CirclingBirds,Circling,,yes,0,1,Begin,4,0,0,1,Begin,1,64,,0,0,,1
 StargateVehicles,DeathGliderBot,Attacking,,no,0,2,Begin DoMove,5,1,0,2,Begin DoMove,2,75,StallTurn,3,0,Attacking PullUpAttacking Searching,5
 StargateVehicles,DeathGliderBot,PullUpAttacking,,no,1,2,Begin DoMove,3,0,0,1,Begin,1,53,,3,0,Attacking PullUpAttacking Searching,5

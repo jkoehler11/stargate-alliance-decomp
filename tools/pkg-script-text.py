@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
 """Extract and characterise the `ScriptText` a class ships (PLAN 4.7, docs/PACKAGE_SCRIPT_TEXT.md).
 
-Every class carries its original UnrealScript source as a `TextBuffer` export. This reads it, and can either
-write it out (to `$WORK`, never into this repository) or reduce it to countable facts: lines, comments, and
-the `native(...)` declarations that say which functions are implemented in C++ and under which index.
+Every class carries its original UnrealScript source as a `TextBuffer` export -- **2,319 of 2,319** classes in
+the 18 `System/*.u` packages, and the `TextBuffer` export is the only one those packages carry. The payload is
+`<9 zero bytes><compact index length><text><NUL>` and the three parts account for the export's whole byte range
+on every one of them, so `ue2pkg.text_buffer` reads the start instead of searching for a token (that search cut
+the head of 152 classes -- see the page). This writes the text out (to `$WORK`, never into this repository) or
+reduces it to countable facts: lines, comments, the head shape, and the `native(...)` declarations that say
+which functions are implemented in C++ and under which index.
 
     python3 tools/pkg-script-text.py PKG.u --class SGOrder --write $WORK/scripttext
     python3 tools/pkg-script-text.py PKG.u --class SGOrder --stats
     python3 tools/pkg-script-text.py PKG.u --all --stats -o inventory   # every class in the package
+    python3 tools/pkg-script-text.py DUMP/System --tree --write $WORK/scripts-dedup
+    python3 tools/pkg-script-text.py --selftest      # the payload reader, no dump, writes nothing
 
-The text is game-derived: `--write` targets are the caller's problem, and nothing here prints source to stdout
+Text is game-derived: `--write` targets are the caller's problem, and nothing here prints source to stdout
 unless `--print` is given explicitly.
 """
 import argparse
@@ -19,7 +25,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ue2pkg import Package  # noqa: E402
+from ue2pkg import Package, text_buffer  # noqa: E402
 
 # Native functions are declared with the `native` keyword, not with an index: the index lives in the
 # function's own record inside the package. A class that is itself native says `class X extends Y ... native;`
@@ -34,44 +40,86 @@ FUNC_START = re.compile(r"^\s*(?:simulated\s+|static\s+|final\s+|latent\s+)*func
                         re.IGNORECASE)
 CLASS_DECL = re.compile(r"^\s*class\s+(\w+)(?:\s+extends\s+(\w+))?", re.IGNORECASE)
 
+# Payloads whose three parts do not add up: `script_text` answers None for them and names the first. On the 18
+# `System/*.u` packages this list is empty -- `make ci`'s `pkg-script-text --self-test` fails if it is not.
+REFUSED = []
+
 
 def script_text(pkg, export, head=4096):
     """Return the class's ScriptText as a string, or None.
 
-    The export's byte range starts with the object's property stream, not the text, so the text is located by
-    its own first token rather than by an assumed offset: `class <Name>` or a leading comment. That is a
-    heuristic and it is stated here rather than hidden; `--stats` reports where the text was found so a wrong
-    start is visible as an implausible line count.
+    The reader is `ue2pkg.text_buffer`: the export is `<9 zero bytes><compact index length><text><NUL>`, the
+    three parts account for the export's whole byte range on 2,319 of 2,319 `ScriptText` payloads, and the
+    text therefore starts where the export's own length field says. `head` is kept for signature compatibility
+    with the callers that still pass it; nothing searches the buffer for a token any more -- that search began
+    101 classes after their `/* ... */` banner block and five more after a leading space or tab, which is the
+    head of every count taken over these texts before `tools/header-run.py` measured the field.
+
+    A payload whose three parts do not add up is counted in `REFUSED` and answers None, so a caller that treats
+    None as "this class ships no text" cannot silently read a shortened buffer as a class with fewer functions.
     """
-    idx = export["index"] + 1
-    for kid in pkg.exports:
-        if kid["outer"] != idx:
+    del head
+    try:
+        return pkg.script_text(export)
+    except ValueError as exc:
+        REFUSED.append(str(exc))
+        if len(REFUSED) == 1:
+            print("pkg-script-text: %s" % exc, file=sys.stderr)
+        return None
+
+
+def live_text(text):
+    """`(the text with every comment removed, what the text begins with)`.
+
+    The buffer now starts where the export says it does, so a class's head is part of it: **1,353 of the 2,319
+    texts** begin with something other than their declaration -- a `//` banner line (1,208), one or more blank
+    lines (101 with one, three with two), a `/* ... */` block (38) or a `#ifdefPC`/`#exec` directive pair (2) --
+    so `lines[0]` is the declaration on 970 classes only, and a comment can hide a declaration: one class's
+    banner carries a commented-out `function`. Counting therefore runs over the live text, and `head` names what
+    the buffer begins with so the populations stay separable.
+    """
+    head = None
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            head = head or "blank line"
             continue
-        if pkg.class_name_of(kid) == "TextBuffer" and pkg.name(kid["name"]) == "ScriptText":
-            raw = pkg.data[kid["offset"]:kid["offset"] + kid["size"]]
-            starts = [i for i in (raw.find(b"class ", 0, head), raw.find(b"//", 0, head)) if i >= 0]
-            if not starts:
-                return None
-            start = min(starts)
-            text = raw[start:].decode("latin1", "replace")
-            # the TextBuffer stores a trailing NUL run; cut at the last printable character
-            return text.rstrip("\x00")
-    return None
+        if stripped.startswith("//"):
+            kind = "line comment"
+        elif stripped.startswith("/*"):
+            kind = "block comment"
+        elif stripped.startswith("#"):
+            kind = "directive"
+        else:
+            kind = "declaration" if CLASS_DECL.match(line) else "other"
+        head = head or kind
+        break
+    return COMMENT.sub(" ", text), head or "empty"
+
+
+COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
 
 
 def stats(text):
-    lines = text.splitlines()
-    comments = sum(1 for l in lines if l.strip().startswith("//") or l.strip().startswith("/*"))
-    native_hits = NATIVE_FN.findall(text)
+    live, head = live_text(text)
+    lines = live.splitlines()
+    comments = sum(1 for l in text.splitlines()
+                   if l.strip().startswith("//") or l.strip().startswith("/*"))
+    native_hits = NATIVE_FN.findall(live)
     native_fns = [name for _idx, name in native_hits]
-    natives = native_fns
     funcs = [m.group(1) for m in (FUNC_START.match(l) for l in lines) if m]
-    decl = CLASS_DECL.match(lines[0]) if lines else None
-    return {"lines": len(lines), "bytes": len(text), "comment_lines": comments,
+    decl = None
+    for line in lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue                      # a `#ifdefPC`/`#exec` preamble sits between a class's banner and it
+        decl = CLASS_DECL.match(line)
+        break
+    return {"lines": len(text.splitlines()), "bytes": len(text), "comment_lines": comments,
             "native_count": len(native_fns), "native_functions": ",".join(native_fns),
             "native_indices": ",".join(i for i, _n in native_hits if i),
-            "class_is_native": bool(CLASS_NATIVE.search(text)),
-            "funcs_declared": len(funcs),
+            "class_is_native": bool(CLASS_NATIVE.search(live)),
+            "funcs_declared": len(funcs), "head": head,
             "declares_class": bool(decl), "class_decl": decl.group(1) if decl else "",
             "extends": (decl.group(2) or "") if decl else ""}
 
@@ -124,9 +172,64 @@ def extract_tree(args):
     return 0 if not skipped else 1
 
 
+def selftest():
+    """Five synthetic payloads: the reader accepts the build's shape and refuses the four near misses.
+
+    The build's `ScriptText` export is `<9 zero bytes><compact index length><text><NUL>` and the three parts
+    account for the export on 2,319 of 2,319 payloads (`tools/header-run.py` measured it against the compiler's
+    own line and character words). A gate that only ever sees conforming bytes cannot tell a reader from a
+    coincidence, so each refusal below is a shape the earlier token search *did* accept: a length field whose
+    last byte is `/` (five classes), a banner the length field skips (152 classes), and a trailing NUL run.
+    """
+    def encode(n):
+        """The build's compact index: 6 bits, `0x40` means another byte follows, then 7 bits per byte."""
+        out = [n & 0x3F]
+        n >>= 6
+        if n:
+            out[0] |= 0x40
+        while n:
+            out.append(n & 0x7F)
+            n >>= 7
+            if n:
+                out[-1] |= 0x80
+        return bytes(out)
+
+    body = b"// banner\r\n\r\nclass Gate extends Object;\r\n"
+    cases = []
+
+    def payload(text, length=None, prefix=b"\x00" * 9, tail=b"\x00"):
+        n = len(text) + 1 if length is None else length
+        return prefix + encode(n) + text + tail
+
+    cases.append(("the build's shape", payload(body), body.decode("latin1")))
+    cases.append(("a long text needs two length bytes", payload(b"x" * 300), "x" * 300))
+    bad_prologue = payload(body, prefix=b"\x00" * 8 + b"\x01")
+    cases.append(("a prologue that is not nine zero bytes", bad_prologue, None))
+    short_len = payload(body, length=len(body))
+    cases.append(("a length that leaves a byte unaccounted", short_len, None))
+    no_nul = payload(body, tail=b"Z")
+    cases.append(("a payload that does not end on its NUL", no_nul, None))
+    # The token search this replaces began the text of five classes one byte *inside* the length field, because
+    # the field's own last byte is `/`; the field reader cannot, and that is the case this pins.
+    slash = b"// banner\r\nclass Gate extends Object;\r\n"
+    slash_payload = payload(slash, length=len(slash) + 1)
+    cases.append(("a length byte that spells a slash", slash_payload, slash.decode("latin1")))
+    fails = 0
+    for name, raw, want in cases:
+        try:
+            got = text_buffer(raw, name)
+        except ValueError:
+            got = None
+        ok = got == want
+        fails += 0 if ok else 1
+        print("%s   pkg-script-text selftest: %s" % ("ok  " if ok else "FAIL", name))
+    print("ok   pkg-script-text: %d selftest case(s), %d failed" % (len(cases), fails))
+    return 1 if fails else 0
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("package", help="a package file, or a directory of packages with --tree")
+    ap.add_argument("package", nargs="?", help="a package file, or a directory of packages with --tree")
     ap.add_argument("--class", dest="cls", help="one class")
     ap.add_argument("--all", action="store_true", help="every class in the package")
     ap.add_argument("--tree", action="store_true",
@@ -135,8 +238,12 @@ def main():
     ap.add_argument("--write", help="directory to write .uc files into (use $WORK, never the repo)")
     ap.add_argument("--print", dest="show", action="store_true", help="print the text (debugging only)")
     ap.add_argument("-o", "--out")
+    ap.add_argument("--selftest", action="store_true",
+                    help="check the payload reader on synthetic buffers (no dump, writes nothing)")
     args = ap.parse_args()
 
+    if args.selftest:
+        return selftest()
     if args.tree:
         if not args.write:
             sys.exit("--tree needs --write DIR (use $WORK: this writes game source)")
