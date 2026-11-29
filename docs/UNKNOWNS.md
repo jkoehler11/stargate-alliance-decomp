@@ -6859,3 +6859,45 @@ member gap this entry described is closed; what remains on those bodies belongs 
   text is a floor here too, so a compiler-written `Line`/`TextPos` for a function whose body the shipped text has
   lost is the one row family that cannot be checked from the packages alone.
 
+
+## U45. Five artifacts have no generator, and their committed copies no longer reproduce
+
+**Observed.** `docs/ARTIFACTS.md` still lists seven artifacts whose row reads *"no target runs it"*:
+`delegate_value_census.csv`, `emit_receiver_join.csv`, `gap_lib_names.csv`, `uscript_calls.csv`,
+`uscript_decls_residue.csv`, `uscript_signatures.csv` and `xdk_lib_residue.csv`. Two of them
+(`gap_lib_names`, `xdk_lib_residue`) read XDK `.lib` archives that are not in the repo, so they cannot be rebuilt from a
+clone at all. The other five are dump- or tree-side and should be reproducible; none of them is.
+
+**Measured 2026-11-28, against the real dump and the extracted tree.**
+
+* **`uscript_decls.csv` (2,319 rows) predates its own parser.** `tools/uscript-decls.py` writes `file` as the
+  *tree-relative path* and one row per file walked: 4,637 rows over `$WORK/scripts-all` (the two-copy extraction) and
+  2,319 over the per-package tree `$WORK/UnrealScript`, where one row is a `duplicate` (`ACTION_ChangeVehicleStatus`
+  ships in `StargateGame` and `StargateContent`). Rewriting the `file` column as the bare name and sorting the rows --
+  the shape the artifact has -- reproduces its 2,319-row population, and **207 rows still differ, every one in the
+  `class` column's case** (`Action_ConsoleCommand` in the artifact against `ACTION_ConsoleCommand` read from the same
+  file's text), so the artifact is older than the parser's class-name fix. The tool at the commit that last touched the
+  artifact (`ca5939f`) writes the relpath too (4,638 rows), so no committed version of the tool produces it: the tree it
+  was generated from was flat, and that tree is gone.
+* **`uscript_calls.csv` is one operator behind.** A fresh run over `$WORK/scripts-all` reports the artifact's row count
+  exactly (19,142 bodies, 14,428 of 14,442 recorded call targets found, 99.90%) and differs on **496 rows in the `ops`
+  column**, every one of them a `~` the artifact counts and the tool does not (`Left,||;~` against `Left,||`). The
+  recall figure is unaffected, so this is the operator set moving under a stable artifact rather than a scoring change.
+* **`emit_receiver_join.csv` has no input in the repo.** `tools/receiver-join.py` raises
+  `KeyError: 'reason'` on the only residue artifact that is committed (`inventory/uscript_decls_residue.csv`, columns
+  `class,kind,side,name,cause`): the rows it wants are the *emitter's* residue (`reason`, `member`, `receiver`, `why`),
+  which `tools/uscript-emit.py` writes to `$WORK` on every run and which is never committed. So the join is not stale,
+  it is unbuildable from a clone.
+
+**Why it matters.** The ARTIFACTS page's own rule is that an artifact with no target drifts silently, and these are the
+three the front end's prose quotes highest (10,147 signatures, 19,142 call bodies, 687 joined). Nothing in `make ci`
+can see a drift here: each tool's `--check` is a synthetic self-test, so the committed CSV is never compared with what
+the tool would write today.
+
+**What would settle it.** One target per artifact, each stating the tree and the de-duplication rule it assumes
+(`make uscript-decls` over `$(WORK)/UnrealScript`, rows sorted by the bare file name), then a single regeneration that
+also corrects the five doc blocks quoting the numbers; and for the join, either commit the emitter's residue next to the
+artifact or give `receiver-join.py` a `--residue` default that reads the emitter's own run. The first instrument is
+cheap: run each tool at the commit that last touched its artifact (`git log -1 --format=%h -- inventory/<file>`) and at
+`HEAD` over the same tree; where both differ from the artifact the tree layout is the cause, and where only `HEAD`
+differs it is the parser.

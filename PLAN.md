@@ -19497,6 +19497,19 @@ sequence.
   `inventory/uscript_decls_residue.csv` (113 rows: 111 operators, 1 function, 1 const), and regenerated
   `inventory/uscript_calls.csv` / `inventory/uscript_signatures.csv`. `--check` covers the prose header, the
   array-size name, the enum-in-var, the `state()` form and the no-header refusal, each of which the old code fails.
+- **The three stage-2 censuses have no generator, and their committed copies no longer reproduce (2026-11-28).** Every
+  front-end artifact is built by a tool that some other run invoked by hand: `grep -l "no target runs it" docs/ARTIFACTS.md`
+  names seven, and the five that read the dump or the tree are not reproducible from a clone today. `uscript_decls.csv`
+  (2,319 rows) is older than its own parser -- the tool writes `file` as the tree-relative path and one row per file
+  (4,637 over the two-copy tree), and with the bare name and sorted rows its population matches while **207 rows still
+  differ in the `class` column's case**, so the flat tree it was generated from is gone. `uscript_calls.csv` reports the
+  artifact's 19,142 bodies and 99.90% recall exactly but differs on **496 rows' `ops` column**, each a `~` the artifact
+  counts and the tool does not. `emit_receiver_join.csv` is unbuildable: `receiver-join.py` raises `KeyError: 'reason'`
+  on the only committed residue, because the rows it wants are the emitter's, which live in `$WORK` and are never
+  committed. Each tool's `--check` is a synthetic self-test, so none of this is visible to `make ci`. The change this
+  leaves is one target per artifact that states its tree and de-duplication rule, a regeneration that corrects the five
+  doc blocks quoting the numbers, and a committed (or defaulted) emitter residue for the join. Depth: `docs/UNKNOWNS.md`
+  U45.
 
 ### Execution notes (2026-11-22, the extents' tail read past its window, the loop back-edge, and the fragment in a hole the map never entered: 4 rows and 720 bytes)
 
