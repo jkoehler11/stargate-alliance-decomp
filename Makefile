@@ -81,6 +81,7 @@ help:
 	@echo "  fork-surface  list every class the fork inserts onto a stock UE2.5 base (PLAN 4.8)"
 	@echo "  stock-decl-diff  diff the fork against stock UE2.5 script text (PLAN 4.8x)"
 	@echo "  stock-decl-gui  the 126-primary GUI table (PLAN 4.8x)"
+	@echo "  mission-anchors  resolve the 7.4x mission-matrix anchors"
 	@echo "  tweak-census  census System/tweak: sections, key reach, inheritance, defaults (PLAN 2.5x)"
 	@echo "  class-config-name  the class record's ConfigName against the declared config(...) (PLAN 2.5z)"
 	@echo "  tweak-loader  which file each section's class name composes to, per the reader (PLAN 2.5y)"
@@ -734,6 +735,7 @@ ci:
 	@$(PYTHON) tools/pkg-script-text.py --selftest
 	@$(PYTHON) tools/pkg-write.py --selftest
 	@$(PYTHON) tools/thunk-targets.py --check
+	@$(PYTHON) tools/mission-anchors.py --check
 	@$(PYTHON) tools/inventory-index.py --check
 	@$(PYTHON) tools/status.py --check
 	@$(PYTHON) tools/status.py --selftest
@@ -958,6 +960,10 @@ stock-decl-diff:
 .PHONY: stock-decl-gui
 stock-decl-gui:
 	@$(PYTHON) tools/stock-decl-gui.py --dump "$(SYSTEM_DIR)" --stock 126="$(STOCK_126)" -o inventory
+
+.PHONY: mission-anchors
+mission-anchors:
+	@$(PYTHON) tools/mission-anchors.py --write
 
 # The tuning corpus: 137 INIs under System/tweak whose sections are class paths (PLAN 2.5x,
 # docs/systems/TUNING.md). Reads the packages for the decoded defaults, so it needs the dump; `--check`

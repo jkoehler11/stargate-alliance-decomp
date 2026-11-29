@@ -1,0 +1,40 @@
+row,map,anchor,package,class,member,kind,status
+M-01,"M02A, M13A",ActionPause,Engine,ActionPause,,class,ok
+M-01,"M02A, M13A",Engine.MatActionWaitForEvent,Engine,MatActionWaitForEvent,,class,ok
+M-02,M02A,Engine.Mover,Engine,Mover,,class,ok
+M-02,M02A,StargateVehicles.Hummvee,StargateVehicles,Hummvee,,class,ok
+M-03,"M02A, M13A",Engine.MissionObjective,Engine,MissionObjective,,class,ok
+M-03,"M02A, M13A",StargateGame.StargateHUD,StargateGame,StargateHUD,,class,ok
+M-04,"M12C, M17D",Actor.PreTeleport,Engine,Actor,PreTeleport,function,ok
+M-04,"M12C, M17D",Engine.Teleporter,Engine,Teleporter,,class,ok
+M-05,M14A,Engine.ActionPause,Engine,ActionPause,,class,ok
+M-05,M14A,MatActionWaitForEvent,Engine,MatActionWaitForEvent,,class,ok
+M-06,M10D,Engine.MissionObjective,Engine,MissionObjective,,class,ok
+M-06,M10D,StargateContent.SuperSoldier,StargateContent,SuperSoldier,,class,ok
+M-07,M19D,SquadAIBasic.Spawner,StargateGame,SquadAIBasic,Spawner,property,ok
+M-07,M19D,StargateGame.IntelligentSpawner,StargateGame,IntelligentSpawner,,class,ok
+M-08,M12D,Engine.SceneManager,Engine,SceneManager,,class,ok
+M-08,M12D,GameInfo.SceneEnded,Engine,GameInfo,SceneEnded,function,ok
+M-08,M12D,GameInfo.SceneStarted,Engine,GameInfo,SceneStarted,function,ok
+M-09,M17D,Engine.MissionObjective,Engine,MissionObjective,,class,ok
+M-09,M17D,StargateContent.C4Prop,StargateContent,C4Prop,,class,ok
+M-10,M13C,Engine.LevelInfo,Engine,LevelInfo,,class,ok
+M-10,M13C,StargateContent.Jacob_Selmak,StargateContent,Jacob_Selmak,,class,ok
+M-11,M17A,SGOrder,StargateGame,SGOrder,,class,ok
+M-11,M17A,StargateGame.SquadAIBasic,StargateGame,SquadAIBasic,,class,ok
+M-12,M13C,StargateGame.StargatePawn.FootStepping,StargateGame,StargatePawn,FootStepping,function,ok
+M-12,M13C,UnrealPawn.PlayFootStep,StargateGame,UnrealPawn,PlayFootStep,function,ok
+M-13,M02D,StargateHover,StargateVehicles,StargateHover,,class,ok
+M-13,M02D,StargateVehicles.Semektet,StargateVehicles,Semektet,,class,ok
+M-14,M07C,Engine.Mover,Engine,Mover,,class,ok
+M-14,M07C,SceneManager,Engine,SceneManager,,class,ok
+M-15,M18D,Engine.Interactions,Engine,Interactions,,class,ok
+M-15,M18D,StargateGame.StargateHUD,StargateGame,StargateHUD,,class,ok
+M-16,"M07E, M10D, M18D, M19B",LevelInfo.DialogueStreamHandle,Engine,LevelInfo,DialogueStreamHandle,property,ok
+M-16,"M07E, M10D, M18D, M19B",StargateGame.StargatePawn.Talk,StargateGame,StargatePawn,Talk,function,ok
+M-17,M17B,SGOrder,StargateGame,SGOrder,,class,ok
+M-17,M17B,StargateGame.SquadAIBasic,StargateGame,SquadAIBasic,,class,ok
+M-18,M00,Engine.MissionObjective,Engine,MissionObjective,,class,ok
+M-18,M00,SGOrder,StargateGame,SGOrder,,class,ok
+M-19,"M02B, M02C, M07D, M12C, M12F, M13D, M14B",Engine.Trigger,Engine,Trigger,,class,ok
+M-19,"M02B, M02C, M07D, M12C, M12F, M13D, M14B",StargateGame.AutosaveCheckpoint,StargateGame,AutosaveCheckpoint,,class,ok

@@ -20790,8 +20790,8 @@ reconstruction — reproduce the 2005 behavior, not the port's fix.
       and a `docs/systems/TUNING.md` only when the measurement exists.
 - [x] 7.4x **regression matrix**: the 19-row mission acceptance matrix in `docs/REGRESSION.md` names the class/state
       and observable behavior for each mission-level fix.
-- [ ] 7.4y **mission assertion instrument**: drive the `script unit`/`manual` rows; the nightly mission stage only
-      proves a load.
+- [~] 7.4y **mission assertion instrument**: the anchor resolver (`tools/mission-anchors.py`, 39 anchors over 19 rows)
+      is built; the `script unit`/`manual` behaviour driver remains.
 - [ ] 8.3x **animation write-up**: the port's animation report names a fork layer (upper-body pose, jump/land,
       walk/run/sprint, crouch, seat exit) that no system page yet covers; read the `Pawn` native/ucpp path and record
       what the image actually implements.
@@ -21381,3 +21381,22 @@ played mission. Animation, audio, UI, network and tuning fixes are outside this 
 documentation change only; no game data, package or generated artifact.
 
 Files: `docs/REGRESSION.md`, `PLAN.md`.
+
+### Execution notes (2026-11-29, the mission-anchor resolver: 39 anchors over 19 rows, all resolve)
+
+**What was built.** `tools/mission-anchors.py` parses the 7.4x mission matrix, extracts every backticked class /
+state anchor, and resolves it against the committed inventory: `classes.csv` for classes, `class_properties.csv`
+for properties, `uscript_signatures.csv` for functions/events and `natives.csv` for native functions. It writes
+`inventory/mission_anchors.csv` (**39 anchors over 19 rows**) and `--check` verifies the matrix against that file
+without a dump or a tree; `make mission-anchors` regenerates it and `make ci` runs the check.
+
+**What it found.** All 39 anchors resolve: the classes, the `Actor.PreTeleport`, `GameInfo.SceneStarted` and
+`GameInfo.SceneEnded` events, `SquadAIBasic.Spawner`, `LevelInfo.DialogueStreamHandle`, and the
+`StargatePawn.FootStepping` / `UnrealPawn.PlayFootStep` functions. The only matrix edit needed was to qualify
+`SceneEnded` as `GameInfo.SceneEnded`; the resolver now catches that class of typo.
+
+**What it does not claim.** This is an **anchor resolver**, not the 7.4y behaviour driver: it proves each row points
+at a real class/state, not that the mission transition happens. 7.4y stays `[~]`; the `script unit` and `manual`
+rows still need the runtime driver the matrix describes. No dump, package or game data is read by `--check`.
+
+Files: `tools/mission-anchors.py`, `inventory/mission_anchors.csv`, `Makefile`, `docs/REGRESSION.md`, `PLAN.md`.
