@@ -472,12 +472,18 @@ and on this build it flatly contradicted the driver's own repaint count.
 run; and the size rule, because it does not depend on any register reading — every build that changed a payload size failed
 visibly, and every build that did not played.
 
-**Tooling note for the next session**: `tools/xemu/eip-functions.py` does **not** isolate `XDG_DATA_HOME`, so it runs
-against the real `xemu.toml` and `eeprom.bin` rather than a per-run copy the way `drive.py` does. Its launch parameters are
-otherwise correct, and its samples are what they are — but compare against a control run before drawing a conclusion from a
-single address.
+**Tooling note (corrected 2026-11-28)**: `tools/xemu/eip-functions.py` did **not** isolate `XDG_DATA_HOME`, so it ran
+against this desktop's real `xemu.toml` and `eeprom.bin` rather than the per-run copy `drive.py` makes — and the desktop's
+file binds port 1 to a physical pad, which overrode the binding the run's own TOML asked for. It now writes a private base
+path, copies the EEPROM, hands SDL the pad mapping, and records the disc it booted (size + sha256) in `out/run.json`; the
+last section on this page is what that settled.
 
 ## Two instruments disagree on the same ISO, and the difference is input (measured 2026-11-24)
+
+**Retracted 2026-11-28 — the two rows are not the same disc.** The sampler row's run is `~/sg1/work/eip-tap`, whose own
+TOML names `sg1-dead2.iso`; the driver row is a run on an image that plays. No sampler run on a playing disc ever read the
+idle loop. The conclusion below — that a press is what the sampler lacked — is withdrawn; the last section has the
+same-session measurement that replaced it.
 
 The sampler and the driver describe the same `LogDropped` 34 → 36 build differently, and this page has now quoted each of
 them against the other:
@@ -515,6 +521,11 @@ The section above proposed a tap as the missing piece. It has now been tried, an
 | `--vpad --tap-at 30:start --tap-at 42:a` (70 s and 82 s wall time) | **400 of 400**, unchanged |
 | adding `-device usb-hub,port=1,ports=4` | emulator refused to start — `FAIL: no QMP socket`, because xemu passes that hub **itself** in every launch line and the flag was a duplicate. Reverted. |
 
+**Retracted 2026-11-28: it is the disc.** All four idle sets in this section (`eip-a`, `eip-c`, `eip-d`, `eip-tap`)
+booted `sg1-dead2.iso`, and `eip-ins` booted `sg1-ins.iso`; the driver's own run on `sg1-dead2` (`drive-dead2`) leaves
+`01-press.png` and `02-menu.png` byte-identical, so the driver does not repaint there either. Both instruments agree on that
+image — the page compared across discs, which is the one difference nobody wrote down.
+
 So the sampler still reports a guest that never leaves idle on a build whose driver run repaints at 82 s. Two instruments, one
 ISO, contradictory results, and the difference is not the pad, not the tap, and not the hub.
 
@@ -526,9 +537,10 @@ boot. Until it does, its numbers are not usable for locating the failure and thi
 game needs — so they stay in `tools/xemu/eip-functions.py`. They made the sampler *comparable in principle*; the thing that
 makes it reproducible in practice is still unknown.
 
-**The honest next step**, if this thread is picked up: run the sampler and the driver in the same session against the same
-ISO and dump both launch lines side by side, rather than comparing a sampler run from one hour with a driver run from
-another. Every contradiction in this page came from comparing runs that differed in ways nobody wrote down.
+**The honest next step was taken (2026-11-28).** Both instruments ran in one session against one image: the driver
+repainted **30,468 px** on the A press, and the shipped sampler read **200 samples, 153 distinct EIPs, 178 inside a named
+function** — no idle loop anywhere. The contradiction was a comparison across two discs, and the last section is the
+measurement.
 
 ## A class payload grown by four bytes fails the same way a script does (measured 2026-11-24)
 
@@ -852,3 +864,63 @@ Three things this adds to the section above:
 **What it does not prove:** that a construct the shipped corpus never exercises compiles -- every token here is one the
 11,687 shipped bodies already use -- and that the change is *behaviourally* more than a displayed value: no branch of
 the game reads it, so this is the guest computing a value, not the game acting on one.
+
+## The instruments never disagreed: the sampler was booting a dead disc (measured 2026-11-28)
+
+Two sections above recorded a contradiction — a sampler returning `0x8001d1ea`/`HLT=1` for every sample on a build whose
+driver run repainted — and left "run both instruments in one session against the same ISO and dump both launch lines side by
+side" as the next step. That is done here, and the answer is not the pad, the tap, the hub or the register read: **the two
+instruments were pointed at different discs**, and one of them was pointed at images that do not play.
+
+Three boots, one session, one image (the shipped disc's built ISO, 2,258,370,560 bytes, md5 `b4d6b1f2…`), one HDD copied per
+run:
+
+| run | instrument | what it read |
+|---|---|---|
+| `drv` | `drive.py --seconds=70`, `pad=start`, `wait=12`, `pad=a`, shots either side, `cpu=3` | start press **1,003 px** (under its own 2,874-px noise floor), A press **30,468 px**; 3 EIP samples, 0 in kernel |
+| `smp` | `eip-functions.py` as it shipped, `--vpad --tap-at 0:start --tap-at 12:a` | **200 samples, 153 distinct EIPs, 178 inside a named function**, 8 in the kernel |
+| `smpx` | the same command with a private `XDG_DATA_HOME` | **200 samples, 159 distinct, 170 inside a named function**, 14 in the kernel |
+
+On a disc that plays, the shipped sampler sees the guest's own code — with or without the config isolation. It was never the
+instrument's blindness.
+
+**What the idle sets actually booted.** Every sampler run on this machine keeps its TOML and its `eips.txt`, so the
+comparison can be re-read instead of remembered:
+
+| run | disc it booted | samples | distinct EIP | in the kernel |
+|---|---|---|---|---|
+| `eip-a` | `sg1-dead2.iso` | 300 | 1 | 300 |
+| `eip-c` | `sg1-dead2.iso` | 500 | 1 | 500 |
+| `eip-d` | `sg1-dead2.iso` | 400 | 1 | 400 |
+| `eip-tap` | `sg1-dead2.iso` | 400 | 1 | 400 |
+| `eip-ins` | `sg1-ins.iso` | 680 | 1 | 680 |
+| `eip-b` | the image that plays | 300 | 207 | 16 |
+| `eip-early` | the image that plays | 1,200 | 585 | 322 |
+| `eip-run6` | the image that plays | 240 | 180 | 12 |
+
+**1,600 samples at one address, and every one of them from an image no driver run ever showed playing.** The driver has a
+run on that same image — `drive-dead2`, on `sg1-dead2.iso` — and its `01-press.png` and `02-menu.png` are byte-identical
+(md5 `03e9e892…`): the driver does not repaint there either. Two instruments, one disc, the same verdict. The page's
+contradiction came from reading that verdict against a driver run on the image that plays.
+
+**So the flags that were added for the wrong reason stay, for the right one.** `--vpad` and `--tap-at` are what a
+press-driven measurement needs, but they were never the difference: three sections of this page were spent on the pad
+because the sampler's own TOML had quietly lost to this desktop's config. What changed in `tools/xemu/eip-functions.py`:
+
+- **a private base path** (`<out>/xdg`) in the child's environment, because xemu merges `$XDG_DATA_HOME/xemu/xemu/xemu.toml`
+  *over* `-config_path` — measured here: the shipped sampler's own log line reads `base path:
+  /home/james/.local/share/xemu/xemu/`, and with the private tree it reads `<out>/xdg/xemu/xemu/`. On this desktop that base
+  file binds port 1 to a physical pad (drive.py measured the virtual pad being pushed to port 2), so without the private
+  path a `--vpad` run's taps press a device the guest never sees;
+- **the SDL mapping in the child's environment** (`SDL_GAMECONTROLLERCONFIG`, `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS`), which
+  `drive.py` has always passed and the sampler never did — an unmapped device is a pad nobody can press;
+- **a per-run EEPROM copy** (`--eeprom`, default the shared profile image), so a run booted the EEPROM it recorded;
+- **`out/run.json`**: disc path, size and sha256, the HDD's identity, the EEPROM's md5, the base path used, the TOML digest and
+  the launch argv. That is the column this page needed and did not have: *which disc did this run measure*.
+- **`--check`**: a dump-free self-test of the isolation, the TOML and the identity record (it fails if `XDG_DATA_HOME` is not
+  under the run's out dir, or the mapping is missing from the child's environment).
+
+**What this does not prove.** That the dead images fail for the reason the payload experiments assigned them — that is a
+different question, and this measurement only says both instruments agree about them. It also says nothing about the
+zero-filled-EEPROM idle in `docs/XEMU.md`: the record now carries the EEPROM md5 so that failure and a dead disc can be told
+apart after the fact, which the runs on this page could not do.

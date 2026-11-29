@@ -99,7 +99,13 @@ def main():
         # deliberately no eeprom_path -- see the module docstring
         f.write("hdd_path = '%s'\ndvd_path = '%s'\n" % (args.hdd, args.iso))
 
-    env = dict(os.environ, APPIMAGE_EXTRACT_AND_RUN="1")
+    # xemu merges $XDG_DATA_HOME/xemu/xemu/xemu.toml OVER -config_path, so without a private base path this run's
+    # TOML is not the configuration it boots. drive.py measured the consequence (the desktop's own file bound port 1
+    # to a physical pad) and eip-functions.py names its own base path for the same reason.
+    env_xdg = os.path.join(args.out, "xdg")
+    os.makedirs(os.path.join(env_xdg, "xemu", "xemu"), exist_ok=True)
+    env = dict(os.environ, APPIMAGE_EXTRACT_AND_RUN="1", XDG_DATA_HOME=env_xdg)
+    print("base path: %s (private)" % os.path.join(env_xdg, "xemu", "xemu"))
     log = open(os.path.join(args.out, "xemu.log"), "wb")
     print("xemu: %s\nflash: %s\ndvd:  %s\nhdd:  %s\nout:  %s"
           % (args.xemu, flash, args.iso, args.hdd, args.out))
