@@ -20935,9 +20935,9 @@ source patch. The `UnrealGame/Classes` staging is only a way to reach the parser
 
 - [x] 3.6y **classify the 3374 type errors** — the only one in `Stargateeffects` is `name(Tag$i)` at
       `GravCranePowerEmitter.uc(12)`; the 77/77 probe shows no others.
-- [~] 3.6z **encode `name(string)` in the front end** — decide whether the 2005 `name()` is an intrinsic or a global
+- [x] 3.6z **encode `name(string)` in the front end** — decide whether the 2005 `name()` is an intrinsic or a global
       function; compare the 2005 `Core`/`Object` declarations with the 3374 stock source; name the replacement a
-      source port would need.
+      source port would need. See the next note; `CAST_TYPES` already includes `name`.
 - [x] 4.8x **stock declaration diff** — `BeamEmitter.BeamEndPoints.ActorTag` (`Name`) and the `name()` conversion;
       the stock-decl-diff tool and its 686-row table are now on `main`.
 - [ ] 2.5x **tuning inventory** and 7.4x **regression matrix** as before.
@@ -20955,15 +20955,15 @@ de-duplicated walk of the 2005 package tree with comment lines excluded finds **
 
 **What it settles.** `name(expr)` is a **compiler type-conversion intrinsic**, not a global function and not a
 stock-versus-fork declaration difference. The 2005 compiler yields a `Name`; the 3374 compiler yields a `string` for
-the same expression. The front-end rule is `name(expr)` -> `Name`, with no declaration lookup and the argument treated
-as a string. A source port cannot express the 2005 conversion in stock UnrealScript; it needs a shim/native helper or a
-source patch across the 16 sites. The stock-decl-diff `same` verdict is declaration-level, not a semantic agreement.
+the same expression. The front end already encodes the rule (`CAST_TYPES` includes `name`; the
+`GravCranePowerEmitter.SetEndPointTag` body is identical). A source port cannot express the 2005 conversion in stock
+UnrealScript; it needs a shim/native helper or a source patch across the 16 sites. The stock-decl-diff `same` verdict is declaration-level, not a semantic agreement.
 
 **Next.**
 
-- [~] 3.6z **encode `name(string)` in the front end** — the rule is decided (intrinsic -> `Name`, argument string); the
-      front-end type model still needs the explicit entry. Do not rename or case-fold the call; `Name(...)` does not
-      parse under 3374 either.
+- [x] 3.6z **encode `name(string)` in the front end** — already encoded: `CAST_TYPES` includes `name`, and
+      `inventory/uscript_emit.csv` has `GravCranePowerEmitter.SetEndPointTag` identical. The remaining gap is the 3374
+      compiler, not our front end; a source port still needs a shim/patch, and `Name(...)` does not parse under 3374.
 - [x] 4.8x **BeamEmitter/ActorTag declaration check** — the row is `same`; the gap is compiler semantics, not a
       declaration difference.
 - [ ] 4.8x **engine-lineage second tree** and the **packages with no stock twin** stay as separate tasks.
