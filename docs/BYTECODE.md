@@ -1836,11 +1836,23 @@ build's packages are version **130**, so the gate fires and every `Function` pay
   over it would learn nothing, and the version gate (not the field) is what the four-word width comes from.
 * **`w1`/`w2` are a source line and character offset**, and they point at the function's **body**, not its
   declaration: `w2` is the first character after the declaration's `{` (the column histogram peaks at 1 -- the body's
-  own first line -- and `w2 - first token` is 0 on 6,269 rows), and the line it falls on is `w1` on **10,967 of
-  11,477** (95.6%). The pair reproduces only against the class text cut at its first `class `/`//` token: the raw
-  `TextBuffer` begins with a NUL run and a fragment of the banner, two lines and ~95 bytes the compiler did not
-  count. Read against the raw buffer instead, the pair looks two lines early on three quarters of the corpus -- the
-  reading this page carried before, which this measurement corrects.
+  own first line -- and `w2 - first token` is 0 on 6,269 rows). The pair reproduces against the class text cut where
+  the compiler's line count started, and that is the **text start**, not the first `class `/`//` token: **52 classes
+  begin with one or more blank lines before that token** (409 rows with one, 60 with two, 12 with four), the
+  compiler counted them as lines, and the token strip every other tool makes swallows them -- so those classes' line
+  word reads one (or two, or four) larger than the stripped text's own numbering. Walking the cut back over each
+  leading `\r\n` (the artifact's `blanks` column) takes the exact count from **10,967 of 11,477** to **11,459 of
+  11,572 (99.0%)**, with 405 of the 481 restored rows exact. Read against the raw buffer instead, the pair looks two
+  lines early on three quarters of the corpus -- the reading this page carried before, which this measurement
+  corrects. The 11 or 12 bytes in front of the text are a NUL run and a compact value whose width varies; none of
+  them is a line the compiler counted, so the "two lines and ~95 bytes" this page used to blame were never there.
+* **The 113 rows that still disagree are a text difference, not a counted one.** They sit in **20 classes** -- 93
+  with the text ahead of the compiler's line, 20 behind -- and on **all 113** the character offset does not land in
+  the found declaration's own line either (`w2_in_line` 0), so the shipped text and the source that was compiled
+  differ *before* those functions rather than in how lines are counted. The largest shares are `GUI.moTextOption`
+  (24 rows), `AmbientCreatures.TransientAmbientCreature` (14), `StargateContent.BotScarab` (11) and
+  `Engine.PlayerStatCache` (9); the full list is the artifact's rows with a non-zero `shift`, and what those twenty
+  texts have in common is the next read.
 * **`w3` is the script's size in memory** (`--sizefield`'s field, 11,687 of 11,687): this artifact re-derives it
   from a second path as a control -- equal to the stored script on 2,141 rows and never smaller.
 * The population: **12,360** payloads carry the run (11,687 scripted + 673 scriptless). The 112 operator
@@ -1848,6 +1860,11 @@ build's packages are version **130**, so the gate fires and every `Function` pay
   the header (`--baseline`'s `unaligned`), and the artifact records that status rather than dropping the rows.
 * **2,018 rows name the function in more than one declaration** (overrides and state declarations), so the artifact
   carries the candidate count and the nearest-line choice, not an average that would hide the ambiguity.
+* **A declaration the tree's pattern cannot spell is still a declaration.** The 203 rows that read "no declaration"
+  were three populations: **80** spell a `delegate`, **17** put their modifiers between `native(` and the keyword
+  (`native(225) static final function float VSize(...)`), and **106** name no declaration in the shipped text at all.
+  The artifact's `decl_kind` column says which shape found each row, and the tree's own pattern is untouched -- the
+  fallback is this header's need, not a second declaration census.
 
 <!-- generated:header-run -->
 | measure | answer |
@@ -1855,8 +1872,9 @@ build's packages are version **130**, so the gate fires and every `Function` pay
 | `Function` payloads carrying the run | **12360** of 12472 exports (11687 scripted, 673 scriptless; the 112 operator declarations write their three names in front of the header, which is why `locate()` refuses them) |
 | `w0` == 0 | **12360 of 12360** -- the dword behind `Ar.Ver() >= 0x77`, live at version 130 and always zero |
 | `w3` >= the stored script | **12360 of 12360**; equal on 2141, larger wherever the script carries a compact index operand (`w3` is the in-memory size `--sizefield` measures) |
-| `w1`/`w2` are a (line, offset) pair | the line `w2` falls on is `w1` on **10967** of 11477, within two lines on **11416**, below it on 430 |
-| declaration found in the shipped text | **11484** of 11687 scripted rows (2018 name it more than once, 203 not at all) |
+| `w1`/`w2` are a (line, offset) pair | the line `w2` falls on is `w1` on **11459** of 11572, within two lines on **11510**; 93 above and 20 below |
+| the count starts at the text start | **481** rows in **52** classes carry a blank line the token strip swallows, and the restored count is exact on **405** of them |
+| declaration found in the shipped text | **11581** of 11687 scripted rows (11484 strict, 80 `delegate`, 17 with the modifiers the pattern hides, 106 by none); 1816 name it more than once |
 <!-- /generated:header-run -->
 
 ## Not measured
@@ -1883,11 +1901,14 @@ build's packages are version **130**, so the gate fires and every `Function` pay
      the loader knows the payload's `SerialSize`, which fixes the script's end without reading a length.
 
   **So the script starts 16 bytes past `FriendlyName`, and every count in the earlier sessions can be read against
-  that.** What the four words of the run are is now the open question, together with the table's unnamed opcodes: the
-  header's encoded part is a fixed four values for a `Class` and five for a `Function` whatever their child count
-  (`--header` reports the per-position classification), which is why the per-child `Children`-chain model this
-  document used to propose is dead — and its +1/+2/+3 residuals were the compact encoding's widths. The fourth
-  word of that run is no longer open (it is the in-memory size, above); what the first three encode is.
+  that.** All four words of the run are named now -- the gate field, the body's (line, offset), and the size in
+  memory ("The run between `FriendlyName` and the script", above) -- so what is left of the header is the residue
+  and not a word: **113 rows in 20 classes** read a line number the stripped text cannot explain, and on every one of
+  them the offset misses the declaration's line too, which is a text-versus-source difference and not a counting
+  rule. The table's unnamed opcodes are the other open item: the header's encoded part is a fixed four values for a
+  `Class` and five for a `Function` whatever their child count (`--header` reports the per-position classification),
+  which is why the per-child `Children`-chain model this document used to propose is dead — and its +1/+2/+3
+  residuals were the compact encoding's widths.
 * **Operand semantics -- measured, and the receiver is read from the expression in front of the call.** What the
   reference operands *name* is measured per opcode (`--resolve`, above): objects for the variable, cast and
   final-call tokens, the name table for the virtual and global calls and `NameConst`. The `0x05` switch's byte is

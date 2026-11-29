@@ -2487,6 +2487,26 @@ encoding but its user**:
 the target is a file offset, so a decompiler's branch rendering can consume it, and the `Case` scan (`execCase` walks
 forward to the next `Case`) is modelled as an edge rather than measured in the guest.
 
+**2026-11-29: the line word's count starts at the text start, and what was left is a text difference.** The
+pair's line word read one line early on 430 rows, and every one of them is a class whose `ScriptText` begins
+with blank line(s) before its first `class ` or `//` token: **52 classes** (409 rows with one blank line, 60
+with two, 12 with four) open that way, the compiler counted the blank line as line 1, and the token strip the
+tree's text readers make swallows it. Walking the cut back over each leading `\r\n` -- `tools/header-run.py`'s
+`class_texts()` now does, and the artifact's `blanks` column records what it restored -- takes the exact count
+from **10,967 of 11,477 (95.6%)** to **11,459 of 11,572 (99.0%)**, 405 of the 481 restored rows exact. What is
+left is **113 rows in 20 classes** (93 with the text ahead of the compiler's line, 20 behind), and it is not a
+counting rule: on **all 113** the character offset misses the found declaration's own line as well
+(`w2_in_line` 0), so the shipped text and the source that was compiled differ before those functions. The
+largest shares are `GUI.moTextOption` 24, `AmbientCreatures.TransientAmbientCreature` 14,
+`StargateContent.BotScarab` 11 and `Engine.PlayerStatCache` 9; what those twenty texts have in common is the
+next read, and a diffable copy of the source they were compiled from would settle it in one pass. The same
+read settles the rest of the 203 rows that named no declaration: **80** spell a `delegate`, **17** put their
+modifiers between `native(` and `function`, and **106** name none in the text at all -- the artifact's
+`decl_kind` column keeps the four populations apart instead of one residue. Not settled here, and named rather
+than guessed: the 112 operator payloads still `locate()` as `unaligned`, and their opening bytes do not decode
+as the `Function` header's six values (the first value after the two NULs is not the export's name index), so
+reading their run needs its own pass over the payload, not a wider cut.
+
 ## U14. Scripted input reaches the guest; one list step, and a mission load, do not (PLAN 7.2, 7.3)
 
 The title boots to its real five-item menu and the frame is capturable, but nothing sent at it from the harness has

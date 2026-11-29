@@ -217,7 +217,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/gnatives_table.csv` | 1 | 5 | `make natives` |
 | `inventory/gnatives_write_sites.csv` | 233 | 7 | `make gnatives-writes` |
 | `inventory/hawk_media_object_methods.csv` | 13 | 9 | `make native-method-notes` |
-| `inventory/header_run.csv` | 12472 | 15 | `make header-run` |
+| `inventory/header_run.csv` | 12472 | 17 | `make header-run` |
 | `inventory/hrtf_source_methods.csv` | 10 | 9 | `make native-method-notes` |
 | `inventory/hud_console_font.csv` | 15 | 3 | `make hud-console-font` |
 | `inventory/hud_console_link.csv` | 1 | 10 | `make hud-link` |
