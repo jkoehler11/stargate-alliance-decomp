@@ -20483,3 +20483,43 @@ sequence.
   two committed tables; no boot, no Ghidra round.
 - **Not in this PR:** the label table that would name a mask bit (`FuncMap` arrives at version 160, this build is
   130), which the mask thread owns.
+
+### Execution notes (2026-11-29, the `ignores` clause is the mask's label table)
+
+- **Task.** U17's twenty-third and twenty-fourth entries left the mask's index space as "the compiler's": no reader
+  tests a bit and `FuncMap` is not serialized before version 160. The table is in the language instead -- a state may
+  write `ignores Trigger, Timer;` and the compiler clears exactly those positions -- so this bundle builds the join,
+  the doc section with its generated block, the `make` target and the U17 entry.
+- **Ten positions are named from 230 clauses.** 208 of the 230 clauses are state-level and all 208 join a state
+  record (the other 22 are a default-state clause on a bot or pawn class the front walk never reaches), and the text's
+  double-shipped classes collapse them to 104 distinct (class, state, name-set, mask) rows over 30 classes in 7
+  packages; strict implication to a fixed point gives **6 `Trigger`, 7 `UnTrigger`, 8 `Timer`, 12 `PhysicsVolumeChange`, 15 `Bump`,
+  40 `SeePlayer`, 41 `EnemyNotVisible`, 42 `HearNoise`, 48 `NotifyBump`, 53 `NotifyHitWall`**. Carriers run from 3
+  rows (`Timer`, `PhysicsVolumeChange`) to 69 (`HearNoise`, 14 classes, 4 packages), and support is 1.0000 on every
+  one of them by construction -- the rule *is* an implication -- so the count of carriers is what the artifact states.
+  The rule is what removes the obvious wrong pairing: the 26 rows that clear 41 never name `SeePlayer`.
+- **Four name-sets never separate and are published as groups**, not guessed: bits 9/10 `{HitWall, Falling}` (15
+  rows), 49/51 `{NotifyHeadVolumeChange, NotifyPhysicsVolumeChange}` (27), 52 `{NotifyHeadVolumeChange, NotifyLanded,
+  NotifyPhysicsVolumeChange}` (13) and 30 (four names, 2 rows).
+- **The other mask names one of them independently.** The same rule over `(a state's declared functions, the bits its
+  `ProbeMask` sets)` gives **bit 7 = `UnTrigger`** on 14 rows over 9 classes in 4 packages, plus 15 `Bump` and 37
+  `PlayerTick`. Bit 7 is the one position both sides name and they agree; `PlayerTick` is a position no clause reaches,
+  so the probe side is not redundant.
+- **Census and coverage.** 553 `State` records carry a mask pair, **110** clear at least one position (443 are all
+  ones), 32 distinct `IgnoreMask` values, and all **1,181** class-level headers are all ones -- so every non-default
+  `IgnoreMask` is a state's, which is why the clause is the right label table and the class header the wrong one.
+  75 of the 104 rows are explained exactly and **28 of the 45** clause names carry no position at all.
+- **Dedup is within a class, never across classes.** The text ships some classes twice, so the first cut collapsed
+  rows that shared a state, a name-set and a mask and reported 98 over 28 classes; keyed by class as well it reports
+  104 over 30, and every carrier count moved (bit 40 56 -> 58, bit 42 67 -> 69, probe bit 7 12/7 -> 14/9).
+- Control: `make state-mask-labels` reproduces `inventory/state_mask_labels.csv` byte for byte (0 differences),
+  `--check` drives seven synthetic cases (a separating clause, a co-ignored pair, case folding, residue staying
+  unassigned, both readers, `state() Name`), and `--check-doc` renders the block from the committed artifact so the
+  doc gate needs no dump; the block in the page was written by `--write-doc` and then verified by `--check-doc`.
+- Tool (`tools/state-mask-labels.py`: `state_spans`, `clause_names`, `functions_in`, `joined`, `solve`, `label_rows`,
+  `doc_block`) + `inventory/state_mask_labels.csv` (29 rows) + `docs/NATIVE_VM.md` (one section with its generated
+  block) + `docs/UNKNOWNS.md` U17 + `make state-mask-labels` + this note. Reads the class text and two committed
+  tables; no boot, no Ghidra round.
+- **Not in this PR:** the 28 clause names no bit separates, and the positions above 26 that no clause's carrier
+  reaches -- both need either a state that ignores one member of a co-ignored pair (none ships) or the compiler's own
+  `FuncMap`.
