@@ -7089,3 +7089,26 @@ from a clone.
 **The rule this leaves.** A committed CSV's target has to state the tree and the de-duplication rule it assumes, and
 its writer has to sort, or "regenerated" is a fresh measurement every time and the artifact can never be the control
 its own page quotes it as.
+
+
+## U46. The shipped `ScriptText` is not the source the compiler read, and the header run measures by how much
+
+**Observed (2026-11-29).** A `Function` payload's `w1`/`w2` pair names its body's first statement. The rule that
+finds that statement from the shipped `ScriptText` (skip the `{`, blanks, comments and `local` lines) reproduces
+the pair to the character and the line on **11,224 of 11,581** declared rows. The other **357 rows, in 85 classes**,
+are off by a measurable amount: `d_char` up to 96,153 characters and `d_line` up to 3,503 lines, constant per class
+in 27 of them (`Engine.StatsQuery` +10 characters, `StargateContent.BotScarab` +146 characters/+8 lines,
+`Engine.PlayerController` +96,153/+3,503) and changing between declarations in the other 58 (259 change points).
+`StargateContent.BotScarab.DoBury` is the same fact from the other side: its pair is (7, 89), its class's head is
+8 lines short, and no declaration of it survives anywhere in the shipped text.
+
+**What this rules out.** A counting rule: the pair lands on the first statement of 11,224 rows under one rule, and
+block comments and `#exec` directives were already measured as negatives with their controls. The remaining
+difference is text, and it is large enough in some classes to be a different revision rather than an edit.
+
+**What would settle it.** Which side moved is not recoverable from one build. Two routes: (1) a second shipped
+build of the same packages (a demo, a regional revision, the PC port) -- the same rule run on its text and payloads
+would show whether the text or the compile is the earlier one; (2) a class whose source is also published (an SDK
+or an UnrealScript reference tree) -- then the surviving text can be dated against it. Until one exists, `d_char`
+is the floor statement: the shipped text is short of the compiled source by that many characters, and a
+reconstruction that trusts the text is short by the same amount.
