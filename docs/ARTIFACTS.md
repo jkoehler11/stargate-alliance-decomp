@@ -397,7 +397,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/tweak_cache_slots.csv` | 21 | 12 | `make tweak-cache-slots` |
 | `inventory/tweak_inherit.csv` | 309 | 19 | `make tweak-inherit` |
 | `inventory/tweak_keys.csv` | 4463 | 9 | `make tweak-census` |
-| `inventory/tweak_loader.csv` | 337 | 10 | `make tweak-inherit` |
+| `inventory/tweak_loader.csv` | 337 | 11 | `make tweak-inherit` |
 | `inventory/tweak_sections.csv` | 337 | 16 | `make class-config-name` |
 | `inventory/tweak_summary.csv` | 42 | 3 | `make tweak-census` |
 | `inventory/ucpp_vtables.csv` | 15 | 7 | `make ucpp-vtables` |

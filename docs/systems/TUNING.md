@@ -79,20 +79,25 @@ depends on which file the loader reads last.
 
 ## Which sections are live
 
-A section is read for an object of *that* class, so it has to name one. Six of the 337 occurrences name a class
-the 2,319-class table does not carry under the prefix they use:
+A section is read for an object of *that* class, so it has to name one. **328 of the 337 occurrences resolve to a
+class under the prefix they use**; the other nine do not, and since the class table is keyed by package and class
+they split two ways (`tools/tweak-loader.py`'s `misnamed` verdict, measured 2026-11-29):
 
 * **four name no class at all** — `StargateGame.JaffaKreeHealthRegen`, `StargateContent.SGC_Elevator`,
   `StargateMP.SL_ShieldGenerator` and `StargateMP.SystemLordGame` (`StargateMP` is not one of the 18 shipped
   packages, so both of its sections are foreign);
-* **two name a class that exists under another package** — `StargateContent.StargatePawn` is a
-  `StargateGame` class and `StargateGame.StargateWeaponPickup` a `StargateContent` one, so the path a class is
-  looked up by does not match the class.
+* **five name a class that exists under another package** — the three `StargateContent.AttachedDeathGlider*`
+  sections (the classes are `StargateVehicles`), `StargateContent.StargatePawn` (a `StargateGame` class) and
+  `StargateGame.StargateWeaponPickup` (a `StargateContent` one).
 
 Both are the same failure: the section's *path* is its key, so a wrong prefix is a dead section even when the
-class is right there in the tree. The other 331 resolve. Five sections are headers with no key line at all
-(`Stargatecontent.BotScarab`, `Stargategame.StargateVehicleSound` and three more), so the corpus also carries
-empty stubs.
+class is right there in the tree. The home lookup makes that concrete for the five: their class's own name
+composes to a file — `Vehicles/DeathGlider.ini` for the three turret sections, `weapons/stargateweapon.ini` for
+the pickup — but none of those files is where its section can be found under the name the object asks for.
+`[StargateGame.StargateWeaponPickup]` is the sharp case: it sits in **exactly** the file its class composes to
+and is still dead, which is the direct proof that the readable test is the section's name and not file
+membership. Five sections are headers with no key line at all (`Stargatecontent.BotScarab`,
+`Stargategame.StargateVehicleSound` and three more), so the corpus also carries empty stubs.
 
 ## Which keys the loader can apply
 
@@ -218,14 +223,15 @@ supply for the great majority of sections. Measured against the declarations:
 | section occurrences | 337 | the census's own population |
 | the class's name composes to that section's file | 313 | reachable whatever the file order |
 | the class reads a different file | 12 | the section is dead unless its own file is the one named |
-| the class declares no `config(...)` | 6 | no file name to compose |
-| the section names no class | 6 | no object to load it |
+| the section names a class of another package | 5 | the path is the key, so the row is dead |
+| the class declares no `config(...)` | 3 | no file name to compose |
+| the section names no class | 4 | no object to load it |
 | keys on an own-file section | 2501 | applied when that class loads its file |
 | keys on a section outside its class's file | 24 | not applied through that class |
 | INI files carrying a section | 134 | |
 | files no class's name composes to | 3 | never opened by the tuning reader |
 | sections in those files | 5 | |
-| name arms | tweak 319, profile 6, written 0, none 12 | `Tweak_`, `System`/`User`, other, none |
+| name arms | tweak 323, profile 6, written 0, none 8 | `Tweak_`, `System`/`User`, other, none |
 
 | file | section | verdict |
 |---|---|---|
@@ -235,7 +241,7 @@ supply for the great majority of sections. Measured against the declarations:
 | `Misc/JaffaKreeHealthRegen.ini` | `StargateGame.JaffaKreeHealthRegen` | no_class |
 | `Misc/PlayerController.ini` | `Engine.Controller` | other |
 | `Pawns/HaakenLeader.ini` | `Stargatecontent.HaakenBot` | other |
-| `Pawns/StargatePawn.ini` | `Stargatecontent.StargatePawn` | no_class |
+| `Pawns/StargatePawn.ini` | `Stargatecontent.StargatePawn` | misnamed |
 | `Pawns/Thor.ini` | `Stargatecontent.Tealc` | other |
 | `Vehicles/APC.ini` | `Engine.Pawn` | other |
 | `Vehicles/APC.ini` | `Engine.Vehicle` | no_name |
@@ -245,14 +251,14 @@ supply for the great majority of sections. Measured against the declarations:
 | `Vehicles/Hummvee.ini` | `Stargategame.StargateVehicleSound` | other |
 | `Vehicles/WarHawk.ini` | `Engine.Pawn` | other |
 | `Vehicles/WarHawk.ini` | `Engine.Vehicle` | no_name |
-| `Weapons/AttachedDeathGliderTurretGun.ini` | `StargateContent.AttachedDeathGliderTurret` | no_name |
-| `Weapons/AttachedDeathGliderTurretGun.ini` | `StargateContent.AttachedDeathGliderTurretGun` | no_name |
-| `Weapons/AttachedDeathGliderTurretGun.ini` | `Stargatecontent.AttachedDeathGliderTurretGunProjectile` | no_name |
+| `Weapons/AttachedDeathGliderTurretGun.ini` | `StargateContent.AttachedDeathGliderTurret` | misnamed |
+| `Weapons/AttachedDeathGliderTurretGun.ini` | `StargateContent.AttachedDeathGliderTurretGun` | misnamed |
+| `Weapons/AttachedDeathGliderTurretGun.ini` | `Stargatecontent.AttachedDeathGliderTurretGunProjectile` | misnamed |
 | `Weapons/HaakenWeaponBot.ini` | `StargateContent.HaakenMK2Weapon` | other |
 | `Weapons/HaakenWeaponBot.ini` | `StargateContent.HaakenWeaponShield` | other |
 | `Weapons/ReetouMelee.ini` | `Stargatecontent.ReetouMeleeAmmo` | other |
 | `Weapons/StaffWeapon.ini` | `Stargatecontent.StaffWeaponAttachment` | other |
-| `Weapons/StargateWeapon.ini` | `StargateGame.StargateWeaponPickup` | no_class |
+| `Weapons/StargateWeapon.ini` | `StargateGame.StargateWeaponPickup` | misnamed |
 <!-- /generated:tweak-loader -->
 
 The tool is `tools/tweak-loader.py`; `--check` reconciles the rows, their composed paths and this block without
@@ -274,10 +280,14 @@ population it names seven:
 * **`StaffWeaponAttachment` and `StargateVehicleSound` carry `System`**, the stock profile config, so their
   tweak-file sections are not read through that name.
 
-Six of the 13 stay unread: `Engine.Vehicle` and `StargatePawn` have no element walk for the group reader to
-start from, and the three `AttachedDeathGlider*` sections name classes in `StargateVehicles` under a
-`StargateContent` prefix, so the census's own row never reached the class. The next instrument for those is the
-element walk (`tools/class-record-array-head.py`) rather than another read of this field.
+Six of the 13 stay unread by this join, and they are not one failure. **The three `AttachedDeathGlider*`
+sections only looked unread**: the class lives in `StargateVehicles`, its record name is
+`Tweak_Vehicles_DeathGlider`, and `tools/tweak-loader.py`'s home lookup now scores those rows `misnamed` -- dead
+by their `StargateContent` prefix, not by a missing name. **`Engine.Vehicle` (three sections) and
+`StargateGame.StargatePawn`** are the two real ones: neither has an element walk for the group reader to start
+from (`class_tail_run.csv` carries the pawn's group as `no-parse`), so the census has no name to quote for them.
+The next instrument for those two is the element walk (`tools/class-record-array-head.py`) rather than another
+read of this field.
 
     python3 tools/class-config-name.py --dump $(SG1_DUMP)/System -o inventory
     python3 tools/tweak-loader.py --dump $(SG1_DUMP)/System -o inventory
@@ -296,7 +306,9 @@ copies the value out (`0x36c60`). So "one file per lookup" is not a property of 
 *caller* names, once per call, which means a chain walk can legitimately name a different file for every
 ancestor. Its only direct caller in the image is the `cache.ini` reader (`FUN_0014b430`, site `0x14b574`, the
 format `%s\cache.ini` at `0x4fd210` and the section literal `Cache` at `0x4dca50`), which reads one global file
-once; the class-config loop itself is still unread.
+once. The class-config loop the sentence used to call unread is `UObject::LoadConfig`'s own `Super` recursion
+(`FUN_0006a260`, measured below): every level of it recomputes the section and the filename from the same object,
+so the loop is a single file by construction, not by a caller's choice.
 
 What that loop must name is answerable from the corpus, because the shipped content had to be written for it.
 Every (class, ancestor) pair behind the 1,938 inherited keys names two files -- the class's own, and the

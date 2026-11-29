@@ -39,10 +39,10 @@ SECTIONS = os.path.join(ROOT, "inventory", "tweak_sections.csv")
 RECORDS = os.path.join(ROOT, "inventory", "class_config_names.csv")
 KEYS = os.path.join(ROOT, "inventory", "tweak_keys.csv")
 ARTIFACT = "tweak_loader.csv"
-FIELDS = ["file", "line", "section", "package", "class", "config_name", "arm", "composed", "file_named",
-          "verdict"]
+FIELDS = ["file", "line", "section", "package", "class", "class_home", "config_name", "arm", "composed",
+          "file_named", "verdict"]
 ARMS = ("tweak", "profile", "written", "none")
-VERDICTS = ("own", "other", "no_name", "no_class")
+VERDICTS = ("own", "other", "misnamed", "no_name", "no_class")
 
 
 def _load(name):
@@ -81,6 +81,22 @@ def record_names():
     return out
 
 
+def class_homes():
+    """{class_lower: [package, ...]} for the bare class names of the committed class table.
+
+    A section's path prefix is part of the key the loader looks up, so a section written under the wrong package
+    is dead -- but the class it *meant* is still in the table, and its record carries the file it reads. The home
+    lookup is what separates "names no class" from "names this one under a package it does not live in".
+    """
+    out = collections.defaultdict(list)
+    path = os.path.join(ROOT, "inventory", "classes.csv")
+    for r in csv.DictReader(open(path, newline="", encoding="utf-8")):
+        pkg = r.get("package", "")
+        if pkg and pkg not in out[r["class"].lower()]:
+            out[r["class"].lower()].append(pkg)
+    return out
+
+
 def build(system_dir):
     rows = list(csv.DictReader(open(SECTIONS, newline="", encoding="utf-8")))
     wanted = {(r["package"].lower(), r["class"].lower()) for r in rows if r["resolution"] == "ok"}
@@ -98,14 +114,26 @@ def build(system_dir):
         if arm == "tweak":
             named[path].append("%s.%s" % (pkg, cls))
     out = []
+    homes = class_homes()
     for r in rows:
         key = (r["package"].lower(), r["class"].lower())
         cfg = names.get(key) if r["resolution"] == "ok" else None
+        home = ""
+        if not cfg:
+            # The section's prefix is part of its key, but the class it meant may live under another package:
+            # take the bare name's home when exactly one package carries it, and its record's file name.
+            cands = homes.get(r["class"].lower(), [])
+            if len(cands) == 1 and cands[0].lower() != r["package"].lower():
+                home = cands[0]
+                cfg = names.get((home.lower(), r["class"].lower()))
         arm, path = rule(cfg)
         row = {"file": r["file"], "line": r["line"], "section": r["section"], "package": r["package"],
-               "class": r["class"], "config_name": cfg or "", "arm": arm if r["resolution"] == "ok" else "none",
-               "composed": path or "", "file_named": "yes" if named.get(r["file"].lower()) else "no"}
-        if r["resolution"] != "ok":
+               "class": r["class"], "class_home": home, "config_name": cfg or "",
+               "arm": arm, "composed": path or "",
+               "file_named": "yes" if named.get(r["file"].lower()) else "no"}
+        if home:
+            row["verdict"] = "misnamed"
+        elif r["resolution"] != "ok":
             row["verdict"] = "no_class"
         elif not cfg:
             row["verdict"] = "no_name"
@@ -174,8 +202,9 @@ def totals(rows, cls_keys):
 def report(rows=None):
     rows = rows or read_artifact()
     t, files = totals(rows, keys_per_class())
-    print("sections %d: own %d, other %d, no_name %d, no_class %d"
-          % (t["sections"], t["verdict_own"], t["verdict_other"], t["verdict_no_name"], t["verdict_no_class"]))
+    print("sections %d: own %d, other %d, misnamed %d, no_name %d, no_class %d"
+          % (t["sections"], t["verdict_own"], t["verdict_other"], t["verdict_misnamed"],
+             t["verdict_no_name"], t["verdict_no_class"]))
     print("keys: %d reachable through the class's own file, %d outside it" % (t["own_keys"], t["lost_keys"]))
     print("arms: %s" % t["arms"])
     print("files %d, never opened by any class's name: %d (%d sections)"
@@ -194,6 +223,8 @@ def doc_table(rows):
              % t["verdict_own"],
              "| the class reads a different file | %d | the section is dead unless its own file is the one named |"
              % t["verdict_other"],
+             "| the section names a class of another package | %d | the path is the key, so the row is dead |"
+             % t["verdict_misnamed"],
              "| the class declares no `config(...)` | %d | no file name to compose |" % t["verdict_no_name"],
              "| the section names no class | %d | no object to load it |" % t["verdict_no_class"],
              "| keys on an own-file section | %d | applied when that class loads its file |" % t["own_keys"],
@@ -243,6 +274,7 @@ def check():
     """
     sections = list(csv.DictReader(open(SECTIONS, newline="", encoding="utf-8")))
     rows = read_artifact()
+    homes_by_class = class_homes()
     if len(rows) != len(sections):
         print("FAIL tweak-loader: %d rows against %d section occurrences" % (len(rows), len(sections)))
         return 1
@@ -260,6 +292,16 @@ def check():
             print("FAIL tweak-loader: %s:%s arm %r verdict %r"
                   % (r["file"], r["line"], r["arm"], r["verdict"]))
             return 1
+        if r["verdict"] == "misnamed":
+            homes = homes_by_class.get(r["class"].lower(), [])
+            if r["class_home"] not in homes or r["class_home"].lower() == r["package"].lower():
+                print("FAIL tweak-loader: %s:%s home %r does not carry %s"
+                      % (r["file"], r["line"], r["class_home"], r["class"]))
+                return 1
+        elif r["class_home"]:
+            print("FAIL tweak-loader: %s:%s carries a home under verdict %r"
+                  % (r["file"], r["line"], r["verdict"]))
+            return 1
         if r["arm"] == "tweak" and r["composed"] != tc.file_for_config(r["config_name"]):
             print("FAIL tweak-loader: %s:%s composes %r from %r"
                   % (r["file"], r["line"], r["composed"], r["config_name"]))
@@ -271,7 +313,8 @@ def check():
             print("FAIL tweak-loader: %s:%s file_named %r against the rows' own paths"
                   % (r["file"], r["line"], r["file_named"]))
             return 1
-        want = ("no_class" if s["resolution"] != "ok" else
+        want = ("misnamed" if r["class_home"] else
+                "no_class" if s["resolution"] != "ok" else
                 "no_name" if not r["config_name"] else
                 "own" if r["composed"] == r["file"].lower() else "other")
         if r["verdict"] != want:
