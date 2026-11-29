@@ -3929,7 +3929,8 @@ variable-width value, and not before the flags* and *The code combines the two m
 **2026-11-29 (twenty-third): the residue is the array's count and first reference, and one bit of fourteen has a
 declaration.** Both questions the previous entry left are answered from the writer and from the population. (1) The
 record array's count goes through the archive's index codec (`FUN_000637e0`, called from `FUN_0003d900` and
-`FUN_0003d160`), so it is one byte below 64 and two above; `count*4` at `0x3d177` is the in-memory reservation. A
+`FUN_0003d160`), so it is one byte below 64 and two above; the reservation is `Num*0xc` at `0x3d91e` (`0x3d177`'s `count*4` is
+`FUN_0003d160`'s other array). A
 reference is one to three bytes (max 2 on 1,008 of 1,181 fronts, 3 on 111), so an element is **9 to 13** bytes and
 the "at least nine" bound that refuted this head was a lower bound. Walked from the field list's own end, the array
 plus the closing group lands exactly on the block start on **998 of 1,185** rows and on **14 of the 25** short ones;
@@ -3946,6 +3947,24 @@ a bit completely** is the label table a `State` carries (the version-130 build h
 this version that emits the mask. Numbers: `docs/NATIVE_VM.md`, *The residue is the array's count and its first
 reference, and the anchor is what is late* and *Every mask position has a population, and one of fourteen has a
 declaration of its own*.
+
+**2026-11-29 (twenty-fourth): the closing group starts at the array's end, and the last residue was the array.**
+Both items the previous entry left open close here. (1) Anchored at the array's end, `walk_group` (the four fields
+with no required end) parses a group on **1,181 of 1,181** walkable fronts, with a negative reference inside the
+import table on **1,177**, and on **998** the group ends exactly on the located block start -- the same 998 the
+anchored parse counted, so the two readings agree where both can speak and the free walk states the other 183. The
+51 rows whose array ends *at* the located start are the locator sitting on the group: it starts there and ends on
+the payload's terminator on 38, so nothing is missing on them; the three outliers (`HerdAnimal` by 137,
+`UWindowPulldownMenuItem` by 12, `LinkedGateEventHorizon` by 1) are locator starts *inside* the array. The null moves
+the anchor and not the grammar: one byte later 177, one byte earlier 1, +2..+9 0-1. (2) `UWindowPulldownMenuItem`'s
+98-byte residue is the record array's own first 98 bytes -- count 18, nine-byte elements whose references name
+classes 15 = itself, 2 = `UWindowList` and 26 = `UWindowPulldownMenu` sixteen times -- and the group at `+229`
+(eight bytes, reference -9) ends at `+236`, one byte before the payload's end. The front there was never short: the
+field list ends where the writer's array begins, and both the locator's start and the anchor's head are inside it.
+**What U17 still holds open** is the label table that would name a mask bit (`FuncMap` arrives at version 160 and
+this build is 130), which is the mask thread's next instrument and no longer this one's. Numbers:
+`docs/NATIVE_VM.md`, *The closing group starts at the array's end on 1,181 of 1,181* and *`UWindowPulldownMenuItem`'s
+98-byte residue is the array's own first 98 bytes*; `inventory/class_record_front_fields.csv` (71 columns).
 
 ## U18. What a `delegate` property's default value is — closed: it is `{object, name}`, and three of the 42 were a locator offset
 

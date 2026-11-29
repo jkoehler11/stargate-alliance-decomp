@@ -2062,8 +2062,9 @@ them, so on a front that closes the count is the next byte after `+0x4ac`.
   bits, a `0x40` continuation and the `0x80` sign; every following byte carries seven bits with `0x80` continuing,
   up to five bytes; the raw-dword path (`0x37110`) is taken only when **both** archive flag dwords at `+0x10` and
   `+0x14` are zero, which never holds while saving; the loading path asserts the value round-trips
-  (`L"Mismatch: %08X %08X"`, `0x574d0`). So `push count*4` at `0x3d177` is the array's **reservation in memory**
-  (four bytes an `FName`), not its disk width, and a count of 64 or more needs **two** bytes on disk.
+  (`L"Mismatch: %08X %08X"`, `0x574d0`). So the array's **reservation in memory** is `Num*0xc` at `0x3d91e` -- a
+  twelve-byte element, the reference and its two dwords -- and a count of 64 or more needs **two** bytes on disk;
+  the `count*4` at `0x3d177` belongs to `FUN_0003d160`, the build's other array, not to this one.
 * **The element is 9 to 13 bytes.** Of the 1,181 fronts whose array reads, the widest reference is 1 byte on 38
   rows, **2 on 1,026** and **3 on 117**; the element is a reference plus the two dwords `0x3d900` streams after it,
   so a bound of nine bytes an element is a lower bound. That bound is what refuted the "residue is the array's head"
@@ -2074,15 +2075,82 @@ them, so on a front that closes the count is the next byte after `+0x4ac`.
   its first reference on 24 of 25** (`head - arr_start` is 1-3). The four one-byte residues are exactly the four
   arrays whose count needs two bytes (`HerdAnimal` 143, `StargateScoreBoard` 145, `TeamDeathMatch` 161,
   `UWindowList` 128), and every two- or three-byte residue is a one-byte count followed by a two- or three-byte
-  first reference. `UWindowPulldownMenuItem`'s 98-byte residue is a different shape (a repeated sixteen-byte run)
-  and stays unexplained.
-* **Eight more are a locator result.** `UWindowList`, `UWindowLayoutRow`, the four `UWindowSB*Button`s, `M3UParser`
-  and `MaterialTrigger` end the array **at or one byte before** the located block start (`arr_to_block` 0 or 1), so
-  on those the group is what is missing and the front is complete; the three that disagree are `HerdAnimal` (-137),
-  `UWindowPulldownMenuItem` (-12) and `LinkedGateEventHorizon` (-1).
+  first reference. `UWindowPulldownMenuItem`'s 98-byte residue is that class's **own array** -- its count is 18,
+  the array starts where the field list ends, and the anchor's head is inside its eighth element (see
+  *`UWindowPulldownMenuItem`'s 98-byte residue is the array's own first 98 bytes* below) -- so it is not a field
+  the list leaves out, and no residue is left unexplained.
+* **51 rows are a locator result, and the group is not missing.** `UWindowList`, `UWindowLayoutRow`, the four
+  `UWindowSB*Button`s, `M3UParser` and `MaterialTrigger` are among them: they end the array **at** the located
+  block start (`arr_to_block` 0), and the closing group starts on that very byte and ends on the payload's
+  terminator on 38 of the 51: the locator's start is the group's own start, so those rows are complete, not
+  short of a group. The
+  three that disagree are `HerdAnimal` (-137), `UWindowPulldownMenuItem` (-12) and `LinkedGateEventHorizon` (-1),
+  where the located start is **inside** the array and the group at its end still reaches the terminator.
 
-Control: the 53 columns already committed reproduce **byte for byte** over the 1,185 rows (0 cell differences), and
+Control: the 61 columns already committed reproduce **byte for byte** over the 1,185 rows (0 cell differences), and
 `--check` grew the array walk's cases (a two-byte count, a three-byte reference, a reference outside the tables).
+
+### The closing group starts at the array's end on 1,181 of 1,181
+
+The array's end is the one boundary in this record that is measured rather than located, so it is the right anchor
+for the closing group: `class-record-front.py --array-report` now runs `class-defaults-recordend.py`'s `walk_group`
+-- the same four fields (`names, reference, config name, list`) with **no required end** -- from the byte the array
+walk stopped on. Ten columns carry it (`arr_payload`, `grp_ok`, `grp_end`, `grp_to_block`, `grp_to_payload`,
+`grp_names`, `grp_ref`, `grp_ref_ok`, `grp_ctl1`, `grp_prev`), appended so the artifact's 61 committed columns
+reproduce byte for byte.
+
+* **A group parses there on 1,181 of 1,181 walkable fronts**, and its reference is negative and inside the import
+  table on **1,177** (`-nimports <= ref < 0`; the four that miss are `M3UParser`'s export reference and three
+  positive ones). Names counts are 2 to 5, median 3.
+* **It ends exactly on the located block start on 998** -- the same 998 `arr_group_ok` counted from the anchored
+  side, so the two readings agree where both can speak and the free walk adds the 183 the anchored parse could not
+  state.
+* **The 51 rows whose array ends *at* the located start are the locator sitting on the group.** Their group starts
+  on that byte and ends **on the payload's terminator** (one byte before its end, the last byte `00`) on **38**;
+  names counts 3 on 40, 4 on 10, 2 on 1. Nothing is missing there: the record's block start is the group's own
+  end, `grp_to_block` -2 to -8.
+* **The three that disagree are a locator start inside the array**: `HerdAnimal` (137 bytes in),
+  `UWindowPulldownMenuItem` (12) and `LinkedGateEventHorizon` (1). On all three the group at the array's end still
+  ends on the payload's terminator, so the array, not the locator, closes the record.
+* **The null shifts the anchor, not the grammar.** The same four fields aimed **one byte later** end on the block
+  start on **177** rows and **one byte earlier** on **1**; at +2..+9 the count is 0 or 1. A permissive grammar
+  cannot produce that profile, because the offsets around the array's end are charged the same parse.
+* **57 rows end the group on the payload's terminator overall** -- the 38 above, the three outliers, and 16 whose
+  located start is 1-5 bytes past the group's end.
+
+The writer's element is a 12-byte in-memory struct, which is what makes the disk element 9 to 13 bytes: `0x3d90e`
+reserves `Num*0xc` before `FUN_0003d900` streams each element as one reference plus two dwords. The `count*4`
+reservation at `0x3d177` is **not** this array's: it belongs to `FUN_0003d160`, the build's second array (raw
+four-byte elements, called on `+0x4f4` from version 99).
+
+    make class-record-front
+    python3 tools/class-record-front.py --array-report
+
+Control: the 61 columns already committed reproduce byte for byte over the 1,185 rows (0 cell differences); the
+`--array-report` numbers reproduce over two consecutive runs; `--check` grew five cases (a group at the array's end
+that ends on the block, one that runs to the terminator, one aimed at the locator's start, and both shifted
+anchors), with no dump and no writes.
+
+### `UWindowPulldownMenuItem`'s 98-byte residue is the array's own first 98 bytes
+
+The row that stayed open through three bundles is a front whose field list stops **98 bytes** short of the anchor's
+head, and the residue repeats one nine-byte unit sixteen times
+(`1a 00 00 00 00 bc 65 05 3d`). It is the record array: the array walk starts exactly where the fixed field list
+ends (payload `+66`, the byte after `+0x4ac`), reads a one-byte count of **18**, and consumes 163 bytes of the
+payload's 237, so the residue is the array's first 98 bytes and the anchor's head (`+164`) is inside its eighth
+element. The 18 references name **classes**: 15 = `UWindow.UWindowPulldownMenuItem` itself, 2 = `UWindowList`, then
+`UWindowPulldownMenu` sixteen times, each with the same two trailing dwords -- one class listing its parent and its
+own child class.
+
+The record then closes the way every other one does: a group at `+229`, eight bytes -- names count 3 `[1, 4, 5]`,
+reference **-9**, config name 0, empty list -- ending at `+236`, one byte before the payload's end. The located
+block start (`+217`) and the anchor's group (`+210..+217`) are both inside the array, which is why every reading of
+this row failed: the locator found a start 12 bytes before the array ends, and the anchor found a "group" made of
+array bytes.
+
+This closes U17's last residue: on the 25 short fronts the anchor is late by 1-3 bytes, and on this one the *front*
+was never short -- the field list ends where the writer's array begins, and the 98 bytes are the first elements of
+the array the same tool walks.
 
 ### Every mask position has a population, and one of fourteen has a declaration of its own
 

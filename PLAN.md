@@ -20452,3 +20452,34 @@ sequence.
   boot, no Ghidra round.
 - **Not in this PR:** `UWindowPulldownMenuItem`'s 98-byte residue, and the label table that would finish naming a
   mask bit (`UState`'s `FuncMap` arrives at version 160).
+
+### Execution notes (2026-11-29, the closing group sits on the array's end, and the last residue is the array)
+
+- **Task.** #1035 left two items on this thread: the rows whose array ends at the located block start, and
+  `UWindowPulldownMenuItem`'s 98-byte residue. Both are measured here, together with the writer's element width.
+- **The group starts at the array's end on 1,181 of 1,181.** `--array-report` now runs
+  `class-defaults-recordend.py`'s `walk_group` from the byte the array walk stopped on: a group parses there on every
+  walkable front, carries a negative in-import reference on **1,177**, and ends exactly on the located block start on
+  **998** -- the same 998 `arr_group_ok` counted from the anchored side. On the **51** rows whose array ends *at* the
+  located start the group begins there and ends on the payload's terminator on **38**, so the locator's start is the
+  group's own start and nothing is missing; the three outliers (`HerdAnimal` 137 in, `UWindowPulldownMenuItem` 12,
+  `LinkedGateEventHorizon` 1) are locator starts *inside* the array.
+- **The null moves the anchor, not the grammar:** the same four fields one byte later end on the block start on 177
+  rows, one byte earlier on 1, and at +2..+9 on 0 or 1. 57 rows end the group on the payload's terminator.
+- **The last residue is the array.** `UWindowPulldownMenuItem`'s 98 bytes are the array's own first 98 -- count 18,
+  nine-byte elements whose references name classes 15 = itself, 2 = `UWindowList` and 26 = `UWindowPulldownMenu`
+  sixteen times -- and the group at `+229` (eight bytes, names `[1, 4, 5]`, reference -9, empty list) ends at `+236`,
+  one byte before the payload's end. The front was never short there: the locator's start and the anchor's head are
+  both inside the array.
+- **Corrections in place:** the array's reservation is `Num*0xc` at `0x3d91e`, not `count*4` at `0x3d177` (that is
+  `FUN_0003d160`'s other array); the "eight rows" are 51 and the group is not missing on them; the 98-byte residue is
+  explained rather than left open.
+- Control: the 61 committed columns reproduce byte for byte (0 cell differences over 1,185 rows), the ten new columns
+  are appended after `flags_stamp`, `--check` grew five cases (a group at the array's end, one running to the
+  terminator, one aimed at the locator's start, both shifted anchors), and the report reproduces over two runs.
+- Tool (`tools/class-record-front.py`: `array_at`'s `walk_group` call, `arr_payload`, the nine `grp_*` columns,
+  `report_array`) + `inventory/class_record_front_fields.csv` (71 columns) + `docs/NATIVE_VM.md` (two sections, three
+  paragraphs corrected in place) + `docs/UNKNOWNS.md` U17 + `docs/ARTIFACTS.md` + this note. Reads the packages and
+  two committed tables; no boot, no Ghidra round.
+- **Not in this PR:** the label table that would name a mask bit (`FuncMap` arrives at version 160, this build is
+  130), which the mask thread owns.
