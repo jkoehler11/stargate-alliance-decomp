@@ -20239,6 +20239,40 @@ sequence.
   widening rule (`--sizefield`), which is a writer question now.
 - **Files:** `tools/l1-change.py`, `docs/L1_READINESS.md`, `PLAN.md`.
 
+### Execution notes (2026-11-28e, L1: the sampler was booting a dead disc, and one session with both instruments says so)
+
+- **Task.** `docs/L1_READINESS.md` left one item open in so many words -- "run the sampler and the driver in the same
+  session against the same ISO and dump both launch lines side by side" -- under a contradiction it had quoted twice: an
+  EIP sampler reading `0x8001d1ea`/`HLT=1` for **400 of 400** samples on a build whose driver run repainted at 82 s.
+- **The measurement.** Three boots, one session, one image (the shipped disc's built ISO, 2,258,370,560 bytes, md5
+  `b4d6b1f2...`), one HDD copy per run: `drive.py --seconds=70 --step=pad=start --step=wait=12 --step=pad=a --step=cpu=3`
+  repainted **1,003 px** on the start press (under its own 2,874-px noise floor) and **30,468 px** on A, with 3 EIP
+  samples and 0 in the kernel; the shipped `eip-functions.py --vpad --tap-at 0:start --tap-at 12:a` read **200 samples,
+  153 distinct EIPs, 178 inside a named function, 8 in the kernel**; the same command with a private `XDG_DATA_HOME`
+  read **200 / 159 / 170 / 14**. No idle loop anywhere -- the sampler was never blind.
+- **Why the old sets were idle.** Each sampler run keeps its TOML and `eips.txt`: the four idle sets of 2026-11-24
+  (`eip-a`, `eip-c`, `eip-d`, `eip-tap`, 1,600 samples) all booted `sg1-dead2.iso` and `eip-ins` (680) booted
+  `sg1-ins.iso` -- **1 address, 1,600 samples** -- while every run on the image that plays reads user code (`eip-b`
+  207 distinct of 300, `eip-early` 585 of 1,200, `eip-run6` 180 of 240). The driver has a run on the same dead image
+  (`drive-dead2`) whose `01-press.png` and `02-menu.png` are byte-identical, so it does not repaint there either: the two
+  instruments always agreed about that disc, and the page compared it against a run on a different one.
+- **The tool.** `tools/xemu/eip-functions.py` now gives the child a **private base path** (`<out>/xdg`) because xemu
+  merges `$XDG_DATA_HOME/xemu/xemu/xemu.toml` **over** `-config_path` -- measured, the shipped sampler's log line reads
+  `base path: /home/james/.local/share/xemu/xemu/` against `<out>/xdg/xemu/xemu/` with the fix, and on this desktop that
+  base file binds port 1 to a physical pad, so a `--vpad` tap was pressing a device the guest never saw. It also passes
+  `SDL_GAMECONTROLLERCONFIG`/`SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS` the way `drive.py` does, copies its EEPROM
+  (`--eeprom`, default the shared profile image), and writes **`out/run.json`** -- disc path, size and sha256, HDD
+  identity, EEPROM md5, base path, TOML digest, launch argv -- plus a `--check` that fails when the isolation, the TOML
+  or the identity record is broken. `tools/xemu/smoke.py` gets the same private base path, since it boots without one
+  for the same reason.
+- **Retracted in place.** The page's "Two instruments disagree on the same ISO" and "The tap did not fix the sampler"
+  sections each carry a retraction naming the run that contradicts them (`eip-tap` on `sg1-dead2.iso`), its "honest next
+  step" is replaced by this measurement, and the tooling note that said the sampler's launch parameters were "otherwise
+  correct" is corrected: the binding it wrote was being overridden.
+- **Not in this PR:** *why* the dead images fail -- both instruments only agree about them here, and the payload
+  experiments' cause is their own item; and a body that uses a construct no shipped body exercises (front end).
+- **Files:** `tools/xemu/eip-functions.py`, `tools/xemu/smoke.py`, `docs/L1_READINESS.md`, `PLAN.md`.
+
 ### Execution notes (2026-11-28d, L1: the stamp shows a value the guest computes, at a payload that grew and one that shrank)
 
 - **Task.** `docs/L1_READINESS.md`'s last section left two items -- "a change whose *result* is observed rather than its
