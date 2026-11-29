@@ -3880,6 +3880,31 @@ defaults block and now its script stream are all accounted for by the writers. N
 stored script is the executed script, with its references compact*; `inventory/class_script_expand.csv`.
 
 
+**2026-11-29 (twenty-first): the mask indexes a 58-entry map the payload does not carry, and the short fronts'
+residue is a field.** The 22-byte state header's only per-class field is `ProbeMask`, and no row of the 1,185
+anchored fronts carries a bit above 57 -- so the map it indexes holds at most 58 entries, while the same classes own
+0 to 19 `Function` declarations and inherit 214 to 1,021, which makes the index space neither list. (The previous
+entry's 2,541 "bits at or beyond the class's own `Function` exports" is a statement about how empty the own list is,
+not about inheritance.) Resolving every set bit against the four index spaces the packages carry
+(`tools/class-record-front.py`; `inventory/class_record_front_fields.csv`'s `chain_len`, `probe_bit_max`,
+`probe_names`, `probe_own_names`) leaves the ancestor chain as the only one that behaves like a map: 31 of 31 mask
+values that occur twice or more resolve to a single name-set under it, against 26 of 31 (mean 1.45 name-sets) for the
+class's own declarations and 2.26 for the chain sorted by name. That consistency is circular -- the value is
+inherited, so every carrier shares the prefix its bits fall in, and any inherited-prefix-first order reproduces it --
+and `UState::FuncMap` arrives at version 160 while this build is 130, so the compiler's table is not serialized.
+**What would settle a bit** is the code that reads the eight bytes at `+0x80` (`UState::Serialize` is `0x394c0`; a
+reader takes the index from the map it tests, so its operand names the table), or a version-130 licensee-4 compiler
+that emits the mask.
+The 25 short fronts' 1-3 byte residue is decided the other way, by arithmetic rather than by another guess. Read as
+the record array's own head (a compact count then at least nine bytes per element) it ends **12 to 678 bytes past**
+the group's start on 21 of the 25 rows, and its own compact run ends exactly **one byte past** the anchor's head on
+**25 of 25** (against 0 of 25 for the equal-length window one window earlier), so the boundary sits inside a value
+that begins in the residue and the field list is one byte short there rather than the head being late. **What would
+settle what the field is**: `UClass::Serialize` (`0x3a800`) between `UState`'s header and its array call at
+`0x3a8a6` -- the only place that body writes a variable-length value in front of the record array. Numbers:
+`docs/NATIVE_VM.md`, *The 22 bytes are `UState`'s header, and `ClassFlags`'s bits are the declaration's*.
+
+
 ## U18. What a `delegate` property's default value is — closed: it is `{object, name}`, and three of the 42 were a locator offset
 
 **Observed.** Three class-level values do not render, and they are one property in three classes:

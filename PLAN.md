@@ -6956,6 +6956,40 @@ are limited to expected fields (checksum/timestamp) and documented.
   tail's widths are named*) + `docs/UNKNOWNS.md` U17 + `make class-record-fields` + this note. Reads the packages
   and the committed prefix table; no boot, no value decoded.
 
+### Execution notes (2026-11-29, the mask is 58 positions wide and the residue is a field, not a late anchor)
+
+- **`ProbeMask`'s index space is 58 entries, and it is neither of the class's own lists.** The 22-byte state header's
+  only per-class field takes 47 values over 1,156 rows, and **no row carries a bit above 57** -- so the map behind it
+  holds at most 58 entries, while the same classes own **0 to 19** `Function` declarations and their inherited lists
+  run **214 to 1,021**. The previous note's count of 2,541 bits "at or beyond the class's own `Function` exports" is
+  the own list's emptiness rather than a statement about inheritance (419 own declarations over 1,156 classes) and is
+  replaced by the width.
+- **The inherited chain is the only space that behaves like a map, and its consistency is circular.** Resolving every
+  set bit against four spaces the packages carry -- own declarations, the ancestor chain root first, that chain in
+  export-table order, and the chain sorted by name -- gives one name-set per repeated mask value **31 of 31 (mean
+  1.00)** under the chain, **26 of 31 (1.45)** under the own declarations and **2.26** under the name sort. The chain
+  wins because the value is inherited: every carrier shares the prefix its bits fall in, and any
+  inherited-prefix-first order reproduces it. `UState::FuncMap` is added at version 160 and this build is 130, so the
+  table is not in the payload; the instrument is the reader of `+0x80`, not another ordering.
+- **The 25 short fronts' residue is a field, not an anchor one to three bytes late, and the arithmetic says so.**
+  Read as the record array's own head (a compact count then at least 9 bytes an element) the residue ends **12 to 678
+  bytes past** the group's start on **21 of 25** rows, so the count cannot be there; its own compact run ends exactly
+  **one byte past** the anchor's head on **25 of 25** (against **0 of 25** for the equal-length window one window
+  earlier), so the boundary is inside a value that begins in the residue and the field list is a byte short there.
+  What the field is stays open: the four one-byte rows carry `4f`, `51`, `61` and `40`, none of which is a whole
+  compact (all set bit 6).
+- Control: the 42 committed columns reproduce **byte for byte** on the same packages (0 cell differences over 1,185
+  rows) and the 10 new ones ride on the same walk; `--check` grew the mask reader (a bit past the list is counted,
+  not named), the ancestor chain (root first, functions following it) and the residue's three readings (a count of 3
+  needs 9 bytes an element, a one-byte value ends on the head, bit 6 takes the head's byte as its continuation).
+- Tool (`tools/class-record-front.py`: `class_tables()`, `ancestor_chain()`, `chain_functions()`, `mask_names()`,
+  `residue_readings()`, `compact_run()` and the 10 columns above) + `inventory/class_record_front_fields.csv` (1,185
+  rows, 52 columns) + `docs/NATIVE_VM.md` (*The 22 bytes are `UState`'s header...*, corrected in place) +
+  `docs/UNKNOWNS.md` U17 (twenty-first) + `make class-record-front` (unchanged) + this note. Reads the packages, the
+  anchor artifact, `inventory/class_reach.csv` and the class text; no boot, no Ghidra round, no value decoded.
+- **Not in this PR:** the reader of `+0x80` in `default.xbe` (the route that names a bit), and which writer emits the
+  1-3 bytes in front of the record array.
+
 ### Execution notes (2026-11-28g, the 22 bytes are `UState`'s header, and the flags dword is the declaration's)
 
 - **The state header is named, and three of its four fields are constants.** `UState::Serialize` (`0x394c0`) writes

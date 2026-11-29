@@ -702,9 +702,10 @@ def report_fields(rows, tree=None):
     print("  the mask is the family's: %d of %d rows in the %d families that declare the same `extends` carry their"
           " family's modal mask (%d distinct masks over %d rows)"
           % (same, sum(len(v) for v in multi), len(multi), len(set(masks)), len(masks)))
-    print("  %d set bits land at or beyond the class's own `Function` exports (%d own declarations in all), so the"
-          " bits index a map that includes the inherited functions"
+    print("  %d set bits land at or beyond the class's own `Function` exports, which is how empty that list is (0 to"
+          " %d declarations, %d in all) and not a statement about inheritance; the mask's width is below"
           % (sum(int(r["probe_beyond"]) for r in closed if str(r.get("probe_beyond", "")) != ""),
+             max(int(r["own_functions"]) for r in closed if str(r.get("own_functions", "")) != ""),
              sum(int(r["own_functions"]) for r in closed if str(r.get("own_functions", "")) != "")))
     print("controls: the same walk one byte later closes %d (naming the class %d); at the array's head %d;"
           % (sum(int(r["ctl_shift"]) for r in rows), sum(int(r["ctl_shift_name"]) for r in rows),
