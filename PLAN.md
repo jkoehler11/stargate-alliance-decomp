@@ -21017,6 +21017,11 @@ settle it.
       field through the package name table on 2,083 classes (375 agree with the declaration, 0 differ) and names
       seven of the corpus's 13 flagged-but-nameless classes -- five game modes read `Tweak_MP_GameModes`, two
       read `System`; the other six have no readable group and their next instrument is the element walk.
+- [x] 2.5aa **which file the chain has to open**: `tools/tweak-inherit.py` puts every (class, ancestor) pair of
+      the 1,938-key inheritance surface against the two files a walk could name -- 1,323 keys (648 tune) sit in
+      the *ancestor's* own file, 341 of the 362 in the class's file are the same family-file rows, and 594 are
+      dead (298 under a wrong package prefix, 296 only in a third class's file) -- so the loop names each
+      ancestor's own `config(...)` file, not the object's.
 - [~] 4.8x **engine-lineage second tree**; the eleven packages with no stock twin are measured in the next note.
 
 Files: `tools/tweak-census.py`, `docs/systems/TUNING.md`, `docs/EXTERNAL_REDIAL.md`, `inventory/tweak_sections.csv`,
@@ -21046,6 +21051,39 @@ sections, which name `StargateVehicles` classes under a `StargateContent` prefix
 Files: `tools/tweak-loader.py`, `tools/class-config-name.py`, `inventory/tweak_loader.csv`,
 `inventory/class_config_names.csv`, `docs/systems/TUNING.md`, `Makefile`, `PLAN.md`.
 
+**2026-11-29 -- which file the class-chain loop has to open.** The per-file test itself takes the file as an
+argument: `FUN_00029800(section, out, ?, key, filename)` is 243 bytes with `ret 0x14`, and its body reads the one
+name it was handed (`0x2982a`), looks the section up in the returned record (`0x29852`), looks the key up inside
+the section (`0x29900`) and copies the value (`0x36c60`). Its only direct caller in the image is the `cache.ini`
+reader (`FUN_0014b430`, site `0x14b574`; the format `%s\cache.ini` at `0x4fd210`, the section literal `Cache` at
+`0x4dca50`), so the class-config loop is not this query's caller and is still unread -- and what it must name is
+measurable from the content that was written for it.
+
+`tools/tweak-inherit.py` + `inventory/tweak_inherit.csv` (309 pairs over 180 classes, every inherited key
+attributed to the ancestor that carries it) compute both files a walk could name for each pair -- the class's own
+`config(...)`/record name and the ancestor's own -- and where the ancestor's section actually sits. **The
+ancestor's file is the surface: 147 pairs / 1,323 keys, 648 of them tuning a decoded default.** The class's file
+carries 362 keys, and 341 of those are the same rows again: family files where one section serves a whole family
+(`[StargateContent.JaffaBase]` in `pawns/jaffabase.ini` for nine Jaffa classes, `[Engine.GameInfo]` in
+`mp/gamemodes.ini` for the five game modes). Only 21 keys are in the class's file and not the ancestor's: the
+three stock `Engine` classes whose config name is `User` (`Pawn`, `Vehicle`, `Controller` -- a profile ini outside
+the corpus, so the copy in the descendant's tweak file is the only place their section could go) plus one
+`StargateContent.HaakenBot` section placed in its child's file.
+
+The 594 keys neither name reaches are content decisions, not parse failures. **298 name a class under the wrong
+package** -- `[StargateContent.StargatePawn]` for a `StargateGame.StargatePawn` (46 pairs, 277 keys, by itself the
+largest block) and `[StargateGame.StargateWeaponPickup]` for a `StargateContent.StargateWeaponPickup` (21 pairs) --
+so the path a class is looked up by is not the path the class table gives. **296 sit only in a third class's
+file**: `[Engine.Pawn]` and `[Engine.Vehicle]` are written into `Vehicles/APC.ini`, `Hummvee.ini` and
+`WarHawk.ini` and nowhere else, so the 64 pawn/weapon pairs that inherit from `Engine.Pawn` see those keys only if
+that other file is the one opened.
+
+**Next instrument:** the loop's own body -- the caller that walks `Super` and hands the getter a filename it
+composed per ancestor. That turns this corpus statement into the code fact; nothing else in the thread needs a
+boot or a Ghidra import. The same-file figure also settles the page's "corpus-wide" question from the content
+side: a corpus-wide search would reach the two misspelled sections and nothing else.
+
+Files: `tools/tweak-inherit.py`, `inventory/tweak_inherit.csv`, `docs/systems/TUNING.md`, `Makefile`, `PLAN.md`.
 ### Execution notes (2026-11-29, the eleven packages with no stock twin: 1,634 classes, 70.5% with no declaration oracle)
 
 **What was measured.** `inventory/stock_decl_diff.csv` covers the seven packages that exist under the same name

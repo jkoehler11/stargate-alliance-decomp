@@ -141,8 +141,9 @@ not:
 The class record agrees with the declaration on almost all of them: **333 of the 337 sections' classes carry
 `0x4:Config`**. The 15 flagged-but-nameless classes are the one disagreement — the record says the loader should
 ask them for an ini and the declaration gives it no name to ask for — and the class record carries a `ConfigName`
-field of its own (`tools/class-record-open-tail.py` reads the closing group), which is the next instrument for
-that gap.
+field of its own (`tools/class-record-open-tail.py` reads the closing group), which `tools/class-config-name.py`
+has since read (below): 375 names agree with the declaration to the letter, none differ, and the field names
+seven of the flagged-but-nameless classes -- so the disagreement is a missing *declaration*, not a missing name.
 
 Taken together, the placement result is a fact about the corpus, not yet about the loader. **The loader has since
 been read (below): it looks a section up inside one parsed file, so a misplaced section is not rescued by being
@@ -196,6 +197,15 @@ manager singleton `[0x005bf514]` for slot `+0x0c` (`0x28a13`) and skips the pars
 is `-1`-answering in the *static* error table (`0x000341e0`), but the live table `0x004c8db8` overrides it with
 `FUN_0001ddc0` (818 bytes), so `CHECKPOINTS.md`'s "why a `Tweak_` ini is never found" is a statement about the
 fallback object, not about the tuning reader.
+
+**Why an address census finds no caller, and what that means for the next read.** The cache is reached through a
+slot, not through an address: the object at `[0x005fbed4]` runs on a **21-entry vtable at `0x004d0ec8`**, installed
+by its own constructors (`mov [esi],0x4d0ec8` at `0x27c63` and at `0x2a1cf`, the latter then calling slot 14), every
+entry inside one code block (`0x27c90`–`0x2a180`). Slot 4 is `FUN_00029800` -- the five-argument query above -- and
+slot 13 is its sibling `FUN_00029c00`, which calls the reader and the section lookup directly. So the class-config
+path reaches this family as `call [cache+0x10]`, an `E8` census answers "no direct caller" for a body that has one,
+and the loop that walks `Super` will be found by the slot it calls, not by an address scan -- the same lesson
+`GNatives` taught, one table over.
 
 **What that does to the corpus.** The join is one row per section occurrence, and it moves the page's earlier
 inference: the 1,938 inherited keys are not evidence of a corpus-wide search. They are reachable only through
@@ -271,8 +281,80 @@ element walk (`tools/class-record-array-head.py`) rather than another read of th
 
     python3 tools/class-config-name.py --dump $(SG1_DUMP)/System -o inventory
     python3 tools/tweak-loader.py --dump $(SG1_DUMP)/System -o inventory
+    python3 tools/tweak-inherit.py -o inventory
     python3 tools/tweak-loader.py --write-doc docs/systems/TUNING.md
-    python3 tools/class-config-name.py --check && python3 tools/tweak-loader.py --check
+    python3 tools/tweak-inherit.py --write-doc docs/systems/TUNING.md
+    python3 tools/class-config-name.py --check && python3 tools/tweak-loader.py --check \
+        && python3 tools/tweak-inherit.py --check
+
+## Which file the class chain has to open (measured 2026-11-29)
+
+The loader's section test is per file, and the query carries the file: `FUN_00029800(section, out, ?, key,
+filename)` is 243 bytes, `ret 0x14`, and its body asks the reader for the one name it was handed (`0x2982a`),
+looks the section up in the record it got back (`0x29852`), looks the key up inside that section (`0x29900`) and
+copies the value out (`0x36c60`). So "one file per lookup" is not a property of the reader -- it is what the
+*caller* names, once per call, which means a chain walk can legitimately name a different file for every
+ancestor. Its only direct caller in the image is the `cache.ini` reader (`FUN_0014b430`, site `0x14b574`, the
+format `%s\cache.ini` at `0x4fd210` and the section literal `Cache` at `0x4dca50`), which reads one global file
+once; the class-config loop itself is still unread.
+
+What that loop must name is answerable from the corpus, because the shipped content had to be written for it.
+Every (class, ancestor) pair behind the 1,938 inherited keys names two files -- the class's own, and the
+ancestor's own -- and the ancestor's section sits in one of them, in both when the pair shares a family file, or
+in neither:
+
+<!-- generated:tweak-inherit -->
+| | count | |
+|---|---:|---|
+| class/ancestor pairs carrying inherited keys | 309 | of 180 classes |
+| inherited keys | 1938 | the census's 1,938-key surface |
+| the section sits in the **ancestor's** own file | 147 pairs | 1323 keys, 648 tune |
+| the section sits in the **class's** own file | 34 pairs | 362 keys, 121 tune |
+|   `both_files` | 27 pairs | a family file answers both names -- 341 keys, 120 tune |
+|   `ancestor_file` | 120 pairs | only the ancestor's name composes to it -- 982 keys, 528 tune |
+|   `class_file` | 7 pairs | only the class's own name composes to it -- 21 keys, 1 tune |
+|   `other_file` | 88 pairs | only a third class's file holds the section -- 296 keys |
+|   `misspelled` | 67 pairs | the corpus names the class under another package -- 298 keys |
+|   `absent` | 0 pairs | no section names the ancestor -- 0 keys |
+| keys either name can reach | 1344 | 649 tune; the other 594 need a section no lookup of this pair sees |
+
+| the pair's path name | the corpus spells it | pairs | keys |
+|---|---|---:|---:|
+| `StargateGame.StargatePawn` | `Stargatecontent.StargatePawn` | 46 | 277 |
+| `StargateContent.StargateWeaponPickup` | `StargateGame.StargateWeaponPickup` | 21 | 21 |
+<!-- /generated:tweak-inherit -->
+
+**The ancestor's own file is the one that carries the surface: 1,323 of the 1,938 keys, 648 of them tuning a
+decoded default.** The class's own file carries 362, and 341 of those are the same rows counted again --
+`JaffaBase` written once in `pawns/jaffabase.ini` for nine Jaffa classes, `Engine.GameInfo` once in
+`mp/gamemodes.ini` for the five game modes, and the weapon families the same way -- so a loop that names the
+*ancestor* reaches them all. The 21 keys only the class's file carries are the edge the rule needs stated:
+three stock `Engine` classes (`Pawn`, `Vehicle`, `Controller`) whose config name is `User`, a profile ini outside
+the corpus, so a copy in the descendant's tweak file is the only place their section could go; plus one section
+(`StargateContent.HaakenBot`) placed in its child's file instead of its own.
+
+The 594 keys neither name of the pair reaches are content decisions, not parse failures. **298 name a class
+under the wrong package** -- `[StargateContent.StargatePawn]` for a `StargateGame.StargatePawn`, and
+`[StargateGame.StargateWeaponPickup]` for a `StargateContent.StargateWeaponPickup` -- so the path a class is
+looked up by is not the path the class table gives, and `StargatePawn` alone costs 277 inherited keys over 46
+classes. **296 sit only in a third class's file**: `[Engine.Pawn]` and `[Engine.Vehicle]` are written into
+`Vehicles/APC.ini`, `Hummvee.ini` and `WarHawk.ini` and nowhere else, so the pawn and weapon classes that inherit
+from `Engine.Pawn` see those keys only if some other class's file happens to be the one opened.
+
+**So the loop a rebuild needs is one lookup per ancestor, naming that ancestor's own `config(...)` file and that
+ancestor's path name** -- not the object's file with the ancestor's name (that loses the 982 keys that exist in
+no other file) and not one file for the whole chain. The next instrument is that loop's own body: the caller that
+walks `Super` and hands the getter a filename it composed for each ancestor. Until that body is read, this is a
+statement about the corpus the loader was written for, which is the strongest claim its content can support.
+
+    python3 tools/tweak-inherit.py -o inventory
+    python3 tools/tweak-inherit.py --report
+    python3 tools/tweak-inherit.py --write-doc docs/systems/TUNING.md
+    python3 tools/tweak-inherit.py --check        # recomputes from the committed CSVs, no dump, writes nothing
+
+The tool reads five committed artifacts and nothing else (`classes.csv`, `tweak_keys.csv`, `tweak_sections.csv`,
+`tweak_loader.csv`, `class_config_names.csv`), so the whole table is one second in the container. `--check`
+recomputes every row and the block from them, so a hand-edited or half-regenerated artifact fails the gate.
 
 ## Artifacts
 
@@ -283,6 +365,7 @@ element walk (`tools/class-record-array-head.py`) rather than another read of th
 | `inventory/tweak_summary.csv` | one row per metric | the totals the block above renders |
 | `inventory/tweak_loader.csv` | one per section occurrence | the name its class declares (or its record carries), the reader's arm, the file that name composes to, and whether the section sits in it |
 | `inventory/class_config_names.csv` | one per class with a readable closing group | the declared `config(...)` name beside the record's `ConfigName` field and whether they agree |
+| `inventory/tweak_inherit.csv` | one per (class, ancestor) pair carrying inherited keys | both files the pair names, where the ancestor's section actually sits, and the keys it decides |
 
 `--check` reconciles the three with each other and with the block — the section rows' key lines against the key
 rows' occurrences, every verdict against its declared set, the summary against what the rows recompute — so a
