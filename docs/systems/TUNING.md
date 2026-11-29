@@ -198,6 +198,15 @@ is `-1`-answering in the *static* error table (`0x000341e0`), but the live table
 `FUN_0001ddc0` (818 bytes), so `CHECKPOINTS.md`'s "why a `Tweak_` ini is never found" is a statement about the
 fallback object, not about the tuning reader.
 
+**Why an address census finds no caller, and what that means for the next read.** The cache is reached through a
+slot, not through an address: the object at `[0x005fbed4]` runs on a **21-entry vtable at `0x004d0ec8`**, installed
+by its own constructors (`mov [esi],0x4d0ec8` at `0x27c63` and at `0x2a1cf`, the latter then calling slot 14), every
+entry inside one code block (`0x27c90`–`0x2a180`). Slot 4 is `FUN_00029800` -- the five-argument query above -- and
+slot 13 is its sibling `FUN_00029c00`, which calls the reader and the section lookup directly. So the class-config
+path reaches this family as `call [cache+0x10]`, an `E8` census answers "no direct caller" for a body that has one,
+and the loop that walks `Super` will be found by the slot it calls, not by an address scan -- the same lesson
+`GNatives` taught, one table over.
+
 **What that does to the corpus.** The join is one row per section occurrence, and it moves the page's earlier
 inference: the 1,938 inherited keys are not evidence of a corpus-wide search. They are reachable only through
 each ancestor's *own* name -- the ancestor's file has to be the one its section sits in, which the corpus does
@@ -308,6 +317,11 @@ in neither:
 |   `misspelled` | 67 pairs | the corpus names the class under another package -- 298 keys |
 |   `absent` | 0 pairs | no section names the ancestor -- 0 keys |
 | keys either name can reach | 1344 | 649 tune; the other 594 need a section no lookup of this pair sees |
+
+| the pair's path name | the corpus spells it | pairs | keys |
+|---|---|---:|---:|
+| `StargateGame.StargatePawn` | `Stargatecontent.StargatePawn` | 46 | 277 |
+| `StargateContent.StargateWeaponPickup` | `StargateGame.StargateWeaponPickup` | 21 | 21 |
 <!-- /generated:tweak-inherit -->
 
 **The ancestor's own file is the one that carries the surface: 1,323 of the 1,938 keys, 648 of them tuning a

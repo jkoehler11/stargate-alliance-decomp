@@ -389,7 +389,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/texture_export.csv` | 4412 | 10 | **no generator** |
 | `inventory/thunk_targets.csv` | 75 | 11 | `make thunk-targets` |
 | `inventory/token_map.csv` | 57 | 8 | `make token-map` |
-| `inventory/tweak_inherit.csv` | 309 | 18 | `make tweak-inherit` |
+| `inventory/tweak_inherit.csv` | 309 | 19 | `make tweak-inherit` |
 | `inventory/tweak_keys.csv` | 4463 | 9 | `make tweak-census` |
 | `inventory/tweak_loader.csv` | 337 | 10 | `make tweak-inherit` |
 | `inventory/tweak_sections.csv` | 337 | 16 | `make class-config-name` |

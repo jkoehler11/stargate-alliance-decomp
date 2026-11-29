@@ -41,8 +41,8 @@ ROOT = os.path.dirname(HERE)
 DOC = os.path.join(ROOT, "docs", "systems", "TUNING.md")
 ARTIFACT = "tweak_inherit.csv"
 FIELDS = ["class", "package", "class_file", "ancestor", "ancestor_package", "depth", "section", "ancestor_file",
-          "section_files", "verdict", "keys", "config_keys", "tune", "restate", "no_default", "no_block",
-          "uncompared", "conflict"]
+          "section_files", "named_elsewhere", "verdict", "keys", "config_keys", "tune", "restate", "no_default",
+          "no_block", "uncompared", "conflict"]
 VERDICTS = ("both_files", "ancestor_file", "class_file", "other_file", "misspelled", "absent")
 # a verdict that means "the ancestor's section is in a file one of the pair's two names composes to"
 REACHABLE = ("both_files", "ancestor_file", "class_file")
@@ -157,11 +157,13 @@ def build():
             else:
                 verdict = "other_file"
             counts = inherited[cls][anc]
+            elsewhere = ";".join(sorted(s for s in section_classes.get(acls.lower(), set())
+                                       if s.lower() != section.lower()))
             rows.append({"class": recs[0]["class"],
                          "package": pkg, "class_file": class_file, "ancestor": acls,
                          "ancestor_package": apkg, "depth": depth, "section": section,
                          "ancestor_file": ancestor_file, "section_files": ";".join(sorted(files)),
-                         "verdict": verdict,
+                         "named_elsewhere": elsewhere, "verdict": verdict,
                          "keys": counts["keys"], "config_keys": counts["config_keys"], "tune": counts["tune"],
                          "restate": counts["restate"], "no_default": counts["no_default"],
                          "no_block": counts["no_block"], "uncompared": counts["uncompared"],
@@ -257,7 +259,24 @@ def doc_table(rows):
         % (t["verdict_absent"], t["keys_absent"]),
         "| keys either name can reach | %d | %d tune; the other %d need a section no lookup of this pair sees |"
         % (t["reachable_keys"], t["reachable_tune"], t["lost_keys"]),
-    ])
+    ] + misspelled_rows(rows))
+
+
+def misspelled_rows(rows):
+    """The corpus's own spellings for a class, so the page never retypes one."""
+    groups = collections.defaultdict(lambda: [0, 0])
+    for r in rows:
+        if r["verdict"] != "misspelled":
+            continue
+        g = groups[(r["section"], r["named_elsewhere"])]
+        g[0] += 1
+        g[1] += int(r["keys"])
+    if not groups:
+        return []
+    out = ["", "| the pair's path name | the corpus spells it | pairs | keys |", "|---|---|---:|---:|"]
+    for (section, elsewhere), (pairs, keys) in sorted(groups.items(), key=lambda kv: -kv[1][1]):
+        out.append("| `%s` | `%s` | %d | %d |" % (section, elsewhere, pairs, keys))
+    return out
 
 
 def splice(text, name, block):
@@ -316,6 +335,10 @@ def check():
         parts = ("keys", "config_keys", "tune", "restate", "no_default", "no_block", "uncompared", "conflict")
         if sum(int(r[p]) for p in parts[2:]) != int(r["keys"]):
             print("FAIL tweak-inherit: %s <- %s default split does not sum to keys" % (r["class"], r["ancestor"]))
+            return 1
+        if bool(r["named_elsewhere"]) != (r["verdict"] == "misspelled"):
+            print("FAIL tweak-inherit: %s <- %s verdict %r with named_elsewhere %r"
+                  % (r["class"], r["ancestor"], r["verdict"], r["named_elsewhere"]))
             return 1
         files = r["section_files"].split(";") if r["section_files"] else []
         in_class = bool(r["class_file"]) and r["class_file"] in files
