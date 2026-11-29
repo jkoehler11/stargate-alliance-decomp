@@ -20310,13 +20310,19 @@ sequence.
   **text start**, not the token strip: **52 classes** begin with one or more blank lines before their first
   `class `/`//` token (409 rows with one, 60 with two, 12 with four), the compiler counted them, and the strip
   swallows them. Walking the cut back over each leading `\r\n` takes the exact count from **10,967 of 11,477** to
-  **11,459 of 11,572 (99.0%)**; the 113 rows left sit in 20 classes and on every one the offset misses the
-  declaration's line too, so that residue is the shipped text differing from the compiled source, not a counting
-  rule. The artifact also carries `decl_kind`: the 203 rows that read "no declaration" are **80** `delegate`,
-  **17** with their modifiers between `native(` and `function` (`native(225) static final function float
-  VSize(...)`), and **106** with no declaration in the text at all -- the tree's own pattern is untouched, the
-  fallback is this header's need. `--check` needs no dump: the declaration kinds add up to the scripted rows, and
-  the per-package status counts reconcile with `inventory/matching_baseline.csv`'s
+  **11,459 of 11,572 (99.0%)**. The pair then **picks** among the positions the text offers -- 10,657 of the
+  11,686 rows offer more than one -- by nearest line then nearest character, and the pick is the finding: 88 rows it
+  moved off a `strict` (or loose) declaration onto an **`ignores` entry inside a state** were the whole of the
+  96,153-character `PlayerController` outlier, because such a stub's position is the character **after** the name
+  (193 of 193). What is left is **269 rows in 72 classes** (`d_char` up to 585, 70 rows within four characters) and
+  the per-class profile `inventory/header_run_profile.csv` (`--profile`, dump-free): 4,056,310 characters confirmed
+  to the character, 1,129 `clean` classes, 27 `head`, 3 `tail`, 42 `interior` -- the text is not a prefix of the
+  compiled source, it carries the difference in one stretch (23 interior classes are a single pulse). `decl_kind`
+  records the shape the pair picked: **80** `delegate`, **13** with their modifiers between `native(` and
+  `function`, **193** `ignores` entries, **1** with no declaration in the text at all -- the tree's own pattern is
+  untouched, the fallback is this header's need. `--check` needs no dump: the declaration kinds add up to the
+  scripted rows, the ignores rows are exact to the character, the profile regenerates byte for byte from the row
+  artifact, and the per-package status counts reconcile with `inventory/matching_baseline.csv`'s
   `scripted`/`scriptless`/`operator` columns.
 
 ### Execution notes (2026-11-28c, L1: the header's size dword is what a length change has to move, and a compiled body at a new length is on screen)
@@ -20631,6 +20637,36 @@ sequence.
 - **Not in this PR:** the 19 names whose candidate position another name holds (they need a state that ignores one
   member of a co-pair), the 9 that share no bit (their carriers' clauses differ on every bit), and the switch reader's
   108 unseen blocks.
+
+### Execution notes (2026-11-29c, the declaration is picked by both words of the pair, and what is left is one stretch per class)
+
+- **Task.** The previous note left two things: which side moved, and the 58 multi-declaration classes whose deltas
+  were candidates because the nearest-line choice might have picked the wrong declaration. The second one was
+  answerable, and it was not a text question at all -- it was which declaration the pair names.
+- **The pick.** 10,657 of the 11,686 anchored rows name their function at more than one position (a class declares an
+  event and a state curates it out; a name is overridden in three states), and the old order -- `strict`, then
+  `delegate`, then `loose`, then `ignores` -- measured whichever shape matched first. `candidates()` now collects
+  every shape's position and `pick()` takes the one the (line, offset) pair names. The line-first and
+  character-first orderings pick the same candidate on all 11,686 rows, and the pick moves **88 rows, all of them
+  onto an `ignores` entry inside a state** (84 from `strict`, 4 from the loose pattern).
+- **The outlier was those 88 rows.** `Engine.PlayerController`'s 96,153 characters / 3,503 lines and `BotSG`'s
+  92,706 were `strict` declarations of an event the pair had not named. With the pick, `PlayerController` differs
+  **once, by 52 characters after `DualServerMove`** -- not a shorter revision. An `ignores` stub's position is the
+  character **after** the name, exact on 193 of 193, which is the second thing this bundle measured.
+- **What is left is text, and it is one stretch per class.** 269 rows in 72 classes, `d_char` up to 585 / 34 lines,
+  **70 of the 269 within four characters** (indentation). The per-class profile (`--profile` ->
+  `inventory/header_run_profile.csv`, generated from the row artifact with no dump) puts the samples in text order:
+  4,056,310 characters sit between two exact samples, 78,431 at a constant offset and 103,383 across a change point;
+  1,129 classes are `clean`, 27 `head`, 3 `tail`, 42 `interior`. **The text is not a prefix of the compiled source:**
+  23 of the 42 interior classes are a single pulse -- the delta rises at one declaration and returns at a later one
+  -- so each class's difference is one stretch, and `max_step_after` names the declaration it follows.
+- **The direction question stays open in U46**, now with the profile behind it: a second shipped build of the same
+  packages, or a published source for one class, is still what would settle it.
+- Files: `tools/header-run.py` (`candidates`/`pick`, the ignores-end position, `--profile`, five new `--check`
+  invariants), `inventory/header_run.csv`, `inventory/header_run_profile.csv`, `docs/BYTECODE.md` (regenerated block
+  and the pair/residue bullets), `docs/UNKNOWNS.md` (U46 rewritten, the line-word entry corrected), the `[~]` 3.7
+  text, this note. Not in this PR: the direction, and `StargateGame.StargatePawn`'s 22 change points (three times the
+  next-largest class), which wants a text dump rather than a profile.
 
 ### Execution notes (2026-11-29b, the header run's residue is 357 rows, not 113, and the difference has a size)
 

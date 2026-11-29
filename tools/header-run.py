@@ -7,10 +7,11 @@ dword behind the `Ar.Ver() >= 0x77` gate, two more dwords, and the script. The b
 between `FriendlyName` and the script -- the offset `--start` measured three ways, without saying what the run holds.
 
     python3 tools/header-run.py SYSTEM_DIR -o inventory     # writes inventory/header_run.csv
+    python3 tools/header-run.py --profile -o inventory      # writes inventory/header_run_profile.csv
     python3 tools/header-run.py --report                    # the same read, printed
     python3 tools/header-run.py --write-doc docs/BYTECODE.md
     python3 tools/header-run.py --check-doc docs/BYTECODE.md
-    python3 tools/header-run.py --check                     # no dump: reconciles with matching_baseline.csv
+    python3 tools/header-run.py --check                     # no dump: the CSV against matching_baseline.csv
 
 Four words, four answers (measured 2026-11-28, re-measured 2026-11-29 over all 18 packages, 12,472 `Function`
 exports):
@@ -24,37 +25,42 @@ exports):
   token: 52 classes begin with one or more blank lines before that token (409 rows with one, 60 with two, 12 with
   four), the compiler counted them, and the token strip swallows them -- which is what the 430 rows that looked one
   line early were. Walking the cut back over every leading `\\r\\n` is the rule (`blanks` says what it restored per
-  class), and 405 of the 481 restored rows are then exact. The 113 that still disagree sit in 20 classes and are a
-  different fact: the pair is **the body's first statement**, so the rule that finds it from the text (skip the
-  `{`, blanks, comments and `local` lines) reproduces the payload to the character and the line on **11,224 of the
-  11,581** declared rows -- and the 357 it does not are the text differing, measured in `d_char`/`d_line`; the 113
-  are the subset where the character delta is not a whole number of lines, so the line word catches them and the
-  text this tool reads and the text the compiler read differ *before* the function, not in how lines are counted.
-  Two rival counting rules are now measured negatives with their controls: block comments (38 of the 113 carry one
-  before the offset, but **4,909** exact rows do too) and `#`/`#exec` directives (1 of the 113, against **1,263**
-  exact rows), so neither is what the compiler counted differently. The shift also changes sign inside a single
-  class (`TransientAmbientCreature` runs +1..+4 and then -1..-2), which rules out a constant per-class offset.
-  The character delta is the wider instrument: **357 rows in 85 classes**, in 27 of which it is one constant for the
-  whole class (the head differs) and in 58 of which it changes between declarations, up to 96,153 characters and
-  3,503 lines in `Engine.PlayerController` -- that class's shipped text is a shorter revision, not a trimmed head.
+  class), and 405 of the 481 restored rows are then exact.
 * `w3` is the script's size **in memory**, with every compact index operand widened to four bytes -- the field
   `--sizefield` measures exactly (11,687 of 11,687); this tool prints the same word as a control, not as a new claim.
-* **All 12,472 `Function` exports carry the run, the 112 operator declarations included.** Their front decodes at
-  the same offset (eight bytes) and in the same shape, but its sixth value is the operator's own **symbol** in the
-  name table (`-`, `*`, `+=`, ...) rather than the export's name, and the export's name index appears nowhere in the
-  payload -- which is the whole of what made `locate()` answer `unaligned` for them. Their body ends on a two-byte
-  `0b 47` where a scripted body carries `04 0b 47`, so the run is read here without the name test and the script's
-  end is taken from that marker. `front5` records the symbol the sixth value names.
+
+**The pair picks the declaration; shape precedence does not.** The text offers more than one position for 10,657 of
+the 11,686 rows it can place (a class declares an event *and* a state curates it out; a name is overridden in three
+states), so a row whose kind was decided by trying `strict` before `delegate` before `ignores` was measuring
+whichever shape happened to match first. `candidates()` collects every shape's position and `pick()` takes the one
+the (line, offset) pair names -- nearest line, then nearest character. It moves **88 rows** and every other row
+stays where the old order put it; the change is the finding, because those 88 were a real `strict` declaration of
+the same name elsewhere in the class while the position the pair names is an **`ignores` entry inside a state**, and
+the compiler's stub for such an entry points at the character **after the name** (193 of 193 ignores rows, exact,
+once that is the rule).
+The head of this file's old residue -- deltas of 96,153 characters in `Engine.PlayerController` and 92,706 in
+`StargateGame.BotSG`, which read as a shorter revision of the class -- was those 88 rows, and it disappears under
+the pick.
+
+**What is left is 269 rows in 72 classes**, up to **585** characters and 34 lines (`d_char`/`d_line`): a real text
+difference, at indentation scale on 70 of them (`|d_char| <= 4`). `--profile` turns the per-row deltas into a
+per-class profile (`inventory/header_run_profile.csv`, dump-free): the samples in text order, the change points
+between them, and how many characters of the class's text sit between two samples that agree (`exact_chars`), two
+that disagree by a constant (`const_chars`) or across a change point (`step_chars`). Over all 1,201 classes with
+two or more samples that is **4,056,310** characters confirmed to the character, 78,431 at a constant offset and
+103,383 inside a span where the delta moves: the text is not a prefix of the compiled source, it is the same text
+with the differences interleaved, and `trend` names the 72 classes where the delta does not come back.
 
 The declaration each row is measured against comes from the tree's own pattern first (`strict`), then from three
 looser shapes the tree's pattern cannot spell: a `delegate` declaration, a `function` whose modifiers sit between
 `native(` and the keyword (`native(225) static final function float VSize(...)`), and an entry in a class's
-`ignores ...;` list. `decl_kind` records which shape found it: **105** of the 106 rows that read "no declaration" are
-`ignores` entries (the compiler writes a stub `Function` per ignored event, and its line word points at the name
-inside the list on **105 of 105**), and the last one, `BotScarab.DoBury`, is absent from its class's text altogether.
+`ignores ...;` list. `decls` is how many positions those shapes offer and `decl_kind` which one the pair picked:
+**193** rows answer to an `ignores` entry, and the one row that names none, `BotScarab.DoBury`, is absent from its
+class's text altogether.
 
 `--check` needs no dump: every row's status is counted per package and compared with `inventory/matching_baseline.csv`'s
-`scripted` / `scriptless` / `operator` columns, which is the same corpus counted by a different generator.
+`scripted` / `scriptless` / `operator` columns, the ignores rows are required to land on the character after the
+name, and the profile artifact is regenerated from this one and compared byte for byte.
 """
 import argparse
 import collections
@@ -66,6 +72,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = "header_run.csv"
+PROFILE = "header_run_profile.csv"
 DOC_START = "<!-- generated:header-run -->"
 DOC_END = "<!-- /generated:header-run -->"
 BASELINE = os.path.join("inventory", "matching_baseline.csv")
@@ -77,6 +84,13 @@ FLAGS_OPERATOR = 0x1000 | 0x2000
 ROW = ["package", "class", "function", "status", "w0", "w1", "w2", "w3", "script_bytes",
        "decls", "decl_kind", "decl_line", "decl_off", "line_at_w2", "shift", "w2_in_line", "blanks",
        "front5", "anchored", "body_off", "body_line", "d_char", "d_line"]
+
+# One row per class: the samples in text order, the change points between them, and the characters that sit in each
+# kind of span. Everything here comes from `header_run.csv` -- the spans are differences of `body_off` -- so the
+# profile is a second read of one artifact, not a second measurement of the dump.
+PROFILE_ROW = ["package", "class", "samples", "first_off", "last_off", "head_dc", "head_dl", "last_dc", "last_dl",
+               "min_dc", "max_dc", "min_dl", "max_dl", "steps", "steps_up", "steps_down", "max_step",
+               "max_step_after", "span_chars", "exact_chars", "const_chars", "step_chars", "trend"]
 
 # `_SRC_FUNC` is `uscript-dis.py`'s own declaration pattern; the position of a declaration is the property this tool
 # measures, so it reads the same pattern the rest of the project keys declarations with rather than a second copy.
@@ -93,15 +107,49 @@ LOOSE = (("delegate", r"\bdelegate\b[^\n;{}]*?\b%s\s*\("),
 IGNORES = r"\bignores\b[^;]*?\b%s\b[^;]*;"
 
 
-class Hit:
-    """A declaration found without a match of its own: an `ignores` list names its event by bare identifier, so
-    the only position it can report is the identifier's."""
+def candidates(text, fname):
+    """`[(kind, position)]`: every position the class text names for `fname`, whichever shape spells it.
 
-    def __init__(self, start):
-        self._start = start
+    A declaration shape's position is its body's first statement (`anchor`); an `ignores` entry's is the character
+    **after** the name -- the compiler visits the identifier and records the position it reached, measured on all
+    193 ignores rows as exact once that is the rule, and on none of them at the name's start.
+    """
+    out = []
+    for m in ud()._SRC_FUNC.finditer(text):
+        if m.group(2).lower() == fname.lower():
+            a = anchor(text, m)
+            if a is not None:
+                out.append(("strict", a))
+    for kind, pattern in LOOSE:
+        for m in re.finditer(pattern % re.escape(fname), text, re.I):
+            a = anchor(text, m)
+            if a is not None:
+                out.append((kind, a))
+    for m in re.finditer(IGNORES % re.escape(fname), text, re.I):
+        span = text[m.start():m.end()].lower()
+        at = span.find(fname.lower())
+        if at >= 0:
+            out.append(("ignores", m.start() + at + len(fname)))
+    seen, uniq = set(), []
+    for c in out:
+        if c not in seen:
+            seen.add(c)
+            uniq.append(c)
+    return uniq
 
-    def start(self):
-        return self._start
+
+def pick(text, cands, w1, w2):
+    """The candidate the payload's (line, offset) pair names: nearest line, then nearest character.
+
+    Both words are needed. The line alone cannot separate two declarations of one name sitting in different states,
+    and the character alone would let a long line elsewhere win; the two orderings pick the same candidate on all
+    11,686 rows, which is why the pair can be trusted as one position rather than two tests.
+    """
+    return min(cands, key=lambda c: (abs(text.count("\n", 0, c[1]) + 1 - w1), abs(c[1] - w2)))
+
+
+def line_of(text, pos):
+    return text.count("\n", 0, pos) + 1
 
 
 def ud():
@@ -172,27 +220,6 @@ def outer_class(pkg, e):
 # `operator`; the mapping is one name per population, so a count in one artifact can be checked against the other.
 STATUS = {"ok": "scripted", "scriptless": "scriptless", "unaligned": "operator", "short": "short",
           "empty": "empty"}
-
-
-def declarations(text, fname):
-    """(hits, kind): the declaration matches and which shape found them -- `strict`, `delegate`, `loose`,
-    `ignores`, `none`."""
-    hits = [m for m in ud()._SRC_FUNC.finditer(text) if m.group(2).lower() == fname.lower()]
-    if hits:
-        return hits, "strict"
-    for kind, pattern in LOOSE:
-        hits = list(re.finditer(pattern % re.escape(fname), text, re.I))
-        if hits:
-            return hits, kind
-    hits = []
-    for m in re.finditer(IGNORES % re.escape(fname), text, re.I):
-        span = text[m.start():m.end()].lower()
-        at = span.find(fname.lower())
-        if at >= 0:
-            hits.append(Hit(m.start() + at))
-    if hits:
-        return hits, "ignores"
-    return [], "none"
 
 
 # A body's first *statement* is what the pair names, and the lines it skips are the three shapes that carry no
@@ -313,30 +340,28 @@ def census(path):
                 text, blanks = texts.get(cname, ("", 0))
                 row["blanks"] = blanks
                 if text:
-                    hits, kind = declarations(text, fname)
-                    row["decl_kind"] = kind
-                    row["decls"] = len(hits)
-                    if hits:
-                        # The pair is a (line, offset); the candidate whose line is nearest `w1` is the one the
-                        # declaration names, and an ambiguous name is flagged rather than dropped.
-                        m = min(hits, key=lambda h: abs(text.count("\n", 0, h.start()) + 1 - w[1]))
-                        ls = text.rfind("\n", 0, m.start()) + 1
-                        le = text.find("\n", ls)
+                    cands = candidates(text, fname)
+                    row["decls"] = len(cands)
+                    if cands:
+                        # The pair is one (line, offset) position; the candidate it names is picked on both words,
+                        # and the shape that offered it is recorded rather than the shape that matched first.
+                        kind, a = pick(text, cands, w[1], w[2])
+                        row["decl_kind"] = kind
+                        ls = text.rfind("\n", 0, a) + 1
+                        le = text.find("\n", a)
                         le = len(text) if le < 0 else le
-                        row["decl_line"] = text.count("\n", 0, m.start()) + 1
+                        row["body_line"] = line_of(text, a)
+                        row["decl_line"] = row["body_line"]
                         row["decl_off"] = ls
                         row["line_at_w2"] = text.count("\n", 0, w[2]) + 1 if w[2] < len(text) else ""
                         row["shift"] = (row["line_at_w2"] - w[1]) if row["line_at_w2"] != "" else ""
                         row["w2_in_line"] = int(ls <= w[2] <= le)
-                        # An `ignores` entry names an event whose body is the compiler's stub, so the list has no
-                        # position to compare; every other declaration shape has one.
-                        a = anchor(text, m) if kind != "ignores" else None
-                        row["anchored"] = 0 if a is None else 1
-                        if a is not None:
-                            row["body_off"] = a
-                            row["body_line"] = text.count("\n", 0, a) + 1
-                            row["d_char"] = w[2] - a
-                            row["d_line"] = w[1] - row["body_line"]
+                        row["anchored"] = 1
+                        row["body_off"] = a
+                        row["d_char"] = w[2] - a
+                        row["d_line"] = w[1] - row["body_line"]
+                    else:
+                        row["decl_kind"] = "none"
             rows.append(row)
     return rows
 
@@ -380,6 +405,7 @@ def totals(rows):
                 dc, dl = int(r["d_char"]), int(r["d_line"])
                 c["anchor_exact"] += 1 if dc == 0 and dl == 0 else 0
                 c["dc_nonzero"] += 1 if dc else 0
+                c["dc_small"] += 1 if dc and abs(dc) <= 4 else 0
                 c["dl_nonzero"] += 1 if dl else 0
                 c["dc_abs_max"] = max(c["dc_abs_max"], abs(dc))
                 c["dl_abs_max"] = max(c["dl_abs_max"], abs(dl))
@@ -410,7 +436,91 @@ def totals(rows):
                                     if (srt[i + 1][1], srt[i + 1][2]) != (srt[i][1], srt[i][2]))
     c["blank_classes"] = len(blank_keys)
     c["shift_classes"] = len(shift_keys)
+    for p in profile(rows):
+        c["prof_classes"] += 1
+        c["prof_" + p["trend"]] += 1
+        c["prof_exact_chars"] += p["exact_chars"]
+        c["prof_const_chars"] += p["const_chars"]
+        c["prof_step_chars"] += p["step_chars"]
+        c["prof_samples"] += p["samples"]
+        if p["trend"] != "clean":
+            c["prof_residue_classes"] += 1
     return c
+
+
+def profile(rows):
+    """One row per class: its samples in text order, the change points, and the characters in each kind of span.
+
+    Three spans, and the names say what each proves. `exact_chars` sit between two samples whose delta is (0, 0), so
+    the shipped text and the compiler's agree on their length across that stretch; `const_chars` sit between two
+    samples carrying the *same* non-zero delta, so the stretch is the same length on both sides at a constant
+    offset; `step_chars` sit across a change point, where the difference is inside the span and the span is only an
+    upper bound. `trend` names the class shapes: `clean` (no sample off), `head` (every sample off by one constant,
+    so the difference is in the class head and nothing after it), `tail` (only the last sample is off, so the text
+    ends early) and `interior` (the delta comes and goes, so the text carries the difference in the middle).
+    """
+    by = collections.defaultdict(list)
+    for r in rows:
+        if str(r.get("anchored")) != "1":
+            continue
+        by[(r["package"], r["class"])].append((int(r["body_off"]), r["function"], int(r["d_line"]),
+                                              int(r["d_char"])))
+    out = []
+    for key in sorted(by):
+        v = sorted(by[key])
+        exact = const = step = 0
+        steps = up = down = 0
+        max_step, max_after = 0, ""
+        for i in range(1, len(v)):
+            span = v[i][0] - v[i - 1][0]
+            d0, d1 = (v[i - 1][2], v[i - 1][3]), (v[i][2], v[i][3])
+            if d0 == d1:
+                if d0 == (0, 0):
+                    exact += span
+                else:
+                    const += span
+            else:
+                step += span
+                steps += 1
+                delta = d1[1] - d0[1]
+                up += 1 if delta > 0 else 0
+                down += 1 if delta < 0 else 0
+                if abs(delta) > abs(max_step):
+                    max_step, max_after = delta, v[i][1]
+        pairs = {(x[2], x[3]) for x in v}
+        if len(pairs) == 1:
+            trend = "clean" if pairs == {(0, 0)} else "head"
+        elif steps == 1 and (v[-1][2], v[-1][3]) != (0, 0) and all(x[2] == 0 and x[3] == 0 for x in v[:-1]):
+            trend = "tail"
+        else:
+            trend = "interior"
+        out.append({"package": key[0], "class": key[1], "samples": len(v), "first_off": v[0][0],
+                    "last_off": v[-1][0], "head_dc": v[0][3], "head_dl": v[0][2], "last_dc": v[-1][3],
+                    "last_dl": v[-1][2], "min_dc": min(x[3] for x in v), "max_dc": max(x[3] for x in v),
+                    "min_dl": min(x[2] for x in v), "max_dl": max(x[2] for x in v), "steps": steps,
+                    "steps_up": up, "steps_down": down, "max_step": max_step, "max_step_after": max_after,
+                    "span_chars": v[-1][0] - v[0][0], "exact_chars": exact, "const_chars": const,
+                    "step_chars": step, "trend": trend})
+    return out
+
+
+def write_profile(out, rows):
+    path = os.path.join(out, PROFILE)
+    os.makedirs(out, exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        wr = csv.DictWriter(fh, fieldnames=PROFILE_ROW, lineterminator="\n")
+        wr.writeheader()
+        for r in profile(rows):
+            wr.writerow(r)
+    return path
+
+
+def read_profile(path=None):
+    path = path or os.path.join(ROOT, "inventory", PROFILE)
+    if not os.path.exists(path):
+        raise SystemExit("header-run: %s is missing (run `make header-run`)" % path)
+    with open(path, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
 
 
 def read_rows(path=None):
@@ -459,24 +569,34 @@ def block(rows):
         a("| the count starts at the text start | **%d** rows in **%d** classes carry a blank line the token strip "
           "swallows, and the restored count is exact on **%d** of them |"
           % (c["blank_rows"], c["blank_classes"], c["blank_exact"]))
-    a("| the pair names the body's first statement | the rule below reproduces it to the character and the line "
-      "(`d_char` and `d_line` both 0) on **%d** of **%d** declared rows |"
+    a("| the pair names a position the text spells | a declaration's is its body's first statement (`anchor`), an "
+      "`ignores` entry's is the character after the name; both are exact (`d_char` and `d_line` 0) on **%d** of "
+      "**%d** anchored rows |"
       % (c["anchor_exact"], c["anchor_known"]))
+    a("| how many positions the text offers | **%d** of %d rows place the declaration, **%d** of them at more than "
+      "one position; the pair picks the one it names (nearest line, then nearest character) |"
+      % (c["decls_known"], c["status:scripted"], c["decls_known"] - c["decls_one"]))
+    a("| the `ignores` rows are the compiler's stub list | **%d** `Function` exports answer to an `ignores ...;` "
+      "entry, and on **%d** of them the run points at the character **after** the name in that list |"
+      % (c["kind:ignores"], c["ignores_exact"]))
     a("| the rows it cannot place | **%d** rows in **%d** classes carry a delta: up to **%d** characters and **%d** "
-      "lines. **%d** of those classes hold one constant offset (the class head differs), **%d** change it between "
-      "declarations (**%d** change points) |"
-      % (c["dc_nonzero"], c["delta_classes"], c["dc_abs_max"], c["dl_abs_max"], c["head_classes"],
-         c["step_classes"], c["delta_steps"]))
+      "lines, and **%d** of the rows are within four characters |"
+      % (c["dc_nonzero"], c["delta_classes"], c["dc_abs_max"], c["dl_abs_max"], c["dc_small"]))
+    a("| what the pair confirms | over **%d** classes and %d samples, **%d** characters of the class text sit between "
+      "two exact samples, %d at a constant offset and %d across a change point |"
+      % (c["prof_classes"], c["prof_samples"], c["prof_exact_chars"], c["prof_const_chars"],
+         c["prof_step_chars"]))
+    a("| the residue by class shape | **%d** classes are `clean`, **%d** `head` (one constant delta: the text "
+      "reproduces after the head), **%d** `tail` (only the last sample is off) and **%d** `interior` (the delta comes "
+      "and goes) |"
+      % (c["prof_clean"], c["prof_head"], c["prof_tail"], c["prof_interior"]))
     a("| the line word alone under-reports it | `shift` is non-zero on **%d** rows in **%d** classes only, because a "
       "character delta that spans whole lines leaves the line word equal |"
       % (c["shift_pos"] + c["shift_neg"], c["shift_classes"]))
-    a("| declaration found in the shipped text | **%d** of %d scripted rows (%d strict, %d `delegate`, %d with the "
-      "modifiers the pattern hides, %d an `ignores` entry, %d by none); %d name it more than once |"
+    a("| the declaration the pair picked | **%d** of %d scripted rows: %d strict, %d `delegate`, %d with the "
+      "modifiers the pattern hides, %d an `ignores` entry, %d by none |"
       % (c["decls_known"], c["status:scripted"], c["kind:strict"], c["kind:delegate"], c["kind:loose"],
-         c["kind:ignores"], c["kind:none"], c["decls_known"] - c["decls_one"]))
-    a("| the `ignores` rows are the compiler's stub list | **%d** `Function` exports answer to an `ignores ...;` "
-      "entry, and on **%d** of them the run's line word is the line of the **name inside that list** |"
-      % (c["kind:ignores"], c["ignores_exact"]))
+         c["kind:ignores"], c["kind:none"]))
     a("| the operator payloads' front | **%d** of %d operator payloads decode the same six-value front; the sixth "
       "value names an operator symbol (`front5`) on **%d** and the export's own name on %d |"
       % (c["op_run"], c["status:operator"], c["op_symbol"], c["op_run"] - c["op_symbol"]))
@@ -558,10 +678,10 @@ def check():
             fails += 1
             break
     if c["kind:ignores"] and c["ignores_exact"] != c["kind:ignores"]:
-        print("FAIL header-run: %d of %d ignores rows do not land on the name inside the list"
+        print("FAIL header-run: %d of %d ignores rows do not land on the character after the name in the list"
               % (c["kind:ignores"] - c["ignores_exact"], c["kind:ignores"]))
         fails += 1
-    if c["anchor_known"] + c["anchor_gap"] + c["kind:ignores"] != c["decls_known"]:
+    if c["anchor_known"] + c["anchor_gap"] != c["decls_known"]:
         print("FAIL header-run: %d anchored + %d unanchored rows do not add up to the %d declared rows"
               % (c["anchor_known"], c["anchor_gap"], c["decls_known"]))
         fails += 1
@@ -570,9 +690,32 @@ def check():
               % (c["anchor_gap"], ", ".join("%s=%d" % (k.split(":")[1], v) for k, v in c.items()
                                             if k.startswith("anchor_gap:"))))
         fails += 1
-    if any(str(r.get("anchored")) == "1" for r in rows if r.get("decl_kind") == "ignores"):
-        print("FAIL header-run: an `ignores` row carries an anchor -- a name in a list has no body")
+    if any(not r.get("body_off") for r in rows if r.get("decl_kind") not in ("", None, "none")):
+        print("FAIL header-run: a row the pair placed carries no text position")
         fails += 1
+    if c["delta_classes"] != c["prof_classes"] - c["prof_clean"]:
+        print("FAIL header-run: %d classes carry a delta but %d are not `clean`"
+              % (c["delta_classes"], c["prof_classes"] - c["prof_clean"]))
+        fails += 1
+    for p in profile(rows):
+        if int(p["exact_chars"]) + int(p["const_chars"]) + int(p["step_chars"]) != int(p["span_chars"]):
+            print("FAIL header-run: %s.%s's spans do not add up to its text span"
+                  % (p["package"], p["class"]))
+            fails += 1
+            break
+    want = profile(rows)
+    got = read_profile()
+    if len(got) != len(want):
+        print("FAIL header-run: %s has %d rows, the artifact gives %d" % (PROFILE, len(got), len(want)))
+        fails += 1
+    else:
+        for g, w in zip(got, want):
+            if any(str(g.get(k, "")) != str(w[k]) for k in PROFILE_ROW):
+                print("FAIL header-run: %s row %s.%s is stale: %r vs %r"
+                      % (PROFILE, w["package"], w["class"],
+                         {k: g.get(k) for k in PROFILE_ROW}, w))
+                fails += 1
+                break
     if c["delta_rows"] != c["dc_nonzero"] or c["dc_nonzero"] < c["dl_nonzero"]:
         print("FAIL header-run: the delta columns disagree (dc %d, dl %d, rows %d): a row with a line delta and no "
               "character delta is impossible in one text" % (c["dc_nonzero"], c["dl_nonzero"], c["delta_rows"]))
@@ -611,6 +754,10 @@ def report(rows):
                  c["dl_abs_max"], c["head_classes"], c["step_classes"], c["delta_steps"]))
         print("  the line word alone catches %d of them, in %d classes"
               % (c["shift_pos"] + c["shift_neg"], c["shift_classes"]))
+        print("  profile: %d classes, exact %d chars, constant-offset %d, at a change point %d "
+              "(clean %d, head %d, tail %d, interior %d)"
+              % (c["prof_classes"], c["prof_exact_chars"], c["prof_const_chars"], c["prof_step_chars"],
+                 c["prof_clean"], c["prof_head"], c["prof_tail"], c["prof_interior"]))
     return 0
 
 
@@ -622,6 +769,8 @@ def main():
     ap.add_argument("--write-doc", metavar="PATH")
     ap.add_argument("--check-doc", metavar="PATH")
     ap.add_argument("--check", action="store_true", help="no dump: reconcile with matching_baseline.csv")
+    ap.add_argument("--profile", action="store_true",
+                    help="write inventory/header_run_profile.csv from the committed artifact (no dump)")
     args = ap.parse_args()
 
     if args.check:
@@ -629,6 +778,11 @@ def main():
     if args.write_doc or args.check_doc:
         rows = read_rows(os.path.join(args.out, OUT) if args.out else None)
         return write_doc(args.write_doc, rows) if args.write_doc else check_doc(args.check_doc, rows)
+    if args.profile:
+        rows = read_rows(os.path.join(args.out, OUT) if args.out else None)
+        print("wrote %s (%d classes)" % (write_profile(args.out or os.path.join(ROOT, "inventory"), rows),
+                                         len(profile(rows))))
+        return 0
     if args.report:
         return report(read_rows(os.path.join(args.out, OUT) if args.out else None))
     if not args.system:

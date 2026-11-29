@@ -1382,8 +1382,9 @@ opcode-refusals:
 # (docs/BYTECODE.md, "The run between FriendlyName and the script"). Needs the packages; `--check` does not.
 header-run:
 	@$(PYTHON) tools/header-run.py "$(SG1_DUMP)/Stargate_SG-1_-_The_Alliance-2005-12-15/System" -o inventory
+	@$(PYTHON) tools/header-run.py --profile -o inventory
 	@$(PYTHON) tools/header-run.py --write-doc docs/BYTECODE.md
-	@echo "wrote inventory/header_run.csv, docs/BYTECODE.md"
+	@echo "wrote inventory/header_run.csv, inventory/header_run_profile.csv, docs/BYTECODE.md"
 
 matching-baseline:
 	@$(PYTHON) tools/uscript-dis.py --baseline "$(SG1_DUMP)/Stargate_SG-1_-_The_Alliance-2005-12-15/System" -o inventory

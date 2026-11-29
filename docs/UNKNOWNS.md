@@ -2494,15 +2494,16 @@ with two, 12 with four) open that way, the compiler counted the blank line as li
 tree's text readers make swallows it. Walking the cut back over each leading `\r\n` -- `tools/header-run.py`'s
 `class_texts()` now does, and the artifact's `blanks` column records what it restored -- takes the exact count
 from **10,967 of 11,477 (95.6%)** to **11,459 of 11,572 (99.0%)**, 405 of the 481 restored rows exact. What is
-left is **113 rows in 20 classes** (93 with the text ahead of the compiler's line, 20 behind), and it is not a
-counting rule: on **all 113** the character offset misses the found declaration's own line as well
-(`w2_in_line` 0), so the shipped text and the source that was compiled differ before those functions. The
-largest shares are `GUI.moTextOption` 24, `AmbientCreatures.TransientAmbientCreature` 14,
-`StargateContent.BotScarab` 11 and `Engine.PlayerStatCache` 9; what those twenty texts have in common is the
-next read, and a diffable copy of the source they were compiled from would settle it in one pass. The same
-read settles the rest of the 203 rows that named no declaration: **80** spell a `delegate`, **17** put their
-modifiers between `native(` and `function`, and **106** name none in the text at all -- the artifact's
-`decl_kind` column keeps the four populations apart instead of one residue. Not settled here, and named rather
+left is the character delta, which is the wider instrument: **269 rows in 72 classes**, **70** of them within four
+characters, with the line word alone catching 113 of them in 20 classes -- the rows where the character delta is not
+a whole number of lines. The largest shares are `GUI.moTextOption` 24,
+`UWindow.WindowConsole` 16, `AmbientCreatures.TransientAmbientCreature` 15, and `StargateContent.ReetouWeapon` and
+`StargateGame.StargatePawn` 14 each;
+U46's per-class profile localizes each class's difference to the declaration it follows, and a diffable copy of the
+source they were compiled from would settle it in one pass. The same read settles the rows that named no
+declaration: **80** spell a `delegate`, **13** put their modifiers between `native(` and `function`, **193** are
+`ignores` entries whose stub points at the character after the name, and exactly **1** names none in the text at all
+(`BotScarab.DoBury`) -- the artifact's `decl_kind` column keeps the populations apart instead of one residue. Not settled here, and named rather
 than guessed: the 112 operator payloads still `locate()` as `unaligned`, and their opening bytes do not decode
 as the `Function` header's six values (the first value after the two NULs is not the export's name index), so
 reading their run needs its own pass over the payload, not a wider cut.
@@ -7093,22 +7094,35 @@ its own page quotes it as.
 
 ## U46. The shipped `ScriptText` is not the source the compiler read, and the header run measures by how much
 
-**Observed (2026-11-29).** A `Function` payload's `w1`/`w2` pair names its body's first statement. The rule that
-finds that statement from the shipped `ScriptText` (skip the `{`, blanks, comments and `local` lines) reproduces
-the pair to the character and the line on **11,224 of 11,581** declared rows. The other **357 rows, in 85 classes**,
-are off by a measurable amount: `d_char` up to 96,153 characters and `d_line` up to 3,503 lines, constant per class
-in 27 of them (`Engine.StatsQuery` +10 characters, `StargateContent.BotScarab` +146 characters/+8 lines,
-`Engine.PlayerController` +96,153/+3,503) and changing between declarations in the other 58 (259 change points).
-`StargateContent.BotScarab.DoBury` is the same fact from the other side: its pair is (7, 89), its class's head is
-8 lines short, and no declaration of it survives anywhere in the shipped text.
+**Observed (2026-11-29).** A `Function` payload's `w1`/`w2` pair names a position in the class text: a declaration's
+body's first statement, or -- for the stub the compiler writes per `ignores` entry -- the character after the name.
+The rule that finds it from the shipped `ScriptText` reproduces the pair to the character and the line on **11,417 of
+11,686** anchored rows, and the **269 rows in 72 classes** that remain are the measured difference between the text
+and the compiled source: `d_char` up to **585** characters and `d_line` up to **34** lines, **70** of the rows within
+four characters. **How the old outlier went is the lesson:** the 96,153-character / 3,503-line
+`Engine.PlayerController` residue and the 92,706-character `BotSG` one were 88 rows whose declaration had been picked
+by shape precedence (a `strict` declaration of the same name elsewhere in the class) while the position the pair
+names is an `ignores` entry inside a state. They were not a shorter revision of the class.
 
-**What this rules out.** A counting rule: the pair lands on the first statement of 11,224 rows under one rule, and
-block comments and `#exec` directives were already measured as negatives with their controls. The remaining
-difference is text, and it is large enough in some classes to be a different revision rather than an edit.
+**What the per-class profile says.** `inventory/header_run_profile.csv` (`tools/header-run.py --profile`, generated
+from the row artifact with no dump) puts each class's samples in text order and counts the characters between them:
+**4,056,310** characters sit between two exact samples, 78,431 between two samples off by the same constant, and
+103,383 across a change point, over the 1,201 classes whose text holds a measured position. The shapes: 1,129
+`clean`, 27 `head` (one constant offset at every sample -- the class head differs and the rest of the text
+reproduces), 3 `tail` (the text ends early, 585 characters / 34 lines in `StargateHUD` after `PlayMovieDirectFS`)
+and 42 `interior`. **The text is not a prefix of the compiled source:** 23 of the 42 interior classes are a single
+pulse -- the delta rises at one declaration and returns at a later one -- so the difference is one stretch of the
+class, and `max_step_after` names the declaration it follows (`HaakenMK1Weapon` 323 characters longer after
+`GetFireStart`, `ShieldEffect` 212 after `SetColour`, `PlayerController` 52 shorter after `DualServerMove`).
 
-**What would settle it.** Which side moved is not recoverable from one build. Two routes: (1) a second shipped
-build of the same packages (a demo, a regional revision, the PC port) -- the same rule run on its text and payloads
-would show whether the text or the compile is the earlier one; (2) a class whose source is also published (an SDK
-or an UnrealScript reference tree) -- then the surviving text can be dated against it. Until one exists, `d_char`
-is the floor statement: the shipped text is short of the compiled source by that many characters, and a
-reconstruction that trusts the text is short by the same amount.
+**What this rules out.** A counting rule: 11,417 rows land on the character and the line under one rule, and block
+comments and `#exec` directives were already measured as negatives with their controls. The remaining difference is
+text, and no class's delta is a whole-file shift -- the spans that agree say so.
+
+**What would settle the direction.** Which side moved is not recoverable from one build. Two routes: (1) a second
+shipped build of the same packages (a demo, a regional revision, the PC port) -- the same rule run on its text and
+payloads would show whether the text or the compile is the earlier one; (2) a class whose source is also published
+(an SDK or an UnrealScript reference tree) -- then the surviving text can be dated against it. Until one exists, the
+profile's span counts are the floor statement: the shipped text is confirmed to the character over 4,056,310
+characters and differs only in the stretches the class rows name, so a reconstruction that trusts the text is wrong
+by exactly those spans.

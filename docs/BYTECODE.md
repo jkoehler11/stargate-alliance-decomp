@@ -1846,30 +1846,53 @@ build's packages are version **130**, so the gate fires and every `Function` pay
   lines early on three quarters of the corpus -- the reading this page carried before, which this measurement
   corrects. The 11 or 12 bytes in front of the text are a NUL run and a compact value whose width varies; none of
   them is a line the compiler counted, so the "two lines and ~95 bytes" this page used to blame were never there.
-* **The pair names the body's first statement, and the text is a different revision wherever it does not.** Skip
+* **The pair names the position the text spells, and the text is a different revision wherever it does not.** Skip
   the `{`, the blank lines, the `//` and `/* */` comments and the `local` declarations and the first character left
-  is the one the pair names (a declaration with no body names its `;`). That rule reproduces the payload to the
-  character *and* the line on **11,224 of the 11,581** declared rows, which is what makes the other **357 rows in 85
-  classes** a measurement rather than a parse: `d_char`/`d_line` record how far the shipped text sits from the
-  compiled source before each function. In **27** of those classes the offset is one constant for every function --
-  the class head differs, by 10 characters in `Engine.StatsQuery`, 146 and 8 lines in `StargateContent.BotScarab`,
-  96,153 characters and 3,503 lines in `Engine.PlayerController`, whose shipped text is a shorter revision rather
-  than a trimmed head. The other **58** classes change it between declarations (**259** change points), so the
-  difference is inside the class as well. The line word alone sees **113 of the 357**, in 20 classes: those are the
-  rows where the character delta is not a whole number of lines. The delta is a candidate on the 58 rows that name
-  their function in more than one declaration, because the nearest-line choice may have picked the other one.
+  is the one the pair names (a declaration with no body names its `;`); an `ignores` entry is the one shape whose
+  position is not a body, and the compiler records the character **after** the name there. That rule reproduces the
+  payload to the character *and* the line on **11,417 of the 11,686** anchored rows, which is what makes the other
+  **269 rows in 72 classes** a measurement rather than a parse: `d_char`/`d_line` record how far the shipped text
+  sits from the compiled source before each position. **The pick comes before the residue, and it corrected this
+  page's outlier.** 10,657 of those rows name their function at more than one position (a class declares an event and
+  a state curates it out; a name is overridden in three states), and the pair -- nearest line, then nearest character
+  -- chooses among them; the old shape-precedence order chose whichever shape matched first. The pick moves **88
+  rows**, every one of them onto an `ignores` entry inside a state, and those 88 rows were the whole of the
+  96,153-character / 3,503-line residue in `Engine.PlayerController` and the 92,706-character one in `BotSG`. With
+  the pick, `PlayerController` differs **once, by 52 characters after `DualServerMove`**, and the largest residue in
+  the corpus is 585 characters / 34 lines (`StargateHUD`, whose text ends short after `PlayMovieDirectFS`). **70 of
+  the 269 rows are within four characters**, which is indentation rather than a different revision. The line word
+  alone sees 113 of the 269, in 20 classes: those are the rows where the character delta is not a whole number of
+  lines, which is why `d_char` is the wider instrument.
+* **A per-class profile says which spans reproduce and which do not.** `--profile` writes
+  `inventory/header_run_profile.csv`: per class, the samples in text order, the change points between them, and the
+  characters between two exact samples (`exact_chars`), two samples off by the same constant (`const_chars`) or
+  across a change point (`step_chars`, an upper bound on the difference). Over the **1,201** classes whose text holds
+  a measured position, **4,056,310** characters are confirmed to the character, 78,431 sit at a constant offset and
+  103,383 across a change point. The shapes name the finding: **1,129** classes are `clean`, **27** `head` (one
+  constant offset at every sample, so the class head differs and everything after it reproduces), **3** `tail` (the
+  text ends early) and **42** `interior`. The text is therefore **not a prefix of the compiled source and not a
+  truncation of it**: **23** of the 42 interior classes are a single pulse -- the delta rises at one declaration and
+  returns at a later one -- so the difference is one stretch of the class, and `max_step_after` names the declaration
+  it follows (`HaakenMK1Weapon` 323 characters longer after `GetFireStart`, `ShieldEffect` 212 after `SetColour`,
+  `PlayerController` 52 shorter after `DualServerMove`).
 * **`w3` is the script's size in memory** (`--sizefield`'s field, 11,687 of 11,687): this artifact re-derives it
   from a second path as a control -- equal to the stored script on 2,141 rows and never smaller.
 * The population: **12,360** payloads carry the run (11,687 scripted + 673 scriptless). The 112 operator
   declarations are refused by `locate()` because they write `PreOperator`/`Operator`/`PostOperator` names in front of
   the header (`--baseline`'s `unaligned`), and the artifact records that status rather than dropping the rows.
-* **2,018 rows name the function in more than one declaration** (overrides and state declarations), so the artifact
-  carries the candidate count and the nearest-line choice, not an average that would hide the ambiguity.
-* **A declaration the tree's pattern cannot spell is still a declaration.** The 203 rows that read "no declaration"
-  were three populations: **80** spell a `delegate`, **17** put their modifiers between `native(` and the keyword
-  (`native(225) static final function float VSize(...)`), and **106** name no declaration in the shipped text at all.
-  The artifact's `decl_kind` column says which shape found each row, and the tree's own pattern is untouched -- the
-  fallback is this header's need, not a second declaration census.
+* **10,657 rows name the function at more than one position** (overrides and state declarations), so the artifact
+  carries the candidate count (`decls`) and the position the pair picked, not an average that would hide the
+  ambiguity. Both of the pair's words are needed: the line alone cannot separate two states' declarations of one
+  name, and the character alone would let a long line elsewhere win -- the two orderings pick the same candidate on
+  every row.
+* **A declaration the tree's pattern cannot spell is still a declaration -- and an `ignores` entry is not a
+  declaration at all.** The rows the strict pattern misses are **80** that spell a `delegate`, **13** that put their
+  modifiers between `native(` and the keyword (`native(225) static final function float VSize(...)`) and **193**
+  entries in an `ignores ...;` list, where the compiler writes a stub `Function` per ignored event. The tree's own
+  pattern is untouched -- this fallback is the header's need, not a second declaration census -- and `decl_kind`
+  records which shape the pair picked. The stub's position is the character after the name on 193 of 193 rows; the
+  single row with no declaration anywhere is `StargateContent.BotScarab.DoBury`, whose class head is the one the
+  earlier revision of this page named.
 
 <!-- generated:header-run -->
 | measure | answer |
@@ -1879,11 +1902,14 @@ build's packages are version **130**, so the gate fires and every `Function` pay
 | `w3` >= the stored script | **12472 of 12472**; equal on 2141, larger wherever the script carries a compact index operand (`w3` is the in-memory size `--sizefield` measures) |
 | `w1`/`w2` are a (line, offset) pair | the line `w2` falls on is `w1` on **11564** of 11677, within two lines on **11615**; 93 above and 20 below |
 | the count starts at the text start | **481** rows in **52** classes carry a blank line the token strip swallows, and the restored count is exact on **407** of them |
-| the pair names the body's first statement | the rule below reproduces it to the character and the line (`d_char` and `d_line` both 0) on **11224** of **11581** declared rows |
-| the rows it cannot place | **357** rows in **85** classes carry a delta: up to **96153** characters and **3503** lines. **27** of those classes hold one constant offset (the class head differs), **58** change it between declarations (**259** change points) |
+| the pair names a position the text spells | a declaration's is its body's first statement (`anchor`), an `ignores` entry's is the character after the name; both are exact (`d_char` and `d_line` 0) on **11417** of **11686** anchored rows |
+| how many positions the text offers | **11686** of 11687 rows place the declaration, **10657** of them at more than one position; the pair picks the one it names (nearest line, then nearest character) |
+| the `ignores` rows are the compiler's stub list | **193** `Function` exports answer to an `ignores ...;` entry, and on **193** of them the run points at the character **after** the name in that list |
+| the rows it cannot place | **269** rows in **72** classes carry a delta: up to **585** characters and **34** lines, and **70** of the rows are within four characters |
+| what the pair confirms | over **1201** classes and 11686 samples, **4056310** characters of the class text sit between two exact samples, 78431 at a constant offset and 103383 across a change point |
+| the residue by class shape | **1129** classes are `clean`, **27** `head` (one constant delta: the text reproduces after the head), **3** `tail` (only the last sample is off) and **42** `interior` (the delta comes and goes) |
 | the line word alone under-reports it | `shift` is non-zero on **113** rows in **20** classes only, because a character delta that spans whole lines leaves the line word equal |
-| declaration found in the shipped text | **11686** of 11687 scripted rows (11484 strict, 80 `delegate`, 17 with the modifiers the pattern hides, 105 an `ignores` entry, 1 by none); 1911 name it more than once |
-| the `ignores` rows are the compiler's stub list | **105** `Function` exports answer to an `ignores ...;` entry, and on **105** of them the run's line word is the line of the **name inside that list** |
+| the declaration the pair picked | **11686** of 11687 scripted rows: 11400 strict, 80 `delegate`, 13 with the modifiers the pattern hides, 193 an `ignores` entry, 1 by none |
 | the operator payloads' front | **112** of 112 operator payloads decode the same six-value front; the sixth value names an operator symbol (`front5`) on **112** and the export's own name on 0 |
 <!-- /generated:header-run -->
 
@@ -1913,9 +1939,10 @@ build's packages are version **130**, so the gate fires and every `Function` pay
   **So the script starts 16 bytes past `FriendlyName`, and every count in the earlier sessions can be read against
   that.** All four words of the run are named now -- the gate field, the body's (line, offset), and the size in
   memory ("The run between `FriendlyName` and the script", above) -- so what is left of the header is the residue
-  and not a word: **113 rows in 20 classes** read a line number the stripped text cannot explain, and on every one of
-  them the offset misses the declaration's line too, which is a text-versus-source difference and not a counting
-  rule. The table's unnamed opcodes are the other open item: the header's encoded part is a fixed four values for a
+  and not a word: **269 rows in 72 classes** carry a character or line delta against the text (`d_char` up to 585
+  characters, `d_line` up to 34 lines, 70 of the rows within four characters), and the per-class profile above says
+  which spans of the text the pair confirms and which it does not -- a text-versus-source difference, not a counting
+  rule, with U46 carrying what would settle the direction. The table's unnamed opcodes are the other open item: the header's encoded part is a fixed four values for a
   `Class` and five for a `Function` whatever their child count (`--header` reports the per-position classification),
   which is why the per-child `Children`-chain model this document used to propose is dead — and its +1/+2/+3
   residuals were the compact encoding's widths.
