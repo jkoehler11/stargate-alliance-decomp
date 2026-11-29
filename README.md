@@ -12,6 +12,7 @@
   <img alt="Script: 100.00% reconstructed" src="https://img.shields.io/badge/script%20L0-100.00%25-3fb950">
   <img alt="Native: 52.54% named" src="https://img.shields.io/badge/native%20symbols-52.54%25-d29922">
   <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-lightgrey">
+  <a href="https://chat.koehlerkilleen.org/signup_user_complete/?id=5dp8he3aw38c3gt7ybszmr49kw"><img alt="Join the Mattermost team" src="https://img.shields.io/badge/Mattermost-Join%20the%20team-0058CC?logo=mattermost&logoColor=white"></a>
 </p>
 
 > [!IMPORTANT]
