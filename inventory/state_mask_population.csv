@@ -1,0 +1,96 @@
+space,bit,pop_key,set_classes,new_classes,parent_missing,kind,name,in_new,out_new,pop_classes,in_new_share,in_out,out_out,out_share,rank
+own,1,1,227,1,179,Function,Destroyed,1,0,Engine.DefaultPhysicsVolume,1.0000,0,539,0.0000,0
+own,6,6,364,15,270,Function,Trigger,9,6,Engine.DefaultPhysicsVolume Engine.LineOfSightTrigger Engine.MaterialTrigger Engine.MusicTrigger GamePlay.Dispatcher GamePlay.LavaVolume GamePlay.LevelChange GamePlay.RoundRobin,0.6000,0,402,0.0000,0
+own,6,6,364,15,270,Function,PostBeginPlay,5,10,Engine.DefaultPhysicsVolume Engine.LineOfSightTrigger Engine.MaterialTrigger Engine.MusicTrigger GamePlay.Dispatcher GamePlay.LavaVolume GamePlay.LevelChange GamePlay.RoundRobin,0.3333,20,382,0.0498,1
+own,6,6,364,15,270,State,Dispatch,1,14,Engine.DefaultPhysicsVolume Engine.LineOfSightTrigger Engine.MaterialTrigger Engine.MusicTrigger GamePlay.Dispatcher GamePlay.LavaVolume GamePlay.LevelChange GamePlay.RoundRobin,0.0667,0,402,0.0000,2
+own,6,6,364,15,270,Function,UnTrigger,1,14,Engine.DefaultPhysicsVolume Engine.LineOfSightTrigger Engine.MaterialTrigger Engine.MusicTrigger GamePlay.Dispatcher GamePlay.LavaVolume GamePlay.LevelChange GamePlay.RoundRobin,0.0667,0,402,0.0000,3
+own,7,7,1,1,0,Function,UnTrigger,1,0,GamePlay.TriggeredCondition,1.0000,0,765,0.0000,0
+own,7,7,1,1,0,Function,Trigger,1,0,GamePlay.TriggeredCondition,1.0000,16,749,0.0209,1
+own,7,7,1,1,0,Function,PostBeginPlay,1,0,GamePlay.TriggeredCondition,1.0000,43,722,0.0562,2
+own,8,8,37,17,17,Function,Timer,1,16,AmbientCreatures.Carp GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger Sharpeffects.SE_ToggleStaticMeshActor StargateContent.CarterVoicePack StargateContent.HaakenVoicePack StargateContent.JacksonVoicePack,0.0588,0,729,0.0000,0
+own,8,8,37,17,17,Function,SendEvent,1,16,AmbientCreatures.Carp GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger Sharpeffects.SE_ToggleStaticMeshActor StargateContent.CarterVoicePack StargateContent.HaakenVoicePack StargateContent.JacksonVoicePack,0.0588,0,729,0.0000,1
+own,8,8,37,17,17,Function,MatchStarting,1,16,AmbientCreatures.Carp GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger Sharpeffects.SE_ToggleStaticMeshActor StargateContent.CarterVoicePack StargateContent.HaakenVoicePack StargateContent.JacksonVoicePack,0.0588,0,729,0.0000,2
+own,8,8,37,17,17,Function,ChangeCount,1,16,AmbientCreatures.Carp GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger Sharpeffects.SE_ToggleStaticMeshActor StargateContent.CarterVoicePack StargateContent.HaakenVoicePack StargateContent.JacksonVoicePack,0.0588,0,729,0.0000,3
+own,13,13+14,66,10,17,Function,PostBeginPlay,2,8,Engine.DefaultPhysicsVolume GamePlay.CountTrigger GamePlay.LavaVolume GamePlay.PawnTouchTrigger GamePlay.SlimeVolume GamePlay.TimedTrigger GamePlay.VacuumVolume GamePlay.WaterVolume,0.2000,35,665,0.0500,0
+own,13,13+14,66,10,17,Function,UnTouch,1,9,Engine.DefaultPhysicsVolume GamePlay.CountTrigger GamePlay.LavaVolume GamePlay.PawnTouchTrigger GamePlay.SlimeVolume GamePlay.TimedTrigger GamePlay.VacuumVolume GamePlay.WaterVolume,0.1000,0,700,0.0000,1
+own,13,13+14,66,10,17,Function,Touch,1,9,Engine.DefaultPhysicsVolume GamePlay.CountTrigger GamePlay.LavaVolume GamePlay.PawnTouchTrigger GamePlay.SlimeVolume GamePlay.TimedTrigger GamePlay.VacuumVolume GamePlay.WaterVolume,0.1000,0,700,0.0000,2
+own,13,13+14,66,10,17,Function,SendEvent,1,9,Engine.DefaultPhysicsVolume GamePlay.CountTrigger GamePlay.LavaVolume GamePlay.PawnTouchTrigger GamePlay.SlimeVolume GamePlay.TimedTrigger GamePlay.VacuumVolume GamePlay.WaterVolume,0.1000,0,700,0.0000,3
+own,14,13+14,53,10,4,Function,PostBeginPlay,2,8,Engine.DefaultPhysicsVolume GamePlay.CountTrigger GamePlay.LavaVolume GamePlay.PawnTouchTrigger GamePlay.SlimeVolume GamePlay.TimedTrigger GamePlay.VacuumVolume GamePlay.WaterVolume,0.2000,37,676,0.0519,0
+own,14,13+14,53,10,4,Function,UnTouch,1,9,Engine.DefaultPhysicsVolume GamePlay.CountTrigger GamePlay.LavaVolume GamePlay.PawnTouchTrigger GamePlay.SlimeVolume GamePlay.TimedTrigger GamePlay.VacuumVolume GamePlay.WaterVolume,0.1000,0,713,0.0000,1
+own,14,13+14,53,10,4,Function,SendEvent,1,9,Engine.DefaultPhysicsVolume GamePlay.CountTrigger GamePlay.LavaVolume GamePlay.PawnTouchTrigger GamePlay.SlimeVolume GamePlay.TimedTrigger GamePlay.VacuumVolume GamePlay.WaterVolume,0.1000,0,713,0.0000,2
+own,14,13+14,53,10,4,Function,MatchStarting,1,9,Engine.DefaultPhysicsVolume GamePlay.CountTrigger GamePlay.LavaVolume GamePlay.PawnTouchTrigger GamePlay.SlimeVolume GamePlay.TimedTrigger GamePlay.VacuumVolume GamePlay.WaterVolume,0.1000,0,713,0.0000,3
+own,18,18+32+35,89,6,57,Function,Destroyed,1,5,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,0.1667,2,675,0.0030,0
+own,18,18+32+35,89,6,57,Function,PostBeginPlay,1,5,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,0.1667,27,650,0.0399,1
+own,32,18+32+35,7,6,1,Function,Destroyed,1,5,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,0.1667,3,756,0.0040,0
+own,32,18+32+35,7,6,1,Function,PostBeginPlay,1,5,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,0.1667,43,716,0.0567,1
+own,35,18+32+35,7,6,1,Function,Destroyed,1,5,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,0.1667,3,756,0.0040,0
+own,35,18+32+35,7,6,1,Function,PostBeginPlay,1,5,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,0.1667,43,716,0.0567,1
+own,36,36,94,4,70,Function,Tick,2,2,GamePlay.RockingSkyZoneInfo StargateGame.SG1HealthRegenerator StargateGame.ShieldBeltMP StargateVehicles.GatlingGunAttachment,0.5000,0,672,0.0000,0
+own,36,36,94,4,70,Function,CanFire,1,3,GamePlay.RockingSkyZoneInfo StargateGame.SG1HealthRegenerator StargateGame.ShieldBeltMP StargateVehicles.GatlingGunAttachment,0.2500,0,672,0.0000,1
+own,46,46,6,4,2,Function,Timer,1,3,GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger Sharpeffects.SE_ToggleStaticMeshActor,0.2500,0,760,0.0000,0
+own,46,46,6,4,2,Function,SendEvent,1,3,GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger Sharpeffects.SE_ToggleStaticMeshActor,0.2500,0,760,0.0000,1
+own,46,46,6,4,2,Function,MatchStarting,1,3,GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger Sharpeffects.SE_ToggleStaticMeshActor,0.2500,0,760,0.0000,2
+own,46,46,6,4,2,Function,ChangeCount,1,3,GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger Sharpeffects.SE_ToggleStaticMeshActor,0.2500,0,760,0.0000,3
+own,56,56,18,1,17,Function,SampleEvent,1,0,Engine.TextureEditable,1.0000,0,748,0.0000,0
+own,56,56,18,1,17,Function,EditTextureFunction,1,0,Engine.TextureEditable,1.0000,0,748,0.0000,1
+own,56,56,18,1,17,Function,BeginPlay,1,0,Engine.TextureEditable,1.0000,0,748,0.0000,2
+own,57,57,274,23,154,Function,PostBeginPlay,6,17,Engine.LineOfSightTrigger Engine.MaterialTrigger Engine.Volume GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger GamePlay.TriggeredCondition Sharpeffects.SE_ToggleStaticMeshActor,0.2609,0,492,0.0000,0
+own,57,57,274,23,154,Function,Trigger,4,19,Engine.LineOfSightTrigger Engine.MaterialTrigger Engine.Volume GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger GamePlay.TriggeredCondition Sharpeffects.SE_ToggleStaticMeshActor,0.1739,7,485,0.0142,1
+own,57,57,274,23,154,State,AssociatedTouch,1,22,Engine.LineOfSightTrigger Engine.MaterialTrigger Engine.Volume GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger GamePlay.TriggeredCondition Sharpeffects.SE_ToggleStaticMeshActor,0.0435,0,492,0.0000,2
+own,57,57,274,23,154,Function,UnTrigger,1,22,Engine.LineOfSightTrigger Engine.MaterialTrigger Engine.Volume GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger GamePlay.TriggeredCondition Sharpeffects.SE_ToggleStaticMeshActor,0.0435,0,492,0.0000,3
+chain,1,1,227,1,179,Function,Destroyed,1,0,Engine.DefaultPhysicsVolume,1.0000,0,539,0.0000,0
+chain,1,1,227,1,179,State,AssociatedTouch,1,0,Engine.DefaultPhysicsVolume,1.0000,8,531,0.0148,1
+chain,1,1,227,1,179,Function,Encompasses,1,0,Engine.DefaultPhysicsVolume,1.0000,8,531,0.0148,2
+chain,1,1,227,1,179,Function,DisplayDebug,1,0,Engine.DefaultPhysicsVolume,1.0000,8,531,0.0148,3
+chain,6,6,364,15,270,Function,Trigger,9,6,Engine.DefaultPhysicsVolume Engine.LineOfSightTrigger Engine.MaterialTrigger Engine.MusicTrigger GamePlay.Dispatcher GamePlay.LavaVolume GamePlay.LevelChange GamePlay.RoundRobin,0.6000,0,402,0.0000,0
+chain,6,6,364,15,270,Function,IsLinkedToActor,8,7,Engine.DefaultPhysicsVolume Engine.LineOfSightTrigger Engine.MaterialTrigger Engine.MusicTrigger GamePlay.Dispatcher GamePlay.LavaVolume GamePlay.LevelChange GamePlay.RoundRobin,0.5333,7,395,0.0174,1
+chain,6,6,364,15,270,Function,PostBeginPlay,10,5,Engine.DefaultPhysicsVolume Engine.LineOfSightTrigger Engine.MaterialTrigger Engine.MusicTrigger GamePlay.Dispatcher GamePlay.LavaVolume GamePlay.LevelChange GamePlay.RoundRobin,0.6667,61,341,0.1517,2
+chain,6,6,364,15,270,State,AssociatedTouch,6,9,Engine.DefaultPhysicsVolume Engine.LineOfSightTrigger Engine.MaterialTrigger Engine.MusicTrigger GamePlay.Dispatcher GamePlay.LavaVolume GamePlay.LevelChange GamePlay.RoundRobin,0.4000,3,399,0.0075,3
+chain,7,7,1,1,0,Function,UnTrigger,1,0,GamePlay.TriggeredCondition,1.0000,0,765,0.0000,0
+chain,7,7,1,1,0,Function,IsLinkedToActor,1,0,GamePlay.TriggeredCondition,1.0000,14,751,0.0183,1
+chain,7,7,1,1,0,Function,Trigger,1,0,GamePlay.TriggeredCondition,1.0000,22,743,0.0288,2
+chain,7,7,1,1,0,Function,PostBeginPlay,1,0,GamePlay.TriggeredCondition,1.0000,89,676,0.1163,3
+chain,8,8,37,17,17,Function,PlayerSpeech,10,7,AmbientCreatures.Carp GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger Sharpeffects.SE_ToggleStaticMeshActor StargateContent.CarterVoicePack StargateContent.HaakenVoicePack StargateContent.JacksonVoicePack,0.5882,1,728,0.0014,0
+chain,8,8,37,17,17,Function,PickRandomTauntFor,10,7,AmbientCreatures.Carp GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger Sharpeffects.SE_ToggleStaticMeshActor StargateContent.CarterVoicePack StargateContent.HaakenVoicePack StargateContent.JacksonVoicePack,0.5882,1,728,0.0014,1
+chain,8,8,37,17,17,Function,GetMessageIndex,10,7,AmbientCreatures.Carp GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger Sharpeffects.SE_ToggleStaticMeshActor StargateContent.CarterVoicePack StargateContent.HaakenVoicePack StargateContent.JacksonVoicePack,0.5882,1,728,0.0014,2
+chain,8,8,37,17,17,Function,ClientInitialize,10,7,AmbientCreatures.Carp GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger Sharpeffects.SE_ToggleStaticMeshActor StargateContent.CarterVoicePack StargateContent.HaakenVoicePack StargateContent.JacksonVoicePack,0.5882,1,728,0.0014,3
+chain,12,12,27,1,21,Function,PlayCall,1,0,AmbientCreatures.Carp,1.0000,1,738,0.0014,0
+chain,12,12,27,1,21,Function,PickSize,1,0,AmbientCreatures.Carp,1.0000,1,738,0.0014,1
+chain,12,12,27,1,21,Function,IsInfant,1,0,AmbientCreatures.Carp,1.0000,1,738,0.0014,2
+chain,12,12,27,1,21,Function,IsFemale,1,0,AmbientCreatures.Carp,1.0000,1,738,0.0014,3
+chain,13,13+14,66,10,17,Function,PostBeginPlay,7,3,Engine.DefaultPhysicsVolume GamePlay.CountTrigger GamePlay.LavaVolume GamePlay.PawnTouchTrigger GamePlay.SlimeVolume GamePlay.TimedTrigger GamePlay.VacuumVolume GamePlay.WaterVolume,0.7000,45,655,0.0643,0
+chain,13,13+14,66,10,17,State,AssociatedTouch,6,4,Engine.DefaultPhysicsVolume GamePlay.CountTrigger GamePlay.LavaVolume GamePlay.PawnTouchTrigger GamePlay.SlimeVolume GamePlay.TimedTrigger GamePlay.VacuumVolume GamePlay.WaterVolume,0.6000,3,697,0.0043,1
+chain,13,13+14,66,10,17,Function,Encompasses,6,4,Engine.DefaultPhysicsVolume GamePlay.CountTrigger GamePlay.LavaVolume GamePlay.PawnTouchTrigger GamePlay.SlimeVolume GamePlay.TimedTrigger GamePlay.VacuumVolume GamePlay.WaterVolume,0.6000,3,697,0.0043,2
+chain,13,13+14,66,10,17,Function,DisplayDebug,6,4,Engine.DefaultPhysicsVolume GamePlay.CountTrigger GamePlay.LavaVolume GamePlay.PawnTouchTrigger GamePlay.SlimeVolume GamePlay.TimedTrigger GamePlay.VacuumVolume GamePlay.WaterVolume,0.6000,3,697,0.0043,3
+chain,14,13+14,53,10,4,Function,PostBeginPlay,7,3,Engine.DefaultPhysicsVolume GamePlay.CountTrigger GamePlay.LavaVolume GamePlay.PawnTouchTrigger GamePlay.SlimeVolume GamePlay.TimedTrigger GamePlay.VacuumVolume GamePlay.WaterVolume,0.7000,47,666,0.0659,0
+chain,14,13+14,53,10,4,State,AssociatedTouch,6,4,Engine.DefaultPhysicsVolume GamePlay.CountTrigger GamePlay.LavaVolume GamePlay.PawnTouchTrigger GamePlay.SlimeVolume GamePlay.TimedTrigger GamePlay.VacuumVolume GamePlay.WaterVolume,0.6000,3,710,0.0042,1
+chain,14,13+14,53,10,4,Function,Encompasses,6,4,Engine.DefaultPhysicsVolume GamePlay.CountTrigger GamePlay.LavaVolume GamePlay.PawnTouchTrigger GamePlay.SlimeVolume GamePlay.TimedTrigger GamePlay.VacuumVolume GamePlay.WaterVolume,0.6000,3,710,0.0042,2
+chain,14,13+14,53,10,4,Function,DisplayDebug,6,4,Engine.DefaultPhysicsVolume GamePlay.CountTrigger GamePlay.LavaVolume GamePlay.PawnTouchTrigger GamePlay.SlimeVolume GamePlay.TimedTrigger GamePlay.VacuumVolume GamePlay.WaterVolume,0.6000,3,710,0.0042,3
+chain,18,18+32+35,89,6,57,State,AssociatedTouch,6,0,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,1.0000,3,674,0.0044,0
+chain,18,18+32+35,89,6,57,Function,Encompasses,6,0,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,1.0000,3,674,0.0044,1
+chain,18,18+32+35,89,6,57,Function,DisplayDebug,6,0,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,1.0000,3,674,0.0044,2
+chain,18,18+32+35,89,6,57,Function,PostBeginPlay,6,0,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,1.0000,68,609,0.1004,3
+chain,32,18+32+35,7,6,1,State,AssociatedTouch,6,0,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,1.0000,3,756,0.0040,0
+chain,32,18+32+35,7,6,1,Function,Encompasses,6,0,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,1.0000,3,756,0.0040,1
+chain,32,18+32+35,7,6,1,Function,DisplayDebug,6,0,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,1.0000,3,756,0.0040,2
+chain,32,18+32+35,7,6,1,Function,PostBeginPlay,6,0,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,1.0000,84,675,0.1107,3
+chain,35,18+32+35,7,6,1,State,AssociatedTouch,6,0,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,1.0000,3,756,0.0040,0
+chain,35,18+32+35,7,6,1,Function,Encompasses,6,0,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,1.0000,3,756,0.0040,1
+chain,35,18+32+35,7,6,1,Function,DisplayDebug,6,0,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,1.0000,3,756,0.0040,2
+chain,35,18+32+35,7,6,1,Function,PostBeginPlay,6,0,Engine.DefaultPhysicsVolume GamePlay.LavaVolume GamePlay.SlimeVolume GamePlay.VacuumVolume GamePlay.WaterVolume StargateGame.TriggerablePhysicsVolume,1.0000,84,675,0.1107,3
+chain,36,36,94,4,70,Function,Tick,2,2,GamePlay.RockingSkyZoneInfo StargateGame.SG1HealthRegenerator StargateGame.ShieldBeltMP StargateVehicles.GatlingGunAttachment,0.5000,0,672,0.0000,0
+chain,36,36,94,4,70,Function,GetStatus,2,2,GamePlay.RockingSkyZoneInfo StargateGame.SG1HealthRegenerator StargateGame.ShieldBeltMP StargateVehicles.GatlingGunAttachment,0.5000,1,671,0.0015,1
+chain,36,36,94,4,70,Function,CanFire,1,3,GamePlay.RockingSkyZoneInfo StargateGame.SG1HealthRegenerator StargateGame.ShieldBeltMP StargateVehicles.GatlingGunAttachment,0.2500,0,672,0.0000,2
+chain,36,36,94,4,70,Function,GetBarrelBoneCoords,1,3,GamePlay.RockingSkyZoneInfo StargateGame.SG1HealthRegenerator StargateGame.ShieldBeltMP StargateVehicles.GatlingGunAttachment,0.2500,2,670,0.0030,3
+chain,46,46,6,4,2,Function,IsLinkedToActor,4,0,GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger Sharpeffects.SE_ToggleStaticMeshActor,1.0000,11,749,0.0145,0
+chain,46,46,6,4,2,Function,Timer,1,3,GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger Sharpeffects.SE_ToggleStaticMeshActor,0.2500,0,760,0.0000,1
+chain,46,46,6,4,2,Function,SendEvent,1,3,GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger Sharpeffects.SE_ToggleStaticMeshActor,0.2500,0,760,0.0000,2
+chain,46,46,6,4,2,Function,MatchStarting,1,3,GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger Sharpeffects.SE_ToggleStaticMeshActor,0.2500,0,760,0.0000,3
+chain,56,56,18,1,17,Function,SampleEvent,1,0,Engine.TextureEditable,1.0000,0,748,0.0000,0
+chain,56,56,18,1,17,Function,EditTextureFunction,1,0,Engine.TextureEditable,1.0000,0,748,0.0000,1
+chain,56,56,18,1,17,Function,BeginPlay,1,0,Engine.TextureEditable,1.0000,0,748,0.0000,2
+chain,56,56,18,1,17,Function,Cleanup,1,0,Engine.TextureEditable,1.0000,37,711,0.0495,3
+chain,57,57,274,23,154,Function,PlayerSpeech,9,14,Engine.LineOfSightTrigger Engine.MaterialTrigger Engine.Volume GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger GamePlay.TriggeredCondition Sharpeffects.SE_ToggleStaticMeshActor,0.3913,2,490,0.0041,0
+chain,57,57,274,23,154,Function,PickRandomTauntFor,9,14,Engine.LineOfSightTrigger Engine.MaterialTrigger Engine.Volume GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger GamePlay.TriggeredCondition Sharpeffects.SE_ToggleStaticMeshActor,0.3913,2,490,0.0041,1
+chain,57,57,274,23,154,Function,GetMessageIndex,9,14,Engine.LineOfSightTrigger Engine.MaterialTrigger Engine.Volume GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger GamePlay.TriggeredCondition Sharpeffects.SE_ToggleStaticMeshActor,0.3913,2,490,0.0041,2
+chain,57,57,274,23,154,Function,ClientInitialize,9,14,Engine.LineOfSightTrigger Engine.MaterialTrigger Engine.Volume GamePlay.CountTrigger GamePlay.PawnTouchTrigger GamePlay.TimedTrigger GamePlay.TriggeredCondition Sharpeffects.SE_ToggleStaticMeshActor,0.3913,2,490,0.0041,3
