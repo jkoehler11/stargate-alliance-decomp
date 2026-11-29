@@ -20211,3 +20211,30 @@ sequence.
   position" reading. `--check` needs no dump: the per-package status counts reconcile with
   `inventory/matching_baseline.csv`'s `scripted`/`scriptless`/`operator` columns.
 
+### Execution notes (2026-11-28c, L1: the header's size dword is what a length change has to move, and a compiled body at a new length is on screen)
+
+- **Task.** `docs/L1_READINESS.md` carried a rule -- "no payload's size may change" -- and a consequence -- a recompiled
+  body must be no longer than its shipped script -- from nine builds that all failed the same way. The page's own next
+  instrument was to find what the loader compares; this note finds it inside the payload.
+- **The field.** The Function header carries the script's **in-memory** size at `name_end + 12` (the dword
+  `--sizefield` measures, `inventory/header_run.csv`'s `w3`): `len(script) + sum(4 - width)` over its compact index
+  operands. Joined to the emitter's shipped bodies, it equals that prediction on **9,741 of 9,741** payloads whose
+  `(package, class, function)` is unique on both sides, with no residue. Every failing build left this dword describing
+  the *old* script, because the splice replaces `start..end` and never touches the header in front of it.
+- **The writer.** `tools/l1-change.py` gains `--size-field auto|keep|N`: auto recomputes the field from the new body and
+  refuses when the shipped payload does not follow the rule (so a payload the rule cannot describe is never guessed at),
+  keep reproduces the old builds for a control, N writes a number. `--check` gains the rule's own census over the two
+  committed CSVs (dump-free).
+- **The measurement.** Three boots, one variable at a time, in one session: the unmodified control repaints on both taps
+  (6,874 px / 64,272 px); `LogDropped` script 3 -> 5 with the field rewritten 3 -> 5 (payload 34 -> 36) repaints on both
+  (15,678 px / 90,871 px); the same body with the field left at 3 (payload 34 -> 36) is **0 px / 0 px**. Same script,
+  four bytes of header apart.
+- **The frontier item.** `MainMenu.InitComponent` edited in source (`"Build: "` -> `"Build: X"`) compiles to **51 bytes
+  against the shipped 50**; installed with `--allow-resize` (payload 81 -> 82, field 68 -> 69, file +1) it boots, both
+  taps repaint (3,591 px / 57,033 px) and the title stamp reads **`Build: XDec 15 2005 12:02:54`** -- a compiled body at
+  a length no shipped body has, on screen.
+- **Retracted in place:** the page's size rule and its consequence, and the earlier "the dword at `+20` matches the script
+  length for only 54 of 3,256" reading (that probe used a fixed offset; the field's offset moves with the name's end).
+- **Not in this PR:** a change whose *result* is observed rather than its literal, and the 117-payload residue of the
+  widening rule (`--sizefield`), which is a writer question now.
+- **Files:** `tools/l1-change.py`, `docs/L1_READINESS.md`, `PLAN.md`.

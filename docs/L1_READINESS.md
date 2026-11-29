@@ -761,3 +761,50 @@ compile it → fit/install it without changing any payload size → boot it → 
 **not** prove is a compiled body at a *new* length, and it says nothing about a body the emitter produced that differs
 from the shipped bytes *semantically* beyond a literal — the change here is one the emitter reproduced byte for byte
 from edited text, which is the narrowest honest claim.
+
+## A payload may grow once the header's size dword grows with it (measured 2026-11-28)
+
+The rule on this page until now was "no payload's size may change": every build that changed one died, and the
+single-variable test that raised an export's `SerialSize` by one byte -- nothing moved, nothing else changed -- died too.
+What none of those builds changed is a **field inside the payload**: the Function header's own dword at `name_end + 12`,
+the one `--sizefield` measures and `inventory/header_run.csv` carries as `w3`. It is not `len(script)`: it is the size the
+script has **in memory**, its own length plus every compact index operand widened to four bytes
+(`len + sum(4 - width)`), which `--sizefield` reads on 11,485 of 11,602 walked payloads (99.0%) and which equals the dword
+on **9,741 of 9,741** payloads whose `(package, class, function)` names one row on both sides of the join
+(`tools/l1-change.py --check`, from the two committed CSVs, no dump; the 963 rows that first "disagreed" were a
+state function and a class function sharing a name, i.e. a duplicate-key join, not a rule failure).
+
+`tools/l1-change.py` writes it now: `--size-field auto` (the default) recomputes the field from the new body and
+**refuses** when the shipped payload's own field does not follow the rule, `--size-field keep` reproduces the old
+builds as the control, and `--size-field N` writes a number.
+
+Three builds, one variable at a time, one session, one dump, the same two taps (`pad=start`, then `pad=a`):
+
+| build | `LogDropped` body | payload | size field | start tap | then A |
+|---|---|---|---|---|---|
+| control, unmodified | `04 0b 47` (3) | 34 | 3 | **6,874 px** | **64,272 px** |
+| 3 -> 5 (`04 0b 04 0b 47`), field **rewritten** | 5 | 34 -> 36 | 3 -> 5 | **15,678 px** | **90,871 px** |
+| the same body, field **left at 3** | 5 | 34 -> 36 | 3 | **0 px** | **0 px** |
+
+Four bytes of header are the whole difference between the second and third rows, and the third row is the failure every
+earlier size-changing build had. So the constraint was never the size itself: a payload may grow, provided the field
+that describes its script grows with it. The page's rule and its consequence -- "a recompiled body must be no longer
+than its shipped script" -- are **retracted** here.
+
+**And a body the emitter compiled at a new length loads.** `MainMenu.InitComponent`'s stamp, edited at the source
+(`"Build: "` -> `"Build: X"`), compiles to **51 bytes against the shipped 50** (`tools/uscript-emit.py --only
+StargateMenus.u`, verdict `an emitted body that differs from the shipped bytes (51 vs 50)`, the difference one
+`StringConst` byte). Installed with `--allow-resize --size-field auto`: script 50 -> 51, payload 81 -> 82, file
+285,884 -> 285,885, size field 68 -> 69. The boot repaints on both taps (**3,591 px**, then **57,033 px**, guest
+executing at capture), and the title's stamp reads **`Build: XDec 15 2005 12:02:54`** -- the compiled literal, at a
+length no shipped body has, on screen.
+
+**What this proves, precisely.** A payload's size may change, the field that carries its script's in-memory size is what
+the loader compares, and a body the emitter produced at a new length reaches the screen. **What it does not prove:**
+that the change is *behaviourally* different beyond a literal (this one is still a string), and that a body that needs
+more room than its payload had is accepted by anything other than this mechanism -- the fitter and the padder stay
+useful, they are no longer the only route. The pixel counts are the driver's own; the stamp is read off the frame.
+
+**Left for the next session:** the same experiment where the guest *observes* the new value (a function on a reachable
+screen whose result is visible), and the residue of the widening rule itself -- 117 payloads whose field is not the
+prediction (`--sizefield --residue-csv`), which is now a writer question rather than a loader one.
