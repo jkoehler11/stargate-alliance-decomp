@@ -130,6 +130,25 @@ does not reach), and `ObjectivesPanel`'s `const COLUMN_INDENT`, which is declare
 to the class by the compiler. `inventory/uscript_decls_residue.csv` carries every one of them, with the cause, so the
 list is reproducible and a fix has a row to close.
 
+**The three stage-2 censuses have targets, and each states the tree it walks (measured 2026-11-28).**
+`make uscript-decls`, `make uscript-signatures` and `make uscript-calls` run these stages, and `make uscript-tree`
+builds the corpus they read. The tree matters as much as the parser: the extracted corpus holds every class
+**twice** (a flat `<Class>.uc` and a `<Package>/<Class>.uc`, 4,637 files for 2,319 classes), so a stage that walks
+it counts each class twice -- and the committed artifacts were written by hand-invoked runs over trees no target
+can rebuild, so nothing in the repository said which tree a row came from. `make
+uscript-tree` extracts **2,319** `<Package>/<Class>.uc` files from the packages themselves in 2 s, so every stage
+sees one row per class and the artifacts' `file` column is that tree-relative path. All three writers sort their
+rows, so two consecutive `make` runs over the same dump are byte-identical (the md5s match), which is what makes
+the targets a control rather than a re-baseline. The regenerated `inventory/uscript_decls_residue.csv` carries the
+same **113** names as before -- the tree changed their order, not their population.
+
+**And the class column says which tree you read.** Over the package-built tree the regenerated `class` values match
+the committed artifact on **every** row; over `$WORK/UnrealScript` the same comparison differs on **47** rows, **40**
+of them case only (`HUD` against `Hud`, `XAdminBase` against `xAdminBase`) -- the reconstruction spells a class as
+its own source spelled it, and the package carries the compiler's spelling. That is the earlier note's "207 rows
+differ in the class column's case" re-measured: the case differences are the reconstruction's, and the artifact was
+never wrong about it.
+
 ## Stage 2b — signatures, scored against the package records (measured 2026-11-21)
 
 A signature is finer than a count: a name, a return type and an ordered parameter list. `inventory/natives.csv` carries
@@ -141,6 +160,12 @@ the text — so `tools/uscript-signatures.py` parses every `function`/`event` de
 The corpus is **two copies of the same 2,319 files** — the extracted tree holds a flat `<Class>.uc` and a
 `<Package>/<Class>.uc` for every class — so the earlier figures here (20,292 declarations, 1,358 joined) walked each
 class twice; the populations are half of that, and the join gained 8 rows from stage 2a's class-name fix.
+
+**The decompiled tree is not a substitute for it**, and that settles the 41-row question: `make uscript-signatures`
+run over `$WORK/UnrealScript` (Sg1Tool's reconstruction, also 2,319 files) reads **10,106** declarations and joins
+**686** of 687, one parameter slot short -- 41 declarations and one slot that only the shipped `ScriptText` carries.
+The package-built tree answers **10,147** declarations, **687** joined and **687 of 687** slots, so the shortfall was
+the tree's, not the parser's.
 
 Two facts had to be measured to get there, and both looked like parser bugs until the source was read:
 
@@ -161,8 +186,9 @@ and the expectation was corrected rather than the code, which is the only direct
 
 `inventory/script_calls.csv` records **19,350** call sites read out of the packages: the class, the function the call sits
 in, and the target it resolves to. That is enough to score expression-level parsing without a full grammar —
-`tools/uscript-calls.py` parses every function body (19,142 of them) and asks whether the recorded target appears as a
-call in that function's source.
+`tools/uscript-calls.py` parses every function body (**9,572** of them, one per class: the 19,142 this section used to
+quote was that count over the two-copy extraction) and asks whether the recorded target appears as a call in that
+function's source.
 
 **14,428 of 14,442 recorded call targets are found: 99.90%.** Four things had to be measured first, and the first of them
 looked like a total failure:
@@ -1895,40 +1921,7 @@ walk never named, and the join had bucketed them against the empty chain. What i
 named is 10 member reads off the chain, 1 undeclared and 30 on it.
 
 <!-- BEGIN receiver-join -->
-**353 refused bodies over the four receiver families, joined to the corpus's own declarations** (`inventory/emit_receiver_join.csv`; 9,911 modelled of 11,687 walked, so the join is over the residue and not over the corpus).
-
-| family | refusals | on the chain | only in a state | off the chain | undeclared | no receiver class |
-|---|---|---|---|---|---|---|
-| bare call | 40 | 4 | 0 | 29 | 7 | 0 |
-| member call, no receiver class | 37 | 0 | 0 | 0 | 0 | 37 |
-| member call, statement | 121 | 92 | 0 | 29 | 0 | 0 |
-| member read | 155 | 30 | 0 | 10 | 1 | 114 |
-
-A name **on the chain** and still refused is a record the body's package does not carry: the compiler writes those by *name index* (`1b <index>`), which is the rule this read added -- `TransientAmbientPawn.Died` ships `1b 41 02` for `PlayDying(HitLocation, HitDamageType)` and `ScriptedController.LeaveScripting` `19 01 8d 07 00 00 1b 39 28 16` for `Pawn.SetWalking(false)`, neither callee imported, exported or in `natives.csv` there. **Undeclared** is the residue that is neither: a name the reconstructed text spells and no declaration carries (`GUIImageList.internalKeyEvent`, `GUIEditBox.InternalOnKeyEvent`, `UWindowDialogClientWindow.CreateControl`). An **array method** is not one of them -- this build compiles `A.Remove(i, n)` and `A.Insert(i, n)` as the `0x41`/`0x40` intrinsics, and the join counted them `undeclared` only while the emitter refused the node (see the dynamic-array section).
-
-A **member** row is never bucketed against a chain the walk did not have: when `_class_of` names no receiver class the row is `unnamed`, and the table below is what the walk was missing. Bucketing those rows against the empty chain instead put 232 member reads *off* the chain -- a number the previous read of this page carried -- where 223 of them name a member on a class nowhere near the body, i.e. the verdict was the join's, not the build's. The `off-chain` and `undeclared` cells for the member families are what is left when the receiver really was named.
-
-| family | where | bodies | examples |
-|---|---|---|---|
-| bare call | off-chain | 29 | `PlayerController.ServerMove`, `PhysicsVolume.PawnEnteredVolume`, `Pickup.SpawnCopy` |
-| bare call | on-chain | 4 | `StargateAIMsgManager.FilterSentMsg`, `StargateAIMsgManager.FilterReceivedMsg`, `SGVoicePackExtended.WaitToReply` |
-| bare call | undeclared | 7 | `GUIImageList.internalKeyEvent`, `GUIEditBox.InternalOnKeyEvent`, `GUIHorzList.InternalOnKeyEvent` |
-| member call, statement | off-chain | 29 | `PuzzleTrigger._ResetMovers`, `C4Mission.BeginState`, `Train.SetTrainState` |
-| member call, statement | on-chain | 90 | `SpecialEventTrigger.Trigger`, `ACTION_DamageInstigator.InitActionFor`, `SE_RandomSpawn.spawnActor` |
-| member call, statement | on-chain | 1 | `ElectrifiedObject.CausePainTo` |
-| member call, statement | on-chain | 1 | `HaakenLeaderBot.AssignRole` |
-| member read | off-chain | 10 | `PlayerInput.PlayerInput`, `PuzzleTrigger.PostBeginPlay`, `SGC_SecurityReader.PostBeginPlay` |
-| member read | on-chain | 30 | `GUIMenuOption.InitComponent`, `GUIListBox.InitComponent`, `GUIScrollTextBox.InitComponent` |
-| member read | undeclared | 1 | `UWindowDialogClientWindow.CreateControl` |
-
-| what the walk was missing | refusals | examples |
-|---|---|---|
-| an element of an array the artifacts do not type | 63 | `PlayerController.LoadPlayers`, `MaplistManager.ResetList` |
-| a bare name this body declares no type for | 46 | `ChapterList.InitComponent`, `ServerSelectionListBox.RefreshListBox` |
-| a receiver chain whose member the artifacts name no class for | 37 | `PlayerController.HandleWalking`, `TournamentConsole.ConnectWithPassword` |
-| a member call whose declared return type the class table does not carry as a class | 2 | `StargatePawn.CreateShield`, `StargatePawn.CreateHealthRegenerator` |
-| a receiver shape `_class_of` does not resolve | 2 | `ACTION_SGWaitForPlayer.PlayImpatience`, `ACTION_PlaySGSound.Play3DSound` |
-| `pair` is declared `gameinfo . keyvaluepair`, which is not a class the class table carries | 1 | `MaplistRecord.CreateMapOption` |
+**No body is refused, so there is nothing to join** (`inventory/emit_receiver_join.csv`; 11,687 modelled of 11,687 walked). The four-family table this block carried -- 353 refusals over the bare-call, member-call and member-read families -- is the snapshot of the run that still had a residue: every body in the corpus now emits and matches its shipped bytes, so this instrument has nothing to classify until a refusal is introduced.
 <!-- END receiver-join -->
 
 

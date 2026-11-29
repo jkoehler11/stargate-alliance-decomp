@@ -10,8 +10,16 @@ contains every call including natives and engine builtins, so exact counts on bo
 this answers is the question the next stage actually needs — when the emitter produces a call, is it a call the source
 spells at that place?
 
-    python3 tools/uscript-calls.py --tree $WORK/scripts-all --calls inventory/script_calls.csv -o inventory
+    python3 tools/uscript-calls.py --tree $WORK/scripts-dedup --calls inventory/script_calls.csv -o inventory
     python3 tools/uscript-calls.py --check        # synthetic corpus, no tree needed
+
+The tree is the one-copy corpus `make uscript-tree` builds (`<Package>/<Class>.uc`, 2,319 files). Over the
+two-copy extraction this stage writes **19,142** body rows for the corpus's 9,572 -- each class twice -- so the
+population a tree gives is part of the measurement, not a detail of the reader.
+
+An operator is a call the text may spell as a symbol, so the `ops` column is the body's own operator tokens as
+*this lexer* spells them: `~=` lexes as one token (`ComplementEqual`), and a report that splits it into `~` and
+`=` is describing an older lexer, not the source.
 """
 
 import argparse
@@ -45,8 +53,8 @@ OP_SYMBOL = {
     "equalequal": "==", "notequal": "!=", "lessequal": "<=", "greaterequal": ">=",
     "less": "<", "greater": ">", "plus": "+", "add": "+", "minus": "-", "subtract": "-",
     "times": "*", "multiply": "*", "divide": "/", "percent": "%", "modulo": "%",
-    "clockwisefrom": ">>", "counterclockwisefrom": "<<", "complement": "~", "concat": "$",
-    "andand": "&&", "oror": "||", "xor": "^^",
+    "clockwisefrom": ">>", "counterclockwisefrom": "<<", "complement": "~", "complementequal": "~=",
+    "concat": "$", "andand": "&&", "oror": "||", "xor": "^^",
 }
 
 
@@ -124,7 +132,7 @@ def bodies(text):
                 elif kk in ("ident", "keyword"):
                     words.add(vv.lower())
                 elif kk == "op" and vv in ("==", "!=", "<=", ">=", "<", ">", "+", "-", "*", "/", "%",
-                                            ">>", "<<", "~", "$", "&&", "||", "^^"):
+                                            ">>", "<<", "~", "~=", "$", "&&", "||", "^^"):
                     ops.add(vv)
                 elif kk == "op" and vv == "(" and k > 0:
                     pk, pv = toks[k - 1]
@@ -197,6 +205,7 @@ def run(tree, calls_csv, out_dir):
                              "ops": ";".join(sorted(ops)),
                              "recorded": len(want), "found": len(hit),
                              "missing": ";".join(sorted(want - hit))})
+    rows.sort(key=lambda r: (r["file"], r["function"]))     # the walk's directory order is not the artifact's
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "uscript_calls.csv")
     fields = ["file", "class", "function", "calls", "ops", "recorded", "found", "missing"]

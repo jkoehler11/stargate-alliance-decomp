@@ -6,8 +6,8 @@ Stage 2 is a parser, and its first half is declarations: a class header, its `va
 tables, so the parser can be scored instead of trusted -- per class, six numbers and a super name, each side measured
 independently.
 
-    python3 tools/uscript-decls.py --tree $WORK/scripts-all -o inventory
-    python3 tools/uscript-decls.py --tree $WORK/scripts-all --residue --dump DUMP/System -o inventory
+    python3 tools/uscript-decls.py --tree $WORK/scripts-dedup -o inventory
+    python3 tools/uscript-decls.py --tree $WORK/scripts-dedup --residue --dump DUMP/System -o inventory
     python3 tools/uscript-decls.py --check        # synthetic corpus, no tree needed
 
 The read is **name level**, not count level: `parse()` returns the declared *names* per kind, the counts are their
@@ -17,6 +17,12 @@ is what turns a residue into a cause.
 
 `inventory/uscript_decls.csv` is the per-file table and `inventory/uscript_decls_residue.csv` the per-name residue;
 the source tree is game-derived and stays under `$WORK`.
+
+**The tree is one file per class, and that is the de-duplication rule.** The extracted corpus holds every class
+twice -- a flat `<Class>.uc` and a `<Package>/<Class>.uc`, 4,637 files for 2,319 classes -- so a walk of it writes
+4,637 rows and a stage that does not de-duplicate counts a class twice. `make uscript-tree` builds
+`$(WORK)/scripts-dedup` from the packages with `pkg-script-text.py --tree` (one `<Package>/<Class>.uc` per class)
+and `make uscript-decls` walks that, which is why the committed `file` column is the tree-relative path.
 """
 
 import argparse
@@ -482,6 +488,9 @@ def report(rows):
 
 
 def write_csv(rows, out_dir):
+    # The walk's directory order is the filesystem's, so the rows are sorted by their own key: the artifact is
+    # then byte-identical over a rebuilt tree, which is what makes `make uscript-decls` a control.
+    rows = sorted(rows, key=lambda rn: (rn[0].get("file", ""), rn[0].get("class", "")))
     fields = ["file", "class", "super", "status", "var", "function", "native_function", "state",
               "struct", "enum", "const", "package", "package_class"]
     os.makedirs(out_dir, exist_ok=True)
@@ -564,6 +573,7 @@ def residue(rows, dump, out_dir):
                 out.append({"class": row["class"], "kind": kind, "side": "package", "name": nm, "cause": cause})
             for nm in only_src:
                 out.append({"class": row["class"], "kind": kind, "side": "source", "name": nm, "cause": "unexplained"})
+    out.sort(key=lambda r: (r["class"], r["kind"], r["side"], r["name"]))
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "uscript_decls_residue.csv")
     with open(path, "w", newline="", encoding="utf-8") as fh:

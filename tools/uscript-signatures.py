@@ -7,8 +7,12 @@ list, and `inventory/natives.csv` already carries one of those per native — **
 scored on two axes at once: did it find the declaration the package says exists, and did it count the same number of
 parameters?
 
-    python3 tools/uscript-signatures.py --tree $WORK/scripts-all -o inventory
+    python3 tools/uscript-signatures.py --tree $WORK/scripts-dedup -o inventory
     python3 tools/uscript-signatures.py --check       # synthetic corpus, no tree needed
+
+The tree is the one-copy corpus `make uscript-tree` builds (`<Package>/<Class>.uc`, 2,319 files): over the
+two-copy extraction this stage reads **20,292** declarations instead of the corpus's 10,147, because every
+class ships twice. The decompiled tree is not a substitute -- it answers 10,106, 41 declarations short.
 
 `inventory/uscript_signatures.csv` is the per-declaration table. The summary reports joined declarations, name
 agreement, and parameter-count agreement, and lists a few mismatches by name so the next cause can be sampled rather
@@ -169,6 +173,7 @@ def run(tree, out_dir):
                         if len(misses) < 12:
                             misses.append((cls, sig["function"], sig["slots"], known[key]["parameter_count"]))
                 rows.append(row)
+    rows.sort(key=lambda r: (r["file"], r["function"]))     # the walk's directory order is not the artifact's
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "uscript_signatures.csv")
     fields = ["file", "class", "function", "params", "returns", "slots", "param_names", "native",
