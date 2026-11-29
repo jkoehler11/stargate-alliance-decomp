@@ -20016,6 +20016,28 @@ sequence.
       is still open. Doc: `docs/COMPILER_FRONTEND.md`, section of the same name. Files: `tools/uscript-emit.py`,
       `inventory/uscript_emit.csv`, `inventory/uscript_emit_join.csv`, `inventory/emit_differ.csv`,
       `docs/COMPILER_FRONTEND.md`, `PLAN.md`.
+- [~] 3.6 the L1 page is generated from the emitter's own verdicts, and the status table carries the distance:
+      **11,686 of the 11,687 walked bodies modelled byte-identically, 0 differ and an empty residue; 1,200 classes
+      carry a body and all 1,200 are fully covered** — one whole-corpus run over 18 packages, and the artifacts it
+      wrote are byte-for-byte the committed ones (`sha256` equal on `uscript_emit.csv` and `_join.csv`). Four items:
+      (1) **`tools/l1-ready.py` renders the page** — `--write-doc`/`--check-doc` build
+      `docs/L1_READINESS.md`'s block from the committed `l1_ready.csv` plus the two joins beside it (the walked body
+      no file carries, `BotScarab.DoBury` in `uscript_emit_join.csv`, and the class rows with no body at all in
+      `classes.csv`, joined case-folded), so `--check-doc` answers without the dump; the synthetic `--check` now
+      drives the real page path (stale block → rc 1 → `--write-doc` → rc 0) and both halves print their own `FAIL`
+      on a copy with only that half reverted. (2) **The page's head is no longer 2026-11-22** — it read 61 classes
+      fully covered and 3,056 modelled; the block replaces that table and the prose states what the number is *not*
+      (reproduction, not compilation; a table-row count, not a name count — `ACTION_ChangeVehicleStatus` ships in two
+      packages, so 1,201 rows meet the walk's 1,200 class names). (3) **`make l1-ready` is the cascade that had no
+      target at all** — `docs/ARTIFACTS.md` read "l1-ready.py (no target runs it)", which is how a stale
+      `uscript_emit.csv` once shipped beside a fresh differ census: emitter → differ and its page block → the join
+      and its page block → status → artifact index and hashes. `make ci` gains `l1-ready.py --check-doc` (dump-free),
+      so the page cannot drift from the CSV again. (4) **The status table carries the measure**:
+      "function bodies the emitter reproduces" reads 11,686 / 11,687 (census of `inventory/uscript_emit.csv`) and the
+      L1 row's note stops saying 3.6 has not started. Not in this PR: the changed-body side — one body at its shipped
+      payload size, assembled and loaded — is still the next instrument, and `BotScarab.DoBury` stays unjoined until
+      the fragment file is read. Files: `tools/l1-ready.py`, `tools/status.py`, `Makefile`,
+      `docs/L1_READINESS.md`, `docs/STATUS.md`, `docs/ARTIFACTS.md`, `README.md`, `PLAN.md`.
 
 - [~] 3.7 the label join reads the source's symbolic values: **836 of 844 arms placed** (from 794) and the
       unmatched **50 -> 8**, with **344** pairings that were an inferred position now a value match -- three

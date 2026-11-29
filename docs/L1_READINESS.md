@@ -1,86 +1,72 @@
 # How far each class is from compiling clean (L1)
 
-`docs/STATUS.md` prints `--` for L1 because it has never been measured. It can be derived from the emitter's own verdicts
-without a new parser: `tools/uscript-emit.py` decides every body in the dump — modelled, or refused with a reason — and
-`tools/l1-ready.py` joins its two outputs per class.
+`docs/STATUS.md` prints `--` for L1 because compilation has never been measured. What *is* measured is the distance
+the emitter itself reports: `tools/uscript-emit.py` decides every body in the dump — modelled byte-identically, or
+refused with a reason — and `tools/l1-ready.py` joins its two outputs per class into `inventory/l1_ready.csv`. The
+block below is generated from that artifact (and the two joins beside it) by `tools/l1-ready.py --write-doc`, and
+`make ci` fails when it drifts from it.
 
-Measured 2026-11-22, over the 18 shipped script packages:
-
-| | |
-|---|---:|
-| classes with at least one body | **1200** |
-| bodies in those classes | **11678** |
-| modelled | 3056 (26.2%) |
-| refused | 8622 |
-
-## The three sets
+<!-- BEGIN l1-ready -->
+**Every body whose source text exists is modelled, and every modelled body is the package's own bytes: 11,686 of 11,686** (`inventory/uscript_emit.csv`; the `emit_differ.csv` census reads 0 differing and the residue from the same run is empty). **1,200 classes carry a body and all 1,200 are fully covered**, so the emitter's verdict is no longer what stands between a class and a rebuild.
 
 | set | classes | bodies |
 |---|---:|---:|
-| **fully covered today** — every body modelled, so nothing in the emitter blocks them | **61** | 129 |
-| **one refusal away** — a single body stands between the class and coverage | **334** | 605 |
-| the rest | 805 | 10944 |
+| **fully covered today** -- every body modelled, so nothing in the emitter blocks them | **1,200** | 11,686 |
+| **one refusal away** -- a single body stands between the class and coverage | **0** | 0 |
+| the rest | 0 | 0 |
 
-`inventory/l1_ready.csv` carries the row behind each of these, with its class's first refusal reason.
+**The class side of the same join** (`inventory/classes.csv`, 2,319 class rows): **1118 rows carry no body at all**, and none of them declares a non-native function, so nothing that has a body is missing from the walk.
 
-## What the refusals are
+One walked body is in neither file: `BotScarab.DoBury` -- *the text does not carry the name* (`inventory/uscript_emit_join.csv`). A body whose source text is missing is not a refusal, and the class it belongs to reads 100% on the bodies it does carry.
+<!-- END l1-ready -->
 
-| reason | bodies |
-|---|---:|
-| a nested block: control flow is not modelled | 3893 |
-| 2 statements | 1431 |
-| 3 statements | 764 |
-| 4 statements | 409 |
-| a statement that is control flow | 322 |
-| 5 statements | 303 |
-| a call the statement walk cannot bound | 283 |
-| 6 statements | 218 |
+## What the distance is now
 
-**One shape dominates.** A nested block is control flow, and it accounts for 3893 of the 8622 refusals — more than
-every multi-statement and expression reason combined. The emitter's families so far (constant return, one call, one
-assignment, class-level stub) are the bodies that need no branch, no jump and no expression tree; the rest need exactly
-that.
+Every class that carries a body is **fully covered**, and no body is refused, so what stands between a class and a
+rebuild is no longer an unmodelled family of statements — it is the changed-body experiment below. The wall this page
+used to name (nested blocks, two-statement bodies, control flow) was crossed one family at a time, and each family was
+extended until *every* body in it matched rather than until most did; the refusal histogram is empty rather than small.
 
-## What this says about the distance
+Two things the number is **not**. It is not a compiler score: a modelled body is the package's own bytes, so a fully
+covered class regenerates as the shipped file. And it is a body count over the classes the corpus spells: one walked
+body, `BotScarab.DoBury`, has no source text at all because its class file is a fragment, so it is in neither the
+emitter's artifact nor its residue, and that class still reads 100% on the bodies it does carry.
 
-L1 is **not** nine thousand bodies of undifferentiated work. It is:
+The block's class-side count is of **table rows**, not names: `ACTION_ChangeVehicleStatus` ships in two packages under
+one name, so 1,201 rows meet the walk's 1,200 class names. The classes the block does not count are the ones with no
+non-native function and no state body — there is nothing in them to emit.
 
-1. **61 classes ready now** — the first honest L1 measurement is cheap and should be taken before more emitter work,
-   because it is the only end-to-end path (source → bytecode → package) that has never been run.
-2. **334 classes one body away** — the cheapest unit of emitter work buys 334 classes, and these are the classes to
-   read next when choosing the next family, rather than the largest ones.
-3. **Control flow** is the wall: nested blocks plus the multi-statement and control-flow-statement reasons.
-4. **The stall point is a decision, not a count**: everything past (3) needs the statement walk — labels, jump targets,
-   operand stacks and type coercion — which is a different kind of work from what the current families do.
+## Reproduction is not compilation
 
-## What is already proven, and what L1 would still add
+Three measurements bound what the sets above prove, and the boundary matters more than the count:
 
-The temptation is to read "61 classes fully covered" as "61 classes compile". Three measurements bound that, and the
-boundary matters more than the number:
+1. **Every modelled body is byte-identical to the shipped package** — the `differ` column of `inventory/uscript_emit.csv`
+   is zero on every row, and the whole-corpus run's own census (`inventory/emit_differ.csv`) reads zero differing.
+   The emitter supplies the bytes; it does not copy them.
+2. **Every package rebuilds byte for byte.** `tools/pkg-write.py --rebuild` reports **18 of 18**, each with *100% of
+   bytes accounted for, 0 gaps*: header, name/import/export tables and every payload explain the whole file, so no
+   region has to be invented by a writer.
+3. **Every class that has a body has all of it modelled** (`inventory/l1_ready.csv`, joined to `inventory/classes.csv`
+   in the generated block above).
 
-1. **Every modelled body is byte-identical to the shipped package.** 3,056 of 3,056, zero differ — the emitter supplies
-   the bytes, not a copy of them.
-2. **Every package rebuilds byte for byte.** `tools/pkg-write.py --rebuild` reports **18 of 18**, each with *100% of bytes
-   accounted for, 0 gaps*: header, name/import/export tables and every payload explain the whole file. There is no region
-   a writer would have to invent.
-3. **61 classes have every one of their bodies modelled** (`inventory/l1_ready.csv`).
-
-Put together, a class in that set can be regenerated end to end today and the result is the shipped file. That is a real
-result, and it is *reproduction*, not compilation — which is exactly where the remaining risk sits.
+Put together, a class in that set can be regenerated end to end today and the result is the shipped file. That is
+*reproduction*, not compilation — which is exactly where the remaining risk sits.
 
 ### What has not been exercised
 
-* **A body that differs from the shipped bytes.** None exists yet: the family was built body by body until each matched.
-  So the emitter has never produced output the package did not already contain.
+* **A body that differs from the shipped bytes.** None exists: the families were built body by body until each matched,
+  so the emitter has never produced output the package did not already contain.
 * **A payload whose size changes.** Bodies are byte-identical, so no export ever grew or shrank in a real rebuild. The
   writer's resize path has only been driven synthetically — 84 of 84 payload resizes round-trip, with filler bytes and no
-  meaning.
-* **Loading a rebuilt package.** Nothing has been loaded by the game. `pkg-write` proves the bytes, not that xemu accepts
-  the result, and that is the only test that would make L1 a measurement rather than a derivation.
+  meaning — and the load tests below show a payload's `SerialSize` is **consumed**, not recomputed, so the size field
+  is part of the loader's contract rather than the writer's.
+* **Loading a class rebuilt from a compiled body of a different length.** The sections below carry the boot experiments
+  and the size rule they measured; none of them ran a body the emitter wrote at a new length.
 
-So L1's honest statement today is: *"61 classes would regenerate identically, and 18 of 18 packages re-encode with every
-byte accounted for; no class has been rebuilt from changed bytes, and none has been loaded."* The next unit of work that
-would move that line is not another body family — it is one changed body, assembled and loaded.
+So L1's honest statement today is: *"every class with a body would regenerate identically, and 18 of 18 packages
+re-encode with every byte accounted for; no class has been rebuilt from changed bytes and loaded."* The next unit of
+work that would move that line is not another body family — it is one changed body, assembled at its shipped payload
+size, and loaded.
 
 ## The changed-body experiment: first attempt (2026-11-22)
 
