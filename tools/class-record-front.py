@@ -47,7 +47,24 @@ report also repeats the mask inside the families that declare the same `extends`
 class's own `Function` exports, and reads the `ClassFlags` dword against the class's own declaration -- `abstract`,
 `transient`, `noexport`, `editinlinenew`, `collapsecategories`, `exportstructs` and `config(...)` each have a bit.
 
-Reads the packages, the committed gap census and the class text; no boot, no Ghidra round, no game data written.
+`--fields-report` also measures **what the mask's bits can index**, over every index space the packages themselves
+carry: the class's own `Function` exports in export order, its ancestor chain root-first, that chain in export-table
+order, and the chain sorted by name. Each row records the chain's length and the functions its set bits name. The
+report prints the highest bit in the corpus and the class's function-list length beside it -- the mask is at most 58
+positions wide, which is neither the class's own declarations nor its full inherited list -- and how many distinct
+name-sets each repeated mask value takes under each order. That last number is reported *with* its circularity: a
+mask inherited down a family resolves to one name-set under any inherited-prefix-first order because the classes
+share that prefix, so it cannot name a bit. `FuncMap` is not serialized below version 160, which is why the
+remaining route is the code that reads the field, not another ordering of the exports.
+
+The residue the short rows leave (1-3 bytes between the field list's end and the anchor's head) is measured as three
+readings: the record array's own head (a compact count plus at least nine bytes per element), a names array (a
+compact count plus one compact per element), and a run of whole compact values ending on the head. Each row records
+the bytes to the group's start and whether that reading can reach it, so the arm the previous run named -- an anchor
+one to three bytes late -- is decided arithmetically rather than by another guess.
+
+Reads the packages, the committed anchor artifact, `inventory/class_reach.csv` and the class text; no boot, no
+Ghidra round, no game data written.
 """
 import argparse
 import collections
@@ -114,7 +131,130 @@ FIELDS_COLUMNS = ["package", "class", "payload", "prefix_end", "head", "front_le
                   "status",
                   "child", "child_kind", "child_owner", "owned", "line_src", "residue_len", "residue_hex",
                   "head_byte",
+                  "chain_len", "probe_bit_max", "probe_named", "probe_names", "probe_own_names",
+                  "res_to_group", "res_array_end", "res_names_end", "res_end", "res_ctl_end",
                   "ctl_shift", "ctl_shift_name", "ctl_head", "ctl_offsets"]
+REACH_ARTIFACT = "class_reach.csv"
+ELEMENT_MIN = 9          # a record element at its narrowest: one compact reference and two dwords
+_CLASSES = {}
+
+
+def class_tables(dump):
+    """Every class's own `Function` exports, keyed by `(package, class)`, plus the parent edge.
+
+    The mask's bits have to be resolved against lists that cross packages (`StargateGame.X` extends
+    `Engine.Actor`), so this loads every package `inventory/class_reach.csv` names once, not the one being walked.
+    """
+    if dump in _CLASSES:
+        return _CLASSES[dump]
+    with open(os.path.join(ROOT, "inventory", REACH_ARTIFACT), newline="", encoding="utf-8") as fh:
+        reach = list(csv.DictReader(fh))
+    sup = {(r["package"], r["class"]): r["super"] for r in reach if r.get("super")}
+    pkgs = sorted({r["package"] for r in reach if r["package"]})
+    order = {p: i for i, p in enumerate(pkgs)}
+    exports, byclass, funcs, imports = {}, {}, {}, {}
+    for p in pkgs:
+        path = os.path.join(dump, "System", p + ".u")
+        if not os.path.exists(path):
+            continue
+        pkg = Package(path)
+        pkg.read_names()
+        pkg.read_imports()
+        pkg.read_exports()
+        imports[p] = {pkg.name(im["name"]) for im in pkg.imports}
+        for i, e in enumerate(pkg.exports, 1):
+            nm = pkg.name(e["name"])
+            if pkg.class_name_of(e) == "Class":
+                exports[(p, nm)] = i
+                byclass.setdefault(nm, []).append(p)
+            if e.get("outer") and pkg.class_name_of(pkg.exports[e["outer"] - 1]) == "Class":
+                outer = pkg.name(pkg.exports[e["outer"] - 1]["name"])
+                funcs.setdefault((p, outer), []).append((nm, pkg.class_name_of(e), i))
+    funcs = {k: [(n, i) for n, kind, i in v if kind == "Function"] for k, v in funcs.items()}
+    _CLASSES[dump] = {"super": sup, "exports": exports, "funcs": funcs, "imports": imports,
+                      "byclass": byclass, "order": order}
+    return _CLASSES[dump]
+
+
+def resolve_class(tables, name, pkg):
+    """`name` as a class of `pkg`, else of the one package that imports it, else the first that carries it."""
+    if (pkg, name) in tables["exports"]:
+        return (pkg, name)
+    cand = [c for c in tables["byclass"].get(name, []) if name in tables["imports"].get(c, set())] \
+        or tables["byclass"].get(name, [])
+    return (cand[0], name) if cand else None
+
+
+def ancestor_chain(tables, pkg, cls, limit=12):
+    """The class's ancestors root first, the class itself last."""
+    out, seen, key = [], set(), (pkg, cls)
+    while key and key not in seen and len(out) < limit:
+        seen.add(key)
+        out.append(key)
+        sup = tables["super"].get(key, "")
+        key = resolve_class(tables, sup, key[0]) if sup else None
+    return list(reversed(out))
+
+
+def chain_functions(tables, pkg, cls, by_export_table=False):
+    """The ancestor chain's `Function` exports as `[(name, package)]`; `by_export_table` orders the whole chain
+    by (package, export index) instead of by depth."""
+    rows = [(n, k[0], tables["exports"][k]) for k in ancestor_chain(tables, pkg, cls) for n, _ in
+            tables["funcs"].get(k, [])]
+    if by_export_table:
+        rows.sort(key=lambda t: (tables["order"].get(t[1], 99), t[2]))
+    return [(n, p) for n, p, _ in rows]
+
+
+def mask_names(mask, order):
+    """The functions a mask's set bits name, and how many bits land past the list."""
+    names = [order[b] for b in range(64) if mask >> b & 1 and b < len(order)]
+    return names, sum(1 for b in range(64) if mask >> b & 1 and b >= len(order))
+
+
+def residue_readings(buf, stop, group_start, head):
+    """The three readings of the bytes between the field list's end and the anchor's head.
+
+    * `res_array_end` -- the record array's own head: a compact count then that many elements of at least
+      `ELEMENT_MIN` bytes. The end is the shortest such array's, so a value **past** the group's start refutes it.
+    * `res_names_end` -- a names array: a compact count then one compact (one byte) per element.
+    * `res_whole` -- the residue as whole compact values ending exactly on the head.
+
+    `stop` is where the field list stopped, `head` the anchor's head, `group_start` the group's own start.
+    """
+    out = {"res_to_group": "", "res_array_end": "", "res_names_end": "", "res_end": "", "res_ctl_end": ""}
+    if head <= stop:
+        return out
+    out["res_to_group"] = group_start - head
+    try:
+        count, after = read_index(buf, stop)
+    except IndexError:
+        count, after = None, None
+    if count is not None and 0 <= count <= 4096 and after <= head:
+        out["res_array_end"] = after + count * ELEMENT_MIN
+        out["res_names_end"] = after + count
+    out["res_end"] = compact_run(buf, stop, head) - head
+    out["res_ctl_end"] = compact_run(buf, stop - (head - stop), stop) - stop
+    return out
+
+
+def compact_run(buf, start, stop_at):
+    """Where the compacts started at `start` end: the first offset at or past `stop_at`.
+
+    A run that lands exactly on `stop_at` fills the window; one that passes it means the last value continues
+    through the byte the anchor opened on.
+    """
+    o = start
+    while o < stop_at:
+        try:
+            _, e = read_index(buf, o)
+        except IndexError:
+            return o
+        if e <= o:
+            return o
+        o = e
+    return o
+
 
 
 def score(window, names_n, nexports, nimps, declared, name_of):
@@ -461,6 +601,21 @@ def fields_package(pkgname, rows, dump, out, tree=None):
         # `+0x58`/`+0x54` are `Line`/`TextPos`, and the class's own text says where that line is
         if str(row["dword_58"]) not in ("", "4294967295") and str(row["dword_54"]) not in ("", "4294967295"):
             row["line_src"] = source_position(tree, r["class"], int(row["dword_58"]), int(row["dword_54"]))
+        # the mask's bits against the index spaces the packages carry, and the residue's three readings
+        tables = class_tables(dump)
+        chain = chain_functions(tables, pkgname, r["class"])
+        row["chain_len"] = len(chain)
+        if got.get("probe_mask", "") != "":
+            m = int(got["probe_mask"])
+            if m:
+                names, _ = mask_names(m, [n for n, _ in chain])
+                own, _ = mask_names(m, [n for n, _ in tables["funcs"].get((pkgname, r["class"]), [])])
+                row["probe_bit_max"] = max(b for b in range(64) if m >> b & 1)
+                row["probe_named"] = len(names)
+                row["probe_names"] = " ".join(names)
+                row["probe_own_names"] = " ".join(own)
+        if str(row.get("residue_len", "")) not in ("", None) and r.get("group_start"):
+            row.update(residue_readings(data, head - int(row["residue_len"]), int(r["group_start"]), head))
         # controls: the same grammar one byte later, that walk's name checked against the export table, and the
         # same-length window at the array's own head
         shifted = parse_fields(front[1:])
@@ -547,9 +702,10 @@ def report_fields(rows, tree=None):
     print("  the mask is the family's: %d of %d rows in the %d families that declare the same `extends` carry their"
           " family's modal mask (%d distinct masks over %d rows)"
           % (same, sum(len(v) for v in multi), len(multi), len(set(masks)), len(masks)))
-    print("  %d set bits land at or beyond the class's own `Function` exports (%d own declarations in all), so the"
-          " bits index a map that includes the inherited functions"
+    print("  %d set bits land at or beyond the class's own `Function` exports, which is how empty that list is (0 to"
+          " %d declarations, %d in all) and not a statement about inheritance; the mask's width is below"
           % (sum(int(r["probe_beyond"]) for r in closed if str(r.get("probe_beyond", "")) != ""),
+             max(int(r["own_functions"]) for r in closed if str(r.get("own_functions", "")) != ""),
              sum(int(r["own_functions"]) for r in closed if str(r.get("own_functions", "")) != "")))
     print("controls: the same walk one byte later closes %d (naming the class %d); at the array's head %d;"
           % (sum(int(r["ctl_shift"]) for r in rows), sum(int(r["ctl_shift_name"]) for r in rows),
@@ -584,9 +740,42 @@ def report_fields(rows, tree=None):
           " carry a residue the field list does not name, by length %s"
           % (len(nonclose), len(scripts), len(nonclose) - len(scripts), sorted(residues.items())))
     short = [r for r in nonclose if str(r.get("residue_len", "")) != ""]
-    print("  the byte the anchor's head opens on, on the %d short rows: %s -- and the byte the grammar stops on"
-          " decodes as a count of 0-20, so the two cannot both be the array's count"
+    print("  the byte the anchor's head opens on, on the %d short rows: %s"
           % (len(short), collections.Counter(r.get("head_byte", "") for r in short).most_common(4)))
+    over = [int(r["res_array_end"]) - (int(r["head"]) + int(r["res_to_group"]))
+            for r in short if str(r.get("res_array_end", "")) != ""]
+    print("  read as the record array's own head (a compact count then at least %d bytes per element) the residue"
+          " ends %d to %d bytes past the group's start on %d of %d rows%s"
+          % (ELEMENT_MIN, min(over) if over else 0, max(over) if over else 0, sum(1 for x in over if x > 0),
+             len(short), "" if over else " (no row reads as a count)"))
+    ends = [int(r["res_end"]) for r in short if str(r.get("res_end", "")) != ""]
+    ctl = [int(r["res_ctl_end"]) for r in short if str(r.get("res_ctl_end", "")) != ""]
+    print("  a run of whole compact values from the residue's first byte ends %s away from the anchor's head,"
+          " against %s for the same-length window one window earlier"
+          % (collections.Counter(ends).most_common(4), collections.Counter(ctl).most_common(4)))
+    # the mask's index space
+    masks = [r for r in closed if str(r.get("probe_mask", "")) != ""]
+    nz = [r for r in masks if int(r["probe_mask"])]
+    tops = [int(r["probe_bit_max"]) for r in nz if str(r.get("probe_bit_max", "")) != ""]
+    lens = sorted(int(r["chain_len"]) for r in nz if str(r.get("chain_len", "")) != "")
+    if tops and lens:
+        named = sum(int(r["probe_named"]) for r in nz if str(r.get("probe_named", "")) != "")
+        bits = sum(bin(int(r["probe_mask"])).count("1") for r in nz)
+        print("`ProbeMask` is at most %d positions wide: no row carries a bit above %d, and its bits name %d of %d"
+              " functions in the class's inherited list, which is %d to %d long (own declarations 0 to %d)"
+              % (max(tops) + 1, max(tops), named, bits, lens[0], lens[-1],
+                 max(int(r["own_functions"]) for r in closed)))
+        counts = collections.Counter(int(r["probe_mask"]) for r in nz)
+        for key, label in (("probe_names", "root-first ancestor chain"), ("probe_own_names", "own declarations")):
+            per = collections.defaultdict(set)
+            for r in nz:
+                per[int(r["probe_mask"])].add(r.get(key, ""))
+            rep = [len(v) for k, v in per.items() if counts[k] > 1]
+            print("  one name-set per repeated mask value under the %-24s %d of %d (mean %.2f)"
+                  % (label + ":", sum(1 for v in rep if v == 1), len(rep),
+                     sum(rep) / max(1, len(rep))))
+        print("  that is what an inherited value does under any inherited-prefix-first order, so it cannot name a"
+              " bit: `FuncMap` arrives at version 160 and this package is 130, so the map is not in the payload")
     if tree:
         print("`ClassFlags` (%d distinct values) against the class's own declaration:"
               % len(set(int(r["flags"]) for r in closed)))
@@ -700,9 +889,34 @@ def self_check():
         assert source_position(d, "Foo", 0, at) == 0
     finally:
         shutil.rmtree(d)
+    # the mask's bits against a list: a bit past the list is counted, not named
+    assert mask_names(0b1010, ["a", "b", "c", "d"]) == (["b", "d"], 0), mask_names(0b1010, ["a", "b", "c", "d"])
+    assert mask_names(0b101, ["a"]) == (["a"], 1), mask_names(0b101, ["a"])
+    # the ancestor chain is root first and its functions follow it; a package the chain leaves out is not a class
+    tab = {"super": {("P", "A"): "O", ("P", "B"): "A", ("P", "O"): ""},
+           "exports": {("P", "O"): 1, ("P", "A"): 2, ("P", "B"): 3},
+           "funcs": {("P", "O"): [("Of", 1)], ("P", "A"): [("Af", 4)], ("P", "B"): [("Bf", 5), ("Bg", 6)]},
+           "imports": {}, "byclass": {"O": ["P"], "A": ["P"], "B": ["P"]}, "order": {"P": 0}}
+    assert [k[1] for k in ancestor_chain(tab, "P", "B")] == ["O", "A", "B"], ancestor_chain(tab, "P", "B")
+    assert chain_functions(tab, "P", "B") == [("Of", "P"), ("Af", "P"), ("Bf", "P"), ("Bg", "P")]
+    assert mask_names(0b1001, [n for n, _ in chain_functions(tab, "P", "B")]) == (["Of", "Bg"], 0)
+    assert resolve_class(tab, "Nope", "P") is None
+    # the residue's three readings: a count of 3 needs 9 bytes an element, so 18 available refutes the array head;
+    # the same bytes do read as whole compacts ending on the head, and a lone continuation byte does not
+    got = residue_readings(bytes([3, 0x52, 0x91, 2]) + bytes(18), 0, 21, 3)
+    assert (got["res_to_group"], got["res_array_end"], got["res_names_end"]) == (18, 28, 4), got
+    assert got["res_end"] == 1, got          # 0x52 0x91 2 is one value, so the run ends one byte past the head
+    got = residue_readings(bytes([0x11, 2]) + bytes(18), 0, 19, 1)
+    assert got["res_end"] == 0, got          # a one-byte value (bit 6 clear) ends exactly on the head
+    got = residue_readings(bytes([0x51, 2]) + bytes(18), 0, 19, 1)
+    assert got["res_end"] == 1, got          # bit 6 set: it takes the head's byte as its continuation
+    got = residue_readings(bytes([6, 0x44, 2]) + bytes(18), 0, 20, 2)
+    assert (got["res_array_end"], got["res_end"]) == (1 + 54, 1), got
     print("self-check ok: front values, the declared-name reading, a two-byte value and two refusals;")
     print("               the writer-order walk closes on a synthetic front and refuses a short one;")
-    print("               a residue is reported with its bytes, and `Line`/`TextPos` is checked against a text")
+    print("               a residue is reported with its bytes, and `Line`/`TextPos` is checked against a text;")
+    print("               the mask's bits name positions in the ancestor chain, and a residue read as an array")
+    print("               head is refuted by its own count's span; a residue's compact run reports where it ends")
     return 0
 
 
