@@ -20238,3 +20238,29 @@ sequence.
 - **Not in this PR:** a change whose *result* is observed rather than its literal, and the 117-payload residue of the
   widening rule (`--sizefield`), which is a writer question now.
 - **Files:** `tools/l1-change.py`, `docs/L1_READINESS.md`, `PLAN.md`.
+
+### Execution notes (2026-11-28d, L1: the stamp shows a value the guest computes, at a payload that grew and one that shrank)
+
+- **Task.** `docs/L1_READINESS.md`'s last section left two items -- "a change whose *result* is observed rather than its
+  literal", and "the 117-payload residue of the widening rule". The first is measured now; the second does not exist
+  any more, and the page and the tool that both quoted it are corrected.
+- **The edit.** `MainMenu.uc`'s `"Build: "$MyController.GetBuildStamp()` becomes `"Build: "$string(6*7)$"!"`. The
+  emitter compiles it to **52 bytes** against the shipped 50 -- `PrimitiveCast` (slot 0x53, IntToString) around
+  `Multiply_IntInt(6, 7)`, inside two `Concat_StringString`s -- and `--allow-resize --size-field auto` installs it with
+  payload 81 -> 83 and the size field **68 -> 66**: the field *falls* while the script grows, because it counts widened
+  index operands and this body makes one call fewer. That is the field's own identity, not a length plus a constant.
+- **The measurement.** Three boots, one session, one dump tree, one driver shape. Control (unmodified `dump-local`):
+  `Build: Dec 15 2005 12:02:54`. The 52-byte body: **`Build: 42!`**. The same expression with no suffix, **47 bytes**
+  (payload 81 -> 78, field 68 -> 61): **`Build: 42`**. So a shrink is accepted as a grow is -- the rule has no preferred
+  direction -- and the digits on screen are the guest's own arithmetic: `42` is in no byte of the package, while `6`,
+  `7` and the multiply are.
+- **The residue is closed, and the documents said otherwise.** `--sizefield` today reads **11,687 of 11,687 walked
+  payloads (100.00%)** with an **empty** residue (`--residue-csv` writes a header and no rows). The 117 this page and
+  `tools/uscript-dis.py`'s `sizefield_report` docstring quoted was the 2026-11-12 count that `docs/BYTECODE.md` had
+  already cut to 43; both are rewritten to the measured number, and the docstring says to re-read the count from a run.
+- **Also corrected in place:** `tools/l1-change.py`'s module docstring ("what it does not show is that the game loads
+  it" -- it does now, twice), its `--allow-resize` comment (the fault was the unwritten header dword, not the length),
+  and its refusal message (it now names the dword instead of "pad the body").
+- **Not in this PR:** a body that uses a construct no shipped body exercises (a front-end question), and the
+  sampler/driver contradiction on one ISO (the page's "honest next step", still unmeasured).
+- **Files:** `docs/L1_READINESS.md`, `tools/l1-change.py`, `tools/uscript-dis.py`, `PLAN.md`.

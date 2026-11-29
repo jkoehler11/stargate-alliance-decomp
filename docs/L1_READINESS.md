@@ -62,17 +62,18 @@ Put together, a class in that set can be regenerated end to end today and the re
   *change loop* described further down instead — an edited source compiled into a differing body, installed at its
   shipped payload size and booted — and the corpus run stays at 0 differing by construction, because it scores the
   shipped text.
-* **A payload whose size changes.** Bodies are byte-identical, so no export ever grew or shrank in a real rebuild. The
-  writer's resize path has only been driven synthetically — 84 of 84 payload resizes round-trip, with filler bytes and no
-  meaning — and the load tests below show a payload's `SerialSize` is **consumed**, not recomputed, so the size field
-  is part of the loader's contract rather than the writer's.
-* **Loading a class rebuilt from a compiled body of a different length.** The sections below carry the boot experiments
-  and the size rule they measured; none of them ran a body the emitter wrote at a new length.
+* **A payload whose size changes.** Exercised in both directions since the field that carries the script's in-memory
+  size is written with the body (`--size-field auto`): one body 50 -> 52 bytes and one 50 -> 47, each booted, each
+  showing its new value on the title screen (the last section). Still only through `tools/l1-change.py` -- a writer that
+  re-lays a whole package from compiled bodies has not been run.
+* **Loading a class rebuilt from a compiled body of a different length.** Measured: a payload two bytes longer and one
+  three bytes shorter, each with its size field rewritten, each booting and repainting -- the last section's table.
 
 So L1's honest statement today is: *"every class with a body regenerates identically, 18 of 18 packages re-encode with
-every byte accounted for, and a class has been rebuilt from a body this project compiled and its changed string is on
-the title screen — at the shipped payload length."* The next unit of work that would move that line is a body that
-comes out **longer** than its shipped script: that is the loader's comparison, not another parser.
+every byte accounted for, and a class has been rebuilt from a body this project compiled -- at the shipped length, two
+bytes longer and three bytes shorter -- and the title screen shows a value that body computes."* What would move that
+line next is not a length at all: it is a body using a construct the shipped corpus does not exercise, which is a
+front-end question rather than a loader one.
 
 ## The changed-body experiment: first attempt (2026-11-22)
 
@@ -805,6 +806,49 @@ that the change is *behaviourally* different beyond a literal (this one is still
 more room than its payload had is accepted by anything other than this mechanism -- the fitter and the padder stay
 useful, they are no longer the only route. The pixel counts are the driver's own; the stamp is read off the frame.
 
-**Left for the next session:** the same experiment where the guest *observes* the new value (a function on a reachable
-screen whose result is visible), and the residue of the widening rule itself -- 117 payloads whose field is not the
-prediction (`--sizefield --residue-csv`), which is now a writer question rather than a loader one.
+**Left for the next session, and where it went.** The experiment where the guest *observes* the new value is the
+section below (a body that computes `42`), and the residue of the widening rule is closed rather than transferred:
+`--sizefield` reads **11,687 of 11,687 walked payloads (100.00%) with an empty residue** and `--residue-csv` writes a
+header and no rows. The "117" this paragraph used to quote was the 2026-11-12 count that `docs/BYTECODE.md` had already
+reduced to 43 and this page never re-read; the same superseded sentence sat in `tools/uscript-dis.py`'s
+`sizefield_report` docstring, and both are corrected in this change.
+
+## The value on the stamp is computed by the guest, at a length change in both directions (measured 2026-11-28)
+
+The section above changed a compiled **literal**, and its body was **two bytes longer**. This one compiles an
+expression, installs it twice -- once longer than the shipped body and once shorter -- and boots an unmodified control
+in the same session, so the three frames are comparable:
+
+    BuildStampLB.Caption = "Build: "$string(6*7)$"!";        # -> "Build: 42!"
+
+`tools/uscript-dis.py --hex` reads the emitted body as six tokens: `Concat_StringString(StringConst "Build: ",
+PrimitiveCast 53 (Multiply_IntInt 6 7))`, then `Concat_StringString(..., StringConst "!")`. The digits `42` are not in
+the body -- `6`, `7` and the multiply are -- so the text on the screen is arithmetic the guest itself performed.
+
+| build | `MainMenu.InitComponent` | payload | size field | file | stamp read off the title |
+|---|---|---|---|---|---|
+| control, unmodified `dump-local` | shipped, 50 bytes | 81 | 68 | 285,884 | `Build: Dec 15 2005 12:02:54` |
+| **computed, 2 bytes longer** | **52 bytes** (`string(6*7)$"!"`) | **81 -> 83** | **68 -> 66** | 285,886 | **`Build: 42!`** |
+| computed, 3 bytes shorter | 47 bytes (`string(6*7)`) | 81 -> 78 | 68 -> 61 | 285,881 | `Build: 42` |
+
+One session, one dump tree (`~/sg1/work/dump-local`, hash-checked against the pristine dump before the run), one driver
+shape (`drive.py --seconds=140 --step=shot=00-title --step=cpu=3`), and the guest executing at capture in all three
+runs (0 of 3 EIP samples in the kernel). Packages: `StargateMenus.u` sha256 `f20d527b` (longer) and `aea929e3`
+(shorter); ISOs 2,258,370,560 bytes each, `6d5c859f` and `bec30b8e`; title frames `d097eed2`, `c1b4ad43`, and the
+control's `fafcd07c`.
+
+Three things this adds to the section above:
+
+* **The field is not the script's length plus a constant, and it can move against the script.** The body that is two
+  bytes *longer* carries a *smaller* dword (66 against 68): it makes one call fewer, and the field counts widened index
+  operands, not length. `--size-field auto` derives it from the new body in both directions and refuses when the
+  shipped payload's own field does not follow the rule.
+* **A shrink is accepted too.** Every boot on this page had either kept a payload's size or grown it; a payload whose
+  script goes 50 -> 47 and whose field goes 68 -> 61 plays, so the rule has no preferred direction.
+* **The value is observed, not its literal.** Nothing in the package spells `42`: the two `IntConst`s and the
+  `Multiply_IntInt` do, and the title shows their product. The control frame from the same session is what rules out
+  the stamp coming from anywhere else.
+
+**What it does not prove:** that a construct the shipped corpus never exercises compiles -- every token here is one the
+11,687 shipped bodies already use -- and that the change is *behaviourally* more than a displayed value: no branch of
+the game reads it, so this is the guest computing a value, not the game acting on one.

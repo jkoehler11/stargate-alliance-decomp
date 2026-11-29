@@ -5514,11 +5514,12 @@ def sizefield_report(path, rows=0, residue_csv=None):
 
         len(script) + sum(4 - width)  over the script's index operands
 
-    and that is the field, exactly, in **11,485 of 11,602 walked payloads (98.99%)** -- while only 2,141 payloads
+    and that is the field, exactly, in **11,687 of 11,687 walked payloads (100.00%)** -- while only 2,141 payloads
     carry the *stored* length there. So the dword is not a length a reader can locate an end with (the loader uses
     `SerialSize`), it is the size the script has **in memory**, and it is a usable check on an extent instead: any
-    end a walk reports must satisfy it. The residue is 117 payloads, 97 above the prediction and 20 below, each
-    named by `--lists` with the widths of its index operands.
+    end a walk reports must satisfy it. The residue is **empty** over that walk (`--residue-csv` writes a header and
+    no rows): the 117 this docstring used to quote was the 2026-11-12 count, cut to 43 by the `0x43` row and closed
+    by the payload locators the front end gained since. Re-read the count from a run, never from this paragraph.
     """
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     from ue2pkg import Package                                # noqa: PLC0415 - only for a real package
@@ -5667,8 +5668,9 @@ def diverge_report(path, rows=0):
     """Where a `--sizefield` residue row's difference could come from, asked one operand at a time.
 
     `--sizefield` says the dword at `name_end+12` is the script with every compact index operand widened to four
-    bytes, and is exact for 11,485 of 11,602 walked payloads. This mode asks the 117 residue rows two questions the
-    counts cannot:
+    bytes, and is exact for 11,687 of 11,687 walked payloads, so today it has no residue rows to ask. It is kept
+    because it is how the 117 that used to exist were read: point it at a `--sizefield --residue-csv` file. Two
+    questions the counts cannot answer:
 
     * **is one operand responsible?** A single operand explains the row when its class, changed, moves the prediction
       onto the dword without moving the walk -- an `index` operand the compiler did **not** widen (moving it by
