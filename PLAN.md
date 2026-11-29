@@ -21178,7 +21178,7 @@ now include the 126 stock; the GUI primary remains separate.
 - [~] 4.8x **engine-lineage second tree** — the 126 text is read and the drift split is measured; the Gameplay
       case/no-text gap and the GUI-primary artifact remain.
 - [x] 4.8x **package-case join and Gameplay text** — fold `Gameplay`/`GamePlay` and name the 70 unparsed classes.
-- [ ] 4.8x **GUI-primary artifact** — decide whether to commit a 126-primary GUI table or fold it into the main one.
+- [x] 4.8x **GUI-primary artifact** — decide whether to commit a 126-primary GUI table or fold it into the main one.
 - [ ] 2.5x **tuning inheritance** and 7.4x **regression matrix** as before.
 
 Files: `docs/systems/FORK_SURFACE.md`, `PLAN.md`. No game data, no package, no generated artifact.
@@ -21208,8 +21208,28 @@ clean" table is superseded: the large `Weapon`/`Pawn` differences are drift, not
 
 - [x] 4.8x **engine-lineage second tree** — 126 text read, Gameplay join fixed, table and artifacts committed.
 - [x] 4.8x **package-case join and Gameplay text** — the 70 are secondary rows, not unparsed.
-- [ ] 4.8x **GUI-primary artifact** — decide whether to commit a 126-primary GUI table or fold it into the main one.
+- [x] 4.8x **GUI-primary artifact** — decide whether to commit a 126-primary GUI table or fold it into the main one.
 - [ ] 2.5x **tuning inheritance** and 7.4x **regression matrix** as before.
 
 Files: `tools/stock-decl-diff.py`, `Makefile`, `inventory/stock_decl_*.csv`, `docs/systems/FORK_SURFACE.md`,
 `docs/ARTIFACTS.md`, `PLAN.md`. No game data, no package, no generated package artifact.
+
+### Execution notes (2026-11-29, the GUI 126-primary table: 148 rows, 38 same, 33 fork, 77 no-stock, 716 declarations)
+
+**What was built.** `tools/stock-decl-gui.py` reads the 126/0 tree as the primary for `GUI` only and writes
+`inventory/stock_decl_gui.csv` (148 rows), `inventory/stock_decl_gui_names.csv` (716 declarations on the 33 fork
+rows) and `inventory/stock_decl_gui_summary.csv` (38 same, 33 fork, 77 no-stock). `make stock-decl-gui` regenerates
+them from `$(SYSTEM_DIR)` and `$(STOCK_126)`; `--check` validates the row count, per-kind reconciliation and the
+name set without trees or writes. The main 3374-primary table is unchanged: the GUI table is a separate primary and
+its rows are not comparable with the 3374 rows.
+
+**What it settles.** The 71/148 GUI twin in the no-twin section is now a committed artifact; 77 GUI classes have no
+stock class, and the 33 fork rows carry 716 declarations. The no-twin count stays **1,563**. The GUI table does not
+change the 27 primary fork / 12 secondary / 125 drift / 134 no-stock table.
+
+**Next.** 2.5x tuning inheritance and 7.4x regression matrix as before; any 130/4 bytecode match is still out of
+scope.
+
+Files: `tools/stock-decl-gui.py`, `inventory/stock_decl_gui*.csv`, `Makefile`, `docs/systems/FORK_SURFACE.md`,
+`docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`, `PLAN.md`. No game data, no package, no generated package
+artifact.
