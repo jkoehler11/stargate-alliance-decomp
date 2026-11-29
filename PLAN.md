@@ -20788,8 +20788,10 @@ reconstruction — reproduce the 2005 behavior, not the port's fix.
 - [ ] 2.5x **tuning inventory**: parse all 137 files, map the 328 sections to classes, implement the parent-section
       inheritance, and compare effective values with the decoded class defaults. Add `inventory/tweak_sections.csv`
       and a `docs/systems/TUNING.md` only when the measurement exists.
-- [ ] 7.4x **regression matrix**: turn the mission-level fixes into `docs/REGRESSION.md` acceptance tests, each with
-      the class/state and the observable behavior it would change.
+- [x] 7.4x **regression matrix**: the 19-row mission acceptance matrix in `docs/REGRESSION.md` names the class/state
+      and observable behavior for each mission-level fix.
+- [ ] 7.4y **mission assertion instrument**: drive the `script unit`/`manual` rows; the nightly mission stage only
+      proves a load.
 - [ ] 8.3x **animation write-up**: the port's animation report names a fork layer (upper-body pose, jump/land,
       walk/run/sprint, crouch, seat exit) that no system page yet covers; read the `Pawn` native/ucpp path and record
       what the image actually implements.
@@ -21277,3 +21279,22 @@ Files: `tools/loadconfig-entries.py`, `inventory/loadconfig_entries.csv`, `inven
 `docs/systems/TUNING.md`, `docs/UNKNOWNS.md`, `docs/ARTIFACTS.md`, `Makefile`, `PLAN.md`. No game data, no
 package, no decompiled output.
 
+### Execution notes (2026-11-29, the mission acceptance matrix: 19 rows, class/state anchors, and the driver that is still missing)
+
+**What was built.** `docs/REGRESSION.md` now carries a **19-row mission acceptance matrix** for the mission-level
+Redial fixes. Each row names the map, the class/state anchor in this tree, the observable behavior that would
+change, and the instrument it needs (`script unit`, `manual`, or the existing nightly load). The anchors are
+`Engine.MatActionWaitForEvent`/`ActionPause`, `Engine.Teleporter`/`Actor.PreTeleport`, `Engine.MissionObjective`,
+`Engine.SceneManager`/`GameInfo.SceneStarted`, `Engine.LevelInfo` and `StargateContent.Jacob_Selmak`,
+`StargateGame.StargatePawn.Talk`/`FootStepping`, `StargateGame.SquadAIBasic`/`IntelligentSpawner`/`SGOrder`,
+`StargateVehicles.Hummvee`/`Semektet`, `StargateGame.StargateHUD`, and `Engine.Mover`.
+
+**What it does not claim.** The nightly mission stage currently proves a load and a changed frame; it does not
+drive a mission. The matrix is the definition of the assertions, not their implementation: the `script unit` rows
+need a driver that places the class/state in a test map and checks the transition, and the `manual` rows need a
+played mission. Animation, audio, UI, network and tuning fixes are outside this mission-level matrix.
+
+**Next.** 7.4y builds the script-level mission driver; 2.5x tuning inheritance stays as before. The matrix is a
+documentation change only; no game data, package or generated artifact.
+
+Files: `docs/REGRESSION.md`, `PLAN.md`.

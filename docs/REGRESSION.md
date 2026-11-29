@@ -146,3 +146,37 @@ the boot frame -- which is the main menu -- and fails the index as `main menu` i
 `--fuzz 10%`, differing pixels as a share of the frame: 1.07% for the menu that came back, against 4.94%, 7.70% and
 13.04% for a cutscene, a CTF map and a first-person mission. The default threshold is 2.5%, between the two.
 
+## Mission-level acceptance matrix (PLAN 7.4x)
+
+The nightly mission stage proves that a map loads and changes the frame; it does not drive a mission. The Redial
+fix list names mission-level script failures with a class/state, so each can be phrased as an acceptance row now,
+even where the instrument is still manual. The anchor is the class (and state/function where the behavior lives),
+not a claim that the fix is script-only; `engine` marks a native/engine behavior.
+
+| id | map | anchor (class / state) | acceptance | instrument |
+|---|---|---|---|---|
+| M-01 | M02A, M13A | `Engine.MatActionWaitForEvent` / `ActionPause` | After the intro, control returns and Major Gray walks off; the M13A execution scene does not stall at its last wait. | manual |
+| M-02 | M02A | `StargateVehicles.Hummvee` / `Engine.Mover` | The Hummvee stops at a closed stone/camp door; it does not drive through. | manual |
+| M-03 | M02A, M13A | `Engine.MissionObjective` / `StargateGame.StargateHUD` | A marker stays on a moving target while driving; objectives with empty text are not shown; Mission Info opens on BRIEFING when there is no objective. | script unit |
+| M-04 | M12C, M17D | `Engine.Teleporter` / `Actor.PreTeleport` | A teleport whose destination does not exist leaves the pawn at its source, not at world origin; the scene continues. | script unit |
+| M-05 | M14A | `Engine.ActionPause` / `MatActionWaitForEvent` | The wait loop yields instead of freezing the game. | script unit |
+| M-06 | M10D | `Engine.MissionObjective` / `StargateContent.SuperSoldier` | The SuperSoldier follows Teal'c onto the bait ledge after the dialogue; the objective completes. | manual |
+| M-07 | M19D | `StargateGame.IntelligentSpawner` / `SquadAIBasic.Spawner` | The first Jaffa wave after the second wall attacks; the spawner name resolves. | script unit |
+| M-08 | M12D | `Engine.SceneManager` / `GameInfo.SceneStarted` / `SceneEnded` | Control returns when the last of two overlapping cutscenes ends; no black screen. | manual |
+| M-09 | M17D | `Engine.MissionObjective` / `StargateContent.C4Prop` | A C4 planted before Carter and Teal'c's lines counts; the level can end. | manual |
+| M-10 | M13C | `Engine.LevelInfo` (event history) / `StargateContent.Jacob_Selmak` | Jacob recognizes that the last captain is already dead; the end is not blocked; the event history is not capped at 64. | script unit |
+| M-11 | M17A | `StargateGame.SquadAIBasic` / `SGOrder` | No crash when the SuperSoldier's body is removed; the charge and its objective complete. | manual |
+| M-12 | M13C | `StargateGame.StargatePawn.FootStepping` / `UnrealPawn.PlayFootStep` | The Jaffa blow the crystal wall after Carter's "Incoming"; idle footsteps do not keep them suspicious. | manual |
+| M-13 | M02D | `StargateVehicles.Semektet` / `StargateHover` | The Semektet is drivable, its crew is hidden, an empty craft parks, and leaving it brings the squad back. | manual |
+| M-14 | M07C | `Engine.Mover` / `SceneManager` | Skipping the intro cutscene early leaves the puzzle wall closed. | manual |
+| M-15 | M18D | `StargateGame.StargateHUD` / `Engine.Interactions` | The blast-door prompt reads once, not doubled. | manual |
+| M-16 | M07E, M10D, M18D, M19B | `StargateGame.StargatePawn.Talk` / `LevelInfo.DialogueStreamHandle` | A line that cannot start is skipped; a removed speaker frees the channel when its line ends; later lines play. | script unit |
+| M-17 | M17B | `StargateGame.SquadAIBasic` / `SGOrder` | The Jaffa squad north of the workshop advances after the Kull disruptors are picked up. | manual |
+| M-18 | M00 | `Engine.MissionObjective` / `SGOrder` | Every firing-range target that is hit finishes falling and counts; the final alarm is heard. | manual |
+| M-19 | M02B, M02C, M07D, M12C, M12F, M13D, M14B | `StargateGame.AutosaveCheckpoint` / `Engine.Trigger` | Retrying from a checkpoint does not re-arm the one-time ambush or close M12C's command-centre doors again. | script unit |
+
+The `nightly load` instrument is the existing mission stage; `script unit` rows need a driver that places the
+class/state in a test map and asserts the transition (teleport tag, dialogue channel, objective list, trigger
+history); `manual` rows need a played mission. None of these rows is an automated assertion yet: this matrix is
+the 7.4x definition, and the next instrument is the 7.4y script-level mission driver. Animation, audio, UI,
+network and tuning fixes are outside this mission-level matrix.
