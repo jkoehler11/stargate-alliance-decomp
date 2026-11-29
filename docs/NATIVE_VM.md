@@ -1943,10 +1943,20 @@ controls bound it: the same read one character early names no line (0 of 20), an
 on every row that is not one of the 20. The `-1`/`-1` population is `INDEX_NONE`; 4 of the 20 are also among the 62
 rows that carry a script store.
 
-**What is still unnamed.** The 25 short fronts' 1-3 byte residue, which the artifact now carries (`residue_len`,
-`residue_hex`, and `head_byte` for the byte the anchor's head opens on), and the *meaning* of `ProbeMask`'s bits: 2,541 of them land at or beyond the class's own `Function`
-exports (419 own declarations in all), so the bits index a map that includes the inherited functions and cannot be
-read out of the class's own declarations.
+**The 25 short fronts' residue is a field, not an anchor one to three bytes late.** The previous run named two
+readings for the 1-3 bytes between the field list's end and the anchor's head -- a field these classes carry, or an
+anchor struck one to three bytes late -- and said the two are told apart by walking the tail from each.
+`tools/class-record-front.py` now records the arithmetic of all three readings per row (`res_to_group`,
+`res_array_end`, `res_names_end`, `res_end`, `res_ctl_end`). **As the record array's own head the residue is refuted
+on every row that reads as a count**: its first byte decodes as 3 to 20 elements, each element is at least 9 bytes
+(one compact reference plus two dwords), and only 18 to 20 bytes separate the head from the group's start, so the
+shortest such array ends **12 to 678 bytes past** the group's start on 21 of the 25 rows (the other four do not
+decode as a count at all). The residue's own compact run ends exactly **one byte past** the anchor's head on **25 of
+25** -- its last value takes the head's byte as a continuation -- against 0 of 25 for the equal-length window one
+window earlier, so the boundary is inside a value that begins in the residue, and the field list is one byte short
+there rather than the head being late. What the field *is* stays open: its bytes are 1-3 and the four one-byte rows
+carry `4f`, `51`, `61` and `40`, none of which is a whole compact (all four set bit 6), so the width is not a
+compact's on those rows.
 
 **Control.** The 27 columns the previous run wrote reproduce **byte for byte** on the same packages (0 differences
 over 1,185 rows), so the new columns ride on the old walk rather than replacing it. The `--check` fixture asserts
@@ -1970,14 +1980,29 @@ writer's own call sites. Three of the four are the class-level defaults on all 1
 eight `0xff`, `LabelTableOffset` `0xffff` (no label table) and `StateFlags` zero. So the header is a `UState`
 header, and the only field carrying per-class content is `ProbeMask`.
 
-**`ProbeMask` is a property of the family.** It takes 47 distinct values over the 1,156 rows (zero on 411, then
-`0x80000000000040` on 199, `0x80000000000000` on 130 and `0x80000000000002` on 74), and it repeats inside a family:
-**1,004 of the 1,021 rows whose `extends` is known carry the modal value of their family**, over the 132 families
-with two or more rows -- the 114 `Emitter` subclasses in `Sharpeffects` all read `0x80000000000040`, the 111
-`I3DL2Listener` subclasses zero, the 27 `Scorch` subclasses `0x280000000006000`. Its bits are not indices into the
-class's own declarations: **2,541 of them land at or beyond the number of `Function` exports the class owns** (419
-own declarations in all), so the index space is a function map that includes the inherited functions -- which is why
-the value is stable down a tree. Naming a bit needs that map's order; that is the next instrument on this page.
+**`ProbeMask` is a property of the family, and its index space is 58 positions wide.** It takes 47 distinct
+values over the 1,156 rows (zero on 411, then `0x80000000000040` on 199, `0x80000000000000` on 130 and
+`0x80000000000002` on 74), and it repeats inside a family: **1,004 of the 1,021 rows whose `extends` is known carry
+the modal value of their family**, over the 132 families with two or more rows -- the 114 `Emitter` subclasses in
+`Sharpeffects` all read `0x80000000000040`, the 111 `I3DL2Listener` subclasses zero, the 27 `Scorch` subclasses
+`0x280000000006000`. No row carries a bit above **57**, so the map it indexes holds at most 58 entries, while the
+same classes' own declarations run 0 to 19 and their inherited function lists 214 to 1,021 -- the index space is
+neither. (The earlier reading here, that 2,541 bits "land at or beyond the class's own `Function` exports", is a
+statement about how short the own list is: 419 own declarations over 1,156 classes means the own list is empty on
+most of them, so that count separates nothing. It is replaced by the width above.)
+
+**What the bits index is not in the payload, and the export lists cannot name it.** `tools/class-record-front.py`
+resolves every set bit against four index spaces the packages themselves carry -- the class's own `Function`
+exports, its ancestor chain root first, that chain in export-table order, and the chain sorted by name -- and the
+inherited chain is the only one that behaves like a map: all **31** mask values that occur on two or more rows
+resolve to a single function-name set under it (mean 1.00), against 26 of 31 and mean 1.45 for the class's own
+declarations and 2.26 for the chain sorted by name. That consistency is **circular and does not name a bit**: the
+value is inherited, so every class carrying it shares the chain prefix the bits fall in, and any
+inherited-prefix-first order reproduces it. What the payload cannot supply is the map itself -- `UState::FuncMap`
+arrives at package version 160 and this build is 130, so the compiler's table is not serialized and the bits were
+numbered over something no shipped field records. The route that settles a bit is therefore the code that reads
+`+0x80`: the field is 8 bytes wide and no shipped export list is 58 entries long, so a reader of the pair is the
+instrument, not another ordering.
 
 **`ClassFlags` is the dword after the header, and its bits are the class's own declaration.** Each of its low bits
 separates the classes whose declaration carries the matching keyword from those that do not, and the declaration
