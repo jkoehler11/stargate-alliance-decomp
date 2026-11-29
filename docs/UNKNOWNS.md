@@ -7146,6 +7146,16 @@ natives (`execClearConfig` `0x4bac0`, the static native 0 at `0x4bbc0`) and thre
 `(section, filename)` at `0x6b622` is still the only way to see a level apply the loader (2.5x), and a
 future build needs both censuses before its loader is assumed to behave the same way.
 
+**Answered 2026-11-29 (2.5x) -- the runtime read, one mission load.** `tools/xemu/bp-fstrings.py` breaks on the
+slot-3 call itself and decodes its arguments: 33 `(section, file)` pairs over one boot, and **29 read a file the
+class's record `ConfigName` composes to**, so the rule holds on a live level and not only in the corpus.
+`System`/`User` (19 pairs) and `\Profiles\DefaultProfile\DefaultProfile.sgp` are the profile and written arms,
+live. `Engine.HUD` reads `Tweak_Misc_StargateHUD` where its record names another file, and `GUI.GUIComponent`
+reads the chapter-list file -- the two rows `inventory/loadconfig_runtime.csv` marks `differ`.
+
+**What is left.** Nothing on the file question: the static censuses and one live mission load agree. A
+future build still needs both censuses before its loader is assumed to behave the same way.
+
 ## U46. The shipped `ScriptText` is not the source the compiler read, and the header run measures by how much
 
 **Revised 2026-11-29: the text is the source the compiler read, over all but 19 rows.** Two reader defects, not a

@@ -565,6 +565,77 @@ playlist entry that carries ini-shaped state.
     python3 tools/loadconfig-entries.py --write-doc docs/systems/TUNING.md --write-clear-doc
     python3 tools/loadconfig-entries.py --check     # both artifacts and both blocks, no dump
 
+## What one mission load asks for (measured 2026-11-29)
+
+The static half now closes from every entry, so the question left is which files a *level* asks for.
+`tools/xemu/bp-fstrings.py` arms the slot-3 read at `0x6b622` and decodes its four arguments as strings; one
+boot (map-list index 11, 140 s to the front end, ten d-pad presses, select, a 380 s window, 407 stops) gives the
+census below. The stub reports `ESP` past the return address, so the arguments start at `[esp]` and not at
+`[esp+4]` -- the first attempt read the key where the section belongs, which reads as a loader that never passes
+a section at all.
+
+<!-- generated:tweak-runtime -->
+| | count | |
+|---|---:|---|
+| `(section, file)` pairs | 33 | one row per pair the loader asked for |
+| distinct sections | 32 | the object name and class the loader composed |
+| distinct files | 7 | the class `ConfigName`s a level opened |
+| keys read | 388 | every key the log holds, deduplicated per pair |
+| pairs whose file is the class's own | 29 | `ConfigName` composed, as the static census says |
+| pairs whose file is a different one | 3 | the falsifier the static half cannot see |
+| pairs with no class record | 1 | resolve no `ConfigName`, so nothing to compare |
+| runs | 1 | index-11 |
+
+| section | file | verdict | keys |
+|---|---|---|---:|
+| `GUI.GUIComponent` | `Tweak_Misc_ChapterList` | differ | 3 |
+| `GUI.GUIComponent` | `System` | agree | 3 |
+| `StargateGame.SGLoadingPageBase` | `System` | agree | 5 |
+| `StargateGame.SGServerLoading` | `User` | agree | 5 |
+| `Gameplay.Sunlight` | `System` | agree | 5 |
+| `StargateContent.ShotgunPickup` | `Tweak_Weapons_Shotgun` | agree | 8 |
+| `StargateGame.CTFBase` | `System` | agree | 5 |
+| `StargateGame.RedFlagBase` | `System` | agree | 5 |
+| `StargateGame.BlueFlagBase` | `System` | agree | 5 |
+| `StargateContent.ZatGunPickup` | `Tweak_Weapons_ZatGun` | agree | 8 |
+| `StargateContent.HealthPickup` | `System` | agree | 7 |
+| `StargateContent.ShieldPickup` | `System` | agree | 7 |
+| `StargateGame.CTFFlag` | `System` | unknown | 5 |
+| `StargateGame.RedFlag` | `System` | agree | 5 |
+| `StargateGame.BlueFlag` | `System` | agree | 5 |
+| `StargateContent.ZATGUN` | `Tweak_Weapons_ZatGun` | agree | 54 |
+| `StargateGame.CTFMessage` | `System` | agree | 5 |
+| `StargateContent.ZatGunAmmo` | `Tweak_Weapons_ZatGun` | agree | 20 |
+| `StargateContent.ZatMeleeAmmo` | `Tweak_Weapons_ZatGun` | agree | 20 |
+| `StargateContent.AttachmentZatGun` | `System` | agree | 9 |
+| `StargateContent.ZatPulse` | `Tweak_Weapons_ZatGun` | agree | 32 |
+| `sharpeffects.SE_ZatExplosion` | `System` | agree | 5 |
+| `sharpeffects.SE_ZatRayEmitter` | `System` | agree | 5 |
+| `StargateContent.SGDamageZAT` | `System` | agree | 5 |
+| `StargateContent.SHOTGUN` | `Tweak_Weapons_Shotgun` | agree | 54 |
+| `sharpeffects.SE_ShotgunMuzzleEmitter` | `System` | agree | 5 |
+| `StargateContent.ShotgunAmmo` | `Tweak_Weapons_Shotgun` | agree | 20 |
+| `StargateContent.ShotgunMeleeAmmo` | `Tweak_Weapons_Shotgun` | agree | 20 |
+| `StargateContent.ShotgunAttachment` | `System` | agree | 9 |
+| `Stargateeffects.Pot_2_Smash` | `System` | agree | 5 |
+| `Engine.PlayerProfile` | `\Profiles\DefaultProfile\DefaultProfile.sgp` | differ | 12 |
+| `Engine.HUD` | `Tweak_Misc_StargateHUD` | differ | 22 |
+| `StargateGame.StargateTeamHUD` | `Tweak_Misc_StargateHUD` | agree | 5 |
+<!-- /generated:tweak-runtime -->
+
+**The loader's own file wins wherever a class has a record name**, and the exceptions name the arms the static
+census could only describe. `Engine.PlayerProfile` reads
+`\Profiles\DefaultProfile\DefaultProfile.sgp`: a name that is not `Tweak_` is used as written, so the reader's
+third arm is live at run time. `System` and `User` are the profile arm and are the files most of a level's
+classes read -- their tweak-file sections stay dead exactly as the corpus says. `Engine.HUD` is the one `Tweak_`
+name that disagrees with its class's record.
+
+    python3 tools/xemu/bp-fstrings.py --port 12361 --break 0x6b622 --window 380 --stops 500 --stack-base 0 \
+        --out "$WORK/tune-rt/index-11/loadconfig.csv"
+    python3 tools/tweak-runtime.py --from-csv "$WORK/tune-rt/index-11/loadconfig.csv" -o inventory
+    python3 tools/tweak-runtime.py --write-doc docs/systems/TUNING.md
+    python3 tools/tweak-runtime.py --check        # artifact, doc block and the join, no boot, writes nothing
+
 ## Artifacts
 
 | artifact | rows | what a row is |

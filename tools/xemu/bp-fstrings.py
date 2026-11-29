@@ -115,6 +115,9 @@ def main():
     ap.add_argument("--break", dest="breaks", action="append", default=[], metavar="VA",
                     help="the call site to arm (repeatable; default 0x6b622)")
     ap.add_argument("--args", type=int, default=4, help="how many stack dwords to decode as strings")
+    ap.add_argument("--stack-base", type=int, default=0, metavar="OFF",
+                    help="bytes above ESP where the first argument sits; this stub reports ESP past the "
+                         "return address, so the first argument is at [esp] (offset 0), not [esp+4]")
     ap.add_argument("--stops", type=int, default=200, help="stop budget")
     ap.add_argument("--window", type=float, default=0.0, help="keep the loop open this long")
     ap.add_argument("--timeout", type=float, default=45.0, help="seconds to wait for one stop")
@@ -199,7 +202,7 @@ def main():
         key = None
         if mine:
             try:
-                raw = gdb.read(regs["esp"] + 4, args.args * 4)
+                raw = gdb.read(regs["esp"] + args.stack_base, args.args * 4)
             except IOError as exc:
                 rec["error"] = str(exc)
                 raw = b""
