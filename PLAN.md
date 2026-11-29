@@ -21237,6 +21237,43 @@ Files: `tools/stock-decl-gui.py`, `inventory/stock_decl_gui*.csv`, `Makefile`, `
 `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`, `PLAN.md`. No game data, no package, no generated package
 artifact.
 
+### Execution notes (2026-11-29, a mission load asks its own files, and the profile arms are live)
+
+**What was measured.** 2.5x's last item was a runtime read of the `(section, key, filename)` the loader asks for
+at `0x6b622`. `tools/xemu/bp-fstrings.py` arms that slot-3 call and decodes its four stack arguments as strings;
+one boot of map-list index 11 (140 s to the front end, ten d-pad presses, select, a 380 s window) gives **407
+stops and 33 distinct pairs over 32 sections and 7 files, 388 keys**. The first attempt read from `[esp+4]` and
+got the key where the section belongs: this stub reports `ESP` past the return address, so the arguments start at
+`[esp]` and `--stack-base 0` is the instrument's own default.
+
+**What it settles.** **29 of the 33 pairs read a file the class's record `ConfigName` composes to**, so the
+static claim holds end to end on a live level. Three name the arms the corpus could only describe: `System` and
+`User` are the profile arm and are what most classes in a level read (19 pairs), and `Engine.PlayerProfile` asks
+for `\Profiles\DefaultProfile\DefaultProfile.sgp`, i.e. a name that is not `Tweak_` used as written -- the
+reader's third arm, live. The disagreements are `Engine.HUD` reading `Tweak_Misc_StargateHUD` against its
+record's own name and `GUI.GUIComponent` reading the chapter-list file; `StargateGame.CTFFlag` has no class
+record to compare against. `inventory/loadconfig_runtime.csv` + `tools/tweak-runtime.py` (join, `--report`,
+`--check`, `--write-doc`).
+
+**Also in this bundle.** `tools/tweak-loader.py` gained a `class_home` column and a `misnamed` verdict: five
+sections name a class that lives under another package, and the join takes that class's record name. Counts move
+to own 313 / other 12 / misnamed 5 / no_name 3 / no_class 4; `[StargateGame.StargateWeaponPickup]` sits in
+exactly the file its class composes to and is still dead, which is the proof that the key is the section's path.
+`inventory/tweak_inherit.csv` regenerates byte-identically.
+
+**Next.** `Engine.HUD`'s record name against the file its section sits in, and the element walk for
+`Engine.Vehicle` / `StargateGame.StargatePawn` (`class_tail_run.csv` carries the pawn `no-parse`).
+
+- [x] 2.5x **tuning inheritance at runtime** -- one mission load, 33 `(section, file)` pairs, 29 of them the
+      class's own file; the profile and written arms live. `inventory/loadconfig_runtime.csv`.
+- [x] 2.5ae **a section's class under another package** -- `misnamed` in `tweak_loader.csv`.
+- [ ] 7.4x **regression matrix** as before.
+
+Files: `tools/xemu/bp-fstrings.py`, `tools/tweak-runtime.py`, `tools/tweak-loader.py`,
+`inventory/loadconfig_runtime.csv`, `inventory/tweak_loader.csv`, `docs/systems/TUNING.md`,
+`docs/UNKNOWNS.md`, `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`, `Makefile`, `PLAN.md`. No game data,
+no package, no decompiled output.
+
 ### Execution notes (2026-11-29, the clear path: `ClearConfig` is `0x6c100`, and its reload names the object's own file)
 
 **What was measured.** 2.5ac's one leftover was the body that passes a filename at `0x6c57c`. It is
@@ -21275,8 +21312,8 @@ engine's own clearing path, not dead code.
 
 - [x] 2.5ad **the body at `0x6c100`** -- `UObject::ClearConfig`, its five entries, the `.ini` reload and
       the slot-14 eviction; `inventory/clearconfig_entries.csv`.
-- [ ] 2.5x **tuning inheritance at runtime** -- the static half is closed from every entry; a breakpoint
-      on `0x6b622` during a mission load reads the `(section, filename)` the level actually asks for.
+- [x] 2.5x **tuning inheritance at runtime** -- one mission load reads 33 `(section, file)` pairs, 29 of them
+      the class's own file; `inventory/loadconfig_runtime.csv`, `tools/xemu/bp-fstrings.py`.
 - [ ] 7.4x **regression matrix** as before.
 
 Files: `tools/loadconfig-entries.py`, `inventory/loadconfig_entries.csv`,
