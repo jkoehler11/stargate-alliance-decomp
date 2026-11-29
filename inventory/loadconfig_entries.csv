@@ -1,0 +1,16 @@
+kind,site,owner,pushes,arg1,arg2,arg3,arg4,arg5,arg6,arg7,filename,dword_refs,evidence
+entry,0x00016a72,Core_UnObjBas+0x4452,7,reg:ebx,reg:ebx,reg:ebx,reg:ebx,reg:ebx,reg:ebx,reg:ebx,none,,"7-push; annotated: ebx is the function's zero register (xor ebx,ebx at its entry)"
+entry,0x0003975a,Core_UnClass+0x23a,7,reg:ebp,reg:ebp,reg:ebp,reg:ebp,reg:ebp,reg:ebp,reg:ebp,none,,"7-push, args reused across one call; annotated: ebp is zero on this arm (cmp ecx,ebp; jne)"
+entry,0x0003abd7,Core_UnClass+0x3d7,7,zero,zero,zero,zero,zero,zero,zero,none,,"7-push, args reused across one call"
+recursion,0x0006a383,Core_UnObj+0xb5,7,imm:0x1,reg:esi,zero,reg:edx,reg:ebp,reg:ebx,reg:ecx,none,,7-push
+recursion,0x0006a53f,Core_UnObj+0x271,7,zero,reg:ecx,zero,reg:edx,zero,reg:eax,reg:edx,none,,"7-push, args reused across one call"
+recursion,0x0006a6a1,Core_UnObj+0x3d3,7,zero,reg:eax,zero,reg:edx,zero,zero,reg:edx,none,,7-push
+recursion,0x0006a831,Core_UnObj+0x563,7,zero,reg:ecx,zero,reg:eax,zero,reg:edx,reg:eax,none,,"7-push, args reused across one call"
+recursion,0x0006a97d,Core_UnObj+0x6af,7,zero,reg:eax,zero,reg:edx,zero,zero,reg:edx,none,,7-push
+entry,0x0006c0e7,Core_UnClass+0x647,7,reg:eax,zero,reg:edx,zero,reg:ecx,zero,zero,data,,"7-push, args reused across one call; annotated: edx = [esp+0x10], the filename this body composed at 0x6bb4a"
+entry,0x0006c57c,FUN_0006c100+0x47c,6,reg:edi,reg:edi,reg:eax,imm:0x1,imm:0x1,reg:edx,,stack,,"6-push, run ends early; annotated: eax = lea [esp+0x144], a caller buffer"
+entry,0x0006ce42,Core_UnObj+0x5a2,7,zero,zero,zero,zero,zero,zero,zero,none,,7-push
+entry,0x0006d449,Core_UnClass+0x519,7,reg:ebx,reg:ebx,reg:eax,reg:ebx,imm:0x1,imm:0x1,reg:ecx,empty,,"7-push; annotated: eax = 0x4c85ac when [esp+0x2c] is null (mov eax,0x4c85ac at 0x6d3e0)"
+entry,0x0014e45f,Core_UnClass+0x37f,7,imm:0x1,reg:ebx,reg:ebx,reg:ebx,reg:ebx,reg:ebx,reg:ebx,none,,"7-push, args reused across one call; annotated: ebx is zeroed at 0x14e3ac in the same body"
+entry,0x001bf8ab,FUN_001bf7b0+0xfb,7,reg:ebx,reg:eax,reg:ecx,reg:ebx,reg:ebx,reg:ebx,reg:ebx,empty,,"7-push; annotated: ecx = 0x4c85ac when [esp+0x20] is null (mov ecx,0x4c85ac at 0x1bf89a)"
+target,0x0006a260,UObject::LoadConfig,0,,,,,,,,0x004c85ac,0,no table holds a pointer: the image has 0 dword reference(s)
