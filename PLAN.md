@@ -20865,7 +20865,7 @@ the front-end rule for `name(...)`/string-to-Name conversion and the error class
 
 - [x] 3.6x **full UT2004 install** — the 3339 server + 3374 patch content tree is installed under `$WORK`; the
       `Stargateeffects` source now reaches the 3374 parser.
-- [ ] 3.6y **classify the 3374 type errors** — `name(Tag$i)` first; then the classes after `GravCranePowerEmitter`.
+- [x] 3.6y **classify the 3374 type errors** — `name(Tag$i)` is the only one in `Stargateeffects`; see the next note.
       Use the `UnrealGame/Classes` staging trick, backing up and restoring `UnrealGame.u` each time.
 - [ ] 4.8x **stock declaration diff** — `BeamEmitter.BeamEndPoints.ActorTag` (`Name`), the `Emitter` members, and the
       other types the error classes use; compare against the 2005 declarations.
@@ -20911,3 +20911,35 @@ second UT2004 build.
 Files: `tools/stock-decl-diff.py`, `tools/ue2pkg.py`, `docs/PACKAGE_SCRIPT_TEXT.md`,
 `docs/systems/FORK_SURFACE.md`, `inventory/stock_decl_diff.csv`, `inventory/stock_decl_names.csv`,
 `inventory/stock_decl_summary.csv`, `Makefile`, `PLAN.md`.
+
+### Execution notes (2026-11-29, the `name()` probe: the only 3374 source gap in `Stargateeffects`)
+
+**What was run.** The 3374 `UCC` run from the previous note was repeated with the 77 sources staged as
+`UnrealGame/Classes` and the stock `UnrealGame.u` backed up and removed. In the staged copy only, the line
+`BeamEmitter(Emitters[0]).BeamEndPoints[i].ActorTag = name(Tag$i);` was replaced by a name literal
+(`'GravCrane'`). The replacement is a **compile-ahead probe**, not a source fix: it drops the dynamic tag.
+
+**Result.** **77 parsed, 77 compiled, 77 defaults imported**, zero `.uc(...) : Error` lines. The process still exits 1
+after the staged `UnrealGame` package is built: the stock set reaches `XGame_rc`/`XEffects`, which fail against the
+staged class table, not against `Stargateeffects`. The stock `UnrealGame.u` was restored and `UnrealGame/Classes`
+removed after the run. A capitalised `Name(Tag$i)` variant does not parse (0 parsed, 0 compiled), so the gap is not
+case-sensitivity.
+
+**What it settles.** The `name(Tag$i)` conversion is the **only** source-level 3374 gap in this package: with it
+probed out, all 77 classes compile and import defaults. The 3374 compiler has no string-to-`Name` conversion matching
+the 2005 `name(string)` expression; the front end must model the conversion, and a source port needs a shim or a
+source patch. The `UnrealGame/Classes` staging is only a way to reach the parser and does not produce a usable
+`Stargateeffects.u`.
+
+**Next.**
+
+- [x] 3.6y **classify the 3374 type errors** — the only one in `Stargateeffects` is `name(Tag$i)` at
+      `GravCranePowerEmitter.uc(12)`; the 77/77 probe shows no others.
+- [ ] 3.6z **encode `name(string)` in the front end** — decide whether the 2005 `name()` is an intrinsic or a global
+      function; compare the 2005 `Core`/`Object` declarations with the 3374 stock source; name the replacement a
+      source port would need.
+- [ ] 4.8x **stock declaration diff** — `BeamEmitter.BeamEndPoints.ActorTag` (`Name`) and the `name()` conversion;
+      the stock-decl-diff tool and its 686-row table are now on `main`.
+- [ ] 2.5x **tuning inventory** and 7.4x **regression matrix** as before.
+
+Files: `docs/COMPILER_UT2004.md`, `PLAN.md`. No game data, no package, no generated artifact.
