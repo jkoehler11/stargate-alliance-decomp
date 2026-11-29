@@ -21026,7 +21026,8 @@ settle it.
       seven arguments), reads one key through cache slot 3 at `0x6b622`, and names the filename from the object's
       own class `ConfigName` (`[class+0x4b4]`); its upward recursion passes arg3 = 0, so one file per object.
       `tools/tweak-cache-slots.py` + `inventory/tweak_cache_slots.csv` record the cache's 21-slot interface
-      (8 reach the file reader, 5 have a direct caller). What is left is whether any caller supplies arg3.
+      (8 reach the file reader, 5 have a direct caller). 2.5ac answers what was left: 14 entries, four of them
+      name a file, five recursion sites all pass zero.
 - [x] 4.8x **engine-lineage second tree**; the eleven packages with no stock twin are measured in the next note.
 
 Files: `tools/tweak-census.py`, `docs/systems/TUNING.md`, `docs/EXTERNAL_REDIAL.md`, `inventory/tweak_sections.csv`,
@@ -21233,3 +21234,46 @@ scope.
 Files: `tools/stock-decl-gui.py`, `inventory/stock_decl_gui*.csv`, `Makefile`, `docs/systems/FORK_SURFACE.md`,
 `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`, `PLAN.md`. No game data, no package, no generated package
 artifact.
+
+### Execution notes (2026-11-29, the entries into `LoadConfig`: fourteen sites, four with a filename, and the recursion that cannot change the file)
+
+**What was measured.** 2.5ab's sentence "the five `E8` sites into the body all pass zero" is wrong on both
+counts, and `tools/loadconfig-entries.py` + `inventory/loadconfig_entries.csv` replace it. Scanned over the
+whole `.text` the body (`FUN_0006a260`, 5,479 bytes, `ret 0x1c`) has **14 `E8` sites: 5 recursion and 9
+callers outside it**, and a dword scan finds `0x6a260` in no table at all -- no vtable, no thunk pool, no
+dispatch entry, so the `E8` sites are the entire entry population. The tool decodes each site's seven
+arguments backwards (crossing the one call whose stack arguments the recursion re-uses), names the owner
+from the symbol map, and annotates the seven register-valued third arguments with the instruction that
+decides them.
+
+**The argument layout, from the body.** arg1 `bCreateIfMissing` (`0x6a2ea`), arg2 the class whose config is
+loaded (`0x6a314`, prologue default `[obj+0x24]`), arg3 the filename (`0x6aad1`, falling back to
+`[class+0x4b4]`), and the settled value is the 4th argument of the cache's slot-3 read at `0x6b622`.
+
+**What the sites say.** All five recursion sites pass arg3 = 0. Of the nine external entries, five pass no
+filename (two literal zero, three a register proven zero in the same body), and four name one: `0x6c0e7`
+(the saving body's own composed name, `[esp+0x10]` set at `0x6bb4a`), `0x6c57c` (a caller buffer,
+`lea [esp+0x144]` inside `0x6c100`, whose preamble composes the same `[class+0x4b4]` name at `0x6c1ae`),
+and `0x6d449` / `0x1bf8ab` (`0x4c85ac`, the zero-dword constant `ConfigName` itself falls back to).
+
+**What it settles.** The per-ancestor file has no mechanism in this build: the recursion cannot change the
+filename, and the only two entries that name a real file name the *same* object's file. So 2.5ab's corpus
+statement stands and is now a code fact -- the loader reads 362 of the 1,938 inherited keys and the 1,323 in
+an ancestor's file are dead; the port's inheritance rule is port behavior, and the 670 tuning values are its
+observable difference. `docs/UNKNOWNS.md` U47 is rewritten to say so, and `docs/systems/TUNING.md` gains
+"Every entry into `UObject::LoadConfig`".
+
+**Next.** The buffer at `0x6c57c` is filled by the cache's slot 14 (`0x38`, `FUN_00028020`) inside a loop;
+naming the loop is a decompile of `0x6c100`. Then the standing items:
+
+- [x] 2.5ac **the entries into `LoadConfig`** -- 14 sites, argument shapes, the filename population, and the
+      correction to 2.5ab's five.
+- [x] 2.5ab **the loader's own body** -- its "what is left" (does any caller supply arg3) is answered above.
+- [ ] 2.5x **tuning inheritance** -- the port-behavior rule is now stated; a runtime measurement is still the
+      only way to see a level apply it.
+- [ ] 7.4x **regression matrix** as before.
+
+Files: `tools/loadconfig-entries.py`, `inventory/loadconfig_entries.csv`, `inventory/artifact_hashes.csv`,
+`docs/systems/TUNING.md`, `docs/UNKNOWNS.md`, `docs/ARTIFACTS.md`, `Makefile`, `PLAN.md`. No game data, no
+package, no decompiled output.
+
