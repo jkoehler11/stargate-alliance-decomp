@@ -2209,43 +2209,57 @@ declarations of the classes whose mask differs from its parent's -- and not anot
 The positions of `IgnoreMask` are named by the language itself. A state may declare `ignores Trigger, Timer;`, and
 the compiler clears exactly those positions in that state's record, so every clause is a labelled example of an index
 space whose own table (`UState::FuncMap`) arrives at package version 160 while this build is 130. The shipped class
-text (`tools/pkg-script-text.py --all --write $WORK/scripts-all`) carries **230** clauses, and
+text (`tools/pkg-script-text.py --all --write $WORK/scripts-all`) carries **242** clauses, and
 `tools/state-mask-labels.py` (`make state-mask-labels`, `inventory/state_mask_labels.csv`, `--check` and
 `--check-doc docs/NATIVE_VM.md` in `make ci`) joins each one to its record through the two committed artifacts that
 already hold both sides -- `inventory/state_code.csv` for a state's `ProbeMask`/`IgnoreMask`,
 `inventory/class_record_front_fields.csv` for a class's default-state header -- so nothing is re-read from the dump.
 
 The table is solved, not counted. For a position `b` and a name `n`, **every row that clears `b` has to name `n`**:
-one carrier whose clause omits the name is enough to eliminate it, which is what rejects the obvious pairings (the 26
-rows that clear 41 never mention `SeePlayer`, so 41 is not `SeePlayer`; it is `EnemyNotVisible`, which all 26 do
-name). A name and a bit are assigned when each is the other's only surviving candidate, both sets are pruned of what
-the assignment used, and the pass repeats to a fixed point. What the corpus cannot separate is published as a
-**group**, never as a guess.
+one carrier whose clause omits the name is enough to eliminate it, which is what rejects the obvious pairings (eight
+of the 30 rows that clear 41 never mention `SeePlayer`, so 41 is not `SeePlayer`; it is `EnemyNotVisible`, which all
+30 do name), and pruning what is already assigned is what separates a position from a name it always travels with
+(**all 20** rows that clear 53 name `SeePlayer` as well, and 53 is `NotifyHitWall` only because `SeePlayer` is
+already 40 on 60 rows). A name and a bit are assigned when each is the other's only surviving candidate, both sets are
+pruned of what the assignment used, and the pass repeats to a fixed point. What the corpus cannot separate is published
+as a **group**, never as a guess.
 
-Which clauses reach a record is a measurement too. **208 of the 230 clauses are state-level, and all 208 join a state
-record**; the other 22 are a class's default-state clause, and their classes are the bot and pawn families
-(`BotBase`, `JaffaBotHeavy`, `StargatePawn`, `PlayerController`, ...) whose records the front walk never reaches, so
-they can neither confirm nor refute a position -- and four names appear *only* there (`AnimEnd`, `BaseChange`, `Landed`
-and `Touch`), so the table never sees them even though the last two are obvious candidates for positions that stay
-unnamed. The class text ships some classes twice (a package directory and the root), so the 208 join to **104 distinct
-(class, state, name-set, mask) rows over 30 classes in 7 packages** -- deduplicated within a class and never across
-classes, because two classes carrying the same clause are two carriers. Of the text's 49 distinct clause names, 45 ride
-a joined row.
+**Every clause in the tree is state-level, and the reader's reach was one spelling short.** All 242 clauses sit inside
+a `state` block and all 242 join a state record -- **no shipped class declares `ignores` outside one**. This page said
+otherwise until the keyword's case was folded: 208 state-level clauses and 22 "class default-state" clauses on the bot
+and pawn families whose records the front walk never reaches. The records were always there. Eleven classes (`Bird`,
+`Pawn`, `UnrealPawn`, `TransientAmbientPawn`, `BotBase`, `BotEnemy`, `BotLite`, `BotRep`, `Controller`, `KeyPickup`,
+`Pickup`) spell the keyword **`State`** -- 16 clause-carrying blocks -- and a reader that matched only the lowercase
+`state` found no block around those clauses, so they landed at the class's top level and joined only a class-level
+record whose `IgnoreMask` is all ones: they could neither confirm nor refute a position, and four names (`AnimEnd`,
+`BaseChange`, `Landed`, `Touch`) never reached the table. **112 of the tree's 1,108 `state` blocks use the capital
+spelling.** Folded, they join **121 distinct (class, state, name-set, mask) rows over 36 classes in 7 packages** (from
+104 over 30) -- deduplicated within a class and never across classes, because two classes carrying the same clause are
+two carriers -- and all **49** of the text's distinct clause names now ride a row, where 45 did.
 
-* **Ten positions are named, and they run from the engine's touch and hit family to the AI's sight and noise
-  family**: 6 `Trigger`, 7 `UnTrigger`, 8 `Timer`, 12 `PhysicsVolumeChange`, 15 `Bump`, 40 `SeePlayer`,
-  41 `EnemyNotVisible`, 42 `HearNoise`, 48 `NotifyBump`, 53 `NotifyHitWall`. Support is 1.0000 on all ten *by
-  construction* -- that is what the implication rule means -- so the informative number is the carrier count:
-  `HearNoise` on 69 rows over 14 classes in 4 packages, `SeePlayer` on 58/14/4, `Bump` on 27/7/3, `Trigger` on
-  12/10/5, down to `Timer` and `PhysicsVolumeChange` on 3 rows each. A label resting on three rows is still a
-  label the corpus states (every carrier names it), and it is marked as such by its count rather than by a
-  confidence word.
-* **Four name-sets never separate**, because the shipped text always ignores their members together: bits **9 and 10**
-  are `{HitWall, Falling}` in either order on all 15 rows that mention either, bits **49 and 51** are
-  `{NotifyHeadVolumeChange, NotifyPhysicsVolumeChange}` on 27 rows, bit **52** is
-  `{NotifyHeadVolumeChange, NotifyLanded, NotifyPhysicsVolumeChange}` on 13, and bit **30** names four on 2 rows.
-  Those four groups are a wide part of the table's reach rather than an edge case, and a `{...}` cell says exactly
-  that, in the order the clause lists them.
+* **Thirteen positions are named**, and they run from the engine's touch and hit family to the AI's sight and noise
+  family: 6 `Trigger`, 7 `UnTrigger`, 8 `Timer`, 9 `HitWall`, 10 `Falling`, 12 `PhysicsVolumeChange`, 13 `Touch`,
+  15 `Bump`, 40 `SeePlayer`, 41 `EnemyNotVisible`, 42 `HearNoise`, 48 `NotifyBump`, 53 `NotifyHitWall`. Support is
+  1.0000 on all thirteen *by construction* -- that is what the implication rule means -- so the informative number is
+  the carrier count: `HearNoise` on 71 rows over 15 classes in 4 packages, `SeePlayer` 60/15/4, `NotifyBump` 37/9/3,
+  `Bump` 33/10/3, `EnemyNotVisible` 30/7/2, `HitWall` 21/8/3, `NotifyHitWall` 20/7/2, `Falling` 20/8/3, `Trigger`
+  19/15/5, `PhysicsVolumeChange` 8/6/3, `UnTrigger` 8/4/3, and `Timer` and `Touch` on 3 rows each. A label resting on
+  three rows is still a label the corpus states (every carrier names it), and it is marked as such by its count rather
+  than by a confidence word.
+* **`HitWall` and `Falling` are two positions, and one carrier separates them.** They were published as a group because
+  the shipped text always ignores the pair together -- and it does, except once: `UnrealPawn.FeigningDeath` clears bits
+  9 and 15 (`Bump`) and not 10, and its clause names `Bump` and `HitWall`. So 9 is `HitWall` and 10 is `Falling`, on
+  the strength of that one row; the carrier counts (21 and 20 rows over 8 classes) say how narrow the whole label's
+  base is, and the split itself rests on one.
+* **`Touch` is a position the class-level reading could not see at all.** Bit 13 is cleared on three rows over two
+  classes in two packages -- `KeyPickup.Sleeping`, `Pickup.Sleeping` and `Pickup.WaitingForMatch` -- and every one of
+  those clauses names `Touch` and nothing else, so the label is exact as well as narrow.
+* **Five name-sets never separate**, because the shipped text always ignores their members together: bits **49 and 51**
+  are `{NotifyHeadVolumeChange, NotifyPhysicsVolumeChange}` on 27 rows, bit **52** is
+  `{NotifyHeadVolumeChange, NotifyLanded, NotifyPhysicsVolumeChange}` on 13, bit **30** is
+  `{BreathTimer, HeadVolumeChange}` on 7, bit **24** is `{AnimEnd, BreathTimer, HeadVolumeChange}` on 2, and bits **11
+  and 18** are `{AnimEnd, BaseChange, BreathTimer, HeadVolumeChange, Landed}` on one row each. A `{...}` cell says
+  exactly that, in the order the clause lists them.
 * **The other mask reads the same table from the other side.** A state's `ProbeMask` sets the positions of the
   functions the state declares, so the same strict rule applied to `(declared functions, set bits)` synthesises the
   table again from different data: **bit 7 = `UnTrigger`** on 14 rows over 9 classes in 4 packages, bit 15 = `Bump`
@@ -2253,10 +2267,28 @@ a joined row.
   side clears 7 where a state writes `ignores Untrigger`, the declaration side sets 7 where a state `function
   Untrigger` -- so it is the one cross-check in the thread that reads the other mask instead of another clause.
   `PlayerTick` at 37 is a position the clause side cannot reach at all: no clause in the corpus ignores it, so the
-  probe side is not redundant.
-* **Coverage is counted, not rounded up.** 75 of the 104 rows are *explained exactly* -- the bits they clear are
-  precisely the bits of the names they list -- and 28 of the 45 names that ride a joined row carry no position at all,
-  because no bit is cleared by every row that mentions them. Those rows are residue, and the table says so.
+  probe side is not redundant. The capital-`State` bodies declare into this side too, which is why its groups carry
+  more rows than they did: `{BeginState}` at bit 11 on 11 rows over 11 classes in 5 packages (was 5/5/3), at bit 18
+  on 7/7/4 (was 3/3/2), and bits 13 and 14 hold `{BeginState, Touch, Untouch}` on one row each.
+* **A third witness reads the same positions off the class side, and agrees where it can see.** `tools/state-mask-labels.py
+  --cross` compares each label with `inventory/state_mask_population.csv`, which asks the records a different question
+  (which classes newly set a bit, and what they declare there) and only speaks to four of the thirteen: bit 6 →
+  `Trigger` on 0.6 of its newly-setting classes, bit 7 → `UnTrigger` on 1.0, bit 8 → `Timer` on 0.06 -- all three the
+  clause's own label -- and bit 13, where the population's best *own*-space declaration is `PostBeginPlay` (0.2) ahead
+  of `Touch` (0.1). That is not a contradiction: three rows clear 13, all three name `Touch`, and no other row in the
+  corpus clears it, while a class that newly sets 13 usually declares `PostBeginPlay` for reasons that have nothing to
+  do with the position. The other nine positions have no `own`-space row at all -- bit 12 has only a `chain` row, whose
+  best candidate `PlayCall` (1.0) is a function its newly-setting class inherits rather than declares, which is why
+  `chain` is not comparable and the cross-check reads `own` alone.
+* **Coverage is counted, not rounded up.** 87 of the 121 rows are *explained exactly* -- the bits they clear are
+  precisely the bits of the names they list -- and 28 of the 49 names that ride a joined row carry no position. Those
+  28 are two different residues, and the artifact lists them row by row: **19** have a candidate position that another
+  name already holds (`ReceiveWarning` on 20 rows → 40, `FearThisSpot` 13 → 42, `NotifyTakeHit` 12 and `NextWeapon`
+  and `PrevWeapon` 11 each → 40 and 42, `Suicide` and `ThrowWeapon` 10 each → the 49/51 group, `UsedBy` 3 → 6 and 7)
+  -- their carriers are a subset of the coarser name's, so the strict rule cannot tell the two apart -- and **9** share
+  no cleared position at all (`TakeDamage` on 23 rows over 9 classes, `SwitchWeapon` 13/3, `MonitoredPawnAlert` 11/3,
+  `Drop` and `SendHome` 4/2, `Score` and `SetHolder` 2/2, `NotifyCloseToGround` and `PawnIsInPain` 2/1). Nothing in
+  the corpus names those, and a count would hide the difference between the two kinds.
 
 The census behind the join also settles two sizes the mask thread had only from the class side: **553** `State`
 records decode a mask pair, **110** of them clear at least one position (the other 443 carry the all-ones "ignore
@@ -2264,9 +2296,10 @@ nothing"), the state side holds **32** distinct `IgnoreMask` values, and all **1
 ones -- so every non-default `IgnoreMask` in the build belongs to a state, which is what makes the clause the right
 label table and the class header the wrong one.
 
-Two reading traps are in the tool rather than in this page's prose. `state() Name` is a real spelling (`KHinge`
-uses it for every state it has) and a reader that requires `state <name>` leaves those bodies at the class's top
-level, where their clauses read as the default state's -- the reader accepts both. And an `FName` is
+Three reading traps are in the tool rather than in this page's prose. The keyword's **case** is one of them: `State
+Dying` is the same declaration as `state Dying`, and `stateTime = 0.0;` is neither. `state() Name` is a real spelling
+(`KHinge` uses it for every state it has) and a reader that requires `state <name>` leaves those bodies at the class's
+top level, where their clauses read as the default state's -- the reader accepts both. And an `FName` is
 case-insensitive, so `ignores untrigger` joins `UnTrigger`: the join folds case on both sides and the artifact prints
 the name lowercased.
 
@@ -2278,28 +2311,35 @@ the name lowercased.
 | records whose `IgnoreMask` clears a bit | 110 |
 | distinct `IgnoreMask` values | 32 |
 | class-level records / with `IgnoreMask` all ones | 1181 / 1181 |
-| `ignores` clauses in the class text | 230 |
-| unique (class, state) rows joined to a record | 104 over 30 classes in 7 packages |
-| rows whose cleared bits are exactly their named bits | 75 |
-| names the clauses use / that carry a bit / that carry none | 45 / 17 / 28 |
+| `state` blocks read / of them spelled `State` | 1108 / 112 |
+| class-scope `ignores` clauses (no `state` block around them) | 0 |
+| `ignores` clauses in the class text | 242 |
+| unique (class, state) rows joined to a record | 121 over 36 classes in 7 packages |
+| rows whose cleared bits are exactly their named bits | 87 |
+| names the clauses use / that carry a bit / that carry none | 49 / 21 / 28 |
+| positions named / held by a group / no clause's carrier reaches | 13 / 7 / 44 |
 
 **`IgnoreMask`: the `ignores` clause**
 
 | bit | name | rows | classes | packages | how |
 |---|---|---|---|---|---|
-| 6 | `trigger` | 12 | 10 | 5 | implication |
+| 6 | `trigger` | 19 | 15 | 5 | implication |
 | 7 | `untrigger` | 8 | 4 | 3 | implication |
 | 8 | `timer` | 3 | 3 | 2 | implication |
-| 12 | `physicsvolumechange` | 3 | 3 | 3 | implication |
-| 15 | `bump` | 27 | 7 | 3 | implication |
-| 40 | `seeplayer` | 58 | 14 | 4 | implication |
-| 41 | `enemynotvisible` | 27 | 7 | 2 | implication |
-| 42 | `hearnoise` | 69 | 14 | 4 | implication |
-| 48 | `notifybump` | 36 | 9 | 3 | implication |
+| 9 | `hitwall` | 21 | 8 | 3 | implication |
+| 10 | `falling` | 20 | 8 | 3 | implication |
+| 12 | `physicsvolumechange` | 8 | 6 | 3 | implication |
+| 13 | `touch` | 3 | 2 | 2 | implication |
+| 15 | `bump` | 33 | 10 | 3 | implication |
+| 40 | `seeplayer` | 60 | 15 | 4 | implication |
+| 41 | `enemynotvisible` | 30 | 7 | 2 | implication |
+| 42 | `hearnoise` | 71 | 15 | 4 | implication |
+| 48 | `notifybump` | 37 | 9 | 3 | implication |
 | 53 | `notifyhitwall` | 20 | 7 | 2 | implication |
-| 9 | `{falling, hitwall}` | 15 | 5 | 3 | a group, in either order |
-| 10 | `{falling, hitwall}` | 15 | 5 | 3 | a group, in either order |
-| 30 | `{breathtimer, falling, headvolumechange, hitwall}` | 2 | 2 | 2 | a group, in either order |
+| 11 | `{animend, basechange, breathtimer, headvolumechange, landed}` | 1 | 1 | 1 | a group, in either order |
+| 18 | `{animend, basechange, breathtimer, headvolumechange, landed}` | 1 | 1 | 1 | a group, in either order |
+| 24 | `{animend, breathtimer, headvolumechange}` | 2 | 1 | 1 | a group, in either order |
+| 30 | `{breathtimer, headvolumechange}` | 7 | 5 | 3 | a group, in either order |
 | 49 | `{notifyheadvolumechange, notifyphysicsvolumechange}` | 27 | 8 | 3 | a group, in either order |
 | 51 | `{notifyheadvolumechange, notifyphysicsvolumechange}` | 27 | 8 | 3 | a group, in either order |
 | 52 | `{notifyheadvolumechange, notifylanded, notifyphysicsvolumechange}` | 13 | 5 | 2 | a group, in either order |
@@ -2312,14 +2352,49 @@ the name lowercased.
 | 15 | `bump` | 2 | 1 | 1 | implication |
 | 37 | `playertick` | 3 | 3 | 2 | implication |
 | 9 | `{beginstate}` | 2 | 2 | 1 | a group, in either order |
-| 11 | `{beginstate}` | 5 | 5 | 3 | a group, in either order |
-| 12 | `{beginstate, timer}` | 2 | 2 | 2 | a group, in either order |
-| 18 | `{beginstate}` | 3 | 3 | 2 | a group, in either order |
+| 11 | `{beginstate}` | 11 | 11 | 5 | a group, in either order |
+| 12 | `{beginstate, timer}` | 4 | 4 | 4 | a group, in either order |
+| 13 | `{beginstate, touch, untouch}` | 1 | 1 | 1 | a group, in either order |
+| 14 | `{beginstate, touch, untouch}` | 1 | 1 | 1 | a group, in either order |
+| 18 | `{beginstate}` | 7 | 7 | 4 | a group, in either order |
 | 19 | `{attach, cantrigger, disabletrigger, enabletrigger, shouldretrigger}` | 1 | 1 | 1 | a group, in either order |
 | 25 | `{beginstate, endedrotation}` | 1 | 1 | 1 | a group, in either order |
 | 33 | `{beginstate, timer}` | 3 | 2 | 1 | a group, in either order |
 | 42 | `{beginstate, hearnoise}` | 2 | 2 | 2 | a group, in either order |
 | 51 | `{beginstate, endstate, enemynotvisible, notifyheadvolumechange, notifyhitwall, pickdestination, timer}` | 1 | 1 | 1 | a group, in either order |
+
+**The names that carry no position**, and what the corpus says about each
+
+| name | rows | classes | packages | why it has none |
+|---|---|---|---|---|
+| `receivewarning` | 20 | 5 | 3 | every candidate position is already held: 40=seeplayer |
+| `fearthisspot` | 13 | 3 | 1 | every candidate position is already held: 42=hearnoise |
+| `notifytakehit` | 12 | 2 | 1 | every candidate position is already held: 40=seeplayer 42=hearnoise |
+| `nextweapon` | 11 | 2 | 2 | every candidate position is already held: 40=seeplayer 42=hearnoise |
+| `prevweapon` | 11 | 2 | 2 | every candidate position is already held: 40=seeplayer 42=hearnoise |
+| `suicide` | 10 | 2 | 2 | every candidate position is already held: 49={group} 51={group} |
+| `switchtobestweapon` | 10 | 2 | 2 | every candidate position is already held: 40=seeplayer 42=hearnoise 48=notifybump |
+| `throwweapon` | 10 | 2 | 2 | every candidate position is already held: 49={group} 51={group} |
+| `killedby` | 8 | 3 | 2 | every candidate position is already held: 40=seeplayer 42=hearnoise |
+| `togglebehindview` | 7 | 1 | 1 | every candidate position is already held: 9=hitwall 10=falling 15=bump 40=seeplayer 42=hearnoise 48=notifybump 49={group} 51={group} |
+| `usedby` | 3 | 1 | 1 | every candidate position is already held: 6=trigger 7=untrigger |
+| `activatealarm` | 1 | 1 | 1 | every candidate position is already held: 6=trigger 7=untrigger 8=timer |
+| `calltoarms` | 1 | 1 | 1 | every candidate position is already held: 40=seeplayer 41=enemynotvisible 42=hearnoise 48=notifybump 49={group} 51={group} 52={group} 53=notifyhitwall |
+| `clientrestart` | 1 | 1 | 1 | every candidate position is already held: 49={group} 51={group} |
+| `docombatscript` | 1 | 1 | 1 | every candidate position is already held: 40=seeplayer 41=enemynotvisible 42=hearnoise 48=notifybump 49={group} 51={group} 52={group} 53=notifyhitwall |
+| `notifyinvisible` | 1 | 1 | 1 | every candidate position is already held: 40=seeplayer 41=enemynotvisible 42=hearnoise 48=notifybump 49={group} 51={group} 52={group} 53=notifyhitwall |
+| `restartlevel` | 1 | 1 | 1 | every candidate position is already held: 49={group} 51={group} |
+| `targetedalert` | 1 | 1 | 1 | every candidate position is already held: 40=seeplayer 41=enemynotvisible 42=hearnoise 48=notifybump 49={group} 51={group} 52={group} 53=notifyhitwall |
+| `warnsuspicious` | 1 | 1 | 1 | every candidate position is already held: 40=seeplayer 41=enemynotvisible 42=hearnoise 48=notifybump 49={group} 51={group} 52={group} 53=notifyhitwall |
+| `takedamage` | 23 | 9 | 4 | no position every carrier clears |
+| `switchweapon` | 13 | 3 | 2 | no position every carrier clears |
+| `monitoredpawnalert` | 11 | 3 | 2 | no position every carrier clears |
+| `drop` | 4 | 2 | 1 | no position every carrier clears |
+| `sendhome` | 4 | 2 | 1 | no position every carrier clears |
+| `notifyclosetoground` | 2 | 1 | 1 | no position every carrier clears |
+| `pawnisinpain` | 2 | 1 | 1 | no position every carrier clears |
+| `score` | 2 | 2 | 1 | no position every carrier clears |
+| `setholder` | 2 | 2 | 1 | no position every carrier clears |
 
 <!-- /generated:state-mask-labels -->
 

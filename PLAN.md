@@ -20523,3 +20523,54 @@ sequence.
 - **Not in this PR:** the 28 clause names no bit separates, and the positions above 26 that no clause's carrier
   reaches -- both need either a state that ignores one member of a co-ignored pair (none ships) or the compiler's own
   `FuncMap`.
+
+### Execution notes (2026-11-29, the keyword's case: eleven classes' clauses that never joined)
+
+- **Task.** #1037 left three residuals on the mask thread: the 28 clause names no bit separates, the positions no
+  clause's carrier reaches, and the 22 "class default-state" clauses on bot and pawn classes. The third was a reader
+  defect: `tools/state-mask-labels.py`'s `state_spans` matched only the lowercase `state`, and eleven classes spell the
+  keyword `State`.
+- **Every clause in the tree is state-level.** With the keyword folded (`(?i:state)` plus a lookahead so `stateTime` is
+  not a state called `Time`), **0** classes carry an `ignores` clause outside a `state` block -- the 22 were 16
+  capital-spelled blocks in eleven classes (`Bird`, `Pawn`, `UnrealPawn`, `TransientAmbientPawn`, `BotBase`,
+  `BotEnemy`, `BotLite`, `BotRep`, `Controller`, `KeyPickup`, `Pickup`), whose clauses had landed at the class's top
+  level and joined only a class-level record whose `IgnoreMask` is all ones. **112 of the tree's 1,108 `state` blocks**
+  use the capital spelling. The join moves from 104 rows over 30 classes to **121 over 36**, clauses 230 -> 242, rows
+  explained exactly 75 -> **87**, clause names that ride a row 45 -> **49**.
+- **Three positions come out of it.** `HitWall` and `Falling` separate (9 and 10) on **one** carrier,
+  `UnrealPawn.FeigningDeath` (clears 9 and 15, names `Bump` and `HitWall`, not `Falling`); `Touch` is a new position at
+  **13** on 3 rows over 2 classes in 2 packages (`KeyPickup.Sleeping`, `Pickup.Sleeping`, `Pickup.WaitingForMatch`,
+  each clause naming `Touch` alone); and the labels that already existed widen (`Bump` 27 -> 33 rows over 7 -> 10
+  classes, `PhysicsVolumeChange` 3 -> 8 rows, `Trigger` 12 -> 19, `EnemyNotVisible` 27 -> 30). Thirteen positions are
+  named, up from ten.
+- **The name side is a new artifact section.** Every clause name that carries no position is now a row with its
+  carriers and the reason: **19** have a candidate position another name already holds (`ReceiveWarning` 20 rows -> 40,
+  `FearThisSpot` 13 -> 42, `UsedBy` 3 -> 6 and 7) and **9** share no cleared bit at all (`TakeDamage` 23 rows over 9
+  classes, `SwitchWeapon` 13/3). The old sentence -- "28 of 45 names carry no position, because no bit is cleared by
+  every row that mentions them" -- was true of 9 of them.
+- **The probe side reads the same capital blocks.** Its groups gain rows: bit 11 `{BeginState}` 5/5/3 -> 11/11/5, bit
+  18 3/3/2 -> 7/7/4, and bits 13/14 hold `{BeginState, Touch, Untouch}` on one row each.
+- **The position space is now partitioned in the artifact.** The summary carries the 64 positions split three ways:
+  **13 named, 7 held by a group, 44 that no clause's carrier reaches** -- the third of those closes the "positions no
+  clause's carrier reaches" residue as a number instead of a sentence, and `--check` asserts the three add to 64.
+- **A third witness is compared rather than assumed.** `--cross` reads `inventory/state_mask_population.csv` (the
+  declaration side of the same records) and compares its `own` space with the label: it speaks to four of the
+  thirteen, and agrees on three -- bit 6 `Trigger` (0.6 of newly-setting), 7 `UnTrigger` (1.0), 8 `Timer` (0.06) --
+  while bit 13's best own-space declaration is `PostBeginPlay` 0.2 ahead of `Touch` 0.1, which does not contradict a
+  position that only three rows clear and all three name. The `chain` space is not comparable (its best candidate is a
+  function the class inherits), so only `own` is read.
+- **A sibling reader has the same blind spot, measured and not touched.** `tools/text-switches.py`'s `STATE_DECL` has
+  no `re.I` and finds 858 of the tree's 966 `state` blocks (108 unseen, over 72 files); `text-branches.py` and
+  `text-stubs.py` already fold case. That is the switch thread's fix, not this bundle's.
+- Control: `make state-mask-labels` reproduces `inventory/state_mask_labels.csv` byte for byte over two runs (63
+  rows); `--check` drives ten synthetic cases, four of them new (`State Name` is a block, `stateTime` is not, a member
+  is not a block, and the name side splits a held candidate from a shared one); `--check-doc` renders the block from
+  the committed artifact, so the doc gate still needs no dump.
+- Tool (`tools/state-mask-labels.py`: `STATE_KW`, `state_spans`'s keyword, `read_text`'s block census, `joined`'s
+  census, `name_rows`, `partition`, `residue_report`, `cross`, `doc_block`) + `inventory/state_mask_labels.csv`
+  (63 rows, 6 new columns) +
+  `docs/NATIVE_VM.md` (the section's prose, corrected in place, and its generated block) + `docs/UNKNOWNS.md` U17 +
+  this note. Reads the class text and two committed tables; no boot, no Ghidra round.
+- **Not in this PR:** the 19 names whose candidate position another name holds (they need a state that ignores one
+  member of a co-pair), the 9 that share no bit (their carriers' clauses differ on every bit), and the switch reader's
+  108 unseen blocks.
