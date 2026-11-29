@@ -3907,6 +3907,24 @@ settle what the bytes are**: which of the record's variable-width values is 1-3 
 the script field, each read from the archive's own writers (`0x394c0`, `0x392b0`). Numbers:
 `docs/NATIVE_VM.md`, *The 22 bytes are `UState`'s header, and `ClassFlags`'s bits are the declaration's*.
 
+**2026-11-29 (twenty-second): the residue is not in a variable-width value, and the mask's reader names no bit.**
+Two of the questions above were answered against ground truths rather than against another grammar. (1) The front
+carries `ClassFlags`, `0x12`-stamped on every class of the build (`FUN_0003af60` `or`s both compiler bits at
+registration), so a field read one to three bytes wider *before* the flags loses the stamp: on the 25 short rows the
+stamp holds on **25 of 25** and the `FriendlyName` is the class's export index on **25 of 25**, which refutes
+`Children`, `FriendlyName` and the script as the wider value and puts the residue after `+0x4ac`.
+(2) `tools/state-mask-readers.py` decodes every operand at `+0x80`..`+0x97` in the image: 5,006 sites, 50 functions
+naming all four mask dwords, exactly one combining them -- `FUN_00048e90` computes
+`(Old->ProbeMask | New->ProbeMask) & New->IgnoreMask` as two dword halves and stores the pair at `+0x20`/`+0x24` --
+and **no dword or qword immediate test of either mask anywhere**, so no reader names a bit and the index space stays
+the compiler's. **What would settle a bit now** is the population instrument: for each of the 58 positions, the
+classes where a child's mask sets a bit its parent's does not, against those classes' own `Function` declarations in
+that ancestor chain -- the bit is named if one declaration kind separates the population. **What would settle the
+residue** is the array writer's own head: `0x3d160` reserves `count*4` through archive slot `+0x14` (`0x3d177`) and
+writes elements through `+0x1c`, where the anchor reads a one-byte compact count, so the head has to be re-derived
+from that writer rather than from the group walk. Numbers: `inventory/state_mask_readers.csv`,
+`inventory/class_record_front_fields.csv` (`flags_stamp`), `docs/NATIVE_VM.md` *The residue is not in a
+variable-width value, and not before the flags* and *The code combines the two masks and names no bit*.
 
 ## U18. What a `delegate` property's default value is — closed: it is `{object, name}`, and three of the 42 were a locator offset
 
