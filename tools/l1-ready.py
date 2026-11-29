@@ -96,12 +96,12 @@ def read_rows(path):
         return list(csv.DictReader(fh))
 
 
-def render(rows, summary, table_rows, join_rows):
+def render(rows, summary, table_rows, join_rows, recovered=()):
     """The page's block, from the committed artifacts only — no corpus, no dump, no writes."""
     fmt = lambda n: "{:,}".format(n)
     lines = []
     if summary["refused"] == 0:
-        lines.append("**Every body whose source text exists is modelled, and every modelled body is the package's own "
+        lines.append("**Every walked body is modelled, and every modelled body is the package's own "
                      "bytes: "
                      "{m} of {m}** (`inventory/uscript_emit.csv`; the `emit_differ.csv` census reads 0 differing and the "
                      "residue from the same run is empty). **{c} classes carry a body and all {c} are fully covered**, so "
@@ -136,6 +136,17 @@ def render(rows, summary, table_rows, join_rows):
                      "does carry." %
                      (", ".join("`%s.%s`" % (r.get("class", "?"), r.get("function", "?")) for r in join_rows),
                       "; ".join(sorted({(r.get("cause") or "").strip() for r in join_rows})) or "no cause row"))
+    if recovered:
+        lines.append("")
+        lines.append("**%s bod%s in this walk %s compiled from a declaration recovered from the body's own bytes**, not "
+                     "from the class text (%s; `decl=recovered` in `inventory/uscript_emit.csv`). The class's file stops "
+                     "before the function, so the reading comes from its bytecode and the evidence is the emitter's own "
+                     "output: the emitted bytes equal the shipped ones. The recovery is an **input** "
+                     "(`symbols/recovered_decls.csv`), keyed by class and function, so a plain run reproduces the "
+                     "artifact and a wrong declaration shows up as a differing body rather than as a silent skip."
+                     % ("{:,}".format(len(recovered)), "" if len(recovered) == 1 else "ies",
+                        "is" if len(recovered) == 1 else "are",
+                        ", ".join("`%s`" % r for r in sorted(recovered))))
     return "\n".join(lines)
 
 
@@ -156,7 +167,12 @@ def block_from_artifacts(inventory):
     table_rows = read_rows(os.path.join(inventory, "classes.csv"))
     join_path = os.path.join(inventory, "uscript_emit_join.csv")
     join_rows = [r for r in read_rows(join_path) if (r.get("class") or "") and r.get("function")]
-    return render(rows, summary, table_rows, join_rows)
+    # ...and the bodies compiled from a declaration the class text does not carry: the emitter marks them in its own
+    # artifact, so the page reads the provenance from there rather than from the recovery input.
+    recovered = ["%s.%s" % (r.get("class") or "", r.get("function") or "")
+                 for r in read_rows(os.path.join(inventory, "uscript_emit.csv"))
+                 if (r.get("decl") or "") == "recovered"]
+    return render(rows, summary, table_rows, join_rows, recovered)
 
 
 def splice(text, block, markers=MARKERS):
