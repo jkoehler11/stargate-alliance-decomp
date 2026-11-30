@@ -1004,5 +1004,30 @@ payloads and the other 97 class texts in the package are the shipped bytes.
 **What it does not prove.** Nothing here boots: the edited package is the same disc experiment named above, now
 carrying an edited *text* as well as an edited body. It says nothing about a text edit that adds or removes a
 declaration — the pair rule refuses a candidate list whose shape changes rather than guessing — and nothing about
-`defaultproperties`, which is not in `ScriptText` at all and is still the 495-class gap on `docs/COMPILE.md`.
+`defaultproperties`, which is not in `ScriptText` at all -- that is `tools/uscript-defaults.py`'s measurement, and it now compiles **1,953 of 1,986** located blocks (the section below, `docs/COMPILE.md`).
 
+## The defaults half stops being a class-wide gap (measured 2026-11-30)
+
+The compile loop's last payload was the one a class carries in `defaultproperties`, and its writer refused 451 of
+the 1,986 located blocks by *element grammar*. Read as grammars rather than counted, those 451 were three shapes and
+one wrong length prefix, and `tools/uscript-defaults.py` now compiles **1,953 of 1,986** blocks from the rendered
+text (was 1,519), with **2 differ** and **26 refused**:
+
+| shape | properties | rule |
+|---|---:|---|
+| `array<SomeClass>` | 300 | one **object-reference index** per element, through the export whose outer is the class |
+| `array<SomeStruct>` | 23 | `[count][one tagged block per element]`, each element ending at its own `None` |
+| a struct value | 146 (+106 fixed arrays) | a tagged block whose field tag types come from `inventory/struct_members.csv` |
+| `None` | 21 | reference index 0 |
+
+**The `FString` prefix is a compact index**, not the `0x8000`-flagged form a UE1 reader expects: all 22 prefixes that
+reach the second form read as `size - 2`, so every text of 63..127 characters had been decoding with a stray first
+character and re-encoding one byte long. Fixing the reader (`tools/prop-stream.py`) and the writer together took the
+differing blocks from 13 to 2, and moved no other committed artifact.
+
+**What this changes on this page.** Nothing about a boot: no package carrying a compiled default has been played,
+and the payload-size rule measured above is untouched — an edited default still has to fit its block or the package
+refuses it. It changes what a *compile loop* can hand the runtime: an edited default in 1,953 of 1,986 blocks now
+produces the bytes the package carries, so the disc experiment below can carry one. The residue is the delegate
+default (its value is two compact indices and its text is the renderer's byte echo, not a function name), one float
+whose printed text does not round-trip, and one duplicate name index — `docs/COMPILE.md` names all three.

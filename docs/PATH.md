@@ -18,7 +18,7 @@ game in xemu. The compiler is this project's own front end now (`tools/uscript-e
 | defaults: the bytes the class carries | 1,197 a block the renderer writes + 869 with nothing to set + 246 measured empty (no defaults buffer in the payload); **7 contradicted** | same |
 | a compiler for these 130/4 packages | **the front end here**: `tools/uscript-emit.py` compiles 11,687 of 11,687 walked bodies to the shipped bytes | `docs/COMPILER_FRONTEND.md`, `inventory/uscript_emit.csv` |
 | a package writer that places generated bodies | **built**: every payload from the emitter, size dword recomputed, tables re-laid, and every class's `ScriptText` written from the tree — 18 of 18 packages are the shipped file | `docs/COMPILE.md`, `inventory/package_emit.csv` |
-| a UE2 `ucc` (for a *new* construct or a defaults serialisation) | **a stock one runs and cannot read the build**: UE2 Runtime 2226 under Wine emits 126/0 and stops in `SerializeExpr` | `docs/COMPILER.md` |
+| a UE2 `ucc` (for a *new* construct) | **a stock one runs and cannot read the build**: UE2 Runtime 2226 under Wine emits 126/0 and stops in `SerializeExpr` | `docs/COMPILER.md` |
 | package integrity check (`Packages.md5`) | **reproduced** (168 of 168 records, `tools/package-check-quick.py`; the file itself byte-identical from its records), and the loader never opens it on a play path | `docs/PACKAGE_CHECK.md` |
 | a boot harness | **works**: the title boots in xemu and executes game code | `docs/XEMU.md` |
 | mission-load automation | **measured**: `tools/xemu/drive.py` + `vpad.py` press the pad and load the list's maps — 71 of 73 entries load | `inventory/map_loads.csv`, PLAN 7.2 |
@@ -26,9 +26,10 @@ game in xemu. The compiler is this project's own front end now (`tools/uscript-e
 **Estimate: the compiler is no longer the unknown.** The front end compiles every body the corpus walks, and a whole
 package written from its output is the shipped file (`docs/COMPILE.md`), so the remaining work on Goal A is
 mechanical and enumerated: the seven classes whose only located defaults parse contradicts its own declaration, the
-classes the emitter has never been asked to compile a *new* construct for, and the boot-and-diff loop. What no tool
-here can do yet is the *binary* serialisation of an edited `defaultproperties` block — that is the gap a `ucc`
-would close, and `docs/CLASS_DEFAULTS.md` is the alternative route.
+classes the emitter has never been asked to compile a *new* construct for, and the boot-and-diff loop. The *binary*
+serialisation of an edited `defaultproperties` block is written too — `tools/uscript-defaults.py` compiles
+**1,953 of 1,986** located blocks to the shipped stream — so what a `ucc` would still own is a *new* construct and a
+delegate default's function name, not the defaults encoding; `docs/CLASS_DEFAULTS.md` is the alternative route.
 
 Confidence: moderate on the remaining work, high on the compile-and-repack path, because it is measured rather than
 estimated. The critical path is no longer "acquire `ucc`".
@@ -76,8 +77,8 @@ time is not.
 ## What is not being claimed
 
 * That the shipped source compiles as a *class*: `L1` in `docs/STATUS.md` is `--`, because no compiler has run a
-  class end to end — the **bodies** compile (`inventory/uscript_emit.csv`) and the defaults a class carries are
-  accounted for on 2,312 of 2,319, but the binary serialisation of an edited block is not written by anything here.
+  class end to end — the **bodies** compile (`inventory/uscript_emit.csv`), the defaults a class carries are
+  accounted for on 2,312 of 2,319, and their binary streams compile on 1,953 of 1,986 located blocks.
 * That a hybrid build would *behave* identically: bytecode equality is unmeasured and needs the 3.7 comparator.
 * Any date. The only defensible statement is the shape: Goal A is bounded by one acquisition, Goal B is bounded by
   a change of method.
