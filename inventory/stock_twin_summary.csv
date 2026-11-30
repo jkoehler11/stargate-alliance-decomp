@@ -1,0 +1,19 @@
+metric,value,detail
+classes_fork,2319,inventory/classes.csv
+group_stock-package,833,
+group_stock-package_twin,627,
+group_stock-package_twin_own,624,
+group_stock-package_twin_elsewhere,3,
+group_stock-package_no_twin,206,
+group_fork-package,1486,
+group_fork-package_twin,47,
+group_fork-package_twin_own,0,
+group_fork-package_twin_elsewhere,47,
+group_fork-package_no_twin,1439,
+twin_in_own_package,624,a stock package of the same name declares the class
+twin_in_another_package,50,only a stock package of a different name declares it
+no_twin_anywhere,1645,
+stock_packages_read,86,
+census_3374_packages,35,3374 tree
+census_3339_packages,40,3339 tree
+census_126_packages,11,126 tree

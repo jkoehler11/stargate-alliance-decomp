@@ -21457,3 +21457,47 @@ fires on every channel, and the port's replacement code are not measured. This i
 port.
 
 Files: `docs/systems/ANIMATION.md`, `docs/EXTERNAL_REDIAL.md`, `PLAN.md`.
+
+### Execution notes (2026-11-29, the drift rows attributed: 47 on the UT2004 line, 7 on the 126 line, 70 on none)
+
+**What was built.** `tools/stock-decl-lineage.py` asks, for every class the 4.8x diff table does not call `same`
+(298 rows: 39 fork, 125 drift, 134 no-stock), which stock line's declaration set -- the same `(kind, name)` read
+as the front end, `super` included -- equals the fork's, and writes `inventory/stock_decl_lineage.csv` plus the
+**3,096** declarations that decide it (`inventory/stock_decl_lineage_names.csv`, presence in the fork and in
+3374/3339/126). `tools/stock-twin-scan.py` reads every class export of all **81** stock packages in the three
+trees and joins the fork's 2,319 class names to them case-folded (`inventory/stock_twin_scan.csv`), so a class
+that changed package (`GUI` -> `XInterface`, `StargateGame` -> `UnrealGame`) is visible. Both `--check` modes
+reconcile the committed artifacts without the dump or a write; `make ci`'s tool-check-contract picks both up.
+
+**What it found.** The 125 `drift` rows are not one bucket: **47 equal both UT2004 builds** (the two stock lines
+disagree with each other and the fork is on UT2004's side, so the row is not an edit), **7 equal only the 126
+runtime** (`Engine.ObjectPool`, `Engine.VolumeTimer`, five `GamePlay` actions), **1 is their union**
+(`UnrealEd.SkelPrefsEditProps`) and **70 equal no line**. The 70 carry **857** declarations no stock line has,
+concentrated in `Engine.Pawn` 136, `Engine.PlayerController` 120, `Engine.Actor` 83, `Engine.Weapon` 63; the
+additions read as a build newer than UT2004's (`Core.Object`'s log-filter natives, `Engine.Actor`'s `MSGT_*`
+constants, `Editor.EditorEngine`'s `UseOldInterface`/`UseClassicMoveActors`). All 39 `fork` rows land in `none`,
+which is the control.
+
+The twin scan puts **624** fork classes in a same-named stock package, **50** only in a differently named one and
+**1,645** in none: **38 `StargateGame`** -> `UnrealGame` 32 (`UnrealPawn`, `TeamAI`, `DeathMatch`, `CTFGame`, ...)
+plus `XInterface` 3, `XWeapons` 2, `XEffects` 1; **7 `StargateContent`** -> `XWeapons` 4, `GamePlay`, `XPickups`,
+`UnrealGame`; **3 `GUI`** -> `XInterface`; **2 `StargateMenus`** -> `RTInterface`. So the eleven packages have
+**1,513** classes in no stock package of any name, not the 1,563 the page carried, and the 132-vs-134 no-stock
+difference is `GamePlay.ACTION_ChangeTeam` / `GamePlay.counter`, whose stock class export has no parseable text.
+
+**What it settles.** The fork's declaration surface against stock is now attributable in both directions: which
+stock line each differing class follows, and which classes are relocated copies of stock classes rather than
+fork-new ones. The page's "unresolved 125" becomes 47 + 7 + 1 + 70 with each set named.
+
+**Next.** Diff the 50 relocated classes against the stock class they share a name with (declaration level), which
+is what would turn `StargateGame.UnrealPawn` from a name into a copy or a fork class that reuses the name; and
+date the 70 no-line rows' 857 declarations if a newer UE2.5 tree than 3374 can be obtained.
+
+- [x] 4.8x **drift rows attributed to a stock line** -- 47 / 7 / 1 / 70, with 3,096 deciding declarations.
+- [x] 4.8x **no-twin set scanned across every stock package** -- 1,513 of the eleven, 50 relocated names.
+- [~] 4.8x **relocated stock classes** -- 50 named, not yet diffed declaration by declaration.
+- [ ] 2.5x **tuning inheritance** and 7.4x **regression matrix** as before.
+
+Files: `tools/stock-decl-lineage.py`, `tools/stock-twin-scan.py`, `inventory/stock_decl_lineage*.csv`,
+`inventory/stock_twin_*.csv`, `Makefile`, `docs/systems/FORK_SURFACE.md`, `docs/ARTIFACTS.md`,
+`inventory/artifact_hashes.csv`, `PLAN.md`. No game data, no package, no generated package artifact.
