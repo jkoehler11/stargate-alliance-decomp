@@ -5,14 +5,21 @@
 # the shipped ones; `tools/uscript-package.py` writes a whole package from that output. The default run keeps
 # those two out because the emit is ~8 minutes over the corpus, so `--emit` is what turns stage 5 and 6 on — and
 # on shipped source the packages it writes are the shipped files, which is the check that makes the rest mean
-# something. Stage 6 fails when a package differs (`uscript-package.py` exits 1 on any non-identical or refused
-# file), so "PASS repack" is the identity, not just "the tool ran". Every stage prints the command that would run it.
+# something. Stage 6 itself fails only on a *refusal* (a body it cannot type, a table it cannot re-lay); the
+# identity of the tree is the manifest's gate at the end, so "PASS repack" alone is not "18 of 18 identical".
+#
+# A compile loop starts with an edit. `--edit PACKAGE/CLASS=FILE` replaces one class's `.uc` in the source tree
+# before stage 4 merges the defaults, and every package named this way becomes an **expected diff**: stage 6
+# writes it, package-check and the manifest report it as the edit rather than failing the build, and every other
+# package still has to be the source's own file. Without `--edit` the three gates stay strict.
 #
 #   tools/build.sh --dry-run                      # everything that needs no compiler
 #   SG1_DUMP=~/sg1/dump tools/build.sh            # + the dump-side stages (target `full`)
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid   # the packages a hybrid build carries, with a manifest
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit   # the same, from emitted payloads (stages 5-6)
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target full --emit     # the same tree, no place-by-copy stage
+#   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit \
+#       --edit StargateMenus/MainMenu=$WORK/MainMenu.uc         # an edited class, the rest of the tree unchanged
 #
 # Two targets (PLAN 6.4): `hybrid` is our scripts + the original assets, `full` is our scripts + re-extracted
 # assets. Both run the same compile/repack/describe stages; `hybrid` also places the shipped payloads when the
@@ -31,10 +38,19 @@ dry=0
 
 target=full
 emit=0
+edits=""
+edited=""
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --dry-run) dry=1 ;;
         --emit) emit=1 ;;
+        --edit)
+            shift
+            case "${1:-}" in
+                *=*) edits="$edits $1" ;;
+                *) echo "--edit takes PACKAGE/CLASS=FILE"; exit 2 ;;
+            esac
+            ;;
         --target)
             shift
             case "${1:-}" in
@@ -48,6 +64,11 @@ while [ "$#" -gt 0 ]; do
     esac
     shift
 done
+
+if [ -n "$edits" ] && [ "$emit" != 1 ]; then
+    echo "--edit needs --emit: without a compiler stage the edited tree is never written"
+    exit 2
+fi
 
 say() { printf '%s\n' "$*" | tee -a "$summary"; }
 
@@ -74,6 +95,9 @@ skip() { say "SKIP  $1  ($2)"; }
 # same way -- a `full` build used to skip this half entirely and hand back a tree with no manifest at all.
 describe_tree() {  # describe_tree SYSTEM-DIR
     dtsystem=$1
+    # Every edited package is a *named* difference: the two gates that hash a tree against the cook's records
+    # answer "this one is the edit" for it and stay strict for the other seventeen.
+    expect_flags=$(for p in $edited; do printf -- '--expect-diff %s ' "$p"; done)
     if [ -d "$out/workdir/System" ]; then
         stage write-check-data python3 tools/package-check-emit.py --tree "$out/workdir/System" \
             --out "$out/workdir/System/Packages.md5" \
@@ -85,12 +109,12 @@ describe_tree() {  # describe_tree SYSTEM-DIR
         # Every record whose package is in this tree must still hash to its stored digest, so a rebuild that
         # moves a name table or an export offset fails here instead of at the title screen.
         stage package-check python3 tools/package-check-quick.py "$out/workdir/System" \
-            --records "$dtsystem/Packages.md5" -o "$out"
+            --records "$dtsystem/Packages.md5" $expect_flags -o "$out"
     else
         skip package-check "needs a repacked tree and the cook's Packages.md5 to check it against"
     fi
     if [ -d "$out/workdir/System" ]; then
-        stage manifest python3 tools/build-manifest.py "$out/workdir/System" "$dtsystem" -o "$out"
+        stage manifest python3 tools/build-manifest.py "$out/workdir/System" "$dtsystem" $expect_flags -o "$out"
     else
         skip manifest "no repacked tree to describe"
     fi
@@ -131,6 +155,21 @@ fi
 #    block, so stage 6 writes the text from the unmerged copy (`--text-dir`).
 if [ -d "$system" ]; then
     stage source-tree python3 tools/pkg-script-text.py "$system" --tree --write "$out/text-tree"
+    # A compile loop's input is an edit. It lands in the *pre-merge* tree, so stage 4's copy carries it into the
+    # tree the compiler reads and `--text-dir` still writes the ScriptText payload from the same edited text.
+    for spec in $edits; do
+        dest=${spec%%=*}; src=${spec#*=}
+        pkg=${dest%%/*}; cls=${dest#*/}
+        target="$out/text-tree/$pkg/$cls.uc"
+        if [ ! -f "$target" ]; then
+            say "FAIL  edit: no $dest in the source tree"
+            fail=1
+            continue
+        fi
+        cp "$src" "$target" || fail=1
+        edited="$edited $pkg"
+        say "EDIT  $dest  <- $src  (expected to differ: $pkg.u)"
+    done
     cp -a "$out/text-tree" "$out/source-tree"
     stage merge-defaults python3 tools/defaults-emit.py "$system" --merge "$out/source-tree"
     # 4b: the defaults half of the compiler's job, written rather than rendered. Every class's
