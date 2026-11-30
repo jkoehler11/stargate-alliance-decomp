@@ -1,0 +1,9 @@
+probe,side,package,type,fixed,kind
+BeamEmitter.BeamEndPoints.ActorTag,fork,Engine,name,no,NameProperty
+BeamEmitter.BeamEndPoints.ActorTag,3374,Engine,name,no,NameProperty
+BeamEmitter.BeamEndPoints.ActorTag,3339,Engine,name,no,NameProperty
+BeamEmitter.BeamEndPoints.ActorTag,126,Engine,name,no,NameProperty
+ParticleEmitter.Opacity,fork,Engine,float,no,FloatProperty
+ParticleEmitter.Opacity,3374,Engine,float,no,FloatProperty
+ParticleEmitter.Opacity,3339,Engine,float,no,FloatProperty
+ParticleEmitter.Opacity,126,Engine,,,absent

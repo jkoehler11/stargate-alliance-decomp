@@ -1,0 +1,35 @@
+package,class,scope,owner,property,type_ours,type_stock,fixed_ours,fixed_stock,kind_ours,kind_stock,change,stock_package
+Editor,EditorEngine,var,,ConstraintsVtbl,int,pointer,no,no,IntProperty,PointerProperty,IntProperty->PointerProperty,3374
+Engine,Actor,var,,ActorRenderData,actorrenderdataptr,pointer<factorrenderdataptr>,no,no,ObjectProperty,PointerProperty,ObjectProperty->PointerProperty,3374
+Engine,Actor,var,,LightRenderData,lightrenderdataptr,pointer<flightrenderdataptr>,no,no,ObjectProperty,PointerProperty,ObjectProperty->PointerProperty,3374
+Engine,Actor,var,,OctreeNodes,array<pointer>,array<pointer<class foctreenode*>>,no,no,ArrayProperty,ArrayProperty,pointer-target,3374
+Engine,Actor,var,,Projectors,array<projectorrenderinfoptr>,array<pointer<fprojectorrenderinfo*>>,no,no,ArrayProperty,ArrayProperty,pointer-target,3374
+Engine,Actor,var,,StaticMeshProjectors,array<staticmeshprojectorrenderinfoptr>,array<pointer<fstaticmeshprojectorrenderinfoptr >>,no,no,ArrayProperty,ArrayProperty,pointer-target,3374
+Engine,AnimNotify_Sound,var,,Volume,range,float,no,no,StructProperty,FloatProperty,StructProperty->FloatProperty,3374
+Engine,CacheManager,var,,FileManager,pointer,pointer<class fcachefilemanager*>,no,no,PointerProperty,PointerProperty,pointer-target,3374
+Engine,CacheManager,var,,Tracker,pointer,pointer<class fcachetracker*>,no,no,PointerProperty,PointerProperty,pointer-target,3374
+Engine,Canvas,var,,pCanvasUtil,pointer,pointer<fcanvasutil*>,no,no,PointerProperty,PointerProperty,pointer-target,3374
+Engine,Cubemap,var,,CubemapRenderInterface,int,pointer<fstaticcubemap*>,no,no,IntProperty,PointerProperty,IntProperty->PointerProperty,3374
+Engine,FileLog,var,,LogAr,pointer,pointer<farchive*>,no,no,PointerProperty,PointerProperty,pointer-target,3374
+Engine,KConstraint,var,,KConstraintData,int,pointer,no,no,IntProperty,PointerProperty,IntProperty->PointerProperty,3374
+Engine,LiftCenter,var,,RecommendedTrigger,actor,trigger,no,no,ObjectProperty,ObjectProperty,object-class,3374
+Engine,ParticleEmitter,var,,Texture,material,texture,no,no,ObjectProperty,ObjectProperty,object-class,3374
+Engine,ParticleMaterial,struct,ParticleProjectorInfo,BitmapMaterial,material,bitmapmaterial,no,no,ObjectProperty,ObjectProperty,object-class,3374
+Engine,ParticleMaterial,var,,BitmapMaterial,material,bitmapmaterial,no,no,ObjectProperty,ObjectProperty,object-class,3374
+Engine,Projectile,var,,ImpactSound,sound,sound,yes,no,FixedArrayProperty,ObjectProperty,FixedArrayProperty->ObjectProperty,3374
+Engine,Projectile,var,,SpawnSound,sound,sound,yes,no,FixedArrayProperty,ObjectProperty,FixedArrayProperty->ObjectProperty,3374
+Engine,Projector,var,,RenderInfo,projectorrenderinfoptr,pointer<fprojectorrenderinfo*>,no,no,ObjectProperty,PointerProperty,ObjectProperty->PointerProperty,3374
+Engine,ScriptedTexture,var,,RenderTarget,pointer,pointer<class frendertarget*>,no,no,PointerProperty,PointerProperty,pointer-target,3374
+Engine,ShadowBitmapMaterial,var,,TextureInterfaces,pointer,pointer<class fauxrendertarget*>,yes,yes,FixedArrayProperty,FixedArrayProperty,pointer-target,3374
+Engine,Sound,var,,Data,byte,sounddata,yes,no,FixedArrayProperty,ObjectProperty,FixedArrayProperty->ObjectProperty,3374
+Engine,Vehicle,var,,VehicleIcon,material,svehicleicon,no,no,ObjectProperty,ObjectProperty,object-class,3374
+Engine,WeaponAttachment,var,,FiringMode,name,byte,no,no,NameProperty,ByteProperty,NameProperty->ByteProperty,3374
+Fire,IceTexture,var,,LocalSource,int,pointer,no,no,IntProperty,PointerProperty,IntProperty->PointerProperty,3374
+Fire,WaterTexture,var,,SourceFields,int,pointer,no,no,IntProperty,PointerProperty,IntProperty->PointerProperty,3374
+Fire,WetTexture,var,,LocalSourceBitmap,int,pointer,no,no,IntProperty,PointerProperty,IntProperty->PointerProperty,3374
+IpDrv,InternetLink,var,,PrivateResolveInfo,pointer,pointer<fresolveinfo*>,no,no,PointerProperty,PointerProperty,pointer-target,3374
+IpDrv,InternetLink,var,,RemoteSocket,pointer,pointer<socket>,no,no,PointerProperty,PointerProperty,pointer-target,3374
+IpDrv,InternetLink,var,,Socket,pointer,pointer<socket>,no,no,PointerProperty,PointerProperty,pointer-target,3374
+IpDrv,MasterServerClient,var,,MSLinkPtr,pointer,pointer<class fmasterserverclientlink*>,no,no,PointerProperty,PointerProperty,pointer-target,3374
+IpDrv,MasterServerLink,var,,LinkPtr,pointer,pointer<class finternetlink*>,no,no,PointerProperty,PointerProperty,pointer-target,3374
+UnrealEd,NotifyProperties,var,,WBrowserAnimationPtr,int,pointer,no,no,IntProperty,PointerProperty,IntProperty->PointerProperty,3374
