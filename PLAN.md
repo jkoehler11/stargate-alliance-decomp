@@ -173,13 +173,23 @@ Ship four artifacts, each with a machine-checkable pass criterion:
       *matches leak*, *drifted (build is 6 months older)*, *absent in leak (cut/added content)*.
 - [~] 3.4 Triage bucket 3 — this is the cut-content list. Write `docs/CUT_CONTENT.md` (classes, missions,
       weapons, features present in Dec-2005 build but gone by Jun-2006).
-      **The class-reach half is now measured from eight signals** (`docs/CUT_CONTENT.md`,
-      `inventory/class_reach.csv`): 743 of 2,319 classes are reached by content, 546 more are named by the script,
-      and 1,030 are invisible to all eight. The defaults channel (a `class'X'` value in a reached class's
-      `defaultproperties`, `inventory/defaults_refs.csv`) was the mechanism the page called unmeasurable and it
-      accounts for 190 of the reached classes and 144 of the formerly invisible ones; the 174 residue classes named
-      only by an unreached carrier are the measured frontier. What is open is the residue itself: 1,030 classes
-      with no content, no script name and no reachable carrier.
+      **The class-reach half is now measured from ten stores** (`docs/CUT_CONTENT.md`,
+      `inventory/class_reach.csv`): 745 of 2,319 classes are reached by content, 694 more are named by the script,
+      the shipped tuning INI, the image or a map's import table, and **880 (37.9%)** are invisible to all ten.
+      The defaults channel (a `class'X'` value in a reached class's `defaultproperties`,
+      `inventory/defaults_refs.csv`) was the mechanism the page called unmeasurable and it accounts for 190 of the
+      reached classes and 144 of the formerly invisible ones; the residue classes named only by an unreached
+      carrier are the measured frontier.
+      **The two stores the page named as uncensused are measured and neither closes it (2026-11-29).** The image
+      names 371 classes by their own C++ type (`inventory/class_native_roster.csv`, `tools/class-native-roster.py`):
+      102 of them were residue, 81 state native exec thunks, 0 match only with the wrong prefix, and 121 of the
+      project's 492 named class tables name a class this pool does not carry — so the roster is a lower bound and
+      implementation evidence, not instantiation. The maps name 110 classes their own exports never instantiate
+      (`inventory/map_class_refs.csv`, `tools/map-class-refs.py`; 6,932 rows over 73 maps, 664 named-only rows, 18
+      of the 110 residue). The two labels (`native-compiled` 152, `map-named` 19) move the residue 1,000 → 880 and
+      the frontier 173 → 167 and leave "reached by content" at 745, which is the honest split: naming and
+      implementation are not instantiation. What is open is the 167-class frontier, whose carriers need
+      *instantiation* evidence — a boot that observes a carrier, not another file that names one.
 - [~] 3.5 Fix decompiler gaps in priority order: `defaultproperties` reconstruction, struct/enum recovery,
       `native()`/`replication` blocks, state code + labels, latent function calls, operator precedence.
       File UELib issues/patches upstream where the gap is generic.
