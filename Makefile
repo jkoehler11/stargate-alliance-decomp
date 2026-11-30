@@ -72,7 +72,7 @@ help:
 	@echo "  uscript-decls  stage 2a: declarations scored against inventory/classes.csv (needs the tree)"
 	@echo "  uscript-signatures  stage 2b: signatures against the package function records (needs the tree)"
 	@echo "  uscript-calls  stage 2c: recorded call sites found in the source (needs the tree)"
-	@echo "  package-emit   6.1 stage 5-6: every payload written from the emitter, the package re-laid (needs the dump)"
+	@echo "  package-emit   6.1 stage 5-6: every body and every class text written, the package re-laid (needs the dump)"
 	@echo "  receiver-join  the emitter residue joined to the corpus declarations (needs the dump, ~7 min)"
 	@echo "  delegate-value-census  every located defaults block's delegate slots and tag types (needs the dump)"
 	@echo "  status        regenerate the progress table in README.md and docs/STATUS.md"
@@ -1741,15 +1741,16 @@ uscript-calls: uscript-tree
 	@$(PYTHON) tools/uscript-calls.py --tree "$(WORK)/scripts-dedup" --calls inventory/script_calls.csv -o inventory
 	@echo "wrote inventory/uscript_calls.csv"
 
-# 6.1's stage 5-6 join: every Function payload in a package written from the emitter's own bytes. `EMIT` is an
-# `uscript-emit.py -o` directory; when it is not there the target makes one from the deduped tree (the ~8-minute
-# walk over the corpus). On shipped source the result is the shipped file, which is what the artifact's `identical`
-# column records (`--refresh-pairs` also re-derives the class-text pair and counts where it disagrees: 11,668/19).
+# 6.1's stage 5-6 join: every Function payload in a package written from the emitter's own bytes, and every
+# `ScriptText` payload from the same (unmerged) source tree. `EMIT` is an `uscript-emit.py -o` directory; when it is
+# not there the target makes one from the deduped tree (the ~8-minute walk over the corpus). On shipped source the
+# result is the shipped file, which is what the artifact's `identical` column records (`--refresh-pairs` also
+# re-derives the class-text pair and counts where it disagrees: 11,668/19).
 EMIT ?= $(WORK)/emit
 package-emit: uscript-tree
 	@test -n "$(SG1_DUMP)" || { echo "set SG1_DUMP to the dump root (…/Stargate_SG-1_-_The_Alliance-2005-12-15), not its System directory"; exit 2; }
 	@test -d "$(EMIT)" || $(PYTHON) tools/uscript-emit.py --tree "$(WORK)/scripts-dedup" --dump "$(SYSTEM_DIR)" -o "$(EMIT)" --residue-out "$(EMIT)/res"
-	@$(PYTHON) tools/uscript-package.py --dump "$(SYSTEM_DIR)" --emit-dir "$(EMIT)" --write "$(WORK)/rebuilt" --csv inventory/package_emit.csv --refresh-pairs
+	@$(PYTHON) tools/uscript-package.py --dump "$(SYSTEM_DIR)" --emit-dir "$(EMIT)" --write "$(WORK)/rebuilt" --text-dir "$(WORK)/scripts-dedup" --csv inventory/package_emit.csv --refresh-pairs
 	@$(PYTHON) tools/uscript-package.py --write-doc docs/COMPILE.md
 	@echo "wrote inventory/package_emit.csv and $WORK/rebuilt"
 

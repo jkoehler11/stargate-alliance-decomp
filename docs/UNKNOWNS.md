@@ -7340,6 +7340,20 @@ characters / 2 lines off. So a compile loop that edits a class recomputes the pa
 need to search for it; the search (`candidates`/`pick`) is only how a shipped pair is *identified* among a
 class's same-named declarations.
 
+**2026-11-30, later: the text the pair names is a payload the writer writes, so the text buffer U46 assumed was
+missing exists.** `tools/uscript-package.py --text-dir` writes every class's `ScriptText` from the extracted tree
+(next to the function bodies) and reproduces the shipped payload on **2,319 of 2,319** classes, 18 of 18 packages
+still byte-identical. The tree is the payload text as **UTF-8 of every byte**: 2,278 files are byte-identical and
+41 differ only because a `©` (0xA9) is spelled `C2 A9`; decoding and encoding latin-1 is exact on all 2,319, which
+is the whole of the transform the earlier note called "the extracted `.uc` tree is not the compiler's text
+buffer". An edit now moves the text payload, the body and the pair together — `MainMenu`'s `"Build: "` →
+`"Build: X"` makes the class text one character longer, the function payload 81 → 82, the text payload one byte
+longer (file 285,884 → 285,886), and of the class's two function pairs one is unmoved (the edit is inside that
+body) while the declaration after the edit moves by exactly one character. The pair rule still refuses a class
+whose candidate list changes shape (a text edit that adds or removes a declaration), which is the one edit shape
+not measured here. None of this changes U46's own question — *which side moved* — which is still about the 19
+spans in 17 classes and still needs a second build or a published source tree to settle.
+
 ## U48. 1,030 classes are named by no content, no script and no reachable default — measured, and narrowed to 174
 
 **Answered (2026-11-29): the defaults channel is real, and it is 144 classes of the residue.** `CUT_CONTENT.md`

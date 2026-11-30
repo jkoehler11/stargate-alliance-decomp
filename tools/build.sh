@@ -87,9 +87,13 @@ else
 fi
 
 # 3. The source tree the compiler would consume: one .uc per class, plus the defaults the packages carry.
+#    The tree is written once and copied before the merge, because the two consumers want different things: the
+#    compiler reads the merged tree, and a class's `ScriptText` payload does **not** carry its `defaultproperties`
+#    block, so stage 6 writes the text from the unmerged copy (`--text-dir`).
 if [ -d "${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System" ]; then
     stage source-tree python3 tools/pkg-script-text.py \
-        "${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System" --tree --write "$out/source-tree"
+        "${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System" --tree --write "$out/text-tree"
+    cp -a "$out/text-tree" "$out/source-tree"
     stage merge-defaults python3 tools/defaults-emit.py \
         "${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System" --merge "$out/source-tree"
 else
@@ -108,7 +112,7 @@ if [ "$target" = hybrid ]; then
         stage compile python3 tools/uscript-emit.py --tree "$out/source-tree" --dump "$system" \
             -o "$out/emit" --residue-out "$out/emit/res"
         stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" \
-            --write "$out/workdir/System" --csv "$out/package_emit.csv"
+            --write "$out/workdir/System" --text-dir "$out/text-tree" --csv "$out/package_emit.csv"
     else
         stage place-packages python3 tools/pkg-write.py "$system" --rebuild --write "$out/workdir/System"
         skip compile "the shipped payloads are placed as they are; --emit writes every body from the emitter instead"
@@ -150,7 +154,7 @@ if [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
     # 5. Repack: every payload written from the emitter's output, the header's size dword recomputed, the tables
     #    re-laid out. On shipped source the stage's own report must say 18 of 18 identical.
     stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" \
-        --write "$out/workdir/System" --csv "$out/package_emit.csv"
+        --write "$out/workdir/System" --text-dir "$out/text-tree" --csv "$out/package_emit.csv"
 elif [ "$emit" = 1 ]; then
     skip compile "--emit needs the dump and a source tree (stage 3)"
     skip repack "needs stage 5"

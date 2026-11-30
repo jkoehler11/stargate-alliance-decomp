@@ -20,17 +20,17 @@ One directory per run under `build/rebuild/<UTC>/`, one log per stage, `summary.
 |---|---|---|---|
 | 1 | `writer-relay` | every package re-lays through the writer's own placement path and comes back byte-identical (18 of 18) | **proven** |
 | 2 | `rebuild-identity` | each package is assembled from header + tables + payloads and matches the original byte for byte (**100 of 100** — 18 `.u`, 9 `.sgs` checkpoints, 73 `.unr` maps; 100% of bytes accounted for, zero gaps in every file) | **proven** |
-| 3 | `source-tree` | the 2,319 classes' own source is written out as one `.uc` per class | **proven** |
+| 3 | `source-tree` | the 2,319 classes' own source is written out as one `.uc` per class; a copy is kept **before** the defaults merge, because a class's text payload does not carry its `defaultproperties` | **proven** |
 | 4 | `merge-defaults` | each class's `defaultproperties` block is merged into that tree (1,664 of 2,319 classes) | **proven** |
 | 5 | `compile` | a compiler turns that tree into `.u` payloads | **proven with this project's front end** (`--emit`): `tools/uscript-emit.py` compiles the 11,687 bodies it walks to the shipped bytes. No `ucc` reads a 130/4 package, so an external compiler is not in the loop |
-| 6 | `repack` | generated payloads are placed by the writer | **proven** (`--emit`): `tools/uscript-package.py` writes every `Function` payload from that output, recomputes the header dword and re-lays the tables — **18 of 18 packages byte-identical** on the shipped tree, one payload resized when a class compiles at a new length |
+| 6 | `repack` | generated payloads are placed by the writer | **proven** (`--emit`): `tools/uscript-package.py` writes every `Function` payload from that output, recomputes the header dword and re-lays the tables — **18 of 18 packages byte-identical** on the shipped tree, one payload resized when a class compiles at a new length. With `--text-dir` it writes each class's `ScriptText` payload from the pre-merge tree too (**2,319 written, 0 changed** on the shipped tree), so an edited class moves its text and its body together |
 | 7 | `write-check-data` + `package-check` | the build **writes** its own `Packages.md5` from the packages it places, then checks them against the cook's records | **proven on the hybrid target**: **18 records** written for 18 placed packages (17 of them records the cook's file already has, 1 new: `UPreview.u`), read back 18 of 18 (`tools/package-check-emit.py`, byte-identical reproduction of the shipped 20,111-byte file); **17 of 17** placed records still reproduce against the source (`tools/package-check-quick.py`; the quick transform `0x00121cf0` hashes the header dwords plus 8 bytes per name entry, `docs/PACKAGE_CHECK.md`). `UPreview.u` is the one `System/*.u` package with no record; a target with generated payloads is blocked on 5-6 |
 | 8 | `boot` | the rebuilt image boots | **blocked** on 5-7; the harness exists (`tools/xemu/smoke.py`, `docs/XEMU.md`) |
 
 So 6.1 is *built through repack*: the container is a non-risk (stages 1-2), the input tree is complete for two
 thirds of the classes (stages 3-4), and stages 5-6 run through the front end and the writer this project wrote.
-What is still missing is not a stage: it is the 495 classes whose defaults block no rule locates, and a
-`ScriptText` payload regenerated from an edited tree (`docs/COMPILE.md` says both).
+What is still missing is not a stage: it is the 495 classes whose defaults block no rule locates
+(`docs/COMPILE.md` says why).
 
 ## The two targets (PLAN 6.4)
 
@@ -45,9 +45,10 @@ Two things this deliberately does **not** claim:
 
 * **`hybrid` is not a compiled build in the `ucc` sense, and with `--emit` it is not a copy either.** The plain
   hybrid target places the writer's assembly of the original payloads; `--emit` writes every `Function` payload from
-  `tools/uscript-emit.py`'s output first. On the shipped source the two are the same bytes — that is the identity
-  `docs/COMPILE.md` measures — so the manifest cannot tell them apart, and the difference shows up only when a class
-  is edited (one payload changes length, the tables re-lay, and `manifest.csv` stops saying `identical=1`).
+  `tools/uscript-emit.py`'s output and every class's `ScriptText` from the tree first. On the shipped source both are
+  the same bytes — that is the identity `docs/COMPILE.md` measures — so the manifest cannot tell them apart, and the
+  difference shows up only when a class is edited (its body and its text change length, the tables re-lay, and
+  `manifest.csv` stops saying `identical=1`).
 * **no boot matrix yet.** PLAN 6.4 also asks which missions boot in each target. `missions.csv` carries the 18
   campaign rows the build ships (`inventory/campaign_matrix.csv`) so the eventual per-target boot column has
   something to attach to, and the `boot` stage stays SKIP until an HDD image can be built from these packages

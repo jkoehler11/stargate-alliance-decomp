@@ -17,9 +17,16 @@ the class's `ScriptText`, so it moves when the text does. `--refresh-pairs` re-d
 prepends text to a class (the cheap stand-in for an edit) and reports, per function, whether the pair moved by
 exactly the inserted length -- the measurement that says the rule is a position and not a distance.
 
+`--text-dir TREE` writes each class's `ScriptText` payload from the extracted source tree as well, which is the
+last thing a package needs: a compile loop that edits a class changes its *text*, its *body* and its *pairs*, and
+the payload is `<9 zero bytes><compact index length><text><NUL>` (`ue2pkg.text_parts`), so a text of a new length
+is a payload of a new length. The tree is the payload text as **UTF-8 of every byte** (`pkg-script-text.py
+--tree` writes it that way and `uscript-emit.py` reads that convention), so decoding it and encoding latin-1 is
+the inverse -- exact on 2,319 of 2,319 classes, and the writer counts any class whose text it changes.
+
     python3 tools/uscript-package.py --package "$SG1_DUMP/System/StargateMenus.u" --emit-dir "$WORK/emit" -o /tmp/M.u
     python3 tools/uscript-package.py --dump "$SG1_DUMP/System" --emit-dir "$WORK/emit" --write "$WORK/rebuilt" \\
-        --csv /tmp/package_emit.csv
+        --text-dir "$WORK/scripts-dedup" --csv /tmp/package_emit.csv
     python3 tools/uscript-package.py --dump "$SG1_DUMP/System" --write /tmp/paired --refresh-pairs \\
         --shift MainMenu="// padding\\n"
 
@@ -46,7 +53,8 @@ import ue2pkg                                                     # noqa: E402
 
 MARKERS = ("<!-- generated:package-emit -->", "<!-- /generated -->")
 COLUMNS = ["package", "functions", "emitted", "carried", "missing", "pairs_exact", "pairs_differ", "pairs_absent",
-           "resized", "bytes_shipped", "bytes_rebuilt", "identical", "sha256", "note"]
+           "resized", "texts", "texts_changed", "texts_resized", "bytes_shipped", "bytes_rebuilt", "identical",
+           "sha256", "note"]
 
 
 def _module(name, filename):
@@ -144,7 +152,28 @@ def child_text_export(pkg, cls_export):
     return None
 
 
-def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False):
+def tree_texts(text_dir, pname):
+    """{class (lower): text} from the extracted tree's `<Package>/<Class>.uc`, or None if the directory is absent.
+
+    The tree writes the payload text as **UTF-8 of every byte** -- `pkg-script-text.py --tree` decodes the payload
+    as latin-1 and lets Python encode it, and `uscript-emit.py`'s `_string_bytes` reads that same convention. So
+    the file is not the payload's bytes: 41 classes carry a `©` (0xA9) that the file spells `C2 A9`, and 2,278 of
+    2,319 files are byte-identical while all 2,319 decode back to the payload's text. This reader is the inverse
+    transform and nothing else: decode UTF-8, and the writer encodes latin-1.
+    """
+    d = os.path.join(text_dir, pname[:-2])
+    if not os.path.isdir(d):
+        return None
+    out = {}
+    for f in sorted(os.listdir(d)):
+        if not f.endswith(".uc"):
+            continue
+        with open(os.path.join(d, f), "r", encoding="utf-8", newline="") as fh:
+            out[os.path.splitext(f)[0].lower()] = fh.read()
+    return out
+
+
+def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
@@ -166,7 +195,9 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False):
     written, shipped = {}, {}
     shifted = {}
     texts = None
-    if shifts or refresh_pairs:
+    new_texts = None
+    text_written = {}
+    if shifts or refresh_pairs or text_dir:
         texts = class_texts(pkg)
     shifts = shifts or {}
 
@@ -190,6 +221,46 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False):
             continue
         shifted[pkg.name(hit["name"])] = (old, new)
         st["text_payloads"] += 1
+
+    if text_dir:
+        new_texts = tree_texts(text_dir, pname)
+        if new_texts is None:
+            problems.append("no source tree for %s at %s" % (pname, os.path.join(text_dir, pname[:-2])))
+        else:
+            # Every class the package declares must have a file and every file a class: a tree that adds or drops
+            # a class changes the export table, which is a different job than writing a payload.
+            declared = {pkg.name(e["name"]).lower(): e for e in pkg.exports
+                        if kinds.get(e["index"] + 1) == "Class"}
+            for cls_name in sorted(set(declared) - set(new_texts)):
+                problems.append("%s: the tree has no %s.uc" % (pname, pkg.name(declared[cls_name]["name"])))
+            for cls_name in sorted(set(new_texts) - set(declared)):
+                problems.append("%s: the tree's %s.uc names no class in the package" % (pname, cls_name))
+            for cls_name in sorted(set(declared) & set(new_texts)):
+                hit = declared[cls_name]
+                kid = child_text_export(pkg, hit)
+                if kid is None:
+                    problems.append("%s: %s carries no ScriptText" % (pname, pkg.name(hit["name"])))
+                    continue
+                raw = blobs[kid["index"]]
+                try:
+                    old = ue2pkg.text_buffer(raw, "%s.%s" % (pname, cls_name))
+                except ValueError as exc:
+                    problems.append("%s: %s" % (pname, exc))
+                    continue
+                new = new_texts[cls_name]
+                try:
+                    blobs[kid["index"]] = text_payload(raw, new)
+                except (ValueError, UnicodeEncodeError) as exc:
+                    problems.append("%s.%s: %s" % (pname, cls_name, exc))
+                    continue
+                if new != old:
+                    st["texts_changed"] += 1
+                if len(blobs[kid["index"]]) != len(raw):
+                    st["texts_resized"] += 1
+                text_written[kid["index"]] = new
+                st["texts"] += 1
+                if cls_name in {k.lower() for k in shifted}:
+                    problems.append("%s: %s is both shifted and written from the tree" % (pname, cls_name))
 
     for e in pkg.exports:
         idx = e["index"]
@@ -231,9 +302,15 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False):
             continue
         new_payload = bytearray(payload[:start] + body + payload[end:])
         struct.pack_into("<I", new_payload, name_end + 12, want)
-        if texts and (shifted or refresh_pairs):
+        if texts and (shifted or refresh_pairs or new_texts is not None):
             old_text = texts.get(cls, ("", 0))[0]
-            new_text = shifted.get(cls, (old_text, old_text))[1]
+            if new_texts is not None:
+                # The tree's text is the class's source whether or not it changed; `shifted` is the stand-in and
+                # the two never apply to one class (the text-dir block refuses that).
+                new_text = new_texts.get(cls.lower(), old_text)
+            else:
+                new_text = shifted.get(cls, (old_text, old_text))[1]
+            text_moved = new_text != old_text
             w1, w2 = pair_at(payload, name_end)
             cands_old = hr.candidates(old_text, fname) if old_text else []
             if not cands_old:
@@ -247,10 +324,15 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False):
                 else:
                     pos = cands_new[k][1]
                     new_w1, new_w2 = hr.line_of(new_text, pos), pos
-                    if cls in shifted:
+                    if text_moved:
                         st["pairs_shifted"] += 1
-                        if new_w1 - w1 == new_text.count("\n") - old_text.count("\n") \
-                                and new_w2 - w2 == len(new_text) - len(old_text):
+                        delta = (new_w1 - w1, new_w2 - w2)
+                        whole = (new_text.count("\n") - old_text.count("\n"), len(new_text) - len(old_text))
+                        if delta == (0, 0):
+                            # An edit after this declaration leaves its position alone -- most pairs in a class
+                            # whose text changed, since an edit touches one function's body.
+                            st["pairs_unmoved"] += 1
+                        elif delta == whole:
                             st["pairs_moved_exactly"] += 1
                         else:
                             st["pairs_moved_oddly"] += 1
@@ -260,7 +342,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False):
                         # The rule disagrees with the shipped pair on this row (UNKNOWNS U46's residue). The text
                         # did not change, so the shipped pair is the truth and is left alone rather than "fixed".
                         st["pairs_differ"] += 1
-                    if cls in shifted or (new_w1, new_w2) == (w1, w2):
+                    if text_moved or (new_w1, new_w2) == (w1, w2):
                         new_payload = set_pair(new_payload, name_end, new_w1, new_w2)
         blobs[idx] = bytes(new_payload)
         written[idx] = body
@@ -278,24 +360,36 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False):
     st["sha256"] = hashlib.sha256(built).hexdigest()[:16]
     st["written"] = written
     st["shipped"] = shipped
+    st["texts_written"] = text_written
     return built, st
 
 
-def verify(path, written, shipped):
+def verify(path, written, shipped, text_written=None):
     """Re-read the rebuilt file: every written script exact, every other payload the shipped bytes.
 
     The read-back is the writer's own reader, and the two halves are one test each: a script that does not come
     back means the layout put the payload somewhere the table does not name, and a payload that moved means the
-    rebuild changed something it was not asked to change.
+    rebuild changed something it was not asked to change. A `ScriptText` written from the tree is read back the
+    same way, through the payload's own length field.
     """
     back = Package(path)
     back.read_names()
     back.read_imports()
     back.read_exports()
     problems = []
+    text_written = text_written or {}
     for e in back.exports:
         pay = back.data[e["offset"]:e["offset"] + e["size"]]
-        if e["index"] in written:
+        if e["index"] in text_written:
+            try:
+                got = ue2pkg.text_buffer(pay, "export %d" % e["index"])
+            except ValueError as exc:
+                problems.append("export %d does not read back as a TextBuffer (%s)" % (e["index"], exc))
+            else:
+                if got != text_written[e["index"]]:
+                    problems.append("export %d reads back %d characters of text, wrote %d"
+                                    % (e["index"], len(got), len(text_written[e["index"]])))
+        elif e["index"] in written:
             status, script, *_rest = sd.locate(e, back.data)
             if status != "ok":
                 problems.append("export %d does not locate after the rebuild (%s)" % (e["index"], status))
@@ -336,10 +430,11 @@ def run(args):
     if args.write:
         os.makedirs(args.write, exist_ok=True)
     for path in paths:
-        built, st = rebuild_package(path, bodies, conflicts, shifts, args.refresh_pairs)
+        built, st = rebuild_package(path, bodies, conflicts, shifts, args.refresh_pairs, args.text_dir)
         row = {c: "" for c in COLUMNS}
-        for c in ("functions", "emitted", "carried", "missing", "resized", "bytes_shipped", "bytes_rebuilt",
-                  "identical", "sha256", "pairs_exact", "pairs_differ", "pairs_absent"):
+        for c in ("functions", "emitted", "carried", "missing", "resized", "texts", "texts_changed",
+                  "texts_resized", "bytes_shipped", "bytes_rebuilt", "identical", "sha256", "pairs_exact",
+                  "pairs_differ", "pairs_absent"):
             row[c] = st.get(c, 0)
         row["package"] = st.get("package", os.path.basename(path))
         if built is None:
@@ -352,32 +447,36 @@ def run(args):
         target = os.path.join(args.write, os.path.basename(path)) if args.write else args.out
         with open(target, "wb") as fh:
             fh.write(built)
-        problems = verify(target, st.get("written") or {}, st.get("shipped") or {})
+        problems = verify(target, st.get("written") or {}, st.get("shipped") or {}, st.get("texts_written"))
         if problems:
             bad += 1
             row["note"] = "; ".join(problems[:3])[:200]
         rows.append(row)
         if st.get("pairs_shifted"):
             row["note"] = "pairs shifted %d (exact %d)" % (st["pairs_shifted"], st["pairs_moved_exactly"])
-        print("%-18s functions %5d emitted %5d carried %4d resized %4d file %8d -> %8d %s%s"
+        print("%-18s functions %5d emitted %5d carried %4d resized %4d texts %4d file %8d -> %8d %s%s"
               % (os.path.basename(path), st.get("functions", 0), st.get("emitted", 0), st.get("carried", 0),
-                 st.get("resized", 0), st.get("bytes_shipped", 0), st.get("bytes_rebuilt", 0),
+                 st.get("resized", 0), st.get("texts", 0), st.get("bytes_shipped", 0), st.get("bytes_rebuilt", 0),
                  "identical" if st.get("identical") else "differs",
                  ("  pairs %d exact / %d differ / %d absent" % (st.get("pairs_exact", 0), st.get("pairs_differ", 0),
                                                                 st.get("pairs_absent", 0)))
                  if st.get("pairs_exact") or st.get("pairs_differ") else ""))
         if st.get("pairs_shifted"):
-            print("   pairs shifted: %d, moved by exactly the inserted length: %d, otherwise: %d"
-                  % (st.get("pairs_shifted", 0), st.get("pairs_moved_exactly", 0), st.get("pairs_moved_oddly", 0)))
+            print("   pairs shifted: %d (unmoved %d, moved by exactly the text's length %d, otherwise %d)"
+                  % (st.get("pairs_shifted", 0), st.get("pairs_unmoved", 0), st.get("pairs_moved_exactly", 0),
+                     st.get("pairs_moved_oddly", 0)))
+        if st.get("texts_changed"):
+            print("   text payloads: %d written, %d changed, %d resized"
+                  % (st.get("texts", 0), st.get("texts_changed", 0), st.get("texts_resized", 0)))
     if args.csv:
         write_csv(args.csv, rows)
     total = {c: sum(int(r[c] or 0) for r in rows if str(r[c]).isdigit()) for c in
-             ("functions", "emitted", "carried", "missing", "resized", "pairs_exact", "pairs_differ",
-              "pairs_absent")}
+             ("functions", "emitted", "carried", "missing", "resized", "texts", "texts_changed", "texts_resized",
+              "pairs_exact", "pairs_differ", "pairs_absent")}
     print("total: %d package(s), %d Function payload(s), %d written from the emitter, %d carried, "
-          "%d payload(s) changed length; %d identical, %d refused"
-          % (len(rows), total["functions"], total["emitted"], total["carried"], total["resized"],
-             sum(1 for r in rows if str(r["identical"]) == "1"), bad))
+          "%d payload(s) changed length, %d ScriptText payload(s) written (%d changed); %d identical, %d refused"
+          % (len(rows), total["functions"], total["emitted"], total["carried"], total["resized"], total["texts"],
+             total["texts_changed"], sum(1 for r in rows if str(r["identical"]) == "1"), bad))
     return 1 if bad else 0
 
 
@@ -407,18 +506,21 @@ def block(rows):
              % (sum(1 for r in rows if str(r.get("identical")) == "1"), len(rows)),
              "",
              "%s `Function` payloads, **%s written from the emitter's output**, %s carried; the class-text pair the"
-             " writer re-derives agrees with the shipped pair on **%s of %s** rows."
+             " writer re-derives agrees with the shipped pair on **%s of %s** rows. With `--text-dir` it also writes"
+             " **%s `ScriptText` payloads** from the tree, **%s of them changed** and %s resized."
              % (num(total("functions")), num(total("emitted")), num(total("carried")), num(total("pairs_exact")),
-                num(total("pairs_exact") + total("pairs_differ"))),
+                num(total("pairs_exact") + total("pairs_differ")), num(total("texts")), num(total("texts_changed")),
+                num(total("texts_resized"))),
              ""]
     lines.append("| package | functions | from the emitter | carried | pair exact | pair differs "
-                 "| payloads resized | file bytes | identical |")
-    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+                 "| payloads resized | texts written | texts changed | file bytes | identical |")
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for r in sorted(rows, key=lambda r: r["package"]):
-        lines.append("| `%s` | %s | %s | %s | %s | %s | %s | %s | %s |"
+        lines.append("| `%s` | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |"
                      % (r["package"], num(r.get("functions", "")), num(r.get("emitted", "")),
                         num(r.get("carried", "")), num(r.get("pairs_exact", "")), num(r.get("pairs_differ", "")),
-                        num(r.get("resized", "")), num(r.get("bytes_shipped", "")),
+                        num(r.get("resized", "")), num(r.get("texts", "")), num(r.get("texts_changed", "")),
+                        num(r.get("bytes_shipped", "")),
                         "yes" if str(r.get("identical")) == "1" else "**no**"))
     lines.append("")
     return "\n".join(lines)
@@ -518,6 +620,22 @@ def check(_args):
             return 1
         print("ok   uscript-package: two of three payloads resized at once, every payload reads back")
 
+        # The `ScriptText` encoder, dump-free: re-encoding a payload's own text is the payload, and a longer text
+        # moves the length field and the payload by exactly that much. The length counts the trailing NUL.
+        body = "// banner\r\nclass Gate extends Object;\r\n"
+        raw = b"\x00" * 9 + pw.write_index(len(body) + 1) + body.encode("latin1") + b"\x00"
+        if ue2pkg.text_buffer(raw, "synth-text") != body:
+            print("FAIL uscript-package: the fixture's own TextBuffer does not read back")
+            return 1
+        if text_payload(raw, body) != raw:
+            print("FAIL uscript-package: re-encoding a TextBuffer's text changed its bytes")
+            return 1
+        grown = text_payload(raw, body + "// more\r\n")
+        if ue2pkg.text_buffer(grown, "synth-text") != body + "// more\r\n" or len(grown) != len(raw) + 9:
+            print("FAIL uscript-package: a 9-character longer text did not move the payload by 9 bytes")
+            return 1
+        print("ok   uscript-package: the TextBuffer payload re-encodes its own text and grows with it")
+
         rows = [{"package": "Alpha.u", "functions": "3", "emitted": "3", "carried": "0", "resized": "0",
                  "bytes_shipped": "100", "identical": "1"},
                 {"package": "Beta.u", "functions": "4", "emitted": "2", "carried": "2", "resized": "1",
@@ -555,6 +673,9 @@ def main():
     ap.add_argument("--csv", help="write the per-package artifact here")
     ap.add_argument("--refresh-pairs", action="store_true",
                     help="re-derive each Function's (line, character) pair from its class text")
+    ap.add_argument("--text-dir", metavar="TREE",
+                    help="also write each class's ScriptText payload from this extracted tree "
+                         "(`pkg-script-text.py --tree` layout: <Package>/<Class>.uc)")
     ap.add_argument("--shift", action="append", metavar="CLASS=TEXT",
                     help="prepend TEXT to CLASS's ScriptText and move its functions' pairs with it")
     ap.add_argument("--write-doc", metavar="PATH")

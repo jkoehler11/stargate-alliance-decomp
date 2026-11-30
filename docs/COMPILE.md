@@ -75,28 +75,28 @@ are the `Function`s the emitter does not model (scriptless, operator, native stu
 
 **18 of 18 packages regenerated from emitted bodies are the shipped file, byte for byte.**
 
-12,472 `Function` payloads, **11,687 written from the emitter's output**, 785 carried; the class-text pair the writer re-derives agrees with the shipped pair on **11,668 of 11,687** rows.
+12,472 `Function` payloads, **11,687 written from the emitter's output**, 785 carried; the class-text pair the writer re-derives agrees with the shipped pair on **11,668 of 11,687** rows. With `--text-dir` it also writes **2,319 `ScriptText` payloads** from the tree, **0 of them changed** and 0 resized.
 
-| package | functions | from the emitter | carried | pair exact | pair differs | payloads resized | file bytes | identical |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `AmbientCreatures.u` | 97 | 97 | 0 | 97 | 0 | 0 | 73,342 | yes |
-| `Core.u` | 214 | 19 | 195 | 19 | 0 | 0 | 79,165 | yes |
-| `Editor.u` | 37 | 23 | 14 | 23 | 0 | 0 | 457,514 | yes |
-| `Engine.u` | 3,842 | 3,396 | 446 | 3,391 | 5 | 0 | 3,090,635 | yes |
-| `Fire.u` | 0 | 0 | 0 | 0 | 0 | 0 | 15,474 | yes |
-| `GUI.u` | 800 | 719 | 81 | 719 | 0 | 0 | 658,290 | yes |
-| `GamePlay.u` | 382 | 382 | 0 | 381 | 1 | 0 | 334,722 | yes |
-| `IpDrv.u` | 111 | 83 | 28 | 83 | 0 | 0 | 83,120 | yes |
-| `Sharpeffects.u` | 40 | 40 | 0 | 40 | 0 | 0 | 365,841 | yes |
-| `StargateContent.u` | 1,834 | 1,834 | 0 | 1,828 | 6 | 0 | 1,743,988 | yes |
-| `StargateGame.u` | 3,273 | 3,256 | 17 | 3,250 | 6 | 0 | 3,031,678 | yes |
-| `StargateMenus.u` | 334 | 334 | 0 | 333 | 1 | 0 | 285,884 | yes |
-| `StargateVehicles.u` | 549 | 545 | 4 | 545 | 0 | 0 | 498,874 | yes |
-| `Stargateeffects.u` | 58 | 58 | 0 | 58 | 0 | 0 | 131,482 | yes |
-| `UDebugMenu.u` | 157 | 157 | 0 | 157 | 0 | 0 | 402,839 | yes |
-| `UPreview.u` | 13 | 13 | 0 | 13 | 0 | 0 | 734,635 | yes |
-| `UWindow.u` | 731 | 731 | 0 | 731 | 0 | 0 | 652,275 | yes |
-| `UnrealEd.u` | 0 | 0 | 0 | 0 | 0 | 0 | 17,588 | yes |
+| package | functions | from the emitter | carried | pair exact | pair differs | payloads resized | texts written | texts changed | file bytes | identical |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `AmbientCreatures.u` | 97 | 97 | 0 | 97 | 0 | 0 | 18 | 0 | 73,342 | yes |
+| `Core.u` | 214 | 19 | 195 | 19 | 0 | 0 | 7 | 0 | 79,165 | yes |
+| `Editor.u` | 37 | 23 | 14 | 23 | 0 | 0 | 16 | 0 | 457,514 | yes |
+| `Engine.u` | 3,842 | 3,396 | 446 | 3,391 | 5 | 0 | 367 | 0 | 3,090,635 | yes |
+| `Fire.u` | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 15,474 | yes |
+| `GUI.u` | 800 | 719 | 81 | 719 | 0 | 0 | 148 | 0 | 658,290 | yes |
+| `GamePlay.u` | 382 | 382 | 0 | 381 | 1 | 0 | 262 | 0 | 334,722 | yes |
+| `IpDrv.u` | 111 | 83 | 28 | 83 | 0 | 0 | 14 | 0 | 83,120 | yes |
+| `Sharpeffects.u` | 40 | 40 | 0 | 40 | 0 | 0 | 158 | 0 | 365,841 | yes |
+| `StargateContent.u` | 1,834 | 1,834 | 0 | 1,828 | 6 | 0 | 567 | 0 | 1,743,988 | yes |
+| `StargateGame.u` | 3,273 | 3,256 | 17 | 3,250 | 6 | 0 | 306 | 0 | 3,031,678 | yes |
+| `StargateMenus.u` | 334 | 334 | 0 | 333 | 1 | 0 | 98 | 0 | 285,884 | yes |
+| `StargateVehicles.u` | 549 | 545 | 4 | 545 | 0 | 0 | 142 | 0 | 498,874 | yes |
+| `Stargateeffects.u` | 58 | 58 | 0 | 58 | 0 | 0 | 77 | 0 | 131,482 | yes |
+| `UDebugMenu.u` | 157 | 157 | 0 | 157 | 0 | 0 | 38 | 0 | 402,839 | yes |
+| `UPreview.u` | 13 | 13 | 0 | 13 | 0 | 0 | 4 | 0 | 734,635 | yes |
+| `UWindow.u` | 731 | 731 | 0 | 731 | 0 | 0 | 78 | 0 | 652,275 | yes |
+| `UnrealEd.u` | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 17,588 | yes |
 <!-- /generated -->
 
 **The no-op case is the measurement, and it is exact.** On the shipped source tree the emitter's body *is* the
@@ -122,21 +122,40 @@ prepending seven characters and one newline to `PlayerController`'s text moved *
 exactly that many characters and one line**, and the one exception is `DualServerMove` — the row U46 already
 records as 52 characters and 2 lines off. `--shift CLASS=TEXT` is that experiment.
 
-**What this does not prove.** The packages are the shipped files, so this is reproduction at package scale, not a
-behavioural change: no payload here differs from what the disc already carries. It says nothing about a class the
-emitter refuses (there are none in the corpus, and 785 payloads it does not model are carried), about the
-`ScriptText` payload of an edited *source tree* (the writer moves a class's text only through `--shift`, because
-the extracted `.uc` tree is not the compiler's text buffer and its text would have to be re-encoded first), or
-about a boot — the disc that would read these packages is the other stream's instrument, and `docs/L1_READINESS.md`
-carries the boot history.
+**The class's own text is a payload this writer writes too.** A compile loop edits a class's *text*, not only its
+bodies, so `--text-dir TREE` writes every class's `ScriptText` payload from the extracted source tree as well: the
+payload is `<9 zero bytes><compact index length><text><NUL>`, so a text of a new length is a payload of a new length,
+and it is re-laid with the functions. On the shipped tree the result is the shipped payload on **2,319 of 2,319**
+classes, and the eighteen files stay byte-identical while **2,319 text payloads are written and none changes**
+(`make package-emit` runs this way; the `texts written` column above is that count).
+
+**The tree is not the payload's bytes, and that is the one thing to get right.** `pkg-script-text.py --tree` writes
+each text as **UTF-8 of every byte** (the convention `uscript-emit.py`'s `_string_bytes` already reads), so 2,278 of
+the 2,319 files are byte-identical to their payload's text and 41 carry a `©` (0xA9) that the file spells `C2 A9`;
+decoding the file and encoding latin-1 is the inverse and reproduces **2,319 of 2,319**. The writer refuses a tree
+that adds or drops a class rather than writing a partial package, because that changes the export table and is a
+different job.
+
+**An edit moves the text, the body and the pairs together.** One word in `StargateMenus/MainMenu.uc` —
+`"Build: "` → `"Build: X"` — grows the class text 2,094 → 2,095 characters and compiles `InitComponent` to 51 bytes
+against 50, so that package has **two** payloads resized (the function 81 → 82 and the text 2,094 → 2,095), the file
+goes 285,884 → 285,886, the export table is re-laid, and the class's two function pairs are recomputed:
+`InitComponent`'s is **unmoved** (the edit is inside its body, so its first statement does not move) and the
+declaration after it moves by exactly the one character. Every other class in the package is the shipped bytes.
+
+**What this does not prove.** The shipped-tree result is reproduction, not a behavioural change: no payload differs
+from what the disc already carries, and the edited package is the other stream's instrument (a boot). It also says
+nothing about a class whose text adds or removes a *declaration* — the pair rule refuses a candidate list that
+changes shape rather than guessing, and no such edit is measured here — nor about a class's `defaultproperties`
+serialisation, which is still the 495-class gap below.
 
 ## What still has to be true before 3.6 can start
 
 1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route: the
-   front end here compiles the 11,687 bodies it walks to the shipped bytes, and a whole package written from that
-   output is the shipped file. What the front end does not have is the rest of a compiler's job — a class's
-   `defaultproperties` serialisation (the 495 classes above), a refusal-free path through a *new* construct, and
-   the text buffer for an edited class.
+   front end here compiles the 11,687 bodies it walks to the shipped bytes, a whole package written from that
+   output is the shipped file, and the class's `ScriptText` payload is written from the same tree (an edit moves
+   text, body and pairs together). What the front end does not have is the rest of a compiler's job — a class's
+   `defaultproperties` serialisation (the 495 classes above) and a refusal-free path through a *new* construct.
 2. **A block for the 495 classes** — a second, independent locator rule, or defaults from another serialisation
    path. Until then a rebuilt class differs from the shipped one in every default property, and every weapon's
    damage and vehicle's mass lives in those blocks.

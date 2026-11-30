@@ -17,7 +17,7 @@ game in xemu. The compiler is this project's own front end now (`tools/uscript-e
 | every input a rebuild needs, per class | **1,824 of 2,319 (78.7%)** | `inventory/compile_readiness.csv`, `docs/COMPILE.md` |
 | defaults readable, or nothing to set | 955 read + 869 not-applicable; **495 blocked** | same |
 | a compiler for these 130/4 packages | **the front end here**: `tools/uscript-emit.py` compiles 11,687 of 11,687 walked bodies to the shipped bytes | `docs/COMPILER_FRONTEND.md`, `inventory/uscript_emit.csv` |
-| a package writer that places generated bodies | **built**: every payload from the emitter, size dword recomputed, tables re-laid — 18 of 18 packages are the shipped file | `docs/COMPILE.md`, `inventory/package_emit.csv` |
+| a package writer that places generated bodies | **built**: every payload from the emitter, size dword recomputed, tables re-laid, and every class's `ScriptText` written from the tree — 18 of 18 packages are the shipped file | `docs/COMPILE.md`, `inventory/package_emit.csv` |
 | a UE2 `ucc` (for a *new* construct or a defaults serialisation) | **a stock one runs and cannot read the build**: UE2 Runtime 2226 under Wine emits 126/0 and stops in `SerializeExpr` | `docs/COMPILER.md` |
 | package integrity check (`Packages.md5`) | **reproduced** (168 of 168 records, `tools/package-check-quick.py`; the file itself byte-identical from its records), and the loader never opens it on a play path | `docs/PACKAGE_CHECK.md` |
 | a boot harness | **works**: the title boots in xemu and executes game code | `docs/XEMU.md` |
