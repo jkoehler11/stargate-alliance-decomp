@@ -157,14 +157,14 @@ not a claim that the fix is script-only; `engine` marks a native/engine behavior
 |---|---|---|---|---|
 | M-01 | M02A, M13A | `Engine.MatActionWaitForEvent` / `ActionPause` | After the intro, control returns and Major Gray walks off; the M13A execution scene does not stall at its last wait. | manual |
 | M-02 | M02A | `StargateVehicles.Hummvee` / `Engine.Mover` | The Hummvee stops at a closed stone/camp door; it does not drive through. | manual |
-| M-03 | M02A, M13A | `Engine.MissionObjective` / `StargateGame.StargateHUD` | A marker stays on a moving target while driving; objectives with empty text are not shown; Mission Info opens on BRIEFING when there is no objective. | script unit |
+| M-03 | M02A, M13A | `Engine.MissionObjective` / `StargateGame.StargateHUD` / `StargateMenus.ObjectivesPanel` / `StargateMenus.InGameInfoPanel` | A marker stays on a moving target while driving; objectives with empty text are not shown; Mission Info opens on BRIEFING when there is no objective. | script unit |
 | M-04 | M12C, M17D | `Engine.Teleporter` / `Actor.PreTeleport` | A teleport whose destination does not exist leaves the pawn at its source, not at world origin; the scene continues. | script unit |
-| M-05 | M14A | `Engine.ActionPause` / `MatActionWaitForEvent` | The wait loop yields instead of freezing the game. | script unit |
+| M-05 | M14A | `Engine.ActionPause` / `MatActionWaitForEvent` / `GamePlay.ACTION_WaitForEvent` | The wait loop yields instead of freezing the game. | script unit |
 | M-06 | M10D | `Engine.MissionObjective` / `StargateContent.SuperSoldier` | The SuperSoldier follows Teal'c onto the bait ledge after the dialogue; the objective completes. | manual |
-| M-07 | M19D | `StargateGame.IntelligentSpawner` / `SquadAIBasic.Spawner` | The first Jaffa wave after the second wall attacks; the spawner name resolves. | script unit |
+| M-07 | M19D | `StargateGame.IntelligentSpawner` / `SquadAIBasic.Spawner` / `StargateGame.TeamAI` / `StargateGame.StoryModeGame.AddSquadFromSpawner` | The first Jaffa wave after the second wall attacks; the spawner name resolves. | script unit |
 | M-08 | M12D | `Engine.SceneManager` / `GameInfo.SceneStarted` / `GameInfo.SceneEnded` | Control returns when the last of two overlapping cutscenes ends; no black screen. | manual |
 | M-09 | M17D | `Engine.MissionObjective` / `StargateContent.C4Prop` | A C4 planted before Carter and Teal'c's lines counts; the level can end. | manual |
-| M-10 | M13C | `Engine.LevelInfo` (event history) / `StargateContent.Jacob_Selmak` | Jacob recognizes that the last captain is already dead; the end is not blocked; the event history is not capped at 64. | script unit |
+| M-10 | M13C | `Engine.LevelInfo` (event history) / `StargateContent.Jacob_Selmak` / `GamePlay.ACTION_WaitForEvent` | Jacob recognizes that the last captain is already dead; the end is not blocked; the event history is not capped at 64. | script unit |
 | M-11 | M17A | `StargateGame.SquadAIBasic` / `SGOrder` | No crash when the SuperSoldier's body is removed; the charge and its objective complete. | manual |
 | M-12 | M13C | `StargateGame.StargatePawn.FootStepping` / `UnrealPawn.PlayFootStep` | The Jaffa blow the crystal wall after Carter's "Incoming"; idle footsteps do not keep them suspicious. | manual |
 | M-13 | M02D | `StargateVehicles.Semektet` / `StargateHover` | The Semektet is drivable, its crew is hidden, an empty craft parks, and leaving it brings the squad back. | manual |
@@ -173,12 +173,109 @@ not a claim that the fix is script-only; `engine` marks a native/engine behavior
 | M-16 | M07E, M10D, M18D, M19B | `StargateGame.StargatePawn.Talk` / `LevelInfo.DialogueStreamHandle` | A line that cannot start is skipped; a removed speaker frees the channel when its line ends; later lines play. | script unit |
 | M-17 | M17B | `StargateGame.SquadAIBasic` / `SGOrder` | The Jaffa squad north of the workshop advances after the Kull disruptors are picked up. | manual |
 | M-18 | M00 | `Engine.MissionObjective` / `SGOrder` | Every firing-range target that is hit finishes falling and counts; the final alarm is heard. | manual |
-| M-19 | M02B, M02C, M07D, M12C, M12F, M13D, M14B | `StargateGame.AutosaveCheckpoint` / `Engine.Trigger` | Retrying from a checkpoint does not re-arm the one-time ambush or close M12C's command-centre doors again. | script unit |
+| M-19 | M02B, M02C, M07D, M12C, M12F, M13D, M14B | `StargateGame.AutosaveCheckpoint` / `Engine.Trigger.Reset` | Retrying from a checkpoint does not re-arm the one-time ambush or close M12C's command-centre doors again. | script unit |
 
-The `nightly load` instrument is the existing mission stage; `script unit` rows need a driver that places the
-class/state in a test map and asserts the transition (teleport tag, dialogue channel, objective list, trigger
-history); `manual` rows need a played mission. None of these rows is an automated assertion yet: this matrix is
-the 7.4x definition, and the next instrument is the 7.4y script-level mission driver. Animation, audio, UI,
-network and tuning fixes are outside this mission-level matrix.
+The `nightly load` instrument is the existing mission stage; `manual` rows need a played mission. The seven
+`script unit` rows are now split in two: `tools/mission-driver.py` settles every clause of them that the shipped
+UnrealScript itself decides (below), and what it cannot settle stays `unwitnessed`, `native` or `runtime` until a
+driver places the class/state in a test map. Animation, audio, UI, network and tuning fixes are outside this
+mission-level matrix.
 
-The matrix's anchors are resolved by `tools/mission-anchors.py` (39 anchors over 19 rows, all resolve); `--check` is part of `make ci`.
+The matrix's anchors are resolved by `tools/mission-anchors.py` (45 anchors over 19 rows, all resolve), and
+`inventory/mission_assertions.csv` carries the script witnesses; both `--check`s are part of `make ci`.
+
+### Script witnesses for the seven `script unit` rows (PLAN 7.4y)
+
+PLAN 7.4y asks for a driver that places each `script unit` row's class/state in a test map and asserts the
+transition. There is no test map yet, but most of those acceptance clauses are not runtime facts at all: they are
+a construct in a named function -- a guard before the teleport, the wrap of the event ring, the disarm a
+checkpoint writes into its trigger. `tools/mission-driver.py` names, per acceptance clause, one class member and
+the construct inside it that implements the clause, reads that class's own `ScriptText` out of `System/*.u`, and
+records what the build ships. It writes `inventory/mission_assertions.csv` (19 clauses over the 7 rows) and the
+block below; `make mission-driver` regenerates both with the dump, and `--check` reconciles them without one.
+
+The verdicts are the finding, not a score:
+
+* **witnessed** (11): the shipped member already implements the clause, so a port has to keep it, and the quoted
+  line is what a compile diff should compare.
+* **contradicted** (2): the shipped code does the opposite, so the clause is a port *fix* and the quoted line is
+  the code to change.
+* **unwitnessed** (3): the class has the member, but no construct in it decides the clause.
+* **native** (1): the anchor is a native class with no script body at all, so no script test can carry it.
+* **runtime** (2): no script carrier; the clause needs a played mission.
+
+<!-- generated:mission-witnesses -->
+**M-03**
+
+| clause | verdict | where | evidence |
+|---|---|---|---|
+| a marker stays on a moving target while driving | `witnessed` | `StargateGame.StargateHUD.DrawOrderTarget:884` | OrderInterfaceMesh.SetLocation(HitLocation + 25*HitNormal); |
+| objectives with empty text are not shown | `unwitnessed` | `StargateMenus.ObjectivesPanel.AddObjective:420` | MyCompleteData[j].Description = Obj.ObjectiveName; |
+| Mission Info opens on BRIEFING when there is no objective | `contradicted` | `StargateMenus.InGameInfoPanel.Update:48` | TabControl.ActivateTabByIndex(0, true); |
+
+**M-04**
+
+| clause | verdict | where | evidence |
+|---|---|---|---|
+| a teleport with no matching destination leaves the pawn where it was | `witnessed` | `Engine.Teleporter.PostTouch:276` | if( Dest[i] != None ) |
+| a pawn whose PreTeleport vetoes the move is not teleported | `witnessed` | `Engine.Teleporter.Touch:208` | if( Other.bCanTeleport && Other.PreTeleport(Self)==false ) |
+
+**M-05**
+
+| clause | verdict | where | evidence |
+|---|---|---|---|
+| the pause yields instead of freezing the game | `native` | `Engine.ActionPause.BeginAction:13` | Engine.ActionPause.BeginAction is declared native with no script body |
+| a wait for an event that already fired completes instead of waiting | `witnessed` | `GamePlay.ACTION_WaitForEvent.InitActionFor:17` | if(bCheckRecentEvents && ExternalEvent != 'None' && C.Level.FindCachedEvent(ExternalEvent)) |
+
+**M-07**
+
+| clause | verdict | where | evidence |
+|---|---|---|---|
+| the spawner name resolves to a patrol script | `witnessed` | `StargateGame.TeamAI.PickPatrolScript:106` | ForEach AllActors(class'TeamScriptedSequence',tmpScript, S.SuggestedSquadScript) |
+| the spawned squad carries the spawner's suggested script | `witnessed` | `StargateGame.StoryModeGame.AddSquadFromSpawner:848` | NewSquad.SuggestedSquadScript = SuggestedScript; |
+
+**M-10**
+
+| clause | verdict | where | evidence |
+|---|---|---|---|
+| the event history is not capped at 64 | `contradicted` | `Engine.LevelInfo.AddEventToCache:506` | if(EventCacheIdx >= ArrayCount(EventCache)) |
+| the recent-event cache is what the wait action consults | `witnessed` | `GamePlay.ACTION_WaitForEvent.InitActionFor:17` | if(bCheckRecentEvents && ExternalEvent != 'None' && C.Level.FindCachedEvent(ExternalEvent)) |
+| the class that recognises the dead captain carries the recognition | `unwitnessed` | `StargateContent.Jacob_Selmak:4` | class Jacob_Selmak extends NPC |
+| the level end is not blocked by that recognition | `runtime` | `-` | no script carrier: needs a played mission or a test map |
+
+**M-16**
+
+| clause | verdict | where | evidence |
+|---|---|---|---|
+| a line that cannot start is skipped | `witnessed` | `StargateGame.StargatePawn.Talk:1702` | if (Level.DialogueStreamHandle != 0) |
+| a removed speaker frees the channel when its line ends | `unwitnessed` | `StargateGame.StargatePawn.Destroyed:897` | Influences[i].Destroy(); |
+| later lines play once the channel is free | `witnessed` | `StargateGame.StargatePawn.FinishTalking:1786` | if (InStreamHandle == Level.DialogueStreamHandle) |
+
+**M-19**
+
+| clause | verdict | where | evidence |
+|---|---|---|---|
+| retrying from a checkpoint does not re-arm the one-time trigger | `witnessed` | `StargateGame.AutosaveCheckpoint.TriggerEvent:26` | bSavedInitialActive = false; |
+| the disarm survives the level reset | `witnessed` | `Engine.Trigger.Reset:107` | bInitiallyActive = bSavedInitialActive; |
+| the doors M12C already opened do not close again | `runtime` | `-` | no script carrier: needs a played mission or a test map |
+<!-- /generated:mission-witnesses -->
+
+The witnesses moved five anchors, which is why the matrix now names `StargateMenus.ObjectivesPanel`,
+`StargateMenus.InGameInfoPanel`, `GamePlay.ACTION_WaitForEvent`, `StargateGame.TeamAI` and
+`StargateGame.StoryModeGame.AddSquadFromSpawner`: whether an objective is shown is decided by the panel that
+builds the list, and that panel copies `Obj.ObjectiveName` with no length test, so `Engine.MissionObjective`
+never decides it; the Mission Info tab order is a menu panel; the spawner's name is resolved by
+`TeamAI.PickPatrolScript` through `AllActors(..., S.SuggestedSquadScript)`, and only a name that resolves reaches
+`SetTeamOrderedScript`; and the wait that can yield is `GamePlay.ACTION_WaitForEvent`, because `Engine.ActionPause`
+is `native` and ships no body at all.
+
+Two clauses are **contradicted** by the build, and both are requirements rather than descriptions of it:
+`InGameInfoPanel.Update` always activates tab 0, so BRIEFING is never the fallback when there is no objective;
+and `LevelInfo` holds `var array<Name> EventCache[64]` written as a ring (`EventCacheIdx >= ArrayCount(EventCache)`
+resets it to 0), so the recent-event window the `bCheckRecentEvents` wait consults is 64 events deep: a wait
+for anything the mission fired before that window waits for a trigger that has already happened.
+
+The three `unwitnessed` clauses name real gaps rather than missing evidence: `ObjectivesPanel.AddObjective` copies
+`Obj.ObjectiveName` into the list with no length test, `StargatePawn.Destroyed` destroys effects but never clears
+`Level.DialogueStreamHandle`, and `StargateContent.Jacob_Selmak` is a 248-byte `NPC` config subclass that declares
+no function, so the recognition of the dead captain is not in the class the matrix names for it.

@@ -1,0 +1,20 @@
+row,clause,owner,member,verdict,line,evidence
+M-03,a marker stays on a moving target while driving,StargateGame.StargateHUD,DrawOrderTarget,witnessed,884,OrderInterfaceMesh.SetLocation(HitLocation + 25*HitNormal);
+M-03,objectives with empty text are not shown,StargateMenus.ObjectivesPanel,AddObjective,unwitnessed,420,MyCompleteData[j].Description = Obj.ObjectiveName;
+M-03,Mission Info opens on BRIEFING when there is no objective,StargateMenus.InGameInfoPanel,Update,contradicted,48,"TabControl.ActivateTabByIndex(0, true);"
+M-04,a teleport with no matching destination leaves the pawn where it was,Engine.Teleporter,PostTouch,witnessed,276,if( Dest[i] != None )
+M-04,a pawn whose PreTeleport vetoes the move is not teleported,Engine.Teleporter,Touch,witnessed,208,if( Other.bCanTeleport && Other.PreTeleport(Self)==false )
+M-05,the pause yields instead of freezing the game,Engine.ActionPause,BeginAction,native,13,Engine.ActionPause.BeginAction is declared native with no script body
+M-05,a wait for an event that already fired completes instead of waiting,GamePlay.ACTION_WaitForEvent,InitActionFor,witnessed,17,if(bCheckRecentEvents && ExternalEvent != 'None' && C.Level.FindCachedEvent(ExternalEvent))
+M-07,the spawner name resolves to a patrol script,StargateGame.TeamAI,PickPatrolScript,witnessed,106,"ForEach AllActors(class'TeamScriptedSequence',tmpScript, S.SuggestedSquadScript)"
+M-07,the spawned squad carries the spawner's suggested script,StargateGame.StoryModeGame,AddSquadFromSpawner,witnessed,848,NewSquad.SuggestedSquadScript = SuggestedScript;
+M-10,the event history is not capped at 64,Engine.LevelInfo,AddEventToCache,contradicted,506,if(EventCacheIdx >= ArrayCount(EventCache))
+M-10,the recent-event cache is what the wait action consults,GamePlay.ACTION_WaitForEvent,InitActionFor,witnessed,17,if(bCheckRecentEvents && ExternalEvent != 'None' && C.Level.FindCachedEvent(ExternalEvent))
+M-10,the class that recognises the dead captain carries the recognition,StargateContent.Jacob_Selmak,,unwitnessed,4,class Jacob_Selmak extends NPC
+M-10,the level end is not blocked by that recognition,,,runtime,,no script carrier: needs a played mission or a test map
+M-16,a line that cannot start is skipped,StargateGame.StargatePawn,Talk,witnessed,1702,if (Level.DialogueStreamHandle != 0)
+M-16,a removed speaker frees the channel when its line ends,StargateGame.StargatePawn,Destroyed,unwitnessed,897,Influences[i].Destroy();
+M-16,later lines play once the channel is free,StargateGame.StargatePawn,FinishTalking,witnessed,1786,if (InStreamHandle == Level.DialogueStreamHandle)
+M-19,retrying from a checkpoint does not re-arm the one-time trigger,StargateGame.AutosaveCheckpoint,TriggerEvent,witnessed,26,bSavedInitialActive = false;
+M-19,the disarm survives the level reset,Engine.Trigger,Reset,witnessed,107,bInitiallyActive = bSavedInitialActive;
+M-19,the doors M12C already opened do not close again,,,runtime,,no script carrier: needs a played mission or a test map
