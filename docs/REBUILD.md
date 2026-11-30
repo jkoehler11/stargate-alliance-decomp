@@ -1,15 +1,16 @@
-# The rebuild pipeline: six stages proven, three missing, and the compiler in between
+# The rebuild pipeline: seven stages proven, one blocked, and no `ucc` in the loop
 
 PLAN 6.1 asks for `tools/build.sh` → compile → repack → place. This is that script, and the interesting
-result is not that it runs: it is *which* stages run. Six run today — the four container and input stages, plus
-`write-check-data` and `package-check` on the target that has packages to check — and three are blocked behind a
-compiler this project does not have. The blocked ones fail visibly with a reason instead of being discovered at
-the end.
+result is not that it runs: it is *which* stages run. All seven run today — the four container and input stages,
+`write-check-data` and `package-check`, and **`compile` + `repack` through this project's own front end**
+(`tools/uscript-emit.py` → `tools/uscript-package.py`), which is behind `--emit` because the emit is an ~8-minute
+walk over the corpus. `boot` is the one stage that stays SKIP, because it needs a disc and the runtime instrument,
+not another tool here.
 
     tools/build.sh --dry-run                                  # every stage that needs no compiler
     SG1_DUMP=~/sg1/dump tools/build.sh                        # + the dump-side stages (target `full`)
     SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid        # the packages a hybrid build carries + a manifest
-    SG1_DUMP=~/sg1/dump UCC=~/tools/ucc/ucc tools/build.sh    # + compile (no such ucc exists: see below)
+    SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit # the same, every payload written from the emitter
 
 One directory per run under `build/rebuild/<UTC>/`, one log per stage, `summary.txt` at the top, nothing committed.
 
@@ -21,14 +22,15 @@ One directory per run under `build/rebuild/<UTC>/`, one log per stage, `summary.
 | 2 | `rebuild-identity` | each package is assembled from header + tables + payloads and matches the original byte for byte (**100 of 100** — 18 `.u`, 9 `.sgs` checkpoints, 73 `.unr` maps; 100% of bytes accounted for, zero gaps in every file) | **proven** |
 | 3 | `source-tree` | the 2,319 classes' own source is written out as one `.uc` per class | **proven** |
 | 4 | `merge-defaults` | each class's `defaultproperties` block is merged into that tree (1,664 of 2,319 classes) | **proven** |
-| 5 | `compile` | a compiler turns that tree into `.u` payloads | **missing**: no `ucc` matching package version 130 / licensee 4 |
-| 6 | `repack` | generated payloads are placed by the writer | **blocked** on 5 |
+| 5 | `compile` | a compiler turns that tree into `.u` payloads | **proven with this project's front end** (`--emit`): `tools/uscript-emit.py` compiles the 11,687 bodies it walks to the shipped bytes. No `ucc` reads a 130/4 package, so an external compiler is not in the loop |
+| 6 | `repack` | generated payloads are placed by the writer | **proven** (`--emit`): `tools/uscript-package.py` writes every `Function` payload from that output, recomputes the header dword and re-lays the tables — **18 of 18 packages byte-identical** on the shipped tree, one payload resized when a class compiles at a new length |
 | 7 | `write-check-data` + `package-check` | the build **writes** its own `Packages.md5` from the packages it places, then checks them against the cook's records | **proven on the hybrid target**: **18 records** written for 18 placed packages (17 of them records the cook's file already has, 1 new: `UPreview.u`), read back 18 of 18 (`tools/package-check-emit.py`, byte-identical reproduction of the shipped 20,111-byte file); **17 of 17** placed records still reproduce against the source (`tools/package-check-quick.py`; the quick transform `0x00121cf0` hashes the header dwords plus 8 bytes per name entry, `docs/PACKAGE_CHECK.md`). `UPreview.u` is the one `System/*.u` package with no record; a target with generated payloads is blocked on 5-6 |
 | 8 | `boot` | the rebuilt image boots | **blocked** on 5-7; the harness exists (`tools/xemu/smoke.py`, `docs/XEMU.md`) |
 
-So 6.1 is *half built*: the container is a non-risk (stages 1-2), the input tree is complete for two thirds of the
-classes (stages 3-4), and everything from payload generation onward waits on a compiler that this project does not
-have. That is the same conclusion `docs/PATH.md` reaches from the estimate side.
+So 6.1 is *built through repack*: the container is a non-risk (stages 1-2), the input tree is complete for two
+thirds of the classes (stages 3-4), and stages 5-6 run through the front end and the writer this project wrote.
+What is still missing is not a stage: it is the 495 classes whose defaults block no rule locates, and a
+`ScriptText` payload regenerated from an edited tree (`docs/COMPILE.md` says both).
 
 ## The two targets (PLAN 6.4)
 
@@ -41,10 +43,11 @@ have. That is the same conclusion `docs/PATH.md` reaches from the estimate side.
 
 Two things this deliberately does **not** claim:
 
-* **`hybrid` is not a compiled build.** There is no `ucc`, so "our scripts" in a hybrid build is the merged source
-  tree staged beside the packages, not `.u` payloads made from it. The `manifest.csv` row for each package proves
-  the *placement* (the file the engine would load is the writer's assembly of the original payloads), not that a
-  single line of our script went in.
+* **`hybrid` is not a compiled build in the `ucc` sense, and with `--emit` it is not a copy either.** The plain
+  hybrid target places the writer's assembly of the original payloads; `--emit` writes every `Function` payload from
+  `tools/uscript-emit.py`'s output first. On the shipped source the two are the same bytes — that is the identity
+  `docs/COMPILE.md` measures — so the manifest cannot tell them apart, and the difference shows up only when a class
+  is edited (one payload changes length, the tables re-lay, and `manifest.csv` stops saying `identical=1`).
 * **no boot matrix yet.** PLAN 6.4 also asks which missions boot in each target. `missions.csv` carries the 18
   campaign rows the build ships (`inventory/campaign_matrix.csv`) so the eventual per-target boot column has
   something to attach to, and the `boot` stage stays SKIP until an HDD image can be built from these packages
@@ -56,13 +59,14 @@ Two things this deliberately does **not** claim:
     grep -c ',1$' build/rebuild/<UTC>/manifest.csv        # 18
     cmp build/rebuild/<UTC>/workdir/System/Engine.u ~/sg1/dump/*/System/Engine.u
 
-## Why 6.3 is not claimed
+## What 6.3 can claim now, and what it still cannot
 
-PLAN 6.3 asks for deterministic output so two rebuilds diff cleanly. **Today that is trivially true and therefore
-not evidence of anything**: every payload in stages 1-2 is *copied*, so two runs cannot differ. A real determinism
-test needs generated payloads — the compiler's output, timestamps and name ordering included. Stage 2 proves the
-write path is reproducible; it does not prove a *build* is. 6.3 stays open until stage 5 exists, and this document
-says so rather than banking the pass.
+PLAN 6.3 asks for deterministic output so two rebuilds diff cleanly. Through 2026-11-29 that was trivially true and
+therefore evidence of nothing: every payload was *copied*. With `--emit` the payloads are generated, and **two
+independent emit runs of the same source tree, each repacked, produced identical packages (18 of 18, sha256 equal)**
+— a real determinism result for the generator. What keeps 6.3 `[~]` is the part a compiler owns: timestamps and
+name ordering in a `ucc`'s output are unmodelled because no such run exists, so what is measured here is the front
+end's determinism, not a build's.
 
 Stage 2 covers every container kind rather than the game packages alone: 18 `.u`, the nine `.sgs` checkpoints and
 the 73 `.unr` maps all reassemble byte for byte through the same writer (`make pkg-rebuild-all`). The checkpoints

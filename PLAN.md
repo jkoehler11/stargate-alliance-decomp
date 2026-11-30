@@ -2789,8 +2789,13 @@ report cites file-level evidence for each claim.
 - [~] 6.1 Scripted rebuild: `tools/build.sh` → compile `src/UnrealScript` → produce `.u` packages → place into a
       working copy of the dump. The container side is measured end to end: tables re-encode and whole files rebuild
       byte for byte (18/18), the placement pass reproduces every package (18/18), and a payload can now be **resized**
-      and round-tripped (18/18 packages, 84 sampled resizes, `inventory/package_relayout.csv`). What is left is payload
-      *generation*: a compiler producing the bytes we currently copy.
+      and round-tripped (18/18 packages, 84 sampled resizes, `inventory/package_relayout.csv`). **Payload generation
+      is joined (2026-11-30):** `tools/uscript-package.py` writes every `Function` payload from
+      `tools/uscript-emit.py`'s own bytes, recomputes the header dword at `name_end + 12` and re-lays the tables, and
+      the **18 of 18** packages it writes on the shipped tree are the shipped files (12,472 payloads, **11,687
+      written**, 785 carried; `inventory/package_emit.csv`, `docs/COMPILE.md`). An edited class at a new length
+      rebuilds inside its package (one payload 81 -> 82, file +1). What is left of 6.1 is the defaults blocks (495
+      classes) and a `ScriptText` payload regenerated from an edited tree.
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the
@@ -2833,11 +2838,11 @@ report cites file-level evidence for each claim.
       this disc has no command line to launch one with (`tools/vtable-reach.py`; a console boot that typed
       `md5 -s` stopped it zero times).
 - [~] 6.3 Ensure deterministic output (fixed timestamps, sorted names) so rebuilt packages diff cleanly between runs.
-      **Not claimed yet, and the reason is structural**: every payload the writer places is *copied*, so two runs
-      cannot differ — the write path is reproducible (`docs/REBUILD.md` stage 2, 100 of 100 packages across `.u`,
-      `.sgs` and `.unr` byte-identical), but a
-      *build* is not, because generated payloads (the compiler's output, its timestamps and name ordering) do not
-      exist yet. 6.3 closes with stage 5 of the pipeline, not before.
+      **Measured for generated payloads (2026-11-30), still not claimed for a compiler.** Payloads are no longer
+      only copied: stage 5-6 writes them from the emitter's output, and **two independent emit runs of the same
+      source tree, each repacked, produced identical packages (18 of 18, sha256 equal)** — `docs/COMPILE.md`. What
+      keeps 6.3 open is the part a compiler owns: a real `ucc`'s timestamps and name ordering are not modelled
+      because no such run exists, so the determinism measured here is the front end's, not a build's.
 - [~] 6.4 Produce two build targets: `rebuild-hybrid` (our scripts + original assets) and `rebuild-full`
       (our scripts + re-extracted assets) and record which missions boot in each.
       **Both targets exist** (`tools/build.sh --target hybrid|full`, `make rebuild-hybrid` / `make rebuild-full`;
@@ -22006,3 +22011,43 @@ disc that carries it. Both are tools now, and the boot that reads them is the it
 Files: `tools/checkpoint-set.py`, `tools/xemu/iso-overlay.sh`, `tools/xemu/checkpoint-load.sh`,
 `tools/xemu/checkpoint-load.py`, `tools/build.sh`, `Makefile`, `docs/systems/CHECKPOINTS.md`, `PLAN.md`. No game
 data, no decompiled output.
+
+### Execution notes (2026-11-30, the compile stage is a join: every payload in a package, written from the emitter)
+
+6.1's two halves each worked and never met: `tools/uscript-emit.py` compiles 11,687 bodies to the shipped bytes,
+`tools/pkg-write.py` re-lays a container byte for byte, and `tools/l1-change.py` splices exactly **one** body — so
+every boot in `docs/L1_READINESS.md` was one compiled body inside a copied package. This run built the join and
+measured it at package scale, statically (no xemu, no ISO: the other stream owns the runtime).
+
+- **`tools/uscript-package.py`** (`make package-emit`) writes every `Function` payload in a package from an emit
+  directory, recomputes the header dword at `name_end + 12` from the new body by the widening rule, and re-lays the
+  file. Measured on the shipped tree: **18 of 18 packages byte-identical**, 12,472 `Function` payloads of which
+  **11,687 written** and 785 carried (scriptless/operator/native stubs), 0 payload lengths changed, and every size
+  dword still rewritten. `inventory/package_emit.csv`, block in `docs/COMPILE.md`.
+- **The edited case.** `MainMenu.uc` `"Build: "` -> `"Build: X"` compiles `InitComponent` to 51 bytes (shipped 50);
+  the package written from that emit has the payload 81 -> 82, the file 285,884 -> 285,885, **one** payload resized,
+  and the other 333 payloads byte-identical — a length change inside a whole regenerated package, not a splice.
+- **The class-text pair moves with the text (U46).** `--refresh-pairs` re-derives `w1`/`w2` and agrees with the
+  shipped pair on **11,668 of 11,687** (U46's same 19, by a second tool); the 19 are left as shipped because their
+  text does not change. `--shift CLASS=TEXT` proves the pair is a position: seven characters and one newline on
+  `PlayerController` moved **486 of 487** pairs by exactly +7 characters and +1 line, the exception being
+  `DualServerMove` (52 characters / 2 lines, U46's row).
+- **`tools/build.sh --emit`** wires stage 5 (`compile`) to the emitter and stage 6 (`repack`) to that writer, for
+  both targets; on the hybrid target the manifest still has to say `identical=1` for all 18, which is the point.
+  The script's `UCC` branch had a **quoting error that no shell had ever parsed** (it is only reached when `UCC` is
+  set and executable); it is fixed, and `sh -n tools/build.sh` is the check that would have caught it.
+- **6.3's determinism, for generated payloads:** two independent emit runs of the same tree, each repacked,
+  produced identical packages (18 of 18, sha256 equal). 6.3 stays `[~]` because a real `ucc`'s timestamps and name
+  ordering are still unmodelled.
+- **Docs corrected in place:** `docs/COMPILE.md` had a stale duplicated table fragment and prose quoting
+  `Stargateeffects` 89.6% / `UWindow` 6.4% against its own generated block (94.8% / 16.7%) and a "400 + 207"
+  blocker split that matched no state; `docs/REBUILD.md`'s stage table and 6.3 section said payload generation was
+  missing; `docs/PATH.md` still called `ucc` the only route and the writer "unbuilt".
+- **Not in this PR:** a boot of a disc whose `System/` is the regenerated 18 (the control) with the edited
+  `StargateMenus.u` swapped in — that is the next experiment on `docs/L1_READINESS.md`'s page and belongs to the
+  runtime stream. The defaults blocks (495 classes) and a `ScriptText` payload regenerated from an edited tree are
+  also untouched.
+
+Files: `tools/uscript-package.py`, `tools/pkg-write.py`, `tools/build.sh`, `Makefile`, `inventory/package_emit.csv`,
+`inventory/artifact_hashes.csv`, `docs/COMPILE.md`, `docs/L1_READINESS.md`, `docs/REBUILD.md`, `docs/PATH.md`,
+`docs/UNKNOWNS.md`, `docs/ARTIFACTS.md`, `PLAN.md`. No game data, no decompiled output.

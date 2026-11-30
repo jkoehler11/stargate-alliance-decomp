@@ -8,27 +8,30 @@ Everything below is measured from committed artifacts; the command that regenera
 
 ## Goal A — a hybrid rebuild: our scripts, the shipped engine and assets
 
-Compile the 2,319 classes' `ScriptText` with a UE2 compiler, drop the resulting `.u` packages next to the original
-assets, and boot the game in xemu.
+Compile the 2,319 classes' `ScriptText`, drop the resulting `.u` packages next to the original assets, and boot the
+game in xemu. The compiler is this project's own front end now (`tools/uscript-emit.py`), not `ucc`.
 
 | what it needs | measured state | source |
 |---|---|---|
 | shipped source for every class | **2,319 of 2,319** | `inventory/package_script_text.csv` |
-| every input a rebuild needs, per class | **1,826 of 2,319 (78.7%)** | `inventory/compile_readiness.csv`, `docs/COMPILE.md` |
-| defaults readable, or nothing to set | 957 read + 869 not-applicable; **493 blocked** | same |
-| a UE2 compiler (`ucc`) | **a stock one runs and cannot read the build**: UE2 Runtime 2226 under Wine emits 126/0 and stops in `SerializeExpr` on these 130/4 packages | `docs/COMPILER.md` |
-| package integrity check (`Packages.md5`) | not reproducible; **bypass is the plan** | `docs/PACKAGE_CHECK.md` |
+| every input a rebuild needs, per class | **1,824 of 2,319 (78.7%)** | `inventory/compile_readiness.csv`, `docs/COMPILE.md` |
+| defaults readable, or nothing to set | 955 read + 869 not-applicable; **495 blocked** | same |
+| a compiler for these 130/4 packages | **the front end here**: `tools/uscript-emit.py` compiles 11,687 of 11,687 walked bodies to the shipped bytes | `docs/COMPILER_FRONTEND.md`, `inventory/uscript_emit.csv` |
+| a package writer that places generated bodies | **built**: every payload from the emitter, size dword recomputed, tables re-laid — 18 of 18 packages are the shipped file | `docs/COMPILE.md`, `inventory/package_emit.csv` |
+| a UE2 `ucc` (for a *new* construct or a defaults serialisation) | **a stock one runs and cannot read the build**: UE2 Runtime 2226 under Wine emits 126/0 and stops in `SerializeExpr` | `docs/COMPILER.md` |
+| package integrity check (`Packages.md5`) | **reproduced** (168 of 168 records, `tools/package-check-quick.py`; the file itself byte-identical from its records), and the loader never opens it on a play path | `docs/PACKAGE_CHECK.md` |
 | a boot harness | **works**: the title boots in xemu and executes game code | `docs/XEMU.md` |
-| mission-load automation | absent — no input injection; `screendump` unavailable | `docs/XEMU.md`, PLAN 7.2 |
+| mission-load automation | **measured**: `tools/xemu/drive.py` + `vpad.py` press the pad and load the list's maps — 71 of 73 entries load | `inventory/map_loads.csv`, PLAN 7.2 |
 
-**Estimate: 2–4 months of steady work, and the range is dominated by one unknown.** If a compiler that reads this
-package version (130, licensee 4) works under Wine — the fork's own, or one written here — the remaining work is
-mechanical: the classes whose defaults block is not yet located, the package-check bypass, and a boot-and-diff loop. If no such compiler exists the
-hybrid goal has no path short of writing one, and no estimate is honest. A stock public `ucc` is measured not to be
-that compiler (`docs/COMPILER.md`).
+**Estimate: the compiler is no longer the unknown.** The front end compiles every body the corpus walks, and a whole
+package written from its output is the shipped file (`docs/COMPILE.md`), so the remaining work on Goal A is
+mechanical and enumerated: the 495 classes whose defaults block no rule locates, the classes the emitter has never
+been asked to compile a *new* construct for, and the boot-and-diff loop. What no tool here can do yet is a class's
+`defaultproperties` serialisation — that is the gap a `ucc` would close, and `docs/CLASS_DEFAULTS.md` is the
+alternative route.
 
-Confidence: moderate on the work *after* the compiler, low on obtaining it. That is why the next actionable step is
-not more measuring but acquiring `ucc` and trying to compile one trivial class.
+Confidence: moderate on the remaining work, high on the compile-and-repack path, because it is measured rather than
+estimated. The critical path is no longer "acquire `ucc`".
 
 ## Goal B — a full reconstruction: C++ that compiles and links
 
@@ -56,20 +59,24 @@ time is not.
 
 ## The critical path, in order
 
-1. **Get a `ucc` that can read this build.** A stock compiler is measured not to (`docs/COMPILER.md`), so the
-   question is now whether the fork's own compiler exists in the privately held tree, and one trivial class compiled
-   and byte-compared decides whether Goal A is months or never. Nothing else should be scheduled ahead of it.
-2. **Close the 607 default blocks** (`docs/CLASS_DEFAULTS.md`) — the only remaining data gap for a rebuild, and the
-   one thing more measuring can fix without outside inputs.
-3. **Write the package writer + check bypass** (`docs/PACKAGE_CHECK.md`, PLAN 6.1/6.2) — the bypass is decided;
-   the writer is unbuilt.
-4. **Boot-and-compare loop** — recompile, boot in xemu, compare behaviour. Mission-load automation (7.2) is the
-   part that does not exist yet, and without it "it runs" means "the menu comes up".
+1. **Close the 495 defaults blocks** (`docs/CLASS_DEFAULTS.md`) — the one remaining data gap for a rebuild, and the
+   one thing more measuring can fix without outside inputs. It is also where a `ucc` would help: the shipped
+   defaults are a serialised property set, and a compiler would write them from the text.
+2. **Ask the front end for a construct it has never seen.** Every body it emits is a body the shipped corpus
+   already contains, so the next class of failure is a *new* shape, and `inventory/uscript_emit.csv` is where it
+   would appear as a refusal rather than as a mismatch.
+3. **Boot a package this project wrote, at package scale** (`docs/COMPILE.md`) — the disc's `System/` regenerated,
+   then one edited class swapped in. Per-body boots are all on `docs/L1_READINESS.md`; the package is the
+   untested unit, and it is the runtime stream's instrument.
+4. **Boot-and-compare loop** — the map-load automation now exists (`inventory/map_loads.csv`, 71 of 73), so "it
+   runs" can mean a mission rather than the menu; what is missing is the diff, not the boot.
 5. **Goal B, restructured** — fork classes first, stock engine by lineage, not by address order.
 
 ## What is not being claimed
 
-* That the shipped source compiles at all: `L1` in `docs/STATUS.md` is `--`, because no compiler has been run.
+* That the shipped source compiles as a *class*: `L1` in `docs/STATUS.md` is `--`, because no compiler has run a
+  class end to end — the **bodies** compile (`inventory/uscript_emit.csv`), the `defaultproperties` blocks of 495
+  classes do not.
 * That a hybrid build would *behave* identically: bytecode equality is unmeasured and needs the 3.7 comparator.
 * Any date. The only defensible statement is the shape: Goal A is bounded by one acquisition, Goal B is bounded by
   a change of method.

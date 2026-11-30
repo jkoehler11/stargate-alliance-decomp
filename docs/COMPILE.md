@@ -52,27 +52,103 @@ Blockers across the tree: no-defaults-block 248, defaults-ambiguous 247.
 
 <!-- /generated -->
 
-| `Core` | 7 | 42.9% | 3 | 1 |
-| `Fire` | 7 | 0.0% | 0 | 7 |
-| `UPreview` | 4 | 50.0% | 1 | 1 |
+`Sharpeffects` (98.7%) and `Stargateeffects` (94.8%) are the best; `Fire` (0.0%) and `UWindow` (16.7%) the worst,
+and the state column says why: `UWindow` inherits most of its properties from `GUI`/`Core`, and `Fire`'s fractals
+declare almost nothing, so there the block test is near-vacuous. This paragraph used to quote a **different** table
+(`Stargateeffects` 89.6%, `UWindow` 6.4%) that had been left below the generated block as a duplicated fragment,
+along with a "400 + 207" decomposition of the blockers that matched no state on the page; both are removed rather
+than reconciled, because the block above is the artifact and the prose that disagreed with it was stale.
 
-`Sharpeffects` (98.7%) and `Stargateeffects` (89.6%) are the best; `UWindow` (6.4%) and `Fire` (0.0%) the worst, and
-the state column says why: `UWindow` inherits most of its properties from `GUI`/`Core`, and `Fire`'s fractals
-declare almost nothing, so there the block test is near-vacuous.
+## The compile stage, joined: a whole package written from emitted bodies
+
+The distance between "the emitter reproduces every body it walks" and "a class compiles" was never a rule: it was
+the join. `tools/uscript-emit.py` writes bodies, `tools/pkg-write.py` re-lays a container, and `tools/l1-change.py`
+splices exactly one body — so every boot on `docs/L1_READINESS.md` carried one compiled body inside a package that
+was otherwise copied. `tools/uscript-package.py` is the join: for every `Function` export it takes the emitter's
+own bytes, recomputes the header dword at `name_end + 12` (the script's in-memory size) and re-lays the whole file
+with every payload's length — the names, imports and exports tables move, and the only payloads carried unchanged
+are the `Function`s the emitter does not model (scriptless, operator, native stubs).
+
+    make package-emit OUT=$WORK/package-emit            # the artifact below, from an emit of the shipped tree
+
+<!-- generated:package-emit -->
+
+**18 of 18 packages regenerated from emitted bodies are the shipped file, byte for byte.**
+
+12,472 `Function` payloads, **11,687 written from the emitter's output**, 785 carried; the class-text pair the writer re-derives agrees with the shipped pair on **11,668 of 11,687** rows.
+
+| package | functions | from the emitter | carried | pair exact | pair differs | payloads resized | file bytes | identical |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `AmbientCreatures.u` | 97 | 97 | 0 | 97 | 0 | 0 | 73,342 | yes |
+| `Core.u` | 214 | 19 | 195 | 19 | 0 | 0 | 79,165 | yes |
+| `Editor.u` | 37 | 23 | 14 | 23 | 0 | 0 | 457,514 | yes |
+| `Engine.u` | 3,842 | 3,396 | 446 | 3,391 | 5 | 0 | 3,090,635 | yes |
+| `Fire.u` | 0 | 0 | 0 | 0 | 0 | 0 | 15,474 | yes |
+| `GUI.u` | 800 | 719 | 81 | 719 | 0 | 0 | 658,290 | yes |
+| `GamePlay.u` | 382 | 382 | 0 | 381 | 1 | 0 | 334,722 | yes |
+| `IpDrv.u` | 111 | 83 | 28 | 83 | 0 | 0 | 83,120 | yes |
+| `Sharpeffects.u` | 40 | 40 | 0 | 40 | 0 | 0 | 365,841 | yes |
+| `StargateContent.u` | 1,834 | 1,834 | 0 | 1,828 | 6 | 0 | 1,743,988 | yes |
+| `StargateGame.u` | 3,273 | 3,256 | 17 | 3,250 | 6 | 0 | 3,031,678 | yes |
+| `StargateMenus.u` | 334 | 334 | 0 | 333 | 1 | 0 | 285,884 | yes |
+| `StargateVehicles.u` | 549 | 545 | 4 | 545 | 0 | 0 | 498,874 | yes |
+| `Stargateeffects.u` | 58 | 58 | 0 | 58 | 0 | 0 | 131,482 | yes |
+| `UDebugMenu.u` | 157 | 157 | 0 | 157 | 0 | 0 | 402,839 | yes |
+| `UPreview.u` | 13 | 13 | 0 | 13 | 0 | 0 | 734,635 | yes |
+| `UWindow.u` | 731 | 731 | 0 | 731 | 0 | 0 | 652,275 | yes |
+| `UnrealEd.u` | 0 | 0 | 0 | 0 | 0 | 0 | 17,588 | yes |
+<!-- /generated -->
+
+**The no-op case is the measurement, and it is exact.** On the shipped source tree the emitter's body *is* the
+shipped body, so a package written from that output has to equal the shipped file; all eighteen do, with 12,472
+`Function` payloads of which **11,687 are written from the emitter's bytes** and 785 are carried. A no-op rebuild
+that returned the input would prove nothing here — `pkg-write.py --rebuild` already does that — and this one does
+not: the payloads are re-spliced, the size dwords are rewritten from the new bodies by the widening rule, and the
+tables are placed again from the settled layout.
+
+**The edited case is the compile loop.** One word in `StargateMenus/MainMenu.uc` — `"Build: "` → `"Build: X"` —
+compiles to a **51-byte** `InitComponent` against the shipped 50, and the same command writes a package where
+`InitComponent`'s payload goes 81 → 82, **one payload changes length**, the file goes 285,884 → 285,885, and the
+result re-reads with the new script and every other payload byte-identical. Nothing is spliced by hand and no other
+class moves: the package is a function of the emitted bodies.
+
+**The class-text pair (UNKNOWNS U46) is a position, and the writer treats it as one.** Each `Function` payload's
+`w1`/`w2` names a declaration's position inside the class's `ScriptText`, so a text that changes length moves it.
+`--refresh-pairs` re-derives the pair from the text and counts where the rule and the shipped pair disagree:
+**11,668 exact, 19 differ** — the same 19 `docs/UNKNOWNS.md` already names, re-measured by the writer rather than
+by the reader. Those 19 are **left alone**, because their class text does not change here and "fixing" a pair the
+text does not justify would be inventing a difference. When the text *does* change, the pair moves with it:
+prepending seven characters and one newline to `PlayerController`'s text moved **486 of its 487 function pairs by
+exactly that many characters and one line**, and the one exception is `DualServerMove` — the row U46 already
+records as 52 characters and 2 lines off. `--shift CLASS=TEXT` is that experiment.
+
+**What this does not prove.** The packages are the shipped files, so this is reproduction at package scale, not a
+behavioural change: no payload here differs from what the disc already carries. It says nothing about a class the
+emitter refuses (there are none in the corpus, and 785 payloads it does not model are carried), about the
+`ScriptText` payload of an edited *source tree* (the writer moves a class's text only through `--shift`, because
+the extracted `.uc` tree is not the compiler's text buffer and its text would have to be re-encoded first), or
+about a boot — the disc that would read these packages is the other stream's instrument, and `docs/L1_READINESS.md`
+carries the boot history.
 
 ## What still has to be true before 3.6 can start
 
-1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. Nothing here compiles without it; the
-   loop is blocked on toolchain, not on data.
-2. **A block for the 400 + 207 classes** — a second, independent locator rule, or defaults from another
-   serialisation path. Until then a rebuilt class differs from the shipped one in every default property, and every
-   weapon's damage and vehicle's mass lives in those blocks.
+1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route: the
+   front end here compiles the 11,687 bodies it walks to the shipped bytes, and a whole package written from that
+   output is the shipped file. What the front end does not have is the rest of a compiler's job — a class's
+   `defaultproperties` serialisation (the 495 classes above), a refusal-free path through a *new* construct, and
+   the text buffer for an edited class.
+2. **A block for the 495 classes** — a second, independent locator rule, or defaults from another serialisation
+   path. Until then a rebuilt class differs from the shipped one in every default property, and every weapon's
+   damage and vehicle's mass lives in those blocks.
 3. **A bytecode comparator** (3.7) before any rebuild is *trusted*: matching source text is not matching
    compilation, and `ScriptText` has already been through the retail compiler.
 
 ## Not measured
 
 * Whether the shipped source compiles clean — `L1` stays `--` in `docs/STATUS.md`, not `0%`.
-* Whether the classes that are ready would produce byte-identical bytecode.
-* How many of the 400 ambiguous blocks are *wrong* rather than tied; the tie-break is a rule of thumb
+* Whether the classes that are ready would produce byte-identical bytecode: the emitter says every body it walks
+  is identical, which is a statement about the shipped source, not about a change.
+* How many of the 495 ambiguous or missing blocks are *wrong* rather than tied; the tie-break is a rule of thumb
   (`docs/CLASS_DEFAULTS.md`) and this page counts them as blocked rather than guessing.
+* Whether a package this project wrote is accepted by a loader at package scale: the boot history on
+  `docs/L1_READINESS.md` is per-body, and the whole-package disc is the next experiment there.

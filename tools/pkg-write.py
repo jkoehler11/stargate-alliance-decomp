@@ -233,6 +233,75 @@ def relayout(pkg, export_index, delta, fill=0xCC):
                         "file_before": len(pkg.data), "file_after": total}
 
 
+def relayout_blobs(pkg, blobs):
+    """Re-lay the whole file with **every** export's payload taken from `blobs` (index -> bytes).
+
+    `relayout` resizes one payload and copies the rest, which is what a single-body experiment needs. A package
+    regenerated from a compiler's output changes many payloads at once, and each new length feeds the export table
+    the others are addressed through -- so this is the same fixed-point solve with the whole map rather than one
+    delta. The map has to name every export (a partial map would leave a payload's size describing a blob it does
+    not hold), and a zero-size export keeps its rule: no serial offset is written for it.
+    """
+    missing = [e["index"] for e in pkg.exports if e["index"] not in blobs]
+    if missing:
+        raise SystemExit("%s: no payload for %d export(s), first %s"
+                         % (pkg.path, len(missing), missing[:5]))
+    exports = [dict(e) for e in pkg.exports]
+    order = sorted(pkg.exports, key=lambda e: e["offset"])
+    head = pkg.data[:pkg.name_offset]
+    names = encode_names(pkg.names)
+    imports = encode_imports(pkg.imports)
+    layout = region_order(pkg)
+    offsets = dict((e["index"], e["offset"]) for e in exports)
+    starts, total, table = {}, 0, b""
+    for _round in range(64):
+        for e in exports:
+            e["size"] = len(blobs[e["index"]])
+            e["offset"] = offsets[e["index"]]
+        table = encode_exports(exports)
+        pos, moved, starts = len(head), {}, {}
+        for region in layout:
+            starts[region] = pos
+            if region == "payloads":
+                for e in order:
+                    moved[e["index"]] = pos
+                    pos += len(blobs[e["index"]])
+            elif region == "names":
+                pos += len(names)
+            elif region == "imports":
+                pos += len(imports)
+            else:
+                pos += len(table)
+        total = pos
+        if moved == offsets:
+            break
+        offsets = moved
+    else:
+        raise SystemExit("%s: layout did not settle after 64 rounds" % pkg.path)
+
+    out = bytearray(head)
+    for region in layout:
+        if region == "names":
+            out += names
+        elif region == "imports":
+            out += imports
+        elif region == "exports":
+            out += table
+        else:
+            for e in order:
+                out += blobs[e["index"]]
+    if len(out) != total:
+        raise SystemExit("%s: assembled %d bytes, layout says %d" % (pkg.path, len(out), total))
+    if len(out) < 0x24:
+        raise SystemExit("%s: header is too short to carry the table offsets" % pkg.path)
+    struct.pack_into("<I", out, 0x10, starts.get("names", pkg.name_offset))
+    struct.pack_into("<I", out, 0x18, starts["exports"])
+    struct.pack_into("<I", out, 0x20, starts["imports"])
+    return bytes(out), {"file_before": len(pkg.data), "file_after": total,
+                        "resized": sum(1 for e in pkg.exports if len(blobs[e["index"]]) != e["size"]),
+                        "payloads": len(blobs)}
+
+
 def sample_exports(pkg, count=5, delta=0):
     """Exports worth resizing: the extremes, and the ones sitting on a compact-index boundary.
 
@@ -498,6 +567,41 @@ def selftest():
                   % (index, delta, why, info["size_before"], info["size_after"],
                      info["file_before"], info["file_after"],
                      ", export table widened" if widened else ""))
+        # More than one payload at once: what a whole-package rebuild does. Two exports change length and the
+        # third does not, so the case is the map rather than a delta -- and every payload must read back from
+        # where the settled layout put it.
+        path = os.path.join(tmpdir, "synthetic-blobs.u")
+        sizes = [63, 40, 200]
+        synthesize(path, sizes)
+        pkg = Package(path)
+        pkg.read_names()
+        pkg.read_imports()
+        pkg.read_exports()
+        want = {}
+        for e in pkg.exports:
+            blob = pkg.data[e["offset"]:e["offset"] + e["size"]]
+            want[e["index"]] = blob + bytes([0x5A]) * (2 if e["index"] == 0 else 0)
+            if e["index"] == 2:
+                want[e["index"]] = blob[:-5]
+        built, info = relayout_blobs(pkg, want)
+        out_path = os.path.join(tmpdir, "synthetic-blobs-out.u")
+        with open(out_path, "wb") as fh:
+            fh.write(built)
+        back = Package(out_path)
+        back.read_names()
+        back.read_imports()
+        back.read_exports()
+        for e in back.exports:
+            got = back.data[e["offset"]:e["offset"] + e["size"]]
+            if got != want[e["index"]]:
+                print("FAIL synthetic blobs: export %d reads back %d bytes, wrote %d"
+                      % (e["index"], len(got), len(want[e["index"]])))
+                return 1
+        if info["resized"] != 2:
+            print("FAIL synthetic blobs: %d payloads resized, two were given new lengths" % info["resized"])
+            return 1
+        print("ok   synthetic blobs: two of three payloads resized at once, file %d -> %d, every payload reads back"
+              % (info["file_before"], info["file_after"]))
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
     return 0

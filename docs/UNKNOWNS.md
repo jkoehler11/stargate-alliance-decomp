@@ -7312,6 +7312,18 @@ profile's span counts are the floor statement: the shipped text is confirmed to 
 characters and differs only in the stretches the class rows name, so a reconstruction that trusts the text is wrong
 by exactly those spans.
 
+**2026-11-30: the pair is a position the writer moves, and the 19 are text, not a rule failure.** The repack stage
+needed to know whether a `Function`'s `w1`/`w2` survives a class text that changes length, so it derives the pair
+itself (`tools/uscript-package.py --refresh-pairs`) and counts its agreement with the shipped pair: **11,668
+exact, 19 differ**, the same 19 above, reached by a second tool from the payload side instead of the text side.
+The writer leaves those 19 as shipped, because their class text does not change there and rewriting a pair the
+text does not justify would be inventing a difference. When the text *does* change the pair follows it: prepending
+seven characters and one newline to `PlayerController`'s text moved **486 of its 487 function pairs by exactly
+seven characters and one line**, and the single exception is `DualServerMove` — already recorded above as 52
+characters / 2 lines off. So a compile loop that edits a class recomputes the pair per declaration and does not
+need to search for it; the search (`candidates`/`pick`) is only how a shipped pair is *identified* among a
+class's same-named declarations.
+
 ## U48. 1,030 classes are named by no content, no script and no reachable default — measured, and narrowed to 174
 
 **Answered (2026-11-29): the defaults channel is real, and it is 144 classes of the residue.** `CUT_CONTENT.md`
