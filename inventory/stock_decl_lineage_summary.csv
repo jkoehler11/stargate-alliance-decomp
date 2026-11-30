@@ -1,0 +1,33 @@
+metric,value,detail
+classes_covered,298,non-`same` rows of inventory/stock_decl_diff.csv
+source_fork,39,
+source_drift,125,
+source_no-stock,134,
+lineage_all-lines,0,
+lineage_ut2004-line,47,
+lineage_126-line,7,
+lineage_one-line,0,
+lineage_union,1,
+lineage_none,109,
+lineage_no-stock,134,
+source_drift_at_ut2004-line,47,
+source_drift_at_126-line,7,
+source_drift_at_union,1,
+source_drift_at_none,70,
+source_fork_at_none,39,
+declarations_deciding,3096,
+names_fork-add,965,
+names_fork-drop,24,
+names_fork-with-ut2004,1527,
+names_fork-with-126,118,
+names_stock-ut2004-only,305,
+names_stock-126-only,157,
+rows_with_deviations,93,a fork declaration on no stock line
+rows_with_missing,17,a stock declaration the fork lacks everywhere
+rows_with_contested,125,"the lines disagree, and with the fork"
+deviations,965,declarations on no stock line
+missing,24,stock declarations the fork lacks
+contested,2107,
+census_3374_parsed,537,classes read in the 3374 tree
+census_3339_parsed,537,classes read in the 3339 tree
+census_126_parsed,478,classes read in the 126 tree
