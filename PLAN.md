@@ -20779,15 +20779,15 @@ reconstruction — reproduce the 2005 behavior, not the port's fix.
 
 **Next.**
 
-- [ ] 3.6x **UT2004 L1 experiment**: install UT2004 Linux + OldUnreal (free), generate declaration-only
-      `SGEngine`/`SGBase`/`SGGUI` stubs from `inventory/classes.csv` and `inventory/uscript_decls.csv`, and compile
-      `Stargateeffects` first; record the error classes. Do not claim the 130 gate is solved.
+- [x] 3.6x **UT2004 L1 experiment**: the full 3374 content tree replaced the declaration-only stub route (the stubs
+      existed to replace missing stock packages); `Stargateeffects` compiles to the measured `name()` type error and
+      `docs/COMPILER_UT2004.md` holds the run. The 130 gate is still not solved.
 - [ ] 4.8x **stock declaration diff**: build the stock class table from the UT2004 source or packages and produce a
       declaration-level diff per package for `docs/systems/FORK_SURFACE.md`; bucket version drift before calling a
       difference a fork change.
-- [ ] 2.5x **tuning inventory**: parse all 137 files, map the 328 sections to classes, implement the parent-section
-      inheritance, and compare effective values with the decoded class defaults. Add `inventory/tweak_sections.csv`
-      and a `docs/systems/TUNING.md` only when the measurement exists.
+- [x] 2.5x **tuning inventory**: the 137 files, 331/337 section resolution, the loader's own-file rule and the 670
+      tuning values are measured in `inventory/tweak_*.csv` and `docs/systems/TUNING.md`; the parent-file inheritance
+      is port behavior, not an image mechanism.
 - [x] 7.4x **regression matrix**: the 19-row mission acceptance matrix in `docs/REGRESSION.md` names the class/state
       and observable behavior for each mission-level fix.
 - [~] 7.4y **mission assertion instrument**: the anchor resolver (`tools/mission-anchors.py`, 45 anchors over 19 rows)
@@ -21355,8 +21355,8 @@ naming the loop is a decompile of `0x6c100`. Then the standing items:
 - [x] 2.5ac **the entries into `LoadConfig`** -- 14 sites, argument shapes, the filename population, and the
       correction to 2.5ab's five.
 - [x] 2.5ab **the loader's own body** -- its "what is left" (does any caller supply arg3) is answered above.
-- [ ] 2.5x **tuning inheritance** -- the port-behavior rule is now stated; a runtime measurement is still the
-      only way to see a level apply it.
+- [x] 2.5x **tuning inheritance** -- measured at runtime in the 21268/21316 notes: one mission load reads 33
+      `(section, file)` pairs, 29 the loader's own file; the 670 values are the observable difference.
 - [ ] 7.4x **regression matrix** as before.
 
 Files: `tools/loadconfig-entries.py`, `inventory/loadconfig_entries.csv`, `inventory/artifact_hashes.csv`,
@@ -21501,3 +21501,18 @@ date the 70 no-line rows' 857 declarations if a newer UE2.5 tree than 3374 can b
 Files: `tools/stock-decl-lineage.py`, `tools/stock-twin-scan.py`, `inventory/stock_decl_lineage*.csv`,
 `inventory/stock_twin_*.csv`, `Makefile`, `docs/systems/FORK_SURFACE.md`, `docs/ARTIFACTS.md`,
 `inventory/artifact_hashes.csv`, `PLAN.md`. No game data, no package, no generated package artifact.
+
+### Execution notes (2026-11-29, plan correction: 3.6x is superseded, and the two stale 2.5x lines are closed)
+
+**3.6x.** The declaration-only `SGEngine`/`SGBase`/`SGGUI` stub route was proposed for a missing stock tree. The
+3339 dedicated-server content overlaid with 3374 supplies that tree, so the stubs would invent the declarations
+they are meant to test. `Stargateeffects` now parses 77 and compiles 34 before the measured `name(Tag$i)` type
+error, and 77/77 once that line is replaced; the full-tree run is in `docs/COMPILER_UT2004.md`. 3.6x is closed as
+**superseded**, not as a claim that the compiler gate is solved: 130/4 remains open.
+
+**2.5x.** The top `[ ]` line and the line at the older "tuning inheritance" note are stale: 2.5x is already `[x]`
+at the 21268 and 21316 notes, with the one-mission-load runtime read (33 `(section, file)` pairs, 29 the loader's
+own file) and the 670-value observable difference in `docs/systems/TUNING.md`. This correction only aligns the
+plan with those measurements; it adds no new claim.
+
+Files: `PLAN.md`, `docs/COMPILER_UT2004.md`. No game data, no artifact changes.
