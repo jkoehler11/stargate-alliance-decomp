@@ -21747,8 +21747,10 @@ itself; the 1,112 residue objects have no construction order in the file at all.
 
 - [~] 5.4 **the reference half of the checkpoint format** -- resolution measured; the load's binding body and the
   residue spawn order are the two reads left.
-- [ ] 6.4 **a rebuilt checkpoint a load accepts** -- the writer (5.4) plus the name-and-class contract with the
-  `.unr` this note measures.
+- [~] 6.4 **a rebuilt checkpoint a load accepts** -- the writer's selection rule is measured
+  (the delta join: 90.8% of tags differ from the class default, the residue is null
+  references); open: the baseline (class default versus the map's placed value) and the
+  name-and-class contract with the `.unr`.
 
 Files: `tools/checkpoint-refs.py`, `inventory/checkpoint_files.csv`, `inventory/checkpoint_refs.csv`, `Makefile`,
 `tools/ci.py`, `docs/systems/CHECKPOINTS.md`, `docs/formats/sgs-checkpoint.md`, `docs/UNKNOWNS.md`, `PLAN.md`,
@@ -21818,14 +21820,61 @@ already answered. Both are dealt with here, plus the write half's first measurem
   the two settled items (`FUN_00063cb0`, the arity bound) are dropped from it. `docs/UNKNOWNS.md` U5 says the
   same thing in the same commit.
 
-**Next.** 5.4 stays open on the `+0x10` slot's name only; 6.4's writer starts from the delta join above.
+**Next.** 5.4 stays open on the `+0x10` slot's name only; 6.4's writer has its selection
+rule and its open half is the baseline and the name-and-class contract (note below).
+
 
 - [~] 5.4 **the reference half of the checkpoint format** -- resolution and binding measured; the name of the
   `+0x10` dispatch slot is the last read.
-- [ ] 6.4 **a rebuilt checkpoint a load accepts** -- the writer's selection rule (value versus class default,
-  `inventory/checkpoint_schema_coverage.csv`) and then the name-and-class contract with the `.unr`.
+- [~] 6.4 **a rebuilt checkpoint a load accepts** -- the writer's selection rule is measured
+  (the delta join: 90.8% of tags differ from the class default, the residue is null
+  references); open: the baseline (class default versus the map's placed value) and the
+  name-and-class contract with the `.unr`.
 
 Files: `tools/gate-field-owners.py`, `tools/checkpoint-schema-coverage.py`,
 `inventory/gate_field_owners.csv`, `inventory/checkpoint_schema_coverage.csv`, `Makefile`,
 `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`, `docs/ARTIFACTS.md`,
 `inventory/artifact_hashes.csv`. No game data, no decompiled output.
+
+### Execution notes (2026-11-30, the writer's rule measured per tag: the delta holds and the residue is a reference the file cannot name)
+
+The section above left the write rule as a hypothesis with a join for its test. `tools/checkpoint-defaults-join.py`
+(`make checkpoint-defaults`, four artifacts) makes it, per tag, against the class default the defaults-block
+locator already commits.
+
+- **The delta holds where it was falsifiable, and the falsifier is 0.13%.** Of 18,967 property tags (19,080 less
+  the 113 array-indexed ones), **17,223 differ from their class default and 1,744 equal it**. The rule forbids an
+  equal tag outright; the counterexamples are 25 — `AccelRate` 9, `MinPlayers` 9, `KParams` 7. Every tag whose
+  value is its type's zero (163 bools `false`, 45 floats `0.0`, 32 bytes, 20 ints, 4 zero structs) sits against a
+  *non-zero* default, which is the rule working rather than a hole in it.
+- **1,719 of the 1,744 equal tags are object references written as `None`**, and that is the interesting half:
+  `PhysicsVolume` on all 1,407 actors that carry it (the earlier note's "all 1,407 are zero"), then `HeadVolume`
+  83, `InitialRoster` 41, `Base` 29. A reference to a level object the checkpoint does not export cannot be named,
+  so the tag is written with index 0 instead of being dropped — a rebuilt **writer** has to reproduce a null
+  reference tag, which the "omit what equals the default" reading would lose.
+- **Two baselines still fit the residue and this join cannot separate them**: the class default with an unnameable
+  reference, or the **map's placed value** for the same actor (a checkpoint snapshots a level, so an actor's
+  baseline may be where the editor left it). Both predict the nulls; the `.unr`'s block for the same actor is the
+  read that decides, and it is the next instrument rather than another pass over these bytes.
+- **The tag order is one order per class.** 36,993 of the 37,009 pairs of blocks instantiating the same class and
+  sharing two or more tags put those tags in the same relative order (16 disagree), so the 1,460 blocks are not
+  1,460 orderings. Against a reference, the chain's defaults-block order reproduces 263 of the 431 blocks with two
+  orderable tags and the declaration order 0 of those (45 of all 1,460 on its own, wider, matched set) — so the
+  declaration order stays rejected and the defaults block is the nearer witness without being the rule. Only
+  2,803 of the 19,080 block tags are orderable this way: a tag naming a property no block tags has the type's
+  zero for a default, so it has no position in either reference.
+- **The defaults the join reads are the committed ones.** The 37 classes that supply a `chain` default all carry
+  the tag count `inventory/class_defaults_per_class.csv` records for them, and the walk sees 19,080 tags, the
+  corpus total the independent parser reads. Both are `--check`-time columns, so a drift shows as a red gate.
+
+**Next.** 6.4's writer has its selection rule; its open half is the baseline (the map's block for the same actor)
+and then the name-and-class contract with the `.unr`.
+
+- [~] 6.4 **a rebuilt checkpoint a load accepts** -- the writer's selection rule measured (the delta join: 90.8%
+  of tags differ from the class default, the residue is null references); open: the baseline (class default
+  versus the map's placed value) and the name-and-class contract with the `.unr`.
+
+Files: `tools/checkpoint-defaults-join.py`, `inventory/checkpoint_defaults_join.csv`,
+`inventory/checkpoint_defaults_census.csv`, `inventory/checkpoint_tag_order.csv`,
+`inventory/checkpoint_defaults_witness.csv`, `Makefile`, `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`,
+`docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`. No game data, no decompiled output.

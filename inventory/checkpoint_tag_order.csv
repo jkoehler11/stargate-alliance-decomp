@@ -1,0 +1,1461 @@
+file,class,object_index,tags,matched_defaults,ordered_defaults,matched_declared,ordered_declared,unmatched,first_unordered,chain_depth,chain_blocks
+C_M02A_Drillsite.sgs,Oneill,1,37,27,0,37,0,10,bPhysicsAnimUpdate,7,260
+C_M02A_Drillsite.sgs,Carter,2,37,27,0,37,0,10,bPhysicsAnimUpdate,7,260
+C_M02A_Drillsite.sgs,Tealc,3,38,32,0,38,0,6,EyeHeight,7,265
+C_M02A_Drillsite.sgs,Jackson,4,37,27,0,37,0,10,bPhysicsAnimUpdate,7,259
+C_M02A_Drillsite.sgs,Hummvee,5,21,3,0,21,0,18,KParams,8,233
+C_M02A_Drillsite.sgs,SGTeamRoster,6,9,1,0,9,0,8,,7,58
+C_M02A_Drillsite.sgs,HummveeMachineGun,7,22,17,0,22,0,5,Health,9,166
+C_M02A_Drillsite.sgs,UnrealTeamInfo,8,6,0,0,6,0,6,,6,53
+C_M02A_Drillsite.sgs,SquadAISG,9,18,0,0,18,0,18,,6,71
+C_M02A_Drillsite.sgs,HummveeInteriorSeat,10,21,3,1,21,0,18,,7,160
+C_M02A_Drillsite.sgs,HummveeInteriorSeat,11,21,3,1,21,0,18,,7,160
+C_M02A_Drillsite.sgs,StargatePlayer,12,26,0,0,26,0,26,,6,139
+C_M02A_Drillsite.sgs,SVehicleTrigger,13,15,3,1,15,0,12,,4,40
+C_M02A_Drillsite.sgs,P90Prototype,14,18,2,1,18,0,16,,6,130
+C_M02A_Drillsite.sgs,TeamPlayerReplicationInfo,15,17,0,0,17,0,17,,6,51
+C_M02A_Drillsite.sgs,SVehicleTrigger,16,15,3,1,15,0,12,,4,40
+C_M02A_Drillsite.sgs,P90Prototype,17,18,2,1,18,0,16,,6,130
+C_M02A_Drillsite.sgs,BotSG,18,45,1,0,45,0,44,,8,108
+C_M02A_Drillsite.sgs,BotSG,19,43,1,0,43,0,42,,8,108
+C_M02A_Drillsite.sgs,STAFFWEAPON,20,17,1,0,17,0,16,,6,152
+C_M02A_Drillsite.sgs,BotSG,21,43,1,0,43,0,42,,8,108
+C_M02A_Drillsite.sgs,P90MeleeAmmo,22,9,0,0,9,0,9,,6,53
+C_M02A_Drillsite.sgs,TeamPlayerReplicationInfo,23,14,0,0,14,0,14,,6,51
+C_M02A_Drillsite.sgs,SVehicleTrigger,24,15,3,1,15,0,12,,4,40
+C_M02A_Drillsite.sgs,SVehicleTrigger,25,15,3,1,15,0,12,,4,40
+C_M02A_Drillsite.sgs,UnrealTeamInfo,26,6,0,0,6,0,6,,6,53
+C_M02A_Drillsite.sgs,P90Prototype,27,18,2,1,18,0,16,,6,130
+C_M02A_Drillsite.sgs,SVehicleTrigger,28,15,3,1,15,0,12,,4,40
+C_M02A_Drillsite.sgs,P90MeleeAmmo,29,9,0,0,9,0,9,,6,53
+C_M02A_Drillsite.sgs,SVehicleTrigger,30,15,3,1,15,0,12,,4,40
+C_M02A_Drillsite.sgs,SVehicleTrigger,31,15,3,1,15,0,12,,4,40
+C_M02A_Drillsite.sgs,P90MeleeAmmo,32,9,0,0,9,0,9,,6,53
+C_M02A_Drillsite.sgs,GatlingGun,33,12,0,0,12,0,12,,7,112
+C_M02A_Drillsite.sgs,Mover,34,21,8,0,21,0,13,CollisionRadius,3,55
+C_M02A_Drillsite.sgs,PistolMeleeAmmo,35,9,0,0,9,0,9,,6,53
+C_M02A_Drillsite.sgs,P90Ammo,36,9,0,0,9,0,9,,6,58
+C_M02A_Drillsite.sgs,GatlingGunAttachment,37,12,0,0,12,0,12,,8,64
+C_M02A_Drillsite.sgs,StaffWeaponAmmo,38,9,0,0,9,0,9,,6,54
+C_M02A_Drillsite.sgs,FragGrenade,39,14,0,0,14,0,14,,7,129
+C_M02A_Drillsite.sgs,FragGrenadeAmmo,40,9,0,0,9,0,9,,7,57
+C_M02A_Drillsite.sgs,PistolAmmo,41,9,0,0,9,0,9,,6,58
+C_M02A_Drillsite.sgs,PistolMeleeAmmo,42,9,0,0,9,0,9,,6,53
+C_M02A_Drillsite.sgs,PistolAmmo,43,9,0,0,9,0,9,,6,58
+C_M02A_Drillsite.sgs,P90MeleeAmmo,44,9,0,0,9,0,9,,6,53
+C_M02A_Drillsite.sgs,FragGrenadeAmmo,45,9,0,0,9,0,9,,7,57
+C_M02A_Drillsite.sgs,FragGrenadeAmmo,46,9,0,0,9,0,9,,7,57
+C_M02A_Drillsite.sgs,P90Ammo,47,9,0,0,9,0,9,,6,58
+C_M02A_Drillsite.sgs,P90Ammo,48,9,0,0,9,0,9,,6,58
+C_M02A_Drillsite.sgs,PistolPrototype,49,14,0,0,14,0,14,,6,135
+C_M02A_Drillsite.sgs,PistolPrototype,50,14,0,0,14,0,14,,6,135
+C_M02A_Drillsite.sgs,SniperRifleAmmo,51,9,0,0,9,0,9,,6,58
+C_M02A_Drillsite.sgs,PistolPrototype,52,14,0,0,14,0,14,,6,135
+C_M02A_Drillsite.sgs,PistolAmmo,53,9,0,0,9,0,9,,6,58
+C_M02A_Drillsite.sgs,StaffWeaponMeleeAmmo,54,9,0,0,9,0,9,,6,55
+C_M02A_Drillsite.sgs,PistolMeleeAmmo,55,9,0,0,9,0,9,,6,53
+C_M02A_Drillsite.sgs,APCM60GunAmmo,56,8,0,0,8,0,8,,6,54
+C_M02A_Drillsite.sgs,FragGrenadeAmmo,57,9,0,0,9,0,9,,7,57
+C_M02A_Drillsite.sgs,FragGrenade,58,14,0,0,14,0,14,,7,129
+C_M02A_Drillsite.sgs,InventoryAttachment,59,9,0,0,9,0,9,,3,40
+C_M02A_Drillsite.sgs,ShieldBeltAttach,60,9,0,0,9,0,9,,4,42
+C_M02A_Drillsite.sgs,Mover,61,24,7,0,24,0,17,CollisionRadius,3,55
+C_M02A_Drillsite.sgs,TeamPlayerReplicationInfo,62,17,0,0,17,0,17,,6,51
+C_M02A_Drillsite.sgs,Mover,63,24,7,0,24,0,17,CollisionRadius,3,55
+C_M02A_Drillsite.sgs,AttachmentP90Weap,64,12,0,0,12,0,12,,6,49
+C_M02A_Drillsite.sgs,APCM60GunMuzzleFlash,65,10,0,0,10,0,10,,5,50
+C_M02A_Drillsite.sgs,ShieldBeltAttach,66,9,0,0,9,0,9,,4,42
+C_M02A_Drillsite.sgs,SVehicleTrigger,67,15,3,1,15,0,12,,4,40
+C_M02A_Drillsite.sgs,InventoryAttachment,68,9,0,0,9,0,9,,3,40
+C_M02A_Drillsite.sgs,FlipVehicleTrigger,69,13,2,1,13,0,11,,4,40
+C_M02A_Drillsite.sgs,ShieldBeltAttach,70,9,0,0,9,0,9,,4,42
+C_M02A_Drillsite.sgs,ShieldBeltAttach,71,9,0,0,9,0,9,,4,42
+C_M02A_Drillsite.sgs,AttachmentP90Weap,72,12,0,0,12,0,12,,6,49
+C_M02A_Drillsite.sgs,TeamPlayerReplicationInfo,73,17,0,0,17,0,17,,6,51
+C_M02A_Drillsite.sgs,FragGrenade,74,14,0,0,14,0,14,,7,129
+C_M02A_Drillsite.sgs,TriggeredCondition,75,6,0,0,6,0,6,,4,37
+C_M02A_Drillsite.sgs,FragGrenade,76,14,0,0,14,0,14,,7,129
+C_M02A_Drillsite.sgs,TriggeredCondition,77,6,0,0,6,0,6,,4,37
+C_M02A_Drillsite.sgs,SNIPERRIFLE,78,12,0,0,12,0,12,,7,155
+C_M02A_Drillsite.sgs,TriggeredCondition,79,6,0,0,6,0,6,,4,37
+C_M02A_Drillsite.sgs,TriggeredCondition,80,7,0,0,7,0,7,,4,37
+C_M02A_Drillsite.sgs,TriggeredCondition,81,7,0,0,7,0,7,,4,37
+C_M02A_Drillsite.sgs,TriggeredCondition,82,7,0,0,7,0,7,,4,37
+C_M02A_Drillsite.sgs,AttachmentP90Weap,83,12,0,0,12,0,12,,6,49
+C_M02A_Drillsite.sgs,ShieldBeltAttach,84,9,0,0,9,0,9,,4,42
+C_M02A_Drillsite.sgs,StaffWeaponAttachment,85,12,0,0,12,0,12,,6,48
+C_M02A_Drillsite.sgs,GameReplicationInfo,86,12,0,0,12,0,12,,5,54
+C_M02A_Drillsite.sgs,Mover,87,24,7,0,24,0,17,CollisionRadius,3,55
+C_M02A_Drillsite.sgs,InventoryAttachment,88,9,0,0,9,0,9,,3,40
+C_M02A_Drillsite.sgs,InventoryAttachment,89,9,0,0,9,0,9,,3,40
+C_M02A_Drillsite.sgs,ShieldBelt,90,9,0,0,9,0,9,,7,69
+C_M02A_Drillsite.sgs,Binoculars,91,9,0,0,9,0,9,,7,135
+C_M02A_Drillsite.sgs,SG1HealthRegenerator,92,9,0,0,9,0,9,,8,52
+C_M02A_Drillsite.sgs,SG1ShieldBelt,93,9,0,0,9,0,9,,8,69
+C_M02A_Drillsite.sgs,SG1ShieldBelt,94,9,0,0,9,0,9,,8,69
+C_M02A_Drillsite.sgs,Binoculars,95,9,0,0,9,0,9,,7,135
+C_M02A_Drillsite.sgs,FORMATION_4_Y,96,6,1,0,6,0,5,,5,51
+C_M02A_Drillsite.sgs,HealthRegenerator,97,9,0,0,9,0,9,,7,52
+C_M02A_Drillsite.sgs,IntelligentSpawner,98,11,0,0,11,0,11,,3,42
+C_M02A_Drillsite.sgs,SceneReplicationInfo,99,7,0,0,7,0,7,,5,46
+C_M02A_Drillsite.sgs,AutosaveCheckpoint,100,9,4,0,9,0,5,CollisionRadius,5,41
+C_M02A_Drillsite.sgs,IntelligentSpawner,101,11,0,0,11,0,11,,3,42
+C_M02A_Drillsite.sgs,IntelligentSpawner,102,11,0,0,11,0,11,,3,42
+C_M02A_Drillsite.sgs,IntelligentSpawner,103,10,0,0,10,0,10,,3,42
+C_M02A_Drillsite.sgs,TeamAI,104,8,0,0,8,0,8,,4,46
+C_M02A_Drillsite.sgs,FORMATION_4_Y_Tight,105,11,1,0,11,0,10,,5,51
+C_M02A_Drillsite.sgs,SG1HealthRegenerator,106,9,0,0,9,0,9,,8,52
+C_M02A_Drillsite.sgs,TeamAI,107,9,0,0,9,0,9,,4,46
+C_M02A_Drillsite.sgs,SG1ShieldBelt,108,9,0,0,9,0,9,,8,69
+C_M02A_Drillsite.sgs,IntelligentSpawner,109,11,0,0,11,0,11,,3,42
+C_M02A_Drillsite.sgs,SGTeamAI,110,10,0,0,10,0,10,,5,46
+C_M02A_Drillsite.sgs,IntelligentSpawner,111,11,0,0,11,0,11,,3,42
+C_M02A_Drillsite.sgs,IntelligentSpawner,112,11,0,0,11,0,11,,3,42
+C_M02A_Drillsite.sgs,Binoculars,113,9,0,0,9,0,9,,7,135
+C_M02A_Drillsite.sgs,IntelligentSpawner,114,11,0,0,11,0,11,,3,42
+C_M02A_Drillsite.sgs,IntelligentSpawner,115,11,0,0,11,0,11,,3,42
+C_M02A_Drillsite.sgs,IntelligentSpawner,116,11,0,0,11,0,11,,3,42
+C_M02A_Drillsite.sgs,IntelligentSpawner,117,10,0,0,10,0,10,,3,42
+C_M02A_Drillsite.sgs,TriggeredCondition,118,7,0,0,7,0,7,,4,37
+C_M02A_Drillsite.sgs,TriggeredCondition,119,7,0,0,7,0,7,,4,37
+C_M02A_Drillsite.sgs,Mover,120,18,2,1,18,0,16,,3,55
+C_M02A_Drillsite.sgs,SGLevelGamePlay,121,7,0,0,7,0,7,,5,56
+C_M02A_Drillsite.sgs,Mover,122,30,3,1,30,0,27,,3,55
+C_M02A_Drillsite.sgs,Binoculars,123,9,0,0,9,0,9,,7,135
+C_M02A_Drillsite.sgs,SG1HealthRegenerator,124,9,0,0,9,0,9,,8,52
+C_M02A_Drillsite.sgs,StoryModeGame,125,14,1,0,14,0,13,,6,97
+C_M02A_Drillsite.sgs,SoundTrigger,126,8,0,0,8,0,8,,5,45
+C_M02A_Drillsite.sgs,ScriptedController,127,18,0,0,18,0,18,,5,54
+C_M02A_Drillsite.sgs,KarmaParamsSkel,128,3,1,0,3,1,2,,4,17
+C_M02A_Drillsite.sgs,KarmaParamsRBFull,133,16,12,1,16,0,4,,4,17
+C_M02A_Drillsite.sgs,KarmaParamsSkel,148,3,1,0,3,1,2,,4,17
+C_M02A_Drillsite.sgs,IntelligentSpawner,155,8,0,0,8,0,8,,3,42
+C_M02A_Drillsite.sgs,ShieldBelt,156,9,0,0,9,0,9,,7,69
+C_M02A_Drillsite.sgs,Trigger,157,14,5,0,14,0,9,CollisionRadius,4,40
+C_M02A_Drillsite.sgs,KarmaParamsSkel,158,3,1,0,3,1,2,,4,17
+C_M02A_Drillsite.sgs,SoundTrigger,160,10,2,1,10,0,8,,5,45
+C_M02A_Drillsite.sgs,Trigger,161,12,4,0,12,0,8,CollisionRadius,4,40
+C_M02A_Drillsite.sgs,AutosaveCheckpoint,162,10,5,0,10,0,5,CollisionRadius,5,41
+C_M02A_Drillsite.sgs,IntelligentSpawner,163,8,0,0,8,0,8,,3,42
+C_M02A_Drillsite.sgs,IntelligentSpawner,168,8,0,0,8,0,8,,3,42
+C_M02A_Drillsite.sgs,IntelligentSpawner,169,8,0,0,8,0,8,,3,42
+C_M02A_Drillsite.sgs,IntelligentSpawner,170,8,0,0,8,0,8,,3,42
+C_M02A_Drillsite.sgs,IntelligentSpawner,171,8,0,0,8,0,8,,3,42
+C_M02A_Drillsite.sgs,IntelligentSpawner,172,8,0,0,8,0,8,,3,42
+C_M02A_Drillsite.sgs,IntelligentSpawner,174,8,0,0,8,0,8,,3,42
+C_M02A_Drillsite.sgs,IntelligentSpawner,175,8,0,0,8,0,8,,3,42
+C_M02A_Drillsite.sgs,StargateTextTrigger,176,7,0,0,7,0,7,,4,42
+C_M02A_Drillsite.sgs,IntelligentSpawner,177,8,0,0,8,0,8,,3,42
+C_M02A_Drillsite.sgs,IntelligentSpawner,178,8,0,0,8,0,8,,3,42
+C_M02A_Drillsite.sgs,IntelligentSpawner,179,8,0,0,8,0,8,,3,42
+C_M02A_Drillsite.sgs,IntelligentSpawner,180,8,0,0,8,0,8,,3,42
+C_M02A_Drillsite.sgs,ScriptedController,181,16,0,0,16,0,16,,5,54
+C_M02A_Drillsite.sgs,Trigger,182,12,4,0,12,0,8,CollisionRadius,4,40
+C_M02A_Drillsite.sgs,Mover,183,19,6,0,19,0,13,CollisionRadius,3,55
+C_M02A_Drillsite.sgs,Trigger,184,12,4,0,12,0,8,CollisionRadius,4,40
+C_M02A_Drillsite.sgs,Trigger,185,12,3,1,12,0,9,,4,40
+C_M02A_Drillsite.sgs,Mover,186,18,5,0,18,0,13,CollisionRadius,3,55
+C_M02A_Drillsite.sgs,TriggeredCondition,187,6,0,0,6,0,6,,4,37
+C_M02A_Drillsite.sgs,Mover,188,18,5,0,18,0,13,CollisionRadius,3,55
+C_M02A_Drillsite.sgs,Mover,189,20,6,0,20,0,14,CollisionRadius,3,55
+C_M02A_Drillsite.sgs,SGUseTrigger,191,12,1,0,12,0,11,,5,43
+C_M02A_Drillsite.sgs,SGUseTrigger,192,14,2,1,14,0,12,,5,43
+C_M02A_Drillsite.sgs,SGUseTrigger,193,13,1,0,13,0,12,,5,43
+C_M02A_Drillsite.sgs,SGUseTrigger,194,12,1,0,12,0,11,,5,43
+C_M02A_Drillsite.sgs,Mover,195,26,6,0,26,0,20,CollisionRadius,3,55
+C_M02A_Drillsite.sgs,Mover,196,26,6,0,26,0,20,CollisionRadius,3,55
+C_M02A_Drillsite.sgs,KarmaParamsSkel,208,3,1,0,3,1,2,,4,17
+C_M02A_Firstsymbol.sgs,Tealc,1,36,30,0,36,0,6,EyeHeight,7,265
+C_M02A_Firstsymbol.sgs,Oneill,2,37,13,0,37,0,24,Rotation,7,260
+C_M02A_Firstsymbol.sgs,Jackson,3,36,12,0,36,0,24,Rotation,7,259
+C_M02A_Firstsymbol.sgs,Carter,4,38,14,0,38,0,24,Rotation,7,260
+C_M02A_Firstsymbol.sgs,Hummvee,5,17,3,0,17,0,14,KParams,8,233
+C_M02A_Firstsymbol.sgs,SGTeamRoster,6,9,1,0,9,0,8,,7,58
+C_M02A_Firstsymbol.sgs,HummveeMachineGun,7,19,15,0,19,0,4,Health,9,166
+C_M02A_Firstsymbol.sgs,SquadAISG,8,17,0,0,17,0,17,,6,71
+C_M02A_Firstsymbol.sgs,HummveeInteriorSeat,9,17,3,1,17,0,14,,7,160
+C_M02A_Firstsymbol.sgs,HummveeInteriorSeat,10,17,3,1,17,0,14,,7,160
+C_M02A_Firstsymbol.sgs,StargatePlayer,11,23,0,0,23,0,23,,6,139
+C_M02A_Firstsymbol.sgs,BotSG,12,35,1,0,35,0,34,,8,108
+C_M02A_Firstsymbol.sgs,BotSG,13,37,1,0,37,0,36,,8,108
+C_M02A_Firstsymbol.sgs,BotSG,14,35,1,0,35,0,34,,8,108
+C_M02A_Firstsymbol.sgs,STAFFWEAPON,15,17,1,0,17,0,16,,6,152
+C_M02A_Firstsymbol.sgs,UnrealTeamInfo,16,6,0,0,6,0,6,,6,53
+C_M02A_Firstsymbol.sgs,P90Prototype,17,17,1,0,17,0,16,,6,130
+C_M02A_Firstsymbol.sgs,UnrealTeamInfo,18,6,0,0,6,0,6,,6,53
+C_M02A_Firstsymbol.sgs,TeamPlayerReplicationInfo,19,12,0,0,12,0,12,,6,51
+C_M02A_Firstsymbol.sgs,P90MeleeAmmo,20,9,0,0,9,0,9,,6,53
+C_M02A_Firstsymbol.sgs,P90MeleeAmmo,21,9,0,0,9,0,9,,6,53
+C_M02A_Firstsymbol.sgs,P90Prototype,22,17,1,0,17,0,16,,6,130
+C_M02A_Firstsymbol.sgs,P90Prototype,23,17,1,0,17,0,16,,6,130
+C_M02A_Firstsymbol.sgs,P90MeleeAmmo,24,9,0,0,9,0,9,,6,53
+C_M02A_Firstsymbol.sgs,SVehicleTrigger,25,15,3,1,15,0,12,,4,40
+C_M02A_Firstsymbol.sgs,Mover,26,21,8,0,21,0,13,CollisionRadius,3,55
+C_M02A_Firstsymbol.sgs,SVehicleTrigger,27,15,3,1,15,0,12,,4,40
+C_M02A_Firstsymbol.sgs,GatlingGun,28,12,0,0,12,0,12,,7,112
+C_M02A_Firstsymbol.sgs,FragGrenadeAmmo,29,9,0,0,9,0,9,,7,57
+C_M02A_Firstsymbol.sgs,FragGrenadeAmmo,30,9,0,0,9,0,9,,7,57
+C_M02A_Firstsymbol.sgs,StaffWeaponAmmo,31,9,0,0,9,0,9,,6,54
+C_M02A_Firstsymbol.sgs,PistolMeleeAmmo,32,9,0,0,9,0,9,,6,53
+C_M02A_Firstsymbol.sgs,PistolAmmo,33,9,0,0,9,0,9,,6,58
+C_M02A_Firstsymbol.sgs,StaffWeaponMeleeAmmo,34,9,0,0,9,0,9,,6,55
+C_M02A_Firstsymbol.sgs,P90Ammo,35,9,0,0,9,0,9,,6,58
+C_M02A_Firstsymbol.sgs,APCM60GunAmmo,36,8,0,0,8,0,8,,6,54
+C_M02A_Firstsymbol.sgs,P90Ammo,37,9,0,0,9,0,9,,6,58
+C_M02A_Firstsymbol.sgs,PistolPrototype,38,14,0,0,14,0,14,,6,135
+C_M02A_Firstsymbol.sgs,PistolPrototype,39,14,0,0,14,0,14,,6,135
+C_M02A_Firstsymbol.sgs,TeamPlayerReplicationInfo,40,15,0,0,15,0,15,,6,51
+C_M02A_Firstsymbol.sgs,SniperRifleAmmo,41,9,0,0,9,0,9,,6,58
+C_M02A_Firstsymbol.sgs,P90Ammo,42,9,0,0,9,0,9,,6,58
+C_M02A_Firstsymbol.sgs,PistolAmmo,43,9,0,0,9,0,9,,6,58
+C_M02A_Firstsymbol.sgs,PistolMeleeAmmo,44,9,0,0,9,0,9,,6,53
+C_M02A_Firstsymbol.sgs,TeamPlayerReplicationInfo,45,15,0,0,15,0,15,,6,51
+C_M02A_Firstsymbol.sgs,PistolPrototype,46,14,0,0,14,0,14,,6,135
+C_M02A_Firstsymbol.sgs,FragGrenadeAmmo,47,9,0,0,9,0,9,,7,57
+C_M02A_Firstsymbol.sgs,PistolAmmo,48,9,0,0,9,0,9,,6,58
+C_M02A_Firstsymbol.sgs,P90MeleeAmmo,49,9,0,0,9,0,9,,6,53
+C_M02A_Firstsymbol.sgs,FragGrenadeAmmo,50,9,0,0,9,0,9,,7,57
+C_M02A_Firstsymbol.sgs,GatlingGunAttachment,51,12,0,0,12,0,12,,8,64
+C_M02A_Firstsymbol.sgs,TeamPlayerReplicationInfo,52,15,0,0,15,0,15,,6,51
+C_M02A_Firstsymbol.sgs,PistolMeleeAmmo,53,9,0,0,9,0,9,,6,53
+C_M02A_Firstsymbol.sgs,FragGrenade,54,14,0,0,14,0,14,,7,129
+C_M02A_Firstsymbol.sgs,FragGrenade,55,14,0,0,14,0,14,,7,129
+C_M02A_Firstsymbol.sgs,ShieldBeltAttach,56,9,0,0,9,0,9,,4,42
+C_M02A_Firstsymbol.sgs,ShieldBeltAttach,57,9,0,0,9,0,9,,4,42
+C_M02A_Firstsymbol.sgs,InventoryAttachment,58,9,0,0,9,0,9,,3,40
+C_M02A_Firstsymbol.sgs,InventoryAttachment,59,9,0,0,9,0,9,,3,40
+C_M02A_Firstsymbol.sgs,Mover,60,24,7,0,24,0,17,CollisionRadius,3,55
+C_M02A_Firstsymbol.sgs,Mover,61,24,7,0,24,0,17,CollisionRadius,3,55
+C_M02A_Firstsymbol.sgs,Mover,62,24,7,0,24,0,17,CollisionRadius,3,55
+C_M02A_Firstsymbol.sgs,AttachmentP90Weap,63,12,0,0,12,0,12,,6,49
+C_M02A_Firstsymbol.sgs,AttachmentP90Weap,64,12,0,0,12,0,12,,6,49
+C_M02A_Firstsymbol.sgs,SVehicleTrigger,65,15,3,1,15,0,12,,4,40
+C_M02A_Firstsymbol.sgs,SVehicleTrigger,66,15,3,1,15,0,12,,4,40
+C_M02A_Firstsymbol.sgs,FragGrenade,67,14,0,0,14,0,14,,7,129
+C_M02A_Firstsymbol.sgs,SVehicleTrigger,68,15,3,1,15,0,12,,4,40
+C_M02A_Firstsymbol.sgs,SNIPERRIFLE,69,12,0,0,12,0,12,,7,155
+C_M02A_Firstsymbol.sgs,SVehicleTrigger,70,15,3,1,15,0,12,,4,40
+C_M02A_Firstsymbol.sgs,APCM60GunMuzzleFlash,71,10,0,0,10,0,10,,5,50
+C_M02A_Firstsymbol.sgs,SVehicleTrigger,72,15,3,1,15,0,12,,4,40
+C_M02A_Firstsymbol.sgs,FlipVehicleTrigger,73,13,2,1,13,0,11,,4,40
+C_M02A_Firstsymbol.sgs,ShieldBeltAttach,74,9,0,0,9,0,9,,4,42
+C_M02A_Firstsymbol.sgs,SVehicleTrigger,75,15,3,1,15,0,12,,4,40
+C_M02A_Firstsymbol.sgs,ShieldBeltAttach,76,9,0,0,9,0,9,,4,42
+C_M02A_Firstsymbol.sgs,TriggeredCondition,77,6,0,0,6,0,6,,4,37
+C_M02A_Firstsymbol.sgs,InventoryAttachment,78,9,0,0,9,0,9,,3,40
+C_M02A_Firstsymbol.sgs,TriggeredCondition,79,6,0,0,6,0,6,,4,37
+C_M02A_Firstsymbol.sgs,TriggeredCondition,80,6,0,0,6,0,6,,4,37
+C_M02A_Firstsymbol.sgs,TriggeredCondition,81,7,0,0,7,0,7,,4,37
+C_M02A_Firstsymbol.sgs,AttachmentP90Weap,82,12,0,0,12,0,12,,6,49
+C_M02A_Firstsymbol.sgs,ShieldBeltAttach,83,9,0,0,9,0,9,,4,42
+C_M02A_Firstsymbol.sgs,TriggeredCondition,84,7,0,0,7,0,7,,4,37
+C_M02A_Firstsymbol.sgs,TriggeredCondition,85,7,0,0,7,0,7,,4,37
+C_M02A_Firstsymbol.sgs,GameReplicationInfo,86,12,0,0,12,0,12,,5,54
+C_M02A_Firstsymbol.sgs,FragGrenade,87,14,0,0,14,0,14,,7,129
+C_M02A_Firstsymbol.sgs,InventoryAttachment,88,9,0,0,9,0,9,,3,40
+C_M02A_Firstsymbol.sgs,StaffWeaponAttachment,89,12,0,0,12,0,12,,6,48
+C_M02A_Firstsymbol.sgs,Binoculars,90,9,0,0,9,0,9,,7,135
+C_M02A_Firstsymbol.sgs,ShieldBelt,91,9,0,0,9,0,9,,7,69
+C_M02A_Firstsymbol.sgs,SG1HealthRegenerator,92,9,0,0,9,0,9,,8,52
+C_M02A_Firstsymbol.sgs,SG1ShieldBelt,93,9,0,0,9,0,9,,8,69
+C_M02A_Firstsymbol.sgs,Binoculars,94,9,0,0,9,0,9,,7,135
+C_M02A_Firstsymbol.sgs,Binoculars,95,9,0,0,9,0,9,,7,135
+C_M02A_Firstsymbol.sgs,SG1ShieldBelt,96,9,0,0,9,0,9,,8,69
+C_M02A_Firstsymbol.sgs,FORMATION_4_Y,97,9,1,0,9,0,8,,5,51
+C_M02A_Firstsymbol.sgs,AutosaveCheckpoint,98,9,4,0,9,0,5,CollisionRadius,5,41
+C_M02A_Firstsymbol.sgs,HealthRegenerator,99,9,0,0,9,0,9,,7,52
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,100,11,0,0,11,0,11,,3,42
+C_M02A_Firstsymbol.sgs,SceneReplicationInfo,101,7,0,0,7,0,7,,5,46
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,102,11,0,0,11,0,11,,3,42
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,103,10,0,0,10,0,10,,3,42
+C_M02A_Firstsymbol.sgs,Mover,104,17,2,1,17,0,15,,3,55
+C_M02A_Firstsymbol.sgs,SG1HealthRegenerator,105,9,0,0,9,0,9,,8,52
+C_M02A_Firstsymbol.sgs,TeamAI,106,8,0,0,8,0,8,,4,46
+C_M02A_Firstsymbol.sgs,SG1ShieldBelt,107,9,0,0,9,0,9,,8,69
+C_M02A_Firstsymbol.sgs,TeamAI,108,8,0,0,8,0,8,,4,46
+C_M02A_Firstsymbol.sgs,SGTeamAI,109,10,0,0,10,0,10,,5,46
+C_M02A_Firstsymbol.sgs,TriggeredCondition,110,7,0,0,7,0,7,,4,37
+C_M02A_Firstsymbol.sgs,TriggeredCondition,111,7,0,0,7,0,7,,4,37
+C_M02A_Firstsymbol.sgs,Binoculars,112,9,0,0,9,0,9,,7,135
+C_M02A_Firstsymbol.sgs,Mover,113,18,2,1,18,0,16,,3,55
+C_M02A_Firstsymbol.sgs,SGLevelGamePlay,114,7,0,0,7,0,7,,5,56
+C_M02A_Firstsymbol.sgs,SG1HealthRegenerator,115,9,0,0,9,0,9,,8,52
+C_M02A_Firstsymbol.sgs,StoryModeGame,116,14,1,0,14,0,13,,6,97
+C_M02A_Firstsymbol.sgs,SoundTrigger,117,6,0,0,6,0,6,,5,45
+C_M02A_Firstsymbol.sgs,ScriptedController,118,18,0,0,18,0,18,,5,54
+C_M02A_Firstsymbol.sgs,KarmaParamsRBFull,123,16,12,1,16,0,4,,4,17
+C_M02A_Firstsymbol.sgs,KarmaParamsSkel,127,3,1,0,3,1,2,,4,17
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,145,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,146,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,KarmaParamsSkel,147,3,1,0,3,1,2,,4,17
+C_M02A_Firstsymbol.sgs,Trigger,148,13,4,0,13,0,9,CollisionRadius,4,40
+C_M02A_Firstsymbol.sgs,SoundTrigger,150,10,2,1,10,0,8,,5,45
+C_M02A_Firstsymbol.sgs,Trigger,151,12,4,0,12,0,8,CollisionRadius,4,40
+C_M02A_Firstsymbol.sgs,AutosaveCheckpoint,152,9,4,0,9,0,5,CollisionRadius,5,41
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,153,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,ShieldBelt,155,9,0,0,9,0,9,,7,69
+C_M02A_Firstsymbol.sgs,KarmaParamsSkel,157,3,1,0,3,1,2,,4,17
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,160,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,161,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,162,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,163,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,164,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,166,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,167,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,168,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,169,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,170,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,171,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,172,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,Trigger,173,12,4,0,12,0,8,CollisionRadius,4,40
+C_M02A_Firstsymbol.sgs,Mover,174,19,6,0,19,0,13,CollisionRadius,3,55
+C_M02A_Firstsymbol.sgs,StargateTextTrigger,175,7,0,0,7,0,7,,4,42
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,176,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,177,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,178,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,Trigger,179,12,4,0,12,0,8,CollisionRadius,4,40
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,180,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,Trigger,181,12,3,1,12,0,9,,4,40
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,182,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,IntelligentSpawner,183,8,0,0,8,0,8,,3,42
+C_M02A_Firstsymbol.sgs,Mover,184,18,5,0,18,0,13,CollisionRadius,3,55
+C_M02A_Firstsymbol.sgs,TriggeredCondition,185,6,0,0,6,0,6,,4,37
+C_M02A_Firstsymbol.sgs,Mover,186,18,5,0,18,0,13,CollisionRadius,3,55
+C_M02A_Firstsymbol.sgs,Mover,187,20,6,0,20,0,14,CollisionRadius,3,55
+C_M02A_Firstsymbol.sgs,SGUseTrigger,189,12,1,0,12,0,11,,5,43
+C_M02A_Firstsymbol.sgs,SGUseTrigger,190,14,2,1,14,0,12,,5,43
+C_M02A_Firstsymbol.sgs,SGUseTrigger,191,11,0,0,11,0,11,,5,43
+C_M02A_Firstsymbol.sgs,SGUseTrigger,192,10,0,0,10,0,10,,5,43
+C_M02A_Firstsymbol.sgs,Mover,193,15,5,0,15,0,10,CollisionRadius,3,55
+C_M02A_Firstsymbol.sgs,Mover,194,15,5,0,15,0,10,CollisionRadius,3,55
+C_M02A_Firstsymbol.sgs,KarmaParamsSkel,206,3,1,0,3,1,2,,4,17
+C_M02B_Secondpositioningdevice.sgs,Oneill,1,38,29,0,38,0,9,bPhysicsAnimUpdate,7,260
+C_M02B_Secondpositioningdevice.sgs,Jackson,2,39,30,0,39,0,9,bPhysicsAnimUpdate,7,259
+C_M02B_Secondpositioningdevice.sgs,Carter,3,39,30,0,39,0,9,bPhysicsAnimUpdate,7,260
+C_M02B_Secondpositioningdevice.sgs,Hummvee,4,21,3,0,21,0,18,KParams,8,233
+C_M02B_Secondpositioningdevice.sgs,Tealc,5,37,32,0,37,0,5,EyeHeight,7,265
+C_M02B_Secondpositioningdevice.sgs,SGTeamRoster,6,9,1,0,9,0,8,,7,58
+C_M02B_Secondpositioningdevice.sgs,HummveeMachineGun,7,22,17,0,22,0,5,Health,9,166
+C_M02B_Secondpositioningdevice.sgs,HummveeInteriorSeat,8,21,3,1,21,0,18,,7,160
+C_M02B_Secondpositioningdevice.sgs,HummveeInteriorSeat,9,21,3,1,21,0,18,,7,160
+C_M02B_Secondpositioningdevice.sgs,SquadAISG,10,17,0,0,17,0,17,,6,71
+C_M02B_Secondpositioningdevice.sgs,StargatePlayer,11,21,0,0,21,0,21,,6,139
+C_M02B_Secondpositioningdevice.sgs,SVehicleTrigger,12,15,3,1,15,0,12,,4,40
+C_M02B_Secondpositioningdevice.sgs,BotSG,13,30,1,0,30,0,29,,8,108
+C_M02B_Secondpositioningdevice.sgs,STAFFWEAPON,14,17,1,0,17,0,16,,6,152
+C_M02B_Secondpositioningdevice.sgs,P90Prototype,15,17,1,0,17,0,16,,6,130
+C_M02B_Secondpositioningdevice.sgs,BotSG,16,30,1,0,30,0,29,,8,108
+C_M02B_Secondpositioningdevice.sgs,SVehicleTrigger,17,15,3,1,15,0,12,,4,40
+C_M02B_Secondpositioningdevice.sgs,UnrealTeamInfo,18,6,0,0,6,0,6,,6,53
+C_M02B_Secondpositioningdevice.sgs,P90Prototype,19,17,1,0,17,0,16,,6,130
+C_M02B_Secondpositioningdevice.sgs,BotSG,20,29,1,0,29,0,28,,8,108
+C_M02B_Secondpositioningdevice.sgs,TeamPlayerReplicationInfo,21,15,0,0,15,0,15,,6,51
+C_M02B_Secondpositioningdevice.sgs,P90MeleeAmmo,22,9,0,0,9,0,9,,6,53
+C_M02B_Secondpositioningdevice.sgs,UnrealTeamInfo,23,6,0,0,6,0,6,,6,53
+C_M02B_Secondpositioningdevice.sgs,P90Prototype,24,17,1,0,17,0,16,,6,130
+C_M02B_Secondpositioningdevice.sgs,SVehicleTrigger,25,15,3,1,15,0,12,,4,40
+C_M02B_Secondpositioningdevice.sgs,P90MeleeAmmo,26,9,0,0,9,0,9,,6,53
+C_M02B_Secondpositioningdevice.sgs,SVehicleTrigger,27,15,3,1,15,0,12,,4,40
+C_M02B_Secondpositioningdevice.sgs,SVehicleTrigger,28,15,3,1,15,0,12,,4,40
+C_M02B_Secondpositioningdevice.sgs,SVehicleTrigger,29,15,3,1,15,0,12,,4,40
+C_M02B_Secondpositioningdevice.sgs,SVehicleTrigger,30,15,3,1,15,0,12,,4,40
+C_M02B_Secondpositioningdevice.sgs,P90MeleeAmmo,31,9,0,0,9,0,9,,6,53
+C_M02B_Secondpositioningdevice.sgs,GatlingGun,32,12,0,0,12,0,12,,7,112
+C_M02B_Secondpositioningdevice.sgs,FragGrenadeAmmo,33,9,0,0,9,0,9,,7,57
+C_M02B_Secondpositioningdevice.sgs,PistolMeleeAmmo,34,9,0,0,9,0,9,,6,53
+C_M02B_Secondpositioningdevice.sgs,GatlingGunAttachment,35,12,0,0,12,0,12,,8,64
+C_M02B_Secondpositioningdevice.sgs,StaffWeaponAmmo,36,9,0,0,9,0,9,,6,54
+C_M02B_Secondpositioningdevice.sgs,StaffWeaponMeleeAmmo,37,9,0,0,9,0,9,,6,55
+C_M02B_Secondpositioningdevice.sgs,FragGrenade,38,14,0,0,14,0,14,,7,129
+C_M02B_Secondpositioningdevice.sgs,APCM60GunAmmo,39,8,0,0,8,0,8,,6,54
+C_M02B_Secondpositioningdevice.sgs,TeamPlayerReplicationInfo,40,12,0,0,12,0,12,,6,51
+C_M02B_Secondpositioningdevice.sgs,PistolAmmo,41,9,0,0,9,0,9,,6,58
+C_M02B_Secondpositioningdevice.sgs,FragGrenadeAmmo,42,9,0,0,9,0,9,,7,57
+C_M02B_Secondpositioningdevice.sgs,P90MeleeAmmo,43,9,0,0,9,0,9,,6,53
+C_M02B_Secondpositioningdevice.sgs,PistolPrototype,44,14,0,0,14,0,14,,6,135
+C_M02B_Secondpositioningdevice.sgs,P90Ammo,45,9,0,0,9,0,9,,6,58
+C_M02B_Secondpositioningdevice.sgs,FragGrenadeAmmo,46,9,0,0,9,0,9,,7,57
+C_M02B_Secondpositioningdevice.sgs,PistolAmmo,47,9,0,0,9,0,9,,6,58
+C_M02B_Secondpositioningdevice.sgs,SniperRifleAmmo,48,9,0,0,9,0,9,,6,58
+C_M02B_Secondpositioningdevice.sgs,PistolPrototype,49,14,0,0,14,0,14,,6,135
+C_M02B_Secondpositioningdevice.sgs,P90Ammo,50,9,0,0,9,0,9,,6,58
+C_M02B_Secondpositioningdevice.sgs,PistolMeleeAmmo,51,9,0,0,9,0,9,,6,53
+C_M02B_Secondpositioningdevice.sgs,P90Ammo,52,9,0,0,9,0,9,,6,58
+C_M02B_Secondpositioningdevice.sgs,PistolPrototype,53,14,0,0,14,0,14,,6,135
+C_M02B_Secondpositioningdevice.sgs,PistolAmmo,54,9,0,0,9,0,9,,6,58
+C_M02B_Secondpositioningdevice.sgs,PistolMeleeAmmo,55,9,0,0,9,0,9,,6,53
+C_M02B_Secondpositioningdevice.sgs,FragGrenadeAmmo,56,9,0,0,9,0,9,,7,57
+C_M02B_Secondpositioningdevice.sgs,FragGrenade,57,14,0,0,14,0,14,,7,129
+C_M02B_Secondpositioningdevice.sgs,SNIPERRIFLE,58,12,0,0,12,0,12,,7,155
+C_M02B_Secondpositioningdevice.sgs,InventoryAttachment,59,9,0,0,9,0,9,,3,40
+C_M02B_Secondpositioningdevice.sgs,AttachmentP90Weap,60,12,0,0,12,0,12,,6,49
+C_M02B_Secondpositioningdevice.sgs,GameReplicationInfo,61,12,0,0,12,0,12,,5,54
+C_M02B_Secondpositioningdevice.sgs,ShieldBeltAttach,62,9,0,0,9,0,9,,4,42
+C_M02B_Secondpositioningdevice.sgs,FragGrenade,63,14,0,0,14,0,14,,7,129
+C_M02B_Secondpositioningdevice.sgs,TeamPlayerReplicationInfo,64,15,0,0,15,0,15,,6,51
+C_M02B_Secondpositioningdevice.sgs,ShieldBeltAttach,65,9,0,0,9,0,9,,4,42
+C_M02B_Secondpositioningdevice.sgs,ShieldBeltAttach,66,9,0,0,9,0,9,,4,42
+C_M02B_Secondpositioningdevice.sgs,ShieldBeltAttach,67,9,0,0,9,0,9,,4,42
+C_M02B_Secondpositioningdevice.sgs,InventoryAttachment,68,9,0,0,9,0,9,,3,40
+C_M02B_Secondpositioningdevice.sgs,AttachmentP90Weap,69,12,0,0,12,0,12,,6,49
+C_M02B_Secondpositioningdevice.sgs,FlipVehicleTrigger,70,13,2,1,13,0,11,,4,40
+C_M02B_Secondpositioningdevice.sgs,TeamPlayerReplicationInfo,71,15,0,0,15,0,15,,6,51
+C_M02B_Secondpositioningdevice.sgs,InventoryAttachment,72,9,0,0,9,0,9,,3,40
+C_M02B_Secondpositioningdevice.sgs,StaffWeaponAttachment,73,12,0,0,12,0,12,,6,48
+C_M02B_Secondpositioningdevice.sgs,SVehicleTrigger,74,15,3,1,15,0,12,,4,40
+C_M02B_Secondpositioningdevice.sgs,APCM60GunMuzzleFlash,75,10,0,0,10,0,10,,5,50
+C_M02B_Secondpositioningdevice.sgs,ShieldBeltAttach,76,9,0,0,9,0,9,,4,42
+C_M02B_Secondpositioningdevice.sgs,InventoryAttachment,77,9,0,0,9,0,9,,3,40
+C_M02B_Secondpositioningdevice.sgs,FragGrenade,78,14,0,0,14,0,14,,7,129
+C_M02B_Secondpositioningdevice.sgs,AttachmentP90Weap,79,12,0,0,12,0,12,,6,49
+C_M02B_Secondpositioningdevice.sgs,Binoculars,80,9,0,0,9,0,9,,7,135
+C_M02B_Secondpositioningdevice.sgs,AutosaveCheckpoint,81,9,4,0,9,0,5,CollisionRadius,5,41
+C_M02B_Secondpositioningdevice.sgs,HealthRegenerator,82,9,0,0,9,0,9,,7,52
+C_M02B_Secondpositioningdevice.sgs,FORMATION_4_Y,83,9,1,0,9,0,8,,5,51
+C_M02B_Secondpositioningdevice.sgs,Binoculars,84,9,0,0,9,0,9,,7,135
+C_M02B_Secondpositioningdevice.sgs,TeamAI,85,8,0,0,8,0,8,,4,46
+C_M02B_Secondpositioningdevice.sgs,TeamAI,86,8,0,0,8,0,8,,4,46
+C_M02B_Secondpositioningdevice.sgs,SGTeamAI,87,9,0,0,9,0,9,,5,46
+C_M02B_Secondpositioningdevice.sgs,ShieldBelt,88,9,0,0,9,0,9,,7,69
+C_M02B_Secondpositioningdevice.sgs,SG1HealthRegenerator,89,9,0,0,9,0,9,,8,52
+C_M02B_Secondpositioningdevice.sgs,SG1HealthRegenerator,90,9,0,0,9,0,9,,8,52
+C_M02B_Secondpositioningdevice.sgs,SG1ShieldBelt,91,9,0,0,9,0,9,,8,69
+C_M02B_Secondpositioningdevice.sgs,TriggeredCondition,92,7,0,0,7,0,7,,4,37
+C_M02B_Secondpositioningdevice.sgs,TriggeredCondition,93,7,0,0,7,0,7,,4,37
+C_M02B_Secondpositioningdevice.sgs,SG1ShieldBelt,94,9,0,0,9,0,9,,8,69
+C_M02B_Secondpositioningdevice.sgs,TriggeredCondition,95,7,0,0,7,0,7,,4,37
+C_M02B_Secondpositioningdevice.sgs,Binoculars,96,9,0,0,9,0,9,,7,135
+C_M02B_Secondpositioningdevice.sgs,TriggeredCondition,97,7,0,0,7,0,7,,4,37
+C_M02B_Secondpositioningdevice.sgs,SG1ShieldBelt,98,9,0,0,9,0,9,,8,69
+C_M02B_Secondpositioningdevice.sgs,StoryModeGame,99,14,1,0,14,0,13,,6,97
+C_M02B_Secondpositioningdevice.sgs,SG1HealthRegenerator,100,9,0,0,9,0,9,,8,52
+C_M02B_Secondpositioningdevice.sgs,SGLevelGamePlay,101,7,0,0,7,0,7,,5,56
+C_M02B_Secondpositioningdevice.sgs,Binoculars,102,9,0,0,9,0,9,,7,135
+C_M02B_Secondpositioningdevice.sgs,Mover,103,19,5,0,19,0,14,CollisionRadius,3,55
+C_M02B_Secondpositioningdevice.sgs,SceneReplicationInfo,104,7,0,0,7,0,7,,5,46
+C_M02B_Secondpositioningdevice.sgs,KarmaParamsSkel,105,3,1,0,3,1,2,,4,17
+C_M02B_Secondpositioningdevice.sgs,SoundTrigger,106,6,0,0,6,0,6,,5,45
+C_M02B_Secondpositioningdevice.sgs,SGUseTrigger,107,10,0,0,10,0,10,,5,43
+C_M02B_Secondpositioningdevice.sgs,Mover,108,18,5,0,18,0,13,CollisionRadius,3,55
+C_M02B_Secondpositioningdevice.sgs,Mover,109,18,5,0,18,0,13,CollisionRadius,3,55
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,110,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,KarmaParamsSkel,111,3,1,0,3,1,2,,4,17
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,112,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,113,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,114,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,115,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,116,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,117,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,118,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,119,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,120,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,121,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,122,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,123,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,124,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,125,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,126,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,127,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,128,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,129,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,130,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,KarmaParamsSkel,131,3,1,0,3,1,2,,4,17
+C_M02B_Secondpositioningdevice.sgs,AutosaveCheckpoint,137,9,4,0,9,0,5,CollisionRadius,5,41
+C_M02B_Secondpositioningdevice.sgs,ShieldBelt,140,9,0,0,9,0,9,,7,69
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,141,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,KarmaParamsSkel,142,3,1,0,3,1,2,,4,17
+C_M02B_Secondpositioningdevice.sgs,Trigger,143,13,4,0,13,0,9,CollisionRadius,4,40
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,144,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,145,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,Mover,146,15,1,0,15,0,14,,3,55
+C_M02B_Secondpositioningdevice.sgs,Mover,147,15,1,0,15,0,14,,3,55
+C_M02B_Secondpositioningdevice.sgs,Mover,148,16,2,1,16,0,14,,3,55
+C_M02B_Secondpositioningdevice.sgs,Mover,149,16,2,1,16,0,14,,3,55
+C_M02B_Secondpositioningdevice.sgs,Mover,179,18,5,0,18,0,13,CollisionRadius,3,55
+C_M02B_Secondpositioningdevice.sgs,Mover,180,18,5,0,18,0,13,CollisionRadius,3,55
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,182,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,183,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,184,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,SGUseTrigger,188,8,0,0,8,0,8,,5,43
+C_M02B_Secondpositioningdevice.sgs,SGUseTrigger,189,11,0,0,11,0,11,,5,43
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,190,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,IntelligentSpawner,191,11,3,1,11,0,8,,3,42
+C_M02B_Secondpositioningdevice.sgs,KarmaParamsRBFull,196,16,12,1,16,0,4,,4,17
+C_M02B_Secondsymbol.sgs,Tealc,1,36,30,0,36,0,6,EyeHeight,7,265
+C_M02B_Secondsymbol.sgs,Carter,2,35,11,0,35,0,24,Rotation,7,260
+C_M02B_Secondsymbol.sgs,Oneill,3,36,12,0,36,0,24,Rotation,7,260
+C_M02B_Secondsymbol.sgs,Jackson,4,34,11,0,34,0,23,Rotation,7,259
+C_M02B_Secondsymbol.sgs,Hummvee,5,17,3,0,17,0,14,KParams,8,233
+C_M02B_Secondsymbol.sgs,SGTeamRoster,6,9,1,0,9,0,8,,7,58
+C_M02B_Secondsymbol.sgs,HummveeMachineGun,7,19,15,0,19,0,4,Health,9,166
+C_M02B_Secondsymbol.sgs,SquadAISG,8,17,0,0,17,0,17,,6,71
+C_M02B_Secondsymbol.sgs,HummveeInteriorSeat,9,17,3,1,17,0,14,,7,160
+C_M02B_Secondsymbol.sgs,HummveeInteriorSeat,10,17,3,1,17,0,14,,7,160
+C_M02B_Secondsymbol.sgs,StargatePlayer,11,21,0,0,21,0,21,,6,139
+C_M02B_Secondsymbol.sgs,UnrealTeamInfo,12,6,0,0,6,0,6,,6,53
+C_M02B_Secondsymbol.sgs,BotSG,13,34,1,0,34,0,33,,8,108
+C_M02B_Secondsymbol.sgs,STAFFWEAPON,14,17,1,0,17,0,16,,6,152
+C_M02B_Secondsymbol.sgs,BotSG,15,34,1,0,34,0,33,,8,108
+C_M02B_Secondsymbol.sgs,BotSG,16,33,1,0,33,0,32,,8,108
+C_M02B_Secondsymbol.sgs,P90MeleeAmmo,17,9,0,0,9,0,9,,6,53
+C_M02B_Secondsymbol.sgs,P90Prototype,18,17,1,0,17,0,16,,6,130
+C_M02B_Secondsymbol.sgs,P90Prototype,19,17,1,0,17,0,16,,6,130
+C_M02B_Secondsymbol.sgs,P90MeleeAmmo,20,9,0,0,9,0,9,,6,53
+C_M02B_Secondsymbol.sgs,P90MeleeAmmo,21,9,0,0,9,0,9,,6,53
+C_M02B_Secondsymbol.sgs,P90Prototype,22,17,1,0,17,0,16,,6,130
+C_M02B_Secondsymbol.sgs,SVehicleTrigger,23,15,3,1,15,0,12,,4,40
+C_M02B_Secondsymbol.sgs,UnrealTeamInfo,24,6,0,0,6,0,6,,6,53
+C_M02B_Secondsymbol.sgs,SVehicleTrigger,25,15,3,1,15,0,12,,4,40
+C_M02B_Secondsymbol.sgs,GatlingGun,26,12,0,0,12,0,12,,7,112
+C_M02B_Secondsymbol.sgs,TeamPlayerReplicationInfo,27,12,0,0,12,0,12,,6,51
+C_M02B_Secondsymbol.sgs,StaffWeaponAmmo,28,9,0,0,9,0,9,,6,54
+C_M02B_Secondsymbol.sgs,SVehicleTrigger,29,15,3,1,15,0,12,,4,40
+C_M02B_Secondsymbol.sgs,FragGrenade,30,14,0,0,14,0,14,,7,129
+C_M02B_Secondsymbol.sgs,StaffWeaponMeleeAmmo,31,9,0,0,9,0,9,,6,55
+C_M02B_Secondsymbol.sgs,TeamPlayerReplicationInfo,32,15,0,0,15,0,15,,6,51
+C_M02B_Secondsymbol.sgs,GatlingGunAttachment,33,12,0,0,12,0,12,,8,64
+C_M02B_Secondsymbol.sgs,FragGrenadeAmmo,34,9,0,0,9,0,9,,7,57
+C_M02B_Secondsymbol.sgs,SVehicleTrigger,35,15,3,1,15,0,12,,4,40
+C_M02B_Secondsymbol.sgs,PistolMeleeAmmo,36,9,0,0,9,0,9,,6,53
+C_M02B_Secondsymbol.sgs,PistolMeleeAmmo,37,9,0,0,9,0,9,,6,53
+C_M02B_Secondsymbol.sgs,PistolAmmo,38,9,0,0,9,0,9,,6,58
+C_M02B_Secondsymbol.sgs,APCM60GunAmmo,39,8,0,0,8,0,8,,6,54
+C_M02B_Secondsymbol.sgs,TeamPlayerReplicationInfo,40,15,0,0,15,0,15,,6,51
+C_M02B_Secondsymbol.sgs,PistolAmmo,41,9,0,0,9,0,9,,6,58
+C_M02B_Secondsymbol.sgs,PistolPrototype,42,14,0,0,14,0,14,,6,135
+C_M02B_Secondsymbol.sgs,P90Ammo,43,9,0,0,9,0,9,,6,58
+C_M02B_Secondsymbol.sgs,FragGrenadeAmmo,44,9,0,0,9,0,9,,7,57
+C_M02B_Secondsymbol.sgs,P90Ammo,45,9,0,0,9,0,9,,6,58
+C_M02B_Secondsymbol.sgs,P90MeleeAmmo,46,9,0,0,9,0,9,,6,53
+C_M02B_Secondsymbol.sgs,SVehicleTrigger,47,15,3,1,15,0,12,,4,40
+C_M02B_Secondsymbol.sgs,SVehicleTrigger,48,15,3,1,15,0,12,,4,40
+C_M02B_Secondsymbol.sgs,P90Ammo,49,9,0,0,9,0,9,,6,58
+C_M02B_Secondsymbol.sgs,FragGrenadeAmmo,50,9,0,0,9,0,9,,7,57
+C_M02B_Secondsymbol.sgs,TeamPlayerReplicationInfo,51,15,0,0,15,0,15,,6,51
+C_M02B_Secondsymbol.sgs,PistolPrototype,52,14,0,0,14,0,14,,6,135
+C_M02B_Secondsymbol.sgs,PistolPrototype,53,14,0,0,14,0,14,,6,135
+C_M02B_Secondsymbol.sgs,PistolAmmo,54,9,0,0,9,0,9,,6,58
+C_M02B_Secondsymbol.sgs,PistolMeleeAmmo,55,9,0,0,9,0,9,,6,53
+C_M02B_Secondsymbol.sgs,SVehicleTrigger,56,15,3,1,15,0,12,,4,40
+C_M02B_Secondsymbol.sgs,FragGrenadeAmmo,57,9,0,0,9,0,9,,7,57
+C_M02B_Secondsymbol.sgs,SniperRifleAmmo,58,9,0,0,9,0,9,,6,58
+C_M02B_Secondsymbol.sgs,SNIPERRIFLE,59,12,0,0,12,0,12,,7,155
+C_M02B_Secondsymbol.sgs,GameReplicationInfo,60,12,0,0,12,0,12,,5,54
+C_M02B_Secondsymbol.sgs,FragGrenade,61,14,0,0,14,0,14,,7,129
+C_M02B_Secondsymbol.sgs,AttachmentP90Weap,62,12,0,0,12,0,12,,6,49
+C_M02B_Secondsymbol.sgs,InventoryAttachment,63,9,0,0,9,0,9,,3,40
+C_M02B_Secondsymbol.sgs,AttachmentP90Weap,64,12,0,0,12,0,12,,6,49
+C_M02B_Secondsymbol.sgs,ShieldBeltAttach,65,9,0,0,9,0,9,,4,42
+C_M02B_Secondsymbol.sgs,FragGrenade,66,14,0,0,14,0,14,,7,129
+C_M02B_Secondsymbol.sgs,InventoryAttachment,67,9,0,0,9,0,9,,3,40
+C_M02B_Secondsymbol.sgs,StaffWeaponAttachment,68,12,0,0,12,0,12,,6,48
+C_M02B_Secondsymbol.sgs,ShieldBeltAttach,69,9,0,0,9,0,9,,4,42
+C_M02B_Secondsymbol.sgs,FlipVehicleTrigger,70,13,2,1,13,0,11,,4,40
+C_M02B_Secondsymbol.sgs,AttachmentP90Weap,71,12,0,0,12,0,12,,6,49
+C_M02B_Secondsymbol.sgs,SVehicleTrigger,72,15,3,1,15,0,12,,4,40
+C_M02B_Secondsymbol.sgs,ShieldBeltAttach,73,9,0,0,9,0,9,,4,42
+C_M02B_Secondsymbol.sgs,InventoryAttachment,74,9,0,0,9,0,9,,3,40
+C_M02B_Secondsymbol.sgs,FragGrenade,75,14,0,0,14,0,14,,7,129
+C_M02B_Secondsymbol.sgs,ShieldBeltAttach,76,9,0,0,9,0,9,,4,42
+C_M02B_Secondsymbol.sgs,APCM60GunMuzzleFlash,77,10,0,0,10,0,10,,5,50
+C_M02B_Secondsymbol.sgs,ShieldBeltAttach,78,9,0,0,9,0,9,,4,42
+C_M02B_Secondsymbol.sgs,InventoryAttachment,79,9,0,0,9,0,9,,3,40
+C_M02B_Secondsymbol.sgs,Binoculars,80,9,0,0,9,0,9,,7,135
+C_M02B_Secondsymbol.sgs,SG1ShieldBelt,81,9,0,0,9,0,9,,8,69
+C_M02B_Secondsymbol.sgs,HealthRegenerator,82,9,0,0,9,0,9,,7,52
+C_M02B_Secondsymbol.sgs,AutosaveCheckpoint,83,9,4,0,9,0,5,CollisionRadius,5,41
+C_M02B_Secondsymbol.sgs,ShieldBelt,84,9,0,0,9,0,9,,7,69
+C_M02B_Secondsymbol.sgs,Binoculars,85,9,0,0,9,0,9,,7,135
+C_M02B_Secondsymbol.sgs,FORMATION_4_Y,86,9,1,0,9,0,8,,5,51
+C_M02B_Secondsymbol.sgs,SG1ShieldBelt,87,9,0,0,9,0,9,,8,69
+C_M02B_Secondsymbol.sgs,TeamAI,88,8,0,0,8,0,8,,4,46
+C_M02B_Secondsymbol.sgs,SG1HealthRegenerator,89,9,0,0,9,0,9,,8,52
+C_M02B_Secondsymbol.sgs,TeamAI,90,8,0,0,8,0,8,,4,46
+C_M02B_Secondsymbol.sgs,SGTeamAI,91,9,0,0,9,0,9,,5,46
+C_M02B_Secondsymbol.sgs,TriggeredCondition,92,7,0,0,7,0,7,,4,37
+C_M02B_Secondsymbol.sgs,SG1HealthRegenerator,93,9,0,0,9,0,9,,8,52
+C_M02B_Secondsymbol.sgs,Binoculars,94,9,0,0,9,0,9,,7,135
+C_M02B_Secondsymbol.sgs,TriggeredCondition,95,7,0,0,7,0,7,,4,37
+C_M02B_Secondsymbol.sgs,SG1HealthRegenerator,96,9,0,0,9,0,9,,8,52
+C_M02B_Secondsymbol.sgs,TriggeredCondition,97,7,0,0,7,0,7,,4,37
+C_M02B_Secondsymbol.sgs,TriggeredCondition,98,7,0,0,7,0,7,,4,37
+C_M02B_Secondsymbol.sgs,StoryModeGame,99,14,1,0,14,0,13,,6,97
+C_M02B_Secondsymbol.sgs,SG1ShieldBelt,100,9,0,0,9,0,9,,8,69
+C_M02B_Secondsymbol.sgs,Binoculars,101,9,0,0,9,0,9,,7,135
+C_M02B_Secondsymbol.sgs,Mover,102,19,5,0,19,0,14,CollisionRadius,3,55
+C_M02B_Secondsymbol.sgs,SGLevelGamePlay,103,7,0,0,7,0,7,,5,56
+C_M02B_Secondsymbol.sgs,SceneReplicationInfo,104,7,0,0,7,0,7,,5,46
+C_M02B_Secondsymbol.sgs,SoundTrigger,105,6,0,0,6,0,6,,5,45
+C_M02B_Secondsymbol.sgs,KarmaParamsSkel,109,3,1,0,3,1,2,,4,17
+C_M02B_Secondsymbol.sgs,KarmaParamsRBFull,111,16,12,1,16,0,4,,4,17
+C_M02B_Secondsymbol.sgs,KarmaParamsSkel,127,3,1,0,3,1,2,,4,17
+C_M02B_Secondsymbol.sgs,Mover,138,16,2,1,16,0,14,,3,55
+C_M02B_Secondsymbol.sgs,Mover,139,16,2,1,16,0,14,,3,55
+C_M02B_Secondsymbol.sgs,Mover,140,15,1,0,15,0,14,,3,55
+C_M02B_Secondsymbol.sgs,Mover,141,15,1,0,15,0,14,,3,55
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,142,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,143,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,Trigger,144,13,4,0,13,0,9,CollisionRadius,4,40
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,145,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,KarmaParamsSkel,147,3,1,0,3,1,2,,4,17
+C_M02B_Secondsymbol.sgs,AutosaveCheckpoint,148,9,4,0,9,0,5,CollisionRadius,5,41
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,154,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,ShieldBelt,155,9,0,0,9,0,9,,7,69
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,156,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,KarmaParamsSkel,157,3,1,0,3,1,2,,4,17
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,158,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,159,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,160,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,161,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,162,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,163,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,164,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,165,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,166,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,167,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,168,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,169,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,170,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,171,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,172,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,173,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,174,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,175,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,Mover,176,18,5,0,18,0,13,CollisionRadius,3,55
+C_M02B_Secondsymbol.sgs,Mover,177,18,5,0,18,0,13,CollisionRadius,3,55
+C_M02B_Secondsymbol.sgs,SGUseTrigger,178,10,0,0,10,0,10,,5,43
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,180,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,181,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,SGUseTrigger,182,11,0,0,11,0,11,,5,43
+C_M02B_Secondsymbol.sgs,SGUseTrigger,183,8,0,0,8,0,8,,5,43
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,184,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,185,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,IntelligentSpawner,186,11,3,1,11,0,8,,3,42
+C_M02B_Secondsymbol.sgs,Mover,187,18,5,0,18,0,13,CollisionRadius,3,55
+C_M02B_Secondsymbol.sgs,Mover,196,18,5,0,18,0,13,CollisionRadius,3,55
+C_M02C_TeopalPyramid.sgs,Tealc,1,36,30,0,36,0,6,EyeHeight,7,265
+C_M02C_TeopalPyramid.sgs,Oneill,2,34,10,0,34,0,24,Rotation,7,260
+C_M02C_TeopalPyramid.sgs,Jackson,3,35,29,0,35,0,6,EyeHeight,7,259
+C_M02C_TeopalPyramid.sgs,Carter,4,36,12,0,36,0,24,Rotation,7,260
+C_M02C_TeopalPyramid.sgs,Hummvee,5,18,16,0,18,0,2,Health,8,233
+C_M02C_TeopalPyramid.sgs,UnrealTeamInfo,6,7,0,0,7,0,7,,6,53
+C_M02C_TeopalPyramid.sgs,SGTeamRoster,7,9,1,0,9,0,8,,7,58
+C_M02C_TeopalPyramid.sgs,JaffaSerpentL,8,38,16,0,38,0,22,Rotation,7,271
+C_M02C_TeopalPyramid.sgs,JaffaSerpentL,9,38,16,0,38,0,22,Rotation,7,271
+C_M02C_TeopalPyramid.sgs,HummveeMachineGun,10,19,15,0,19,0,4,Health,9,166
+C_M02C_TeopalPyramid.sgs,SquadAISG,11,19,0,0,19,0,19,,6,71
+C_M02C_TeopalPyramid.sgs,HummveeInteriorSeat,12,17,3,1,17,0,14,,7,160
+C_M02C_TeopalPyramid.sgs,HummveeInteriorSeat,13,17,3,1,17,0,14,,7,160
+C_M02C_TeopalPyramid.sgs,JaffaBotLight,14,36,1,0,36,0,35,,8,101
+C_M02C_TeopalPyramid.sgs,StargatePlayer,15,28,0,0,28,0,28,,6,139
+C_M02C_TeopalPyramid.sgs,JaffaBotLight,16,36,1,0,36,0,35,,8,101
+C_M02C_TeopalPyramid.sgs,TriggeredCondition,17,7,0,0,7,0,7,,4,37
+C_M02C_TeopalPyramid.sgs,TriggeredCondition,18,7,0,0,7,0,7,,4,37
+C_M02C_TeopalPyramid.sgs,BotSG,19,41,1,0,41,0,40,,8,108
+C_M02C_TeopalPyramid.sgs,STAFFWEAPON,20,17,1,0,17,0,16,,6,152
+C_M02C_TeopalPyramid.sgs,TriggeredCondition,21,7,0,0,7,0,7,,4,37
+C_M02C_TeopalPyramid.sgs,TriggeredCondition,22,7,0,0,7,0,7,,4,37
+C_M02C_TeopalPyramid.sgs,TriggeredCondition,23,7,0,0,7,0,7,,4,37
+C_M02C_TeopalPyramid.sgs,TriggeredCondition,24,7,0,0,7,0,7,,4,37
+C_M02C_TeopalPyramid.sgs,TriggeredCondition,25,7,0,0,7,0,7,,4,37
+C_M02C_TeopalPyramid.sgs,BotSG,26,40,1,0,40,0,39,,8,108
+C_M02C_TeopalPyramid.sgs,P90Prototype,27,18,2,1,18,0,16,,6,130
+C_M02C_TeopalPyramid.sgs,P90MeleeAmmo,28,9,0,0,9,0,9,,6,53
+C_M02C_TeopalPyramid.sgs,SquadAIBasic,29,20,1,0,20,0,19,,5,60
+C_M02C_TeopalPyramid.sgs,SquadAIBasic,30,21,1,0,21,0,20,,5,60
+C_M02C_TeopalPyramid.sgs,BotSG,31,41,1,0,41,0,40,,8,108
+C_M02C_TeopalPyramid.sgs,P90Prototype,32,18,2,1,18,0,16,,6,130
+C_M02C_TeopalPyramid.sgs,P90MeleeAmmo,33,9,0,0,9,0,9,,6,53
+C_M02C_TeopalPyramid.sgs,P90MeleeAmmo,34,9,0,0,9,0,9,,6,53
+C_M02C_TeopalPyramid.sgs,STAFFWEAPON,35,17,2,1,17,0,15,,6,152
+C_M02C_TeopalPyramid.sgs,UnrealTeamInfo,36,6,0,0,6,0,6,,6,53
+C_M02C_TeopalPyramid.sgs,P90Prototype,37,18,2,1,18,0,16,,6,130
+C_M02C_TeopalPyramid.sgs,STAFFWEAPON,38,17,2,1,17,0,15,,6,152
+C_M02C_TeopalPyramid.sgs,TeamPlayerReplicationInfo,39,12,0,0,12,0,12,,6,51
+C_M02C_TeopalPyramid.sgs,GatlingGun,40,12,0,0,12,0,12,,7,112
+C_M02C_TeopalPyramid.sgs,TeamPlayerReplicationInfo,41,14,0,0,14,0,14,,6,51
+C_M02C_TeopalPyramid.sgs,TeamPlayerReplicationInfo,42,13,0,0,13,0,13,,6,51
+C_M02C_TeopalPyramid.sgs,SGUseTrigger,43,14,3,0,14,0,11,bCollideActors,5,43
+C_M02C_TeopalPyramid.sgs,GatlingGunAttachment,44,12,0,0,12,0,12,,8,64
+C_M02C_TeopalPyramid.sgs,FragGrenade,45,14,0,0,14,0,14,,7,129
+C_M02C_TeopalPyramid.sgs,APCM60GunAmmo,46,8,0,0,8,0,8,,6,54
+C_M02C_TeopalPyramid.sgs,FragGrenadeAmmo,47,9,0,0,9,0,9,,7,57
+C_M02C_TeopalPyramid.sgs,P90MeleeAmmo,48,9,0,0,9,0,9,,6,53
+C_M02C_TeopalPyramid.sgs,PistolAmmo,49,9,0,0,9,0,9,,6,58
+C_M02C_TeopalPyramid.sgs,StaffWeaponMeleeAmmo,50,9,0,0,9,0,9,,6,55
+C_M02C_TeopalPyramid.sgs,PistolPrototype,51,14,0,0,14,0,14,,6,135
+C_M02C_TeopalPyramid.sgs,StaffWeaponAmmo,52,9,0,0,9,0,9,,6,54
+C_M02C_TeopalPyramid.sgs,TriggeredCondition,53,7,0,0,7,0,7,,4,37
+C_M02C_TeopalPyramid.sgs,PistolMeleeAmmo,54,9,0,0,9,0,9,,6,53
+C_M02C_TeopalPyramid.sgs,FragGrenadeAmmo,55,9,0,0,9,0,9,,7,57
+C_M02C_TeopalPyramid.sgs,FragGrenadeAmmo,56,9,0,0,9,0,9,,7,57
+C_M02C_TeopalPyramid.sgs,TeamPlayerReplicationInfo,57,15,0,0,15,0,15,,6,51
+C_M02C_TeopalPyramid.sgs,P90Ammo,58,9,0,0,9,0,9,,6,58
+C_M02C_TeopalPyramid.sgs,PistolMeleeAmmo,59,9,0,0,9,0,9,,6,53
+C_M02C_TeopalPyramid.sgs,PistolAmmo,60,9,0,0,9,0,9,,6,58
+C_M02C_TeopalPyramid.sgs,TeamPlayerReplicationInfo,61,15,0,0,15,0,15,,6,51
+C_M02C_TeopalPyramid.sgs,PistolPrototype,62,14,0,0,14,0,14,,6,135
+C_M02C_TeopalPyramid.sgs,StaffWeaponAmmo,63,8,0,0,8,0,8,,6,54
+C_M02C_TeopalPyramid.sgs,TriggeredCondition,64,7,0,0,7,0,7,,4,37
+C_M02C_TeopalPyramid.sgs,TriggeredCondition,65,7,0,0,7,0,7,,4,37
+C_M02C_TeopalPyramid.sgs,TriggeredCondition,66,7,0,0,7,0,7,,4,37
+C_M02C_TeopalPyramid.sgs,StaffWeaponMeleeAmmo,67,7,0,0,7,0,7,,6,55
+C_M02C_TeopalPyramid.sgs,StaffWeaponAmmo,68,8,0,0,8,0,8,,6,54
+C_M02C_TeopalPyramid.sgs,P90Ammo,69,9,0,0,9,0,9,,6,58
+C_M02C_TeopalPyramid.sgs,StaffWeaponMeleeAmmo,70,7,0,0,7,0,7,,6,55
+C_M02C_TeopalPyramid.sgs,TeamPlayerReplicationInfo,71,17,0,0,17,0,17,,6,51
+C_M02C_TeopalPyramid.sgs,PistolPrototype,72,14,0,0,14,0,14,,6,135
+C_M02C_TeopalPyramid.sgs,PistolAmmo,73,9,0,0,9,0,9,,6,58
+C_M02C_TeopalPyramid.sgs,PistolMeleeAmmo,74,9,0,0,9,0,9,,6,53
+C_M02C_TeopalPyramid.sgs,P90Ammo,75,9,0,0,9,0,9,,6,58
+C_M02C_TeopalPyramid.sgs,FragGrenadeAmmo,76,9,0,0,9,0,9,,7,57
+C_M02C_TeopalPyramid.sgs,SniperRifleAmmo,77,9,0,0,9,0,9,,6,58
+C_M02C_TeopalPyramid.sgs,SNIPERRIFLE,78,12,0,0,12,0,12,,7,155
+C_M02C_TeopalPyramid.sgs,FragGrenade,79,14,0,0,14,0,14,,7,129
+C_M02C_TeopalPyramid.sgs,AttachmentP90Weap,80,12,0,0,12,0,12,,6,49
+C_M02C_TeopalPyramid.sgs,InventoryAttachment,81,9,0,0,9,0,9,,3,40
+C_M02C_TeopalPyramid.sgs,ShieldBeltAttach,82,9,0,0,9,0,9,,4,42
+C_M02C_TeopalPyramid.sgs,InventoryAttachment,83,9,0,0,9,0,9,,3,40
+C_M02C_TeopalPyramid.sgs,ShieldBeltAttach,84,9,0,0,9,0,9,,4,42
+C_M02C_TeopalPyramid.sgs,InventoryAttachment,85,9,0,0,9,0,9,,3,40
+C_M02C_TeopalPyramid.sgs,SVehicleTrigger,86,14,3,1,14,0,11,,4,40
+C_M02C_TeopalPyramid.sgs,AttachmentP90Weap,87,12,0,0,12,0,12,,6,49
+C_M02C_TeopalPyramid.sgs,ShieldBeltAttach,88,9,0,0,9,0,9,,4,42
+C_M02C_TeopalPyramid.sgs,SVehicleTrigger,89,14,3,1,14,0,11,,4,40
+C_M02C_TeopalPyramid.sgs,SVehicleTrigger,90,14,3,1,14,0,11,,4,40
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,91,15,3,1,15,0,12,,3,42
+C_M02C_TeopalPyramid.sgs,SVehicleTrigger,92,14,3,1,14,0,11,,4,40
+C_M02C_TeopalPyramid.sgs,APCM60GunMuzzleFlash,93,10,0,0,10,0,10,,5,50
+C_M02C_TeopalPyramid.sgs,StaffWeaponAttachment,94,12,0,0,12,0,12,,6,48
+C_M02C_TeopalPyramid.sgs,SVehicleTrigger,95,15,3,1,15,0,12,,4,40
+C_M02C_TeopalPyramid.sgs,SVehicleTrigger,96,15,3,1,15,0,12,,4,40
+C_M02C_TeopalPyramid.sgs,FlipVehicleTrigger,97,13,2,1,13,0,11,,4,40
+C_M02C_TeopalPyramid.sgs,SVehicleTrigger,98,14,3,1,14,0,11,,4,40
+C_M02C_TeopalPyramid.sgs,FragGrenade,99,14,0,0,14,0,14,,7,129
+C_M02C_TeopalPyramid.sgs,SVehicleTrigger,100,15,3,1,15,0,12,,4,40
+C_M02C_TeopalPyramid.sgs,TriggeredCondition,101,7,0,0,7,0,7,,4,37
+C_M02C_TeopalPyramid.sgs,FragGrenade,102,14,0,0,14,0,14,,7,129
+C_M02C_TeopalPyramid.sgs,TriggeredCondition,103,7,0,0,7,0,7,,4,37
+C_M02C_TeopalPyramid.sgs,TriggeredCondition,104,7,0,0,7,0,7,,4,37
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,105,15,3,1,15,0,12,,3,42
+C_M02C_TeopalPyramid.sgs,AttachmentP90Weap,106,12,0,0,12,0,12,,6,49
+C_M02C_TeopalPyramid.sgs,JaffaHelmetAttachment,107,10,1,0,10,0,9,,5,45
+C_M02C_TeopalPyramid.sgs,StaffWeaponAttachment,108,12,0,0,12,0,12,,6,48
+C_M02C_TeopalPyramid.sgs,GameReplicationInfo,109,12,0,0,12,0,12,,5,54
+C_M02C_TeopalPyramid.sgs,InventoryAttachment,110,9,0,0,9,0,9,,3,40
+C_M02C_TeopalPyramid.sgs,JaffaHelmetAttachment,111,9,1,0,9,0,8,,5,45
+C_M02C_TeopalPyramid.sgs,ShieldBeltAttach,112,9,0,0,9,0,9,,4,42
+C_M02C_TeopalPyramid.sgs,ShieldBeltAttach,113,9,0,0,9,0,9,,4,42
+C_M02C_TeopalPyramid.sgs,StaffWeaponAttachment,114,11,0,0,11,0,11,,6,48
+C_M02C_TeopalPyramid.sgs,StoryModeGame,115,14,1,0,14,0,13,,6,97
+C_M02C_TeopalPyramid.sgs,SG1ShieldBelt,116,9,0,0,9,0,9,,8,69
+C_M02C_TeopalPyramid.sgs,SG1HealthRegenerator,117,9,0,0,9,0,9,,8,52
+C_M02C_TeopalPyramid.sgs,Binoculars,118,9,0,0,9,0,9,,7,135
+C_M02C_TeopalPyramid.sgs,Binoculars,119,9,0,0,9,0,9,,7,135
+C_M02C_TeopalPyramid.sgs,FORMATION_4_Y_Tight,120,11,1,0,11,0,10,,5,51
+C_M02C_TeopalPyramid.sgs,SGFormation,121,7,1,0,7,0,6,,4,50
+C_M02C_TeopalPyramid.sgs,Binoculars,122,9,0,0,9,0,9,,7,135
+C_M02C_TeopalPyramid.sgs,ShieldBelt,123,9,0,0,9,0,9,,7,69
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,124,13,3,1,13,0,10,,3,42
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,125,13,3,1,13,0,10,,3,42
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,126,13,3,1,13,0,10,,3,42
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,127,14,3,1,14,0,11,,3,42
+C_M02C_TeopalPyramid.sgs,TriggeredCondition,128,7,0,0,7,0,7,,4,37
+C_M02C_TeopalPyramid.sgs,SG1HealthRegenerator,129,9,0,0,9,0,9,,8,52
+C_M02C_TeopalPyramid.sgs,TriggeredCondition,130,7,0,0,7,0,7,,4,37
+C_M02C_TeopalPyramid.sgs,SG1ShieldBelt,131,9,0,0,9,0,9,,8,69
+C_M02C_TeopalPyramid.sgs,SGTeamAI,132,9,0,0,9,0,9,,5,46
+C_M02C_TeopalPyramid.sgs,TeamAI,133,10,0,0,10,0,10,,4,46
+C_M02C_TeopalPyramid.sgs,TeamAI,134,8,0,0,8,0,8,,4,46
+C_M02C_TeopalPyramid.sgs,Mover,135,17,1,0,17,0,16,,3,55
+C_M02C_TeopalPyramid.sgs,Binoculars,136,9,0,0,9,0,9,,7,135
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,137,14,3,1,14,0,11,,3,42
+C_M02C_TeopalPyramid.sgs,SceneReplicationInfo,138,7,0,0,7,0,7,,5,46
+C_M02C_TeopalPyramid.sgs,AutosaveCheckpoint,139,9,4,0,9,0,5,CollisionRadius,5,41
+C_M02C_TeopalPyramid.sgs,HealthRegenerator,140,9,0,0,9,0,9,,7,52
+C_M02C_TeopalPyramid.sgs,FORMATION_4_Y,141,6,1,0,6,0,5,,5,51
+C_M02C_TeopalPyramid.sgs,SG1ShieldBelt,142,9,0,0,9,0,9,,8,69
+C_M02C_TeopalPyramid.sgs,SGFormation,143,7,1,0,7,0,6,,4,50
+C_M02C_TeopalPyramid.sgs,SG1HealthRegenerator,144,9,0,0,9,0,9,,8,52
+C_M02C_TeopalPyramid.sgs,SGLevelGamePlay,145,7,0,0,7,0,7,,5,56
+C_M02C_TeopalPyramid.sgs,KarmaParamsRBFull,146,16,12,1,16,0,4,,4,17
+C_M02C_TeopalPyramid.sgs,Trigger,152,13,5,0,13,0,8,CollisionRadius,4,40
+C_M02C_TeopalPyramid.sgs,KarmaParamsSkel,153,3,1,0,3,1,2,,4,17
+C_M02C_TeopalPyramid.sgs,Trigger,155,9,0,0,9,0,9,,4,40
+C_M02C_TeopalPyramid.sgs,Trigger,156,9,0,0,9,0,9,,4,40
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,157,11,3,1,11,0,8,,3,42
+C_M02C_TeopalPyramid.sgs,Trigger,158,13,4,0,13,0,9,CollisionRadius,4,40
+C_M02C_TeopalPyramid.sgs,ShieldBelt,161,9,0,0,9,0,9,,7,69
+C_M02C_TeopalPyramid.sgs,KarmaParamsSkel,163,3,1,0,3,1,2,,4,17
+C_M02C_TeopalPyramid.sgs,Mover,166,26,6,0,26,0,20,CollisionRadius,3,55
+C_M02C_TeopalPyramid.sgs,Mover,167,26,6,0,26,0,20,CollisionRadius,3,55
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,168,12,3,1,12,0,9,,3,42
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,169,12,3,1,12,0,9,,3,42
+C_M02C_TeopalPyramid.sgs,Mover,175,30,6,0,30,0,24,CollisionRadius,3,55
+C_M02C_TeopalPyramid.sgs,Mover,176,30,6,0,30,0,24,CollisionRadius,3,55
+C_M02C_TeopalPyramid.sgs,Mover,177,30,6,0,30,0,24,CollisionRadius,3,55
+C_M02C_TeopalPyramid.sgs,Mover,178,30,6,0,30,0,24,CollisionRadius,3,55
+C_M02C_TeopalPyramid.sgs,Mover,179,26,6,0,26,0,20,CollisionRadius,3,55
+C_M02C_TeopalPyramid.sgs,Mover,180,26,6,0,26,0,20,CollisionRadius,3,55
+C_M02C_TeopalPyramid.sgs,KarmaParamsSkel,183,3,1,0,3,1,2,,4,17
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,184,12,3,1,12,0,9,,3,42
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,186,12,3,1,12,0,9,,3,42
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,187,12,3,1,12,0,9,,3,42
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,190,12,3,1,12,0,9,,3,42
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,191,12,3,1,12,0,9,,3,42
+C_M02C_TeopalPyramid.sgs,Trigger,192,14,4,0,14,0,10,CollisionRadius,4,40
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,197,12,3,1,12,0,9,,3,42
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,198,11,3,1,11,0,8,,3,42
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,199,12,3,1,12,0,9,,3,42
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,200,12,3,1,12,0,9,,3,42
+C_M02C_TeopalPyramid.sgs,IntelligentSpawner,201,12,3,1,12,0,9,,3,42
+C_M02C_TeopalPyramid.sgs,KarmaParamsSkel,202,3,1,0,3,1,2,,4,17
+C_M02C_TeopalPyramid.sgs,SoundTrigger,203,8,0,0,8,0,8,,5,45
+C_M02C_TeopalPyramid.sgs,KarmaParamsSkel,204,3,1,0,3,1,2,,4,17
+C_M02C_TeopalPyramid.sgs,KarmaParamsSkel,210,3,1,0,3,1,2,,4,17
+C_M04a_VanatagePoint2.sgs,Oneill,1,38,32,0,38,0,6,EyeHeight,7,260
+C_M04a_VanatagePoint2.sgs,Hummvee,2,20,19,0,20,0,1,Health,8,233
+C_M04a_VanatagePoint2.sgs,Jackson,3,38,13,0,38,0,25,Rotation,7,259
+C_M04a_VanatagePoint2.sgs,UnrealTeamInfo,4,9,0,0,9,0,9,,6,53
+C_M04a_VanatagePoint2.sgs,StaffCannon,5,23,2,1,23,0,21,,6,172
+C_M04a_VanatagePoint2.sgs,StaffCannon,6,23,2,1,23,0,21,,6,172
+C_M04a_VanatagePoint2.sgs,JaffaSerpentL,7,36,24,0,36,0,12,Physics,7,271
+C_M04a_VanatagePoint2.sgs,JaffaSerpentL,8,36,24,0,36,0,12,Physics,7,271
+C_M04a_VanatagePoint2.sgs,StaffCannon,9,24,2,1,24,0,22,,6,172
+C_M04a_VanatagePoint2.sgs,HummveeMachineGun,10,18,16,0,18,0,2,Health,9,166
+C_M04a_VanatagePoint2.sgs,StaffCannon,11,23,2,1,23,0,21,,6,172
+C_M04a_VanatagePoint2.sgs,DemoSGTeamRoster,12,11,3,1,11,0,8,,7,56
+C_M04a_VanatagePoint2.sgs,StargatePlayer,13,25,0,0,25,0,25,,6,139
+C_M04a_VanatagePoint2.sgs,JaffaBotLight,14,32,1,0,32,0,31,,8,101
+C_M04a_VanatagePoint2.sgs,HummveeInteriorSeat,15,16,3,1,16,0,13,,7,160
+C_M04a_VanatagePoint2.sgs,JaffaBotLight,16,34,1,0,34,0,33,,8,101
+C_M04a_VanatagePoint2.sgs,HummveeInteriorSeat,17,16,3,1,16,0,13,,7,160
+C_M04a_VanatagePoint2.sgs,SquadAISG,18,17,0,0,17,0,17,,6,71
+C_M04a_VanatagePoint2.sgs,P90Prototype,19,16,0,0,16,0,16,,6,130
+C_M04a_VanatagePoint2.sgs,P90Prototype,20,18,2,1,18,0,16,,6,130
+C_M04a_VanatagePoint2.sgs,P90MeleeAmmo,21,9,0,0,9,0,9,,6,53
+C_M04a_VanatagePoint2.sgs,STAFFWEAPON,22,18,2,1,18,0,16,,6,152
+C_M04a_VanatagePoint2.sgs,UnrealTeamInfo,23,8,0,0,8,0,8,,6,53
+C_M04a_VanatagePoint2.sgs,SquadAIBasic,24,20,0,0,20,0,20,,5,60
+C_M04a_VanatagePoint2.sgs,STAFFWEAPON,25,18,2,1,18,0,16,,6,152
+C_M04a_VanatagePoint2.sgs,SquadAIBasic,26,19,0,0,19,0,19,,5,60
+C_M04a_VanatagePoint2.sgs,P90MeleeAmmo,27,9,0,0,9,0,9,,6,53
+C_M04a_VanatagePoint2.sgs,BotSG,28,41,1,0,41,0,40,,8,108
+C_M04a_VanatagePoint2.sgs,StaffCannonGun,29,11,0,0,11,0,11,,6,120
+C_M04a_VanatagePoint2.sgs,Mover,30,30,2,1,30,0,28,,3,55
+C_M04a_VanatagePoint2.sgs,TeamPlayerReplicationInfo,31,13,0,0,13,0,13,,6,51
+C_M04a_VanatagePoint2.sgs,StaffCannonGun,32,11,0,0,11,0,11,,6,120
+C_M04a_VanatagePoint2.sgs,GatlingGun,33,12,0,0,12,0,12,,7,112
+C_M04a_VanatagePoint2.sgs,TeamPlayerReplicationInfo,34,11,0,0,11,0,11,,6,51
+C_M04a_VanatagePoint2.sgs,TeamPlayerReplicationInfo,35,14,0,0,14,0,14,,6,51
+C_M04a_VanatagePoint2.sgs,StaffCannonGun,36,12,0,0,12,0,12,,6,120
+C_M04a_VanatagePoint2.sgs,StaffCannonGun,37,12,0,0,12,0,12,,6,120
+C_M04a_VanatagePoint2.sgs,GatlingGunAttachment,38,12,0,0,12,0,12,,8,64
+C_M04a_VanatagePoint2.sgs,APCM60GunAmmo,39,8,0,0,8,0,8,,6,54
+C_M04a_VanatagePoint2.sgs,StaffCannonAmmo,40,7,0,0,7,0,7,,6,55
+C_M04a_VanatagePoint2.sgs,FragGrenadeAmmo,41,8,0,0,8,0,8,,7,57
+C_M04a_VanatagePoint2.sgs,StaffWeaponAmmo,42,9,0,0,9,0,9,,6,54
+C_M04a_VanatagePoint2.sgs,StaffCannonAmmo,43,7,0,0,7,0,7,,6,55
+C_M04a_VanatagePoint2.sgs,P90Ammo,44,10,1,0,10,0,9,,6,58
+C_M04a_VanatagePoint2.sgs,Mover,45,27,2,1,27,0,25,,3,55
+C_M04a_VanatagePoint2.sgs,StaffCannonAmmo,46,7,0,0,7,0,7,,6,55
+C_M04a_VanatagePoint2.sgs,StaffWeaponMeleeAmmo,47,8,0,0,8,0,8,,6,55
+C_M04a_VanatagePoint2.sgs,StaffCannonAmmo,48,7,0,0,7,0,7,,6,55
+C_M04a_VanatagePoint2.sgs,StaffWeaponMeleeAmmo,49,8,0,0,8,0,8,,6,55
+C_M04a_VanatagePoint2.sgs,SniperRifleAmmo,50,10,1,0,10,0,9,,6,58
+C_M04a_VanatagePoint2.sgs,SNIPERRIFLE,51,13,0,0,13,0,13,,7,155
+C_M04a_VanatagePoint2.sgs,PistolMeleeAmmo,52,8,0,0,8,0,8,,6,53
+C_M04a_VanatagePoint2.sgs,TeamPlayerReplicationInfo,53,17,0,0,17,0,17,,6,51
+C_M04a_VanatagePoint2.sgs,PistolAmmo,54,9,0,0,9,0,9,,6,58
+C_M04a_VanatagePoint2.sgs,StaffWeaponAmmo,55,9,0,0,9,0,9,,6,54
+C_M04a_VanatagePoint2.sgs,PistolPrototype,56,14,0,0,14,0,14,,6,135
+C_M04a_VanatagePoint2.sgs,FragGrenadeAmmo,57,9,0,0,9,0,9,,7,57
+C_M04a_VanatagePoint2.sgs,P90Ammo,58,9,0,0,9,0,9,,6,58
+C_M04a_VanatagePoint2.sgs,Trigger,59,16,4,0,16,0,12,CollisionRadius,4,40
+C_M04a_VanatagePoint2.sgs,AttachmentP90Weap,60,12,0,0,12,0,12,,6,49
+C_M04a_VanatagePoint2.sgs,FragGrenade,61,14,0,0,14,0,14,,7,129
+C_M04a_VanatagePoint2.sgs,SVehicleTrigger,62,14,3,1,14,0,11,,4,40
+C_M04a_VanatagePoint2.sgs,InventoryAttachment,63,9,0,0,9,0,9,,3,40
+C_M04a_VanatagePoint2.sgs,ShieldBeltAttach,64,9,0,0,9,0,9,,4,42
+C_M04a_VanatagePoint2.sgs,Trigger,65,17,4,0,17,0,13,CollisionRadius,4,40
+C_M04a_VanatagePoint2.sgs,SVehicleTrigger,66,13,3,1,13,0,10,,4,40
+C_M04a_VanatagePoint2.sgs,StaffWeaponAttachment,67,12,0,0,12,0,12,,6,48
+C_M04a_VanatagePoint2.sgs,SVehicleTrigger,68,13,3,1,13,0,10,,4,40
+C_M04a_VanatagePoint2.sgs,InventoryAttachment,69,9,0,0,9,0,9,,3,40
+C_M04a_VanatagePoint2.sgs,ShieldBeltAttach,70,9,0,0,9,0,9,,4,42
+C_M04a_VanatagePoint2.sgs,Mover,71,30,2,1,30,0,28,,3,55
+C_M04a_VanatagePoint2.sgs,Mover,72,27,2,1,27,0,25,,3,55
+C_M04a_VanatagePoint2.sgs,JaffaHelmetAttachment,73,10,1,0,10,0,9,,5,45
+C_M04a_VanatagePoint2.sgs,GameReplicationInfo,74,12,0,0,12,0,12,,5,54
+C_M04a_VanatagePoint2.sgs,SVehicleTrigger,75,14,3,1,14,0,11,,4,40
+C_M04a_VanatagePoint2.sgs,SVehicleTrigger,76,14,3,1,14,0,11,,4,40
+C_M04a_VanatagePoint2.sgs,SVehicleTrigger,77,15,3,1,15,0,12,,4,40
+C_M04a_VanatagePoint2.sgs,SVehicleTrigger,78,14,3,1,14,0,11,,4,40
+C_M04a_VanatagePoint2.sgs,SVehicleTrigger,79,14,3,1,14,0,11,,4,40
+C_M04a_VanatagePoint2.sgs,SVehicleTrigger,80,13,3,1,13,0,10,,4,40
+C_M04a_VanatagePoint2.sgs,SVehicleTrigger,81,14,3,1,14,0,11,,4,40
+C_M04a_VanatagePoint2.sgs,JaffaHelmetAttachment,82,10,1,0,10,0,9,,5,45
+C_M04a_VanatagePoint2.sgs,FragGrenade,83,14,0,0,14,0,14,,7,129
+C_M04a_VanatagePoint2.sgs,SVehicleTrigger,84,14,3,1,14,0,11,,4,40
+C_M04a_VanatagePoint2.sgs,ShieldBeltAttach,85,9,0,0,9,0,9,,4,42
+C_M04a_VanatagePoint2.sgs,FlipVehicleTrigger,86,13,2,1,13,0,11,,4,40
+C_M04a_VanatagePoint2.sgs,StaffWeaponAttachment,87,12,0,0,12,0,12,,6,48
+C_M04a_VanatagePoint2.sgs,SVehicleTrigger,88,15,3,1,15,0,12,,4,40
+C_M04a_VanatagePoint2.sgs,SVehicleTrigger,89,13,3,1,13,0,10,,4,40
+C_M04a_VanatagePoint2.sgs,IntelligentSpawner,90,13,1,0,13,0,12,,3,42
+C_M04a_VanatagePoint2.sgs,AttachmentP90Weap,91,12,0,0,12,0,12,,6,49
+C_M04a_VanatagePoint2.sgs,IntelligentSpawner,92,13,1,0,13,0,12,,3,42
+C_M04a_VanatagePoint2.sgs,APCM60GunMuzzleFlash,93,10,0,0,10,0,10,,5,50
+C_M04a_VanatagePoint2.sgs,SVehicleTrigger,94,15,3,1,15,0,12,,4,40
+C_M04a_VanatagePoint2.sgs,SVehicleTrigger,95,14,3,1,14,0,11,,4,40
+C_M04a_VanatagePoint2.sgs,SVehicleTrigger,96,14,3,1,14,0,11,,4,40
+C_M04a_VanatagePoint2.sgs,TeamAI,97,8,0,0,8,0,8,,4,46
+C_M04a_VanatagePoint2.sgs,TeamAI,98,10,0,0,10,0,10,,4,46
+C_M04a_VanatagePoint2.sgs,SGTeamAI,99,10,0,0,10,0,10,,5,46
+C_M04a_VanatagePoint2.sgs,StoryModeGame,100,14,1,0,14,0,13,,6,97
+C_M04a_VanatagePoint2.sgs,Mover,101,16,1,0,16,0,15,,3,55
+C_M04a_VanatagePoint2.sgs,SceneReplicationInfo,102,7,0,0,7,0,7,,5,46
+C_M04a_VanatagePoint2.sgs,IntelligentSpawner,103,11,0,0,11,0,11,,3,42
+C_M04a_VanatagePoint2.sgs,IntelligentSpawner,104,10,0,0,10,0,10,,3,42
+C_M04a_VanatagePoint2.sgs,IntelligentSpawner,105,11,0,0,11,0,11,,3,42
+C_M04a_VanatagePoint2.sgs,IntelligentSpawner,106,11,1,0,11,0,10,,3,42
+C_M04a_VanatagePoint2.sgs,HealthRegenerator,107,9,0,0,9,0,9,,7,52
+C_M04a_VanatagePoint2.sgs,IntelligentSpawner,108,11,1,0,11,0,10,,3,42
+C_M04a_VanatagePoint2.sgs,IntelligentSpawner,110,10,0,0,10,0,10,,3,42
+C_M04a_VanatagePoint2.sgs,IntelligentSpawner,111,11,0,0,11,0,11,,3,42
+C_M04a_VanatagePoint2.sgs,FORMATION_4_Y,112,7,1,0,7,0,6,,5,51
+C_M04a_VanatagePoint2.sgs,IntelligentSpawner,113,11,0,0,11,0,11,,3,42
+C_M04a_VanatagePoint2.sgs,SGFormation,114,7,1,0,7,0,6,,4,50
+C_M04a_VanatagePoint2.sgs,SG1ShieldBelt,115,9,0,0,9,0,9,,8,69
+C_M04a_VanatagePoint2.sgs,AutosaveCheckpoint,116,7,1,0,7,0,6,,5,41
+C_M04a_VanatagePoint2.sgs,SG1HealthRegenerator,117,9,0,0,9,0,9,,8,52
+C_M04a_VanatagePoint2.sgs,IntelligentSpawner,118,11,0,0,11,0,11,,3,42
+C_M04a_VanatagePoint2.sgs,ShieldBelt,119,9,0,0,9,0,9,,7,69
+C_M04a_VanatagePoint2.sgs,IntelligentSpawner,120,11,0,0,11,0,11,,3,42
+C_M04a_VanatagePoint2.sgs,SGUseTrigger,121,12,1,0,12,0,11,,5,43
+C_M04a_VanatagePoint2.sgs,Mover,122,23,2,1,23,0,21,,3,55
+C_M04a_VanatagePoint2.sgs,Mover,123,28,2,1,28,0,26,,3,55
+C_M04a_VanatagePoint2.sgs,Mover,124,11,0,0,11,0,11,,3,55
+C_M04a_VanatagePoint2.sgs,Binoculars,125,10,0,0,10,0,10,,7,135
+C_M04a_VanatagePoint2.sgs,SGFormation,126,7,1,0,7,0,6,,4,50
+C_M04a_VanatagePoint2.sgs,Mover,127,20,1,0,20,0,19,,3,55
+C_M04a_VanatagePoint2.sgs,IntelligentSpawner,128,11,0,0,11,0,11,,3,42
+C_M04a_VanatagePoint2.sgs,KarmaParamsSkel,129,3,1,0,3,1,2,,4,17
+C_M04a_VanatagePoint2.sgs,KarmaParamsRBFull,130,15,12,1,15,0,3,,4,17
+C_M04a_VanatagePoint2.sgs,FORMATION_Wedge,142,4,0,0,4,0,4,,5,51
+C_M04a_VanatagePoint2.sgs,SoundTrigger,143,12,3,1,12,0,9,,5,45
+C_M04a_VanatagePoint2.sgs,SoundTrigger,144,11,2,1,11,0,9,,5,45
+C_M04a_VanatagePoint2.sgs,SoundTrigger,145,12,3,1,12,0,9,,5,45
+C_M04a_VanatagePoint2.sgs,SoundTrigger,146,11,2,1,11,0,9,,5,45
+C_M04a_VanatagePoint2.sgs,SoundTrigger,147,12,3,1,12,0,9,,5,45
+C_M04a_VanatagePoint2.sgs,Trigger,149,9,0,0,9,0,9,,4,40
+C_M04a_VanatagePoint2.sgs,Trigger,150,9,0,0,9,0,9,,4,40
+C_M04a_VanatagePoint2.sgs,FORMATION_Wedge,151,4,0,0,4,0,4,,5,51
+C_M04a_VanatagePoint2.sgs,FORMATION_Wedge,153,4,0,0,4,0,4,,5,51
+C_M04a_VanatagePoint2.sgs,FORMATION_Wedge,155,4,0,0,4,0,4,,5,51
+C_M04a_VanatagePoint2.sgs,Trigger,156,15,5,0,15,0,10,CollisionRadius,4,40
+C_M04a_VanatagePoint2.sgs,IntelligentSpawner,157,8,0,0,8,0,8,,3,42
+C_M04a_VanatagePoint2.sgs,FORMATION_Wedge,158,4,0,0,4,0,4,,5,51
+C_M04a_VanatagePoint2.sgs,KarmaParamsSkel,161,3,1,0,3,1,2,,4,17
+C_M04a_VanatagePoint2.sgs,KarmaParamsSkel,166,3,1,0,3,1,2,,4,17
+C_M04a_VanatagePoint2.sgs,ShieldBelt,169,9,0,0,9,0,9,,7,69
+C_M04a_VanatagePoint2.sgs,KarmaParamsSkel,171,3,1,0,3,1,2,,4,17
+C_M04a_VanatagePoint2.sgs,IntelligentSpawner,172,8,0,0,8,0,8,,3,42
+C_M04a_VanatagePoint2.sgs,IntelligentSpawner,173,8,0,0,8,0,8,,3,42
+C_M04a_VanatagePoint2.sgs,IntelligentSpawner,174,8,0,0,8,0,8,,3,42
+C_M04a_VanatagePoint2.sgs,Trigger,175,15,5,0,15,0,10,CollisionRadius,4,40
+C_M04a_VanatagePoint2.sgs,SoundTrigger,176,8,0,0,8,0,8,,5,45
+C_M04b_Ruins approach.sgs,Oneill,1,37,31,0,37,0,6,EyeHeight,7,260
+C_M04b_Ruins approach.sgs,Jackson,2,39,14,0,39,0,25,Rotation,7,259
+C_M04b_Ruins approach.sgs,Hummvee,3,20,17,0,20,0,3,Physics,8,233
+C_M04b_Ruins approach.sgs,HummveeMachineGun,4,17,15,0,17,0,2,Health,9,166
+C_M04b_Ruins approach.sgs,UnrealTeamInfo,5,8,0,0,8,0,8,,6,53
+C_M04b_Ruins approach.sgs,DemoSGTeamRoster,6,11,3,1,11,0,8,,7,56
+C_M04b_Ruins approach.sgs,StargatePlayer,7,23,0,0,23,0,23,,6,139
+C_M04b_Ruins approach.sgs,SquadAISG,8,17,0,0,17,0,17,,6,71
+C_M04b_Ruins approach.sgs,HummveeInteriorSeat,9,14,3,1,14,0,11,,7,160
+C_M04b_Ruins approach.sgs,HummveeInteriorSeat,10,14,3,1,14,0,11,,7,160
+C_M04b_Ruins approach.sgs,BotSG,11,37,1,0,37,0,36,,8,108
+C_M04b_Ruins approach.sgs,P90MeleeAmmo,12,9,0,0,9,0,9,,6,53
+C_M04b_Ruins approach.sgs,UnrealTeamInfo,13,8,0,0,8,0,8,,6,53
+C_M04b_Ruins approach.sgs,SNIPERRIFLE,14,13,0,0,13,0,13,,7,155
+C_M04b_Ruins approach.sgs,P90Prototype,15,18,2,1,18,0,16,,6,130
+C_M04b_Ruins approach.sgs,GatlingGun,16,12,0,0,12,0,12,,7,112
+C_M04b_Ruins approach.sgs,JaffaSerpentL,17,40,36,0,40,0,4,Health,7,271
+C_M04b_Ruins approach.sgs,P90MeleeAmmo,18,9,0,0,9,0,9,,6,53
+C_M04b_Ruins approach.sgs,TeamPlayerReplicationInfo,19,14,0,0,14,0,14,,6,51
+C_M04b_Ruins approach.sgs,SniperRifleAmmo,20,10,1,0,10,0,9,,6,58
+C_M04b_Ruins approach.sgs,P90Prototype,21,16,1,0,16,0,15,,6,130
+C_M04b_Ruins approach.sgs,P90Ammo,22,10,1,0,10,0,9,,6,58
+C_M04b_Ruins approach.sgs,PistolMeleeAmmo,23,8,0,0,8,0,8,,6,53
+C_M04b_Ruins approach.sgs,PistolAmmo,24,9,0,0,9,0,9,,6,58
+C_M04b_Ruins approach.sgs,PistolPrototype,25,14,0,0,14,0,14,,6,135
+C_M04b_Ruins approach.sgs,FragGrenadeAmmo,26,9,0,0,9,0,9,,7,57
+C_M04b_Ruins approach.sgs,FragGrenade,27,13,0,0,13,0,13,,7,129
+C_M04b_Ruins approach.sgs,JaffaSerpentL,28,39,35,0,39,0,4,Health,7,271
+C_M04b_Ruins approach.sgs,JaffaSerpentL,29,40,36,0,40,0,4,Health,7,271
+C_M04b_Ruins approach.sgs,P90Ammo,30,9,0,0,9,0,9,,6,58
+C_M04b_Ruins approach.sgs,FragGrenadeAmmo,31,9,0,0,9,0,9,,7,57
+C_M04b_Ruins approach.sgs,JaffaSerpentL,32,40,36,0,40,0,4,Health,7,271
+C_M04b_Ruins approach.sgs,APCM60GunAmmo,33,8,0,0,8,0,8,,6,54
+C_M04b_Ruins approach.sgs,TeamPlayerReplicationInfo,34,17,0,0,17,0,17,,6,51
+C_M04b_Ruins approach.sgs,GatlingGunAttachment,35,11,0,0,11,0,11,,8,64
+C_M04b_Ruins approach.sgs,JaffaHelmetAttachment,36,10,1,0,10,0,9,,5,45
+C_M04b_Ruins approach.sgs,SVehicleTrigger,37,15,3,1,15,0,12,,4,40
+C_M04b_Ruins approach.sgs,SVehicleTrigger,38,14,3,1,14,0,11,,4,40
+C_M04b_Ruins approach.sgs,ShieldBeltAttach,39,9,0,0,9,0,9,,4,42
+C_M04b_Ruins approach.sgs,JaffaHelmetAttachment,40,10,1,0,10,0,9,,5,45
+C_M04b_Ruins approach.sgs,InventoryAttachment,41,9,0,0,9,0,9,,3,40
+C_M04b_Ruins approach.sgs,InventoryAttachment,42,9,0,0,9,0,9,,3,40
+C_M04b_Ruins approach.sgs,AttachmentP90Weap,43,12,0,0,12,0,12,,6,49
+C_M04b_Ruins approach.sgs,ShieldBeltAttach,44,9,0,0,9,0,9,,4,42
+C_M04b_Ruins approach.sgs,FragGrenade,45,14,0,0,14,0,14,,7,129
+C_M04b_Ruins approach.sgs,JaffaHelmetAttachment,46,10,1,0,10,0,9,,5,45
+C_M04b_Ruins approach.sgs,FlipVehicleTrigger,47,13,2,1,13,0,11,,4,40
+C_M04b_Ruins approach.sgs,Trigger,48,16,4,0,16,0,12,CollisionRadius,4,40
+C_M04b_Ruins approach.sgs,Trigger,49,16,4,0,16,0,12,CollisionRadius,4,40
+C_M04b_Ruins approach.sgs,APCM60GunMuzzleFlash,50,10,0,0,10,0,10,,5,50
+C_M04b_Ruins approach.sgs,SVehicleTrigger,51,14,3,1,14,0,11,,4,40
+C_M04b_Ruins approach.sgs,SVehicleTrigger,52,14,3,1,14,0,11,,4,40
+C_M04b_Ruins approach.sgs,JaffaHelmetAttachment,53,10,1,0,10,0,9,,5,45
+C_M04b_Ruins approach.sgs,SVehicleTrigger,54,14,3,1,14,0,11,,4,40
+C_M04b_Ruins approach.sgs,SVehicleTrigger,55,14,3,1,14,0,11,,4,40
+C_M04b_Ruins approach.sgs,SVehicleTrigger,56,15,3,1,15,0,12,,4,40
+C_M04b_Ruins approach.sgs,SniperRifleAttachment,57,12,0,0,12,0,12,,6,49
+C_M04b_Ruins approach.sgs,GameReplicationInfo,58,12,0,0,12,0,12,,5,54
+C_M04b_Ruins approach.sgs,SVehicleTrigger,59,15,3,1,15,0,12,,4,40
+C_M04b_Ruins approach.sgs,SG1HealthRegenerator,60,9,0,0,9,0,9,,8,52
+C_M04b_Ruins approach.sgs,Mover,61,11,0,0,11,0,11,,3,55
+C_M04b_Ruins approach.sgs,Mover,62,16,1,0,16,0,15,,3,55
+C_M04b_Ruins approach.sgs,SceneReplicationInfo,63,7,0,0,7,0,7,,5,46
+C_M04b_Ruins approach.sgs,Binoculars,64,10,0,0,10,0,10,,7,135
+C_M04b_Ruins approach.sgs,TeamAI,65,8,0,0,8,0,8,,4,46
+C_M04b_Ruins approach.sgs,ShieldBelt,66,9,0,0,9,0,9,,7,69
+C_M04b_Ruins approach.sgs,TeamAI,67,9,0,0,9,0,9,,4,46
+C_M04b_Ruins approach.sgs,HealthRegenerator,68,9,0,0,9,0,9,,7,52
+C_M04b_Ruins approach.sgs,SGTeamAI,69,10,0,0,10,0,10,,5,46
+C_M04b_Ruins approach.sgs,FORMATION_4_Y,70,7,1,0,7,0,6,,5,51
+C_M04b_Ruins approach.sgs,SG1ShieldBelt,72,9,0,0,9,0,9,,8,69
+C_M04b_Ruins approach.sgs,StoryModeGame,73,14,1,0,14,0,13,,6,97
+C_M04b_Ruins approach.sgs,IntelligentSpawner,74,8,0,0,8,0,8,,3,42
+C_M04b_Ruins approach.sgs,Mover,75,12,1,0,12,0,11,,3,55
+C_M04b_Ruins approach.sgs,IntelligentSpawner,76,13,2,1,13,0,11,,3,42
+C_M04b_Ruins approach.sgs,KarmaParamsRBFull,85,15,12,1,15,0,3,,4,17
+C_M04b_Ruins approach.sgs,IntelligentSpawner,87,6,0,0,6,0,6,,3,42
+C_M04b_Ruins approach.sgs,IntelligentSpawner,88,6,0,0,6,0,6,,3,42
+C_M04b_Ruins approach.sgs,IntelligentSpawner,89,6,0,0,6,0,6,,3,42
+C_M04b_Ruins approach.sgs,IntelligentSpawner,90,7,0,0,7,0,7,,3,42
+C_M04b_Ruins approach.sgs,IntelligentSpawner,91,7,0,0,7,0,7,,3,42
+C_M04b_Ruins approach.sgs,IntelligentSpawner,92,7,0,0,7,0,7,,3,42
+C_M04b_Ruins approach.sgs,IntelligentSpawner,93,6,0,0,6,0,6,,3,42
+C_M04b_Ruins approach.sgs,Trigger,94,10,1,0,10,0,9,,4,40
+C_M04b_Ruins approach.sgs,IntelligentSpawner,95,7,0,0,7,0,7,,3,42
+C_M04b_Ruins approach.sgs,IntelligentSpawner,98,7,0,0,7,0,7,,3,42
+C_M04b_Ruins approach.sgs,Trigger,99,12,2,1,12,0,10,,4,40
+C_M04b_Ruins approach.sgs,Trigger,101,9,0,0,9,0,9,,4,40
+C_M04b_Ruins approach.sgs,Trigger,102,9,0,0,9,0,9,,4,40
+C_M04b_Ruins approach.sgs,SoundTrigger,103,11,2,1,11,0,9,,5,45
+C_M04b_Ruins approach.sgs,KarmaParamsSkel,104,3,1,0,3,1,2,,4,17
+C_M04b_Ruins approach.sgs,KarmaParamsSkel,105,4,1,0,4,1,3,,4,17
+C_M04b_Ruins approach.sgs,SoundTrigger,106,8,0,0,8,0,8,,5,45
+C_M04b_Ruins approach.sgs,KarmaParamsSkel,107,3,1,0,3,1,2,,4,17
+C_M04b_Ruins approach.sgs,KarmaParamsSkel,108,4,1,0,4,1,3,,4,17
+C_M04b_Ruins approach.sgs,KarmaParamsSkel,109,4,1,0,4,1,3,,4,17
+C_M04b_Ruins approach.sgs,KarmaParamsSkel,111,4,1,0,4,1,3,,4,17
+C_M04b_Ruins approach.sgs,FORMATION_SingleFile,112,4,0,0,4,0,4,,5,50
+C_M10B_EnteringtheDepot..sgs,Tealc,1,37,31,0,37,0,6,EyeHeight,7,265
+C_M10B_EnteringtheDepot..sgs,Jackson,2,41,12,0,41,0,29,Rotation,7,259
+C_M10B_EnteringtheDepot..sgs,AlkeshBomber,3,38,16,0,38,0,22,Physics,8,219
+C_M10B_EnteringtheDepot..sgs,Oneill,4,42,12,0,42,0,30,Rotation,7,260
+C_M10B_EnteringtheDepot..sgs,Carter,5,40,29,0,40,0,11,EyeHeight,7,260
+C_M10B_EnteringtheDepot..sgs,UnrealTeamInfo,6,7,0,0,7,0,7,,6,53
+C_M10B_EnteringtheDepot..sgs,StaffCannon,7,22,2,1,22,0,20,,6,172
+C_M10B_EnteringtheDepot..sgs,AttachedAlkeshTurret,8,25,4,1,25,0,21,,6,134
+C_M10B_EnteringtheDepot..sgs,SGTeamRoster,9,8,1,0,8,0,7,,7,58
+C_M10B_EnteringtheDepot..sgs,StaffCannon,12,24,2,1,24,0,22,,6,172
+C_M10B_EnteringtheDepot..sgs,SquadAISG,13,18,0,0,18,0,18,,6,71
+C_M10B_EnteringtheDepot..sgs,StargatePlayer,14,28,0,0,28,0,28,,6,139
+C_M10B_EnteringtheDepot..sgs,BotSG,15,46,1,0,46,0,45,,8,108
+C_M10B_EnteringtheDepot..sgs,BotSG,16,48,1,0,48,0,47,,8,108
+C_M10B_EnteringtheDepot..sgs,BotSG,17,48,1,0,48,0,47,,8,108
+C_M10B_EnteringtheDepot..sgs,STAFFWEAPON,18,17,1,0,17,0,16,,6,152
+C_M10B_EnteringtheDepot..sgs,P90MeleeAmmo,19,9,0,0,9,0,9,,6,53
+C_M10B_EnteringtheDepot..sgs,P90MeleeAmmo,20,9,0,0,9,0,9,,6,53
+C_M10B_EnteringtheDepot..sgs,P90Prototype,21,18,2,1,18,0,16,,6,130
+C_M10B_EnteringtheDepot..sgs,P90MeleeAmmo,22,9,0,0,9,0,9,,6,53
+C_M10B_EnteringtheDepot..sgs,AlkeshBombAmmo,23,8,0,0,8,0,8,,6,54
+C_M10B_EnteringtheDepot..sgs,P90Prototype,24,18,2,1,18,0,16,,6,130
+C_M10B_EnteringtheDepot..sgs,UnrealTeamInfo,25,7,0,0,7,0,7,,6,53
+C_M10B_EnteringtheDepot..sgs,TeamPlayerReplicationInfo,26,14,0,0,14,0,14,,6,51
+C_M10B_EnteringtheDepot..sgs,AttachedAlkeshTurretGunAmmo,27,8,0,0,8,0,8,,7,54
+C_M10B_EnteringtheDepot..sgs,PistolPrototype,28,18,2,1,18,0,16,,6,135
+C_M10B_EnteringtheDepot..sgs,AlkeshBomberBot,29,18,0,0,18,0,18,,7,78
+C_M10B_EnteringtheDepot..sgs,StaffCannonGun,30,12,0,0,12,0,12,,6,120
+C_M10B_EnteringtheDepot..sgs,StaffCannonGun,31,11,0,0,11,0,11,,6,120
+C_M10B_EnteringtheDepot..sgs,StaffCannonGun,32,11,0,0,11,0,11,,6,120
+C_M10B_EnteringtheDepot..sgs,StaffCannonGun,33,12,0,0,12,0,12,,6,120
+C_M10B_EnteringtheDepot..sgs,PistolAmmo,34,9,0,0,9,0,9,,6,58
+C_M10B_EnteringtheDepot..sgs,PistolMeleeAmmo,35,9,0,0,9,0,9,,6,53
+C_M10B_EnteringtheDepot..sgs,FragGrenadeAmmo,36,9,0,0,9,0,9,,7,57
+C_M10B_EnteringtheDepot..sgs,P90Ammo,37,9,0,0,9,0,9,,6,58
+C_M10B_EnteringtheDepot..sgs,P90Prototype,38,16,1,0,16,0,15,,6,130
+C_M10B_EnteringtheDepot..sgs,HANDOFLIGHT,39,14,0,0,14,0,14,,6,143
+C_M10B_EnteringtheDepot..sgs,SGUseTrigger,40,10,0,0,10,0,10,,5,43
+C_M10B_EnteringtheDepot..sgs,HandOfLightAmmo,41,9,0,0,9,0,9,,6,53
+C_M10B_EnteringtheDepot..sgs,StaffCannonAmmo,42,7,0,0,7,0,7,,6,55
+C_M10B_EnteringtheDepot..sgs,HandOfLightMeleeAmmo,43,8,0,0,8,0,8,,6,53
+C_M10B_EnteringtheDepot..sgs,StaffWeaponAmmo,44,9,0,0,9,0,9,,6,54
+C_M10B_EnteringtheDepot..sgs,StaffWeaponMeleeAmmo,45,9,0,0,9,0,9,,6,55
+C_M10B_EnteringtheDepot..sgs,StaffCannonAmmo,46,7,0,0,7,0,7,,6,55
+C_M10B_EnteringtheDepot..sgs,AlkeshBomb,47,12,0,0,12,0,12,,6,111
+C_M10B_EnteringtheDepot..sgs,PistolPrototype,48,14,0,0,14,0,14,,6,135
+C_M10B_EnteringtheDepot..sgs,TeamPlayerReplicationInfo,49,15,0,0,15,0,15,,6,51
+C_M10B_EnteringtheDepot..sgs,PistolAmmo,50,9,0,0,9,0,9,,6,58
+C_M10B_EnteringtheDepot..sgs,FragGrenadeAmmo,51,8,0,0,8,0,8,,7,57
+C_M10B_EnteringtheDepot..sgs,PistolMeleeAmmo,52,9,0,0,9,0,9,,6,53
+C_M10B_EnteringtheDepot..sgs,PistolMeleeAmmo,53,9,0,0,9,0,9,,6,53
+C_M10B_EnteringtheDepot..sgs,PistolAmmo,54,9,0,0,9,0,9,,6,58
+C_M10B_EnteringtheDepot..sgs,PistolPrototype,55,14,0,0,14,0,14,,6,135
+C_M10B_EnteringtheDepot..sgs,P90Ammo,56,9,0,0,9,0,9,,6,58
+C_M10B_EnteringtheDepot..sgs,FragGrenade,57,14,0,0,14,0,14,,7,129
+C_M10B_EnteringtheDepot..sgs,AttachedAlkeshTurretGun,58,12,0,0,12,0,12,,7,109
+C_M10B_EnteringtheDepot..sgs,FragGrenadeAmmo,59,9,0,0,9,0,9,,7,57
+C_M10B_EnteringtheDepot..sgs,StaffCannonAmmo,60,7,0,0,7,0,7,,6,55
+C_M10B_EnteringtheDepot..sgs,P90Ammo,61,9,0,0,9,0,9,,6,58
+C_M10B_EnteringtheDepot..sgs,P90MeleeAmmo,62,9,0,0,9,0,9,,6,53
+C_M10B_EnteringtheDepot..sgs,PlayerReplicationInfo,63,11,0,0,11,0,11,,5,51
+C_M10B_EnteringtheDepot..sgs,AttachedAlkeshTurretController,64,18,0,0,18,0,18,,7,53
+C_M10B_EnteringtheDepot..sgs,TeamPlayerReplicationInfo,65,15,0,0,15,0,15,,6,51
+C_M10B_EnteringtheDepot..sgs,PlayerReplicationInfo,66,10,0,0,10,0,10,,5,51
+C_M10B_EnteringtheDepot..sgs,Mover,67,17,1,0,17,0,16,,3,55
+C_M10B_EnteringtheDepot..sgs,TeamPlayerReplicationInfo,68,17,0,0,17,0,17,,6,51
+C_M10B_EnteringtheDepot..sgs,StaffCannonAmmo,69,7,0,0,7,0,7,,6,55
+C_M10B_EnteringtheDepot..sgs,SniperRifleAmmo,70,8,0,0,8,0,8,,6,58
+C_M10B_EnteringtheDepot..sgs,PistolAmmo,71,9,0,0,9,0,9,,6,58
+C_M10B_EnteringtheDepot..sgs,PistolPrototype,72,14,0,0,14,0,14,,6,135
+C_M10B_EnteringtheDepot..sgs,FragGrenadeAmmo,73,9,0,0,9,0,9,,7,57
+C_M10B_EnteringtheDepot..sgs,PistolMeleeAmmo,74,9,0,0,9,0,9,,6,53
+C_M10B_EnteringtheDepot..sgs,FragGrenade,75,14,0,0,14,0,14,,7,129
+C_M10B_EnteringtheDepot..sgs,PistolAttachment,76,13,0,0,13,0,13,,6,48
+C_M10B_EnteringtheDepot..sgs,ShieldBeltAttach,77,9,0,0,9,0,9,,4,42
+C_M10B_EnteringtheDepot..sgs,GameReplicationInfo,78,12,0,0,12,0,12,,5,54
+C_M10B_EnteringtheDepot..sgs,SVehicleTrigger,79,13,3,1,13,0,10,,4,40
+C_M10B_EnteringtheDepot..sgs,SVehicleTrigger,80,13,3,1,13,0,10,,4,40
+C_M10B_EnteringtheDepot..sgs,SVehicleTrigger,81,13,3,1,13,0,10,,4,40
+C_M10B_EnteringtheDepot..sgs,SVehicleTrigger,82,13,3,1,13,0,10,,4,40
+C_M10B_EnteringtheDepot..sgs,SVehicleTrigger,83,13,3,1,13,0,10,,4,40
+C_M10B_EnteringtheDepot..sgs,SVehicleTrigger,84,13,3,1,13,0,10,,4,40
+C_M10B_EnteringtheDepot..sgs,SVehicleTrigger,85,13,3,1,13,0,10,,4,40
+C_M10B_EnteringtheDepot..sgs,SVehicleTrigger,86,13,3,1,13,0,10,,4,40
+C_M10B_EnteringtheDepot..sgs,SNIPERRIFLE,87,15,2,1,15,0,13,,7,155
+C_M10B_EnteringtheDepot..sgs,InventoryAttachment,88,9,0,0,9,0,9,,3,40
+C_M10B_EnteringtheDepot..sgs,SVehicleTrigger,89,13,3,1,13,0,10,,4,40
+C_M10B_EnteringtheDepot..sgs,SVehicleTrigger,90,13,3,1,13,0,10,,4,40
+C_M10B_EnteringtheDepot..sgs,ShieldBeltAttach,91,9,0,0,9,0,9,,4,42
+C_M10B_EnteringtheDepot..sgs,ShieldBeltAttach,92,9,0,0,9,0,9,,4,42
+C_M10B_EnteringtheDepot..sgs,InventoryAttachment,93,9,0,0,9,0,9,,3,40
+C_M10B_EnteringtheDepot..sgs,AttachedAlkeshTurretGun,94,12,0,0,12,0,12,,7,109
+C_M10B_EnteringtheDepot..sgs,ShieldBeltAttach,95,9,0,0,9,0,9,,4,42
+C_M10B_EnteringtheDepot..sgs,StaffWeaponAttachment,96,13,0,0,13,0,13,,6,48
+C_M10B_EnteringtheDepot..sgs,AlkeshCockpit,97,13,0,0,13,0,13,,7,67
+C_M10B_EnteringtheDepot..sgs,FragGrenade,98,14,0,0,14,0,14,,7,129
+C_M10B_EnteringtheDepot..sgs,AlkeshUnderHull,99,13,0,0,13,0,13,,7,67
+C_M10B_EnteringtheDepot..sgs,AttachmentP90Weap,100,13,0,0,13,0,13,,6,49
+C_M10B_EnteringtheDepot..sgs,AlkeshEngine,101,13,0,0,13,0,13,,7,67
+C_M10B_EnteringtheDepot..sgs,FragGrenade,102,14,0,0,14,0,14,,7,129
+C_M10B_EnteringtheDepot..sgs,AlkeshEngine,103,14,0,0,14,0,14,,7,67
+C_M10B_EnteringtheDepot..sgs,InventoryAttachment,104,9,0,0,9,0,9,,3,40
+C_M10B_EnteringtheDepot..sgs,AlkeshEngine,105,14,0,0,14,0,14,,7,67
+C_M10B_EnteringtheDepot..sgs,InventoryAttachment,106,9,0,0,9,0,9,,3,40
+C_M10B_EnteringtheDepot..sgs,AlkeshEngine,107,14,0,0,14,0,14,,7,67
+C_M10B_EnteringtheDepot..sgs,ShieldBeltAttach,108,9,0,0,9,0,9,,4,42
+C_M10B_EnteringtheDepot..sgs,AlkeshBomb,109,13,1,0,13,0,12,,6,111
+C_M10B_EnteringtheDepot..sgs,AttachmentP90Weap,110,13,0,0,13,0,13,,6,49
+C_M10B_EnteringtheDepot..sgs,TriggeredCondition,111,7,0,0,7,0,7,,4,37
+C_M10B_EnteringtheDepot..sgs,TriggeredCondition,112,7,0,0,7,0,7,,4,37
+C_M10B_EnteringtheDepot..sgs,TriggeredCondition,113,7,0,0,7,0,7,,4,37
+C_M10B_EnteringtheDepot..sgs,Mover,114,12,1,0,12,0,11,,3,55
+C_M10B_EnteringtheDepot..sgs,TriggeredCondition,115,6,0,0,6,0,6,,4,37
+C_M10B_EnteringtheDepot..sgs,TriggeredCondition,116,6,0,0,6,0,6,,4,37
+C_M10B_EnteringtheDepot..sgs,SGTeamAI,117,9,0,0,9,0,9,,5,46
+C_M10B_EnteringtheDepot..sgs,SG1ShieldBelt,118,9,0,0,9,0,9,,8,69
+C_M10B_EnteringtheDepot..sgs,TeamAI,119,9,0,0,9,0,9,,4,46
+C_M10B_EnteringtheDepot..sgs,AutosaveCheckpoint,120,8,2,1,8,0,6,,5,41
+C_M10B_EnteringtheDepot..sgs,TeamAI,121,8,0,0,8,0,8,,4,46
+C_M10B_EnteringtheDepot..sgs,IntelligentSpawner,122,12,1,0,12,0,11,,3,42
+C_M10B_EnteringtheDepot..sgs,SG1HealthRegenerator,123,9,0,0,9,0,9,,8,52
+C_M10B_EnteringtheDepot..sgs,SG1HealthRegenerator,124,9,0,0,9,0,9,,8,52
+C_M10B_EnteringtheDepot..sgs,FORMATION_4_Y_Tight,125,11,1,0,11,0,10,,5,51
+C_M10B_EnteringtheDepot..sgs,Mover,126,18,4,0,18,0,14,bCollideActors,3,55
+C_M10B_EnteringtheDepot..sgs,Trigger,127,16,4,0,16,0,12,CollisionRadius,4,40
+C_M10B_EnteringtheDepot..sgs,IntelligentSpawner,129,12,1,0,12,0,11,,3,42
+C_M10B_EnteringtheDepot..sgs,IntelligentSpawner,130,12,1,0,12,0,11,,3,42
+C_M10B_EnteringtheDepot..sgs,Binoculars,131,9,0,0,9,0,9,,7,135
+C_M10B_EnteringtheDepot..sgs,SceneReplicationInfo,132,7,0,0,7,0,7,,5,46
+C_M10B_EnteringtheDepot..sgs,IntelligentSpawner,133,10,0,0,10,0,10,,3,42
+C_M10B_EnteringtheDepot..sgs,ShieldBelt,134,9,0,0,9,0,9,,7,69
+C_M10B_EnteringtheDepot..sgs,SG1ShieldBelt,135,9,0,0,9,0,9,,8,69
+C_M10B_EnteringtheDepot..sgs,SG1HealthRegenerator,136,9,0,0,9,0,9,,8,52
+C_M10B_EnteringtheDepot..sgs,HealthRegenerator,137,9,0,0,9,0,9,,7,52
+C_M10B_EnteringtheDepot..sgs,SG1ShieldBelt,138,9,0,0,9,0,9,,8,69
+C_M10B_EnteringtheDepot..sgs,Mover,139,16,1,0,16,0,15,,3,55
+C_M10B_EnteringtheDepot..sgs,StoryModeGame,140,14,1,0,14,0,13,,6,97
+C_M10B_EnteringtheDepot..sgs,IntelligentSpawner,141,12,1,0,12,0,11,,3,42
+C_M10B_EnteringtheDepot..sgs,FORMATION_4_Y,142,6,1,0,6,0,5,,5,51
+C_M10B_EnteringtheDepot..sgs,IntelligentSpawner,143,12,1,0,12,0,11,,3,42
+C_M10B_EnteringtheDepot..sgs,KarmaParamsSkel,144,3,1,0,3,1,2,,4,17
+C_M10B_EnteringtheDepot..sgs,ShieldBelt,145,9,0,0,9,0,9,,7,69
+C_M10B_EnteringtheDepot..sgs,KarmaParamsSkel,146,3,1,0,3,1,2,,4,17
+C_M10B_EnteringtheDepot..sgs,KarmaParamsSkel,161,3,1,0,3,1,2,,4,17
+C_M10B_EnteringtheDepot..sgs,KarmaParamsRBFull,169,16,12,1,16,0,4,,4,17
+C_M10B_EnteringtheDepot..sgs,Mover,170,19,4,0,19,0,15,bCollideActors,3,55
+C_M10B_EnteringtheDepot..sgs,Mover,171,22,8,0,22,0,14,bCollideActors,3,55
+C_M10B_EnteringtheDepot..sgs,Mover,172,22,8,0,22,0,14,bCollideActors,3,55
+C_M10B_EnteringtheDepot..sgs,Mover,173,22,8,0,22,0,14,bCollideActors,3,55
+C_M10B_EnteringtheDepot..sgs,Mover,174,22,8,0,22,0,14,bCollideActors,3,55
+C_M10B_EnteringtheDepot..sgs,Mover,175,22,8,0,22,0,14,bCollideActors,3,55
+C_M10B_EnteringtheDepot..sgs,Mover,176,22,8,0,22,0,14,bCollideActors,3,55
+C_M10B_EnteringtheDepot..sgs,Mover,177,22,8,0,22,0,14,bCollideActors,3,55
+C_M10B_EnteringtheDepot..sgs,KarmaParamsSkel,178,3,1,0,3,1,2,,4,17
+C_M10B_EnteringtheDepot..sgs,Mover,179,22,8,0,22,0,14,bCollideActors,3,55
+C_M10B_EnteringtheDepot..sgs,Trigger,180,13,4,0,13,0,9,CollisionRadius,4,40
+C_M10B_EnteringtheDepot..sgs,SGUseTrigger,181,10,1,0,10,0,9,,5,43
+C_M10B_EnteringtheDepot..sgs,SGUseTrigger,182,10,1,0,10,0,9,,5,43
+C_M10B_EnteringtheDepot..sgs,Mover,183,12,1,0,12,0,11,,3,55
+C_M10B_EnteringtheDepot..sgs,Mover,184,12,1,0,12,0,11,,3,55
+C_M10B_EnteringtheDepot..sgs,Trigger,187,13,4,0,13,0,9,CollisionRadius,4,40
+C_M10B_EnteringtheDepot..sgs,Trigger,188,13,5,0,13,0,8,CollisionRadius,4,40
+C_M10B_EnteringtheDepot..sgs,Trigger,189,13,5,0,13,0,8,CollisionRadius,4,40
+C_M10B_EnteringtheDepot..sgs,Trigger,190,13,4,0,13,0,9,CollisionRadius,4,40
+C_M10B_EnteringtheDepot..sgs,Trigger,191,13,4,0,13,0,9,CollisionRadius,4,40
+C_M10B_EnteringtheDepot..sgs,Trigger,192,13,4,0,13,0,9,CollisionRadius,4,40
+C_M10B_EnteringtheDepot..sgs,Trigger,193,14,5,0,14,0,9,CollisionRadius,4,40
+C_M10B_EnteringtheDepot..sgs,Trigger,194,12,2,1,12,0,10,,4,40
+C_M10B_EnteringtheDepot..sgs,SoundTrigger,195,8,0,0,8,0,8,,5,45
+C_M10B_EnteringtheDepot..sgs,Trigger,196,12,2,1,12,0,10,,4,40
+C_M10B_EnteringtheDepot..sgs,Trigger,197,14,5,0,14,0,9,CollisionRadius,4,40
+C_M10B_EnteringtheDepot..sgs,IntelligentSpawner,204,8,0,0,8,0,8,,3,42
+C_M10B_EnteringtheDepot..sgs,IntelligentSpawner,205,8,0,0,8,0,8,,3,42
+C_M10B_EnteringtheDepot..sgs,IntelligentSpawner,206,8,0,0,8,0,8,,3,42
+C_M10B_EnteringtheDepot..sgs,IntelligentSpawner,207,8,0,0,8,0,8,,3,42
+C_M10B_EnteringtheDepot..sgs,IntelligentSpawner,208,8,0,0,8,0,8,,3,42
+C_M10B_EnteringtheDepot..sgs,ScriptedController,209,18,0,0,18,0,18,,5,54
+C_M10B_EnteringtheDepot..sgs,IntelligentSpawner,210,8,0,0,8,0,8,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,Carter,1,38,32,0,38,0,6,EyeHeight,7,260
+C_M12A_Mission 12 - Checkpoint 1.sgs,Oneill,2,37,30,0,37,0,7,EyeHeight,7,260
+C_M12A_Mission 12 - Checkpoint 1.sgs,UnrealTeamInfo,3,8,0,0,8,0,8,,6,53
+C_M12A_Mission 12 - Checkpoint 1.sgs,Jackson,4,39,32,0,39,0,7,EyeHeight,7,259
+C_M12A_Mission 12 - Checkpoint 1.sgs,Tealc,5,37,36,0,37,0,1,HealthRegenClass,7,265
+C_M12A_Mission 12 - Checkpoint 1.sgs,JaffaHorusL,6,38,17,0,38,0,21,Rotation,7,271
+C_M12A_Mission 12 - Checkpoint 1.sgs,JaffaHorusL,7,37,16,0,37,0,21,Rotation,7,271
+C_M12A_Mission 12 - Checkpoint 1.sgs,JaffaHorusL,8,36,34,0,36,0,2,HearingThreshold,7,271
+C_M12A_Mission 12 - Checkpoint 1.sgs,JaffaHorusL,9,38,17,0,38,0,21,Rotation,7,271
+C_M12A_Mission 12 - Checkpoint 1.sgs,SGTeamRoster,10,8,0,0,8,0,8,,7,58
+C_M12A_Mission 12 - Checkpoint 1.sgs,JaffaHorusL,11,38,17,0,38,0,21,Rotation,7,271
+C_M12A_Mission 12 - Checkpoint 1.sgs,SquadAISG,14,18,0,0,18,0,18,,6,71
+C_M12A_Mission 12 - Checkpoint 1.sgs,Trigger,15,14,3,1,14,0,11,,4,40
+C_M12A_Mission 12 - Checkpoint 1.sgs,StargatePlayer,16,24,0,0,24,0,24,,6,139
+C_M12A_Mission 12 - Checkpoint 1.sgs,JaffaBotLight,17,37,1,0,37,0,36,,8,101
+C_M12A_Mission 12 - Checkpoint 1.sgs,JaffaBotLight,18,37,1,0,37,0,36,,8,101
+C_M12A_Mission 12 - Checkpoint 1.sgs,JaffaBotLight,19,38,1,0,38,0,37,,8,101
+C_M12A_Mission 12 - Checkpoint 1.sgs,JaffaBotLight,20,37,1,0,37,0,36,,8,101
+C_M12A_Mission 12 - Checkpoint 1.sgs,JaffaBotLight,21,37,1,0,37,0,36,,8,101
+C_M12A_Mission 12 - Checkpoint 1.sgs,SquadAIBasic,22,31,1,0,31,0,30,,5,60
+C_M12A_Mission 12 - Checkpoint 1.sgs,BotSG,23,41,1,0,41,0,40,,8,108
+C_M12A_Mission 12 - Checkpoint 1.sgs,BotSG,24,40,1,0,40,0,39,,8,108
+C_M12A_Mission 12 - Checkpoint 1.sgs,PistolPrototype,25,16,0,0,16,0,16,,6,135
+C_M12A_Mission 12 - Checkpoint 1.sgs,SquadAIBasic,26,28,0,0,28,0,28,,5,60
+C_M12A_Mission 12 - Checkpoint 1.sgs,P90Prototype,27,18,2,1,18,0,16,,6,130
+C_M12A_Mission 12 - Checkpoint 1.sgs,STAFFWEAPON,28,18,2,1,18,0,16,,6,152
+C_M12A_Mission 12 - Checkpoint 1.sgs,P90MeleeAmmo,29,9,0,0,9,0,9,,6,53
+C_M12A_Mission 12 - Checkpoint 1.sgs,STAFFWEAPON,30,18,2,1,18,0,16,,6,152
+C_M12A_Mission 12 - Checkpoint 1.sgs,SquadAIBasic,31,28,0,0,28,0,28,,5,60
+C_M12A_Mission 12 - Checkpoint 1.sgs,STAFFWEAPON,32,17,2,1,17,0,15,,6,152
+C_M12A_Mission 12 - Checkpoint 1.sgs,SquadAIBasic,33,30,0,0,30,0,30,,5,60
+C_M12A_Mission 12 - Checkpoint 1.sgs,P90Prototype,34,18,2,1,18,0,16,,6,130
+C_M12A_Mission 12 - Checkpoint 1.sgs,P90MeleeAmmo,35,9,0,0,9,0,9,,6,53
+C_M12A_Mission 12 - Checkpoint 1.sgs,STAFFWEAPON,36,18,2,1,18,0,16,,6,152
+C_M12A_Mission 12 - Checkpoint 1.sgs,SquadAIBasic,37,29,0,0,29,0,29,,5,60
+C_M12A_Mission 12 - Checkpoint 1.sgs,UnrealTeamInfo,38,7,0,0,7,0,7,,6,53
+C_M12A_Mission 12 - Checkpoint 1.sgs,STAFFWEAPON,39,18,2,1,18,0,16,,6,152
+C_M12A_Mission 12 - Checkpoint 1.sgs,BotSG,40,39,1,0,39,0,38,,8,108
+C_M12A_Mission 12 - Checkpoint 1.sgs,STAFFWEAPON,41,18,2,1,18,0,16,,6,152
+C_M12A_Mission 12 - Checkpoint 1.sgs,P90MeleeAmmo,42,9,0,0,9,0,9,,6,53
+C_M12A_Mission 12 - Checkpoint 1.sgs,TeamPlayerReplicationInfo,43,12,0,0,12,0,12,,6,51
+C_M12A_Mission 12 - Checkpoint 1.sgs,TeamPlayerReplicationInfo,44,13,0,0,13,0,13,,6,51
+C_M12A_Mission 12 - Checkpoint 1.sgs,P90Prototype,45,15,0,0,15,0,15,,6,130
+C_M12A_Mission 12 - Checkpoint 1.sgs,HackingPawn,46,22,4,1,22,0,18,,4,116
+C_M12A_Mission 12 - Checkpoint 1.sgs,TeamPlayerReplicationInfo,47,13,0,0,13,0,13,,6,51
+C_M12A_Mission 12 - Checkpoint 1.sgs,TeamPlayerReplicationInfo,48,14,0,0,14,0,14,,6,51
+C_M12A_Mission 12 - Checkpoint 1.sgs,TeamPlayerReplicationInfo,49,13,0,0,13,0,13,,6,51
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffCannonGun,50,11,0,0,11,0,11,,6,120
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffCannonGun,51,11,0,0,11,0,11,,6,120
+C_M12A_Mission 12 - Checkpoint 1.sgs,HackingPawn,52,22,4,1,22,0,18,,4,116
+C_M12A_Mission 12 - Checkpoint 1.sgs,TeamPlayerReplicationInfo,53,13,0,0,13,0,13,,6,51
+C_M12A_Mission 12 - Checkpoint 1.sgs,PistolPrototype,54,14,0,0,14,0,14,,6,135
+C_M12A_Mission 12 - Checkpoint 1.sgs,PistolAmmo,55,9,0,0,9,0,9,,6,58
+C_M12A_Mission 12 - Checkpoint 1.sgs,PistolMeleeAmmo,56,9,0,0,9,0,9,,6,53
+C_M12A_Mission 12 - Checkpoint 1.sgs,P90Ammo,57,9,0,0,9,0,9,,6,58
+C_M12A_Mission 12 - Checkpoint 1.sgs,SniperRifleAmmo,58,9,0,0,9,0,9,,6,58
+C_M12A_Mission 12 - Checkpoint 1.sgs,FragGrenadeAmmo,59,8,0,0,8,0,8,,7,57
+C_M12A_Mission 12 - Checkpoint 1.sgs,GOAULDRIBBONDEVICE,60,15,0,0,15,0,15,,6,134
+C_M12A_Mission 12 - Checkpoint 1.sgs,GoauldRibbonMeleeAmmo,61,9,0,0,9,0,9,,6,53
+C_M12A_Mission 12 - Checkpoint 1.sgs,TeamPlayerReplicationInfo,62,17,0,0,17,0,17,,6,51
+C_M12A_Mission 12 - Checkpoint 1.sgs,P90Ammo,63,10,1,0,10,0,9,,6,58
+C_M12A_Mission 12 - Checkpoint 1.sgs,PistolAmmo,64,9,0,0,9,0,9,,6,58
+C_M12A_Mission 12 - Checkpoint 1.sgs,P90MeleeAmmo,65,8,0,0,8,0,8,,6,53
+C_M12A_Mission 12 - Checkpoint 1.sgs,FragGrenadeAmmo,66,9,0,0,9,0,9,,7,57
+C_M12A_Mission 12 - Checkpoint 1.sgs,FragGrenade,67,14,0,0,14,0,14,,7,129
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponMeleeAmmo,68,9,0,0,9,0,9,,6,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponAmmo,69,9,0,0,9,0,9,,6,54
+C_M12A_Mission 12 - Checkpoint 1.sgs,PistolMeleeAmmo,70,9,0,0,9,0,9,,6,53
+C_M12A_Mission 12 - Checkpoint 1.sgs,FragGrenadeAmmo,71,9,0,0,9,0,9,,7,57
+C_M12A_Mission 12 - Checkpoint 1.sgs,TeamPlayerReplicationInfo,72,16,0,0,16,0,16,,6,51
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponAmmo,73,9,0,0,9,0,9,,6,54
+C_M12A_Mission 12 - Checkpoint 1.sgs,FragGrenadeAmmo,74,8,0,0,8,0,8,,7,57
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponAmmo,75,9,0,0,9,0,9,,6,54
+C_M12A_Mission 12 - Checkpoint 1.sgs,P90Ammo,76,9,0,0,9,0,9,,6,58
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponMeleeAmmo,77,8,0,0,8,0,8,,6,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,HandOfLightMeleeAmmo,78,9,0,0,9,0,9,,6,53
+C_M12A_Mission 12 - Checkpoint 1.sgs,HandOfLightAmmo,79,9,0,0,9,0,9,,6,53
+C_M12A_Mission 12 - Checkpoint 1.sgs,HANDOFLIGHT,80,16,1,0,16,0,15,,6,143
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponMeleeAmmo,81,7,0,0,7,0,7,,6,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,TeamPlayerReplicationInfo,82,17,0,0,17,0,17,,6,51
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponMeleeAmmo,83,8,0,0,8,0,8,,6,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponMeleeAmmo,84,8,0,0,8,0,8,,6,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponAmmo,85,9,0,0,9,0,9,,6,54
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponAmmo,86,8,0,0,8,0,8,,6,54
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponAmmo,87,9,0,0,9,0,9,,6,54
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffCannonAmmo,88,7,0,0,7,0,7,,6,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,AlarmPanel,89,10,0,0,10,0,10,,3,48
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffCannonAmmo,90,7,0,0,7,0,7,,6,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,91,25,5,0,25,0,20,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponMeleeAmmo,92,8,0,0,8,0,8,,6,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,GoauldRibbonAmmo,93,9,0,0,9,0,9,,6,53
+C_M12A_Mission 12 - Checkpoint 1.sgs,SGUseTrigger,94,15,2,1,15,0,13,,5,43
+C_M12A_Mission 12 - Checkpoint 1.sgs,SGUseTrigger,95,15,2,1,15,0,13,,5,43
+C_M12A_Mission 12 - Checkpoint 1.sgs,SVehicleTrigger,96,13,3,1,13,0,10,,4,40
+C_M12A_Mission 12 - Checkpoint 1.sgs,SVehicleTrigger,97,13,3,1,13,0,10,,4,40
+C_M12A_Mission 12 - Checkpoint 1.sgs,SVehicleTrigger,98,13,3,1,13,0,10,,4,40
+C_M12A_Mission 12 - Checkpoint 1.sgs,SVehicleTrigger,99,13,3,1,13,0,10,,4,40
+C_M12A_Mission 12 - Checkpoint 1.sgs,ProgressTrigger,100,13,2,1,13,0,11,,4,44
+C_M12A_Mission 12 - Checkpoint 1.sgs,JaffaHelmetAttachment,101,10,1,0,10,0,9,,5,45
+C_M12A_Mission 12 - Checkpoint 1.sgs,ProgressTrigger,102,12,2,1,12,0,10,,4,44
+C_M12A_Mission 12 - Checkpoint 1.sgs,AlarmPanel,103,10,0,0,10,0,10,,3,48
+C_M12A_Mission 12 - Checkpoint 1.sgs,SGUseTrigger,104,14,2,1,14,0,12,,5,43
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponAttachment,105,11,0,0,11,0,11,,6,48
+C_M12A_Mission 12 - Checkpoint 1.sgs,SGUseTrigger,106,14,2,1,14,0,12,,5,43
+C_M12A_Mission 12 - Checkpoint 1.sgs,GameReplicationInfo,107,12,0,0,12,0,12,,5,54
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponAttachment,108,12,0,0,12,0,12,,6,48
+C_M12A_Mission 12 - Checkpoint 1.sgs,JaffaHelmetAttachment,109,10,1,0,10,0,9,,5,45
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,110,13,0,0,13,0,13,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponAttachment,111,12,0,0,12,0,12,,6,48
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,112,13,0,0,13,0,13,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponAttachment,113,12,0,0,12,0,12,,6,48
+C_M12A_Mission 12 - Checkpoint 1.sgs,PistolAttachment,114,12,0,0,12,0,12,,6,48
+C_M12A_Mission 12 - Checkpoint 1.sgs,JaffaHelmetAttachment,115,10,1,0,10,0,9,,5,45
+C_M12A_Mission 12 - Checkpoint 1.sgs,ShieldBeltAttach,116,9,0,0,9,0,9,,4,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,AttachmentP90Weap,117,12,0,0,12,0,12,,6,49
+C_M12A_Mission 12 - Checkpoint 1.sgs,JaffaHelmetAttachment,118,10,1,0,10,0,9,,5,45
+C_M12A_Mission 12 - Checkpoint 1.sgs,InventoryAttachment,119,9,0,0,9,0,9,,3,40
+C_M12A_Mission 12 - Checkpoint 1.sgs,JaffaHelmetAttachment,120,9,1,0,9,0,8,,5,45
+C_M12A_Mission 12 - Checkpoint 1.sgs,ShieldBeltAttach,121,9,0,0,9,0,9,,4,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,FragGrenade,122,14,0,0,14,0,14,,7,129
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,123,18,1,0,18,0,17,,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,124,13,0,0,13,0,13,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,AlarmPanel,125,9,1,0,9,0,8,,3,48
+C_M12A_Mission 12 - Checkpoint 1.sgs,FragGrenade,126,14,0,0,14,0,14,,7,129
+C_M12A_Mission 12 - Checkpoint 1.sgs,ShieldBeltAttach,127,9,0,0,9,0,9,,4,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,128,13,0,0,13,0,13,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,InventoryAttachment,129,9,0,0,9,0,9,,3,40
+C_M12A_Mission 12 - Checkpoint 1.sgs,SNIPERRIFLE,130,12,0,0,12,0,12,,7,155
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,131,13,0,0,13,0,13,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,AlarmPanel,132,11,0,0,11,0,11,,3,48
+C_M12A_Mission 12 - Checkpoint 1.sgs,AttachmentP90Weap,133,12,0,0,12,0,12,,6,49
+C_M12A_Mission 12 - Checkpoint 1.sgs,InventoryAttachment,134,9,0,0,9,0,9,,3,40
+C_M12A_Mission 12 - Checkpoint 1.sgs,ShieldBeltAttach,135,9,0,0,9,0,9,,4,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,FragGrenade,136,14,0,0,14,0,14,,7,129
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponAttachment,137,12,0,0,12,0,12,,6,48
+C_M12A_Mission 12 - Checkpoint 1.sgs,StaffWeaponAttachment,138,12,0,0,12,0,12,,6,48
+C_M12A_Mission 12 - Checkpoint 1.sgs,InventoryAttachment,139,9,0,0,9,0,9,,3,40
+C_M12A_Mission 12 - Checkpoint 1.sgs,ShieldBeltAttach,140,9,0,0,9,0,9,,4,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,HealthRegenerator,141,9,0,0,9,0,9,,7,52
+C_M12A_Mission 12 - Checkpoint 1.sgs,SG1ShieldBelt,142,9,0,0,9,0,9,,8,69
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,143,17,2,1,17,0,15,,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,SG1HealthRegenerator,144,9,0,0,9,0,9,,8,52
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,145,11,0,0,11,0,11,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,SGFormation,147,7,1,0,7,0,6,,4,50
+C_M12A_Mission 12 - Checkpoint 1.sgs,SGTeamAI,148,9,0,0,9,0,9,,5,46
+C_M12A_Mission 12 - Checkpoint 1.sgs,TeamAI,149,11,0,0,11,0,11,,4,46
+C_M12A_Mission 12 - Checkpoint 1.sgs,TeamAI,150,8,0,0,8,0,8,,4,46
+C_M12A_Mission 12 - Checkpoint 1.sgs,SGFormation,151,7,1,0,7,0,6,,4,50
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,152,12,0,0,12,0,12,,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,StoryModeGame,153,14,1,0,14,0,13,,6,97
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,154,11,0,0,11,0,11,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,155,11,0,0,11,0,11,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,156,26,2,1,26,0,24,,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,SG1ShieldBelt,157,9,0,0,9,0,9,,8,69
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,158,11,0,0,11,0,11,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,SG1HealthRegenerator,159,9,0,0,9,0,9,,8,52
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,160,10,0,0,10,0,10,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,SceneReplicationInfo,161,7,0,0,7,0,7,,5,46
+C_M12A_Mission 12 - Checkpoint 1.sgs,SGFormation,162,7,1,0,7,0,6,,4,50
+C_M12A_Mission 12 - Checkpoint 1.sgs,SGFormation,163,7,1,0,7,0,6,,4,50
+C_M12A_Mission 12 - Checkpoint 1.sgs,FORMATION_2Column,164,7,1,0,7,0,6,,5,51
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,165,11,0,0,11,0,11,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,FORMATION_2Column,166,5,0,0,5,0,5,,5,51
+C_M12A_Mission 12 - Checkpoint 1.sgs,ShieldBelt,167,9,0,0,9,0,9,,7,69
+C_M12A_Mission 12 - Checkpoint 1.sgs,Binoculars,168,9,0,0,9,0,9,,7,135
+C_M12A_Mission 12 - Checkpoint 1.sgs,SG1HealthRegenerator,169,9,0,0,9,0,9,,8,52
+C_M12A_Mission 12 - Checkpoint 1.sgs,SG1ShieldBelt,170,9,0,0,9,0,9,,8,69
+C_M12A_Mission 12 - Checkpoint 1.sgs,FORMATION_4_Y,171,9,1,0,9,0,8,,5,51
+C_M12A_Mission 12 - Checkpoint 1.sgs,SoundTrigger,172,8,0,0,8,0,8,,5,45
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,173,8,0,0,8,0,8,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,174,8,0,0,8,0,8,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,KarmaParamsSkel,175,3,1,0,3,1,2,,4,17
+C_M12A_Mission 12 - Checkpoint 1.sgs,KarmaParamsSkel,177,3,1,0,3,1,2,,4,17
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,178,28,5,0,28,0,23,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,179,23,5,0,23,0,18,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,180,28,5,0,28,0,23,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,181,23,5,0,23,0,18,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,183,28,5,0,28,0,23,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,189,23,5,0,23,0,18,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,190,28,5,0,28,0,23,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,191,28,5,0,28,0,23,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,192,28,5,0,28,0,23,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,193,8,0,0,8,0,8,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,ShieldBelt,195,9,0,0,9,0,9,,7,69
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,196,28,5,0,28,0,23,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,197,8,0,0,8,0,8,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,KarmaParamsSkel,199,3,1,0,3,1,2,,4,17
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,200,17,4,0,17,0,13,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,201,22,4,0,22,0,18,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,KarmaParamsSkel,202,3,1,0,3,1,2,,4,17
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,203,22,4,0,22,0,18,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,204,22,4,0,22,0,18,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,KarmaParamsSkel,205,3,1,0,3,1,2,,4,17
+C_M12A_Mission 12 - Checkpoint 1.sgs,SGUseTrigger,206,12,1,0,12,0,11,,5,43
+C_M12A_Mission 12 - Checkpoint 1.sgs,SGUseTrigger,207,9,0,0,9,0,9,,5,43
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,208,8,0,0,8,0,8,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,SGUseTrigger,209,9,0,0,9,0,9,,5,43
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,210,8,0,0,8,0,8,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,KarmaParamsSkel,213,3,1,0,3,1,2,,4,17
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,215,9,0,0,9,0,9,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,Trigger,216,11,1,0,11,0,10,,4,40
+C_M12A_Mission 12 - Checkpoint 1.sgs,IntelligentSpawner,217,8,0,0,8,0,8,,3,42
+C_M12A_Mission 12 - Checkpoint 1.sgs,Trigger,218,13,2,1,13,0,11,,4,40
+C_M12A_Mission 12 - Checkpoint 1.sgs,FORMATION_2Column,219,4,0,0,4,0,4,,5,51
+C_M12A_Mission 12 - Checkpoint 1.sgs,KarmaParamsSkel,220,3,1,0,3,1,2,,4,17
+C_M12A_Mission 12 - Checkpoint 1.sgs,Trigger,221,13,2,1,13,0,11,,4,40
+C_M12A_Mission 12 - Checkpoint 1.sgs,KarmaParamsSkel,223,3,1,0,3,1,2,,4,17
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,224,27,3,1,27,0,24,,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,Trigger,226,11,2,1,11,0,9,,4,40
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,227,28,5,0,28,0,23,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,FORMATION_2Column,228,4,0,0,4,0,4,,5,51
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,229,17,4,0,17,0,13,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,230,27,3,1,27,0,24,,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,232,28,5,0,28,0,23,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,234,17,4,0,17,0,13,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,236,28,5,0,28,0,23,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,Mover,239,28,5,0,28,0,23,CollisionRadius,3,55
+C_M12A_Mission 12 - Checkpoint 1.sgs,KarmaParamsSkel,241,3,1,0,3,1,2,,4,17
