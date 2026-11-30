@@ -21,16 +21,17 @@ One directory per run under `build/rebuild/<UTC>/`, one log per stage, `summary.
 | 1 | `writer-relay` | every package re-lays through the writer's own placement path and comes back byte-identical (18 of 18) | **proven** |
 | 2 | `rebuild-identity` | each package is assembled from header + tables + payloads and matches the original byte for byte (**100 of 100** — 18 `.u`, 9 `.sgs` checkpoints, 73 `.unr` maps; 100% of bytes accounted for, zero gaps in every file) | **proven** |
 | 3 | `source-tree` | the 2,319 classes' own source is written out as one `.uc` per class; a copy is kept **before** the defaults merge, because a class's text payload does not carry its `defaultproperties` | **proven** |
-| 4 | `merge-defaults` | each class's `defaultproperties` block is merged into that tree (1,664 of 2,319 classes) | **proven** |
+| 4 | `merge-defaults` | each class's `defaultproperties` block is merged into that tree — **1,981 of 2,319 classes**, which is every block the renderer writes: 1,664 the locator's floor of two calls clean plus the **317 one-tag blocks** whose start is the class record's own end (`inventory/class_defaults_emit_classes.csv`) | **proven** |
 | 5 | `compile` | a compiler turns that tree into `.u` payloads | **proven with this project's front end** (`--emit`): `tools/uscript-emit.py` compiles the 11,687 bodies it walks to the shipped bytes. No `ucc` reads a 130/4 package, so an external compiler is not in the loop |
 | 6 | `repack` | generated payloads are placed by the writer | **proven** (`--emit`): `tools/uscript-package.py` writes every `Function` payload from that output, recomputes the header dword and re-lays the tables — **18 of 18 packages byte-identical** on the shipped tree, one payload resized when a class compiles at a new length. With `--text-dir` it writes each class's `ScriptText` payload from the pre-merge tree too (**2,319 written, 0 changed** on the shipped tree), so an edited class moves its text and its body together |
-| 7 | `write-check-data` + `package-check` | the build **writes** its own `Packages.md5` from the packages it places, then checks them against the cook's records | **proven on the hybrid target**: **18 records** written for 18 placed packages (17 of them records the cook's file already has, 1 new: `UPreview.u`), read back 18 of 18 (`tools/package-check-emit.py`, byte-identical reproduction of the shipped 20,111-byte file); **17 of 17** placed records still reproduce against the source (`tools/package-check-quick.py`; the quick transform `0x00121cf0` hashes the header dwords plus 8 bytes per name entry, `docs/PACKAGE_CHECK.md`). `UPreview.u` is the one `System/*.u` package with no record; a target with generated payloads is blocked on 5-6 |
+| 7 | `write-check-data` + `package-check` | the build **writes** its own `Packages.md5` from the packages it places, then checks them against the cook's records | **proven on the hybrid target**: **18 records** written for 18 placed packages (17 of them records the cook's file already has, 1 new: `UPreview.u`), read back 18 of 18 (`tools/package-check-emit.py`, byte-identical reproduction of the shipped 20,111-byte file); **17 of 17** placed records still reproduce against the source (`tools/package-check-quick.py`; the quick transform `0x00121cf0` hashes the header dwords plus 8 bytes per name entry, `docs/PACKAGE_CHECK.md`). `UPreview.u` is the one `System/*.u` package with no record. **Both targets run it** — a generated tree is described the same way a placed one is, so a `full --emit` build hands back its own `Packages.md5` and a manifest |
 | 8 | `boot` | the rebuilt image boots | **blocked** on 5-7; the harness exists (`tools/xemu/smoke.py`, `docs/XEMU.md`) |
 
-So 6.1 is *built through repack*: the container is a non-risk (stages 1-2), the input tree is complete for two
-thirds of the classes (stages 3-4), and stages 5-6 run through the front end and the writer this project wrote.
-What is still missing is not a stage: it is the 495 classes whose defaults block no rule locates
-(`docs/COMPILE.md` says why).
+So 6.1 is *built through repack*: the container is a non-risk (stages 1-2), the input tree carries the defaults
+bytes for **2,312 of 2,319** classes (stages 3-4; `docs/COMPILE.md` is the count and the seven that are left), and
+stages 5-6 run through the front end and the writer this project wrote. What is still missing is not a stage: it is
+the seven classes whose only located parse contradicts their own declaration, and the binary serialisation of an
+*edited* defaults block, which no tool here writes.
 
 ## The two targets (PLAN 6.4)
 
@@ -39,7 +40,7 @@ What is still missing is not a stage: it is the 495 classes whose defaults block
 | target | definition | what it does today |
 |---|---|---|
 | `hybrid` | our scripts + the original assets | places **18 assembled packages** into `workdir/System` (the writer's own output, not a copy — `--rebuild --write`), **writes** `Packages.md5` beside them from those packages (`write-check-data`), writes `manifest.csv` + `missions.csv`, and checks the merged source tree is 2,319 files. `manifest.csv` must say `identical=1` for all 18 or the stage fails, and runs `package-check` over the placed tree, so a record that no longer matches fails the build |
-| `full` | our scripts + re-extracted assets | the same four stages plus `compile`/`repack`/`boot`, which report SKIP with their reason (no `ucc`), and `package-check`, which waits for a tree this target does not produce yet |
+| `full` | our scripts + re-extracted assets | the same four stages plus `compile`/`repack` under `--emit`, then the same `write-check-data` / `package-check` / `manifest` / `source-count` stages the hybrid target runs. Without `--emit` it has no payload source, so `compile` reports SKIP with that reason and nothing is placed; `boot` reports SKIP on both targets |
 
 Two things this deliberately does **not** claim:
 
@@ -289,7 +290,9 @@ unilateral choice: the next session should run the union measurement, and the de
 * **It never writes into the repository.** Everything lands under `build/` (git-ignored) or `$WORK`.
 * **It does not touch the dump.** Stages read the dump, never modify it; `docs/LEGAL.md` and `AGENTS.md` apply.
 * **It is not a packaging tool.** `--dry-run` still runs stages 1-4, because they are cheap and they are the ones
-  a change is likely to break; `UCC` is only consulted for stage 5.
+  a change is likely to break, and it reports stages 5-6 as a dry run rather than walking the corpus. No external
+  compiler is consulted: a stock UE2 `ucc` cannot read a 130/4 package (`docs/COMPILER.md`), and `$UCC` is only
+  printed in the header.
 
 ## Reproducing each claim
 

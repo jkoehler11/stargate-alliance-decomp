@@ -6,15 +6,21 @@ whether the *inputs* are present. This joins the four things a class needs and r
 them is missing:
 
 * **source** — the class's shipped `ScriptText` (2,319 of 2,319, `inventory/package_script_text.csv`)
-* **defaults** — a default-property block whose every property the class declares (its own and its ancestors').
-  A class with **no properties anywhere in its ancestry** is not blocked by a missing block: it has nothing to
-  configure, so "no defaults" is the right answer for it. Note the test is the *inherited closure*, not the class's
-  own property list — 1,215 classes declare nothing themselves and inherit everything they have
-  (`inventory/class_defaults_per_class.csv`)
+* **defaults** — the default-property bytes the class carries, read from the two artifacts that located them:
+  `inventory/class_defaults_emit_classes.csv` (the renderer's per-class verdict) and
+  `inventory/class_defaults_misses.csv` (the verdict rule's reason). Three states are inputs rather than gaps:
+  a block the renderer writes whose every tag the class declares (`read`), no block at all because the class has
+  no properties anywhere in its ancestry (`not-applicable`), and no defaults buffer in the payload because the
+  class record's closing group ends on the payload's terminator (`empty` — `docs/CLASS_DEFAULTS.md`, *The record
+  ends on the payload's terminator*). A class whose only located parse contradicts its own declaration
+  (`contradicted`) is the one that blocks.
 * **ancestry** — the superclass is known, so the tree can be ordered for compiling
   (`inventory/classes.csv`)
 * **declarations** — the class's own function and native counts, which say whether `ucc` would have C++ to
   bind to (`inventory/classes.csv`)
+
+The state test is the *inherited closure*, not the class's own property list — 1,215 classes declare nothing
+themselves and inherit everything they have (`inventory/class_properties.csv`).
 
     python3 tools/compile-readiness.py -o inventory
     python3 tools/compile-readiness.py --check
@@ -38,33 +44,39 @@ def rows(name):
 
 BEGIN = "<!-- generated:compile-readiness -->"
 END = "<!-- /generated -->"
-STATES = ("read", "not-applicable", "ambiguous", "none")
+STATES = ("read", "not-applicable", "empty", "contradicted")
+READY = ("read", "not-applicable", "empty")
 
 
 def report_block(per_class, by_package, totals):
     """The part of docs/COMPILE.md that is a measurement, generated so it cannot be hand-edited stale."""
     total = len(per_class)
     state_at = 8          # the row order is the header below: defaults_state is the ninth column
-    ready = sum(1 for r in per_class if r[state_at] in ("read", "not-applicable"))
+    ready = sum(1 for r in per_class if r[state_at] in READY)
     out = [BEGIN, ""]
     out.append("**%s of %s classes (%s%%) have every input.**" % (format(ready, ","), format(total, ","),
                                                                  "%.1f" % (100.0 * ready / total)))
-    out += ["", "| `defaults_state` | classes | blocks the compile loop? |", "|---|---:|---|"]
-    blocks = {"read": "no", "not-applicable": "no", "ambiguous": "yes", "none": "yes"}
-    label = {"read": "`read` — a block whose every property the class declares",
+    out += ["", "| `defaults_state` | classes | evidence | blocks the compile loop? |", "|---|---:|---|---|"]
+    blocks = {"read": "no", "not-applicable": "no", "empty": "no", "contradicted": "yes"}
+    label = {"read": "`read` — a block the renderer writes, every tag a property the class declares",
              "not-applicable": "`not-applicable` — no properties anywhere in its ancestry",
-             "ambiguous": "`ambiguous` — block found, not every property declared",
-             "none": "`none` — declares properties, no block located"}
+             "empty": "`empty` — the record closes on the payload's terminator: no defaults buffer",
+             "contradicted": "`contradicted` — a located parse the class cannot account for"}
+    evidence = {"read": "`clean` in the emit ledger",
+                "not-applicable": "nothing to set",
+                "empty": "`empty-block` in the misses ledger",
+                "contradicted": "`type-contradiction`, `single-property` or `trailer-over-64`"}
     for state in STATES:
         n = sum(1 for r in per_class if r[state_at] == state)
-        out.append("| %s | %s | %s |" % (label[state], format(n, ","), blocks[state]))
-    out += ["", "| package | classes | ready | no block | ambiguous |", "|---|---:|---:|---:|---:|"]
+        out.append("| %s | %s | %s | %s |"
+                   % (label[state], format(n, ","), evidence[state], blocks[state]))
+    out += ["", "| package | classes | ready | empty | contradicted |", "|---|---:|---:|---:|---:|"]
     for pkg, d in sorted(by_package.items(), key=lambda kv: -kv[1]["classes"]):
         pct = 100.0 * d["ready"] / d["classes"] if d["classes"] else 0.0
         out.append("| `%s` | %s | %.1f%% | %s | %s |"
-                   % (pkg, d["classes"], pct, d["no-defaults-block"], d["defaults-ambiguous"]))
+                   % (pkg, d["classes"], pct, d["state-empty"], d["state-contradicted"]))
     out += ["", "Blockers across the tree: " + (", ".join("%s %d" % (b, totals[b]) for b in
-                                                          ("no-source", "no-defaults-block", "defaults-ambiguous",
+                                                          ("no-source", "defaults-contradicted",
                                                            "super-not-in-tree") if totals[b]) or "none") + ".",
             "", END]
     return "\n".join(out)          # no trailing newline: the document supplies the one after the marker
@@ -107,20 +119,28 @@ def main():
 
     classes = rows("classes.csv")
     defaults = {(r["package"], r["class"]): r for r in rows("class_defaults_per_class.csv")}
-    own_props = collections.Counter((r["package"], r["class"]) for r in rows("class_properties.csv"))
+    # The renderer's per-class ledger is the default set this page counts, not the locator's floor of two:
+    # `clean` is the renderer's own verdict that every tag in the block is a property the class declares.
+    emitted = {(r["package"], r["class"]): r for r in rows("class_defaults_emit_classes.csv")}
+    misses = {(r["package"], r["class"]): r for r in rows("class_defaults_misses.csv")}
     props = collections.Counter((r["package"], r["class"]) for r in rows("class_properties.csv"))
     source = {r["package"]: int(r["script_text_exports"]) for r in rows("package_script_text.csv")}
     # package names in the inventory are not case-consistent (`GamePlay` vs `package_of_super=Gameplay`),
     # so ancestry is matched case-insensitively -- otherwise 70 classes look orphaned when they are not.
     known = {(r["package"].lower(), r["class"].lower()) for r in classes}
-    supers = {(r["package"], r["class"]): r["super"] for r in classes}
     package_classes = collections.Counter(r["package"] for r in classes)
+
+    if not emitted:
+        print("FAIL compile-readiness: inventory/class_defaults_emit_classes.csv is missing -- the defaults "
+              "ledger is an input, not a cross-check (`make defaults-emit`)")
+        return 1
 
     per_class, by_package = [], collections.defaultdict(lambda: collections.Counter())
     totals = collections.Counter()
+    disagree = []
     for r in classes:
         key = (r["package"], r["class"])
-        d = defaults.get(key)
+        d, e, m = defaults.get(key), emitted.get(key), misses.get(key)
         declared_props = props.get(key, 0)
         # the closure any defaults block could legitimately set: own properties plus every ancestor's
         closure, cur, seen = 0, r["class"], set()
@@ -132,17 +152,33 @@ def main():
         has_source = package_classes[r["package"]] > 0 and source.get(r["package"], 0) > 0
         if not has_source:
             blockers.append("no-source")
-        if closure == 0:
-            # Nothing to configure: 230 of the "ambiguous" and 54 of the "no block" classes were this case.
-            defaults_state = "not-applicable"
-        elif d is None or d["defaults"] == "0":
-            blockers.append("no-defaults-block")
-            defaults_state = "none"
-        elif d["fully_declared"] != "1":
-            blockers.append("defaults-ambiguous")
-            defaults_state = "ambiguous"
+        reason = m["reason"] if m else ""
+        if e is None:
+            # A class the renderer has no row for cannot be counted either way; that is a stale ledger, not a gap.
+            disagree.append(" ".join(key))
+            evidence, defaults_state = "missing", "contradicted"
+        elif closure == 0:
+            evidence, defaults_state = "nothing-to-set", "not-applicable"
+        elif e["status"] == "clean":
+            # the renderer writes a block whose every tag is a declared property (a one-tag block included:
+            # the floor of two is the locator's confidence rule, not what a class carries).
+            evidence, defaults_state = "clean", "read"
+        elif reason == "empty-block":
+            # the class record's closing group ends on the payload's terminator: the shipped class carries
+            # an empty defaults stream, so a rebuild writes nothing and reproduces the bytes.
+            evidence, defaults_state = "empty-block", "empty"
         else:
-            defaults_state = "read"
+            # a parse names a declared property whose recorded type its kind forbids, or an undeclared value
+            # wider than the grammar decodes -- the bytes contradict the class, so no block is claimed.
+            evidence, defaults_state = reason or e["status"], "contradicted"
+            blockers.append("defaults-contradicted")
+        # The two ledgers must agree on every class the page calls read or empty; drift is a stale artifact.
+        if e is not None:
+            if defaults_state == "read" and e["status"] != "clean":
+                disagree.append("%s %s (read but emit status %s)" % (key[0], key[1], e["status"]))
+            if defaults_state == "empty" and (e["status"] == "clean" or reason != "empty-block"):
+                disagree.append("%s %s (empty but emit status %s, reason %s)"
+                                % (key[0], key[1], e["status"], reason or "-"))
         sup = r["super"]
         if sup and (r["package_of_super"] or "") and \
                 (r["package_of_super"].lower(), sup.lower()) not in known and \
@@ -155,23 +191,29 @@ def main():
             by_package[r["package"]][b] += 1
         by_package[r["package"]]["classes"] += 1
         by_package[r["package"]]["ready"] += 1 if ready else 0
+        by_package[r["package"]]["state-" + defaults_state] += 1
         per_class.append([r["package"], r["class"], r["functions"], r["native_functions"],
                           declared_props, closure, d["defaults"] if d else 0,
-                          d["fully_declared"] if d else 0, defaults_state, ";".join(blockers)])
+                          e["properties"] if e else 0, defaults_state, evidence, ";".join(blockers)])
 
     per_class.sort()
+    if disagree:
+        print("FAIL compile-readiness: the defaults ledgers disagree on %d class(es): %s"
+              % (len(disagree), "; ".join(disagree[:6])))
+        return 1
+
     if not (args.report or args.write_doc or args.check_doc):
         print("%-22s %6s %6s %s" % ("package", "classes", "ready", "blockers"))
         for pkg in sorted(by_package):
             c = by_package[pkg]
-            detail = ", ".join("%s %d" % (b, c[b]) for b in ("no-source", "no-defaults-block", "defaults-ambiguous",
+            detail = ", ".join("%s %d" % (b, c[b]) for b in ("no-source", "defaults-contradicted",
                                                              "super-not-in-tree") if c[b])
             print("%-22s %6d %6.1f%% %s" % (pkg, c["classes"], 100.0 * c["ready"] / c["classes"], detail or "-"))
         n = len(classes)
         print("\n%d classes: %d ready for the compile loop (%.1f%%); blockers: %s"
           % (n, totals["ready"], 100.0 * totals["ready"] / n if n else 0.0,
-             ", ".join("%s %d" % (b, totals[b]) for b in ("no-source", "no-defaults-block",
-                                                          "defaults-ambiguous", "super-not-in-tree")
+             ", ".join("%s %d" % (b, totals[b]) for b in ("no-source", "defaults-contradicted",
+                                                          "super-not-in-tree")
                        if totals[b]) or "none"))
 
     if args.report or args.write_doc or args.check_doc:
@@ -188,11 +230,11 @@ def main():
     drift = []
     for target, header, data in (
         (path, ["package", "class", "functions", "native_functions", "properties", "properties_inherited",
-                "defaults", "defaults_clean", "defaults_state", "blockers"], per_class),
-        (rollup, ["package", "classes", "ready", "no_source", "no_defaults_block", "defaults_ambiguous",
+                "defaults", "defaults_written", "defaults_state", "defaults_evidence", "blockers"], per_class),
+        (rollup, ["package", "classes", "ready", "no_source", "defaults_empty", "defaults_contradicted",
                   "super_not_in_tree"],
          [[pkg, by_package[pkg]["classes"], by_package[pkg]["ready"], by_package[pkg]["no-source"],
-           by_package[pkg]["no-defaults-block"], by_package[pkg]["defaults-ambiguous"],
+           by_package[pkg]["state-empty"], by_package[pkg]["state-contradicted"],
            by_package[pkg]["super-not-in-tree"]] for pkg in sorted(by_package)]),
     ):
         if args.check:
