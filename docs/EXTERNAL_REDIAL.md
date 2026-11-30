@@ -139,7 +139,7 @@ implement.
 
 | reported behavior | layer to look in | our current coverage |
 |---|---|---|
-| Upper-body weapon-pose layer; jump/land; walk/run/sprint selection; crouch; seat-exit reset | `Pawn` native/ucpp and the animation path | no `docs/systems/ANIMATION.md` yet |
+| Upper-body weapon-pose layer; jump/land; walk/run/sprint selection; crouch; seat-exit reset | `Pawn` native/ucpp and the animation path | `docs/systems/ANIMATION.md`: the image has the 16-channel path; the seat-exit reset is the script-visible gap |
 | A class tuning section inherits omitted keys from its parent class's section | engine config loader / class-config path | `CLASS_DEFAULTS.md` reads the config name; no general inheritance model |
 | A 64-entry event history (their M13C soft-lock; they raise it to 1,024) | level/event queue | not named in the system pages |
 | Reload forwards to the weapon | engine weapon path | `WEAPONS.md` has no reload section |

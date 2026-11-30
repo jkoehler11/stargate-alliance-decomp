@@ -20794,9 +20794,8 @@ reconstruction — reproduce the 2005 behavior, not the port's fix.
       and the script-witness driver (`tools/mission-driver.py`, 19 clauses over the 7 `script unit` rows: 11
       witnessed, 2 contradicted, 3 unwitnessed, 1 native, 2 runtime) are built; the test-map behaviour driver
       for the witnessed clauses and the `manual` rows remains.
-- [ ] 8.3x **animation write-up**: the port's animation report names a fork layer (upper-body pose, jump/land,
-      walk/run/sprint, crouch, seat exit) that no system page yet covers; read the `Pawn` native/ucpp path and record
-      what the image actually implements.
+- [x] 8.3x **animation write-up**: `docs/systems/ANIMATION.md` reads the `Pawn`/`Actor` path: the image has the
+      16-channel model, four of the five reported behaviours are present, and the seat-exit reset is the script gap.
 
 Files: `docs/EXTERNAL_REDIAL.md`, `PLAN.md`. No game data, no artifact changes.
 
@@ -21435,3 +21434,26 @@ need a runtime. No package or game data is committed; `--check` reads no dump.
 
 Files: `tools/mission-driver.py`, `inventory/mission_assertions.csv`, `inventory/mission_anchors.csv`, `Makefile`,
 `docs/REGRESSION.md`, `PLAN.md`.
+
+### Execution notes (2026-11-29, the animation page: the image has the 16-channel path; four of five behaviours are present)
+
+**What was measured.** `Engine/Actor.uc` declares `PlayAnim` (native 259), `LoopAnim` (260), `TweenAnim`
+(294), `AnimBlendToAlpha` (native, tokenless) and `AnimEnd(int Channel)`. `StargatePawn` has **82 `PlayAnim`
+calls, 6 `LoopAnim`, 4 `TweenAnim`, 23 `AnimBlend*`**; **41** of the `PlayAnim` calls pass a channel (21
+torso, 11 firing, 9 resting). The channel map is 0 resting, 1 falling, 10 torso, 14 aim/take-hit/cower, 15
+firing with `FIRINGBLENDBONE = 'bip01 Spine'`. `StargatePawn` owns the movement families
+(`RegularMovementAnims[7]`, `CrouchMovementAnims[7]`, `AggroWalkMovementAnims[7]`,
+`SprintMovementAnims[9]`); `StargateWeapon` carries the matching per-stance sets and channel-forwarding
+`PlayWeaponAnim`/`LoopWeaponAnim`/`TweenWeaponAnim`.
+
+**What it found.** Upper-body pose, jump/land, walk/run/sprint and crouch are implemented in the image;
+the port report's five fixes are a UT2004 adaptation, not a missing 2005 subsystem. The seat-exit reset is
+the script-visible gap: `AnimateRiding` overwrites `MovementAnims`, the turn animations, `TorsoMovementAnim`,
+`TorsoIdleRestAnim` and `IdleRestAnim` with `V.DriveAnim`, and `StopDriving` only clears the HUD; whether
+native `Super.StopDriving` restores the arrays is not measured.
+
+**What it does not claim.** The native body of `PlayAnim`/`TweenAnim`/`AnimBlendToAlpha`, whether `AnimEnd`
+fires on every channel, and the port's replacement code are not measured. This is a system write-up, not a
+port.
+
+Files: `docs/systems/ANIMATION.md`, `docs/EXTERNAL_REDIAL.md`, `PLAN.md`.
