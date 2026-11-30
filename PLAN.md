@@ -2794,8 +2794,11 @@ report cites file-level evidence for each claim.
       `tools/uscript-emit.py`'s own bytes, recomputes the header dword at `name_end + 12` and re-lays the tables, and
       the **18 of 18** packages it writes on the shipped tree are the shipped files (12,472 payloads, **11,687
       written**, 785 carried; `inventory/package_emit.csv`, `docs/COMPILE.md`). An edited class at a new length
-      rebuilds inside its package (one payload 81 -> 82, file +1). What is left of 6.1 is the defaults blocks (495
-      classes) and a `ScriptText` payload regenerated from an edited tree.
+      rebuilds inside its package (one payload 81 -> 82, file +1). **The class's own text is a payload too
+      (2026-11-30):** `--text-dir` writes every class's `ScriptText` from the source tree -- **2,319 of 2,319
+      written, none changed** on the shipped tree, 18 of 18 files still identical -- so an edited class moves its
+      text, its body and its class-text pair together (`MainMenu` 2,094 -> 2,095 characters, two payloads resized,
+      file 285,884 -> 285,886). What is left of 6.1 is the defaults blocks (495 classes).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the

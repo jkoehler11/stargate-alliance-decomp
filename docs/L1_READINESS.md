@@ -965,5 +965,44 @@ would read an edited package is the other stream's instrument, and **the next ex
 `System/` is the 18 regenerated packages** (identical, so a control) **with the edited `StargateMenus.u` swapped
 in** (one payload 82 bytes and a table relaid): if that title draws, a package this project produced byte for byte
 loads, which is the package-scale version of every per-body result above. It also says nothing about a class the
-emitter refuses (the corpus has none) or about regenerating a class's `ScriptText` from an edited tree — the writer
-moves text through `--shift`, because the extracted `.uc` tree is not the compiler's text buffer.
+emitter refuses (the corpus has none) or about regenerating a class's `ScriptText` from an edited tree — at the
+time the writer moved text only through `--shift`, because the extracted `.uc` tree was taken to be something other
+than the compiler's text buffer; **the section below measures that and settles it**.
+
+## The class's text is a payload the writer writes, and an edit moves text, body and pairs (measured 2026-11-30)
+
+The section above left one payload out: a class's `ScriptText` was moved only by `--shift`, on the stated ground that
+the extracted `.uc` tree "is not the compiler's text buffer". That ground was wrong by exactly one encoding step.
+`tools/uscript-package.py --text-dir TREE` now writes every class's text payload from the tree and re-lays it with
+the functions, and on the shipped tree the result is the shipped file on **18 of 18** packages with **2,319 of
+2,319** text payloads written and **0 changed**.
+
+**The tree file is the payload as UTF-8 of every byte.** `pkg-script-text.py --tree` decodes the payload as latin-1
+and lets Python write it, which is the same convention `uscript-emit.py`'s `_string_bytes` already reads for a
+string literal. So a byte-for-byte comparison of file and payload agrees on **2,278 of 2,319** classes and
+disagrees on 41 — every one of them the `©` (0xA9) in an Epic copyright banner, which the file spells `C2 A9`.
+Decoding the file and encoding latin-1 reproduces the payload's text on **2,319 of 2,319**, and the writer does
+that, refusing a tree whose class list does not match the package's rather than writing a partial file.
+
+**The edited case moves three things at once, and they are the three a compile loop owns.** One word in
+`StargateMenus/MainMenu.uc`, `"Build: "` → `"Build: X"`:
+
+| | shipped | edited |
+|---|---|---|
+| the class's text | 2,094 characters | **2,095** |
+| `InitComponent`'s body | 50 bytes, payload 81 | **51 bytes, payload 82** |
+| the text payload | 2,094 + field | **2,095 + field** |
+| `StargateMenus.u` | 285,884 bytes | **285,886** |
+| payloads resized | — | **2** (one function, one text) |
+| the class's two function pairs | `InitComponent` unmoved | **one unmoved, one moved by exactly one character** |
+
+The pair that moves is the declaration after the edit; `InitComponent`'s does not, because the edit is inside its
+body and its first statement is where it was. That is the distinction the earlier `--shift` experiment could not
+show — prepending text moves *every* pair — and it is what a real edit looks like. The other 333 `Function`
+payloads and the other 97 class texts in the package are the shipped bytes.
+
+**What it does not prove.** Nothing here boots: the edited package is the same disc experiment named above, now
+carrying an edited *text* as well as an edited body. It says nothing about a text edit that adds or removes a
+declaration — the pair rule refuses a candidate list whose shape changes rather than guessing — and nothing about
+`defaultproperties`, which is not in `ScriptText` at all and is still the 495-class gap on `docs/COMPILE.md`.
+
