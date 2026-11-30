@@ -31,6 +31,16 @@ is a payload of a new length. The tree is the payload text as **UTF-8 of every b
 --tree` writes it that way and `uscript-emit.py` reads that convention), so decoding it and encoding latin-1 is
 the inverse -- exact on 2,319 of 2,319 classes, and the writer counts any class whose text it changes.
 
+`--drop PACKAGE/CLASS.FUNCTION` is the other half of a compile loop's edit: one that removes a *declaration* rather
+than changing a body. The class text loses the declaration block (derived from the shipped text, or taken from
+`--text-dir` when the tree is given, and the two must agree), the text payload is written from the shorter text,
+and the `Function` export and its payload go away -- so the export table, its count in the header, the class text
+and every pair after the cut move together. A drop is only applied to the table's **last** record: indices are
+positions, and removing one from the middle renumbers every record after it.
+
+    python3 tools/uscript-package.py --package "$SG1_DUMP/System/StargateMenus.u" --emit-dir "$WORK/emit" \
+        -o "$WORK/drop/StargateMenus.u" --drop SinglePlayerNewGame.DoNo
+
     python3 tools/uscript-package.py --package "$SG1_DUMP/System/StargateMenus.u" --emit-dir "$WORK/emit" -o /tmp/M.u
     python3 tools/uscript-package.py --dump "$SG1_DUMP/System" --emit-dir "$WORK/emit" --write "$WORK/rebuilt" \\
         --text-dir "$WORK/scripts-dedup" --csv /tmp/package_emit.csv
@@ -63,7 +73,7 @@ import ue2pkg                                                     # noqa: E402
 MARKERS = ("<!-- generated:package-emit -->", "<!-- /generated -->")
 COLUMNS = ["package", "functions", "emitted", "carried", "missing", "pairs_exact", "pairs_differ", "pairs_absent",
            "resized", "texts", "texts_changed", "texts_resized", "bytes_shipped", "bytes_rebuilt", "identical",
-           "sha256", "note"]
+           "sha256", "note", "dropped"]
 
 
 def _module(name, filename):
@@ -162,6 +172,69 @@ def child_text_export(pkg, cls_export):
     return None
 
 
+def drop_declaration(text, fname):
+    """The class text with `fname`'s declaration cut out, and how much was cut: `(new_text, (chars, lines))`.
+
+    A dropped declaration is a *text* edit as well as a table one -- the compiler's buffer no longer names the
+    function -- so this cuts from the `function`/`event` keyword through the body's closing brace and the blank
+    line that separated the declaration from the next. Braces inside a string literal or a `//` comment do not
+    count, which is the only parsing a cut needs. A name with no declaration, or with two, is refused rather than
+    guessed: cutting the wrong one of two states' bodies would write a package no compiler would produce.
+    """
+    hits = [m for m in sd._SRC_FUNC.finditer(text) if m.group(2).lower() == fname.lower()]
+    if not hits:
+        raise ValueError("the text declares no %r" % fname)
+    if len(hits) > 1:
+        raise ValueError("the text declares %r %d times" % (fname, len(hits)))
+    m = hits[0]
+    cut = _block_end(text, m.end())
+    if cut is None:
+        raise ValueError("%r's declaration has no closing brace" % fname)
+    # consume the line ending after the brace and, if present, the blank line that separated the declarations
+    for _ in range(2):
+        if text.startswith("\r\n", cut):
+            cut += 2
+        elif text.startswith("\n", cut):
+            cut += 1
+        else:
+            break
+    gone = text[m.start():cut]
+    return text[:m.start()] + text[cut:], (len(gone), gone.count("\n"))
+
+
+def _block_end(text, pos):
+    """The offset just past the `{...}` block starting at or after `pos`, or None if there is none.
+
+    Strings and line comments are skipped so a brace in a literal cannot close a body early -- the same two forms
+    the emitter's lexer has to get right, kept here as the four lines a cut needs rather than a second parser.
+    """
+    i, depth, seen = pos, 0, False
+    while i < len(text):
+        c = text[i]
+        if c == '"':
+            i += 1
+            while i < len(text) and text[i] != '"':
+                i += 2 if text[i] == "\\" else 1
+            i += 1
+            continue
+        if text.startswith("//", i):
+            j = text.find("\n", i)
+            i = len(text) if j < 0 else j
+            continue
+        if c == "{":
+            depth += 1
+            seen = True
+        elif c == "}":
+            depth -= 1
+            if seen and depth == 0:
+                return i + 1
+        elif c == ";" and not seen:
+            # a bodyless declaration (`function int Foo();`, native prototypes) ends here, cut no further
+            return i + 1
+        i += 1
+    return None
+
+
 def tree_texts(text_dir, pname):
     """{class (lower): text} from the extracted tree's `<Package>/<Class>.uc`, or None if the directory is absent.
 
@@ -198,7 +271,14 @@ def defaults_streams(dirpath, pname):
     return out
 
 
-def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None):
+class Stats(collections.Counter):
+    """The per-package tallies, plus the drop's records -- which are data, not a count, so they are an attribute."""
+
+    dropped_records = {}
+
+
+def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
+                    drops=None):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
@@ -210,7 +290,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     pkg.read_imports()
     pkg.read_exports()
     pname = os.path.basename(path)
-    st = collections.Counter()
+    st = Stats()
     st["package"] = pname
     kinds = {i + 1: pkg.class_name_of(e) for i, e in enumerate(pkg.exports)}
     names = {i + 1: pkg.name(e["name"]) for i, e in enumerate(pkg.exports)}
@@ -222,7 +302,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     texts = None
     new_texts = None
     text_written = {}
-    if shifts or refresh_pairs or text_dir:
+    drops = drops or []
+    if shifts or refresh_pairs or text_dir or drops:
         texts = class_texts(pkg)
     shifts = shifts or {}
 
@@ -286,6 +367,71 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 st["texts"] += 1
                 if cls_name in {k.lower() for k in shifted}:
                     problems.append("%s: %s is both shifted and written from the tree" % (pname, cls_name))
+
+    # A text edit that adds or removes a *declaration* changes the export table, not only a payload. The drop is
+    # the removal half: the class's text loses the declaration (derived here, or taken from the tree when one is
+    # given), the class's text payload is written from it, and the `Function` export and payload go away. It is
+    # only a table operation on the **last** export: every index is a position and the records after it address
+    # their parents through it, so removing one from the middle renumbers the rest -- a different job than this.
+    dropped = {}
+    if drops and texts is None:
+        texts = {}
+    for spec in drops:
+        cls_name, fname = spec
+        hit = next((e for e in pkg.exports if kinds.get(e["index"] + 1) == "Class"
+                    and pkg.name(e["name"]).lower() == cls_name.lower()), None)
+        if hit is None:
+            problems.append("no class named %r to drop from" % cls_name)
+            continue
+        exp = next((e for e in pkg.exports if kinds.get(e["index"] + 1) == "Function"
+                    and e["outer"] == hit["index"] + 1
+                    and pkg.name(e["name"]).lower() == fname.lower()), None)
+        if exp is None:
+            problems.append("%s declares no Function %r" % (cls_name, fname))
+            continue
+        if exp["index"] != len(pkg.exports) - 1:
+            problems.append("%s.%s is export %d of %d: a drop is only the table's last record"
+                            % (cls_name, fname, exp["index"] + 1, len(pkg.exports)))
+            continue
+        refs = [x["index"] + 1 for x in pkg.exports
+                if x is not exp and (x["outer"] == exp["index"] + 1 or x["super"] == exp["index"] + 1)]
+        if refs:
+            problems.append("%s.%s is referenced by export(s) %s" % (cls_name, fname, refs[:4]))
+            continue
+        key = next((k for k in texts if k.lower() == cls_name.lower()), None)
+        old_text = texts[key][0] if key else ""
+        try:
+            edited, cut = drop_declaration(old_text, fname)
+        except ValueError as exc:
+            problems.append("%s.%s: %s" % (pname, cls_name, exc))
+            continue
+        if new_texts is not None and cls_name.lower() in new_texts and new_texts[cls_name.lower()] != edited:
+            problems.append("%s: the tree's text and the derived text differ; a drop cuts exactly one declaration"
+                            % cls_name)
+            continue
+        if new_texts is None:
+            new_texts = {}
+        new_texts[cls_name.lower()] = edited
+        kid = child_text_export(pkg, hit)
+        if kid is None:
+            problems.append("%s: %s carries no ScriptText to edit" % (pname, cls_name))
+            continue
+        raw = pkg.data[kid["offset"]:kid["offset"] + kid["size"]]
+        counted = kid["index"] in text_written
+        blobs[kid["index"]] = text_payload(raw, edited)
+        text_written[kid["index"]] = edited
+        if not counted:
+            st["texts"] += 1
+            st["texts_changed"] += 1
+            if len(blobs[kid["index"]]) != len(raw):
+                st["texts_resized"] += 1
+        pkg.exports.remove(exp)
+        blobs.pop(exp["index"], None)
+        dropped[exp["index"]] = (pkg.name(hit["name"]), fname, cut, len(old_text), len(edited))
+        st["dropped"] += 1
+    if dropped:
+        st["exports_before"] = pkg.export_count
+        st["exports_after"] = len(pkg.exports)
 
     for e in pkg.exports:
         idx = e["index"]
@@ -397,7 +543,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     if problems:
         st["problems"] = problems[:6]
         return None, st
-    built, info = pw.relayout_blobs(pkg, blobs)
+    built, info = pw.relayout_blobs(pkg, blobs, counts={"exports": len(pkg.exports)} if dropped else None)
     st["bytes_shipped"] = len(pkg.data)
     st["bytes_rebuilt"] = len(built)
     st["resized"] = info["resized"]
@@ -407,16 +553,18 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     st["shipped"] = shipped
     st["texts_written"] = text_written
     st["defaults_written"] = defaults_written
+    st.dropped_records = dropped
     return built, st
 
 
-def verify(path, written, shipped, text_written=None, defaults_written=None):
+def verify(path, written, shipped, text_written=None, defaults_written=None, expect_exports=None, absent=None):
     """Re-read the rebuilt file: every written script exact, every other payload the shipped bytes.
 
     The read-back is the writer's own reader, and the two halves are one test each: a script that does not come
     back means the layout put the payload somewhere the table does not name, and a payload that moved means the
     rebuild changed something it was not asked to change. A `ScriptText` written from the tree is read back the
-    same way, through the payload's own length field.
+    same way, through the payload's own length field. `expect_exports`/`absent` are the drop's own two facts: the
+    table holds one fewer record, and the name the text no longer declares is no longer an export of its class.
     """
     back = Package(path)
     back.read_names()
@@ -425,6 +573,18 @@ def verify(path, written, shipped, text_written=None, defaults_written=None):
     problems = []
     text_written = text_written or {}
     defaults_written = defaults_written or {}
+    if expect_exports is not None and len(back.exports) != expect_exports:
+        problems.append("%d exports after the rebuild, wrote %d" % (len(back.exports), expect_exports))
+    for cls_name, fname in absent or []:
+        b_kinds = {i + 1: back.class_name_of(e) for i, e in enumerate(back.exports)}
+        b_names = {i + 1: back.name(e["name"]) for i, e in enumerate(back.exports)}
+        cls = next((e for e in back.exports if b_kinds.get(e["index"] + 1) == "Class"
+                    and b_names.get(e["index"] + 1, "").lower() == cls_name.lower()), None)
+        still = [e for e in back.exports if b_kinds.get(e["index"] + 1) == "Function"
+                 and cls is not None and e["outer"] == cls["index"] + 1
+                 and b_names.get(e["index"] + 1, "").lower() == fname.lower()]
+        if still:
+            problems.append("%s.%s is still an export after the drop" % (cls_name, fname))
     for e in back.exports:
         pay = back.data[e["offset"]:e["offset"] + e["size"]]
         if e["index"] in defaults_written:
@@ -484,15 +644,31 @@ def run(args):
     wrote = None
     if args.write:
         os.makedirs(args.write, exist_ok=True)
+    drops = collections.defaultdict(list)
+    for spec in args.drop or []:
+        # `--drop PACKAGE/CLASS.FUNCTION`; the package may be omitted when `--package` names it
+        if "." not in spec:
+            print("FAIL uscript-package: --drop takes PACKAGE/CLASS.FUNCTION")
+            return 2
+        where, fname = spec.rsplit(".", 1)
+        if "/" in where:
+            pkgname, cls = where.split("/", 1)
+        elif args.package:
+            pkgname, cls = os.path.basename(args.package)[:-2], where
+        else:
+            print("FAIL uscript-package: --drop needs the package: PACKAGE/CLASS.FUNCTION")
+            return 2
+        drops[pkgname.lower()].append((cls, fname))
     for path in paths:
+        pname = os.path.basename(path)
         defaults = (defaults_streams(args.defaults_dir, os.path.basename(path)[:-2])
                     if args.defaults_dir else None)
         built, st = rebuild_package(path, bodies, conflicts, shifts, args.refresh_pairs, args.text_dir,
-                                    defaults)
+                                    defaults, drops.get(pname[:-2].lower()) if drops else None)
         row = {c: "" for c in COLUMNS}
         for c in ("functions", "emitted", "carried", "missing", "resized", "texts", "texts_changed",
                   "texts_resized", "bytes_shipped", "bytes_rebuilt", "identical", "sha256", "pairs_exact",
-                  "pairs_differ", "pairs_absent"):
+                  "pairs_differ", "pairs_absent", "dropped"):
             row[c] = st.get(c, 0)
         row["package"] = st.get("package", os.path.basename(path))
         if built is None:
@@ -506,11 +682,21 @@ def run(args):
         with open(target, "wb") as fh:
             fh.write(built)
         problems = verify(target, st.get("written") or {}, st.get("shipped") or {}, st.get("texts_written"),
-                          st.get("defaults_written"))
+                          st.get("defaults_written"),
+                          expect_exports=st.get("exports_after"),
+                          absent=[(c, f) for (c, f) in (drops.get(pname[:-2].lower()) or [])] if st.get("dropped")
+                          else None)
         if problems:
             bad += 1
             row["note"] = "; ".join(problems[:3])[:200]
         rows.append(row)
+        if st.get("dropped"):
+            for idx, (cls, fname, cut, before, after) in sorted(getattr(st, "dropped_records", {}).items()):
+                print("   dropped %s.%s: export %d, text %d -> %d characters (-%d characters, -%d line(s))"
+                      % (cls, fname, idx + 1, before, after, cut[0], cut[1]))
+            print("   exports %d -> %d, file %d -> %d bytes"
+                  % (st.get("exports_before", 0), st.get("exports_after", 0), st.get("bytes_shipped", 0),
+                     st.get("bytes_rebuilt", 0)))
         if st.get("pairs_shifted"):
             row["note"] = "pairs shifted %d (exact %d)" % (st["pairs_shifted"], st["pairs_moved_exactly"])
         print("%-18s functions %5d emitted %5d carried %4d resized %4d texts %4d file %8d -> %8d %s%s"
@@ -536,9 +722,11 @@ def run(args):
              ("functions", "emitted", "carried", "missing", "resized", "texts", "texts_changed", "texts_resized",
               "pairs_exact", "pairs_differ", "pairs_absent")}
     print("total: %d package(s), %d Function payload(s), %d written from the emitter, %d carried, "
-          "%d payload(s) changed length, %d ScriptText payload(s) written (%d changed); %d identical, %d refused"
+          "%d payload(s) changed length, %d ScriptText payload(s) written (%d changed); %d identical, %d refused%s"
           % (len(rows), total["functions"], total["emitted"], total["carried"], total["resized"], total["texts"],
-             total["texts_changed"], sum(1 for r in rows if str(r["identical"]) == "1"), bad))
+             total["texts_changed"], sum(1 for r in rows if str(r["identical"]) == "1"), bad,
+             (", %d declaration(s) dropped" % sum(int(r.get("dropped") or 0) for r in rows))
+             if any(str(r.get("dropped") or "") not in ("", "0") for r in rows) else ""))
     return 1 if bad else 0
 
 
@@ -684,7 +872,7 @@ def check(_args):
 
         # The `ScriptText` encoder, dump-free: re-encoding a payload's own text is the payload, and a longer text
         # moves the length field and the payload by exactly that much. The length counts the trailing NUL.
-        body = "// banner\r\nclass Gate extends Object;\r\n"
+        body = "// banner\r\nclass Gate extends Object;\r\nfunction int Opener()\r\n{\r\n\treturn 1;\r\n}\r\n\r\nfunction int Closer()\r\n{\r\n\treturn 2;\r\n}\r\n"
         raw = b"\x00" * 9 + pw.write_index(len(body) + 1) + body.encode("latin1") + b"\x00"
         if ue2pkg.text_buffer(raw, "synth-text") != body:
             print("FAIL uscript-package: the fixture's own TextBuffer does not read back")
@@ -697,6 +885,51 @@ def check(_args):
             print("FAIL uscript-package: a 9-character longer text did not move the payload by 9 bytes")
             return 1
         print("ok   uscript-package: the TextBuffer payload re-encodes its own text and grows with it")
+
+        # A declaration cut is a text edit: the block goes, the declaration after it keeps every byte of its own
+        # text, and the cut is measured in characters and lines (the pair rule's two units).
+        cut_text, cut = drop_declaration(body, "Opener")
+        if "Opener" in cut_text or "function int Closer()" not in cut_text:
+            print("FAIL uscript-package: dropping a declaration did not leave exactly the other one")
+            return 1
+        if cut[0] != len(body) - len(cut_text) or cut_text != body.replace(body[body.find("function int Opener"):
+                                                                             body.find("function int Closer")], ""):
+            print("FAIL uscript-package: the declaration cut is not the declaration's own span")
+            return 1
+        try:
+            drop_declaration(body, "Door")
+        except ValueError:
+            pass
+        else:
+            print("FAIL uscript-package: a name the text does not declare was cut anyway")
+            return 1
+        print("ok   uscript-package: a declaration cut removes that block and no other character")
+
+        # A table that loses its last record: the export count in the header follows the model, and every payload
+        # that is left reads back at the offset the re-laid table names.
+        drop_path = os.path.join(tmp, "synth-drop.u")
+        pkg2 = Package(path)
+        pkg2.read_names()
+        pkg2.read_imports()
+        pkg2.read_exports()
+        keep = {e["index"]: pkg2.data[e["offset"]:e["offset"] + e["size"]] for e in pkg2.exports[:-1]}
+        last = pkg2.exports[-1]
+        pkg2.exports.remove(last)
+        built, _info = pw.relayout_blobs(pkg2, keep, counts={"exports": len(pkg2.exports)})
+        with open(drop_path, "wb") as fh:
+            fh.write(built)
+        back2 = Package(drop_path)
+        back2.read_names()
+        back2.read_imports()
+        back2.read_exports()
+        if back2.export_count != len(pkg2.exports) or len(back2.exports) != len(pkg2.exports):
+            print("FAIL uscript-package: a dropped record left the header's export count at %d" % back2.export_count)
+            return 1
+        for e in back2.exports:
+            if back2.data[e["offset"]:e["offset"] + e["size"]] != keep[e["index"]]:
+                print("FAIL uscript-package: export %d did not survive the dropped record" % (e["index"] + 1))
+                return 1
+        print("ok   uscript-package: dropping the last export rewrites the count and keeps every other payload")
 
         rows = [{"package": "Alpha.u", "functions": "3", "emitted": "3", "carried": "0", "resized": "0",
                  "bytes_shipped": "100", "identical": "1"},
@@ -744,6 +977,9 @@ def main():
     ap.add_argument("--check-doc", metavar="PATH")
     ap.add_argument("--defaults-dir", metavar="DIR",
                     help="`uscript-defaults.py --write-dir`: per-class defaults streams + manifest.csv")
+    ap.add_argument("--drop", action="append", metavar="PACKAGE/CLASS.FUNCTION",
+                    help="remove one Function declaration's export and payload (the table's last record only); "
+                         "the class text loses the declaration, derived from the shipped text")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     if args.check:

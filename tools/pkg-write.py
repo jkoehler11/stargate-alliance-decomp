@@ -233,7 +233,7 @@ def relayout(pkg, export_index, delta, fill=0xCC):
                         "file_before": len(pkg.data), "file_after": total}
 
 
-def relayout_blobs(pkg, blobs):
+def relayout_blobs(pkg, blobs, counts=None):
     """Re-lay the whole file with **every** export's payload taken from `blobs` (index -> bytes).
 
     `relayout` resizes one payload and copies the rest, which is what a single-body experiment needs. A package
@@ -241,6 +241,12 @@ def relayout_blobs(pkg, blobs):
     the others are addressed through -- so this is the same fixed-point solve with the whole map rather than one
     delta. The map has to name every export (a partial map would leave a payload's size describing a blob it does
     not hold), and a zero-size export keeps its rule: no serial offset is written for it.
+
+    `counts` is for the caller that edited the **table**, not just a payload: a record added or removed moves
+    `export_count` (0x14) as well as the table's offset, and a name appended for it moves `name_count` (0x0c).
+    It is a dict with any of `names`/`exports`/`imports`; absent keys keep the header's own count. A payload-only
+    re-lay passes nothing and leaves all three alone, which is what makes the shipped-tree identity a test of the
+    model rather than of a rewritten header.
     """
     missing = [e["index"] for e in pkg.exports if e["index"] not in blobs]
     if missing:
@@ -297,6 +303,13 @@ def relayout_blobs(pkg, blobs):
     struct.pack_into("<I", out, 0x10, starts.get("names", pkg.name_offset))
     struct.pack_into("<I", out, 0x18, starts["exports"])
     struct.pack_into("<I", out, 0x20, starts["imports"])
+    if counts is not None:
+        # The counts sit *before* the offsets they describe (0x0c names, 0x14 exports, 0x1c imports). A table that
+        # lost or gained a record has to say so here as well, or the reader walks the old table's length into the
+        # next region and the file reads as garbage past the cut.
+        struct.pack_into("<I", out, 0x0C, counts.get("names", len(pkg.names)))
+        struct.pack_into("<I", out, 0x14, counts.get("exports", len(pkg.exports)))
+        struct.pack_into("<I", out, 0x1C, counts.get("imports", len(pkg.imports)))
     return bytes(out), {"file_before": len(pkg.data), "file_after": total,
                         "resized": sum(1 for e in pkg.exports if len(blobs[e["index"]]) != e["size"]),
                         "payloads": len(blobs)}
