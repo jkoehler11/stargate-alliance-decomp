@@ -24,6 +24,7 @@ a row; both cases exist in this corpus and each one would otherwise name a class
 
     python3 tools/config-class-refs.py DUMP/System -o inventory   # writes the CSV + summary (needs the dump)
     python3 tools/config-class-refs.py --check                    # no dump: reconcile the committed CSV
+    python3 tools/config-class-refs.py --readers DUMP/System -o inventory   # who spawns each named key
     python3 tools/config-class-refs.py --write-doc docs/systems/TUNING.md
     python3 tools/config-class-refs.py --check-doc docs/systems/TUNING.md
 
@@ -278,9 +279,103 @@ def check(outdir="inventory"):
         if summary.get(metric) != str(value):
             sys.exit("FAIL config-class-refs: %s says %s, the rows say %d"
                      % (SUMMARY, summary.get(metric), value))
+    readers = read_readers(outdir)
+    if readers:
+        named = {r["key"].lower() for r in got}
+        known_cls = {(r["package"], r["class"]) for r in csv.DictReader(open(os.path.join(ROOT, outdir,
+                                                                                        "classes.csv"), newline=""))}
+        for r in readers:
+            if r["key"].lower() not in named:
+                sys.exit("FAIL config-class-refs: %s reads %s, which no row names" % (READERS, r["key"]))
+            if (r["package"], r["class"]) not in known_cls or not r["function"]:
+                sys.exit("FAIL config-class-refs: %s names %s.%s, not a shipped class" % (READERS, r["package"],
+                                                                                          r["class"]))
+            if r["use"] not in ("spawn", "read", "load"):
+                sys.exit("FAIL config-class-refs: %s use %r" % (READERS, r["use"]))
     print("ok   config-class-refs: %d rows over %d carriers naming %d classes reconcile with the tuning census"
           % (len(got), expect["distinct_carriers"], expect["distinct_targets"]))
     return 0
+
+
+READERS = "config_value_readers.csv"
+
+
+def readers(system_dir, wanted):
+    """Which shipped script body spawns (or reads) each key the corpus states a value for.
+
+    The class names a rebuild must carry are the ones a body *spawns*, so this reads the same `ScriptText` the
+    front end walks and keeps the line's enclosing function. Only class, function and key names are written --
+    no source text.
+    """
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from ue2pkg import Package                                    # noqa: PLC0415 - only for a real package
+    files = ([os.path.join(system_dir, f) for f in sorted(os.listdir(system_dir)) if f.lower().endswith(".u")]
+             if os.path.isdir(system_dir) else [system_dir])
+    keys = sorted(wanted)
+    out = []
+    fn = re.compile(r"^\s*(?:simulated\s+|static\s+|final\s+|latent\s+)*function\s+"
+                    r"(?:[\w<>\[\]]+\s+)?(\w+)\s*\(", re.IGNORECASE)
+    for one in files:
+        pkg = Package(one)
+        pkg.read_names()
+        pkg.read_imports()
+        pkg.read_exports()
+        name = os.path.basename(one).rsplit(".", 1)[0]
+        for e in pkg.exports:
+            if pkg.class_name_of(e) != "Class":
+                continue
+            text = pkg.script_text(e)
+            if not text:
+                continue
+            owner = pkg.name(e["name"])
+            current, in_defaults = "", False
+            for line in text.splitlines():
+                m = fn.match(line)
+                if m:
+                    current, in_defaults = m.group(1), False
+                stripped = line.strip()
+                if stripped.startswith("defaultproperties"):
+                    in_defaults = True
+                    continue
+                if in_defaults:
+                    if stripped == "end":
+                        in_defaults = False
+                    continue
+                if not current:
+                    continue
+                body = stripped
+                if not body or body.startswith("//") or body.lower().startswith("var "):
+                    continue
+                low = body.lower()
+                for key in keys:
+                    if key.lower() not in low:
+                        continue
+                    use = "spawn" if re.search(r"\bspawn\s*\(", low) else (
+                        "load" if "dynamicloadobject" in low else "read")
+                    if body.split("//")[0].count("=") and use == "read":
+                        continue
+                    out.append((key, name, owner, current, use))
+    return out
+
+
+def write_readers(rows, outdir):
+    os.makedirs(outdir, exist_ok=True)
+    path = os.path.join(outdir, READERS)
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(["key", "package", "class", "function", "use"])
+        for row in sorted(set(rows)):
+            w.writerow(list(row))
+    print("wrote %s (%d reader sites)" % (path, len(set(rows))))
+    return path
+
+
+def read_readers(outdir="inventory"):
+    path = os.path.join(ROOT, outdir, READERS)
+    if not os.path.isfile(path):
+        return []
+    with open(path, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
 
 
 def doc_block(rows, summary):
@@ -315,6 +410,16 @@ def doc_block(rows, summary):
         files.setdefault(r["class"], r["file"])
     for klass, n in carriers.most_common():
         lines.append("| `%s` | %d | `%s` |" % (klass, n, files[klass]))
+    readers = read_readers()
+    if readers:
+        spawn = collections.Counter(r["key"] for r in readers if r["use"] == "spawn")
+        seen = collections.Counter(r["key"] for r in readers)
+        who = {}
+        for r in readers:
+            who.setdefault(r["key"], "%s.%s" % (r["class"], r["function"]))
+        lines += ["", "| property | spawning bodies | references | the body that spawns it |", "|---|---:|---:|---|"]
+        for key in sorted(seen, key=lambda k: (-spawn[k], k)):
+            lines.append("| `%s` | %d | %d | `%s` |" % (key, spawn[key], seen[key], who[key]))
     lines += ["", "The classes it names:", "", "| class | package | values |", "|---|---|---:|"]
     package = {}
     for r in rows:
@@ -374,6 +479,7 @@ def main():
     ap.add_argument("-o", "--out", default="inventory")
     ap.add_argument("--check", action="store_true", help="reconcile the committed CSV without the dump")
     ap.add_argument("--report", action="store_true", help="print what the committed CSV says, write nothing")
+    ap.add_argument("--readers", metavar="SYSTEM_DIR", help="write who spawns or reads each named key")
     ap.add_argument("--write-doc", metavar="PAGE", help="regenerate the page's generated block")
     ap.add_argument("--check-doc", metavar="PAGE", help="verify the page's generated block")
     args = ap.parse_args()
@@ -388,6 +494,10 @@ def main():
                                         r["target_package"], r["target_class"], r["declared_class"],
                                         r["declared_type"], r["type_ok"]): int(r["refs"] or 1)
                                        for r in read_artifact(args.out)}))
+        return 0
+    if args.readers:
+        wanted = {r["key"] for r in read_artifact(args.out)}
+        write_readers(readers(args.readers, wanted), args.out)
         return 0
     if not (args.system_dir or args.dump_dir):
         ap.error("a System directory is required to write the artifact (--check needs none)")

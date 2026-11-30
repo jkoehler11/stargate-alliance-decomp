@@ -137,6 +137,18 @@ literal (`sharpeffects.WE_GrenadeExplosion_wood`) names no class in the tree, an
 `ShellClass` sits in a section whose class declares no `config(...)` name at all — the same 15-section population
 the section test above measures.
 
+**Who reads the value** is the other half, and it is shipped script rather than a reading: `Engine.SurfaceInfo`
+spawns `currentSurface.BulletEmitterClass` in `BulletImpact`, `BulletProjectorClass` in the same body,
+`ExplosionEmitterClass` and `ExplosionProjectorClass` in `ExplosionImpact`, and `WheelEmitterClass` in
+`EmitWheelEffect`. `tools/config-class-refs.py --readers` walks the same `ScriptText` the front end walks and
+writes `inventory/config_value_readers.csv` — one row per (key, body), marked `spawn` when the body passes the
+value to `Spawn`, `load` when it goes through `DynamicLoadObject`, `read` otherwise. **11 of the corpus's 12
+keys have at least one spawning body** -- the twelfth, `DisabledDamageTypes`, is an array of damage types the
+damage path consults rather than spawns -- and the vehicle, weapon and C4 sections are read the same way
+(`Engine.Vehicle.TakeDamage` and `CheckExplode` on both explosive actor classes, `StargateWeapon.TraceFire` and
+`SNIPERRIFLE.TraceFire` for `TracerProjectileClass`). So a value's class is not merely named by the dump: the
+body that spawns it ships with the dump, and only the carrier's own reach decides whether the body ever runs.
+
 <!-- generated:config-class-refs -->
 **65 class values in the tuning corpus name 39 classes, and the loader applies every one of them: the key is `config` on the class's chain, the section is the class's own file, and the literal is the property's declared type.**
 
@@ -192,6 +204,20 @@ the section test above measures.
 | `P90Prototype` | 1 | `Weapons/P90.ini` |
 | `PistolPrototype` | 1 | `Weapons/Pistol.ini` |
 | `SNIPERRIFLE` | 1 | `Weapons/SniperRifle.ini` |
+
+| property | spawning bodies | references | the body that spawns it |
+|---|---:|---:|---|
+| `ControllerClass` | 12 | 17 | `AIScript.SpawnControllerFor` |
+| `ExplosionEmitterClass` | 9 | 9 | `SurfaceInfo.ExplosionImpact` |
+| `FinalLoopEmitterClass` | 2 | 2 | `SE_AdvExplosiveMeshActor.CheckExplode` |
+| `TracerProjectileClass` | 2 | 2 | `SNIPERRIFLE.TraceFire` |
+| `BulletEmitterClass` | 1 | 1 | `SurfaceInfo.BulletImpact` |
+| `BulletProjectorClass` | 1 | 1 | `SurfaceInfo.BulletImpact` |
+| `ExplosionProjectorClass` | 1 | 1 | `SurfaceInfo.ExplosionImpact` |
+| `HealthRegenClass` | 1 | 3 | `GameInfo.AskForHealthRegenClass` |
+| `MuzzleEmitterClass` | 1 | 1 | `StargateWeaponAttachment.InitFor` |
+| `ShellClass` | 1 | 1 | `StargateWeaponAttachment.PostNetBeginPlay` |
+| `WheelEmitterClass` | 1 | 1 | `SurfaceInfo.EmitWheelEffect` |
 
 The classes it names:
 
@@ -782,6 +808,7 @@ name that disagrees with its class's record.
 | `inventory/clearconfig_entries.csv` | one per entry into `UObject::ClearConfig` | the site, its two decoded arguments, and whether it is a native or a defaults arm |
 | `inventory/config_class_refs.csv` | one per applied `class'X'` value | file, section, key, the literal, the class it names, and the property that declares the type it must be |
 | `inventory/config_class_refs_summary.csv` | one row per metric | the census totals, including the values the four rules removed |
+| `inventory/config_value_readers.csv` | one per (key, body) | the shipped script body that spawns or reads the key, and which of the three it does |
 
 `--check` reconciles the three with each other and with the block — the section rows' key lines against the key
 rows' occurrences, every verdict against its declared set, the summary against what the rows recompute — so a

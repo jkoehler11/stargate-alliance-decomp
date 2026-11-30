@@ -225,9 +225,14 @@ no `config(...)` name at all.
 Of the 39 classes it names, **30 were invisible to the other eight artifacts** and 2 of those are reached through
 a carrier the content places (`AlkeshExplosionEmitter` through `AlkeshBomber`, `SE_BulletTracerProjectile` through
 `P90`) — so `class_reach.csv` gains a `config_refs` column and the label `config-named` for the other **28**
-(**26** of them `Sharpeffects`' `WE_*` decal/impact/explosion family). Naming is not instantiation: the surface
-carriers are themselves only `code-referenced`, so a `config-named` class is evidence a rebuild must carry, the
-same tier as a `DynamicCast` target, and never content reach.
+(**26** of them `Sharpeffects`' `WE_*` decal/impact/explosion family). The value is not just named: a shipped body
+spawns it — `Engine.SurfaceInfo.BulletImpact` and `ExplosionImpact` pass `currentSurface.BulletEmitterClass`,
+`BulletProjectorClass`, `ExplosionEmitterClass` and `ExplosionProjectorClass` straight to `Spawn`, and
+`inventory/config_value_readers.csv` records one row per (key, body), and **11 of the 12 keys the corpus states
+have a spawning body** (`DisabledDamageTypes` is an array the damage path consults, not a spell) — see
+`tools/config-class-refs.py --readers`. What the label still does not claim is instantiation: the *carrier*
+is the surface object, and the surface carriers are themselves only `code-referenced`, so a `config-named` class
+is one spawn call from the engine away — the same tier as a `DynamicCast` target, and never content reach.
 
 **What the frontier is, measured.** 173 of the 1,000 classes are named by a class literal whose carrier is itself
 not reached (203 values), and their carriers are `unreferenced` and `code-referenced` classes — so they are a

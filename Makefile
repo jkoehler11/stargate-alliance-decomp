@@ -1020,6 +1020,7 @@ tweak-loader:
 # literal, declared type) over the tuning corpus (docs/systems/TUNING.md, docs/CUT_CONTENT.md, PLAN 5.6).
 config-class-refs:
 	@$(PYTHON) tools/config-class-refs.py --dump "$(SYSTEM_DIR)" -o inventory
+	@$(PYTHON) tools/config-class-refs.py --readers "$(SYSTEM_DIR)" -o inventory
 	@$(PYTHON) tools/config-class-refs.py --write-doc docs/systems/TUNING.md
 
 # The inheritance surface against the two files a chain walk could name -- no dump: five committed CSVs and
