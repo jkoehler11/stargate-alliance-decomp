@@ -111,6 +111,136 @@ UE2 copies a key into a property only when the class chain declares that propert
   classes. No shipped class declares it, so all 28 are inert; a tuning sheet that had the field name wrong
   would be indistinguishable from one whose property was cut.
 
+## Which tuning values name a class (measured 2026-11-29)
+
+A `Class<...>` property makes a tuning value a **class literal**, and the classes named that way are the ones the
+loader hands to the engine to instantiate: a surface's `BulletEmitterClass`, `BulletProjectorClass`,
+`ExplosionEmitterClass` and `ExplosionProjectorClass` are the effect classes a bullet impact spawns, and the
+surface's own file is where the corpus sets them per material. `tools/config-class-refs.py` censuses that surface
+and `inventory/config_class_refs.csv` carries it, with one row per applied value.
+
+Four rules decide whether a value is applied, and the tool reads each one out of a committed artifact:
+
+* the section is the **class's own file** (`tweak_sections.csv`, `file_match=match`) — the loader looks a section
+  up inside one parsed file, so a section sitting in another class's file is never applied;
+* the key is a **`config`** property on that class's chain (`tweak_keys.csv`, `config=yes`) — the `0x4000` flag
+  is what makes the loader copy a value at all;
+* the literal resolves to a class the tree ships (`inventory/classes.csv`);
+* the literal is the property's **declared type** or a subclass of it (`Class<Emitter>` for an emitter key,
+  `array< Class<DamageType> >` for `DisabledDamageTypes`), so the value is storable rather than the wrong shape.
+
+The literal has to be a live value, not text: a key commented out with `//` or a value behind a `;` comment is
+skipped, and both shapes exist here. What the rules remove is as useful as what they keep: the two non-`config`
+keys are `AlkeshBombProjectile`'s `ProjectileEmitterClass` and `ExplosionEmitterClass` (declared on
+`StargateContent.StaffCannonProjectile` without `0x4000`, so the section writes values nothing loads), one
+literal (`sharpeffects.WE_GrenadeExplosion_wood`) names no class in the tree, and `StaffWeaponAttachment`'s
+`ShellClass` sits in a section whose class declares no `config(...)` name at all — the same 15-section population
+the section test above measures.
+
+<!-- generated:config-class-refs -->
+**65 class values in the tuning corpus name 39 classes, and the loader applies every one of them: the key is `config` on the class's chain, the section is the class's own file, and the literal is the property's declared type.**
+
+| metric | value | |
+|---|---:|---|
+| literal lines | 69 | `class'X'` in a key's value over the whole `System` INI/INT text |
+| refs | 65 | rows: one applied value per class literal |
+| distinct targets | 39 | classes named as a value |
+| distinct carriers | 25 | classes whose section names one |
+| files | 20 | tuning files carrying a row |
+| sections | 25 | sections carrying a row |
+| keys | 12 | distinct property names |
+
+| property | values | the type it must be |
+|---|---:|---|
+| `bulletemitterclass` | 14 | `Class<Emitter>` |
+| `explosionemitterclass` | 14 | `Class<Emitter>` |
+| `bulletprojectorclass` | 12 | `Class<Projector>` |
+| `explosionprojectorclass` | 10 | `Class<Projector>` |
+| `disableddamagetypes` | 3 | `array< Class<DamageType> >` |
+| `tracerprojectileclass` | 3 | `Class<Actor>` |
+| `wheelemitterclass` | 2 | `Class<Emitter>` |
+| `finalloopemitterclass` | 2 | `Class<Emitter>` |
+| `shellclass` | 2 | `Class<Emitter>` |
+| `healthregenclass` | 1 | `Class<HealthRegenerator>` |
+| `controllerclass` | 1 | `Class<AIController>` |
+| `muzzleemitterclass` | 1 | `Class<Emitter>` |
+
+| carrier | values | file |
+|---|---:|---|
+| `DirtSurface` | 5 | `Surfaces/DirtSurface.ini` |
+| `GrassSurface` | 5 | `Surfaces/GrassSurface.ini` |
+| `CarpetSurface` | 4 | `Surfaces/CarpetSurface.ini` |
+| `defaultsurface` | 4 | `Surfaces/DefaultSurface.ini` |
+| `GlassSurface` | 4 | `Surfaces/GlassSurface.ini` |
+| `MetalSurface` | 4 | `Surfaces/MetalSurface.ini` |
+| `RockSurface` | 4 | `Surfaces/RockSurface.ini` |
+| `SandSurface` | 4 | `Surfaces/SandSurface.ini` |
+| `SnowSurface` | 4 | `Surfaces/SnowSurface.ini` |
+| `WoodSurface` | 3 | `Surfaces/WoodSurface.ini` |
+| `AlkeshCockpit` | 3 | `Vehicles/AlkeshBomber.ini` |
+| `AlkeshEngine` | 3 | `Vehicles/AlkeshBomber.ini` |
+| `PipeSurface` | 2 | `Surfaces/PipeSurface.ini` |
+| `VentSurface` | 2 | `Surfaces/VentSurface.ini` |
+| `WaterSurface` | 2 | `Surfaces/WaterSurface.ini` |
+| `AlkeshBomber` | 2 | `Vehicles/AlkeshBomber.ini` |
+| `PistolAttachment` | 2 | `Weapons/Pistol.ini` |
+| `SG1Pawn` | 1 | `Pawns/SG1.ini` |
+| `FleshSurface` | 1 | `Surfaces/FleshSurface.ini` |
+| `AlkeshUnderHull` | 1 | `Vehicles/AlkeshBomber.ini` |
+| `C4Prop` | 1 | `Weapons/C4Weapon.ini` |
+| `AttachmentP90Weap` | 1 | `Weapons/P90.ini` |
+| `P90Prototype` | 1 | `Weapons/P90.ini` |
+| `PistolPrototype` | 1 | `Weapons/Pistol.ini` |
+| `SNIPERRIFLE` | 1 | `Weapons/SniperRifle.ini` |
+
+The classes it names:
+
+| class | package | values |
+|---|---|---:|
+| `WE_GrenadeDecal_Default` | `Sharpeffects` | 7 |
+| `WE_BulletDecal_Default` | `Sharpeffects` | 6 |
+| `WE_GrenadeExplosion_Default` | `Sharpeffects` | 3 |
+| `SGDamageRifle` | `StargateContent` | 3 |
+| `SE_BulletTracerProjectile` | `StargateContent` | 3 |
+| `WE_BulletHit_Grass` | `Sharpeffects` | 2 |
+| `WE_BulletDecal_Grass` | `Sharpeffects` | 2 |
+| `WE_GrenadeExplosion_Grass` | `Sharpeffects` | 2 |
+| `WE_BulletHit_Default` | `Sharpeffects` | 2 |
+| `SE_DirtWheel` | `Sharpeffects` | 2 |
+| `WE_BulletHit_Metal` | `Sharpeffects` | 2 |
+| `ExplosiveCrateEmitterC` | `Stargateeffects` | 2 |
+| `TorchFire` | `Stargateeffects` | 2 |
+| `P90Shells` | `Stargateeffects` | 2 |
+| `HealthRegenerator` | `StargateGame` | 1 |
+| `WE_GrenadeDecal_Grass` | `Sharpeffects` | 1 |
+| `WE_BulletHit_Dirt` | `Sharpeffects` | 1 |
+| `WE_BulletDecal_Dirt` | `Sharpeffects` | 1 |
+| `WE_GrenadeExplosion_Dirt` | `Sharpeffects` | 1 |
+| `WE_BulletHit_Flesh` | `Sharpeffects` | 1 |
+| `WE_GrenadeExplosion_Metal` | `Sharpeffects` | 1 |
+| `WE_BulletHit_Pipe` | `Sharpeffects` | 1 |
+| `WE_BulletHit_Rock` | `Sharpeffects` | 1 |
+| `WE_BulletDecal_Rock` | `Sharpeffects` | 1 |
+| `WE_GrenadeExplosion_Rock` | `Sharpeffects` | 1 |
+| `WE_GrenadeDecal_Rock` | `Sharpeffects` | 1 |
+| `WE_BulletHit_Sand` | `Sharpeffects` | 1 |
+| `WE_GrenadeExplosion_Sand` | `Sharpeffects` | 1 |
+| `WE_BulletHit_Snow` | `Sharpeffects` | 1 |
+| `WE_GrenadeExplosion_Snow` | `Sharpeffects` | 1 |
+| `MetalImpact` | `StargateGame` | 1 |
+| `SGPock` | `Stargateeffects` | 1 |
+| `WE_BulletHit_Water` | `Sharpeffects` | 1 |
+| `WE_BulletDecal_Wood` | `Sharpeffects` | 1 |
+| `WE_GrenadeDecal_Wood` | `Sharpeffects` | 1 |
+| `AlkeshBomberBot` | `StargateVehicles` | 1 |
+| `AlkeshExplosionEmitter` | `Stargateeffects` | 1 |
+| `ExplosiveExplosionEmitter` | `Stargateeffects` | 1 |
+| `SE_3rd_PistolMuzzleEmitter` | `Sharpeffects` | 1 |
+<!-- /generated:config-class-refs -->
+
+`make config-class-refs` regenerates the artifact and the block; `--check` reconciles every row's rules without
+the dump and `--check-doc` compares the block.
+
 ## The inheritance surface
 
 The port reports that the 2005 engine gave a class the keys of its ancestors' sections for every key its own
@@ -291,11 +421,13 @@ read of this field.
 
     python3 tools/class-config-name.py --dump $(SG1_DUMP)/System -o inventory
     python3 tools/tweak-loader.py --dump $(SG1_DUMP)/System -o inventory
+    python3 tools/config-class-refs.py $(SG1_DUMP)/System -o inventory
     python3 tools/tweak-inherit.py -o inventory
     python3 tools/tweak-loader.py --write-doc docs/systems/TUNING.md
+    python3 tools/config-class-refs.py --write-doc docs/systems/TUNING.md
     python3 tools/tweak-inherit.py --write-doc docs/systems/TUNING.md
     python3 tools/class-config-name.py --check && python3 tools/tweak-loader.py --check \
-        && python3 tools/tweak-inherit.py --check
+        && python3 tools/config-class-refs.py --check && python3 tools/tweak-inherit.py --check
 
 ## Which file the class chain has to open (measured 2026-11-29)
 
@@ -648,6 +780,8 @@ name that disagrees with its class's record.
 | `inventory/tweak_inherit.csv` | one per (class, ancestor) pair carrying inherited keys | both files the pair names, where the ancestor's section actually sits, and the keys it decides |
 | `inventory/loadconfig_entries.csv` | one per entry into `UObject::LoadConfig` | the site, its decoded arguments, and what its filename slot holds |
 | `inventory/clearconfig_entries.csv` | one per entry into `UObject::ClearConfig` | the site, its two decoded arguments, and whether it is a native or a defaults arm |
+| `inventory/config_class_refs.csv` | one per applied `class'X'` value | file, section, key, the literal, the class it names, and the property that declares the type it must be |
+| `inventory/config_class_refs_summary.csv` | one row per metric | the census totals, including the values the four rules removed |
 
 `--check` reconciles the three with each other and with the block — the section rows' key lines against the key
 rows' occurrences, every verdict against its declared set, the summary against what the rows recompute — so a
