@@ -123,7 +123,10 @@ def collect():
                 "inventory/class_defaults_emit.csv (inline_rendered / inline_properties, Begin Object blocks)"))
     reach = rows_of("inventory/class_reach.csv")
     reach_ok = sum(1 for r in reach if r["reach"] != "unreferenced")
-    out.append(("Content", "classes the shipped content reaches", reach_ok, len(reach),
+    # "Reached" here means only that *something* names the class -- a map, a checkpoint, a subclass, a defaults
+    # value or a script cast. `docs/CUT_CONTENT.md`'s "reached by content" is the narrower set (placed,
+    # checkpoint, base-of-content, defaults-reached), so the two numbers are different questions, not a drift.
+    out.append(("Content", "classes the content or the script names", reach_ok, len(reach),
                 "inventory/class_reach.csv (reach != unreferenced / classes)"))
 
     # Native track ---------------------------------------------------------
