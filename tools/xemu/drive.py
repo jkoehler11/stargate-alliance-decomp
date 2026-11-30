@@ -336,13 +336,23 @@ def windows():
     whichever came last -- and a level load re-creates xemu's window. The drawn one is the largest, and the size
     is also what the crop arithmetic assumes, so that is the choice.
     """
+    # `--onlyvisible` is the first choice and it is not enough: one session answered **zero** windows for every
+    # title and every class while `xdotool search --name .` still listed the emulator's window (2026-11-30), and
+    # the run then fails at the first step with "no xemu window" on a guest that is running. The filtered search
+    # is therefore retried without the visibility test, and the largest window still wins -- which is the rule
+    # that keeps a helper window from being captured.
     ids = []
     for pattern in ("xemu", "Stargate", ""):
-        args = ["xdotool", "search", "--onlyvisible", "--name", pattern] if pattern else \
-               ["xdotool", "search", "--onlyvisible", "--class", "xemu"]
-        got = run(args).stdout.split()
-        if got:
-            ids = got
+        for only in (["--onlyvisible"], []):
+            if pattern:
+                args = ["xdotool", "search"] + only + ["--name", pattern]
+            else:
+                args = ["xdotool", "search"] + only + ["--class", "xemu"]
+            got = run(args).stdout.split()
+            if got:
+                ids = got
+                break
+        if ids:
             break
     out = []
     for wid in ids:
