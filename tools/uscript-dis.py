@@ -2599,6 +2599,15 @@ _SRC_STRUCT = re.compile(r"^[ \t]*(?:var[ \t]*(?:\([^)]*\))?[ \t]+)?(?:(?:const|
                          r"editinline|editinlineuse|duplicatetransient|localized)\s+)*"
                          r"struct[ \t]+(?:(?:native|transient|atomic|immutable|export|private|"
                          r"protected|public)[ \t]+)*(\w+)(?:[ \t]+extends[ \t]+(\w+))?", re.I | re.M)
+# A struct member can declare its own enum, and then its `;` sits after the enum's brace block, not on the `var`
+# line: `var() config enum ESheerAxis { SHEER_None, …, SHEER_ZY, } SheerAxis;`. Folded to
+# `var() config ESheerAxis SheerAxis;` before the line-anchored `_SRC_VAR` read, which is how the class-scope
+# parser already reads an enum-declaring `var`.
+_SRC_VAR_ENUM = re.compile(
+    r"(var(?:\s*\([^)]*\))?\s+(?:(?:const|config|globalconfig|private|protected|public|transient|native|"
+    r"editconst|editinline|editinlineuse|editinlinenotify|export|noexport|init|travel|input|localized|"
+    r"duplicatetransient|deprecated)\s+)*)enum[ \t]+(\w+)\s*\{[^{}]*\}[ \t]*([A-Za-z_]\w*(?:[ \t]*\[[^\]]*\])?)[ \t]*;",
+    re.I | re.S)
 # The shipped text carries preprocessor conditionals (`#ifdefXBOX ... #else ... #endif`), and the xbox build
 # declares a function differently inside one. A directive *line* between a declaration and its `{` stopped the
 # body scan: `Engine.InteractionMaster.AddInteraction` is declared in an `#ifdefXBOX` branch and in an
@@ -2729,6 +2738,12 @@ def source_structs(text):
     file-level parse the local pass already does, one brace span deeper, and a member declared inside a *nested*
     struct block belongs to that struct, not to the one around it. A member the text declares with two types is
     dropped rather than guessed (`None`), the same rule a local gets.
+
+    A `var` statement can declare its own **enum**, and that member's `;` is not on the `var` line: `Object.uc`
+    writes `var() config enum ESheerAxis { SHEER_None, .. } SheerAxis;` across a dozen lines, so a line-anchored
+    `_SRC_VAR` match finds nothing and the member (`Scale.SheerAxis`) is silently absent from the census. Fold
+    each such declaration to one `var ... <EnumName> <Member>;` line first, which is the same shape the class
+    scope's parser reads.
     """
     if not text:
         return {}
@@ -2748,7 +2763,8 @@ def source_structs(text):
                     break
             k += 1
         rel = 0
-        for line in text[j:k].splitlines():
+        body = _SRC_VAR_ENUM.sub(lambda m: "%s%s %s;" % (m.group(1), m.group(2), m.group(3)), text[j:k])
+        for line in body.splitlines():
             vm = _SRC_VAR.match(line) if rel <= 1 else None
             rel += line.count("{") - line.count("}")
             if not vm:

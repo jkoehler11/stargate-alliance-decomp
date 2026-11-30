@@ -55,6 +55,13 @@ from ue2pkg import Package  # noqa: E402
 IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 SAFE_STR = re.compile(r"^[A-Za-z0-9_%.$:+/*-]+$")
 ENUM_DECL = re.compile(r"\benum\s+(\w+)\s*\{(.*?)\}", re.S)
+# An enum body carries preprocessor branches (`Engine.TexModifier`'s `ETexCoordSource` has three `#ifndefPS2`
+# regions), and this corpus writes `#ifdefPS2` as one word. `BUILD_DEFINED` is the build guard
+# `tools/text-branches.py` measured: the Xbox image defines `XBox`/`DEBUG` and never `PC`/`PS2`.
+BUILD_DEFINED = frozenset({"xbox", "debug"})
+_DIRECTIVE_WORDS = frozenset({"ifdef", "ifndef", "else", "endif"})
+_DIRECTIVE = re.compile(r"^[ \t]*#[ \t]*([A-Za-z]*)[ \t]*([A-Za-z0-9_]*)")
+_ELEMENT = re.compile(r"[A-Za-z_]\w*")
 RENDERED_STRUCTS = ("Vector", "Rotator", "Color", "Plane")
 
 
@@ -114,11 +121,48 @@ def global_enums(system_dir):
     return table, conflicts
 
 
+def fold_build(text):
+    """Drop the preprocessor branches this build did not compile: `XBox`/`DEBUG` defined, `PC`/`PS2` not.
+
+    `Engine.TexModifier`'s `ETexCoordSource` is one enumeration with `#ifndefPS2` regions inside it, and the
+    this build's element order is the folded one. The fold is the rule `tools/text-branches.py` measured over the
+    corpus (macro names case-folded, `#ifdefPS2` read as one word); a directive whose word is something else
+    (`#if`, `#elif`) is left live rather than guessed.
+    """
+    out, stack = [], []
+    for line in text.splitlines():
+        m = _DIRECTIVE.match(line)
+        if not m:
+            if all(entry[2] for entry in stack):
+                out.append(line)
+            continue
+        word, macro = m.group(1).lower(), m.group(2).lower()
+        if word not in _DIRECTIVE_WORDS:
+            split = re.match(r"^(ifdef|ifndef)(\w+)$", word)
+            if split:
+                word, macro = split.group(1), split.group(2)
+        parent = stack[-1][2] if stack else True
+        if word == "ifdef":
+            live = parent and macro in BUILD_DEFINED
+            stack.append([parent, live, live])
+        elif word == "ifndef":
+            live = parent and macro not in BUILD_DEFINED
+            stack.append([parent, live, live])
+        elif word == "else" and stack:
+            stack[-1][2] = stack[-1][0] and not stack[-1][1]
+        elif word == "endif" and stack:
+            stack.pop()
+    return "\n".join(out)
+
+
 def enum_table(pkg, script_text):
     """enum name -> element names, from the package's own shipped script.
 
     The element *order* is the byte value, so this is the only place the names can come from: the package
-    stores an enum property's type name and a number, never its elements.
+    stores an enum property's type name and a number, never its elements. The body is folded to this build's
+    preprocessor branches first, and an element is an **identifier**: splitting the raw body on commas made the
+    last element of `ETexCoordSource` the two-word string `#endif\\n\\tTCS_NoChange`, which rendered as a
+    `defaultproperties` line a compiler cannot read (`Engine.TexModifier`, the one `line-shape` refusal).
     """
     found = {}
     for exp in pkg.exports:
@@ -127,14 +171,13 @@ def enum_table(pkg, script_text):
         text = script_text(pkg, exp)
         if not text:
             continue
-        for m in ENUM_DECL.finditer(strip_comments(text)):
+        for m in ENUM_DECL.finditer(strip_comments(fold_build(text))):
             name, body = m.group(1), m.group(2)
             elems = []
             for part in body.split(","):
-                part = part.strip()
-                if not part:
-                    continue
-                elems.append(part.split("=")[0].strip())
+                word = _ELEMENT.match(part.strip())
+                if word:
+                    elems.append(word.group(0))
             if elems and name not in found:
                 found[name] = elems
     return found
@@ -401,10 +444,48 @@ def render_tagged_struct(pkg, buf, start, end, ctx, depth=0, exact=True):
     return "(" + ",".join(fields) + ")", off
 
 
-def render_value(pkg, entry, meta, buf, ctx=None, depth=0):
+def render_delegate(pkg, entry, buf, self_index=None, container_index=None):
+    """A delegate default as the function its class binds: `{class export, function name}` -> the name.
+
+    The tag is a `String` nibble but its value is not one: `tools/delegate-defaults.py` measures the value as two
+    compact indices -- a signed object reference and an FName index -- and 39 of the corpus's 42 class-level
+    delegate values bind a function the class itself declares. Rendering the raw bytes as an FString is what put
+    `__OnWatch__Delegate="\\x02$"` in the tree, and a byte echo that contains a quote or a newline broke the
+    rendered line outright. The name is what a compiler reads (`__OnWatch__Delegate=BeingWatched`), so the value is
+    only rendered when it tiles as exactly that pair and the object is the class being rendered -- or, inside a
+    `Begin Object` block, its container (39 of the 194 delegate values in subobject blocks bind the container
+    class, and 155 bind the subobject itself). Anything else is an unrendered line rather than an echo.
+    """
+    start, size = entry.get("value_offset"), entry.get("size")
+    allowed = {i for i in (self_index, container_index) if i is not None}
+    if start is None or not size or not allowed:
+        return None
+    off, end, idx = start, start + size, []
+    try:
+        while off < end and len(idx) < 4:
+            value, nxt = ps.read_index(buf, off)
+            if nxt <= off or nxt > end:
+                return None
+            idx.append(value)
+            off = nxt
+    except IndexError:
+        return None
+    if off != end or len(idx) != 2 or idx[0] not in allowed:
+        return None
+    try:
+        name = pkg.name(idx[1])
+    except Exception:                                   # noqa: BLE001 - an index outside the table is a refusal
+        return None
+    return name if IDENT.match(name or "") else None
+
+
+def render_value(pkg, entry, meta, buf, ctx=None, depth=0, self_index=None, container_index=None):
     """(text, note) for one decoded property; text is None when the type is not rendered."""
     ctx = ctx or {"enums": {}, "classes": set()}
     t = entry["type"]
+    if meta and ((meta[0] or "") == "UDelegateProperty" or (meta[1] or "").startswith("delegate<")):
+        text = render_delegate(pkg, entry, buf, self_index, container_index)
+        return (text, "delegate") if text else (None, "delegate-unresolved")
     if t == "Byte":
         value = entry.get("value")
         if not isinstance(value, int):
@@ -499,6 +580,14 @@ def render_value(pkg, entry, meta, buf, ctx=None, depth=0):
 
 
 def format_float(v):
+    """A float32 as the shortest text a compiler reads back to the same four bytes.
+
+    Six decimals is the corpus's usual spelling, but it is not every value's: `GamePlay.LavaVolume.ViewFog`
+    prints `-12345.678901` (say) whose float32 is a different bit pattern from the six-decimal read, and the
+    recompiled block then differs from the shipped one in one byte. So the six-decimal form is used when it
+    packs back to the same float32 and the full `repr` when it does not -- the text carries the value, which is
+    the only thing a compiler can be asked to honour.
+    """
     if v != v or v in (float("inf"), float("-inf")):
         return "0.0"
     text = repr(round(v, 6))
@@ -508,6 +597,15 @@ def format_float(v):
         text += "0"
     if "." not in text:
         text += ".0"
+    try:
+        if struct.pack("<f", float(text)) != struct.pack("<f", float(v)):
+            text = repr(float(struct.unpack("<f", struct.pack("<f", float(v)))[0]))
+            if "e" in text or "E" in text:
+                text = "%.17g" % float(v)
+            if "." not in text:
+                text += ".0"
+    except (ValueError, OverflowError, struct.error):
+        pass
     return text
 
 
@@ -730,7 +828,10 @@ def render_subobject(pkg, ref, supers, declared_all, props_meta, ctx, tot, seen,
             buf = data[start:]
             for prop in props:
                 tot["inline_properties"] += 1
-                text, note = render_value(pkg, prop, meta_of(prop["name"]), buf, ctx)
+                # A subobject's delegate default binds *the subobject*, so the pair's object index is this
+                # export, exactly as a class's binds the class: pass it down or the handler name is unrendered.
+                text, note = render_value(pkg, prop, meta_of(prop["name"]), buf, ctx,
+                                          self_index=exp["index"] + 1, container_index=container_index)
                 if text is None:
                     lines.append("// unrendered %s (%s)" % (prop["name"], note))
                     continue
@@ -805,7 +906,7 @@ def render_class(pkg, cls, exp, supers, declared_all, props_meta, ctx, row, note
     for p in props:
         row["properties"] += 1
         meta = meta_of(p["name"])
-        text, note = render_value(pkg, p, meta, buf, ctx)
+        text, note = render_value(pkg, p, meta, buf, ctx, self_index=exp["index"] + 1)
         if isinstance(text, str) and note == "byte":
             row["bytes"] += 1
             enum_name = meta[1].split(".")[-1] if meta and "." in (meta[1] or "") else None
