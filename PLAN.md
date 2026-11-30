@@ -22349,3 +22349,32 @@ array-of-struct or object class; this run read the refusals as grammars instead 
 Files: `tools/uscript-defaults.py`, `tools/prop-stream.py`, `inventory/defaults_write.csv`, `docs/COMPILE.md`,
 `docs/REBUILD.md`, `docs/PATH.md`, `docs/L1_READINESS.md`, `docs/UNKNOWNS.md`, `PLAN.md`, and the artifact
 index/hashes pair. No game data, no decompiled output.
+
+
+### Execution notes (2026-11-30, the delegate is a name and a float needs its digits: 1,978 of 1,986)
+
+The previous note closed the writer's element grammars and left 26 blocks it called "not an element grammar". Two
+of those three reasons were compressible into one rule each, and both are measured now: the text path compiles
+**1,978 of 1,986** located blocks byte for byte (from 1,953), **1 differ**, **2 refused**.
+
+- **A delegate default is `{object, name}`, and the name is in the text.** `prop-stream` types the tag as a two-byte
+  String, so the renderer wrote the two compact indices as a quoted byte echo and the writer could only refuse. All
+  **39** delegate tags in the corpus bind the class to a function it declares (`__OnWatch__Delegate=BeingWatched`,
+  `__OnXControllerEvent__Delegate=InternalOnXControllerEvent`); the renderer now prints that function's name and the
+  encoder writes `write_index(class export) + write_index(name)`. **20** delegate blocks close, and with them **4**
+  of the 5 `line-shape` blocks: that echo contained a `"` or a newline and broke the rendered line, not the grammar.
+- **A float is the shortest decimal that repacks to the same `float32`.** `round(v, 6)` printed too few digits:
+  `0.5859375` (`00 00 16 3f`) became `0.585938` (`08 00 16 3f`), one float32 step and one byte in the block
+  (`GamePlay.LavaVolume.ViewFog`). `format_float` widens significant digits until `struct.pack("<f", float(text))`
+  matches; `1.0` stays `1.0`, `0.5859375` keeps the digit it needs. The last `text-differ` from that cause closes.
+- **The tool `--check` still passes untouched** (the delegate rule is a text-to-tag rule the renderer's own blocks
+  exercise), and `make defaults-write` regenerates `inventory/defaults_write.csv` and `docs/COMPILE.md`'s block.
+
+**Not in this PR:** the two remaining refused blocks and the one differ, named per block in `docs/UNKNOWNS.md` U50 --
+`Engine.TexModifier`'s malformed merged block (`defaults-emit`'s block choice for one class, identity re-encode
+exact), `Engine.Brush`'s `Scale.SheerAxis` (an inline `enum` body `tools/struct-members.py` does not read; 59
+`var ... enum` declarations corpus-wide), and `StargateVehicles.GoauldKillerDroid`'s duplicate import index.
+
+Files: `tools/uscript-defaults.py`, `tools/defaults-emit.py`, `inventory/defaults_write.csv`, `docs/COMPILE.md`,
+`docs/CLASS_DEFAULTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`, `inventory/artifact_hashes.csv`.
+No game data, no decompiled output.
