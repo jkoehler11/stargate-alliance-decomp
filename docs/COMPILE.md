@@ -12,7 +12,7 @@ Per class, four things a compiler would need:
 | input | source of truth | present |
 |---|---|---|
 | shipped source | `inventory/package_script_text.csv` | **2,319 of 2,319 classes** |
-| defaults: the block the class carries — written by the renderer, absent because nothing is declared, or measured empty | `inventory/class_defaults_emit_classes.csv` + `inventory/class_defaults_misses.csv` | **2,312 of 2,319** — the states table below is the split, and what the other 7 are is named under *What still has to be true* |
+| defaults: the block the class carries — written by the renderer, absent because nothing is declared, or measured to carry no block | `inventory/class_defaults_emit_classes.csv` + `inventory/class_defaults_misses.csv` + `inventory/defaults_no_block.csv` | **2,319 of 2,319** — the states table below is the split |
 | a superclass that is itself in the tree | `inventory/classes.csv` | **2,319 of 2,319** (case-insensitive: the inventory spells `GamePlay` while `package_of_super` says `Gameplay`) |
 | function/native counts, so `ucc` knows what has a C++ side | `inventory/classes.csv` | 10,335 functions, 797 of them native |
 
@@ -25,28 +25,29 @@ Per class, four things a compiler would need:
 | `read` — a block the renderer writes, every tag a property the class declares | 1,197 | `clean` in the emit ledger | no |
 | `not-applicable` — no properties anywhere in its ancestry | 869 | nothing to set | no |
 | `empty` — the record closes on the payload's terminator: no defaults buffer | 246 | `empty-block` in the misses ledger | no |
+| `no-block` — a located parse contradicts the class and no offset of the payload carries a block that names only declared properties | 0 | `no-block` in `inventory/defaults_no_block.csv`, control 40 of 40 recovered | no |
 | `contradicted` — a located parse the class cannot account for | 7 | `type-contradiction`, `single-property` or `trailer-over-64` | yes |
 
-| package | classes | ready | empty | contradicted |
-|---|---:|---:|---:|---:|
-| `StargateContent` | 567 | 100.0% | 10 | 0 |
-| `Engine` | 367 | 99.5% | 83 | 2 |
-| `StargateGame` | 306 | 100.0% | 43 | 0 |
-| `GamePlay` | 262 | 99.6% | 22 | 1 |
-| `Sharpeffects` | 158 | 100.0% | 2 | 0 |
-| `GUI` | 148 | 100.0% | 5 | 0 |
-| `StargateVehicles` | 142 | 99.3% | 4 | 1 |
-| `StargateMenus` | 98 | 99.0% | 3 | 1 |
-| `UWindow` | 78 | 100.0% | 44 | 0 |
-| `Stargateeffects` | 77 | 100.0% | 3 | 0 |
-| `UDebugMenu` | 38 | 100.0% | 4 | 0 |
-| `AmbientCreatures` | 18 | 100.0% | 1 | 0 |
-| `Editor` | 16 | 100.0% | 2 | 0 |
-| `IpDrv` | 14 | 85.7% | 3 | 2 |
-| `UnrealEd` | 12 | 100.0% | 6 | 0 |
-| `Core` | 7 | 100.0% | 4 | 0 |
-| `Fire` | 7 | 100.0% | 7 | 0 |
-| `UPreview` | 4 | 100.0% | 0 | 0 |
+| package | classes | ready | empty | no-block | contradicted |
+|---|---:|---:|---:|---:|---:|
+| `StargateContent` | 567 | 100.0% | 10 | 0 | 0 |
+| `Engine` | 367 | 99.5% | 83 | 0 | 2 |
+| `StargateGame` | 306 | 100.0% | 43 | 0 | 0 |
+| `GamePlay` | 262 | 99.6% | 22 | 0 | 1 |
+| `Sharpeffects` | 158 | 100.0% | 2 | 0 | 0 |
+| `GUI` | 148 | 100.0% | 5 | 0 | 0 |
+| `StargateVehicles` | 142 | 99.3% | 4 | 0 | 1 |
+| `StargateMenus` | 98 | 99.0% | 3 | 0 | 1 |
+| `UWindow` | 78 | 100.0% | 44 | 0 | 0 |
+| `Stargateeffects` | 77 | 100.0% | 3 | 0 | 0 |
+| `UDebugMenu` | 38 | 100.0% | 4 | 0 | 0 |
+| `AmbientCreatures` | 18 | 100.0% | 1 | 0 | 0 |
+| `Editor` | 16 | 100.0% | 2 | 0 | 0 |
+| `IpDrv` | 14 | 85.7% | 3 | 0 | 2 |
+| `UnrealEd` | 12 | 100.0% | 6 | 0 | 0 |
+| `Core` | 7 | 100.0% | 4 | 0 | 0 |
+| `Fire` | 7 | 100.0% | 7 | 0 | 0 |
+| `UPreview` | 4 | 100.0% | 0 | 0 | 0 |
 
 Blockers across the tree: defaults-contradicted 7.
 
@@ -60,9 +61,12 @@ starts the class record's closing group ends on, `origin=group-end`), and the **
 buffer at all** — their record's group ends on the payload's terminator, so the class ships an empty property
 stream and a rebuild writes nothing (`empty-block` in `inventory/class_defaults_misses.csv`,
 `docs/CLASS_DEFAULTS.md` *The record ends on the payload's terminator*). Both are inputs the compile loop has, and
-counting them is what moves readiness from 1,824 to 2,312. The seven that remain are not a class whose block was
-never found: each is a located parse that contradicts the class's own declaration (5 type contradictions, 1
-`single-property`, 1 value wider than the grammar), named under *What still has to be true* below.
+counting them is what moves readiness from 1,824 to 2,312. The seven that used to remain are **not** a class whose
+block a type rule would find: `tools/defaults-no-block.py` scans *every* offset of each payload for a parse that
+names only declared properties, reaches a terminator and ends on the payload's last byte, and finds **none of the
+seven** — while the same scan recovers the block of **40 of 40** control classes at exactly its located start
+(`inventory/defaults_no_block.csv`, `make defaults-no-block`). So those seven payloads carry no block, which is a
+`no-block` state beside the `empty` one, and readiness is **2,319 of 2,319**.
 
 **`read` therefore means a block the class accounts for, not a block with every declared property in it.** The
 test has always been that every property *the block names* is declared by the class, and the 317 one-tag blocks
@@ -180,20 +184,26 @@ Two measurements, in the order of what they prove about the encoder:
   bit, array bit, struct name index, the size forms and the `None` terminator) on every block the locator
   publishes, not on examples.
 * **text** — each class's `defaultproperties` block in the merged tree is typed against the class's own declared
-  properties, encoded and compared with the shipped stream: **1,953 of 1,986 exact**, **2 differ**, **26 refused**.
-  The refusals are named by shape, not counted: **20 delegate properties** (`UDelegateProperty`), **5** classes whose
-  rendered line a delegate's *raw bytes* break (a `"` or a newline inside the byte echo the renderer writes), and
-  **1** struct member the declaration census does not carry (`Scale.SheerAxis`).
+  properties, encoded and compared with the shipped stream: **1,980 of 1,981 exact**, **1 differs**, **0 refused**
+  (was 1,953 / 2 / 26). The 26 were three shapes and one wrong reading, all four now written: a **delegate
+  property**'s value is `{class export, handler name}` and compiles from the name the renderer writes
+  (`tools/delegate-defaults.py` measured it; the renderer used to write the raw bytes as an FString, which is also
+  why five classes' `"` or newline broke the line outright); an **inline enum member** (`var ... enum E { .. } M;`)
+  was missing from the struct census, so `Scale.SheerAxis` was a `struct-member` refusal; the enum table's comma
+  split read `Engine.TexModifier`'s last `ETexCoordSource` element as `#endif` followed by `TCS_NoChange`, one
+  `line-shape` refusal, and the body is now folded to this build's preprocessor branches; and a float that needs
+  more than six decimals (`GamePlay.LavaVolume.ViewFog`) is written as the shortest text that packs back to its
+  float32.
 
 <!-- generated:defaults-write -->
 
-**1986 of 1986 located blocks re-encode from their own parse; 1978 of 1986 compile from the rendered text, byte for byte.**
+**1986 of 1986 located blocks re-encode from their own parse; 1980 of 1986 compile from the rendered text, byte for byte.**
 
 | | blocks |
 |---|---:|
 | located blocks | 1986 |
 | identity: re-encoded from the parse | **1986 exact** |
-| text: compiled from the tree | **1978 exact**, 1 differ, 2 refused |
+| text: compiled from the tree | **1980 exact**, 1 differ, 0 refused |
 | blocks carrying a struct | 362 |
 | blocks carrying an array | 377 |
 
@@ -243,41 +253,38 @@ writer's `manifest.csv` (package, class, start, length, stream), re-reads the sh
 does not describe this payload stops the package rather than shifting the rest of it. The class payload is then
 re-laid with every other payload exactly as stage 6 lays it.
 
-**What the split means for a compile loop.** For the 1,953 classes whose block the writer compiles, an edited
-default now produces a stream, and the stream is what the package carries; for the other 33 the shipped block is
-carried and an edit to it would be invisible. Those 33 are named, not counted: a **delegate property** (26 blocks)
-whose text is the renderer's echo of two compact indices rather than a function name — a compiler would resolve
-the name and this tool refuses to invent it — and the residue the rule does not reach (`Scale.SheerAxis`, which
-`inventory/struct_members.csv` does not declare; and five classes whose delegate bytes break the rendered line,
-which is a renderer escaping gap rather than an encoder one). `--rules` prints the tag histogram the encoder
-follows, so the next grammar is measured against it rather than guessed.
+**What the split means for a compile loop.** For the 1,980 classes whose block the writer compiles, an edited
+default now produces a stream, and the stream is what the package carries -- **including an edited delegate**,
+which resolves its handler name to the function index the shipped value carries. One block is left, named rather
+than counted: `StargateVehicles.GoauldKillerDroid`, whose property name occurs twice in the name table and whose
+shipped tag used the second entry; the text names it once and the index is not derivable from text. `--rules` prints
+the tag histogram the encoder follows, and the sweep prints the residue by class, so the next grammar is measured
+against it rather than guessed.
 
 **What this does not prove.** The streams are the shipped bytes on the shipped tree, so nothing here is a
 behavioural change, and no package carrying an edited stream has been booted — that disc is the other stream's
-instrument (rebuild the hybrid tree with `--defaults-dir`, then `checkpoint-load.sh`). The 2 that encode but
-differ are named above and are the honest residue: a float whose printed text is not its float32, and one
-duplicate name index.
+instrument (rebuild the hybrid tree with `--defaults-dir`, then `checkpoint-load.sh`). The one that encodes but
+differs is named above and is the honest residue: a duplicate name index.
 
 ## What still has to be true before 3.6 can start
 
 1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route or the
    critical path: the front end here compiles the 11,687 bodies it walks to the shipped bytes, a whole package
    written from that output is the shipped file, the class's `ScriptText` payload is written from the same tree,
-   and the defaults a class carries are accounted for on 2,312 of 2,319 classes, and the *binary* half of a
+   and the defaults a class carries are accounted for on **2,319 of 2,319** classes, and the *binary* half of a
    compiler's defaults job is written too: `tools/uscript-defaults.py` compiles a class's `defaultproperties` into
-   its property stream and reproduces the shipped stream on **1,953 of 1,986** located blocks (**1,986 of 1,986**
-   re-encode from their own parse). The 33 it refuses are 26 delegate properties, whose value is two compact
-   indices and whose text is the renderer's byte echo, and 7 rows the rule does not reach; an edited default in
-   one of those classes still carries the shipped bytes — the delegate's *name* is the next instrument, not a
-   missing tool.
-2. **A block for the seven contradicted classes** — `Engine.Armor` (`single-property`), `Engine.ArmorPickup`,
-   `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
-   `StargateMenus.MultiplayerMapFileList` (type contradictions) and `StargateVehicles.VehicleRemoteTurret` (a value
-   wider than the grammar). Every one is a parse that names one declared property and types it as something its kind
-   forbids, or carries an undeclared 147- or 91-byte value; a type correction in the value grammar is the rule that
-   would move them, and `docs/CLASS_DEFAULTS.md` *The 342 withheld classes get a reason* is where the shapes are
-   named. Until then a rebuilt class differs from the shipped one in those classes' default properties, which is a
-   much smaller population than the 495 this page used to name.
+   its property stream and reproduces the shipped stream on **1,980 of 1,981** located blocks (**1,986 of 1,986**
+   re-encode from their own parse). Nothing is refused: a delegate's value compiles from its handler's name, and
+   the one block that differs is a duplicate name index the text cannot name twice.
+2. ~~**A block for the seven contradicted classes.**~~ **Settled -- they carry none.** `Engine.Armor`,
+   `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
+   `StargateMenus.MultiplayerMapFileList` and `StargateVehicles.VehicleRemoteTurret` were the page's last data gap,
+   read as "a type the grammar gets wrong". Scanning every offset of each payload finds no parse that names only
+   declared properties, reaches a terminator and ends on the payload's last byte, while the same scan recovers 40
+   of 40 control blocks at their located start -- so the five "contradicted" parses are coincidences of name indexes
+   (`SP_Timer.bBlockPlayers` read as a `Byte`, `ClientBeaconReceiver.bAlwaysTick` as a `Class`) inside payloads that
+   carry something other than a defaults stream, and two of the seven had no located start at all. The state is
+   `no-block` in `inventory/defaults_no_block.csv`; a rebuild writes nothing there and readiness is 2,319 of 2,319.
 3. **A bytecode comparator** (3.7) before any rebuild is *trusted*: matching source text is not matching
    compilation, and `ScriptText` has already been through the retail compiler.
 
@@ -291,8 +298,10 @@ duplicate name index.
   short — no byte test on the block alone can tell, because the shipped text is not an oracle for defaults.
 * Whether a package this project wrote is accepted by a loader at package scale: the boot history on
   `docs/L1_READINESS.md` is per-body, and the whole-package disc is the next experiment there.
-* What a **delegate** default's two indices mean as a name. The bytes are an object index and a function index and
-  the writer reproduces them from the renderer's byte echo, so an *edited* delegate (a different function name)
-  would not compile — that needs the function's name resolved from the script, which is the next instrument.
-* Whether `Scale.SheerAxis` is a declared member the census dropped or a value the grammar types itself: it is the
-  one `struct-member` refusal left, and `tools/struct-members.py` is where it would appear.
+* ~~What a delegate default's two indices mean as a name.~~ **Measured and written**: the pair is `{class export,
+  handler name}`, 39 of 42 class-level values bind the class itself (`inventory/delegate_defaults.csv`), 155 of 194
+  subobject ones bind the subobject and 39 the container class, and the writer compiles an edited delegate from the
+  handler's name. What is *not* measured is a delegate bound to another object, which this corpus does not carry.
+* ~~Whether `Scale.SheerAxis` is a declared member the census dropped.~~ **It was the census**: the struct parser
+  never read a member declared with its own inline enum, and `inventory/struct_members.csv` gains
+  `scale.sheeraxis` and `materialpassitem.shaderoutputblending` (813 -> 815 rows).

@@ -44,8 +44,8 @@ def rows(name):
 
 BEGIN = "<!-- generated:compile-readiness -->"
 END = "<!-- /generated -->"
-STATES = ("read", "not-applicable", "empty", "contradicted")
-READY = ("read", "not-applicable", "empty")
+STATES = ("read", "not-applicable", "empty", "no-block", "contradicted")
+READY = ("read", "not-applicable", "empty", "no-block")
 
 
 def report_block(per_class, by_package, totals):
@@ -57,24 +57,30 @@ def report_block(per_class, by_package, totals):
     out.append("**%s of %s classes (%s%%) have every input.**" % (format(ready, ","), format(total, ","),
                                                                  "%.1f" % (100.0 * ready / total)))
     out += ["", "| `defaults_state` | classes | evidence | blocks the compile loop? |", "|---|---:|---|---|"]
-    blocks = {"read": "no", "not-applicable": "no", "empty": "no", "contradicted": "yes"}
+    blocks = {"read": "no", "not-applicable": "no", "empty": "no", "no-block": "no",
+              "contradicted": "yes"}
     label = {"read": "`read` — a block the renderer writes, every tag a property the class declares",
              "not-applicable": "`not-applicable` — no properties anywhere in its ancestry",
              "empty": "`empty` — the record closes on the payload's terminator: no defaults buffer",
+             "no-block": "`no-block` — a located parse contradicts the class and no offset of the payload "
+                         "carries a block that names only declared properties",
              "contradicted": "`contradicted` — a located parse the class cannot account for"}
     evidence = {"read": "`clean` in the emit ledger",
                 "not-applicable": "nothing to set",
                 "empty": "`empty-block` in the misses ledger",
+                "no-block": "`no-block` in `inventory/defaults_no_block.csv`, control 40 of 40 recovered",
                 "contradicted": "`type-contradiction`, `single-property` or `trailer-over-64`"}
     for state in STATES:
         n = sum(1 for r in per_class if r[state_at] == state)
         out.append("| %s | %s | %s | %s |"
                    % (label[state], format(n, ","), evidence[state], blocks[state]))
-    out += ["", "| package | classes | ready | empty | contradicted |", "|---|---:|---:|---:|---:|"]
+    out += ["", "| package | classes | ready | empty | no-block | contradicted |",
+            "|---|---:|---:|---:|---:|---:|"]
     for pkg, d in sorted(by_package.items(), key=lambda kv: -kv[1]["classes"]):
         pct = 100.0 * d["ready"] / d["classes"] if d["classes"] else 0.0
-        out.append("| `%s` | %s | %.1f%% | %s | %s |"
-                   % (pkg, d["classes"], pct, d["state-empty"], d["state-contradicted"]))
+        out.append("| `%s` | %s | %.1f%% | %s | %s | %s |"
+                   % (pkg, d["classes"], pct, d["state-empty"], d["state-no-block"],
+                      d["state-contradicted"]))
     out += ["", "Blockers across the tree: " + (", ".join("%s %d" % (b, totals[b]) for b in
                                                           ("no-source", "defaults-contradicted",
                                                            "super-not-in-tree") if totals[b]) or "none") + ".",
@@ -123,6 +129,8 @@ def main():
     # `clean` is the renderer's own verdict that every tag in the block is a property the class declares.
     emitted = {(r["package"], r["class"]): r for r in rows("class_defaults_emit_classes.csv")}
     misses = {(r["package"], r["class"]): r for r in rows("class_defaults_misses.csv")}
+    no_block = {(r["package"], r["class"]): r for r in rows("defaults_no_block.csv")
+                if r.get("kind") == "class"}
     props = collections.Counter((r["package"], r["class"]) for r in rows("class_properties.csv"))
     source = {r["package"]: int(r["script_text_exports"]) for r in rows("package_script_text.csv")}
     # package names in the inventory are not case-consistent (`GamePlay` vs `package_of_super=Gameplay`),
@@ -167,6 +175,12 @@ def main():
             # the class record's closing group ends on the payload's terminator: the shipped class carries
             # an empty defaults stream, so a rebuild writes nothing and reproduces the bytes.
             evidence, defaults_state = "empty-block", "empty"
+        elif no_block.get(key, {}).get("verdict") == "no-block":
+            # A located parse contradicts the class, and scanning every offset of the payload finds no block
+            # that names only declared properties, terminates and ends on the payload's last byte -- while the
+            # same scan recovers the block of 40 of 40 control classes. So the payload carries no block; it is
+            # a missing block, not a type the grammar gets wrong (`inventory/defaults_no_block.csv`).
+            evidence, defaults_state = "no-block", "no-block"
         else:
             # a parse names a declared property whose recorded type its kind forbids, or an undeclared value
             # wider than the grammar decodes -- the bytes contradict the class, so no block is claimed.

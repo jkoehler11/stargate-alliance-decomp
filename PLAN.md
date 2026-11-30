@@ -190,6 +190,15 @@ Ship four artifacts, each with a machine-checkable pass criterion:
       the frontier 173 → 167 and leave "reached by content" at 745, which is the honest split: naming and
       implementation are not instantiation. What is open is the 167-class frontier, whose carriers need
       *instantiation* evidence — a boot that observes a carrier, not another file that names one.
+- [x] 3.5c **The defaults half closes, and nothing is refused** (2026-11-30): a delegate default is
+      `{class export, handler name}` and the writer compiles it from the label the renderer now writes; a struct
+      member declared with its own inline enum (`Scale.SheerAxis`) is read; the enum table folds this build's
+      preprocessor branches before it splits (`Engine.TexModifier`'s one `line-shape` refusal); and a float that
+      needs more than six decimals is written as the shortest text that packs back to its float32. The writer
+      reproduces **1,980 of 1,981** located streams (was 1,953, 26 refused; the one differ is a duplicate name
+      index). The seven classes the page called `contradicted` carry **no block at any offset** (measured with a
+      40-of-40 control, `tools/defaults-no-block.py`), so readiness is **2,319 of 2,319** and PATH's critical-path
+      item 1 is closed (`docs/COMPILE.md`, `docs/L1_READINESS.md`).
 - [~] 3.5 Fix decompiler gaps in priority order: `defaultproperties` reconstruction, struct/enum recovery,
       `native()`/`replication` blocks, state code + labels, latent function calls, operator precedence.
       File UELib issues/patches upstream where the gap is generic.

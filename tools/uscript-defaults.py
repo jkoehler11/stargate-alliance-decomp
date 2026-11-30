@@ -54,7 +54,9 @@ SIZES = {0: 1, 1: 2, 2: 4, 3: 12, 4: 16}
 
 # The declared-property kind -> the tag type its value serialises as. A `Class<X>` property is written as an
 # **`Object`** tag in this build -- 1,431 of the 1,434 `Object` tags and only 3 `Class` tags ship -- so
-# `UClassProperty` maps to 5 and the text's `class'Package.Name'` resolves through the class's import.
+# `UClassProperty` maps to 5 and the text's `class'Package.Name'` resolves through the class's import. A
+# **`UDelegateProperty`** is type 7 with a value that is not a string: two compact indices, `{class, function}`
+# (`tools/delegate-defaults.py`), which `compile_text` writes by its own branch rather than through `enc_scalar`.
 KIND_TYPE = {
     "UByteProperty": 1, "UIntProperty": 2, "UBoolProperty": 3, "UFloatProperty": 4,
     "UObjectProperty": 5, "UNameProperty": 6, "UStrProperty": 13, "UClassProperty": 5,
@@ -701,6 +703,21 @@ def compile_text(ctx, view, lines, meta_of):
         nidx, _note = view.name(name)
         if nidx is None:
             raise Refused("no-such-name", name)
+        if kind == "UDelegateProperty":
+            # A delegate's default is `{object reference, function name}` -- two compact indices, not text
+            # (`tools/delegate-defaults.py`, U18). The object is the class itself, i.e. this export, and the
+            # name index is the bound function's; the width follows the indices, so a two-byte pair is
+            # `0x17` and a three-byte one `0x57`.
+            handler = (single.get(name) or "").strip()
+            fidx, note = view.name(handler)
+            if fidx is None:
+                raise Refused("delegate-name", handler)
+            if view.outer is None:
+                raise Refused("delegate-no-class", name)
+            blob = write_index(view.outer) + write_index(fidx)
+            out += encode_tag(nidx, 7, blob, len(blob))
+            notes["delegate"] += 1
+            continue
         values = indexed.get(name)
         if values and 0 not in values and name in single:
             # An element at index 0 is rendered without the parenthesis (`UDefaultProperty` does that), so the
@@ -883,6 +900,7 @@ def sweep(system_dir, tree=None, write_dir=None, edit=None, outdir=None, show=No
     rows = []
     tot = collections.Counter()
     reasons = collections.Counter()
+    residue = []
     manifest = []
     edit_cls = edit["class"].lower() if edit else None
     for fname in sorted(f for f in os.listdir(system_dir) if f.lower().endswith(".u")):
@@ -944,10 +962,12 @@ def sweep(system_dir, tree=None, write_dir=None, edit=None, outdir=None, show=No
             except Refused as exc:
                 row["text_refused"] += 1
                 reasons["text:" + exc.reason] += 1
+                residue.append((pname, cls, "refused " + exc.reason))
                 continue
             except (ValueError, struct.error, IndexError, KeyError) as exc:
                 row["text_refused"] += 1
                 reasons["text:%s" % type(exc).__name__] += 1
+                residue.append((pname, cls, "refused " + type(exc).__name__))
                 continue
             row["bytes_written"] += len(enc)
             if enc == shipped:
@@ -955,6 +975,7 @@ def sweep(system_dir, tree=None, write_dir=None, edit=None, outdir=None, show=No
             else:
                 row["text_differ"] += 1
                 reasons["text-differ"] += 1
+                residue.append((pname, cls, "differs"))
                 if show and show.lower() == cls.lower():
                     report_diff(shipped, enc, props)
             if write_dir and (enc == shipped or edit_cls):
@@ -1000,6 +1021,9 @@ def sweep(system_dir, tree=None, write_dir=None, edit=None, outdir=None, show=No
             print("wrote %d stream(s) to %s" % (tot["streams_written"], write_dir))
         if reasons:
             print("refusals and differences: %s" % dict(reasons.most_common(14)))
+            for where, cls, why in residue[:20]:
+                # Named, not counted: a residue of three blocks is only useful to the next run by its class.
+                print("  %s.%s: %s" % (where, cls, why))
     return rows, tot, reasons
 
 
@@ -1100,6 +1124,18 @@ def check(_args=None):
     enc, _n = compile_text(ctx, view, ["Foo(0)=None"], lambda n: ("UArrayProperty", "array<Material>"))
     if enc != encode_tag(4, 9, b"\x01\x00", 2) + write_index(0):
         problems.append("class-element array %r" % enc)
+    # A delegate is `{class export, function name}`, not text: U18's shape, encoded from a name.
+    view.outer = 3
+    enc, _n = compile_text(ctx, view, ["Mesh=Body"], lambda n: ("UDelegateProperty", "delegate<OnClick>"))
+    if enc != encode_tag(8, 7, write_index(3) + write_index(7), 2) + write_index(0):
+        problems.append("delegate %r" % enc)
+    try:
+        compile_text(ctx, view, ["Mesh=Nobody"], lambda n: ("UDelegateProperty", "delegate<OnClick>"))
+        problems.append("unknown delegate handler not refused")
+    except Refused as exc:
+        if exc.reason != "delegate-name":
+            problems.append("delegate refusal %r" % exc.reason)
+    view.outer = None
     block = (encode_tag(12, 4, struct.pack("<f", 1.0), 4)
              + encode_tag(13, 4, struct.pack("<f", 2.0), 4) + write_index(0))
     enc, _n = compile_text(ctx, view, ["Bar=(Min=1.0,Max=2.0)"],
