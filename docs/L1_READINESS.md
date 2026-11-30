@@ -924,3 +924,46 @@ because the sampler's own TOML had quietly lost to this desktop's config. What c
 different question, and this measurement only says both instruments agree about them. It also says nothing about the
 zero-filled-EEPROM idle in `docs/XEMU.md`: the record now carries the EEPROM md5 so that failure and a dead disc can be told
 apart after the fact, which the runs on this page could not do.
+
+## A whole package regenerated from emitted bodies is the shipped file (measured 2026-11-30)
+
+Every result above installs **one** body into a package that is otherwise copied, so "the emitter reproduces
+11,687 bodies" and "a package can be regenerated" were still separate claims. They are the same claim now:
+`tools/uscript-package.py` writes every `Function` payload from the emitter's own bytes, recomputes the header
+dword at `name_end + 12`, and re-lays the file with every payload's new length, and on the shipped source tree the
+**18 of 18** packages it writes are the shipped files, sha256 equal.
+
+| | count |
+|---|---|
+| packages regenerated | **18 of 18**, each byte-identical to the shipped file |
+| `Function` payloads in them | **12,472** |
+| written from the emitter's output | **11,687** |
+| carried (scriptless, operator and native-stub payloads the emitter does not model) | 785 |
+| payloads whose length changed | **0** — the no-op case; every size dword was still rewritten from its body |
+
+That is the same 11,687 the corpus walk models, so the join loses nothing: a payload the emitter handles is a
+payload this writer writes, and the ones it does not are named as carried rather than silently copied.
+
+**An edited class at a new length rebuilds inside its package.** `StargateMenus/MainMenu.uc`'s
+`"Build: "` → `"Build: X"` compiles `InitComponent` to **51 bytes** against the shipped 50; the package written
+from that emit has that payload 81 → 82, the file 285,884 → 285,885, **one** payload resized, the export table
+re-laid, and the other 333 `Function` payloads byte-identical. The per-body boots on this page carried a length
+change one at a time; this one changes a length inside a whole regenerated package, which is the shape a compile
+loop produces.
+
+**The class-text pair moves with the text (UNKNOWNS U46).** `--refresh-pairs` re-derives each `Function`'s
+`w1`/`w2` — a declaration's position inside the class's `ScriptText` — and the rule agrees with the shipped pair on
+**11,668 of 11,687** rows, the same 19 U46 records, measured here by a second tool. The 19 are left as shipped
+because their text does not change; when it does, the pair follows it: prepending seven characters and one newline
+to `PlayerController`'s text moved **486 of 487** pairs by exactly seven characters and one line, and the one
+exception is `DualServerMove`, whose shipped pair already sits 52 characters past its declaration (U46's residue).
+So the pair is a position, not a stored distance, and an edited class's text length change is a recomputation and
+not a search.
+
+**What it does not prove.** These are the shipped bytes, so nothing here is a behavioural change — the disc that
+would read an edited package is the other stream's instrument, and **the next experiment is a boot of a disc whose
+`System/` is the 18 regenerated packages** (identical, so a control) **with the edited `StargateMenus.u` swapped
+in** (one payload 82 bytes and a table relaid): if that title draws, a package this project produced byte for byte
+loads, which is the package-scale version of every per-body result above. It also says nothing about a class the
+emitter refuses (the corpus has none) or about regenerating a class's `ScriptText` from an edited tree — the writer
+moves text through `--shift`, because the extracted `.uc` tree is not the compiler's text buffer.

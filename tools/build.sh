@@ -1,15 +1,16 @@
 #!/bin/sh
 # The rebuild pipeline (PLAN 6.1): every stage in order, each one reporting PASS / FAIL / SKIP with a reason.
 #
-# The point of this script is not that it produces a playable build today — it cannot, because there is no `ucc`
-# in this project's toolbox (PLAN 3.6) and payload *generation* is a compiler's job. The point is that the five
-# stages around the compiler are either proven or explicitly missing, and that the missing ones say so instead of
-# being discovered late. Every stage prints the command that would run it.
+# Payload *generation* is `tools/uscript-emit.py`, which compiles every body it walks and proves the bytes equal
+# the shipped ones; `tools/uscript-package.py` writes a whole package from that output. The default run keeps
+# those two out because the emit is ~8 minutes over the corpus, so `--emit` is what turns stage 5 and 6 on — and
+# on shipped source the packages it writes are the shipped files, which is the check that makes the rest mean
+# something. Every stage prints the command that would run it.
 #
 #   tools/build.sh --dry-run                      # everything that needs no compiler
 #   SG1_DUMP=~/sg1/dump tools/build.sh            # + the dump-side stages (target `full`)
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid   # the packages a hybrid build carries, with a manifest
-#   SG1_DUMP=~/sg1/dump UCC=~/tools/ucc/ucc tools/build.sh    # + compile (not available: see docs/REBUILD.md)
+#   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit   # the same, from emitted payloads (stages 5-6)
 #
 # Two targets (PLAN 6.4): `hybrid` is our scripts + the original assets, `full` is our scripts + re-extracted
 # assets. What each can do *today* differs, and the script says which stages it ran rather than implying the rest.
@@ -26,9 +27,11 @@ fail=0
 dry=0
 
 target=full
+emit=0
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --dry-run) dry=1 ;;
+        --emit) emit=1 ;;
         --target)
             shift
             case "${1:-}" in
@@ -94,13 +97,23 @@ else
     skip merge-defaults "needs the dump"
 fi
 
-# 4. The target. A hybrid build carries the original assets and our scripts; the packages it hands the engine are
-#    the writer's own assembled output, which is what the manifest proves. It does *not* compile: there is no `ucc`
-#    (PLAN 3.6), so the script half is the merged source tree beside the packages, not packages made from it.
+# 4. The target. A hybrid build carries the original assets and our scripts. Without `--emit` the packages it
+#    hands the engine are the writer's own assembly of the shipped payloads (a copy, proven by the manifest);
+#    with `--emit` they are written from `tools/uscript-emit.py`'s output, and on shipped source the two are the
+#    same bytes -- which is the point of the stage rather than a way around it.
 if [ "$target" = hybrid ]; then
     system="${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System"
     mkdir -p "$out/workdir/System"
-    stage place-packages python3 tools/pkg-write.py "$system" --rebuild --write "$out/workdir/System"
+    if [ "$emit" = 1 ] && [ -d "$out/source-tree" ]; then
+        stage compile python3 tools/uscript-emit.py --tree "$out/source-tree" --dump "$system" \
+            -o "$out/emit" --residue-out "$out/emit/res"
+        stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" \
+            --write "$out/workdir/System" --csv "$out/package_emit.csv"
+    else
+        stage place-packages python3 tools/pkg-write.py "$system" --rebuild --write "$out/workdir/System"
+        skip compile "the shipped payloads are placed as they are; --emit writes every body from the emitter instead"
+        skip repack "needs emitted payloads (--emit)"
+    fi
     # The database this tree hands the engine is *written*, not copied: the cook's file is a record set about
     # the whole game and predates UPreview.u, so a copy describes a tree half of which the build does not place.
     # The records are the same function of header + name table the quick transform reproduces
@@ -123,36 +136,48 @@ if [ "$target" = hybrid ]; then
     else
         skip source-count "no source tree was written"
     fi
-    skip compile "not a hybrid stage: a hybrid build places the original payloads (PLAN 6.1's remaining half)"
-    skip repack "not a hybrid stage: nothing was generated to pack"
     # The tree this stage used to ask an HDD for is the *disc*: every boot mounts an XISO (`docs/XEMU.md`), the
     # engine reads its packages and its checkpoints from it, and `tools/xemu/iso-overlay.sh` builds one from this
-    # build's output with named files replaced. What the stage still cannot do is place a *compiled* payload, so it
-    # reports the harness rather than pretending the join is missing.
+    # build's output with named files replaced.
     skip boot "build the disc from this tree with tools/xemu/iso-overlay.sh OUT.iso PATH=FILE, then boot it with tools/xemu/checkpoint-load.sh (docs/systems/CHECKPOINTS.md)"
 else
-# 4. Compile. This is the stage the project cannot run yet, and the only one that needs a compiler.
-if [ -n "${UCC:-}" ] && [ -x "${UCC:-}" ]; then
+system="${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System"
+# 4. Compile. `tools/uscript-emit.py` is this project's front end -- no `ucc` reads a 130/4 package -- and it
+#    compiles the 11,687 bodies it walks to the shipped bytes. It is behind `--emit` because the walk is ~8 minutes.
+if [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
+    stage compile python3 tools/uscript-emit.py --tree "$out/source-tree" --dump "$system" \
+        -o "$out/emit" --residue-out "$out/emit/res"
+    # 5. Repack: every payload written from the emitter's output, the header's size dword recomputed, the tables
+    #    re-laid out. On shipped source the stage's own report must say 18 of 18 identical.
+    stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" \
+        --write "$out/workdir/System" --csv "$out/package_emit.csv"
+elif [ "$emit" = 1 ]; then
+    skip compile "--emit needs the dump and a source tree (stage 3)"
+    skip repack "needs stage 5"
+elif [ -n "${UCC:-}" ] && [ -x "${UCC:-}" ]; then
     if [ "$dry" = 1 ]; then
         skip compile "dry run: would invoke $UCC"
     else
-        stage compile sh -c '"'"${UCC}"'" make -n >/dev/null'
+        stage compile sh -c "${UCC} make -n >/dev/null"
     fi
+    skip repack "an external ucc produces packages this writer does not model yet"
 else
-    skip compile "no ucc matching package version 130 / licensee 4 (PLAN 3.6; docs/PATH.md calls this the critical path)"
+    skip compile "no ucc; this project's front end is tools/uscript-emit.py, and --emit runs it over the source tree"
+    skip repack "needs emitted payloads (--emit)"
 fi
-
-# 5. Repack and place. The writer can re-lay a package; it cannot invent a payload, so this is blocked on 4.
-skip repack "needs compiled payloads (PLAN 6.1's remaining half; the container itself is proven by writer-relay)"
 
 # 6. The package check. Both halves are measured: the transform (`0x00121cf0`: header dwords + the name table,
 #    reproduced for 168 of 168 shipped packages) and the writer, which assembles the database itself
-#    (tools/package-check-emit.py). This target has nothing repacked to record yet; the hybrid target runs both
-#    stages on the tree it places.
-skip package-check "needs a repacked tree (stage 5); read and write both exist -- package-check-quick.py, package-check-emit.py"
+#    (tools/package-check-emit.py). A tree this target repacked can be checked against the cook's records.
+if [ -d "$out/workdir/System" ] && [ -f "$system/Packages.md5" ]; then
+    stage package-check python3 tools/package-check-quick.py "$out/workdir/System" \
+        --records "$system/Packages.md5" -o "$out"
+else
+    skip package-check "needs a repacked tree and the cook's Packages.md5 to check it against"
+fi
 
-# 7. Boot. Needs a repacked HDD image, so it follows 4-6; the boot harness itself exists (tools/xemu/smoke.py).
-skip boot "needs a repacked asset tree first; the disc join is tools/xemu/iso-overlay.sh (docs/systems/CHECKPOINTS.md)"
+# 7. Boot. Needs a repacked asset tree, so it follows 5-6; the boot harness itself exists (tools/xemu/smoke.py).
+skip boot "needs a disc built from this tree first; the join is tools/xemu/iso-overlay.sh (docs/systems/CHECKPOINTS.md)"
 fi
 
 say ""
