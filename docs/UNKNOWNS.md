@@ -519,6 +519,14 @@ So the chain is: **both writes come from `GameProfile`** (profile start and cont
 **both loads come from `PlayerController` as a console command**, not as a call to the native — and the checkpoint
 filename is composed there, `c_<mission>_<checkpoint>.sgs`.
 
+**The write rule is measured, and it has one residue (2026-11-30).** `tools/checkpoint-defaults-join.py`
+(`make checkpoint-defaults`) joins every written tag to its class default: 17,223 of 18,967 differ from it, 1,744
+equal it, and 1,719 of those equal tags are object references written as `None` (`PhysicsVolume` on all 1,407
+actors). No bool, byte, name, number, string, struct or array tag writes its type's zero against a non-zero
+default, so the omission half of the rule holds exactly; the 25 tags that repeat a non-zero default are the whole
+counterexample set. What is still open is the *baseline*: the class default and the map's placed value both
+predict the nulls, and the `.unr`'s block for the same actor is the read that separates them.
+
 **What receives the loader's two events (2026-11-30).** `tools/savegame-events.py` (`make savegame-events`,
 `inventory/savegame_events.csv`) reads every declaration of `LoadSaveGameInfo` and `PostLoadSavedGame` out of the
 shipped `ScriptText` and resolves each class's parent: **2 declarations and 18 overrides**, every row an actor class.

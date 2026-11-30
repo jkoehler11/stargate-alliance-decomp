@@ -1520,11 +1520,87 @@ objects-with-tags, about fifteen per object. The rule that fits that shape is "w
 differs from the class default": a `false` bool, a zero float or a `None` reference *is* the default and needs
 no tag, which is exactly the order the kinds come in.
 
-That is a hypothesis with a stated test, not a measurement. The values are in the files and the defaults are
-in `inventory/class_defaults_per_class.csv`, so the next instrument is a value-versus-default join over the
-1,576 written pairs with a sample of unwritten ones as its control. It is also the discipline a rebuilt
-*reader* needs — start from the class default and apply only the tags the file carries — which is the opposite
-of the full-stream writer 6.4 first assumed.
+That was a hypothesis with a stated test; it is measured in *The delta, measured per tag* below, and the
+measurement corrects one clause of it. An "unwritten sample as control" cannot be a control: the file carries
+no value for a property it does not tag, so what is testable is the *other* direction — a written tag whose
+value equals its class default, which the rule forbids. The discipline a rebuilt *reader* needs stands: start
+from the class default and apply only the tags the file carries.
+
+## The delta, measured per tag (2026-11-30)
+
+The section above left the write rule as a hypothesis with a join for its test. `tools/checkpoint-defaults-join.py`
+(`make checkpoint-defaults`) makes that join: for each of the 18,967 property tags the nine files carry it walks
+the export's class chain to the nearest class whose own defaults block tags the same property, and compares the
+two values canonically — names as strings, an object reference as the class and object it names, a struct field
+by field — because the two sides sit in different packages and the same value has a different index in each. Where
+no ancestor tags the property the default is the **type's zero**, and that is a measurement rather than a gap: a
+serializer omits a zero tag, so absence *is* the value.
+
+The rule survives where it was falsifiable. No bool, byte, name, number, string, struct or array tag in any of
+the nine files carries its type's zero against a non-zero default, and the 25 tags that repeat a non-zero default
+(`AccelRate` nine, `MinPlayers` nine, `KParams` seven) are the whole counterexample population — 0.13% of the
+stream, not a pattern. But 1,744 tags (9.2%) equal their class default, and **1,719 of those are object
+references written as `None`**: `PhysicsVolume` on all 1,407 actors that carry it, then `HeadVolume` 83,
+`InitialRoster` 41, `Base` 29. That is not the rule failing; it is what the rule looks like when the value it
+must write is a reference the file cannot name — the target is a level object that the checkpoint does not
+export, so the tag is written with index 0 rather than dropped. A rebuilt *writer* therefore has to reproduce a
+null reference tag, which the "omit what equals the default" reading would lose.
+
+Two candidate baselines fit that residue and this artifact cannot separate them: the class default with an
+unnameable reference, or the **map's placed value** for the same actor (a checkpoint snapshots a level, so an
+actor's baseline may be where the editor left it, not where its class ships it). The join's own numbers do not
+decide between them — both predict the nulls — and the discriminator is the `.unr`'s block for the same actor,
+which is the next instrument rather than a reading of these bytes.
+
+The tag order is measured on the same parse, and it is a property of the class rather than of the instance:
+**36,993 of 37,009 pairs** of blocks that instantiate the same class and share two or more tags put those tags in
+the same relative order (16 pairs disagree), so the 1,460 blocks are not 1,460 orderings. Against a reference the
+ordering is *closer to* the class's defaults-block order than to its declaration list, and neither reproduces it:
+263 of the 431 blocks with two orderable tags are an increasing subsequence of the chain's defaults-block order,
+and 0 of those 431 (45 of all 1,460 on its own wider matched set) of the declaration order. Only 2,803 of the
+19,080 block tags are orderable this way, because a tag naming a property no block tags has the type's zero for a
+default and so has no position in either reference — which is also why this column cannot be pushed further
+without a second witness, and the maps' own blocks for the same class are it.
+
+<!-- generated:checkpoint-defaults-join -->
+
+**1,744 of the 18,967 property tags a checkpoint writes are the class's own default; 17,223 differ from it.**
+
+`tools/checkpoint-defaults-join.py` (`make checkpoint-defaults`) joins the two sides per tag: each written value is compared, canonically -- names as strings, object references as the class and object they name, structs field by field, because the two sides sit in different packages and the same value has a different index in each -- with the value its class would carry with no tag. That default is the nearest ancestor's defaults-block tag (`chain`), or the type's zero when no ancestor tags the property (`absent`: a serializer omits a zero, so absence *is* the zero). A class no block can be located for is `no_block`, not a zero.
+
+| default source | tags | equal to the default | differs | unknown |
+|---|---:|---:|---:|---:|
+| `chain` | 1,744 | 25 | 1,719 | 0 |
+| `absent` | 17,223 | 1,719 | 15,504 | 0 |
+| `no_block` | 0 | 0 | 0 | 0 |
+
+| kind | written | equal | differs | unknown | writes the type's zero |
+|---|---:|---:|---:|---:|---:|
+| `Array` | 264 | 0 | 264 | 0 | 0 |
+| `Bool` | 1,041 | 0 | 1,041 | 0 | 163 |
+| `Byte` | 168 | 0 | 168 | 0 | 32 |
+| `Float` | 2,060 | 9 | 2,051 | 0 | 45 |
+| `Int` | 542 | 9 | 533 | 0 | 20 |
+| `Name` | 1,508 | 0 | 1,508 | 0 | 0 |
+| `Object` | 7,179 | 1,726 | 5,453 | 0 | 1,719 |
+| `Str` | 316 | 0 | 316 | 0 | 0 |
+| `Struct` | 5,889 | 0 | 5,889 | 0 | 4 |
+
+The equal population is not a scatter of repeated defaults. **1,719 of the 1,744 equal tags are object references written as `None`**, and 18 are numbers that repeat a non-zero default (`AccelRate` 9, `MinPlayers` 9). The null references are dominated by `PhysicsVolume` 1,407, `HeadVolume` 83, `InitialRoster` 41, `Base` 29, `SavedTrigger` 20, `MoveTarget` 18.
+
+**The rule fails on 25 tags, not on the zero population it was named for.** A written tag that carries its type's zero is not a counterexample when the class default is non-zero -- and that is every one of the **1,983** zero-valued tags here: 1,719 of them are object references written as `None`, and the rest are a `false` bool, a `0` number or a zero struct against a non-zero default, which is the delta rule working. The true counterexamples are the 25 tags that repeat a non-zero default: `AccelRate` 9, `MinPlayers` 9, `KParams` 7.
+
+**The tag order is one order per class, and it is closer to the defaults block than to the declaration list but is neither.** Of the 37,009 pairs of blocks that instantiate the same class and share two or more tags, **36,993 (100.0%) put those tags in the same relative order** -- so a class has one serialisation order and the file's 1,460 blocks are not 1,460 orderings.
+
+Against the candidate references it is 263 of the 431 blocks with two orderable tags on the chain's defaults-block order and 0 (0.0%) on the chain's declaration order (45 of all 1,460 blocks score that way on its own, wider, matched set). Both columns score the same blocks against the same sequence: the writer walks the object's property list and the defaults block was serialised by that same walk, so the default's own order is the witness the declaration order -- which the section above had already tested and rejected in four variants -- cannot be. Only 2,803 of the 19,080 block tags are orderable this way, because a tag naming a property no block tags has the type's zero for a default and therefore no position in either reference; both matched counts are columns in `inventory/checkpoint_tag_order.csv`, and the maps' own blocks for the same class are the next reference to try.
+
+The blocks the join reads are the committed ones: 37 classes supply a `chain` default and every one carries the tag count `inventory/class_defaults_per_class.csv` records for it (37 agree), while the walk sees **19,080 tags**, the corpus total the independent parser reads.
+
+<!-- /generated:checkpoint-defaults-join -->
+
+**Next.** The writer's baseline is the one open question this measurement sharpens rather than settles: the
+map's block for the same actor decides between "class default" and "as placed", and it is a `.unr` read this
+repository already has a locator for. The tag order then needs the same witness to go past 263 of 431.
 
 ## Not measured
 
@@ -1534,5 +1610,8 @@ of the full-stream writer 6.4 first assumed.
 * Where the 1,112 residue objects are *created*. The loader constructs none of them — it rebuilds the level's
   actor array from objects the package reader made — so their spawn bodies sit in the classes that hold the
   references, not on the load path.
+* Which baseline the writer measures a value against. The delta join separates the class default from the type's
+  zero but not from the **map's placed value**; the `.unr`'s block for the same actor is the read that does, and
+  until it is made the null-reference population (`PhysicsVolume` on all 1,407 actors) has two readings.
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
   but the header the build compiled against, or a guest read of the class's property list, is what names it.
