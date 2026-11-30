@@ -35,7 +35,8 @@
 #                   each refusal site's own instruction answers which branch the route takes, and the typing has
 #                   to happen inside the step's wait because a step list is sequential
 #     SG1_SEND      the keys that brk= step types, `|`-separated `SECS:TEXT` (`~` Tab, `^` Return), e.g.
-#                   `2:~|4:spc|5:loadgame C_M02B_Secondsymbol.sgs|26:^`
+#                   `2:~|4:+|5:loadgame+C_M02B_Secondsymbol.sgs|26:^` (a space is `+`, and the TEXT may not
+#                   carry a space: the `brk-send=` value is one argv)
 set -u
 cd "$HOME/sg1/agent/sg1clone" || exit 2
 
@@ -58,6 +59,12 @@ rm -rf "$D"; mkdir -p "$D"
 pkill -x AppRun 2>/dev/null
 for p in $(pgrep -f 'drive[.]py'); do kill -9 "$p" 2>/dev/null; done
 sleep 3
+# A stuck emulator ignores the polite signal (its GLib teardown asserts), and a second instance on the same display owns the
+# window `drive.py` picks and the gdb port it attaches to: a boot beside one reads `0` differing pixels on every
+# shot and reports no arm firing, which looks like a frozen guest rather than the wrong guest. Escalate, then
+# refuse the run rather than measure an emulator this boot does not own.
+if [ "$(pgrep -xc AppRun)" -gt 0 ]; then pkill -9 -x AppRun 2>/dev/null; sleep 2; fi
+[ "$(pgrep -xc AppRun)" -eq 0 ] || { echo "an emulator survived pkill: $(pgrep -xa AppRun)" >&2; exit 3; }
 {
   echo "after: apprun=$(pgrep -xc AppRun) pads=$(grep -c 'SG1 virtual pad' /proc/bus/input/devices || true)"
   echo "iso $ISO md5 $(md5sum "$ISO" | cut -d' ' -f1)"
@@ -73,18 +80,20 @@ echo "hdd $HDD" >> "$D/clean.log"
 cp "$HOME/sg1/work/xemu/smoke1/eeprom.bin" "$D/eeprom.bin" || exit 2
 md5sum "$D/eeprom.bin" >> "$D/clean.log"
 
-args="--iso=$ISO --bios=$HOME/nfs/sg1-dump/bios --hdd=$D/hdd.qcow2 --out=$D"
+# Arguments are an **array**, not a string: `brk-send` carries the command it types, and that command has a space
+# in it (`5:loadgame C_...`), which an unquoted `$args` splits into a positional argument `drive.py` refuses.
+args=( "--iso=$ISO" "--bios=$HOME/nfs/sg1-dump/bios" "--hdd=$D/hdd.qcow2" "--out=$D" )
 # A boot whose xemu window is slow to map is a warm-cache problem, not a guest problem: `drive.py` looks for the
 # window once the first wait is over and refuses the run when it is not there yet, so the wait is a knob.
-args="$args --eeprom=$D/eeprom.bin --fuzz=10 --seconds=${SG1_SECONDS:-75} --crop=480x520+760+210 --pad-hold=0.35"
-[ -n "$WATCH$BRK" ] && args="$args --gdb=$GDB"
+args+=( "--eeprom=$D/eeprom.bin" --fuzz=10 "--seconds=${SG1_SECONDS:-75}" --crop=480x520+760+210 --pad-hold=0.35 )
+[ -n "$WATCH$BRK" ] && args+=( "--gdb=$GDB" )
 # A breakpoint set is armed by the brk= step itself; only its schedule belongs to the command line.
 if [ -n "$BRK" ]; then
-  args="$args --brk-kind=exec --brk-copies=1 --brk-wait=${SG1_BRK_WAIT:-90}"
+  args+=( --brk-kind=exec --brk-copies=1 "--brk-wait=${SG1_BRK_WAIT:-90}" )
   IFS='|' read -r -a sends <<< "$SEND"
   for spec in "${sends[@]}"; do
     [ -z "$spec" ] && continue
-    args="$args --brk-send=$spec"
+    args+=( "--brk-send=$spec" )
   done
 fi
 
@@ -172,7 +181,7 @@ export XAUTHORITY="$(ls /run/user/1000/xauth_* | head -1)"
   echo -e "disc	$ISO"
   [ -n "$WATCH" ] && echo -e "watch	$WATCH" || true
   for s in "${SGS[@]}"; do echo -e "sgs	$s"; done; } > "$D/runs.tsv"
-python3 -u tools/xemu/drive.py $args "${steps[@]}" > "$D/run.log" 2>&1 &
+python3 -u tools/xemu/drive.py "${args[@]}" "${steps[@]}" > "$D/run.log" 2>&1 &
 dpid=$!
 echo "drive pid $dpid" > "$D/arm.log"
 n=0

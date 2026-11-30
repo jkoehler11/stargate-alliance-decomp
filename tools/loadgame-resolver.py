@@ -85,6 +85,9 @@ ARMS = [
     (0x72B8E, "load-counter", "read", "ds:0x6c20f8"),
     (0x72BD9, "package-scan", "read", "[eax+0x28],edi"),
     (0x72C3E, "resolve-failed", "literal", 0x4E05D8),
+    # The refusal is a log only when the caller left `LOAD_NoWarn` 0x20 clear: `tools/loadgame-filetable.py` reads
+    # the wrapper that ORs 0x1088 in and inherits this bit, so the arm can be taken silently.
+    (0x72C83, "nowarn-gate", "read", "[ebp+0x10],0x20"),
     (0x72CEC, "package-not-found", "literal", 0x4E05B8),
     (0x72D39, "file-not-found", "literal", 0x4E059C),
     (0x72C19, "outer-name-copy", "call", 0x36D10),

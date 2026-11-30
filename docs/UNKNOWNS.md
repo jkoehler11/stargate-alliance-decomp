@@ -698,7 +698,7 @@ or separator-leading argument verbatim and asks the device getter only for a pat
 `0x1088`). **Answered 2026-11-30: the root-relative name is not a question the object system can fail on, because the root
 never reaches it.** `tools/loadgame-resolver.py` (`make loadgame-resolver`,
 `inventory/loadgame_resolver_blocks.csv`, `inventory/checkpoint_names.csv`) reads the resolver `0x00072b70` as 86
-basic blocks with a verified table of 30 arms: the name argument is copied into a 256-wide-character buffer
+basic blocks with a verified table of 31 arms: the name argument is copied into a 256-wide-character buffer
 (`FUN_00036c60`, bound `0x100`), `_wcsstr` skips `\`, `/` and `:` until only the last path segment is left, and
 then `.` truncates the extension. `\Profiles\<profile>\C_M02B_Secondsymbol.sgs` and the bare file name derive
 the **same** package name, for all nine shipped files, so a load's root-relative prefix is shaped away before the
@@ -706,6 +706,19 @@ package lookup and no reader ever sees it. The read call the earlier note nomina
 this build (0 call sites, 0 dword references); what the loader's one call enters is this resolver, and the 2026-11-30
 trace puts the guest inside it or after it, not inside a file read. Depth:
 `docs/systems/CHECKPOINTS.md`, *What the build's own path strings name*; `tools/path-literals.py --check` is dump-free.
+
+**Answered 2026-11-30: the lookup behind the shaped name is a `System\` file search, and it cannot reach a
+checkpoint.** `tools/loadgame-filetable.py` (`make loadgame-filetable`, `inventory/loadgame_filetable_blocks.csv`,
+`inventory/loadgame_file_search.csv`) reads the body both refusals call (`FUN_0005a020`: 722 instructions, 113
+blocks, 30 verified arms) and the wrapper in front of the resolver (`0x00073660`): the wrapper ORs `0x1088`
+(`NoFail`/`NoRedirects`/`NoStub`) into the caller's load flags and inherits the rest, and `PackageNotFound` is
+logged only when the caller's `0x20` (`LOAD_NoWarn`) is clear (`0x72c83`) -- so that arm can be taken silently and a
+boot has to arm `0x72cec` rather than wait for the line. The file body frames the name against `.dll`, a
+`%08X%08X%08X%08X` key and `-`/`_` variants, searches `System\<name>*` (one pass: the second needs a prefix at
+`0x5fdef0` that is in no section of the image), and answers 1/0 from three returns without opening anything.
+Against the disc, 18 of 18 package names answer their own `System\<name>.u` and 0 of 9 checkpoint names answer
+anything: the nine live in `System/Profiles/<profile>/`, two directories below the root that search enumerates.
+Depth: `docs/systems/CHECKPOINTS.md`, *What the object load asks the file table for*.
 
 **Sharper again 2026-11-14: 157 virtual calls reach that object and 120 of them land on a body that answers a constant.**
 `tools/fmgr-dispatch.py` resolves every `call [reg+disp]` whose receiver is `ds:0x5bf514`: 17 of the 25 slots are
