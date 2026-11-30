@@ -64,6 +64,35 @@ plausible shadow-parameter setter.
 3. `SGOrder` remains the interesting target for 4.9 precisely because 40% of it is native: its script half
    cannot run without the missing C++, so it is where a rebuild fails first.
 
+## The stock engine binaries for a body diff (on disk, not committed)
+
+The 4.8x native-body question needs a stock engine binary. Three are now available on the desktop; none is in
+this repository, and none is a Stargate build:
+
+| binary | source | format | bytes | SHA-256 |
+|---|---|---|---:|---|
+| `ucc-bin` | UT2004 3369 Linux patch | ELF32 i386 executable | 14,395,284 | `7150e05dd32cdbdbc4a6d7564f198dca283e583dd9eab2e5010982279ea47381` |
+| `Engine.so` | UT2004 3374 Linux patch (OldUnreal) | ELF64 x86-64 shared object | 10,070,616 | `d06a3f59f8557beae871a3627a192d208eaefb011e577720254da83704b6c000` |
+| `Core.so` | UT2004 3374 Linux patch (OldUnreal) | ELF64 x86-64 shared object | 1,550,208 | `198f1f34762ee6a1860c12ce66538ea50dd88ae1df1e757010fd056b6515763f` |
+| `Engine.dll` | UE2 Runtime 2226 | 32-bit Windows PE | 4,647,592 | `a89b7c00697808861c9c86b003014d4c7f4a732ecf476440b4c187c880a710b6` |
+| `Core.dll` | UE2 Runtime 2226 | 32-bit Windows PE | 879,272 | `5bff274734cae994353a8c60f4bfe1087dbdd9aa3883c7b2a7eff6ea2f51dc7e` |
+
+The **UT2004 3369 Linux patch** is the useful architecture match: `ucc-bin` is ELF32 Intel 80386, like the
+Xbox XBE. The patch archive is `ut2004-lnxpatch3369-2.tar.bz2`, 22,465,217 bytes, SHA-256
+`438b9b13a367d46f23cce12b065382a55afa2fc68add1f1dd3db03b015f60bb3`; it was downloaded from Unreal Archive
+(`unreal-archive-files-eu.s3.de.io.cloud.ovh.net`, managed `Unreal Tournament 2004/patches-updates/patches/`).
+`Build.ini` in the patch reads `Label=UT2004_Build_[2005-11-23_16.22]`. The `ucc-bin`/`Engine.u`/`Core.u` files
+were copied to `$WORK/ut2004/stock3369/System/`; the 3374 `Engine.so` is already in `$WORK/ut2004/patch/System/`;
+the UE2 Runtime 2226 DLLs are under `$HOME/sg1/tools/ue2rt/x/System/`.
+
+`ucc-bin` ships a `.dynsym` of 172 entries (libc imports, no Unreal native names), so a body diff still needs
+Ghidra/signature matching against the fork's XBE addresses; this page records the source of truth, not a body
+diff. The 3374 `.so` is x86-64 and the 2226 DLL is 32-bit, so architecture alone does not make either an exact
+match; `ucc-bin` is the first candidate.
+
+The first body probe — `Actor.PlayAnim` — is in `docs/systems/NATIVE_BODY.md`: it matches the stock
+`AActor::PlayAnim` and finds no fork-specific branch.
+
 ## Not measured
 
 The mapping from slot number to script function name. Slot order follows the function's declaration order in

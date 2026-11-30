@@ -20791,8 +20791,9 @@ reconstruction — reproduce the 2005 behavior, not the port's fix.
       `docs/COMPILER_UT2004.md` holds the run. The 130 gate is still not solved.
 - [x] 4.8x **stock declaration diff**: the 685-row diff, the 298-row stock-lineage table, the 1,513 no-twin classes
       and the 50 relocated names (11 copies / 39 forks) are in `docs/systems/FORK_SURFACE.md`; drift is bucketed.
-- [ ] 4.8x **native body**: the declaration surface is done; a body-level diff against stock needs a stock engine
-      binary. None is in the repo; do not infer body changes from declarations. Blocked on an external binary.
+- [~] 4.8x **native body**: the stock engine binaries are on disk; one body (`Actor.PlayAnim`) is matched to
+      the stock source (stock, no fork change); the other ~16,900 functions are unmapped. Do not infer body
+      changes from declarations.
 - [x] 2.5x **tuning inventory**: the 137 files, 331/337 section resolution, the loader's own-file rule and the 670
       tuning values are measured in `inventory/tweak_*.csv` and `docs/systems/TUNING.md`; the parent-file inheritance
       is port behavior, not an image mechanism.
@@ -21607,6 +21608,44 @@ Files: `tools/defaults-refs.py`, `tools/class-reach.py`, `inventory/defaults_ref
 `inventory/class_reach.csv`, `Makefile`, `docs/CUT_CONTENT.md`, `docs/CLASS_DEFAULTS.md`, `docs/STATUS.md`,
 `README.md`, `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`, `PLAN.md`. No game data, no package, no
 generated package artifact.
+
+### Execution notes (2026-11-29, the 4.8x native body: the stock engine binaries are on disk)
+
+**What was acquired.** The UT2004 **3369 Linux patch** (`ut2004-lnxpatch3369-2.tar.bz2`, 22,465,217 B, SHA-256
+`438b9b13a367d46f23cce12b065382a55afa2fc68add1f1dd3db03b015f60bb3`) was downloaded from Unreal Archive and
+unpacked under `$WORK`-adjacent scratch. Its `System/ucc-bin` is the useful one: **ELF32 Intel 80386**,
+14,395,284 B, SHA-256 `7150e05dd32cdbdbc4a6d7564f198dca283e583dd9eab2e5010982279ea47381`, matching the Xbox
+XBE's 32-bit x86. `Engine.u`/`Core.u` and `Build.ini` (`Label=UT2004_Build_[2005-11-23_16.22]`) were copied to
+`$WORK/ut2004/stock3369/System/`; the 3374 `Engine.so`/`Core.so` (ELF64) and the UE2 Runtime 2226
+`Engine.dll`/`Core.dll` (32-bit PE) are already on the desktop. Hashes are in `docs/systems/UCPP_NATIVES.md`.
+
+**What it settles.** The stock binary exists and is architecture-matched; the 4.8x native-body task is no longer
+blocked on acquisition. It is **not** a body diff: `ucc-bin` has only a 172-entry `.dynsym` (libc imports, no
+Unreal native names), so the next step is Ghidra/signature matching against the fork's XBE addresses.
+
+**What it does not claim.** No native function body has been matched, reconstructed or compared. No game data,
+dump or package is committed; the binaries live under `$WORK` only.
+
+Files: `docs/systems/UCPP_NATIVES.md`, `PLAN.md`. No artifact changes.
+
+### Execution notes (2026-11-29, the first native body: `Actor.PlayAnim` is stock)
+
+**What was read.** `tools/gnatives-body.py --slot 259` gives the 230-byte `execPlayAnim` executor at
+`0x0020cc10`; it parses the five arguments through four `GNatives` calls and ends in a virtual call through
+`[edx+0x1b0]`. `inventory/xbe_class_table_slots.csv` slot 108 resolves that target to `0x002111b0`
+(`symbols/xbox_functions.csv`: 90 bytes). The body at `0x002111b0` was read with
+`tools/gnatives-body.py --va`.
+
+**What it matches.** The 90 bytes are the stock `AActor::PlayAnim` in `Engine/Src/UnScript.cpp:748`: `Mesh` is
+`[esi+0xc0]`, the `!bHidden` test is `[esi+0x78]&2`, `Mesh->MeshGetInstance` is `[vtable+0xa0]`, `MeshInstance`
+lands in `[esi+0xe4]` and its `PlayAnim` is the tail call `[vtable+0xbc]`. No fork-specific branch or call
+appears. This is a **negative** result for the fork surface, but the first native body matched end to end.
+
+**What it does not claim.** One native body, not a native-body diff. The stock match is against the UT2004 source
+tree under `$WORK`, not the acquired `ucc-bin` binary, and not a byte-for-byte equality. The other ~16,900
+functions remain unmapped.
+
+Files: `docs/systems/NATIVE_BODY.md`, `docs/systems/UCPP_NATIVES.md`, `PLAN.md`. No game data, no artifact changes.
 
 ### Execution notes (2026-11-29, the config channel: 65 class values, 30 invisible classes, and the body that spawns them)
 
