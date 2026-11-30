@@ -125,7 +125,11 @@ if [ "$target" = hybrid ]; then
     fi
     skip compile "not a hybrid stage: a hybrid build places the original payloads (PLAN 6.1's remaining half)"
     skip repack "not a hybrid stage: nothing was generated to pack"
-    skip boot "needs an HDD image built from these packages (tools/xemu/smoke.py exists: docs/XEMU.md)"
+    # The tree this stage used to ask an HDD for is the *disc*: every boot mounts an XISO (`docs/XEMU.md`), the
+    # engine reads its packages and its checkpoints from it, and `tools/xemu/iso-overlay.sh` builds one from this
+    # build's output with named files replaced. What the stage still cannot do is place a *compiled* payload, so it
+    # reports the harness rather than pretending the join is missing.
+    skip boot "build the disc from this tree with tools/xemu/iso-overlay.sh OUT.iso PATH=FILE, then boot it with tools/xemu/checkpoint-load.sh (docs/systems/CHECKPOINTS.md)"
 else
 # 4. Compile. This is the stage the project cannot run yet, and the only one that needs a compiler.
 if [ -n "${UCC:-}" ] && [ -x "${UCC:-}" ]; then
@@ -148,7 +152,7 @@ skip repack "needs compiled payloads (PLAN 6.1's remaining half; the container i
 skip package-check "needs a repacked tree (stage 5); read and write both exist -- package-check-quick.py, package-check-emit.py"
 
 # 7. Boot. Needs a repacked HDD image, so it follows 4-6; the boot harness itself exists (tools/xemu/smoke.py).
-skip boot "needs a repacked image (tools/xemu/smoke.py exists and boots the retail image: docs/XEMU.md)"
+skip boot "needs a repacked asset tree first; the disc join is tools/xemu/iso-overlay.sh (docs/systems/CHECKPOINTS.md)"
 fi
 
 say ""

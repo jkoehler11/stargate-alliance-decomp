@@ -21969,8 +21969,40 @@ the `+0x548` dword's name, and where the 1,112 residue objects are constructed.
   baseline are all measured; the `+0x10` slot is named by the class-table census.
 - [~] 6.4 **a rebuilt checkpoint a load accepts** -- the format side is complete (selection rule, baseline, order,
   name-and-class contract, and the zero-reference rule); what is left is a rebuilt checkpoint loaded by the engine.
+  The subject and the disc are made (`make checkpoint-set`, `tools/xemu/iso-overlay.sh`) and the harness takes both
+  (`checkpoint-load.sh SG1_ISO=... SG1_WATCH=...`); the boot is the reading still outstanding.
 
 Files: `tools/checkpoint-map-baseline.py`, `inventory/checkpoint_map_blocks.csv`,
 `inventory/checkpoint_map_tags.csv`, `inventory/checkpoint_map_census.csv`, `inventory/map_defaults_corpus.csv`,
 `inventory/map_defaults_properties.csv`, `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`, `docs/ARTIFACTS.md`,
 `inventory/artifact_hashes.csv`, `PLAN.md`. No game data, no decompiled output.
+
+### Execution notes (2026-11-30, the acceptance subject is one tag, and the disc is the tree the rebuild must reach)
+
+6.4's open half needed two things the harness did not have: a checkpoint only the writer could have produced, and a
+disc that carries it. Both are tools now, and the boot that reads them is the item this run did not finish.
+
+- **`tools/checkpoint-set.py`** (`make checkpoint-set`) writes the minimal non-shipped checkpoint: one tag's value,
+  located by the class's declared `(property, size)` schema, patched in place and reassembled through
+  `pkg-write.rebuild`. Its proof is containment, not equality: the length must not change, every differing byte must
+  lie inside the value's span, and the file must read back with the new value and every neighbour unchanged.
+  Measured on `C_M02B_Secondsymbol.sgs`: `InitialHealth` 650 -> 233,811,181 differs in 4 bytes; `PlayerName`
+  `DefaultProfile` -> `ZZRULE17` differs in 15 of its 16-byte region (the shorter string's zero padding meets the old
+  text's NUL), file 39,247 bytes both times, 0 gaps.
+- **`tools/xemu/iso-overlay.sh`** builds a bootable disc from the dump with named files replaced, recording size and
+  SHA-256 on both sides. Measured: 2,258,370,560-byte image with the rewritten `PlayerName` in
+  `System/Profiles/DefaultProfile/C_M02B_Secondsymbol.sgs`; `tools/build.sh`'s `boot` stage now names it instead of
+  asking for an HDD the game never boots from.
+- **The harness takes a disc and a needle.** `checkpoint-load.sh` gained `SG1_ISO`, `SG1_WATCH` and `SG1_GDB`, and a
+  `watch=` step before the first submit and after each load; `checkpoint-load.py` reads those into
+  `inventory/checkpoint_loads.csv` (`watch` rows with copies, FString fields and the owning class, plus a `disc`
+  row), and its `--check-doc` block renders them.
+- **Not in this PR: the acceptance boot.** A run was launched on the overlaid disc and had reached the title window
+  when the tick's budget ran out; nothing was observed through a load, so the page says so in *Not measured* rather
+  than in its findings. The next run repeats that single command:
+  `SG1_ISO=$WORK/accept/sg1-accept.iso SG1_WATCH=ZZRULE17 tools/xemu/checkpoint-load.sh OUTDIR 12 C_M02B_Secondsymbol.sgs`
+  (the disc is rebuilt by `iso-overlay.sh` from `make checkpoint-set`'s output).
+
+Files: `tools/checkpoint-set.py`, `tools/xemu/iso-overlay.sh`, `tools/xemu/checkpoint-load.sh`,
+`tools/xemu/checkpoint-load.py`, `tools/build.sh`, `Makefile`, `docs/systems/CHECKPOINTS.md`, `PLAN.md`. No game
+data, no decompiled output.
