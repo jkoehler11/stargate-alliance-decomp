@@ -2836,6 +2836,14 @@ report cites file-level evidence for each claim.
       compile from text with **2 differ** and **26 refused** (20 delegate properties, 5 lines a delegate's raw
       bytes break, 1 undeclared member; `--write-dir` takes a stream per class). What is left of 6.1 is the
       seven `contradicted` classes above and the delegate default's *function name* (`docs/UNKNOWNS.md` U50).
+      **6.1 now runs an edited class through the pipeline (2026-11-30):** `tools/build.sh --emit --edit
+      PACKAGE/CLASS=FILE` puts the edit in the pre-merge tree and names that package as an expected diff at
+      `package-check` and the manifest, so a compile loop's input is a build rather than a failed gate -- one word
+      in `MainMenu.uc` builds **17 identical + 1 expected edit**, two payloads resized, deterministic across two
+      runs (`inventory/compile_readiness.csv` reads **2,319 of 2,319** ready again after the no-block ledger was
+      restored; `docs/COMPILE.md`). What is left of 6.1 is an edit that changes the **export set** -- adding or
+      removing a declaration changes the export table and the pair rule refuses a candidate list that changes
+      shape -- and the boot of a disc built from a regenerated `System/` (the runtime stream's instrument).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the
@@ -22389,6 +22397,45 @@ exact), `Engine.Brush`'s `Scale.SheerAxis` (an inline `enum` body `tools/struct-
 Files: `tools/uscript-defaults.py`, `tools/defaults-emit.py`, `inventory/defaults_write.csv`, `docs/COMPILE.md`,
 `docs/CLASS_DEFAULTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`, `inventory/artifact_hashes.csv`.
 No game data, no decompiled output.
+
+
+### Execution notes (2026-11-30, an edited class is a build: 17 identical and the one named difference)
+
+The compile stage's writer has regenerated a whole package since the previous bundles, but the *pipeline* could
+only build the shipped tree: any difference failed at the manifest, so the first thing a compile loop does — edit
+a class — was the one input it could not take. This run makes an edit a first-class input and restores the
+readiness ledger #1099's merge dropped. Static only (no xemu, no ISO: the other stream owns the runtime).
+
+- **`tools/build.sh --edit PACKAGE/CLASS=FILE`** replaces one class's `.uc` in the pre-merge tree; stage 4's copy
+  carries it into the compiler's tree and `--text-dir` writes its `ScriptText` from the same text. Every package
+  named this way is an expected diff: `--expect-diff` is a new flag on `tools/package-check-quick.py` and
+  `tools/build-manifest.py`, which keep failing for any *unnamed* difference. Stage 6's own failure is a refusal,
+  never identity — the script's header said otherwise; corrected.
+- **Measured run.** `--target hybrid --emit --edit StargateMenus/MainMenu=MainMenu.uc` (`"Build: "` →
+  `"Build: X"`): every stage PASS. compile 11,687 of 11,687 with **one** residue row (`MainMenu.InitComponent`, the
+  edit); repack **18 packages, 2 payloads resized** (function 81 → 82, text 2,094 → 2,095), `StargateMenus.u`
+  285,884 → 285,886, **17 identical**, 0 refused; write-check-data 18 records read back 18 of 18; package-check
+  **16 of 17** reproduce with `StargateMenus.u` the named edit; manifest **17 identical, 1 expected edit**.
+- **Deterministic under the edit.** A second, independent run of the same edited tree produces the same 18 files,
+  including the edited package (`be637e55c4d3fda3…` both runs). On the shipped tree that was trivial; here the
+  text, body, size dwords and tables of the edited package are all generated.
+- **The readiness ledger is restored (2,319 of 2,319).** #1099's `-X ours` resolution reverted
+  `inventory/defaults_no_block.csv` to its pre-#1098 state while keeping `tools/defaults-no-block.py` as 9c9dbbb
+  left it, so the join fell back to `contradicted` for the seven classes that carry no defaults stream, while the
+  doc prose still said 2,319. Re-running the scan on the dump gives 9c9dbbb's verdict again (7 contradicted, 7
+  with no clean block at any offset, control 40 of 40 recovered); restoring the rows moves readiness from 2,312 to
+  **2,319 of 2,319**, blockers none.
+- **Docs corrected in place:** `docs/COMPILE.md` (the new section, the edited-case figures, and the repack gate),
+  `docs/REBUILD.md` (stage 6's row, the `--edit` invocation, the hybrid manifest gate), `docs/L1_READINESS.md`
+  (the "still only `l1-change.py`" bullet, which the whole-package writer had already outgrown), PLAN 6.1.
+- **Not in this PR:** an edit that changes the export set (a declaration added or removed) — that needs the export
+  table rebuilt and the pair rule settled for a changed candidate list — and the boot of a disc built from the
+  regenerated `System/`, which is the runtime stream's instrument.
+
+Files: `tools/build.sh`, `tools/package-check-quick.py`, `tools/build-manifest.py`,
+`inventory/defaults_no_block.csv`, `inventory/compile_readiness.csv`, `inventory/compile_readiness_by_package.csv`,
+`docs/COMPILE.md`, `docs/REBUILD.md`, `docs/L1_READINESS.md`, `PLAN.md`, and the artifact index/hashes pair.
+
 
 
 ### Execution notes (2026-11-30, the load's name is shaped before it is resolved, and the writer's serializer is seven)

@@ -146,6 +146,9 @@ def main():
                     help="check-data file to compare against (default: ROOT/System/Packages.md5); "
                          "point it at the source dump to check a build tree")
     ap.add_argument("--walk", metavar="PKG", help="print the per-name record bytes for one package")
+    ap.add_argument("--expect-diff", action="append", default=[], metavar="PKG",
+                    help="a package whose record is expected to differ (a compile-loop edit); reported, "
+                         "not failed")
     ap.add_argument("--check", action="store_true", help="synthetic self-test on built bytes, no dump")
     args = ap.parse_args()
 
@@ -216,11 +219,18 @@ def main():
               "(every copy reproduces the same digest: %d)" % (shared, shared_all))
     if errors:
         print("  files refused as unreadable name tables: %d" % errors)
+    expect = {os.path.splitext(os.path.basename(n))[0].lower() for n in args.expect_diff}
+    missed = [r for r in rows if r["file"] and r["match"] == "0"]
+    unexpected = [r for r in missed
+                  if os.path.splitext(os.path.basename(r["file"]))[0].lower() not in expect]
     if reproduced == paired:
         print("  -> every package present reproduces its record: the check covers the header and"
               " the name table, so a rebuild that keeps both keeps its record")
+    elif unexpected:
+        print("  -> %d package(s) here no longer match their record" % len(unexpected))
     else:
-        print("  -> %d package(s) here no longer match their record" % (paired - reproduced))
+        print("  -> %d edited package(s) no longer reproduce their record, as expected: %s"
+              % (len(missed), ", ".join(sorted({r["file"] for r in missed}))))
     if args.out:
         os.makedirs(args.out, exist_ok=True)
         path = os.path.join(args.out, "package_check_quick.csv")
@@ -231,7 +241,9 @@ def main():
             w.writeheader()
             w.writerows(rows)
         print("wrote %s (%d rows)" % (path, len(rows)))
-    return 0 if reproduced == paired else 1
+    if reproduced == paired:
+        return 0
+    return 1 if unexpected else 0
 
 
 def quick_digest(data):

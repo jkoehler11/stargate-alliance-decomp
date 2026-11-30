@@ -18,38 +18,38 @@ Per class, four things a compiler would need:
 
 <!-- generated:compile-readiness -->
 
-**2,312 of 2,319 classes (99.7%) have every input.**
+**2,319 of 2,319 classes (100.0%) have every input.**
 
 | `defaults_state` | classes | evidence | blocks the compile loop? |
 |---|---:|---|---|
 | `read` — a block the renderer writes, every tag a property the class declares | 1,197 | `clean` in the emit ledger | no |
 | `not-applicable` — no properties anywhere in its ancestry | 869 | nothing to set | no |
 | `empty` — the record closes on the payload's terminator: no defaults buffer | 246 | `empty-block` in the misses ledger | no |
-| `no-block` — a located parse contradicts the class and no offset of the payload carries a block that names only declared properties | 0 | `no-block` in `inventory/defaults_no_block.csv`, control 40 of 40 recovered | no |
-| `contradicted` — a located parse the class cannot account for | 7 | `type-contradiction`, `single-property` or `trailer-over-64` | yes |
+| `no-block` — a located parse contradicts the class and no offset of the payload carries a block that names only declared properties | 7 | `no-block` in `inventory/defaults_no_block.csv`, control 40 of 40 recovered | no |
+| `contradicted` — a located parse the class cannot account for | 0 | `type-contradiction`, `single-property` or `trailer-over-64` | yes |
 
 | package | classes | ready | empty | no-block | contradicted |
 |---|---:|---:|---:|---:|---:|
 | `StargateContent` | 567 | 100.0% | 10 | 0 | 0 |
-| `Engine` | 367 | 99.5% | 83 | 0 | 2 |
+| `Engine` | 367 | 100.0% | 83 | 2 | 0 |
 | `StargateGame` | 306 | 100.0% | 43 | 0 | 0 |
-| `GamePlay` | 262 | 99.6% | 22 | 0 | 1 |
+| `GamePlay` | 262 | 100.0% | 22 | 1 | 0 |
 | `Sharpeffects` | 158 | 100.0% | 2 | 0 | 0 |
 | `GUI` | 148 | 100.0% | 5 | 0 | 0 |
-| `StargateVehicles` | 142 | 99.3% | 4 | 0 | 1 |
-| `StargateMenus` | 98 | 99.0% | 3 | 0 | 1 |
+| `StargateVehicles` | 142 | 100.0% | 4 | 1 | 0 |
+| `StargateMenus` | 98 | 100.0% | 3 | 1 | 0 |
 | `UWindow` | 78 | 100.0% | 44 | 0 | 0 |
 | `Stargateeffects` | 77 | 100.0% | 3 | 0 | 0 |
 | `UDebugMenu` | 38 | 100.0% | 4 | 0 | 0 |
 | `AmbientCreatures` | 18 | 100.0% | 1 | 0 | 0 |
 | `Editor` | 16 | 100.0% | 2 | 0 | 0 |
-| `IpDrv` | 14 | 85.7% | 3 | 0 | 2 |
+| `IpDrv` | 14 | 100.0% | 3 | 2 | 0 |
 | `UnrealEd` | 12 | 100.0% | 6 | 0 | 0 |
 | `Core` | 7 | 100.0% | 4 | 0 | 0 |
 | `Fire` | 7 | 100.0% | 7 | 0 | 0 |
 | `UPreview` | 4 | 100.0% | 0 | 0 | 0 |
 
-Blockers across the tree: defaults-contradicted 7.
+Blockers across the tree: none.
 
 <!-- /generated -->
 
@@ -164,6 +164,48 @@ nothing about a class whose text adds or removes a *declaration* — the pair ru
 changes shape rather than guessing, and no such edit is measured here — nor about a class's `defaultproperties`
 serialisation: the renderer writes the *text* a compiler would consume (`inventory/class_defaults_emit_classes.csv`),
 and `tools/uscript-defaults.py` writes the binary stream — the section below is that measurement.
+
+## The pipeline builds an edited tree, and every gate names the difference (measured 2026-11-30)
+
+`tools/build.sh --emit` was a shipped-tree identity: stage 5 walked the source, stage 6 wrote the packages, and any
+difference failed at the end. A compile loop's input *is* a difference, so the script now takes
+`--edit PACKAGE/CLASS=FILE`: the file replaces that class's `.uc` in the **pre-merge** tree, stage 4's copy carries
+it into the tree the compiler reads, and `--text-dir` writes the `ScriptText` payload from the same edited text.
+Every package edited that way is an **expected diff** — `--expect-diff` names it in `package-check` and the
+manifest, which stay strict for the other seventeen — while a *refusal* in stage 6 is still a failure. Identity
+was never the writer's gate (`uscript-package.py` exits non-zero only on a refusal); it is the manifest's, and
+`build.sh`'s header used to say otherwise.
+
+    SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit \
+        --edit StargateMenus/MainMenu="$WORK/MainMenu.uc"
+
+One word — `"Build: "` → `"Build: X"` — and every stage runs to PASS:
+
+| stage | result |
+|---|---|
+| `source-tree` + `EDIT` | `MainMenu.uc` replaced in the pre-merge tree: 2,094 → 2,095 characters |
+| `merge-defaults`, `defaults-streams` | PASS |
+| `compile` | 11,687 of 11,687 bodies walked; the residue is **one** row, `MainMenu.InitComponent` — the edit |
+| `repack` | 18 packages, 12,472 `Function` payloads (11,687 written, 785 carried), **2 payloads resized** (the function 81 → 82 and the text 2,094 → 2,095), 2,319 texts written with **1 changed**; `StargateMenus.u` 285,884 → **285,886**; **17 identical**, 0 refused |
+| `write-check-data` | 18 records for the placed tree, read back 18 of 18 |
+| `package-check` | 17 records present, **16 reproduce**, `StargateMenus.u` the named edit |
+| `manifest` | **17 identical, 1 expected edit** (`StargateMenus.u`, sha256 `be637e55…`) |
+
+Pair and body move together in that package: **331** function pairs still agree with the shipped pair, **1** is
+U46's known residue, and of the **2** pairs recomputed under the moved text one is unmoved (`InitComponent` — the
+edit is inside its body) and the other moves by exactly the one character. The other seventeen packages are still
+the source's own files byte for byte, which is what makes the edit the only difference the tree carries.
+
+**It is deterministic under an edit too.** Two independent runs of that edited tree — each its own source tree,
+emitter walk and repack — produce the same eighteen files: the seventeen source files and the edited
+`StargateMenus.u` (sha256 `be637e55c4d3fda3…` both runs). On the shipped tree that property was trivial because every
+payload was the shipped bytes; here the edited package's text, body, size dwords and tables are all generated, and
+they are generated identically.
+
+**What this does not prove.** The edit is a body, not a declaration: a text that adds or removes a function changes
+the export table (and the pair rule refuses a candidate list that changes shape), and it is not attempted here. And
+the bytes are only read back by this project's reader — whether the guest accepts this tree is the runtime
+stream's disc experiment, and `boot` stays SKIP for that reason.
 
 ## The binary half: a class's defaults stream is a payload this writer writes
 
