@@ -756,8 +756,25 @@ has none.** The reference walk now records each target's position relative to it
 **1,222 point forward** and 114 are the holder's own index, the longest jump 232 exports; the residue subset
 alone is 3,168 references with 984 forward. One pass in export order would name objects that do not exist yet,
 so construction is reference-driven -- the linker's on-demand index-to-object path -- and the loader creates
-none of them. **Still open:** the name of the `+0x10` dispatch slot, and what `FUN_00063cb0` is
-(`tools/argc-pass.py` cannot bound its arity: the sweep mixes in two neighbours' `ret imm16`).
+none of them.
+
+**Answered 2026-11-30: `FUN_00063cb0` is the object-array self-check, and its arity is none.** Bounded
+by the span `symbols/xbox_functions.csv` gives it (359 bytes) instead of a fixed sweep, the body has
+five plain `ret`s and reads **no stack argument** — `this` in `ecx`, the answer in `eax`, `__fastcall`.
+It rejects a null object, an index outside the object array (count `0x006c21b4`, base `0x006c21b0`) and
+an empty slot, and answers 1 only when `objects[this->Index] == this`, naming the object's class through
+`[this+0x24]+0x20` in its `This is: %s` lines. The loader's per-actor test is therefore "is this pointer
+still the object its own index slot names" — a live actor can fail it — and "the sweep mixes in two
+neighbours' `ret imm16`" was the 0x1800-byte read's fault, not the body's.
+
+**Still open:** the name of the `+0x10` dispatch slot, and the name of the `Actor`-side dword the gate's
+third refusal tests. `tools/gate-field-owners.py` (`inventory/gate_field_owners.csv`) settles the second
+one's *owner*: nine of the eighteen sites are methods of an `Actor` subclass whose deepest common
+ancestor is `Actor`, so it is an `Actor` displacement and the gate reads the level actor's copy
+(`docs/systems/CHECKPOINTS.md`, *Whose `+0x548` the gate reads*). The write half's selection rule is
+the other open item: `tools/checkpoint-schema-coverage.py` shows flags explain a third of the
+omissions, and the next instrument is a value-versus-default join (`docs/systems/CHECKPOINTS.md`, *What
+a checkpoint writes*).
 
 ## U6. Two shared helpers named from their own strings; the third is still `FUN_*`, and the four game bodies are identified
 
