@@ -21733,8 +21733,9 @@ The question `docs/systems/CHECKPOINTS.md` ended on was the one 5.4 left open: 4
   and every checkable value consumes its width"; on checkpoints that second clause rejects the true start for one
   block family (a `Region` struct whose tagged re-encode fails), and the fallback start loses two thirds of one
   file's tags -- 2,480 of 3,217 on `C_M12A_Mission 12 - Checkpoint 1`. The locator here is the class's own declared
-  `(property, size)` schema from `inventory/sgs_schema.csv`, under which all 1,776 exports reproduce UELib's
-  per-object tag count (**19,080 tags**). The reference totals are therefore the whole corpus, not a sample of it.
+  `(property, size)` schema from `inventory/sgs_schema.csv`, under which every export that carries a block
+  (1,460 of the 1,776) reproduces UELib's per-object tag count (**19,080 tags**, 0 differences via
+  `--compare-csv`). The reference totals are therefore the whole corpus, not a sample of it.
 - **One number in the format page was wrong and is corrected:** the nine files total 390,706 bytes
   (`inventory/extensions.csv` always said so); `docs/formats/sgs-checkpoint.md`'s total row read 391,106, 400 high,
   while its nine per-file rows were right.

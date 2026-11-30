@@ -34,6 +34,11 @@ which is only a description the writer composed.
     python3 tools/checkpoint-refs.py --write-doc docs/systems/CHECKPOINTS.md
     python3 tools/checkpoint-refs.py --check-doc docs/systems/CHECKPOINTS.md
     python3 tools/checkpoint-refs.py --check          # synthetic, no dump, writes nothing
+
+`--compare-csv DIR` re-reads the dump and checks the locator object by object against UELib's own per-object
+CSVs -- `tools/sgs-dump.sh` writes one `<file>.csv` per checkpoint into `$WORK/sgs` and `make formats` runs
+it -- so the claim in the page (every located block is the block UELib reads) is reproducible rather than
+asserted. It exits 1 on the first file that disagrees.
 """
 import argparse
 import collections
@@ -215,6 +220,40 @@ def census(dump, schema_path):
                  "files": len(d["files"]), "refs": d["refs"]}
                 for (cls, prop, kind, target), d in sorted(refs.items())]
     return file_rows, ref_rows
+
+
+def compare_csv(dump, schema_path, csv_dir):
+    """Object-by-object comparison against `sgs-dump.sh`'s per-file CSVs (UELib's own read).
+
+    The CSVs carry one row per property tag, so a per-object count is what can be compared, and it is the
+    number that says a located block is the whole block. Returns the number of objects that disagree.
+    """
+    declared = read_schema(schema_path)
+    mismatches = objects = 0
+    for path in sorted(glob.glob(os.path.join(dump, "System", "Profiles", "*", "*.sgs"))):
+        label = os.path.basename(path)[:-4] + ".csv"
+        theirs = collections.Counter()
+        with open(os.path.join(csv_dir, label), newline="", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                theirs[(row["class"], row["object"])] += 1
+        pkg = Package(path)
+        pkg.read_names()
+        pkg.read_imports()
+        pkg.read_exports()
+        for e in pkg.exports:
+            if not e["size"]:
+                continue
+            data = pkg.data[e["offset"]:e["offset"] + e["size"]]
+            got = locate(pkg, pkg.class_name_of(e), data, declared)
+            mine = got[0] if got else 0
+            objects += 1
+            if mine != theirs.get((pkg.class_name_of(e), pkg.name(e["name"])), 0):
+                mismatches += 1
+                print("  %s %s.%s: %d located, %d in the CSV"
+                      % (os.path.basename(path), pkg.class_name_of(e), pkg.name(e["name"]), mine,
+                         theirs.get((pkg.class_name_of(e), pkg.name(e["name"])), 0)))
+    print("%d objects compared against %s, %d disagree" % (objects, csv_dir, mismatches))
+    return mismatches
 
 
 # ---------------------------------------------------------------- CSV and page
@@ -402,6 +441,8 @@ def main():
     ap.add_argument("--write-doc", help="render this page's generated block from the committed CSVs")
     ap.add_argument("--check-doc", help="refuse a page whose generated block does not match the CSVs")
     ap.add_argument("--check", action="store_true", help="synthetic self-test, no dump, writes nothing")
+    ap.add_argument("--compare-csv", metavar="DIR",
+                    help="check the locator object by object against sgs-dump.sh's per-file CSVs")
     args = ap.parse_args()
 
     if args.check:
@@ -413,8 +454,12 @@ def main():
             write_doc(args.write_doc, files, refs)
             return 0
         return check_doc(args.check_doc, files, refs)
+    if args.compare_csv:
+        if not args.dump:
+            ap.error("--compare-csv needs --dump")
+        return 1 if compare_csv(args.dump, args.schema, args.compare_csv) else 0
     if not args.dump:
-        ap.error("--dump, --write-doc, --check-doc or --check is required")
+        ap.error("--dump, --write-doc, --check-doc, --compare-csv or --check is required")
     files, refs = census(args.dump, args.schema)
     out = args.out or "inventory"
     write_csv(os.path.join(out, os.path.basename(FILES_CSV)), FILES_COLUMNS, files)

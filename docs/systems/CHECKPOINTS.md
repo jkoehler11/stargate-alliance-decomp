@@ -1008,12 +1008,14 @@ clause rejects the true start: a `Region` struct's tagged re-encode fails, so th
 thirds of the tags — 2,480 of 3,217 on `C_M12A_Mission 12 - Checkpoint 1`. The locator here is instead the
 class's own **declared schema**: `inventory/sgs_schema.csv` is what `Sg1Tool`/UELib reads, so a candidate start
 is accepted only when every tag it parses is a `(property, size)` pair that class is known to carry. With that
-rule all 1,776 exports across the nine files yield exactly the tag count UELib reports, per object
-(**19,080 tags**), and the reference totals above are the totals of the whole corpus rather than of the two
-thirds a value test would have reached.
+rule every export that carries a block -- 1,460 of the 1,776, the rest are zero-size -- yields exactly the tag
+count UELib reads for that object (**19,080 tags**; `--compare-csv` against `sgs-dump.sh`'s per-file CSVs finds
+0 differences over 1,460 objects), and the reference totals above are the totals of the whole corpus rather
+than of the two thirds a value test would have reached.
 
     python3 tools/checkpoint-refs.py --dump $DUMP/Stargate_SG-1_-_The_Alliance-2005-12-15 -o inventory
     python3 tools/checkpoint-refs.py --write-doc docs/systems/CHECKPOINTS.md
+    python3 tools/checkpoint-refs.py --compare-csv $WORK/sgs   # object by object against UELib's own CSVs
     python3 tools/checkpoint-refs.py --check       # synthetic: index codec, classifier, locator, renderer
 
 <!-- generated:checkpoint-refs -->
