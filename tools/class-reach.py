@@ -38,6 +38,19 @@ the engine instantiates on a bullet impact. It is `defaults_refs.csv` one file o
 whether the value fires -- a class named only from a carrier nothing reaches stays `config-named`, exactly as a
 `DynamicCast` target stays `code-referenced`.
 
+Two more naming stores close the "nothing can see it" tier from the two directions `docs/CUT_CONTENT.md` named as
+uncensused, and both are read from committed artifacts so this tool stays dump-free:
+
+  * `inventory/class_native_roster.csv` -- the image's own C++ type names (`USGScreenMenuPause`, `intUFooexecBar`).
+    A class whose type is in `default.xbe` has its implementation in the build: `native-compiled`, an
+    implementation label and not reach.
+  * `inventory/map_class_refs.csv` -- a `.unr` import table names the class while no export of that map
+    instantiates it or a descendant. A shipped level holds the class literal, so `map-named` outranks a
+    `config` value (the carrier is content) and still does not claim instantiation.
+
+Precedence after this: content > `defaults-reached` > `code-referenced` > `native-compiled` > `map-named` >
+`config-named` > `type-referenced` > `unreferenced`.
+
     python3 tools/class-reach.py -o inventory     # writes inventory/class_reach.csv
     python3 tools/class-reach.py --check          # what `make ci` runs
 """
@@ -121,6 +134,18 @@ def build():
         config_refs[r["target_class"]] += 1
         config_edges[r["class"]].add(r["target_class"])
 
+    # The native roster: a class the image compiles has a C++ type name of its own. Implementation evidence --
+    # the build carries the code -- and not instantiation, so it is a label like the two value stores.
+    native = {r["class"]: r for r in rows("class_native_roster.csv")}
+    # The map channel: per (map, class) whether that map instantiates it. `map_refs` counts the maps whose
+    # import table names the class; `map_placed` the maps that export it or a descendant.
+    map_refs = collections.Counter()
+    map_placed = collections.Counter()
+    for r in rows("map_class_refs.csv"):
+        map_refs[r["class"]] += 1
+        if r["here"] == "instantiated":
+            map_placed[r["class"]] += 1
+
     out = []
     for r in classes:
         cls = r["class"]
@@ -182,18 +207,30 @@ def build():
             # A class literal a reached class sets is an instantiation, which outranks a cast and is the first
             # evidence an `unreferenced` class has at all; a class the content places keeps its own label.
             r["reach"] = "defaults-reached"
-        elif r["reach"] in ("type-referenced", "unreferenced") and config_refs[r["class"]]:
-            # A shipped tuning value names it: a rebuild has to carry it, which a declared type does not say.
-            r["reach"] = "config-named"
+        elif r["reach"] in ("type-referenced", "unreferenced"):
+            # The naming ladder, strongest first: a C++ type in the image is an implementation, a map's own
+            # class literal is shipped content one step from instantiation, and a tuning value is the same
+            # evidence one file weaker. Each outranks a declared type, which says only that a variable exists.
+            if r["class"] in native:
+                r["reach"] = "native-compiled"
+            elif map_refs[r["class"]] and not map_placed[r["class"]]:
+                r["reach"] = "map-named"
+            elif config_refs[r["class"]]:
+                r["reach"] = "config-named"
         r["defaults_refs"] = literal_refs[r["class"]]
         r["defaults_depth"] = d if d is not None else ""
         r["config_refs"] = config_refs[r["class"]]
+        r["native_copy"] = 1 if r["class"] in native else 0
+        r["exec_thunks"] = int(native[r["class"]]["exec_thunks"]) if r["class"] in native else 0
+        r["map_refs"] = map_refs[r["class"]]
+        r["map_placed"] = map_placed[r["class"]]
     return out
 
 
 COLUMNS = ["package", "class", "super", "native_only", "subclasses", "placed_actors", "mission_actors",
            "mp_actors", "maps", "squad_refs", "checkpoint_instances", "code_refs", "type_refs", "placed_kind",
-           "reach", "defaults_refs", "defaults_depth", "config_refs"]
+           "reach", "defaults_refs", "defaults_depth", "config_refs", "native_copy", "exec_thunks",
+           "map_refs", "map_placed"]
 
 
 def write(rows_out, outdir):
@@ -212,7 +249,7 @@ def summarise(rows_out):
     tally = collections.Counter(r["reach"] for r in rows_out)
     total = len(rows_out)
     for key in ("placed", "squad-script", "checkpoint", "base-of-content", "defaults-reached", "code-referenced",
-                "config-named", "type-referenced", "unreferenced"):
+                "native-compiled", "map-named", "config-named", "type-referenced", "unreferenced"):
         print("%-16s %5d  %5.1f%%" % (key, tally[key], 100.0 * tally[key] / total if total else 0.0))
     reached = sum(1 for r in rows_out if r["reach"] in CONTENT + ("defaults-reached",))
     print("reached by content: %d of %d (%.1f%%)" % (reached, total, 100.0 * reached / total if total else 0))
@@ -227,6 +264,13 @@ def summarise(rows_out):
     print("named by a script but placed by nothing: %d (%d in code, %d as a declared type)"
           % (len(script_only), sum(1 for r in script_only if r["reach"] == "code-referenced"),
              sum(1 for r in script_only if r["reach"] == "type-referenced")))
+    native_lab = [r for r in rows_out if r["reach"] == "native-compiled"]
+    print("compiled into the image and named by nothing else: %d (%d of them state native exec thunks, %d thunks)"
+          % (len(native_lab), sum(1 for r in native_lab if int(r["exec_thunks"])),
+             sum(int(r["exec_thunks"]) for r in native_lab)))
+    map_lab = [r for r in rows_out if r["reach"] == "map-named"]
+    print("named by a map's import table and instantiated by no map: %d (%d naming rows over %d classes)"
+          % (len(map_lab), sum(int(r["map_refs"]) for r in map_lab), len({r["class"] for r in map_lab})))
     unref = [r for r in rows_out if r["reach"] == "unreferenced"]
     by_pkg = collections.Counter(r["package"] for r in unref)
     print("unreferenced by package: %s" % by_pkg.most_common(8))

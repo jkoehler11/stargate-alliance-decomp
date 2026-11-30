@@ -143,12 +143,13 @@ Likewise the 63 drifted + 11 divergent `Engine` classes are engine plumbing stil
 ## How much of the script tree the content reaches (`inventory/class_reach.csv`)
 
 The findings above are about missions and audio. This is the same question asked from the other end — for
-each of the 2,319 classes, is anything in the dump built out of it? Nine independent signals, all committed:
+each of the 2,319 classes, is anything in the dump built out of it? Ten independent stores, all committed:
 placed in a `.unr` (`map_actors.csv`), present in a `.sgs` snapshot (`checkpoint_summary.csv`), a base class
 of something reached (`classes.csv` supers), named by a map's spawner (`squad_scripts.csv`), a `class'X'` value
 in a class's `defaultproperties` (`defaults_refs.csv`) or in a shipped tuning INI (`config_class_refs.csv`),
-and — from the script side — named in bytecode as a class literal or cast target (`script_class_refs.csv`) or
-used as a declared property type (`class_properties.csv`).
+named by a map package's import table with no export of it (`map_class_refs.csv`), compiled into `default.xbe`
+(`class_native_roster.csv`), and — from the script side — named in bytecode as a class literal or cast target
+(`script_class_refs.csv`) or used as a declared property type (`class_properties.csv`).
 
 | reach | classes | share |
 |---|---:|---:|
@@ -158,9 +159,11 @@ used as a declared property type (`class_properties.csv`).
 | a `class'X'` value in a reached class's defaults | 192 | 8.3% |
 | **reached by content (any of the above)** | **745** | **32.1%** |
 | named in code, placed by nothing (`DynamicCast`/`ObjectConst`) | 450 | 19.4% |
-| named by a shipped tuning value (`config` `Class<...>` key) | 28 | 1.2% |
-| only a declared type somewhere in the script | 96 | 4.1% |
-| referenced by nothing these nine artifacts can see | 1,000 | 43.1% |
+| compiled into the image, named by nothing else | 152 | 6.6% |
+| named by a map's import table, instantiated by no map | 19 | 0.8% |
+| named by a shipped tuning value (`config` `Class<...>` key) | 27 | 1.2% |
+| only a declared type somewhere in the script | 46 | 2.0% |
+| referenced by nothing these ten stores can see | 880 | 37.9% |
 
 Of the 381 placed classes, **359 appear only in mission maps and 22 only in multiplayer maps** (the DM/CTF
 pickups and `LinkedGate` of finding 4), across **141,796 actor instances**. Three independent checks land on
@@ -181,8 +184,9 @@ the same 11,602 scripts the call census walks and records every `ObjectConst`/`D
 operand that resolves to a `Class`: **5,587 references over 675 distinct classes** (`DynamicCast` 4,153,
 `ObjectConst` 1,305, `MetaClassCast` 129; `Pawn` 591, `StargatePawn` 433, `PlayerController` 388). Of the 1,576
 classes no content artifact can see, **450 are named that way**; another **96** are only a declared variable,
-parameter or return type (`class_properties.csv`'s `friendly_type`: 429 classes, 1,908 declarations). That leaves
-**1,030 classes (44.4%) invisible to all eight artifacts** — but naming is not instantiation: a `DynamicCast`
+parameter or return type (`class_properties.csv`'s `friendly_type`: 429 classes, 1,908 declarations). At that
+stage that leaves **1,030 classes (44.4%) invisible to all eight content-and-script artifacts** — the number the
+four stores below then work on — but naming is not instantiation: a `DynamicCast`
 target is a test, and an unplaced class named only that way still has no evidence anything builds it, which is
 why the two script labels never count as "reached by content".
 
@@ -210,7 +214,7 @@ projectile, emitter and damage classes** are named by a defaults value and place
 mechanism finding 4 was missing: weapons are not placed, they are *handed out*, and a roster's member list is a
 defaults value too.
 
-**The tuning INI is the same value store one file over, and it is 28 classes wide.** A `config` `Class<...>`
+**The tuning INI is the same value store one file over, and it was 28 classes wide at that stage.** A `config` `Class<...>`
 property takes a `class'X'` value, and the surface classes are where the game sets its bullet effects: each
 material's own file (`System/tweak/Surfaces/*.ini`) states `BulletEmitterClass`, `BulletProjectorClass`,
 `ExplosionEmitterClass` and `ExplosionProjectorClass`, so an impact on dirt spawns `WE_BulletHit_Dirt` and leaves
@@ -232,23 +236,61 @@ spawns it — `Engine.SurfaceInfo.BulletImpact` and `ExplosionImpact` pass `curr
 have a spawning body** (`DisabledDamageTypes` is an array the damage path consults, not a spell) — see
 `tools/config-class-refs.py --readers`. What the label still does not claim is instantiation: the *carrier*
 is the surface object, and the surface carriers are themselves only `code-referenced`, so a `config-named` class
-is one spawn call from the engine away — the same tier as a `DynamicCast` target, and never content reach.
+is one spawn call from the engine away — the same tier as a `DynamicCast` target, and never content reach. One of
+those 28 (`WE_GrenadeExplosion_Default`) is named by a map's import table too, which the map store below outranks,
+so the table carries 27.
 
-**What the frontier is, measured.** 173 of the 1,000 classes are named by a class literal whose carrier is itself
-not reached (203 values), and their carriers are `unreferenced` and `code-referenced` classes — so they are a
-second-order question, not an absence of evidence. `class_reach.csv`'s `defaults_refs` and `config_refs` columns
-carry that count for every class, so the next reader can see which residue classes are one reachable carrier away
-from a label.
+**The image's own class strings are the store the residue's native shells were missing, and it is 102 classes
+wide.** `default.xbe` carries a run of wide strings that are the C++ type names of the classes compiled into it —
+`UObject`, `UTexture`, the game's own `USGScreenMenuPause` and `AxProcMesh`, and `intUPlayInfoexecClear`-shaped
+native exec-thunk names. `tools/class-native-roster.py` (`inventory/class_native_roster.csv`) reads them under
+the hierarchy's own naming rule — `A` under `Actor` at any depth, `U` everywhere else — and the rule is
+falsifiable rather than a word list: **371 of the 2,318 classes** carry an exact `<prefix><class>` literal in the
+image, and **0** match only with the wrong prefix. The pool holds 517 A/U-shaped strings, the other 146 being
+names this tree does not carry, and **81 of the 371 state native exec thunks** (881 thunk strings). Of the 1,000
+classes the four earlier stores could not see, **102** are among the 371; with the 50 that only a declared type
+named, the `native-compiled` label holds **152**.
 
-**What "referenced by nothing" does not mean.** It is still 43.1% of the tree, and calling that cut content would
-be the same mistake finding 7 warns about. Two value stores -- the `defaultproperties` block and the tuning INI --
-were the specific mechanisms this section used to name as unmeasurable, and measuring them moved the number by
-174 classes and no further: what is left is abstract bases, native shells, classes the engine names in C++ and
-classes only a class nothing instantiates names. Two properties of the residue are already counted and worth
-stating: **none of the 1,000 is `native_only`**, and 117 have subclasses — so the residue is script classes with
-no content, not a native stub list. What the artifact does support is the opposite direction: **745 classes are
-provably reachable by the content and 574 more are named by the shipped script or config**, and any future claim
-that a system is unused has to explain why its classes are not among them.
+What it means is implementation, not instantiation: the build carries the class's C++ code, which is the
+opposite of cut content, and nothing in this store says an instance is ever created — so the residue falls and
+"reached by content" does not move (745 before and after). The roster is also a *lower bound*: **121** of the 492
+class tables the project named from constructor evidence name a class whose C++ type string this pool does not
+carry, and the only other shape that names any of them is a `<UClass>::` log or assert line, which holds for 10
+— so a class missing from the roster is unmeasured, not uncompiled. The other direction is the control: every
+one of the 371 has a named class table, 360 of them by the `unshared-thunk` constructor rule that never reads a
+class name.
+
+**The map's import table is the other store, and it is 18 classes of the residue wide.** A `.unr` imports an
+object only because something in the package references it, so a `Class` import that no export of that map
+instantiates is a class literal the level data holds without placing an actor of it — a destructible prop's
+smashed form, a surface's impact effect, a formation a spawner switches to. `tools/map-class-refs.py`
+(`inventory/map_class_refs.csv`) reads all 73 maps: **6,932 (map, class) rows**, of which **6,268 are
+instantiated in that map** — the exported class or a *descendant*, because a placed `StargateCar` is an `APC`
+slot and the base's script runs — leaving **664 named-only rows over 110 distinct classes**. Eighteen of those
+110 were `unreferenced` (`Pot_2_Smash`, `Barrel_Explode`, `SE_SimpleSmoke`, `SE_Explosion_Blue`, `APC`,
+`ZatGun_Weak`, three `FORMATION_*`) and one was `config-named`, so `map-named` holds **19**. Nine names in these
+import tables are engine objects outside the eighteen packages (`Level`, `Model`, `Polys`, `StaticMeshInstance`,
+…); they are counted and named rather than dropped. As with the tuning value, the label proves the level names
+the class and not that the property holding it is ever read — but the carrier here is a map the campaign loads,
+which is why it outranks the value store.
+
+**What the frontier is, measured.** 167 of the 880 classes are named by a class literal whose carrier is itself
+not reached (197 values), and their carriers are `unreferenced` and `code-referenced` classes — so they are a
+second-order question, not an absence of evidence. `class_reach.csv`'s `defaults_refs`, `config_refs` and
+`map_refs` columns carry that count for every class, so the next reader can see which residue classes are one
+reachable carrier away from a label. The two stores above did not move the frontier much (173 → 167): a class
+whose only evidence is a carrier nothing instantiates is still that, whatever the carrier is called.
+
+**What "referenced by nothing" does not mean.** It is still 37.9% of the tree, and calling that cut content would
+be the same mistake finding 7 warns about. Four stores -- the `defaultproperties` block, the tuning INI, the
+image's C++ types and the maps' import tables -- were the specific mechanisms this section used to name as
+unmeasurable, and measuring all four moved the number by 294 classes and no further: what is left is abstract
+bases, classes only a class nothing instantiates names, and 102 classes the image *does* compile that nothing in
+the content names. Two properties of the residue are counted and worth stating: **none of the 880 is
+`native_only`**, and 90 have subclasses — so the residue is script classes with no content, not a native stub
+list. What the artifact does support is the opposite direction: **745 classes are provably reachable by the
+content and 694 more are named by the shipped script, config, image or map data**, and any future claim that a
+system is unused has to explain why its classes are not among them.
 
 One negative worth recording, and the channel that answers it: `squad_scripts.csv`'s 601 names match **no** class
 in the tree. They name `.uc` AI scripts, not classes, so the spawner→roster link cannot be resolved from the map
@@ -266,12 +308,13 @@ side — but the defaults level does resolve it: a roster's member list is class
    can reach" is currently only provable at mission granularity.
 3. **Runtime checks** (Phase 7): does the chapter list actually fail at load time as predicted, and
    can `M00` stand in for Mission 1? Predicted from static evidence; not observed.
-4. **The 173-class frontier**: 173 residue classes are named by a class literal whose carrier is itself not
-   reached. This pass followed the carriers and the answer is a negative for the defaults store: a carrier named
-   by nothing stays a carrier, so a second hop over the graph only pays off through a *different* evidence route
-   — and the tuning INI was exactly that, naming 30 residue classes and moving 2 of them into content reach. The
-   remaining 173 need a store nobody has censused (a native-side name, or a map-assembly reference), not another
-   hop; the depth histogram above still says the chain thins fast (137 → 43 → 9 → 3).
+4. **The 167-class frontier**: 167 residue classes are named by a class literal whose carrier is itself not
+   reached. Both stores this item predicted — a native-side name and a map-assembly reference — are now censused
+   above, and neither closes it: they move the residue 1,000 → 880 and the frontier 173 → 167. What is left is
+   instantiation evidence for a *carrier*, not another naming store: a second hop over the defaults graph is
+   already a recorded negative and the chain thins fast (137 → 43 → 9 → 3), so the next instrument has to say
+   that a carrier runs — a boot that observes one, not another file that names one. The `map_refs` and
+   `native_copy` columns now say which carriers a shipped level or the image itself holds.
 
 ## Reproducing
 
@@ -279,6 +322,8 @@ side — but the defaults level does resolve it: a roster's member list is class
 python3 tools/campaign-matrix.py -o inventory        # needs only committed CSVs
 python3 tools/defaults-refs.py DUMP/System -o inventory   # needs the dump; writes defaults_refs.csv
 python3 tools/config-class-refs.py DUMP/System -o inventory  # needs the dump; writes config_class_refs.csv
+python3 tools/map-class-refs.py DUMP/Maps -o inventory        # needs the dump; writes map_class_refs.csv
+python3 tools/class-native-roster.py --xbe DUMP/default.xbe -o inventory   # needs the image; writes class_native_roster.csv
 python3 tools/class-reach.py -o inventory            # needs only committed CSVs; writes class_reach.csv
 ```
 
