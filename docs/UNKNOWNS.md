@@ -565,6 +565,22 @@ so the failure is not a missing name: a checkpoint appears to be loadable only i
 (`RestartCheckpoint` composes `c_<current level>_<checkpoint>.sgs`). Any future save-based route into the other 30
 maps has to start from a `Continue` profile, not from a checkpoint of a different level.
 
+**Measured 2026-11-30: the console route reaches the loader, and the loader does not return.** The route's stages
+are literals in its own bodies (`tools/loadgame-refusals.py`, `inventory/loadgame_refusals.csv`: 68 literals, 14
+stage markers), so an exec breakpoint on each marker is a named stage rather than an address. `acc4` armed thirteen
+of them before typing `loadgame c_m02b_secondsymbol.sgs` (the rebuilt disc, md5 `a017b6a5…`, map index 12) and the
+trace is: `compose` `0x136a40` at +28.2 s, `file-composed` `0x136b71` at +28.3 s, `travel-url` `0x136d96` at
++28.5 s, `browse` `0x137085` at +28.7 s, **`loader` `0x134d40` at +36.0 s** from `GameInfo.LoadSaveGame`'s call at
+`0x00149402`, and `loader-open` `0x134eb1` at +36.2 s (`Loading save game: %s`). No COMPLETE (`0x13560e`), no FAILED
+(`0x13567d`), no "no viewports" (`0x1356ba`) and no refusal fired in the remaining 140 s. Thirty seconds after the
+submit the CPU samples are **6 of 6 in the kernel** (`0x80024a96`-`0x80024a98`) where `acc1`/`acc2`, which typed the
+same command without breakpoints, sample user space -- so the kernel fall may be the load's or the instrument's, and
+a single-arm control (`compose` only) is the measurement that separates them. What this settles: the route is a
+travel whose payload is the `?loadgame=` URL option, the loader is reached in the travel's level eight seconds
+after the submit, and the console route therefore *does* carry an acceptance boot -- 6.4's failure is inside the
+loader, between the `Loading save game` log and its COMPLETE/FAILED return. Depth: `docs/systems/CHECKPOINTS.md`,
+*The route reaches the loader, and the loader does not return*.
+
 **Addresses, with no boot (2026-11-09).** The registration table (`inventory/native_targets.csv`, `docs/NATIVE_VM.md`
 *The registration table*) names both bodies: `GameInfo.SavePackage` is `0x00298bb0` and `GameInfo.LoadSaveGame` is
 `0x00149370`. So the `0x0012xxxx` neighbourhood search is no longer the way in — these are the two functions to read,
@@ -645,7 +661,9 @@ byte past the push), so it is a caller-side prefix, not a directory the loader i
 no slot that answers a directory. The only other path-shaped slot, `+0x3c` (`0x00034240`), returns a drive-qualified
 or separator-leading argument verbatim and asks the device getter only for a path that is not rooted, so the loader's
 `\Profiles\<profile>\<name>` is passed through untouched to `LoadPackage` (`0x00073660` -> `Core_UnObj`, flags
-`0x1088`). **Still open:** whether that package loader's own reader resolves a root-relative name. Depth:
+`0x1088`). **Still open:** whether that package loader's own reader resolves a root-relative name -- and the 2026-11-30 trace
+above puts that question inside a loader that is entered and never returns, so the read call at `0x00134960`
+(asked from `0x0013499b`) is now the first marker to arm inside it. Depth:
 `docs/systems/CHECKPOINTS.md`, *What the build's own path strings name*; `tools/path-literals.py --check` is dump-free.
 
 **Sharper again 2026-11-14: 157 virtual calls reach that object and 120 of them land on a body that answers a constant.**

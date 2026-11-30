@@ -1892,7 +1892,10 @@ replaced by `tools/checkpoint-set.py`'s rebuild (`PlayerName` `DefaultProfile` �
   prompt frame; this one on a dark frame), which
   is exactly why the CPU and the needle are the witnesses rather than the picture.
 
-So the console route does not carry the acceptance, for any file. The next instrument is the point where
+So the console route does not carry the acceptance, for any file. **Corrected in the section below:** the route
+does carry the boot all the way to the loader, and the 128 MB search that "the file is never opened" rests on is a
+negative about a name the loader composes and frees, not about a file it never opened -- the armed trace is the
+reading (*The route reaches the loader, and the loader does not return*). The next instrument is the point where
 `LoadSaveGame` composes the path — the composed name is not in RAM after the stall, so the stall is before the
 package open: a `watch` on the composed `C_<level>_<name>.sgs` string's address, or a breakpoint on the loader's
 first instruction, would say which refusal the route takes. `docs/systems/CHECKPOINTS.md`'s `+0x10` gate section
@@ -1901,13 +1904,118 @@ already names the two engine-state refusals a load can meet (no level, or a purg
 <!-- generated:checkpoint-load -->
 <!-- /generated:checkpoint-load -->
 
+## The console route's stages, and the literal that marks each (2026-11-30)
+
+The acceptance boot's last reading was a negative: `loadgame c_m02b_secondsymbol.sgs` typed at the console tears
+the world down, the frame stops moving, and the checkpoint file is never opened (*The first acceptance boot*,
+above). What it could not say is **which refusal the route takes**, because the console keeps no scrollback and
+the composed name is not in RAM afterwards. The route answers it in its own code: every stage logs a line, and
+every one of those lines is pushed by one instruction in one of three bodies.
+`tools/loadgame-refusals.py` (`make loadgame-refusals`, `inventory/loadgame_refusals.csv`) reads all three out of
+the image and lists every `push imm32` whose target is a printable string -- **68 literals in 2,472 + 4,829 + 237
+bytes of body, 14 of them markers of a stage** -- with the call that consumes each, so a breakpoint on a marker is
+a statement about a named stage rather than an address.
+
+**The route is a travel, not a load.** The console body is not a loader that opens a file: it composes the name,
+reads the *current level's* name out of `[GameInfo+0xf4c]`, builds
+
+    %s?Game=StargateGame.StoryModeGame?loadgame=%s?Name=%s        (0x005096b0, pushed at 0x136d6d)
+
+and calls the engine's vtable slot `[edx+0xb0]` with it (`0x136dd1`, four arguments). The checkpoint name travels
+**as a URL option**. The loader `0x00134d40` is then reached in the level that travel reaches -- it is the body
+that logs `Loading save game: %s` and opens `\Profiles\<profile>\<name>`, which is why the file name was in
+the URL and not in a call. So "the file is never opened" and "the world was taken away" are the same reading seen
+from two sides: this route always destroys the level first, and a boot that stalls after the submit is a travel
+that did not arrive -- the loader, its COMPLETE and its FAILED are all downstream of it.
+
+Two refusals come before the travel and one kind of refusal comes from it:
+
+* **the argument itself** (`0x136ad7`): the FString's count is 0 or 1 -- no name, or a one-character name --
+  logs `Can't Load - no file found!, %s, backup=%d` and returns 0.
+* **no client** (`0x136b26`, `0x136b31`): `[GameEngine+0x30]` or `[[GameEngine+0x30]+0x30]` is null logs
+  `Can't Load: %s` with the argument.
+* **the URL handler**, in the same body from `0x136e5d`: `Browse: %s`, `InvalidUrl`, `Networking Failed`,
+  `Obsolete UT2k4 style load - no longer supported: Use loadgame=%s`, and the shipping `UnGame.cpp` assert
+  `Client && Client->Viewports.Num()` whose file/line strings sit at `0x137607`/`0x13760c`. A travel that is
+  refused here has already had its world torn down.
+
+The prefix rule is in the same block and it is why the console spelling matters: the argument is compared against
+`Q_` and `C_` (`0x136bc5`, `0x136c2e`) and `C_` is prepended when it carries neither, and a travel save is built
+as `TRAVEL_%s.sgs` (`0x136cc6`) instead.
+
+<!-- generated:loadgame-refusals -->
+**14 of the 68 literals the three bodies push are stage markers; the rest are the same body's other work (the artifact carries every row).**
+
+| stage | body | site | literal | consumed by |
+|---|---|---:|---|---|
+| `refuse-empty-argument` | `composer` | `0x136b13` | `[VL:LOADGAME]: Can't Load - no file found!, %s, backup=%d` | `0x574d0` |
+| `file-composed` | `composer` | `0x136b71` | `[VL:LOADGAME]: File=%s, %s, backup=%d` | `0x574d0` |
+| `travel-save-name` | `composer` | `0x136cc6` | `TRAVEL_%s.sgs` | `0x59180` |
+| `level-name` | `composer` | `0x136d18` | `[VL:LOADGAME]: LevelName: %s %d` | `0x574d0` |
+| `travel-url` | `composer` | `0x136d96` | `[VL:LOADGAME]: URL: %s` | `0x574d0` |
+| `refuse-no-client` | `composer` | `0x136e28` | `[VL:LOADGAME]: Can't Load: %s` | `0x574d0` |
+| `browse` | `composer` | `0x137085` | `Browse: %s` | `0x574d0` |
+| `refuse-invalid-url` | `composer` | `0x1370de` | `InvalidUrl` | `0x58480` |
+| `refuse-obsolete-load` | `composer` | `0x1372d6` | `Obsolete UT2k4 style load - no longer supported: Use loadgame=%s` | `0x574d0` |
+| `refuse-networking-failed` | `composer` | `0x137439` | `Networking Failed` | `[edx+0xbc]` |
+| `loader-open` | `loader` | `0x134eb1` | `[VL:LOADGAME]: Loading save game: %s` | `0x574d0` |
+| `load-complete` | `loader` | `0x13560e` | `[VL:LOADGAME]: Loading save game: COMPLETE` | `0x574d0` |
+| `load-failed` | `loader` | `0x13567d` | `[VL:LOADGAME]: Loading save game: FAILED` | `0x574d0` |
+| `refuse-no-viewports` | `loader` | `0x1356ba` | `[VL:LOADGAME]: Loading save game: FAILED because no viewports!` | `0x574d0` |
+<!-- /generated:loadgame-refusals -->
+
+## The route reaches the loader, and the loader does not return (2026-11-30)
+
+The section above ended on a route that "stalls before it opens the file". That reading came from a 128 MB dump's
+absence of the composed name, and the name is exactly what the loader *uses and frees*: it is not evidence about
+a file. The route has to be read where its branches are, so `tools/xemu/checkpoint-load.sh` gained `SG1_BRK` /
+`SG1_SEND` -- an **exec breakpoint on each stage's own instruction**, armed before the command is typed, with the
+typing done from inside the armed wait (`drive.py`'s `--brk-send`, one scheduled `sendkey` every 0.25 s). The set is
+the census's stage markers (*The console route's stages*): 13 arms, one per literal, `--brk-kind=exec`,
+`--brk-copies=1`, a 140 s wait.
+
+Measured (`acc4`, the rebuilt disc md5 `a017b6a5…`, map index 12, `loadgame c_m02b_secondsymbol.sgs` typed at
+`t+5 s` and submitted at `t+28 s`):
+
+| t | stage that fired | site | what it read |
+|---:|---|---|---|
+| +28.2 s | `compose` | `0x136a40` | the console command entered the body |
+| +28.3 s | `file-composed` | `0x136b71` | the `File=%s, %s, backup=%d` log: the name the console typed, after the `Q_`/`C_` rule |
+| +28.5 s | `travel-url` | `0x136d96` | the `URL: %s` log, after the URL is built over the **current** level's name |
+| +28.7 s | `browse` | `0x137085` | the URL handler, in the same body |
+| +36.0 s | `loader` | `0x134d40` | the loader, from `GameInfo.LoadSaveGame`'s call at `0x00149402` |
+| +36.2 s | `loader-open` | `0x134eb1` | `Loading save game: C_M02B_Secondsymbol.sgs` |
+| -- | `load-complete`, `load-failed`, `refuse-no-viewports`, `refuse-invalid-url`, `refuse-obsolete-load`, `refuse-networking-failed`, `refuse-empty-argument`, `refuse-no-client` | | **did not fire in 140 s** |
+
+So the route is not where it stops. The composed name reaches the loader **eight seconds after the submit**, in the
+level the travel reaches, which is the chain the earlier page predicted from the code and could not observe. What
+does not happen is the loader's return: no COMPLETE, no FAILED, no "no viewports" -- and 30 s after the submit the
+CPU is **6 of 6 samples in the kernel** (`0x80024a96`-`0x80024a98`), where the unarmed runs of the same file
+(`acc1`, `acc2`) still sample user-space EIPs. The frames agree: `+30 s` repaints 7,169 px, and `+60 s` and `+100 s`
+are byte-identical, with the console gone for the rest of the boot.
+
+**The caveat is the one that matters.** This run had thirteen software breakpoints patched into the image, and a
+control that isolates them is not in this boot: `acc1`/`acc2` typed the same command without breakpoints and stayed
+in user space, so "the loader takes the guest down" and "the breakpoint set did" are both consistent with what was
+seen. The instrument that decides it is one boot with a single arm (`compose` only) and the same typing, read by
+the same `cpu=` samples -- and the instrument after that is inside the loader: the name is logged at `0x134eb1`,
+so the next markers are the file-manager read (`0x00134960`, asked from `0x0013499b`) and the COMPLETE / FAILED
+branches at `0x13560e` / `0x13567d`, which bound *where* between them the loader stops.
+
+**What it settles regardless of the caveat.** The console route is a travel whose payload is a URL option, the
+loader is reached in the level that travel reaches, and the loader logs the composed name -- so 6.4's acceptance
+has a working route and a failing load, and the load, not the route, is the subject now.
+
 ## Not measured
 
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
   but the header the build compiled against, or a guest read of the class's property list, is what names it.
-* **The acceptance load itself**: the boot on the rebuilt disc stalls before the checkpoint file is opened
-  (*The first acceptance boot*), so what the engine does with a *loaded* file -- the writer's rule applied by
-  the reader, and the residue reconstructed on the way -- has not been observed yet.
+* **The acceptance load itself**: the route is measured now (*The route reaches the loader, and the loader does
+  not return*): the loader is entered eight seconds after the submit and logs the composed name, and it never
+  returns -- no COMPLETE, no FAILED. Whether the guest's fall to the kernel is the load's or the thirteen armed
+  breakpoints' is not settled, and the loader's interior between `0x134eb1` and `0x13560e` is the next reading.
+  What the engine does with a *loaded* file -- the writer's rule applied by the reader, and the residue
+  reconstructed on the way -- is still unobserved.
 
 **Answered since this list was written, and kept out of it.** The dispatch slot is named in *The slot the load
 dispatches through*: `+0x10` is the two-argument `ProcessEvent` and `Actor` overrides it with a gate. The 32

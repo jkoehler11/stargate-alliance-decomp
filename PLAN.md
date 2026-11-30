@@ -21994,9 +21994,13 @@ the `+0x548` dword's name, and where the 1,112 residue objects are constructed.
 - [x] 5.4 **the reference half of the checkpoint format** -- resolution, binding, the load events and the writer's
   baseline are all measured; the `+0x10` slot is named by the class-table census.
 - [~] 6.4 **a rebuilt checkpoint a load accepts** -- the format side is complete (selection rule, baseline, order,
-  name-and-class contract, and the zero-reference rule); what is left is a rebuilt checkpoint loaded by the engine.
-  The subject and the disc are made (`make checkpoint-set`, `tools/xemu/iso-overlay.sh`) and the harness takes both
-  (`checkpoint-load.sh SG1_ISO=... SG1_WATCH=...`); the boot is the reading still outstanding.
+  name-and-class contract, and the zero-reference rule) and **the route is measured**: the console `loadgame`
+  path is a travel whose payload is a `?loadgame=` URL option, and an armed trace (`acc4`, 13 exec breakpoints on
+  the route's stage literals) has the loader entered from `0x00149402` eight seconds after the submit, logging
+  `Loading save game: %s` -- and never returning (no COMPLETE, no FAILED). What is left is inside the loader and
+  one control: whether the guest's fall to the kernel 30 s later is the load's or the breakpoint set's (one boot
+  with `compose` armed only, same typing, same `cpu=` samples), then markers between `0x134eb1` and `0x13560e`
+  (`0x00134960`'s read, the COMPLETE/FAILED branches).
 
 Files: `tools/checkpoint-map-baseline.py`, `inventory/checkpoint_map_blocks.csv`,
 `inventory/checkpoint_map_tags.csv`, `inventory/checkpoint_map_census.csv`, `inventory/map_defaults_corpus.csv`,
@@ -22032,6 +22036,42 @@ disc that carries it. Both are tools now, and the boot that reads them is the it
 Files: `tools/checkpoint-set.py`, `tools/xemu/iso-overlay.sh`, `tools/xemu/checkpoint-load.sh`,
 `tools/xemu/checkpoint-load.py`, `tools/build.sh`, `Makefile`, `docs/systems/CHECKPOINTS.md`, `PLAN.md`. No game
 data, no decompiled output.
+
+### Execution notes (2026-11-30, the console route reaches the loader, and the loader does not return)
+
+The previous note's negative -- "the console route stalls before it opens the file" -- rested on a 128 MB dump in
+which the composed name was absent. That is a negative about a *name* the loader composes, uses and frees, and it
+was wrong about the route. Two instruments and one boot now read the route where its branches are.
+
+- **`tools/loadgame-refusals.py`** (`make loadgame-refusals`, `inventory/loadgame_refusals.csv`) reads the route's
+  three bodies -- `GameInfo.LoadSaveGame` `0x00149370`, the console body `0x00136a40`, the loader `0x00134d40` --
+  and lists every `push imm32` whose target is a printable string, with the call that consumes it: **68 literals,
+  14 of them stage markers**. The doc's block is generated from the artifact and `--check`/`--check-doc` hold it in
+  `make ci` without the dump.
+- **The route is a travel.** The console body composes the name (prepending `C_` when the argument carries neither
+  `Q_` nor `C_`, `0x136bc5`/`0x136c2e`), reads the current level's name at `[GameInfo+0xf4c]`, builds
+  `%s?Game=StargateGame.StoryModeGame?loadgame=%s?Name=%s` (`0x005096b0`) and calls the engine's vtable
+  `[edx+0xb0]` (`0x136dd1`). The loader is therefore downstream of a level load, which is why a stall *looks* like
+  a load that never opened a file.
+- **The harness can type a route while breakpoints are armed.** `drive.py --brk-send=SECS:TEXT` schedules guest
+  keys inside a `brk=` step's wait (`~` Tab, `^` Return, `+` space), and `checkpoint-load.sh` takes `SG1_BRK` /
+  `SG1_SEND`. Measured on `acc4`: `compose` `0x136a40` +28.2 s, `file-composed` `0x136b71` +28.3 s, `travel-url`
+  `0x136d96` +28.5 s, `browse` `0x137085` +28.7 s, `loader` `0x134d40` +36.0 s, `loader-open` `0x134eb1` +36.2 s,
+  and **no** COMPLETE / FAILED / refusal in the following 140 s.
+- **The control is missing and named.** Thirteen software breakpoints were patched in, and 30 s after the submit
+  the CPU is 6 of 6 samples in the kernel where `acc1`/`acc2` (same command, no breakpoints) sample user space. So
+  the next measurement is one boot with `compose` armed only, and then the loader's interior: `0x00134960`'s read
+  call from `0x0013499b`, and the `0x13560e`/`0x13567d` branches.
+- **Two instrument defects fell out of running it.** `xdotool search --onlyvisible` answered zero windows while
+  `xdotool search --name .` listed the emulator (a session whose window manager reports nothing as viewable), which
+  cost two boots at "no xemu window"; `windows()` now retries without the visibility filter and still takes the
+  largest window. And the first wait is a knob (`SG1_SECONDS`) because a cold disc image took 207 s to map the
+  window, not 75.
+- **Not in this PR**: `+0x548`'s name (still needs the guest's property list), and the acceptance load itself.
+
+Files: `tools/loadgame-refusals.py`, `inventory/loadgame_refusals.csv`, `tools/xemu/drive.py`,
+`tools/xemu/checkpoint-load.sh`, `Makefile`, `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`,
+`docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`. No game data, no decompiled output.
 
 ### Execution notes (2026-11-30, the residue is built by a defaults property, and the console route stalls before it opens the file)
 

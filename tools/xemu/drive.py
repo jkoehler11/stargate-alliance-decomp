@@ -336,13 +336,23 @@ def windows():
     whichever came last -- and a level load re-creates xemu's window. The drawn one is the largest, and the size
     is also what the crop arithmetic assumes, so that is the choice.
     """
+    # `--onlyvisible` is the first choice and it is not enough: one session answered **zero** windows for every
+    # title and every class while `xdotool search --name .` still listed the emulator's window (2026-11-30), and
+    # the run then fails at the first step with "no xemu window" on a guest that is running. The filtered search
+    # is therefore retried without the visibility test, and the largest window still wins -- which is the rule
+    # that keeps a helper window from being captured.
     ids = []
     for pattern in ("xemu", "Stargate", ""):
-        args = ["xdotool", "search", "--onlyvisible", "--name", pattern] if pattern else \
-               ["xdotool", "search", "--onlyvisible", "--class", "xemu"]
-        got = run(args).stdout.split()
-        if got:
-            ids = got
+        for only in (["--onlyvisible"], []):
+            if pattern:
+                args = ["xdotool", "search"] + only + ["--name", pattern]
+            else:
+                args = ["xdotool", "search"] + only + ["--class", "xemu"]
+            got = run(args).stdout.split()
+            if got:
+                ids = got
+                break
+        if ids:
             break
     out = []
     for wid in ids:
@@ -564,6 +574,32 @@ def send(window, name, value):
     return "%s %r" % (name, value)
 
 
+BRK_KEY_GAP = 0.25
+
+
+def brk_keys(text):
+    """One QMP `sendkey` name per character: `~` Tab, `^` Return, `+` (or a space) the space bar."""
+    keys = []
+    for ch in text:
+        if ch == "~":
+            keys.append("tab")
+        elif ch == "^":
+            keys.append("ret")
+        elif ch in (" ", "+"):
+            keys.append("spc")
+        elif ch == "_":
+            keys.append("shift-minus")
+        elif ch == ".":
+            keys.append("dot")
+        elif ch == "-":
+            keys.append("minus")
+        elif ch.isalnum():
+            keys.append(ch.lower())
+        else:
+            raise SystemExit("--brk-send: %r is not a key this step can type" % ch)
+    return keys
+
+
 def say(*args):
     """Unbuffered: the harness is often run over ssh, where stdout is a pipe and a buffered log hides progress."""
     print(*args, flush=True)
@@ -768,6 +804,13 @@ def main():
                          "so without this an armed load reports every label dead for a reason that is input, not the "
                          "route. Repeatable, e.g. --brk-tap=8:a --brk-tap=25:a")
 
+    ap.add_argument("--brk-send", action="append", metavar="SECS:TEXT",
+                    help="type TEXT into the guest from inside a brk= step's wait, one scheduled key every "
+                         "0.25 s: the route a breakpoint set is armed for has to be *typed* while those "
+                         "breakpoints are in, and a step list cannot type from inside a wait. `~` is Tab, "
+                         "`^` is Return, a space is the guest's space bar, and letters, digits, `.`, `_`, `-` "
+                         "type themselves. Repeatable, e.g. --brk-send=2:~ --brk-send=4:spc "
+                         "--brk-send=5:loadgame C_M02B_Secondsymbol.sgs --brk-send=25:^")
     ap.add_argument("--brk-copies", type=int, default=4,
                     help="copies of one pattern to arm (a package's bytecode can have more than one in RAM)")
     ap.add_argument("--brk-keep", action="store_true",
@@ -815,6 +858,18 @@ def main():
         except ValueError:
             raise SystemExit("--brk-tap=%r is not SECS:BUTTON" % spec)
     BRK_TAPS.sort()
+    BRK_SENDS = []
+    for spec in args.brk_send or []:
+        secs, sep, text = spec.partition(":")
+        try:
+            start = float(secs)
+        except ValueError:
+            raise SystemExit("--brk-send=%r is not SECS:TEXT" % spec)
+        if not sep or not text:
+            raise SystemExit("--brk-send=%r is not SECS:TEXT" % spec)
+        for i, key in enumerate(brk_keys(text)):
+            BRK_SENDS.append((start + i * BRK_KEY_GAP, key))
+    BRK_SENDS.sort()
     BRK_KINDS = []
     for item in str(args.brk_kind).split(","):
         item = item.strip()
@@ -1296,6 +1351,15 @@ def main():
                         # The card is a *wait for input*: with the guest frozen on it, every armed pattern sits behind
                         # a keypress, so a tap scheduled here is what lets the load reach the code under the
                         # breakpoints at all.
+                        while BRK_SENDS and started + BRK_SENDS[0][0] <= time.time():
+                            delay, key = BRK_SENDS.pop(0)
+                            got = cmd("human-monitor-command", {"command-line": "sendkey " + key})
+                            say("         brk-send %s at %.1fs (%s)"
+                                % (key, time.time() - started,
+                                   (got or {}).get("return", "").strip() or "ok"))
+                            if not BRK_SENDS:
+                                # a key schedule that has run out is not a reason to stop waiting
+                                pass
                         while taps and started + taps[0][0] <= time.time():
                             delay, button = taps.pop(0)
                             if PAD is None:
@@ -1305,6 +1369,8 @@ def main():
                                 % (PAD.tap(button, PAD_HOLD), time.time() - started,
                                    max(0.0, deadline - time.time())))
                         wait_for = max(1.0, min(args.brk_timeout, deadline - time.time()))
+                        if BRK_SENDS:
+                            wait_for = max(0.2, min(wait_for, started + BRK_SENDS[0][0] - time.time()))
                         if taps:
                             # Do not sleep past the next tap: wait_stop blocks, and a press delivered after the
                             # timeout the guest needs it inside is the same as no press.
