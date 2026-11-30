@@ -85,8 +85,10 @@ UObject                    0x00077860 (constructor), 0x6c-byte instance
 
 Two `ProcessEvent` overloads are virtual at fixed slots, and the two-argument one is the slot a
 load raises its script events through (`docs/systems/CHECKPOINTS.md`). `Actor` overrides it with a
-36-byte gate — an actor whose `+0xa0` object is missing, or whose `+0x548` byte has bit 3 clear, or
-that is raised while `0x005fe12c` is non-zero never sees the event, and nothing logs the drop.
+36-byte gate that refuses three ways, each now measured: its `+0xa0` object — `Actor.Level`, the `LevelInfo`
+actor — is missing, bit 3 of that object's `+0x548` dword is clear, or the `CollectGarbage` purge latch at
+`0x005fe12c` is set. An actor the gate refuses never sees the event, and nothing logs the drop
+(`inventory/actor_gate_operands.csv`, `docs/systems/CHECKPOINTS.md`).
 `ProcessEvent` takes the script function's `FFrame` and runs the bytecode. Its by-name twin sits at
 `0x00064770`, the binder at `0x0003a030`, and `FFrame::Step` — the interpreter loop — at `0x000398e0`
 (1,583 bytes). `UObject::ProcessInternal` at `0x00048bf0` is the native half the VM calls into. Those

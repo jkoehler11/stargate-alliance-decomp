@@ -517,7 +517,15 @@ is `Engine.GameInfo.SavePackage` / `LoadSaveGame`, both natives without a serial
 
 So the chain is: **both writes come from `GameProfile`** (profile start and continue), through `GameInfo.SavePackage`;
 **both loads come from `PlayerController` as a console command**, not as a call to the native — and the checkpoint
-filename is composed there, `c_<mission>_<checkpoint>.sgs`. `GameInfo.PostLogin` is the resume path: when
+filename is composed there, `c_<mission>_<checkpoint>.sgs`.
+
+**What receives the loader's two events (2026-11-30).** `tools/savegame-events.py` (`make savegame-events`,
+`inventory/savegame_events.csv`) reads every declaration of `LoadSaveGameInfo` and `PostLoadSavedGame` out of the
+shipped `ScriptText` and resolves each class's parent: **2 declarations and 18 overrides**, every row an actor class.
+`Actor`'s declaration is empty, so an actor that does not override gets nothing; seventeen do override
+`PostLoadSavedGame`, fifteen of them chain `Super`, and `GravCraneLifter` / `KarmaTowActor` do not. Both events are
+raised through `Actor`'s gated `+0x10` slot, so a class the gate refuses loses its only post-load callback silently
+(`docs/systems/CHECKPOINTS.md`, *Who the load's two events reach*). `GameInfo.PostLogin` is the resume path: when
 `bIsSaveGame` is set it calls `LoadSaveGame(SaveGameFileName)` for the filename a console command left pending.
 Eligibility is opt-in and per-class: `MarkForSaveGame` is called from six places, four of them the engine's own
 `PreSaveGame` hook, which is consistent with the exporter's actor set rather than a bespoke selection pass.
