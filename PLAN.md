@@ -22073,6 +22073,35 @@ Files: `tools/loadgame-refusals.py`, `inventory/loadgame_refusals.csv`, `tools/x
 `tools/xemu/checkpoint-load.sh`, `Makefile`, `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`,
 `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`. No game data, no decompiled output.
 
+### Execution notes (2026-11-30, the loader's interior is one gate and one success marker)
+
+The trace above stops at the `Loading save game` log. This note reads the body it stops in, without a boot, and
+turns the next boot's arm set from thirteen markers into three.
+
+- **`tools/loadgame-loader.py`** (`make loadgame-loader`, `inventory/loadgame_loader_blocks.csv`) walks
+  `0x00134d40` as **122 basic blocks in 745 instructions**, recording each block's terminator and target, every
+  call, every pushed literal and the stage each names: 8 stages, 1 gate. `--check` and `--check-doc` run in
+  `make ci` without the dump.
+- **Three outcomes, one epilogue.** No-viewports (`0x1356b4`), FAILED (`0x135678`) and COMPLETE (`0x1355ee`) all
+  converge on the same `ret 0x4` at `0x1356f5`, so a load that logs nothing after `loader-open` is *inside* the
+  body, not past its return.
+- **One call decides the load, and it is an object load.** `0x134f64` enters `0x00073660`, a `LoadObject` wrapper;
+  a null return jumps to FAILED, a non-null one falls into `0x134f74` -- `POST LOAD INITIALISATION`, four
+  instructions after the call. That is the marker the next boot arms, with `loader-open` and the call site, instead
+  of the whole route's thirteen.
+- **The viewport gate is the head of the body** (`0x134d60`), and the trace's silence on its literal excludes it:
+  the client and its viewport list were live at entry.
+- **`TRAVEL_` names take a different prefix arm** (`0x134d9e`, `__wcsnicmp` of 7; `0x134dbb` builds the prefix from
+  `Auto` and `defaultdevice`), which is the reader the console body's `TRAVEL_%s.sgs` spelling (`0x136cc6`) needed.
+- **Correction:** the loader does not call `0x00134960`, the file-manager body the previous note named as its read
+  call; its only route to a file is the object load. `tools/loadgame-refusals.py` gains the loader's
+  `POST LOAD INITIALISATION` marker as a stage, so its artifact holds 15 stage rows of 68 literals.
+- **Not in this PR**: the single-arm control boot and the guest-side read of the load -- both need the emulator.
+
+Files: `tools/loadgame-loader.py`, `inventory/loadgame_loader_blocks.csv`, `tools/loadgame-refusals.py`,
+`inventory/loadgame_refusals.csv`, `Makefile`, `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`,
+`docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`. No game data, no decompiled output.
+
 ### Execution notes (2026-11-30, the residue is built by a defaults property, and the console route stalls before it opens the file)
 
 Two of the three items the page's *Not measured* list carried are settled; the third (`+0x548`'s name) is not, and
