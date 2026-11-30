@@ -1605,36 +1605,42 @@ map's block for the same actor decides between "class default" and "as placed", 
 repository already has a locator for. The tag order then needs the same witness to go past 263 of 431. Both are
 made in the section below, from the map's own block.
 
-## The map's block for the same actor: the baseline, the nulls and the order (2026-11-30)
+## The map's block for the same actor: the baseline, the zero references and the order (2026-11-30)
 
 The delta join above measures every written tag against its **class default** and cannot tell that baseline from
 the actor's **placed value**: a checkpoint snapshots a level, so "unchanged since the editor placed it" is the
-other rule that would leave the 1,437 tags it cannot explain. The `.unr` the checkpoint belongs to holds that
+other rule that would leave the tags the join cannot explain. The `.unr` the checkpoint belongs to holds that
 second witness — the same engine serialising the same class through the same property walk, written at placement
 time — and the reference census above already matches a checkpoint's exports to it by name and class.
 
 `tools/checkpoint-map-baseline.py` (`make checkpoint-map-baseline`, five artifacts) reads that block for every
 matched actor and compares the two tag by tag. The locators are the ones the corpus owns rather than a new reader:
 the checkpoint side is `checkpoint-refs.py`'s schema clause and the map side is `prop-stream.find_block`, which
-takes the placed actor's native prefix into account (`record_class`, the `2*w + 13` prefix record). The comparison
-is the class-default join's canonical form, and the two readings — *is it the class default* and *is it what the
-map placed* — are reported separately so the verdict is a table rather than a rule.
+takes the placed actor's native prefix into account (`record_class`, the `2*w + 13` prefix record). `find_block`
+answers the *locator's* parse — names, types and widths, no value — so the comparison re-reads the located block
+with its values (`decoded_block`). That step is the difference between this section and its first version: with
+the values off, every reference on the map side canonised as `None`, and a 1,712-tag artefact read as a
+population of default-valued writes. All 407 blocks here, and all 121,884 of the corpus's, decode.
 
-**What the map settles, and what it does not.** It excludes the placed baseline outright: **1,437 tags are
-byte-for-byte what the level placed and differ from the class default**, so a writer that suppressed unchanged
-values would have dropped every one of them. It explains most of the equal-to-default population as a serialiser
-property rather than a failed delta (`PhysicsVolume` is written as `None` by the map too, at placement, on every
-class that carries it — the same four properties dominate the maps' own 446,869 zero-valued tags). And it settles
-the order: **407 of 407 blocks order their shared tags exactly as the map's block for the same actor does**,
-against 263 of 431 on the defaults block, so the order is the class's property-list order and it is readable from
-any map instance rather than derivable from the defaults alone.
+**What the map settles.** It excludes the placed baseline outright: **3,153 tags are byte-for-byte what the level
+placed and differ from the class default**, so a writer that suppressed unchanged values would have dropped every
+one of them. It settles the order too: **407 of 407 blocks order their shared tags exactly as the map's block for
+the same actor does**, against 263 of 431 on the defaults block, so the order is the class's property-list order
+and it is readable from any map instance rather than derivable from the defaults alone. And the equal-to-default
+population turns out to be one thing: **443 written tags carry index 0**, and the map's block says what the value
+was — 418 place the level's own `DefaultPhysicsVolume4` (56 bytes, not an export of the save file) and 25 are
+properties a class assigns at run time (`Mover.SavedTrigger`, `Mover.Base`, `StaffCannon.Base`,
+`AlkeshBomber.TransportRings`). The tag is written because the runtime value differs from the class default; a
+package can only carry an index into its own tables, so an unexported target and a cleared field both land on 0,
+and the file cannot tell a reader which it was. A rebuilt writer must reproduce the zero tag either way.
 
-**What is left is 32 tags, and it is not a baseline question.** Seven are `KParams` on `Hummvee`: the checkpoint
-carries the class default where the level placed a `KarmaParams` object, which is the one direction the
-class-default reading does not cover (a script that reassigns a class default at runtime would produce it, and so
-would a property the writer restores). Twenty-five are equal to the class default on properties the map does not
-tag at all, where placement and the class default are the same value by definition. Both are recorded here rather
-than argued: they are 0.6% of the compared stream, and a rebuilt writer reproduces the file it is given either way.
+**The residue is one property and one comparison.** Seven `KParams` tags on the `Hummvee` (one per mission) are
+the only rows where the checkpoint's own object, the map's placed object and the class default all resolve to
+`KarmaParamsRBFull'KarmaParamsRBFull0'` — the engine names a Karma params object after its class with a counter —
+while serialising to 121, 91 and 92 bytes. The `(class, name)` key is the loader's binding rule and not an
+identity, so the census reports those rows as `ambiguous-name` instead of deciding them; the sizes prove the
+objects differ. Every other row decides, and `both-default` is 0: there is no tag left whose value equals both
+the class default and the placed value.
 
 **The binder's name is a check, not a search.** All 664 names a checkpoint takes from its map occur there exactly
 once, so a load can bind an export to a level object by name and verify the class; the 12 maps that do carry
@@ -1644,45 +1650,44 @@ whose two blocks were compared here.
 
 <!-- generated:checkpoint-map-baseline -->
 
-**The writer's baseline is the class default. Of the 5,579 tags on the 407 actors whose map block can be read, 1,437 carry exactly the value the level placed and a different value from the class default -- a writer measuring against placement would have dropped every one of them.**
+**The writer's baseline is the class default. Of the 5,579 tags on the 407 actors whose map block can be read, 3,153 carry exactly the value the level placed and a different value from the class default -- a writer measuring against placement would have dropped every one of them.**
 
-`tools/checkpoint-map-baseline.py` (`make checkpoint-map-baseline`) reads the `.unr` block for every checkpoint export the reference census already matched by name and class, locates it with the map-side locator (`prop-stream.find_block`, which knows a placed actor's native prefix and reads the value test), and compares the two tag by tag in the same canonical form the class-default join uses -- names as strings, references as the class and object they name, structs field by field. Of the nine files' 1,776 exports, 664 name an object their map also holds and 407 hold serialised data on both sides -- the actors whose two blocks can be compared; 257 of the matched names are of the zero-size exports that carry no block at all, and the other 1,112 exports are the runtime residue with no map object to read.
+`tools/checkpoint-map-baseline.py` (`make checkpoint-map-baseline`) reads the `.unr` block for every checkpoint export the reference census already matched by name and class, locates it with the map-side locator (`prop-stream.find_block`, which knows a placed actor's native prefix), and **re-reads the located block with its values decoded**: `find_block` answers the locator's name/type/width parse and no value, so comparing that parse canonised every reference on the map side as `None` and turned a 1,712-tag artefact into a population. All 407 of 407 map blocks decode, and the two blocks are then compared tag by tag in the class-default join's canonical form -- names as strings, references as the class and object they name, structs field by field. Of the nine files' 1,776 exports, 664 name an object their map also holds and 407 hold serialised data on both sides -- the actors whose two blocks can be compared; 257 of the matched names are of the zero-size exports that carry no block at all, and the other 1,112 exports are the runtime residue with no map object to read.
 
 Each tag gets two readings -- is it its class default, and is it what the map placed -- and the pair is the verdict:
 
 | verdict | tags | what it says about the writer |
 |---|---:|---|
-| `unchanged-default` | 1,437 | unchanged since placement, yet written -- the placed baseline is excluded |
-| `both-default` | 418 | equal to the class default and tagged by the map too -- the property is written whatever its value |
-| `changed` | 2,265 | differs from the placed value and from the class default -- a real delta |
-| `reset-to-default` | 7 | equals the class default where the map placed something else |
-| `default-no-placed-tag` | 25 | equals the class default and the map does not tag it -- unexplained |
+| `unchanged-default` | 3,153 | unchanged since placement, yet written -- the placed baseline is excluded |
+| `both-default` | 0 | equal to the class default and to the placed value -- no residue left |
+| `ambiguous-name` | 7 | an object reference whose name the class's own package gives to a *different* object -- the name binds a load but cannot decide a delta |
+| `changed` | 549 | differs from the placed value and from the class default -- a real delta |
+| `reset-to-default` | 418 | written 0 where the map placed a real object -- a reference the file cannot name |
+| `default-no-placed-tag` | 25 | written 0 where the map tags nothing -- the class assigns the property at run time, and the target is either cleared or outside the export set |
 | `no-placed-tag` | 1,427 | the map does not tag this property, so placement equals the class default and nothing about the baseline is decided |
 | `unknown-default` | 0 | no defaults block on the class chain -- not counted either way |
 
-**The null references are a property of the serialiser, not a failed delta.** 450 tags carry the class's own default, and 418 of them are `both-default`: the map's writer tagged the same value at placement, on the same objects, so those properties are tagged whatever their value. The population is small and named -- the busiest pairs are `IntelligentSpawner.PhysicsVolume` 183, `Mover.PhysicsVolume` 105, `Trigger.PhysicsVolume` 46, `SGUseTrigger.PhysicsVolume` 20, `AutosaveCheckpoint.PhysicsVolume` 11 -- and it is the same set the map corpus repeats (`StaticMeshActor.Level` 32,193, `StaticMeshActor.PhysicsVolume` 32,193, `StaticMeshActor.StaticMesh` 32,193, `StaticMeshActor.Tag` 32,190). What the map does not explain is the other 32: `Mover.SavedTrigger` 20, `Hummvee.KParams` 7, `StaffCannon.Base` 2, `Mover.Base` 2, `AlkeshBomber.TransportRings` 1.
+**A zero reference means the file cannot name its target, and the map's block says which.** 443 written tags carry a zero reference: 418 where the map placed a real object, 25 where it tagged nothing. In the first group the map's value is the level's own object -- `PhysicsVolume` on every placed actor is `DefaultPhysicsVolume'DefaultPhysicsVolume4'`, 56 bytes, which the checkpoint does not export -- so the runtime value differs from the class default and the file can only write index 0. The busiest pairs are `IntelligentSpawner.PhysicsVolume` 183, `Mover.PhysicsVolume` 105, `Trigger.PhysicsVolume` 46, `SGUseTrigger.PhysicsVolume` 20, `AutosaveCheckpoint.PhysicsVolume` 11. The second group is the properties a class assigns at run time: `Mover.SavedTrigger` (`SavedTrigger = Other;` and `SavedTrigger = None;` are both in `Engine.u`'s own `Mover` text), `Mover.Base` and `StaffCannon.Base`, and `AlkeshBomber.TransportRings` (`= Spawn(class'TransportRings', self, ...)`). There a 0 cannot be told from a field the script cleared or a target outside the export set, and that ambiguity is the file's, not the writer's.
 
-`reset-to-default` is the one direction the class-default reading does not cover: the checkpoint writes the class default where the level placed something else, and 7 tags do. `default-no-placed-tag` is its mirror for properties the map never tags, where placement and the class default are the same value by definition -- a written tag that repeats it with nothing placed to have changed from.
+**The 7 `KParams` tags are the one comparison the name cannot make.** Three packages export an object of class `KarmaParamsRBFull` named `KarmaParamsRBFull0` -- the engine names a Karma params object after its class with a counter -- so the cross-package key `(class, name)` calls them equal although they are different objects: 121 bytes in the checkpoint, 91 in the map, 92 in `StargateVehicles.u`. A reference is reported `ambiguous-name` when the class's own package gives the same `(name, class)` to an object of a different size, and these seven are that whole population. The same-key objects are why a rebuilt writer cannot copy the class default's reference and be done: it must export the instance's own object and point the tag at it.
 
 **The tag order is the class's property-list order, and the map's block reproduces it on 407 of 407 blocks.** The previous measurement could only say the checkpoint's order was *closer* to the defaults block (263 of 431 blocks) than to the declaration list (0); scored against the map's own block for the same actor -- the same instance, serialised by the engine at placement -- every block with two or more shared tags is in order. So a rebuilt writer does not have to derive the order: it is readable from any map block of the class, and the defaults block was a *shorter* witness rather than a different rule.
 
 **The binder's name is unique, so the class is a check and not a disambiguator.** None of the 664 names a checkpoint takes from its map is duplicated in that map's export table, although 12 of the 73 maps do carry duplicate export names overall -- none of them on an object a checkpoint names. A load can therefore bind by name and verify the class, and the 257 matched exports that hold no serialised data carry that same name-and-class contract with no block to compare.
 
-**The control: the same rule on the maps, where the editor wrote the file.** Over the 121,884 blocks of all 73 maps, 184,237 tags take their default from an ancestor's own block and 9 of them equal it, 0.005% of that population, against 25 of 1,744 on the nine checkpoints by the same reading (1.4%). So where the default is read rather than inferred, the rule fails on both sides, and the checkpoint's rate is the higher one. The 776,720 tags whose default is the type's zero (no ancestor tags the property) are the population both writers tag regardless, and the maps carry 446,869 of them.
+**The control: the same rule on the maps, where the editor wrote the file.** Over the 121,884 blocks of all 73 maps (121,884 of them decoded), 184,237 tags take their default from an ancestor's own block and 43 of them equal it, 0.023% of that population, against 25 of 1,744 on the nine checkpoints by the same reading (1.4%): 7 of those are the `ambiguous-name` collision and the other 18 sit on exports no map block can be read for, so where a comparison exists the checkpoint's rule holds without exception. The 776,720 tags whose default is the type's zero (no ancestor tags the property) are the inferred half, and 1,375 of them equal it.
 
 <!-- /generated:checkpoint-map-baseline -->
 
 ## Not measured
 
-* The name of the dispatch slot the load calls its two script events through. The offset is measured
-  (`+0x10` of the receiver's table) and it is not `ProcessEvent`'s `+0x54`; naming that virtual needs a
-  reader for the class tables, not another body of the load path.
 * Where the 1,112 residue objects are *created*. The loader constructs none of them — it rebuilds the level's
   actor array from objects the package reader made — so their spawn bodies sit in the classes that hold the
   references, not on the load path.
-* Where the 32 tags the map's witness does not explain come from — `KParams` on `Hummvee` (7) and the
-  equal-to-class-default tags on properties the map never writes (25). The baseline itself is settled (the class
-  default, *The map's block for the same actor*); these are the residual and both readings of them are named
-  there.
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
   but the header the build compiled against, or a guest read of the class's property list, is what names it.
+
+**Answered since this list was written, and kept out of it.** The dispatch slot is named in *The slot the load
+dispatches through*: `+0x10` is the two-argument `ProcessEvent` and `Actor` overrides it with a gate. The 32
+unexplained tags are settled in *The map's block for the same actor*: 25 are zero references and 7 are the
+`ambiguous-name` collision. Neither is a residual any more.

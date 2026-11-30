@@ -21824,8 +21824,8 @@ already answered. Both are dealt with here, plus the write half's first measurem
 rule and its open half is the baseline and the name-and-class contract (note below).
 
 
-- [~] 5.4 **the reference half of the checkpoint format** -- resolution and binding measured; the name of the
-  `+0x10` dispatch slot is the last read.
+- [x] 5.4 **the reference half of the checkpoint format** -- resolution, binding, the load events and the
+  writer's baseline are measured; the `+0x10` slot is named by the class-table census (note below).
 - [~] 6.4 **a rebuilt checkpoint a load accepts** -- the writer's selection rule is measured
   (the delta join: 90.8% of tags differ from the class default, the residue is null
   references); open: the baseline (class default versus the map's placed value) and the
@@ -21924,3 +21924,53 @@ Files: `tools/checkpoint-map-baseline.py`, `inventory/checkpoint_map_blocks.csv`
 `inventory/checkpoint_map_tags.csv`, `inventory/checkpoint_map_census.csv`, `inventory/map_defaults_corpus.csv`,
 `inventory/map_defaults_properties.csv`, `Makefile`, `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`,
 `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`. No game data, no decompiled output.
+
+### Execution notes (2026-11-30, the map side was comparing references undecoded, and the save surface's residue is gone)
+
+The note above closed 6.4's format half and left two items on 5.4: the `+0x10` slot's name and the 32 tags the
+map's witness did not explain. The slot was already named in the page's own *The slot the load dispatches through*
+(`+0x10` is the two-argument `ProcessEvent`, `Actor` overrides it with a gate; `inventory/class_event_slot.csv`),
+so what was left was the residue -- and it was a defect in the comparison, not a property of the writer.
+
+- **`prop-stream.find_block` answers the locator's parse and no value.** `checkpoint-map-baseline.py` compared that
+  parse against the checkpoint's block, so every object reference canonised as `None` on the map side: a nonzero
+  reference read `differs` and a zero one read `same`. `decoded_block()` re-reads the located start with the values
+  on -- all 407 blocks of the join and all 121,884 of the map corpus decode -- and 1,712 of the 5,579 tags move.
+- **The corrected tally: 3,153 `unchanged-default`, 1,427 `no-placed-tag`, 549 `changed`, 418 `reset-to-default`,
+  25 `default-no-placed-tag`, 7 `ambiguous-name`, 0 `both-default`.** The placed baseline stays excluded, and it is
+  now excluded by more evidence: 3,153 tags are what the level placed and differ from the class default, against
+  1,437 before the fix, because the references now compare instead of reading `None`.
+- **The equal-to-default population is 443 zero references, and the map says what the value was.** 418 place the
+  level's own `DefaultPhysicsVolume4` (56 bytes, not an export of the save file); 25 are properties a class assigns
+  at run time (`Mover.SavedTrigger` -- `SavedTrigger = Other;` and `SavedTrigger = None;` are both in `Engine.u`'s
+  own Mover text -- `Mover.Base`, `StaffCannon.Base`, and `AlkeshBomber.TransportRings = Spawn(...)`). The writer
+  writes the tag because the runtime value differs from the class default; a package carries only an index into its
+  own tables, so an unexported target and a cleared field both land on 0, and the file cannot tell a reader which it
+  was. This **withdraws** the previous note's "the map tagged them at placement too": in 418 of the 443 the map
+  placed a real object and the checkpoint wrote 0.
+- **The 7 `KParams` rows are the one comparison a name cannot make, and they are a verdict now.** Three packages
+  export a `KarmaParamsRBFull` named `KarmaParamsRBFull0` -- the engine names a Karma params object after its class
+  with a counter -- while serialising to 121 (checkpoint), 91 (map) and 92 (`StargateVehicles.u`) bytes. The
+  `(class, name)` key is the loader's binding rule, not an identity, so a reference is `ambiguous-name` when the
+  class's own package gives the same name and class to an object of a different size. That is the whole population.
+- **The control moves with the same fix: 43 of 184,237 ancestor-default tags equal it (0.023%), not 9.** The
+  checkpoints' 25 of 1,744 (1.4%) split into the 7 `ambiguous-name` rows and 18 on exports no map block can be read
+  for, so where a comparison exists the rule holds on both corpora without exception. `map_defaults_corpus.csv`
+  gains `blocks_decoded` (121,884 of 121,884) so the control states its own provenance.
+- **Page and ledger.** `docs/systems/CHECKPOINTS.md`'s map section is rewritten with these numbers, and its *Not
+  measured* list drops the dispatch slot (measured) and the 32 tags (settled). `docs/UNKNOWNS.md` U5 says the same
+  in the same commit.
+
+**Next.** The save surface's format side is closed. What remains is 6.4's acceptance run -- a rebuilt checkpoint
+loaded by the engine, which needs the xemu map-load harness -- and the two residuals that need a header or a boot:
+the `+0x548` dword's name, and where the 1,112 residue objects are constructed.
+
+- [x] 5.4 **the reference half of the checkpoint format** -- resolution, binding, the load events and the writer's
+  baseline are all measured; the `+0x10` slot is named by the class-table census.
+- [~] 6.4 **a rebuilt checkpoint a load accepts** -- the format side is complete (selection rule, baseline, order,
+  name-and-class contract, and the zero-reference rule); what is left is a rebuilt checkpoint loaded by the engine.
+
+Files: `tools/checkpoint-map-baseline.py`, `inventory/checkpoint_map_blocks.csv`,
+`inventory/checkpoint_map_tags.csv`, `inventory/checkpoint_map_census.csv`, `inventory/map_defaults_corpus.csv`,
+`inventory/map_defaults_properties.csv`, `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`, `docs/ARTIFACTS.md`,
+`inventory/artifact_hashes.csv`, `PLAN.md`. No game data, no decompiled output.

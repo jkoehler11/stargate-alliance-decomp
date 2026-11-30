@@ -7,8 +7,8 @@ own, because they are questions about a *baseline*:
 * the class default is what `tools/checkpoint-defaults-join.py` compares against, but a checkpoint snapshots a
   level, so the writer may instead measure "has this changed since the level was placed?" -- and the map's own
   block for the same actor is the only record of the placed value;
-* the 1,719 object references written as `None` fit either baseline, and so does the tag order, which the
-  defaults block reproduces on 263 of 431 blocks and the declaration list on none.
+* the 1,719 zero-valued object references looked as if they fitted either baseline, and so did the tag order,
+  which the defaults block reproduces on 263 of 431 blocks and the declaration list on none.
 
 The `.unr` a checkpoint belongs to carries that second witness. It is the same engine serialising the same class
 through the same walk, written by the editor at placement time, and `tools/checkpoint-refs.py` already matches a
@@ -17,13 +17,14 @@ map's block for each matched actor and compares the two per tag, canonically and
 
 Four things fall out, and they are one story -- what a written tag is a delta *against*:
 
-1. **the baseline is the class default, not the placed value.** 1,437 of the tags the checkpoint writes are
+1. **the baseline is the class default, not the placed value.** 3,153 of the tags the checkpoint writes are
    byte-for-byte what the map placed (so "unchanged") and differ from the class default: a writer that measured
-   against placement would have omitted every one of them. 7 tags go the other way (`KParams` on `Hummvee`) and
-   are the whole residue of that reading.
-2. **the null-reference population is a property of the serialiser, not a failed delta.** `PhysicsVolume` is
-   written as `None` by the map too, at placement, on every class that carries it -- 20 (class, property) pairs,
-   the map's own writer agreeing with the checkpoint's. What the map does not explain is 25 tags.
+   against placement would have omitted every one of them.
+2. **a zero reference is a reference the file cannot name.** 443 written tags carry index 0: 418 where the map
+   placed the level's own `DefaultPhysicsVolume` (56 bytes, not an export of the save file) and 25 on properties
+   a class assigns at run time (`Mover.SavedTrigger`, `Base`, `AlkeshBomber.TransportRings`). The tag is written
+   because the value differs from the class default; a package can only carry an index into its own tables, and
+   an unexported target and a cleared field both land on 0.
 3. **the tag order is the class's property-list order, and the map's block reproduces it exactly**: every one of
    the blocks with two or more shared tags orders them as the map's own block for the same actor does, against
    263 of 431 on the defaults block. A rebuilt writer can therefore read the order from any map block of the
@@ -32,10 +33,21 @@ Four things fall out, and they are one story -- what a written tag is a delta *a
    is a check and not a disambiguator -- although 12 of the 73 maps do carry duplicate export names, just none of
    the actors a checkpoint names.
 
-The same parse answers the control question the page's next step named: the maps are a corpus of the same
-serialiser over ~50,000 blocks the editor wrote, so the delta rule is tested there too. On the tags whose class
-chain supplies a default, the maps carry **0** that equal it (`inventory/map_defaults_corpus.csv`), which is what
-makes the checkpoint's 25 an anomaly of the save writer rather than of the rule.
+**The one comparison a name cannot make is reported, not hidden.** A reference is compared across packages by
+the class and name it resolves to, which is the loader's own binding rule and is not injective: every package that
+carries a Karma params object names it `KarmaParamsRBFull0`, so the seven `KParams` tags on the `Hummvee` read
+equal when the checkpoint's 121-byte object, the map's 91-byte one and `StargateVehicles.u`'s 92-byte one are
+three different objects. `ambiguous-name` is that verdict, and those seven are its whole population.
+
+**The map side is re-read with its values.** `prop-stream.find_block` answers the locator's name/type/width parse
+and no value; comparing that parse canonised every reference on the map side as `None` and made 1,712 tags look
+like a population of default-valued writes. `decoded_block` re-parses the located start with the values on (all
+407 blocks, and all 121,884 of the corpus's), and that is the difference between this census and the one the page
+carried before it.
+
+The same parse answers the control question: the maps are a corpus of the same serialiser over 121,884 blocks the
+editor wrote, so the delta rule is tested there too. On the tags whose class chain supplies a default, 43 of
+184,237 equal it (0.023%), and on the checkpoints 7 of 861 -- every one of those seven an `ambiguous-name` row.
 
     python3 tools/checkpoint-map-baseline.py --dump DUMP/Stargate_SG-1_-_The_Alliance-2005-12-15 -o inventory
     python3 tools/checkpoint-map-baseline.py --report
@@ -108,8 +120,8 @@ BLOCK_COLUMNS = ["file", "mission", "class", "object", "cp_bytes", "map_bytes", 
 TAG_COLUMNS = ["file", "class", "object", "property", "kind", "cp_default", "cp_source", "placed",
                "verdict"]
 CENSUS_COLUMNS = ["key", "count"]
-CORPUS_COLUMNS = ["map", "exports", "duplicate_names", "blocks", "tags", "chain", "chain_equal", "absent",
-                  "absent_equal", "no_block"]
+CORPUS_COLUMNS = ["map", "exports", "duplicate_names", "blocks", "blocks_decoded", "tags", "chain",
+                  "chain_equal", "absent", "absent_equal", "no_block"]
 PROPERTY_COLUMNS = ["class", "property", "source", "equal", "tags"]
 
 # One verdict per (checkpoint tag, class default, placed tag) triple. The three readings are named after what
@@ -117,8 +129,10 @@ PROPERTY_COLUMNS = ["class", "property", "source", "equal", "tags"]
 VERDICTS = ("both-default", "unchanged-default", "unchanged-unknown", "reset-to-default", "changed")
 
 
-def verdict(cp_default, placed):
+def verdict(cp_default, placed, ambiguous=False):
     """`('both-default'|...)` for one written tag: is it the class default, and is it what the map placed?"""
+    if ambiguous:
+        return "ambiguous-name"
     if cp_default == "unknown":
         return "unknown-default"
     if placed == "absent":
@@ -126,6 +140,65 @@ def verdict(cp_default, placed):
     if placed == "same":
         return "both-default" if cp_default == "same" else "unchanged-default"
     return "reset-to-default" if cp_default == "same" else "changed"
+
+
+_OBJECTS = {}
+
+
+def decoded_block(mdata, mp, mgot):
+    """`(props, buf, ok)` for the located map block **with its values decoded**.
+
+    `find_block` answers the *locator*'s parse: tag names, types and widths, no value (its candidates are
+    read without them). Comparing that against the checkpoint's block canonised every object reference on
+    the map side as `None`, so every nonzero reference read `differs` and every zero one read `same` --
+    a 1,712-tag artefact that looked like a population of `reset-to-default` null references. Re-reading
+    the same start with the values on is the whole fix; it is one extra parse per block.
+    """
+    buf = mdata[mgot[1]:]
+    try:
+        props, end, reason = ps().read_block(buf, mp, True)
+    except Exception:                                       # noqa: BLE001 - fall back to the locator's parse
+        return mgot[2], buf, False
+    if reason != "None" or end > len(buf) or len(props) != len(mgot[2]):
+        return mgot[2], buf, False
+    return props, buf, True
+
+
+def package_objects(pkg):
+    """`{(object name, class): serialised size}` for one package, read once.
+
+    A reference is compared across packages by the name it resolves to (`checkpoint-defaults-join`'s
+    `object_key`), which is the loader's own binding rule. It is not injective: the engine names a
+    `KarmaParams` object after its class with a counter, so every package that carries one exports a
+    `KarmaParamsRBFull0`. This map is what lets the census ask whether the name it compared is *also* a
+    name the class's own package gives a different object.
+    """
+    key = id(pkg)
+    got = _OBJECTS.get(key)
+    if got is None:
+        got = {}
+        for x in pkg.exports:
+            got.setdefault((pkg.name(x["name"]), pkg.class_name_of(x)), x["size"])
+        _OBJECTS[key] = got
+    return got
+
+
+def name_ambiguous(cls, entry, pkg, supers, index):
+    """True when the file's reference names an object the class's own package also exports, and the two
+    serialise to different sizes -- the name binds the loader, but it cannot decide a delta."""
+    ref = entry.get("ref") or 0
+    if not (0 < ref <= len(pkg.exports)):
+        return False
+    exp = pkg.exports[ref - 1]
+    tname, tcls, tsize = pkg.name(exp["name"]), pkg.class_name_of(exp), exp["size"]
+    for owner in cdj().chain_of(cls, supers):
+        hit = index.get(owner)
+        if not hit:
+            continue
+        other = package_objects(hit[1]).get((tname, tcls))
+        if other is not None:
+            return other != tsize
+    return False
 
 
 def tagmap(props):
@@ -239,14 +312,20 @@ def join(dump, schema_path, outdir, show=0):
                 census["map_blocks_not_located"] += 1
                 continue
             census["blocks"] += 1
-            cbuf, mbuf = data[start:], mdata[mgot[1]:]
-            ct, mt = tagmap(props), tagmap(mgot[2])
+            mprops, mbuf, decoded = decoded_block(mdata, mp, mgot)
+            census["map_blocks_decoded"] += int(decoded)
+            cbuf = data[start:]
+            ct, mt = tagmap(props), tagmap(mprops)
             row = collections.Counter()
             for key, entry in ct.items():
                 cp_default, cp_source = default_verdict(cls, entry["name"], entry, cbuf, supers, get)
                 other = mt.get(key)
                 placed = "absent" if other is None else cdj().compare(entry, cbuf, other, mbuf)
-                v = verdict(cp_default, placed)
+                ambiguous = (entry.get("type") == "Object" and cp_default == "same"
+                             and placed == "same" and name_ambiguous(cls, entry, pkg, supers, index))
+                if ambiguous:
+                    census["ambiguous_name"] += 1
+                v = verdict(cp_default, placed, ambiguous)
                 census["tags"] += 1
                 census["verdict_" + v] += 1
                 census["placed_" + placed] += 1
@@ -254,6 +333,8 @@ def join(dump, schema_path, outdir, show=0):
                 census["cp_source_" + cp_source] += 1
                 if cp_source == "chain" and cp_default == "same":
                     census["cp_chain_equal"] += 1
+                if cp_default == "same" and entry.get("type") == "Object" and not (entry.get("ref") or 0):
+                    census["default_equal_zero_ref"] += 1
                 row[v] += 1
                 row["placed_" + placed] += 1
                 tags.append({"file": label, "class": cls, "object": name, "property": entry["name"],
@@ -270,15 +351,16 @@ def join(dump, schema_path, outdir, show=0):
             # (the same object, serialised at placement) orders them? Blocks with one shared tag cannot tell.
             shared = [k for k in ct if k in mt]
             cnames = [p["name"] for p in props]
-            mnames = [p["name"] for p in mgot[2]]
+            mnames = [p["name"] for p in mprops]
             ok, _unmatched, first = cdj().ordered_strict(cnames, mnames)
             if len(shared) > 1:
                 census["order_blocks"] += 1
                 census["order_ok"] += int(ok)
             blocks.append({"file": label, "mission": mission, "class": cls, "object": name,
                            "cp_bytes": len(data), "map_bytes": len(mdata), "cp_tags": len(props),
-                           "map_tags": len(mgot[2]), "shared": len(shared),
-                           "unchanged": row["unchanged-default"] + row["both-default"],
+                           "map_tags": len(mprops), "shared": len(shared),
+                           "unchanged": row["unchanged-default"] + row["both-default"]
+                           + row["ambiguous-name"],
                            "changed": row["changed"] + row["reset-to-default"],
                            "only_cp": only_cp, "only_map": only_map,
                            "both_default": row["both-default"],
@@ -323,9 +405,10 @@ def corpus(dump, outdir):
             if not mgot:
                 continue
             c["blocks"] += 1
-            buf = mdata[mgot[1]:]
+            mprops, buf, decoded = decoded_block(mdata, mp, mgot)
+            c["blocks_decoded"] += int(decoded)
             cls = mp.class_name_of(e)
-            for p in mgot[2]:
+            for p in mprops:
                 if p.get("array_index"):
                     continue
                 c["tags"] += 1
@@ -344,7 +427,8 @@ def corpus(dump, outdir):
                     c["no_block"] += 1
         rows.append({"map": os.path.basename(path)[:-4], "exports": len(mp.exports),
                      "duplicate_names": c["duplicate_names"],
-                     "blocks": c["blocks"], "tags": c["tags"], "chain": c["chain"],
+                     "blocks": c["blocks"], "blocks_decoded": c["blocks_decoded"], "tags": c["tags"],
+                     "chain": c["chain"],
                      "chain_equal": c["chain_equal"], "absent": c["absent"],
                      "absent_equal": c["absent_equal"], "no_block": c["no_block"]})
         for (cls, prop, source, same), n in pairs_n.items():
@@ -409,14 +493,18 @@ def render(outdir):
     lines.append("")
     lines.append("`tools/checkpoint-map-baseline.py` (`make checkpoint-map-baseline`) reads the `.unr` block for"
                  " every checkpoint export the reference census already matched by name and class, locates it with"
-                 " the map-side locator (`prop-stream.find_block`, which knows a placed actor's native prefix and"
-                 " reads the value test), and compares the two tag by tag in the same canonical form the"
-                 " class-default join uses -- names as strings, references as the class and object they name,"
-                 " structs field by field. Of the nine files' 1,776 exports, %s name an object their map also"
-                 " holds and %s hold serialised data on both sides -- the actors whose two blocks can be compared;"
-                 " %s of the matched names are of the zero-size exports that carry no block at all, and the other"
-                 " %s exports are the runtime residue with no map object to read."
-                 % (thousands(census.get("names_in_map", 0)), thousands(len(blocks)),
+                 " the map-side locator (`prop-stream.find_block`, which knows a placed actor's native prefix), and"
+                 " **re-reads the located block with its values decoded**: `find_block` answers the locator's"
+                 " name/type/width parse and no value, so comparing that parse canonised every reference on the map"
+                 " side as `None` and turned a 1,712-tag artefact into a population. All %s of %s map blocks decode,"
+                 " and the two blocks are then compared tag by tag in the class-default join's canonical form --"
+                 " names as strings, references as the class and object they name, structs field by field. Of the"
+                 " nine files' 1,776 exports, %s name an object their map also holds and %s hold serialised data on"
+                 " both sides -- the actors whose two blocks can be compared; %s of the matched names are of the"
+                 " zero-size exports that carry no block at all, and the other %s exports are the runtime residue"
+                 " with no map object to read."
+                 % (thousands(census.get("map_blocks_decoded", 0)), thousands(census.get("blocks", 0)),
+                    thousands(census.get("names_in_map", 0)), thousands(len(blocks)),
                     thousands(census.get("names_in_map_zero_size", 0)),
                     thousands(1776 - census.get("names_in_map", 0))))
     lines.append("")
@@ -426,34 +514,44 @@ def render(outdir):
     lines.append("| verdict | tags | what it says about the writer |")
     lines.append("|---|---:|---|")
     meaning = {"unchanged-default": "unchanged since placement, yet written -- the placed baseline is excluded",
-               "both-default": "equal to the class default and tagged by the map too -- the property is written"
-                               " whatever its value",
+               "both-default": "equal to the class default and to the placed value -- no residue left",
+               "ambiguous-name": "an object reference whose name the class's own package gives to a *different*"
+                                 " object -- the name binds a load but cannot decide a delta",
                "changed": "differs from the placed value and from the class default -- a real delta",
-               "reset-to-default": "equals the class default where the map placed something else",
+               "reset-to-default": "written 0 where the map placed a real object -- a reference the file cannot name",
                "no-placed-tag": "the map does not tag this property, so placement equals the class default and"
                                 " nothing about the baseline is decided",
-               "default-no-placed-tag": "equals the class default and the map does not tag it -- unexplained",
+               "default-no-placed-tag": "written 0 where the map tags nothing -- the class assigns the property at"
+                                        " run time, and the target is either cleared or outside the export set",
                "unknown-default": "no defaults block on the class chain -- not counted either way"}
-    for k in ("unchanged-default", "both-default", "changed", "reset-to-default", "default-no-placed-tag",
-              "no-placed-tag", "unknown-default"):
+    for k in ("unchanged-default", "both-default", "ambiguous-name", "changed", "reset-to-default",
+              "default-no-placed-tag", "no-placed-tag", "unknown-default"):
         lines.append("| `%s` | %s | %s |" % (k, thousands(v[k]), meaning[k]))
     lines.append("")
-    equal = v["both-default"] + v["reset-to-default"] + v["default-no-placed-tag"]
-    lines.append("**The null references are a property of the serialiser, not a failed delta.** %s tags carry the"
-                 " class's own default, and %s of them are `both-default`: the map's writer tagged the same value"
-                 " at placement, on the same objects, so those properties are tagged whatever their value. The"
-                 " population is small and named -- the busiest pairs are %s -- and it is the same set the map"
-                 " corpus repeats (%s). What the map does not explain is the other %s: %s."
-                 % (thousands(equal), thousands(v["both-default"]),
-                    pairs(tags, ("both-default",), limit=5), pairs(props, ("absent",), limit=4),
-                    thousands(v["reset-to-default"] + v["default-no-placed-tag"]),
-                    pairs(tags, ("reset-to-default", "default-no-placed-tag"), limit=5)))
+    lines.append("**A zero reference means the file cannot name its target, and the map's block says which.** %s"
+                 " written tags carry a zero reference: %s where the map placed a real object, %s where it tagged"
+                 " nothing. In the first group the map's value is the level's own object -- `PhysicsVolume` on"
+                 " every placed actor is `DefaultPhysicsVolume'DefaultPhysicsVolume4'`, 56 bytes, which the"
+                 " checkpoint does not export -- so the runtime value differs from the class default and the file"
+                 " can only write index 0. The busiest pairs are %s. The second group is the properties a class"
+                 " assigns at run time: `Mover.SavedTrigger` (`SavedTrigger = Other;` and `SavedTrigger = None;` are"
+                 " both in `Engine.u`'s own `Mover` text), `Mover.Base` and `StaffCannon.Base`, and"
+                 " `AlkeshBomber.TransportRings` (`= Spawn(class'TransportRings', self, ...)`). There a 0 cannot be"
+                 " told from a field the script cleared or a target outside the export set, and that ambiguity is"
+                 " the file's, not the writer's."
+                 % (thousands(census.get("default_equal_zero_ref", 0)), thousands(v["reset-to-default"]),
+                    thousands(v["default-no-placed-tag"]),
+                    pairs(tags, ("reset-to-default",), limit=5)))
     lines.append("")
-    lines.append("`reset-to-default` is the one direction the class-default reading does not cover: the checkpoint"
-                 " writes the class default where the level placed something else, and %s tags do. `default-no-"
-                 "placed-tag` is its mirror for properties the map never tags, where placement and the class"
-                 " default are the same value by definition -- a written tag that repeats it with nothing placed"
-                 " to have changed from." % thousands(v["reset-to-default"]))
+    lines.append("**The %s `KParams` tags are the one comparison the name cannot make.** Three packages export an"
+                 " object of class `KarmaParamsRBFull` named `KarmaParamsRBFull0` -- the engine names a Karma"
+                 " params object after its class with a counter -- so the cross-package key `(class, name)` calls"
+                 " them equal although they are different objects: 121 bytes in the checkpoint, 91 in the map, 92"
+                 " in `StargateVehicles.u`. A reference is reported `ambiguous-name` when the class's own package"
+                 " gives the same `(name, class)` to an object of a different size, and these seven are that whole"
+                 " population. The same-key objects are why a rebuilt writer cannot copy the class default's"
+                 " reference and be done: it must export the instance's own object and point the tag at it."
+                 % thousands(census.get("ambiguous_name", 0)))
     lines.append("")
     blocks_two = [b for b in blocks if b["shared"] and int(b["shared"]) > 1]
     ok = sum(1 for b in blocks_two if b["order_ok"] == "1")
@@ -486,16 +584,18 @@ def render(outdir):
     cp_chain = sum(1 for r in delta if r["default_source"] == "chain")
     cp_chain_eq = sum(1 for r in delta if r["default_source"] == "chain" and r["verdict"] == "same")
     lines.append("**The control: the same rule on the maps, where the editor wrote the file.** Over the %s blocks"
-                 " of all %s maps, %s tags take their default from an ancestor's own block and %s of them equal"
-                 " it, %s of that population, against %s of %s on the nine checkpoints by the same reading (%s)."
-                 " So where"
-                 " the default is read rather than inferred, the rule fails on both sides, and the checkpoint's"
-                 " rate is the higher one. The %s"
-                 " tags whose default is the type's zero (no ancestor tags the property) are the population both"
-                 " writers tag regardless, and the maps carry %s of them."
-                 % (thousands(sum(int(r["blocks"]) for r in corpus)), len(corpus), thousands(chain),
+                 " of all %s maps (%s of them decoded), %s tags take their default from an ancestor's own block"
+                 " and %s of them equal it, %s of that population, against %s of %s on the nine checkpoints by the"
+                 " same reading (%s): %s of those are the `ambiguous-name` collision and the other %s sit on"
+                 " exports no map block can be read for, so where a comparison exists the checkpoint's rule holds"
+                 " without exception. The %s tags whose default is the type's zero (no ancestor tags the property)"
+                 " are the inferred half, and %s of them equal it."
+                 % (thousands(sum(int(r["blocks"]) for r in corpus)), len(corpus),
+                    thousands(sum(int(r["blocks_decoded"]) for r in corpus)), thousands(chain),
                     thousands(chain_eq), fmt_pct3(chain_eq, chain), thousands(cp_chain_eq),
-                    thousands(cp_chain), fmt_pct(cp_chain_eq, cp_chain), thousands(absent),
+                    thousands(cp_chain), fmt_pct(cp_chain_eq, cp_chain),
+                    thousands(census.get("ambiguous_name", 0)),
+                    thousands(cp_chain_eq - census.get("ambiguous_name", 0)), thousands(absent),
                     thousands(abs_eq)))
     return "\n".join(lines)
 

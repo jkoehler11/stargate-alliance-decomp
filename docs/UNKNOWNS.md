@@ -519,28 +519,31 @@ So the chain is: **both writes come from `GameProfile`** (profile start and cont
 **both loads come from `PlayerController` as a console command**, not as a call to the native — and the checkpoint
 filename is composed there, `c_<mission>_<checkpoint>.sgs`.
 
-**The write rule is measured, and it has one residue (2026-11-30).** `tools/checkpoint-defaults-join.py`
+**The write rule is measured, and its residue is a zero reference (2026-11-30).** `tools/checkpoint-defaults-join.py`
 (`make checkpoint-defaults`) joins every written tag to its class default: 17,223 of 18,967 differ from it, 1,744
-equal it, and 1,719 of those equal tags are object references written as `None` (`PhysicsVolume` on all 1,407
+equal it, and 1,719 of those equal tags are object references written with index 0 (`PhysicsVolume` on all 1,407
 actors). No bool, byte, name, number, string, struct or array tag writes its type's zero against a non-zero
-default, so the omission half of the rule holds exactly; the 25 tags that repeat a non-zero default are the whole
-counterexample set.
+default, so the omission half of the rule holds exactly.
 
-**The baseline is settled, and the maps are the control (2026-11-30).** `tools/checkpoint-map-baseline.py`
-(`make checkpoint-map-baseline`, `inventory/checkpoint_map_census.csv`) reads the `.unr`'s own block for the 407
-matched actors and joins it per tag to the checkpoint's: **1,437 tags are exactly what the level placed and differ
-from the class default**, so the writer does not measure against placement; **418 equal both**, and the map's
-writer tagged them at placement too, so they are properties the serialiser writes whatever their value
-(`PhysicsVolume` on every class, the same four properties on 32,193 `StaticMeshActor`s each in the maps). The tag
-order is the class's property-list order and the map's block reproduces it on 407 of 407 blocks (against 263 of
-431 for the defaults block), so a rebuilt writer can read it from any map instance. The residue is 32 tags: 7
-`KParams` on `Hummvee` where the checkpoint carries the class default and the level placed an object, and 25 equal
-to the class default on properties the map never tags. As a control the same rule runs over all 73 maps --
-121,884 blocks, 184,237 ancestor-supplied defaults, **9** equal (0.005%) against the checkpoints' 25 of 1,744
-(1.4%) -- so the rule holds in the editor's own output. The name half is settled too: all 664 names a checkpoint
-takes from its map are unique in that map (12 of the 73 maps duplicate export names, none on an object a
-checkpoint names), so a load binds by name and verifies the class. Open in this section: nothing on the format
-side; a rebuilt checkpoint's acceptance is the boot in 6.4.
+**The baseline is settled, the maps are the control, and the 32-tag residue is gone (2026-11-30).**
+`tools/checkpoint-map-baseline.py` (`make checkpoint-map-baseline`, `inventory/checkpoint_map_census.csv`) reads
+the `.unr`'s own block for the 407 matched actors and joins it per tag to the checkpoint's: **3,153 tags are
+exactly what the level placed and differ from the class default**, so the writer does not measure against
+placement. The equal-to-default population is 443 zero-valued references, and the map says what the value was:
+418 place the level's own `DefaultPhysicsVolume4` (56 bytes) that the save file does not export, and 25 are
+properties a class assigns at run time (`Mover.SavedTrigger`, `Base`, `AlkeshBomber.TransportRings`) — the tag is
+written because the runtime value differs from the class default, and a package can only carry an index into its
+own tables, so an unexported target and a cleared field both land on 0. Seven `KParams` rows on the `Hummvee` are
+the one comparison the cross-package `(class, name)` key cannot make: three different objects are all named
+`KarmaParamsRBFull0` (121, 91 and 92 bytes), so the census reports them `ambiguous-name`. The tag order is the
+class's property-list order and the map's block reproduces it on 407 of 407 blocks (263 of 431 for the defaults
+block). As a control the same rule runs over all 73 maps — 121,884 blocks, 184,237 ancestor-supplied defaults,
+**43** equal (0.023%) against the checkpoints' 25 of 1,744 (1.4%), 7 of them the `ambiguous-name` rows and 18 on
+exports no map block can be read for — so where a comparison exists the checkpoint's rule holds without
+exception. The name half is settled too: all 664 names a checkpoint takes from its map are unique in that map
+(12 of the 73 maps duplicate export names, none on an object a checkpoint names), so a load binds by name and
+verifies the class. Open in this section: nothing on the format side; a rebuilt checkpoint's acceptance is the
+boot in 6.4.
 
 **What receives the loader's two events (2026-11-30).** `tools/savegame-events.py` (`make savegame-events`,
 `inventory/savegame_events.csv`) reads every declaration of `LoadSaveGameInfo` and `PostLoadSavedGame` out of the
