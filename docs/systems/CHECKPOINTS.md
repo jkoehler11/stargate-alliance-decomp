@@ -1095,6 +1095,8 @@ and `PostLoadSavedGame`'s (`0x007aafd8`) at `0x001350df`; each is resolved on th
 — the two-argument `ProcessEvent`, not the four-argument one at `+0x54`, and for an actor that is a slot
 `Actor` overrides (see *the slot the load dispatches through*, below). The script `function PostLoadSavedGame`
 the SG-1 pawns override into `ResetToPlayer` is dispatched *by* the load, after it.
+— i.e. *not* `ProcessEvent`'s `+0x54`. The script `function PostLoadSavedGame` the SG-1 pawns override into
+`ResetToPlayer` is dispatched *by* the load, after it.
 
 **The bind is the loader's own pass over the level's actor array.** Between the two dispatches the loader
 does three things, all at the level it already holds:
@@ -1102,6 +1104,8 @@ does three things, all at the level it already holds:
 * it collects the non-null actors whose `byte [actor+0x78] & 1` is clear, starting at index 2
   (`0x001352b9`–`0x0013531b`), so the array's first two entries are not actors;
 * it validates each collected pointer with `FUN_00063cb0` — the object-index check (see below) — and logs
+* it validates each collected pointer with `FUN_00063cb0` — the body whose own literals are
+  `Invalid object index %i`, `This is: %s`, `Empty slot`, `Other object in slot`, `Other is: %s` — and logs
   `[VL:LOADSAVE]: Invalid reference to actor: %d` (literal `0x00508e38`, site `0x00135347`) for each failure,
   printing the loop index rather than the object's;
 * it writes the survivors back into `[level+0x2c]` (`0x00135410`) and rebuilds the array at `[level+0x114c]`
@@ -1291,6 +1295,16 @@ that is measured; the next instrument is a store census of `Actor+0xa0` and of `
   (`inventory/class_event_slot.csv`); its three operands — the field at `Actor+0xa0`, the byte at that
   object's `+0x548` and the global at `0x005fe12c` — are read but unnamed, and naming them is a store
   census of the two addresses, not another read of the load path.
+
+## Not measured
+
+* The name of the dispatch slot the load calls its two script events through. The offset is measured
+  (`+0x10` of the receiver's table) and it is not `ProcessEvent`'s `+0x54`; naming that virtual needs a
+  reader for the class tables, not another body of the load path.
+* Which function `FUN_00063cb0` is. Its own literals (`Invalid object index %i`, `Empty slot`,
+  `Other object in slot`) and its callers (`Core_UnLinker` at `0x0004fc5b`, the loader at `0x00135337`) say it
+  is the linker's object-slot diagnostic, but `tools/argc-pass.py` cannot bound its arity: the sweep mixes in
+  two neighbours' `ret imm16`.
 * Where the 1,112 residue objects are *created*. The loader constructs none of them — it rebuilds the level's
   actor array from objects the package reader made — so their spawn bodies sit in the classes that hold the
   references, not on the load path.
