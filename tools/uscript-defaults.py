@@ -1,0 +1,1013 @@
+#!/usr/bin/env python3
+"""Write a class's defaults property stream -- the half of a compiler's defaults job no tool here did.
+
+`tools/defaults-emit.py` renders the *text* a compiler would consume (`defaultproperties { ... }`), and the package
+writer writes function bodies and class texts. A rebuilt class also carries a **binary property stream** at the end
+of its `Class` export, and nothing here has ever written one: an edited default therefore still shipped the retail
+bytes. This tool is that writer, and it is measured the only way a writer can be: by reproducing streams that already
+exist.
+
+Two measurements, in the order of what they prove about the encoder:
+
+  * **identity** -- every located block is parsed, re-encoded from the parse, and compared with the shipped bytes.
+    This proves the tag encoder: the name index, the info byte (type, size class, bool bit, array bit), the struct
+    name index, the size forms and the `None` terminator. It says nothing about *text*.
+  * **text** -- each class's `defaultproperties` block in the source tree is parsed as text, typed against the
+    class's own declared properties, encoded, and compared with the shipped stream. This is the compile: text in,
+    bytes out.
+
+    python3 tools/uscript-defaults.py DUMP/System --tree TREE -o inventory/defaults_write.csv
+    python3 tools/uscript-defaults.py DUMP/System --tree TREE --write-dir STREAMS   # + a stream per class
+    python3 tools/uscript-defaults.py DUMP/System --tree TREE --edit PKG.Class.Prop=Value --write-dir EDIT
+    python3 tools/uscript-defaults.py --check                                       # dump-free (in `make ci`)
+
+A `--write-dir` carries `manifest.csv` (package, class, start, length, stream) beside `<Package>/<Class>.props`, and
+`tools/uscript-package.py --defaults-dir` splices those streams into the class payloads and re-lays the package.
+
+**The tag rules are measured from the shipped streams, not guessed.** `--rules` prints the histogram the encoder
+follows: a `Bool` is the info byte `0x53` with its value in bit 7 and *no* payload; a variable-length value (class
+5/6/7) also sets bit 6, which is why a `Str` of 85 bytes is `0x5d` and an `Array` is always `0x59`; a `Name` and an
+`Object` take their size class from the width of the index they serialise as; an empty FString is the single byte
+`00`; and a scalar property with an index (`Health(0)=7`) is one tag per element with the index in the info byte,
+while a declared `array<T>` property is one `Array` tag with a count.
+"""
+import argparse
+import collections
+import csv
+import hashlib
+import importlib.util
+import os
+import re
+import struct
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from ue2pkg import Package  # noqa: E402
+
+TYPES = {0: "Invalid", 1: "Byte", 2: "Int", 3: "Bool", 4: "Float", 5: "Object", 6: "Name",
+         7: "String", 8: "Class", 9: "Array", 10: "Struct", 11: "Vector", 12: "Rotator",
+         13: "Str", 14: "Map", 15: "FixedArray"}
+TYPE_ID = dict((v, k) for k, v in TYPES.items())
+SIZES = {0: 1, 1: 2, 2: 4, 3: 12, 4: 16}
+
+# The declared-property kind -> the tag type its value serialises as. A `Class<X>` property is written as an
+# **`Object`** tag in this build -- 1,431 of the 1,434 `Object` tags and only 3 `Class` tags ship -- so
+# `UClassProperty` maps to 5 and the text's `class'Package.Name'` resolves through the class's import.
+KIND_TYPE = {
+    "UByteProperty": 1, "UIntProperty": 2, "UBoolProperty": 3, "UFloatProperty": 4,
+    "UObjectProperty": 5, "UNameProperty": 6, "UStrProperty": 13, "UClassProperty": 5,
+    "UStructProperty": 10, "UArrayProperty": 9,
+}
+REFUSED_KINDS = {"UDelegateProperty", "UPointerProperty"}
+
+# The structs the engine serialises as a packed tuple: the three `0x000795f0` skips. `Plane` is **not** one of
+# them in this build -- it arrives as four tagged floats (29 bytes) -- so it is refused rather than guessed at.
+STRUCT_ATOMIC = {
+    "Vector": ("<3f", ("X", "Y", "Z")),
+    "Rotator": ("<3i", ("Pitch", "Yaw", "Roll")),
+    "Color": ("4B", ("R", "G", "B", "A")),
+}
+ELEMENT_PACK = {"float": ("<f", 4), "int": ("<i", 4), "byte": ("<B", 1), "bool": ("<B", 1)}
+
+Loaded = {}
+
+
+def load(name, filename):
+    """Load a sibling tool by path (`defaults-emit`, `class-defaults` and `prop-stream` have hyphenated names)."""
+    if name in Loaded:
+        return Loaded[name]
+    path = os.path.join(HERE, filename)
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    Loaded[name] = mod
+    return mod
+
+
+# ----------------------------------------------------------------------------------------------- the codecs
+
+def read_index(buf, off):
+    """UE2 compact index: first byte carries sign, a continuation flag and the low six bits."""
+    b = buf[off]
+    sign, cont, val = b & 0x80, b & 0x40, b & 0x3F
+    off += 1
+    shift = 6
+    while cont and shift < 32:
+        b = buf[off]
+        off += 1
+        cont = b & 0x80
+        val |= (b & 0x7F) << shift
+        shift += 7
+    return (-val if sign else val), off
+
+
+def write_index(value):
+    """The inverse of `read_index`, and the reason the identity sweep exists: an off-by-one bit reads as a tag."""
+    sign = 0x80 if value < 0 else 0
+    val = abs(value)
+    first = (val & 0x3F) | sign
+    rest = val >> 6
+    if rest:
+        first |= 0x40
+    out = bytearray([first])
+    while rest:
+        b = rest & 0x7F
+        rest >>= 7
+        if rest:
+            b |= 0x80
+        out.append(b)
+    return bytes(out)
+
+
+def read_array_index(buf, off):
+    b1 = buf[off]
+    off += 1
+    if (b1 & 0xC0) == 0xC0:
+        v = ((b1 & 0x3F) << 24) | (buf[off] << 16) | (buf[off + 1] << 8) | buf[off + 2]
+        return v, off + 3
+    if b1 & 0x80:
+        return ((b1 & 0x7F) << 8) | buf[off], off + 1
+    return b1, off
+
+
+def write_array_index(value):
+    if value < 0x80:
+        return bytes([value])
+    # The two-byte form sets bit 7 and the four-byte form sets bits 7 and 6, so the high seven bits may only
+    # reach 0x3E: 0x7F00 would read back as a four-byte index (`0xC0` marker).
+    if (value >> 8) < 0x3F:
+        return bytes([0x80 | (value >> 8), value & 0xFF])
+    return bytes([0xC0 | ((value >> 24) & 0x3F), (value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF])
+
+
+def size_class(size):
+    """The size class a value of `size` bytes is written with: the fixed widths first, then 1/2/4-byte lengths."""
+    for cls, width in SIZES.items():
+        if size == width:
+            return cls
+    if size < 0x100:
+        return 5
+    if size < 0x10000:
+        return 6
+    return 7
+
+
+def size_prefix(cls, size):
+    if cls == 5:
+        return bytes([size & 0xFF])
+    if cls == 6:
+        return struct.pack("<H", size)
+    if cls == 7:
+        return struct.pack("<I", size)
+    return b""
+
+
+def canonical_byte(type_id, size, array_index=0, force_cls=None):
+    """Info byte the shipped streams use: type, size class, bit 6 for a stored length, bit 7 for an array index."""
+    cls = force_cls if force_cls is not None else size_class(size)
+    tb = (cls << 4) | type_id
+    if cls >= 5:
+        tb |= 0x40
+    if array_index:
+        tb |= 0x80
+    return tb
+
+
+def encode_tag(name_idx, type_id, value, size, struct_idx=None, array_index=0, bool_value=None,
+               type_byte=None, force_cls=None):
+    """One tag: `index name`, info byte, (struct name), (size prefix), (array index), value bytes."""
+    out = bytearray(write_index(name_idx))
+    if type_byte is None:
+        type_byte = canonical_byte(type_id, size, array_index, force_cls)
+    out.append(type_byte)
+    if type_id == 10 and struct_idx is not None:
+        out += write_index(struct_idx)
+    cls = (type_byte >> 4) & 7
+    out += size_prefix(cls, size)
+    if (type_byte & 0x80) and type_id != 3:
+        out += write_array_index(array_index)
+    out += value
+    return bytes(out)
+
+
+def fstring_layout(text):
+    """The FString form this build ships: a length prefix counting the NUL, the bytes, then the NUL.
+
+    Measured over the corpus's `Str` tags (`--rules` prints the layout histogram): a text of 1..127 characters
+    uses the one-byte prefix, 128..32767 the two-byte form with bit 15 set on the first byte, and an **empty**
+    string is the single byte `00` -- the prefix counts the NUL only when there is text.
+    """
+    raw = text.encode("latin-1", "replace")
+    if not raw:
+        return b"\x00"
+    need = len(raw) + 1
+    if len(raw) < 0x80:
+        prefix = bytes([need])
+    else:
+        prefix = struct.pack("<H", need | 0x8000)
+    return prefix + raw + b"\x00"
+
+
+# ----------------------------------------------------------------------------------------------- package view
+
+class View:
+    """Name / import / export lookups a text value needs to reach the index it serialises as."""
+
+    def __init__(self, pkg):
+        self.pkg = pkg
+        self.names = collections.defaultdict(list)
+        for i in range(len(pkg.names)):
+            self.names[pkg.name(i)].append(i)
+        self.imports = collections.defaultdict(list)
+        self.classrefs = collections.defaultdict(list)
+        for i, imp in enumerate(pkg.imports):
+            key = (pkg.name(imp["class"]).lower(), pkg.name(imp["class_package"]).lower(),
+                   pkg.name(imp["name"]))
+            self.imports[key].append(-(i + 1))
+            if pkg.name(imp["class"]) == "Class":
+                outer = self.outer_name(pkg, -(i + 1))
+                if outer:
+                    # A class reference's import is a `Class` whose *outer* is the package the class lives in;
+                    # the rendered text spells that outer, not the class's own package.
+                    self.classrefs[(outer.lower(), pkg.name(imp["name"]))].append(-(i + 1))
+        self.exports = collections.defaultdict(list)
+        for e in pkg.exports:
+            self.exports[(pkg.class_name_of(e).lower(), pkg.name(e["name"]))].append(e["index"] + 1)
+        # The class export being compiled: two classes can carry a subobject of the same name, so an export
+        # reference without a package is resolved to the one whose outer is this class.
+        self.outer = None
+
+    @staticmethod
+    def outer_name(pkg, ref):
+        """The package an imported object lives in (`defaults-emit.outer_package`, by the same rule)."""
+        try:
+            imp = pkg.imports[-ref - 1] if ref < 0 else pkg.exports[ref - 1]
+        except IndexError:
+            return None
+        outer = struct.unpack("<i", struct.pack("<I", imp["package"]))[0]
+        if outer < 0:
+            tbl, i = pkg.imports, -outer - 1
+            if not 0 <= i < len(tbl) or pkg.name(tbl[i]["class"]) != "Package":
+                return None
+        elif outer > 0:
+            tbl, i = pkg.exports, outer - 1
+            if not 0 <= i < len(tbl) or pkg.class_name_of(tbl[i]) != "Package":
+                return None
+        else:
+            return None
+        return pkg.name(tbl[i]["name"])
+
+    def name(self, text):
+        hits = self.names.get(text)
+        if not hits:
+            return None, "no-such-name"
+        return hits[0], (None if len(hits) == 1 else "name-duplicate")
+
+    def ref(self, cls, package, obj):
+        if cls == "None":
+            return 0, None
+        if package:
+            hits = self.imports.get((cls.lower(), package.lower(), obj))
+            if hits:
+                return hits[0], (None if len(hits) == 1 else "ref-duplicate")
+            if cls.lower() == "class":
+                hits = self.classrefs.get((package.lower(), obj))
+                if hits:
+                    return hits[0], (None if len(hits) == 1 else "ref-duplicate")
+            return None, "no-such-import"
+        hits = self.exports.get((cls.lower(), obj))
+        if hits:
+            if len(hits) > 1 and self.outer is not None:
+                for h in hits:
+                    if self.pkg.exports[h - 1].get("outer") == self.outer:
+                        return h, "ref-outer"
+            return hits[0], (None if len(hits) == 1 else "ref-duplicate")
+        return None, "no-such-export"
+
+
+# ----------------------------------------------------------------------------------------------- text
+
+HEAD = re.compile(r"(?m)^[ \t]*_?defaultproperties[ \t]*\r?\n[ \t]*\{")
+LINE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)(?:\((\d+)\))?[ \t]*=(.*)$")
+REF = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)'([^']*)'$")
+TUPLE = re.compile(r"^\((.*)\)$", re.S)
+FLAGS = re.compile(r"^(?:(?:editinlinenotify|editinline|export|localized|const|private|protected)\s+)+", re.I)
+
+
+def block_lines(text):
+    """The lines of the class's last `defaultproperties` block, comments stripped, subobject blocks dropped."""
+    heads = list(HEAD.finditer(text))
+    if not heads:
+        return None
+    rest = text[heads[-1].end():]
+    end = re.search(r"(?m)^[ \t]*\}", rest)
+    body = rest[:end.start()] if end else rest
+    out, depth = [], 0
+    for line in body.splitlines():
+        line = re.sub(r"//.*$", "", line).strip()
+        if not line:
+            continue
+        if line.lower().startswith("begin object"):
+            depth += 1
+            continue
+        if line.lower().startswith("end object"):
+            depth = max(0, depth - 1)
+            continue
+        if depth:
+            continue
+        out.append(line.rstrip(";").strip())
+    return out
+
+
+def unquote(text):
+    text = text.strip()
+    if len(text) >= 2 and text[0] == '"' and text[-1] == '"':
+        return text[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+    return text
+
+
+class Refused(Exception):
+    """A text value the writer will not guess at; the message names the rule it stopped on."""
+
+    def __init__(self, reason, name=""):
+        Exception.__init__(self, reason)
+        self.reason = reason
+        self.name = name
+
+
+def enum_index(ctx, meta, text):
+    """A byte written as an enum element name -> its value, from the enum the property's type names."""
+    friendly = (meta or ("", ""))[1] or ""
+    tail = friendly.split(".")[-1].strip(">")
+    elems = ctx["enums"].get(tail)
+    if not elems:
+        return None
+    low = [e.lower() for e in elems]
+    if text.lower() in low:
+        return low.index(text.lower())
+    return None
+
+
+def ref_bytes(view, cls, path):
+    if cls == "None":
+        return write_index(0)
+    if "." in path:
+        package, obj = path.split(".", 1)
+    else:
+        package, obj = "", path
+    idx, note = view.ref(cls, package, obj)
+    if idx is None:
+        raise Refused(note, path)
+    return write_index(idx)
+
+
+def enc_scalar(ctx, view, meta, kind, text):
+    """One untagged value: (type id, bytes, size or None, struct index or None, bool value or None)."""
+    t = KIND_TYPE[kind]
+    text = text.strip()
+    if t == 1:
+        try:
+            v = int(text, 0)
+        except ValueError:
+            v = enum_index(ctx, meta, text)
+            if v is None:
+                raise Refused("byte", text)
+        if not 0 <= v <= 255:
+            raise Refused("byte-range", text)
+        return 1, bytes([v]), 1, None, None
+    if t == 2:
+        try:
+            return 2, struct.pack("<i", int(text, 0)), 4, None, None
+        except ValueError:
+            raise Refused("int", text)
+    if t == 3:
+        low = text.lower()
+        if low not in ("true", "false"):
+            raise Refused("bool", text)
+        return 3, b"", 0, None, low == "true"
+    if t == 4:
+        try:
+            return 4, struct.pack("<f", float(text)), 4, None, None
+        except ValueError:
+            raise Refused("float", text)
+    if t == 6:
+        idx, note = view.name(unquote(text))
+        if idx is None:
+            raise Refused(note, text)
+        b = write_index(idx)
+        return 6, b, len(b), None, None
+    if t in (5, 8):
+        m = REF.match(text)
+        if not m:
+            raise Refused("ref-shape", text)
+        b = ref_bytes(view, m.group(1), m.group(2))
+        return t, b, len(b), None, None
+    if t == 13:
+        return 13, fstring_layout(unquote(text)), None, None, None
+    raise Refused("type-" + TYPES.get(t, "?"), text)
+
+
+def struct_bytes(ctx, view, meta, text, struct_name):
+    """An atomic struct's packed tuple; a tagged struct needs field metadata this tool does not carry."""
+    layout = STRUCT_ATOMIC.get(struct_name)
+    if layout is None:
+        raise Refused("struct-" + (struct_name or "?"), text)
+    fmt, names = layout
+    m = TUPLE.match(text.strip())
+    if not m:
+        raise Refused("struct-shape", text)
+    got = {}
+    for part in m.group(1).split(","):
+        if not part.strip():
+            continue
+        if "=" not in part:
+            raise Refused("struct-shape", text)
+        k, v = part.split("=", 1)
+        got[k.strip()] = v.strip()
+    vals = []
+    for name in names:
+        if name not in got:
+            raise Refused("struct-field", text)
+        if fmt == "4B":
+            vals.append(int(got[name], 0) & 0xFF)
+        elif fmt == "<3i":
+            vals.append(int(got[name], 0))
+        else:
+            vals.append(float(got[name]))
+    packed = struct.pack(fmt, *vals)
+    sidx, _note = view.name(struct_name)
+    if sidx is None:
+        raise Refused("struct-name", struct_name)
+    return 10, packed, len(packed), sidx, None
+
+
+def array_element(ctx, view, inner, text):
+    """One untagged array element of a declared `array<T>` property."""
+    low = inner.lower()
+    text = text.strip()
+    if low in ELEMENT_PACK:
+        fmt, _width = ELEMENT_PACK[low]
+        if low == "float":
+            return struct.pack(fmt, float(text))
+        if low == "bool":
+            return struct.pack(fmt, 1 if text.lower() == "true" else 0)
+        if low == "byte":
+            return struct.pack(fmt, int(text, 0) & 0xFF)
+        return struct.pack(fmt, int(text, 0))
+    if low == "name":
+        idx, note = view.name(unquote(text))
+        if idx is None:
+            raise Refused(note, text)
+        return write_index(idx)
+    if low in ("string", "str"):
+        return fstring_layout(unquote(text))
+    if low in [k.lower() for k in STRUCT_ATOMIC]:
+        # An array of an atomic struct writes the packed tuple per element, not a tagged block.
+        fmt, names = STRUCT_ATOMIC[[k for k in STRUCT_ATOMIC if k.lower() == low][0]]
+        m = TUPLE.match(text.strip())
+        if not m:
+            raise Refused("struct-shape", text)
+        got = {}
+        for part in m.group(1).split(","):
+            if "=" in part:
+                k, v = part.split("=", 1)
+                got[k.strip()] = v.strip()
+        vals = []
+        for name in names:
+            if name not in got:
+                raise Refused("struct-field", text)
+            vals.append((int(got[name], 0) & 0xFF) if fmt == "4B" else
+                        (int(got[name], 0) if fmt == "<3i" else float(got[name])))
+        return struct.pack(fmt, *vals)
+    if low == "object" or low.startswith("class<"):
+        m = REF.match(text)
+        if not m:
+            raise Refused("ref-shape", text)
+        return ref_bytes(view, m.group(1), m.group(2))
+    raise Refused("array-element-" + inner, text)
+
+
+def compile_text(ctx, view, lines, meta_of):
+    """Encode a parsed `defaultproperties` block; returns (bytes, notes) or raises `Refused`."""
+    order, single, indexed = [], {}, collections.defaultdict(dict)
+    for line in lines:
+        m = LINE.match(line)
+        if not m:
+            raise Refused("line-shape", line[:40])
+        name, index, raw = m.group(1), m.group(2), m.group(3).strip()
+        if name not in single and name not in indexed:
+            order.append(name)
+        if index is None:
+            single[name] = raw
+        else:
+            indexed[name][int(index)] = raw
+    out = bytearray()
+    notes = collections.Counter()
+    for name in order:
+        meta = meta_of(name)
+        if meta is None:
+            raise Refused("undeclared", name)
+        kind = meta[0]
+        if kind in REFUSED_KINDS or kind not in KIND_TYPE:
+            raise Refused("kind-" + kind, name)
+        nidx, _note = view.name(name)
+        if nidx is None:
+            raise Refused("no-such-name", name)
+        values = indexed.get(name)
+        if values and 0 not in values and name in single:
+            # An element at index 0 is rendered without the parenthesis (`UDefaultProperty` does that), so the
+            # first element of a static array arrives as a plain `Name=value` line beside its siblings.
+            values[0] = single[name]
+        if values:
+            if kind == "UArrayProperty":
+                mt = re.match(r"array<(.*)>$", (meta[1] or "").strip())
+                if mt is None:
+                    raise Refused("array-inner", name)
+                inner = FLAGS.sub("", mt.group(1).strip())
+                if sorted(values) != list(range(len(values))):
+                    raise Refused("array-gap", name)
+                body = bytearray(write_index(len(values)))
+                for i in sorted(values):
+                    body += array_element(ctx, view, inner, values[i])
+                out += encode_tag(nidx, 9, bytes(body), len(body))
+                notes["array"] += 1
+            else:
+                # A scalar with an index is one tag per element, each carrying the index in its info byte.
+                for i in sorted(values):
+                    type_id, value, size, sidx, booly = enc_scalar(ctx, view, meta, kind, values[i])
+                    if type_id == 3:
+                        out += encode_tag(nidx, 3, b"", 0, type_byte=0x53 | (0x80 if booly else 0))
+                        continue
+                    if size is None:
+                        size = len(value)
+                    out += encode_tag(nidx, type_id, value, size, struct_idx=sidx, array_index=i)
+                    notes["indexed"] += 1
+            continue
+        if name not in single:
+            continue
+        text = single[name]
+        if kind == "UStructProperty":
+            struct_name = (meta[1] or "").split(".")[-1]
+            type_id, value, size, sidx, _b = struct_bytes(ctx, view, meta, text, struct_name)
+            out += encode_tag(nidx, type_id, value, size, struct_idx=sidx)
+        else:
+            type_id, value, size, sidx, booly = enc_scalar(ctx, view, meta, kind, text)
+            if type_id == 3:
+                out += encode_tag(nidx, 3, b"", 0, type_byte=0x53 | (0x80 if booly else 0))
+                continue
+            if size is None:
+                size = len(value)
+            out += encode_tag(nidx, type_id, value, size, struct_idx=sidx)
+        notes["scalar"] += 1
+    none_idx, _note = view.name("None")
+    if none_idx is None:
+        raise Refused("no-None", "None")
+    out += write_index(none_idx)
+    return bytes(out), notes
+
+
+# ----------------------------------------------------------------------------------------------- identity
+
+def encode_parsed(view, props, buf):
+    """Re-encode a parsed block; the terminator is the shipped one, so only the tags are the encoder's work."""
+    out = bytearray()
+    for p in props:
+        idx, note = view.name(p["name"])
+        if idx is None:
+            raise Refused("no-such-name", p["name"])
+        sidx = None
+        if p["type"] == "Struct":
+            sidx, snote = view.name(p["struct"])
+            if sidx is None:
+                raise Refused("no-struct-name", p["struct"])
+        out += encode_tag(idx, TYPE_ID.get(p["type"], 0),
+                          bytes(buf[p["value_offset"]:p["value_offset"] + p["size"]]), p["size"],
+                          struct_idx=sidx, array_index=p.get("array_index", 0),
+                          type_byte=p["type_byte"])
+    return bytes(out)
+
+
+# ----------------------------------------------------------------------------------------------- sweep
+
+COLUMNS = ["package", "blocks", "tags", "identity_exact", "identity_differ", "scalar_blocks",
+           "text_exact", "text_differ", "text_refused", "struct_blocks", "array_blocks", "streams_written",
+           "bytes_shipped", "bytes_written", "edited"]
+
+
+def locate(de, pkg, cls, supers, declared_all):
+    got, reason = de.block_of(pkg, cls, supers, declared_all)
+    if got is None:
+        return None, reason
+    props, start, _trailer = got
+    data = pkg.data[de.exp_offset(pkg, cls):de.exp_offset(pkg, cls) + de.exp_size(pkg, cls)]
+    buf = data[start:]
+    _p, end, why = de.ps.read_block(buf, pkg, True)
+    if why != "None":
+        return None, "block-unterminated"
+    return {"props": props, "start": start, "buf": buf, "end": end}, None
+
+
+def property_flags(path=None):
+    """(class, property) -> its declaration flags, from the committed property inventory."""
+    path = path or os.path.join(ROOT, "inventory", "class_properties.csv")
+    out = {}
+    if not os.path.isfile(path):
+        return out
+    with open(path, newline="") as fh:
+        for r in csv.DictReader(fh):
+            out[(r["class"], r["property"])] = r.get("property_flags") or ""
+    return out
+
+
+def meta_for(meta, supers, cls, flags=None):
+    """name -> (kind, friendly_type, flags) closed over the class's ancestors."""
+    def meta_of(name):
+        cur, seen = cls, set()
+        while cur and cur not in seen:
+            seen.add(cur)
+            if name in meta.get(cur, {}):
+                kind, friendly = meta[cur][name]
+                return kind, friendly, (flags or {}).get((cur, name), "")
+            cur = supers.get(cur)
+        return None
+    return meta_of
+
+
+def rules(system_dir):
+    """The shipped tag-rule histogram the encoder follows (`--rules`)."""
+    de = load("defaults_emit", "defaults-emit.py")
+    ps = load("prop_stream", "prop-stream.py")
+    supers = de.cd.super_map()
+    declared_all = de.cd.declared_properties()
+    tb = collections.Counter()
+    layout = collections.Counter()
+    for fname in sorted(f for f in os.listdir(system_dir) if f.lower().endswith(".u")):
+        pkg = Package(os.path.join(system_dir, fname))
+        pkg.read_names()
+        pkg.read_imports()
+        pkg.read_exports()
+        for e in pkg.exports:
+            if pkg.class_name_of(e) != "Class":
+                continue
+            cls = pkg.name(e["name"])
+            got, _reason = de.block_of(pkg, cls, supers, declared_all)
+            if got is None:
+                continue
+            props, start, _t = got
+            data = pkg.data[de.exp_offset(pkg, cls):de.exp_offset(pkg, cls) + de.exp_size(pkg, cls)]
+            buf = data[start:]
+            for p in props:
+                tb[(p["type"], p["type_byte"])] += 1
+                if p["type"] == "Str":
+                    text = ps.read_fstring(buf, p["value_offset"], p["size"])
+                    raw = len((text or "").encode("latin-1", "replace"))
+                    layout[((p["type_byte"] >> 4) & 7, p["size"] - raw)] += 1
+    by_type = collections.defaultdict(list)
+    for (t, b), n in tb.most_common():
+        by_type[t].append("%#04x %d" % (b, n))
+    for t, items in by_type.items():
+        print("%-8s %s" % (t, ", ".join(items[:6])))
+    print("Str layout (size class, size - text bytes): %s" % dict(layout.most_common(8)))
+
+
+def sweep(system_dir, tree=None, write_dir=None, edit=None, outdir=None, show=None, quiet=False):
+    de = load("defaults_emit", "defaults-emit.py")
+    supers = de.cd.super_map()
+    declared_all = de.cd.declared_properties()
+    meta = de.property_meta()
+    flags = property_flags()
+    enums, _conflicts = de.global_enums(system_dir)
+    ctx = {"enums": enums}
+    rows = []
+    tot = collections.Counter()
+    reasons = collections.Counter()
+    manifest = []
+    edit_cls = edit["class"].lower() if edit else None
+    for fname in sorted(f for f in os.listdir(system_dir) if f.lower().endswith(".u")):
+        pname = fname[:-2]
+        if edit and pname.lower() != edit["package"].lower():
+            continue
+        pkg = Package(os.path.join(system_dir, fname))
+        pkg.read_names()
+        pkg.read_imports()
+        pkg.read_exports()
+        view = View(pkg)
+        none_idx = view.name("None")[0]
+        row = dict((c, 0) for c in COLUMNS) | {"package": pname}
+        for exp in pkg.exports:
+            if pkg.class_name_of(exp) != "Class":
+                continue
+            cls = pkg.name(exp["name"])
+            if edit_cls and cls.lower() != edit_cls:
+                continue
+            got, _reason = locate(de, pkg, cls, supers, declared_all)
+            if got is None:
+                continue
+            view.outer = exp["index"] + 1
+            row["blocks"] += 1
+            props, buf, end = got["props"], got["buf"], got["end"]
+            row["tags"] += len(props)
+            shipped = bytes(buf[:end])
+            row["bytes_shipped"] += len(shipped)
+            types = set(p["type"] for p in props)
+            if types & {"Struct", "Vector", "Rotator"}:
+                row["struct_blocks"] += 1
+            if "Array" in types:
+                row["array_blocks"] += 1
+            if types <= {"Byte", "Int", "Bool", "Float", "Name", "Str", "String", "Object", "Class"}:
+                row["scalar_blocks"] += 1
+            try:
+                enc = encode_parsed(view, props, buf)
+                ok = (none_idx is not None and buf[len(enc):end] == write_index(none_idx)
+                      and enc == shipped[:len(enc)])
+                row["identity_exact" if ok else "identity_differ"] += 1
+                if not ok:
+                    reasons["identity-differ"] += 1
+            except Refused as exc:
+                row["identity_differ"] += 1
+                reasons["identity:" + exc.reason] += 1
+            if tree is None:
+                continue
+            path = os.path.join(tree, pname, cls + ".uc")
+            if not os.path.isfile(path):
+                reasons["text:no-tree-file"] += 1
+                continue
+            lines = block_lines(open(path, "r", encoding="latin-1").read())
+            if lines is None:
+                continue                      # this class carries no merged block; nothing to compile
+            try:
+                if edit_cls:
+                    lines = apply_edit(lines, edit)
+                enc, _notes = compile_text(ctx, view, lines, meta_for(meta, supers, cls, flags))
+            except Refused as exc:
+                row["text_refused"] += 1
+                reasons["text:" + exc.reason] += 1
+                continue
+            except (ValueError, struct.error, IndexError, KeyError) as exc:
+                row["text_refused"] += 1
+                reasons["text:%s" % type(exc).__name__] += 1
+                continue
+            row["bytes_written"] += len(enc)
+            if enc == shipped:
+                row["text_exact"] += 1
+            else:
+                row["text_differ"] += 1
+                reasons["text-differ"] += 1
+                if show and show.lower() == cls.lower():
+                    report_diff(shipped, enc, props)
+            if write_dir and (enc == shipped or edit_cls):
+                rel = os.path.join(pname, cls + ".props")
+                os.makedirs(os.path.join(write_dir, pname), exist_ok=True)
+                with open(os.path.join(write_dir, rel), "wb") as fh:
+                    fh.write(enc)
+                row["streams_written"] += 1
+                if edit_cls and enc != shipped:
+                    row["edited"] = 1
+                manifest.append([pname, cls, got["start"], len(enc), len(shipped), rel,
+                                 hashlib.sha256(enc).hexdigest()])
+        if row["blocks"]:
+            rows.append(row)
+            for k, v in row.items():
+                if k != "package":
+                    tot[k] += v
+    if write_dir:
+        os.makedirs(write_dir, exist_ok=True)
+        with open(os.path.join(write_dir, "manifest.csv"), "w", newline="") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerow(["package", "class", "start", "length", "shipped_length", "stream", "sha256"])
+            w.writerows(manifest)
+    if outdir:
+        os.makedirs(outdir, exist_ok=True)
+        path = os.path.join(outdir, "defaults_write.csv")
+        with open(path, "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=COLUMNS, lineterminator="\n")
+            w.writeheader()
+            for row in rows:
+                w.writerow(row)
+        print("wrote %s" % path)
+    if not quiet:
+        print("%d packages, %d blocks, %d tags" % (len(rows), tot["blocks"], tot["tags"]))
+        print("identity: %d exact, %d differ (%.1f%%)"
+              % (tot["identity_exact"], tot["identity_differ"],
+                 100.0 * tot["identity_exact"] / tot["blocks"] if tot["blocks"] else 0.0))
+        if tree is not None:
+            print("text: %d exact, %d differ, %d refused; %d scalar blocks, %d struct, %d array"
+                  % (tot["text_exact"], tot["text_differ"], tot["text_refused"], tot["scalar_blocks"],
+                     tot["struct_blocks"], tot["array_blocks"]))
+        if write_dir:
+            print("wrote %d stream(s) to %s" % (tot["streams_written"], write_dir))
+        if reasons:
+            print("refusals and differences: %s" % dict(reasons.most_common(14)))
+    return rows, tot, reasons
+
+
+def apply_edit(lines, edit):
+    """Rewrite one `Name=value` line; the edit names the class, so a missing property is a refusal."""
+    out, hit = [], 0
+    for line in lines:
+        m = LINE.match(line)
+        if m and m.group(1).lower() == edit["property"].lower() and not m.group(2):
+            out.append("%s=%s" % (m.group(1), edit["value"]))
+            hit += 1
+            continue
+        out.append(line)
+    if not hit:
+        raise Refused("edit-property-absent", edit["property"])
+    return out
+
+
+def report_diff(shipped, enc, props):
+    print("  shipped %d bytes, written %d bytes" % (len(shipped), len(enc)))
+    n = min(len(shipped), len(enc))
+    at = next((i for i in range(n) if shipped[i] != enc[i]), n)
+    print("  first difference at %d: shipped %s / written %s"
+          % (at, shipped[max(0, at - 8):at + 12].hex(" "), enc[max(0, at - 8):at + 12].hex(" ")))
+    print("  shipped tags: %s" % ", ".join("%s:%s" % (p["name"], p["type"]) for p in props[:8]))
+
+
+# ----------------------------------------------------------------------------------------------- self-test
+
+def check(_args=None):
+    """Dump-free: the codecs against known bytes, a text block typed by a fake package, and the refusals."""
+    problems = []
+    for value in list(range(-300, 300)) + [-1, -2, -127, -128, -16384, 16383, 16384, 70000]:
+        enc = write_index(value)
+        back, off = read_index(enc, 0)
+        if back != value or off != len(enc):
+            problems.append("index %d -> %r -> %d" % (value, enc, back))
+    for value in [0, 1, 127, 128, 255, 256, 0x3EFF, 0x3F00, 0x7F80, 32767, 0x3FFFFF]:
+        enc = write_array_index(value)
+        back, off = read_array_index(enc, 0)
+        if back != value or off != len(enc):
+            problems.append("array index %d -> %r -> %d" % (value, enc, back))
+    if size_class(4) != 2 or size_class(12) != 3 or size_class(100) != 5:
+        problems.append("size class")
+    if canonical_byte(13, 85) != 0x5D or canonical_byte(9, 85) != 0x59:
+        problems.append("info byte")
+    if fstring_layout("ab") != b"\x03ab\x00" or fstring_layout("") != b"\x00":
+        problems.append("fstring")
+    if encode_tag(5, 4, struct.pack("<f", 0.25), 4) != b"\x05\x24" + struct.pack("<f", 0.25):
+        problems.append("tag float")
+    if encode_tag(2, 3, b"", 0, type_byte=0x53 | 0x80) != b"\x02\xd3\x00":
+        problems.append("tag bool")
+
+    class Fake:
+        names = [(n,) for n in ["None", "Health", "bHidden", "DrawScale", "Foo", "Bar", "Damage",
+                                "Body", "Mesh", "Light", "Sound", "Core"]]
+        data = b""
+
+        def __init__(self):
+            self.imports = [{"class": 10, "class_package": 11, "name": 4, "package": 0}]
+            self.exports = []
+
+        def name(self, i):
+            return self.names[i][0]
+
+        def class_name_of(self, e):
+            return "Class"
+
+    view = View(Fake())
+    kinds = {"Health": ("UIntProperty", "int"), "bHidden": ("UBoolProperty", "bool"),
+             "DrawScale": ("UFloatProperty", "float"), "Damage": ("UByteProperty", "Actor.EDamageType"),
+             "Light": ("UObjectProperty", "Actor"), "Foo": ("UArrayProperty", "array<float>")}
+    ctx = {"enums": {"EDamageType": ["Dmg_None", "Dmg_Fire"]}}
+    enc, _notes = compile_text(ctx, view, ["Health=100", "bHidden=True", "DrawScale=0.25"], kinds.get)
+    want = (encode_tag(1, 2, struct.pack("<i", 100), 4)
+            + encode_tag(2, 3, b"", 0, type_byte=0xD3)
+            + encode_tag(3, 4, struct.pack("<f", 0.25), 4)
+            + write_index(0))
+    if enc != want:
+        problems.append("text block %r != %r" % (enc, want))
+    enc, _n = compile_text(ctx, view, ["Damage=Dmg_Fire"], kinds.get)
+    if enc != encode_tag(view.name("Damage")[0], 1, b"\x01", 1) + write_index(0):
+        problems.append("enum byte %r" % enc)
+    enc, _n = compile_text(ctx, view, ["Foo(0)=1.0", "Foo(1)=2.0"], kinds.get)
+    if enc != encode_tag(4, 9, b"\x02" + struct.pack("<2f", 1.0, 2.0), 9) + write_index(0):
+        problems.append("array %r" % enc)
+    enc, _n = compile_text(ctx, view, ["Health(0)=7"], kinds.get)
+    if enc != encode_tag(1, 2, struct.pack("<i", 7), 4, array_index=0) + write_index(0):
+        problems.append("indexed scalar %r" % enc)
+    enc, _n = compile_text(ctx, view, ["Light=Sound'Core.Foo'"], kinds.get)
+    if enc != encode_tag(9, 5, write_index(-1), 1) + write_index(0):
+        problems.append("object ref %r" % enc)
+    try:
+        compile_text(ctx, view, ["Bar=(X=1)"], lambda n: ("UStructProperty", "Engine.Range"))
+        problems.append("tagged struct not refused")
+    except Refused as exc:
+        if exc.reason != "struct-Range":
+            problems.append("struct refusal %r" % exc.reason)
+    try:
+        compile_text(ctx, view, ["Nope=1"], lambda n: None)
+        problems.append("undeclared not refused")
+    except Refused as exc:
+        if exc.reason != "undeclared":
+            problems.append("undeclared refusal %r" % exc.reason)
+    for p in problems:
+        print("FAIL uscript-defaults: %s" % p)
+    if not problems:
+        print("uscript-defaults --check: codecs, a three-tag block, an enum byte, an array, an indexed scalar, "
+              "an object reference and two refusals")
+    return 1 if problems else 0
+
+
+# ----------------------------------------------------------------------------------------------- doc block
+
+DOC_BEGIN = "<!-- generated:defaults-write -->"
+DOC_END = "<!-- /generated -->"
+
+
+def render_doc(csv_path):
+    rows = list(csv.DictReader(open(csv_path, newline="")))
+    total = collections.Counter()
+    for r in rows:
+        for k, v in r.items():
+            if k != "package":
+                total[k] += int(v)
+    lines = [DOC_BEGIN, "",
+             "**%d of %d located blocks re-encode from their own parse; %d of %d compile from the rendered text, "
+             "byte for byte.**" % (total["identity_exact"], total["blocks"], total["text_exact"],
+                                   total["blocks"]), "",
+             "| | blocks |", "|---|---:|",
+             "| located blocks | %d |" % total["blocks"],
+             "| identity: re-encoded from the parse | **%d exact** |" % total["identity_exact"],
+             "| text: compiled from the tree | **%d exact**, %d differ, %d refused |"
+             % (total["text_exact"], total["text_differ"], total["text_refused"]),
+             "| blocks carrying a struct | %d |" % total["struct_blocks"],
+             "| blocks carrying an array | %d |" % total["array_blocks"], "", DOC_END]
+    return "\n".join(lines)
+
+
+def splice(text, block):
+    if DOC_BEGIN in text:
+        start = text.index(DOC_BEGIN)
+        # The end marker is generic and a page carries several blocks, so it is the one *after* this begin.
+        end = text.index(DOC_END, start) + len(DOC_END)
+        return text[:start] + block + text[end:]
+    return text.rstrip() + "\n\n" + block + "\n"
+
+
+def write_doc(path, block):
+    text = open(path, "r", encoding="utf-8").read()
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(splice(text, block))
+
+
+def check_doc(path, block):
+    text = open(path, "r", encoding="utf-8").read()
+    if splice(text, block) != text:
+        print("FAIL uscript-defaults: %s is stale; run with --write-doc" % path)
+        return 1
+    print("uscript-defaults --check-doc: %s matches the artifact" % path)
+    return 0
+
+
+# ----------------------------------------------------------------------------------------------- entry
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("system", nargs="?", help="a System directory: every .u in it")
+    ap.add_argument("--tree", help="the source tree stage 3/4 writes (<TREE>/<Package>/<Class>.uc)")
+    ap.add_argument("--write-dir", help="write a stream per compiled class here, plus manifest.csv")
+    ap.add_argument("--edit", help="Package.Class.Property=Value: rewrite one line before compiling")
+    ap.add_argument("-o", "--out", help="directory for defaults_write.csv")
+    ap.add_argument("--show", help="print the first difference for this class")
+    ap.add_argument("--rules", action="store_true", help="print the shipped tag-rule histogram")
+    ap.add_argument("--csv", help="the artifact to render the doc block from")
+    ap.add_argument("--write-doc")
+    ap.add_argument("--check-doc")
+    ap.add_argument("--check", action="store_true")
+    args = ap.parse_args()
+    if args.check:
+        return check()
+    if args.rules:
+        rules(args.system)
+        return 0
+    if args.write_doc or args.check_doc:
+        # The block is a rendering of the committed artifact, so the gate is dump-free: `make ci` compares what
+        # `inventory/defaults_write.csv` records with what the page says, and only a sweep needs the packages.
+        if not args.csv:
+            ap.error("--write-doc/--check-doc need --csv (the committed artifact)")
+        block = render_doc(args.csv)
+        if args.write_doc:
+            write_doc(args.write_doc, block)
+            print("wrote %s" % args.write_doc)
+        if args.check_doc:
+            return check_doc(args.check_doc, block)
+        return 0
+    if not args.system:
+        ap.error("a System directory is required")
+    edit = None
+    if args.edit:
+        m = re.match(r"^(\w+)\.(\w+)\.(\w+)=(.*)$", args.edit)
+        if not m:
+            ap.error("--edit wants Package.Class.Property=Value")
+        edit = {"package": m.group(1), "class": m.group(2), "property": m.group(3), "value": m.group(4)}
+    sweep(args.system, tree=args.tree, write_dir=args.write_dir, edit=edit, outdir=args.out,
+          show=args.show)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main() or 0)

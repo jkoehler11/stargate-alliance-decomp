@@ -515,6 +515,19 @@ def check_compile_doc():
         ok(name, out[-1].replace("ok   compile-readiness: ", "") if out else "")
 
 
+def check_defaults_write_doc():
+    """docs/COMPILE.md's defaults-writer block is rendered from inventory/defaults_write.csv and must not drift."""
+    name = "defaults-write-doc"
+    r = subprocess.run([sys.executable, repo("tools", "uscript-defaults.py"), "--csv",
+                        "inventory/defaults_write.csv", "--check-doc", "docs/COMPILE.md"],
+                       capture_output=True, text=True, cwd=ROOT)
+    out = (r.stdout or r.stderr).strip().splitlines()
+    if r.returncode != 0:
+        fail(name, out[-1] if out else "exit %d" % r.returncode)
+    else:
+        ok(name, out[-1].replace("uscript-defaults --check-doc: ", "") if out else "")
+
+
 def check_matching_doc():
     """docs/MATCHING.md's scoreboard is generated from inventory/matching_baseline.csv."""
     name = "matching-doc"
@@ -760,6 +773,7 @@ def main():
     check_image_strings()
     check_module_split()
     check_compile_doc()
+    check_defaults_write_doc()
     check_library_doc()
     check_body_name_doc()
     check_matching_doc()

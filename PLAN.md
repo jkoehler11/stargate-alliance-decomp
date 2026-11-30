@@ -2810,8 +2810,17 @@ report cites file-level evidence for each claim.
       246 `empty` -- and **7 `contradicted`**, each a located parse that types a declared property as something its
       kind forbids (`Engine.Armor`, `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`,
       `IpDrv.MasterServerClient`, `StargateMenus.MultiplayerMapFileList`, `StargateVehicles.VehicleRemoteTurret`).
-      What is still missing for 6.1 is the binary serialisation of an *edited* `defaultproperties` block -- the
-      renderer writes the text a compiler would consume, and nothing here writes the property stream.
+      **The defaults stream is written too (2026-11-30):** `tools/uscript-defaults.py` compiles each class's
+      `defaultproperties` block into the binary property stream its `Class` export carries -- **1,986 of 1,986**
+      located blocks re-encode from their own parse (15,853 tags, 0 differing), and **1,519 of 1,986** compile from
+      the rendered text to the shipped bytes, with **11** that encode but differ and **451** refused by element
+      grammar (`array-element-ParticleEmitter` 189, `array-element-RosterEntry` 71, `type-Struct` 68, `ref-shape` 25,
+      `kind-UDelegateProperty` 18, `struct-Range` 14, and six smaller families) -- `inventory/defaults_write.csv`,
+      `make defaults-write`, stage 4b in `tools/build.sh`. `tools/uscript-package.py --defaults-dir` splices a
+      compiled stream over the block it locates and refuses a stream whose manifested length is not that block's, so
+      an edited default now moves a payload; the edited-package boot is the other stream's instrument. What is left
+      of 6.1 is the seven `contradicted` classes above and the element grammars the stream writer refuses
+      (`docs/UNKNOWNS.md` U50).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the

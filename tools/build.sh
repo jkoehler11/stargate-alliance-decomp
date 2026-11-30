@@ -133,9 +133,15 @@ if [ -d "$system" ]; then
     stage source-tree python3 tools/pkg-script-text.py "$system" --tree --write "$out/text-tree"
     cp -a "$out/text-tree" "$out/source-tree"
     stage merge-defaults python3 tools/defaults-emit.py "$system" --merge "$out/source-tree"
+    # 4b: the defaults half of the compiler's job, written rather than rendered. Every class's
+    # `defaultproperties` is compiled into the binary property stream its `Class` export carries, and the streams
+    # that reproduce the shipped bytes are what stage 6 splices; the stream writer refuses a block it cannot type.
+    stage defaults-streams python3 tools/uscript-defaults.py "$system" --tree "$out/source-tree" \
+        -o "$out/defaults" --write-dir "$out/defaults-streams"
 else
     skip source-tree "needs the dump (the classes ship their own source inside the packages)"
     skip merge-defaults "needs the dump"
+    skip defaults-streams "needs the dump and a merged source tree"
 fi
 
 # 4. A hybrid build without `--emit` places the writer's own assembly of the shipped payloads: a copy, proven
@@ -164,7 +170,8 @@ elif [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
     stage compile python3 tools/uscript-emit.py --tree "$out/source-tree" --dump "$system" \
         -o "$out/emit" --residue-out "$out/emit/res"
     stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" \
-        --write "$out/workdir/System" --text-dir "$out/text-tree" --csv "$out/package_emit.csv"
+        --write "$out/workdir/System" --text-dir "$out/text-tree" --csv "$out/package_emit.csv" \
+        --defaults-dir "$out/defaults-streams"
 elif [ "$emit" = 1 ]; then
     skip compile "--emit needs the dump and a source tree (stage 3)"
     skip repack "needs stage 5"

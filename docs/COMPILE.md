@@ -159,16 +159,76 @@ from what the disc already carries, and the edited package is the other stream's
 nothing about a class whose text adds or removes a *declaration* — the pair rule refuses a candidate list that
 changes shape rather than guessing, and no such edit is measured here — nor about a class's `defaultproperties`
 serialisation: the renderer writes the *text* a compiler would consume (`inventory/class_defaults_emit_classes.csv`),
-and the binary stream a rebuilt class carries is still the gap below.
+and `tools/uscript-defaults.py` writes the binary stream — the section below is that measurement.
+
+## The binary half: a class's defaults stream is a payload this writer writes
+
+`tools/defaults-emit.py` renders a class's `defaultproperties` block as the *text* a compiler would consume, and the
+stages above write the text and the bodies. A class record also carries its defaults as a **binary property
+stream** after its property list, and until now nothing here wrote one — a rebuilt class with an edited default
+still shipped the retail bytes. `tools/uscript-defaults.py` is that writer, scored the only way a writer can be:
+against streams that already exist.
+
+    make defaults-write       # the artifact below, from the shipped tree (needs the dump)
+    python3 tools/uscript-package.py --dump "$SG1_DUMP/System" --emit-dir "$WORK/emit" \
+        --defaults-dir "$WORK/defaults-streams" --write "$WORK/rebuilt"
+
+Two measurements, in the order of what they prove about the encoder:
+
+* **identity** — every located block is parsed, re-encoded from the parse and compared with the shipped bytes:
+  **1,986 of 1,986 exact, 0 differing**, over **15,853 tags**. That is the tag encoder (name index, info byte, bool
+  bit, array bit, struct name index, the size forms and the `None` terminator) on every block the locator
+  publishes, not on examples.
+* **text** — each class's `defaultproperties` block in the merged tree is typed against the class's own declared
+  properties, encoded and compared with the shipped stream: **1,519 of 1,986 exact**, **11 differ**, **451
+  refused**. The refusals are named by shape, not counted: `array-element-ParticleEmitter` 189,
+  `array-element-RosterEntry` 71, `type-Struct` 68, `ref-shape` 25, `kind-UDelegateProperty` 18, `struct-Range`
+  14, `array-element-VoiceSet` 9, `array-element-DriverWeaponStruct` 8, `array-element-SGInteraction` 6,
+  `line-shape` 5, `array-element-Material` 5, `array-element-FaceInformation` 4, `struct-InterpCurve` 4.
+
+<!-- generated:defaults-write -->
+
+**1986 of 1986 located blocks re-encode from their own parse; 1519 of 1986 compile from the rendered text, byte for byte.**
+
+| | blocks |
+|---|---:|
+| located blocks | 1986 |
+| identity: re-encoded from the parse | **1986 exact** |
+| text: compiled from the tree | **1519 exact**, 11 differ, 451 refused |
+| blocks carrying a struct | 362 |
+| blocks carrying an array | 377 |
+
+<!-- /generated -->
+
+**The splice is a length-checked replacement, not an append.** `tools/uscript-package.py --defaults-dir` reads the
+writer's `manifest.csv` (package, class, start, length, stream), re-reads the shipped block at that start, and
+**refuses** a stream whose manifested length is not the block's own before it replaces anything — so a stream that
+does not describe this payload stops the package rather than shifting the rest of it. The class payload is then
+re-laid with every other payload exactly as stage 6 lays it.
+
+**What the split means for a compile loop.** For the 1,519 classes whose block the writer compiles, an edited
+default now produces a stream, and the stream is what the package carries; for the other 467 the shipped block is
+carried and an edit to it would be invisible. The refusals are the array-of-struct element grammars
+(`ParticleEmitter`, `RosterEntry`, `VoiceSet`, `Material`, `FaceInformation`, `DriverWeaponStruct`,
+`SGInteraction`) and the delegate property, which is the next instrument this thread opens — `--rules` prints the
+tag histogram the encoder follows, so a new element grammar is measured against it rather than guessed.
+
+**What this does not prove.** The streams are the shipped bytes on the shipped tree, so nothing here is a
+behavioural change, and no package carrying an edited stream has been booted — that disc is the other stream's
+instrument (rebuild the hybrid tree with `--defaults-dir`, then `checkpoint-load.sh`). The 11 that encode but
+differ are unexplained by any rule in the tool and are the honest residue.
 
 ## What still has to be true before 3.6 can start
 
 1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route or the
    critical path: the front end here compiles the 11,687 bodies it walks to the shipped bytes, a whole package
    written from that output is the shipped file, the class's `ScriptText` payload is written from the same tree,
-   and the defaults a class carries are accounted for on 2,312 of 2,319 classes. What no tool here does is the
-   *binary* half of a compiler's defaults job — serialising an edited `defaultproperties` block into a class's
-   property stream — so a rebuilt class with an edited default would still carry the shipped bytes.
+   and the defaults a class carries are accounted for on 2,312 of 2,319 classes, and the *binary* half of a
+   compiler's defaults job is written too: `tools/uscript-defaults.py` compiles a class's `defaultproperties` into
+   its property stream and reproduces the shipped stream on **1,519 of 1,986** located blocks (**1,986 of 1,986**
+   re-encode from their own parse). The 451 it refuses are the array-of-struct element grammars and the delegate
+   property, so an edited default in one of those classes still carries the shipped bytes — that grammar is the
+   next instrument, not a missing tool.
 2. **A block for the seven contradicted classes** — `Engine.Armor` (`single-property`), `Engine.ArmorPickup`,
    `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
    `StargateMenus.MultiplayerMapFileList` (type contradictions) and `StargateVehicles.VehicleRemoteTurret` (a value

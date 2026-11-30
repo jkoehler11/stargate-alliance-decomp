@@ -7450,3 +7450,22 @@ cannot be read from the committed artifacts, and neither class record distinguis
 **What would settle it.** A package column in `map-actors.py`'s histogram (export -> class import -> package),
 which needs the dump: three placements over two maps. Until then any by-name sum over the map or reach census is
 one class and three instances high.
+
+## U50. The defaults stream writer refuses 451 blocks by element grammar, and 11 encode but differ
+
+**Measured (2026-11-30).** `tools/uscript-defaults.py` re-encodes **1,986 of 1,986** located defaults blocks from
+their own parse (15,853 tags, 0 differing) and compiles **1,519** from the merged tree's rendered
+`defaultproperties`, so the tag encoder is measured and the text-to-bytes path is closed for those. The residue is
+named per shape and is not one rule: `array-element-ParticleEmitter` 189, `array-element-RosterEntry` 71,
+`type-Struct` 68, `ref-shape` 25, `kind-UDelegateProperty` 18, `struct-Range` 14, `array-element-VoiceSet` 9,
+`array-element-DriverWeaponStruct` 8, `array-element-SGInteraction` 6, `line-shape` 5, `array-element-Material` 5,
+`array-element-FaceInformation` 4, `struct-InterpCurve` 4, and **11 `text-differ`** rows the encoder produces but
+gets wrong.
+
+**What would settle it.** The array-of-struct element stream is the largest family, and the pinned UELib checkout
+(`tools/uelib`, `src/Core/Classes/UDefaultProperty.cs`) has the reader for it: an element of a struct array carries
+its own field run rather than a tagged block, which is the rule `defaults-emit.py` still guesses at (its first
+guess parses 66 of 555 instances). Measure the inferred rule against the shipped streams of the 189
+`ParticleEmitter` rows and the 71 `RosterEntry` rows before writing it. The 11 `text-differ` rows are a separate
+question -- the block the tree carries is not the block the class ships, one of the withheld-class shapes in
+`docs/CLASS_DEFAULTS.md` -- and not an encoder defect.

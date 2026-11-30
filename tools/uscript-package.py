@@ -17,6 +17,13 @@ the class's `ScriptText`, so it moves when the text does. `--refresh-pairs` re-d
 prepends text to a class (the cheap stand-in for an edit) and reports, per function, whether the pair moved by
 exactly the inserted length -- the measurement that says the rule is a position and not a distance.
 
+`--defaults-dir STREAMS` writes each class's **defaults property stream** -- the binary block at the end of its
+`Class` export -- from the streams `tools/uscript-defaults.py` compiled out of the source tree's
+`defaultproperties`. The writer splices the stream over the block it locates in the shipped payload, and the
+manifest's `length`/`shipped_length` pair is checked against that block before the splice: a stream that does not
+describe this payload is refused, not written. On the shipped tree every stream the compiler proved is the shipped
+bytes, so the package stays byte-identical; an edited default is the one case where it moves.
+
 `--text-dir TREE` writes each class's `ScriptText` payload from the extracted source tree as well, which is the
 last thing a package needs: a compile loop that edits a class changes its *text*, its *body* and its *pairs*, and
 the payload is `<9 zero bytes><compact index length><text><NUL>` (`ue2pkg.text_parts`), so a text of a new length
@@ -27,6 +34,8 @@ the inverse -- exact on 2,319 of 2,319 classes, and the writer counts any class 
     python3 tools/uscript-package.py --package "$SG1_DUMP/System/StargateMenus.u" --emit-dir "$WORK/emit" -o /tmp/M.u
     python3 tools/uscript-package.py --dump "$SG1_DUMP/System" --emit-dir "$WORK/emit" --write "$WORK/rebuilt" \\
         --text-dir "$WORK/scripts-dedup" --csv /tmp/package_emit.csv
+    python3 tools/uscript-package.py --dump "$SG1_DUMP/System" --write "$WORK/rebuilt" \\
+        --text-dir "$WORK/scripts-dedup" --defaults-dir "$WORK/defaults-streams"
     python3 tools/uscript-package.py --dump "$SG1_DUMP/System" --write /tmp/paired --refresh-pairs \\
         --shift MainMenu="// padding\\n"
 
@@ -67,6 +76,7 @@ def _module(name, filename):
 pw = _module("pkgwrite", "pkg-write.py")
 sd = _module("uscript_dis", "uscript-dis.py")
 hr = _module("header_run", "header-run.py")
+ps = _module("prop_stream", "prop-stream.py")
 
 TRAILER = getattr(sd, "TRAILER", b"\x0b\x47")
 
@@ -173,7 +183,22 @@ def tree_texts(text_dir, pname):
     return out
 
 
-def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None):
+def defaults_streams(dirpath, pname):
+    """{class (lower): (start, shipped length, stream)} from the writer's own manifest, for one package."""
+    man = os.path.join(dirpath, "manifest.csv")
+    if not os.path.isfile(man):
+        raise SystemExit("FAIL uscript-package: %s has no manifest.csv" % dirpath)
+    out = {}
+    with open(man, newline="") as fh:
+        for r in csv.DictReader(fh):
+            if r["package"].lower() != pname.lower():
+                continue
+            with open(os.path.join(dirpath, r["stream"]), "rb") as sh:
+                out[r["class"].lower()] = (int(r["start"]), int(r["shipped_length"]), sh.read())
+    return out
+
+
+def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
@@ -349,6 +374,26 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         shipped[idx] = payload
         st["emitted"] += 1
 
+    defaults_written = {}
+    for e in pkg.exports:
+        if kinds.get(e["index"] + 1) != "Class":
+            continue
+        key = pkg.name(e["name"]).lower()
+        if not defaults or key not in defaults:
+            continue
+        start, slen, stream = defaults[key]
+        payload = blobs[e["index"]]
+        props, end, why = ps.read_block(payload[start:], pkg, False)
+        if why != "None" or end != slen:
+            problems.append("%s: the manifest names a %d-byte block at %d, the payload reads %s at %d"
+                            % (pkg.name(e["name"]), slen, start, why, end))
+            continue
+        blobs[e["index"]] = payload[:start] + stream + payload[start + slen:]
+        st["defaults"] += 1
+        if len(stream) != slen:
+            st["defaults_resized"] += 1
+        defaults_written[e["index"]] = (start, stream)
+
     if problems:
         st["problems"] = problems[:6]
         return None, st
@@ -361,10 +406,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     st["written"] = written
     st["shipped"] = shipped
     st["texts_written"] = text_written
+    st["defaults_written"] = defaults_written
     return built, st
 
 
-def verify(path, written, shipped, text_written=None):
+def verify(path, written, shipped, text_written=None, defaults_written=None):
     """Re-read the rebuilt file: every written script exact, every other payload the shipped bytes.
 
     The read-back is the writer's own reader, and the two halves are one test each: a script that does not come
@@ -378,9 +424,18 @@ def verify(path, written, shipped, text_written=None):
     back.read_exports()
     problems = []
     text_written = text_written or {}
+    defaults_written = defaults_written or {}
     for e in back.exports:
         pay = back.data[e["offset"]:e["offset"] + e["size"]]
-        if e["index"] in text_written:
+        if e["index"] in defaults_written:
+            start, stream = defaults_written[e["index"]]
+            if pay[start:start + len(stream)] != stream:
+                problems.append("export %d does not carry the defaults stream at %d" % (e["index"], start))
+                continue
+            props, end, why = ps.read_block(pay[start:], back, False)
+            if why != "None":
+                problems.append("export %d's defaults no longer terminate (%s)" % (e["index"], why))
+        elif e["index"] in text_written:
             try:
                 got = ue2pkg.text_buffer(pay, "export %d" % e["index"])
             except ValueError as exc:
@@ -430,7 +485,10 @@ def run(args):
     if args.write:
         os.makedirs(args.write, exist_ok=True)
     for path in paths:
-        built, st = rebuild_package(path, bodies, conflicts, shifts, args.refresh_pairs, args.text_dir)
+        defaults = (defaults_streams(args.defaults_dir, os.path.basename(path)[:-2])
+                    if args.defaults_dir else None)
+        built, st = rebuild_package(path, bodies, conflicts, shifts, args.refresh_pairs, args.text_dir,
+                                    defaults)
         row = {c: "" for c in COLUMNS}
         for c in ("functions", "emitted", "carried", "missing", "resized", "texts", "texts_changed",
                   "texts_resized", "bytes_shipped", "bytes_rebuilt", "identical", "sha256", "pairs_exact",
@@ -447,7 +505,8 @@ def run(args):
         target = os.path.join(args.write, os.path.basename(path)) if args.write else args.out
         with open(target, "wb") as fh:
             fh.write(built)
-        problems = verify(target, st.get("written") or {}, st.get("shipped") or {}, st.get("texts_written"))
+        problems = verify(target, st.get("written") or {}, st.get("shipped") or {}, st.get("texts_written"),
+                          st.get("defaults_written"))
         if problems:
             bad += 1
             row["note"] = "; ".join(problems[:3])[:200]
@@ -465,6 +524,9 @@ def run(args):
             print("   pairs shifted: %d (unmoved %d, moved by exactly the text's length %d, otherwise %d)"
                   % (st.get("pairs_shifted", 0), st.get("pairs_unmoved", 0), st.get("pairs_moved_exactly", 0),
                      st.get("pairs_moved_oddly", 0)))
+        if st.get("defaults"):
+            print("   defaults streams: %d written, %d resized" % (st.get("defaults", 0),
+                                                                  st.get("defaults_resized", 0)))
         if st.get("texts_changed"):
             print("   text payloads: %d written, %d changed, %d resized"
                   % (st.get("texts", 0), st.get("texts_changed", 0), st.get("texts_resized", 0)))
@@ -680,6 +742,8 @@ def main():
                     help="prepend TEXT to CLASS's ScriptText and move its functions' pairs with it")
     ap.add_argument("--write-doc", metavar="PATH")
     ap.add_argument("--check-doc", metavar="PATH")
+    ap.add_argument("--defaults-dir", metavar="DIR",
+                    help="`uscript-defaults.py --write-dir`: per-class defaults streams + manifest.csv")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     if args.check:
