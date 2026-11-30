@@ -316,6 +316,18 @@ def check_map_script_doc():
         ok(name, out[-1].replace("ok   map-script: ", "") if out else "")
 
 
+def check_map_census_doc():
+    """docs/MAP_EXPORTS.md's reconciliation block must match the committed artifacts."""
+    name = "map-census-compare-doc"
+    r = subprocess.run([sys.executable, repo("tools", "map-census-compare.py"), "--check-doc",
+                        "docs/MAP_EXPORTS.md"], capture_output=True, text=True, cwd=ROOT)
+    out = (r.stdout or r.stderr).strip().splitlines()
+    if r.returncode != 0:
+        fail(name, out[-1] if out else "exit %d" % r.returncode)
+    else:
+        ok(name, out[-1].replace("ok   map-census-compare: ", "") if out else "")
+
+
 def check_action_wiring_doc():
     """docs/MAP_ACTION_WIRING.md's block must match the committed artifact."""
     name = "action-wiring-doc"
@@ -769,6 +781,7 @@ def main():
     check_opcode_band_doc()
     check_native_opcodes_census()
     check_map_script_doc()
+    check_map_census_doc()
     check_action_wiring_doc()
     check_t3d_values_doc()
     check_map_name_values_doc()
