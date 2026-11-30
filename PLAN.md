@@ -20790,8 +20790,10 @@ reconstruction — reproduce the 2005 behavior, not the port's fix.
       and a `docs/systems/TUNING.md` only when the measurement exists.
 - [x] 7.4x **regression matrix**: the 19-row mission acceptance matrix in `docs/REGRESSION.md` names the class/state
       and observable behavior for each mission-level fix.
-- [~] 7.4y **mission assertion instrument**: the anchor resolver (`tools/mission-anchors.py`, 39 anchors over 19 rows)
-      is built; the `script unit`/`manual` behaviour driver remains.
+- [~] 7.4y **mission assertion instrument**: the anchor resolver (`tools/mission-anchors.py`, 45 anchors over 19 rows)
+      and the script-witness driver (`tools/mission-driver.py`, 19 clauses over the 7 `script unit` rows: 11
+      witnessed, 2 contradicted, 3 unwitnessed, 1 native, 2 runtime) are built; the test-map behaviour driver
+      for the witnessed clauses and the `manual` rows remains.
 - [ ] 8.3x **animation write-up**: the port's animation report names a fork layer (upper-body pose, jump/land,
       walk/run/sprint, crouch, seat exit) that no system page yet covers; read the `Pawn` native/ucpp path and record
       what the image actually implements.
@@ -21400,3 +21402,36 @@ at a real class/state, not that the mission transition happens. 7.4y stays `[~]`
 rows still need the runtime driver the matrix describes. No dump, package or game data is read by `--check`.
 
 Files: `tools/mission-anchors.py`, `inventory/mission_anchors.csv`, `Makefile`, `docs/REGRESSION.md`, `PLAN.md`.
+
+### Execution notes (2026-11-29, the script-witness driver: 19 clauses over 7 rows, 11 settled from the shipped script)
+
+**What was built.** `tools/mission-driver.py` takes the seven `script unit` rows of the 7.4x matrix, names one
+class member and the construct that implements each acceptance clause, and reads that class's own `ScriptText` out
+of `System/*.u` to record what the build actually ships. It writes `inventory/mission_assertions.csv` (**19 clauses
+over 7 rows**) and the `mission-witnesses` block in `docs/REGRESSION.md`; `make mission-driver` regenerates both
+with the dump, and `--check` reconciles the artifact *and* the page against the matrix without one.
+
+**What it found.** Of 19 clauses, **11 are `witnessed`** (the shipped member already implements the clause, so a
+port must keep it and the quoted line is what a compile diff compares), **2 are `contradicted`** (the shipped code
+does the opposite, so the clause is a port fix and the quoted line is the code to change), **3 are `unwitnessed`**
+(the class has the member but no construct in it decides the clause), **1 is `native`** (`Engine.ActionPause` ships
+no script body) and **2 are `runtime`** (no script carrier). The two contradictions are both real findings:
+`InGameInfoPanel.Update` always activates tab 0, so BRIEFING is never the no-objective fallback; and
+`LevelInfo.AddEventToCache` is a ring over `var array<Name> EventCache[64]`, so the recent-event window a
+`bCheckRecentEvents` wait consults is exactly 64 deep. The three unwitnessed clauses are gaps, not missing
+evidence: `ObjectivesPanel.AddObjective` copies `Obj.ObjectiveName` with no length test,
+`StargatePawn.Destroyed` never clears `Level.DialogueStreamHandle`, and `StargateContent.Jacob_Selmak` declares no
+function at all.
+
+**What it changed.** Five matrix anchors were wrong or incomplete and now name the class that owns the behaviour:
+`StargateMenus.ObjectivesPanel`, `StargateMenus.InGameInfoPanel`, `GamePlay.ACTION_WaitForEvent`,
+`StargateGame.TeamAI` and `StargateGame.StoryModeGame.AddSquadFromSpawner`, with `Engine.Trigger` qualified to
+`Engine.Trigger.Reset`. That takes the anchor resolver from 39 to 45 anchors over the same 19 rows, all resolving.
+
+**What it does not claim.** A witness is a static read of the shipped script, not a driven transition: it proves the
+construct the clause names is in the build (or is not), not that the mission performs it. 7.4y stays `[~]`; the
+`witnessed` half is what a test map would now have to place and drive, and the `native` and `runtime` clauses still
+need a runtime. No package or game data is committed; `--check` reads no dump.
+
+Files: `tools/mission-driver.py`, `inventory/mission_assertions.csv`, `inventory/mission_anchors.csv`, `Makefile`,
+`docs/REGRESSION.md`, `PLAN.md`.

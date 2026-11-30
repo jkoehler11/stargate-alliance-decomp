@@ -5,20 +5,26 @@ M-02,M02A,Engine.Mover,Engine,Mover,,class,ok
 M-02,M02A,StargateVehicles.Hummvee,StargateVehicles,Hummvee,,class,ok
 M-03,"M02A, M13A",Engine.MissionObjective,Engine,MissionObjective,,class,ok
 M-03,"M02A, M13A",StargateGame.StargateHUD,StargateGame,StargateHUD,,class,ok
+M-03,"M02A, M13A",StargateMenus.InGameInfoPanel,StargateMenus,InGameInfoPanel,,class,ok
+M-03,"M02A, M13A",StargateMenus.ObjectivesPanel,StargateMenus,ObjectivesPanel,,class,ok
 M-04,"M12C, M17D",Actor.PreTeleport,Engine,Actor,PreTeleport,function,ok
 M-04,"M12C, M17D",Engine.Teleporter,Engine,Teleporter,,class,ok
 M-05,M14A,Engine.ActionPause,Engine,ActionPause,,class,ok
+M-05,M14A,GamePlay.ACTION_WaitForEvent,GamePlay,ACTION_WaitForEvent,,class,ok
 M-05,M14A,MatActionWaitForEvent,Engine,MatActionWaitForEvent,,class,ok
 M-06,M10D,Engine.MissionObjective,Engine,MissionObjective,,class,ok
 M-06,M10D,StargateContent.SuperSoldier,StargateContent,SuperSoldier,,class,ok
 M-07,M19D,SquadAIBasic.Spawner,StargateGame,SquadAIBasic,Spawner,property,ok
 M-07,M19D,StargateGame.IntelligentSpawner,StargateGame,IntelligentSpawner,,class,ok
+M-07,M19D,StargateGame.StoryModeGame.AddSquadFromSpawner,StargateGame,StoryModeGame,AddSquadFromSpawner,function,ok
+M-07,M19D,StargateGame.TeamAI,StargateGame,TeamAI,,class,ok
 M-08,M12D,Engine.SceneManager,Engine,SceneManager,,class,ok
 M-08,M12D,GameInfo.SceneEnded,Engine,GameInfo,SceneEnded,function,ok
 M-08,M12D,GameInfo.SceneStarted,Engine,GameInfo,SceneStarted,function,ok
 M-09,M17D,Engine.MissionObjective,Engine,MissionObjective,,class,ok
 M-09,M17D,StargateContent.C4Prop,StargateContent,C4Prop,,class,ok
 M-10,M13C,Engine.LevelInfo,Engine,LevelInfo,,class,ok
+M-10,M13C,GamePlay.ACTION_WaitForEvent,GamePlay,ACTION_WaitForEvent,,class,ok
 M-10,M13C,StargateContent.Jacob_Selmak,StargateContent,Jacob_Selmak,,class,ok
 M-11,M17A,SGOrder,StargateGame,SGOrder,,class,ok
 M-11,M17A,StargateGame.SquadAIBasic,StargateGame,SquadAIBasic,,class,ok
@@ -36,5 +42,5 @@ M-17,M17B,SGOrder,StargateGame,SGOrder,,class,ok
 M-17,M17B,StargateGame.SquadAIBasic,StargateGame,SquadAIBasic,,class,ok
 M-18,M00,Engine.MissionObjective,Engine,MissionObjective,,class,ok
 M-18,M00,SGOrder,StargateGame,SGOrder,,class,ok
-M-19,"M02B, M02C, M07D, M12C, M12F, M13D, M14B",Engine.Trigger,Engine,Trigger,,class,ok
+M-19,"M02B, M02C, M07D, M12C, M12F, M13D, M14B",Engine.Trigger.Reset,Engine,Trigger,Reset,function,ok
 M-19,"M02B, M02C, M07D, M12C, M12F, M13D, M14B",StargateGame.AutosaveCheckpoint,StargateGame,AutosaveCheckpoint,,class,ok

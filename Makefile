@@ -965,6 +965,14 @@ stock-decl-gui:
 mission-anchors:
 	@$(PYTHON) tools/mission-anchors.py --write
 
+# The 7.4y script witnesses: each `script unit` acceptance clause resolved to the shipped construct that
+# implements it (inventory/mission_assertions.csv, docs/REGRESSION.md). Reads ScriptText from the packages,
+# so it needs the dump; `--check` reconciles the artifact and the page without one.
+.PHONY: mission-driver
+mission-driver:
+	@$(PYTHON) tools/mission-driver.py --dump "$(SYSTEM_DIR)" --write \
+		-o inventory/mission_assertions.csv --write-doc
+
 # The tuning corpus: 137 INIs under System/tweak whose sections are class paths (PLAN 2.5x,
 # docs/systems/TUNING.md). Reads the packages for the decoded defaults, so it needs the dump; `--check`
 # reconciles the committed artifacts without one.
