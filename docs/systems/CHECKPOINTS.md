@@ -2153,8 +2153,7 @@ took. That replaces the earlier list of raw addresses, which came from the liter
 
 The read path ends on `0x00072b70`, and the one question U5 had left open about it was whether a *root-relative*
 name can be resolved at all. The loader's prefix is `\Profiles\<profile>\`; every path literal on the module is
-caller-side; the file manager answers an empty device (`docs/systems/CHECKPOINTS.md`, *What the build's own path
-strings name*). `tools/loadgame-resolver.py` (`make loadgame-resolver`,
+caller-side; the file manager answers an empty device (*What the build's own path strings name*, above). `tools/loadgame-resolver.py` (`make loadgame-resolver`,
 `inventory/loadgame_resolver_blocks.csv`, `inventory/checkpoint_names.csv`) reads the body as basic blocks and
 holds a fixed table of arms, each verified against the instruction at its site, so a body that moves fails the gate
 instead of leaving a stale arm in this page.
@@ -2179,7 +2178,8 @@ whether a package was already found and by the seventh argument, which the loade
 **The four refusals are logs, and the tail is a diagnostic.** `PackageResolveFailed` fires when there is no outer
 package to resolve against, `PackageNotFound` when the file-name body `FUN_0005a020` (its own literals: `System`,
 `.dll`, `%08X%08X%08X%08X`) answers zero for the package's name, `FileNotFound` when the caller's file-name
-argument does not match, and `Sandbox` when the object's `+0x9c` virtual answers zero. The tail compares four words
+argument does not match, and `Sandbox` when the fourth argument is non-null and the virtual at its `+0x9c` answers
+zero for the outer package (the loader passes zero there, so its own call cannot take this arm). The tail compares four words
 of the objects it built against a caller-supplied 16-byte value and logs `PackageVersion` when they differ — a
 diagnostic, not a refusal: both outcomes fall to the one epilogue.
 
