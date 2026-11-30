@@ -31,6 +31,11 @@
 #     SG1_ISO       the disc to boot (default $HOME/sg1/work/xemu/sg1.iso)
 #     SG1_WATCH     UTF-16 text a rewritten tag holds: adds a watch= step before and after each load
 #     SG1_GDB       the stub port a watch= step attaches to (default 12941; one port per boot)
+#     SG1_BRK       a `brk=` set (label=hex,...) armed *before* the load is typed, kind=exec: a breakpoint on
+#                   each refusal site's own instruction answers which branch the route takes, and the typing has
+#                   to happen inside the step's wait because a step list is sequential
+#     SG1_SEND      the keys that brk= step types, `|`-separated `SECS:TEXT` (`~` Tab, `^` Return), e.g.
+#                   `2:~|4:spc|5:loadgame C_M02B_Secondsymbol.sgs|26:^`
 set -u
 cd "$HOME/sg1/agent/sg1clone" || exit 2
 
@@ -40,6 +45,8 @@ SGS=("$@")
 PORT=12931
 ISO=${SG1_ISO:-$HOME/sg1/work/xemu/sg1.iso}
 WATCH=${SG1_WATCH:-}
+BRK=${SG1_BRK:-}
+SEND=${SG1_SEND:-}
 GDB=${SG1_GDB:-12941}
 [ -f "$ISO" ] || { echo "no disc at $ISO" >&2; exit 2; }
 
@@ -67,8 +74,19 @@ cp "$HOME/sg1/work/xemu/smoke1/eeprom.bin" "$D/eeprom.bin" || exit 2
 md5sum "$D/eeprom.bin" >> "$D/clean.log"
 
 args="--iso=$ISO --bios=$HOME/nfs/sg1-dump/bios --hdd=$D/hdd.qcow2 --out=$D"
-args="$args --eeprom=$D/eeprom.bin --fuzz=10 --seconds=75 --crop=480x520+760+210 --pad-hold=0.35"
-[ -n "$WATCH" ] && args="$args --gdb=$GDB"
+# A boot whose xemu window is slow to map is a warm-cache problem, not a guest problem: `drive.py` looks for the
+# window once the first wait is over and refuses the run when it is not there yet, so the wait is a knob.
+args="$args --eeprom=$D/eeprom.bin --fuzz=10 --seconds=${SG1_SECONDS:-75} --crop=480x520+760+210 --pad-hold=0.35"
+[ -n "$WATCH$BRK" ] && args="$args --gdb=$GDB"
+# A breakpoint set is armed by the brk= step itself; only its schedule belongs to the command line.
+if [ -n "$BRK" ]; then
+  args="$args --brk-kind=exec --brk-copies=1 --brk-wait=${SG1_BRK_WAIT:-90}"
+  IFS='|' read -r -a sends <<< "$SEND"
+  for spec in "${sends[@]}"; do
+    [ -z "$spec" ] && continue
+    args="$args --brk-send=$spec"
+  done
+fi
 
 # Type a string at the console, one key per sendkey. The console keeps no scrollback, so the frame after the
 # submit is the receipt: `ret` is the one key that submits (kp_enter and pad=start leave the object byte-identical).
@@ -118,9 +136,15 @@ for sgs in "${SGS[@]}"; do
   n=$((n + 1))
   # Round 1 is the route the shipped scripts use (`LoadGame` -> `LoadSaveGame`); round 2 is the exec function the
   # one recorded attempt used (`CheckpointLoad` -> `LoadCheckPoint`), at the same file in the same boot.
-  steps+=( "--step=gkey=tab" "--step=wait=2" "--step=gkey=spc" "--step=wait=0.5" )
-  type_word "loadgame $sgs"
-  steps+=( "--step=wait=1" "--step=shot=r${n}a-typed" "--step=gkey=ret" )
+  if [ -n "$BRK" ] && [ "$n" -eq 1 ]; then
+    # The route is typed from inside the armed wait: the console, the command and the submit are a schedule,
+    # and every refusal site the set names reports at the time it ran.
+    steps+=( "--step=brk=$BRK" )
+  else
+    steps+=( "--step=gkey=tab" "--step=wait=2" "--step=gkey=spc" "--step=wait=0.5" )
+    type_word "loadgame $sgs"
+    steps+=( "--step=wait=1" "--step=shot=r${n}a-typed" "--step=gkey=ret" )
+  fi
   steps+=( "--step=wait=30" "--step=shot=r${n}b-30" )
   steps+=( "--step=cpu=6" )
   steps+=( "--step=wait=30" "--step=shot=r${n}c-60" )

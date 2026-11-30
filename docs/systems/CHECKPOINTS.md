@@ -1901,6 +1901,66 @@ already names the two engine-state refusals a load can meet (no level, or a purg
 <!-- generated:checkpoint-load -->
 <!-- /generated:checkpoint-load -->
 
+## The console route's stages, and the literal that marks each (2026-11-30)
+
+The acceptance boot's last reading was a negative: `loadgame c_m02b_secondsymbol.sgs` typed at the console tears
+the world down, the frame stops moving, and the checkpoint file is never opened (*The first acceptance boot*,
+above). What it could not say is **which refusal the route takes**, because the console keeps no scrollback and
+the composed name is not in RAM afterwards. The route answers it in its own code: every stage logs a line, and
+every one of those lines is pushed by one instruction in one of three bodies.
+`tools/loadgame-refusals.py` (`make loadgame-refusals`, `inventory/loadgame_refusals.csv`) reads all three out of
+the image and lists every `push imm32` whose target is a printable string -- **68 literals in 2,472 + 4,829 + 237
+bytes of body, 14 of them markers of a stage** -- with the call that consumes each, so a breakpoint on a marker is
+a statement about a named stage rather than an address.
+
+**The route is a travel, not a load.** The console body is not a loader that opens a file: it composes the name,
+reads the *current level's* name out of `[GameInfo+0xf4c]`, builds
+
+    %s?Game=StargateGame.StoryModeGame?loadgame=%s?Name=%s        (0x005096b0, pushed at 0x136d6d)
+
+and calls the engine's vtable slot `[edx+0xb0]` with it (`0x136dd1`, four arguments). The checkpoint name travels
+**as a URL option**. The loader `0x00134d40` is then reached in the level that travel reaches -- it is the body
+that logs `Loading save game: %s` and opens `\Profiles\<profile>\<name>`, which is why the file name was in
+the URL and not in a call. So "the file is never opened" and "the world was taken away" are the same reading seen
+from two sides: this route always destroys the level first, and a boot that stalls after the submit is a travel
+that did not arrive -- the loader, its COMPLETE and its FAILED are all downstream of it.
+
+Two refusals come before the travel and one kind of refusal comes from it:
+
+* **the argument itself** (`0x136ad7`): the FString's count is 0 or 1 -- no name, or a one-character name --
+  logs `Can't Load - no file found!, %s, backup=%d` and returns 0.
+* **no client** (`0x136b26`, `0x136b31`): `[GameEngine+0x30]` or `[[GameEngine+0x30]+0x30]` is null logs
+  `Can't Load: %s` with the argument.
+* **the URL handler**, in the same body from `0x136e5d`: `Browse: %s`, `InvalidUrl`, `Networking Failed`,
+  `Obsolete UT2k4 style load - no longer supported: Use loadgame=%s`, and the shipping `UnGame.cpp` assert
+  `Client && Client->Viewports.Num()` whose file/line strings sit at `0x137607`/`0x13760c`. A travel that is
+  refused here has already had its world torn down.
+
+The prefix rule is in the same block and it is why the console spelling matters: the argument is compared against
+`Q_` and `C_` (`0x136bc5`, `0x136c2e`) and `C_` is prepended when it carries neither, and a travel save is built
+as `TRAVEL_%s.sgs` (`0x136cc6`) instead.
+
+<!-- generated:loadgame-refusals -->
+**14 of the 68 literals the three bodies push are stage markers; the rest are the same body's other work (the artifact carries every row).**
+
+| stage | body | site | literal | consumed by |
+|---|---|---:|---|---|
+| `refuse-empty-argument` | `composer` | `0x136b13` | `[VL:LOADGAME]: Can't Load - no file found!, %s, backup=%d` | `0x574d0` |
+| `file-composed` | `composer` | `0x136b71` | `[VL:LOADGAME]: File=%s, %s, backup=%d` | `0x574d0` |
+| `travel-save-name` | `composer` | `0x136cc6` | `TRAVEL_%s.sgs` | `0x59180` |
+| `level-name` | `composer` | `0x136d18` | `[VL:LOADGAME]: LevelName: %s %d` | `0x574d0` |
+| `travel-url` | `composer` | `0x136d96` | `[VL:LOADGAME]: URL: %s` | `0x574d0` |
+| `refuse-no-client` | `composer` | `0x136e28` | `[VL:LOADGAME]: Can't Load: %s` | `0x574d0` |
+| `browse` | `composer` | `0x137085` | `Browse: %s` | `0x574d0` |
+| `refuse-invalid-url` | `composer` | `0x1370de` | `InvalidUrl` | `0x58480` |
+| `refuse-obsolete-load` | `composer` | `0x1372d6` | `Obsolete UT2k4 style load - no longer supported: Use loadgame=%s` | `0x574d0` |
+| `refuse-networking-failed` | `composer` | `0x137439` | `Networking Failed` | `[edx+0xbc]` |
+| `loader-open` | `loader` | `0x134eb1` | `[VL:LOADGAME]: Loading save game: %s` | `0x574d0` |
+| `load-complete` | `loader` | `0x13560e` | `[VL:LOADGAME]: Loading save game: COMPLETE` | `0x574d0` |
+| `load-failed` | `loader` | `0x13567d` | `[VL:LOADGAME]: Loading save game: FAILED` | `0x574d0` |
+| `refuse-no-viewports` | `loader` | `0x1356ba` | `[VL:LOADGAME]: Loading save game: FAILED because no viewports!` | `0x574d0` |
+<!-- /generated:loadgame-refusals -->
+
 ## Not measured
 
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
