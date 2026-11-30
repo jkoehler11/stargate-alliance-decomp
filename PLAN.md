@@ -20793,8 +20793,9 @@ reconstruction — reproduce the 2005 behavior, not the port's fix.
       and observable behavior for each mission-level fix.
 - [~] 7.4y **mission assertion instrument**: the anchor resolver (`tools/mission-anchors.py`, 45 anchors over 19 rows)
       and the script-witness driver (`tools/mission-driver.py`, 19 clauses over the 7 `script unit` rows: 11
-      witnessed, 2 contradicted, 3 unwitnessed, 1 native, 2 runtime) are built; the test-map behaviour driver
-      for the witnessed clauses and the `manual` rows remains.
+      witnessed, 2 contradicted, 3 unwitnessed, 1 native, 2 runtime) are built; the test-map behaviour driver is
+      blocked: there is no writable 130/4 map or editor, and a UT2004 editor map is not a fork map. The static
+      witnesses and the manual playtest matrix are what exists; do not claim a test-map driver.
 - [x] 8.3x **animation write-up**: `docs/systems/ANIMATION.md` reads the `Pawn`/`Actor` path: the image has the
       16-channel model, four of the five reported behaviours are present, and the seat-exit reset is the script gap.
 
