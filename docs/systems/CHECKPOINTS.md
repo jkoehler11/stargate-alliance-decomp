@@ -1101,12 +1101,26 @@ does three things, all at the level it already holds:
 
 * it collects the non-null actors whose `byte [actor+0x78] & 1` is clear, starting at index 2
   (`0x001352b9`–`0x0013531b`), so the array's first two entries are not actors;
-* it validates each collected pointer with `FUN_00063cb0` — the body whose own literals are
-  `Invalid object index %i`, `This is: %s`, `Empty slot`, `Other object in slot`, `Other is: %s` — and logs
+* it validates each collected pointer with `FUN_00063cb0` — the object-index check (see below) — and logs
   `[VL:LOADSAVE]: Invalid reference to actor: %d` (literal `0x00508e38`, site `0x00135347`) for each failure,
   printing the loop index rather than the object's;
 * it writes the survivors back into `[level+0x2c]` (`0x00135410`) and rebuilds the array at `[level+0x114c]`
   (`0x0013542c`).
+
+**`FUN_00063cb0` is the object-index check, and the arity that hid it was the sweep's, not the body's.**
+`tools/argc-pass.py` now bounds the read with the span `symbols/xbox_functions.csv` gives the target (359
+bytes here) instead of a fixed 0x1800-byte sweep, and the difference is the whole answer: bounded, the
+body ends in **five plain `ret`s** and reads **no stack argument** (`this` in `ecx`, the answer in `eax`);
+the two `ret imm16` the old sweep attributed to it (`0x0006481a`, `0x00064a27`) are its neighbours'
+epilogues, which is what "MIXED: both plain ret and ret imm16" was reporting. With the body alone read,
+it is one function: it takes `this`, reads the object's own index at `this+4`, rejects an index outside
+the object array (**count at `0x006c21b4`**, base `0x006c21b0`), rejects an empty slot, and answers **1
+only when `objects[this->Index] == this`** — the object-index validity test, naming the class through
+`[this+0x24]+0x20` in its `This is: %s` lines. So the loader's per-actor validation is exactly "is this
+pointer still the object its index slot names", and `[VL:LOADSAVE]: Invalid reference to actor: %d` is
+this function answering 0 for one of its four reasons. The 20 direct `E8` sites range over `Core_UnObj`,
+`Core_UnProp`, `Core_UnLinker`, `Engine_UnChan`, `Engine_UnLevAct` and `Engine_UnAudio`, so it is an
+engine-wide assertion rather than a loader helper.
 
 `PostLoadSavedGame` is then dispatched per surviving actor — the loop at `0x001350a6`–`0x0013510a`, gated on
 `byte [actor+0x3c] == 2` and a non-null `[actor+0xc0]`, with `FUN_000c4a50` (an `Engine` body) called on it
@@ -1277,10 +1291,6 @@ that is measured; the next instrument is a store census of `Actor+0xa0` and of `
   (`inventory/class_event_slot.csv`); its three operands — the field at `Actor+0xa0`, the byte at that
   object's `+0x548` and the global at `0x005fe12c` — are read but unnamed, and naming them is a store
   census of the two addresses, not another read of the load path.
-* Which function `FUN_00063cb0` is. Its own literals (`Invalid object index %i`, `Empty slot`,
-  `Other object in slot`) and its callers (`Core_UnLinker` at `0x0004fc5b`, the loader at `0x00135337`) say it
-  is the linker's object-slot diagnostic, but `tools/argc-pass.py` cannot bound its arity: the sweep mixes in
-  two neighbours' `ret imm16`.
 * Where the 1,112 residue objects are *created*. The loader constructs none of them — it rebuilds the level's
   actor array from objects the package reader made — so their spawn bodies sit in the classes that hold the
   references, not on the load path.

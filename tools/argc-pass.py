@@ -19,6 +19,14 @@ Three independent readings, then the one number they agree on:
   instructions before it give the number of dwords pushed, and the instructions after it give
   the cleanup the *caller* performs. pushes - caller cleanup = the bytes the callee must pop.
 
+**The body is bounded by the symbol map, not by a fixed sweep.** A `--size` default of 0x1800 sweeps
+past the end of a small body into its neighbours: `0x00063cb0` is 359 bytes, and the old sweep read the
+two following bodies' `ret imm16` epilogues as its own, so the tool answered "MIXED: both plain ret and
+ret imm16" for a body that ends five times in a plain `ret`. The default is now the span
+`symbols/xbox_functions.csv` gives the target -- the same decimal byte count the rest of the tree reads
+-- and `--size` overrides it (`--size 0x1800` reproduces the old sweep). A target the map has no row for
+keeps the wide sweep, and the run says which bound it used.
+
 The decoder is a 32-bit x86 length decoder, not a disassembler: it only needs instruction
 boundaries and the stack effects (`push`/`pop`/`sub esp`/`add esp`/`ret`), so it runs in a
 second per function and needs no binutils. `--check` is a synthetic self-test (no dump).
@@ -424,6 +432,19 @@ def owner(rows, va):
     return None
 
 
+def span_of(rows, va):
+    """(start, size, name) of the row that *starts* at `va`, else None.
+
+    Only an exact start bounds a body: a call target inside another function is not a function, and
+    treating the containing row as `va`'s own span would sweep the tail of its neighbour and call the
+    result the callee's arity. The third column of the map is a byte count in **decimal**.
+    """
+    i = bisect.bisect_left(rows, (va, -1, ""))
+    if i < len(rows) and rows[i][0] == va:
+        return rows[i]
+    return None
+
+
 def anchored_block(text, call_off, body_off, body_len):
     """Walk the decoded boundaries of the containing function back/forward from a call.
 
@@ -530,8 +551,12 @@ def main(argv=None):
     ap.add_argument("--va", help="function virtual address (hex)")
     ap.add_argument("--dump", default=os.environ.get("SG1_DUMP", os.path.expanduser("~/sg1/dump")),
                     help="dump game directory or default.xbe (default: $SG1_DUMP)")
-    ap.add_argument("--size", type=lambda s: int(s, 0), default=0x1800,
-                    help="bytes of the body to sweep (default 0x1800)")
+    ap.add_argument("--size", type=lambda s: int(s, 0), default=None,
+                    help="bytes of the body to sweep (default: the symbol map's span for the "
+                         "target; 0x1800 reproduces the old fixed sweep)")
+    ap.add_argument("--symbols", default=os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                      "..", "symbols", "xbox_functions.csv"),
+                    help="the committed function map, for the default bound and the call-site anchor")
     ap.add_argument("--window", type=lambda s: int(s, 0), default=0x60,
                     help="bytes to look back from each call site (default 0x60)")
     ap.add_argument("--no-callers", action="store_true", help="skip the call-site scan")
@@ -545,7 +570,15 @@ def main(argv=None):
 
     target = int(args.va, 16)
     xbe = load_image(args.dump)
-    body = read_body(xbe, target, args.size)
+    symbols = load_symbols(args.symbols) if os.path.exists(args.symbols) else []
+    span = span_of(symbols, target)
+    if args.size is not None:
+        size, bound = args.size, "explicit --size"
+    elif span and span[1] > 0:
+        size, bound = span[1], "the symbol map's span for the target"
+    else:
+        size, bound = 0x1800, "no symbol row for the target: the fixed 0x1800 sweep"
+    body = read_body(xbe, target, size)
     slots = frame_slots(body)
     eps = epilogues(body)
     arg_max = max(slots) if slots else None
@@ -558,14 +591,13 @@ def main(argv=None):
     if not args.no_callers:
         s = section_of(xbe, target)
         text = xbe.read_va(s.va, s.vsize)
-        sym_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
-                                "symbols", "xbox_functions.csv")
-        symbols = load_symbols(sym_path) if os.path.exists(sym_path) else []
         hits = call_sites(text, s.va, target, args.window, symbols)
 
     if args.json:
         print(json.dumps({
             "va": "0x%08x" % target,
+            "name": span[2] if span else "",
+            "sweep": {"bytes": len(body), "bound": bound},
             "argc_from_frame": argc,
             "frame_slots": {"+0x%02x" % k: len(v) for k, v in sorted(slots.items())},
             "epilogues": [{"va": "0x%08x" % (target + o), "kind": k, "imm": imm}
@@ -578,7 +610,8 @@ def main(argv=None):
         }, indent=2))
         return 0
 
-    print("function 0x%08x  (swept 0x%x bytes)" % (target, len(body)))
+    print("function 0x%08x %s (swept 0x%x bytes: %s)"
+          % (target, span[2] if span else "", len(body), bound))
     if slots:
         n, run = arg_run(slots)
         far = sorted(k for k in slots if k >= 0x24)
@@ -673,14 +706,26 @@ def self_test():
         chk("caller cleanup", clean, 16)
         chk("callee cleans", pushed - clean, 0)  # plain ret -> cdecl
 
+    # the default bound is the map's own row, and only an exact start counts: the synthetic
+    # callee is 47 bytes here and the row after it must not be mistaken for its span.
+    rows = [(0x1000, 43, "SYNTH_CALLEE"), (0x102b, 9, "NEIGHBOUR")]
+    chk("span of an exact start", span_of(rows, 0x1000), (0x1000, 43, "SYNTH_CALLEE"))
+    chk("no span inside a body", span_of(rows, 0x1010), None)
+    chk("no span past the end", span_of(rows, 0x2000), None)
+    chk("span of the neighbour", span_of(rows, 0x102b), (0x102b, 9, "NEIGHBOUR"))
+    # the span is what bounds the epilogue scan: the body's own 0x2b bytes end on its plain `c3`
+    # at +0x2a, and the `ret 0xc` after it belongs to the next body in this synthetic pair.
+    eps_bounded = epilogues(SYNTH_CALLEE[:43])
+    chk("bounded epilogues", [k for _, k, _ in eps_bounded], ["ret"])
+
     # a byte scan for `c2` must not be the instrument: the immediate 0xc2 inside `b4 02 00 00`
     # is not an opcode, and the synthetic callee's first epilogue is a plain `c3`.
     chk("c2 bytes present but not a ret", SYNTH_CALLEE.count(b"\xc2"), 1)
     chk("first epilogue is plain ret", eps[0][1], "ret")
 
     if ok:
-        print("argc-pass --check: ok (%d decoder cases, %d epilogues, %d call site)"
-              % (4, len(eps), len(sites)))
+        print("argc-pass --check: ok (%d decoder cases, %d epilogue cases, %d call site, "
+              "4 span cases)" % (4, len(eps), len(sites)))
         return 0
     print("argc-pass --check: FAILED")
     return 1
