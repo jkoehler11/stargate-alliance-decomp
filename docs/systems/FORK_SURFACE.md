@@ -180,6 +180,70 @@ is the control: a class the stocks agree on and the fork differs from cannot equ
 presence in the fork and in 3374, 3339 and 126, so a row's verdict can be re-read without the trees. `--check`
 reconciles the class rows against the diff table and the declaration rows against the class rows, with no dump.
 
+## The type surface: 34 of 4,067 shared properties change type
+
+Every table above compares declaration **names**, so a property that keeps its name and changes its type is `same`
+to all of them -- and a type change is exactly what the compile loop's first error was. `tools/stock-type-diff.py`
+reads the same `ScriptText` on both sides at type level: every `var` and every struct member, each side's type as
+its own text spells it plus the property class the compiler would emit (`byte Data[1024]` is a
+`FixedArrayProperty`, `array<pointer<class FOctreeNode*>>` an `ArrayProperty`).
+
+    make stock-type-diff          # the dump and the three stock trees
+
+**Of the 553 classes a shared package carries on both sides, 4,067 properties are declared by both and 4,034 are
+the same type.** 33 differ over 25 classes -- `Engine` 24, `IpDrv` 5, `Fire` 3, `Editor` 1, `UnrealEd` 1 -- and one
+of 514 struct members differs. 37 of those classes have no class in the 3374 primary and are read against 126.
+
+| change | rows | what it is |
+|---|---:|---|
+| `pointer-target` | 14 | stock spells `pointer<class FCacheFileManager*>`; the fork spells `pointer` |
+| `IntProperty->PointerProperty` | 7 | stock `var pointer X;` against the fork's `var const int X;` |
+| `ObjectProperty->PointerProperty` | 3 | the fork names the object type, stock a typed pointer |
+| `object-class` | 5 | a different class for the same property (`material` against `texture`) |
+| `FixedArrayProperty->ObjectProperty` | 3 | `sound ImpactSound[MAX_IMPACT_SOUNDS]` against a scalar `sound` |
+| `NameProperty->ByteProperty` | 1 | `WeaponAttachment.FiringMode`: `name` against `byte` |
+| `StructProperty->FloatProperty` | 1 | `AnimNotify_Sound.Volume`: `Range` against `float` |
+
+The dominant family is not a game change at all: **24 of the 34 rows are a native pointer whose C++ target only
+the stock text names.** The fork's text writes `var protected const native pointer FileManager;` where 3374 writes
+`var pointer<class FCacheFileManager*> FileManager;`, and writes `var const int ConstraintsVtbl;` where 3374 writes
+`var pointer ConstraintsVtbl;`. Both sides compile the property to a pointer in the first case; in the second the
+fork's declaration is an `IntProperty` and the stock's a `PointerProperty`, which is the one place the two builds'
+compiled property classes have to disagree. Twelve rows are real type changes at the declaration level:
+
+| class | property | fork | stock | change |
+|---|---|---|---|---|
+| `WeaponAttachment` | `FiringMode` | `name` | `byte` | property class |
+| `AnimNotify_Sound` | `Volume` | `Range` | `float` | property class |
+| `Projectile` | `ImpactSound`, `SpawnSound` | `sound[..]` | `sound` | fixed array |
+| `Sound` | `Data` | `byte[..]` | `SoundData` | fixed array |
+| `LiftCenter` | `RecommendedTrigger` | `actor` | `trigger` | class |
+| `ParticleEmitter` | `Texture` | `material` | `texture` | class |
+| `Vehicle` | `VehicleIcon` | `material` | `SVehicleIcon` | class |
+| `ParticleMaterial` | `BitmapMaterial` (var and struct member) | `material` | `BitmapMaterial` | class |
+
+Four of the five `object-class` rows widen the fork's property to a base (`material` for `texture`, `actor` for
+`trigger`), so they are the fork accepting more than stock, not less.
+
+**The two compile-loop properties are answered, and neither is a declaration change.** The 3374 run's first type
+error was `GravCranePowerEmitter.uc(12): Can't convert 'StrProperty' to 'NameProperty'` on
+`BeamEmitter(Emitters[0]).BeamEndPoints[i].ActorTag = name(Tag$i)`; `inventory/stock_type_probes.csv` reads
+`ActorTag` as a `name` in **all four** trees (fork, 3374, 3339, 126), so the declarations agree and the error is the
+3374 compiler's own conversion rule for `name(<string expression>)`, not a member the fork renamed. The 126
+runtime's error, `Unrecognized member 'Opacity' in class 'ParticleEmitter'`, reads `Opacity` as a `float` in the
+fork and in both UT2004 trees and **absent** from 126 -- a member the older lineage does not carry, which is what
+"the 126 runtime is older than the fork's base for that member" means when it is measured instead of asserted.
+
+**Two properties the text cannot decide, and how they are handled.** Where one class's text declares one name twice
+with two different types (an `#ifdef` pair the build guard does not remove), the text cannot say which is compiled;
+such a property is counted in `vars_ambiguous_text` rather than joined. The count here is **0**, so every row above
+is a single declaration on each side.
+
+**What this does not claim.** The type is what each side's text *spells*; a canonical spelling is not a compiled
+record, and the 24 pointer rows show how far apart the two texts' spelling habits are. The rows say nothing about
+what any property does, and a property only one side declares is the name-level table's row, not this one's. The
+script-side diff is still declaration-level: a body's behaviour is 3.6's.
+
 ## The 126/0 lineage: it ships the text, and it splits the drift
 
 The UE2 Runtime 2226 (126/0) ships `TextBuffer` text: the run parses **606 classes**, all with the text index

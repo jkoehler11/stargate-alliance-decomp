@@ -144,6 +144,11 @@ and the argument treated as a string. The front end **already encodes it**:
 the conversion. A source port still cannot express it in stock UnrealScript; it
 needs a shim/native helper or a source patch across the 16 sites.
 
+The **type-level** diff agrees with the name-level one: `inventory/stock_type_probes.csv`
+(`make stock-type-diff`) reads `BeamEmitter.BeamEndPoints[i].ActorTag` as a `name` in the fork, in 3374, in 3339 and in
+the 126 runtime, so all four texts spell the declaration identically and the row is decided by the compiler, not by a
+member the fork changed.
+
 ## What this settles
 
 - The extracted `Stargateeffects` source is **otherwise clean** under the 3374
