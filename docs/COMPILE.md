@@ -71,8 +71,10 @@ seven** — while the same scan recovers the block of **40 of 40** control class
 **`read` therefore means a block the class accounts for, not a block with every declared property in it.** The
 test has always been that every property *the block names* is declared by the class, and the 317 one-tag blocks
 pass it; the reason they were withheld before is that a floor of two could not rule out a parse of the record's own
-block now rules it out independently. Whether a one-tag block is *complete* for its class is measured under
-*Not measured* below: the text carries one property on all 317, so it is.
+bytes, and the record's end now rules it out independently. Whether a one-tag block is *complete* for its class is
+measured under
+*Not measured* below: 315 of the 317 have nothing richer anywhere in the payload, and the two that do read a tag of
+type `Invalid` — the coincidence, not a missing property.
 
 ## The compile stage, joined: a whole package written from emitted bodies
 
@@ -388,13 +390,17 @@ instrument (rebuild the hybrid tree with `--defaults-dir`, then `checkpoint-load
 * Whether the shipped source compiles clean — `L1` stays `--` in `docs/STATUS.md`, not `0%`.
 * Whether the classes that are ready would produce byte-identical bytecode: the emitter says every body it walks
   is identical, which is a statement about the shipped source, not about a change.
-* ~~Whether the 317 one-tag blocks are *complete* for their classes.~~ **Measured: they are.** The text is the
-  oracle after all — it is the compiler's own source, not a rendering of the block. On all 317, the blocked
-  `one_tag` row and the class's own `defaultproperties` carry the same one property
-  (`inventory/class_defaults_emit_classes.csv`, `one_tag`=1 and `properties`=1 on every one of them), and all 317
-  are among the **1,981 of 1,981** blocks whose text compiles to the shipped stream byte for byte (`make
-  defaults-write`). A class that set a second property while shipping a one-tag block would be visible twice: as
-  a text with two assignments and a block with one tag, and as a stream that does not reproduce. Neither occurs.
+* ~~Whether the 317 one-tag blocks are *complete* for their classes.~~ **Measured, with two named rows.** The
+  block's own extent cannot answer it (a parse that ends on the payload's last byte has no room *after* it, but a
+  wrong start could have skipped a tag in front), so the same every-offset scan `tools/defaults-no-block.py` uses
+  was run over all 317 payloads: at **315 of 317** no offset carries a parse that names only declared properties,
+  reaches a terminator and ends on the payload's last byte other than the located one — there is nothing richer in
+  the payload. The two exceptions are `StargateMenus.SelectPawnPanel` and `SelectTeamPanel`: each admits a
+  **two-tag** parse two bytes *before* its located start, and its first tag is a `WinTop` of type **`Invalid`** —
+  the type the value grammar cannot account for, which is what a parse of the record's own closing bytes looks
+  like, not a property the block is missing. So the located one-tag block stands on both, and the pair is named
+  here rather than folded into a "317 of 317". (The text is no oracle: `ScriptText` does not carry
+  `defaultproperties` — 2 of 2,319 classes keep it.)
 * Whether a package this project wrote is accepted by a loader at package scale: the boot history on
   `docs/L1_READINESS.md` is per-body, and the whole-package disc is the next experiment there.
 * ~~What a delegate default's two indices mean as a name.~~ **Measured and written**: the pair is `{class export,
