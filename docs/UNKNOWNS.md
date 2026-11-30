@@ -718,14 +718,38 @@ does not place (`*Ammo`, `FragGrenade`, `*Attachment`, `KarmaParams*`, `TeamPlay
 `TriggeredCondition`, `SVehicleTrigger`) and must be constructed. The same comparison names each file's mission without
 trusting its file name (82 names shared with `M02A` against 52 with the runner-up; 86 with `M12A` against 41), and the
 per-file count settles the shape of a load: 114–245 objects against a map's 1,210–4,783 means the level is built from
-its `.unr` and the snapshot applied, not restored wholesale. **Still open:** which body does the binding — the loader
-`0x00134d40` or `PostLoadSavedGame` — and the construction order of the 1,112 residue objects. Depth:
+its `.unr` and the snapshot applied, not restored wholesale. **Answered 2026-11-30, below:** the loader `0x00134d40` is the binder — it rebuilds the level's actor array and then raises `PostLoadSavedGame` per actor — and the file's export order is not a construction order (1,222 of its 5,427 export references point forward). Depth:
 `docs/systems/CHECKPOINTS.md`, *How a checkpoint's references resolve*; `tools/checkpoint-refs.py --check` is dump-free.
 
 **A measurement note the format's own total had wrong:** the nine files total **390,706 bytes**, which is what
 `inventory/extensions.csv` has always counted; `docs/formats/sgs-checkpoint.md`'s total row read 391,106 (400 high) and
 its nine per-file rows were the right ones.
 
+
+**Answered 2026-11-30: the bind is the loader's own pass over the level's actor array, and both load events are
+raised by the loader.** `tools/load-binding.py` (`make load-binding`, artifacts `inventory/load_binding_calls.csv`
+and `inventory/fname_globals.csv`) decodes a body straight from the image, so the load path's request list is
+measured rather than decompiled: the loader `0x00134d40` makes one package open (`FUN_00073660`, the
+`LoadPackage` wrapper, at `0x00134f64`), tests the pointer it returns and drops it, and then rebuilds
+`[level+0x2c]` from the level's non-null actors whose `byte [actor+0x78] & 1` is clear, validating each with
+`FUN_00063cb0` (its own literals: `Invalid object index %i`, `Empty slot`, `Other object in slot`) and logging
+`[VL:LOADSAVE]: Invalid reference to actor: %d` on a failure. `PostLoadSavedGame` is dispatched afterwards, per
+surviving actor with `byte [actor+0x3c] == 2` (`0x001350df`), so the script event is a callee and cannot be the
+binder. `LoadSaveGameInfo` is row 118 of the 290-name startup table and `PostLoadSavedGame` row 176 -- rebuilt
+from the body, the table reproduces both rows `PLAN.md` states -- and each name is read as its own global
+(`0x007ab180`, `0x007aafd8`), resolved by `FUN_00062ff0` (`Failed to find function %s in %s`) and called at the
+receiver's `+0x10`, which is *not* `ProcessEvent`'s `+0x54`. The file is opened after the loader has already
+walked the level's actors and none of its 13 literals is a map name, so a checkpoint load takes **no
+map-parser path** when the level is resident. Depth: `docs/systems/CHECKPOINTS.md`, *Where the bind happens*.
+
+**Answered 2026-11-30: the 1,112 residue objects cannot be constructed in the file's order, because the file
+has none.** The reference walk now records each target's position relative to its holder
+(`inventory/checkpoint_order.csv`, `make checkpoint-refs`): of the 5,427 export references 4,091 point backward,
+**1,222 point forward** and 114 are the holder's own index, the longest jump 232 exports; the residue subset
+alone is 3,168 references with 984 forward. One pass in export order would name objects that do not exist yet,
+so construction is reference-driven -- the linker's on-demand index-to-object path -- and the loader creates
+none of them. **Still open:** the name of the `+0x10` dispatch slot, and what `FUN_00063cb0` is
+(`tools/argc-pass.py` cannot bound its arity: the sweep mixes in two neighbours' `ret imm16`).
 
 ## U6. Two shared helpers named from their own strings; the third is still `FUN_*`, and the four game bodies are identified
 
