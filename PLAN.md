@@ -2253,8 +2253,9 @@ other 38 rows.
       (next note): no map exports one.
       **Class-level half done without T3D** (`docs/MAP_EXPORTS.md`, `inventory/map_export_classes.csv`): all 73 maps
       parse as packages, and level actors are exports, so the actor-class census is a histogram — 6,478 (map, class,
-      count) rows, 389 distinct classes, cross-validated against UELib's `map_actors.csv` (identical class vocabulary,
-      256 of 389 totals exact, this reader consistently slightly low). **Remaining**: actor *properties* and the level
+      count) rows, 389 distinct classes, cross-validated against UELib's `map_actors.csv` (identical class vocabulary, and since
+      64e1b69 fixed the name-length rule, identical counts on all 6,658 rows -- `docs/MAP_EXPORTS.md` carries the
+      reconciliation and `make map-census-compare` keeps it true). **Remaining**: actor *properties* and the level
       script, i.e. the property-stream reader, plus the T3D text itself. `M21A`'s 1,540 exports whose class index did
       not resolve are **explained** (next note): the name length is an index, not a byte, and the two maps holding a
       63-character name lost their tables after 146 and 395 entries — with the rule fixed, `M17D`'s 988 and `M21A`'s
@@ -22226,3 +22227,42 @@ stream owns the runtime).
 Files: `tools/compile-readiness.py`, `tools/build.sh`, `inventory/compile_readiness.csv`,
 `inventory/compile_readiness_by_package.csv`, `docs/COMPILE.md`, `docs/REBUILD.md`, `docs/PATH.md`, `PLAN.md`, and
 the artifact index/hashes pair. No game data, no decompiled output.
+
+
+### Execution notes (2026-11-30, the map census reconciles on every row, and one class name is declared twice)
+
+The page that owns the map census (`docs/MAP_EXPORTS.md`) carried a hand comparison from 2026-10-25: 256 of 389
+totals exact, this reader persistently low, `M21A` short 1,540 exports. The cause was found and fixed on
+2026-11-10 (the name length is a compact index, not a byte) and PLAN and `docs/PACKAGE_READER.md` were amended --
+but the census page was not, so its own *Not measured* list kept two questions its artifacts already answer. This
+bundle makes the comparison a row of the tree instead of a sentence.
+
+- **`tools/map-census-compare.py`** (`make map-census-compare`, `inventory/map_census_compare.csv`, one row per
+  map) reconciles four things and prints each: the two readers pair by pair, `maps.csv`'s per-map totals, the
+  reference census's instantiated/named-only split, and the class-reach join.
+- **The two readers agree on all 6,658 (map, class) pairs over 389 classes** -- 0 differing counts, 0 pairs one
+  reader holds alone -- and **every map's rows reconcile with its own totals** (rows sum to `exports` 73 of 73,
+  row count equals `distinct_classes` 73 of 73, structural rows sum to `exports - actor_exports` 73 of 73). So
+  `actor_exports` is a definition: **194,190 exports = 175,718 placed actor-class instances + 18,472 structural**
+  (the twelve class names `MapsCommand.IsStructural` lists).
+- **The reference census** (`map_class_refs.csv`): 6,932 rows = 6,268 instantiated + 664 named-only over 110
+  classes; 398 instantiated rows name a placed descendant as their `via` and 7 of those a class no map exports;
+  103 classes are named by some map's import table and placed by no map at all.
+- **The reach join reconciles to the instance, and it found one class name two packages declare.**
+  `class_reach.csv`'s 141,796 placed instances against 175,718 is **-34,411** (five classes the 18 packages do not
+  declare: `StaticMeshInstance` 33,509, `TerrainSector` 765, `Package` 83, `KMeshProps` 49, `ConvexVolume` 5)
+  **+486** (three names the reach census counts and the exporter calls structural: `Texture` 411, `LevelSummary`
+  73, `Sound` 2) **+3** (`ACTION_ChangeVehicleStatus`, which `StargateContent` and `StargateGame` both declare:
+  the reach census is one row per (package, class), so the class's 3 placements are carried twice). On the 377
+  classes both tables place, every count is identical. The collision is U49.
+- **The page's block is generated from the committed artifacts** (`--write-doc`) and `make ci` re-renders it
+  (`--check-doc`), so the comparison cannot outlive its data again; the page's stale lead numbers (6,478 rows,
+  `ReachSpec` 29,665, `Model`/`Polys` 8,781, "2,000-5,500 exports a map") are corrected in place, and its
+  *Not measured* list drops both settled bullets and keeps what a stale comparison was hiding.
+
+**Not in this PR:** the acceptance boot and `+0x548`'s name stay where the previous note left them (they need the
+emulator and the image); the collision's package-qualified column needs the dump.
+
+Files: `tools/map-census-compare.py`, `inventory/map_census_compare.csv`, `Makefile`, `tools/ci.py`,
+`docs/MAP_EXPORTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`, `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`.
+No game data, no decompiled output.

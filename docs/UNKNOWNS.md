@@ -7433,3 +7433,20 @@ carrier -- so the next instrument is another *store*, not another hop: a native-
 strings) or a map-assembly reference. The text route is closed by measurement: the shipped `ScriptText` carries
 **no `defaultproperties` at all** (0 of 2,319), so the compiled block is the only route to the 338 classes whose
 block the emitter withholds.
+
+## U49. One class name is declared by two packages, and the map census cannot say which one a level places
+
+**Observed.** `inventory/classes.csv` holds **2,319 class records over 2,318 names**: `ACTION_ChangeVehicleStatus`
+is declared by both `StargateContent` and `StargateGame`, with the same parent (`Gameplay.ScriptedAction`), the
+same class flags, and 2 functions and 3 properties each. The map census records **3 placements of that name over
+two maps** (`inventory/map_export_classes.csv`), and the reach census -- one row per (package, class) -- carries
+those 3 twice, which is the **only** class whose placed count differs between the two artifacts
+(`make map-census-compare`, `inventory/map_census_compare.csv`).
+
+**Why it is open.** The histogram resolves an export's class reference to a *name*: the import it passes through
+does name a package, but the artifact keeps the name only. Which of the two records a level places therefore
+cannot be read from the committed artifacts, and neither class record distinguishes them.
+
+**What would settle it.** A package column in `map-actors.py`'s histogram (export -> class import -> package),
+which needs the dump: three placements over two maps. Until then any by-name sum over the map or reach census is
+one class and three instances high.

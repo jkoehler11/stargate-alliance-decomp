@@ -166,7 +166,10 @@ named by a map package's import table with no export of it (`map_class_refs.csv`
 | referenced by nothing these ten stores can see | 880 | 37.9% |
 
 Of the 381 placed classes, **359 appear only in mission maps and 22 only in multiplayer maps** (the DM/CTF
-pickups and `LinkedGate` of finding 4), across **141,796 actor instances**. Three independent checks land on
+pickups and `LinkedGate` of finding 4), across **141,796 actor instances**. That total is
+`class_reach.csv`'s; the map census counts 175,718 instances, and `docs/MAP_EXPORTS.md` reconciles the two to the
+instance (five classes the tree does not declare, three names this census counts and the exporter calls
+structural, and the one class name two packages declare). Three independent checks land on
 numbers the system write-ups already published, which is what makes the artifact worth carrying:
 
 * **no AI controller is placed in any map** — 25 controller/bot classes, 0 placements, which is
