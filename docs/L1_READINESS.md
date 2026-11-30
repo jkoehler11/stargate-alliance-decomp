@@ -64,8 +64,11 @@ Put together, a class in that set can be regenerated end to end today and the re
   shipped text.
 * **A payload whose size changes.** Exercised in both directions since the field that carries the script's in-memory
   size is written with the body (`--size-field auto`): one body 50 -> 52 bytes and one 50 -> 47, each booted, each
-  showing its new value on the title screen (the last section). Still only through `tools/l1-change.py` -- a writer that
-  re-lays a whole package from compiled bodies has not been run.
+  showing its new value on the title screen (the last section). It is no longer only `tools/l1-change.py`:
+  `tools/uscript-package.py` re-lays a **whole package** with every emitted body and its size dword, and
+  `tools/build.sh --emit --edit` runs an edited class through the pipeline (17 packages identical, 1 expected edit,
+  deterministic across two runs — `docs/COMPILE.md`). What is still one payload at a time is the *boot*: no disc
+  built from a regenerated `System/` has been run.
 * **Loading a class rebuilt from a compiled body of a different length.** Measured: a payload two bytes longer and one
   three bytes shorter, each with its size field rewritten, each booting and repainting -- the last section's table.
 

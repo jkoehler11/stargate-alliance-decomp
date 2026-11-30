@@ -165,6 +165,48 @@ changes shape rather than guessing, and no such edit is measured here — nor ab
 serialisation: the renderer writes the *text* a compiler would consume (`inventory/class_defaults_emit_classes.csv`),
 and `tools/uscript-defaults.py` writes the binary stream — the section below is that measurement.
 
+## The pipeline builds an edited tree, and every gate names the difference (measured 2026-11-30)
+
+`tools/build.sh --emit` was a shipped-tree identity: stage 5 walked the source, stage 6 wrote the packages, and any
+difference failed at the end. A compile loop's input *is* a difference, so the script now takes
+`--edit PACKAGE/CLASS=FILE`: the file replaces that class's `.uc` in the **pre-merge** tree, stage 4's copy carries
+it into the tree the compiler reads, and `--text-dir` writes the `ScriptText` payload from the same edited text.
+Every package edited that way is an **expected diff** — `--expect-diff` names it in `package-check` and the
+manifest, which stay strict for the other seventeen — while a *refusal* in stage 6 is still a failure. Identity
+was never the writer's gate (`uscript-package.py` exits non-zero only on a refusal); it is the manifest's, and
+`build.sh`'s header used to say otherwise.
+
+    SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit \
+        --edit StargateMenus/MainMenu="$WORK/MainMenu.uc"
+
+One word — `"Build: "` → `"Build: X"` — and every stage runs to PASS:
+
+| stage | result |
+|---|---|
+| `source-tree` + `EDIT` | `MainMenu.uc` replaced in the pre-merge tree: 2,094 → 2,095 characters |
+| `merge-defaults`, `defaults-streams` | PASS |
+| `compile` | 11,687 of 11,687 bodies walked; the residue is **one** row, `MainMenu.InitComponent` — the edit |
+| `repack` | 18 packages, 12,472 `Function` payloads (11,687 written, 785 carried), **2 payloads resized** (the function 81 → 82 and the text 2,094 → 2,095), 2,319 texts written with **1 changed**; `StargateMenus.u` 285,884 → **285,886**; **17 identical**, 0 refused |
+| `write-check-data` | 18 records for the placed tree, read back 18 of 18 |
+| `package-check` | 17 records present, **16 reproduce**, `StargateMenus.u` the named edit |
+| `manifest` | **17 identical, 1 expected edit** (`StargateMenus.u`, sha256 `be637e55…`) |
+
+Pair and body move together in that package: **331** function pairs still agree with the shipped pair, **1** is
+U46's known residue, and of the **2** pairs recomputed under the moved text one is unmoved (`InitComponent` — the
+edit is inside its body) and the other moves by exactly the one character. The other seventeen packages are still
+the source's own files byte for byte, which is what makes the edit the only difference the tree carries.
+
+**It is deterministic under an edit too.** Two independent runs of that edited tree — each its own source tree,
+emitter walk and repack — produce the same eighteen files: the seventeen source files and the edited
+`StargateMenus.u` (sha256 `be637e55c4d3fda3…` both runs). On the shipped tree that property was trivial because every
+payload was the shipped bytes; here the edited package's text, body, size dwords and tables are all generated, and
+they are generated identically.
+
+**What this does not prove.** The edit is a body, not a declaration: a text that adds or removes a function changes
+the export table (and the pair rule refuses a candidate list that changes shape), and it is not attempted here. And
+the bytes are only read back by this project's reader — whether the guest accepts this tree is the runtime
+stream's disc experiment, and `boot` stays SKIP for that reason.
+
 ## The binary half: a class's defaults stream is a payload this writer writes
 
 `tools/defaults-emit.py` renders a class's `defaultproperties` block as the *text* a compiler would consume, and the
