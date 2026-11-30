@@ -21495,7 +21495,8 @@ date the 70 no-line rows' 857 declarations if a newer UE2.5 tree than 3374 can b
 
 - [x] 4.8x **drift rows attributed to a stock line** -- 47 / 7 / 1 / 70, with 3,096 deciding declarations.
 - [x] 4.8x **no-twin set scanned across every stock package** -- 1,513 of the eleven, 50 relocated names.
-- [~] 4.8x **relocated stock classes** -- 50 named, not yet diffed declaration by declaration.
+- [x] 4.8x **relocated stock classes** -- 50 diffed declaration by declaration: 11 copies, 39 forks; 746 declarations
+      (291 fork-only, 658 stock-only) in `inventory/stock_decl_relocated.csv`.
 - [ ] 2.5x **tuning inheritance** and 7.4x **regression matrix** as before.
 
 Files: `tools/stock-decl-lineage.py`, `tools/stock-twin-scan.py`, `inventory/stock_decl_lineage*.csv`,
@@ -21516,3 +21517,29 @@ own file) and the 670-value observable difference in `docs/systems/TUNING.md`. T
 plan with those measurements; it adds no new claim.
 
 Files: `PLAN.md`, `docs/COMPILER_UT2004.md`. No game data, no artifact changes.
+
+### Execution notes (2026-11-29, the 50 relocated classes: 11 copies, 39 forks)
+
+**What was built.** `tools/stock-decl-relocated.py` takes the 50 rows of `inventory/stock_twin_scan.csv` whose
+stock twin is under another package, reads the fork class and its stock namesake with the same
+`stock-decl-diff.py` declaration parser, and writes `inventory/stock_decl_relocated.csv` (50 rows),
+`inventory/stock_decl_relocated_names.csv` (919 differing declarations) and
+`inventory/stock_decl_relocated_summary.csv`. `--check` reconciles the population with the twin scan and the names
+with the class rows without a dump or a write.
+
+**What it found.** **11 are copies** of the stock class and **39 are fork classes that reuse the name**. The 38
+`StargateGame` classes split 10 copies / 28 forks, the 7 `StargateContent` 0/7, the 3 `GUI` 1/2 and the 2
+`StargateMenus` 0/2. The 50 carry 746 declarations; against the primary 3374 namesake there are **291 fork-only**
+and **658 stock-only**, and the 919 per-line rows split 276 `fork-add` / 643 `fork-drop`. `StargateGame.UnrealPawn`
+is a fork (60 declarations, 26/17), not a copy; `TeamAI` is 38 (17/25), `StargateContent.GRENADE` 61 (60/17),
+`GUI.GUISectionBackground` 1 (2/30), `StargateContent.TeamVoicePack` 50 (2/42), `StargateGame.CTFFlag` 20 (0/1).
+The copies include `CTFMessage`, `GameObject`, `DrawOpImage`, `DrawOpText`, `KeyInventory`, `KeyPickup`,
+`SayMessagePlus`, `SnipingVolume`, `StartupMessage`, `TeamSayMessagePlus` and `GUI.PropertyManagerBase`.
+
+**What it does not claim.** The diff reads script declarations only. A native body, a stock class with no
+`ScriptText`, or the runtime behaviour of a fork is not measured; a native-only namesake would be `no-stock-text`
+rather than a copy.
+
+Files: `tools/stock-decl-relocated.py`, `inventory/stock_decl_relocated*.csv`, `Makefile`,
+`docs/systems/FORK_SURFACE.md`, `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`, `PLAN.md`. No game data, no
+package, no generated package artifact.

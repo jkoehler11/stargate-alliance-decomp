@@ -82,6 +82,7 @@ help:
 	@echo "  stock-decl-diff  diff the fork against stock UE2.5 script text (PLAN 4.8x)"
 	@echo "  stock-decl-gui  the 126-primary GUI table (PLAN 4.8x)"
 	@echo "  stock-decl-lineage  which stock line the fork is on, per drift class (PLAN 4.8x)"
+	@echo "  stock-decl-relocated  the 50 relocated classes, declaration by declaration (PLAN 4.8x)"
 	@echo "  stock-twin-scan  every stock package that declares a fork class name (PLAN 4.8x)"
 	@echo "  mission-anchors  resolve the 7.4x mission-matrix anchors"
 	@echo "  tweak-census  census System/tweak: sections, key reach, inheritance, defaults (PLAN 2.5x)"
@@ -968,6 +969,12 @@ stock-decl-gui:
 .PHONY: stock-decl-lineage
 stock-decl-lineage:
 	@$(PYTHON) tools/stock-decl-lineage.py --dump "$(SYSTEM_DIR)" \
+		--stock 3374="$(STOCK_3374)" --stock 3339="$(STOCK_3339)" \
+		--stock 126="$(STOCK_126)" -o inventory
+
+.PHONY: stock-decl-relocated
+stock-decl-relocated:
+	@$(PYTHON) tools/stock-decl-relocated.py --dump "$(SYSTEM_DIR)" \
 		--stock 3374="$(STOCK_3374)" --stock 3339="$(STOCK_3339)" \
 		--stock 126="$(STOCK_126)" -o inventory
 

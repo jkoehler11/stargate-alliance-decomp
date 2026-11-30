@@ -274,9 +274,42 @@ the difference from the 1,563 this page carried. `UWindow` (78), `UDebugMenu` (3
 
 Two cross-checks fall out of the artifacts. The shared seven's 132 twinless classes are 134 in the diff table: the
 two extra rows are `GamePlay.ACTION_ChangeTeam` and `GamePlay.counter`, whose 126 class export exists but whose
-`ScriptText` does not parse, which is why the declaration table cannot compare them. And the 50 are *names*:
-whether `StargateGame.UnrealPawn` is a copy of `UnrealGame.UnrealPawn` is a declaration diff away, and that diff is
-the next instrument rather than this measurement.
+`ScriptText` does not parse, which is why the declaration table cannot compare them. The 50 are resolved below:
+**11 are copies and 39 are fork classes that reuse the name**.
+
+## The 50 relocated classes: 11 copies, 39 forks
+
+`tools/stock-decl-relocated.py` joins each of the 50 names from the twin scan to the stock class it shares a name
+with and compares the declaration sets with the same `(kind, name)` rule as the 4.8x diff. It writes
+`inventory/stock_decl_relocated.csv` (50 rows), `inventory/stock_decl_relocated_names.csv` (919 declaration rows)
+and `inventory/stock_decl_relocated_summary.csv`.
+
+| fork package | classes | same | fork | stock target(s) |
+|---|---:|---:|---:|---|
+| `StargateGame` | 38 | 10 | 28 | `UnrealGame` 32, `XInterface` 3, `XWeapons` 2, `XEffects` 1 |
+| `StargateContent` | 7 | 0 | 7 | `XWeapons` 4, `GamePlay` 1, `XPickups` 1, `UnrealGame` 1 |
+| `GUI` | 3 | 1 | 2 | `XInterface` 3 |
+| `StargateMenus` | 2 | 0 | 2 | `RTInterface` 2 |
+| **total** | **50** | **11** | **39** | |
+
+The 50 carry **746 declarations**. Against the primary 3374 namesake there are **291 fork-only** declarations and
+**658 stock-only**; the per-line names artifact has **919** differing rows (276 `fork-add`, 643 `fork-drop`). The
+39 forks are not shallow renames: `StargateGame.UnrealPawn` has 60 declarations, 26 fork-only and 17 stock-only;
+`TeamAI` 38, 17/25; `StargateContent.GRENADE` 61, 60/17; `GUI.GUISectionBackground` 1, 2/30;
+`StargateContent.TeamVoicePack` 50, 2/42; `StargateGame.CTFFlag` 20, 0/1. The 11 copies are
+`StargateGame.CTFMessage` (19), `GameObject` (40), `DrawOpImage` (8), `DrawOpText` (6), `KeyInventory` (3),
+`KeyPickup` (2), `SayMessagePlus` (5), `SnipingVolume` (3), `StartupMessage` (6), `TeamSayMessagePlus` (2) and
+`GUI.PropertyManagerBase` (1).
+
+So `StargateGame.UnrealPawn` is **not** a copy of `UnrealGame.UnrealPawn`: it is a fork class that reuses the name.
+The 50 relocated names are 11 copies and 39 forks, not 50 copies. `--check` reconciles the population against the
+twin scan and the 919 names against the class rows without a dump or a write.
+
+| artifact | rows | what a row is |
+|---|---:|---|
+| `inventory/stock_decl_relocated.csv` | 50 | one relocated class, its target package, present lines, verdict and counts |
+| `inventory/stock_decl_relocated_names.csv` | 919 | one differing declaration, its presence over the fork and the stock lines |
+| `inventory/stock_decl_relocated_summary.csv` | 14 | the totals this section renders |
 
 ## Not measured
 
@@ -287,5 +320,5 @@ the next instrument rather than this measurement.
 * The fork's own 2005 engine revision. The drift rows are attributed (47 on the UT2004 line, 7 on the 126
   line, 1 the union, 70 on no line), but "on no line" is not "Perception's": it is also what a later UE2.5
   build than 3374 would look like, and no tree here dates those 857 declarations.
-* Whether a relocated class is a *copy*. The 50 names the twin scan finds under another package are a name join;
-  their declarations are not yet diffed against the stock class they share a name with.
+* The native body of a relocated class. The diff is declaration-only and reads the stock `ScriptText`; a native-only
+  namesake would be `no-stock-text` rather than a copy.
