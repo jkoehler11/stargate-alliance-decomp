@@ -7466,9 +7466,9 @@ cannot be read from the committed artifacts, and neither class record distinguis
 which needs the dump: three placements over two maps. Until then any by-name sum over the map or reach census is
 one class and three instances high.
 
-## U50. The defaults stream writer closes 1,978 of 1,986 blocks: a delegate is a name in the text, and a float needs its digits
+## U50. The defaults stream writer closes 1,981 of 1,981 blocks, with nothing refused and nothing differing
 
-**Measured (2026-11-30).** `tools/uscript-defaults.py` compiles **1,978 of 1,986** located blocks from the merged
+**Measured (2026-11-30).** `tools/uscript-defaults.py` compiles **1,981 of 1,981** located blocks from the merged
 tree's rendered `defaultproperties` and re-encodes **1,986 of 1,986** from their own parse (15,853 tags, 0
 differing). The 451 blocks this entry opened with were **four grammars, not one**, and all four are now written -- the 661 refusing properties:
 
@@ -7488,7 +7488,7 @@ located blocks that reach the second form read as `size - 2`. Correcting the rea
 differing blocks from 13 to **2**.
 
 **Answered (2026-11-30, second pass): the delegate is a name in the text, and the last float was a precision bug.**
-The text path now compiles **1,978 of 1,986** blocks byte for byte, with **1 differ** and **2 refused**.
+The text path then compiled **1,978 of 1,986** blocks byte for byte, with **1 differ** and **2 refused**.
 
 * **The delegate's 20 blocks close by printing the name the tag carries.** A delegate default is `{object, name}`:
   the class whose function handles the event, then that function. All **39** of the corpus's delegate tags bind
@@ -7503,15 +7503,21 @@ The text path now compiles **1,978 of 1,986** blocks byte for byte, with **1 dif
   `struct.pack("<f", float(text))` matches, so `1.0` stays `1.0` and every awkward value keeps the digits it needs.
   `GamePlay.LavaVolume.ViewFog` was exactly this, and it closes.
 
-**What is left is two blocks, neither an element grammar.**
-1. `Engine.TexModifier` (`line-shape`): the merged block is `TexCoordSource=#endif` plus a bare `TCS_NoChange`
-   line. The block's identity re-encode is exact, so this is `defaults-emit`'s block choice for that one class, not
-   the writer.
-2. `Engine.Brush` (`struct-member`): `Scale.SheerAxis` is declared `var() config enum ESheerAxis { ... }`, and an
-   **inline enum body** inside a struct is dropped by `tools/struct-members.py` (its type word fails `TYPE_SHAPE`),
-   so the member has no type. 59 `var ... enum` declarations exist corpus-wide; reading the inline enum block is
-   the next instrument.
+**Answered (2026-11-30, third pass): the three leftovers had three different causes, and none was a grammar.**
 
-The one remaining `text-differ` is `StargateVehicles.GoauldKillerDroid`: two imports carry the same spelling and the
-shipped tag names the later one, while `View.ref` takes the first. An import-order witness settles it, and it is one
-row.
+* **`Engine.TexModifier` was a directive body, not a block choice.** `ETexCoordSrc` carries `#ifndefPS2`/`#endif`
+  lines, and the enum table was the raw comma split of the body, so the last element read as `#endif` followed by
+  the next name: the renderer wrote `TexCoordSource=#endif` and a second line. Seven of the corpus's 224 enum bodies
+  carry such a branch (two with an `#ifdefPS2` alternate list), so the body is folded at this build's values --
+  `XBOX` defined, `PS2` not -- which makes `ETexCoordSrc` 17 elements with `TCS_NoChange` at 16, the shipped byte.
+* **`Engine.Brush`'s `Scale.SheerAxis` was a census gap.** `Core.Object` declares it as
+  `var() config enum ESheerAxis { ... } SheerAxis;`: the `var` line ends at the body's `{`, and the member reader
+  only matched a declaration whose name precedes the `;`. It now reads the name after the closing brace; two members
+  come from the corpus's 59 `var ... enum` declarations (`Scale.SheerAxis`, `MaterialPassItem.ShaderOutputBlending`),
+  813 -> **815**.
+* **`StargateVehicles.GoauldKillerDroid` was two objects of one spelling, not a duplicate name index.**
+  `Sound'AlkeshBomber.TakeHit'` and `Sound'GoauldDrone.TakeHit'` are separate imports whose *class* package is
+  `Engine`; naming the class package rendered both as `Sound'Engine.TakeHit'`, so `View.ref` could only reach the
+  first. The path now names the import's **Outer** -- a package or a class -- and the writer keys on the same owner.
+  773 object tags in 407 located blocks carry such an Outer; 406 of those blocks had one candidate, which is why
+  only this one differed.

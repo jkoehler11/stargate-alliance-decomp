@@ -255,9 +255,13 @@ class View:
             self.names[pkg.name(i)].append(i)
         self.imports = collections.defaultdict(list)
         self.classrefs = collections.defaultdict(list)
+        outer_object = load("defaults_emit", "defaults-emit.py").outer_object
         for i, imp in enumerate(pkg.imports):
-            key = (pkg.name(imp["class"]).lower(), pkg.name(imp["class_package"]).lower(),
-                   pkg.name(imp["name"]))
+            # The text spells the object's **Outer**, which is a package for most imports and a class for a
+            # subobject (`Sound'GoauldDrone.TakeHit'`); keying on `class_package` made two differently-owned
+            # objects of one name the same key, so the second was unreachable. Same rule as the renderer.
+            owner = outer_object(pkg, -(i + 1)) or pkg.name(imp["class_package"])
+            key = (pkg.name(imp["class"]).lower(), owner.lower(), pkg.name(imp["name"]))
             self.imports[key].append(-(i + 1))
             if pkg.name(imp["class"]) == "Class":
                 outer = self.outer_name(pkg, -(i + 1))

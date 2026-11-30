@@ -184,26 +184,27 @@ Two measurements, in the order of what they prove about the encoder:
   bit, array bit, struct name index, the size forms and the `None` terminator) on every block the locator
   publishes, not on examples.
 * **text** — each class's `defaultproperties` block in the merged tree is typed against the class's own declared
-  properties, encoded and compared with the shipped stream: **1,980 of 1,981 exact**, **1 differs**, **0 refused**
-  (was 1,953 / 2 / 26). The 26 were three shapes and one wrong reading, all four now written: a **delegate
+  properties, encoded and compared with the shipped stream: **1,981 of 1,981 exact**, **0 differ**, **0 refused**
+  (was 1,953 / 2 / 26). The 26 were three shapes and two wrong readings, all five now written: a **delegate
   property**'s value is `{class export, handler name}` and compiles from the name the renderer writes
   (`tools/delegate-defaults.py` measured it; the renderer used to write the raw bytes as an FString, which is also
   why five classes' `"` or newline broke the line outright); an **inline enum member** (`var ... enum E { .. } M;`)
   was missing from the struct census, so `Scale.SheerAxis` was a `struct-member` refusal; the enum table's comma
   split read `Engine.TexModifier`'s last `ETexCoordSource` element as `#endif` followed by `TCS_NoChange`, one
-  `line-shape` refusal, and the body is now folded to this build's preprocessor branches; and a float that needs
-  more than six decimals (`GamePlay.LavaVolume.ViewFog`) is written as the shortest text that packs back to its
-  float32.
+  `line-shape` refusal, and the body is now folded to this build's preprocessor branches; a float that needs more
+  than six decimals (`GamePlay.LavaVolume.ViewFog`) is written as the shortest text that packs back to its float32;
+  and an **object reference names its Outer**, which for a subobject is the class that declares it
+  (`Sound'AlkeshBomber.TakeHit'` and `Sound'GoauldDrone.TakeHit'` were one spelling, `Sound'Engine.TakeHit'`).
 
 <!-- generated:defaults-write -->
 
-**1986 of 1986 located blocks re-encode from their own parse; 1980 of 1986 compile from the rendered text, byte for byte.**
+**1986 of 1986 located blocks re-encode from their own parse; 1981 of 1986 compile from the rendered text, byte for byte.**
 
 | | blocks |
 |---|---:|
 | located blocks | 1986 |
 | identity: re-encoded from the parse | **1986 exact** |
-| text: compiled from the tree | **1980 exact**, 1 differ, 0 refused |
+| text: compiled from the tree | **1981 exact**, 0 differ, 0 refused |
 | blocks carrying a struct | 362 |
 | blocks carrying an array | 377 |
 
@@ -253,18 +254,16 @@ writer's `manifest.csv` (package, class, start, length, stream), re-reads the sh
 does not describe this payload stops the package rather than shifting the rest of it. The class payload is then
 re-laid with every other payload exactly as stage 6 lays it.
 
-**What the split means for a compile loop.** For the 1,980 classes whose block the writer compiles, an edited
-default now produces a stream, and the stream is what the package carries -- **including an edited delegate**,
-which resolves its handler name to the function index the shipped value carries. One block is left, named rather
-than counted: `StargateVehicles.GoauldKillerDroid`, whose property name occurs twice in the name table and whose
-shipped tag used the second entry; the text names it once and the index is not derivable from text. `--rules` prints
-the tag histogram the encoder follows, and the sweep prints the residue by class, so the next grammar is measured
+**What the split means for a compile loop.** Every class whose block the writer compiles carries an edited
+default as a stream -- the sweep renders **1,981** blocks of the 1,986 located (the other five have no
+`defaultproperties` block to render) and all 1,981 compile to the shipped bytes -- **including an edited
+delegate**, which resolves its handler name to the function index the shipped value carries. `--rules` prints the
+tag histogram the encoder follows, and the sweep prints any residue by class, so the next grammar is measured
 against it rather than guessed.
 
 **What this does not prove.** The streams are the shipped bytes on the shipped tree, so nothing here is a
 behavioural change, and no package carrying an edited stream has been booted — that disc is the other stream's
-instrument (rebuild the hybrid tree with `--defaults-dir`, then `checkpoint-load.sh`). The one that encodes but
-differs is named above and is the honest residue: a duplicate name index.
+instrument (rebuild the hybrid tree with `--defaults-dir`, then `checkpoint-load.sh`).
 
 ## What still has to be true before 3.6 can start
 
@@ -273,9 +272,10 @@ differs is named above and is the honest residue: a duplicate name index.
    written from that output is the shipped file, the class's `ScriptText` payload is written from the same tree,
    and the defaults a class carries are accounted for on **2,319 of 2,319** classes, and the *binary* half of a
    compiler's defaults job is written too: `tools/uscript-defaults.py` compiles a class's `defaultproperties` into
-   its property stream and reproduces the shipped stream on **1,980 of 1,981** located blocks (**1,986 of 1,986**
-   re-encode from their own parse). Nothing is refused: a delegate's value compiles from its handler's name, and
-   the one block that differs is a duplicate name index the text cannot name twice.
+   its property stream and reproduces the shipped stream on **1,981 of 1,981** located blocks (**1,986 of 1,986**
+   re-encode from their own parse). Nothing is refused and nothing differs: a delegate's value compiles from its
+   handler's name, and the last difference was an object reference whose Outer is a class, which the text now
+   spells (`StargateVehicles.GoauldKillerDroid`).
 2. ~~**A block for the seven contradicted classes.**~~ **Settled -- they carry none.** `Engine.Armor`,
    `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
    `StargateMenus.MultiplayerMapFileList` and `StargateVehicles.VehicleRemoteTurret` were the page's last data gap,

@@ -1384,7 +1384,7 @@ Outer is the class-`Struct` export `FilePath` -- but the record's class only giv
 four bytes). The word a cast or an operator needs is in the source: `Coords.Origin` is a `vector`,
 `FilePath.DirectoryParts` an `array<string>`, `Vector.Z` a `float`. `tools/struct-members.py` reads every class text
 in the dump's 18 packages (2,319 texts) with `uscript-dis.source_structs()` and writes
-`inventory/struct_members.csv`: **166 structs, 807 members, 806 typed**; the one untyped member
+`inventory/struct_members.csv`: **166 structs, 815 members, 814 typed**; the one untyped member
 (`ParticleProjectorInfo.BitmapMaterial`) is declared with two types in the corpus and is written empty rather than
 guessed. The census is what shows the engine's own `Region` struct is **not in any class text** -- the `region` the
 corpus declares has `X`,`Y`,`W`,`H` and no `Zone`, which is why `Viewer.Region.Zone.bDistanceFog` is still refused.
