@@ -7466,12 +7466,11 @@ cannot be read from the committed artifacts, and neither class record distinguis
 which needs the dump: three placements over two maps. Until then any by-name sum over the map or reach census is
 one class and three instances high.
 
-## U50. The defaults stream writer refuses 26 blocks: a delegate's value, and one member the census lacks
+## U50. The defaults stream writer closes 1,978 of 1,986 blocks: a delegate is a name in the text, and a float needs its digits
 
-**Measured (2026-11-30).** `tools/uscript-defaults.py` compiles **1,953 of 1,986** located blocks from the merged
+**Measured (2026-11-30).** `tools/uscript-defaults.py` compiles **1,978 of 1,986** located blocks from the merged
 tree's rendered `defaultproperties` and re-encodes **1,986 of 1,986** from their own parse (15,853 tags, 0
-differing). The 451 blocks this entry opened with were **four grammars, not one**, and three of them are now
-written — 635 of the 661 refusing properties:
+differing). The 451 blocks this entry opened with were **four grammars, not one**, and all four are now written -- the 661 refusing properties:
 
 * an array whose element names a **class** (`array<export editinline ParticleEmitter>`, `array<VoiceSet>`,
   `array<Material>`) is an array of **object references**: one compact index per element, resolved through the
@@ -7488,16 +7487,31 @@ the text plus its NUL), not the `0x8000`-flagged two-byte form a UE1 reader expe
 located blocks that reach the second form read as `size - 2`. Correcting the reader and the writer took the
 differing blocks from 13 to **2**.
 
-**What is left is not an element grammar.** 26 blocks: **20** a `UDelegateProperty` whose value is an object index
-and a function index and whose *text* is the renderer's byte echo (`"<0x02><0x0f>"`), **5** classes whose delegate
-bytes contain a `"` or a newline and break the rendered line, **1** member (`Scale.SheerAxis`) the declaration
-census does not carry. 2 blocks encode but differ: a `Vector` whose printed text does not round-trip to its float32
-(`GamePlay.LavaVolume.ViewFog`) and one duplicate name index (`StargateVehicles.GoauldKillerDroid`).
+**Answered (2026-11-30, second pass): the delegate is a name in the text, and the last float was a precision bug.**
+The text path now compiles **1,978 of 1,986** blocks byte for byte, with **1 differ** and **2 refused**.
 
-**What would settle it.** The delegate's two indices are the `__OnXControllerEvent__Delegate` function's object and
-its name entry, so a compiler resolves a *name*: the renderer must print the function name
-(`__OnXControllerEvent__Delegate=OnXControllerEvent`) and the encoder must resolve it, which is one rule read from
-`UDelegateProperty` in the pinned `tools/uelib` checkout (`src/Core/Classes/UDefaultProperty.cs`). For the float,
-`format_float` prints fewer digits than a float32 round-trip needs; a shortest-round-trip format is the fix and the
-re-encode of that block is the test. For `Scale.SheerAxis`, `tools/struct-members.py` either dropped a declared
-member or the value is typed by the grammar rather than declared.
+* **The delegate's 20 blocks close by printing the name the tag carries.** A delegate default is `{object, name}`:
+  the class whose function handles the event, then that function. All **39** of the corpus's delegate tags bind
+  the class to a function it declares (`__OnWatch__Delegate` -> `BeingWatched`, `__OnXControllerEvent__Delegate` ->
+  `InternalOnXControllerEvent`), so the renderer now prints that function's name instead of the two indices as a
+  quoted byte echo, and the encoder writes `write_index(class export) + write_index(name)`. That also closes **4 of
+  the 5** `line-shape` blocks, which were the same echo: the byte string contained a `"` or a newline and broke
+  the rendered line, not the grammar.
+* **The float is the shortest decimal that repacks to the same `float32`.** `round(v, 6)` printed fewer digits than
+  the value needs: `0.5859375` (the rotator's `00 00 16 3f`) became `0.585938`, which is `08 00 16 3f` -- one
+  float32 step and one byte in the block. `format_float` now widens the significant digits until
+  `struct.pack("<f", float(text))` matches, so `1.0` stays `1.0` and every awkward value keeps the digits it needs.
+  `GamePlay.LavaVolume.ViewFog` was exactly this, and it closes.
+
+**What is left is two blocks, neither an element grammar.**
+1. `Engine.TexModifier` (`line-shape`): the merged block is `TexCoordSource=#endif` plus a bare `TCS_NoChange`
+   line. The block's identity re-encode is exact, so this is `defaults-emit`'s block choice for that one class, not
+   the writer.
+2. `Engine.Brush` (`struct-member`): `Scale.SheerAxis` is declared `var() config enum ESheerAxis { ... }`, and an
+   **inline enum body** inside a struct is dropped by `tools/struct-members.py` (its type word fails `TYPE_SHAPE`),
+   so the member has no type. 59 `var ... enum` declarations exist corpus-wide; reading the inline enum block is
+   the next instrument.
+
+The one remaining `text-differ` is `StargateVehicles.GoauldKillerDroid`: two imports carry the same spelling and the
+shipped tag names the later one, while `View.ref` takes the first. An import-order witness settles it, and it is one
+row.

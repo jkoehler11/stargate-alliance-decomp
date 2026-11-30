@@ -401,9 +401,31 @@ def render_tagged_struct(pkg, buf, start, end, ctx, depth=0, exact=True):
     return "(" + ",".join(fields) + ")", off
 
 
+def render_delegate(pkg, entry, buf):
+    """A delegate default as the source spells it: the handler function's name.
+
+    The tag is `{object, name}` (`UDefaultProperty`'s `DelegateProperty` when version >= 100). `prop-stream`
+    types it as a two-byte String, so without this branch the renderer wrote the two compact indices as a quoted
+    binary string and the writer could only refuse it; the function name is the one thing the text carries.
+    """
+    off = entry.get("value_offset")
+    if off is None:
+        return None
+    try:
+        _obj, off2 = ps.read_index(buf, off)
+        fn, _ = ps.read_index(buf, off2)
+    except IndexError:
+        return None
+    if 0 <= fn < len(pkg.names):
+        return pkg.name(fn)
+    return None
+
+
 def render_value(pkg, entry, meta, buf, ctx=None, depth=0):
     """(text, note) for one decoded property; text is None when the type is not rendered."""
     ctx = ctx or {"enums": {}, "classes": set()}
+    if meta and meta[0] == "UDelegateProperty":
+        return render_delegate(pkg, entry, buf), "delegate"
     t = entry["type"]
     if t == "Byte":
         value = entry.get("value")
@@ -499,11 +521,26 @@ def render_value(pkg, entry, meta, buf, ctx=None, depth=0):
 
 
 def format_float(v):
+    """Shortest decimal that parses back to the same `float32`.
+
+    Rounding to six places is not that decimal: `0.5859375` (the rotator's `00 00 16 3f`) became `0.585938`,
+    which is `08 00 16 3f` -- one float32 step away and a byte in a rebuilt block. The shortest round-trip is
+    found by widening the significant digits until the repack matches, so `1.0` stays `1.0` and the awkward
+    values keep exactly the digits they need.
+    """
     if v != v or v in (float("inf"), float("-inf")):
         return "0.0"
-    text = repr(round(v, 6))
+    packed = struct.pack("<f", v)
+    text = None
+    for prec in range(6, 10):
+        cand = "%.*g" % (prec, v)
+        if struct.pack("<f", float(cand)) == packed:
+            text = cand
+            break
+    if text is None:
+        text = repr(v)
     if "e" in text or "E" in text:
-        text = "%.9f" % v
+        text = "%.9f" % float(text)
     if text.endswith("."):
         text += "0"
     if "." not in text:
