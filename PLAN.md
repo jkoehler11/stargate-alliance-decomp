@@ -22083,6 +22083,37 @@ Files: `tools/loadgame-refusals.py`, `inventory/loadgame_refusals.csv`, `tools/x
 `tools/xemu/checkpoint-load.sh`, `Makefile`, `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`,
 `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`. No game data, no decompiled output.
 
+### Execution notes (2026-11-30, the load's read is a name resolution, and the reader the page named is dead code)
+
+The loader's interior left one call: `0x134f64` enters `0x00073660`, and whether it returns is the load. This note
+reads the graph under that call, without a boot, and turns the next boot's arm set from the loader's three into the
+resolver's three.
+
+- **`tools/loadgame-readpath.py`** (`make loadgame-readpath`, `inventory/loadgame_readpath.csv`) scans the image
+  once for `E8 rel32` sites whose site and target both land in a symboled body, then walks that graph from the
+  loader four steps: **321 bodies**, 24 / 88 / 108 / 100 by depth, each row carrying the edge it was entered by,
+  its `E8` caller count, the dwords anywhere in the file that equal its address, and any file-or-package literal it
+  pushes. `--check` and `--check-doc` run in `make ci` without the dump.
+- **The wrapper is the load's alone.** `0x73660` has one `E8` site in the image -- the loader's `0x134f64` -- and no
+  dword reference at any offset, so nothing else in the build reaches it. Its two null returns, an empty name
+  (`0x7368f`) and a read that comes back empty (`0x736e7`), are the only routes to the FAILED log: FAILED cannot
+  fire before the read returns, so a load that logs nothing after `loader-open` is inside the read.
+- **The read is a name resolution.** `0x736d4` enters `0x72b70` (1,529 bytes), the only body in the loader's reach
+  that pushes a file-or-package literal (`PackageResolveFailed` `0x72c3e`, `PackageNotFound` `0x72cec`,
+  `FileNotFound` `0x72d39`, `FilenameToPackage` `0x72e31`, `New File, Existing Package (%s, %s)` `0x72f9e`), with
+  the separators `\`, `/`, `:` and `.` it splits a name on. The composed checkpoint name carries the file's own
+  extension, so what that dot means is the resolver's decision and not the loader's.
+- **The reader the page named is unreferenced.** `0x00134960` has 0 `E8` callers and 0 dword references at any
+  offset and is not reachable from the loader at depth 4: dead code in this build, and never the loader's reader.
+  The vocabulary's other carriers (`0x73250`'s `FailedLoadPackage`, `LIPSincReadAnimFile`'s file error) sit outside
+  the reach too, so `0x72b70` is the only body on the path that can open anything.
+- **Next instrument:** `0x72b70` at entry, `FileNotFound` `0x72d39` and the wrapper's post-read test `0x736e7` --
+  three arms in place of the thirteen the route trace armed. **Not in this PR:** the boot itself, and `+0x548`'s name.
+
+Files: `tools/loadgame-readpath.py`, `inventory/loadgame_readpath.csv`, `Makefile`, `docs/systems/CHECKPOINTS.md`,
+`docs/UNKNOWNS.md`, `PLAN.md`, `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`. No game data, no decompiled
+output.
+
 ### Execution notes (2026-11-30, the loader's interior is one gate and one success marker)
 
 The trace above stops at the `Loading save game` log. This note reads the body it stops in, without a boot, and
