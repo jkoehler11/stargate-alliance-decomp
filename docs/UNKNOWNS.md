@@ -7236,3 +7236,25 @@ native side: a class only C++ names (a `PawnClass` chosen in an engine body rath
 visible only in the image, and `symbols/xbox_functions.csv` plus the class-registration census is where such a
 reference would have to appear. (3) The C++-declared classes no shipped package declares are already counted
 (U40's 68 `<Class>_vt<slot>` rows) and are a disjoint question: they have no script class to reach.
+
+**The config store, measured (2026-11-29, 2.5x + 3.4).** The values a tuning INI states for a `config`
+`Class<...>` property are a class-literal store of their own, and the loader applies them: **65 values over 25
+carriers name 39 classes** (`inventory/config_class_refs.csv`) once the four rules hold -- the section is the
+class's own file, the key is `config` on the chain, the literal resolves, and it is the property's declared type.
+**30 of the 39 were invisible to the other eight signals**, 2 of them are reached through a carrier the content
+places, and 28 carry the label `config-named` (26 `Sharpeffects` `WE_*` decal / impact / explosion classes). So
+the residue moves **1,030 -> 1,000** and "named by content or the script" **1,289 -> 1,319**.
+
+What makes the channel more than naming: the shipped body that spawns the value is in the dump.
+`Engine.SurfaceInfo.BulletImpact` spawns `currentSurface.BulletEmitterClass` and `BulletProjectorClass`,
+`ExplosionImpact` spawns `ExplosionEmitterClass` and `ExplosionProjectorClass`, `EmitWheelEffect` spawns
+`WheelEmitterClass`; **11 of the 12 keys have a spawning body** (`inventory/config_value_readers.csv`, 39 sites).
+It still is not content reach: the carrier is the surface object, and the 11 surface classes are only
+`code-referenced`.
+
+The frontier is unchanged in kind and thinned by four: **173 residue classes** are named by a literal whose carrier
+is itself unreached. The second hop over the defaults graph is a negative -- a carrier named by nothing stays a
+carrier -- so the next instrument is another *store*, not another hop: a native-side name (the image's own class
+strings) or a map-assembly reference. The text route is closed by measurement: the shipped `ScriptText` carries
+**no `defaultproperties` at all** (0 of 2,319), so the compiled block is the only route to the 338 classes whose
+block the emitter withholds.
