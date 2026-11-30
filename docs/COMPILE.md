@@ -71,8 +71,10 @@ seven** — while the same scan recovers the block of **40 of 40** control class
 **`read` therefore means a block the class accounts for, not a block with every declared property in it.** The
 test has always been that every property *the block names* is declared by the class, and the 317 one-tag blocks
 pass it; the reason they were withheld before is that a floor of two could not rule out a parse of the record's own
-bytes, and the record's end now rules it out independently. Whether a one-tag block is *complete* for its class
-stays unmeasured and is the first item under *Not measured*.
+bytes, and the record's end now rules it out independently. Whether a one-tag block is *complete* for its class is
+measured under
+*Not measured* below: 315 of the 317 have nothing richer anywhere in the payload, and the two that do read a tag of
+type `Invalid` — the coincidence, not a missing property.
 
 ## The compile stage, joined: a whole package written from emitted bodies
 
@@ -203,9 +205,62 @@ payload was the shipped bytes; here the edited package's text, body, size dwords
 they are generated identically.
 
 **What this does not prove.** The edit is a body, not a declaration: a text that adds or removes a function changes
-the export table (and the pair rule refuses a candidate list that changes shape), and it is not attempted here. And
-the bytes are only read back by this project's reader — whether the guest accepts this tree is the runtime
-stream's disc experiment, and `boot` stays SKIP for that reason.
+the export table, and the section below measures the **removal** half; the added half still needs a `Function`
+payload's front, whose first five values this project has not decoded. And the bytes are only read back by this
+project's reader — whether the guest accepts this tree is the runtime stream's disc experiment, and `boot` stays
+SKIP for that reason.
+
+## A removed declaration is a table edit, and the exports follow the text (measured 2026-11-30)
+
+Every edit above changes a *body*. A compile loop also edits the declaration **set**, and that is the one thing a
+payload writer cannot do alone: the export table has to lose (or gain) a record, the header's export count has to
+follow it, and the class text has to lose (or gain) the declaration the pair rule positions.
+
+`tools/uscript-package.py --drop PACKAGE/CLASS.FUNCTION` is the removal half. The class text loses the declaration
+block — cut from the `function`/`event` keyword through the body's closing brace and the blank line after it, with
+braces inside a string or a comment ignored, and refused when the name is declared zero or two times — the
+`ScriptText` payload is written from the shorter text, the `Function` export and its payload go, and
+`pkg-write.py`'s `relayout_blobs` rewrites the header's three counts (0x0c names, 0x14 exports, 0x1c imports)
+because this caller edited the table rather than only a payload.
+
+**The case is `StargateMenus/SinglePlayerNewGame.DoNo`** — the 1809th and last export of its package, and an
+override whose base (`QuestionPage`) still declares `DoNo`, so the edited text is one a compiler would compile to
+one export fewer. `make package-drop` is the run; the row is `inventory/package_drop.csv`.
+
+| | shipped | dropped |
+|---|---|---|
+| exports | 1,809 | **1,808** |
+| the class's text | 623 characters | **578** (-45 characters, -5 lines) |
+| the class's declarations | 5 | **4** — exactly its 4 remaining `Function` exports |
+| `Function` payloads written from the emitter | 334 | **333 of 333** |
+| payloads whose length changed | — | **1** (the text; the function's payload is gone, not resized) |
+| pairs: exact / differ / absent | 333 / 1 / 0 | **328 / 1 / 0** |
+| pairs that moved | — | **3, each by exactly the cut**; 1 unmoved (`DoYes`, before it) |
+| `StargateMenus.u` | 285,884 bytes | **285,782** |
+| refused | — | **0** |
+
+**The exports are the text's declarations, both ways.** The class has four `Function` exports after the drop and its
+text carries four `function` declarations — `DoYes`, `LoadMap`, `HandleParameters`, `SetURL` — with `DoNo` in
+neither. Every other class's text and every other payload in the package is the shipped bytes, and the read-back
+(the writer's own reader, plus a separate pass that keys payloads by owner and name) finds 1,383 payloads identical
+and only four that differ: the class's `ScriptText` and the three function payloads whose pairs moved.
+
+**The pair rule survives a shape change of the whole text.** The three declarations after the cut are recomputed
+against the shorter text and move by exactly (-45 characters, -5 lines) — the cut's own measure — because the cut is
+whole: each surviving name still has the one declaration it had, so `header-run.py`'s candidate list keeps its
+shape and only the position moves. `DoYes`, declared before the cut, is unmoved and byte-identical. The one
+`differ` row is the same 19-row U46 residue this page already names, not a drop artefact.
+
+**It is deterministic.** Two independent runs of the drop write the same 285,782 bytes (sha256
+`6c4355b0…` both runs): the text, the body set, the tables and the counts are all generated.
+
+**What this does not prove, and what it costs.** The **added** direction is still open: a new `Function` export
+needs a payload whose front is six compact values, and only the sixth is decoded (the export's name); the first
+five would have to be synthesised, and guessing them is exactly what this project refuses. The drop is also only
+allowed on the table's **last** record: indices are positions, and removing one from the middle renumbers every
+record after it — a different job, named here rather than attempted. And the name table keeps `DoNo`'s entry (a
+compiler would drop a name nothing references): an unused name is legal in a UE2 package, and removing it would
+renumber every name index after it, which is the same renumbering problem from the other table.
 
 ## The binary half: a class's defaults stream is a payload this writer writes
 
@@ -335,9 +390,17 @@ instrument (rebuild the hybrid tree with `--defaults-dir`, then `checkpoint-load
 * Whether the shipped source compiles clean — `L1` stays `--` in `docs/STATUS.md`, not `0%`.
 * Whether the classes that are ready would produce byte-identical bytecode: the emitter says every body it walks
   is identical, which is a statement about the shipped source, not about a change.
-* Whether the 317 one-tag blocks are *complete* for their classes. They are located at the record's end, every tag
-  in them is a declared property, and a class that sets two properties while shipping one tag would render one
-  short — no byte test on the block alone can tell, because the shipped text is not an oracle for defaults.
+* ~~Whether the 317 one-tag blocks are *complete* for their classes.~~ **Measured, with two named rows.** The
+  block's own extent cannot answer it (a parse that ends on the payload's last byte has no room *after* it, but a
+  wrong start could have skipped a tag in front), so the same every-offset scan `tools/defaults-no-block.py` uses
+  was run over all 317 payloads: at **315 of 317** no offset carries a parse that names only declared properties,
+  reaches a terminator and ends on the payload's last byte other than the located one — there is nothing richer in
+  the payload. The two exceptions are `StargateMenus.SelectPawnPanel` and `SelectTeamPanel`: each admits a
+  **two-tag** parse two bytes *before* its located start, and its first tag is a `WinTop` of type **`Invalid`** —
+  the type the value grammar cannot account for, which is what a parse of the record's own closing bytes looks
+  like, not a property the block is missing. So the located one-tag block stands on both, and the pair is named
+  here rather than folded into a "317 of 317". (The text is no oracle: `ScriptText` does not carry
+  `defaultproperties` — 2 of 2,319 classes keep it.)
 * Whether a package this project wrote is accepted by a loader at package scale: the boot history on
   `docs/L1_READINESS.md` is per-body, and the whole-package disc is the next experiment there.
 * ~~What a delegate default's two indices mean as a name.~~ **Measured and written**: the pair is `{class export,
