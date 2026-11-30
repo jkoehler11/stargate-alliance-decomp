@@ -267,6 +267,18 @@ def check_function_no_script_doc():
         ok(name, out[-1].replace("ok   function-no-script: ", "") if out else "")
 
 
+def check_checkpoint_refs_doc():
+    """docs/systems/CHECKPOINTS.md's reference census must render from the committed CSVs."""
+    name = "checkpoint-refs-doc"
+    r = subprocess.run([sys.executable, repo("tools", "checkpoint-refs.py"), "--check-doc",
+                        "docs/systems/CHECKPOINTS.md"], capture_output=True, text=True, cwd=ROOT)
+    out = (r.stdout or r.stderr).strip().splitlines()
+    if r.returncode != 0:
+        fail(name, out[-1] if out else "exit %d" % r.returncode)
+    else:
+        ok(name, out[-1].replace("ok   checkpoint-refs: ", "") if out else "")
+
+
 def check_native_opcodes_census():
     """The native-call census must agree with the opcode census, opcode by opcode."""
     name = "native-opcodes-census"
@@ -713,6 +725,7 @@ def main():
     check_opcode_table()
     check_function_flags()
     check_function_no_script_doc()
+    check_checkpoint_refs_doc()
     check_opcode_band_doc()
     check_native_opcodes_census()
     check_map_script_doc()

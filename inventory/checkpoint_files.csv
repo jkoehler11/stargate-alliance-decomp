@@ -1,0 +1,10 @@
+file,mission,map_exports,bytes,names,imports,exports,zero_size_exports,objects_with_tags,tags,object_refs,refs_export,refs_import,refs_null,names_in_map,names_in_map_same_class
+C_M02A_Drillsite.sgs,M02A,3758,44927,1072,93,210,44,166,2130,817,618,13,186,82,82
+C_M02A_Firstsymbol.sgs,M02A,3758,42291,987,93,208,44,164,1983,776,576,13,187,82,82
+C_M02B_Secondpositioningdevice.sgs,M02B,2793,38643,884,83,198,46,152,1879,736,563,13,160,83,83
+C_M02B_Secondsymbol.sgs,M02B,2793,39247,908,88,198,46,152,1864,731,549,13,169,83,83
+C_M02C_TeopalPyramid.sgs,M02C,2877,47410,1082,99,212,32,180,2386,910,673,15,222,66,66
+C_M04a_VanatagePoint2.sgs,M04a,1715,42256,1035,105,178,26,152,2026,767,579,6,182,69,69
+C_M04b_Ruins approach.sgs,M04B,1210,30965,877,88,114,16,98,1238,447,336,4,107,40,40
+C_M10B_EnteringtheDepot..sgs,M10B,4783,47813,1072,113,213,35,178,2357,902,684,13,205,73,73
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,3127,57154,1125,107,245,27,218,3217,1186,849,16,321,86,86
