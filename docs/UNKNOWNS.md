@@ -595,6 +595,21 @@ when it does; the boot that answers it arms `loader-open` `0x134eb1`, the call s
 `load-initialised` `0x134f7a`, not thirteen markers. `tools/loadgame-refusals.py` carries that marker as a stage
 too, so its artifact is 15 stage rows of 68 literals.
 
+**Measured 2026-11-30, no boot: the read behind that call is a name resolution, and the reader the page named is
+dead code.** `tools/loadgame-readpath.py` (`make loadgame-readpath`, `inventory/loadgame_readpath.csv`) walks the
+image's direct-call graph -- every `E8 rel32` whose site and target both sit inside a symboled body -- breadth-first
+from the loader: **321 bodies within four steps** (24 / 88 / 108 / 100 by depth). Two facts close the
+question the block census left open. The wrapper `0x00073660` has **one** `E8` site in the whole image (the
+loader's `0x134f64`) and **no** stored dword, so it exists for this load alone; it returns null only for a
+zero-length name (`0x7368f`) or when its read comes back empty (`0x736e7`), so the loader's FAILED log can fire
+only *after* the read returns -- a silent load is inside it. And the only body in reach that pushes a
+file-or-package literal is `0x00072b70` (1,529 bytes, entered at `0x736d4`): `PackageResolveFailed` `0x72c3e`,
+`PackageNotFound` `0x72cec`, `FileNotFound` `0x72d39`, `FilenameToPackage` `0x72e31`, plus the separators `\ / : .`
+it splits a name on -- a name resolution, not a file read. `0x00134960`, the file-manager body a previous reading
+named as the loader's reader, has 0 `E8` callers and 0 dword references anywhere in the file and is unreachable
+from the loader at any depth to four: dead code in this build. The next instrument is therefore `0x72b70`'s own
+arms, not the loader's return.
+
 **Addresses, with no boot (2026-11-09).** The registration table (`inventory/native_targets.csv`, `docs/NATIVE_VM.md`
 *The registration table*) names both bodies: `GameInfo.SavePackage` is `0x00298bb0` and `GameInfo.LoadSaveGame` is
 `0x00149370`. So the `0x0012xxxx` neighbourhood search is no longer the way in — these are the two functions to read,

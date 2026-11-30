@@ -2076,6 +2076,77 @@ dump):
 | `object-load` | `0x134f35` | `0x134f64` | `0x73660` | `je 0x135678` |
 <!-- /generated:loadgame-loader -->
 
+## The load's read path: a name, two bodies deep, and no file reader (2026-11-30)
+
+The section above ends on one call: `0x134f64` enters `0x00073660`, and whether it returns is the load. That body
+had been read only as far as its first line. `tools/loadgame-readpath.py` (`make loadgame-readpath`,
+`inventory/loadgame_readpath.csv`) puts the edges under it: one scan of the image for every `E8 rel32` call site
+whose site *and* target both land inside a symboled body, then a breadth-first walk from the loader, four steps,
+**321 bodies**. Per body it records the edge it was first entered by, its size, how many `E8` sites the whole image
+gives it, how many dwords anywhere in the file equal its address (the only way a virtual body is referenced at all),
+and any file-or-package literal the body itself pushes.
+
+**The wrapper is this call's alone.** `0x00073660` is 197 bytes, has **one** `E8` site in the whole image -- the
+loader's `0x134f64` -- and **no** stored dword, so it is not a virtual method and not an engine entry point that
+other code reaches: whatever it does, it does for this load. It measures the wide-string argument it is handed
+(`wcslen`, `0x36cb0`, called at `0x73685`) and returns null in exactly two places: a zero-length name (`0x7368f`,
+`je 0x736eb`) and, after the read, the pair at `0x736d4` / `0x736dd` coming back null (`0x736e7` `test esi,esi`,
+`0x736e9` `jne`, falling through to `0x736eb` when the object did not arrive). Both nulls land on the loader's `je
+0x135678`, the FAILED log. **So FAILED can only fire after the object system has returned**, which is what makes
+140 s of silence with no COMPLETE and no FAILED a statement that the guest is inside the read rather than at the
+loader's branches.
+
+**The read is two bodies deep, and it is a name resolution.** `0x73660`'s heavy call at `0x736d4` enters
+`0x00072b70` (1,529 bytes), and that body is the only one of the 321 in the loader's reach that pushes a
+file-or-package literal: `PackageResolveFailed` (`0x72c3e`), `PackageNotFound` (`0x72cec`), `FileNotFound`
+(`0x72d39`), `FilenameToPackage` (`0x72e31`) and `New File, Existing Package (%s, %s)` (`0x72f9e`). The same body
+carries the separators a name is split on -- `\` (`0x72d70`), `/` (`0x72da4`), `:` (`0x72dc9`), `.` (`0x72dee`) --
+and the literals `None` (`0x72f06`) and `Sandbox` (`0x72fe0`). So the composed checkpoint name is not a file name
+handed to a reader: it is text that is split into a package part and an object part, and the arms that can refuse
+it are named on the body's own instructions. The `.` matters here -- the composed name carries the file's own
+extension -- and it is the resolver, not the loader, that decides what the dot means.
+
+**The body the page used to call the reader is referenced by nothing.** `0x00134960` -- the 541-byte body that opens
+through the file manager's vtable and reads in `0xffff`-byte chunks -- has **0** `E8` call sites and **0** dword
+references anywhere in the file (a raw scan over every offset, not just aligned ones), and is not reachable from the
+loader at any depth up to four. Not a direct call, not a vtable slot, not a stored pointer: in this build it is
+dead code, and it was never the loader's reader. The vocabulary is not missing from the image -- `0x00073250`
+(694 bytes) pushes `FailedLoadPackage` and `LIPSincReadAnimFile` pushes its own file error -- but neither is in the
+loader's reach either, so `0x72b70` is the only body on the path that can open anything.
+
+**The control is the population, not a sample.** The walk keeps only edges whose ends are symboled bodies and stops
+at four steps, so the 321 are an upper bound on what the loader can enter directly: 24 at depth 1, 88 at 2, 108 at
+3 and 100 at 4. The loader's own row reports one `E8` caller, which is `GameInfo.LoadSaveGame`'s call at
+`0x00149402` (*The route reaches the loader*).
+
+The census, as committed (`--check` and `--check-doc` run in `make ci` without the dump):
+
+<!-- generated:loadgame-readpath -->
+**The loader reaches 321 bodies by direct call within 4 steps, and the only one that names a file or a package is `0x00072b70` (name-resolver) at depth 2.**
+
+| body | role | depth | entered at | from | size | e8 callers | dword refs |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `0x00134d40` | - | 0 | - | - | 2488 | 1 | 0 |
+| `0x00073660` | `object-load-wrapper` | 1 | `0x134f64` | `0x00134d40` | 197 | 1 | 0 |
+| `0x00072b70` | `name-resolver` | 2 | `0x736d4` | `0x00073660` | 1529 | 8 | 0 |
+| `0x00134960` | `file-manager-reader` | unreached | - | - | 541 | 0 | 0 |
+
+| body | literal | site |
+|---|---|---:|
+| `0x00072b70` | `FileNotFound` | `0x72d39` |
+| `0x00072b70` | `FilenameToPackage` | `0x72e31` |
+| `0x00072b70` | `New File, Existing Package (%s, %s)` | `0x72f9e` |
+| `0x00072b70` | `PackageNotFound` | `0x72cec` |
+| `0x00072b70` | `PackageResolveFailed` | `0x72c3e` |
+
+`inventory/loadgame_readpath.csv` carries every one of the 321 reached bodies with its entry edge; the rows above are the bodies this page names.
+<!-- /generated:loadgame-readpath -->
+
+**Next instrument.** The resolver is where the next boot should arm, and this read names its sites: `0x72b70` at
+entry, `FileNotFound` `0x72d39`, and the wrapper's post-read test `0x736e7`. Three arms answer "is the guest inside
+the name resolution when it goes silent", and if it is not, "which arm of the resolver did it take" -- the question
+the thirteen-marker trace left open.
+
 ## Not measured
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
   but the header the build compiled against, or a guest read of the class's property list, is what names it.
@@ -2085,7 +2156,9 @@ dump):
   breakpoints' is not settled. The interior between `0x134eb1` and `0x13560e` is now read (*The loader's
   interior*): its only gate to FAILED is the object load at `0x134f64`, and the success marker four instructions
   later is `0x134f74`, so the boot that settles the control arms those two and `loader-open` rather than the whole
-  route.
+  route. The read behind that call is now read too (*The load's read path*): `0x73660` exists for this call alone,
+  its two null returns are the only way to FAILED, and its read enters the resolver `0x72b70`, whose named arms
+  (`PackageResolveFailed`, `PackageNotFound`, `FileNotFound`) are the sites a boot should arm next.
   What the engine does with a *loaded* file -- the writer's rule applied by the reader, and the residue
   reconstructed on the way -- is still unobserved.
 
