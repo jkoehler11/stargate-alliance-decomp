@@ -22012,6 +22012,41 @@ Files: `tools/checkpoint-set.py`, `tools/xemu/iso-overlay.sh`, `tools/xemu/check
 `tools/xemu/checkpoint-load.py`, `tools/build.sh`, `Makefile`, `docs/systems/CHECKPOINTS.md`, `PLAN.md`. No game
 data, no decompiled output.
 
+### Execution notes (2026-11-30, the residue is built by a defaults property, and the console route stalls before it opens the file)
+
+Two of the three items the page's *Not measured* list carried are settled; the third (`+0x548`'s name) is not, and
+this run did not touch it.
+
+- **Where the 1,112 map-less exports are constructed: `tools/checkpoint-residue.py`** (`make checkpoint-residue`).
+  The census reads the nine files' blocks for the split and for the tag that points at each object, then asks the
+  shipped tree for the class's name in five forms -- a `class'X'` literal in a function body, a `"Pkg.X"` string, a
+  class-valued property in a `defaultproperties` block, a declared property *type*, an ini section. Measured on the
+  corpus's own 1,112 objects over 86 classes: **720 objects (61 classes) are named by a defaults property**, 55 of
+  those with a `Spawn(<property>)` in the naming class or an ancestor (`Controller.PostBeginPlay:663`,
+  `Inventory.AttachToPawn:84`, `Weapon.GiveAmmo:1067`, `Pawn.PostBeginPlay:2445`, `Pickup.SpawnCopy:188`); 196 (15)
+  by a literal, 24 (1) by a string, 59 (1) by a property type, 55 (3) cast-only, and **58 (5) named nowhere** --
+  `KarmaParamsSkel` 45, `FORMATION_*` 10, `StaffCannon` 3, whose constructors are native. 214 objects carry no
+  in-file tag. Artifacts `inventory/checkpoint_residue.csv`, `inventory/checkpoint_residue_classes.csv`.
+- **The acceptance boot ran and does not reach a load.** `acc1` booted the overlaid disc (`sg1-accept.iso`, md5
+  `f6cf4638…`, the rewritten `PlayerName`) at map index 12 with `SG1_WATCH=ZZRULE17`: the `stat fps` control
+  repaints 580 px at +70 s, `loadgame C_M02B_Secondsymbol.sgs` repaints 9,591 px into a HUD-less frame whose
+  `stat fps` keeps updating while the 3-D picture is byte-identical at +60 and +100 s, the pad still reaches the
+  guest, and the needle is absent before *and* after. The 128 MB dump the second `watch` takes holds 0 copies of
+  `ZZRULE17` (ASCII or UTF-16LE), 0 of `Secondsymbol`, 5 of `DefaultProfile` and 1 of `loadgame`: the engine had
+  not opened the file. The `checkpointload` submit cannot even be typed -- the console does not come back.
+- **The control is the shipped disc.** `acc2` booted `sg1.iso` (md5 `c6aa0a8c…`) at the same file: 3,241 px into a
+  HUD-less frame, then 0 px at +60/+100 s, dead console. So the stall is the route's, not the rewrite's, and the
+  console route cannot carry 6.4's acceptance for any file.
+- **A defect in the instrument fell out of running it.** The `disc` row the previous note promised was never
+  written: `run_meta` was read and dropped, and the runner never put the disc in `runs.tsv`. Now the runner writes
+  `disc`/`watch` rows, `run_meta` falls back to the `clean.log` line `iso <path> md5 <hash>` for runs made before
+  it, `watch` rows keep the watched *text* rather than a step label, and the page's block has a disc table.
+- **Not in this PR**: `+0x548`'s name, and the acceptance load itself (the route it needs is named in the page).
+
+Files: `tools/checkpoint-residue.py`, `inventory/checkpoint_residue.csv`,
+`inventory/checkpoint_residue_classes.csv`, `tools/xemu/checkpoint-load.sh`, `tools/xemu/checkpoint-load.py`,
+`inventory/checkpoint_loads.csv`, `Makefile`, `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`, and the
+artifact index/hashes pair. No game data, no decompiled output.
 ### Execution notes (2026-11-30, the compile stage is a join: every payload in a package, written from the emitter)
 
 6.1's two halves each worked and never met: `tools/uscript-emit.py` compiles 11,687 bodies to the shipped bytes,

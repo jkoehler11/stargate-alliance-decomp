@@ -142,7 +142,12 @@ steps+=( "--step=pad=a" "--step=wait=20" "--step=shot=h1-after-a" "--step=cpu=6"
 
 export DISPLAY=:0 APPIMAGE_EXTRACT_AND_RUN=1
 export XAUTHORITY="$(ls /run/user/1000/xauth_* | head -1)"
-{ echo -e "index	$INDEX"; for s in "${SGS[@]}"; do echo -e "sgs	$s"; done; } > "$D/runs.tsv"
+# The run's own provenance goes beside the map index: a disc other than the shipped one is what the
+# rebuild's acceptance needs, so the row that says which image was booted is written by the runner.
+{ echo -e "index	$INDEX"
+  echo -e "disc	$ISO"
+  [ -n "$WATCH" ] && echo -e "watch	$WATCH" || true
+  for s in "${SGS[@]}"; do echo -e "sgs	$s"; done; } > "$D/runs.tsv"
 python3 -u tools/xemu/drive.py $args "${steps[@]}" > "$D/run.log" 2>&1 &
 dpid=$!
 echo "drive pid $dpid" > "$D/arm.log"

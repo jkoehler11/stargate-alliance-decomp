@@ -1,0 +1,1113 @@
+file,mission,class,object,bytes,tags,refs_in,holders
+C_M02A_Drillsite.sgs,M02A,Oneill,Oneill5,285,37,35,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;Binoculars.Instigator;Binoculars.Owner;FragGrenade.Instigator
+C_M02A_Drillsite.sgs,M02A,Carter,Carter2,291,37,32,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;Binoculars.Instigator;Binoculars.Owner;Carter.Instigator
+C_M02A_Drillsite.sgs,M02A,Tealc,Tealc2,299,38,36,Binoculars.Instigator;Binoculars.Owner;FragGrenade.Instigator;FragGrenade.Owner;FragGrenadeAmmo.Instigator;FragGrenadeAmmo.Owner
+C_M02A_Drillsite.sgs,M02A,Jackson,Jackson2,286,37,31,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;Binoculars.Instigator;Binoculars.Owner;FragGrenade.Instigator
+C_M02A_Drillsite.sgs,M02A,HummveeMachineGun,HummveeMachineGun1,177,22,14,APCM60GunAmmo.Instigator;APCM60GunAmmo.Owner;APCM60GunMuzzleFlash.Owner;BotSG.Pawn;Carter.DrivenVehicle;Carter.Owner
+C_M02A_Drillsite.sgs,M02A,UnrealTeamInfo,UnrealTeamInfo4,55,6,14,GameReplicationInfo.Teams;IntelligentSpawner.Team;SGLevelGamePlay.Rosters;SGTeamAI.EnemyTeam;StoryModeGame.Teams;TeamAI.EnemyTeam
+C_M02A_Drillsite.sgs,M02A,SquadAISG,SquadAISG11,165,18,12,BotSG.LastPathSearchDest;BotSG.Squad;FORMATION_4_Y.Owner;FORMATION_4_Y_Tight.Owner;SGTeamAI.Squads;StargatePlayer.Squad
+C_M02A_Drillsite.sgs,M02A,HummveeInteriorSeat,HummveeInteriorSeat3,174,21,9,BotSG.Pawn;HummveeInteriorSeat.Instigator;Jackson.DrivenVehicle;Jackson.Owner;P90Prototype.Instigator;SVehicleTrigger.Instigator
+C_M02A_Drillsite.sgs,M02A,HummveeInteriorSeat,HummveeInteriorSeat2,174,21,9,BotSG.Pawn;HummveeInteriorSeat.Instigator;Oneill.DrivenVehicle;Oneill.Owner;P90Prototype.Instigator;SVehicleTrigger.Instigator
+C_M02A_Drillsite.sgs,M02A,StargatePlayer,StargatePlayer2,237,26,6,Hummvee.Controller;Hummvee.Owner;Mover.SavedTrigger;SceneReplicationInfo.Owner;SquadAISG.SquadLeader;TeamPlayerReplicationInfo.Owner
+C_M02A_Drillsite.sgs,M02A,SVehicleTrigger,SVehicleTrigger9,142,15,2,BotSG.Focus;BotSG.MoveTarget
+C_M02A_Drillsite.sgs,M02A,P90Prototype,P90Prototype12,156,18,4,AttachmentP90Weap.MyWeapon;HummveeInteriorSeat.Weapon;Jackson.Inventory;Jackson.Weapon
+C_M02A_Drillsite.sgs,M02A,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo24,166,17,5,BotSG.PlayerReplicationInfo;Hummvee.PlayerReplicationInfo;HummveeInteriorSeat.PlayerReplicationInfo;HummveeMachineGun.PlayerReplicationInfo
+C_M02A_Drillsite.sgs,M02A,SVehicleTrigger,SVehicleTrigger10,142,15,0,
+C_M02A_Drillsite.sgs,M02A,P90Prototype,P90Prototype11,156,18,4,AttachmentP90Weap.MyWeapon;HummveeInteriorSeat.Weapon;Oneill.Inventory;Oneill.Weapon
+C_M02A_Drillsite.sgs,M02A,BotSG,BotSG8,385,45,5,FORMATION_4_Y_Tight.Occupant;HummveeMachineGun.Controller;HummveeMachineGun.Owner;SquadAISG.SquadMembers;TeamPlayerReplicationInfo.Owner
+C_M02A_Drillsite.sgs,M02A,BotSG,BotSG7,365,43,5,BotSG.NextSquadMember;FORMATION_4_Y_Tight.Occupant;HummveeInteriorSeat.Controller;HummveeInteriorSeat.Owner;TeamPlayerReplicationInfo.Owner
+C_M02A_Drillsite.sgs,M02A,STAFFWEAPON,STAFFWEAPON11,137,17,3,StaffWeaponAttachment.MyWeapon;Tealc.Inventory;Tealc.Weapon
+C_M02A_Drillsite.sgs,M02A,BotSG,BotSG6,377,43,5,BotSG.NextSquadMember;FORMATION_4_Y_Tight.Occupant;HummveeInteriorSeat.Controller;HummveeInteriorSeat.Owner;TeamPlayerReplicationInfo.Owner
+C_M02A_Drillsite.sgs,M02A,P90MeleeAmmo,P90MeleeAmmo14,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M02A_Drillsite.sgs,M02A,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo22,149,14,4,ScriptedController.PlayerReplicationInfo;SquadAISG.LeaderPRI;StargatePlayer.PlayerReplicationInfo
+C_M02A_Drillsite.sgs,M02A,SVehicleTrigger,SVehicleTrigger15,142,15,0,
+C_M02A_Drillsite.sgs,M02A,SVehicleTrigger,SVehicleTrigger14,142,15,0,
+C_M02A_Drillsite.sgs,M02A,UnrealTeamInfo,UnrealTeamInfo5,55,6,5,GameReplicationInfo.Teams;SGLevelGamePlay.Rosters;StoryModeGame.Teams;TeamAI.EnemyTeam;TeamAI.Team
+C_M02A_Drillsite.sgs,M02A,P90Prototype,P90Prototype13,156,18,3,AttachmentP90Weap.MyWeapon;Carter.Inventory;Carter.Weapon
+C_M02A_Drillsite.sgs,M02A,SVehicleTrigger,SVehicleTrigger13,142,15,0,
+C_M02A_Drillsite.sgs,M02A,P90MeleeAmmo,P90MeleeAmmo15,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M02A_Drillsite.sgs,M02A,SVehicleTrigger,SVehicleTrigger8,142,15,0,
+C_M02A_Drillsite.sgs,M02A,SVehicleTrigger,SVehicleTrigger12,142,15,0,
+C_M02A_Drillsite.sgs,M02A,P90MeleeAmmo,P90MeleeAmmo16,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M02A_Drillsite.sgs,M02A,GatlingGun,GatlingGun1,104,12,2,GatlingGunAttachment.MyWeapon;HummveeMachineGun.Weapon
+C_M02A_Drillsite.sgs,M02A,PistolMeleeAmmo,PistolMeleeAmmo1,83,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M02A_Drillsite.sgs,M02A,P90Ammo,P90Ammo13,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M02A_Drillsite.sgs,M02A,GatlingGunAttachment,GatlingGunAttachment1,107,12,2,APCM60GunMuzzleFlash.Base;GatlingGun.ThirdPersonActor
+C_M02A_Drillsite.sgs,M02A,StaffWeaponAmmo,StaffWeaponAmmo11,82,9,3,STAFFWEAPON.AmmoType;STAFFWEAPON.Clip;STAFFWEAPON.Inventory
+C_M02A_Drillsite.sgs,M02A,FragGrenade,FragGrenade12,102,14,1,StaffWeaponMeleeAmmo.Inventory
+C_M02A_Drillsite.sgs,M02A,FragGrenadeAmmo,FragGrenadeAmmo11,83,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02A_Drillsite.sgs,M02A,PistolAmmo,PistolAmmo0,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M02A_Drillsite.sgs,M02A,PistolMeleeAmmo,PistolMeleeAmmo0,83,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M02A_Drillsite.sgs,M02A,PistolAmmo,PistolAmmo1,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M02A_Drillsite.sgs,M02A,P90MeleeAmmo,P90MeleeAmmo17,83,9,3,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;FragGrenadeAmmo.Inventory
+C_M02A_Drillsite.sgs,M02A,FragGrenadeAmmo,FragGrenadeAmmo10,83,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02A_Drillsite.sgs,M02A,FragGrenadeAmmo,FragGrenadeAmmo9,83,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02A_Drillsite.sgs,M02A,P90Ammo,P90Ammo11,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M02A_Drillsite.sgs,M02A,P90Ammo,P90Ammo12,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M02A_Drillsite.sgs,M02A,PistolPrototype,PistolPrototype0,100,14,1,P90MeleeAmmo.Inventory
+C_M02A_Drillsite.sgs,M02A,PistolPrototype,PistolPrototype2,100,14,1,P90MeleeAmmo.Inventory
+C_M02A_Drillsite.sgs,M02A,SniperRifleAmmo,SniperRifleAmmo4,85,9,3,SNIPERRIFLE.AmmoType;SNIPERRIFLE.Clip;SNIPERRIFLE.Inventory
+C_M02A_Drillsite.sgs,M02A,PistolPrototype,PistolPrototype1,100,14,1,P90MeleeAmmo.Inventory
+C_M02A_Drillsite.sgs,M02A,PistolAmmo,PistolAmmo2,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M02A_Drillsite.sgs,M02A,StaffWeaponMeleeAmmo,StaffWeaponMeleeAmmo11,82,9,3,STAFFWEAPON.MeleeAmmoType;STAFFWEAPON.MeleeClip;StaffWeaponAmmo.Inventory
+C_M02A_Drillsite.sgs,M02A,PistolMeleeAmmo,PistolMeleeAmmo2,82,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M02A_Drillsite.sgs,M02A,APCM60GunAmmo,APCM60GunAmmo1,81,8,3,GatlingGun.AmmoType;GatlingGun.Clip;HummveeMachineGun.Inventory
+C_M02A_Drillsite.sgs,M02A,FragGrenadeAmmo,FragGrenadeAmmo12,82,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02A_Drillsite.sgs,M02A,FragGrenade,FragGrenade11,102,14,1,PistolMeleeAmmo.Inventory
+C_M02A_Drillsite.sgs,M02A,InventoryAttachment,InventoryAttachment10,82,9,1,HealthRegenerator.ThirdPersonActor
+C_M02A_Drillsite.sgs,M02A,ShieldBeltAttach,ShieldBeltAttach10,82,9,1,ShieldBelt.ThirdPersonActor
+C_M02A_Drillsite.sgs,M02A,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo23,163,17,1,BotSG.PlayerReplicationInfo
+C_M02A_Drillsite.sgs,M02A,AttachmentP90Weap,AttachmentP90Weap12,115,12,1,P90Prototype.ThirdPersonActor
+C_M02A_Drillsite.sgs,M02A,APCM60GunMuzzleFlash,APCM60GunMuzzleFlash1,97,10,0,
+C_M02A_Drillsite.sgs,M02A,ShieldBeltAttach,ShieldBeltAttach12,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M02A_Drillsite.sgs,M02A,SVehicleTrigger,SVehicleTrigger11,142,15,0,
+C_M02A_Drillsite.sgs,M02A,InventoryAttachment,InventoryAttachment11,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M02A_Drillsite.sgs,M02A,FlipVehicleTrigger,FlipVehicleTrigger1,126,13,0,
+C_M02A_Drillsite.sgs,M02A,ShieldBeltAttach,ShieldBeltAttach16,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M02A_Drillsite.sgs,M02A,ShieldBeltAttach,ShieldBeltAttach14,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M02A_Drillsite.sgs,M02A,AttachmentP90Weap,AttachmentP90Weap10,115,12,1,P90Prototype.ThirdPersonActor
+C_M02A_Drillsite.sgs,M02A,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo25,166,17,1,BotSG.PlayerReplicationInfo
+C_M02A_Drillsite.sgs,M02A,FragGrenade,FragGrenade10,102,14,1,PistolMeleeAmmo.Inventory
+C_M02A_Drillsite.sgs,M02A,TriggeredCondition,TriggeredCondition18,73,6,0,
+C_M02A_Drillsite.sgs,M02A,FragGrenade,FragGrenade9,102,14,1,PistolMeleeAmmo.Inventory
+C_M02A_Drillsite.sgs,M02A,TriggeredCondition,TriggeredCondition17,73,6,0,
+C_M02A_Drillsite.sgs,M02A,SNIPERRIFLE,SNIPERRIFLE4,96,12,1,FragGrenadeAmmo.Inventory
+C_M02A_Drillsite.sgs,M02A,TriggeredCondition,TriggeredCondition15,73,6,0,
+C_M02A_Drillsite.sgs,M02A,TriggeredCondition,TriggeredCondition14,88,7,0,
+C_M02A_Drillsite.sgs,M02A,TriggeredCondition,TriggeredCondition13,88,7,0,
+C_M02A_Drillsite.sgs,M02A,TriggeredCondition,TriggeredCondition12,88,7,0,
+C_M02A_Drillsite.sgs,M02A,AttachmentP90Weap,AttachmentP90Weap11,115,12,1,P90Prototype.ThirdPersonActor
+C_M02A_Drillsite.sgs,M02A,ShieldBeltAttach,ShieldBeltAttach17,82,9,1,ShieldBelt.ThirdPersonActor
+C_M02A_Drillsite.sgs,M02A,StaffWeaponAttachment,StaffWeaponAttachment11,117,12,1,STAFFWEAPON.ThirdPersonActor
+C_M02A_Drillsite.sgs,M02A,GameReplicationInfo,GameReplicationInfo3,90,12,1,StargatePlayer.GameReplicationInfo
+C_M02A_Drillsite.sgs,M02A,InventoryAttachment,InventoryAttachment13,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M02A_Drillsite.sgs,M02A,InventoryAttachment,InventoryAttachment12,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M02A_Drillsite.sgs,M02A,ShieldBelt,ShieldBelt11,83,9,1,Tealc.Shield
+C_M02A_Drillsite.sgs,M02A,Binoculars,Binoculars1,83,9,1,SniperRifleAmmo.Inventory
+C_M02A_Drillsite.sgs,M02A,SG1HealthRegenerator,SG1HealthRegenerator3,83,9,1,Oneill.HealthRegen
+C_M02A_Drillsite.sgs,M02A,SG1ShieldBelt,SG1ShieldBelt3,83,9,1,Oneill.Shield
+C_M02A_Drillsite.sgs,M02A,SG1ShieldBelt,SG1ShieldBelt4,83,9,1,Jackson.Shield
+C_M02A_Drillsite.sgs,M02A,Binoculars,Binoculars3,83,9,1,FragGrenadeAmmo.Inventory
+C_M02A_Drillsite.sgs,M02A,FORMATION_4_Y,FORMATION_4_Y11,53,6,1,SquadAISG.SGFormation
+C_M02A_Drillsite.sgs,M02A,HealthRegenerator,HealthRegenerator7,84,9,1,Tealc.HealthRegen
+C_M02A_Drillsite.sgs,M02A,SceneReplicationInfo,SceneReplicationInfo4,78,7,0,
+C_M02A_Drillsite.sgs,M02A,TeamAI,TeamAI5,62,8,1,UnrealTeamInfo.AI
+C_M02A_Drillsite.sgs,M02A,FORMATION_4_Y_Tight,FORMATION_4_Y_Tight1,98,11,1,SquadAISG.SGFormationStealth
+C_M02A_Drillsite.sgs,M02A,SG1HealthRegenerator,SG1HealthRegenerator5,83,9,1,Carter.HealthRegen
+C_M02A_Drillsite.sgs,M02A,TeamAI,TeamAI4,67,9,1,UnrealTeamInfo.AI
+C_M02A_Drillsite.sgs,M02A,SG1ShieldBelt,SG1ShieldBelt5,83,9,1,Carter.Shield
+C_M02A_Drillsite.sgs,M02A,SGTeamAI,SGTeamAI2,71,10,1,SGTeamRoster.AI
+C_M02A_Drillsite.sgs,M02A,Binoculars,Binoculars2,83,9,1,FragGrenadeAmmo.Inventory
+C_M02A_Drillsite.sgs,M02A,TriggeredCondition,TriggeredCondition11,88,7,0,
+C_M02A_Drillsite.sgs,M02A,TriggeredCondition,TriggeredCondition10,88,7,0,
+C_M02A_Drillsite.sgs,M02A,SGLevelGamePlay,SGLevelGamePlay1,57,7,1,StoryModeGame.LevelRules
+C_M02A_Drillsite.sgs,M02A,Binoculars,Binoculars4,83,9,1,P90MeleeAmmo.Inventory
+C_M02A_Drillsite.sgs,M02A,SG1HealthRegenerator,SG1HealthRegenerator4,83,9,1,Jackson.HealthRegen
+C_M02A_Drillsite.sgs,M02A,StoryModeGame,StoryModeGame2,101,14,0,
+C_M02A_Drillsite.sgs,M02A,SoundTrigger,SoundTrigger2,81,8,0,
+C_M02A_Drillsite.sgs,M02A,ScriptedController,ScriptedController2,161,18,0,
+C_M02A_Drillsite.sgs,M02A,KarmaParamsSkel,KarmaParamsSkel27,25,3,1,Jackson.KParams
+C_M02A_Drillsite.sgs,M02A,KarmaParamsSkel,KarmaParamsSkel26,25,3,1,Oneill.KParams
+C_M02A_Drillsite.sgs,M02A,ShieldBelt,ShieldBelt7,82,9,0,
+C_M02A_Drillsite.sgs,M02A,KarmaParamsSkel,KarmaParamsSkel25,25,3,1,Tealc.KParams
+C_M02A_Drillsite.sgs,M02A,StargateTextTrigger,StargateTextTrigger1,76,7,0,
+C_M02A_Drillsite.sgs,M02A,ScriptedController,ScriptedController3,141,16,0,
+C_M02A_Drillsite.sgs,M02A,TriggeredCondition,TriggeredCondition16,73,6,0,
+C_M02A_Drillsite.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision653,0,0,1,Mover.KParams
+C_M02A_Drillsite.sgs,M02A,SGUseTrigger,SGUseTrigger3,118,14,0,
+C_M02A_Drillsite.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision881,0,0,1,Mover.KParams
+C_M02A_Drillsite.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision880,0,0,1,Mover.KParams
+C_M02A_Drillsite.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision879,0,0,1,Mover.KParams
+C_M02A_Drillsite.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision878,0,0,1,Mover.KParams
+C_M02A_Drillsite.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision848,0,0,1,Mover.KParams
+C_M02A_Drillsite.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision810,0,0,1,Mover.KParams
+C_M02A_Drillsite.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision809,0,0,1,Mover.KParams
+C_M02A_Drillsite.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision806,0,0,1,Mover.KParams
+C_M02A_Drillsite.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision773,0,0,1,Mover.KParams
+C_M02A_Drillsite.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision655,0,0,1,Mover.KParams
+C_M02A_Drillsite.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision654,0,0,1,Mover.KParams
+C_M02A_Drillsite.sgs,M02A,KarmaParamsSkel,KarmaParamsSkel28,25,3,1,Carter.KParams
+C_M02A_Firstsymbol.sgs,M02A,Tealc,Tealc2,323,36,35,Binoculars.Instigator;Binoculars.Owner;FragGrenade.Instigator;FragGrenade.Owner;FragGrenadeAmmo.Instigator;FragGrenadeAmmo.Owner
+C_M02A_Firstsymbol.sgs,M02A,Oneill,Oneill5,311,37,37,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;Binoculars.Instigator;Binoculars.Owner;BotSG.Pawn
+C_M02A_Firstsymbol.sgs,M02A,Jackson,Jackson2,298,36,33,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;Binoculars.Instigator;Binoculars.Owner;BotSG.Pawn
+C_M02A_Firstsymbol.sgs,M02A,Carter,Carter2,332,38,34,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;Binoculars.Instigator;Binoculars.Owner;BotSG.Pawn
+C_M02A_Firstsymbol.sgs,M02A,HummveeMachineGun,HummveeMachineGun1,166,19,10,APCM60GunAmmo.Instigator;APCM60GunAmmo.Owner;APCM60GunMuzzleFlash.Owner;GatlingGun.Owner;GatlingGunAttachment.Owner;HummveeMachineGun.Instigator
+C_M02A_Firstsymbol.sgs,M02A,SquadAISG,SquadAISG11,160,17,10,BotSG.LastPathSearchDest;BotSG.Squad;FORMATION_4_Y.Owner;SGTeamAI.Squads;StargatePlayer.Squad;TeamPlayerReplicationInfo.Squad
+C_M02A_Firstsymbol.sgs,M02A,HummveeInteriorSeat,HummveeInteriorSeat3,159,17,5,HummveeInteriorSeat.Instigator;SVehicleTrigger.Instigator;SVehicleTrigger.Owner
+C_M02A_Firstsymbol.sgs,M02A,HummveeInteriorSeat,HummveeInteriorSeat2,159,17,5,HummveeInteriorSeat.Instigator;SVehicleTrigger.Instigator;SVehicleTrigger.Owner
+C_M02A_Firstsymbol.sgs,M02A,StargatePlayer,StargatePlayer2,215,23,5,SceneReplicationInfo.Owner;SquadAISG.SquadLeader;Tealc.Controller;Tealc.Owner;TeamPlayerReplicationInfo.Owner
+C_M02A_Firstsymbol.sgs,M02A,BotSG,BotSG7,291,35,5,BotSG.NextSquadMember;FORMATION_4_Y.Occupant;Jackson.Controller;Jackson.Owner;TeamPlayerReplicationInfo.Owner
+C_M02A_Firstsymbol.sgs,M02A,BotSG,BotSG8,300,37,5,Carter.Controller;Carter.Owner;FORMATION_4_Y.Occupant;SquadAISG.SquadMembers;TeamPlayerReplicationInfo.Owner
+C_M02A_Firstsymbol.sgs,M02A,BotSG,BotSG6,294,35,5,BotSG.NextSquadMember;FORMATION_4_Y.Occupant;Oneill.Controller;Oneill.Owner;TeamPlayerReplicationInfo.Owner
+C_M02A_Firstsymbol.sgs,M02A,STAFFWEAPON,STAFFWEAPON11,138,17,3,StaffWeaponAttachment.MyWeapon;Tealc.Inventory;Tealc.Weapon
+C_M02A_Firstsymbol.sgs,M02A,UnrealTeamInfo,UnrealTeamInfo4,55,6,6,GameReplicationInfo.Teams;SGLevelGamePlay.Rosters;SGTeamAI.EnemyTeam;StoryModeGame.Teams;TeamAI.EnemyTeam;TeamAI.Team
+C_M02A_Firstsymbol.sgs,M02A,P90Prototype,P90Prototype11,154,17,3,AttachmentP90Weap.MyWeapon;Oneill.Inventory;Oneill.Weapon
+C_M02A_Firstsymbol.sgs,M02A,UnrealTeamInfo,UnrealTeamInfo5,55,6,5,GameReplicationInfo.Teams;SGLevelGamePlay.Rosters;StoryModeGame.Teams;TeamAI.EnemyTeam;TeamAI.Team
+C_M02A_Firstsymbol.sgs,M02A,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo22,135,12,4,ScriptedController.PlayerReplicationInfo;SquadAISG.LeaderPRI;StargatePlayer.PlayerReplicationInfo;Tealc.PlayerReplicationInfo
+C_M02A_Firstsymbol.sgs,M02A,P90MeleeAmmo,P90MeleeAmmo14,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M02A_Firstsymbol.sgs,M02A,P90MeleeAmmo,P90MeleeAmmo16,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M02A_Firstsymbol.sgs,M02A,P90Prototype,P90Prototype13,152,17,3,AttachmentP90Weap.MyWeapon;Carter.Inventory;Carter.Weapon
+C_M02A_Firstsymbol.sgs,M02A,P90Prototype,P90Prototype12,152,17,3,AttachmentP90Weap.MyWeapon;Jackson.Inventory;Jackson.Weapon
+C_M02A_Firstsymbol.sgs,M02A,P90MeleeAmmo,P90MeleeAmmo15,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M02A_Firstsymbol.sgs,M02A,SVehicleTrigger,SVehicleTrigger9,143,15,0,
+C_M02A_Firstsymbol.sgs,M02A,SVehicleTrigger,SVehicleTrigger10,143,15,0,
+C_M02A_Firstsymbol.sgs,M02A,GatlingGun,GatlingGun1,106,12,2,GatlingGunAttachment.MyWeapon;HummveeMachineGun.Weapon
+C_M02A_Firstsymbol.sgs,M02A,FragGrenadeAmmo,FragGrenadeAmmo11,83,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02A_Firstsymbol.sgs,M02A,FragGrenadeAmmo,FragGrenadeAmmo9,83,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02A_Firstsymbol.sgs,M02A,StaffWeaponAmmo,StaffWeaponAmmo11,82,9,3,STAFFWEAPON.AmmoType;STAFFWEAPON.Clip;STAFFWEAPON.Inventory
+C_M02A_Firstsymbol.sgs,M02A,PistolMeleeAmmo,PistolMeleeAmmo0,83,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M02A_Firstsymbol.sgs,M02A,PistolAmmo,PistolAmmo0,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M02A_Firstsymbol.sgs,M02A,StaffWeaponMeleeAmmo,StaffWeaponMeleeAmmo11,82,9,3,STAFFWEAPON.MeleeAmmoType;STAFFWEAPON.MeleeClip;StaffWeaponAmmo.Inventory
+C_M02A_Firstsymbol.sgs,M02A,P90Ammo,P90Ammo12,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M02A_Firstsymbol.sgs,M02A,APCM60GunAmmo,APCM60GunAmmo1,81,8,3,GatlingGun.AmmoType;GatlingGun.Clip;HummveeMachineGun.Inventory
+C_M02A_Firstsymbol.sgs,M02A,P90Ammo,P90Ammo13,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M02A_Firstsymbol.sgs,M02A,PistolPrototype,PistolPrototype1,100,14,1,P90MeleeAmmo.Inventory
+C_M02A_Firstsymbol.sgs,M02A,PistolPrototype,PistolPrototype0,100,14,1,P90MeleeAmmo.Inventory
+C_M02A_Firstsymbol.sgs,M02A,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo24,152,15,2,BotSG.PlayerReplicationInfo;Jackson.PlayerReplicationInfo
+C_M02A_Firstsymbol.sgs,M02A,SniperRifleAmmo,SniperRifleAmmo4,85,9,3,SNIPERRIFLE.AmmoType;SNIPERRIFLE.Clip;SNIPERRIFLE.Inventory
+C_M02A_Firstsymbol.sgs,M02A,P90Ammo,P90Ammo11,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M02A_Firstsymbol.sgs,M02A,PistolAmmo,PistolAmmo1,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M02A_Firstsymbol.sgs,M02A,PistolMeleeAmmo,PistolMeleeAmmo1,83,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M02A_Firstsymbol.sgs,M02A,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo25,152,15,2,BotSG.PlayerReplicationInfo;Carter.PlayerReplicationInfo
+C_M02A_Firstsymbol.sgs,M02A,PistolPrototype,PistolPrototype2,100,14,1,P90MeleeAmmo.Inventory
+C_M02A_Firstsymbol.sgs,M02A,FragGrenadeAmmo,FragGrenadeAmmo10,83,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02A_Firstsymbol.sgs,M02A,PistolAmmo,PistolAmmo2,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M02A_Firstsymbol.sgs,M02A,P90MeleeAmmo,P90MeleeAmmo17,83,9,3,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;FragGrenadeAmmo.Inventory
+C_M02A_Firstsymbol.sgs,M02A,FragGrenadeAmmo,FragGrenadeAmmo12,82,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02A_Firstsymbol.sgs,M02A,GatlingGunAttachment,GatlingGunAttachment1,107,12,2,APCM60GunMuzzleFlash.Base;GatlingGun.ThirdPersonActor
+C_M02A_Firstsymbol.sgs,M02A,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo23,149,15,2,BotSG.PlayerReplicationInfo;Oneill.PlayerReplicationInfo
+C_M02A_Firstsymbol.sgs,M02A,PistolMeleeAmmo,PistolMeleeAmmo2,82,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M02A_Firstsymbol.sgs,M02A,FragGrenade,FragGrenade12,102,14,1,StaffWeaponMeleeAmmo.Inventory
+C_M02A_Firstsymbol.sgs,M02A,FragGrenade,FragGrenade11,102,14,1,PistolMeleeAmmo.Inventory
+C_M02A_Firstsymbol.sgs,M02A,ShieldBeltAttach,ShieldBeltAttach10,82,9,1,ShieldBelt.ThirdPersonActor
+C_M02A_Firstsymbol.sgs,M02A,ShieldBeltAttach,ShieldBeltAttach12,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M02A_Firstsymbol.sgs,M02A,InventoryAttachment,InventoryAttachment13,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M02A_Firstsymbol.sgs,M02A,InventoryAttachment,InventoryAttachment11,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M02A_Firstsymbol.sgs,M02A,AttachmentP90Weap,AttachmentP90Weap10,115,12,1,P90Prototype.ThirdPersonActor
+C_M02A_Firstsymbol.sgs,M02A,AttachmentP90Weap,AttachmentP90Weap12,115,12,1,P90Prototype.ThirdPersonActor
+C_M02A_Firstsymbol.sgs,M02A,SVehicleTrigger,SVehicleTrigger15,143,15,0,
+C_M02A_Firstsymbol.sgs,M02A,SVehicleTrigger,SVehicleTrigger14,143,15,0,
+C_M02A_Firstsymbol.sgs,M02A,FragGrenade,FragGrenade9,102,14,1,PistolMeleeAmmo.Inventory
+C_M02A_Firstsymbol.sgs,M02A,SVehicleTrigger,SVehicleTrigger13,143,15,0,
+C_M02A_Firstsymbol.sgs,M02A,SNIPERRIFLE,SNIPERRIFLE4,96,12,1,FragGrenadeAmmo.Inventory
+C_M02A_Firstsymbol.sgs,M02A,SVehicleTrigger,SVehicleTrigger12,143,15,0,
+C_M02A_Firstsymbol.sgs,M02A,APCM60GunMuzzleFlash,APCM60GunMuzzleFlash1,97,10,0,
+C_M02A_Firstsymbol.sgs,M02A,SVehicleTrigger,SVehicleTrigger11,143,15,0,
+C_M02A_Firstsymbol.sgs,M02A,FlipVehicleTrigger,FlipVehicleTrigger1,124,13,0,
+C_M02A_Firstsymbol.sgs,M02A,ShieldBeltAttach,ShieldBeltAttach16,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M02A_Firstsymbol.sgs,M02A,SVehicleTrigger,SVehicleTrigger8,143,15,0,
+C_M02A_Firstsymbol.sgs,M02A,ShieldBeltAttach,ShieldBeltAttach14,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M02A_Firstsymbol.sgs,M02A,TriggeredCondition,TriggeredCondition18,73,6,0,
+C_M02A_Firstsymbol.sgs,M02A,InventoryAttachment,InventoryAttachment12,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M02A_Firstsymbol.sgs,M02A,TriggeredCondition,TriggeredCondition17,73,6,0,
+C_M02A_Firstsymbol.sgs,M02A,TriggeredCondition,TriggeredCondition15,73,6,0,
+C_M02A_Firstsymbol.sgs,M02A,TriggeredCondition,TriggeredCondition14,88,7,0,
+C_M02A_Firstsymbol.sgs,M02A,AttachmentP90Weap,AttachmentP90Weap11,115,12,1,P90Prototype.ThirdPersonActor
+C_M02A_Firstsymbol.sgs,M02A,ShieldBeltAttach,ShieldBeltAttach17,82,9,1,ShieldBelt.ThirdPersonActor
+C_M02A_Firstsymbol.sgs,M02A,TriggeredCondition,TriggeredCondition13,88,7,0,
+C_M02A_Firstsymbol.sgs,M02A,TriggeredCondition,TriggeredCondition12,88,7,0,
+C_M02A_Firstsymbol.sgs,M02A,GameReplicationInfo,GameReplicationInfo3,91,12,1,StargatePlayer.GameReplicationInfo
+C_M02A_Firstsymbol.sgs,M02A,FragGrenade,FragGrenade10,102,14,1,PistolMeleeAmmo.Inventory
+C_M02A_Firstsymbol.sgs,M02A,InventoryAttachment,InventoryAttachment10,82,9,1,HealthRegenerator.ThirdPersonActor
+C_M02A_Firstsymbol.sgs,M02A,StaffWeaponAttachment,StaffWeaponAttachment11,115,12,1,STAFFWEAPON.ThirdPersonActor
+C_M02A_Firstsymbol.sgs,M02A,Binoculars,Binoculars4,83,9,1,P90MeleeAmmo.Inventory
+C_M02A_Firstsymbol.sgs,M02A,ShieldBelt,ShieldBelt11,83,9,1,Tealc.Shield
+C_M02A_Firstsymbol.sgs,M02A,SG1HealthRegenerator,SG1HealthRegenerator4,83,9,1,Jackson.HealthRegen
+C_M02A_Firstsymbol.sgs,M02A,SG1ShieldBelt,SG1ShieldBelt4,83,9,1,Jackson.Shield
+C_M02A_Firstsymbol.sgs,M02A,Binoculars,Binoculars3,83,9,1,FragGrenadeAmmo.Inventory
+C_M02A_Firstsymbol.sgs,M02A,Binoculars,Binoculars1,83,9,1,SniperRifleAmmo.Inventory
+C_M02A_Firstsymbol.sgs,M02A,SG1ShieldBelt,SG1ShieldBelt3,82,9,1,Oneill.Shield
+C_M02A_Firstsymbol.sgs,M02A,FORMATION_4_Y,FORMATION_4_Y11,68,9,1,SquadAISG.SGFormation
+C_M02A_Firstsymbol.sgs,M02A,HealthRegenerator,HealthRegenerator7,83,9,1,Tealc.HealthRegen
+C_M02A_Firstsymbol.sgs,M02A,SceneReplicationInfo,SceneReplicationInfo4,78,7,0,
+C_M02A_Firstsymbol.sgs,M02A,SG1HealthRegenerator,SG1HealthRegenerator5,82,9,1,Carter.HealthRegen
+C_M02A_Firstsymbol.sgs,M02A,TeamAI,TeamAI5,62,8,1,UnrealTeamInfo.AI
+C_M02A_Firstsymbol.sgs,M02A,SG1ShieldBelt,SG1ShieldBelt5,83,9,1,Carter.Shield
+C_M02A_Firstsymbol.sgs,M02A,TeamAI,TeamAI4,62,8,1,UnrealTeamInfo.AI
+C_M02A_Firstsymbol.sgs,M02A,SGTeamAI,SGTeamAI2,71,10,1,SGTeamRoster.AI
+C_M02A_Firstsymbol.sgs,M02A,TriggeredCondition,TriggeredCondition11,88,7,0,
+C_M02A_Firstsymbol.sgs,M02A,TriggeredCondition,TriggeredCondition10,88,7,0,
+C_M02A_Firstsymbol.sgs,M02A,Binoculars,Binoculars2,83,9,1,FragGrenadeAmmo.Inventory
+C_M02A_Firstsymbol.sgs,M02A,SGLevelGamePlay,SGLevelGamePlay1,59,7,1,StoryModeGame.LevelRules
+C_M02A_Firstsymbol.sgs,M02A,SG1HealthRegenerator,SG1HealthRegenerator3,82,9,1,Oneill.HealthRegen
+C_M02A_Firstsymbol.sgs,M02A,StoryModeGame,StoryModeGame2,101,14,0,
+C_M02A_Firstsymbol.sgs,M02A,SoundTrigger,SoundTrigger2,51,6,0,
+C_M02A_Firstsymbol.sgs,M02A,ScriptedController,ScriptedController2,161,18,0,
+C_M02A_Firstsymbol.sgs,M02A,KarmaParamsSkel,KarmaParamsSkel27,25,3,1,Jackson.KParams
+C_M02A_Firstsymbol.sgs,M02A,KarmaParamsSkel,KarmaParamsSkel26,25,3,1,Oneill.KParams
+C_M02A_Firstsymbol.sgs,M02A,ShieldBelt,ShieldBelt7,82,9,0,
+C_M02A_Firstsymbol.sgs,M02A,KarmaParamsSkel,KarmaParamsSkel25,25,3,1,Tealc.KParams
+C_M02A_Firstsymbol.sgs,M02A,StargateTextTrigger,StargateTextTrigger1,76,7,0,
+C_M02A_Firstsymbol.sgs,M02A,TriggeredCondition,TriggeredCondition16,73,6,0,
+C_M02A_Firstsymbol.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision653,0,0,1,Mover.KParams
+C_M02A_Firstsymbol.sgs,M02A,SGUseTrigger,SGUseTrigger3,118,14,0,
+C_M02A_Firstsymbol.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision881,0,0,1,Mover.KParams
+C_M02A_Firstsymbol.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision880,0,0,1,Mover.KParams
+C_M02A_Firstsymbol.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision879,0,0,1,Mover.KParams
+C_M02A_Firstsymbol.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision878,0,0,1,Mover.KParams
+C_M02A_Firstsymbol.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision848,0,0,1,Mover.KParams
+C_M02A_Firstsymbol.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision810,0,0,1,Mover.KParams
+C_M02A_Firstsymbol.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision809,0,0,1,Mover.KParams
+C_M02A_Firstsymbol.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision806,0,0,1,Mover.KParams
+C_M02A_Firstsymbol.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision773,0,0,1,Mover.KParams
+C_M02A_Firstsymbol.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision655,0,0,1,Mover.KParams
+C_M02A_Firstsymbol.sgs,M02A,KarmaParamsCollision,KarmaParamsCollision654,0,0,1,Mover.KParams
+C_M02A_Firstsymbol.sgs,M02A,KarmaParamsSkel,KarmaParamsSkel28,25,3,1,Carter.KParams
+C_M02B_Secondpositioningdevice.sgs,M02B,Oneill,Oneill5,293,38,36,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;Binoculars.Instigator;Binoculars.Owner;FragGrenade.Instigator
+C_M02B_Secondpositioningdevice.sgs,M02B,Jackson,Jackson2,298,39,31,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;Binoculars.Instigator;Binoculars.Owner;FragGrenade.Instigator
+C_M02B_Secondpositioningdevice.sgs,M02B,Carter,Carter2,302,39,31,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;Binoculars.Instigator;Binoculars.Owner;Carter.Instigator
+C_M02B_Secondpositioningdevice.sgs,M02B,Tealc,Tealc2,294,37,33,Binoculars.Instigator;Binoculars.Owner;FragGrenade.Instigator;FragGrenade.Owner;FragGrenadeAmmo.Instigator;FragGrenadeAmmo.Owner
+C_M02B_Secondpositioningdevice.sgs,M02B,HummveeMachineGun,HummveeMachineGun0,178,22,14,APCM60GunAmmo.Instigator;APCM60GunAmmo.Owner;APCM60GunMuzzleFlash.Owner;BotSG.Pawn;GatlingGun.Instigator;GatlingGun.Owner
+C_M02B_Secondpositioningdevice.sgs,M02B,HummveeInteriorSeat,HummveeInteriorSeat1,175,21,9,BotSG.Pawn;HummveeInteriorSeat.Instigator;Jackson.DrivenVehicle;Jackson.Owner;P90Prototype.Instigator;SVehicleTrigger.Instigator
+C_M02B_Secondpositioningdevice.sgs,M02B,HummveeInteriorSeat,HummveeInteriorSeat0,175,21,9,BotSG.Pawn;Carter.DrivenVehicle;Carter.Owner;HummveeInteriorSeat.Instigator;P90Prototype.Instigator;SVehicleTrigger.Instigator
+C_M02B_Secondpositioningdevice.sgs,M02B,SquadAISG,SquadAISG11,161,17,9,BotSG.Squad;FORMATION_4_Y.Owner;SGTeamAI.Squads;StargatePlayer.Squad;TeamPlayerReplicationInfo.Squad
+C_M02B_Secondpositioningdevice.sgs,M02B,StargatePlayer,StargatePlayer2,220,21,5,Hummvee.Controller;Hummvee.Owner;SceneReplicationInfo.Owner;SquadAISG.SquadLeader;TeamPlayerReplicationInfo.Owner
+C_M02B_Secondpositioningdevice.sgs,M02B,SVehicleTrigger,SVehicleTrigger9,143,15,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,BotSG,BotSG7,254,30,5,BotSG.NextSquadMember;FORMATION_4_Y.Occupant;HummveeInteriorSeat.Controller;HummveeInteriorSeat.Owner;TeamPlayerReplicationInfo.Owner
+C_M02B_Secondpositioningdevice.sgs,M02B,STAFFWEAPON,STAFFWEAPON4,137,17,3,StaffWeaponAttachment.MyWeapon;Tealc.Inventory;Tealc.Weapon
+C_M02B_Secondpositioningdevice.sgs,M02B,P90Prototype,P90Prototype12,151,17,4,AttachmentP90Weap.MyWeapon;HummveeInteriorSeat.Weapon;Jackson.Inventory;Jackson.Weapon
+C_M02B_Secondpositioningdevice.sgs,M02B,BotSG,BotSG8,255,30,5,FORMATION_4_Y.Occupant;HummveeInteriorSeat.Controller;HummveeInteriorSeat.Owner;SquadAISG.SquadMembers;TeamPlayerReplicationInfo.Owner
+C_M02B_Secondpositioningdevice.sgs,M02B,SVehicleTrigger,SVehicleTrigger10,143,15,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,UnrealTeamInfo,UnrealTeamInfo4,55,6,6,GameReplicationInfo.Teams;SGLevelGamePlay.Rosters;SGTeamAI.EnemyTeam;StoryModeGame.Teams;TeamAI.EnemyTeam;TeamAI.Team
+C_M02B_Secondpositioningdevice.sgs,M02B,P90Prototype,P90Prototype13,152,17,4,AttachmentP90Weap.MyWeapon;Carter.Inventory;Carter.Weapon;HummveeInteriorSeat.Weapon
+C_M02B_Secondpositioningdevice.sgs,M02B,BotSG,BotSG6,250,29,5,BotSG.NextSquadMember;FORMATION_4_Y.Occupant;HummveeMachineGun.Controller;HummveeMachineGun.Owner;TeamPlayerReplicationInfo.Owner
+C_M02B_Secondpositioningdevice.sgs,M02B,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo17,152,15,5,BotSG.PlayerReplicationInfo;Hummvee.PlayerReplicationInfo;HummveeInteriorSeat.PlayerReplicationInfo;HummveeMachineGun.PlayerReplicationInfo
+C_M02B_Secondpositioningdevice.sgs,M02B,P90MeleeAmmo,P90MeleeAmmo16,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M02B_Secondpositioningdevice.sgs,M02B,UnrealTeamInfo,UnrealTeamInfo5,55,6,5,GameReplicationInfo.Teams;SGLevelGamePlay.Rosters;StoryModeGame.Teams;TeamAI.EnemyTeam;TeamAI.Team
+C_M02B_Secondpositioningdevice.sgs,M02B,P90Prototype,P90Prototype11,152,17,3,AttachmentP90Weap.MyWeapon;Oneill.Inventory;Oneill.Weapon
+C_M02B_Secondpositioningdevice.sgs,M02B,SVehicleTrigger,SVehicleTrigger12,143,15,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,P90MeleeAmmo,P90MeleeAmmo14,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M02B_Secondpositioningdevice.sgs,M02B,SVehicleTrigger,SVehicleTrigger13,143,15,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,SVehicleTrigger,SVehicleTrigger8,143,15,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,SVehicleTrigger,SVehicleTrigger14,143,15,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,SVehicleTrigger,SVehicleTrigger15,143,15,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,P90MeleeAmmo,P90MeleeAmmo15,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M02B_Secondpositioningdevice.sgs,M02B,GatlingGun,GatlingGun0,104,12,2,GatlingGunAttachment.MyWeapon;HummveeMachineGun.Weapon
+C_M02B_Secondpositioningdevice.sgs,M02B,FragGrenadeAmmo,FragGrenadeAmmo11,83,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,PistolMeleeAmmo,PistolMeleeAmmo2,83,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M02B_Secondpositioningdevice.sgs,M02B,GatlingGunAttachment,GatlingGunAttachment0,109,12,2,APCM60GunMuzzleFlash.Base;GatlingGun.ThirdPersonActor
+C_M02B_Secondpositioningdevice.sgs,M02B,StaffWeaponAmmo,StaffWeaponAmmo4,82,9,3,STAFFWEAPON.AmmoType;STAFFWEAPON.Clip;STAFFWEAPON.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,StaffWeaponMeleeAmmo,StaffWeaponMeleeAmmo4,82,9,3,STAFFWEAPON.MeleeAmmoType;STAFFWEAPON.MeleeClip;StaffWeaponAmmo.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,FragGrenade,FragGrenade12,102,14,1,StaffWeaponMeleeAmmo.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,APCM60GunAmmo,APCM60GunAmmo0,79,8,3,GatlingGun.AmmoType;GatlingGun.Clip;HummveeMachineGun.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo15,135,12,2,SquadAISG.LeaderPRI;StargatePlayer.PlayerReplicationInfo
+C_M02B_Secondpositioningdevice.sgs,M02B,PistolAmmo,PistolAmmo2,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,FragGrenadeAmmo,FragGrenadeAmmo12,82,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,P90MeleeAmmo,P90MeleeAmmo17,83,9,3,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;FragGrenadeAmmo.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,PistolPrototype,PistolPrototype2,100,14,1,P90MeleeAmmo.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,P90Ammo,P90Ammo13,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,FragGrenadeAmmo,FragGrenadeAmmo10,83,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,PistolAmmo,PistolAmmo1,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,SniperRifleAmmo,SniperRifleAmmo4,85,9,3,SNIPERRIFLE.AmmoType;SNIPERRIFLE.Clip;SNIPERRIFLE.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,PistolPrototype,PistolPrototype1,100,14,1,P90MeleeAmmo.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,P90Ammo,P90Ammo11,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,PistolMeleeAmmo,PistolMeleeAmmo1,83,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M02B_Secondpositioningdevice.sgs,M02B,P90Ammo,P90Ammo12,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,PistolPrototype,PistolPrototype0,100,14,1,P90MeleeAmmo.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,PistolAmmo,PistolAmmo0,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,PistolMeleeAmmo,PistolMeleeAmmo0,82,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M02B_Secondpositioningdevice.sgs,M02B,FragGrenadeAmmo,FragGrenadeAmmo9,82,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,FragGrenade,FragGrenade9,102,14,1,PistolMeleeAmmo.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,SNIPERRIFLE,SNIPERRIFLE4,94,12,1,FragGrenadeAmmo.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,InventoryAttachment,InventoryAttachment11,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M02B_Secondpositioningdevice.sgs,M02B,AttachmentP90Weap,AttachmentP90Weap11,115,12,1,P90Prototype.ThirdPersonActor
+C_M02B_Secondpositioningdevice.sgs,M02B,GameReplicationInfo,GameReplicationInfo3,91,12,1,StargatePlayer.GameReplicationInfo
+C_M02B_Secondpositioningdevice.sgs,M02B,ShieldBeltAttach,ShieldBeltAttach12,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M02B_Secondpositioningdevice.sgs,M02B,FragGrenade,FragGrenade10,102,14,1,PistolMeleeAmmo.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo18,152,15,1,BotSG.PlayerReplicationInfo
+C_M02B_Secondpositioningdevice.sgs,M02B,ShieldBeltAttach,ShieldBeltAttach14,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M02B_Secondpositioningdevice.sgs,M02B,ShieldBeltAttach,ShieldBeltAttach16,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M02B_Secondpositioningdevice.sgs,M02B,ShieldBeltAttach,ShieldBeltAttach17,82,9,1,ShieldBelt.ThirdPersonActor
+C_M02B_Secondpositioningdevice.sgs,M02B,InventoryAttachment,InventoryAttachment13,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M02B_Secondpositioningdevice.sgs,M02B,AttachmentP90Weap,AttachmentP90Weap12,115,12,1,P90Prototype.ThirdPersonActor
+C_M02B_Secondpositioningdevice.sgs,M02B,FlipVehicleTrigger,FlipVehicleTrigger1,124,13,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo16,149,15,1,BotSG.PlayerReplicationInfo
+C_M02B_Secondpositioningdevice.sgs,M02B,InventoryAttachment,InventoryAttachment10,82,9,1,HealthRegenerator.ThirdPersonActor
+C_M02B_Secondpositioningdevice.sgs,M02B,StaffWeaponAttachment,StaffWeaponAttachment4,115,12,1,STAFFWEAPON.ThirdPersonActor
+C_M02B_Secondpositioningdevice.sgs,M02B,SVehicleTrigger,SVehicleTrigger11,143,15,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,APCM60GunMuzzleFlash,APCM60GunMuzzleFlash0,97,10,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,ShieldBeltAttach,ShieldBeltAttach10,82,9,1,ShieldBelt.ThirdPersonActor
+C_M02B_Secondpositioningdevice.sgs,M02B,InventoryAttachment,InventoryAttachment12,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M02B_Secondpositioningdevice.sgs,M02B,FragGrenade,FragGrenade11,102,14,1,PistolMeleeAmmo.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,AttachmentP90Weap,AttachmentP90Weap10,115,12,1,P90Prototype.ThirdPersonActor
+C_M02B_Secondpositioningdevice.sgs,M02B,Binoculars,Binoculars3,83,9,1,FragGrenadeAmmo.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,HealthRegenerator,HealthRegenerator7,83,9,1,Tealc.HealthRegen
+C_M02B_Secondpositioningdevice.sgs,M02B,FORMATION_4_Y,FORMATION_4_Y11,68,9,1,SquadAISG.SGFormation
+C_M02B_Secondpositioningdevice.sgs,M02B,Binoculars,Binoculars4,83,9,1,P90MeleeAmmo.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,TeamAI,TeamAI5,63,8,1,UnrealTeamInfo.AI
+C_M02B_Secondpositioningdevice.sgs,M02B,TeamAI,TeamAI4,63,8,1,UnrealTeamInfo.AI
+C_M02B_Secondpositioningdevice.sgs,M02B,SGTeamAI,SGTeamAI2,67,9,1,SGTeamRoster.AI
+C_M02B_Secondpositioningdevice.sgs,M02B,ShieldBelt,ShieldBelt11,83,9,1,Tealc.Shield
+C_M02B_Secondpositioningdevice.sgs,M02B,SG1HealthRegenerator,SG1HealthRegenerator5,83,9,1,Carter.HealthRegen
+C_M02B_Secondpositioningdevice.sgs,M02B,SG1HealthRegenerator,SG1HealthRegenerator4,83,9,1,Jackson.HealthRegen
+C_M02B_Secondpositioningdevice.sgs,M02B,SG1ShieldBelt,SG1ShieldBelt5,83,9,1,Carter.Shield
+C_M02B_Secondpositioningdevice.sgs,M02B,TriggeredCondition,TriggeredCondition13,88,7,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,TriggeredCondition,TriggeredCondition12,88,7,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,SG1ShieldBelt,SG1ShieldBelt4,83,9,1,Jackson.Shield
+C_M02B_Secondpositioningdevice.sgs,M02B,TriggeredCondition,TriggeredCondition11,88,7,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,Binoculars,Binoculars2,83,9,1,FragGrenadeAmmo.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,TriggeredCondition,TriggeredCondition10,88,7,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,SG1ShieldBelt,SG1ShieldBelt3,82,9,1,Oneill.Shield
+C_M02B_Secondpositioningdevice.sgs,M02B,StoryModeGame,StoryModeGame2,101,14,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,SG1HealthRegenerator,SG1HealthRegenerator3,82,9,1,Oneill.HealthRegen
+C_M02B_Secondpositioningdevice.sgs,M02B,SGLevelGamePlay,SGLevelGamePlay1,57,7,1,StoryModeGame.LevelRules
+C_M02B_Secondpositioningdevice.sgs,M02B,Binoculars,Binoculars1,83,9,1,SniperRifleAmmo.Inventory
+C_M02B_Secondpositioningdevice.sgs,M02B,SceneReplicationInfo,SceneReplicationInfo4,76,7,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,KarmaParamsSkel,KarmaParamsSkel21,25,3,1,Carter.KParams
+C_M02B_Secondpositioningdevice.sgs,M02B,SoundTrigger,SoundTrigger2,51,6,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,KarmaParamsSkel,KarmaParamsSkel20,25,3,1,Jackson.KParams
+C_M02B_Secondpositioningdevice.sgs,M02B,KarmaParamsSkel,KarmaParamsSkel19,25,3,1,Oneill.KParams
+C_M02B_Secondpositioningdevice.sgs,M02B,ShieldBelt,ShieldBelt7,83,9,0,
+C_M02B_Secondpositioningdevice.sgs,M02B,KarmaParamsSkel,KarmaParamsSkel18,25,3,1,Tealc.KParams
+C_M02B_Secondpositioningdevice.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision1001,0,0,1,Mover.KParams
+C_M02B_Secondpositioningdevice.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision1000,0,0,1,Mover.KParams
+C_M02B_Secondpositioningdevice.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision999,0,0,1,Mover.KParams
+C_M02B_Secondpositioningdevice.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision998,0,0,1,Mover.KParams
+C_M02B_Secondpositioningdevice.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision830,0,0,1,Mover.KParams
+C_M02B_Secondpositioningdevice.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision829,0,0,1,Mover.KParams
+C_M02B_Secondpositioningdevice.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision655,0,0,1,Mover.KParams
+C_M02B_Secondpositioningdevice.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision654,0,0,1,Mover.KParams
+C_M02B_Secondpositioningdevice.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision653,0,0,1,Mover.KParams
+C_M02B_Secondsymbol.sgs,M02B,Tealc,Tealc2,325,36,35,Binoculars.Instigator;Binoculars.Owner;FragGrenade.Instigator;FragGrenade.Owner;FragGrenadeAmmo.Instigator;FragGrenadeAmmo.Owner
+C_M02B_Secondsymbol.sgs,M02B,Carter,Carter2,304,35,33,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;Binoculars.Instigator;Binoculars.Owner;BotSG.Pawn
+C_M02B_Secondsymbol.sgs,M02B,Oneill,Oneill5,314,36,38,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;Binoculars.Instigator;Binoculars.Owner;BotSG.Pawn
+C_M02B_Secondsymbol.sgs,M02B,Jackson,Jackson2,294,34,33,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;Binoculars.Instigator;Binoculars.Owner;BotSG.Pawn
+C_M02B_Secondsymbol.sgs,M02B,HummveeMachineGun,HummveeMachineGun1,171,19,10,APCM60GunAmmo.Instigator;APCM60GunAmmo.Owner;APCM60GunMuzzleFlash.Owner;GatlingGun.Owner;GatlingGunAttachment.Owner;HummveeMachineGun.Instigator
+C_M02B_Secondsymbol.sgs,M02B,SquadAISG,SquadAISG8,161,17,9,BotSG.Squad;FORMATION_4_Y.Owner;SGTeamAI.Squads;StargatePlayer.Squad;TeamPlayerReplicationInfo.Squad
+C_M02B_Secondsymbol.sgs,M02B,HummveeInteriorSeat,HummveeInteriorSeat2,162,17,5,HummveeInteriorSeat.Instigator;SVehicleTrigger.Instigator;SVehicleTrigger.Owner
+C_M02B_Secondsymbol.sgs,M02B,HummveeInteriorSeat,HummveeInteriorSeat3,162,17,5,HummveeInteriorSeat.Instigator;SVehicleTrigger.Instigator;SVehicleTrigger.Owner
+C_M02B_Secondsymbol.sgs,M02B,StargatePlayer,StargatePlayer2,198,21,5,SceneReplicationInfo.Owner;SquadAISG.SquadLeader;Tealc.Controller;Tealc.Owner;TeamPlayerReplicationInfo.Owner
+C_M02B_Secondsymbol.sgs,M02B,UnrealTeamInfo,UnrealTeamInfo4,55,6,6,GameReplicationInfo.Teams;SGLevelGamePlay.Rosters;SGTeamAI.EnemyTeam;StoryModeGame.Teams;TeamAI.EnemyTeam;TeamAI.Team
+C_M02B_Secondsymbol.sgs,M02B,BotSG,BotSG7,287,34,5,BotSG.NextSquadMember;FORMATION_4_Y.Occupant;Jackson.Controller;Jackson.Owner;TeamPlayerReplicationInfo.Owner
+C_M02B_Secondsymbol.sgs,M02B,STAFFWEAPON,STAFFWEAPON24,137,17,3,StaffWeaponAttachment.MyWeapon;Tealc.Inventory;Tealc.Weapon
+C_M02B_Secondsymbol.sgs,M02B,BotSG,BotSG6,287,34,5,BotSG.NextSquadMember;FORMATION_4_Y.Occupant;Oneill.Controller;Oneill.Owner;TeamPlayerReplicationInfo.Owner
+C_M02B_Secondsymbol.sgs,M02B,BotSG,BotSG8,283,33,5,Carter.Controller;Carter.Owner;FORMATION_4_Y.Occupant;SquadAISG.SquadMembers;TeamPlayerReplicationInfo.Owner
+C_M02B_Secondsymbol.sgs,M02B,P90MeleeAmmo,P90MeleeAmmo12,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M02B_Secondsymbol.sgs,M02B,P90Prototype,P90Prototype11,153,17,3,AttachmentP90Weap.MyWeapon;Carter.Inventory;Carter.Weapon
+C_M02B_Secondsymbol.sgs,M02B,P90Prototype,P90Prototype10,154,17,3,AttachmentP90Weap.MyWeapon;Jackson.Inventory;Jackson.Weapon
+C_M02B_Secondsymbol.sgs,M02B,P90MeleeAmmo,P90MeleeAmmo13,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M02B_Secondsymbol.sgs,M02B,P90MeleeAmmo,P90MeleeAmmo14,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M02B_Secondsymbol.sgs,M02B,P90Prototype,P90Prototype9,152,17,3,AttachmentP90Weap.MyWeapon;Oneill.Inventory;Oneill.Weapon
+C_M02B_Secondsymbol.sgs,M02B,SVehicleTrigger,SVehicleTrigger9,143,15,0,
+C_M02B_Secondsymbol.sgs,M02B,UnrealTeamInfo,UnrealTeamInfo5,55,6,5,GameReplicationInfo.Teams;SGLevelGamePlay.Rosters;StoryModeGame.Teams;TeamAI.EnemyTeam;TeamAI.Team
+C_M02B_Secondsymbol.sgs,M02B,SVehicleTrigger,SVehicleTrigger10,143,15,0,
+C_M02B_Secondsymbol.sgs,M02B,GatlingGun,GatlingGun1,106,12,2,GatlingGunAttachment.MyWeapon;HummveeMachineGun.Weapon
+C_M02B_Secondsymbol.sgs,M02B,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo33,135,12,3,SquadAISG.LeaderPRI;StargatePlayer.PlayerReplicationInfo;Tealc.PlayerReplicationInfo
+C_M02B_Secondsymbol.sgs,M02B,StaffWeaponAmmo,StaffWeaponAmmo24,82,9,3,STAFFWEAPON.AmmoType;STAFFWEAPON.Clip;STAFFWEAPON.Inventory
+C_M02B_Secondsymbol.sgs,M02B,SVehicleTrigger,SVehicleTrigger15,143,15,0,
+C_M02B_Secondsymbol.sgs,M02B,FragGrenade,FragGrenade11,102,14,1,StaffWeaponMeleeAmmo.Inventory
+C_M02B_Secondsymbol.sgs,M02B,StaffWeaponMeleeAmmo,StaffWeaponMeleeAmmo24,82,9,3,STAFFWEAPON.MeleeAmmoType;STAFFWEAPON.MeleeClip;StaffWeaponAmmo.Inventory
+C_M02B_Secondsymbol.sgs,M02B,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo36,152,15,2,BotSG.PlayerReplicationInfo;Carter.PlayerReplicationInfo
+C_M02B_Secondsymbol.sgs,M02B,GatlingGunAttachment,GatlingGunAttachment1,107,12,2,APCM60GunMuzzleFlash.Base;GatlingGun.ThirdPersonActor
+C_M02B_Secondsymbol.sgs,M02B,FragGrenadeAmmo,FragGrenadeAmmo10,83,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02B_Secondsymbol.sgs,M02B,SVehicleTrigger,SVehicleTrigger13,143,15,0,
+C_M02B_Secondsymbol.sgs,M02B,PistolMeleeAmmo,PistolMeleeAmmo1,83,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M02B_Secondsymbol.sgs,M02B,PistolMeleeAmmo,PistolMeleeAmmo2,83,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M02B_Secondsymbol.sgs,M02B,PistolAmmo,PistolAmmo2,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M02B_Secondsymbol.sgs,M02B,APCM60GunAmmo,APCM60GunAmmo1,79,8,3,GatlingGun.AmmoType;GatlingGun.Clip;HummveeMachineGun.Inventory
+C_M02B_Secondsymbol.sgs,M02B,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo34,149,15,2,BotSG.PlayerReplicationInfo;Oneill.PlayerReplicationInfo
+C_M02B_Secondsymbol.sgs,M02B,PistolAmmo,PistolAmmo1,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M02B_Secondsymbol.sgs,M02B,PistolPrototype,PistolPrototype1,100,14,1,P90MeleeAmmo.Inventory
+C_M02B_Secondsymbol.sgs,M02B,P90Ammo,P90Ammo11,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M02B_Secondsymbol.sgs,M02B,FragGrenadeAmmo,FragGrenadeAmmo9,83,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02B_Secondsymbol.sgs,M02B,P90Ammo,P90Ammo10,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M02B_Secondsymbol.sgs,M02B,P90MeleeAmmo,P90MeleeAmmo15,83,9,3,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;FragGrenadeAmmo.Inventory
+C_M02B_Secondsymbol.sgs,M02B,SVehicleTrigger,SVehicleTrigger12,143,15,0,
+C_M02B_Secondsymbol.sgs,M02B,SVehicleTrigger,SVehicleTrigger8,143,15,0,
+C_M02B_Secondsymbol.sgs,M02B,P90Ammo,P90Ammo9,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M02B_Secondsymbol.sgs,M02B,FragGrenadeAmmo,FragGrenadeAmmo11,82,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02B_Secondsymbol.sgs,M02B,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo35,152,15,2,BotSG.PlayerReplicationInfo;Jackson.PlayerReplicationInfo
+C_M02B_Secondsymbol.sgs,M02B,PistolPrototype,PistolPrototype2,100,14,1,P90MeleeAmmo.Inventory
+C_M02B_Secondsymbol.sgs,M02B,PistolPrototype,PistolPrototype0,100,14,1,P90MeleeAmmo.Inventory
+C_M02B_Secondsymbol.sgs,M02B,PistolAmmo,PistolAmmo0,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M02B_Secondsymbol.sgs,M02B,PistolMeleeAmmo,PistolMeleeAmmo0,82,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M02B_Secondsymbol.sgs,M02B,SVehicleTrigger,SVehicleTrigger14,143,15,0,
+C_M02B_Secondsymbol.sgs,M02B,FragGrenadeAmmo,FragGrenadeAmmo8,82,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02B_Secondsymbol.sgs,M02B,SniperRifleAmmo,SniperRifleAmmo3,83,9,3,SNIPERRIFLE.AmmoType;SNIPERRIFLE.Clip;SNIPERRIFLE.Inventory
+C_M02B_Secondsymbol.sgs,M02B,SNIPERRIFLE,SNIPERRIFLE3,94,12,1,FragGrenadeAmmo.Inventory
+C_M02B_Secondsymbol.sgs,M02B,GameReplicationInfo,GameReplicationInfo3,91,12,1,StargatePlayer.GameReplicationInfo
+C_M02B_Secondsymbol.sgs,M02B,FragGrenade,FragGrenade8,102,14,1,PistolMeleeAmmo.Inventory
+C_M02B_Secondsymbol.sgs,M02B,AttachmentP90Weap,AttachmentP90Weap8,115,12,1,P90Prototype.ThirdPersonActor
+C_M02B_Secondsymbol.sgs,M02B,InventoryAttachment,InventoryAttachment10,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M02B_Secondsymbol.sgs,M02B,AttachmentP90Weap,AttachmentP90Weap10,115,12,1,P90Prototype.ThirdPersonActor
+C_M02B_Secondsymbol.sgs,M02B,ShieldBeltAttach,ShieldBeltAttach14,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M02B_Secondsymbol.sgs,M02B,FragGrenade,FragGrenade10,102,14,1,PistolMeleeAmmo.Inventory
+C_M02B_Secondsymbol.sgs,M02B,InventoryAttachment,InventoryAttachment11,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M02B_Secondsymbol.sgs,M02B,StaffWeaponAttachment,StaffWeaponAttachment24,115,12,1,STAFFWEAPON.ThirdPersonActor
+C_M02B_Secondsymbol.sgs,M02B,ShieldBeltAttach,ShieldBeltAttach12,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M02B_Secondsymbol.sgs,M02B,FlipVehicleTrigger,FlipVehicleTrigger1,124,13,0,
+C_M02B_Secondsymbol.sgs,M02B,AttachmentP90Weap,AttachmentP90Weap9,115,12,1,P90Prototype.ThirdPersonActor
+C_M02B_Secondsymbol.sgs,M02B,SVehicleTrigger,SVehicleTrigger11,143,15,0,
+C_M02B_Secondsymbol.sgs,M02B,ShieldBeltAttach,ShieldBeltAttach17,82,9,1,ShieldBelt.ThirdPersonActor
+C_M02B_Secondsymbol.sgs,M02B,InventoryAttachment,InventoryAttachment9,82,9,1,HealthRegenerator.ThirdPersonActor
+C_M02B_Secondsymbol.sgs,M02B,FragGrenade,FragGrenade9,102,14,1,PistolMeleeAmmo.Inventory
+C_M02B_Secondsymbol.sgs,M02B,ShieldBeltAttach,ShieldBeltAttach16,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M02B_Secondsymbol.sgs,M02B,APCM60GunMuzzleFlash,APCM60GunMuzzleFlash1,97,10,0,
+C_M02B_Secondsymbol.sgs,M02B,ShieldBeltAttach,ShieldBeltAttach10,82,9,1,ShieldBelt.ThirdPersonActor
+C_M02B_Secondsymbol.sgs,M02B,InventoryAttachment,InventoryAttachment12,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M02B_Secondsymbol.sgs,M02B,Binoculars,Binoculars2,83,9,1,FragGrenadeAmmo.Inventory
+C_M02B_Secondsymbol.sgs,M02B,SG1ShieldBelt,SG1ShieldBelt5,83,9,1,Carter.Shield
+C_M02B_Secondsymbol.sgs,M02B,HealthRegenerator,HealthRegenerator6,83,9,1,Tealc.HealthRegen
+C_M02B_Secondsymbol.sgs,M02B,ShieldBelt,ShieldBelt11,83,9,1,Tealc.Shield
+C_M02B_Secondsymbol.sgs,M02B,Binoculars,Binoculars4,83,9,1,P90MeleeAmmo.Inventory
+C_M02B_Secondsymbol.sgs,M02B,FORMATION_4_Y,FORMATION_4_Y8,68,9,1,SquadAISG.SGFormation
+C_M02B_Secondsymbol.sgs,M02B,SG1ShieldBelt,SG1ShieldBelt3,83,9,1,Oneill.Shield
+C_M02B_Secondsymbol.sgs,M02B,TeamAI,TeamAI5,63,8,1,UnrealTeamInfo.AI
+C_M02B_Secondsymbol.sgs,M02B,SG1HealthRegenerator,SG1HealthRegenerator3,83,9,1,Oneill.HealthRegen
+C_M02B_Secondsymbol.sgs,M02B,TeamAI,TeamAI4,63,8,1,UnrealTeamInfo.AI
+C_M02B_Secondsymbol.sgs,M02B,SGTeamAI,SGTeamAI2,67,9,1,SGTeamRoster.AI
+C_M02B_Secondsymbol.sgs,M02B,TriggeredCondition,TriggeredCondition8,88,7,0,
+C_M02B_Secondsymbol.sgs,M02B,SG1HealthRegenerator,SG1HealthRegenerator5,83,9,1,Carter.HealthRegen
+C_M02B_Secondsymbol.sgs,M02B,Binoculars,Binoculars3,83,9,1,FragGrenadeAmmo.Inventory
+C_M02B_Secondsymbol.sgs,M02B,TriggeredCondition,TriggeredCondition7,88,7,0,
+C_M02B_Secondsymbol.sgs,M02B,SG1HealthRegenerator,SG1HealthRegenerator4,83,9,1,Jackson.HealthRegen
+C_M02B_Secondsymbol.sgs,M02B,TriggeredCondition,TriggeredCondition6,88,7,0,
+C_M02B_Secondsymbol.sgs,M02B,TriggeredCondition,TriggeredCondition5,88,7,0,
+C_M02B_Secondsymbol.sgs,M02B,StoryModeGame,StoryModeGame2,101,14,0,
+C_M02B_Secondsymbol.sgs,M02B,SG1ShieldBelt,SG1ShieldBelt4,83,9,1,Jackson.Shield
+C_M02B_Secondsymbol.sgs,M02B,Binoculars,Binoculars1,83,9,1,SniperRifleAmmo.Inventory
+C_M02B_Secondsymbol.sgs,M02B,SGLevelGamePlay,SGLevelGamePlay1,57,7,1,StoryModeGame.LevelRules
+C_M02B_Secondsymbol.sgs,M02B,SceneReplicationInfo,SceneReplicationInfo4,76,7,0,
+C_M02B_Secondsymbol.sgs,M02B,SoundTrigger,SoundTrigger2,51,6,0,
+C_M02B_Secondsymbol.sgs,M02B,KarmaParamsSkel,KarmaParamsSkel39,25,3,1,Carter.KParams
+C_M02B_Secondsymbol.sgs,M02B,KarmaParamsSkel,KarmaParamsSkel38,25,3,1,Jackson.KParams
+C_M02B_Secondsymbol.sgs,M02B,KarmaParamsSkel,KarmaParamsSkel37,25,3,1,Oneill.KParams
+C_M02B_Secondsymbol.sgs,M02B,ShieldBelt,ShieldBelt7,83,9,0,
+C_M02B_Secondsymbol.sgs,M02B,KarmaParamsSkel,KarmaParamsSkel36,25,3,1,Tealc.KParams
+C_M02B_Secondsymbol.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision528,0,0,1,Mover.KParams
+C_M02B_Secondsymbol.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision876,0,0,1,Mover.KParams
+C_M02B_Secondsymbol.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision875,0,0,1,Mover.KParams
+C_M02B_Secondsymbol.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision874,0,0,1,Mover.KParams
+C_M02B_Secondsymbol.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision873,0,0,1,Mover.KParams
+C_M02B_Secondsymbol.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision705,0,0,1,Mover.KParams
+C_M02B_Secondsymbol.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision704,0,0,1,Mover.KParams
+C_M02B_Secondsymbol.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision530,0,0,1,Mover.KParams
+C_M02B_Secondsymbol.sgs,M02B,KarmaParamsCollision,KarmaParamsCollision529,0,0,1,Mover.KParams
+C_M02C_TeopalPyramid.sgs,M02C,Tealc,Tealc3,327,36,39,Binoculars.Instigator;Binoculars.Owner;FragGrenade.Instigator;FragGrenade.Owner;FragGrenadeAmmo.Instigator;FragGrenadeAmmo.Owner
+C_M02C_TeopalPyramid.sgs,M02C,Oneill,Oneill6,285,34,38,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;Binoculars.Instigator;Binoculars.Owner;BotSG.Pawn
+C_M02C_TeopalPyramid.sgs,M02C,Jackson,Jackson3,316,35,33,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;Binoculars.Instigator;Binoculars.Owner;BotSG.Pawn
+C_M02C_TeopalPyramid.sgs,M02C,Carter,Carter3,322,36,33,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;Binoculars.Instigator;Binoculars.Owner;BotSG.Pawn
+C_M02C_TeopalPyramid.sgs,M02C,UnrealTeamInfo,UnrealTeamInfo6,62,7,15,GameReplicationInfo.Teams;IntelligentSpawner.Team;SGLevelGamePlay.Rosters;SGTeamAI.EnemyTeam;SquadAIBasic.Team;StoryModeGame.Teams
+C_M02C_TeopalPyramid.sgs,M02C,JaffaSerpentL,JaffaSerpentL8,327,38,14,JaffaBotLight.Pawn;JaffaHelmetAttachment.Base;JaffaHelmetAttachment.Instigator;JaffaSerpentL.Instigator;STAFFWEAPON.Instigator;STAFFWEAPON.Owner
+C_M02C_TeopalPyramid.sgs,M02C,JaffaSerpentL,JaffaSerpentL9,327,38,13,JaffaBotLight.Pawn;JaffaHelmetAttachment.Base;JaffaHelmetAttachment.Instigator;JaffaSerpentL.Instigator;STAFFWEAPON.Instigator;STAFFWEAPON.Owner
+C_M02C_TeopalPyramid.sgs,M02C,HummveeMachineGun,HummveeMachineGun2,169,19,10,APCM60GunAmmo.Instigator;APCM60GunAmmo.Owner;APCM60GunMuzzleFlash.Owner;GatlingGun.Owner;GatlingGunAttachment.Owner;HummveeMachineGun.Instigator
+C_M02C_TeopalPyramid.sgs,M02C,SquadAISG,SquadAISG9,169,19,11,BotSG.LastPathSearchDest;BotSG.Squad;FORMATION_4_Y.Owner;FORMATION_4_Y_Tight.Owner;SGTeamAI.Squads;StargatePlayer.Squad
+C_M02C_TeopalPyramid.sgs,M02C,HummveeInteriorSeat,HummveeInteriorSeat5,160,17,5,HummveeInteriorSeat.Instigator;SVehicleTrigger.Instigator;SVehicleTrigger.Owner
+C_M02C_TeopalPyramid.sgs,M02C,HummveeInteriorSeat,HummveeInteriorSeat4,160,17,5,HummveeInteriorSeat.Instigator;SVehicleTrigger.Instigator;SVehicleTrigger.Owner
+C_M02C_TeopalPyramid.sgs,M02C,JaffaBotLight,JaffaBotLight10,274,36,6,JaffaSerpentL.Controller;JaffaSerpentL.Owner;SGFormation.Occupant;SquadAIBasic.SquadLeader;SquadAIBasic.SquadMembers;TeamPlayerReplicationInfo.Owner
+C_M02C_TeopalPyramid.sgs,M02C,StargatePlayer,StargatePlayer3,278,28,5,SceneReplicationInfo.Owner;SquadAISG.SquadLeader;Tealc.Controller;Tealc.Owner;TeamPlayerReplicationInfo.Owner
+C_M02C_TeopalPyramid.sgs,M02C,JaffaBotLight,JaffaBotLight9,274,36,6,JaffaSerpentL.Controller;JaffaSerpentL.Owner;SGFormation.Occupant;SquadAIBasic.SquadLeader;SquadAIBasic.SquadMembers;TeamPlayerReplicationInfo.Owner
+C_M02C_TeopalPyramid.sgs,M02C,TriggeredCondition,TriggeredCondition43,88,7,0,
+C_M02C_TeopalPyramid.sgs,M02C,TriggeredCondition,TriggeredCondition42,88,7,0,
+C_M02C_TeopalPyramid.sgs,M02C,BotSG,BotSG9,362,41,5,BotSG.NextSquadMember;FORMATION_4_Y_Tight.Occupant;Oneill.Controller;Oneill.Owner;TeamPlayerReplicationInfo.Owner
+C_M02C_TeopalPyramid.sgs,M02C,STAFFWEAPON,STAFFWEAPON9,136,17,3,StaffWeaponAttachment.MyWeapon;Tealc.Inventory;Tealc.Weapon
+C_M02C_TeopalPyramid.sgs,M02C,TriggeredCondition,TriggeredCondition37,88,7,0,
+C_M02C_TeopalPyramid.sgs,M02C,TriggeredCondition,TriggeredCondition38,88,7,0,
+C_M02C_TeopalPyramid.sgs,M02C,TriggeredCondition,TriggeredCondition41,88,7,0,
+C_M02C_TeopalPyramid.sgs,M02C,TriggeredCondition,TriggeredCondition39,88,7,0,
+C_M02C_TeopalPyramid.sgs,M02C,TriggeredCondition,TriggeredCondition40,88,7,0,
+C_M02C_TeopalPyramid.sgs,M02C,BotSG,BotSG10,349,40,5,BotSG.NextSquadMember;FORMATION_4_Y_Tight.Occupant;Jackson.Controller;Jackson.Owner;TeamPlayerReplicationInfo.Owner
+C_M02C_TeopalPyramid.sgs,M02C,P90Prototype,P90Prototype13,156,18,3,AttachmentP90Weap.MyWeapon;Jackson.Inventory;Jackson.Weapon
+C_M02C_TeopalPyramid.sgs,M02C,P90MeleeAmmo,P90MeleeAmmo17,83,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M02C_TeopalPyramid.sgs,M02C,SquadAIBasic,SquadAIBasic9,153,20,5,IntelligentSpawner.SpawnMembers;JaffaBotLight.Squad;SGFormation.Owner;SquadAIBasic.NextSquad;TeamPlayerReplicationInfo.Squad
+C_M02C_TeopalPyramid.sgs,M02C,SquadAIBasic,SquadAIBasic10,157,21,5,IntelligentSpawner.SpawnMembers;JaffaBotLight.Squad;SGFormation.Owner;TeamAI.Squads;TeamPlayerReplicationInfo.Squad
+C_M02C_TeopalPyramid.sgs,M02C,BotSG,BotSG11,338,41,5,Carter.Controller;Carter.Owner;FORMATION_4_Y_Tight.Occupant;SquadAISG.SquadMembers;TeamPlayerReplicationInfo.Owner
+C_M02C_TeopalPyramid.sgs,M02C,P90Prototype,P90Prototype14,159,18,3,AttachmentP90Weap.MyWeapon;Carter.Inventory;Carter.Weapon
+C_M02C_TeopalPyramid.sgs,M02C,P90MeleeAmmo,P90MeleeAmmo19,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M02C_TeopalPyramid.sgs,M02C,P90MeleeAmmo,P90MeleeAmmo18,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M02C_TeopalPyramid.sgs,M02C,STAFFWEAPON,STAFFWEAPON14,142,17,3,JaffaSerpentL.Inventory;JaffaSerpentL.Weapon;StaffWeaponAttachment.MyWeapon
+C_M02C_TeopalPyramid.sgs,M02C,UnrealTeamInfo,UnrealTeamInfo7,55,6,5,GameReplicationInfo.Teams;SGLevelGamePlay.Rosters;StoryModeGame.Teams;TeamAI.EnemyTeam;TeamAI.Team
+C_M02C_TeopalPyramid.sgs,M02C,P90Prototype,P90Prototype12,160,18,3,AttachmentP90Weap.MyWeapon;Oneill.Inventory;Oneill.Weapon
+C_M02C_TeopalPyramid.sgs,M02C,STAFFWEAPON,STAFFWEAPON15,142,17,3,JaffaSerpentL.Inventory;JaffaSerpentL.Weapon;StaffWeaponAttachment.MyWeapon
+C_M02C_TeopalPyramid.sgs,M02C,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo29,91,12,3,JaffaBotLight.PlayerReplicationInfo;JaffaSerpentL.PlayerReplicationInfo;SquadAIBasic.LeaderPRI
+C_M02C_TeopalPyramid.sgs,M02C,GatlingGun,GatlingGun2,106,12,2,GatlingGunAttachment.MyWeapon;HummveeMachineGun.Weapon
+C_M02C_TeopalPyramid.sgs,M02C,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo20,149,14,3,SquadAISG.LeaderPRI;StargatePlayer.PlayerReplicationInfo;Tealc.PlayerReplicationInfo
+C_M02C_TeopalPyramid.sgs,M02C,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo30,98,13,3,JaffaBotLight.PlayerReplicationInfo;JaffaSerpentL.PlayerReplicationInfo;SquadAIBasic.LeaderPRI
+C_M02C_TeopalPyramid.sgs,M02C,GatlingGunAttachment,GatlingGunAttachment2,107,12,2,APCM60GunMuzzleFlash.Base;GatlingGun.ThirdPersonActor
+C_M02C_TeopalPyramid.sgs,M02C,FragGrenade,FragGrenade16,102,14,1,StaffWeaponMeleeAmmo.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,APCM60GunAmmo,APCM60GunAmmo2,79,8,3,GatlingGun.AmmoType;GatlingGun.Clip;HummveeMachineGun.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,FragGrenadeAmmo,FragGrenadeAmmo16,82,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,P90MeleeAmmo,P90MeleeAmmo20,83,9,3,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;FragGrenadeAmmo.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,PistolAmmo,PistolAmmo1,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,StaffWeaponMeleeAmmo,StaffWeaponMeleeAmmo9,82,9,3,STAFFWEAPON.MeleeAmmoType;STAFFWEAPON.MeleeClip;StaffWeaponAmmo.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,PistolPrototype,PistolPrototype1,100,14,1,P90MeleeAmmo.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,StaffWeaponAmmo,StaffWeaponAmmo9,82,9,3,STAFFWEAPON.AmmoType;STAFFWEAPON.Clip;STAFFWEAPON.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,TriggeredCondition,TriggeredCondition33,88,7,0,
+C_M02C_TeopalPyramid.sgs,M02C,PistolMeleeAmmo,PistolMeleeAmmo1,83,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M02C_TeopalPyramid.sgs,M02C,FragGrenadeAmmo,FragGrenadeAmmo14,83,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,FragGrenadeAmmo,FragGrenadeAmmo15,83,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo23,152,15,2,BotSG.PlayerReplicationInfo;Carter.PlayerReplicationInfo
+C_M02C_TeopalPyramid.sgs,M02C,P90Ammo,P90Ammo13,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,PistolMeleeAmmo,PistolMeleeAmmo2,83,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M02C_TeopalPyramid.sgs,M02C,PistolAmmo,PistolAmmo2,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo21,149,15,2,BotSG.PlayerReplicationInfo;Oneill.PlayerReplicationInfo
+C_M02C_TeopalPyramid.sgs,M02C,PistolPrototype,PistolPrototype2,100,14,1,P90MeleeAmmo.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,StaffWeaponAmmo,StaffWeaponAmmo15,68,8,3,STAFFWEAPON.AmmoType;STAFFWEAPON.Clip;STAFFWEAPON.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,TriggeredCondition,TriggeredCondition36,88,7,0,
+C_M02C_TeopalPyramid.sgs,M02C,TriggeredCondition,TriggeredCondition35,88,7,0,
+C_M02C_TeopalPyramid.sgs,M02C,TriggeredCondition,TriggeredCondition34,88,7,0,
+C_M02C_TeopalPyramid.sgs,M02C,StaffWeaponMeleeAmmo,StaffWeaponMeleeAmmo15,64,7,3,STAFFWEAPON.MeleeAmmoType;STAFFWEAPON.MeleeClip;StaffWeaponAmmo.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,StaffWeaponAmmo,StaffWeaponAmmo14,68,8,3,STAFFWEAPON.AmmoType;STAFFWEAPON.Clip;STAFFWEAPON.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,P90Ammo,P90Ammo12,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,StaffWeaponMeleeAmmo,StaffWeaponMeleeAmmo14,64,7,3,STAFFWEAPON.MeleeAmmoType;STAFFWEAPON.MeleeClip;StaffWeaponAmmo.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo22,166,17,2,BotSG.PlayerReplicationInfo;Jackson.PlayerReplicationInfo
+C_M02C_TeopalPyramid.sgs,M02C,PistolPrototype,PistolPrototype0,105,14,1,P90MeleeAmmo.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,PistolAmmo,PistolAmmo0,83,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,PistolMeleeAmmo,PistolMeleeAmmo0,83,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M02C_TeopalPyramid.sgs,M02C,P90Ammo,P90Ammo14,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,FragGrenadeAmmo,FragGrenadeAmmo13,83,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,SniperRifleAmmo,SniperRifleAmmo4,85,9,3,SNIPERRIFLE.AmmoType;SNIPERRIFLE.Clip;SNIPERRIFLE.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,SNIPERRIFLE,SNIPERRIFLE4,99,12,1,FragGrenadeAmmo.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,FragGrenade,FragGrenade13,105,14,1,PistolMeleeAmmo.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,AttachmentP90Weap,AttachmentP90Weap11,115,12,1,P90Prototype.ThirdPersonActor
+C_M02C_TeopalPyramid.sgs,M02C,InventoryAttachment,InventoryAttachment14,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M02C_TeopalPyramid.sgs,M02C,ShieldBeltAttach,ShieldBeltAttach22,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M02C_TeopalPyramid.sgs,M02C,InventoryAttachment,InventoryAttachment15,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M02C_TeopalPyramid.sgs,M02C,ShieldBeltAttach,ShieldBeltAttach20,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M02C_TeopalPyramid.sgs,M02C,InventoryAttachment,InventoryAttachment13,82,9,1,HealthRegenerator.ThirdPersonActor
+C_M02C_TeopalPyramid.sgs,M02C,SVehicleTrigger,SVehicleTrigger23,128,14,0,
+C_M02C_TeopalPyramid.sgs,M02C,AttachmentP90Weap,AttachmentP90Weap12,115,12,1,P90Prototype.ThirdPersonActor
+C_M02C_TeopalPyramid.sgs,M02C,ShieldBeltAttach,ShieldBeltAttach25,82,9,1,ShieldBelt.ThirdPersonActor
+C_M02C_TeopalPyramid.sgs,M02C,SVehicleTrigger,SVehicleTrigger22,128,14,0,
+C_M02C_TeopalPyramid.sgs,M02C,SVehicleTrigger,SVehicleTrigger21,128,14,0,
+C_M02C_TeopalPyramid.sgs,M02C,SVehicleTrigger,SVehicleTrigger20,128,14,0,
+C_M02C_TeopalPyramid.sgs,M02C,APCM60GunMuzzleFlash,APCM60GunMuzzleFlash2,97,10,0,
+C_M02C_TeopalPyramid.sgs,M02C,StaffWeaponAttachment,StaffWeaponAttachment9,115,12,1,STAFFWEAPON.ThirdPersonActor
+C_M02C_TeopalPyramid.sgs,M02C,SVehicleTrigger,SVehicleTrigger19,143,15,0,
+C_M02C_TeopalPyramid.sgs,M02C,SVehicleTrigger,SVehicleTrigger18,143,15,0,
+C_M02C_TeopalPyramid.sgs,M02C,FlipVehicleTrigger,FlipVehicleTrigger2,124,13,0,
+C_M02C_TeopalPyramid.sgs,M02C,SVehicleTrigger,SVehicleTrigger17,128,14,0,
+C_M02C_TeopalPyramid.sgs,M02C,FragGrenade,FragGrenade14,102,14,1,PistolMeleeAmmo.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,SVehicleTrigger,SVehicleTrigger16,143,15,0,
+C_M02C_TeopalPyramid.sgs,M02C,TriggeredCondition,TriggeredCondition46,88,7,0,
+C_M02C_TeopalPyramid.sgs,M02C,FragGrenade,FragGrenade15,102,14,1,PistolMeleeAmmo.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,TriggeredCondition,TriggeredCondition45,88,7,0,
+C_M02C_TeopalPyramid.sgs,M02C,TriggeredCondition,TriggeredCondition44,88,7,0,
+C_M02C_TeopalPyramid.sgs,M02C,AttachmentP90Weap,AttachmentP90Weap13,115,12,1,P90Prototype.ThirdPersonActor
+C_M02C_TeopalPyramid.sgs,M02C,JaffaHelmetAttachment,JaffaHelmetAttachment8,109,10,0,
+C_M02C_TeopalPyramid.sgs,M02C,StaffWeaponAttachment,StaffWeaponAttachment14,115,12,1,STAFFWEAPON.ThirdPersonActor
+C_M02C_TeopalPyramid.sgs,M02C,GameReplicationInfo,GameReplicationInfo4,94,12,1,StargatePlayer.GameReplicationInfo
+C_M02C_TeopalPyramid.sgs,M02C,InventoryAttachment,InventoryAttachment16,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M02C_TeopalPyramid.sgs,M02C,JaffaHelmetAttachment,JaffaHelmetAttachment9,94,9,0,
+C_M02C_TeopalPyramid.sgs,M02C,ShieldBeltAttach,ShieldBeltAttach24,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M02C_TeopalPyramid.sgs,M02C,ShieldBeltAttach,ShieldBeltAttach18,82,9,1,ShieldBelt.ThirdPersonActor
+C_M02C_TeopalPyramid.sgs,M02C,StaffWeaponAttachment,StaffWeaponAttachment15,100,11,1,STAFFWEAPON.ThirdPersonActor
+C_M02C_TeopalPyramid.sgs,M02C,StoryModeGame,StoryModeGame3,101,14,0,
+C_M02C_TeopalPyramid.sgs,M02C,SG1ShieldBelt,SG1ShieldBelt8,83,9,1,Carter.Shield
+C_M02C_TeopalPyramid.sgs,M02C,SG1HealthRegenerator,SG1HealthRegenerator8,83,9,1,Carter.HealthRegen
+C_M02C_TeopalPyramid.sgs,M02C,Binoculars,Binoculars2,83,9,1,FragGrenadeAmmo.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,Binoculars,Binoculars3,83,9,1,FragGrenadeAmmo.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,FORMATION_4_Y_Tight,FORMATION_4_Y_Tight1,98,11,1,SquadAISG.SGFormationStealth
+C_M02C_TeopalPyramid.sgs,M02C,SGFormation,SGFormation10,57,7,1,SquadAIBasic.SGFormation
+C_M02C_TeopalPyramid.sgs,M02C,Binoculars,Binoculars4,83,9,1,P90MeleeAmmo.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,ShieldBelt,ShieldBelt16,83,9,1,Tealc.Shield
+C_M02C_TeopalPyramid.sgs,M02C,TriggeredCondition,TriggeredCondition47,88,7,0,
+C_M02C_TeopalPyramid.sgs,M02C,SG1HealthRegenerator,SG1HealthRegenerator7,83,9,1,Jackson.HealthRegen
+C_M02C_TeopalPyramid.sgs,M02C,TriggeredCondition,TriggeredCondition48,88,7,0,
+C_M02C_TeopalPyramid.sgs,M02C,SG1ShieldBelt,SG1ShieldBelt7,83,9,1,Jackson.Shield
+C_M02C_TeopalPyramid.sgs,M02C,SGTeamAI,SGTeamAI3,68,9,1,SGTeamRoster.AI
+C_M02C_TeopalPyramid.sgs,M02C,TeamAI,TeamAI6,71,10,1,UnrealTeamInfo.AI
+C_M02C_TeopalPyramid.sgs,M02C,TeamAI,TeamAI7,62,8,1,UnrealTeamInfo.AI
+C_M02C_TeopalPyramid.sgs,M02C,Binoculars,Binoculars1,83,9,1,SniperRifleAmmo.Inventory
+C_M02C_TeopalPyramid.sgs,M02C,SceneReplicationInfo,SceneReplicationInfo5,78,7,0,
+C_M02C_TeopalPyramid.sgs,M02C,HealthRegenerator,HealthRegenerator7,85,9,1,Tealc.HealthRegen
+C_M02C_TeopalPyramid.sgs,M02C,FORMATION_4_Y,FORMATION_4_Y9,53,6,1,SquadAISG.SGFormation
+C_M02C_TeopalPyramid.sgs,M02C,SG1ShieldBelt,SG1ShieldBelt6,83,9,1,Oneill.Shield
+C_M02C_TeopalPyramid.sgs,M02C,SGFormation,SGFormation9,57,7,1,SquadAIBasic.SGFormation
+C_M02C_TeopalPyramid.sgs,M02C,SG1HealthRegenerator,SG1HealthRegenerator6,83,9,1,Oneill.HealthRegen
+C_M02C_TeopalPyramid.sgs,M02C,SGLevelGamePlay,SGLevelGamePlay2,57,7,1,StoryModeGame.LevelRules
+C_M02C_TeopalPyramid.sgs,M02C,KarmaParamsSkel,KarmaParamsSkel24,25,3,1,Oneill.KParams
+C_M02C_TeopalPyramid.sgs,M02C,ShieldBelt,ShieldBelt12,83,9,0,
+C_M02C_TeopalPyramid.sgs,M02C,KarmaParamsSkel,KarmaParamsSkel23,25,3,1,Tealc.KParams
+C_M02C_TeopalPyramid.sgs,M02C,KarmaParamsCollision,KarmaParamsCollision970,0,0,1,Mover.KParams
+C_M02C_TeopalPyramid.sgs,M02C,KarmaParamsSkel,KarmaParamsSkel25,25,3,1,Jackson.KParams
+C_M02C_TeopalPyramid.sgs,M02C,KarmaParamsSkel,KarmaParamsSkel31,27,3,1,JaffaSerpentL.KParams
+C_M02C_TeopalPyramid.sgs,M02C,SoundTrigger,SoundTrigger3,81,8,0,
+C_M02C_TeopalPyramid.sgs,M02C,KarmaParamsSkel,KarmaParamsSkel32,27,3,1,JaffaSerpentL.KParams
+C_M02C_TeopalPyramid.sgs,M02C,KarmaParamsCollision,KarmaParamsCollision1249,0,0,1,Mover.KParams
+C_M02C_TeopalPyramid.sgs,M02C,KarmaParamsCollision,KarmaParamsCollision1248,0,0,1,Mover.KParams
+C_M02C_TeopalPyramid.sgs,M02C,KarmaParamsCollision,KarmaParamsCollision1149,0,0,1,Mover.KParams
+C_M02C_TeopalPyramid.sgs,M02C,KarmaParamsCollision,KarmaParamsCollision971,0,0,1,Mover.KParams
+C_M02C_TeopalPyramid.sgs,M02C,KarmaParamsSkel,KarmaParamsSkel26,25,3,1,Carter.KParams
+C_M04a_VanatagePoint2.sgs,M04a,Oneill,Oneill4,346,38,42,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;Binoculars.Instigator;Binoculars.Owner;FragGrenade.Instigator
+C_M04a_VanatagePoint2.sgs,M04a,Jackson,Jackson1,338,38,31,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;BotSG.Pawn;FragGrenade.Instigator;FragGrenade.Owner
+C_M04a_VanatagePoint2.sgs,M04a,UnrealTeamInfo,UnrealTeamInfo2,92,9,19,GameReplicationInfo.Teams;IntelligentSpawner.Team;SGTeamAI.EnemyTeam;SquadAIBasic.Team;StoryModeGame.Teams;TeamAI.EnemyTeam
+C_M04a_VanatagePoint2.sgs,M04a,StaffCannon,StaffCannon3,209,23,14,JaffaBotLight.Pawn;JaffaSerpentL.Base;JaffaSerpentL.DrivenVehicle;JaffaSerpentL.Owner;SVehicleTrigger.Base;SVehicleTrigger.Instigator
+C_M04a_VanatagePoint2.sgs,M04a,StaffCannon,StaffCannon1,212,23,14,JaffaBotLight.Pawn;JaffaSerpentL.Base;JaffaSerpentL.DrivenVehicle;JaffaSerpentL.Owner;SVehicleTrigger.Base;SVehicleTrigger.Instigator
+C_M04a_VanatagePoint2.sgs,M04a,JaffaSerpentL,JaffaSerpentL11,290,36,12,JaffaHelmetAttachment.Base;JaffaHelmetAttachment.Instigator;JaffaSerpentL.Instigator;STAFFWEAPON.Instigator;STAFFWEAPON.Owner;StaffWeaponAmmo.Instigator
+C_M04a_VanatagePoint2.sgs,M04a,JaffaSerpentL,JaffaSerpentL12,290,36,12,JaffaHelmetAttachment.Base;JaffaHelmetAttachment.Instigator;JaffaSerpentL.Instigator;STAFFWEAPON.Instigator;STAFFWEAPON.Owner;StaffWeaponAmmo.Instigator
+C_M04a_VanatagePoint2.sgs,M04a,HummveeMachineGun,HummveeMachineGun0,145,18,10,APCM60GunAmmo.Instigator;APCM60GunAmmo.Owner;APCM60GunMuzzleFlash.Owner;GatlingGun.Owner;GatlingGunAttachment.Owner;HummveeMachineGun.Instigator
+C_M04a_VanatagePoint2.sgs,M04a,StaffCannon,StaffCannon0,210,23,10,SVehicleTrigger.Base;SVehicleTrigger.Instigator;SVehicleTrigger.Owner;StaffCannonAmmo.Instigator;StaffCannonAmmo.Owner;StaffCannonGun.Instigator
+C_M04a_VanatagePoint2.sgs,M04a,StargatePlayer,StargatePlayer1,240,25,5,Oneill.Controller;Oneill.Owner;SceneReplicationInfo.Owner;SquadAISG.SquadLeader;TeamPlayerReplicationInfo.Owner
+C_M04a_VanatagePoint2.sgs,M04a,JaffaBotLight,JaffaBotLight11,246,32,6,SGFormation.Occupant;SquadAIBasic.SquadLeader;SquadAIBasic.SquadMembers;StaffCannon.Controller;StaffCannon.Owner;TeamPlayerReplicationInfo.Owner
+C_M04a_VanatagePoint2.sgs,M04a,HummveeInteriorSeat,HummveeInteriorSeat1,136,16,5,HummveeInteriorSeat.Instigator;SVehicleTrigger.Instigator;SVehicleTrigger.Owner
+C_M04a_VanatagePoint2.sgs,M04a,JaffaBotLight,JaffaBotLight12,253,34,6,SGFormation.Occupant;SquadAIBasic.SquadLeader;SquadAIBasic.SquadMembers;StaffCannon.Controller;StaffCannon.Owner;TeamPlayerReplicationInfo.Owner
+C_M04a_VanatagePoint2.sgs,M04a,HummveeInteriorSeat,HummveeInteriorSeat0,136,16,5,HummveeInteriorSeat.Instigator;SVehicleTrigger.Instigator;SVehicleTrigger.Owner
+C_M04a_VanatagePoint2.sgs,M04a,SquadAISG,SquadAISG7,160,17,6,BotSG.LastPathSearchDest;BotSG.Squad;FORMATION_4_Y.Owner;SGTeamAI.Squads;StargatePlayer.Squad;TeamPlayerReplicationInfo.Squad
+C_M04a_VanatagePoint2.sgs,M04a,P90Prototype,P90Prototype8,138,16,3,AttachmentP90Weap.MyWeapon;Binoculars.Inventory;Oneill.Weapon
+C_M04a_VanatagePoint2.sgs,M04a,P90Prototype,P90Prototype7,158,18,3,AttachmentP90Weap.MyWeapon;Jackson.Inventory;Jackson.Weapon
+C_M04a_VanatagePoint2.sgs,M04a,P90MeleeAmmo,P90MeleeAmmo7,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M04a_VanatagePoint2.sgs,M04a,STAFFWEAPON,STAFFWEAPON12,154,18,3,JaffaSerpentL.Inventory;JaffaSerpentL.Weapon;StaffWeaponAttachment.MyWeapon
+C_M04a_VanatagePoint2.sgs,M04a,UnrealTeamInfo,UnrealTeamInfo3,85,8,4,GameReplicationInfo.Teams;StoryModeGame.Teams;TeamAI.EnemyTeam;TeamAI.Team
+C_M04a_VanatagePoint2.sgs,M04a,SquadAIBasic,SquadAIBasic13,151,20,5,IntelligentSpawner.SpawnMembers;JaffaBotLight.Squad;SGFormation.Owner;TeamAI.Squads;TeamPlayerReplicationInfo.Squad
+C_M04a_VanatagePoint2.sgs,M04a,STAFFWEAPON,STAFFWEAPON11,154,18,3,JaffaSerpentL.Inventory;JaffaSerpentL.Weapon;StaffWeaponAttachment.MyWeapon
+C_M04a_VanatagePoint2.sgs,M04a,SquadAIBasic,SquadAIBasic12,147,19,5,IntelligentSpawner.SpawnMembers;JaffaBotLight.Squad;SGFormation.Owner;SquadAIBasic.NextSquad;TeamPlayerReplicationInfo.Squad
+C_M04a_VanatagePoint2.sgs,M04a,P90MeleeAmmo,P90MeleeAmmo8,83,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M04a_VanatagePoint2.sgs,M04a,BotSG,BotSG3,357,41,5,FORMATION_4_Y.Occupant;Jackson.Controller;Jackson.Owner;SquadAISG.SquadMembers;TeamPlayerReplicationInfo.Owner
+C_M04a_VanatagePoint2.sgs,M04a,StaffCannonGun,StaffCannonGun3,92,11,2,StaffCannon.Inventory;StaffCannon.Weapon
+C_M04a_VanatagePoint2.sgs,M04a,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo26,98,13,3,JaffaBotLight.PlayerReplicationInfo;SquadAIBasic.LeaderPRI;StaffCannon.PlayerReplicationInfo
+C_M04a_VanatagePoint2.sgs,M04a,StaffCannonGun,StaffCannonGun0,92,11,2,StaffCannon.Inventory;StaffCannon.Weapon
+C_M04a_VanatagePoint2.sgs,M04a,GatlingGun,GatlingGun0,109,12,2,GatlingGunAttachment.MyWeapon;HummveeMachineGun.Weapon
+C_M04a_VanatagePoint2.sgs,M04a,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo25,85,11,3,JaffaBotLight.PlayerReplicationInfo;SquadAIBasic.LeaderPRI;StaffCannon.PlayerReplicationInfo
+C_M04a_VanatagePoint2.sgs,M04a,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo8,156,14,3,Oneill.PlayerReplicationInfo;SquadAISG.LeaderPRI;StargatePlayer.PlayerReplicationInfo
+C_M04a_VanatagePoint2.sgs,M04a,StaffCannonGun,StaffCannonGun2,108,12,2,StaffCannon.Inventory;StaffCannon.Weapon
+C_M04a_VanatagePoint2.sgs,M04a,StaffCannonGun,StaffCannonGun1,107,12,2,StaffCannon.Inventory;StaffCannon.Weapon
+C_M04a_VanatagePoint2.sgs,M04a,GatlingGunAttachment,GatlingGunAttachment0,109,12,2,APCM60GunMuzzleFlash.Base;GatlingGun.ThirdPersonActor
+C_M04a_VanatagePoint2.sgs,M04a,APCM60GunAmmo,APCM60GunAmmo0,79,8,3,GatlingGun.AmmoType;GatlingGun.Clip;HummveeMachineGun.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,StaffCannonAmmo,StaffCannonAmmo0,64,7,3,StaffCannonGun.AmmoType;StaffCannonGun.Clip;StaffCannonGun.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,FragGrenadeAmmo,FragGrenadeAmmo4,79,8,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,StaffWeaponAmmo,StaffWeaponAmmo11,82,9,3,STAFFWEAPON.AmmoType;STAFFWEAPON.Clip;STAFFWEAPON.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,StaffCannonAmmo,StaffCannonAmmo3,64,7,3,StaffCannonGun.AmmoType;StaffCannonGun.Clip;StaffCannonGun.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,P90Ammo,P90Ammo8,89,10,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,StaffCannonAmmo,StaffCannonAmmo1,64,7,3,StaffCannonGun.AmmoType;StaffCannonGun.Clip;StaffCannonGun.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,StaffWeaponMeleeAmmo,StaffWeaponMeleeAmmo12,79,8,3,STAFFWEAPON.MeleeAmmoType;STAFFWEAPON.MeleeClip;StaffWeaponAmmo.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,StaffCannonAmmo,StaffCannonAmmo2,64,7,3,StaffCannonGun.AmmoType;StaffCannonGun.Clip;StaffCannonGun.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,StaffWeaponMeleeAmmo,StaffWeaponMeleeAmmo11,79,8,3,STAFFWEAPON.MeleeAmmoType;STAFFWEAPON.MeleeClip;StaffWeaponAmmo.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,SniperRifleAmmo,SniperRifleAmmo3,92,10,3,SNIPERRIFLE.AmmoType;SNIPERRIFLE.Clip;SNIPERRIFLE.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,SNIPERRIFLE,SNIPERRIFLE3,124,13,1,Oneill.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,PistolMeleeAmmo,PistolMeleeAmmo2,79,8,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M04a_VanatagePoint2.sgs,M04a,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo9,166,17,2,BotSG.PlayerReplicationInfo;Jackson.PlayerReplicationInfo
+C_M04a_VanatagePoint2.sgs,M04a,PistolAmmo,PistolAmmo2,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,StaffWeaponAmmo,StaffWeaponAmmo12,82,9,3,STAFFWEAPON.AmmoType;STAFFWEAPON.Clip;STAFFWEAPON.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,PistolPrototype,PistolPrototype2,103,14,1,FragGrenadeAmmo.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,FragGrenadeAmmo,FragGrenadeAmmo3,82,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,P90Ammo,P90Ammo7,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,AttachmentP90Weap,AttachmentP90Weap5,115,12,1,P90Prototype.ThirdPersonActor
+C_M04a_VanatagePoint2.sgs,M04a,FragGrenade,FragGrenade3,105,14,1,P90MeleeAmmo.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,SVehicleTrigger,SVehicleTrigger15,126,14,0,
+C_M04a_VanatagePoint2.sgs,M04a,InventoryAttachment,InventoryAttachment6,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M04a_VanatagePoint2.sgs,M04a,ShieldBeltAttach,ShieldBeltAttach4,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M04a_VanatagePoint2.sgs,M04a,SVehicleTrigger,SVehicleTrigger13,111,13,0,
+C_M04a_VanatagePoint2.sgs,M04a,StaffWeaponAttachment,StaffWeaponAttachment11,115,12,1,STAFFWEAPON.ThirdPersonActor
+C_M04a_VanatagePoint2.sgs,M04a,SVehicleTrigger,SVehicleTrigger11,111,13,0,
+C_M04a_VanatagePoint2.sgs,M04a,InventoryAttachment,InventoryAttachment5,82,9,1,HealthRegenerator.ThirdPersonActor
+C_M04a_VanatagePoint2.sgs,M04a,ShieldBeltAttach,ShieldBeltAttach2,82,9,1,ShieldBelt.ThirdPersonActor
+C_M04a_VanatagePoint2.sgs,M04a,JaffaHelmetAttachment,JaffaHelmetAttachment11,109,10,0,
+C_M04a_VanatagePoint2.sgs,M04a,GameReplicationInfo,GameReplicationInfo2,89,12,1,StargatePlayer.GameReplicationInfo
+C_M04a_VanatagePoint2.sgs,M04a,SVehicleTrigger,SVehicleTrigger0,126,14,0,
+C_M04a_VanatagePoint2.sgs,M04a,SVehicleTrigger,SVehicleTrigger1,126,14,0,
+C_M04a_VanatagePoint2.sgs,M04a,SVehicleTrigger,SVehicleTrigger2,141,15,0,
+C_M04a_VanatagePoint2.sgs,M04a,SVehicleTrigger,SVehicleTrigger3,126,14,0,
+C_M04a_VanatagePoint2.sgs,M04a,SVehicleTrigger,SVehicleTrigger9,126,14,0,
+C_M04a_VanatagePoint2.sgs,M04a,SVehicleTrigger,SVehicleTrigger10,111,13,0,
+C_M04a_VanatagePoint2.sgs,M04a,SVehicleTrigger,SVehicleTrigger8,126,14,0,
+C_M04a_VanatagePoint2.sgs,M04a,JaffaHelmetAttachment,JaffaHelmetAttachment12,109,10,0,
+C_M04a_VanatagePoint2.sgs,M04a,FragGrenade,FragGrenade4,105,14,1,P90MeleeAmmo.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,SVehicleTrigger,SVehicleTrigger14,126,14,0,
+C_M04a_VanatagePoint2.sgs,M04a,ShieldBeltAttach,ShieldBeltAttach5,82,9,1,ShieldBelt.ThirdPersonActor
+C_M04a_VanatagePoint2.sgs,M04a,FlipVehicleTrigger,FlipVehicleTrigger0,124,13,0,
+C_M04a_VanatagePoint2.sgs,M04a,StaffWeaponAttachment,StaffWeaponAttachment12,115,12,1,STAFFWEAPON.ThirdPersonActor
+C_M04a_VanatagePoint2.sgs,M04a,SVehicleTrigger,SVehicleTrigger4,141,15,0,
+C_M04a_VanatagePoint2.sgs,M04a,SVehicleTrigger,SVehicleTrigger12,111,13,0,
+C_M04a_VanatagePoint2.sgs,M04a,AttachmentP90Weap,AttachmentP90Weap10,115,12,1,P90Prototype.ThirdPersonActor
+C_M04a_VanatagePoint2.sgs,M04a,APCM60GunMuzzleFlash,APCM60GunMuzzleFlash0,97,10,0,
+C_M04a_VanatagePoint2.sgs,M04a,SVehicleTrigger,SVehicleTrigger5,141,15,0,
+C_M04a_VanatagePoint2.sgs,M04a,SVehicleTrigger,SVehicleTrigger6,126,14,0,
+C_M04a_VanatagePoint2.sgs,M04a,SVehicleTrigger,SVehicleTrigger7,126,14,0,
+C_M04a_VanatagePoint2.sgs,M04a,TeamAI,TeamAI3,62,8,1,UnrealTeamInfo.AI
+C_M04a_VanatagePoint2.sgs,M04a,TeamAI,TeamAI2,71,10,1,UnrealTeamInfo.AI
+C_M04a_VanatagePoint2.sgs,M04a,SGTeamAI,SGTeamAI1,71,10,1,DemoSGTeamRoster.AI
+C_M04a_VanatagePoint2.sgs,M04a,StoryModeGame,StoryModeGame1,101,14,0,
+C_M04a_VanatagePoint2.sgs,M04a,SceneReplicationInfo,SceneReplicationInfo3,78,7,0,
+C_M04a_VanatagePoint2.sgs,M04a,HealthRegenerator,HealthRegenerator5,84,9,1,Oneill.HealthRegen
+C_M04a_VanatagePoint2.sgs,M04a,FORMATION_4_Y,FORMATION_4_Y7,58,7,1,SquadAISG.SGFormation
+C_M04a_VanatagePoint2.sgs,M04a,SGFormation,SGFormation12,57,7,1,SquadAIBasic.SGFormation
+C_M04a_VanatagePoint2.sgs,M04a,SG1ShieldBelt,SG1ShieldBelt0,84,9,1,Jackson.Shield
+C_M04a_VanatagePoint2.sgs,M04a,SG1HealthRegenerator,SG1HealthRegenerator0,84,9,1,Jackson.HealthRegen
+C_M04a_VanatagePoint2.sgs,M04a,ShieldBelt,ShieldBelt4,84,9,1,Oneill.Shield
+C_M04a_VanatagePoint2.sgs,M04a,Binoculars,Binoculars3,87,10,1,SniperRifleAmmo.Inventory
+C_M04a_VanatagePoint2.sgs,M04a,SGFormation,SGFormation11,57,7,1,SquadAIBasic.SGFormation
+C_M04a_VanatagePoint2.sgs,M04a,KarmaParamsSkel,KarmaParamsSkel30,27,3,1,JaffaSerpentL.KParams
+C_M04a_VanatagePoint2.sgs,M04a,FORMATION_Wedge,FORMATION_Wedge1,43,4,0,
+C_M04a_VanatagePoint2.sgs,M04a,FORMATION_Wedge,FORMATION_Wedge0,43,4,0,
+C_M04a_VanatagePoint2.sgs,M04a,FORMATION_Wedge,FORMATION_Wedge3,43,4,0,
+C_M04a_VanatagePoint2.sgs,M04a,FORMATION_Wedge,FORMATION_Wedge4,43,4,0,
+C_M04a_VanatagePoint2.sgs,M04a,FORMATION_Wedge,FORMATION_Wedge2,43,4,0,
+C_M04a_VanatagePoint2.sgs,M04a,KarmaParamsSkel,KarmaParamsSkel12,25,3,1,Jackson.KParams
+C_M04a_VanatagePoint2.sgs,M04a,KarmaParamsSkel,KarmaParamsSkel31,27,3,1,JaffaSerpentL.KParams
+C_M04a_VanatagePoint2.sgs,M04a,ShieldBelt,ShieldBelt2,84,9,0,
+C_M04a_VanatagePoint2.sgs,M04a,KarmaParamsSkel,KarmaParamsSkel11,25,3,1,Oneill.KParams
+C_M04a_VanatagePoint2.sgs,M04a,SoundTrigger,SoundTrigger5,81,8,0,
+C_M04b_Ruins approach.sgs,M04B,Oneill,Oneill8,320,37,32,Binoculars.Instigator;Binoculars.Owner;FragGrenade.Instigator;FragGrenade.Owner;FragGrenadeAmmo.Instigator;FragGrenadeAmmo.Owner
+C_M04b_Ruins approach.sgs,M04B,Jackson,Jackson2,328,39,31,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;BotSG.Pawn;FragGrenade.Instigator;FragGrenade.Owner
+C_M04b_Ruins approach.sgs,M04B,HummveeMachineGun,HummveeMachineGun1,124,17,10,APCM60GunAmmo.Instigator;APCM60GunAmmo.Owner;APCM60GunMuzzleFlash.Owner;GatlingGun.Owner;GatlingGunAttachment.Owner;HummveeMachineGun.Instigator
+C_M04b_Ruins approach.sgs,M04B,UnrealTeamInfo,UnrealTeamInfo4,85,8,6,GameReplicationInfo.Teams;IntelligentSpawner.Team;SGTeamAI.EnemyTeam;StoryModeGame.Teams;TeamAI.EnemyTeam;TeamAI.Team
+C_M04b_Ruins approach.sgs,M04B,StargatePlayer,StargatePlayer2,209,23,5,Oneill.Controller;Oneill.Owner;SceneReplicationInfo.Owner;SquadAISG.SquadLeader;TeamPlayerReplicationInfo.Owner
+C_M04b_Ruins approach.sgs,M04B,SquadAISG,SquadAISG9,161,17,6,BotSG.LastPathSearchDest;BotSG.Squad;FORMATION_4_Y.Owner;SGTeamAI.Squads;StargatePlayer.Squad;TeamPlayerReplicationInfo.Squad
+C_M04b_Ruins approach.sgs,M04B,HummveeInteriorSeat,HummveeInteriorSeat2,114,14,5,HummveeInteriorSeat.Instigator;SVehicleTrigger.Instigator;SVehicleTrigger.Owner
+C_M04b_Ruins approach.sgs,M04B,HummveeInteriorSeat,HummveeInteriorSeat3,114,14,5,HummveeInteriorSeat.Instigator;SVehicleTrigger.Instigator;SVehicleTrigger.Owner
+C_M04b_Ruins approach.sgs,M04B,BotSG,BotSG6,332,37,5,FORMATION_4_Y.Occupant;Jackson.Controller;Jackson.Owner;SquadAISG.SquadMembers;TeamPlayerReplicationInfo.Owner
+C_M04b_Ruins approach.sgs,M04B,P90MeleeAmmo,P90MeleeAmmo12,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M04b_Ruins approach.sgs,M04B,UnrealTeamInfo,UnrealTeamInfo5,85,8,4,GameReplicationInfo.Teams;StoryModeGame.Teams;TeamAI.EnemyTeam;TeamAI.Team
+C_M04b_Ruins approach.sgs,M04B,SNIPERRIFLE,SNIPERRIFLE6,125,13,3,Oneill.Weapon;SniperRifleAmmo.Inventory;SniperRifleAttachment.MyWeapon
+C_M04b_Ruins approach.sgs,M04B,P90Prototype,P90Prototype12,158,18,3,AttachmentP90Weap.MyWeapon;Jackson.Inventory;Jackson.Weapon
+C_M04b_Ruins approach.sgs,M04B,GatlingGun,GatlingGun1,107,12,2,GatlingGunAttachment.MyWeapon;HummveeMachineGun.Weapon
+C_M04b_Ruins approach.sgs,M04B,JaffaSerpentL,JaffaSerpentL18,324,40,4,JaffaHelmetAttachment.Base;JaffaHelmetAttachment.Instigator;JaffaSerpentL.Instigator;StargatePlayer.LastAttackHitActor
+C_M04b_Ruins approach.sgs,M04B,P90MeleeAmmo,P90MeleeAmmo14,82,9,4,FragGrenade.Inventory;FragGrenade.MeleeClip;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M04b_Ruins approach.sgs,M04B,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo31,156,14,3,Oneill.PlayerReplicationInfo;SquadAISG.LeaderPRI;StargatePlayer.PlayerReplicationInfo
+C_M04b_Ruins approach.sgs,M04B,SniperRifleAmmo,SniperRifleAmmo6,89,10,3,Binoculars.Inventory;SNIPERRIFLE.AmmoType;SNIPERRIFLE.Clip
+C_M04b_Ruins approach.sgs,M04B,P90Prototype,P90Prototype13,137,16,1,P90Ammo.Inventory
+C_M04b_Ruins approach.sgs,M04B,P90Ammo,P90Ammo13,89,10,3,P90MeleeAmmo.Inventory;P90Prototype.AmmoType;P90Prototype.Clip
+C_M04b_Ruins approach.sgs,M04B,PistolMeleeAmmo,PistolMeleeAmmo4,79,8,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M04b_Ruins approach.sgs,M04B,PistolAmmo,PistolAmmo4,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M04b_Ruins approach.sgs,M04B,PistolPrototype,PistolPrototype4,102,14,1,FragGrenadeAmmo.Inventory
+C_M04b_Ruins approach.sgs,M04B,FragGrenadeAmmo,FragGrenadeAmmo7,82,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M04b_Ruins approach.sgs,M04B,FragGrenade,FragGrenade8,100,13,1,FragGrenadeAmmo.Inventory
+C_M04b_Ruins approach.sgs,M04B,JaffaSerpentL,JaffaSerpentL17,320,39,3,JaffaHelmetAttachment.Base;JaffaHelmetAttachment.Instigator;JaffaSerpentL.Instigator
+C_M04b_Ruins approach.sgs,M04B,JaffaSerpentL,JaffaSerpentL20,324,40,3,JaffaHelmetAttachment.Base;JaffaHelmetAttachment.Instigator;JaffaSerpentL.Instigator
+C_M04b_Ruins approach.sgs,M04B,P90Ammo,P90Ammo12,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M04b_Ruins approach.sgs,M04B,FragGrenadeAmmo,FragGrenadeAmmo8,82,9,3,FragGrenade.AmmoType;FragGrenade.Clip;Oneill.Inventory
+C_M04b_Ruins approach.sgs,M04B,JaffaSerpentL,JaffaSerpentL19,324,40,3,JaffaHelmetAttachment.Base;JaffaHelmetAttachment.Instigator;JaffaSerpentL.Instigator
+C_M04b_Ruins approach.sgs,M04B,APCM60GunAmmo,APCM60GunAmmo1,79,8,3,GatlingGun.AmmoType;GatlingGun.Clip;HummveeMachineGun.Inventory
+C_M04b_Ruins approach.sgs,M04B,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo32,166,17,2,BotSG.PlayerReplicationInfo;Jackson.PlayerReplicationInfo
+C_M04b_Ruins approach.sgs,M04B,GatlingGunAttachment,GatlingGunAttachment1,90,11,2,APCM60GunMuzzleFlash.Base;GatlingGun.ThirdPersonActor
+C_M04b_Ruins approach.sgs,M04B,JaffaHelmetAttachment,JaffaHelmetAttachment24,109,10,0,
+C_M04b_Ruins approach.sgs,M04B,SVehicleTrigger,SVehicleTrigger16,143,15,0,
+C_M04b_Ruins approach.sgs,M04B,SVehicleTrigger,SVehicleTrigger17,128,14,0,
+C_M04b_Ruins approach.sgs,M04B,ShieldBeltAttach,ShieldBeltAttach9,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M04b_Ruins approach.sgs,M04B,JaffaHelmetAttachment,JaffaHelmetAttachment21,109,10,0,
+C_M04b_Ruins approach.sgs,M04B,InventoryAttachment,InventoryAttachment10,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M04b_Ruins approach.sgs,M04B,InventoryAttachment,InventoryAttachment9,82,9,1,HealthRegenerator.ThirdPersonActor
+C_M04b_Ruins approach.sgs,M04B,AttachmentP90Weap,AttachmentP90Weap13,115,12,1,P90Prototype.ThirdPersonActor
+C_M04b_Ruins approach.sgs,M04B,ShieldBeltAttach,ShieldBeltAttach7,82,9,1,ShieldBelt.ThirdPersonActor
+C_M04b_Ruins approach.sgs,M04B,FragGrenade,FragGrenade7,104,14,1,P90MeleeAmmo.Inventory
+C_M04b_Ruins approach.sgs,M04B,JaffaHelmetAttachment,JaffaHelmetAttachment22,109,10,0,
+C_M04b_Ruins approach.sgs,M04B,FlipVehicleTrigger,FlipVehicleTrigger1,124,13,0,
+C_M04b_Ruins approach.sgs,M04B,APCM60GunMuzzleFlash,APCM60GunMuzzleFlash1,97,10,0,
+C_M04b_Ruins approach.sgs,M04B,SVehicleTrigger,SVehicleTrigger23,128,14,0,
+C_M04b_Ruins approach.sgs,M04B,SVehicleTrigger,SVehicleTrigger22,128,14,0,
+C_M04b_Ruins approach.sgs,M04B,JaffaHelmetAttachment,JaffaHelmetAttachment23,109,10,0,
+C_M04b_Ruins approach.sgs,M04B,SVehicleTrigger,SVehicleTrigger21,128,14,0,
+C_M04b_Ruins approach.sgs,M04B,SVehicleTrigger,SVehicleTrigger20,128,14,0,
+C_M04b_Ruins approach.sgs,M04B,SVehicleTrigger,SVehicleTrigger19,143,15,0,
+C_M04b_Ruins approach.sgs,M04B,SniperRifleAttachment,SniperRifleAttachment6,115,12,1,SNIPERRIFLE.ThirdPersonActor
+C_M04b_Ruins approach.sgs,M04B,GameReplicationInfo,GameReplicationInfo3,87,12,1,StargatePlayer.GameReplicationInfo
+C_M04b_Ruins approach.sgs,M04B,SVehicleTrigger,SVehicleTrigger18,143,15,0,
+C_M04b_Ruins approach.sgs,M04B,SG1HealthRegenerator,SG1HealthRegenerator1,83,9,1,Jackson.HealthRegen
+C_M04b_Ruins approach.sgs,M04B,SceneReplicationInfo,SceneReplicationInfo4,76,7,0,
+C_M04b_Ruins approach.sgs,M04B,Binoculars,Binoculars1,86,10,1,P90Prototype.Inventory
+C_M04b_Ruins approach.sgs,M04B,TeamAI,TeamAI5,63,8,1,UnrealTeamInfo.AI
+C_M04b_Ruins approach.sgs,M04B,ShieldBelt,ShieldBelt6,83,9,1,Oneill.Shield
+C_M04b_Ruins approach.sgs,M04B,TeamAI,TeamAI4,68,9,1,UnrealTeamInfo.AI
+C_M04b_Ruins approach.sgs,M04B,HealthRegenerator,HealthRegenerator8,83,9,1,Oneill.HealthRegen
+C_M04b_Ruins approach.sgs,M04B,SGTeamAI,SGTeamAI2,72,10,1,DemoSGTeamRoster.AI
+C_M04b_Ruins approach.sgs,M04B,FORMATION_4_Y,FORMATION_4_Y9,58,7,1,SquadAISG.SGFormation
+C_M04b_Ruins approach.sgs,M04B,SG1ShieldBelt,SG1ShieldBelt1,83,9,1,Jackson.Shield
+C_M04b_Ruins approach.sgs,M04B,StoryModeGame,StoryModeGame2,101,14,0,
+C_M04b_Ruins approach.sgs,M04B,KarmaParamsSkel,KarmaParamsSkel37,25,3,1,Jackson.KParams
+C_M04b_Ruins approach.sgs,M04B,KarmaParamsSkel,KarmaParamsSkel47,31,4,1,JaffaSerpentL.KParams
+C_M04b_Ruins approach.sgs,M04B,SoundTrigger,SoundTrigger6,81,8,0,
+C_M04b_Ruins approach.sgs,M04B,KarmaParamsSkel,KarmaParamsSkel36,25,3,1,Oneill.KParams
+C_M04b_Ruins approach.sgs,M04B,KarmaParamsSkel,KarmaParamsSkel50,31,4,1,JaffaSerpentL.KParams
+C_M04b_Ruins approach.sgs,M04B,KarmaParamsSkel,KarmaParamsSkel48,31,4,1,JaffaSerpentL.KParams
+C_M04b_Ruins approach.sgs,M04B,KarmaParamsSkel,KarmaParamsSkel49,31,4,1,JaffaSerpentL.KParams
+C_M04b_Ruins approach.sgs,M04B,FORMATION_SingleFile,FORMATION_SingleFile1,43,4,0,
+C_M10B_EnteringtheDepot..sgs,M10B,Tealc,Tealc1,331,37,42,AttachedAlkeshTurretController.ForcedEnemy;Binoculars.Instigator;Binoculars.Owner;FragGrenade.Instigator;FragGrenade.Owner;FragGrenadeAmmo.Instigator
+C_M10B_EnteringtheDepot..sgs,M10B,Jackson,Jackson1,366,41,37,BotSG.Pawn;FragGrenade.Instigator;FragGrenade.Owner;FragGrenadeAmmo.Instigator;FragGrenadeAmmo.Owner;HANDOFLIGHT.Instigator
+C_M10B_EnteringtheDepot..sgs,M10B,Oneill,Oneill4,373,42,36,AttachedAlkeshTurretController.LastSeenPlayer;AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;BotSG.Pawn;FragGrenade.Instigator
+C_M10B_EnteringtheDepot..sgs,M10B,Carter,Carter1,348,40,31,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;BotSG.Pawn;Carter.Instigator;FragGrenade.Instigator
+C_M10B_EnteringtheDepot..sgs,M10B,UnrealTeamInfo,UnrealTeamInfo2,70,7,11,GameReplicationInfo.Teams;IntelligentSpawner.Team;SGTeamAI.EnemyTeam;StoryModeGame.Teams;TeamAI.EnemyTeam;TeamAI.Team
+C_M10B_EnteringtheDepot..sgs,M10B,AttachedAlkeshTurret,AttachedAlkeshTurret0,192,25,13,AlkeshBomber.Turret;AttachedAlkeshTurret.Instigator;AttachedAlkeshTurretController.Instigator;AttachedAlkeshTurretController.Pawn;AttachedAlkeshTurretGun.Base;AttachedAlkeshTurretGun.Instigator
+C_M10B_EnteringtheDepot..sgs,M10B,SquadAISG,SquadAISG7,167,18,10,BotSG.Squad;FORMATION_4_Y.Owner;FORMATION_4_Y_Tight.Owner;SGTeamAI.Squads;StargatePlayer.Squad;TeamPlayerReplicationInfo.Squad
+C_M10B_EnteringtheDepot..sgs,M10B,StargatePlayer,StargatePlayer1,272,28,5,SceneReplicationInfo.Owner;SquadAISG.SquadLeader;Tealc.Controller;Tealc.Owner;TeamPlayerReplicationInfo.Owner
+C_M10B_EnteringtheDepot..sgs,M10B,BotSG,BotSG3,393,46,5,BotSG.NextSquadMember;FORMATION_4_Y_Tight.Occupant;Oneill.Controller;Oneill.Owner;TeamPlayerReplicationInfo.Owner
+C_M10B_EnteringtheDepot..sgs,M10B,BotSG,BotSG4,403,48,5,BotSG.NextSquadMember;Carter.Controller;Carter.Owner;FORMATION_4_Y_Tight.Occupant;TeamPlayerReplicationInfo.Owner
+C_M10B_EnteringtheDepot..sgs,M10B,BotSG,BotSG5,397,48,5,FORMATION_4_Y_Tight.Occupant;Jackson.Controller;Jackson.Owner;SquadAISG.SquadMembers;TeamPlayerReplicationInfo.Owner
+C_M10B_EnteringtheDepot..sgs,M10B,STAFFWEAPON,STAFFWEAPON1,138,17,3,StaffWeaponAttachment.MyWeapon;Tealc.Inventory;Tealc.Weapon
+C_M10B_EnteringtheDepot..sgs,M10B,P90MeleeAmmo,P90MeleeAmmo9,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M10B_EnteringtheDepot..sgs,M10B,P90MeleeAmmo,P90MeleeAmmo7,83,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M10B_EnteringtheDepot..sgs,M10B,P90Prototype,P90Prototype6,159,18,3,AttachmentP90Weap.MyWeapon;Oneill.Inventory;Oneill.Weapon
+C_M10B_EnteringtheDepot..sgs,M10B,P90MeleeAmmo,P90MeleeAmmo8,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M10B_EnteringtheDepot..sgs,M10B,AlkeshBombAmmo,AlkeshBombAmmo0,81,8,5,AlkeshBomb.AmmoType;AlkeshBomb.Clip;AlkeshBomber.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,P90Prototype,P90Prototype7,158,18,3,AttachmentP90Weap.MyWeapon;Carter.Inventory;Carter.Weapon
+C_M10B_EnteringtheDepot..sgs,M10B,UnrealTeamInfo,UnrealTeamInfo3,70,7,4,GameReplicationInfo.Teams;StoryModeGame.Teams;TeamAI.EnemyTeam;TeamAI.Team
+C_M10B_EnteringtheDepot..sgs,M10B,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo8,148,14,4,ScriptedController.PlayerReplicationInfo;SquadAISG.LeaderPRI;StargatePlayer.PlayerReplicationInfo;Tealc.PlayerReplicationInfo
+C_M10B_EnteringtheDepot..sgs,M10B,AttachedAlkeshTurretGunAmmo,AttachedAlkeshTurretGunAmmo0,81,8,5,AttachedAlkeshTurret.Inventory;AttachedAlkeshTurretGun.AmmoType;AttachedAlkeshTurretGun.Clip
+C_M10B_EnteringtheDepot..sgs,M10B,PistolPrototype,PistolPrototype5,154,18,3,Jackson.Weapon;P90MeleeAmmo.Inventory;PistolAttachment.MyWeapon
+C_M10B_EnteringtheDepot..sgs,M10B,AlkeshBomberBot,AlkeshBomberBot0,171,18,3,AlkeshBomber.Controller;AlkeshBomber.Owner;PlayerReplicationInfo.Owner
+C_M10B_EnteringtheDepot..sgs,M10B,StaffCannonGun,StaffCannonGun3,104,12,2,StaffCannon.Inventory;StaffCannon.Weapon
+C_M10B_EnteringtheDepot..sgs,M10B,StaffCannonGun,StaffCannonGun2,89,11,0,
+C_M10B_EnteringtheDepot..sgs,M10B,StaffCannonGun,StaffCannonGun1,92,11,0,
+C_M10B_EnteringtheDepot..sgs,M10B,StaffCannonGun,StaffCannonGun0,104,12,2,StaffCannon.Inventory;StaffCannon.Weapon
+C_M10B_EnteringtheDepot..sgs,M10B,PistolAmmo,PistolAmmo5,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,PistolMeleeAmmo,PistolMeleeAmmo5,83,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M10B_EnteringtheDepot..sgs,M10B,FragGrenadeAmmo,FragGrenadeAmmo5,82,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,P90Ammo,P90Ammo8,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,P90Prototype,P90Prototype8,148,16,1,Jackson.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,HANDOFLIGHT,HANDOFLIGHT0,100,14,1,FragGrenadeAmmo.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,HandOfLightAmmo,HandOfLightAmmo0,84,9,3,HANDOFLIGHT.AmmoType;HANDOFLIGHT.Clip;HANDOFLIGHT.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,StaffCannonAmmo,StaffCannonAmmo0,64,7,3,StaffCannonGun.AmmoType;StaffCannonGun.Clip;StaffCannonGun.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,HandOfLightMeleeAmmo,HandOfLightMeleeAmmo0,79,8,3,HANDOFLIGHT.MeleeAmmoType;HANDOFLIGHT.MeleeClip;HandOfLightAmmo.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,StaffWeaponAmmo,StaffWeaponAmmo1,82,9,3,STAFFWEAPON.AmmoType;STAFFWEAPON.Clip;STAFFWEAPON.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,StaffWeaponMeleeAmmo,StaffWeaponMeleeAmmo1,84,9,3,STAFFWEAPON.MeleeAmmoType;STAFFWEAPON.MeleeClip;StaffWeaponAmmo.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,StaffCannonAmmo,StaffCannonAmmo2,64,7,3,StaffCannonGun.AmmoType;StaffCannonGun.Clip;StaffCannonGun.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,AlkeshBomb,AlkeshBomb1,104,12,1,AlkeshBomber.BombingBay
+C_M10B_EnteringtheDepot..sgs,M10B,PistolPrototype,PistolPrototype6,100,14,1,StaffWeaponMeleeAmmo.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo11,152,15,2,BotSG.PlayerReplicationInfo;Jackson.PlayerReplicationInfo
+C_M10B_EnteringtheDepot..sgs,M10B,PistolAmmo,PistolAmmo6,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,FragGrenadeAmmo,FragGrenadeAmmo4,79,8,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,PistolMeleeAmmo,PistolMeleeAmmo6,82,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M10B_EnteringtheDepot..sgs,M10B,PistolMeleeAmmo,PistolMeleeAmmo4,83,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M10B_EnteringtheDepot..sgs,M10B,PistolAmmo,PistolAmmo4,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,PistolPrototype,PistolPrototype4,100,14,1,P90MeleeAmmo.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,P90Ammo,P90Ammo6,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,FragGrenade,FragGrenade6,102,14,1,PistolMeleeAmmo.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,AttachedAlkeshTurretGun,AttachedAlkeshTurretGun1,104,12,1,AttachedAlkeshTurret.GunR
+C_M10B_EnteringtheDepot..sgs,M10B,FragGrenadeAmmo,FragGrenadeAmmo6,82,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,StaffCannonAmmo,StaffCannonAmmo3,64,7,3,StaffCannonGun.AmmoType;StaffCannonGun.Clip;StaffCannonGun.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,P90Ammo,P90Ammo7,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,P90MeleeAmmo,P90MeleeAmmo10,83,9,3,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;FragGrenadeAmmo.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,PlayerReplicationInfo,PlayerReplicationInfo3,100,11,2,AttachedAlkeshTurret.PlayerReplicationInfo;AttachedAlkeshTurretController.PlayerReplicationInfo
+C_M10B_EnteringtheDepot..sgs,M10B,AttachedAlkeshTurretController,AttachedAlkeshTurretController0,169,18,3,AttachedAlkeshTurret.Controller;AttachedAlkeshTurret.Owner;PlayerReplicationInfo.Owner
+C_M10B_EnteringtheDepot..sgs,M10B,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo9,149,15,2,BotSG.PlayerReplicationInfo;Oneill.PlayerReplicationInfo
+C_M10B_EnteringtheDepot..sgs,M10B,PlayerReplicationInfo,PlayerReplicationInfo2,87,10,2,AlkeshBomber.PlayerReplicationInfo;AlkeshBomberBot.PlayerReplicationInfo
+C_M10B_EnteringtheDepot..sgs,M10B,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo10,166,17,2,BotSG.PlayerReplicationInfo;Carter.PlayerReplicationInfo
+C_M10B_EnteringtheDepot..sgs,M10B,StaffCannonAmmo,StaffCannonAmmo1,64,7,3,StaffCannonGun.AmmoType;StaffCannonGun.Clip;StaffCannonGun.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,SniperRifleAmmo,SniperRifleAmmo2,79,8,3,SNIPERRIFLE.AmmoType;SNIPERRIFLE.Clip;SNIPERRIFLE.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,PistolAmmo,PistolAmmo3,83,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,PistolPrototype,PistolPrototype3,105,14,1,P90MeleeAmmo.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,FragGrenadeAmmo,FragGrenadeAmmo3,83,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,PistolMeleeAmmo,PistolMeleeAmmo3,83,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M10B_EnteringtheDepot..sgs,M10B,FragGrenade,FragGrenade3,105,14,1,PistolMeleeAmmo.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,PistolAttachment,PistolAttachment2,123,13,1,PistolPrototype.ThirdPersonActor
+C_M10B_EnteringtheDepot..sgs,M10B,ShieldBeltAttach,ShieldBeltAttach9,82,9,1,ShieldBelt.ThirdPersonActor
+C_M10B_EnteringtheDepot..sgs,M10B,GameReplicationInfo,GameReplicationInfo2,97,12,1,StargatePlayer.GameReplicationInfo
+C_M10B_EnteringtheDepot..sgs,M10B,SVehicleTrigger,SVehicleTrigger0,112,13,0,
+C_M10B_EnteringtheDepot..sgs,M10B,SVehicleTrigger,SVehicleTrigger1,112,13,0,
+C_M10B_EnteringtheDepot..sgs,M10B,SVehicleTrigger,SVehicleTrigger2,112,13,0,
+C_M10B_EnteringtheDepot..sgs,M10B,SVehicleTrigger,SVehicleTrigger3,112,13,0,
+C_M10B_EnteringtheDepot..sgs,M10B,SVehicleTrigger,SVehicleTrigger4,112,13,0,
+C_M10B_EnteringtheDepot..sgs,M10B,SVehicleTrigger,SVehicleTrigger5,112,13,0,
+C_M10B_EnteringtheDepot..sgs,M10B,SVehicleTrigger,SVehicleTrigger6,112,13,0,
+C_M10B_EnteringtheDepot..sgs,M10B,SVehicleTrigger,SVehicleTrigger7,112,13,0,
+C_M10B_EnteringtheDepot..sgs,M10B,SNIPERRIFLE,SNIPERRIFLE2,145,15,1,FragGrenadeAmmo.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,InventoryAttachment,InventoryAttachment5,82,9,1,HealthRegenerator.ThirdPersonActor
+C_M10B_EnteringtheDepot..sgs,M10B,SVehicleTrigger,SVehicleTrigger8,112,13,0,
+C_M10B_EnteringtheDepot..sgs,M10B,SVehicleTrigger,SVehicleTrigger9,112,13,0,
+C_M10B_EnteringtheDepot..sgs,M10B,ShieldBeltAttach,ShieldBeltAttach6,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M10B_EnteringtheDepot..sgs,M10B,ShieldBeltAttach,ShieldBeltAttach2,82,9,1,ShieldBelt.ThirdPersonActor
+C_M10B_EnteringtheDepot..sgs,M10B,InventoryAttachment,InventoryAttachment7,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M10B_EnteringtheDepot..sgs,M10B,AttachedAlkeshTurretGun,AttachedAlkeshTurretGun0,104,12,1,AttachedAlkeshTurret.GunL
+C_M10B_EnteringtheDepot..sgs,M10B,ShieldBeltAttach,ShieldBeltAttach4,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M10B_EnteringtheDepot..sgs,M10B,StaffWeaponAttachment,StaffWeaponAttachment1,123,13,1,STAFFWEAPON.ThirdPersonActor
+C_M10B_EnteringtheDepot..sgs,M10B,AlkeshCockpit,AlkeshCockpit0,125,13,1,AlkeshBomber.Cockpit
+C_M10B_EnteringtheDepot..sgs,M10B,FragGrenade,FragGrenade5,102,14,1,PistolMeleeAmmo.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,AlkeshUnderHull,AlkeshUnderHull0,125,13,1,AlkeshBomber.UnderHull
+C_M10B_EnteringtheDepot..sgs,M10B,AttachmentP90Weap,AttachmentP90Weap6,123,13,1,P90Prototype.ThirdPersonActor
+C_M10B_EnteringtheDepot..sgs,M10B,AlkeshEngine,AlkeshEngine0,123,13,1,AlkeshBomber.Engines
+C_M10B_EnteringtheDepot..sgs,M10B,FragGrenade,FragGrenade4,102,14,1,PistolMeleeAmmo.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,AlkeshEngine,AlkeshEngine1,130,14,1,AlkeshBomber.Engines
+C_M10B_EnteringtheDepot..sgs,M10B,InventoryAttachment,InventoryAttachment6,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M10B_EnteringtheDepot..sgs,M10B,AlkeshEngine,AlkeshEngine2,130,14,1,AlkeshBomber.Engines
+C_M10B_EnteringtheDepot..sgs,M10B,InventoryAttachment,InventoryAttachment8,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M10B_EnteringtheDepot..sgs,M10B,AlkeshEngine,AlkeshEngine3,130,14,1,AlkeshBomber.Engines
+C_M10B_EnteringtheDepot..sgs,M10B,ShieldBeltAttach,ShieldBeltAttach8,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M10B_EnteringtheDepot..sgs,M10B,AlkeshBomb,AlkeshBomb0,108,13,1,AlkeshBomber.BombingBay
+C_M10B_EnteringtheDepot..sgs,M10B,AttachmentP90Weap,AttachmentP90Weap9,123,13,1,P90Prototype.ThirdPersonActor
+C_M10B_EnteringtheDepot..sgs,M10B,TriggeredCondition,TriggeredCondition4,88,7,0,
+C_M10B_EnteringtheDepot..sgs,M10B,TriggeredCondition,TriggeredCondition2,88,7,0,
+C_M10B_EnteringtheDepot..sgs,M10B,TriggeredCondition,TriggeredCondition3,88,7,0,
+C_M10B_EnteringtheDepot..sgs,M10B,TriggeredCondition,TriggeredCondition5,73,6,0,
+C_M10B_EnteringtheDepot..sgs,M10B,TriggeredCondition,TriggeredCondition6,73,6,0,
+C_M10B_EnteringtheDepot..sgs,M10B,SGTeamAI,SGTeamAI1,66,9,1,SGTeamRoster.AI
+C_M10B_EnteringtheDepot..sgs,M10B,SG1ShieldBelt,SG1ShieldBelt2,84,9,1,Jackson.Shield
+C_M10B_EnteringtheDepot..sgs,M10B,TeamAI,TeamAI2,67,9,1,UnrealTeamInfo.AI
+C_M10B_EnteringtheDepot..sgs,M10B,TeamAI,TeamAI3,62,8,1,UnrealTeamInfo.AI
+C_M10B_EnteringtheDepot..sgs,M10B,SG1HealthRegenerator,SG1HealthRegenerator0,84,9,1,Oneill.HealthRegen
+C_M10B_EnteringtheDepot..sgs,M10B,SG1HealthRegenerator,SG1HealthRegenerator2,84,9,1,Jackson.HealthRegen
+C_M10B_EnteringtheDepot..sgs,M10B,FORMATION_4_Y_Tight,FORMATION_4_Y_Tight0,100,11,1,SquadAISG.SGFormationStealth
+C_M10B_EnteringtheDepot..sgs,M10B,Binoculars,Binoculars3,85,9,1,P90MeleeAmmo.Inventory
+C_M10B_EnteringtheDepot..sgs,M10B,SceneReplicationInfo,SceneReplicationInfo3,78,7,0,
+C_M10B_EnteringtheDepot..sgs,M10B,ShieldBelt,ShieldBelt6,84,9,1,Tealc.Shield
+C_M10B_EnteringtheDepot..sgs,M10B,SG1ShieldBelt,SG1ShieldBelt0,84,9,1,Oneill.Shield
+C_M10B_EnteringtheDepot..sgs,M10B,SG1HealthRegenerator,SG1HealthRegenerator1,84,9,1,Carter.HealthRegen
+C_M10B_EnteringtheDepot..sgs,M10B,HealthRegenerator,HealthRegenerator5,84,9,1,Tealc.HealthRegen
+C_M10B_EnteringtheDepot..sgs,M10B,SG1ShieldBelt,SG1ShieldBelt1,84,9,1,Carter.Shield
+C_M10B_EnteringtheDepot..sgs,M10B,StoryModeGame,StoryModeGame1,101,14,0,
+C_M10B_EnteringtheDepot..sgs,M10B,FORMATION_4_Y,FORMATION_4_Y7,55,6,1,SquadAISG.SGFormation
+C_M10B_EnteringtheDepot..sgs,M10B,KarmaParamsSkel,KarmaParamsSkel12,25,3,1,Oneill.KParams
+C_M10B_EnteringtheDepot..sgs,M10B,ShieldBelt,ShieldBelt2,84,9,0,
+C_M10B_EnteringtheDepot..sgs,M10B,KarmaParamsSkel,KarmaParamsSkel11,25,3,1,Tealc.KParams
+C_M10B_EnteringtheDepot..sgs,M10B,KarmaParamsCollision,KarmaParamsCollision878,0,0,1,AlkeshEngine.KParams
+C_M10B_EnteringtheDepot..sgs,M10B,KarmaParamsCollision,KarmaParamsCollision876,0,0,1,AlkeshEngine.KParams
+C_M10B_EnteringtheDepot..sgs,M10B,KarmaParamsCollision,KarmaParamsCollision875,0,0,1,AlkeshEngine.KParams
+C_M10B_EnteringtheDepot..sgs,M10B,KarmaParamsCollision,KarmaParamsCollision874,0,0,1,AlkeshUnderHull.KParams
+C_M10B_EnteringtheDepot..sgs,M10B,KarmaParamsCollision,KarmaParamsCollision873,0,0,1,AlkeshCockpit.KParams
+C_M10B_EnteringtheDepot..sgs,M10B,KarmaParamsCollision,KarmaParamsCollision171,0,0,1,StaffCannon.KParams
+C_M10B_EnteringtheDepot..sgs,M10B,KarmaParamsCollision,KarmaParamsCollision170,0,0,0,
+C_M10B_EnteringtheDepot..sgs,M10B,KarmaParamsCollision,KarmaParamsCollision169,0,0,0,
+C_M10B_EnteringtheDepot..sgs,M10B,KarmaParamsCollision,KarmaParamsCollision168,0,0,1,StaffCannon.KParams
+C_M10B_EnteringtheDepot..sgs,M10B,KarmaParamsSkel,KarmaParamsSkel13,25,3,1,Carter.KParams
+C_M10B_EnteringtheDepot..sgs,M10B,KarmaParamsSkel,KarmaParamsSkel14,25,3,1,Jackson.KParams
+C_M10B_EnteringtheDepot..sgs,M10B,SoundTrigger,SoundTrigger1,80,8,0,
+C_M10B_EnteringtheDepot..sgs,M10B,ScriptedController,ScriptedController0,162,18,0,
+C_M10B_EnteringtheDepot..sgs,M10B,KarmaParamsCollision,KarmaParamsCollision877,0,0,1,AlkeshEngine.KParams
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,Carter,Carter1,350,38,47,Binoculars.Instigator;Binoculars.Owner;Carter.Instigator;FragGrenade.Instigator;FragGrenade.Owner;FragGrenadeAmmo.Instigator
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,Oneill,Oneill4,314,37,35,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;BotSG.Pawn;FragGrenade.Instigator;FragGrenade.Owner
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,UnrealTeamInfo,UnrealTeamInfo2,77,8,21,GameReplicationInfo.Teams;IntelligentSpawner.Team;SGTeamAI.EnemyTeam;SquadAIBasic.Team;StoryModeGame.Teams;TeamAI.EnemyTeam
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,Jackson,Jackson1,328,39,31,AttachmentP90Weap.Base;AttachmentP90Weap.Instigator;AttachmentP90Weap.Owner;BotSG.Pawn;FragGrenade.Instigator;FragGrenade.Owner
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,Tealc,Tealc1,309,37,27,BotSG.Pawn;FragGrenade.Instigator;FragGrenade.Owner;FragGrenadeAmmo.Instigator;FragGrenadeAmmo.Owner;InventoryAttachment.Base
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,JaffaHorusL,JaffaHorusL9,337,38,21,JaffaBotLight.Pawn;JaffaHelmetAttachment.Base;JaffaHelmetAttachment.Instigator;JaffaHorusL.Instigator;Mover.Instigator;STAFFWEAPON.Instigator
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,JaffaHorusL,JaffaHorusL10,322,37,13,JaffaBotLight.Pawn;JaffaHelmetAttachment.Base;JaffaHelmetAttachment.Instigator;JaffaHorusL.Instigator;STAFFWEAPON.Instigator;STAFFWEAPON.Owner
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,JaffaHorusL,JaffaHorusL8,297,36,13,JaffaBotLight.Pawn;JaffaHelmetAttachment.Base;JaffaHelmetAttachment.Instigator;JaffaHorusL.Instigator;STAFFWEAPON.Instigator;STAFFWEAPON.Owner
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,JaffaHorusL,JaffaHorusL12,337,38,13,JaffaBotLight.Pawn;JaffaHelmetAttachment.Base;JaffaHelmetAttachment.Instigator;JaffaHorusL.Instigator;STAFFWEAPON.Instigator;STAFFWEAPON.Owner
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,JaffaHorusL,JaffaHorusL11,337,38,13,JaffaBotLight.Pawn;JaffaHelmetAttachment.Base;JaffaHelmetAttachment.Instigator;JaffaHorusL.Instigator;STAFFWEAPON.Instigator;STAFFWEAPON.Owner
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SquadAISG,SquadAISG7,164,18,9,BotSG.Squad;FORMATION_4_Y.Owner;SGTeamAI.Squads;StargatePlayer.Squad;TeamPlayerReplicationInfo.Squad
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StargatePlayer,StargatePlayer1,250,24,5,Carter.Controller;Carter.Owner;SceneReplicationInfo.Owner;SquadAISG.SquadLeader;TeamPlayerReplicationInfo.Owner
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,JaffaBotLight,JaffaBotLight12,300,37,6,JaffaHorusL.Controller;JaffaHorusL.Owner;SGFormation.Occupant;SquadAIBasic.SquadLeader;SquadAIBasic.SquadMembers;TeamPlayerReplicationInfo.Owner
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,JaffaBotLight,JaffaBotLight8,301,37,6,JaffaHorusL.Controller;JaffaHorusL.Owner;SGFormation.Occupant;SquadAIBasic.SquadLeader;SquadAIBasic.SquadMembers;TeamPlayerReplicationInfo.Owner
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,JaffaBotLight,JaffaBotLight9,304,38,6,FORMATION_2Column.Occupant;JaffaHorusL.Controller;JaffaHorusL.Owner;SquadAIBasic.SquadLeader;SquadAIBasic.SquadMembers;TeamPlayerReplicationInfo.Owner
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,JaffaBotLight,JaffaBotLight10,300,37,6,JaffaHorusL.Controller;JaffaHorusL.Owner;SGFormation.Occupant;SquadAIBasic.SquadLeader;SquadAIBasic.SquadMembers;TeamPlayerReplicationInfo.Owner
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,JaffaBotLight,JaffaBotLight11,300,37,6,JaffaHorusL.Controller;JaffaHorusL.Owner;SGFormation.Occupant;SquadAIBasic.SquadLeader;SquadAIBasic.SquadMembers;TeamPlayerReplicationInfo.Owner
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SquadAIBasic,SquadAIBasic7,200,31,6,FORMATION_2Column.Owner;IntelligentSpawner.SpawnMembers;JaffaBotLight.Squad;SquadAIBasic.NextSquad;TeamPlayerReplicationInfo.Squad
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,BotSG,BotSG3,365,41,5,BotSG.NextSquadMember;FORMATION_4_Y.Occupant;Jackson.Controller;Jackson.Owner;TeamPlayerReplicationInfo.Owner
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,BotSG,BotSG4,358,40,5,BotSG.NextSquadMember;FORMATION_4_Y.Occupant;Tealc.Controller;Tealc.Owner;TeamPlayerReplicationInfo.Owner
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,PistolPrototype,PistolPrototype4,141,16,3,Carter.Weapon;P90MeleeAmmo.Inventory;PistolAttachment.MyWeapon
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SquadAIBasic,SquadAIBasic10,187,28,5,IntelligentSpawner.SpawnMembers;JaffaBotLight.Squad;SGFormation.Owner;TeamAI.Squads;TeamPlayerReplicationInfo.Squad
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,P90Prototype,P90Prototype7,163,18,3,AttachmentP90Weap.MyWeapon;HandOfLightMeleeAmmo.Inventory;Jackson.Weapon
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,STAFFWEAPON,STAFFWEAPON13,160,18,3,JaffaHorusL.Inventory;JaffaHorusL.Weapon;StaffWeaponAttachment.MyWeapon
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,P90MeleeAmmo,P90MeleeAmmo7,83,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,STAFFWEAPON,STAFFWEAPON12,160,18,3,JaffaHorusL.Inventory;JaffaHorusL.Weapon;StaffWeaponAttachment.MyWeapon
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SquadAIBasic,SquadAIBasic9,187,28,5,IntelligentSpawner.SpawnMembers;JaffaBotLight.Squad;SGFormation.Owner;SquadAIBasic.NextSquad;TeamPlayerReplicationInfo.Squad
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,STAFFWEAPON,STAFFWEAPON10,145,17,3,JaffaHorusL.Inventory;JaffaHorusL.Weapon;StaffWeaponAttachment.MyWeapon
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SquadAIBasic,SquadAIBasic6,195,30,5,IntelligentSpawner.SpawnMembers;JaffaBotLight.Squad;SGFormation.Owner;SquadAIBasic.NextSquad;TeamPlayerReplicationInfo.Squad
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,P90Prototype,P90Prototype8,160,18,3,AttachmentP90Weap.MyWeapon;Oneill.Inventory;Oneill.Weapon
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,P90MeleeAmmo,P90MeleeAmmo10,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,STAFFWEAPON,STAFFWEAPON9,160,18,3,JaffaHorusL.Inventory;JaffaHorusL.Weapon;StaffWeaponAttachment.MyWeapon
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SquadAIBasic,SquadAIBasic8,191,29,5,IntelligentSpawner.SpawnMembers;JaffaBotLight.Squad;SGFormation.Owner;SquadAIBasic.NextSquad;TeamPlayerReplicationInfo.Squad
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,UnrealTeamInfo,UnrealTeamInfo3,70,7,4,GameReplicationInfo.Teams;StoryModeGame.Teams;TeamAI.EnemyTeam;TeamAI.Team
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,STAFFWEAPON,STAFFWEAPON0,162,18,3,StaffWeaponAttachment.MyWeapon;Tealc.Inventory;Tealc.Weapon
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,BotSG,BotSG5,331,39,5,FORMATION_4_Y.Occupant;Oneill.Controller;Oneill.Owner;SquadAISG.SquadMembers;TeamPlayerReplicationInfo.Owner
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,STAFFWEAPON,STAFFWEAPON11,160,18,3,JaffaHorusL.Inventory;JaffaHorusL.Weapon;StaffWeaponAttachment.MyWeapon
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,P90MeleeAmmo,P90MeleeAmmo9,82,9,5,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;P90Ammo.Inventory;P90Prototype.MeleeAmmoType;P90Prototype.MeleeClip
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo20,91,12,3,JaffaBotLight.PlayerReplicationInfo;JaffaHorusL.PlayerReplicationInfo;SquadAIBasic.LeaderPRI
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo23,98,13,3,JaffaBotLight.PlayerReplicationInfo;JaffaHorusL.PlayerReplicationInfo;SquadAIBasic.LeaderPRI
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,P90Prototype,P90Prototype9,137,15,1,GoauldRibbonMeleeAmmo.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo21,98,13,3,JaffaBotLight.PlayerReplicationInfo;JaffaHorusL.PlayerReplicationInfo;SquadAIBasic.LeaderPRI
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo8,159,14,3,Carter.PlayerReplicationInfo;SquadAISG.LeaderPRI;StargatePlayer.PlayerReplicationInfo
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo24,98,13,3,JaffaBotLight.PlayerReplicationInfo;JaffaHorusL.PlayerReplicationInfo;SquadAIBasic.LeaderPRI
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffCannonGun,StaffCannonGun1,95,11,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffCannonGun,StaffCannonGun0,95,11,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo22,98,13,3,JaffaBotLight.PlayerReplicationInfo;JaffaHorusL.PlayerReplicationInfo;SquadAIBasic.LeaderPRI
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,PistolPrototype,PistolPrototype3,102,14,1,P90MeleeAmmo.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,PistolAmmo,PistolAmmo3,82,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,PistolMeleeAmmo,PistolMeleeAmmo3,83,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,P90Ammo,P90Ammo8,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SniperRifleAmmo,SniperRifleAmmo2,85,9,3,SNIPERRIFLE.AmmoType;SNIPERRIFLE.Clip;SNIPERRIFLE.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,FragGrenadeAmmo,FragGrenadeAmmo5,79,8,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,GOAULDRIBBONDEVICE,GOAULDRIBBONDEVICE1,133,15,1,Carter.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,GoauldRibbonMeleeAmmo,GoauldRibbonMeleeAmmo1,84,9,3,GOAULDRIBBONDEVICE.MeleeAmmoType;GOAULDRIBBONDEVICE.MeleeClip;GoauldRibbonAmmo.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo11,163,17,2,BotSG.PlayerReplicationInfo;Oneill.PlayerReplicationInfo
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,P90Ammo,P90Ammo9,89,10,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,PistolAmmo,PistolAmmo4,83,9,3,PistolPrototype.AmmoType;PistolPrototype.Clip;PistolPrototype.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,P90MeleeAmmo,P90MeleeAmmo8,79,8,3,FragGrenade.MeleeAmmoType;FragGrenade.MeleeClip;FragGrenadeAmmo.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,FragGrenadeAmmo,FragGrenadeAmmo4,83,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,FragGrenade,FragGrenade4,109,14,1,StaffWeaponMeleeAmmo.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponMeleeAmmo,StaffWeaponMeleeAmmo0,83,9,3,STAFFWEAPON.MeleeAmmoType;STAFFWEAPON.MeleeClip;StaffWeaponAmmo.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponAmmo,StaffWeaponAmmo0,83,9,3,STAFFWEAPON.AmmoType;STAFFWEAPON.Clip;STAFFWEAPON.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,PistolMeleeAmmo,PistolMeleeAmmo4,83,9,3,PistolAmmo.Inventory;PistolPrototype.MeleeAmmoType;PistolPrototype.MeleeClip
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,FragGrenadeAmmo,FragGrenadeAmmo6,83,9,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo10,148,16,2,BotSG.PlayerReplicationInfo;Tealc.PlayerReplicationInfo
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponAmmo,StaffWeaponAmmo11,83,9,3,STAFFWEAPON.AmmoType;STAFFWEAPON.Clip;STAFFWEAPON.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,FragGrenadeAmmo,FragGrenadeAmmo3,79,8,3,FragGrenade.AmmoType;FragGrenade.Clip;FragGrenade.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponAmmo,StaffWeaponAmmo13,83,9,3,STAFFWEAPON.AmmoType;STAFFWEAPON.Clip;STAFFWEAPON.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,P90Ammo,P90Ammo7,82,9,3,P90Prototype.AmmoType;P90Prototype.Clip;P90Prototype.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponMeleeAmmo,StaffWeaponMeleeAmmo9,79,8,3,STAFFWEAPON.MeleeAmmoType;STAFFWEAPON.MeleeClip;StaffWeaponAmmo.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,HandOfLightMeleeAmmo,HandOfLightMeleeAmmo0,82,9,3,HANDOFLIGHT.MeleeAmmoType;HANDOFLIGHT.MeleeClip;HandOfLightAmmo.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,HandOfLightAmmo,HandOfLightAmmo0,83,9,3,HANDOFLIGHT.AmmoType;HANDOFLIGHT.Clip;HANDOFLIGHT.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,HANDOFLIGHT,HANDOFLIGHT0,153,16,1,Jackson.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponMeleeAmmo,StaffWeaponMeleeAmmo10,64,7,3,STAFFWEAPON.MeleeAmmoType;STAFFWEAPON.MeleeClip;StaffWeaponAmmo.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,TeamPlayerReplicationInfo,TeamPlayerReplicationInfo9,166,17,2,BotSG.PlayerReplicationInfo;Jackson.PlayerReplicationInfo
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponMeleeAmmo,StaffWeaponMeleeAmmo12,79,8,3,STAFFWEAPON.MeleeAmmoType;STAFFWEAPON.MeleeClip;StaffWeaponAmmo.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponMeleeAmmo,StaffWeaponMeleeAmmo11,79,8,3,STAFFWEAPON.MeleeAmmoType;STAFFWEAPON.MeleeClip;StaffWeaponAmmo.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponAmmo,StaffWeaponAmmo9,83,9,3,STAFFWEAPON.AmmoType;STAFFWEAPON.Clip;STAFFWEAPON.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponAmmo,StaffWeaponAmmo10,68,8,3,STAFFWEAPON.AmmoType;STAFFWEAPON.Clip;STAFFWEAPON.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponAmmo,StaffWeaponAmmo12,83,9,3,STAFFWEAPON.AmmoType;STAFFWEAPON.Clip;STAFFWEAPON.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffCannonAmmo,StaffCannonAmmo1,64,7,3,StaffCannonGun.AmmoType;StaffCannonGun.Clip;StaffCannonGun.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffCannonAmmo,StaffCannonAmmo0,64,7,3,StaffCannonGun.AmmoType;StaffCannonGun.Clip;StaffCannonGun.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponMeleeAmmo,StaffWeaponMeleeAmmo13,79,8,3,STAFFWEAPON.MeleeAmmoType;STAFFWEAPON.MeleeClip;StaffWeaponAmmo.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,GoauldRibbonAmmo,GoauldRibbonAmmo1,84,9,3,GOAULDRIBBONDEVICE.AmmoType;GOAULDRIBBONDEVICE.Clip;GOAULDRIBBONDEVICE.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SGUseTrigger,SGUseTrigger5,136,15,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SGUseTrigger,SGUseTrigger6,136,15,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SVehicleTrigger,SVehicleTrigger0,113,13,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SVehicleTrigger,SVehicleTrigger1,113,13,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SVehicleTrigger,SVehicleTrigger2,113,13,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SVehicleTrigger,SVehicleTrigger3,113,13,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,ProgressTrigger,ProgressTrigger1,122,13,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,JaffaHelmetAttachment,JaffaHelmetAttachment8,109,10,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,ProgressTrigger,ProgressTrigger0,107,12,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SGUseTrigger,SGUseTrigger1,121,14,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponAttachment,StaffWeaponAttachment10,100,11,1,STAFFWEAPON.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SGUseTrigger,SGUseTrigger0,121,14,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,GameReplicationInfo,GameReplicationInfo2,97,12,1,StargatePlayer.GameReplicationInfo
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponAttachment,StaffWeaponAttachment9,115,12,1,STAFFWEAPON.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,JaffaHelmetAttachment,JaffaHelmetAttachment10,109,10,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponAttachment,StaffWeaponAttachment12,115,12,1,STAFFWEAPON.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponAttachment,StaffWeaponAttachment11,115,12,1,STAFFWEAPON.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,PistolAttachment,PistolAttachment2,117,12,1,PistolPrototype.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,JaffaHelmetAttachment,JaffaHelmetAttachment11,109,10,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,ShieldBeltAttach,ShieldBeltAttach2,82,9,1,ShieldBelt.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,AttachmentP90Weap,AttachmentP90Weap6,115,12,1,P90Prototype.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,JaffaHelmetAttachment,JaffaHelmetAttachment12,109,10,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,InventoryAttachment,InventoryAttachment5,82,9,1,HealthRegenerator.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,JaffaHelmetAttachment,JaffaHelmetAttachment9,94,9,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,ShieldBeltAttach,ShieldBeltAttach9,82,9,1,ShieldBelt.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,FragGrenade,FragGrenade6,107,14,1,PistolMeleeAmmo.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,FragGrenade,FragGrenade5,104,14,1,SniperRifleAmmo.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,ShieldBeltAttach,ShieldBeltAttach4,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,InventoryAttachment,InventoryAttachment6,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SNIPERRIFLE,SNIPERRIFLE2,98,12,1,PistolMeleeAmmo.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,AttachmentP90Weap,AttachmentP90Weap5,115,12,1,P90Prototype.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,InventoryAttachment,InventoryAttachment8,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,ShieldBeltAttach,ShieldBeltAttach8,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,FragGrenade,FragGrenade3,107,14,1,P90MeleeAmmo.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponAttachment,StaffWeaponAttachment13,115,12,1,STAFFWEAPON.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StaffWeaponAttachment,StaffWeaponAttachment0,115,12,1,STAFFWEAPON.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,InventoryAttachment,InventoryAttachment7,82,9,1,SG1HealthRegenerator.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,ShieldBeltAttach,ShieldBeltAttach6,82,9,1,SG1ShieldBelt.ThirdPersonActor
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,HealthRegenerator,HealthRegenerator5,84,9,1,Carter.HealthRegen
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SG1ShieldBelt,SG1ShieldBelt1,84,9,1,Tealc.Shield
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SG1HealthRegenerator,SG1HealthRegenerator1,84,9,1,Tealc.HealthRegen
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SGFormation,SGFormation9,57,7,1,SquadAIBasic.SGFormation
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SGTeamAI,SGTeamAI1,68,9,1,SGTeamRoster.AI
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,TeamAI,TeamAI2,76,11,1,UnrealTeamInfo.AI
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,TeamAI,TeamAI3,62,8,1,UnrealTeamInfo.AI
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SGFormation,SGFormation8,57,7,1,SquadAIBasic.SGFormation
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,StoryModeGame,StoryModeGame1,101,14,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SG1ShieldBelt,SG1ShieldBelt2,84,9,1,Oneill.Shield
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SG1HealthRegenerator,SG1HealthRegenerator2,84,9,1,Oneill.HealthRegen
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SceneReplicationInfo,SceneReplicationInfo3,76,7,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SGFormation,SGFormation7,57,7,1,SquadAIBasic.SGFormation
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SGFormation,SGFormation6,57,7,1,SquadAIBasic.SGFormation
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,FORMATION_2Column,FORMATION_2Column2,57,7,1,SquadAIBasic.SGFormation
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,FORMATION_2Column,FORMATION_2Column3,46,5,1,SquadAIBasic.AttackSGFormation
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,ShieldBelt,ShieldBelt6,84,9,1,Carter.Shield
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,Binoculars,Binoculars3,85,9,1,FragGrenadeAmmo.Inventory
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SG1HealthRegenerator,SG1HealthRegenerator0,84,9,1,Jackson.HealthRegen
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SG1ShieldBelt,SG1ShieldBelt0,84,9,1,Jackson.Shield
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,FORMATION_4_Y,FORMATION_4_Y7,70,9,1,SquadAISG.SGFormation
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,SoundTrigger,SoundTrigger1,81,8,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,KarmaParamsSkel,KarmaParamsSkel12,25,3,1,Jackson.KParams
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,KarmaParamsSkel,KarmaParamsSkel13,25,3,1,Tealc.KParams
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,ShieldBelt,ShieldBelt2,84,9,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,KarmaParamsSkel,KarmaParamsSkel24,27,3,1,JaffaHorusL.KParams
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,KarmaParamsSkel,KarmaParamsSkel23,27,3,1,JaffaHorusL.KParams
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,KarmaParamsSkel,KarmaParamsSkel11,25,3,1,Carter.KParams
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,KarmaParamsSkel,KarmaParamsSkel14,25,3,1,Oneill.KParams
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,FORMATION_2Column,FORMATION_2Column0,43,4,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,KarmaParamsSkel,KarmaParamsSkel25,27,3,1,JaffaHorusL.KParams
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,KarmaParamsSkel,KarmaParamsSkel26,27,3,1,JaffaHorusL.KParams
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,KarmaParamsCollision,KarmaParamsCollision202,0,0,1,AlarmPanel.KParams
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,FORMATION_2Column,FORMATION_2Column1,43,4,0,
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,KarmaParamsCollision,KarmaParamsCollision251,0,0,1,AlarmPanel.KParams
+C_M12A_Mission 12 - Checkpoint 1.sgs,M12A,KarmaParamsSkel,KarmaParamsSkel27,27,3,1,JaffaHorusL.KParams

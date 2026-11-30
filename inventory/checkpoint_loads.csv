@@ -32,3 +32,51 @@ ckpt2,cpu,238,,,,running,,"running; 6 samples, 3 distinct, 5 in kernel: 0x80024a
 ckpt2,shot,241,h0-pause,0.0049,0.0005,no-hud,,repaint 32177 px
 ckpt2,shot,244,h1-after-a,0.1708,0.0000,hud,,repaint 32177 px
 ckpt2,cpu,245,,,,running,,"running; 6 samples, 5 distinct, 2 in kernel: 0x003e61a0 0x00078340 0x00055f36 0x003ec222 0x80024a98 0x80024a98"
+acc1,disc,,sg1-accept.iso,,,ZZRULE17,,f6cf46383dfb06214fc947eb7f989e9e
+acc1,shot,4,00-title,0.0049,0.0668,no-hud,,first frame
+acc1,shot,33,01-highlight,0.0049,0.1055,no-hud,,repaint 21339 px
+acc1,shot,36,02-mission,0.2071,0.0000,hud,,repaint 26093 px
+acc1,cpu,37,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x002b5e3f 0x001d4d00 0x00455012 0x0016a710 0x00184522 0x001fabe2"
+acc1,shot,43,03-gameplay,0.2120,0.0000,hud,,repaint 45 px
+acc1,cpu,44,,,,running,,"running; 6 samples, 5 distinct, 0 in kernel: 0x00229cf8 0x00229cf8 0x0022aa14 0x00166fae 0x00040652 0x000463a6"
+acc1,watch,45,ZZRULE17,,,absent,,0 copies of the text
+acc1,shot,67,r0a-typed,0.2097,0.0000,hud,,repaint 28 px
+acc1,shot,70,r0b-30,0.1926,0.0000,hud,,repaint 9 px
+acc1,shot,72,r0c-70,0.2386,0.0000,hud,,repaint 580 px
+acc1,cpu,73,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x002805fb 0x0018d1ca 0x00163e7e 0x002a7b89 0x0019e2bc 0x004a6d29"
+acc1,shot,143,r1a-typed,0.2107,0.0000,hud,,repaint 584 px
+acc1,shot,146,r1b-30,0.0000,0.0000,no-hud,,repaint 9591 px
+acc1,cpu,147,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x00040900 0x000c5be0 0x0045e14e 0x0028971f 0x000171d0 0x0018d0cf"
+acc1,shot,149,r1c-60,0.0000,0.0000,no-hud,r1b-30,repaint 0 px
+acc1,shot,151,r1d-100,0.0000,0.0000,no-hud,,repaint 0 px
+acc1,shot,233,r1e-cptyped,0.0000,0.1519,no-hud,,repaint 0 px
+acc1,shot,236,r1f-cp50,0.0000,0.0000,no-hud,,repaint 0 px
+acc1,shot,238,r1g-cp80,0.0000,0.0000,no-hud,,repaint 0 px
+acc1,cpu,239,,,,running,,"running; 6 samples, 6 distinct, 1 in kernel: 0x00457916 0x8001c081 0x002bb89e 0x00046fd1 0x000472e0 0x0014e61f"
+acc1,watch,240,ZZRULE17,,,absent,,0 copies of the text
+acc1,shot,243,h0-pause,0.0049,0.0005,no-hud,,repaint 3095 px
+acc1,shot,246,h1-after-a,0.0000,0.0000,no-hud,,repaint 3095 px
+acc1,cpu,247,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x00077ba0 0x00456e80 0x001699c0 0x001fae50 0x0022984e 0x0015a682"
+acc2,disc,,sg1.iso,,,,,c6aa0a8cdcc11c975c12f40a9bbfe871
+acc2,shot,4,00-title,0.0049,0.0668,no-hud,,first frame
+acc2,shot,33,01-highlight,0.0049,0.1055,no-hud,,repaint 21216 px
+acc2,shot,36,02-mission,0.2146,0.0000,hud,,repaint 21594 px
+acc2,cpu,37,,,,running,,"running; 6 samples, 6 distinct, 1 in kernel: 0x00463864 0x8001ce85 0x0004c01a 0x0009c7bd 0x002bd603 0x000fdf5c"
+acc2,shot,43,03-gameplay,0.2173,0.0000,hud,,repaint 322 px
+acc2,cpu,44,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x0026580f 0x00229840 0x00457a67 0x00298e3d 0x0022a741 0x0022ad44"
+acc2,shot,66,r0a-typed,0.2181,0.0000,hud,,repaint 29 px
+acc2,shot,69,r0b-30,0.2268,0.0000,hud,,repaint 18 px
+acc2,shot,71,r0c-70,0.2181,0.0000,hud,,repaint 12 px
+acc2,cpu,72,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x0022aa14 0x000212b4 0x00228b94 0x0022a251 0x004544f0 0x002ac947"
+acc2,shot,142,r1a-typed,0.2240,0.0698,hud,,repaint 44 px
+acc2,shot,145,r1b-30,0.0000,0.0000,no-hud,,repaint 3241 px
+acc2,cpu,146,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x004a6d29 0x000314b0 0x00457a1e 0x0027f1d0 0x0007c30a 0x0005450f"
+acc2,shot,148,r1c-60,0.0000,0.0000,no-hud,,repaint 0 px
+acc2,shot,150,r1d-100,0.0000,0.0000,no-hud,,repaint 0 px
+acc2,shot,232,r1e-cptyped,0.0000,0.0000,no-hud,,repaint 0 px
+acc2,shot,235,r1f-cp50,0.0000,0.0000,no-hud,,repaint 0 px
+acc2,shot,237,r1g-cp80,0.0000,0.0000,no-hud,,repaint 0 px
+acc2,cpu,238,,,,running,,"running; 6 samples, 6 distinct, 2 in kernel: 0x80024a97 0x80024a98 0x0004782f 0x00210140 0x00046418 0x00455231"
+acc2,shot,241,h0-pause,0.0049,0.0005,no-hud,,repaint 3300 px
+acc2,shot,244,h1-after-a,0.0000,0.0000,no-hud,,repaint 3300 px
+acc2,cpu,245,,,,running,,"running; 6 samples, 5 distinct, 0 in kernel: 0x00047ac8 0x00040b9f 0x002ac947 0x001dd1f6 0x0022984e 0x0022984e"

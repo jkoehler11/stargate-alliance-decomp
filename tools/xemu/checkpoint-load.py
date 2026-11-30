@@ -118,15 +118,24 @@ def digest(path):
 
 
 def run_meta(directory):
-    """`{key: value}` from the runner's own `runs.tsv`: the map index, the files, and which disc was booted."""
+    """`{key: value}` from the runner's own `runs.tsv`: the map index, the files, and which disc was booted.
+
+    A run started before the runner wrote its `disc` row is still readable: the runner's `clean.log` has always
+    recorded `iso <path> md5 <hash>`, so the disc is taken from there when the tsv does not name one.
+    """
     out = {}
     path = os.path.join(directory, "runs.tsv")
-    if not os.path.exists(path):
-        return out
-    for line in open(path, errors="replace"):
-        bits = line.rstrip("\n").split("\t")
-        if len(bits) == 2:
-            out.setdefault(bits[0], bits[1])
+    if os.path.exists(path):
+        for line in open(path, errors="replace"):
+            bits = line.rstrip("\n").split("\t")
+            if len(bits) == 2:
+                out.setdefault(bits[0], bits[1])
+    clean = os.path.join(directory, "clean.log")
+    if "disc" not in out and os.path.exists(clean):
+        match = re.search(r"^iso (\S+) md5 ([0-9a-f]+)$", open(clean, errors="replace").read(), re.M)
+        if match:
+            out.setdefault("disc", match.group(1))
+            out.setdefault("disc_md5", match.group(2))
     return out
 
 
@@ -149,7 +158,7 @@ def build_run(directory):
             else:
                 detail = "0 copies of the text"
                 verdict_ = "absent"
-            rows.append({"run": label, "kind": "watch", "step": step, "name": "watch-%d" % step,
+            rows.append({"run": label, "kind": "watch", "step": step, "name": name,
                          "portrait": "", "prompt": "", "verdict": verdict_, "repeat_of": "",
                          "detail": detail})
             continue
@@ -174,6 +183,12 @@ def build_run(directory):
                      "portrait": "%.4f" % portrait, "prompt": "%.4f" % prompt,
                      "verdict": verdict(portrait), "repeat_of": again,
                      "detail": "first frame" if payload is None else "repaint %s px" % payload})
+    if meta.get("disc"):
+        # the needle is the run's own `watch=` step when the runner did not name one in its tsv
+        needle = meta.get("watch") or next((r["name"] for r in rows if r["kind"] == "watch"), "")
+        rows.insert(0, {"run": label, "kind": "disc", "step": "", "name": os.path.basename(meta["disc"]),
+                        "portrait": "", "prompt": "", "verdict": needle, "repeat_of": "",
+                        "detail": meta.get("disc_md5", "")})
     return rows
 
 
@@ -263,12 +278,12 @@ def render(rows):
     discs = [r for r in rows if r["kind"] == "disc"]
     if discs:
         lines.append("")
-        lines.append("| run | disc booted | the rewritten value the run watches for |")
-        lines.append("|---|---|---|")
+        lines.append("| run | disc booted | md5 | the rewritten value the run watches for |")
+        lines.append("|---|---|---|---|")
         for row in discs:
-            lines.append("| `%s` | `%s` | %s |"
-                         % (row["run"], row["name"], "`%s`" % row["verdict"] if row["verdict"]
-                            else "none (the shipped disc)"))
+            lines.append("| `%s` | `%s` | `%s` | %s |"
+                         % (row["run"], row["name"], row["detail"] or "-",
+                            "`%s`" % row["verdict"] if row["verdict"] else "none (the shipped disc)"))
     watch = [r for r in rows if r["kind"] == "watch"]
     if watch:
         lines.append("")

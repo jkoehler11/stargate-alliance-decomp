@@ -142,6 +142,10 @@ for any of the nine.
 | `ckpt1` | `r1` | 6 | 2 | 0 |
 | `ckpt2` | `r0` | 2 | 2 | 2 |
 | `ckpt2` | `r1` | 6 | 5 | 2 |
+| `acc1` | `r0` | 2 | 2 | 2 |
+| `acc1` | `r1` | 6 | 5 | 0 |
+| `acc2` | `r0` | 2 | 2 | 2 |
+| `acc2` | `r1` | 6 | 6 | 0 |
 
 | run | shot | corner | prompt | read | note |
 |---|---|---:|---:|---|---|
@@ -172,6 +176,48 @@ for any of the nine.
 | `ckpt2` | `r1g-cp80` | 0.1708 | 0.0000 | hud | repaint 0 px |
 | `ckpt2` | `h0-pause` | 0.0049 | 0.0005 | no-hud | repaint 32177 px |
 | `ckpt2` | `h1-after-a` | 0.1708 | 0.0000 | hud | repaint 32177 px |
+| `acc1` | `00-title` | 0.0049 | 0.0668 | no-hud | first frame |
+| `acc1` | `01-highlight` | 0.0049 | 0.1055 | no-hud | repaint 21339 px |
+| `acc1` | `02-mission` | 0.2071 | 0.0000 | hud | repaint 26093 px |
+| `acc1` | `03-gameplay` | 0.2120 | 0.0000 | hud | repaint 45 px |
+| `acc1` | `r0a-typed` | 0.2097 | 0.0000 | hud | repaint 28 px |
+| `acc1` | `r0b-30` | 0.1926 | 0.0000 | hud | repaint 9 px |
+| `acc1` | `r0c-70` | 0.2386 | 0.0000 | hud | repaint 580 px |
+| `acc1` | `r1a-typed` | 0.2107 | 0.0000 | hud | repaint 584 px |
+| `acc1` | `r1b-30` | 0.0000 | 0.0000 | no-hud | repaint 9591 px |
+| `acc1` | `r1c-60` | 0.0000 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `acc1` | `r1d-100` | 0.0000 | 0.0000 | no-hud | repaint 0 px |
+| `acc1` | `r1e-cptyped` | 0.0000 | 0.1519 | no-hud | repaint 0 px |
+| `acc1` | `r1f-cp50` | 0.0000 | 0.0000 | no-hud | repaint 0 px |
+| `acc1` | `r1g-cp80` | 0.0000 | 0.0000 | no-hud | repaint 0 px |
+| `acc1` | `h0-pause` | 0.0049 | 0.0005 | no-hud | repaint 3095 px |
+| `acc1` | `h1-after-a` | 0.0000 | 0.0000 | no-hud | repaint 3095 px |
+| `acc2` | `00-title` | 0.0049 | 0.0668 | no-hud | first frame |
+| `acc2` | `01-highlight` | 0.0049 | 0.1055 | no-hud | repaint 21216 px |
+| `acc2` | `02-mission` | 0.2146 | 0.0000 | hud | repaint 21594 px |
+| `acc2` | `03-gameplay` | 0.2173 | 0.0000 | hud | repaint 322 px |
+| `acc2` | `r0a-typed` | 0.2181 | 0.0000 | hud | repaint 29 px |
+| `acc2` | `r0b-30` | 0.2268 | 0.0000 | hud | repaint 18 px |
+| `acc2` | `r0c-70` | 0.2181 | 0.0000 | hud | repaint 12 px |
+| `acc2` | `r1a-typed` | 0.2240 | 0.0698 | hud | repaint 44 px |
+| `acc2` | `r1b-30` | 0.0000 | 0.0000 | no-hud | repaint 3241 px |
+| `acc2` | `r1c-60` | 0.0000 | 0.0000 | no-hud | repaint 0 px |
+| `acc2` | `r1d-100` | 0.0000 | 0.0000 | no-hud | repaint 0 px |
+| `acc2` | `r1e-cptyped` | 0.0000 | 0.0000 | no-hud | repaint 0 px |
+| `acc2` | `r1f-cp50` | 0.0000 | 0.0000 | no-hud | repaint 0 px |
+| `acc2` | `r1g-cp80` | 0.0000 | 0.0000 | no-hud | repaint 0 px |
+| `acc2` | `h0-pause` | 0.0049 | 0.0005 | no-hud | repaint 3300 px |
+| `acc2` | `h1-after-a` | 0.0000 | 0.0000 | no-hud | repaint 3300 px |
+
+| run | disc booted | md5 | the rewritten value the run watches for |
+|---|---|---|---|
+| `acc1` | `sg1-accept.iso` | `f6cf46383dfb06214fc947eb7f989e9e` | `ZZRULE17` |
+| `acc2` | `sg1.iso` | `c6aa0a8cdcc11c975c12f40a9bbfe871` | none (the shipped disc) |
+
+| run | step | the rewritten text | copies in the guest | reading |
+|---|---:|---|---:|---|
+| `acc1` | 45 | `ZZRULE17` | absent | 0 copies of the text |
+| `acc1` | 240 | `ZZRULE17` | absent | 0 copies of the text |
 
 | run | step | vCPU | samples | distinct | in kernel |
 |---|---:|---|---:|---:|---:|
@@ -181,6 +227,18 @@ for any of the nine.
 | `ckpt2` | 146 | running | 6 | 5 | 3 |
 | `ckpt2` | 238 | running | 6 | 3 | 5 |
 | `ckpt2` | 245 | running | 6 | 5 | 2 |
+| `acc1` | 37 | running | 6 | 6 | 0 |
+| `acc1` | 44 | running | 6 | 5 | 0 |
+| `acc1` | 73 | running | 6 | 6 | 0 |
+| `acc1` | 147 | running | 6 | 6 | 0 |
+| `acc1` | 239 | running | 6 | 6 | 1 |
+| `acc1` | 247 | running | 6 | 6 | 0 |
+| `acc2` | 37 | running | 6 | 6 | 1 |
+| `acc2` | 44 | running | 6 | 6 | 0 |
+| `acc2` | 72 | running | 6 | 6 | 0 |
+| `acc2` | 146 | running | 6 | 6 | 0 |
+| `acc2` | 238 | running | 6 | 6 | 2 |
+| `acc2` | 245 | running | 6 | 5 | 0 |
 <!-- /generated:checkpoint-load -->
 
 ## Where the loader looks (2026-11-14)
@@ -1717,21 +1775,143 @@ only the engine's own `FString` is UTF-16 -- and one after each load. `tools/xem
 steps into `inventory/checkpoint_loads.csv` as `watch` rows (copies, FString fields, the owning object's class) and
 the run's disc as a `disc` row, so the page's generated block carries the provenance a rewritten file needs.
 
-**Not measured yet: the boot itself.** The tools reproduce and the disc builds; no run has yet been observed through
-a load with the rewritten value in place, so this page claims the instrument and not the acceptance.
+**The boot is measured, and it does not reach a load.** The disc builds and the harness runs; see *The first
+acceptance boot: the route stalls before the file is opened*, below, for the reading and for why the console route
+cannot carry the acceptance for any file.
+
+## Where the residue is constructed (2026-11-30)
+
+The load left one question about the objects a file names rather than binds: where the **1,112 exports that
+name no map object** are created. The loader builds none of them — it rebuilds the level's actor array from
+objects the package reader made and then raises `PostLoadSavedGame` per actor — so a rebuilt engine that has to
+restore one has to know what creates it. `tools/checkpoint-residue.py` (`make checkpoint-residue`, artifacts
+`inventory/checkpoint_residue.csv` and `inventory/checkpoint_residue_classes.csv`) answers it class by class, and
+the answer is that **little of the residue is spawned by name: 720 of the 1,112 objects are named by a
+class-valued property in another class's `defaultproperties` block, and created by that class's generic spawn.**
+
+The census reads the nine files twice: once for the split (name and class in the mission's `.unr` is a level
+object, otherwise residue — the reference census's rule, 1,112 to the object) and once for the tag that points at
+each residue object, because a load applies that tag whether or not it builds the object. Against each residue
+class it then asks the shipped tree for a *name*, in five forms: a `class'X'` literal inside a function body, a
+`"Package.X"` string, a class-valued property in a defaults block, a declared property *type*, and an `.ini`
+section. The two trees are ones the repository already writes and never commits —
+`pkg-script-text.py --all --write` (2,319 class texts) and `defaults-emit.py --emit` (1,986 blocks).
+
+| what names the class | classes | objects | example |
+|---|---:|---:|---|
+| a class-valued property in a defaults block | 61 | 720 | `Controller.PlayerReplicationInfoClass` names `TeamPlayerReplicationInfo` |
+| `class'X'` in a function body | 15 | 196 | `Vehicle.PostBeginPlay` spawns `SVehicleTrigger` |
+| a `"Package.X"` string | 1 | 24 | `CheatManager.AllWeapons` names `Binoculars` |
+| a declared property type | 1 | 59 | `Actor.KParams`, `EditInline`, is a `KarmaParamsCollision` |
+| a cast or a comparison only | 3 | 55 | `BotSG.Possess` compares against `SG1ShieldBelt` |
+| named nowhere in the shipped tree | 5 | 58 | `KarmaParamsSkel` 45, `FORMATION_*` 10, `StaffCannon` 3 |
+
+**The defaults route has a construction site two times in three.** 55 of the 86 classes are built by a
+`Spawn(<property>)` (or a `new`) in the class whose defaults name the class, or in one of its ancestors:
+`Controller.PostBeginPlay:663` spawns `PlayerReplicationInfoClass`, `Inventory.AttachToPawn:84` spawns
+`AttachmentClass`, `Weapon.GiveAmmo:1067` spawns `AmmoClass`, `StargateWeapon.GiveAmmo:1218` the clip,
+`Pawn.PostBeginPlay:2445` spawns `ControllerClass`, and `Pickup.SpawnCopy:188` spawns `InventoryType`. A load
+that lets the level's own `PostBeginPlay`/`GiveAmmo`/`AttachToPawn` path run therefore gets those 720 objects
+without a special path, and the file's tags then bind them by name. The indirection is also why the class
+literal is absent from every function body: `GrenadeAttackClass` is a `class<Weapon>` field on `StargatePawn`
+that the attack code reads, never a `class'FragGrenade'` in the caller.
+
+**What is left is the part script does not name.** 58 objects over 5 classes are named nowhere in the packages:
+`KarmaParamsSkel` (45, held through `Actor.KParams` on the player pawns and the `Jaffa*` bots), the three
+`FORMATION_*` classes (10, held by `SquadAIBasic`) and `StaffCannon` (3, held by emplacements). Their
+constructors are not in shipped script — Karma's per-actor ragdoll params and the emplacement's weapon are made
+by the native side — so those are the residue a rebuilt load cannot rebuild from the tree; it must synthesize
+them or leave the tag unbound.
+
+**214 of the 1,112 objects are named by no tag in their own file** — 77 of the 78 `SVehicleTrigger`, all 47
+`TriggeredCondition`, 13 `JaffaHelmetAttachment`, 9 `SceneReplicationInfo` — so the file exports their data and
+nothing points at it. For those, the export's own name is the only thing a load can bind on. (The count is of
+object-valued tags; an object stored inside an array tag is not counted separately.)
+
+<!-- generated:checkpoint-residue -->
+**1112 residue objects over 86 classes; 78 of the classes are named by a construct form, and 5 by nothing the packages carry.**
+
+| verdict | classes | objects |
+|---|---:|---:|
+| `defaults` | 61 | 720 |
+| `script-literal` | 15 | 196 |
+| `script-string` | 1 | 24 |
+| `property-type` | 1 | 59 |
+| `script-cast` | 3 | 55 |
+| `unnamed` | 5 | 58 |
+
+| class | objects | tags | held by | verdict | named or constructed at |
+|---|---:|---:|---|---|---|
+| `SVehicleTrigger` | 78 | 1115 | BotSG.Focus | `script-literal` | Vehicle.PostBeginPlay |
+| `KarmaParamsCollision` | 59 | 0 | Mover.KParams | `property-type` | Actor.KParams |
+| `TriggeredCondition` | 47 | 319 | - | `script-literal` | ACTION_Talk.CreateTriggeredConditionsForActionTalks |
+| `KarmaParamsSkel` | 45 | 139 | Jackson.KParams | `unnamed` | - |
+| `TeamPlayerReplicationInfo` | 41 | 597 | BotSG.PlayerReplicationInfo | `defaults` | Controller.PostBeginPlay:663 |
+| `ShieldBeltAttach` | 40 | 360 | SG1ShieldBelt.ThirdPersonActor | `defaults` | Inventory.AttachToPawn:84 |
+| `FragGrenade` | 32 | 447 | PistolMeleeAmmo.Inventory | `defaults` | Pickup.SpawnCopy:188 |
+| `FragGrenadeAmmo` | 32 | 284 | FragGrenade.AmmoType | `defaults` | StargateWeapon.GiveAmmo:1218 |
+| `InventoryAttachment` | 32 | 288 | SG1HealthRegenerator.ThirdPersonActor | `defaults` | Inventory.AttachToPawn:84 |
+| `P90MeleeAmmo` | 32 | 287 | FragGrenade.MeleeClip | `defaults` | StargateWeapon.GiveAmmo:1275 |
+| `P90Ammo` | 25 | 228 | P90Prototype.AmmoType | `defaults` | StargateWeapon.GiveAmmo:1218 |
+| `P90Prototype` | 25 | 432 | AttachmentP90Weap.MyWeapon | `defaults` | Pickup.SpawnCopy:188 |
+| `Binoculars` | 24 | 218 | FragGrenadeAmmo.Inventory | `script-string` | CheatManager.AllWeapons |
+| `BotSG` | 23 | 890 | TeamPlayerReplicationInfo.Owner | `defaults` | Pawn.PostBeginPlay:2445 |
+<!-- /generated:checkpoint-residue -->
+
+## The first acceptance boot: the route stalls before the file is opened (2026-11-30)
+
+The acceptance the section above prepares needs a boot on a disc that carries a file only the writer could have
+produced. The first one is measured, and it **does not reach a load**: the console route stalls the guest before
+any checkpoint file is opened, on the shipped disc exactly as on the rewritten one.
+
+The run boots map index 12 (`M02B`), waits for a gameplay frame, types a `stat fps` control, then
+`loadgame C_M02B_Secondsymbol.sgs` — the spelling the shipped scripts issue (`PlayerController.LoadGame` →
+`LoadSaveGame`) — then `checkpointload …` at the same file, with a `watch` on the rewritten text before the first
+submit and one after the load. The disc is the dump with `System/Profiles/DefaultProfile/C_M02B_Secondsymbol.sgs`
+replaced by `tools/checkpoint-set.py`'s rebuild (`PlayerName` `DefaultProfile` → `ZZRULE17`, 15 differing bytes),
+2,258,370,560 bytes, md5 `f6cf4638…`; the control run boots the shipped disc, md5 `c6aa0a8c…`, at the same file.
+
+* **The control holds.** The needle is absent before the load (0 copies of `ZZRULE17` in the 128 MB dump the
+  `watch` step takes), so a copy afterwards would have meant the load applied it.
+* **Gameplay is reached.** `03-gameplay` carries the HUD at `0.2120`, and the `stat fps` control repaints 580 px
+  at +70 s with six distinct user-space EIPs: the console is open and the guest is running the level.
+* **`loadgame` takes the world away and stops it.** +30 s: 9,591 px into a HUD-less frame whose `stat fps`
+  overlay still updates (43 current / 45 average) while the 3-D picture is byte-identical at +60 s and +100 s.
+  The pad still reaches the guest in that state (3,095 px of change), so the input path is alive and the game loop
+  is not — the reading the 2026-11-14 run made, reproduced here with the rebuilt file.
+* **The file is never opened.** After the load, `ZZRULE17` is still absent from the guest, and so is the file
+  name: the 128 MB dump holds **0 copies of `ZZRULE17`** (ASCII or UTF-16LE), **0 copies of `Secondsymbol`**,
+  5 of `DefaultProfile` and 1 of `loadgame`. The engine composes that path from the level and checkpoint names, so a
+  file it had opened would leave the name in memory; the one copy is the command's, and nothing of the checkpoint
+  is resident.
+* **The second submit cannot be typed.** `checkpointload` is typed into the stalled frame and changes 0 px: the
+  console does not come back, which is why the run's last two rounds carry no reading at all.
+* **The stall is the route's, not the rewrite's.** The control run on the shipped disc with the shipped file
+  ends the same way: 3,241 px into a HUD-less frame, then 0 px at +60 s and +100 s, and no console afterwards.
+  The stalled picture differs between runs (`ckpt2`, this instrument's shipped-disc run, ended on a bright
+  prompt frame; this one on a dark frame), which
+  is exactly why the CPU and the needle are the witnesses rather than the picture.
+
+So the console route does not carry the acceptance, for any file. The next instrument is the point where
+`LoadSaveGame` composes the path — the composed name is not in RAM after the stall, so the stall is before the
+package open: a `watch` on the composed `C_<level>_<name>.sgs` string's address, or a breakpoint on the loader's
+first instruction, would say which refusal the route takes. `docs/systems/CHECKPOINTS.md`'s `+0x10` gate section
+already names the two engine-state refusals a load can meet (no level, or a purge in progress).
+
+<!-- generated:checkpoint-load -->
+<!-- /generated:checkpoint-load -->
 
 ## Not measured
 
-* Where the 1,112 residue objects are *created*. The loader constructs none of them — it rebuilds the level's
-  actor array from objects the package reader made — so their spawn bodies sit in the classes that hold the
-  references, not on the load path.
-* **The acceptance boot**: the writer's rewritten file and a disc that carries it exist (`make checkpoint-set`,
-  `tools/xemu/iso-overlay.sh`), and `checkpoint-load.sh` can be pointed at both, but no run has been observed through
-  a load with the rewritten value in place.
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
   but the header the build compiled against, or a guest read of the class's property list, is what names it.
+* **The acceptance load itself**: the boot on the rebuilt disc stalls before the checkpoint file is opened
+  (*The first acceptance boot*), so what the engine does with a *loaded* file -- the writer's rule applied by
+  the reader, and the residue reconstructed on the way -- has not been observed yet.
 
 **Answered since this list was written, and kept out of it.** The dispatch slot is named in *The slot the load
 dispatches through*: `+0x10` is the two-argument `ProcessEvent` and `Actor` overrides it with a gate. The 32
 unexplained tags are settled in *The map's block for the same actor*: 25 are zero references and 7 are the
-`ambiguous-name` collision. Neither is a residual any more.
+`ambiguous-name` collision. The residue's construction is settled in *Where the residue is constructed*: 720
+of the 1,112 objects are named by a defaults property and spawned generically, 334 by a literal, a string or a cast,
+and 58 by nothing in the packages.
