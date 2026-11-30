@@ -20782,9 +20782,10 @@ reconstruction — reproduce the 2005 behavior, not the port's fix.
 - [x] 3.6x **UT2004 L1 experiment**: the full 3374 content tree replaced the declaration-only stub route (the stubs
       existed to replace missing stock packages); `Stargateeffects` compiles to the measured `name()` type error and
       `docs/COMPILER_UT2004.md` holds the run. The 130 gate is still not solved.
-- [ ] 4.8x **stock declaration diff**: build the stock class table from the UT2004 source or packages and produce a
-      declaration-level diff per package for `docs/systems/FORK_SURFACE.md`; bucket version drift before calling a
-      difference a fork change.
+- [x] 4.8x **stock declaration diff**: the 685-row diff, the 298-row stock-lineage table, the 1,513 no-twin classes
+      and the 50 relocated names (11 copies / 39 forks) are in `docs/systems/FORK_SURFACE.md`; drift is bucketed.
+- [ ] 4.8x **native body**: the declaration surface is done; a body-level diff against stock needs a stock engine
+      binary. None is in the repo; do not infer body changes from declarations. Blocked on an external binary.
 - [x] 2.5x **tuning inventory**: the 137 files, 331/337 section resolution, the loader's own-file rule and the 670
       tuning values are measured in `inventory/tweak_*.csv` and `docs/systems/TUNING.md`; the parent-file inheritance
       is port behavior, not an image mechanism.
@@ -20905,10 +20906,10 @@ second UT2004 build.
 
 **Next.**
 
-- [ ] 4.8x **engine-lineage second tree**: read the UE2 Runtime 126/0 packages' script text (if it ships any)
-      and bucket each removal as lineage versus fork; only a removal the runtime also carries is the fork's.
-- [ ] 4.8x **the packages with no stock twin**: `UWindow`, `GUI`, `UPreview`, `AmbientCreatures` and the seven
-      fork packages; a stock UE1/UE2 `UWindow` tree would measure `UWindow`'s 78 classes.
+- [x] 4.8x **engine-lineage second tree**: the 126/0 text is read (606 classes); the drift split is in
+      `docs/systems/FORK_SURFACE.md` and the committed `stock_decl_*` table.
+- [x] 4.8x **the packages with no stock twin**: the whole-tree twin scan puts 1,513 in no stock package of any
+      name and names the 50 relocated classes; see `docs/systems/FORK_SURFACE.md`.
 - [ ] 2.5x **tuning inventory** stays as in the prior note.
 
 Files: `tools/stock-decl-diff.py`, `tools/ue2pkg.py`, `docs/PACKAGE_SCRIPT_TEXT.md`,
@@ -21543,3 +21544,18 @@ rather than a copy.
 Files: `tools/stock-decl-relocated.py`, `inventory/stock_decl_relocated*.csv`, `Makefile`,
 `docs/systems/FORK_SURFACE.md`, `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`, `PLAN.md`. No game data, no
 package, no generated package artifact.
+
+### Execution notes (2026-11-29, the 4.8x declaration surface is complete; the native body is the boundary)
+
+**What is closed.** The declaration surface is measured end to end: the 685-row `stock_decl_*` table, the 298-row
+stock-lineage attribution, the whole-tree twin scan (**1,513** classes in no stock package of any name) and the
+**50 relocated classes** (**11 copies, 39 forks**; 746 declarations, 291 fork-only and 658 stock-only). The page that
+carries the tables is `docs/systems/FORK_SURFACE.md`; the artifacts are `inventory/stock_decl_*.csv`,
+`inventory/stock_decl_lineage*.csv`, `inventory/stock_twin_*.csv` and `inventory/stock_decl_relocated*.csv`.
+
+**What is not.** A body-level diff inside stock engine functions. The fork's class table carries native
+*declarations*, not native bodies; the stock trees here carry script, not the engine binary. A body comparison needs
+a stock engine binary, and none is in the repository. The plan therefore keeps one explicit blocked task
+(`4.8x native body`) and does not infer body changes from declaration differences.
+
+Files: `PLAN.md`. No game data, no artifact changes.
