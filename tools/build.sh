@@ -5,15 +5,18 @@
 # the shipped ones; `tools/uscript-package.py` writes a whole package from that output. The default run keeps
 # those two out because the emit is ~8 minutes over the corpus, so `--emit` is what turns stage 5 and 6 on — and
 # on shipped source the packages it writes are the shipped files, which is the check that makes the rest mean
-# something. Every stage prints the command that would run it.
+# something. Stage 6 fails when a package differs (`uscript-package.py` exits 1 on any non-identical or refused
+# file), so "PASS repack" is the identity, not just "the tool ran". Every stage prints the command that would run it.
 #
 #   tools/build.sh --dry-run                      # everything that needs no compiler
 #   SG1_DUMP=~/sg1/dump tools/build.sh            # + the dump-side stages (target `full`)
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid   # the packages a hybrid build carries, with a manifest
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit   # the same, from emitted payloads (stages 5-6)
+#   SG1_DUMP=~/sg1/dump tools/build.sh --target full --emit     # the same tree, no place-by-copy stage
 #
 # Two targets (PLAN 6.4): `hybrid` is our scripts + the original assets, `full` is our scripts + re-extracted
-# assets. What each can do *today* differs, and the script says which stages it ran rather than implying the rest.
+# assets. Both run the same compile/repack/describe stages; `hybrid` also places the shipped payloads when the
+# emit is off, and `full` has nothing to place that way, so it reports the compile as SKIP and says why.
 #
 # Output: build/rebuild/<UTC>/ with one log per stage and summary.txt. Nothing is committed.
 set -u
@@ -63,6 +66,41 @@ stage() {  # stage NAME COMMAND...
 
 skip() { say "SKIP  $1  ($2)"; }
 
+# Stages 7-8 describe whatever tree a target placed. The database the tree hands the engine is *written*, not
+# copied: the cook's file is a record set about the whole game and predates UPreview.u, so a copy describes a
+# tree half of which the build does not place (`docs/PACKAGE_CHECK.md`). The records are the same function of
+# header + name table the quick transform reproduces, the stage reads its own output back, and the cook's
+# records stay the independent reference. Both targets place the same 18 packages, so both describe them the
+# same way -- a `full` build used to skip this half entirely and hand back a tree with no manifest at all.
+describe_tree() {  # describe_tree SYSTEM-DIR
+    dtsystem=$1
+    if [ -d "$out/workdir/System" ]; then
+        stage write-check-data python3 tools/package-check-emit.py --tree "$out/workdir/System" \
+            --out "$out/workdir/System/Packages.md5" \
+            $([ -f "$dtsystem/Packages.md5" ] && printf -- '--records %s' "$dtsystem/Packages.md5")
+    else
+        skip write-check-data "no repacked tree was placed (compile/repack did not run)"
+    fi
+    if [ -d "$out/workdir/System" ] && [ -f "$dtsystem/Packages.md5" ]; then
+        # Every record whose package is in this tree must still hash to its stored digest, so a rebuild that
+        # moves a name table or an export offset fails here instead of at the title screen.
+        stage package-check python3 tools/package-check-quick.py "$out/workdir/System" \
+            --records "$dtsystem/Packages.md5" -o "$out"
+    else
+        skip package-check "needs a repacked tree and the cook's Packages.md5 to check it against"
+    fi
+    if [ -d "$out/workdir/System" ]; then
+        stage manifest python3 tools/build-manifest.py "$out/workdir/System" "$dtsystem" -o "$out"
+    else
+        skip manifest "no repacked tree to describe"
+    fi
+    if [ -d "$out/source-tree" ]; then
+        stage source-count sh -c "test \$(find '$out/source-tree' -name '*.uc' | wc -l) -eq 2319"
+    else
+        skip source-count "no source tree was written"
+    fi
+}
+
 say "rebuild $stamp  target $target"
 say "repository $(git rev-parse --short HEAD 2>/dev/null || echo 'not a git checkout')"
 say "python $(python3 -V 2>&1 | cut -d' ' -f2)"
@@ -70,17 +108,18 @@ say "dump ${SG1_DUMP:-<unset>}"
 say "compiler ${UCC:-<unset>}"
 say ""
 
+system="${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System"
+
 # 1. The container format. Proven by a round trip, not by inspection: every package is re-laid through the
 #    writer's own placement path and must come back byte-identical.
-stage writer-relay python3 tools/pkg-write.py "${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System" --relay
+stage writer-relay python3 tools/pkg-write.py "$system" --relay
 
 # 2. Rebuild identity (PLAN 6.1/6.3). The writer assembles each package from its own model and must reproduce the
-#    original byte for byte. That is also why determinism needs no separate test today: the payloads are copied,
-#    so there is nothing that could differ between runs. The real determinism test arrives with a compiler, which
-#    is exactly the stage below that is missing — saying "6.3 done" on the strength of a copied payload would be
-#    the kind of claim this project avoids.
-if [ -d "${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System" ]; then
-    stage rebuild-identity sh -c 'python3 tools/pkg-write.py "'"${SG1_DUMP:-$HOME/sg1/dump}"'/Stargate_SG-1_-_The_Alliance-2005-12-15/System" --rebuild > "'"$out"'/rebuild.txt" 2>&1 &&
+#    original byte for byte. That is also why determinism needs no separate test for a *copy*: there is nothing
+#    that could differ between runs. The generated-payload determinism test is stage 6's own report, and 6.3
+#    stays open on the part a compiler owns (timestamps, name ordering).
+if [ -d "$system" ]; then
+    stage rebuild-identity sh -c 'python3 tools/pkg-write.py "'"$system"'" --rebuild > "'"$out"'/rebuild.txt" 2>&1 &&
         grep -q "18 of 18 packages rebuild byte for byte" "'"$out"'/rebuild.txt"'
 else
     skip rebuild-identity "no package directory at ${SG1_DUMP:-$HOME/sg1/dump}"
@@ -90,99 +129,54 @@ fi
 #    The tree is written once and copied before the merge, because the two consumers want different things: the
 #    compiler reads the merged tree, and a class's `ScriptText` payload does **not** carry its `defaultproperties`
 #    block, so stage 6 writes the text from the unmerged copy (`--text-dir`).
-if [ -d "${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System" ]; then
-    stage source-tree python3 tools/pkg-script-text.py \
-        "${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System" --tree --write "$out/text-tree"
+if [ -d "$system" ]; then
+    stage source-tree python3 tools/pkg-script-text.py "$system" --tree --write "$out/text-tree"
     cp -a "$out/text-tree" "$out/source-tree"
-    stage merge-defaults python3 tools/defaults-emit.py \
-        "${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System" --merge "$out/source-tree"
+    stage merge-defaults python3 tools/defaults-emit.py "$system" --merge "$out/source-tree"
 else
     skip source-tree "needs the dump (the classes ship their own source inside the packages)"
     skip merge-defaults "needs the dump"
 fi
 
-# 4. The target. A hybrid build carries the original assets and our scripts. Without `--emit` the packages it
-#    hands the engine are the writer's own assembly of the shipped payloads (a copy, proven by the manifest);
-#    with `--emit` they are written from `tools/uscript-emit.py`'s output, and on shipped source the two are the
-#    same bytes -- which is the point of the stage rather than a way around it.
-if [ "$target" = hybrid ]; then
-    system="${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System"
+# 4. A hybrid build without `--emit` places the writer's own assembly of the shipped payloads: a copy, proven
+#    by the manifest. The `full` target generates its packages instead (stage 5), so it has nothing to place here.
+if [ "$target" = hybrid ] && [ "$emit" != 1 ] && [ -d "$system" ]; then
     mkdir -p "$out/workdir/System"
-    if [ "$emit" = 1 ] && [ -d "$out/source-tree" ]; then
-        stage compile python3 tools/uscript-emit.py --tree "$out/source-tree" --dump "$system" \
-            -o "$out/emit" --residue-out "$out/emit/res"
-        stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" \
-            --write "$out/workdir/System" --text-dir "$out/text-tree" --csv "$out/package_emit.csv"
-    else
-        stage place-packages python3 tools/pkg-write.py "$system" --rebuild --write "$out/workdir/System"
-        skip compile "the shipped payloads are placed as they are; --emit writes every body from the emitter instead"
-        skip repack "needs emitted payloads (--emit)"
-    fi
-    # The database this tree hands the engine is *written*, not copied: the cook's file is a record set about
-    # the whole game and predates UPreview.u, so a copy describes a tree half of which the build does not place.
-    # The records are the same function of header + name table the quick transform reproduces
-    # (docs/PACKAGE_CHECK.md), and the stage reads its own output back before the next stage trusts it.
-    stage write-check-data python3 tools/package-check-emit.py --tree "$out/workdir/System" \
-        --out "$out/workdir/System/Packages.md5" \
-        $([ -f "$system/Packages.md5" ] && printf -- '--records %s' "$system/Packages.md5")
-    if [ -f "$system/Packages.md5" ]; then
-        # The cook's records are still the independent reference: every record whose package is in this tree
-        # must still hash to its stored digest, so a rebuild that moves a name table or an export offset fails
-        # here instead of at the title screen.
-        stage package-check python3 tools/package-check-quick.py "$out/workdir/System" \
-            --records "$system/Packages.md5" -o "$out"
-    else
-        skip package-check "no Packages.md5 to check the placed packages against"
-    fi
-    stage manifest python3 tools/build-manifest.py "$out/workdir/System" "$system" -o "$out"
-    if [ -d "$out/source-tree" ]; then
-        stage source-count sh -c "test \$(find '$out/source-tree' -name '*.uc' | wc -l) -eq 2319"
-    else
-        skip source-count "no source tree was written"
-    fi
-    # The tree this stage used to ask an HDD for is the *disc*: every boot mounts an XISO (`docs/XEMU.md`), the
-    # engine reads its packages and its checkpoints from it, and `tools/xemu/iso-overlay.sh` builds one from this
-    # build's output with named files replaced.
-    skip boot "build the disc from this tree with tools/xemu/iso-overlay.sh OUT.iso PATH=FILE, then boot it with tools/xemu/checkpoint-load.sh (docs/systems/CHECKPOINTS.md)"
+    stage place-packages python3 tools/pkg-write.py "$system" --rebuild --write "$out/workdir/System"
 else
-system="${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System"
-# 4. Compile. `tools/uscript-emit.py` is this project's front end -- no `ucc` reads a 130/4 package -- and it
-#    compiles the 11,687 bodies it walks to the shipped bytes. It is behind `--emit` because the walk is ~8 minutes.
-if [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
+    if [ "$emit" = 1 ]; then
+        skip place-packages "the packages are written from the emitter, not copied"
+    else
+        skip place-packages "target $target has no payload source without --emit"
+    fi
+fi
+
+# 5-6. Compile and repack. `tools/uscript-emit.py` is this project's front end -- no `ucc` reads a 130/4 package
+#    (a stock UE2 Runtime 2226 stops in `SerializeExpr`, docs/COMPILER.md) -- and it compiles the 11,687 bodies
+#    it walks to the shipped bytes. It is behind `--emit` because the walk is ~8 minutes. Stage 6 writes every
+#    payload from that output, recomputes the header's size dword and re-lays the tables; it fails on any package
+#    that is not the shipped file, so on shipped source its PASS *is* "18 of 18 identical".
+if [ "$dry" = 1 ]; then
+    skip compile "dry run: would walk the source tree with tools/uscript-emit.py"
+    skip repack "dry run: would write every payload with tools/uscript-package.py"
+elif [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
+    mkdir -p "$out/workdir/System"
     stage compile python3 tools/uscript-emit.py --tree "$out/source-tree" --dump "$system" \
         -o "$out/emit" --residue-out "$out/emit/res"
-    # 5. Repack: every payload written from the emitter's output, the header's size dword recomputed, the tables
-    #    re-laid out. On shipped source the stage's own report must say 18 of 18 identical.
     stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" \
         --write "$out/workdir/System" --text-dir "$out/text-tree" --csv "$out/package_emit.csv"
 elif [ "$emit" = 1 ]; then
     skip compile "--emit needs the dump and a source tree (stage 3)"
     skip repack "needs stage 5"
-elif [ -n "${UCC:-}" ] && [ -x "${UCC:-}" ]; then
-    if [ "$dry" = 1 ]; then
-        skip compile "dry run: would invoke $UCC"
-    else
-        stage compile sh -c "${UCC} make -n >/dev/null"
-    fi
-    skip repack "an external ucc produces packages this writer does not model yet"
 else
-    skip compile "no ucc; this project's front end is tools/uscript-emit.py, and --emit runs it over the source tree"
+    skip compile "the shipped payloads are placed as they are; --emit writes every body from the emitter instead"
     skip repack "needs emitted payloads (--emit)"
 fi
 
-# 6. The package check. Both halves are measured: the transform (`0x00121cf0`: header dwords + the name table,
-#    reproduced for 168 of 168 shipped packages) and the writer, which assembles the database itself
-#    (tools/package-check-emit.py). A tree this target repacked can be checked against the cook's records.
-if [ -d "$out/workdir/System" ] && [ -f "$system/Packages.md5" ]; then
-    stage package-check python3 tools/package-check-quick.py "$out/workdir/System" \
-        --records "$system/Packages.md5" -o "$out"
-else
-    skip package-check "needs a repacked tree and the cook's Packages.md5 to check it against"
-fi
-
-# 7. Boot. Needs a repacked asset tree, so it follows 5-6; the boot harness itself exists (tools/xemu/smoke.py).
-skip boot "needs a disc built from this tree first; the join is tools/xemu/iso-overlay.sh (docs/systems/CHECKPOINTS.md)"
-fi
+# 7-8. What the placed tree is: its own Packages.md5, the cook's records checked against it, a manifest, and the
+#    source count. Then boot, which needs a disc and the runtime instrument rather than another tool here.
+describe_tree "$system"
+skip boot "build the disc from this tree with tools/xemu/iso-overlay.sh OUT.iso PATH=FILE, then boot it with tools/xemu/checkpoint-load.sh (docs/systems/CHECKPOINTS.md)"
 
 say ""
 say "stages that ran: $([ "$fail" = 0 ] && echo PASS || echo FAIL)"

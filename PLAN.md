@@ -2798,7 +2798,19 @@ report cites file-level evidence for each claim.
       (2026-11-30):** `--text-dir` writes every class's `ScriptText` from the source tree -- **2,319 of 2,319
       written, none changed** on the shipped tree, 18 of 18 files still identical -- so an edited class moves its
       text, its body and its class-text pair together (`MainMenu` 2,094 -> 2,095 characters, two payloads resized,
-      file 285,884 -> 285,886). What is left of 6.1 is the defaults blocks (495 classes).
+      file 285,884 -> 285,886). What is left of 6.1 is the defaults blocks. **The 495-class gap was a join, not a
+      hole (2026-11-30):** `tools/compile-readiness.py` took its defaults state from `class_defaults_per_class.csv`,
+      the locator's floor-of-two verdict, so it counted two *measured* populations as missing -- the **317 one-tag
+      blocks** the renderer writes (`origin=group-end`: their start is the class record's closing group's end, so a
+      second walk that reads no property tag confirms them) and the **331 classes whose payload carries no defaults
+      buffer at all** (the record ends on the terminator; `inventory/class_defaults_misses.csv` `empty-block`). The
+      join now reads the renderer's ledger (`inventory/class_defaults_emit_classes.csv`) and the misses ledger, and
+      refuses to run when they disagree: **2,312 of 2,319 classes (99.7%)** -- 1,197 `read` + 869 `not-applicable` +
+      246 `empty` -- and **7 `contradicted`**, each a located parse that types a declared property as something its
+      kind forbids (`Engine.Armor`, `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`,
+      `IpDrv.MasterServerClient`, `StargateMenus.MultiplayerMapFileList`, `StargateVehicles.VehicleRemoteTurret`).
+      What is still missing for 6.1 is the binary serialisation of an *edited* `defaultproperties` block -- the
+      renderer writes the text a compiler would consume, and nothing here writes the property stream.
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the
@@ -2854,9 +2866,15 @@ report cites file-level evidence for each claim.
       `Packages.md5`, then `tools/build-manifest.py` writes `manifest.csv` (size + SHA-256 against the source, and
       the stage fails unless all 18 are `identical=1`) and `missions.csv` (the 18 campaign rows the build carries,
       joined from `inventory/campaign_matrix.csv`). `full` is the same stages plus `compile`/`repack`/`package-check`
-      /`boot`, which report SKIP with their reason. **What is still missing**: a hybrid build's script half is a
-      *source tree*, not packages (no `ucc`, PLAN 3.6), and the "which missions boot in each" column needs an HDD
-      image built from these packages, so it stays empty.
+      /`boot`, which report SKIP with their reason. **Both targets now run the same compile/repack/describe half**
+      (2026-11-30): `compile` and `repack` are hoisted out of the target branch, so `--target full --emit` writes its
+      18 packages from the emitter's output and then runs `write-check-data` / `package-check` / `manifest` /
+      `source-count` exactly as `hybrid` does -- a `full` build used to hand back a tree with no manifest and no
+      `Packages.md5` of its own, which is what "the packages are placed" looks like once nothing is copied. The
+      stages share one function (`describe_tree`), the external-`ucc` branch is gone (a stock UE2 `ucc` cannot read
+      a 130/4 package, `docs/COMPILER.md`), and `--dry-run` reports 5-6 as a dry run instead of walking the corpus.
+      **What is still missing**: a hybrid build's script half is a *source tree*, not packages without `--emit`,
+      and the "which missions boot in each" column needs a disc built from these packages, so it stays empty.
 
 **Acceptance:** `tools/build.sh` on a clean checkout produces bootable packages; rebuilt-vs-original package diffs
 are limited to expected fields (checksum/timestamp) and documented.
@@ -22089,3 +22107,53 @@ measured it at package scale, statically (no xemu, no ISO: the other stream owns
 Files: `tools/uscript-package.py`, `tools/pkg-write.py`, `tools/build.sh`, `Makefile`, `inventory/package_emit.csv`,
 `inventory/artifact_hashes.csv`, `docs/COMPILE.md`, `docs/L1_READINESS.md`, `docs/REBUILD.md`, `docs/PATH.md`,
 `docs/UNKNOWNS.md`, `docs/ARTIFACTS.md`, `PLAN.md`. No game data, no decompiled output.
+
+### Execution notes (2026-11-30, the compile stage's defaults are a ledger join, and both targets describe their tree)
+
+6.1 has been "blocked on 495 defaults blocks" for weeks, and this run found that 488 of them were a **join**, not a
+hole: `tools/compile-readiness.py` read the locator's floor-of-two verdict (`class_defaults_per_class.csv`) and so
+counted two populations the defaults work had already measured as missing. It now reads the renderer's ledger and
+the verdict rule's reasons, and refuses to run when the two disagree. Static only (no xemu, no ISO: the other
+stream owns the runtime).
+
+- **Readiness is 2,312 of 2,319 (99.7%), and the 7 are named.** States are `read` 1,197 (a block the renderer
+  writes, every tag a declared property) + `not-applicable` 869 (nothing in the ancestry to set) + `empty` 246 (the
+  class record's closing group ends on the payload's terminator, so the class ships no defaults buffer and a rebuild
+  writes nothing) + `contradicted` 7. The two measured populations the old join counted as gaps: the **317 one-tag
+  blocks** (exactly the 317 `origin=group-end` rows: the start is the record's own end, confirmed by a walk that
+  reads no property tag) and the **331 `empty-block` classes** (`inventory/class_defaults_misses.csv`).
+- **The new join is gated on the ledgers agreeing.** A class called `read` must be `clean` in
+  `inventory/class_defaults_emit_classes.csv`, an `empty` one must be `empty-block` and withheld there, and a
+  missing ledger row is a failure rather than a gap -- the failure names the classes. `--check` compares both CSVs,
+  `--check-doc` the block in `docs/COMPILE.md`, and the rollup's columns move with it
+  (`defaults_empty`, `defaults_contradicted` instead of `no_defaults_block`, `defaults_ambiguous`).
+- **The seven that remain are one shape each, not a search problem:** `Engine.Armor` (a `single-property` parse),
+  `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
+  `StargateMenus.MultiplayerMapFileList` (a declared property typed as something its kind forbids) and
+  `StargateVehicles.VehicleRemoteTurret` (a value wider than the grammar). None is a class whose block was never
+  found; each is a parse that contradicts the class, and a type correction in the value grammar is the rule that
+  would move them (`docs/CLASS_DEFAULTS.md`, *The 342 withheld classes get a reason*).
+- **`tools/build.sh` runs the same compile/repack/describe half for both targets.** `compile` and `repack` are
+  hoisted out of the target branch and the four description stages (`write-check-data`, `package-check`, `manifest`,
+  `source-count`) are one function, `describe_tree`, so `--target full --emit` now hands back its own
+  `Packages.md5` and a manifest instead of a bare tree. The external-`ucc` branch is gone (a stock UE2 `ucc` cannot
+  read a 130/4 package, `docs/COMPILER.md`), `--dry-run` reports 5-6 as a dry run instead of walking the corpus,
+  and the header no longer claims determinism is untested for copied payloads.
+- **Measured runs.** `--target hybrid` (no emit): every stage PASS in **13 s**, manifest `identical=1` for all 18.
+  `--target full --emit`: `compile` walked **11,687 of 11,687** bodies (0 not modelled, residue 0 rows), `repack`
+  reported **18 identical, 0 refused** -- 12,472 `Function` payloads of which 11,687 written and 785 carried, 2,319
+  `ScriptText` payloads written and 0 changed -- then `write-check-data`, `package-check` (168 records) and
+  `manifest` passed on the generated tree. The emits agree with `inventory/package_emit.csv` to the row.
+- **Docs corrected in place:** `docs/REBUILD.md`'s stage 4 (1,664 -> **1,981** merged blocks), stage 7 ("blocked on
+  5-6" -> both targets write the database), the `full` target row (it no longer reports 5-7 as SKIP for want of a
+  `ucc`), and the `--dry-run`/`UCC` bullet; `docs/PATH.md`'s input rows and critical-path item 1; `docs/COMPILE.md`'s
+  defaults row, the paragraph under the generated block, and items 1-2 plus the *Not measured* list.
+- **Not in this PR:** a boot of a disc whose `System/` is the 18 regenerated packages with the edited
+  `StargateMenus.u` swapped in (the runtime stream's instrument), the **binary** serialisation of an edited
+  `defaultproperties` block (no tool here writes a class's property stream from text), and the seven type
+  corrections themselves. `docs/UNKNOWNS.md` gains no entry: U46 was settled in the previous bundle and nothing here
+  raises a new unknown -- the seven are tracked on `docs/COMPILE.md`, not as an open question.
+
+Files: `tools/compile-readiness.py`, `tools/build.sh`, `inventory/compile_readiness.csv`,
+`inventory/compile_readiness_by_package.csv`, `docs/COMPILE.md`, `docs/REBUILD.md`, `docs/PATH.md`, `PLAN.md`, and
+the artifact index/hashes pair. No game data, no decompiled output.

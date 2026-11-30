@@ -163,7 +163,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/clearconfig_entries.csv` | 6 | 14 | `make loadconfig-entries` |
 | `inventory/clive_engine_methods.csv` | 42 | 7 | **no generator** |
 | `inventory/cminiport_methods.csv` | 52 | 9 | **no generator** |
-| `inventory/compile_readiness.csv` | 2319 | 10 | `make compile-readiness` |
+| `inventory/compile_readiness.csv` | 2319 | 11 | `make compile-readiness` |
 | `inventory/compile_readiness_by_package.csv` | 18 | 7 | `make compile-readiness` |
 | `inventory/config_class_refs.csv` | 65 | 12 | `make ci` |
 | `inventory/config_class_refs_summary.csv` | 11 | 3 | `make ci` |

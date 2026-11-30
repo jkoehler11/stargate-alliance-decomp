@@ -12,52 +12,63 @@ Per class, four things a compiler would need:
 | input | source of truth | present |
 |---|---|---|
 | shipped source | `inventory/package_script_text.csv` | **2,319 of 2,319 classes** |
-| defaults: a block whose every property the class declares, or no properties in its ancestry to set | `inventory/class_defaults_per_class.csv` | **every class accounted for** — the states table below has the split |
+| defaults: the block the class carries — written by the renderer, absent because nothing is declared, or measured empty | `inventory/class_defaults_emit_classes.csv` + `inventory/class_defaults_misses.csv` | **2,312 of 2,319** — the states table below is the split, and what the other 7 are is named under *What still has to be true* |
 | a superclass that is itself in the tree | `inventory/classes.csv` | **2,319 of 2,319** (case-insensitive: the inventory spells `GamePlay` while `package_of_super` says `Gameplay`) |
 | function/native counts, so `ucc` knows what has a C++ side | `inventory/classes.csv` | 10,335 functions, 797 of them native |
 
 <!-- generated:compile-readiness -->
 
-**1,824 of 2,319 classes (78.7%) have every input.**
+**2,312 of 2,319 classes (99.7%) have every input.**
 
-| `defaults_state` | classes | blocks the compile loop? |
-|---|---:|---|
-| `read` — a block whose every property the class declares | 955 | no |
-| `not-applicable` — no properties anywhere in its ancestry | 869 | no |
-| `ambiguous` — block found, not every property declared | 247 | yes |
-| `none` — declares properties, no block located | 248 | yes |
+| `defaults_state` | classes | evidence | blocks the compile loop? |
+|---|---:|---|---|
+| `read` — a block the renderer writes, every tag a property the class declares | 1,197 | `clean` in the emit ledger | no |
+| `not-applicable` — no properties anywhere in its ancestry | 869 | nothing to set | no |
+| `empty` — the record closes on the payload's terminator: no defaults buffer | 246 | `empty-block` in the misses ledger | no |
+| `contradicted` — a located parse the class cannot account for | 7 | `type-contradiction`, `single-property` or `trailer-over-64` | yes |
 
-| package | classes | ready | no block | ambiguous |
+| package | classes | ready | empty | contradicted |
 |---|---:|---:|---:|---:|
-| `StargateContent` | 567 | 92.9% | 10 | 30 |
-| `Engine` | 367 | 58.3% | 84 | 69 |
-| `StargateGame` | 306 | 74.5% | 43 | 35 |
-| `GamePlay` | 262 | 76.7% | 22 | 39 |
-| `Sharpeffects` | 158 | 98.7% | 2 | 0 |
-| `GUI` | 148 | 91.2% | 5 | 8 |
-| `StargateVehicles` | 142 | 90.8% | 5 | 8 |
-| `StargateMenus` | 98 | 69.4% | 3 | 27 |
-| `UWindow` | 78 | 16.7% | 44 | 21 |
-| `Stargateeffects` | 77 | 94.8% | 3 | 1 |
-| `UDebugMenu` | 38 | 86.8% | 4 | 1 |
-| `AmbientCreatures` | 18 | 94.4% | 1 | 0 |
-| `Editor` | 16 | 87.5% | 2 | 0 |
-| `IpDrv` | 14 | 42.9% | 3 | 5 |
-| `UnrealEd` | 12 | 33.3% | 6 | 2 |
-| `Core` | 7 | 42.9% | 4 | 0 |
-| `Fire` | 7 | 0.0% | 7 | 0 |
-| `UPreview` | 4 | 75.0% | 0 | 1 |
+| `StargateContent` | 567 | 100.0% | 10 | 0 |
+| `Engine` | 367 | 99.5% | 83 | 2 |
+| `StargateGame` | 306 | 100.0% | 43 | 0 |
+| `GamePlay` | 262 | 99.6% | 22 | 1 |
+| `Sharpeffects` | 158 | 100.0% | 2 | 0 |
+| `GUI` | 148 | 100.0% | 5 | 0 |
+| `StargateVehicles` | 142 | 99.3% | 4 | 1 |
+| `StargateMenus` | 98 | 99.0% | 3 | 1 |
+| `UWindow` | 78 | 100.0% | 44 | 0 |
+| `Stargateeffects` | 77 | 100.0% | 3 | 0 |
+| `UDebugMenu` | 38 | 100.0% | 4 | 0 |
+| `AmbientCreatures` | 18 | 100.0% | 1 | 0 |
+| `Editor` | 16 | 100.0% | 2 | 0 |
+| `IpDrv` | 14 | 85.7% | 3 | 2 |
+| `UnrealEd` | 12 | 100.0% | 6 | 0 |
+| `Core` | 7 | 100.0% | 4 | 0 |
+| `Fire` | 7 | 100.0% | 7 | 0 |
+| `UPreview` | 4 | 100.0% | 0 | 0 |
 
-Blockers across the tree: no-defaults-block 248, defaults-ambiguous 247.
+Blockers across the tree: defaults-contradicted 7.
 
 <!-- /generated -->
 
-`Sharpeffects` (98.7%) and `Stargateeffects` (94.8%) are the best; `Fire` (0.0%) and `UWindow` (16.7%) the worst,
-and the state column says why: `UWindow` inherits most of its properties from `GUI`/`Core`, and `Fire`'s fractals
-declare almost nothing, so there the block test is near-vacuous. This paragraph used to quote a **different** table
-(`Stargateeffects` 89.6%, `UWindow` 6.4%) that had been left below the generated block as a duplicated fragment,
-along with a "400 + 207" decomposition of the blockers that matched no state on the page; both are removed rather
-than reconciled, because the block above is the artifact and the prose that disagreed with it was stale.
+`StargateContent`, `Sharpeffects` and `Stargateeffects` sit at 100%; `IpDrv` (85.7%) is the worst package, and the
+state column says why rather than which package is hard. **The number moved because the join moved, not because a
+byte changed.** This page used to read the locator's floor-of-two verdict in `class_defaults_per_class.csv`, and
+that counted two measured populations as gaps: the **317 one-tag blocks** the renderer writes (exactly the 317
+starts the class record's closing group ends on, `origin=group-end`), and the **331 classes that carry no defaults
+buffer at all** — their record's group ends on the payload's terminator, so the class ships an empty property
+stream and a rebuild writes nothing (`empty-block` in `inventory/class_defaults_misses.csv`,
+`docs/CLASS_DEFAULTS.md` *The record ends on the payload's terminator*). Both are inputs the compile loop has, and
+counting them is what moves readiness from 1,824 to 2,312. The seven that remain are not a class whose block was
+never found: each is a located parse that contradicts the class's own declaration (5 type contradictions, 1
+`single-property`, 1 value wider than the grammar), named under *What still has to be true* below.
+
+**`read` therefore means a block the class accounts for, not a block with every declared property in it.** The
+test has always been that every property *the block names* is declared by the class, and the 317 one-tag blocks
+pass it; the reason they were withheld before is that a floor of two could not rule out a parse of the record's own
+bytes, and the record's end now rules it out independently. Whether a one-tag block is *complete* for its class
+stays unmeasured and is the first item under *Not measured*.
 
 ## The compile stage, joined: a whole package written from emitted bodies
 
@@ -147,18 +158,25 @@ declaration after it moves by exactly the one character. Every other class in th
 from what the disc already carries, and the edited package is the other stream's instrument (a boot). It also says
 nothing about a class whose text adds or removes a *declaration* — the pair rule refuses a candidate list that
 changes shape rather than guessing, and no such edit is measured here — nor about a class's `defaultproperties`
-serialisation, which is still the 495-class gap below.
+serialisation: the renderer writes the *text* a compiler would consume (`inventory/class_defaults_emit_classes.csv`),
+and the binary stream a rebuilt class carries is still the gap below.
 
 ## What still has to be true before 3.6 can start
 
-1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route: the
-   front end here compiles the 11,687 bodies it walks to the shipped bytes, a whole package written from that
-   output is the shipped file, and the class's `ScriptText` payload is written from the same tree (an edit moves
-   text, body and pairs together). What the front end does not have is the rest of a compiler's job — a class's
-   `defaultproperties` serialisation (the 495 classes above) and a refusal-free path through a *new* construct.
-2. **A block for the 495 classes** — a second, independent locator rule, or defaults from another serialisation
-   path. Until then a rebuilt class differs from the shipped one in every default property, and every weapon's
-   damage and vehicle's mass lives in those blocks.
+1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route or the
+   critical path: the front end here compiles the 11,687 bodies it walks to the shipped bytes, a whole package
+   written from that output is the shipped file, the class's `ScriptText` payload is written from the same tree,
+   and the defaults a class carries are accounted for on 2,312 of 2,319 classes. What no tool here does is the
+   *binary* half of a compiler's defaults job — serialising an edited `defaultproperties` block into a class's
+   property stream — so a rebuilt class with an edited default would still carry the shipped bytes.
+2. **A block for the seven contradicted classes** — `Engine.Armor` (`single-property`), `Engine.ArmorPickup`,
+   `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
+   `StargateMenus.MultiplayerMapFileList` (type contradictions) and `StargateVehicles.VehicleRemoteTurret` (a value
+   wider than the grammar). Every one is a parse that names one declared property and types it as something its kind
+   forbids, or carries an undeclared 147- or 91-byte value; a type correction in the value grammar is the rule that
+   would move them, and `docs/CLASS_DEFAULTS.md` *The 342 withheld classes get a reason* is where the shapes are
+   named. Until then a rebuilt class differs from the shipped one in those classes' default properties, which is a
+   much smaller population than the 495 this page used to name.
 3. **A bytecode comparator** (3.7) before any rebuild is *trusted*: matching source text is not matching
    compilation, and `ScriptText` has already been through the retail compiler.
 
@@ -167,7 +185,8 @@ serialisation, which is still the 495-class gap below.
 * Whether the shipped source compiles clean — `L1` stays `--` in `docs/STATUS.md`, not `0%`.
 * Whether the classes that are ready would produce byte-identical bytecode: the emitter says every body it walks
   is identical, which is a statement about the shipped source, not about a change.
-* How many of the 495 ambiguous or missing blocks are *wrong* rather than tied; the tie-break is a rule of thumb
-  (`docs/CLASS_DEFAULTS.md`) and this page counts them as blocked rather than guessing.
+* Whether the 317 one-tag blocks are *complete* for their classes. They are located at the record's end, every tag
+  in them is a declared property, and a class that sets two properties while shipping one tag would render one
+  short — no byte test on the block alone can tell, because the shipped text is not an oracle for defaults.
 * Whether a package this project wrote is accepted by a loader at package scale: the boot history on
   `docs/L1_READINESS.md` is per-body, and the whole-package disc is the next experiment there.
