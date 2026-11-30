@@ -1006,8 +1006,33 @@ payloads and the other 97 class texts in the package are the shipped bytes.
 
 **What it does not prove.** Nothing here boots: the edited package is the same disc experiment named above, now
 carrying an edited *text* as well as an edited body. It says nothing about a text edit that adds or removes a
-declaration — the pair rule refuses a candidate list whose shape changes rather than guessing — and nothing about
-`defaultproperties`, which is not in `ScriptText` at all -- that is `tools/uscript-defaults.py`'s measurement, and it now compiles **1,980 of 1,981** located blocks (the section below, `docs/COMPILE.md`).
+declaration — the *removal* half is the section below; the *added* half needs a `Function` payload's front, whose
+first five values are not decoded — and nothing about `defaultproperties`, which is not in `ScriptText` at all --
+that is `tools/uscript-defaults.py`'s measurement, and it now compiles **1,981 of 1,981** located blocks (the
+section below, `docs/COMPILE.md`).
+
+## A declaration removed moves the export table, and the exports follow the text (measured 2026-11-30)
+
+Every package result on this page up to here changes *payloads*: a body, a text, a defaults stream. A compile loop
+also edits the declaration **set**, and that is a table edit — the export table gains or loses a record and the
+header's export count follows. `tools/uscript-package.py --drop PACKAGE/CLASS.FUNCTION` writes the removal half:
+`StargateMenus/SinglePlayerNewGame.DoNo`, the package's last export and an override its base still declares, leaves
+**1,809 -> 1,808** exports, the class text **623 -> 578** characters, the file **285,884 -> 285,782** bytes, with
+**333 of 333** remaining `Function` payloads written from the emitter, **1** payload resized (the text), **0**
+refused, and the same sha256 on a second run.
+
+**The class's exports are its declarations, both ways.** Four `Function` exports remain and four `function`
+declarations are in its text (`DoYes`, `LoadMap`, `HandleParameters`, `SetURL`); `DoNo` is in neither. The three
+declarations after the cut have their pairs recomputed against the shorter text and move by exactly the cut
+(**-45 characters, -5 lines**), the one before it is unmoved and byte-identical, and every other payload in the
+package is the shipped bytes. So the pair is a position in a text whose declaration set moved, not a distance the
+writer has to search for.
+
+**What it does not prove.** The drop is the table's **last** record only — a middle removal renumbers every record
+after it, which is a different job and is named rather than attempted (`docs/UNKNOWNS.md` U46) — the name table
+keeps the dropped name (an unused entry is legal; removing it renumbers the name indices), and nothing here boots:
+the disc experiment above is still the next instrument, now able to carry one fewer export as well as an edited
+text.
 
 ## The defaults half stops being a class-wide gap (measured 2026-11-30)
 

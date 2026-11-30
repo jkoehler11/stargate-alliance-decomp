@@ -2841,9 +2841,15 @@ report cites file-level evidence for each claim.
       `package-check` and the manifest, so a compile loop's input is a build rather than a failed gate -- one word
       in `MainMenu.uc` builds **17 identical + 1 expected edit**, two payloads resized, deterministic across two
       runs (`inventory/compile_readiness.csv` reads **2,319 of 2,319** ready again after the no-block ledger was
-      restored; `docs/COMPILE.md`). What is left of 6.1 is an edit that changes the **export set** -- adding or
-      removing a declaration changes the export table and the pair rule refuses a candidate list that changes
-      shape -- and the boot of a disc built from a regenerated `System/` (the runtime stream's instrument).
+      restored; `docs/COMPILE.md`). **6.1 now writes the removal half of an export-set edit (2026-11-30):**
+      `tools/uscript-package.py --drop PACKAGE/CLASS.FUNCTION` drops a declaration's `Function` export and payload,
+      rewrites the header's export count, cuts the declaration out of the class text and moves every later pair by
+      exactly the cut -- `StargateMenus/SinglePlayerNewGame.DoNo` writes **1,809 -> 1,808** exports, text 623 -> 578
+      characters, file 285,884 -> 285,782 bytes, **333 of 333** bodies from the emitter, 0 refused, deterministic
+      (`inventory/package_drop.csv`, `make package-drop`). What is left of 6.1 is the **added** direction -- a new
+      `Function` export needs a payload whose six-value front has only its sixth value decoded, so there is nothing
+      to synthesise the other five from -- a middle removal (indices are positions, so it renumbers) and the boot of
+      a disc built from a regenerated `System/` (the runtime stream's instrument).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the

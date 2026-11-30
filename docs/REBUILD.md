@@ -25,16 +25,17 @@ One directory per run under `build/rebuild/<UTC>/`, one log per stage, `summary.
 | 3 | `source-tree` | the 2,319 classes' own source is written out as one `.uc` per class; a copy is kept **before** the defaults merge, because a class's text payload does not carry its `defaultproperties` | **proven** |
 | 4 | `merge-defaults` | each class's `defaultproperties` block is merged into that tree — **1,981 of 2,319 classes**, which is every block the renderer writes: 1,664 the locator's floor of two calls clean plus the **317 one-tag blocks** whose start is the class record's own end (`inventory/class_defaults_emit_classes.csv`) | **proven** |
 | 5 | `compile` | a compiler turns that tree into `.u` payloads | **proven with this project's front end** (`--emit`): `tools/uscript-emit.py` compiles the 11,687 bodies it walks to the shipped bytes. No `ucc` reads a 130/4 package, so an external compiler is not in the loop |
-| 6 | `repack` | generated payloads are placed by the writer | **proven** (`--emit`): `tools/uscript-package.py` writes every `Function` payload from that output, recomputes the header dword and re-lays the tables — **18 of 18 packages byte-identical** on the shipped tree, one payload resized when a class compiles at a new length. With `--text-dir` it writes each class's `ScriptText` payload from the pre-merge tree too (**2,319 written, 0 changed** on the shipped tree), and with `--defaults-dir` it splices each class's compiled **defaults property stream** (1,981 of 1,986 located blocks compile to the shipped bytes, `make defaults-write`), so an edited class moves its text, its body and its defaults together. `--edit PACKAGE/CLASS=FILE` makes that an input: the edited package is a **named expected diff** at `package-check` and the manifest, every other package must still be the source's own bytes, and the run is deterministic under the edit (**17 identical, 1 expected edit**, `docs/COMPILE.md`) |
+| 6 | `repack` | generated payloads are placed by the writer | **proven** (`--emit`): `tools/uscript-package.py` writes every `Function` payload from that output, recomputes the header dword and re-lays the tables — **18 of 18 packages byte-identical** on the shipped tree, one payload resized when a class compiles at a new length. With `--text-dir` it writes each class's `ScriptText` payload from the pre-merge tree too (**2,319 written, 0 changed** on the shipped tree), and with `--defaults-dir` it splices each class's compiled **defaults property stream** (**1,981 of 1,981** located blocks compile to the shipped bytes, 0 refused, `make defaults-write`), so an edited class moves its text, its body and its defaults together. A `--drop PACKAGE/CLASS.FUNCTION` goes further and removes a declaration's `Function` export and payload, rewriting the header's export count and cutting the declaration out of the class text (1,809 → 1,808 exports on the one case the table's tail allows, 0 refused, deterministic — `make package-drop`). `--edit PACKAGE/CLASS=FILE` makes that an input: the edited package is a **named expected diff** at `package-check` and the manifest, every other package must still be the source's own bytes, and the run is deterministic under the edit (**17 identical, 1 expected edit**, `docs/COMPILE.md`) |
 | 7 | `write-check-data` + `package-check` | the build **writes** its own `Packages.md5` from the packages it places, then checks them against the cook's records | **proven on the hybrid target**: **18 records** written for 18 placed packages (17 of them records the cook's file already has, 1 new: `UPreview.u`), read back 18 of 18 (`tools/package-check-emit.py`, byte-identical reproduction of the shipped 20,111-byte file); **17 of 17** placed records still reproduce against the source (`tools/package-check-quick.py`; the quick transform `0x00121cf0` hashes the header dwords plus 8 bytes per name entry, `docs/PACKAGE_CHECK.md`). `UPreview.u` is the one `System/*.u` package with no record. **Both targets run it** — a generated tree is described the same way a placed one is, so a `full --emit` build hands back its own `Packages.md5` and a manifest |
 | 8 | `boot` | the rebuilt image boots | **blocked** on 5-7; the harness exists (`tools/xemu/smoke.py`, `docs/XEMU.md`) |
 
 So 6.1 is *built through repack*: the container is a non-risk (stages 1-2), the input tree carries the defaults
-bytes for **2,312 of 2,319** classes (stages 3-4; `docs/COMPILE.md` is the count and the seven that are left), and
-stages 5-6 run through the front end and the writer this project wrote, and stage 4b compiles the defaults the
-class carries into its binary property stream (**1,981 of 1,981** blocks reproduce the shipped bytes,
-`make defaults-write`). What is still missing is not a stage: it is the seven classes whose only located parse
-contradicts their own declaration.
+bytes for **2,319 of 2,319** classes (stages 3-4; the seven the page used to leave are `no-block` — their payloads
+carry no defaults stream at all, `docs/COMPILE.md`), stages 5-6 run through the front end and the writer this
+project wrote, and stage 4b compiles the defaults the class carries into its binary property stream (**1,981 of
+1,981** blocks reproduce the shipped bytes, 0 refused, `make defaults-write`). What is still missing is not a stage
+of the container: it is the **added** half of an export-set edit (a new declaration needs a `Function` payload
+whose six-value front is only partly decoded) and the boot of a disc this pipeline writes.
 
 ## The two targets (PLAN 6.4)
 
@@ -69,9 +70,15 @@ Two things this deliberately does **not** claim:
 PLAN 6.3 asks for deterministic output so two rebuilds diff cleanly. Through 2026-11-29 that was trivially true and
 therefore evidence of nothing: every payload was *copied*. With `--emit` the payloads are generated, and **two
 independent emit runs of the same source tree, each repacked, produced identical packages (18 of 18, sha256 equal)**
-— a real determinism result for the generator. What keeps 6.3 `[~]` is the part a compiler owns: timestamps and
-name ordering in a `ucc`'s output are unmodelled because no such run exists, so what is measured here is the front
-end's determinism, not a build's.
+— a real determinism result for the generator. So is an edited tree: the body edit above and the declaration drop
+each write the same bytes on two independent runs (the drop's `StargateMenus.u`, sha256 `6c4355b0…` both times).
+
+**There is no clock in the format to control.** A UE2 package header is 44 bytes of ten fields — tag, version,
+licensee, flags, and the name/export/import counts with their offsets (`tools/ue2pkg.py`) — and none of them is a
+time or a date; a payload carries its script, not a build stamp. That retires the "timestamps" half of what this
+section used to leave to a compiler. What a real `ucc` still owns is **order**: the sequence in which names and
+exports enter their tables, which becomes the tables' byte order, and no run on this disc can measure what another
+compiler would have chosen. So 6.3's residue is one field of behaviour, not a package-format unknown.
 
 Stage 2 covers every container kind rather than the game packages alone: 18 `.u`, the nine `.sgs` checkpoints and
 the 73 `.unr` maps all reassemble byte for byte through the same writer (`make pkg-rebuild-all`). The checkpoints

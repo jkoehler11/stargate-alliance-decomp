@@ -13,6 +13,11 @@
 # writes it, package-check and the manifest report it as the edit rather than failing the build, and every other
 # package still has to be the source's own file. Without `--edit` the three gates stay strict.
 #
+# `--drop PACKAGE/CLASS.FUNCTION` is the edit that removes a *declaration*: stage 6 drops its `Function` export and
+# payload and rewrites the header's export count, and the class's text must lose the same block (the `--edit` file
+# above), or the two disagree and stage 6 refuses. The package is an expected diff like an edited one. Only the
+# export table's last record can be dropped -- indices are positions (`docs/COMPILE.md`).
+#
 #   tools/build.sh --dry-run                      # everything that needs no compiler
 #   SG1_DUMP=~/sg1/dump tools/build.sh            # + the dump-side stages (target `full`)
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid   # the packages a hybrid build carries, with a manifest
@@ -20,6 +25,9 @@
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target full --emit     # the same tree, no place-by-copy stage
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit \
 #       --edit StargateMenus/MainMenu=$WORK/MainMenu.uc         # an edited class, the rest of the tree unchanged
+#   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit \
+#       --edit StargateMenus/SinglePlayerNewGame=$WORK/SPNG.uc \
+#       --drop StargateMenus/SinglePlayerNewGame.DoNo           # a declaration removed: its export and payload go
 #
 # Two targets (PLAN 6.4): `hybrid` is our scripts + the original assets, `full` is our scripts + re-extracted
 # assets. Both run the same compile/repack/describe stages; `hybrid` also places the shipped payloads when the
