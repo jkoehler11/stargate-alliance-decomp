@@ -1,0 +1,28 @@
+kind,name,search,answers
+package,AmbientCreatures,System\AmbientCreatures*,AmbientCreatures.u
+package,Core,System\Core*,Core.u
+package,Editor,System\Editor*,Editor.u
+package,Engine,System\Engine*,Engine.u
+package,Fire,System\Fire*,Fire.u
+package,GUI,System\GUI*,GUI.u
+package,GamePlay,System\GamePlay*,GamePlay.u
+package,IpDrv,System\IpDrv*,IpDrv.u
+package,Sharpeffects,System\Sharpeffects*,Sharpeffects.u
+package,StargateContent,System\StargateContent*,StargateContent.u
+package,StargateGame,System\StargateGame*,StargateGame.u
+package,StargateMenus,System\StargateMenus*,StargateMenus.u
+package,StargateVehicles,System\StargateVehicles*,StargateVehicles.u
+package,Stargateeffects,System\Stargateeffects*,Stargateeffects.u
+package,UDebugMenu,System\UDebugMenu*,UDebugMenu.u
+package,UPreview,System\UPreview*,UPreview.u
+package,UWindow,System\UWindow*,UWindow.u
+package,UnrealEd,System\UnrealEd*,UnrealEd.u
+checkpoint,C_M02A_Drillsite,System\C_M02A_Drillsite*,
+checkpoint,C_M02A_Firstsymbol,System\C_M02A_Firstsymbol*,
+checkpoint,C_M02B_Secondpositioningdevice,System\C_M02B_Secondpositioningdevice*,
+checkpoint,C_M02B_Secondsymbol,System\C_M02B_Secondsymbol*,
+checkpoint,C_M02C_TeopalPyramid,System\C_M02C_TeopalPyramid*,
+checkpoint,C_M04a_VanatagePoint2,System\C_M04a_VanatagePoint2*,
+checkpoint,C_M04b_Ruins approach,System\C_M04b_Ruins approach*,
+checkpoint,C_M10B_EnteringtheDepot.,System\C_M10B_EnteringtheDepot.*,
+checkpoint,C_M12A_Mission 12 - Checkpoint 1,System\C_M12A_Mission 12 - Checkpoint 1*,

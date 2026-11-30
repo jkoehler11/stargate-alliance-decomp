@@ -2143,7 +2143,7 @@ The census, as committed (`--check` and `--check-doc` run in `make ci` without t
 <!-- /generated:loadgame-readpath -->
 
 **The resolver is read now, so the boot's markers are named arms rather than addresses.**
-`tools/loadgame-resolver.py` walks the body as 86 basic blocks and verifies a table of 30 arms against the
+`tools/loadgame-resolver.py` walks the body as 86 basic blocks and verifies a table of 31 arms against the
 instruction at each site (*The name behind the object load*, below): the boot arms `PackageNotFound` `0x72cec`,
 `FileNotFound` `0x72d39`, the two allocation calls `0x7305d` / `0x730bd` and the wrapper's post-read test
 `0x736e7`, and the set of them that fires says whether the guest is inside the name resolution and which way it
@@ -2184,7 +2184,7 @@ of the objects it built against a caller-supplied 16-byte value and logs `Packag
 diagnostic, not a refusal: both outcomes fall to the one epilogue.
 
 <!-- generated:loadgame-resolver -->
-**The resolver is 501 instructions in 86 basic blocks, 56 calls and 32 literals: 30 named arms, four refusals which are logs and one allocator.**
+**The resolver is 501 instructions in 86 basic blocks, 56 calls and 32 literals: 31 named arms, four refusals which are logs and one allocator.**
 
 | arm | site | what the instruction is |
 |---|---:|---|
@@ -2192,6 +2192,7 @@ diagnostic, not a refusal: both outcomes fall to the one epilogue.
 | `package-scan` | `0x072bd9` | reads `[eax+0x28],edi` |
 | `outer-name-copy` | `0x072c19` | calls `thunk__wcscpy` |
 | `resolve-failed` | `0x072c3e` | pushes `PackageResolveFailed` |
+| `nowarn-gate` | `0x072c83` | reads `[ebp+0x10],0x20` |
 | `package-not-found` | `0x072cec` | pushes `PackageNotFound` |
 | `file-not-found` | `0x072d39` | pushes `FileNotFound` |
 | `name-copy` | `0x072d5f` | calls `FUN_00036c60` |
@@ -2249,6 +2250,112 @@ refusals' log sites and the two allocation calls: if the guest is inside the nam
 `0x7305d` / `0x730bd` say the name resolved and the allocator was entered. The `[VL:LOADGAME]` trace's 140 s of
 silence sits between `loader-open` (`0x134eb1`) and the FAILED branch (`0x135678`), so these are the markers that
 separate "the name failed" from "the package did not".
+
+## What the object load asks the file table for, and what that search can answer (2026-11-30)
+
+The resolver's two refusals are answered by one body, `FUN_0005a020`, and the wrapper in front of the resolver
+(`0x00073660`) decides which of the caller's load flags that body ever sees. `tools/loadgame-filetable.py`
+(`make loadgame-filetable`) reads both as basic blocks with a fixed arm table, each arm verified against the
+instruction at its site, and tests the search it describes against the disc.
+
+**The wrapper forces three flags and inherits the rest.** `0x736c8` ORs `0x1088` into the caller's word -- `NoFail`
+`0x80`, `NoRedirects` `0x800`, `NoStub` `0x1000` -- and passes the result to the resolver. The `PackageNotFound`
+log is gated on the *caller's* bit `0x20` being clear (`0x72c83`, `test BYTE PTR [ebp+0x10],0x20`, which falls to
+the log at `0x72ce5` only when the bit is clear), so a load that passes `LOAD_NoWarn` can take that arm and log
+nothing. That is why the acceptance boot arms `0x72cec` itself instead of waiting for the line: silence there is
+not evidence that the lookup succeeded.
+
+**The file body searches `System\`, and it never opens anything.** The name is copied (`0x5a04e`), framed against
+`.dll` (`0x5a053`, twice more at `0x5a073`/`0x5a078`, with an early zero return at `0x5a0ab`), given a
+`%08X%08X%08X%08X` cache key (`0x5a305`), `-` and `_` variants (`0x5a325`, `0x5a3c8`) and a `*` (`0x5a249`), and
+tested through the file manager's existence virtual (`0x5a113`, a `[...+0xc]` call) and its enumeration
+(`0x5a6ed`, a `[...+0x30]` call) whose case-insensitive match is logged as `Case-insensitive search: %s -> %s`
+(`0x5a905`). It answers `1` at `0x5a129` and `0x5a981`, `0` at `0x5a8db`: three returns, all of them a verdict on
+whether a file exists. The read is the caller's.
+
+**The root is `System\`, and the second pass needs a prefix nothing in the image sets.** `0x5a1f2` and `0x5a201`
+append `System` and its separator; `0x5a144` reads the first wide character of `0x5fdef0` and makes the outer loop
+run twice when it is not zero, with `0x5a1e3` copying that buffer in front of `System`. The buffer is in no section
+of the image, so at rest the body makes one pass over `System\`, and the only name that can answer is a file whose
+name *begins* with the package name and sits directly in that directory.
+
+**The census: the eighteen package names answer, and the nine checkpoints cannot.** Tested against the disc with
+the same rule, every shipped package answers its own `System\<name>.u`, and no checkpoint answers anything: the
+nine files live in `System/Profiles/<profile>/`, two directories below the root this search enumerates. So the
+loader's composed name -- `\Profiles\DefaultProfile\C_M02B_Secondsymbol.sgs`, shaped to the stem
+`C_M02B_Secondsymbol` (*The name behind the object load*) -- asks for a file at a path the file table does not
+look in, and `PackageNotFound` is the arm that says so. Whatever loads a checkpoint in the shipped game reaches the
+file by a route that is not this object load, and the acceptance boot's `pkgmissing` / `filemissing` arms are what
+separate the two answers on the guest.
+
+<!-- generated:loadgame-filetable -->
+**The file search is `722` instructions in `113` blocks with `21` named arms; the wrapper in front of it is `74` instructions with `9`.**
+
+| arm | body | site | what the instruction is |
+|---|---|---:|---|
+| `name-length` | wrapper | `0x073685` | calls `thunk__wcslen` |
+| `empty-name` | wrapper | `0x07368f` | reads `je 0x736eb` |
+| `name-fallback` | wrapper | `0x0736a5` | reads `[ebp+0x8]` |
+| `flags-or` | wrapper | `0x0736c8` | reads `0x1088` |
+| `resolver-call` | wrapper | `0x0736d4` | calls `Core_UnObj` |
+| `post-call` | wrapper | `0x0736dd` | calls `FUN_00077300` |
+| `post-test` | wrapper | `0x0736e7` | reads `test esi,esi` |
+| `null-return` | wrapper | `0x0736eb` | reads `xor eax,eax` |
+| `object-return` | wrapper | `0x07370a` | reads `[esi+0x28]` |
+| `name-copy` | filetable | `0x05a04e` | calls `FUN_00036c60` |
+| `dll-probe` | filetable | `0x05a053` | pushes `.dll` |
+| `dll-test` | filetable | `0x05a0a6` | reads `test eax,eax` |
+| `type-parse` | filetable | `0x05a0c2` | pushes `int` |
+| `dot-split` | filetable | `0x05a0f1` | pushes `.` |
+| `exists-virtual` | filetable | `0x05a113` | reads `[eax+0xc]` |
+| `prefix-test` | filetable | `0x05a144` | reads `0x5fdef0` |
+| `prefix-copy` | filetable | `0x05a1e3` | reads `0x5fdef0` |
+| `system-dir` | filetable | `0x05a1f2` | pushes `System` |
+| `system-sep` | filetable | `0x05a201` | pushes `\` |
+| `wildcard` | filetable | `0x05a249` | pushes `*` |
+| `file-key` | filetable | `0x05a305` | pushes `%08X%08X%08X%08X` |
+| `key-dash` | filetable | `0x05a325` | pushes `-` |
+| `dot-join` | filetable | `0x05a3a6` | pushes `.` |
+| `index-underscore` | filetable | `0x05a3c8` | pushes `_` |
+| `second-prefix` | filetable | `0x05a527` | reads `0x5fdef0` |
+| `second-system` | filetable | `0x05a536` | pushes `System` |
+| `enumerate` | filetable | `0x05a6ed` | reads `[edx+0x30]` |
+| `no-match-return-0` | filetable | `0x05a8db` | reads `xor eax,eax` |
+| `match-log` | filetable | `0x05a905` | pushes `Case-insensitive search: %s -> %s` |
+| `match-return-1` | filetable | `0x05a981` | reads `mov eax,0x1` |
+
+**The same search against the disc: 18 of 18 package names answer a file in `System\`; 0 of 9 checkpoint names do.**
+
+| kind | name | search | what it answers |
+|---|---|---|---|
+| package | `AmbientCreatures` | `System\AmbientCreatures*` | `AmbientCreatures.u` |
+| package | `Core` | `System\Core*` | `Core.u` |
+| package | `Editor` | `System\Editor*` | `Editor.u` |
+| package | `Engine` | `System\Engine*` | `Engine.u` |
+| package | `Fire` | `System\Fire*` | `Fire.u` |
+| package | `GUI` | `System\GUI*` | `GUI.u` |
+| package | `GamePlay` | `System\GamePlay*` | `GamePlay.u` |
+| package | `IpDrv` | `System\IpDrv*` | `IpDrv.u` |
+| package | `Sharpeffects` | `System\Sharpeffects*` | `Sharpeffects.u` |
+| package | `StargateContent` | `System\StargateContent*` | `StargateContent.u` |
+| package | `StargateGame` | `System\StargateGame*` | `StargateGame.u` |
+| package | `StargateMenus` | `System\StargateMenus*` | `StargateMenus.u` |
+| package | `StargateVehicles` | `System\StargateVehicles*` | `StargateVehicles.u` |
+| package | `Stargateeffects` | `System\Stargateeffects*` | `Stargateeffects.u` |
+| package | `UDebugMenu` | `System\UDebugMenu*` | `UDebugMenu.u` |
+| package | `UPreview` | `System\UPreview*` | `UPreview.u` |
+| package | `UWindow` | `System\UWindow*` | `UWindow.u` |
+| package | `UnrealEd` | `System\UnrealEd*` | `UnrealEd.u` |
+| checkpoint | `C_M02A_Drillsite` | `System\C_M02A_Drillsite*` | **nothing** |
+| checkpoint | `C_M02A_Firstsymbol` | `System\C_M02A_Firstsymbol*` | **nothing** |
+| checkpoint | `C_M02B_Secondpositioningdevice` | `System\C_M02B_Secondpositioningdevice*` | **nothing** |
+| checkpoint | `C_M02B_Secondsymbol` | `System\C_M02B_Secondsymbol*` | **nothing** |
+| checkpoint | `C_M02C_TeopalPyramid` | `System\C_M02C_TeopalPyramid*` | **nothing** |
+| checkpoint | `C_M04a_VanatagePoint2` | `System\C_M04a_VanatagePoint2*` | **nothing** |
+| checkpoint | `C_M04b_Ruins approach` | `System\C_M04b_Ruins approach*` | **nothing** |
+| checkpoint | `C_M10B_EnteringtheDepot.` | `System\C_M10B_EnteringtheDepot.*` | **nothing** |
+| checkpoint | `C_M12A_Mission 12 - Checkpoint 1` | `System\C_M12A_Mission 12 - Checkpoint 1*` | **nothing** |
+<!-- /generated:loadgame-filetable -->
 
 ## Not measured
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
