@@ -71,6 +71,40 @@ STRUCT_ATOMIC = {
 }
 ELEMENT_PACK = {"float": ("<f", 4), "int": ("<i", 4), "byte": ("<B", 1), "bool": ("<B", 1)}
 
+# A struct's value is a **tagged block of its own fields** (`prop-stream.struct_fields` reads it that way), so
+# compiling one from text is the one place the tags are not self-describing: the block carries field names and
+# tag types, but the rendered text carries only `(Min=..,Max=..)`, and the *declared* type of each field is what
+# says which tag to write. `inventory/struct_members.csv` (`tools/struct-members.py`) is that declaration, the
+# same artifact `uscript-emit.py` reads for struct member types.
+MEMBER_PRIMITIVE = {"byte": 1, "int": 2, "bool": 3, "float": 4, "name": 6, "string": 13, "str": 13}
+MEMBER_OBJECT = {"object": 5, "class": 5, "pointer": 5}
+MEMBER_KIND = {"byte": "UByteProperty", "int": "UIntProperty", "bool": "UBoolProperty",
+               "float": "UFloatProperty", "name": "UNameProperty", "string": "UStrProperty",
+               "str": "UStrProperty", "object": "UObjectProperty", "class": "UObjectProperty",
+               "pointer": "UObjectProperty"}
+STRUCT_ATOMIC_CI = dict((k.lower(), k) for k in STRUCT_ATOMIC)
+REV_KIND = {1: "UByteProperty", 2: "UIntProperty", 3: "UBoolProperty", 4: "UFloatProperty",
+            5: "UObjectProperty", 6: "UNameProperty", 13: "UStrProperty", 9: "UArrayProperty",
+            10: "UStructProperty"}
+STRUCT_TABLE = {}
+
+
+def struct_table(path=None):
+    """`{(struct, member): declared type}` and the struct names, from `inventory/struct_members.csv`."""
+    key = path or "default"
+    if key in STRUCT_TABLE:
+        return STRUCT_TABLE[key]
+    path = path or os.path.join(ROOT, "inventory", "struct_members.csv")
+    members, structs = {}, set()
+    if os.path.isfile(path):
+        with open(path, newline="") as fh:
+            for r in csv.DictReader(fh):
+                members[(r["struct"].lower(), r["member"].lower())] = r["type"]
+                structs.add(r["struct"].lower())
+    STRUCT_TABLE[key] = (members, structs)
+    return members, structs
+
+
 Loaded = {}
 
 
@@ -265,6 +299,22 @@ class View:
             return None, "no-such-name"
         return hits[0], (None if len(hits) == 1 else "name-duplicate")
 
+    def name_any(self, text):
+        """`name`, but a struct or field name the source spells in another case still finds its entry.
+
+        The rendered text spells a struct's name and its fields the way the *declaration* does (`Range`,
+        `Min`, `Max`); `struct_members.csv` is lowercase, so the lookup has to close that case difference
+        without inventing a second name.
+        """
+        hits = self.names.get(text)
+        if hits:
+            return hits[0], (None if len(hits) == 1 else "name-duplicate")
+        low = text.lower()
+        for candidate, indexes in self.names.items():
+            if candidate.lower() == low:
+                return indexes[0], (None if len(indexes) == 1 else "name-duplicate")
+        return None, "no-such-name"
+
     def ref(self, cls, package, obj):
         if cls == "None":
             return 0, None
@@ -343,6 +393,8 @@ def enum_index(ctx, meta, text):
     tail = friendly.split(".")[-1].strip(">")
     elems = ctx["enums"].get(tail)
     if not elems:
+        elems = ctx.get("enums_ci", {}).get(tail.lower())
+    if not elems:
         return None
     low = [e.lower() for e in elems]
     if text.lower() in low:
@@ -399,29 +451,147 @@ def enc_scalar(ctx, view, meta, kind, text):
         b = write_index(idx)
         return 6, b, len(b), None, None
     if t in (5, 8):
-        m = REF.match(text)
-        if not m:
-            raise Refused("ref-shape", text)
-        b = ref_bytes(view, m.group(1), m.group(2))
+        b = ref_from_text(view, text)
         return t, b, len(b), None, None
     if t == 13:
         return 13, fstring_layout(unquote(text)), None, None, None
     raise Refused("type-" + TYPES.get(t, "?"), text)
 
 
-def struct_bytes(ctx, view, meta, text, struct_name):
-    """An atomic struct's packed tuple; a tagged struct needs field metadata this tool does not carry."""
-    layout = STRUCT_ATOMIC.get(struct_name)
-    if layout is None:
-        raise Refused("struct-" + (struct_name or "?"), text)
+def split_fields(text):
+    """Split a rendered tuple's inside on its top-level commas, respecting quotes and nested parentheses."""
+    parts, depth, quote, cur, i = [], 0, None, [], 0
+    while i < len(text):
+        ch = text[i]
+        if quote:
+            cur.append(ch)
+            if ch == "\\" and i + 1 < len(text):
+                cur.append(text[i + 1])
+                i += 2
+                continue
+            if ch == quote:
+                quote = None
+        elif ch in "\"'":
+            quote = ch
+            cur.append(ch)
+        elif ch == "(":
+            depth += 1
+            cur.append(ch)
+        elif ch == ")":
+            depth -= 1
+            cur.append(ch)
+        elif ch == "," and depth == 0:
+            parts.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+        i += 1
+    parts.append("".join(cur))
+    return [p.strip() for p in parts if p.strip()]
+
+
+def tuple_pairs(text):
+    """`(A=1,B=(X=2.0),C="s,d")` -> `[(A,1),(B,(X=2.0)),(C,"s,d")]`; the renderer's `render_tagged_struct` shape."""
+    t = text.strip()
+    if not (t.startswith("(") and t.endswith(")")):
+        raise Refused("struct-shape", text)
+    pairs = []
+    for part in split_fields(t[1:-1]):
+        if "=" not in part:
+            raise Refused("struct-shape", part)
+        k, v = part.split("=", 1)
+        pairs.append((k.strip(), v.strip()))
+    if not pairs:
+        raise Refused("struct-shape", text)
+    return pairs
+
+
+def ref_from_text(view, text):
+    """A reference the text writes as `Class'Package.Name'` (or `None`) -> the compact index it ships as."""
+    text = text.strip()
+    if text.lower() == "none":
+        return write_index(0)
+    m = REF.match(text)
+    if not m:
+        raise Refused("ref-shape", text)
+    return ref_bytes(view, m.group(1), m.group(2))
+
+
+def declared_id(ctx, declared):
+    """The tag type a declared member type serialises as: (type id, the declaration lowercased)."""
+    low = declared.strip().lower()
+    if re.match(r"array<.*>$", low):
+        return 9, low
+    if low in MEMBER_PRIMITIVE:
+        return MEMBER_PRIMITIVE[low], low
+    if low in MEMBER_OBJECT or low.startswith("class<"):
+        return 5, low
+    if low in STRUCT_ATOMIC or low in ctx.get("structs", ()):
+        return 10, low
+    if low in ctx.get("enums", {}) or low in ctx.get("enums_ci", {}):
+        return 1, low
+    if low in ctx.get("classes", ()):
+        return 5, low
+    raise Refused("member-type-" + low, declared)
+
+
+def typed_tag(ctx, view, name, declared, text, depth=0):
+    """One tag for a struct field: the field's **declared** type picks the tag type, its text the value."""
+    nidx, note = view.name_any(name)
+    if nidx is None:
+        raise Refused(note, name)
+    type_id, low = declared_id(ctx, declared)
+    if type_id == 9:
+        inner = re.match(r"array<(.*)>$", low).group(1).strip()
+        body = split_fields(text.strip()[1:-1]) if text.strip().startswith("(") else [text.strip()]
+        if text.strip() in ("()", ""):
+            body = []
+        blob = bytearray(write_index(len(body)))
+        for element in body:
+            blob += array_element(ctx, view, inner, element)
+        return encode_tag(nidx, 9, bytes(blob), len(blob))
+    if type_id == 10:
+        struct_name = declared.strip().split(".")[-1].strip(">")
+        type_id, value, size, sidx, _b = struct_bytes(ctx, view, (str(type_id), declared), text, struct_name,
+                                                      depth + 1)
+        return encode_tag(nidx, type_id, value, size, struct_idx=sidx)
+    kind = REV_KIND.get(type_id, declared)
+    type_id, value, size, sidx, booly = enc_scalar(ctx, view, (kind, declared), kind, text)
+    if type_id == 3:
+        return encode_tag(nidx, 3, b"", 0, type_byte=0x53 | (0x80 if booly else 0))
+    if size is None:
+        size = len(value)
+    return encode_tag(nidx, type_id, value, size, struct_idx=sidx)
+
+
+def tagged_block(ctx, view, struct_name, pairs, depth=0):
+    """A struct's value as the property block it ships as: every field's tag, then the `None` terminator."""
+    if depth > 4:
+        raise Refused("struct-depth", struct_name)
+    members = ctx.get("members") or {}
+    out = bytearray()
+    for field, value in pairs:
+        declared = members.get((struct_name.lower(), field.lower()))
+        if declared is None:
+            raise Refused("struct-member", struct_name + "." + field)
+        out += typed_tag(ctx, view, field, declared, value, depth + 1)
+    none_idx, _n = view.name("None")
+    if none_idx is None:
+        raise Refused("no-None", "None")
+    out += write_index(none_idx)
+    return bytes(out)
+
+
+def atomic_struct(view, text, struct_name):
+    """A `Vector`/`Rotator`/`Color` value as the packed tuple the engine's own serialiser writes."""
+    struct_name = STRUCT_ATOMIC_CI.get(struct_name.lower(), struct_name)
+    layout = STRUCT_ATOMIC[struct_name]
     fmt, names = layout
     m = TUPLE.match(text.strip())
     if not m:
         raise Refused("struct-shape", text)
     got = {}
-    for part in m.group(1).split(","):
-        if not part.strip():
-            continue
+    for part in split_fields(m.group(1)):
         if "=" not in part:
             raise Refused("struct-shape", text)
         k, v = part.split("=", 1)
@@ -436,11 +606,22 @@ def struct_bytes(ctx, view, meta, text, struct_name):
             vals.append(int(got[name], 0))
         else:
             vals.append(float(got[name]))
-    packed = struct.pack(fmt, *vals)
     sidx, _note = view.name(struct_name)
     if sidx is None:
         raise Refused("struct-name", struct_name)
-    return 10, packed, len(packed), sidx, None
+    return struct.pack(fmt, *vals), sidx
+
+
+def struct_bytes(ctx, view, meta, text, struct_name, depth=0):
+    """A struct value: a packed tuple for the three atomic structs, a tagged block for every other one."""
+    if struct_name.lower() in STRUCT_ATOMIC_CI:
+        packed, sidx = atomic_struct(view, text, struct_name)
+        return 10, packed, len(packed), sidx, None
+    block = tagged_block(ctx, view, struct_name, tuple_pairs(text), depth)
+    sidx, note = view.name_any(struct_name)
+    if sidx is None:
+        raise Refused("struct-name", struct_name)
+    return 10, block, len(block), sidx, None
 
 
 def array_element(ctx, view, inner, text):
@@ -465,27 +646,20 @@ def array_element(ctx, view, inner, text):
         return fstring_layout(unquote(text))
     if low in [k.lower() for k in STRUCT_ATOMIC]:
         # An array of an atomic struct writes the packed tuple per element, not a tagged block.
-        fmt, names = STRUCT_ATOMIC[[k for k in STRUCT_ATOMIC if k.lower() == low][0]]
-        m = TUPLE.match(text.strip())
-        if not m:
-            raise Refused("struct-shape", text)
-        got = {}
-        for part in m.group(1).split(","):
-            if "=" in part:
-                k, v = part.split("=", 1)
-                got[k.strip()] = v.strip()
-        vals = []
-        for name in names:
-            if name not in got:
-                raise Refused("struct-field", text)
-            vals.append((int(got[name], 0) & 0xFF) if fmt == "4B" else
-                        (int(got[name], 0) if fmt == "<3i" else float(got[name])))
-        return struct.pack(fmt, *vals)
+        name = [k for k in STRUCT_ATOMIC if k.lower() == low][0]
+        packed, _sidx = atomic_struct(view, text, name)
+        return packed
     if low == "object" or low.startswith("class<"):
-        m = REF.match(text)
-        if not m:
-            raise Refused("ref-shape", text)
-        return ref_bytes(view, m.group(1), m.group(2))
+        return ref_from_text(view, text)
+    if low in ctx.get("structs", ()):
+        # Every other struct's element is a property block of its own fields, terminated by `None` -- the rule
+        # `tools/map-to-t3d.py`'s `decode_struct_elements` measures over the level payloads. An element of a
+        # struct array therefore ends at *its own* terminator, not at the array's end.
+        return tagged_block(ctx, view, low, tuple_pairs(text))
+    if low in ctx.get("classes", ()):
+        # `array<X>` where `X` is a class is an array of object references (inline-exported subobjects), not of
+        # structs: each element is one compact index into the export/import tables.
+        return ref_from_text(view, text)
     raise Refused("array-element-" + inner, text)
 
 
@@ -534,6 +708,15 @@ def compile_text(ctx, view, lines, meta_of):
                 out += encode_tag(nidx, 9, bytes(body), len(body))
                 notes["array"] += 1
             else:
+                if kind == "UStructProperty":
+                    # A fixed-size array of a struct (`var Color TeamColors[4]`) is one tag per element, the index
+                    # in its info byte, and each element encoded exactly as a scalar struct's value is.
+                    struct_name = (meta[1] or "").split(".")[-1]
+                    for i in sorted(values):
+                        type_id, value, size, sidx, _b = struct_bytes(ctx, view, meta, values[i], struct_name)
+                        out += encode_tag(nidx, type_id, value, size, struct_idx=sidx, array_index=i)
+                        notes["indexed"] += 1
+                    continue
                 # A scalar with an index is one tag per element, each carrying the index in its info byte.
                 for i in sorted(values):
                     type_id, value, size, sidx, booly = enc_scalar(ctx, view, meta, kind, values[i])
@@ -679,7 +862,12 @@ def sweep(system_dir, tree=None, write_dir=None, edit=None, outdir=None, show=No
     meta = de.property_meta()
     flags = property_flags()
     enums, _conflicts = de.global_enums(system_dir)
-    ctx = {"enums": enums}
+    members, structs = struct_table()
+    # `classes` is what tells an `array<X>` whose `X` is a class name (object references) from one whose `X` is a
+    # struct (a tagged block per element); `members` is the declaration a tagged struct is compiled against.
+    ctx = {"enums": enums, "enums_ci": dict((k.lower(), v) for k, v in enums.items()),
+           "members": members, "structs": structs,
+           "classes": set(k.lower() for k in supers)}
     rows = []
     tot = collections.Counter()
     reasons = collections.Counter()
@@ -855,7 +1043,8 @@ def check(_args=None):
 
     class Fake:
         names = [(n,) for n in ["None", "Health", "bHidden", "DrawScale", "Foo", "Bar", "Damage",
-                                "Body", "Mesh", "Light", "Sound", "Core"]]
+                                "Body", "Mesh", "Light", "Sound", "Core", "Min", "Max", "Range",
+                                "Weight", "Tint"]]
         data = b""
 
         def __init__(self):
@@ -869,10 +1058,14 @@ def check(_args=None):
             return "Class"
 
     view = View(Fake())
+    # The struct member declarations are the committed artifact; the self-test carries its own two-row copy so it
+    # stays dump-free, which is what makes it a per-commit gate.
+    ctx = {"enums": {"EDamageType": ["Dmg_None", "Dmg_Fire"]},
+           "members": {("range", "min"): "float", ("range", "max"): "float"},
+           "structs": {"range"}, "classes": {"material", "actor"}}
     kinds = {"Health": ("UIntProperty", "int"), "bHidden": ("UBoolProperty", "bool"),
              "DrawScale": ("UFloatProperty", "float"), "Damage": ("UByteProperty", "Actor.EDamageType"),
              "Light": ("UObjectProperty", "Actor"), "Foo": ("UArrayProperty", "array<float>")}
-    ctx = {"enums": {"EDamageType": ["Dmg_None", "Dmg_Fire"]}}
     enc, _notes = compile_text(ctx, view, ["Health=100", "bHidden=True", "DrawScale=0.25"], kinds.get)
     want = (encode_tag(1, 2, struct.pack("<i", 100), 4)
             + encode_tag(2, 3, b"", 0, type_byte=0xD3)
@@ -892,12 +1085,21 @@ def check(_args=None):
     enc, _n = compile_text(ctx, view, ["Light=Sound'Core.Foo'"], kinds.get)
     if enc != encode_tag(9, 5, write_index(-1), 1) + write_index(0):
         problems.append("object ref %r" % enc)
+    enc, _n = compile_text(ctx, view, ["Foo(0)=None"], lambda n: ("UArrayProperty", "array<Material>"))
+    if enc != encode_tag(4, 9, b"\x01\x00", 2) + write_index(0):
+        problems.append("class-element array %r" % enc)
+    block = (encode_tag(12, 4, struct.pack("<f", 1.0), 4)
+             + encode_tag(13, 4, struct.pack("<f", 2.0), 4) + write_index(0))
+    enc, _n = compile_text(ctx, view, ["Bar=(Min=1.0,Max=2.0)"],
+                           lambda n: ("UStructProperty", "Engine.Range"))
+    if enc != encode_tag(5, 10, block, len(block), struct_idx=14) + write_index(0):
+        problems.append("tagged struct %r" % enc)
     try:
-        compile_text(ctx, view, ["Bar=(X=1)"], lambda n: ("UStructProperty", "Engine.Range"))
-        problems.append("tagged struct not refused")
+        compile_text(ctx, view, ["Bar=(Nope=1.0)"], lambda n: ("UStructProperty", "Engine.Range"))
+        problems.append("unknown struct member not refused")
     except Refused as exc:
-        if exc.reason != "struct-Range":
-            problems.append("struct refusal %r" % exc.reason)
+        if exc.reason != "struct-member":
+            problems.append("struct member refusal %r" % exc.reason)
     try:
         compile_text(ctx, view, ["Nope=1"], lambda n: None)
         problems.append("undeclared not refused")
@@ -908,7 +1110,7 @@ def check(_args=None):
         print("FAIL uscript-defaults: %s" % p)
     if not problems:
         print("uscript-defaults --check: codecs, a three-tag block, an enum byte, an array, an indexed scalar, "
-              "an object reference and two refusals")
+              "an object reference, an object-reference array, a tagged struct and three refusals")
     return 1 if problems else 0
 
 
