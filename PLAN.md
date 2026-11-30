@@ -21646,3 +21646,50 @@ tree under `$WORK`, not the acquired `ucc-bin` binary, and not a byte-for-byte e
 functions remain unmapped.
 
 Files: `docs/systems/NATIVE_BODY.md`, `docs/systems/UCPP_NATIVES.md`, `PLAN.md`. No game data, no artifact changes.
+
+### Execution notes (2026-11-29, the config channel: 65 class values, 30 invisible classes, and the body that spawns them)
+
+**What was built.** `tools/config-class-refs.py` reads every `class'X'` value in the tuning corpus
+(`System/tweak/**.ini`) and keeps a row only when four rules hold, each read from a committed artifact: the
+section is the **class's own file** (`tweak_sections.csv`, `file_match=match`), the key is a **`config`** property
+on the chain (`tweak_keys.csv`, `config=yes`), the literal **resolves** (`classes.csv`), and the literal is the
+property's **declared type** or a subclass of it (`class_properties.csv`: `Class<Emitter>`,
+`array< Class<DamageType> >`). It writes `inventory/config_class_refs.csv` (**65 of 69 literal lines**),
+`inventory/config_class_refs_summary.csv` and -- with `--readers` -- `inventory/config_value_readers.csv`
+(**39 sites over 12 keys**), and renders a block in `docs/systems/TUNING.md`. `tools/class-reach.py` gains a
+`config_refs` column, a label `config-named`, and the same closure: a config value carried by a reached class is
+a hop like a defaults value.
+
+**What it found.** **65 values over 25 carriers name 39 classes.** The four rules remove four lines and each
+removal is a fact: two keys written on `AlkeshBombProjectile` whose class declares the property without `0x4000`
+(`StargateContent.StaffCannonProjectile`), one literal (`sharpeffects.WE_GrenadeExplosion_wood`) naming no class,
+one section (`StargateWeaponAttachment`'s `ShellClass`) whose class declares no `config(...)` name. **30 of the 39
+targets were invisible to the other eight artifacts**, and 2 of those are reached through a carrier the content
+places (`AlkeshExplosionEmitter` through `AlkeshBomber`, `SE_BulletTracerProjectile` through `P90`). So the
+census moves **1,030 -> 1,000 invisible, 743 -> 745 reached by content, 1,289 -> 1,319 named** (`docs/STATUS.md`),
+and 28 classes carry the new label -- 26 of them `Sharpeffects`' `WE_*` decal / impact / explosion family.
+
+**What makes it more than naming.** `Engine.SurfaceInfo` spawns the value: `BulletImpact` passes
+`currentSurface.BulletEmitterClass` and `BulletProjectorClass` to `Spawn`, `ExplosionImpact` the other two,
+`EmitWheelEffect` the wheel emitter; `Engine.Vehicle.TakeDamage`, both `CheckExplode` bodies,
+`StargateWeapon.TraceFire` and `SNIPERRIFLE.TraceFire` do the same for their keys. **11 of the 12 keys the corpus
+states have a spawning body**; the twelfth, `DisabledDamageTypes`, is an array the damage path consults.
+
+**What it does not claim.** The carrier is the surface object (or the weapon, the vehicle), and those carriers are
+themselves only `code-referenced` -- so `config-named` is a naming tier beside `DynamicCast`, not content reach,
+and no surface class is promoted. The text route to the 338 classes whose defaults block the emitter withholds is
+measured and dead: **the shipped `ScriptText` carries no `defaultproperties` at all** (0 of 2,319 texts), so the
+compiled block is the only route to those values.
+
+**Next.**
+
+- [x] 3.4 **the config channel into class reach** -- 65 values, 39 classes, 30 invisible before, 2 reached.
+- [x] 3.4 **who spawns the value** -- 39 reader sites, 11 of 12 keys.
+- [~] 3.4 **the 173-class frontier** -- re-derived; the second hop over the defaults graph is a negative, and the
+      config store was the route that paid. A native-side name or a map-assembly reference is the next store.
+- [ ] 2.5x **tuning inheritance** stays closed, 7.4x **regression matrix** as before.
+
+Files: `tools/config-class-refs.py`, `tools/class-reach.py`, `inventory/config_class_refs.csv`,
+`inventory/config_class_refs_summary.csv`, `inventory/config_value_readers.csv`, `inventory/class_reach.csv`,
+`Makefile`, `docs/systems/TUNING.md`, `docs/CUT_CONTENT.md`, `docs/STATUS.md`, `README.md`, `docs/ARTIFACTS.md`,
+`inventory/artifact_hashes.csv`, `docs/UNKNOWNS.md`, `PLAN.md`. No game data, no decompiled output.

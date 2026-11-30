@@ -1,0 +1,12 @@
+metric,value,detail
+literal_lines,69,`class'X'` in a key's value over the whole `System` INI/INT text
+refs,65,rows: one applied value per class literal
+distinct_targets,39,classes named as a value
+distinct_carriers,25,classes whose section names one
+files,20,tuning files carrying a row
+sections,25,sections carrying a row
+keys,12,distinct property names
+corpus_files,137,`System/tweak/**.ini` (tools/tweak-census.py)
+dropped:key not a config property on the chain,2,not an applied value
+dropped:literal names no class,1,not an applied value
+dropped:section not in its class's own file,1,not an applied value

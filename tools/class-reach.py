@@ -12,6 +12,7 @@ all committed:
   * `inventory/script_class_refs.csv` — a script names the class in code (a `class'X'` literal or a cast target)
   * `inventory/class_properties.csv` — a script declares a variable, parameter or return of the class's type
   * `inventory/defaults_refs.csv`  — a reached class's `defaultproperties` names the class in a `class'X'` value
+  * `inventory/config_class_refs.csv` — a shipped tuning INI names the class in a `config` `Class<...>` value
 
 The last two script-side labels are the script's side of the same question: the content can never place a class
 that no script names, and a class some script names is one a rebuild has to carry even when nothing instantiates
@@ -29,6 +30,13 @@ from a class nothing reaches stays `code-referenced`/`unreferenced` and the arti
 A class reached by nothing is *not* automatically cut content: it can be an abstract base the content never
 instantiates, a native shell, or a class only reachable through a default property of a class the content never
 reaches. That is why the report counts the classes and names the mechanism rather than calling each one cut.
+
+The tuning INI is a value store per class, and a `Class<...>` key is a class literal the loader applies when the
+class loads: `BulletEmitterClass=class'sharpeffects.WE_BulletHit_Grass'` on a surface's own section names a class
+the engine instantiates on a bullet impact. It is `defaults_refs.csv` one file over, so it is a label of its own
+(`config-named`) and never content reach: naming is what the artifact proves, and the carrier's own reach decides
+whether the value fires -- a class named only from a carrier nothing reaches stays `config-named`, exactly as a
+`DynamicCast` target stays `code-referenced`.
 
     python3 tools/class-reach.py -o inventory     # writes inventory/class_reach.csv
     python3 tools/class-reach.py --check          # what `make ci` runs
@@ -104,6 +112,15 @@ def build():
         literal_refs[r["target_class"]] += int(r.get("refs") or 0)
         edges[r["source_class"]].add(r["target_class"])
 
+    # The config channel: a `config` `Class<...>` key in a shipped tuning INI, already filtered to the values the
+    # loader applies (own-file section, config key, declared type) by `tools/config-class-refs.py`. Naming
+    # evidence like a code reference, and the carrier has to be reached for the value to fire.
+    config_refs = collections.Counter()
+    config_edges = collections.defaultdict(set)
+    for r in rows("config_class_refs.csv"):
+        config_refs[r["target_class"]] += 1
+        config_edges[r["class"]].add(r["target_class"])
+
     out = []
     for r in classes:
         cls = r["class"]
@@ -141,13 +158,19 @@ def build():
                     "type_refs": type_refs[cls], "placed_kind": kind, "reach": reach})
 
     # One hop of the closure is one defaults reference, and only a class the content reaches may start a chain:
-    # the value is instantiated when the carrying class is, not before.
+    # the value is instantiated when the carrying class is, not before. The config channel walks in the same
+    # pass and from the same seeds, so `defaults_depth` counts a hop whichever value store carried it.
     depth = {r["class"]: 0 for r in out if r["reach"] in CONTENT}
     frontier = sorted(depth)
     while frontier:
         nxt = []
         for src in frontier:
             for tgt in edges.get(src, ()):
+                if tgt in depth:
+                    continue
+                depth[tgt] = depth[src] + 1
+                nxt.append(tgt)
+            for tgt in config_edges.get(src, ()):
                 if tgt in depth:
                     continue
                 depth[tgt] = depth[src] + 1
@@ -159,14 +182,18 @@ def build():
             # A class literal a reached class sets is an instantiation, which outranks a cast and is the first
             # evidence an `unreferenced` class has at all; a class the content places keeps its own label.
             r["reach"] = "defaults-reached"
+        elif r["reach"] in ("type-referenced", "unreferenced") and config_refs[r["class"]]:
+            # A shipped tuning value names it: a rebuild has to carry it, which a declared type does not say.
+            r["reach"] = "config-named"
         r["defaults_refs"] = literal_refs[r["class"]]
         r["defaults_depth"] = d if d is not None else ""
+        r["config_refs"] = config_refs[r["class"]]
     return out
 
 
 COLUMNS = ["package", "class", "super", "native_only", "subclasses", "placed_actors", "mission_actors",
            "mp_actors", "maps", "squad_refs", "checkpoint_instances", "code_refs", "type_refs", "placed_kind",
-           "reach", "defaults_refs", "defaults_depth"]
+           "reach", "defaults_refs", "defaults_depth", "config_refs"]
 
 
 def write(rows_out, outdir):
@@ -185,13 +212,17 @@ def summarise(rows_out):
     tally = collections.Counter(r["reach"] for r in rows_out)
     total = len(rows_out)
     for key in ("placed", "squad-script", "checkpoint", "base-of-content", "defaults-reached", "code-referenced",
-                "type-referenced", "unreferenced"):
+                "config-named", "type-referenced", "unreferenced"):
         print("%-16s %5d  %5.1f%%" % (key, tally[key], 100.0 * tally[key] / total if total else 0.0))
     reached = sum(1 for r in rows_out if r["reach"] in CONTENT + ("defaults-reached",))
     print("reached by content: %d of %d (%.1f%%)" % (reached, total, 100.0 * reached / total if total else 0))
     hops = collections.Counter(r["defaults_depth"] for r in rows_out if r["reach"] == "defaults-reached")
     print("reached through a defaults value: %s (one hop is a placed/checkpoint class's own class literal)"
           % ", ".join("depth %s: %d" % (k, v) for k, v in sorted(hops.items())))
+    named_cfg = [r for r in rows_out if r["reach"] == "config-named"]
+    print("named by a tuning config value and by nothing else: %d (%d naming rows over %d classes)"
+          % (len(named_cfg), sum(int(r["config_refs"]) for r in rows_out), len({r["class"] for r in rows_out
+                                                                               if int(r["config_refs"])})))
     script_only = [r for r in rows_out if r["reach"] in ("code-referenced", "type-referenced")]
     print("named by a script but placed by nothing: %d (%d in code, %d as a declared type)"
           % (len(script_only), sum(1 for r in script_only if r["reach"] == "code-referenced"),
