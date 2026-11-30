@@ -1034,8 +1034,8 @@ whose printed text does not round-trip, and one duplicate name index — `docs/C
 
 ## The defaults half closes: a delegate compiles from its handler, and nothing is refused (measured 2026-11-30)
 
-The residue the section above named is settled, and the count moved from 1,953 to **1,980 of 1,981** with **0
-refused** and **1 differ** (`inventory/defaults_write.csv`):
+The residue the section above named is settled, and the count moved from 1,953 to **1,981 of 1,981** with **0
+refused** and **0 differ** (`inventory/defaults_write.csv`):
 
 | what was refused | blocks | rule now |
 |---|---:|---|
@@ -1043,9 +1043,10 @@ refused** and **1 differ** (`inventory/defaults_write.csv`):
 | a struct member declared with an inline enum | 1 | `var() config enum ESheerAxis { .. } SheerAxis;` — the census reads the member (`struct_members.csv` 813 -> 815) |
 | a rendered line with a preprocessor tail | 1 | `Engine.TexModifier`'s `ETexCoordSource` folds to this build's branches before the enum table reads it |
 | a float whose six-decimal text is another float32 | 1 | the shortest text that packs back to the same four bytes (`GamePlay.LavaVolume.ViewFog`) |
+| an object reference whose Outer is a class | 1 | the path names the import's Outer, so two `TakeHit` sounds are two paths; `View.ref` keys on the same owner |
 
-The one block that still differs is `StargateVehicles.GoauldKillerDroid`, whose property name occurs twice in the
-name table — the text names it once and the shipped tag used the second entry, which text cannot say.
+No block differs, and the last one was not a name-table ambiguity: `StargateVehicles.GoauldKillerDroid` names two
+different sounds that the renderer spelled the same way, and the path now names each one's Outer.
 
 **The seven classes this page could not account for carry no block at all.** `tools/defaults-no-block.py`
 (`inventory/defaults_no_block.csv`) scans every offset of each payload for a parse that names only declared

@@ -1680,11 +1680,24 @@ and a byte in the diff (`GamePlay.LavaVolume.ViewFog`). `format_float` now widen
 `struct.pack("<f", float(text))` matches, so `1.0` stays `1.0` and values like `0.5859375`, `0.1953125` keep exactly
 the digits they need.
 
-**What is left is two blocks and one row, none of them an element grammar.** `Engine.TexModifier`'s merged block is
-`TexCoordSource=#endif` plus a bare `TCS_NoChange` line -- a `defaults-emit` block-choice defect for that one class,
-whose identity re-encode is exact. `Engine.Brush`'s `Scale.SheerAxis` is declared `var() config enum ESheerAxis
-{ ... }` and an inline enum body is dropped by `tools/struct-members.py`, so the member has no type to encode.
-`StargateVehicles.GoauldKillerDroid` differs by one duplicate import index. Each is named in `docs/UNKNOWNS.md` U50
-with the instrument it needs.
+**What was left was two blocks and one row, none of them an element grammar, and all three are closed:** the
+enum table folds this build's preprocessor branches (`Engine.TexModifier`), the member census reads an inline
+`enum` (`Engine.Brush`), and an object reference names its Outer (`StargateVehicles.GoauldKillerDroid`). The text
+path compiles **1,981 of 1,981** located blocks byte for byte, **0 differ**, **0 refused**.
 
     make defaults-write     # inventory/defaults_write.csv and docs/COMPILE.md's generated block
+
+## The last row: an object reference names its Outer
+
+The one block that differed was not a duplicate name index. `StargateVehicles.GoauldKillerDroid` sets
+`TakeHitSound` twice and the shipped values are `Sound'AlkeshBomber.TakeHit'` and `Sound'GoauldDrone.TakeHit'`:
+**two imports of one spelling** whose *class* package is `Engine` (the Sound class lives there; the sounds are
+subobjects of two class exports of this package). The renderer spelled the class package for an object reference,
+so both rendered as `Sound'Engine.TakeHit'`, the text lost which object each tag meant, and `View.ref` could only
+reach the first -- the name table was never ambiguous.
+
+`outer_object()` names the import's Outer and only falls back to the class package when there is none, and
+`View.ref` keys its import table on that same owner. **773** object tags in **407** located blocks carry an Outer
+that is not the class package; 406 of those blocks had a single candidate under the old key, which is why the
+spelling had never mattered before and why this was the only block that differed.
+

@@ -195,8 +195,9 @@ Ship four artifacts, each with a machine-checkable pass criterion:
       member declared with its own inline enum (`Scale.SheerAxis`) is read; the enum table folds this build's
       preprocessor branches before it splits (`Engine.TexModifier`'s one `line-shape` refusal); and a float that
       needs more than six decimals is written as the shortest text that packs back to its float32. The writer
-      reproduces **1,980 of 1,981** located streams (was 1,953, 26 refused; the one differ is a duplicate name
-      index). The seven classes the page called `contradicted` carry **no block at any offset** (measured with a
+      reproduces **1,981 of 1,981** located streams (was 1,953, 26 refused; nothing differs). An object reference
+      now names its **Outer** rather than its class package, which closes the last differ --
+      `StargateVehicles.GoauldKillerDroid` names two sounds of one spelling under two class exports. The seven classes the page called `contradicted` carry **no block at any offset** (measured with a
       40-of-40 control, `tools/defaults-no-block.py`), so readiness is **2,319 of 2,319** and PATH's critical-path
       item 1 is closed (`docs/COMPILE.md`, `docs/L1_READINESS.md`).
 - [~] 3.5 Fix decompiler gaps in priority order: `defaultproperties` reconstruction, struct/enum recovery,

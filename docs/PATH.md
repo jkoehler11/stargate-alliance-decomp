@@ -29,7 +29,7 @@ mechanical and enumerated: the classes the emitter has never been asked to compi
 boot-and-diff loop. The seven classes whose only located defaults parse contradicted its own declaration carry no
 block at all (measured with a control, `inventory/defaults_no_block.csv`), so a rebuild writes nothing there. The *binary*
 serialisation of an edited `defaultproperties` block is written too — `tools/uscript-defaults.py` compiles
-**1,980 of 1,981** located blocks to the shipped stream — so what a `ucc` would still own is a *new* construct, not the defaults encoding; `docs/CLASS_DEFAULTS.md` is the alternative route.
+**1,981 of 1,981** located blocks to the shipped stream — so what a `ucc` would still own is a *new* construct, not the defaults encoding; `docs/CLASS_DEFAULTS.md` is the alternative route.
 
 Confidence: moderate on the remaining work, high on the compile-and-repack path, because it is measured rather than
 estimated. The critical path is no longer "acquire `ucc`".
@@ -81,7 +81,7 @@ time is not.
 
 * That the shipped source compiles as a *class*: `L1` in `docs/STATUS.md` is `--`, because no compiler has run a
   class end to end — the **bodies** compile (`inventory/uscript_emit.csv`), the defaults a class carries are
-  accounted for on 2,319 of 2,319, and their binary streams compile on 1,980 of 1,981 located blocks.
+  accounted for on 2,319 of 2,319, and their binary streams compile on 1,981 of 1,981 located blocks.
 * That a hybrid build would *behave* identically: bytecode equality is unmeasured and needs the 3.7 comparator.
 * Any date. The only defensible statement is the shape: Goal A is bounded by one acquisition, Goal B is bounded by
   a change of method.
