@@ -1063,15 +1063,168 @@ bound, and one whose class differs from the level's object of that name will be 
 664 matched exports are therefore a name-and-class contract with the `.unr`, and the 1,112 residue exports are a
 contract with the classes that spawn them.
 
-**What is still open.** Where in code the binding happens — the loader `0x00134d40` is the only body that reads
-the file, so either it walks the export table itself or it hands the level to `PostLoadSavedGame` — and in which
-order the 1,112 residue objects are constructed. Both are reads of bodies this page already addresses; neither
-is needed to write a checkpoint that a load *could* accept.
+**Answered 2026-11-30, in the section below.** The loader `0x00134d40` is the binder: it rebuilds the level's
+actor array and then raises `PostLoadSavedGame` per actor, so the event is a callee of the load and not its
+binder. The construction order is not the file's export order either — 1,222 of the 5,427 export references
+point forward.
+
+## Where the bind happens, and why the file's order is not a construction order (2026-11-30)
+
+The reference section above ends on two code questions: which body binds a file's export table onto the
+loaded level, and in what order the runtime-spawned objects are constructed. The first is a read of the load
+path's own bodies; the second is a property of the files and is decidable from them. `tools/load-binding.py`
+answers the first without Ghidra — it decodes a body straight from the image and lists every `E8` call, every
+`call [reg+disp]`, every absolute global and every pushed literal — and `tools/checkpoint-refs.py` now records
+for each reference whether its target sits before or after its holder in the export table.
+
+**A load parses no map: the level is already resident when the file is opened.** The loader `0x00134d40`
+walks the level's actor array at `0x00134ebc` — `[[this+0x1c0]+0x2c]`, count at `+0x30` — *before* the one
+package open it makes, `FUN_00073660` at `0x00134f64` (the 197-byte wrapper over three `Core_UnObj` bodies
+U5 already tied to `LoadPackage`). The pointer that open returns is tested and then dropped: the loader keeps
+no handle on it. None of the loader's 13 literals is a map name — the only path it composes is the profile one
+(`\Profiles\<profile>\<name>`) — so what a checkpoint load parses is the `.sgs` itself, and everything else
+is applied to the level that is already there. A load therefore takes **no map-parser path at all**.
+
+**Both load events are raised by the loader, so `PostLoadSavedGame` is a callee and never the binder.** The
+startup name table gives each engine name its own global; rebuilt from the body rather than typed
+(`--fname-table`) it pairs all **290** names and reproduces the three rows `PLAN.md` already states —
+`LoadSaveGameInfo` row 118, `PostLoadSavedGame` row 176, `PreSaveGame` row 189 — which is the check that the
+store-to-name pairing is right. The loader reads `LoadSaveGameInfo`'s global (`0x007ab180`) at `0x00135064`
+and `PostLoadSavedGame`'s (`0x007aafd8`) at `0x001350df`; each is resolved on the object by `FUN_00062ff0`
+(its own literal is `Failed to find function %s in %s`) and called through the receiver's table at **`+0x10`**
+— i.e. *not* `ProcessEvent`'s `+0x54`. The script `function PostLoadSavedGame` the SG-1 pawns override into
+`ResetToPlayer` is dispatched *by* the load, after it.
+
+**The bind is the loader's own pass over the level's actor array.** Between the two dispatches the loader
+does three things, all at the level it already holds:
+
+* it collects the non-null actors whose `byte [actor+0x78] & 1` is clear, starting at index 2
+  (`0x001352b9`–`0x0013531b`), so the array's first two entries are not actors;
+* it validates each collected pointer with `FUN_00063cb0` — the body whose own literals are
+  `Invalid object index %i`, `This is: %s`, `Empty slot`, `Other object in slot`, `Other is: %s` — and logs
+  `[VL:LOADSAVE]: Invalid reference to actor: %d` (literal `0x00508e38`, site `0x00135347`) for each failure,
+  printing the loop index rather than the object's;
+* it writes the survivors back into `[level+0x2c]` (`0x00135410`) and rebuilds the array at `[level+0x114c]`
+  (`0x0013542c`).
+
+`PostLoadSavedGame` is then dispatched per surviving actor — the loop at `0x001350a6`–`0x0013510a`, gated on
+`byte [actor+0x3c] == 2` and a non-null `[actor+0xc0]`, with `FUN_000c4a50` (an `Engine` body) called on it
+first. So a save is bound by a pass over the **level**, not by a walk of the file, and the actor array is
+rebuilt from objects the package reader created.
+
+**The file's export order cannot be the construction order.** The order census walks the same
+`ObjectProperty` rows and records where each target sits relative to its holder: of the **5,427** export
+references, **4,091 point backward**, **1,222 point forward** and **114 are the holder's own index**, and the
+longest forward jump is **232 exports**. Split by what the two objects are, the residue — holder and target
+both classes the map does not place — carries **3,168** references, **984** of them forward. A single pass
+over the export table in its own order would therefore name objects that do not exist yet in a fifth of its
+rows: construction is reference-driven, the on-demand creation a linker's index-to-object path performs, and
+that is why the 1,112 residue objects cannot be ordered by walking the file.
+
+<!-- generated:checkpoint-order -->
+**Every object reference sits behind the object that holds it, or it does not.** `backward` is a reference to an export at a lower index than the holder, `forward` one at a higher index, `self` the holder's own index; `span` is the largest gap in either direction. A file with no forward reference can be constructed in its own table order, holder after target.
+
+| file | scope | refs | backward | forward | self | max span back | max span forward |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `C_M02A_Drillsite.sgs` | residue | 346 | 235 | 104 | 7 | 158 | 206 |
+| `C_M02A_Drillsite.sgs` | in map | 96 | 70 | 19 | 7 | 196 | 128 |
+| `C_M02A_Drillsite.sgs` | mixed | 176 | 153 | 23 | 0 | 193 | 165 |
+| `C_M02A_Firstsymbol.sgs` | residue | 337 | 234 | 96 | 7 | 154 | 202 |
+| `C_M02A_Firstsymbol.sgs` | in map | 89 | 76 | 6 | 7 | 194 | 118 |
+| `C_M02A_Firstsymbol.sgs` | mixed | 150 | 137 | 13 | 0 | 190 | 171 |
+| `C_M02B_Secondpositioningdevice.sgs` | residue | 338 | 224 | 107 | 7 | 135 | 137 |
+| `C_M02B_Secondpositioningdevice.sgs` | in map | 76 | 50 | 24 | 2 | 191 | 192 |
+| `C_M02B_Secondpositioningdevice.sgs` | mixed | 149 | 133 | 16 | 0 | 140 | 84 |
+| `C_M02B_Secondsymbol.sgs` | residue | 335 | 233 | 95 | 7 | 154 | 156 |
+| `C_M02B_Secondsymbol.sgs` | in map | 76 | 73 | 1 | 2 | 196 | 106 |
+| `C_M02B_Secondsymbol.sgs` | mixed | 138 | 129 | 9 | 0 | 155 | 85 |
+| `C_M02C_TeopalPyramid.sgs` | residue | 417 | 276 | 132 | 9 | 160 | 206 |
+| `C_M02C_TeopalPyramid.sgs` | in map | 71 | 54 | 15 | 2 | 201 | 141 |
+| `C_M02C_TeopalPyramid.sgs` | mixed | 185 | 177 | 8 | 0 | 203 | 125 |
+| `C_M04a_VanatagePoint2.sgs` | residue | 316 | 212 | 97 | 7 | 168 | 170 |
+| `C_M04a_VanatagePoint2.sgs` | in map | 90 | 59 | 20 | 11 | 175 | 128 |
+| `C_M04a_VanatagePoint2.sgs` | mixed | 173 | 165 | 8 | 0 | 176 | 87 |
+| `C_M04b_Ruins approach.sgs` | residue | 194 | 136 | 49 | 9 | 70 | 106 |
+| `C_M04b_Ruins approach.sgs` | in map | 42 | 33 | 5 | 4 | 103 | 82 |
+| `C_M04b_Ruins approach.sgs` | mixed | 100 | 97 | 3 | 0 | 112 | 63 |
+| `C_M10B_EnteringtheDepot..sgs` | residue | 374 | 245 | 124 | 5 | 183 | 176 |
+| `C_M10B_EnteringtheDepot..sgs` | in map | 74 | 57 | 11 | 6 | 210 | 166 |
+| `C_M10B_EnteringtheDepot..sgs` | mixed | 236 | 214 | 22 | 0 | 209 | 145 |
+| `C_M12A_Mission 12 - Checkpoint 1.sgs` | residue | 511 | 322 | 180 | 9 | 194 | 232 |
+| `C_M12A_Mission 12 - Checkpoint 1.sgs` | in map | 106 | 77 | 23 | 6 | 239 | 123 |
+| `C_M12A_Mission 12 - Checkpoint 1.sgs` | mixed | 232 | 220 | 12 | 0 | 228 | 138 |
+| **total** | | 5427 | 4091 | 1222 | 114 | 239 | 232 |
+
+**The runtime-spawned objects.** 3168 of the references have a residue holder: 2117 backward, 984 forward, 67 self, the longest forward span 232.
+<!-- /generated:checkpoint-order -->
+
+**What the load path asks for, body by body.** The table and the lists behind it are rendered from
+`inventory/load_binding_calls.csv` and `inventory/fname_globals.csv` (`make load-binding`); a body whose
+name is `FUN_*` has no name in the image, and the module column the artifact carries says which package its
+asserts belong to where the map does.
+
+<!-- generated:load-binding -->
+**What each body of the load path asks for, read from the image.** a `call` is an `E8` into a named body (a target inside the body itself is a local label and is not counted); a `slot` is a `call [reg+disp]`; a `global` named from the FName table is one of the engine's 290 startup names, which is what a `ProcessEvent`-by-name site reads as; a `literal` is a `push` of a string.
+
+| body | call | slot | global | literal |
+|---|---:|---:|---:|---:|
+| `0x00134d40` `FUN_00134d40` | 46 | 16 | 22 | 13 |
+| `0x00149370` `FUN_00149370` | 4 | 2 | 3 | 0 |
+| `0x001347d0` `FUN_001347d0` | 11 | 1 | 6 | 3 |
+| `0x00134960` `FUN_00134960` | 11 | 11 | 7 | 0 |
+| `0x00073660` `FUN_00073660` | 6 | 0 | 5 | 0 |
+| `0x00062ff0` `FUN_00062ff0` | 7 | 0 | 4 | 2 |
+| `0x00063cb0` `FUN_00063cb0` | 15 | 0 | 11 | 8 |
+
+`FUN_00134d40` (`0x00134d40`)
+
+* calls (46): `__wcsnicmp`, `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b310`, `FUN_00036c90`, `FUN_000574d0`, `FUN_00090e50`, `Engine_KarmaSupport`, `FUN_00073660`, `FUN_000574d0`, `FUN_00090030`, `FUN_00090cd0`, `Engine_UnActor`, `FUN_000d1ac0`, `FUN_00062ff0`, `FUN_000c4a50`, `FUN_00062ff0`, `FUN_00055ed0`, `FUN_00055ed0`, `FUN_00055ed0`, `FUN_00055ed0`, `FUN_00055ed0`, `FUN_00063cb0`, `FUN_000574d0`, `FUN_00055ed0`, `FUN_00055ed0`, `FUN_00055ed0`, `Engine_UnActor`, `FUN_000cd2a0`, `FUN_00055ed0`, `FUN_00067280`, `FUN_000574d0`, `FUN_0006c750`, `Core_UnTemplate`, `FUN_00055ed0`, `Core_UnTemplate`, `FUN_000574d0`, `FUN_0001b310`, `FUN_000574d0`
+* globals: `LoadSaveGameInfo` at `0x00135064`, `PostLoadSavedGame` at `0x001350df`
+* literals (13): `TRAVEL_`, `Auto`, `defaultdevice`, `defaultdevice`, `%s%s`, `[VL:LOADGAME]: Loading save game: %s`, `[VL:LOADGAME]: Loading save game: POST LOAD INIT`, `[VL:LOADSAVE]: Invalid reference to actor: %d`, `[VL:LOADGAME]: Loading save game: COMPLETE`, `[VL:LOADGAME]: Loading save game: FAILED`, `Disconnect`, `[VL:LOADGAME]: Loading save game: FAILED because` (+1 more)
+* slots (16): `[ebx+0x10]` x2, `[edx+0x4]` x2, `[edx]` x2, `[edx+0xc]` x1, `[eax+0xb8]` x1, `[edx+0xe8]` x1, `[edx+0x3c]` x1, `[edx+0x8]` x1
+
+`FUN_00149370` (`0x00149370`)
+
+* calls (4): `FUN_0011e3b0`, `FUN_00134d40`, `FUN_00055ed0`, `Core_UnTemplate`
+* slots (2): `[ebp+0x6313e8]` x1, `[0x006314f0]` x1
+
+`FUN_001347d0` (`0x001347d0`)
+
+* calls (11): `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b310`, `FUN_0001b310`, `FUN_00036c90`, `FUN_000574d0`, `FUN_0001b260`, `FUN_001be7d0`, `FUN_0001b310`, `FUN_0001b310`
+* literals (3): `defaultdevice`, `%s%s`, `[VL:DELGAME]: Deleting save game: %s`
+* slots (1): `[edx+0x10]` x1
+
+`FUN_00134960` (`0x00134960`)
+
+* calls (11): `FUN_0001b260`, `FUN_000564b0`, `FUN_00058a80`, `FUN_00058b40`, `FUN_00059180`, `FUN_000192a0`, `FUN_00055ed0`, `Core_UnTemplate`, `FUN_00055ed0`, `FUN_00055ed0`, `Core_UnTemplate`
+* slots (11): `[edx+0x2c]` x3, `[eax+0x28]` x3, `[eax]` x2, `[eax+0x4]` x1, `[edx+0x4]` x1, `[edx+0x8]` x1
+
+`FUN_00073660` (`0x00073660`)
+
+* calls (6): `thunk__wcslen`, `Core_UnObj`, `Core_UnObj`, `FUN_00077300`, `FUN_00051b90`, `Core_UnObj`
+
+`FUN_00062ff0` (`0x00062ff0`)
+
+* calls (7): `FUN_000625e0`, `FUN_00056060`, `FUN_00036c90`, `thunk__wcslen`, `FUN_00062d90`, `thunk__wcscpy`, `FUN_000574d0`
+* literals (2): `None`, `Failed to find function %s in %s`
+
+`FUN_00063cb0` (`0x00063cb0`)
+
+* calls (15): `FUN_00057440`, `FUN_00057440`, `FUN_00056060`, `FUN_00036c90`, `thunk__wcslen`, `FUN_00062d90`, `FUN_00057440`, `FUN_00057440`, `FUN_00062e20`, `FUN_00057440`, `FUN_00057440`, `FUN_00062e20`, `FUN_00057440`, `FUN_00062e20`, `FUN_00057440`
+* literals (8): `NULL object`, `Invalid object index %i`, `This is: %s`, `Empty slot`, `This is: %s`, `Other object in slot`, `Other is: %s`, `This is: %s`
+
+**The name table.** 290 startup names are paired to their store, and the three `PLAN.md` already stated come back at their own rows: `LoadSaveGameInfo` row 118 -> `0x007ab180`, `PostLoadSavedGame` row 176 -> `0x007aafd8`, `PreSaveGame` row 189 -> `0x007ab408`.
+<!-- /generated:load-binding -->
 
 ## Not measured
 
-* Where in code the save's exports are bound onto the loaded level, and in what order the 1,112
-  runtime-spawned objects of the nine files are constructed — the two reads the reference section ends on.
-* How much of the map parser (5.2) a load needs. The arithmetic settles the shape — a checkpoint holds
-  114–245 objects against a map's 1,210–4,783, so the level is built from its `.unr` and the snapshot is
-  applied to it — but no body has been read far enough to say which parser path a load takes.
+* The name of the dispatch slot the load calls its two script events through. The offset is measured
+  (`+0x10` of the receiver's table) and it is not `ProcessEvent`'s `+0x54`; naming that virtual needs a
+  reader for the class tables, not another body of the load path.
+* Which function `FUN_00063cb0` is. Its own literals (`Invalid object index %i`, `Empty slot`,
+  `Other object in slot`) and its callers (`Core_UnLinker` at `0x0004fc5b`, the loader at `0x00135337`) say it
+  is the linker's object-slot diagnostic, but `tools/argc-pass.py` cannot bound its arity: the sweep mixes in
+  two neighbours' `ret imm16`.
+* Where the 1,112 residue objects are *created*. The loader constructs none of them — it rebuilds the level's
+  actor array from objects the package reader made — so their spawn bodies sit in the classes that hold the
+  references, not on the load path.

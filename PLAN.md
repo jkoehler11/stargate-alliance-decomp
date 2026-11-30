@@ -21740,9 +21740,8 @@ The question `docs/systems/CHECKPOINTS.md` ended on was the one 5.4 left open: 4
   (`inventory/extensions.csv` always said so); `docs/formats/sgs-checkpoint.md`'s total row read 391,106, 400 high,
   while its nine per-file rows were right.
 
-**What it does not claim.** Which body performs the binding (the loader `0x00134d40` or `PostLoadSavedGame`) and the
-construction order of the 1,112 residue objects are still unread; neither blocks writing a checkpoint a load could
-accept, which needs the container (5.4, done), the names, and the classes.
+**Answered in the note below (2026-11-30).** The loader `0x00134d40` is the binder and raises both load events
+itself; the 1,112 residue objects have no construction order in the file at all.
 
 **Next.**
 
@@ -21754,3 +21753,36 @@ accept, which needs the container (5.4, done), the names, and the classes.
 Files: `tools/checkpoint-refs.py`, `inventory/checkpoint_files.csv`, `inventory/checkpoint_refs.csv`, `Makefile`,
 `tools/ci.py`, `docs/systems/CHECKPOINTS.md`, `docs/formats/sgs-checkpoint.md`, `docs/UNKNOWNS.md`, `PLAN.md`,
 `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`. No game data, no decompiled output.
+
+### Execution notes (2026-11-30, the load path read from the image: the loader binds, and the file has no construction order)
+
+The 5.4 note above ended on two reads. Both are done, and neither needed a boot or a decompile: the image is
+enough once a tool reads a body's operands instead of its text.
+
+- **`tools/load-binding.py` reads a body's request list from the bytes** -- every `E8` (named from the symbol map),
+  every `call [reg+disp]`, every absolute global read or write, every pushed literal -- and `--fname-table`
+  rebuilds the engine's startup name table from its own body: 290 names, each paired to the global its `FName`
+  is stored into, reproducing the three rows this file already stated (`LoadSaveGameInfo` 118,
+  `PostLoadSavedGame` 176, `PreSaveGame` 189). The first version paired each name to the store after *its own*
+  call and found 107; the compiler stores a name's index inside the *next* name's argument setup, so the pairing
+  has to be FIFO. Artifacts `inventory/load_binding_calls.csv`, `inventory/fname_globals.csv`.
+- **The loader `0x00134d40` is the binder.** It opens the `.sgs` once (`FUN_00073660` at `0x00134f64`), drops the
+  pointer it returns, and rebuilds the level's actor array from the resident level's actors -- non-null, with
+  `byte [actor+0x78] & 1` clear, from index 2 -- validating each with `FUN_00063cb0` (`Invalid object index %i`,
+  `Empty slot`, `Other object in slot`) and logging `[VL:LOADSAVE]: Invalid reference to actor: %d` on failure.
+  `PostLoadSavedGame` is then dispatched per surviving actor (`0x001350df`, gated on `byte [actor+0x3c] == 2`),
+  through a by-name lookup (`FUN_00062ff0`, `Failed to find function %s in %s`) and a call at the receiver's
+  `+0x10` -- not `ProcessEvent`'s `+0x54`. `LoadSaveGameInfo` is raised the same way at `0x00135064`.
+- **A load takes no map-parser path.** The loader walks the level's actors before it opens the file and none of its
+  13 literals is a map name; what it parses is the `.sgs`, applied to the level that is already resident.
+- **The file has no construction order, and that is measured, not argued.** `checkpoint-refs.py` now records each
+  target's position relative to its holder (`inventory/checkpoint_order.csv`): 5,427 export references -- 4,091
+  backward, **1,222 forward**, 114 self, longest jump 232 exports; the residue subset is 3,168 references with
+  984 forward. A reconstructed loader must therefore create on demand, as the linker's index-to-object path does.
+- **Still open:** the name of the `+0x10` dispatch slot, and what `FUN_00063cb0` is -- `argc-pass.py` cannot bound
+  its arity because the sweep mixes in two neighbours' `ret imm16`.
+
+Files: `tools/load-binding.py`, `tools/checkpoint-refs.py`, `inventory/load_binding_calls.csv`,
+`inventory/fname_globals.csv`, `inventory/checkpoint_order.csv`, `Makefile`, `docs/systems/CHECKPOINTS.md`,
+`docs/UNKNOWNS.md`, `PLAN.md`, `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`. No game data, no
+decompiled output.

@@ -35,6 +35,13 @@ which is only a description the writer composed.
     python3 tools/checkpoint-refs.py --check-doc docs/systems/CHECKPOINTS.md
     python3 tools/checkpoint-refs.py --check          # synthetic, no dump, writes nothing
 
+The same walk also answers the *order* question a rebuilt loader has to respect: for every reference whose
+target is an export of the same file, it records whether the target sits before its holder in the export
+table (`backward`), after it (`forward`) or is the holder itself, per file and split by whether holder and
+target are objects the map already has. A file with no forward reference can be constructed in its own
+table order, holder after everything it names; a forward reference means one pass over the table is not
+enough. `inventory/checkpoint_order.csv`, block `<!-- generated:checkpoint-order -->`.
+
 `--compare-csv DIR` re-reads the dump and checks the locator object by object against UELib's own per-object
 CSVs -- `tools/sgs-dump.sh` writes one `<file>.csv` per checkpoint into `$WORK/sgs` and `make formats` runs
 it -- so the claim in the page (every located block is the block UELib reads) is reproducible rather than
@@ -58,12 +65,15 @@ from ue2pkg import Package  # noqa: E402
 FILES_CSV = os.path.join("inventory", "checkpoint_files.csv")
 REFS_CSV = os.path.join("inventory", "checkpoint_refs.csv")
 SCHEMA_CSV = os.path.join("inventory", "sgs_schema.csv")
+ORDER_CSV = os.path.join("inventory", "checkpoint_order.csv")
 BLOCK_MARK = ("<!-- generated:checkpoint-refs -->", "<!-- /generated:checkpoint-refs -->")
+ORDER_MARK = ("<!-- generated:checkpoint-order -->", "<!-- /generated:checkpoint-order -->")
 
 FILES_COLUMNS = ["file", "mission", "map_exports", "bytes", "names", "imports", "exports",
                  "zero_size_exports", "objects_with_tags", "tags", "object_refs", "refs_export",
                  "refs_import", "refs_null", "names_in_map", "names_in_map_same_class"]
 REFS_COLUMNS = ["class", "property", "ref_kind", "target_class", "files", "refs"]
+ORDER_COLUMNS = ["file", "scope", "refs", "backward", "forward", "self", "max_span_back", "max_span_forward"]
 
 # `prop-stream.py` has a hyphen in its name, so it is loaded rather than imported; it imports this
 # package, and both are imported here rather than at module scope so `--check` never touches a stream.
@@ -165,7 +175,7 @@ def census(dump, schema_path):
     """Walk the nine shipped checkpoints: one row per file, one row per (class, property, kind, target)."""
     declared = read_schema(schema_path)
     maps = map_tables(dump)
-    file_rows, refs = [], collections.defaultdict(lambda: {"files": set(), "refs": 0})
+    file_rows, refs, order_rows = [], collections.defaultdict(lambda: {"files": set(), "refs": 0}), []
     for path in sorted(glob.glob(os.path.join(dump, "System", "Profiles", "*", "*.sgs"))):
         pkg = Package(path)
         pkg.read_names()
@@ -173,9 +183,16 @@ def census(dump, schema_path):
         pkg.read_exports()
         label = os.path.basename(path)
         own = {pkg.name(e["name"]): pkg.class_name_of(e) for e in pkg.exports}
+        mission, (map_exports, map_cls) = max(
+            maps.items(), key=lambda kv: len(set(own) & set(kv[1][1])))
         counts = collections.Counter()
+        # Where a reference sits relative to the object that holds it: a holder may only be constructed
+        # after everything it names, so "target index < holder index" for every row is what makes the
+        # file's own export order a construction order. `span` is how far back (or forward) it reaches.
+        spans = collections.defaultdict(lambda: {"refs": 0, "back": 0, "fwd": 0, "self": 0,
+                                                 "back_max": 0, "fwd_max": 0})
         tags = objects = 0
-        for e in pkg.exports:
+        for e_idx, e in enumerate(pkg.exports):
             if not e["size"]:
                 continue
             data = pkg.data[e["offset"]:e["offset"] + e["size"]]
@@ -190,13 +207,29 @@ def census(dump, schema_path):
                     continue
                 ref, _used = read_index(data, start + p["value_offset"])
                 kind, target = classify(pkg, ref)
+                if kind == "export":
+                    holder_name = pkg.name(e["name"])
+                    target_name = pkg.name(pkg.exports[ref - 1]["name"])
+                    holder_res = holder_name not in map_cls
+                    target_res = target_name not in map_cls
+                    scope = "residue" if (holder_res and target_res) else \
+                            ("in map" if (not holder_res and not target_res) else "mixed")
+                    delta = (ref - 1) - e_idx
+                    slot = spans[scope]
+                    slot["refs"] += 1
+                    if delta > 0:
+                        slot["fwd"] += 1
+                        slot["fwd_max"] = max(slot["fwd_max"], delta)
+                    elif delta < 0:
+                        slot["back"] += 1
+                        slot["back_max"] = max(slot["back_max"], -delta)
+                    else:
+                        slot["self"] += 1
                 key = (pkg.class_name_of(e), p["name"], kind, target)
                 refs[key]["files"].add(label)
                 refs[key]["refs"] += 1
                 counts[kind] += 1
                 counts["object"] += 1
-        mission, (map_exports, map_cls) = max(
-            maps.items(), key=lambda kv: len(set(own) & set(kv[1][1])))
         in_map = {n: own[n] for n in own if n in map_cls}
         file_rows.append({
             "file": label,
@@ -216,10 +249,17 @@ def census(dump, schema_path):
             "names_in_map": len(in_map),
             "names_in_map_same_class": sum(1 for n, c in in_map.items() if map_cls[n] == c),
         })
+        for scope in ("residue", "in map", "mixed"):
+            slot = spans.get(scope)
+            if slot and slot["refs"]:
+                order_rows.append({"file": label, "scope": scope, "refs": slot["refs"],
+                                   "backward": slot["back"], "forward": slot["fwd"],
+                                   "self": slot["self"], "max_span_back": slot["back_max"],
+                                   "max_span_forward": slot["fwd_max"]})
     ref_rows = [{"class": cls, "property": prop, "ref_kind": kind, "target_class": target,
                  "files": len(d["files"]), "refs": d["refs"]}
                 for (cls, prop, kind, target), d in sorted(refs.items())]
-    return file_rows, ref_rows
+    return file_rows, ref_rows, order_rows
 
 
 def compare_csv(dump, schema_path, csv_dir):
@@ -321,8 +361,43 @@ def render(files, refs, top=14):
     return "\n".join(lines) + "\n"
 
 
-def splice(text, block):
-    start, end = BLOCK_MARK
+def render_order(order, top=12):
+    """The page's second block: whether a file's export order is a valid construction order."""
+    lines = ["**Every object reference sits behind the object that holds it, or it does not.** `backward` is a "
+             "reference to an export at a lower index than the holder, `forward` one at a higher index, `self` "
+             "the holder's own index; `span` is the largest gap in either direction. A file with no forward "
+             "reference can be constructed in its own table order, holder after target.", ""]
+    lines.append("| file | scope | refs | backward | forward | self | max span back | max span forward |")
+    lines.append("|---|---|---:|---:|---:|---:|---:|---:|")
+    totals = collections.defaultdict(lambda: collections.Counter())
+    for row in order:
+        lines.append("| `%s` | %s | %s | %s | %s | %s | %s | %s |"
+                     % (row["file"], row["scope"], row["refs"], row["backward"], row["forward"],
+                        row["self"], row["max_span_back"], row["max_span_forward"]))
+        t = totals[row["scope"]]
+        for key in ("refs", "backward", "forward", "self"):
+            t[key] += int(row[key])
+        t["max_span_back"] = max(t["max_span_back"], int(row["max_span_back"]))
+        t["max_span_forward"] = max(t["max_span_forward"], int(row["max_span_forward"]))
+    lines.append("| **total** | | %s | %s | %s | %s | %s | %s |"
+                 % (sum(t["refs"] for t in totals.values()),
+                    sum(t["backward"] for t in totals.values()),
+                    sum(t["forward"] for t in totals.values()),
+                    sum(t["self"] for t in totals.values()),
+                    max(t["max_span_back"] for t in totals.values()) if totals else 0,
+                    max(t["max_span_forward"] for t in totals.values()) if totals else 0))
+    residue = totals.get("residue")
+    if residue:
+        lines.append("")
+        lines.append("**The runtime-spawned objects.** %d of the references have a residue holder: %d backward, "
+                     "%d forward, %d self, the longest forward span %d."
+                     % (residue["refs"], residue["backward"], residue["forward"], residue["self"],
+                        residue["max_span_forward"]))
+    return "\n".join(lines) + "\n"
+
+
+def splice(text, block, marks=None):
+    start, end = marks or BLOCK_MARK
     head, sep, rest = text.partition(start)
     if not sep:
         sys.exit("no %s in the page" % start)
@@ -332,17 +407,27 @@ def splice(text, block):
     return head + start + "\n" + block.rstrip("\n") + "\n" + end + tail
 
 
-def write_doc(path, files, refs):
+def load_order():
+    path = os.path.join(ROOT, ORDER_CSV)
+    return read_csv(path) if os.path.exists(path) else []
+
+
+def write_doc(path, files, refs, order=None):
     text = open(path, errors="replace", encoding="utf-8").read()
     body = splice(text, render(files, refs))
+    if order:
+        body = splice(body, render_order(order), ORDER_MARK)
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(body)
     print("wrote %s from %d files and %d reference groups" % (path, len(files), len(refs)))
 
 
-def check_doc(path, files, refs):
+def check_doc(path, files, refs, order=None):
     text = open(path, errors="replace", encoding="utf-8").read()
-    if splice(text, render(files, refs)) != text:
+    body = splice(text, render(files, refs))
+    if order:
+        body = splice(body, render_order(order), ORDER_MARK)
+    if body != text:
         print("FAIL --check-doc: %s does not render from the committed CSVs" % path)
         return 1
     print("ok   checkpoint-refs: %s matches the committed CSVs" % path)
@@ -422,11 +507,21 @@ def selftest():
     spliced = splice(page, block)
     check(splice(spliced, block) == spliced, "splice: idempotent")
 
+    # the order block: backward, forward and self, and the totals row
+    order = [{"file": "A.sgs", "scope": "residue", "refs": "3", "backward": "2", "forward": "1",
+              "self": "0", "max_span_back": "4", "max_span_forward": "7"}]
+    oblock = render_order(order)
+    check("| `A.sgs` | residue | 3 | 2 | 1 | 0 | 4 | 7 |" in oblock, "render_order: file row")
+    check("the longest forward span 7" in oblock, "render_order: residue sentence")
+    page2 = ORDER_MARK[0] + "\nold\n" + ORDER_MARK[1] + "\n"
+    sp2 = splice(page2, oblock, ORDER_MARK)
+    check(splice(sp2, oblock, ORDER_MARK) == sp2, "splice: order block idempotent")
+
     for failure in failures:
         print("FAIL " + failure)
     if failures:
         return 1
-    print("ok   checkpoint-refs --check: index codec (4), classifier (6), locator (2), renderer (4)")
+    print("ok   checkpoint-refs --check: index codec (4), classifier (6), locator (2), renderer (8)")
     return 0
 
 
@@ -450,20 +545,22 @@ def main():
     if args.write_doc or args.check_doc:
         files = read_csv(os.path.join(ROOT, FILES_CSV))
         refs = read_csv(os.path.join(ROOT, REFS_CSV))
+        order = load_order()
         if args.write_doc:
-            write_doc(args.write_doc, files, refs)
+            write_doc(args.write_doc, files, refs, order)
             return 0
-        return check_doc(args.check_doc, files, refs)
+        return check_doc(args.check_doc, files, refs, order)
     if args.compare_csv:
         if not args.dump:
             ap.error("--compare-csv needs --dump")
         return 1 if compare_csv(args.dump, args.schema, args.compare_csv) else 0
     if not args.dump:
         ap.error("--dump, --write-doc, --check-doc, --compare-csv or --check is required")
-    files, refs = census(args.dump, args.schema)
+    files, refs, order = census(args.dump, args.schema)
     out = args.out or "inventory"
     write_csv(os.path.join(out, os.path.basename(FILES_CSV)), FILES_COLUMNS, files)
     write_csv(os.path.join(out, os.path.basename(REFS_CSV)), REFS_COLUMNS, refs)
+    write_csv(os.path.join(out, os.path.basename(ORDER_CSV)), ORDER_COLUMNS, order)
     print("%d checkpoints, %d reference groups -> %s" % (len(files), len(refs), out))
     for row in files:
         print("  %-40s %-6s exports=%3s in-map=%3s tags=%5s refs=%4s/%2s/%3s"
