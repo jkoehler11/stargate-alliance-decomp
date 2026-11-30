@@ -1284,17 +1284,191 @@ nothing and reports nothing** — the gate returns normally, so the loader's loo
 file's property stream still positions the object; only the script event that would follow it is dropped.
 That is the shape to look for when a load restores the world and leaves the pawns where the file put them.
 
-**What it does not name.** The three operands of the gate are unnamed: which field of `Actor` sits at
-`+0xa0`, what the byte at `+0x548` of that object is (a level-side flag, if `+0xa0` is the level), and what
-`0x005fe12c` counts. `inventory/class_event_slot.csv`'s `parent` column and the class split are the part
-that is measured; the next instrument is a store census of `Actor+0xa0` and of `0x005fe12c`.
+## The gate's three operands (2026-11-30)
+
+`inventory/actor_gate_operands.csv` (`make gate-operands`, tool `tools/gate-operands.py`) reads the gate's own
+body from its first byte, then censuses each operand where the image touches it: the **stores** to `+0xa0`
+(a displacement alone is not a field — 38 unrelated bodies store to `+0xa0`), every form that touches
+`+0x548` — byte or dword, `test`, `cmp`, `inc`, `or`, `mov`, and the `test [reg+0x548],imm` the shared
+decoder reports with its operands left opaque, whose width and immediate the tool re-reads from the bytes —
+and every absolute reference to `0x005fe12c` with its store's immediate. 16,909 symboled bodies, 17 the
+decoder cannot finish.
+
+**`Actor+0xa0` is `Level`, the `LevelInfo` actor.** Three measurements agree. The script declaration says so:
+`inventory/class_properties.csv` carries `Actor.Level` as a `UObjectProperty` of type `LevelInfo`, flagged
+`Const`. The store census shows only one body storing an actor's `+0xa0` from a level: `0x00159a1b` inside
+`Engine_UnLevAct` (`ULevel::SpawnActor`, `0x00159720`, 1,579 bytes), whose assignments match stock UT2004
+`Engine/Src/UnLevAct.cpp` line for line — `Tag = Class->GetFName()`, `Region = FPointRegion(GetLevelInfo())`,
+then `Level = GetLevelInfo()` (= `Actors(0)`) at `[esi+0xa0]` and `XLevel = this` at `[esi+0xa4]` six bytes
+later. And `Const` is why: one writer in the whole image, in the body that makes the actor.
+
+**`0x005fe12c` is the garbage collector's purge latch, not a per-load counter.** It has four references. Two
+are stores inside `FUN_00066750` (624 bytes): `1` at `0x0006679d`, `0` at `0x0006693e`, and the same body
+carries the literals `Purging garbage` (`0x004ddf28`) and `Not purging garbage` (`0x004ddf48`) — it is
+`CollectGarbage`, setting the flag for the object walk and clearing it after. The two readers are the gate
+(`0x000c4f43`) and `SkeletalMesh_vt10` (`0x00226030`). So the gate's third refusal is "an event raised while
+the collector is purging".
+
+**`+0x548` is not a level-side bool, and the census refutes it rather than naming it.** Eighteen sites touch
+it: five writers, eight tests, four loads and one SSE load. No site anywhere stores a **byte** there. The
+writers are `or dword [eax+0x548],0x8` in `Core_UnClass` (`0x001472e1`), `mov [esi+0x548],0` twice
+(`0x00082f58`, `0x000853df`) and `inc dword` twice (`0x00082b9d`, `0x000854b3`), and one reader compares the
+whole dword against `0xa` (`0x000852b0`) — a counted field with flag bits, not a script `bool`. Five bit
+reads: bit 3 at the gate (`0x000c4f3a`), at `0x00085612`, in `Core_UnClass` (`0x00146ff0`) and in
+`Engine_UnOctree` (`0x00186eb5`); bit 4 at `0x00166ed1`; bit 5 at `0x0008f644`. One site is a 16-byte SSE
+load (`0x000e7e47`, `BeamEmitter_vt36`) — a different class's field at the same displacement, which is the
+caveat the `+0xa0` census makes concrete: a displacement is not a field until a body names its receiver. What
+the gate reads is **bit 3 of that dword**; the field has no name in any shipped package.
+
+What the three together say: the gate refuses when there is no level to belong to, while the collector is
+purging, or when the level object's `+0x548` bit 3 is clear. The first two are engine state, so a load that
+runs normally passes both; the third is the one a load can change, and it is a bit on the `LevelInfo` —
+the very class whose own `PostLoadSavedGame` this page measures below.
+
+<!-- generated:gate-operands -->
+**The gate's body, decoded from its own start.** Every decision names one of the three operands; the
+tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
+
+**`field +0x0a0` — 38 site(s): store 38.**
+
+| site | function | module | form | width | immediate | instruction |
+|---|---|---|---|---:|---|---|
+| `0x0004c2f4` | FUN_0004bf20 | (unnamed) | store | 4 | - | `mov [ebx+0xa0],esi` |
+| `0x000672af` | FUN_00067280 | (unnamed) | store | 4 | - | `mov [edx+0xa0],esi` |
+| `0x0007604c` | ctor_Linker | (other named) | store | 4 | - | `mov [esi+0xa0],edi` |
+| `0x000c6bfd` | FUN_000c6bf0 | (unnamed) | store | 4 | - | `mov [esi+0xa0],eax` |
+| `0x000f9548` | Engine_UnCamera | Engine | store | 4 | - | `inc [esi+0xa0]` |
+| `0x00109acc` | ctor_ActorChannel | (other named) | store | 4 | - | `mov [esi+0xa0],eax` |
+| `0x00127933` | FUN_001278a0 | (unnamed) | store | 4 | - | `mov [eax+0xa0],ecx` |
+| `0x00159a1b` | Engine_UnLevAct | Engine | store | 4 | - | `mov [esi+0xa0],edx` |
+| `0x0016929b` | ctor_LodMesh | (other named) | store | 4 | - | `mov [esi+0xa0],eax` |
+| `0x0017a7a8` | FUN_0017a780 | (unnamed) | store | 4 | - | `mov [eax+0xa0],ecx` |
+| `0x001f6cae` | Engine_UnRenderUtil | Engine | store | 4 | - | `mov [edx+0xa0],ecx` |
+| `0x00216065` | FUN_00215f80 | (unnamed) | store | 4 | - | `mov [esi+0xa0],ebx` |
+| `0x00216122` | FUN_00215f80 | (unnamed) | store | 4 | - | `mov [esi+0xa0],edx` |
+| `0x00253faf` | FUN_00253950 | (unnamed) | store | 4 | - | `mov [esi+0xa0],eax` |
+| `0x0025fabf` | FUN_0025fa20 | (unnamed) | store | 4 | - | `mov [esi+0xa0],edi` |
+| `0x0028bc54` | FUN_0028baf0 | (unnamed) | store | 4 | - | `mov [ebx+0xa0],eax` |
+| `0x0028f121` | ctor_VertMeshInstance | (other named) | store | 4 | - | `mov [esi+0xa0],eax` |
+| `0x00297d4c` | ctor_StreamTag | (other named) | store | 4 | - | `mov [esi+0xa0],ebx` |
+| `0x002b116b` | FUN_002b0770 | (unnamed) | store | 4 | - | `mov [esi+0xa0],eax` |
+| `0x002e58e6` | FUN_002e58b0 | (unnamed) | store | 1 | - | `mov byte [esi+0xa0],eax` |
+| `0x0031b2bd` | SGScreenDOF_vt31 | stargategame | store | 4 | - | `mov [ecx+0xa0],edx` |
+| `0x00349a13` | ?OutputProcess@CNetworkQueue@XHVNamespace@@QAEJPAEPAK@Z | (other named) | store | 4 | 0x1 | `mov [ebx+0xa0],imm` |
+| `0x00349a6b` | ?OutputProcess@CNetworkQueue@XHVNamespace@@QAEJPAEPAK@Z | (other named) | store | 4 | 0x0 | `and [ebx+0xa0],imm` |
+| `0x0034e129` | _prvDecodePacketHeader | (other named) | store | 4 | - | `mov [esi+0xa0],ecx` |
+| `0x003547b4` | _prvShiftEncodeStatus | (other named) | store | 4 | - | `mov [edi+0xa0],eax` |
+| `0x00354a5e` | _load_encode_memory | (other named) | store | 4 | - | `mov [esi+0xa0],eax` |
+| `0x00381616` | FUN_003815b0 | (unnamed) | store | 4 | - | `mov [ecx+0xa0],eax` |
+| `0x00384a4a` | FUN_00384980 | (unnamed) | store | 4 | - | `mov [edx+0xa0],ecx` |
+| `0x00384b9f` | FUN_00384980 | (unnamed) | store | 4 | - | `mov [ecx+0xa0],ebp` |
+| `0x00384f4c` | FUN_00384ee0 | (unnamed) | store | 4 | - | `mov [ecx+0xa0],eax` |
+| `0x00384fa9` | FUN_00384ee0 | (unnamed) | store | 4 | - | `mov [ecx+0xa0],eax` |
+| `0x00385005` | FUN_00384ee0 | (unnamed) | store | 4 | - | `mov [ecx+0xa0],eax` |
+| `0x0038506d` | FUN_00384ee0 | (unnamed) | store | 4 | - | `mov [ecx+0xa0],eax` |
+| `0x003850df` | FUN_00384ee0 | (unnamed) | store | 4 | - | `mov [ecx+0xa0],eax` |
+| `0x003dd644` | FUN_003dd5e0 | (unnamed) | store | 4 | - | `mov [eax+0xa0],ecx` |
+| `0x003dd6bd` | FUN_003dd5e0 | (unnamed) | store | 4 | - | `mov [eax+0xa0],edx` |
+| `0x003dd704` | FUN_003dd5e0 | (unnamed) | store | 4 | - | `mov [eax+0xa0],edx` |
+| `0x003dd755` | FUN_003dd5e0 | (unnamed) | store | 4 | - | `mov [eax+0xa0],edx` |
+
+**`field +0x548` — 18 site(s): load 4, other 1, store 5, test 8.**
+
+| site | function | module | form | width | immediate | instruction |
+|---|---|---|---|---:|---|---|
+| `0x00082b9d` | FUN_00082a20 | (unnamed) | store | 4 | - | `inc [edi+0x548]` |
+| `0x00082f58` | FUN_00082f40 | (unnamed) | store | 4 | - | `mov [esi+0x548],ebx` |
+| `0x000852b0` | FUN_000850e0 | (unnamed) | test | 4 | 0xa | `cmp [esi+0x548],imm` |
+| `0x000853c3` | FUN_000850e0 | (unnamed) | load | 4 | - | `mov eax,[esi+0x548]` |
+| `0x000853df` | FUN_000850e0 | (unnamed) | store | 4 | - | `mov [esi+0x548],ebx` |
+| `0x000854b3` | FUN_000850e0 | (unnamed) | store | 4 | - | `inc [esi+0x548]` |
+| `0x00085612` | FUN_00085600 | (unnamed) | test | 1 | 0x8 | `test [eax+0x548]` |
+| `0x0008f644` | FUN_0008f610 | (unnamed) | test | 1 | 0x20 | `test [edx+0x548]` |
+| `0x000c4f3a` | FUN_000c4f30 | (unnamed) | test | 1 | 0x8 | `test [eax+0x548]` |
+| `0x000dad1d` | FUN_000d92f0 | (unnamed) | load | 4 | - | `mov edx,[ecx+0x548]` |
+| `0x000dad27` | FUN_000d92f0 | (unnamed) | test | 4 | - | `cmp edx,[ecx+0x548]` |
+| `0x000e7e47` | BeamEmitter_vt36 | Engine | other | - | - | `0f 10 [esi+0x548]` |
+| `0x00146ff0` | Core_UnClass | Core | test | 1 | 0x8 | `test [edi+0x548]` |
+| `0x001472e1` | Core_UnClass | Core | store | 4 | 0x8 | `or [eax+0x548],imm` |
+| `0x0015d969` | FUN_0015d910 | (unnamed) | load | 4 | - | `mov ecx,[edx+0x548]` |
+| `0x0015d9d5` | FUN_0015d910 | (unnamed) | load | 4 | - | `mov ecx,[edx+0x548]` |
+| `0x00166ed1` | FUN_00166d10 | (unnamed) | test | 1 | 0x10 | `test [esi+0x548]` |
+| `0x00186eb5` | Engine_UnOctree | Engine | test | 1 | 0x8 | `test [eax+0x548]` |
+
+**`global 0x005fe12c` — 4 site(s): load 2, store 2.**
+
+| site | function | module | form | width | immediate | instruction |
+|---|---|---|---|---:|---|---|
+| `0x0006679d` | FUN_00066750 | (unnamed) | store | 4 | 0x1 | `mov [0x005fe12c],imm` |
+| `0x0006693e` | FUN_00066750 | (unnamed) | store | 4 | 0x0 | `mov [0x005fe12c],imm` |
+| `0x000c4f43` | FUN_000c4f30 | (unnamed) | load | - | - | `mov eax,[0x005fe12c]` |
+| `0x00226030` | SkeletalMesh_vt10 | Engine | load | - | - | `mov eax,[0x005fe12c]` |
+<!-- /generated:gate-operands -->
+
+## Who the load's two events reach (2026-11-30)
+
+The loader raises `LoadSaveGameInfo` once on the level's `GameInfo` and `PostLoadSavedGame` on every surviving
+actor. Both are `event`s, so a class only reacts if its own chain declares one; `inventory/savegame_events.csv`
+(`make savegame-events`, tool `tools/savegame-events.py`) reads every declaration out of the `ScriptText` the
+packages ship (2,319 classes, `$WORK/scripts-dedup`), resolves each class's script parent, and separates a
+first declaration from an override. Comments are stripped first: `Controller.uc` carries an earlier revision
+of its body inside `/* */`, and counting it would report two bodies where the compiler saw one.
+
+**Two declarations, eighteen overrides, and every row is an actor class.** `Actor` declares
+`PostLoadSavedGame` with an empty body, so the base is a no-op: an actor that does not override it gets nothing
+either way. Seventeen classes override it — fifteen chain `Super`, and two do **not**: `GravCraneLifter` and
+`KarmaTowActor` therefore drop the parent's work as well as adding their own. `LoadSaveGameInfo` has one
+declaration (`GameInfo`, empty — it is a hook, not a behaviour) and one override (`StoryModeGame`), which also
+does not chain `Super`.
+
+**That closes the gate question from both ends.** Because every declaring class is under `Actor`, every one
+of these dispatches travels the gated `+0x10` slot: a class whose gate refuses loses its only post-load
+callback, silently, and the loader counts a success. And the `LevelInfo` is one of the eighteen — the level
+itself has a post-load body, running through a slot that consults a bit on the level object.
+
+<!-- generated:savegame-events -->
+**Every declaration of the loader's two events, and whether it chains `Super`.** `form` is
+`override` when a class in the declaring class's own script chain declares the same event, so the
+loader's dispatch reaches a body only at the leaves that declare it; `actor` marks the rows the
+gated `Actor` `+0x10` slot stands in front of.
+
+**`LoadSaveGameInfo` — 2 class(es), 2 under `Actor`, 0 chain `Super`.**
+
+| class | package | form | actor | Super | line |
+|---|---|---|---|---|---:|
+| `GameInfo` | Engine | declare | yes | no | 277 |
+| `StoryModeGame` | StargateGame | override | yes | no | 47 |
+
+**`PostLoadSavedGame` — 18 class(es), 18 under `Actor`, 15 chain `Super`.**
+
+| class | package | form | actor | Super | line |
+|---|---|---|---|---|---:|
+| `Actor` | Engine | declare | yes | no | 1417 |
+| `BotBase` | StargateGame | override | yes | yes | 167 |
+| `Carter` | StargateContent | override | yes | yes | 18 |
+| `Controller` | Engine | override | yes | yes | 631 |
+| `ExplosiveMeshActor` | StargateGame | override | yes | yes | 23 |
+| `GoaAutoTurretController` | StargateContent | override | yes | yes | 22 |
+| `GravCraneConsole` | StargateGame | override | yes | yes | 28 |
+| `GravCraneLifter` | StargateGame | override | yes | no | 45 |
+| `Jackson` | StargateContent | override | yes | yes | 20 |
+| `KActor` | Engine | override | yes | yes | 46 |
+| `KarmaTowActor` | StargateGame | override | yes | no | 29 |
+| `LevelInfo` | Engine | override | yes | yes | 342 |
+| `ONeill` | StargateContent | override | yes | yes | 21 |
+| `Pawn` | Engine | override | yes | yes | 2464 |
+| `PlayerReplicationInfo` | Engine | override | yes | yes | 140 |
+| `StargatePlayer` | StargateGame | override | yes | yes | 153 |
+| `StargateWeapon` | StargateGame | override | yes | yes | 271 |
+| `Tealc` | StargateContent | override | yes | yes | 16 |
+<!-- /generated:savegame-events -->
 
 ## Not measured
 
-* What `Actor`'s `+0x10` override gates on. The slot and the override's class set are measured
-  (`inventory/class_event_slot.csv`); its three operands — the field at `Actor+0xa0`, the byte at that
-  object's `+0x548` and the global at `0x005fe12c` — are read but unnamed, and naming them is a store
-  census of the two addresses, not another read of the load path.
+* The name of the field at `+0x548` of the `LevelInfo`. The census reads every site that touches it
+  (`inventory/actor_gate_operands.csv`) and refutes the script-`bool` reading — five dword writers, no byte
+  store — but no shipped package declares a property at that displacement, so it needs a property-layout
+  computation over `LevelInfo`'s chain, not another body of the load path.
 
 ## Not measured
 

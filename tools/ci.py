@@ -629,6 +629,44 @@ def check_savegame_paths():
         ok(name, out[-1].replace("ok   savegame-paths: ", "") if out else "")
 
 
+def check_gate_operands():
+    """The gate's operand census must still parse, and its page block must match the artifact."""
+    name = "gate-operands"
+    r = subprocess.run([sys.executable, repo("tools", "gate-operands.py"), "--check"],
+                       capture_output=True, text=True, cwd=ROOT)
+    out = (r.stdout or r.stderr).strip().splitlines()
+    if r.returncode != 0:
+        fail(name, out[-1] if out else "exit %d" % r.returncode)
+        return
+    d = subprocess.run([sys.executable, repo("tools", "gate-operands.py"), "--check-doc",
+                        repo("docs", "systems", "CHECKPOINTS.md")],
+                       capture_output=True, text=True, cwd=ROOT)
+    out = (d.stdout or d.stderr).strip().splitlines()
+    if d.returncode != 0:
+        fail(name, out[-1] if out else "exit %d" % d.returncode)
+    else:
+        ok(name, out[-1].replace("gate-operands --check-doc: ", "") if out else "")
+
+
+def check_savegame_events():
+    """The two loader events must still be read out of the shipped scripts, and the page must agree."""
+    name = "savegame-events"
+    r = subprocess.run([sys.executable, repo("tools", "savegame-events.py"), "--check"],
+                       capture_output=True, text=True, cwd=ROOT)
+    out = (r.stdout or r.stderr).strip().splitlines()
+    if r.returncode != 0:
+        fail(name, out[-1] if out else "exit %d" % r.returncode)
+        return
+    d = subprocess.run([sys.executable, repo("tools", "savegame-events.py"), "--check-doc",
+                        repo("docs", "systems", "CHECKPOINTS.md")],
+                       capture_output=True, text=True, cwd=ROOT)
+    out = (d.stdout or d.stderr).strip().splitlines()
+    if d.returncode != 0:
+        fail(name, out[-1] if out else "exit %d" % d.returncode)
+    else:
+        ok(name, out[-1].replace("ok   savegame-events: ", "") if out else "")
+
+
 def check_interaction_setup():
     """The interaction rows must still name a class, a field, and who installs them."""
     name = "interaction-setup"
@@ -721,6 +759,8 @@ def main():
     check_defaults_withheld_doc()
     check_tool_contract()
     check_savegame_paths()
+    check_gate_operands()
+    check_savegame_events()
     check_interaction_setup()
     check_opcode_table()
     check_function_flags()
