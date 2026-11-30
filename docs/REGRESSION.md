@@ -260,6 +260,16 @@ The verdicts are the finding, not a score:
 | the doors M12C already opened do not close again | `runtime` | `-` | no script carrier: needs a played mission or a test map |
 <!-- /generated:mission-witnesses -->
 
+### Why there is no test-map driver yet
+
+The eleven `witnessed` clauses are static constructs in the shipped script; the `native`, `unwitnessed` and
+`runtime` clauses need execution. The repository has no writable 130/4 test map or editor: the packages are the
+game's own compiled data, the compiler gate (`docs/COMPILER.md`) does not build a 130/4 package, and a UT2004
+editor map is a UT2004 package, not a fork map. The mission stage boots a shipped map and proves that it loads; it
+does not place a test actor or read a transition. Until a writable fork map or engine build is available, the
+static witness is the executable instrument and the `manual` rows are a playtest matrix; a test-map driver is not
+implemented.
+
 The witnesses moved five anchors, which is why the matrix now names `StargateMenus.ObjectivesPanel`,
 `StargateMenus.InGameInfoPanel`, `GamePlay.ACTION_WaitForEvent`, `StargateGame.TeamAI` and
 `StargateGame.StoryModeGame.AddSquadFromSpawner`: whether an objective is shown is decided by the panel that
