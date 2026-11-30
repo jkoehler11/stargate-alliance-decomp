@@ -1,0 +1,19 @@
+site_va,function,form,width,immediate,classes,lca,verdict
+0x00082b9d,FUN_00082a20,store,4,,,,no-table-row
+0x00082f58,FUN_00082f40,store,4,,,,no-table-row
+0x000852b0,FUN_000850e0,test,4,0xa,xEmitter,xEmitter,single-class
+0x000853c3,FUN_000850e0,load,4,,xEmitter,xEmitter,single-class
+0x000853df,FUN_000850e0,store,4,,xEmitter,xEmitter,single-class
+0x000854b3,FUN_000850e0,store,4,,xEmitter,xEmitter,single-class
+0x00085612,FUN_00085600,test,1,0x8,xEmitter,xEmitter,single-class
+0x0008f644,FUN_0008f610,test,1,0x20,,,no-table-row
+0x000c4f3a,FUN_000c4f30,test,1,0x8,Actor,Actor,single-class
+0x000dad1d,FUN_000d92f0,load,4,,GameReplicationInfo,GameReplicationInfo,single-class
+0x000dad27,FUN_000d92f0,test,4,,GameReplicationInfo,GameReplicationInfo,single-class
+0x000e7e47,BeamEmitter_vt36,other,,,BeamEmitter,BeamEmitter,single-class
+0x00146ff0,Core_UnClass,test,1,0x8,Actor Brush GameEngine KConstraint KVehicle LevelInfo LiftCenter LineOfSightTrigger NavigationPoint Note Pawn Pickup SVehicle SceneManager TerrainInfo xPickUpBase,Object,common-ancestor
+0x001472e1,Core_UnClass,store,4,0x8,Actor Brush GameEngine KConstraint KVehicle LevelInfo LiftCenter LineOfSightTrigger NavigationPoint Note Pawn Pickup SVehicle SceneManager TerrainInfo xPickUpBase,Object,common-ancestor
+0x0015d969,FUN_0015d910,load,4,,,,no-table-row
+0x0015d9d5,FUN_0015d910,load,4,,,,no-table-row
+0x00166ed1,FUN_00166d10,test,1,0x10,,,no-table-row
+0x00186eb5,Engine_UnOctree,test,1,0x8,,,no-table-row

@@ -21786,3 +21786,46 @@ Files: `tools/load-binding.py`, `tools/checkpoint-refs.py`, `inventory/load_bind
 `inventory/fname_globals.csv`, `inventory/checkpoint_order.csv`, `Makefile`, `docs/systems/CHECKPOINTS.md`,
 `docs/UNKNOWNS.md`, `PLAN.md`, `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`. No game data, no
 decompiled output.
+
+### Execution notes (2026-11-30, the gate's field is an Actor displacement, and a checkpoint writes 4% of what it declares)
+
+The previous note left two code questions open and the page carried two claims that its own measured section had
+already answered. Both are dealt with here, plus the write half's first measurement.
+
+- **`FUN_00063cb0` is the object-array self-check and takes no stack argument.** `tools/argc-pass.py` bounded by
+  the symbol map's span (359 bytes) reads five plain `ret`s and a body entered with `this` in `ecx`: it rejects a
+  null object, an index outside `0x006c21b0`/`0x006c21b4`, an empty slot, and answers 1 only when
+  `objects[this->Index] == this`. The loader's per-actor validation is therefore a liveness test on the resident
+  object, not a check of a reference the file carries (the file's own references are the separate index space
+  `inventory/checkpoint_refs.csv` measures).
+- **`+0x548` is an `Actor` displacement, and the gate reads the level actor's copy.** `tools/gate-field-owners.py`
+  (`inventory/gate_field_owners.csv`) resolves each of the census's eighteen sites through
+  `inventory/class_virtual_overrides.csv`: nine are methods of an `Actor` subclass (`Actor` 1 — the gate — and
+  `xEmitter` 5, `GameReplicationInfo` 2, `BeamEmitter` 1), whose deepest common ancestor is `Actor`; two are
+  `Core_UnClass` sites installed as an `Actor` slot *and* as `GameEngine` slot 57 (the tables do not decide);
+  seven are helpers with no class-table row. So the dword is not a level-only field, and a name needs the
+  header the build compiled against or a guest read — not another body of the load path.
+- **A checkpoint writes 1,576 of the 38,235 (class, property) pairs its 96 classes declare, and the flags
+  explain 10,352 of the 36,659 omissions, not the other 26,307.** `tools/checkpoint-schema-coverage.py`
+  (`inventory/checkpoint_schema_coverage.csv`) walks the class chain for the schema's inherited rows and
+  reconciles the instances it places to the corpus's 19,080 to the unit, with two further controls (no written
+  tag without a declaration, no `Transient` property written). The kind ratios (15.1% of object references
+  written, 0.7% of bools) are the shape of a delta against the class default; that join is the next instrument
+  and it is what a rebuilt reader needs anyway.
+- **The page's duplicated text was a merge's, and its two "Not measured" sections disagreed with the measured
+  section above them.** The loader's pass list carried two versions of the same bullet and the
+  `PostLoadSavedGame` paragraph a duplicated tail; both are folded, the two `Not measured` sections are one, and
+  the two settled items (`FUN_00063cb0`, the arity bound) are dropped from it. `docs/UNKNOWNS.md` U5 says the
+  same thing in the same commit.
+
+**Next.** 5.4 stays open on the `+0x10` slot's name only; 6.4's writer starts from the delta join above.
+
+- [~] 5.4 **the reference half of the checkpoint format** -- resolution and binding measured; the name of the
+  `+0x10` dispatch slot is the last read.
+- [ ] 6.4 **a rebuilt checkpoint a load accepts** -- the writer's selection rule (value versus class default,
+  `inventory/checkpoint_schema_coverage.csv`) and then the name-and-class contract with the `.unr`.
+
+Files: `tools/gate-field-owners.py`, `tools/checkpoint-schema-coverage.py`,
+`inventory/gate_field_owners.csv`, `inventory/checkpoint_schema_coverage.csv`, `Makefile`,
+`docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`, `docs/ARTIFACTS.md`,
+`inventory/artifact_hashes.csv`. No game data, no decompiled output.

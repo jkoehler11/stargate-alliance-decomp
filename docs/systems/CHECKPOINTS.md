@@ -1095,15 +1095,12 @@ and `PostLoadSavedGame`'s (`0x007aafd8`) at `0x001350df`; each is resolved on th
 — the two-argument `ProcessEvent`, not the four-argument one at `+0x54`, and for an actor that is a slot
 `Actor` overrides (see *the slot the load dispatches through*, below). The script `function PostLoadSavedGame`
 the SG-1 pawns override into `ResetToPlayer` is dispatched *by* the load, after it.
-— i.e. *not* `ProcessEvent`'s `+0x54`. The script `function PostLoadSavedGame` the SG-1 pawns override into
-`ResetToPlayer` is dispatched *by* the load, after it.
 
 **The bind is the loader's own pass over the level's actor array.** Between the two dispatches the loader
 does three things, all at the level it already holds:
 
 * it collects the non-null actors whose `byte [actor+0x78] & 1` is clear, starting at index 2
   (`0x001352b9`–`0x0013531b`), so the array's first two entries are not actors;
-* it validates each collected pointer with `FUN_00063cb0` — the object-index check (see below) — and logs
 * it validates each collected pointer with `FUN_00063cb0` — the body whose own literals are
   `Invalid object index %i`, `This is: %s`, `Empty slot`, `Other object in slot`, `Other is: %s` — and logs
   `[VL:LOADSAVE]: Invalid reference to actor: %d` (literal `0x00508e38`, site `0x00135347`) for each failure,
@@ -1463,22 +1460,79 @@ gated `Actor` `+0x10` slot stands in front of.
 | `Tealc` | StargateContent | override | yes | yes | 16 |
 <!-- /generated:savegame-events -->
 
-## Not measured
+## Whose `+0x548` the gate reads (2026-11-30)
 
-* The name of the field at `+0x548` of the `LevelInfo`. The census reads every site that touches it
-  (`inventory/actor_gate_operands.csv`) and refutes the script-`bool` reading — five dword writers, no byte
-  store — but no shipped package declares a property at that displacement, so it needs a property-layout
-  computation over `LevelInfo`'s chain, not another body of the load path.
+The gate section above ends on a displacement with no name. `inventory/actor_gate_operands.csv` counts the
+sites; it cannot say whose object each one is reading, because a displacement is not a field.
+`tools/gate-field-owners.py` (`make gate-field-owners`, artifact `inventory/gate_field_owners.csv`) asks the
+class tables instead: `inventory/class_virtual_overrides.csv` names the class that installs each body, so a
+body with a row is a virtual method of those classes, its receiver is an instance of one of them, and the
+deepest common ancestor of those classes is an upper bound on where the field can be declared.
+
+The eighteen sites split six ways (`verdict` in the artifact):
+
+| verdict | sites | reading |
+|---|---:|---|
+| `single-class` `xEmitter` | 5 | `FUN_000850e0` is `xEmitter`'s override of `Actor` slot 35 (`Actor`'s own body is `0x00164470`) and `FUN_00085600` is its slot 76; both read `this+0x548`. |
+| `single-class` `GameReplicationInfo` | 2 | `FUN_000d92f0`, `GameReplicationInfo`'s override of `ReplicationInfo` slot 30. |
+| `single-class` `BeamEmitter` | 1 | `BeamEmitter_vt36`, the 16-byte SSE load. |
+| `single-class` `Actor` | 1 | the gate itself (`0x000c4f3a`) — the only site that reaches the field through **another object** (`[this+0xa0]`). |
+| `common-ancestor` `Object` | 2 | `Core_UnClass`'s two sites: that body is the parent row of slots 64/110 for `Actor` and its subclasses **and** the child of `GameEngine` slot 57, so its receiver may be either and the tables do not decide. |
+| `no-table-row` | 7 | internal helpers `FUN_00082a20`, `FUN_00082f40`, `FUN_0008f610`, `FUN_0015d910` (x2), `FUN_00166d10` and `Engine_UnOctree` are not slot bodies, so the tables name no receiver for them. |
+
+So **nine of the eighteen sites are methods of an `Actor` subclass** (`Actor`, `xEmitter`,
+`GameReplicationInfo`, `BeamEmitter`), and their deepest common ancestor is `Actor`: the dword is an
+`Actor`-side displacement that every actor carries, and the gate is testing **the level actor's copy** of it,
+not a level-only field. That is why the reading kept sliding — the one site that goes through `Actor+0xa0` and
+the eight that read their own `this` are the same field, and only the gate's receiver happens to be the
+`LevelInfo`. It also explains the census's mixed forms: the dword is a counter to the emitter (`inc`, then
+`cmp …,0xa`, `… < 0xb`, and zeroed) and a flag word to the bodies that test bits 3, 4 and 5 of it.
+
+The *name* is still not ours to read. `Actor` is native, its members are declared in the header the build was
+compiled against rather than in the package, and the packages carry no property offsets, so nothing shipped
+places a named property at that displacement. A name has to come from that header or from a guest read of the
+class's property list — not from another body of the load path.
+
+## What a checkpoint writes, against what its class declares (2026-11-30)
+
+PLAN 6.4 needs the writer's rule and the reader side cannot supply it: `inventory/sgs_schema.csv` says which
+tags the nine files carry, `inventory/class_properties.csv` says what each class declares, and nothing joined
+them — the schema names inherited properties (`APCM60GunAmmo,Level` is `Actor.Level`), so a join has to walk
+the class chain. `tools/checkpoint-schema-coverage.py` (`make checkpoint-schema`, artifact
+`inventory/checkpoint_schema_coverage.csv`) does that walk dump-free and classifies every declared property of
+every class that appears in a checkpoint.
+
+**A checkpoint writes 4.1% of what its objects declare, and the property flags explain less than a third of the
+omissions.** The 96 classes the nine files export have **38,235** (class, property) pairs on their chains and
+**1,576** of them carry a tag in at least one file. Of the 36,659 that do not, **1,987** are `Transient`,
+**2,658** `Config`, **5,707** `Const`, and **26,307** carry none of those three flags. Three controls hold in
+the same run: every written tag's property is declared somewhere on its class chain (0 exceptions), no
+`Transient` property is written (0), and the instances the walk places are the corpus's own **19,080** to the
+unit — so the population is all of it, not a sample.
+
+**The written set has the shape of a delta, not of a filter.** Per declared pair the share written falls with
+the kind's size: `UObjectProperty` 601 of 3,988 (15.1%), `UStructProperty` 412 of 3,409 (12.1%),
+`UFloatProperty` 196 of 6,317 (3.1%), `UIntProperty` 61 of 1,327 (4.6%), `UNameProperty` 104 of 2,113 (4.9%),
+`UBoolProperty` 112 of 16,215 (0.7%), `UByteProperty` 21 of 2,477 (0.8%), and `UDelegateProperty` /
+`UPointerProperty` 0 of 109. A writer that emitted every non-transient property would carry ~34,000 tags;
+the nine files carry 19,080 in all and the largest (`C_M12A_Mission 12 - Checkpoint 1.sgs`) 3,217 over 218
+objects-with-tags, about fifteen per object. The rule that fits that shape is "write the property whose value
+differs from the class default": a `false` bool, a zero float or a `None` reference *is* the default and needs
+no tag, which is exactly the order the kinds come in.
+
+That is a hypothesis with a stated test, not a measurement. The values are in the files and the defaults are
+in `inventory/class_defaults_per_class.csv`, so the next instrument is a value-versus-default join over the
+1,576 written pairs with a sample of unwritten ones as its control. It is also the discipline a rebuilt
+*reader* needs — start from the class default and apply only the tags the file carries — which is the opposite
+of the full-stream writer 6.4 first assumed.
 
 ## Not measured
 
 * The name of the dispatch slot the load calls its two script events through. The offset is measured
   (`+0x10` of the receiver's table) and it is not `ProcessEvent`'s `+0x54`; naming that virtual needs a
   reader for the class tables, not another body of the load path.
-* Which function `FUN_00063cb0` is. Its own literals (`Invalid object index %i`, `Empty slot`,
-  `Other object in slot`) and its callers (`Core_UnLinker` at `0x0004fc5b`, the loader at `0x00135337`) say it
-  is the linker's object-slot diagnostic, but `tools/argc-pass.py` cannot bound its arity: the sweep mixes in
-  two neighbours' `ret imm16`.
 * Where the 1,112 residue objects are *created*. The loader constructs none of them — it rebuilds the level's
   actor array from objects the package reader made — so their spawn bodies sit in the classes that hold the
   references, not on the load path.
+* The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
+  but the header the build compiled against, or a guest read of the class's property list, is what names it.
