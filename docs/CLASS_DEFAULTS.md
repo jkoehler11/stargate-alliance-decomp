@@ -1658,3 +1658,33 @@ census and no package the census counts zero object values for may carry rows.
 
     python3 tools/defaults-refs.py DUMP/System -o inventory   # writes inventory/defaults_refs.csv
     python3 tools/defaults-refs.py --check                    # what `make ci` runs
+
+
+## A delegate is a name in the text, and a float needs its digits
+
+Two rules close the writer's residue from 26 blocks to **2**, and the text path now compiles **1,978 of 1,986**
+located blocks byte for byte (identity re-encode stays 1,986 of 1,986).
+
+**A delegate default is `{object, name}` and the text carries the name.** `prop-stream` types the tag as a two-byte
+String, so the renderer had been writing the two compact indices as a quoted byte echo (`"\x02\x24"`), which the
+writer could only refuse -- and in **4** of the 5 blocks that echo also broke the rendered line, because the bytes
+contain a `"` or a newline. The tag is the class whose function handles the event plus that function, and all **39**
+delegate tags in the corpus bind the class to a function it declares: `__OnWatch__Delegate=BeingWatched`,
+`__OnXControllerEvent__Delegate=InternalOnXControllerEvent`. The renderer now prints the handler's name and the
+writer emits `write_index(class export) + write_index(function name)`, which closes those 20 blocks and the four
+line-shape ones with them.
+
+**A float must be printed at the shortest precision that repacks to the same `float32`.** `round(v, 6)` is not that
+decimal: `0.5859375` (a rotator's `00 00 16 3f`) became `0.585938`, which is `08 00 16 3f` -- one float32 step away
+and a byte in the diff (`GamePlay.LavaVolume.ViewFog`). `format_float` now widens the significant digits until
+`struct.pack("<f", float(text))` matches, so `1.0` stays `1.0` and values like `0.5859375`, `0.1953125` keep exactly
+the digits they need.
+
+**What is left is two blocks and one row, none of them an element grammar.** `Engine.TexModifier`'s merged block is
+`TexCoordSource=#endif` plus a bare `TCS_NoChange` line -- a `defaults-emit` block-choice defect for that one class,
+whose identity re-encode is exact. `Engine.Brush`'s `Scale.SheerAxis` is declared `var() config enum ESheerAxis
+{ ... }` and an inline enum body is dropped by `tools/struct-members.py`, so the member has no type to encode.
+`StargateVehicles.GoauldKillerDroid` differs by one duplicate import index. Each is named in `docs/UNKNOWNS.md` U50
+with the instrument it needs.
+
+    make defaults-write     # inventory/defaults_write.csv and docs/COMPILE.md's generated block

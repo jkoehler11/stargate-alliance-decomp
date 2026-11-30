@@ -454,6 +454,21 @@ def enc_scalar(ctx, view, meta, kind, text):
         return t, b, len(b), None, None
     if t == 13:
         return 13, fstring_layout(unquote(text)), None, None, None
+    if t == 7:
+        # A delegate default is `{object, name}`: the class whose function handles the event, then that
+        # function. The rendered text carries the handler's name (`__OnWatch__Delegate=BeingWatched`), so the
+        # object is the class's own export and the name is the one the text spells. 39 of 39 delegate tags in
+        # the corpus bind the class to a function it declares, so this is the whole shape, not a guess.
+        if view.outer is None:
+            raise Refused("delegate-no-outer", text)
+        name = unquote(text)
+        if name.lower() == "none":
+            raise Refused("delegate-none", text)
+        nidx, note = view.name(name)
+        if nidx is None:
+            raise Refused(note, text)
+        b = write_index(view.outer) + write_index(nidx)
+        return 7, b, len(b), None, None
     raise Refused("type-" + TYPES.get(t, "?"), text)
 
 

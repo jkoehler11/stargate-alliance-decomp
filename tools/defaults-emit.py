@@ -482,6 +482,8 @@ def render_delegate(pkg, entry, buf, self_index=None, container_index=None):
 def render_value(pkg, entry, meta, buf, ctx=None, depth=0, self_index=None, container_index=None):
     """(text, note) for one decoded property; text is None when the type is not rendered."""
     ctx = ctx or {"enums": {}, "classes": set()}
+    if meta and meta[0] == "UDelegateProperty":
+        return render_delegate(pkg, entry, buf), "delegate"
     t = entry["type"]
     if meta and ((meta[0] or "") == "UDelegateProperty" or (meta[1] or "").startswith("delegate<")):
         text = render_delegate(pkg, entry, buf, self_index, container_index)
@@ -590,9 +592,17 @@ def format_float(v):
     """
     if v != v or v in (float("inf"), float("-inf")):
         return "0.0"
-    text = repr(round(v, 6))
+    packed = struct.pack("<f", v)
+    text = None
+    for prec in range(6, 10):
+        cand = "%.*g" % (prec, v)
+        if struct.pack("<f", float(cand)) == packed:
+            text = cand
+            break
+    if text is None:
+        text = repr(v)
     if "e" in text or "E" in text:
-        text = "%.9f" % v
+        text = "%.9f" % float(text)
     if text.endswith("."):
         text += "0"
     if "." not in text:
