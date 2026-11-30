@@ -2142,10 +2142,113 @@ The census, as committed (`--check` and `--check-doc` run in `make ci` without t
 `inventory/loadgame_readpath.csv` carries every one of the 321 reached bodies with its entry edge; the rows above are the bodies this page names.
 <!-- /generated:loadgame-readpath -->
 
-**Next instrument.** The resolver is where the next boot should arm, and this read names its sites: `0x72b70` at
-entry, `FileNotFound` `0x72d39`, and the wrapper's post-read test `0x736e7`. Three arms answer "is the guest inside
-the name resolution when it goes silent", and if it is not, "which arm of the resolver did it take" -- the question
-the thirteen-marker trace left open.
+**The resolver is read now, so the boot's markers are named arms rather than addresses.**
+`tools/loadgame-resolver.py` walks the body as 86 basic blocks and verifies a table of 30 arms against the
+instruction at each site (*The name behind the object load*, below): the boot arms `PackageNotFound` `0x72cec`,
+`FileNotFound` `0x72d39`, the two allocation calls `0x7305d` / `0x730bd` and the wrapper's post-read test
+`0x736e7`, and the set of them that fires says whether the guest is inside the name resolution and which way it
+took. That replaces the earlier list of raw addresses, which came from the literal scan rather than from the arms.
+
+## The name behind the object load: four separators, one extension, one allocator (2026-11-30)
+
+The read path ends on `0x00072b70`, and the one question U5 had left open about it was whether a *root-relative*
+name can be resolved at all. The loader's prefix is `\Profiles\<profile>\`; every path literal on the module is
+caller-side; the file manager answers an empty device (`docs/systems/CHECKPOINTS.md`, *What the build's own path
+strings name*). `tools/loadgame-resolver.py` (`make loadgame-resolver`,
+`inventory/loadgame_resolver_blocks.csv`, `inventory/checkpoint_names.csv`) reads the body as basic blocks and
+holds a fixed table of arms, each verified against the instruction at its site, so a body that moves fails the gate
+instead of leaving a stale arm in this page.
+
+**The root never reaches the object system.** The name argument is copied into a 256-wide-character buffer
+(`FUN_00036c60`, bound `0x100`) and shaped in place: `_wcsstr` finds `\`, `/` or `:`, the pointer moves past the
+separator and the test restarts from `\`, so the last path segment is what survives; then `_wcsstr` finds `.` and
+truncates there. So `\Profiles\DefaultProfile\C_M02B_Secondsymbol.sgs` and a bare `C_M02B_Secondsymbol.sgs`
+derive the **same** package name, for all nine shipped files — including `C_M10B_EnteringtheDepot..sgs`, whose
+second dot the truncation removes with the first. A rebuilt checkpoint therefore keeps its file stem as its
+package name, and where a save file lives is a question for the file manager, not for the object load.
+
+**What the shaped name reaches is a lookup, then an allocation.** The body scans the loaded-package array
+(`0x006c2188`, count `0x006c218c`) comparing each entry's `+0x28` against the name before it does anything else,
+and when the name survives that scan it runs `Core_UnObj`'s object allocator `0x0006c8a0` — whose own literals are
+`Unregistered class for %s`, `Empty class for object %s`, `Abstract`, `NotPackaged`, `NotWithin`,
+`CONFLICT: %s - %s`, `Replacing %s` and `NoReplace` — with the class taken from one of two lazily resolved
+globals (`0x6c2168`, `0x6c2164`, both looked up under the literal `Core`). The two allocation arms are chosen by
+whether a package was already found and by the seventh argument, which the loader's own call (`0x73660`) passes as
+`1`.
+
+**The four refusals are logs, and the tail is a diagnostic.** `PackageResolveFailed` fires when there is no outer
+package to resolve against, `PackageNotFound` when the file-name body `FUN_0005a020` (its own literals: `System`,
+`.dll`, `%08X%08X%08X%08X`) answers zero for the package's name, `FileNotFound` when the caller's file-name
+argument does not match, and `Sandbox` when the object's `+0x9c` virtual answers zero. The tail compares four words
+of the objects it built against a caller-supplied 16-byte value and logs `PackageVersion` when they differ — a
+diagnostic, not a refusal: both outcomes fall to the one epilogue.
+
+<!-- generated:loadgame-resolver -->
+**The resolver is 501 instructions in 86 basic blocks, 56 calls and 32 literals: 30 named arms, four refusals which are logs and one allocator.**
+
+| arm | site | what the instruction is |
+|---|---:|---|
+| `load-counter` | `0x072b8e` | reads `ds:0x6c20f8` |
+| `package-scan` | `0x072bd9` | reads `[eax+0x28],edi` |
+| `outer-name-copy` | `0x072c19` | calls `thunk__wcscpy` |
+| `resolve-failed` | `0x072c3e` | pushes `PackageResolveFailed` |
+| `package-not-found` | `0x072cec` | pushes `PackageNotFound` |
+| `file-not-found` | `0x072d39` | pushes `FileNotFound` |
+| `name-copy` | `0x072d5f` | calls `FUN_00036c60` |
+| `sep-backslash` | `0x072d70` | pushes `\` |
+| `sep-backslash-scan` | `0x072d76` | calls `_wcsstr` |
+| `sep-backslash-skip` | `0x072d9f` | reads `esi,[esi+eax*2]` |
+| `sep-slash` | `0x072da4` | pushes `/` |
+| `sep-slash-scan` | `0x072daa` | calls `_wcsstr` |
+| `sep-slash-skip` | `0x072dc4` | reads `[eax+0x2]` |
+| `sep-colon` | `0x072dc9` | pushes `:` |
+| `sep-colon-scan` | `0x072dcf` | calls `_wcsstr` |
+| `sep-colon-skip` | `0x072de9` | reads `[eax+0x2]` |
+| `ext-dot` | `0x072dee` | pushes `.` |
+| `ext-dot-scan` | `0x072df4` | calls `_wcsstr` |
+| `ext-dot-cut` | `0x072e0e` | reads `WORD PTR [eax],0x0` |
+| `filename-to-package` | `0x072e16` | calls `FUN_0006db70` |
+| `filename-log` | `0x072e31` | pushes `FilenameToPackage` |
+| `none-name` | `0x072f06` | pushes `None` |
+| `new-file-log` | `0x072f9e` | pushes `New File, Existing Package (%s, %s)` |
+| `collect` | `0x072fb4` | calls `FUN_0006c750` |
+| `sandbox-log` | `0x072fe0` | pushes `Sandbox` |
+| `allocate-with-package` | `0x07305d` | calls `Core_UnObj` |
+| `post-load-with-package` | `0x073077` | calls `FUN_000533b0` |
+| `allocate-without-package` | `0x0730bd` | calls `Core_UnObj` |
+| `post-load-without-package` | `0x0730d7` | calls `FUN_00052870` |
+| `package-version-log` | `0x07312c` | pushes `PackageVersion` |
+
+The separators, in the order the body tests them, and what consuming the match does:
+
+| separator | site | action |
+|---|---:|---|
+| `\` | `0x72d70` | advance past it |
+| `/` | `0x72da4` | advance past it |
+| `:` | `0x72dc9` | advance past it |
+| `.` | `0x72dee` | truncate here |
+
+**The nine shipped checkpoints through the same rule: 9 of 9 derive the same package name in both forms.**
+
+| file | mission | the loader's composed name | package name asked for |
+|---|---|---|---|
+| `C_M02A_Drillsite.sgs` | `M02A` | `\Profiles\DefaultProfile\C_M02A_Drillsite.sgs` | `C_M02A_Drillsite` |
+| `C_M02A_Firstsymbol.sgs` | `M02A` | `\Profiles\DefaultProfile\C_M02A_Firstsymbol.sgs` | `C_M02A_Firstsymbol` |
+| `C_M02B_Secondpositioningdevice.sgs` | `M02B` | `\Profiles\DefaultProfile\C_M02B_Secondpositioningdevice.sgs` | `C_M02B_Secondpositioningdevice` |
+| `C_M02B_Secondsymbol.sgs` | `M02B` | `\Profiles\DefaultProfile\C_M02B_Secondsymbol.sgs` | `C_M02B_Secondsymbol` |
+| `C_M02C_TeopalPyramid.sgs` | `M02C` | `\Profiles\DefaultProfile\C_M02C_TeopalPyramid.sgs` | `C_M02C_TeopalPyramid` |
+| `C_M04a_VanatagePoint2.sgs` | `M04a` | `\Profiles\DefaultProfile\C_M04a_VanatagePoint2.sgs` | `C_M04a_VanatagePoint2` |
+| `C_M04b_Ruins approach.sgs` | `M04B` | `\Profiles\DefaultProfile\C_M04b_Ruins approach.sgs` | `C_M04b_Ruins approach` |
+| `C_M10B_EnteringtheDepot..sgs` | `M10B` | `\Profiles\DefaultProfile\C_M10B_EnteringtheDepot..sgs` | `C_M10B_EnteringtheDepot` |
+| `C_M12A_Mission 12 - Checkpoint 1.sgs` | `M12A` | `\Profiles\DefaultProfile\C_M12A_Mission 12 - Checkpoint 1.sgs` | `C_M12A_Mission 12 - Checkpoint 1` |
+<!-- /generated:loadgame-resolver -->
+
+**What this settles for the acceptance boot.** The five literals a boot can arm inside the resolver are the three
+refusals' log sites and the two allocation calls: if the guest is inside the name resolution when it goes silent,
+`PackageNotFound` (`0x72cec`) and `FileNotFound` (`0x72d39`) tell the two ways a name can fail apart, and
+`0x7305d` / `0x730bd` say the name resolved and the allocator was entered. The `[VL:LOADGAME]` trace's 140 s of
+silence sits between `loader-open` (`0x134eb1`) and the FAILED branch (`0x135678`), so these are the markers that
+separate "the name failed" from "the package did not".
 
 ## Not measured
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),

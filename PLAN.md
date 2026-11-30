@@ -22025,7 +22025,8 @@ the `+0x548` dword's name, and where the 1,112 residue objects are constructed.
   `Loading save game: %s` -- and never returning (no COMPLETE, no FAILED). What is left is inside the loader and
   one control: whether the guest's fall to the kernel 30 s later is the load's or the breakpoint set's (one boot
   with `compose` armed only, same typing, same `cpu=` samples), then markers between `0x134eb1` and `0x13560e`
-  (`0x00134960`'s read, the COMPLETE/FAILED branches).
+  (the resolver's `PackageNotFound`/`FileNotFound`/allocation arms and the COMPLETE/FAILED branches -- corrects
+  this bullet's earlier "`0x00134960`'s read", which is dead code in this build; see the 2026-11-30 note below).
 
 Files: `tools/checkpoint-map-baseline.py`, `inventory/checkpoint_map_blocks.csv`,
 `inventory/checkpoint_map_tags.csv`, `inventory/checkpoint_map_census.csv`, `inventory/map_defaults_corpus.csv`,
@@ -22387,4 +22388,53 @@ exact), `Engine.Brush`'s `Scale.SheerAxis` (an inline `enum` body `tools/struct-
 
 Files: `tools/uscript-defaults.py`, `tools/defaults-emit.py`, `inventory/defaults_write.csv`, `docs/COMPILE.md`,
 `docs/CLASS_DEFAULTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`, `inventory/artifact_hashes.csv`.
+No game data, no decompiled output.
+
+
+### Execution notes (2026-11-30, the load's name is shaped before it is resolved, and the writer's serializer is seven)
+
+The save/load page ended its read path on one body, `0x00072b70`, with a named next instrument and with one question
+open since 2026-11-14: whether a root-relative name can be resolved at all. Both are answers now, measured from the
+image -- no boot, no ISO, which is what kept this run inside the thread's format half.
+
+- **`tools/loadgame-resolver.py`** (`make loadgame-resolver`, `inventory/loadgame_resolver_blocks.csv`) walks
+  `Core_UnObj` `0x00072b70` as **501 instructions in 86 basic blocks** and holds a table of **30 arms**, each
+  verified against the instruction at its site -- the literal it pushes, the callee it names, or the operand it
+  reads -- so a body that moves fails the gate instead of leaving a stale arm in the page. `--check` validates the
+  artifact without the dump and `--check-doc` the page's block, both in `make ci`.
+- **The name is shaped, and the root never reaches the object system.** The argument is copied into a
+  256-wide-character buffer (`FUN_00036c60`, bound `0x100`); `_wcsstr` finds `\`, `/` or `:`, the pointer advances
+  past it and the test restarts from `\`, so the last path segment survives; a `.` then truncates the extension.
+  `\Profiles\<profile>\C_M02B_Secondsymbol.sgs` and the bare file name derive the **same** package name
+  (`inventory/checkpoint_names.csv`: **9 of 9** files, including `C_M10B_EnteringtheDepot..sgs`, whose second dot
+  goes with the first).
+- **What the shaped name reaches is a package lookup, then an allocation.** The scan is the loaded-package array
+  (`0x006c2188`, count `0x006c218c`) on each entry's `+0x28`; the allocator is `0x0006c8a0`, whose own literals are
+  `Unregistered class for %s`, `Empty class for object %s`, `Abstract`, `NotPackaged`, `NotWithin`,
+  `CONFLICT: %s - %s`, `Replacing %s` and `NoReplace`. The two allocation arms differ by whether a package was found
+  and by the seventh argument, which the loader's wrapper passes as `1`; the class comes from one of two lazily
+  resolved globals (`0x6c2168`, `0x6c2164`).
+- **The four refusals are logs and the tail is a diagnostic.** `PackageResolveFailed`, `PackageNotFound`,
+  `FileNotFound` and `Sandbox` are the four ways to stop; the tail compares four words of the object against a
+  caller-supplied 16-byte value and logs `PackageVersion` on a difference, with both outcomes falling to the one
+  epilogue. A rebuilt checkpoint is not refused there.
+- **`tools/savegame-writer.py`** (`make savegame-writer`, `inventory/savegame_writer.csv`) closes U5's other
+  "still open" with numbers: the writer `0x00138680` pushes **seven** words at `0x138cf2` and cleans **16** bytes
+  after it, and its callee `0x0006f4b0` (`Core_UnObjBas`, 5,612 bytes) has **three** returns in the whole span, all
+  plain `ret`s, the last at the span's last byte (`0x70a9b`). A plain `ret` pops nothing, so the arity is **seven**
+  and "the caller cleans 16" was a partial cleanup, not the arity -- the other twelve bytes ride on the stack until
+  the caller's own `mov esp,ebp`. The tool also records the nine name literals with their sites, including a bare
+  `%s` at `0x138c13` that the page's sentence did not list.
+- **Pages corrected in place.** `docs/systems/CHECKPOINTS.md`: the read-path section's "Next instrument" now names
+  the arms a boot should arm instead of raw addresses, and the new section carries the generated arm and name
+  tables. `docs/formats/sgs-checkpoint.md`: a new section states the name grammar and the arity, and says the old
+  "its epilogue is not where its Ghidra body size puts it" described the caller. `docs/UNKNOWNS.md` U5 answers the
+  root-relative-name question and the serializer arity; the `+0x548` dword and the acceptance load stay open.
+- **Not in this PR:** the acceptance boot (the markers are named now, the boot is the runtime stream's), the
+  `+0x548` dword's name (needs the header the build compiled against or a guest read of `Actor`'s property list),
+  and whether the profile writer's slot `+0x34` is a `SetString` (its receiver's class is in no shipped table).
+
+Files: `tools/loadgame-resolver.py`, `tools/savegame-writer.py`, `inventory/loadgame_resolver_blocks.csv`,
+`inventory/checkpoint_names.csv`, `inventory/savegame_writer.csv`, `Makefile`, `docs/systems/CHECKPOINTS.md`,
+`docs/formats/sgs-checkpoint.md`, `docs/UNKNOWNS.md`, `PLAN.md`, and the artifact index/hashes pair.
 No game data, no decompiled output.

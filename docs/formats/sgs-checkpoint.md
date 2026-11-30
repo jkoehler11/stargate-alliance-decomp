@@ -447,3 +447,50 @@ So a rebuilt checkpoint is no longer blocked on the container: the container rou
 0 for that state. Exit 1 is reserved for a checkpoint that parses and then rebuilds *differently* — a real
 regression. What remains is content, not container: a rebuilt package's export payloads come from a compiler
 rather than from this tool, and whether the game's package check accepts a rebuilt save is PLAN 6.2.
+
+## The name grammar and the serializer call, measured (2026-11-30)
+
+U5 left two things open about the writer at `0x00138680`, and both are answers the body's own instructions give:
+which name literals it actually pushes, and the arity of the serializer it calls. `tools/savegame-writer.py`
+(`make savegame-writer`, `inventory/savegame_writer.csv`) reads them, so the page states a site and a count
+instead of a remembered set.
+
+**The file name is a small grammar, and every part of it has a site.** The body resolves `Auto` and
+`defaultdevice`, takes its label from the three stack arguments and formats through `sprintf` (`FUN_00036c90`).
+The parts are `TRAVEL_%s` (`0x138a87`), `%s_%s.sgs` (`0x138ae1`), `%s%s` (`0x138b0d`, `0x138c5e`), `Q_A_%s`
+(`0x138b7e`), `C_%s` (`0x138bb3`), `MATINEE_%s` (`0x138be9`), a bare `%s` (`0x138c13`) and `%s.sgs`
+(`0x138c32`). Only `C_%s` + `%s.sgs` spells a shipped file's name (`C_<text>.sgs`), which is what makes the nine
+shipped checkpoints this writer's checkpoint family rather than an arbitrary set of files.
+
+**The serializer's arity is seven, and "the caller cleans 16" was never the arity.** `0x138cf2` pushes seven
+words and then calls `0x0006f4b0` (`Core_UnObjBas`, 5,612 bytes), and it cleans 16 bytes afterwards — a
+disassembly that follows `esp` from the call alone reads that as four arguments. The callee settles it: its whole
+span holds **three** `ret`s, all plain `ret`s, the last at the span's last byte (`0x70a9b`), and a plain `ret`
+pops nothing, so the seven words are the call's arguments; the caller reclaims four of them immediately and the
+other twelve bytes ride on the stack until its own `mov esp,ebp` epilogue. The earlier sentence — "its epilogue is
+not where its Ghidra body size puts it" — described the caller's partial cleanup, not the callee's return, and is
+corrected here.
+
+<!-- generated:savegame-writer -->
+**The writer's serializer is a 7-argument call: 7 words pushed, 16 bytes cleaned, and a callee whose 3 returns are all plain `ret`s (the last at the span's last byte of 5612).**
+
+| format literal | site | role |
+|---|---:|---|
+| `TRAVEL_%s` | `0x138a87` | travel |
+| `%s_%s.sgs` | `0x138ae1` | manual-join |
+| `%s%s` | `0x138b0d` | join |
+| `Q_A_%s` | `0x138b7e` | quicksave |
+| `C_%s` | `0x138bb3` | checkpoint |
+| `MATINEE_%s` | `0x138be9` | matinee |
+| `%s.sgs` | `0x138c32` | extension |
+| `%s%s` | `0x138c5e` | join |
+
+The load side composes its travel name in one call (`TRAVEL_%s.sgs`, site `0x136cc6`); the writer's travel arm pushes `TRAVEL_%s` and joins it, so the two sides spell the family differently: only the writer's checkpoint arm (`C_%s` + `%s.sgs`) is a complete file name on its own, and it is the one the nine shipped files carry.
+
+| measurement | value |
+|---|---:|
+| words pushed before the call | 7 |
+| bytes the caller cleans | 16 |
+| returns inside the callee's span | 3 |
+| last return | `0x070a9b` |
+<!-- /generated:savegame-writer -->

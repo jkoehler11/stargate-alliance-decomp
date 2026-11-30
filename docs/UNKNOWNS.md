@@ -654,8 +654,13 @@ and the writer reaches that code through `FUN_001be720` (`0x00138d9d`) → `FUN_
 array at `+0xa8` (count `+0x38`, names `+0x28`, descriptions `+0x34`) and writes one row per element. The shipped
 index has 142 rows in four key shapes and **none of its files is present, while none of the nine shipped `.sgs` is
 indexed** — the index is an April 2005 mission-7 session, the files are the writer's `C_<description>.sgs`.
-**Still open:** the serializer's exact arity (seven words are pushed, the caller cleans 16 — its epilogue is not
-where its Ghidra body size puts it) and whether slot `+0x34` is a `SetString`.
+**Answered 2026-11-30: the serializer's arity is seven, and the "cleans 16" was a partial cleanup.**
+`tools/savegame-writer.py` (`make savegame-writer`, `inventory/savegame_writer.csv`) reads the call site and the
+callee: `0x138cf2` pushes seven words and calls `0x0006f4b0` (`Core_UnObjBas`, 5,612 bytes), the callee's span
+holds three `ret`s and all of them are plain `ret`s — the last at the span's last byte, `0x70a9b` — and a plain
+`ret` pops nothing, so the seven pushed words are the arguments and the caller's `add esp,0x10` reclaims four of
+them, the rest riding on the stack until its own `mov esp,ebp`. **Still open:** whether slot `+0x34` is a
+`SetString` (its receiver is a config object whose class is not in any shipped table).
 
 **Corrected 2026-11-09: `0x001226a0` is not a reader, and the native half has no hole.** That 7,486-byte body is the
 engine's **startup name table** — 290 wide literals, one `FName` construction each, each stored into its own global
@@ -690,9 +695,16 @@ byte past the push), so it is a caller-side prefix, not a directory the loader i
 no slot that answers a directory. The only other path-shaped slot, `+0x3c` (`0x00034240`), returns a drive-qualified
 or separator-leading argument verbatim and asks the device getter only for a path that is not rooted, so the loader's
 `\Profiles\<profile>\<name>` is passed through untouched to `LoadPackage` (`0x00073660` -> `Core_UnObj`, flags
-`0x1088`). **Still open:** whether that package loader's own reader resolves a root-relative name -- and the 2026-11-30 trace
-above puts that question inside a loader that is entered and never returns, so the read call at `0x00134960`
-(asked from `0x0013499b`) is now the first marker to arm inside it. Depth:
+`0x1088`). **Answered 2026-11-30: the root-relative name is not a question the object system can fail on, because the root
+never reaches it.** `tools/loadgame-resolver.py` (`make loadgame-resolver`,
+`inventory/loadgame_resolver_blocks.csv`, `inventory/checkpoint_names.csv`) reads the resolver `0x00072b70` as 86
+basic blocks with a verified table of 30 arms: the name argument is copied into a 256-wide-character buffer
+(`FUN_00036c60`, bound `0x100`), `_wcsstr` skips `\`, `/` and `:` until only the last path segment is left, and
+then `.` truncates the extension. `\Profiles\<profile>\C_M02B_Secondsymbol.sgs` and the bare file name derive
+the **same** package name, for all nine shipped files, so a load's root-relative prefix is shaped away before the
+package lookup and no reader ever sees it. The read call the earlier note nominated, `0x00134960`, is dead code in
+this build (0 call sites, 0 dword references); what the loader's one call enters is this resolver, and the 2026-11-30
+trace puts the guest inside it or after it, not inside a file read. Depth:
 `docs/systems/CHECKPOINTS.md`, *What the build's own path strings name*; `tools/path-literals.py --check` is dump-free.
 
 **Sharper again 2026-11-14: 157 virtual calls reach that object and 120 of them land on a body that answers a constant.**
