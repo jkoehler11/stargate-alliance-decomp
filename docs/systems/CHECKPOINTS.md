@@ -84,9 +84,9 @@ checkpoint actually differs by.
    not a bespoke save writer. `docs/NATIVE_PROPERTIES.md` §6–7 already measures the tag layout from both
    reader and writer.
 2. **40% of the rows are object references**, so load-time reference resolution is the hard part: a
-   checkpoint names objects that must be found again in a freshly loaded level. How that resolution
-   works — by name, by level index, by `PackageCheckInfo`-style table — is not measured, and it is the
-   blocker on writing a checkpoint as well as reading one.
+   checkpoint names objects that must be found again in a freshly loaded level. It is measured now
+   (2026-11-30, *How a checkpoint's references resolve*): the value is an index into the file's own
+   export table, so the level's objects are found by name, and the runtime-spawned residue is built.
 3. Physics state is persisted (`KarmaParamsRBFull`, inertia tensors), so a load cannot simply respawn
    rigid bodies and let them settle; the state is restored.
 
@@ -961,10 +961,117 @@ exactly what their own `ClassFlags` declare plus the two compiler bits, and the 
 registers itself (which the shipped packages do not list) are where the unnamed bits live. That is also why
 the corpus could report `0x80000` with no carrier without the bit being unreachable.
 
+## How a checkpoint's references resolve (2026-11-30)
+
+The open question at the end of this page was the one that blocked both halves of a checkpoint: 40% of the
+rows are `ObjectProperty`, a checkpoint names objects that only exist once a level is loaded, and *how* a
+value names one — by name, by level index, or through a `PackageCheckInfo`-style table — was not measured.
+`tools/checkpoint-refs.py` (`make checkpoint-refs`) reads every `ObjectProperty` tag in the nine shipped files
+and answers it: **the value is a compact index into the checkpoint's own object list.**
+
+**The index space is the package's.** Positive is an export (1-based, the arithmetic the import and export
+tables already use), negative an import (`-1` is the first), zero is `None`. Across the nine files the 7,272
+object tags hold **5,427 references to an export of the same file, 106 to an import, 1,739 zeros, and none out
+of range** — and every value is one or two bytes (6,448 and 824), never a four-byte index and never a string,
+because the tables it addresses are 93–113 imports and 114–245 exports. Nothing in a checkpoint names an object
+by name on the wire; the names are in the export table, and a reference is a position in it.
+
+**The targets are semantically checkable, which is what makes this a census and not a parse.** `Level` is the
+commonest object property (1,407 references) and *every one* of them resolves to the file's own `LevelInfo`
+export; `PhysicsVolume` is the second (1,407) and every one of them is a zero index, because the level's default
+volume is not among the objects a checkpoint writes. The rest agree with their names: `KParams` → `KarmaParams*`,
+`Team` → `UnrealTeamInfo`/`SGTeamRoster`, `Squad` → `SQUAD_*`, `Leader` → `Mover`, `KParams` on a `Mover` →
+`KarmaParamsCollision`, and `Owner`/`Base`/`Instigator` → pawns, vehicles and weapons. The 106 import references
+are all class-valued properties — `PawnClass` 41, `HealthRegenClass` 23, `ShieldClass` 23, `FavoriteWeapon` 18,
+`SGFormationClass` 1 — pointing at a `Class` import, which is the one kind of object a save cannot export.
+
+**So a load has to bind two tables, and the bind is the name.** A file's exports are 114–245 objects; the map it
+belongs to holds 1,210–4,783, so a checkpoint is not the level and a load cannot be a wholesale restore of one:
+the level is built from its `.unr` and the snapshot is applied to it. What makes that possible is that the
+checkpoint's export names *are* the level's object names. Of the 1,776 exports across the nine files, **664
+carry a name that occurs in their mission's map and all 664 carry the same class there** — 0 exceptions in 9 of
+9 files. The residue, 1,112 exports, is the classes a level does not place and gameplay creates: `*Ammo`,
+`FragGrenade`, `*Attachment`, `KarmaParams*`, `TeamPlayerReplicationInfo`, `TriggeredCondition`,
+`SVehicleTrigger`. Those have no map object to be found again, so a load must construct them.
+
+**Which mission each file is falls out of the same comparison, without trusting the file name.** Each `.sgs` is
+matched against all 73 `.unr` maps by sets of export names, and the winner is never close: `C_M02A_Drillsite` and
+`C_M02A_Firstsymbol` share 82 names with `M02A` against 52 with the runner-up; `C_M04b_Ruins approach` 40 with
+`M04B` against 34 with `M04a`; `C_M12A_Mission 12 - Checkpoint 1` 86 with `M12A` against 41 with `M12D`. The
+nine files name seven maps, with `M02A` and `M02B` carrying two checkpoints each, and the per-file table below
+is that answer rather than an aggregation across files.
+
+**Why the census is the whole stream and not a sample.** An export's property block starts after whatever
+native prefix its class writes, and `prop-stream.find_block` locates it by requiring the block to end at the
+export's last byte *and* its checkable values to consume their declared widths. On checkpoints that second
+clause rejects the true start: a `Region` struct's tagged re-encode fails, so the fallback start loses two
+thirds of the tags — 2,480 of 3,217 on `C_M12A_Mission 12 - Checkpoint 1`. The locator here is instead the
+class's own **declared schema**: `inventory/sgs_schema.csv` is what `Sg1Tool`/UELib reads, so a candidate start
+is accepted only when every tag it parses is a `(property, size)` pair that class is known to carry. With that
+rule every export that carries a block -- 1,460 of the 1,776, the rest are zero-size -- yields exactly the tag
+count UELib reads for that object (**19,080 tags**; `--compare-csv` against `sgs-dump.sh`'s per-file CSVs finds
+0 differences over 1,460 objects), and the reference totals above are the totals of the whole corpus rather
+than of the two thirds a value test would have reached.
+
+    python3 tools/checkpoint-refs.py --dump $DUMP/Stargate_SG-1_-_The_Alliance-2005-12-15 -o inventory
+    python3 tools/checkpoint-refs.py --write-doc docs/systems/CHECKPOINTS.md
+    python3 tools/checkpoint-refs.py --compare-csv $WORK/sgs   # object by object against UELib's own CSVs
+    python3 tools/checkpoint-refs.py --check       # synthetic: index codec, classifier, locator, renderer
+
+<!-- generated:checkpoint-refs -->
+**What each checkpoint holds, and which map it belongs to.** `mission` is the `.unr` whose export names overlap the file's most; `in map` counts exports whose name occurs there, and `same class` how many of those carry the same class. `refs` splits every `ObjectProperty` by what its index answers.
+
+| file | mission | map exports | bytes | exports | in map | same class | tags | refs export | refs import | refs none |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `C_M02A_Drillsite.sgs` | `M02A` | 3758 | 44927 | 210 | 82 | 82 | 2130 | 618 | 13 | 186 |
+| `C_M02A_Firstsymbol.sgs` | `M02A` | 3758 | 42291 | 208 | 82 | 82 | 1983 | 576 | 13 | 187 |
+| `C_M02B_Secondpositioningdevice.sgs` | `M02B` | 2793 | 38643 | 198 | 83 | 83 | 1879 | 563 | 13 | 160 |
+| `C_M02B_Secondsymbol.sgs` | `M02B` | 2793 | 39247 | 198 | 83 | 83 | 1864 | 549 | 13 | 169 |
+| `C_M02C_TeopalPyramid.sgs` | `M02C` | 2877 | 47410 | 212 | 66 | 66 | 2386 | 673 | 15 | 222 |
+| `C_M04a_VanatagePoint2.sgs` | `M04a` | 1715 | 42256 | 178 | 69 | 69 | 2026 | 579 | 6 | 182 |
+| `C_M04b_Ruins approach.sgs` | `M04B` | 1210 | 30965 | 114 | 40 | 40 | 1238 | 336 | 4 | 107 |
+| `C_M10B_EnteringtheDepot..sgs` | `M10B` | 4783 | 47813 | 213 | 73 | 73 | 2357 | 684 | 13 | 205 |
+| `C_M12A_Mission 12 - Checkpoint 1.sgs` | `M12A` | 3127 | 57154 | 245 | 86 | 86 | 3217 | 849 | 16 | 321 |
+| **total** | | | 390706 | 1776 | 664 | 664 | 19080 | 5427 | 106 | 1739 |
+
+**Where the references point, property by property** (the 14 busiest of 86; a target named `export:<class>` is an object this file holds, `import:<class>` one it imports, `null:None` a zero index):
+
+| property | refs | busiest targets |
+|---|---:|---|
+| `Level` | 1407 | export:LevelInfo x1407 |
+| `PhysicsVolume` | 1407 | null:None x1407 |
+| `Owner` | 787 | export:Oneill x138, export:Jackson x125, export:Carter x102 |
+| `Instigator` | 763 | export:Oneill x153, export:Jackson x132, export:Tealc x112 |
+| `Inventory` | 339 | export:FragGrenadeAmmo x32, export:P90MeleeAmmo x32, export:FragGrenade x32 |
+| `Base` | 326 | export:Hummvee x101, null:None x29, export:Oneill x28 |
+| `Squad` | 256 | export:SQUAD_JaffaSerpentL_Single x138, export:SquadAISG x55, export:SQUAD_Jaffa_Patrol x19 |
+| `AmmoType` | 129 | export:FragGrenadeAmmo x32, export:P90Ammo x25, export:PistolAmmo x23 |
+| `Clip` | 129 | export:FragGrenadeAmmo x32, export:P90Ammo x25, export:PistolAmmo x23 |
+| `ThirdPersonActor` | 120 | export:ShieldBeltAttach x40, export:InventoryAttachment x32, export:AttachmentP90Weap x22 |
+| `KParams` | 110 | export:KarmaParamsCollision x57, export:KarmaParamsSkel x45, export:KarmaParamsRBFull x8 |
+| `MeleeClip` | 99 | export:P90MeleeAmmo x57, export:PistolMeleeAmmo x23, export:StaffWeaponMeleeAmmo x16 |
+| `MeleeAmmoType` | 98 | export:P90MeleeAmmo x56, export:PistolMeleeAmmo x23, export:StaffWeaponMeleeAmmo x16 |
+| `Team` | 98 | export:UnrealTeamInfo x72, export:SGTeamRoster x20, export:DemoSGTeamRoster x6 |
+
+**Totals.** 7272 references: 5427 to an export of the same file, 106 to an import, 1739 zero. 92 distinct classes are referenced in place; the busiest are `LevelInfo` 1417, `Oneill` 329, `Jackson` 291, `Tealc` 247, `Carter` 241.
+<!-- /generated:checkpoint-refs -->
+
+**What a rebuilt checkpoint has to reproduce.** Not the container (that round-trips, above) and not the export
+order — references are positions, so an exporter may write the objects in any order as long as its own indices
+follow it. What it must reproduce is the *names*: an export whose name does not occur in the level will not be
+bound, and one whose class differs from the level's object of that name will be bound to the wrong object. The
+664 matched exports are therefore a name-and-class contract with the `.unr`, and the 1,112 residue exports are a
+contract with the classes that spawn them.
+
+**What is still open.** Where in code the binding happens — the loader `0x00134d40` is the only body that reads
+the file, so either it walks the export table itself or it hands the level to `PostLoadSavedGame` — and in which
+order the 1,112 residue objects are constructed. Both are reads of bodies this page already addresses; neither
+is needed to write a checkpoint that a load *could* accept.
+
 ## Not measured
 
-* Which of the nine files is which mission — the committed schema aggregates across files
-  (`inventory/sgs_schema.csv` drops the per-file rows), so the per-mission view needs a re-parse.
-* Reference resolution on load, above.
-* Whether a load rebuilds the level and then applies the snapshot, or restores it wholesale; that
-  distinction decides how much of the map parser (5.2) the rebuild needs.
+* Where in code the save's exports are bound onto the loaded level, and in what order the 1,112
+  runtime-spawned objects of the nine files are constructed — the two reads the reference section ends on.
+* How much of the map parser (5.2) a load needs. The arithmetic settles the shape — a checkpoint holds
+  114–245 objects against a map's 1,210–4,783, so the level is built from its `.unr` and the snapshot is
+  applied to it — but no body has been read far enough to say which parser path a load takes.

@@ -21703,3 +21703,54 @@ Files: `tools/config-class-refs.py`, `tools/class-reach.py`, `inventory/config_c
 `inventory/config_class_refs_summary.csv`, `inventory/config_value_readers.csv`, `inventory/class_reach.csv`,
 `Makefile`, `docs/systems/TUNING.md`, `docs/CUT_CONTENT.md`, `docs/STATUS.md`, `README.md`, `docs/ARTIFACTS.md`,
 `inventory/artifact_hashes.csv`, `docs/UNKNOWNS.md`, `PLAN.md`. No game data, no decompiled output.
+### Execution notes (2026-11-30, a checkpoint's references: an index into the file's own tables, and the name that binds it)
+
+The question `docs/systems/CHECKPOINTS.md` ended on was the one 5.4 left open: 40% of a checkpoint's rows are
+`ObjectProperty`, and *how* one of those values names an object -- by name, by level index, or through a
+`PackageCheckInfo`-style table -- was not measured, which blocked writing a save as much as reading one.
+
+- **The value is a compact index into the checkpoint's own object list**, the space the package tables are already
+  addressed in: positive an export (1-based), negative an import, 0 `None`. Over the nine shipped files the 7,272
+  object tags hold 5,427 export references, 106 import references and 1,739 zeros, **none out of range**, and every
+  value is one or two bytes (6,448 and 824) -- never a four-byte index, never a string.
+- **The targets are checkable, so the census is evidence rather than a parse.** All 1,407 `Level` references answer
+  the file's own `LevelInfo`; all 1,407 `PhysicsVolume` references are zero (the default volume is not written);
+  `KParams` -> `KarmaParams*`, `Team` -> `UnrealTeamInfo`/`SGTeamRoster`, `Squad` -> `SQUAD_*`, `Leader` -> `Mover`.
+  The 106 import references are all class-valued properties (`PawnClass` 41, `HealthRegenClass` 23, `ShieldClass`
+  23, `FavoriteWeapon` 18, `SGFormationClass` 1) pointing at a `Class` import -- a class is not an actor and is not
+  exported.
+- **A load therefore binds two tables, and the bind is the name.** 664 of the 1,776 exports carry a name that occurs
+  in their mission's map and **all 664 carry the same class there** (0 exceptions in 9 of 9 files); the residue of
+  1,112 is the classes a level does not place -- `*Ammo`, `FragGrenade`, `*Attachment`, `KarmaParams*`,
+  `TeamPlayerReplicationInfo`, `TriggeredCondition`, `SVehicleTrigger` -- and must be constructed. With 114-245
+  objects per file against a map's 1,210-4,783, the snapshot is applied to a level built from its `.unr`; it is not
+  a wholesale restore.
+- **The per-mission view is measured, not inferred from the file name.** Each `.sgs` is matched against all 73 maps
+  by export names: `C_M02A_*` shares 82 names with `M02A` against 52 with the runner-up, `C_M04b_Ruins approach` 40
+  with `M04B` against 34 with `M04a` (the map is `M04B`, the file description is not), `C_M12A_*` 86 with `M12A`
+  against 41 with `M12D`. Nine files, seven maps, `M02A` and `M02B` with two checkpoints each.
+- **A tooling correction worth keeping.** `prop-stream.find_block` locates a block by "ends at the export's last byte
+  and every checkable value consumes its width"; on checkpoints that second clause rejects the true start for one
+  block family (a `Region` struct whose tagged re-encode fails), and the fallback start loses two thirds of one
+  file's tags -- 2,480 of 3,217 on `C_M12A_Mission 12 - Checkpoint 1`. The locator here is the class's own declared
+  `(property, size)` schema from `inventory/sgs_schema.csv`, under which every export that carries a block
+  (1,460 of the 1,776) reproduces UELib's per-object tag count (**19,080 tags**, 0 differences via
+  `--compare-csv`). The reference totals are therefore the whole corpus, not a sample of it.
+- **One number in the format page was wrong and is corrected:** the nine files total 390,706 bytes
+  (`inventory/extensions.csv` always said so); `docs/formats/sgs-checkpoint.md`'s total row read 391,106, 400 high,
+  while its nine per-file rows were right.
+
+**What it does not claim.** Which body performs the binding (the loader `0x00134d40` or `PostLoadSavedGame`) and the
+construction order of the 1,112 residue objects are still unread; neither blocks writing a checkpoint a load could
+accept, which needs the container (5.4, done), the names, and the classes.
+
+**Next.**
+
+- [~] 5.4 **the reference half of the checkpoint format** -- resolution measured; the load's binding body and the
+  residue spawn order are the two reads left.
+- [ ] 6.4 **a rebuilt checkpoint a load accepts** -- the writer (5.4) plus the name-and-class contract with the
+  `.unr` this note measures.
+
+Files: `tools/checkpoint-refs.py`, `inventory/checkpoint_files.csv`, `inventory/checkpoint_refs.csv`, `Makefile`,
+`tools/ci.py`, `docs/systems/CHECKPOINTS.md`, `docs/formats/sgs-checkpoint.md`, `docs/UNKNOWNS.md`, `PLAN.md`,
+`docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`. No game data, no decompiled output.

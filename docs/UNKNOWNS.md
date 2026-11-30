@@ -700,6 +700,32 @@ ship (this build's `Core.u` carries 7 script classes; the engine's are native), 
 no carrier: `0x80000` is live, and a class's flag word is the registering caller's word plus the two compiler
 bits, not something the loader composes. Artifact `inventory/class_flag_stores.csv`.
 
+**Answered 2026-11-30: the reference question this entry opened is the format's own index space, and a load binds by
+name.** 40% of a checkpoint's rows are `ObjectProperty`, and how one of those values names an object was the blocker on
+both reading and writing a save. `tools/checkpoint-refs.py` (`make checkpoint-refs`, artifacts
+`inventory/checkpoint_refs.csv` and `inventory/checkpoint_files.csv`) decodes every one of the 7,272 object tags in the
+nine shipped files: **5,427 resolve to an export of the same file, 106 to a `Class` import, 1,739 are zero, and none is
+out of range** — so the value is a compact index into the checkpoint's own object list (positive = export, 1-based;
+negative = import; 0 = `None`), never a name, never a four-byte index, and only one or two bytes wide (6,448 and 824)
+because the tables it addresses are at most 113 imports and 245 exports. The targets are checkable, which is what makes
+the census evidence: all 1,407 `Level` references answer the file's own `LevelInfo` export, all 1,407 `PhysicsVolume`
+references are zero (the level's default volume is not written), and `KParams` → `KarmaParams*`, `Team` →
+`UnrealTeamInfo`/`SGTeamRoster`, `Squad` → `SQUAD_*`, `Leader` → `Mover`, `Owner`/`Base`/`Instigator` → pawns and
+weapons. Since no reference names anything outside the file, a load has to bind the file's export table onto the loaded
+level, and the binding is the **name**: 664 of the 1,776 exports carry a name that occurs in their mission's `.unr` and
+all 664 carry the same class there (0 exceptions in 9 of 9 files), while the residue of 1,112 is the classes a level
+does not place (`*Ammo`, `FragGrenade`, `*Attachment`, `KarmaParams*`, `TeamPlayerReplicationInfo`,
+`TriggeredCondition`, `SVehicleTrigger`) and must be constructed. The same comparison names each file's mission without
+trusting its file name (82 names shared with `M02A` against 52 with the runner-up; 86 with `M12A` against 41), and the
+per-file count settles the shape of a load: 114–245 objects against a map's 1,210–4,783 means the level is built from
+its `.unr` and the snapshot applied, not restored wholesale. **Still open:** which body does the binding — the loader
+`0x00134d40` or `PostLoadSavedGame` — and the construction order of the 1,112 residue objects. Depth:
+`docs/systems/CHECKPOINTS.md`, *How a checkpoint's references resolve*; `tools/checkpoint-refs.py --check` is dump-free.
+
+**A measurement note the format's own total had wrong:** the nine files total **390,706 bytes**, which is what
+`inventory/extensions.csv` has always counted; `docs/formats/sgs-checkpoint.md`'s total row read 391,106 (400 high) and
+its nine per-file rows were the right ones.
+
 
 ## U6. Two shared helpers named from their own strings; the third is still `FUN_*`, and the four game bodies are identified
 

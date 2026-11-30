@@ -25,7 +25,10 @@ checkpoint was taken**, each serialised with the engine's normal tagged-property
 | `C_M04b_Ruins approach` | 30,965 | 877 | 88 | 114 | 98 | 1,238 |
 | `C_M10B_EnteringtheDepot..` | 47,813 | 1,072 | 113 | 213 | 178 | 2,357 |
 | `C_M12A_Mission 12 - Checkpoint 1` | 57,154 | 1,125 | 107 | 245 | 218 | 3,217 |
-| **total** | **391,106** | — | — | 1,776 | 1,460 | **19,080** |
+| **total** | **390,706** | — | — | 1,776 | 1,460 | **19,080** |
+
+The byte column sums to **390,706**, which is what `inventory/extensions.csv` counts for `sgs`; the total row
+read 391,106 until 2026-11-30, 400 bytes high, and the nine per-file rows were the ones that were right.
 
 Zero objects failed to load, in all nine. `Sg1Tool save --path <file> --out <csv>` reproduces the
 per-object rows; `tools/sgs-schema.py` reduces them to `inventory/sgs_schema.csv` (1,739 distinct
@@ -77,6 +80,19 @@ fixed nor broken here.
 Property tags are the engine's `FPropertyTag`: property name, type name, serialised size, array index,
 bool value, then the value. The stream ends with the `None` name. That is why the schema can be listed
 without understanding a single value.
+
+### What an object reference is
+
+An `ObjectProperty` value is a **compact index into the package's own object list** -- positive an export
+(1-based), negative an import (`-1` is the first), zero `None` -- the same space the import and export tables
+are addressed in, and never a name and never a four-byte index. Measured over all 7,272 object tags in the nine
+files: 5,427 references resolve to an export of the same file, 106 to an import (all of them class-valued
+properties such as `PawnClass` pointing at a `Class` import), 1,739 are zero, none is out of range, and every
+value is one or two bytes (6,448 and 824) because the tables it addresses are at most 113 imports and 245
+exports. The consequence for a load is that a checkpoint cannot name an object in a level that is not in the
+file: the level's actors are found again by the export's *name*, which is the map's object name, and the
+classes the level does not place are constructed. The census, with the map-name match per file, is
+`docs/systems/CHECKPOINTS.md`, *How a checkpoint's references resolve*.
 
 ## What a checkpoint contains
 
