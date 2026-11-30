@@ -7210,3 +7210,29 @@ payloads would show whether the text or the compile is the earlier one; (2) a cl
 profile's span counts are the floor statement: the shipped text is confirmed to the character over 4,056,310
 characters and differs only in the stretches the class rows name, so a reconstruction that trusts the text is wrong
 by exactly those spans.
+
+## U48. 1,030 classes are named by no content, no script and no reachable default — measured, and narrowed to 174
+
+**Answered (2026-11-29): the defaults channel is real, and it is 144 classes of the residue.** `CUT_CONTENT.md`
+named the mechanism it could not measure — a class reached only through a *default property* — and left the
+question open because defaults values are game data this repository does not publish. The values stay unpublished;
+the *classes* they name do not have to. `tools/defaults-refs.py` observes `tools/defaults-emit.py`'s renderer and
+commits `inventory/defaults_refs.csv`, a class-to-class graph of **2,085 rows over 5,201 values** in which a
+`class'X'` value is an edge from the class carrying it to `X`; 891 values name **496 distinct classes, all of them
+declared in the tree**. `tools/class-reach.py` takes the closure from the content-reached classes over those edges:
+**190 more classes are reached** (135 at one hop, 43 at two, 9 at three, 3 at four), so the invisible residue falls
+**1,174 → 1,030 (50.6% → 44.4%)** and "reached by content" rises **553 → 743 (23.8% → 32.0%)**.
+
+**What is still open, and its shape.** 174 of the 1,030 are named by a class literal whose carrier is itself
+unreached (204 values; the carriers are 124 `unreferenced` and 19 `code-referenced` classes). That is the frontier:
+each of those classes is one reachable carrier away from a label, and the carrier's own label is a question about
+*the carrier*, not about the class named. The residue's composition is counted and is not a native-stub list:
+**none of the 1,030 is `native_only`** and 117 have subclasses, so they are script classes that nothing in the dump
+builds, names in code, or hands out from a reached class's defaults.
+
+**What would settle the rest.** (1) The second hop: follow the 174's carriers and ask why *they* are unreached —
+the depth histogram (135 → 43 → 9 → 3) says the chain dies fast, so this is one pass, not a recursion. (2) The
+native side: a class only C++ names (a `PawnClass` chosen in an engine body rather than in a defaults value) is
+visible only in the image, and `symbols/xbox_functions.csv` plus the class-registration census is where such a
+reference would have to appear. (3) The C++-declared classes no shipped package declares are already counted
+(U40's 68 `<Class>_vt<slot>` rows) and are a disjoint question: they have no script class to reach.

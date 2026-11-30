@@ -1617,3 +1617,35 @@ blocks, because a one-tag block is emitted when the class accounts for it and th
 on 313 of them. Two scopes, two rows -- the second is `defaults blocks emitted (renderer)` in `docs/STATUS.md`,
 cited to `inventory/class_defaults_emit_classes.csv`. Neither row is a correction of the other: the difference is
 exactly the one-tag population, whose completeness is the question `MIN_PROPERTIES` still leaves open.
+
+## What the values name: the defaults channel into class reach
+
+A rendered block is also a reference graph, and that graph is a content channel `docs/CUT_CONTENT.md` needs: a
+`class'X'` value is instantiated whenever the class carrying it is, and a map never spells it. `tools/defaults-refs.py`
+reads those values out of the same blocks this renderer emits -- it imports this tool's locator, guard and value
+decoder and observes `render_ref`, so the population is exactly the `clean` rows of
+`inventory/class_defaults_emit_classes.csv` (**1,981** of 2,319) and no block is located twice or differently --
+and writes `inventory/defaults_refs.csv`.
+
+The artifact aggregates the graph and nothing else: `source_package, source_class, scope, kind, target_package,
+target_class, refs`. No property value and no object name is written, because a target is the *class* a value names,
+which `inventory/classes.csv` already carries. Measured on this build:
+
+* **2,085 rows over 5,201 values**: **891** in 760 rows are `class-literal` (`class'X'`), naming **496 distinct
+  classes -- every one of them declared in the tree**, which is what says the references resolve and not just parse;
+  the other 1,325 rows are `object` values, where the class reached is the *value's* class (`Texture'..'` names
+  `Texture`) and the target is a resource rather than an instance, so `tools/class-reach.py` does not treat them as
+  edges.
+* **293 rows are inside a `Begin Object` block** (`scope=subobject`): the value is a subobject's default state, but
+  it is still instantiated with the class, so the reach closure accepts both scopes.
+* The mean carrier is small and the outliers are the interesting ones: **`JaffaHorusL` 43, `Replicator` 33,
+  `Oneill` 32, `BloodHit` 31, `Carter` 31, `BotGuide` 17** -- the AI and character classes are handed out by
+  defaults, which is the same statement `docs/systems/AI.md` makes from the map side ("no AI controller is placed").
+
+`tools/class-reach.py` turns this into **190 more reached classes** (144 that were `unreferenced`, 40
+`code-referenced`, 6 `type-referenced`), 135 of them at one hop, and `docs/CUT_CONTENT.md` carries the resulting
+table. The check that keeps it honest is dump-free: every source class must still be a `clean` block in the emit
+census and no package the census counts zero object values for may carry rows.
+
+    python3 tools/defaults-refs.py DUMP/System -o inventory   # writes inventory/defaults_refs.csv
+    python3 tools/defaults-refs.py --check                    # what `make ci` runs

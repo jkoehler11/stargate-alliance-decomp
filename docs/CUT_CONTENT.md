@@ -143,21 +143,23 @@ Likewise the 63 drifted + 11 divergent `Engine` classes are engine plumbing stil
 ## How much of the script tree the content reaches (`inventory/class_reach.csv`)
 
 The findings above are about missions and audio. This is the same question asked from the other end — for
-each of the 2,319 classes, is anything in the dump built out of it? Six independent signals, all committed:
+each of the 2,319 classes, is anything in the dump built out of it? Eight independent signals, all committed:
 placed in a `.unr` (`map_actors.csv`), present in a `.sgs` snapshot (`checkpoint_summary.csv`), a base class
-of something reached (`classes.csv` supers), named by a map's spawner (`squad_scripts.csv`), and — from the
-script side — named in bytecode as a class literal or cast target (`script_class_refs.csv`) or used as a
-declared property type (`class_properties.csv`).
+of something reached (`classes.csv` supers), named by a map's spawner (`squad_scripts.csv`), a `class'X'` value
+in a reached class's `defaultproperties` (`defaults_refs.csv`), and — from the script side — named in bytecode
+as a class literal or cast target (`script_class_refs.csv`) or used as a declared property type
+(`class_properties.csv`).
 
 | reach | classes | share |
 |---|---:|---:|
 | placed in a map | 381 | 16.4% |
 | reached only through checkpoint state | 79 | 3.4% |
 | a base class of something reached | 93 | 4.0% |
-| **reached by content (any of the above)** | **553** | **23.8%** |
-| named in code, placed by nothing (`DynamicCast`/`ObjectConst`) | 490 | 21.1% |
-| only a declared type somewhere in the script | 102 | 4.4% |
-| referenced by nothing these seven artifacts can see | 1,174 | 50.6% |
+| a `class'X'` value in a reached class's defaults | 190 | 8.2% |
+| **reached by content (any of the above)** | **743** | **32.0%** |
+| named in code, placed by nothing (`DynamicCast`/`ObjectConst`) | 450 | 19.4% |
+| only a declared type somewhere in the script | 96 | 4.1% |
+| referenced by nothing these eight artifacts can see | 1,030 | 44.4% |
 
 Of the 381 placed classes, **359 appear only in mission maps and 22 only in multiplayer maps** (the DM/CTF
 pickups and `LinkedGate` of finding 4), across **141,796 actor instances**. Three independent checks land on
@@ -167,7 +169,8 @@ numbers the system write-ups already published, which is what makes the artifact
   `docs/systems/AI.md`'s finding arrived at from a different file;
 * **vehicles are placed** — `StaffCannon` 21, `DeathGlider` 12, `Hummvee` 9, matching `VEHICLES.md`;
 * **weapon classes are not** — 15 `StargateGame` weapon/ammo/damage classes, 1 placement, consistent with
-  `WEAPONS.md`'s "no weapon is placed in any map".
+  `WEAPONS.md`'s "no weapon is placed in any map". The defaults channel below is where they are: 54 weapon
+  classes are named by a reachable class's `defaultproperties` and placed by no map.
 
 The 79 checkpoint-only classes are the runtime spawns the checkpoint analysis predicted: `SVehicleTrigger`
 1,115 instances, `InventoryAttachment` 288, `AttachmentP90Weap` 266, `Binoculars` 218.
@@ -175,25 +178,56 @@ The 79 checkpoint-only classes are the runtime spawns the checkpoint analysis pr
 **The script side halves the residue and does not close it.** `python3 tools/uscript-dis.py --class-refs` walks
 the same 11,602 scripts the call census walks and records every `ObjectConst`/`DynamicCast`/`MetaClassCast`
 operand that resolves to a `Class`: **5,587 references over 675 distinct classes** (`DynamicCast` 4,153,
-`ObjectConst` 1,305, `MetaClassCast` 129; `Pawn` 591, `StargatePawn` 433, `PlayerController` 388). Of the 1,766
-classes no content artifact could see, **490 are named that way**; another **102** are only a declared variable,
+`ObjectConst` 1,305, `MetaClassCast` 129; `Pawn` 591, `StargatePawn` 433, `PlayerController` 388). Of the 1,576
+classes no content artifact can see, **450 are named that way**; another **96** are only a declared variable,
 parameter or return type (`class_properties.csv`'s `friendly_type`: 429 classes, 1,908 declarations). That leaves
-**1,174 classes (50.6%) invisible to all seven artifacts** — but naming is not instantiation: a `DynamicCast`
+**1,030 classes (44.4%) invisible to all eight artifacts** — but naming is not instantiation: a `DynamicCast`
 target is a test, and an unplaced class named only that way still has no evidence anything builds it, which is
 why the two script labels never count as "reached by content".
 
-**What "referenced by nothing" does not mean.** It is 50.6% of the tree, and calling that cut content would be
-the same mistake finding 7 warns about. A class is invisible to these artifacts when it is reached only
-through a *default property* — a pawn's `InventoryClasses`, a squad roster's members, an `AIScript` — and
-defaults values are game data this repository does not publish (`docs/CLASS_DEFAULTS.md` reads them, but the
-values stay in `$WORK`). Abstract bases, native shells and classes the engine names in C++ are the rest. What
-the artifact does support is the opposite direction: **553 classes are provably reachable by the content and
-592 more are named by the script**, and any future claim that a system is unused has to explain why its classes
-are not among them.
+**The defaults channel is the one the map cannot spell, and it is 190 classes wide.** A `class'X'` value in a
+`defaultproperties` block is an instantiation the moment the class carrying the value is instantiated: a pawn's
+`InventoryClasses`, a projectile's `ExplosionEmitter`, a roster's member list. `tools/defaults-refs.py` reads them
+out of the blocks `tools/defaults-emit.py` renders (importing that tool's locator, guard and decoder, so the
+population is exactly its **1,981** clean blocks) and commits **2,085 graph rows over 891 class-literal values**
+naming **496 distinct classes, every one of them in the tree** (`inventory/defaults_refs.csv`; the other 1,325
+rows are object values, which name a resource rather than an instance and are not edges).
 
-One negative worth recording: `squad_scripts.csv`'s 601 names match **no** class in the tree. They name
-`.uc` AI scripts, not classes, so the spawner→roster link stays a defaults-level reference and cannot be
-resolved from the map side.
+Because a defaults value only fires when its carrier runs, the census takes the closure: the seeds are the 553
+classes the content already placed or held in a checkpoint, and one hop is one class literal. That reaches **190
+more** — **135 at one hop, 43 at two, 9 at three and 3 at four** — of which **144 were `unreferenced`**, 40
+`code-referenced` and 6 `type-referenced`. So the residue falls **1,174 → 1,030** and "reached by content" rises
+**23.8% → 32.0%**, with the depth carried in `class_reach.csv`'s `defaults_depth` so a reader can discount the
+long chains. By package the new classes are `StargateContent` 113, `Sharpeffects` 28, `Stargateeffects` 16,
+`Engine` 12, `StargateGame` 10, `StargateVehicles` 9.
+
+The finding that matters for a system claim is what the channel finds in the weapons tree: **54 weapon, ammo,
+projectile, emitter and damage classes** are named by a defaults value and placed by no map — `AttachedAlkeshTurretGunProjectile`,
+`SE_StaffCannonProjectileEmitter`, `SE_ExplosiveCrateEmitterC` and their siblings, carried by `StargatePawn`,
+`HaakenGrunt`, `SuperSoldier`, `SHOTGUN`, `KULLDISRUPTOR`, `DemoSGTeamRoster` and `RepTeamRoster`. That is the
+mechanism finding 4 was missing: weapons are not placed, they are *handed out*, and a roster's member list is a
+defaults value too.
+
+**What the frontier is, measured.** 174 of the 1,030 classes are named by a class literal whose carrier is itself
+not reached (204 values), and their carriers are 124 `unreferenced` and 19 `code-referenced` classes — so they
+are a second-order question, not an absence of evidence. `class_reach.csv`'s `defaults_refs` column carries that
+count for every class, so the next reader can see which residue classes are one reachable carrier away from a
+label.
+
+**What "referenced by nothing" does not mean.** It is still 44.4% of the tree, and calling that cut content would
+be the same mistake finding 7 warns about. The defaults channel was the specific mechanism this section used to
+name as unmeasurable, and measuring it moved the number by 144 classes and no further: what is left is abstract
+bases, native shells, classes the engine names in C++ and classes only a class nothing instantiates names. Two
+properties of the residue are already counted and worth stating: **none of the 1,030 is `native_only`**, and 117
+have subclasses — so the residue is script classes with no content, not a native stub list. What the artifact
+does support is the opposite direction: **743 classes are provably reachable by the content and 546 more are
+named by the script**, and any future claim that a system is unused has to explain why its classes are not among
+them.
+
+One negative worth recording, and the channel that answers it: `squad_scripts.csv`'s 601 names match **no** class
+in the tree. They name `.uc` AI scripts, not classes, so the spawner→roster link cannot be resolved from the map
+side — but the defaults level does resolve it: a roster's member list is class literals, which is how
+`DemoSGTeamRoster` (6) and `RepTeamRoster` (4) reach their member classes in the channel above.
 
 ## What would strengthen this
 
@@ -206,11 +240,17 @@ resolved from the map side.
    can reach" is currently only provable at mission granularity.
 3. **Runtime checks** (Phase 7): does the chapter list actually fail at load time as predicted, and
    can `M00` stand in for Mission 1? Predicted from static evidence; not observed.
+4. **The 174-class frontier**: 174 residue classes are named by a class literal whose carrier is itself not
+   reached. Following the carrier's own carrier is the obvious next hop, but it only pays off if the carrier
+   turns out to be reachable some other way — the depth histogram above shows the chain thinning fast
+   (135 → 43 → 9 → 3), so it is worth one pass and not four.
 
 ## Reproducing
 
 ```
 python3 tools/campaign-matrix.py -o inventory        # needs only committed CSVs
+python3 tools/defaults-refs.py DUMP/System -o inventory   # needs the dump; writes defaults_refs.csv
+python3 tools/class-reach.py -o inventory            # needs only committed CSVs; writes class_reach.csv
 ```
 
 Every table above is generated from `inventory/` by that tool or cited from a doc that states its own

@@ -173,6 +173,13 @@ Ship four artifacts, each with a machine-checkable pass criterion:
       *matches leak*, *drifted (build is 6 months older)*, *absent in leak (cut/added content)*.
 - [~] 3.4 Triage bucket 3 — this is the cut-content list. Write `docs/CUT_CONTENT.md` (classes, missions,
       weapons, features present in Dec-2005 build but gone by Jun-2006).
+      **The class-reach half is now measured from eight signals** (`docs/CUT_CONTENT.md`,
+      `inventory/class_reach.csv`): 743 of 2,319 classes are reached by content, 546 more are named by the script,
+      and 1,030 are invisible to all eight. The defaults channel (a `class'X'` value in a reached class's
+      `defaultproperties`, `inventory/defaults_refs.csv`) was the mechanism the page called unmeasurable and it
+      accounts for 190 of the reached classes and 144 of the formerly invisible ones; the 174 residue classes named
+      only by an unreached carrier are the measured frontier. What is open is the residue itself: 1,030 classes
+      with no content, no script name and no reachable carrier.
 - [~] 3.5 Fix decompiler gaps in priority order: `defaultproperties` reconstruction, struct/enum recovery,
       `native()`/`replication` blocks, state code + labels, latent function calls, operator precedence.
       File UELib issues/patches upstream where the gap is generic.
@@ -21560,3 +21567,43 @@ a stock engine binary, and none is in the repository. The plan therefore keeps o
 (`4.8x native body`) and does not infer body changes from declaration differences.
 
 Files: `PLAN.md`. No game data, no artifact changes.
+### Execution notes (2026-11-29, the defaults channel: 190 classes the content reaches through a class literal)
+
+**What was built.** `tools/defaults-refs.py` reads every `class'X'` value out of the blocks
+`tools/defaults-emit.py` renders — importing that tool's locator, guard and decoder and observing `render_ref`, so
+the population is exactly its 1,981 clean blocks — and writes `inventory/defaults_refs.csv`, a class-to-class
+reference graph of **2,085 rows over 5,201 values** with no property value and no object name in it (a target is the
+class a value names, which `inventory/classes.csv` already carries). `--check` is dump-free: every source class must
+still be a clean block in `class_defaults_emit_classes.csv`, and a package the emit census counts zero object values
+for may not carry rows. `tools/class-reach.py` gains the channel as a closure over class literals seeded by the
+content-reached classes, two new columns (`defaults_refs`, `defaults_depth`) and the label `defaults-reached`.
+
+**What it found.** 891 class-literal values name **496 distinct classes, every one of them declared in the tree**
+(the control: a reference either resolves or it is not counted). The closure reaches **190 more classes** — 135 at
+one hop, 43 at two, 9 at three, 3 at four — of which **144 were `unreferenced`**, 40 `code-referenced` and 6
+`type-referenced`. The reach census therefore moves **553 → 743 reached by content (23.8% → 32.0%)** and the
+invisible residue **1,174 → 1,030 (50.6% → 44.4%)**. By package the new classes are `StargateContent` 113,
+`Sharpeffects` 28, `Stargateeffects` 16, `Engine` 12, `StargateGame` 10, `StargateVehicles` 9.
+
+**What it settles for the systems pages.** The weapons tree is the largest gain: **54 weapon, ammo, projectile,
+emitter and damage classes** are named by a reached class's defaults and placed by no map, carried by `StargatePawn`,
+`HaakenGrunt`, `SuperSoldier`, `SHOTGUN`, `KULLDISRUPTOR` and the team rosters — so `WEAPONS.md`'s "no weapon is
+placed in any map" has its mechanism: weapons are handed out, not placed. The same channel answers the
+`CUT_CONTENT.md` negative about `squad_scripts.csv` (601 names that match no class): a roster's member list is class
+literals, and `DemoSGTeamRoster` 6 / `RepTeamRoster` 4 are the roster→member edge the map side could not resolve.
+
+**What is left.** 174 of the 1,030 residue classes are named by a class literal whose carrier is itself unreached
+(204 values; carriers 124 `unreferenced`, 19 `code-referenced`). The residue has **no `native_only` member** and 117
+with subclasses, so it is script classes with no content rather than a native stub list; the next instrument is the
+second hop over those carriers, which the depth histogram says thins quickly.
+
+- [x] 3.4 **defaults channel into class reach** — 190 classes, 144 of them formerly invisible, and the graph committed.
+- [x] 3.4 **reach census regenerated** — eight signals, 743 reached / 546 script-named / 1,030 invisible.
+- [x] 3.4 **the weapon mechanism named** — 54 weapon classes handed out by defaults, placed by no map.
+- [~] 3.4 **the 174-class frontier** — carriers named, not followed.
+- [ ] 2.5x **tuning inheritance** and 7.4x **regression matrix** as before.
+
+Files: `tools/defaults-refs.py`, `tools/class-reach.py`, `inventory/defaults_refs.csv`,
+`inventory/class_reach.csv`, `Makefile`, `docs/CUT_CONTENT.md`, `docs/CLASS_DEFAULTS.md`, `docs/STATUS.md`,
+`README.md`, `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`, `PLAN.md`. No game data, no package, no
+generated package artifact.

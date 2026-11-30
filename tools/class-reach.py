@@ -11,16 +11,24 @@ all committed:
   * `inventory/classes.csv`         — the class has a subclass that is reached by one of the above
   * `inventory/script_class_refs.csv` — a script names the class in code (a `class'X'` literal or a cast target)
   * `inventory/class_properties.csv` — a script declares a variable, parameter or return of the class's type
+  * `inventory/defaults_refs.csv`  — a reached class's `defaultproperties` names the class in a `class'X'` value
 
-The last two are the script's side of the same question: the content can never place a class that no script names,
-and a class some script names is one a rebuild has to carry even when nothing instantiates it. They are weaker
-evidence than placement -- a `DynamicCast` target is a test, not a use -- so they are their own two labels and
-never upgrade a class past `code-referenced`.
+The last two script-side labels are the script's side of the same question: the content can never place a class
+that no script names, and a class some script names is one a rebuild has to carry even when nothing instantiates
+it. They are weaker evidence than placement -- a `DynamicCast` target is a test, not a use -- so they are their
+own two labels and never upgrade a class past `code-referenced`.
+
+The defaults channel is the one the seven content artifacts cannot see: a pawn's `InventoryClasses`, a
+projectile's `ExplosionEmitter` and a spawner's member list are class literals that no map spells, so a class
+named only there is instantiated every time the class *carrying* the value is. It is therefore evidence of the
+same strength as placement, but only through a class that is itself reached -- hence a closure: the seeds are
+the content-reached classes and one hop is one defaults reference (`--defaults_depth`). A class named only
+from a class nothing reaches stays `code-referenced`/`unreferenced` and the artifact carries its count in
+`defaults_refs`, so the frontier is visible without claiming it.
 
 A class reached by nothing is *not* automatically cut content: it can be an abstract base the content never
-instantiates, a native shell, or a class only reachable through a default property this repository does not
-publish (defaults values are game data). That is why the report counts the classes and names the mechanism
-rather than calling each one cut.
+instantiates, a native shell, or a class only reachable through a default property of a class the content never
+reaches. That is why the report counts the classes and names the mechanism rather than calling each one cut.
 
     python3 tools/class-reach.py -o inventory     # writes inventory/class_reach.csv
     python3 tools/class-reach.py --check          # what `make ci` runs
@@ -33,6 +41,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MP_PREFIXES = ("DM-", "CTF-", "SGCTF-")
+# The labels that mean the content instantiates the class, i.e. the seeds of any closure over references.
+CONTENT = ("placed", "squad-script", "checkpoint", "base-of-content")
 
 
 def rows(name):
@@ -83,6 +93,17 @@ def build():
         if r["friendly_type"] in known:
             type_refs[r["friendly_type"]] += 1
 
+    # The defaults channel: a `class'X'` value in a block whose class the sweep rendered clean. The graph is
+    # keyed on class names like every other channel (a name declared in two packages is one row here and one
+    # target there), and only class literals are edges -- an object value names a resource, not an instance.
+    literal_refs = collections.Counter()
+    edges = collections.defaultdict(set)
+    for r in rows("defaults_refs.csv"):
+        if r.get("kind") != "class-literal":
+            continue
+        literal_refs[r["target_class"]] += int(r.get("refs") or 0)
+        edges[r["source_class"]].add(r["target_class"])
+
     out = []
     for r in classes:
         cls = r["class"]
@@ -118,12 +139,34 @@ def build():
                     "maps": len(maps_by_class.get(cls, ())), "squad_refs": squads[cls],
                     "checkpoint_instances": checkpoints[cls], "code_refs": code_refs[cls],
                     "type_refs": type_refs[cls], "placed_kind": kind, "reach": reach})
+
+    # One hop of the closure is one defaults reference, and only a class the content reaches may start a chain:
+    # the value is instantiated when the carrying class is, not before.
+    depth = {r["class"]: 0 for r in out if r["reach"] in CONTENT}
+    frontier = sorted(depth)
+    while frontier:
+        nxt = []
+        for src in frontier:
+            for tgt in edges.get(src, ()):
+                if tgt in depth:
+                    continue
+                depth[tgt] = depth[src] + 1
+                nxt.append(tgt)
+        frontier = sorted(nxt)
+    for r in out:
+        d = depth.get(r["class"])
+        if d and r["reach"] in ("code-referenced", "type-referenced", "unreferenced"):
+            # A class literal a reached class sets is an instantiation, which outranks a cast and is the first
+            # evidence an `unreferenced` class has at all; a class the content places keeps its own label.
+            r["reach"] = "defaults-reached"
+        r["defaults_refs"] = literal_refs[r["class"]]
+        r["defaults_depth"] = d if d is not None else ""
     return out
 
 
 COLUMNS = ["package", "class", "super", "native_only", "subclasses", "placed_actors", "mission_actors",
            "mp_actors", "maps", "squad_refs", "checkpoint_instances", "code_refs", "type_refs", "placed_kind",
-           "reach"]
+           "reach", "defaults_refs", "defaults_depth"]
 
 
 def write(rows_out, outdir):
@@ -141,12 +184,14 @@ def write(rows_out, outdir):
 def summarise(rows_out):
     tally = collections.Counter(r["reach"] for r in rows_out)
     total = len(rows_out)
-    for key in ("placed", "squad-script", "checkpoint", "base-of-content", "code-referenced", "type-referenced",
-                "unreferenced"):
+    for key in ("placed", "squad-script", "checkpoint", "base-of-content", "defaults-reached", "code-referenced",
+                "type-referenced", "unreferenced"):
         print("%-16s %5d  %5.1f%%" % (key, tally[key], 100.0 * tally[key] / total if total else 0.0))
-    reached = sum(1 for r in rows_out
-                  if r["reach"] in ("placed", "squad-script", "checkpoint", "base-of-content"))
+    reached = sum(1 for r in rows_out if r["reach"] in CONTENT + ("defaults-reached",))
     print("reached by content: %d of %d (%.1f%%)" % (reached, total, 100.0 * reached / total if total else 0))
+    hops = collections.Counter(r["defaults_depth"] for r in rows_out if r["reach"] == "defaults-reached")
+    print("reached through a defaults value: %s (one hop is a placed/checkpoint class's own class literal)"
+          % ", ".join("depth %s: %d" % (k, v) for k, v in sorted(hops.items())))
     script_only = [r for r in rows_out if r["reach"] in ("code-referenced", "type-referenced")]
     print("named by a script but placed by nothing: %d (%d in code, %d as a declared type)"
           % (len(script_only), sum(1 for r in script_only if r["reach"] == "code-referenced"),
@@ -154,6 +199,10 @@ def summarise(rows_out):
     unref = [r for r in rows_out if r["reach"] == "unreferenced"]
     by_pkg = collections.Counter(r["package"] for r in unref)
     print("unreferenced by package: %s" % by_pkg.most_common(8))
+    named = [r for r in unref if r["defaults_refs"]]
+    print("unreferenced but named by a class literal whose carrier is not reached: %d "
+          "(%d values over %d classes)" % (len(named), sum(r["defaults_refs"] for r in named),
+                                           len({r["class"] for r in named})))
     return tally
 
 
