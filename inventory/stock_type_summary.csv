@@ -1,0 +1,41 @@
+metric,value,detail
+packages_shared,7,"Core,Editor,Engine,Fire,GamePlay,IpDrv,UnrealEd"
+classes_ours,2319,all 18 packages
+classes_compared,553,a class both sides carry text for
+classes_secondary,37,no class in the base stock; read against a later one
+vars_compared,4067,a property name both sides declare
+vars_same,4034,same canonical type and property class
+vars_differ,33,one row each in stock_type_diff.csv
+vars_ambiguous_text,0,declared twice with two types; not joined
+vars_with_a_compiled_record,4067,the fork's own package record for the property
+text_kind_agrees,3966,text-derived class against the compiled record
+text_kind_array-dim,8,"text class differs, explained"
+text_kind_enum-name,64,"text class differs, explained"
+text_kind_native-struct,29,"text class differs, explained"
+text_kind_unexplained,0,"text class differs, not explained"
+struct_fields_compared,514,a struct member both sides declare
+struct_fields_same,513,
+struct_fields_differ,1,
+classes_with_a_type_difference,25,
+change_ByteProperty->ObjectProperty,1,rows by change class
+change_IntProperty->PointerProperty,7,rows by change class
+change_NameProperty->ByteProperty,1,rows by change class
+change_ObjectProperty->PointerProperty,3,rows by change class
+change_StructProperty->FloatProperty,1,rows by change class
+change_fixed-array,2,rows by change class
+change_object-class,5,rows by change class
+change_pointer-target,14,rows by change class
+census_3374_class_without_text,7706,
+census_3374_package_v128,35,
+census_3374_parsed,2510,
+census_3339_class_without_text,8110,
+census_3339_package_v119,1,
+census_3339_package_v121,1,
+census_3339_package_v127,1,
+census_3339_package_v128,37,
+census_3339_parsed,2565,
+census_126_package_v126,11,
+census_126_parsed,606,
+census_dump_package_v128,1,
+census_dump_package_v130,17,
+census_dump_parsed,2319,
