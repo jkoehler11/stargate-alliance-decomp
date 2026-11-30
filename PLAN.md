@@ -21868,13 +21868,59 @@ locator already commits.
   corpus total the independent parser reads. Both are `--check`-time columns, so a drift shows as a red gate.
 
 **Next.** 6.4's writer has its selection rule; its open half is the baseline (the map's block for the same actor)
-and then the name-and-class contract with the `.unr`.
+and then the name-and-class contract with the `.unr`. Both are made in the note below, and the format side of 6.4
+closes with them.
 
-- [~] 6.4 **a rebuilt checkpoint a load accepts** -- the writer's selection rule measured (the delta join: 90.8%
-  of tags differ from the class default, the residue is null references); open: the baseline (class default
-  versus the map's placed value) and the name-and-class contract with the `.unr`.
+- [~] 6.4 **a rebuilt checkpoint a load accepts** -- the **format side is complete**: the writer's selection
+  rule (delta against the class default), its baseline (settled by the map's own block, not "as placed"), the
+  block order (the class's property-list order, reproduced by every map block) and the name-and-class contract
+  (names unique in their map) are all measured. What is left is the acceptance run itself -- a rebuilt
+  checkpoint loaded by the engine -- which needs the xemu map-load harness, not another read of the bytes.
 
 Files: `tools/checkpoint-defaults-join.py`, `inventory/checkpoint_defaults_join.csv`,
 `inventory/checkpoint_defaults_census.csv`, `inventory/checkpoint_tag_order.csv`,
 `inventory/checkpoint_defaults_witness.csv`, `Makefile`, `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`,
+`docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`. No game data, no decompiled output.
+
+### Execution notes (2026-11-30, the map's own block: the baseline is the class default, the nulls are a serialiser property, and the order is the class's)
+
+The note above left one question the nine files cannot answer about themselves -- what a written tag is a delta
+*against* -- and named the instrument: the `.unr`'s own block for the same actor. `tools/checkpoint-map-baseline.py`
+(`make checkpoint-map-baseline`, five artifacts) makes that read for every export the reference census already
+matched by name and class, using the map-side locator (`prop-stream.find_block` with the placed actor's prefix
+record) and the same canonical comparison the class-default join uses.
+
+- **The placed baseline is excluded, and the falsifier is 1,437 tags.** Of the 5,579 tags on the 407 actors whose
+  map block can be read, **1,437 are byte-for-byte what the level placed and differ from the class default**. A
+  writer that suppressed "unchanged since placement" would have dropped every one. The class-default baseline
+  survives, and the checkpoints' own `chain` column agrees: 7 of the 861 ancestor-supplied defaults on these
+  actors are equal, the whole residue being `KParams` on `Hummvee`.
+- **The null-reference population is a serialiser property, not a failed delta.** 418 tags equal both the class
+  default and the placed value: the map tags the same value at placement, on the same class, so those properties
+  are written whatever their value. The named set is small -- `PhysicsVolume` on every class that carries it,
+  `HeadVolume` behind it -- and the map corpus reproduces it at scale (`StaticMeshActor.Level`, `.PhysicsVolume`,
+  `.StaticMesh` and `.Tag` 32,193 each).
+- **The order is the class's property-list order, and the map's block reproduces it exactly: 407 of 407 blocks**
+  against 263 of 431 on the defaults block and 0 on the declaration list. A rebuilt writer does not derive the
+  order, it reads it from any map block of the class; the defaults block's 263 were a shorter witness, not a
+  different rule.
+- **The control the page asked for: the maps obey the rule where it is falsifiable.** Over 121,884 blocks of all
+  73 maps, 184,237 tags take their default from an ancestor's own block and **9** equal it (0.005%), against 25 of
+  1,744 in the checkpoints (1.4%). So the rule holds in the editor's own output and the save writer's 25 are its
+  own residue, not the rule's.
+- **The name-and-class contract holds, and the class is a check rather than a search.** All 664 names a
+  checkpoint takes from its map occur there exactly once, although 12 of the 73 maps do carry duplicate export
+  names -- none of them on an object a checkpoint names. That closes 6.4's second open half, and 6.4's remaining
+  work is the acceptance run, not a measurement.
+
+**Next.** 6.4's format half is closed. What is left on the save surface is 5.4's `+0x10` slot name (a class-table
+reader) and the 32 tags neither baseline explains, both recorded in `docs/systems/CHECKPOINTS.md` *Not measured*.
+
+- [~] 6.4 **a rebuilt checkpoint a load accepts** -- the format side is complete (selection rule, baseline, order,
+  name-and-class contract); what is left is a rebuilt checkpoint loaded by the engine, which needs the xemu
+  map-load harness.
+
+Files: `tools/checkpoint-map-baseline.py`, `inventory/checkpoint_map_blocks.csv`,
+`inventory/checkpoint_map_tags.csv`, `inventory/checkpoint_map_census.csv`, `inventory/map_defaults_corpus.csv`,
+`inventory/map_defaults_properties.csv`, `Makefile`, `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`,
 `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`. No game data, no decompiled output.
