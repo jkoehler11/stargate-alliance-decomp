@@ -59,6 +59,12 @@ rm -rf "$D"; mkdir -p "$D"
 pkill -x AppRun 2>/dev/null
 for p in $(pgrep -f 'drive[.]py'); do kill -9 "$p" 2>/dev/null; done
 sleep 3
+# A stuck emulator ignores the polite signal (its GLib teardown asserts), and a second instance on the same display owns the
+# window `drive.py` picks and the gdb port it attaches to: a boot beside one reads `0` differing pixels on every
+# shot and reports no arm firing, which looks like a frozen guest rather than the wrong guest. Escalate, then
+# refuse the run rather than measure an emulator this boot does not own.
+if [ "$(pgrep -xc AppRun)" -gt 0 ]; then pkill -9 -x AppRun 2>/dev/null; sleep 2; fi
+[ "$(pgrep -xc AppRun)" -eq 0 ] || { echo "an emulator survived pkill: $(pgrep -xa AppRun)" >&2; exit 3; }
 {
   echo "after: apprun=$(pgrep -xc AppRun) pads=$(grep -c 'SG1 virtual pad' /proc/bus/input/devices || true)"
   echo "iso $ISO md5 $(md5sum "$ISO" | cut -d' ' -f1)"

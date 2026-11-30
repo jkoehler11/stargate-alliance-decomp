@@ -2357,20 +2357,56 @@ separate the two answers on the guest.
 | checkpoint | `C_M12A_Mission 12 - Checkpoint 1` | `System\C_M12A_Mission 12 - Checkpoint 1*` | **nothing** |
 <!-- /generated:loadgame-filetable -->
 
+## The acceptance boot's arms: the engine reads the writer's file, and the object call does not return (2026-11-30)
+
+The seven markers the read path named (*The name behind the object load*) were armed on the overlaid disc --
+`sg1-accept.iso`, sha256 `168f0d0f…`, the rewritten `PlayerName`, map index 12 -- with the console route typed
+from inside the armed wait (`accC`, a 150 s window). Each of the seven found **one** copy in the 128 MB dump and
+one linear address before arming, so the set sat where it says it does.
+
+| marker | site | fired |
+|---|---|---:|
+| `open` (`[VL:LOADGAME]: Loading save game: %s`) | `0x134eb1` | **yes** |
+| `init` (`POST LOAD INITIALISATION`) | `0x134f74` | no |
+| `failed` | `0x135678` | no |
+| `pkgmissing` (`PackageNotFound`) | `0x72cec` | no |
+| `filemissing` (`FileNotFound`) | `0x72d39` | no |
+| `alloc` (allocate with package) | `0x7305d` | **yes** |
+| `alloc0` (allocate without package) | `0x730bd` | **yes** |
+
+- **The file the writer produced is in the guest.** The needle watch is the control: 0 copies of `ZZRULE17` in
+  the 128 MB dump before the route is typed (step 45), and **1 copy after both loads** (step 170, at
+  `0x05d1c7c8`). Nothing else on the disc carries that string -- it is the tag `make checkpoint-set` moved into
+  `System/Profiles/DefaultProfile/C_M02B_Secondsymbol.sgs` and `iso-overlay.sh` put on the image -- so the engine
+  read the rebuilt file. The copy has no FString field naming it and no linear address (it reads as a raw buffer,
+  which is what a disc-sector buffer looks like); naming the object that holds it is a different instrument.
+- **The load is not refused.** Neither refusal arm fired, so the shaped name did not end on `PackageNotFound` or
+  `FileNotFound` -- and `Core_UnObj`'s own allocator was entered, from both of its arms.
+- **The object call does not return.** The marker four instructions after `0x134f64` and the null branch it jumps
+  to are *both* silent, so in 150 s the call neither produced an object nor answered zero. The two small bodies
+  after the resolver -- the cast check at `0x77300` (85 bytes) and the wrapper's own tail -- cannot block, so what
+  the arms leave is `Core_UnObj`'s allocator `0x6c8a0` (1,505 bytes) or the package scan in front of it. The
+  discriminating set for the next boot is `0x736dd` (the wrapper's post-call) with `0x6c8a0`'s entry: the first
+  says the resolver returned, the second says which side of it the load is stuck on.
+- **The guest stays alive through the window and falls afterwards.** The frame 30 s after the submit repaints
+  6,942 px, and the samples at the end of the boot are 6 of 6 in the kernel (`0x80024a97`-`0x80024a98`), the same
+  fall the unarmed runs take. The second route (`checkpointload`, the exec function) still cannot be typed -- its
+  line draws 0 px -- because the console does not come back after the load.
+- **The control boot did not run.** `accB` armed the same set with the same schedule, but a stuck emulator it did
+  not own was holding the display: every shot read 0 pixels different, `arm.log` said `apprun=2`, and no arm
+  fired, which is what a boot beside another instance looks like rather than a frozen guest. The harness now
+  escalates to `kill -9` and refuses the run when an `AppRun` survives, so that state cannot be measured again.
+
 ## Not measured
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
   but the header the build compiled against, or a guest read of the class's property list, is what names it.
-* **The acceptance load itself**: the route is measured now (*The route reaches the loader, and the loader does
-  not return*): the loader is entered eight seconds after the submit and logs the composed name, and it never
-  returns -- no COMPLETE, no FAILED. Whether the guest's fall to the kernel is the load's or the thirteen armed
-  breakpoints' is not settled. The interior between `0x134eb1` and `0x13560e` is now read (*The loader's
-  interior*): its only gate to FAILED is the object load at `0x134f64`, and the success marker four instructions
-  later is `0x134f74`, so the boot that settles the control arms those two and `loader-open` rather than the whole
-  route. The read behind that call is now read too (*The load's read path*): `0x73660` exists for this call alone,
-  its two null returns are the only way to FAILED, and its read enters the resolver `0x72b70`, whose named arms
-  (`PackageResolveFailed`, `PackageNotFound`, `FileNotFound`) are the sites a boot should arm next.
-  What the engine does with a *loaded* file -- the writer's rule applied by the reader, and the residue
-  reconstructed on the way -- is still unobserved.
+* **The acceptance load itself**: the engine now reads the writer's file (*The acceptance boot's arms*): the
+  needle `checkpoint-set` wrote into `PlayerName` is in the guest after the load and absent before it. What is not
+  measured is the rest of the load -- the object call at `0x134f64` neither succeeded nor failed inside the 150 s
+  window, and the discriminating arms for the next boot are `0x736dd` (the wrapper's post-call) with `0x6c8a0`'s
+  entry. The file search behind the refusals is read (*What the object load asks the file table for*): it
+  enumerates `System\<name>*` and no checkpoint name can answer there, and `PackageNotFound` is silent when the
+  caller passes `LOAD_NoWarn`, so the arm a boot sees is the only evidence for that branch.
 
 **Answered since this list was written, and kept out of it.** The dispatch slot is named in *The slot the load
 dispatches through*: `+0x10` is the two-argument `ProcessEvent` and `Actor` overrides it with a gate. The 32
