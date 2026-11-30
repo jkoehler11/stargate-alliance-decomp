@@ -566,7 +566,7 @@ so the failure is not a missing name: a checkpoint appears to be loadable only i
 maps has to start from a `Continue` profile, not from a checkpoint of a different level.
 
 **Measured 2026-11-30: the console route reaches the loader, and the loader does not return.** The route's stages
-are literals in its own bodies (`tools/loadgame-refusals.py`, `inventory/loadgame_refusals.csv`: 68 literals, 14
+are literals in its own bodies (`tools/loadgame-refusals.py`, `inventory/loadgame_refusals.csv`: 68 literals, 15
 stage markers), so an exec breakpoint on each marker is a named stage rather than an address. `acc4` armed thirteen
 of them before typing `loadgame c_m02b_secondsymbol.sgs` (the rebuilt disc, md5 `a017b6a5…`, map index 12) and the
 trace is: `compose` `0x136a40` at +28.2 s, `file-composed` `0x136b71` at +28.3 s, `travel-url` `0x136d96` at
@@ -580,6 +580,20 @@ travel whose payload is the `?loadgame=` URL option, the loader is reached in th
 after the submit, and the console route therefore *does* carry an acceptance boot -- 6.4's failure is inside the
 loader, between the `Loading save game` log and its COMPLETE/FAILED return. Depth: `docs/systems/CHECKPOINTS.md`,
 *The route reaches the loader, and the loader does not return*.
+
+**Measured 2026-11-30, no boot: the interior is one gate and one success marker.** `tools/loadgame-loader.py`
+(`make loadgame-loader`, `inventory/loadgame_loader_blocks.csv`) walks the loader `0x00134d40` as **122 basic
+blocks in 745 instructions**: 62 calls (46 direct, 16 virtual), 15 pushed literals, one `ret 0x4` at `0x1356f5`
+and three outcomes that all converge on it. Its head is the viewport gate (`0x134d60`, `[esi+0x30]` and
+`[client+0x30]`), so `acc4`'s silence on the no-viewports literal excludes that refusal. **Exactly one call's
+return is branched on to an outcome**, and it is an object load: `0x134f64` enters `0x00073660`, a `LoadObject`
+wrapper whose string argument is the composed name; a null return jumps to FAILED (`0x135678`), a non-null one
+falls into `0x134f74`, `Loading save game: POST LOAD INITIALISATION`, four instructions later. The loader never
+calls `0x00134960`, the file-manager body a previous reading named as its read call -- the read is the object
+system's. So the open question is one call: whether `0x00073660` returns, and whether the guest is still executing
+when it does; the boot that answers it arms `loader-open` `0x134eb1`, the call site `0x134f64` and
+`load-initialised` `0x134f7a`, not thirteen markers. `tools/loadgame-refusals.py` carries that marker as a stage
+too, so its artifact is 15 stage rows of 68 literals.
 
 **Addresses, with no boot (2026-11-09).** The registration table (`inventory/native_targets.csv`, `docs/NATIVE_VM.md`
 *The registration table*) names both bodies: `GameInfo.SavePackage` is `0x00298bb0` and `GameInfo.LoadSaveGame` is

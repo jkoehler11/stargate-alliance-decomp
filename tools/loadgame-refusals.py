@@ -64,6 +64,7 @@ STAGES = {
     0x1372D6: "refuse-obsolete-load",
     0x137439: "refuse-networking-failed",
     0x134EB1: "loader-open",
+    0x134F7A: "load-initialised",
     0x13560E: "load-complete",
     0x13567D: "load-failed",
     0x1356BA: "refuse-no-viewports",

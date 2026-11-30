@@ -1913,7 +1913,7 @@ the composed name is not in RAM afterwards. The route answers it in its own code
 every one of those lines is pushed by one instruction in one of three bodies.
 `tools/loadgame-refusals.py` (`make loadgame-refusals`, `inventory/loadgame_refusals.csv`) reads all three out of
 the image and lists every `push imm32` whose target is a printable string -- **68 literals in 2,472 + 4,829 + 237
-bytes of body, 14 of them markers of a stage** -- with the call that consumes each, so a breakpoint on a marker is
+bytes of body, 15 of them markers of a stage** -- with the call that consumes each, so a breakpoint on a marker is
 a statement about a named stage rather than an address.
 
 **The route is a travel, not a load.** The console body is not a loader that opens a file: it composes the name,
@@ -1944,7 +1944,7 @@ The prefix rule is in the same block and it is why the console spelling matters:
 as `TRAVEL_%s.sgs` (`0x136cc6`) instead.
 
 <!-- generated:loadgame-refusals -->
-**14 of the 68 literals the three bodies push are stage markers; the rest are the same body's other work (the artifact carries every row).**
+**15 of the 68 literals the three bodies push are stage markers; the rest are the same body's other work (the artifact carries every row).**
 
 | stage | body | site | literal | consumed by |
 |---|---|---:|---|---|
@@ -1959,6 +1959,7 @@ as `TRAVEL_%s.sgs` (`0x136cc6`) instead.
 | `refuse-obsolete-load` | `composer` | `0x1372d6` | `Obsolete UT2k4 style load - no longer supported: Use loadgame=%s` | `0x574d0` |
 | `refuse-networking-failed` | `composer` | `0x137439` | `Networking Failed` | `[edx+0xbc]` |
 | `loader-open` | `loader` | `0x134eb1` | `[VL:LOADGAME]: Loading save game: %s` | `0x574d0` |
+| `load-initialised` | `loader` | `0x134f7a` | `[VL:LOADGAME]: Loading save game: POST LOAD INITIALISATION` | `0x574d0` |
 | `load-complete` | `loader` | `0x13560e` | `[VL:LOADGAME]: Loading save game: COMPLETE` | `0x574d0` |
 | `load-failed` | `loader` | `0x13567d` | `[VL:LOADGAME]: Loading save game: FAILED` | `0x574d0` |
 | `refuse-no-viewports` | `loader` | `0x1356ba` | `[VL:LOADGAME]: Loading save game: FAILED because no viewports!` | `0x574d0` |
@@ -2006,14 +2007,85 @@ branches at `0x13560e` / `0x13567d`, which bound *where* between them the loader
 loader is reached in the level that travel reaches, and the loader logs the composed name -- so 6.4's acceptance
 has a working route and a failing load, and the load, not the route, is the subject now.
 
-## Not measured
+## The loader's interior: one epilogue, three outcomes, one deciding call (2026-11-30)
 
+The trace above ends where the loader stops logging. Where the loader *stops* can be read from the image without
+a boot: the body is 745 instructions, and `tools/loadgame-loader.py` (`make loadgame-loader`,
+`inventory/loadgame_loader_blocks.csv`) walks it as 122 basic blocks, recording each block's terminator and
+target, every call, and every pushed literal -- the same reading `tools/loadgame-refusals.py` makes of the three
+bodies, at block resolution for the one body the load dies in.
+
+**All three outcomes share one epilogue.** The body has a single `ret 0x4` (`0x1356f5`); the no-viewports refusal
+(`0x1356b4`), the FAILED log (`0x135678`) and the COMPLETE path (`0x1355ee`) each jump or fall into the same
+`0x1356db`. So a boot that sees neither COMPLETE nor FAILED is *inside* the body, not past its return -- which is
+what the 140 s of silence in `acc4` says, and it is why the next instrument has to be an interior marker.
+
+**The head of the body is the viewport gate, not the file.** `0x134d60` reads `[esi+0x30]` (the client) and
+`[client+0x30]` (its viewport count), and either being null jumps straight to the no-viewports refusal at
+`0x1356b4`. `acc4` did not see that literal, so the client and its viewport list were both live when the loader
+was entered: a refusal the page carried as a candidate for the stall is excluded by the trace itself.
+
+**One call decides, and it is an object load.** Exactly one call in the body has its return value branched on to
+an outcome: `0x134f64`, four instructions after `Loading save game: %s` is logged. It enters `0x00073660`, a
+`LoadObject` wrapper -- the composed name is its string argument, a zero-length name returns null before anything
+is opened, and the name is resolved through the object system. A null return jumps to `0x135678`, the FAILED log;
+a non-null return falls into `0x134f74`, which logs `Loading save game: POST LOAD INITIALISATION` and begins the
+fixup sequence.
+
+That is the marker the next boot wants. COMPLETE (`0x13560e`) waits for the whole post-load initialisation --
+three loops over the viewports, the reference scan that logs `Invalid reference to actor: %d` (`0x135347`), an
+append to `[level+0x114c]`, a per-actor `[level vtable+0xb4]` call with the actor's location, and the per-viewport
+notifies. `0x134f74` fires the moment the load itself returns, so the pair `0x134f64` -> `0x134f74` bounds the read
+to the four instructions between them. A boot that arms `loader-open` (`0x134eb1`), the call site (`0x134f64`) and
+`load-initialised` (`0x134f74`) answers "did the object system come back, and with what" without arming thirteen
+markers at once.
+
+**The name is tested for `TRAVEL_` before it is composed** (`0x134d9e`, a `__wcsnicmp` of 7 characters). A name
+that carries the prefix takes the other arm of the composition (`0x134dbb`), which builds its prefix from the
+literals `Auto` and `defaultdevice`; a name that does not takes the level arm (`0x134e35`), which reads the level's
+name reference at `[level+0xf4c]` plus `0x4c`. The two arms join at `0x134e9c` (`%s%s`) and are logged once, by
+`Loading save game: %s`. So the `TRAVEL_%s.sgs` spelling the console body can produce (`0x136cc6`) has a reader:
+the same loader, with a device prefix instead of the level's own path.
+
+**The loader never calls the file manager.** `0x00134960` -- the 541-byte body that opens a file through the file
+manager's vtable at `0x13499b` and reads it in 0xffff-byte chunks -- is not in the loader's call list; the loader's
+only route to a file is the object load at `0x134f64`. The sentence that named `0x00134960` as the loader's read
+call was a guess about which body reads the file, and the block census replaces it: what the loader asks for is an
+object by name, and the read is the object system's.
+
+The loader's own stages, as the block census carries them (`--check` and `--check-doc` run in `make ci` without the
+dump):
+
+<!-- generated:loadgame-loader -->
+**The loader is 745 instructions in 122 basic blocks: 62 calls, 15 literals, one epilogue and three outcomes. One call's failure leads to the FAILED log.**
+
+| stage | block | site | what it means |
+|---:|---:|---:|---|
+| `name-prefix-test` | `0x134d77` | `0x134d9e` | compares the argument against `TRAVEL_` (7 characters) |
+| `travel-prefix` | `0x134dbb` | `0x134dbb` | builds the prefix from `Auto` + `defaultdevice`, not from the level |
+| `path-composed` | `0x134e96` | `0x134e9c` | joins the prefix and the argument with `%s%s` |
+| `loader-open` | `0x134e96` | `0x134eb1` | logs the composed name |
+| `load-initialised` | `0x134f74` | `0x134f7a` | the object load returned an object; post-load initialisation begins |
+| `invalid-reference` | `0x135340` | `0x135347` | an index in the loaded package names no object |
+| `load-complete` | `0x1355ee` | `0x13560e` | logs COMPLETE and returns 1 |
+| `load-failed` | `0x135678` | `0x13567d` | logs FAILED and returns 0 |
+| `refuse-no-viewports` | `0x1356b4` | `0x1356ba` | logs the no-viewports refusal and returns 0 |
+
+| the call that decides | block | site | call | on a null return |
+|---|---:|---:|---:|---|
+| `object-load` | `0x134f35` | `0x134f64` | `0x73660` | `je 0x135678` |
+<!-- /generated:loadgame-loader -->
+
+## Not measured
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
   but the header the build compiled against, or a guest read of the class's property list, is what names it.
 * **The acceptance load itself**: the route is measured now (*The route reaches the loader, and the loader does
   not return*): the loader is entered eight seconds after the submit and logs the composed name, and it never
   returns -- no COMPLETE, no FAILED. Whether the guest's fall to the kernel is the load's or the thirteen armed
-  breakpoints' is not settled, and the loader's interior between `0x134eb1` and `0x13560e` is the next reading.
+  breakpoints' is not settled. The interior between `0x134eb1` and `0x13560e` is now read (*The loader's
+  interior*): its only gate to FAILED is the object load at `0x134f64`, and the success marker four instructions
+  later is `0x134f74`, so the boot that settles the control arms those two and `loader-open` rather than the whole
+  route.
   What the engine does with a *loaded* file -- the writer's rule applied by the reader, and the residue
   reconstructed on the way -- is still unobserved.
 

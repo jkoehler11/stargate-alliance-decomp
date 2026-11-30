@@ -58,7 +58,7 @@ loader,0x134d40,2472,0x134dc5,,0x508cd4,wide,defaultdevice,0x1b260
 loader,0x134d40,2472,0x134e2b,,0x508cd4,wide,defaultdevice,0x1b260
 loader,0x134d40,2472,0x134e9c,,0x4d491c,wide,%s%s,0x36c90
 loader,0x134d40,2472,0x134eb1,loader-open,0x508f10,wide,[VL:LOADGAME]: Loading save game: %s,0x574d0
-loader,0x134d40,2472,0x134f7a,,0x508e98,wide,[VL:LOADGAME]: Loading save game: POST LOAD INITIALISATION,0x574d0
+loader,0x134d40,2472,0x134f7a,load-initialised,0x508e98,wide,[VL:LOADGAME]: Loading save game: POST LOAD INITIALISATION,0x574d0
 loader,0x134d40,2472,0x135005,,0x4c7948,wide,Engine,0xc8690
 loader,0x134d40,2472,0x135347,,0x508e38,wide,[VL:LOADSAVE]: Invalid reference to actor: %d,0x574d0
 loader,0x134d40,2472,0x135478,,0x4c7948,wide,Engine,0xcb2d0
