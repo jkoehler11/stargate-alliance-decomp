@@ -55,7 +55,7 @@ MODIFIERS = frozenset("""
 config globalconfig localized private protected public const transient native noexport
 editinlinenotify editinline editconst editconstarray editfixedsize instanced databinding
 input export travel deprecated duplicatetransient interp repnotify notforconsole editoronly
-automated cache noclear privatestate init serializetext nativereplication
+automated cache noclear privatestate init serializetext nativereplication edfindable editinlineuse noimport nativereplication duplicateTransient
 """.split())
 SCALAR_KIND = {
     "bool": "BoolProperty", "byte": "ByteProperty", "int": "IntProperty", "float": "FloatProperty",
@@ -118,9 +118,15 @@ def property_kind(type_name, fixed_array):
         return "StructProperty"
     if type_name.startswith("enum "):
         return "ByteProperty"
+    if type_name == "class":
+        return "ClassProperty"
+    if type_name.startswith("delegate "):
+        return "DelegateProperty"
     head = type_name.split(" ")[0].split("<")[0]
-    if fixed_array:
-        return "FixedArrayProperty"
+    # a fixed array is not a property class in this build: `byte Data[1024]` compiles to one
+    # `UByteProperty` whose array dimension is recorded beside it (`inventory/value_layouts.csv`: the
+    # element's rule repeated ArrayDim times), so the element's class is what the record carries and
+    # the dimension is the `fixed` column's job.
     return SCALAR_KIND.get(head, "ObjectProperty")
 
 
@@ -335,8 +341,10 @@ def read_tree(system_dir, packages=None):
     return rows, census
 
 
-def change_class(kind_ours, kind_stock, t_ours, t_stock):
+def change_class(kind_ours, kind_stock, t_ours, t_stock, fixed_ours=False, fixed_stock=False):
     """What kind of difference one row is: the property class, the named type, or only its spelling."""
+    if kind_ours == kind_stock and t_ours == t_stock and fixed_ours != fixed_stock:
+        return "fixed-array"
     if kind_ours != kind_stock:
         return "%s->%s" % (kind_ours, kind_stock)
     if "pointer<" in t_stock and "pointer<" not in t_ours:
@@ -357,12 +365,58 @@ def change_class(kind_ours, kind_stock, t_ours, t_stock):
     return "scalar-retype"
 
 
+COMPILED = os.path.join(ROOT, "inventory", "class_properties.csv")
+_COMPILED_CACHE = {}
+
+
+def load_compiled(path):
+    """(package, class, property) -> the property class the fork's own package records.
+
+    The stock trees ship text only, so their property class is derived from the type; the fork's packages
+    carry the compiled record, and where one exists it is the authority -- a native struct name
+    (`ActorRenderDataPtr`) is a `StructProperty` there and only a word in the text.
+    """
+    if not path or not os.path.exists(path):
+        return {}
+    if path in _COMPILED_CACHE:
+        return _COMPILED_CACHE[path]
+    out = {}
+    with open(path, newline="") as fh:
+        for r in csv.DictReader(fh):
+            kind = r["kind"]
+            if kind.startswith("U"):
+                kind = kind[1:]
+            out[(r["package"].lower(), r["class"].lower(), r["property"].lower())] = kind
+    _COMPILED_CACHE[path] = out
+    return out
+
+
 DIFF_FIELDS = ["package", "class", "scope", "owner", "property", "type_ours", "type_stock",
-               "fixed_ours", "fixed_stock", "kind_ours", "kind_stock", "change", "stock_package"]
+               "fixed_ours", "fixed_stock", "kind_ours", "kind_stock", "compiled_ours", "text_kind_note",
+               "change", "stock_package"]
 
 
-def build(dump, trees, primary, probes):
+def build(dump, trees, primary, probes, compiled_path=None):
     labels = [label for label, _ in trees]
+    compiled = load_compiled(compiled_path)
+
+    def text_kind_note(t, fixed, compiled_kind):
+        """Why a text-derived class and the package's own record can disagree, or ""."""
+        if not compiled_kind:
+            return ""
+        kind = property_kind(t, fixed)
+        if kind == compiled_kind:
+            return ""
+        if fixed:
+            return "array-dim"
+        head = t.split("<")[0].split(" ")[-1].split(".")[-1]
+        if compiled_kind == "ByteProperty" and "<" not in t and " " not in t:
+            # a bare identifier is an enum or an object type; only the package says which
+            return "enum-name"
+        if compiled_kind == "StructProperty":
+            return "native-struct"
+        return "unexplained"
+
     ours, ours_census = read_tree(dump)
     stock, stock_census = {}, {}
     for label, path in trees:
@@ -391,19 +445,26 @@ def build(dump, trees, primary, probes):
             if vtype is None or svtype is None:
                 counts["vars_ambiguous_text"] += 1
                 continue
-            k_ours, k_stock = property_kind(vtype, fixed), property_kind(svtype, sfixed)
+            k_ours = property_kind(vtype, fixed)
+            k_stock = property_kind(svtype, sfixed)
+            comp = compiled.get((package.lower(), mine["class"].lower(), vname.lower()), "")
+            note = text_kind_note(vtype, fixed, comp)
             counts["vars_compared"] += 1
-            if k_ours == k_stock and vtype == svtype:
+            if comp:
+                counts["vars_with_a_compiled_record"] += 1
+                counts["text_kind_" + (note or "agrees")] += 1
+            if k_ours == k_stock and vtype == svtype and fixed == sfixed:
                 counts["vars_same"] += 1
                 continue
             counts["vars_differ"] += 1
-            ch = change_class(k_ours, k_stock, vtype, svtype)
+            ch = change_class(k_ours, k_stock, vtype, svtype, fixed, sfixed)
             counts["change_" + ch] += 1
             rows.append({"package": package, "class": mine["class"], "scope": "var", "owner": "",
                          "property": vname, "type_ours": vtype, "type_stock": svtype,
                          "fixed_ours": "yes" if fixed else "no",
                          "fixed_stock": "yes" if sfixed else "no",
-                         "kind_ours": k_ours, "kind_stock": k_stock, "change": ch,
+                         "kind_ours": k_ours, "kind_stock": k_stock,
+                         "compiled_ours": comp, "text_kind_note": note, "change": ch,
                          "stock_package": base_label})
         for fkey, (owner, fname, ftype, fixed) in mine["structs"].items():
             if fkey not in base["structs"]:
@@ -411,19 +472,18 @@ def build(dump, trees, primary, probes):
             _so, _sf, sftype, sfixed = base["structs"][fkey]
             k_ours, k_stock = property_kind(ftype, fixed), property_kind(sftype, sfixed)
             counts["struct_fields_compared"] += 1
-            if k_ours == k_stock and ftype == sftype:
+            if k_ours == k_stock and ftype == sftype and fixed == sfixed:
                 counts["struct_fields_same"] += 1
                 continue
             counts["struct_fields_differ"] += 1
-            ch = change_class(k_ours, k_stock, ftype, sftype)
+            ch = change_class(k_ours, k_stock, ftype, sftype, fixed, sfixed)
             counts["change_" + ch] += 1
             rows.append({"package": package, "class": mine["class"], "scope": "struct", "owner": owner,
                          "property": fname, "type_ours": ftype, "type_stock": sftype,
                          "fixed_ours": "yes" if fixed else "no",
                          "fixed_stock": "yes" if sfixed else "no",
-                         "kind_ours": k_ours, "kind_stock": k_stock, "change": ch,
-                         "stock_package": base_label})
-        counts["classes_with_a_type_difference"] += 0
+                         "kind_ours": k_ours, "kind_stock": k_stock, "compiled_ours": "",
+                         "text_kind_note": "", "change": ch, "stock_package": base_label})
     seen = set()
     for r in rows:
         seen.add((r["package"], r["class"].lower()))
@@ -488,6 +548,12 @@ def summarize(rows, counts, ours_census, stock_census, labels, primary, shared, 
     add("vars_same", counts["vars_same"], "same canonical type and property class")
     add("vars_differ", counts["vars_differ"], "one row each in stock_type_diff.csv")
     add("vars_ambiguous_text", counts["vars_ambiguous_text"], "declared twice with two types; not joined")
+    add("vars_with_a_compiled_record", counts["vars_with_a_compiled_record"],
+        "the fork's own package record for the property")
+    for key in ("agrees", "array-dim", "enum-name", "native-struct", "unexplained"):
+        add("text_kind_%s" % key, counts["text_kind_" + key],
+            "text-derived class against the compiled record" if key == "agrees" else
+            "text class differs, explained" if key != "unexplained" else "text class differs, not explained")
     add("struct_fields_compared", counts["struct_fields_compared"], "a struct member both sides declare")
     add("struct_fields_same", counts["struct_fields_same"], "")
     add("struct_fields_differ", counts["struct_fields_differ"], "")
@@ -528,7 +594,8 @@ def check(out_dir):
             problems.append("line %d: struct row without an owner" % n)
         if r["scope"] == "var" and r["owner"]:
             problems.append("line %d: var row with an owner" % n)
-        if r["kind_ours"] == r["kind_stock"] and r["type_ours"] == r["type_stock"]:
+        if (r["kind_ours"] == r["kind_stock"] and r["type_ours"] == r["type_stock"]
+                and r["fixed_ours"] == r["fixed_stock"]):
             problems.append("line %d: row whose two sides agree" % n)
         for side in ("ours", "stock"):
             if r["fixed_" + side] not in ("yes", "no"):
@@ -538,7 +605,8 @@ def check(out_dir):
             if r["kind_" + side] != want:
                 problems.append("line %d: kind_%s %r, but %r + fixed=%s is %s"
                                 % (n, side, r["kind_" + side], r["type_" + side], r["fixed_" + side], want))
-        expected = change_class(r["kind_ours"], r["kind_stock"], r["type_ours"], r["type_stock"])
+        expected = change_class(r["kind_ours"], r["kind_stock"], r["type_ours"], r["type_stock"],
+                                r["fixed_ours"] == "yes", r["fixed_stock"] == "yes")
         if r["change"] != expected:
             problems.append("line %d: change %r, computed %r" % (n, r["change"], expected))
         for field in ("type_ours", "type_stock", "kind_ours", "kind_stock"):
@@ -555,6 +623,23 @@ def check(out_dir):
         problems.append("summary vars_differ %s, rows %d" % (summary.get("vars_differ"), nvar))
     if summary.get("struct_fields_differ") not in (None, str(nstruct)):
         problems.append("summary struct_fields_differ %s, rows %d" % (summary.get("struct_fields_differ"), nstruct))
+    compiled = load_compiled(COMPILED)
+    if compiled:
+        for n, r in enumerate(rows, 2):
+            if r["scope"] != "var":
+                if r.get("compiled_ours"):
+                    problems.append("line %d: a struct row with a compiled record" % n)
+                continue
+            got = compiled.get((r["package"].lower(), r["class"].lower(), r["property"].lower()), "")
+            if got != r.get("compiled_ours", ""):
+                problems.append("line %d: compiled_ours %r, the package says %r"
+                                % (n, r.get("compiled_ours"), got))
+            if got and got != r["kind_ours"] and not r.get("text_kind_note"):
+                problems.append("line %d: text class %r, package %r, no note" % (n, r["kind_ours"], got))
+            if got and got == r["kind_ours"] and r.get("text_kind_note"):
+                problems.append("line %d: classes agree but a note is set" % n)
+    else:
+        problems.append("the compiled property table is missing: %s" % COMPILED)
     with open(os.path.join(out_dir, "stock_type_probes.csv"), newline="") as fh:
         probes = list(csv.DictReader(fh))
     if not probes:
@@ -589,6 +674,9 @@ def main(argv=None):
     ap.add_argument("-o", "--out", default="inventory")
     ap.add_argument("--probe", action="append", default=[], metavar="Class.Property",
                     help="a property to report on every tree (repeatable)")
+    ap.add_argument("--compiled", default=COMPILED, metavar="CSV",
+                    help="the fork's compiled property table (default inventory/class_properties.csv); "
+                         "where a property is in it, its property class is used for the fork's side")
     ap.add_argument("--check", action="store_true", help="validate the committed artifacts, no trees")
     args = ap.parse_args(argv)
     if args.check:
@@ -602,15 +690,17 @@ def main(argv=None):
     if not args.dump or not trees:
         ap.error("--dump and at least one --stock are required (or --check)")
     probes = args.probe or ["BeamEmitter.BeamEndPoints.ActorTag", "ParticleEmitter.Opacity"]
-    rows, summary, probe_rows = build(os.path.expanduser(args.dump), trees, args.primary, probes)
+    rows, summary, probe_rows = build(os.path.expanduser(args.dump), trees, args.primary, probes,
+                                      os.path.expanduser(args.compiled))
     os.makedirs(args.out, exist_ok=True)
     write_csv(os.path.join(args.out, "stock_type_diff.csv"), DIFF_FIELDS, rows)
     write_csv(os.path.join(args.out, "stock_type_summary.csv"), ["metric", "value", "detail"], summary)
     write_csv(os.path.join(args.out, "stock_type_probes.csv"),
               ["probe", "side", "package", "type", "fixed", "kind"], probe_rows)
     vd = sum(1 for r in rows if r["scope"] == "var")
+    ncls = len({(r["package"], r["class"]) for r in rows})
     print("wrote %s/stock_type_diff.csv: %d rows (%d var, %d struct) over %d classes"
-          % (args.out, len(rows), vd, len(rows) - vd, sum(1 for r in rows)))
+          % (args.out, len(rows), vd, len(rows) - vd, ncls))
     return 0
 
 

@@ -200,7 +200,8 @@ of 514 struct members differs. 37 of those classes have no class in the 3374 pri
 | `IntProperty->PointerProperty` | 7 | stock `var pointer X;` against the fork's `var const int X;` |
 | `ObjectProperty->PointerProperty` | 3 | the fork names the object type, stock a typed pointer |
 | `object-class` | 5 | a different class for the same property (`material` against `texture`) |
-| `FixedArrayProperty->ObjectProperty` | 3 | `sound ImpactSound[MAX_IMPACT_SOUNDS]` against a scalar `sound` |
+| `fixed-array` | 2 | `sound ImpactSound[MAX_IMPACT_SOUNDS]` against a scalar `sound` |
+| `ByteProperty->ObjectProperty` | 1 | `byte Data[1024]` against a `SoundData` |
 | `NameProperty->ByteProperty` | 1 | `WeaponAttachment.FiringMode`: `name` against `byte` |
 | `StructProperty->FloatProperty` | 1 | `AnimNotify_Sound.Volume`: `Range` against `float` |
 
@@ -216,7 +217,7 @@ compiled property classes have to disagree. Twelve rows are real type changes at
 | `WeaponAttachment` | `FiringMode` | `name` | `byte` | property class |
 | `AnimNotify_Sound` | `Volume` | `Range` | `float` | property class |
 | `Projectile` | `ImpactSound`, `SpawnSound` | `sound[..]` | `sound` | fixed array |
-| `Sound` | `Data` | `byte[..]` | `SoundData` | fixed array |
+| `Sound` | `Data` | `byte[1024]` | `SoundData` | property class |
 | `LiftCenter` | `RecommendedTrigger` | `actor` | `trigger` | class |
 | `ParticleEmitter` | `Texture` | `material` | `texture` | class |
 | `Vehicle` | `VehicleIcon` | `material` | `SVehicleIcon` | class |
@@ -233,6 +234,20 @@ error was `GravCranePowerEmitter.uc(12): Can't convert 'StrProperty' to 'NamePro
 runtime's error, `Unrecognized member 'Opacity' in class 'ParticleEmitter'`, reads `Opacity` as a `float` in the
 fork and in both UT2004 trees and **absent** from 126 -- a member the older lineage does not carry, which is what
 "the 126 runtime is older than the fork's base for that member" means when it is measured instead of asserted.
+
+**The compiled property table is the control on the text read, and it agrees.** `inventory/class_properties.csv`
+is the fork's own record of every property's class, so each text-derived class can be checked against the package:
+of the **4,067** shared properties, **3,966 agree**, and the 101 that do not are all explained by what text cannot
+say -- **64** a bare enum name that only the package resolves to a `ByteProperty`, **29** a native struct name the
+fork spells as an object type (`ActorRenderDataPtr`, compiled `StructProperty`), **8** a fixed array whose class is
+its element's (below). **0 are unexplained**, and `--check` fails on one that is. Three of the 34 rows carry that
+`native-struct` note; the rest are text and compiled class agreeing.
+
+A fixed array is worth spelling out because it is a text-level fact in this build: `byte Data[1024]` compiles to a
+single `UByteProperty` whose dimension is recorded beside the class (`inventory/value_layouts.csv` serialises "the
+Inner's rule ArrayDim times"), so `fixed-array` is a row this diff can see and the property record cannot. The
+`array<...>` form is an `ArrayProperty` on both sides of the record and the text, and neither form was counted as a
+type change before this measurement.
 
 **Two properties the text cannot decide, and how they are handled.** Where one class's text declares one name twice
 with two different types (an `#ifdef` pair the build guard does not remove), the text cannot say which is compiled;

@@ -7,15 +7,22 @@ vars_compared,4067,a property name both sides declare
 vars_same,4034,same canonical type and property class
 vars_differ,33,one row each in stock_type_diff.csv
 vars_ambiguous_text,0,declared twice with two types; not joined
+vars_with_a_compiled_record,4067,the fork's own package record for the property
+text_kind_agrees,3966,text-derived class against the compiled record
+text_kind_array-dim,8,"text class differs, explained"
+text_kind_enum-name,64,"text class differs, explained"
+text_kind_native-struct,29,"text class differs, explained"
+text_kind_unexplained,0,"text class differs, not explained"
 struct_fields_compared,514,a struct member both sides declare
 struct_fields_same,513,
 struct_fields_differ,1,
 classes_with_a_type_difference,25,
-change_FixedArrayProperty->ObjectProperty,3,rows by change class
+change_ByteProperty->ObjectProperty,1,rows by change class
 change_IntProperty->PointerProperty,7,rows by change class
 change_NameProperty->ByteProperty,1,rows by change class
 change_ObjectProperty->PointerProperty,3,rows by change class
 change_StructProperty->FloatProperty,1,rows by change class
+change_fixed-array,2,rows by change class
 change_object-class,5,rows by change class
 change_pointer-target,14,rows by change class
 census_3374_class_without_text,7706,
