@@ -7466,21 +7466,38 @@ cannot be read from the committed artifacts, and neither class record distinguis
 which needs the dump: three placements over two maps. Until then any by-name sum over the map or reach census is
 one class and three instances high.
 
-## U50. The defaults stream writer refuses 451 blocks by element grammar, and 11 encode but differ
+## U50. The defaults stream writer refuses 26 blocks: a delegate's value, and one member the census lacks
 
-**Measured (2026-11-30).** `tools/uscript-defaults.py` re-encodes **1,986 of 1,986** located defaults blocks from
-their own parse (15,853 tags, 0 differing) and compiles **1,519** from the merged tree's rendered
-`defaultproperties`, so the tag encoder is measured and the text-to-bytes path is closed for those. The residue is
-named per shape and is not one rule: `array-element-ParticleEmitter` 189, `array-element-RosterEntry` 71,
-`type-Struct` 68, `ref-shape` 25, `kind-UDelegateProperty` 18, `struct-Range` 14, `array-element-VoiceSet` 9,
-`array-element-DriverWeaponStruct` 8, `array-element-SGInteraction` 6, `line-shape` 5, `array-element-Material` 5,
-`array-element-FaceInformation` 4, `struct-InterpCurve` 4, and **11 `text-differ`** rows the encoder produces but
-gets wrong.
+**Measured (2026-11-30).** `tools/uscript-defaults.py` compiles **1,953 of 1,986** located blocks from the merged
+tree's rendered `defaultproperties` and re-encodes **1,986 of 1,986** from their own parse (15,853 tags, 0
+differing). The 451 blocks this entry opened with were **four grammars, not one**, and three of them are now
+written — 635 of the 661 refusing properties:
 
-**What would settle it.** The array-of-struct element stream is the largest family, and the pinned UELib checkout
-(`tools/uelib`, `src/Core/Classes/UDefaultProperty.cs`) has the reader for it: an element of a struct array carries
-its own field run rather than a tagged block, which is the rule `defaults-emit.py` still guesses at (its first
-guess parses 66 of 555 instances). Measure the inferred rule against the shipped streams of the 189
-`ParticleEmitter` rows and the 71 `RosterEntry` rows before writing it. The 11 `text-differ` rows are a separate
-question -- the block the tree carries is not the block the class ships, one of the withheld-class shapes in
-`docs/CLASS_DEFAULTS.md` -- and not an encoder defect.
+* an array whose element names a **class** (`array<export editinline ParticleEmitter>`, `array<VoiceSet>`,
+  `array<Material>`) is an array of **object references**: one compact index per element, resolved through the
+  export whose outer is the compiling class (300 properties);
+* an array whose element names a **struct** is `[count][one tagged block per element]`, each element ending at its
+  own `None` — the rule `tools/map-to-t3d.py`'s `decode_struct_elements` already measures on level payloads (23);
+* a struct's value is a **tagged block** whose field tag types come from the *declared* member types in
+  `inventory/struct_members.csv`, and a fixed-size array of a struct is that tag per element with the index in its
+  info byte (146 + 106);
+* `None` is a reference like any other and its index is 0 (21).
+
+Separately, the **FString length prefix is a compact index** (the name-index codec without the sign bit, counting
+the text plus its NUL), not the `0x8000`-flagged two-byte form a UE1 reader expects: all **22** prefixes in the
+located blocks that reach the second form read as `size - 2`. Correcting the reader and the writer took the
+differing blocks from 13 to **2**.
+
+**What is left is not an element grammar.** 26 blocks: **20** a `UDelegateProperty` whose value is an object index
+and a function index and whose *text* is the renderer's byte echo (`"<0x02><0x0f>"`), **5** classes whose delegate
+bytes contain a `"` or a newline and break the rendered line, **1** member (`Scale.SheerAxis`) the declaration
+census does not carry. 2 blocks encode but differ: a `Vector` whose printed text does not round-trip to its float32
+(`GamePlay.LavaVolume.ViewFog`) and one duplicate name index (`StargateVehicles.GoauldKillerDroid`).
+
+**What would settle it.** The delegate's two indices are the `__OnXControllerEvent__Delegate` function's object and
+its name entry, so a compiler resolves a *name*: the renderer must print the function name
+(`__OnXControllerEvent__Delegate=OnXControllerEvent`) and the encoder must resolve it, which is one rule read from
+`UDelegateProperty` in the pinned `tools/uelib` checkout (`src/Core/Classes/UDefaultProperty.cs`). For the float,
+`format_float` prints fewer digits than a float32 round-trip needs; a shortest-round-trip format is the fix and the
+re-encode of that block is the test. For `Scale.SheerAxis`, `tools/struct-members.py` either dropped a declared
+member or the value is typed by the grammar rather than declared.

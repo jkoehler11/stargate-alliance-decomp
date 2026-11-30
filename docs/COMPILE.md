@@ -180,11 +180,10 @@ Two measurements, in the order of what they prove about the encoder:
   bit, array bit, struct name index, the size forms and the `None` terminator) on every block the locator
   publishes, not on examples.
 * **text** — each class's `defaultproperties` block in the merged tree is typed against the class's own declared
-  properties, encoded and compared with the shipped stream: **1,519 of 1,986 exact**, **11 differ**, **451
-  refused**. The refusals are named by shape, not counted: `array-element-ParticleEmitter` 189,
-  `array-element-RosterEntry` 71, `type-Struct` 68, `ref-shape` 25, `kind-UDelegateProperty` 18, `struct-Range`
-  14, `array-element-VoiceSet` 9, `array-element-DriverWeaponStruct` 8, `array-element-SGInteraction` 6,
-  `line-shape` 5, `array-element-Material` 5, `array-element-FaceInformation` 4, `struct-InterpCurve` 4.
+  properties, encoded and compared with the shipped stream: **1,953 of 1,986 exact**, **2 differ**, **26 refused**.
+  The refusals are named by shape, not counted: **20 delegate properties** (`UDelegateProperty`), **5** classes whose
+  rendered line a delegate's *raw bytes* break (a `"` or a newline inside the byte echo the renderer writes), and
+  **1** struct member the declaration census does not carry (`Scale.SheerAxis`).
 
 <!-- generated:defaults-write -->
 
@@ -200,23 +199,64 @@ Two measurements, in the order of what they prove about the encoder:
 
 <!-- /generated -->
 
+**The 451 refusals this page used to name were four grammars, not one, and three of them are now written.**
+`tools/uscript-defaults.py` refused by *element* shape until this pass; 661 properties carried the refusal, and the
+three shapes below are 635 of them.
+
+* **An array whose element names a class is an array of object references** — 300 properties. `array<export
+  editinline ParticleEmitter>` (190), `array<export editinline RosterEntry>` (71), `array<VoiceSet>` (9),
+  `array<Material>`, `array<SGInteraction>`, `array<SVehicleWheel>`, `array<Sound>`, `array<GameMenu>` and the rest:
+  each element is **one compact index** into the export/import tables, exactly the index a scalar `Object` property
+  writes, and nothing per element is tagged. The element text (`SpriteEmitter'SpriteEmitter0'`) resolves against
+  the class's own exports — through the export whose **outer is this class**, which is what makes a package with
+  several subobjects of one name (`Sharpeffects` has 34) resolve to the right one.
+* **An array whose element names a struct is `[count][one tagged block per element]`** — 23 properties. Each
+  element is a property block of its own fields terminated by `None`, so an element ends at *its own* terminator,
+  not at the array's end. That is not a second rule: `tools/map-to-t3d.py`'s `decode_struct_elements` measures it
+  over the level payloads, and the defaults blocks obey it too (`FaceInformation`, `DriverWeaponStruct`,
+  `PassengerWeaponStruct`, `SoundDataStruct`, and `InterpCurve.Points`, an array inside a struct).
+* **A struct's value is a tagged block of its fields, and the field's *declared* type picks the tag** — 146
+  properties at the top level, plus every struct inside the two shapes above. `Range` compiles as `Min`/`Max` float
+  tags and a `None`; `Region` as four int tags; `Plane` — which is not one of the three packed structs in this build
+  — as four float tags; `InterpCurve` as one `Points` array tag holding four `(InVal,OutVal)` blocks. The
+  declarations come from `inventory/struct_members.csv` (`tools/struct-members.py`), the same artifact
+  `uscript-emit.py` reads for struct member types, so a field whose tag type the census cannot name is a refusal
+  (`struct-member`) rather than a guess. A **fixed-size** array of a struct (`var Color TeamColors[4]`, `var Vector
+  Offsets[2]`, `var Region Bevel[4]`) is the same tag per element with the index in its info byte — 106 properties.
+* **`None` is a reference like any other, and its index is 0** — 21 properties (`Images(2)=None`,
+  `AttachmentClass=None`). The text's `None` is the name-table entry 0, which is what the shipped streams write.
+
+**The FString length prefix is a compact index, and eleven blocks stopped differing because of it (measured
+2026-11-30).** `prop-stream.read_fstring` chose between a one- and a two-byte prefix on **bit 7**, which is the
+`0x8000`-flagged form a UE1 reader expects; this build never writes that form. The prefix is the **compact index**
+(the name-index codec, no sign bit) and its value is the text length plus one — one byte below 64 characters, two
+above (`41 01` for 64), four for a longer one — and the text follows it with its terminating NUL. All **22** prefixes
+in the located blocks that reach the second form read as a compact index equal to `size - 2`, and every `Str` tag's
+`size - text bytes` is 2 (`--rules` prints the histogram). The old reading decoded every text of 63..127 characters
+with a **stray first character** — which is why a handful of blocks wrote one byte too many — so the reader and the
+writer were both corrected. The 2 that still differ are not this: one is a `Vector` whose printed text does not
+round-trip to its float32 (`LavaVolume.ViewFog`), the other a duplicate name index (`GoauldKillerDroid`).
+
 **The splice is a length-checked replacement, not an append.** `tools/uscript-package.py --defaults-dir` reads the
 writer's `manifest.csv` (package, class, start, length, stream), re-reads the shipped block at that start, and
 **refuses** a stream whose manifested length is not the block's own before it replaces anything — so a stream that
 does not describe this payload stops the package rather than shifting the rest of it. The class payload is then
 re-laid with every other payload exactly as stage 6 lays it.
 
-**What the split means for a compile loop.** For the 1,519 classes whose block the writer compiles, an edited
-default now produces a stream, and the stream is what the package carries; for the other 467 the shipped block is
-carried and an edit to it would be invisible. The refusals are the array-of-struct element grammars
-(`ParticleEmitter`, `RosterEntry`, `VoiceSet`, `Material`, `FaceInformation`, `DriverWeaponStruct`,
-`SGInteraction`) and the delegate property, which is the next instrument this thread opens — `--rules` prints the
-tag histogram the encoder follows, so a new element grammar is measured against it rather than guessed.
+**What the split means for a compile loop.** For the 1,953 classes whose block the writer compiles, an edited
+default now produces a stream, and the stream is what the package carries; for the other 33 the shipped block is
+carried and an edit to it would be invisible. Those 33 are named, not counted: a **delegate property** (26 blocks)
+whose text is the renderer's echo of two compact indices rather than a function name — a compiler would resolve
+the name and this tool refuses to invent it — and the residue the rule does not reach (`Scale.SheerAxis`, which
+`inventory/struct_members.csv` does not declare; and five classes whose delegate bytes break the rendered line,
+which is a renderer escaping gap rather than an encoder one). `--rules` prints the tag histogram the encoder
+follows, so the next grammar is measured against it rather than guessed.
 
 **What this does not prove.** The streams are the shipped bytes on the shipped tree, so nothing here is a
 behavioural change, and no package carrying an edited stream has been booted — that disc is the other stream's
-instrument (rebuild the hybrid tree with `--defaults-dir`, then `checkpoint-load.sh`). The 11 that encode but
-differ are unexplained by any rule in the tool and are the honest residue.
+instrument (rebuild the hybrid tree with `--defaults-dir`, then `checkpoint-load.sh`). The 2 that encode but
+differ are named above and are the honest residue: a float whose printed text is not its float32, and one
+duplicate name index.
 
 ## What still has to be true before 3.6 can start
 
@@ -225,10 +265,11 @@ differ are unexplained by any rule in the tool and are the honest residue.
    written from that output is the shipped file, the class's `ScriptText` payload is written from the same tree,
    and the defaults a class carries are accounted for on 2,312 of 2,319 classes, and the *binary* half of a
    compiler's defaults job is written too: `tools/uscript-defaults.py` compiles a class's `defaultproperties` into
-   its property stream and reproduces the shipped stream on **1,519 of 1,986** located blocks (**1,986 of 1,986**
-   re-encode from their own parse). The 451 it refuses are the array-of-struct element grammars and the delegate
-   property, so an edited default in one of those classes still carries the shipped bytes — that grammar is the
-   next instrument, not a missing tool.
+   its property stream and reproduces the shipped stream on **1,953 of 1,986** located blocks (**1,986 of 1,986**
+   re-encode from their own parse). The 33 it refuses are 26 delegate properties, whose value is two compact
+   indices and whose text is the renderer's byte echo, and 7 rows the rule does not reach; an edited default in
+   one of those classes still carries the shipped bytes — the delegate's *name* is the next instrument, not a
+   missing tool.
 2. **A block for the seven contradicted classes** — `Engine.Armor` (`single-property`), `Engine.ArmorPickup`,
    `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
    `StargateMenus.MultiplayerMapFileList` (type contradictions) and `StargateVehicles.VehicleRemoteTurret` (a value
@@ -250,3 +291,8 @@ differ are unexplained by any rule in the tool and are the honest residue.
   short — no byte test on the block alone can tell, because the shipped text is not an oracle for defaults.
 * Whether a package this project wrote is accepted by a loader at package scale: the boot history on
   `docs/L1_READINESS.md` is per-body, and the whole-package disc is the next experiment there.
+* What a **delegate** default's two indices mean as a name. The bytes are an object index and a function index and
+  the writer reproduces them from the renderer's byte echo, so an *edited* delegate (a different function name)
+  would not compile — that needs the function's name resolved from the script, which is the next instrument.
+* Whether `Scale.SheerAxis` is a declared member the census dropped or a value the grammar types itself: it is the
+  one `struct-member` refusal left, and `tools/struct-members.py` is where it would appear.

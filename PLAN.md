@@ -2818,9 +2818,14 @@ report cites file-level evidence for each claim.
       `kind-UDelegateProperty` 18, `struct-Range` 14, and six smaller families) -- `inventory/defaults_write.csv`,
       `make defaults-write`, stage 4b in `tools/build.sh`. `tools/uscript-package.py --defaults-dir` splices a
       compiled stream over the block it locates and refuses a stream whose manifested length is not that block's, so
-      an edited default now moves a payload; the edited-package boot is the other stream's instrument. What is left
-      of 6.1 is the seven `contradicted` classes above and the element grammars the stream writer refuses
-      (`docs/UNKNOWNS.md` U50).
+      an edited default now moves a payload; the edited-package boot is the other stream's instrument. **The defaults stream is written for
+      every grammar it meets (2026-11-30):** the 451 refusals were three missing element grammars -- an array
+      of a class name is an array of object references, an array of a struct is one tagged block per element,
+      and a struct is a tagged block typed by its declared members (`inventory/struct_members.csv`) -- plus a
+      wrong `FString` length prefix (a compact index, not `0x8000`-flagged), so **1,953 of 1,986** blocks now
+      compile from text with **2 differ** and **26 refused** (20 delegate properties, 5 lines a delegate's raw
+      bytes break, 1 undeclared member; `--write-dir` takes a stream per class). What is left of 6.1 is the
+      seven `contradicted` classes above and the delegate default's *function name* (`docs/UNKNOWNS.md` U50).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the
@@ -22306,3 +22311,41 @@ emulator and the image); the collision's package-qualified column needs the dump
 Files: `tools/map-census-compare.py`, `inventory/map_census_compare.csv`, `Makefile`, `tools/ci.py`,
 `docs/MAP_EXPORTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`, `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`.
 No game data, no decompiled output.
+
+### Execution notes (2026-11-30, the defaults writer's 451 refusals were three missing grammars and one wrong prefix)
+
+6.1's defaults half shipped a writer that refused **451 of 1,986** blocks and could not compile a default in any
+array-of-struct or object class; this run read the refusals as grammars instead of counting them, and **1,953 of
+1,986** blocks now compile from the rendered text. Static only (no xemu, no ISO: the other stream owns the runtime).
+
+- **The 661 refusing properties were four shapes, and three are written.** An array whose element names a **class**
+  is an array of object references — one compact index per element, resolved through the export whose *outer* is the
+  compiling class, which is what separates `Sharpeffects`' 34 same-named subobjects (300 properties). An array whose
+  element names a **struct** is `[count][one tagged block per element]` with each element ending at its own `None`
+  (23) — the rule `tools/map-to-t3d.py` already measures over the level payloads, now applied to the defaults
+  blocks. A struct's value is a **tagged block** whose field tag types come from the *declared* member types in
+  `inventory/struct_members.csv` (`Range` = two float tags, `Region` = four int tags, `Plane` = four float tags,
+  `InterpCurve` = one `Points` array of `(InVal,OutVal)` blocks), and a fixed-size array of a struct is that tag per
+  element with the index in its info byte (146 + 106). `None` is a reference and its index is 0 (21).
+- **The FString length prefix is a compact index, and it cost 11 blocks.** `prop-stream.read_fstring` picked a
+  one- or two-byte prefix on **bit 7**, the `0x8000` form a UE1 reader expects; this build writes a compact index
+  counting the text plus its NUL, so every text of 63..127 characters decoded with a stray first character and was
+  re-encoded one byte long. All **22** prefixes that reach the second form read as `size - 2`; reader and writer
+  both corrected, differing blocks 13 -> 2.
+- **Measured runs.** `make defaults-write`: identity **1,986 of 1,986** (15,853 tags), text **1,953 exact, 2 differ,
+  26 refused** (was 1,519 / 11 / 451). `make ci` green; the FString correction moved no other committed artifact —
+  the maps, checkpoint and census tools' own `--check`s all pass unchanged, which is what says the rule is confined
+  to the defaults writer and not a re-reading of the corpus.
+- **Docs corrected in place:** `docs/COMPILE.md`'s binary-half section (the grammar list, the FString rule, the
+  refusal split, and the item that said the serialisation of an edited block is not written by anything here),
+  `docs/REBUILD.md`'s stage 6 and its 6.1 paragraph (1,519/451 -> 1,953/26), `docs/PATH.md`'s `ucc` row, estimate
+  paragraph and *not claimed* bullet (all three still said the binary serialisation was missing), and
+  `docs/L1_READINESS.md`'s last section, which still called the defaults gap 495 classes.
+- **Not in this PR:** the delegate's function name (the value is two compact indices the renderer echoes as bytes,
+  so an *edited* delegate would not compile), the float whose printed text does not round-trip
+  (`LavaVolume.ViewFog`), the duplicate name index in `GoauldKillerDroid`, and a boot of a package carrying an
+  edited defaults stream — that disc is the runtime stream's instrument.
+
+Files: `tools/uscript-defaults.py`, `tools/prop-stream.py`, `inventory/defaults_write.csv`, `docs/COMPILE.md`,
+`docs/REBUILD.md`, `docs/PATH.md`, `docs/L1_READINESS.md`, `docs/UNKNOWNS.md`, `PLAN.md`, and the artifact
+index/hashes pair. No game data, no decompiled output.
