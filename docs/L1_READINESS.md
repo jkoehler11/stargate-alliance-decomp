@@ -1004,7 +1004,7 @@ payloads and the other 97 class texts in the package are the shipped bytes.
 **What it does not prove.** Nothing here boots: the edited package is the same disc experiment named above, now
 carrying an edited *text* as well as an edited body. It says nothing about a text edit that adds or removes a
 declaration — the pair rule refuses a candidate list whose shape changes rather than guessing — and nothing about
-`defaultproperties`, which is not in `ScriptText` at all -- that is `tools/uscript-defaults.py`'s measurement, and it now compiles **1,953 of 1,986** located blocks (the section below, `docs/COMPILE.md`).
+`defaultproperties`, which is not in `ScriptText` at all -- that is `tools/uscript-defaults.py`'s measurement, and it now compiles **1,980 of 1,981** located blocks (the section below, `docs/COMPILE.md`).
 
 ## The defaults half stops being a class-wide gap (measured 2026-11-30)
 
@@ -1031,3 +1031,25 @@ refuses it. It changes what a *compile loop* can hand the runtime: an edited def
 produces the bytes the package carries, so the disc experiment below can carry one. The residue is the delegate
 default (its value is two compact indices and its text is the renderer's byte echo, not a function name), one float
 whose printed text does not round-trip, and one duplicate name index — `docs/COMPILE.md` names all three.
+
+## The defaults half closes: a delegate compiles from its handler, and nothing is refused (measured 2026-11-30)
+
+The residue the section above named is settled, and the count moved from 1,953 to **1,980 of 1,981** with **0
+refused** and **1 differ** (`inventory/defaults_write.csv`):
+
+| what was refused | blocks | rule now |
+|---|---:|---|
+| a delegate property's value | 25 | the handler's **name**: `write_index(class export) + write_index(handler)`, from the label the renderer writes |
+| a struct member declared with an inline enum | 1 | `var() config enum ESheerAxis { .. } SheerAxis;` — the census reads the member (`struct_members.csv` 813 -> 815) |
+| a rendered line with a preprocessor tail | 1 | `Engine.TexModifier`'s `ETexCoordSource` folds to this build's branches before the enum table reads it |
+| a float whose six-decimal text is another float32 | 1 | the shortest text that packs back to the same four bytes (`GamePlay.LavaVolume.ViewFog`) |
+
+The one block that still differs is `StargateVehicles.GoauldKillerDroid`, whose property name occurs twice in the
+name table — the text names it once and the shipped tag used the second entry, which text cannot say.
+
+**The seven classes this page could not account for carry no block at all.** `tools/defaults-no-block.py`
+(`inventory/defaults_no_block.csv`) scans every offset of each payload for a parse that names only declared
+properties, reaches a terminator and ends on the payload's last byte: **none of the seven has one**, while the same
+scan recovers the block of **40 of 40** control classes at its located start. So readiness is **2,319 of 2,319** —
+the payloads carry no defaults stream and a rebuild writes nothing there, which is a `no-block` state beside the
+246 `empty` ones.

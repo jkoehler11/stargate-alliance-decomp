@@ -905,6 +905,15 @@ property at a width the reader has not already read (`docs/UNKNOWNS.md` U18).
 The source form these values come from is the familiar one: the shipped text writes
 `OnXControllerEvent=cFriends.InternalOnXControllerEvent`, i.e. the same object-and-function pair, resolved at load.
 
+**The writer compiles that pair now, and the renderer writes the label instead of the bytes.** `tools/defaults-emit.py`
+used to render a delegate's value as its raw bytes echoed into a string (`__OnWatch__Delegate="\x02$"`), which is
+also what broke five classes' rendered lines when the echo held a `"` or a newline; it renders the **handler's name**
+(`__OnWatch__Delegate=BeingWatched`), and `tools/uscript-defaults.py` encodes it as `write_index(class export) +
+write_index(handler name)`, which reproduces the shipped tag on **25 of the 26 delegate blocks** the writer used to
+refuse (the 26th was the line the broken echo produced). 155 of the 194 delegate values inside `Begin Object` blocks
+bind the subobject they sit in and 39 bind the container class; both are rendered, and a value that binds neither is
+an unrendered line rather than an echo.
+
 ## The three residue tags: one sits in the record array, two are real tags
 
 `tools/defaults-blockstart.py` (`make defaults-blockstart`, `inventory/delegate_blockstart.csv`) reads each of the

@@ -14,8 +14,8 @@ game in xemu. The compiler is this project's own front end now (`tools/uscript-e
 | what it needs | measured state | source |
 |---|---|---|
 | shipped source for every class | **2,319 of 2,319** | `inventory/package_script_text.csv` |
-| every input a rebuild needs, per class | **2,312 of 2,319 (99.7%)** | `inventory/compile_readiness.csv`, `docs/COMPILE.md` |
-| defaults: the bytes the class carries | 1,197 a block the renderer writes + 869 with nothing to set + 246 measured empty (no defaults buffer in the payload); **7 contradicted** | same |
+| every input a rebuild needs, per class | **2,319 of 2,319 (100%)** | `inventory/compile_readiness.csv`, `docs/COMPILE.md` |
+| defaults: the bytes the class carries | 1,197 a block the renderer writes + 869 with nothing to set + 246 measured empty (no defaults buffer in the payload) + 7 whose payload carries no block at any offset; **0 contradicted** | same |
 | a compiler for these 130/4 packages | **the front end here**: `tools/uscript-emit.py` compiles 11,687 of 11,687 walked bodies to the shipped bytes | `docs/COMPILER_FRONTEND.md`, `inventory/uscript_emit.csv` |
 | a package writer that places generated bodies | **built**: every payload from the emitter, size dword recomputed, tables re-laid, and every class's `ScriptText` written from the tree — 18 of 18 packages are the shipped file | `docs/COMPILE.md`, `inventory/package_emit.csv` |
 | a UE2 `ucc` (for a *new* construct) | **a stock one runs and cannot read the build**: UE2 Runtime 2226 under Wine emits 126/0 and stops in `SerializeExpr` | `docs/COMPILER.md` |
@@ -25,11 +25,11 @@ game in xemu. The compiler is this project's own front end now (`tools/uscript-e
 
 **Estimate: the compiler is no longer the unknown.** The front end compiles every body the corpus walks, and a whole
 package written from its output is the shipped file (`docs/COMPILE.md`), so the remaining work on Goal A is
-mechanical and enumerated: the seven classes whose only located defaults parse contradicts its own declaration, the
-classes the emitter has never been asked to compile a *new* construct for, and the boot-and-diff loop. The *binary*
+mechanical and enumerated: the classes the emitter has never been asked to compile a *new* construct for, and the
+boot-and-diff loop. The seven classes whose only located defaults parse contradicted its own declaration carry no
+block at all (measured with a control, `inventory/defaults_no_block.csv`), so a rebuild writes nothing there. The *binary*
 serialisation of an edited `defaultproperties` block is written too — `tools/uscript-defaults.py` compiles
-**1,953 of 1,986** located blocks to the shipped stream — so what a `ucc` would still own is a *new* construct and a
-delegate default's function name, not the defaults encoding; `docs/CLASS_DEFAULTS.md` is the alternative route.
+**1,980 of 1,981** located blocks to the shipped stream — so what a `ucc` would still own is a *new* construct, not the defaults encoding; `docs/CLASS_DEFAULTS.md` is the alternative route.
 
 Confidence: moderate on the remaining work, high on the compile-and-repack path, because it is measured rather than
 estimated. The critical path is no longer "acquire `ucc`".
@@ -60,10 +60,13 @@ time is not.
 
 ## The critical path, in order
 
-1. **Close the seven contradicted defaults parses** (`docs/COMPILE.md`, `docs/CLASS_DEFAULTS.md`) — the one
-   remaining data gap for a rebuild, and the one thing more measuring can fix without outside inputs. The other 488
-   classes this page used to call blocked were a join against the locator's floor of two rather than a gap: 317
-   one-tag blocks the record's end confirms and 331 classes whose payload carries no defaults buffer at all.
+1. ~~**Close the seven contradicted defaults parses**~~ — **measured, and there is nothing to close.** Every one of
+   the seven payloads was scanned at every offset for a block that names only declared properties, terminates and
+   ends on the payload's last byte: none has one, while the same scan recovers 40 of 40 control blocks
+   (`tools/defaults-no-block.py`, `inventory/defaults_no_block.csv`, `docs/COMPILE.md`). The other 488 classes this
+   page used to call blocked were a join against the locator's floor of two rather than a gap: 317 one-tag blocks
+   the record's end confirms and 331 classes whose payload carries no defaults buffer at all. So the remaining data
+   problem is none — the critical path starts at item 2.
 2. **Ask the front end for a construct it has never seen.** Every body it emits is a body the shipped corpus
    already contains, so the next class of failure is a *new* shape, and `inventory/uscript_emit.csv` is where it
    would appear as a refusal rather than as a mismatch.
@@ -78,7 +81,7 @@ time is not.
 
 * That the shipped source compiles as a *class*: `L1` in `docs/STATUS.md` is `--`, because no compiler has run a
   class end to end — the **bodies** compile (`inventory/uscript_emit.csv`), the defaults a class carries are
-  accounted for on 2,312 of 2,319, and their binary streams compile on 1,953 of 1,986 located blocks.
+  accounted for on 2,319 of 2,319, and their binary streams compile on 1,980 of 1,981 located blocks.
 * That a hybrid build would *behave* identically: bytecode equality is unmeasured and needs the 3.7 comparator.
 * Any date. The only defensible statement is the shape: Goal A is bounded by one acquisition, Goal B is bounded by
   a change of method.
