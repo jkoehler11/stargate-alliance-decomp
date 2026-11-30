@@ -90,6 +90,9 @@ Ghidra/signature matching against the fork's XBE addresses; this page records th
 diff. The 3374 `.so` is x86-64 and the 2226 DLL is 32-bit, so architecture alone does not make either an exact
 match; `ucc-bin` is the first candidate.
 
+The first body probe — `Actor.PlayAnim` — is in `docs/systems/NATIVE_BODY.md`: it matches the stock
+`AActor::PlayAnim` and finds no fork-specific branch.
+
 ## Not measured
 
 The mapping from slot number to script function name. Slot order follows the function's declaration order in
