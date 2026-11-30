@@ -1,11 +1,4 @@
 kind,package,class,payload,located_start,clean_starts,verdict
-class,Engine,Armor,257,,0,no-block
-class,Engine,ArmorPickup,235,68,0,no-block
-class,GamePlay,SP_Timer,141,132,0,no-block
-class,IpDrv,ClientBeaconReceiver,120,102,0,no-block
-class,IpDrv,MasterServerClient,102,87,0,no-block
-class,StargateMenus,MultiplayerMapFileList,96,87,0,no-block
-class,StargateVehicles,VehicleRemoteTurret,113,,0,no-block
 control,AmbientCreatures,AmbientCreatureManager,461,441,4,at-located-start
 control,Editor,TetrahedronBuilder,147,91,5,at-located-start
 control,Engine,Brush,224,94,10,at-located-start
@@ -46,4 +39,4 @@ control,StargateVehicles,AlkeshBomb,244,149,13,at-located-start
 control,StargateVehicles,HoverCraftTurretGunAttachment,185,105,7,at-located-start
 control,StargateVehicles,StargateCopter,314,277,7,at-located-start
 control,UDebugMenu,UDebugVideoClient,1020,427,13,at-located-start
-census,,,7,7,40,40
+census,,,0,0,40,40

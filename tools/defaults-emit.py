@@ -482,8 +482,6 @@ def render_delegate(pkg, entry, buf, self_index=None, container_index=None):
 def render_value(pkg, entry, meta, buf, ctx=None, depth=0, self_index=None, container_index=None):
     """(text, note) for one decoded property; text is None when the type is not rendered."""
     ctx = ctx or {"enums": {}, "classes": set()}
-    if meta and meta[0] == "UDelegateProperty":
-        return render_delegate(pkg, entry, buf), "delegate"
     t = entry["type"]
     if meta and ((meta[0] or "") == "UDelegateProperty" or (meta[1] or "").startswith("delegate<")):
         text = render_delegate(pkg, entry, buf, self_index, container_index)
