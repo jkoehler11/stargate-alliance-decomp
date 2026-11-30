@@ -793,14 +793,30 @@ an empty slot, and answers 1 only when `objects[this->Index] == this`, naming th
 still the object its own index slot names" — a live actor can fail it — and "the sweep mixes in two
 neighbours' `ret imm16`" was the 0x1800-byte read's fault, not the body's.
 
-**Still open:** the name of the `+0x10` dispatch slot, and the name of the `Actor`-side dword the gate's
-third refusal tests. `tools/gate-field-owners.py` (`inventory/gate_field_owners.csv`) settles the second
-one's *owner*: nine of the eighteen sites are methods of an `Actor` subclass whose deepest common
-ancestor is `Actor`, so it is an `Actor` displacement and the gate reads the level actor's copy
-(`docs/systems/CHECKPOINTS.md`, *Whose `+0x548` the gate reads*). The write half's selection rule is
-the other open item: `tools/checkpoint-schema-coverage.py` shows flags explain a third of the
-omissions, and the next instrument is a value-versus-default join (`docs/systems/CHECKPOINTS.md`, *What
-a checkpoint writes*).
+**Answered 2026-11-30: the residue is constructed through a class-valued property, and the console route cannot
+carry the acceptance.** `tools/checkpoint-residue.py` (`make checkpoint-residue`, artifacts
+`inventory/checkpoint_residue.csv` and `inventory/checkpoint_residue_classes.csv`) splits the nine files the way the
+reference census does -- 664 exports name a map object, **1,112 over 86 classes are residue** -- and reads each
+residue class's *name* out of the shipped tree in five forms. **720 of the 1,112 (61 classes) are named by a
+class-valued property in another class's `defaultproperties` block** and built by that class's generic
+`Spawn(<property>)`: `Controller.PostBeginPlay:663` for `TeamPlayerReplicationInfo`, `Inventory.AttachToPawn:84`
+for attachments, `Weapon.GiveAmmo:1067`/`StargateWeapon.GiveAmmo:1218` for ammo (55 of the 61 have such a site in
+the naming class or an ancestor). 196 (15) come from a `class'X'` literal, 24 (1) from a `"Pkg.X"` string, 59 (1)
+from a declared property type (`Actor.KParams` is `KarmaParamsCollision`), 55 (3) are cast-only, and **58 (5) are
+named nowhere** -- `KarmaParamsSkel` 45, the three `FORMATION_*` classes 10 and `StaffCannon` 3, whose constructors
+are native. 214 of the 1,112 are pointed at by no tag inside their own file. The acceptance boot that followed
+(`docs/systems/CHECKPOINTS.md`, *The first acceptance boot*) stalled the guest before any checkpoint file was
+opened, on the shipped disc exactly as on the rewritten one: after `loadgame` the 128 MB guest dump holds 0 copies
+of the rewritten `ZZRULE17` (ASCII or UTF-16) and 0 of the file name, so what a *loaded* file does is still open.
+
+**Still open:** the name of the `Actor`-side dword the gate's third refusal tests. `tools/gate-field-owners.py`
+(`inventory/gate_field_owners.csv`) settles its *owner*: nine of the eighteen sites are methods of an `Actor`
+subclass whose deepest common ancestor is `Actor`, so it is an `Actor` displacement and the gate reads the level
+actor's copy (`docs/systems/CHECKPOINTS.md`, *Whose `+0x548` the gate reads*). The `+0x10` slot is named since
+(`+0x10` is the two-argument `ProcessEvent`), and the write half's selection rule is measured: the delta against
+the class default, with the map's own block as the witness (`docs/systems/CHECKPOINTS.md`, *The map's block for the
+same actor*). The next instrument for `+0x548` is a guest read of the `Actor` class's property list, because the
+packages carry the property names and no offsets.
 
 ## U6. Two shared helpers named from their own strings; the third is still `FUN_*`, and the four game bodies are identified
 
