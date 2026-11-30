@@ -5,6 +5,7 @@ adrop,no,,0,,absent
 animrep,yes,12,4,12 x4,agrees
 attachsocket,no,,0,,absent
 backupdata,no,,0,,absent
+beaconinfo,no,,0,,absent
 beaconinformation,no,,0,,absent
 bonesurfacemap,no,,0,,absent
 boundingvolume,no,,0,,absent
@@ -146,6 +147,7 @@ spark,no,,0,,absent
 speechreplacement,no,,0,,absent
 squaditemstruct,no,,0,,absent
 standard,no,,0,,absent
+stest,no,,0,,absent
 storedchatpassword,no,,0,,absent
 teaminfostruct,no,,0,,absent
 teamresponseline,no,,0,,absent

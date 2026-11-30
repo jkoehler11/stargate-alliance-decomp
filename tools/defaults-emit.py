@@ -277,6 +277,36 @@ def outer_package(pkg, ref):
     return pkg.name(table[i]["name"])
 
 
+def outer_object(pkg, ref):
+    """The object an import's Outer is, named the way the text spells it: a **package or a class**.
+
+    An object reference's path is `Class'Outer.Name'`, and the Outer is the object's own container. For most
+    imports that is a package (`Sound'Engine.TakeHit'`), and it is also the class's package, so naming
+    `class_package` looked right; for a subobject it is the class that declares it
+    (`Sound'AlkeshBomber.TakeHit'` and `Sound'GoauldDrone.TakeHit'` are two different sounds). Naming
+    `class_package` for those rendered **both** as `Sound'Engine.TakeHit'`, so the text lost which object it
+    meant and the writer could only reach the first -- `StargateVehicles.GoauldKillerDroid` was the one block
+    that differed. Unlike `outer_package` this does not require the outer to be a `Package`; it answers the
+    Outer's name whatever it is, and None when there is no outer.
+    """
+    if ref >= 0:
+        return None
+    try:
+        imp = pkg.imports[-ref - 1]
+    except IndexError:
+        return None
+    outer = struct.unpack("<i", struct.pack("<I", imp["package"]))[0]
+    if outer == 0:
+        return None
+    if outer < 0:
+        i, table = -outer - 1, pkg.imports
+    else:
+        i, table = outer - 1, pkg.exports
+    if not 0 <= i < len(table):
+        return None
+    return pkg.name(table[i]["name"])
+
+
 def render_ref(pkg, ref, meta):
     got = ref_name(pkg, ref)
     if got is None:
@@ -284,11 +314,12 @@ def render_ref(pkg, ref, meta):
     cls, package, name = got
     if not cls or cls == "?":
         return None
-    object_name = "%s.%s" % (package, name) if package else name
     if meta and meta[0] == "UClassProperty":
         owner = outer_package(pkg, ref) or package
         object_name = "%s.%s" % (owner, name) if owner else name
         return "class'%s'" % object_name
+    owner = outer_object(pkg, ref) or package
+    object_name = "%s.%s" % (owner, name) if owner else name
     return "%s'%s'" % (cls, object_name)
 
 
