@@ -172,3 +172,13 @@ needs a shim/native helper or a source patch across the 16 sites.
 - A package-selection route that compiles `Stargateeffects` under its own name
   without the `UnrealGame/Classes` staging trick.
 - Any 130/4 bytecode match. The run cannot produce one.
+
+## The declaration-only stub route (3.6x), and why it is not used
+
+3.6x proposed generating `SGEngine` / `SGBase` / `SGGUI` declaration stubs from `inventory/classes.csv` and
+`inventory/uscript_decls.csv`, then compiling `Stargateeffects` against them on the 126 runtime. The premise was a
+missing stock tree. The 3339 dedicated-server content overlaid with 3374 supplies that tree: `Stargateeffects`
+parses **77** and compiles **34** before the measured `name(Tag$i)` type error, and **77/77** once that line is
+replaced. A stub tree would invent the declarations it is meant to test and would not exercise the real 3374 API.
+3.6x is therefore closed as **superseded**, not as a claim that the compiler gate is solved: 130/4 remains open,
+and "What this settles" above is still the boundary.
