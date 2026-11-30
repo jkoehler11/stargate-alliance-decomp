@@ -1679,11 +1679,55 @@ Each tag gets two readings -- is it its class default, and is it what the map pl
 
 <!-- /generated:checkpoint-map-baseline -->
 
+## A rewritten checkpoint, and a disc that carries it (2026-11-30)
+
+6.4's open half is the acceptance run: a checkpoint the engine loads. The nine shipped files cannot be its subject
+-- `tools/sgs-write.py` rebuilds every one of them byte-identically, so "the shipped file loads" says nothing about
+the writer. The subject has to be a file only the writer could have produced, and the harness has to be given a
+disc that carries it.
+
+**The minimal file that is not the shipped one is one tag's value.** `tools/checkpoint-set.py` (`make
+checkpoint-set`) locates the export's block by the rule the corpus already reads it by -- the class's declared
+`(property, size)` schema from `inventory/sgs_schema.csv`, the start whose walk ends exactly at the export's last
+byte -- patches that value in place, rewrites the file through `pkg-write.rebuild`, and refuses unless the length is
+unchanged, **every differing byte lies inside the value's own span**, and the rebuilt file reads back with the new
+value and its neighbours unchanged. Measured on `C_M02B_Secondsymbol.sgs` (39,247 bytes):
+
+| export | tag | region | old -> new | bytes that differ |
+|---|---|---:|---|---:|
+| `Tealc'Tealc2'` | `InitialHealth` | 4 | 650 -> 233,811,181 | 4 |
+| `TeamPlayerReplicationInfo'...33'` | `PlayerName` | 16 | `DefaultProfile` -> `ZZRULE17` | 15 |
+
+The second differs in 15 of the region's 16 bytes only because the shorter string's zero padding meets the old
+text's own NUL at the same offset -- the containment rule is the one that holds, not equality.
+
+**The tree a rebuild has to reach is the disc, not the HDD.** `tools/build.sh`'s `boot` stage has said since it was
+written that it "needs an HDD image built from these packages"; every boot in this project mounts an XISO, the
+loader composes `\Profiles\<profile>\<name>` inside the game's own `System\`, and the nine checkpoint files are
+`System/Profiles/DefaultProfile/*.sgs` **on the disc**. So `tools/xemu/iso-overlay.sh OUT.iso PATH=FILE` builds the
+disc from the dump with named files replaced, recording the size and SHA-256 on both sides and refusing a path the
+dump does not have (a file the engine never reads is not a replacement). Measured: a disc built with the rewritten
+`PlayerName` in place, 2,258,370,560 bytes, one replacement recorded; the stage's `SKIP` sentence now names this
+tool instead of an HDD.
+
+**The reading the run is built for.** `tools/xemu/checkpoint-load.sh` takes `SG1_ISO` (the disc to boot),
+`SG1_WATCH` (the text the rewritten tag now holds) and `SG1_GDB` (the stub port), and inserts a `watch=` step
+**before the first submit** -- where the text cannot be in the guest, because the disc holds it as ANSI bytes and
+only the engine's own `FString` is UTF-16 -- and one after each load. `tools/xemu/checkpoint-load.py` reads those
+steps into `inventory/checkpoint_loads.csv` as `watch` rows (copies, FString fields, the owning object's class) and
+the run's disc as a `disc` row, so the page's generated block carries the provenance a rewritten file needs.
+
+**Not measured yet: the boot itself.** The tools reproduce and the disc builds; no run has yet been observed through
+a load with the rewritten value in place, so this page claims the instrument and not the acceptance.
+
 ## Not measured
 
 * Where the 1,112 residue objects are *created*. The loader constructs none of them — it rebuilds the level's
   actor array from objects the package reader made — so their spawn bodies sit in the classes that hold the
   references, not on the load path.
+* **The acceptance boot**: the writer's rewritten file and a disc that carries it exist (`make checkpoint-set`,
+  `tools/xemu/iso-overlay.sh`), and `checkpoint-load.sh` can be pointed at both, but no run has been observed through
+  a load with the rewritten value in place.
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
   but the header the build compiled against, or a guest read of the class's property list, is what names it.
 

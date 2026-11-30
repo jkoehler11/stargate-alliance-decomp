@@ -45,6 +45,16 @@ SHOT_RE = re.compile(r"^step (\d+): shot (\S+) (?:differing pixels: (\d+) \(thre
                      r"|\(first frame, nothing to compare\))$")
 CPU_RE = re.compile(r"^step (\d+): vm (\w+); (\d+) eip samples, (\d+) in kernel: (.*)$")
 ROUND_RE = re.compile(r"^r(\d+)([a-z])-")
+# `drive.py`'s watch step: the needle, its form, and whether any copy is in the guest's RAM at that step
+WATCH_RE = re.compile(r"^step (\d+): watch '(.*)' \(([^)]*)\) -- \S+ holds \d+ byte\(s\), (\d+)\+? "
+                      r"cop(?:y|ies) of the UTF-16 text")
+# the CR3 line that follows when there is a copy to translate
+WATCH_CR3_RE = re.compile(r"^CR3 0x([0-9a-f]+): (\d+) cop(?:y|ies), (\d+) with an FString field and "
+                          r"(\d+) with a named owner")
+# an indented copy row: `0x01234567 (9 char(s), match +0x0); field at 0x... -> 0x..., Count/Max 9/12,
+# TeamPlayerReplicationInfo at 0x... +0x30`
+WATCH_COPY_RE = re.compile(r"^(0x[0-9a-f]+) \((\d+) char\(s\).*?(?:, ([A-Za-z_][A-Za-z0-9_]*) at "
+                           r"0x[0-9a-f]+ \+0x[0-9a-f]+)?$")
 TSV = "runs.tsv"
 
 
@@ -64,8 +74,31 @@ def load_map_frame():
 def parse_log(text):
     """[(kind, step, name-or-'', payload)] in the order `drive.py` printed them."""
     rows = []
+    pending = None          # the watch row waiting for its CR3 and copy lines
     for line in text.splitlines():
-        line = line.strip()
+        stripped = line.strip()
+        match = WATCH_RE.match(stripped)
+        if match:
+            step, needle, form, copies = match.groups()
+            pending = ("watch", int(step), needle,
+                       {"form": form, "copies": int(copies), "fstring": "", "owners": [], "cr3": ""})
+            rows.append(pending)
+            continue
+        match = WATCH_CR3_RE.match(stripped)
+        if match and pending is not None:
+            cr3, copies, fields, owners = match.groups()
+            pending[3]["cr3"] = cr3
+            pending[3]["copies"] = int(copies)
+            pending[3]["fstring"] = int(fields)
+            pending[3]["owners_n"] = int(owners)
+            continue
+        match = WATCH_COPY_RE.match(stripped)
+        if match and pending is not None:
+            owner = match.group(3)
+            if owner and owner not in pending[3]["owners"]:
+                pending[3]["owners"].append(owner)
+            continue
+        line = stripped
         match = SHOT_RE.match(line)
         if match:
             step, name, pixels = match.group(1), match.group(2), match.group(3)
@@ -84,13 +117,42 @@ def digest(path):
         return hashlib.sha256(handle.read()).hexdigest()[:12]
 
 
+def run_meta(directory):
+    """`{key: value}` from the runner's own `runs.tsv`: the map index, the files, and which disc was booted."""
+    out = {}
+    path = os.path.join(directory, "runs.tsv")
+    if not os.path.exists(path):
+        return out
+    for line in open(path, errors="replace"):
+        bits = line.rstrip("\n").split("\t")
+        if len(bits) == 2:
+            out.setdefault(bits[0], bits[1])
+    return out
+
+
 def build_run(directory):
     """One run directory's rows, and the digest each shot has, in print order."""
     text = open(os.path.join(directory, "run.log"), errors="replace").read()
     label = os.path.basename(os.path.normpath(directory))
+    meta = run_meta(directory)
     seen = {}          # digest -> first shot name that had it
     rows = []
     for kind, step, name, payload in parse_log(text):
+        if kind == "watch":
+            if payload["copies"]:
+                detail = ("%d cop%s%s; %s with an FString field; owners: %s"
+                          % (payload["copies"], "y" if payload["copies"] == 1 else "ies",
+                             " (CR3 0x%s)" % payload["cr3"] if payload["cr3"] else "",
+                             payload["fstring"] or "-",
+                             ", ".join(payload["owners"]) or "none named"))
+                verdict_ = "found"
+            else:
+                detail = "0 copies of the text"
+                verdict_ = "absent"
+            rows.append({"run": label, "kind": "watch", "step": step, "name": "watch-%d" % step,
+                         "portrait": "", "prompt": "", "verdict": verdict_, "repeat_of": "",
+                         "detail": detail})
+            continue
         if kind == "cpu":
             detail = "%s; %d samples, %d distinct, %d in kernel: %s" % (
                 payload["vm"], payload["samples"], len(set(payload["eips"])), payload["kernel"],
@@ -198,6 +260,24 @@ def render(rows):
         lines.append("| `%s` | `%s` | %s | %s | %s | %s |"
                      % (row["run"], row["name"], row["portrait"] or "-", row["prompt"] or "-",
                         row["verdict"], note))
+    discs = [r for r in rows if r["kind"] == "disc"]
+    if discs:
+        lines.append("")
+        lines.append("| run | disc booted | the rewritten value the run watches for |")
+        lines.append("|---|---|---|")
+        for row in discs:
+            lines.append("| `%s` | `%s` | %s |"
+                         % (row["run"], row["name"], "`%s`" % row["verdict"] if row["verdict"]
+                            else "none (the shipped disc)"))
+    watch = [r for r in rows if r["kind"] == "watch"]
+    if watch:
+        lines.append("")
+        lines.append("| run | step | the rewritten text | copies in the guest | reading |")
+        lines.append("|---|---:|---|---:|---|")
+        for row in watch:
+            lines.append("| `%s` | %s | `%s` | %s | %s |"
+                         % (row["run"], row["step"], row["name"], row["verdict"],
+                            row["detail"].replace("|", "/")))
     cpu = [r for r in rows if r["kind"] == "cpu"]
     if cpu:
         lines.append("")
@@ -263,6 +343,20 @@ def selftest():
         lines.append("step 200: vm running; 6 eip samples, 2 in kernel: 0x0001b300 0x0001b300 "
                      "0x0001b300 0x0001b300 0x0001b300 0x0001b300")
         return "\n".join(lines) + "\n"
+
+    watch_log = "\n".join([
+        "step 41: watch 'ZZRULE17' (terminated) -- watch-ram.bin holds 134217728 byte(s), 0 copies of the UTF-16 text",
+        "step 230: watch 'ZZRULE17' (terminated) -- watch-ram.bin holds 134217728 byte(s), 3 copies of the UTF-16 "
+        "text (0x0123abcd, 0x0233abcd, 0x0333abcd)",
+        "         CR3 0x1a2b3000: 3 copies, 1 with an FString field and 1 with a named owner",
+        "           0x0123abcd (9 char(s), match +0x0); field at 0x0123abf0 -> 0x0123abe0, Count/Max 9/12, "
+        "TeamPlayerReplicationInfo at 0x0123abc0 +0x30",
+    ]) + "\n"
+    watched = [row for row in parse_log(watch_log) if row[0] == "watch"]
+    if [row[3]["copies"] for row in watched] != [0, 3]:
+        failures.append("parse_log: watch copies %r" % [row[3]["copies"] for row in watched])
+    if watched[1][3]["owners"] != ["TeamPlayerReplicationInfo"] or watched[1][3]["fstring"] != 1:
+        failures.append("parse_log: watch owner %r" % (watched[1][3],))
 
     parsed = parse_log(log([3204, 0, 0], True))
     if [row[0] for row in parsed] != ["shot", "shot", "shot", "shot", "shot", "cpu"]:

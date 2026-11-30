@@ -86,6 +86,7 @@ help:
 	@echo "  checkpoint-defaults  whether a checkpoint writes the delta against its class default"
 	@echo "  checkpoint-map-baseline  the map's own block for a checkpoint's actor: baseline, nulls, order"
 	@echo "  sgs-write     rebuild a checkpoint package and add its [Saved Games] row (needs the dump)"
+	@echo "  checkpoint-set  rewrite one tag value in a checkpoint and prove the diff is that value (needs the dump)"
 	@echo "  fork-surface  list every class the fork inserts onto a stock UE2.5 base (PLAN 4.8)"
 	@echo "  stock-decl-diff  diff the fork against stock UE2.5 script text (PLAN 4.8x)"
 	@echo "  stock-type-diff  diff the *types* the fork and stock declare (PLAN 4.8x)"
@@ -563,6 +564,20 @@ sgs-write:
 	@test -d "$(SG1_DUMP)" || { echo "SG1_DUMP not found: $(SG1_DUMP)"; exit 2; }; \
 	$(PYTHON) tools/sgs-write.py --dump "$(SG1_DUMP)/Stargate_SG-1_-_The_Alliance-2005-12-15" \
 		--out "$(WORK)/sgs-write"
+
+# The acceptance half of PLAN 6.4: write the minimal checkpoint that is not the shipped one -- one tag's value,
+# moved to something the game would not produce -- and prove the writer's rebuild differs in exactly that value.
+# The rewritten file is what `tools/xemu/iso-overlay.sh` puts on a disc and `tools/xemu/checkpoint-load.sh` loads;
+# the defaults are the M02B save the load runs already use, with the player name the HUD draws.
+SET_FILE     ?= C_M02B_Secondsymbol.sgs
+SET_EXPORT   ?= TeamPlayerReplicationInfo33
+SET_PROPERTY ?= PlayerName
+SET_VALUE    ?= ZZRULE17
+checkpoint-set:
+	@test -d "$(SG1_DUMP)" || { echo "SG1_DUMP not found: $(SG1_DUMP)"; exit 2; }
+	@$(PYTHON) tools/checkpoint-set.py --dump "$(SG1_DUMP)/Stargate_SG-1_-_The_Alliance-2005-12-15" \
+		--file "$(SET_FILE)" --export "$(SET_EXPORT)" --property "$(SET_PROPERTY)" --value "$(SET_VALUE)" \
+		--out "$(WORK)/checkpoint-set"
 
 # Needs the privately held 2006 Classes tree; deliberately not part of `make inventory`.
 oracle-diff:
@@ -1072,7 +1087,7 @@ mission-anchors:
 # The 7.4y script witnesses: each `script unit` acceptance clause resolved to the shipped construct that
 # implements it (inventory/mission_assertions.csv, docs/REGRESSION.md). Reads ScriptText from the packages,
 # so it needs the dump; `--check` reconciles the artifact and the page without one.
-.PHONY: mission-driver checkpoint-defaults
+.PHONY: mission-driver checkpoint-defaults checkpoint-set
 mission-driver:
 	@$(PYTHON) tools/mission-driver.py --dump "$(SYSTEM_DIR)" --write \
 		-o inventory/mission_assertions.csv --write-doc

@@ -17,6 +17,20 @@
 # end because a boot is ~1.2 GB and the disk has been filled to 99% by a leaked sweep before. Run it on the desktop
 # with DISPLAY=:0 and the xauth of session 1000, launched detached: a foreground ssh is cut at 180 s and the
 # sequence is ~8 minutes.
+#
+# A run can boot a **different disc** (`SG1_ISO`), which is what the rebuild's acceptance needs: the game reads its
+# packages and its checkpoints from the disc, so a file the writer produced is only in the engine's hands if the
+# image carries it (`tools/xemu/iso-overlay.sh`). And it can carry a **needle** (`SG1_WATCH`), the text a rewritten
+# tag now holds: a `watch=` step before the first submit says the value is not in the guest yet, and one after each
+# load says whether the engine read it and which object holds it. Both readings come from the same boot, so the
+# control is the guest itself rather than a second run.
+#
+#     SG1_ISO=WORK/accept/sg1-accept.iso SG1_WATCH=ZZRULE17 \
+#       tools/xemu/checkpoint-load.sh OUTDIR INDEX C_M02B_Secondsymbol.sgs
+#
+#     SG1_ISO       the disc to boot (default $HOME/sg1/work/xemu/sg1.iso)
+#     SG1_WATCH     UTF-16 text a rewritten tag holds: adds a watch= step before and after each load
+#     SG1_GDB       the stub port a watch= step attaches to (default 12941; one port per boot)
 set -u
 cd "$HOME/sg1/agent/sg1clone" || exit 2
 
@@ -24,6 +38,10 @@ cd "$HOME/sg1/agent/sg1clone" || exit 2
 D="$1"; INDEX="$2"; shift 2
 SGS=("$@")
 PORT=12931
+ISO=${SG1_ISO:-$HOME/sg1/work/xemu/sg1.iso}
+WATCH=${SG1_WATCH:-}
+GDB=${SG1_GDB:-12941}
+[ -f "$ISO" ] || { echo "no disc at $ISO" >&2; exit 2; }
 
 rm -rf "$D"; mkdir -p "$D"
 {
@@ -35,15 +53,22 @@ for p in $(pgrep -f 'drive[.]py'); do kill -9 "$p" 2>/dev/null; done
 sleep 3
 {
   echo "after: apprun=$(pgrep -xc AppRun) pads=$(grep -c 'SG1 virtual pad' /proc/bus/input/devices || true)"
-  echo "iso md5 $(md5sum "$HOME/sg1/work/xemu/sg1.iso" | cut -d' ' -f1)"
+  echo "iso $ISO md5 $(md5sum "$ISO" | cut -d' ' -f1)"
   echo "eeprom md5 $(md5sum "$HOME/sg1/work/xemu/smoke1/eeprom.bin" | cut -d' ' -f1)"
 } >> "$D/clean.log"
-cp --reflink=auto "$HOME/sg1/work/hdd-val.qcow2" "$D/hdd.qcow2" || exit 2
+# The HDD is not the tree the game runs from (the disc is), but the kernel still wants one it accepts: the
+# validated local copy when a run has left one, else the dump's own 1 GB image, copied per boot and never written.
+HDD=${SG1_HDD:-$HOME/sg1/work/hdd-val.qcow2}
+[ -f "$HDD" ] || HDD=$HOME/nfs/sg1-dump/bios/xbox_hdd.qcow2
+[ -f "$HDD" ] || { echo "no HDD image: set SG1_HDD" >&2; exit 2; }
+cp --reflink=auto "$HDD" "$D/hdd.qcow2" || exit 2
+echo "hdd $HDD" >> "$D/clean.log"
 cp "$HOME/sg1/work/xemu/smoke1/eeprom.bin" "$D/eeprom.bin" || exit 2
 md5sum "$D/eeprom.bin" >> "$D/clean.log"
 
-args="--iso=$HOME/sg1/work/xemu/sg1.iso --bios=$HOME/nfs/sg1-dump/bios --hdd=$D/hdd.qcow2 --out=$D"
+args="--iso=$ISO --bios=$HOME/nfs/sg1-dump/bios --hdd=$D/hdd.qcow2 --out=$D"
 args="$args --eeprom=$D/eeprom.bin --fuzz=10 --seconds=75 --crop=480x520+760+210 --pad-hold=0.35"
+[ -n "$WATCH" ] && args="$args --gdb=$GDB"
 
 # Type a string at the console, one key per sendkey. The console keeps no scrollback, so the frame after the
 # submit is the receipt: `ret` is the one key that submits (kp_enter and pad=start leave the object byte-identical).
@@ -74,6 +99,9 @@ steps+=( "--step=shot=01-highlight" "--step=pad=a" "--step=wait=70" "--step=shot
 # dismissed, and a run that types into one looks exactly like a run whose keys never arrived.
 steps+=( "--step=cpu=6" "--step=wait=6" "--step=pad=a" "--step=wait=10" "--step=pad=a" "--step=wait=45" "--step=shot=03-gameplay" )
 steps+=( "--step=cpu=6" )
+# The control for a rewritten tag: the value the analysis wrote must not be in the guest before it loads anything.
+# A copy here would mean the needle is not distinctive, not that the load applied it.
+[ -n "$WATCH" ] && steps+=( "--step=watch=$WATCH" )
 
 # The control comes first, because a load that stops the guest ends the boot: the same console, the same number of
 # keystrokes and the same waits, with a command that cannot touch the level. If the frames after THIS submit stop
@@ -103,6 +131,8 @@ for sgs in "${SGS[@]}"; do
   steps+=( "--step=wait=50" "--step=shot=r${n}f-cp50" )
   steps+=( "--step=wait=30" "--step=shot=r${n}g-cp80" )
   steps+=( "--step=cpu=6" )
+  # the acceptance reading: is the rewritten value in the guest now, and does an object hold it as a field
+  [ -n "$WATCH" ] && steps+=( "--step=watch=$WATCH" )
 done
 
 # The picker belongs to the console run too: `Retry` is the pad's own way out of a frozen level, and a press that
