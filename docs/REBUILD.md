@@ -23,15 +23,17 @@ One directory per run under `build/rebuild/<UTC>/`, one log per stage, `summary.
 | 3 | `source-tree` | the 2,319 classes' own source is written out as one `.uc` per class; a copy is kept **before** the defaults merge, because a class's text payload does not carry its `defaultproperties` | **proven** |
 | 4 | `merge-defaults` | each class's `defaultproperties` block is merged into that tree — **1,981 of 2,319 classes**, which is every block the renderer writes: 1,664 the locator's floor of two calls clean plus the **317 one-tag blocks** whose start is the class record's own end (`inventory/class_defaults_emit_classes.csv`) | **proven** |
 | 5 | `compile` | a compiler turns that tree into `.u` payloads | **proven with this project's front end** (`--emit`): `tools/uscript-emit.py` compiles the 11,687 bodies it walks to the shipped bytes. No `ucc` reads a 130/4 package, so an external compiler is not in the loop |
-| 6 | `repack` | generated payloads are placed by the writer | **proven** (`--emit`): `tools/uscript-package.py` writes every `Function` payload from that output, recomputes the header dword and re-lays the tables — **18 of 18 packages byte-identical** on the shipped tree, one payload resized when a class compiles at a new length. With `--text-dir` it writes each class's `ScriptText` payload from the pre-merge tree too (**2,319 written, 0 changed** on the shipped tree), so an edited class moves its text and its body together |
+| 6 | `repack` | generated payloads are placed by the writer | **proven** (`--emit`): `tools/uscript-package.py` writes every `Function` payload from that output, recomputes the header dword and re-lays the tables — **18 of 18 packages byte-identical** on the shipped tree, one payload resized when a class compiles at a new length. With `--text-dir` it writes each class's `ScriptText` payload from the pre-merge tree too (**2,319 written, 0 changed** on the shipped tree), and with `--defaults-dir` it splices each class's compiled **defaults property stream** (**1,519 of 1,986** located blocks compile to the shipped bytes, `make defaults-write`), so an edited class moves its text, its body and its defaults together |
 | 7 | `write-check-data` + `package-check` | the build **writes** its own `Packages.md5` from the packages it places, then checks them against the cook's records | **proven on the hybrid target**: **18 records** written for 18 placed packages (17 of them records the cook's file already has, 1 new: `UPreview.u`), read back 18 of 18 (`tools/package-check-emit.py`, byte-identical reproduction of the shipped 20,111-byte file); **17 of 17** placed records still reproduce against the source (`tools/package-check-quick.py`; the quick transform `0x00121cf0` hashes the header dwords plus 8 bytes per name entry, `docs/PACKAGE_CHECK.md`). `UPreview.u` is the one `System/*.u` package with no record. **Both targets run it** — a generated tree is described the same way a placed one is, so a `full --emit` build hands back its own `Packages.md5` and a manifest |
 | 8 | `boot` | the rebuilt image boots | **blocked** on 5-7; the harness exists (`tools/xemu/smoke.py`, `docs/XEMU.md`) |
 
 So 6.1 is *built through repack*: the container is a non-risk (stages 1-2), the input tree carries the defaults
 bytes for **2,312 of 2,319** classes (stages 3-4; `docs/COMPILE.md` is the count and the seven that are left), and
-stages 5-6 run through the front end and the writer this project wrote. What is still missing is not a stage: it is
-the seven classes whose only located parse contradicts their own declaration, and the binary serialisation of an
-*edited* defaults block, which no tool here writes.
+stages 5-6 run through the front end and the writer this project wrote, and stage 4b compiles the defaults the
+class carries into its binary property stream (**1,519 of 1,986** blocks reproduce the shipped bytes,
+`make defaults-write`). What is still missing is not a stage: it is the seven classes whose only located parse
+contradicts their own declaration, and the element grammars the stream writer refuses — arrays of structs and the
+delegate property, 451 of 1,986 blocks.
 
 ## The two targets (PLAN 6.4)
 

@@ -941,9 +941,10 @@ def render_doc(csv_path):
 
 def splice(text, block):
     if DOC_BEGIN in text:
-        pre = text[:text.index(DOC_BEGIN)]
-        post = text[text.index(DOC_END) + len(DOC_END):]
-        return pre + block + post
+        start = text.index(DOC_BEGIN)
+        # The end marker is generic and a page carries several blocks, so it is the one *after* this begin.
+        end = text.index(DOC_END, start) + len(DOC_END)
+        return text[:start] + block + text[end:]
     return text.rstrip() + "\n\n" + block + "\n"
 
 
@@ -983,6 +984,18 @@ def main():
     if args.rules:
         rules(args.system)
         return 0
+    if args.write_doc or args.check_doc:
+        # The block is a rendering of the committed artifact, so the gate is dump-free: `make ci` compares what
+        # `inventory/defaults_write.csv` records with what the page says, and only a sweep needs the packages.
+        if not args.csv:
+            ap.error("--write-doc/--check-doc need --csv (the committed artifact)")
+        block = render_doc(args.csv)
+        if args.write_doc:
+            write_doc(args.write_doc, block)
+            print("wrote %s" % args.write_doc)
+        if args.check_doc:
+            return check_doc(args.check_doc, block)
+        return 0
     if not args.system:
         ap.error("a System directory is required")
     edit = None
@@ -993,13 +1006,6 @@ def main():
         edit = {"package": m.group(1), "class": m.group(2), "property": m.group(3), "value": m.group(4)}
     sweep(args.system, tree=args.tree, write_dir=args.write_dir, edit=edit, outdir=args.out,
           show=args.show)
-    if args.write_doc or args.check_doc:
-        block = render_doc(args.csv)
-        if args.write_doc:
-            write_doc(args.write_doc, block)
-            print("wrote %s" % args.write_doc)
-        if args.check_doc:
-            return check_doc(args.check_doc, block)
     return 0
 
 
