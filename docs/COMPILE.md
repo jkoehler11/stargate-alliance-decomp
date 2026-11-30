@@ -188,13 +188,13 @@ Two measurements, in the order of what they prove about the encoder:
 
 <!-- generated:defaults-write -->
 
-**1986 of 1986 located blocks re-encode from their own parse; 1942 of 1986 compile from the rendered text, byte for byte.**
+**1986 of 1986 located blocks re-encode from their own parse; 1953 of 1986 compile from the rendered text, byte for byte.**
 
 | | blocks |
 |---|---:|
 | located blocks | 1986 |
 | identity: re-encoded from the parse | **1986 exact** |
-| text: compiled from the tree | **1942 exact**, 13 differ, 26 refused |
+| text: compiled from the tree | **1953 exact**, 2 differ, 26 refused |
 | blocks carrying a struct | 362 |
 | blocks carrying an array | 377 |
 

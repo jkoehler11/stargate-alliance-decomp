@@ -227,21 +227,18 @@ def encode_tag(name_idx, type_id, value, size, struct_idx=None, array_index=0, b
 
 
 def fstring_layout(text):
-    """The FString form this build ships: a length prefix counting the NUL, the bytes, then the NUL.
+    """The FString form this build ships: a compact-index length (text + NUL), the bytes, then the NUL.
 
-    Measured over the corpus's `Str` tags (`--rules` prints the layout histogram): a text of 1..127 characters
-    uses the one-byte prefix, 128..32767 the two-byte form with bit 15 set on the first byte, and an **empty**
-    string is the single byte `00` -- the prefix counts the NUL only when there is text.
+    Measured over the corpus's `Str` tags (`--rules` prints the layout histogram) and over the 22 prefixes
+    that reach the second form: **every** tag's `size - text bytes` is 2, and the prefix is a compact index
+    whose value is the text length plus one -- one byte below 64 characters, two above (`41 01` for 64), and
+    the four-byte form exists for the same reason. An empty string is the single byte `00`, because its
+    prefix counts a NUL it does not store.
     """
     raw = text.encode("latin-1", "replace")
     if not raw:
         return b"\x00"
-    need = len(raw) + 1
-    if len(raw) < 0x80:
-        prefix = bytes([need])
-    else:
-        prefix = struct.pack("<H", need | 0x8000)
-    return prefix + raw + b"\x00"
+    return write_index(len(raw) + 1) + raw + b"\x00"
 
 
 # ----------------------------------------------------------------------------------------------- package view

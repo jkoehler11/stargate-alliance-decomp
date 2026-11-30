@@ -66,16 +66,18 @@ def read_array_index(buf, off):
 
 
 def read_fstring(buf, start, size):
-    """Decode an FString whose value region is `size` bytes at `start` (length prefix counts the NUL)."""
+    """Decode an FString whose value region is `size` bytes at `start`.
+
+    The length prefix is a **compact index** -- the same codec as a name index, minus the sign bit -- whose
+    value is the text length plus one, and the text follows it with its terminating NUL. A 63-character text
+    is one prefix byte; a 64-character one is two (`41 01`), so a reader that assumes "bit 7 means two bytes"
+    decodes every text of 63..127 characters with a stray first character. Measured over the located
+    defaults blocks: all **22** prefixes with bit 6 set read as a compact index equal to `size - 2`.
+    """
     if start >= len(buf):
         return None
-    n = buf[start]
-    used = 1
-    if n & 0x80:
-        if start + 1 >= len(buf):
-            return None
-        used = 2
-    return buf[start + used:start + size].split(b"\0")[0].decode("latin1", "replace")
+    _n, off = read_index(buf, start)
+    return buf[off:start + size].split(b"\0")[0].decode("latin1", "replace")
 
 
 def struct_fields(buf, pkg, native_width=None, depth=0):
