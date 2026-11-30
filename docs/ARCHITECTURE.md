@@ -78,9 +78,15 @@ UnrealScript objects are C++ objects with a table, and the table is the whole in
 ```
 UObject                    0x00077860 (constructor), 0x6c-byte instance
   +0x00  vtable  ->  class table (492 of them, 30..143 slots)
-  vtable +0x54  (slot 21)  =  0x0004bf20   ProcessEvent      <- in 492/492 tables
+  vtable +0x10  (slot 4)   =  0x0004c4a0   ProcessEvent(Function, Parms)      <- 327 tables
+                            0x000c4f30   Actor's event gate (tail-calls it) <- 165 tables: Actor + below
+  vtable +0x54  (slot 21)  =  0x0004bf20   ProcessEvent(Function, Parms, Result) <- 492/492 tables
 ```
 
+Two `ProcessEvent` overloads are virtual at fixed slots, and the two-argument one is the slot a
+load raises its script events through (`docs/systems/CHECKPOINTS.md`). `Actor` overrides it with a
+36-byte gate — an actor whose `+0xa0` object is missing, or whose `+0x548` byte has bit 3 clear, or
+that is raised while `0x005fe12c` is non-zero never sees the event, and nothing logs the drop.
 `ProcessEvent` takes the script function's `FFrame` and runs the bytecode. Its by-name twin sits at
 `0x00064770`, the binder at `0x0003a030`, and `FFrame::Step` — the interpreter loop — at `0x000398e0`
 (1,583 bytes). `UObject::ProcessInternal` at `0x00048bf0` is the native half the VM calls into. Those

@@ -1092,6 +1092,9 @@ startup name table gives each engine name its own global; rebuilt from the body 
 store-to-name pairing is right. The loader reads `LoadSaveGameInfo`'s global (`0x007ab180`) at `0x00135064`
 and `PostLoadSavedGame`'s (`0x007aafd8`) at `0x001350df`; each is resolved on the object by `FUN_00062ff0`
 (its own literal is `Failed to find function %s in %s`) and called through the receiver's table at **`+0x10`**
+— the two-argument `ProcessEvent`, not the four-argument one at `+0x54`, and for an actor that is a slot
+`Actor` overrides (see *the slot the load dispatches through*, below). The script `function PostLoadSavedGame`
+the SG-1 pawns override into `ResetToPlayer` is dispatched *by* the load, after it.
 — i.e. *not* `ProcessEvent`'s `+0x54`. The script `function PostLoadSavedGame` the SG-1 pawns override into
 `ResetToPlayer` is dispatched *by* the load, after it.
 
@@ -1100,12 +1103,28 @@ does three things, all at the level it already holds:
 
 * it collects the non-null actors whose `byte [actor+0x78] & 1` is clear, starting at index 2
   (`0x001352b9`–`0x0013531b`), so the array's first two entries are not actors;
+* it validates each collected pointer with `FUN_00063cb0` — the object-index check (see below) — and logs
 * it validates each collected pointer with `FUN_00063cb0` — the body whose own literals are
   `Invalid object index %i`, `This is: %s`, `Empty slot`, `Other object in slot`, `Other is: %s` — and logs
   `[VL:LOADSAVE]: Invalid reference to actor: %d` (literal `0x00508e38`, site `0x00135347`) for each failure,
   printing the loop index rather than the object's;
 * it writes the survivors back into `[level+0x2c]` (`0x00135410`) and rebuilds the array at `[level+0x114c]`
   (`0x0013542c`).
+
+**`FUN_00063cb0` is the object-index check, and the arity that hid it was the sweep's, not the body's.**
+`tools/argc-pass.py` now bounds the read with the span `symbols/xbox_functions.csv` gives the target (359
+bytes here) instead of a fixed 0x1800-byte sweep, and the difference is the whole answer: bounded, the
+body ends in **five plain `ret`s** and reads **no stack argument** (`this` in `ecx`, the answer in `eax`);
+the two `ret imm16` the old sweep attributed to it (`0x0006481a`, `0x00064a27`) are its neighbours'
+epilogues, which is what "MIXED: both plain ret and ret imm16" was reporting. With the body alone read,
+it is one function: it takes `this`, reads the object's own index at `this+4`, rejects an index outside
+the object array (**count at `0x006c21b4`**, base `0x006c21b0`), rejects an empty slot, and answers **1
+only when `objects[this->Index] == this`** — the object-index validity test, naming the class through
+`[this+0x24]+0x20` in its `This is: %s` lines. So the loader's per-actor validation is exactly "is this
+pointer still the object its index slot names", and `[VL:LOADSAVE]: Invalid reference to actor: %d` is
+this function answering 0 for one of its four reasons. The 20 direct `E8` sites range over `Core_UnObj`,
+`Core_UnProp`, `Core_UnLinker`, `Engine_UnChan`, `Engine_UnLevAct` and `Engine_UnAudio`, so it is an
+engine-wide assertion rather than a loader helper.
 
 `PostLoadSavedGame` is then dispatched per surviving actor — the loop at `0x001350a6`–`0x0013510a`, gated on
 `byte [actor+0x3c] == 2` and a non-null `[actor+0xc0]`, with `FUN_000c4a50` (an `Engine` body) called on it
@@ -1215,6 +1234,67 @@ asserts belong to where the map does.
 
 **The name table.** 290 startup names are paired to their store, and the three `PLAN.md` already stated come back at their own rows: `LoadSaveGameInfo` row 118 -> `0x007ab180`, `PostLoadSavedGame` row 176 -> `0x007aafd8`, `PreSaveGame` row 189 -> `0x007ab408`.
 <!-- /generated:load-binding -->
+
+## The slot the load dispatches through: `+0x10` is the two-argument `ProcessEvent`, and `Actor` overrides it
+
+`inventory/class_event_slot.csv` (`make class-slot-census`) reads the dword at a chosen offset of every
+one of the 492 tables `inventory/xbe_class_tables.csv` bounds, joins each row to the class that owns the
+table and to its parent, and groups the classes by body. At `+0x10` (slot 4) the 492 tables hold **two**
+bodies and nothing else:
+
+| body | bytes | tables | classes |
+|---|---:|---:|---|
+| `0x0004c4a0` `Core` | 847 | 327 | every class **not** under `Actor` |
+| `0x000c4f30` `Engine` | 36 | 165 | `Actor` and every class below it |
+
+**`0x0004c4a0` is `ProcessEvent(Function, Parms)`, the two-argument dispatcher.** The frame it is entered
+with is `this` in `ecx`, `UFunction*` at `[ebp+8]`, `void* Parms` at `[ebp+0xc]` — the shape `0x000c4f30`
+inherits when it does not tail-jump. It starts from the same `GIsRunning` global `0x0004bf20` reads
+(`0x005fe104`, "skip the whole dispatch when the engine is not running"), and it special-cases a native
+whose index (`Function+0x20`) is in `0x12c..0x16b` by testing one bit of a 64-bit mask held one object out.
+For a script function (`iNative == 0` at `Function+0x84`) it builds the frame the script body expects
+(vtable `0x004d9618`, `Node = Function`, `Locals` sized from `Function+0x40` and zeroed, the parm block
+copied in), calls `Function->Func` (`Function+0x90`), copies the return value back into `Parms`, and then
+walks the out-parameter chain at `Function+0x6c` calling `+0xc0` on each — `CopyCompleteValue`'s shape. A
+native (`FunctionFlags & 0x400`) goes through the receiver's own `+0x1c` slot instead. Around all of it it
+keeps a recursion counter (`0x005fe13c`), reads `rdtsc` at depth 1, and logs `BEGIN %s %s` / `END   %s %s`
+at line 900 when the profiling global is set, which is why the body carries five calls to the log wrapper
+`0x00057440`.
+
+So both slots are `ProcessEvent`, and they are different functions: `+0x54` is `0x0004bf20`, the
+four-argument form (`Function`, `Parms`, `Result`) that `docs/NATIVE_VM.md` §4.3 already documents, holds
+in **492 of 492** tables and is overridden by nobody; `+0x10` is the two-argument form and has exactly one
+override.
+
+**The override is `Actor`'s, and it is a gate, not a behaviour.** `0x000c4f30` reads a pointer at
+`this+0xa0`; if that pointer is null, or the byte at its `+0x548` has bit 3 clear, or the global at
+`0x005fe12c` is non-zero, it returns at once — `ret 0xc`, three dwords, `this` and the two arguments it
+never passed on. Otherwise it tail-jumps `0x0004c4a0` with the arguments untouched. The class set is what
+makes this a measurement rather than a guess: **all 165** tables carrying it are `Actor` or below it, and
+no non-actor class carries it. `GameInfo` is the one actor-class row whose parent edge is `no-edge` in
+`inventory/class_table_parent_edges.csv`; its `script_super` is `Info`, which is why the census takes the
+`extends` header as the fallback.
+
+**What that settles for a load.** The loader raises `LoadSaveGameInfo` (on the level's `GameInfo`) and
+then `PostLoadSavedGame` (per surviving actor) through `+0x10`, so it is calling the ordinary two-argument
+event dispatcher and not an engine private path. And because the receiver of `PostLoadSavedGame` is an
+actor, every one of those dispatches passes through `Actor`'s gate: an actor whose `+0xa0` object is
+missing, whose `+0x548` byte has bit 3 clear, or which is raised while `0x005fe12c` is non-zero, **receives
+nothing and reports nothing** — the gate returns normally, so the loader's loop counts a success. The
+file's property stream still positions the object; only the script event that would follow it is dropped.
+That is the shape to look for when a load restores the world and leaves the pawns where the file put them.
+
+**What it does not name.** The three operands of the gate are unnamed: which field of `Actor` sits at
+`+0xa0`, what the byte at `+0x548` of that object is (a level-side flag, if `+0xa0` is the level), and what
+`0x005fe12c` counts. `inventory/class_event_slot.csv`'s `parent` column and the class split are the part
+that is measured; the next instrument is a store census of `Actor+0xa0` and of `0x005fe12c`.
+
+## Not measured
+
+* What `Actor`'s `+0x10` override gates on. The slot and the override's class set are measured
+  (`inventory/class_event_slot.csv`); its three operands — the field at `Actor+0xa0`, the byte at that
+  object's `+0x548` and the global at `0x005fe12c` — are read but unnamed, and naming them is a store
+  census of the two addresses, not another read of the load path.
 
 ## Not measured
 
