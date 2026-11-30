@@ -147,6 +147,39 @@ drift rows** are stock-lineage disagreements and stay unresolved. The 12 seconda
 not against UT2004. The 126 `GUI` package also gives a partial twin (71 of 148, 38 same / 33 fork; 77
 no-stock), but `GUI` is not in the 3374 primary table.
 
+### The drift rows, attributed to a stock line
+
+`drift` asks whether the *stock trees* disagree, so it says nothing about the fork. `tools/stock-decl-lineage.py`
+asks the fork's side of the same question (`inventory/stock_decl_lineage.csv`): for each of the 298 classes the
+diff table does not call `same`, which stock line's declaration set -- the same `(kind, name)` read, `super`
+included -- equals the fork's.
+
+| the fork's declarations equal | drift rows | what it means |
+|---|---:|---|
+| both UT2004 builds (3339 and 3374) | **47** | the lines disagree with each other; the fork is on the UT2004 side, so the row is not a fork edit |
+| the 126 runtime only | **7** | the fork is on the older lineage for this class |
+| the union of the 126 and 3374 sets | **1** | `UnrealEd.SkelPrefsEditProps`, whose `super` is 126's too |
+| no stock line | **70** | the fork's own revision, or a line none of these trees carries |
+
+The seven `126-line` rows are `Engine.ObjectPool`, `Engine.VolumeTimer` and five `GamePlay` actions and triggers
+(`ACTION_DestroyActor`, `ACTION_SetHidden`, `BlockedPath`, `RockingSkyZoneInfo`, `TriggeredCondition`): the older
+lineage has members of theirs that UT2004 dropped and the fork keeps -- object pooling, a `VolumeTimer`'s
+`A`/`V`/`TimerFrequency`, `PostBeginPlay` on two of the actions. Three of the 47 UT2004-line rows (`Engine.Admin`,
+`Engine.KVehicle`, `Engine.KVehicleFactory`) also carry their UT2004 `super`.
+
+**The 70 `none` rows are where the fork's own revision sits, and the artifact names it.** 57 of them carry at
+least one declaration no stock line has -- **857** in total, concentrated in `Engine.Pawn` (136),
+`Engine.PlayerController` (120), `Engine.Actor` (83), `Engine.Weapon` (63) and `Engine.Controller` (49).
+`Core.Object`'s additions are the 2005 log surface (`ClearLogFilter`, `ListLogFilters`, `MarkForSaveGame`,
+`PadString`, `struct LiveUser`), `Engine.Actor`'s are the `MSGT_*`/`MSGC_*` message constants, and
+`Editor.EditorEngine`'s are editor switches (`UseOldInterface`, `UseClassicMoveActors`, `DontUseArcball`). The
+shape is a build newer than UT2004's rather than a class edited by hand. All 39 `fork` rows land in `none`, which
+is the control: a class the stocks agree on and the fork differs from cannot equal a line.
+
+`inventory/stock_decl_lineage_names.csv` carries the 3,096 declarations that decide these verdicts, each with its
+presence in the fork and in 3374, 3339 and 126, so a row's verdict can be re-read without the trees. `--check`
+reconciles the class rows against the diff table and the declaration rows against the class rows, with no dump.
+
 ## The 126/0 lineage: it ships the text, and it splits the drift
 
 The UE2 Runtime 2226 (126/0) ships `TextBuffer` text: the run parses **606 classes**, all with the text index
@@ -185,7 +218,8 @@ three trees (685 classes). The other **eleven packages have no 3374 row at all**
 
 The 126/0 lineage gives `GUI` a partial twin — 71 of its 148 classes (38 same,
 33 fork; 77 no-stock), so 71 of these 1,634 have a stock declaration in the older
-lineage and **1,563** have no stock twin of any lineage checked so far. The rows
+lineage and **1,563** have no stock twin of any lineage checked so far -- a number the whole-tree scan
+below cuts to **1,513**, because 50 of them are named by a stock package of another name. The rows
 are in `inventory/stock_decl_gui.csv` (148 rows; `stock_decl_gui_names.csv`
 holds the 716 declarations); `make stock-decl-gui` regenerates them.
 
@@ -212,12 +246,46 @@ The counts are sums of `inventory/classes.csv`'s `functions`,
 `native_functions`, `states` and `properties` by `package`; the shared set is the
 `packages_shared` row of `inventory/stock_decl_summary.csv`.
 
+## Every stock package, by class name
+
+The same-package join can only see a class that kept its package. `tools/stock-twin-scan.py` drops that
+assumption: it reads every class export of all **81 stock packages** in the three trees (35 + 35 + 11) and joins
+the fork's 2,319 class names to them, case-folded, so `Gameplay` and `GamePlay` are one package
+(`inventory/stock_twin_scan.csv`).
+
+| the class name is declared by | classes | of which |
+|---|---:|---|
+| a stock package of the same name | **624** | 553 of the shared seven, 71 of `GUI` (126) |
+| only a differently named stock package | **50** | listed below |
+| no stock package | **1,645** | 1,513 of the eleven, 132 of the shared seven |
+
+The 50 are the fork's relocated stock classes, by package: **38 `StargateGame`** -> `UnrealGame` 32 (`UnrealPawn`,
+`UnrealPlayer`, `TeamAI`, `DeathMatch`, `CTFGame`, `CTFFlag`, `GameObject`, `TriggeredObjective`, ...),
+`XInterface` 3 (`DrawOpBase`, `DrawOpImage`, `DrawOpText`), `XWeapons` 2 (`ShieldEffect`, `LimitationVolume`),
+`XEffects` 1 (`DirtImpact`); **7 `StargateContent`** -> `XWeapons` 4 (`GRENADE`, `SNIPERRIFLE`, `GrenadeAmmo`,
+`SniperRiflePickup`), `GamePlay` 1 (`ACTION_Jump`), `XPickups` 1 (`ShieldPickup`), `UnrealGame` 1
+(`TeamVoicePack`); **3 `GUI`** -> `XInterface` (`GUISectionBackground`, `PropertyManagerBase`, `moSlider`);
+**2 `StargateMenus`** -> `RTInterface` (`MainMenu`, `QuitPage`).
+
+So of the eleven packages' 1,634 classes, **1,513 appear in no stock package of any name**, and the 50 are exactly
+the difference from the 1,563 this page carried. `UWindow` (78), `UDebugMenu` (38), `AmbientCreatures` (18),
+`UPreview` (4) and the fork's own three content packages (`Sharpeffects` 158, `StargateVehicles` 142,
+`Stargateeffects` 77) declare nothing any stock tree carries.
+
+Two cross-checks fall out of the artifacts. The shared seven's 132 twinless classes are 134 in the diff table: the
+two extra rows are `GamePlay.ACTION_ChangeTeam` and `GamePlay.counter`, whose 126 class export exists but whose
+`ScriptText` does not parse, which is why the declaration table cannot compare them. And the 50 are *names*:
+whether `StargateGame.UnrealPawn` is a copy of `UnrealGame.UnrealPawn` is a declaration diff away, and that diff is
+the next instrument rather than this measurement.
+
 ## Not measured
 
 * What any of these classes do. The bodies are the script decompilation (`$WORK/UnrealScript`), which by
   policy is not committed.
 * The C++ side of the fork beyond ucpp natives. Only native declarations show up in the class table;
   changes inside stock engine functions are invisible to this measurement and belong to 4.8's native half.
-* The fork's own 2005 engine revision. The 126/0 lineage splits UT2004-versus-2005 drift, but it is not
-  Perception's fork lineage; a difference that is neither stock nor clean fork remains unresolved in the
-  125 drift rows.
+* The fork's own 2005 engine revision. The drift rows are attributed (47 on the UT2004 line, 7 on the 126
+  line, 1 the union, 70 on no line), but "on no line" is not "Perception's": it is also what a later UE2.5
+  build than 3374 would look like, and no tree here dates those 857 declarations.
+* Whether a relocated class is a *copy*. The 50 names the twin scan finds under another package are a name join;
+  their declarations are not yet diffed against the stock class they share a name with.
