@@ -7409,9 +7409,24 @@ buffer". An edit now moves the text payload, the body and the pair together — 
 `"Build: X"` makes the class text one character longer, the function payload 81 → 82, the text payload one byte
 longer (file 285,884 → 285,886), and of the class's two function pairs one is unmoved (the edit is inside that
 body) while the declaration after the edit moves by exactly one character. The pair rule still refuses a class
-whose candidate list changes shape (a text edit that adds or removes a declaration), which is the one edit shape
+whose candidate list changes shape *for one name* (a name declared in two states), which is the one edit shape
 not measured here. None of this changes U46's own question — *which side moved* — which is still about the 19
 spans in 17 classes and still needs a second build or a published source tree to settle.
+
+**2026-11-30, later still: a declaration removed from the text moves the pair and the table together.**
+`tools/uscript-package.py --drop PACKAGE/CLASS.FUNCTION` cuts one declaration out of a class text, writes the
+class's `ScriptText` from the shorter text and drops the `Function` export and its payload — the export-set edit
+the note above called "not measured". `StargateMenus/SinglePlayerNewGame.DoNo` (the package's last export, an
+override its base still declares): text 623 → 578 characters, exports 1,809 → 1,808, file 285,884 → 285,782,
+**333 of 333** remaining bodies written from the emitter, 0 refused, same sha256 on a second run. The three
+declarations after the cut are recomputed and move by **exactly the cut (-45 characters, -5 lines)**, the one
+before it does not move, and the class's four remaining exports are exactly the four declarations its text
+carries. So the pair is a *position* in a text whose declaration set moved, and the "shape changes" refusal is
+about a name with two candidate declarations, not about a text whose overall declaration list changed.
+**What is still not measured is the other direction:** adding a declaration needs a `Function` payload, whose
+six-value front has only its sixth value decoded (the export's own name); the other five are what a synthesis
+would have to invent, and this entry is where that stays open. A drop is also only legal on the export table's
+last record: indices are positions, and a middle removal renumbers every record after it.
 
 ## U48. 1,030 classes are named by no content, no script and no reachable default — measured, and narrowed to 174
 

@@ -1,0 +1,2 @@
+package,functions,emitted,carried,missing,pairs_exact,pairs_differ,pairs_absent,resized,texts,texts_changed,texts_resized,bytes_shipped,bytes_rebuilt,identical,sha256,note,dropped
+StargateMenus.u,333,333,0,0,328,1,0,1,1,1,1,285884,285782,0,6c4355b00e7a24f2,pairs shifted 4 (exact 3),1

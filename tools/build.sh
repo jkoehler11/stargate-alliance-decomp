@@ -13,6 +13,11 @@
 # writes it, package-check and the manifest report it as the edit rather than failing the build, and every other
 # package still has to be the source's own file. Without `--edit` the three gates stay strict.
 #
+# `--drop PACKAGE/CLASS.FUNCTION` is the edit that removes a *declaration*: stage 6 drops its `Function` export and
+# payload and rewrites the header's export count, and the class's text must lose the same block (the `--edit` file
+# above), or the two disagree and stage 6 refuses. The package is an expected diff like an edited one. Only the
+# export table's last record can be dropped -- indices are positions (`docs/COMPILE.md`).
+#
 #   tools/build.sh --dry-run                      # everything that needs no compiler
 #   SG1_DUMP=~/sg1/dump tools/build.sh            # + the dump-side stages (target `full`)
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid   # the packages a hybrid build carries, with a manifest
@@ -20,6 +25,9 @@
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target full --emit     # the same tree, no place-by-copy stage
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit \
 #       --edit StargateMenus/MainMenu=$WORK/MainMenu.uc         # an edited class, the rest of the tree unchanged
+#   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit \
+#       --edit StargateMenus/SinglePlayerNewGame=$WORK/SPNG.uc \
+#       --drop StargateMenus/SinglePlayerNewGame.DoNo           # a declaration removed: its export and payload go
 #
 # Two targets (PLAN 6.4): `hybrid` is our scripts + the original assets, `full` is our scripts + re-extracted
 # assets. Both run the same compile/repack/describe stages; `hybrid` also places the shipped payloads when the
@@ -40,6 +48,7 @@ target=full
 emit=0
 edits=""
 edited=""
+drops=""
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --dry-run) dry=1 ;;
@@ -49,6 +58,13 @@ while [ "$#" -gt 0 ]; do
             case "${1:-}" in
                 *=*) edits="$edits $1" ;;
                 *) echo "--edit takes PACKAGE/CLASS=FILE"; exit 2 ;;
+            esac
+            ;;
+        --drop)
+            shift
+            case "${1:-}" in
+                */*.*) drops="$drops $1" ;;
+                *) echo "--drop takes PACKAGE/CLASS.FUNCTION"; exit 2 ;;
             esac
             ;;
         --target)
@@ -69,8 +85,20 @@ if [ -n "$edits" ] && [ "$emit" != 1 ]; then
     echo "--edit needs --emit: without a compiler stage the edited tree is never written"
     exit 2
 fi
-
+if [ -n "$drops" ] && [ "$emit" != 1 ]; then
+    echo "--drop needs --emit: the declaration's export goes away in stage 6, which --emit turns on"
+    exit 2
+fi
 say() { printf '%s\n' "$*" | tee -a "$summary"; }
+
+# A drop is a table edit as well as a text one, so its package is an expected diff like an `--edit` one: the writer
+# takes the class's text from the *unmerged* tree, so the tree has to lose the declaration too or stage 6 refuses
+# the pair (the derived text and the tree's text disagree).
+for spec in $drops; do
+    pkg=${spec%%/*}
+    edited="$edited $pkg"
+    say "DROP  $spec  (expected to differ: $pkg.u)"
+done
 
 stage() {  # stage NAME COMMAND...
     name=$1; shift
@@ -208,9 +236,10 @@ elif [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
     mkdir -p "$out/workdir/System"
     stage compile python3 tools/uscript-emit.py --tree "$out/source-tree" --dump "$system" \
         -o "$out/emit" --residue-out "$out/emit/res"
+    drop_flags=$(for spec in $drops; do printf -- '--drop %s ' "$spec"; done)
     stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" \
         --write "$out/workdir/System" --text-dir "$out/text-tree" --csv "$out/package_emit.csv" \
-        --defaults-dir "$out/defaults-streams"
+        --defaults-dir "$out/defaults-streams" $drop_flags
 elif [ "$emit" = 1 ]; then
     skip compile "--emit needs the dump and a source tree (stage 3)"
     skip repack "needs stage 5"
