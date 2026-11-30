@@ -1,0 +1,17 @@
+metric,value,detail
+classes_relocated,50,rows of stock_twin_scan.csv whose stock package differs
+target_GamePlay,1,
+target_RTInterface,2,
+target_UnrealGame,33,
+target_XEffects,1,
+target_XInterface,6,
+target_XPickups,1,
+target_XWeapons,6,
+verdict_same,11,
+verdict_fork,39,
+declarations,746,
+deviations,291,fork declarations not in the stock namesake
+missing,658,stock declarations the fork lacks
+name_rows,919,
+names_fork-add,276,
+names_fork-drop,643,
