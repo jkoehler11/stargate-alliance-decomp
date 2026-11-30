@@ -18,38 +18,38 @@ Per class, four things a compiler would need:
 
 <!-- generated:compile-readiness -->
 
-**2,312 of 2,319 classes (99.7%) have every input.**
+**2,319 of 2,319 classes (100.0%) have every input.**
 
 | `defaults_state` | classes | evidence | blocks the compile loop? |
 |---|---:|---|---|
 | `read` — a block the renderer writes, every tag a property the class declares | 1,197 | `clean` in the emit ledger | no |
 | `not-applicable` — no properties anywhere in its ancestry | 869 | nothing to set | no |
 | `empty` — the record closes on the payload's terminator: no defaults buffer | 246 | `empty-block` in the misses ledger | no |
-| `no-block` — a located parse contradicts the class and no offset of the payload carries a block that names only declared properties | 0 | `no-block` in `inventory/defaults_no_block.csv`, control 40 of 40 recovered | no |
-| `contradicted` — a located parse the class cannot account for | 7 | `type-contradiction`, `single-property` or `trailer-over-64` | yes |
+| `no-block` — a located parse contradicts the class and no offset of the payload carries a block that names only declared properties | 7 | `no-block` in `inventory/defaults_no_block.csv`, control 40 of 40 recovered | no |
+| `contradicted` — a located parse the class cannot account for | 0 | `type-contradiction`, `single-property` or `trailer-over-64` | yes |
 
 | package | classes | ready | empty | no-block | contradicted |
 |---|---:|---:|---:|---:|---:|
 | `StargateContent` | 567 | 100.0% | 10 | 0 | 0 |
-| `Engine` | 367 | 99.5% | 83 | 0 | 2 |
+| `Engine` | 367 | 100.0% | 83 | 2 | 0 |
 | `StargateGame` | 306 | 100.0% | 43 | 0 | 0 |
-| `GamePlay` | 262 | 99.6% | 22 | 0 | 1 |
+| `GamePlay` | 262 | 100.0% | 22 | 1 | 0 |
 | `Sharpeffects` | 158 | 100.0% | 2 | 0 | 0 |
 | `GUI` | 148 | 100.0% | 5 | 0 | 0 |
-| `StargateVehicles` | 142 | 99.3% | 4 | 0 | 1 |
-| `StargateMenus` | 98 | 99.0% | 3 | 0 | 1 |
+| `StargateVehicles` | 142 | 100.0% | 4 | 1 | 0 |
+| `StargateMenus` | 98 | 100.0% | 3 | 1 | 0 |
 | `UWindow` | 78 | 100.0% | 44 | 0 | 0 |
 | `Stargateeffects` | 77 | 100.0% | 3 | 0 | 0 |
 | `UDebugMenu` | 38 | 100.0% | 4 | 0 | 0 |
 | `AmbientCreatures` | 18 | 100.0% | 1 | 0 | 0 |
 | `Editor` | 16 | 100.0% | 2 | 0 | 0 |
-| `IpDrv` | 14 | 85.7% | 3 | 0 | 2 |
+| `IpDrv` | 14 | 100.0% | 3 | 2 | 0 |
 | `UnrealEd` | 12 | 100.0% | 6 | 0 | 0 |
 | `Core` | 7 | 100.0% | 4 | 0 | 0 |
 | `Fire` | 7 | 100.0% | 7 | 0 | 0 |
 | `UPreview` | 4 | 100.0% | 0 | 0 | 0 |
 
-Blockers across the tree: defaults-contradicted 7.
+Blockers across the tree: none.
 
 <!-- /generated -->
 
