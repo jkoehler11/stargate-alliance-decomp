@@ -198,22 +198,22 @@ are the `Function`s the emitter does not model (scriptless, operator, native stu
 
 **18 of 18 packages regenerated from emitted bodies are the shipped file, byte for byte.**
 
-12,472 `Function` payloads, **11,687 written from the emitter's output**, 785 carried; the class-text pair the writer re-derives agrees with the shipped pair on **11,668 of 11,687** rows. With `--text-dir` it also writes **2,319 `ScriptText` payloads** from the tree, **0 of them changed** and 0 resized.
+12,472 `Function` payloads, **11,687 written from the emitter's output**, 785 carried; the class-text pair the writer re-derives agrees with the shipped pair on **11,687 of 11,687** rows. With `--text-dir` it also writes **2,319 `ScriptText` payloads** from the tree, **0 of them changed** and 0 resized.
 
 | package | functions | from the emitter | carried | pair exact | pair differs | payloads resized | texts written | texts changed | file bytes | identical |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `AmbientCreatures.u` | 97 | 97 | 0 | 97 | 0 | 0 | 18 | 0 | 73,342 | yes |
 | `Core.u` | 214 | 19 | 195 | 19 | 0 | 0 | 7 | 0 | 79,165 | yes |
 | `Editor.u` | 37 | 23 | 14 | 23 | 0 | 0 | 16 | 0 | 457,514 | yes |
-| `Engine.u` | 3,842 | 3,396 | 446 | 3,391 | 5 | 0 | 367 | 0 | 3,090,635 | yes |
+| `Engine.u` | 3,842 | 3,396 | 446 | 3,396 | 0 | 0 | 367 | 0 | 3,090,635 | yes |
 | `Fire.u` | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 15,474 | yes |
 | `GUI.u` | 800 | 719 | 81 | 719 | 0 | 0 | 148 | 0 | 658,290 | yes |
-| `GamePlay.u` | 382 | 382 | 0 | 381 | 1 | 0 | 262 | 0 | 334,722 | yes |
+| `GamePlay.u` | 382 | 382 | 0 | 382 | 0 | 0 | 262 | 0 | 334,722 | yes |
 | `IpDrv.u` | 111 | 83 | 28 | 83 | 0 | 0 | 14 | 0 | 83,120 | yes |
 | `Sharpeffects.u` | 40 | 40 | 0 | 40 | 0 | 0 | 158 | 0 | 365,841 | yes |
-| `StargateContent.u` | 1,834 | 1,834 | 0 | 1,828 | 6 | 0 | 567 | 0 | 1,743,988 | yes |
-| `StargateGame.u` | 3,273 | 3,256 | 17 | 3,250 | 6 | 0 | 306 | 0 | 3,031,678 | yes |
-| `StargateMenus.u` | 334 | 334 | 0 | 333 | 1 | 0 | 98 | 0 | 285,884 | yes |
+| `StargateContent.u` | 1,834 | 1,834 | 0 | 1,834 | 0 | 0 | 567 | 0 | 1,743,988 | yes |
+| `StargateGame.u` | 3,273 | 3,256 | 17 | 3,256 | 0 | 0 | 306 | 0 | 3,031,678 | yes |
+| `StargateMenus.u` | 334 | 334 | 0 | 334 | 0 | 0 | 98 | 0 | 285,884 | yes |
 | `StargateVehicles.u` | 549 | 545 | 4 | 545 | 0 | 0 | 142 | 0 | 498,874 | yes |
 | `Stargateeffects.u` | 58 | 58 | 0 | 58 | 0 | 0 | 77 | 0 | 131,482 | yes |
 | `UDebugMenu.u` | 157 | 157 | 0 | 157 | 0 | 0 | 38 | 0 | 402,839 | yes |
@@ -237,13 +237,22 @@ class moves: the package is a function of the emitted bodies.
 
 **The class-text pair (UNKNOWNS U46) is a position, and the writer treats it as one.** Each `Function` payload's
 `w1`/`w2` names a declaration's position inside the class's `ScriptText`, so a text that changes length moves it.
-`--refresh-pairs` re-derives the pair from the text and counts where the rule and the shipped pair disagree:
-**11,668 exact, 19 differ** — the same 19 `docs/UNKNOWNS.md` already names, re-measured by the writer rather than
-by the reader. Those 19 are **left alone**, because their class text does not change here and "fixing" a pair the
-text does not justify would be inventing a difference. When the text *does* change, the pair moves with it:
-prepending seven characters and one newline to `PlayerController`'s text moved **486 of its 487 function pairs by
-exactly that many characters and one line**, and the one exception is `DualServerMove` — the row U46 already
-records as 52 characters and 2 lines off. `--shift CLASS=TEXT` is that experiment.
+`--refresh-pairs` re-derives the pair from the text, and the rule it uses is the compiler's own: the position of
+the body's first **compiled statement**. Three things that look like a statement are not one, and each used to be
+read as a text difference — an `#ifdef` arm this build did not compile (`#ifdefPS2`/`#ifdefPC`; the build compiled
+the XBox arms), a `local` declaration split over two lines, and a `const` declaration inside a body. Skipping the
+three, the writer derives **11,687 of 11,687** pairs to the shipped (line, character) and leaves **nothing** as
+shipped: before the rule it was 11,668, with the 19 rows `docs/UNKNOWNS.md` U46 named. The reader that measures the
+same thing (`tools/header-run.py`, `make header-run`) moves with it, so the two tools are one rule, and its
+`--check` drives three synthetic bodies — one per shape — because a gate that only re-reads a CSV cannot see it
+regress.
+
+When the text *does* change the pair follows it, and the control is the rows that must not move: prepending
+`abcdef\n` (seven characters and one newline) to `PlayerController`'s text moves **335** of its **360** class-level
+`Function` pairs by exactly one line and seven characters, leaves **25** untouched because they sit before the
+insertion, and moves **none** by anything else. `--shift CLASS=TEXT` is that experiment; the earlier reading of
+486 of 487 was the same experiment over a pair set that included the `DualServerMove` residue row, which the rule
+now places.
 
 **The class's own text is a payload this writer writes too.** A compile loop edits a class's *text*, not only its
 bodies, so `--text-dir TREE` writes every class's `ScriptText` payload from the extracted source tree as well: the
@@ -716,29 +725,29 @@ a rebuild would not describe (`--check` in `make ci`, no dump).
 
 <!-- generated:compile-manifest -->
 
-**2319 of 2319 classes are written from this project's own output; the 1115 with nothing to write, the 14 that are native-only and the 17 whose U46 pairs are left as shipped are counted here and named in the artifact's `note` column.**
+**2319 of 2319 classes are written from this project's own output; the 1115 with nothing to write, the 14 that are native-only and the 0 whose U46 pairs are left as shipped are counted here and named in the artifact's `note` column.**
 
 | package | classes | bodies | state bodies | flags exact | pair residue rows | written |
 |---|---:|---:|---:|---:|---:|---:|
 | `AmbientCreatures` | 18 | 97 | 34 | 59 | 0 | 18 |
 | `Core` | 7 | 19 | 0 | 53 | 0 | 7 |
 | `Editor` | 16 | 23 | 0 | 37 | 0 | 16 |
-| `Engine` | 367 | 3396 | 365 | 3262 | 9 | 367 |
+| `Engine` | 367 | 3396 | 365 | 3262 | 0 | 367 |
 | `Fire` | 7 | 0 | 0 | 0 | 0 | 7 |
 | `GUI` | 148 | 719 | 5 | 734 | 0 | 148 |
-| `GamePlay` | 262 | 382 | 38 | 334 | 2 | 262 |
+| `GamePlay` | 262 | 382 | 38 | 334 | 0 | 262 |
 | `IpDrv` | 14 | 83 | 0 | 104 | 0 | 14 |
 | `Sharpeffects` | 158 | 40 | 7 | 31 | 0 | 158 |
-| `StargateContent` | 567 | 1834 | 669 | 1100 | 11 | 567 |
-| `StargateGame` | 306 | 3256 | 846 | 2317 | 9 | 306 |
-| `StargateMenus` | 98 | 334 | 0 | 334 | 2 | 98 |
+| `StargateContent` | 567 | 1834 | 669 | 1100 | 0 | 567 |
+| `StargateGame` | 306 | 3256 | 846 | 2317 | 0 | 306 |
+| `StargateMenus` | 98 | 334 | 0 | 334 | 0 | 98 |
 | `StargateVehicles` | 142 | 545 | 149 | 386 | 0 | 142 |
 | `Stargateeffects` | 77 | 58 | 12 | 46 | 0 | 77 |
 | `UDebugMenu` | 38 | 157 | 2 | 155 | 0 | 38 |
 | `UPreview` | 4 | 13 | 2 | 11 | 0 | 4 |
 | `UWindow` | 78 | 731 | 8 | 720 | 0 | 78 |
 | `UnrealEd` | 12 | 0 | 0 | 0 | 0 | 12 |
-| **all** | **2319** | **11687** | **2137** | **9683** | **33** | **2319** |
+| **all** | **2319** | **11687** | **2137** | **9683** | **0** | **2319** |
 
 <!-- /generated -->
 

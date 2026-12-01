@@ -1343,7 +1343,7 @@ Engine.u,IMusicActor,GetCurrentState,scripted,0,172,4359,34,26,2,strict,172,4358
 Engine.u,IMusicActor,TransitionSilence,scripted,0,182,4578,27,21,2,strict,182,4577,182,0,1,0,,1,4578,182,0,0
 Engine.u,IMusicActor,TransitionToSameState,scripted,0,196,4950,377,289,2,strict,196,4949,196,0,1,0,,1,4950,196,0,0
 Engine.u,PlayerChatManager,AcceptSpeech,scripted,0,37,1460,5,5,2,strict,37,1387,37,0,1,0,,1,1460,37,0,0
-Engine.u,IMusicActor,ResolveName,scripted,0,258,6497,47,41,2,strict,254,6409,258,0,0,0,,1,6410,254,87,4
+Engine.u,IMusicActor,ResolveName,scripted,0,258,6497,47,41,2,strict,258,6496,258,0,1,0,,1,6497,258,0,0
 Engine.u,Vehicle,PossessedBy,scripted,0,691,22455,445,332,2,strict,691,22454,691,0,1,0,,1,22455,691,0,0
 Engine.u,IMusicActor,SetTransition,scripted,0,275,6850,101,79,2,strict,275,6849,275,0,1,0,,1,6850,275,0,0
 Engine.u,IMusicActor,RecurseTransitionsFromTo,scripted,0,294,7527,339,244,2,strict,294,7526,294,0,1,0,,1,7527,294,0,0
@@ -2095,7 +2095,7 @@ Engine.u,PlayerController,ShortServerMove,scripted,0,2179,61023,63,46,2,strict,2
 Engine.u,Pawn,ReachedDestinationLocation,scripted,0,538,26323,113,75,2,strict,538,26322,538,0,1,0,,1,26323,538,0,0
 Engine.u,Pawn,ForceCrouch,scriptless,0,532,26205,2,0,,,,,,,,,,,,,,
 Engine.u,Pawn,ReachedDestination,scriptless,0,531,26173,7,0,,,,,,,,,,,,,,
-Engine.u,PlayerController,DualServerMove,scripted,0,2205,61738,350,266,2,strict,2203,61682,2205,0,0,0,,1,61686,2203,52,2
+Engine.u,PlayerController,DualServerMove,scripted,0,2205,61738,350,266,2,strict,2205,61737,2205,0,1,0,,1,61738,2205,0,0
 Engine.u,Pawn,PostRender2D,scripted,0,525,25969,97,70,1,strict,525,25968,525,0,1,0,,1,25969,525,0,0
 Engine.u,Pawn,SetHeadScale,scripted,0,519,25770,3,3,1,strict,519,25726,519,0,1,0,,1,25770,519,0,0
 Engine.u,Pawn,UpdateTwistLook,scriptless,0,517,25669,7,0,,,,,,,,,,,,,,
@@ -2991,7 +2991,7 @@ Engine.u,HUD,SetInstructionText,scripted,0,457,13182,3,3,2,strict,457,13130,457,
 Engine.u,HUD,SetInstructionKeyText,scripted,0,458,13240,3,3,2,strict,458,13185,458,0,1,0,,1,13240,458,0,0
 Engine.u,HUD,CanvasDrawActors,scripted,0,465,13478,91,71,2,strict,465,13477,465,0,1,0,,1,13478,465,0,0
 Engine.u,StreamInteraction,IsPlaying,scripted,0,346,10924,12,10,2,strict,346,10923,346,0,1,0,,1,10924,346,0,0
-Engine.u,HUD,DrawRoute,scripted,0,480,13871,897,658,2,strict,483,13899,480,0,0,0,,1,13903,483,-32,-3
+Engine.u,HUD,DrawRoute,scripted,0,480,13871,897,658,2,strict,480,13832,480,0,1,0,,1,13871,480,0,0
 Engine.u,StreamInteraction,GetStreamDuration,scripted,0,327,10138,87,72,2,strict,327,10137,327,0,1,0,,1,10138,327,0,0
 Engine.u,StreamInteraction,GetStreamVolume,scripted,0,319,9970,84,77,2,strict,319,9969,319,0,1,0,,1,9970,319,0,0
 Engine.u,HUD,DisplayProgressMessages,scripted,0,545,15766,1026,780,2,strict,545,15762,545,0,1,0,,1,15766,545,0,0
@@ -3260,7 +3260,7 @@ Engine.u,StreamPlaylistManager,AddPlaylist,scripted,0,143,4486,94,68,2,strict,14
 Engine.u,GameStats,Header,scripted,0,87,1759,17,13,2,strict,87,1758,87,0,1,0,,1,1759,87,0,0
 Engine.u,MissionObjective,findParent,scripted,0,52,1939,120,96,2,strict,52,1938,52,0,1,0,,1,1939,52,0,0
 Engine.u,MissionObjective,findKids,scripted,0,70,2275,66,50,2,strict,70,2274,70,0,1,0,,1,2275,70,0,0
-Engine.u,GameInfo,AtCapacity,scripted,0,1287,41549,214,160,3,strict,1287,41545,1287,0,1,0,,1,41549,1287,0,0
+Engine.u,GameInfo,AtCapacity,scripted,0,1287,41549,214,160,2,strict,1287,41545,1287,0,1,0,,1,41549,1287,0,0
 Engine.u,MissionObjective,PostNetBeginPlay,scripted,0,84,2529,21,15,2,strict,84,2528,84,0,1,0,,1,2529,84,0,0
 Engine.u,MissionObjective,IsComplete,scripted,0,107,3145,10,8,2,strict,107,3144,107,0,1,0,,1,3145,107,0,0
 Engine.u,MissionObjective,DisplayObjective,scripted,0,112,3225,46,38,2,strict,112,3224,112,0,1,0,,1,3225,112,0,0
@@ -3368,7 +3368,7 @@ Engine.u,StreamPlaylist,AddStream,scripted,0,93,2307,200,146,2,strict,93,2306,93
 Engine.u,xMaterialController,Pulse,scripted,0,33,647,110,96,2,strict,33,646,33,0,1,0,,1,647,33,0,0
 Engine.u,xMaterialController,PostBeginPlay,scripted,0,45,829,25,21,2,strict,45,828,45,0,1,0,,1,829,45,0,0
 Engine.u,xMaterialController,TickConstantColor,scripted,0,54,988,262,192,2,strict,54,984,54,0,1,0,,1,988,54,0,0
-Engine.u,LevelInfo,GetActionButtonText,scripted,0,662,20238,7,7,2,strict,659,20203,662,0,0,0,,1,20204,659,34,3
+Engine.u,LevelInfo,GetActionButtonText,scripted,0,662,20238,7,7,2,strict,662,20237,662,0,1,0,,1,20238,662,0,0
 Engine.u,StreamPlaylist,AddSong,scripted,0,69,1815,158,120,2,strict,69,1814,69,0,1,0,,1,1815,69,0,0
 Engine.u,xMaterialController,Tick,scripted,0,82,1558,167,125,2,strict,82,1557,82,0,1,0,,1,1558,82,0,0
 Engine.u,xMaterialController,ShaderAction,scripted,0,97,1965,41,33,2,strict,97,1964,97,0,1,0,,1,1965,97,0,0
@@ -3565,7 +3565,7 @@ Engine.u,PlayerStatCache,HasCompletedQuery,scripted,0,60,2119,10,8,2,strict,60,2
 Engine.u,PlayerStatCache,BeginFullQuery,scripted,0,74,2641,258,191,1,strict,74,2640,74,0,1,0,,1,2641,74,0,0
 Engine.u,Mutator,ServerTraveling,scripted,0,358,9871,40,30,2,strict,358,9870,358,0,1,0,,1,9871,358,0,0
 Engine.u,PlayerStatCache,CalculatePlayerSkill,scripted,0,148,5044,6,6,2,strict,148,5043,148,0,1,0,,1,5044,148,0,0
-Engine.u,PlayerStatCache,CalculateRating,scripted,0,174,5989,300,230,2,strict,170,5832,174,0,0,0,,1,5836,170,153,4
+Engine.u,PlayerStatCache,CalculateRating,scripted,0,174,5989,300,230,2,strict,174,5988,174,0,1,0,,1,5989,174,0,0
 Engine.u,StreamTag,DumpScriptTag,scripted,0,44,1096,544,452,2,strict,44,1095,44,0,1,0,,1,1096,44,0,0
 Engine.u,Mutator,OverrideDownload,scripted,0,350,9681,52,38,1,strict,350,9680,350,0,1,0,,1,9681,350,0,0
 Engine.u,StreamBase,CompareNames,scripted,0,272,6167,38,28,2,strict,272,6166,272,0,1,0,,1,6167,272,0,0
@@ -5090,7 +5090,7 @@ GamePlay.u,MessageTextureClient,Replace,scripted,0,79,1601,104,76,2,strict,79,16
 GamePlay.u,LevelChange,Trigger,scripted,0,13,262,3,3,2,strict,13,262,13,0,1,0,,1,262,13,0,0
 GamePlay.u,MusicEvent,BeginPlay,scripted,0,18,523,44,33,2,strict,18,522,18,0,1,0,,1,523,18,0,0
 GamePlay.u,MusicEvent,Trigger,scripted,0,33,730,204,147,2,strict,33,729,33,0,1,0,,1,730,33,0,0
-GamePlay.u,MessageTextureClient,RenderTexture,scripted,0,70,1351,132,98,1,strict,68,1336,70,0,0,0,,1,1340,68,11,2
+GamePlay.u,MessageTextureClient,RenderTexture,scripted,0,70,1351,132,98,1,strict,70,1350,70,0,1,0,,1,1351,70,0,0
 GamePlay.u,RedirectionTrigger,Trigger,scripted,0,9,155,72,51,2,strict,9,154,9,0,1,0,,1,155,9,0,0
 GamePlay.u,RoundRobin,Trigger,scripted,0,18,619,116,85,2,strict,18,618,18,0,1,0,,1,619,18,0,0
 GamePlay.u,MessageTextureClient,Timer,scripted,0,35,672,326,239,2,strict,35,671,35,0,1,0,,1,672,35,0,0
@@ -6218,7 +6218,7 @@ StargateContent.u,SearchLight,TargetTick,scripted,0,230,5088,328,239,2,strict,23
 StargateContent.u,SearchLight,SearchTick,scripted,0,154,3320,572,412,2,strict,154,3319,154,0,1,1,,1,3320,154,0,0
 StargateContent.u,STAFFWEAPON,PostBeginPlay,scripted,0,45,1583,61,41,1,strict,45,1582,45,0,1,0,,1,1583,45,0,0
 StargateContent.u,STAFFWEAPON,PostNetBeginPlay,scripted,0,56,1863,17,13,1,strict,56,1862,56,0,1,0,,1,1863,56,0,0
-StargateContent.u,STAFFWEAPON,PlaySelect,scripted,0,81,2667,9,7,2,strict,71,2371,81,0,0,0,,1,2372,71,295,10
+StargateContent.u,STAFFWEAPON,PlaySelect,scripted,0,81,2667,9,7,2,strict,81,2666,81,0,1,0,,1,2667,81,0,0
 StargateContent.u,STAFFWEAPON,ProjectileFire,scripted,0,88,2748,527,376,2,strict,88,2747,88,0,1,0,,1,2748,88,0,0
 StargateContent.u,SearchLight,TrackTarget,scripted,0,123,2635,180,128,2,strict,123,2634,123,0,1,1,,1,2635,123,0,0
 StargateContent.u,STAFFWEAPON,NeedsToReload,scripted,0,118,4067,5,5,2,strict,118,4066,118,0,1,0,,1,4067,118,0,0
@@ -6464,7 +6464,7 @@ StargateContent.u,GoaAutoTurretMK2Pawn,SetBoneRot,scripted,0,170,4667,69,47,2,st
 StargateContent.u,GoaAutoTurretMK2Pawn,UpdateAimingRotation,scripted,0,152,4051,181,119,2,strict,152,4050,152,0,1,0,,1,4051,152,0,0
 StargateContent.u,GoaAutoTurretMK2Pawn,ResetAimingRotation,scripted,0,142,3860,25,21,2,strict,142,3859,142,0,1,0,,1,3860,142,0,0
 StargateContent.u,GoaAutoTurretMK2Pawn,GetForwardVector,scripted,0,129,3589,104,71,2,strict,129,3588,129,0,1,0,,1,3589,129,0,0
-StargateContent.u,HaakenMK1Weapon,PlaySelect,scripted,0,43,1301,9,7,2,strict,33,1025,43,0,0,0,,1,1026,33,275,10
+StargateContent.u,HaakenMK1Weapon,PlaySelect,scripted,0,43,1301,9,7,2,strict,43,1300,43,0,1,0,,1,1301,43,0,0
 StargateContent.u,HaakenMK1Weapon,GetFireStart,scripted,0,48,1401,20,14,2,strict,48,1400,48,0,1,0,,1,1401,48,0,0
 StargateContent.u,GoaAutoTurretMK2Pawn,EyePosition,scripted,0,110,3340,17,17,2,strict,110,3339,110,0,1,0,,1,3340,110,0,0
 StargateContent.u,GoaAutoTurretMK2Pawn,PlayDying,scripted,0,100,3092,63,47,1,strict,100,3091,100,0,1,0,,1,3092,100,0,0
@@ -6806,7 +6806,7 @@ StargateContent.u,SuperSoldierGun,NeedsToReload,scripted,0,53,1274,5,5,2,strict,
 StargateContent.u,SuperSoldierGun,AnimEnd,scripted,0,64,1538,166,119,2,strict,64,1536,64,0,1,0,,1,1538,64,0,0
 StargateContent.u,Scarab,SpawnGibs,scripted,0,138,2977,436,335,2,strict,138,2976,138,0,1,0,,1,2977,138,0,0
 StargateContent.u,Scarab,GetWeaponBoneFor,scripted,0,123,2634,9,7,2,strict,123,2633,123,0,1,0,,1,2634,123,0,0
-StargateContent.u,TERWEAPON,PostBeginPlay,scripted,0,70,1579,234,167,1,strict,67,1527,70,0,0,0,,1,1528,67,51,3
+StargateContent.u,TERWEAPON,PostBeginPlay,scripted,0,70,1579,234,167,1,strict,70,1578,70,0,1,0,,1,1579,70,0,0
 StargateContent.u,TERWEAPON,PostNetBeginPlay,scripted,0,119,3212,17,13,1,strict,119,3211,119,0,1,0,,1,3212,119,0,0
 StargateContent.u,TERWEAPON,Destroyed,scripted,0,126,3329,21,16,2,strict,126,3328,126,0,1,0,,1,3329,126,0,0
 StargateContent.u,TERWEAPON,GetFireStart,scripted,0,135,3479,89,62,2,strict,135,3478,135,0,1,0,,1,3479,135,0,0
@@ -6934,13 +6934,13 @@ StargateContent.u,StargateGrenadeProjectile,ProcessTouch,scripted,0,176,4836,164
 StargateContent.u,SG1VoicePack,GetDirection,scripted,0,45,1657,383,294,2,strict,45,1656,45,0,1,0,,1,1657,45,0,0
 StargateContent.u,FragGrenadeProjectile,InBlastRadius,scripted,0,8,248,140,102,2,strict,8,247,8,0,1,0,,1,248,8,0,0
 StargateContent.u,SG1VoicePack,BuildVoiceDescAdditionalParams,scripted,0,14,659,296,214,2,strict,14,658,14,0,1,0,,1,659,14,0,0
-StargateContent.u,ShockGrenadeProjectile,Explode,scripted,0,20,550,45,31,2,strict,16,410,20,0,0,0,,1,411,16,139,4
+StargateContent.u,ShockGrenadeProjectile,Explode,scripted,0,20,550,45,31,2,strict,20,549,20,0,1,0,,1,550,20,0,0
 StargateContent.u,PickupMessagePlus_Weapon,GetString,scripted,0,12,278,526,438,2,strict,12,277,12,0,1,0,,1,278,12,0,0
 StargateContent.u,LinkedGateEventHorizon,Accept,scripted,0,37,823,384,276,2,strict,37,822,37,0,1,0,,1,823,37,0,0
 StargateContent.u,LinkedGateEventHorizon,Touch,scripted,0,15,274,150,109,2,strict,15,273,15,0,1,0,,1,274,15,0,0
 StargateContent.u,ShockGrenadeProjectile,HurtRadius,scripted,0,33,1088,70,45,2,strict,33,1087,33,0,1,0,,1,1088,33,0,0
 StargateContent.u,LinkedGateEventHorizon,SetSiblingGate,scripted,0,8,162,14,10,2,strict,8,161,8,0,1,0,,1,162,8,0,0
-StargateContent.u,GateEventHorizon,SetOpen,scripted,0,34,523,49,37,2,strict,31,484,34,0,0,0,,1,485,31,38,3
+StargateContent.u,GateEventHorizon,SetOpen,scripted,0,34,523,49,37,2,strict,34,522,34,0,1,0,,1,523,34,0,0
 StargateContent.u,GateEventHorizon,SetSiblingEventHorizon,scripted,0,15,247,14,10,2,strict,15,246,15,0,1,0,,1,247,15,0,0
 StargateContent.u,ShockGrenadeProjectile,ExplosionImpact,scripted,0,46,1595,3,3,2,strict,46,1595,46,0,1,0,,1,1595,46,0,0
 StargateContent.u,GoaAutoTurretGunProjectile,PostBeginPlay,scripted,0,10,419,75,57,2,strict,10,418,10,0,1,0,,1,419,10,0,0
@@ -7165,7 +7165,7 @@ StargateContent.u,LinkedGate,Trigger,scripted,0,119,2419,45,33,1,strict,119,2417
 StargateContent.u,LinkedGate,DisplayDebug,scripted,0,128,2600,143,107,2,strict,128,2599,128,0,1,0,,1,2600,128,0,0
 StargateContent.u,CTFGate,BeginPlay,scripted,0,5,73,127,111,2,strict,5,72,5,0,1,0,,1,73,5,0,0
 StargateContent.u,GateChevrons,PlayChevronLock,scripted,0,24,434,175,147,2,strict,24,433,24,0,1,0,,1,434,24,0,0
-StargateContent.u,GateChevrons,Timer,scripted,0,45,948,23,16,2,strict,43,900,45,0,0,0,,1,901,43,47,2
+StargateContent.u,GateChevrons,Timer,scripted,0,45,948,23,16,2,strict,45,947,45,0,1,0,,1,948,45,0,0
 StargateContent.u,GateChevrons,UnlockAllChevrons,scripted,0,57,1150,56,54,2,strict,57,1149,57,0,1,0,,1,1150,57,0,0
 StargateContent.u,GateChevrons,Trigger,scripted,0,71,1356,68,62,1,strict,71,1355,71,0,1,0,,1,1356,71,0,0
 StargateContent.u,GateChevrons,UnTrigger,scripted,0,77,1528,63,61,1,strict,77,1527,77,0,1,0,,1,1528,77,0,0
@@ -9066,15 +9066,15 @@ StargateGame.u,WarpPortalTrigger,PostBeginPlay,scripted,0,11,314,44,34,2,strict,
 StargateGame.u,StargateWeapon,PostBeginPlay,scripted,0,239,6964,121,89,1,strict,239,6963,239,0,1,0,,1,6964,239,0,0
 StargateGame.u,StargateWeapon,PostLoadSavedGame,scripted,0,273,7954,79,55,1,strict,273,7953,273,0,1,0,,1,7954,273,0,0
 StargateGame.u,StargateWeapon,PostNetBeginPlay,scripted,0,290,8305,281,193,1,strict,290,8304,290,0,1,0,,1,8305,290,0,0
-StargateGame.u,StargateWeapon,PlayWeaponAnim,scripted,0,376,10580,27,19,2,strict,364,10239,376,0,0,0,,1,10240,364,340,12
+StargateGame.u,StargateWeapon,PlayWeaponAnim,scripted,0,376,10580,27,19,2,strict,376,10579,376,0,1,0,,1,10580,376,0,0
 StargateGame.u,AutosaveCheckpoint,TriggerEvent,scripted,0,18,358,192,137,2,strict,18,357,18,0,1,1,,1,358,18,0,0
 StargateGame.u,AutosaveCheckpoint,PostBeginPlay,scripted,0,10,126,46,40,2,strict,10,125,10,0,1,1,,1,126,10,0,0
 StargateGame.u,UnrealMPGameInfo,PickupQuery,scripted,0,128,2953,202,152,2,strict,128,2952,128,0,1,0,,1,2953,128,0,0
-StargateGame.u,StargateWeapon,LoopWeaponAnim,scripted,0,394,11124,27,19,2,strict,382,10777,394,0,0,0,,1,10778,382,346,12
+StargateGame.u,StargateWeapon,LoopWeaponAnim,scripted,0,394,11124,27,19,2,strict,394,11123,394,0,1,0,,1,11124,394,0,0
 StargateGame.u,SkinSwapUseTrigger,FindActorsToShow,scripted,0,56,1197,218,165,2,strict,56,1196,56,0,1,1,,1,1197,56,0,0
 StargateGame.u,SkinSwapUseTrigger,ShowUntriggerActor,scripted,0,45,961,65,51,2,strict,45,960,45,0,1,1,,1,961,45,0,0
 StargateGame.u,SkinSwapUseTrigger,ShowTriggerActor,scripted,0,36,753,65,51,2,strict,36,752,36,0,1,1,,1,753,36,0,0
-StargateGame.u,StargateWeapon,TweenWeaponAnim,scripted,0,412,11614,22,16,2,strict,400,11287,412,0,0,0,,1,11288,400,326,12
+StargateGame.u,StargateWeapon,TweenWeaponAnim,scripted,0,412,11614,22,16,2,strict,412,11613,412,0,1,0,,1,11614,412,0,0
 StargateGame.u,SkinSwapUseTrigger,UnTrigger,scripted,0,29,609,37,27,2,strict,29,608,29,0,1,1,,1,609,29,0,0
 StargateGame.u,StargateWeapon,Timer,scripted,0,425,12112,64,48,4,strict,425,12110,425,0,1,0,,1,12112,425,0,0
 StargateGame.u,StargateWeapon,ActorTargetted,scripted,0,456,12769,3,3,2,strict,456,12729,456,0,1,0,,1,12769,456,0,0
@@ -9568,7 +9568,7 @@ StargateGame.u,StargatePawn,PlayFriendlyFireReaction,scripted,0,3096,82603,82,67
 StargateGame.u,StargateHUD,GetConsoleFont,scripted,0,1559,43005,151,123,2,strict,1559,43004,1559,0,1,0,,1,43005,1559,0,0
 StargateGame.u,StargateHUD,myToggleHUD,scripted,0,1588,43910,126,86,2,strict,1588,43909,1588,0,1,0,,1,43910,1588,0,0
 StargateGame.u,StargateHUD,setHUD,scripted,0,1603,44203,132,90,2,strict,1603,44202,1603,0,1,0,,1,44203,1603,0,0
-StargateGame.u,StargateHUD,PlayMovieDirectFS,scripted,0,1653,45213,3,3,2,strict,1620,44638,1653,0,0,0,,1,44639,1620,574,33
+StargateGame.u,StargateHUD,PlayMovieDirectFS,scripted,0,1653,45213,3,3,2,strict,1653,45213,1653,0,1,0,,1,45213,1653,0,0
 StargateGame.u,StargatePawn,CalcDirectionTo,scripted,0,3081,82284,89,64,2,strict,3081,82283,3081,0,1,0,,1,82284,3081,0,0
 StargateGame.u,StargatePawn,PlayHacking,scripted,0,3061,81746,99,83,2,strict,3061,81745,3061,0,1,0,,1,81746,3061,0,0
 StargateGame.u,StargateDeathMatch,SpecialPickupQuery,scripted,0,145,4022,5,5,2,strict,145,4021,145,0,1,0,,1,4022,145,0,0
@@ -9936,7 +9936,7 @@ StargateGame.u,UnrealPawn,Logout,scripted,0,105,2876,3,3,2,strict,105,2859,105,0
 StargateGame.u,SGLoadingPageBase,DLOTexture,scripted,0,77,2060,25,17,2,strict,77,2059,77,0,1,0,,1,2060,77,0,0
 StargateGame.u,UnrealPawn,GetDebugName,scripted,0,100,2651,107,76,2,strict,100,2650,100,0,1,0,,1,2651,100,0,0
 StargateGame.u,SGServerLoading,Init,scripted,0,18,535,21,14,1,strict,18,531,18,0,1,0,,1,535,18,0,0
-StargateGame.u,SGServerLoading,SetImage,scripted,0,34,732,350,297,2,strict,31,692,34,0,0,0,,1,693,31,39,3
+StargateGame.u,SGServerLoading,SetImage,scripted,0,34,732,350,297,2,strict,34,731,34,0,1,0,,1,732,34,0,0
 StargateGame.u,UnrealPawn,SetAnimAction,scripted,0,94,2561,22,16,1,strict,94,2557,94,0,1,0,,1,2561,94,0,0
 StargateGame.u,UnrealPawn,ShouldUnCrouch,scripted,0,90,2501,3,3,2,strict,90,2466,90,0,1,0,,1,2501,90,0,0
 StargateGame.u,SGServerLoading,StripMap,scripted,0,64,1316,217,171,2,strict,64,1315,64,0,1,0,,1,1316,64,0,0
@@ -10171,7 +10171,7 @@ StargateGame.u,HitEffectManager,SetupFade,scripted,0,150,3511,176,131,4,strict,1
 StargateGame.u,HitEffectManager,Update,scripted,0,166,4079,72,53,4,strict,166,4078,166,0,1,0,,1,4079,166,0,0
 StargateGame.u,GravCraneConsole,SpecialCalcFirstPersonView,scripted,0,111,2641,33,23,2,strict,111,2640,111,0,1,0,,1,2641,111,0,0
 StargateGame.u,GravCraneConsole,SpecialCalcBehindView,scripted,0,103,2363,75,51,2,strict,103,2362,103,0,1,0,,1,2363,103,0,0
-StargateGame.u,ShieldEffect,Init,scripted,0,36,738,38,30,2,strict,28,565,36,0,0,0,,1,566,28,172,8
+StargateGame.u,ShieldEffect,Init,scripted,0,36,738,38,30,2,strict,36,737,36,0,1,0,,1,738,36,0,0
 StargateGame.u,ShieldEffect,SetColour,scripted,0,57,1028,45,33,2,strict,57,1027,57,0,1,0,,1,1028,57,0,0
 StargateGame.u,GravCraneConsole,VehicleFire,scripted,0,93,2109,39,29,2,strict,93,2108,93,0,1,0,,1,2109,93,0,0
 StargateGame.u,ShieldEffect,SetShieldMaterial,scripted,0,72,1257,95,69,2,strict,72,1256,72,0,1,0,,1,1257,72,0,0
@@ -10877,7 +10877,7 @@ StargateMenus.u,SelectPawnPanel,GetSelectedPawnClass,scripted,0,46,1004,46,33,2,
 StargateMenus.u,SelectPawnPanel,GetSelectedCharacter,scripted,0,57,1260,92,59,2,strict,57,1259,57,0,1,0,,1,1260,57,0,0
 StargateMenus.u,SGPageBase,MyKeyEvent,scripted,0,44,1243,60,50,2,strict,44,1242,44,0,1,0,,1,1243,44,0,0
 StargateMenus.u,ObjectivesPanel,ShowPanel,scripted,0,530,14427,40,28,2,strict,530,14426,530,0,1,0,,1,14427,530,0,0
-StargateMenus.u,ObjectivesPanel,MyOnDrawItem,scripted,0,504,13775,293,210,2,strict,502,13742,504,0,0,0,,1,13743,502,32,2
+StargateMenus.u,ObjectivesPanel,MyOnDrawItem,scripted,0,504,13775,293,210,2,strict,504,13774,504,0,1,0,,1,13775,504,0,0
 StargateMenus.u,ObjectivesPanel,Clear,scripted,0,493,13503,40,25,2,strict,493,13502,493,0,1,0,,1,13503,493,0,0
 StargateMenus.u,ObjectivesPanel,RemoveObjective,scripted,0,480,13295,105,72,2,strict,480,13294,480,0,1,0,,1,13295,480,0,0
 StargateMenus.u,ObjectivesPanel,UpdateDone,scripted,0,465,12990,139,110,2,strict,465,12989,465,0,1,0,,1,12990,465,0,0
