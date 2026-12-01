@@ -2749,6 +2749,40 @@ before it. `drive.py` already takes one `--brk-wait` per `brk=` step, so a secon
 finished (`checkpoint-load.sh` builds one `brk` step today), and the stop's stack then names the object whose
 preload never returns.
 
+## A kept arm re-traps on its own address, and the window spends itself on the first site it reaches (2026-11-30)
+
+The second armed window `accG` asked for is built in two pieces: `tools/xemu/checkpoint-load.sh` takes
+`SG1_BRK_KEEP=1` (`SG1_BRK_STOPS`, default 40) to leave a set armed and record **every** hit instead of spending a
+label at the first, and `tools/xemu/arms/load-preload-deep.tsv` divides the ground the spent seven leave. One boot
+(`accH`, the rebuilt `sg1-accept.iso` sha256 `459d0adb…`, checkpoint `5808309865…`, map index 12, the same send
+schedule as `accG`) measured the first piece, and it measured a property of the window rather than a branch.
+
+- **Seven of seven armed, and forty stops land on one instruction.** The stub reported all seven arms one copy each
+  in guest RAM. The submit went in at **+26.0 s** and the first stop is `endload-zero` at `0x664bf` at **+26.2 s** --
+  the count test's fall-through, so `GObjBeginLoadCount` was already zero on that call, the same arm `accG` saw
+  0.2 s after arming. The other **39 stops are that same address**, one every ~0.07 s (the stub's round trip) from
+  **+26.2 s to +29.5 s**; `loop`, `preload-call`, `preload-post`, `postload`, `post-endload` and `open` stay silent
+  for the whole 150 s window, because the stop budget is gone 3.3 s into it.
+- **The cause is the resume, not the arm.** `drive.py` continues from the eip the stop reported, and a Z0
+  breakpoint is still planted on that instruction, so the CPU traps on the same address again before it can retire.
+  A window that keeps its arms therefore needs a **step over** (remove the breakpoint, single-step, re-arm) in the
+  keep path; without it `--brk-keep` measures only the first site it reaches, whatever the set.
+- **The deep set is ready for the boot that follows.** `load-preload-deep.tsv` arms the pass's copy (`0x6650e`), the
+  drain that empties the global list (`0x66520`), the sort (`0x66539`), the `Loading objects...` log (`0x66544`), the
+  per-object flag test (`0x6656d`), the linker assert (`0x66581`), the gate that decides the two post-load calls
+  (`0x665a4`) and both of those calls (`0x665b1`, `0x665bb`). Every pattern occurs **once** in the image at its site
+  (*The arm sets are checked against the image*), so that boot can name the instruction the checkpoint's pass is
+  inside instead of the three-call bracket `accG` left.
+- **This boot's control is inconclusive, and its ending is not attributed.** The `stat fps` control's own shots stop
+  repainting (`r0b-30` 26 px, `r0c-70` 5 px) while the CPU is running 6/6 outside the kernel, so the console submit
+  alone leaves a static picture here; after the load the frame repaints once at `r1b-30` (**7,034 px**) and then
+  every later shot is 0 px with the CPU 6/6 **in the kernel** (`0x80024a97`/`0x80024a98`) -- the shape `accG` read,
+  but this boot cannot separate it from the 40 stub stops it took inside the load window.
+
+**Next instrument.** Step over the armed instruction in the keep path of `drive.py`, then re-run `accH`'s command with
+`SG1_BRK_FILE=tools/xemu/arms/load-preload-deep.tsv SG1_BRK_KEEP=1`: the stops then record the pass's iterations and
+the last one before the hang names the call.
+
 ## Not measured
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
   but the header the build compiled against, or a guest read of the class's property list, is what names it.
@@ -2757,8 +2791,11 @@ preload never returns.
   `EndLoad`'s exits land on `0x6664f` places the block inside the pass rather than in the resolver, the loader or the
   wrapper (*The pass completes on an ordinary load; the checkpoint's never leaves it*). What is left is which call --
   the copy/sort, the preload virtual `0x6659e` or the second pass `0x665e1` -- and then the acceptance question the
-  page was built for, a HUD frame after a load. Settling it needs a second armed window, because every label is spent
-  at its first hit and the pass ran twice before the checkpoint's. The file search behind the refusals is read
+  page was built for, a HUD frame after a load. The second armed window is built -- `SG1_BRK_KEEP` in
+  `checkpoint-load.sh` and the nine-arm `load-preload-deep.tsv` -- and it measured a property of itself: a kept
+  Z0 arm re-traps on its own address, so the window spent forty stops on `0x664bf` in 3.3 s and reached nothing
+  else (`accH`; *A kept arm re-traps on its own address*). It needs a step-over in the keep path before it can
+  name the call. The file search behind the refusals is read
   (*What the object load asks the file table for*): it enumerates `System\<name>*` and no checkpoint name can answer
   there, and the refusal arms cannot be reached by typing a missing name at all -- the console route declines it
   before the loader.
