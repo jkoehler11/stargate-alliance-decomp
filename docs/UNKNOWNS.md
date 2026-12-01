@@ -7798,6 +7798,17 @@ archetypes** of their own — 305 carrying a payload (presets, `PlayerName` 93, 
 the number is `UnrealTeamInfo`'s `Roster[i].RosterNumber = i`, so the earlier note that "the placed
 `RosterEntry` actors carry 0..3" was reading the class archetypes, not the maps.
 
-**What is still open.** The order presets' own numeric defaults — the preset *classes* are named (15 of 66
-rosters set one: 13 `ENGAGE_ORDER_ShootOnSight`, 1 `SHOOT_ORDER_Burst`, 1 `MOVE_ORDER_Charge` +
-`SHOOT_ORDER_Burst`).
+**Answered: the preset classes' own defaults, and three of the fourteen ship none.** `tools/order-presets.py`
+(`make order-presets`, `inventory/order_presets.csv`, `inventory/order_preset_sites.csv`) reads all 14 preset
+classes (6 `MoveOrder`, 5 `ShootOrder`, 3 `EngagementOrder`): **11 publish a defaults block** and 8 of those
+hold a single tag, which is the preset's whole statement about itself (five `MoveOrder` presets set a knob
+they declare, the two `EngagementOrder` ones one inherited bool). **Three publish none** --
+`MOVE_ORDER_Charge`, `SHOOT_ORDER_Continuous` and `ENGAGE_ORDER_WaitUntilDamaged` -- and the control is per
+class: every offset of each payload parses (157, 94 and 96) and no parse names a declared property, so there is
+no block to relocate. The three abstract bases are the same shape -- **one block between them** (`MoveOrder`
+publishes a single tag, `ShootOrder` and `EngagementOrder` none), so the family is 12 blocks over 17 classes and
+the inherited numbers are not authored in these packages. The three with none differ in code instead: **26 functions over the 14, all 26 overrides, 0 new**, and
+`MOVE_ORDER_Charge` -- the only `MoveOrder` a roster names (`SQUAD_Haaken_Warrior`) -- is one of the three. Who
+carries a preset is **21 properties over 10 classes**, the three declared twice (`SquadRoster` and
+`RosterEntry` both extend `Object`), besides the map's per-placement override. The values themselves are
+content and stay out of the repository.

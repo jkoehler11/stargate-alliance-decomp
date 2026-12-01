@@ -23174,7 +23174,50 @@ Files: `tools/squad-rosters.py`, `Makefile` (target + two `ci` lines), `inventor
 `inventory/squad_members.csv`, `inventory/squad_script_names.csv`, `docs/systems/SQUADS.md`,
 `docs/systems/AI.md`, `docs/T3D.md`, `docs/UNKNOWNS.md`, `PLAN.md`, and the artifact index/hashes pair. No game
 data, no decompiled output.
-### Execution notes (2026-12-01, every spawner names a placed roster, and a start reserves its slot)
+### Execution notes (2026-12-01, eleven order presets set a number, and three are pure code)
+
+`docs/systems/SQUADS.md`'s last open bullet was "the preset classes' own defaults ... the values are content".
+The values are, but the reader question behind it is not: which of the 14 publish a block, what each block
+says, and who carries a preset. One pass over `System/*.u`; no boot.
+
+- **The family is 14 classes under 3 bases.** 6 `MoveOrder`, 5 `ShootOrder`, 3 `EngagementOrder`; the bases are
+  `Abstract|EditInlineNew|CollapseCategories` and the presets `EditInlineNew|CollapseCategories`, i.e. an inline
+  subobject, which is the shape a roster's preset value has. The six `MoveOrder` presets and their base also
+  carry class flag `0x8000000` -- 13 classes in the whole build, and `docs/systems/CHECKPOINTS.md`'s legend
+  still leaves that mask unnamed.
+- **Eleven publish a block and eight of those hold one tag.** Five `MoveOrder` presets set a knob they declare
+  (`MaxCoverRange` on three, `AllowedRadius`, `bStopWhenHidden`); the two `EngagementOrder` ones set one
+  inherited bool (`bCanAttack`, `bCanInvestigate`); `SHOOT_ORDER_Single` sets the inherited `ShotsPerBurst`. The
+  three multi-tag blocks are `SHOOT_ORDER_Burst` (2), `SHOOT_ORDER_Charge` (2) and `SHOOT_ORDER_Snipe` (3).
+- **Three publish no block, and the control is theirs, not the chooser's refusal.** `MOVE_ORDER_Charge`,
+  `SHOOT_ORDER_Continuous`, `ENGAGE_ORDER_WaitUntilDamaged`: every offset of each payload parses (157, 94, 96
+  offsets) and the most declared names any parse holds is **0** -- the `empty-block` shape, re-derived per class.
+  Over the 14: **26 functions, all 26 overrides, 0 new**, so the three say how they differ in code alone, and
+  the one a roster actually names (`MOVE_ORDER_Charge`, `SQUAD_Haaken_Warrior`) is one of them.
+- **The bases ship one block between them.** `MoveOrder` publishes a single tag (`bCancelIfUnreachable`), and
+  `ShootOrder` and `EngagementOrder` publish none at any offset of their 93- and 94-byte payloads. So the family
+  is **17 classes, 12 blocks, 5 with none**, and the values a preset appears to inherit are not authored in
+  these packages -- which retires the "the values are content" framing: for six of the seventeen there is no
+  value to publish at all.
+- **Who carries a preset: 21 properties over 10 classes.** `RosterEntry` *and* `SquadRoster` each declare
+  `MovePreset`/`ShootPreset`/`EngagementPreset` and both extend `Object`, so a squad class and a member entry
+  have their own slots; `ACTION_SetBotMoveMode`/`SetBotShootMode` take one as an argument, `BotBase`/`BotSG`
+  hold one per mode, and `CoverInfo` carries one inside a struct. At class level only 3 of the 14 are
+  ever named (13/2/1 roster rows).
+- **The gate is a control against the verdict.** `--check` (no dump) requires every row's `max_declared` to
+  agree with its `status` -- a located block must have a parse naming a declared property, a refusal must have
+  none at any offset -- and re-derives the roster and site joins from the two committed censuses. Corrupting a
+  refusal's `max_declared` and a block's `own_set` each failed it by name, and restoring answered `ok`.
+- **Docs corrected in place:** `docs/systems/SQUADS.md` (the preset section, a generated table),
+  `docs/CLASS_DEFAULTS.md` (the family read recorded under *Not measured*), `docs/UNKNOWNS.md` (U51's remaining
+  sentence), `Makefile` (target, help, two `ci` lines).
+
+**Not in this PR:** the preset values themselves (game data), and the `vcall-dispatch` committed-artifact gate.
+
+Files: `tools/order-presets.py`, `Makefile`, `inventory/order_presets.csv`,
+`inventory/order_preset_sites.csv`, `docs/systems/SQUADS.md`, `docs/CLASS_DEFAULTS.md`,
+`docs/UNKNOWNS.md`, `PLAN.md`, and the artifact index/hashes pair. No game data, no decompiled output.
+
 
 `docs/systems/SQUADS.md` left the map side open twice: which placed `SQUAD_*` actor an `IntelligentSpawner` names,
 and which roster a player start takes. Both are property tags in the `.unr`, so both are one pass.
