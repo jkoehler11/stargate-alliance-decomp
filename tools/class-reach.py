@@ -85,15 +85,32 @@ def build():
         if r["super"]:
             children[r["super"]].add(r["class"])
 
+    # The placements, keyed by **(package, class)** (U49). `map_export_classes.csv` carries the package a
+    # map's own class import names, so the one class name two packages declare lands on the row a map
+    # actually places instead of being counted on both -- `ACTION_ChangeVehicleStatus` was 3 placements for
+    # `StargateContent` and 3 for `StargateGame`, and only the second is real. `map_actors.csv` (UELib's
+    # reader, no package column) stays the control: the two are compared by name below and the run refuses
+    # rather than shipping a census whose two readers disagree.
     placed = collections.Counter()
     mission = collections.Counter()
     mp = collections.Counter()
+    placed_total = collections.Counter()
     maps_by_class = collections.defaultdict(set)
-    for r in rows("map_actors.csv"):
-        name, cls, count = r["map"], r["class"], int(r["count"])
-        placed[cls] += count
+    for r in rows("map_export_classes.csv"):
+        name, cls, pkg = r["map"], r["class"], r["package"]
+        count = int(r["count"])
+        placed[(pkg, cls)] += count
+        placed_total[cls] += count
         maps_by_class[cls].add(name)
-        (mp if multiplayer(name) else mission)[cls] += count
+        (mp if multiplayer(name) else mission)[(pkg, cls)] += count
+    control = collections.Counter()
+    for r in rows("map_actors.csv"):
+        control[r["class"]] += int(r["count"])
+    if placed_total != control:
+        differing = sorted(k for k in set(placed_total) | set(control)
+                           if placed_total[k] != control[k])
+        sys.exit("map_export_classes.csv and map_actors.csv disagree on %d class name(s), first %s"
+                 % (len(differing), differing[:5]))
 
     squads = collections.Counter()
     for r in rows("squad_scripts.csv"):
@@ -149,7 +166,8 @@ def build():
     out = []
     for r in classes:
         cls = r["class"]
-        direct = "placed" if placed[cls] else ("squad-script" if squads[cls] else
+        here = placed[(r["package"], cls)]
+        direct = "placed" if here else ("squad-script" if squads[cls] else
                                                ("checkpoint" if checkpoints[cls] else ""))
         reach = direct
         if not reach:
@@ -162,7 +180,7 @@ def build():
                     if kid in seen:
                         continue
                     seen.add(kid)
-                    if placed[kid] or squads[kid] or checkpoints[kid]:
+                    if placed_total[kid] or squads[kid] or checkpoints[kid]:
                         base = True
                         break
                     stack.append(kid)
@@ -174,10 +192,11 @@ def build():
                 reach = "type-referenced"
             else:
                 reach = "unreferenced"
-        kind = "mp" if placed[cls] and not mission[cls] else ("mission" if mission[cls] else "")
+        key = (r["package"], cls)
+        kind = "mp" if placed[key] and not mission[key] else ("mission" if mission[key] else "")
         out.append({"package": r["package"], "class": cls, "super": r["super"],
                     "native_only": r["native_only"], "subclasses": len(children.get(cls, ())),
-                    "placed_actors": placed[cls], "mission_actors": mission[cls], "mp_actors": mp[cls],
+                    "placed_actors": here, "mission_actors": mission[key], "mp_actors": mp[key],
                     "maps": len(maps_by_class.get(cls, ())), "squad_refs": squads[cls],
                     "checkpoint_instances": checkpoints[cls], "code_refs": code_refs[cls],
                     "type_refs": type_refs[cls], "placed_kind": kind, "reach": reach})
