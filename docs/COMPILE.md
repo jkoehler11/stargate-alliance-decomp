@@ -242,8 +242,11 @@ one export fewer. `make package-drop` is the run; the row is `inventory/package_
 **The exports are the text's declarations, both ways.** The class has four `Function` exports after the drop and its
 text carries four `function` declarations — `DoYes`, `LoadMap`, `HandleParameters`, `SetURL` — with `DoNo` in
 neither. Every other class's text and every other payload in the package is the shipped bytes, and the read-back
-(the writer's own reader, plus a separate pass that keys payloads by owner and name) finds 1,383 payloads identical
-and only four that differ: the class's `ScriptText` and the three function payloads whose pairs moved.
+(the writer's own reader, plus a separate pass that keys payloads by owner and name) finds 1,382 payloads identical
+and five that differ: the class's `ScriptText`, the three function payloads whose pairs moved, and `LoadMap` --
+whose front linked to the record the drop removed, and now links to `DoNo`'s successor (`DoYes`, 1213). A drop that
+leaves that link dangling is a class the guest follows off the table; the shipped drop run did, and the front is a
+payload, so the fix is a rewrite of one front rather than a table edit.
 
 **The pair rule survives a shape change of the whole text.** The three declarations after the cut are recomputed
 against the shorter text and move by exactly (-45 characters, -5 lines) — the cut's own measure — because the cut is
@@ -252,7 +255,7 @@ shape and only the position moves. `DoYes`, declared before the cut, is unmoved 
 `differ` row is the same 19-row U46 residue this page already names, not a drop artefact.
 
 **It is deterministic.** Two independent runs of the drop write the same 285,782 bytes (sha256
-`6c4355b0…` both runs): the text, the body set, the tables and the counts are all generated.
+`39a93cf5…` both runs): the text, the body set, the tables and the counts are all generated.
 
 **What this does not prove, and what it costs.** The **added** direction is measured in the next section: the
 front is decoded (all five values before the name, `inventory/export_front.csv`), and a declaration inserted in
