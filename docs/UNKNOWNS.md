@@ -7767,6 +7767,15 @@ the values are the four slots only (0: 51, 1: 50, 2: 50, 3: 50) and 50 maps carr
 `StoryModeGame.RatePlayerStart` rates a slot match `2*Score` and a mismatch `1`, so a tagged start is reserved
 to the player whose roster entry carries that number (`inventory/map_player_starts.csv`).
 
+The map's copy of a roster is also where a mission is authored, not just instantiated: **891 placed
+`SQUAD_*` actors** (820 named by a spawner, 71 by nothing), **816 of them overriding `Members`** and the
+three presets, `DeathEvent` and `CombatEvent` per placement (571/516/454/412), with **1,156 member
+archetypes** of their own — 305 carrying a payload (presets, `PlayerName` 93, `AdditionalEquipment` 42,
+`FavoriteWeapon` 27, `FaceType` 19, `Health` 18) and **16 that swap the member's `PawnClass`**
+(`inventory/map_rosters.csv`, `inventory/map_roster_members.csv`). **None of the 1,156 sets `RosterNumber`**:
+the number is `UnrealTeamInfo`'s `Roster[i].RosterNumber = i`, so the earlier note that "the placed
+`RosterEntry` actors carry 0..3" was reading the class archetypes, not the maps.
+
 **What is still open.** The order presets' own numeric defaults — the preset *classes* are named (15 of 66
 rosters set one: 13 `ENGAGE_ORDER_ShootOnSight`, 1 `SHOOT_ORDER_Burst`, 1 `MOVE_ORDER_Charge` +
-`SHOOT_ORDER_Burst`) — and whether a placed `SquadMember<n>`'s own `RosterNumber` overrides the class's.
+`SHOOT_ORDER_Burst`).
