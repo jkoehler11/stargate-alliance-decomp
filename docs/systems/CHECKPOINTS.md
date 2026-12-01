@@ -2592,7 +2592,7 @@ out of `\\alienbrainWork\\Stargate-sg1\\Game\\GameXBOX\\Core\\Src\\UnObj.cpp` --
   checkpoint is not what is being walked.
 - **The pending objects are copied out and ordered before they are touched.** It builds a stack list from
   `0x6c2194` (data) / `0x6c2198` (count), zeroes the global's count and max (`0x66520`, `0x66526`), calls
-  `FUN_00074a20` to order the copy, and logs `Loading objects...` before the walk. The log is the pass's own
+  `FUN_00074a20` -- a quicksort on the midpoint pivot, an insertion sort under 8 -- and logs `Loading objects...` before the walk. The log is the pass's own
   announcement: it fires before the first object is preloaded, so its absence in a run means the pass was never
   entered, not that the walk was silent.
 - **The walk preloads what still needs its data.** Per object it tests flag bit `0x200` at `+0x1c`
@@ -2702,18 +2702,56 @@ future silent arm.
 | `load-preload` | `post-endload` | `0x73712` | `8bc68b4df464890d000000005f5e5b8be55dc3e8462dffff` | 1 | yes |
 <!-- /generated:checkpoint-armsets -->
 
+## The pass completes on an ordinary load; the checkpoint's never leaves it (2026-11-30)
+
+One boot (`accG`) on the overlaid disc at map index 12, the same schedule as `accF`, and the seven-arm set
+`tools/xemu/arms/load-preload.tsv` -- `open` as the reach control, then the pass's own arms. All seven patterns
+sit once in the image at their sites and once in guest RAM; the stub reported seven of seven armed.
+
+- **A pass that is entered and finishes.** `endload-zero` fires **0.2 s** after the arming, and no `loop` follows
+  it: that early call takes the count to zero with an **empty** pending list, so it reaches the body and leaves
+  through the tail. The populated pass then fires `loop` at **+26.3 s**, `preload-call` at **+26.5 s**,
+  `preload-post` at **+26.7 s** and `postload` at **+26.8 s** -- head, linker preload, its return and the second
+  pass, all inside **0.5 s**. So the pass is not inherently blocking: on an ordinary object load it walks, calls
+  one linker's preload virtual (the stop at `0x6659e` carries the pushed object `0x08d00600` at the top of the
+  stack), gets it back and sweeps the copied list, all before the load returns.
+- **Both completions came through the *untyped* wrapper.** The `endload-zero` and `loop` stops carry the return
+  address `0x73409` -- the instruction after `call 0x66470` at `0x73404`, inside `Core_UnObj` `0x73250` (694
+  bytes), a sibling of the typed wrapper `0x73660` that calls `EndLoad` without a class check. The typed wrapper's own call site is
+  `0x7370d`, and its resume `0x73712` is what stays silent.
+- **The checkpoint's load never returns from `EndLoad`.** `open` (the `Loading save game` log) fires at
+  **+35.5 s** -- 9.2 s after that completed pass -- and `post-endload` `0x73712` is silent for the whole 150 s
+  window. `EndLoad` has exactly two exits and both land on `0x6664f` and return to that instruction: the early
+  return the count test takes (`jne 0x6664f`, `0x664b9`) and the epilogue after the pass. Neither happened, so
+  the checkpoint's `EndLoad` did enter the zero-body and did not leave it. The block is one of the three calls
+  inside the pass -- the copy/sort, the preload virtual at `0x6659e`, or the second pass's `FUN_00062f40` -- and
+  not the resolver, not the loader, and not the wrapper.
+- **The picture and the CPU agree with `accF`.** The shot 30 s after the submit repaints 9,355 px into a
+  HUD-less frame, and the CPU is **6 of 6 samples in the kernel** from +30 s on. The body's only read of the
+  disc is the preload virtual, so a read that never completes is the shape both readings have: the pass runs,
+  the preload is called for an object whose data is not in the file it is asking for, and the guest waits in the
+  kernel for an answer that does not come.
+
+**Not settled by this boot, and named as the next instrument.** Every label is spent at its first hit, so this
+boot cannot say *which* of the three calls the checkpoint's pass is inside: the two completed calls happened
+before it. `drive.py` already takes one `--brk-wait` per `brk=` step, so a second armed window is a second
+`--step=brk=` in the step list -- the route is to arm the same seven labels *after* the ordinary load has
+finished (`checkpoint-load.sh` builds one `brk` step today), and the stop's stack then names the object whose
+preload never returns.
+
 ## Not measured
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
   but the header the build compiled against, or a guest read of the class's property list, is what names it.
-* **Where inside `EndLoad` the guest stops**, and **whether play ever resumes**: the route is now measured to the
-  object return (`object-return` `0x7370a` fires at +33.3 s in `accF`) and the wrapper's success path calls
-  `UObject::EndLoad` `0x66470`, but neither POST LOAD INITIALISATION (`0x134f74`) nor FAILED (`0x135678`) follows in
-  150 s, and the guest falls to the kernel 30 s after the submit (*The wrapper returns the object, and the load stops
-  inside `EndLoad`*). What is left is the preload loop's own arms -- which object, and which linker virtual -- and
-  then the acceptance question the page was built for, a HUD frame after a load. The file search behind the refusals
-  is read (*What the object load asks the file table for*): it enumerates `System\<name>*` and no checkpoint name can
-  answer there, and the refusal arms cannot be reached by typing a missing name at all -- the console route declines
-  it before the loader.
+* **Which of the pass's three calls the checkpoint's `EndLoad` is inside**, and **whether play ever resumes**: the
+  pass itself is measured to run and finish (0.5 s, `accG`), and `post-endload` `0x73712` staying silent while both of
+  `EndLoad`'s exits land on `0x6664f` places the block inside the pass rather than in the resolver, the loader or the
+  wrapper (*The pass completes on an ordinary load; the checkpoint's never leaves it*). What is left is which call --
+  the copy/sort, the preload virtual `0x6659e` or the second pass `0x665e1` -- and then the acceptance question the
+  page was built for, a HUD frame after a load. Settling it needs a second armed window, because every label is spent
+  at its first hit and the pass ran twice before the checkpoint's. The file search behind the refusals is read
+  (*What the object load asks the file table for*): it enumerates `System\<name>*` and no checkpoint name can answer
+  there, and the refusal arms cannot be reached by typing a missing name at all -- the console route declines it
+  before the loader.
 
 **Answered since this list was written, and kept out of it.** The dispatch slot is named in *The slot the load
 dispatches through*: `+0x10` is the two-argument `ProcessEvent` and `Actor` overrides it with a gate. The 32
