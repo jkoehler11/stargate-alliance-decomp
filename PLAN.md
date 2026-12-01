@@ -2852,9 +2852,16 @@ report cites file-level evidence for each claim.
       so a name the table does not hold is one entry **appended** at its end. `--roundtrip-new` adds
       `SinglePlayerNewGame.DoNothingB` (name 1016 appended, exports 1,809 -> 1,810, file 285,884 -> 285,981) and
       drops it again to **285,884, the shipped file byte for byte**, the drop taking the appended name entry back
-      (`inventory/package_newdecl.csv`, `make package-newdecl`). What is left of 6.1 is a body the **emitter**
-      compiles for a new construct, a **middle** removal (indices are positions, so it renumbers either table) and the
-      boot of a disc built from a regenerated `System/` (the runtime stream's instrument).
+      (`inventory/package_newdecl.csv`, `make package-newdecl`). **A middle removal is measured (2026-11-30):**
+      `--drop` now renumbers every record after the cut -- export `class`/`super`/`outer` and each payload front that
+      names an export -- so a `Function` can be dropped from anywhere in a table: `StargateMenus` 1,809 -> 1,808
+      exports at export 95, 333 of 333 bodies from the emitter, file 285,884 -> 284,673, identical across two runs,
+      and all 1,808 survivors name the same object their record named before (`verify_identity`; `make
+      package-midremove`, `docs/COMPILE.md`). A function another record overrides is refused by name (`SGPageBase.
+      InitComponent` is the `super` of three exports), and a middle removal from the **name** table is still
+      refused, because a name is an index in every payload. What is left of 6.1 is a body the **emitter**
+      compiles for a new construct and the boot of a disc built from a regenerated `System/` (the runtime stream's
+      instrument).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the

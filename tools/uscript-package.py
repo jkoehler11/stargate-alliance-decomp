@@ -37,8 +37,10 @@ rather than changing a body. The class text loses the declaration block (derived
 and the `Function` export and its payload go away -- so the export table, its count in the header, the class text
 and every pair after the cut move together. The member chain that named the record is rewritten to name its
 successor: the front is a payload too, and a class left linking to a removed export is not a package a loader can
-follow. A drop is only applied to the table's **last** record: indices are positions, and removing one from the
-middle renumbers every record after it.
+follow. A drop whose record is **not** the table's last renumbers the records after it: the export table's
+`class`/`super`/`outer` fields and every payload front that names an export move by one with it
+(`renumber_after_removal`), so a `Function` can be removed from the middle of a table -- and the read-back compares
+the two tables at name level (`verify_identity`), with the removed record deleted.
 
 `--add PACKAGE/CLASS.FUNCTION[=DECL]` is the other half, and the harder one, because nothing here can be copied:
 the class text gains the declaration in front of an anchor, the `ScriptText` payload is written from the longer
@@ -206,6 +208,61 @@ def set_front(payload, name_index, changes):
     for i, v in changes.items():
         vals[i] = v
     return b"".join(pw.write_index(v) for v in vals) + payload[end:]
+
+
+def renumber_after_removal(pkg, blobs, gone, st):
+    """Remove one export from **anywhere** in the table: renumber every later record and every reference to it.
+
+    A table's indices are positions, so a record dropped from the middle moves every record after it down one --
+    and each field that names an export has to move with it. Three places carry one and each states it differently
+    (measured across the 18 packages, `inventory/export_front.csv` + `inventory/package_midremove.csv`): an export
+    record's `class`/`super` are signed compact indices -- **positive is an export number, negative an import** (a
+    `Function`'s class is the imported `Function` class, which is why nearly every non-`Class` record reads
+    negative) -- its `outer` is a plain int32 holding the 1-based export number, and every payload front slot that
+    names an export (parent, text child, `Next`, `Children`) holds the same positive number. `blobs` is keyed by the old index and comes back re-keyed.
+
+    Returns `(blobs, problems)`. A front that still names the removed record is a problem, not a guess: the caller
+    refuses rather than writing a package whose front points at a record that is gone.
+    """
+    problems = []
+    rekeyed = {}
+    moved = 0
+    for e in pkg.exports:
+        old = e["index"]
+        if old >= gone:
+            e["index"] = old - 1
+        for field in ("class", "super"):
+            v = e[field]
+            if v > gone:
+                e[field] = v - 1
+                moved += 1
+        if e["outer"] > gone:
+            e["outer"] -= 1
+            moved += 1
+        rekeyed[e["index"]] = blobs[old]
+    for e in pkg.exports:
+        pay = rekeyed[e["index"]]
+        try:
+            vals, _end = front_at(pay, e["name"])
+        except ValueError:
+            # A `TextBuffer` front is nine zero bytes and no name at all: nothing in it names an export.
+            st["fronts_unread"] += 1
+            continue
+        changes = {}
+        for i, v in enumerate(vals[:-1]):
+            if i > 3:
+                break
+            if v == gone:
+                problems.append("%s: export %d's front still names the removed record (slot %d)"
+                                % (os.path.basename(pkg.path), e["index"] + 1, i))
+            elif v > gone:
+                changes[i] = v - 1
+        if changes:
+            rekeyed[e["index"]] = set_front(pay, e["name"], changes)
+            st["fronts_moved"] += 1
+            moved += len(changes)
+    st["renumbered"] = moved
+    return rekeyed, problems
 
 
 def function_payload(front, line, textpos, size, body, flags):
@@ -653,9 +710,9 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
 
     # A text edit that adds or removes a *declaration* changes the export table, not only a payload. The drop is
     # the removal half: the class's text loses the declaration (derived here, or taken from the tree when one is
-    # given), the class's text payload is written from it, and the `Function` export and payload go away. It is
-    # only a table operation on the **last** export: every index is a position and the records after it address
-    # their parents through it, so removing one from the middle renumbers the rest -- a different job than this.
+    # given), the class's text payload is written from it, and the `Function` export and payload go away. A record
+    # that is not the table's **last** renumbers the records after it -- every index is a position -- which is
+    # `renumber_after_removal`'s job.
     dropped = {}
     if drops and texts is None:
         texts = {}
@@ -672,14 +729,22 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         if exp is None:
             problems.append("%s declares no Function %r" % (cls_name, fname))
             continue
-        if exp["index"] != len(pkg.exports) - 1:
-            problems.append("%s.%s is export %d of %d: a drop is only the table's last record"
-                            % (cls_name, fname, exp["index"] + 1, len(pkg.exports)))
-            continue
-        refs = [x["index"] + 1 for x in pkg.exports
-                if x is not exp and (x["outer"] == exp["index"] + 1 or x["super"] == exp["index"] + 1)]
+        refs = []
+        for x in pkg.exports:
+            if x is exp:
+                continue
+            for field in ("class", "super"):
+                if x[field] == exp["index"] + 1:
+                    refs.append("export %d's %s" % (x["index"] + 1, field))
+            if x["outer"] == exp["index"] + 1:
+                refs.append("export %d's outer" % (x["index"] + 1))
         if refs:
-            problems.append("%s.%s is referenced by export(s) %s" % (cls_name, fname, refs[:4]))
+            problems.append("%s.%s is referenced by %s" % (cls_name, fname, ", ".join(refs[:3])))
+            continue
+        middle = exp["index"] != len(pkg.exports) - 1
+        if middle and kinds.get(exp["index"] + 1) != "Function":
+            problems.append("%s.%s is a %s export: only a Function may be dropped from the middle"
+                            % (cls_name, fname, kinds.get(exp["index"] + 1)))
             continue
         key = next((k for k in texts if k.lower() == cls_name.lower()), None)
         old_text = texts[key][0] if key else ""
@@ -714,6 +779,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         except ValueError:
             dropped_next = 0
         gone = exp["index"] + 1
+        st["dropped_at"] = gone
         pkg.exports.remove(exp)
         blobs.pop(exp["index"], None)
         # The front is a *payload*, so the member chain that named the removed record has to name its successor
@@ -733,6 +799,14 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if len(tvals) > slot and tvals[slot] == gone:
                 blobs[target["index"]] = set_front(pay, target["name"], {slot: dropped_next})
                 st["relinked"] += 1
+        if middle:
+            blobs, ren_problems = renumber_after_removal(pkg, blobs, gone, st)
+            # The payload maps are keyed by export index, so they move with the records -- a text the drop wrote
+            # for a class whose record is after the cut would otherwise be looked up at its old number.
+            text_written = {((k - 1) if (k + 1) >= gone else k): v for k, v in text_written.items()}
+            if ren_problems:
+                problems.extend(ren_problems)
+                continue
         dropped[exp["index"]] = (pkg.name(hit["name"]), fname, cut, len(old_text), len(edited))
         st["dropped"] += 1
         # The name table is a position table too, so the drop can take its **last** entry back -- the name the cutter
@@ -751,6 +825,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     if dropped:
         st["exports_before"] = pkg.export_count
         st["exports_after"] = len(pkg.exports)
+        # A middle removal moves every later record, so the two index-keyed maps the body walk reads are rebuilt
+        # from the table as it now stands -- the last-record case rebuilds to the same values it had.
+        kinds = {i + 1: pkg.class_name_of(e) for i, e in enumerate(pkg.exports)}
+        names = {i + 1: pkg.name(e["name"]) for i, e in enumerate(pkg.exports)}
 
     # The other half of a compile loop's declaration edit: a *new* declaration. Everything the record needs is a
     # rule this project measured (`inventory/export_front.csv`, `tools/uscript-front.py`): the name index and the
@@ -982,6 +1060,16 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     if problems:
         st["problems"] = problems[:6]
         return None, st
+    # What a *table* edit moved: every payload that is not the shipped bytes at its own offset. A middle removal
+    # rewrites the fronts of records that were only carried, so the read-back compares against this map rather
+    # than against the shipped payload (`verify`'s carried-payload rule would otherwise call a shifted link a
+    # change the rebuild was not asked to make).
+    expected = {}
+    for e in pkg.exports:
+        pay = blobs[e["index"]]
+        if pay != pkg.data[e["offset"]:e["offset"] + e["size"]]:
+            expected[e["index"]] = pay
+    st["expected"] = expected
     built, info = pw.relayout_blobs(pkg, blobs,
                                    counts={"exports": len(pkg.exports)} if (dropped or added) else None)
     st["bytes_shipped"] = len(pkg.data)
@@ -998,7 +1086,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     return built, st
 
 
-def verify(path, written, shipped, text_written=None, defaults_written=None, expect_exports=None, absent=None):
+def verify(path, written, shipped, text_written=None, defaults_written=None, expect_exports=None, absent=None,
+           expected=None):
     """Re-read the rebuilt file: every written script exact, every other payload the shipped bytes.
 
     The read-back is the writer's own reader, and the two halves are one test each: a script that does not come
@@ -1006,6 +1095,8 @@ def verify(path, written, shipped, text_written=None, defaults_written=None, exp
     rebuild changed something it was not asked to change. A `ScriptText` written from the tree is read back the
     same way, through the payload's own length field. `expect_exports`/`absent` are the drop's own two facts: the
     table holds one fewer record, and the name the text no longer declares is no longer an export of its class.
+    `expected` is the map a *table* edit moves -- a middle removal rewrites the front of records it only carried,
+    so those are compared against what was written rather than against the shipped payload.
     """
     back = Package(path)
     back.read_names()
@@ -1014,6 +1105,7 @@ def verify(path, written, shipped, text_written=None, defaults_written=None, exp
     problems = []
     text_written = text_written or {}
     defaults_written = defaults_written or {}
+    expected = expected or {}
     if expect_exports is not None and len(back.exports) != expect_exports:
         problems.append("%d exports after the rebuild, wrote %d" % (len(back.exports), expect_exports))
     for cls_name, fname in absent or []:
@@ -1052,9 +1144,56 @@ def verify(path, written, shipped, text_written=None, defaults_written=None, exp
             elif script != written[e["index"]]:
                 problems.append("export %d reads back %d bytes, wrote %d"
                                 % (e["index"], len(script or b""), len(written[e["index"]])))
+        elif e["index"] in expected:
+            if pay != expected[e["index"]]:
+                problems.append("export %d reads back %d bytes, wrote %d"
+                                % (e["index"], len(pay), len(expected[e["index"]])))
         elif e["index"] in shipped and pay != shipped[e["index"]]:
             problems.append("export %d changed but was carried" % e["index"])
     return problems
+
+
+def verify_identity(written_path, shipped_path, gone):
+    """The middle drop's own test: every surviving record names the same object it named before.
+
+    Compares the two tables at *name* level -- each record's own name, its class, its super and its outer,
+    resolved through the tables they point into -- with the removed record deleted from the shipped list. An
+    index-level comparison would pass on a table that shifted a link into a neighbouring record, which is the one
+    way this edit can be wrong while the file still reads.
+    """
+    def resolve(pkg, v):
+        if v == 0:
+            return "-"
+        if v < 0:
+            k = -v
+            if 1 <= k <= len(pkg.imports):
+                return "I:" + pkg.name(pkg.imports[k - 1]["name"])
+            return "I?:%d" % k
+        if 1 <= v <= len(pkg.exports):
+            return "E:" + pkg.name(pkg.exports[v - 1]["name"])
+        return "?%d" % v
+
+    def rows(path):
+        pkg = Package(path)
+        pkg.read_names()
+        pkg.read_imports()
+        pkg.read_exports()
+        out = []
+        for e in pkg.exports:
+            outer = "-" if not e["outer"] else "E:" + pkg.name(pkg.exports[e["outer"] - 1]["name"])
+            out.append((pkg.name(e["name"]), resolve(pkg, e["class"]), resolve(pkg, e["super"]), outer))
+        return out
+
+    before = rows(shipped_path)
+    after = rows(written_path)
+    expect = before[:gone - 1] + before[gone:]
+    if len(expect) != len(after):
+        return ["%d records read back, %d survived the drop" % (len(after), len(expect))]
+    problems = []
+    for i, (want, got) in enumerate(zip(expect, after)):
+        if want != got:
+            problems.append("record %d is %s, was %s" % (i + 1, got, want))
+    return problems[:4]
 
 
 def package_paths(args):
@@ -1153,10 +1292,14 @@ def run(args):
                           st.get("defaults_written"),
                           expect_exports=st.get("exports_after"),
                           absent=[(c, f) for (c, f) in (drops.get(pname[:-2].lower()) or [])] if st.get("dropped")
-                          else None)
+                          else None,
+                          expected=st.get("expected") if st.get("renumbered") else None)
+        if st.get("renumbered"):
+            problems = problems + verify_identity(target, path, st["dropped_at"])
         if problems:
             bad += 1
             row["note"] = "; ".join(problems[:3])[:200]
+            print("FAIL uscript-package: %s -- %s" % (os.path.basename(path), row["note"]))
         rows.append(row)
         if st.get("dropped"):
             for idx, (cls, fname, cut, before, after) in sorted(getattr(st, "dropped_records", {}).items()):
@@ -1165,7 +1308,10 @@ def run(args):
             print("   exports %d -> %d, file %d -> %d bytes"
                   % (st.get("exports_before", 0), st.get("exports_after", 0), st.get("bytes_shipped", 0),
                      st.get("bytes_rebuilt", 0)))
-        if st.get("pairs_shifted"):
+            if st.get("renumbered"):
+                print("   renumbered: %d record field(s) moved, %d payload front(s) rewritten"
+                      % (st.get("renumbered", 0), st.get("fronts_moved", 0)))
+        if st.get("pairs_shifted") and not problems:
             row["note"] = "pairs shifted %d (exact %d)" % (st["pairs_shifted"], st["pairs_moved_exactly"])
         print("%-18s functions %5d emitted %5d carried %4d resized %4d texts %4d file %8d -> %8d %s%s"
               % (os.path.basename(path), st.get("functions", 0), st.get("emitted", 0), st.get("carried", 0),
