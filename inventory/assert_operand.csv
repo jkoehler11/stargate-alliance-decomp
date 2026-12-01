@@ -1,0 +1,5 @@
+case,package,class,function,chars,lines,operand,delta,other_bytes,verdict
+control,IpDrv,UdpGamespyQuery,PreBeginPlay,0,0,58,0,0,identical
+blank-line-in-body,IpDrv,UdpGamespyQuery,PreBeginPlay,1,1,59,1,0,an emitted body that differs from the shipped bytes (308 vs 308)
+spaces-before-assert,IpDrv,UdpGamespyQuery,PreBeginPlay,12,0,58,0,0,identical
+blank-line-at-head,IpDrv,UdpGamespyQuery,PreBeginPlay,1,1,59,1,0,an emitted body that differs from the shipped bytes (308 vs 308)

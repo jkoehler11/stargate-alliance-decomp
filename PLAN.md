@@ -2898,7 +2898,21 @@ report cites file-level evidence for each claim.
       an `#ifdefXBox` arm (`PlayerController.ClientReceiveIntStat`) and three on a chain the walk does not reach. The word does not inherit itself: an override spelling `function` over an `event` base has
       no `Event` bit, and `ServerFire`'s 0x200C2 comes from `Weapon`'s replication block, not from a superclass
       word. `--flags` stays an input and `--add` no longer needs it (`make package-add` and `make package-newdecl`
-      reproduce their artifacts). What is left of 6.1 is a body the **emitter**
+      reproduce their artifacts). **A declaration's `Super` is a rule the packages score (2026-12-01):** the
+      value follows the class's ancestry, and that ancestry leaves the file at the first imported parent
+      (`SGPageBase extends GUIPage`, `GUIPage extends GUIPanel` in `GUI.u`), so `tools/class-chain.py`
+      (`make class-chain`, `inventory/class_chain.csv` + `inventory/super_rule.csv`, `--check` in `make ci`) walks
+      it across packages and **reproduces all 3,633** class-level `Super` values the corpus writes (1,110 class and
+      state records keep their whole ancestry in their own file, 1,390 need another package), and `--add` applies
+      that same function: `SGPageBase.ChangeHint` -- the case that was refused by name -- now drops and adds back to
+      **285,884 bytes byte for byte** with its `Super` -144, so the children round trip reads **six of seven**
+      (`inventory/package_children.csv`). The seventh, `InGameMenu.ButtonClick`, is measured as an insertion-point
+      difference (line 20 / character 178 against the shipped 15 / 100), not a front one. **The assert operand is the
+      class text's absolute source line (2026-12-01):** three edits around `IpDrv/UdpGamespyQuery.PreBeginPlay` --
+      a line inside the body (+1), twelve characters on the assert's own line (0) and a line before the class
+      (+1) -- move the uint16 by exactly the line count, which is what the 18 bodies on `docs/L1_READINESS.md`
+      carry (`tools/uscript-operand.py`, `make uscript-operand`, `inventory/assert_operand.csv`). What is left of
+      6.1 is a body the **emitter**
       compiles for a new construct and the boot of a disc built from a regenerated `System/` (the runtime stream's
       instrument).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check

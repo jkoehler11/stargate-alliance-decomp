@@ -7341,6 +7341,15 @@ from a clone.
 its writer has to sort, or "regenerated" is a fresh measurement every time and the artifact can never be the control
 its own page quotes it as.
 
+**2026-12-01: the one operand whose unit is now measured is the `assert`'s, and it is the source line.** The pair
+this entry is about is `(line, character position)` in the class text; a body's `assert` writes a uint16 that could
+have been either. Three edits settle its unit on `IpDrv/UdpGamespyQuery.PreBeginPlay`: a line inserted inside the
+body moves it +1, twelve characters inserted on the assert's own line leave it unchanged, and a line inserted before
+the class declaration moves it +1 again -- so it counts lines from the top of the class text and nothing else
+(`tools/uscript-operand.py`, `inventory/assert_operand.csv`, `docs/L1_READINESS.md`). That makes the *line* half of
+this entry's pair the one the compiler reads for an operand; which side moved in the 19 spans is still open, and
+the residue's floor statement above is unchanged.
+
 
 ## U47. Which file the class-config chain reads -- answered: one file, the object's own class name
 
