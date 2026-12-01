@@ -303,7 +303,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/loopback_mode_methods.csv` | 4 | 9 | `make native-method-notes` |
 | `inventory/map_actors.csv` | 6658 | 3 | `make class-graph` |
 | `inventory/map_census_compare.csv` | 73 | 11 | `make map-census-compare` |
-| `inventory/map_class_refs.csv` | 6932 | 4 | `make map-class-refs` |
+| `inventory/map_class_refs.csv` | 6932 | 6 | `make map-class-refs` |
 | `inventory/map_defaults_corpus.csv` | 73 | 11 | `make checkpoint-map-baseline` |
 | `inventory/map_defaults_properties.csv` | 4090 | 5 | `make checkpoint-map-baseline` |
 | `inventory/map_export_classes.csv` | 6658 | 4 | `make ci` |

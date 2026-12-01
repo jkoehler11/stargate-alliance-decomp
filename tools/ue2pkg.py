@@ -339,6 +339,27 @@ class Package:
         return self.owner_of(export["class"]) if export["class"] != 0 else None
 
 
+def canonical_packages(maps_dir):
+    """`{casefolded name: name-as-the-file-is}`, for the packages that sit beside a maps directory.
+
+    **A map's import table and the file system do not have to agree on case.** `GamePlay.u` is imported as
+    `Gameplay` in every map (2,077 census rows), and UE2 matches an object name case-insensitively, so both
+    spellings address the same package. A census column carries the *file's* spelling -- the one
+    `inventory/classes.csv` and `class_reach.csv` use -- so a join on it is exact, and the difference is
+    counted by each reader rather than silently joined away.
+    """
+    out = {}
+    system = os.path.join(os.path.dirname(os.path.abspath(maps_dir.rstrip(os.sep))), "System")
+    for d in (system, maps_dir):
+        if not os.path.isdir(d):
+            continue
+        for f in sorted(os.listdir(d)):
+            stem, ext = os.path.splitext(f)
+            if ext.lower() in (".u", ".unr", ".uax", ".usx", ".utx", ".ukx"):
+                out.setdefault(stem.casefold(), stem)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("path", help="a package file, or a directory of them")

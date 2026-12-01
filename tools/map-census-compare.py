@@ -16,10 +16,10 @@ The checks it makes, each falsifiable on its own:
   * **the per-map arithmetic** -- the exporter writes `exports`, `actor_exports` and `distinct_classes` for
     each map in `maps.csv`; the histogram's rows must sum to `exports`, its row count must equal
     `distinct_classes`, and the rows of the structural class names must sum to `exports - actor_exports`;
-  * **the reference census** -- `inventory/map_class_refs.csv` holds one row per (map, class) the package
-    names, `instantiated` or `named-only`; the instantiated pairs are a superset of the exported ones
-    because a placed descendant instantiates its base (`via` names the descendant), so the extras are
-    counted and the ancestors with no export row are named;
+  * **the reference census** -- `inventory/map_class_refs.csv` holds one row per (map, package, class) the
+    package names, `instantiated` or `named-only`; the instantiated pairs are a superset of the exported ones
+    because a placed descendant instantiates its base (`via`/`via_package` name the descendant), so the extras
+    are counted and the ancestors with no export row are named;
   * **the class-reach join** -- `inventory/class_reach.csv`'s `placed_actors` against the histogram, now
     **pair by pair**: the census carries the declaring package (U49), so the one class name two packages
     declare resolves to the placements a map actually holds, and the two totals differ only by the
@@ -148,15 +148,27 @@ def compare(census, maps_rows, actors_rows, refs_rows, reach_rows):
             "verdict": "; ".join(verdict) if verdict else "same",
         })
 
-    # The reference census: an instantiated pair whose class the map does not export is a base instantiated
-    # by a placed descendant (`via` names the descendant), and one that names no export at all is an
-    # ancestor reached through a chain the map crosses twice.
-    inst_keys = {(r["map"], r["class"]) for r in refs_rows if r["here"] == "instantiated"}
-    refs_classes = {r["class"] for r in refs_rows}
-    via_descendant = sum(1 for (m, c), v in
-                         (((r["map"], r["class"]), r["via"]) for r in refs_rows if r["here"] == "instantiated")
-                         if v != c)
-    ancestor_only = sorted(k for k in inst_keys if k[1] not in {c for _, c in export_pairs})
+    # The reference census is pair-keyed like the placement census (U49): a row names
+    # (map, package, class), and `via_package` names the package of the descendant that instantiates it. An
+    # instantiated pair whose (package, class) the map does not export is a base instantiated by a placed
+    # descendant, and one that names no export at all is an ancestor reached through a chain the map crosses
+    # twice.
+    inst_keys = {(r["map"], r.get("package", ""), r["class"]) for r in refs_rows
+                 if r["here"] == "instantiated"}
+    refs_pairs = {(r.get("package", ""), r["class"]) for r in refs_rows}
+    exported_pairs = {(census_owner.get((m, c), ""), c) for (m, c) in export_pairs}
+    via_descendant = sum(1 for r in refs_rows if r["here"] == "instantiated"
+                         and (r.get("via", ""), r.get("via_package", "")) != (r["class"], r.get("package", "")))
+    ancestor_only = sorted(k for k in inst_keys if (k[1], k[2]) not in exported_pairs)
+    # A named-only row whose class *name* the same map instantiates under another package is the case the
+    # by-name census could not represent: the row is named-only, the name is not (U49's shape).
+    inst_names = collections.defaultdict(set)
+    for r in refs_rows:
+        if r["here"] == "instantiated":
+            inst_names[(r["map"], r["class"])].add(r.get("package", ""))
+    split_named = sorted("%s %s.%s" % (r["map"], r.get("package", ""), r["class"]) for r in refs_rows
+                         if r["here"] == "named-only" and inst_names[(r["map"], r["class"])]
+                         - {r.get("package", "")})
 
     # The class-reach join. `class_reach.csv` is one row per (package, class) and the census now carries the
     # package too (U49), so the join is on the **pair**: `ACTION_ChangeVehicleStatus` is declared by both
@@ -202,8 +214,11 @@ def compare(census, maps_rows, actors_rows, refs_rows, reach_rows):
         "refs_rows": len(refs_rows),
         "refs_instantiated": sum(instantiated.values()),
         "refs_named_only": sum(named_only.values()),
-        "refs_named_classes": len({r["class"] for r in refs_rows if r["here"] == "named-only"}),
-        "refs_classes_outside": len(refs_classes - {c for _, c in export_pairs}),
+        "refs_named_pairs": len({(r.get("package", ""), r["class"]) for r in refs_rows
+                                 if r["here"] == "named-only"}),
+        "refs_named_names": len({r["class"] for r in refs_rows if r["here"] == "named-only"}),
+        "refs_classes_outside": len(refs_pairs - exported_pairs),
+        "refs_split_named": split_named,
         "via_descendant": via_descendant,
         "ancestor_only": ancestor_only,
         "reach_rows": len(reach_rows),
@@ -226,10 +241,13 @@ def summarise(r):
           % (r["rows"], r["uelib_rows"], r["distinct"], r["uelib_distinct"], r["reader_diffs"],
              r["reader_maps"]))
     print("maps reconciling with maps.csv: %d of %d" % (r["maps_reconciled"], r["maps"]))
-    print("reference census: %d rows = %d instantiated + %d named-only over %d classes; %d via a descendant;"
-          " %d ancestor pair(s) with no export" % (r["refs_rows"], r["refs_instantiated"], r["refs_named_only"],
-                                                   r["refs_named_classes"], r["via_descendant"],
-                                                   len(r["ancestor_only"])))
+    print("reference census: %d rows = %d instantiated + %d named-only over %d (package, class) pairs / %d "
+          "names; %d via a descendant; %d ancestor pair(s) with no export"
+          % (r["refs_rows"], r["refs_instantiated"], r["refs_named_only"], r["refs_named_pairs"],
+             r["refs_named_names"], r["via_descendant"], len(r["ancestor_only"])))
+    if r["refs_split_named"]:
+        print("named-only rows whose name the same map instantiates under another package: %s"
+              % ", ".join(r["refs_split_named"]))
     print("class reach: %d rows / %d names, %d placed instances; %d shared class(es) with %d differing count(s)%s"
           % (r["reach_rows"], r["reach_names"], r["reach_placed"], r["shared"], len(r["shared_diffs"]),
              ":" + repr(r["shared_diffs"]) if r["shared_diffs"] else ""))
@@ -274,10 +292,13 @@ def block(r):
               % (r["maps_reconciled"], r["maps"]))
     out.write("| reference-census rows: instantiated / named-only | %s / %s |\n"
               % (n(r["refs_instantiated"]), n(r["refs_named_only"])))
-    out.write("| named-only classes | %d |\n" % r["refs_named_classes"])
+    out.write("| named-only (package, class) pairs | %d (%d class names) |\n"
+              % (r["refs_named_pairs"], r["refs_named_names"]))
+    out.write("| of those, a name the same map instantiates under another package | %d |\n"
+              % len(r["refs_split_named"]))
     out.write("| instantiated rows naming a placed descendant (`via`) | %s |\n" % n(r["via_descendant"]))
     out.write("| of those, a pair whose class no map exports | %d |\n" % len(r["ancestor_only"]))
-    out.write("| classes a map names and no map places | %d |\n" % r["refs_classes_outside"])
+    out.write("| class pairs a map names and no map places | %d |\n" % r["refs_classes_outside"])
     out.write("\n")
     out.write("| the reach join | |\n|---|---:|\n")
     out.write("| classes both censuses place | %d, with %d differing count(s) |\n"
@@ -358,17 +379,30 @@ def selftest():
     cases += 1
 
     # 4. The reference census: a descendant instantiates its base, and an ancestor the map does not export
-    #    is counted apart from the pairs the histogram holds.
-    refs = [{"map": "M1", "class": "Actor", "here": "instantiated", "via": "AlkeshBomber"},
-            {"map": "M1", "class": "AlkeshBomber", "here": "instantiated", "via": "AlkeshBomber"},
-            {"map": "M1", "class": "Pawn", "here": "instantiated", "via": "AlkeshBomber"},
-            {"map": "M1", "class": "Mover", "here": "named-only", "via": ""}]
-    placed = census + [{"map": "M1", "class": "AlkeshBomber", "count": "1"}]
+    #    is counted apart from the pairs the histogram holds. The rows carry the declaring package.
+    refs = [{"map": "M1", "package": "P", "class": "Actor", "here": "instantiated", "via": "AlkeshBomber",
+             "via_package": "V"},
+            {"map": "M1", "package": "V", "class": "AlkeshBomber", "here": "instantiated", "via": "AlkeshBomber",
+             "via_package": "V"},
+            {"map": "M1", "package": "P", "class": "Pawn", "here": "instantiated", "via": "AlkeshBomber",
+             "via_package": "V"},
+            {"map": "M1", "package": "P", "class": "Mover", "here": "named-only", "via": "", "via_package": ""}]
+    placed = [{"map": "M1", "package": "P", "class": "Actor", "count": "4"},
+              {"map": "M1", "package": "P", "class": "Light", "count": "1"},
+              {"map": "M1", "package": "P", "class": "Model", "count": "2"},
+              {"map": "M1", "package": "V", "class": "AlkeshBomber", "count": "1"}]
     totals = [{"map": "M1", "exports": "8", "actor_exports": "6", "distinct_classes": "4"}]
     r = compare(placed, totals, placed, refs, [])
     assert r["refs_instantiated"] == 3 and r["refs_named_only"] == 1, r
     assert r["via_descendant"] == 2, r                       # Actor and Pawn name a descendant
-    assert r["ancestor_only"] == [("M1", "Pawn")], r          # and only Pawn has no export row
+    assert r["ancestor_only"] == [("M1", "P", "Pawn")], r     # and only Pawn has no export row
+    assert r["refs_named_pairs"] == 1 and r["refs_named_names"] == 1, r
+    # The pair, not the name, decides the label: naming `P.Mover` while placing `V.Mover` is a named-only
+    # row whose name the map does instantiate -- and only a pair-keyed census can say so.
+    split = refs + [{"map": "M1", "package": "V", "class": "Mover", "here": "instantiated", "via": "Mover",
+                     "via_package": "V"}]
+    r = compare(placed, totals, placed, split, [])
+    assert r["refs_split_named"] == ["M1 P.Mover"], r["refs_split_named"]
     cases += 1
 
     # 5. The reach join: a shared class agrees, a structural name is reach-only, a class the tree does not

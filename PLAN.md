@@ -22470,9 +22470,11 @@ bundle makes the comparison a row of the tree instead of a sentence.
   row count equals `distinct_classes` 73 of 73, structural rows sum to `exports - actor_exports` 73 of 73). So
   `actor_exports` is a definition: **194,190 exports = 175,718 placed actor-class instances + 18,472 structural**
   (the twelve class names `MapsCommand.IsStructural` lists).
-- **The reference census** (`map_class_refs.csv`): 6,932 rows = 6,268 instantiated + 664 named-only over 110
-  classes; 398 instantiated rows name a placed descendant as their `via` and 7 of those a class no map exports;
-  103 classes are named by some map's import table and placed by no map at all.
+- **The reference census** (`map_class_refs.csv`): 6,932 (map, package, class) rows = 6,268 instantiated +
+  664 named-only over 110 pairs / 110 names (so no map files one name under two packages); 7 instantiated rows
+  name a placed descendant as their `via` -- all 7 classes no map exports -- and 6,261 name the class itself,
+  which is the correction the pair-keyed rewrite made to the old artifact's set-order `via` (398); 103 pairs are
+  named by some map's import table and placed by no map at all.
 - **The reach join reconciles to the instance, and it found one class name two packages declare.**
   `class_reach.csv`'s 141,796 placed instances against 175,718 is **-34,411** (five classes the 18 packages do not
   declare: `StaticMeshInstance` 33,509, `TerrainSector` 765, `Package` 83, `KMeshProps` 49, `ConvexVolume` 5)
@@ -22930,3 +22932,53 @@ Files: `tools/ue2pkg.py`, `tools/map-actors.py`, `tools/map-census-compare.py`, 
 `docs/MAP_EXPORTS.md`, `docs/UNKNOWNS.md`, `docs/CUT_CONTENT.md`, `docs/ARTIFACTS.md`, `PLAN.md`, and the
 artifact index/hashes pair. No game data, no decompiled output.
 
+
+### Execution notes (2026-12-01, the reference census names its declarer, and `via` stops being set order)
+
+U49's placement census already knew which package declares a placed class. The *reference* census — the one that
+answers "this map names this class and instantiates nothing of it" — was still by name, so its 19 `map-named`
+classes could not say whose class a level holds. It is the same one-field read: a class import's OuterIndex is the
+package import that declares it. Nothing here needed the emulator.
+
+- **`tools/map-class-refs.py` is pair-keyed.** One row per (map, package, class) with `package` and
+  `via_package` beside `here`/`via`; the hierarchy walk (`ancestors`) follows `package_of_super` as a casefolded
+  pair, so `StargateContent.ACTION_ActivateAstralSight`'s `Gameplay.ScriptedAction` parent finds
+  `GamePlay.ScriptedAction` (70 rows' parent pair needed that) instead of the other package's class of the name.
+  `canonical_packages` moved into `tools/ue2pkg.py` and both map censuses use it, so the `Gameplay`/`GamePlay.u`
+  respelling is one rule. Row count and every label are unchanged: **6,932 rows = 6,268 instantiated + 664
+  named-only**, and the named-only rows are **110 pairs and 110 names** — no map's import table holds one class
+  name under two packages, and **0** named-only rows are a name the same map instantiates under another package,
+  so the column names a declarer and does not re-count. The nine names outside the eighteen packages now carry
+  theirs (`Core.Package`, `Engine.Level`, `Engine.Model`, `Engine.Polys`, `Engine.StaticMesh`,
+  `Engine.StaticMeshInstance`, `Engine.TerrainSector`, `Engine.ConvexVolume`, `Engine.KMeshProps`), and **0**
+  class imports or exports refused to name a package.
+- **`via` was chosen in set-iteration order, and the pair rewrite makes it a function of the map.** The old
+  artifact named whichever exported class happened to be visited first, so a map that placed both a class and one
+  of its subclasses could file the subclass as the carrier: **394 rows' `via` changed**, and 6,261 of the 6,268
+  instantiated rows (up from 5,870) now name the class itself, because a direct export wins first. Only **7**
+  rows instantiate through a descendant, all 7 classes no map exports — the old artifact claimed 398, which was
+  its own set order, and `docs/MAP_EXPORTS.md` had published that number.
+- **`tools/class-reach.py` joins the channel on the pair.** `StargateContent.ACTION_ChangeVehicleStatus`'s
+  `map_refs`/`map_placed` go 2/2 -> 0/0 — the declaration a map places is `StargateGame`'s, so no map names the
+  content package's — and `class_reach.csv` otherwise moves only its `map_*` columns. `map-named` stays **19**
+  (56 naming rows), `placed_actors` stays **141,793**, reached stays 744 of 2,319.
+- **`tools/map-census-compare.py` reads the reference census as pairs**, so the page's block now says
+  "instantiated rows naming a placed descendant: 7" (was 398), "named-only (package, class) pairs: 110 (110 class
+  names)", "of those, a name the same map instantiates under another package: 0" and "class pairs a map names and
+  no map places: 103". The selftest's fourth case is pair-shaped and gains a fifth assertion: naming `P.Mover`
+  while placing `V.Mover` is a named-only row whose name the map *does* instantiate, which only a pair-keyed
+  census can say. `inventory/map_census_compare.csv` is unchanged (the ledger is per map), and `--check`
+  reproduces it, `--check-doc docs/MAP_EXPORTS.md` reproduces the block.
+- **Docs corrected in place:** `docs/MAP_EXPORTS.md` (the *Not measured* bullet now points at the column that
+  exists, and a new paragraph carries the reference census's numbers and the `via` correction), `docs/UNKNOWNS.md`
+  U49 (third pass, with the two consequences), `docs/CUT_CONTENT.md` (the map-assembly paragraph: rows are
+  (map, package, class), the descendant count is 7 rather than all of the instantiated rows, and each `map-named`
+  class names its package), `docs/ARTIFACTS.md` (regenerated: `map_class_refs.csv` carries 6 columns).
+
+**Not in this PR:** the save/load second-window trace, the acceptance HUD frame and `+0x548`'s name still need a
+guest in the emulator; nothing here touches the runtime.
+
+Files: `tools/ue2pkg.py`, `tools/map-actors.py`, `tools/map-class-refs.py`, `tools/class-reach.py`,
+`tools/map-census-compare.py`, `inventory/map_class_refs.csv`, `inventory/class_reach.csv`,
+`docs/MAP_EXPORTS.md`, `docs/UNKNOWNS.md`, `docs/CUT_CONTENT.md`, `docs/ARTIFACTS.md`, `PLAN.md`, and the artifact
+index/hashes pair. No game data, no decompiled output.

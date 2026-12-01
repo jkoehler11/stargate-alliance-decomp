@@ -998,7 +998,7 @@ Sharpeffects,barrel_damage,Emitter,False,0,0,0,0,0,0,0,0,0,,unreferenced,1,,0,0,
 Sharpeffects,cloth01_anim,Actor,False,0,0,0,0,0,0,0,0,0,,unreferenced,0,,0,0,0,0,0
 StargateContent,ACTION_ActivateAstralSight,ScriptedAction,False,0,0,0,0,0,0,0,0,0,,unreferenced,0,,0,0,0,0,0
 StargateContent,ACTION_ChangePodLock,ScriptedAction,False,0,16,16,0,3,0,0,0,0,mission,placed,0,0,0,0,0,3,3
-StargateContent,ACTION_ChangeVehicleStatus,ScriptedAction,False,0,0,0,0,2,0,0,0,0,,unreferenced,0,0,0,0,0,2,2
+StargateContent,ACTION_ChangeVehicleStatus,ScriptedAction,False,0,0,0,0,2,0,0,0,0,,unreferenced,0,0,0,0,0,0,0
 StargateContent,ACTION_DeactivateAstralSight,ScriptedAction,False,0,0,0,0,0,0,0,0,0,,unreferenced,0,,0,0,0,0,0
 StargateContent,ACTION_GivePlayerHint,ScriptedAction,False,0,9,9,0,4,0,0,0,0,mission,placed,0,0,0,0,0,4,4
 StargateContent,ACTION_Hack,ScriptedAction,False,0,3,3,0,2,0,0,0,0,mission,placed,0,0,0,0,0,2,2

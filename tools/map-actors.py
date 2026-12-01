@@ -24,7 +24,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ue2pkg import Package  # noqa: E402
+from ue2pkg import Package, canonical_packages as pkg_canonical  # noqa: E402
 
 COLUMNS = ["map", "package", "class", "count"]
 
@@ -32,22 +32,10 @@ COLUMNS = ["map", "package", "class", "count"]
 def canonical_packages(maps_dir):
     """`{casefolded name: name-as-the-file-is}`, from the `.u` packages beside the maps.
 
-    **A map's import table and the file system do not have to agree on case.** `GamePlay.u` is imported as
-    `Gameplay` in every map (2,077 census rows), and UE2 matches an object name case-insensitively, so both
-    spellings address the same package. The census column carries the *file's* spelling — the one
-    `inventory/classes.csv` and `class_reach.csv` use — so a join on it is exact, and the difference is
-    counted rather than lost.
+    Shared with `map-class-refs.py`: a map's import table spells `GamePlay.u`'s package `Gameplay`, and both
+    censuses have to file the row under the file's spelling for a join on `inventory/` to be exact (U49).
     """
-    out = {}
-    system = os.path.join(os.path.dirname(os.path.abspath(maps_dir.rstrip(os.sep))), "System")
-    for d in (system, maps_dir):
-        if not os.path.isdir(d):
-            continue
-        for f in sorted(os.listdir(d)):
-            stem, ext = os.path.splitext(f)
-            if ext.lower() in (".u", ".unr", ".uax", ".usx", ".utx", ".ukx"):
-                out.setdefault(stem.casefold(), stem)
-    return out
+    return pkg_canonical(maps_dir)
 
 
 RESPELLED = collections.Counter()

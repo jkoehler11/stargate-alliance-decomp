@@ -46,10 +46,11 @@ block below is generated from the committed artifacts, so it cannot outlive them
 | rows the two readers disagree on | 0 |
 | maps whose rows sum to their export count | 73 of 73 |
 | reference-census rows: instantiated / named-only | 6,268 / 664 |
-| named-only classes | 110 |
-| instantiated rows naming a placed descendant (`via`) | 398 |
+| named-only (package, class) pairs | 110 (110 class names) |
+| of those, a name the same map instantiates under another package | 0 |
+| instantiated rows naming a placed descendant (`via`) | 7 |
 | of those, a pair whose class no map exports | 7 |
-| classes a map names and no map places | 103 |
+| class pairs a map names and no map places | 103 |
 
 | the reach join | |
 |---|---:|
@@ -95,6 +96,22 @@ import whose `ClassPackage`/`ClassName` name `Class` and whose OuterIndex is the
 three placements are `StargateGame`'s, `StargateContent`'s row is 0, and the census column is where the fact
 lives (`inventory/map_export_classes.csv`, 6,658 rows of `map, package, class, count`).
 
+**The reference census carries the column, and its `via` was not a function of the map (U49).** Keying
+`map_class_refs.csv` by `(map, package, class)` adds `package` and `via_package` and leaves every `here` label
+where it was: 6,932 rows, 6,268 instantiated, 664 named-only over 110 pairs — and 110 names, so no map's import
+table files one class name under two packages, and **0** named-only rows are a name the same map instantiates
+under another package. What the column buys is a declarer for every row, the nine names outside the eighteen
+packages included (`Core.Package`, `Engine.Level`, `Engine.Model`, `Engine.Polys`, `Engine.StaticMesh`,
+`Engine.StaticMeshInstance`, `Engine.TerrainSector`, `Engine.ConvexVolume`, `Engine.KMeshProps`), which are
+reported with their package rather than dropped.
+
+Re-reading the class hierarchy as pairs also exposed a defect in `via`: it had been chosen in set-iteration
+order, so a map that placed both a class and one of its subclasses could file either as the carrier. **394 rows'
+`via` changed**; with the rewrite, `via` is the class itself whenever the map exports one — **6,261 of the 6,268**
+instantiated rows, up from 5,870 — and otherwise the first placed descendant alphabetically, which is **7 rows**,
+all of them classes no map exports. The old artifact said 398 rows instantiate a subclass; the export tables say
+7. A reader that took that column for a count of "placed through a descendant" was reading the map's set order.
+
 ## What this does and does not give 5.2
 
 **Gives:** per-map actor-class presence and counts, for all 73 maps, today. That is enough to answer "does
@@ -113,7 +130,7 @@ the goal for mission structure; this just means the class-level census no longer
   `Function`, `State` or `TextBuffer` export (`docs/MAP_SCRIPTS.md`). The behaviour of each `ACTION_*` class is in
   its script body.
 * Which package's class a map's `ACTION_ChangeVehicleStatus` export is — **measured (U49)**: the map's class
-  import carries an Outer, and that is the declaring package, `StargateGame` in both maps that place it. What is
-  still by name is `inventory/map_class_refs.csv`, the reference census built from the same import tables: it
-  has no package column, so "a map names this class" still cannot say whose. 19 classes are named by a map's
-  imports and instantiated by none (`class_reach.csv`'s `map-named`), and that is the next column to add.
+  import carries an Outer, and that is the declaring package, `StargateGame` in both maps that place it. The
+  reference census takes the same read: `inventory/map_class_refs.csv` is keyed by `(map, package, class)` over
+  the same 6,932 rows, so the 110 classes a map names and instantiates nowhere — the 19 `map-named` ones
+  included — each name a declarer, and the nine names outside the eighteen packages keep theirs too.
