@@ -38,7 +38,7 @@ of the container: it is a body the **emitter** compiles for a declaration the co
 takes one as `--body`, and an add's name entry as an appended name) and the boot of a disc this pipeline writes. A
 **middle** removal is no longer one of them: `--drop` renumbers every record after the cut, so a `Function` can go
 from anywhere in a table (1,809 -> 1,808 exports, all surviving records naming the same object, `docs/COMPILE.md`);
-a middle removal from the **name** table is still refused, because a name is an index in every payload. The cascade's **inverse** is open for the same reason in the other direction: `--add` writes a new declaration's `Children` as 0, so a declaration that takes arguments can be dropped (with its parameter exports) but not written back.
+a middle removal from the **name** table is still refused, because a name is an index in every payload. The cascade's **inverse** is written: `--add` builds a new declaration's parameter and return-value records from the declaration, and **six of seven** sampled declarations drop and add back byte for byte — including one whose base is two levels up a chain that leaves the package (`SGPageBase.ChangeHint`, `docs/COMPILE.md`). The one that does not is `InGameMenu.ButtonClick`, whose re-insertion lands at a different character offset in the class text than the drop cut from.
 
 ## The two targets (PLAN 6.4)
 

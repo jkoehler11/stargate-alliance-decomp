@@ -76,25 +76,13 @@ Put together, a class in that set can be regenerated end to end today and the re
   chain, `--add` writes one from the front's rules, and the two are inverses -- drop then add is the shipped
   `StargateMenus.u` byte for byte, add then drop the dropped file (`inventory/package_add.csv`, `docs/COMPILE.md`).
   A declaration the corpus does not carry is written too -- `--body` is its script and its name is one entry appended
-  to the name table -- and add then drop returns the shipped file (`inventory/package_newdecl.csv`). **A declaration
-  that takes arguments is written too (2026-12-01):** its parameters and its return value are records of their own,
-  and `--add` now builds them from the declaration with the shipped table positions, the override set and the
-  member link its drop recorded -- **five of seven** declarations drop and add back byte for byte, including one
-  whose base is in another package and one whose return is a struct (`inventory/package_children.csv`,
-  `docs/COMPILE.md`). The two that do not are named there: one overrides a base two levels up a chain the package's
-  import table does not connect, and one closes in one direction only. **A declaration
-  that takes arguments is written too (2026-12-01):** its parameters and its return value are records of their own,
-  and `--add` now builds them from the declaration with the shipped table positions, the override set and the
-  member link its drop recorded -- **five of seven** declarations drop and add back byte for byte, including one
-  whose base is in another package and one whose return is a struct (`inventory/package_children.csv`,
-  `docs/COMPILE.md`). The two that do not are named there: one overrides a base two levels up a chain the package's
-  import table does not connect, and one closes in one direction only. **A declaration
-  that takes arguments is written too (2026-12-01):** its parameters and its return value are records of their own,
-  and `--add` now builds them from the declaration with the shipped table positions, the override set and the
-  member link its drop recorded -- **five of seven** declarations drop and add back byte for byte, including one
-  whose base is in another package and one whose return is a struct (`inventory/package_children.csv`,
-  `docs/COMPILE.md`). The two that do not are named there: one overrides a base two levels up a chain the package's
-  import table does not connect, and one closes in one direction only. A **middle**
+  that takes arguments is written too (2026-12-01):** its parameters and its return value are records of their
+  own, and `--add` now builds them from the declaration with the shipped table positions, the override set and
+  the member link its drop recorded -- **six of seven** declarations drop and add back byte for byte, including
+  one whose base is in another package, one whose base is two levels up a chain that leaves the package, and one
+  whose return is a struct (`inventory/package_children.csv`, `docs/COMPILE.md`). The one that does not is
+  `InGameMenu.ButtonClick`, whose re-insertion lands at a different character offset in the class text than the
+  drop cut from. A **middle**
   removal is measured too: a `Function` dropped from anywhere in a table renumbers every later record and every
   reference to it (record `class`/`super`/`outer` and each payload front), 1,809 -> 1,808 exports on
   `StargateMenus/VirtualKeyboardPanel.UpdateKeyboard` with all 1,808 survivors naming the same object as before
@@ -1136,9 +1124,10 @@ where 17 of them happen to be. What differs is that operand
 -- the value the compiler writes from the text's position -- so an edit that adds a line and no statement
 still moves those bytes, and a compile loop has to expect it. The emitter is not wrong here: it writes the
 operand from the edited text, which is why an emitted body is the shipped one on the shipped text and
-differs by exactly that value once the line moves. Which number the operand is (the line, or the character
-position) is **not measured**: the next instrument is one assert body compiled from a text with a blank
-line inserted in front of it, which separates the two candidates.
+Which number the operand is **is measured, and it is the class text's absolute source line** (uint16): the
+section below compiles that body from three edits -- a line inserted inside the body, twelve characters
+inserted on the assert's own line, and a line inserted before the class declaration -- and only the two that
+add a line move it.
 
 For the other 11,669 the comment is invisible, which is what a compiler must be: the parser reads the same
 statements, the type tables answer the same rows, and the bytes are the shipped ones because the text said
@@ -1167,3 +1156,40 @@ below, not a run. And a comment is the cheapest text-only edit; a rename or a re
 statement's own characters is a different question, and the assert rows say the answer will depend on where
 the edit lands rather than only on what it spells.
 <!-- END edit-invariance -->
+
+## The assert operand is the class text's source line (measured 2026-12-01)
+
+The section above left one question open: the 18 bodies that move under a text-only edit carry an `assert` whose
+bytecode holds `09 <uint16> <expr> 08 28` -- the opcode, a value the compiler writes from the text's position, the
+expression. Three edits separate the candidates, because the three ways of counting a position move by different
+amounts under them:
+
+| case | characters before the assert | lines before it |
+|---|---|---|
+| `control` | 0 | 0 |
+| `blank-line-in-body` -- `\n` just after the body's opening brace | +1 | +1 |
+| `spaces-before-assert` -- 12 spaces on the assert's own line | **+12** | **0** |
+| `blank-line-at-head` -- `\n` before the class declaration | +1 | +1 absolute, **0** inside the body |
+
+`tools/uscript-operand.py` (`make uscript-operand`, `inventory/assert_operand.csv`) compiles
+`IpDrv/UdpGamespyQuery.PreBeginPlay` -- one of the 18 -- through the project's own emitter once per case, and reads
+the operand out of the emitted body:
+
+| case | chars | lines | operand | delta | other bytes |
+|---|---:|---:|---:|---:|---:|
+| `control` | 0 | 0 | **58** | 0 | 0 (the shipped body, byte for byte) |
+| `blank-line-in-body` | 1 | 1 | **59** | **+1** | 0 |
+| `spaces-before-assert` | 12 | 0 | **58** | **0** | 0 |
+| `blank-line-at-head` | 1 | 1 | **59** | **+1** | 0 |
+
+Twelve characters on the statement's own line leave it alone, so it is not a character position; a line inserted
+*before the class* moves it, so it is not a line within the body; a line inserted inside the body moves it by one.
+The value is the declaration's line in the class text, counted from the top of that text, and `other bytes` is 0 on
+every row -- nothing but the operand moved, so the four rows are one variable each.
+
+**What this settles.** A compile loop that inserts or removes a line above a body which asserts changes that body's
+bytes, and the change is exactly one uint16 -- not a mystery difference and not an emitter defect. **What it does
+not settle:** the other 17 rows of this family are read as the same rule by construction (the emitter writes the
+line for all of them and reproduces 11,687 of 11,687 shipped bodies); the probe measures the unit on one carrier,
+not per row.
+
