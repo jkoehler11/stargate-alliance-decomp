@@ -898,23 +898,50 @@ ways (`inventory/package_children.csv`); the three added here are the first to c
 | `CoopPlayerPanel.AddPlayer` | 1 local | **285,884 -> 285,275 -> 285,884**, identical both ways |
 | `InGameScoreboard.MyOnPreDraw` | 4 locals | **285,884 -> 284,242 -> 285,884**, identical both ways |
 | `InGameInfoPanel.Update` | 4 locals | **285,884 -> 284,913 -> 285,884**, identical both ways |
-| `CoopPlayerPanel.Timer` | 7 locals | **differs** (three `Next` links; text and pair identical) |
+| `CoopPlayerPanel.Timer` | 7 locals | **285,884 -> 284,234 -> 285,884**, identical both ways |
 
-**Eleven of twelve close byte for byte.** The two that used not to are settled on this page: `InGameInfoPanel.Update`
-was the insertion anchor (a 209-character banner between it and `Timer`, now the cut offset -- the section above) and
-closes; `CoopPlayerPanel.Timer`'s text, pair and local records are the shipped bytes. What differs there is the
-class's member chain: three `Next` values rotate -- `Timer` 1356 -> 1367, `AddPlayer` 1359 -> 1356, `MyOnDrawItem`
-1367 -> 1359 (shipped -> added) -- which is the link the drop recorded, not a local's record and not the pair. The
-drop's key for that row is `(StatusLB, AddPlayer, Function, 2)` and the package has no export named `StatusLB`, so
-the add's lookup misses and derives the link from the text's successor instead; which record actually holds the
-pointer is the next instrument (the one record this scan finds with `Next` 1359 is the class-level `AddPlayer`,
-export 1367, outer `CoopPlayerPanel`). Every local row in this census still matches its shipped record on all four
-rules.
+**Twelve of twelve close byte for byte, and the last two were not missing rules.** `InGameInfoPanel.Update` was the
+insertion anchor (a 209-character banner between it and `Timer`, now the cut offset -- the section above) and closes;
+`CoopPlayerPanel.Timer` was a bug in the drop's own bookkeeping, recorded as three rotating member-chain `Next`
+values and settled in the section below. The sample is also the census's control: every local row still matches its
+shipped record on all four rules, so a round trip that started closing by writing *fewer* records would show up here.
 
 **What it does not prove.** Nothing here boots. A package whose export table has gained a record with locals has not
 been run, and the three rows above prove the bytes, not the loader -- that experiment is
 `docs/L1_READINESS.md`'s disc, which the runtime stream owns.
 
+
+## The relink names the owner by export number, and a cascade removes records below it (measured 2026-12-01)
+
+`CoopPlayerPanel.Timer` was the last sampled declaration whose drop and add did not come back as the shipped file,
+and every payload field it owns was already right: the class text, the pair, the payload and its seven `local`
+records were the shipped bytes, and what rotated was the class's member chain -- `Timer` 1356 -> 1367, `AddPlayer`
+1359 -> 1356, `MyOnDrawItem` 1367 -> 1359 (shipped -> added).
+
+The cause is one line in the drop's relink. A cut rewrites the front of the member that named the removed record, and
+the drop recorded that member's **owner** as `pkg.exports[target["outer"] - 1]` -- a *list index* into `pkg.exports`
+**after** the cascade had been filtered out of it. A list index is not an export number once records are gone, and
+this package is where the two diverge sharply: `Timer` is export 1359, its predecessor `AddPlayer` is 1367, the class
+is 394, and **five of the eight records the cascade removes sit below the class** -- the locals of this `event` are
+exports 76, 160, 271, 274, 290, 637 and 638, not 1360..1366, because a `Children` chain is not table order. So
+`pkg.exports[394 - 1]` read export 399, a `StatusLB` property of a *different* class, and the drop handed the add the
+key `(StatusLB, AddPlayer, Function, 2)`, which names no member of `CoopPlayerPanel`. The add's lookup missed, fell
+back to the text's successor, and rebuilt the chain in the wrong order -- three links, no missing rule.
+
+The names are now captured before the filter (`owner_map`), so the relink records `(CoopPlayerPanel, AddPlayer,
+Function, 2)` and the add restores `AddPlayer.Next` to the new record. The measurement is one artifact row:
+`inventory/package_children.csv`'s `CoopPlayerPanel.Timer` line moves from `**no**` / `round trip does not close` to
+`yes` / empty, **285,884 -> 284,234 -> 285,884**, and the sample reads **12 of 12**.
+
+**The rule, stated without the package.** An index into a list a filter has shortened is not an identifier: the
+table's export number is the only key that survives a cut, so anything that reads a record's *owner* after a cascade
+has to be resolved through a number-keyed map taken before it. This is the second bug of that shape in the writer --
+the first was a *verification* harness resolving a function with `i + 1` instead of `e["index"]`
+(`docs/L1_READINESS.md`), and both read as a broken writer from the outside. `--check` holds the invariant on a
+synthetic table where two records below the owner are removed, and asserts that the shrunken list's index reads a
+different name. The fixture guards the *shape* (that a cascade still produces a slip at all); the discrimination
+against the old code is the artifact row above, which reads `**no**` / `round trip does not close` on the pre-fix
+tool (`inventory/package_children.csv` before this commit).
 
 ## The `Super` a declaration writes is a rule the corpus scores, and the walk crosses packages (measured 2026-12-01)
 

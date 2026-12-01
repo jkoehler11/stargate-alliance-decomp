@@ -538,6 +538,18 @@ def load_type_words(path=None):
     return out
 
 
+def owner_map(exports, name_of):
+    """{export number: the name that record carries}, taken **before** a cascade leaves the list.
+
+    A list index is not an export number once records are gone, and the relink that rewrites a removed member's
+    predecessor reads the *owner* through this map: `CoopPlayerPanel.Timer`'s predecessor is export 1367, its class
+    is export 394, and five of the eight records that cascade removes sit below the class -- so `exports[394 - 1]`
+    named export 399, a `StatusLB` property of another class, the add's lookup missed, and three member-chain
+    `Next` links rotated instead of the round trip closing.
+    """
+    return {e["index"] + 1: name_of(e) for e in exports}
+
+
 def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
     """Remove one export from **anywhere** in the table: renumber every later record and every reference to it.
 
@@ -1409,6 +1421,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             # 0-based while the read-back's record map is a 1-based export number.
             remap_fronts[x["index"]] = new_parent
         st["super_remapped"] = len(overrides)
+        # The name each record carries, by export number, taken **before** the cascade leaves `pkg.exports`: a list
+        # index is not an export number once records are gone. Reading the owner of the relinked member through the
+        # shortened list named the wrong export -- `CoopPlayerPanel.Timer`'s predecessor is export 1367 and the
+        # list index 393 held export 399, a `StatusLB` property, because five of the eight records the cascade removes
+        # sit below the class -- so the add's lookup missed, the chain was rebuilt from text position instead, and
+        # three `Next` links rotated.
+        owner_names = owner_map(pkg.exports, lambda e: pkg.name(e["name"]))
         pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cascade]
         for g in cascade:
             blobs.pop(g - 1, None)
@@ -1430,8 +1449,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 blobs[target["index"]] = set_front(pay, target["name"], {slot: dropped_next})
                 st.setdefault("fronts_touched", set()).add(target["index"])
                 st["relinked"] += 1
-                own = pkg.exports[target["outer"] - 1] if 0 < target["outer"] <= len(pkg.exports) else None
-                st.setdefault("link_keys", []).append((pkg.name(own["name"]) if own else "",
+                st.setdefault("link_keys", []).append((owner_names.get(target["outer"], ""),
                                                        pkg.name(target["name"]), pkg.class_name_of(target),
                                                        slot))
         if middle:
@@ -2704,6 +2722,22 @@ def check(_args):
             print("FAIL uscript-package: a record whose class is removed was shifted onto another record")
             return 1
         print("ok   uscript-package: a cascade shifts every reference by the cuts below it, and refuses a dangling one")
+
+        # The relink's owner lookup, on the shape that named the wrong class: a cascade whose removed records sit
+        # **below** the member's owner, so a list index read off the shortened list is not an export number.
+        # `CoopPlayerPanel.Timer`'s predecessor is export 1367, its class is 394, and five of the eight records that
+        # cascade removes sit below the class -- the relink recorded `StatusLB`, the export that slid into index 393.
+        owner_rows = [row(i, i) for i in range(12)]
+        owner_rows[7]["outer"] = 9                     # export 8 is a member of the class the table holds at 9
+        survived = [e for e in owner_rows if e["index"] + 1 not in (2, 3)]
+        renamed = lambda e: names[e["name"]]           # noqa: E731
+        got = owner_map(owner_rows, renamed).get(owner_rows[7]["outer"])
+        slipped = renamed(survived[owner_rows[7]["outer"] - 1])
+        if got != names[8] or slipped == got:
+            print("FAIL uscript-package: the relink's owner map read %r and the shrunken list's index read %r"
+                  % (got, slipped))
+            return 1
+        print("ok   uscript-package: the relink names the owner by export number, not by its place in the cut list")
 
         # A table that loses its last record: the export count in the header follows the model, and every payload
         # that is left reads back at the offset the re-laid table names.

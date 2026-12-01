@@ -2934,11 +2934,15 @@ report cites file-level evidence for each claim.
       `InGameMenu.ButtonClick` 84 characters late (pair, header dword, 516 bytes) and a 209-character one did the
       same to `InGameInfoPanel.Update`. `declaration_text` now returns the offset it cut at, `--before` takes
       `@OFFSET`, and `--roundtrip` passes it: **eleven of the twelve sampled declarations drop and add back byte
-      for byte** (`inventory/package_children.csv`, now with a `cut_at` column; `docs/COMPILE.md`). The twelfth,
-      `CoopPlayerPanel.Timer`, is a different question -- its text, pair and local records are the shipped bytes and
-      three member-chain `Next` values rotate (1356 / 1359 / 1367), with the drop's relink key naming
-      `StatusLB.AddPlayer`, an export the package does not have -- so the state/class link the drop records is the
-      next instrument (`docs/UNKNOWNS.md` U46). What is left of 6.1 is a body the
+      for byte** (`inventory/package_children.csv`, now with a `cut_at` column; `docs/COMPILE.md`). **The twelfth was
+      a list index, not a missing link (2026-12-01):** `CoopPlayerPanel.Timer`'s text, pair and local records were
+      already the shipped bytes and three member-chain `Next` values rotated, because the drop recorded the relinked
+      member's *owner* as `pkg.exports[target["outer"] - 1]` -- an index into the list the cascade had already been
+      filtered out of, so it read export 399 (`StatusLB`) instead of the class at 394 -- five of the eight records the
+      cascade removes are the `event`'s locals, and they sit below the class. The names are captured before the
+      filter (`owner_map`), the relink now hands the add `(CoopPlayerPanel, AddPlayer, Function, 2)`, and the sample
+      reads **twelve of twelve**, 285,884 -> 284,234 -> 285,884 byte for byte; `--check` holds the invariant on a
+      synthetic table where records below the owner are removed (`docs/COMPILE.md`). What is left of 6.1 is a body the
       **emitter** compiles for a new construct and the boot of a disc built from a regenerated `System/` (the runtime
       stream's instrument).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
