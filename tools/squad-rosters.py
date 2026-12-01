@@ -118,9 +118,20 @@ class Reader:
         self.root = root
         self.cache = {}
         # Every roster the *chosen package* declares: seven are `StargateVehicles` classes, and reading only
-        # `StargateContent.u` reported them as classes with no `Class` export (U51).
-        self.mine = {r["class"] for r in class_rows()
-                     if r.get("super") == root and r.get("package") == self.package_name}
+        # `StargateContent.u` reported them as classes with no `Class` export (U51). The population is the whole
+        # chain, not the direct subclasses: `SQUAD_GoauldGrahamCoulder` extends `SQUAD_GrahamCoulder`, and the
+        # one-level rule dropped it while two of M18D's spawners name it (`docs/systems/SQUADS.md`).
+        self.mine = set()
+        for row in class_rows():
+            if row.get("package") != self.package_name or row["class"] == root:
+                continue
+            cls, seen = row["class"], set()
+            while cls in self.supers and cls not in seen:
+                seen.add(cls)
+                cls = self.supers[cls]
+                if cls == root:
+                    self.mine.add(row["class"])
+                    break
 
     # -- the defaults block of one class -----------------------------------------------------------
     def inherited(self, cls):
@@ -157,6 +168,21 @@ class Reader:
         if not got:
             return None
         return next((p for p in got["props"] if p["name"] == name), None)
+
+    def field_chain(self, cls, name):
+        """The first `name` on the class's own chain: a member class may inherit the value.
+
+        `Roster_GoauldGrahamCoulder` extends `Roster_GrahamCoulder` and declares no `PawnClass` of its own, so
+        the own-block-only lookup left the one member of `SQUAD_GoauldGrahamCoulder` with no pawn.
+        """
+        seen = set()
+        while cls and cls not in seen:
+            seen.add(cls)
+            got = self.field(cls, name)
+            if got is not None:
+                return got
+            cls = self.supers.get(cls)
+        return None
 
     def own_defaults(self, export):
         """How many properties an *object's own* payload sets, or 0 when it is not a block.
@@ -220,7 +246,7 @@ class Reader:
             exp = self.pkg.exports[ref - 1]
             member_cls = self.pkg.class_name_of(exp)
             pawn = None
-            entry = self.field(member_cls, "PawnClass")
+            entry = self.field_chain(member_cls, "PawnClass")
             if entry is not None and entry.get("ref") is not None:
                 pawn = ref_pair(self.pkg, entry["ref"])
             rows.append([cls, i, ref, self.pkg.name(exp["name"]), member_cls, pawn or "",
@@ -245,8 +271,22 @@ def class_rows(path=os.path.join(INVENTORY, "classes.csv")):
 
 
 def roster_packages(root="SquadRoster"):
-    """The packages that declare a subclass of the root, in name order."""
-    return sorted({r["package"] for r in class_rows() if r.get("super") == root})
+    """The packages that declare a subclass of the root, in name order.
+
+    Chain-aware, like the population itself: a package whose only roster extends another roster's class is
+    still a package that declares one.
+    """
+    supers = {r["class"]: r.get("super") for r in class_rows()}
+    out = set()
+    for r in class_rows():
+        cls, seen = r["class"], set()
+        while cls in supers and cls not in seen:
+            seen.add(cls)
+            cls = supers[cls]
+            if cls == root:
+                out.add(r["package"])
+                break
+    return sorted(out)
 
 
 def read_rosters(reader, outdir=None):
@@ -386,6 +426,21 @@ def check(path_rosters=ROSTERS, path_members=MEMBERS):
             fails.append("squad_rosters.csv: %s pawn_classes is stale" % cls)
         if not row[6].isdigit():
             fails.append("squad_rosters.csv: %s block_start %r is not a number" % (cls, row[6]))
+    # The population is the whole chain: a roster that extends another roster is a roster too, and a one-level
+    # rule dropped `SQUAD_GoauldGrahamCoulder` while two of M18D's spawners name it (`docs/systems/SQUADS.md`).
+    declared = {row[0] for row in rosters}
+    supers = {r["class"]: r.get("super") for r in class_rows()}
+    for row in class_rows():
+        cls = row["class"]
+        if cls == "SquadRoster" or cls in declared:
+            continue
+        walk, seen = cls, set()
+        while walk in supers and walk not in seen:
+            seen.add(walk)
+            walk = supers[walk]
+            if walk == "SquadRoster":
+                fails.append("squad_rosters.csv: %s extends a roster but has no row" % cls)
+                break
     if fails:
         for f in fails:
             print("FAIL squad-rosters: %s" % f)
