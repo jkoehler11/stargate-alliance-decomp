@@ -132,3 +132,29 @@ accE,cpu,168,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a9
 accE,shot,171,h0-pause,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
 accE,shot,174,h1-after-a,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
 accE,cpu,175,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a97 0x80024a97 0x80024a98 0x80024a98 0x80024a97 0x80024a97"
+accF,disc,,sg1-accept.iso,,,,,
+accF,shot,4,00-title,0.0049,0.0668,no-hud,,first frame
+accF,shot,33,01-highlight,0.0049,0.1055,no-hud,,repaint 20191 px
+accF,shot,36,02-mission,0.2233,0.0000,hud,,repaint 20918 px
+accF,cpu,37,,,,running,,"running; 6 samples, 5 distinct, 0 in kernel: 0x004a6d56 0x001facb0 0x0022ad4c 0x0022984e 0x0022984e 0x007be278"
+accF,shot,43,03-gameplay,0.2159,0.0000,hud,,repaint 1044 px
+accF,cpu,44,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x004544f0 0x00047aa1 0x002b9cc0 0x0022a787 0x004c4999 0x002bb790"
+accF,shot,66,r0a-typed,0.2165,0.0000,hud,,repaint 627 px
+accF,shot,69,r0b-30,0.2234,0.0000,hud,,repaint 5 px
+accF,shot,71,r0c-70,0.2168,0.0000,hud,,repaint 30 px
+accF,cpu,72,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x000212b4 0x004544f0 0x0004730a 0x001efe57 0x001e1251 0x00062630"
+accF,arm,73,open,,,fired,,"armed at 0x134eb1; eip 0x00134eb1, t+33.1s; 1 copy of 11 byte(s) in the dump"
+accF,arm,73,object-return,,,fired,,"armed at 0x7370a; eip 0x0007370a, t+33.3s; 1 copy of 10 byte(s) in the dump"
+accF,arm,73,init,,,silent,,armed at 0x134f74; no stop in 150s; 1 copy of 12 byte(s) in the dump
+accF,arm,73,failed,,,silent,,armed at 0x135678; no stop in 150s; 1 copy of 16 byte(s) in the dump
+accF,shot,75,r1b-30,0.0363,0.0000,no-hud,,repaint 7092 px
+accF,cpu,76,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a98 0x80024a97 0x80024a98 0x80024a97 0x80024a97 0x80024a97"
+accF,shot,78,r1c-60,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accF,shot,80,r1d-100,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accF,shot,162,r1e-cptyped,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accF,shot,165,r1f-cp50,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accF,shot,167,r1g-cp80,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accF,cpu,168,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a98 0x80024a97 0x80024a97 0x80024a98 0x80024a98 0x80024a97"
+accF,shot,171,h0-pause,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accF,shot,174,h1-after-a,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accF,cpu,175,,,,running,,"running; 6 samples, 3 distinct, 6 in kernel: 0x80024a97 0x80042008 0x80024a97 0x80024a97 0x80024a97 0x80024a98"

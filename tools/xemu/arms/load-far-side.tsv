@@ -1,0 +1,26 @@
+# The load's far side -- what the wrapper returns, and what the loader logs afterwards.
+#
+# `load-interior.tsv` says the resolver returns (`postcall` 0x736dd fires 0.2 s after `open`); it does not say
+# what the wrapper does with the value, nor whether the loader behind it reached its own next step. These four
+# arms split exactly that, and they partition: the wrapper either takes its object return (0x7370a) or it does
+# not, and the loader -- if it runs at all after the call -- logs POST LOAD INITIALISATION (0x134f74) or FAILED
+# (0x135678). `open` is carried in as the reach control, because four silent arms are otherwise indistinguishable
+# from a boot whose typing never arrived.
+#
+# The 85-byte body at 0x77300 is *not* an arm. It is the wrapper's class check -- it walks the chain at +0x28 from
+# `[obj+0x24]` against a class object it resolves once at 0x77318 -- it is entered at 0x736dd, the `postcall` site
+# the interior set already measured, and it has a twin wrapper at 0x73580 that returns `[obj+0x28]` without it. So a
+# stop there repeats `postcall` and says nothing about the outcome.
+#
+# The null-return path at 0x736eb cannot be armed either: its body is the compiler's SEH epilogue, byte-identical
+# to five other functions (six copies in the image). That path is instead read through `object-return`'s silence
+# plus `failed`: the wrapper that returns null leaves `failed` alone to say so.
+#
+#   label <TAB> site (VA) <TAB> pattern <TAB> what the site is
+#
+#     tools/xemu/checkpoint-load.sh:  SG1_BRK_FILE=tools/xemu/arms/load-far-side.tsv ...
+#
+open	0x134eb1	68108f500050e81426f2ff	the `Loading save game: %s` log, on every route into the loader
+object-return	0x7370a	8b7628e85e2dffff8bc6	the typed wrapper's success return: reads `[esi+0x28]` and returns it
+init	0x134f74	8b1500f55b0068988e500052	`POST LOAD INITIALISATION`, the loader's first step after the call at 0x134f64
+failed	0x135678	a1d0be5f0068888d500050e8481ef2ff	the loader's `FAILED` branch, taken when 0x134f6c reads the return as zero

@@ -22173,6 +22173,41 @@ Files: `tools/loadgame-loader.py`, `inventory/loadgame_loader_blocks.csv`, `tool
 `inventory/loadgame_refusals.csv`, `Makefile`, `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`,
 `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`. No game data, no decompiled output.
 
+### Execution notes (2026-11-30, the wrapper returns the object, and the load stops inside `EndLoad`)
+
+The page's next instrument was the wrapper's far side. One boot answers the two questions it named, and a static
+read names the body that runs between them.
+
+- **The cast body is not an arm.** `0x77300` is entered from `0x736dd` -- the `postcall` site `accE` already fired --
+  and it is a class check (it walks the chain at `+0x28` from `[obj+0x24]` against a class object it resolves once
+  at `0x77318`), so a stop there repeats `postcall` and says nothing about the outcome. The new set
+  (`tools/xemu/arms/load-far-side.tsv`) is `open` (the reach control), `object-return` `0x7370a`, `init` `0x134f74`
+  and `failed` `0x135678`: a partition -- the wrapper either takes its success return or it does not, and the loader
+  logs one of two lines or neither.
+- **The wrapper returns an object** (`accF`: overlaid disc, map index 12, four of four armed). `open` fires at
+  **+33.1 s**, `object-return` at **+33.3 s**. `0x7370a` is only reachable through `test esi,esi` on the class
+  check's result, so both the resolver and the class test complete and `[obj+0x28]` goes back to the loader; the
+  stop's stack window carries the loader's return address `0x00134f69`.
+- **Neither loader log follows in 150 s.** `init` and `failed` stay silent 116 s after the return, so the loader's
+  `test eax,eax` at `0x134f6c` is never reached: the block is after the object return and before that test.
+- **The body between them is `UObject::EndLoad`.** The success path is `mov esi,[esi+0x28]; call 0x66470; mov
+  eax,esi; ret`, and `0x66470`'s own asserts are `GObjBeginLoadCount>0` (`0x6649c`) and `Obj->GetLinker()`
+  (`0x66577`), both naming `Core\Src\UnObj.cpp`, with the count decrement at `0x664b3` and the zero branch at
+  `0x664b9`: `EndLoad` walks every object the load began (`0x6655c`-`0x665a1`) and calls its linker's preload
+  virtual (`call *0x10(%edx)`, `0x6659e`). The guest falls to the kernel 30 s after the submit (6 of 6 in kernel,
+  dead console and pad) and the control `accD` does not, so the fall is the load's and it sits inside that loop.
+- **The sets are now checked before a boot spends them.** `tools/xemu/checkpoint-arms.py`
+  (`make checkpoint-arms`, `inventory/checkpoint_arms.csv`) reads every committed set and answers, from
+  `default.xbe` alone, that each pattern occurs **once** and at the VA its row names -- the failure mode a silent arm
+  hides, since `--brk-copies=1` spends a label on the first hit. The page carries the table as a generated block,
+  `make ci` holds the CSV and the block without a dump and rebuilds the CSV where the image is present. Fifteen arms
+  over three sets, every one a single copy at its site.
+- **Not in this PR**: the preload loop's arms (`0x66470`, `0x66560`, `0x6659e`, `0x73712`) and `+0x548`'s name.
+
+Files: `tools/xemu/arms/load-far-side.tsv`, `tools/xemu/checkpoint-arms.py`, `inventory/checkpoint_arms.csv`,
+`inventory/checkpoint_loads.csv`, `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`, `Makefile`, `tools/ci.py`,
+`PLAN.md`, and the artifact index/hashes pair. No game data, no decompiled output.
+
 ### Execution notes (2026-11-30, the object call returns, and a missing name never reaches the loader)
 
 The three no-boot notes above left one question for the emulator: does `0x00073660` return, and if it does not,
