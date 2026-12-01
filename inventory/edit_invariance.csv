@@ -1,0 +1,19 @@
+transform,package,bodies,identical,differ,refused,classes,package_shipped,package_written,payloads_resized,pairs_exact,pairs_differ,pair_position_exact,pair_position_other,note
+comment-line,(edit),11898,,,,2319,,,,,,,,"178470 bytes inserted, 2319 class files edited"
+comment-line,AmbientCreatures.u,97,97,0,0,,,,,,,,,
+comment-line,Core.u,19,19,0,0,,,,,,,,,
+comment-line,Editor.u,23,23,0,0,,,,,,,,,
+comment-line,Engine.u,3396,3384,12,0,,,,,,,,,
+comment-line,GUI.u,719,719,0,0,,,,,,,,,
+comment-line,GamePlay.u,382,382,0,0,,,,,,,,,
+comment-line,IpDrv.u,83,82,1,0,,,,,,,,,
+comment-line,Sharpeffects.u,40,40,0,0,,,,,,,,,
+comment-line,StargateContent.u,1834,1834,0,0,,,,,,,,,
+comment-line,StargateGame.u,3256,3256,0,0,,,,,,,,,
+comment-line,StargateMenus.u,334,334,0,0,,,,,,,,,
+comment-line,StargateVehicles.u,545,545,0,0,,,,,,,,,
+comment-line,Stargateeffects.u,58,58,0,0,,,,,,,,,
+comment-line,UDebugMenu.u,157,157,0,0,,,,,,,,,
+comment-line,UPreview.u,13,13,0,0,,,,,,,,,
+comment-line,UWindow.u,731,726,5,0,,,,,,,,,
+comment-line,StargateMenus (writer),,,,,,285884,290924,88,87,247,328,6,"pairs unmoved 0, text payloads written 98, changed 88"
