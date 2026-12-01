@@ -68,7 +68,11 @@ Steps, in order:
                 wait, because a step list is sequential and a brk= step that waits behind an intro card ("Press A")
                 measures a load that is not running; `--brk-wait` takes a comma list, one value per brk= step, so a
                 second short step can re-find the same patterns after the load and say whether the first step's armed
-                addresses were still the guest's. It needs `--gdb`.
+                addresses were still the guest's. `--brk-arm-at=SECS` defers the dump and the arming that many seconds
+                into the step (comma list, one per brk= step; `0` arms at entry): a load boot types its command from
+                inside this step, and the ordinary load the engine runs on the way spends an entry-armed set before the
+                pass the trace is for -- two boots ended with the labels spent nine seconds early that way, so the
+                deferred form is what gives a second armed window. It needs `--gdb`.
 
 `key=` and `type=` take target-window input, `xkey=`/`xtype=` take XTEST input; which reaches the guest is a
 measured fact per input type, not a safe assumption (docs/XEMU.md carries the numbers). SDL ignores synthetic
@@ -600,6 +604,31 @@ def brk_keys(text):
     return keys
 
 
+def due_now(queue, started, now):
+    """How many rows of a sorted `(secs, value)` schedule are due at `now`, without consuming them.
+
+    A deferred arming has to type the same schedule a normal brk= step does while the guest is still running, so
+    the "which keys are due" test is a function rather than a line inside the wait loop: `accK`'s schedule was
+    spent by a step that never armed, and a second copy of this test is how one of the two copies goes stale.
+    """
+    n = 0
+    while n < len(queue) and started + queue[n][0] <= now:
+        n += 1
+    return n
+
+
+def next_sleep(queues, started, now, longest=2.0):
+    """Seconds to sleep so the next scheduled row is not late: bounded, never zero.
+
+    A pre-arm window sleeps on the schedule (`--brk-send`) as well as on its own deadline, because the command the
+    arms are for has to be typed *before* they go in; sleeping the whole window would type nothing.
+    """
+    waits = [started + queue[0][0] - now for queue in queues if queue]
+    if not waits:
+        return longest
+    return max(0.05, min(longest, min(waits)))
+
+
 def say(*args):
     """Unbuffered: the harness is often run over ssh, where stdout is a pipe and a buffered log hides progress."""
     print(*args, flush=True)
@@ -734,6 +763,18 @@ def selftest():
     case("console verdict: an unreadable frame is UNREAD, never absent",
          not console_verdict(None, "absent")[0])
 
+    # 9. A deferred arming's two pure pieces: which scheduled rows are due at `now`, and how long to sleep before the
+    #    next one. A pre-arm window that slept the whole window would type nothing (no command, no load, no stops),
+    #    and one that never sleeps spins the CPU it is waiting on.
+    queue = [(2.0, "tab"), (4.0, "spc"), (9.0, "ret")]
+    case("no row is due before its second", due_now(queue, 100.0, 101.0) == 0)
+    case("a row is due at its own second", due_now(queue, 100.0, 102.0) == 1)
+    case("the schedule is counted and not consumed",
+         due_now(queue, 100.0, 120.0) == 3 and len(queue) == 3)
+    case("the sleep stops at the next row", abs(next_sleep([queue], 100.0, 101.0) - 1.0) < 1e-9)
+    case("the sleep is capped when nothing is pending", next_sleep([[]], 100.0, 101.0) == 2.0)
+    case("a row already late still yields a positive sleep", next_sleep([[(0.0, "tab")]], 100.0, 100.5) >= 0.05)
+
     bad = [c for c in cases if not c[1]]
     for name, ok, detail in cases:
         say("%s %s%s" % ("ok  " if ok else "FAIL", name, ": " + detail if detail else ""))
@@ -797,6 +838,13 @@ def main():
                     help="seconds a brk= step leaves the guest running, waiting for its breakpoints; a comma list is "
                          "consumed one value per brk= step, so a second short step can re-find the patterns after a "
                          "load and say whether the first step's armed addresses were still the guest's")
+    ap.add_argument("--brk-arm-at", default="0",
+                    help="seconds into a brk= step's window before its set is armed, a comma list consumed one value "
+                         "per brk= step (0 = at entry, the default). A load boot types its command from inside the "
+                         "brk= step, and the engine runs an ordinary load (a level travel) on the way: a set armed "
+                         "at entry is spent by that pass, and the second pass -- the one the trace is for -- then "
+                         "stops nowhere. Arming after the travel's pass gives the set to the checkpoint's own "
+                         "pass. With a deferred arming `--brk-wait` counts from the arming, not from the step")
     ap.add_argument("--brk-timeout", type=float, default=20.0, help="seconds to wait for one breakpoint stop")
     ap.add_argument("--brk-tap", action="append", metavar="SECS:BUTTON",
                     help="tap a virtual-pad button SECS into a brk= step's wait, from inside the wait: a load that "
@@ -882,6 +930,15 @@ def main():
             BRK_WAITS.append(float(item))
         except ValueError:
             raise SystemExit("--brk-wait=%r is not a number or a comma list of them" % args.brk_wait)
+    BRK_ARMS = []
+    for item in str(args.brk_arm_at).split(","):
+        try:
+            seconds = float(item)
+            if seconds < 0:
+                raise ValueError(item)
+            BRK_ARMS.append(seconds)
+        except ValueError:
+            raise SystemExit("--brk-arm-at=%r is not a number >= 0, or a comma list of them" % args.brk_arm_at)
     steps = [parse_step(s) for s in args.step] if args.step else \
             [("shot", "before"), ("key", args.key), ("wait", str(args.settle)), ("shot", "after")]
 
@@ -1258,9 +1315,51 @@ def main():
                         say("FAIL: brk=%r is not label=hex, where hex may carry ?? wildcards" % item)
                         return 3
                 ram = os.path.join(args.out, "brk-ram.bin")
+                # A **second armed window.** A brk= step both types its command and arms the set, so on a load boot
+                # the set is in before the console command it is for: the engine then runs an *ordinary* load on the
+                # way (a level travel, one object, ~0.5 s) and every label it touches is spent before the check-
+                # point's own pass begins. `accJ`/`accL` ended with four tail labels spent nine seconds early and
+                # `postload-first`/`second` as the only stops left. `--brk-arm-at=SECS` moves the dump and the arming
+                # to after that window, so the labels belong to the pass the trace is for; the schedule is typed
+                # from inside this step exactly as it is from inside the armed wait.
+                arm_at = BRK_ARMS[min(brk_seen, len(BRK_ARMS) - 1)]
+                brk_step_wait = BRK_WAITS[min(brk_seen, len(BRK_WAITS) - 1)]
+                started = time.time()
+                deadline = started + brk_step_wait
+                # A tap is per brk= step only: a second step that re-finds the patterns after the load has nothing
+                # to press for, and a press in gameplay is a game action rather than a load being let through.
+                taps = list(BRK_TAPS) if brk_seen + 1 == args.brk_tap_step else []
+
+                def pump(now):
+                    """Type the due keys and press the due taps, from inside a wait (a step list is sequential)."""
+                    for _ in range(due_now(BRK_SENDS, started, now)):
+                        _delay, key = BRK_SENDS.pop(0)
+                        got = cmd("human-monitor-command", {"command-line": "sendkey " + key})
+                        say("         brk-send %s at %.1fs (%s)"
+                            % (key, time.time() - started,
+                               (got or {}).get("return", "").strip() or "ok"))
+                    for _ in range(due_now(taps, started, now)):
+                        _delay, button = taps.pop(0)
+                        if PAD is None:
+                            say("         brk-tap at %.1fs: this run has no pad" % _delay)
+                            continue
+                        say("         brk-tap %s at %.1fs (%.0fs of the wait left)"
+                            % (PAD.tap(button, PAD_HOLD), time.time() - started,
+                               max(0.0, deadline - time.time())))
+
+                if arm_at > 0:
+                    say("step %d: brk -- arming deferred to t+%.0fs of this step, so the schedule's pass runs first"
+                        % (index, arm_at))
+                    while time.time() < started + arm_at:
+                        pump(time.time())
+                        left = started + arm_at - time.time()
+                        if left > 0:
+                            time.sleep(min(left, next_sleep([BRK_SENDS, taps], started, time.time())))
+                    say("         dump and arming at t+%.1fs" % (time.time() - started))
                 # A dump of a *running* guest is a snapshot the guest has already moved past, and the code this step
                 # is asking about runs during the load in front of it -- so freeze the VM across the dump and the
-                # arming when asked, and the state searched is the state the CPU is in.
+                # arming when asked, and the state searched is the state the CPU is in. A deferred arming freezes at
+                # the arming, not at the step: the window before it is the pass the arms are being kept for.
                 if args.brk_freeze:
                     cmd("human-monitor-command", {"command-line": "stop"})
                 got = cmd("human-monitor-command", {"command-line": 'pmemsave 0 0x8000000 "%s"' % ram})
@@ -1333,7 +1432,6 @@ def main():
                                 % (label, lin, "Z3" if kind == "read" else "Z0", reply[:32]))
                             continue
                         live.append((label, lin))
-                    brk_step_wait = BRK_WAITS[min(brk_seen, len(BRK_WAITS) - 1)]
                     brk_seen += 1
                     say("         %d %s armed: %s; running up to %.0fs"
                         % (len(live), "read watchpoint(s)" if kind == "read" else "breakpoint(s)",
@@ -1341,33 +1439,16 @@ def main():
                     if args.brk_freeze:
                         # The stub's breakpoints are in; let the guest go on from exactly the state that was searched.
                         cmd("human-monitor-command", {"command-line": "cont"})
-                    # A tap is per brk= step only: a second step that re-finds the patterns after the load has nothing
-                    # to press for, and a press in gameplay is a game action rather than a load being let through.
-                    taps = list(BRK_TAPS) if brk_seen == args.brk_tap_step else []
-                    started = time.time()
-                    deadline = started + brk_step_wait
+                    if arm_at > 0:
+                        # `accJ`'s 60 s wait could not reach a pass that starts 34 s in, once 30 of those seconds
+                        # were the window the arming waited for: the wait belongs to the window the arms are in.
+                        deadline = time.time() + brk_step_wait
                     strays = set()
                     while live and time.time() < deadline:
                         # The card is a *wait for input*: with the guest frozen on it, every armed pattern sits behind
                         # a keypress, so a tap scheduled here is what lets the load reach the code under the
                         # breakpoints at all.
-                        while BRK_SENDS and started + BRK_SENDS[0][0] <= time.time():
-                            delay, key = BRK_SENDS.pop(0)
-                            got = cmd("human-monitor-command", {"command-line": "sendkey " + key})
-                            say("         brk-send %s at %.1fs (%s)"
-                                % (key, time.time() - started,
-                                   (got or {}).get("return", "").strip() or "ok"))
-                            if not BRK_SENDS:
-                                # a key schedule that has run out is not a reason to stop waiting
-                                pass
-                        while taps and started + taps[0][0] <= time.time():
-                            delay, button = taps.pop(0)
-                            if PAD is None:
-                                say("         brk-tap at %.1fs: this run has no pad" % delay)
-                                continue
-                            say("         brk-tap %s at %.1fs (%.0fs of the wait left)"
-                                % (PAD.tap(button, PAD_HOLD), time.time() - started,
-                                   max(0.0, deadline - time.time())))
+                        pump(time.time())
                         wait_for = max(1.0, min(args.brk_timeout, deadline - time.time()))
                         if BRK_SENDS:
                             wait_for = max(0.2, min(wait_for, started + BRK_SENDS[0][0] - time.time()))

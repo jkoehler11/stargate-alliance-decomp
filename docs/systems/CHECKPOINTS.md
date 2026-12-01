@@ -2904,7 +2904,7 @@ and rebuilds the CSV where the image is present, so a pattern that stops being u
 future silent arm.
 
 <!-- generated:checkpoint-armsets -->
-**42 arm(s) in 6 committed set(s); every pattern occurs once in the image, at the site its row names.**
+**58 arm(s) in 7 committed set(s); every pattern occurs once in the image, at the site its row names.**
 
 | set | arms | all at their site | all one copy |
 |---|---:|---|---|
@@ -2914,6 +2914,7 @@ future silent arm.
 | `load-interior` | 4 | yes | yes |
 | `load-preload-deep` | 13 | yes | yes |
 | `load-preload` | 7 | yes | yes |
+| `load-second-window` | 16 | yes | yes |
 
 | set | label | site | bytes | copies | at site |
 |---|---|---:|---|---:|---|
@@ -2959,6 +2960,22 @@ future silent arm.
 | `load-preload` | `preload-post` | `0x665a1` | `8b46103998f40000007412` | 1 | yes |
 | `load-preload` | `postload` | `0x665e1` | `e85ac9ffff8b4de4a198216c00` | 1 | yes |
 | `load-preload` | `post-endload` | `0x73712` | `8bc68b4df464890d000000005f5e5b8be55dc3e8462dffff` | 1 | yes |
+| `load-second-window` | `open` | `0x134eb1` | `68108f500050e81426f2ff` | 1 | yes |
+| `load-second-window` | `walk-head` | `0x66560` | `3bf97d608b45e08b34b8` | 1 | yes |
+| `load-second-window` | `need-load-test` | `0x6656d` | `f6c402744f395e1075176893` | 1 | yes |
+| `load-second-window` | `preload-call` | `0x6659e` | `ff52108b46103998f4000000` | 1 | yes |
+| `load-second-window` | `preload-post` | `0x665a1` | `8b46103998f40000007412` | 1 | yes |
+| `load-second-window` | `postload-gate` | `0x665a4` | `3998f400000074128b06538b` | 1 | yes |
+| `load-second-window` | `postload-first` | `0x665b1` | `ff503c8b166a01538bceff52` | 1 | yes |
+| `load-second-window` | `postload-second` | `0x665bb` | `ff526c8b4de447eb9ca19821` | 1 | yes |
+| `load-second-window` | `second-loop` | `0x665e1` | `e85ac9ffff8b4de4a198216c00` | 1 | yes |
+| `load-second-window` | `conditional-postload` | `0x62f40` | `568bf18b461ca9000000` | 1 | yes |
+| `load-second-window` | `tail-gate` | `0x665f1` | `391d00216c00744533f6bf00` | 1 | yes |
+| `load-second-window` | `package-head` | `0x66610` | `8b0d88216c008b0cb13b9180` | 1 | yes |
+| `load-second-window` | `package-count` | `0x66619` | `3b91800000007d1a8bc26bc0` | 1 | yes |
+| `load-second-window` | `package-stride` | `0x66623` | `6bc01c03417c8b48103bcb74` | 1 | yes |
+| `load-second-window` | `package-slot-clear` | `0x66635` | `89581042ebd546ebc28d4de0` | 1 | yes |
+| `load-second-window` | `tail-reset` | `0x66641` | `891d00216c00885dfce80161` | 1 | yes |
 <!-- /generated:checkpoint-armsets -->
 
 ## The pass completes on an ordinary load; the checkpoint's never leaves it (2026-11-30)

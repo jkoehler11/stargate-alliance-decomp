@@ -1,0 +1,32 @@
+# The whole of `UObject::EndLoad`'s back half, armed *after* the ordinary load it follows.
+#
+# `load-preload-deep` and `load-endload-tail` both arm at entry, which on a `checkpoint-load.sh` boot is before the
+# console command is typed: the engine then runs an ordinary load on the way (a level travel, one object, ~1 s at
+# +26 s) and every label it touches is spent before the checkpoint's own `EndLoad` begins at +35 s. Three boots
+# (`accI`, `accJ`, `accL`) ended with `0x665b1`/`0x665bb` as the only stops left after `open` and no way to say what
+# came next, because a bigger per-copy budget only re-traps the same visit.
+#
+# This set is flown with `SG1_BRK_ARM_AT=30`: the step types its schedule, waits out `--brk-arm-at` seconds (the
+# travel's pass and the console submit both inside that window), then dumps, searches and arms. Every stop below is
+# therefore the *checkpoint's* pass, and the last one before the fall names the call the load is inside.
+#
+# The sites are the body's own path in order: the batch counter's gate, the walk over the copied pending list
+# (`0x66560`-`0x665c2`), the second loop's `UObject::ConditionalPostLoad` (`0x665e1`/`0x62f40`), and the tail's
+# export-map sweep (`0x665f1`-`0x66641`). `open` is the reach control: without it a silent set is a load that never
+# began, not a pass that never reached the tail.
+open	0x134eb1	68108f500050e81426f2ff	the loader's `Loading save game` log -- the reach control
+walk-head	0x66560	3bf97d608b45e08b34b8	the walk's head: the copied list's index against its count
+need-load-test	0x6656d	f6c402744f395e1075176893	tests flag bit 0x200: the object still needs its data
+preload-call	0x6659e	ff52108b46103998f4000000	calls the object's linker vtable slot +0x10 -- the preload
+preload-post	0x665a1	8b46103998f40000007412	the instruction after that call: fires only if the preload returned
+postload-gate	0x665a4	3998f400000074128b06538b	tests the linker's +0xf4 word, which gates the two calls after the preload
+postload-first	0x665b1	ff503c8b166a01538bceff52	the object's own vtable slot 0x3c, called with (0)
+postload-second	0x665bb	ff526c8b4de447eb9ca19821	the object's own vtable slot 0x6c, called with (0,1)
+second-loop	0x665e1	e85ac9ffff8b4de4a198216c00	the second loop's per-object call, FUN_00062f40
+conditional-postload	0x62f40	568bf18b461ca9000000	that callee entered: clears flag 0x01000000, calls slot 0x24
+tail-gate	0x665f1	391d00216c00744533f6bf00	tests the counter at 0x6c2100, whose zero skips the whole tail
+package-head	0x66610	8b0d88216c008b0cb13b9180	the tail's outer loop: a loaded package per element of 0x6c2188
+package-count	0x66619	3b91800000007d1a8bc26bc0	the package's entry count at +0x80, against the entry index
+package-stride	0x66623	6bc01c03417c8b48103bcb74	the 28-byte stride over the package's entry array at +0x7c
+package-slot-clear	0x66635	89581042ebd546ebc28d4de0	zeroes an entry's object pointer at +0x10 when it lacks 0x4000000
+tail-reset	0x66641	891d00216c00885dfce80161	clears the counter the tail was gated on, before the local list's destructor
