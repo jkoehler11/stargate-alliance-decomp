@@ -3226,7 +3226,7 @@ Engine,Weapon,CanCharge,0x00020002,0x00020002,1,class
 Engine,Weapon,CanFire,0x00020002,0x00020002,1,class
 Engine,Weapon,CanThrow,0x00020102,0x00020102,1,class
 Engine,Weapon,CauseAltFire,0x00020002,0x00020002,1,class
-Engine,Weapon,Charge,0x00020002,0x000200C2,0,ancestor:Inventory
+Engine,Weapon,Charge,0x00020002,0x00020002,1,class
 Engine,Weapon,ClientBulletImpact,0x000201C2,0x000201C2,1,class-entry
 Engine,Weapon,ClientFinish,0x00020102,0x00020102,1,class
 Engine,Weapon,ClientWeaponEvent,0x000200C0,0x000200C0,1,stub
@@ -3686,7 +3686,7 @@ GamePlay,ScriptedSequence,ValidAction,0x00020002,0x00020002,1,class
 GamePlay,ScriptedTrigger,PostBeginPlay,0x00020002,0x00020002,1,class
 GamePlay,ScriptedTrigger,ValidAction,0x00020002,0x00020002,1,class
 GamePlay,ScriptedTriggerController,ClearAnimation,0x00020002,0x00020002,1,class
-GamePlay,ScriptedTriggerController,ClientGameEnded,0x000200C2,0x00020002,0,class
+GamePlay,ScriptedTriggerController,ClientGameEnded,0x000200C2,0x000200C2,1,import:Engine.Controller
 GamePlay,ScriptedTriggerController,DestroyPawn,0x00020002,0x00020002,1,class
 GamePlay,ScriptedTriggerController,GameHasEnded,0x00020002,0x00020002,1,class
 GamePlay,ScriptedTriggerController,InitializeFor,0x00020002,0x00020002,1,class
@@ -4730,7 +4730,7 @@ StargateContent,C4Weapon,NeedsToReload,0x00020102,0x00020102,1,class
 StargateContent,C4Weapon,OutOfAmmo,0x00020102,0x00020102,1,class
 StargateContent,C4Weapon,PostBeginPlay,0x00020902,0x00020902,1,class
 StargateContent,C4Weapon,PostNetBeginPlay,0x00020902,0x00020902,1,class
-StargateContent,C4Weapon,ServerFire,0x000200C2,0x00020002,0,class
+StargateContent,C4Weapon,ServerFire,0x000200C2,0x000200C2,1,import:Engine.Weapon
 StargateContent,C4Weapon,ShowC4OnHand,0x00020002,0x00020002,1,class
 StargateContent,CaptainStaffWeaponMeleeAmmo,ProcessTraceHit_Melee,0x00020002,0x00020002,1,class
 StargateContent,Carter,GetOrderIdx,0x00020002,0x00020002,1,class
@@ -4999,7 +4999,7 @@ StargateContent,GRENADE,PlayPrepareToThrowAnim,0x00020102,0x00020102,1,class
 StargateContent,GRENADE,PlayReadyToThrowAnim,0x00020102,0x00020102,1,class
 StargateContent,GRENADE,PostNetBeginPlay,0x00020102,0x00020102,1,class
 StargateContent,GRENADE,ResetArcPointList,0x00020102,0x00020102,1,class
-StargateContent,GRENADE,ServerFire,0x000200C2,0x00020002,0,class
+StargateContent,GRENADE,ServerFire,0x000200C2,0x000200C2,1,import:Engine.Weapon
 StargateContent,GRENADE,ShowGrenade,0x00020002,0x00020002,1,class
 StargateContent,GRENADE,UpdateCountdown,0x00020102,0x00020102,1,class
 StargateContent,GRENADE,UpdatePathVisualisation,0x00020102,0x00020102,1,class
@@ -5129,8 +5129,8 @@ StargateContent,InteractionHands,HasAmmo,0x00020102,0x00020102,1,class
 StargateContent,InteractionHands,NeedsToReload,0x00020102,0x00020102,1,class
 StargateContent,InteractionHands,PlayIdleAnim,0x00020102,0x00020102,1,class
 StargateContent,InteractionHands,PostBeginPlay,0x00020102,0x00020102,1,class
-StargateContent,InteractionHands,ServerNextWeaponFunction,0x000200C2,0x00020002,0,class
-StargateContent,InteractionHands,ServerPrevWeaponFunction,0x000200C2,0x00020002,0,class
+StargateContent,InteractionHands,ServerNextWeaponFunction,0x000200C2,0x000200C2,1,import:StargateGame.StargateWeapon
+StargateContent,InteractionHands,ServerPrevWeaponFunction,0x000200C2,0x000200C2,1,import:StargateGame.StargateWeapon
 StargateContent,InteractionHands,ShowCard,0x00020102,0x00020102,1,class
 StargateContent,InteractionHands,ShowNeedle,0x00020102,0x00020102,1,class
 StargateContent,InteractionHands,ShowOnlyHands,0x00020102,0x00020102,1,class
@@ -5344,7 +5344,7 @@ StargateContent,ReetouDevice,ClientFinish,0x00020102,0x00020102,1,class
 StargateContent,ReetouDevice,IsFiring,0x00020002,0x00020002,1,class
 StargateContent,ReetouDevice,NumSprayedPawns,0x00020002,0x00020002,1,class
 StargateContent,ReetouDevice,PostNetBeginPlay,0x00020002,0x00020002,1,class
-StargateContent,ReetouDevice,ServerFire,0x000200C2,0x00020002,0,class
+StargateContent,ReetouDevice,ServerFire,0x000200C2,0x000200C2,1,import:Engine.Weapon
 StargateContent,ReetouDevice,SummonReetou,0x00020002,0x00020002,1,class
 StargateContent,ReetouDeviceAmmo,ReetouAttack,0x00020002,0x00020002,1,class
 StargateContent,ReetouDeviceSpray,PostBeginPlay,0x00020002,0x00020002,1,class
@@ -5573,7 +5573,7 @@ StargateContent,STINGER,MissileDestroy,0x00020002,0x00020002,1,class
 StargateContent,STINGER,PostBeginPlay,0x00020902,0x00020902,1,class
 StargateContent,STINGER,PostNetBeginPlay,0x00020902,0x00020902,1,class
 StargateContent,STINGER,ProjectileFire,0x00020002,0x00020002,1,class
-StargateContent,STINGER,ServerFire,0x000200C2,0x00020002,0,class
+StargateContent,STINGER,ServerFire,0x000200C2,0x000200C2,1,import:Engine.Weapon
 StargateContent,StingerAmmo,SpawnStingerProjectile,0x00020102,0x00020102,1,class
 StargateContent,StingerProjectile,Destroyed,0x00020102,0x00020102,1,class
 StargateContent,StingerProjectile,Explode,0x00020102,0x00020102,1,class
@@ -5694,8 +5694,8 @@ StargateContent,WeapRepDefault,BringUp,0x00020102,0x00020102,1,class
 StargateContent,WeapRepDefault,ClientFinish,0x00020102,0x00020102,1,class
 StargateContent,WeapRepDefault,Finish,0x00020002,0x00020002,1,class
 StargateContent,WeapRepDefault,GetChargePct,0x00020002,0x00020002,1,class
-StargateContent,WeapRepDefault,ServerAltFire,0x000200C2,0x00020002,0,class
-StargateContent,WeapRepDefault,ServerFire,0x000200C2,0x00020002,0,class
+StargateContent,WeapRepDefault,ServerAltFire,0x000200C2,0x000200C2,1,import:Engine.Weapon
+StargateContent,WeapRepDefault,ServerFire,0x000200C2,0x000200C2,1,import:Engine.Weapon
 StargateContent,WeapRepDefault,TraceFire,0x00020002,0x00020002,1,class
 StargateContent,ZATGUN,AddGunArc,0x00020002,0x00020002,1,class
 StargateContent,ZATGUN,AmmoStatus,0x00020002,0x00020002,1,class
@@ -6537,7 +6537,7 @@ StargateGame,GravCraneConsole,SpecialCalcFirstPersonView,0x00020102,0x00020102,1
 StargateGame,GravCraneConsole,TakeDamage,0x00020002,0x00020002,1,class
 StargateGame,GravCraneConsole,Trigger,0x00020002,0x00020002,1,class
 StargateGame,GravCraneConsole,UsedBy,0x00020002,0x00020002,1,class
-StargateGame,GravCraneConsole,VehicleFire,0x000200C2,0x00020002,0,class
+StargateGame,GravCraneConsole,VehicleFire,0x000200C2,0x000200C2,1,import:Engine.Vehicle
 StargateGame,GravCraneConsoleScreen,ActivateCamera,0x00020002,0x00020002,1,class
 StargateGame,GravCraneConsoleScreen,DeactivateCamera,0x00020002,0x00020002,1,class
 StargateGame,GravCraneConsoleScreen,PostBeginPlay,0x00020002,0x00020002,1,class
@@ -7404,7 +7404,7 @@ StargateGame,StargatePlayer,GetConcentratedEnemy,0x00020002,0x00020002,1,class
 StargateGame,StargatePlayer,GetInteractAnimType,0x00020102,0x00020102,1,class
 StargateGame,StargatePlayer,GetNextTeamMember,0x00020002,0x00020002,1,class
 StargateGame,StargatePlayer,GetViewRotation,0x00020102,0x00020102,1,class
-StargateGame,StargatePlayer,GivePawn,0x000200C2,0x00020002,0,class
+StargateGame,StargatePlayer,GivePawn,0x000200C2,0x000200C2,1,import:Engine.PlayerController
 StargateGame,StargatePlayer,HandlePickup,0x00020002,0x00020002,1,class
 StargateGame,StargatePlayer,HideProgressBar,0x00020002,0x00020002,1,class
 StargateGame,StargatePlayer,InvisActive,0x00020002,0x00020002,1,class
@@ -7451,13 +7451,13 @@ StargateGame,StargatePlayer,ServerNotifyStaggerUpdate,0x00020002,0x00020002,1,cl
 StargateGame,StargatePlayer,ServerSetWalkingPerc,0x000200C2,0x000200C2,1,class-entry
 StargateGame,StargatePlayer,ServerSloMo,0x000200C2,0x000200C2,1,class-entry
 StargateGame,StargatePlayer,ServerUnStick,0x000200C2,0x000200C2,1,class-entry
-StargateGame,StargatePlayer,ServerUse,0x00020042,0x00020002,0,class
+StargateGame,StargatePlayer,ServerUse,0x00020042,0x00020042,1,import:Engine.PlayerController
 StargateGame,StargatePlayer,SetBloomColour,0x00020202,0x00020202,1,class
 StargateGame,StargatePlayer,SetBlurDist,0x00020202,0x00020202,1,class
 StargateGame,StargatePlayer,SetBlurPasses,0x00020202,0x00020202,1,class
 StargateGame,StargatePlayer,SetClientScreenEffects,0x00020002,0x00020002,1,class
 StargateGame,StargatePlayer,SetLuminance,0x00020202,0x00020202,1,class
-StargateGame,StargatePlayer,SetPause,0x000200C2,0x00020002,0,class
+StargateGame,StargatePlayer,SetPause,0x000200C2,0x000200C2,1,import:Engine.PlayerController
 StargateGame,StargatePlayer,SetServerSloMo,0x00020202,0x00020202,1,class
 StargateGame,StargatePlayer,SetWalkingPerc,0x00020202,0x00020202,1,class
 StargateGame,StargatePlayer,SG1Follow,0x00020202,0x00020202,1,class
@@ -7568,7 +7568,7 @@ StargateGame,StargateVehicle,TakeDamage,0x00020002,0x00020002,1,class
 StargateGame,StargateVehicle,Tick,0x00020802,0x00020802,1,class
 StargateGame,StargateVehicle,TryToDrive,0x00020002,0x00020002,1,class
 StargateGame,StargateVehicle,UsedBy,0x00020002,0x00020002,1,class
-StargateGame,StargateVehicle,VehicleFire,0x000200C2,0x00020002,0,class
+StargateGame,StargateVehicle,VehicleFire,0x000200C2,0x000200C2,1,import:Engine.Vehicle
 StargateGame,StargateVehicle,ZeroForces,0x00020002,0x00020002,1,class
 StargateGame,StargateVehiclePassenger,AttachToVehicle,0x000201C2,0x000201C2,1,class-entry
 StargateGame,StargateVehiclePassenger,CalculateCameraAimRot,0x00020002,0x00020002,1,class
@@ -7583,7 +7583,7 @@ StargateGame,StargateVehiclePassenger,SpecialCalcView,0x00020102,0x00020102,1,cl
 StargateGame,StargateVehiclePassenger,SwitchWeapon,0x00020102,0x00020102,1,class
 StargateGame,StargateVehiclePassenger,TakeDamage,0x00020002,0x00020002,1,class
 StargateGame,StargateVehiclePassenger,TryToDrive,0x00020002,0x00020002,1,class
-StargateGame,StargateVehiclePassenger,VehicleFire,0x000200C2,0x00020002,0,class
+StargateGame,StargateVehiclePassenger,VehicleFire,0x000200C2,0x000200C2,1,import:Engine.Vehicle
 StargateGame,StargateVoicePack,AbortSpeech,0x00020003,0x00020003,1,class
 StargateGame,StargateVoicePack,BuildSpeech,0x00020002,0x00020002,1,class
 StargateGame,StargateVoicePack,CustomizeSpeech,0x00020002,0x00020002,1,class
@@ -7726,7 +7726,7 @@ StargateGame,StargateWeaponEmplacement,Tick,0x00020102,0x00020102,1,class
 StargateGame,StargateWeaponEmplacement,TryToGun,0x00020002,0x00020002,1,class
 StargateGame,StargateWeaponEmplacement,UnPossessed,0x00020002,0x00020002,1,class
 StargateGame,StargateWeaponEmplacement,UsedBy,0x00020002,0x00020002,1,class
-StargateGame,StargateWeaponEmplacement,VehicleFire,0x000200C2,0x00020002,0,class
+StargateGame,StargateWeaponEmplacement,VehicleFire,0x000200C2,0x000200C2,1,import:Engine.Vehicle
 StargateGame,StartupMessage,ClientReceive,0x00022102,0x00022102,1,class
 StargateGame,StartupMessage,GetString,0x00022002,0x00022002,1,class
 StargateGame,StaticMenuPane,closePane,0x00020002,0x00020002,1,class
@@ -7982,7 +7982,7 @@ StargateGame,UnrealPlayer,SendMessage,0x00020002,0x00020002,1,class
 StargateGame,UnrealPlayer,ServerChangeLoadout,0x000200C2,0x000200C2,1,class-entry
 StargateGame,UnrealPlayer,ServerFeignDeath,0x000200C2,0x000200C2,1,class-entry
 StargateGame,UnrealPlayer,ServerShowPathToBase,0x000200C2,0x000200C2,1,class-entry
-StargateGame,UnrealPlayer,ServerSpectate,0x000200C2,0x00020002,0,class
+StargateGame,UnrealPlayer,ServerSpectate,0x000200C2,0x000200C2,1,import:Engine.PlayerController
 StargateGame,UnrealPlayer,ServerTaunt,0x000200C2,0x000200C2,1,class-entry
 StargateGame,UnrealPlayer,SoakBots,0x00020202,0x00020202,1,class
 StargateGame,UnrealPlayer,SoakPause,0x00020002,0x00020002,1,class
@@ -8688,7 +8688,7 @@ StargateVehicles,SemektetMortarGun,LocalFireCommon,0x00020102,0x00020102,1,class
 StargateVehicles,SemektetMortarGun,NeedsToReload,0x00020102,0x00020102,1,class
 StargateVehicles,SemektetMortarGun,ProjectileFire,0x00020002,0x00020002,1,class
 StargateVehicles,SemektetMortarGun,RenderOverlays,0x00020902,0x00020902,1,class
-StargateVehicles,SemektetMortarGun,ServerFire,0x000200C2,0x00020002,0,class
+StargateVehicles,SemektetMortarGun,ServerFire,0x000200C2,0x000200C2,1,import:Engine.Weapon
 StargateVehicles,SemektetMortarGun,UpdatePathVisualisation,0x00020102,0x00020102,1,class
 StargateVehicles,SemektetMortarGunAmmo,SpawnGrenade,0x00020002,0x00020002,1,class
 StargateVehicles,SemektetMortarGunAmmo,SpawnProjectile,0x00020002,0x00020002,1,class
@@ -8749,7 +8749,7 @@ StargateVehicles,StargateVehicleSeat,KDriverEnter,0x00020002,0x00020002,1,class
 StargateVehicles,StargateVehicleSeat,KDriverLeave,0x00020002,0x00020002,1,class
 StargateVehicles,StargateVehicleSeat,NeedToTurn,0x00020002,0x00020002,1,class
 StargateVehicles,StargateVehicleSeat,SpecialCalcView,0x00020102,0x00020102,1,class
-StargateVehicles,StargateVehicleSeat,VehicleFire,0x000200C2,0x00020002,0,class
+StargateVehicles,StargateVehicleSeat,VehicleFire,0x000200C2,0x000200C2,1,import:Engine.Vehicle
 StargateVehicles,Teltak,ActivateTransportRings,0x00020002,0x00020002,1,class
 StargateVehicles,Teltak,CloseTransportRingsBay,0x00020002,0x00020002,1,class
 StargateVehicles,Teltak,Destroyed,0x00020902,0x00020902,1,class
