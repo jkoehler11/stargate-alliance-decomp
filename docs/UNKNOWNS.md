@@ -2697,6 +2697,24 @@ than guessed: the 112 operator payloads still `locate()` as `unaligned`, and the
 as the `Function` header's six values (the first value after the two NULs is not the export's name index), so
 reading their run needs its own pass over the payload, not a wider cut.
 
+**2026-11-30: the five values are resolved for every export, the run's four words are named, and a class's front
+is five values, not four.** `tools/uscript-front.py` reads the front of each export and resolves it against the
+tables (`inventory/export_front.csv`, 15,522 rows, `docs/COMPILE.md` *A declaration is added*). A `Function` front
+is `[0][Super][Next][0][Children][FriendlyName]` -- five values before the name, as this entry measured, and
+`v0`/`v3` are zero on **12,359 of 12,359**. `Super` is `0` on 6,727, an **import** on 3,226 and an **export that
+is the same-named function of an ancestor class** on 2,406; `Next` is `0` on 783 and a **member of the same outer**
+on 11,576 (10,512 of them functions, every one at a **lower** `TextPos`: the chain is the class in reverse
+declaration order); `Children` is the head of the function's own parameter exports. The run after the name is
+`(0, Line, TextPos, ScriptStorageSize)`: the size word equals the script's widened length on 11,683 of the 11,687
+body-carrying payloads (the four it misses were this entry's residue), and the first word is 0 on every function.
+
+**A class's payload carries five values, and the third is its `ScriptText` export** -- this entry's eighth session
+read four. Measured: **2,316 of 2,316** aligned class fronts end on their own name five values in, the third equal
+to the `TextBuffer`/`ScriptText` child's export index, the fourth the **member chain's head** (1,374 classes carry
+one, 942 carry `0`), and the run is `(0, -1, -1, 0)` on 2,174 of 2,316 (a class has no body: no line, no position,
+no size). The 112 `Function` payloads that still read as `unaligned` are the operator bodies this entry already
+names; they are the only fronts the census cannot split.
+
 ## U14. Scripted input reaches the guest; one list step, and a mission load, do not (PLAN 7.2, 7.3)
 
 The title boots to its real five-item menu and the frame is capturable, but nothing sent at it from the harness has
@@ -7436,10 +7454,29 @@ declarations after the cut are recomputed and move by **exactly the cut (-45 cha
 before it does not move, and the class's four remaining exports are exactly the four declarations its text
 carries. So the pair is a *position* in a text whose declaration set moved, and the "shape changes" refusal is
 about a name with two candidate declarations, not about a text whose overall declaration list changed.
-**What is still not measured is the other direction:** adding a declaration needs a `Function` payload, whose
-six-value front has only its sixth value decoded (the export's own name); the other five are what a synthesis
-would have to invent, and this entry is where that stays open. A drop is also only legal on the export table's
-last record: indices are positions, and a middle removal renumbers every record after it.
+**2026-11-30, the other direction measured: the front is not undecoded, and an add restores the shipped file.**
+The five values in front of the name were read in U13's eighth and ninth sessions and never joined to a writer;
+`tools/uscript-front.py` joins them (`inventory/export_front.csv`, 15,522 rows, `docs/COMPILE.md`). A function's
+front is `[0][Super][Next][0][Children][FriendlyName]` with `v0`/`v3` zero on all 12,359 function fronts, `Super`
+zero/import/in-package-override 6,727/3,226/2,406, and `Next` a member of the same outer on 11,576 -- 10,512 of
+those a function, **every one at a lower text position**, so the chain is the class in reverse declaration order.
+A class's front is `[Super][0][ScriptText][Children][FriendlyName]` (2,316 of 2,316, the `ScriptText` export
+third) and the fourth value is the member chain's head (1,374 carry one).
+
+`tools/uscript-package.py --add PACKAGE/CLASS.FUNCTION` therefore *writes* a record: the declaration goes into
+the class text in front of an anchor, the export record is appended, and the payload is built from those rules --
+`Super` from the same-named in-package ancestor, `Next` from the bracket in descending `TextPos`, `Children` 0,
+the name index the table carries, the record's `Flags` 0x70004, the `FunctionFlags` word from the declaration's
+modifiers, the pair from the text and the size from the body. Measured both ways (`make package-add`,
+`inventory/package_add.csv`): **drop then add is the shipped `StargateMenus.u` byte for byte** (285,782 ->
+285,884, sha256 `773c6f97…` both) and **add then drop is the dropped file**. The drop was also taught to *unlink*:
+the shipped drop run had left `LoadMap.Next` pointing at the record it removed (1809 with 1,808 exports), and it
+now points at that record's successor (1213).
+
+**What stays open here.** A body the corpus does not carry is still the emitter's (the writer refuses it by name),
+the `FunctionFlags` word's rule is exact on 8,684 of 9,099 declarations, and a name the table does not carry would
+need its name entry's flags word, which is not decoded. A middle removal still renumbers the records after it: a
+drop is legal on the export table's last record only.
 
 ## U48. 1,030 classes are named by no content, no script and no reachable default — measured, and narrowed to 174
 
