@@ -76,6 +76,46 @@ measured under
 *Not measured* below: 315 of the 317 have nothing richer anywhere in the payload, and the two that do read a tag of
 type `Invalid` — the coincidence, not a missing property.
 
+## A declaration removed from the middle of the table (measured 2026-11-30)
+
+The drop above is one case: `DoNo` is its package's **last** record, which is why removing it moves nothing. The
+general edit -- a declaration dropped from the middle of a class's member chain -- moves everything after it,
+because a table's indices are positions. `tools/uscript-package.py --drop PACKAGE/CLASS.FUNCTION` now does it for a
+`Function`, and the fields that carry an index each have their own spelling (measured over all 18 packages):
+
+| where the reference lives | encoding | what the removal does to it |
+|---|---|---|
+| export record `class`, `super` | signed compact index -- **positive is an export number, negative an import** | `-1` on every value above the cut |
+| export record `outer` | plain `int32`, the 1-based export number | `-1` above the cut |
+| payload front: parent, text child, `Next`, `Children` | plain 1-based export numbers in the same signed slot space | `-1` above the cut, and the class's own chain is relinked first |
+
+**The case is `StargateMenus/VirtualKeyboardPanel.UpdateKeyboard`** -- export **95 of 1,809**, so 1,714 records
+follow it. `make package-midremove` is the run; the row is `$WORK/midremove` and the console carries the counts.
+
+| | shipped | dropped |
+|---|---|---|
+| exports | 1,809 | **1,808** |
+| the class's text | 16,583 characters | **15,768** (-815 characters, -36 lines) |
+| `Function` payloads written from the emitter | 334 | **333 of 333**, 0 refused |
+| payloads whose length changed | -- | **1** (the text; the function's payload is gone, not resized) |
+| pairs: exact / differ / absent | 333 / 1 / 0 | **316 / 1 / 0**; 16 shifted (10 unmoved, 6 by exactly the cut) |
+| `StargateMenus.u` | 285,884 bytes | **284,673** |
+| sha256 over two independent runs | -- | **identical** (`ecb0ec354536bc1a…`) |
+
+**What the read-back proves, and what it does not.** `verify_identity` compares the two tables at *name* level --
+each surviving record's own name, class, super and outer, resolved through the tables they point into, with record
+95 deleted -- so **1,808 of 1,808** records name the same object they named before; an index-level comparison would
+pass on a table that shifted a link into a neighbouring record, which is the one way this edit can be wrong while
+the file still reads. What is *not* measured is a payload that names an export for its own reasons: a defaults
+stream's object reference is written in **import** space by every block this project reproduces (1,986 of 1,986),
+so no such reference can move with an export renumber -- but a subobject export named from a defaults stream would,
+and the tool refuses a drop whose record another record names rather than guessing.
+
+**A function other records override is refused, not remapped.** `SGPageBase.InitComponent` (export 5) is the
+`super` of exports 148, 260 and 505, and dropping it would leave three front `Super` fields pointing at a record
+that no longer exists; the tool answers `is referenced by export 148's super, export 260's super, export 505's
+super` and writes nothing. 26 of that package's 334 functions are free of such a reference.
+
 ## The compile stage, joined: a whole package written from emitted bodies
 
 The distance between "the emitter reproduces every body it walks" and "a class compiles" was never a rule: it was
@@ -264,7 +304,8 @@ not carry -- the emitter only compiles declarations it can score -- and the name
 allowed on the table's **last** record: indices are positions, and removing one from the middle renumbers every
 record after it — a different job, named here rather than attempted. And the name table keeps `DoNo`'s entry (a
 compiler would drop a name nothing references): an unused name is legal in a UE2 package, and removing it would
-renumber every name index after it, which is the same renumbering problem from the other table.
+renumber every name index after it, which is the same renumbering problem from the other table -- unless it is the
+table's **last** entry and nothing names it, which is the one case a drop takes back (the section after the next).
 
 ## A declaration is added by writing the record, and the two table edits are inverses (measured 2026-11-30)
 
@@ -331,20 +372,67 @@ index, pointing both at the removed record's own successor -- **`LoadMap.Next` 1
 
 **What this does not prove.** The body is the **emitter's**: a declaration the corpus does not carry has no body
 to score, so `--add` refuses it by name (*the emitter's output carries no body for a declaration the corpus does
-not have*) rather than compiling it. That is the gap a new function still has, and it is the emitter's, not the
-writer's: every structural field of the record is written. Two fields keep a named residue:
+not have*) rather than compiling it -- unless `--body` supplies the script, which is the next section. That is the
+gap a new function still has, and it is the emitter's, not the writer's: every structural field of the record is
+written. One field keeps a named residue:
 
 * **`FunctionFlags`** follows the declaration's modifiers (`final` 1, `iterator` 4, `latent` 8, `simulated` 0x100,
   `exec` 0x200, `static` 0x2000, `event` 0x800) over the class-scope base `0x20000` and the `Defined` bit 2:
   **7,175 of 7,554** class-scope declarations and **1,509 of 1,545** overrides carry exactly that word. The
   disagreements are the `event` bit and `Defined`, and `--flags` is the input for a declaration whose rule the
   corpus has not settled.
-* **a name the table does not carry** would need the name entry's own flags word (955 of 1,016 names in one
-  package carry one value), so `--add` refuses a name that is not already in the table; an override -- a name its
-  base already declares -- is the shape that does not need one.
+
+A name the table does not carry used to be the second residue (955 of 1,016 names in one package carry one word, and
+nothing here wrote that word). It is measured and written in the next section; an override -- a name its base already
+declares -- remains the shape that needs no new entry.
 
 And nothing here boots: the added package is read back by this project's reader, and the disc remains the runtime
 stream's instrument.
+
+## A declaration the corpus does not carry: a given body and an appended name (measured 2026-11-30)
+
+The add above ends on two named residues, and they were two *refusals* rather than two rules it lacked: a declaration
+the corpus does not carry has no body in the emitter's output, and a name the name table does not hold had no flags
+word to write. Both are inputs now.
+
+**The name table's flags word, measured.** A name entry is `length, text, flags dword`, and over all **37,094** names
+the eighteen packages carry the dword takes three values (`inventory/name_flags.csv`, `make name-flags`): `0x70010` on
+**35,612** (96.0%), `0x4070010` on 1,229 and `0x4070410` on 253. The two rarer words share the low bits and add two
+above them, and they sit on names this build does not own: the 253 are the seeded type and package names every package
+carries the same set of (`None` at index 0, `Class`, `Function`, `State`, `Package`, `Struct`, `Vector`, `Rotator`,
+`Color`, ...), and the 1,229 are names an ancestor package owns and this one imports. So an entry appended for a
+declaration takes `0x70010`, and `--name-flags` writes another when a caller has a reason to.
+
+**The body is an input.** `--body HEX` is the script the new record carries, in the emitter's own unit (trailer
+included) -- exactly what `--flags` is for the word, because nothing here can compile a declaration the corpus does
+not contain.
+
+**The round trip, on a declaration that exists only in the run.** `--roundtrip-new PACKAGE/CLASS.FUNCTION=DECL`
+adds it and drops it again (`inventory/package_newdecl.csv`, `make package-newdecl`):
+
+| | value |
+|---|---|
+| declaration | `function DoNothingB()` with an empty body, inserted at the end of `SinglePlayerNewGame`'s text |
+| body | `--body 040b47` -- `Return Nothing`, `EndFunction`, the shape the shipped `LogDropped` carries |
+| name | `DoNothingB` is not in the table: entry **1016** appended, 1,016 -> **1,017** names |
+| exports | 1,809 -> **1,810** |
+| `StargateMenus.u` | 285,884 -> **285,981** (+97: the declaration's text, the record, its payload, the name entry) |
+| drop it again | 285,981 -> **285,884**, sha256 `773c6f97158e9c3e`: **the shipped file, byte for byte** |
+| names after the drop | 1,017 -> **1,016** -- the drop takes the appended entry back |
+
+**Why the name comes back, and the rule that has to be right.** The drop removes a name entry only when it is the
+table's **last** one and nothing still names it, and "nothing" is checked two ways: no export record and no import
+record carries the index, and the name's word appears in no class **text** -- a property name or a call site lives
+there, not in a table. A payload *front* is not a name reference at all: its values before the name are object
+references into the export and import tables, and reading them as names is what made the first version of this rule
+refuse every drop (it found `InitComponent`'s `Children`, export 1016, "naming" a name entry that happened to share
+the number).
+
+**What this does not prove.** The declaration is one the corpus does not carry *in this class*, and its body is an
+input rather than the emitter's output: compiling a new construct from source is still the front end's work and this
+changes nothing about it. Nothing here boots -- the disc that reads a package with an added record is the runtime
+stream's instrument -- and a **middle** removal is still refused, because a name entry or an export removed from the
+middle of its table renumbers every record after it.
 
 ## The binary half: a class's defaults stream is a payload this writer writes
 
@@ -454,11 +542,13 @@ instrument (rebuild the hybrid tree with `--defaults-dir`, then `checkpoint-load
    and the defaults a class carries are accounted for on **2,319 of 2,319** classes, and the *binary* half of a
    compiler's defaults job is written too: `tools/uscript-defaults.py` compiles a class's `defaultproperties` into
    its property stream and reproduces the shipped stream on **1,981 of 1,981** located blocks (**1,986 of 1,986**
-   re-encode from their own parse). Nothing is refused and nothing differs: a delegate's value compiles from its
+   than any other writer. Nothing is refused and nothing differs: a delegate's value compiles from its
    handler's name, and the last difference was an object reference whose Outer is a class, which the text now
    spells (`StargateVehicles.GoauldKillerDroid`). The **declaration set** is edited both ways: a drop removes a
    record and relinks the class's member chain, and an add writes one from the front's rules -- drop then add
-   restores the shipped package byte for byte (the section above).
+   restores the shipped package byte for byte (the section above). A declaration the corpus does not carry is
+   written too, with `--body` for its script and an appended name entry for its name: add then drop returns the
+   shipped file (the next section but one).
 2. ~~**A block for the seven contradicted classes.**~~ **Settled -- they carry none.** `Engine.Armor`,
    `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
    `StargateMenus.MultiplayerMapFileList` and `StargateVehicles.VehicleRemoteTurret` were the page's last data gap,
