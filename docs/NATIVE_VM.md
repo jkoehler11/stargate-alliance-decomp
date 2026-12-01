@@ -880,19 +880,23 @@ before counting. See `docs/NATIVE.md` for the regenerated coverage tables.
 `0x0004bf20` has no call site anywhere in the image. What points at it is data — 492 dwords in
 `.rdata` — and those dwords are not scattered: each sits at **slot 21 of a table of code pointers**,
 with all 21 slots before it also holding code. `tools/class-tables.py` reads that structure out of
-the image (`inventory/xbe_class_tables.csv`, `inventory/xbe_class_table_slots.csv`):
+the image (`inventory/xbe_class_tables.csv`, `inventory/xbe_class_table_slots.csv`) and rendered from them and
+`inventory/native_vtable_reach.csv` by `tools/class-tree-docs.py` (`make class-tree-docs`; the
+`--check-doc` gate in `make ci`):
 
+<!-- generated:class-table-census -->
 | measurement | value |
 |---|---|
 | tables | 492 |
-| span | `0x004c78c0` – `0x0053b168` — 462 KB of code pointers, packed |
-| slots per table | 30 – 159 |
+| span | `0x004c78c0` - `0x0053b168` -- 473,256 bytes (462 KiB) of code pointers, packed |
+| slots per table | 30 - 143 |
 | slot holding `0x0004bf20` | **21** (`+0x54`) in **492 of 492** tables |
-| any other address at `+0x54` | none |
+| any other address at `+0x54` | none (1 distinct pointer across the 492 tables) |
 | slots 0 / 1 / 2 | `0x00062650` / `0x00062660` / `0x00062670` in all 492 |
 | slot 22 (`+0x58`) | `0x00064770` in all 492 |
-| slot 3 | a different function in every table (`0x000170b0`, `0x000171f0`, `0x00017270`, …), as are slots 9–11 and 30+ |
-| table start referenced from `.text` | 492 of 492 (two immediates each for 443 of them, three or more for 63) |
+| slot 3 | a different function in every table (492 distinct, `0x000170b0` in one of them); slots 9-11 and 30+ are not shared either (35 / 90 / 82 distinct at 9-11, 130 at 30) |
+| table start referenced from `.text` | 492 of 492 (two immediates for 444, three or more for 39, one for 9) |
+<!-- /generated:class-table-census -->
 
 The answer to U8's first question: this fork dispatches `ProcessEvent` as a **virtual at a fixed
 slot, byte offset `+0x54`**, through the table at `[object+0x00]` — the same offset in every copy.
@@ -908,9 +912,10 @@ pointer at `+0x54`, by name at `+0x58`.
 What varies between the tables is what makes them per-class: the first three slots and about a
 dozen others are the same address in all 492 (inherited implementations), while slot 3 is unique per
 table. Slots 19 and 20 hold `0x00020f00` — a single `ret` — in 327 tables and real bodies in the
-other 165; `docs/NATIVE_CLASSES.md` names 466 of the 492 tables from the build's own class
-registrations, and shows that split is "overrides these two virtuals" (the actor-side hierarchy)
-against "keeps the empty default", not abstract against concrete.
+other 165; `inventory/xbe_class_table_names.csv` names all 492 -- the map closed at 492 of 492 on
+2026-11-21 and `docs/NATIVE_CLASSES.md` carries the rules -- and shows that split is "overrides these
+two virtuals" (the actor-side hierarchy) against "keeps the empty default", not abstract.
+
 
 ## Next
 
@@ -927,11 +932,21 @@ against "keeps the empty default", not abstract against concrete.
 ## What a class table does not carry: a script override
 
 `tools/class-overrides.py` diffs every class table against its parent's and commits the result
-(`inventory/class_virtual_overrides.csv`, `make class-overrides` with the dump set): of the 492 tables, 466 are named,
-**302 pairs** resolve through `inventory/classes.csv`, and **200 classes override 658 slots** between them while 102
-override nothing but slot 3; 39 classes *add* 185 slots their parent does not have. Slot 3 is reported once per pair as
-`class-slot` because it holds a different function in every table and is never an override. The busiest slots are 30
-(62 classes), 31 (41), 18 and 42 (33 each); `Serialize` (slot 11) is overridden by four classes.
+(`inventory/class_virtual_overrides.csv`, `make class-overrides` with the dump set). Slot 3 is reported once per pair
+as `class-slot` because it holds a different function in every table and is never an override; every other index that
+differs is a virtual the child replaces. The counts move with the class map and with the store rule, so they are
+rendered from the artifact by `tools/class-tree-docs.py` (`make class-tree-docs`; `--check-doc` in `make ci`):
+
+<!-- generated:class-overrides -->
+| measurement | value |
+|---|---|
+| tables / named | 492 / 492 |
+| parent pairs resolved through `inventory/classes.csv` | 378 |
+| classes that override a parent slot | 238 (802 slots) |
+| slots a child adds past its parent's table | 327 (in 53 classes) |
+| busiest slots | 30 (74 classes), 10 (53 classes), 31 (51 classes), 18 (41 classes), 35 (37 classes) |
+| `Serialize` (slot 11) overridden by | 11 classes: `Actor`, `FireTexture`, `GameEngine`, `Material`, `MaterialSequence`, `Palette`, `ProceduralSound`, `Sound`, `SoundGroup`, `TerrainInfo`, `Texture` |
+<!-- /generated:class-overrides -->
 
 The negative is the useful half: **a script override never reaches the table.** `Engine.Console` (`0x0050cb80`) and
 `Engine.Interaction` (`0x0050c880`) are both 36 slots and agree on every index except slot 3 -- although `Console.uc`
