@@ -7547,10 +7547,32 @@ survivors names the same object it named before, with the other 16 packages byte
 (`make package-cascade`, `inventory/package_cascade.csv`). The inverse is measured (2026-12-01): `--add`
 writes the declaration's parameters and its return value from the payload shape, the flag word and the type
 reference `inventory/property_record.csv` joins over 22,086 records, and five of seven declarations drop and add
-back byte for byte (`inventory/package_children.csv`, `docs/COMPILE.md`). What is still open is a declaration whose
-base is two levels up a chain the package's imports do not connect (`SGPageBase.ChangeHint` overrides
-`GUIPanel.ChangeHint` while the class extends `GUIPage`) -- refused by name rather than written with `Super` 0 -- and
-the body's `local` records, which the census counts and the writer does not write yet. A declaration **other
+back byte for byte (`inventory/package_children.csv`, `docs/COMPILE.md`). The cross-package case that was refused by name is written too (`SGPageBase.ChangeHint`,
+`docs/COMPILE.md`). What was still open at that point was the body's `local` records -- written in the paragraph
+below -- and a declaration whose re-insertion point the class text does not reproduce (`InGameMenu.ButtonClick`). **2026-12-01: the `local` records are the writer's, and the census is why.** `tools/uscript-locals.py`
+(`make local-records`, `inventory/local_records.csv`, `--check` in `make ci`) joins every `Function`'s shipped
+`Children` chain to the declaration its class text spells: **6,428 `local` records over 2,940 functions**, and four
+rules score on all of them -- the chain is the parameters, then `ReturnValue`, then the locals in declaration order
+(**2,938 of 2,940** functions chain exactly so; the two that do not are `BotSG.PawnIsInPain` and
+`StargateWeaponAttachment.ThirdPersonEffects`), the kind is the declared type's property class, the word is the
+**type's** word with no Parm bit (**not** zero, as the earlier reading had it: `0x400000` on 453 records -- `string`,
+`array<...>`, structs holding one -- and `0x4000008` on the 50 GUI-class ones), and `ArrayDim` is the `[n]` the name
+carries, resolved through the class's own `const` when the bracket is an expression (`float filter[MaxFilterEntries]`
+is 4). The word is scored against the parameter census where the key exists (**183** of **361** keys) and against
+this census's own rows where it does not (**178** keys, none with two words, `inventory/local_words.csv`), so the
+table cannot simply agree with itself. Three kind rules came out of the join that a parameter-only census could never
+show: an **enum name is a `ByteProperty`**, a **dotted `Package.Type`** resolves on the part after the dot, and **only
+a type record answers** -- `Engine` carries a `FloatProperty` named `Volume` beside the class, which typed a `Volume`
+local by whichever record came first. And an `#ifdefPS2` arm is **text, not code**: `Weapon.RenderOverlays`'s
+`local vector NewScale3D` is not a record, seven locals over the corpus sit in arms the build did not compile, so
+`signature_of` reads the declaration through `active_arms`, which blanks an inactive arm in place (positions kept, so
+the pair rule still names the right character). `--add` writes all four fields: `CurrentProfilePanel.SetProfile` (3
+locals), `CoopPlayerPanel.AddPlayer` (1) and `InGameScoreboard.MyOnPreDraw` (4) each drop and add back byte for byte
+(`285,884` both ways). Two sampled declarations still differ -- `InGameInfoPanel.Update` and `CoopPlayerPanel.Timer` --
+and it is not a local's record: every local row matches, and both are declarations whose shipped `Children` chain is
+not in the text's order, so the next instrument is the pair/insertion point of the `Function` itself.
+
+A declaration **other
 records override** is no longer refused: the overrides take the dropped
 record's own `super`, in the record and in the front, and `make package-superdrop` measures both spellings of that
 value (0 and an import, `inventory/package_superdrop*.csv`, `docs/COMPILE.md`).

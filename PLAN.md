@@ -2911,10 +2911,27 @@ report cites file-level evidence for each claim.
       class text's absolute source line (2026-12-01):** three edits around `IpDrv/UdpGamespyQuery.PreBeginPlay` --
       a line inside the body (+1), twelve characters on the assert's own line (0) and a line before the class
       (+1) -- move the uint16 by exactly the line count, which is what the 18 bodies on `docs/L1_READINESS.md`
-      carry (`tools/uscript-operand.py`, `make uscript-operand`, `inventory/assert_operand.csv`). What is left of
-      6.1 is a body the **emitter**
-      compiles for a new construct and the boot of a disc built from a regenerated `System/` (the runtime stream's
-      instrument).
+      carry (`tools/uscript-operand.py`, `make uscript-operand`, `inventory/assert_operand.csv`). **A declaration's
+      `local`s are records the writer places (2026-12-01):** `tools/uscript-locals.py` (`make local-records`,
+      `inventory/local_records.csv`, `--check` in `make ci`) joins every `Function`'s shipped `Children` chain to the
+      declaration its class text spells -- **6,428 local records over 2,940 functions** -- and scores four rules on
+      all of them: the chain is the parameters, then `ReturnValue`, then the locals in declaration order (**2,938 of
+      2,940** functions), the kind is the declared type's property class, the word is the type's own with no Parm bit
+      (`0x400000` on 453, `0x4000008` on 50, 0 on the rest -- this replaces "locals carry `PropertyFlags` 0"), and
+      `ArrayDim` is the `[n]` the name carries, resolved through the class's `const` when the bracket is an expression
+      (`float filter[MaxFilterEntries]` is 4, so `--add` now writes a parameter's dim too, where it wrote 1). The word
+      is checked against the parameter census on **183** of **361** keys and measured here for the other **178**
+      (`inventory/local_words.csv`, none with two words). The join also corrected the **kind** rule three ways: an
+      enum name is a `ByteProperty`, a dotted `Package.Type` resolves after the dot, and only a *type* record answers
+      (`Engine` declares a `FloatProperty` named `Volume` beside the class). `signature_of` now reads the declaration
+      through `active_arms`: this build compiled the XBox arms, so a `local` inside `#ifdefPS2` is text and not a
+      record (seven over the corpus, `Weapon.RenderOverlays`'s `NewScale3D` the first). `--add` writes all four
+      fields: `CurrentProfilePanel.SetProfile` (3 locals), `CoopPlayerPanel.AddPlayer` (1) and
+      `InGameScoreboard.MyOnPreDraw` (4) each drop and add back byte for byte (**seven of ten** sampled declarations
+      now close, `inventory/package_children.csv`); `InGameInfoPanel.Update` and `CoopPlayerPanel.Timer` still differ,
+      and it is the `Function`'s pair/insertion point, not a local's record. What is left of 6.1 is a body the
+      **emitter** compiles for a new construct and the boot of a disc built from a regenerated `System/` (the runtime
+      stream's instrument).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the
