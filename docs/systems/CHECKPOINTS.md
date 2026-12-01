@@ -152,6 +152,18 @@ for any of the nine.
 | `accE` | `r1` | 6 | 1 | 0 |
 | `accF` | `r0` | 2 | 2 | 2 |
 | `accF` | `r1` | 6 | 1 | 0 |
+| `accG` | `r0` | 2 | 2 | 2 |
+| `accG` | `r1` | 6 | 1 | 0 |
+| `accH` | `r0` | 2 | 2 | 2 |
+| `accH` | `r1` | 6 | 1 | 0 |
+| `accI` | `r0` | 2 | 2 | 2 |
+| `accI` | `r1` | 6 | 1 | 0 |
+| `accJ` | `r0` | 2 | 2 | 2 |
+| `accJ` | `r1` | 6 | 1 | 0 |
+| `accK` | `r0` | 2 | 1 | 0 |
+| `accK` | `r1` | 6 | 4 | 2 |
+| `accL` | `r0` | 2 | 2 | 2 |
+| `accL` | `r1` | 6 | 1 | 0 |
 
 | run | shot | corner | prompt | read | note |
 |---|---|---:|---:|---|---|
@@ -259,6 +271,96 @@ for any of the nine.
 | `accF` | `r1g-cp80` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
 | `accF` | `h0-pause` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
 | `accF` | `h1-after-a` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accG` | `00-title` | 0.0049 | 0.0668 | no-hud | first frame |
+| `accG` | `01-highlight` | 0.0049 | 0.1055 | no-hud | repaint 22957 px |
+| `accG` | `02-mission` | 0.2122 | 0.0000 | hud | repaint 27787 px |
+| `accG` | `03-gameplay` | 0.2112 | 0.0000 | hud | repaint 542 px |
+| `accG` | `r0a-typed` | 0.2105 | 0.0000 | hud | repaint 27 px |
+| `accG` | `r0b-30` | 0.1927 | 0.0000 | hud | repaint 24 px |
+| `accG` | `r0c-70` | 0.2376 | 0.0000 | hud | repaint 159 px |
+| `accG` | `r1b-30` | 0.0363 | 0.0000 | no-hud | repaint 9355 px |
+| `accG` | `r1c-60` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accG` | `r1d-100` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accG` | `r1e-cptyped` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accG` | `r1f-cp50` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accG` | `r1g-cp80` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accG` | `h0-pause` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accG` | `h1-after-a` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accH` | `00-title` | 0.0049 | 0.0668 | no-hud | first frame |
+| `accH` | `01-highlight` | 0.0049 | 0.1055 | no-hud | repaint 20420 px |
+| `accH` | `02-mission` | 0.2128 | 0.0000 | hud | repaint 20881 px |
+| `accH` | `03-gameplay` | 0.2214 | 0.0000 | hud | repaint 879 px |
+| `accH` | `r0a-typed` | 0.2267 | 0.0000 | hud | repaint 492 px |
+| `accH` | `r0b-30` | 0.2179 | 0.0000 | hud | repaint 26 px |
+| `accH` | `r0c-70` | 0.1804 | 0.0000 | hud | repaint 5 px |
+| `accH` | `r1b-30` | 0.0363 | 0.0000 | no-hud | repaint 7034 px |
+| `accH` | `r1c-60` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accH` | `r1d-100` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accH` | `r1e-cptyped` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accH` | `r1f-cp50` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accH` | `r1g-cp80` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accH` | `h0-pause` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accH` | `h1-after-a` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accI` | `00-title` | 0.0049 | 0.0668 | no-hud | first frame |
+| `accI` | `01-highlight` | 0.0272 | 0.1055 | no-hud | repaint 20685 px |
+| `accI` | `02-mission` | 0.2125 | 0.0000 | hud | repaint 20862 px |
+| `accI` | `03-gameplay` | 0.2195 | 0.0000 | hud | repaint 569 px |
+| `accI` | `r0a-typed` | 0.2240 | 0.0000 | hud | repaint 304 px |
+| `accI` | `r0b-30` | 0.2250 | 0.0000 | hud | repaint 215 px |
+| `accI` | `r0c-70` | 0.2233 | 0.0000 | hud | repaint 35 px |
+| `accI` | `r1b-30` | 0.0363 | 0.0000 | no-hud | repaint 7223 px |
+| `accI` | `r1c-60` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accI` | `r1d-100` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accI` | `r1e-cptyped` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accI` | `r1f-cp50` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accI` | `r1g-cp80` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accI` | `h0-pause` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accI` | `h1-after-a` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accJ` | `00-title` | 0.0049 | 0.0668 | no-hud | first frame |
+| `accJ` | `01-highlight` | 0.0049 | 0.1055 | no-hud | repaint 21104 px |
+| `accJ` | `02-mission` | 0.2138 | 0.0000 | hud | repaint 21612 px |
+| `accJ` | `03-gameplay` | 0.1946 | 0.0000 | hud | repaint 2202 px |
+| `accJ` | `r0a-typed` | 0.2265 | 0.0000 | hud | repaint 452 px |
+| `accJ` | `r0b-30` | 0.2204 | 0.0000 | hud | repaint 492 px |
+| `accJ` | `r0c-70` | 0.2235 | 0.0000 | hud | repaint 801 px |
+| `accJ` | `r1b-30` | 0.0363 | 0.0000 | no-hud | repaint 7221 px |
+| `accJ` | `r1c-60` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accJ` | `r1d-100` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accJ` | `r1e-cptyped` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accJ` | `r1f-cp50` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accJ` | `r1g-cp80` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accJ` | `h0-pause` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accJ` | `h1-after-a` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accK` | `00-title` | 0.0049 | 0.0668 | no-hud | first frame |
+| `accK` | `01-highlight` | 0.0049 | 0.1055 | no-hud | repaint 21145 px |
+| `accK` | `02-mission` | 0.2144 | 0.0000 | hud | repaint 25616 px |
+| `accK` | `03-gameplay` | 0.0049 | 0.0005 | no-hud | repaint 7780 px |
+| `accK` | `r0a-typed` | 0.0049 | 0.0005 | no-hud | repaint 1302 px |
+| `accK` | `r0b-30` | 0.0049 | 0.0005 | no-hud | repaint 3290 px |
+| `accK` | `r0c-70` | 0.0049 | 0.0005 | no-hud | same bytes as `r0b-30` |
+| `accK` | `r1b-30` | 0.0049 | 0.0005 | no-hud | same bytes as `r0a-typed` |
+| `accK` | `r1c-60` | 0.0049 | 0.0005 | no-hud | same bytes as `r0a-typed` |
+| `accK` | `r1d-100` | 0.0049 | 0.0005 | no-hud | same bytes as `r0a-typed` |
+| `accK` | `r1e-cptyped` | 0.0049 | 0.0005 | no-hud | same bytes as `03-gameplay` |
+| `accK` | `r1f-cp50` | 0.2069 | 0.0000 | hud | repaint 7951 px |
+| `accK` | `r1g-cp80` | 0.2042 | 0.0000 | hud | repaint 2282 px |
+| `accK` | `h0-pause` | 0.0049 | 0.0005 | no-hud | repaint 7298 px |
+| `accK` | `h1-after-a` | 0.2166 | 0.0000 | hud | repaint 7039 px |
+| `accL` | `00-title` | 0.0049 | 0.0668 | no-hud | first frame |
+| `accL` | `01-highlight` | 0.0049 | 0.1055 | no-hud | repaint 20438 px |
+| `accL` | `02-mission` | 0.2226 | 0.0000 | hud | repaint 20776 px |
+| `accL` | `03-gameplay` | 0.2175 | 0.0000 | hud | repaint 369 px |
+| `accL` | `r0a-typed` | 0.2181 | 0.0000 | hud | repaint 34 px |
+| `accL` | `r0b-30` | 0.2273 | 0.0000 | hud | repaint 657 px |
+| `accL` | `r0c-70` | 0.2193 | 0.0000 | hud | repaint 641 px |
+| `accL` | `r1b-30` | 0.0363 | 0.0000 | no-hud | repaint 6955 px |
+| `accL` | `r1c-60` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accL` | `r1d-100` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accL` | `r1e-cptyped` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accL` | `r1f-cp50` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accL` | `r1g-cp80` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accL` | `h0-pause` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accL` | `h1-after-a` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
 
 | run | disc booted | md5 | the rewritten value the run watches for |
 |---|---|---|---|
@@ -267,6 +369,12 @@ for any of the nine.
 | `accD` | `sg1-accept.iso` | `-` | none (the shipped disc) |
 | `accE` | `sg1-accept.iso` | `-` | none (the shipped disc) |
 | `accF` | `sg1-accept.iso` | `-` | none (the shipped disc) |
+| `accG` | `sg1-accept.iso` | `-` | none (the shipped disc) |
+| `accH` | `sg1-accept.iso` | `-` | none (the shipped disc) |
+| `accI` | `sg1-accept.iso` | `-` | none (the shipped disc) |
+| `accJ` | `sg1-accept.iso` | `-` | none (the shipped disc) |
+| `accK` | `sg1-accept.iso` | `-` | none (the shipped disc) |
+| `accL` | `sg1-accept.iso` | `-` | none (the shipped disc) |
 
 | run | step | the rewritten text | copies in the guest | reading |
 |---|---:|---|---:|---|
@@ -311,6 +419,42 @@ for any of the nine.
 | `accF` | 76 | running | 6 | 2 | 6 |
 | `accF` | 168 | running | 6 | 2 | 6 |
 | `accF` | 175 | running | 6 | 3 | 6 |
+| `accG` | 37 | running | 6 | 6 | 0 |
+| `accG` | 44 | running | 6 | 6 | 0 |
+| `accG` | 72 | running | 6 | 6 | 0 |
+| `accG` | 76 | running | 6 | 2 | 6 |
+| `accG` | 168 | running | 6 | 2 | 6 |
+| `accG` | 175 | running | 6 | 2 | 6 |
+| `accH` | 37 | running | 6 | 6 | 0 |
+| `accH` | 44 | running | 6 | 6 | 0 |
+| `accH` | 72 | running | 6 | 6 | 0 |
+| `accH` | 76 | running | 6 | 2 | 6 |
+| `accH` | 168 | running | 6 | 2 | 6 |
+| `accH` | 175 | running | 6 | 3 | 6 |
+| `accI` | 37 | running | 6 | 6 | 1 |
+| `accI` | 44 | running | 6 | 6 | 0 |
+| `accI` | 72 | running | 6 | 6 | 0 |
+| `accI` | 76 | running | 6 | 2 | 6 |
+| `accI` | 168 | running | 6 | 2 | 6 |
+| `accI` | 175 | running | 6 | 2 | 6 |
+| `accJ` | 37 | running | 6 | 6 | 2 |
+| `accJ` | 44 | running | 6 | 6 | 2 |
+| `accJ` | 72 | running | 6 | 5 | 0 |
+| `accJ` | 76 | running | 6 | 2 | 6 |
+| `accJ` | 168 | running | 6 | 2 | 6 |
+| `accJ` | 175 | running | 6 | 2 | 6 |
+| `accK` | 37 | running | 6 | 6 | 0 |
+| `accK` | 44 | running | 6 | 6 | 0 |
+| `accK` | 72 | running | 6 | 6 | 0 |
+| `accK` | 76 | running | 6 | 6 | 0 |
+| `accK` | 168 | running | 6 | 6 | 0 |
+| `accK` | 175 | running | 6 | 6 | 1 |
+| `accL` | 37 | running | 6 | 6 | 0 |
+| `accL` | 44 | running | 6 | 6 | 0 |
+| `accL` | 72 | running | 6 | 5 | 0 |
+| `accL` | 76 | running | 6 | 2 | 6 |
+| `accL` | 168 | running | 6 | 3 | 6 |
+| `accL` | 175 | running | 6 | 2 | 6 |
 <!-- /generated:checkpoint-load -->
 
 ## Where the loader looks (2026-11-14)
@@ -2533,6 +2677,54 @@ instruction's own bytes, and each occurs exactly once in `default.xbe` at the si
 | `accF` | 73 | `object-return` | `0x7370a` | fired | armed at 0x7370a; eip 0x0007370a, t+33.3s; 1 copy of 10 byte(s) in the dump |
 | `accF` | 73 | `init` | `0x134f74` | silent | armed at 0x134f74; no stop in 150s; 1 copy of 12 byte(s) in the dump |
 | `accF` | 73 | `failed` | `0x135678` | silent | armed at 0x135678; no stop in 150s; 1 copy of 16 byte(s) in the dump |
+| `accG` | 73 | `open` | `0x134eb1` | fired | armed at 0x134eb1; eip 0x00134eb1, t+35.5s; 1 copy of 11 byte(s) in the dump |
+| `accG` | 73 | `endload-zero` | `0x664bf` | fired | armed at 0x664bf; eip 0x000664bf, t+0.2s; 1 copy of 14 byte(s) in the dump |
+| `accG` | 73 | `loop` | `0x66560` | fired | armed at 0x66560; eip 0x00066560, t+26.3s; 1 copy of 10 byte(s) in the dump |
+| `accG` | 73 | `preload-call` | `0x6659e` | fired | armed at 0x6659e; eip 0x0006659e, t+26.5s; 1 copy of 12 byte(s) in the dump |
+| `accG` | 73 | `preload-post` | `0x665a1` | fired | armed at 0x665a1; eip 0x000665a1, t+26.7s; 1 copy of 11 byte(s) in the dump |
+| `accG` | 73 | `postload` | `0x665e1` | fired | armed at 0x665e1; eip 0x000665e1, t+26.8s; 1 copy of 13 byte(s) in the dump |
+| `accG` | 73 | `post-endload` | `0x73712` | silent | armed at 0x73712; no stop in 150s; 1 copy of 24 byte(s) in the dump |
+| `accH` | 73 | `open` | `-` | unread | the step printed no reading for this label |
+| `accH` | 73 | `endload-zero` | `-` | unread | the step printed no reading for this label |
+| `accH` | 73 | `loop` | `-` | unread | the step printed no reading for this label |
+| `accH` | 73 | `preload-call` | `-` | unread | the step printed no reading for this label |
+| `accH` | 73 | `preload-post` | `-` | unread | the step printed no reading for this label |
+| `accH` | 73 | `postload` | `-` | unread | the step printed no reading for this label |
+| `accH` | 73 | `post-endload` | `-` | unread | the step printed no reading for this label |
+| `accI` | 73 | `list-copy` | `-` | unread | the step printed no reading for this label |
+| `accI` | 73 | `list-drain` | `-` | unread | the step printed no reading for this label |
+| `accI` | 73 | `list-sort` | `-` | unread | the step printed no reading for this label |
+| `accI` | 73 | `loading-log` | `-` | unread | the step printed no reading for this label |
+| `accI` | 73 | `need-load-test` | `-` | unread | the step printed no reading for this label |
+| `accI` | 73 | `linker-assert` | `-` | unread | the step printed no reading for this label |
+| `accI` | 73 | `postload-gate` | `-` | unread | the step printed no reading for this label |
+| `accI` | 73 | `postload-first` | `-` | unread | the step printed no reading for this label |
+| `accI` | 73 | `postload-second` | `-` | unread | the step printed no reading for this label |
+| `accI` | 73 | `open` | `-` | unread | the step printed no reading for this label |
+| `accI` | 73 | `preload-call` | `-` | unread | the step printed no reading for this label |
+| `accI` | 73 | `preload-post` | `-` | unread | the step printed no reading for this label |
+| `accI` | 73 | `post-pass` | `-` | unread | the step printed no reading for this label |
+| `accJ` | 73 | `open` | `-` | unread | the step printed no reading for this label |
+| `accJ` | 73 | `postload-first` | `-` | unread | the step printed no reading for this label |
+| `accJ` | 73 | `postload-second` | `-` | unread | the step printed no reading for this label |
+| `accJ` | 73 | `second-loop` | `-` | unread | the step printed no reading for this label |
+| `accJ` | 73 | `conditional-postload` | `-` | unread | the step printed no reading for this label |
+| `accJ` | 73 | `package-head` | `-` | unread | the step printed no reading for this label |
+| `accJ` | 73 | `package-slot-clear` | `-` | unread | the step printed no reading for this label |
+| `accK` | 73 | `open` | `-` | unread | the step printed no reading for this label |
+| `accK` | 73 | `postload-first` | `-` | unread | the step printed no reading for this label |
+| `accK` | 73 | `postload-second` | `-` | unread | the step printed no reading for this label |
+| `accK` | 73 | `second-loop` | `-` | unread | the step printed no reading for this label |
+| `accK` | 73 | `conditional-postload` | `-` | unread | the step printed no reading for this label |
+| `accK` | 73 | `package-head` | `-` | unread | the step printed no reading for this label |
+| `accK` | 73 | `package-slot-clear` | `-` | unread | the step printed no reading for this label |
+| `accL` | 73 | `open` | `-` | unread | the step printed no reading for this label |
+| `accL` | 73 | `postload-first` | `-` | unread | the step printed no reading for this label |
+| `accL` | 73 | `postload-second` | `-` | unread | the step printed no reading for this label |
+| `accL` | 73 | `second-loop` | `-` | unread | the step printed no reading for this label |
+| `accL` | 73 | `conditional-postload` | `-` | unread | the step printed no reading for this label |
+| `accL` | 73 | `package-head` | `-` | unread | the step printed no reading for this label |
+| `accL` | 73 | `package-slot-clear` | `-` | unread | the step printed no reading for this label |
 <!-- /generated:checkpoint-arms -->
 
 The next instrument was the wrapper's other side: `object-return` `0x7370a`, `init` `0x134f74`, `failed`
@@ -2612,7 +2804,7 @@ out of `\\alienbrainWork\\Stargate-sg1\\Game\\GameXBOX\\Core\\Src\\UnObj.cpp` --
   object it names does not carry flag `0x4000000`, before the local list's destructor-shaped tail (`Core_UnTemplate` `0x1c750`, entered with `ecx` = the list).
 
 <!-- generated:loadgame-endload -->
-**`UObject::EndLoad` is 156 instructions in 32 basic blocks, 11 calls and 5 literals: 18 named arms, one batch counter, one pending list and the preload walk.**
+**`UObject::EndLoad` is 156 instructions in 32 basic blocks, 11 calls and 5 literals: 24 named arms, one batch counter, one pending list, one preload walk, one post-load dispatch and the export-map tail.**
 
 | arm | site | what the instruction is |
 |---|---:|---|
@@ -2633,6 +2825,12 @@ out of `\\alienbrainWork\\Stargate-sg1\\Game\\GameXBOX\\Core\\Src\\UnObj.cpp` --
 | `postload-first` | `0x0665b1` | the object's own vtable slot `0x3c`, called with `(0)` |
 | `postload-second` | `0x0665bb` | the object's own vtable slot `0x6c`, called with `(0,1)` |
 | `post-pass` | `0x0665e1` | the second pass: one call per copied object, unconditional on the flag test |
+| `tail-gate` | `0x0665f1` | the counter whose zero skips the whole tail; the body clears it at `0x66641` |
+| `package-head` | `0x066610` | the tail's loop head: one element is a loaded package |
+| `package-count` | `0x066619` | the package's entry count, against the entry index in `edx` |
+| `package-stride` | `0x066623` | the entry stride: 28-byte records, the size `Core_UnLinker` walks at `0x50af1` |
+| `package-slot-clear` | `0x066635` | zeroes an entry's object pointer when the object lacks flag `0x4000000` |
+| `tail-reset` | `0x066641` | clears the counter the tail was gated on, before the local list's destructor |
 | `epilogue` | `0x06664f` | the epilogue the count test and the fall-through both reach |
 
 The globals it touches, in the order it first touches them:
@@ -2643,6 +2841,9 @@ The globals it touches, in the order it first touches them:
 | `0x6c2194` pending objects, data | the array pointer copied into the local list |
 | `0x6c2198` pending objects, count | zero skips the pass; drained before the list is copied |
 | `0x6c219c` pending objects, max | cleared with the count when the list is emptied |
+| `0x6c2100` the tail's counter | a zero skips the export-map sweep; incremented by the 28-byte record constructor `FUN_0004fa50` and cleared by the tail |
+| `0x6c2188` loaded packages, data | the array the tail walks, one loaded package per element |
+| `0x6c218c` loaded packages, count | the tail's outer loop bound |
 | `0x5bf508` the log handle | the first argument of the `Loading objects...` log |
 <!-- /generated:loadgame-endload -->
 
@@ -2652,6 +2853,42 @@ section proposed: `endload-zero` `0x664bf` (the body only the last EndLoad of a 
 (the virtual and the instruction after it -- a stop at the first with no stop at the second names the virtual that
 never returned), `postload` `0x665e1` (the second pass), `post-endload` `0x73712` (the wrapper resumes) and
 `open` carried in as the reach control. The set is `tools/xemu/arms/load-preload.tsv`.
+
+## The tail is an export-map sweep, and the second loop is the post-load dispatch (2026-11-30)
+
+The residue list named three calls the checkpoint's `EndLoad` could be inside and two post-load virtuals nothing had
+named. One read of the body's back half -- now six more arms in `inventory/loadgame_endload_blocks.csv` -- and one
+dword scan of the three slots answer both without a boot.
+
+- **The second loop is the post-load dispatch, not a sweep.** `FUN_00062f40` (`0x665e1`'s only callee, 117 bytes in
+  `Core`) tests `ObjectFlags` bit `0x01000000`, clears it (`and eax,0xdeffffff`), calls the object's vtable slot
+  `0x24` with `this` (`call DWORD PTR [eax+0x24]`, `0x62f57`), and then tests bit `0x20000000`: when the callee did
+  not set it, it formats the class name into a buffer (`%s ` at `0x4dd744`, the name entry at `[class+0x20]`
+  through `0x6be0d8`), appends the object's own name (`0x62d90` at `0x62f99`), and warns
+  `%s failed to route PostLoad` (`0x4dd7a0`). The slot it calls is `0x00066de0`, whose first instruction ORs
+  `0x20000000` into `ObjectFlags` -- so the pair agrees: the callee is the object's `PostLoad`, and `0x62f40` is the
+  conditional dispatch around it. `UObject::EndLoad`'s second loop is therefore one `ConditionalPostLoad` per loaded
+  object.
+- **The tail is gated on a counter, and it clears export-map object pointers.** The body only enters the tail when
+  the dword at **`0x6c2100`** is non-zero, and it clears that word at `0x66641`. The same word is incremented by
+  `FUN_0004fa50`, a 61-byte constructor of a 28-byte record (two words off the object's class at `+0`/`+0x4`,
+  zero at `+0x8`, the object's outer at `+0xc`, the object itself at `+0x10`, zero at `+0x14`, `-1` at `+0x18`),
+  so the counter counts those records alive. The sweep walks the loaded-package array (`0x6c2188` data / `0x6c218c` count), each package's entry array
+  at `+0x7c` with count `+0x80`, at a 28-byte stride (`imul eax,eax,0x1c` at `0x66623`), and zeroes an entry's
+  object pointer at `+0x10` when that object does not carry flag `0x4000000`. `Core_UnLinker` walks the same array
+  at the same stride (`imul edi,edi,0x1c` over `[ecx+0x7c]` at `0x50af1`), so the entries are the linker's export
+  records and the tail is dropping objects out of export maps the load is about to hand back.
+- **Both post-load virtuals resolve by table, and neither is named by a string.** Read out of every class table
+  (`inventory/xbe_class_tables.csv`, 492 of them): slot `0x6c` holds one body everywhere -- `0x00062520`, 70 bytes,
+  `ret 8`, which sets `ObjectFlags` bit `0x8000` when the class word `+0x498` carries `0x4000000` and the flags lack
+  `0x8000`/`0x0200`; slot `0x3c` holds `0x00031e70` (a one-instruction `ret 4`) in 327 tables and `0x000c6bf0` in the
+  other 165; slot `0x24`, the dispatch's callee, holds `0x00066de0` in 270 and `Core_UnTemplate` (`0x000c6ad0`) in
+  153. The *share* is the evidence: a slot with a single implementation across all 492 tables is a base-class
+  virtual, and no assert or log string in the image names it. Recorded as resolved-by-table, not named.
+- **The six new arms.** `tail-gate` `0x665f1` (reads `0x6c2100`), `package-head` `0x66610` (reads the package array),
+  `package-count` `0x66619` (`[ecx+0x80]`), `package-stride` `0x66623` (`imul ...,0x1c`), `package-slot-clear`
+  `0x66635` (the `+0x10` store) and `tail-reset` `0x66641` (clears the counter). Each is verified against the
+  instruction at its site, so the body that moves fails `make loadgame-endload` instead of leaving a stale row.
 
 ## The arm sets are checked against the image before a boot spends them (2026-11-30)
 
@@ -2667,11 +2904,12 @@ and rebuilds the CSV where the image is present, so a pattern that stops being u
 future silent arm.
 
 <!-- generated:checkpoint-armsets -->
-**35 arm(s) in 5 committed set(s); every pattern occurs once in the image, at the site its row names.**
+**42 arm(s) in 6 committed set(s); every pattern occurs once in the image, at the site its row names.**
 
 | set | arms | all at their site | all one copy |
 |---|---:|---|---|
 | `load-acceptance` | 7 | yes | yes |
+| `load-endload-tail` | 7 | yes | yes |
 | `load-far-side` | 4 | yes | yes |
 | `load-interior` | 4 | yes | yes |
 | `load-preload-deep` | 13 | yes | yes |
@@ -2686,6 +2924,13 @@ future silent arm.
 | `load-acceptance` | `filemissing` | `0x72d39` | `689c054e00e83d57feff83c4` | 1 | yes |
 | `load-acceptance` | `alloc` | `0x7305d` | `e83e98ffff83c42085c07475` | 1 | yes |
 | `load-acceptance` | `alloc0` | `0x730bd` | `e8de97ffff83c42085c07415` | 1 | yes |
+| `load-endload-tail` | `open` | `0x134eb1` | `68108f500050e81426f2ff` | 1 | yes |
+| `load-endload-tail` | `postload-first` | `0x665b1` | `ff503c8b166a01538bceff52` | 1 | yes |
+| `load-endload-tail` | `postload-second` | `0x665bb` | `ff526c8b4de447eb9ca19821` | 1 | yes |
+| `load-endload-tail` | `second-loop` | `0x665e1` | `e85ac9ffff8b4de4a198216c00` | 1 | yes |
+| `load-endload-tail` | `conditional-postload` | `0x62f40` | `568bf18b461ca9000000` | 1 | yes |
+| `load-endload-tail` | `package-head` | `0x66610` | `8b0d88216c008b0cb13b9180` | 1 | yes |
+| `load-endload-tail` | `package-slot-clear` | `0x66635` | `89581042ebd546ebc28d4de0` | 1 | yes |
 | `load-far-side` | `open` | `0x134eb1` | `68108f500050e81426f2ff` | 1 | yes |
 | `load-far-side` | `object-return` | `0x7370a` | `8b7628e85e2dffff8bc6` | 1 | yes |
 | `load-far-side` | `init` | `0x134f74` | `8b1500f55b0068988e500052` | 1 | yes |
@@ -2792,20 +3037,68 @@ window into an ordered trace, and the trace reads the checkpoint's pass.
 
 **Next instrument.** The same trace with `--brk-keep-stops=2` on a focused set -- the second loop (`0x665e1`), both
 post-load slots and the tail's package-loop head with the `+0x10` store it zeroes -- so the checkpoint's second
-pass is separated from the ordinary pass's first and the last stop before the hang names the call.
+pass is separated from the ordinary pass's first and the last stop before the hang names the call. **Measured by
+`accJ`/`accK`** (*Two kept budgets*): the set is built and the tail does fire on an ordinary load, but a two-stop
+budget is spent by that load before the checkpoint is typed, and the boot that raised it was void -- the
+checkpoint's second pass is still unread.
+
+## Two kept budgets: the tail fires on an ordinary load, and a kept Z0 arm measures one visit (2026-11-30)
+
+The focused set the previous section asked for is `tools/xemu/arms/load-endload-tail.tsv`: `open` as the reach
+control, both per-object post-load slots, the second loop's call site and its callee, and the tail's package-loop
+head and the `+0x10` store it zeroes -- **seven arms, every pattern once in the image at its site** (the arm
+census above: 42 arms in 6 sets). Two boots ran it with `SG1_BRK_KEEP=1` and differ only in the per-copy budget.
+
+- **The tail fires on an ordinary load.** `accJ` (two stops per arm): submit at +26.0 s, then `package-head`
+  **+26.3 s**, `second-loop` **+26.5 s**, `conditional-postload` **+26.7 s**, `package-slot-clear` **+26.9 s**.
+  `accL` (six stops per arm) reaches the same four in the same order at +26.2, +26.8, +27.4 and +27.9 s. So the
+  export-map sweep is not dead code: the loop head, the per-object post-load dispatch and the entry clear all run
+  before that load returns.
+- **A kept Z0 arm re-traps on the instruction it stopped at, so its budget counts resumes, not evaluations.**
+  `accL` spends each arm's six stops **at one site, in half a second, at ~0.1 s spacing** (`package-head` stops 1-6
+  at +26.2..26.7 s, then `second-loop` 7-12, then `conditional-postload` 13-18, then `package-slot-clear` 19-24,
+  every stop at the same eip). The spacing is the stub's round trip: `drive.py` resumes from the stopped eip with
+  the breakpoint still planted, so the instruction is never retired until the copy is removed at its budget.
+  `--brk-keep-stops=N` therefore reads **one occurrence**; it is a way to silence an arm, not a way to reach a
+  later one, and `accH`'s forty stops on `0x664bf` were this effect at the default budget. A two-stop budget is one
+  visit as well, which retracts the reading that `accJ`'s paired stops were two objects.
+- **The checkpoint's pass reaches the two post-load virtuals and has no armed label left.** `accJ`: `open` at
+  **+34.2 s**, then `postload-first` **+34.6 s** and `postload-second` **+34.8 s**, then the wait ended with
+  *every armed copy reached*. `accL`: `open` at **+35.6 s**, `postload-first` at **+36.3 s**, `postload-second` at
+  **+36.8 s**, and the 40-stop cap ended the wait at +37.1 s. In both boots the four tail labels had already been
+  spent by the travel's own pass nine seconds earlier, so the checkpoint's second pass is still unread -- and one
+  object at most passes the per-object gate before the guest falls.
+- **The fall is unchanged.** `accJ`'s shot 30 s after the submit repaints 7,221 px into a HUD-less frame, is
+  byte-identical at +60 s and +100 s, and the CPU is 6 of 6 in the kernel.
+- **`accK` (six stops, same set) is a void boot, and its silence is a reading of the guest.** All seven patterns
+  armed, every key accepted, and **no arm fired in the 90 s window, `open` included** -- no load began. The frame
+  before the arm step (`r0c-70`, the `stat fps` control) was byte-identical to the one shot 70 s earlier and the CPU
+  sampled 0 of 6 in the kernel: the picture had already stopped before the load was typed. This boot's pad `start`
+  press then redrew 7,298 px with the CPU back out of the kernel, so a frozen-then-revived picture is not the
+  load's signature on its own. Kept as the control it is; it says nothing about `EndLoad`.
+
+**Next instrument.** A **second armed window placed after the travel's pass**, not a bigger budget: the same seven
+arms, one stop each, armed by a `--step=brk=` that sits between the travel's `EndLoad` (+26 s) and the checkpoint's
+`open` (+35 s), so the tail's sites stop for the checkpoint's second pass rather than the one before it. That boot
+names the last call; the HUD frame follows it.
 
 ## Not measured
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
   but the header the build compiled against, or a guest read of the class's property list, is what names it.
-* **Which of the pass's three calls the checkpoint's `EndLoad` is inside**, and **whether play ever resumes**: the
+* **Which of the pass's last two calls the checkpoint's `EndLoad` is inside**, and **whether play ever resumes**: the
   pass itself is measured to run and finish (0.5 s, `accG`), and `post-endload` `0x73712` staying silent while both of
   `EndLoad`'s exits land on `0x6664f` places the block inside the pass rather than in the resolver, the loader or the
-  wrapper (*The pass completes on an ordinary load; the checkpoint's never leaves it*). What is left is which call --
-  the copy/sort, the preload virtual `0x6659e` or the second pass `0x665e1`. `accI`'s ordered first-hit trace
-  settles two of the three and narrows the last: the checkpoint's pass reaches both per-object post-load calls
-  (`0x665b1`, `0x665bb`) at +35.2 s and +35.4 s, which can only follow a preload that returned, and then stops
-  -- so what is left is the second loop's `FUN_00062f40` for a later object or the tail's package-slot sweep
-  (*The trace through the loader*). After that, the acceptance question the page was built for, a HUD frame
+  wrapper (*The pass completes on an ordinary load; the checkpoint's never leaves it*). The ordered traces narrow it
+  to two calls: the checkpoint's walk gets its preload back and reaches both per-object post-load calls
+  (`0x665b1` at +35.2 s in `accI`, +34.6 s in `accJ` and +36.3 s in `accL`, `0x665bb` after it in each -- one
+  occurrence per boot, since a kept arm's second stop is a re-trap and not a second object), then stops. Both remaining calls are named now
+  (*The tail is an export-map sweep, and the second loop is the post-load dispatch*): the second loop is
+  `UObject::ConditionalPostLoad` (`0x62f40` -- clears `ObjectFlags` bit `0x01000000`, calls the object's `PostLoad`
+  in slot `0x24`, warns `%s failed to route PostLoad` when the callee did not set `0x20000000`) and the tail is the
+  loaded packages' export-map sweep, gated on the counter at `0x6c2100`. Which of the two the checkpoint's pass
+  reaches is still unread -- the travel's own pass spends those labels nine seconds before the checkpoint is typed,
+  a six-stop budget only buys more re-traps at the same visit, and `accK` was void -- so the next boot arms a second
+  window after the travel's pass (*Two kept budgets*). After that, the acceptance question the page was built for, a HUD frame
   after a load. The file search behind the refusals is read
   (*What the object load asks the file table for*): it enumerates `System\<name>*` and no checkpoint name can answer
   there, and the refusal arms cannot be reached by typing a missing name at all -- the console route declines it

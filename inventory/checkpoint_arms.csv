@@ -6,6 +6,13 @@ load-acceptance,pkgmissing,0x72cec,68b8054e00e88a57feff8b4e,1,yes,the resolver's
 load-acceptance,filemissing,0x72d39,689c054e00e83d57feff83c4,1,yes,the resolver's `FileNotFound` log
 load-acceptance,alloc,0x7305d,e83e98ffff83c42085c07475,1,yes,"the resolver's call into Core_UnObj's allocator, result tested"
 load-acceptance,alloc0,0x730bd,e8de97ffff83c42085c07415,1,yes,"the same allocator with no package, result tested"
+load-endload-tail,open,0x134eb1,68108f500050e81426f2ff,1,yes,the loader's `Loading save game` log -- the reach control
+load-endload-tail,postload-first,0x665b1,ff503c8b166a01538bceff52,1,yes,"the object's own vtable slot 0x3c, called with (0)"
+load-endload-tail,postload-second,0x665bb,ff526c8b4de447eb9ca19821,1,yes,"the object's own vtable slot 0x6c, called with (0,1)"
+load-endload-tail,second-loop,0x665e1,e85ac9ffff8b4de4a198216c00,1,yes,"the second loop's per-object call, FUN_00062f40"
+load-endload-tail,conditional-postload,0x62f40,568bf18b461ca9000000,1,yes,"the second loop's callee, entered (clears flag 0x01000000, calls slot 0x24)"
+load-endload-tail,package-head,0x66610,8b0d88216c008b0cb13b9180,1,yes,"the tail's package loop head: package data 0x6c2188, entry count at +0x80"
+load-endload-tail,package-slot-clear,0x66635,89581042ebd546ebc28d4de0,1,yes,the tail's store: zeroes entry `+0x10` when the object lacks flag 0x4000000
 load-far-side,open,0x134eb1,68108f500050e81426f2ff,1,yes,"the `Loading save game: %s` log, on every route into the loader"
 load-far-side,object-return,0x7370a,8b7628e85e2dffff8bc6,1,yes,the typed wrapper's success return: reads `[esi+0x28]` and returns it
 load-far-side,init,0x134f74,8b1500f55b0068988e500052,1,yes,"`POST LOAD INITIALISATION`, the loader's first step after the call at 0x134f64"

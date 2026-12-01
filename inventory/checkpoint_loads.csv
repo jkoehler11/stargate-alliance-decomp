@@ -158,3 +158,183 @@ accF,cpu,168,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a9
 accF,shot,171,h0-pause,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
 accF,shot,174,h1-after-a,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
 accF,cpu,175,,,,running,,"running; 6 samples, 3 distinct, 6 in kernel: 0x80024a97 0x80042008 0x80024a97 0x80024a97 0x80024a97 0x80024a98"
+accG,disc,,sg1-accept.iso,,,,,
+accG,shot,4,00-title,0.0049,0.0668,no-hud,,first frame
+accG,shot,33,01-highlight,0.0049,0.1055,no-hud,,repaint 22957 px
+accG,shot,36,02-mission,0.2122,0.0000,hud,,repaint 27787 px
+accG,cpu,37,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x00457d57 0x00455176 0x004a6d29 0x004a6d60 0x0003cb90 0x004a6de3"
+accG,shot,43,03-gameplay,0.2112,0.0000,hud,,repaint 542 px
+accG,cpu,44,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x002bc350 0x003e6783 0x00106e40 0x002b5b64 0x000c4f30 0x001a5081"
+accG,shot,66,r0a-typed,0.2105,0.0000,hud,,repaint 27 px
+accG,shot,69,r0b-30,0.1927,0.0000,hud,,repaint 24 px
+accG,shot,71,r0c-70,0.2376,0.0000,hud,,repaint 159 px
+accG,cpu,72,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x001efe57 0x00021130 0x0022984e 0x00147e1b 0x0018dc6d 0x00463864"
+accG,arm,73,open,,,fired,,"armed at 0x134eb1; eip 0x00134eb1, t+35.5s; 1 copy of 11 byte(s) in the dump"
+accG,arm,73,endload-zero,,,fired,,"armed at 0x664bf; eip 0x000664bf, t+0.2s; 1 copy of 14 byte(s) in the dump"
+accG,arm,73,loop,,,fired,,"armed at 0x66560; eip 0x00066560, t+26.3s; 1 copy of 10 byte(s) in the dump"
+accG,arm,73,preload-call,,,fired,,"armed at 0x6659e; eip 0x0006659e, t+26.5s; 1 copy of 12 byte(s) in the dump"
+accG,arm,73,preload-post,,,fired,,"armed at 0x665a1; eip 0x000665a1, t+26.7s; 1 copy of 11 byte(s) in the dump"
+accG,arm,73,postload,,,fired,,"armed at 0x665e1; eip 0x000665e1, t+26.8s; 1 copy of 13 byte(s) in the dump"
+accG,arm,73,post-endload,,,silent,,armed at 0x73712; no stop in 150s; 1 copy of 24 byte(s) in the dump
+accG,shot,75,r1b-30,0.0363,0.0000,no-hud,,repaint 9355 px
+accG,cpu,76,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a98 0x80024a97 0x80024a98 0x80024a97 0x80024a97 0x80024a98"
+accG,shot,78,r1c-60,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accG,shot,80,r1d-100,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accG,shot,162,r1e-cptyped,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accG,shot,165,r1f-cp50,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accG,shot,167,r1g-cp80,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accG,cpu,168,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a97 0x80024a97 0x80024a97 0x80024a98 0x80024a98 0x80024a98"
+accG,shot,171,h0-pause,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accG,shot,174,h1-after-a,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accG,cpu,175,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a98 0x80024a97 0x80024a98 0x80024a97 0x80024a97 0x80024a97"
+accH,disc,,sg1-accept.iso,,,,,
+accH,shot,4,00-title,0.0049,0.0668,no-hud,,first frame
+accH,shot,33,01-highlight,0.0049,0.1055,no-hud,,repaint 20420 px
+accH,shot,36,02-mission,0.2128,0.0000,hud,,repaint 20881 px
+accH,cpu,37,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x00036c20 0x002b5fae 0x002b5e5a 0x004a7586 0x0022ad4c 0x00184baa"
+accH,shot,43,03-gameplay,0.2214,0.0000,hud,,repaint 879 px
+accH,cpu,44,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x002b98a0 0x00229840 0x004c4999 0x00459059 0x002b5f84 0x00229b31"
+accH,shot,66,r0a-typed,0.2267,0.0000,hud,,repaint 492 px
+accH,shot,69,r0b-30,0.2179,0.0000,hud,,repaint 26 px
+accH,shot,71,r0c-70,0.1804,0.0000,hud,,repaint 5 px
+accH,cpu,72,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x00457910 0x00046f80 0x0022ad4c 0x0022984e 0x002abf47 0x0045babe"
+accH,arm,73,open,,,unread,,the step printed no reading for this label
+accH,arm,73,endload-zero,,,unread,,the step printed no reading for this label
+accH,arm,73,loop,,,unread,,the step printed no reading for this label
+accH,arm,73,preload-call,,,unread,,the step printed no reading for this label
+accH,arm,73,preload-post,,,unread,,the step printed no reading for this label
+accH,arm,73,postload,,,unread,,the step printed no reading for this label
+accH,arm,73,post-endload,,,unread,,the step printed no reading for this label
+accH,shot,75,r1b-30,0.0363,0.0000,no-hud,,repaint 7034 px
+accH,cpu,76,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a98 0x80024a97 0x80024a97 0x80024a98 0x80024a98 0x80024a97"
+accH,shot,78,r1c-60,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accH,shot,80,r1d-100,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accH,shot,162,r1e-cptyped,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accH,shot,165,r1f-cp50,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accH,shot,167,r1g-cp80,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accH,cpu,168,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a97 0x80024a98 0x80024a98 0x80024a97 0x80024a97 0x80024a98"
+accH,shot,171,h0-pause,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accH,shot,174,h1-after-a,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accH,cpu,175,,,,running,,"running; 6 samples, 3 distinct, 6 in kernel: 0x80024a97 0x80024a98 0x80024a97 0x80024a98 0x80024aab 0x80024a97"
+accI,disc,,sg1-accept.iso,,,,,
+accI,shot,4,00-title,0.0049,0.0668,no-hud,,first frame
+accI,shot,33,01-highlight,0.0272,0.1055,no-hud,,repaint 20685 px
+accI,shot,36,02-mission,0.2125,0.0000,hud,,repaint 20862 px
+accI,cpu,37,,,,running,,"running; 6 samples, 6 distinct, 1 in kernel: 0x00260f40 0x003e7a77 0x8001ce85 0x003e54c0 0x00062604 0x0022984e"
+accI,shot,43,03-gameplay,0.2195,0.0000,hud,,repaint 569 px
+accI,cpu,44,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x00456e80 0x002bb750 0x001f1b6f 0x00458df6 0x001faf31 0x00458010"
+accI,shot,66,r0a-typed,0.2240,0.0000,hud,,repaint 304 px
+accI,shot,69,r0b-30,0.2250,0.0000,hud,,repaint 215 px
+accI,shot,71,r0c-70,0.2233,0.0000,hud,,repaint 35 px
+accI,cpu,72,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x00200620 0x00224b64 0x0022984e 0x00463864 0x00459568 0x00229cf8"
+accI,arm,73,list-copy,,,unread,,the step printed no reading for this label
+accI,arm,73,list-drain,,,unread,,the step printed no reading for this label
+accI,arm,73,list-sort,,,unread,,the step printed no reading for this label
+accI,arm,73,loading-log,,,unread,,the step printed no reading for this label
+accI,arm,73,need-load-test,,,unread,,the step printed no reading for this label
+accI,arm,73,linker-assert,,,unread,,the step printed no reading for this label
+accI,arm,73,postload-gate,,,unread,,the step printed no reading for this label
+accI,arm,73,postload-first,,,unread,,the step printed no reading for this label
+accI,arm,73,postload-second,,,unread,,the step printed no reading for this label
+accI,arm,73,open,,,unread,,the step printed no reading for this label
+accI,arm,73,preload-call,,,unread,,the step printed no reading for this label
+accI,arm,73,preload-post,,,unread,,the step printed no reading for this label
+accI,arm,73,post-pass,,,unread,,the step printed no reading for this label
+accI,shot,75,r1b-30,0.0363,0.0000,no-hud,,repaint 7223 px
+accI,cpu,76,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a98 0x80024a98 0x80024a97 0x80024a97 0x80024a98 0x80024a98"
+accI,shot,78,r1c-60,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accI,shot,80,r1d-100,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accI,shot,162,r1e-cptyped,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accI,shot,165,r1f-cp50,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accI,shot,167,r1g-cp80,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accI,cpu,168,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a98 0x80024a98 0x80024a98 0x80024a97 0x80024a97 0x80024a98"
+accI,shot,171,h0-pause,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accI,shot,174,h1-after-a,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accI,cpu,175,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a98 0x80024a98 0x80024a97 0x80024a98 0x80024a98 0x80024a97"
+accJ,disc,,sg1-accept.iso,,,,,
+accJ,shot,4,00-title,0.0049,0.0668,no-hud,,first frame
+accJ,shot,33,01-highlight,0.0049,0.1055,no-hud,,repaint 21104 px
+accJ,shot,36,02-mission,0.2138,0.0000,hud,,repaint 21612 px
+accJ,cpu,37,,,,running,,"running; 6 samples, 6 distinct, 2 in kernel: 0x80024a98 0x00048bf0 0x00457a67 0x8001c204 0x00459568 0x004c4277"
+accJ,shot,43,03-gameplay,0.1946,0.0000,hud,,repaint 2202 px
+accJ,cpu,44,,,,running,,"running; 6 samples, 6 distinct, 2 in kernel: 0x00229b31 0x00459568 0x00462b44 0x80024a97 0x8001ce85 0x00459562"
+accJ,shot,66,r0a-typed,0.2265,0.0000,hud,,repaint 452 px
+accJ,shot,69,r0b-30,0.2204,0.0000,hud,,repaint 492 px
+accJ,shot,71,r0c-70,0.2235,0.0000,hud,,repaint 801 px
+accJ,cpu,72,,,,running,,"running; 6 samples, 5 distinct, 0 in kernel: 0x00213d3b 0x004551e0 0x00463864 0x0022984e 0x0022984e 0x002a2a9c"
+accJ,arm,73,open,,,unread,,the step printed no reading for this label
+accJ,arm,73,postload-first,,,unread,,the step printed no reading for this label
+accJ,arm,73,postload-second,,,unread,,the step printed no reading for this label
+accJ,arm,73,second-loop,,,unread,,the step printed no reading for this label
+accJ,arm,73,conditional-postload,,,unread,,the step printed no reading for this label
+accJ,arm,73,package-head,,,unread,,the step printed no reading for this label
+accJ,arm,73,package-slot-clear,,,unread,,the step printed no reading for this label
+accJ,shot,75,r1b-30,0.0363,0.0000,no-hud,,repaint 7221 px
+accJ,cpu,76,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a97 0x80024a98 0x80024a97 0x80024a97 0x80024a98 0x80024a98"
+accJ,shot,78,r1c-60,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accJ,shot,80,r1d-100,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accJ,shot,162,r1e-cptyped,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accJ,shot,165,r1f-cp50,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accJ,shot,167,r1g-cp80,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accJ,cpu,168,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a98 0x80024a98 0x80024a97 0x80024a98 0x80024a97 0x80024a97"
+accJ,shot,171,h0-pause,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accJ,shot,174,h1-after-a,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accJ,cpu,175,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a97 0x80024a98 0x80024a97 0x80024a98 0x80024a97 0x80024a97"
+accK,disc,,sg1-accept.iso,,,,,
+accK,shot,4,00-title,0.0049,0.0668,no-hud,,first frame
+accK,shot,33,01-highlight,0.0049,0.1055,no-hud,,repaint 21145 px
+accK,shot,36,02-mission,0.2144,0.0000,hud,,repaint 25616 px
+accK,cpu,37,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x00172eae 0x0018b08e 0x001fabe2 0x002b7efa 0x00457916 0x002b7f8f"
+accK,shot,43,03-gameplay,0.0049,0.0005,no-hud,,repaint 7780 px
+accK,cpu,44,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x00047ac8 0x00041eb8 0x000212b4 0x003e6768 0x00463864 0x00450450"
+accK,shot,66,r0a-typed,0.0049,0.0005,no-hud,,repaint 1302 px
+accK,shot,69,r0b-30,0.0049,0.0005,no-hud,,repaint 3290 px
+accK,shot,71,r0c-70,0.0049,0.0005,no-hud,r0b-30,repaint 0 px
+accK,cpu,72,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x000478c0 0x00229840 0x0045e43a 0x0022984e 0x00463864 0x002ff8db"
+accK,arm,73,open,,,unread,,the step printed no reading for this label
+accK,arm,73,postload-first,,,unread,,the step printed no reading for this label
+accK,arm,73,postload-second,,,unread,,the step printed no reading for this label
+accK,arm,73,second-loop,,,unread,,the step printed no reading for this label
+accK,arm,73,conditional-postload,,,unread,,the step printed no reading for this label
+accK,arm,73,package-head,,,unread,,the step printed no reading for this label
+accK,arm,73,package-slot-clear,,,unread,,the step printed no reading for this label
+accK,shot,75,r1b-30,0.0049,0.0005,no-hud,r0a-typed,repaint 3290 px
+accK,cpu,76,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x001d613a 0x0008abb0 0x00046fd1 0x00229cf8 0x00463cb5 0x002b7617"
+accK,shot,78,r1c-60,0.0049,0.0005,no-hud,r0a-typed,repaint 0 px
+accK,shot,80,r1d-100,0.0049,0.0005,no-hud,r0a-typed,repaint 0 px
+accK,shot,162,r1e-cptyped,0.0049,0.0005,no-hud,03-gameplay,repaint 1302 px
+accK,shot,165,r1f-cp50,0.2069,0.0000,hud,,repaint 7951 px
+accK,shot,167,r1g-cp80,0.2042,0.0000,hud,,repaint 2282 px
+accK,cpu,168,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x001699c0 0x002b5dab 0x0022a000 0x000212b4 0x0022984e 0x0027f2df"
+accK,shot,171,h0-pause,0.0049,0.0005,no-hud,,repaint 7298 px
+accK,shot,174,h1-after-a,0.2166,0.0000,hud,,repaint 7039 px
+accK,cpu,175,,,,running,,"running; 6 samples, 6 distinct, 1 in kernel: 0x0015094b 0x8002a621 0x0022aa14 0x00153119 0x00020b90 0x002a73a8"
+accL,disc,,sg1-accept.iso,,,,,
+accL,shot,4,00-title,0.0049,0.0668,no-hud,,first frame
+accL,shot,33,01-highlight,0.0049,0.1055,no-hud,,repaint 20438 px
+accL,shot,36,02-mission,0.2226,0.0000,hud,,repaint 20776 px
+accL,cpu,37,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x00172ea4 0x0022ad4c 0x00047000 0x0022a000 0x001f1e60 0x0022984e"
+accL,shot,43,03-gameplay,0.2175,0.0000,hud,,repaint 369 px
+accL,cpu,44,,,,running,,"running; 6 samples, 6 distinct, 0 in kernel: 0x002ab3d6 0x0022984e 0x002b9d28 0x00229cf8 0x00229530 0x001fa6f8"
+accL,shot,66,r0a-typed,0.2181,0.0000,hud,,repaint 34 px
+accL,shot,69,r0b-30,0.2273,0.0000,hud,,repaint 657 px
+accL,shot,71,r0c-70,0.2193,0.0000,hud,,repaint 641 px
+accL,cpu,72,,,,running,,"running; 6 samples, 5 distinct, 0 in kernel: 0x0022984e 0x00020669 0x0022984e 0x00463d47 0x0045b5dd 0x0022a5a3"
+accL,arm,73,open,,,unread,,the step printed no reading for this label
+accL,arm,73,postload-first,,,unread,,the step printed no reading for this label
+accL,arm,73,postload-second,,,unread,,the step printed no reading for this label
+accL,arm,73,second-loop,,,unread,,the step printed no reading for this label
+accL,arm,73,conditional-postload,,,unread,,the step printed no reading for this label
+accL,arm,73,package-head,,,unread,,the step printed no reading for this label
+accL,arm,73,package-slot-clear,,,unread,,the step printed no reading for this label
+accL,shot,75,r1b-30,0.0363,0.0000,no-hud,,repaint 6955 px
+accL,cpu,76,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a98 0x80024a98 0x80024a98 0x80024a98 0x80024a98 0x80024a97"
+accL,shot,78,r1c-60,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accL,shot,80,r1d-100,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accL,shot,162,r1e-cptyped,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accL,shot,165,r1f-cp50,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accL,shot,167,r1g-cp80,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accL,cpu,168,,,,running,,"running; 6 samples, 3 distinct, 6 in kernel: 0x80024a98 0x80024a98 0x80024a98 0x80024a98 0x80024a96 0x80024a97"
+accL,shot,171,h0-pause,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accL,shot,174,h1-after-a,0.0363,0.0000,no-hud,r1b-30,repaint 0 px
+accL,cpu,175,,,,running,,"running; 6 samples, 2 distinct, 6 in kernel: 0x80024a97 0x80024a97 0x80024a98 0x80024a97 0x80024a97 0x80024a98"

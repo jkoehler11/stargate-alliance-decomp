@@ -22703,9 +22703,47 @@ of that window are built, two boots measured them, and the second boot replaces 
   while the CPU runs outside the kernel, so the post-load freeze is not attributable from the shots alone; the
   samples after the load are 6/6 **in the kernel** in `accG`, `accH` and `accI`.
 
-**Next.** The same trace with `--brk-keep-stops=2` on a focused set -- the second loop (`0x665e1`), both post-load
-slots, and the tail's package-loop head with the `+0x10` store it zeroes -- so the checkpoint's second pass is
-separated from the ordinary pass's first and the last stop before the hang names the call. The HUD frame follows it.
+### Execution notes (2026-11-30, the tail is an export-map sweep and the second loop is the post-load dispatch)
+
+The focused trace the note above asked for is built and flown twice, and reading the body's back half named both
+calls it was chasing -- so the pass's last two candidates are no longer anonymous, and what is left is one boot with
+a budget the ordinary load cannot spend.
+
+- **The second loop is `UObject::ConditionalPostLoad`.** `FUN_00062f40` (117 bytes, `Core`) tests `ObjectFlags` bit
+  `0x01000000`, clears it, calls the object's vtable slot `0x24` with `this`, and warns
+  `%s failed to route PostLoad` when the callee did not set `0x20000000`; the slot's body (`0x00066de0`) ORs exactly
+  that bit at entry, so the pair is `PostLoad` behind a conditional dispatch. `EndLoad`'s second loop is one
+  `PostLoad` per loaded object.
+- **The tail is the loaded packages' export-map sweep.** Gated on the counter at `0x6c2100` (incremented by the
+  28-byte record constructor `FUN_0004fa50`, cleared by the tail at `0x66641`), it walks `0x6c2188`/`0x6c218c`, each
+  package's entry array at `+0x7c` with count `+0x80`, at a 28-byte stride, and zeroes an entry's object pointer at
+  `+0x10` when the object lacks flag `0x4000000`. `Core_UnLinker` walks the same array at the same stride, so the
+  entries are the linker's export records.
+- **The two post-load virtuals are resolved by table, not named.** Over all 492 class tables: slot `0x6c` is one
+  body (`0x00062520`, 70 bytes, `ret 8`) in every table; slot `0x3c` is `0x00031e70` (`ret 4`) in 327 and
+  `0x000c6bf0` in 165; slot `0x24` is `0x00066de0` in 270 and `Core_UnTemplate` in 153. No string in the image
+  names either.
+- **Six new verified arms** carry the tail into the census (`inventory/loadgame_endload_blocks.csv`,
+  `make loadgame-endload`): `tail-gate`, `package-head`, `package-count`, `package-stride`, `package-slot-clear`,
+  `tail-reset`.
+- **`accJ`: the tail fires on an ordinary load.** With `tools/xemu/arms/load-endload-tail.tsv` (seven arms) and two
+  stops per arm, the ordinary pass reaches `package-head` +26.3 s, `second-loop` +26.5 s, `conditional-postload`
+  +26.7 s and `package-slot-clear` +26.9 s; after `open` at +34.2 s the checkpoint's pass reaches `postload-first`
+  +34.6 s and `postload-second` +34.8 s and then has no armed label left, because the ordinary pass had spent them.
+  The fall is unchanged (7,221 px into a HUD-less frame, then byte-identical, 6/6 kernel samples).
+- **`accK`: a void boot that is still a reading.** Six stops per arm, all seven armed, every key accepted, and no arm
+  fired in 90 s including `open`: the picture had frozen before the load was typed (the `stat fps` control shot was
+  byte-identical 70 s later, CPU 0 of 6 in kernel) and the pad's `start` revived it (7,298 px, CPU out of kernel).
+  So a frozen-then-revived picture is not the load's signature on its own, and this boot says nothing about
+  `EndLoad`.
+
+**Next.** One boot of the same seven-arm set with a per-copy budget of 6 (two for the ordinary pass, four for the
+checkpoint's), on a guest whose control shot is still repainting -- the last stop before the hang then names whether
+the checkpoint's pass is inside `ConditionalPostLoad` or the export-map sweep. The HUD frame follows it.
+
+Files: `tools/loadgame-endload.py`, `tools/xemu/arms/load-endload-tail.tsv`, `inventory/loadgame_endload_blocks.csv`,
+`inventory/checkpoint_arms.csv`, `inventory/checkpoint_loads.csv`, `docs/systems/CHECKPOINTS.md`,
+`docs/UNKNOWNS.md`, `PLAN.md`, and the artifact index/hashes pair. No game data, no decompiled output.
 
 - [~] 6.4 **a rebuilt checkpoint a load accepts** -- the format side and the loader route are complete, and the
   pass question now names its bracket's two survivors: the second loop's post-load sweep for a later object, or the

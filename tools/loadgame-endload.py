@@ -25,10 +25,21 @@ What the arms add up to:
   with the object as its only argument. That is the preload that can block: it reads the object's serialised
   body, and if it blocks, the loader behind the whole call never returns.
 * **Two more virtuals follow a preload, gated on the linker.** When the linker's `+0xf4` word is non-zero the
-  body calls the object's own vtable slots `0x3c` and `0x6c` (`(0)` and `(0,1)`); a zero word skips both. Which
-  two virtuals those slots are is not named by anything in this body -- an open row, not a guess.
-* **A second pass runs after the walk.** Once the pending list is empty the body calls `FUN_00062f40` once per
-  object of the copied array -- a post-load sweep, unconditional on the flag test -- and only then returns.
+  body calls the object's own vtable slots `0x3c` and `0x6c` (`(0)` and `(0,1)`); a zero word skips both. The
+  slots are resolved against every class table in the image: `0x6c` holds one body (`0x00062520`) in all 492
+  tables -- a 70-byte `ret 8` that sets flag `0x8000` when the class word `+0x498` carries `0x4000000` -- and
+  `0x3c` holds a one-instruction `ret 4` (`0x00031e70`) in 327 tables and `0x000c6bf0` in the other 165.
+* **A second pass runs after the walk, and it is the post-load dispatch.** Once the pending list is empty the
+  body calls `FUN_00062f40` once per object of the copied array -- unconditionally on the flag test. That body
+  is the conditional post-load: it tests `ObjectFlags` bit `0x01000000`, clears it (`and eax,0xdeffffff`),
+  calls the object's vtable slot `0x24` with `(this)` (`[eax+0x24]` at `0x62f57`), and logs
+  `%s failed to route PostLoad` when the callee did not set bit `0x20000000`. So the second loop is
+  `UObject::ConditionalPostLoad` per loaded object, not a sweep.
+* **The tail sweeps the loaded packages' export maps, and a counter gates it.** Only when the dword at
+  `0x6c2100` is non-zero (the same word the 28-byte record constructor `FUN_0004fa50` increments) does the body
+  walk the loaded-package array (`0x6c2188` data / `0x6c218c` count); each package's entry array at `+0x7c` with
+  count `+0x80` holds 28-byte records, and an entry's object pointer at `+0x10` is zeroed when that object does
+  not carry flag `0x4000000`. The body then clears `0x6c2100` and destroys the local list.
 
     python3 tools/loadgame-endload.py --xbe $DUMP/default.xbe -o inventory
     python3 tools/loadgame-endload.py --write-doc docs/systems/CHECKPOINTS.md
@@ -102,6 +113,18 @@ ARMS = [
      "the object's own vtable slot `0x6c`, called with `(0,1)`"),
     (0x665E1, "post-pass", "call", 0x62F40,
      "the second pass: one call per copied object, unconditional on the flag test"),
+    (0x665F1, "tail-gate", "read", "ds:0x6c2100",
+     "the counter whose zero skips the whole tail; the body clears it at `0x66641`"),
+    (0x66610, "package-head", "read", "ds:0x6c2188",
+     "the tail's loop head: one element is a loaded package"),
+    (0x66619, "package-count", "read", "[ecx+0x80]",
+     "the package's entry count, against the entry index in `edx`"),
+    (0x66623, "package-stride", "read", ",0x1c",
+     "the entry stride: 28-byte records, the size `Core_UnLinker` walks at `0x50af1`"),
+    (0x66635, "package-slot-clear", "read", "[eax+0x10],ebx",
+     "zeroes an entry's object pointer when the object lacks flag `0x4000000`"),
+    (0x66641, "tail-reset", "read", "ds:0x6c2100,ebx",
+     "clears the counter the tail was gated on, before the local list's destructor"),
     (0x6664F, "epilogue", "read", "mov ecx,DWORD PTR [ebp-0xc]",
      "the epilogue the count test and the fall-through both reach"),
 ]
@@ -113,6 +136,9 @@ GLOBALS = [
     ("0x6c2194", "pending objects, data", "the array pointer copied into the local list"),
     ("0x6c2198", "pending objects, count", "zero skips the pass; drained before the list is copied"),
     ("0x6c219c", "pending objects, max", "cleared with the count when the list is emptied"),
+    ("0x6c2100", "the tail's counter", "a zero skips the export-map sweep; incremented by the 28-byte record constructor `FUN_0004fa50` and cleared by the tail"),
+    ("0x6c2188", "loaded packages, data", "the array the tail walks, one loaded package per element"),
+    ("0x6c218c", "loaded packages, count", "the tail's outer loop bound"),
     ("0x5bf508", "the log handle", "the first argument of the `Loading objects...` log"),
 ]
 
@@ -369,7 +395,8 @@ def doc_block(rows):
         literals += len([l for l in row["literals"].split(";") if l])
     lines = [DOC_MARK_A,
              "**`UObject::EndLoad` is %d instructions in %d basic blocks, %d calls and %d literals: %d named "
-             "arms, one batch counter, one pending list and the preload walk.**"
+             "arms, one batch counter, one pending list, one preload walk, one post-load dispatch and the "
+             "export-map tail.**"
              % (sum(int(r["insns"]) for r in rows), len(rows), calls, literals, arms), "",
              "| arm | site | what the instruction is |",
              "|---|---:|---|"]
