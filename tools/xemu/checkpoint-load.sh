@@ -40,6 +40,11 @@
 #     SG1_SEND      the keys that brk= step types, `|`-separated `SECS:TEXT` (`~` Tab, `^` Return), e.g.
 #                   `2:~|4:+|5:loadgame+C_M02B_Secondsymbol.sgs|26:^` (a space is `+`, and the TEXT may not
 #                   carry a space: the `brk-send=` value is one argv)
+#     SG1_BRK_ARM_AT seconds into the brk= step before the set is armed (default: at entry). The step types its
+#                   command first, so an entry-armed set is spent by whatever ordinary load the engine runs on the
+#                   way -- a level travel -- and the checkpoint's own pass then stops nowhere. Arming after that
+#                   pass is the second armed window: `SG1_BRK_ARM_AT=30` with the same schedule and `brk-wait`
+#                   counts from the arming.
 set -u
 cd "$HOME/sg1/agent/sg1clone" || exit 2
 
@@ -104,7 +109,10 @@ if [ -n "$BRK" ]; then
   [ -n "${SG1_BRK_KEEP:-}" ] && args+=( --brk-keep "--brk-stops=${SG1_BRK_STOPS:-40}" )
   # One stop per arm is the trace: with keep-stops the copy retires on its first hit, so the log is the order
   # the sites were reached and the last line before the hang is the call the checkpoint's load is inside.
+  # A kept window needs a per-copy limit, not a step-over.
   [ -n "${SG1_BRK_KEEP_STOPS:-}" ] && args+=( "--brk-keep-stops=${SG1_BRK_KEEP_STOPS}" )
+  # The second armed window: arm after the schedule has typed and whatever ordinary load it triggers has passed.
+  [ -n "${SG1_BRK_ARM_AT:-}" ] && args+=( "--brk-arm-at=${SG1_BRK_ARM_AT}" )
   IFS='|' read -r -a sends <<< "$SEND"
   for spec in "${sends[@]}"; do
     [ -z "$spec" ] && continue
@@ -200,6 +208,9 @@ export XAUTHORITY="$(ls /run/user/1000/xauth_* | head -1)"
   [ -n "$BRK" ] && echo -e "brk	$BRK" || true
   [ -n "${SG1_BRK_FILE:-}" ] && echo -e "brkfile	$SG1_BRK_FILE" || true
   [ -n "$BRK" ] && [ -n "$SEND" ] && echo -e "send	$SEND" || true
+  # the window the arms went in at is part of the reading: an entry-armed set and a set armed after the travel's
+  # pass are two different measurements of the same labels
+  [ -n "$BRK" ] && [ -n "${SG1_BRK_ARM_AT:-}" ] && echo -e "brkarmat	$SG1_BRK_ARM_AT" || true
   for s in "${SGS[@]}"; do echo -e "sgs	$s"; done; } > "$D/runs.tsv"
 python3 -u tools/xemu/drive.py "${args[@]}" "${steps[@]}" > "$D/run.log" 2>&1 &
 dpid=$!
