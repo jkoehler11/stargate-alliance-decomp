@@ -75,7 +75,10 @@ Put together, a class in that set can be regenerated end to end today and the re
   boot: `tools/uscript-package.py --drop` removes a declaration's export, payload and text and relinks the member
   chain, `--add` writes one from the front's rules, and the two are inverses -- drop then add is the shipped
   `StargateMenus.u` byte for byte, add then drop the dropped file (`inventory/package_add.csv`, `docs/COMPILE.md`).
-  A package whose export table has gained or lost a record has not been booted.
+  A declaration the corpus does not carry is written too -- `--body` is its script and its name is one entry appended
+  to the name table -- and add then drop returns the shipped file (`inventory/package_newdecl.csv`). What is still
+  refused is a **middle** removal: either table's indices are positions, so taking a record out of the middle
+  renumbers everything after it. A package whose export table has gained or lost a record has not been booted.
 
 So L1's honest statement today is: *"every class with a body regenerates identically, 18 of 18 packages re-encode with
 every byte accounted for, and a class has been rebuilt from a body this project compiled -- at the shipped length, two

@@ -7491,10 +7491,19 @@ modifiers, the pair from the text and the size from the body. Measured both ways
 the shipped drop run had left `LoadMap.Next` pointing at the record it removed (1809 with 1,808 exports), and it
 now points at that record's successor (1213).
 
-**What stays open here.** A body the corpus does not carry is still the emitter's (the writer refuses it by name),
-the `FunctionFlags` word's rule is exact on 8,684 of 9,099 declarations, and a name the table does not carry would
-need its name entry's flags word, which is not decoded. A middle removal still renumbers the records after it: a
-drop is legal on the export table's last record only.
+**What stays open here.** A body the corpus does not carry is still the emitter's (the writer takes one as `--body`
+and refuses otherwise), and the `FunctionFlags` word's rule is exact on 8,684 of 9,099 declarations. The name table's
+flags word is no longer open: over all **37,094** names in the eighteen packages it takes three values -- `0x70010` on
+**35,612** (96.0%), `0x4070010` on 1,229 and `0x4070410` on 253 -- and the two rarer words add two bits above the same
+low ones on names this build does not own (the 253 are the seeded type and package names, including `None` at index 0;
+the 1,229 are names an ancestor package owns and this one imports), so a declaration's appended entry takes `0x70010`
+(`inventory/name_flags.csv`, `tools/name-flags.py`). An add therefore writes a name the table did not carry, and a drop
+takes that entry back when it is the table's **last** one and no record and no class **text** still names it -- a
+payload front is not a name reference (its values are object references), which is the reading that made the first
+version of the rule refuse every drop. `--roundtrip-new` is the measurement: `SinglePlayerNewGame.DoNothingB` with a
+`--body` of `040b47` adds a 1,017th name and a 1,810th export and dropping it again returns the shipped
+`StargateMenus.u`, sha256 `773c6f97…`, byte for byte. A **middle** removal still renumbers the records after it: a drop
+is legal on either table's last entry only.
 
 ## U48. 1,030 classes are named by no content, no script and no reachable default — measured, and narrowed to 174
 
