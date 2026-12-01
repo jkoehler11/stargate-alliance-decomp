@@ -211,7 +211,7 @@ def set_front(payload, name_index, changes):
     return b"".join(pw.write_index(v) for v in vals) + payload[end:]
 
 
-def renumber_after_removal(pkg, blobs, gone, st):
+def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
     """Remove one export from **anywhere** in the table: renumber every later record and every reference to it.
 
     A table's indices are positions, so a record dropped from the middle moves every record after it down one --
@@ -222,16 +222,23 @@ def renumber_after_removal(pkg, blobs, gone, st):
     negative) -- its `outer` is a plain int32 holding the 1-based export number, and every payload front slot that
     names an export (parent, text child, `Next`, `Children`) holds the same positive number. `blobs` is keyed by the old index and comes back re-keyed.
 
+    `remap_fronts` is `{old export number: new super value}` for the records whose super the caller repointed
+    instead of refusing (an override of the dropped declaration now overrides what it overrode): the record table
+    and the front are two copies of that field, so the front has to be told, not left to the `gone` check.
+
     Returns `(blobs, problems)`. A front that still names the removed record is a problem, not a guess: the caller
     refuses rather than writing a package whose front points at a record that is gone.
     """
     problems = []
     rekeyed = {}
     moved = 0
+    old_of = {}
+    remap_fronts = remap_fronts or {}
     for e in pkg.exports:
         old = e["index"]
         if old >= gone:
             e["index"] = old - 1
+        old_of[e["index"]] = old
         for field in ("class", "super"):
             v = e[field]
             if v > gone:
@@ -253,7 +260,9 @@ def renumber_after_removal(pkg, blobs, gone, st):
         for i, v in enumerate(vals[:-1]):
             if i > 3:
                 break
-            if v == gone:
+            if i == 1 and old_of.get(e["index"]) in remap_fronts:
+                changes[i] = remap_fronts[old_of[e["index"]]]
+            elif v == gone:
                 problems.append("%s: export %d's front still names the removed record (slot %d)"
                                 % (os.path.basename(pkg.path), e["index"] + 1, i))
             elif v > gone:
@@ -261,9 +270,28 @@ def renumber_after_removal(pkg, blobs, gone, st):
         if changes:
             rekeyed[e["index"]] = set_front(pay, e["name"], changes)
             st["fronts_moved"] += 1
+            st.setdefault("fronts_touched", set()).add(e["index"])
             moved += len(changes)
     st["renumbered"] = moved
     return rekeyed, problems
+
+
+def _resolve_ref(pkg, v):
+    """An export/import reference at *name* level: `E:<export name>`, `I:<import name>`, or `-` for no reference.
+
+    One spelling for both the read-back and the drop's own record of a remapped `super`, so the two cannot disagree
+    about what a value points at while both look right.
+    """
+    if v == 0:
+        return "-"
+    if v < 0:
+        k = -v
+        if 1 <= k <= len(pkg.imports):
+            return "I:" + pkg.name(pkg.imports[k - 1]["name"])
+        return "I?:%d" % k
+    if 1 <= v <= len(pkg.exports):
+        return "E:" + pkg.name(pkg.exports[v - 1]["name"])
+    return "?%d" % v
 
 
 def function_payload(front, line, textpos, size, body, flags):
@@ -728,12 +756,19 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             problems.append("%s declares no Function %r" % (cls_name, fname))
             continue
         refs = []
+        overrides = []
         for x in pkg.exports:
             if x is exp:
                 continue
-            for field in ("class", "super"):
-                if x[field] == exp["index"] + 1:
-                    refs.append("export %d's %s" % (x["index"] + 1, field))
+            # An override is not a reference that blocks the cut: the record's `super` names the declaration it
+            # overrides, so with that declaration gone it overrides *its* parent -- the compiler writes the same
+            # link a two-level override would have (`SGPageBase.InitComponent` is export 5 and the super of exports
+            # 148, 260 and 505, and dropping a function its subclasses override is a real source edit).
+            if x["super"] == exp["index"] + 1:
+                overrides.append(x)
+                continue
+            if x["class"] == exp["index"] + 1:
+                refs.append("export %d's class" % (x["index"] + 1))
             if x["outer"] == exp["index"] + 1:
                 refs.append("export %d's outer" % (x["index"] + 1))
         if refs:
@@ -778,6 +813,25 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             dropped_next = 0
         gone = exp["index"] + 1
         st["dropped_at"] = gone
+        # A record that overrode the dropped declaration now overrides what it overrode: its `super` takes the
+        # dropped record's own value, and `renumber_after_removal` moves that value with the cut like every other
+        # export reference. The name each overridden record pointed at before is kept for the read-back, which
+        # compares the two tables at name level.
+        parent_super = exp.get("super") or 0
+        st["super_remaps"] = {}
+        remap_fronts = {}
+        # The value the front has to carry is in **new** space: a super above the cut moves down with it. The record
+        # table keeps the old value and `renumber_after_removal` moves it; the front is written after the renumber and
+        # so takes the moved one directly.
+        new_parent = (parent_super if parent_super <= 0
+                      else (parent_super - 1 if parent_super > gone else parent_super))
+        for x in overrides:
+            st["super_remaps"][x["index"] + 1] = _resolve_ref(pkg, parent_super)
+            x["super"] = parent_super
+            # `renumber_after_removal` keys both maps by the export's own 0-based `index`, so the front map is
+            # 0-based while the read-back's record map is a 1-based export number.
+            remap_fronts[x["index"]] = new_parent
+        st["super_remapped"] = len(overrides)
         pkg.exports.remove(exp)
         blobs.pop(exp["index"], None)
         # The front is a *payload*, so the member chain that named the removed record has to name its successor
@@ -796,9 +850,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 continue
             if len(tvals) > slot and tvals[slot] == gone:
                 blobs[target["index"]] = set_front(pay, target["name"], {slot: dropped_next})
+                st.setdefault("fronts_touched", set()).add(target["index"])
                 st["relinked"] += 1
         if middle:
-            blobs, ren_problems = renumber_after_removal(pkg, blobs, gone, st)
+            blobs, ren_problems = renumber_after_removal(pkg, blobs, gone, st, remap_fronts)
             # The payload maps are keyed by export index, so they move with the records -- a text the drop wrote
             # for a class whose record is after the cut would otherwise be looked up at its old number.
             text_written = {((k - 1) if (k + 1) >= gone else k): v for k, v in text_written.items()}
@@ -943,6 +998,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         st["added"] += 1
     if added:
         st["exports_after"] = len(pkg.exports)
+    if problems:
+        # A table edit that refused *after* it had already touched the table -- a cut that could not relink a front,
+        # an add with no anchor -- leaves `pkg.exports` moved. Walking the payloads over the surviving records with
+        # the pre-edit `kinds`/`names` maps then reads every later record as someone else's, which surfaced as a
+        # dozen `no emitted body for .Foo (class)` lines naming the symptom and not the refusal.
+        st["problems"] = problems[:6]
+        return None, st
 
     for e in pkg.exports:
         idx = e["index"]
@@ -974,6 +1036,16 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["missing"] += 1
             continue
         payload = blobs[idx]
+        if idx in (st.get("fronts_touched") or ()):
+            # This payload's front was rewritten by the table edit (a relinked `Next`, a remapped `Super`), and a
+            # compact index changes width: the name's offset -- and the size dword twelve bytes past it -- moves
+            # with the front. Reading the shipped payload's `name_end` here is what made two remapped bodies report
+            # `the shipped size dword is 452984832, the rule says 10`, a header read four bytes off.
+            status, old_body, start, end, name_end, _front = sd.locate(
+                {"offset": 0, "size": len(payload), "name": e["name"]}, payload)
+            if status != "ok":
+                problems.append("%s.%s: the rewritten payload's front reads %s" % (cls, fname, status))
+                continue
         try:
             shipped_field = struct.unpack_from("<I", payload, name_end + 12)[0]
             predicted = wide_size(old_body, table)
@@ -1152,25 +1224,18 @@ def verify(path, written, shipped, text_written=None, defaults_written=None, exp
     return problems
 
 
-def verify_identity(written_path, shipped_path, gone):
+def verify_identity(written_path, shipped_path, gone, remaps=None):
     """The middle drop's own test: every surviving record names the same object it named before.
 
     Compares the two tables at *name* level -- each record's own name, its class, its super and its outer,
     resolved through the tables they point into -- with the removed record deleted from the shipped list. An
     index-level comparison would pass on a table that shifted a link into a neighbouring record, which is the one
-    way this edit can be wrong while the file still reads.
+    way this edit can be wrong while the file still reads. `remaps` is `{old export number: name-level super}` for
+    the records that overrode the dropped declaration: their `super` is *expected* to name a different object, and
+    the caller's own record of what it should be is what the comparison holds them to.
     """
     def resolve(pkg, v):
-        if v == 0:
-            return "-"
-        if v < 0:
-            k = -v
-            if 1 <= k <= len(pkg.imports):
-                return "I:" + pkg.name(pkg.imports[k - 1]["name"])
-            return "I?:%d" % k
-        if 1 <= v <= len(pkg.exports):
-            return "E:" + pkg.name(pkg.exports[v - 1]["name"])
-        return "?%d" % v
+        return _resolve_ref(pkg, v)
 
     def rows(path):
         pkg = Package(path)
@@ -1185,11 +1250,14 @@ def verify_identity(written_path, shipped_path, gone):
 
     before = rows(shipped_path)
     after = rows(written_path)
-    expect = before[:gone - 1] + before[gone:]
+    expect = [(i + 1, r) for i, r in enumerate(before) if i + 1 != gone]
+    for k, (old_i, row) in enumerate(expect):
+        if remaps and old_i in remaps:
+            expect[k] = (old_i, (row[0], row[1], remaps[old_i], row[3]))
     if len(expect) != len(after):
         return ["%d records read back, %d survived the drop" % (len(after), len(expect))]
     problems = []
-    for i, (want, got) in enumerate(zip(expect, after)):
+    for i, ((old_i, want), got) in enumerate(zip(expect, after)):
         if want != got:
             problems.append("record %d is %s, was %s" % (i + 1, got, want))
     return problems[:4]
@@ -1294,7 +1362,7 @@ def run(args):
                           else None,
                           expected=st.get("expected") if st.get("renumbered") else None)
         if st.get("renumbered"):
-            problems = problems + verify_identity(target, path, st["dropped_at"])
+            problems = problems + verify_identity(target, path, st["dropped_at"], st.get("super_remaps"))
         if problems:
             bad += 1
             row["note"] = "; ".join(problems[:3])[:200]
@@ -1310,8 +1378,19 @@ def run(args):
             if st.get("renumbered"):
                 print("   renumbered: %d record field(s) moved, %d payload front(s) rewritten"
                       % (st.get("renumbered", 0), st.get("fronts_moved", 0)))
+            if st.get("super_remapped"):
+                print("   overrides remapped: %d record(s) now override %s"
+                      % (st["super_remapped"], next(iter(st["super_remaps"].values()))))
+        notes = []
         if st.get("pairs_shifted") and not problems:
-            row["note"] = "pairs shifted %d (exact %d)" % (st["pairs_shifted"], st["pairs_moved_exactly"])
+            notes.append("pairs shifted %d (exact %d)" % (st["pairs_shifted"], st["pairs_moved_exactly"]))
+        if st.get("super_remapped"):
+            # A row that carries a remap has to say so: the read-back holds those records to a *different* super
+            # than the shipped table names, and a note that reads "identical" without it reads as no edit there.
+            notes.append("%d super(s) remapped -> %s" % (st["super_remapped"],
+                                                         next(iter(st["super_remaps"].values()))))
+        if notes:
+            row["note"] = "; ".join(notes)
         print("%-18s functions %5d emitted %5d carried %4d resized %4d texts %4d file %8d -> %8d %s%s"
               % (os.path.basename(path), st.get("functions", 0), st.get("emitted", 0), st.get("carried", 0),
                  st.get("resized", 0), st.get("texts", 0), st.get("bytes_shipped", 0), st.get("bytes_rebuilt", 0),

@@ -22746,3 +22746,48 @@ the next instrument, not a missing rule". This run walks it, and finds a second 
 
 Files: `tools/function-flags-rule.py`, `inventory/function_flags_rule.csv`, `docs/COMPILE.md`, `PLAN.md`, and the
 artifact index/hashes pair. No game data, no decompiled output.
+
+### Execution notes (2026-11-30, the flags word has no residue, and an override of a cut record is remapped)
+
+Two sentences had been standing in for two jobs in the compile stage, and both were in the same shape: a residue with
+a name attached. Neither needed a theory; each needed the reader to be read.
+
+- **`FunctionFlags`: 9,679 -> 9,683 of 9,683, no residue.** The four rows were two reading bugs. A `replication { }`
+  entry list read to the next comma carried a `// Client Side functions` comment into the name test, so the list's
+  first name (`ClientPawnDied`, `UpdateWeaponMenu`) was dropped and `ClientReceiveIntStat` lost its entry to an
+  `#ifdefXBox` directive that sits between two entries with no comma of its own. And `BotBase`'s ancestor chain ended
+  one class early because the import names the package `Gameplay` and the dump's file is `GamePlay.u` -- a
+  case-sensitive lookup that a name-concatenating path is guaranteed to miss on Linux. `tools/function-flags-rule.py`
+  strips both comment forms, blanks directives and dead arms through `tools/text-branches.py`'s own `guard_map`
+  (`XBox`/`DEBUG` defined, `PC`/`PS2` not), and matches an import's file name case-insensitively. `--check` holds both
+  readings on synthetic text, and each rule reverted prints its own `FAIL` (measured by running a two-rule revert
+  copy).
+- **A record other declarations override is remapped, not refused (U46).** `QuestionPage.DoYes` (export 455) is the
+  `super` of 1213 and 1215, and the cut answered `is referenced by ...` and wrote nothing. An override is not a
+  dangling reference: the record takes the dropped record's own `super` -- the link a two-level override has -- in the
+  record table and in the payload's front. `make package-superdrop` measures both spellings: `super 0` (2 remapped,
+  1,809 -> 1,808 exports, text 749 -> 730, `StargateMenus.u` 285,884 -> 285,811) and an import (`super -122 ->
+  I:Timer`, 1 remapped, 1,332 -> 1,200 characters, 285,884 -> 285,665), each 333 of 333 bodies written with 0
+  refused, and the read-back is held to the remapped value (`inventory/package_superdrop*.csv`).
+- **A field with two copies moves in two places, and one of them changes width.** A `super` lives in the export record
+  and in the front, and a compact index is variable-width: remapping 455 to 0 shortens the front, which moves the name
+  and the size dword twelve bytes past it. The payload loop was reading the dword at the shipped payload's `name_end`
+  and reported `the shipped size dword is 452984832, the rule says 10` -- a header read four bytes off, not a failed
+  rule. It now re-locates any payload whose front the edit rewrote (`fronts_touched`).
+- **A table edit that refuses after it has touched the table writes nothing.** The cut mutates `pkg.exports` before
+  some refusals can be decided, and the payload loop then walked the survivors with the pre-edit `kinds`/`names` maps,
+  reporting a dozen `no emitted body for .Foo (class)` lines instead of the refusal. The writer returns at the first
+  problem now.
+- **Docs corrected in place:** `docs/COMPILE.md` (the flags section's residue paragraph, the mid-removal section's
+  refusal paragraph replaced by the two measured rows, and the truncated sentence in *What still has to be true*),
+  `docs/UNKNOWNS.md` U46 (a middle removal is measured; a declaration that owns exports is what is still refused),
+  `docs/L1_READINESS.md` (two *What it does not prove* paragraphs still said the front was undecoded and the drop was
+  last-record-only), and `tools/build.sh`'s header (it still said only the table's last record can be dropped).
+- **Not in this PR:** a body for a declaration the corpus does not carry (`--add` takes `--body`, and `build.sh` has
+  no `--add`), the cascade that drops a function's own parameter exports so `SGPageBase.InitComponent` can be cut, and
+  the boot of a disc whose `System/` is the regenerated packages (the runtime stream's instrument).
+
+Files: `tools/function-flags-rule.py`, `tools/uscript-package.py`, `Makefile`, `inventory/function_flags_rule.csv`,
+`inventory/package_superdrop.csv`, `inventory/package_superdrop_import.csv`, `tools/build.sh`, `docs/COMPILE.md`,
+`docs/L1_READINESS.md`, `docs/UNKNOWNS.md`, `PLAN.md`, and the artifact index/hashes pair. No game data, no
+decompiled output.

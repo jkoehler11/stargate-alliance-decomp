@@ -7512,8 +7512,13 @@ takes that entry back when it is the table's **last** one and no record and no c
 payload front is not a name reference (its values are object references), which is the reading that made the first
 version of the rule refuse every drop. `--roundtrip-new` is the measurement: `SinglePlayerNewGame.DoNothingB` with a
 `--body` of `040b47` adds a 1,017th name and a 1,810th export and dropping it again returns the shipped
-`StargateMenus.u`, sha256 `773c6f97…`, byte for byte. A **middle** removal still renumbers the records after it: a drop
-is legal on either table's last entry only.
+`StargateMenus.u`, sha256 `773c6f97…`, byte for byte. A **middle** removal is measured too (2026-11-30, #1108): the
+records after the cut renumber in all three spellings (signed `class`/`super`, plain-int `outer`, payload-front
+values) and the read-back compares the two tables at name level with the record deleted. What is *still* refused is a
+declaration that owns exports (`SGPageBase.InitComponent`'s parameter exports 762 and 765) -- the cascade is the
+next shape -- while a declaration **other records override** is no longer refused: the overrides take the dropped
+record's own `super`, in the record and in the front, and `make package-superdrop` measures both spellings of that
+value (0 and an import, `inventory/package_superdrop*.csv`, `docs/COMPILE.md`).
 
 ## U48. 1,030 classes are named by no content, no script and no reachable default — measured, and narrowed to 174
 
