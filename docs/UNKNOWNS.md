@@ -7713,3 +7713,35 @@ The text path then compiled **1,978 of 1,986** blocks byte for byte, with **1 di
   first. The path now names the import's **Outer** -- a package or a class -- and the writer keys on the same owner.
   773 object tags in 407 located blocks carry such an Outer; 406 of those blocks had one candidate, which is why
   only this one differed.
+
+## U51. A roster's `Members` array is object references, and the pawn chain closes
+
+**Question.** `docs/systems/SQUADS.md` read `array<export editinline RosterEntry> Members` as "one count byte and
+then two bytes per member", recorded the two-byte values as **allocated serial numbers** (30,309, then 30,317 …
+30,320, 30,573 … 30,588), checked them against the package's 6,970 names ("all out of range") and left the
+question "what table do they index" open. Six sessions of that reading treated a count as a count and a
+reference as an identifier.
+
+**Answered 2026-12-01: the two bytes are one compact index.** `0x7665` is 30,309 read as a little-endian u16 and
+**7,589** through the index codec, and 7,589 is an export named `SquadMember0` whose class is `Roster_Anubis` and
+whose `Outer` is `SQUAD_Anubis`'s own `Class` export. The whole population agrees: **137 members over 65
+rosters, every index an export, every export owned by its roster's class, every row named `SquadMember<n>`** with
+`n` the member's position (`inventory/squad_members.csv`, `tools/squad-rosters.py`). The old values looked
+"consecutive, increasing by one" because the low byte of a two-byte compact index increments with the index —
+a property of the encoding, not of an identifier space. The `n`-th member's *class* (`Roster_<Pawn>`) carries
+`PawnClass`, so `roster -> member -> pawn class` resolves with **0 refusals** and names **53** pawn classes; the
+earlier "not object references, because a reference would carry the entry's own data" inverted the format: an
+export *reference* is an index, and the entry's data is the export's payload.
+
+**Two siblings went with it.** (1) The seven rosters recorded as "inventoried in `classes.csv` but with no
+`Class` export" are **`StargateVehicles`** classes — `inventory/classes.csv` already said so, and the reader was
+opening `StargateContent.u` only; with the declaring package taken from the census all **65 of 65** read and the
+seven name their vehicle pawns. (2) The spawner's `SuggestedSquadScript` names: **619 distinct** `TSS_*`/`AI_*`
+names over 61 maps, and a scan of all 18 packages' name tables finds **none** of them — the control,
+`SQUAD_Anubis`, is in `StargateContent.u`'s table — and none of the six `System/*.ini` files carries one either
+(`inventory/squad_script_names.csv`). So that name resolves to nothing in the build; the property that does join a
+spawner to a roster is its `Squad` object reference, which points at a placed `SQUAD_*` actor in the same map.
+
+**What is still open.** The map-side join (`IntelligentSpawner.Squad` -> placed `SQUAD_*` actor) and the order
+presets' own numeric defaults; the preset *classes* are now named (15 of 65 rosters set one: 13
+`ENGAGE_ORDER_ShootOnSight`, 1 `SHOOT_ORDER_Burst`, 1 `MOVE_ORDER_Charge` + `SHOOT_ORDER_Burst`).

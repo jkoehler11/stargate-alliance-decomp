@@ -54,7 +54,12 @@ they spawn. The doc now says that instead.
   fix names all 18 (`inventory/squad_scripts.csv` is 630 rows), and the three references that survived it were
   one locator rule -- the T3D now has none. The old hypothesis, that they point at imports the reader does not
   index, is wrong: both were reads that stopped one test short. See "the three values that fell through".
-* Class defaults, above.
+* ~~Class defaults, above.~~ **Settled** (2026-12-01): the chain `map -> spawner -> squad script -> roster ->
+  member -> pawn class` closes from the packages (`docs/systems/SQUADS.md`). All 65 `SQUAD_*` rosters read
+  (58 `StargateContent`, 7 `StargateVehicles`), their 137 members are object references to `SquadMember<n>`
+  exports owned by each roster's class, and every member class names its `PawnClass` — 53 pawn classes, 0
+  refusals (`inventory/squad_members.csv`). The spawner's `SuggestedSquadScript` name is the half that does not
+  resolve: none of the 18 packages names any of the 619.
 * The palette record's head dword, 2..10 on all 33,509 payloads. It is not the colour count (0 of 33,509), not
   the record count (they agree only where both are 2, 2,706 payloads), not the number of lights over one colour
   (225 of 1,200 sampled), not the masks' byte total and not the flag-0 count -- see the last section. Its *place*
