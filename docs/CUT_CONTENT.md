@@ -274,7 +274,13 @@ are instantiated in that map** — the exported class itself in 6,261 of them, a
 because a placed `StargateCar` is an `APC` slot and the base's script runs — leaving **664 named-only rows over
 110 distinct classes**. Each row carries the declaring package, so a `map-named` class says whose it is. Eighteen of those
 110 were `unreferenced` (`Pot_2_Smash`, `Barrel_Explode`, `SE_SimpleSmoke`, `SE_Explosion_Blue`, `APC`,
-`ZatGun_Weak`, three `FORMATION_*`) and one was `config-named`, so `map-named` holds **19**. Nine names in these
+`ZatGun_Weak`, three `FORMATION_*`) and one was `config-named`, so `map-named` holds **19** — and each names
+its package now: `GamePlay.{Corroded, Impact}`, `Sharpeffects.{Barrel_Explode, M07_PotSmash_Sm,
+SE_Explosion_Blue, SE_Monitor_Explode, SE_SimpleSmoke, WE_GrenadeExplosion_Default, WE_GrenadeExplosion_Water}`,
+`StargateContent.{FORMATION_SingleFileSpreadOut, GrenadeSand, ZatGun_Weak}`,
+`StargateGame.{FORMATION_4_Diamond, FORMATION_4_Line}`,
+`StargateVehicles.{APC, AlkeshCannonProjectile, AttachedDeathGliderTurretGunProjectile,
+DeathGliderGunProjectile}` and `Stargateeffects.Pot_2_Smash`. Nine names in these
 import tables are engine objects outside the eighteen packages (`Core.Package`, `Engine.Level`, `Engine.Model`,
 `Engine.Polys`, `Engine.StaticMeshInstance`, …); they are counted and named, with their package, rather than
 dropped. As with the tuning value, the label proves the level names
