@@ -711,6 +711,8 @@ ci:
 	@$(PYTHON) tools/emit-differ.py --check-doc docs/COMPILER_FRONTEND.md
 	@$(PYTHON) tools/l1-ready.py --check-doc docs/L1_READINESS.md
 	@$(PYTHON) tools/uscript-package.py --check-doc docs/COMPILE.md
+	@$(PYTHON) tools/uscript-locals.py --check
+	@$(PYTHON) tools/uscript-locals.py --check-doc docs/COMPILE.md
 	@$(PYTHON) tools/package-order.py --check
 	@$(PYTHON) tools/compile-manifest.py --check
 	@$(PYTHON) tools/compile-manifest.py --check-doc docs/COMPILE.md
@@ -2009,7 +2011,9 @@ property-record:
 CHILDREN ?= StargateMenus/SGPageBase.InitComponent AmbientCreatures/TransientAmbientCreature.PickDestination \
 	StargateMenus/SGPageBase.ButtonClick StargateMenus/InGameMenu.ButtonClick \
 	StargateMenus/OptionsEditBase.SaveSettings StargateMenus/VirtualKeyboardPanel.UpdateKeyboard \
-	StargateMenus/SGPageBase.ChangeHint
+	StargateMenus/SGPageBase.ChangeHint StargateMenus/CurrentProfilePanel.SetProfile \
+	StargateMenus/CoopPlayerPanel.AddPlayer StargateMenus/InGameScoreboard.MyOnPreDraw \
+	StargateMenus/InGameInfoPanel.Update StargateMenus/CoopPlayerPanel.Timer
 package-children: uscript-tree
 	@test -n "$(SG1_DUMP)" || { echo "set SG1_DUMP to the dump root (…/Stargate_SG-1_-_The_Alliance-2005-12-15), not its System directory"; exit 2; }
 	@test -d "$(EMIT)" || $(PYTHON) tools/uscript-emit.py --tree "$(WORK)/scripts-dedup" --dump "$(SYSTEM_DIR)" -o "$(EMIT)" --residue-out "$(EMIT)/res"
@@ -2042,6 +2046,15 @@ uscript-operand: uscript-tree
 # the two table edits against each other in both orders: drop then add must give back the shipped file, and add then
 # drop must give back the dropped one, each a whole-file comparison (`inventory/package_add.csv`).
 ADD ?= StargateMenus/SinglePlayerNewGame.DoNo
+# A declaration's `local` records: the chain position, the kind, the word and the `ArrayDim` a local's record
+# carries, joined to the declaration the class text spells (docs/COMPILE.md). The word table it adds is what lets
+# `--add` write a local whose type no parameter census carries.
+local-records: uscript-tree
+	@test -n "$(SG1_DUMP)" || { echo "set SG1_DUMP to the dump root (…/Stargate_SG-1_-_The_Alliance-2005-12-15)"; exit 2; }
+	@$(PYTHON) tools/uscript-locals.py --system "$(SYSTEM_DIR)" --tree "$(WORK)/scripts-dedup" \
+		-o inventory/local_records.csv --words inventory/local_words.csv --write-doc docs/COMPILE.md
+	@echo "wrote inventory/local_records.csv, inventory/local_words.csv and the block in docs/COMPILE.md"
+
 package-add: uscript-tree
 	@test -n "$(SG1_DUMP)" || { echo "set SG1_DUMP to the dump root (…/Stargate_SG-1_-_The_Alliance-2005-12-15), not its System directory"; exit 2; }
 	@test -d "$(EMIT)" || $(PYTHON) tools/uscript-emit.py --tree "$(WORK)/scripts-dedup" --dump "$(SYSTEM_DIR)" -o "$(EMIT)" --residue-out "$(EMIT)/res"

@@ -767,8 +767,9 @@ not restore it. The record was the missing measurement, not the missing code: `t
 over **1,119** classes to the declaration each class's own text spells. The join reads them in **chain**
 order -- `Children` head, then each record's `Next`, then the parameters in declaration order and `ReturnValue` last
 -- not table order, which is why it could not be done before the front was read. It pairs **11,550** children with a
-declared name; the rest are the `local` records a body declares, which the writer does not write yet (the row's
-`declared` column is empty for them and the doc does not count them as joined).
+declared name; the rest are the `local` records a body declares, which this census keys separately because its
+subject is the argument records (the row's `declared` column is empty for them; the local census is
+`inventory/local_records.csv`).
 
 | kind | records |
 |---|---:|
@@ -835,10 +836,81 @@ levels up, and one whose return is a struct. The one that does not is named:
   recorded offset is the next instrument; `SGPageBase.ChangeHint` is the shape that measured the cross-package
   half (the section below).
 
-**What it does not prove.** A body that declares a `local` still refuses by name: the record shape is measured (the
-census counts 22,086 children including them) but the writer does not place them in the chain yet. Nothing here
-boots: the disc experiment on `docs/L1_READINESS.md` is the runtime half, and a package whose export table has gained
-a record with children has not been run.
+**What it does not prove.** A body that declares a `local` was still refused when this section was measured; the
+section below writes them. Nothing here boots: the disc experiment on `docs/L1_READINESS.md` is the runtime half, and
+a package whose export table has gained a record with children has not been run.
+
+
+## A declaration's `local`s are records too, and the writer places them (measured 2026-12-01)
+
+`--add` built a declaration's parameters and its return value and **refused** a body that opens with a `local` --
+"records too, and not written yet". That was the writer's last refusal on the declaration side, and it is the reason
+a compile loop could not put back a declaration like `CurrentProfilePanel.SetProfile` (three locals) or
+`CoopPlayerPanel.AddPlayer` (one). The records were never missing from the package: `tools/uscript-locals.py`
+(`make local-records`) joins every `Function`'s shipped `Children` chain to the declaration its class text spells and
+writes `inventory/local_records.csv` -- one row per `local` record, with the type, the kind, the chain position, the
+shipped word and the verdict of each rule. It is the same join shape as `inventory/property_record.csv`, run on the
+family that census left to the writer.
+
+<!-- generated:uscript-locals -->
+**6,428 `local` records over 2,940 functions, and the four rules that write them hold on all of them** (`inventory/local_records.csv`; `tools/uscript-locals.py`): the `Children` chain is the parameters, then `ReturnValue`, then the locals in declaration order (**2,938 of 2,940** functions chain exactly that way), the kind is the declared type's property class (**6,428 of 6,428**), the word is the type's own (**6,428 of 6,428**; the words themselves: 0x0 5,925, 0x400000 453, 0x4000008 50) and `ArrayDim` is the declared `[n]` (**6,428 of 6,428**).
+
+The word is scored against two measurements, so that a table cannot agree with itself: **183** of the **361** `(kind, type)` keys appear in the parameter census (`type_word`) and take its word there, and the other **178** appear only as locals -- a GUI class nothing takes as a parameter, a struct only a body names -- so they are measured here and written to `inventory/local_words.csv`, each from rows that agree (**0 keys with two words**). A local's `PropertyFlags` is therefore **not** zero, as an earlier reading had it: a `string`, an `array<...>`, a struct holding one, or a GUI object carries `0x400000` / `0x4000008`, and an `int`, `float`, `bool` or plain object carries 0. `--add` writes the word the way it writes a parameter's, with no Parm bit set.
+<!-- /generated -->
+
+**Four rules, and the census scores each one against the shipped package.**
+
+* **Position.** The chain is the parameters in declaration order, then `ReturnValue`, then the locals in declaration
+  order -- which is not table order, so it is read by following each record's `Next` from the function's `Children`
+  head. Every function whose declaration has a local is checked as a whole chain, not row by row.
+* **Kind.** The declared type's property class, by the rule `--add` already applied to a parameter -- and the census
+  found three ways that rule was wrong, none of which a parameter-only census could show, because a local is where a
+  type is used that no signature spells: **an enum name is a `ByteProperty`** (`ESurfaceTypes`, `eKillZType` -- an
+  export or import whose class is `Enum`; the old rule typed every one as an `ObjectProperty`); **a dotted name is
+  that package's type** (`GameInfo.KeyValuePair`, `MaplistRecord.MapItem`); and **only a type record answers** --
+  `Engine` declares a `FloatProperty` named `Volume` and an `ArrayProperty` named `TeamInfo` beside the classes of
+  those names, so matching any export of the name typed a `Volume` local by whichever record came first.
+* **Word.** A local's `PropertyFlags` is the **type's** word and nothing else: no `Parm`, no `out`. So the earlier
+  reading, "locals are the children with `PropertyFlags` 0", is wrong wherever the type is a `string`, an
+  `array<...>`, a struct holding one (`0x400000`) or a GUI class (`0x4000008`) -- and the rule is now scored two
+  ways, because a table that lists the words it is checking says nothing: every key the **parameter** census already
+  carries must agree with the local rows, and a key that appears only as a local (a GUI class nothing takes as a
+  parameter) is measured here and written to `inventory/local_words.csv`, only where its rows are constant.
+* **Dim.** `ArrayDim` is the `[n]` a declared name carries, and the bracket can be an **expression**:
+  `float filter[MaxFilterEntries]` is `4` in the shipped record, resolved from the class's own
+  `const MaxFilterEntries = 4;`. `--add` therefore resolves a dimension through `resolve_dim` and refuses one that is
+  neither a number nor a const the class declares -- a parameter's `ArrayDim` is now written from the declaration too,
+  where it used to be 1 on every record.
+
+**An `#ifdefPS2` arm is text, not code, and the census is what showed it.** `Weapon.RenderOverlays` opens with a
+`local vector NewScale3D;` inside `#ifdefPS2`; this build compiled the XBox arms, so that local is not a record, and
+seven locals over the corpus sit in arms the build did not compile. `signature_of` now reads the declaration through
+`active_arms`, which **blanks** an inactive arm rather than deleting it -- every character keeps its position, so the
+pair a `Function` payload carries still names the right one -- and the writer inherits the rule with the signature.
+
+`--add` writes all four fields, so a local is placed in the chain, typed, worded and dimensioned like any other
+record. `make package-children` runs ten sampled declarations through a drop and an add and compares whole files both
+ways (`inventory/package_children.csv`); the three added here are the first to carry locals:
+
+| declaration | children | drop -> add |
+|---|---|---:|
+| `CurrentProfilePanel.SetProfile` | 3 locals | **285,884 -> 285,049 -> 285,884**, identical both ways |
+| `CoopPlayerPanel.AddPlayer` | 1 local | **285,884 -> 285,275 -> 285,884**, identical both ways |
+| `InGameScoreboard.MyOnPreDraw` | 4 locals | **285,884 -> 284,242 -> 285,884**, identical both ways |
+| `InGameInfoPanel.Update` | 4 locals | **differs** |
+| `CoopPlayerPanel.Timer` | 7 locals | **differs** |
+
+**Seven of ten close byte for byte**, and what the two that do not have in common is not the locals' records -- every
+local row in this census matches its shipped record on all four rules -- but the position and the pair of the
+`Function` itself: both are declarations whose shipped `Children` chain is **not** in the order the text declares
+(`InGameInfoPanel.Update`'s are at table positions 411, 108, 1018, 366), and the add restores their records at those
+positions while the payload's `Line`/`TextPos` pair is recomputed from the text. Naming the difference is the next
+instrument: it is a pair or an insertion-point question (the same shape as `InGameMenu.ButtonClick`), not a local
+record's.
+
+**What it does not prove.** Nothing here boots. A package whose export table has gained a record with locals has not
+been run, and the three rows above prove the bytes, not the loader -- that experiment is
+`docs/L1_READINESS.md`'s disc, which the runtime stream owns.
 
 
 ## The `Super` a declaration writes is a rule the corpus scores, and the walk crosses packages (measured 2026-12-01)
