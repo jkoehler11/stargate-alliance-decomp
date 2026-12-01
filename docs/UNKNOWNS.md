@@ -240,7 +240,7 @@ channel count, then exactly `channel_count` 32-byte records. All eight files, **
 frame, no empty frame**, and every record's first word is `2`. The earlier "10-byte prelude -- 532, 0, 0x21500, 0" was
 this header read two bytes late (`0x14` is a single leading byte equal to 20, the frame count in all eight), and the
 "bind pose block, one record per channel" is **frame 0 of 20**. What is left is a second section: where the twentieth
-frame ends, six of the eight files continue into a body that repeats the channel table (`04 02 00 00 00 13` then
+frame ends, five of the eight files continue into a body that repeats the channel table (`04 02 00 00 00 13` then
 `0b "BN-Blink_L"` at `Controllers/sg1_crew_carter.lad` 12,613), leaving 6 bytes to 1.8 MB of the body unread by this
 walk; the two 1.3 MB and 1.8 MB `Controllers/` packs are 96-99% second section. `-1.0f` recurs in 84% of one file's
 records, so it is the pose weight, not a terminator, and the twelve bytes before it take 125-145 distinct values per
@@ -7586,12 +7586,14 @@ text, the pair and the payload's header dword all moved. The cut's own offset is
 byte; `InGameMenu.ButtonClick` is the same shape with an 84-character banner and closes too. `CoopPlayerPanel.Timer`
 is not a text or pair question at all: its text, pair and local records are the shipped bytes, and three
 member-chain `Next` values rotate -- `Timer` 1356 -> 1367, `AddPlayer` 1359 -> 1356, `MyOnDrawItem` 1367 -> 1359
-(shipped -> added). The drop's relink key for that row is `(StatusLB, AddPlayer, Function, 2)`, the package has no
-export named `StatusLB`, and the one record this scan finds whose `Next` is 1359 is the class-level `AddPlayer`
-(export 1367, outer `CoopPlayerPanel`) -- so the add's lookup misses and derives the link from the text's successor.
-Eleven of the twelve sampled declarations now close byte for byte (`inventory/package_children.csv`,
-`docs/COMPILE.md`); what stays open is the link the drop records across the state/class boundary, not U46's own
-question, which is still about the 19 spans.
+(shipped -> added). The drop's relink key for that row was `(StatusLB, AddPlayer, Function, 2)` and the package has no
+export named `StatusLB` -- which was the clue, not a state/class boundary problem: the drop resolved the relinked
+member's **owner** as `pkg.exports[target["outer"] - 1]`, a list index into `pkg.exports` *after* the cascade had been
+filtered out of it, and five of the eight records that cascade removes (the `event`'s seven locals) sit **below** the
+class at export 394, so the index read export 399 instead. Names are now captured before the filter (`owner_map`),
+and **twelve of twelve** sampled declarations close byte for byte (`inventory/package_children.csv`,
+`docs/COMPILE.md`) -- this row was never a state/class link, so nothing about it stays open. U46's own question is
+still the 19 spans.
 
 ## U48. 1,030 classes are named by no content, no script and no reachable default — measured, and narrowed to 174
 

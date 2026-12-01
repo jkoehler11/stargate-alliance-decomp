@@ -18,7 +18,7 @@ game in xemu. The compiler is this project's own front end now (`tools/uscript-e
 | defaults: the bytes the class carries | 1,197 a block the renderer writes + 869 with nothing to set + 246 measured empty (no defaults buffer in the payload) + 7 whose payload carries no block at any offset; **0 contradicted** | same |
 | a compiler for these 130/4 packages | **the front end here**: `tools/uscript-emit.py` compiles 11,687 of 11,687 walked bodies to the shipped bytes | `docs/COMPILER_FRONTEND.md`, `inventory/uscript_emit.csv` |
 | a package writer that places generated bodies | **built**: every payload from the emitter, size dword recomputed, tables re-laid, and every class's `ScriptText` written from the tree — 18 of 18 packages are the shipped file | `docs/COMPILE.md`, `inventory/package_emit.csv` |
-| a UE2 `ucc` (for a *new* construct) | **a stock one runs and cannot read the build**: UE2 Runtime 2226 under Wine emits 126/0 and stops in `SerializeExpr` | `docs/COMPILER.md` |
+| a UE2 `ucc` (for a *new* construct) | **not needed and not usable**: a stock UE2 Runtime 2226 under Wine emits 126/0 and stops in `SerializeExpr`, so a *new* construct is the front end's job (`tools/uscript-emit.py`, refusal named in `inventory/uscript_emit.csv`) | `docs/COMPILER.md`, `docs/COMPILER_FRONTEND.md` |
 | package integrity check (`Packages.md5`) | **reproduced** (168 of 168 records, `tools/package-check-quick.py`; the file itself byte-identical from its records), and the loader never opens it on a play path | `docs/PACKAGE_CHECK.md` |
 | a boot harness | **works**: the title boots in xemu and executes game code | `docs/XEMU.md` |
 | mission-load automation | **measured**: `tools/xemu/drive.py` + `vpad.py` press the pad and load the list's maps — 71 of 73 entries load | `inventory/map_loads.csv`, PLAN 7.2 |
@@ -83,4 +83,6 @@ time is not.
   class end to end — the **bodies** compile (`inventory/uscript_emit.csv`), the defaults a class carries are
   accounted for on 2,319 of 2,319, and their binary streams compile on 1,981 of 1,981 located blocks.
 * That a hybrid build would *behave* identically: bytecode equality is unmeasured and needs the 3.7 comparator.
-* Any date. The only defensible statement is the shape: Goal A is bounded by the boot-and-compare loop — its compiler, its package writer and its defaults are measured, and what it lacks is a disc (`docs/COMPILE.md`) — Goal B is bounded by a change of method.
+* Any date. The only defensible statement is the shape: Goal A is bounded by a construct the front end has not been
+  asked to compile and a boot of a disc this pipeline writes -- not by an acquisition, since the compiler in the loop
+  is this project's own (`tools/uscript-emit.py`, `docs/COMPILE.md`) -- and Goal B is bounded by a change of method.
