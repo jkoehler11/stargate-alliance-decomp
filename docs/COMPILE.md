@@ -300,12 +300,14 @@ shape and only the position moves. `DoYes`, declared before the cut, is unmoved 
 **What this does not prove, and what it costs.** The **added** direction is measured in the next section: the
 front is decoded (all five values before the name, `inventory/export_front.csv`), and a declaration inserted in
 front of an anchor restores the shipped file byte for byte. What is still open there is a body the corpus does
-not carry -- the emitter only compiles declarations it can score -- and the name table's flags word. The drop is also only
-allowed on the table's **last** record: indices are positions, and removing one from the middle renumbers every
-record after it — a different job, named here rather than attempted. And the name table keeps `DoNo`'s entry (a
-compiler would drop a name nothing references): an unused name is legal in a UE2 package, and removing it would
-renumber every name index after it, which is the same renumbering problem from the other table -- unless it is the
-table's **last** entry and nothing names it, which is the one case a drop takes back (the section after the next).
+not carry -- the emitter only compiles declarations it can score -- and the name table's flags word. The drop is
+**not** limited to the table's last record: a middle removal renumbers every record after the cut, and it is
+measured (`make package-midremove`): a `Function` dropped from anywhere in a table moves every later record and every
+reference to it and all 1,808 survivors name the same object their record named before. And the name table keeps
+`DoNo`'s entry (a compiler would drop a name nothing references): an unused name is legal in a UE2 package, and
+removing it would renumber every name index after it, which is the same renumbering problem from the other table --
+unless it is the table's **last** entry and nothing names it, which is the one case a drop takes back (the section
+after the next).
 
 ## A declaration is added by writing the record, and the two table edits are inverses (measured 2026-11-30)
 
@@ -431,8 +433,76 @@ the number).
 **What this does not prove.** The declaration is one the corpus does not carry *in this class*, and its body is an
 input rather than the emitter's output: compiling a new construct from source is still the front end's work and this
 changes nothing about it. Nothing here boots -- the disc that reads a package with an added record is the runtime
-stream's instrument -- and a **middle** removal is still refused, because a name entry or an export removed from the
-middle of its table renumbers every record after it.
+stream's instrument -- and a **middle** removal of an **export** is measured rather than refused (`--drop` renumbers
+every later record, `make package-midremove`); what a middle removal still cannot do is take a **name** entry, because
+a name is an index in every payload that carries one, so the drop only takes the table's last entry when nothing
+names it.
+
+## The `FunctionFlags` word is a rule, not a residue (measured 2026-11-30)
+
+`--add` wrote a `Function` record's `FunctionFlags` dword as `0x20000 | bits | Defined` and took `--flags` for a
+declaration "whose rule the corpus has not settled": that rule was exact on 7,175 of 7,554 class-scope declarations
+and 1,193 of 1,545 overrides, and the residue was named as the `event` bit and `Defined`. Read as four inputs the
+word is exact on **9,659 of 9,683** declarations the class text spells (`inventory/function_flags_rule.csv`,
+`make function-flags-rule`):
+
+| input | rule |
+|---|---|
+| access | `private` 0x40000, `protected` 0x80000, otherwise Public 0x20000 |
+| modifier bits | `final` 1, `iterator` 4, `latent` 8, `singular` 0x20, `simulated` 0x100, `exec` 0x200, `native` 0x400, `event` 0x800, `static` 0x2000, `noexport` 0x4000, `const` 0x8000 |
+| `Defined` | 0x2 when the declaration has a body, and not when it is a stub (`;`) |
+| `Net` / `NetReliable` | 0x40 / 0x80 from the `replication { }` entry that names the function, read from the class or the nearest ancestor **in this package** |
+
+**The word does not inherit itself, and that was the old rule's error in both directions.** An override that spells
+`function` over an `event` base carries no `Event` bit (`LevelInfo.Destroyed`), and one that spells `simulated` does
+carry `Simulated` (`Controller.DisplayDebug`). What an override inherits is the *replication entry*: `ServerFire` is
+declared across a dozen Stargate classes with no modifier at all and ships 0x200C2 because `Weapon`'s block names it.
+The block has to be read with a balanced-paren scan, not a regex: a condition may nest parentheses
+(`if ( bNetOwner && (ViewTarget != Pawn) )`), and a condition read to its first `)` drops every entry behind it —
+that one reading took the residue from 69 rows to 24.
+
+<!-- generated:function-flags-rule -->
+
+**The `FunctionFlags` word is a rule: 9659 of 9683 declarations the class text spells reproduce the shipped dword exactly, 24 differ** (`inventory/function_flags_rule.csv`).
+
+| how the word was reached | declarations |
+|---|---:|
+| `class` | 8440 |
+| `stub` | 1064 |
+| `class-entry` -- an ancestor's replication entry | 172 |
+| `ancestor:Controller` -- an ancestor's replication entry | 2 |
+| `ancestor:Vehicle` -- an ancestor's replication entry | 2 |
+| `ancestor:Inventory` -- an ancestor's replication entry | 1 |
+| `ancestor:StargateVehiclePassenger` -- an ancestor's replication entry | 1 |
+| `ancestor:UnrealPlayer` -- an ancestor's replication entry | 1 |
+
+| the 24 that differ | shipped | derived |
+|---|---:|---:|
+| `PlayerController.ClientReceiveIntStat` | `0x000201C3` | `0x00020103` |
+| `Weapon.Charge` | `0x00020002` | `0x000200C2` |
+| `ScriptedTriggerController.ClientGameEnded` | `0x000200C2` | `0x00020002` |
+| `C4Weapon.ServerFire` | `0x000200C2` | `0x00020002` |
+| `GRENADE.ServerFire` | `0x000200C2` | `0x00020002` |
+| `InteractionHands.ServerNextWeaponFunction` | `0x000200C2` | `0x00020002` |
+| `InteractionHands.ServerPrevWeaponFunction` | `0x000200C2` | `0x00020002` |
+| `ReetouDevice.ServerFire` | `0x000200C2` | `0x00020002` |
+| `STINGER.ServerFire` | `0x000200C2` | `0x00020002` |
+| `WeapRepDefault.ServerAltFire` | `0x000200C2` | `0x00020002` |
+| `WeapRepDefault.ServerFire` | `0x000200C2` | `0x00020002` |
+| `BotBase.SetNewTeam` | `0x00020042` | `0x00020002` |
+
+<!-- /generated -->
+
+**What the 24 that differ are.** Every one is the same shape: the replication entry sits in a base class **in another
+package** (`StargateContent.C4Weapon.ServerFire` inherits it from `Engine.Weapon`), and a base outside the package is
+reached through an import whose text lives in that package's own file. The rule stops at the package boundary and
+names them rather than guessing; walking the import is the next instrument, not a missing rule.
+
+**What this changes.** `--flags` is still an input for a caller with a reason of its own, but no declaration needs
+it: `make package-newdecl` writes `DoNothingB`'s record with the rule alone and the round trip still returns the
+shipped `StargateMenus.u` byte for byte (its word is 0x20002 either way, and the artifact's `flags` column now reads
+`modifiers`). Nothing here boots, and the word is the compiler's *class* of decision, so a construct whose
+declaration spells a modifier this table does not name is a refusal rather than a default.
 
 ## The binary half: a class's defaults stream is a payload this writer writes
 
