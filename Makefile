@@ -3194,6 +3194,14 @@ anim-natives:
 	@echo "wrote inventory/animation_natives.csv"
 	@echo "  --check validates it without the dump (tool-check-contract)"
 
+# The animation completion pair's dispatch slots and their readers: AnimEnd is class-table slot 58 and
+# LIPSincAnimEnd slot 59, and both reach script through the receiver's ProcessEvent (docs/systems/ANIMATION.md).
+.PHONY: anim-events
+anim-events:
+	@$(PYTHON) tools/animation-events.py --xbe "$(GAME_DIR)/default.xbe" -o inventory
+	@echo "wrote inventory/animation_event_sites.csv"
+	@echo "  --check validates it without the dump (tool-check-contract)"
+
 
 
 class-prefix:
