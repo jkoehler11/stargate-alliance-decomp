@@ -2576,6 +2576,83 @@ The next instrument is that loop: `endload` `0x66470`, the loop head `0x66560`, 
 fires and `0x73712` does not, the block is one object's preload and the stop's registers name the object being
 preloaded; if the loop head is silent, `EndLoad`'s walk never started and `0x664b9`'s count is the thing to read.
 
+## What the preload pass walks, block by block (2026-11-30)
+
+The far side's answer raised the next question in the body it points at: `0x66470` is 496 bytes, and the loader
+never gets its value back. `tools/loadgame-endload.py` (`make loadgame-endload`) reads that body as basic blocks
+-- **156 instructions in 32 blocks** -- with a verified arm at every site the measurement below leans on, and the
+committed census is `inventory/loadgame_endload_blocks.csv`. Its literals name it: `GObjBeginLoadCount>0`
+(asserted at `0x664a6`), `Obj->GetLinker()` (`0x66581`) and the pass's own `Loading objects...` (`0x66544`), all
+out of `\\alienbrainWork\\Stargate-sg1\\Game\\GameXBOX\\Core\\Src\\UnObj.cpp` -- `UObject::EndLoad`.
+
+- **Only the last load of a batch does the work.** The body asserts the counter, decrements `0x6c20f8` at
+  `0x664b3` and jumps straight to its epilogue (`jne 0x6664f`) while the count is still non-zero. Every load but
+  the last returns immediately, so the checkpoint's own load is the one that reaches the pass -- and if a stop is
+  ever taken at `0x664b9` with the branch taken, an earlier load in the same batch is still outstanding and the
+  checkpoint is not what is being walked.
+- **The pending objects are copied out and ordered before they are touched.** It builds a stack list from
+  `0x6c2194` (data) / `0x6c2198` (count), zeroes the global's count and max (`0x66520`, `0x66526`), calls
+  `FUN_00074a20` to order the copy, and logs `Loading objects...` before the walk. The log is the pass's own
+  announcement: it fires before the first object is preloaded, so its absence in a run means the pass was never
+  entered, not that the walk was silent.
+- **The walk preloads what still needs its data.** Per object it tests flag bit `0x200` at `+0x1c`
+  (`test ah,0x2`); a set bit means the object still needs loading, so it takes the object's linker at `+0x10`
+  (asserted non-null -- `Obj->GetLinker()`), reads the linker's vtable out of the field at
+  `+0xb8`, and calls that vtable's slot `+0x10` with the object as its only argument (`0x6659e`). That is the
+  preload; it is the one call in the body that can read a package off the disc, and so the one place a load of
+  this size can block without a log.
+- **Two more virtuals follow it, gated on the linker.** When the linker's `+0xf4` word is non-zero the body calls
+  the *object's* own vtable slot `0x3c` with `(0)` and slot `0x6c` with `(0,1)`; a zero word skips both. Which
+  two virtuals those slots are is not named by anything in this body -- it is a residue, not a guess
+  (`Not measured`).
+- **A second pass runs after the walk, and then the tail clears package slots.** Once the pending list is empty
+  the body calls `FUN_00062f40` once per object of the copied array -- an unconditional post-load sweep, not
+  gated on the flag test. The tail then walks the loaded-package array (`0x6c2188` data / `0x6c218c` count),
+  each package's own entry array at `+0x7c` with count `+0x80`, and zeroes an entry's `+0x10` pointer when the
+  object it names does not carry flag `0x4000000`, before the local list's destructor-shaped tail (`Core_UnTemplate` `0x1c750`, entered with `ecx` = the list).
+
+<!-- generated:loadgame-endload -->
+**`UObject::EndLoad` is 156 instructions in 32 basic blocks, 11 calls and 5 literals: 18 named arms, one batch counter, one pending list and the preload walk.**
+
+| arm | site | what the instruction is |
+|---|---:|---|
+| `load-counter` | `0x06648b` | reads the batch counter `GObjBeginLoadCount` before the assert |
+| `count-assert` | `0x0664a6` | asserts `GObjBeginLoadCount>0` (line 0x1066 of `UnObj.cpp`) |
+| `count-dec` | `0x0664b3` | decrements the batch counter |
+| `count-test` | `0x0664b9` | `jne` to the epilogue: every load but the batch's last returns here |
+| `pending-count` | `0x0664cd` | reads the pending list's count; zero skips the whole pass |
+| `list-copy` | `0x06650e` | takes the pending list's data pointer for the copy into the local array |
+| `list-drain` | `0x066520` | zeroes the global list's count (and `0x6c219c`, its max) after the copy |
+| `list-sort` | `0x066539` | orders the copied list before any object is touched |
+| `loading-log` | `0x066544` | logs `Loading objects...`, the pass's own announcement |
+| `walk-head` | `0x066560` | the walk's head: the index against the copied list's count |
+| `need-load-test` | `0x06656d` | tests flag bit `0x200` at `+0x1c` -- the object still needs its data |
+| `linker-assert` | `0x066581` | asserts `Obj->GetLinker()` (line 0x1093) before the preload |
+| `preload-virtual` | `0x06659e` | calls the linker's vtable slot `+0x10` with the object -- the preload |
+| `postload-gate` | `0x0665a4` | tests the linker's `+0xf4` word, which gates the two calls after the preload |
+| `postload-first` | `0x0665b1` | the object's own vtable slot `0x3c`, called with `(0)` |
+| `postload-second` | `0x0665bb` | the object's own vtable slot `0x6c`, called with `(0,1)` |
+| `post-pass` | `0x0665e1` | the second pass: one call per copied object, unconditional on the flag test |
+| `epilogue` | `0x06664f` | the epilogue the count test and the fall-through both reach |
+
+The globals it touches, in the order it first touches them:
+
+| global | what the code does with it |
+|---|---|
+| `0x6c20f8` GObjBeginLoadCount | asserted >0, decremented, and tested for zero -- the batch counter |
+| `0x6c2194` pending objects, data | the array pointer copied into the local list |
+| `0x6c2198` pending objects, count | zero skips the pass; drained before the list is copied |
+| `0x6c219c` pending objects, max | cleared with the count when the list is emptied |
+| `0x5bf508` the log handle | the first argument of the `Loading objects...` log |
+<!-- /generated:loadgame-endload -->
+
+The next instrument is therefore the walk itself, and it needed **seven** arms rather than the four the previous
+section proposed: `endload-zero` `0x664bf` (the body only the last EndLoad of a batch reaches), `loop` `0x66560`
+(the head, so it fires only if the list is non-empty), `preload-call` `0x6659e` and `preload-post` `0x665a1`
+(the virtual and the instruction after it -- a stop at the first with no stop at the second names the virtual that
+never returned), `postload` `0x665e1` (the second pass), `post-endload` `0x73712` (the wrapper resumes) and
+`open` carried in as the reach control. The set is `tools/xemu/arms/load-preload.tsv`.
+
 ## The arm sets are checked against the image before a boot spends them (2026-11-30)
 
 Every set in this section is a committed file under `tools/xemu/arms/`, and each row's pattern is the
@@ -2590,13 +2667,14 @@ and rebuilds the CSV where the image is present, so a pattern that stops being u
 future silent arm.
 
 <!-- generated:checkpoint-armsets -->
-**15 arm(s) in 3 committed set(s); every pattern occurs once in the image, at the site its row names.**
+**22 arm(s) in 4 committed set(s); every pattern occurs once in the image, at the site its row names.**
 
 | set | arms | all at their site | all one copy |
 |---|---:|---|---|
 | `load-acceptance` | 7 | yes | yes |
 | `load-far-side` | 4 | yes | yes |
 | `load-interior` | 4 | yes | yes |
+| `load-preload` | 7 | yes | yes |
 
 | set | label | site | bytes | copies | at site |
 |---|---|---:|---|---:|---|
@@ -2615,6 +2693,13 @@ future silent arm.
 | `load-interior` | `resolver` | `0x72b70` | `558bec6aff68366d3f0064a100000000` | 1 | yes |
 | `load-interior` | `allocator` | `0x6c8a0` | `83ec0c568b74242885f657751768c1150000` | 1 | yes |
 | `load-interior` | `postcall` | `0x736dd` | `e81e3c00008bf083c40485f67513` | 1 | yes |
+| `load-preload` | `open` | `0x134eb1` | `68108f500050e81426f2ff` | 1 | yes |
+| `load-preload` | `endload-zero` | `0x664bf` | `33c9895dfc895de0894de4895de8` | 1 | yes |
+| `load-preload` | `loop` | `0x66560` | `3bf97d608b45e08b34b8` | 1 | yes |
+| `load-preload` | `preload-call` | `0x6659e` | `ff52108b46103998f4000000` | 1 | yes |
+| `load-preload` | `preload-post` | `0x665a1` | `8b46103998f40000007412` | 1 | yes |
+| `load-preload` | `postload` | `0x665e1` | `e85ac9ffff8b4de4a198216c00` | 1 | yes |
+| `load-preload` | `post-endload` | `0x73712` | `8bc68b4df464890d000000005f5e5b8be55dc3e8462dffff` | 1 | yes |
 <!-- /generated:checkpoint-armsets -->
 
 ## Not measured
