@@ -1,0 +1,8 @@
+function,native_token,binder_va,body_va,body_size,gnatives_calls,calls
+Actor.PlayAnim,259,0x5016d4,0x0020cc10,230,4,[0x006314f0]; vtable+0x1b0
+Actor.LoopAnim,260,0x501700,0x0020cd00,230,4,[0x006314f0]; vtable+0x1b0
+Actor.TweenAnim,294,0x50172c,0x0020cdf0,187,3,[0x006314f0]; vtable+0x1b0
+Actor.SetAnimFrame,0,0x501858,0x0020d040,202,3,[0x006314f0]; vtable+0xa0; vtable+0x148
+Actor.AnimBlendToAlpha,0,0x501b80,0x0020dcd0,279,3,[0x006314f0]; 0x0022d930 Engine_UnSkeletalMesh; 0x00220900; vtable+0xa0; 0x00225580
+Actor.PlayAnim (method),,vtable+0x1b0,0x002111b0,90,0,0x000574d0; vtable+0xa0
+Actor.PlayLIPSincAnim,0,0x5018f8,0x00211210,410,4,[0x006314f0]; 0x0022d930 Engine_UnSkeletalMesh; 0x00220900; vtable+0xa0; 0x00228730 LIPSincPlayAnim; 0x000574d0

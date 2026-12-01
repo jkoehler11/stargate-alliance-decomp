@@ -21010,6 +21010,17 @@ reconstruction — reproduce the 2005 behavior, not the port's fix.
       witnesses and the manual playtest matrix are what exists; do not claim a test-map driver.
 - [x] 8.3x **animation write-up**: `docs/systems/ANIMATION.md` reads the `Pawn`/`Actor` path: the image has the
       16-channel model, four of the five reported behaviours are present, and the seat-exit reset is the script gap.
+      **The natives' bodies are read too** (2026-12-01, `tools/animation-natives.py`, `make anim-natives`,
+      `inventory/animation_natives.csv`): `PlayAnim` (259), `LoopAnim` (260) and `TweenAnim` (294) are three
+      argument parsers over **one** method -- class-table slot 108, whose single target over the 165 tables that
+      hold it is `0x002111b0` (90 bytes) -- and the method is the stock `AActor::PlayAnim` shape with no channel
+      check, so the page's channel policy is script-side; the three differ only in the arguments they push, the
+      loop flag (`0x0`/`0x1`) and `TweenAnim`'s zero rate. `AnimBlendToAlpha`, `SetAnimFrame` and
+      `PlayLIPSincAnim` carry no token and reach the mesh instance themselves (`0x00225580`, `+0x148`, and
+      `LIPSincPlayAnim` `0x00228730`), so the facial channel is the only fork-owned body on the path. The two
+      completion events are in the image's name table and neither address is loaded as a literal, and
+      `StopDriving` has no native declaration at all (0 of 797 rows), which closes the page's third open bullet.
+      Still open: which channel a completion is dispatched for.
 
 Files: `docs/EXTERNAL_REDIAL.md`, `PLAN.md`. No game data, no artifact changes.
 

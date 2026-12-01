@@ -3185,6 +3185,16 @@ stat-scope-uses:
 	@echo "wrote inventory/stat_scope_uses.csv"
 	@echo "  --check validates it without the dump (tool-check-contract), --selftest the parser"
 
+# The six animation natives' bodies and the one method the three playback executors share, read out of the
+# image: PlayAnim, LoopAnim and TweenAnim differ only in the arguments they build, and SetAnimFrame,
+# AnimBlendToAlpha and PlayLIPSincAnim reach the mesh instance directly (docs/systems/ANIMATION.md).
+.PHONY: anim-natives
+anim-natives:
+	@$(PYTHON) tools/animation-natives.py --xbe "$(GAME_DIR)/default.xbe" -o inventory
+	@echo "wrote inventory/animation_natives.csv"
+	@echo "  --check validates it without the dump (tool-check-contract)"
+
+
 
 class-prefix:
 	python3 tools/class-prefix.py $(SG1_DUMP)/Stargate_SG-1_-_The_Alliance-2005-12-15/System --sweep -o inventory
