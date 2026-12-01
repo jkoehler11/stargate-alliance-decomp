@@ -2095,7 +2095,7 @@ Engine,PlayerController,ClientPlayForceFeedback,0x00020102,0x00020102,1,class
 Engine,PlayerController,ClientPlaySound,0x00020142,0x00020142,1,class-entry
 Engine,PlayerController,ClientPostLogin,0x000200C2,0x000200C2,1,class-entry
 Engine,PlayerController,ClientReceiveFloatStat,0x000201C3,0x000201C3,1,class-entry
-Engine,PlayerController,ClientReceiveIntStat,0x000201C3,0x00020103,0,class
+Engine,PlayerController,ClientReceiveIntStat,0x000201C3,0x000201C3,1,class-entry
 Engine,PlayerController,ClientReliablePlaySound,0x000201C2,0x000201C2,1,class-entry
 Engine,PlayerController,ClientReplaceMenu,0x000208C2,0x000208C2,1,class-entry
 Engine,PlayerController,ClientReset,0x000208C2,0x000208C2,1,class-entry
@@ -5940,7 +5940,7 @@ StargateGame,BotBase,SetEnemyReaction,0x00020002,0x00020002,1,class
 StargateGame,BotBase,SetForcedEnemy,0x00020002,0x00020002,1,class
 StargateGame,BotBase,SetManInFront,0x00020002,0x00020002,1,class
 StargateGame,BotBase,SetNewScript,0x00020002,0x00020002,1,class
-StargateGame,BotBase,SetNewTeam,0x00020042,0x00020002,0,class
+StargateGame,BotBase,SetNewTeam,0x00020042,0x00020042,1,import:Engine.Controller
 StargateGame,BotBase,SetNextEnemy,0x00020002,0x00020002,1,class
 StargateGame,BotBase,SetPeripheralVision,0x00020002,0x00020002,1,class
 StargateGame,BotBase,SetRouteToGoal,0x00020002,0x00020002,1,class
@@ -7382,7 +7382,7 @@ StargateGame,StargatePlayer,CalcBehindView,0x00020002,0x00020002,1,class
 StargateGame,StargatePlayer,CallForHelp,0x00020202,0x00020202,1,class
 StargateGame,StargatePlayer,CheckNewInventoryItems,0x00020102,0x00020102,1,class
 StargateGame,StargatePlayer,ClientNotifyInventoryChanged,0x000201C2,0x000201C2,1,class-entry
-StargateGame,StargatePlayer,ClientPawnDied,0x000200C2,0x00020002,0,class
+StargateGame,StargatePlayer,ClientPawnDied,0x000200C2,0x000200C2,1,class-entry
 StargateGame,StargatePlayer,CommandCarter,0x00020202,0x00020202,1,class
 StargateGame,StargatePlayer,CommandJackson,0x00020202,0x00020202,1,class
 StargateGame,StargatePlayer,CommandOneill,0x00020202,0x00020202,1,class
@@ -7492,7 +7492,7 @@ StargateGame,StargatePlayer,UnPossess,0x00020002,0x00020002,1,class
 StargateGame,StargatePlayer,UnStick,0x00020202,0x00020202,1,class
 StargateGame,StargatePlayer,UpdateProgressBar,0x00020002,0x00020002,1,class
 StargateGame,StargatePlayer,UpdateSquadMenu,0x000201C2,0x000201C2,1,class-entry
-StargateGame,StargatePlayer,UpdateWeaponMenu,0x000201C2,0x00020102,0,class
+StargateGame,StargatePlayer,UpdateWeaponMenu,0x000201C2,0x000201C2,1,class-entry
 StargateGame,StargatePlayer,UseInteractiveObject,0x00020102,0x00020102,1,class
 StargateGame,StargatePlayer,vehicleTakeDamage,0x00020002,0x00020002,1,class
 StargateGame,StargatePlayer,ViewMap,0x00020202,0x00020202,1,class

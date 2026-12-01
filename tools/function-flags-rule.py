@@ -3,12 +3,17 @@
 
 `--add` used to write a `Function` record from `0x20000 | bits | Defined` and take `--flags` for the declaration
 whose word the corpus did not settle. The word is settled: read as three inputs it reproduces the shipped word on
-**9,679 of 9,683** declarations that the class text spells, and the residue is four rows: one entry inside a
-preprocessor arm this build read the other way, and three on a chain the walk does not reach (`docs/COMPILE.md`
-names them).
+**9,683 of 9,683** declarations that the class text spells, and there is no residue -- the last four were two
+reading rules, not two declarations: a comment inside a `replication { }` entry list (which dropped the list's
+first name), and an import whose package file is spelled `GamePlay.u` (which ended `BotBase`'s ancestor chain one
+class early). An entry inside a `#ifdefPC`/`#ifdefPS2` arm sets nothing, because this build compiled the `XBox`
+arms.
 
-    python3 tools/function-flags-rule.py --system DUMP/System -o inventory   # needs the dump
+    python3 tools/function-flags-rule.py --system DUMP/System -o inventory/function_flags_rule.csv
     python3 tools/function-flags-rule.py --check                             # dump-free, validates the CSV
+
+`-o` is a **file** here (`--out`), not a directory: the tool writes one CSV, and a directory argument fails after the
+whole walk with `IsADirectoryError`.
 
 The rule, per declaration:
 
@@ -118,7 +123,13 @@ def replication_entries(text):
             end = body.find(";", k)
             if end < 0:
                 break
-            for name in body[k:end].split(","):
+            # A comment inside the list is not a gap: `ClientPawnDied, ClientNotifyInventoryChanged;` sits behind a
+            # `// Client Side functions` line, and a segment read to the next comma carried the comment's text into
+            # the name test -- which dropped the first name of the list (three rows of the residue). Strip both
+            # comment forms before splitting, so a name is the word the segment holds and nothing else.
+            segment = re.sub(r"/\*.*?\*/", " ", body[k:end], flags=re.S)
+            segment = re.sub(r"//[^\n]*", " ", segment)
+            for name in segment.split(","):
                 name = name.strip().lower()
                 if re.match(r"^[a-z_]\w*$", name or ""):
                     out.setdefault(name, bits)
@@ -171,11 +182,51 @@ def entries_of(pkg, cls_name):
         # Every declaration, not `declarations()`: that drops a name declared twice, and `Engine.Weapon` declares
         # `ServerFire` twice (a `simulated` one and a plain one), which would have dropped the entry the row needs.
         declared = {m.group(3).lower() for m in DECL.finditer(text)}
-        ENTRY_CACHE[key] = {k: v for k, v in replication_entries(text).items() if k in declared}
+        # The list is read off this build's arms: a `#ifdefPC`/`#ifdefPS2` entry sets nothing, and a directive
+        # between two entries is not a split point (`PlayerController.ClientReceiveIntStat`).
+        ENTRY_CACHE[key] = {k: v for k, v in replication_entries(live_text_of(pkg, cls_name, text)).items()
+                            if k in declared}
     return ENTRY_CACHE[key]
 
 
 LIB = {}
+
+
+def _tb():
+    """`tools/text-branches.py`: the build-guard fold (`XBox`/`DEBUG` defined, `PC`/`PS2` not) is that tool's rule."""
+    global TB
+    if TB is None:
+        TB = _module("text_branches", "text-branches.py")
+    return TB
+
+
+TB = None
+DIRECTIVE = re.compile(r"(?m)^[ \t]*#[^\n]*")
+
+
+def live_text(text):
+    """`text` with the parts this build does not compile blanked, and every preprocessor directive blanked.
+
+    Two facts the entry list needs and a plain read of the buffer does not have: `#ifdefPC`/`#ifdefPS2` arms never
+    compiled, so an entry inside one set no bit on the record; and a directive is not a name -- `#ifdefXBox` sits
+    between two entries with no comma of its own, so `ClientSetIMusicState,\\n#ifdefXBox\\n\\t//\\tClientSetMove...`
+    read `clientreceiveintstat` as part of a segment that still began with the directive. Spaces keep every offset,
+    so the balanced-paren scan and the `;` that ends a list land where they did.
+    """
+    dead, _parts = _tb().guard_map(text)
+    blanked = "".join(" " if dead[i] else ch for i, ch in enumerate(text))
+    return DIRECTIVE.sub(lambda m: " " * len(m.group(0)), blanked)
+
+
+LIVE_CACHE = {}
+
+
+def live_text_of(pkg, cls_name, text):
+    """`live_text(text)`, computed once per (package, class): `entries_of` and `replication_bits` both ask."""
+    key = (getattr(pkg, "path", id(pkg)), cls_name.lower())
+    if key not in LIVE_CACHE:
+        LIVE_CACHE[key] = live_text(text)
+    return LIVE_CACHE[key]
 
 
 def _load(directory, pname):
@@ -183,6 +234,14 @@ def _load(directory, pname):
     key = (directory, pname.lower())
     if key not in LIB:
         path = os.path.join(directory, pname + ".u")
+        if not os.path.exists(path):
+            # The dump spells a package's file name its own way (`GamePlay.u`, not `Gameplay.u`), so a lookup that
+            # concatenates the import's name misses on a case-sensitive filesystem and the chain reads as ended:
+            # `BotBase`'s ancestor `ScriptedController` lives in `GamePlay`, and `SetNewTeam`'s entry was lost there.
+            for f in sorted(os.listdir(directory)):
+                if f.lower() == pname.lower() + ".u":
+                    path = os.path.join(directory, f)
+                    break
         pkg = None
         if os.path.exists(path):
             pkg = Package(path)
@@ -242,7 +301,7 @@ def replication_bits(pkg, class_export, fname, directory, text=None):
     `import:<package>.<class>` across it -- so a row that needs the import is visible in the artifact.
     """
     if text is not None:
-        got = replication_entries(text).get(fname.lower())
+        got = replication_entries(live_text(text)).get(fname.lower())
     else:
         got = entries_of(pkg, pkg.name(class_export["name"])).get(fname.lower())
     if got is not None:
@@ -417,8 +476,29 @@ def splice(path, text):
         fh.write(head + a + "\n\n" + text + "\n\n" + b + tail)
 
 
+def _selftest(problems):
+    """The two reading rules that moved the residue, on synthetic text -- no dump, no package.
+
+    They are the *shape* the corpus carries, not the smallest text that parses: the comment sits inside a list that
+    continues past it, and the dead arm's entry is a second `reliable` statement of its own. A rule that strips only
+    the comment's own line, or that blanks a `#ifdef` arm without reading the macro, passes the first half and fails
+    the second.
+    """
+    block = ("replication\n{\n\treliable if ( Role==ROLE_Authority )\n"
+             "\t\t// the client's own\n\t\tClientPawnDied, ClientNotifyInventoryChanged,\n"
+             "#ifdefXBox\n\t\t//\tClientSetMoveRestriction,\n\t\t// stats\n\t\tClientReceiveIntStat;\n#endif\n"
+             "#ifdefPC\n\treliable if ( Role==ROLE_Authority )\n\t\tPcOnly;\n#endif\n}\n")
+    got = replication_entries(live_text(block))
+    for want in ("clientpawndied", "clientnotifyinventorychanged", "clientreceiveintstat"):
+        if want not in got:
+            problems.append("a comment or a directive inside the list dropped %r (%r)" % (want, sorted(got)))
+    if "pconly" in got:
+        problems.append("an entry inside a `#ifdefPC` arm set a bit; the shipped compiler never read that arm")
+
+
 def check(args):
     problems = []
+    _selftest(problems)
     with open(args.csv, newline="", encoding="utf-8") as fh:
         reader = csv.DictReader(fh)
         if reader.fieldnames != COLUMNS:

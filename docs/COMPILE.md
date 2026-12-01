@@ -463,29 +463,22 @@ that one reading took the residue from 69 rows to 24.
 
 <!-- generated:function-flags-rule -->
 
-**The `FunctionFlags` word is a rule: 9679 of 9683 declarations the class text spells reproduce the shipped dword exactly, 4 differ** (`inventory/function_flags_rule.csv`).
+**The `FunctionFlags` word is a rule: 9683 of 9683 declarations the class text spells reproduce the shipped dword exactly, 0 differ** (`inventory/function_flags_rule.csv`).
 
 | how the word was reached | declarations |
 |---|---:|
-| `class` | 8422 |
+| `class` | 8418 |
 | `stub` | 1064 |
-| `class-entry` -- an ancestor's replication entry | 172 |
+| `class-entry` -- an ancestor's replication entry | 175 |
 | `import:Engine.Weapon` -- an ancestor's replication entry | 7 |
 | `import:Engine.Vehicle` -- an ancestor's replication entry | 5 |
 | `import:Engine.PlayerController` -- an ancestor's replication entry | 4 |
 | `ancestor:Controller` -- an ancestor's replication entry | 2 |
 | `ancestor:Vehicle` -- an ancestor's replication entry | 2 |
+| `import:Engine.Controller` -- an ancestor's replication entry | 2 |
 | `import:StargateGame.StargateWeapon` -- an ancestor's replication entry | 2 |
 | `ancestor:StargateVehiclePassenger` -- an ancestor's replication entry | 1 |
 | `ancestor:UnrealPlayer` -- an ancestor's replication entry | 1 |
-| `import:Engine.Controller` -- an ancestor's replication entry | 1 |
-
-| the 4 that differ | shipped | derived |
-|---|---:|---:|
-| `PlayerController.ClientReceiveIntStat` | `0x000201C3` | `0x00020103` |
-| `BotBase.SetNewTeam` | `0x00020042` | `0x00020002` |
-| `StargatePlayer.ClientPawnDied` | `0x000200C2` | `0x00020002` |
-| `StargatePlayer.UpdateWeaponMenu` | `0x000201C2` | `0x00020102` |
 
 <!-- /generated -->
 
