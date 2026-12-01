@@ -741,6 +741,41 @@ def check_artifact_hashes():
            % len(lines))
 
 
+def check_checkpoint_arms():
+    """Every committed breakpoint set: its syntax and sites without the dump, and its bytes where there is one.
+
+    The dump-free half is the tool's own `--check` (a CSV that has lost a set, or a row not at its site). The image
+    half rebuilds the CSV from `default.xbe` and compares it byte for byte, which is what catches a pattern that
+    stopped being unique -- the failure mode that turns an armed arm into a silent one.
+    """
+    name = "checkpoint-arms"
+    r = subprocess.run([sys.executable, repo("tools", "xemu", "checkpoint-arms.py"), "--check"],
+                       capture_output=True, text=True, cwd=ROOT)
+    out = (r.stdout or r.stderr).strip().splitlines()
+    if r.returncode != 0:
+        fail(name, out[-1] if out else "exit %d" % r.returncode)
+        return
+    ok(name, out[-1].replace("ok   checkpoint-arms: ", "") if out else "")
+    dump = os.environ.get("SG1_DUMP", os.path.join(os.path.expanduser("~"), "sg1", "dump"))
+    xbe = os.path.join(dump, "Stargate_SG-1_-_The_Alliance-2005-12-15", "default.xbe")
+    if not os.path.isfile(xbe):
+        skip(name + "-image", "no dump at %s (CI never has one: AGENTS.md)" % xbe)
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        r = subprocess.run([sys.executable, repo("tools", "xemu", "checkpoint-arms.py"), "--dump", dump,
+                            "-o", tmp], capture_output=True, text=True, cwd=ROOT)
+        if r.returncode != 0:
+            fail(name + "-image", (r.stdout or r.stderr).strip().splitlines()[-1])
+            return
+        built = open(os.path.join(tmp, "checkpoint_arms.csv"), "rb").read()
+    committed = open(repo("inventory", "checkpoint_arms.csv"), "rb").read()
+    if built != committed:
+        fail(name + "-image", "the committed CSV is not what the image answers -- run `make checkpoint-arms`")
+        return
+    ok(name + "-image", "%d arm(s) reproducible from the image"
+       % (len(committed.splitlines()) - 1))
+
+
 def check_addresses_in_image():
     """Every symbol inside a section of the image, when there is an image."""
     name = "addresses-in-image"
@@ -804,6 +839,7 @@ def main():
     check_value_layouts_doc()
     check_native_count_closure_doc()
     check_lipsinc_index()
+    check_checkpoint_arms()
     check_addresses_in_image()
     print()
     if SKIPS:

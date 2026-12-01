@@ -624,9 +624,17 @@ the post-call firing 0.2 s after the `Loading save game` log is the **object cal
 stuck in `Core_UnObj`. Its first resolver hit is the travel's own level load, 8.9 s earlier -- with
 `--brk-copies=1` a shared body reports only its earliest hit, which is why the checkpoint's own resolve is read
 through the wrapper's site and not the resolver's. The guest then falls to the kernel (6 of 6 samples at +30 s,
-dead console and pad), and `accD` shows that fall is the load's rather than the instrument's. Next: the wrapper's
-far side -- `object-return` `0x7370a`, `init` `0x134f74`, `failed` `0x135678`, the cast body `0x77300`.
-Depth: `docs/systems/CHECKPOINTS.md`, *The load's interior*.
+dead console and pad), and `accD` shows that fall is the load's rather than the instrument's. **Measured 2026-11-30, one more boot: the wrapper returns the object, and the load stops inside `EndLoad`.**
+With `tools/xemu/arms/load-far-side.tsv` on the same disc and schedule, `open` `0x134eb1` fires at +33.1 s and
+`object-return` `0x7370a` at +33.3 s -- the typed wrapper's success path, reachable only after the resolver
+returns non-null and the class check `0x77300` passes -- while `init` `0x134f74` and `failed` `0x135678` stay
+silent for 150 s. The success path's next call is `0x66470`, and its own asserts (`GObjBeginLoadCount>0`,
+`Obj->GetLinker()`, both `Core\Src\UnObj.cpp`) name it `UObject::EndLoad()`, the pass that walks every object
+the load began and calls its linker's preload virtual. The guest falls to the kernel 30 s after the submit (6
+of 6 samples, dead console and pad) and the control `accD` does not, so the fall is the load's and it sits
+inside that preload loop. What remains is the loop's own arms (`0x66470`, `0x66560`, `0x6659e`, `0x73712`) and
+then the HUD frame an acceptance load owes. Depth: `docs/systems/CHECKPOINTS.md`, *The wrapper returns the
+object, and the load stops inside `EndLoad`*.
 
 **Addresses, with no boot (2026-11-09).** The registration table (`inventory/native_targets.csv`, `docs/NATIVE_VM.md`
 *The registration table*) names both bodies: `GameInfo.SavePackage` is `0x00298bb0` and `GameInfo.LoadSaveGame` is

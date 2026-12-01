@@ -150,6 +150,8 @@ for any of the nine.
 | `accD` | `r1` | 6 | 5 | 4 |
 | `accE` | `r0` | 2 | 2 | 2 |
 | `accE` | `r1` | 6 | 1 | 0 |
+| `accF` | `r0` | 2 | 2 | 2 |
+| `accF` | `r1` | 6 | 1 | 0 |
 
 | run | shot | corner | prompt | read | note |
 |---|---|---:|---:|---|---|
@@ -242,6 +244,21 @@ for any of the nine.
 | `accE` | `r1g-cp80` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
 | `accE` | `h0-pause` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
 | `accE` | `h1-after-a` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accF` | `00-title` | 0.0049 | 0.0668 | no-hud | first frame |
+| `accF` | `01-highlight` | 0.0049 | 0.1055 | no-hud | repaint 20191 px |
+| `accF` | `02-mission` | 0.2233 | 0.0000 | hud | repaint 20918 px |
+| `accF` | `03-gameplay` | 0.2159 | 0.0000 | hud | repaint 1044 px |
+| `accF` | `r0a-typed` | 0.2165 | 0.0000 | hud | repaint 627 px |
+| `accF` | `r0b-30` | 0.2234 | 0.0000 | hud | repaint 5 px |
+| `accF` | `r0c-70` | 0.2168 | 0.0000 | hud | repaint 30 px |
+| `accF` | `r1b-30` | 0.0363 | 0.0000 | no-hud | repaint 7092 px |
+| `accF` | `r1c-60` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accF` | `r1d-100` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accF` | `r1e-cptyped` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accF` | `r1f-cp50` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accF` | `r1g-cp80` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accF` | `h0-pause` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accF` | `h1-after-a` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
 
 | run | disc booted | md5 | the rewritten value the run watches for |
 |---|---|---|---|
@@ -249,6 +266,7 @@ for any of the nine.
 | `acc2` | `sg1.iso` | `c6aa0a8cdcc11c975c12f40a9bbfe871` | none (the shipped disc) |
 | `accD` | `sg1-accept.iso` | `-` | none (the shipped disc) |
 | `accE` | `sg1-accept.iso` | `-` | none (the shipped disc) |
+| `accF` | `sg1-accept.iso` | `-` | none (the shipped disc) |
 
 | run | step | the rewritten text | copies in the guest | reading |
 |---|---:|---|---:|---|
@@ -287,6 +305,12 @@ for any of the nine.
 | `accE` | 76 | running | 6 | 2 | 6 |
 | `accE` | 168 | running | 6 | 2 | 6 |
 | `accE` | 175 | running | 6 | 2 | 6 |
+| `accF` | 37 | running | 6 | 5 | 0 |
+| `accF` | 44 | running | 6 | 6 | 0 |
+| `accF` | 72 | running | 6 | 6 | 0 |
+| `accF` | 76 | running | 6 | 2 | 6 |
+| `accF` | 168 | running | 6 | 2 | 6 |
+| `accF` | 175 | running | 6 | 3 | 6 |
 <!-- /generated:checkpoint-load -->
 
 ## Where the loader looks (2026-11-14)
@@ -2477,8 +2501,9 @@ instruction's own bytes, and each occurs exactly once in `default.xbe` at the si
   `0x736dd` is the wrapper's call *after* the resolver returns and before it tests the result, and the wrapper has
   one call site in the image (the loader's `0x134f64`), so the name resolution the load was thought to be stuck in
   **completes**: the loader logs the composed name at +35.1 s, the wrapper enters the resolver, and the resolver's
-  value is in the wrapper's hand 0.2 s later. What is not measured is what the wrapper does with it -- `init`
-  (`0x134f74`) and `failed` (`0x135678`) are the next two sites, and only a boot that arms them says which.
+  value is in the wrapper's hand 0.2 s later. What it does with it is measured by `accF`
+  (*The wrapper returns the object, and the load stops inside `EndLoad`*): it returns the object and enters
+  `EndLoad`, and neither `init` (`0x134f74`) nor `failed` (`0x135678`) follows.
 - **The resolver's first hit is the travel's, not the checkpoint's.** `0x72b70` is `Core_UnObj`, the engine's
   general object loader, and the console route loads a level first: the arm fires 8.9 s before the checkpoint's
   `Loading save game` log, so that hit is the travel's own load. With `--brk-copies=1` a label fires once and is
@@ -2504,23 +2529,106 @@ instruction's own bytes, and each occurs exactly once in `default.xbe` at the si
 | `accE` | 73 | `resolver` | `0x72b70` | fired | armed at 0x72b70; eip 0x00072b70, t+26.2s; 1 copy of 16 byte(s) in the dump |
 | `accE` | 73 | `allocator` | `0x6c8a0` | fired | armed at 0x6c8a0; eip 0x0006c8a0, t+26.4s; 1 copy of 18 byte(s) in the dump |
 | `accE` | 73 | `postcall` | `0x736dd` | fired | armed at 0x736dd; eip 0x000736dd, t+35.3s; 1 copy of 14 byte(s) in the dump |
+| `accF` | 73 | `open` | `0x134eb1` | fired | armed at 0x134eb1; eip 0x00134eb1, t+33.1s; 1 copy of 11 byte(s) in the dump |
+| `accF` | 73 | `object-return` | `0x7370a` | fired | armed at 0x7370a; eip 0x0007370a, t+33.3s; 1 copy of 10 byte(s) in the dump |
+| `accF` | 73 | `init` | `0x134f74` | silent | armed at 0x134f74; no stop in 150s; 1 copy of 12 byte(s) in the dump |
+| `accF` | 73 | `failed` | `0x135678` | silent | armed at 0x135678; no stop in 150s; 1 copy of 16 byte(s) in the dump |
 <!-- /generated:checkpoint-arms -->
 
-The next instrument is the wrapper's other side: `object-return` `0x7370a`, `init` `0x134f74`, `failed` `0x135678`
-and the cast body `0x77300` -- four arms, one boot, the same disc.
+The next instrument was the wrapper's other side: `object-return` `0x7370a`, `init` `0x134f74`, `failed`
+`0x135678` and the cast body `0x77300`. **Answered by `accF`** (*The wrapper returns the object, and the load
+stops inside `EndLoad`*): the object return fires 0.2 s after `open` and **neither log follows it in 150 s**, and
+the cast body is not an arm -- it is the `postcall` site already measured, entered by the wrapper's class check.
+
+## The wrapper returns the object, and the load stops inside `EndLoad` (2026-11-30)
+
+One boot (`accF`) on the overlaid disc at map index 12, the same schedule as `accD`/`accE`, and the set
+`tools/xemu/arms/load-far-side.tsv`: `open` `0x134eb1` carried in as the reach control, `object-return` `0x7370a`
+for the wrapper's success return, and the loader's two logs -- `init` `0x134f74` and `failed` `0x135678`. All four
+patterns sit once in the image at the sites their rows name, and the stub reported four of four armed.
+
+- **The wrapper returns an object, and the class check is passed.** `open` fires at **+33.1 s** (`eip 0x134eb1`,
+  the `Loading save game` log) and `object-return` **0.2 s later at +33.3 s**. `0x7370a` is the *success* path of the
+  typed wrapper `0x73660`: it is reached only when the resolver's value is non-null and the class check at `0x77300`
+  has returned it (`test esi,esi` / `jne 0x736fe` / `test bl,0x10` / `jne 0x7370a`), so the name resolution and the
+  class test both complete and the wrapper is returning `[obj+0x28]` to its only caller. The stop's own stack window
+  agrees: the top of the frame holds `0x00134f69`, the loader's return address.
+- **Neither loader log follows it.** `init` and `failed` stay silent for the rest of the 150 s window -- 116 s after
+  the return -- so the loader's `test eax,eax` at `0x134f6c` never reached either side of its branch. The load is
+  therefore **not** blocked in the resolver (measured by `accE`) and **not** in the loader's return test: the block
+  is between the wrapper's return path and the loader's next instruction.
+- **What runs there is `EndLoad()`.** The success path is four instructions -- `mov esi,[esi+0x28]`, `call 0x66470`,
+  `mov eax,esi`, `ret` -- and `0x66470` is `Core_UnObj` (496 bytes) whose own asserts name it: `GObjBeginLoadCount>0`
+  (`0x6649c`) and `Obj->GetLinker()` (`0x66577`), both naming
+  `\alienbrainWork\Stargate-sg1\Game\GameXBOX\Core\Src\UnObj.cpp`, with the count decremented at `0x664b3` and
+  the "reached zero" branch at `0x664b9`. That is `UObject::EndLoad()`: it walks every object the load began loading
+  (`0x6655c`-`0x665a1`), and calls each one's linker preload virtual (`call *0x10(%edx)` at `0x6659e`). So the
+  checkpoint's object resolves, passes the class check, the engine enters the preload pass -- and the loader never
+  comes back to test the value.
+- **The guest falls there.** The shot 30 s after the submit repaints 7,092 px into a HUD-less frame; the picture is
+  then byte-identical at +60 s, +100 s and every later shot, and the CPU is **6 of 6 samples in the kernel**
+  (`0x80024a97`/`0x80024a98`) from +30 s on. The control `accD` -- same disc, same schedule, a name no file answers
+  -- stays in user space with a live console and pad, so the fall belongs to the load, and this boot places it after
+  the object return, inside `EndLoad`'s preload loop rather than in the resolver or the loader's test.
+
+The next instrument is that loop: `endload` `0x66470`, the loop head `0x66560`, the per-object preload
+`call *0x10(%edx)` at `0x6659e`, and `post-endload` `0x73712` -- four arms, one boot, this disc. If the loop head
+fires and `0x73712` does not, the block is one object's preload and the stop's registers name the object being
+preloaded; if the loop head is silent, `EndLoad`'s walk never started and `0x664b9`'s count is the thing to read.
+
+## The arm sets are checked against the image before a boot spends them (2026-11-30)
+
+Every set in this section is a committed file under `tools/xemu/arms/`, and each row's pattern is the
+instruction's own bytes, so the bytes that measure a branch outlive the run that armed them. That is only a
+measurement if the pattern is **unique**. `--brk-copies=1` reports the first hit and spends the label, so a pattern
+that also sits in another body stops *there*: the site the row names never stops, and the run comes back with a
+silent arm that is indistinguishable from a branch not taken -- which is how `accB`'s lost boot read.
+
+`tools/xemu/checkpoint-arms.py` (`make checkpoint-arms`) answers that from `default.xbe` alone: one copy in the
+image, at the VA the row names. `make ci` holds the CSV to the sets and to this block on a machine with no dump,
+and rebuilds the CSV where the image is present, so a pattern that stops being unique is a red gate rather than a
+future silent arm.
+
+<!-- generated:checkpoint-armsets -->
+**15 arm(s) in 3 committed set(s); every pattern occurs once in the image, at the site its row names.**
+
+| set | arms | all at their site | all one copy |
+|---|---:|---|---|
+| `load-acceptance` | 7 | yes | yes |
+| `load-far-side` | 4 | yes | yes |
+| `load-interior` | 4 | yes | yes |
+
+| set | label | site | bytes | copies | at site |
+|---|---|---:|---|---:|---|
+| `load-acceptance` | `open` | `0x134eb1` | `68108f500050e81426f2ff` | 1 | yes |
+| `load-acceptance` | `init` | `0x134f74` | `8b1500f55b0068988e500052` | 1 | yes |
+| `load-acceptance` | `failed` | `0x135678` | `a1d0be5f0068888d500050e8` | 1 | yes |
+| `load-acceptance` | `pkgmissing` | `0x72cec` | `68b8054e00e88a57feff8b4e` | 1 | yes |
+| `load-acceptance` | `filemissing` | `0x72d39` | `689c054e00e83d57feff83c4` | 1 | yes |
+| `load-acceptance` | `alloc` | `0x7305d` | `e83e98ffff83c42085c07475` | 1 | yes |
+| `load-acceptance` | `alloc0` | `0x730bd` | `e8de97ffff83c42085c07415` | 1 | yes |
+| `load-far-side` | `open` | `0x134eb1` | `68108f500050e81426f2ff` | 1 | yes |
+| `load-far-side` | `object-return` | `0x7370a` | `8b7628e85e2dffff8bc6` | 1 | yes |
+| `load-far-side` | `init` | `0x134f74` | `8b1500f55b0068988e500052` | 1 | yes |
+| `load-far-side` | `failed` | `0x135678` | `a1d0be5f0068888d500050e8481ef2ff` | 1 | yes |
+| `load-interior` | `open` | `0x134eb1` | `68108f500050e81426f2ff` | 1 | yes |
+| `load-interior` | `resolver` | `0x72b70` | `558bec6aff68366d3f0064a100000000` | 1 | yes |
+| `load-interior` | `allocator` | `0x6c8a0` | `83ec0c568b74242885f657751768c1150000` | 1 | yes |
+| `load-interior` | `postcall` | `0x736dd` | `e81e3c00008bf083c40485f67513` | 1 | yes |
+<!-- /generated:checkpoint-armsets -->
 
 ## Not measured
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
   but the header the build compiled against, or a guest read of the class's property list, is what names it.
-* **The acceptance load itself**: the route is measured end to end up to the object call's return
-  (*The load's interior*): the loader logs the composed name and the resolver hands its value back 0.2 s later,
-  so the load is not stuck in `Core_UnObj`. What is not measured is the wrapper's other side -- whether it returns
-  the object to the loader (`object-return` `0x7370a`), and whether the loader then logs POST LOAD INITIALISATION
-  (`0x134f74`) or FAILED (`0x135678`). The guest falls to the kernel 30 s after the submit with four arms armed
-  and not with none (*A name no file answers reaches no loader arm* is the same instrument on a name that never
-  loads), so the fall follows the load. The file search behind the refusals is read (*What the object load asks
-  the file table for*): it enumerates `System\<name>*` and no checkpoint name can answer there, and the refusal
-  arms cannot be reached by typing a missing name at all -- the console route declines it before the loader.
+* **Where inside `EndLoad` the guest stops**, and **whether play ever resumes**: the route is now measured to the
+  object return (`object-return` `0x7370a` fires at +33.3 s in `accF`) and the wrapper's success path calls
+  `UObject::EndLoad` `0x66470`, but neither POST LOAD INITIALISATION (`0x134f74`) nor FAILED (`0x135678`) follows in
+  150 s, and the guest falls to the kernel 30 s after the submit (*The wrapper returns the object, and the load stops
+  inside `EndLoad`*). What is left is the preload loop's own arms -- which object, and which linker virtual -- and
+  then the acceptance question the page was built for, a HUD frame after a load. The file search behind the refusals
+  is read (*What the object load asks the file table for*): it enumerates `System\<name>*` and no checkpoint name can
+  answer there, and the refusal arms cannot be reached by typing a missing name at all -- the console route declines
+  it before the loader.
 
 **Answered since this list was written, and kept out of it.** The dispatch slot is named in *The slot the load
 dispatches through*: `+0x10` is the two-argument `ProcessEvent` and `Actor` overrides it with a gate. The 32
