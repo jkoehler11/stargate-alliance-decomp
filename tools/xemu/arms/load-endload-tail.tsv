@@ -1,0 +1,20 @@
+# A focused second-pass trace: the back half of UObject::EndLoad, two hits per arm.
+#
+# `--brk-keep-stops=2` retires an arm after its second read, so the ordinary load's single
+# pass spends hit one and the checkpoint's pass gets hit two -- which is the whole point of
+# the set: `accI` proved the checkpoint reaches the two post-load calls and then stops, but a
+# one-hit trace cannot say whether the second loop (`0x665e1`) or the tail's package sweep
+# ran at all, because the ordinary pass had already spent those labels.
+#
+# `package-head` and `package-slot-clear` are the tail the page had never armed: the loop over
+# the loaded-package array (`0x6c2188` data / `0x6c218c` count), each package's entry array at
+# `+0x7c` with count `+0x80`, and the `mov [eax+0x10],ebx` that zeroes an entry whose object
+# does not carry flag `0x4000000`. `conditional-postload` is the second loop's callee's own
+# entry (`0x62f40`), so "the call site was reached" and "the callee ran" are separate rows.
+open	0x134eb1	68108f500050e81426f2ff	the loader's `Loading save game` log -- the reach control
+postload-first	0x665b1	ff503c8b166a01538bceff52	the object's own vtable slot 0x3c, called with (0)
+postload-second	0x665bb	ff526c8b4de447eb9ca19821	the object's own vtable slot 0x6c, called with (0,1)
+second-loop	0x665e1	e85ac9ffff8b4de4a198216c00	the second loop's per-object call, FUN_00062f40
+conditional-postload	0x62f40	568bf18b461ca9000000	the second loop's callee, entered (clears flag 0x01000000, calls slot 0x24)
+package-head	0x66610	8b0d88216c008b0cb13b9180	the tail's package loop head: package data 0x6c2188, entry count at +0x80
+package-slot-clear	0x66635	89581042ebd546ebc28d4de0	the tail's store: zeroes entry `+0x10` when the object lacks flag 0x4000000
