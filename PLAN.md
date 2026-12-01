@@ -22178,6 +22178,47 @@ Files: `tools/loadgame-loader.py`, `inventory/loadgame_loader_blocks.csv`, `tool
 `inventory/loadgame_refusals.csv`, `Makefile`, `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`,
 `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`. No game data, no decompiled output.
 
+### Execution notes (2026-11-30, the object call returns, and a missing name never reaches the loader)
+
+The three no-boot notes above left one question for the emulator: does `0x00073660` return, and if it does not,
+which body under it blocks. Two boots answer it, and both arm sets are committed files so the instrument stops
+being a run script's environment.
+
+- **The arm sets are input, not scratch** (`tools/xemu/arms/load-acceptance.tsv`, `load-interior.tsv`). One
+  `label<TAB>site<TAB>pattern<TAB>what` row per marker, the pattern being the instruction's own bytes at that site;
+  `checkpoint-load.py --arms-file` builds the `brk=` string and `checkpoint-load.sh` takes it as `SG1_BRK_FILE`, so
+  `--check` refuses a short pattern, a repeated label or a non-address before a boot starts. All eleven patterns
+  occur **once** in `default.xbe`, at the VA the file names (verified against `tools/xbe.py`).
+- **A name no file answers reaches no loader arm** (`accD`). Four arms -- `open` `0x134eb1`, `pkgmissing`
+  `0x72cec`, `filemissing` `0x72d39`, `alloc` `0x7305d` -- armed (four of four, the stub's own count) and all four
+  silent for 110 s on `loadgame nothere.sgs`. The boot is neither frozen nor deaf: the frame repaints 4,042 px
+  after the submit, the CPU stays in user space (1 of 6 in kernel), and the `checkpointload` line typed later in
+  the same boot draws and submits (17,084 px). So the console route declines the name before the loader, and
+  **`PackageNotFound`/`FileNotFound` cannot be reached by typing a missing name at all** -- their silence in the
+  acceptance boot was never evidence about the resolver.
+- **The object call returns** (`accE`). The acceptance name fires all four: `resolver` `0x72b70` +26.2 s,
+  `allocator` `0x6c8a0` +26.4 s, `open` `0x134eb1` +35.1 s, `postcall` `0x736dd` +35.3 s. `0x736dd` is the
+  wrapper's call after `0x72b70` returns, and the wrapper has one `E8` site in the whole image, so the name
+  resolution completes 0.2 s after the loader logs the composed name: the stall is on the wrapper's far side.
+- **A shared body reports its earliest hit.** The resolver's first hit is 8.9 s before the checkpoint's own
+  `Loading save game` line -- the travel loads the level first -- and `--brk-copies=1` removes a label on its
+  first hit, so an arm on a body both loads share cannot answer the second load. The discriminating site is the
+  wrapper's, not the resolver's; that is an instrument rule, not a property of the load.
+- **The kernel fall is the load's.** `accD` and `accE` arm the same four breakpoints on the same disc with the same
+  schedule: `accE` ends 6 of 6 samples in the kernel with a dead console and pad, `accD` stays in user space with
+  both alive. The set does not cost the guest; the load does.
+- **The artifact carries the arms.** `checkpoint-load.py` parses `drive.py`'s `brk`/`FIRED`/`did not fire` lines
+  into `arm` rows, and the page's marker table is a second generated block (`<!-- generated:checkpoint-arms -->`),
+  so a silent arm is a row beside a fired one rather than prose. A round typed inside an armed wait has no
+  `r<N>a` shot, which is why `summarise()` now reads `step` as a number instead of comparing a CSV string to `0`.
+- **Not in this PR**: the wrapper's far side (`object-return` `0x7370a`, `init` `0x134f74`, `failed` `0x135678`,
+  `0x77300`) and `+0x548`'s name.
+
+Files: `tools/xemu/arms/load-acceptance.tsv`, `tools/xemu/arms/load-interior.tsv`, `tools/xemu/checkpoint-load.py`,
+`tools/xemu/checkpoint-load.sh`, `inventory/checkpoint_loads.csv`, `docs/systems/CHECKPOINTS.md`,
+`docs/UNKNOWNS.md`, `PLAN.md`, `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`. No game data, no decompiled
+output.
+
 ### Execution notes (2026-11-30, the residue is built by a defaults property, and the console route stalls before it opens the file)
 
 Two of the three items the page's *Not measured* list carried are settled; the third (`+0x548`'s name) is not, and
