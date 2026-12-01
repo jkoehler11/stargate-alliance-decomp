@@ -2859,7 +2859,16 @@ report cites file-level evidence for each claim.
       and all 1,808 survivors name the same object their record named before (`verify_identity`; `make
       package-midremove`, `docs/COMPILE.md`). A function another record overrides is refused by name (`SGPageBase.
       InitComponent` is the `super` of three exports), and a middle removal from the **name** table is still
-      refused, because a name is an index in every payload. What is left of 6.1 is a body the **emitter**
+      refused, because a name is an index in every payload. **The last `--flags` residue is a rule (2026-11-30):**
+      a new `Function` record's `FunctionFlags` word is derived from the declaration -- access (`private` 0x40000,
+      `protected` 0x80000, else Public), one bit per modifier, `Defined` for a body, and the `Net`/`NetReliable` pair
+      its `replication { }` entry carries (read from the class or the nearest in-package ancestor) -- and reproduces
+      the shipped dword on **9,659 of 9,683** declarations the class text spells, the 24 that differ being an entry
+      in a base class in another package (`inventory/function_flags_rule.csv`, `make function-flags-rule`,
+      `docs/COMPILE.md`). The word does not inherit itself: an override spelling `function` over an `event` base has
+      no `Event` bit, and `ServerFire`'s 0x200C2 comes from `Weapon`'s replication block, not from a superclass
+      word. `--flags` stays an input and `--add` no longer needs it (`make package-add` and `make package-newdecl`
+      reproduce their artifacts). What is left of 6.1 is a body the **emitter**
       compiles for a new construct and the boot of a disc built from a regenerated `System/` (the runtime stream's
       instrument).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check

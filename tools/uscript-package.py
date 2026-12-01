@@ -107,6 +107,7 @@ def _module(name, filename):
 
 
 pw = _module("pkgwrite", "pkg-write.py")
+ffr = _module("function_flags_rule", "function-flags-rule.py")
 sd = _module("uscript_dis", "uscript-dis.py")
 hr = _module("header_run", "header-run.py")
 ps = _module("prop_stream", "prop-stream.py")
@@ -295,44 +296,41 @@ def insert_declaration(text, decl, before):
     return text[:pos] + decl + text[pos:], pos
 
 
-MOD_BITS = {"final": 0x1, "iterator": 0x4, "latent": 0x8, "simulated": 0x100, "exec": 0x200,
-            "static": 0x2000}
+MOD_BITS = {"final": 0x1, "iterator": 0x4, "latent": 0x8, "singular": 0x20, "simulated": 0x100, "exec": 0x200,
+            "native": 0x400, "static": 0x2000, "noexport": 0x4000, "const": 0x8000}
 EVENT_BIT = 0x800
 MOD_RE = re.compile(r"^[ \t]*((?:(?:exec|protected|private|public|simulated|static|final|latent|iterator|singular|"
                     r"native|noexport|const|abstract|deprecated|editinlinenotify|coerce|operator|preoperator|"
                     r"postoperator|cross)\s+)*)(function|event)\b", re.I)
 
 
-def declaration_flags(pkg, kinds, decl, base=None, given=None):
+def declaration_flags(pkg, kinds, decl, base=None, given=None, cls_export=None, fname=None, directory=None):
     """The `FunctionFlags` word a declaration writes: `(word, how)`.
 
-    The word is the class-scope base `0x20000`, a bit per modifier the declaration spells (`final` 1, `iterator` 4,
-    `latent` 8, `simulated` 0x100, `exec` 0x200, `static` 0x2000, `event` 0x800) and the `Defined` bit 2. Measured
-    over the corpus: `0x20000 | bits | Defined` is exact on **7,175 of 7,554** class-scope declarations, and an
-    override takes its `Defined` bit from the function it overrides — exact on **1,193 of 1,545** overrides, the
-    disagreements being the `event` bit and `Defined` (the one field `--add` does not derive byte-exactly yet).
-    `given` is the caller's word for a declaration whose rule the corpus has not settled.
+    The word is a rule, not a residue (`tools/function-flags-rule.py`, `inventory/function_flags_rule.csv`): the
+    access bit (`private` 0x40000, `protected` 0x80000, otherwise Public 0x20000), one bit per modifier the
+    declaration spells, `Defined` 0x2 when it has a body, and the `Net`/`NetReliable` pair its `replication { }`
+    entry carries -- read from the class or the nearest ancestor **in this package** that names it. Measured over
+    the corpus: **9,659 of 9,683** declarations the class text spells reproduce the shipped dword exactly, and the
+    24 that differ are an entry that sits in a base class in another package. What the word does *not* do is
+    inherit itself: an override that spells `function` over an `event` base has no `Event` bit. `given` is the
+    caller's word when it has a reason of its own.
     """
     if given is not None:
         return given & 0xFFFFFFFF, "given"
     m = MOD_RE.match(decl)
     if not m:
         raise ValueError("the declaration does not open on function/event")
-    words = {w.lower() for w in m.group(1).split()}
-    unknown = words - set(MOD_BITS) - {"event"}
+    words = [w.lower() for w in m.group(1).split()]
+    unknown = set(words) - set(MOD_BITS) - {"public", "private", "protected"}
     if unknown:
         raise ValueError("the declaration's modifier %r is not in the measured set" % sorted(unknown)[0])
-    bits = 0
-    for w in words:
-        bits |= MOD_BITS.get(w, 0)
-    if m.group(2).lower() == "event":
-        bits |= EVENT_BIT
     has_body = "{" in decl.split(";")[0]
-    if base is not None:
-        pay = pkg.data[base["offset"]:base["offset"] + base["size"]]
-        bf = struct.unpack_from("<I", pay, len(pay) - 4)[0] if len(pay) >= 4 else 0
-        return (0x20000 | bits | (0x2 if has_body else (bf & 0x2))) & 0xFFFFFFFF, "override"
-    return (0x20000 | bits | (0x2 if has_body else 0)) & 0xFFFFFFFF, "class-scope"
+    reps, basis = 0, ""
+    if cls_export is not None and fname:
+        reps, basis = ffr.replication_bits(pkg, cls_export, fname, directory or "")
+    word = ffr.declaration_word(words, m.group(2), has_body, reps)
+    return word, "modifiers" + ("+" + basis if basis else "")
 
 
 def check_payload_shape(pkg, kinds, names, table, sample=3):
@@ -892,7 +890,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         sup = super_function(pkg, kinds, names, hit, fname)
         base = pkg.exports[sup - 1] if 0 < sup <= len(pkg.exports) else None
         try:
-            flags, flags_how = declaration_flags(pkg, kinds, decl, base, flags_given)
+            flags, flags_how = declaration_flags(pkg, kinds, decl, base, flags_given, hit, fname,
+                                                 os.path.dirname(path))
             rec_flags = export_flags(pkg, kinds)
             check_payload_shape(pkg, kinds, names, table)
             wide = wide_size(body, table)
