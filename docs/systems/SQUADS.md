@@ -1,45 +1,66 @@
-# Squad rosters: the member list is references, and the pawn chain closes
+# Squad rosters: the member list is references, the pawn chain closes, and every spawner names one
 
 `docs/systems/AI.md` ends its chain at "the roster is a class default". The defaults reader
 (`tools/class-defaults.py`) resolves those blocks, so this is the roster data itself — and the last hop of the
-chain, which this page used to call a run of serial numbers, is a run of **object references**.
+chain, which this page used to call a run of serial numbers, is a run of **object references**. The map side
+is the other half: a spawner names a placed roster actor through its `Squad` property, so a map's encounters
+resolve to their pawns without the game running.
 
-    python3 tools/squad-rosters.py DUMP/System -o inventory   # 65 rows + 137 members + 619 spawner names
+    python3 tools/squad-rosters.py DUMP/System -o inventory   # 66 rows + 138 members + 619 spawner names
     python3 tools/squad-rosters.py DUMP/System --class SQUAD_Anubis --walk
     python3 tools/squad-rosters.py --check                    # the committed artifacts, no dump
     python3 tools/squad-rosters.py --check-doc docs/systems/SQUADS.md
 
+    python3 tools/map-squads.py DUMP/Maps -o inventory        # the map-side join + player starts
+    python3 tools/map-squads.py --check
+    python3 tools/map-squads.py --check-doc docs/systems/SQUADS.md
+
 ## What a roster class contains
 
-`SquadRoster` is a `StargateGame` class with **65 subclasses**: **58 in `StargateContent`** and **7 in
-`StargateVehicles`**. Its declared properties are the AI vocabulary a squad is authored with: `RosterString`,
-`PawnTag`, `SquadTag`, `Members`, the three order presets (`MovePreset`, `ShootPreset`, `EngagementPreset`),
-`CombatEvent`, `DeathEvent`, `bAllowMoraleFailure`, `bCanLeaveTurrets`, `bCanUseTurrets`.
+`SquadRoster` is a `StargateGame` class with **66 subclasses**: **58 in `StargateContent`**, **7 in
+`StargateVehicles`** and **one that extends another roster** (`SQUAD_GoauldGrahamCoulder`, below). Its
+declared properties are the AI vocabulary a squad is authored with: `RosterString`, `PawnTag`, `SquadTag`,
+`Members`, the three order presets (`MovePreset`, `ShootPreset`, `EngagementPreset`), `CombatEvent`,
+`DeathEvent`, `bAllowMoraleFailure`, `bCanLeaveTurrets`, `bCanUseTurrets`.
 
-**All 65 read**, every one at block offset `+0x5D` (95 on the seven vehicle classes) — a uniform result that is
-itself the check: a locator gone wrong would scatter the offsets. Each reads `RosterString` (authoring prose,
-longest 39 characters), `PawnTag` and `Members`.
+**All 66 read**, 58 at block offset `+0x5D` and 8 (the vehicle classes and the derived roster) at `+0x5F` — a
+uniform result that is itself the check: a locator gone wrong would scatter the offsets. Each reads
+`RosterString` (authoring prose, longest 39 characters), `PawnTag` and `Members`.
 
 <!-- generated:squad-rosters -->
 | | |
 |---|---:|
-| `SQUAD_*` classes | 65 |
-| defaults block read | **65** |
-| with a `PawnTag` | 65 |
-| total members | **137** |
+| `SQUAD_*` classes | 66 |
+| defaults block read | **66** |
+| with a `PawnTag` | 66 |
+| total members | **138** |
 | rosters holding more than one | 15 |
-| member classes | 56 |
+| member classes | 57 |
 | pawn classes named | **53** |
 | members whose class names no `PawnClass` | 0 |
 
 The largest rosters: `SQUAD_Jaffa_Full_Patrol` 16, `SQUAD_Scarab` 7, `SQUAD_Replicator` 7, `SQUAD_Jaffa_Patrol` 7, `SQUAD_JaffaSerpentM_Patrol` 6, `SQUAD_JaffaSerpentL_Patrol` 6.
 
-Every one of the 137 members resolves to an export named `SquadMember<n>` whose outer is its roster's own `Class` export, and the member's class carries the `PawnClass` default: **53 pawn classes** across the corpus.
+Every one of the 138 members resolves to an export named `SquadMember<n>` whose outer is its roster's own `Class` export, and the member's class carries the `PawnClass` default: **53 pawn classes** across the corpus.
 <!-- /generated:squad-rosters -->
 
 `PawnTag` is authoring metadata, not a unique key: `Dropturret` is shared by three rosters,
 `SQUAD_Extrenite_Quad` by two, and both `JaffaSerpentL_Patrol` and `JaffaSerpentL_Single` by two each. The class
 name is the key; the tag is what the designer called it.
+
+## A roster can extend another roster
+
+The population was read as "the classes whose *super* is `SquadRoster`", which is 65. `classes.csv` declares
+one more that reaches the root one level down: **`SQUAD_GoauldGrahamCoulder` extends `SQUAD_GrahamCoulder`**,
+and two of `M18D`'s spawners name exactly that class. It is a roster in its own right — its own defaults block
+at `+0x5F`, its own `RosterString` ("Goauld Graham Coulder Roster"), `PawnTag` and one member,
+`Roster_GoauldGrahamCoulder`.
+
+Its member names **no `PawnClass` of its own**: `Roster_GoauldGrahamCoulder` extends `Roster_GrahamCoulder`,
+which is where `StargateContent.GrahamCoulder` is set. Reading only the member class's own block reported a
+member with no pawn; the lookup now walks the class chain, so the roster resolves like its parent — same pawn,
+different roster string. `squad-rosters.py --check` now refuses a roster with no row by walking `classes.csv`
+to the root, which is the gate that would have caught this in the first place.
 
 ## The member list is a count and one reference per member
 
@@ -74,7 +95,7 @@ SQUAD_Teltak_Single.Members(0)         -> Roster_Teltak             -> PawnClass
 ```
 
 **Every one of the members resolves to an export, and every member class names a `PawnClass`** — 0 refusals over
-the corpus. The pawn classes are 53 distinct classes across 137 members, and each one is a class
+the corpus. The pawn classes are 53 distinct classes across 138 members, and each one is a class
 `inventory/classes.csv` declares (`Anubis` under `NPC`, `JaffaSerpentL` under `JaffaBase`, `Thor` under
 `StargatePawn`).
 
@@ -90,7 +111,7 @@ name their vehicle pawns (`AlkeshBomber`, `DeathGlider`, `GoauldDrone`, `GoauldK
 
 ## Order presets: the rosters say which preset, the preset class says how
 
-15 of the 65 rosters set an order preset, and every value is an **inline object** whose class is the preset:
+15 of the 66 rosters set an order preset, and every value is an **inline object** whose class is the preset:
 
 | preset | rosters |
 |---|---:|
@@ -112,21 +133,94 @@ control is that `SQUAD_Anubis` is in `StargateContent.u`'s name table, so the sc
 
 So the spawner-side name and the roster class are two name spaces, and the property that does join them is the
 spawner's own **`Squad` object reference**, which points at a placed `SQUAD_*` actor in the same map
-(`Squad=SQUAD_SGC'SQUAD_SGC1'` in `M00`). That join is the map-side instrument this page leaves next.
+(`Squad=SQUAD_SGC'SQUAD_SGC1'` in `M00`).
+
+## The map-side join: every spawner names a placed roster
+
+`IntelligentSpawner.Squad` is declared `var() export editinline SquadRoster Squad`, and in a map it carries an
+object reference whose value is a placed actor of the roster class itself. `tools/map-squads.py` reads that tag
+on every export of the 73 maps and refuses a reference until three things agree: the compact index resolves to
+an export of the *same* package, that export's class is the class the value names, and its name is that class
+plus a serial (`SQUAD_SGC1`). A read that lost a byte lands on some other export and fails all three.
+
+<!-- generated:map-squads -->
+| | |
+|---|---:|
+| maps with a roster reference | 62 |
+| references (one placed actor each) | **820** |
+| `IntelligentSpawner` | 807 |
+| other carrier classes | 13 |
+| roster classes named | 39 of 66 |
+| most-named roster | `SQUAD_JaffaHorusL_Single` 107 |
+| spawner exports naming no roster | 7 |
+| placed `PlayerStart`s | 425 |
+| with a `RosterNumber` tag | 201 |
+
+`RosterNumber` values among the tagged starts: 0 51, 1 50, 2 50, 3 50.
+<!-- /generated:map-squads -->
+
+The join is one name space over the whole campaign: **39 of the 66 roster classes** are placed by some map, and
+the four that carry the most encounters are `SQUAD_JaffaHorusL_Single` (107 references),
+`SQUAD_JaffaSerpentL_Single` (103), `SQUAD_JaffaJackalM_Single` (90) and `SQUAD_Haaken` (76). A placed
+`SQUAD_*` actor serves exactly one spawner: all 820 `(map, actor)` pairs are distinct, so the roster actor is
+the spawner's own copy, not a shared instance.
+
+**Two classes name a roster, not one.** 13 `HaakenPod` actors in `M21A`, `M21B` and `M21D` carry both `Squad`
+and `SuggestedSquadScript`, each pointing at a `SQUAD_Haaken` actor of its own — a pod is a spawner the class
+name does not say so.
+
+**Seven spawner exports name no roster** (`inventory/map_squad_residue.csv`): the one `IntelligentSpawner` in
+`M04B`, four `ScriptedSpawner`s (`M04B` ×3, `M16A`) and the two `FishSpawner`s (`M17B`, `M18B`). The last six
+are other classes — a `ScriptedSpawner` runs `Actions`, a `FishSpawner` places ambience — and only the
+`IntelligentSpawner` is the case `IntelligentSpawner.SpawnNewSquad` warns about: `if(Squad == none)
+Warn(string(self) @ "No Squad Information! Can't spawn anything so commiting suicide.")`. So **807 of the 808
+`IntelligentSpawner`s in the build name a roster, and one cannot spawn.**
+
+## Player starts: `RosterNumber` reserves a start for a squad slot
+
+The other half of the map side is where a *player* enters. `PlayerStart.RosterNumber` is declared
+`var() int RosterNumber;  // prefered Roster Number when spawning -1 for none`, and 201 of the 425 placed
+player starts carry it (the rest keep the class default `-1`). The values are the four slots and nothing else —
+0: 51, 1: 50, 2: 50, 3: 50 — and they are placed in sets: **50 maps carry a full 0, 1, 2, 3 set**, `M17A`
+carries two of each (eight tagged starts), and `M15B` carries slot 0 alone.
+
+The rule is `StoryModeGame.RatePlayerStart` (shipped `ScriptText`, `StargateGame.u`):
+
+```
+if( P.RosterNumber >= 0 )
+{
+    if( P.RosterNumber == Player.RosterNumber )
+        return 2*Score;      // a slot match wins the rating outright
+    else
+        return 1;            // a start reserved for another slot is refused
+}
+```
+
+so a tagged start is only ever taken by the player whose slot matches, and an untagged one is open to anybody.
+The number is the roster entry's index: `RosterEntry` declares `var int RosterNumber; //index in current
+Roster`, `UnrealTeamInfo` sets `Roster[i].RosterNumber = i`, and the story game hands it to the controller with
+`NewPlayer.SetPawnClass(InClass, ChosenRoster.PlayerName, ChosenRoster.RosterNumber)`. `TeamAI` then splits the
+bots with it: with `Level.bSplitCoop` the entry numbered `1` leads the first squad and any `>= 2` goes to the
+second (`AddHumanSquad` splits at `>= 2` / `== 0` otherwise).
 
 ## Regenerating these numbers
 
-`make squad-rosters` writes `inventory/squad_rosters.csv` (65 rows), `inventory/squad_members.csv` (137 rows)
+`make squad-rosters` writes `inventory/squad_rosters.csv` (66 rows), `inventory/squad_members.csv` (138 rows)
 and `inventory/squad_script_names.csv` (619 rows) from `DUMP/System`, and `--check` holds all three without a
 dump: one row per member index in order, every member named `SquadMember<n>`, every member class a `Roster_*`,
-every member a pawn class, and each roster's `member_classes`/`pawn_classes` equal to its own member rows. The
-page's block is rendered from the two roster files (`--check-doc` in `make ci`).
+every member a pawn class, each roster's `member_classes`/`pawn_classes` equal to its own member rows, and
+every class in `classes.csv` whose chain reaches `SquadRoster` present as a row.
+
+`make map-squads` writes `inventory/map_squads.csv` (820 rows), `inventory/map_squad_residue.csv` (7 rows) and
+`inventory/map_player_starts.csv` (425 rows) from `DUMP/Maps`; `--check` joins them without a dump — every
+roster a map names is a row of the roster census, its member/pawn columns are that row's, no actor is both a
+reference and a residue, and a start's `source` agrees with its number. Both pages' blocks are rendered from the
+artifacts (`--check-doc` in `make ci`).
 
 ## Not measured
 
 * The preset classes' own defaults — the numbers behind `ENGAGE_ORDER_ShootOnSight`, `MOVE_ORDER_Charge` and
   `SHOOT_ORDER_Burst` (`docs/CLASS_DEFAULTS.md` is the reader; the values are content).
-* The map-side join: which placed `SQUAD_*` actor each `IntelligentSpawner.Squad` names, and how many of a map's
-  P-1..P-4 player starts take which roster.
-* What the game does with a member's `RosterNumber` at spawn time — the placed `RosterEntry` actors carry 0..3,
-  the class defaults carry none.
+* Which roster entry a *placed* `SquadMember<n>` export's own `RosterNumber` overrides, if any: the placed
+  entries carry 0..3 in their payload while the class defaults carry none, and the spawner's
+  `AddSquadFromSpawner` passes the roster class, not an entry index.

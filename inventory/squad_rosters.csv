@@ -12,6 +12,7 @@ SQUAD_FemaleDoctor,FemaleDoctor Roster,SQUAD_FemaleDoctor,3,1,3,93,,Roster_Femal
 SQUAD_GeneralHammond,GeneralHammond Roster,SQUAD_GeneralHammond,3,1,3,93,,Roster_GeneralHammond,StargateContent.GeneralHammond,,,
 SQUAD_Goauld,Goauld Roster,SQUAD_Goauld,3,1,3,93,,Roster_Goauld,StargateContent.Goauld,,,
 SQUAD_GoauldFirstPrime,GoauldFirstPrime Roster,SQUAD_GoauldFirstPrime,3,1,4,93,,Roster_GoauldFirstPrime,StargateContent.GoauldFirstPrime,,,Gameplay.ENGAGE_ORDER_ShootOnSight
+SQUAD_GoauldGrahamCoulder,Goauld Graham Coulder Roster,SQUAD_GoauldGrahamCoulder,3,1,3,95,,Roster_GoauldGrahamCoulder,StargateContent.GrahamCoulder,,,
 SQUAD_GrahamCoulder,Graham Coulder Roster,SQUAD_GrahamCoulder,3,1,3,93,,Roster_GrahamCoulder,StargateContent.GrahamCoulder,,,
 SQUAD_Haaken,Haaken Roster,SQUAD_Haaken,11,5,4,93,,Roster_Haaken,StargateContent.HaakenGrunt,,Gameplay.SHOOT_ORDER_Burst,
 SQUAD_HaakenLeader,Replicator Queen Roster,SQUAD_HaakenLeader,3,1,3,93,,Roster_HaakenLeader,StargateContent.HaakenLeader,,,

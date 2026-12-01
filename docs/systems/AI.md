@@ -64,15 +64,17 @@ map does name is the encounter script that spawns them.** With the T3D written a
 maps carry such names (601 distinct scripts, `inventory/squad_scripts.csv`). So the chain is
 `map → spawner → squad script → its default roster → bot classes`, with the first two links measured. This
 supersedes the earlier claim in this file that the question was not answerable from the `.unr` at all, and the
-later one that the roster's members were serial numbers: they are **object references**. All 65 `SQUAD_*`
-`SquadRoster` subclasses decode (58 in `StargateContent`, 7 in `StargateVehicles`; `docs/systems/SQUADS.md`,
-`inventory/squad_rosters.csv`) and hold **137 members**. `Members` is a count and one compact index per member,
-each landing on a `SquadMember<n>` export owned by the roster's own `Class` export, and the member's class
-(`Roster_<Pawn>`) carries `PawnClass` — so `map -> spawner -> squad script -> roster -> member -> pawn class`
-ends on **53 pawn classes** with no hop missing (`inventory/squad_members.csv`). What the map side still owes
-is the join from an `IntelligentSpawner` to the placed `SQUAD_*` actor: the spawner names its squad through the
-`Squad` object property, not through `SuggestedSquadScript`, whose `TSS_*` names **no shipped package names at
-all** (0 of 619, `inventory/squad_script_names.csv`).
+later one that the roster's members were serial numbers: they are **object references**. All 66 `SQUAD_*`
+`SquadRoster` subclasses decode (58 in `StargateContent`, 7 in `StargateVehicles`, 1 that extends another
+roster; `docs/systems/SQUADS.md`, `inventory/squad_rosters.csv`) and hold **138 members**. `Members` is a
+count and one compact index per member, each landing on a `SquadMember<n>` export owned by the roster's own
+`Class` export, and the member's class (`Roster_<Pawn>`) carries `PawnClass` — so
+`map -> spawner -> squad script -> roster -> member -> pawn class` ends on **53 pawn classes** with no hop
+missing (`inventory/squad_members.csv`). The map side is measured too: `SuggestedSquadScript`'s `TSS_*` names
+match **no shipped package** (0 of 619, `inventory/squad_script_names.csv`), while the spawner's `Squad`
+object property names a placed `SQUAD_*` actor in its own map — **820 references over 62 maps, 39 of the 66
+roster classes, none refused** (`tools/map-squads.py`, `inventory/map_squads.csv`) — so a mission's spawner
+reaches its pawn classes from the `.unr` alone.
 
 They
 appear in shipped checkpoints instead — `BotSG` 890 instances, `JaffaBotLight` 324, `ScriptedController` 70,

@@ -7751,6 +7751,22 @@ names over 61 maps, and a scan of all 18 packages' name tables finds **none** of
 (`inventory/squad_script_names.csv`). So that name resolves to nothing in the build; the property that does join a
 spawner to a roster is its `Squad` object reference, which points at a placed `SQUAD_*` actor in the same map.
 
-**What is still open.** The map-side join (`IntelligentSpawner.Squad` -> placed `SQUAD_*` actor) and the order
-presets' own numeric defaults; the preset *classes* are now named (15 of 65 rosters set one: 13
-`ENGAGE_ORDER_ShootOnSight`, 1 `SHOOT_ORDER_Burst`, 1 `MOVE_ORDER_Charge` + `SHOOT_ORDER_Burst`).
+**Answered with it (2026-12-01, second pass): the map-side join, the roster population and the start slots.**
+`IntelligentSpawner.Squad` is an `export editinline SquadRoster` reference, and in the maps it names a placed
+actor of the roster class itself (`Squad=SQUAD_SGC'SQUAD_SGC1'`, `M00`): **820 references over 62 maps**,
+807 from `IntelligentSpawner` and 13 from `HaakenPod`, every one resolving to an export of the same package
+whose class and name the value predicts (**0 refusals**), naming **39 of the roster classes**
+(`tools/map-squads.py`, `inventory/map_squads.csv`). Seven spawner exports name no roster at all
+(`inventory/map_squad_residue.csv`): one `IntelligentSpawner` (`M04B`) — the `Squad == none` case whose class
+body warns "Can't spawn anything so commiting suicide" — four `ScriptedSpawner`s and two `FishSpawner`s,
+which are other classes rather than broken spawners. The population is **66, not 65**: `SQUAD_GoauldGrahamCoulder`
+extends `SQUAD_GrahamCoulder` and is named by two of `M18D`'s spawners, so a one-level subclass rule missed a
+roster a map uses; its member inherits `PawnClass` from `Roster_GrahamCoulder` (**138 members**, 53 pawn
+classes). The start half of the question is `PlayerStart.RosterNumber`: 201 of the 425 placed starts carry it,
+the values are the four slots only (0: 51, 1: 50, 2: 50, 3: 50) and 50 maps carry a full 0..3 set;
+`StoryModeGame.RatePlayerStart` rates a slot match `2*Score` and a mismatch `1`, so a tagged start is reserved
+to the player whose roster entry carries that number (`inventory/map_player_starts.csv`).
+
+**What is still open.** The order presets' own numeric defaults — the preset *classes* are named (15 of 66
+rosters set one: 13 `ENGAGE_ORDER_ShootOnSight`, 1 `SHOOT_ORDER_Burst`, 1 `MOVE_ORDER_Charge` +
+`SHOOT_ORDER_Burst`) — and whether a placed `SquadMember<n>`'s own `RosterNumber` overrides the class's.

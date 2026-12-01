@@ -1,0 +1,8 @@
+map,actor,class,reason
+M04B,IntelligentSpawner1,IntelligentSpawner,no-squad
+M04B,ScriptedSpawner3,ScriptedSpawner,no-squad
+M04B,ScriptedSpawner5,ScriptedSpawner,no-squad
+M04B,ScriptedSpawner1,ScriptedSpawner,no-squad
+M16A,ScriptedSpawner1,ScriptedSpawner,no-squad
+M17B,FishSpawner0,FishSpawner,no-squad
+M18B,FishSpawner0,FishSpawner,no-squad

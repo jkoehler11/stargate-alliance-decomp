@@ -23157,3 +23157,45 @@ Files: `tools/squad-rosters.py`, `Makefile` (target + two `ci` lines), `inventor
 `inventory/squad_members.csv`, `inventory/squad_script_names.csv`, `docs/systems/SQUADS.md`,
 `docs/systems/AI.md`, `docs/T3D.md`, `docs/UNKNOWNS.md`, `PLAN.md`, and the artifact index/hashes pair. No game
 data, no decompiled output.
+### Execution notes (2026-12-01, every spawner names a placed roster, and a start reserves its slot)
+
+`docs/systems/SQUADS.md` left the map side open twice: which placed `SQUAD_*` actor an `IntelligentSpawner` names,
+and which roster a player start takes. Both are property tags in the `.unr`, so both are one pass.
+
+- **The join is a property, and it has a population.** `IntelligentSpawner.Squad` is declared
+  `var() export editinline SquadRoster Squad`; in a map it holds an object reference to a placed actor of the
+  roster class (`Squad=SQUAD_SGC'SQUAD_SGC1'`). `tools/map-squads.py` reads it on every export of the 73 maps and
+  accepts a reference only when the index resolves to an export of the same package, that export's class is the
+  class the value names, and its name is that class plus a serial: **820 references over 62 maps, 0 refusals**,
+  **39 of the roster classes** named, and all 820 `(map, actor)` pairs distinct — a placed roster actor belongs to
+  one spawner. 807 come from `IntelligentSpawner` and **13 from `HaakenPod`** (M21A/B/D), a second carrier class
+  the name does not advertise.
+- **Seven spawner exports name no roster** (`inventory/map_squad_residue.csv`): one `IntelligentSpawner` in
+  `M04B` — the `if(Squad == none)` case whose own body warns "No Squad information! Can't spawn anything so
+  commiting suicide" — plus four `ScriptedSpawner`s and two `FishSpawner`s, which are different classes rather
+  than authors' mistakes. **807 of the 808 `IntelligentSpawner`s in the build name a roster.**
+- **The roster population is 66, not 65, and the extra one is one level down.** `SQUAD_GoauldGrahamCoulder`
+  extends `SQUAD_GrahamCoulder`; the census took classes whose *super* is `SquadRoster`, so it missed a roster
+  two of `M18D`'s spawners name. Read at its own block (`+0x5F`, its own `RosterString`/`PawnTag`/`Members`), its
+  single member's class `Roster_GoauldGrahamCoulder` declares no `PawnClass` — it **inherits** it from
+  `Roster_GrahamCoulder`, so the pawn lookup now walks the class chain. **66 rosters, 138 members, 53 pawn
+  classes**, and `--check` refuses a roster with no row by walking `classes.csv` to the root.
+- **A player start reserves a squad slot.** `PlayerStart.RosterNumber` (`// prefered Roster Number when
+  spawning -1 for none`) is carried by **201 of the 425 placed starts**, the values are the four slots only
+  (0: 51, 1: 50, 2: 50, 3: 50), and **50 maps carry a full 0, 1, 2, 3 set** (`M17A` two of each, `M15B` slot 0
+  alone). `StoryModeGame.RatePlayerStart` returns `2*Score` when `P.RosterNumber == Player.RosterNumber` and `1`
+  otherwise, so a tagged start is only ever taken by the player whose roster entry carries that number;
+  `UnrealTeamInfo` assigns `Roster[i].RosterNumber = i`, `SetPawnClass` hands it to the controller, and `TeamAI`
+  splits bots on it (slot 1 leads the first squad under `bSplitCoop`, `>= 2` the second).
+- **Docs corrected in place:** `docs/systems/SQUADS.md` (rewritten: the 66-strong chain, the derived roster, the
+  map-side join, the start slots, two generated blocks), `docs/systems/AI.md` (the chain paragraph now ends on
+  the map join), `docs/UNKNOWNS.md` (U51's map-side half answered; the presets stay open), `Makefile` (a
+  `map-squads` target and its two `ci` lines).
+
+**Not in this PR:** the preset classes' numeric defaults (`ENGAGE_ORDER_ShootOnSight`, `MOVE_ORDER_Charge`,
+`SHOOT_ORDER_Burst`), and whether a placed `SquadMember<n>`'s own `RosterNumber` overrides the class's.
+
+Files: `tools/map-squads.py`, `tools/squad-rosters.py`, `Makefile` (target + two `ci` lines),
+`inventory/map_squads.csv`, `inventory/map_squad_residue.csv`, `inventory/map_player_starts.csv`,
+`inventory/squad_rosters.csv`, `inventory/squad_members.csv`, `docs/systems/SQUADS.md`, `docs/systems/AI.md`,
+`docs/UNKNOWNS.md`, `PLAN.md`, and the artifact index/hashes pair. No game data, no decompiled output.
