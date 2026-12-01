@@ -3097,7 +3097,51 @@ census above: 42 arms in 6 sets). Two boots ran it with `SG1_BRK_KEEP=1` and dif
 **Next instrument.** A **second armed window placed after the travel's pass**, not a bigger budget: the same seven
 arms, one stop each, armed by a `--step=brk=` that sits between the travel's `EndLoad` (+26 s) and the checkpoint's
 `open` (+35 s), so the tail's sites stop for the checkpoint's second pass rather than the one before it. That boot
-names the last call; the HUD frame follows it.
+names the last call; the HUD frame follows it. **Built and censused 2026-12-01, and neither boot that flew it
+reached the arming** (*The second window is built, and its first two boots never reached the guest*).
+
+## The second window is built, and its first two boots never reached the guest (2026-12-01)
+
+The instrument *Two kept budgets* asked for is `tools/xemu/arms/load-second-window.tsv`: **sixteen arms** against
+that set's seven, laid over the whole back half of `UObject::EndLoad` in the body's own order -- the walk's head
+(`0x66560`), the flag test that decides a preload (`0x6656d`), the preload virtual (`0x6659e`) and its return
+(`0x665a1`), the linker gate after it (`0x665a4`), both per-object post-load slots (`0x665b1`, `0x665bb`), the
+second loop (`0x665e1`) and its callee (`0x62f40`), the tail's gate (`0x665f1`), the package loop's head, entry
+count and 28-byte stride (`0x66610`, `0x66619`, `0x66623`), the `+0x10` slot clear (`0x66635`) and the counter reset
+that ends the tail (`0x66641`) -- plus `open` as the reach control. `make checkpoint-arms`: **58 arms over 7 sets,
+every pattern once in the image at the site its row names.**
+
+The set is flown with **`SG1_BRK_ARM_AT=30`**, the second armed window as a knob rather than a second step: the
+`brk=` step types the schedule from inside its own window and defers the dump and the arming to t+30 s, which is
+after the level travel's pass (submit +26 s, its `EndLoad` done by +27.3 s) and before the checkpoint's `open`
+(+35 s). Every stop after the arming is therefore the checkpoint's pass, and `--brk-wait` counts from the arming
+rather than from the step. The pre-arm window sleeps on the schedule and types it (`brk-send` at 2, 4, 5 and 26 s),
+so a deferred arming is still a load boot: `drive.py --selftest` covers the two pure pieces of it, `due_now` and
+`next_sleep`, in six cases (41 of 41 pass).
+
+**Both boots that flew it are void, and the void is the host's, not the guest's.** `accM` and `accN` each started
+the emulator, mapped its window, and stopped before the QMP socket existed: `drive.py`'s **first** step (the
+`device_add usb-kbd` that precedes any typing) answered `FAIL: no QMP socket at .../qmp.sock`, the process sat with
+`utime` unchanged across 8 s and 0 CPU-seconds after 44 minutes, and `xemu.log` never printed the `CPU:`/`GL_*`
+lines a healthy boot prints. The kernel logged an **amdgpu `MODE1 reset` on `0000:0c:00.0` at 23:52:37**, i.e.
+between the last boot that measured anything (`accL`, its tail stops at 23:23) and the first of these. The GPU is
+not otherwise broken -- `glxgears` renders at 59 fps, `vulkaninfo --summary` and `eglinfo -B` both answer, and
+`glxinfo -B` reports the RX 6600 -- but the same boot stops in the same place on stock GL, with
+`LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe`, and with `SDL_VIDEO_X11_FORCE_EGL=0`: the process holds its
+render node and polls, and no socket appears.
+
+**So nothing here is a reading about `EndLoad`.** The sixteen arms are unread and the last call before the hang is
+still open; what this section records is the instrument, its census, and the shape of a boot that dies before the
+first `sendkey` -- so the next run does not spend its window rediscovering it.
+
+**Next instrument.** The same command on a host whose emulator starts (`reboot` the desktop if a boot again answers
+`no QMP socket` in its first step, and check `pgrep -xc AppRun` before spending a second one):
+
+    SG1_BRK_FILE=tools/xemu/arms/load-second-window.tsv SG1_BRK_ARM_AT=30 \
+      SG1_BRK_KEEP=1 SG1_BRK_KEEP_STOPS=1 tools/xemu/checkpoint-load.sh OUTDIR 12 C_M02B_Secondsymbol.sgs
+
+One stop per arm, in order; the last line before the fall names the call the checkpoint's `EndLoad` is inside, and
+the HUD frame follows the same boot's `r1b-30` shot.
 
 ## Not measured
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
@@ -3115,7 +3159,9 @@ names the last call; the HUD frame follows it.
   loaded packages' export-map sweep, gated on the counter at `0x6c2100`. Which of the two the checkpoint's pass
   reaches is still unread -- the travel's own pass spends those labels nine seconds before the checkpoint is typed,
   a six-stop budget only buys more re-traps at the same visit, and `accK` was void -- so the next boot arms a second
-  window after the travel's pass (*Two kept budgets*). After that, the acceptance question the page was built for, a HUD frame
+  window after the travel's pass (*Two kept budgets*) -- that window is now built and censused, and its first two
+  boots are void for a host reason (*The second window is built, and the two boots that flew it never reached the
+  guest*), so the last call is still unread. After that, the acceptance question the page was built for, a HUD frame
   after a load. The file search behind the refusals is read
   (*What the object load asks the file table for*): it enumerates `System\<name>*` and no checkpoint name can answer
   there, and the refusal arms cannot be reached by typing a missing name at all -- the console route declines it
