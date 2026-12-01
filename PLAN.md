@@ -22229,6 +22229,47 @@ Files: `tools/xemu/arms/load-far-side.tsv`, `tools/xemu/checkpoint-arms.py`, `in
 `inventory/checkpoint_loads.csv`, `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`, `Makefile`, `tools/ci.py`,
 `PLAN.md`, and the artifact index/hashes pair. No game data, no decompiled output.
 
+### Execution notes (2026-11-30, the preload pass runs through in half a second, and the checkpoint's does not leave it)
+
+The far side left one question: the load stops after `object-return` and before the loader's log, and the body
+between them is `UObject::EndLoad`. This branch reads that body as blocks (no boot) and then enters it with one.
+
+- **`tools/loadgame-endload.py`** (`make loadgame-endload`, `inventory/loadgame_endload_blocks.csv`, the page's
+  `loadgame-endload` block, `--check`/`--check-doc` in `make ci`) reads `0x66470` as **156 instructions in 32
+  basic blocks** with **18 verified arms** -- a site whose instruction is not what the table says fails the census
+  rather than leaving a stale row.
+- **Only the last load of a batch does the work.** The body asserts `GObjBeginLoadCount>0`, decrements
+  `0x6c20f8` at `0x664b3` and jumps to its epilogue while the count is non-zero, so every load but the batch's
+  last returns at once.
+- **The pending objects are copied out and ordered before they are touched.** The stack list is built from
+  `0x6c2194` (data) / `0x6c2198` (count), the global is drained (`0x66520`), `FUN_00074a20` sorts the copy, and
+  the body logs `Loading objects...` (`0x66544`) before the first object is preloaded -- so the pass announces
+  itself, and its silence means "not entered", not "walked silently".
+- **The walk preloads what still needs its data**: flag bit `0x200` at `+0x1c`, the object's linker at `+0x10`
+  (asserted, `Obj->GetLinker()`), and that linker's `+0xb8` vtable slot `+0x10` called with the object. Two
+  further virtuals on the object's own vtable (`0x3c`, `0x6c`) follow, gated on the linker's `+0xf4` word; the
+  second pass then calls `FUN_00062f40` once per copied object, unconditional on the flag test.
+- **Boot `accG` (seven arms, `tools/xemu/arms/load-preload.tsv`)**: `endload-zero` fires at **+0.2 s** with an
+  empty list (no `loop` follows), then `loop` **+26.3 s**, `preload-call` **+26.5 s**, `preload-post` **+26.7 s**
+  and `postload` **+26.8 s** -- the pass runs end to end in **0.5 s** on an ordinary object load, one preload
+  taken, the pushed object `0x08d00600` at the top of the stop's stack. The checkpoint's `open` fires at
+  **+35.5 s** and `post-endload` `0x73712` is **silent for 150 s**.
+- **The block is therefore inside the pass and not around it.** `EndLoad`'s early return and its epilogue both
+  land on `0x6664f` and return to `0x73712`, so a silent `0x73712` proves the checkpoint's `EndLoad` entered the
+  zero-body and never left it -- the resolver, the loader and the wrapper are all excluded by that alone. The
+  9,355 px repaint 30 s after the submit and 6 of 6 kernel samples say the guest then waits, and the preload is
+  the only disc read in the body.
+- **Both completed passes came through the untyped wrapper.** Their stops carry `0x73409`, the instruction after
+  `call 0x66470` at `0x73404` inside `Core_UnObj` `0x73250` -- a sibling of the typed wrapper `0x73660` whose own
+  call site is `0x7370d`. The typed path is the one that blocks.
+- **Not in this PR**: which of the pass's three calls blocks (every label is spent at its first hit and the pass
+  ran twice before the checkpoint's, so it needs a second armed window -- a second `--step=brk=`, which `drive.py`
+  already accepts one `--brk-wait` per step for), the HUD frame the page was built for, and `+0x548`'s name.
+
+Files: `tools/loadgame-endload.py`, `inventory/loadgame_endload_blocks.csv`, `tools/xemu/arms/load-preload.tsv`,
+`inventory/checkpoint_arms.csv`, `Makefile`, `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`,
+`docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`. No game data, no decompiled output.
+
 ### Execution notes (2026-11-30, the object call returns, and a missing name never reaches the loader)
 
 The three no-boot notes above left one question for the emulator: does `0x00073660` return, and if it does not,

@@ -1,0 +1,31 @@
+# Inside the preload pass -- what `UObject::EndLoad` 0x66470 does with the batch it closes, one boot.
+#
+# `load-far-side.tsv` measured that the wrapper's success return (`object-return` 0x7370a) calls
+# `UObject::EndLoad` 0x66470 and that neither loader log follows it in 150 s. `0x66470` is 496 bytes whose own
+# asserts name it (`GObjBeginLoadCount>0`, `Obj->GetLinker()`, both in `\alienbrainWork\Stargate-sg1\Game\
+# GameXBOX\Core\Src\UnObj.cpp`), and `tools/loadgame-endload.py` reads its blocks: after the count decrements to
+# zero it copies a pending-object array (0x6c2194 data / 0x6c2198 num) into a local list, logs `Loading objects...`,
+# then walks the list preloading every object whose flags carry 0x200 (`test ah,0x2`).
+#
+# These seven arms partition that pass. `open` is the reach control; `endload-zero` is the body only the *last*
+# EndLoad of a batch reaches (0x664b9's `jne` not taken); `loop` is the walk's head, so it fires only if the list
+# is non-empty; `preload-call` is `call *0x10(%edx)` -- the object's linker's Preload, at the slot the assert
+# above points at -- and `preload-post` is the instruction after it, so a stop at the call with no stop after it
+# names the virtual that never returned; `postload` is the second loop's per-object call (FUN_00062f40);
+# `post-endload` is 0x73712, the instruction the wrapper resumes at once 0x66470 returns.
+#
+# At every stop the top of the stack window is the argument just pushed -- the object (0x6659d `push esi`) at the
+# call, the object again at `postload` -- so the reading names the object the pass was working on, not just the
+# address it stopped at.
+#
+#   label <TAB> site (VA) <TAB> pattern <TAB> what the site is
+#
+#     tools/xemu/checkpoint-load.sh:  SG1_BRK_FILE=tools/xemu/arms/load-preload.tsv ... 
+#
+open	0x134eb1	68108f500050e81426f2ff	the `Loading save game: %s` log, on every route into the loader
+endload-zero	0x664bf	33c9895dfc895de0894de4895de8	the body past the count test: only the EndLoad that takes GObjBeginLoadCount to zero gets here
+loop	0x66560	3bf97d608b45e08b34b8	the walk's head: `cmp edi,ecx` against the list's count
+preload-call	0x6659e	ff52108b46103998f4000000	`call [edx+0x10]` on the object's linker, the preload virtual
+preload-post	0x665a1	8b46103998f40000007412	the instruction after that call -- fires only if the virtual returned
+postload	0x665e1	e85ac9ffff8b4de4a198216c00	the second loop's per-object call, FUN_00062f40
+post-endload	0x73712	8bc68b4df464890d000000005f5e5b8be55dc3e8462dffff	the wrapper resumes here once EndLoad returns: `mov eax,esi`
