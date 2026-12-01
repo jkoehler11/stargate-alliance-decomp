@@ -1138,6 +1138,16 @@ tree (`name_rule` `tree-paired`) and five more carry a family hint
 `docs/NATIVE_CLASS_TREE.md` carries the current counts, generated from the committed inventories. What would settle the first: a call site that
 dispatches `+0x4c`/`+0x50` through a known object.
 
+**The dispatch census is measured and gated; the virtual is still unnamed (2026-12-01).** The four tables
+`docs/NATIVE_CLASS_TREE.md` draws for this question — the site census, the receiver hits, the receiver origins
+and the six field offsets — are now rendered from `inventory/vcall_dispatch_sites.csv`,
+`vcall_receiver_sites.csv` and `vcall_field_owners.csv` by their own tools, and `make ci` runs the three
+`--check-doc` gates, so the page cannot drift from the artifacts again. What they settle: 55 of the 106
+`.text` pattern hits are real dispatches, 53 of them `call [[obj]+0x4c|0x50]` on the object's own first dword,
+and 28 read that object out of a field of another object (`+0x4c` 12, `+0x220` 8, `+0x48` 3, `+0x1c` 2,
+`+0x2c` 2, `+0x310` 1) whose holder no class table names. That leaves the same two routes as before — a typed
+receiver at run time, or a class layout that turns an offset into a property name — and neither is a census.
+
 **Assert-site residuals: 6 sites, down from 199 (2026-10-24).** Four passes now run, in order: entry
 candidates at the fill byte before a site (**76 seeds, 58 verified, 18 rejected**), entries named by
 data tables (629), **entries found by decoding the gap** (`seedFromGaps`, 12 entries), and block

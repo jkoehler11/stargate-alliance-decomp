@@ -30,26 +30,56 @@ twice in 327 tables, `0x000c4f60`/`0x000c6d00` in the 165 under `Actor`. `tools/
 decoding every `call [reg+disp]` form in the image and keeping the displacements those slots sit at
 (`19*4 = 0x4c`, `20*4 = 0x50`). A virtual call is a byte pattern, not a resolved call, so a row is a
 *candidate* dispatch: the displacement is not unique to a class table and only a typed receiver proves one.
+Every executable section is scanned; this image has nine, and the block lists each one that carries a hit.
 
+<!-- generated:vcall-dispatch -->
 | measurement | value |
 |---|---|
-| executable sections scanned | 9 |
 | candidate sites, all sections | 141 |
 | **`.text`, the game's own code** | **106** |
 | … slot 19 (`+0x4c`) / slot 20 (`+0x50`) | 31 / 75 |
 | … by register | edx 37, eax 30, ecx 15, edi 12, ebx 8, esi 4 (never `ebp`) |
-| … inside a named function | 14, in 9 bodies |
-| the seven library sections | 35 (slot 19 x2, slot 20 x33) |
-| `.data` / `.rdata` (flagged executable) | 8 / 2 |
+| … inside a named function | **56, in 40 bodies** |
+| … of those, an object-layer body | 14, in 9 bodies |
+| … of those, a statically linked library body | **42, in 31 bodies** |
+
+| section | sites | slot 19 | slot 20 |
+|---|---:|---:|---:|
+| `.text` | 106 | 31 | 75 |
+| `.data` | 8 | 0 | 8 |
+| `.rdata` | 2 | 2 | 0 |
+| `D3D` | 1 | 0 | 1 |
+| `D3DX` | 10 | 0 | 10 |
+| `XGRPH` | 3 | 0 | 3 |
+| `XNET` | 3 | 0 | 3 |
+| `XONLINE` | 5 | 0 | 5 |
+| `XPP` | 3 | 0 | 3 |
+<!-- /generated:vcall-dispatch -->
 
 The library rows are the control, and they are why `+0x50` is the noisy displacement: `D3DX`, `XONLINE`,
 `XNET`, `XGRPH`, `D3D` and `XPP` are statically linked Microsoft code, no class table of this build is
-dispatched there, and 33 of their 35 sit at `+0x50`. Among the `.text` sites, every one that lands in a named
-body lands in the object layer: `Core_UnObjBas` 5, `Core_UnTemplate` 2, `Core_UnClass`, `Core_UnObj`,
-`Native_65`, two `MasterServerUplink` destructors, plus offsets into `Engine_UnActCol` and
-`IpDrv_InternetLink`. That matches the bodies read from the other side — they take `[this+0xa4]`, then
-`[that+0xf4]`, and call a virtual on `this` at `+0xc`/`+0x8` — so the pair is part of the object/class layer,
-not of gameplay code. The census cannot name the virtual; it says where to boot.
+dispatched there, and **every one of their hits sits at `+0x50`**. `.data` and `.rdata` are flagged
+executable and carry ten more; the earlier table counted those *inside* the library row (its "35 (slot 19
+x2, slot 20 x33)") and then counted them again on the row below, which is why that row said "seven
+library sections" when the image has six.
+
+**The stale column was the `function` name, not the scan (2026-12-01).** The artifact was written before
+the Xbox library symbols were imported, so 92 of the 106 `.text` hits were `FUN_*` and the page named 14 of
+them. Re-run on the same image with the current `symbols/xbox_functions.csv` it names **56 hits in 40
+bodies**, and the 42 new ones are not the object layer: they are the ACELP speech codec
+(`_prvExEBlockHypProcess`, `_acbglobalsearch`, `_fcbsrch_one_pulse`), the XHV engine and the Xbox Live
+voice-mail UI (`?VoiceMailForPlayReady@CPlayersScreen`, `?PlaySound@CLiveEngine`, `?XkerbBuildAsRequest`,
+`?SockWaitForEvent@CXnSock`). The object-layer population is unchanged at **14 sites in 9 bodies** —
+`Core_UnObjBas` 5, `Core_UnTemplate` 2, `Core_UnClass`, `Core_UnObj`, `Native_65`, two
+`MasterServerUplink` destructors, plus offsets into `Engine_UnActCol` and `IpDrv_InternetLink` — and those
+14 are what still places the pair in the object/class layer. What the other 42 add is the opposite reading:
+`+0x50` is a struct field in the speech codec and in the Live stack as well, so a slot-20 hit names nothing
+until its receiver is typed (`tools/vcall-receiver.py`, below).
+
+The block above is generated from `inventory/vcall_dispatch_sites.csv` by `tools/vcall-dispatch.py
+--write-doc`, and `make ci` runs the matching `--check-doc`, so the tables on this page are recomputed from
+the committed artifacts with no dump. That gate is what the stale `function` column needed: no tool had
+failed and no number had moved, the artifact had simply been written before the symbol map grew.
 
 The earlier "82 sites" is not reproduced: a decode of every `FF /2` displacement form over `.text` gives 106,
 and that figure is superseded here.
@@ -565,6 +595,7 @@ thousands of times over one level restart. `tools/xemu/restart-level.sh` is the 
 (`inventory/vcall_receiver_sites.csv`, 106 rows) reads the instruction that loads the register each hit
 dispatches through, and the first thing that measures is how many of the hits are call sites at all:
 
+<!-- generated:vcall-receiver -->
 | measurement | value |
 |---|---|
 | `.text` pattern hits | 106 (slot 19: 31, slot 20: 75) |
@@ -574,12 +605,13 @@ dispatches through, and the first thing that measures is how many of the hits ar
 | receiver = a stack local (`mov reg,[ebp]`) | 2 |
 | receiver unread | **0** |
 | read from the function's own start (`aligned`) | 55 of 55 |
+<!-- /generated:vcall-receiver -->
 
 **A `0xFF` at `+0x4c`/`+0x50` is often a displacement byte, not an opcode.** At `0x002d0d6e` the bytes are
 `8d 95 e8 fb ff ff 52 50` -- `lea edx,[ebp-0x418]`, `push edx`, `push eax` -- and the `ff` the census read as
 `call [edx+0x50]` is the last byte of that `lea`'s displacement. **51 of the 106 hits are that shape and all 51 are
 slot 20**: every slot-19 hit (31) is a call, so `+0x4c` is the specific displacement and `+0x50` the noisy one --
-the asymmetry the seven library sections showed, now measured on this pair.
+the asymmetry the statically linked library sections showed, now measured on this pair.
 
 **Two decoders, because the narrow one is wrong in both directions.** The first pass accepted a boundary only when
 an instruction *ended* at the site behind a chain of instruction ends, and that test is neither necessary nor
@@ -611,15 +643,27 @@ next static read -- and the class an arbitrary `[obj]` belongs to at run time is
 
 **Where the object pointer itself comes from.** The receiver load names the object, not its origin, so the same
 oracle listing is walked one hop further (`origin`, `origin_va`, `origin_chain`) to the instruction that produced
-the register holding the pointer. Of the 55 sites: **28 read the object from a field of another object**
-(`mov ecx,[esi+0x4c]`, `[esi+0x48]`, `[esi+0x2c]`, `[eax+0x220]`, `[esi+0x1c]`, `[esi+0x310]` -- six different
-offsets, so not one shared object graph), **14 from a stack slot or a `pop`** (7 `mov reg,[esp+..]`, 5 `pop`, 2
-`[ebp-0x40]`), **4 from a call's return value**, **3 from an absolute `.data` address** (`0x5fbed4` twice, at the
-last dword of its section; `0x5bf514` once, whose pointer `0x5c1a0c` is not a class table), **3 are copies of
-`this`** (chains `esi<-ecx` whose `ecx` is never written), **2 are the stack-slot receiver itself** and **1 comes
-from an argument** (`[ebp+0x18]`). So the pair is mostly dispatched on an object *another object holds*, not on the
-caller's own `this`: a vtable-level virtual that the 165 `Actor`-subtree tables and the classes reached through
-these fields both carry.
+the register holding the pointer:
+
+<!-- generated:vcall-origins -->
+| where the object pointer comes from | sites |
+|---|---:|
+| a field of another object | 28 |
+| a stack slot or a `pop` | 14 |
+| a call's return value | 4 |
+| an absolute `.data` address | 3 |
+| a copy of `this` | 3 |
+| the stack-slot receiver itself | 2 |
+| an argument | 1 |
+<!-- /generated:vcall-origins -->
+
+The 28 field reads are six displacements (`mov ecx,[esi+0x4c]`, `[esi+0x48]`, `[esi+0x2c]`, `[eax+0x220]`,
+`[esi+0x1c]`, `[esi+0x310]`), so they are not one shared object graph by offset; the 14 stack rows are 7
+`mov reg,[esp+..]`, 5 `pop` and 2 `[ebp-0x40]`; the 3 absolute `.data` reads are `0x5fbed4` twice, at the last
+dword of its section, and `0x5bf514` once, whose pointer `0x5c1a0c` is not a class table; and the 3 `this`
+copies are chains `esi<-ecx` whose `ecx` is never written. So the pair is mostly dispatched on an object
+*another object holds* (28 of 55), not on the caller's own `this`: a vtable-level virtual that the 165
+`Actor`-subtree tables and the classes reached through these fields both carry.
 
 ## What holds the object: the field offsets, and the table that cannot name their owner
 
@@ -628,31 +672,51 @@ another object. The field is only a displacement until something reads it as one
 (`make vcall-field-owner`, `inventory/vcall_field_owners.csv`, 28 rows) decodes the member load the origin points at
 and records the offset, the base register and every static route that could name the owner's class:
 
+<!-- generated:vcall-field-owner -->
 | offset | sites | base register | reading |
 |---|---:|---|---|
-| `+0x4c` | 12 | `esi` 11, `ebx` 1 | the function's own object |
-| `+0x220` | 8 | `eax` 8 | the absolute global `.data:0x7b9ba0`, a singleton (see the last section) |
-| `+0x48` | 3 | `esi` 3 | the function's own object |
-| `+0x1c` | 2 | `esi` 2 | the function's own object |
-| `+0x2c` | 2 | `esi` 1, `eax` 1 | own object / argument |
+| `+0x4c` | 12 | `esi` 11, `ebx` 1 | the function's own object / the stack |
+| `+0x220` | 8 | `eax` 8 | the absolute global `.data:0x7b9ba0` |
+| `+0x48` | 3 | `esi` 2, `eax` 1 | the function's own object / the stack |
+| `+0x1c` | 2 | `esi` 2 | the stack |
+| `+0x2c` | 2 | `esi` 2 | the function's own object |
 | `+0x310` | 1 | `esi` 1 | the function's own object |
+<!-- /generated:vcall-field-owner -->
 
 **28 of 28 decode, and every one is a plain `mov reg,[base+disp]`** -- 0 indexed (SIB) loads, 0 absolute ones, 0
 unread -- so a field site is never a container walk or a static. The base register is a second claim, and reading
-the instruction that writes it (`base_origin` in the same artifact) splits the 28 three ways rather than two: **11
-are the function's own `this`**, **8 load `eax` from the absolute global `.data:0x7b9ba0`**, **7 read the stack**
-and **2 an incoming register**. The earlier "20 read `this`, 8 read an argument" was the *receiver* chain's answer
-(`own_register`) read as the field's: a base that arrives on the stack is not `this`, and an `eax` with no chain is
-not an argument until its writer is looked at. Those 8 are still exactly the whole `+0x220` group, they sit in small
-functions with exactly one direct `E8` caller each, and all eight callers fall in `0x335007`-`0x337318`: one family,
-one offset, one object graph -- which the earlier "six different offsets, so not one shared object graph" reading
-understated by counting offsets instead of owners.
+the instruction that writes it (`base_origin` in the same artifact) splits the 28 three ways rather than two:
+
+<!-- generated:vcall-field-base -->
+| where the base register comes from | sites |
+|---|---:|
+| the function's own object | 11 |
+| the absolute global `0x7b9ba0`, a singleton | 8 |
+| the stack | 9 |
+| an incoming register | 0 |
+<!-- /generated:vcall-field-base -->
+
+The earlier "20 read `this`, 8 read an argument" was the *receiver* chain's answer (`own_register`) read as the
+field's: a base that arrives on the stack is not `this`, and an `eax` with no chain is not an argument until its
+writer is looked at. Those 8 are still exactly the whole `+0x220` group, they sit in small functions with exactly
+one direct `E8` caller each, and all eight callers fall in `0x335007`-`0x337318`: one family, one offset, one
+object graph -- which the earlier "six different offsets, so not one shared object graph" reading understated by
+counting offsets instead of owners.
+
+**Two rows moved off `incoming` when the census learned the library's names (2026-12-01).** `functions_of()` read a
+census row's `function` as `FUN_<hex>`; once the symbol map named those bodies, a row read
+`?VoiceMailForPlayReady@CPlayersScreen@UIXNamespace@@QAEXXZ`, the parse answered `None`, and the walk began *at*
+the field load instead of at the function start -- so six of the eight `+0x220` reads reported `incoming` with no
+writer at all. The address now travels in the receiver artifact (`function_va`, added for this) with the symbol map
+as the fallback, the eight come back, and the two rows that genuinely are stack-passed show up as `stack`: the
+`incoming` population is empty and the split is 11 / 8 / 9. The same bug had kept `callers` empty for the named
+rows, which is why the count below moved from 20 sites to 23.
 
 **No table names the owner, and that is measured, not assumed.** A class table holds virtuals only, so this tool
 tries two routes and records both verdicts per row: `table` (the containing function is itself a slot target of one
 of the 492 tables, whose class is then named) and `caller` (every direct caller is a slot target of a single named
-class, so the object handed to it is that class). Both answer **0 of 28**: not one of the 23 containing functions is
-a table slot, and of the 20 sites whose function has any direct caller, no caller is a slot target either. The
+class, so the object handed to it is that class). Both answer **0 of 28**: not one of the 25 containing functions is
+a table slot, and of the 23 rows whose function has any direct caller, no caller is a slot target either. The
 containing functions are plain member functions, so the image carries no class for them at all, and the object
 handed to them is typed by nothing in `.text`.
 
@@ -720,8 +784,9 @@ all eight sites on a `.data` singleton, below.
 
 `base_origin` in `inventory/vcall_field_owners.csv` follows the instruction that writes each member load's base
 register through `tools/vcall-receiver.py`'s decoder, instead of trusting the register's name or the receiver chain.
-**11 of the 28 field sites read `this`, 8 read an absolute global, 7 read the stack and 2 an incoming register**, and
-the eight globals are the whole `+0x220` group, all naming one address: the `mov eax,ds:0x7b9ba0` at `0x334390`,
+**11 of the 28 field sites read `this`, 8 read an absolute global, 9 read the stack and none an incoming
+register** (the split is the generated table above), and the eight globals are the whole `+0x220` group, all naming
+one address: the `mov eax,ds:0x7b9ba0` at `0x334390`,
 `0x335163`, `0x333864`, `0x336d3c`, `0x336f35`, `0x333fd3`, `0x33638f` and `0x3363b0`.
 
 **The owner is a lazy singleton in `.data`, not a UObject.** `0x7b9ba0` has **one store and 177 `mov`-form loads**

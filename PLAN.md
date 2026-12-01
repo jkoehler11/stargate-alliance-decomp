@@ -2099,6 +2099,22 @@ leaves unnamed push one shared pointer** (`0x00034650`, a thunk to `0x00062ce0`)
       written next step rather than a guess.
       The census of those dispatch sites is measured (`make vcall-dispatch`, 106 in `.text`) and their
       runtime reading is started, not finished: see the execution note above.
+      **Every number this thread's page quotes is generated from its artifact and gated (2026-12-01).**
+      The census, the receiver hits, the receiver origins and the six field offsets were hand-typed
+      tables; each now comes out of `tools/vcall-{dispatch,receiver,field-owner}.py --write-doc` and
+      `make ci` runs the three `--check-doc` gates (`make vcall-docs` regenerates all four blocks).
+      Regenerating them settled three things the tables had been carrying as prose: the census's
+      `function` column was written before the Xbox library symbols landed, so the page's "every named
+      `.text` body is the object layer" was true of 14 hits and false of the 42 the symbol map now names
+      (ACELP codec, XHV engine, Xbox Live voice-mail UI) -- the object-layer population is still 14 in 9
+      bodies; the "seven library sections / 35" row counted `.data` and `.rdata` inside the library row
+      *and* again on the row below, and the image has six library sections carrying 25 hits; and
+      `vcall-field-owner.py` parsed the census's `function` as `FUN_<hex>`, so the newly-mangled names made
+      its backward walk start at the field load -- six of the eight `+0x220` singleton reads and every
+      `callers` row on a named body silently degraded until the address was carried in the receiver
+      artifact (`function_va`) with the symbol map as fallback. The base split is now 11 this / 8 global
+      / 9 stack / 0 incoming, and 23 of the 28 rows have a direct caller; the "no table names the owner"
+      verdict is unchanged at 0 of 28.
 - [x] 4.4 Auto-generate native symbol names from the packages: each `native(index)` declaration in `inventory/classes.csv`
       maps to the VM native table slot → script this into a Ghidra script that renames the target functions.
       *This is the single highest-leverage task in the project — it names hundreds of engine functions for free.*
