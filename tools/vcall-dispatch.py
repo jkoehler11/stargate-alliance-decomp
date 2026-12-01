@@ -21,6 +21,15 @@ useful half of the answer; the runtime half is a breakpoint on the two bodies
     python3 tools/vcall-dispatch.py --xbe ... -o /tmp/x.csv
     python3 tools/vcall-dispatch.py --check        # synthetic bytes, no dump, writes nothing
 
+**`--disp` reads the same grammar for another table offset, and slot 1 is where a field's own dispatcher
+lives.** `--disp 0x4` lists every `call [reg+0x4]` site, which is how a class that vtable-dispatches a
+member is reached at all: `UStaticMeshInstance`'s palette record is such a class object (vtable
+`0x5181a8`, its head dword behind slot 1 at `0x001f24b0`), so a census of that slot is the only static
+route to its consumer. It answers 302 sites in `.text` and **no** site whose receiver is loaded from
+`+0x34` of an object, which is what retires the displacement and chain routes for that field.
+
+    python3 tools/vcall-dispatch.py --xbe $SG1_DUMP/default.xbe --disp 0x4 -o /tmp/slot1.csv
+
 Addresses and counts only: nothing here carries game data.
 """
 import argparse
@@ -82,8 +91,8 @@ def resolve(va, functions):
     return below, functions[below][0] + "+0x%x" % (va - below)
 
 
-def scan(blob, base):
-    """[(site_va, slot, disp, reg)] for every `FF /2` with a displacement in SLOTS."""
+def scan(blob, base, slots=SLOTS):
+    """[(site_va, slot, disp, reg)] for every `FF /2` with a displacement in `slots`."""
     sites = []
     for i in range(len(blob) - 6):
         if blob[i] != 0xFF:
@@ -102,9 +111,9 @@ def scan(blob, base):
             disp = struct.unpack_from("<I", blob, i + 2)[0]
         else:
             continue
-        if disp not in SLOTS:
+        if disp not in slots:
             continue
-        sites.append((base + i, SLOTS[disp], disp, REGISTERS[rm]))
+        sites.append((base + i, slots[disp], disp, REGISTERS[rm]))
     return sites
 
 
@@ -120,6 +129,11 @@ def selftest():
     blob[32:35] = b"\xff\x54\x24\x4c"
     sites = scan(bytes(blob), base)
     assert [(s[0], s[1], s[3]) for s in sites] == [(base + 8, 19, "ecx"), (base + 16, 20, "esi")], sites
+    # `--disp 4` reads the same grammar for another table offset: `call [edx+0x4]` is slot 1, and the
+    # slot-19 site in the same bytes must not come back under it.
+    blob[48:50] = b"\xff\x52\x04"
+    one = scan(bytes(blob), base, {0x4: 1})
+    assert [(s[0], s[1], s[2], s[3]) for s in one] == [(base + 48, 1, 0x4, "edx")], one
     functions = {base + 4: ("FUN_00001004", 0x40)}
     assert resolve(base + 8, functions) == (base + 4, "FUN_00001004")
     assert resolve(base + 100, functions)[1].startswith("FUN_00001004+0x")
@@ -132,12 +146,20 @@ def main():
     ap.add_argument("-o", "--out", default=OUT)
     ap.add_argument("--functions", default=FUNCTIONS)
     ap.add_argument("--check", action="store_true", help="synthetic self-test; no dump, writes nothing")
+    ap.add_argument("--disp", help="read another table offset instead of slots 19/20, as 0x4; "
+                                   "the value is the slot number (disp / 4)")
     args = ap.parse_args()
     if args.check:
         selftest()
         return 0
     if not args.xbe:
         ap.error("--xbe is required unless --check")
+    slots = SLOTS
+    if args.disp:
+        disp = int(args.disp, 0)
+        if disp <= 0 or disp % 4:
+            ap.error("--disp is a slot's byte offset, a multiple of four")
+        slots = {disp: disp // 4}
     xbe = Xbe(args.xbe)
     functions = load_functions(args.functions) if os.path.exists(args.functions) else {}
     rows = []
@@ -148,7 +170,7 @@ def main():
             blob = xbe.read_va(section.va, section.vsize)
         except (KeyError, IndexError):
             continue
-        for site, slot, disp, reg in scan(blob, section.va):
+        for site, slot, disp, reg in scan(blob, section.va, slots):
             fva, name = resolve(site, functions)
             rows.append({"site_va": "0x%08x" % site, "section": section.name, "slot": slot,
                          "disp": "0x%02x" % disp, "reg": reg,

@@ -5914,10 +5914,25 @@ the base register, and of 3,447 accesses to `+0x4c` in 1,229 functions, keeping 
 second class member on the same register still leaves 374 functions -- that offset is generic UObject ground, not
 class evidence.
 
-**Route for what is left.** The record's vtable exposes the dword as slot 1 (`0x001f24b0`, `return *(int *)(this +
-0x18)`), so its consumer is an indirect call -- `mov eax, [ecx]; call [eax + 4]` with `ecx` the record's address
-(`obj + 0x34`). The instrument that would settle the name is a caller search on that shape, not another
-displacement sweep.
+**The trailer's tail is closed, not just bounded (2026-12-01).** After the `FURL` frame the 24 bytes are the
+compact `Model` reference, the float and **18 zero bytes**: every one of the 73 map rows satisfies
+`trailer length == 8 + reference width + 4 + zeros`, and `tools/map-to-t3d.py --check` now fails a row that does
+not. So there is no field past the float to name -- the earlier "16 zero bytes and six that vary, whose middle four
+read as a float in 0..12,282" counted the reference and the float into the zero run and then again as varying
+bytes, and the 12,282 is `M16A`'s own `TimeSeconds`.
+
+**The slot-1 route is measured empty (2026-12-01).** The caller search this entry named is done and has no member.
+`tools/vcall-dispatch.py --disp 0x4` counts **302** `call [reg+0x4]` sites in `.text` (105 `eax`, 161 `edx`, 34
+`ecx`, one each `ebp`/`edi`; 140 inside a named body), and `tools/vcall-receiver.py --sites` reads the receiver at
+each one, agreeing with the independent decoder on all 302: **266** dispatch on an object's own head, **5** on a
+field of another object (`+0x4`, `+0x2c` twice, `+0x10`, `+0x14c`), 27 on a stack local, 4 on an array element.
+**None** loads its receiver from `+0x34`. A vtable census cannot substitute: exactly **one** `.text` instruction
+names the record's vtable `0x5181a8` -- the constructor's store at `0x001f7628` inside `0x001f7620` -- so a
+consumer that is simply handed `&record` leaves no static trace at all.
+
+**Route for what is left.** A guest breakpoint on the accessor `0x001f24b0` (`return *(int *)(this + 0x18)`):
+`tools/vcall-stops.py` already turns a breakpoint record into caller/receiver rows, and the record's frames are
+seeded by `0x001f7620`, so a read of the dword happens on the first `StaticMeshInstance` a map loads.
 
 ## U33. The terrain body's members are named -- answered
 

@@ -250,8 +250,14 @@ def fmt_struct(fields):
 
     The field names are the payload's own: the struct's value is a tagged block, so `PointRegion` is
     `(Zone=LevelInfo'LevelInfo0',iLeaf=-1,ZoneNumber=0)` rather than three numbers whose order only the
-    class declaration could name. A field this writer cannot print (an array inside a struct, the one
-    `InterpCurve` carries) refuses the whole struct rather than printing a hole in the tuple.
+    class declaration could name. A field this writer cannot print refuses the whole struct rather than
+    printing a hole in the tuple.
+
+    **The one array field it can print is the empty one.** An array inside a struct is a compact count and
+    then its elements, and the element's type lives in the class declaration this reader does not carry --
+    so a populated array stays refused. An empty one does not need that type: a single zero count byte is
+    the whole value, and it is what `InterpCurve.Points` is on every placed `Hummvee` (nine struct values,
+    the residue that kept the struct census at 315,453 of 315,462). The editor spells it `Points=`.
     """
     parts = []
     for f in fields:
@@ -267,6 +273,9 @@ def fmt_struct(fields):
                 return None
             parts.append("%s=%s" % (name, inner))
         elif f["type"] in ("Array", "FixedArray", "Map", "Invalid", "Delegate"):
+            if f["type"] == "Array" and f.get("size") == 1 and not f.get("value"):
+                parts.append("%s=" % name)
+                continue
             return None
         elif f.get("value") is None and f["type"] not in ("Str", "String"):
             return None
@@ -1458,6 +1467,16 @@ def check(values, structs, stats, arrays=ARRAYS):
         if zeros != LEVEL_TAIL_ZERO:
             problems.append("%s: %d zero bytes after the Level trailer's float, expected %d"
                             % (stats, zeros, LEVEL_TAIL_ZERO))
+        # Every byte of the trailer is accounted for by a field the reader names: the `FURL` frame (8),
+        # the compact `Model` reference (2 bytes, 1 on `Entry`), the float (4) and the zero run. A map row
+        # whose length is not that sum has bytes the reader skipped -- the "24 bytes after the float, six
+        # of them varying" an earlier reading carried was this identity failing to be written down.
+        unaccounted = [r["map"] for r in crows
+                       if int(r.get("level_tail_bytes") or 0)
+                       != 8 + int(r.get("level_model_width") or 0) + 4 + int(r.get("level_tail_zero") or 0)]
+        if unaccounted:
+            problems.append("%s: %d map(s) whose Level trailer has bytes no field accounts for: %s"
+                            % (stats, len(unaccounted), ", ".join(unaccounted[:6])))
         shifts = {}
         for r in crows:
             off = int(r.get("level_seconds_off") or 0)
@@ -1880,6 +1899,12 @@ def check(values, structs, stats, arrays=ARRAYS):
         problems.append("fmt_struct does not spell a tagged struct's fields")
     if fmt_struct([{"name": "Points", "type": "Array", "value": b"\x00\x00"}]) is not None:
         problems.append("fmt_struct prints a struct whose field is an array")
+    # An empty array field needs no element type, so it prints; one element (or a size that is not the
+    # single count byte) still refuses, because the type is the class's and not the payload's.
+    if fmt_struct([{"name": "Points", "type": "Array", "size": 1, "value": ""}]) != "(Points=)":
+        problems.append("fmt_struct does not print an empty array field")
+    if fmt_struct([{"name": "Points", "type": "Array", "size": 5, "value": "\x01"}]) is not None:
+        problems.append("fmt_struct prints a struct whose array field has elements")
     if struct_shape([{"name": "X", "type": "Struct", "struct": "Range"},
                      {"name": "Min", "type": "Float"}]) != "X:Struct<Range>+Min:Float":
         problems.append("struct_shape does not name a nested struct field")
@@ -2041,6 +2066,11 @@ def render_doc(values, structs, arrays=ARRAYS, stats=COVERAGE):
                % (sum(1 for r in crows if int(r.get("level_seconds_off") or 0) == 2),
                   sum(1 for r in crows if int(r.get("level_seconds_off") or 0) == 1)))
     out.append("| -- zero bytes after the float | %d |" % ptot["level_tail_zero"])
+    out.append("| -- maps whose trailer is `8 + reference + 4 + zeros` bytes, nothing unread | **%d** of %d |"
+               % (sum(1 for r in crows
+                      if int(r.get("level_tail_bytes") or 0)
+                      == 8 + int(r.get("level_model_width") or 0) + 4 + int(r.get("level_tail_zero") or 0)),
+                  len(crows)))
     out.append("| -- the compact reference before the float names the largest `Model` export | **%d** of %d maps |"
                % (ptot["level_model_biggest"], len(crows)))
     out.append("| palette head dword: maps carrying one value / values it takes | **%d** of %d / %d |"
