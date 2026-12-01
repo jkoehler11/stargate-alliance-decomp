@@ -1148,6 +1148,17 @@ and 28 read that object out of a field of another object (`+0x4c` 12, `+0x220` 8
 `+0x2c` 2, `+0x310` 1) whose holder no class table names. That leaves the same two routes as before — a typed
 receiver at run time, or a class layout that turns an offset into a property name — and neither is a census.
 
+**The class-tree pages' six hand-typed tables are generated and gated (2026-12-01).** The 492-table census,
+the override counts, the live-heap offsets, the native vtable census, the merge census and the reach census
+now render from their artifacts (`tools/class-tree-docs.py`, `make class-tree-docs`, one `--check-doc` in
+`make ci`), and regenerating them moved four numbers the pages had carried past their artifacts: slots per
+table 30-159 is **30-143** (this entry's own extent); the `.text` reference split 443/63 is **444 / 39 with 9
+tables carrying one**; the override paragraph's 466 named / 302 pairs / 200 classes over 658 slots / 39
+classes adding 185 / slot 30 with 62 / four `Serialize` overrides is **492 / 378 / 238 over 802 / 327 / 74 /
+eleven**; and the class map is **492 of 492 named since 2026-11-21**, not 478 (`docs/NATIVE_CLASS_TREE.md`).
+Nothing here changes U8's verdict: the six field offsets are still displacements until a class layout or a
+typed receiver names them.
+
 **Assert-site residuals: 6 sites, down from 199 (2026-10-24).** Four passes now run, in order: entry
 candidates at the fill byte before a site (**76 seeds, 58 verified, 18 rejected**), entries named by
 data tables (629), **entries found by decoding the gap** (`seedFromGaps`, 12 entries), and block

@@ -363,7 +363,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/native_targets.csv` | 1104 | 14 | `make native-table` |
 | `inventory/native_tokens.csv` | 274 | 5 | `make native-reconcile` |
 | `inventory/native_unreachable.csv` | 4205 | 5 | `make native-unreachable` |
-| `inventory/native_vtable_census.csv` | 26 | 10 | `make native-vtable` |
+| `inventory/native_vtable_census.csv` | 26 | 10 | `make ci` |
 | `inventory/native_vtable_merges.csv` | 1007 | 6 | `make native-vtable` |
 | `inventory/native_vtable_reach.csv` | 724 | 24 | `make native-vtable` |
 | `inventory/native_vtable_shared.csv` | 232 | 10 | `make native-vtable` |

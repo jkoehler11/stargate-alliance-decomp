@@ -23364,3 +23364,38 @@ open from two runs ago.
 Files: `tools/map-presets.py`, `Makefile`, `inventory/map_presets.csv`, `inventory/map_preset_census.csv`,
 `docs/systems/SQUADS.md`, `docs/CLASS_DEFAULTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`, and the artifact index/hashes
 pair. No game data, no decompiled output.
+
+### Execution notes (2026-12-01, the class-tree pages' six hand-typed tables are rendered from their artifacts)
+
+- **Task.** `docs/NATIVE_VM.md` and `docs/NATIVE_CLASS_TREE.md` carried six tables typed by hand -- the 492-table
+  census, the override counts, the live-heap offsets, the native vtable census, the merge census and the reach
+  census. Four tools produce those artifacts and none of them rendered its own table, so each of the six had
+  drifted from the artifact it describes.
+- **The renderer.** `tools/class-tree-docs.py` (new) renders all six from `inventory/` alone -- no dump, no boot
+  -- splices each between its `<!-- generated:NAME -->` pair with the shared `tools/docblock.py`, and `make ci`
+  runs its `--check-doc`, so a page that disagrees with an artifact fails the gate. `make class-tree-docs`
+  regenerates all six. `--check` is a shape self-test over the committed artifacts (six blocks, two or more data
+  rows each, every row at least two cells), which is what the tool-check contract sweeps.
+- **What regenerating settled, and the four numbers it moved.** `slots per table` **30-159 -> 30-143** (143 is
+  the extent rule's own ceiling, and `docs/UNKNOWNS.md` U8 has carried 30-143 all along); the `.text` reference
+  split "two immediates for 443, three or more for 63" -> **444 / 39, with 9 tables carrying one**; the override
+  paragraph's "466 named, 302 pairs, 200 classes over 658 slots, 39 classes adding 185, busiest 30 (62),
+  `Serialize` overridden by four" -> **492 named, 378 pairs, 238 classes over 802 slots, 327 added in 53
+  classes, busiest 30 (74) then 10 (53), `Serialize` by eleven** (named in the block: `Actor`, `Material`,
+  `Texture` and the sound family among them); and the page's header "478 of the 492 named, 14 unnamed" -> **all
+  492**, which the class map reached on 2026-11-21 through `table(Super(C)) = parent_va(C)` (the class-map note
+  above). The sections below the header still quote the 14 / 24 / 26-unnamed vintages; the header now says so
+  rather than silently disagreeing with them.
+- **The merge census carried two vintages in one sentence.** The block states 1,007 runs / 724 starts / 476
+  beginning with a table / 114 holding two or more, and the prose that said "704 ... (724 once every store form
+  is read)" and "109 runs" now reads the one set the artifact holds; the store-form note keeps only its own
+  measurement (28 rows moved, the 1,503-store cross-check against the operand census).
+- **No number is typed into the renderer.** Every cell is a count, a set size or an extreme read from the CSV;
+  a block whose artifact lost a row fails `--check` rather than rendering a zero. `+0x1c` is the one row with no
+  artifact row at all -- the title-screen heap's negative -- and it is rendered from the offset list, so the
+  table keeps all six displacements.
+- **Files.** `tools/class-tree-docs.py` (new), `Makefile` (target, `.PHONY`, help line, one `ci` line),
+  `docs/NATIVE_VM.md`, `docs/NATIVE_CLASS_TREE.md`, `docs/UNKNOWNS.md` U8, `PLAN.md`, and the index/hashes pair.
+  No game data, no decompiled output.
+- **Not in this PR.** U8's layout question itself (its two routes -- a class layout or a typed receiver -- are
+  unchanged), and the sweep of the page sections whose 14 / 24 / 26-unnamed counts predate the map's closure.

@@ -1,15 +1,15 @@
 # The class tree measured from the constructors
 
-`inventory/xbe_class_table_names.csv` names **478 of the 492** per-class tables in `.rdata`: from the
+`inventory/xbe_class_table_names.csv` names **all 492** per-class tables in `.rdata`: from the
 class literal a registration site pushes (`tools/class-table-names.py`), from the constructor tree
 (`name_rule` `tree-paired`), and — for four tables — from the base a ladder's slots name
 (`name_rule` `slot-file-token`: `0x004c93d0` `Viewport`, `0x004d0318` `NetDriver`, `0x004d03c8`
-`NetConnection`, `0x004fa390` `Channel`, all four applied 2026-11-21). The 14 it leaves unnamed are the
-engine's own base classes — `Player`, `RenderDevice`, `Download`, … — whose registration is
-not a generated `ucpp` stub, so there is no stub body for a table store to sit in (`docs/UNKNOWNS.md`
-U8). Of the 24 tables the literal path cannot reach, six are paired by a child-super rule calibrated on
-the names the literal does carry and **applied to the map**, five carry a family hint, and the last 13
-stay open (`inventory/class_table_name_pairs.csv`, the 2026-11-15 notes in `PLAN.md`).
+`NetConnection`, `0x004fa390` `Channel`, all four applied 2026-11-21), and from the equation the
+installers write on both sides (`name_rule` `child-parent-edge`, `base-store-ancestor`,
+`hierarchy-ancestor`): the map has been **492 of 492 since 2026-11-21**, when the last three names
+came from `table(Super(C)) = parent_va(C)` (`PLAN.md`'s class-map note). The sections below were
+written while it still had 14, 24 and 26 unnamed tables; those counts are kept as the vintages that
+measured them, and `docs/UNKNOWNS.md` U8 carries the closure.
 
 This page is the second instrument: the subclass relation the constructors themselves encode, and what
 it can and cannot name. `tools/class-tree-edges.py`; it reads `inventory/class_constructors.csv`,
@@ -738,10 +738,12 @@ The static half above ends on a layout, and a boot can read one: `GObjObjects` h
 `+0x00` is its class's table, `+0x24` its `UClass` and that class object's `+0x20` its `FName`
 (`tools/xemu/names.py`, measured by `class-tables-live.py`). `tools/xemu/field-objects.py` walks the array, reads the
 six offsets across the whole live heap, and reports per offset which class holds **another live object** there and
-what class it holds (`inventory/field_object_owners.csv`, 779 rows). Measured 2026-11-12 at the title screen:
+what class it holds (`inventory/field_object_owners.csv`, 779 rows; the table is rendered by
+`tools/class-tree-docs.py`, `--check-doc` in `make ci`). Measured 2026-11-12 at the title screen:
 **42,128 of 42,137** array entries are plausible objects, every class header read (0 unreadable), 294 blocks /
 19.3 MB / 998 RSP calls.
 
+<!-- generated:field-objects -->
 | offset | sites | owner classes | held classes | largest single population |
 |---|---:|---:|---:|---|
 | `+0x2c` | 28,591 | 78 | 28 | `Function` holds `Function` 7,637 of 8,510 |
@@ -749,7 +751,8 @@ what class it holds (`inventory/field_object_owners.csv`, 779 rows). Measured 20
 | `+0x310` | 9,770 | 58 | 27 | `Function` holds `LinkerLoad` 7,904 of 8,496 |
 | `+0x48` | 765 | 58 | 45 | `Package` holds `LinkerLoad` 71 of 332 |
 | `+0x220` | 714 | 38 | 35 | `Class` holds `Function` 533 of 1,004 |
-| `+0x1c` | **0** | 0 | 0 | none |
+| `+0x1c` | **0** | 0 | 0 | none (no live object holds a live object here) |
+<!-- /generated:field-objects -->
 
 **A shared displacement is not a shared field, and the heap says so with numbers.** The six offsets resolve to
 **149 distinct owner classes**, and inside one offset two meanings sit side by side: at `+0x2c` a `Shader` holds a
@@ -828,10 +831,19 @@ slots. The previous note's 26 is that over-read, corrected here.
 measured three independent ways: an exact function start in `symbols/xbox_functions.csv` (`map`), a
 direct `E8 rel32` call target (`call`), and "the bytes ending one past it complete a terminator"
 (`tail`: `ret`, `ret imm16`, `int3` fill, `jmp rel8`/`rel32`, `jmp [reg]`/`jmp [reg+disp]` with the
-displacement inside the window). On the first table the scores are `map` **6 of 21**, `call` **0 of
-21**, `tail` **21 of 21**; the sibling scores 2 / 0 / 5. A census that required a known function
-start would leave three quarters of the table unnamed and the extent undefined, while the terminator
-rule needs neither a map nor a decompiler and covers all of it. That is why the tool makes `tail`
+displacement inside the window). The scores are rendered from `inventory/native_vtable_census.csv`
+(`tools/class-tree-docs.py`; `--check-doc` in `make ci`):
+
+<!-- generated:native-vtable-census -->
+| table | slots | `map` | `call` | `tail` | body bytes | dispatch bodies |
+|---|---:|---:|---:|---:|---:|---:|
+| `0x0053f770` | 21 | 6 | 0 | 21 | 648 | 4 |
+| `0x0053f7c4` | 5 | 2 | 0 | 5 | 110 | 4 |
+| **the run** | **26** | 8 | 0 | 26 | 758 | 8 |
+<!-- /generated:native-vtable-census -->
+
+A census that required a known function start would leave three quarters of the table unnamed and the
+extent undefined, while the terminator rule needs neither a map nor a decompiler and covers all of it. That is why the tool makes `tail`
 its primary rule and reports `map`/`call` beside it.
 
 **The bodies dispatch the pair U8 counts, through one field.** Slot 17 (`0x33122a`) and slot 18
@@ -856,9 +868,19 @@ caller that asserts with a source path, not another boot.
 The `0x53f770` case is not a curiosity: the linker packs every class's vtable back to back in
 `.rdata`, so "count code pointers until one is not code" merges neighbours wherever two tables are
 adjacent. `tools/native-vtable.py --block` (`inventory/native_vtable_merges.csv`) walks **every** run
-of three or more code pointers in `.rdata` and splits each at its install stores: **1,007 runs**,
-**704 table starts**, **468 runs that begin with a table**, and **109 runs holding two or more
-tables** (the store-form fix in the last section moves these to **724 / 476 / 114**).
+of three or more code pointers in `.rdata` and splits each at its install stores. The counts are
+rendered from `inventory/native_vtable_merges.csv` (`tools/class-tree-docs.py`; `--check-doc` in
+`make ci`):
+
+<!-- generated:native-vtable-merges -->
+| measurement | value |
+|---|---|
+| runs of three or more code pointers in `.rdata` | 1,007 |
+| table starts the stores split them into | 724 |
+| runs that begin with a table | 476 |
+| runs holding two or more tables | 114 |
+| widest run | `0x004ef4e0`, 2,745 slots, 20 tables |
+<!-- /generated:native-vtable-merges -->
 
 The merges are not marginal. `0x4c7958` is one run of 233 dwords that installs **six** tables
 (`0x4c7958`, `0x4c7a10`, `0x4c7ac8`, `0x4c7b88`, `0x4c7c00`, `0x4c7c78`) -- the `Material` /
@@ -868,8 +890,8 @@ them reads as a single table if the run is taken as the unit.
 
 **What this changes, and what it does not.** The 492 UObject class tables were named from their
 install literals, so their *starts* are unaffected -- but their *slot counts* are read from the next
-start, and 109 runs show that the next start is not always the next run. The same holds for every
-native interface: 704 install-started tables in `.rdata` (724 once every store form is read), against the 492 the map holds, so a large
+start, and 114 runs show that the next start is not always the next run. The same holds for every
+native interface: 724 install-started tables in `.rdata`, against the 492 the map holds, so a large
 minority of them are native C++ vtables like the `+0x220` helper's, and for those the install store
 is the only delimiter there is. `make native-vtable` writes both artifacts, so a run that looks like
 one table can be checked against the stores that say otherwise.
@@ -881,11 +903,21 @@ two notes above leave open -- 724 install-started tables against 492 mapped clas
 could the other 232 names come from? -- by sweeping `.text` once with `objdump` (8 s over the 4.2 MB
 section) and classifying every instruction whose operand holds a table address or a table slot:
 `install` (`mov [mem],imm32`), `load` (`mov reg,imm32`), `lea reg,[abs]`, `push`, `absolute`
-(`call`/`jmp DWORD PTR ds:<slot>`) and `other`.
+(`call`/`jmp DWORD PTR ds:<slot>`) and `other`. The counts are rendered from
+`inventory/native_vtable_reach.csv` (`tools/class-tree-docs.py`; `--check-doc` in `make ci`):
 
-**722 of the 724 tables are named by their install store and by nothing else.** No table address is
+<!-- generated:native-vtable-reach -->
+| measurement | value |
+|---|---|
+| install-started tables | 724 (492 mapped, 232 unmapped) |
+| named by their install store and nothing else | 722 |
+| also named by a fixed `call` | 1 (`0x00564dbc`, 9 slots) |
+| dispatched through a register base (`mov reg,table` + `call [reg+disp]`) | 0 of 724 |
+<!-- /generated:native-vtable-reach -->
+
+**All but two of the 724 tables are named by their install store and by nothing else.** No table address is
 pushed as an argument, and **no site dispatches through a register base** -- `mov reg,table` followed
-by `call [reg+disp]` -- anywhere in `.text`: 0 of 724. A vtable here is only ever reached through an
+by `call [reg+disp]` -- anywhere in `.text` (0 of 724, the block above). A vtable here is only ever reached through an
 object pointer the code loaded from memory, so a call site cannot be where a table's name comes from:
 the caller never says which table it is calling. That closes the route the last note's next step
 proposed ("a name could come from a caller rather than a literal") -- there is nothing to find at
@@ -924,8 +956,8 @@ unmapped tables installed once and a long tail: `0x4c7860` (22 slots) has 41 sto
 `immediate_store` accepted `c7 /0` only for mod 00/01/10 **without a SIB byte**, so
 `mov [ebp+disp8],imm32` (modrm `45`) and `mov [esp+disp8],imm32` (modrm `44 24`) were dropped, and
 `0x4dd488`'s run of 132 dwords read as two tables (22 + 110) instead of six of 22. With
-`store_prefix_len` decoding every form, the same walk reports **724 table starts** (not 704), **476
-runs begin with a table** (not 468) and **114 runs hold two or more** (not 109); 28 rows of
+`store_prefix_len` decoding every form the same walk reports the counts above -- 724 starts against
+the 704 it read before, 114 runs holding two or more against 109; 28 rows of
 `inventory/native_vtable_merges.csv` move, including `0x4c85b0` and `0x4c9a98` (25 and 22 slots),
 which had no install store at all and now start tables. The two scans agree once both reach the whole
 addressing space: `objdump`'s operand census and the byte-level store census count the same 1,503
