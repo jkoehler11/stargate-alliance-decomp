@@ -1600,6 +1600,25 @@ none a registration) and `0x002e8260` (base of three named ctors, own table `0x4
 that names a class; the first is settled by reading its three callers' bodies, the second only by naming
 `0x4cfe68`.
 
+**Measured 2026-12-01: the typed receiver is taken, and it is not a `UObject`.** This entry's oldest
+sentence -- "what would settle the first: a call site that dispatches `+0x4c`/`+0x50` through a known
+object" -- is read here, one hop past the origin `inventory/vcall_receiver_sites.csv` already classified.
+`tools/vcall-provenance.py` (`make vcall-provenance`, `inventory/vcall_receiver_provenance.csv`) decodes the
+producer each site records and scores the receiver against the one fact that decides the question: is its
+first dword one of the 492 class tables? **Seven of the 55 sites have a receiver the image types, and none is
+a `UObject`.** Two are `this` inside `FUN_0001daf0`/`FUN_0001db50`, which are slots 15 and 20 of the native
+table `0x004c9858` -- 22 slots and the literal `WindowsFileWriter` right after them -- and both call that
+table's own slot 19. Two are the producer `+0x04` (`CreateFileReader`), whose static body installs
+`0x004d3118` on the object it returns (22 slots, again no class table): a reader. One is
+`0x0029270c`, the single site `fmgr_dispatch.csv` lists for the error file manager's slot 19, whose body
+`0x002783d0` is `mov eax,0x1; ret` -- a boolean query on the file manager. Two are the config object
+`0x005fbed4` this entry's own save chain named. **The other 48 are untyped by construction**: 28 field reads,
+14 stack slots, 2 frame slots, 1 argument and 1 `this` copy the image gives no table. So the site census is
+not evidence about slots 19/20 at all: the displacement is shared by FArchive and the file-manager
+interfaces, and the class tables' pair (`0x000c4f60`/`0x000c6d00`) is not reached by any dispatch this
+census can type. What is left of the slot question is the pair's own bodies -- static, and already read --
+and a guest breakpoint, which the unload window took as a negative.
+
 ## U9. Phase 4.2's signature libraries cannot be carried by this repository
 
 **Observed.** 12,347 of 14,280 functions are still `FUN_*`. 4.2 asks for MSVC 7.1 / Xbox SDK signature

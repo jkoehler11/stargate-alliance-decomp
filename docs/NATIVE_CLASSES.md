@@ -85,6 +85,11 @@ functions unimplemented.
 
 - **Which virtuals slots 19 and 20 are.** The override reads `[this+0x2dc] & 1` and then `[this+0xa4]`,
   `[+0xf4]`; the property classes do not override them, so nothing in the property track calls them.
+  **Measured 2026-12-01:** the route U8 named for it -- "a call site that dispatches `+0x4c`/`+0x50`
+  through a known object" -- is read, and it answers nothing about this table: seven of the 55 real
+  sites have a receiver the image types, and every one is a native interface (the file manager's
+  writer `0x004c9858` / reader `0x004d3118`, the error file manager `0x004d2fd0`, the config object).
+  `docs/NATIVE_CLASS_TREE.md`, *What the receiver is*.
 - **The 18 tables with no registration.** They are `0x004c78c0`, `0x004c9348`, `0x004c93d0`,
   `0x004c94b0`, `0x004d0318` and 13 more, listed in the CSV with the evidence column saying so (the
   26 below was this population before the tree pairing and the extent rule named eight). Their constructors exist (the `mov [this], table` store is

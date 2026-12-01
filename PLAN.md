@@ -23454,3 +23454,38 @@ pair. No game data, no decompiled output.
 - **Not in this PR.** U8's layout question itself (a class layout or a typed receiver still names the six
   field offsets), the 27th table's row in the parents census, and any re-derivation of the live reads -- the
   closure reads them, it does not re-take them.
+
+### Execution notes (2026-12-01, the slot-19/20 sites' receivers are typed, and not one is a UObject)
+
+U8 has carried one route since 2026-10-24: *"a call site that dispatches `+0x4c`/`+0x50` through a known
+object"*. The census that route needs exists (`inventory/vcall_receiver_sites.csv`, 55 real sites, each with
+its origin), so what was missing was the last hop -- what the object at each site *is*.
+
+- **`tools/vcall-provenance.py`** (`make vcall-provenance`, `inventory/vcall_receiver_provenance.csv`, 55
+  rows) takes each row's producer evidence and resolves it: an absolute global against the file-manager
+  singletons and the config object, a call's return value against the file manager's own slot sites, and
+  `this` against the native table whose slot list names the containing body. Every typed row carries the
+  vtable, its slot count, the identifier after its last slot where there is one, and whether it is one of
+  the 492 class tables.
+- **Seven of the 55 sites are typed and none is a `UObject`.** The two `this` copies sit in
+  `FUN_0001daf0`/`FUN_0001db50`, slots 15 and 20 of `0x004c9858` -- 22 slots, ending on `WindowsFileWriter`
+  -- and both call that table's own slot 19, which is the displacement collision in one line. The two
+  producer sites are the file manager's `+0x04`, whose static body installs `0x004d3118` (22 slots) on the
+  reader it returns. One is the error file manager's slot 19 (`0x002783d0`, `mov eax,0x1; ret`), the only
+  site `fmgr_dispatch.csv` lists for that slot. Two read the config object `0x005fbed4`. The other 48 are
+  28 field reads, 14 stack slots, 2 frame slots, 1 argument and 1 `this` copy that no artifact types.
+- **The consequence is a negative with a boundary**: the site census cannot name the class tables' slots
+  19/20, because the sites are FArchive and file-manager dispatches; the pair's own bodies and a guest
+  breakpoint (taken, silent) are what remain. The page's origin paragraph -- which read the field-heavy
+  split as evidence *for* the pair -- is corrected in place.
+- **Gates.** `--check` drives the four decoder cases (global, field, a call's result, an `eax` with no call
+  above it) and `--check-doc` recomputes the block from the committed CSV, both in `make ci`; the block is
+  rendered by `make vcall-provenance-doc`.
+- **Not in this PR.** The two `call-result` rows whose producer is a sibling of a listed file-manager site
+  (`0x00012a67`, `0x000598ed`) -- `fmgr_dispatch.csv` lists one site per slot, so the join misses them --
+  and any re-read of the 28 field origins, which need the class layout U8 still lacks.
+
+Files: `tools/vcall-provenance.py` (new), `inventory/vcall_receiver_provenance.csv` (new), `Makefile`,
+`docs/NATIVE_CLASS_TREE.md` (the new section and the origin paragraph corrected), `docs/NATIVE_CLASSES.md`
+(the slot-19/20 bullet), `docs/UNKNOWNS.md` U8, `PLAN.md`, and the artifact index/hashes pair. No game data,
+no decompiled output, no boot.

@@ -747,8 +747,73 @@ The 28 field reads are six displacements (`mov ecx,[esi+0x4c]`, `[esi+0x48]`, `[
 `mov reg,[esp+..]`, 5 `pop` and 2 `[ebp-0x40]`; the 3 absolute `.data` reads are `0x5fbed4` twice, at the last
 dword of its section, and `0x5bf514` once, whose pointer `0x5c1a0c` is not a class table; and the 3 `this`
 copies are chains `esi<-ecx` whose `ecx` is never written. So the pair is mostly dispatched on an object
-*another object holds* (28 of 55), not on the caller's own `this`: a vtable-level virtual that the 165
-`Actor`-subtree tables and the classes reached through these fields both carry.
+*another object holds* (28 of 55), not on the caller's own `this`. What those objects are is the next
+section's question, and its answer is not a class table: they are archives, file managers and the
+config object, so this origin split is not evidence about the class tables' pair.
+
+## What the receiver *is*: seven typed, and none of them a `UObject` (2026-12-01)
+
+The origin census above says where the object pointer comes from; U8's question is what the object is,
+because a `call [[obj]+0x4c]` is only a class-table slot 19 if `[obj]` is one of the 492 tables. The route
+this page named for it -- "a typed receiver at one of the 106 sites" -- is read here, per site, from the
+origin evidence each row already carries, and the answer is a negative with names: **seven of the 55 sites
+have a receiver that can be typed, and not one is a `UObject`.** The other 48 read the object out of a
+field, a stack slot, a frame slot or an argument, and no artifact in the tree types those.
+
+<!-- generated:vcall-provenance -->
+| receiver | sites | of | what it is |
+|---|---:|---:|---|
+| `file-manager` | **1** | 55 | the file manager's singleton -- a native C++ interface |
+| `archive` | **2** | 55 | an archive a file-manager create returned -- a native C++ interface |
+| `config-object` | **2** | 55 | the config object `0x005fbed4` -- a native C++ interface |
+| `this` | **3** | 55 | the function's own `this` (typed only where a native vtable names the body) |
+| `untyped-field` | **28** | 55 | read out of a field of another object the image does not type |
+| `untyped-stack` | **14** | 55 | a stack slot the image does not type |
+| `untyped-frame` | **2** | 55 | a frame slot the image does not type |
+| `untyped-argument` | **1** | 55 | an argument the image does not type |
+| `call-result-unnamed` | **2** | 55 | a call's return value the file-manager census does not name |
+
+**7 of the 55 sites have a typed receiver, and 0 of those is a `UObject`** (its first dword one of the 492 class tables).
+
+| site | slot | interface | vtable | slots | table ends on | a `UObject`? |
+|---|---:|---|---|---:|---|:--:|
+| `0x0001daf6` | 19 | `this` | `0x004c9858` | 22 | `WindowsFileWriter` | no |
+| `0x0001db55` | 19 | `this` | `0x004c9858` | 22 | `WindowsFileWriter` | no |
+| `0x0007f097` | 19 | `config-object` | - | - | - | no |
+| `0x0029270c` | 19 | `file-manager` | `0x004d2fd0` | - | - | no |
+| `0x000121f9` | 20 | `archive` | `0x004d3118` | 22 | - | no |
+| `0x0001c426` | 20 | `archive` | `0x004d3118` | 22 | - | no |
+| `0x00058670` | 20 | `config-object` | - | - | - | no |
+<!-- /generated:vcall-provenance -->
+**The writer, twice.** The two `this` copies are `FUN_0001daf0` and `FUN_0001db50`, and both bodies are
+slots of the native table `0x004c9858`: 22 slots, and the literal `WindowsFileWriter` sits immediately after
+the last one, so the object in `this` is the file manager's writer, not a game object. Both call **its own
+slot 19** (`+0x4c`, `0x0001dc30`), which is the displacement collision stated exactly: an archive's `+0x4c` is
+the archive's twentieth virtual, and it has nothing to do with `0x000c4f60` at `+0x4c` of the class tables.
+
+**The archive, twice.** At `0x000121f9` and `0x0001c426` the producer instruction is the file manager's
+create slot `+0x04`, and the body that slot runs in the static image (`0x000341a0`, the *error* file
+manager's `CreateFileReader`) installs the table `0x004d3118` on the object it returns -- 22 slots, again no
+class table among them. So the pair those two sites dispatch is a reader's slots 19/20.
+
+**The file manager, once.** `0x0029270c` is the one site `fmgr_dispatch.csv` lists for the error file
+manager's slot 19 (`+0x4c`), whose body `0x002783d0` is `mov eax,0x1; ret`: the call asks the file manager a
+boolean and gets `1`. It is not a virtual dispatch on a game object at all.
+
+**The config object, twice.** The two `0x005fbed4` sites read the global the save chain names as its config
+source (`docs/UNKNOWNS.md` U5: the body that formats `%s%ssystem%s%s.%s` reads a property through that
+object's slot `+0x10` into a 0x400 buffer). It is a native interface with no class table, so `+0x4c`/`+0x50`
+there are its own slots again.
+
+**What that changes.** The 55 sites were read as evidence *for* the class tables' slot-19/20 pair -- "each
+site needs its receiver typed before the slot means anything", and the typing was expected to find the
+classes. Typed, they find archives and file managers: the sites are the engine's own file I/O and profile
+reads, and the pair `0x000c4f60`/`0x000c6d00` is not reached by any `.text` dispatch this census can type.
+U8's slot question therefore does not close from the site side at all; what remains is the pair's own body --
+which the two `Actor` overrides already give, as far as the image says -- and a guest breakpoint, which the
+unload window has already taken as a negative.
+
+## What holds the object: the field offsets, and the table that cannot name their owner
 
 ## What holds the object: the field offsets, and the table that cannot name their owner
 
