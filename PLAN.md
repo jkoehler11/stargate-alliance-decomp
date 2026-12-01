@@ -2681,6 +2681,25 @@ other 38 rows.
       three locator tie-breaks synthetically) + `inventory/t3d_arrays.csv` (16 rows) + `docs/T3D.md` (a new
       section and the generated block) + `make t3d` echoing the filename + this note. 73 maps in 67 s; no boot.
 
+      **The store has a vocabulary of eighteen properties, and every `map-named` class is carried** (2026-12-01,
+      `docs/MAP_EXPORTS.md`, `inventory/map_class_carriers.csv`, `tools/map-class-carriers.py`,
+      `make map-class-carriers`). U49's reference census said *whose* a named-only class is; this reads the
+      *site*. One walk over every located property block of all 73 maps decodes each `Object`/`Class` value and
+      each `Array` that is a count followed by exactly that many compact indices, and resolves the index against
+      the map's own class imports: **2,348 sites name one of 108 named-only pairs (1,466 scalar, 882 array
+      elements), 176 name a class the same map places (the control), and 0 name a package outside the
+      eighteen** — so the arm a site lands on is the target's status in that map, not the property's reading.
+      **660 of the 664 rows are carried, 108 of 110 pairs, and all 19 `map-named` classes are among them.**
+      `StargateVehicles.APC` — named in `M10C` and `M10D`, placed in neither — is the one that needed the array
+      rule: it sits in a `BlockingVolume`'s `BlockedClasses`, which is also the largest carrier in the corpus
+      (**786 sites, 22 classes, 30 maps**). The rest is semantics rather than residue: rosters (`PawnClass` 322,
+      `DefaultPlayerClass` 27, `AllowedTeamMembers` 16), loadouts (`FavoriteWeapon` 188, `newWeapon` 55), squad
+      shapes (`PatrolFormation` 220, `AttackFormation` 150, `FormationClass` 48), damage (`DamageType` 76,
+      `ClassProximityType` 52), effects (four emitter properties, 320 sites) and spawns (`ControllerClass` 60,
+      `actorClass` 27, `EntryActor` 1). The residue is two pairs — `HummveeInteriorSeat` and
+      `HummveeMachineGun`, in `M04B` and `M16F` — a vehicle's own subobjects, which no located block, array or
+      import Outer names (57,500 of 194,190 exports, 29.6%, carry no readable block). What a carrier does *not*
+      say is whether the class is ever used: that is the runtime's answer, and 5.2's simulation half stays.
 - [x] 5.3 Extract the WAVs with speech/sound categorization (dialogue, SFX, music) and pull `Speech/` dialogue
       data. All three layers are now counted: 1,364 speech lines (150.8 MiB), 1,923 music WAVs (348 MiB, 16 groups) and
       **3,047 sound effects inside 55 `.uax` packages** (88 MiB) — the last of which needed the package reader, not an
