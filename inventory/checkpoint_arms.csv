@@ -23,6 +23,10 @@ load-preload-deep,linker-assert,0x66581,68c0dd4d00e8a524ffff83c4,1,yes,asserts O
 load-preload-deep,postload-gate,0x665a4,3998f400000074128b06538b,1,yes,"tests the linker's +0xf4 word, which gates the two calls after the preload"
 load-preload-deep,postload-first,0x665b1,ff503c8b166a01538bceff52,1,yes,"the object's own vtable slot 0x3c, called with (0)"
 load-preload-deep,postload-second,0x665bb,ff526c8b4de447eb9ca19821,1,yes,"the object's own vtable slot 0x6c, called with (0,1)"
+load-preload-deep,open,0x134eb1,68108f500050e81426f2ff,1,yes,"the `Loading save game: %s` log: the reach control, first in any order"
+load-preload-deep,preload-call,0x6659e,ff52108b46103998f4000000,1,yes,"`call [edx+0x10]` on the object's linker, the preload virtual"
+load-preload-deep,preload-post,0x665a1,8b46103998f40000007412,1,yes,the instruction after that call -- fires only if the virtual returned
+load-preload-deep,post-pass,0x665e1,e85ac9ffff8b4de4a198216c00,1,yes,"the second loop's per-object call, FUN_00062f40"
 load-preload,open,0x134eb1,68108f500050e81426f2ff,1,yes,"the `Loading save game: %s` log, on every route into the loader"
 load-preload,endload-zero,0x664bf,33c9895dfc895de0894de4895de8,1,yes,the body past the count test: only the EndLoad that takes GObjBeginLoadCount to zero gets here
 load-preload,loop,0x66560,3bf97d608b45e08b34b8,1,yes,"the walk's head: `cmp edi,ecx` against the list's count"

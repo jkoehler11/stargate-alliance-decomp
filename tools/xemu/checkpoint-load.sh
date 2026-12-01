@@ -102,6 +102,9 @@ if [ -n "$BRK" ]; then
   # An arm that stays armed records every hit, which is what a pass entered once per object needs: a hot arm
   # is the only way to see the second iteration, and the last stop before the hang names the call it is in.
   [ -n "${SG1_BRK_KEEP:-}" ] && args+=( --brk-keep "--brk-stops=${SG1_BRK_STOPS:-40}" )
+  # One stop per arm is the trace: with keep-stops the copy retires on its first hit, so the log is the order
+  # the sites were reached and the last line before the hang is the call the checkpoint's load is inside.
+  [ -n "${SG1_BRK_KEEP_STOPS:-}" ] && args+=( "--brk-keep-stops=${SG1_BRK_KEEP_STOPS}" )
   IFS='|' read -r -a sends <<< "$SEND"
   for spec in "${sends[@]}"; do
     [ -z "$spec" ] && continue

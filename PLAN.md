@@ -22664,47 +22664,50 @@ Files: `tools/loadgame-resolver.py`, `tools/savegame-writer.py`, `inventory/load
 `docs/formats/sgs-checkpoint.md`, `docs/UNKNOWNS.md`, `PLAN.md`, and the artifact index/hashes pair.
 No game data, no decompiled output.
 
-### Execution notes (2026-11-30, a kept arm re-traps on its own address, and nine arms divide the pass the spent seven cannot)
+### Execution notes (2026-11-30, the ordered trace reads the checkpoint's pass: past the preload, then silent after the post-load calls)
 
 `accG` left one question open on the save surface -- *which* of the pass's three calls the checkpoint's `EndLoad` is
-inside -- and named the instrument: a second armed window, because every label is spent at its first hit and the
-pass ran once on the ordinary load before the checkpoint's. Two pieces of that window are built and one boot
-(`accH`) measured what the window does before it measures a branch.
+inside -- and named the instrument: a second armed window, because every label is spent at its first hit. Two pieces
+of that window are built, two boots measured them, and the second boot replaces `accG`'s bracket with a reading.
 
-- **A kept window.** `tools/xemu/checkpoint-load.sh` takes `SG1_BRK_KEEP=1` (`SG1_BRK_STOPS`, default 40) and passes
-  `--brk-keep`/`--brk-stops` to `drive.py`, which records every stop instead of spending a label at the first one.
-  The boot's provenance (`brk`, `brkfile`, `send` rows) is unchanged, so a kept run is as re-readable as a spent one.
-- **The nine arms that divide the ground.** `tools/xemu/arms/load-preload-deep.tsv` arms the sites the seven-arm set
-  never distinguishes: the copy (`0x6650e`), the drain that empties the global list (`0x66520`), the sort
-  (`0x66539`), the `Loading objects...` log (`0x66544`), the per-object flag test (`0x6656d`), the linker assert
-  (`0x66581`), the gate that decides the two post-load calls (`0x665a4`) and both of them (`0x665b1`, `0x665bb`).
-  `make checkpoint-arms` reads **31 arms in 5 committed sets, every pattern once in the image at the site its row
+- **A kept window, and the knob that turns it into a trace.** `tools/xemu/checkpoint-load.sh` takes `SG1_BRK_KEEP=1`
+  (`SG1_BRK_STOPS`, default 40) and `SG1_BRK_KEEP_STOPS=N`, and passes `--brk-keep`/`--brk-stops`/`--brk-keep-stops`
+  to `drive.py`. Without the per-copy limit a kept **Z0** arm re-traps on its own address (`drive.py` resumes from the
+  stopped eip and the breakpoint is still planted there): `accH` recorded **forty stops on `0x664bf`** between
+  +26.2 s and +29.5 s and nothing else. With `SG1_BRK_KEEP_STOPS=1` each copy retires on its first hit and the log is
+  the **order** the sites were reached.
+- **Thirteen arms that divide the pass.** `tools/xemu/arms/load-preload-deep.tsv` arms the copy (`0x6650e`), the
+  drain (`0x66520`), the sort (`0x66539`), the `Loading objects...` log (`0x66544`), the per-object flag test
+  (`0x6656d`), the linker assert (`0x66581`), the preload virtual (`0x6659e`) and its return (`0x665a1`), the gate
+  (`0x665a4`), the object's own slots (`0x665b1`, `0x665bb`), the second loop (`0x665e1`) and `open` (`0x134eb1`).
+  `make checkpoint-arms` reads **35 arms in 5 committed sets, every pattern once in the image at the site its row
   names**, and `make ci` holds the CSV and the page's table to it.
-- **What the boot measured is the window, not the branch.** `accH` (rebuilt disc sha256 `459d0adb…`, checkpoint
-  `5808309865…`, map index 12, `accG`'s send schedule) armed all seven patterns one copy each. The submit went in at
-  **+26.0 s**; the first stop is `endload-zero` `0x664bf` at **+26.2 s**, and the other **39 stops are that same
-  address** between **+26.2 s and +29.5 s**, one per stub round trip. `loop`, `preload-call`, `preload-post`,
-  `postload` and `post-endload` never fire and `open` never fires, because the stop budget is spent 3.3 s into a
-  150 s window.
-- **The cause is the resume.** A Z0 breakpoint is still planted on the instruction the stop reported, and `drive.py`
-  continues from that eip, so the CPU traps again before it can retire. A kept window therefore needs a **step over**
-  (unwatch, single-step, re-arm) in the keep path; without it `--brk-keep` records only the first site the guest
-  reaches, whatever the set. That is the next instrument, and it is a defect in the tool rather than a property of
-  the load.
-- **The control is inconclusive in this boot, so its ending is not attributed.** The `stat fps` control's own shots
-  stop repainting (`r0b-30` 26 px, `r0c-70` 5 px) while the CPU is 6/6 **outside** the kernel; after the load the
-  frame repaints once (`r1b-30`, 7,034 px) and every later shot is 0 px with the CPU 6/6 **in the kernel**
-  (`0x80024a97`/`0x80024a98`) -- the shape `accG` read, but not separable here from forty stub stops taken inside the
-  load window.
+- **The ordinary pass, one object, 1.1 s.** `accI` (rebuilt disc sha256 `459d0adb…`, checkpoint `5808309865…`, map
+  index 12, `accG`'s send schedule) with all thirteen arms one copy each: submit at +26.0 s, then copy **+26.2**,
+  drain **+26.4**, sort **+26.5**, log **+26.6**, flag test **+26.7**, preload **+26.9**, its return **+27.0**, gate
+  **+27.1**, second loop **+27.3**. One flag test and one preload: the copied list held one object.
+- **The checkpoint's pass gets past the preload.** `open` fires at **+35.0 s**, then the object's own slots at
+  **+35.2 s** (`+0x3c`, called with `0`) and **+35.4 s** (`+0x6c`, called with `(0,1)`), then nothing for the rest of
+  the window and `post-endload` `0x73712` silent as in `accG`. The gate at `0x665a4` sits after the preload call, so
+  reaching those stops means a preload **returned**.
+- **So the page's earlier reading is withdrawn.** The block is not the copy/sort and not the preload virtual; the
+  checkpoint's `EndLoad` walks its list, gets the preload back and stops after both per-object post-load calls. What
+  is left is the second loop's `FUN_00062f40` for a later object (`0x665e1`, spent by the ordinary pass at +27.3) or
+  the tail's package-slot sweep (`0x6c2188`/`0x6c218c`, the `+0x10` store it zeroes).
+- **The linker assert is a refusal site, and its silence is a reading.** `0x66581` sits in the assert's failure
+  block, so it can only fire when an object has no linker; it stayed silent through both passes.
+- **The control is inconclusive, the CPU is not.** The `stat fps` control's own shots stop repainting in both boots
+  while the CPU runs outside the kernel, so the post-load freeze is not attributable from the shots alone; the
+  samples after the load are 6/6 **in the kernel** in `accG`, `accH` and `accI`.
 
-**Next.** Step over the armed instruction in `drive.py`'s keep path, then re-run `accH`'s command with
-`SG1_BRK_FILE=tools/xemu/arms/load-preload-deep.tsv SG1_BRK_KEEP=1`: the stops then record the pass's iterations and
-the last one before the hang names the call, which closes the pass question and leaves only the acceptance HUD frame.
+**Next.** The same trace with `--brk-keep-stops=2` on a focused set -- the second loop (`0x665e1`), both post-load
+slots, and the tail's package-loop head with the `+0x10` store it zeroes -- so the checkpoint's second pass is
+separated from the ordinary pass's first and the last stop before the hang names the call. The HUD frame follows it.
 
-- [~] 6.4 **a rebuilt checkpoint a load accepts** -- the format side is complete and the route reaches the loader;
-  the pass question now has a window that is built and measured to be blocked by its own resume, so what is left is
-  the step-over, the boot that uses it, and the HUD frame.
+- [~] 6.4 **a rebuilt checkpoint a load accepts** -- the format side and the loader route are complete, and the
+  pass question now names its bracket's two survivors: the second loop's post-load sweep for a later object, or the
+  package-slot tail. What is left is the two-hit trace over those, and the HUD frame.
 
 Files: `tools/xemu/checkpoint-load.sh`, `tools/xemu/arms/load-preload-deep.tsv`,
-`inventory/checkpoint_arms.csv`, `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`. No game data, no
-decompiled output.
+`inventory/checkpoint_arms.csv`, `inventory/artifact_hashes.csv`, `docs/ARTIFACTS.md`,
+`docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`. No game data, no decompiled output.
