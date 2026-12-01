@@ -7608,9 +7608,21 @@ package differently from its file: **2,077 rows, 20,787 exports, import `Gamepla
 matches object names case-insensitively, so the census column carries the file's spelling and the difference is
 counted in the tool's own output rather than silently joined away.
 
-**What is still open here.** `inventory/map_class_refs.csv` — the "a map names this class" census, which gives
-the `map-named` label to 19 classes no map instantiates — is built from the same import tables and still has no
-package column. That is the same one-field read applied to the reference census, and it is the next instrument.
+**Answered (2026-12-01, third pass): the reference census takes the same read, and it moved no label.**
+`inventory/map_class_refs.csv` is now one row per (map, package, class), with `package` and `via_package` beside
+`here`/`via`: **6,932 rows = 6,268 instantiated + 664 named-only over 110 (package, class) pairs** -- the same
+labels over the same rows -- and **110 names**, so no map's import table holds one class name under two packages
+and the column names a declarer rather than re-counting. The 19 `map-named` classes now say whose they are, and
+the nine names outside the eighteen packages keep their packages instead of being filed anonymously
+(`Core.Package`, `Engine.Level`, `Engine.Model`, `Engine.Polys`, `Engine.StaticMesh`, `Engine.StaticMeshInstance`,
+`Engine.TerrainSector`, `Engine.ConvexVolume`, `Engine.KMeshProps`).
+
+Two consequences. `tools/class-reach.py` joins the channel on the pair, which zeroes
+`StargateContent.ACTION_ChangeVehicleStatus`'s `map_refs`/`map_placed` (2/2 -> 0/0): the declaration that is
+placed is `StargateGame`'s, so no map names the content package's. And the by-name rewrite surfaced a defect in
+`via`: it had been picked in set-iteration order, so 394 rows named a placed descendant the map only happened to
+hold; preferring the class's own export, **6,261 of 6,268** instantiated rows name themselves and **7** go
+through a descendant (`docs/MAP_EXPORTS.md`, `inventory/map_census_compare.csv`).
 
 ## U50. The defaults stream writer closes 1,981 of 1,981 blocks, with nothing refused and nothing differing
 

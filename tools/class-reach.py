@@ -49,7 +49,10 @@ uncensused, and both are read from committed artifacts so this tool stays dump-f
     implementation label and not reach.
   * `inventory/map_class_refs.csv` -- a `.unr` import table names the class while no export of that map
     instantiates it or a descendant. A shipped level holds the class literal, so `map-named` outranks a
-    `config` value (the carrier is content) and still does not claim instantiation.
+    `config` value (the carrier is content) and still does not claim instantiation. The census carries the
+    **package** the map's own import chain names (U49), so the channel is joined on the (package, class) pair:
+    a map holding `StargateContent.ACTION_ChangeVehicleStatus` while placing `StargateGame`'s must not make the
+    one it places look merely named.
 
 Precedence after this: content > `defaults-reached` > `code-referenced` > `native-compiled` > `map-named` >
 `config-named` > `type-referenced` > `unreferenced`.
@@ -162,9 +165,10 @@ def build():
     map_refs = collections.Counter()
     map_placed = collections.Counter()
     for r in rows("map_class_refs.csv"):
-        map_refs[r["class"]] += 1
+        pair = (r["package"], r["class"])
+        map_refs[pair] += 1
         if r["here"] == "instantiated":
-            map_placed[r["class"]] += 1
+            map_placed[pair] += 1
 
     out = []
     for r in classes:
@@ -235,7 +239,7 @@ def build():
             # evidence one file weaker. Each outranks a declared type, which says only that a variable exists.
             if r["class"] in native:
                 r["reach"] = "native-compiled"
-            elif map_refs[r["class"]] and not map_placed[r["class"]]:
+            elif map_refs[(r["package"], r["class"])] and not map_placed[(r["package"], r["class"])]:
                 r["reach"] = "map-named"
             elif config_refs[r["class"]]:
                 r["reach"] = "config-named"
@@ -244,8 +248,8 @@ def build():
         r["config_refs"] = config_refs[r["class"]]
         r["native_copy"] = 1 if r["class"] in native else 0
         r["exec_thunks"] = int(native[r["class"]]["exec_thunks"]) if r["class"] in native else 0
-        r["map_refs"] = map_refs[r["class"]]
-        r["map_placed"] = map_placed[r["class"]]
+        r["map_refs"] = map_refs[(r["package"], r["class"])]
+        r["map_placed"] = map_placed[(r["package"], r["class"])]
     return out
 
 
