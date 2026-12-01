@@ -7514,9 +7514,15 @@ version of the rule refuse every drop. `--roundtrip-new` is the measurement: `Si
 `--body` of `040b47` adds a 1,017th name and a 1,810th export and dropping it again returns the shipped
 `StargateMenus.u`, sha256 `773c6f97…`, byte for byte. A **middle** removal is measured too (2026-11-30, #1108): the
 records after the cut renumber in all three spellings (signed `class`/`super`, plain-int `outer`, payload-front
-values) and the read-back compares the two tables at name level with the record deleted. What is *still* refused is a
-declaration that owns exports (`SGPageBase.InitComponent`'s parameter exports 762 and 765) -- the cascade is the
-next shape -- while a declaration **other records override** is no longer refused: the overrides take the dropped
+values) and the read-back compares the two tables at name level with the record deleted. A declaration that **owns
+exports** is measured too (2026-11-30): a function's parameters and its return value are records of their own whose
+`outer` is the function -- 9,335 of the 12,472 `Function` exports own one, 24,508 records between them
+(`inventory/function_children.csv`) -- so the cut takes the whole `outer` chain and shifts the table **once**
+against the removed set. `SGPageBase.InitComponent` loses exports 5, 762 and 765 and every one of the 1,806
+survivors names the same object it named before, with the other 16 packages byte-identical as the control
+(`make package-cascade`, `inventory/package_cascade.csv`). What is *still* open is the inverse: `--add` writes a
+record with `Children` 0, so a declaration that takes arguments has no writer path back in. A declaration **other
+records override** is no longer refused: the overrides take the dropped
 record's own `super`, in the record and in the front, and `make package-superdrop` measures both spellings of that
 value (0 and an import, `inventory/package_superdrop*.csv`, `docs/COMPILE.md`).
 

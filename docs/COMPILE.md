@@ -139,11 +139,42 @@ payload's `name_end`, which reported `the shipped size dword is 452984832, the r
 bodies: a header read four bytes off, not a rule that failed. The writer now re-locates a payload whose front it
 rewrote and keeps the indices of those payloads (`fronts_touched`), so the front and the header cannot drift apart.
 
-**What the cut still refuses: a declaration that owns exports.** `SGPageBase.InitComponent` (export 5) is the
-`super` of exports 148, 260 and 505 *and* the outer of exports 762 and 765 -- its parameters are exports whose
-`outer` is the function, so cutting it would leave two records naming a parent that is gone. The tool answers
-`is referenced by export 762's outer, export 765's outer` and writes nothing; the cascade (drop the children with
-it, then renumber both) is the next shape, and the two childless overrides above are what the remap was measured on.
+**A declaration that takes arguments owns records, and the cut takes them with it (measured 2026-11-30).**
+`SGPageBase.InitComponent` (export 5) is the `super` of exports 148, 260 and 505 *and* the outer of exports 762 and
+765 -- its parameters are exports whose `outer` is the function -- so the cut used to answer `is referenced by
+export 762's outer, export 765's outer` and write nothing. That refusal is not an edge case: **9,335 of the 12,472
+`Function` exports own at least one child record, 24,508 records between them** (largest 28), and the children sit
+wherever the compiler put them, not beside the function -- so a writer that removes "the record" leaves records
+naming a parent that is gone. A parameter is a record, and a declaration's removal removes its records.
+
+`--drop` now takes the whole `outer` chain (the function, its parameters, its return value, recursively) and shifts
+the table **once** against the removed set: `renumber_after_removal` takes an export number or a set, and every
+positive `class`/`super`/`outer`, every payload front and every payload index moves by the number of removed records
+below it. A cascade removed one record at a time would renumber against a table that is still moving, which is why
+the pass is atomic. `make package-cascade` runs it over **all 18 packages**, so the artifact carries its own control:
+
+| | `StargateMenus/SGPageBase.InitComponent` | `AmbientCreatures/TransientAmbientCreature.PickDestination` |
+|---|---|---|
+| the declaration | export 5, `super` -122 (`I:InitComponent`) | export 70, `super` 0 |
+| records removed with it | **2** (762, 765 -- `MyOwner`, `MyController`) | **2** (`P`, `ReturnValue` -- a struct return) |
+| overrides remapped | **23** -> `I:InitComponent` | **4** -> none |
+| exports | 1,809 -> **1,806** | 367 -> **364** |
+| class text | 1,940 -> **1,306** characters (-634, -22 lines) | 7,328 -> **7,239** (-89, -5 lines) |
+| payloads whose length moved | **26** (the text and 25 fronts crossing a compact width) | **5** |
+| file | 285,884 -> **284,975** | 73,342 -> **73,128** |
+| two runs | sha256 equal (`92aaf860…`) | equal |
+| read-back | 1,806 of 1,806 records name the same object | 364 of 364 |
+| the other 16 packages | **byte-identical** (`identical=1` in the artifact) | |
+
+`inventory/package_cascade.csv` is the run; `inventory/function_children.csv` (`make function-children`) is the
+population it rests on, per package and as a kind histogram -- object parameters dominate (6,706 records), then
+floats (3,995), structs (3,536) and ints (3,324). A drop spec naming a package the run does not carry is now a
+failure rather than a silent no-op.
+
+**What the cascade does not prove.** The inverse is still open: `--add` writes a new record with `Children` 0, so a
+declaration that *takes arguments* has no writer path back in -- adding one means writing each parameter's own export
+record and payload front, which is a property-payload writer this project has not built. The drop is also one-way in
+the name table: the parameters' names stay (an unused name entry is legal), as they did for a childless drop.
 
 **A table edit that refuses after it has touched the table writes nothing.** The cut and the add both mutate
 `pkg.exports` before every refusal can be decided, and the payload loop walked the surviving records with the

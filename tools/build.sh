@@ -17,8 +17,16 @@
 # payload and rewrites the header's export count, and the class's text must lose the same block (the `--edit` file
 # above), or the two disagree and stage 6 refuses. The package is an expected diff like an edited one. A record
 # dropped from the middle renumbers every later record, a record another declaration overrides is remapped to that
-# declaration's own `super`, and a record that owns exports (a function with parameters) is refused by name --
-# indices are positions (`docs/COMPILE.md`, `make package-superdrop`).
+# declaration's own `super`, and a record that owns exports takes them with it: a function's parameters and
+# its return value are records of their own, removed in the same pass and renumbered once against the removed
+# set -- indices are positions (`docs/COMPILE.md`, `make package-superdrop`, `make package-cascade`).
+#
+# `--add PACKAGE/CLASS.FUNCTION[=DECLFILE]` is the other half: stage 6 appends a `Function` record built from the
+# rules `inventory/export_front.csv` measured, and the class's text has to carry the new declaration -- so it goes
+# with an `--edit` for that class, exactly as a drop does. A declaration the corpus does not carry has no emitted
+# body and takes `--body HEX` (the emitter's unit, trailer included). Which text is used is the tree's: when
+# `--text-dir` is in play the class text is an input, so stage 6 builds the record from the tree's text and inserts
+# nothing; without a tree it inserts the declaration into the shipped text.
 #
 #   tools/build.sh --dry-run                      # everything that needs no compiler
 #   SG1_DUMP=~/sg1/dump tools/build.sh            # + the dump-side stages (target `full`)
@@ -30,6 +38,9 @@
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit \
 #       --edit StargateMenus/SinglePlayerNewGame=$WORK/SPNG.uc \
 #       --drop StargateMenus/SinglePlayerNewGame.DoNo           # a declaration removed: its export and payload go
+#   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit \
+#       --edit StargateMenus/SinglePlayerNewGame=$WORK/SPNG.uc \
+#       --add StargateMenus/SinglePlayerNewGame.DoNewThing --body 040b47   # a declaration added
 #
 # Two targets (PLAN 6.4): `hybrid` is our scripts + the original assets, `full` is our scripts + re-extracted
 # assets. Both run the same compile/repack/describe stages; `hybrid` also places the shipped payloads when the
@@ -51,6 +62,8 @@ emit=0
 edits=""
 edited=""
 drops=""
+adds=""
+body_hex=""
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --dry-run) dry=1 ;;
@@ -68,6 +81,22 @@ while [ "$#" -gt 0 ]; do
                 */*.*) drops="$drops $1" ;;
                 *) echo "--drop takes PACKAGE/CLASS.FUNCTION"; exit 2 ;;
             esac
+            ;;
+        --add)
+            shift
+            case "${1:-}" in
+                */*.*) adds="$adds $1" ;;
+                *) echo "--add takes PACKAGE/CLASS.FUNCTION[=DECLFILE]"; exit 2 ;;
+            esac
+            ;;
+        --body)
+            shift
+            body_hex=${1:-}
+            case "$body_hex" in
+                ""|*[!0-9a-fA-F]*) echo "--body takes the script in hex"; exit 2 ;;
+            esac
+            shift
+            continue
             ;;
         --target)
             shift
@@ -91,6 +120,10 @@ if [ -n "$drops" ] && [ "$emit" != 1 ]; then
     echo "--drop needs --emit: the declaration's export goes away in stage 6, which --emit turns on"
     exit 2
 fi
+if [ -n "$adds" ] && [ "$emit" != 1 ]; then
+    echo "--add needs --emit: the declaration's export is written in stage 6, which --emit turns on"
+    exit 2
+fi
 say() { printf '%s\n' "$*" | tee -a "$summary"; }
 
 # A drop is a table edit as well as a text one, so its package is an expected diff like an `--edit` one: the writer
@@ -100,6 +133,11 @@ for spec in $drops; do
     pkg=${spec%%/*}
     edited="$edited $pkg"
     say "DROP  $spec  (expected to differ: $pkg.u)"
+done
+for spec in $adds; do
+    pkg=${spec%%/*}
+    edited="$edited $pkg"
+    say "ADD   $spec  (expected to differ: $pkg.u)"
 done
 
 stage() {  # stage NAME COMMAND...
@@ -239,9 +277,12 @@ elif [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
     stage compile python3 tools/uscript-emit.py --tree "$out/source-tree" --dump "$system" \
         -o "$out/emit" --residue-out "$out/emit/res"
     drop_flags=$(for spec in $drops; do printf -- '--drop %s ' "$spec"; done)
+    add_flags=$(for spec in $adds; do printf -- '--add %s ' "$spec"; done)
+    body_flag=""
+    [ -n "$body_hex" ] && body_flag="--body $body_hex"
     stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" \
         --write "$out/workdir/System" --text-dir "$out/text-tree" --csv "$out/package_emit.csv" \
-        --defaults-dir "$out/defaults-streams" $drop_flags
+        --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag
 elif [ "$emit" = 1 ]; then
     skip compile "--emit needs the dump and a source tree (stage 3)"
     skip repack "needs stage 5"
