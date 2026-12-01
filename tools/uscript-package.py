@@ -115,6 +115,7 @@ ffr = _module("function_flags_rule", "function-flags-rule.py")
 sd = _module("uscript_dis", "uscript-dis.py")
 hr = _module("header_run", "header-run.py")
 ps = _module("prop_stream", "prop-stream.py")
+cc = _module("class_chain", "class-chain.py")
 
 TRAILER = getattr(sd, "TRAILER", b"\x0b\x47")
 
@@ -743,20 +744,44 @@ def export_flags(pkg, kinds):
     return seen.pop()
 
 
-def super_reference(pkg, kinds, names, class_export, fname):
+_CHAINS = {}
+CHAIN = None
+
+
+def chain_for(system_dir):
+    """The `class-chain` reader for a System directory, cached: the walk loads ancestor packages lazily."""
+    if not system_dir or not os.path.isdir(system_dir):
+        return None
+    key = os.path.abspath(system_dir)
+    if key not in _CHAINS:
+        _CHAINS[key] = cc.Chain(system_dir)
+    return _CHAINS[key]
+
+
+def super_reference(pkg, kinds, names, class_export, fname, chain=None):
     """What a declaration that overrides something writes as its `Super`: an export here, or the import elsewhere.
 
     `super_function` answers the in-package case and refuses the other one, which left every declaration whose
     base is in another package with `Super` 0 -- and the shipped record carries an **import** there instead
     (`SGPageBase.InitComponent`'s is -86: an import whose object name is the function and whose `Outer` is the
-    ancestor class, which is how a UE2 import names a member of another package's class). The walk tries the class
-    itself and then each ancestor the `Super` chain reaches inside this package's import table, and answers 0 when
-    no level names the function -- a refusal, not a guess.
+    ancestor class, which is how a UE2 import names a member of another package's class).
+
+    The walk is `class-chain.py`'s `resolve_super`, which crosses the package boundary: the class's ancestry is
+    read from the ancestor's own file when the parent is an import, so a declaration that overrides a base more
+    than one level up resolves too (`SGPageBase extends GUIPage`, `GUIPage extends GUIPanel`, and
+    `ChangeHint` overrides `GUIPanel.ChangeHint` -- `GUI.u` carries that link, not this file). That rule
+    reproduces all **3,633** class-level `Super` values the corpus writes (`inventory/super_rule.csv`). Without a
+    chain (a caller with no dump beside the package) the in-package answer stands and the cross-package case
+    refuses, which is what this function did before the chain existed.
     """
     v = super_function(pkg, kinds, names, class_export, fname)
     if v:
         return v
     sup = class_export.get("super") or 0
+    if chain is not None and sup < 0:
+        value, _kind = cc.resolve_super(pkg, class_export, fname, chain)
+        if value:
+            return value
     if sup < 0 and -sup <= len(pkg.imports):
         # The base class is in another package: the only place its members can be named is the import table, and
         # the entry the shipped record carries has the ancestor *class* as its `Outer` (`SGPageBase.InitComponent`
@@ -769,12 +794,10 @@ def super_reference(pkg, kinds, names, class_export, fname):
     others = [-(i + 1) for i, imp in enumerate(pkg.imports)
               if pkg.name(imp["class"]) == "Function" and pkg.name(imp["name"]).lower() == fname.lower()]
     if others:
-        # The name is imported, but not by the class this one extends: the ancestor that declares it is further up
-        # a chain whose links are not in this table (`SGPageBase.ChangeHint` overrides `GUIPanel.ChangeHint` while
-        # the class extends `GUIPage`). Which import applies is not answerable here, so the add refuses by name
-        # rather than writing `Super` 0 over an override.
-        raise ValueError("the base is in another package and %d import(s) name %r, none of them the class this "
-                         "one extends" % (len(others), fname))
+        # The name is imported, but not by any class the ancestry reaches: which import applies is not answerable
+        # here, so the add refuses by name rather than writing `Super` 0 over an override.
+        raise ValueError("the base is in another package and %d import(s) name %r, none of them a class this "
+                         "one's ancestry reaches" % (len(others), fname))
     return 0
 
 
@@ -1391,7 +1414,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["add_names"] += 1
             name_added = 1
         try:
-            sup = super_reference(pkg, kinds, names, hit, fname)
+            sup = super_reference(pkg, kinds, names, hit, fname, chain=CHAIN)
         except ValueError as exc:
             problems.append("%s.%s: %s" % (cls_name, fname, exc))
             continue
@@ -2631,6 +2654,11 @@ def main():
     if not args.emit_dir:
         print("FAIL uscript-package: --emit-dir is required (the emitter's own output is the input)")
         return 2
+    # The class chain reads ancestor packages from the **dump**, not from the directory of the file being
+    # written: a round trip's add runs on a temporary copy, whose own directory holds no other package, so a
+    # system dir derived per call would find no ancestor and refuse a base that lives one level up (`ChangeHint`).
+    global CHAIN
+    CHAIN = chain_for(args.dump or (os.path.dirname(args.package) if args.package else None))
     if args.roundtrip:
         bodies, conflicts, counts = emit_bodies(args.emit_dir)
         if counts.get("bad-hex"):
