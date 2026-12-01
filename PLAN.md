@@ -22930,3 +22930,26 @@ Files: `tools/ue2pkg.py`, `tools/map-actors.py`, `tools/map-census-compare.py`, 
 `docs/MAP_EXPORTS.md`, `docs/UNKNOWNS.md`, `docs/CUT_CONTENT.md`, `docs/ARTIFACTS.md`, `PLAN.md`, and the
 artifact index/hashes pair. No game data, no decompiled output.
 
+- **A text-only edit measures the compiler, not the walk (2026-12-01).** Every score the L1 page carries compiles
+  the *shipped* text, so a front end that echoed the package's own payload would pass all of them.
+  `tools/uscript-invariance.py` (`make edit-invariance`, `inventory/edit_invariance.csv`) is the first census whose
+  input is not the corpus: it puts a comment (`\t// invariance\n`, 15 bytes) immediately after every function body's
+  opening brace in the extracted tree -- **11,898 bodies over 2,319 class files, 178,470 bytes** -- recompiles the
+  corpus from that text and asks every body for the shipped bytes: **11,687 walked, 11,669 identical, 18 differ, 0
+  refused**. The 18 are the bodies that spell an `assert` (`Actor.Crash`, `TestInfo.*` 8, `UWindowList.*` 5,
+  `DefaultPhysicsVolume.Destroyed`, `AccessControl.PreBeginPlay`, `UdpGamespyQuery.PreBeginPlay`), and what differs
+  is the assert's own operand, which the compiler writes from the text's position: an edit that adds a line and no
+  statement still moves those bytes, and a compile loop has to expect it. Which number the operand is (the line or
+  the character position) is not measured -- one assert body compiled from a text with a blank line in front of it
+  separates the two, and that is the next instrument. The same edit through the writer (`StargateMenus.u` from the
+  edited tree, `--text-dir --refresh-pairs`): **334 of 334** `Function` payloads from the emitter and 0 carried, the
+  class texts carrying the comment (98 written, 88 changed, 88 resized), the file 285,884 -> **290,924** (+5,040),
+  and **328 of 334** pairs equal to the shipped one plus the insertions in front of them -- the pair is a position,
+  which the earlier prepend experiment could only show for a whole-text shift. `--from DIR` re-derives the artifact
+  from a finished run: the walk is 10-20 minutes and the edit beside it is the same edit, so a reporting fix must
+  not cost another one.
+- Files: `tools/uscript-invariance.py`, `Makefile` (target + help + `.PHONY`), `inventory/edit_invariance.csv`,
+  `docs/L1_READINESS.md`, `docs/COMPILE.md`, `PLAN.md`, and the artifact index/hashes pair.
+- **Not in this PR:** which field the assert's operand is; a text edit that changes a *statement* (the 3.7
+  comparator); and any boot -- the package this edit writes is the disc experiment's input, which is the other
+  stream's instrument.
