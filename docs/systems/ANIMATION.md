@@ -160,15 +160,63 @@ model because UT2004's `Pawn` does not provide it. The seat-exit reset is the on
 and it is visible without executing the image: the writer is `AnimateRiding`, and the exit path only
 changes the HUD.
 
+## The natives' bodies, read from the image (2026-12-01)
+
+The sections above read the declarations, the native tokens and the call sites. This reads the bodies.
+`tools/animation-natives.py` (`make anim-natives`, artifact `inventory/animation_natives.csv`, `--check` in
+`make ci`) takes each declaration's binder from `inventory/native_bodies.csv`, the body's extent from
+`symbols/xbox_functions.csv`, and reports the calls and `GNatives` parses the bytes carry:
+
+| declaration | token | body | size | parses | reaches |
+|---|---:|---|---:|---:|---|
+| `Actor.PlayAnim` | 259 | `0x0020cc10` | 230 | 4 | `vtable+0x1b0` |
+| `Actor.LoopAnim` | 260 | `0x0020cd00` | 230 | 4 | `vtable+0x1b0` |
+| `Actor.TweenAnim` | 294 | `0x0020cdf0` | 187 | 3 | `vtable+0x1b0` |
+| `Actor.SetAnimFrame` | 0 | `0x0020d040` | 202 | 3 | mesh instance `+0xa0`, then `+0x148` |
+| `Actor.AnimBlendToAlpha` | 0 | `0x0020dcd0` | 279 | 3 | `USkeletalMesh` gate, then `0x00225580` |
+| `Actor.PlayLIPSincAnim` | 0 | `0x00211210` | 410 | 4 | `0x00228730 LIPSincPlayAnim` |
+| the one playback method | -- | `0x002111b0` | 90 | 0 | mesh instance `+0xbc` |
+
+**There is one playback method and three executors that reach it.** Slot `+0x1b0` is class-table slot 108, and
+`inventory/xbe_class_table_slots.csv` has **one target for it over all 165 tables that hold the slot**:
+`0x002111b0`, 90 bytes. Its body is the stock `AActor::PlayAnim` shape and nothing besides: `Mesh` at `+0xc0`,
+the `bHidden` bit at `+0x78`, a log through `0x00519d34` when there is no mesh, `MeshGetInstance` through
+`+0xa0`, `MeshInstance` at `+0xe4`, and a tail call into the mesh instance's own `+0xbc` with the executor's
+five arguments. **It validates nothing** — no channel range, no mesh-versus-channel rule — so every channel
+rule this page describes is the script's, and the port's `Pawn` has no counter-contract to satisfy here.
+
+**The three executors differ only in the arguments they build.** `PlayAnim` and `LoopAnim` are the same 230
+bytes of argument parse; the one byte that separates them is the push before the shared call, `0x0` in
+`PlayAnim` and `0x1` in `LoopAnim` — the loop flag. `TweenAnim` parses three parameters and pushes a zero rate,
+so in the image it *is* `PlayAnim` with `Rate = 0` and a tween time. That is the whole of the three-way
+difference: there is no separate tween or loop path below slot 108.
+
+**The three token-0 natives do not go through that method.** Each one reaches the mesh instance itself:
+`SetAnimFrame` calls its `+0x148` with the frame's three parsed arguments; `AnimBlendToAlpha` first resolves
+`USkeletalMesh::StaticClass()` (`0x0022d930`) and tests the mesh against it, then calls `0x00225580`; and
+`PlayLIPSincAnim` resolves the same class, logs through `0x000574d0` when the mesh is missing, and calls
+`LIPSincPlayAnim` (`0x00228730`). The facial channel is therefore the one animation path with a fork-owned
+body of its own — the playback path, both executors and the method between them, is stock.
+
+**The completion events are named in the image and never loaded as literals.** The image's own wide-name table
+carries `AnimEnd` at `0x004dbcc4` and `LIPSincAnimEnd` at `0x004db840`, but no instruction loads either address:
+all five dword occurrences of the two values fall inside other instructions (none follows a `68` or `B8+r`), so
+a body that dispatches them does so through a name index and not through the literal. That is the boundary
+this page can state and the reason the next bullet stays open.
+
+**`StopDriving` has no native body to restore anything.** The question the port's report raised was whether the
+native `Super.StopDriving` puts back the arrays `AnimateRiding` overwrites; there is no such native. None of the
+797 rows of `inventory/natives.csv` and none of the 790 of `inventory/native_bodies.csv` names `StopDriving` in
+any spelling, so the call the script makes is a script function and the arrays are whatever the script leaves
+them — which is the seat-exit reset this page's opening already counts as a script-visible gap.
+
 ## What is not measured
 
-- The native body of `PlayAnim` (token 259), `TweenAnim` (294) and `AnimBlendToAlpha` (0); this page
-  reads the declarations and call sites, not the native implementation.
-- Whether `AnimEnd` fires for every channel in the image; the script assumes it does, and the channel
-  branches are written that way.
-- Whether native `Super.StopDriving` restores any of the arrays that `AnimateRiding` overwrites.
-- The port's actual replacement code. The Redial report is their description, not this page's
-  measurement.
+- Which channel a completion is dispatched for, and which body dispatches it. The image's own name table
+  carries `AnimEnd` (`0x004dbcc4`) and `LIPSincAnimEnd` (`0x004db840`) and no instruction loads either as a
+  literal (*The natives' bodies*), so the dispatch goes through a name index rather than the address, and the
+  loop that decides the channel is still unread -- and with it whether `AnimEnd` fires on every channel.
+- The port's actual replacement code. The Redial report is their description, not this page's measurement.
 
 ## Reproduce
 
