@@ -1159,6 +1159,24 @@ eleven**; and the class map is **492 of 492 named since 2026-11-21**, not 478 (`
 Nothing here changes U8's verdict: the six field offsets are still displacements until a class layout or a
 typed receiver names them.
 
+**The class-tree page's vintage sections are closed, not rewritten (2026-12-01).** `docs/NATIVE_CLASS_TREE.md`
+names a count in each section it was written in -- 26 unnamed tables on 2026-10-24, 24 on 2026-11-14, 18 on
+2026-11-15, 14 on 2026-11-20, 3 on 2026-11-21 -- and a count is not a set: once the map read 492 of 492
+nothing on the page could say which tables a section meant. `tools/class-tree-vintages.py` walks the history
+of `inventory/xbe_class_table_names.csv` and records every revision at which the unnamed set shrank (five
+vintages, nested 24 ⊂ 26, 18 ⊂ 24, 14 ⊂ 18, 3 ⊂ 14) with the name and rule each of the 26 tables carries
+today: `inventory/class_tree_vintages.csv`, `make class-tree-vintages`; the page renders the closure from it
+(`tools/class-tree-docs.py --write-doc`, the same `--check-doc` in `make ci`, plus a new
+`class-tree-vintages --check` that reads no history and no dump). What it settles: **24 of the 26 were named by
+a rule that reads no registration literal** (`child-super` 11, `tree-paired` 6, `slot-file-token` 4,
+`child-parent-edge` 3) and only the two texture heads came from a site's own thunk; **none of the 26 carries
+an object** on the title or `M00` heap, so the two runtime reads witness which packages load rather than a
+name; and the confirmation all 26 have is positional -- the installer's callers agree on 8, are `constrained`
+on 17, and answer `no-caller` on `Player` (`0x004c9348`). The check is what keeps it honest: it re-derives
+every row against the class map, so a later rename fails `make ci` instead of leaving the page quoting a name
+the map no longer carries. U8's own layout question is unchanged -- the six field offsets are still
+displacements until a class layout or a typed receiver names them.
+
 **Assert-site residuals: 6 sites, down from 199 (2026-10-24).** Four passes now run, in order: entry
 candidates at the fill byte before a site (**76 seeds, 58 verified, 18 rejected**), entries named by
 data tables (629), **entries found by decoding the gap** (`seedFromGaps`, 12 entries), and block

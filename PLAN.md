@@ -23399,3 +23399,46 @@ pair. No game data, no decompiled output.
   No game data, no decompiled output.
 - **Not in this PR.** U8's layout question itself (its two routes -- a class layout or a typed receiver -- are
   unchanged), and the sweep of the page sections whose 14 / 24 / 26-unnamed counts predate the map's closure.
+
+### Execution notes (2026-12-01, the class-tree page's vintage sections are closed against the map's history)
+
+- **Task.** The previous bundle rendered the page's six hand-typed tables and left one item out: the sections
+  written while the class map still had unnamed rows (`docs/NATIVE_CLASS_TREE.md` quoting "the 26", "the 24",
+  "the 18", "the 14" unnamed tables). A count cannot be swept -- nothing on the page says which tables a
+  section's 24 were -- so the bundle's real task was to recover the sets first.
+- **A vintage is a set, and the artifact's history has it.** `tools/class-tree-vintages.py` walks
+  `git log` for `inventory/xbe_class_table_names.csv`, keeps every revision at which the set of rows with an
+  empty `class` *shrank*, and asserts the successive sets nest. The walk finds five vintages -- **26**
+  (2026-10-24), **24** (2026-11-14), **18** (2026-11-15), **14** (2026-11-20), **3** (2026-11-21) -- and one
+  closing revision at **0**, and they nest 24 ⊂ 26, 18 ⊂ 24, 14 ⊂ 18, 3 ⊂ 14, so the 26 rows are the whole
+  population the map ever had open: `inventory/class_tree_vintages.csv` (85 rows, one per vintage and table,
+  with the name and rule the table carries today).
+- **Two readings the page could not state before.** 24 of the 26 were named by a rule that reads no
+  registration literal -- `child-super` 11, `tree-paired` 6, `slot-file-token` 4, `child-parent-edge` 3, the
+  last three on 2026-11-21 -- and only the two texture heads (`FireTexture`, `IceTexture`) came from a site's
+  own thunk after the body-last-store fix; so the registration-argument route and the registration breakpoint
+  the Status section named were never what closed U8's 24. And **none of the 26 carries an object on either
+  live heap** (title or `M00`), while the two tables the heap does carry among the 27 non-literal names are
+  `Texture` (613 objects at M00) and `Object` (one) -- the runtime route this page took twice measures which
+  packages load, not a name.
+- **The confirmation is positional, and it is counted per table.** The installer's callers give `agrees` 8,
+  `constrained` 17 and `no-caller` 1 (`0x004c9348` `Player`, a class with no script row); the `constrained`
+  verdict is exactly "named from an edge no caller rule can derive", which is why it is the honest column
+  here rather than a score.
+- **The page is corrected in place, and the counts stay.** Every section keeps the count it measured and gains
+  the set it meant: the intro lists the five vintages, *The vintages, closed* renders the 26-row closure from
+  the CSV, and the Status, live-read, slot-pair and `tree-paired` sections say what their vintage became. One
+  heading changed ("the other reads do not exist" -> "its other two rules do not reach the rest") because the
+  later rules did reach them.
+- **Gates.** `class-tree-vintages --check` re-derives every row against `inventory/xbe_class_table_names.csv`
+  -- no history, no dump, writes nothing -- and the page's block is gated by `class-tree-docs --check-doc`;
+  both run in `make ci`. `make class-tree-vintages` regenerates the CSV from the clone's history, and the
+  walk's vintage list is compared against the five dates the page's sentences name, so a history rewrite fails
+  loudly instead of silently re-defining a vintage.
+- **Files.** `tools/class-tree-vintages.py` (new), `inventory/class_tree_vintages.csv` (new),
+  `tools/class-tree-docs.py` (the seventh block), `Makefile` (`.PHONY`, help, target, one `ci` line),
+  `docs/NATIVE_CLASS_TREE.md` (the closure section and six sections corrected in place), `docs/UNKNOWNS.md`
+  U8, `PLAN.md`, and the index/hashes pair. No game data, no decompiled output, no boot.
+- **Not in this PR.** U8's layout question itself (a class layout or a typed receiver still names the six
+  field offsets), the 27th table's row in the parents census, and any re-derivation of the live reads -- the
+  closure reads them, it does not re-take them.
