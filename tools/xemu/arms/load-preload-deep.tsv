@@ -1,0 +1,28 @@
+# Inside UObject::EndLoad 0x66470 -- the sites the seven-arm set cannot spend twice, one kept boot on the lane.
+#
+# `load-preload.tsv` asked which of the pass's three calls the checkpoint's load is inside and answered only a
+# bracket: `open` reached the loader (accG, +35.5 s) and `post-endload` never fired, so the block lies between the
+# pass's head and its return -- but that set's labels are spent at the first hit, and the pass ran once on the
+# ordinary load (loop at +26.3 s, preload-call +26.5 s, postload +26.8 s) before the checkpoint's ever started.
+# Keeping the arms armed (checkpoint-load.sh `SG1_BRK_KEEP=1`) records every hit instead of the first, and these
+# labels divide the ground the spent set leaves: the copy and the sort that precede the walk, the per-object flag
+# test, the linker assert, the gate that decides the two post-load calls, and both of those calls.
+#
+# The addresses are the eighteen arms `make loadgame-endload` names in `docs/systems/CHECKPOINTS.md`
+# (*`UObject::EndLoad` is 156 instructions ...*), read from the generated block rather than re-derived here. Each
+# pattern is the twelve bytes at its site in `default.xbe`, so `checkpoint-load.py --arms-file` refuses a row that
+# could arm the wrong copy -- the same contract `load-preload.tsv` states.
+#
+#   label <TAB> site (VA) <TAB> pattern <TAB> what the site is
+#
+#     tools/xemu/checkpoint-load.sh:  SG1_BRK_FILE=tools/xemu/arms/load-preload-deep.tsv SG1_BRK_KEEP=1 ...
+#
+list-copy	0x6650e	8b3594216c008d3cbaf3a56a	takes the pending list's data pointer for the copy into the local list
+list-drain	0x66520	891d98216c00891d9c216c00	zeroes the global list's count and max after the copy, before the sort
+list-sort	0x66539	e8e2e400008b1508f55b0068	orders the copied list; a sort that never returns is the first of the three calls
+loading-log	0x66544	68d4dd4d00680803000052e8	logs `Loading objects...`, the pass's own announcement, after the sort
+need-load-test	0x6656d	f6c402744f395e1075176893	tests flag bit 0x200 at Object+0x1c: the object still needs its data
+linker-assert	0x66581	68c0dd4d00e8a524ffff83c4	asserts Object->GetLinker() (UnObj.cpp line 0x1093) before the preload
+postload-gate	0x665a4	3998f400000074128b06538b	tests the linker's +0xf4 word, which gates the two calls after the preload
+postload-first	0x665b1	ff503c8b166a01538bceff52	the object's own vtable slot 0x3c, called with (0)
+postload-second	0x665bb	ff526c8b4de447eb9ca19821	the object's own vtable slot 0x6c, called with (0,1)

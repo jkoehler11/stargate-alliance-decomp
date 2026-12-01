@@ -99,6 +99,9 @@ args+=( "--eeprom=$D/eeprom.bin" --fuzz=10 "--seconds=${SG1_SECONDS:-75}" --crop
 # A breakpoint set is armed by the brk= step itself; only its schedule belongs to the command line.
 if [ -n "$BRK" ]; then
   args+=( --brk-kind=exec --brk-copies=1 "--brk-wait=${SG1_BRK_WAIT:-90}" )
+  # An arm that stays armed records every hit, which is what a pass entered once per object needs: a hot arm
+  # is the only way to see the second iteration, and the last stop before the hang names the call it is in.
+  [ -n "${SG1_BRK_KEEP:-}" ] && args+=( --brk-keep "--brk-stops=${SG1_BRK_STOPS:-40}" )
   IFS='|' read -r -a sends <<< "$SEND"
   for spec in "${sends[@]}"; do
     [ -z "$spec" ] && continue

@@ -2667,13 +2667,14 @@ and rebuilds the CSV where the image is present, so a pattern that stops being u
 future silent arm.
 
 <!-- generated:checkpoint-armsets -->
-**22 arm(s) in 4 committed set(s); every pattern occurs once in the image, at the site its row names.**
+**31 arm(s) in 5 committed set(s); every pattern occurs once in the image, at the site its row names.**
 
 | set | arms | all at their site | all one copy |
 |---|---:|---|---|
 | `load-acceptance` | 7 | yes | yes |
 | `load-far-side` | 4 | yes | yes |
 | `load-interior` | 4 | yes | yes |
+| `load-preload-deep` | 9 | yes | yes |
 | `load-preload` | 7 | yes | yes |
 
 | set | label | site | bytes | copies | at site |
@@ -2693,6 +2694,15 @@ future silent arm.
 | `load-interior` | `resolver` | `0x72b70` | `558bec6aff68366d3f0064a100000000` | 1 | yes |
 | `load-interior` | `allocator` | `0x6c8a0` | `83ec0c568b74242885f657751768c1150000` | 1 | yes |
 | `load-interior` | `postcall` | `0x736dd` | `e81e3c00008bf083c40485f67513` | 1 | yes |
+| `load-preload-deep` | `list-copy` | `0x6650e` | `8b3594216c008d3cbaf3a56a` | 1 | yes |
+| `load-preload-deep` | `list-drain` | `0x66520` | `891d98216c00891d9c216c00` | 1 | yes |
+| `load-preload-deep` | `list-sort` | `0x66539` | `e8e2e400008b1508f55b0068` | 1 | yes |
+| `load-preload-deep` | `loading-log` | `0x66544` | `68d4dd4d00680803000052e8` | 1 | yes |
+| `load-preload-deep` | `need-load-test` | `0x6656d` | `f6c402744f395e1075176893` | 1 | yes |
+| `load-preload-deep` | `linker-assert` | `0x66581` | `68c0dd4d00e8a524ffff83c4` | 1 | yes |
+| `load-preload-deep` | `postload-gate` | `0x665a4` | `3998f400000074128b06538b` | 1 | yes |
+| `load-preload-deep` | `postload-first` | `0x665b1` | `ff503c8b166a01538bceff52` | 1 | yes |
+| `load-preload-deep` | `postload-second` | `0x665bb` | `ff526c8b4de447eb9ca19821` | 1 | yes |
 | `load-preload` | `open` | `0x134eb1` | `68108f500050e81426f2ff` | 1 | yes |
 | `load-preload` | `endload-zero` | `0x664bf` | `33c9895dfc895de0894de4895de8` | 1 | yes |
 | `load-preload` | `loop` | `0x66560` | `3bf97d608b45e08b34b8` | 1 | yes |
