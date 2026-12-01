@@ -1,0 +1,2 @@
+package,class,function,decl_chars,body,name_index,names,exports,shipped_bytes,added_bytes,dropped_bytes,add_identical,drop_identical,sha_added,sha_dropped,flags,note
+StargateMenus.u,SinglePlayerNewGame,DoNothingB,31,040b47,1016,1016 -> 1017 -> 1016,1809 -> 1810 -> 1809,285884,285981,285884,n/a (a new record),yes,9d56d8bfa18df0a8,773c6f97158e9c3e,0x20002 (class-scope),

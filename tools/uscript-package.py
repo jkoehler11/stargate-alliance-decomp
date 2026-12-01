@@ -44,10 +44,15 @@ middle renumbers every record after it.
 the class text gains the declaration in front of an anchor, the `ScriptText` payload is written from the longer
 text, a `Function` export record is appended, and its payload is **built** -- the front's `Super` from the
 same-named ancestor in this package, its `Next` from the declaration's position in the text (the chain runs in
-descending text position), its `Children` zero, the name index the table already carries, the `FunctionFlags` word
-from the declaration's modifiers, and the class's `Children` head moved only when the new declaration is the
-highest in the text. The body is the emitter's; a declaration the corpus does not carry has none, and that refusal
-is named rather than guessed.
+descending text position), its `Children` zero, the name index the table carries (or one **appended** to it when
+the table does not carry the name: a name entry is a position like every other index, so the last one is free),
+the `FunctionFlags` word from the declaration's modifiers, and the class's `Children` head moved only when the new
+declaration is the highest in the text. The body is the emitter's; a declaration the corpus does not carry has none
+unless `--body` supplies one, and that is an input rather than a guess.
+
+`--roundtrip-new PACKAGE/CLASS.FUNCTION=DECL` is the round trip for a declaration the corpus does not carry: add it
+(with `--body`, and with a name the table gains), drop it again, and the file must come back byte for byte -- which
+is only true if the drop takes the name entry back too.
 
 `--roundtrip PACKAGE/CLASS.FUNCTION` runs the two edits against each other in both orders and compares whole files:
 drop then add must give back the shipped package byte for byte, and add then drop must give back the dropped one.
@@ -162,6 +167,13 @@ def set_pair(payload, name_end, line, offset):
 
 
 EPILOGUE = b"\x04\x0b\x47"
+
+# The flags word a **new** name entry gets. A name entry is `length, text, flags dword`, and the shipped packages
+# write one of three words: 0x70010 on 35,612 of 37,094 names, the same word with bit 26 set on 1,229, and that with
+# bit 10 set too on 253 -- the last two on names this build does not own (`None`, `Class`, `Vector`, the type and
+# package names the engine seeds, `inventory/name_flags.csv`). Every word shares the low bits, so a name appended for
+# a declaration takes the modal one; `--name-flags` is the input when a caller needs another.
+NAME_FLAGS = 0x70010
 
 
 def front_at(payload, name_index, limit=8):
@@ -370,6 +382,31 @@ def class_texts(pkg):
     return hr.class_texts(pkg)
 
 
+def name_unreferenced(pkg, name_index, texts):
+    """True when nothing in the package would still name `name_index` once its export has gone.
+
+    A name entry is a *position* like every other index, so a drop can only take the table's **last** one -- and only
+    when nothing still names it. Two kinds of thing can: a record (an export's `name`, an import's three name fields)
+    and a class **text** -- a property name or a call site lives there, not in a table. The text check is what makes
+    the rule safe: it is only satisfied when the declaration the cutter removed was the name's last mention. A payload
+    *front* is not on the list: its values before the name are object references into the export/import tables, not
+    name indices, and reading them as names is what made the first version of this rule refuse every drop.
+    """
+    word = pkg.name(name_index)
+    for e in pkg.exports:
+        if e["name"] == name_index:
+            return False
+    for im in pkg.imports or []:
+        if name_index in (im["name"], im["class"], im["class_package"]):
+            return False
+    pattern = re.compile(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(word), re.I)
+    for value in (texts or {}).values():
+        text = value[0] if isinstance(value, tuple) else value
+        if text and pattern.search(text):
+            return False
+    return True
+
+
 def text_payload(raw, text):
     """A `TextBuffer` payload carrying `text`: the prologue and zero run are the payload's own, the length is new.
 
@@ -524,7 +561,7 @@ class Stats(collections.Counter):
 
 
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
-                    drops=None, adds=None, flags_given=None):
+                    drops=None, adds=None, flags_given=None, body_given=None, name_flags=None):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
@@ -698,6 +735,19 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 st["relinked"] += 1
         dropped[exp["index"]] = (pkg.name(hit["name"]), fname, cut, len(old_text), len(edited))
         st["dropped"] += 1
+        # The name table is a position table too, so the drop can take its **last** entry back -- the name the cutter
+        # just removed from the text -- when nothing else in the package still names it. That is the other half of an
+        # added declaration's round trip: the name was appended at the end, so removing it moves nothing.
+        gone_name = exp["name"]
+        if gone_name == len(pkg.names) - 1:
+            after = {}
+            for k, v in (texts or {}).items():
+                after[k.lower()] = v[0] if isinstance(v, tuple) else v
+            if new_texts:
+                after.update({k.lower(): v for k, v in new_texts.items()})
+            if name_unreferenced(pkg, gone_name, after):
+                pkg.names.pop()
+                st["names_removed"] += 1
     if dropped:
         st["exports_before"] = pkg.export_count
         st["exports_after"] = len(pkg.exports)
@@ -744,16 +794,23 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         line = hr.line_of(new_text, textpos)
         body = bodies.get((pname.lower(), cls_name.lower(), "", fname.lower()))
         if body is None:
-            problems.append("%s.%s: the emitter's output carries no body for a declaration the corpus does not "
-                            "have" % (cls_name, fname))
-            st["add_no_body"] += 1
-            continue
+            if body_given is None:
+                problems.append("%s.%s: the emitter's output carries no body for a declaration the corpus does not "
+                                "have" % (cls_name, fname))
+                st["add_no_body"] += 1
+                continue
+            body = body_given
+            st["add_given_body"] += 1
         name_index = next((i for i in range(len(pkg.names or [])) if pkg.name(i).lower() == fname.lower()), None)
+        name_added = 0
         if name_index is None:
-            problems.append("%s: the name table does not carry %r, and its flags word is not decoded"
-                            % (pname, fname))
-            st["add_no_name"] += 1
-            continue
+            # A name the table does not carry is one entry **appended** at its end: name indices are positions, so
+            # nothing after the new one moves and the entry costs only its own bytes. The flags word is the package's
+            # own modal word (measured over 37,094 names, `inventory/name_flags.csv`).
+            name_index = len(pkg.names)
+            pkg.names.append((fname, NAME_FLAGS if name_flags is None else name_flags))
+            st["add_names"] += 1
+            name_added = 1
         sup = super_function(pkg, kinds, names, hit, fname)
         base = pkg.exports[sup - 1] if 0 < sup <= len(pkg.exports) else None
         try:
@@ -795,6 +852,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                             "outer": hit["index"] + 1, "name": name_index, "flags": rec_flags,
                             "size": len(payload), "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
         blobs[new_index] = payload
+        written[new_index] = body
         if new_texts is None:
             new_texts = {}
         new_texts[cls_name.lower()] = new_text
@@ -804,7 +862,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         blobs[kid["index"]] = text_payload(raw, new_text)
         text_written[kid["index"]] = new_text
         added[new_index] = (cls_name, fname, len(old), len(new_text), line, textpos, sup, want_next, flags,
-                            flags_how)
+                            flags_how, name_index, name_added)
         st["added"] += 1
     if added:
         st["exports_after"] = len(pkg.exports)
@@ -813,6 +871,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         idx = e["index"]
         kind = kinds.get(idx + 1)
         if kind != "Function" or e["outer"] <= 0:
+            continue
+        if idx in added:
+            # A declaration this run wrote has no emitted body: its payload is the one built above (`written`).
+            st["functions"] += 1
+            st["given"] += 1
             continue
         st["functions"] += 1
         status, old_body, start, end, name_end, _front = sd.locate(e, pkg.data)
@@ -1067,7 +1130,9 @@ def run(args):
                     if args.defaults_dir else None)
         built, st = rebuild_package(path, bodies, conflicts, shifts, args.refresh_pairs, args.text_dir,
                                     defaults, drops.get(pname[:-2].lower()) if drops else None,
-                                    adds.get(pname[:-2].lower()) if adds else None, flags_given)
+                                    adds.get(pname[:-2].lower()) if adds else None, flags_given,
+                                    bytes.fromhex(args.body.replace(" ", "")) if args.body else None,
+                                    int(args.name_flags, 0) if args.name_flags else None)
         row = {c: "" for c in COLUMNS}
         for c in ("functions", "emitted", "carried", "missing", "resized", "texts", "texts_changed",
                   "texts_resized", "bytes_shipped", "bytes_rebuilt", "identical", "sha256", "pairs_exact",
@@ -1136,6 +1201,110 @@ def run(args):
 ROUND_COLUMNS = ["package", "class", "function", "exports", "shipped_bytes", "dropped_bytes", "added_bytes",
                  "add_identical", "drop_identical", "sha_shipped", "sha_dropped", "sha_added", "before", "line",
                  "textpos", "super", "next", "flags", "relinked", "note"]
+
+NEW_COLUMNS = ["package", "class", "function", "decl_chars", "body", "name_index", "names", "exports",
+               "shipped_bytes", "added_bytes", "dropped_bytes", "add_identical", "drop_identical",
+               "sha_added", "sha_dropped", "flags", "note"]
+
+
+def run_roundtrip_new(args, bodies, conflicts):
+    """Add a declaration the corpus does not carry, then drop it again: the file must come back.
+
+    The two refusals an `--add` used to make are what this closes. A declaration the corpus does not carry has no
+    emitted body, so `--body` supplies one (the emitter's unit, trailer included) -- an input, like `--flags`. And a
+    name the package's table does not carry becomes one entry **appended** to it, because a name index is a position
+    and the last one costs nothing. The drop then takes both back: the export is the table's last record, and the
+    name is its last entry with nothing left naming it, so the round trip is a whole-file comparison of a declaration
+    that exists only in this run.
+    """
+    if not args.body:
+        print("FAIL uscript-package: --roundtrip-new needs --body HEX (a declaration the corpus does not carry has no "
+              "emitted body)")
+        return 2
+    try:
+        body = bytes.fromhex(args.body.replace(" ", ""))
+    except ValueError:
+        print("FAIL uscript-package: --body is not hex")
+        return 2
+    paths = package_paths(args)
+    if not paths:
+        print("FAIL uscript-package: --roundtrip-new needs --package or --dump")
+        return 2
+    name_flags = int(args.name_flags, 0) if args.name_flags else NAME_FLAGS
+    rows, bad = [], 0
+    for path in paths:
+        pname = os.path.basename(path)
+        with open(path, "rb") as fh:
+            shipped = fh.read()
+        pkg0 = Package(path)
+        pkg0.read_names()
+        pkg0.read_imports()
+        pkg0.read_exports()
+        for spec in args.roundtrip_new or []:
+            if "=" in spec:
+                spec, declfile = spec.split("=", 1)
+            else:
+                print("FAIL uscript-package: --roundtrip-new takes PACKAGE/CLASS.FUNCTION=DECLFILE")
+                return 2
+            where, fname = spec.rsplit(".", 1)
+            if "/" in where:
+                pkgname, cls = where.split("/", 1)
+            else:
+                pkgname, cls = pname[:-2], where
+            if pkgname.lower() != pname[:-2].lower():
+                continue
+            with open(declfile, "r", encoding="latin-1", newline="") as fh:
+                decl = fh.read()
+            row = {c: "" for c in NEW_COLUMNS}
+            row.update({"package": pname, "class": cls, "function": fname, "decl_chars": len(decl),
+                        "body": args.body.replace(" ", "").lower(), "exports": len(pkg0.exports)})
+            with tempfile.TemporaryDirectory() as tmp:
+                added, st1 = rebuild_package(path, bodies, conflicts, adds=[(cls, fname, decl, args.before)],
+                                             body_given=body, name_flags=name_flags)
+                if added is None:
+                    row["note"] = "add refused: " + "; ".join(st1.get("problems") or [])
+                    rows.append(row)
+                    bad += 1
+                    print("FAIL %s %s.%s: %s" % (pname, cls, fname, row["note"]))
+                    continue
+                p1 = os.path.join(tmp, pname)
+                with open(p1, "wb") as fh:
+                    fh.write(added)
+                dropped, st2 = rebuild_package(p1, bodies, conflicts, drops=[(cls, fname)])
+            rec = next(iter((getattr(st1, "added_records", {}) or {}).values()), None)
+            if rec:
+                row.update({"name_index": rec[10], "flags": "0x%x (%s)" % (rec[8], rec[9])})
+            row.update({
+                "names": "%d -> %d -> %d" % (len(pkg0.names),
+                                             len(pkg0.names) + st1.get("add_names", 0),
+                                             len(pkg0.names) + st1.get("add_names", 0)
+                                             - st2.get("names_removed", 0)),
+                "exports": "%d -> %d -> %d" % (len(pkg0.exports), st1.get("exports_after", 0),
+                                               st2.get("exports_after", 0)),
+                "shipped_bytes": len(shipped), "added_bytes": len(added),
+                "dropped_bytes": len(dropped) if dropped else 0,
+                "add_identical": "n/a (a new record)",
+                "sha_added": hashlib.sha256(added).hexdigest()[:16],
+                "sha_dropped": hashlib.sha256(dropped).hexdigest()[:16] if dropped else ""})
+            if dropped is None:
+                row["note"] = "drop refused: " + "; ".join(st2.get("problems") or [])
+                rows.append(row)
+                bad += 1
+                continue
+            closed = dropped == shipped
+            row["drop_identical"] = "yes" if closed else "**no**"
+            if not closed:
+                row["note"] = "add then drop does not return the shipped file"
+                bad += 1
+            rows.append(row)
+            print("%s %s.%s: +%d bytes, name %s, exports %d -> %d -> %d; add->drop %s"
+                  % (pname, cls, fname, len(added) - len(shipped),
+                     "appended" if st1.get("add_names") else "carried",
+                     len(pkg0.exports), st1.get("exports_after", 0), st2.get("exports_after", 0),
+                     "identical" if closed else "DIFFERS"))
+    if args.csv:
+        write_csv(args.csv, rows, NEW_COLUMNS)
+    return 1 if bad else 0
 
 
 def run_roundtrip(args, bodies, conflicts):
@@ -1497,6 +1666,15 @@ def main():
                          "added at the table's end, and the member chain links it by text position")
     ap.add_argument("--flags", metavar="WORD",
                     help="the FunctionFlags word --add writes, when the measured rule is not the right answer")
+    ap.add_argument("--body", metavar="HEX",
+                    help="the script --add writes for a declaration the corpus does not carry (the emitter's unit, "
+                         "trailer included)")
+    ap.add_argument("--name-flags", metavar="WORD",
+                    help="the flags word a name entry appended for a new declaration carries (default 0x70010, the "
+                         "packages' modal word)")
+    ap.add_argument("--roundtrip-new", action="append", metavar="PACKAGE/CLASS.FUNCTION=DECL",
+                    help="add a declaration the corpus does not carry (with --body) and drop it again: the shipped "
+                         "file must come back byte for byte")
     ap.add_argument("--before", metavar="DECL",
                     help="the declaration --add inserts in front of; default: the one after the anchor's own")
     ap.add_argument("--roundtrip", action="append", metavar="PACKAGE/CLASS.FUNCTION",
@@ -1523,6 +1701,12 @@ def main():
             print("FAIL uscript-package: %d row(s) in the emitter's output are not hex" % counts["bad-hex"])
             return 1
         return run_roundtrip(args, bodies, conflicts)
+    if args.roundtrip_new:
+        bodies, conflicts, counts = emit_bodies(args.emit_dir)
+        if counts.get("bad-hex"):
+            print("FAIL uscript-package: %d row(s) in the emitter's output are not hex" % counts["bad-hex"])
+            return 1
+        return run_roundtrip_new(args, bodies, conflicts)
     if args.package and not args.out and not args.write:
         print("FAIL uscript-package: --package needs -o (or --write)")
         return 2
