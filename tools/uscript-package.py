@@ -242,31 +242,91 @@ def prop_front(payload, values=PROP_FRONT):
     return vals, off
 
 
-def property_payload(next_export, flags, ref=0):
+def property_payload(next_export, flags, ref=0, dim=1):
     """The payload a parameter, return-value or local record carries.
 
-    `ArrayDim` is 1 on 22,949 of the 22,949 records the corpus joins, `PropertyFlags` is the declaration's Parm bits
-    OR the type's own word (measured per `(kind, type)`, `inventory/property_record.csv`), and the trailing compact
-    reference is the *type*: the class an `ObjectProperty` holds, the struct a `StructProperty` names, the enum a
-    `ByteProperty` carries, the `Inner` property of an `ArrayProperty`. A reference of 0 writes no bytes -- the
-    primitive kinds carry an empty front plus the single `0x00` separator and nothing else.
+    `ArrayDim` is the `[n]` the declaration spells on that name (1 when it spells none; `--add` carries a fixed
+    array's count here), `PropertyFlags` is the declaration's Parm bits OR the type's own word (measured per
+    `(kind, type)`, `inventory/property_record.csv`), and the trailing compact reference is the *type*: the class
+    an `ObjectProperty` holds, the struct a `StructProperty` names, the enum a `ByteProperty` carries, the `Inner`
+    property of an `ArrayProperty`. A reference of 0 writes no bytes -- the primitive kinds carry an empty front
+    plus the single `0x00` separator and nothing else.
     """
     out = b"".join(pw.write_index(v) for v in (0, 0, next_export))
-    out += struct.pack("<i", 1) + struct.pack("<I", flags & 0xFFFFFFFF) + b"\x00"
+    out += struct.pack("<i", dim) + struct.pack("<I", flags & 0xFFFFFFFF) + b"\x00"
     if ref:
         out += pw.write_index(ref)
     return out
 
 
+def active_arms(text):
+    """The declaration as the compiler read it: an `#ifdefPS2`/`#ifdefPC` arm is text, not code, in this build.
+
+    `Weapon.RenderOverlays` opens with a `local vector NewScale3D;` inside `#ifdefPS2`, and that local is not a
+    record -- the arm was not compiled. The build compiled the XBox arms, so `#ifdefXBox`, `#ifndefPS2` and
+    `#ifndefPC` are read and `#ifdefPS2`, `#ifdefPC` and `#ifndefXBox` are not. The inactive text is **blanked**
+    rather than deleted: every character keeps its position, so the pair a payload carries still names the right
+    one. `#else` is not modelled and a directive whose name this rule does not know is read as active.
+    """
+    out, stack = [], []
+
+    def blank(line):
+        return "".join(c if c in "\r\n" else " " for c in line)
+
+    for line in text.splitlines(True):
+        head = line.lstrip()
+        if head.startswith("#if"):
+            word = head.split()[0].lstrip("#").lower()
+            if word.startswith("ifndef"):
+                negated, target = True, word[6:]
+            elif word.startswith("ifdef"):
+                negated, target = False, word[5:]
+            else:
+                negated, target = False, word
+            if target == "xbox":
+                active = not negated
+            elif target in ("ps2", "pc"):
+                active = negated
+            else:
+                active = True
+            stack.append(active)
+            out.append(blank(line))
+            continue
+        if head.startswith("#endif"):
+            if stack:
+                stack.pop()
+            out.append(blank(line))
+            continue
+        out.append(blank(line) if (stack and not all(stack)) else line)
+    return "".join(out)
+
+
+def resolve_dim(value, text):
+    """An `ArrayDim` from what a declaration spells: the number itself, or the `const` the class declares.
+
+    `float filter[MaxFilterEntries]` is a dimension of 4 in the shipped record, so the bracket is an *expression*:
+    the class's own `const MaxFilterEntries = 4;` is the value. A bracket that is neither a number nor a const the
+    text declares is `None`, which the writer refuses rather than writes as 1.
+    """
+    if value is None or isinstance(value, int):
+        return value
+    if str(value).isdigit():
+        return int(value)
+    m = re.search(r"(?i)\bconst\s+%s\s*=\s*(-?\d+)\s*;" % re.escape(str(value).strip()), text or "")
+    return int(m.group(1)) if m else None
+
+
 def signature_of(decl):
-    """`(return type, [(mods, type, name)], [local types and names])` for one declaration block.
+    """`(return type, [(mods, type, name)], [(type, name, dim)])` for one declaration block.
 
     The declaration a `--drop` cuts is the compiler's own unit, so it carries the whole signature: the return type
     between the keyword and the name, the parameter list with each modifier (`out`, `optional`, `coerce`, `const`)
-    and type, and the `local` statements the body opens with. Locals are records too (they are the children with
-    `PropertyFlags` 0), and they are returned here so the writer can name them in a refusal rather than write a
-    function whose body has a variable the table does not declare.
+    and type, and the `local` statements the body opens with. Locals are records too -- the writer builds them from
+    this same list (`inventory/local_records.csv`, `tools/uscript-locals.py`: the chain is parameters, then
+    `ReturnValue`, then locals in declaration order, and a local's word is its type's) -- so the `[n]` a declared
+    name can carry is returned with it: `ArrayDim` is that count, 1 when the name carries none.
     """
+    decl = active_arms(decl)
     head = re.search(r"(?is)\b(?:function|event)\b\s*(?:(?:[\w.]+)\s+)?(?:[\w.]+)\s*\(", decl)
     if head is None:
         raise ValueError("the declaration does not open on function/event")
@@ -304,11 +364,24 @@ def signature_of(decl):
                 words = eq.split()
             if len(words) < 2:
                 raise ValueError("the parameter %r does not read as a type and a name" % seg.strip())
-            params.append((pmods, "".join(words[:-1]), words[-1]))
+            pname, pdim = words[-1], 1
+            bracket = re.search(r"\[([^\]]*)\]\s*$", pname)
+            if bracket:
+                pdim, pname = bracket.group(1).strip(), pname[:bracket.start()]
+            params.append((pmods, "".join(words[:-1]), pname, pdim))
     locals_ = []
-    for m in re.finditer(r"(?im)^[ \t]*local\s+((?:(?:const|static|transient|config)\s+)*)([\w.<>]+)\s+([\w]+)\s*;",
+    for m in re.finditer(r"(?im)^[ \t]*local\s+((?:(?:const|static|transient|config)\s+)*)([\w.<>]+)\s+([^;]+);",
                          decl):
-        locals_.append((m.group(2), m.group(3)))
+        for item in m.group(3).split(","):
+            item = item.strip()
+            dim = 1
+            bracket = re.search(r"\[([^\]]*)\]\s*$", item)
+            if bracket:
+                dim = bracket.group(1).strip()
+                item = item[:bracket.start()].strip()
+            if not re.match(r"^[A-Za-z_]\w*$", item):
+                raise ValueError("the local %r does not read as a name" % item)
+            locals_.append((m.group(2), item, dim))
     return ret, params, locals_
 
 
@@ -333,12 +406,22 @@ def _split_top(text):
 def property_kind(typ, pkg, kinds):
     """`(kind, reference type name)` for a declared type, from the class text and this package's tables.
 
-    A primitive is its own kind, `array<...>` an `ArrayProperty`, `class<...>` a `ClassProperty`, and a bare name is
-    a `StructProperty` when the package holds a `ScriptStruct` of that name and an `ObjectProperty` otherwise -- the
-    two are the same layout with a different class record, and the census joins them separately
-    (`inventory/property_record.csv`: 2,929 structs and 6,151 objects over the corpus).
+    A primitive is its own kind, `array<...>` an `ArrayProperty`, `class<...>` a `ClassProperty`, an **enum name**
+    a `ByteProperty` (an enum is an export or import whose class is `Enum`, and the record's reference is it), and a
+    bare name is a `StructProperty` when the package holds a struct of that name and an `ObjectProperty` otherwise.
+
+    Two readings this took from the local census (`inventory/local_records.csv`, `tools/uscript-locals.py`):
+
+    * **only a type record answers.** `Engine` declares a `FloatProperty` named `Volume` beside the `Volume` class
+      and an `ArrayProperty` named `TeamInfo` beside the class, so matching any export of the name typed a `Volume`
+      local by whichever record came first. A declared type is a `Class`, `ScriptStruct`/`Struct`, `Enum` or
+      `State` record, and nothing else is asked;
+    * **a dotted name is that package's type** (`GameInfo.KeyValuePair`, `MaplistRecord.MapItem`), so the lookup runs
+      on the part after the last dot.
     """
     t = typ.strip()
+    if "." in t and not t.lower().startswith(("array", "class", "delegate")):
+        t = t.rsplit(".", 1)[1].strip()
     low = t.lower()
     if low.startswith("array"):
         return "ArrayProperty", _angle(t)
@@ -352,12 +435,23 @@ def property_kind(typ, pkg, kinds):
     # how a package imports a struct it takes from another one (`AmbientCreatures` imports `Vector` as
     # `StructProperty`, so a `vector`-returning function's record is a `StructProperty` and its reference is that
     # import). Reading only `ScriptStruct` made `PickDestination`'s return an `ObjectProperty`.
+    found = set()
     for e in pkg.exports:
-        if pkg.name(e["name"]).lower() == low and kinds.get(e["index"] + 1) in ("ScriptStruct", "StructProperty", "Struct"):
-            return "StructProperty", t
+        # A property record's class is *its* kind, not a type declaration: `Engine` carries a `StructProperty`
+        # record named `Volume` (a member of that struct type), which read as a type made every `Volume` local a
+        # struct. Only the declarations answer -- and an *import* spells a struct `StructProperty`, which is the
+        # one place that word means a type.
+        if pkg.name(e["name"]).lower() == low:
+            cls = kinds.get(e["index"] + 1)
+            if cls in ("Class", "ScriptStruct", "Struct", "Enum"):
+                found.add(cls)
     for imp in pkg.imports:
-        if pkg.name(imp["name"]).lower() == low and pkg.name(imp["class"]) in ("ScriptStruct", "StructProperty", "Struct"):
-            return "StructProperty", t
+        if pkg.name(imp["name"]).lower() == low:
+            found.add(pkg.name(imp["class"]))
+    if "Enum" in found:
+        return "ByteProperty", t
+    if found & {"ScriptStruct", "StructProperty", "Struct"}:
+        return "StructProperty", t
     return "ObjectProperty", t
 
 
@@ -373,14 +467,17 @@ def type_reference(pkg, kinds, name):
 
     A record's reference is a position in the same tables its own `class` field uses, so the answer is the export
     when the package declares the type and the import when it takes it from another package -- measured on 5,928
-    rows whose reference resolves to the declared type (`inventory/property_record.csv`, `ref_match=yes`).
+    rows whose reference resolves to the declared type (`inventory/property_record.csv`, `ref_match=yes`). A *type*
+    record answers (`Class`, `ScriptStruct`/`Struct`, `Enum`, `State`): the first export of the name can be a
+    property that carries it (`Engine` has a `FloatProperty` named `Volume` before the class).
     """
     if not name:
         return 0
-    low = name.lower()
-    hit = next((e for e in pkg.exports if pkg.name(e["name"]).lower() == low), None)
-    if hit is not None:
-        return hit["index"] + 1
+    low = name.rsplit(".", 1)[-1].strip().lower()
+    type_classes = {"Class", "ScriptStruct", "Struct", "Enum", "State"}
+    for e in pkg.exports:
+        if pkg.name(e["name"]).lower() == low and kinds.get(e["index"] + 1) in type_classes:
+            return e["index"] + 1
     imp = next((i for i, row in enumerate(pkg.imports) if pkg.name(row["name"]).lower() == low), None)
     return -(imp + 1) if imp is not None else 0
 
@@ -392,14 +489,24 @@ def type_word(kind, typ, table=None):
     the struct types a package declares, `0x4000008` on the GUI object types, 0 on the primitives. The census reads
     them per `(kind, type)` and the word is constant over the corpus (371 keys, 0 with two values among the rows
     whose declaration parses), so the writer **reads** the word rather than inventing a meaning for a bit that no
-    reading here decodes: `inventory/property_record.csv` is the table.
+    reading here decodes: `inventory/property_record.csv` is the table, and `inventory/local_words.csv` adds the
+    keys that appear only as a `local` (`tools/uscript-locals.py`).
+
+    A local's word is the same word with no Parm bit: `--add` writes it for a `local` exactly as it writes a
+    parameter's type bits.
     """
     table = PROPERTY_WORDS if table is None else table
     return table.get((kind, (typ or "").lower()), 0)
 
 
+TYPE_WORDS = None
+
+
 def load_type_words(path=None):
     """`{(kind, type): bits}` from the census, and its own count, so the writer can refuse an unmeasured type."""
+    global TYPE_WORDS
+    if path is None and TYPE_WORDS is not None:
+        return TYPE_WORDS
     path = path or os.path.join(ROOT, "inventory", "property_record.csv")
     out, counts = {}, {}
     if not os.path.exists(path):
@@ -417,6 +524,17 @@ def load_type_words(path=None):
         # 3,236 of its 3,238 rows and 0x200 on two (a `bool` returned through a `struct`-shaped declaration whose
         # type this census reads as empty). A tie is not a rule, and the caller refuses it by name.
         out[key] = top[0][0] if len(top) == 1 or top[0][1] > top[1][1] else None
+    if path is None:
+        # The supplement is for the writer only: `tools/uscript-locals.py` asks for the census by path so that it
+        # measures which keys are local-only, which it cannot see if it is handed the file it writes.
+        extra = os.path.join(ROOT, "inventory", "local_words.csv")
+        if os.path.exists(extra):
+            with open(extra, "r", encoding="utf-8", newline="") as fh:
+                for row in csv.DictReader(fh):
+                    key = (row["kind"], (row["type"] or "").lower())
+                    if row.get("word") and key not in out:
+                        out[key] = int(row["word"], 16)
+        TYPE_WORDS = out
     return out
 
 
@@ -1466,16 +1584,25 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             problems.append("%s.%s: %s" % (cls_name, fname, exc))
             continue
         if locals_:
-            problems.append("%s.%s: the body declares %d local(s) (%s) -- records too, and not written yet"
-                            % (cls_name, fname, len(locals_), ", ".join(n for _t, n in locals_[:3])))
-            continue
+            # A `local` is a record of its own and the writer now builds it (2026-12-01): the chain is the
+            # parameters, then `ReturnValue`, then the locals in declaration order, its word is the type's own with
+            # no Parm bit, and `ArrayDim` is the `[n]` the name carries -- `inventory/local_records.csv` scores all
+            # four rules over the corpus (`tools/uscript-locals.py`). The refusal this replaces wrote a function
+            # whose body had a variable no record declared, which is why a declaration with a local could not be
+            # added at all.
+            st["add_locals"] += len(locals_)
         kids = []
         bad = None
-        for pmods, ptype, arg_name in params:
+        for pmods, ptype, arg_name, pdim in params:
             kind_k, ref_type = property_kind(ptype, pkg, kinds)
             word = type_word(kind_k, ref_type)
             if word is None:
                 bad = "%s.%s: the census carries two flag words for %r" % (cls_name, arg_name, ref_type)
+                break
+            dim = resolve_dim(pdim, new_text)
+            if dim is None:
+                bad = "%s.%s: the dimension [%s] is not a number and the class declares no const for it" \
+                      % (cls_name, arg_name, pdim)
                 break
             kflags = word | 0x80
             if "out" in pmods:
@@ -1486,14 +1613,26 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 kflags |= 0x20
             if "const" in pmods:
                 kflags |= 0x1
-            kids.append((arg_name, kind_k, ref_type, kflags))
+            kids.append((arg_name, kind_k, ref_type, kflags, dim))
         if bad is None and ret_type:
             kind_k, ref_type = property_kind(ret_type, pkg, kinds)
             word = type_word(kind_k, ref_type)
             if word is None:
                 bad = "%s.ReturnValue: the census carries two flag words for %r" % (cls_name, ref_type)
             else:
-                kids.append(("ReturnValue", kind_k, ref_type, word | 0x580))
+                kids.append(("ReturnValue", kind_k, ref_type, word | 0x580, 1))
+        for ltype, lname, ldim in (locals_ if bad is None else ()):
+            kind_k, ref_type = property_kind(ltype, pkg, kinds)
+            word = type_word(kind_k, ref_type)
+            if word is None:
+                bad = "%s.%s: the census carries two flag words for %r" % (cls_name, lname, ref_type)
+                break
+            dim = resolve_dim(ldim, new_text)
+            if dim is None:
+                bad = "%s.%s: the dimension [%s] is not a number and the class declares no const for it" \
+                      % (cls_name, lname, ldim)
+                break
+            kids.append((lname, kind_k, ref_type, word, dim))
         if bad:
             problems.append(bad)
             continue
@@ -1542,7 +1681,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         st["texts_changed"] += 1
         blobs[kid["index"]] = text_payload(raw, new_text)
         text_written[kid["index"]] = new_text
-        for i, (kname, kkind, ktype, kflags) in enumerate(kids):
+        for i, (kname, kkind, ktype, kflags, kdim) in enumerate(kids):
             kcls = property_class_import(pkg, kkind)
             if kcls is None:
                 problems.append("%s: the imports name no %s" % (pname, kkind))
@@ -1554,7 +1693,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 st["add_names"] += 1
             kref = type_reference(pkg, kinds, ktype) if ktype else 0
             knext = kid_index[i + 1] if i + 1 < len(kid_index) else 0
-            kpayload = property_payload(knext, kflags, kref)
+            kpayload = property_payload(knext, kflags, kref, kdim)
             kidx = kid_index[i] - 1
             pkg.exports.append({"index": kidx, "class": kcls, "super": 0, "outer": new_index + 1,
                                 "name": kname_index, "flags": rec_flags, "size": len(kpayload),
@@ -2227,17 +2366,19 @@ def run_roundtrip(args, bodies, conflicts):
             # Where the retail compiler put the records: the round trip restores the shipped positions because the
             # *order* is the compiler's choice (PLAN 6.3) and the claim being tested is the record's content, not
             # its place. The positions are read from the shipped table, in the order the writer appends: the
-            # `Function` first, then its parameters in declaration order, then `ReturnValue`.
+            # `Function` first, then its parameters in declaration order, then `ReturnValue`, then its
+            # `local`s (the order `--add` appends them).
             at = None
             try:
-                ret_type, params, _locals = signature_of(decl)
+                ret_type, params, lcls = signature_of(decl)
                 cls_export = next(e for e in pkg0.exports
                                   if pkg0.class_name_of(e) == "Class" and pkg0.name(e["name"]).lower() == cls.lower())
                 fexp = next(e for e in pkg0.exports
                             if pkg0.class_name_of(e) == "Function" and e["outer"] == cls_export["index"] + 1
                             and pkg0.name(e["name"]).lower() == fname.lower())
                 at = [fexp["index"] + 1]
-                want = [p[2].lower() for p in params] + (["returnvalue"] if ret_type else [])
+                want = ([p[2].lower() for p in params] + (["returnvalue"] if ret_type else [])
+                        + [l[1].lower() for l in lcls])
                 kids = {pkg0.name(k["name"]).lower(): k["index"] + 1 for k in pkg0.exports
                         if k["outer"] == fexp["index"] + 1}
                 at += [kids[n] for n in want if n in kids]
