@@ -8,9 +8,9 @@ is a histogram.
     python3 tools/map-actors.py DUMP/Maps              # every map
     python3 tools/map-actors.py DUMP/Maps/M02A.unr     # one
 
-Output: `inventory/map_export_classes.csv` — 6,658 rows of (map, class, count) — and, from the same run,
-`inventory/maps.csv`, one row per map with its size, export count, actor count, distinct class count and five
-largest classes.
+Output: `inventory/map_export_classes.csv` — 6,658 rows of (map, package, class, count), the package being the
+one the map's own class import names — and, from the same run, `inventory/maps.csv`, one row per map with its
+size, export count, actor count, distinct class count and five largest classes.
 
 ## All 73 maps parse
 
@@ -53,11 +53,12 @@ block below is generated from the committed artifacts, so it cannot outlive them
 
 | the reach join | |
 |---|---:|
-| classes both censuses place | 377, with 1 differing count(s) |
+| classes both censuses place | 377, with 0 differing count(s) |
 | the histogram counts and the tree does not declare | 5 (StaticMeshInstance 33,509, TerrainSector 765, Package 83, KMeshProps 49, ConvexVolume 5) |
 | the reach census counts and the histogram calls structural | 3 (Texture 411, LevelSummary 73, Sound 2) |
-| placed instances: histogram / reach | 175,718 / 141,796 |
+| placed instances: histogram / reach | 175,718 / 141,793 |
 | class names two packages declare (rows - names) | 1 (ACTION_ChangeVehicleStatus) |
+| placements of `ACTION_ChangeVehicleStatus`, by the package the map names | StargateContent 0, StargateGame 3 |
 <!-- /generated:map-census-compare -->
 **The comparison is a standing one because it has already failed once, and the page had kept the failure.** The
 first run (2026-10-25) matched **256 of 389** totals and this reader was consistently a little low — `ReachSpec`
@@ -77,15 +78,22 @@ and the rows carrying one of the twelve structural class names (`Level`, `Model`
 `exports - actor_exports` (73 of 73). So "actor count" is a definition rather than a second reading: **18,472
 of the 194,190 exports are level structure and 175,718 are placed actor-class instances.**
 
-**The cut-content census counts the same placements and reconciles to the instance, with one name it cannot
-split.** `inventory/class_reach.csv`'s `placed_actors` sums to **141,796** against this table's 175,718, and the
-difference is three named populations: the five classes the 18 packages do not declare (`StaticMeshInstance`
-33,509, `TerrainSector` 765, `Package` 83, `KMeshProps` 49, `ConvexVolume` 5 — **34,411** instances the reach
-census has no row for), the three names the reach census counts as placed and this exporter calls structural
-(`Texture` 411, `LevelSummary` 73, `Sound` 2 — **486**), and `ACTION_ChangeVehicleStatus`, which **two
-packages declare** (`StargateContent` and `StargateGame`): the reach census is one row per (package, class), so
-it carries the class's 3 placements twice, and a by-name join here counts them once — the **3** that closes the
-arithmetic. On the 377 classes both tables place, every count is identical.
+**The cut-content census counts the same placements and reconciles to the instance.** `inventory/class_reach.csv`'s
+`placed_actors` sums to **141,793** against this table's 175,718, and the difference is two named populations: the
+five classes the 18 packages do not declare (`StaticMeshInstance` 33,509, `TerrainSector` 765, `Package` 83,
+`KMeshProps` 49, `ConvexVolume` 5 — **34,411** instances the reach census has no row for) and the three names the
+reach census counts as placed and this exporter calls structural (`Texture` 411, `LevelSummary` 73, `Sound` 2 —
+**486**): 141,793 + 34,411 - 486 = 175,718, with nothing counted twice. On the 377 classes both tables place, every
+count is identical.
+
+**A map names the package its class comes from, so the one ambiguous name is not ambiguous any more (U49).**
+`ACTION_ChangeVehicleStatus` is declared by both `StargateContent` and `StargateGame`, and a histogram keyed by
+name could not say which one a level places — it carried the class's **3** placements (2 in `M16E`, 1 in
+`M16F`) on both reach rows. The answer is in the map's own import entry: an export's class reference is an
+import whose `ClassPackage`/`ClassName` name `Class` and whose OuterIndex is the package import, so the walk
+`export -> class import -> outer` lands on `StargateGame` in both maps and on `StargateContent` in neither. All
+three placements are `StargateGame`'s, `StargateContent`'s row is 0, and the census column is where the fact
+lives (`inventory/map_export_classes.csv`, 6,658 rows of `map, package, class, count`).
 
 ## What this does and does not give 5.2
 
@@ -104,7 +112,8 @@ the goal for mission structure; this just means the class-level census no longer
   that orders them (`docs/MAP_ACTION_WIRING.md`), and there is no level script to read: 0 of the 73 maps hold a
   `Function`, `State` or `TextBuffer` export (`docs/MAP_SCRIPTS.md`). The behaviour of each `ACTION_*` class is in
   its script body.
-* Which package's class a map's `ACTION_ChangeVehicleStatus` export is. The export carries a name, and both
-  packages declare that name; the map's import table names it too, so the level states the name and not the
-  package. Every count in this page is therefore by name, and the two declarers cannot be separated from the map
-  side at all.
+* Which package's class a map's `ACTION_ChangeVehicleStatus` export is — **measured (U49)**: the map's class
+  import carries an Outer, and that is the declaring package, `StargateGame` in both maps that place it. What is
+  still by name is `inventory/map_class_refs.csv`, the reference census built from the same import tables: it
+  has no package column, so "a map names this class" still cannot say whose. 19 classes are named by a map's
+  imports and instantiated by none (`class_reach.csv`'s `map-named`), and that is the next column to add.

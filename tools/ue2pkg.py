@@ -132,6 +132,9 @@ class Package:
          self.import_count, self.import_offset) = struct.unpack_from("<HHIIIIIII", d, 4)
         self.names = None
         self.name_error = None
+        # A map's own name is `.unr`; the package an import names is bare (`StargateGame`). Normalise so a
+        # histogram column reads the same on both sides.
+        self.package_name = os.path.splitext(os.path.basename(path))[0]
 
     def read_names(self):
         """Length-prefixed strings with four flag bytes each. Refuses rather than inventing names.
@@ -184,15 +187,23 @@ class Package:
         return (-val if sign else val), off
 
     def read_imports(self):
-        """Import entry: ClassPackage(index), ClassName(index), Package(uint32), ObjectName(index)."""
+        """Import entry: ClassPackage(index), ClassName(index), OuterIndex(int32), ObjectName(index).
+
+        **The OuterIndex is signed**, and it is the only field of the entry a package resolver needs: a
+        class import's outer is the **package** that declares it, so `ACTION_ChangeVehicleStatus` — a name
+        two packages declare — reads as one or the other from the map's own table (U49). It was read as
+        unsigned here until that question was asked, which turned every outer into `4294967xxx`; nothing
+        dereferenced it, so no artifact moved. `package` keeps the raw word for a reader that wants it.
+        """
         out, off = [], self.import_offset
         for i in range(self.import_count):
             cls_pkg, off = self.read_index(off)
             cls, off = self.read_index(off)
-            pkg = struct.unpack_from("<I", self.data, off)[0]
+            raw = struct.unpack_from("<I", self.data, off)[0]
+            outer = struct.unpack_from("<i", self.data, off)[0]
             off += 4
             name, off = self.read_index(off)
-            out.append({"class_package": cls_pkg, "class": cls, "package": pkg, "name": name})
+            out.append({"class_package": cls_pkg, "class": cls, "package": raw, "outer": outer, "name": name})
         self.imports = out
         return out
 
@@ -273,6 +284,59 @@ class Package:
 
     def name(self, i):
         return self.names[i][0] if self.names and 0 <= i < len(self.names) else "?"
+
+    # -- what an index is *held by*: the object's Outer chain, walked to a top-level object ----------------
+    def ref_outer(self, idx):
+        """The OuterIndex of one reference (export `idx > 0`, import `idx < 0`), or `None` if it is not one.
+
+        An index of 0 is the class `Class` and has no entry of its own; anything past its table is a broken
+        reference and answers `None` rather than a guess.
+        """
+        if idx < 0:
+            i = -idx - 1
+            return self.imports[i]["outer"] if 0 <= i < len(self.imports) else None
+        if idx > 0:
+            e = idx - 1
+            return self.exports[e]["outer"] if 0 <= e < len(self.exports) else None
+        return None
+
+    def ref_name(self, idx):
+        if idx < 0:
+            i = -idx - 1
+            return self.name(self.imports[i]["name"]) if 0 <= i < len(self.imports) else None
+        if idx > 0:
+            e = idx - 1
+            return self.name(self.exports[e]["name"]) if 0 <= e < len(self.exports) else None
+        return "Class"
+
+    def owner_of(self, idx, depth=0):
+        """The name of the top-level object a reference sits inside — for a class, the **package**.
+
+        A class reference is an import (`ClassPackage=Core`, `ClassName=Class`) whose outer is the package
+        import; a class a package declares itself is an export whose outer is 0. So the walk is: step out
+        until the entry's outer is 0, and the entry's own name is the owner. `None` means no answer, and a
+        caller must record that as a refusal instead of filing the row under the map's own name (U49).
+        """
+        seen = set()
+        while idx not in (0, None) and idx not in seen and depth < 32:
+            seen.add(idx)
+            depth += 1
+            outer = self.ref_outer(idx)
+            if outer is None:
+                return None
+            if outer == 0:
+                return self.ref_name(idx)
+            idx = outer
+        return None
+
+    def class_owner_of(self, export):
+        """The package that declares the export's class, or `None`.
+
+        A class index of 0 means the export *is* a `Class`, and a class whose chain leaves the table has no
+        readable owner; both are refused, and `map-actors.py` counts the refusals as rows rather than
+        inventing a package for them.
+        """
+        return self.owner_of(export["class"]) if export["class"] != 0 else None
 
 
 def main():

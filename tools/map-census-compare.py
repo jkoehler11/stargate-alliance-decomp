@@ -20,10 +20,10 @@ The checks it makes, each falsifiable on its own:
     names, `instantiated` or `named-only`; the instantiated pairs are a superset of the exported ones
     because a placed descendant instantiates its base (`via` names the descendant), so the extras are
     counted and the ancestors with no export row are named;
-  * **the class-reach join** -- `inventory/class_reach.csv`'s `placed_actors` against the histogram, class
-    by class, plus the three ways the two totals differ (the structural names reach counts, the classes the
-    tree does not declare, and the one class name two packages both declare, which a by-name join cannot
-    separate).
+  * **the class-reach join** -- `inventory/class_reach.csv`'s `placed_actors` against the histogram, now
+    **pair by pair**: the census carries the declaring package (U49), so the one class name two packages
+    declare resolves to the placements a map actually holds, and the two totals differ only by the
+    structural names reach counts and the classes the tree does not declare.
 
     python3 tools/map-census-compare.py --sweep -o inventory   # write map_census_compare.csv
     python3 tools/map-census-compare.py --report               # the reconciliation, printed
@@ -64,9 +64,24 @@ def load(dirname, name):
 
 
 def pairs(rows, mapkey="map", classkey="class"):
+    """`{(map, class): count}`, with a duplicate key counted rather than silently dropped.
+
+    The census gained a `package` column (U49) and this reader is keyed by name on purpose: UELib's
+    `map_actors.csv` has no package column, so the two readers can only be compared on the name. A map that
+    placed two packages' classes of one name would therefore collide here, and `compare()` counts that
+    instead of letting the last row win — measured: none of the 73 maps does.
+    """
     out = {}
     for r in rows:
         out[(r[mapkey], r[classkey])] = int(r["count"])
+    return out
+
+
+def census_packages(rows):
+    """`{(map, class): set(package)}` — every package the census files a row under, per pair."""
+    out = collections.defaultdict(set)
+    for r in rows:
+        out[(r["map"], r["class"])].add(r.get("package", ""))
     return out
 
 
@@ -77,6 +92,11 @@ def compare(census, maps_rows, actors_rows, refs_rows, reach_rows):
     """
     export_pairs = pairs(census)
     uelib_pairs = pairs(actors_rows)
+    # A pair with two packages would be a row lost by the by-name key above; count it.
+    by_pkg = census_packages(census)
+    census_dupes = sorted(k for k, v in by_pkg.items() if len(v) > 1)
+    # The census's own package for each pair: one per pair when `census_dupes` is empty.
+    census_owner = {k: sorted(v)[0] for k, v in by_pkg.items()}
     every_pair = set(export_pairs) | set(uelib_pairs)
     reader_diffs = collections.Counter()
     for key in every_pair:
@@ -138,21 +158,31 @@ def compare(census, maps_rows, actors_rows, refs_rows, reach_rows):
                          if v != c)
     ancestor_only = sorted(k for k in inst_keys if k[1] not in {c for _, c in export_pairs})
 
-    # The class-reach join. `class_reach.csv` is one row per (package, class), and one class name is
-    # declared by two packages, so its rows outnumber its names by one and a by-name sum counts that
-    # class's placements twice.
-    reach_by_name = collections.defaultdict(int)
-    for r in reach_rows:
-        reach_by_name[r["class"]] += int(r["placed_actors"])
-    names = collections.Counter(r["class"] for r in reach_rows)
-    collisions = sorted(n for n, c in names.items() if c > 1)
+    # The class-reach join. `class_reach.csv` is one row per (package, class) and the census now carries the
+    # package too (U49), so the join is on the **pair**: `ACTION_ChangeVehicleStatus` is declared by both
+    # `StargateContent` and `StargateGame`, and the three placements a map holds name `StargateGame`'s — the
+    # one the map's own import chain resolves to — so the reach row that carries no placement is the other.
+    reach_by_pair = {(r.get("package", ""), r["class"]): int(r["placed_actors"]) for r in reach_rows}
+    reach_names = collections.Counter(r["class"] for r in reach_rows)
+    collisions = sorted(n for n, c in reach_names.items() if c > 1)
     census_classes = {c for _, c in export_pairs if c not in STRUCTURAL}
-    shared = sorted(set(census_classes) & set(reach_by_name))
-    shared_diffs = [(c, sum(n for (m, k), n in export_pairs.items() if k == c), reach_by_name[c])
-                    for c in shared if sum(n for (m, k), n in export_pairs.items() if k == c) != reach_by_name[c]]
+    shared_by_name = sorted(set(census_classes) & {c for _, c in reach_by_pair})
+    shared_diffs = []
+    split_shared = []
+    for name in shared_by_name:
+        total = sum(n for (m, k), n in export_pairs.items() if k == name)
+        reach_total = sum(n for (p, k), n in reach_by_pair.items() if k == name)
+        if total != reach_total:
+            shared_diffs.append((name, total, reach_total))
+        decls = sorted(p for (p, k) in reach_by_pair if k == name)
+        if len(decls) > 1:
+            placed = {p: sum(n for (m, k), n in export_pairs.items()
+                             if k == name and census_owner.get((m, k)) == p) for p in decls}
+            split_shared.append((name, placed))
     census_only = {c: sum(n for (m, k), n in export_pairs.items() if k == c)
-                   for c in census_classes if c not in reach_by_name}
-    reach_only = {c: n for c, n in reach_by_name.items() if c not in census_classes and n}
+                   for c in census_classes if c not in reach_names}
+    reach_only = {c: n for c, n in ((c, sum(v for (p, k), v in reach_by_pair.items() if k == c))
+                                    for c in set(reach_names) - census_classes) if n}
 
     return {
         "ledger": ledger,
@@ -177,11 +207,13 @@ def compare(census, maps_rows, actors_rows, refs_rows, reach_rows):
         "via_descendant": via_descendant,
         "ancestor_only": ancestor_only,
         "reach_rows": len(reach_rows),
-        "reach_names": len(names),
-        "reach_placed": sum(reach_by_name.values()),
+        "reach_names": len(reach_names),
+        "reach_placed": sum(reach_by_pair.values()),
         "collisions": collisions,
-        "shared": len(shared),
+        "shared": len(shared_by_name),
         "shared_diffs": shared_diffs,
+        "split_shared": split_shared,
+        "census_dupes": census_dupes,
         "census_only": census_only,
         "reach_only": reach_only,
     }
@@ -204,6 +236,10 @@ def summarise(r):
     print("census-only classes: %s" % dict(sorted(r["census_only"].items(), key=lambda kv: -kv[1])))
     print("reach-only names: %s" % dict(sorted(r["reach_only"].items(), key=lambda kv: -kv[1])))
     print("names two packages declare: %s" % (r["collisions"] or "none"))
+    for name, placed in r["split_shared"]:
+        print("split %s: %s" % (name, ", ".join("%s %d" % (p, v) for p, v in sorted(placed.items()))))
+    if r["census_dupes"]:
+        print("census pairs carrying two packages: %s" % r["census_dupes"])
     return r
 
 
@@ -257,6 +293,9 @@ def block(r):
     out.write("| placed instances: histogram / reach | %s / %s |\n" % (n(r["actors"]), n(r["reach_placed"])))
     out.write("| class names two packages declare (rows - names) | %d (%s) |\n"
               % (r["reach_rows"] - r["reach_names"], ", ".join(r["collisions"]) or "none"))
+    for name, placed in r["split_shared"]:
+        out.write("| placements of `%s`, by the package the map names | %s |\n"
+                  % (name, ", ".join("%s %d" % (p, v) for p, v in sorted(placed.items()))))
     out.write(BLOCK_END + "\n")
     return out.getvalue()
 
@@ -333,7 +372,8 @@ def selftest():
     cases += 1
 
     # 5. The reach join: a shared class agrees, a structural name is reach-only, a class the tree does not
-    #    declare is census-only, and a name two packages declare counts its placements twice.
+    #    declare is census-only, and a name two packages declare is one pair in the reach table but two names
+    #    to this join.
     census = [{"map": "M1", "class": "Actor", "count": "4"},
               {"map": "M1", "class": "Model", "count": "2"},
               {"map": "M1", "class": "StaticMeshInstance", "count": "9"},
@@ -350,6 +390,26 @@ def selftest():
     assert r["reach_only"] == {"ACTION_X": 4}, r               # Model has 0 placements, so it is not reach-only
     assert r["collisions"] == ["ACTION_X"] and r["reach_rows"] - r["reach_names"] == 1, r
     assert r["reach_placed"] == 11, r                          # 7 + 2 + 2
+    assert r["census_dupes"] == [], r
+    cases += 1
+
+    # 6. U49: one name two packages declare, and the map says which. The census's `package` column is what
+    #    makes the reach join resolve -- the placed declaration carries the 3, the other carries 0 -- and a
+    #    map that filed the name under two packages is a row the by-name reader would have lost.
+    census = [{"map": "M1", "package": "Q", "class": "ACTION_X", "count": "3"}]
+    maps_rows = [{"map": "M1", "exports": "3", "actor_exports": "3", "distinct_classes": "1"}]
+    reach = [{"package": "Q", "class": "ACTION_X", "placed_actors": "3"},
+             {"package": "R", "class": "ACTION_X", "placed_actors": "0"}]
+    r = compare(census, maps_rows, census, [], reach)
+    assert r["shared"] == 1 and r["shared_diffs"] == [], r
+    assert r["split_shared"] == [("ACTION_X", {"Q": 3, "R": 0})], r
+    assert r["reach_rows"] - r["reach_names"] == 1 and r["census_dupes"] == [], r
+    cases += 1
+
+    # 7. A census row pair with two packages is reported, not silently collapsed.
+    two = census + [{"map": "M1", "package": "R", "class": "ACTION_X", "count": "1"}]
+    r = compare(two, maps_rows, census, [], reach)
+    assert r["census_dupes"] == [("M1", "ACTION_X")], r
     cases += 1
 
     print("map-census-compare: selftest passed (%d cases)" % cases)
