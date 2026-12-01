@@ -318,8 +318,8 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/map_name_values.csv` | 172 | 19 | `make ci` |
 | `inventory/map_parse.csv` | 0 | 3 | `make maps-parse` |
 | `inventory/map_player_starts.csv` | 425 | 4 | `make map-squads` |
-| `inventory/map_preset_census.csv` | 16 | 11 | **map-presets.py (no target runs it)** |
-| `inventory/map_presets.csv` | 1933 | 12 | **map-presets.py (no target runs it)** |
+| `inventory/map_preset_census.csv` | 16 | 11 | `make map-presets` |
+| `inventory/map_presets.csv` | 1933 | 12 | `make map-presets` |
 | `inventory/map_property_coverage.csv` | 73 | 3 | `make map-census` |
 | `inventory/map_roster_members.csv` | 1156 | 6 | `make ci` |
 | `inventory/map_rosters.csv` | 891 | 6 | `make ci` |

@@ -23228,6 +23228,8 @@ Files: `tools/order-presets.py`, `Makefile`, `inventory/order_presets.csv`,
 `docs/UNKNOWNS.md`, `PLAN.md`, and the artifact index/hashes pair. No game data, no decompiled output.
 
 
+### Execution notes (2026-12-01, the map names its roster, and a start reserves a slot)
+
 `docs/systems/SQUADS.md` left the map side open twice: which placed `SQUAD_*` actor an `IntelligentSpawner` names,
 and which roster a player start takes. Both are property tags in the `.unr`, so both are one pass.
 
@@ -23281,3 +23283,52 @@ Files: `tools/map-squads.py`, `tools/squad-rosters.py`, `Makefile` (target + two
 `inventory/map_roster_members.csv`, `inventory/map_player_starts.csv`, `inventory/squad_rosters.csv`,
 `inventory/squad_members.csv`, `docs/systems/SQUADS.md`, `docs/systems/AI.md`,
 `docs/UNKNOWNS.md`, `PLAN.md`, and the artifact index/hashes pair. No game data, no decompiled output.
+
+### Execution notes (2026-12-01, every placement names one of the fourteen presets, and a third of those name a target)
+
+`docs/systems/SQUADS.md`'s class-side preset table closed with "the values are content", and the placement side
+was still unread: which preset each of the 1,499 overrides names. One pass over the 73 maps; no boot.
+
+- **All fourteen are named, over 61 maps.** `tools/map-presets.py` (`make map-presets`,
+  `inventory/map_presets.csv`, `inventory/map_preset_census.csv`) resolves a preset tag only when the compact
+  index is a positive export of the same package, that export's class is the class the value names and its name
+  is that class plus a serial: **1,933 tags, 1,922 resolved, 10 object references to `None`, 1 non-object tag**.
+  The class side names 3 of the 14 and the map side all 14 -- `ENGAGE_ORDER_ShootOnSight` 606 over 57 maps,
+  `SHOOT_ORDER_Burst` 357 over 45, `MOVE_ORDER_MaintainCover` 296 over 49, `MOVE_ORDER_Charge` 220 over 39,
+  `MOVE_ORDER_HoldPosition` 131 over 33, and one placement each for `MOVE_ORDER_Flee`/`Fallback`.
+- **Every archetype belongs to one carrier** -- 1,922 references over 1,922 distinct `(map, export)` pairs -- so
+  a placement owns its copy instead of sharing a tuned one. The carriers are four populations: **1,499 placed
+  rosters** (571/516/412, exactly `map_rosters.csv`'s own override counts), **383 per-pawn member archetypes**
+  (where a sniper's order is differentiated), **38 placed `ACTION_SetBotMoveMode` actors** and **12 placed
+  `RosterEntry`s**.
+- **The placement adds a target before it adds a number.** 1,739 of the 1,922 archetypes carry no block at all;
+  the 183 that do set seven property names (`TargetTag` 128, `MaxCoverRange` 85, `RandomShotsPerBurst` 50,
+  `bForceFire` 50, `bCancelIfUnreachable` 38, `AllowedRadius` 30, `MoveDuration` 9), and **117 of the 128 target
+  tags name a placed actor of the same map** -- 99 `PathNode`, 7 `CoverInfo`, 6 `StaticMeshActor`, 4 `LookTarget`,
+  1 `RoadPathNode` -- while 11 name nothing placed in their map (seven maps contribute them).
+- **The one class with no block is authored only here.** `MOVE_ORDER_Charge` publishes no defaults block at any
+  offset of its payload, and 5 of its 220 placed archetypes set properties (`TargetTag`,
+  `bCancelIfUnreachable`, `MoveDuration`): for that class the map is the only place a value exists.
+- **Ten tags clear a preset, and that is a statement.** An object reference to `None` removes the preset the
+  class would give the placement: `M19D`'s three `Roster_JaffaJackalSniper` archetypes clear both their shoot and
+  engagement order, `M10B`/`M10C`'s `Roster_JaffaSerpentH` clear `ShootPreset` (three tags) and `M17D`'s sniper
+  archetype clears `EngagementPreset`. The roster census counts each as an override because each is one.
+- **One tag is not a preset at all.** `M14B`'s `StaticMeshInstance729` reports a `MovePreset` of type `Byte`,
+  i.e. a block the locator took from the wrong start on a class this reader does not model (its native prefix);
+  it is counted `not-object` rather than folded into the population.
+- **The gate is a join, not a re-read.** `--check` (no dump) requires every named class to be one
+  `order_presets.csv` declares in its property's family, every payload name to be one the class's chain declares
+  (across packages), the placed-roster half to equal `map_rosters.csv`'s per-property override counts, and
+  re-groups the census from the per-tag rows so the two files cannot drift. Corrupting a payload name and a
+  census count each failed it by name; restoring answered `ok`.
+- **Docs corrected in place:** `docs/systems/SQUADS.md` (a new map-side section with its own generated block, and
+  the class-side sentence that said only three of the fourteen are ever named), `docs/CLASS_DEFAULTS.md` (the
+  family note now points at the placement side), `docs/UNKNOWNS.md` (U51's third pass), `Makefile` (the target,
+  its help line and two `ci` lines).
+
+**Not in this PR:** the values themselves (game content), and the `vcall-dispatch` committed-artifact gate still
+open from two runs ago.
+
+Files: `tools/map-presets.py`, `Makefile`, `inventory/map_presets.csv`, `inventory/map_preset_census.csv`,
+`docs/systems/SQUADS.md`, `docs/CLASS_DEFAULTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`, and the artifact index/hashes
+pair. No game data, no decompiled output.

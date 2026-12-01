@@ -7828,3 +7828,19 @@ the inherited numbers are not authored in these packages. The three with none di
 carries a preset is **21 properties over 10 classes**, the three declared twice (`SquadRoster` and
 `RosterEntry` both extend `Object`), besides the map's per-placement override. The values themselves are
 content and stay out of the repository.
+
+**Answered 2026-12-01 (third pass): the map side names all fourteen, and a third of those name a target.**
+`tools/map-presets.py` (`make map-presets`, `inventory/map_presets.csv`, `inventory/map_preset_census.csv`)
+resolves every preset tag on a placed object to the archetype it names: **1,933 tags over 61 maps, 1,922
+resolved** to an export of the map whose class and name the value predicts, **10 object references to `None`**
+(a placement clearing the preset its class gives it) and **1 non-object tag** on a `StaticMeshInstance`, whose
+block the locator took from the wrong start. Every archetype is named once (1,922 references over 1,922
+distinct `(map, export)` pairs). All **14** preset classes are named by a placement, against 3 by the class
+defaults; the carriers are 1,499 placed rosters, 383 per-pawn member archetypes, 38 placed
+`ACTION_SetBotMoveMode` actors and 12 placed `RosterEntry`s. **183 of the 1,922 archetypes carry a block** and
+set seven property names -- `TargetTag` 128, `MaxCoverRange` 85, `RandomShotsPerBurst` 50, `bForceFire` 50,
+`bCancelIfUnreachable` 38, `AllowedRadius` 30, `MoveDuration` 9 -- so the per-placement edit is a target before
+it is a number: **117 of the 128 `TargetTag`s name a placed actor of the same map** (99 `PathNode`, 7
+`CoverInfo`, 6 `StaticMeshActor`, 4 `LookTarget`, 1 `RoadPathNode`). `MOVE_ORDER_Charge`, the one preset with no
+class block, is authored only on the placement (5 of its 220 archetypes set properties). Values are content and
+are not written.

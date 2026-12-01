@@ -299,6 +299,8 @@ argument, `BotBase`/`BotSG` hold one per mode, `SquadAIBasic`/`SquadAISG` hold t
 fourteen are ever named: `ENGAGE_ORDER_ShootOnSight` by 13 rosters, `SHOOT_ORDER_Burst` by 2, `MOVE_ORDER_Charge`
 by 1.
 
+The map side names all fourteen (below); the class table is the template, not the whole picture.
+
 The values themselves are content and are not written here; the table is the property names, the count of a
 preset's own against its inherited ones, and who names it.
 
@@ -321,3 +323,73 @@ preset's own against its inherited ones, and who names it.
 | `SHOOT_ORDER_Snipe` | RandomShotsPerBurst, DesiredWeaponCharge, ShotsPerBurst | 2 | 0 |
 <!-- /generated:order-presets -->
 
+## The map side: every placement names its preset, and a third of those name a target
+
+The class-side table says what each preset *is*. This is what a mission *does* with it: `tools/map-presets.py`
+(`make map-presets`, `inventory/map_presets.csv`, `inventory/map_preset_census.csv`) walks the 73 maps and
+resolves every `MovePreset`/`ShootPreset`/`EngagementPreset` tag on a placed object to the archetype it names --
+**1,933 tags over 61 of the 73 maps**, of which **1,922 resolve** to an export of the map itself whose class is
+the class the value names and whose name is that class plus a serial (`MOVE_ORDER_MaintainCover'MOVE_ORDER_MaintainCover1'`).
+A reference is counted only when all three hold, so a read that lost a byte lands on some other export and fails
+them. **Each archetype belongs to one carrier** -- 1,922 references over 1,922 distinct `(map, export)` pairs --
+so the placement owns its copy rather than sharing a tuned one.
+
+**All fourteen are named by a placement, against three by the class defaults.** `ENGAGE_ORDER_ShootOnSight`
+leads (606 tags over 57 maps), then `SHOOT_ORDER_Burst` 357 over 45, `MOVE_ORDER_MaintainCover` 296 over 49,
+`MOVE_ORDER_Charge` 220 over 39 and `MOVE_ORDER_HoldPosition` 131 over 33; the two rarest are
+`MOVE_ORDER_Flee` and `MOVE_ORDER_Fallback`, one placement each. So the variety the class side does not show is
+authored here: the class default is a template that names one of three, and the mission picks from all fourteen.
+
+**The carriers are four populations, and one of them is not a roster.** 1,499 tags sit on the placed roster
+actors themselves (571 `EngagementPreset` + 516 `MovePreset` + 412 `ShootPreset`, exactly the roster census's
+own override counts), **383 on the per-pawn member archetypes** (the archetype a roster's `Members` entry owns,
+which is where a sniper's order is differentiated), **38 on placed `ACTION_SetBotMoveMode` actors** and 12 on
+placed `RosterEntry` archetypes.
+
+**The placement adds a target before it adds a number.** 1,739 of the 1,922 archetypes carry **no property block
+at all** -- they exist to name a preset -- and the 183 that do set only seven property names: `TargetTag` 128,
+`MaxCoverRange` 85, `RandomShotsPerBurst` 50, `bForceFire` 50, `bCancelIfUnreachable` 38, `AllowedRadius` 30,
+`MoveDuration` 9. Every `TargetTag` is on a `MovePreset` archetype, and **117 of the 128 name a placed actor of
+the same map**: 99 a `PathNode`, 7 a `CoverInfo`, 6 a `StaticMeshActor`, 4 a `LookTarget`, 1 a `RoadPathNode`.
+The other 11 name nothing placed in their map (seven maps contribute them). So a mission's "hold this position"
+is a preset class plus a reference to a navigation point, not a tuned float -- and the numbers a rebuild has to
+carry for a preset are mostly in the class, while the placement carries the *where*.
+
+**The one class with no block at all is authored only on the placement.** `MOVE_ORDER_Charge` publishes no
+defaults block anywhere in its payload (above), and five of its 220 placed archetypes set properties
+(`TargetTag`, `bCancelIfUnreachable`, `MoveDuration`): for that class the map is the only place a value exists.
+
+**Ten tags say `None`, and that is a statement, not a missing value.** An object reference to `None` clears the
+preset the class would give the placement: `M19D`'s three `Roster_JaffaJackalSniper` archetypes clear both their
+shoot and engagement order, `M10B`/`M10C`'s `Roster_JaffaSerpentH` clear `ShootPreset` (three tags) and
+`M17D`'s sniper archetype clears `EngagementPreset`. One further tag is not a preset at all --
+`M14B`'s `StaticMeshInstance729` reports a `MovePreset` of type `Byte`, which is a property block the locator took
+from the wrong start on a class this reader does not model (its native prefix), and it is counted as
+`not-object` rather than as a preset.
+
+The values are content and are not written here: the artifacts carry property names, classes and counts only.
+`--check` joins both files against `order_presets.csv` (every named class is one the class side declares, in the
+family its property belongs to, and every payload name is one the class's chain declares) and against
+`map_rosters.csv` (the placed-roster half must be its own per-property override counts), and re-groups the
+census from the per-tag rows so the two cannot drift.
+
+<!-- generated:map-presets -->
+| property | preset | overrides | cleared | maps | payload archetypes | targets |
+|---|---|---:|---:|---:|---:|---:|
+| `MovePreset` | `MOVE_ORDER_Advance` | 61 | 0 | 19 | 11 | 4/8 |
+| `MovePreset` | `MOVE_ORDER_Charge` | 220 | 0 | 39 | 5 | 3/5 |
+| `MovePreset` | `MOVE_ORDER_Fallback` | 1 | 0 | 1 | 0 | - |
+| `MovePreset` | `MOVE_ORDER_Flee` | 1 | 0 | 1 | 1 | 1/1 |
+| `MovePreset` | `MOVE_ORDER_HoldPosition` | 131 | 0 | 33 | 33 | 32/33 |
+| `MovePreset` | `MOVE_ORDER_MaintainCover` | 296 | 0 | 49 | 83 | 77/81 |
+| `ShootPreset` | *(none)* | 0 | 6 | 0 | 0 | - |
+| `ShootPreset` | `SHOOT_ORDER_Burst` | 357 | 0 | 45 | 50 | - |
+| `ShootPreset` | `SHOOT_ORDER_Charge` | 107 | 0 | 27 | 0 | - |
+| `ShootPreset` | `SHOOT_ORDER_Continuous` | 40 | 0 | 23 | 0 | - |
+| `ShootPreset` | `SHOOT_ORDER_Single` | 8 | 0 | 5 | 0 | - |
+| `ShootPreset` | `SHOOT_ORDER_Snipe` | 56 | 0 | 14 | 0 | - |
+| `EngagementPreset` | *(none)* | 0 | 4 | 0 | 0 | - |
+| `EngagementPreset` | `ENGAGE_ORDER_Investigate` | 36 | 0 | 14 | 0 | - |
+| `EngagementPreset` | `ENGAGE_ORDER_ShootOnSight` | 606 | 0 | 57 | 0 | - |
+| `EngagementPreset` | `ENGAGE_ORDER_WaitUntilDamaged` | 2 | 0 | 2 | 0 | - |
+<!-- /generated:map-presets -->

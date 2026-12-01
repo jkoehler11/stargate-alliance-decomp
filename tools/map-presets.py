@@ -407,12 +407,13 @@ def report(rows=None, census=None, stats=None):
 
 
 def doc_block(census):
-    lines = ["| property | preset | overrides | maps | payload archetypes | targets |",
-             "|---|---|---:|---:|---:|---:|"]
+    lines = ["| property | preset | overrides | cleared | maps | payload archetypes | targets |",
+             "|---|---|---:|---:|---:|---:|---:|"]
     for r in census:
         targets = "%s/%s" % (r[9], r[8]) if int(r[8]) else "-"
-        preset = "`%s`" % r[2] if r[2] else "*no preset (cleared)*"
-        lines.append("| `%s` | %s | %s | %s | %s | %s |" % (r[0], preset, r[3], r[5], r[6], targets))
+        preset = "`%s`" % r[2] if r[2] else "*(none)*"
+        lines.append("| `%s` | %s | %s | %s | %s | %s | %s |"
+                     % (r[0], preset, r[3], r[4], r[5], r[6], targets))
     return "\n".join(lines)
 
 

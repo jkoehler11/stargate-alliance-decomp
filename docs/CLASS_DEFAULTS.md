@@ -1037,7 +1037,10 @@ count-plus-pairs list, with one end still unexplained.
   re-derived per class: every offset of the payload parses and none names a declared property. Read the same
   way, the three abstract bases ship **one block between them**, so the family is 12 blocks over 17 classes. Values are
   content and are not written; `docs/systems/SQUADS.md` carries the property names, the counts and the 21
-  properties that declare a preset.
+  properties that declare a preset. The placement side is measured too (`tools/map-presets.py`): **1,933 tags
+  over 61 maps name all 14 presets**, 183 named archetypes carry a block and set only seven property names, and
+  117 of the 128 `TargetTag`s name a placed actor of the same map -- so what a mission authors is mostly
+  *where*, and the numbers stay in the class.
 
 ## The 196 zero-fraction starts read a tag stream that names no property
 
