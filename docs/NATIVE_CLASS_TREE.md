@@ -8,19 +8,81 @@ class literal a registration site pushes (`tools/class-table-names.py`), from th
 installers write on both sides (`name_rule` `child-parent-edge`, `base-store-ancestor`,
 `hierarchy-ancestor`): the map has been **492 of 492 since 2026-11-21**, when the last three names
 came from `table(Super(C)) = parent_va(C)` (`PLAN.md`'s class-map note). The sections below were
-written while it still had 14, 24 and 26 unnamed tables; those counts are kept as the vintages that
-measured them, and `docs/UNKNOWNS.md` U8 carries the closure.
+written while it still had 26, 24, 18, 14 and 3 unnamed tables; those counts are kept as the vintages
+that measured them, *The vintages, closed* immediately below says which table each vintage held and what
+names it today, and `docs/UNKNOWNS.md` U8 carries the closure.
 
 This page is the second instrument: the subclass relation the constructors themselves encode, and what
 it can and cannot name. `tools/class-tree-edges.py`; it reads `inventory/class_constructors.csv`,
 `inventory/xbe_class_table_names.csv`, `inventory/xbe_class_tables.csv` and `inventory/classes.csv`,
 so it needs no image and no boot for the tree half.
 
-    python3 tools/class-tree-edges.py                 # summary and the 14 unnamed tables
+    python3 tools/class-tree-edges.py                 # summary and the tables its child set cannot name
     python3 tools/class-tree-edges.py --xbe DUMP/.../default.xbe   # + the registration-site join
     python3 tools/class-tree-edges.py --xbe DUMP/.../default.xbe --all-sites   # ... over all 493 sites
     python3 tools/class-tree-edges.py --check         # synthetic self-test, no dump, writes nothing
     python3 tools/class-tree-edges.py --check-doc     # the count block above, recomputed from the CSVs
+
+## The vintages, closed: five dates, 26 tables, and what named each (2026-12-01)
+
+Every section below was written against a map that still had unnamed rows, so each names the count it
+saw -- 26 on 2026-10-24, 24 on 2026-11-14, 18 on 2026-11-15, 14 on 2026-11-20 and 3 on 2026-11-21,
+until `table(Super(C)) = parent_va(C)` named the last three and the map has read **492 of 492** since.
+Read as vintages those counts are all true and they are not interchangeable: a section's "24" is not
+another section's. `tools/class-tree-vintages.py` (`make class-tree-vintages`) makes the distinction
+checkable without the image: it walks the artifact's own history, records every revision at which the
+unnamed set shrank, and writes `inventory/class_tree_vintages.csv` -- one row per (vintage, table) with
+the name and the naming rule that table carries today. The sets nest (24 ⊂ 26, 18 ⊂ 24, 14 ⊂ 18,
+3 ⊂ 14), so the 26 tables here are the whole population the map ever had open, and a vintage is a date
+at which some of them stopped being open.
+
+Two readings follow that the page could not state before, because it did not know which tables a count
+meant. **A registration literal is not what named most of them:** 24 of the 26 were named by a rule that
+reads no literal -- `child-super` 11, `tree-paired` 6, `slot-file-token` 4, `child-parent-edge` 3 --
+and only the two texture heads arrived from a site's own thunk, after the body-last-store fix. **And not
+one of the 26 carries an object on a live heap**, at the title or in M00, which is why the two runtime
+reads on this page could not name them: no package either read loads instantiates their classes. What
+confirmation they have is positional, not observational -- the installer's callers agree on 8 and are
+`constrained` on 17, and a name no caller rule can derive is exactly what that verdict means.
+
+<!-- generated:class-tree-closure -->
+| measurement | value |
+|---|---|
+| vintages recorded | 26 unnamed (2026-10-24), 24 unnamed (2026-11-14), 18 unnamed (2026-11-15), 14 unnamed (2026-11-20), 3 unnamed (2026-11-21) |
+| tables the vintages closed | 26 |
+| their naming rules, today | child-super 11, tree-paired 6, slot-file-token 4, child-parent-edge 3, unshared-thunk 2 |
+| confirmed by the installer's callers | constrained 17, agrees 8, no-caller 1 |
+| carried on a live heap (title / M00) | 0 of 26 |
+
+| table | class | settled by | open at | on a heap | callers |
+|---|---|---|---|---|---|
+| `0x004c78c0` | `Subsystem` | `child-super` | 26, 24, 18, 14 | absent at both | constrained |
+| `0x004c7958` | `Material` | `tree-paired` | 26, 24 | absent at both | agrees |
+| `0x004c7a10` | `RenderedMaterial` | `tree-paired` | 26, 24 | absent at both | agrees |
+| `0x004c7ac8` | `BitmapMaterial` | `tree-paired` | 26, 24 | absent at both | agrees |
+| `0x004c7c78` | `CameraEffect` | `tree-paired` | 26, 24 | absent at both | agrees |
+| `0x004c9348` | `Player` | `child-parent-edge` | 26, 24, 18, 14, 3 | absent at both | no-caller |
+| `0x004c93d0` | `Viewport` | `slot-file-token` | 26, 24, 18 | absent at both | constrained |
+| `0x004c94b0` | `Client` | `child-super` | 26, 24, 18, 14 | absent at both | constrained |
+| `0x004cfd78` | `FireTexture` | `unshared-thunk` | 26 | absent at both | agrees |
+| `0x004cfe68` | `WaterTexture` | `tree-paired` | 26, 24 | absent at both | agrees |
+| `0x004d0228` | `IceTexture` | `unshared-thunk` | 26 | absent at both | agrees |
+| `0x004d0318` | `NetDriver` | `slot-file-token` | 26, 24, 18 | absent at both | constrained |
+| `0x004d03c8` | `NetConnection` | `slot-file-token` | 26, 24, 18 | absent at both | constrained |
+| `0x004d1468` | `Field` | `child-parent-edge` | 26, 24, 18, 14, 3 | absent at both | constrained |
+| `0x004d17a8` | `Property` | `child-super` | 26, 24, 18, 14 | absent at both | constrained |
+| `0x004d2400` | `VoiceSubsystem` | `child-super` | 26, 24, 18, 14 | absent at both | constrained |
+| `0x004d34d8` | `Exporter` | `child-super` | 26, 24, 18, 14 | absent at both | constrained |
+| `0x004d3af0` | `Factory` | `child-super` | 26, 24, 18, 14 | absent at both | constrained |
+| `0x004eaea8` | `RenderDevice` | `child-super` | 26, 24, 18, 14 | absent at both | constrained |
+| `0x004fa390` | `Channel` | `slot-file-token` | 26, 24, 18 | absent at both | constrained |
+| `0x004fc4f0` | `LevelBase` | `child-parent-edge` | 26, 24, 18, 14, 3 | absent at both | constrained |
+| `0x004fc588` | `PendingLevel` | `child-super` | 26, 24, 18, 14 | absent at both | constrained |
+| `0x004fcfe0` | `Download` | `child-super` | 26, 24, 18, 14 | absent at both | constrained |
+| `0x005040d0` | `Engine` | `tree-paired` | 26, 24 | absent at both | agrees |
+| `0x00517860` | `RenderResource` | `child-super` | 26, 24, 18, 14 | absent at both | constrained |
+| `0x005178d8` | `VertexStreamBase` | `child-super` | 26, 24, 18, 14 | absent at both | constrained |
+<!-- /generated:class-tree-closure -->
 
 ## Which sites dispatch slots 19 and 20 (PLAN 4.3)
 
@@ -204,6 +266,13 @@ measured groups:
   literal**: the constructor edge is independent evidence for three of the original 24, and it agrees
   with the name `registration-sites.py` asserted for each of them.
 
+**The 18 this section calls addresses are all named today (2026-12-01)**, and the two groups above are
+the reason the *tree* stopped there, not the reason the map did: `child-super` named eleven of them,
+`slot-file-token` four -- the file a ladder's slots assert in -- and `child-parent-edge` the last three,
+on 2026-11-21. The three it reads by hand here (`Player`, `Field`, `LevelBase`) are precisely the three
+that edge named, so the hand reading was right and did not have to be trusted: the ordered pair was the
+evidence. Each row is in *The vintages, closed* above.
+
 ## The registration-site join, and the shared constructor it finds
 
 `--xbe` adds the other direction: for each registration site the class map leaves unnamed (25 rows —
@@ -357,8 +426,12 @@ objects, every one of class `Texture`** (up from 454 at the title), which is the
 * `0x004cfe68` **still carries no object** at a loaded level, and neither does `IceTexture`'s `0x004cfc88`, so the
   texture family's second half is named by the constructor tree alone and this read can never confirm it: the classes
   that install those tables have no instance in the packages the game loads at the title or in M00.
-* **None of the 24 unnamed tables is carried either**, and **279 of the 468 named ones are absent too** -- 189 of 492
-  tables get a row. The read's silence is a statement about which packages are loaded, not about a table's name.
+* **None of the 26 tables that were unnamed then is carried either** -- every one of them is named today
+  (*The vintages, closed*) and not one has an instance here -- and **303 of the 492** tables have no live
+  object at all; 189 of the 492 get a row. The read's silence is a statement about which packages are
+  loaded, not about a table's name: the two tables it carries among the 27 that no registration literal
+  names (`0x004cfba0` `Texture`, 613 objects, and `0x004dd2a8` `Object`, one) were named by the same
+  `child-super` rule, which a heap cannot vote for either way.
 * **Ten tables appear only at M00** (`Pickup` with four pickup classes, `Pawn`/`GoaAutoTurretMK3Pawn`,
   `AIController`/`GoaAutoTurretMK2Controller`, `Projector`/`DynamicProjector`, `GUIScrollTextBox`/`SGScrollTextBox`,
   `InventorySpot`, `MaterialSwitch`, `SubActionCameraEffect`, `SubActionTrigger`, `SubActionFade`) and every one of
@@ -509,6 +582,16 @@ settle the rest is an argument the registration passes that is not the construct
 Neither is a base-class-table problem any more: the tables are located, sized and slotted
 (`docs/NATIVE_VM.md`); this page adds only which of them the tree can name.
 
+**All 24 are named now, and neither of the routes above is what named them (2026-12-01).** The five
+rules that did are counted table by table in *The vintages, closed*: eleven `child-super`, six
+`tree-paired`, four `slot-file-token`, three `child-parent-edge`, and the two texture heads from a
+site's own thunk after the body-last-store fix. So the registration-argument route and the registration
+breakpoint were never needed to *find* a name -- the ordered-pair edges had them -- and the breakpoint is
+still unspent: what it would measure now is whether a class built at registration carries the name the
+edge gives it, not what the name is. The confirmation the 24 do have is positional: the installer's
+callers agree on 8, are `constrained` on 17 and answer `no-caller` on 1 (`0x004c9348` `Player`, whose
+own class row the script tree does not carry).
+
 The installer's-callers edge above is the third instrument on these 24 tables and the strongest one
 for the engine base classes: it reproduces every name it can check (468 `agrees`, no `adjacent`, no
 `differs`), names six more, and records the seventeen it cannot
@@ -560,7 +643,9 @@ site, the table is not.
 **Slots 19 and 20 hold exactly two implementations, and the split is the `Actor` subtree.** `--slots` reads the pair
 out of all 492 tables: **two distinct pairs and no third** -- `0x00020f00` twice (a one-byte `ret`) in **327**
 tables, and `0x000c4f60` / `0x000c6d00` (40 and 69 bytes) in **165**. Every one of the 165 is under `Actor` by the
-script super chain, `Actor` itself among them, and **all 26 unnamed tables are in the 327**, so the division is the
+script super chain, `Actor` itself among them, and **all 27 tables whose name does not come from a
+registration literal are in the 327** -- the 26 of *The vintages, closed* less the two texture heads a
+site's own thunk names, plus `Texture`, `FractalTexture` and `Object` -- so the division is the
 `Actor` subtree against everything else -- not, as the earlier reading had it, "real bodies in 165 of 492" without
 saying which 165 or how many kinds of body.
 
@@ -1028,7 +1113,7 @@ whose symbol-map size stops nine bytes short of the `jmp`) gives a parent for **
 (U8) and now carry a parent and a child set, so the next instrument is the 25 registration sites whose
 literal the table link cannot pair: pairing literal to position replaces guessing a name.
 
-## The tree pairs six of the 24, and the other reads do not exist (2026-11-15)
+## The tree pairs six of the 24, and its other two rules do not reach the rest (2026-11-15)
 
 Twenty-five registration literals never reach a table: they push the shared default constructor
 `0x00034650`, which stores the object root's table and no class argument (`docs/systems/CLASS_REGISTRATION.md`),
@@ -1287,7 +1372,9 @@ and the committed registration census, and the decompiled bodies stay under `$WO
 tables the child-super rule pairs carry a name and say where it came from: `0x4c7958` `Material`,
 `0x4c7a10` `RenderedMaterial`, `0x4c7ac8` `BitmapMaterial`, `0x4c7c78` `CameraEffect`, `0x4cfe68`
 `WaterTexture` and `0x5040d0` `Engine`, all with `name_rule` `tree-paired` and the vote that produced
-them in `evidence`. The map reads **478 named of 492**, 14 unnamed, and every count on this page is
+them in `evidence`. The map read **478 named of 492** when this was written and has read **492 of 492**
+since 2026-11-21 (`table(Super(C)) = parent_va(C)` named the last three; *The vintages, closed*), and
+every count on this page is
 regenerated from it — `make class-names` from the image reproduces the artifact byte for byte, because
 the pairs file is a committed input rather than a hand edit.
 
@@ -1326,9 +1413,10 @@ three assertions, plus the cascade note in its docstring) + six rows of
 blocks above and on `docs/systems/CLASS_REGISTRATION.md`, `docs/STATUS.md` and the README badges +
 `docs/UNKNOWNS.md` U8. No boot: the image and the committed inventories.
 
-**Next measurement:** the 18 that remain need a name the stores do not carry —
-`tools/xemu/class-tables-live.py` on a level with the renderer and net-driver packages loaded (one
-boot; U8's runtime route), or an engine-side class list.
+**That measurement is closed, and neither route this section proposed is the one that took it
+(2026-12-01).** The 18 were named from the ordered pair rather than from a heap or an engine-side list:
+`child-super` eleven, `slot-file-token` four, `child-parent-edge` three -- and the live read it proposed
+was taken twice, at the title and in a loaded `M00`, and carries none of them (*The vintages, closed*).
 
 ## The audio slot's receivers, typed (2026-11-20)
 

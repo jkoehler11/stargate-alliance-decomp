@@ -141,11 +141,19 @@ def summary(rows):
 def render(rows):
     s = summary(rows)
     lines = []
-    lines.append("**%d of the %d class tables carry an assert-file token on at least one slot "
-                 "(%d of the %d named, %d of the %d unnamed).**"
-                 % (s["with_token"], s["tables"], s["with_token"] - s["unnamed_with_token"],
-                    s["named"], s["unnamed_with_token"], s["unnamed"]))
+    if not s["unnamed"]:
+        lines.append("**%d of the %d class tables carry an assert-file token on at least one slot, "
+                     "and every one of them is named.**" % (s["with_token"], s["tables"]))
+    else:
+        lines.append("**%d of the %d class tables carry an assert-file token on at least one slot "
+                     "(%d of the %d named, %d of the %d unnamed).**"
+                     % (s["with_token"], s["tables"], s["with_token"] - s["unnamed_with_token"],
+                        s["named"], s["unnamed_with_token"], s["unnamed"]))
     lines.append("")
+    if not s["unnamed"]:
+        lines.append("The class map has no unnamed table to ask the question of, so every row here is "
+                     "named and the census reads %d of %d." % (s["named"], s["tables"]))
+        return "\n".join(lines)
     if not s["unnamed_rare"]:
         lines.append("No unnamed table carries a token that is rare across the 492.")
         return "\n".join(lines)

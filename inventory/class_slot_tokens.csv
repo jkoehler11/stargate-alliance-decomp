@@ -20,7 +20,7 @@ table_va,class,slots,classed_slots,tokens,distinctive,top_token,top_slots,top_df
 0x004c9180,LatentScriptedAction,30,3,UnObj:3,,UnObj,3,492,no
 0x004c91f8,ACTION_WaitForEvent,30,3,UnObj:3,,UnObj,3,492,no
 0x004c9270,SubActionDepthOfField,33,3,UnObj:3,,UnObj,3,492,no
-0x004c9348,,31,2,UnObj:2,,UnObj,2,492,no
+0x004c9348,Player,31,2,UnObj:2,,UnObj,2,492,no
 0x004c93d0,Viewport,56,6,UnCamera:4 UnObj:2,UnCamera:4,UnCamera,4,2,no
 0x004c94b0,Client,43,2,UnObj:2,,UnObj,2,492,no
 0x004c9560,XboxClient,43,2,UnObj:2,,UnObj,2,492,no
@@ -91,7 +91,7 @@ table_va,class,slots,classed_slots,tokens,distinctive,top_token,top_slots,top_df
 0x004d0738,PlayerController,134,7,UnClass:2 UnObj:2 KPhysic:1 KScript:1 UnTemplate:1,,UnClass,2,175,no
 0x004d0950,UnrealPlayer,134,7,UnClass:2 UnObj:2 KPhysic:1 KScript:1 UnTemplate:1,,UnClass,2,175,no
 0x004d0b68,StargatePlayer,134,7,UnClass:2 UnObj:2 KPhysic:1 KScript:1 UnTemplate:1,,UnClass,2,175,no
-0x004d1468,,35,1,UnObj:1,,UnObj,1,492,no
+0x004d1468,Field,35,1,UnObj:1,,UnObj,1,492,no
 0x004d17a8,Property,53,1,UnObj:1,,UnObj,1,492,no
 0x004d1880,IntProperty,53,1,UnObj:1,,UnObj,1,492,no
 0x004d1958,BoolProperty,53,1,UnObj:1,,UnObj,1,492,no
@@ -257,7 +257,7 @@ table_va,class,slots,classed_slots,tokens,distinctive,top_token,top_slots,top_df
 0x004fc0f8,AIMsgManager,30,3,UnObj:3,,UnObj,3,492,no
 0x004fc1b0,Primitive,39,2,UnObj:2,,UnObj,2,492,no
 0x004fc250,ConvexVolume,39,2,UnObj:2,,UnObj,2,492,no
-0x004fc4f0,,30,2,UnObj:2,,UnObj,2,492,no
+0x004fc4f0,LevelBase,30,2,UnObj:2,,UnObj,2,492,no
 0x004fc588,PendingLevel,34,2,UnObj:2,,UnObj,2,492,no
 0x004fc630,DemoPlayPendingLevel,34,3,UnObj:2 UnDemoPenLev:1,UnDemoPenLev:1,UnObj,2,492,no
 0x004fcc18,DemoRecConnection,42,4,UnConn:2 UnObj:2,UnConn:2,UnConn,2,4,no
