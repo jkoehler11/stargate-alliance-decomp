@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The map-side squad join: which placed roster actor every spawner names, and which start takes which slot.
+"""The map-side squad surface: which placed roster every spawner names, what a map overrides in it, and which
+player-start slot each start reserves.
 
     python3 tools/map-squads.py DUMP/Maps -o inventory
     python3 tools/map-squads.py --check                    # the committed artifacts, no dump
@@ -9,19 +10,24 @@
 of, but nothing said which roster a *placed* spawner asks for, because `SuggestedSquadScript` (the `TSS_*`
 name) resolves to nothing in any package. The property that joins them is `IntelligentSpawner.Squad`, an
 `export editinline SquadRoster` object reference -- and in a map it names a placed actor of the roster class
-itself (`Squad=SQUAD_SGC'SQUAD_SGC1'`). This pass reads that reference on every export of the 73 maps.
+itself (`Squad=SQUAD_SGC'SQUAD_SGC1'`). This pass reads the maps' squad surface in one walk.
 
-Three artifacts, one pass:
+Five artifacts:
 
-* `map_squads.csv` — per `(map, actor)`: the actor's class, the placed roster actor it names and that actor's
-  class, plus the roster's member count and pawn classes joined from `squad_rosters.csv`/`squad_members.csv`
-  so a spawner reaches its pawns without a second read.
-* `map_squad_residue.csv` — every export of a `*Spawner` class whose payload names no roster, with the reason.
+* `map_squads.csv` -- per `(map, actor)`: the actor's class, the placed roster actor it names and that actor's
+  class, plus the roster's member count and pawn classes joined from `squad_rosters.csv`/`squad_members.csv`.
+* `map_squad_residue.csv` -- every export of a `*Spawner` class whose payload names no roster, with the reason.
   `IntelligentSpawner.SpawnNewSquad` warns and commits suicide on `Squad == none`, so this is the set of
   spawners the game cannot use as authored.
-* `map_player_starts.csv` — every placed `PlayerStart` with its `RosterNumber` (the tag when the payload
-  carries it, the class default `-1` otherwise): `GameInfo.FindPlayerStart` picks the start whose
-  `RosterNumber` equals the player's, so this is the placement half of the roster-slot rule.
+* `map_rosters.csv` -- every placed roster actor, the properties its own payload overrides (the class defaults
+  are only a template: `Members`, the three presets, `DeathEvent`, `CombatEvent` and `PawnTag` are set per
+  placement), and its member/pawn counts.
+* `map_roster_members.csv` -- every member archetype a placed roster owns, with that archetype's own
+  overrides: a mission renames pawns, re-arms them (`AdditionalEquipment`, `FavoriteWeapon`), gives them
+  `FaceType`/`Health`, and changes the pawn class of 16 of them.
+* `map_player_starts.csv` -- every placed `PlayerStart` with its `RosterNumber` (the tag when the payload
+  carries it, the class default `-1` otherwise): `StoryModeGame.RatePlayerStart` rates a slot match
+  `2*Score` and a mismatch `1`, so this is the placement half of the roster-slot rule.
 
 A reference is only counted when it *resolves*: the compact index must be a positive export in the same
 package, the export's class must be the roster the reference's class part names, and the export's name must
@@ -35,8 +41,7 @@ import importlib.util
 import os
 import sys
 
-_sys = sys
-_sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import checkcsv  # noqa: E402
 from ue2pkg import Package  # noqa: E402
 
@@ -45,6 +50,8 @@ INVENTORY = os.path.join(ROOT, "inventory")
 
 SQUADS_HEADER = ["map", "actor", "class", "squad_actor", "roster", "members", "pawn_classes"]
 RESIDUE_HEADER = ["map", "actor", "class", "reason"]
+ROSTERS_HEADER = ["map", "actor", "roster", "members", "pawn_classes", "overrides"]
+MEMBERS_HEADER = ["map", "roster_actor", "index", "member_class", "pawn_class", "overrides"]
 STARTS_HEADER = ["map", "player_start", "roster_number", "source"]
 
 
@@ -69,6 +76,20 @@ def roster_columns(path=None):
     return out
 
 
+def member_pawns(path=None):
+    """`member class -> pawn class` from the committed member census (a class-level join)."""
+    path = path or os.path.join(INVENTORY, "squad_members.csv")
+    out = {}
+    try:
+        with open(path, newline="", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                if row.get("pawn_class"):
+                    out.setdefault(row["member_class"], row["pawn_class"])
+    except FileNotFoundError:
+        pass
+    return out
+
+
 def split_ref(value):
     """`SQUAD_SGC'SQUAD_SGC1'` -> (`SQUAD_SGC`, `SQUAD_SGC1`), or None when the shape is not that."""
     if not isinstance(value, str) or value.count("'") != 2:
@@ -81,8 +102,42 @@ def split_ref(value):
     return roster, actor
 
 
-def read_maps(maps_dir, rosters):
-    squad_rows, residue_rows, start_rows = [], [], []
+def overrides_of(props):
+    """The payload's own property names, in a stable order."""
+    return "|".join(sorted({p["name"] for p in props}))
+
+
+def overlay(props):
+    """`Name=Value` for every property the payload sets, in a stable order."""
+    out = []
+    for p in sorted(props, key=lambda p: p["name"]):
+        value = p.get("value")
+        if value is None and p.get("ref") is not None:
+            value = "ref:%s" % p["ref"]
+        out.append("%s=%s" % (p["name"], "" if value is None else value))
+    return "|".join(out)
+
+
+def member_refs(ps, value):
+    """A placed roster's inline `Members`: count then one compact index per member, or None."""
+    if not isinstance(value, str):
+        return None
+    raw = value.encode("latin1")
+    try:
+        count, off = ps.read_index(raw, 0)
+        refs = []
+        for _ in range(count):
+            ref, off = ps.read_index(raw, off)
+            refs.append(ref)
+    except IndexError:
+        return None
+    if off != len(raw):
+        return None
+    return refs
+
+
+def read_maps(maps_dir, rosters, pawns):
+    squad_rows, residue_rows, roster_rows, member_rows, start_rows = [], [], [], [], []
     stats = collections.Counter()
     ps = load("prop_stream", "prop-stream.py")
     for fname in sorted(f for f in os.listdir(maps_dir) if f.lower().endswith(".unr")):
@@ -96,6 +151,7 @@ def read_maps(maps_dir, rosters):
             cls = pkg.class_name_of(exp)
             is_spawner = "Spawner" in cls
             is_start = cls == "PlayerStart"
+            is_roster = cls.startswith("SQUAD_")
             data = pkg.data[exp["offset"]:exp["offset"] + exp["size"]]
             best = ps.find_block(data, pkg, record_class=exp["class"])
             props = []
@@ -111,6 +167,41 @@ def read_maps(maps_dir, rosters):
                     continue
                 start_rows.append([map_name, actor, rn.get("value"), "tag"])
                 stats["starts_tagged"] += 1
+                continue
+            if is_roster:
+                stats["rosters"] += 1
+                mem = next((p for p in props if p["name"] == "Members"), None)
+                refs = member_refs(ps, mem["value"]) if mem is not None else None
+                classes, pawn_set = [], set()
+                for i, ref in enumerate(refs or []):
+                    if not (0 < ref <= len(pkg.exports)):
+                        continue
+                    member = pkg.exports[ref - 1]
+                    member_cls = pkg.class_name_of(member)
+                    own = []
+                    mdata = pkg.data[member["offset"]:member["offset"] + member["size"]]
+                    mbest = ps.find_block(mdata, pkg, record_class=member["class"])
+                    if mbest is not None:
+                        own, _end, _reason = ps.read_block(mdata[mbest[1]:], pkg, True)
+                    pawn = pawns.get(member_cls, "")
+                    classes.append(member_cls)
+                    if pawn:
+                        pawn_set.add(pawn)
+                    stats["members"] += 1
+                    if own:
+                        stats["members_with_payload"] += 1
+                        if any(p["name"] == "PawnClass" for p in own):
+                            stats["members_with_pawnclass"] += 1
+                    member_rows.append([map_name, actor, i, member_cls, pawn, overlay(own)])
+                if mem is None:
+                    # No `Members` in the payload: the actor takes the class's list, and nothing about its own
+                    # copy is authored here. The pawn classes are the class's, since the class's list is used.
+                    pawn_classes = rosters.get(cls, ("", ""))[1]
+                    members_n = ""
+                else:
+                    pawn_classes = "|".join(sorted(pawn_set))
+                    members_n = "" if refs is None else len(refs)
+                roster_rows.append([map_name, actor, cls, members_n, pawn_classes, overrides_of(props)])
                 continue
             tag = next((p for p in props if p["name"] == "Squad"), None)
             if tag is None:
@@ -140,13 +231,14 @@ def read_maps(maps_dir, rosters):
                                      % (pkg.class_name_of(target), pkg.name(target["name"]))])
                 stats["residue"] += 1
                 continue
-            members, pawns = rosters.get(roster, ("", ""))
+            members, pawn_classes = rosters.get(roster, ("", ""))
             stats["refs"] += 1
             stats["class_" + cls] += 1
-            squad_rows.append([map_name, actor, cls, squad_actor, roster, members, pawns])
-        _sys.stdout.write("%-20s squad rows so far %4d\n" % (map_name, len(squad_rows)))
-        _sys.stdout.flush()
-    return squad_rows, residue_rows, start_rows, stats
+            squad_rows.append([map_name, actor, cls, squad_actor, roster, members, pawn_classes])
+        print("%-20s squad rows %4d  rosters %4d  members %4d"
+              % (map_name, len(squad_rows), len(roster_rows), len(member_rows)))
+        sys.stdout.flush()
+    return squad_rows, residue_rows, roster_rows, member_rows, start_rows, stats
 
 
 def write_csv(path, header, rows):
@@ -166,8 +258,14 @@ def rows_of(path, header):
         return list(reader), ""
 
 
+def read_rows(path, header):
+    if not os.path.isfile(path):
+        return None, "is missing"
+    return rows_of(path, header)
+
+
 def check(outdir=None):
-    """The three artifacts against each other and against the roster census. No dump."""
+    """The artifacts against each other and against the roster census. No dump."""
     outdir = outdir or INVENTORY
     fails = []
     squads, why = read_rows(os.path.join(outdir, "map_squads.csv"), SQUADS_HEADER)
@@ -178,25 +276,69 @@ def check(outdir=None):
     if residue is None:
         fails.append("map_squad_residue.csv: %s" % why)
         residue = []
+    rosters_rows, why = read_rows(os.path.join(outdir, "map_rosters.csv"), ROSTERS_HEADER)
+    if rosters_rows is None:
+        fails.append("map_rosters.csv: %s" % why)
+        rosters_rows = []
+    members, why = read_rows(os.path.join(outdir, "map_roster_members.csv"), MEMBERS_HEADER)
+    if members is None:
+        fails.append("map_roster_members.csv: %s" % why)
+        members = []
     starts, why = read_rows(os.path.join(outdir, "map_player_starts.csv"), STARTS_HEADER)
     if starts is None:
         fails.append("map_player_starts.csv: %s" % why)
         starts = []
-    rosters = roster_columns()
+    census = roster_columns()
+    placed = {}
+    for map_name, actor, roster, members_n, pawns, _over in rosters_rows:
+        if (map_name, actor) in placed:
+            fails.append("map_rosters.csv: %s/%s appears twice" % (map_name, actor))
+        placed[(map_name, actor)] = (roster, members_n)
+        if roster not in census:
+            fails.append("map_rosters.csv: %s/%s is class %s, which the roster census does not declare"
+                         % (map_name, actor, roster))
+        if members_n and not members_n.isdigit():
+            fails.append("map_rosters.csv: %s/%s member count %r is not a number" % (map_name, actor, members_n))
+    by_actor = collections.defaultdict(list)
+    for map_name, roster_actor, index, member_cls, _pawn, _over in members:
+        if (map_name, roster_actor) not in placed:
+            fails.append("map_roster_members.csv: %s/%s is not a placed roster" % (map_name, roster_actor))
+        if not member_cls.startswith("Roster_"):
+            fails.append("map_roster_members.csv: %s/%s member %s is class %r"
+                         % (map_name, roster_actor, index, member_cls))
+        by_actor[(map_name, roster_actor)].append(index)
+    for key, indexes in by_actor.items():
+        try:
+            got = [int(i) for i in indexes]
+        except ValueError:
+            fails.append("map_roster_members.csv: %s/%s has a non-numeric index" % key)
+            continue
+        if got != list(range(len(got))):
+            fails.append("map_roster_members.csv: %s/%s indices are not 0..%d" % (key[0], key[1], len(got) - 1))
+        count = placed[key][1]
+        if count and int(count) != len(got):
+            fails.append("map_rosters.csv: %s/%s says %s members, the member file has %d"
+                         % (key[0], key[1], count, len(got)))
     seen = set()
-    for map_name, actor, cls, squad_actor, roster, members, pawns in squads:
+    for map_name, actor, cls, squad_actor, roster, members_n, pawns in squads:
         if (map_name, actor) in seen:
             fails.append("map_squads.csv: %s/%s appears twice" % (map_name, actor))
         seen.add((map_name, actor))
         if not squad_actor.startswith(roster):
             fails.append("map_squads.csv: %s/%s names %s for %s" % (map_name, actor, squad_actor, roster))
-        if roster not in rosters:
+        if roster not in census:
             fails.append("map_squads.csv: %s/%s names %s, which the roster census does not declare"
                          % (map_name, actor, roster))
             continue
-        if (members, pawns) != rosters[roster]:
+        if (members_n, pawns) != census[roster]:
             fails.append("map_squads.csv: %s/%s carries stale member columns for %s"
                          % (map_name, actor, roster))
+        if (map_name, squad_actor) not in placed:
+            fails.append("map_squads.csv: %s/%s names %s, which is not a placed roster"
+                         % (map_name, actor, squad_actor))
+        elif placed[(map_name, squad_actor)][0] != roster:
+            fails.append("map_squads.csv: %s/%s says %s is a %s, the roster file says %s"
+                         % (map_name, actor, squad_actor, roster, placed[(map_name, squad_actor)][0]))
     map_res = {(r[0], r[1]) for r in residue}
     for map_name, actor in seen:
         if (map_name, actor) in map_res:
@@ -227,42 +369,48 @@ def check(outdir=None):
             print("FAIL map-squads: %s" % f)
         return 1
     tagged = sum(1 for s in starts if s[3] == "tag")
-    print("ok   map-squads: %d references over %d maps, %d residue rows, %d player starts (%d tagged)"
-          % (len(squads), len({r[0] for r in squads}), len(residue), len(starts), tagged))
+    print("ok   map-squads: %d references, %d placed rosters, %d member archetypes, %d residue rows, "
+          "%d player starts (%d tagged)"
+          % (len(squads), len(rosters_rows), len(members), len(residue), len(starts), tagged))
     return 0
-
-
-def read_rows(path, header):
-    if not os.path.isfile(path):
-        return None, "is missing"
-    return rows_of(path, header)
 
 
 def render_from(outdir):
     """The page's block, rendered from the committed artifacts alone."""
     squads, _ = rows_of(os.path.join(outdir, "map_squads.csv"), SQUADS_HEADER)
     residue, _ = rows_of(os.path.join(outdir, "map_squad_residue.csv"), RESIDUE_HEADER)
+    rosters, _ = rows_of(os.path.join(outdir, "map_rosters.csv"), ROSTERS_HEADER)
+    members, _ = rows_of(os.path.join(outdir, "map_roster_members.csv"), MEMBERS_HEADER)
     starts, _ = rows_of(os.path.join(outdir, "map_player_starts.csv"), STARTS_HEADER)
-    return render_doc(squads, residue, starts)
+    return render_doc(squads, residue, rosters, members, starts)
 
 
-def render_doc(squads, residue, starts):
+def render_doc(squads, residue, rosters, members, starts):
     by_class = collections.Counter(r[2] for r in squads)
     by_roster = collections.Counter(r[4] for r in squads)
-    actors = {(r[0], r[3]) for r in squads}
-    rosters_used = {r[4] for r in squads}
     census = roster_columns()
+    named = {(r[0], r[3]) for r in squads}
+    placed_named = sum(1 for r in rosters if (r[0], r[1]) in named)
+    with_members = sum(1 for r in rosters if r[3])
+    payload = sum(1 for r in members if r[5])
+    pawnclass = sum(1 for r in members if "PawnClass=" in r[5])
     tagged = [s for s in starts if s[3] == "tag"]
     numbers = collections.Counter(s[2] for s in tagged)
     lines = [
         "| | |",
         "|---|---:|",
         "| maps with a roster reference | %d |" % len({r[0] for r in squads}),
-        "| references (one placed actor each) | **%d** |" % len(squads),
+        "| references (one placed roster each) | **%d** |" % len(squads),
         "| `IntelligentSpawner` | %d |" % by_class.get("IntelligentSpawner", 0),
         "| other carrier classes | %d |" % sum(n for c, n in by_class.items() if c != "IntelligentSpawner"),
-        "| roster classes named | %d of %d |" % (len(rosters_used), len(census)),
+        "| roster classes named | %d of %d |" % (len({r[4] for r in squads}), len(census)),
         "| most-named roster | %s |" % ("`%s` %d" % by_roster.most_common(1)[0] if by_roster else "-"),
+        "| placed roster actors | %d |" % len(rosters),
+        "| named by a spawner | %d |" % placed_named,
+        "| overriding `Members` | %d |" % with_members,
+        "| member archetypes | %d |" % len(members),
+        "| archetypes with their own payload | %d |" % payload,
+        "| ... overriding `PawnClass` | %d |" % pawnclass,
         "| spawner exports naming no roster | %d |" % len(residue),
         "| placed `PlayerStart`s | %d |" % len(starts),
         "| with a `RosterNumber` tag | %d |" % len(tagged),
@@ -320,15 +468,19 @@ def main():
             ap.error("maps_dir is required unless --check/--check-doc/--write-doc")
         return write_doc(args.write_doc, render_from(outdir))
     rosters = roster_columns()
-    squads, residue, starts, stats = read_maps(args.maps_dir, rosters)
+    pawns = member_pawns()
+    squads, residue, roster_rows, member_rows, starts, stats = read_maps(args.maps_dir, rosters, pawns)
     write_csv(os.path.join(outdir, "map_squads.csv"), SQUADS_HEADER, squads)
     write_csv(os.path.join(outdir, "map_squad_residue.csv"), RESIDUE_HEADER, residue)
+    write_csv(os.path.join(outdir, "map_rosters.csv"), ROSTERS_HEADER, roster_rows)
+    write_csv(os.path.join(outdir, "map_roster_members.csv"), MEMBERS_HEADER, member_rows)
     write_csv(os.path.join(outdir, "map_player_starts.csv"), STARTS_HEADER, starts)
-    print("maps %d, spawner exports %d, references %d, residue %d, player starts %d (%d tagged)"
-          % (stats["maps"], stats["spawners"], stats["refs"], len(residue), stats["starts"],
-             stats["starts_tagged"]))
+    print("maps %d, spawner exports %d, references %d, placed rosters %d (%d members), residue %d, "
+          "player starts %d (%d tagged)"
+          % (stats["maps"], stats["spawners"], stats["refs"], stats["rosters"], stats["members"],
+             len(residue), stats["starts"], stats["starts_tagged"]))
     if args.write_doc:
-        write_doc(args.write_doc, render_doc(squads, residue, starts))
+        write_doc(args.write_doc, render_doc(squads, residue, roster_rows, member_rows, starts))
     return 0
 
 

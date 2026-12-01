@@ -23187,15 +23187,28 @@ and which roster a player start takes. Both are property tags in the `.unr`, so 
   otherwise, so a tagged start is only ever taken by the player whose roster entry carries that number;
   `UnrealTeamInfo` assigns `Roster[i].RosterNumber = i`, `SetPawnClass` hands it to the controller, and `TeamAI`
   splits bots on it (slot 1 leads the first squad under `bSplitCoop`, `>= 2` the second).
+- **The map's copy is where a squad is authored, and the class defaults are only its template.** **891 placed
+  `SQUAD_*` actors** exist in the 73 maps (820 named by a spawner, 71 by nothing); **816 override `Members`**,
+  and the per-placement overrides are `EngagementPreset` 571, `MovePreset` 516, `DeathEvent` 454,
+  `ShootPreset` 412, `PawnTag` 294, `CombatEvent` 228. Their **1,156 member archetypes** are map exports of
+  their own: 305 carry a payload, and it is the per-pawn edit — presets, `PlayerName` 93, `AdditionalEquipment`
+  42, `FavoriteWeapon` 27, `FaceType` 19, `Health` 18 — with **16 that swap the pawn class itself** (a
+  `Roster_JaffaSerpentH` archetype set to `Class'Core.JaffaSerpentM'` in `M10A`), so a mission re-types a squad
+  member without a new roster class (`inventory/map_rosters.csv`, `inventory/map_roster_members.csv`).
+- **`RosterNumber` is never authored on the map side.** None of the 1,156 placed member archetypes sets it; the
+  number is the roster's index, assigned by `UnrealTeamInfo` and consumed by `PlayerStart.RosterNumber`
+  (`PlayerStart.RosterNumber` is the *start's* own tag, a different property on a different class).
 - **Docs corrected in place:** `docs/systems/SQUADS.md` (rewritten: the 66-strong chain, the derived roster, the
-  map-side join, the start slots, two generated blocks), `docs/systems/AI.md` (the chain paragraph now ends on
+  map-side join, the placed-roster census, the start slots, two generated blocks), `docs/systems/AI.md` (the
+  chain paragraph now ends on
   the map join), `docs/UNKNOWNS.md` (U51's map-side half answered; the presets stay open), `Makefile` (a
   `map-squads` target and its two `ci` lines).
 
 **Not in this PR:** the preset classes' numeric defaults (`ENGAGE_ORDER_ShootOnSight`, `MOVE_ORDER_Charge`,
-`SHOOT_ORDER_Burst`), and whether a placed `SquadMember<n>`'s own `RosterNumber` overrides the class's.
+`SHOOT_ORDER_Burst`) — the last open bullet on `docs/systems/SQUADS.md`.
 
 Files: `tools/map-squads.py`, `tools/squad-rosters.py`, `Makefile` (target + two `ci` lines),
-`inventory/map_squads.csv`, `inventory/map_squad_residue.csv`, `inventory/map_player_starts.csv`,
-`inventory/squad_rosters.csv`, `inventory/squad_members.csv`, `docs/systems/SQUADS.md`, `docs/systems/AI.md`,
+`inventory/map_squads.csv`, `inventory/map_squad_residue.csv`, `inventory/map_rosters.csv`,
+`inventory/map_roster_members.csv`, `inventory/map_player_starts.csv`, `inventory/squad_rosters.csv`,
+`inventory/squad_members.csv`, `docs/systems/SQUADS.md`, `docs/systems/AI.md`,
 `docs/UNKNOWNS.md`, `PLAN.md`, and the artifact index/hashes pair. No game data, no decompiled output.

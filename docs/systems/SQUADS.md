@@ -147,11 +147,17 @@ plus a serial (`SQUAD_SGC1`). A read that lost a byte lands on some other export
 | | |
 |---|---:|
 | maps with a roster reference | 62 |
-| references (one placed actor each) | **820** |
+| references (one placed roster each) | **820** |
 | `IntelligentSpawner` | 807 |
 | other carrier classes | 13 |
 | roster classes named | 39 of 66 |
 | most-named roster | `SQUAD_JaffaHorusL_Single` 107 |
+| placed roster actors | 891 |
+| named by a spawner | 820 |
+| overriding `Members` | 816 |
+| member archetypes | 1156 |
+| archetypes with their own payload | 305 |
+| ... overriding `PawnClass` | 16 |
 | spawner exports naming no roster | 7 |
 | placed `PlayerStart`s | 425 |
 | with a `RosterNumber` tag | 201 |
@@ -176,6 +182,28 @@ are other classes — a `ScriptedSpawner` runs `Actions`, a `FishSpawner` places
 Warn(string(self) @ "No Squad Information! Can't spawn anything so commiting suicide.")`. So **807 of the 808
 `IntelligentSpawner`s in the build name a roster, and one cannot spawn.**
 
+## A placed roster is a copy, and the member archetypes are the mission's edits
+
+The class defaults are a template; the map's copy is the unit. **891 placed `SQUAD_*` actors** exist across
+the 73 maps, **820 of them named by a spawner** (the other 71 are placed and referenced by nothing the
+`.unr` records as a `Squad`). **816 override `Members`**, and the overrides are the authored surface, in
+this order of frequency: `Members` 816, `EngagementPreset` 571, `MovePreset` 516, `DeathEvent` 454,
+`ShootPreset` 412, `PawnTag` 294, `CombatEvent` 228, `bAllowMoraleFailure` 195, `bCanUseTurrets` 97,
+`SquadTag` 48 — so a mission does not inherit a class's order presets or death event, it sets them.
+
+Each member the placed roster owns is its own archetype in the map (a `Roster_<Pawn>` export): **1,156 of
+them**, of which **305 carry a payload of their own** and 851 inherit everything. What they set is the
+per-pawn edit: `MovePreset` 137, `ShootPreset` 132, `DeathEvent` 95, `PlayerName` 93, `PawnTag` 91,
+`EngagementPreset` 63, `AdditionalEquipment` 42, `bUseRequiredEquipment` 34, then the alertness ladder
+(`Suspicious`/`Alert`/`Relaxed` sight and hearing), `FavoriteWeapon` 27, `FaceType` 19, `Health` 18 — and
+**16 swap the pawn class itself**, e.g. a `Roster_JaffaSerpentH` archetype carrying
+`PawnClass=Class'Core.JaffaSerpentM'` in `M10A`. So a mission can re-arm, rename, re-face, re-tune and
+*re-type* a squad member without a new roster class: `inventory/map_rosters.csv` and
+`inventory/map_roster_members.csv` are that census.
+
+**None of the 1,156 placed member archetypes sets `RosterNumber`.** The number is not authored on the map
+side at all; it is the roster's index, assigned by `UnrealTeamInfo` (`Roster[i].RosterNumber = i`) and
+carried by the class's own `RosterEntry` defaults (`inventory/squad_members.csv`).
 ## Player starts: `RosterNumber` reserves a start for a squad slot
 
 The other half of the map side is where a *player* enters. `PlayerStart.RosterNumber` is declared
@@ -211,16 +239,15 @@ dump: one row per member index in order, every member named `SquadMember<n>`, ev
 every member a pawn class, each roster's `member_classes`/`pawn_classes` equal to its own member rows, and
 every class in `classes.csv` whose chain reaches `SquadRoster` present as a row.
 
-`make map-squads` writes `inventory/map_squads.csv` (820 rows), `inventory/map_squad_residue.csv` (7 rows) and
-`inventory/map_player_starts.csv` (425 rows) from `DUMP/Maps`; `--check` joins them without a dump — every
-roster a map names is a row of the roster census, its member/pawn columns are that row's, no actor is both a
-reference and a residue, and a start's `source` agrees with its number. Both pages' blocks are rendered from the
+`make map-squads` writes five artifacts from `DUMP/Maps`: `inventory/map_squads.csv` (820 rows),
+`inventory/map_squad_residue.csv` (7), `inventory/map_rosters.csv` (891), `inventory/map_roster_members.csv`
+(1,156) and `inventory/map_player_starts.csv` (425). `--check` joins them without a dump — every roster a map
+names is a row of the roster census, its member/pawn columns are that row's, every reference lands on a placed
+roster row of the same class, a member's index run is `0..n-1` and matches its roster's count, no actor is both
+a reference and a residue, and a start's `source` agrees with its number. Both blocks are rendered from the
 artifacts (`--check-doc` in `make ci`).
 
 ## Not measured
 
 * The preset classes' own defaults — the numbers behind `ENGAGE_ORDER_ShootOnSight`, `MOVE_ORDER_Charge` and
   `SHOOT_ORDER_Burst` (`docs/CLASS_DEFAULTS.md` is the reader; the values are content).
-* Which roster entry a *placed* `SquadMember<n>` export's own `RosterNumber` overrides, if any: the placed
-  entries carry 0..3 in their payload while the class defaults carry none, and the spawner's
-  `AddSquadFromSpawner` passes the roster class, not an entry index.
