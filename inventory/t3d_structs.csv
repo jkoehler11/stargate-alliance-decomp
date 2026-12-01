@@ -10,4 +10,4 @@ TerrainLayer,243,243,243,0,214:70;215:52;211:26;227:20;226:19;206:16;213:13;219:
 Orientation,43,43,43,0,106:29;122:7;123:7,CamOrientation:Byte+LookAt:Object+DollyWith:Object+EaseIntime:Float+bReversePitch:Int+bReverseYaw:Int+bReverseRoll:Int+LookAtActor:Object+LookAtActorTag:Name+LookAtBoneName:Name+LookAtOffset_Relative:Struct<Vector>+LookAtOffset_Absolute:Struct<Vector>+PctInStart:Float+PctInEnd:Float+PctInDuration:Float+StartingRotation:Struct<Rotator>:43
 Plane,41,41,41,0,26:29;29:12,W:Float+X:Float+Y:Float+Z:Float:41
 Matrix,10,10,10,0,129:10,XPlane:Struct<Plane>+YPlane:Struct<Plane>+ZPlane:Struct<Plane>+WPlane:Struct<Plane>:10
-InterpCurve,9,0,0,0,5:9,Points:Array:9
+InterpCurve,9,9,9,0,5:9,Points:Array:9

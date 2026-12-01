@@ -61,9 +61,13 @@ they spawn. The doc now says that instead.
   is settled: it is `+0x18` of the 0x1c-byte instance record the object embeds at `+0x34`, and that record's
   vtable exposes it through slot 1, so the consumer calls `[vtable + 4]` and no displacement names the read (the
   base-register sweep still leaves 374 functions reading `+0x4c` and a second member). What is left is the
-  accessor's callers.
-* The `Level` trailer's last 24 bytes after the float: 18 of them are zero on 72 maps (17 of 18 on `Entry`), so
-  what is left to name is a two-byte value (883..21,101) and the zero run itself.
+  accessor's callers -- and the slot-1 census at the end of this page measures that population and shows none
+  of it reads the record out of `+0x34`, so what is left is a guest breakpoint on the accessor.
+* ~~The `Level` trailer's last 24 bytes after the float: 18 of them are zero on 72 maps (17 of 18 on `Entry`), so
+  what is left to name is a two-byte value (883..21,101) and the zero run itself.~~ **Settled** (2026-12-01):
+  nothing after the float is unread -- the 24 bytes are the compact `Model` reference, the float and 18 zero
+  bytes, and `--check` now holds every map to that sum. The 883..21,101 "two-byte value" was the reference read
+  as a u16.
 * ~~The `Level` export's script sequence.~~ **Settled** (2026-11-19): there is no script in any map
   (`docs/MAP_SCRIPTS.md`), and the export's payload is the level's own actor list (the section at the end of
   this page). The `ACTION_*` ordering the old bullet pointed at is `docs/MAP_ACTION_ORDER.md`.
@@ -167,9 +171,9 @@ under `--check` (which needs no dump): `tools/t3d_values.csv` per map, `inventor
 | -- of those, elements decoded as tagged blocks | **4541** arrays, **17105** records |
 | -- arrays no rule reaches | **0** |
 | struct-typed properties | 315462 |
-| struct properties decoded | **315453** |
+| struct properties decoded | **315462** |
 | -- native bodies (`Vector`, `Rotator`, `Color`) | 203340 |
-| -- tagged blocks (fields read from the payload) | **112113** |
+| -- tagged blocks (fields read from the payload) | **112122** |
 | struct property names | 12 |
 | `StaticMeshInstance` payloads | 33509 |
 | palette colours inside them | **7112701** |
@@ -195,6 +199,7 @@ under `--check` (which needs no dump): `tools/t3d_values.csv` per map, `inventor
 | -- the trailer float equals `LevelInfo.TimeSeconds` | **73** of 73 maps |
 | -- at the two-byte field's end / one byte earlier | **72** / 1 |
 | -- zero bytes after the float | 1314 |
+| -- maps whose trailer is `8 + reference + 4 + zeros` bytes, nothing unread | **73** of 73 |
 | -- the compact reference before the float names the largest `Model` export | **73** of 73 maps |
 | palette head dword: maps carrying one value / values it takes | **59** of 73 / 9 |
 | -- palette references that name something other than a light | **423** |
@@ -225,7 +230,7 @@ under `--check` (which needs no dump): `tools/t3d_values.csv` per map, `inventor
 | `Orientation` | 43 | 43 | 43 | 0 | 106:29 / 122:7 / 123:7 | `CamOrientation:Byte+LookAt:Object+DollyWith:Object+EaseIntime:Float+bReversePitch:Int+bReverseYaw:Int+bReverseRoll:Int+LookAtActor:Object+LookAtActorTag:Name+LookAtBoneName:Name+LookAtOffset_Relative:Struct<Vector>+LookAtOffset_Absolute:Struct<Vector>+PctInStart:Float+PctInEnd:Float+PctInDuration:Float+StartingRotation:Struct<Rotator>` |
 | `Plane` | 41 | 41 | 41 | 0 | 26:29 / 29:12 | `W:Float+X:Float+Y:Float+Z:Float` |
 | `Matrix` | 10 | 10 | 10 | 0 | 129:10 | `XPlane:Struct<Plane>+YPlane:Struct<Plane>+ZPlane:Struct<Plane>+WPlane:Struct<Plane>` |
-| `InterpCurve` | 9 | 0 | 0 | 0 | 5:9 | `Points:Array` |
+| `InterpCurve` | 9 | 9 | 9 | 0 | 5:9 | `Points:Array` |
 
 | array element type | declared on | arrays | records | tagged arrays | element widths (bytes:records) | payload fields |
 |---|---|---:|---:|---:|---|---|
@@ -659,7 +664,9 @@ export carries. So the export was written by the editor that built the maps (not
 function. What the strings *are* is settled by their values, identical in all 73 maps: `"unreal"`, `""`,
 `"Index.unr"`, `""`, `""` -- the five `FString`s of an `FURL` (`Protocol`, `Host`, `Portal`, `Map`, `Op`) --
 followed by the dword **7777** and the dword **1** on every map (the URL's port and its valid flag), then 24
-bytes: 16 zero bytes on all 73, and six that vary, whose middle four read as a `float` in 0..12,282.
+bytes that are **three** fields: the compact `Model` reference (2 bytes, 1 on `Entry`), the `float` and 18 zero
+bytes. The `float` reaches 12,282 only because that is `M16A`'s own `TimeSeconds`; no byte after it varies (see
+the section at the end of this page).
 
 **The terrain record ends with the terrain's own vertex colours, so the class's tail is no longer untouched.**
 `ATerrainInfo::Serialize`'s last member (for a package version above `0x74`) is
@@ -679,8 +686,9 @@ four census columns, `TERRAIN_GRIDS`/`TERRAIN_COLOUR_EXPORTS` and four gates), `
 
 **Not in this PR.** ~~The terrain record's *body* between the property block and the colour array -- heights,
 sectors, layers, the 10 KB to 2.6 MB -- is still counted only as `terrain_bytes`~~ (read member by member in
-the next section); the palette dword's reader (what consumes `rec+0x18`) is not located; the `Level`
-trailer's 24 bytes stay counted, not named.
+the next section); the palette dword's reader (what consumes `rec+0x18`) is not located; ~~the `Level`
+trailer's 24 bytes stay counted, not named~~ (they are three fields and no unread byte -- the section at the
+end of this page).
 
 ## The terrain record's body is a member chain, and its sectors name it back (measured 2026-11-19)
 
@@ -954,3 +962,64 @@ and 54,957,213 T3D bytes.
 re-written per payload in 13 maps), it is `+0x18` of the inline instance record, and its reader is an indirect call
 through that record's vtable (`+4`), so the remaining instrument is a caller search for `call [reg + 4]` with `reg`
 loaded from `[obj + 0x34]` -- not another displacement sweep, which the base-register count above measures dead.
+
+## The trailer has no unread byte, an empty array prints, and slot 1 has no `+0x34` reader (measured 2026-12-01)
+
+U32 carried two residues and this page carried one of them as prose: the `Level` trailer's "last 24 bytes",
+and the palette record's head dword, whose reader the last section handed to "a caller search for
+`call [reg + 4]` with `reg` loaded from `[obj + 0x34]`". Both read out now -- the first as an identity, the
+second as a population with no member in it.
+
+**The trailer's 24 bytes are three fields, and the identity is now a gate.** After the `FURL` frame the
+payload is `[compact Model reference][float TimeSeconds][18 x 00]`, so a map's trailer is
+`8 + width(reference) + 4 + zeros` bytes: 32 on 72 maps and 31 on `Entry`, whose reference encodes in one
+byte. Every one of the 73 rows satisfies that sum, and `--check` fails a row that does not -- which is the
+claim that *nothing in the trailer is unread*. The earlier reading ("16 zero bytes, then six that vary,
+whose middle four are a float in 0..12,282") counted the reference and the float into the zero run and then
+counted them again as varying bytes: the six varying bytes **are** those two fields, and the 12,282 is
+`M16A`'s own `TimeSeconds` (it plays for 3.4 hours). The 18 bytes after the float are zero on 73 of 73 maps,
+so U32's second residue closes with no field to name.
+
+**The nine `InterpCurve` values are empty arrays, and the struct census closes.** The corpus's last undecoded
+struct properties were 9 `InterpCurve` values, all on a placed `Hummvee` (`M04B`, `M04a`, `M16F`, three
+properties each: `TorqueCurve`, `WheelLatSlipFunc`, `WheelLongFrictionFunc`). Each 5-byte value is
+`[name Points][Array][size 1][count 0][None]` -- a tagged block whose only field is an **empty** array -- and
+the writer refused the whole struct because an array field's element type lives in the class declaration it
+does not carry. An empty array needs no element type: a single zero count byte is the whole value, so the
+field prints as `Points=` and the struct as `(Points=)`. `inventory/t3d_structs.csv`'s `InterpCurve` row moves
+from `9,0,0` to `9,9,9`, the corpus's `struct_decoded` from **315,453 to 315,462** -- all of them -- and the
+three maps lose their last `struct_raw` rows (3 -> 0). A field with one element, or a size that is not the
+single count byte, still refuses the struct: that is the test, and `--check` drives both sides.
+
+**The same rule prints 15 `IMusicSegment` elements that were shape comments.** `IMusicSegment.Transition` is
+an array field too, and 15 of the segment arrays hold elements whose `Transition` is empty, so those arrays
+now render their elements (`segments(0)=(SegmentName=…,Transition=,…)`) instead of the shape line; the other
+66 arrays still carry the comment because at least one element has a populated array. Nothing else in the
+text moved: the totals are 121,250 actors, 1,149,471 properties and **54,956,833** T3D bytes (380 fewer than
+before, the empty-array spelling being shorter than the byte soup it replaces).
+
+**Slot 1 is 302 sites and none of them reads `+0x34`.** `tools/vcall-dispatch.py --disp 0x4` reads the same
+`FF /2` grammar the slot-19/20 census uses, for the record's own slot: **302 sites in `.text`** (105 `eax`,
+161 `edx`, 34 `ecx`, one each `ebp` and `edi`), 140 inside a named body. `tools/vcall-receiver.py --sites` then reads the receiver at
+each one and agrees with the independent decoder on all 302: **266** dispatch on an object's own head
+(`mov reg,[reg]`), **5** on a field of another object (`+0x4`, `+0x2c`, `+0x2c`, `+0x10` and `+0x14c`), 27 on
+a stack local and 4 on an array element. **No site loads its receiver from `+0x34`**, so the route the last
+section named is empty, and the reason is visible in one more count: exactly **one** `.text` instruction
+names the record's vtable `0x5181a8` -- the constructor's store at `0x001f7628` inside `0x001f7620` -- so a
+vtable census cannot find the consumer either, and a body simply handed `&record` looks like any other
+`+0x34` address computation. The instrument that remains is a guest: a breakpoint on the accessor
+`0x001f24b0` (`tools/vcall-stops.py` already turns a breakpoint record into caller/receiver rows, and the
+record's nine vtable slots run `0x1f24a0`..`0x1f4430`).
+
+**Files.** `tools/map-to-t3d.py` (`fmt_struct`'s empty-array field and its two synthetic cases, the trailer
+identity gate and its census line), `inventory/t3d_values.csv`, `inventory/t3d_structs.csv`,
+`inventory/t3d_coverage.csv` (73 rows regenerated), `tools/vcall-dispatch.py` (`--disp` and its synthetic
+case), `docs/UNKNOWNS.md` U32, this page.
+
+**Gates.** `make ci` green; `--check` fails a map whose trailer length is not `8 + reference width + 4 +
+zeros`, a struct whose empty array field stops printing, and a struct whose array field with elements starts
+printing; `--write-doc`/`--check-doc` agree; `make t3d` reproduces 121,250 actors, 1,149,471 properties and
+54,956,833 bytes.
+
+**Not in this PR.** The head dword's *meaning*, which now has no static route left (the guest breakpoint
+above); the palette dword's value stays an editor-written per-map mark.

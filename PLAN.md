@@ -22975,6 +22975,45 @@ artifact index/hashes pair. No game data, no decompiled output.
   comparator); and any boot -- the package this edit writes is the disc experiment's input, which is the other
   stream's instrument.
 
+### Execution notes (2026-12-01, the trailer's tail is fully accounted, and slot 1 has no reader for the palette dword)
+
+U32 carried two residues: the `Level` trailer's last 24 bytes and the `StaticMeshInstance` palette record's
+head dword. The first is now an identity with a gate -- there was never a field in it -- and the second is a
+population with no member: the three static routes to its consumer are measured and all three are empty.
+
+- **The trailer is `8 + reference width + 4 + zeros` bytes, and that is a gate.** After the `FURL` frame the
+  payload is the compact `Model` reference (2 bytes, 1 on `Entry`), the float and 18 zero bytes: the identity
+  holds on 73 of 73 rows, so no byte of a map's `Level` export is unread. The "16 zero bytes and six that
+  vary, whose middle four are a float in 0..12,282" this page carried counted the reference and the float
+  into the zero run and then again as varying bytes; the 12,282 is `M16A`'s own `TimeSeconds`. `--check`
+  fails a row whose trailer is not that sum, and the generated block grows the line that counts them.
+- **The nine `InterpCurve` values are empty arrays, and the struct census closes.** They are all on a placed
+  `Hummvee` (`M04B`, `M04a`, `M16F`, three properties each), each 5 bytes: `[name Points][Array][size 1]
+  [count 0][None]`. An empty array needs no element type, so `fmt_struct` now prints it (`Points=`), the
+  struct as `(Points=)`; `t3d_structs.csv`'s row moves `9,0,0` -> `9,9,9` and the corpus's `struct_decoded`
+  from **315,453 to 315,462** -- every struct property in the 73 maps. A populated array field still refuses.
+- **The same rule prints 15 `IMusicSegment` elements** whose `Transition` array is empty (the other 66 arrays
+  keep their shape comment); the text falls 380 bytes overall, so the totals are still 121,250 actors and
+  1,149,471 properties at **54,956,833** T3D bytes.
+- **Slot 1 has a population and no `+0x34` receiver.** `tools/vcall-dispatch.py --disp 0x4` reads the record's
+  own slot with the census's existing `FF /2` grammar: **302** `call [reg+0x4]` sites in `.text` (105 `eax`,
+  161 `edx`, 34 `ecx`, one each `ebp`/`edi`; 140 inside a named body). `tools/vcall-receiver.py --sites` reads
+  the receiver at all 302 with the oracle agreeing on every one: 266 an object's own head, 5 a field of
+  another object (`+0x4`, `+0x2c` twice, `+0x10`, `+0x14c`), 27 a stack local, 4 an array element -- none
+  through `+0x34`. One `.text` instruction names the record's vtable `0x5181a8` (the constructor's store at
+  `0x001f7628` in `0x001f7620`), so a vtable census cannot substitute either. The remaining instrument is a
+  guest breakpoint on the accessor `0x001f24b0`.
+- **Docs corrected in place:** `docs/T3D.md` (the "six that vary" sentence, the *Still not measured* bullet
+  and the end-of-page section), `docs/UNKNOWNS.md` U32 (the trailer closed with its identity; the slot-1
+  route measured empty; the next instrument named).
+
+**Not in this PR:** the palette head dword's *meaning* (no static route is left -- a guest breakpoint on
+`0x001f24b0`); the save/load second-window trace and the acceptance HUD frame still need a guest.
+
+Files: `tools/map-to-t3d.py`, `tools/vcall-dispatch.py`, `inventory/t3d_coverage.csv`,
+`inventory/t3d_values.csv`, `inventory/t3d_structs.csv`, `docs/T3D.md`, `docs/UNKNOWNS.md`, `PLAN.md`, and the
+artifact index/hashes pair. No game data, no decompiled output.
+
 ### Execution notes (2026-12-01, the reference census names its declarer, and `via` stops being set order)
 
 U49's placement census already knew which package declares a placed class. The *reference* census — the one that
