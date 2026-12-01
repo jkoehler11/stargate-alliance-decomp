@@ -31,12 +31,27 @@ is a payload of a new length. The tree is the payload text as **UTF-8 of every b
 --tree` writes it that way and `uscript-emit.py` reads that convention), so decoding it and encoding latin-1 is
 the inverse -- exact on 2,319 of 2,319 classes, and the writer counts any class whose text it changes.
 
-`--drop PACKAGE/CLASS.FUNCTION` is the other half of a compile loop's edit: one that removes a *declaration* rather
-than changing a body. The class text loses the declaration block (derived from the shipped text, or taken from
+`--drop PACKAGE/CLASS.FUNCTION` is one half of a compile loop's declaration edit: one that removes a declaration
+rather than changing a body. The class text loses the declaration block (derived from the shipped text, or taken from
 `--text-dir` when the tree is given, and the two must agree), the text payload is written from the shorter text,
 and the `Function` export and its payload go away -- so the export table, its count in the header, the class text
-and every pair after the cut move together. A drop is only applied to the table's **last** record: indices are
-positions, and removing one from the middle renumbers every record after it.
+and every pair after the cut move together. The member chain that named the record is rewritten to name its
+successor: the front is a payload too, and a class left linking to a removed export is not a package a loader can
+follow. A drop is only applied to the table's **last** record: indices are positions, and removing one from the
+middle renumbers every record after it.
+
+`--add PACKAGE/CLASS.FUNCTION[=DECL]` is the other half, and the harder one, because nothing here can be copied:
+the class text gains the declaration in front of an anchor, the `ScriptText` payload is written from the longer
+text, a `Function` export record is appended, and its payload is **built** -- the front's `Super` from the
+same-named ancestor in this package, its `Next` from the declaration's position in the text (the chain runs in
+descending text position), its `Children` zero, the name index the table already carries, the `FunctionFlags` word
+from the declaration's modifiers, and the class's `Children` head moved only when the new declaration is the
+highest in the text. The body is the emitter's; a declaration the corpus does not carry has none, and that refusal
+is named rather than guessed.
+
+`--roundtrip PACKAGE/CLASS.FUNCTION` runs the two edits against each other in both orders and compares whole files:
+drop then add must give back the shipped package byte for byte, and add then drop must give back the dropped one.
+That is the test of the record's every field (`inventory/package_add.csv`).
 
     python3 tools/uscript-package.py --package "$SG1_DUMP/System/StargateMenus.u" --emit-dir "$WORK/emit" \
         -o "$WORK/drop/StargateMenus.u" --drop SinglePlayerNewGame.DoNo
@@ -58,6 +73,7 @@ import csv
 import hashlib
 import importlib.util
 import os
+import re
 import shutil
 import struct
 import sys
@@ -145,6 +161,210 @@ def set_pair(payload, name_end, line, offset):
     return bytes(out)
 
 
+EPILOGUE = b"\x04\x0b\x47"
+
+
+def front_at(payload, name_index, limit=8):
+    """`(values, end)`: the compact values through the export's own name, and where they stop.
+
+    A `Function` front is six values and a `Class` front five -- `[Super][0][ScriptText][Children][Name]` -- and
+    the first value equal to the export's own name index ends it, which is the rule `sd.locate` pins
+    (`inventory/export_front.csv`, `tools/uscript-front.py`).
+    """
+    vals, off = [], 0
+    try:
+        for _ in range(limit):
+            v, off = sd.read_index(payload, off)
+            vals.append(v)
+            if v == name_index:
+                return vals, off
+    except IndexError:
+        pass
+    raise ValueError("the payload's front does not end on the export's name")
+
+
+def set_front(payload, name_index, changes):
+    """The payload with front values replaced: the values before the name are re-encoded, the rest is carried.
+
+    A compact value's width is not fixed, so replacing one re-encodes every value in front of the name; the run,
+    the script and the trailer follow the name and are untouched, which is what keeps this a front edit rather
+    than a payload rewrite.
+    """
+    vals, end = front_at(payload, name_index)
+    for i, v in changes.items():
+        vals[i] = v
+    return b"".join(pw.write_index(v) for v in vals) + payload[end:]
+
+
+def function_payload(front, line, textpos, size, body, flags):
+    """A `Function` payload as this build writes one: front, the 16-byte run, the body, the epilogue, flags.
+
+    `body` is the script **including** its `04 0b 47` trailer -- the emitter's own unit -- so the five parts are
+    the front, `(0, Line, TextPos, ScriptStorageSize)`, the script, three zero bytes and the `FunctionFlags` dword
+    at `payload_end - 4` (`docs/UNKNOWNS.md` U13). `--add` rebuilds three shipped payloads from their own parts
+    before it writes one, so the formula is checked on the package it edits rather than trusted.
+    """
+    return (b"".join(pw.write_index(v) for v in front) + struct.pack("<4I", 0, line, textpos, size)
+            + body + b"\x00\x00\x00" + struct.pack("<I", flags))
+
+
+def insert_declaration(text, decl, before):
+    """The class text with `decl` inserted immediately before the declaration named `before`.
+
+    The anchor is a *declaration*, not a character offset, because the pair a `Function` carries is a position in
+    this text: inserting in front of a known declaration is what a compiler sees when a source file gains a
+    function, and it is the inverse of `drop_declaration`'s cut when `decl` is the text that was cut.
+    """
+    if before is None:
+        return text + decl, len(text)
+    hits = [m for m in sd._SRC_FUNC.finditer(text) if m.group(2).lower() == before.lower()]
+    if not hits:
+        raise ValueError("the text declares no %r to insert before" % before)
+    if len(hits) > 1:
+        raise ValueError("the text declares %r %d times; the anchor is ambiguous" % (before, len(hits)))
+    pos = hits[0].start()
+    return text[:pos] + decl + text[pos:], pos
+
+
+MOD_BITS = {"final": 0x1, "iterator": 0x4, "latent": 0x8, "simulated": 0x100, "exec": 0x200,
+            "static": 0x2000}
+EVENT_BIT = 0x800
+MOD_RE = re.compile(r"^[ \t]*((?:(?:exec|protected|private|public|simulated|static|final|latent|iterator|singular|"
+                    r"native|noexport|const|abstract|deprecated|editinlinenotify|coerce|operator|preoperator|"
+                    r"postoperator|cross)\s+)*)(function|event)\b", re.I)
+
+
+def declaration_flags(pkg, kinds, decl, base=None, given=None):
+    """The `FunctionFlags` word a declaration writes: `(word, how)`.
+
+    The word is the class-scope base `0x20000`, a bit per modifier the declaration spells (`final` 1, `iterator` 4,
+    `latent` 8, `simulated` 0x100, `exec` 0x200, `static` 0x2000, `event` 0x800) and the `Defined` bit 2. Measured
+    over the corpus: `0x20000 | bits | Defined` is exact on **7,175 of 7,554** class-scope declarations, and an
+    override takes its `Defined` bit from the function it overrides — exact on **1,193 of 1,545** overrides, the
+    disagreements being the `event` bit and `Defined` (the one field `--add` does not derive byte-exactly yet).
+    `given` is the caller's word for a declaration whose rule the corpus has not settled.
+    """
+    if given is not None:
+        return given & 0xFFFFFFFF, "given"
+    m = MOD_RE.match(decl)
+    if not m:
+        raise ValueError("the declaration does not open on function/event")
+    words = {w.lower() for w in m.group(1).split()}
+    unknown = words - set(MOD_BITS) - {"event"}
+    if unknown:
+        raise ValueError("the declaration's modifier %r is not in the measured set" % sorted(unknown)[0])
+    bits = 0
+    for w in words:
+        bits |= MOD_BITS.get(w, 0)
+    if m.group(2).lower() == "event":
+        bits |= EVENT_BIT
+    has_body = "{" in decl.split(";")[0]
+    if base is not None:
+        pay = pkg.data[base["offset"]:base["offset"] + base["size"]]
+        bf = struct.unpack_from("<I", pay, len(pay) - 4)[0] if len(pay) >= 4 else 0
+        return (0x20000 | bits | (0x2 if has_body else (bf & 0x2))) & 0xFFFFFFFF, "override"
+    return (0x20000 | bits | (0x2 if has_body else 0)) & 0xFFFFFFFF, "class-scope"
+
+
+def check_payload_shape(pkg, kinds, names, table, sample=3):
+    """Rebuild shipped `Function` payloads from their own parts; raise unless the formula is exact.
+
+    A synthesized record is only as good as the layout it follows, and the layout is the one thing the dump can
+    check without a compiler: take a payload apart (front, run, body, tail) and put it back together. Any
+    disagreement is a refusal rather than a package that reads back with one field in the wrong place.
+    """
+    seen = 0
+    for e in pkg.exports:
+        if seen >= sample:
+            break
+        if kinds.get(e["index"] + 1) != "Function" or e["outer"] <= 0:
+            continue
+        status, body, start, end, name_end, front = sd.locate(e, pkg.data)
+        if status != "ok":
+            continue
+        pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
+        run = struct.unpack_from("<4I", pay, name_end)
+        flags = struct.unpack_from("<I", pay, len(pay) - 4)[0]
+        again = function_payload(front, run[1], run[2], run[3], body, flags)
+        if again != pay:
+            raise ValueError("%s.%s does not rebuild from its own parts (%d vs %d bytes)"
+                             % (sd.owner_class(pkg.exports, kinds, names, e["outer"]), pkg.name(e["name"]),
+                                len(again), len(pay)))
+        seen += 1
+    if not seen:
+        raise ValueError("the package has no scripted Function payload to check the layout against")
+
+
+def export_flags(pkg, kinds):
+    """The `Flags` field a `Function` **export record** carries: one value per package, measured.
+
+    It is not the `FunctionFlags` word at the payload's end: every `Function` record in these packages carries
+    `0x70004` while the payload's own word varies with the declaration's modifiers. Writing one for the other
+    puts a plausible number in the wrong field, which is what the round trip caught.
+    """
+    seen = set()
+    for e in pkg.exports:
+        if kinds.get(e["index"] + 1) == "Function":
+            seen.add(e["flags"] & 0xFFFFFFFF)
+    if len(seen) != 1:
+        raise ValueError("the package's Function exports carry %d different Flags fields" % len(seen))
+    return seen.pop()
+
+
+def function_chain(pkg, kinds, names, class_export):
+    """`{export index: (next value, textpos)}` for the class's own functions, and the class's head value.
+
+    `textpos` is the run's third word -- the declaration's character position in the class text -- and `next` is
+    the front's `[0][Super][Next][0][Children]` third value. The chain visits a class's members in **descending**
+    text position (measured: 10,512 links to another function, none to a higher position), so a declaration
+    inserted before an anchor sits between the functions whose positions bracket it.
+    """
+    out, head = {}, 0
+    idx = class_export["index"] + 1
+    pay = pkg.data[class_export["offset"]:class_export["offset"] + class_export["size"]]
+    try:
+        vals, _end = front_at(pay, class_export["name"])
+        head = vals[3] if len(vals) >= 4 else 0
+    except ValueError:
+        head = 0
+    for e in pkg.exports:
+        if kinds.get(e["index"] + 1) != "Function" or e["outer"] != idx:
+            continue
+        pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
+        try:
+            vals, end = front_at(pay, e["name"])
+        except ValueError:
+            continue
+        run = struct.unpack_from("<4I", pay, end) if len(pay) >= end + 16 else (0, 0, 0, 0)
+        out[e["index"] + 1] = (vals[2] if len(vals) > 2 else 0, run[2])
+    return out, head
+
+
+def super_function(pkg, kinds, names, class_export, fname):
+    """The export a declaration overrides: the same-named function of the nearest ancestor class in this package.
+
+    The class record's `Super` field is the parent, and a parent outside this package is no answer rather than a
+    guess: an import's function table is not in this file, so the value stays zero unless an in-package ancestor
+    declares the name.
+    """
+    want = fname.lower()
+    seen = set()
+    cur = class_export
+    while True:
+        sup = cur.get("super") or 0
+        if sup <= 0 or sup > len(pkg.exports) or sup in seen:
+            return 0
+        seen.add(sup)
+        parent = pkg.exports[sup - 1]
+        if kinds.get(sup) not in ("Class", "State"):
+            return 0
+        for e in pkg.exports:
+            if kinds.get(e["index"] + 1) == "Function" and e["outer"] == sup \
+                    and pkg.name(e["name"]).lower() == want:
+                return e["index"] + 1
+        cur = parent
+
+
 def class_texts(pkg):
     """{class: (text, blanks)} -- the tool's own wrapper, so a reader change is one place not two."""
     return hr.class_texts(pkg)
@@ -200,6 +420,32 @@ def drop_declaration(text, fname):
             break
     gone = text[m.start():cut]
     return text[:m.start()] + text[cut:], (len(gone), gone.count("\n"))
+
+
+def declaration_text(text, fname):
+    """The text `drop_declaration` cuts for `fname`, and the declaration that follows it: `(decl, next_name)`.
+
+    The cut is from the keyword through the closing brace and the blank line that separated it from the next
+    declaration, so its own bytes are the inverse of the same function: inserting them back in front of the
+    declaration that followed restores the text character for character. That is what makes "a drop and an add are
+    inverses" a test rather than a claim.
+    """
+    hits = [m for m in sd._SRC_FUNC.finditer(text) if m.group(2).lower() == fname.lower()]
+    if len(hits) != 1:
+        raise ValueError("the text declares %r %d times" % (fname, len(hits)))
+    m = hits[0]
+    cut = _block_end(text, m.end())
+    if cut is None:
+        raise ValueError("%r's declaration has no closing brace" % fname)
+    for _ in range(2):
+        if text.startswith("\r\n", cut):
+            cut += 2
+        elif text.startswith("\n", cut):
+            cut += 1
+        else:
+            break
+    after = next((x for x in sd._SRC_FUNC.finditer(text, cut)), None)
+    return text[m.start():cut], (after.group(2) if after else None)
 
 
 def _block_end(text, pos):
@@ -278,7 +524,7 @@ class Stats(collections.Counter):
 
 
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
-                    drops=None):
+                    drops=None, adds=None, flags_given=None):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
@@ -303,7 +549,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     new_texts = None
     text_written = {}
     drops = drops or []
-    if shifts or refresh_pairs or text_dir or drops:
+    if shifts or refresh_pairs or text_dir or drops or adds:
         texts = class_texts(pkg)
     shifts = shifts or {}
 
@@ -425,12 +671,142 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["texts_changed"] += 1
             if len(blobs[kid["index"]]) != len(raw):
                 st["texts_resized"] += 1
+        try:
+            dvals, _dend = front_at(blobs[exp["index"]], exp["name"])
+            dropped_next = dvals[2] if len(dvals) > 2 else 0
+        except ValueError:
+            dropped_next = 0
+        gone = exp["index"] + 1
         pkg.exports.remove(exp)
         blobs.pop(exp["index"], None)
+        # The front is a *payload*, so the member chain that named the removed record has to name its successor
+        # instead: otherwise the class carries a link to an export that no longer exists, which is a package the
+        # loader would follow into the wrong record or off the table. The class's own `Children` head and any
+        # function whose `Next` is the dropped index are the two places the link can be.
+        targets = [(hit, 3)] + [(x, 2) for x in pkg.exports if kinds.get(x["index"] + 1) == "Function"
+                                and x["outer"] == hit["index"] + 1]
+        for target, slot in targets:
+            pay = blobs.get(target["index"])
+            if not pay:
+                continue
+            try:
+                tvals, _tend = front_at(pay, target["name"])
+            except ValueError:
+                continue
+            if len(tvals) > slot and tvals[slot] == gone:
+                blobs[target["index"]] = set_front(pay, target["name"], {slot: dropped_next})
+                st["relinked"] += 1
         dropped[exp["index"]] = (pkg.name(hit["name"]), fname, cut, len(old_text), len(edited))
         st["dropped"] += 1
     if dropped:
         st["exports_before"] = pkg.export_count
+        st["exports_after"] = len(pkg.exports)
+
+    # The other half of a compile loop's declaration edit: a *new* declaration. Everything the record needs is a
+    # rule this project measured (`inventory/export_front.csv`, `tools/uscript-front.py`): the name index and the
+    # `FunctionFlags` word it already carries, the `Super` a same-named ancestor declares, the `Next` its position
+    # in the class text implies -- the chain runs in descending text position -- and the pair and size the text and
+    # the body give. The body itself is the emitter's, so a declaration the corpus does not carry has no body here:
+    # that refusal is named, not guessed at.
+    added = {}
+    for spec in adds or []:
+        cls_name, fname, decl, before = spec
+        hit = next((e for e in pkg.exports if kinds.get(e["index"] + 1) == "Class"
+                    and pkg.name(e["name"]).lower() == cls_name.lower()), None)
+        if hit is None:
+            problems.append("no class named %r to add to" % cls_name)
+            continue
+        if any(kinds.get(e["index"] + 1) == "Function" and e["outer"] == hit["index"] + 1
+               and pkg.name(e["name"]).lower() == fname.lower() for e in pkg.exports):
+            problems.append("%s already exports a Function %r" % (cls_name, fname))
+            continue
+        kid = child_text_export(pkg, hit)
+        if kid is None:
+            problems.append("%s carries no ScriptText to edit" % cls_name)
+            continue
+        raw = blobs[kid["index"]]
+        old = ue2pkg.text_buffer(raw, "%s.%s" % (pname, cls_name))
+        try:
+            new_text, _at = insert_declaration(old, decl, before)
+        except ValueError as exc:
+            problems.append("%s.%s: %s" % (pname, cls_name, exc))
+            continue
+        # `candidates` reports both declaration shapes (`strict` and `loose`) for one declaration, so the
+        # question is how many *positions* the text names, not how many rows: a name declared twice is refused
+        # and a name declared once is one position whatever shape spelled it.
+        cands = hr.candidates(new_text, fname)
+        spots = sorted({pos for _kind, pos in cands})
+        if len(spots) != 1:
+            problems.append("%s.%s: the text names %d positions for the new declaration" % (pname, cls_name,
+                                                                                           len(spots)))
+            continue
+        textpos = spots[0]
+        line = hr.line_of(new_text, textpos)
+        body = bodies.get((pname.lower(), cls_name.lower(), "", fname.lower()))
+        if body is None:
+            problems.append("%s.%s: the emitter's output carries no body for a declaration the corpus does not "
+                            "have" % (cls_name, fname))
+            st["add_no_body"] += 1
+            continue
+        name_index = next((i for i in range(len(pkg.names or [])) if pkg.name(i).lower() == fname.lower()), None)
+        if name_index is None:
+            problems.append("%s: the name table does not carry %r, and its flags word is not decoded"
+                            % (pname, fname))
+            st["add_no_name"] += 1
+            continue
+        sup = super_function(pkg, kinds, names, hit, fname)
+        base = pkg.exports[sup - 1] if 0 < sup <= len(pkg.exports) else None
+        try:
+            flags, flags_how = declaration_flags(pkg, kinds, decl, base, flags_given)
+            rec_flags = export_flags(pkg, kinds)
+            check_payload_shape(pkg, kinds, names, table)
+            wide = wide_size(body, table)
+        except (ValueError, sd.Refused, IndexError) as exc:
+            problems.append("%s.%s: %s" % (cls_name, fname, exc))
+            continue
+        chain, head = function_chain(pkg, kinds, names, hit)
+        above = [i for i, (_n, tp) in chain.items() if tp > textpos]
+        below = [i for i, (_n, tp) in chain.items() if tp < textpos]
+        m = min(above, key=lambda i: chain[i][1]) if above else 0
+        s_ = max(below, key=lambda i: chain[i][1]) if below else 0
+        want_next = s_
+        if m:
+            if chain[m][0] != want_next:
+                problems.append("%s.%s: the member before it links to %r, not to %r -- a member between them "
+                                "is not a function" % (cls_name, fname, chain[m][0], want_next))
+                continue
+        elif head != want_next:
+            problems.append("%s.%s: it would be the class's head, whose link is %r, not %r"
+                            % (cls_name, fname, head, want_next))
+            continue
+        new_index = len(pkg.exports)
+        payload = function_payload([0, sup, want_next, 0, 0, name_index], line, textpos, wide, body, flags)
+        func_class = next((-(i + 1) for i, imp in enumerate(pkg.imports)
+                           if pkg.name(imp["name"]) == "Function"), None)
+        if func_class is None:
+            problems.append("%s: the imports name no Function class" % pname)
+            continue
+        by_index = {e["index"]: e for e in pkg.exports}
+        if m:
+            blobs[m - 1] = set_front(blobs[m - 1], by_index[m - 1]["name"], {2: new_index + 1})
+        else:
+            blobs[hit["index"]] = set_front(blobs[hit["index"]], hit["name"], {3: new_index + 1})
+        pkg.exports.append({"index": new_index, "class": func_class, "super": sup,
+                            "outer": hit["index"] + 1, "name": name_index, "flags": rec_flags,
+                            "size": len(payload), "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+        blobs[new_index] = payload
+        if new_texts is None:
+            new_texts = {}
+        new_texts[cls_name.lower()] = new_text
+        if kid["index"] not in text_written:
+            st["texts"] += 1
+        st["texts_changed"] += 1
+        blobs[kid["index"]] = text_payload(raw, new_text)
+        text_written[kid["index"]] = new_text
+        added[new_index] = (cls_name, fname, len(old), len(new_text), line, textpos, sup, want_next, flags,
+                            flags_how)
+        st["added"] += 1
+    if added:
         st["exports_after"] = len(pkg.exports)
 
     for e in pkg.exports:
@@ -543,7 +919,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     if problems:
         st["problems"] = problems[:6]
         return None, st
-    built, info = pw.relayout_blobs(pkg, blobs, counts={"exports": len(pkg.exports)} if dropped else None)
+    built, info = pw.relayout_blobs(pkg, blobs,
+                                   counts={"exports": len(pkg.exports)} if (dropped or added) else None)
     st["bytes_shipped"] = len(pkg.data)
     st["bytes_rebuilt"] = len(built)
     st["resized"] = info["resized"]
@@ -554,6 +931,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     st["texts_written"] = text_written
     st["defaults_written"] = defaults_written
     st.dropped_records = dropped
+    st.added_records = added
     return built, st
 
 
@@ -644,6 +1022,30 @@ def run(args):
     wrote = None
     if args.write:
         os.makedirs(args.write, exist_ok=True)
+    adds = collections.defaultdict(list)
+    flags_given = None
+    if getattr(args, "flags", None):
+        flags_given = int(args.flags, 0)
+    for spec in args.add or []:
+        # `--add PACKAGE/CLASS.FUNCTION[=DECLFILE]`; without a file the declaration is the one the shipped text
+        # carries, which is the inverse of a drop and the shape the round trip measures.
+        decl = None
+        if "=" in spec:
+            spec, decl = spec.split("=", 1)
+            with open(decl, "r", encoding="latin-1", newline="") as fh:
+                decl = fh.read()
+        if "." not in spec:
+            print("FAIL uscript-package: --add takes PACKAGE/CLASS.FUNCTION")
+            return 2
+        where, fname = spec.rsplit(".", 1)
+        if "/" in where:
+            pkgname, cls = where.split("/", 1)
+        elif args.package:
+            pkgname, cls = os.path.basename(args.package)[:-2], where
+        else:
+            print("FAIL uscript-package: --add needs the package: PACKAGE/CLASS.FUNCTION")
+            return 2
+        adds[pkgname.lower()].append((cls, fname, decl, args.before))
     drops = collections.defaultdict(list)
     for spec in args.drop or []:
         # `--drop PACKAGE/CLASS.FUNCTION`; the package may be omitted when `--package` names it
@@ -664,7 +1066,8 @@ def run(args):
         defaults = (defaults_streams(args.defaults_dir, os.path.basename(path)[:-2])
                     if args.defaults_dir else None)
         built, st = rebuild_package(path, bodies, conflicts, shifts, args.refresh_pairs, args.text_dir,
-                                    defaults, drops.get(pname[:-2].lower()) if drops else None)
+                                    defaults, drops.get(pname[:-2].lower()) if drops else None,
+                                    adds.get(pname[:-2].lower()) if adds else None, flags_given)
         row = {c: "" for c in COLUMNS}
         for c in ("functions", "emitted", "carried", "missing", "resized", "texts", "texts_changed",
                   "texts_resized", "bytes_shipped", "bytes_rebuilt", "identical", "sha256", "pairs_exact",
@@ -730,15 +1133,111 @@ def run(args):
     return 1 if bad else 0
 
 
-def write_csv(path, rows):
+ROUND_COLUMNS = ["package", "class", "function", "exports", "shipped_bytes", "dropped_bytes", "added_bytes",
+                 "add_identical", "drop_identical", "sha_shipped", "sha_dropped", "sha_added", "before", "line",
+                 "textpos", "super", "next", "flags", "relinked", "note"]
+
+
+def run_roundtrip(args, bodies, conflicts):
+    """Drop one declaration, add it back, drop it again: two identities, each a whole-file comparison.
+
+    `drop -> add == shipped` is the claim that the cutter's text, the synthesized record, the front, the chain and
+    the pair rule all restore what the retail compiler wrote; `add -> drop == dropped` is the claim that the two
+    table edits are inverses in the other order too, which only holds when a drop *unlinks* the record it removes.
+    """
+    paths = package_paths(args)
+    if not paths:
+        print("FAIL uscript-package: --roundtrip needs --package or --dump")
+        return 2
+    rows, bad = [], 0
+    for path in paths:
+        pname = os.path.basename(path)
+        with open(path, "rb") as fh:
+            shipped = fh.read()
+        pkg0 = Package(path)
+        pkg0.read_names()
+        pkg0.read_imports()
+        pkg0.read_exports()
+        kinds = {e["index"] + 1: pkg0.class_name_of(e) for e in pkg0.exports}
+        texts = class_texts(pkg0)
+        for spec in args.roundtrip or []:
+            where, fname = spec.rsplit(".", 1)
+            if "/" in where:
+                pkgname, cls = where.split("/", 1)
+            else:
+                pkgname, cls = pname[:-2], where
+            if pkgname.lower() != pname[:-2].lower():
+                continue
+            row = {c: "" for c in ROUND_COLUMNS}
+            row.update({"package": pname, "class": cls, "function": fname, "exports": len(pkg0.exports)})
+            key = next((k for k in texts if k.lower() == cls.lower()), None)
+            try:
+                decl, nxt = declaration_text(texts[key][0] if key else "", fname)
+            except ValueError as exc:
+                row["note"] = str(exc)
+                rows.append(row)
+                bad += 1
+                continue
+            before = args.before or nxt
+            row["before"] = before or "(end of text)"
+            with tempfile.TemporaryDirectory() as tmp:
+                dropped, st1 = rebuild_package(path, bodies, conflicts, drops=[(cls, fname)])
+                if dropped is None:
+                    row["note"] = "drop refused: " + "; ".join(st1.get("problems") or [])
+                    rows.append(row)
+                    bad += 1
+                    continue
+                p1 = os.path.join(tmp, pname)
+                with open(p1, "wb") as fh:
+                    fh.write(dropped)
+                added, st2 = rebuild_package(p1, bodies, conflicts, adds=[(cls, fname, decl, before)],
+                                             flags_given=(int(args.flags, 0) if args.flags else None))
+                if added is None:
+                    row["note"] = "add refused: " + "; ".join(st2.get("problems") or [])
+                    rows.append(row)
+                    bad += 1
+                    continue
+                p2 = os.path.join(tmp, pname)
+                with open(p2, "wb") as fh:
+                    fh.write(added)
+                again, st3 = rebuild_package(p2, bodies, conflicts, drops=[(cls, fname)])
+            rec = (getattr(st2, "added_records", {}) or {})
+            rec = next(iter(rec.values()), None)
+            if rec:
+                row.update({"line": rec[4], "textpos": rec[5], "super": rec[6], "next": rec[7],
+                            "relinked": st1.get("relinked", 0), "flags": "0x%x (%s)" % (rec[8], rec[9])})
+            row.update({
+                "shipped_bytes": len(shipped), "dropped_bytes": len(dropped), "added_bytes": len(added),
+                "add_identical": "yes" if added == shipped else "**no**",
+                "drop_identical": "yes" if again == dropped else "**no**",
+                "sha_shipped": hashlib.sha256(shipped).hexdigest()[:16],
+                "sha_dropped": hashlib.sha256(dropped).hexdigest()[:16],
+                "sha_added": hashlib.sha256(added).hexdigest()[:16] if added else ""})
+            row["exports"] = "%d -> %d -> %d" % (len(pkg0.exports), st1.get("exports_after", 0),
+                                                 st2.get("exports_after", 0))
+            if added != shipped or again != dropped:
+                row["note"] = "round trip does not close"
+                bad += 1
+            rows.append(row)
+            print("%s %s.%s: %d -> %d -> %d bytes; drop->add %s, add->drop %s"
+                  % (pname, cls, fname, len(shipped), len(dropped), len(added),
+                     "identical" if added == shipped else "DIFFERS",
+                     "identical" if again == dropped else "DIFFERS"))
+    if args.csv:
+        write_csv(args.csv, rows, ROUND_COLUMNS)
+    return 1 if bad else 0
+
+
+def write_csv(path, rows, columns=None):
+    columns = columns or COLUMNS
     d = os.path.dirname(path)
     if d:
         os.makedirs(d, exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=COLUMNS, lineterminator="\n")
+        w = csv.DictWriter(fh, fieldnames=columns, lineterminator="\n")
         w.writeheader()
         for row in rows:
-            w.writerow({c: row.get(c, "") for c in COLUMNS})
+            w.writerow({c: row.get(c, "") for c in columns})
 
 
 def read_csv(path):
@@ -905,6 +1404,19 @@ def check(_args):
             return 1
         print("ok   uscript-package: a declaration cut removes that block and no other character")
 
+        # A cut and an insert are inverses: the text `declaration_text` takes out is the text `--add` puts back,
+        # character for character, and `_block_end` reads a bodyless prototype and a body the same way.
+        back, after = declaration_text(body, "Opener")
+        if after != "Closer" or insert_declaration(cut_text, back, after)[0] != body:
+            print("FAIL uscript-package: a cut declaration does not insert back where it was")
+            return 1
+        proto = "function int Bare();\r\n\r\nfunction int Kept()\r\n{\r\n\treturn 1;\r\n}\r\n"
+        got, nxt = declaration_text(proto, "Bare")
+        if got != "function int Bare();\r\n\r\n" or nxt != "Kept":
+            print("FAIL uscript-package: a bodyless prototype is not cut to its semicolon")
+            return 1
+        print("ok   uscript-package: a cut and an insert are inverses, body or prototype")
+
         # A table that loses its last record: the export count in the header follows the model, and every payload
         # that is left reads back at the offset the re-laid table names.
         drop_path = os.path.join(tmp, "synth-drop.u")
@@ -980,6 +1492,16 @@ def main():
     ap.add_argument("--drop", action="append", metavar="PACKAGE/CLASS.FUNCTION",
                     help="remove one Function declaration's export and payload (the table's last record only); "
                          "the class text loses the declaration, derived from the shipped text")
+    ap.add_argument("--add", action="append", metavar="PACKAGE/CLASS.FUNCTION[=DECL]",
+                    help="write one *new* declaration: the class text gains it, its export and payload are "
+                         "added at the table's end, and the member chain links it by text position")
+    ap.add_argument("--flags", metavar="WORD",
+                    help="the FunctionFlags word --add writes, when the measured rule is not the right answer")
+    ap.add_argument("--before", metavar="DECL",
+                    help="the declaration --add inserts in front of; default: the one after the anchor's own")
+    ap.add_argument("--roundtrip", action="append", metavar="PACKAGE/CLASS.FUNCTION",
+                    help="drop that declaration, add it back, and report whether the file returns: "
+                         "drop->add == shipped and add->drop == dropped")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     if args.check:
@@ -995,6 +1517,12 @@ def main():
     if not args.emit_dir:
         print("FAIL uscript-package: --emit-dir is required (the emitter's own output is the input)")
         return 2
+    if args.roundtrip:
+        bodies, conflicts, counts = emit_bodies(args.emit_dir)
+        if counts.get("bad-hex"):
+            print("FAIL uscript-package: %d row(s) in the emitter's output are not hex" % counts["bad-hex"])
+            return 1
+        return run_roundtrip(args, bodies, conflicts)
     if args.package and not args.out and not args.write:
         print("FAIL uscript-package: --package needs -o (or --write)")
         return 2

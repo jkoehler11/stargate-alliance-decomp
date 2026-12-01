@@ -1,0 +1,2 @@
+package,class,function,exports,shipped_bytes,dropped_bytes,added_bytes,add_identical,drop_identical,sha_shipped,sha_dropped,sha_added,before,line,textpos,super,next,flags,relinked,note
+StargateMenus.u,SinglePlayerNewGame,DoNo,1809 -> 1808 -> 1809,285884,285782,285884,yes,yes,773c6f97158e9c3e,39a93cf5929d5200,773c6f97158e9c3e,LoadMap,12,142,454,1213,0x20002 (override),1,

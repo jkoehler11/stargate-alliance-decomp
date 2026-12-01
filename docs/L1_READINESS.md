@@ -71,6 +71,11 @@ Put together, a class in that set can be regenerated end to end today and the re
   built from a regenerated `System/` has been run.
 * **Loading a class rebuilt from a compiled body of a different length.** Measured: a payload two bytes longer and one
   three bytes shorter, each with its size field rewritten, each booting and repainting -- the last section's table.
+* **An edit that changes the class's declaration set.** Built both ways and measured as a round trip rather than a
+  boot: `tools/uscript-package.py --drop` removes a declaration's export, payload and text and relinks the member
+  chain, `--add` writes one from the front's rules, and the two are inverses -- drop then add is the shipped
+  `StargateMenus.u` byte for byte, add then drop the dropped file (`inventory/package_add.csv`, `docs/COMPILE.md`).
+  A package whose export table has gained or lost a record has not been booted.
 
 So L1's honest statement today is: *"every class with a body regenerates identically, 18 of 18 packages re-encode with
 every byte accounted for, and a class has been rebuilt from a body this project compiled -- at the shipped length, two
