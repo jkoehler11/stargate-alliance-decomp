@@ -3,8 +3,9 @@
 
 `--add` used to write a `Function` record from `0x20000 | bits | Defined` and take `--flags` for the declaration
 whose word the corpus did not settle. The word is settled: read as three inputs it reproduces the shipped word on
-**9,610 of 9,679** declarations that the class text spells, and the residue is a replication entry this build
-carries in another class (`--rules` prints the split).
+**9,679 of 9,683** declarations that the class text spells, and the residue is four rows: one entry inside a
+preprocessor arm this build read the other way, and three on a chain the walk does not reach (`docs/COMPILE.md`
+names them).
 
     python3 tools/function-flags-rule.py --system DUMP/System -o inventory   # needs the dump
     python3 tools/function-flags-rule.py --check                             # dump-free, validates the CSV
@@ -17,8 +18,11 @@ The rule, per declaration:
   `static` 0x2000, `noexport` 0x4000, `const` 0x8000;
 * **`Defined` 0x2** when the declaration has a body, and not when it is a stub (`;`);
 * **`Net` 0x40 / `NetReliable` 0x80** from the class's `replication { }` entry that names it, read from the nearest
-  class on the in-package ancestor chain -- a function replicated by an ancestor keeps the entry when it is
-  overridden, which is why the block has to be walked up the chain rather than only read from the class's text.
+  class on the ancestor chain -- a function replicated by an ancestor keeps the entry when it is overridden, which is
+  why the block has to be walked up the chain rather than only read from the class's text. The chain crosses a
+  **package boundary** when an ancestor's `super` is an import (the import's `package` field names the package that
+  holds it), and an entry counts only where its name is a **function the naming class declares** -- a block names
+  properties too (`Inventory`'s `Charge` is a `var`), and those set nothing.
 
 The rule does **not** inherit the word itself. That was the previous reading and it is wrong in both directions:
 an override that spells `function` over an `event` base has no Event bit, and one that spells `simulated` over a
@@ -154,9 +158,20 @@ ENTRY_CACHE = {}
 
 
 def entries_of(pkg, cls_name):
+    """The class's replication entries, kept only where the name is a **function that class declares**.
+
+    A block names both functions and properties (`Engine.Inventory`'s `reliable if(...) Charge,ThirdPersonActor`
+    is a `var() travel int Charge`), and the compiler sets `Net`/`NetReliable` on a function, so an entry whose name
+    is not a declaration of the naming class sets nothing -- which is why `Weapon.Charge` ships 0x20002 although its
+    ancestor's block names `Charge`. The filter is the difference between a name in a block and a word on a record.
+    """
     key = (getattr(pkg, "path", id(pkg)), cls_name.lower())
     if key not in ENTRY_CACHE:
-        ENTRY_CACHE[key] = replication_entries(class_texts(pkg).get(cls_name.lower(), ""))
+        text = class_texts(pkg).get(cls_name.lower(), "")
+        # Every declaration, not `declarations()`: that drops a name declared twice, and `Engine.Weapon` declares
+        # `ServerFire` twice (a `simulated` one and a plain one), which would have dropped the entry the row needs.
+        declared = {m.group(3).lower() for m in DECL.finditer(text)}
+        ENTRY_CACHE[key] = {k: v for k, v in replication_entries(text).items() if k in declared}
     return ENTRY_CACHE[key]
 
 
@@ -178,6 +193,22 @@ def _load(directory, pname):
     return LIB[key]
 
 
+def _package_of_import(pkg, imp):
+    """The package an import entry belongs to: its `package` field is a reference to the package import that holds
+    it (`0xFFFFFFFE` = -2 = the second import, `Engine`), not a name index -- reading `class_package` there answers
+    the metaclass's package (`Core`) for every class in the build."""
+    ref = imp.get("package") or 0
+    if ref >= 0x80000000:
+        ref -= 0x100000000
+    if ref < 0:
+        try:
+            owner = pkg.imports[-ref - 1]
+        except IndexError:
+            return None
+        return pkg.name(owner["name"])
+    return None
+
+
 def _parent(pkg, rec, directory):
     """`(package, record)` of `rec`'s superclass: an export in this file, or a class it imports from another one."""
     sup = rec.get("super") or 0
@@ -188,7 +219,11 @@ def _parent(pkg, rec, directory):
             imp = pkg.imports[-sup - 1]
         except IndexError:
             return None, None
-        pname, cname = pkg.name(imp["class_package"]), pkg.name(imp["name"])
+        if pkg.name(imp["class"]) not in ("Class", "State"):
+            return None, None
+        pname, cname = _package_of_import(pkg, imp), pkg.name(imp["name"])
+        if not pname:
+            return None, None
         other = _load(directory, pname)
         if other is None:
             return None, None
@@ -199,11 +234,12 @@ def _parent(pkg, rec, directory):
 
 
 def replication_bits(pkg, class_export, fname, directory, text=None):
-    """`(bits, basis)` for `fname`: the class's own entry, else the nearest ancestor in **this package** that names it.
+    """`(bits, basis)` for `fname`: the class's own entry, else the nearest ancestor that names it.
 
-    A base class outside the package is the one direction this stops at: its `super` is an import and its text lives
-    in the package the import names, so the 24 rows `--rules` prints are the residue a walk across the import would
-    close (they are all a `ServerFire`-shaped override whose entry sits in `Engine`/`StargateGame`).
+    The walk crosses a package boundary: a `super` that is an import resolves to the class of that name in the
+    package the import names (`Engine`, `Core`), read beside this one, and the walk continues on *that* package's
+    `super` chain. `basis` says which package answered -- `ancestor:<class>` inside this file,
+    `import:<package>.<class>` across it -- so a row that needs the import is visible in the artifact.
     """
     if text is not None:
         got = replication_entries(text).get(fname.lower())
@@ -211,17 +247,27 @@ def replication_bits(pkg, class_export, fname, directory, text=None):
         got = entries_of(pkg, pkg.name(class_export["name"])).get(fname.lower())
     if got is not None:
         return got, "class-entry"
-    cur, seen = class_export, set()
+    cur, curpkg, seen = class_export, pkg, set()
     while True:
-        sup = cur.get("super") or 0
-        if sup <= 0 or sup > len(pkg.exports) or sup in seen:
+        key = (getattr(curpkg, "path", id(curpkg)), cur.get("index"))
+        if key in seen:
             return 0, ""
-        seen.add(sup)
-        parent = pkg.exports[sup - 1]
-        got = entries_of(pkg, pkg.name(parent["name"])).get(fname.lower())
+        seen.add(key)
+        parent_pkg, parent = _parent(curpkg, cur, directory)
+        if parent is None:
+            return 0, ""
+        cname = parent_pkg.name(parent["name"])
+        got = entries_of(parent_pkg, cname).get(fname.lower())
         if got is not None:
-            return got, "ancestor:%s" % pkg.name(parent["name"])
-        cur = parent
+            if parent_pkg is pkg:
+                return got, "ancestor:%s" % cname
+            return got, "import:%s.%s" % (_package_name(parent_pkg), cname)
+        cur, curpkg = parent, parent_pkg
+
+
+def _package_name(pkg):
+    path = getattr(pkg, "path", "") or ""
+    return os.path.splitext(os.path.basename(path))[0] or "?"
 
 
 def rows_for(pkg, pname, shipped, stats, directory):

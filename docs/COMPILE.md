@@ -442,8 +442,8 @@ names it.
 
 `--add` wrote a `Function` record's `FunctionFlags` dword as `0x20000 | bits | Defined` and took `--flags` for a
 declaration "whose rule the corpus has not settled": that rule was exact on 7,175 of 7,554 class-scope declarations
-and 1,193 of 1,545 overrides, and the residue was named as the `event` bit and `Defined`. Read as four inputs the
-word is exact on **9,659 of 9,683** declarations the class text spells (`inventory/function_flags_rule.csv`,
+and 1,193 of 1,545 overrides, and the residue was named as the `event` bit and `Defined`. Read as five inputs the
+word is exact on **9,679 of 9,683** declarations the class text spells (`inventory/function_flags_rule.csv`,
 `make function-flags-rule`):
 
 | input | rule |
@@ -451,7 +451,7 @@ word is exact on **9,659 of 9,683** declarations the class text spells (`invento
 | access | `private` 0x40000, `protected` 0x80000, otherwise Public 0x20000 |
 | modifier bits | `final` 1, `iterator` 4, `latent` 8, `singular` 0x20, `simulated` 0x100, `exec` 0x200, `native` 0x400, `event` 0x800, `static` 0x2000, `noexport` 0x4000, `const` 0x8000 |
 | `Defined` | 0x2 when the declaration has a body, and not when it is a stub (`;`) |
-| `Net` / `NetReliable` | 0x40 / 0x80 from the `replication { }` entry that names the function, read from the class or the nearest ancestor **in this package** |
+| `Net` / `NetReliable` | 0x40 / 0x80 from the `replication { }` entry that names the function, read from the class or the nearest ancestor -- **across a package boundary** when that ancestor's `super` is an import |
 
 **The word does not inherit itself, and that was the old rule's error in both directions.** An override that spells
 `function` over an `event` base carries no `Event` bit (`LevelInfo.Destroyed`), and one that spells `simulated` does
@@ -463,40 +463,55 @@ that one reading took the residue from 69 rows to 24.
 
 <!-- generated:function-flags-rule -->
 
-**The `FunctionFlags` word is a rule: 9659 of 9683 declarations the class text spells reproduce the shipped dword exactly, 24 differ** (`inventory/function_flags_rule.csv`).
+**The `FunctionFlags` word is a rule: 9679 of 9683 declarations the class text spells reproduce the shipped dword exactly, 4 differ** (`inventory/function_flags_rule.csv`).
 
 | how the word was reached | declarations |
 |---|---:|
-| `class` | 8440 |
+| `class` | 8422 |
 | `stub` | 1064 |
 | `class-entry` -- an ancestor's replication entry | 172 |
+| `import:Engine.Weapon` -- an ancestor's replication entry | 7 |
+| `import:Engine.Vehicle` -- an ancestor's replication entry | 5 |
+| `import:Engine.PlayerController` -- an ancestor's replication entry | 4 |
 | `ancestor:Controller` -- an ancestor's replication entry | 2 |
 | `ancestor:Vehicle` -- an ancestor's replication entry | 2 |
-| `ancestor:Inventory` -- an ancestor's replication entry | 1 |
+| `import:StargateGame.StargateWeapon` -- an ancestor's replication entry | 2 |
 | `ancestor:StargateVehiclePassenger` -- an ancestor's replication entry | 1 |
 | `ancestor:UnrealPlayer` -- an ancestor's replication entry | 1 |
+| `import:Engine.Controller` -- an ancestor's replication entry | 1 |
 
-| the 24 that differ | shipped | derived |
+| the 4 that differ | shipped | derived |
 |---|---:|---:|
 | `PlayerController.ClientReceiveIntStat` | `0x000201C3` | `0x00020103` |
-| `Weapon.Charge` | `0x00020002` | `0x000200C2` |
-| `ScriptedTriggerController.ClientGameEnded` | `0x000200C2` | `0x00020002` |
-| `C4Weapon.ServerFire` | `0x000200C2` | `0x00020002` |
-| `GRENADE.ServerFire` | `0x000200C2` | `0x00020002` |
-| `InteractionHands.ServerNextWeaponFunction` | `0x000200C2` | `0x00020002` |
-| `InteractionHands.ServerPrevWeaponFunction` | `0x000200C2` | `0x00020002` |
-| `ReetouDevice.ServerFire` | `0x000200C2` | `0x00020002` |
-| `STINGER.ServerFire` | `0x000200C2` | `0x00020002` |
-| `WeapRepDefault.ServerAltFire` | `0x000200C2` | `0x00020002` |
-| `WeapRepDefault.ServerFire` | `0x000200C2` | `0x00020002` |
 | `BotBase.SetNewTeam` | `0x00020042` | `0x00020002` |
+| `StargatePlayer.ClientPawnDied` | `0x000200C2` | `0x00020002` |
+| `StargatePlayer.UpdateWeaponMenu` | `0x000201C2` | `0x00020102` |
 
 <!-- /generated -->
 
-**What the 24 that differ are.** Every one is the same shape: the replication entry sits in a base class **in another
-package** (`StargateContent.C4Weapon.ServerFire` inherits it from `Engine.Weapon`), and a base outside the package is
-reached through an import whose text lives in that package's own file. The rule stops at the package boundary and
-names them rather than guessing; walking the import is the next instrument, not a missing rule.
+**What the twenty-four needed, and the four that are left.** 24 -> 4 is two rules, and the first is the instrument the
+paragraph here used to name: the walk crosses the package boundary. A base outside the package is reached through an
+import whose text lives in that package's own file, and the import's **`package` field is a reference to the package
+import that holds it** (`0xFFFFFFFE` = -2 = the second import, `Engine`), not a name index -- reading `class_package`
+there answers the metaclass's package, `Core`, for every class in the build, which is why a first attempt at the walk
+resolved nothing. The walk now continues on *that* package's own `super` chain and `basis` says which side answered
+(`import:Engine.Weapon` 7, `import:Engine.Vehicle` 5, `import:Engine.PlayerController` 4, `import:Engine.Controller` 1,
+`import:StargateGame.StargateWeapon` 2).
+
+The second rule was not a walk at all, and it is why crossing the boundary alone moved 24 to 7 and then 7 to 17 before
+it was read correctly: **an entry sets a bit only when its name is a function the naming class declares**. A
+`replication { }` block names properties as well as functions (`Engine.Inventory`'s `reliable if(...)
+Charge,ThirdPersonActor` is a `var() travel int Charge`), and the word is a *record's*, so an entry over a property
+sets nothing -- which is exactly why `Weapon.Charge` ships `0x20002` with a block above it that names `Charge`. The
+filter has to read **every** declaration rather than the first per name: `Engine.Weapon` declares `ServerFire` twice
+and a name-major index drops both.
+
+**The four that are left, named.** `Engine.PlayerController.ClientReceiveIntStat` names its entry inside an
+`#ifdefXBox` arm whose list a `#ifdefPC` single-entry line (`ClientSetMoveRestriction;`) closes early in the text, and
+the shipped compiler read this build's arms (`#ifdefXBox` on, `#ifdefPC` off) rather than the whole file -- the same
+fold `docs/CLASS_DEFAULTS.md` needed for `TexModifier.ETexCoordSource`. `StargateGame.BotBase.SetNewTeam` and
+`StargateGame.StargatePlayer`'s `ClientPawnDied` and `UpdateWeaponMenu` name an entry on a chain the walk does not
+reach; each is one row and none is a rule that is missing from the table above.
 
 **What this changes.** `--flags` is still an input for a caller with a reason of its own, but no declaration needs
 it: `make package-newdecl` writes `DoNothingB`'s record with the rule alone and the round trip still returns the

@@ -2862,10 +2862,13 @@ report cites file-level evidence for each claim.
       refused, because a name is an index in every payload. **The last `--flags` residue is a rule (2026-11-30):**
       a new `Function` record's `FunctionFlags` word is derived from the declaration -- access (`private` 0x40000,
       `protected` 0x80000, else Public), one bit per modifier, `Defined` for a body, and the `Net`/`NetReliable` pair
-      its `replication { }` entry carries (read from the class or the nearest in-package ancestor) -- and reproduces
-      the shipped dword on **9,659 of 9,683** declarations the class text spells, the 24 that differ being an entry
-      in a base class in another package (`inventory/function_flags_rule.csv`, `make function-flags-rule`,
-      `docs/COMPILE.md`). The word does not inherit itself: an override spelling `function` over an `event` base has
+      its `replication { }` entry carries, read from the class or the nearest ancestor across a package boundary when
+      that ancestor's `super` is an import -- and reproduces the shipped dword on **9,679 of 9,683** declarations the
+      class text spells (`inventory/function_flags_rule.csv`, `make function-flags-rule`, `docs/COMPILE.md`). Two
+      rules moved the residue 24 -> 4: the import's `package` field names the package that holds the ancestor (the
+      `class_package` read there answers `Core` for every class), and an entry sets a bit only where its name is a
+      **function the naming class declares** (`Inventory`'s `Charge` is a `var`). The four left are one entry inside
+      an `#ifdefXBox` arm (`PlayerController.ClientReceiveIntStat`) and three on a chain the walk does not reach. The word does not inherit itself: an override spelling `function` over an `event` base has
       no `Event` bit, and `ServerFire`'s 0x200C2 comes from `Weapon`'s replication block, not from a superclass
       word. `--flags` stays an input and `--add` no longer needs it (`make package-add` and `make package-newdecl`
       reproduce their artifacts). What is left of 6.1 is a body the **emitter**
@@ -22711,3 +22714,35 @@ separated from the ordinary pass's first and the last stop before the hang names
 Files: `tools/xemu/checkpoint-load.sh`, `tools/xemu/arms/load-preload-deep.tsv`,
 `inventory/checkpoint_arms.csv`, `inventory/artifact_hashes.csv`, `docs/ARTIFACTS.md`,
 `docs/systems/CHECKPOINTS.md`, `docs/UNKNOWNS.md`, `PLAN.md`. No game data, no decompiled output.
+
+
+### Execution notes (2026-11-30, the flags rule crosses a package boundary, and a block names properties too)
+
+`docs/COMPILE.md`'s `FunctionFlags` section ended on the sentence the residue had been waiting for: the 24 declarations
+that differ inherit their `replication { }` entry from a base class **in another package**, and "walking the import is
+the next instrument, not a missing rule". This run walks it, and finds a second rule on the way.
+
+- **The import's `package` field names the package that holds the ancestor.** `_parent` read `class_package` there,
+  which answers the metaclass's package (`Core`) for every class in the build -- so a cross-package ancestor resolved
+  to nothing. The field is a *reference to the package import that holds it* (`0xFFFFFFFE` = -2 = the second import,
+  `Engine`); with it, the walk continues on that package's own `super` chain and `basis` says which side answered
+  (`import:Engine.Weapon` 7, `import:Engine.Vehicle` 5, `import:Engine.PlayerController` 4, `import:Engine.Controller`
+  1, `import:StargateGame.StargateWeapon` 2). 24 rows that differ -> 7.
+- **An entry sets a bit only when its name is a function the naming class declares.** Crossing the boundary alone put
+  three rows wrong in the other direction, because a block names properties as well as functions: `Engine.Inventory`'s
+  `reliable if(...) Charge,ThirdPersonActor` is a `var() travel int Charge`, so the entry sets nothing, which is why
+  `Weapon.Charge` ships `0x20002` with a block above it that names `Charge`. The filter reads **every** declaration
+  rather than the first per name -- `Engine.Weapon` declares `ServerFire` twice and a name-major index drops both --
+  and 7 -> 4.
+- **Exact on 9,679 of 9,683 declarations the class text spells** (`inventory/function_flags_rule.csv`,
+  `make function-flags-rule`, the block in `docs/COMPILE.md` regenerated). The four left are named: one entry sits in
+  an `#ifdefXBox` arm whose list a `#ifdefPC` single-entry line closes early in the text this parser reads (the
+  shipped compiler read this build's arms, the fold `docs/CLASS_DEFAULTS.md` needed for `TexModifier.ETexCoordSource`),
+  and `BotBase.SetNewTeam`, `StargatePlayer.ClientPawnDied` and `StargatePlayer.UpdateWeaponMenu` name an entry on a
+  chain the walk does not reach.
+- **Nothing here boots and no package is written:** the rule is what `--add` computes a new record's word from, and
+  `make package-add`/`make package-newdecl` still reproduce their artifacts. A body the emitter compiles for a
+  construct the corpus does not carry, and the boot of a disc built from a regenerated `System/`, are what is left.
+
+Files: `tools/function-flags-rule.py`, `inventory/function_flags_rule.csv`, `docs/COMPILE.md`, `PLAN.md`, and the
+artifact index/hashes pair. No game data, no decompiled output.
