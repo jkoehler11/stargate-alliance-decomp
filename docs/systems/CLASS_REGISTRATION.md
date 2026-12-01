@@ -1246,9 +1246,9 @@ artifact about which dwords are slots) and writes `inventory/class_slot_tokens.c
 with the token counts and every token that at most 8 of the 492 tables carry.
 
 <!-- generated:class-slot-tokens -->
-**492 of the 492 class tables carry an assert-file token on at least one slot (489 of the 489 named, 3 of the 3 unnamed).**
+**492 of the 492 class tables carry an assert-file token on at least one slot, and every one of them is named.**
 
-No unnamed table carries a token that is rare across the 492.
+The class map has no unnamed table to ask the question of, so every row here is named and the census reads 492 of 492.
 <!-- /generated:class-slot-tokens -->
 
 **The four are the base of a named ladder, and the ladder is the argument -- not the token.** Each of the
@@ -1296,14 +1296,19 @@ and the rule asks the image everything else -- and refuses the name unless all o
 A row only ever moves from empty to named, and its `evidence` column carries the literal's site, the vote
 and both ladders it was named against, so an authored file-to-class step cannot quietly name a table the
 image contradicts. The four rows that moved are `0x004d0318` `NetDriver`, `0x004d03c8` `NetConnection`,
-`0x004fa390` `Channel` and `0x004c93d0` `Viewport`; the census goes from 474 named of 492 to **478 of
-492, 14 unnamed**.
+`0x004fa390` `Channel` and `0x004c93d0` `Viewport`; the census went from 474 named of 492 to 478 of
+492, 14 unnamed, and reads **492 of 492 with no unnamed row since 2026-11-21** — the artifact was
+regenerated against the closed map on 2026-12-01 and three of its rows had still carried an empty
+`class` (`Player`, `Field` and `LevelBase`, which the map named on 2026-11-21; `docs/NATIVE_CLASS_TREE.md`,
+*The vintages, closed*).
 
-**The other fourteen are not waiting on the same rule.** They carry `UnObj` and nothing else -- the token
-on all 492 tables -- so the slot route has no vote to offer them at all, and `inventory/class_slot_tokens.csv`
-records the same number one level down: **0 of the 14 unnamed still carry a distinctive token**. Of the
-two the earlier paragraphs followed by hand, `0x004c78c0` (the object root, 31 slots) and `0x004d17a8`
-(the property head, 53 slots) are the two that would need a name from somewhere other than their slots.
+**The other fourteen were not waiting on the same rule, and the slot route never named one of them.**
+They carry `UnObj` and nothing else -- the token on all 492 tables -- so the slot route had no vote to
+offer them at all, and `inventory/class_slot_tokens.csv` recorded the same number one level down: **0 of
+the 14 unnamed carried a distinctive token**, then and now. Of the two the earlier paragraphs followed by
+hand, `0x004c78c0` (the object root, 31 slots) and `0x004d17a8` (the property head, 53 slots), the first
+is `Subsystem` and the second `Property`, both from a named child's `super` -- the ordered-pair route this
+section's vote could not reach, and the one that closed the other twelve as well.
 
     SG1_DUMP=$HOME/nfs/sg1-dump python3 tools/class-slot-tokens.py \
         --xbe "$SG1_DUMP/Stargate_SG-1_-_The_Alliance-2005-12-15/default.xbe" -o inventory
@@ -2499,9 +2504,10 @@ than inferred.
 
 <!-- /generated:class-slot-declarers -->
 
-**The 7 bodies declared by an unnamed table are two of them.** `0x0011ea30` (605 bytes) and `0x0011f0e0`
+**The 7 bodies whose declarer was an unnamed table are two of them.** `0x0011ea30` (605 bytes) and `0x0011f0e0`
 (1,499 bytes) are `ChannelDownload`'s and `HTTPDownload`'s slots 32 and 35, and the table that declares them
-is `0x004fcfe0` -- the class map's unnamed class table, which no registration and no edge names. The same is
+is `0x004fcfe0` -- `Download` since 2026-11-21, named by a child's `super` and the last class table the
+map filled from an edge rather than a literal (`docs/NATIVE_CLASS_TREE.md`, *The vintages, closed*). The same is
 true of `0x00034be0` (0x004d34d8 slot 11), `0x00036a80` (0x004d3af0 slot 31), `0x000fde10` (0x004c94b0 slot
 11), `0x0011e730` (0x004fcfe0 slot 34) and `0x001a5330` (0x004fc588 slot 33). So the declaration is real and
 the class is the unnamed-table residue the rung census reads from the other side.

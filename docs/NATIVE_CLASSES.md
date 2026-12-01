@@ -96,6 +96,13 @@ so the link is missing rather than the table. **Measured 2026-11-10**: 25 of tho
   reason. The subclass relation names three of the 26 from their children (`Property`, `LevelBase`,
   `Player`) and none of the rest, which are leaves. `tools/ctor-argument.py`,
   `inventory/registration_ctor_arguments.csv`, `docs/NATIVE_CLASS_TREE.md`.
+  **All 18 are named today (2026-12-01)**, and not by the registration: eleven from a named child's
+  script `super` (`Subsystem`, `Client`, `Property`, `VoiceSubsystem`, `Exporter`, `Factory`,
+  `RenderDevice`, `PendingLevel`, `Download`, `RenderResource`, `VertexStreamBase`), four from the file a
+  ladder's slots assert in (`Viewport`, `NetDriver`, `NetConnection`, `Channel`), and three from the
+  constructor/parent equation (`Player`, `Field`, `LevelBase`) -- the same three the subclass relation
+  read here by hand. `inventory/class_tree_vintages.csv` carries the row for each, with the date it
+  stopped being open.
 - **Arguments 10 and 12.** `0x4084004` and `&DAT_000624d0` are the same in every registration read;
   what they mean is not established, so no column is claimed for them.
 

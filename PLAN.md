@@ -23430,6 +23430,15 @@ pair. No game data, no decompiled output.
   the CSV, and the Status, live-read, slot-pair and `tree-paired` sections say what their vintage became. One
   heading changed ("the other reads do not exist" -> "its other two rules do not reach the rest") because the
   later rules did reach them.
+- **One artifact was still grading the pre-closure map.** `inventory/class_slot_tokens.csv` was regenerated
+  two bundles before the map closed and still carried an empty `class` on `Player`, `Field` and `LevelBase`,
+  so `docs/systems/CLASS_REGISTRATION.md`'s slot-token block read "489 of 489 named, 3 of 3 unnamed" while the
+  map had none. Regenerated from the image (`make class-slot-tokens`, one 3-second pass, no boot) it reads
+  **492 of 492**, and the two sentences that block rendered when the population was empty -- "no unnamed table
+  carries a token that is rare" -- are replaced by the case the artifact is in. The paragraph around it, which
+  counted "the other fourteen", now records that the slot vote named none of them and names the route that did;
+  `docs/NATIVE_CLASSES.md`'s "18 tables with no registration" bullet gets the same closure, and the one sentence
+  that still called `0x004fcfe0` unnamed now says `Download`.
 - **Gates.** `class-tree-vintages --check` re-derives every row against `inventory/xbe_class_table_names.csv`
   -- no history, no dump, writes nothing -- and the page's block is gated by `class-tree-docs --check-doc`;
   both run in `make ci`. `make class-tree-vintages` regenerates the CSV from the clone's history, and the
@@ -23437,8 +23446,11 @@ pair. No game data, no decompiled output.
   loudly instead of silently re-defining a vintage.
 - **Files.** `tools/class-tree-vintages.py` (new), `inventory/class_tree_vintages.csv` (new),
   `tools/class-tree-docs.py` (the seventh block), `Makefile` (`.PHONY`, help, target, one `ci` line),
-  `docs/NATIVE_CLASS_TREE.md` (the closure section and six sections corrected in place), `docs/UNKNOWNS.md`
-  U8, `PLAN.md`, and the index/hashes pair. No game data, no decompiled output, no boot.
+  `docs/NATIVE_CLASS_TREE.md` (the closure section and six sections corrected in place),
+  `docs/systems/CLASS_REGISTRATION.md` (the slot-token block regenerated, two paragraphs and one sentence
+  corrected), `docs/NATIVE_CLASSES.md` (the 18-table bullet), `tools/class-slot-tokens.py` (the block's
+  empty-population wording), `inventory/class_slot_tokens.csv`, `docs/UNKNOWNS.md` U8, `PLAN.md`, and the
+  index/hashes pair. No game data, no decompiled output, no boot.
 - **Not in this PR.** U8's layout question itself (a class layout or a typed receiver still names the six
   field offsets), the 27th table's row in the parents census, and any re-derivation of the live reads -- the
   closure reads them, it does not re-take them.
