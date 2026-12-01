@@ -242,8 +242,11 @@ one export fewer. `make package-drop` is the run; the row is `inventory/package_
 **The exports are the text's declarations, both ways.** The class has four `Function` exports after the drop and its
 text carries four `function` declarations — `DoYes`, `LoadMap`, `HandleParameters`, `SetURL` — with `DoNo` in
 neither. Every other class's text and every other payload in the package is the shipped bytes, and the read-back
-(the writer's own reader, plus a separate pass that keys payloads by owner and name) finds 1,383 payloads identical
-and only four that differ: the class's `ScriptText` and the three function payloads whose pairs moved.
+(the writer's own reader, plus a separate pass that keys payloads by owner and name) finds 1,382 payloads identical
+and five that differ: the class's `ScriptText`, the three function payloads whose pairs moved, and `LoadMap` --
+whose front linked to the record the drop removed, and now links to `DoNo`'s successor (`DoYes`, 1213). A drop that
+leaves that link dangling is a class the guest follows off the table; the shipped drop run did, and the front is a
+payload, so the fix is a rewrite of one front rather than a table edit.
 
 **The pair rule survives a shape change of the whole text.** The three declarations after the cut are recomputed
 against the shorter text and move by exactly (-45 characters, -5 lines) — the cut's own measure — because the cut is
@@ -252,15 +255,96 @@ shape and only the position moves. `DoYes`, declared before the cut, is unmoved 
 `differ` row is the same 19-row U46 residue this page already names, not a drop artefact.
 
 **It is deterministic.** Two independent runs of the drop write the same 285,782 bytes (sha256
-`6c4355b0…` both runs): the text, the body set, the tables and the counts are all generated.
+`39a93cf5…` both runs): the text, the body set, the tables and the counts are all generated.
 
-**What this does not prove, and what it costs.** The **added** direction is still open: a new `Function` export
-needs a payload whose front is six compact values, and only the sixth is decoded (the export's name); the first
-five would have to be synthesised, and guessing them is exactly what this project refuses. The drop is also only
+**What this does not prove, and what it costs.** The **added** direction is measured in the next section: the
+front is decoded (all five values before the name, `inventory/export_front.csv`), and a declaration inserted in
+front of an anchor restores the shipped file byte for byte. What is still open there is a body the corpus does
+not carry -- the emitter only compiles declarations it can score -- and the name table's flags word. The drop is also only
 allowed on the table's **last** record: indices are positions, and removing one from the middle renumbers every
 record after it — a different job, named here rather than attempted. And the name table keeps `DoNo`'s entry (a
 compiler would drop a name nothing references): an unused name is legal in a UE2 package, and removing it would
 renumber every name index after it, which is the same renumbering problem from the other table.
+
+## A declaration is added by writing the record, and the two table edits are inverses (measured 2026-11-30)
+
+The drop above removes a declaration; the other half is adding one, and it was blocked on a sentence rather than
+on a rule: *"a new `Function` export needs a payload whose front is six compact values, and only the sixth is
+decoded"*. The front was decoded a month earlier (`docs/UNKNOWNS.md` U13, the eighth and ninth sessions) and never
+joined to a writer. `tools/uscript-front.py` joins it: it reads the front of every export the packages spell,
+resolves each value against the tables and writes the result as a census (`inventory/export_front.csv`, 15,522
+rows; `make function-front`).
+
+| export | values before the name | read as | measured over |
+|---|---|---|---|
+| `Function` | 5 | `[0][Super][Next][0][Children][FriendlyName]` | **12,359** fronts, `v0`/`v3` zero on every one |
+| `Class` | 4 | `[Super][0][ScriptText][Children][FriendlyName]` | **2,316** fronts, the `ScriptText` export third on **2,316** |
+
+Then the run: four `u32`s after the name -- `0`, the declaration's `Line`, its `TextPos` and the script's
+in-memory size -- which is `(0, Line, TextPos, size)` on the functions and `(0, -1, -1, 0)` on **2,174 of 2,316**
+classes (a class has no body, so no position and no size).
+
+What each field resolves to, over the 12,359 function fronts:
+
+| field | 0 | import | in-package export |
+|---|---:|---:|---:|
+| `Super` | 6,727 | 3,226 | **2,406**, every one a same-named function of an ancestor class |
+| `Next` | 783 | — | **11,576**, every one a member of the same outer |
+
+**The member chain is the class in reverse declaration order, and that is what lets a writer place a new
+declaration.** Of the 11,576 `Next` links, 10,512 point at another `Function` and **every one of those is a lower
+text position** (0 higher); the rest point at a property, const or state of the same class. So a declaration's
+sibling is the member whose `TextPos` brackets it, and the class's fourth front value is that chain's head (1,374
+classes carry one, 942 carry `0`).
+
+**`--add PACKAGE/CLASS.FUNCTION[=DECL]`** writes the record from those rules rather than copying one: the class
+text gains the declaration in front of an anchor (`--before`, or the declaration that followed a cut), the
+`ScriptText` payload is written from the longer text, a `Function` export is appended to the table, and its payload
+is **built** -- `Super` from the same-named ancestor in this package, `Next` from the declaration's text position,
+`Children` zero, the name index the table already carries, the record's `Flags` field from the package
+(**0x70004**, one value across every `Function` record), the `FunctionFlags` word from the declaration's
+modifiers, and the class's chain head moved only when the new declaration is the highest in the text. Before it
+writes anything it rebuilds three shipped payloads of the package it is editing from their own parts; a formula
+that does not reproduce them is a refusal.
+
+`--roundtrip` runs the two edits against each other in both orders and compares whole files (`make package-add`,
+`inventory/package_add.csv`):
+
+| | shipped | dropped | added back |
+|---|---:|---:|---:|
+| exports | 1,809 | 1,808 | **1,809** |
+| `StargateMenus.u` | 285,884 | 285,782 | **285,884** |
+| sha256[0:16] | `773c6f97158e9c3e` | `39a93cf5929d5200` | **`773c6f97158e9c3e`** |
+
+The record it writes for `SinglePlayerNewGame.DoNo` -- the declaration the drop removes -- is `Super` **454**
+(`QuestionPage.DoNo`), `Next` **1,213** (`DoYes`), `Children` 0, `Line` **12**, `TextPos` **142**, size **10**,
+`FunctionFlags` **0x20002**, record `Flags` **0x70004**: every field either derived from the text and the tables or
+measured over the corpus, none of them copied from the record being restored. Two runs write the same bytes, and
+`add -> drop` returns the dropped file byte for byte as well.
+
+**A drop used to leave the chain pointing at the record it removed.** The front is a payload, so removing an
+export that a member names leaves a link into a record that no longer exists: the shipped drop run left
+`LoadMap.Next` at **1809** with 1,808 exports in the file, and a loader following the chain would have read the
+name table's next record. The drop now rewrites the class's head and the sibling whose `Next` is the removed
+index, pointing both at the removed record's own successor -- **`LoadMap.Next` 1809 -> 1213** -- which is also why
+`add -> drop == dropped` holds.
+
+**What this does not prove.** The body is the **emitter's**: a declaration the corpus does not carry has no body
+to score, so `--add` refuses it by name (*the emitter's output carries no body for a declaration the corpus does
+not have*) rather than compiling it. That is the gap a new function still has, and it is the emitter's, not the
+writer's: every structural field of the record is written. Two fields keep a named residue:
+
+* **`FunctionFlags`** follows the declaration's modifiers (`final` 1, `iterator` 4, `latent` 8, `simulated` 0x100,
+  `exec` 0x200, `static` 0x2000, `event` 0x800) over the class-scope base `0x20000` and the `Defined` bit 2:
+  **7,175 of 7,554** class-scope declarations and **1,509 of 1,545** overrides carry exactly that word. The
+  disagreements are the `event` bit and `Defined`, and `--flags` is the input for a declaration whose rule the
+  corpus has not settled.
+* **a name the table does not carry** would need the name entry's own flags word (955 of 1,016 names in one
+  package carry one value), so `--add` refuses a name that is not already in the table; an override -- a name its
+  base already declares -- is the shape that does not need one.
+
+And nothing here boots: the added package is read back by this project's reader, and the disc remains the runtime
+stream's instrument.
 
 ## The binary half: a class's defaults stream is a payload this writer writes
 
@@ -372,7 +456,9 @@ instrument (rebuild the hybrid tree with `--defaults-dir`, then `checkpoint-load
    its property stream and reproduces the shipped stream on **1,981 of 1,981** located blocks (**1,986 of 1,986**
    re-encode from their own parse). Nothing is refused and nothing differs: a delegate's value compiles from its
    handler's name, and the last difference was an object reference whose Outer is a class, which the text now
-   spells (`StargateVehicles.GoauldKillerDroid`).
+   spells (`StargateVehicles.GoauldKillerDroid`). The **declaration set** is edited both ways: a drop removes a
+   record and relinks the class's member chain, and an add writes one from the front's rules -- drop then add
+   restores the shipped package byte for byte (the section above).
 2. ~~**A block for the seven contradicted classes.**~~ **Settled -- they carry none.** `Engine.Armor`,
    `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
    `StargateMenus.MultiplayerMapFileList` and `StargateVehicles.VehicleRemoteTurret` were the page's last data gap,

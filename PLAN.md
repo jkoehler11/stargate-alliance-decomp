@@ -2809,7 +2809,7 @@ report cites file-level evidence for each claim.
       (2026-11-30):** `--text-dir` writes every class's `ScriptText` from the source tree -- **2,319 of 2,319
       written, none changed** on the shipped tree, 18 of 18 files still identical -- so an edited class moves its
       text, its body and its class-text pair together (`MainMenu` 2,094 -> 2,095 characters, two payloads resized,
-      file 285,884 -> 285,886). What is left of 6.1 is the defaults blocks. **The 495-class gap was a join, not a
+      file 285,884 -> 285,886). **The declaration set is edited both ways (2026-11-30):** `--drop` removes a declaration's export and relinks the class's member chain, and `--add` writes one from the front's rules (`inventory/export_front.csv`) -- drop then add gives the shipped `StargateMenus.u` back byte for byte and add then drop the dropped one (`inventory/package_add.csv`, `docs/COMPILE.md`). What 6.1 still lacks is a body for a declaration the corpus does not carry, and the name table's flags word. **The 495-class gap was a join, not a
       hole (2026-11-30):** `tools/compile-readiness.py` took its defaults state from `class_defaults_per_class.csv`,
       the locator's floor-of-two verdict, so it counted two *measured* populations as missing -- the **317 one-tag
       blocks** the renderer writes (`origin=group-end`: their start is the class record's closing group's end, so a
@@ -22443,6 +22443,40 @@ Files: `tools/build.sh`, `tools/package-check-quick.py`, `tools/build-manifest.p
 `docs/COMPILE.md`, `docs/REBUILD.md`, `docs/L1_READINESS.md`, `PLAN.md`, and the artifact index/hashes pair.
 
 
+
+### Execution notes (2026-11-30, a declaration is added, and the two table edits are inverses)
+
+The compile thread's last hole was the **added** half of a declaration edit, and it was blocked on a stale sentence
+rather than on a rule: the page said a new `Function` export needs a payload "whose front is six compact values,
+only the sixth decoded". The front was decoded in October (U13) and never joined to a writer. Three items, one
+thread:
+
+- **The front is a census now, not a decode.** `tools/uscript-front.py` (`make function-front`) reads the front of
+  every export and resolves each value against the tables: `inventory/export_front.csv`, **15,522 rows**. A function
+  is `[0][Super][Next][0][Children]` + name -- `v0`/`v3` zero on 12,359 of 12,359, `Super` 0/import/export
+  6,727/3,226/2,406, `Next` a member of the same outer on 11,576 with **every one of the 10,512 function links at a
+  lower `TextPos`** (the chain is the class in reverse declaration order). A class is five values with its
+  `ScriptText` export third (2,316 of 2,316) and the chain's head fourth. `--check` holds those three premises
+  without the dump, so `make ci` fails if the artifact and the rule part company.
+- **`--add` writes the record; `--roundtrip` proves it in both orders.** `tools/uscript-package.py --add` inserts
+  the declaration in front of an anchor, appends the export, and **builds** the payload from the rules above
+  (`Super` from the in-package ancestor, `Next` from the text position, `Children` 0, record `Flags` 0x70004,
+  `FunctionFlags` from the declaration's modifiers, pair from the text, size from the emitter's body). `make
+  package-add` measures `drop -> add == the shipped file` (285,782 -> **285,884**, sha256 `773c6f97…` both) and
+  `add -> drop == the dropped file` -- `inventory/package_add.csv`, both `yes`.
+- **A drop now unlinks.** The front is a payload, so the shipped drop run had left `LoadMap.Next` at 1809 with
+  1,808 exports in the file; the drop rewrites the class's head and the sibling that named the removed index, so
+  `LoadMap.Next` is 1213 and `add -> drop` closes. That defect was invisible to every check the drop had: the
+  file read back cleanly because nothing here follows the chain, and the guest does.
+
+**What is left in the thread.** A body for a declaration the corpus does not carry (the emitter only compiles what
+it can score; `--add` refuses it by name), the `FunctionFlags` word's rule (exact on 8,684 of 9,099 declarations,
+`--flags` for the rest), the name table's flags word for a name the table does not carry, and a middle removal,
+which renumbers the records after it.
+
+Files: `tools/uscript-front.py`, `tools/uscript-package.py`, `inventory/export_front.csv`,
+`inventory/package_add.csv`, `Makefile` (two targets), `docs/COMPILE.md`, `docs/UNKNOWNS.md` (U13, U46),
+`docs/L1_READINESS.md`, `PLAN.md`, and the artifact index/hashes pair.
 
 ### Execution notes (2026-11-30, the load's name is shaped before it is resolved, and the writer's serializer is seven)
 
