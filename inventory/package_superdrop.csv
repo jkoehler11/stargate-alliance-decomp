@@ -1,0 +1,2 @@
+package,functions,emitted,carried,missing,pairs_exact,pairs_differ,pairs_absent,resized,texts,texts_changed,texts_resized,bytes_shipped,bytes_rebuilt,identical,sha256,note,dropped
+StargateMenus.u,333,333,0,0,329,1,0,3,1,1,1,285884,285811,0,dbedf74e94c1f68d,pairs shifted 3 (exact 1); 2 super(s) remapped -> -,1

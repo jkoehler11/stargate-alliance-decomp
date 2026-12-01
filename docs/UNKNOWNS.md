@@ -7512,8 +7512,19 @@ takes that entry back when it is the table's **last** one and no record and no c
 payload front is not a name reference (its values are object references), which is the reading that made the first
 version of the rule refuse every drop. `--roundtrip-new` is the measurement: `SinglePlayerNewGame.DoNothingB` with a
 `--body` of `040b47` adds a 1,017th name and a 1,810th export and dropping it again returns the shipped
-`StargateMenus.u`, sha256 `773c6f97…`, byte for byte. A **middle** removal still renumbers the records after it: a drop
-is legal on either table's last entry only.
+`StargateMenus.u`, sha256 `773c6f97…`, byte for byte. A **middle** removal is measured too (2026-11-30, #1108): the
+records after the cut renumber in all three spellings (signed `class`/`super`, plain-int `outer`, payload-front
+values) and the read-back compares the two tables at name level with the record deleted. A declaration that **owns
+exports** is measured too (2026-11-30): a function's parameters and its return value are records of their own whose
+`outer` is the function -- 9,335 of the 12,472 `Function` exports own one, 24,508 records between them
+(`inventory/function_children.csv`) -- so the cut takes the whole `outer` chain and shifts the table **once**
+against the removed set. `SGPageBase.InitComponent` loses exports 5, 762 and 765 and every one of the 1,806
+survivors names the same object it named before, with the other 16 packages byte-identical as the control
+(`make package-cascade`, `inventory/package_cascade.csv`). What is *still* open is the inverse: `--add` writes a
+record with `Children` 0, so a declaration that takes arguments has no writer path back in. A declaration **other
+records override** is no longer refused: the overrides take the dropped
+record's own `super`, in the record and in the front, and `make package-superdrop` measures both spellings of that
+value (0 and an import, `inventory/package_superdrop*.csv`, `docs/COMPILE.md`).
 
 ## U48. 1,030 classes are named by no content, no script and no reachable default — measured, and narrowed to 174
 

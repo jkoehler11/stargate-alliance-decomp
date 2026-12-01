@@ -37,10 +37,14 @@ rather than changing a body. The class text loses the declaration block (derived
 and the `Function` export and its payload go away -- so the export table, its count in the header, the class text
 and every pair after the cut move together. The member chain that named the record is rewritten to name its
 successor: the front is a payload too, and a class left linking to a removed export is not a package a loader can
-follow. A drop whose record is **not** the table's last renumbers the records after it: the export table's
-`class`/`super`/`outer` fields and every payload front that names an export move by one with it
-(`renumber_after_removal`), so a `Function` can be removed from the middle of a table -- and the read-back compares
-the two tables at name level (`verify_identity`), with the removed record deleted.
+follow. The cut **cascades**: a `Function`'s parameters and its return value are exports of their own whose `outer`
+is the function (9,335 of the 12,472 `Function` exports own one, `inventory/function_children.csv`), so they are
+removed with it in one pass -- `SGPageBase.InitComponent` is export 5 and its two parameters are 762 and 765. A drop
+whose records are **not** the table's tail renumbers every record after them: the export table's
+`class`/`super`/`outer` fields and every payload front that names an export move with the cut
+(`renumber_after_removal`, which shifts a set in one pass), so a declaration can be removed from anywhere in a
+table -- and the read-back compares the two tables at name level (`verify_identity`), with the removed records
+deleted.
 
 `--add PACKAGE/CLASS.FUNCTION[=DECL]` is the other half, and the harder one, because nothing here can be copied:
 the class text gains the declaration in front of an anchor, the `ScriptText` payload is written from the longer
@@ -211,7 +215,7 @@ def set_front(payload, name_index, changes):
     return b"".join(pw.write_index(v) for v in vals) + payload[end:]
 
 
-def renumber_after_removal(pkg, blobs, gone, st):
+def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
     """Remove one export from **anywhere** in the table: renumber every later record and every reference to it.
 
     A table's indices are positions, so a record dropped from the middle moves every record after it down one --
@@ -222,24 +226,52 @@ def renumber_after_removal(pkg, blobs, gone, st):
     negative) -- its `outer` is a plain int32 holding the 1-based export number, and every payload front slot that
     names an export (parent, text child, `Next`, `Children`) holds the same positive number. `blobs` is keyed by the old index and comes back re-keyed.
 
+    `remap_fronts` is `{old export number: new super value}` for the records whose super the caller repointed
+    instead of refusing (an override of the dropped declaration now overrides what it overrode): the record table
+    and the front are two copies of that field, so the front has to be told, not left to the `gone` check.
+
     Returns `(blobs, problems)`. A front that still names the removed record is a problem, not a guess: the caller
     refuses rather than writing a package whose front points at a record that is gone.
     """
     problems = []
     rekeyed = {}
     moved = 0
+    old_of = {}
+    remap_fronts = remap_fronts or {}
+    # `gone` is one export number or a set of them: a cascade (a `Function` with its parameter records) removes
+    # several at once, and a table's positions all move together, so the set is shifted in one pass rather than
+    # one record at a time against a table that is itself moving.
+    gones = {gone} if isinstance(gone, int) else set(gone)
+
+    def shift(v):
+        # A positive value is a 1-based export number and moves down by the number of removed records below it.
+        return v - sum(1 for g in gones if g < v)
+
     for e in pkg.exports:
         old = e["index"]
-        if old >= gone:
-            e["index"] = old - 1
+        if old + 1 in gones:
+            # The caller removes the records before it renumbers; a record still here is a caller bug, not a guess.
+            problems.append("%s: export %d is in the removed set and still in the table"
+                            % (os.path.basename(pkg.path), old + 1))
+            return blobs, problems
+        e["index"] = shift(old + 1) - 1
+        old_of[e["index"]] = old
         for field in ("class", "super"):
             v = e[field]
-            if v > gone:
-                e[field] = v - 1
+            if v in gones:
+                problems.append("%s: export %d's %s still names the removed record"
+                                % (os.path.basename(pkg.path), old + 1, field))
+                return blobs, problems
+            if v > 0:
+                moved_v = shift(v)
+                if moved_v != v:
+                    e[field] = moved_v
+                    moved += 1
+        if e["outer"] > 0:
+            moved_v = shift(e["outer"])
+            if moved_v != e["outer"]:
+                e["outer"] = moved_v
                 moved += 1
-        if e["outer"] > gone:
-            e["outer"] -= 1
-            moved += 1
         rekeyed[e["index"]] = blobs[old]
     for e in pkg.exports:
         pay = rekeyed[e["index"]]
@@ -253,17 +285,38 @@ def renumber_after_removal(pkg, blobs, gone, st):
         for i, v in enumerate(vals[:-1]):
             if i > 3:
                 break
-            if v == gone:
+            if i == 1 and old_of.get(e["index"]) in remap_fronts:
+                changes[i] = remap_fronts[old_of[e["index"]]]
+            elif v in gones:
                 problems.append("%s: export %d's front still names the removed record (slot %d)"
                                 % (os.path.basename(pkg.path), e["index"] + 1, i))
-            elif v > gone:
-                changes[i] = v - 1
+            elif v > 0 and shift(v) != v:
+                changes[i] = shift(v)
         if changes:
             rekeyed[e["index"]] = set_front(pay, e["name"], changes)
             st["fronts_moved"] += 1
+            st.setdefault("fronts_touched", set()).add(e["index"])
             moved += len(changes)
     st["renumbered"] = moved
     return rekeyed, problems
+
+
+def _resolve_ref(pkg, v):
+    """An export/import reference at *name* level: `E:<export name>`, `I:<import name>`, or `-` for no reference.
+
+    One spelling for both the read-back and the drop's own record of a remapped `super`, so the two cannot disagree
+    about what a value points at while both look right.
+    """
+    if v == 0:
+        return "-"
+    if v < 0:
+        k = -v
+        if 1 <= k <= len(pkg.imports):
+            return "I:" + pkg.name(pkg.imports[k - 1]["name"])
+        return "I?:%d" % k
+    if 1 <= v <= len(pkg.exports):
+        return "E:" + pkg.name(pkg.exports[v - 1]["name"])
+    return "?%d" % v
 
 
 def function_payload(front, line, textpos, size, body, flags):
@@ -728,22 +781,41 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             problems.append("%s declares no Function %r" % (cls_name, fname))
             continue
         refs = []
+        overrides = []
+        # A record's descendants go with it. In this build a `Function`'s parameters and its return value are
+        # exports of their own whose `outer` is the function -- 9,335 of the 12,472 `Function` exports own one,
+        # most of them two to six records placed far from the function in the table (`SGPageBase.InitComponent`
+        # is export 5 and its two parameters are 762 and 765). They are removed **in one pass** with the
+        # declaration, because a table's indices are positions: a cascade removed one record at a time would
+        # renumber against a table that is still moving.
+        cascade = {exp["index"] + 1}
+        frontier = [exp["index"] + 1]
+        while frontier:
+            head = frontier.pop()
+            for x in pkg.exports:
+                if x["index"] + 1 in cascade:
+                    continue
+                if x["outer"] == head:
+                    cascade.add(x["index"] + 1)
+                    frontier.append(x["index"] + 1)
         for x in pkg.exports:
-            if x is exp:
+            if x["index"] + 1 in cascade:
                 continue
-            for field in ("class", "super"):
-                if x[field] == exp["index"] + 1:
-                    refs.append("export %d's %s" % (x["index"] + 1, field))
-            if x["outer"] == exp["index"] + 1:
+            # An override is not a reference that blocks the cut: the record's `super` names the declaration it
+            # overrides, so with that declaration gone it overrides *its* parent -- the compiler writes the same
+            # link a two-level override would have (`SGPageBase.InitComponent` is export 5 and the super of exports
+            # 148, 260 and 505, and dropping a function its subclasses override is a real source edit).
+            if x["super"] == exp["index"] + 1:
+                overrides.append(x)
+                continue
+            if x["class"] in cascade:
+                refs.append("export %d's class" % (x["index"] + 1))
+            if x["outer"] in cascade:
                 refs.append("export %d's outer" % (x["index"] + 1))
         if refs:
             problems.append("%s.%s is referenced by %s" % (cls_name, fname, ", ".join(refs[:3])))
             continue
-        middle = exp["index"] != len(pkg.exports) - 1
-        if middle and kinds.get(exp["index"] + 1) != "Function":
-            problems.append("%s.%s is a %s export: only a Function may be dropped from the middle"
-                            % (cls_name, fname, kinds.get(exp["index"] + 1)))
-            continue
+        middle = any(g != len(pkg.exports) for g in cascade)
         key = next((k for k in texts if k.lower() == cls_name.lower()), None)
         old_text = texts[key][0] if key else ""
         try:
@@ -778,8 +850,31 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             dropped_next = 0
         gone = exp["index"] + 1
         st["dropped_at"] = gone
-        pkg.exports.remove(exp)
-        blobs.pop(exp["index"], None)
+        st["dropped_set"] = sorted(cascade)
+        st["cascade_children"] = len(cascade) - 1
+        st["cascade_names"] = sorted(pkg.name(e["name"]) for e in pkg.exports
+                                     if e["index"] + 1 in cascade and e["index"] + 1 != gone)
+        # A record that overrode the dropped declaration now overrides what it overrode: its `super` takes the
+        # dropped record's own value, and `renumber_after_removal` moves that value with the cut like every other
+        # export reference. The name each overridden record pointed at before is kept for the read-back, which
+        # compares the two tables at name level.
+        parent_super = exp.get("super") or 0
+        st["super_remaps"] = {}
+        remap_fronts = {}
+        # The value the front has to carry is in **new** space: a super above the cut moves down with it. The record
+        # table keeps the old value and `renumber_after_removal` moves it; the front is written after the renumber and
+        # so takes the moved one directly.
+        new_parent = parent_super if parent_super <= 0 else parent_super - sum(1 for g in cascade if g < parent_super)
+        for x in overrides:
+            st["super_remaps"][x["index"] + 1] = _resolve_ref(pkg, parent_super)
+            x["super"] = parent_super
+            # `renumber_after_removal` keys both maps by the export's own 0-based `index`, so the front map is
+            # 0-based while the read-back's record map is a 1-based export number.
+            remap_fronts[x["index"]] = new_parent
+        st["super_remapped"] = len(overrides)
+        pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cascade]
+        for g in cascade:
+            blobs.pop(g - 1, None)
         # The front is a *payload*, so the member chain that named the removed record has to name its successor
         # instead: otherwise the class carries a link to an export that no longer exists, which is a package the
         # loader would follow into the wrong record or off the table. The class's own `Children` head and any
@@ -796,12 +891,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 continue
             if len(tvals) > slot and tvals[slot] == gone:
                 blobs[target["index"]] = set_front(pay, target["name"], {slot: dropped_next})
+                st.setdefault("fronts_touched", set()).add(target["index"])
                 st["relinked"] += 1
         if middle:
-            blobs, ren_problems = renumber_after_removal(pkg, blobs, gone, st)
+            blobs, ren_problems = renumber_after_removal(pkg, blobs, cascade, st, remap_fronts)
             # The payload maps are keyed by export index, so they move with the records -- a text the drop wrote
             # for a class whose record is after the cut would otherwise be looked up at its old number.
-            text_written = {((k - 1) if (k + 1) >= gone else k): v for k, v in text_written.items()}
+            text_written = {(k - sum(1 for g in cascade if g <= k + 1)): v for k, v in text_written.items()}
             if ren_problems:
                 problems.extend(ren_problems)
                 continue
@@ -852,10 +948,29 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             continue
         raw = blobs[kid["index"]]
         old = ue2pkg.text_buffer(raw, "%s.%s" % (pname, cls_name))
+        # Where the text comes from decides what the add does. With a tree (`--text-dir`, the compile loop's case)
+        # the class's text **is** an input and already carries the new declaration -- inserting it again would
+        # spell it twice -- so the tree's text is used as it stands and the record is built from it. Without a
+        # tree the declaration is inserted into the shipped text: from `FUNCTION=FILE`, or (a declaration file
+        # names a whole declaration, so this is the round trip's own inverse) cut out of a text that carries it.
+        src = (new_texts or {}).get(cls_name.lower()) if new_texts else None
         try:
-            new_text, _at = insert_declaration(old, decl, before)
+            if src is not None:
+                decl, _before = declaration_text(src, fname)
+                new_text = src
+            elif decl is None:
+                raise ValueError("--add needs the declaration (FUNCTION=FILE) or a tree that carries it (--text-dir)")
+            else:
+                new_text, _at = insert_declaration(old, decl, before)
         except ValueError as exc:
             problems.append("%s.%s: %s" % (pname, cls_name, exc))
+            continue
+        if new_texts is not None and cls_name.lower() in new_texts and new_texts[cls_name.lower()] != new_text:
+            # A package written from a tree (`--text-dir`) takes the class's text **from the tree**, so the derived
+            # text and the tree's have to agree here exactly as they do for a drop: an added declaration that the
+            # tree does not spell would be a record whose class text does not carry it.
+            problems.append("%s: the tree's text and the derived text differ; an add inserts exactly one declaration"
+                            % cls_name)
             continue
         # `candidates` reports both declaration shapes (`strict` and `loose`) for one declaration, so the
         # question is how many *positions* the text names, not how many rows: a name declared twice is refused
@@ -943,6 +1058,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         st["added"] += 1
     if added:
         st["exports_after"] = len(pkg.exports)
+    if problems:
+        # A table edit that refused *after* it had already touched the table -- a cut that could not relink a front,
+        # an add with no anchor -- leaves `pkg.exports` moved. Walking the payloads over the surviving records with
+        # the pre-edit `kinds`/`names` maps then reads every later record as someone else's, which surfaced as a
+        # dozen `no emitted body for .Foo (class)` lines naming the symptom and not the refusal.
+        st["problems"] = problems[:6]
+        return None, st
 
     for e in pkg.exports:
         idx = e["index"]
@@ -974,6 +1096,16 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["missing"] += 1
             continue
         payload = blobs[idx]
+        if idx in (st.get("fronts_touched") or ()):
+            # This payload's front was rewritten by the table edit (a relinked `Next`, a remapped `Super`), and a
+            # compact index changes width: the name's offset -- and the size dword twelve bytes past it -- moves
+            # with the front. Reading the shipped payload's `name_end` here is what made two remapped bodies report
+            # `the shipped size dword is 452984832, the rule says 10`, a header read four bytes off.
+            status, old_body, start, end, name_end, _front = sd.locate(
+                {"offset": 0, "size": len(payload), "name": e["name"]}, payload)
+            if status != "ok":
+                problems.append("%s.%s: the rewritten payload's front reads %s" % (cls, fname, status))
+                continue
         try:
             shipped_field = struct.unpack_from("<I", payload, name_end + 12)[0]
             predicted = wide_size(old_body, table)
@@ -1152,25 +1284,18 @@ def verify(path, written, shipped, text_written=None, defaults_written=None, exp
     return problems
 
 
-def verify_identity(written_path, shipped_path, gone):
+def verify_identity(written_path, shipped_path, gone, remaps=None):
     """The middle drop's own test: every surviving record names the same object it named before.
 
     Compares the two tables at *name* level -- each record's own name, its class, its super and its outer,
     resolved through the tables they point into -- with the removed record deleted from the shipped list. An
     index-level comparison would pass on a table that shifted a link into a neighbouring record, which is the one
-    way this edit can be wrong while the file still reads.
+    way this edit can be wrong while the file still reads. `remaps` is `{old export number: name-level super}` for
+    the records that overrode the dropped declaration: their `super` is *expected* to name a different object, and
+    the caller's own record of what it should be is what the comparison holds them to.
     """
     def resolve(pkg, v):
-        if v == 0:
-            return "-"
-        if v < 0:
-            k = -v
-            if 1 <= k <= len(pkg.imports):
-                return "I:" + pkg.name(pkg.imports[k - 1]["name"])
-            return "I?:%d" % k
-        if 1 <= v <= len(pkg.exports):
-            return "E:" + pkg.name(pkg.exports[v - 1]["name"])
-        return "?%d" % v
+        return _resolve_ref(pkg, v)
 
     def rows(path):
         pkg = Package(path)
@@ -1185,11 +1310,15 @@ def verify_identity(written_path, shipped_path, gone):
 
     before = rows(shipped_path)
     after = rows(written_path)
-    expect = before[:gone - 1] + before[gone:]
+    gones = {gone} if isinstance(gone, int) else set(gone)
+    expect = [(i + 1, r) for i, r in enumerate(before) if i + 1 not in gones]
+    for k, (old_i, row) in enumerate(expect):
+        if remaps and old_i in remaps:
+            expect[k] = (old_i, (row[0], row[1], remaps[old_i], row[3]))
     if len(expect) != len(after):
         return ["%d records read back, %d survived the drop" % (len(after), len(expect))]
     problems = []
-    for i, (want, got) in enumerate(zip(expect, after)):
+    for i, ((old_i, want), got) in enumerate(zip(expect, after)):
         if want != got:
             problems.append("record %d is %s, was %s" % (i + 1, got, want))
     return problems[:4]
@@ -1262,8 +1391,10 @@ def run(args):
             print("FAIL uscript-package: --drop needs the package: PACKAGE/CLASS.FUNCTION")
             return 2
         drops[pkgname.lower()].append((cls, fname))
+    seen_packages = set()
     for path in paths:
         pname = os.path.basename(path)
+        seen_packages.add(pname[:-2].lower())
         defaults = (defaults_streams(args.defaults_dir, os.path.basename(path)[:-2])
                     if args.defaults_dir else None)
         built, st = rebuild_package(path, bodies, conflicts, shifts, args.refresh_pairs, args.text_dir,
@@ -1293,8 +1424,8 @@ def run(args):
                           absent=[(c, f) for (c, f) in (drops.get(pname[:-2].lower()) or [])] if st.get("dropped")
                           else None,
                           expected=st.get("expected") if st.get("renumbered") else None)
-        if st.get("renumbered"):
-            problems = problems + verify_identity(target, path, st["dropped_at"])
+        if st.get("dropped_set"):
+            problems = problems + verify_identity(target, path, st["dropped_set"], st.get("super_remaps"))
         if problems:
             bad += 1
             row["note"] = "; ".join(problems[:3])[:200]
@@ -1304,14 +1435,32 @@ def run(args):
             for idx, (cls, fname, cut, before, after) in sorted(getattr(st, "dropped_records", {}).items()):
                 print("   dropped %s.%s: export %d, text %d -> %d characters (-%d characters, -%d line(s))"
                       % (cls, fname, idx + 1, before, after, cut[0], cut[1]))
+            if st.get("cascade_children"):
+                print("   cascade: %d record(s) removed with it -- %s"
+                      % (st["cascade_children"], ",".join(st["cascade_names"])))
             print("   exports %d -> %d, file %d -> %d bytes"
                   % (st.get("exports_before", 0), st.get("exports_after", 0), st.get("bytes_shipped", 0),
                      st.get("bytes_rebuilt", 0)))
             if st.get("renumbered"):
                 print("   renumbered: %d record field(s) moved, %d payload front(s) rewritten"
                       % (st.get("renumbered", 0), st.get("fronts_moved", 0)))
+            if st.get("super_remapped"):
+                print("   overrides remapped: %d record(s) now override %s"
+                      % (st["super_remapped"], next(iter(st["super_remaps"].values()))))
+        notes = []
+        if st.get("cascade_children"):
+            # A row that removed records the command did not name has to say so: `dropped 1` beside an export
+            # count that fell by three reads as a renumbering bug unless the cascade is in the row.
+            notes.append("cascade %d record(s): %s" % (st["cascade_children"], ",".join(st["cascade_names"])))
         if st.get("pairs_shifted") and not problems:
-            row["note"] = "pairs shifted %d (exact %d)" % (st["pairs_shifted"], st["pairs_moved_exactly"])
+            notes.append("pairs shifted %d (exact %d)" % (st["pairs_shifted"], st["pairs_moved_exactly"]))
+        if st.get("super_remapped"):
+            # A row that carries a remap has to say so: the read-back holds those records to a *different* super
+            # than the shipped table names, and a note that reads "identical" without it reads as no edit there.
+            notes.append("%d super(s) remapped -> %s" % (st["super_remapped"],
+                                                         next(iter(st["super_remaps"].values()))))
+        if notes:
+            row["note"] = "; ".join(notes)
         print("%-18s functions %5d emitted %5d carried %4d resized %4d texts %4d file %8d -> %8d %s%s"
               % (os.path.basename(path), st.get("functions", 0), st.get("emitted", 0), st.get("carried", 0),
                  st.get("resized", 0), st.get("texts", 0), st.get("bytes_shipped", 0), st.get("bytes_rebuilt", 0),
@@ -1329,6 +1478,14 @@ def run(args):
         if st.get("texts_changed"):
             print("   text payloads: %d written, %d changed, %d resized"
                   % (st.get("texts", 0), st.get("texts_changed", 0), st.get("texts_resized", 0)))
+    for want in sorted(set(drops or {}) | set(adds or {})) if not args.package else []:
+        # `--package` names one file, and a spec may name its class by the package's own name rather than the
+        # file's; the check is for a `--dump` run, where a spec can name a package the run does not carry.
+        if want not in seen_packages:
+            # A `--drop PACKAGE/...` whose package this run does not carry was silently ignored, which reads as
+            # "the edit was applied" on a run that never touched it.
+            print("FAIL uscript-package: %s is not a package in this run" % want)
+            bad += 1
     if args.csv:
         write_csv(args.csv, rows)
     total = {c: sum(int(r[c] or 0) for r in rows if str(r[c]).isdigit()) for c in
@@ -1731,6 +1888,58 @@ def check(_args):
             return 1
         print("ok   uscript-package: a cut and an insert are inverses, body or prototype")
 
+        # The cascade's arithmetic, on a synthetic table: a `Function` at export 3 owns exports 4 and 5, a record
+        # above the cut (7) is named by another front, and two records sit **below** it (1, 2) so the shift is not
+        # "minus one everywhere". Every positive reference moves by the number of removed records below it, in one
+        # pass -- the case a one-record `renumber_after_removal` could not express.
+        names = ["n%d" % i for i in range(12)]
+        import types
+        synth = types.SimpleNamespace(path="synth-cascade.u", names=names, imports=[], data=b"")
+
+        def front(values):
+            return b"".join(pw.write_index(v) for v in values)
+
+        def row(index, name, outer=0, cls=-1, sup=0):
+            return {"index": index, "name": name, "outer": outer, "class": cls, "super": sup,
+                    "flags": 0, "size": 0, "offset": 0}
+
+        synth.exports = [row(0, 9), row(1, 10), row(2, 11, outer=1), row(3, 9, outer=3),
+                         row(4, 10, outer=3), row(5, 11, outer=1), row(6, 11, outer=1)]
+        synth_blobs = {0: front([0, 0, 2, 6, 9]) + b"\x00" * 8,      # class A: Children names export 6
+                       1: b"\x00" * 9,                               # a TextBuffer carries no front
+                       2: front([0, 0, 0, 4, 11]) + b"\x00" * 8,     # F: Children names its first parameter
+                       3: front([3, 0, 0, 0, 9]) + b"\x00" * 8,
+                       4: front([3, 0, 0, 0, 10]) + b"\x00" * 8,
+                       5: front([0, 0, 7, 0, 11]) + b"\x00" * 8,     # G's Next names export 7, above the cut
+                       6: front([0, 0, 0, 0, 11]) + b"\x00" * 8}
+        keep = [synth.exports[0], synth.exports[1], synth.exports[5], synth.exports[6]]
+        st = Stats()
+        moved, problems = renumber_after_removal(types.SimpleNamespace(**{**synth.__dict__,
+                                                                          "exports": keep}),
+                                                 {0: synth_blobs[0], 1: synth_blobs[1],
+                                                  5: synth_blobs[5], 6: synth_blobs[6]},
+                                                 {3, 4, 5}, st)
+        if problems:
+            print("FAIL uscript-package: a three-record cascade refused a table it should shift: %s" % problems[0])
+            return 1
+        if [e["index"] for e in keep] != [0, 1, 2, 3] or keep[2]["outer"] != 1 or keep[3]["outer"] != 1:
+            print("FAIL uscript-package: the cascade indexes are %s, two were removed below and above"
+                  % [e["index"] for e in keep])
+            return 1
+        gvals, _ = front_at(moved[2], 11)
+        avals, _ = front_at(moved[0], 9)
+        if gvals[:3] != [0, 0, 4] or avals[3] != 3:
+            print("FAIL uscript-package: the cascade fronts are %s and %s, want Next 7 -> 4 and Children 6 -> 3"
+                  % (gvals, avals))
+            return 1
+        bad = [row(0, 9, cls=3)]
+        _b, refused = renumber_after_removal(types.SimpleNamespace(**{**synth.__dict__, "exports": bad}),
+                                            {0: synth_blobs[0]}, {3, 4, 5}, Stats())
+        if not refused or "class" not in refused[0]:
+            print("FAIL uscript-package: a record whose class is removed was shifted onto another record")
+            return 1
+        print("ok   uscript-package: a cascade shifts every reference by the cuts below it, and refuses a dangling one")
+
         # A table that loses its last record: the export count in the header follows the model, and every payload
         # that is left reads back at the offset the re-laid table names.
         drop_path = os.path.join(tmp, "synth-drop.u")
@@ -1804,8 +2013,9 @@ def main():
     ap.add_argument("--defaults-dir", metavar="DIR",
                     help="`uscript-defaults.py --write-dir`: per-class defaults streams + manifest.csv")
     ap.add_argument("--drop", action="append", metavar="PACKAGE/CLASS.FUNCTION",
-                    help="remove one Function declaration's export and payload (the table's last record only); "
-                         "the class text loses the declaration, derived from the shipped text")
+                    help="remove one Function declaration's export and payload, with every record whose outer "
+                         "chain reaches it (its parameters and return value); the class text loses the "
+                         "declaration, derived from the shipped text")
     ap.add_argument("--add", action="append", metavar="PACKAGE/CLASS.FUNCTION[=DECL]",
                     help="write one *new* declaration: the class text gains it, its export and payload are "
                          "added at the table's end, and the member chain links it by text position")

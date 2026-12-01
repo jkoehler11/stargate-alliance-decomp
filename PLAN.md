@@ -2809,7 +2809,15 @@ report cites file-level evidence for each claim.
       (2026-11-30):** `--text-dir` writes every class's `ScriptText` from the source tree -- **2,319 of 2,319
       written, none changed** on the shipped tree, 18 of 18 files still identical -- so an edited class moves its
       text, its body and its class-text pair together (`MainMenu` 2,094 -> 2,095 characters, two payloads resized,
-      file 285,884 -> 285,886). **The declaration set is edited both ways (2026-11-30):** `--drop` removes a declaration's export and relinks the class's member chain, and `--add` writes one from the front's rules (`inventory/export_front.csv`) -- drop then add gives the shipped `StargateMenus.u` back byte for byte and add then drop the dropped one (`inventory/package_add.csv`, `docs/COMPILE.md`). What 6.1 still lacks is a body for a declaration the corpus does not carry, and the name table's flags word. **The 495-class gap was a join, not a
+      file 285,884 -> 285,886). **The declaration set is edited both ways (2026-11-30):** `--drop` removes a declaration's export and relinks the class's member chain, and `--add` writes one from the front's rules (`inventory/export_front.csv`) -- drop then add gives the shipped `StargateMenus.u` back byte for byte and add then drop the dropped one (`inventory/package_add.csv`, `docs/COMPILE.md`) -- and `tools/build.sh --add` now carries it in the pipeline, with a measured run of a declaration added from the edited source tree (`DoNewThing`: 334 functions, text +31 bytes, file 285,884 -> 285,981, read back). **A declaration that takes arguments owns records (2026-11-30):** a `Function`'s parameters and its return value
+      are exports whose `outer` is the function -- **9,335 of 12,472 own one, 24,508 records between them**
+      (`inventory/function_children.csv`) -- and `--drop` now takes the whole outer chain in one pass and renumbers
+      once against the removed **set**: `SGPageBase.InitComponent` loses exports 5, 762 and 765 with 23 overrides
+      remapped, `TransientAmbientCreature.PickDestination` loses a struct return beside an object parameter, both
+      deterministic over two runs and read back at name level, with **16 of 18** packages byte-identical as the
+      control (`make package-cascade`, `inventory/package_cascade.csv`). What 6.1 still lacks is a body for a
+      declaration the corpus does not carry, and the inverse of the cascade -- `--add` writes `Children` 0, so a
+      declaration that takes arguments cannot be added. **The 495-class gap was a join, not a
       hole (2026-11-30):** `tools/compile-readiness.py` took its defaults state from `class_defaults_per_class.csv`,
       the locator's floor-of-two verdict, so it counted two *measured* populations as missing -- the **317 one-tag
       blocks** the renderer writes (`origin=group-end`: their start is the class record's closing group's end, so a
@@ -22784,3 +22792,94 @@ the next instrument, not a missing rule". This run walks it, and finds a second 
 
 Files: `tools/function-flags-rule.py`, `inventory/function_flags_rule.csv`, `docs/COMPILE.md`, `PLAN.md`, and the
 artifact index/hashes pair. No game data, no decompiled output.
+
+### Execution notes (2026-11-30, the flags word has no residue, and an override of a cut record is remapped)
+
+Two sentences had been standing in for two jobs in the compile stage, and both were in the same shape: a residue with
+a name attached. Neither needed a theory; each needed the reader to be read.
+
+- **`FunctionFlags`: 9,679 -> 9,683 of 9,683, no residue.** The four rows were two reading bugs. A `replication { }`
+  entry list read to the next comma carried a `// Client Side functions` comment into the name test, so the list's
+  first name (`ClientPawnDied`, `UpdateWeaponMenu`) was dropped and `ClientReceiveIntStat` lost its entry to an
+  `#ifdefXBox` directive that sits between two entries with no comma of its own. And `BotBase`'s ancestor chain ended
+  one class early because the import names the package `Gameplay` and the dump's file is `GamePlay.u` -- a
+  case-sensitive lookup that a name-concatenating path is guaranteed to miss on Linux. `tools/function-flags-rule.py`
+  strips both comment forms, blanks directives and dead arms through `tools/text-branches.py`'s own `guard_map`
+  (`XBox`/`DEBUG` defined, `PC`/`PS2` not), and matches an import's file name case-insensitively. `--check` holds both
+  readings on synthetic text, and each rule reverted prints its own `FAIL` (measured by running a two-rule revert
+  copy).
+- **A record other declarations override is remapped, not refused (U46).** `QuestionPage.DoYes` (export 455) is the
+  `super` of 1213 and 1215, and the cut answered `is referenced by ...` and wrote nothing. An override is not a
+  dangling reference: the record takes the dropped record's own `super` -- the link a two-level override has -- in the
+  record table and in the payload's front. `make package-superdrop` measures both spellings: `super 0` (2 remapped,
+  1,809 -> 1,808 exports, text 749 -> 730, `StargateMenus.u` 285,884 -> 285,811) and an import (`super -122 ->
+  I:Timer`, 1 remapped, 1,332 -> 1,200 characters, 285,884 -> 285,665), each 333 of 333 bodies written with 0
+  refused, and the read-back is held to the remapped value (`inventory/package_superdrop*.csv`).
+- **A field with two copies moves in two places, and one of them changes width.** A `super` lives in the export record
+  and in the front, and a compact index is variable-width: remapping 455 to 0 shortens the front, which moves the name
+  and the size dword twelve bytes past it. The payload loop was reading the dword at the shipped payload's `name_end`
+  and reported `the shipped size dword is 452984832, the rule says 10` -- a header read four bytes off, not a failed
+  rule. It now re-locates any payload whose front the edit rewrote (`fronts_touched`).
+- **A table edit that refuses after it has touched the table writes nothing.** The cut mutates `pkg.exports` before
+  some refusals can be decided, and the payload loop then walked the survivors with the pre-edit `kinds`/`names` maps,
+  reporting a dozen `no emitted body for .Foo (class)` lines instead of the refusal. The writer returns at the first
+  problem now.
+- **Docs corrected in place:** `docs/COMPILE.md` (the flags section's residue paragraph, the mid-removal section's
+  refusal paragraph replaced by the two measured rows, and the truncated sentence in *What still has to be true*),
+  `docs/UNKNOWNS.md` U46 (a middle removal is measured; a declaration that owns exports is what is still refused),
+  `docs/L1_READINESS.md` (two *What it does not prove* paragraphs still said the front was undecoded and the drop was
+  last-record-only), and `tools/build.sh`'s header (it still said only the table's last record can be dropped).
+- **Not in this PR:** a body for a declaration the corpus does not carry (`--add` takes `--body`, and `build.sh` has
+  no `--add`), the cascade that drops a function's own parameter exports so `SGPageBase.InitComponent` can be cut, and
+  the boot of a disc whose `System/` is the regenerated packages (the runtime stream's instrument).
+
+Files: `tools/function-flags-rule.py`, `tools/uscript-package.py`, `Makefile`, `inventory/function_flags_rule.csv`,
+`inventory/package_superdrop.csv`, `inventory/package_superdrop_import.csv`, `tools/build.sh`, `docs/COMPILE.md`,
+`docs/L1_READINESS.md`, `docs/UNKNOWNS.md`, `PLAN.md`, and the artifact index/hashes pair. No game data, no
+decompiled output.
+
+### Execution notes (2026-11-30, a declaration's arguments are records, and the cut takes them)
+
+6.1's declaration half had one shape it refused by name, and the refusal was most of the population: a `Function`'s
+parameters and its return value are exports of their own whose `outer` is the function, so a drop that removed one
+record left the package with two records naming a parent that was gone.
+
+- **The population is measured, in the artifact the rule cites.** `tools/function-children.py`
+  (`make function-children`, `inventory/function_children.csv`) counts every `Function` export's children per
+  package: **9,335 of 12,472 own at least one, 24,508 records between them** (largest 28; object parameters 6,706,
+  floats 3,995, structs 3,536, ints 3,324). Its `--check` holds the file's shape without the dump -- one total row,
+  18 package rows, the sums, and every row's kind histogram against its own `child_records`.
+- **The cut cascades, and the renumber takes a set.** `--drop` collects the whole `outer` chain (recursively, so a
+  child's child goes too) and `renumber_after_removal` shifts every positive `class`/`super`/`outer`, every payload
+  front and every payload index by the number of removed records **below** it -- in one pass, because a cascade
+  removed one record at a time would renumber against a table that is still moving. A front or a record field that
+  still names a removed record is a refusal, not a guess.
+- **Two cases and a control.** `make package-cascade` runs over all 18 packages: `SGPageBase.InitComponent`
+  (export 5, parameters 762 and 765, 23 overrides remapped to the imported `InitComponent`) and
+  `TransientAmbientCreature.PickDestination` (export 70, an object parameter and a struct return, 4 overrides
+  remapped to none). Exports 1,809 -> 1,806 and 367 -> 364, the texts -634/-22 lines and -89/-5, 26 and 5 payloads
+  resized, and the other **16 packages byte-identical**. Both are deterministic over two runs (`92aaf860…` twice)
+  and both read back at name level with the removed records deleted.
+- **A drop spec for a package the run does not carry is a failure now**, not a silent no-op: the 18-package run is
+  the first place a per-package spec could go missing without the run noticing.
+- **Docs corrected in place:** `docs/COMPILE.md` (the "what the cut still refuses" paragraph is the cascade's
+  section, with the population, the two rows and the inverse it does not have), `docs/UNKNOWNS.md` U46 ("what is
+  still refused" is now "what is still open: the inverse"), `docs/REBUILD.md` stage 6 (the drop sentence names the
+  cascade), `tools/build.sh`'s header (same sentence, one line above the `--drop` recipe).
+- **`--add` gains the pipeline half, and a tree decides what it does.** `tools/build.sh --add PACKAGE/CLASS.FUNCTION
+  [=DECL]` (with `--body HEX` for a declaration the corpus does not carry) marks the package an expected diff and
+  passes both flags to stage 6. With `--text-dir` -- which the pipeline always passes -- the class text **is** an
+  input and already carries the new declaration, so stage 6 builds the record from the tree's text and inserts
+  nothing; inserting again would spell the declaration twice, which is what the first run of this path did before
+  the two were separated. Measured on the edited tree: `SinglePlayerNewGame.DoNewThing` (`--body 040b47`) gives
+  334 functions (was 333), the class text 31 characters longer, `StargateMenus.u` 285,884 -> 285,981, and the
+  writer's own read-back accepts it. An `--add` with neither a declaration file nor a tree is now a named refusal
+  rather than a traceback on a `None` anchor.
+- **Not in this PR:** the inverse of the cascade -- `--add` writes `Children` 0, so a declaration that takes
+  arguments has no writer path back in (it needs a property-payload writer for each parameter record) -- and the
+  cascade on a *class* (a class that owns subobjects is a different set than a function that owns parameters).
+
+Files: `tools/uscript-package.py`, `tools/function-children.py`, `Makefile` (two targets), `tools/build.sh`,
+`inventory/function_children.csv`, `inventory/package_cascade.csv`, `docs/COMPILE.md`, `docs/UNKNOWNS.md`,
+`docs/REBUILD.md`, `PLAN.md`, and the artifact index/hashes pair. No game data, no decompiled output.
+

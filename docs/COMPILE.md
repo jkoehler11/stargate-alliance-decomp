@@ -111,10 +111,75 @@ stream's object reference is written in **import** space by every block this pro
 so no such reference can move with an export renumber -- but a subobject export named from a defaults stream would,
 and the tool refuses a drop whose record another record names rather than guessing.
 
-**A function other records override is refused, not remapped.** `SGPageBase.InitComponent` (export 5) is the
-`super` of exports 148, 260 and 505, and dropping it would leave three front `Super` fields pointing at a record
-that no longer exists; the tool answers `is referenced by export 148's super, export 260's super, export 505's
-super` and writes nothing. 26 of that package's 334 functions are free of such a reference.
+**A function other records override is remapped, not refused (measured 2026-11-30).** `QuestionPage.DoYes` (export
+455) is the `super` of exports 1213 and 1215, and the cut used to answer `is referenced by export 1213's super …`
+and write nothing — 26 of that package's 334 functions were droppable. An override is not a dangling reference: the
+record that overrode the dropped declaration now overrides *what it overrode*, which is the link the compiler writes
+for a two-level override, so the cut repoints it and measures the result. Two cases, because the value it takes is
+spelled two ways:
+
+| | shipped | dropped |
+|---|---|---|
+| `QuestionPage.DoYes` (export 455, `super` 0) | 1,809 exports | **1,808**, the 2 overrides now `super 0` |
+| class text | 749 characters | **730** (-19 characters, -1 line) |
+| `StargateMenus.u` | 285,884 | **285,811**; 333 of 333 bodies written, 0 refused |
+| `RightLockingMenuPanel.Timer` (export 703, `super` -122) | 1,809 exports | **1,808**, its override now `super I:Timer` (-122) |
+| class text | 1,332 characters | **1,200** (-132, -8 lines) |
+| `StargateMenus.u` | 285,884 | **285,665**; 333 of 333 written, 0 refused |
+
+`make package-superdrop` is both rows (`inventory/package_superdrop.csv`, `inventory/package_superdrop_import.csv`);
+the read-back is held to the remapped value, so a table that left the old link in place fails it rather than passing
+on a coincidence.
+
+**A field with two copies moves in two places, and one of them changes width.** A `Function`'s `super` is in the
+export record *and* in its payload's front, and a compact index is variable-width: remapping 455 to 0 shortens the
+front by a byte, which moves the name — and the size dword twelve bytes past it. The renumber rewrites both copies
+and the read-back compares the record table, but the payload loop was still reading the dword at the *shipped*
+payload's `name_end`, which reported `the shipped size dword is 452984832, the rule says 10` on the two remapped
+bodies: a header read four bytes off, not a rule that failed. The writer now re-locates a payload whose front it
+rewrote and keeps the indices of those payloads (`fronts_touched`), so the front and the header cannot drift apart.
+
+**A declaration that takes arguments owns records, and the cut takes them with it (measured 2026-11-30).**
+`SGPageBase.InitComponent` (export 5) is the `super` of exports 148, 260 and 505 *and* the outer of exports 762 and
+765 -- its parameters are exports whose `outer` is the function -- so the cut used to answer `is referenced by
+export 762's outer, export 765's outer` and write nothing. That refusal is not an edge case: **9,335 of the 12,472
+`Function` exports own at least one child record, 24,508 records between them** (largest 28), and the children sit
+wherever the compiler put them, not beside the function -- so a writer that removes "the record" leaves records
+naming a parent that is gone. A parameter is a record, and a declaration's removal removes its records.
+
+`--drop` now takes the whole `outer` chain (the function, its parameters, its return value, recursively) and shifts
+the table **once** against the removed set: `renumber_after_removal` takes an export number or a set, and every
+positive `class`/`super`/`outer`, every payload front and every payload index moves by the number of removed records
+below it. A cascade removed one record at a time would renumber against a table that is still moving, which is why
+the pass is atomic. `make package-cascade` runs it over **all 18 packages**, so the artifact carries its own control:
+
+| | `StargateMenus/SGPageBase.InitComponent` | `AmbientCreatures/TransientAmbientCreature.PickDestination` |
+|---|---|---|
+| the declaration | export 5, `super` -122 (`I:InitComponent`) | export 70, `super` 0 |
+| records removed with it | **2** (762, 765 -- `MyOwner`, `MyController`) | **2** (`P`, `ReturnValue` -- a struct return) |
+| overrides remapped | **23** -> `I:InitComponent` | **4** -> none |
+| exports | 1,809 -> **1,806** | 367 -> **364** |
+| class text | 1,940 -> **1,306** characters (-634, -22 lines) | 7,328 -> **7,239** (-89, -5 lines) |
+| payloads whose length moved | **26** (the text and 25 fronts crossing a compact width) | **5** |
+| file | 285,884 -> **284,975** | 73,342 -> **73,128** |
+| two runs | sha256 equal (`92aaf860…`) | equal |
+| read-back | 1,806 of 1,806 records name the same object | 364 of 364 |
+| the other 16 packages | **byte-identical** (`identical=1` in the artifact) | |
+
+`inventory/package_cascade.csv` is the run; `inventory/function_children.csv` (`make function-children`) is the
+population it rests on, per package and as a kind histogram -- object parameters dominate (6,706 records), then
+floats (3,995), structs (3,536) and ints (3,324). A drop spec naming a package the run does not carry is now a
+failure rather than a silent no-op.
+
+**What the cascade does not prove.** The inverse is still open: `--add` writes a new record with `Children` 0, so a
+declaration that *takes arguments* has no writer path back in -- adding one means writing each parameter's own export
+record and payload front, which is a property-payload writer this project has not built. The drop is also one-way in
+the name table: the parameters' names stay (an unused name entry is legal), as they did for a childless drop.
+
+**A table edit that refuses after it has touched the table writes nothing.** The cut and the add both mutate
+`pkg.exports` before every refusal can be decided, and the payload loop walked the surviving records with the
+pre-edit `kinds`/`names` maps — which surfaced as a dozen `no emitted body for .Foo (class)` lines naming the
+symptom and not the refusal. The writer returns at the first problem now, so a refused edit reports its own reason.
 
 ## The compile stage, joined: a whole package written from emitted bodies
 
@@ -245,10 +310,11 @@ payload was the shipped bytes; here the edited package's text, body, size dwords
 they are generated identically.
 
 **What this does not prove.** The edit is a body, not a declaration: a text that adds or removes a function changes
-the export table, and the section below measures the **removal** half; the added half still needs a `Function`
-payload's front, whose first five values this project has not decoded. And the bytes are only read back by this
-project's reader — whether the guest accepts this tree is the runtime stream's disc experiment, and `boot` stays
-SKIP for that reason.
+the export table, and the sections below measure both halves on a package directly — the **removal** (a record from
+the middle, and a record other declarations override) and the **add** (a record built from the front's five values,
+`inventory/export_front.csv`); `build.sh` itself has no `--add` yet, because a declaration the corpus does not carry
+also has no emitted body. And the bytes are only read back by this project's reader — whether the guest accepts this
+tree is the runtime stream's disc experiment, and `boot` stays SKIP for that reason.
 
 ## A removed declaration is a table edit, and the exports follow the text (measured 2026-11-30)
 
@@ -443,8 +509,8 @@ names it.
 `--add` wrote a `Function` record's `FunctionFlags` dword as `0x20000 | bits | Defined` and took `--flags` for a
 declaration "whose rule the corpus has not settled": that rule was exact on 7,175 of 7,554 class-scope declarations
 and 1,193 of 1,545 overrides, and the residue was named as the `event` bit and `Defined`. Read as five inputs the
-word is exact on **9,679 of 9,683** declarations the class text spells (`inventory/function_flags_rule.csv`,
-`make function-flags-rule`):
+word is exact on **9,683 of 9,683** declarations the class text spells (`inventory/function_flags_rule.csv`,
+`make function-flags-rule`) — no residue:
 
 | input | rule |
 |---|---|
@@ -463,33 +529,26 @@ that one reading took the residue from 69 rows to 24.
 
 <!-- generated:function-flags-rule -->
 
-**The `FunctionFlags` word is a rule: 9679 of 9683 declarations the class text spells reproduce the shipped dword exactly, 4 differ** (`inventory/function_flags_rule.csv`).
+**The `FunctionFlags` word is a rule: 9683 of 9683 declarations the class text spells reproduce the shipped dword exactly, 0 differ** (`inventory/function_flags_rule.csv`).
 
 | how the word was reached | declarations |
 |---|---:|
-| `class` | 8422 |
+| `class` | 8418 |
 | `stub` | 1064 |
-| `class-entry` -- an ancestor's replication entry | 172 |
+| `class-entry` -- an ancestor's replication entry | 175 |
 | `import:Engine.Weapon` -- an ancestor's replication entry | 7 |
 | `import:Engine.Vehicle` -- an ancestor's replication entry | 5 |
 | `import:Engine.PlayerController` -- an ancestor's replication entry | 4 |
 | `ancestor:Controller` -- an ancestor's replication entry | 2 |
 | `ancestor:Vehicle` -- an ancestor's replication entry | 2 |
+| `import:Engine.Controller` -- an ancestor's replication entry | 2 |
 | `import:StargateGame.StargateWeapon` -- an ancestor's replication entry | 2 |
 | `ancestor:StargateVehiclePassenger` -- an ancestor's replication entry | 1 |
 | `ancestor:UnrealPlayer` -- an ancestor's replication entry | 1 |
-| `import:Engine.Controller` -- an ancestor's replication entry | 1 |
-
-| the 4 that differ | shipped | derived |
-|---|---:|---:|
-| `PlayerController.ClientReceiveIntStat` | `0x000201C3` | `0x00020103` |
-| `BotBase.SetNewTeam` | `0x00020042` | `0x00020002` |
-| `StargatePlayer.ClientPawnDied` | `0x000200C2` | `0x00020002` |
-| `StargatePlayer.UpdateWeaponMenu` | `0x000201C2` | `0x00020102` |
 
 <!-- /generated -->
 
-**What the twenty-four needed, and the four that are left.** 24 -> 4 is two rules, and the first is the instrument the
+**What the twenty-four needed, and why the last four went.** 24 -> 4 is two rules, and the first is the instrument the
 paragraph here used to name: the walk crosses the package boundary. A base outside the package is reached through an
 import whose text lives in that package's own file, and the import's **`package` field is a reference to the package
 import that holds it** (`0xFFFFFFFE` = -2 = the second import, `Engine`), not a name index -- reading `class_package`
@@ -506,12 +565,25 @@ sets nothing -- which is exactly why `Weapon.Charge` ships `0x20002` with a bloc
 filter has to read **every** declaration rather than the first per name: `Engine.Weapon` declares `ServerFire` twice
 and a name-major index drops both.
 
-**The four that are left, named.** `Engine.PlayerController.ClientReceiveIntStat` names its entry inside an
-`#ifdefXBox` arm whose list a `#ifdefPC` single-entry line (`ClientSetMoveRestriction;`) closes early in the text, and
-the shipped compiler read this build's arms (`#ifdefXBox` on, `#ifdefPC` off) rather than the whole file -- the same
-fold `docs/CLASS_DEFAULTS.md` needed for `TexModifier.ETexCoordSource`. `StargateGame.BotBase.SetNewTeam` and
-`StargateGame.StargatePlayer`'s `ClientPawnDied` and `UpdateWeaponMenu` name an entry on a chain the walk does not
-reach; each is one row and none is a rule that is missing from the table above.
+**The last four were reading bugs, not missing rules (measured 2026-11-30).** 9,679 -> **9,683 of 9,683**, with no
+residue, and neither rule is about `FunctionFlags` at all:
+
+- **A comment inside an entry list drops the list's first name.** `StargatePlayer`'s block reads
+  `reliable if ( Role==ROLE_Authority )\t// Client Side functions\n\t\tClientPawnDied, ClientNotifyInventoryChanged;`
+  -- a segment read to the next comma began with `// Client Side functions`, failed the name test, and took
+  `ClientPawnDied` with it. `UpdateWeaponMenu` sat behind the same shape. The list is read with both comment forms
+  stripped (block comments first, which may span the comma).
+- **An import's package file is spelled its own way.** `BotBase`'s ancestor is `ScriptedController`, whose import
+  names the package `Gameplay` while the dump's file is `GamePlay.u`: on a case-sensitive filesystem the lookup
+  missed, the chain read as ended, and `SetNewTeam`'s entry (in `Engine.Controller`) was never reached. `_load`
+  matches the directory entry case-insensitively now.
+- **`PlayerController.ClientReceiveIntStat` needed the guard fold *and* the comment rule.** Its entry sits between
+  `#ifdefXBox` and `#endif`, and `#ifdefXBox` is not a name but is also not a comma: the directive is blanked and
+  the dead arms (`#ifdefPC`, `#ifdefPS2`) are blanked with it, using `tools/text-branches.py`'s `guard_map` -- the
+  same fold `docs/CLASS_DEFAULTS.md` needed for `TexModifier.ETexCoordSource`, not a second copy of the rule. So an
+  entry inside an arm this build never compiled sets nothing.
+- `--check` now holds both readings on synthetic text (a comment inside a list that continues past it, and an entry
+  in a `#ifdefPC` arm that must not set a bit), and the copy with either rule reverted prints its own `FAIL`.
 
 **What this changes.** `--flags` is still an input for a caller with a reason of its own, but no declaration needs
 it: `make package-newdecl` writes `DoNothingB`'s record with the rule alone and the round trip still returns the
@@ -624,16 +696,16 @@ instrument (rebuild the hybrid tree with `--defaults-dir`, then `checkpoint-load
 1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route or the
    critical path: the front end here compiles the 11,687 bodies it walks to the shipped bytes, a whole package
    written from that output is the shipped file, the class's `ScriptText` payload is written from the same tree,
-   and the defaults a class carries are accounted for on **2,319 of 2,319** classes, and the *binary* half of a
+   and the defaults a class carries are accounted for on **2,319 of 2,319** classes. The *binary* half of a
    compiler's defaults job is written too: `tools/uscript-defaults.py` compiles a class's `defaultproperties` into
    its property stream and reproduces the shipped stream on **1,981 of 1,981** located blocks (**1,986 of 1,986**
-   than any other writer. Nothing is refused and nothing differs: a delegate's value compiles from its
-   handler's name, and the last difference was an object reference whose Outer is a class, which the text now
-   spells (`StargateVehicles.GoauldKillerDroid`). The **declaration set** is edited both ways: a drop removes a
-   record and relinks the class's member chain, and an add writes one from the front's rules -- drop then add
-   restores the shipped package byte for byte (the section above). A declaration the corpus does not carry is
-   written too, with `--body` for its script and an appended name entry for its name: add then drop returns the
-   shipped file (the next section but one).
+   when the five classes a rebuild writes nothing for are counted), with nothing refused and nothing differing: a
+   delegate's value compiles from its handler's name, and the last difference was an object reference whose Outer is
+   a class, which the text now spells (`StargateVehicles.GoauldKillerDroid`). The **declaration set** is edited both
+   ways: a drop removes a record, relinks the class's member chain and remaps the records that overrode it, and an
+   add writes one from the front's rules -- drop then add restores the shipped package byte for byte (the section
+   above). A declaration the corpus does not carry is written too, with `--body` for its script and an appended name
+   entry for its name: add then drop returns the shipped file (the next section but one).
 2. ~~**A block for the seven contradicted classes.**~~ **Settled -- they carry none.** `Engine.Armor`,
    `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
    `StargateMenus.MultiplayerMapFileList` and `StargateVehicles.VehicleRemoteTurret` were the page's last data gap,
