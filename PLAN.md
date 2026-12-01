@@ -21021,6 +21021,18 @@ reconstruction — reproduce the 2005 behavior, not the port's fix.
       completion events are in the image's name table and neither address is loaded as a literal, and
       `StopDriving` has no native declaration at all (0 of 797 rows), which closes the page's third open bullet.
       Still open: which channel a completion is dispatched for.
+      **The completion pair is measured too** (2026-12-01, `tools/animation-events.py`, `make anim-events`,
+      `inventory/animation_event_sites.csv`): `AnimEnd` is class-table slot 58 (`+0xe8`) and `LIPSincAnimEnd`
+      slot 59 (`+0xec`). The `Actor` table stores a 69-byte thunk (`0x000c4b50`) that reads the `FName` global
+      the startup body cached (`0x007ab274`), resolves it with `FindFunctionChecked` (`0x00062ff0`) and calls
+      `ProcessEvent` through vtable `+0x10` with the channel unchanged, so the channel policy stays script-side
+      and nothing filters a channel; 152 `Actor`-subtree tables carry it, and 13 `Pawn`/vehicle tables override
+      both slots (`0x001951e0`, 214 B; `0x001952c0`, 69 B). `SkeletalMeshInstance`'s `+0xb8` tick
+      (`0x0022dab0`, 1,478 B) fires `AnimEnd` with the index of each completed record over the `+0x10c`/`+0x108`
+      channel array (stride `0xa0`), so every channel completes, not only 0; the vertex-mesh tick
+      (`0x0028a970`) fires `AnimEnd(0)` from three constant-zero sites. `Pawn`'s facial override re-targets the
+      event to the mesh instance at `+0xe4`, and both completions pass through the same `Actor` `+0x10` gate the
+      checkpoint page measured. Still open: the `Pawn` field at `+0x390`, and the port's replacement code.
 
 Files: `docs/EXTERNAL_REDIAL.md`, `PLAN.md`. No game data, no artifact changes.
 

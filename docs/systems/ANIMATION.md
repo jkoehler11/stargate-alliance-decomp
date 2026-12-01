@@ -200,9 +200,9 @@ body of its own — the playback path, both executors and the method between the
 
 **The completion events are named in the image and never loaded as literals.** The image's own wide-name table
 carries `AnimEnd` at `0x004dbcc4` and `LIPSincAnimEnd` at `0x004db840`, but no instruction loads either address:
-all five dword occurrences of the two values fall inside other instructions (none follows a `68` or `B8+r`), so
-a body that dispatches them does so through a name index and not through the literal. That is the boundary
-this page can state and the reason the next bullet stays open.
+all five dword occurrences of the two values fall inside other instructions (none follows a `68` or `B8+r`). The
+dispatch therefore goes through a name the startup body cached, not through the literal -- and the section below
+reads where that name is cached, who reads it, and which channel the dispatch carries.
 
 **`StopDriving` has no native body to restore anything.** The question the port's report raised was whether the
 native `Super.StopDriving` puts back the arrays `AnimateRiding` overwrites; there is no such native. None of the
@@ -210,18 +210,70 @@ native `Super.StopDriving` puts back the arrays `AnimateRiding` overwrites; ther
 any spelling, so the call the script makes is a script function and the arrays are whatever the script leaves
 them — which is the seat-exit reset this page's opening already counts as a script-visible gap.
 
+## The completion pair: two class-table slots and one `ProcessEvent` (2026-12-01)
+
+The bullet this page left open was *which channel a completion is dispatched for*. It is a slot, not a scan:
+`AnimEnd` is class-table slot 58 (`+0xe8`) and `LIPSincAnimEnd` is slot 59 (`+0xec`), and each dispatches with
+the channel its caller already holds.
+
+**The names are globals, not operands.** The startup body `0x001226a0` builds both `FName`s once and stores
+them: `AnimEnd` in `0x007ab274` (literal `0x004dbcc4`, pushed at `0x0012281c`), `LIPSincAnimEnd` in
+`0x007ab4e8` (literal `0x004db840`, pushed at `0x00123178`). That is why every dword occurrence of the two
+literals sits inside another instruction: the dispatchers read the global, never the literal.
+`tools/animation-events.py` (`make anim-events`, `inventory/animation_event_sites.csv`, `--check` in
+`make ci`) censuses both halves from the image -- every instruction that touches either global, and every
+class-table entry that stores a body doing so.
+
+| event | slot | offset | `Actor` table stores | tables on it | `Pawn` family stores | tables |
+|---|---:|---:|---|---:|---|---:|
+| `AnimEnd(int Channel)` | 58 | `+0xe8` | `0x000c4b50` (69 B) | 152 | `0x001951e0` (214 B) | 13 |
+| `LIPSincAnimEnd()` | 59 | `+0xec` | `0x000c4ba0` (32 B) | 152 | `0x001952c0` (69 B) | 13 |
+
+The thirteen are `Pawn`, `Vehicle`, `KVehicle`, `SVehicle`, `Scout`, the four `Stargate*` vehicles, `Teltak`,
+`AlkeshBomber`, `DeathGlider` and `GoauldDrone`. The reader census is four `AnimEnd` sites (the startup store,
+the two 69-byte thunks, `0x001951e0`) and three `LIPSincAnimEnd` ones (the 32-byte thunk and the two reads
+inside `0x001952c0`).
+
+**The thunk is the whole dispatch.** `0x000c4b50` reads the global, resolves it with `FindFunctionChecked`
+(`0x00062ff0`, whose failure text is `Failed to find function %s in %s`) and calls `ProcessEvent` through the
+receiver's own vtable `+0x10`, with the channel copied unchanged into the event's one-int parm block. There is
+no range test and no per-channel filter in it: the channel is the caller's. `0x000c4ba0` is the same three
+steps in 32 bytes with no parm at all -- the facial completion is channel-less. An identical 69-byte copy of
+the `AnimEnd` thunk sits at `0x000c3c80`, in no class table, and is what `Pawn`'s override calls.
+
+**The firing site passes that channel per record.** `SkeletalMeshInstance`'s slot 46 (`+0xb8`) body
+`0x0022dab0` (1,478 B) walks the channel array -- count at `+0x10c`, records at `+0x108`, stride `0xa0` -- and
+for a record whose sequence time is exhausted calls the owning actor's `+0xe8` with **that record's index**
+(`(*(this+0xa0))->[+0xe8](channel)`). So `AnimEnd` fires once per completing channel, on 1, 10, 14 and 15 as
+much as on 0. The vertex-mesh instance's same slot (`VertMeshInstance` `+0xb8`, `0x0028a970`, 991 B) carries
+one channel and fires `AnimEnd(0)` from three sites, all with a constant zero.
+
+**`Pawn`'s two overrides.** `0x001951e0` first clears `+0x5dc` when the mesh instance's channel query
+(`[+0x10c]`) no longer matches the handle it cached, then dispatches through the direct thunk copy on the
+object at `+0x390`, or inlined on itself when that object is null. `0x001952c0` sends the facial completion to
+`+0xe4` -- the mesh-instance pointer `PlayAnim`'s method also reads -- and falls back to itself only when the
+pointer is null: the facial event is the one whose receiver changes, and it changes to the object that owns
+the face.
+
+**Both events share the checkpoint gate.** The thunks call `ProcessEvent` through receiver vtable `+0x10`, and
+`Actor`'s `+0x10` override is the gate `docs/systems/CHECKPOINTS.md` measured (`Level` at `+0xa0`, that level's
+`+0x548` bit 3, the `CollectGarbage` latch). An actor whose level has the bit clear, or that is hit while the
+collector purges, never sees its completion at all -- the same silent drop that page records for
+`PostLoadSavedGame`, reached here from the animation side.
+
 ## What is not measured
 
-- Which channel a completion is dispatched for, and which body dispatches it. The image's own name table
-  carries `AnimEnd` (`0x004dbcc4`) and `LIPSincAnimEnd` (`0x004db840`) and no instruction loads either as a
-  literal (*The natives' bodies*), so the dispatch goes through a name index rather than the address, and the
-  loop that decides the channel is still unread -- and with it whether `AnimEnd` fires on every channel.
+- The object `Pawn`'s `AnimEnd` override forwards to at `+0x390`. The field is the `Pawn`'s and the body reads
+  it as an event receiver; no property census in the repository names that offset.
+- Which of the twelve fixed-displacement `[reg+0xe8]` call sites are actor completions. The offset is shared by
+  every class's slot 58, and only `0x0022dab0` was read to a channel argument.
 - The port's actual replacement code. The Redial report is their description, not this page's measurement.
 
 ## Reproduce
 
-The counts above come from the extracted 2005 text under `work/scripts-all` (not committed). From
-that tree:
+The dispatch pair is `python3 tools/animation-events.py --xbe .../default.xbe -o inventory` (`make anim-events`);
+its `--check` runs in `make ci` without the dump. The counts below come from the extracted 2005 text under
+`work/scripts-all` (not committed). From that tree:
 
 ```sh
 grep -c 'PlayAnim(' StargateGame/StargatePawn.uc          # 82
