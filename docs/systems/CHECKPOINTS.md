@@ -2667,13 +2667,14 @@ and rebuilds the CSV where the image is present, so a pattern that stops being u
 future silent arm.
 
 <!-- generated:checkpoint-armsets -->
-**22 arm(s) in 4 committed set(s); every pattern occurs once in the image, at the site its row names.**
+**35 arm(s) in 5 committed set(s); every pattern occurs once in the image, at the site its row names.**
 
 | set | arms | all at their site | all one copy |
 |---|---:|---|---|
 | `load-acceptance` | 7 | yes | yes |
 | `load-far-side` | 4 | yes | yes |
 | `load-interior` | 4 | yes | yes |
+| `load-preload-deep` | 13 | yes | yes |
 | `load-preload` | 7 | yes | yes |
 
 | set | label | site | bytes | copies | at site |
@@ -2693,6 +2694,19 @@ future silent arm.
 | `load-interior` | `resolver` | `0x72b70` | `558bec6aff68366d3f0064a100000000` | 1 | yes |
 | `load-interior` | `allocator` | `0x6c8a0` | `83ec0c568b74242885f657751768c1150000` | 1 | yes |
 | `load-interior` | `postcall` | `0x736dd` | `e81e3c00008bf083c40485f67513` | 1 | yes |
+| `load-preload-deep` | `list-copy` | `0x6650e` | `8b3594216c008d3cbaf3a56a` | 1 | yes |
+| `load-preload-deep` | `list-drain` | `0x66520` | `891d98216c00891d9c216c00` | 1 | yes |
+| `load-preload-deep` | `list-sort` | `0x66539` | `e8e2e400008b1508f55b0068` | 1 | yes |
+| `load-preload-deep` | `loading-log` | `0x66544` | `68d4dd4d00680803000052e8` | 1 | yes |
+| `load-preload-deep` | `need-load-test` | `0x6656d` | `f6c402744f395e1075176893` | 1 | yes |
+| `load-preload-deep` | `linker-assert` | `0x66581` | `68c0dd4d00e8a524ffff83c4` | 1 | yes |
+| `load-preload-deep` | `postload-gate` | `0x665a4` | `3998f400000074128b06538b` | 1 | yes |
+| `load-preload-deep` | `postload-first` | `0x665b1` | `ff503c8b166a01538bceff52` | 1 | yes |
+| `load-preload-deep` | `postload-second` | `0x665bb` | `ff526c8b4de447eb9ca19821` | 1 | yes |
+| `load-preload-deep` | `open` | `0x134eb1` | `68108f500050e81426f2ff` | 1 | yes |
+| `load-preload-deep` | `preload-call` | `0x6659e` | `ff52108b46103998f4000000` | 1 | yes |
+| `load-preload-deep` | `preload-post` | `0x665a1` | `8b46103998f40000007412` | 1 | yes |
+| `load-preload-deep` | `post-pass` | `0x665e1` | `e85ac9ffff8b4de4a198216c00` | 1 | yes |
 | `load-preload` | `open` | `0x134eb1` | `68108f500050e81426f2ff` | 1 | yes |
 | `load-preload` | `endload-zero` | `0x664bf` | `33c9895dfc895de0894de4895de8` | 1 | yes |
 | `load-preload` | `loop` | `0x66560` | `3bf97d608b45e08b34b8` | 1 | yes |
@@ -2732,12 +2746,53 @@ sit once in the image at their sites and once in guest RAM; the stub reported se
   the preload is called for an object whose data is not in the file it is asking for, and the guest waits in the
   kernel for an answer that does not come.
 
-**Not settled by this boot, and named as the next instrument.** Every label is spent at its first hit, so this
-boot cannot say *which* of the three calls the checkpoint's pass is inside: the two completed calls happened
-before it. `drive.py` already takes one `--brk-wait` per `brk=` step, so a second armed window is a second
-`--step=brk=` in the step list -- the route is to arm the same seven labels *after* the ordinary load has
-finished (`checkpoint-load.sh` builds one `brk` step today), and the stop's stack then names the object whose
-preload never returns.
+**Narrowed by the boot after it, and the preload hypothesis is withdrawn.** That window is built below and
+`accI`'s ordered trace replaces the bracket with a reading: the checkpoint's pass reaches the per-object
+post-load calls at +35.2 s and +35.4 s, which can only follow a preload that **returned**, and then stops
+(*The trace through the loader*). So "a disc read that never completes" is not the shape; the block is after
+the post-load calls.
+
+## The trace through the loader: the checkpoint's pass gets past the preload and stops after the post-load calls (2026-11-30)
+
+Two boots. `accH` built the kept window and measured a property of it; `accI` added the one knob that turns a kept
+window into an ordered trace, and the trace reads the checkpoint's pass.
+
+- **A kept arm without a per-copy limit re-traps on its own address.** `SG1_BRK_KEEP=1` alone (`accH`, the seven arms
+  of `load-preload.tsv`) recorded **forty stops on `0x664bf`** between **+26.2 s and +29.5 s** and nothing else: a Z0
+  breakpoint is still planted on the instruction a stop reported, and `drive.py` resumes from that eip, so the CPU
+  traps again before it can retire. A kept window needs a per-copy limit, not a step-over.
+- **`SG1_BRK_KEEP_STOPS=1` makes it a trace.** With `--brk-keep-stops` the copy retires on its first hit, the wait
+  ends when every arm has fired, and the log is the **order** the sites were reached.
+- **The thirteen arms and what each reads.** `tools/xemu/arms/load-preload-deep.tsv` arms the pass's copy
+  (`0x6650e`), the drain that empties the global list (`0x66520`), the sort (`0x66539`), the `Loading objects...` log
+  (`0x66544`), the per-object flag test (`0x6656d`), the linker assert (`0x66581`), the preload virtual (`0x6659e`),
+  its return (`0x665a1`), the gate that decides the two calls after it (`0x665a4`), the object's own slots
+  (`0x665b1`, `0x665bb`), the second loop (`0x665e1`) and `open` (`0x134eb1`) as the reach control -- thirteen arms,
+  one copy each in guest RAM (*The arm sets are checked against the image*).
+- **The ordinary pass, in order, one object, 1.1 s.** `accI` armed all thirteen, typed the same schedule, and the
+  submit at +26.0 s starts: copy **+26.2**, drain **+26.4**, sort **+26.5**, `Loading objects...` **+26.6**, flag
+  test **+26.7**, preload call **+26.9**, its return **+27.0**, the gate **+27.1**, the second loop **+27.3**. One
+  flag test and one preload: the ordinary pass's copied list held **one** object.
+- **The checkpoint's pass gets past the preload and stops after the post-load calls.** `open` fires at **+35.0 s**
+  (the loader's own `Loading save game`), then the object's own slots at **+35.2 s** (`+0x3c`, called with `0`) and
+  **+35.4 s** (`+0x6c`, called with `(0,1)`), and then **nothing for the remaining 114 s** of the window, with
+  `post-endload` `0x73712` silent as in `accG`. The gate at `0x665a4` sits **after** the preload call, so reaching
+  those two stops means a preload **returned** for that object.
+- **That withdraws the page's earlier reading.** The block is not the copy/sort and not the preload virtual: the
+  checkpoint's `EndLoad` walks its list, gets the preload back, and stops **after** both per-object post-load calls.
+  What is left is the second loop's `FUN_00062f40` for a later object (`0x665e1`, whose own first hit the ordinary
+  pass spent at +27.3) or the tail's package-slot sweep (`0x6c2188`/`0x6c218c`, the `+0x10` store it zeroes).
+- **The linker assert is a refusal site, and its silence is a reading.** `0x66581` sits inside the assert's
+  *failure* block (asserting `Obj->GetLinker()`, `UnObj.cpp` line 0x1093), so it can only fire when an object has no
+  linker; it stayed silent through both passes, which says every object the walk touched had one.
+- **The control is still inconclusive, and the CPU reading is not.** The `stat fps` control's own shots stop
+  repainting in this boot too (`r0b-30` 215 px, `r0c-70` 35 px) while the CPU runs 6/6 **outside** the kernel, so the
+  post-load freeze is not attributable from these shots alone; the samples after the load are 6/6 **in the kernel**
+  (`0x80024a97`/`0x80024a98`) in `accG`, `accH` and `accI` alike, which is the load's own signature.
+
+**Next instrument.** The same trace with `--brk-keep-stops=2` on a focused set -- the second loop (`0x665e1`), both
+post-load slots and the tail's package-loop head with the `+0x10` store it zeroes -- so the checkpoint's second
+pass is separated from the ordinary pass's first and the last stop before the hang names the call.
 
 ## Not measured
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
@@ -2746,9 +2801,12 @@ preload never returns.
   pass itself is measured to run and finish (0.5 s, `accG`), and `post-endload` `0x73712` staying silent while both of
   `EndLoad`'s exits land on `0x6664f` places the block inside the pass rather than in the resolver, the loader or the
   wrapper (*The pass completes on an ordinary load; the checkpoint's never leaves it*). What is left is which call --
-  the copy/sort, the preload virtual `0x6659e` or the second pass `0x665e1` -- and then the acceptance question the
-  page was built for, a HUD frame after a load. Settling it needs a second armed window, because every label is spent
-  at its first hit and the pass ran twice before the checkpoint's. The file search behind the refusals is read
+  the copy/sort, the preload virtual `0x6659e` or the second pass `0x665e1`. `accI`'s ordered first-hit trace
+  settles two of the three and narrows the last: the checkpoint's pass reaches both per-object post-load calls
+  (`0x665b1`, `0x665bb`) at +35.2 s and +35.4 s, which can only follow a preload that returned, and then stops
+  -- so what is left is the second loop's `FUN_00062f40` for a later object or the tail's package-slot sweep
+  (*The trace through the loader*). After that, the acceptance question the page was built for, a HUD frame
+  after a load. The file search behind the refusals is read
   (*What the object load asks the file table for*): it enumerates `System\<name>*` and no checkpoint name can answer
   there, and the refusal arms cannot be reached by typing a missing name at all -- the console route declines it
   before the loader.
