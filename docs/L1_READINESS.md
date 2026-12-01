@@ -970,14 +970,15 @@ re-laid, and the other 333 `Function` payloads byte-identical. The per-body boot
 change one at a time; this one changes a length inside a whole regenerated package, which is the shape a compile
 loop produces.
 
-**The class-text pair moves with the text (UNKNOWNS U46).** `--refresh-pairs` re-derives each `Function`'s
-`w1`/`w2` — a declaration's position inside the class's `ScriptText` — and the rule agrees with the shipped pair on
-**11,668 of 11,687** rows, the same 19 U46 records, measured here by a second tool. The 19 are left as shipped
-because their text does not change; when it does, the pair follows it: prepending seven characters and one newline
-to `PlayerController`'s text moved **486 of 487** pairs by exactly seven characters and one line, and the one
-exception is `DualServerMove`, whose shipped pair already sits 52 characters past its declaration (U46's residue).
-So the pair is a position, not a stored distance, and an edited class's text length change is a recomputation and
-not a search.
+**The class-text pair moves with the text, on every row (UNKNOWNS U46).** `--refresh-pairs` re-derives each
+`Function`'s `w1`/`w2` — the position of the body's first **compiled** statement inside the class's `ScriptText` —
+and the rule now agrees with the shipped pair on **11,687 of 11,687** anchored rows; the 19 rows this page used to
+carry as a residue were the anchor's definition, not a difference between the text and the compiled source (the
+section below names the three shapes). When the text changes the pair follows it, and the rows that must *not*
+move are the control: prepending `abcdef\n` to `PlayerController`'s text moves **335 of its 360** class-level
+`Function` pairs by exactly one line and seven characters, leaves **25** alone because they sit before the
+insertion, and moves **none** by anything else. So the pair is a position, not a stored distance, and an edited
+class's text length change is a recomputation and not a search.
 
 **What it does not prove.** These are the shipped bytes, so nothing here is a behavioural change — the disc that
 would read an edited package is the other stream's instrument, and **the next experiment is a boot of a disc whose
@@ -1186,10 +1187,35 @@ Twelve characters on the statement's own line leave it alone, so it is not a cha
 *before the class* moves it, so it is not a line within the body; a line inserted inside the body moves it by one.
 The value is the declaration's line in the class text, counted from the top of that text, and `other bytes` is 0 on
 every row -- nothing but the operand moved, so the four rows are one variable each.
-
 **What this settles.** A compile loop that inserts or removes a line above a body which asserts changes that body's
 bytes, and the change is exactly one uint16 -- not a mystery difference and not an emitter defect. **What it does
 not settle:** the other 17 rows of this family are read as the same rule by construction (the emitter writes the
 line for all of them and reproduces 11,687 of 11,687 shipped bodies); the probe measures the unit on one carrier,
 not per row.
 
+## The pair names the body's first compiled statement, and nothing in the corpus disagrees (measured 2026-12-01)
+
+The residue this page carried through three revisions — 269 rows, then 19 in 17 classes, up to 574 characters and
+33 lines — was read as a text difference: a class whose `ScriptText` is not the source the compiler read. It is
+not. What the shipped pair names is the position of the body's **first compiled statement**, and three things
+that look like a statement are not one:
+
+| shape | the row that named it | what the anchor used to land on |
+|---|---|---|
+| an `#ifdefPS2`/`#ifdefPC` arm at the body's head | `STAFFWEAPON.PlaySelect`, **295** characters / 10 lines | the arm's own first statement, which this build did not compile |
+| a `local` declaration split over two lines | `PlayerController.DualServerMove`, **52** / 2 | the declaration's continuation line (`bJump;`) |
+| a `const` declaration inside a body | `ObjectivesPanel.MyOnDrawItem`, **32** / 2 | the `const`, which declares and does not execute |
+
+`tools/header-run.py`'s `anchor()` blanks every arm the build did not compile (`#ifdefXBox` and the `#ifndef`
+forms are code; `#ifdefPS2`, `#ifdefPC` and `#ifndefXBox` are text) and skips a `local` or `const` to its `;`
+instead of to the end of its line. With that, `d_char` and `d_line` are **0 on 11,687 of 11,687** anchored rows;
+`inventory/header_run_residue.csv` holds **no change point**, and the profile's **1,201** classes are all `clean`,
+with **4,238,626** characters of class text sitting between two exact samples (the whole population, where 4,056,310
+was confirmed and 78,431 + 103,383 sat at an offset or across a step). The writer reaches the same answer from the
+payload side: `tools/uscript-package.py --refresh-pairs` derives **11,687 of 11,687** pairs and writes **18 of 18**
+packages byte-identical, so the compile loop's pairs are the compiler's positions rather than a search.
+
+`--check` drives three synthetic bodies — one per shape — and the old anchor fails all three, so the rule is gated
+without a dump. What this does **not** settle is U46's own question, *which side moved*, and it no longer needs to:
+on the shipped text there is no difference left to attribute. A pair the text cannot justify is now a writer bug on
+this rule, not an unknown.

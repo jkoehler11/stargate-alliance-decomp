@@ -74,9 +74,9 @@ Engine.u,GameProfile,21,2234,10336,0,0,0,0,0,0,0,0,0,0,0,0,,8102,8102,0,0,clean
 Engine.u,GameReplicationInfo,12,4126,8709,0,0,0,0,0,0,0,0,0,0,0,0,,4583,4583,0,0,clean
 Engine.u,GameRules,14,434,3662,0,0,0,0,0,0,0,0,0,0,0,0,,3228,3228,0,0,clean
 Engine.u,GameStats,22,940,9213,0,0,0,0,0,0,0,0,0,0,0,0,,8273,8273,0,0,clean
-Engine.u,HUD,61,3987,27623,0,0,0,0,-32,0,-3,0,2,1,1,-32,DrawRoute,23636,21348,0,2288,interior
+Engine.u,HUD,61,3987,27623,0,0,0,0,0,0,0,0,0,0,0,0,,23636,23636,0,0,clean
 Engine.u,HudOverlay,2,349,390,0,0,0,0,0,0,0,0,0,0,0,0,,41,41,0,0,clean
-Engine.u,IMusicActor,17,1842,15456,0,0,0,0,0,87,0,4,2,1,1,87,ResolveName,13614,11714,0,1900,interior
+Engine.u,IMusicActor,17,1842,15456,0,0,0,0,0,0,0,0,0,0,0,0,,13614,13614,0,0,clean
 Engine.u,IMusicController,11,368,4872,0,0,0,0,0,0,0,0,0,0,0,0,,4504,4504,0,0,clean
 Engine.u,Info,5,784,1314,0,0,0,0,0,0,0,0,0,0,0,0,,530,530,0,0,clean
 Engine.u,Interaction,12,3389,5857,0,0,0,0,0,0,0,0,0,0,0,0,,2468,2468,0,0,clean
@@ -99,7 +99,7 @@ Engine.u,Ladder,1,687,687,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
 Engine.u,LadderInfo,6,890,7124,0,0,0,0,0,0,0,0,0,0,0,0,,6234,6234,0,0,clean
 Engine.u,LadderVolume,5,1052,3249,0,0,0,0,0,0,0,0,0,0,0,0,,2197,2197,0,0,clean
 Engine.u,LevelGravityChange,1,732,732,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
-Engine.u,LevelInfo,19,13273,20322,0,0,0,0,0,34,0,3,2,1,1,34,GetActionButtonText,7049,6522,0,527,interior
+Engine.u,LevelInfo,19,13273,20322,0,0,0,0,0,0,0,0,0,0,0,0,,7049,7049,0,0,clean
 Engine.u,LiftCenter,4,636,2190,0,0,0,0,0,0,0,0,0,0,0,0,,1554,1554,0,0,clean
 Engine.u,LiftExit,3,595,1721,0,0,0,0,0,0,0,0,0,0,0,0,,1126,1126,0,0,clean
 Engine.u,LineOfSightTrigger,3,1047,1386,0,0,0,0,0,0,0,0,0,0,0,0,,339,339,0,0,clean
@@ -135,11 +135,11 @@ Engine.u,Pickup,44,3004,11642,0,0,0,0,0,0,0,0,0,0,0,0,,8638,8638,0,0,clean
 Engine.u,PixelShaderMaterial,1,5498,5498,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
 Engine.u,PlayInfo,4,3182,5677,0,0,0,0,0,0,0,0,0,0,0,0,,2495,2495,0,0,clean
 Engine.u,PlayerChatManager,19,702,2434,0,0,0,0,0,0,0,0,0,0,0,0,,1732,1732,0,0,clean
-Engine.u,PlayerController,487,20626,243389,0,0,0,0,0,52,0,2,2,1,1,52,DualServerMove,222763,220540,0,2223,interior
+Engine.u,PlayerController,487,20626,243389,0,0,0,0,0,0,0,0,0,0,0,0,,222763,222763,0,0,clean
 Engine.u,PlayerInput,14,3011,9063,0,0,0,0,0,0,0,0,0,0,0,0,,6052,6052,0,0,clean
 Engine.u,PlayerProfile,44,5585,25978,0,0,0,0,0,0,0,0,0,0,0,0,,20393,20393,0,0,clean
 Engine.u,PlayerReplicationInfo,36,4925,17967,0,0,0,0,0,0,0,0,0,0,0,0,,13042,13042,0,0,clean
-Engine.u,PlayerStatCache,9,699,5836,0,0,153,4,0,153,0,4,1,1,0,153,CalculateRating,5137,4345,0,792,tail
+Engine.u,PlayerStatCache,9,699,5989,0,0,0,0,0,0,0,0,0,0,0,0,,5290,5290,0,0,clean
 Engine.u,PlayerStats,11,4132,8162,0,0,0,0,0,0,0,0,0,0,0,0,,4030,4030,0,0,clean
 Engine.u,PlaylistParserBase,8,729,2748,0,0,0,0,0,0,0,0,0,0,0,0,,2019,2019,0,0,clean
 Engine.u,PotentialClimbWatcher,1,172,172,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
@@ -374,7 +374,7 @@ GamePlay.u,MOVE_ORDER_Fallback,3,145,719,0,0,0,0,0,0,0,0,0,0,0,0,,574,574,0,0,cl
 GamePlay.u,MOVE_ORDER_Flee,5,137,558,0,0,0,0,0,0,0,0,0,0,0,0,,421,421,0,0,clean
 GamePlay.u,MOVE_ORDER_HoldPosition,3,141,385,0,0,0,0,0,0,0,0,0,0,0,0,,244,244,0,0,clean
 GamePlay.u,MOVE_ORDER_MaintainCover,2,149,235,0,0,0,0,0,0,0,0,0,0,0,0,,86,86,0,0,clean
-GamePlay.u,MessageTextureClient,4,485,1601,0,0,0,0,0,11,0,2,2,1,1,11,RenderTexture,1116,187,0,929,interior
+GamePlay.u,MessageTextureClient,4,485,1601,0,0,0,0,0,0,0,0,0,0,0,0,,1116,1116,0,0,clean
 GamePlay.u,MoveOrder,10,378,1638,0,0,0,0,0,0,0,0,0,0,0,0,,1260,1260,0,0,clean
 GamePlay.u,MusicEvent,2,523,730,0,0,0,0,0,0,0,0,0,0,0,0,,207,207,0,0,clean
 GamePlay.u,PawnTouchTrigger,2,802,908,0,0,0,0,0,0,0,0,0,0,0,0,,106,106,0,0,clean
@@ -508,8 +508,8 @@ StargateContent.u,FragGrenadeProjectile,1,248,248,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0
 StargateContent.u,GOAULDRIBBONDEVICE,7,740,2238,0,0,0,0,0,0,0,0,0,0,0,0,,1498,1498,0,0,clean
 StargateContent.u,GRENADE,62,1286,13871,0,0,0,0,0,0,0,0,0,0,0,0,,12585,12585,0,0,clean
 StargateContent.u,Gate,23,594,5790,0,0,0,0,0,0,0,0,0,0,0,0,,5196,5196,0,0,clean
-StargateContent.u,GateChevrons,5,434,1528,0,0,0,0,0,47,0,2,2,1,1,47,Timer,1094,378,0,716,interior
-StargateContent.u,GateEventHorizon,3,247,485,0,0,38,3,0,38,0,3,1,1,0,38,SetOpen,238,75,0,163,tail
+StargateContent.u,GateChevrons,5,434,1528,0,0,0,0,0,0,0,0,0,0,0,0,,1094,1094,0,0,clean
+StargateContent.u,GateEventHorizon,3,247,523,0,0,0,0,0,0,0,0,0,0,0,0,,276,276,0,0,clean
 StargateContent.u,GateIris,10,109,802,0,0,0,0,0,0,0,0,0,0,0,0,,693,693,0,0,clean
 StargateContent.u,GateKawoosh,1,107,107,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
 StargateContent.u,GateSymbolRing,6,176,783,0,0,0,0,0,0,0,0,0,0,0,0,,607,607,0,0,clean
@@ -535,7 +535,7 @@ StargateContent.u,HANDOFLIGHT,19,1635,8836,0,0,0,0,0,0,0,0,0,0,0,0,,7201,7201,0,
 StargateContent.u,HaakenBot,21,593,6852,0,0,0,0,0,0,0,0,0,0,0,0,,6259,6259,0,0,clean
 StargateContent.u,HaakenGrunt,9,881,5430,0,0,0,0,0,0,0,0,0,0,0,0,,4549,4549,0,0,clean
 StargateContent.u,HaakenLeaderBot,28,960,10560,0,0,0,0,0,0,0,0,0,0,0,0,,9600,9600,0,0,clean
-StargateContent.u,HaakenMK1Weapon,21,1026,6078,275,10,0,0,0,275,0,10,1,0,1,-275,GetFireStart,5052,4677,0,375,interior
+StargateContent.u,HaakenMK1Weapon,21,1301,6078,0,0,0,0,0,0,0,0,0,0,0,0,,4777,4777,0,0,clean
 StargateContent.u,HaakenMK2Weapon,15,465,3028,0,0,0,0,0,0,0,0,0,0,0,0,,2563,2563,0,0,clean
 StargateContent.u,HaakenPod,24,1468,7025,0,0,0,0,0,0,0,0,0,0,0,0,,5557,5557,0,0,clean
 StargateContent.u,HaakenPodDoor,1,185,185,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
@@ -640,14 +640,14 @@ StargateContent.u,SGC_SecurityDoor,4,1135,1598,0,0,0,0,0,0,0,0,0,0,0,0,,463,463,
 StargateContent.u,SGC_SecurityReader,5,602,2452,0,0,0,0,0,0,0,0,0,0,0,0,,1850,1850,0,0,clean
 StargateContent.u,SHOTGUN,11,731,5096,0,0,0,0,0,0,0,0,0,0,0,0,,4365,4365,0,0,clean
 StargateContent.u,SNIPERRIFLE,20,1159,10026,0,0,0,0,0,0,0,0,0,0,0,0,,8867,8867,0,0,clean
-StargateContent.u,STAFFWEAPON,39,1583,12404,0,0,0,0,0,295,0,10,2,1,1,295,PlaySelect,10821,9936,0,885,interior
+StargateContent.u,STAFFWEAPON,39,1583,12404,0,0,0,0,0,0,0,0,0,0,0,0,,10821,10821,0,0,clean
 StargateContent.u,STINGER,25,1695,10625,0,0,0,0,0,0,0,0,0,0,0,0,,8930,8930,0,0,clean
 StargateContent.u,Scarab,26,504,7943,0,0,0,0,0,0,0,0,0,0,0,0,,7439,7439,0,0,clean
 StargateContent.u,SearchLight,9,873,6842,0,0,0,0,0,0,0,0,0,0,0,0,,5969,5969,0,0,clean
 StargateContent.u,ShieldPickup,2,99,235,0,0,0,0,0,0,0,0,0,0,0,0,,136,136,0,0,clean
 StargateContent.u,ShockGrenade,1,116,116,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
 StargateContent.u,ShockGrenadePickup,1,427,427,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
-StargateContent.u,ShockGrenadeProjectile,3,411,1595,139,4,0,0,0,139,0,4,1,0,1,-139,HurtRadius,1184,507,0,677,interior
+StargateContent.u,ShockGrenadeProjectile,3,550,1595,0,0,0,0,0,0,0,0,0,0,0,0,,1045,1045,0,0,clean
 StargateContent.u,ShotgunAmmo,4,380,885,0,0,0,0,0,0,0,0,0,0,0,0,,505,505,0,0,clean
 StargateContent.u,SniperRifleAmmo,3,309,502,0,0,0,0,0,0,0,0,0,0,0,0,,193,193,0,0,clean
 StargateContent.u,StaffCannon,10,778,3078,0,0,0,0,0,0,0,0,0,0,0,0,,2300,2300,0,0,clean
@@ -667,7 +667,7 @@ StargateContent.u,SuperSoldier,24,980,11007,0,0,0,0,0,0,0,0,0,0,0,0,,10027,10027
 StargateContent.u,SuperSoldierBot,29,1039,11347,0,0,0,0,0,0,0,0,0,0,0,0,,10308,10308,0,0,clean
 StargateContent.u,SuperSoldierGun,5,523,1538,0,0,0,0,0,0,0,0,0,0,0,0,,1015,1015,0,0,clean
 StargateContent.u,SuperSoldierProjectile,1,409,409,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
-StargateContent.u,TERWEAPON,10,1528,19328,51,3,0,0,0,51,0,3,1,0,1,-51,PostNetBeginPlay,17800,16116,0,1684,interior
+StargateContent.u,TERWEAPON,10,1579,19328,0,0,0,0,0,0,0,0,0,0,0,0,,17749,17749,0,0,clean
 StargateContent.u,TERWeaponAmmo,1,318,318,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
 StargateContent.u,TERWeaponProjectile,2,517,1126,0,0,0,0,0,0,0,0,0,0,0,0,,609,609,0,0,clean
 StargateContent.u,Tealc,5,371,1151,0,0,0,0,0,0,0,0,0,0,0,0,,780,780,0,0,clean
@@ -816,7 +816,7 @@ StargateGame.u,SGPlayerInput,1,651,651,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
 StargateGame.u,SGSceneManager,2,913,1406,0,0,0,0,0,0,0,0,0,0,0,0,,493,493,0,0,clean
 StargateGame.u,SGScreenBlur,1,1163,1163,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
 StargateGame.u,SGScreenDOF,1,2340,2340,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
-StargateGame.u,SGServerLoading,4,535,1709,0,0,0,0,0,39,0,3,2,1,1,39,SetImage,1174,393,0,781,interior
+StargateGame.u,SGServerLoading,4,535,1709,0,0,0,0,0,0,0,0,0,0,0,0,,1174,1174,0,0,clean
 StargateGame.u,SGTriggeredCondition,1,877,877,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
 StargateGame.u,SGVoicePackExtended,12,1050,13721,0,0,0,0,0,0,0,0,0,0,0,0,,12671,12671,0,0,clean
 StargateGame.u,SayMessagePlus,3,424,1083,0,0,0,0,0,0,0,0,0,0,0,0,,659,659,0,0,clean
@@ -827,7 +827,7 @@ StargateGame.u,Sequence_GotoActor,1,102,102,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,cle
 StargateGame.u,ShadowManager,2,1088,2992,0,0,0,0,0,0,0,0,0,0,0,0,,1904,1904,0,0,clean
 StargateGame.u,ShieldBelt,33,1924,10526,0,0,0,0,0,0,0,0,0,0,0,0,,8602,8602,0,0,clean
 StargateGame.u,ShieldBeltAttach,5,317,1131,0,0,0,0,0,0,0,0,0,0,0,0,,814,814,0,0,clean
-StargateGame.u,ShieldEffect,3,566,1257,172,8,0,0,0,172,0,8,1,0,1,-172,SetColour,691,229,0,462,interior
+StargateGame.u,ShieldEffect,3,738,1257,0,0,0,0,0,0,0,0,0,0,0,0,,519,519,0,0,clean
 StargateGame.u,SkinSwapUseTrigger,6,334,1197,0,0,0,0,0,0,0,0,0,0,0,0,,863,863,0,0,clean
 StargateGame.u,SnipingVolume,2,161,335,0,0,0,0,0,0,0,0,0,0,0,0,,174,174,0,0,clean
 StargateGame.u,SquadAIBasic,106,4243,55877,0,0,0,0,0,0,0,0,0,0,0,0,,51634,51634,0,0,clean
@@ -839,7 +839,7 @@ StargateGame.u,StargateAmmo,14,1477,8060,0,0,0,0,0,0,0,0,0,0,0,0,,6583,6583,0,0,
 StargateGame.u,StargateArmor,7,722,2818,0,0,0,0,0,0,0,0,0,0,0,0,,2096,2096,0,0,clean
 StargateGame.u,StargateDeathMatch,7,1132,4022,0,0,0,0,0,0,0,0,0,0,0,0,,2890,2890,0,0,clean
 StargateGame.u,StargateDeathMessage,2,524,1418,0,0,0,0,0,0,0,0,0,0,0,0,,894,894,0,0,clean
-StargateGame.u,StargateHUD,56,4776,44639,0,0,574,33,0,574,0,33,1,1,0,574,PlayMovieDirectFS,39863,39427,0,436,tail
+StargateGame.u,StargateHUD,56,4776,45213,0,0,0,0,0,0,0,0,0,0,0,0,,40437,40437,0,0,clean
 StargateGame.u,StargateMutator,1,421,421,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
 StargateGame.u,StargatePassengerTrigger,1,108,108,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
 StargateGame.u,StargatePawn,227,18282,146694,0,0,0,0,0,0,0,0,0,0,0,0,,128412,128412,0,0,clean
@@ -853,7 +853,7 @@ StargateGame.u,StargateTextTrigger,3,417,732,0,0,0,0,0,0,0,0,0,0,0,0,,315,315,0,
 StargateGame.u,StargateVehicle,33,2271,21717,0,0,0,0,0,0,0,0,0,0,0,0,,19446,19446,0,0,clean
 StargateGame.u,StargateVehiclePassenger,14,448,10777,0,0,0,0,0,0,0,0,0,0,0,0,,10329,10329,0,0,clean
 StargateGame.u,StargateVoicePack,34,2499,20480,0,0,0,0,0,0,0,0,0,0,0,0,,17981,17981,0,0,clean
-StargateGame.u,StargateWeapon,160,6146,67315,0,0,0,0,0,346,0,12,4,2,2,340,PlayWeaponAnim,61169,57362,0,3807,interior
+StargateGame.u,StargateWeapon,160,6146,67315,0,0,0,0,0,0,0,0,0,0,0,0,,61169,61169,0,0,clean
 StargateGame.u,StargateWeaponAttachment,11,1408,5763,0,0,0,0,0,0,0,0,0,0,0,0,,4355,4355,0,0,clean
 StargateGame.u,StargateWeaponEmplacement,32,1119,14772,0,0,0,0,0,0,0,0,0,0,0,0,,13653,13653,0,0,clean
 StargateGame.u,StartupMessage,2,348,1625,0,0,0,0,0,0,0,0,0,0,0,0,,1277,1277,0,0,clean
@@ -936,7 +936,7 @@ StargateMenus.u,MultiplayerSelectProfile,1,148,148,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,
 StargateMenus.u,MultiplayerServerPanel,1,164,164,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
 StargateMenus.u,NoMatchFoundPage,1,239,239,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
 StargateMenus.u,NotYetImplementedPage,1,217,217,0,0,0,0,0,0,0,0,0,0,0,0,,0,0,0,0,clean
-StargateMenus.u,ObjectivesPanel,14,1850,14427,0,0,0,0,0,32,0,2,2,1,1,32,MyOnDrawItem,12577,11653,0,924,interior
+StargateMenus.u,ObjectivesPanel,14,1850,14427,0,0,0,0,0,0,0,0,0,0,0,0,,12577,12577,0,0,clean
 StargateMenus.u,OptionsEditAppearance,3,258,896,0,0,0,0,0,0,0,0,0,0,0,0,,638,638,0,0,clean
 StargateMenus.u,OptionsEditAudio,2,286,637,0,0,0,0,0,0,0,0,0,0,0,0,,351,351,0,0,clean
 StargateMenus.u,OptionsEditBase,3,123,503,0,0,0,0,0,0,0,0,0,0,0,0,,380,380,0,0,clean

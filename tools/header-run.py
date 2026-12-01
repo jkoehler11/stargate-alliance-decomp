@@ -47,14 +47,22 @@ The head of this file's old residue -- deltas of 96,153 characters in `Engine.Pl
 `StargateGame.BotSG`, which read as a shorter revision of the class -- was those 88 rows, and it disappears under
 the pick.
 
-**What is left is 269 rows in 72 classes**, up to **585** characters and 34 lines (`d_char`/`d_line`): a real text
-difference, at indentation scale on 70 of them (`|d_char| <= 4`). `--profile` turns the per-row deltas into a
-per-class profile (`inventory/header_run_profile.csv`, dump-free): the samples in text order, the change points
-between them, and how many characters of the class's text sit between two samples that agree (`exact_chars`), two
-that disagree by a constant (`const_chars`) or across a change point (`step_chars`). Over all 1,201 classes with
-two or more samples that is **4,056,310** characters confirmed to the character, 78,431 at a constant offset and
-103,383 inside a span where the delta moves: the text is not a prefix of the compiled source, it is the same text
-with the differences interleaved, and `trend` names the 72 classes where the delta does not come back.
+**Nothing is left: the pair is exact on 11,687 of 11,687 anchored rows (2026-12-01).** What stood as a
+text difference -- 269 rows in 72 classes, then 19 rows in 17 -- was the *definition of a body's first statement*.
+The compiler names the first statement it **compiled**, and three things that look like a statement are not one:
+an `#ifdef` arm this build did not compile (the build compiled the XBox arms, so `#ifdefPS2` / `#ifdefPC` bodies
+are text), a `local` declaration that spans more than one line (the anchor used to land on a continuation), and a
+`const` declaration inside a body. Skipping those three gives `d_char`/`d_line` 0 on every anchored row, so on
+the shipped text nothing moved between the source and the compiled position anywhere in the corpus.
+
+The shapes, measured one at a time: `#ifdefPS2`/`#ifdefPC` arms at a body's head (`STAFFWEAPON.PlaySelect`,
+295 characters / 10 lines), a two-line `local` list (`PlayerController.DualServerMove`, 52 / 2), and a `const`
+(`ObjectivesPanel.MyOnDrawItem`, 32 / 2). `--profile` still renders the per-class change points
+(`inventory/header_run_profile.csv`, dump-free), which is how each of these was localized before the rule covered
+it: the samples in text order with the characters between two that agree (`exact_chars`), two that disagree by a
+constant (`const_chars`) or across a change point (`step_chars`). With the rule in place there is no change point
+left to profile -- every class is `clean` and `const_chars`/`step_chars` are 0 -- so the artifact keeps the walk
+as the control that would show one if a new shape appeared.
 
 The declaration each row is measured against comes from the tree's own pattern first (`strict`), then from three
 looser shapes the tree's pattern cannot spell: a `delegate` declaration, a `function` whose modifiers sit between
@@ -235,48 +243,104 @@ STATUS = {"ok": "scripted", "scriptless": "scriptless", "unaligned": "operator",
 # statement: a blank line, a comment, and a `local` declaration. Measured on the rows whose line word already agrees
 # (11,564): `w2` lands on a statement line on 11,260, on the closing brace of an empty body on 303, and on the `;` of
 # a declaration that has no body on the rest -- never on a comment, a blank line or a `local`.
-LOCAL = re.compile(r"(?i)local\b")
+DECL = re.compile(r"(?:local|const)[ \t]+", re.I)          # a declaration, not a statement
+LOCAL = DECL                                                          # kept for the callers that name it
+
+
+_BLANK_CACHE = {}
+
+
+def blanked(text):
+    """The class text as the compiler read it: an arm this build did not compile is blanked **in place**.
+
+    The build compiled the XBox arms, so `#ifdefXBox`, `#ifndefPS2` and `#ifndefPC` are code and `#ifdefPS2`,
+    `#ifdefPC` and `#ifndefXBox` are text. Blanking rather than deleting keeps every position, so the pair a
+    payload carries still names the same character -- and `anchor()` then looks *past* an arm instead of into it.
+    `#else` is not modelled and a directive whose name the rule does not know is read as active, the same
+    reading `tools/uscript-package.py`'s `active_arms` (now this function) applies to a declaration.
+    """
+    hit = _BLANK_CACHE.get(id(text))
+    if hit is not None and hit[0] is text:
+        return hit[1]
+    out, stack = [], []
+
+    def blank(line):
+        return "".join(c if c in "\r\n" else " " for c in line)
+
+    for line in text.splitlines(True):
+        head = line.lstrip()
+        if head.startswith("#if"):
+            word = head.split()[0].lstrip("#").lower()
+            if word.startswith("ifndef"):
+                negated, target = True, word[6:]
+            elif word.startswith("ifdef"):
+                negated, target = False, word[5:]
+            else:
+                negated, target = False, word
+            if target == "xbox":
+                active = not negated
+            elif target in ("ps2", "pc"):
+                active = negated
+            else:
+                active = True
+            stack.append(active)
+            out.append(blank(line))
+            continue
+        if head.startswith("#endif"):
+            if stack:
+                stack.pop()
+            out.append(blank(line))
+            continue
+        out.append(blank(line) if (stack and not all(stack)) else line)
+    got = "".join(out)
+    if len(_BLANK_CACHE) > 64:
+        _BLANK_CACHE.clear()
+    _BLANK_CACHE[id(text)] = (text, got)
+    return got
 
 
 def anchor(text, m):
     """The text offset the payload's `w2` names, or `None` when the declaration has no body to name.
 
     A `;` before any `{` is a declaration with no body (`delegate OnAdjustVolume( float NewVolume );`), and the pair
-    points at that `;`. Otherwise skip whitespace, `//` and `/* */` comments, `local` lines and preprocessor lines
-    and answer the first character left -- which is the closing brace for an empty body.
+    points at that `;`. Otherwise the anchor is the body's first **compiled statement**: whitespace, `//` and
+    `/* */` comments, preprocessor lines, an arm this build did not compile, and a `local` or `const` declaration
+    are all skipped, and the first character left is the answer -- the closing brace for an empty body.
 
-    **A `#` line carries no statement, and the compiler's word is past it.** A body that opens with
-    `#ifndefPS2` / `#ifdefPS2` (the shape 27 `StargatePawn` bodies use) put the anchor on the `#` while `w2` named
-    the first statement after the directive's `local`s, so every such row measured the directive preamble as its
-    `d_char`: 58 rows in 22 classes, and exactly the rows whose `d_char` matched the character count of the lines
-    between the `#` and the statement.
+    **What is not a statement is not the anchor (2026-12-01).** Three shapes used to be read as one, and each read
+    as a text difference on the corpus: an `#ifdefPS2`/`#ifdefPC` arm at a body's head (its own statements are
+    text in this build, not code), a `local` declaration split over two lines (the anchor landed on the
+    continuation, so `local bool bRun, bDuck,` / `bJump;` anchored at `bJump`), and a `const` inside a body
+    (`const COLUMN_INDENT = 0.03;`). Skipping the three gives `d_char`/`d_line` 0 on 11,687 of 11,687 anchored
+    rows; before it, 11,668 of 11,687, with the 19 named on `docs/L1_READINESS.md`.
     """
+    src = blanked(text)
     i = m.start()
-    brace = text.find("{", i)
-    semi = text.find(";", i)
+    brace = src.find("{", i)
+    semi = src.find(";", i)
     if semi >= 0 and (brace < 0 or semi < brace):
         return semi
     if brace < 0:
         return None
-    pos, end = brace + 1, len(text)
+    pos, end = brace + 1, len(src)
     while pos < end:
-        while pos < end and text[pos] in " \t\r\n":
+        while pos < end and src[pos] in " \t\r\n":
             pos += 1
         if pos >= end:
             return None
-        if text.startswith("//", pos):
-            e = text.find("\n", pos)
+        if src.startswith("//", pos):
+            e = src.find("\n", pos)
             pos = end if e < 0 else e + 1
-        elif text.startswith("/*", pos):
-            e = text.find("*/", pos)
+        elif src.startswith("/*", pos):
+            e = src.find("*/", pos)
             if e < 0:
                 return None
             pos = e + 2
-        elif LOCAL.match(text, pos):
-            e = text.find("\n", pos)
+        elif DECL.match(src, pos):
+            e = src.find(";", pos)
             pos = end if e < 0 else e + 1
-        elif text[pos] == "#":
-            e = text.find("\n", pos)
+        elif src[pos] == "#":
+            e = src.find("\n", pos)
             pos = end if e < 0 else e + 1
         else:
             return pos
@@ -669,9 +733,12 @@ def block(rows):
     a("| the `ignores` rows are the compiler's stub list | **%d** `Function` exports answer to an `ignores ...;` "
       "entry, and on **%d** of them the run points at the character **after** the name in that list |"
       % (c["kind:ignores"], c["ignores_exact"]))
-    a("| the rows it cannot place | **%d** rows in **%d** classes carry a delta: up to **%d** characters and **%d** "
-      "lines, and **%d** of the rows are within four characters |"
-      % (c["dc_nonzero"], c["delta_classes"], c["dc_abs_max"], c["dl_abs_max"], c["dc_small"]))
+    if c["dc_nonzero"]:
+        a("| the rows it cannot place | **%d** rows in **%d** classes carry a delta: up to **%d** characters and "
+          "**%d** lines, and **%d** of the rows are within four characters |"
+          % (c["dc_nonzero"], c["delta_classes"], c["dc_abs_max"], c["dl_abs_max"], c["dc_small"]))
+    else:
+        a("| the rows it cannot place | **none** -- every anchored row's pair is the character the text names |")
     a("| what the pair confirms | over **%d** classes and %d samples, **%d** characters of the class text sit between "
       "two exact samples, %d at a constant offset and %d across a change point |"
       % (c["prof_classes"], c["prof_samples"], c["prof_exact_chars"], c["prof_const_chars"],
@@ -680,11 +747,16 @@ def block(rows):
       "reproduces after the head), **%d** `tail` (only the last sample is off) and **%d** `interior` (the delta comes "
       "and goes) |"
       % (c["prof_clean"], c["prof_head"], c["prof_tail"], c["prof_interior"]))
-    a("| where the delta moves | **%d** rows in **%d** classes (`inventory/header_run_residue.csv`): **%d** off from "
-      "the class's first sample and **%d** change points, each with the declaration it moves after and the text span "
-      "on either side; the largest is **%d** characters (`%s`), and **%d** of the rows move by four lines or less |"
-      % (c["res_rows"], c["res_classes"], c["res_head"], c["res_steps"], c["res_max"], c["res_max_after"],
-         c["res_small"]))
+    if c["res_rows"]:
+        a("| where the delta moves | **%d** rows in **%d** classes (`inventory/header_run_residue.csv`): **%d** off from "
+          "the class's first sample and **%d** change points, each with the declaration it moves after and the text span "
+          "on either side; the largest is **%d** characters (`%s`), and **%d** of the rows move by four lines or less |"
+          % (c["res_rows"], c["res_classes"], c["res_head"], c["res_steps"], c["res_max"], c["res_max_after"],
+             c["res_small"]))
+    else:
+        a("| where the delta moves | **nowhere**: no row's pair disagrees with the position the text spells once an "
+          "arm this build did not compile, a `local` and a `const` are read as declarations and not statements "
+          "(`inventory/header_run_residue.csv` is empty) |")
     if c["shift_pos"] + c["shift_neg"]:
         a("| the line word alone under-reports it | `shift` is non-zero on **%d** rows in **%d** classes only, because a "
           "character delta that spans whole lines leaves the line word equal |"
@@ -736,6 +808,32 @@ def check_doc(path, rows):
     return 0
 
 
+def _anchor_selftest():
+    """Three synthetic bodies, one per shape the anchor now crosses; the old rule fails all three.
+
+    An `#ifdefPS2` arm at the body's head, a `local` declaration split over two lines, and a `const` inside a
+    body. Each was a row of the corpus's 19-row residue, so a gate that only re-reads the CSV cannot see the rule
+    regress -- `--check` runs without a dump, and these cases need none either.
+    """
+    cases = [
+        ("function Foo()\r\n{\r\n#ifdefPS2\t\r\n\tif (A != None)\r\n\t\tPlay(A);\r\n#endif\r\n\r\n"
+         "\tSuper.Foo();\r\n}\r\n", "Super.Foo();"),
+        ("function Bar()\r\n{\r\n\tlocal bool bRun, bDuck,\r\n\t\tbJump;\r\n\r\n\tbRun = true;\r\n}\r\n",
+         "bRun = true;"),
+        ("function Baz()\r\n{\r\n\tlocal int i;\r\n\r\n\tconst K = 3;\r\n\r\n\ti = K;\r\n}\r\n",
+         "i = K;"),
+    ]
+    fails = 0
+    for body, want in cases:
+        m = ud()._SRC_FUNC.search(body)
+        a = anchor(body, m) if m is not None else None
+        if a is None or not body.startswith(want, a):
+            print("FAIL header-run: the anchor on a synthetic body names %r, not %r"
+                  % (body[a:a + 16] if a is not None else None, want))
+            fails += 1
+    return fails
+
+
 def check():
     """No dump: the artifact's own counts against the other generator that counts the same corpus."""
     rows = read_rows()
@@ -750,7 +848,7 @@ def check():
     mine = collections.Counter()
     for r in rows:
         mine[(r["package"], r["status"])] += 1
-    fails = 0
+    fails = _anchor_selftest()
     for pkg, b in sorted(base.items()):
         for status, column in (("scripted", "scripted"), ("scriptless", "scriptless"), ("operator", "operator")):
             want, got = int(b[column] or 0), mine[(pkg, status)]

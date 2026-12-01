@@ -7592,8 +7592,23 @@ member's **owner** as `pkg.exports[target["outer"] - 1]`, a list index into `pkg
 filtered out of it, and five of the eight records that cascade removes (the `event`'s seven locals) sit **below** the
 class at export 394, so the index read export 399 instead. Names are now captured before the filter (`owner_map`),
 and **twelve of twelve** sampled declarations close byte for byte (`inventory/package_children.csv`,
-`docs/COMPILE.md`) -- this row was never a state/class link, so nothing about it stays open. U46's own question is
-still the 19 spans.
+`docs/COMPILE.md`) -- this row was never a state/class link, so nothing about it stays open.
+
+**2026-12-01: the 19 spans are not text, and there is no difference left to attribute.** The question this entry
+has carried -- *which side moved* -- assumed the shipped pair names a declaration's `{`, and every residue row was
+read as a class whose text is not the compiler's. It names the position of the body's first **compiled statement**,
+and three shapes look like one without being it: an `#ifdefPS2`/`#ifdefPC` arm at the body's head (its own
+statements are text in this build, which compiled the XBox arms), a `local` declaration split over two lines (the
+anchor landed on the continuation), and a `const` inside a body. `tools/header-run.py`'s `anchor()` blanks an arm
+the build did not compile and skips a `local` or a `const` to its `;`; the pair is then exact on **11,687 of
+11,687** anchored rows, `inventory/header_run_residue.csv` holds **no change point**, and the profile's 1,201
+classes are all `clean` over **4,238,626** characters of text. The writer reaches the same answer from the payload
+side (`--refresh-pairs`: 11,687 of 11,687, 18 of 18 packages byte-identical), so both tools are one rule, and its
+`--check` drives three synthetic bodies -- one per shape -- because a gate that only re-reads a CSV cannot see it
+regress. So the answer to "which side moved" is **nothing**: on the shipped text the compiler's position and the
+text's own position are the same character on every row, and a pair the text cannot justify is a writer bug on this
+rule rather than an unknown. What stays open is only the shape no rule can place -- a class text that is *not* the
+one the build compiled -- and no shipped file carries one.
 
 ## U48. 1,030 classes are named by no content, no script and no reachable default — measured, and narrowed to 174
 

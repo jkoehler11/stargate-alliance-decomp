@@ -136,10 +136,10 @@ Engine,GameReplicationInfo,12,0,12,0,read,12,12,0,1,
 Engine,GameRules,14,0,14,0,empty,14,14,0,1,
 Engine,GameStats,24,2,22,0,read,24,24,0,1,
 Engine,Gibbed,0,0,0,0,read,0,0,0,1,no-functions
-Engine,HUD,67,6,61,0,read,67,67,2,1,pairs:U46 x2
+Engine,HUD,67,6,61,0,read,67,67,0,1,
 Engine,HudOverlay,2,0,2,0,read,2,2,0,1,
 Engine,I3DL2Listener,0,0,0,0,read,0,0,0,1,no-functions
-Engine,IMusicActor,20,3,17,0,read,20,20,2,1,pairs:U46 x2
+Engine,IMusicActor,20,3,17,0,read,20,20,0,1,
 Engine,IMusicController,11,0,11,0,read,11,11,0,1,
 Engine,Info,5,0,5,0,read,5,5,0,1,
 Engine,Interaction,16,4,12,0,read,16,16,0,1,
@@ -172,7 +172,7 @@ Engine,Ladder,1,0,1,0,read,1,1,0,1,
 Engine,LadderInfo,6,0,6,0,read,6,6,0,1,
 Engine,LadderVolume,5,0,5,0,read,5,5,0,1,
 Engine,LevelGravityChange,1,0,1,0,read,1,1,0,1,
-Engine,LevelInfo,31,12,19,0,read,31,31,2,1,pairs:U46 x2
+Engine,LevelInfo,31,12,19,0,read,31,31,0,1,
 Engine,LevelLoadingView,0,0,0,0,not-applicable,0,0,0,1,no-functions
 Engine,LevelSummary,0,0,0,0,empty,0,0,0,1,no-functions
 Engine,LiftCenter,4,0,4,0,read,4,4,0,1,
@@ -257,12 +257,12 @@ Engine,PixelShaderMaterial,1,0,1,0,read,1,1,0,1,
 Engine,PlayInfo,14,10,4,0,empty,4,4,0,1,
 Engine,Player,0,0,0,0,read,0,0,0,1,no-functions
 Engine,PlayerChatManager,19,0,19,0,read,19,19,0,1,
-Engine,PlayerController,360,25,487,152,read,331,331,2,1,pairs:U46 x2
+Engine,PlayerController,360,25,487,152,read,331,331,0,1,
 Engine,PlayerInput,14,0,14,0,read,14,14,0,1,
 Engine,PlayerProfile,49,5,44,0,read,49,49,0,1,
 Engine,PlayerReplicationInfo,38,2,36,0,read,38,38,0,1,
 Engine,PlayerStart,0,0,0,0,read,0,0,0,1,no-functions
-Engine,PlayerStatCache,10,1,9,0,empty,9,9,1,1,pairs:U46 x1
+Engine,PlayerStatCache,10,1,9,0,empty,9,9,0,1,
 Engine,PlayerStats,29,18,11,0,read,29,29,0,1,
 Engine,PlaylistParserBase,8,0,8,0,read,8,8,0,1,
 Engine,PolyMarker,0,0,0,0,not-applicable,0,0,0,1,no-functions
@@ -776,7 +776,7 @@ GamePlay,MOVE_ORDER_Fallback,3,0,3,0,read,3,3,0,1,
 GamePlay,MOVE_ORDER_Flee,5,0,5,0,read,5,5,0,1,
 GamePlay,MOVE_ORDER_HoldPosition,3,0,3,0,read,3,3,0,1,
 GamePlay,MOVE_ORDER_MaintainCover,2,0,2,0,read,2,2,0,1,
-GamePlay,MessageTextureClient,4,0,4,0,read,4,4,2,1,pairs:U46 x2
+GamePlay,MessageTextureClient,4,0,4,0,read,4,4,0,1,
 GamePlay,MoveOrder,10,0,10,0,read,10,10,0,1,
 GamePlay,MusicEvent,2,0,2,0,read,2,2,0,1,
 GamePlay,PawnTouchTrigger,2,0,2,0,read,2,2,0,1,
@@ -1124,8 +1124,8 @@ StargateContent,FragGrenadeProjectile,1,0,1,0,read,1,1,0,1,
 StargateContent,GOAULDRIBBONDEVICE,6,0,7,1,read,6,6,0,1,
 StargateContent,GRENADE,22,0,62,40,read,21,21,0,1,
 StargateContent,Gate,9,0,23,14,read,6,6,0,1,
-StargateContent,GateChevrons,5,0,5,0,read,5,5,2,1,pairs:U46 x2
-StargateContent,GateEventHorizon,3,0,3,0,read,3,3,1,1,pairs:U46 x1
+StargateContent,GateChevrons,5,0,5,0,read,5,5,0,1,
+StargateContent,GateEventHorizon,3,0,3,0,read,3,3,0,1,
 StargateContent,GateIris,3,0,10,7,read,0,0,0,1,
 StargateContent,GateKawoosh,1,0,1,0,read,1,1,0,1,
 StargateContent,GateSymbolRing,2,0,6,4,read,1,1,0,1,
@@ -1173,7 +1173,7 @@ StargateContent,HaakenGrunt,9,0,9,0,read,9,9,0,1,
 StargateContent,HaakenLeader,0,0,0,0,not-applicable,0,0,0,1,no-functions
 StargateContent,HaakenLeaderBot,17,0,28,11,read,14,14,0,1,
 StargateContent,HaakenLeaderVoicePack,0,0,0,0,not-applicable,0,0,0,1,no-functions
-StargateContent,HaakenMK1Weapon,11,0,21,10,read,11,11,2,1,pairs:U46 x2
+StargateContent,HaakenMK1Weapon,11,0,21,10,read,11,11,0,1,
 StargateContent,HaakenMK1WeaponPickup,0,0,0,0,read,0,0,0,1,no-functions
 StargateContent,HaakenMK1Weapon_Bot,0,0,0,0,read,0,0,0,1,no-functions
 StargateContent,HaakenMK2Weapon,13,0,15,2,read,13,13,0,1,
@@ -1471,7 +1471,7 @@ StargateContent,SQUAD_Tokra_Armed,0,0,0,0,not-applicable,0,0,0,1,no-functions
 StargateContent,SQUAD_Tokra_Councillor,0,0,0,0,not-applicable,0,0,0,1,no-functions
 StargateContent,SQUAD_Tokra_CouncillorFemale,0,0,0,0,not-applicable,0,0,0,1,no-functions
 StargateContent,SQUAD_Tokra_Single,0,0,0,0,not-applicable,0,0,0,1,no-functions
-StargateContent,STAFFWEAPON,11,0,39,28,read,10,10,2,1,pairs:U46 x2
+StargateContent,STAFFWEAPON,11,0,39,28,read,10,10,0,1,
 StargateContent,STINGER,15,0,25,10,read,14,14,0,1,
 StargateContent,Scarab,17,0,26,9,read,17,17,0,1,
 StargateContent,ScarabClawsAmmo,0,0,0,0,read,0,0,0,1,no-functions
@@ -1482,7 +1482,7 @@ StargateContent,ShockGrenade,1,0,1,0,read,1,1,0,1,
 StargateContent,ShockGrenadeAmmo,0,0,0,0,read,0,0,0,1,no-functions
 StargateContent,ShockGrenadeExplosion,0,0,0,0,not-applicable,0,0,0,1,no-functions
 StargateContent,ShockGrenadePickup,0,0,1,1,read,0,0,0,1,no-functions
-StargateContent,ShockGrenadeProjectile,3,0,3,0,read,3,3,2,1,pairs:U46 x2
+StargateContent,ShockGrenadeProjectile,3,0,3,0,read,3,3,0,1,
 StargateContent,ShotgunAmmo,4,0,4,0,not-applicable,4,4,0,1,
 StargateContent,ShotgunAttachment,0,0,0,0,not-applicable,0,0,0,1,no-functions
 StargateContent,ShotgunMeleeAmmo,0,0,0,0,read,0,0,0,1,no-functions
@@ -1527,7 +1527,7 @@ StargateContent,SuperSoldierGunPickup,0,0,0,0,read,0,0,0,1,no-functions
 StargateContent,SuperSoldierProjectile,1,0,1,0,not-applicable,1,1,0,1,
 StargateContent,SuperSoldierPunchDamage,0,0,0,0,not-applicable,0,0,0,1,no-functions
 StargateContent,SuperSoldierVoicePack,0,0,0,0,not-applicable,0,0,0,1,no-functions
-StargateContent,TERWEAPON,9,0,10,1,read,9,9,2,1,pairs:U46 x2
+StargateContent,TERWEAPON,9,0,10,1,read,9,9,0,1,
 StargateContent,TERWeaponAmmo,1,0,1,0,not-applicable,1,1,0,1,
 StargateContent,TERWeaponAttachment,0,0,0,0,not-applicable,0,0,0,1,no-functions
 StargateContent,TERWeaponDamage,0,0,0,0,not-applicable,0,0,0,1,no-functions
@@ -1769,7 +1769,7 @@ StargateGame,SGScreenMenuPause,0,0,0,0,read,0,0,0,1,no-functions
 StargateGame,SGScreenMotionBlur,0,0,0,0,empty,0,0,0,1,no-functions
 StargateGame,SGScreenRadialBlur,0,0,0,0,read,0,0,0,1,no-functions
 StargateGame,SGScreenSniperOverlay,0,0,0,0,read,0,0,0,1,no-functions
-StargateGame,SGServerLoading,4,0,4,0,read,4,4,2,1,pairs:U46 x2
+StargateGame,SGServerLoading,4,0,4,0,read,4,4,0,1,
 StargateGame,SGTeamAI,0,0,0,0,read,0,0,0,1,no-functions
 StargateGame,SGTriggeredCondition,1,0,1,0,empty,1,1,0,1,
 StargateGame,SGVoicePackExtended,12,0,12,0,read,12,12,0,1,
@@ -1783,7 +1783,7 @@ StargateGame,ShadowManager,3,1,2,0,read,3,3,0,1,
 StargateGame,ShieldBelt,13,0,33,20,read,7,7,0,1,
 StargateGame,ShieldBeltAttach,5,0,5,0,read,5,5,0,1,
 StargateGame,ShieldBeltMP,0,0,0,0,read,0,0,0,1,no-functions
-StargateGame,ShieldEffect,3,0,3,0,read,3,3,2,1,pairs:U46 x2
+StargateGame,ShieldEffect,3,0,3,0,read,3,3,0,1,
 StargateGame,SkinSwapUseTrigger,6,0,6,0,read,6,6,0,1,
 StargateGame,SnipingVolume,2,0,2,0,empty,2,2,0,1,
 StargateGame,SnowImpact,0,0,0,0,not-applicable,0,0,0,1,no-functions
@@ -1800,7 +1800,7 @@ StargateGame,StargateDeathMatch,7,0,7,0,read,7,7,0,1,
 StargateGame,StargateDeathMessage,2,0,2,0,read,2,2,0,1,
 StargateGame,StargateDestroyableObjective,0,0,0,0,empty,0,0,0,1,no-functions
 StargateGame,StargateGameReplicationInfo,0,0,0,0,not-applicable,0,0,0,1,no-functions
-StargateGame,StargateHUD,57,1,56,0,read,57,57,1,1,pairs:U46 x1
+StargateGame,StargateHUD,57,1,56,0,read,57,57,0,1,
 StargateGame,StargateLockedObjective,0,0,0,0,empty,0,0,0,1,no-functions
 StargateGame,StargateMutator,1,0,1,0,empty,1,1,0,1,
 StargateGame,StargatePassengerTrigger,1,0,1,0,not-applicable,1,1,0,1,
@@ -1817,7 +1817,7 @@ StargateGame,StargateVehicle,33,0,33,0,read,33,33,0,1,
 StargateGame,StargateVehiclePassenger,14,0,14,0,read,14,14,0,1,
 StargateGame,StargateVehicleSound,0,0,0,0,not-applicable,0,0,0,1,no-functions
 StargateGame,StargateVoicePack,34,0,34,0,read,33,33,0,1,
-StargateGame,StargateWeapon,88,0,160,72,read,78,78,4,1,pairs:U46 x4
+StargateGame,StargateWeapon,88,0,160,72,read,78,78,0,1,
 StargateGame,StargateWeaponAttachment,11,0,11,0,read,11,11,0,1,
 StargateGame,StargateWeaponEmplacement,24,0,32,8,read,21,21,0,1,
 StargateGame,StartupMessage,2,0,2,0,read,2,2,0,1,
@@ -1913,7 +1913,7 @@ StargateMenus,MultiplayerServerPanel,1,0,1,0,empty,1,1,0,1,
 StargateMenus,MultiplayerServerSelect,0,0,0,0,read,0,0,0,1,no-functions
 StargateMenus,NoMatchFoundPage,1,0,1,0,read,1,1,0,1,
 StargateMenus,NotYetImplementedPage,1,0,1,0,read,1,1,0,1,
-StargateMenus,ObjectivesPanel,14,0,14,0,read,14,14,2,1,pairs:U46 x2
+StargateMenus,ObjectivesPanel,14,0,14,0,read,14,14,0,1,
 StargateMenus,OptionsEditAppearance,3,0,3,0,read,3,3,0,1,
 StargateMenus,OptionsEditAudio,2,0,2,0,read,2,2,0,1,
 StargateMenus,OptionsEditBase,3,0,3,0,read,3,3,0,1,

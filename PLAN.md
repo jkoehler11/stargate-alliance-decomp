@@ -2942,7 +2942,19 @@ report cites file-level evidence for each claim.
       cascade removes are the `event`'s locals, and they sit below the class. The names are captured before the
       filter (`owner_map`), the relink now hands the add `(CoopPlayerPanel, AddPlayer, Function, 2)`, and the sample
       reads **twelve of twelve**, 285,884 -> 284,234 -> 285,884 byte for byte; `--check` holds the invariant on a
-      synthetic table where records below the owner are removed (`docs/COMPILE.md`). What is left of 6.1 is a body the
+      synthetic table where records below the owner are removed (`docs/COMPILE.md`). **The class-text pair is the compiler's own
+      position on every row (2026-12-01):** the `w1`/`w2` a `Function` payload carries names the body's first
+      **compiled statement**, and the three shapes that looked like a statement and are not one -- an
+      `#ifdefPS2`/`#ifdefPC` arm at the body's head, a `local` declaration split over two lines, and a `const`
+      inside a body -- are what the 19-row U46 residue was. `tools/header-run.py`'s `anchor()` skips them (an arm
+      the build did not compile is blanked in place, so every position is kept) and the pair is exact on
+      **11,687 of 11,687** anchored rows, with `inventory/header_run_residue.csv` holding **no change point** and
+      the profile's 1,201 classes all `clean` over **4,238,626** characters of text; the writer reaches the same
+      answer from the payload side (`--refresh-pairs`: 11,687 of 11,687, 18 of 18 packages byte-identical), and a
+      text edit moves every pair after it by exactly the inserted text (335 exact, 25 before the insertion
+      unmoved, 0 anything else, of `PlayerController`'s 360 class-level functions). `--check` drives three
+      synthetic bodies, one per shape, and the old anchor fails all three (`docs/L1_READINESS.md`,
+      `docs/UNKNOWNS.md` U46). What is left of 6.1 is a body the
       **emitter** compiles for a new construct and the boot of a disc built from a regenerated `System/` (the runtime
       stream's instrument).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
