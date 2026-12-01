@@ -7624,6 +7624,20 @@ placed is `StargateGame`'s, so no map names the content package's. And the by-na
 hold; preferring the class's own export, **6,261 of 6,268** instantiated rows name themselves and **7** go
 through a descendant (`docs/MAP_EXPORTS.md`, `inventory/map_census_compare.csv`).
 
+**Answered (2026-12-01, fourth pass): the literal's site is a property, and the store's vocabulary is eighteen
+properties.** The reference census says which package a class belongs to; it cannot say *where* the reference
+sits, and the page's own leftover named the 19 `map-named` classes as having "no measured carrier".
+`tools/map-class-carriers.py` (`inventory/map_class_carriers.csv`, `make map-class-carriers`) walks every
+located property block of all 73 maps once, decodes each `Object`/`Class` value and each `Array` that is a
+count followed by exactly that many compact indices, and resolves the index against the map's own class
+imports: **2,348 sites over 108 pairs carry one of the 664 named-only rows, 176 name a class the same map
+places (the control), 0 name a package outside the eighteen**. **660 rows of 664 are carried, 108 of 110 pairs,
+and 19 of 19 `map-named` classes** — `StargateVehicles.APC` is in a `BlockingVolume`'s `BlockedClasses`, the
+corpus's largest carrier (786 sites, 22 classes, 30 maps) and the only one that arrives as an array. The two
+pairs left (`HummveeInteriorSeat`, `HummveeMachineGun` in `M04B`/`M16F`) are a vehicle's own subobjects, named
+by nothing in a located block, an array element or an import Outer. The render is `--check-doc`ed against
+`docs/MAP_EXPORTS.md`, so the counts above are the artifact's.
+
 ## U50. The defaults stream writer closes 1,981 of 1,981 blocks, with nothing refused and nothing differing
 
 **Measured (2026-11-30).** `tools/uscript-defaults.py` compiles **1,981 of 1,981** located blocks from the merged

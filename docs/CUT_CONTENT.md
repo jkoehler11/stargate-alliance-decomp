@@ -275,7 +275,7 @@ because a placed `StargateCar` is an `APC` slot and the base's script runs — l
 110 distinct classes**. Each row carries the declaring package, so a `map-named` class says whose it is. Eighteen of those
 110 were `unreferenced` (`Pot_2_Smash`, `Barrel_Explode`, `SE_SimpleSmoke`, `SE_Explosion_Blue`, `APC`,
 `ZatGun_Weak`, three `FORMATION_*`) and one was `config-named`, so `map-named` holds **19** — and each names
-its package now: `GamePlay.{Corroded, Impact}`, `Sharpeffects.{Barrel_Explode, M07_PotSmash_Sm,
+its package now, and the property that names it (`inventory/map_class_carriers.csv`: **19 of 19**, `docs/MAP_EXPORTS.md`): `GamePlay.{Corroded, Impact}`, `Sharpeffects.{Barrel_Explode, M07_PotSmash_Sm,
 SE_Explosion_Blue, SE_Monitor_Explode, SE_SimpleSmoke, WE_GrenadeExplosion_Default, WE_GrenadeExplosion_Water}`,
 `StargateContent.{FORMATION_SingleFileSpreadOut, GrenadeSand, ZatGun_Weak}`,
 `StargateGame.{FORMATION_4_Diamond, FORMATION_4_Line}`,

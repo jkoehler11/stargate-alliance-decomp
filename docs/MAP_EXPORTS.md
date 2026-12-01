@@ -123,6 +123,115 @@ content and cut-content documents keep asking. The placements are the seed popul
 all of that is in each actor's serialised property stream, which is the next reader. So the T3D dump is still
 the goal for mission structure; this just means the class-level census no longer waits for it.
 
+## A class a map names and never places is named by a property (measured 2026-12-01)
+
+The import table keeps the *fact* of a class literal and not its site. `tools/map-class-carriers.py`
+(`inventory/map_class_carriers.csv`, `make map-class-carriers`) reads the site: it walks every located property
+block of all 73 maps once and decodes each `Object`/`Class` value — and each `Array` whose bytes are a count
+followed by exactly that many compact indices — against the map's own class imports, then joins the result to
+the `named-only` rows. The block below is generated from the artifact, so it cannot outlive it.
+
+<!-- generated:map-class-carriers -->
+**660 of the 664 (map, class) rows a map names and never places are named by a placed actor's property -- 2,348 property sites over 108 classes -- and the property says what the class is for.**
+
+The remaining **4 rows over 2 (package, class) pairs** name nothing the located property blocks carry; they are the pairs whose literal sits in a block this reader did not locate (57,500 of 194,190 exports carry no readable block), in an array or struct value it does not descend into, or in a native payload.
+
+| measure | answer |
+|---|---|
+| maps read | **73** |
+| named-only (map, class) rows | **664** |
+| -- distinct (package, class) pairs | **110** |
+| -- carried by a property value | **660** rows / **108** pairs |
+| -- held only by another import's Outer or an export's class/super | **0** |
+| -- named by nothing the tables or the payload show | **4** |
+| property sites naming a named-only class | **2,348** |
+| -- a scalar `Object`/`Class` value | **1,466** |
+| -- an `Array` element (count + compact indices) | **882** |
+| `Array` values whose bytes are not that shape (not scanned) | **4,573** |
+| distinct (package, class) pairs a property names | **108** |
+| distinct properties that carry one | **18** |
+| class literals over all three arms | **2,524** |
+| -- naming a class the same map places (control) | **176** |
+| -- naming a named-only class | **2,348** |
+| -- naming a package outside the eighteen | **0** |
+| object references that are not class literals (the second control) | **417,468** |
+| exports with no readable property block | **57,500** of 194,190 |
+| classes the reach census calls `map-named`, carried by a property here | **19 of 19** |
+
+### The class each property names
+
+| class | maps | sites | carrier property | carrier class |
+|---|---:|---:|---|---|
+| `StargateContent.Tealc` | 61 | 234 | `AllowedTeamMembers`, `BlockedClasses[]`, `ClassProximityType`, `DefaultPlayerClass`, `PawnClass` | `BlockingVolume`, `RosterEntry`, `Roster_SGC` |
+| `StargateContent.Jackson` | 61 | 207 | `AllowedTeamMembers`, `BlockedClasses[]`, `ClassProximityType`, `DefaultPlayerClass`, `PawnClass`, `actorClass` | `ACTION_SpawnScriptedActor`, `BlockingVolume`, `DemoSGTeamRoster` |
+| `StargateContent.Carter` | 61 | 206 | `AllowedTeamMembers`, `BlockedClasses[]`, `ClassProximityType`, `DefaultPlayerClass`, `PawnClass` | `BlockingVolume`, `DemoSGTeamRoster`, `RosterEntry` |
+| `StargateContent.FORMATION_SingleFileSpreadOut` | 11 | 183 | `AttackFormation`, `FormationClass`, `PatrolFormation` | `ACTION_SquadMoveInFormation`, `IntelligentSpawner` |
+| `StargateContent.Oneill` | 61 | 183 | `AllowedTeamMembers`, `BlockedClasses[]`, `ClassProximityType`, `PawnClass`, `actorClass` | `ACTION_SpawnScriptedActor`, `BlockingVolume`, `RosterEntry` |
+| `Sharpeffects.Barrel_Explode` | 3 | 84 | `ExplosionEmitterClass` | `SE_AdvExplosiveMeshActor` |
+| `Engine.Pawn` | 8 | 72 | `BlockedClasses[]` | `BlockingVolume` |
+| `Sharpeffects.M07_PotSmash_Sm` | 3 | 71 | `ExplosionEmitterClass` | `SE_AdvExplosiveMeshActor` |
+| `StargateContent.FORMATION_SingleFile` | 10 | 66 | `AttackFormation`, `PatrolFormation` | `IntelligentSpawner` |
+| `StargateContent.FORMATION_Wedge` | 18 | 62 | `AttackFormation`, `FormationClass`, `PatrolFormation` | `ACTION_SquadMoveInFormation`, `ACTION_SquadMoveToPlayer`, `IntelligentSpawner` |
+| `StargateContent.STAFFWEAPON` | 46 | 60 | `FavoriteWeapon`, `newWeapon` | `ACTION_ChangeBotWeapon`, `ACTION_ChangeWeapon`, `RosterEntry` |
+| `StargateContent.HaakenLeader` | 1 | 54 | `BlockedClasses[]` | `BlockingVolume` |
+| `StargateContent.P90Prototype` | 30 | 52 | `FavoriteWeapon`, `newWeapon` | `ACTION_ChangeBotWeapon`, `ACTION_ChangeWeapon`, `RosterEntry` |
+| `StargateContent.SG1Pawn` | 10 | 52 | `BlockedClasses[]` | `BlockingVolume` |
+| `GamePlay.ScriptedController` | 6 | 48 | `ControllerClass` | `TeamScriptedSequence` |
+| `StargateContent.SHOTGUN` | 27 | 40 | `FavoriteWeapon`, `newWeapon` | `ACTION_ChangeBotWeapon`, `ACTION_ChangeWeapon`, `RosterEntry` |
+| `Sharpeffects.SE_Explosion_Blue` | 5 | 34 | `DamageEmitterClass`, `ExplosionEmitterClass` | `SE_AdvExplosiveMeshActor` |
+| `StargateContent.FORMATION_2Column` | 12 | 34 | `AttackFormation`, `FormationClass`, `PatrolFormation` | `ACTION_SquadMoveInFormation`, `IntelligentSpawner` |
+| `StargateVehicles.APC` | 2 | 34 | `BlockedClasses[]` | `BlockingVolume` |
+| `StargateGame.FORMATION_4_Line` | 6 | 33 | `AttackFormation`, `FormationClass`, `PatrolFormation` | `ACTION_SquadMoveInFormation`, `ACTION_SquadMoveToPlayer`, `IntelligentSpawner` |
+
+### The properties that carry a class
+
+| property | sites | classes | maps | same property naming a *placed* class |
+|---|---:|---:|---:|---:|
+| `BlockedClasses[]` | 786 | 22 | 30 | 114 site(s) |
+| `PawnClass` | 322 | 12 | 61 | -- |
+| `ExplosionEmitterClass` | 275 | 17 | 27 | 11 site(s) |
+| `PatrolFormation` | 220 | 9 | 35 | -- |
+| `FavoriteWeapon` | 188 | 9 | 54 | -- |
+| `AttackFormation` | 150 | 9 | 22 | -- |
+| `DamageType` | 76 | 13 | 30 | -- |
+| `ControllerClass` | 60 | 5 | 10 | -- |
+| `newWeapon` | 55 | 10 | 19 | -- |
+| `ClassProximityType` | 52 | 21 | 24 | 48 site(s) |
+| `FormationClass` | 48 | 7 | 17 | -- |
+| `DefaultPlayerClass` | 27 | 3 | 27 | -- |
+| `actorClass` | 27 | 8 | 5 | 3 site(s) |
+| `DestroyEmitter` | 23 | 3 | 8 | -- |
+| `DamageEmitterClass` | 19 | 2 | 5 | -- |
+
+**The control is the same property on the other arm.** A reader that only ever saw a named-only class could not tell a class literal from a name that happens to resolve; the properties above also name classes the same map *does* place (176 sites over 4 properties), so the arm a site lands on is the target's status in that map and not the property's own reading.
+<!-- /generated:map-class-carriers -->
+**Every `map-named` class has a carrier, and the one that looked irreducible says why the array rule was
+needed.** `StargateVehicles.APC` is named in `M10C` and `M10D` and placed in neither, and no scalar property in
+either map names it: it sits in a `BlockingVolume`'s `BlockedClasses`, an array of class references — the list
+of pawn classes a volume refuses entry to. `BlockedClasses` is also the corpus's largest single carrier
+(**786 sites over 22 classes in 30 maps**) and the only property whose class values arrive in an array, which
+is why the scalar-only reading left 46 rows uncarried.
+
+The eighteen properties are the map-assembly store's vocabulary rather than a residue, and each family has one
+meaning: rosters (`PawnClass` 322, `DefaultPlayerClass` 27, `AllowedTeamMembers` 16 — the character classes a
+`RosterEntry`, a `SGTeamRoster` or a `DemoSGTeamRoster` may fill), loadouts (`FavoriteWeapon` 188, `newWeapon`
+55 — taken by `RosterEntry` and by `ACTION_ChangeWeapon`/`ACTION_ChangeBotWeapon`), squad shapes
+(`PatrolFormation` 220, `AttackFormation` 150, `FormationClass` 48 — on `IntelligentSpawner` and
+`ACTION_SquadMove*`), damage (`DamageType` 76, `ClassProximityType` 52), effects (`ExplosionEmitterClass` 275,
+`DamageEmitterClass` 19, `PreExplosionEmitterClass` 3, `DestroyEmitter` 23) and spawns (`ControllerClass` 60,
+`actorClass` 27, `EntryActor` 1). So a class named and never placed is a value a *placed* actor holds: a
+soul for a roster, a weapon for a loadout, a shape for a squad, an effect for a prop that is about to break.
+
+**The two pairs that stay uncarried name a vehicle's own parts.** `StargateVehicles.HummveeInteriorSeat` and
+`HummveeMachineGun` are named in `M04B` and `M16F` and placed nowhere, and no property value in either map, no
+array element and no import Outer names them — a Hummvee's seat and gun are its own subobjects, which live in
+the vehicle's native payload or in a block this reader did not locate (57,500 of the 194,190 exports carry no
+readable block). They are counted as `none` in the artifact rather than folded into a carrier.
+
+**What this does *not* say.** A carrier names the class; it does not run it. Whether a `BlockedClasses` entry is
+ever consulted, or a roster is ever spawned, is the runtime's answer, and `docs/CUT_CONTENT.md` counts these
+classes as reached by shipped content on this evidence alone — the level data holds them.
+
 ## Not measured
 
 * What the placed logic *does*. Actor properties are measured (`docs/ACTOR_PROPERTIES.md`) and so is the wiring
@@ -134,3 +243,7 @@ the goal for mission structure; this just means the class-level census no longer
   reference census takes the same read: `inventory/map_class_refs.csv` is keyed by `(map, package, class)` over
   the same 6,932 rows, so the 110 classes a map names and instantiates nowhere — the 19 `map-named` ones
   included — each name a declarer, and the nine names outside the eighteen packages keep theirs too.
+* Which *site* names a named-only class — **measured**: the carrier property, over all 73 maps, in the
+  section above (`inventory/map_class_carriers.csv`). What stays open is the two pairs no located block
+  carries (`HummveeInteriorSeat`, `HummveeMachineGun`), and whether a carried class is ever *used*,
+  which is the runtime's answer and not the package's.
