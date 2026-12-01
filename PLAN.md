@@ -23024,3 +23024,45 @@ Files: `tools/ue2pkg.py`, `tools/map-actors.py`, `tools/map-class-refs.py`, `too
 `tools/map-census-compare.py`, `inventory/map_class_refs.csv`, `inventory/class_reach.csv`,
 `docs/MAP_EXPORTS.md`, `docs/UNKNOWNS.md`, `docs/CUT_CONTENT.md`, `docs/ARTIFACTS.md`, `PLAN.md`, and the artifact
 index/hashes pair. No game data, no decompiled output.
+### Execution notes (2026-12-01, a declaration's arguments are records, and the writer builds them)
+
+6.1's declaration half could *remove* a declaration and everything it owned and could not put it back: `--add` wrote
+`Children` 0, so a function with parameters came back as a function with none, and the round trip only closed for
+declarations that take no arguments. What was missing was the record itself.
+
+- **The record is a census, not a guess.** `tools/property-record.py` (`make property-record`,
+  `inventory/property_record.csv`, `--check` in `make ci`) joins **22,086** function-owned property records over
+  **1,119** classes to the declaration the class's own text spells, in **chain** order (`Children` head, each `Next`,
+  then the parameters in declaration order and `ReturnValue` last). The payload is `[0][0][Next]` + `ArrayDim` (1 on
+  every record) + `PropertyFlags` + `0x00` + an optional compact reference; the reference is the **type** (the class,
+  the struct, the enum, the metaclass, the array's `Inner`) and resolves to the declared type on 5,928 rows. The flag
+  word is the declaration's Parm bits (`0x80`, `0x100` out, `0x10` optional, `0x20` coerce, `0x1` const, `0x580`
+  return) OR the type's own word, which is constant per `(kind, type)` over 371 keys -- `0x400000` on strings, arrays
+  and in-package structs, `0x4000008` on the GUI object classes -- and whose meaning is **not read**: the writer takes
+  the modal word and refuses a tie.
+- **`--add` writes the declaration's parameters and its return value**, and three inputs come from the drop because
+  the shipped table is the only place they exist: `--at` (the record's position, the compiler's own order, 6.3),
+  `--repare` (the records that overrode it, which the drop remapped to the ancestor) and `--link` (the member that
+  linked to it, which can be a **variable** -- `PickDestination`'s is record 162, so text position does not find it).
+  A body that declares a `local` is refused by name instead of written without it.
+- **Five of seven declarations drop and add back byte for byte** (`make package-children`,
+  `inventory/package_children.csv`): `SGPageBase.InitComponent` (285,884 -> 284,975 -> 285,884, `Super` an **import**
+  -86, 23 overrides), `TransientAmbientCreature.PickDestination` (73,342 -> 73,128 -> 73,342, a `vector` return and
+  four state/class overrides), `SGPageBase.ButtonClick`, `OptionsEditBase.SaveSettings` and
+  `VirtualKeyboardPanel.UpdateKeyboard`. `InGameMenu.ButtonClick` closes one way only, and
+  `SGPageBase.ChangeHint` is refused: it overrides `GUIPanel.ChangeHint` while the class extends `GUIPage`, and the
+  import table does not connect the two -- a cross-package class chain is the instrument that would.
+- **A structural bug on the way:** a middle removal left every **property** record's `Next` link stale, because the
+  name-anchored front reader cannot find a front that has no name (`fronts_unread`). `prop_front` reads the three
+  values the census measured, so a table edit moves a variable's link like a function's.
+- **Docs corrected in place:** `docs/COMPILE.md` (the new section above "what still has to be true"), `docs/
+  L1_READINESS.md` (the "declaration set" bullet), `docs/UNKNOWNS.md` (U46: the inverse is measured; what is still
+  open is the two-level base and the locals), `docs/REBUILD.md` (stage 6's row), `Makefile` (two targets).
+
+**Not in this PR:** the `InGameMenu.ButtonClick` difference; a declaration whose base is two levels up a chain the
+imports do not connect; the `local` records a body owns; and the boot of a package whose record count changed with
+children (`docs/L1_READINESS.md`'s disc experiment, the runtime stream's instrument).
+
+Files: `tools/property-record.py`, `tools/uscript-package.py`, `Makefile` (two targets), `inventory/property_record.csv`,
+`inventory/package_children.csv`, `docs/COMPILE.md`, `docs/L1_READINESS.md`, `docs/UNKNOWNS.md`, `docs/REBUILD.md`,
+`PLAN.md`, and the artifact index/hashes pair. No game data, no decompiled output.
