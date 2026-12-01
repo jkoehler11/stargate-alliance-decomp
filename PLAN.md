@@ -22883,3 +22883,44 @@ Files: `tools/uscript-package.py`, `tools/function-children.py`, `Makefile` (two
 `inventory/function_children.csv`, `inventory/package_cascade.csv`, `docs/COMPILE.md`, `docs/UNKNOWNS.md`,
 `docs/REBUILD.md`, `PLAN.md`, and the artifact index/hashes pair. No game data, no decompiled output.
 
+### Execution notes (2026-12-01, a map's class import names the declaring package, and the census was one column short)
+
+5.2's map half had one question it said the map could not answer: `ACTION_ChangeVehicleStatus` is declared by both
+`StargateContent` and `StargateGame`, and the histogram resolved an export's class to a **name**, so the three
+placements (2 in `M16E`, 1 in `M16F`) landed on both reach rows. `docs/MAP_EXPORTS.md` had it as "cannot be
+separated from the map side at all" — which was wrong about the entry's shape, not about the map.
+
+- **The field was there and read as the wrong width.** A class reference is an Import whose
+  `ClassPackage`/`ClassName` name `Class` and whose OuterIndex points at the **package** import that declares the
+  class; `tools/ue2pkg.py` read that word as `uint32`, which turned every outer into `4294967xxx` and made the
+  chain unusable (nothing dereferenced it, so no artifact had moved). It is now signed, and `owner_of` /
+  `class_owner_of` walk the chain to the top-level object.
+- **The histogram is keyed by `(package, class)`**: `tools/map-actors.py` writes `map, package, class, count`, and
+  the answer is **`StargateGame` in both maps** — `StargateContent`'s identical declaration is placed nowhere.
+  Measured over 73 of 73 maps: 6,658 rows, 389 pairs, **9 packages, 0 rows whose class names no package**, and
+  every count unchanged from the by-name version, so no map places two packages' classes of one name.
+- **The maps spell one package differently from its file.** 2,077 rows (20,787 exports) import `Gameplay` for
+  `GamePlay.u`; UE2 matches object names case-insensitively, so the column carries the file's spelling and the
+  tool prints the respelling rather than joining it away silently.
+- **The reach census loses its phantom placements.** `tools/class-reach.py` joins the census on the pair:
+  `StargateContent.ACTION_ChangeVehicleStatus` 3 -> 0, and `class_reach.csv`'s `placed_actors` sums to
+  **141,793**, which reconciles as **141,793 + 34,411 - 486 = 175,718** with nothing counted twice. The join
+  keeps `map_actors.csv` as its control by name and now **refuses** the run if the two readers disagree.
+- **The comparison joins on the pair too** (`tools/map-census-compare.py`), so the block says **377 classes both
+  censuses place, 0 differing counts**, and carries the split — `StargateContent 0, StargateGame 3` — as a row;
+  a map that ever files one name under two packages is counted (`census_dupes`) instead of silently collapsed by
+  the by-name key the UELib reader forces. Two new selftest cases cover the resolution and the collapse.
+- **Docs corrected in place:** `docs/MAP_EXPORTS.md` (the lead output line, the reconciliation paragraph, and the
+  *Not measured* bullet, which now names the next column instead of a settled question), `docs/UNKNOWNS.md` U49
+  (answered, with the case-sensitivity finding), `docs/CUT_CONTENT.md` (141,793 and the clause it no longer
+  needs).
+
+**Not in this PR:** `inventory/map_class_refs.csv` still has no package column — the same one-field read applied
+to the reference census, which is what would let the `map-named` label (19 classes no map instantiates) name a
+declarer. The save/load trace and `+0x548`'s name stay where the previous note left them (they need the emulator).
+
+Files: `tools/ue2pkg.py`, `tools/map-actors.py`, `tools/map-census-compare.py`, `tools/class-reach.py`,
+`inventory/map_export_classes.csv`, `inventory/map_census_compare.csv`, `inventory/class_reach.csv`,
+`docs/MAP_EXPORTS.md`, `docs/UNKNOWNS.md`, `docs/CUT_CONTENT.md`, `docs/ARTIFACTS.md`, `PLAN.md`, and the
+artifact index/hashes pair. No game data, no decompiled output.
+

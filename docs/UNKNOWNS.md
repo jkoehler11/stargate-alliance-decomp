@@ -7574,22 +7574,43 @@ strings) or a map-assembly reference. The text route is closed by measurement: t
 **no `defaultproperties` at all** (0 of 2,319), so the compiled block is the only route to the 338 classes whose
 block the emitter withholds.
 
-## U49. One class name is declared by two packages, and the map census cannot say which one a level places
+## U49. One class name is declared by two packages — answered: the map's class import names the package
 
 **Observed.** `inventory/classes.csv` holds **2,319 class records over 2,318 names**: `ACTION_ChangeVehicleStatus`
 is declared by both `StargateContent` and `StargateGame`, with the same parent (`Gameplay.ScriptedAction`), the
 same class flags, and 2 functions and 3 properties each. The map census records **3 placements of that name over
-two maps** (`inventory/map_export_classes.csv`), and the reach census -- one row per (package, class) -- carries
-those 3 twice, which is the **only** class whose placed count differs between the two artifacts
+two maps** (`inventory/map_export_classes.csv`), and the reach census -- one row per (package, class) -- carried
+those 3 twice, which was the **only** class whose placed count differed between the two artifacts
 (`make map-census-compare`, `inventory/map_census_compare.csv`).
 
 **Why it is open.** The histogram resolves an export's class reference to a *name*: the import it passes through
 does name a package, but the artifact keeps the name only. Which of the two records a level places therefore
 cannot be read from the committed artifacts, and neither class record distinguishes them.
 
-**What would settle it.** A package column in `map-actors.py`'s histogram (export -> class import -> package),
-which needs the dump: three placements over two maps. Until then any by-name sum over the map or reach census is
-one class and three instances high.
+**Answered (2026-12-01): the map's own import entry names the declaring package, and it is `StargateGame`.**
+The premise above — that "the level states the name and not the package" — was wrong about the entry's shape: a
+class reference in a `.unr` is an Import whose `ClassPackage`/`ClassName` name `Class` and whose OuterIndex is
+the **package** import that declares it. `tools/ue2pkg.py` now reads that field as the signed index it is and
+walks the Outer chain to the top-level object (`owner_of`, `class_owner_of`), and `tools/map-actors.py` keys its
+histogram by `(package, class)`.
+
+Measured over all 73 maps: **6,658 rows over 389 (package, class) pairs, 9 packages, 0 refusals**, and the row
+count and every count are unchanged from the by-name version — so no map places two packages' classes of one
+name and nothing else moved. `ACTION_ChangeVehicleStatus`'s 3 placements (2 in `M16E`, 1 in `M16F`) are all
+`StargateGame`'s; `StargateContent`'s declaration is placed by no map. The two readers still agree on all 6,658
+pairs.
+
+Two consequences the artifacts now carry. `tools/class-reach.py` joins the census on the pair, so the reach
+census's phantom placements are gone: `StargateContent.ACTION_ChangeVehicleStatus` goes 3 -> 0 and
+`class_reach.csv`'s `placed_actors` sums to **141,793**, which reconciles as 141,793 + 34,411 - 486 = 175,718
+with nothing counted twice (`docs/MAP_EXPORTS.md`, `inventory/map_census_compare.csv`). And the maps spell one
+package differently from its file: **2,077 rows, 20,787 exports, import `Gameplay`, file `GamePlay.u`** — UE2
+matches object names case-insensitively, so the census column carries the file's spelling and the difference is
+counted in the tool's own output rather than silently joined away.
+
+**What is still open here.** `inventory/map_class_refs.csv` — the "a map names this class" census, which gives
+the `map-named` label to 19 classes no map instantiates — is built from the same import tables and still has no
+package column. That is the same one-field read applied to the reference census, and it is the next instrument.
 
 ## U50. The defaults stream writer closes 1,981 of 1,981 blocks, with nothing refused and nothing differing
 

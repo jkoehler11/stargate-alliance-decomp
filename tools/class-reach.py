@@ -5,7 +5,10 @@
 end: for every one of the 2,319 classes, is anything in the dump built out of it? Four evidence sources,
 all committed:
 
-  * `inventory/map_actors.csv`      — the class is placed in a `.unr` (and how often, per map kind)
+  * `inventory/map_export_classes.csv` — the class is placed in a `.unr` (and how often, per map kind), keyed by
+    **(package, class)**: a map's class import names the declaring package, so the one name two packages declare
+    lands on the row that map places and not on both (U49). `inventory/map_actors.csv`, UELib's reading of the
+    same maps, is the **control** — the run refuses if the two disagree on any class name.
   * `inventory/squad_scripts.csv`   — a map names it as a squad/encounter script (spawner convention)
   * `inventory/checkpoint_summary.csv` — the class appears in a `.sgs` snapshot, so a running game held one
   * `inventory/classes.csv`         — the class has a subclass that is reached by one of the above
