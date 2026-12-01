@@ -703,6 +703,59 @@ time: **18 of 18 identical, 0 differ**, 12,472 `Function` payloads and 2,319 cla
 tables, the payload order and the name indices are a function of the input; what 6.3 still leaves to a compiler is
 which order *it* would have chosen. `--check` in `make ci` holds the committed rows to three runs each.
 
+## The manifest a compile loop reads: one row per class, joined from the four writers (measured 2026-12-01)
+
+The stages above each answer their own question, and a rebuild reads all four at once. `tools/compile-manifest.py`
+(`make compile-manifest`, `inventory/compile_manifest.csv`) **joins** them at class granularity: the declarations
+the class spells and its `defaults_state` (`compile_readiness.csv`), the bodies the emitter writes and how many are
+state bodies (`uscript_emit.csv`), the `FunctionFlags` rows the rule reproduces (`function_flags_rule.csv`), and the
+U46 change points it carries (`header_run_residue.csv`). The join is also a **drift gate**: an artifact naming a
+class the readiness table does not is a `FAIL` rather than a row, because that is a class one writer would write and
+a rebuild would not describe (`--check` in `make ci`, no dump).
+
+<!-- generated:compile-manifest -->
+
+**2319 of 2319 classes are written from this project's own output; the 1115 with nothing to write, the 14 that are native-only and the 17 whose U46 pairs are left as shipped are counted here and named in the artifact's `note` column.**
+
+| package | classes | bodies | state bodies | flags exact | pair residue rows | written |
+|---|---:|---:|---:|---:|---:|---:|
+| `AmbientCreatures` | 18 | 97 | 34 | 59 | 0 | 18 |
+| `Core` | 7 | 19 | 0 | 53 | 0 | 7 |
+| `Editor` | 16 | 23 | 0 | 37 | 0 | 16 |
+| `Engine` | 367 | 3396 | 365 | 3262 | 9 | 367 |
+| `Fire` | 7 | 0 | 0 | 0 | 0 | 7 |
+| `GUI` | 148 | 719 | 5 | 734 | 0 | 148 |
+| `GamePlay` | 262 | 382 | 38 | 334 | 2 | 262 |
+| `IpDrv` | 14 | 83 | 0 | 104 | 0 | 14 |
+| `Sharpeffects` | 158 | 40 | 7 | 31 | 0 | 158 |
+| `StargateContent` | 567 | 1834 | 669 | 1100 | 11 | 567 |
+| `StargateGame` | 306 | 3256 | 846 | 2317 | 9 | 306 |
+| `StargateMenus` | 98 | 334 | 0 | 334 | 2 | 98 |
+| `StargateVehicles` | 142 | 545 | 149 | 386 | 0 | 142 |
+| `Stargateeffects` | 77 | 58 | 12 | 46 | 0 | 77 |
+| `UDebugMenu` | 38 | 157 | 2 | 155 | 0 | 38 |
+| `UPreview` | 4 | 13 | 2 | 11 | 0 | 4 |
+| `UWindow` | 78 | 731 | 8 | 720 | 0 | 78 |
+| `UnrealEd` | 12 | 0 | 0 | 0 | 0 | 12 |
+| **all** | **2319** | **11687** | **2137** | **9683** | **33** | **2319** |
+
+<!-- /generated -->
+
+Three of the four states a row can hold are not blockers and are named so they cannot be read as one: `no-functions`
+(a class whose text declares nothing has nothing to write -- 1,115 of 2,319, most of them content classes that are
+all defaults), `native-only` (every declaration is `native`, so no package carries a script body for it -- 14, the
+class of `Engine.CacheManager`, `Engine.FileLog` and `Engine.Movie`), and `pairs:U46` (the class's own text does not
+change, so the writer leaves the shipped pair alone -- 17 classes carrying the 33 change points U46 names). A row is
+`written` 0 only for a defaults state outside the four, a readiness blocker, a flags word the rule misses, or a
+class that declares script functions and has no emitted body; that last shape is the one the join exists to catch,
+and it is **0 classes** today.
+
+**What the join proves.** Every one of the 2,319 classes is written from this project's own output: 11,687 bodies,
+9,683 flags words exact, 2,319 defaults states accounted, and no class where a declared script function has nothing
+behind it. What it does not prove is that the *set* is closed: the manifest reads the artifacts, so a class missing
+from all four is a class it cannot see -- `inventory/classes.csv` is the roster the readiness table is built from,
+and the 2,319 is that roster's count.
+
 ## What still has to be true before 3.6 can start
 
 1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route or the
