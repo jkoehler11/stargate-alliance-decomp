@@ -34,6 +34,9 @@
 #     SG1_BRK       a `brk=` set (label=hex,...) armed *before* the load is typed, kind=exec: a breakpoint on
 #                   each refusal site's own instruction answers which branch the route takes, and the typing has
 #                   to happen inside the step's wait because a step list is sequential
+#     SG1_BRK_FILE  an arm set from a committed file under `tools/xemu/arms/` (label, site, pattern, what), built
+#                   into `brk=` by `checkpoint-load.py --arms-file`: the bytes that measure a branch then live in
+#                   the tree instead of a run script's environment, and a typo is refused before the boot starts
 #     SG1_SEND      the keys that brk= step types, `|`-separated `SECS:TEXT` (`~` Tab, `^` Return), e.g.
 #                   `2:~|4:+|5:loadgame+C_M02B_Secondsymbol.sgs|26:^` (a space is `+`, and the TEXT may not
 #                   carry a space: the `brk-send=` value is one argv)
@@ -47,6 +50,12 @@ PORT=12931
 ISO=${SG1_ISO:-$HOME/sg1/work/xemu/sg1.iso}
 WATCH=${SG1_WATCH:-}
 BRK=${SG1_BRK:-}
+# An arm set from a committed file: one `label<TAB>site<TAB>pattern<TAB>what` row each, the pattern being the
+# instruction's own bytes. The tool builds the `brk=` string and refuses a row that could arm the wrong site.
+if [ -n "${SG1_BRK_FILE:-}" ]; then
+  BRK=$(python3 tools/xemu/checkpoint-load.py --arms-file "$SG1_BRK_FILE") \
+    || { echo "the arm set $SG1_BRK_FILE was refused" >&2; exit 2; }
+fi
 SEND=${SG1_SEND:-}
 GDB=${SG1_GDB:-12941}
 [ -f "$ISO" ] || { echo "no disc at $ISO" >&2; exit 2; }
@@ -180,6 +189,11 @@ export XAUTHORITY="$(ls /run/user/1000/xauth_* | head -1)"
 { echo -e "index	$INDEX"
   echo -e "disc	$ISO"
   [ -n "$WATCH" ] && echo -e "watch	$WATCH" || true
+  # the arm set and the typing schedule are the measurement's provenance: an arm that stayed silent is only
+  # readable against the pattern it armed and the command that was typed
+  [ -n "$BRK" ] && echo -e "brk	$BRK" || true
+  [ -n "${SG1_BRK_FILE:-}" ] && echo -e "brkfile	$SG1_BRK_FILE" || true
+  [ -n "$BRK" ] && [ -n "$SEND" ] && echo -e "send	$SEND" || true
   for s in "${SGS[@]}"; do echo -e "sgs	$s"; done; } > "$D/runs.tsv"
 python3 -u tools/xemu/drive.py "${args[@]}" "${steps[@]}" > "$D/run.log" 2>&1 &
 dpid=$!

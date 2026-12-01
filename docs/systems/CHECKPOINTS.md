@@ -146,6 +146,10 @@ for any of the nine.
 | `acc1` | `r1` | 6 | 5 | 0 |
 | `acc2` | `r0` | 2 | 2 | 2 |
 | `acc2` | `r1` | 6 | 6 | 0 |
+| `accD` | `r0` | 2 | 2 | 2 |
+| `accD` | `r1` | 6 | 5 | 4 |
+| `accE` | `r0` | 2 | 2 | 2 |
+| `accE` | `r1` | 6 | 1 | 0 |
 
 | run | shot | corner | prompt | read | note |
 |---|---|---:|---:|---|---|
@@ -208,11 +212,43 @@ for any of the nine.
 | `acc2` | `r1g-cp80` | 0.0000 | 0.0000 | no-hud | repaint 0 px |
 | `acc2` | `h0-pause` | 0.0049 | 0.0005 | no-hud | repaint 3300 px |
 | `acc2` | `h1-after-a` | 0.0000 | 0.0000 | no-hud | repaint 3300 px |
+| `accD` | `00-title` | 0.0049 | 0.0668 | no-hud | first frame |
+| `accD` | `01-highlight` | 0.0049 | 0.1055 | no-hud | repaint 23282 px |
+| `accD` | `02-mission` | 0.2272 | 0.0000 | hud | repaint 23846 px |
+| `accD` | `03-gameplay` | 0.2170 | 0.0000 | hud | repaint 330 px |
+| `accD` | `r0a-typed` | 0.2182 | 0.0000 | hud | repaint 71 px |
+| `accD` | `r0b-30` | 0.2262 | 0.0000 | hud | repaint 48 px |
+| `accD` | `r0c-70` | 0.2186 | 0.0000 | hud | repaint 534 px |
+| `accD` | `r1b-30` | 0.2160 | 0.0000 | hud | repaint 4042 px |
+| `accD` | `r1c-60` | 0.2221 | 0.0000 | hud | repaint 38 px |
+| `accD` | `r1d-100` | 0.2125 | 0.0000 | hud | repaint 63 px |
+| `accD` | `r1e-cptyped` | 0.2210 | 0.0693 | hud | repaint 62 px |
+| `accD` | `r1f-cp50` | 0.0063 | 0.1172 | no-hud | repaint 17084 px |
+| `accD` | `r1g-cp80` | 0.0063 | 0.1172 | no-hud | same bytes as `r1f-cp50` |
+| `accD` | `h0-pause` | 0.0063 | 0.1172 | no-hud | same bytes as `r1f-cp50` |
+| `accD` | `h1-after-a` | 0.0063 | 0.1172 | no-hud | same bytes as `r1f-cp50` |
+| `accE` | `00-title` | 0.0049 | 0.0668 | no-hud | first frame |
+| `accE` | `01-highlight` | 0.0049 | 0.1055 | no-hud | repaint 23202 px |
+| `accE` | `02-mission` | 0.2080 | 0.0000 | hud | repaint 22611 px |
+| `accE` | `03-gameplay` | 0.2325 | 0.0000 | hud | repaint 8 px |
+| `accE` | `r0a-typed` | 0.2372 | 0.0000 | hud | repaint 57 px |
+| `accE` | `r0b-30` | 0.2323 | 0.0000 | hud | repaint 68 px |
+| `accE` | `r0c-70` | 0.2290 | 0.0000 | hud | repaint 75 px |
+| `accE` | `r1b-30` | 0.0363 | 0.0000 | no-hud | repaint 6832 px |
+| `accE` | `r1c-60` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accE` | `r1d-100` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accE` | `r1e-cptyped` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accE` | `r1f-cp50` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accE` | `r1g-cp80` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accE` | `h0-pause` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
+| `accE` | `h1-after-a` | 0.0363 | 0.0000 | no-hud | same bytes as `r1b-30` |
 
 | run | disc booted | md5 | the rewritten value the run watches for |
 |---|---|---|---|
 | `acc1` | `sg1-accept.iso` | `f6cf46383dfb06214fc947eb7f989e9e` | `ZZRULE17` |
 | `acc2` | `sg1.iso` | `c6aa0a8cdcc11c975c12f40a9bbfe871` | none (the shipped disc) |
+| `accD` | `sg1-accept.iso` | `-` | none (the shipped disc) |
+| `accE` | `sg1-accept.iso` | `-` | none (the shipped disc) |
 
 | run | step | the rewritten text | copies in the guest | reading |
 |---|---:|---|---:|---|
@@ -239,6 +275,18 @@ for any of the nine.
 | `acc2` | 146 | running | 6 | 6 | 0 |
 | `acc2` | 238 | running | 6 | 6 | 2 |
 | `acc2` | 245 | running | 6 | 5 | 0 |
+| `accD` | 37 | running | 6 | 6 | 0 |
+| `accD` | 44 | running | 6 | 6 | 1 |
+| `accD` | 72 | running | 6 | 6 | 0 |
+| `accD` | 76 | running | 6 | 6 | 1 |
+| `accD` | 168 | debug | 6 | 1 | 0 |
+| `accD` | 175 | debug | 6 | 1 | 0 |
+| `accE` | 37 | running | 6 | 6 | 0 |
+| `accE` | 44 | running | 6 | 5 | 0 |
+| `accE` | 72 | running | 6 | 6 | 0 |
+| `accE` | 76 | running | 6 | 2 | 6 |
+| `accE` | 168 | running | 6 | 2 | 6 |
+| `accE` | 175 | running | 6 | 2 | 6 |
 <!-- /generated:checkpoint-load -->
 
 ## Where the loader looks (2026-11-14)
@@ -2357,12 +2405,15 @@ separate the two answers on the guest.
 | checkpoint | `C_M12A_Mission 12 - Checkpoint 1` | `System\C_M12A_Mission 12 - Checkpoint 1*` | **nothing** |
 <!-- /generated:loadgame-filetable -->
 
-## The acceptance boot's arms: the engine reads the writer's file, and the object call does not return (2026-11-30)
+## The acceptance boot's arms: the engine reads the writer's file, and the object call does not return (2026-11-30, corrected: it does return -- see *The load's interior*)
 
 The seven markers the read path named (*The name behind the object load*) were armed on the overlaid disc --
 `sg1-accept.iso`, sha256 `168f0d0f…`, the rewritten `PlayerName`, map index 12 -- with the console route typed
 from inside the armed wait (`accC`, a 150 s window). Each of the seven found **one** copy in the 128 MB dump and
-one linear address before arming, so the set sat where it says it does.
+one linear address before arming, so the set sat where it says it does. **That run's directory did not survive the
+boot it owned**, so the set it armed is now a committed file (`tools/xemu/arms/load-acceptance.tsv`) and the
+reading below is one boot's, not a table the artifact can regenerate; the reproducible half of this page is the
+`accD`/`accE` pair under *The load's interior*.
 
 | marker | site | fired |
 |---|---|---:|
@@ -2387,26 +2438,89 @@ one linear address before arming, so the set sat where it says it does.
   after the resolver -- the cast check at `0x77300` (85 bytes) and the wrapper's own tail -- cannot block, so what
   the arms leave is `Core_UnObj`'s allocator `0x6c8a0` (1,505 bytes) or the package scan in front of it. The
   discriminating set for the next boot is `0x736dd` (the wrapper's post-call) with `0x6c8a0`'s entry: the first
-  says the resolver returned, the second says which side of it the load is stuck on.
+  says the resolver returned, the second says which side of it the load is stuck on. **Answered 2026-11-30 by
+  `accE`** (*The load's interior*): both fire, and the post-call lands 0.2 s after `loader-open`, so the resolver
+  does return and the stall is on the wrapper's far side, not inside the read.
 - **The guest stays alive through the window and falls afterwards.** The frame 30 s after the submit repaints
-  6,942 px, and the samples at the end of the boot are 6 of 6 in the kernel (`0x80024a97`-`0x80024a98`), the same
-  fall the unarmed runs take. The second route (`checkpointload`, the exec function) still cannot be typed -- its
+  6,942 px, and the samples at the end of the boot are 6 of 6 in the kernel (`0x80024a97`-`0x80024a98`). The
+  comparison this bullet first drew -- "the same fall the unarmed runs take" -- is wrong: `acc1` and `acc2` sample
+  user space at the end (`0 of 6` and `1 of 6` in kernel), and the armed boot that loads a *missing* name (`accD`)
+  stays in user space too. The fall belongs to the load (*The load's interior*). The second route
+  (`checkpointload`, the exec function) still cannot be typed in an acceptance boot -- its
   line draws 0 px -- because the console does not come back after the load.
 - **The control boot did not run.** `accB` armed the same set with the same schedule, but a stuck emulator it did
   not own was holding the display: every shot read 0 pixels different, `arm.log` said `apprun=2`, and no arm
   fired, which is what a boot beside another instance looks like rather than a frozen guest. The harness now
   escalates to `kill -9` and refuses the run when an `AppRun` survives, so that state cannot be measured again.
+  **Answered 2026-11-30: `accD` is that control** -- the same disc, the same map, the same four-arm instrument and
+  the same typing schedule, on a name no file answers: every shot repaints, the CPU stays in user space and the
+  console still takes a line afterwards, so "every shot 0 px and no arm fired" cannot be the instrument's default.
+
+## The load's interior: the resolver returns, and a name no file answers never reaches the loader (2026-11-30)
+
+Two boots on the overlaid disc, map index 12, the same schedule and the same waits -- only the name typed at the
+console differs, and the arm count does not. Both arm sets are committed files (`tools/xemu/arms/`, read with
+`SG1_BRK_FILE`), so the bytes that measure a branch outlive the run that used them: every pattern is the
+instruction's own bytes, and each occurs exactly once in `default.xbe` at the site its row names.
+
+- **A name no file answers reaches no loader arm** (`accD`). `loadgame nothere.sgs` for 110 s: four arms
+  (`open` `0x134eb1`, `pkgmissing` `0x72cec`, `filemissing` `0x72d39`, `alloc` `0x7305d`) are all armed -- the stub
+  reports four of four -- and **all four stay silent**. The boot is not a dead guest and not a lost keystroke: the
+  frame after the submit repaints 4,042 px, the CPU samples stay in user space (1 of 6 in kernel), and the
+  `checkpointload` line typed later in the same boot draws (62 px) and its submit repaints 17,084 px into a
+  HUD-less frame. So the console took the text and ran the command, and the route declined the name *before*
+  entering the loader. **The refusal arms are therefore unreachable by typing a name that does not exist** --
+  `PackageNotFound` and `FileNotFound` are the resolver's own branches, and the console route filters the name
+  ahead of them, which is why their silence in the acceptance boot says nothing about the resolver.
+- **The object call returns** (`accE`). The acceptance load, four arms: `resolver` `0x72b70` fires at **+26.2 s**,
+  `allocator` `0x6c8a0` at **+26.4 s**, `open` `0x134eb1` at **+35.1 s** and `postcall` `0x736dd` at **+35.3 s**.
+  `0x736dd` is the wrapper's call *after* the resolver returns and before it tests the result, and the wrapper has
+  one call site in the image (the loader's `0x134f64`), so the name resolution the load was thought to be stuck in
+  **completes**: the loader logs the composed name at +35.1 s, the wrapper enters the resolver, and the resolver's
+  value is in the wrapper's hand 0.2 s later. What is not measured is what the wrapper does with it -- `init`
+  (`0x134f74`) and `failed` (`0x135678`) are the next two sites, and only a boot that arms them says which.
+- **The resolver's first hit is the travel's, not the checkpoint's.** `0x72b70` is `Core_UnObj`, the engine's
+  general object loader, and the console route loads a level first: the arm fires 8.9 s before the checkpoint's
+  `Loading save game` log, so that hit is the travel's own load. With `--brk-copies=1` a label fires once and is
+  removed, so a body shared by the travel and the checkpoint reports the **earliest** hit and answers nothing about
+  the later one -- which is why `accE`'s reading of the checkpoint's own resolve rests on the wrapper's `postcall`
+  site, not on the resolver's entry.
+- **The kernel fall is the load's, not the instrument's.** `accD` and `accE` arm the same number of breakpoints on
+  the same disc with the same typing schedule; `accE` ends **6 of 6 samples in the kernel** 30 s after the submit
+  and its console never comes back (0 px on the `checkpointload` line and on both pad presses), while `accD` stays
+  in user space with a live console and a working pad. The set is not what costs the guest -- the load is.
+- **The artifact carries the arms.** `tools/xemu/checkpoint-load.py` reads the armed set out of `drive.py`'s own
+  lines into `arm` rows (`inventory/checkpoint_loads.csv`), so a silent arm and a fired one are rows rather than
+  prose, and this page's marker table is generated from them.
+
+<!-- generated:checkpoint-arms -->
+| run | step | arm | armed at | reading | detail |
+|---|---:|---|---|---|---|
+| `accD` | 73 | `open` | `0x134eb1` | silent | armed at 0x134eb1; no stop in 110s; 1 copy of 11 byte(s) in the dump |
+| `accD` | 73 | `pkgmissing` | `0x72cec` | silent | armed at 0x72cec; no stop in 110s; 1 copy of 12 byte(s) in the dump |
+| `accD` | 73 | `filemissing` | `0x72d39` | silent | armed at 0x72d39; no stop in 110s; 1 copy of 12 byte(s) in the dump |
+| `accD` | 73 | `alloc` | `0x7305d` | silent | armed at 0x7305d; no stop in 110s; 1 copy of 12 byte(s) in the dump |
+| `accE` | 73 | `open` | `0x134eb1` | fired | armed at 0x134eb1; eip 0x00134eb1, t+35.1s; 1 copy of 11 byte(s) in the dump |
+| `accE` | 73 | `resolver` | `0x72b70` | fired | armed at 0x72b70; eip 0x00072b70, t+26.2s; 1 copy of 16 byte(s) in the dump |
+| `accE` | 73 | `allocator` | `0x6c8a0` | fired | armed at 0x6c8a0; eip 0x0006c8a0, t+26.4s; 1 copy of 18 byte(s) in the dump |
+| `accE` | 73 | `postcall` | `0x736dd` | fired | armed at 0x736dd; eip 0x000736dd, t+35.3s; 1 copy of 14 byte(s) in the dump |
+<!-- /generated:checkpoint-arms -->
+
+The next instrument is the wrapper's other side: `object-return` `0x7370a`, `init` `0x134f74`, `failed` `0x135678`
+and the cast body `0x77300` -- four arms, one boot, the same disc.
 
 ## Not measured
 * The name of the `Actor`-side dword at `+0x548`: its owner is now bounded (*Whose `+0x548` the gate reads*),
   but the header the build compiled against, or a guest read of the class's property list, is what names it.
-* **The acceptance load itself**: the engine now reads the writer's file (*The acceptance boot's arms*): the
-  needle `checkpoint-set` wrote into `PlayerName` is in the guest after the load and absent before it. What is not
-  measured is the rest of the load -- the object call at `0x134f64` neither succeeded nor failed inside the 150 s
-  window, and the discriminating arms for the next boot are `0x736dd` (the wrapper's post-call) with `0x6c8a0`'s
-  entry. The file search behind the refusals is read (*What the object load asks the file table for*): it
-  enumerates `System\<name>*` and no checkpoint name can answer there, and `PackageNotFound` is silent when the
-  caller passes `LOAD_NoWarn`, so the arm a boot sees is the only evidence for that branch.
+* **The acceptance load itself**: the route is measured end to end up to the object call's return
+  (*The load's interior*): the loader logs the composed name and the resolver hands its value back 0.2 s later,
+  so the load is not stuck in `Core_UnObj`. What is not measured is the wrapper's other side -- whether it returns
+  the object to the loader (`object-return` `0x7370a`), and whether the loader then logs POST LOAD INITIALISATION
+  (`0x134f74`) or FAILED (`0x135678`). The guest falls to the kernel 30 s after the submit with four arms armed
+  and not with none (*A name no file answers reaches no loader arm* is the same instrument on a name that never
+  loads), so the fall follows the load. The file search behind the refusals is read (*What the object load asks
+  the file table for*): it enumerates `System\<name>*` and no checkpoint name can answer there, and the refusal
+  arms cannot be reached by typing a missing name at all -- the console route declines it before the loader.
 
 **Answered since this list was written, and kept out of it.** The dispatch slot is named in *The slot the load
 dispatches through*: `+0x10` is the two-argument `ProcessEvent` and `Actor` overrides it with a gate. The 32

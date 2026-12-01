@@ -1,0 +1,14 @@
+# The load's interior -- which side of the object call the guest stops on.
+#
+# The acceptance set (`load-acceptance.tsv`) says the load is entered and the object call does not return. These
+# three split that call: whether the name resolver was entered, whether Core_UnObj's allocator was entered behind
+# it, and whether the resolver returned at all. `open` is carried in as the reach control -- without it, three
+# silent arms are indistinguishable from a boot whose typing never arrived.
+#
+#   label <TAB> site (VA) <TAB> pattern <TAB> what the site is
+#
+#     tools/xemu/checkpoint-load.sh:  SG1_BRK_FILE=tools/xemu/arms/load-interior.tsv ...
+open	0x134eb1	68108f500050e81426f2ff	the `Loading save game: %s` log, on every route into the loader
+resolver	0x72b70	558bec6aff68366d3f0064a100000000	the name resolver's entry: the only body on the load's path that pushes a file or package literal
+allocator	0x6c8a0	83ec0c568b74242885f657751768c1150000	Core_UnObj's allocator, its first instruction after the frame
+postcall	0x736dd	e81e3c00008bf083c40485f67513	the wrapper's call *after* the resolver returns, before it tests the result
