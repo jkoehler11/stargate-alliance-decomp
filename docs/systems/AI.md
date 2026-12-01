@@ -63,8 +63,16 @@ map does name is the encounter script that spawns them.** With the T3D written a
 `AI_Jaffa_Horus_Med_single`, `AI_Jaffa_Horus_Med_Obs`, `Jaffa_Enc5`, `TSS_7A_B_Jaffa_01` — and 61 of the 73
 maps carry such names (601 distinct scripts, `inventory/squad_scripts.csv`). So the chain is
 `map → spawner → squad script → its default roster → bot classes`, with the first two links measured. This
-supersedes the earlier claim in this file that the question was not answerable from the `.unr` at all: it is
-answerable by encounter script today, and by roster once the roster classes are read — which they are: 58 of the 65 `SQUAD_*` `SquadRoster` subclasses decode (`docs/systems/SQUADS.md`, `inventory/squad_rosters.csv`), 129 members in total, 44 of them single-member rosters. What is still missing is the last hop: a roster's `Members` array is a run of two-byte serial numbers, not references, so a count does not yet name its pawns.
+supersedes the earlier claim in this file that the question was not answerable from the `.unr` at all, and the
+later one that the roster's members were serial numbers: they are **object references**. All 65 `SQUAD_*`
+`SquadRoster` subclasses decode (58 in `StargateContent`, 7 in `StargateVehicles`; `docs/systems/SQUADS.md`,
+`inventory/squad_rosters.csv`) and hold **137 members**. `Members` is a count and one compact index per member,
+each landing on a `SquadMember<n>` export owned by the roster's own `Class` export, and the member's class
+(`Roster_<Pawn>`) carries `PawnClass` — so `map -> spawner -> squad script -> roster -> member -> pawn class`
+ends on **53 pawn classes** with no hop missing (`inventory/squad_members.csv`). What the map side still owes
+is the join from an `IntelligentSpawner` to the placed `SQUAD_*` actor: the spawner names its squad through the
+`Squad` object property, not through `SuggestedSquadScript`, whose `TSS_*` names **no shipped package names at
+all** (0 of 619, `inventory/squad_script_names.csv`).
 
 They
 appear in shipped checkpoints instead — `BotSG` 890 instances, `JaffaBotLight` 324, `ScriptedController` 70,

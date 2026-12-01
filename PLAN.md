@@ -23119,3 +23119,41 @@ children (`docs/L1_READINESS.md`'s disc experiment, the runtime stream's instrum
 Files: `tools/property-record.py`, `tools/uscript-package.py`, `Makefile` (two targets), `inventory/property_record.csv`,
 `inventory/package_children.csv`, `docs/COMPILE.md`, `docs/L1_READINESS.md`, `docs/UNKNOWNS.md`, `docs/REBUILD.md`,
 `PLAN.md`, and the artifact index/hashes pair. No game data, no decompiled output.
+
+### Execution notes (2026-12-01, a roster's members are references, and the pawn chain ends on 53 classes)
+
+`docs/systems/AI.md`'s roster chain had one hop it called unreadable: `Members` was "a run of two-byte serial
+numbers, not references". It was the same two bytes decoded as a u16 instead of through the index codec.
+
+- **The hop closes with a population, not an example.** `tools/squad-rosters.py` now decodes `Members` as a count
+  and one compact index per member and requires every index to land on an export owned by the roster's own
+  `Class` export: **137 members over 65 rosters, 0 refusals**, every row `SquadMember<n>` in position order
+  (`inventory/squad_members.csv`). `0x7665` = 30,309 raw and 7,589 decoded, and 7,589 is `SQUAD_Anubis`'s
+  `SquadMember0`.
+- **The member's class names the pawn.** Each member's class is a `Roster_<Pawn>` and carries `PawnClass`:
+  **53 pawn classes** across the 137 members, all of them classes `inventory/classes.csv` declares. So
+  `roster -> member -> member class -> PawnClass` reads end to end.
+- **Seven rosters were in the wrong package, not missing.** `SQUAD_Alkesh_Bomber_Single` and six siblings are
+  `StargateVehicles` classes; the reader opened `StargateContent.u` only. All **65 of 65** read now (was 58).
+- **The roster tool could not run at all on `main`.** `class-defaults.choose()` grew a fifth element (the
+  contradicting-tag count) and `squad-rosters.py` still unpacked four, so every `--class`/sweep path died with
+  `ValueError: too many values to unpack` — the committed `squad_rosters.csv` predated the change. Fixed, with a
+  `--check` that validates the three artifacts against each other without the dump (`make ci`).
+- **The order presets are named.** 15 of 65 rosters set one, every value an inline object of a `Gameplay` class:
+  13 `ENGAGE_ORDER_ShootOnSight`, 1 `SHOOT_ORDER_Burst`, 1 `MOVE_ORDER_Charge` + `SHOOT_ORDER_Burst`. The preset
+  classes' own numbers are the next layer, and they are content.
+- **The spawner's script name resolves to nothing.** 619 distinct `TSS_*`/`AI_*` names over 61 maps; a scan of
+  all 18 packages' name tables and the six `System/*.ini` files finds **none** of them (control: `SQUAD_Anubis` is
+  in `StargateContent`'s table). `inventory/squad_script_names.csv` is the census.
+- **Docs corrected in place:** `docs/systems/SQUADS.md` (rewritten: members are references, the pawn chain, the
+  vehicle rosters, the presets, the script-name negative, a generated block), `docs/systems/AI.md` (the chain
+  paragraph), `docs/T3D.md` (the class-defaults bullet is settled), `docs/UNKNOWNS.md` (U51).
+
+**Not in this PR:** the map-side join (`IntelligentSpawner.Squad` -> placed `SQUAD_*` actor, the next
+instrument), the preset classes' numeric defaults, and the `vcall-dispatch` committed-artifact gate the previous
+run named (its own thread, next run).
+
+Files: `tools/squad-rosters.py`, `Makefile` (target + two `ci` lines), `inventory/squad_rosters.csv`,
+`inventory/squad_members.csv`, `inventory/squad_script_names.csv`, `docs/systems/SQUADS.md`,
+`docs/systems/AI.md`, `docs/T3D.md`, `docs/UNKNOWNS.md`, `PLAN.md`, and the artifact index/hashes pair. No game
+data, no decompiled output.
