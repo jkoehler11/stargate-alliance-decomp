@@ -1015,11 +1015,12 @@ show — prepending text moves *every* pair — and it is what a real edit looks
 payloads and the other 97 class texts in the package are the shipped bytes.
 
 **What it does not prove.** Nothing here boots: the edited package is the same disc experiment named above, now
-carrying an edited *text* as well as an edited body. It says nothing about a text edit that adds or removes a
-declaration — the *removal* half is the section below; the *added* half needs a `Function` payload's front, whose
-first five values are not decoded — and nothing about `defaultproperties`, which is not in `ScriptText` at all --
-that is `tools/uscript-defaults.py`'s measurement, and it now compiles **1,981 of 1,981** located blocks (the
-section below, `docs/COMPILE.md`).
+carrying an edited *text* as well as an edited body. It said nothing about a text edit that adds or removes a
+declaration; both halves are measured now — the *removal* in the section below, the *add* in the one after it (the
+`Function` front's five values are `inventory/export_front.csv`), and a `Function` other records override is
+remapped rather than refused (`make package-superdrop`, `docs/COMPILE.md`). It still says nothing about
+`defaultproperties`, which is not in `ScriptText` at all -- that is `tools/uscript-defaults.py`'s measurement, and it
+compiles **1,981 of 1,981** located blocks (the section below, `docs/COMPILE.md`).
 
 ## A declaration removed moves the export table, and the exports follow the text (measured 2026-11-30)
 
@@ -1038,11 +1039,11 @@ declarations after the cut have their pairs recomputed against the shorter text 
 package is the shipped bytes. So the pair is a position in a text whose declaration set moved, not a distance the
 writer has to search for.
 
-**What it does not prove.** The drop is the table's **last** record only — a middle removal renumbers every record
-after it, which is a different job and is named rather than attempted (`docs/UNKNOWNS.md` U46) — the name table
-keeps the dropped name (an unused entry is legal; removing it renumbers the name indices), and nothing here boots:
-the disc experiment above is still the next instrument, now able to carry one fewer export as well as an edited
-text.
+**What it does not prove.** This row is the table's **last** record; a middle removal renumbers every record after
+it and is measured on its own (1,809 -> 1,808 with 1,714 records moved, `docs/COMPILE.md`). The name table keeps the
+dropped name (an unused entry is legal; removing it renumbers the name indices — the round trip in the next section
+does take a name this project appended back), and nothing here boots: the disc experiment above is still the next
+instrument, now able to carry one fewer export as well as an edited text.
 
 ## The defaults half stops being a class-wide gap (measured 2026-11-30)
 

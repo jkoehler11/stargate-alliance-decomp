@@ -15,8 +15,10 @@
 #
 # `--drop PACKAGE/CLASS.FUNCTION` is the edit that removes a *declaration*: stage 6 drops its `Function` export and
 # payload and rewrites the header's export count, and the class's text must lose the same block (the `--edit` file
-# above), or the two disagree and stage 6 refuses. The package is an expected diff like an edited one. Only the
-# export table's last record can be dropped -- indices are positions (`docs/COMPILE.md`).
+# above), or the two disagree and stage 6 refuses. The package is an expected diff like an edited one. A record
+# dropped from the middle renumbers every later record, a record another declaration overrides is remapped to that
+# declaration's own `super`, and a record that owns exports (a function with parameters) is refused by name --
+# indices are positions (`docs/COMPILE.md`, `make package-superdrop`).
 #
 #   tools/build.sh --dry-run                      # everything that needs no compiler
 #   SG1_DUMP=~/sg1/dump tools/build.sh            # + the dump-side stages (target `full`)
