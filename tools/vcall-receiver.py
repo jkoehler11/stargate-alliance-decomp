@@ -73,9 +73,29 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 SITES = os.path.join(ROOT, "inventory", "vcall_dispatch_sites.csv")
 TABLES = os.path.join(ROOT, "inventory", "class_table_slot_pairs.csv")
 OUT = os.path.join(ROOT, "inventory", "vcall_receiver_sites.csv")
-HEADER = ["site_va", "slot", "reg", "function", "defining_va", "bytes", "form", "source",
+HEADER = ["site_va", "slot", "reg", "function", "function_va", "defining_va", "bytes", "form", "source",
           "base", "disp", "value", "value_kind", "candidates", "walk", "aligned", "oracle",
           "oracle_form", "origin", "origin_va", "origin_chain"]
+
+from docblock import emit  # noqa: E402
+
+DOC = os.path.join(ROOT, "docs", "NATIVE_CLASS_TREE.md")
+DOC_START = "<!-- generated:vcall-receiver -->"
+DOC_END = "<!-- /generated:vcall-receiver -->"
+DOC_ORIGIN_START = "<!-- generated:vcall-origins -->"
+DOC_ORIGIN_END = "<!-- /generated:vcall-origins -->"
+
+# `origin` is a machine value; the page reads it as a sentence.  The order is the page's, so the rows do
+# not shuffle when one population overtakes another.
+ORIGIN_LABELS = [
+    ("field", "a field of another object"),
+    ("stack", "a stack slot or a `pop`"),
+    ("call-result", "a call's return value"),
+    ("global", "an absolute `.data` address"),
+    ("this", "a copy of `this`"),
+    ("frame", "the stack-slot receiver itself"),
+    ("argument", "an argument"),
+]
 
 WINDOW = 24
 REGS = ["eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi"]
@@ -987,6 +1007,22 @@ def selftest():
         bad.append("census rows read as %r" % (got,))
     if census_sites("/nonexistent/census.csv"):
         bad.append("a missing census produced rows")
+    # The page's two blocks are built from rows, not from the image: a spanned site is not a real dispatch,
+    # and the origin table counts only the rows the oracle accepted.
+    rows = [
+        {"slot": "19", "source": "object-head", "oracle": "agree", "aligned": "yes", "origin": "field"},
+        {"slot": "20", "source": "not-a-boundary", "oracle": "spans", "aligned": "no", "origin": ""},
+        {"slot": "20", "source": "object-head", "oracle": "agree", "aligned": "yes", "origin": "frame"},
+    ]
+    block, origins = render(rows), render_origins(rows)
+    if "| `.text` pattern hits | 3 (slot 19: 1, slot 20: 2) |" not in block:
+        bad.append("hit row read %r" % block)
+    if "| real dispatch sites | **2** (slot 19: 1, slot 20: 1) |" not in block:
+        bad.append("real row read %r" % block)
+    if "| read from the function's own start (`aligned`) | 2 of 2 |" not in block:
+        bad.append("aligned row read %r" % block)
+    if "| a field of another object | 1 |" not in origins or "| a stack slot or a `pop` | 0 |" not in origins:
+        bad.append("origin table read %r" % origins)
     for line in bad:
         print("FAIL " + line)
     if bad:
@@ -999,6 +1035,56 @@ class _StubXbe:
 
     def read_va(self, va, n):
         raise KeyError(va)
+
+
+def load_sites(path):
+    with open(path, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def _slot_counts(subset):
+    return {s: sum(1 for r in subset if r["slot"] == s) for s in ("19", "20")}
+
+
+def render(rows):
+    """The page's hit table, from the committed `inventory/vcall_receiver_sites.csv` alone."""
+    real = [r for r in rows if r["oracle"] == "agree"]
+    not_boundary = [r for r in rows if r["source"] == "not-a-boundary"]
+    hits, nb, rl = _slot_counts(rows), _slot_counts(not_boundary), _slot_counts(real)
+    head = [r for r in rows if r["source"] == "object-head"]
+    stack = [r for r in rows if r["source"] == "stack"]
+    unread = [r for r in rows if r["source"] == "unread"]
+    aligned = [r for r in real if r["aligned"] == "yes"]
+    return "\n".join([
+        "| measurement | value |",
+        "|---|---|",
+        "| `.text` pattern hits | %d (slot 19: %d, slot 20: %d) |" % (len(rows), hits["19"], hits["20"]),
+        "| not an instruction boundary | **%d** (slot 19: %d, slot 20: %d) |"
+        % (len(not_boundary), nb["19"], nb["20"]),
+        "| real dispatch sites | **%d** (slot 19: %d, slot 20: %d) |" % (len(real), rl["19"], rl["20"]),
+        "| receiver = `[obj]`, the object's own first dword | **%d** |" % len(head),
+        "| receiver = a stack local (`mov reg,[ebp]`) | %d |" % len(stack),
+        "| receiver unread | **%d** |" % len(unread),
+        "| read from the function's own start (`aligned`) | %d of %d |" % (len(aligned), len(real)),
+    ])
+
+
+def render_origins(rows):
+    """Where the object pointer itself comes from, over the real sites only."""
+    real = [r for r in rows if r["oracle"] == "agree"]
+    tally = {}
+    for r in real:
+        tally[r["origin"] or "-"] = tally.get(r["origin"] or "-", 0) + 1
+    lines = ["| where the object pointer comes from | sites |", "|---|---:|"]
+    seen = set()
+    for key, label in ORIGIN_LABELS:
+        seen.add(key)
+        lines.append("| %s | %d |" % (label, tally.get(key, 0)))
+    for key in sorted(k for k in tally if k not in seen and k != "-"):
+        lines.append("| `%s` | %d |" % (key, tally[key]))
+    if tally.get("-") and sum(tally.values()) != tally.get("-", 0):
+        lines.append("| unread | %d |" % tally["-"])
+    return "\n".join(lines)
 
 
 def main():
@@ -1019,10 +1105,23 @@ def main():
     ap.add_argument("--check", action="store_true",
                     help="synthetic self-test; no dump, writes nothing")
     ap.add_argument("--summary", action="store_true", help="print the histogram only, write nothing")
+    ap.add_argument("--write-doc", nargs="?", const=DOC, default=None,
+                    help="render the page's two generated blocks from the committed artifact (%s)" % DOC)
+    ap.add_argument("--check-doc", nargs="?", const=DOC, default=None,
+                    help="recompute both blocks from the committed artifact and fail if the page disagrees")
     args = ap.parse_args()
     if args.check:
         selftest()
         return 0
+    if args.write_doc or args.check_doc:
+        if args.from_census:
+            ap.error("--write-doc/--check-doc read the committed artifact and cannot follow --from-census")
+        page = args.write_doc or args.check_doc
+        rows = load_sites(args.out)
+        write = bool(args.write_doc)
+        rc = emit(page, render(rows), DOC_START, DOC_END, write, "vcall-receiver")
+        rc |= emit(page, render_origins(rows), DOC_ORIGIN_START, DOC_ORIGIN_END, write, "vcall-receiver")
+        return rc
     if not args.xbe:
         ap.error("--xbe is required unless --check")
     exe = None if args.no_oracle else (args.oracle or shutil.which("objdump"))
@@ -1058,6 +1157,9 @@ def main():
                       oracle=oracle)
         row["slot"] = site["slot"]
         row["function"] = site["function"]
+        # The body's start travels with the row: a mangled C++ name cannot be parsed back into an address,
+        # and the field-owner's backward walk needs the start, not the name (`functions_of`).
+        row["function_va"] = site.get("function_va", "")
         rows.append(row)
     rows.sort(key=lambda r: (r["slot"], r["site_va"]))
     if not args.summary:

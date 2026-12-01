@@ -20,6 +20,8 @@ useful half of the answer; the runtime half is a breakpoint on the two bodies
     python3 tools/vcall-dispatch.py --xbe $SG1_DUMP/default.xbe
     python3 tools/vcall-dispatch.py --xbe ... -o /tmp/x.csv
     python3 tools/vcall-dispatch.py --check        # synthetic bytes, no dump, writes nothing
+    python3 tools/vcall-dispatch.py --check-doc    # the page's census block reproduces from the artifact
+    python3 tools/vcall-dispatch.py --write-doc    # ... and is regenerated when it does not
 
 **`--disp` reads the same grammar for another table offset, and slot 1 is where a field's own dispatcher
 lives.** `--disp 0x4` lists every `call [reg+0x4]` site, which is how a class that vtable-dispatches a
@@ -53,6 +55,21 @@ DISP8 = 0x40
 DISP32 = 0x80
 SLOTS = {0x4C: 19, 0x50: 20}
 HEADER = ["site_va", "section", "slot", "disp", "reg", "function_va", "function"]
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from docblock import emit  # noqa: E402
+
+DOC = os.path.join(REPO, "docs", "NATIVE_CLASS_TREE.md")
+DOC_START = "<!-- generated:vcall-dispatch -->"
+DOC_END = "<!-- /generated:vcall-dispatch -->"
+
+# The class-tree page splits the named bodies a hit lands in by who wrote them: the build's own UE2 code
+# carries a module prefix (`Core_`, `Engine_`, `IpDrv_`, `Gameplay_`, `Fire_`, `Gui_`, `stargate*`) or is a
+# destructor, while the statically linked Microsoft libraries are C++-mangled or `_cdecl` names.  The split
+# matters because only the first kind is the object layer the pair is supposed to belong to.
+GAME_PREFIXES = ("Core_", "Native_", "Engine_", "IpDrv_", "Gameplay_", "Fire_", "Gui_", "Stargate", "dtor_")
+SECTION_ORDER = (".text", ".data", ".rdata")
 
 
 def load_functions(path):
@@ -117,6 +134,65 @@ def scan(blob, base, slots=SLOTS):
     return sites
 
 
+def layer(name):
+    """`game` for the build's own code, `library` for a statically linked one, `unnamed` for `FUN_*`."""
+    if not name or name.startswith("FUN_"):
+        return "unnamed"
+    return "game" if name.startswith(GAME_PREFIXES) else "library"
+
+
+def load_sites(path):
+    with open(path, newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def render(rows):
+    """The page's census block, from the committed `inventory/vcall_dispatch_sites.csv` alone."""
+    def slot_counts(subset):
+        return {s: sum(1 for r in subset if r["slot"] == s) for s in ("19", "20")}
+
+    def named(subset):
+        return [r for r in subset if layer(r["function"]) != "unnamed"]
+
+    def bodies(subset):
+        return len({r["function"] for r in subset})
+
+    text_rows = [r for r in rows if r["section"] == ".text"]
+    regs = {}
+    for r in text_rows:
+        regs[r["reg"]] = regs.get(r["reg"], 0) + 1
+    order = [k for k in ("edx", "eax", "ecx", "edi", "ebx", "esi", "ebp") if regs.get(k)]
+    order += sorted(k for k in regs if k not in order)
+    by_reg = ", ".join("%s %d" % (k, regs[k]) for k in order)
+    if not regs.get("ebp"):
+        by_reg += " (never `ebp`)"
+    ts = slot_counts(text_rows)
+    game = named([r for r in text_rows if layer(r["function"]) == "game"])
+    library = named([r for r in text_rows if layer(r["function"]) == "library"])
+    all_text_named = named(text_rows)
+    lines = ["| measurement | value |",
+             "|---|---|",
+             "| candidate sites, all sections | %d |" % len(rows),
+             "| **`.text`, the game's own code** | **%d** |" % len(text_rows),
+             "| … slot 19 (`+0x4c`) / slot 20 (`+0x50`) | %d / %d |" % (ts["19"], ts["20"]),
+             "| … by register | %s |" % by_reg,
+             "| … inside a named function | **%d, in %d bodies** |" % (len(all_text_named), bodies(all_text_named)),
+             "| … of those, an object-layer body | %d, in %d bodies |" % (len(game), bodies(game)),
+             "| … of those, a statically linked library body | **%d, in %d bodies** |"
+             % (len(library), bodies(library)),
+             "",
+             "| section | sites | slot 19 | slot 20 |",
+             "|---|---:|---:|---:|"]
+    per = {}
+    for r in rows:
+        per.setdefault(r["section"], []).append(r)
+    names = [s for s in SECTION_ORDER if s in per] + sorted(s for s in per if s not in SECTION_ORDER)
+    for name in names:
+        sc = slot_counts(per[name])
+        lines.append("| `%s` | %d | %d | %d |" % (name, len(per[name]), sc["19"], sc["20"]))
+    return "\n".join(lines)
+
+
 def selftest():
     base = 0x1000
     blob = bytearray(b"\x90" * 64)
@@ -137,7 +213,31 @@ def selftest():
     functions = {base + 4: ("FUN_00001004", 0x40)}
     assert resolve(base + 8, functions) == (base + 4, "FUN_00001004")
     assert resolve(base + 100, functions)[1].startswith("FUN_00001004+0x")
-    print("selftest ok: two sites, displacement and SIB forms both classified")
+    # The page's block is built from rows, not from the image: three rows -- one dropped call in the engine,
+    # one library body, one unnamed -- assert the register line, the object-layer/library split and the
+    # per-section table at once.
+    rows = [
+        {"site_va": "0x1000", "section": ".text", "slot": "19", "disp": "0x4c", "reg": "ecx",
+         "function_va": "0x0ff0", "function": "Core_UnObjBas"},
+        {"site_va": "0x2000", "section": ".text", "slot": "20", "disp": "0x50", "reg": "edx",
+         "function_va": "0x1ff0", "function": "_prvExEBlockHypProcess"},
+        {"site_va": "0x3000", "section": ".text", "slot": "20", "disp": "0x50", "reg": "edx",
+         "function_va": "0x2ff0", "function": "FUN_00002ff0"},
+        {"site_va": "0x4000", "section": "D3DX", "slot": "20", "disp": "0x50", "reg": "ecx",
+         "function_va": "0x3ff0", "function": "?LoadJPG@CD3DXImage@@AAEJPBXK@Z"},
+        {"site_va": "0x5000", "section": ".rdata", "slot": "19", "disp": "0x4c", "reg": "eax",
+         "function_va": "0x4ff0", "function": "Core_UnObj"},
+    ]
+    block = render(rows)
+    assert "| candidate sites, all sections | 5 |" in block, block
+    assert "| **`.text`, the game's own code** | **3** |" in block, block
+    assert "| … inside a named function | **2, in 2 bodies** |" in block, block
+    assert "| … of those, an object-layer body | 1, in 1 bodies |" in block, block
+    assert "| … of those, a statically linked library body | **1, in 1 bodies** |" in block, block
+    assert "edx 2, ecx 1 (never `ebp`)" in block, block
+    assert "| `D3DX` | 1 | 0 | 1 |" in block, block
+    assert "| `FUN_00002ff0`" not in block, block
+    print("selftest ok: two sites, displacement and SIB forms both classified; the block split")
 
 
 def main():
@@ -148,10 +248,18 @@ def main():
     ap.add_argument("--check", action="store_true", help="synthetic self-test; no dump, writes nothing")
     ap.add_argument("--disp", help="read another table offset instead of slots 19/20, as 0x4; "
                                    "the value is the slot number (disp / 4)")
+    ap.add_argument("--write-doc", nargs="?", const=DOC, default=None,
+                    help="render the generated census block into this page (%s)" % DOC)
+    ap.add_argument("--check-doc", nargs="?", const=DOC, default=None,
+                    help="recompute the census block from the committed artifact and fail if the page disagrees")
     args = ap.parse_args()
     if args.check:
         selftest()
         return 0
+    if args.write_doc or args.check_doc:
+        page = args.write_doc or args.check_doc
+        rows = load_sites(args.out)
+        return emit(page, render(rows), DOC_START, DOC_END, bool(args.write_doc), "vcall-dispatch")
     if not args.xbe:
         ap.error("--xbe is required unless --check")
     slots = SLOTS
@@ -202,10 +310,15 @@ def main():
         sections[row["section"]] = sections.get(row["section"], 0) + 1
     print("%d site(s) in %d executable section(s)" % (len(rows), len(sections)))
     print("  per section: " + ", ".join("%s %d" % (k, v) for k, v in sorted(sections.items())))
-    # The engine's own code is `.text`; the seven library sections are statically linked Microsoft code whose
-    # `+0x50` is a field of some library struct, never slot 20 of a `UClass` table.
+    # The engine's own code is `.text`; the six library sections (D3DX, XONLINE, XNET, XGRPH, XPP, D3D) are
+    # statically linked Microsoft code whose `+0x50` is a field of some library struct, never slot 20 of a
+    # `UClass` table.  `.data` and `.rdata` carry a few hits of their own and are counted apart --
+    # "everything that is not `.text`" is not "the libraries", and the page read it that way once.
     summarise("game code (.text)", [r for r in rows if r["section"] == ".text"])
-    summarise("statically linked libraries", [r for r in rows if r["section"] != ".text"])
+    summarise("statically linked libraries",
+              [r for r in rows if r["section"] not in (".text", ".data", ".rdata")])
+    summarise(".data / .rdata (flagged executable)",
+              [r for r in rows if r["section"] in (".data", ".rdata")])
     print("wrote %s" % args.out)
     return 0
 

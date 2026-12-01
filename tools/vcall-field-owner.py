@@ -61,6 +61,25 @@ HEADER = ["site_va", "slot", "function", "field_va", "field_bytes", "field_form"
 # always sits a fixed distance from the opcode and the match is a boundary by construction.
 STORE_REGS = {0x05: "eax", 0x0D: "ecx", 0x15: "edx", 0x1D: "ebx", 0x35: "esi", 0x3D: "edi"}
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from docblock import emit  # noqa: E402
+
+DOC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                   "docs", "NATIVE_CLASS_TREE.md")
+DOC_START = "<!-- generated:vcall-field-owner -->"
+DOC_END = "<!-- /generated:vcall-field-owner -->"
+DOC_BASE_START = "<!-- generated:vcall-field-base -->"
+DOC_BASE_END = "<!-- /generated:vcall-field-base -->"
+
+# `base_origin` is a machine value; the page reads it as a sentence, in the page's order.
+BASE_LABELS = [
+    ("this", "the function's own object"),
+    ("global", "the absolute global singleton"),
+    ("stack", "the stack"),
+    ("incoming", "an incoming register"),
+]
+
 
 def store_before(buf, off):
     """The absolute store whose 4 address bytes start at `off`, or None.
@@ -167,9 +186,17 @@ def direct_callers(xbe, targets):
     return out
 
 
-def functions_of(value):
-    """`FUN_0001db50+0xa3` -> 0x0001db50."""
+def functions_of(value, by_name=None):
+    """`FUN_0001db50+0xa3` -> 0x0001db50; a mangled C++ name -> the symbol map's address for it.
+
+    Once the symbol map named the Xbox library bodies, a census row's `function` stopped being hex:
+    `?VoiceMailForPlayReady@CPlayersScreen@UIXNamespace@@QAEXXZ` parses to None, and a None start made the
+    base-register walk begin *at* the field load, which reads as "nothing wrote the base" (`incoming`).
+    That is how six of the eight `+0x220` singleton reads were lost in one regeneration.
+    """
     text = value.split("+")[0]
+    if by_name and text in by_name:
+        return by_name[text]
     if "_" in text:
         text = text.rsplit("_", 1)[-1]  # FUN_0001db50 / thunk_FUN_003e67ed -> the address
     try:
@@ -338,8 +365,86 @@ def selftest():
     if ins is None or ins.kind != "global" or (ins.disp & 0xFFFFFFFF) != 0x7B9BA0:
         bad += 1
         print("FAIL receiver decoder did not type mov eax,[abs] as a global")
+    # A mangled name in the census is not hex: the symbol map answers its start.  Without that lookup the
+    # base walk started at the field load and read `incoming` for six of the eight `+0x220` sites.
+    if functions_of("?LoadJPG@CD3DXImage@@AAEJPBXK@Z", {"?LoadJPG@CD3DXImage@@AAEJPBXK@Z": 0x468016}) != 0x468016:
+        bad += 1
+        print("FAIL a mangled symbol name did not resolve through the map")
+    if functions_of("?LoadJPG@CD3DXImage@@AAEJPBXK@Z") is not None:
+        bad += 1
+        print("FAIL a mangled symbol name parsed as a hex address")
+    rows = [{"field_offset": "0x4c", "field_base": "esi", "base_origin": "this", "global_va": ""},
+            {"field_offset": "0x4c", "field_base": "ebx", "base_origin": "stack", "global_va": ""},
+            {"field_offset": "0x220", "field_base": "eax", "base_origin": "global", "global_va": "0x007b9ba0"}]
+    block = render(rows)
+    if "| `+0x4c` | 2 | `ebx` 1, `esi` 1 | the function's own object / the stack |" not in block:
+        bad += 1
+        print("FAIL offset table read %r" % block)
+    base_block = render_base(rows)
+    if "| the absolute global `0x7b9ba0`, a singleton | 1 |" not in base_block:
+        bad += 1
+        print("FAIL base table read %r" % base_block)
     print("selftest: %d case(s), %d failure(s)" % (len(cases) + len(negatives) + 1 + len(store_cases) + 5, bad))
     return 1 if bad else 0
+
+
+def load_sites(path):
+    with open(path, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def _reading(subset):
+    """The `base_origin` values of one offset as the page's sentence, in a fixed order."""
+    seen = {r["base_origin"] for r in subset}
+    globals_ = sorted({int(r["global_va"], 16) for r in subset
+                       if r["base_origin"] == "global" and r["global_va"]})
+    parts = []
+    for key, label in BASE_LABELS:
+        if key not in seen:
+            continue
+        if key == "global" and globals_:
+            label = "the absolute global `.data:%s`" % ", ".join("0x%x" % g for g in globals_)
+        parts.append(label)
+    parts += ["`%s`" % s for s in sorted(seen - {k for k, _l in BASE_LABELS} - {""})]
+    return " / ".join(parts) or "-"
+
+
+def render(rows):
+    """The page's offset table, from the committed `inventory/vcall_field_owners.csv` alone."""
+    per = {}
+    for r in rows:
+        per.setdefault(r["field_offset"], []).append(r)
+    lines = ["| offset | sites | base register | reading |", "|---|---:|---|---|"]
+    for off in sorted(per, key=lambda o: (-len(per[o]), int(o, 16))):
+        subset = per[off]
+        bases = {}
+        for r in subset:
+            bases[r["field_base"]] = bases.get(r["field_base"], 0) + 1
+        base_text = ", ".join("`%s` %d" % (k, v)
+                              for k, v in sorted(bases.items(), key=lambda kv: (-kv[1], kv[0])))
+        lines.append("| `+%s` | %d | %s | %s |" % (off, len(subset), base_text, _reading(subset)))
+    return "\n".join(lines)
+
+
+def render_base(rows):
+    """Where each member load's base register itself comes from."""
+    tally = {}
+    for r in rows:
+        tally[r["base_origin"] or "-"] = tally.get(r["base_origin"] or "-", 0) + 1
+    globals_ = sorted({int(r["global_va"], 16) for r in rows if r["base_origin"] == "global" and r["global_va"]})
+    lines = ["| where the base register comes from | sites |", "|---|---:|"]
+    for key, label in BASE_LABELS:
+        if key == "global":
+            if globals_:
+                label = "the absolute global `%s`, a singleton" % ", ".join("0x%x" % g for g in globals_)
+            else:
+                label = "an absolute global"
+        lines.append("| %s | %d |" % (label, tally.get(key, 0)))
+    for key in sorted(k for k in tally if k not in {k for k, _l in BASE_LABELS} and k != "-"):
+        lines.append("| `%s` | %d |" % (key, tally[key]))
+    if tally.get("-"):
+        lines.append("| unread | %d |" % tally["-"])
+    return "\n".join(lines)
 
 
 def main():
@@ -354,9 +459,20 @@ def main():
     ap.add_argument("--summary", action="store_true", help="print the census, write nothing")
     ap.add_argument("--check", action="store_true",
                     help="synthetic self-test; no dump, writes nothing")
+    ap.add_argument("--write-doc", nargs="?", const=DOC, default=None,
+                    help="render the page's two generated blocks from the committed artifact (%s)" % DOC)
+    ap.add_argument("--check-doc", nargs="?", const=DOC, default=None,
+                    help="recompute both blocks from the committed artifact and fail if the page disagrees")
     args = ap.parse_args()
     if args.check:
         return selftest()
+    if args.write_doc or args.check_doc:
+        page = args.write_doc or args.check_doc
+        rows = load_sites(args.out)
+        write = bool(args.write_doc)
+        rc = emit(page, render(rows), DOC_START, DOC_END, write, "vcall-field-owner")
+        rc |= emit(page, render_base(rows), DOC_BASE_START, DOC_BASE_END, write, "vcall-field-owner")
+        return rc
     if not args.xbe:
         ap.error("--xbe is required unless --check")
 
@@ -371,6 +487,7 @@ def main():
     slots = table_slots(xbe, tables, names)
     modules = load_module_map(here)
     symbols = load_symbols(here)
+    by_name = {name: va for va, _size, name in symbols[1]}
     vmod = receiver_module()
     exe = args.objdump or shutil.which("objdump")
     if exe is None:
@@ -380,13 +497,13 @@ def main():
     with open(args.sites, newline="", encoding="utf-8") as fh:
         field_rows = [r for r in csv.DictReader(fh)
                       if r.get("origin") == "field" and r.get("origin_va")]
-    targets = {functions_of(r["function"]) for r in field_rows}
+    targets = {functions_of(r["function"], by_name) for r in field_rows}
     targets.discard(None)
     callers = direct_callers(xbe, targets)
 
     rows = []
     for src in sorted(field_rows, key=lambda r: (int(r["slot"]), r["site_va"])):
-        fn = functions_of(src["function"])
+        fn = int(src["function_va"], 16) if src.get("function_va") else functions_of(src["function"], by_name)
         field_va = int(src["origin_va"], 16)
         blob = xbe.read_va(field_va, 8)
         dec = decode_member_load(blob)

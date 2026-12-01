@@ -503,7 +503,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/value_layouts.csv` | 215 | 4 | `make ci` |
 | `inventory/vcall_dispatch_sites.csv` | 141 | 7 | `make vcall-dispatch` |
 | `inventory/vcall_field_owners.csv` | 28 | 27 | `make vcall-field-owner` |
-| `inventory/vcall_receiver_sites.csv` | 106 | 20 | `make vcall-field-owner` |
+| `inventory/vcall_receiver_sites.csv` | 106 | 21 | `make ci` |
 | `inventory/vehicle_seats.csv` | 25 | 7 | `make help` |
 | `inventory/voice_chat_mode_methods.csv` | 23 | 9 | `make native-method-notes` |
 | `inventory/voice_descs.csv` | 25 | 21 | `make help` |
