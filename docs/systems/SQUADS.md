@@ -247,7 +247,77 @@ roster row of the same class, a member's index run is `0..n-1` and matches its r
 a reference and a residue, and a start's `source` agrees with its number. Both blocks are rendered from the
 artifacts (`--check-doc` in `make ci`).
 
-## Not measured
+## The preset classes: eleven blocks, and three that ship none
 
-* The preset classes' own defaults — the numbers behind `ENGAGE_ORDER_ShootOnSight`, `MOVE_ORDER_Charge` and
-  `SHOOT_ORDER_Burst` (`docs/CLASS_DEFAULTS.md` is the reader; the values are content).
+The 14 classes behind those names are three families under three abstract bases, and the base carries the
+plumbing while each preset carries its knobs (`inventory/class_properties.csv`):
+
+| base | declares | subclasses |
+|---|---|---:|
+| `MoveOrder` | `MoveDuration`, `TargetActor`, `TargetTag`, `bCancelIfUnreachable`, `bTargetSearched` | 6 |
+| `ShootOrder` | `ShotsPerBurst`, `bAllowSuppressionFire`, `bForceFire` | 5 |
+| `EngagementOrder` | `bCanAttack`, `bCanInvestigate` | 3 |
+
+All three bases are `Abstract` and `EditInlineNew|CollapseCategories`, and each preset is
+`EditInlineNew|CollapseCategories` -- a preset is authored as an inline subobject, which is exactly the shape a
+roster's preset value has. The six `MoveOrder` presets and their base also carry class flag `0x8000000`, which
+is 13 classes in the whole build besides four `AIMSG_*`s and `AIMessage` -- the one mask
+`docs/systems/CHECKPOINTS.md`'s legend still leaves unnamed.
+
+Read at their own records, **eleven of the fourteen publish a defaults block and three publish none**
+(`tools/order-presets.py`, `make order-presets`, `inventory/order_presets.csv`). Eight of the eleven hold a
+single tag, and for five `MoveOrder` presets that tag is the knob the class itself declares
+(`MaxCoverRange`, `AllowedRadius`, `bStopWhenHidden`); the two `EngagementOrder` presets set one bool their
+base declares (`bCanAttack`, `bCanInvestigate`), and `SHOOT_ORDER_Single` sets the inherited `ShotsPerBurst`.
+The three blocks with more than one tag are `SHOOT_ORDER_Burst` (2), `SHOOT_ORDER_Charge` (2) and
+`SHOOT_ORDER_Snipe` (3).
+
+**The three with no block at all are `MOVE_ORDER_Charge`, `SHOOT_ORDER_Continuous` and
+`ENGAGE_ORDER_WaitUntilDamaged`, and the control is per class rather than the locator's own refusal:** every
+offset of each payload parses (157, 94 and 96 offsets) and the most declared property names any of those
+parses holds is **0** -- so there is no block anywhere in the payload to relocate, which is the shape
+`inventory/class_defaults_misses.csv` calls `empty-block`. They inherit every number and state how they differ
+in code: over the fourteen, **26 functions** are declared and **all 26 override a function the base chain
+declares, none is new**. `MOVE_ORDER_Charge` -- the only `MoveOrder` any roster names -- is one of the three:
+its four overrides (`ShouldUseCover`, `GetMaxDistToTarget`, `GetTargetActor`, `GetTargetDestination`) are its
+whole identity, and it sets nothing.
+
+**The bases are not where the numbers live either.** Read at their own records, the three abstract bases ship
+**one block between them**: `MoveOrder` publishes a single tag (`bCancelIfUnreachable`), and `ShootOrder` and
+`EngagementOrder` publish none -- no offset of their 93- and 94-byte payloads names a property they declare. So
+over the family as a whole (17 classes: 14 presets and 3 bases) there are **12 blocks and 5 that ship none**,
+and a preset that ships nothing inherits a chain whose only authored default in `GamePlay.u` is that one bool.
+That is why the values here are properties and not numbers: for six of the seventeen classes there is no
+number in the package to quote.
+
+**Who carries a preset: 21 properties over 10 classes, and the three are declared twice.** `SquadRoster` and
+`RosterEntry` both extend `Object` and *each* declares `MovePreset`, `ShootPreset` and `EngagementPreset`
+(`StargateGame`), so a squad class and a squad member entry have their own slots -- besides the map's
+per-placement override (571/516/412 above). `ACTION_SetBotMoveMode` and `ACTION_SetBotShootMode` take one as an
+argument, `BotBase`/`BotSG` hold one per mode, `SquadAIBasic`/`SquadAISG` hold the orders they switch to, and
+`CoverInfo` carries one inside a struct (`inventory/order_preset_sites.csv`). At class level only three of the
+fourteen are ever named: `ENGAGE_ORDER_ShootOnSight` by 13 rosters, `SHOOT_ORDER_Burst` by 2, `MOVE_ORDER_Charge`
+by 1.
+
+The values themselves are content and are not written here; the table is the property names, the count of a
+preset's own against its inherited ones, and who names it.
+
+<!-- generated:order-presets -->
+| preset | sets | own | rosters |
+|---|---|---:|---:|
+| `ENGAGE_ORDER_Investigate` | bCanInvestigate | 0 | 0 |
+| `ENGAGE_ORDER_ShootOnSight` | bCanAttack | 0 | 13 |
+| `ENGAGE_ORDER_WaitUntilDamaged` | *no block* | - | 0 |
+| `MOVE_ORDER_Advance` | MaxCoverRange | 1 | 0 |
+| `MOVE_ORDER_Charge` | *no block* | - | 1 |
+| `MOVE_ORDER_Fallback` | MaxCoverRange | 1 | 0 |
+| `MOVE_ORDER_Flee` | bStopWhenHidden | 1 | 0 |
+| `MOVE_ORDER_HoldPosition` | AllowedRadius | 1 | 0 |
+| `MOVE_ORDER_MaintainCover` | MaxCoverRange | 1 | 0 |
+| `SHOOT_ORDER_Burst` | RandomShotsPerBurst, ShotsPerBurst | 1 | 2 |
+| `SHOOT_ORDER_Charge` | bChargeFire, ShotsPerBurst | 1 | 0 |
+| `SHOOT_ORDER_Continuous` | *no block* | - | 0 |
+| `SHOOT_ORDER_Single` | ShotsPerBurst | 0 | 0 |
+| `SHOOT_ORDER_Snipe` | RandomShotsPerBurst, DesiredWeaponCharge, ShotsPerBurst | 2 | 0 |
+<!-- /generated:order-presets -->
+

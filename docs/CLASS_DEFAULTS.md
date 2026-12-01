@@ -1030,6 +1030,15 @@ and no body fills it*). So the 27-byte gap is not its stream either: the gap sta
 count-plus-pairs list, with one end still unexplained.
 
 
+* ~~**Whether the reader is usable on a real content family.**~~ **Measured, and three of the family ship
+  nothing** (`tools/order-presets.py`, `inventory/order_presets.csv`): the build's 14 order presets
+  (`MOVE_ORDER_*`, `SHOOT_ORDER_*`, `ENGAGE_ORDER_*`) are its smallest blocks, and the reader settles all 14 --
+  11 publish a block (8 of them one tag) and the 3 that publish none are `empty-block` records with the control
+  re-derived per class: every offset of the payload parses and none names a declared property. Read the same
+  way, the three abstract bases ship **one block between them**, so the family is 12 blocks over 17 classes. Values are
+  content and are not written; `docs/systems/SQUADS.md` carries the property names, the counts and the 21
+  properties that declare a preset.
+
 ## The 196 zero-fraction starts read a tag stream that names no property
 
 `inventory/class_defaults_per_class.csv` publishes a start for **2,181** classes, and **196** of those starts parse a
