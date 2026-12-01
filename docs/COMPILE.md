@@ -818,23 +818,23 @@ round trip is one tool's two halves rather than a fixture handed to the writer.
 | `SGPageBase.ButtonClick` -- 1 object param, 23 overrides | 1 | identical both ways |
 | `OptionsEditBase.SaveSettings` -- `bool` return | 1 | identical both ways |
 | `VirtualKeyboardPanel.UpdateKeyboard` -- 3 params | 3 | identical both ways |
-| `InGameMenu.ButtonClick` -- 1 object param | 1 | **differs** |
+| `InGameMenu.ButtonClick` -- 1 object param | 1 | **285,884 -> 285,177 -> 285,884**, identical both ways |
 | `SGPageBase.ChangeHint` -- `string` param, base two levels up | 1 | **285,884 -> 285,631 -> 285,884**, identical both ways |
 
-**Six of seven close byte for byte**, and the shapes they cover are the ones a compile loop meets: a declaration
+**Seven of seven close byte for byte**, and the shapes they cover are the ones a compile loop meets: a declaration
 whose base is in another package (its `Super` is an **import**, an entry whose object name is the function and whose
 `Outer` is the ancestor class), one whose base is a class the package does not extend but does descend from two
-levels up, and one whose return is a struct. The one that does not is named:
+levels up, and one whose return is a struct. The one that used not to close was a text-insertion question, and it is
+the rule now:
 
-* **`InGameMenu.ButtonClick` does not close, and the difference is where the text put the declaration back, not the
-  front.** The re-inserted declaration lands at line 20 / character 178 of the class text where the shipped one sits
-  at line 15 / character 100, so the payload's pair and its header dword move with it and the file is 516 bytes
-  different. That reading replaces the earlier note's "a front value the repoint path writes in one order", which
-  the bytes contradict: the front is the *result*, the insertion point is the cause. The missing input is the drop's
-  own span -- it knows the character offset and the exact bytes it cut (`drop_declaration` returns their length but
-  not their position), so `--before` currently names the declaration that follows instead. Re-inserting at the
-  recorded offset is the next instrument; `SGPageBase.ChangeHint` is the shape that measured the cross-package
-  half (the section below).
+**The declaration goes back where the cut started, so `--before` takes an offset.** `InGameMenu.ButtonClick` used to
+differ because the name anchor put the re-inserted text in front of the *next declaration*, which sits 84 characters
+past the cut: a comment banner between the two bodies is not whitespace, so the declaration, its pair and the whole
+class text moved with it (516 bytes). The drop knows the offset it cut at (`declaration_text` returns it),
+`--before` accepts `@OFFSET`, and `--roundtrip` passes the cut's own start, so the declaration goes back where the
+text had it and the package is the shipped file. `InGameInfoPanel.Update` had a 209-character banner between it and
+its neighbour and closes for the same reason (the locals section below). What is left of the sampled twelve is
+`CoopPlayerPanel.Timer`, and it is not a text or pair question at all -- see the next section.
 
 **What it does not prove.** A body that declares a `local` was still refused when this section was measured; the
 section below writes them. Nothing here boots: the disc experiment on `docs/L1_READINESS.md` is the runtime half, and
@@ -897,16 +897,19 @@ ways (`inventory/package_children.csv`); the three added here are the first to c
 | `CurrentProfilePanel.SetProfile` | 3 locals | **285,884 -> 285,049 -> 285,884**, identical both ways |
 | `CoopPlayerPanel.AddPlayer` | 1 local | **285,884 -> 285,275 -> 285,884**, identical both ways |
 | `InGameScoreboard.MyOnPreDraw` | 4 locals | **285,884 -> 284,242 -> 285,884**, identical both ways |
-| `InGameInfoPanel.Update` | 4 locals | **differs** |
-| `CoopPlayerPanel.Timer` | 7 locals | **differs** |
+| `InGameInfoPanel.Update` | 4 locals | **285,884 -> 284,913 -> 285,884**, identical both ways |
+| `CoopPlayerPanel.Timer` | 7 locals | **differs** (three `Next` links; text and pair identical) |
 
-**Seven of ten close byte for byte**, and what the two that do not have in common is not the locals' records -- every
-local row in this census matches its shipped record on all four rules -- but the position and the pair of the
-`Function` itself: both are declarations whose shipped `Children` chain is **not** in the order the text declares
-(`InGameInfoPanel.Update`'s are at table positions 411, 108, 1018, 366), and the add restores their records at those
-positions while the payload's `Line`/`TextPos` pair is recomputed from the text. Naming the difference is the next
-instrument: it is a pair or an insertion-point question (the same shape as `InGameMenu.ButtonClick`), not a local
-record's.
+**Eleven of twelve close byte for byte.** The two that used not to are settled on this page: `InGameInfoPanel.Update`
+was the insertion anchor (a 209-character banner between it and `Timer`, now the cut offset -- the section above) and
+closes; `CoopPlayerPanel.Timer`'s text, pair and local records are the shipped bytes. What differs there is the
+class's member chain: three `Next` values rotate -- `Timer` 1356 -> 1367, `AddPlayer` 1359 -> 1356, `MyOnDrawItem`
+1367 -> 1359 (shipped -> added) -- which is the link the drop recorded, not a local's record and not the pair. The
+drop's key for that row is `(StatusLB, AddPlayer, Function, 2)` and the package has no export named `StatusLB`, so
+the add's lookup misses and derives the link from the text's successor instead; which record actually holds the
+pointer is the next instrument (the one record this scan finds with `Next` 1359 is the class-level `AddPlayer`,
+export 1367, outer `CoopPlayerPanel`). Every local row in this census still matches its shipped record on all four
+rules.
 
 **What it does not prove.** Nothing here boots. A package whose export table has gained a record with locals has not
 been run, and the three rows above prove the bytes, not the loader -- that experiment is
@@ -999,10 +1002,11 @@ chain whose *next* level this file cannot name answers the next ancestor it can,
   `defaultproperties` — 2 of 2,319 classes keep it.)
 * ~~Whether a declaration that **takes arguments** can be *added*.~~ **Measured**: its parameter and return-value
   exports are records of their own (`inventory/property_record.csv`), `--add` builds them from the declaration, and
-  **six of seven** declarations drop and add back byte for byte — including one whose base is a class two levels up
-  in another package (`inventory/package_children.csv`, the section above). Still open: the seventh
-  (`InGameMenu.ButtonClick`'s insertion point), a body that declares a `local` (the record shape is measured, the
-  writer does not place them), and a name declared in two states (`--refresh-pairs`' refusal shape).
+  **all twelve** sampled declarations drop and add back byte for byte except one (`CoopPlayerPanel.Timer`, whose
+  residue is three member-chain `Next` links; `inventory/package_children.csv`, the section above) — including one
+  whose base is a class two levels up in another package and three that declare `local`s. Still open: the state
+  pair's link (the `Timer` row) and a name declared in two states (`--refresh-pairs`' refusal shape, which the
+  corpus does carry: 119 classes spell 562 function names more than once, 321 of them twice).
 * Whether a package this project wrote is accepted by a loader at package scale: the boot history on
   `docs/L1_READINESS.md` is per-body, and the whole-package disc is the next experiment there.
 * ~~What a delegate default's two indices mean as a name.~~ **Measured and written**: the pair is `{class export,

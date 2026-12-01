@@ -380,7 +380,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/package_check_code.csv` | 6 | 7 | `make package-check-pairs` |
 | `inventory/package_check_pairs.csv` | 168 | 5 | `make package-check-pairs` |
 | `inventory/package_check_quick.csv` | 168 | 9 | `make package-check-quick` |
-| `inventory/package_children.csv` | 12 | 20 | `make package-children` |
+| `inventory/package_children.csv` | 12 | 21 | `make package-children` |
 | `inventory/package_drop.csv` | 1 | 18 | `make package-drop` |
 | `inventory/package_emit.csv` | 18 | 18 | `make package-emit` |
 | `inventory/package_exports_summary.csv` | 18 | 6 | `make package-census` |
