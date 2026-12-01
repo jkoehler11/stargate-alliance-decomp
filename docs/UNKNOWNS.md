@@ -610,6 +610,24 @@ named as the loader's reader, has 0 `E8` callers and 0 dword references anywhere
 from the loader at any depth to four: dead code in this build. The next instrument is therefore `0x72b70`'s own
 arms, not the loader's return.
 
+**Measured 2026-11-30, two boots: the resolver returns, and a missing name never reaches the loader.** The two arm
+sets are committed files now (`tools/xemu/arms/load-acceptance.tsv`, `load-interior.tsv`, read through
+`SG1_BRK_FILE`), each pattern the instruction's own bytes and each occurring exactly once in `default.xbe` at the
+site its row names, so the instrument outlives the run. On the overlaid disc at map index 12, with the same
+schedule and four breakpoints in both boots: `loadgame nothere.sgs` (`accD`) arms `open`, `pkgmissing`,
+`filemissing` and `alloc` and **fires none of them**, while the guest stays in user space, repaints 4,042 px after
+the submit and still takes a console line afterwards (62 px typed, 17,084 px on that submit) -- so the console
+route declines a name that answers no file *before* the loader, and the refusal arms cannot be reached by typing
+one. The acceptance name (`accE`) fires all four: `resolver` `0x72b70` +26.2 s, `allocator` `0x6c8a0` +26.4 s,
+`open` `0x134eb1` +35.1 s, `postcall` `0x736dd` +35.3 s. The wrapper `0x73660` has one call site in the image, so
+the post-call firing 0.2 s after the `Loading save game` log is the **object call returning**: the load is not
+stuck in `Core_UnObj`. Its first resolver hit is the travel's own level load, 8.9 s earlier -- with
+`--brk-copies=1` a shared body reports only its earliest hit, which is why the checkpoint's own resolve is read
+through the wrapper's site and not the resolver's. The guest then falls to the kernel (6 of 6 samples at +30 s,
+dead console and pad), and `accD` shows that fall is the load's rather than the instrument's. Next: the wrapper's
+far side -- `object-return` `0x7370a`, `init` `0x134f74`, `failed` `0x135678`, the cast body `0x77300`.
+Depth: `docs/systems/CHECKPOINTS.md`, *The load's interior*.
+
 **Addresses, with no boot (2026-11-09).** The registration table (`inventory/native_targets.csv`, `docs/NATIVE_VM.md`
 *The registration table*) names both bodies: `GameInfo.SavePackage` is `0x00298bb0` and `GameInfo.LoadSaveGame` is
 `0x00149370`. So the `0x0012xxxx` neighbourhood search is no longer the way in — these are the two functions to read,
