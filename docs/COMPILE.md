@@ -76,6 +76,46 @@ measured under
 *Not measured* below: 315 of the 317 have nothing richer anywhere in the payload, and the two that do read a tag of
 type `Invalid` — the coincidence, not a missing property.
 
+## A declaration removed from the middle of the table (measured 2026-11-30)
+
+The drop above is one case: `DoNo` is its package's **last** record, which is why removing it moves nothing. The
+general edit -- a declaration dropped from the middle of a class's member chain -- moves everything after it,
+because a table's indices are positions. `tools/uscript-package.py --drop PACKAGE/CLASS.FUNCTION` now does it for a
+`Function`, and the fields that carry an index each have their own spelling (measured over all 18 packages):
+
+| where the reference lives | encoding | what the removal does to it |
+|---|---|---|
+| export record `class`, `super` | signed compact index -- **positive is an export number, negative an import** | `-1` on every value above the cut |
+| export record `outer` | plain `int32`, the 1-based export number | `-1` above the cut |
+| payload front: parent, text child, `Next`, `Children` | plain 1-based export numbers in the same signed slot space | `-1` above the cut, and the class's own chain is relinked first |
+
+**The case is `StargateMenus/VirtualKeyboardPanel.UpdateKeyboard`** -- export **95 of 1,809**, so 1,714 records
+follow it. `make package-midremove` is the run; the row is `$WORK/midremove` and the console carries the counts.
+
+| | shipped | dropped |
+|---|---|---|
+| exports | 1,809 | **1,808** |
+| the class's text | 16,583 characters | **15,768** (-815 characters, -36 lines) |
+| `Function` payloads written from the emitter | 334 | **333 of 333**, 0 refused |
+| payloads whose length changed | -- | **1** (the text; the function's payload is gone, not resized) |
+| pairs: exact / differ / absent | 333 / 1 / 0 | **316 / 1 / 0**; 16 shifted (10 unmoved, 6 by exactly the cut) |
+| `StargateMenus.u` | 285,884 bytes | **284,673** |
+| sha256 over two independent runs | -- | **identical** (`ecb0ec354536bc1a…`) |
+
+**What the read-back proves, and what it does not.** `verify_identity` compares the two tables at *name* level --
+each surviving record's own name, class, super and outer, resolved through the tables they point into, with record
+95 deleted -- so **1,808 of 1,808** records name the same object they named before; an index-level comparison would
+pass on a table that shifted a link into a neighbouring record, which is the one way this edit can be wrong while
+the file still reads. What is *not* measured is a payload that names an export for its own reasons: a defaults
+stream's object reference is written in **import** space by every block this project reproduces (1,986 of 1,986),
+so no such reference can move with an export renumber -- but a subobject export named from a defaults stream would,
+and the tool refuses a drop whose record another record names rather than guessing.
+
+**A function other records override is refused, not remapped.** `SGPageBase.InitComponent` (export 5) is the
+`super` of exports 148, 260 and 505, and dropping it would leave three front `Super` fields pointing at a record
+that no longer exists; the tool answers `is referenced by export 148's super, export 260's super, export 505's
+super` and writes nothing. 26 of that package's 334 functions are free of such a reference.
+
 ## The compile stage, joined: a whole package written from emitted bodies
 
 The distance between "the emitter reproduces every body it walks" and "a class compiles" was never a rule: it was

@@ -35,8 +35,10 @@ carry no defaults stream at all, `docs/COMPILE.md`), stages 5-6 run through the 
 project wrote, and stage 4b compiles the defaults the class carries into its binary property stream (**1,981 of
 1,981** blocks reproduce the shipped bytes, 0 refused, `make defaults-write`). What is still missing is not a stage
 of the container: it is a body the **emitter** compiles for a declaration the corpus does not carry (the writer
-takes one as `--body`, and an add's name entry as an appended name), a **middle** removal from either table, and the
-boot of a disc this pipeline writes.
+takes one as `--body`, and an add's name entry as an appended name) and the boot of a disc this pipeline writes. A
+**middle** removal is no longer one of them: `--drop` renumbers every record after the cut, so a `Function` can go
+from anywhere in a table (1,809 -> 1,808 exports, all surviving records naming the same object, `docs/COMPILE.md`);
+a middle removal from the **name** table is still refused, because a name is an index in every payload.
 
 ## The two targets (PLAN 6.4)
 
