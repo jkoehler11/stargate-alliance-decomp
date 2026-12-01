@@ -948,10 +948,29 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             continue
         raw = blobs[kid["index"]]
         old = ue2pkg.text_buffer(raw, "%s.%s" % (pname, cls_name))
+        # Where the text comes from decides what the add does. With a tree (`--text-dir`, the compile loop's case)
+        # the class's text **is** an input and already carries the new declaration -- inserting it again would
+        # spell it twice -- so the tree's text is used as it stands and the record is built from it. Without a
+        # tree the declaration is inserted into the shipped text: from `FUNCTION=FILE`, or (a declaration file
+        # names a whole declaration, so this is the round trip's own inverse) cut out of a text that carries it.
+        src = (new_texts or {}).get(cls_name.lower()) if new_texts else None
         try:
-            new_text, _at = insert_declaration(old, decl, before)
+            if src is not None:
+                decl, _before = declaration_text(src, fname)
+                new_text = src
+            elif decl is None:
+                raise ValueError("--add needs the declaration (FUNCTION=FILE) or a tree that carries it (--text-dir)")
+            else:
+                new_text, _at = insert_declaration(old, decl, before)
         except ValueError as exc:
             problems.append("%s.%s: %s" % (pname, cls_name, exc))
+            continue
+        if new_texts is not None and cls_name.lower() in new_texts and new_texts[cls_name.lower()] != new_text:
+            # A package written from a tree (`--text-dir`) takes the class's text **from the tree**, so the derived
+            # text and the tree's have to agree here exactly as they do for a drop: an added declaration that the
+            # tree does not spell would be a record whose class text does not carry it.
+            problems.append("%s: the tree's text and the derived text differ; an add inserts exactly one declaration"
+                            % cls_name)
             continue
         # `candidates` reports both declaration shapes (`strict` and `loose`) for one declaration, so the
         # question is how many *positions* the text names, not how many rows: a name declared twice is refused
@@ -1459,7 +1478,9 @@ def run(args):
         if st.get("texts_changed"):
             print("   text payloads: %d written, %d changed, %d resized"
                   % (st.get("texts", 0), st.get("texts_changed", 0), st.get("texts_resized", 0)))
-    for want in sorted(set(drops or {}) | set(adds or {})):
+    for want in sorted(set(drops or {}) | set(adds or {})) if not args.package else []:
+        # `--package` names one file, and a spec may name its class by the package's own name rather than the
+        # file's; the check is for a `--dump` run, where a spec can name a package the run does not carry.
         if want not in seen_packages:
             # A `--drop PACKAGE/...` whose package this run does not carry was silently ignored, which reads as
             # "the edit was applied" on a run that never touched it.
@@ -1866,6 +1887,58 @@ def check(_args):
             print("FAIL uscript-package: a bodyless prototype is not cut to its semicolon")
             return 1
         print("ok   uscript-package: a cut and an insert are inverses, body or prototype")
+
+        # The cascade's arithmetic, on a synthetic table: a `Function` at export 3 owns exports 4 and 5, a record
+        # above the cut (7) is named by another front, and two records sit **below** it (1, 2) so the shift is not
+        # "minus one everywhere". Every positive reference moves by the number of removed records below it, in one
+        # pass -- the case a one-record `renumber_after_removal` could not express.
+        names = ["n%d" % i for i in range(12)]
+        import types
+        synth = types.SimpleNamespace(path="synth-cascade.u", names=names, imports=[], data=b"")
+
+        def front(values):
+            return b"".join(pw.write_index(v) for v in values)
+
+        def row(index, name, outer=0, cls=-1, sup=0):
+            return {"index": index, "name": name, "outer": outer, "class": cls, "super": sup,
+                    "flags": 0, "size": 0, "offset": 0}
+
+        synth.exports = [row(0, 9), row(1, 10), row(2, 11, outer=1), row(3, 9, outer=3),
+                         row(4, 10, outer=3), row(5, 11, outer=1), row(6, 11, outer=1)]
+        synth_blobs = {0: front([0, 0, 2, 6, 9]) + b"\x00" * 8,      # class A: Children names export 6
+                       1: b"\x00" * 9,                               # a TextBuffer carries no front
+                       2: front([0, 0, 0, 4, 11]) + b"\x00" * 8,     # F: Children names its first parameter
+                       3: front([3, 0, 0, 0, 9]) + b"\x00" * 8,
+                       4: front([3, 0, 0, 0, 10]) + b"\x00" * 8,
+                       5: front([0, 0, 7, 0, 11]) + b"\x00" * 8,     # G's Next names export 7, above the cut
+                       6: front([0, 0, 0, 0, 11]) + b"\x00" * 8}
+        keep = [synth.exports[0], synth.exports[1], synth.exports[5], synth.exports[6]]
+        st = Stats()
+        moved, problems = renumber_after_removal(types.SimpleNamespace(**{**synth.__dict__,
+                                                                          "exports": keep}),
+                                                 {0: synth_blobs[0], 1: synth_blobs[1],
+                                                  5: synth_blobs[5], 6: synth_blobs[6]},
+                                                 {3, 4, 5}, st)
+        if problems:
+            print("FAIL uscript-package: a three-record cascade refused a table it should shift: %s" % problems[0])
+            return 1
+        if [e["index"] for e in keep] != [0, 1, 2, 3] or keep[2]["outer"] != 1 or keep[3]["outer"] != 1:
+            print("FAIL uscript-package: the cascade indexes are %s, two were removed below and above"
+                  % [e["index"] for e in keep])
+            return 1
+        gvals, _ = front_at(moved[2], 11)
+        avals, _ = front_at(moved[0], 9)
+        if gvals[:3] != [0, 0, 4] or avals[3] != 3:
+            print("FAIL uscript-package: the cascade fronts are %s and %s, want Next 7 -> 4 and Children 6 -> 3"
+                  % (gvals, avals))
+            return 1
+        bad = [row(0, 9, cls=3)]
+        _b, refused = renumber_after_removal(types.SimpleNamespace(**{**synth.__dict__, "exports": bad}),
+                                            {0: synth_blobs[0]}, {3, 4, 5}, Stats())
+        if not refused or "class" not in refused[0]:
+            print("FAIL uscript-package: a record whose class is removed was shifted onto another record")
+            return 1
+        print("ok   uscript-package: a cascade shifts every reference by the cuts below it, and refuses a dangling one")
 
         # A table that loses its last record: the export count in the header follows the model, and every payload
         # that is left reads back at the offset the re-laid table names.
