@@ -1,13 +1,13 @@
-package,class,function,exports,shipped_bytes,dropped_bytes,added_bytes,add_identical,drop_identical,sha_shipped,sha_dropped,sha_added,before,line,textpos,super,next,flags,relinked,note
-AmbientCreatures.u,TransientAmbientCreature,PickDestination,367 -> 364 -> 367,73342,73128,73342,yes,yes,24cf251151b9c9be,abaf7d38e90fad08,24cf251151b9c9be,PickSlaveDestination,243,6975,0,282,0x20002 (modifiers),1,
-StargateMenus.u,SGPageBase,InitComponent,1809 -> 1806 -> 1809,285884,284975,285884,yes,yes,773c6f97158e9c3e,f9943b3d84ab314a,773c6f97158e9c3e,MyKeyEvent,21,579,-86,265,0x20002 (modifiers),1,
-StargateMenus.u,SGPageBase,ButtonClick,1809 -> 1806 -> 1809,285884,285681,285884,yes,yes,773c6f97158e9c3e,78bcf356dd6e5901,773c6f97158e9c3e,isBackBN,67,1686,0,12,0x20002 (modifiers),1,
-StargateMenus.u,InGameMenu,ButtonClick,1809 -> 1806 -> 1809,285884,285177,285884,**no**,yes,773c6f97158e9c3e,c336e35ca242c092,117cf86c62a0b62a,Opened,20,434,16,259,0x20002 (modifiers),1,round trip does not close
-StargateMenus.u,OptionsEditBase,SaveSettings,1809 -> 1807 -> 1809,285884,285520,285884,yes,yes,773c6f97158e9c3e,c2243af896366296,773c6f97158e9c3e,(end of text),24,503,0,1251,0x20002 (modifiers),1,
-StargateMenus.u,VirtualKeyboardPanel,UpdateKeyboard,1809 -> 1808 -> 1809,285884,284673,285884,yes,yes,773c6f97158e9c3e,5034a3e37b0e2222,773c6f97158e9c3e,SwitchToKeyboard,256,6656,0,254,0x20003 (modifiers),1,
-StargateMenus.u,SGPageBase,ChangeHint,1809 -> 1807 -> 1809,285884,285631,285884,yes,yes,773c6f97158e9c3e,966448d7e1290f3d,773c6f97158e9c3e,(end of text),77,1828,-144,1435,0x20802 (modifiers),1,
-StargateMenus.u,CurrentProfilePanel,SetProfile,1809 -> 1804 -> 1809,285884,285049,285884,yes,yes,773c6f97158e9c3e,4800a1d2563fbb21,773c6f97158e9c3e,GetProfile,12,256,0,738,0x20002 (modifiers),1,
-StargateMenus.u,CoopPlayerPanel,AddPlayer,1809 -> 1803 -> 1809,285884,285275,285884,yes,yes,773c6f97158e9c3e,7b84c31dc3d47a2e,773c6f97158e9c3e,MyOnDrawItem,105,2160,0,1354,0x20002 (modifiers),1,
-StargateMenus.u,InGameScoreboard,MyOnPreDraw,1809 -> 1802 -> 1809,285884,284242,285884,yes,yes,773c6f97158e9c3e,ae9f965104d83e55,773c6f97158e9c3e,(end of text),100,3387,0,1338,0x20002 (modifiers),1,
-StargateMenus.u,InGameInfoPanel,Update,1809 -> 1804 -> 1809,285884,284913,285884,**no**,yes,773c6f97158e9c3e,f5cbb5d5bbabbb70,79db932a076507f8,Timer,31,989,0,1483,0x20002 (modifiers),1,round trip does not close
-StargateMenus.u,CoopPlayerPanel,Timer,1809 -> 1801 -> 1809,285884,284234,285884,**no**,yes,773c6f97158e9c3e,cb1c45433fda917f,e05a4d49c9f6fe42,AddPlayer,60,1213,696,1359,0x20802 (modifiers),1,round trip does not close
+package,class,function,exports,shipped_bytes,dropped_bytes,added_bytes,add_identical,drop_identical,sha_shipped,sha_dropped,sha_added,before,cut_at,line,textpos,super,next,flags,relinked,note
+AmbientCreatures.u,TransientAmbientCreature,PickDestination,367 -> 364 -> 367,73342,73128,73342,yes,yes,24cf251151b9c9be,abaf7d38e90fad08,24cf251151b9c9be,PickSlaveDestination,6914,243,6975,0,282,0x20002 (modifiers),1,
+StargateMenus.u,SGPageBase,InitComponent,1809 -> 1806 -> 1809,285884,284975,285884,yes,yes,773c6f97158e9c3e,f9943b3d84ab314a,773c6f97158e9c3e,MyKeyEvent,501,21,579,-86,265,0x20002 (modifiers),1,
+StargateMenus.u,SGPageBase,ButtonClick,1809 -> 1806 -> 1809,285884,285681,285884,yes,yes,773c6f97158e9c3e,78bcf356dd6e5901,773c6f97158e9c3e,isBackBN,1612,67,1686,0,12,0x20002 (modifiers),1,
+StargateMenus.u,InGameMenu,ButtonClick,1809 -> 1806 -> 1809,285884,285177,285884,yes,yes,773c6f97158e9c3e,c336e35ca242c092,773c6f97158e9c3e,Opened,304,15,356,16,259,0x20002 (modifiers),1,
+StargateMenus.u,OptionsEditBase,SaveSettings,1809 -> 1807 -> 1809,285884,285520,285884,yes,yes,773c6f97158e9c3e,c2243af896366296,773c6f97158e9c3e,(end of text),469,24,503,0,1251,0x20002 (modifiers),1,
+StargateMenus.u,VirtualKeyboardPanel,UpdateKeyboard,1809 -> 1808 -> 1809,285884,284673,285884,yes,yes,773c6f97158e9c3e,5034a3e37b0e2222,773c6f97158e9c3e,SwitchToKeyboard,6619,256,6656,0,254,0x20003 (modifiers),1,
+StargateMenus.u,SGPageBase,ChangeHint,1809 -> 1807 -> 1809,285884,285631,285884,yes,yes,773c6f97158e9c3e,966448d7e1290f3d,773c6f97158e9c3e,(end of text),1790,77,1828,-144,1435,0x20802 (modifiers),1,
+StargateMenus.u,CurrentProfilePanel,SetProfile,1809 -> 1804 -> 1809,285884,285049,285884,yes,yes,773c6f97158e9c3e,4800a1d2563fbb21,773c6f97158e9c3e,GetProfile,157,12,256,0,738,0x20002 (modifiers),1,
+StargateMenus.u,CoopPlayerPanel,AddPlayer,1809 -> 1803 -> 1809,285884,285275,285884,yes,yes,773c6f97158e9c3e,7b84c31dc3d47a2e,773c6f97158e9c3e,MyOnDrawItem,2079,105,2160,0,1354,0x20002 (modifiers),1,
+StargateMenus.u,InGameScoreboard,MyOnPreDraw,1809 -> 1802 -> 1809,285884,284242,285884,yes,yes,773c6f97158e9c3e,ae9f965104d83e55,773c6f97158e9c3e,(end of text),3198,100,3387,0,1338,0x20002 (modifiers),1,
+StargateMenus.u,InGameInfoPanel,Update,1809 -> 1804 -> 1809,285884,284913,285884,yes,yes,773c6f97158e9c3e,f5cbb5d5bbabbb70,773c6f97158e9c3e,Timer,652,28,780,0,1476,0x20002 (modifiers),1,
+StargateMenus.u,CoopPlayerPanel,Timer,1809 -> 1801 -> 1809,285884,284234,285884,**no**,yes,773c6f97158e9c3e,cb1c45433fda917f,e05a4d49c9f6fe42,AddPlayer,1027,60,1213,696,1359,0x20802 (modifiers),1,round trip does not close

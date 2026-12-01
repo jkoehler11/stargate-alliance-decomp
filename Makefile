@@ -2014,9 +2014,10 @@ property-record:
 	@$(PYTHON) tools/property-record.py --dump "$(SYSTEM_DIR)" -o inventory --csv inventory/property_record.csv
 
 # 6.1's declaration set, closed in the other direction: `--drop` removes a declaration *and* the records it owns, so
-# `--add` has to write them too, or the package declares a function whose arguments no record declares. Seven
+# `--add` has to write them too, or the package declares a function whose arguments no record declares. Twelve
 # declarations, each a drop and an add with the shipped table positions, overrides and predecessor link: drop->add
-# must give the shipped package back byte for byte, and add->drop the dropped one (`inventory/package_children.csv`).
+# must give the shipped package back byte for byte -- the insert anchor is the offset the cut started, not the next
+# declaration's name -- and add->drop the dropped one (`inventory/package_children.csv`).
 CHILDREN ?= StargateMenus/SGPageBase.InitComponent AmbientCreatures/TransientAmbientCreature.PickDestination \
 	StargateMenus/SGPageBase.ButtonClick StargateMenus/InGameMenu.ButtonClick \
 	StargateMenus/OptionsEditBase.SaveSettings StargateMenus/VirtualKeyboardPanel.UpdateKeyboard \

@@ -2927,9 +2927,18 @@ report cites file-level evidence for each claim.
       through `active_arms`: this build compiled the XBox arms, so a `local` inside `#ifdefPS2` is text and not a
       record (seven over the corpus, `Weapon.RenderOverlays`'s `NewScale3D` the first). `--add` writes all four
       fields: `CurrentProfilePanel.SetProfile` (3 locals), `CoopPlayerPanel.AddPlayer` (1) and
-      `InGameScoreboard.MyOnPreDraw` (4) each drop and add back byte for byte (**seven of ten** sampled declarations
-      now close, `inventory/package_children.csv`); `InGameInfoPanel.Update` and `CoopPlayerPanel.Timer` still differ,
-      and it is the `Function`'s pair/insertion point, not a local's record. What is left of 6.1 is a body the
+      `InGameScoreboard.MyOnPreDraw` (4) each drop and add back byte for byte; `InGameInfoPanel.Update` and
+      `CoopPlayerPanel.Timer` still differ, and it is the `Function`'s pair/insertion point, not a local's record.
+      **A declaration goes back where the text had it (2026-12-01):** `--add` inserted in front of the next
+      *declaration*, so anything but whitespace between the two moved it -- an 84-character banner put
+      `InGameMenu.ButtonClick` 84 characters late (pair, header dword, 516 bytes) and a 209-character one did the
+      same to `InGameInfoPanel.Update`. `declaration_text` now returns the offset it cut at, `--before` takes
+      `@OFFSET`, and `--roundtrip` passes it: **eleven of the twelve sampled declarations drop and add back byte
+      for byte** (`inventory/package_children.csv`, now with a `cut_at` column; `docs/COMPILE.md`). The twelfth,
+      `CoopPlayerPanel.Timer`, is a different question -- its text, pair and local records are the shipped bytes and
+      three member-chain `Next` values rotate (1356 / 1359 / 1367), with the drop's relink key naming
+      `StatusLB.AddPlayer`, an export the package does not have -- so the state/class link the drop records is the
+      next instrument (`docs/UNKNOWNS.md` U46). What is left of 6.1 is a body the
       **emitter** compiles for a new construct and the boot of a disc built from a regenerated `System/` (the runtime
       stream's instrument).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check

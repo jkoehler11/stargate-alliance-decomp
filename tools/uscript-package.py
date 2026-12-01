@@ -751,12 +751,22 @@ def function_payload(front, line, textpos, size, body, flags):
 def insert_declaration(text, decl, before):
     """The class text with `decl` inserted immediately before the declaration named `before`.
 
-    The anchor is a *declaration*, not a character offset, because the pair a `Function` carries is a position in
-    this text: inserting in front of a known declaration is what a compiler sees when a source file gains a
-    function, and it is the inverse of `drop_declaration`'s cut when `decl` is the text that was cut.
+    `before` is a declaration name or `@OFFSET`, the character offset a drop cut the declaration from. The name
+    anchor is what a compiler sees when a source file gains a function; the offset is the inverse of
+    `drop_declaration`'s cut, and it is the only anchor that restores the shipped text when anything but whitespace
+    sits between the declaration and the next one -- a comment banner or a state block moves the name anchor by its
+    own length (`InGameMenu.ButtonClick` 84 characters, `InGameInfoPanel.Update` 209).
     """
     if before is None:
         return text + decl, len(text)
+    if before.startswith("@"):
+        try:
+            pos = int(before[1:])
+        except ValueError:
+            raise ValueError("the anchor %r is not @OFFSET" % before)
+        if not 0 <= pos <= len(text):
+            raise ValueError("the anchor @%d is outside the class text (%d characters)" % (pos, len(text)))
+        return text[:pos] + decl + text[pos:], pos
     hits = [m for m in sd._SRC_FUNC.finditer(text) if m.group(2).lower() == before.lower()]
     if not hits:
         raise ValueError("the text declares no %r to insert before" % before)
@@ -1088,12 +1098,14 @@ def drop_declaration(text, fname):
 
 
 def declaration_text(text, fname):
-    """The text `drop_declaration` cuts for `fname`, and the declaration that follows it: `(decl, next_name)`.
+    """The text `drop_declaration` cuts for `fname`, the declaration that follows it, and where the cut starts:
+    `(decl, next_name, start)`.
 
     The cut is from the keyword through the closing brace and the blank line that separated it from the next
-    declaration, so its own bytes are the inverse of the same function: inserting them back in front of the
-    declaration that followed restores the text character for character. That is what makes "a drop and an add are
-    inverses" a test rather than a claim.
+    declaration, so its own bytes are the inverse of the same function: inserting them back at `start` restores the
+    text character for character. That is what makes "a drop and an add are inverses" a test rather than a claim,
+    and `start` is why the insert takes an offset as well as a name: the declaration that follows can sit past a
+    comment banner, which a name anchor would put the cut text after.
     """
     hits = [m for m in sd._SRC_FUNC.finditer(text) if m.group(2).lower() == fname.lower()]
     if len(hits) != 1:
@@ -1110,7 +1122,7 @@ def declaration_text(text, fname):
         else:
             break
     after = next((x for x in sd._SRC_FUNC.finditer(text, cut)), None)
-    return text[m.start():cut], (after.group(2) if after else None)
+    return text[m.start():cut], (after.group(2) if after else None), m.start()
 
 
 def _block_end(text, pos):
@@ -1485,7 +1497,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         src = (new_texts or {}).get(cls_name.lower()) if new_texts else None
         try:
             if src is not None:
-                decl, _before = declaration_text(src, fname)
+                decl, _before, _start = declaration_text(src, fname)
                 new_text = src
             elif decl is None:
                 raise ValueError("--add needs the declaration (FUNCTION=FILE) or a tree that carries it (--text-dir)")
@@ -2211,8 +2223,8 @@ def run(args):
 
 
 ROUND_COLUMNS = ["package", "class", "function", "exports", "shipped_bytes", "dropped_bytes", "added_bytes",
-                 "add_identical", "drop_identical", "sha_shipped", "sha_dropped", "sha_added", "before", "line",
-                 "textpos", "super", "next", "flags", "relinked", "note"]
+                 "add_identical", "drop_identical", "sha_shipped", "sha_dropped", "sha_added", "before", "cut_at",
+                 "line", "textpos", "super", "next", "flags", "relinked", "note"]
 
 NEW_COLUMNS = ["package", "class", "function", "decl_chars", "body", "name_index", "names", "exports",
                "shipped_bytes", "added_bytes", "dropped_bytes", "add_identical", "drop_identical",
@@ -2355,14 +2367,19 @@ def run_roundtrip(args, bodies, conflicts):
             row.update({"package": pname, "class": cls, "function": fname, "exports": len(pkg0.exports)})
             key = next((k for k in texts if k.lower() == cls.lower()), None)
             try:
-                decl, nxt = declaration_text(texts[key][0] if key else "", fname)
+                decl, nxt, cut_at = declaration_text(texts[key][0] if key else "", fname)
             except ValueError as exc:
                 row["note"] = str(exc)
                 rows.append(row)
                 bad += 1
                 continue
-            before = args.before or nxt
-            row["before"] = before or "(end of text)"
+            # The insertion anchor is the offset the cut started at, not the following declaration's name: anything
+            # that is not whitespace between the two (a comment banner, a state block) moves a name anchor by its
+            # own length, which is what put `InGameMenu.ButtonClick` 84 characters and `InGameInfoPanel.Update` 209
+            # past where the shipped text had them (`docs/COMPILE.md`).
+            before = args.before or "@%d" % cut_at
+            row["before"] = before if args.before else (nxt or "(end of text)")
+            row["cut_at"] = cut_at
             # Where the retail compiler put the records: the round trip restores the shipped positions because the
             # *order* is the compiler's choice (PLAN 6.3) and the claim being tested is the record's content, not
             # its place. The positions are read from the shipped table, in the order the writer appends: the
@@ -2614,12 +2631,23 @@ def check(_args):
 
         # A cut and an insert are inverses: the text `declaration_text` takes out is the text `--add` puts back,
         # character for character, and `_block_end` reads a bodyless prototype and a body the same way.
-        back, after = declaration_text(body, "Opener")
+        back, after, start = declaration_text(body, "Opener")
         if after != "Closer" or insert_declaration(cut_text, back, after)[0] != body:
             print("FAIL uscript-package: a cut declaration does not insert back where it was")
             return 1
+        # The offset anchor is the drop's own span, and it is the only one that restores a text whose declarations
+        # are separated by something other than whitespace: a name anchor puts the cut text after the comment.
+        gapped = body.replace("function int Closer", "// banner\r\nfunction int Closer")
+        gcut, _gnext, gstart = declaration_text(gapped, "Opener")
+        gdropped, _ = drop_declaration(gapped, "Opener")
+        if insert_declaration(gdropped, gcut, "@%d" % gstart)[0] != gapped:
+            print("FAIL uscript-package: the cut offset does not restore a text with a comment after the cut")
+            return 1
+        if insert_declaration(gdropped, gcut, "Closer")[0] == gapped:
+            print("FAIL uscript-package: the name anchor restored a text whose comment sits between declarations")
+            return 1
         proto = "function int Bare();\r\n\r\nfunction int Kept()\r\n{\r\n\treturn 1;\r\n}\r\n"
-        got, nxt = declaration_text(proto, "Bare")
+        got, nxt, _gstart = declaration_text(proto, "Bare")
         if got != "function int Bare();\r\n\r\n" or nxt != "Kept":
             print("FAIL uscript-package: a bodyless prototype is not cut to its semicolon")
             return 1
@@ -2775,8 +2803,9 @@ def main():
     ap.add_argument("--roundtrip-new", action="append", metavar="PACKAGE/CLASS.FUNCTION=DECL",
                     help="add a declaration the corpus does not carry (with --body) and drop it again: the shipped "
                          "file must come back byte for byte")
-    ap.add_argument("--before", metavar="DECL",
-                    help="the declaration --add inserts in front of; default: the one after the anchor's own")
+    ap.add_argument("--before", metavar="DECL|@OFFSET",
+                    help="where --add inserts: a declaration name, or @N for the character offset a drop cut from "
+                         "(what --roundtrip passes); default: the end of the class text")
     ap.add_argument("--roundtrip", action="append", metavar="PACKAGE/CLASS.FUNCTION",
                     help="drop that declaration, add it back, and report whether the file returns: "
                          "drop->add == shipped and add->drop == dropped")
