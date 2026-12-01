@@ -786,8 +786,11 @@ and the 2,319 is that roster's count.
 ## Not measured
 
 * Whether the shipped source compiles clean — `L1` stays `--` in `docs/STATUS.md`, not `0%`.
-* Whether the classes that are ready would produce byte-identical bytecode: the emitter says every body it walks
-  is identical, which is a statement about the shipped source, not about a change.
+* ~~Whether the classes that are ready would produce byte-identical bytecode.~~ **The text-only half is
+  measured**: an edit that adds a comment and no statement leaves **11,669 of 11,687** bodies byte-identical, and
+  the 18 that move are the bodies carrying an `assert`, whose operand the compiler writes from the text's position
+  (`tools/uscript-invariance.py`, `make edit-invariance`, `docs/L1_READINESS.md`). What is still open is a body
+  whose *statements* differ -- the 3.7 comparator -- not the layout.
 * ~~Whether the 317 one-tag blocks are *complete* for their classes.~~ **Measured, with two named rows.** The
   block's own extent cannot answer it (a parse that ends on the payload's last byte has no room *after* it, but a
   wrong start could have skipped a tag in front), so the same every-offset scan `tools/defaults-no-block.py` uses

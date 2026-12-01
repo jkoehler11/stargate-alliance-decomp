@@ -1093,3 +1093,59 @@ properties, reaches a terminator and ends on the payload's last byte: **none of 
 scan recovers the block of **40 of 40** control classes at its located start. So readiness is **2,319 of 2,319** —
 the payloads carry no defaults stream and a rebuild writes nothing there, which is a `no-block` state beside the
 246 `empty` ones.
+
+<!-- BEGIN edit-invariance -->
+## A text-only edit: the corpus does not move, and what does is an `assert` (measured 2026-12-01)
+
+Every score above compiles **the shipped text**, so a front end that echoed the package's own payload would
+pass all of them and the corpus could not tell the two apart. `tools/uscript-invariance.py`
+(`make edit-invariance`, `inventory/edit_invariance.csv`) is the first census here whose input is not the
+corpus: it puts a comment -- `\t// invariance\n`, 15 bytes -- immediately after every function body's opening
+brace in the extracted tree, recompiles the corpus from that text, and asks every body for the shipped bytes.
+
+| | |
+|---|---:|
+| bodies edited in the tree | **11,898** over **2,319** class files, 178,470 bytes inserted |
+| bodies the emitter walks from that text | **11,687**, in 16 of the 18 packages (`Fire` and `UnrealEd` carry no body) |
+| byte-identical to the shipped body | **11,669** |
+| differing | **18** |
+| refused | **0** |
+
+**The 18 that move all carry a text-position operand the compiler writes** (see `AccessControl.PreBeginPlay`, `Actor.Crash`, `DefaultPhysicsVolume.Destroyed`, `GameInfo.GetServerPort`, `TestInfo.OtherStatic`, `TestInfo.PostBeginPlay`, `TestInfo.TestOptionalOut`, `TestInfo.TestQ`, `TestInfo.TestStatic`, `TestInfo.TestStructBools`, `TestInfo.TestSwitch`, `TestInfo.Tick`, `UWindowList.GraftLeft`, `UWindowList.GraftRight`, `UWindowList.InsertItemBefore`, `UWindowList.LeftMost`, `UWindowList.RightMost`, `UdpGamespyQuery.PreBeginPlay`).
+17 of the 18 residue rows spell an `assert` in their own source and one does not
+(`UdpGamespyQuery.PreBeginPlay`), so the governing rule is the operand, not the statement: the assert is
+where 17 of them happen to be. What differs is that operand
+-- the value the compiler writes from the text's position -- so an edit that adds a line and no statement
+still moves those bytes, and a compile loop has to expect it. The emitter is not wrong here: it writes the
+operand from the edited text, which is why an emitted body is the shipped one on the shipped text and
+differs by exactly that value once the line moves. Which number the operand is (the line, or the character
+position) is **not measured**: the next instrument is one assert body compiled from a text with a blank
+line inserted in front of it, which separates the two candidates.
+
+For the other 11,669 the comment is invisible, which is what a compiler must be: the parser reads the same
+statements, the type tables answer the same rows, and the bytes are the shipped ones because the text said
+the same thing. That is evidence a payload-copying tool could not have produced, and the only test on this
+page whose input the corpus does not contain.
+
+**The same edit through the writer.** `StargateMenus.u` written from that tree with `--text-dir` and
+`--refresh-pairs`:
+
+| | shipped | edited |
+|---|---:|---:|
+| the file | 285884 bytes | **290924** (+5040) |
+| `Function` payloads written from the emitter | 334 | **334**, 0 carried |
+| text payloads written / changed / resized | -- | **98 / 88 / 88** |
+| pairs moved by the class text's whole length | -- | **87** |
+| pairs that moved by something else | -- | **247** |
+| pairs equal to the shipped one plus the insertions in front of them | -- | **328 of 334** |
+
+The last row is the rule: a pair is a **position**, so a declaration's pair moves by the bytes inserted in
+front of it -- 15 per body ahead of it in its class -- which is why only the 87 declarations that no
+insertion precedes move by the whole class-text delta. The 6 that do not fit are the U46 residue this page
+already carries (a name the text declares twice, or a shipped pair that is not its declaration's position).
+
+**What it does not prove.** Nothing boots: the package this edit writes is an input of the disc experiment
+below, not a run. And a comment is the cheapest text-only edit; a rename or a reformat that changes a
+statement's own characters is a different question, and the assert rows say the answer will depend on where
+the edit lands rather than only on what it spells.
+<!-- END edit-invariance -->
