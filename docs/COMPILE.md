@@ -691,6 +691,18 @@ against it rather than guessed.
 behavioural change, and no package carrying an edited stream has been booted — that disc is the other stream's
 instrument (rebuild the hybrid tree with `--defaults-dir`, then `checkpoint-load.sh`).
 
+## The writer's output is a function of its input, not of its order (measured 2026-12-01)
+
+PLAN 6.3 asks for a rebuild that diffs cleanly between runs. After the emit determinism, the residue it named was a
+compiler's *ordering*; this is the writer's half of that, and it is the half a repeated run cannot reach: two runs of
+one command agree because both walk the tree in the same order and hash with the same seed, so an order-dependent
+writer reads exactly like a deterministic one. `tools/package-order.py` (`make package-order`,
+`inventory/package_order.csv`) runs stage 6 three ways over the same eighteen packages — hash seed 0, seed 31337,
+and a class tree whose files were **created** in reverse listing order — and every package is the same bytes each
+time: **18 of 18 identical, 0 differ**, 12,472 `Function` payloads and 2,319 class texts written per run. So the
+tables, the payload order and the name indices are a function of the input; what 6.3 still leaves to a compiler is
+which order *it* would have chosen. `--check` in `make ci` holds the committed rows to three runs each.
+
 ## What still has to be true before 3.6 can start
 
 1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route or the
@@ -734,6 +746,9 @@ instrument (rebuild the hybrid tree with `--defaults-dir`, then `checkpoint-load
   like, not a property the block is missing. So the located one-tag block stands on both, and the pair is named
   here rather than folded into a "317 of 317". (The text is no oracle: `ScriptText` does not carry
   `defaultproperties` — 2 of 2,319 classes keep it.)
+* Whether a declaration that **takes arguments** can be *added*. Its parameter and return-value exports are
+  records of their own (`inventory/function_children.csv`), the cascade *drop* takes them (`make package-cascade`),
+  and `--add` writes `Children` as 0 — so the inverse of the cascade is not written.
 * Whether a package this project wrote is accepted by a loader at package scale: the boot history on
   `docs/L1_READINESS.md` is per-body, and the whole-package disc is the next experiment there.
 * ~~What a delegate default's two indices mean as a name.~~ **Measured and written**: the pair is `{class export,

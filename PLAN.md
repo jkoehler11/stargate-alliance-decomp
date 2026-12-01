@@ -2928,7 +2928,13 @@ report cites file-level evidence for each claim.
       only copied: stage 5-6 writes them from the emitter's output, and **two independent emit runs of the same
       source tree, each repacked, produced identical packages (18 of 18, sha256 equal)** — `docs/COMPILE.md`. What
       keeps 6.3 open is the part a compiler owns: a real `ucc`'s timestamps and name ordering are not modelled
-      because no such run exists, so the determinism measured here is the front end's, not a build's.
+      because no such run exists, so the determinism measured here is the front end's, not a build's. **Order is
+      measured for the writer (2026-12-01):** `tools/package-order.py` runs stage 6 three ways -- hash seeds 0 and
+      31337, and a class tree **created** in reverse listing order -- and the 18 packages are the same bytes in all
+      three runs (`inventory/package_order.csv`, `make package-order`, `--check` in `make ci`), so the tables and name
+      indices are a function of the input and not of the order it is read in; a repeated run could not show that,
+      because both runs see one order. What is left of 6.3 is a compiler's own choice of order, which no run on this
+      disc can measure.
 - [~] 6.4 Produce two build targets: `rebuild-hybrid` (our scripts + original assets) and `rebuild-full`
       (our scripts + re-extracted assets) and record which missions boot in each.
       **Both targets exist** (`tools/build.sh --target hybrid|full`, `make rebuild-hybrid` / `make rebuild-full`;

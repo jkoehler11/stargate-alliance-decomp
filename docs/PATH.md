@@ -83,5 +83,4 @@ time is not.
   class end to end — the **bodies** compile (`inventory/uscript_emit.csv`), the defaults a class carries are
   accounted for on 2,319 of 2,319, and their binary streams compile on 1,981 of 1,981 located blocks.
 * That a hybrid build would *behave* identically: bytecode equality is unmeasured and needs the 3.7 comparator.
-* Any date. The only defensible statement is the shape: Goal A is bounded by one acquisition, Goal B is bounded by
-  a change of method.
+* Any date. The only defensible statement is the shape: Goal A is bounded by the boot-and-compare loop — its compiler, its package writer and its defaults are measured, and what it lacks is a disc (`docs/COMPILE.md`) — Goal B is bounded by a change of method.
