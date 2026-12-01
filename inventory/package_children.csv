@@ -1,0 +1,8 @@
+package,class,function,exports,shipped_bytes,dropped_bytes,added_bytes,add_identical,drop_identical,sha_shipped,sha_dropped,sha_added,before,line,textpos,super,next,flags,relinked,note
+AmbientCreatures.u,TransientAmbientCreature,PickDestination,367 -> 364 -> 367,73342,73128,73342,yes,yes,24cf251151b9c9be,abaf7d38e90fad08,24cf251151b9c9be,PickSlaveDestination,243,6975,0,282,0x20002 (modifiers),1,
+StargateMenus.u,SGPageBase,InitComponent,1809 -> 1806 -> 1809,285884,284975,285884,yes,yes,773c6f97158e9c3e,f9943b3d84ab314a,773c6f97158e9c3e,MyKeyEvent,21,579,-86,265,0x20002 (modifiers),1,
+StargateMenus.u,SGPageBase,ButtonClick,1809 -> 1806 -> 1809,285884,285681,285884,yes,yes,773c6f97158e9c3e,78bcf356dd6e5901,773c6f97158e9c3e,isBackBN,67,1686,0,12,0x20002 (modifiers),1,
+StargateMenus.u,InGameMenu,ButtonClick,1809 -> 1806 -> 1809,285884,285177,285884,**no**,yes,773c6f97158e9c3e,c336e35ca242c092,117cf86c62a0b62a,Opened,20,434,16,259,0x20002 (modifiers),1,round trip does not close
+StargateMenus.u,OptionsEditBase,SaveSettings,1809 -> 1807 -> 1809,285884,285520,285884,yes,yes,773c6f97158e9c3e,c2243af896366296,773c6f97158e9c3e,(end of text),24,503,0,1251,0x20002 (modifiers),1,
+StargateMenus.u,VirtualKeyboardPanel,UpdateKeyboard,1809 -> 1808 -> 1809,285884,284673,285884,yes,yes,773c6f97158e9c3e,5034a3e37b0e2222,773c6f97158e9c3e,SwitchToKeyboard,256,6656,0,254,0x20003 (modifiers),1,
+StargateMenus.u,SGPageBase,ChangeHint,1809,,,,,,,,,(end of text),,,,,,,"add refused: SGPageBase.ChangeHint: the base is in another package and 1 import(s) name 'ChangeHint', none of them the class this one extends"

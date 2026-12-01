@@ -7520,8 +7520,13 @@ exports** is measured too (2026-11-30): a function's parameters and its return v
 (`inventory/function_children.csv`) -- so the cut takes the whole `outer` chain and shifts the table **once**
 against the removed set. `SGPageBase.InitComponent` loses exports 5, 762 and 765 and every one of the 1,806
 survivors names the same object it named before, with the other 16 packages byte-identical as the control
-(`make package-cascade`, `inventory/package_cascade.csv`). What is *still* open is the inverse: `--add` writes a
-record with `Children` 0, so a declaration that takes arguments has no writer path back in. A declaration **other
+(`make package-cascade`, `inventory/package_cascade.csv`). The inverse is measured (2026-12-01): `--add`
+writes the declaration's parameters and its return value from the payload shape, the flag word and the type
+reference `inventory/property_record.csv` joins over 22,086 records, and five of seven declarations drop and add
+back byte for byte (`inventory/package_children.csv`, `docs/COMPILE.md`). What is still open is a declaration whose
+base is two levels up a chain the package's imports do not connect (`SGPageBase.ChangeHint` overrides
+`GUIPanel.ChangeHint` while the class extends `GUIPage`) -- refused by name rather than written with `Super` 0 -- and
+the body's `local` records, which the census counts and the writer does not write yet. A declaration **other
 records override** is no longer refused: the overrides take the dropped
 record's own `super`, in the record and in the front, and `make package-superdrop` measures both spellings of that
 value (0 and an import, `inventory/package_superdrop*.csv`, `docs/COMPILE.md`).

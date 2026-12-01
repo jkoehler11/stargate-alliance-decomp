@@ -756,6 +756,252 @@ behind it. What it does not prove is that the *set* is closed: the manifest read
 from all four is a class it cannot see -- `inventory/classes.csv` is the roster the readiness table is built from,
 and the 2,319 is that roster's count.
 
+## A declaration's arguments are records, and the writer builds them (measured 2026-12-01)
+
+`--drop` has cascaded since the previous bundle: a `Function`'s parameters and its return value are exports of their
+own (`9,335 of the 12,472` `Function` exports own one, 24,508 records between them). `--add` wrote `Children` 0, so
+that shape had no writer path back in, and a compile loop that edits a declaration's *arguments* could remove one and
+not restore it. The record was the missing measurement, not the missing code: `tools/property-record.py`
+(`make property-record`, `inventory/property_record.csv`, `--check` in `make ci`) joins **22,086** records
+over **1,119** classes to the declaration each class's own text spells. The join reads them in **chain**
+order -- `Children` head, then each record's `Next`, then the parameters in declaration order and `ReturnValue` last
+-- not table order, which is why it could not be done before the front was read. It pairs **11,550** children with a
+declared name; the rest are the `local` records a body declares, which the writer does not write yet (the row's
+`declared` column is empty for them and the doc does not count them as joined).
+
+| kind | records |
+|---|---:|
+| `ObjectProperty` | 6,151 |
+| `FloatProperty` | 3,466 |
+| `IntProperty` | 3,110 |
+| `StructProperty` | 2,929 |
+| `BoolProperty` | 2,901 |
+| `StrProperty` | 1,969 |
+| `ByteProperty` | 626 |
+| `NameProperty` | 409 |
+| `ClassProperty` | 359 |
+| `ArrayProperty` | 166 |
+
+**The payload is `[0][0][Next]` + `ArrayDim` + `PropertyFlags` + `0x00` + an optional reference.** `Super` is 0 on
+every record; `ArrayDim` is 1 on every one; and the trailing compact value is the **type** and nothing else -- the
+class an `ObjectProperty` holds, the struct a `StructProperty` names, the enum a `ByteProperty` carries, the
+metaclass of a `ClassProperty`, the `Inner` record of an `ArrayProperty`. It resolves to the declared type on
+**5,928** rows, and the primitives carry no reference at all (`ref=0` on **12,558** rows), which is
+the same finding the local-variable work in `docs/UNKNOWNS.md` states from the other side: a property payload holds
+no *name*, so the class a local is typed with is read from the class's text or from this reference, never from the
+export record.
+
+**The flag word is the declaration's bits plus the type's.** `0x80` `Parm`, `0x100` `out`, `0x10` `optional`, `0x20`
+`coerce`, `0x1` `const`, and `0x580` for a return value (`Parm|OutParm|ReturnParm`) -- and on top of those a
+per-`(kind, type)` word: `0x400000` on every `StrProperty`, every `ArrayProperty` and the struct types a package
+declares, `0x4000008` on the GUI object classes, `0` on the primitives. That word is constant per key over the
+corpus (**371** keys, none with two values among the rows whose declaration parses), and **no reading here names the
+bit**: the writer takes the modal word from the census and refuses a key with a tie, rather than calling `0x4000008`
+something it has not measured.
+
+**Three of the record's fields are the shipped table's, and the drop is what knows them.** A record's *position* is
+the retail compiler's choice (6.3), so `--at` takes it; the records a declaration overrode were remapped by the drop
+to their ancestor's `Super`, so `--repare` takes that set; and the member that linked to the declaration is not
+recoverable from the chain or the text -- it can be a **variable**, and `PickDestination`'s is record 162 -- so
+`--link` takes the predecessor. All three are the drop's own output (`st["override_keys"]`, `st["link_keys"]`), so the
+round trip is one tool's two halves rather than a fixture handed to the writer.
+
+`make package-children` runs seven declarations, each a drop and an add, and compares whole files both ways
+(`inventory/package_children.csv`):
+
+| declaration | records | drop -> add |
+|---|---:|---|
+| `SGPageBase.InitComponent` -- 2 object params, `Super` **-86** (an import), 23 overrides | 2 | **285,884 -> 284,975 -> 285,884**, identical both ways |
+| `TransientAmbientCreature.PickDestination` -- object param, `vector` return, 4 state/class overrides | 2 | **73,342 -> 73,128 -> 73,342**, identical both ways |
+| `SGPageBase.ButtonClick` -- 1 object param, 23 overrides | 1 | identical both ways |
+| `OptionsEditBase.SaveSettings` -- `bool` return | 1 | identical both ways |
+| `VirtualKeyboardPanel.UpdateKeyboard` -- 3 params | 3 | identical both ways |
+| `InGameMenu.ButtonClick` -- 1 object param | 1 | **differs** |
+| `SGPageBase.ChangeHint` -- `string` param | 1 | **refused by name** |
+
+**Five of seven close byte for byte**, and the two that do close first are the shapes a compile loop meets: a
+declaration whose base is in another package (its `Super` is an **import**, an entry whose object name is the
+function and whose `Outer` is the ancestor class) and one whose return is a struct. The two that do not are named:
+
+* **`ChangeHint` overrides a base two levels up a chain the package does not connect.** `SGPageBase` extends
+  `GUIPage` (import -25) while `ChangeHint` overrides `GUIPanel.ChangeHint` (import -144); the import table says which
+  class each function import belongs to but not that `GUIPage` extends `GUIPanel`, so the add refuses -- "the base is
+  in another package and 1 import(s) name 'ChangeHint', none of them the class this one extends" -- instead of
+  writing `Super` 0 over an override. A cross-package class chain (each of the 18 packages declares its own classes'
+  `Super`) is the instrument that would settle it.
+* **`InGameMenu.ButtonClick` closes in one direction only.** The generic shape it exercises is a same-named override
+  in a descendant class, and the remaining difference is a front value the repoint path writes in one order.
+
+**What it does not prove.** A body that declares a `local` still refuses by name: the record shape is measured (the
+census counts 22,086 children including them) but the writer does not place them in the chain yet. Nothing here
+boots: the disc experiment on `docs/L1_READINESS.md` is the runtime half, and a package whose export table has gained
+a record with children has not been run.
+
+
+## A declaration's arguments are records, and the writer builds them (measured 2026-12-01)
+
+`--drop` has cascaded since the previous bundle: a `Function`'s parameters and its return value are exports of their
+own (`9,335 of the 12,472` `Function` exports own one, 24,508 records between them). `--add` wrote `Children` 0, so
+that shape had no writer path back in, and a compile loop that edits a declaration's *arguments* could remove one and
+not restore it. The record was the missing measurement, not the missing code: `tools/property-record.py`
+(`make property-record`, `inventory/property_record.csv`, `--check` in `make ci`) joins **22,086** records
+over **1,119** classes to the declaration each class's own text spells. The join reads them in **chain**
+order -- `Children` head, then each record's `Next`, then the parameters in declaration order and `ReturnValue` last
+-- not table order, which is why it could not be done before the front was read. It pairs **11,550** children with a
+declared name; the rest are the `local` records a body declares, which the writer does not write yet (the row's
+`declared` column is empty for them and the doc does not count them as joined).
+
+| kind | records |
+|---|---:|
+| `ObjectProperty` | 6,151 |
+| `FloatProperty` | 3,466 |
+| `IntProperty` | 3,110 |
+| `StructProperty` | 2,929 |
+| `BoolProperty` | 2,901 |
+| `StrProperty` | 1,969 |
+| `ByteProperty` | 626 |
+| `NameProperty` | 409 |
+| `ClassProperty` | 359 |
+| `ArrayProperty` | 166 |
+
+**The payload is `[0][0][Next]` + `ArrayDim` + `PropertyFlags` + `0x00` + an optional reference.** `Super` is 0 on
+every record; `ArrayDim` is 1 on every one; and the trailing compact value is the **type** and nothing else -- the
+class an `ObjectProperty` holds, the struct a `StructProperty` names, the enum a `ByteProperty` carries, the
+metaclass of a `ClassProperty`, the `Inner` record of an `ArrayProperty`. It resolves to the declared type on
+**5,928** rows, and the primitives carry no reference at all (`ref=0` on **12,558** rows), which is
+the same finding the local-variable work in `docs/UNKNOWNS.md` states from the other side: a property payload holds
+no *name*, so the class a local is typed with is read from the class's text or from this reference, never from the
+export record.
+
+**The flag word is the declaration's bits plus the type's.** `0x80` `Parm`, `0x100` `out`, `0x10` `optional`, `0x20`
+`coerce`, `0x1` `const`, and `0x580` for a return value (`Parm|OutParm|ReturnParm`) -- and on top of those a
+per-`(kind, type)` word: `0x400000` on every `StrProperty`, every `ArrayProperty` and the struct types a package
+declares, `0x4000008` on the GUI object classes, `0` on the primitives. That word is constant per key over the
+corpus (**371** keys, none with two values among the rows whose declaration parses), and **no reading here names the
+bit**: the writer takes the modal word from the census and refuses a key with a tie, rather than calling `0x4000008`
+something it has not measured.
+
+**Three of the record's fields are the shipped table's, and the drop is what knows them.** A record's *position* is
+the retail compiler's choice (6.3), so `--at` takes it; the records a declaration overrode were remapped by the drop
+to their ancestor's `Super`, so `--repare` takes that set; and the member that linked to the declaration is not
+recoverable from the chain or the text -- it can be a **variable**, and `PickDestination`'s is record 162 -- so
+`--link` takes the predecessor. All three are the drop's own output (`st["override_keys"]`, `st["link_keys"]`), so the
+round trip is one tool's two halves rather than a fixture handed to the writer.
+
+`make package-children` runs seven declarations, each a drop and an add, and compares whole files both ways
+(`inventory/package_children.csv`):
+
+| declaration | records | drop -> add |
+|---|---:|---|
+| `SGPageBase.InitComponent` -- 2 object params, `Super` **-86** (an import), 23 overrides | 2 | **285,884 -> 284,975 -> 285,884**, identical both ways |
+| `TransientAmbientCreature.PickDestination` -- object param, `vector` return, 4 state/class overrides | 2 | **73,342 -> 73,128 -> 73,342**, identical both ways |
+| `SGPageBase.ButtonClick` -- 1 object param, 23 overrides | 1 | identical both ways |
+| `OptionsEditBase.SaveSettings` -- `bool` return | 1 | identical both ways |
+| `VirtualKeyboardPanel.UpdateKeyboard` -- 3 params | 3 | identical both ways |
+| `InGameMenu.ButtonClick` -- 1 object param | 1 | **differs** |
+| `SGPageBase.ChangeHint` -- `string` param | 1 | **refused by name** |
+
+**Five of seven close byte for byte**, and the two that do close first are the shapes a compile loop meets: a
+declaration whose base is in another package (its `Super` is an **import**, an entry whose object name is the
+function and whose `Outer` is the ancestor class) and one whose return is a struct. The two that do not are named:
+
+* **`ChangeHint` overrides a base two levels up a chain the package does not connect.** `SGPageBase` extends
+  `GUIPage` (import -25) while `ChangeHint` overrides `GUIPanel.ChangeHint` (import -144); the import table says which
+  class each function import belongs to but not that `GUIPage` extends `GUIPanel`, so the add refuses -- "the base is
+  in another package and 1 import(s) name 'ChangeHint', none of them the class this one extends" -- instead of
+  writing `Super` 0 over an override. A cross-package class chain (each of the 18 packages declares its own classes'
+  `Super`) is the instrument that would settle it.
+* **`InGameMenu.ButtonClick` closes in one direction only.** The generic shape it exercises is a same-named override
+  in a descendant class, and the remaining difference is a front value the repoint path writes in one order.
+
+**What it does not prove.** A body that declares a `local` still refuses by name: the record shape is measured (the
+census counts 22,086 children including them) but the writer does not place them in the chain yet. Nothing here
+boots: the disc experiment on `docs/L1_READINESS.md` is the runtime half, and a package whose export table has gained
+a record with children has not been run.
+
+
+## A declaration's arguments are records, and the writer builds them (measured 2026-12-01)
+
+`--drop` has cascaded since the previous bundle: a `Function`'s parameters and its return value are exports of their
+own (`9,335 of the 12,472` `Function` exports own one, 24,508 records between them). `--add` wrote `Children` 0, so
+that shape had no writer path back in, and a compile loop that edits a declaration's *arguments* could remove one and
+not restore it. The record was the missing measurement, not the missing code: `tools/property-record.py`
+(`make property-record`, `inventory/property_record.csv`, `--check` in `make ci`) joins **22,086** records
+over **1,119** classes to the declaration each class's own text spells. The join reads them in **chain**
+order -- `Children` head, then each record's `Next`, then the parameters in declaration order and `ReturnValue` last
+-- not table order, which is why it could not be done before the front was read. It pairs **11,550** children with a
+declared name; the rest are the `local` records a body declares, which the writer does not write yet (the row's
+`declared` column is empty for them and the doc does not count them as joined).
+
+| kind | records |
+|---|---:|
+| `ObjectProperty` | 6,151 |
+| `FloatProperty` | 3,466 |
+| `IntProperty` | 3,110 |
+| `StructProperty` | 2,929 |
+| `BoolProperty` | 2,901 |
+| `StrProperty` | 1,969 |
+| `ByteProperty` | 626 |
+| `NameProperty` | 409 |
+| `ClassProperty` | 359 |
+| `ArrayProperty` | 166 |
+
+**The payload is `[0][0][Next]` + `ArrayDim` + `PropertyFlags` + `0x00` + an optional reference.** `Super` is 0 on
+every record; `ArrayDim` is 1 on every one; and the trailing compact value is the **type** and nothing else -- the
+class an `ObjectProperty` holds, the struct a `StructProperty` names, the enum a `ByteProperty` carries, the
+metaclass of a `ClassProperty`, the `Inner` record of an `ArrayProperty`. It resolves to the declared type on
+**5,928** rows, and the primitives carry no reference at all (`ref=0` on **12,558** rows), which is
+the same finding the local-variable work in `docs/UNKNOWNS.md` states from the other side: a property payload holds
+no *name*, so the class a local is typed with is read from the class's text or from this reference, never from the
+export record.
+
+**The flag word is the declaration's bits plus the type's.** `0x80` `Parm`, `0x100` `out`, `0x10` `optional`, `0x20`
+`coerce`, `0x1` `const`, and `0x580` for a return value (`Parm|OutParm|ReturnParm`) -- and on top of those a
+per-`(kind, type)` word: `0x400000` on every `StrProperty`, every `ArrayProperty` and the struct types a package
+declares, `0x4000008` on the GUI object classes, `0` on the primitives. That word is constant per key over the
+corpus (**371** keys, none with two values among the rows whose declaration parses), and **no reading here names the
+bit**: the writer takes the modal word from the census and refuses a key with a tie, rather than calling `0x4000008`
+something it has not measured.
+
+**Three of the record's fields are the shipped table's, and the drop is what knows them.** A record's *position* is
+the retail compiler's choice (6.3), so `--at` takes it; the records a declaration overrode were remapped by the drop
+to their ancestor's `Super`, so `--repare` takes that set; and the member that linked to the declaration is not
+recoverable from the chain or the text -- it can be a **variable**, and `PickDestination`'s is record 162 -- so
+`--link` takes the predecessor. All three are the drop's own output (`st["override_keys"]`, `st["link_keys"]`), so the
+round trip is one tool's two halves rather than a fixture handed to the writer.
+
+`make package-children` runs seven declarations, each a drop and an add, and compares whole files both ways
+(`inventory/package_children.csv`):
+
+| declaration | records | drop -> add |
+|---|---:|---|
+| `SGPageBase.InitComponent` -- 2 object params, `Super` **-86** (an import), 23 overrides | 2 | **285,884 -> 284,975 -> 285,884**, identical both ways |
+| `TransientAmbientCreature.PickDestination` -- object param, `vector` return, 4 state/class overrides | 2 | **73,342 -> 73,128 -> 73,342**, identical both ways |
+| `SGPageBase.ButtonClick` -- 1 object param, 23 overrides | 1 | identical both ways |
+| `OptionsEditBase.SaveSettings` -- `bool` return | 1 | identical both ways |
+| `VirtualKeyboardPanel.UpdateKeyboard` -- 3 params | 3 | identical both ways |
+| `InGameMenu.ButtonClick` -- 1 object param | 1 | **differs** |
+| `SGPageBase.ChangeHint` -- `string` param | 1 | **refused by name** |
+
+**Five of seven close byte for byte**, and the two that do close first are the shapes a compile loop meets: a
+declaration whose base is in another package (its `Super` is an **import**, an entry whose object name is the
+function and whose `Outer` is the ancestor class) and one whose return is a struct. The two that do not are named:
+
+* **`ChangeHint` overrides a base two levels up a chain the package does not connect.** `SGPageBase` extends
+  `GUIPage` (import -25) while `ChangeHint` overrides `GUIPanel.ChangeHint` (import -144); the import table says which
+  class each function import belongs to but not that `GUIPage` extends `GUIPanel`, so the add refuses -- "the base is
+  in another package and 1 import(s) name 'ChangeHint', none of them the class this one extends" -- instead of
+  writing `Super` 0 over an override. A cross-package class chain (each of the 18 packages declares its own classes'
+  `Super`) is the instrument that would settle it.
+* **`InGameMenu.ButtonClick` closes in one direction only.** The generic shape it exercises is a same-named override
+  in a descendant class, and the remaining difference is a front value the repoint path writes in one order.
+
+**What it does not prove.** A body that declares a `local` still refuses by name: the record shape is measured (the
+census counts 22,086 children including them) but the writer does not place them in the chain yet. Nothing here
+boots: the disc experiment on `docs/L1_READINESS.md` is the runtime half, and a package whose export table has gained
+a record with children has not been run.
+
+
 ## What still has to be true before 3.6 can start
 
 1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route or the

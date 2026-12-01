@@ -215,6 +215,210 @@ def set_front(payload, name_index, changes):
     return b"".join(pw.write_index(v) for v in vals) + payload[end:]
 
 
+PROPERTY_WORDS = {}
+PROPERTY_KINDS = {"ArrayProperty", "BoolProperty", "ByteProperty", "ClassProperty", "DelegateProperty",
+                  "FloatProperty", "IntProperty", "NameProperty", "ObjectProperty", "StrProperty",
+                  "StructProperty"}
+PRIM_KIND = {"byte": "ByteProperty", "int": "IntProperty", "bool": "BoolProperty", "float": "FloatProperty",
+             "string": "StrProperty", "name": "NameProperty"}
+PROP_FRONT = 3          # `[0][0][Next]`: a property payload's front carries no name (tools/property-record.py)
+PARM_BITS = 0x80 | 0x100 | 0x10 | 0x20 | 0x400 | 0x1 | 0x800
+
+
+def prop_front(payload, values=PROP_FRONT):
+    """`(values, end)` for a property payload's front: three compact values and no name.
+
+    `front_at` stops at the export's own name index, which a property payload does not carry -- the name is in the
+    export record and the record's class says how the payload is read. So `renumber_after_removal` could not move a
+    property's `Next` link (it counted them in `fronts_unread` and left them), and an added declaration's children
+    could not be chained. The count is measured: **22,086 of 22,086** parameter and local records in the corpus read
+    as `[0][0][Next]` + `ArrayDim` + `PropertyFlags` + `0x00` + an optional reference (`inventory/property_record.csv`).
+    """
+    vals, off = [], 0
+    for _ in range(values):
+        v, off = sd.read_index(payload, off)
+        vals.append(v)
+    return vals, off
+
+
+def property_payload(next_export, flags, ref=0):
+    """The payload a parameter, return-value or local record carries.
+
+    `ArrayDim` is 1 on 22,949 of the 22,949 records the corpus joins, `PropertyFlags` is the declaration's Parm bits
+    OR the type's own word (measured per `(kind, type)`, `inventory/property_record.csv`), and the trailing compact
+    reference is the *type*: the class an `ObjectProperty` holds, the struct a `StructProperty` names, the enum a
+    `ByteProperty` carries, the `Inner` property of an `ArrayProperty`. A reference of 0 writes no bytes -- the
+    primitive kinds carry an empty front plus the single `0x00` separator and nothing else.
+    """
+    out = b"".join(pw.write_index(v) for v in (0, 0, next_export))
+    out += struct.pack("<i", 1) + struct.pack("<I", flags & 0xFFFFFFFF) + b"\x00"
+    if ref:
+        out += pw.write_index(ref)
+    return out
+
+
+def signature_of(decl):
+    """`(return type, [(mods, type, name)], [local types and names])` for one declaration block.
+
+    The declaration a `--drop` cuts is the compiler's own unit, so it carries the whole signature: the return type
+    between the keyword and the name, the parameter list with each modifier (`out`, `optional`, `coerce`, `const`)
+    and type, and the `local` statements the body opens with. Locals are records too (they are the children with
+    `PropertyFlags` 0), and they are returned here so the writer can name them in a refusal rather than write a
+    function whose body has a variable the table does not declare.
+    """
+    head = re.search(r"(?is)\b(?:function|event)\b\s*(?:(?:[\w.]+)\s+)?(?:[\w.]+)\s*\(", decl)
+    if head is None:
+        raise ValueError("the declaration does not open on function/event")
+    prefix = decl[:head.end() - 1].split()
+    # `function bool Foo(` -> words after the keyword are `bool`, `Foo`; `function Foo(` -> `Foo`
+    words = [w for w in prefix if w.lower() not in ("function", "event")]
+    mods = [w.lower() for w in words if w.lower() in ("static", "final", "native", "exec", "latent", "iterator",
+                                                     "singular", "simulated", "noexport", "private", "protected",
+                                                     "public", "const", "coerce", "abstract")]
+    rest = [w for w in words if w.lower() not in mods]
+    ret = rest[0] if len(rest) > 1 else ""
+    depth, i, start = 0, head.end() - 1, head.end()
+    body = []
+    for i in range(head.end() - 1, len(decl)):
+        c = decl[i]
+        if c == "(":
+            depth += 1
+            if depth == 1:
+                start = i + 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                body = [decl[start:i]]
+                break
+    params = []
+    if body and body[0].strip():
+        for seg in _split_top(body[0]):
+            words = seg.replace("\t", " ").split()
+            pmods = []
+            while words and words[0].lower() in ("out", "optional", "coerce", "const"):
+                pmods.append(words.pop(0).lower())
+            eq = " ".join(words)
+            if "=" in eq:
+                eq = eq.split("=", 1)[0].strip()
+                words = eq.split()
+            if len(words) < 2:
+                raise ValueError("the parameter %r does not read as a type and a name" % seg.strip())
+            params.append((pmods, "".join(words[:-1]), words[-1]))
+    locals_ = []
+    for m in re.finditer(r"(?im)^[ \t]*local\s+((?:(?:const|static|transient|config)\s+)*)([\w.<>]+)\s+([\w]+)\s*;",
+                         decl):
+        locals_.append((m.group(2), m.group(3)))
+    return ret, params, locals_
+
+
+def _split_top(text):
+    """Split a parameter list on its own commas: `array<class<A>> A` and `optional int B` survive."""
+    out, depth, cur = [], 0, ""
+    for c in text:
+        if c in "<([":
+            depth += 1
+        elif c in ">)]":
+            depth = max(0, depth - 1)
+        if c == "," and depth == 0:
+            out.append(cur)
+            cur = ""
+            continue
+        cur += c
+    if cur.strip():
+        out.append(cur)
+    return out
+
+
+def property_kind(typ, pkg, kinds):
+    """`(kind, reference type name)` for a declared type, from the class text and this package's tables.
+
+    A primitive is its own kind, `array<...>` an `ArrayProperty`, `class<...>` a `ClassProperty`, and a bare name is
+    a `StructProperty` when the package holds a `ScriptStruct` of that name and an `ObjectProperty` otherwise -- the
+    two are the same layout with a different class record, and the census joins them separately
+    (`inventory/property_record.csv`: 2,929 structs and 6,151 objects over the corpus).
+    """
+    t = typ.strip()
+    low = t.lower()
+    if low.startswith("array"):
+        return "ArrayProperty", _angle(t)
+    if low.startswith("class"):
+        return "ClassProperty", _angle(t) or "class"
+    if low.startswith("delegate"):
+        return "DelegateProperty", _angle(t)
+    if low in PRIM_KIND:
+        return PRIM_KIND[low], ""
+    # A struct type is an object whose class is `ScriptStruct` -- and in this build also `StructProperty`, which is
+    # how a package imports a struct it takes from another one (`AmbientCreatures` imports `Vector` as
+    # `StructProperty`, so a `vector`-returning function's record is a `StructProperty` and its reference is that
+    # import). Reading only `ScriptStruct` made `PickDestination`'s return an `ObjectProperty`.
+    for e in pkg.exports:
+        if pkg.name(e["name"]).lower() == low and kinds.get(e["index"] + 1) in ("ScriptStruct", "StructProperty", "Struct"):
+            return "StructProperty", t
+    for imp in pkg.imports:
+        if pkg.name(imp["name"]).lower() == low and pkg.name(imp["class"]) in ("ScriptStruct", "StructProperty", "Struct"):
+            return "StructProperty", t
+    return "ObjectProperty", t
+
+
+def _angle(text):
+    """The name inside `array<X>`, `class<X>` or `delegate<X>`; `<X>` alone gives `X`."""
+    a = text.find("<")
+    b = text.rfind(">")
+    return text[a + 1:b].strip() if a >= 0 and b > a else ""
+
+
+def type_reference(pkg, kinds, name):
+    """The export/import index a type name resolves to, or 0: a class declared here, or an import of it.
+
+    A record's reference is a position in the same tables its own `class` field uses, so the answer is the export
+    when the package declares the type and the import when it takes it from another package -- measured on 5,928
+    rows whose reference resolves to the declared type (`inventory/property_record.csv`, `ref_match=yes`).
+    """
+    if not name:
+        return 0
+    low = name.lower()
+    hit = next((e for e in pkg.exports if pkg.name(e["name"]).lower() == low), None)
+    if hit is not None:
+        return hit["index"] + 1
+    imp = next((i for i, row in enumerate(pkg.imports) if pkg.name(row["name"]).lower() == low), None)
+    return -(imp + 1) if imp is not None else 0
+
+
+def type_word(kind, typ, table=None):
+    """The `PropertyFlags` bits a type adds above its declaration's: the per-`(kind, type)` word, measured.
+
+    The bits are the *type's*, not the declaration's: `0x400000` on every `StrProperty` and `ArrayProperty` and on
+    the struct types a package declares, `0x4000008` on the GUI object types, 0 on the primitives. The census reads
+    them per `(kind, type)` and the word is constant over the corpus (371 keys, 0 with two values among the rows
+    whose declaration parses), so the writer **reads** the word rather than inventing a meaning for a bit that no
+    reading here decodes: `inventory/property_record.csv` is the table.
+    """
+    table = PROPERTY_WORDS if table is None else table
+    return table.get((kind, (typ or "").lower()), 0)
+
+
+def load_type_words(path=None):
+    """`{(kind, type): bits}` from the census, and its own count, so the writer can refuse an unmeasured type."""
+    path = path or os.path.join(ROOT, "inventory", "property_record.csv")
+    out, counts = {}, {}
+    if not os.path.exists(path):
+        return out
+    with open(path, "r", encoding="utf-8", newline="") as fh:
+        for row in csv.DictReader(fh):
+            if not row.get("flags") or row["kind"] not in PROPERTY_KINDS:
+                continue
+            bits = int(row["flags"], 16) & ~PARM_BITS
+            key = (row["kind"], (row.get("type_ref") or "").lower())
+            counts.setdefault(key, collections.Counter())[bits] += 1
+    for key, seen in counts.items():
+        top = seen.most_common(2)
+        # The word is the type's, and a key with two of them takes the modal one: `BoolProperty` carries 0 on
+        # 3,236 of its 3,238 rows and 0x200 on two (a `bool` returned through a `struct`-shaped declaration whose
+        # type this census reads as empty). A tie is not a rule, and the caller refuses it by name.
+        out[key] = top[0][0] if len(top) == 1 or top[0][1] > top[1][1] else None
+    return out
+
+
 def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
     """Remove one export from **anywhere** in the table: renumber every later record and every reference to it.
 
@@ -275,15 +479,23 @@ def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
         rekeyed[e["index"]] = blobs[old]
     for e in pkg.exports:
         pay = rekeyed[e["index"]]
+        # The selftest's package is a stub of the fields a renumber needs, so the kind is read where it exists.
+        prop = bool(getattr(pkg, "class_name_of", None) and pkg.class_name_of(e) in PROPERTY_KINDS)
         try:
-            vals, _end = front_at(pay, e["name"])
-        except ValueError:
+            if prop:
+                # A property's front is `[0][0][Next]` and carries no name, so the name-anchored reader cannot
+                # find its end -- which is why a property's link used to be counted in `fronts_unread` and left
+                # stale by a middle removal. `prop_front` reads the three values the census measured.
+                vals, _end = prop_front(pay)
+            else:
+                vals, _end = front_at(pay, e["name"])
+        except (ValueError, IndexError):
             # A `TextBuffer` front is nine zero bytes and no name at all: nothing in it names an export.
             st["fronts_unread"] += 1
             continue
         changes = {}
-        for i, v in enumerate(vals[:-1]):
-            if i > 3:
+        for i, v in enumerate(vals if prop else vals[:-1]):
+            if not prop and i > 4:
                 break
             if i == 1 and old_of.get(e["index"]) in remap_fronts:
                 changes[i] = remap_fronts[old_of[e["index"]]]
@@ -293,12 +505,98 @@ def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
             elif v > 0 and shift(v) != v:
                 changes[i] = shift(v)
         if changes:
-            rekeyed[e["index"]] = set_front(pay, e["name"], changes)
+            if prop:
+                rekeyed[e["index"]] = (b"".join(pw.write_index(changes.get(i, v)) for i, v in enumerate(vals))
+                                       + pay[_end:])
+            else:
+                rekeyed[e["index"]] = set_front(pay, e["name"], changes)
             st["fronts_moved"] += 1
             st.setdefault("fronts_touched", set()).add(e["index"])
             moved += len(changes)
     st["renumbered"] = moved
     return rekeyed, problems
+
+
+def locate_property(pkg, e):
+    """`True` when the record's payload is a property front rather than a named export front."""
+    kind_of = getattr(pkg, "class_name_of", None)
+    return bool(kind_of and kind_of(e) in PROPERTY_KINDS)
+
+
+def relocate_records(pkg, blobs, positions, st):
+    """Move the records appended at the table's end to `positions`, filling the slots they leave.
+
+    A compile loop's `--add` appends, because where a record *sits* in the table is the retail compiler's choice and
+    this project does not model it (PLAN 6.3). `--at` is the caller saying where that compiler put it: one position
+    per appended record, in the order the records were appended (which is the order the writer builds them --
+    `Function` first, then its parameters in declaration order, then `ReturnValue`). A position does not have to be
+    ascending: the shipped table can put a declaration's second parameter before its first (it does, `SGPageBase
+    .InitComponent`'s are at 762 and 765). The records already in the table keep their order and take the slots that
+    are left, and every reference to them -- record `class`/`super`/`outer`, and every payload front, the property
+    fronts included -- moves with them.
+    """
+    k = len(positions)
+    if k == 0:
+        return
+    if k > len(pkg.exports):
+        raise ValueError("%d positions for %d records" % (k, len(pkg.exports)))
+    top = len(pkg.exports)
+    if min(positions) < 1 or max(positions) > top or len(set(positions)) != k:
+        raise ValueError("--at %r is not %d distinct positions in 1..%d" % (positions, k, top))
+    tail = pkg.exports[-k:]
+    taken = set(positions)
+    appended = {e["index"] + 1 for e in tail}
+    mapping = {old: pos for old, pos in zip((e["index"] + 1 for e in tail), positions)}
+    slot = 1
+    for e in pkg.exports:
+        o = e["index"] + 1
+        if o in appended:
+            continue
+        while slot in taken:
+            slot += 1
+        mapping[o] = slot
+        slot += 1
+    if len(set(mapping.values())) != len(mapping) or max(mapping.values()) != top:
+        raise ValueError("--at %r does not fill the table" % (positions,))
+    moved = 0
+    for old, e in [(e["index"] + 1, e) for e in pkg.exports]:
+        e["index"] = mapping[old] - 1
+    for e in pkg.exports:
+        for field in ("class", "super", "outer"):
+            v = e[field]
+            if v > 0 and mapping.get(v, v) != v:
+                e[field] = mapping[v]
+                moved += 1
+    pkg.exports.sort(key=lambda x: x["index"])
+    rekeyed = {}
+    for old, new_i in mapping.items():
+        if old - 1 in blobs:
+            rekeyed[new_i - 1] = blobs.pop(old - 1)
+    blobs.update(rekeyed)
+    for e in pkg.exports:
+        pay = blobs[e["index"]]
+        prop = locate_property(pkg, e)
+        try:
+            vals, end = prop_front(pay) if prop else front_at(pay, e["name"])
+        except (ValueError, IndexError):
+            st["fronts_unread"] += 1
+            continue
+        span = list(range(len(vals))) if prop else list(range(max(0, len(vals) - 1)))
+        changes = {}
+        for i in span:
+            v = vals[i]
+            if v > 0 and mapping.get(v, v) != v:
+                changes[i] = mapping[v]
+        if changes:
+            if prop:
+                blobs[e["index"]] = (b"".join(pw.write_index(changes.get(i, v)) for i, v in enumerate(vals))
+                                     + pay[end:])
+            else:
+                blobs[e["index"]] = set_front(pay, e["name"], changes)
+            st["fronts_moved"] += 1
+            moved += len(changes)
+    st["relocated"] = k
+    st["renumbered"] += moved
 
 
 def _resolve_ref(pkg, v):
@@ -415,6 +713,20 @@ def check_payload_shape(pkg, kinds, names, table, sample=3):
         raise ValueError("the package has no scripted Function payload to check the layout against")
 
 
+def property_class_import(pkg, kind):
+    """The class reference a property record of `kind` carries: read from the package's own records.
+
+    A package can import the same class name twice (`AmbientCreatures` imports `StructProperty` at -11 and -12, and
+    its 2,929-record cousins use the second), so "the import whose name is the kind" is not unique. The records
+    already in the table are the measurement: every existing record of that kind carries one value, and a new one
+    takes the same. Falls back to the name lookup only for a kind this package has no record of.
+    """
+    seen = collections.Counter(e["class"] for e in pkg.exports if pkg.class_name_of(e) == kind)
+    if seen:
+        return seen.most_common(1)[0][0]
+    return next((-(j + 1) for j, imp in enumerate(pkg.imports) if pkg.name(imp["name"]) == kind), None)
+
+
 def export_flags(pkg, kinds):
     """The `Flags` field a `Function` **export record** carries: one value per package, measured.
 
@@ -429,6 +741,41 @@ def export_flags(pkg, kinds):
     if len(seen) != 1:
         raise ValueError("the package's Function exports carry %d different Flags fields" % len(seen))
     return seen.pop()
+
+
+def super_reference(pkg, kinds, names, class_export, fname):
+    """What a declaration that overrides something writes as its `Super`: an export here, or the import elsewhere.
+
+    `super_function` answers the in-package case and refuses the other one, which left every declaration whose
+    base is in another package with `Super` 0 -- and the shipped record carries an **import** there instead
+    (`SGPageBase.InitComponent`'s is -86: an import whose object name is the function and whose `Outer` is the
+    ancestor class, which is how a UE2 import names a member of another package's class). The walk tries the class
+    itself and then each ancestor the `Super` chain reaches inside this package's import table, and answers 0 when
+    no level names the function -- a refusal, not a guess.
+    """
+    v = super_function(pkg, kinds, names, class_export, fname)
+    if v:
+        return v
+    sup = class_export.get("super") or 0
+    if sup < 0 and -sup <= len(pkg.imports):
+        # The base class is in another package: the only place its members can be named is the import table, and
+        # the entry the shipped record carries has the ancestor *class* as its `Outer` (`SGPageBase.InitComponent`
+        # is -86, `Function.InitComponent` whose outer is the `GUIPage` import).
+        hit = next((-(i + 1) for i, imp in enumerate(pkg.imports)
+                    if imp["outer"] == sup and pkg.name(imp["name"]).lower() == fname.lower()
+                    and pkg.name(imp["class"]) == "Function"), None)
+        if hit is not None:
+            return hit
+    others = [-(i + 1) for i, imp in enumerate(pkg.imports)
+              if pkg.name(imp["class"]) == "Function" and pkg.name(imp["name"]).lower() == fname.lower()]
+    if others:
+        # The name is imported, but not by the class this one extends: the ancestor that declares it is further up
+        # a chain whose links are not in this table (`SGPageBase.ChangeHint` overrides `GUIPanel.ChangeHint` while
+        # the class extends `GUIPage`). Which import applies is not answerable here, so the add refuses by name
+        # rather than writing `Super` 0 over an override.
+        raise ValueError("the base is in another package and %d import(s) name %r, none of them the class this "
+                         "one extends" % (len(others), fname))
+    return 0
 
 
 def function_chain(pkg, kinds, names, class_export):
@@ -458,6 +805,38 @@ def function_chain(pkg, kinds, names, class_export):
         run = struct.unpack_from("<4I", pay, end) if len(pay) >= end + 16 else (0, 0, 0, 0)
         out[e["index"] + 1] = (vals[2] if len(vals) > 2 else 0, run[2])
     return out, head
+
+
+def _next_of(pkg, blobs, record):
+    """The `Next` a payload's front carries: slot 2 for a member, 0 when the payload has no front that reads."""
+    pay = blobs.get(record["index"])
+    if not pay:
+        return None
+    try:
+        is_prop = getattr(pkg, "class_name_of", None) and pkg.class_name_of(record) in PROPERTY_KINDS
+        vals, _end = prop_front(pay) if is_prop else front_at(pay,
+                                                                                                 record["name"])
+    except (ValueError, IndexError):
+        return None
+    return vals[2] if len(vals) > 2 else None
+
+
+def derives_from(pkg, kinds, class_export, target):
+    """`True` when the class's `Super` chain reaches `target` inside this package.
+
+    The chain is read through the record's `Super` field, and an ancestor in another package ends it: an import's
+    class table is not in this file, which is the same rule `super_function` states for the declaration it looks
+    for.
+    """
+    seen = set()
+    cur = class_export
+    while cur is not None and cur["index"] not in seen:
+        if cur["index"] == target["index"]:
+            return True
+        seen.add(cur["index"])
+        sup = cur.get("super") or 0
+        cur = pkg.exports[sup - 1] if 0 < sup <= len(pkg.exports) and kinds.get(sup) == "Class" else None
+    return False
 
 
 def super_function(pkg, kinds, names, class_export, fname):
@@ -669,7 +1048,8 @@ class Stats(collections.Counter):
 
 
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
-                    drops=None, adds=None, flags_given=None, body_given=None, name_flags=None):
+                    drops=None, adds=None, flags_given=None, body_given=None, name_flags=None, at=None,
+                    repare=None, link=None):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
@@ -865,8 +1245,12 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         # table keeps the old value and `renumber_after_removal` moves it; the front is written after the renumber and
         # so takes the moved one directly.
         new_parent = parent_super if parent_super <= 0 else parent_super - sum(1 for g in cascade if g < parent_super)
+        st["override_keys"] = []
         for x in overrides:
             st["super_remaps"][x["index"] + 1] = _resolve_ref(pkg, parent_super)
+            owner = pkg.exports[x["outer"] - 1] if 0 < x["outer"] <= len(pkg.exports) else None
+            if owner is not None:
+                st["override_keys"].append((pkg.name(owner["name"]), pkg.name(x["name"])))
             x["super"] = parent_super
             # `renumber_after_removal` keys both maps by the export's own 0-based `index`, so the front map is
             # 0-based while the read-back's record map is a 1-based export number.
@@ -893,6 +1277,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 blobs[target["index"]] = set_front(pay, target["name"], {slot: dropped_next})
                 st.setdefault("fronts_touched", set()).add(target["index"])
                 st["relinked"] += 1
+                own = pkg.exports[target["outer"] - 1] if 0 < target["outer"] <= len(pkg.exports) else None
+                st.setdefault("link_keys", []).append((pkg.name(own["name"]) if own else "",
+                                                       pkg.name(target["name"]), pkg.class_name_of(target),
+                                                       slot))
         if middle:
             blobs, ren_problems = renumber_after_removal(pkg, blobs, cascade, st, remap_fronts)
             # The payload maps are keyed by export index, so they move with the records -- a text the drop wrote
@@ -1002,7 +1390,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             pkg.names.append((fname, NAME_FLAGS if name_flags is None else name_flags))
             st["add_names"] += 1
             name_added = 1
-        sup = super_function(pkg, kinds, names, hit, fname)
+        try:
+            sup = super_reference(pkg, kinds, names, hit, fname)
+        except ValueError as exc:
+            problems.append("%s.%s: %s" % (cls_name, fname, exc))
+            continue
         base = pkg.exports[sup - 1] if 0 < sup <= len(pkg.exports) else None
         try:
             flags, flags_how = declaration_flags(pkg, kinds, decl, base, flags_given, hit, fname,
@@ -1015,31 +1407,105 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             continue
         chain, head = function_chain(pkg, kinds, names, hit)
         above = [i for i, (_n, tp) in chain.items() if tp > textpos]
-        below = [i for i, (_n, tp) in chain.items() if tp < textpos]
         m = min(above, key=lambda i: chain[i][1]) if above else 0
-        s_ = max(below, key=lambda i: chain[i][1]) if below else 0
-        want_next = s_
-        if m:
-            if chain[m][0] != want_next:
-                problems.append("%s.%s: the member before it links to %r, not to %r -- a member between them "
-                                "is not a function" % (cls_name, fname, chain[m][0], want_next))
-                continue
-        elif head != want_next:
-            problems.append("%s.%s: it would be the class's head, whose link is %r, not %r"
-                            % (cls_name, fname, head, want_next))
+        # The member that linked to this declaration before a drop is known to the drop and passed back (`link`):
+        # the chain order is *not* recoverable from text position alone, because a member can be a variable (whose
+        # payload carries no text position) -- `PickDestination`'s predecessor is record 162, a property, and the
+        # class's head is 162 rather than the declaration.
+        link_rec = None
+        for owner_name, own_name, kind_want, slot_want in (link or []):
+            cand = next((c for c in pkg.exports
+                         if pkg.name(c["name"]).lower() == own_name.lower()
+                         and pkg.class_name_of(c) == kind_want
+                         and (not owner_name or (0 < c["outer"] <= len(pkg.exports)
+                                                 and pkg.name(pkg.exports[c["outer"] - 1]["name"]).lower()
+                                                 == owner_name.lower()))), None)
+            if cand is not None:
+                link_rec = (cand, slot_want)
+                break
+        # The member chain is every member, not only the functions: the record a declaration links to can be one of
+        # the class's `var`s (`SGPageBase.InitComponent` links to `TitleBar`, an `ObjectProperty`), so the link the
+        # new record takes is the one the member above it carries -- which, after a drop relinked that member to the
+        # cut record's own successor, is exactly the successor the shipped table has. Deriving it from text position
+        # instead refuses every declaration whose successor is a variable, which is most of a class's last function.
+        want_next = (_next_of(pkg, blobs, link_rec[0]) if link_rec is not None and link_rec[1] == 2
+                     else (head if link_rec is not None and link_rec[1] != 2 else (chain[m][0] if m else head)))
+        if want_next is None:
+            problems.append("%s.%s: the link the drop recorded is not a front this reader can read"
+                            % (cls_name, fname))
+            continue
+        # A declaration's parameters and its return value are records of their own (`outer` is the function), so
+        # the record the add writes needs its children too -- otherwise the package declares a function whose
+        # arguments no record declares, which is the shape `--drop`'s cascade removes and nothing wrote back.
+        try:
+            ret_type, params, locals_ = signature_of(decl)
+        except ValueError as exc:
+            problems.append("%s.%s: %s" % (cls_name, fname, exc))
+            continue
+        if locals_:
+            problems.append("%s.%s: the body declares %d local(s) (%s) -- records too, and not written yet"
+                            % (cls_name, fname, len(locals_), ", ".join(n for _t, n in locals_[:3])))
+            continue
+        kids = []
+        bad = None
+        for pmods, ptype, arg_name in params:
+            kind_k, ref_type = property_kind(ptype, pkg, kinds)
+            word = type_word(kind_k, ref_type)
+            if word is None:
+                bad = "%s.%s: the census carries two flag words for %r" % (cls_name, arg_name, ref_type)
+                break
+            kflags = word | 0x80
+            if "out" in pmods:
+                kflags |= 0x100
+            if "optional" in pmods:
+                kflags |= 0x10
+            if "coerce" in pmods:
+                kflags |= 0x20
+            if "const" in pmods:
+                kflags |= 0x1
+            kids.append((arg_name, kind_k, ref_type, kflags))
+        if bad is None and ret_type:
+            kind_k, ref_type = property_kind(ret_type, pkg, kinds)
+            word = type_word(kind_k, ref_type)
+            if word is None:
+                bad = "%s.ReturnValue: the census carries two flag words for %r" % (cls_name, ref_type)
+            else:
+                kids.append(("ReturnValue", kind_k, ref_type, word | 0x580))
+        if bad:
+            problems.append(bad)
             continue
         new_index = len(pkg.exports)
-        payload = function_payload([0, sup, want_next, 0, 0, name_index], line, textpos, wide, body, flags)
+        kid_index = [new_index + 2 + i for i in range(len(kids))]
+        payload = function_payload([0, sup, want_next, 0, kid_index[0] if kid_index else 0, name_index],
+                                   line, textpos, wide, body, flags)
         func_class = next((-(i + 1) for i, imp in enumerate(pkg.imports)
                            if pkg.name(imp["name"]) == "Function"), None)
         if func_class is None:
             problems.append("%s: the imports name no Function class" % pname)
             continue
-        by_index = {e["index"]: e for e in pkg.exports}
-        if m:
-            blobs[m - 1] = set_front(blobs[m - 1], by_index[m - 1]["name"], {2: new_index + 1})
+        # The link the new record takes is the one the *member before it* carries, and a member chain names each
+        # node once -- so the record whose `Next` is the new record's successor is that member. Reading it off the
+        # text position instead finds the wrong one whenever the predecessor is not a function (`PickDestination`'s
+        # is record 162, a property), and a class head is not a predecessor either.
+        if link_rec is not None:
+            link_owner, slot = link_rec
         else:
-            blobs[hit["index"]] = set_front(blobs[hit["index"]], hit["name"], {3: new_index + 1})
+            link_owner = next((c for c in pkg.exports if c is not hit and _next_of(pkg, blobs, c) == want_next),
+                              None)
+        if link_owner is not None:
+            slot = link_rec[1] if link_rec is not None else 2
+        else:
+            link_owner = hit
+            slot = 4 if pkg.class_name_of(hit) == "Function" else 3
+        if _next_of(pkg, blobs, link_owner) != want_next and slot in (2,):
+            problems.append("%s.%s: no member links to %r, the successor the text implies" % (cls_name, fname,
+                                                                                             want_next))
+            continue
+        blobs[link_owner["index"]] = set_front(blobs[link_owner["index"]], link_owner["name"],
+                                               {slot: new_index + 1})
+        # A front's width follows the value it holds, so the body walk has to re-locate this payload before it reads
+        # the size dword -- the same rule the dict's own remap path states.
+        st.setdefault("fronts_touched", set()).add(link_owner["index"])
         pkg.exports.append({"index": new_index, "class": func_class, "super": sup,
                             "outer": hit["index"] + 1, "name": name_index, "flags": rec_flags,
                             "size": len(payload), "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
@@ -1053,6 +1519,51 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         st["texts_changed"] += 1
         blobs[kid["index"]] = text_payload(raw, new_text)
         text_written[kid["index"]] = new_text
+        for i, (kname, kkind, ktype, kflags) in enumerate(kids):
+            kcls = property_class_import(pkg, kkind)
+            if kcls is None:
+                problems.append("%s: the imports name no %s" % (pname, kkind))
+                break
+            kname_index = next((j for j in range(len(pkg.names)) if pkg.name(j).lower() == kname.lower()), None)
+            if kname_index is None:
+                kname_index = len(pkg.names)
+                pkg.names.append((kname, NAME_FLAGS if name_flags is None else name_flags))
+                st["add_names"] += 1
+            kref = type_reference(pkg, kinds, ktype) if ktype else 0
+            knext = kid_index[i + 1] if i + 1 < len(kid_index) else 0
+            kpayload = property_payload(knext, kflags, kref)
+            kidx = kid_index[i] - 1
+            pkg.exports.append({"index": kidx, "class": kcls, "super": 0, "outer": new_index + 1,
+                                "name": kname_index, "flags": rec_flags, "size": len(kpayload),
+                                "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+            blobs[kidx] = kpayload
+            st["add_children"] += 1
+        # A record that overrode this declaration when the drop took it now overrides the *ancestor* (the drop's
+        # remap), so the add has to put those links back: a `Function` of the same name whose `super` is the same
+        # ancestor and whose class derives from the class being added to is an override of this declaration.
+        # A record that overrode this declaration before a drop now overrides the *ancestor* (the drop's remap), and
+        # only the drop knows which records those were: this build does not link every same-named declaration to its
+        # base (`FishSchool.PickDestination` carries `Super` 0 while `Bird.PickDestination` carries 70), so reading
+        # the override set off the table would repoint a declaration that never pointed here. `repare` is that set,
+        # as export numbers in the table the add is editing.
+        want_over = {(c.lower(), f.lower()) for c, f in (repare or [])}
+        if want_over:
+            for x in pkg.exports:
+                if x["index"] + 1 == new_index + 1 or kinds.get(x["index"] + 1) != "Function":
+                    continue
+                outer = pkg.exports[x["outer"] - 1] if 0 < x["outer"] <= len(pkg.exports) else None
+                # An override can live in a `State` (the class's `Wandering`/`Circling` states override the
+                # class's declaration), so the owner the drop recorded is the state's export, not the class's.
+                if outer is None or kinds.get(outer["index"] + 1) not in ("Class", "State"):
+                    continue
+                if (pkg.name(outer["name"]).lower(), pkg.name(x["name"]).lower()) not in want_over:
+                    continue
+                x["super"] = new_index + 1
+                blobs[x["index"]] = set_front(blobs[x["index"]], x["name"], {1: new_index + 1})
+                # The front's width can change with the value it now holds, so the body walk has to re-locate this
+                # payload before it reads the size dword twelve bytes past the name.
+                st.setdefault("fronts_touched", set()).add(x["index"])
+                st["overrides_repointed"] += 1
         added[new_index] = (cls_name, fname, len(old), len(new_text), line, textpos, sup, want_next, flags,
                             flags_how, name_index, name_added)
         st["added"] += 1
@@ -1188,6 +1699,23 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["defaults_resized"] += 1
         defaults_written[e["index"]] = (start, stream)
 
+    if at:
+        try:
+            relocate_records(pkg, blobs, at, st)
+        except ValueError as exc:
+            problems.append("%s: %s" % (pname, exc))
+        # A relocated table is not at the shipped offsets any more, so every payload is a payload the read-back
+        # must expect: the whole-file comparison is the round trip's, not this map's. The seeds the layout solve
+        # starts from still have to be in **record order** and after the tables, because `region_order` reads which
+        # region comes first off them -- zeroing them puts the payloads in front of the name table.
+        base = min((e["offset"] for e in pkg.exports if e["size"]), default=0)
+        pos = base
+        for e in pkg.exports:
+            e["offset"] = pos if e["size"] else 0
+            pos += e["size"]
+        expect_all = True
+    else:
+        expect_all = False
     if problems:
         st["problems"] = problems[:6]
         return None, st
@@ -1198,7 +1726,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     expected = {}
     for e in pkg.exports:
         pay = blobs[e["index"]]
-        if pay != pkg.data[e["offset"]:e["offset"] + e["size"]]:
+        if expect_all or pay != pkg.data[e["offset"]:e["offset"] + e["size"]]:
             expected[e["index"]] = pay
     st["expected"] = expected
     built, info = pw.relayout_blobs(pkg, blobs,
@@ -1341,6 +1869,26 @@ def run(args):
     if not paths:
         print("FAIL uscript-package: --package or --dump is required")
         return 2
+    global PROPERTY_WORDS
+    PROPERTY_WORDS = load_type_words(args.type_words)
+    link = None
+    if getattr(args, "link", None):
+        cls_l, fn_l = args.link.rsplit(".", 1)
+        link = [(cls_l, fn_l, "Function", 2)]
+    repare = None
+    if getattr(args, "repare", None):
+        repare = []
+        for spec in args.repare.replace(" ", "").split(","):
+            if spec:
+                cls_r, fn_r = spec.rsplit(".", 1)
+                repare.append((cls_r, fn_r))
+    at = None
+    if getattr(args, "at", None):
+        try:
+            at = [int(x) for x in args.at.replace(" ", "").split(",") if x]
+        except ValueError:
+            print("FAIL uscript-package: --at takes comma-separated 1-based positions")
+            return 2
     shifts = {}
     for spec in args.shift or []:
         if "=" not in spec:
@@ -1401,7 +1949,7 @@ def run(args):
                                     defaults, drops.get(pname[:-2].lower()) if drops else None,
                                     adds.get(pname[:-2].lower()) if adds else None, flags_given,
                                     bytes.fromhex(args.body.replace(" ", "")) if args.body else None,
-                                    int(args.name_flags, 0) if args.name_flags else None)
+                                    int(args.name_flags, 0) if args.name_flags else None, at, repare, link)
         row = {c: "" for c in COLUMNS}
         for c in ("functions", "emitted", "carried", "missing", "resized", "texts", "texts_changed",
                   "texts_resized", "bytes_shipped", "bytes_rebuilt", "identical", "sha256", "pairs_exact",
@@ -1620,6 +2168,8 @@ def run_roundtrip(args, bodies, conflicts):
     if not paths:
         print("FAIL uscript-package: --roundtrip needs --package or --dump")
         return 2
+    global PROPERTY_WORDS
+    PROPERTY_WORDS = load_type_words(getattr(args, "type_words", None))
     rows, bad = [], 0
     for path in paths:
         pname = os.path.basename(path)
@@ -1651,6 +2201,27 @@ def run_roundtrip(args, bodies, conflicts):
                 continue
             before = args.before or nxt
             row["before"] = before or "(end of text)"
+            # Where the retail compiler put the records: the round trip restores the shipped positions because the
+            # *order* is the compiler's choice (PLAN 6.3) and the claim being tested is the record's content, not
+            # its place. The positions are read from the shipped table, in the order the writer appends: the
+            # `Function` first, then its parameters in declaration order, then `ReturnValue`.
+            at = None
+            try:
+                ret_type, params, _locals = signature_of(decl)
+                cls_export = next(e for e in pkg0.exports
+                                  if pkg0.class_name_of(e) == "Class" and pkg0.name(e["name"]).lower() == cls.lower())
+                fexp = next(e for e in pkg0.exports
+                            if pkg0.class_name_of(e) == "Function" and e["outer"] == cls_export["index"] + 1
+                            and pkg0.name(e["name"]).lower() == fname.lower())
+                at = [fexp["index"] + 1]
+                want = [p[2].lower() for p in params] + (["returnvalue"] if ret_type else [])
+                kids = {pkg0.name(k["name"]).lower(): k["index"] + 1 for k in pkg0.exports
+                        if k["outer"] == fexp["index"] + 1}
+                at += [kids[n] for n in want if n in kids]
+                if len(at) != 1 + len([n for n in want if n in kids]):
+                    at = None
+            except (StopIteration, KeyError, ValueError):
+                at = None
             with tempfile.TemporaryDirectory() as tmp:
                 dropped, st1 = rebuild_package(path, bodies, conflicts, drops=[(cls, fname)])
                 if dropped is None:
@@ -1662,7 +2233,9 @@ def run_roundtrip(args, bodies, conflicts):
                 with open(p1, "wb") as fh:
                     fh.write(dropped)
                 added, st2 = rebuild_package(p1, bodies, conflicts, adds=[(cls, fname, decl, before)],
-                                             flags_given=(int(args.flags, 0) if args.flags else None))
+                                             flags_given=(int(args.flags, 0) if args.flags else None), at=at,
+                                             repare=(st1.get("override_keys") or None),
+                                             link=(st1.get("link_keys") or None))
                 if added is None:
                     row["note"] = "add refused: " + "; ".join(st2.get("problems") or [])
                     rows.append(row)
@@ -2024,6 +2597,14 @@ def main():
     ap.add_argument("--body", metavar="HEX",
                     help="the script --add writes for a declaration the corpus does not carry (the emitter's unit, "
                          "trailer included)")
+    ap.add_argument("--link", metavar="CLASS.FUNCTION",
+                    help="the member that linked to the added declaration before a drop: its `Next` is put back")
+    ap.add_argument("--repare", metavar="CLASS.FUNCTION[,CLASS.FUNCTION]",
+                    help="records that overrode the added declaration before a drop: their `Super` is put back")
+    ap.add_argument("--at", metavar="POS[,POS]",
+                    help="where the added records sit in the table: the shipped positions, in append order")
+    ap.add_argument("--type-words", metavar="CSV",
+                    help="the (kind, type) flag census the writer reads its property words from")
     ap.add_argument("--name-flags", metavar="WORD",
                     help="the flags word a name entry appended for a new declaration carries (default 0x70010, the "
                          "packages' modal word)")

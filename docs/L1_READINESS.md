@@ -76,7 +76,25 @@ Put together, a class in that set can be regenerated end to end today and the re
   chain, `--add` writes one from the front's rules, and the two are inverses -- drop then add is the shipped
   `StargateMenus.u` byte for byte, add then drop the dropped file (`inventory/package_add.csv`, `docs/COMPILE.md`).
   A declaration the corpus does not carry is written too -- `--body` is its script and its name is one entry appended
-  to the name table -- and add then drop returns the shipped file (`inventory/package_newdecl.csv`). A **middle**
+  to the name table -- and add then drop returns the shipped file (`inventory/package_newdecl.csv`). **A declaration
+  that takes arguments is written too (2026-12-01):** its parameters and its return value are records of their own,
+  and `--add` now builds them from the declaration with the shipped table positions, the override set and the
+  member link its drop recorded -- **five of seven** declarations drop and add back byte for byte, including one
+  whose base is in another package and one whose return is a struct (`inventory/package_children.csv`,
+  `docs/COMPILE.md`). The two that do not are named there: one overrides a base two levels up a chain the package's
+  import table does not connect, and one closes in one direction only. **A declaration
+  that takes arguments is written too (2026-12-01):** its parameters and its return value are records of their own,
+  and `--add` now builds them from the declaration with the shipped table positions, the override set and the
+  member link its drop recorded -- **five of seven** declarations drop and add back byte for byte, including one
+  whose base is in another package and one whose return is a struct (`inventory/package_children.csv`,
+  `docs/COMPILE.md`). The two that do not are named there: one overrides a base two levels up a chain the package's
+  import table does not connect, and one closes in one direction only. **A declaration
+  that takes arguments is written too (2026-12-01):** its parameters and its return value are records of their own,
+  and `--add` now builds them from the declaration with the shipped table positions, the override set and the
+  member link its drop recorded -- **five of seven** declarations drop and add back byte for byte, including one
+  whose base is in another package and one whose return is a struct (`inventory/package_children.csv`,
+  `docs/COMPILE.md`). The two that do not are named there: one overrides a base two levels up a chain the package's
+  import table does not connect, and one closes in one direction only. A **middle**
   removal is measured too: a `Function` dropped from anywhere in a table renumbers every later record and every
   reference to it (record `class`/`super`/`outer` and each payload front), 1,809 -> 1,808 exports on
   `StargateMenus/VirtualKeyboardPanel.UpdateKeyboard` with all 1,808 survivors naming the same object as before
