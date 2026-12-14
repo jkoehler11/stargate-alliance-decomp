@@ -993,12 +993,30 @@ a system dir derived per call finds no ancestor and refuses a base that lives on
 `Super` walks the state chain first -- a state's `Super` names the state it extends, a same-package export or an
 import whose `Outer` is a class import, resolved by the owning class because state names repeat -- and then the
 class the state sits in and its ancestors, including that class, because a state function can override its own
-class's class-level declaration. `tools/class-chain.py` reproduces **1,964 of 1,999 (98.2%)**: the old name-keyed
+class's class-level declaration. `tools/class-chain.py` reproduces **1,999 of 1,999 (100%)**: the old name-keyed
 walk matched 1,180, and the 784 it missed were the repeated state names and the state imports whose package
-`package_of_import` could not name through the class import. The 35 residue all ship a class-level function on the
-class chain -- 28 equal the `Super` of the declaration the walk chose (the shipped value flattens through the
-nearest state declaration to its base), and 7 are the state's own class's class-level override of the same name --
-and are listed by `--report`. **The writer edits a state declaration too (measured 2026-12-14).** `--drop`,
+`package_of_import` could not name through the class import. The last 35 were not a rule about bases at all; they
+are two **text** rules, both measured over the corpus and each scored by a `--check` fixture on a synthetic class:
+
+* **A same-class declaration later in the class text is not visible.** The compiler resolves `Super` from the
+  declarations it has parsed so far, so a state function that sits above the class-level declaration of the name
+  it overrides points at the *ancestor's* declaration instead -- `Pawn`'s state `Dying` declares `event AnimEnd`
+  above the class's `simulated event AnimEnd`, so its `Super` is `Actor.AnimEnd` (`3197`), not `Pawn.AnimEnd`
+  (`10246`); `AlarmSiren`'s state `Disabled` sits above `AlarmSiren.TakeDamage`, so its stub's `Super` is
+  `Actor.TakeDamage` (`-327`). **16 rows**, each a statement earlier than the class-level declaration in its own
+  text (`resolve_super` compares the pair's character position, the third word of the 16-byte run).
+* **A state `ignores` entry is skipped.** The `Function` export the compiler writes for an ignored name is a no-op
+  stub, not an implementation, so the walk passes through it: `Bird.Dying` ignores `BreathTimer` and its stub's
+  `Super` is `Pawn.BreathTimer` (`-49`), past `TransientAmbientPawn.Dying`'s own stub; `Controller.GameEnded`'s
+  stub of `KilledBy` resolves to `Actor.KilledBy` (`871`). **19 rows**, each a stub whose name the state's own
+  `ignores` clause lists, read from the class's `ScriptText` (`ignores_by_state`). A bodyless *declared*
+  `function f();` is not an `ignores` entry and is **not** skipped (`TestInfo`'s states `AA`/`CCAA`/`DDAA`/`EEDDAA`
+  and `BotBase.Waiting.EndState` are the control rows the rule has to keep).
+
+**The writer applies both rules.** `super_reference` passes the new declaration's character position to
+`class-chain.resolve_super`, so an `--add` of a state declaration writes the `Super` the compiler would have:
+the position is the one the edit's text cut names (`hr.candidates`), not a search. **The writer edits a state
+declaration too (measured 2026-12-14).** `--drop`,
 `--add` and `--roundtrip` take `PACKAGE/CLASS.STATE.FUNCTION`: a state declaration's record has `Outer` = the
 `State` export, its state front is six values with the member-chain head in slot 4 (`[0][Super][Next][0][Children]
 [Name]`, the slot 3 rule being a `Class`'s five-value front), and `super_reference` walks the state chain and then
