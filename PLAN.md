@@ -3011,6 +3011,23 @@ report cites file-level evidence for each claim.
       `BreathTimer` stub points at `Pawn.BreathTimer`, past `TransientAmbientPawn.Dying`'s stub; a bodyless
       *declared* `function f();` is not ignored and is the control). The writer passes the new declaration's
       character position (`hr.candidates`) to `resolve_super`, so `--add` writes the value the compiler would have.
+      **A new declaration is written in a state, over a class name and with arguments (2026-12-14):**
+      `--roundtrip-new` names a state (`PACKAGE/CLASS.STATE.FUNCTION`) and places the new declaration at the end of
+      that state's body (`state_anchor`), so `AmbientCreatures/FishBase.Flopping.DoNothingB` adds inside `Flopping`
+      and drops back to the shipped 73,342 bytes; `GUI/ExtendedConsole.ConsoleVisible.ConsoleToggle` is a *new* state
+      declaration overriding a name the class also spells (separated by the state the spec names, nothing appended,
+      3,682 -> 3,683 -> 3,682 exports); `StargateMenus/SinglePlayerNewGame.DoStuff(int Count, string Tag)` with
+      `local float Scale` writes four exports and three appended names and lands on the shipped 285,884 bytes,
+      1,019 -> 1,016 names and 1,813 -> 1,809 exports. The arguments row needed a drop rule: `pop_name_tail` pops a
+      released tail **run** of names (the parameters' and local's entries sit after the function's own), bounded by
+      the `name_floor` the round trip passes, with four `--check` fixtures (`make package-newdecl`,
+      `inventory/package_newdecl.csv`, `docs/COMPILE.md`). **The assert operand is read on every carrier
+      (2026-12-14):** `tools/uscript-operand.py --carriers` compiles all 18 bodies `inventory/edit_invariance.csv`
+      counts as differing under the same four edits and reads each of their **100** `Assert` operands off the parsed
+      token tree -- every operand moves by the lines the case inserted above it (1 at the head, 0 for the 12-space
+      edit, one per carrier body opening before it in its class file for the body edit) and 0 bytes outside them
+      move (`inventory/assert_operand.csv`, 72 rows); the page's "17 of the 18 spell an
+      assert and `UdpGamespyQuery.PreBeginPlay` does not" was wrong, all 18 do (`docs/L1_READINESS.md`).
       What is left of 6.1 is a body the
       **emitter** compiles for a new construct and the boot of a disc built from a regenerated `System/` (the runtime
       stream's instrument).

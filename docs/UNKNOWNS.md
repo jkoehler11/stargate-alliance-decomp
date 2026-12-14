@@ -7688,10 +7688,31 @@ a declaration nested in a state is placed and edited by its state.** The declara
 over seven packages byte for byte — three of them a name the class also declares at class level, which is the shape
 the earlier `len(spots) != 1` refusal named. The one-position check still refuses a *new* declaration whose name
 the text spells more than once unless the spec names its state; a new state declaration whose body the corpus does
-not carry stays unmeasured. What the round trip needed beyond the state walk: a front's length is its kind's (5 for
+not carry is measured with `--body` in the note below. What the round trip needed beyond the state walk: a front's length is its kind's (5 for
 a `Class`, 6 for a `Function`/`State`/`Struct`; 8 of the 15,522 shipped named fronts carry an earlier value equal
 to the name index), a relinked predecessor's `fronts_touched` index must be shifted with the renumber, and a
 `ClassProperty` payload carries its metaclass then its class (`docs/COMPILE.md`).
+
+**2026-12-14: a new declaration is written in a state, over a class name and with arguments, and the assert
+operand is read on all 18 carriers.** `make package-newdecl` (`inventory/package_newdecl.csv`) round-trips three
+more shapes of a declaration the corpus does not carry, each add then drop back to the shipped file byte for byte:
+`AmbientCreatures/FishBase.Flopping.DoNothingB` (`--roundtrip-new` names the state, the writer anchors the
+declaration at the end of that state's body with `state_anchor`, its record's `Outer` the `State` export; name
+313 -> 314 -> 313, 73,342 -> 73,438 -> 73,342 bytes), `GUI/ExtendedConsole.ConsoleVisible.ConsoleToggle` (a *new*
+state declaration overriding a name the class also spells -- the writer separates the positions by the state the
+spec names, no name appended, 3,682 -> 3,683 -> 3,682 exports), and `StargateMenus/SinglePlayerNewGame.DoStuff(int
+Count, string Tag)` with `local float Scale` (four exports and three appended names; its drop needed `pop_name_tail`,
+a tail **run** of unreferenced names bounded by the `name_floor` the round trip passes -- one name per parameter
+and local follows the function's own, so the old single-last-entry rule left the file 35 bytes long; 1,019 ->
+1,016 names, 1,813 -> 1,809 exports, 285,884 bytes both ways). And the operand the invariance section carries is
+measured per row rather than on one carrier: `tools/uscript-operand.py --carriers` compiles all 18 bodies
+`inventory/edit_invariance.csv` counts as differing under the same three edits and reads each of their **100**
+`Assert` operands (`0x09`, table pattern `bytes:2,expr`) off the parsed token tree -- every operand moves by the
+lines the case inserted above it (1 at the head, 0 for the 12-space edit, and under the body edit one per carrier
+body opening before it in its class file), with 0 bytes outside an operand moving
+(`inventory/assert_operand.csv`, 72 rows). The page's "17 of the 18 spell an assert and `UdpGamespyQuery.PreBeginPlay`
+does not" was a count that had not read the source: all 18 do, that body's last statement included
+(`docs/L1_READINESS.md`).
 
 ## U48. 1,030 classes are named by no content, no script and no reachable default — measured, and narrowed to 174
 

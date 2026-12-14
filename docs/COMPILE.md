@@ -517,6 +517,31 @@ every later record, `make package-midremove`); what a middle removal still canno
 a name is an index in every payload that carries one, so the drop only takes the table's last entry when nothing
 names it.
 
+## A new declaration in a state, over a class name, or taking arguments (measured 2026-12-14)
+
+The round trip above is one shape: a no-argument declaration at the end of a class whose name the table appended.
+Three more shapes of the same edit are measured now (`inventory/package_newdecl.csv`, four rows,
+`make package-newdecl`) -- every one add then drop back to the shipped file byte for byte:
+
+| shape | spec | what changed | round trip |
+|---|---|---|---|
+| in a `state` body | `AmbientCreatures/FishBase.Flopping.DoNothingB` | placed before `Flopping`'s closing brace by `state_anchor`, its record's `Outer` the `State` export; name appended 313 -> 314 -> 313; file 73,342 -> 73,438 | **identical** |
+| a state declaration overriding a class-level name | `GUI/ExtendedConsole.ConsoleVisible.ConsoleToggle` | the name is already in the table, so nothing is appended (2,116 -> 2,116); the writer separates the two positions by the state the spec names; exports 3,682 -> 3,683 -> 3,682, file 658,290 -> 658,374 | **identical** |
+| taking arguments and a local | `StargateMenus/SinglePlayerNewGame.DoStuff(int Count, string Tag)` with `local float Scale` | 4 exports written -- the function, two parameters and the local, from the declarations as `--add` already does -- and 3 names appended (`DoStuff`, `Count`, `Tag`: 1,016 -> 1,019); file 285,884 -> 286,124 | **identical**: 1,019 -> **1,016** names, 1,813 -> **1,809** exports |
+| the control (class level, no arguments) | `StargateMenus/SinglePlayerNewGame.DoNothingB` | 1,016 -> 1,017 -> 1,016, file 285,884 -> 285,981 -> 285,884 | identical |
+
+**A drop that released a tail run of names takes them all back.** The arguments row's drop had to remove three
+entries and the old rule (`gone_name == len(pkg.names) - 1`) could not: a new declaration's parameters and locals
+append their names *after* its own, so the function's name is not the table's last entry and the file came back
+35 bytes long (285,919 against 285,884). `pop_name_tail` now pops from the table's tail while each entry is
+unreferenced since the cut, bounded by `name_floor` -- the table length the round trip started from, passed only by
+`--roundtrip-new`, so a shipped table's own unused tail is never swept up. `--check` drives the floor, the pop, a
+name the text still spells (the pop stops) and the no-floor case.
+
+**What this does not prove.** The body is still the input `--body 040b47`, not the emitter's output: the emitter
+walks the package's `Function` exports, so a declaration that has no export yet is not a body it compiles.
+Compiling a new construct from its text remains the front end's open item, and nothing here boots.
+
 ## The `FunctionFlags` word is a rule, not a residue (measured 2026-11-30)
 
 `--add` wrote a `Function` record's `FunctionFlags` dword as `0x20000 | bits | Defined` and took `--flags` for a
@@ -1105,8 +1130,10 @@ written against a tree with a different import table could disagree with.
   by exactly that length, 0 by anything else, 0 refused (file 658,290 -> 658,307). `--add`'s own position check is unchanged (`len(spots) != 1` is still
   refused), so adding a *new* override of a name already spelled twice is not in this measurement; **2026-12-14: an
   existing state declaration of such a name does round-trip when the spec names its state**
-  (`PACKAGE/CLASS.STATE.FUNCTION`, `make package-statedecl`, ten of ten), and adding a *new* state declaration whose
-  body the corpus does not carry stays unmeasured.
+  (`PACKAGE/CLASS.STATE.FUNCTION`, `make package-statedecl`, ten of ten); adding a *new* state declaration whose
+  body the corpus does not carry is measured now with `--body` (`inventory/package_newdecl.csv`: a state
+  declaration, one overriding a class-level name, and one taking arguments and a local, all add -> drop byte for
+  byte) -- the body there is an input, not the emitter's output.
 * Whether a package this project wrote is accepted by a loader at package scale: the boot history on
   `docs/L1_READINESS.md` is per-body, and the whole-package disc is the next experiment there.
 * ~~What a delegate default's two indices mean as a name.~~ **Measured and written**: the pair is `{class export,

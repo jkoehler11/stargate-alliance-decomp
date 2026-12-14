@@ -1119,14 +1119,15 @@ brace in the extracted tree, recompiles the corpus from that text, and asks ever
 | refused | **0** |
 
 **The 18 that move all carry a text-position operand the compiler writes** (see `AccessControl.PreBeginPlay`, `Actor.Crash`, `DefaultPhysicsVolume.Destroyed`, `GameInfo.GetServerPort`, `TestInfo.OtherStatic`, `TestInfo.PostBeginPlay`, `TestInfo.TestOptionalOut`, `TestInfo.TestQ`, `TestInfo.TestStatic`, `TestInfo.TestStructBools`, `TestInfo.TestSwitch`, `TestInfo.Tick`, `UWindowList.GraftLeft`, `UWindowList.GraftRight`, `UWindowList.InsertItemBefore`, `UWindowList.LeftMost`, `UWindowList.RightMost`, `UdpGamespyQuery.PreBeginPlay`).
-17 of the 18 residue rows spell an `assert` in their own source and one does not
-(`UdpGamespyQuery.PreBeginPlay`), so the governing rule is the operand, not the statement: the assert is
-where 17 of them happen to be. What differs is that operand
+All 18 bodies spell at least one `assert` and carry **100** `Assert` operands between them (`TestInfo.Tick`
+alone 40) — the earlier "17 of 18 and `UdpGamespyQuery.PreBeginPlay` does not" was a count that had not read
+the source: that body's own last statement is `assert( OldQueryPortNumber == boundport )`, the operand at
+offset 288 of its 308 bytes. What differs is that operand
 -- the value the compiler writes from the text's position -- so an edit that adds a line and no statement
 still moves those bytes, and a compile loop has to expect it. The emitter is not wrong here: it writes the
 operand from the edited text, which is why an emitted body is the shipped one on the shipped text and
 Which number the operand is **is measured, and it is the class text's absolute source line** (uint16): the
-section below compiles that body from three edits -- a line inserted inside the body, twelve characters
+section below compiles those bodies from three edits -- a line inserted inside the body, twelve characters
 inserted on the assert's own line, and a line inserted before the class declaration -- and only the two that
 add a line move it.
 
@@ -1189,9 +1190,37 @@ The value is the declaration's line in the class text, counted from the top of t
 every row -- nothing but the operand moved, so the four rows are one variable each.
 **What this settles.** A compile loop that inserts or removes a line above a body which asserts changes that body's
 bytes, and the change is exactly one uint16 -- not a mystery difference and not an emitter defect. **What it does
-not settle:** the other 17 rows of this family are read as the same rule by construction (the emitter writes the
-line for all of them and reproduces 11,687 of 11,687 shipped bodies); the probe measures the unit on one carrier,
-not per row.
+not settle here** is the other 17 carriers, which this section reads as the same rule by construction; they are
+measured per row in the next section.
+
+## Every carrier moves by the line: 18 bodies, 100 `Assert` operands, 0 other bytes (measured 2026-12-14)
+
+`tools/uscript-operand.py --carriers` (`make uscript-operand`, `inventory/assert_operand.csv`) runs the same four
+edits over **all 18** bodies `inventory/edit_invariance.csv` counts as differing (Engine 12, IpDrv 1, UWindow 5) --
+72 rows -- and reads each operand off the **parsed** token tree: `inventory/opcode_table.csv` names `0x09` `Assert`
+with the pattern `bytes:2,expr`, so the value is the two operand bytes at the token's own boundary rather than the
+first `0x09` byte in the stream (Engine's `TestInfo.Tick` alone carries 40 asserts).
+
+| | |
+|---|---:|
+| carriers | **18** (Engine 12, IpDrv 1, UWindow 5) |
+| `Assert` operands over their control bodies | **100** (`Tick` 40, `TestOptionalOut` 15, `TestStructBools` 12, `PostBeginPlay` 7, `TestSwitch` 6, `TestQ` 4, `TestStatic` 3, `OtherStatic` and `AccessControl.PreBeginPlay` 2 each, the other eight 1) |
+| case rows | **72** (18 x 4), **54** non-control |
+| operands that did not land on the control value plus the lines inserted above them (`wrong`) | **0** |
+| bytes outside an assert operand that moved (`other_bytes`) | **0** on every one of the 72 rows |
+
+The per-row `expected` delta is the number of lines the case inserted above that carrier's assert in its own class
+file, computed from the text (`expected_delta`): `blank-line-at-head` prepends one line to the file, so every carrier
+moves by **1**; `spaces-before-assert` inserts 12 characters and no line, so every carrier moves by **0** and its
+body is the shipped one byte for byte; `blank-line-in-body` inserts one line after **every** carrier's body brace, so
+a class holding several of them sees one line per carrier above it -- the expected column reads 1..8 for
+`TestInfo`'s eight carriers (4, 2, 6, 1, 5, 3, 7, 8 in the artifact's order) and 1..5 for `UWindowList`'s five
+(1, 2, 5, 4, 3). Every one of the 100 operands moved by exactly that count, and nothing else in any of the 18
+bodies moved.
+
+`--check` drives the operand reader on synthetic bodies (one Assert, two Asserts, a body with none), the per-row
+delta on a two-carrier class, and holds the carrier list against `inventory/edit_invariance.csv`'s per-package
+`differ` counts, so a list that drifted from the census fails the gate instead of narrowing the probe.
 
 ## The pair names the body's first compiled statement, and nothing in the corpus disagrees (measured 2026-12-01)
 
