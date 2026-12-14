@@ -1043,11 +1043,13 @@ chain whose *next* level this file cannot name answers the next ancestor it can,
   `local`s. The twelfth, `CoopPlayerPanel.Timer`, was a list index the relink read after the cascade had filtered
   the removed records out of `pkg.exports` (`owner_map`). **A name declared in two states is no longer a refusal
   shape**: `--refresh-pairs` now calls `header-run.py`'s `derive()` with the export's own state instead of carrying
-  a candidate *index* into the new text, so 1,988 rows over 607 names in 116 classes are placed from the text —
+  a candidate *index* into the new text, and the shape-list comparison that refused a changed candidate list is gone, so 1,988 rows over 607 names in 116 classes are placed from the text —
   1,983 by state, 1 by the scripted-beside-`ignores` separation, and 4 by the shipped pair (each a delegate
   declaration and a function of the same name at class level; `inventory/header_run_ties.csv`,
   `docs/L1_READINESS.md`) — and the 18 packages written on the shipped tree stay byte-identical, 11,687 of 11,687
-  pairs exact, 0 refused.
+  pairs exact, 0 refused. The same path on moved text: `--shift GUIPage` prepends a 17-byte comment, 24 pairs move
+  by exactly that length, 0 by anything else, 0 refused (file 658,290 -> 658,307). `--add`'s own position check is unchanged (`len(spots) != 1` is still
+  refused), so adding a *new* override of a name already spelled twice is not in this measurement.
 * Whether a package this project wrote is accepted by a loader at package scale: the boot history on
   `docs/L1_READINESS.md` is per-body, and the whole-package disc is the next experiment there.
 * ~~What a delegate default's two indices mean as a name.~~ **Measured and written**: the pair is `{class export,

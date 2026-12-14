@@ -2979,8 +2979,9 @@ report cites file-level evidence for each claim.
       `HitEffectManager.Update`). `inventory/header_run_ties.csv` lists all 1,988 tied rows (607 names in 116
       classes, 115 of them spelling one name in two states) with the state and shape at each position, and
       `tools/uscript-package.py --refresh-pairs` now calls `derive()` with the export's own state instead of
-      carrying a candidate index into the new text, so an edit that adds a second declaration of a name is a
-      position rather than a refusal (`docs/L1_READINESS.md`, `docs/COMPILE.md`). What is left of 6.1 is a body the
+      carrying a candidate index into the new text, so the candidate-list comparison that refused an edit adding a
+      second declaration of a name is gone (`docs/L1_READINESS.md`, `docs/COMPILE.md`); `--add`'s one-position check
+      still refuses a *new* declaration whose name the text spells twice. What is left of 6.1 is a body the
       **emitter** compiles for a new construct and the boot of a disc built from a regenerated `System/` (the runtime
       stream's instrument).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check

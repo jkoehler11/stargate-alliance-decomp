@@ -1248,7 +1248,12 @@ beside an `ignores` stub, because `--ties` and the artifact cannot supply those 
 **The writer asks the text the same question.** `tools/uscript-package.py --refresh-pairs` used to derive a pair by
 carrying the old candidate's **index** into the new text's candidate list, which refused any edit that added a
 second declaration of the name (a state override) because the list's shape had changed. It now calls `derive()`
-with the export's own state. On the shipped tree the result is the shipped file: **18 of 18 packages identical,
+with the export's own state, so the shape-list comparison that refused an edit adding a second declaration of a
+name is gone. On the shipped tree the result is the shipped file: **18 of 18 packages identical,
 11,687 of 11,687 pairs exact, 0 differ, 0 refused**, and each run reports which separation named its pairs
 (`only` 9,699, `state` 1,983, `scripted` 1, `hint` 4). The `hint` rows on an *edited* text are the one place the
-writer still reads the shipped pair, and they are the four named above.
+writer still reads the shipped pair, and they are the four named above. A text that moves exercises the same path:
+prepending the 17-byte comment `// shift-b probe\n` to `GUI.GUIPage` moves **24 pairs by exactly that length, 0
+by anything else, 0 refused** (one text payload resized, file 658,290 -> 658,307). What is *not* exercised end to end
+is an edit that adds a **new** export: `--add` still requires the text to name one position for the new
+declaration, so adding a state override of a name the class declares at class level is refused by that check.

@@ -7677,9 +7677,10 @@ shipped pair (`hint` 4). The four `hint` rows -- `Engine.Weapon.GetErrorVec`, `E
 same name at class level, which no separator this project measures tells apart. `inventory/header_run_ties.csv`
 names all 1,988 tied rows (607 names in 116 classes, 115 spelling one name in two states) with the state and shape
 at each position, and `tools/uscript-package.py --refresh-pairs` now calls the same `derive()` with the export's
-own state rather than carrying a candidate index into the new text -- so a state override added by an edit is a
-position, not a refusal, and the 18 packages written on the shipped tree remain byte-identical (11,687 of 11,687
-pairs exact, 0 differ, 0 refused).
+own state rather than carrying a candidate index into the new text -- so the shape-list comparison that refused a
+changed candidate list is gone -- and the 18 packages written on the shipped tree remain byte-identical (11,687 of
+11,687 pairs exact, 0 differ, 0 refused). `--add` still refuses a new declaration whose name the text spells at
+more than one position, which is the residue this note leaves open.
 
 ## U48. 1,030 classes are named by no content, no script and no reachable default — measured, and narrowed to 174
 
