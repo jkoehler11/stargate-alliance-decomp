@@ -13,7 +13,8 @@ This tool writes the rule and its score:
 
 * `inventory/super_rule.csv` -- one row per declaration whose `Super` is not 0: the shipped value, the value the
   walk gives, whether they agree, and the two class names that make a disagreement legible (the base the shipped
-  value names, and the class this declaration's own class extends).
+  value names, and the class this declaration's own class extends). Class-level declarations score 3,633 of 3,633;
+  declarations nested in a state walk the state chain first and score 1,964 of 1,999 (98.2%).
 * `inventory/class_chain.csv` -- one row per `Class`/`State` export: its parent (an export here, an import from
   another package, or none) and the **depth** of its ancestry, the number of packages the walk visits.
 
@@ -89,6 +90,177 @@ def class_import(pkg, name):
                  if pkg.name(imp["class"]) in ("Class", "State") and pkg.name(imp["name"]).lower() == name.lower()),
                 None)
 
+def state_package_of_import(pkg, imp):
+    """The package a State/Class import names: walk its `Outer` through the class import to the package import.
+
+    A `State` import's Outer is a class import, whose own Outer is the package (`State.Dying` -> `Class.Pawn` ->
+    `Engine class Package`), so the one-hop reader `package_of_import` cannot name it.
+    """
+    cur = imp
+    for _ in range(6):
+        outer = cur["outer"]
+        if outer >= 0 or -outer > len(pkg.imports):
+            return ""
+        o = pkg.imports[-outer - 1]
+        if pkg.name(o["class"]) == "Package":
+            return pkg.name(o["name"])
+        cur = o
+    return ""
+
+
+def import_outer_name(pkg, imp):
+    """The class or state a State/Class import sits in, by name."""
+    outer = imp["outer"]
+    if 0 > outer >= -len(pkg.imports):
+        o = pkg.imports[-outer - 1]
+        if pkg.name(o["class"]) in ("Class", "State"):
+            return pkg.name(o["name"])
+    return ""
+
+
+def class_named(p, name):
+    """The `Class` export named `name`, or None."""
+    return next((e for e in p.exports if p.class_name_of(e) == "Class"
+                 and p.name(e["name"]).lower() == name.lower()), None)
+
+
+def state_named(p, name, cls_name):
+    """The `State` export `name` sitting in class `cls_name`, disambiguated by its Outer -- names repeat."""
+    cls = class_named(p, cls_name)
+    if cls is None:
+        return None
+    return next((e for e in p.exports if p.class_name_of(e) == "State"
+                 and p.name(e["name"]).lower() == name.lower() and e["outer"] == cls["index"] + 1), None)
+
+
+def import_state(pkg, name, cls_name):
+    """The (negative) import of the `State` `name` sitting in class import `cls_name`, or None."""
+    for i, imp in enumerate(pkg.imports):
+        if pkg.name(imp["class"]) != "State":
+            continue
+        if pkg.name(imp["name"]).lower() != name.lower():
+            continue
+        if import_outer_name(pkg, imp).lower() == cls_name.lower():
+            return -(i + 1)
+    return None
+
+
+def class_chain_levels(owner_pkg, cur_pkg, cur, chain, include_self):
+    """`((kind, arg), name, package)` for a class and its ancestors -- descriptors in `owner_pkg`'s tables."""
+    first = True
+    for _hop in range(MAX_HOPS):
+        if cur is None:
+            return
+        here = cur_pkg.package_name
+        same = here.lower() == owner_pkg.package_name.lower()
+        cname = cur_pkg.name(cur["name"])
+        if include_self and first:
+            if same:
+                yield ("export", cur["index"] + 1), cname, here
+            else:
+                lvl = class_import(owner_pkg, cname)
+                if lvl is not None:
+                    yield ("import", lvl), cname, here
+        first = False
+        sup = cur.get("super") or 0
+        if sup == 0:
+            return
+        if sup > 0:
+            if sup > len(cur_pkg.exports):
+                return
+            nxt = cur_pkg.exports[sup - 1]
+            nname = cur_pkg.name(nxt["name"])
+            if same:
+                yield ("export", sup), nname, here
+            else:
+                lvl = class_import(owner_pkg, nname)
+                if lvl is not None:
+                    yield ("import", lvl), nname, here
+            cur = nxt
+        else:
+            if -sup > len(cur_pkg.imports):
+                return
+            imp = cur_pkg.imports[-sup - 1]
+            name = cur_pkg.name(imp["name"])
+            pname = state_package_of_import(cur_pkg, imp)
+            if same:
+                yield ("import", sup), name, pname
+            else:
+                lvl = class_import(owner_pkg, name)
+                if lvl is not None:
+                    yield ("import", lvl), name, pname
+            if not pname:
+                return
+            np = chain.pkg(pname)
+            if np is None:
+                return
+            cur = class_named(np, name)
+            if cur is None:
+                return
+            cur_pkg = np
+
+
+def state_ancestry(owner_pkg, owner, chain):
+    """`((kind, arg), name, package)` for a declaration nested in a state, nearest first.
+
+    A state function's `Super` walks the **state chain** first (a state's `Super` names the state it extends --
+    an export here or an import whose Outer is a class import), resolving a repeated state name by its owning
+    class; when the chain ends, the class the state sits in and its ancestors follow *including that class*,
+    because a state function may override a class-level declaration of the same class. Every descriptor is in
+    `owner_pkg`'s own tables: an export index here, an import index whose `Outer` is the same level.
+    """
+    cur, cur_pkg = owner, owner_pkg
+    for _hop in range(MAX_HOPS):
+        if cur_pkg.class_name_of(cur) != "State":
+            break
+        sup = cur.get("super") or 0
+        same = cur_pkg.package_name.lower() == owner_pkg.package_name.lower()
+        if sup == 0:
+            break
+        if sup > 0:
+            if sup > len(cur_pkg.exports):
+                break
+            nxt = cur_pkg.exports[sup - 1]
+            if cur_pkg.class_name_of(nxt) != "State":
+                break
+            nname = cur_pkg.name(nxt["name"])
+            if same:
+                yield ("export", sup), nname, cur_pkg.package_name
+            else:
+                cls = cur_pkg.exports[nxt["outer"] - 1] if 0 < nxt["outer"] <= len(cur_pkg.exports) else None
+                cname = cur_pkg.name(cls["name"]) if cls else ""
+                lvl = import_state(owner_pkg, nname, cname)
+                if lvl is not None:
+                    yield ("import", lvl), nname, cur_pkg.package_name
+            cur = nxt
+        else:
+            if -sup > len(cur_pkg.imports):
+                break
+            imp = cur_pkg.imports[-sup - 1]
+            if cur_pkg.name(imp["class"]) != "State":
+                break
+            name = cur_pkg.name(imp["name"])
+            cname = import_outer_name(cur_pkg, imp)
+            pname = state_package_of_import(cur_pkg, imp)
+            if same:
+                yield ("import", sup), name, pname
+            else:
+                lvl = import_state(owner_pkg, name, cname)
+                if lvl is not None:
+                    yield ("import", lvl), name, pname
+            if not pname:
+                break
+            np = chain.pkg(pname)
+            if np is None:
+                break
+            cur = state_named(np, name, cname) if cname else None
+            cur_pkg = np
+    outer = owner["outer"]
+    if outer <= 0 or outer > len(owner_pkg.exports):
+        return
+    for d in class_chain_levels(owner_pkg, owner_pkg, owner_pkg.exports[outer - 1], chain, True):
+        yield d
+
 
 class Chain:
     """Lazy reader of the corpus's packages, keyed by package name; the writer's and the census's one walk."""
@@ -143,16 +315,14 @@ class Chain:
 def ancestry(pkg, owner, chain):
     """Yield `((kind, arg), class name, package)` for `owner`'s ancestry, nearest first, inside and across files.
 
-    `kind` is `export` (arg is the export index in **this** package) or `import` (arg is the negative class import
-    index here). A level whose class this package does not import is walked **through** without being yielded: `Volume`
-    is an `Engine` class that `GamePlay` never imports, yet `Actor` is two levels above it and *is* imported, so
-    stopping at the un-imported class would leave `PressureVolume.Tick` unanswerable -- 18 of the 3,633 class-level
-    overrides read that way before the step existed.
-
-    A declaration inside a **state** is reached through the state's own chain first (a state's `Super` is the class
-    it sits in, or the state before it), and a first-state record whose `Super` is 0 steps into its `Outer` class:
-    without that step every state-nested override in the corpus reads as "no ancestor declares it".
+    A declaration nested in a **state** has its own chain (`state_ancestry`): the state's `Super` is the state it
+    extends or the class it sits in, and the class the state sits in is a declaration level itself. A class-level
+    declaration keeps the walk below.
     """
+    if pkg.class_name_of(owner) == "State":
+        for d in state_ancestry(pkg, owner, chain):
+            yield d
+        return
     seen = set()
     cur = owner
     here = pkg.package_name
@@ -201,7 +371,6 @@ def ancestry(pkg, owner, chain):
             return
         cur, here = rec, pkg_name
     return
-
 
 def declare_of(pkg, desc, want):
     """The value a class declares `want` with: an export index, an import index, or None."""
@@ -296,11 +465,17 @@ def report(rule_path, chain_path):
     print("classes    %d; ancestry %s" % (len(chain), ", ".join("depth %s: %d" % kv for kv in sorted(depths.items()))))
     print("class decls %d write a Super; the walk reproduces %d (%.1f%%), %d differ"
           % (len(cls), len(ok), 100.0 * len(ok) / max(1, len(cls)), len(bad)))
-    print("state decls %d write a Super (a state's own chain, not scored by this rule)" % len(st))
+    st_ok = [r for r in st if r["match"] == "yes"]
+    st_bad = [r for r in st if r["match"] != "yes"]
+    print("state decls %d write a Super; the walk reproduces %d (%.1f%%), %d differ"
+          % (len(st), len(st_ok), 100.0 * len(st_ok) / max(1, len(st)), len(st_bad)))
     for r in bad[:12]:
         print("   %-20s %-20s %-24s shipped %-7s rule %-6s base %-14s parent %s"
               % (r["package"], r["class"], r["function"], r["shipped"], r["rule"],
                  r["base_class"] or "-", r["parent_class"] or "-"))
+    for r in st_bad[:12]:
+        print("   state %-16s %-20s %-20s shipped %-7s rule %-6s kind %s"
+              % (r["package"], r["class"], r["function"], r["shipped"], r["rule"], r["kind"]))
     return 0
 
 
@@ -374,6 +549,71 @@ def _fixture(with_panel=True):
     return _Pkg(), _Chain(), names, idx
 
 
+def _state_fixture():
+    """A synthetic state chain: state->state, state->own class, and a state imported from another package."""
+    names = ["Package", "Class", "State", "Function", "Core", "RemoteBase", "SRemote", "RemoteFoo",
+             "Base", "Child", "S1", "S2", "S3", "S4", "Foo", "Bar"]
+    ix = {n: i for i, n in enumerate(names)}
+    imports = [
+        {"name": ix["Core"], "class": ix["Package"], "outer": 0},
+        {"name": ix["RemoteBase"], "class": ix["Class"], "outer": -1},
+        {"name": ix["SRemote"], "class": ix["State"], "outer": -2},
+        {"name": ix["RemoteFoo"], "class": ix["Function"], "outer": -3},
+    ]
+    exports = [
+        {"index": 0, "name": ix["Base"], "class": ix["Class"], "super": 0, "outer": 0},
+        {"index": 1, "name": ix["Child"], "class": ix["Class"], "super": 1, "outer": 0},
+        {"index": 2, "name": ix["S1"], "class": ix["State"], "super": 0, "outer": 1},
+        {"index": 3, "name": ix["Foo"], "class": ix["Function"], "super": 0, "outer": 3},
+        {"index": 4, "name": ix["S2"], "class": ix["State"], "super": 3, "outer": 2},
+        {"index": 5, "name": ix["Foo"], "class": ix["Function"], "super": 3, "outer": 5},
+        {"index": 6, "name": ix["Bar"], "class": ix["Function"], "super": 0, "outer": 2},
+        {"index": 7, "name": ix["S3"], "class": ix["State"], "super": 0, "outer": 2},
+        {"index": 8, "name": ix["Bar"], "class": ix["Function"], "super": 6, "outer": 8},
+        {"index": 9, "name": ix["S4"], "class": ix["State"], "super": -3, "outer": 2},
+        {"index": 10, "name": ix["RemoteFoo"], "class": ix["Function"], "super": -4, "outer": 10},
+    ]
+
+    class _Pkg:
+        package_name = "PkgP"
+
+        def __init__(self):
+            self.imports, self.exports = imports, exports
+
+        def name(self, i):
+            return names[i]
+
+        def class_name_of(self, e):
+            return names[e["class"]]
+
+    qnames = ["Package", "Class", "State", "Function", "Core", "RemoteBase", "SRemote", "RemoteFoo"]
+    qi = {n: i for i, n in enumerate(qnames)}
+    qexports = [
+        {"index": 0, "name": qi["RemoteBase"], "class": qi["Class"], "super": 0, "outer": 0},
+        {"index": 1, "name": qi["SRemote"], "class": qi["State"], "super": 0, "outer": 1},
+        {"index": 2, "name": qi["RemoteFoo"], "class": qi["Function"], "super": 0, "outer": 2},
+    ]
+
+    class _Q:
+        package_name = "Core"
+        imports = []
+
+        def __init__(self):
+            self.exports = qexports
+
+        def name(self, i):
+            return qnames[i]
+
+        def class_name_of(self, e):
+            return qnames[e["class"]]
+
+    class _Chain:
+        def pkg(self, package):
+            return _Q() if package.lower() == "core" else None
+
+    return _Pkg(), _Chain()
+
+
 def check(_args):
     """The walk on a synthetic corpus: each base shape resolves, and a base this file cannot name refuses."""
     pkg, chain, names, idx = _fixture()
@@ -414,8 +654,24 @@ def check(_args):
         print("FAIL class-chain: without the GUIPanel import the walk answered %r, want the GUIComponent member %r"
               % (got, imp(pkg2, "ChangeHint", "GUIComponent")))
         return 1
+    sp, schain = _state_fixture()
+    cases = [
+        (sp.exports[4], "Foo", (4, "export"), "a state function extending the parent state's function"),
+        (sp.exports[7], "Bar", (7, "export"), "a state function overriding its own class's declaration"),
+        (sp.exports[9], "RemoteFoo", (-4, "import"), "a state imported from another package"),
+    ]
+    for owner, fname, want, what in cases:
+        got = resolve_super(sp, owner, fname, schain)
+        if got != want:
+            print("FAIL class-chain: %s resolved to %r, want %r" % (what, got, want))
+            return 1
+    # The parent state's function is what the state chain yields first, not the own class's declaration.
+    got = resolve_super(sp, sp.exports[5], "Foo", schain)
+    if got != (4, "export"):
+        print("FAIL class-chain: a child state function answered %r, want its parent state function 4" % (got,))
+        return 1
     print("ok   class-chain: two-level, immediate and in-package bases resolve; an unnameable one falls to the next"
-          " ancestor this file imports")
+          " ancestor this file imports; state chains are walked through the state's own Super")
     return 0
 
 

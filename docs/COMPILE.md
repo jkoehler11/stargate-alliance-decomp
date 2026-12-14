@@ -976,7 +976,7 @@ step existed.
 | whose ancestry needs two | **1** |
 | class-level declarations that write a `Super` | **3,633** |
 | **the walk reproduces the shipped value on** | **3,633 (100%)** |
-| declarations nested in a **state** (a state's own chain, not this rule's) | 1,999 |
+| declarations nested in a **state** (scored by the state chain, below) | 1,999 |
 
 **`--add` now applies that rule**, through the same function (`tools/uscript-package.py`'s `super_reference` reads
 `class-chain.resolve_super`), so the score above is the writer's rule and not a parallel description of it:
@@ -985,10 +985,18 @@ the children round trip reads **six of seven**. The chain is read from `--dump` 
 directory of the file being written, because a round trip's add runs on a temporary copy beside no other package --
 a system dir derived per call finds no ancestor and refuses a base that lives one level up.
 
-**What it does not prove.** The 1,999 state-nested declarations are a different chain (a state's `Super` names the
-class it sits in or the state before it) and are not scored here; the writer does not add state declarations. And a
-chain whose *next* level this file cannot name answers the next ancestor it can, which the corpus endorses (all
-3,633 agree) but a package written against a tree with a different import table could disagree with.
+**The 1,999 state-nested declarations are scored by the same walk (measured 2026-12-14).** A state function's
+`Super` walks the state chain first -- a state's `Super` names the state it extends, a same-package export or an
+import whose `Outer` is a class import, resolved by the owning class because state names repeat -- and then the
+class the state sits in and its ancestors, including that class, because a state function can override its own
+class's class-level declaration. `tools/class-chain.py` reproduces **1,964 of 1,999 (98.2%)**: the old name-keyed
+walk matched 1,180, and the 784 it missed were the repeated state names and the state imports whose package
+`package_of_import` could not name through the class import. The 35 residue all ship a class-level function on the
+class chain -- 28 equal the `Super` of the declaration the walk chose (the shipped value flattens through the
+nearest state declaration to its base), and 7 are the state's own class's class-level override of the same name --
+and are listed by `--report`. The writer still does not add state declarations. And a chain whose *next* level
+this file cannot name answers the next ancestor it can, which the corpus endorses (all 3,633 agree) but a package
+written against a tree with a different import table could disagree with.
 
 ## What still has to be true before 3.6 can start
 

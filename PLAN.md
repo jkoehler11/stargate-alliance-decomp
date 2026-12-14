@@ -2982,7 +2982,13 @@ report cites file-level evidence for each claim.
       `tools/uscript-package.py --refresh-pairs` now calls `derive()` with the export's own state instead of
       carrying a candidate index into the new text, so the candidate-list comparison that refused an edit adding a
       second declaration of a name is gone (`docs/L1_READINESS.md`, `docs/COMPILE.md`); `--add`'s one-position check
-      still refuses a *new* declaration whose name the text spells twice. What is left of 6.1 is a body the
+      still refuses a *new* declaration whose name the text spells twice. **The `Super` a state declaration writes
+      is scored too (2026-12-14):** `tools/class-chain.py`'s walk now takes a state function through its own state
+      chain (a state's `Super` names the state it extends, same-package or imported through a class import,
+      disambiguated by the owning class because state names repeat) and then its class's chain including the class
+      itself, and reproduces **1,964 of 1,999 (98.2%)** state-nested values (the old name-keyed walk matched 1,180);
+      the 35 residue are class-level targets all listed by `--report`, and the writer still does not add state
+      declarations (`docs/COMPILE.md`). What is left of 6.1 is a body the
       **emitter** compiles for a new construct and the boot of a disc built from a regenerated `System/` (the runtime
       stream's instrument).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
