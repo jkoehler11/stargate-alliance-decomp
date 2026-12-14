@@ -2988,7 +2988,12 @@ report cites file-level evidence for each claim.
       disambiguated by the owning class because state names repeat) and then its class's chain including the class
       itself, and reproduces **1,964 of 1,999 (98.2%)** state-nested values (the old name-keyed walk matched 1,180);
       the 35 residue are class-level targets all listed by `--report`, and the writer still does not add state
-      declarations (`docs/COMPILE.md`). What is left of 6.1 is a body the
+      declarations (`docs/COMPILE.md`). **The compile prose and build header are corrected in place
+      (2026-12-14):** `docs/COMPILE.md` no longer says a class carries U46 change points (the residue artifact is
+      empty) or that a drop has one `differ` pair row (the refreshed artifacts read 0), `tools/build.sh` and
+      `docs/REBUILD.md` no longer print or cite a `$UCC` nothing consults (and the stage-2 comment states 6.3's
+      timestamp half is retired and ordering is measured), and `make package-emit`'s echo prints `$(WORK)` rather
+      than the shell's `$WORK`. What is left of 6.1 is a body the
       **emitter** compiles for a new construct and the boot of a disc built from a regenerated `System/` (the runtime
       stream's instrument).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check

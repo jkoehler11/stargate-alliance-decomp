@@ -308,10 +308,11 @@ One word — `"Build: "` → `"Build: X"` — and every stage runs to PASS:
 | `package-check` | 17 records present, **16 reproduce**, `StargateMenus.u` the named edit |
 | `manifest` | **17 identical, 1 expected edit** (`StargateMenus.u`, sha256 `be637e55…`) |
 
-Pair and body move together in that package: **331** function pairs still agree with the shipped pair, **1** is
-U46's known residue, and of the **2** pairs recomputed under the moved text one is unmoved (`InitComponent` — the
-edit is inside its body) and the other moves by exactly the one character. The other seventeen packages are still
-the source's own files byte for byte, which is what makes the edit the only difference the tree carries.
+Pair and body move together in that package: **331** function pairs still agree with the shipped pair (the edit is
+inside one body, so every pair but the one after it is unmoved), and of the **2** pairs recomputed under the moved
+text one is unmoved (`InitComponent`) and the other moves by exactly the one character; no pair is left to the old
+shipped value. The other seventeen packages are still the source's own files byte for byte, which is what makes the
+edit the only difference the tree carries.
 
 **It is deterministic under an edit too.** Two independent runs of that edited tree — each its own source tree,
 emitter walk and repack — produce the same eighteen files: the seventeen source files and the edited
@@ -367,8 +368,10 @@ payload, so the fix is a rewrite of one front rather than a table edit.
 **The pair rule survives a shape change of the whole text.** The three declarations after the cut are recomputed
 against the shorter text and move by exactly (-45 characters, -5 lines) — the cut's own measure — because the cut is
 whole: each surviving name still has the one declaration it had, so `header-run.py`'s candidate list keeps its
-shape and only the position moves. `DoYes`, declared before the cut, is unmoved and byte-identical. The one
-`differ` row is the same 19-row U46 residue this page already names, not a drop artefact.
+shape and only the position moves. `DoYes`, declared before the cut, is unmoved and byte-identical. The drop
+rebuilds **329 exact / 0 differ** of its 333 pairs (4 shifted, 1 unmoved and 3 by the cut's exact length): the one
+`differ` row the old artifact carried was a moved-text rule falling back to the shipped pair, not a drop artefact,
+and it closes with the rule that derives the pair from the text the compiler parsed.
 
 **It is deterministic.** Two independent runs of the drop write the same 285,782 bytes (sha256
 `39a93cf5…` both runs): the text, the body set, the tables and the counts are all generated.
@@ -754,8 +757,9 @@ a rebuild would not describe (`--check` in `make ci`, no dump).
 Three of the four states a row can hold are not blockers and are named so they cannot be read as one: `no-functions`
 (a class whose text declares nothing has nothing to write -- 1,115 of 2,319, most of them content classes that are
 all defaults), `native-only` (every declaration is `native`, so no package carries a script body for it -- 14, the
-class of `Engine.CacheManager`, `Engine.FileLog` and `Engine.Movie`), and `pairs:U46` (the class's own text does not
-change, so the writer leaves the shipped pair alone -- 17 classes carrying the 33 change points U46 names). A row is
+class of `Engine.CacheManager`, `Engine.FileLog` and `Engine.Movie`), and `pairs:U46` (a label for a class whose
+text carries a change point in `header_run_residue.csv`; that artifact is now **0 change points**, because the
+pair rule is exact on 11,687 of 11,687 anchored rows, so no class carries the label today). A row is
 `written` 0 only for a defaults state outside the four, a readiness blocker, a flags word the rule misses, or a
 class that declares script functions and has no emitted body; that last shape is the one the join exists to catch,
 and it is **0 classes** today.
