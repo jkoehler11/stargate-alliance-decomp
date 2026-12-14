@@ -1257,6 +1257,40 @@ name is gone. On the shipped tree the result is the shipped file: **18 of 18 pac
 (`only` 9,703, `state` 1,983, `scripted` 1, `hint` 0). The writer passes no shipped pair to `derive()` at all, so
 a text the rule cannot place is refused rather than read off the old payload. A text that moves exercises the same path:
 prepending the 17-byte comment `// shift-b probe\n` to `GUI.GUIPage` moves **24 pairs by exactly that length, 0
-by anything else, 0 refused** (one text payload resized, file 658,290 -> 658,307). What is *not* exercised end to end
-is an edit that adds a **new** export: `--add` still requires the text to name one position for the new
-declaration, so adding a state override of a name the class declares at class level is refused by that check.
+by anything else, 0 refused** (one text payload resized, file 658,290 -> 658,307). An edit that adds a **new**
+export is measured below for a declaration nested in a `state`: `--add`/`--drop` name it
+`PACKAGE/CLASS.STATE.FUNCTION`, so a state override of a name the class also declares at class level round-trips; a
+new declaration whose name the text spells twice and whose anonymous position neither state nor scripted shape
+separates is still refused by the one-position check.
+
+## A declaration nested in a state drops and adds by its state (measured 2026-12-14)
+
+`tools/uscript-package.py`'s declaration edits took `PACKAGE/CLASS.FUNCTION` and matched a `Function` export whose
+`Outer` was the class, which is only a class-level declaration: **2,137 of the 12,472** `Function` exports are owned
+by a `State` export (`inventory/export_front.csv`). `--drop`, `--add` and `--roundtrip` now take
+`PACKAGE/CLASS.STATE.FUNCTION`; the state is the owner the new record's `Outer`, member chain (state front slot 4,
+against a class's slot 3) and `Super` walk (`class-chain.resolve_super`) come from, and the text cut is narrowed to
+that state's body, so a name the class spells at class level and again inside a state is cut once.
+
+`make package-statedecl` (`inventory/package_statedecl.csv`) runs ten sampled state declarations over seven
+packages: **ten of ten drop -> add to the shipped package byte for byte and add -> drop back to the dropped one**,
+across four magnitudes (73,342 to 3,090,635 bytes; 2 to 8 records dropped each), three of them carrying a name the
+class also declares at class level (`ExtendedConsole.ConsoleVisible.KeyEvent`, `BotEnemy.Ranged.NotifyTakeHit`,
+`TeltakBot.StabiliseForTransport.HearNoise`). Three rules a rewritten front needed came out of it and each is a
+`--check` fixture:
+
+* **A front's length is its kind's**, not the first value equal to the export's own name index: 8 of the 15,522
+  shipped named fronts carry an earlier value equal to the name index, and the cascade's renumber moved a `Super`
+  onto its own name index (`GUIListBox` 378 -> 376 against name index 376), so the old read stopped one value in and
+  left `ScriptText`/`Children` stale. Before this two of the ten samples differed from the shipped file, the
+  `KeyEvent` one at exactly two payloads (`GUIListBox`, `GetObjectAtIndex`).
+* **A relinked front records the index the record has after the renumber**: `fronts_touched` was keyed by the
+  pre-renumber index, and `BotEnemy.Ranged`'s `EnemyNotVisible` (the dropped `NotifyTakeHit`'s predecessor) was
+  refused as `the shipped size dword is 117440512` because the size dword was read at the shipped name offset.
+* **A `ClassProperty` payload carries two references** -- the metaclass (the `Class` import on all 423
+  function-owned `ClassProperty` records) then the class the declaration names; one reference left
+  `NotifyTakeHit`'s `DamageType` parameter record one byte short.
+
+**What it does not prove.** Everything here is static: no package this path writes has been booted. A *new* state
+declaration whose body the corpus does not carry is unmeasured (`--body` would have to carry it), and the 35
+state-nested `Super` residue of `docs/COMPILE.md`'s chain section is untouched by the writer.

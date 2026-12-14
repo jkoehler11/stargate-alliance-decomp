@@ -998,7 +998,30 @@ walk matched 1,180, and the 784 it missed were the repeated state names and the 
 `package_of_import` could not name through the class import. The 35 residue all ship a class-level function on the
 class chain -- 28 equal the `Super` of the declaration the walk chose (the shipped value flattens through the
 nearest state declaration to its base), and 7 are the state's own class's class-level override of the same name --
-and are listed by `--report`. The writer still does not add state declarations. And a chain whose *next* level
+and are listed by `--report`. **The writer edits a state declaration too (measured 2026-12-14).** `--drop`,
+`--add` and `--roundtrip` take `PACKAGE/CLASS.STATE.FUNCTION`: a state declaration's record has `Outer` = the
+`State` export, its state front is six values with the member-chain head in slot 4 (`[0][Super][Next][0][Children]
+[Name]`, the slot 3 rule being a `Class`'s five-value front), and `super_reference` walks the state chain and then
+the class chain through `class-chain.resolve_super`. `make package-statedecl` (`inventory/package_statedecl.csv`)
+round-trips **ten of ten** sampled state declarations over seven packages -- each drop -> add the shipped file byte
+for byte and add -> drop the dropped one, including three whose name the class also declares at class level
+(`ExtendedConsole.ConsoleVisible.KeyEvent`, `BotEnemy.Ranged.NotifyTakeHit`,
+`TeltakBot.StabiliseForTransport.HearNoise`). Three rules a rewritten front needed, each with a `--check` fixture:
+
+* **A front's length is its kind's** -- five values for a `Class`, six for a `Function`/`State`/`Struct` -- not the
+  first value equal to the export's own name index. Eight of the 15,522 shipped named fronts carry an earlier value
+  equal to the name index, and a cascade that moved a `Super` onto its own name index (`GUIListBox` 378 -> 376
+  against name index 376) stopped the read one value in and left `ScriptText`/`Children` stale: two of the ten
+  samples differed on exactly two payloads until `front_at` read the kind's length.
+* **A relinked front above a cut keeps its index through the renumber.** The drop records the predecessor it
+  relinked in `fronts_touched` by its pre-renumber index, while the payload loop's re-read of the size dword is
+  keyed by the post-renumber one: `BotEnemy.Ranged`'s `EnemyNotVisible`, the predecessor of the dropped
+  `NotifyTakeHit`, was refused as `the shipped size dword is 117440512` until the set was shifted with the table.
+* **A `ClassProperty` carries two references** -- the metaclass (the `Class` import on all 423 function-owned
+  `ClassProperty` records in the corpus) and then the class the declaration names. One reference left
+  `NotifyTakeHit`'s `DamageType` parameter record one byte short.
+
+And a chain whose *next* level
 this file cannot name answers the next ancestor it can, which the corpus endorses (all 3,633 agree) but a package
 written against a tree with a different import table could disagree with.
 
@@ -1062,7 +1085,10 @@ written against a tree with a different import table could disagree with.
   `inventory/header_run_ties.csv`, `docs/L1_READINESS.md`) — and the 18 packages written on the shipped tree stay byte-identical, 11,687 of 11,687
   pairs exact, 0 refused. The same path on moved text: `--shift GUIPage` prepends a 17-byte comment, 24 pairs move
   by exactly that length, 0 by anything else, 0 refused (file 658,290 -> 658,307). `--add`'s own position check is unchanged (`len(spots) != 1` is still
-  refused), so adding a *new* override of a name already spelled twice is not in this measurement.
+  refused), so adding a *new* override of a name already spelled twice is not in this measurement; **2026-12-14: an
+  existing state declaration of such a name does round-trip when the spec names its state**
+  (`PACKAGE/CLASS.STATE.FUNCTION`, `make package-statedecl`, ten of ten), and adding a *new* state declaration whose
+  body the corpus does not carry stays unmeasured.
 * Whether a package this project wrote is accepted by a loader at package scale: the boot history on
   `docs/L1_READINESS.md` is per-body, and the whole-package disc is the next experiment there.
 * ~~What a delegate default's two indices mean as a name.~~ **Measured and written**: the pair is `{class export,

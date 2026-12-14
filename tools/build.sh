@@ -26,7 +26,10 @@
 # with an `--edit` for that class, exactly as a drop does. A declaration the corpus does not carry has no emitted
 # body and takes `--body HEX` (the emitter's unit, trailer included). Which text is used is the tree's: when
 # `--text-dir` is in play the class text is an input, so stage 6 builds the record from the tree's text and inserts
-# nothing; without a tree it inserts the declaration into the shipped text.
+# nothing; without a tree it inserts the declaration into the shipped text. A declaration nested in a `state` body
+# is named `PACKAGE/CLASS.STATE.FUNCTION` on both `--drop` and `--add`: its record's `Outer` is the `State` export,
+# the state's own front carries the member-chain head, and the state's `Super` walk is the class chain
+# (`make package-statedecl`).
 #
 #   tools/build.sh --dry-run                      # everything that needs no compiler
 #   SG1_DUMP=~/sg1/dump tools/build.sh            # + the dump-side stages (target `full`)
@@ -79,14 +82,14 @@ while [ "$#" -gt 0 ]; do
             shift
             case "${1:-}" in
                 */*.*) drops="$drops $1" ;;
-                *) echo "--drop takes PACKAGE/CLASS.FUNCTION"; exit 2 ;;
+                *) echo "--drop takes PACKAGE/CLASS[.STATE].FUNCTION"; exit 2 ;;
             esac
             ;;
         --add)
             shift
             case "${1:-}" in
                 */*.*) adds="$adds $1" ;;
-                *) echo "--add takes PACKAGE/CLASS.FUNCTION[=DECLFILE]"; exit 2 ;;
+                *) echo "--add takes PACKAGE/CLASS[.STATE].FUNCTION[=DECLFILE]"; exit 2 ;;
             esac
             ;;
         --body)
