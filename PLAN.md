@@ -2993,7 +2993,17 @@ report cites file-level evidence for each claim.
       empty) or that a drop has one `differ` pair row (the refreshed artifacts read 0), `tools/build.sh` and
       `docs/REBUILD.md` no longer print or cite a `$UCC` nothing consults (and the stage-2 comment states 6.3's
       timestamp half is retired and ordering is measured), and `make package-emit`'s echo prints `$(WORK)` rather
-      than the shell's `$WORK`. What is left of 6.1 is a body the
+      than the shell's `$WORK`. **A state declaration round-trips by its state (2026-12-14):** `tools/uscript-package.py`'s `--drop`, `--add`
+      and `--roundtrip` take `PACKAGE/CLASS.STATE.FUNCTION`, so the **2,137 of 12,472** `Function` exports a `State`
+      export owns (its `Outer`, its front slot 4 and the state-then-class `Super` walk) are edited like a class-level
+      one: `make package-statedecl` (`inventory/package_statedecl.csv`) round-trips **ten of ten** sampled state
+      declarations over seven packages byte for byte, three of them a name the class also spells at class level. Three
+      front rules the round trip needed came out of it and each is a `--check` fixture -- a front's length is its
+      kind's (5 for a `Class`, 6 for a `Function`/`State`/`Struct`; 8 of 15,522 shipped named fronts carry an earlier
+      value equal to the name index), a relinked predecessor's `fronts_touched` index shifts with the renumber it was
+      recorded before, and a `ClassProperty` payload carries its metaclass then its class (423 of 423 function-owned
+      records) -- and `docs/COMPILE.md`, `docs/L1_READINESS.md` and `docs/UNKNOWNS.md` U46 carry the numbers.
+      What is left of 6.1 is a body the
       **emitter** compiles for a new construct and the boot of a disc built from a regenerated `System/` (the runtime
       stream's instrument).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check

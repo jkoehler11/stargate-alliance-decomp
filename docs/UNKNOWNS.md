@@ -7680,9 +7680,18 @@ offset kept), and a scripted export's pair cannot name a bodyless declaration (`
 `inventory/header_run_ties.csv` names all 1,984 tied rows (603 names in 115 classes) with the state and shape at
 each position, and `tools/uscript-package.py --refresh-pairs` calls the same `derive()` with the export's own state
 and no shipped pair (a text it cannot place is refused instead of read off the old payload), so the 18 packages
-written on the shipped tree remain byte-identical (11,687 of 11,687 pairs exact, 0 differ, 0 refused). `--add`
-still refuses a new declaration whose name the text spells at more than one position, which is the residue this
-note leaves open.
+written on the shipped tree remain byte-identical (11,687 of 11,687 pairs exact, 0 differ, 0 refused). **2026-12-14:
+a declaration nested in a state is placed and edited by its state.** The declaration edits take
+`PACKAGE/CLASS.STATE.FUNCTION` (`--drop`, `--add`, `--roundtrip`), the state's own record owns the export
+(`Outer` = the `State` export, front slot 4 its member-chain head, the state then class chain for `Super`), and
+`make package-statedecl` (`inventory/package_statedecl.csv`) round-trips **ten of ten** sampled state declarations
+over seven packages byte for byte — three of them a name the class also declares at class level, which is the shape
+the earlier `len(spots) != 1` refusal named. The one-position check still refuses a *new* declaration whose name
+the text spells more than once unless the spec names its state; a new state declaration whose body the corpus does
+not carry stays unmeasured. What the round trip needed beyond the state walk: a front's length is its kind's (5 for
+a `Class`, 6 for a `Function`/`State`/`Struct`; 8 of the 15,522 shipped named fronts carry an earlier value equal
+to the name index), a relinked predecessor's `fronts_touched` index must be shifted with the renumber, and a
+`ClassProperty` payload carries its metaclass then its class (`docs/COMPILE.md`).
 
 ## U48. 1,030 classes are named by no content, no script and no reachable default — measured, and narrowed to 174
 
