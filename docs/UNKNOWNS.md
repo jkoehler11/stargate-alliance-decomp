@@ -7668,6 +7668,19 @@ text's own position are the same character on every row, and a pair the text can
 rule rather than an unknown. What stays open is only the shape no rule can place -- a class text that is *not* the
 one the build compiled -- and no shipped file carries one.
 
+**2026-12-14: a name the text spells twice is separated by its state, and 11,683 of 11,687 rows need no shipped
+value.** `tools/header-run.py`'s `derive()` takes the positions the class text names and returns the one the
+export's pair holds, separated by what the text has: one position (`only` 9,699), the export's own state body
+(`state` 1,983, braced or brace-less), a scripted export beside an `ignores` stub (`scripted` 1), and only then the
+shipped pair (`hint` 4). The four `hint` rows -- `Engine.Weapon.GetErrorVec`, `Engine.Weapon.GetFireStart`,
+`HitEffectManager.SetupFade`, `HitEffectManager.Update` -- are each a delegate declaration and a function of the
+same name at class level, which no separator this project measures tells apart. `inventory/header_run_ties.csv`
+names all 1,988 tied rows (607 names in 116 classes, 115 spelling one name in two states) with the state and shape
+at each position, and `tools/uscript-package.py --refresh-pairs` now calls the same `derive()` with the export's
+own state rather than carrying a candidate index into the new text -- so a state override added by an edit is a
+position, not a refusal, and the 18 packages written on the shipped tree remain byte-identical (11,687 of 11,687
+pairs exact, 0 differ, 0 refused).
+
 ## U48. 1,030 classes are named by no content, no script and no reachable default — measured, and narrowed to 174
 
 **Answered (2026-11-29): the defaults channel is real, and it is 144 classes of the residue.** `CUT_CONTENT.md`
