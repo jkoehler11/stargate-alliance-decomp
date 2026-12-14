@@ -2970,7 +2970,18 @@ report cites file-level evidence for each claim.
       text edit moves every pair after it by exactly the inserted text (335 exact, 25 before the insertion
       unmoved, 0 anything else, of `PlayerController`'s 360 class-level functions). `--check` drives three
       synthetic bodies, one per shape, and the old anchor fails all three (`docs/L1_READINESS.md`,
-      `docs/UNKNOWNS.md` U46). What is left of 6.1 is a body the
+      `docs/UNKNOWNS.md` U46). **A name the text spells twice is separated by its state (2026-12-14):**
+      `tools/header-run.py`'s `derive()` names the pair from the class text alone -- one position (`only` 9,699),
+      the export's own state body (`state` 1,983, braced or brace-less), a scripted export beside an `ignores` stub
+      (`scripted` 1), and only then the shipped pair (`hint` 4) -- so **11,683 of 11,687 anchored rows need no
+      shipped value**, and the four that do are a delegate and a function of the same name at class level
+      (`Engine.Weapon.GetErrorVec`, `Engine.Weapon.GetFireStart`, `HitEffectManager.SetupFade`,
+      `HitEffectManager.Update`). `inventory/header_run_ties.csv` lists all 1,988 tied rows (607 names in 116
+      classes, 115 of them spelling one name in two states) with the state and shape at each position, and
+      `tools/uscript-package.py --refresh-pairs` now calls `derive()` with the export's own state instead of
+      carrying a candidate index into the new text, so the candidate-list comparison that refused an edit adding a
+      second declaration of a name is gone (`docs/L1_READINESS.md`, `docs/COMPILE.md`); `--add`'s one-position check
+      still refuses a *new* declaration whose name the text spells twice. What is left of 6.1 is a body the
       **emitter** compiles for a new construct and the boot of a disc built from a regenerated `System/` (the runtime
       stream's instrument).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check

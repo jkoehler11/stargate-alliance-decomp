@@ -34,9 +34,10 @@ exports):
 * `w3` is the script's size **in memory**, with every compact index operand widened to four bytes -- the field
   `--sizefield` measures exactly (11,687 of 11,687); this tool prints the same word as a control, not as a new claim.
 
-**The pair picks the declaration; shape precedence does not.** The text offers more than one position for 10,657 of
-the 11,686 rows it can place (a class declares an event *and* a state curates it out; a name is overridden in three
-states), so a row whose kind was decided by trying `strict` before `delegate` before `ignores` was measuring
+**The pair picks the declaration; shape precedence does not.** The text offers more than one **shape** for 10,658 of
+the 11,687 rows it can place -- two patterns for one declaration is the usual case -- and more than one **position**
+for 1,988 of them (a class declares an event *and* a state curates it out; a name is overridden in three states), so
+a row whose kind was decided by trying `strict` before `delegate` before `ignores` was measuring
 whichever shape happened to match first. `candidates()` collects every shape's position and `pick()` takes the one
 the (line, offset) pair names -- nearest line, then nearest character. It moves **88 rows** and every other row
 stays where the old order put it; the change is the finding, because those 88 were a real `strict` declaration of
@@ -54,6 +55,16 @@ an `#ifdef` arm this build did not compile (the build compiled the XBox arms, so
 are text), a `local` declaration that spans more than one line (the anchor used to land on a continuation), and a
 `const` declaration inside a body. Skipping those three gives `d_char`/`d_line` 0 on every anchored row, so on
 the shipped text nothing moved between the source and the compiled position anywhere in the corpus.
+
+**A name the text spells twice is separated by its state, and the pair needs no shipped value to be derived.**
+`derive()` takes the positions the class text names and returns the one the export's pair holds, and the
+separations are what a class text has: one position (`only`, **9,699** rows), the export's own state body
+(`state`, **1,983** -- a state written `state Foo { .. }` and one written `state Foo` without braces are both
+bodies), a scripted export beside an `ignores` stub (`scripted`, **1**), and only then the shipped pair (`hint`,
+**4**). That leaves **the text deriving 11,687 of 11,687 anchored rows** and the shipped pair settling four, and
+`header_run_ties.csv` names every row whose name has more than one position -- **1,988** -- with the states and
+shapes at each, so the page's residue is a list, not a number. A comment is not a declaration either: `code_text()`
+blanks `//` and `/* */` in place, because four rows pointed at a `// function Init` in a banner.
 
 The shapes, measured one at a time: `#ifdefPS2`/`#ifdefPC` arms at a body's head (`STAFFWEAPON.PlaySelect`,
 295 characters / 10 lines), a two-line `local` list (`PlayerController.DualServerMove`, 52 / 2), and a `const`
@@ -100,7 +111,14 @@ FLAGS_OPERATOR = 0x1000 | 0x2000
 
 ROW = ["package", "class", "function", "status", "w0", "w1", "w2", "w3", "script_bytes",
        "decls", "decl_kind", "decl_line", "decl_off", "line_at_w2", "shift", "w2_in_line", "blanks",
-       "front5", "anchored", "body_off", "body_line", "d_char", "d_line"]
+       "front5", "anchored", "body_off", "body_line", "d_char", "d_line",
+       "positions", "owner", "rule", "derived", "derive_ok", "pos_states", "pos_kinds"]
+
+# One row per `Function` whose name its class text spells at more than one position -- the population the pair's
+# derivation has to separate -- with the state each position sits in and the shape that offered it.
+TIES = "header_run_ties.csv"
+TIES_ROW = ["package", "class", "function", "owner", "positions", "states", "kinds", "rule", "derived",
+            "w1", "w2", "exact"]
 
 # One row per class: the samples in text order, the change points between them, and the characters that sit in each
 # kind of span. Everything here comes from `header_run.csv` -- the spans are differences of `body_off` -- so the
@@ -129,6 +147,139 @@ UD = None
 LOOSE = (("delegate", r"\bdelegate\b[^\n;{}]*?\b%s\s*\("),
          ("loose", r"\bfunction\b[^\n;{}]*?\b%s\s*\("))
 IGNORES = r"\bignores\b[^;]*?\b%s\b[^;]*;"
+
+# A class text's state bodies, and the text as the compiler read it. Both blank in place, so every position the
+# payload's pair carries still names the same character.
+STATE_HEAD = re.compile(r"^[ \t]*(?:\w+[ \t]+)*state\b[ \t]*(?:\([^)]*\)[ \t]*)?([A-Za-z_]\w*)", re.I | re.M)
+_CODE_CACHE = {}
+
+
+def code_text(text):
+    """The class text with every comment blanked in place -- the text the compiler parses.
+
+    `blanked()` handles the preprocessor arms; a `//` or a `/* */` is not text a compiler reads, and the
+    declaration patterns below match the raw string. Three rows of the pair census were a `// function Init` in a
+    banner and one was a `function` keyword inside a comment, so the derivation matches this instead.
+    """
+    hit = _CODE_CACHE.get(id(text))
+    if hit is not None and hit[0] is text:
+        return hit[1]
+    out = list(text)
+    n = len(text)
+    i = 0
+    while i < n:
+        c = text[i]
+        if c in "\"'":
+            q = c
+            i += 1
+            while i < n and text[i] not in "\r\n":
+                if text[i] == q:
+                    i += 1
+                    break
+                i += 1
+            continue
+        if text.startswith("//", i):
+            j = i
+            while j < n and text[j] not in "\r\n":
+                out[j] = " "
+                j += 1
+            i = j
+            continue
+        if text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            for k in range(i, j):
+                if out[k] not in "\r\n":
+                    out[k] = " "
+            i = j
+            continue
+        i += 1
+    got = "".join(out)
+    if len(_CODE_CACHE) > 64:
+        _CODE_CACHE.clear()
+    _CODE_CACHE[id(text)] = (text, got)
+    return got
+
+
+def state_spans(text):
+    """`[(name, start, end)]` for every state body the class text spells, braced or not.
+
+    A state's body is a `{ .. }` block when one follows its header, and otherwise a run of declarations that ends
+    at the next state header -- `state OpenTimedMover` in `Engine/Mover.uc` is written that way, and reading only
+    the braced form put three of its `Reset` declarations at class level.
+    """
+    src = code_text(text)
+    heads = [(m.start(), m.end(), m.group(1)) for m in STATE_HEAD.finditer(src)]
+    out = []
+    for i, (hstart, hend, name) in enumerate(heads):
+        j = hend
+        while j < len(src) and src[j] in " \t\r\n":
+            j += 1
+        if j < len(src) and src[j] == "{":
+            depth, k = 0, j
+            while k < len(src):
+                if src[k] == "{":
+                    depth += 1
+                elif src[k] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                k += 1
+            out.append((name, hstart, k))
+        else:
+            out.append((name, hstart, heads[i + 1][0] if i + 1 < len(heads) else len(src)))
+    return out
+
+
+def state_of(spans, pos):
+    """The innermost state body that contains `pos`, or `""` at class level."""
+    best = None
+    for name, start, end in spans:
+        if start <= pos <= end and (best is None or start > best[1]):
+            best = (name, start)
+    return best[0] if best else ""
+
+
+def derive(text, fname, state, w1=None, w2=None, scripted=True, cands=None):
+    """`(position, rule)`: the pair a `Function` of `state` is written with, from the class text.
+
+    The class text names a declaration's position, and a name the text spells more than once is separated by the
+    three things that are not a position of *this* export:
+
+    * `only` -- the text names one position, and it is the pair (9,639 rows);
+    * `state` -- the export's owner is a state (or the class), and exactly one position sits in that state's body
+      (1,991 rows, braced and brace-less bodies both);
+    * `scripted` -- a scripted export's pair cannot name an `ignores` stub, which is a list entry and not a body
+      (the remaining 11 rows of the tied population);
+    * `hint` -- the shipped pair picks among what is left, which is where the residue stands.
+
+    `None` means the text names no position at all.
+    """
+    if cands is None:
+        cands = candidates(code_text(text), fname)
+    if not cands:
+        return None, "none"
+    spots = sorted({pos for _kind, pos in cands})
+    if len(spots) == 1:
+        return spots[0], "only"
+    spans = state_spans(text)
+    here = [p for p in spots if state_of(spans, p).lower() == (state or "").lower()]
+    if len(here) == 1:
+        return here[0], "state"
+    pool, rule = (here, "state") if here else (spots, "hint")
+    if scripted:
+        no_stub = [p for p in pool if any(k != "ignores" for k, q in cands if q == p)]
+        if len(no_stub) == 1:
+            return no_stub[0], "scripted"
+        if no_stub:
+            pool = no_stub
+    if len(pool) == 1:
+        return pool[0], rule
+    if w1 is None or w2 is None:
+        return None, "ambiguous"
+    pick = min(pool, key=lambda p: (abs(line_of(text, p) - w1), abs(p - w2)))
+    return pick, "hint"
+
 
 
 def candidates(text, fname):
@@ -424,6 +575,28 @@ def census(path):
                 if text:
                     cands = candidates(text, fname)
                     row["decls"] = len(cands)
+                    # The derivation the writer uses: positions from the text the compiler parses, separated by
+                    # the declaration's state and by the shape that offered them. `positions` counts distinct
+                    # positions (not shapes) -- 10,650 rows carry two shapes for one declaration, and only 2,048
+                    # name more than one position.
+                    owner_state = ""
+                    if e["outer"] > 0:
+                        outer = pkg.exports[e["outer"] - 1]
+                        if pkg.class_name_of(outer) == "State":
+                            owner_state = pkg.name(outer["name"])
+                    ccands = candidates(code_text(text), fname)
+                    spots = sorted({pos for _kind, pos in ccands})
+                    pos, rule = derive(text, fname, owner_state, w[1], w[2], scripted=True, cands=ccands)
+                    row["positions"] = len(spots)
+                    row["owner"] = owner_state
+                    row["rule"] = rule
+                    row["derived"] = "" if pos is None else pos
+                    row["derive_ok"] = "" if pos is None else (1 if pos == w[2] else 0)
+                    if len(spots) > 1:
+                        spans = state_spans(text)
+                        along = {p: sorted({k for k, q in ccands if q == p}) for p in spots}
+                        row["pos_states"] = "|".join(state_of(spans, p) for p in spots)
+                        row["pos_kinds"] = "|".join("+".join(along[p]) for p in spots)
                     if cands:
                         # The pair is one (line, offset) position; the candidate it names is picked on both words,
                         # and the shape that offered it is recorded rather than the shape that matched first.
@@ -453,6 +626,7 @@ def totals(rows):
     c = collections.Counter()
     blank_keys = set()
     shift_keys = set()
+    tie_keys = set()
     prof = collections.defaultdict(list)
     for r in rows:
         c["rows"] += 1
@@ -495,6 +669,13 @@ def totals(rows):
             elif kind not in ("none", "ignores"):
                 c["anchor_gap"] += 1
                 c["anchor_gap:" + kind] += 1
+        if r.get("rule"):
+            c["derive_rows"] += 1
+            c["derive:" + r["rule"]] += 1
+            c["derive_ok"] += int(r.get("derive_ok") or 0)
+            if str(r.get("positions") or "") not in ("", "1"):
+                c["tie_rows"] += 1
+                tie_keys.add((r["package"], r["class"]))
         if r.get("w3") not in ("", None) and r.get("script_bytes") not in ("", None):
             c["w3_ge"] += 1 if int(r["w3"]) >= int(r["script_bytes"]) else 0
             c["w3_eq"] += 1 if int(r["w3"]) == int(r["script_bytes"]) else 0
@@ -517,6 +698,7 @@ def totals(rows):
             c["delta_steps"] += sum(1 for i in range(len(srt) - 1)
                                     if (srt[i + 1][1], srt[i + 1][2]) != (srt[i][1], srt[i][2]))
     c["blank_classes"] = len(blank_keys)
+    c["tie_classes"] = len(tie_keys)
     c["shift_classes"] = len(shift_keys)
     res = residue(rows)
     c["res_rows"] = len(res)
@@ -671,6 +853,44 @@ def write_residue(out, rows):
 
 def read_residue(path=None):
     path = path or os.path.join(ROOT, "inventory", RESIDUE)
+    if not os.path.exists(path):
+        raise SystemExit("header-run: %s is missing (run `make header-run`)" % path)
+    with open(path, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def ties(rows):
+    """One row per `Function` whose class text names its name at more than one position.
+
+    A projection of `header_run.csv`: the positions, the state each sits in, the shape that offered it and the rule
+    the pair was derived by. It is a read of the artifact, so `--check` rebuilds it and compares row for row.
+    """
+    out = []
+    for r in rows:
+        if str(r.get("positions") or "") in ("", "1"):
+            continue
+        out.append({"package": r["package"], "class": r["class"], "function": r["function"],
+                    "owner": r.get("owner") or "", "positions": r["positions"],
+                    "states": r.get("pos_states") or "", "kinds": r.get("pos_kinds") or "",
+                    "rule": r.get("rule") or "", "derived": r.get("derived") or "",
+                    "w1": r.get("w1") or "", "w2": r.get("w2") or "",
+                    "exact": "" if r.get("derive_ok") in ("", None) else int(r["derive_ok"])})
+    return out
+
+
+def write_ties(out, rows):
+    path = os.path.join(out, TIES)
+    os.makedirs(out, exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        wr = csv.DictWriter(fh, fieldnames=TIES_ROW, lineterminator="\n")
+        wr.writeheader()
+        for r in ties(rows):
+            wr.writerow(r)
+    return path
+
+
+def read_ties(path=None):
+    path = path or os.path.join(ROOT, "inventory", TIES)
     if not os.path.exists(path):
         raise SystemExit("header-run: %s is missing (run `make header-run`)" % path)
     with open(path, newline="", encoding="utf-8") as fh:
@@ -834,6 +1054,40 @@ def _anchor_selftest():
     return fails
 
 
+def _derive_selftest():
+    """A synthetic class whose name is declared twice, in three body shapes, and once in a comment.
+
+    `--check` runs without a dump, so the rule's four separations need cases the artifact cannot supply: a braced
+    state, a brace-less state (a run of declarations that ends at the next header), an `ignores` stub beside a
+    body, and a declaration inside a comment.
+    """
+    text = ("class A extends B;\r\n\r\n"
+            "function Foo()\r\n{\r\n\tif (A != None)\r\n\t\tPlay(A);\r\n}\r\n\r\n"
+            "state S1\r\n{\r\n\tfunction Foo()\r\n\t{\r\n\t\tStop();\r\n\t}\r\n}\r\n\r\n"
+            "state S2\r\n\r\nfunction Foo()\r\n{\r\n\tGotoState('S1');\r\n}\r\n\r\n"
+            "state S3\r\n\r\nignores Bar;\r\n\r\n"
+            "function Bar()\r\n{\r\n\tif (B) Stop();\r\n}\r\n\r\n"
+            "// function Commented()\r\n// {\r\n//\tCommented();\r\n// }\r\n")
+    fails = 0
+    want = (("S1", "Stop();"), ("S2", "GotoState('S1');"), ("", "if (A != None)"))
+    for state, body in want:
+        pos, rule = derive(text, "Foo", state)
+        if pos is None or not text.startswith(body, pos):
+            print("FAIL header-run: the pair of Foo in state %r derived %r (%s), want %r"
+                  % (state or "class", text[pos:pos + 16] if pos is not None else None, rule, body))
+            fails += 1
+    pos, rule = derive(text, "Bar", "")
+    if pos is None or rule != "scripted" or not text.startswith("if (B) Stop();", pos):
+        print("FAIL header-run: a scripted export beside an ignores stub derived %r (%s), want the body at `if (B)`"
+              % (text[pos:pos + 16] if pos is not None else None, rule))
+        fails += 1
+    spots = sorted({p for _k, p in candidates(code_text(text), "Commented")})
+    if spots:
+        print("FAIL header-run: a declaration inside a comment names %d positions" % len(spots))
+        fails += 1
+    return fails
+
+
 def check():
     """No dump: the artifact's own counts against the other generator that counts the same corpus."""
     rows = read_rows()
@@ -848,7 +1102,7 @@ def check():
     mine = collections.Counter()
     for r in rows:
         mine[(r["package"], r["status"])] += 1
-    fails = _anchor_selftest()
+    fails = _anchor_selftest() + _derive_selftest()
     for pkg, b in sorted(base.items()):
         for status, column in (("scripted", "scripted"), ("scriptless", "scriptless"), ("operator", "operator")):
             want, got = int(b[column] or 0), mine[(pkg, status)]
@@ -914,23 +1168,45 @@ def check():
                          {k: g.get(k) for k in PROFILE_ROW}, w))
                 fails += 1
                 break
-    want = residue(rows)
+    resid = residue(rows)
     got = read_residue()
-    if len(got) != len(want):
-        print("FAIL header-run: %s has %d rows, the artifact gives %d" % (RESIDUE, len(got), len(want)))
+    if len(got) != len(resid):
+        print("FAIL header-run: %s has %d rows, the artifact gives %d" % (RESIDUE, len(got), len(resid)))
         fails += 1
     else:
-        for g, w in zip(got, want):
+        for g, w in zip(got, resid):
             if any(str(g.get(k, "")) != str(w[k]) for k in RESIDUE_ROW):
                 print("FAIL header-run: %s row %s.%s order %s is stale: %r vs %r"
                       % (RESIDUE, w["package"], w["class"], w["order"],
                          {k: g.get(k) for k in RESIDUE_ROW}, w))
                 fails += 1
                 break
+    want = ties(rows)
+    got = read_ties()
+    if len(got) != len(want):
+        print("FAIL header-run: %s has %d rows, the artifact gives %d" % (TIES, len(got), len(want)))
+        fails += 1
+    else:
+        for g, w in zip(got, want):
+            if any(str(g.get(k, "")) != str(w[k]) for k in TIES_ROW):
+                print("FAIL header-run: %s row %s.%s is stale: %r vs %r"
+                      % (TIES, w["class"], w["function"], {k: g.get(k) for k in TIES_ROW}, w))
+                fails += 1
+                break
+    # The rule's own claim: a pair derived from the text -- `only`, `state` or `scripted` -- is the shipped pair.
+    # A row that needed the shipped pair to pick is `hint`, and it is the residue the ties artifact names.
+    loose = [r for r in rows if r.get("rule") in ("only", "state", "scripted") and str(r.get("derive_ok")) != "1"]
+    if loose:
+        print("FAIL header-run: %d rows derived by the text are not the shipped pair (%s)"
+              % (len(loose), ", ".join("%s.%s=%s/%s" % (r["class"], r["function"], r.get("rule"),
+                                                        r.get("derive_ok")) for r in loose[:6])))
+        fails += 1
+    if c["derive_rows"] and c["derive_ok"] == c["derive_rows"]:
+        print("note header-run: the text derives every anchored row -- no `hint` row is left")
     # The two artifacts read the same change points: a class's steps plus its head is how many rows the residue
     # must carry, and a disagreement means one of the two readings lost a change point rather than found one.
     prof = {(p["package"], p["class"]): p for p in profile(rows)}
-    counts = collections.Counter((r["package"], r["class"]) for r in want)
+    counts = collections.Counter((r["package"], r["class"]) for r in resid)
     for key, p in prof.items():
         head = 1 if (int(p["head_dc"]), int(p["head_dl"])) != (0, 0) else 0
         if counts[key] != int(p["steps"]) + head:
@@ -995,6 +1271,8 @@ def main():
                     help="write inventory/header_run_profile.csv from the committed artifact (no dump)")
     ap.add_argument("--residue", action="store_true",
                     help="write inventory/header_run_residue.csv from the committed artifact (no dump)")
+    ap.add_argument("--ties", action="store_true",
+                    help="write inventory/header_run_ties.csv from the committed artifact (no dump)")
     args = ap.parse_args()
 
     if args.check:
@@ -1012,6 +1290,11 @@ def main():
         print("wrote %s (%d change points)" % (write_residue(args.out or os.path.join(ROOT, "inventory"), rows),
                                                len(residue(rows))))
         return 0
+    if args.ties:
+        rows = read_rows(os.path.join(args.out, OUT) if args.out else None)
+        print("wrote %s (%d tied rows)" % (write_ties(args.out or os.path.join(ROOT, "inventory"), rows),
+                                          len(ties(rows))))
+        return 0
     if args.report:
         return report(read_rows(os.path.join(args.out, OUT) if args.out else None))
     if not args.system:
@@ -1020,6 +1303,7 @@ def main():
     if args.out:
         path = write_csv(rows, args.out)
         print("wrote %s (%d rows)" % (path, len(rows)))
+        print("wrote %s (%d tied rows)" % (write_ties(args.out, rows), len(ties(rows))))
     return report(rows)
 
 

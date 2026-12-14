@@ -1834,17 +1834,23 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 new_text = shifted.get(cls, (old_text, old_text))[1]
             text_moved = new_text != old_text
             w1, w2 = pair_at(payload, name_end)
-            cands_old = hr.candidates(old_text, fname) if old_text else []
+            cands_old = hr.candidates(hr.code_text(old_text), fname) if old_text else []
             if not cands_old:
                 st["pairs_absent"] += 1
             else:
-                pick = hr.pick(old_text, cands_old, w1, w2)
-                k = cands_old.index(pick)
-                cands_new = hr.candidates(new_text, fname)
-                if [c[0] for c in cands_new] != [c[0] for c in cands_old] or k >= len(cands_new):
+                # The pair is a position in the class text, so an edit asks the **text** where the declaration now
+                # sits rather than carrying an index through the old candidate list: `hr.derive` names the position
+                # from the declaration's own state and the shape that offered it, and only falls back to the shipped
+                # pair when the text alone cannot choose (`docs/L1_READINESS.md`). That is what makes an edit which
+                # adds a second declaration of the name -- a state override -- a position instead of a refusal, and
+                # it leaves `pairs_refused` meaning the text no longer declares the name at all.
+                cands_new = hr.candidates(hr.code_text(new_text), fname) if new_text else []
+                pos, rule = (hr.derive(new_text, fname, state, w1, w2, scripted=True, cands=cands_new)
+                             if cands_new else (None, "none"))
+                if pos is None:
                     st["pairs_refused"] += 1
                 else:
-                    pos = cands_new[k][1]
+                    st.setdefault("pairs_rules", collections.Counter())[rule] += 1
                     new_w1, new_w2 = hr.line_of(new_text, pos), pos
                     if text_moved:
                         st["pairs_shifted"] += 1
@@ -2212,6 +2218,10 @@ def run(args):
             print("   pairs shifted: %d (unmoved %d, moved by exactly the text's length %d, otherwise %d)"
                   % (st.get("pairs_shifted", 0), st.get("pairs_unmoved", 0), st.get("pairs_moved_exactly", 0),
                      st.get("pairs_moved_oddly", 0)))
+        if st.get("pairs_rules"):
+            # How the text named each position: `only`/`state`/`scripted` are the text's own separations, `hint` is
+            # the shipped pair settling what the text could not, and each is a different claim about the edit.
+            print("   pairs derived: %s" % ", ".join("%s %d" % (k, v) for k, v in sorted(st["pairs_rules"].items())))
         if st.get("defaults"):
             print("   defaults streams: %d written, %d resized" % (st.get("defaults", 0),
                                                                   st.get("defaults_resized", 0)))
