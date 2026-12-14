@@ -820,6 +820,20 @@ def insert_declaration(text, decl, before):
     return text[:pos] + decl + text[pos:], pos
 
 
+def state_anchor(text, state):
+    """`@OFFSET` at the end of the `state` body the class text spells: where a new state declaration goes.
+
+    A state body is a `{ .. }` block or a run of declarations up to the next state header (`header-run.py`'s
+    `state_spans`), so the end of the span is the closing brace (or the next header) and an insertion **there**
+    lands inside the state's own body. Without it `insert_declaration`'s class-level anchor appends the
+    declaration after every state, and the record's `Outer` would name a state its declaration is not in.
+    """
+    for name, start, end in hr.state_spans(text):
+        if name.lower() == state.lower():
+            return "@%d" % end
+    raise ValueError("the class text declares no state %r" % state)
+
+
 MOD_BITS = {"final": 0x1, "iterator": 0x4, "latent": 0x8, "singular": 0x20, "simulated": 0x100, "exec": 0x200,
             "native": 0x400, "static": 0x2000, "noexport": 0x4000, "const": 0x8000}
 EVENT_BIT = 0x800
@@ -1312,9 +1326,30 @@ class Stats(collections.Counter):
     dropped_records = {}
 
 
+def pop_name_tail(pkg, after, gone_name, name_floor, st):
+    """Take back the name entries a drop released, down the table's tail, never below `name_floor`.
+
+    A name entry is a position like any other, so only the table's **last** entry can go without moving every
+    index in the package. Without a floor that is the dropped declaration's own name when it is the last one and
+    nothing in the package still names it. A new declaration that takes arguments appended one name per parameter
+    and per local *after* its own, so the round trip passes the table length it started from (`name_floor`) and
+    the pop runs down the tail while each entry is unreferenced since the cut -- bounded by the floor so a shipped
+    table's own unused tail is never swept up.
+    """
+    if gone_name == len(pkg.names) - 1 and name_unreferenced(pkg, gone_name, after):
+        pkg.names.pop()
+        st["names_removed"] += 1
+    while name_floor is not None and len(pkg.names) > name_floor:
+        last = len(pkg.names) - 1
+        if not name_unreferenced(pkg, last, after):
+            break
+        pkg.names.pop()
+        st["names_removed"] += 1
+
+
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
                     drops=None, adds=None, flags_given=None, body_given=None, name_flags=None, at=None,
-                    repare=None, link=None):
+                    repare=None, link=None, name_floor=None):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
@@ -1588,17 +1623,17 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         st["dropped"] += 1
         # The name table is a position table too, so the drop can take its **last** entry back -- the name the cutter
         # just removed from the text -- when nothing else in the package still names it. That is the other half of an
-        # added declaration's round trip: the name was appended at the end, so removing it moves nothing.
+        # added declaration's round trip: the name was appended at the end, so removing it moves nothing. A new
+        # declaration that *takes arguments* appends one name per parameter and per local after its own, so the
+        # function's name is not the last entry: `name_floor` (the table length before the add, which only a round
+        # trip knows) lets the pop run down the tail while each trailing entry is unreferenced since the cut.
         gone_name = exp["name"]
-        if gone_name == len(pkg.names) - 1:
-            after = {}
-            for k, v in (texts or {}).items():
-                after[k.lower()] = v[0] if isinstance(v, tuple) else v
-            if new_texts:
-                after.update({k.lower(): v for k, v in new_texts.items()})
-            if name_unreferenced(pkg, gone_name, after):
-                pkg.names.pop()
-                st["names_removed"] += 1
+        after = {}
+        for k, v in (texts or {}).items():
+            after[k.lower()] = v[0] if isinstance(v, tuple) else v
+        if new_texts:
+            after.update({k.lower(): v for k, v in new_texts.items()})
+        pop_name_tail(pkg, after, gone_name, name_floor, st)
     if dropped:
         st["exports_before"] = pkg.export_count
         st["exports_after"] = len(pkg.exports)
@@ -2420,7 +2455,7 @@ STATE_COLUMNS = ["package", "class", "state", "function", "exports", "shipped_by
                  "added_bytes", "add_identical", "drop_identical", "sha_shipped", "sha_dropped", "sha_added",
                  "before", "cut_at", "line", "textpos", "super", "next", "flags", "relinked", "note"]
 
-NEW_COLUMNS = ["package", "class", "function", "decl_chars", "body", "name_index", "names", "exports",
+NEW_COLUMNS = ["package", "class", "state", "function", "decl_chars", "body", "name_index", "names", "exports",
                "shipped_bytes", "added_bytes", "dropped_bytes", "add_identical", "drop_identical",
                "sha_added", "sha_dropped", "flags", "note"]
 
@@ -2434,6 +2469,11 @@ def run_roundtrip_new(args, bodies, conflicts):
     and the last one costs nothing. The drop then takes both back: the export is the table's last record, and the
     name is its last entry with nothing left naming it, so the round trip is a whole-file comparison of a declaration
     that exists only in this run.
+
+    A spec may name a state (`PACKAGE/CLASS.STATE.FUNCTION`). The new declaration then goes at the end of that
+    state's body (`state_anchor`), its record is owned by the `State` export, and a name the class also spells at
+    class level is separated by the state the same way `--drop` and `--add` already separate an existing one --
+    the row's `state` column says which body the round trip edited.
     """
     if not args.body:
         print("FAIL uscript-package: --roundtrip-new needs --body HEX (a declaration the corpus does not carry has no "
@@ -2469,22 +2509,45 @@ def run_roundtrip_new(args, bodies, conflicts):
                 continue
             with open(declfile, "r", encoding="latin-1", newline="") as fh:
                 decl = fh.read()
+            entry = "%s.%s" % (cls, fname) + (" in state %s" % state if state else "")
+            anchor = args.before
+            if anchor is None and state is not None:
+                texts = class_texts(pkg0)
+                old = next((v[0] if isinstance(v, tuple) else v for k, v in texts.items()
+                            if k.lower() == cls.lower()), None)
+                if old is None:
+                    print("FAIL %s %s: the package carries no ScriptText for the class" % (pname, entry))
+                    return 2
+                try:
+                    anchor = state_anchor(old, state)
+                except ValueError as exc:
+                    row = {c: "" for c in NEW_COLUMNS}
+                    row.update({"package": pname, "class": cls, "state": state, "function": fname,
+                                "note": "add refused: %s" % exc})
+                    rows.append(row)
+                    bad += 1
+                    print("FAIL %s %s: %s" % (pname, entry, row["note"]))
+                    continue
+            if decl and not decl.endswith("\n"):
+                decl += "\r\n"
             row = {c: "" for c in NEW_COLUMNS}
-            row.update({"package": pname, "class": cls, "function": fname, "decl_chars": len(decl),
+            row.update({"package": pname, "class": cls, "state": state or "", "function": fname,
+                        "decl_chars": len(decl),
                         "body": args.body.replace(" ", "").lower(), "exports": len(pkg0.exports)})
             with tempfile.TemporaryDirectory() as tmp:
-                added, st1 = rebuild_package(path, bodies, conflicts, adds=[(cls, state, fname, decl, args.before)],
+                added, st1 = rebuild_package(path, bodies, conflicts, adds=[(cls, state, fname, decl, anchor)],
                                              body_given=body, name_flags=name_flags)
                 if added is None:
                     row["note"] = "add refused: " + "; ".join(st1.get("problems") or [])
                     rows.append(row)
                     bad += 1
-                    print("FAIL %s %s.%s: %s" % (pname, cls, fname, row["note"]))
+                    print("FAIL %s %s: %s" % (pname, entry, row["note"]))
                     continue
                 p1 = os.path.join(tmp, pname)
                 with open(p1, "wb") as fh:
                     fh.write(added)
-                dropped, st2 = rebuild_package(p1, bodies, conflicts, drops=[(cls, state, fname)])
+                dropped, st2 = rebuild_package(p1, bodies, conflicts, drops=[(cls, state, fname)],
+                                               name_floor=len(pkg0.names))
             rec = next(iter((getattr(st1, "added_records", {}) or {}).values()), None)
             if rec:
                 row.update({"name_index": rec[10], "flags": "0x%x (%s)" % (rec[8], rec[9])})
@@ -2511,8 +2574,8 @@ def run_roundtrip_new(args, bodies, conflicts):
                 row["note"] = "add then drop does not return the shipped file"
                 bad += 1
             rows.append(row)
-            print("%s %s.%s: +%d bytes, name %s, exports %d -> %d -> %d; add->drop %s"
-                  % (pname, cls, fname, len(added) - len(shipped),
+            print("%s %s: +%d bytes, name %s, exports %d -> %d -> %d; add->drop %s"
+                  % (pname, entry, len(added) - len(shipped),
                      "appended" if st1.get("add_names") else "carried",
                      len(pkg0.exports), st1.get("exports_after", 0), st2.get("exports_after", 0),
                      "identical" if closed else "DIFFERS"))
@@ -2850,6 +2913,77 @@ def check(_args):
             print("FAIL uscript-package: a bodyless prototype is not cut to its semicolon")
             return 1
         print("ok   uscript-package: a cut and an insert are inverses, body or prototype")
+
+        # A new declaration a spec names a `state` for anchors at the end of that state's body -- the closing brace
+        # of a braced state, the next header of a brace-less one -- so the record's `Outer` names a state whose
+        # body carries the declaration. Both shapes are here because a class text spells both.
+        st_text = ("class S extends T;\r\n"
+                   "function int H()\r\n{\r\n\treturn 3;\r\n}\r\n"
+                   "state A\r\n{\r\n\tfunction int F()\r\n\t{\r\n\t\treturn 1;\r\n\t}\r\n}\r\n"
+                   "state B\r\n\tfunction int G()\r\n\t{\r\n\t\treturn 2;\r\n\t}\r\n"
+                   "state C\r\n{\r\n\r\n}\r\n")
+        new_decl = "function int N()\r\n{\r\n\treturn 9;\r\n}\r\n"
+        anchor_a = state_anchor(st_text, "A")
+        if st_text[int(anchor_a[1:])] != "}":
+            print("FAIL uscript-package: the anchor of a braced state is not its closing brace")
+            return 1
+        anchor_b = state_anchor(st_text, "B")
+        if not st_text[int(anchor_b[1:]):].lower().startswith("state c"):
+            print("FAIL uscript-package: the anchor of a brace-less state is not the next state header")
+            return 1
+        for state_name, anchor in (("A", anchor_a), ("B", anchor_b)):
+            placed = insert_declaration(st_text, new_decl, anchor)[0]
+            pos = placed.find("function int N")
+            if pos < 0 or hr.state_of(hr.state_spans(placed), pos).lower() != state_name.lower():
+                print("FAIL uscript-package: the new declaration anchored at %s is not inside state %s"
+                      % (anchor, state_name))
+                return 1
+        try:
+            state_anchor(st_text, "D")
+        except ValueError:
+            pass
+        else:
+            print("FAIL uscript-package: a state the text does not declare answered an anchor")
+            return 1
+        print("ok   uscript-package: a state declaration anchors inside its own state body, braced or not")
+
+        # A drop takes back the name entries it released down the table's tail, and `name_floor` bounds that run to
+        # the entries an add appended: the function's own name is not last when its parameters and locals follow it.
+        import types as _types
+
+        def _fake(names):
+            obj = _types.SimpleNamespace(names=list(names), exports=[], imports=[])
+            obj.name = lambda i: obj.names[i]
+            return obj
+
+        fake = _fake(["kept", "dostuff", "count", "tag"])
+        st_t = Stats()
+        pop_name_tail(fake, {"c": "class C;"}, 1, 1, st_t)
+        if fake.names != ["kept"] or st_t["names_removed"] != 3:
+            print("FAIL uscript-package: the name-floor pop left %r (%d removed), want ['kept'] and 3"
+                  % (fake.names, st_t["names_removed"]))
+            return 1
+        fake = _fake(["kept", "dostuff", "count", "tag"])
+        st_t = Stats()
+        pop_name_tail(fake, {"c": "class C;"}, 1, 2, st_t)
+        if fake.names != ["kept", "dostuff"] or st_t["names_removed"] != 2:
+            print("FAIL uscript-package: the name-floor pop went below its floor: %r (%d)"
+                  % (fake.names, st_t["names_removed"]))
+            return 1
+        fake = _fake(["kept", "dostuff", "count", "tag"])
+        st_t = Stats()
+        pop_name_tail(fake, {"c": "class C; // Count"}, 1, 1, st_t)
+        if fake.names != ["kept", "dostuff", "count"] or st_t["names_removed"] != 1:
+            print("FAIL uscript-package: a name the text still spells was popped: %r (%d)"
+                  % (fake.names, st_t["names_removed"]))
+            return 1
+        fake = _fake(["kept", "dostuff"])
+        st_t = Stats()
+        pop_name_tail(fake, {"c": "class C;"}, 1, None, st_t)
+        if fake.names != ["kept"] or st_t["names_removed"] != 1:
+            print("FAIL uscript-package: a drop without a floor did not take its own last name back")
+            return 1
+        print("ok   uscript-package: a drop pops the tail names it released, bounded by the add's name floor")
 
         # The cascade's arithmetic, on a synthetic table: a `Function` at export 3 owns exports 4 and 5, a record
         # above the cut (7) is named by another front, and two records sit **below** it (1, 2) so the shift is not

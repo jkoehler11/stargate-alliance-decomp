@@ -2079,14 +2079,18 @@ class-chain:
 	@test -n "$(SG1_DUMP)" || { echo "set SG1_DUMP to the dump root (…/Stargate_SG-1_-_The_Alliance-2005-12-15), not its System directory"; exit 2; }
 	@$(PYTHON) tools/class-chain.py --dump "$(SYSTEM_DIR)" -o inventory
 
-# What number an `assert`'s operand is. Three edits separate the candidates: one that adds a line inside the body,
-# one that adds twelve characters on the assert's own line, and one that adds a line at the top of the class text
-# (absolute line +1, body-relative line 0). The artifact is the table; `docs/L1_READINESS.md` reads it.
-OPCLASS ?= IpDrv/UdpGamespyQuery.PreBeginPlay
+# What number an `assert`'s operand is, on all 18 carriers of the family. Three edits separate the candidates:
+# one that adds a line inside the body, one that adds twelve characters on the assert's own line, and one that adds
+# a line at the top of the class text (absolute line +1, body-relative line 0). `--carriers` walks every body
+# `inventory/edit_invariance.csv` counts as differing (Engine 12, IpDrv 1, UWindow 5) and reads each `Assert`
+# token's operand off the parsed token tree -- 100 operands, each checked for its own delta. The artifact is the
+# table; `docs/L1_READINESS.md` reads it. `OPCLASS` narrows a run to one carrier (a debug aid: the artifact it
+# writes is partial and must not be committed).
+OPCLASS ?=
 uscript-operand: uscript-tree
 	@test -n "$(SG1_DUMP)" || { echo "set SG1_DUMP to the dump root (…/Stargate_SG-1_-_The_Alliance-2005-12-15), not its System directory"; exit 2; }
 	@$(PYTHON) tools/uscript-operand.py --tree "$(WORK)/scripts-dedup" --dump "$(SYSTEM_DIR)" \
-		--class $(OPCLASS) --work "$(WORK)/operand" -o inventory
+		$(if $(OPCLASS),--class $(OPCLASS),--carriers) --work "$(WORK)/operand" -o inventory
 
 # 6.1's other declaration half: an edit that *adds* one. Everything the new record needs is a rule
 # `inventory/export_front.csv` measured -- the name index the table already carries, the `Flags` field a `Function`
@@ -2115,18 +2119,37 @@ package-add: uscript-tree
 # does not hold. Both are inputs now: `BODY` is the script the record carries (the emitter's unit, trailer included)
 # and the name is **appended** to the table with the word `tools/name-flags.py` measured. The round trip adds the
 # declaration and drops it again, so the shipped file has to come back byte for byte -- true only if the drop takes
-# the appended name entry back as well (`inventory/package_newdecl.csv`, `docs/COMPILE.md`).
+# the appended name entries back as well (`inventory/package_newdecl.csv`, `docs/COMPILE.md`).
+# Four declarations, four shapes of the same round trip: a class-level no-arg declaration with a floor appended name
+# (`NEWDECL`), the same inside a `state` body (`NEWDECL_STATE`, anchored at the end of the state by `state_anchor`),
+# a state declaration that overrides a name the class also spells at class level (`NEWDECL_OVERRIDE`, which the
+# writer separates by the state the spec names), and one that **takes arguments** and a local (`NEWDECL_ARGS`) --
+# four exports, three appended names (`DoStuff`, `Count`, `Tag`), and the drop's pop runs down the tail to the floor
+# the add started from (`pop_name_tail`).
 NEWDECL ?= StargateMenus/SinglePlayerNewGame.DoNothingB
+NEWDECL_STATE ?= AmbientCreatures/FishBase.Flopping.DoNothingB
+NEWDECL_OVERRIDE ?= GUI/ExtendedConsole.ConsoleVisible.ConsoleToggle
+NEWDECL_ARGS ?= StargateMenus/SinglePlayerNewGame.DoStuff
 BODY ?= 040b47
 NEWDECL_FILE ?= $(WORK)/newdecl.uc
+NEWDECL_STATE_FILE ?= $(WORK)/newdecl-state.uc
+NEWDECL_OVERRIDE_FILE ?= $(WORK)/newdecl-override.uc
+NEWDECL_ARGS_FILE ?= $(WORK)/newdecl-args.uc
 package-newdecl: uscript-tree
 	@test -n "$(SG1_DUMP)" || { echo "set SG1_DUMP to the dump root (…/Stargate_SG-1_-_The_Alliance-2005-12-15), not its System directory"; exit 2; }
 	@test -d "$(EMIT)" || $(PYTHON) tools/uscript-emit.py --tree "$(WORK)/scripts-dedup" --dump "$(SYSTEM_DIR)" -o "$(EMIT)" --residue-out "$(EMIT)/res"
-	@mkdir -p "$(WORK)"; printf 'function DoNothingB()\r\n{\r\n}\r\n\r\n' > "$(NEWDECL_FILE)"
-	@pkg=$$(echo "$(NEWDECL)" | cut -d/ -f1); $(PYTHON) tools/uscript-package.py --package "$(SYSTEM_DIR)/$$pkg.u" \
-		--emit-dir "$(EMIT)" --roundtrip-new "$(NEWDECL)=$(NEWDECL_FILE)" --body "$(BODY)" \
-		--csv inventory/package_newdecl.csv
-	@echo "wrote inventory/package_newdecl.csv and $(NEWDECL_FILE)"
+	@mkdir -p "$(WORK)"
+	@printf 'function DoNothingB()\r\n{\r\n}\r\n\r\n' > "$(NEWDECL_FILE)"
+	@printf 'function DoNothingB()\r\n{\r\n}\r\n' > "$(NEWDECL_STATE_FILE)"
+	@printf 'function ConsoleToggle()\r\n{\r\n}\r\n' > "$(NEWDECL_OVERRIDE_FILE)"
+	@printf 'function DoStuff(int Count, string Tag)\r\n{\r\n	local float Scale;\r\n}\r\n' > "$(NEWDECL_ARGS_FILE)"
+	@$(PYTHON) tools/uscript-package.py --dump "$(SYSTEM_DIR)" --emit-dir "$(EMIT)" \
+		--roundtrip-new "$(NEWDECL)=$(NEWDECL_FILE)" \
+		--roundtrip-new "$(NEWDECL_STATE)=$(NEWDECL_STATE_FILE)" \
+		--roundtrip-new "$(NEWDECL_OVERRIDE)=$(NEWDECL_OVERRIDE_FILE)" \
+		--roundtrip-new "$(NEWDECL_ARGS)=$(NEWDECL_ARGS_FILE)" \
+		--body "$(BODY)" --csv inventory/package_newdecl.csv
+	@echo "wrote inventory/package_newdecl.csv and the declaration files in $(WORK)"
 
 name-flags:
 	@test -n "$(SG1_DUMP)" || { echo "set SG1_DUMP to the dump root (…/Stargate_SG-1_-_The_Alliance-2005-12-15), not its System directory"; exit 2; }
