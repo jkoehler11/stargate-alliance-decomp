@@ -930,7 +930,7 @@ def chain_for(system_dir):
     return _CHAINS[key]
 
 
-def super_reference(pkg, kinds, names, class_export, fname, chain=None):
+def super_reference(pkg, kinds, names, class_export, fname, chain=None, textpos=None):
     """What a declaration that overrides something writes as its `Super`: an export here, or the import elsewhere.
 
     `super_function` answers the in-package case and refuses the other one, which left every declaration whose
@@ -951,10 +951,12 @@ def super_reference(pkg, kinds, names, class_export, fname, chain=None):
         return v
     if chain is not None:
         # The same walk the census scores (`class-chain.py`): a `Class` owner walks its ancestry across packages
-        # (3,633 of 3,633), a `State` owner walks its state chain and then the class it sits in (1,964 of 1,999).
+        # (3,633 of 3,633), a `State` owner walks its state chain and then the class it sits in (1,999 of 1,999).
         # Calling it for a state is what answers a declaration inside a state whose own `Super` is 0 but whose class
-        # declares the name at class level -- `super_function` stops at the first zero `Super`.
-        value, _kind = cc.resolve_super(pkg, class_export, fname, chain)
+        # declares the name at class level -- `super_function` stops at the first zero `Super`. `textpos` is the
+        # declaration's character position in the class text: the state walk skips a same-class declaration later in
+        # the text (the compiler resolves `Super` from what it has parsed) and a state `ignores` stub.
+        value, _kind = cc.resolve_super(pkg, class_export, fname, chain, textpos=textpos)
         if value:
             return value
     sup = class_export.get("super") or 0
@@ -1712,7 +1714,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["add_names"] += 1
             name_added = 1
         try:
-            sup = super_reference(pkg, kinds, names, owner, fname, chain=CHAIN)
+            sup = super_reference(pkg, kinds, names, owner, fname, chain=CHAIN, textpos=textpos)
         except ValueError as exc:
             problems.append("%s.%s: %s" % (cls_name, fname, exc))
             continue

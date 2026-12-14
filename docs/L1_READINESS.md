@@ -1292,5 +1292,8 @@ class also declares at class level (`ExtendedConsole.ConsoleVisible.KeyEvent`, `
   `NotifyTakeHit`'s `DamageType` parameter record one byte short.
 
 **What it does not prove.** Everything here is static: no package this path writes has been booted. A *new* state
-declaration whose body the corpus does not carry is unmeasured (`--body` would have to carry it), and the 35
-state-nested `Super` residue of `docs/COMPILE.md`'s chain section is untouched by the writer.
+declaration whose body the corpus does not carry is unmeasured (`--body` would have to carry it). The state
+`Super` walk the writer reads now reproduces **1,999 of 1,999** state-nested values: its last 35 were two text
+rules -- a same-class declaration later in the class text is not visible, and a state `ignores` stub is skipped
+(`docs/COMPILE.md`, *the state-nested declarations*), and `--add` passes the new declaration's text position so it
+writes the value the compiler would have.

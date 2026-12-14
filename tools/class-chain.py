@@ -14,7 +14,8 @@ This tool writes the rule and its score:
 * `inventory/super_rule.csv` -- one row per declaration whose `Super` is not 0: the shipped value, the value the
   walk gives, whether they agree, and the two class names that make a disagreement legible (the base the shipped
   value names, and the class this declaration's own class extends). Class-level declarations score 3,633 of 3,633;
-  declarations nested in a state walk the state chain first and score 1,964 of 1,999 (98.2%).
+  declarations nested in a state walk the state chain first and score 1,999 of 1,999 (100%), with two text rules:
+  a same-class declaration later in the class text is not visible, and a state `ignores` entry is skipped.
 * `inventory/class_chain.csv` -- one row per `Class`/`State` export: its parent (an export here, an import from
   another package, or none) and the **depth** of its ancestry, the number of packages the walk visits.
 
@@ -29,13 +30,15 @@ measure one rule. `Chain` is the reader both halves use.
 import argparse
 import csv
 import os
+import re
+import struct
 import sys
 
 ROOT = os.environ.get("SG1_ROOT") or (os.getcwd() if os.path.exists(os.path.join(os.getcwd(), "tools", "ue2pkg.py"))
                                       else os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from ue2pkg import Package                                        # noqa: E402
+from ue2pkg import Package, read_compact                        # noqa: E402
 
 RULE_COLUMNS = ["package", "class", "owner_kind", "function", "shipped", "rule", "kind", "match", "base_class",
                 "parent_class"]
@@ -384,19 +387,136 @@ def declare_of(pkg, desc, want):
                  and pkg.name(imp["name"]).lower() == want), None)
 
 
-def resolve_super(pkg, owner, fname, chain):
+_STATE_START = re.compile(r"(?mi)^[ \t]*(?:auto[ \t]+|simulated[ \t]+)*state[ \t]+(\w+)")
+_IGNORES = re.compile(r"\bignores\b([^;]*);", re.S)
+_IGNORES_CACHE = {}
+
+
+def textpos_of(pkg, export):
+    """The declaration's character position in its class text: the third word of the 16-byte run at `name_end`.
+
+    `L1`/`U13`: a `Function` payload is six compact values ending on its own name, then `(0, Line, TextPos,
+    ScriptStorageSize)`. The position is the body's first compiled statement (or the character after the name for
+    an `ignores` entry), so two declarations of one class text order by it.
+    """
+    key = id(pkg)
+    if key not in _POS_CACHE:
+        _POS_CACHE[key] = (pkg, {})
+    store = _POS_CACHE[key][1]
+    idx = export["index"] + 1
+    if idx in store:
+        return store[idx]
+    pay = pkg.data[export["offset"]:export["offset"] + export["size"]]
+    off, last = 0, None
+    try:
+        for _ in range(6):
+            last, off = read_compact(pay, off)
+    except (IndexError, struct.error):
+        store[idx] = None
+        return None
+    if last != export["name"] or off + 16 > len(pay):
+        store[idx] = None
+        return None
+    pos = struct.unpack_from("<4I", pay, off)[2]
+    store[idx] = pos
+    return pos
+
+
+_POS_CACHE = {}
+
+
+def ignores_by_state(text):
+    """`{state name lowercased: set(names lowercased)}` for the `ignores A, B;` clauses a class text carries."""
+    out = {}
+    for m in _STATE_START.finditer(text):
+        brace = text.find("{", m.end())
+        if brace < 0:
+            continue
+        depth, j = 0, brace
+        while j < len(text):
+            if text[j] == "{":
+                depth += 1
+            elif text[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        names = out.setdefault(m.group(1).lower(), set())
+        for im in _IGNORES.finditer(text[brace:j + 1]):
+            for tok in im.group(1).replace("\n", ",").split(","):
+                tok = tok.strip().split()[0] if tok.strip() else ""
+                if tok.isidentifier():
+                    names.add(tok.lower())
+    return out
+
+
+def state_ignores(pkg, class_export, state_name):
+    """The names a state's `ignores` clause clears, read from its class's own `ScriptText` (cached per package)."""
+    key = id(pkg)
+    if key not in _IGNORES_CACHE:
+        table = {}
+        for e in pkg.exports:
+            if pkg.class_name_of(e) != "Class":
+                continue
+            try:
+                text = pkg.script_text(e)
+            except (ValueError, AttributeError):
+                text = None
+            if text:
+                table[e["index"]] = ignores_by_state(text)
+        _IGNORES_CACHE[key] = (pkg, table)
+    table = _IGNORES_CACHE[key][1].get(class_export["index"], {})
+    return table.get(state_name.lower(), set())
+
+
+def resolve_super(pkg, owner, fname, chain, textpos=None):
     """`(value, kind)`: the `Super` a declaration of `fname` in `owner` writes, and what the value names.
 
     The first ancestor that declares the name answers, whether it is an export here or an import from another
     package, so a declaration overriding its parent and one overriding a grandparent in another file are one walk.
     `(0, "none")` when no ancestor names it -- the caller's refusal, because writing 0 over an override would be a
     lie about the declaration.
+
+    **A state declaration is resolved as the compiler saw the class text, two rules (measured 2026-12-14,
+    1,999 of 1,999 state-nested `Super` values):**
+
+    * a same-class declaration that sits **after** this one in the class text is not visible -- the compiler
+      answers with the declarations it has parsed so far (`Pawn`'s state `Dying` declares `event AnimEnd` above the
+      class's `simulated event AnimEnd`, so the state function's `Super` is `Actor.AnimEnd`);
+    * a state **`ignores`** entry is skipped -- the export the compiler writes for it is a no-op stub, not an
+      implementation (`Bird.Dying` ignores `BreathTimer` and its stub's `Super` is `Pawn.BreathTimer`, past the
+      parent state's own stub).
     """
     want = fname.lower()
+    own_class = None
+    if pkg.class_name_of(owner) == "State":
+        o_outer = owner.get("outer") or 0
+        if 0 < o_outer <= len(pkg.exports) and pkg.class_name_of(pkg.exports[o_outer - 1]) == "Class":
+            own_class = pkg.exports[o_outer - 1]
     for desc, _name, _pkg_name in ancestry(pkg, owner, chain):
         hit = declare_of(pkg, desc, want)
-        if hit is not None:
-            return hit, desc[0]
+        if hit is None:
+            continue
+        if own_class is not None and hit > 0 and hit <= len(pkg.exports):
+            he = pkg.exports[hit - 1]
+            h_outer = he.get("outer") or 0
+            ho = pkg.exports[h_outer - 1] if 0 < h_outer <= len(pkg.exports) else None
+            if ho is not None:
+                if pkg.class_name_of(ho) == "State":
+                    hcls_outer = ho.get("outer") or 0
+                    hcls = pkg.exports[hcls_outer - 1] if 0 < hcls_outer <= len(pkg.exports) else None
+                    if hcls is not None and hcls["index"] == own_class["index"] and textpos is not None:
+                        hp = textpos_of(pkg, he)
+                        if hp is not None and hp > textpos:
+                            continue
+                    if hcls is not None and want in state_ignores(pkg, hcls, pkg.name(ho["name"])):
+                        continue
+                elif pkg.class_name_of(ho) == "Class":
+                    if ho["index"] == own_class["index"] and textpos is not None:
+                        hp = textpos_of(pkg, he)
+                        if hp is not None and hp > textpos:
+                            continue
+        return hit, desc[0]
     return 0, "none"
 
 
@@ -424,7 +544,7 @@ def census(system_dir):
             owner = p.exports[e["outer"] - 1] if 0 < e["outer"] <= len(p.exports) else None
             if owner is None:
                 continue
-            value, kind = resolve_super(p, owner, p.name(e["name"]), ch)
+            value, kind = resolve_super(p, owner, p.name(e["name"]), ch, textpos=textpos_of(p, e))
             base_cls = ""
             if shipped < 0 and -shipped <= len(p.imports):
                 b = p.imports[-shipped - 1]
@@ -614,6 +734,69 @@ def _state_fixture():
     return _Pkg(), _Chain()
 
 
+def _text_fixture():
+    """A synthetic class text with two text rules: a later declaration is invisible, an `ignores` stub skipped."""
+    names = ["Package", "Class", "State", "Function", "Base", "Child", "PState", "S", "Bar", "Baz"]
+    ix = {n: i for i, n in enumerate(names)}
+    # (1-based export number, name, kind, super, outer)
+    rows = [
+        ("Base", "Class", 0, 0),
+        ("Child", "Class", 1, 0),
+        ("Bar", "Function", 0, 1),
+        ("Bar", "Function", 3, 2),          # 4 Child's class-level Bar, text position 50
+        ("PState", "State", 0, 1),
+        ("Bar", "Function", 4, 5),          # 6 PState's Bar, the `ignores` stub
+        ("S", "State", 5, 2),               # 7 state S extends PState, in Child
+        ("Baz", "Function", 0, 3),          # 8 Child's class-level Baz, text position 300
+        ("Baz", "Function", 0, 1),          # 9 Base's class-level Baz
+        ("Baz", "Function", 0, 7),          # 10 S's Baz, text position 100
+    ]
+    textpos_by = {4: 50, 8: 300, 10: 100}
+    data = bytearray()
+    exports = []
+
+    def compact(v):
+        return bytes([v]) if v < 64 else bytes([(v & 0x3f) | 0x40, v >> 6])
+
+    for i, (nm, kind, sup, outer) in enumerate(rows):
+        pay = (b"".join(compact(v) for v in (0, 0, 0, 0, 0, ix[nm]))
+               + struct.pack("<4I", 0, 1, textpos_by.get(i + 1, 0), 3)
+               + b"\x04\x0b\x47\x00\x00\x00" + struct.pack("<I", 0x20002))
+        exports.append({"index": i, "name": ix[nm], "class": ix[kind], "super": sup, "outer": outer,
+                        "offset": len(data), "size": len(pay)})
+        data.extend(pay)
+
+    child_text = "class Child extends Base;\r\n\r\nstate S extends PState\r\n{\r\n\tfunction Bar()\r\n\t{\r\n\t}\r\n}\r\n"
+    base_text = "class Base;\r\n\r\nstate PState\r\n{\r\n\tignores Bar;\r\n}\r\n"
+
+    class _Pkg:
+        package_name = "PkgT"
+        imports = []
+
+        def __init__(self):
+            self.exports = exports
+            self.data = bytes(data)
+
+        def name(self, i):
+            return names[i]
+
+        def class_name_of(self, e):
+            return names[e["class"]]
+
+        def script_text(self, e):
+            if e["index"] == 0:
+                return base_text
+            if e["index"] == 1:
+                return child_text
+            return None
+
+    class _Chain:
+        def pkg(self, package):
+            return None
+
+    return _Pkg(), _Chain(), exports
+
+
 def check(_args):
     """The walk on a synthetic corpus: each base shape resolves, and a base this file cannot name refuses."""
     pkg, chain, names, idx = _fixture()
@@ -672,6 +855,18 @@ def check(_args):
         return 1
     print("ok   class-chain: two-level, immediate and in-package bases resolve; an unnameable one falls to the next"
           " ancestor this file imports; state chains are walked through the state's own Super")
+    tp, tchain, _texp = _text_fixture()
+    got = resolve_super(tp, tp.exports[6], "Bar", tchain, textpos=100)
+    if got != (4, "export"):
+        print("FAIL class-chain: an `ignores` stub resolved to %r, want the own class's declaration 4" % (got,))
+        return 1
+    got = resolve_super(tp, tp.exports[6], "Baz", tchain, textpos=100)
+    if got != (9, "export"):
+        print("FAIL class-chain: a class-level declaration later in the text resolved to %r, want the ancestor 9"
+              % (got,))
+        return 1
+    print("ok   class-chain: a state declaration ignores a same-class declaration later in the class text and a"
+          " state `ignores` stub")
     return 0
 
 

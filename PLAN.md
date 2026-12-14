@@ -2986,9 +2986,9 @@ report cites file-level evidence for each claim.
       is scored too (2026-12-14):** `tools/class-chain.py`'s walk now takes a state function through its own state
       chain (a state's `Super` names the state it extends, same-package or imported through a class import,
       disambiguated by the owning class because state names repeat) and then its class's chain including the class
-      itself, and reproduces **1,964 of 1,999 (98.2%)** state-nested values (the old name-keyed walk matched 1,180);
-      the 35 residue are class-level targets all listed by `--report`, and the writer still does not add state
-      declarations (`docs/COMPILE.md`). **The compile prose and build header are corrected in place
+      itself, and reproduces **1,999 of 1,999** state-nested values (the old name-keyed walk matched 1,180; the
+      last 35 were two text rules -- a same-class declaration later in the class text is not visible and a state
+      `ignores` stub is skipped, `docs/COMPILE.md`). **The compile prose and build header are corrected in place
       (2026-12-14):** `docs/COMPILE.md` no longer says a class carries U46 change points (the residue artifact is
       empty) or that a drop has one `differ` pair row (the refreshed artifacts read 0), `tools/build.sh` and
       `docs/REBUILD.md` no longer print or cite a `$UCC` nothing consults (and the stage-2 comment states 6.3's
@@ -3003,6 +3003,14 @@ report cites file-level evidence for each claim.
       value equal to the name index), a relinked predecessor's `fronts_touched` index shifts with the renumber it was
       recorded before, and a `ClassProperty` payload carries its metaclass then its class (423 of 423 function-owned
       records) -- and `docs/COMPILE.md`, `docs/L1_READINESS.md` and `docs/UNKNOWNS.md` U46 carry the numbers.
+      **The state `Super` walk is exact (2026-12-14):** `tools/class-chain.py` reproduces **1,999 of 1,999 (100%)**
+      with two text rules a `--check` fixture drives: a same-class declaration later in the class text is not
+      visible to the compiler's `Super` resolution (16 rows: `Pawn`'s state `Dying` declares `event AnimEnd` above
+      the class's `simulated event AnimEnd`, so the state function's `Super` is `Actor.AnimEnd`, not
+      `Pawn.AnimEnd`), and a state `ignores` entry is a no-op stub the walk passes through (19 rows: `Bird.Dying`'s
+      `BreathTimer` stub points at `Pawn.BreathTimer`, past `TransientAmbientPawn.Dying`'s stub; a bodyless
+      *declared* `function f();` is not ignored and is the control). The writer passes the new declaration's
+      character position (`hr.candidates`) to `resolve_super`, so `--add` writes the value the compiler would have.
       What is left of 6.1 is a body the
       **emitter** compiles for a new construct and the boot of a disc built from a regenerated `System/` (the runtime
       stream's instrument).
