@@ -1230,20 +1230,23 @@ anchored row against the shipped pair:
 
 | separation | rows | what it is |
 |---|---:|---|
-| `only` | 9,699 | the text names one position |
+| `only` | 9,703 | the text names one position |
 | `state` | 1,983 | exactly one position sits in the export's own state body (a braced `state Foo { .. }` and a brace-less `state Foo` are both bodies) |
 | `scripted` | 1 | a scripted export beside an `ignores` stub, which is a list entry and not a body |
-| `hint` | 4 | the text cannot choose; the shipped pair does |
+| `hint` | 0 | the text cannot choose; the shipped pair does |
 
-So **11,683 of 11,687 anchored rows (99.97%) are placed by the text with no shipped value at all**, and the four
-that are not are one shape: `Engine.Weapon.GetErrorVec`, `Engine.Weapon.GetFireStart`,
-`HitEffectManager.SetupFade` and `HitEffectManager.Update` -- each a class text that spells the name twice at class
-level, a delegate declaration and a function, both offered as `loose+strict`, so neither the state nor the shape
-separates them. `inventory/header_run_ties.csv` lists all **1,988** rows whose name has more than one position
-(**607** names in **116** classes; **115** of those classes spell one name in two states), each with the state and
-shape at every position, so the population is a list rather than a count. `--check` drives a synthetic class whose
-name is declared in a braced state, a brace-less state, at class level and inside a comment, and a scripted export
-beside an `ignores` stub, because `--ties` and the artifact cannot supply those shapes on their own.
+So **11,687 of 11,687 anchored rows are placed by the text with no shipped value at all**, and no `hint` row is
+left. The last four were not a delegate-beside-a-function tie: `Engine.Weapon.GetErrorVec`, `Engine.Weapon.GetFireStart`,
+`HitEffectManager.SetupFade` and `HitEffectManager.Update` each carry a second declaration inside an `#ifdefPS2`
+arm (the build compiled the XBox arms), and a candidate matched there anchored into the next function's body.
+`header-run.py`'s `compiler_text()` now blanks comments and inactive arms in place before matching (offsets kept),
+which makes these four one-position rows; a scripted export's pair also cannot name a bodyless declaration (`;`
+before any `{`), the same rule stated on the shape. `inventory/header_run_ties.csv` lists all **1,984** rows whose
+name has more than one position (**603** names in **115** classes), each with the state and shape at every
+position, so the population is a list rather than a count. `--check` drives a synthetic class whose name is
+declared in a braced state, a brace-less state, at class level and inside a comment, a scripted export beside an
+`ignores` stub, and a native declaration beside the scripted function, because `--ties` and the artifact cannot
+supply those shapes on their own.
 
 **The writer asks the text the same question.** `tools/uscript-package.py --refresh-pairs` used to derive a pair by
 carrying the old candidate's **index** into the new text's candidate list, which refused any edit that added a
@@ -1251,8 +1254,8 @@ second declaration of the name (a state override) because the list's shape had c
 with the export's own state, so the shape-list comparison that refused an edit adding a second declaration of a
 name is gone. On the shipped tree the result is the shipped file: **18 of 18 packages identical,
 11,687 of 11,687 pairs exact, 0 differ, 0 refused**, and each run reports which separation named its pairs
-(`only` 9,699, `state` 1,983, `scripted` 1, `hint` 4). The `hint` rows on an *edited* text are the one place the
-writer still reads the shipped pair, and they are the four named above. A text that moves exercises the same path:
+(`only` 9,703, `state` 1,983, `scripted` 1, `hint` 0). The writer passes no shipped pair to `derive()` at all, so
+a text the rule cannot place is refused rather than read off the old payload. A text that moves exercises the same path:
 prepending the 17-byte comment `// shift-b probe\n` to `GUI.GUIPage` moves **24 pairs by exactly that length, 0
 by anything else, 0 refused** (one text payload resized, file 658,290 -> 658,307). What is *not* exercised end to end
 is an edit that adds a **new** export: `--add` still requires the text to name one position for the new

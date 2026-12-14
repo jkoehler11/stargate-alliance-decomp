@@ -1534,7 +1534,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         # `candidates` reports both declaration shapes (`strict` and `loose`) for one declaration, so the
         # question is how many *positions* the text names, not how many rows: a name declared twice is refused
         # and a name declared once is one position whatever shape spelled it.
-        cands = hr.candidates(new_text, fname)
+        cands = hr.candidates(hr.compiler_text(new_text), fname)
         spots = sorted({pos for _kind, pos in cands})
         if len(spots) != 1:
             problems.append("%s.%s: the text names %d positions for the new declaration" % (pname, cls_name,
@@ -1834,18 +1834,20 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 new_text = shifted.get(cls, (old_text, old_text))[1]
             text_moved = new_text != old_text
             w1, w2 = pair_at(payload, name_end)
-            cands_old = hr.candidates(hr.code_text(old_text), fname) if old_text else []
+            cands_old = hr.candidates(hr.compiler_text(old_text), fname) if old_text else []
             if not cands_old:
                 st["pairs_absent"] += 1
             else:
                 # The pair is a position in the class text, so an edit asks the **text** where the declaration now
                 # sits rather than carrying an index through the old candidate list: `hr.derive` names the position
-                # from the declaration's own state and the shape that offered it, and only falls back to the shipped
-                # pair when the text alone cannot choose (`docs/L1_READINESS.md`). That is what makes an edit which
-                # adds a second declaration of the name -- a state override -- a position instead of a refusal, and
-                # it leaves `pairs_refused` meaning the text no longer declares the name at all.
-                cands_new = hr.candidates(hr.code_text(new_text), fname) if new_text else []
-                pos, rule = (hr.derive(new_text, fname, state, w1, w2, scripted=True, cands=cands_new)
+                # from the declaration's own state and the shape that offered it, with no shipped value at all --
+                # the corpus derives 11,687 of 11,687 anchored rows from the text the compiler parsed
+                # (`docs/L1_READINESS.md`), so a text the rule cannot place is refused instead of read off the old
+                # payload. That is what makes an edit which adds a second declaration of the name -- a state
+                # override -- a position instead of a refusal, and it leaves `pairs_refused` meaning the text no
+                # longer declares the name once or names it ambiguously.
+                cands_new = hr.candidates(hr.compiler_text(new_text), fname) if new_text else []
+                pos, rule = (hr.derive(new_text, fname, state, None, None, scripted=True, cands=cands_new)
                              if cands_new else (None, "none"))
                 if pos is None:
                     st["pairs_refused"] += 1

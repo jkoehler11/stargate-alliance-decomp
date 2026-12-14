@@ -36,7 +36,7 @@ exports):
 
 **The pair picks the declaration; shape precedence does not.** The text offers more than one **shape** for 10,658 of
 the 11,687 rows it can place -- two patterns for one declaration is the usual case -- and more than one **position**
-for 1,988 of them (a class declares an event *and* a state curates it out; a name is overridden in three states), so
+for 1,984 of them (a class declares an event *and* a state curates it out; a name is overridden in three states), so
 a row whose kind was decided by trying `strict` before `delegate` before `ignores` was measuring
 whichever shape happened to match first. `candidates()` collects every shape's position and `pick()` takes the one
 the (line, offset) pair names -- nearest line, then nearest character. It moves **88 rows** and every other row
@@ -58,13 +58,17 @@ the shipped text nothing moved between the source and the compiled position anyw
 
 **A name the text spells twice is separated by its state, and the pair needs no shipped value to be derived.**
 `derive()` takes the positions the class text names and returns the one the export's pair holds, and the
-separations are what a class text has: one position (`only`, **9,699** rows), the export's own state body
+separations are what a class text has: one position (`only`, **9,703** rows), the export's own state body
 (`state`, **1,983** -- a state written `state Foo { .. }` and one written `state Foo` without braces are both
-bodies), a scripted export beside an `ignores` stub (`scripted`, **1**), and only then the shipped pair (`hint`,
-**4**). That leaves **the text deriving 11,687 of 11,687 anchored rows** and the shipped pair settling four, and
-`header_run_ties.csv` names every row whose name has more than one position -- **1,988** -- with the states and
-shapes at each, so the page's residue is a list, not a number. A comment is not a declaration either: `code_text()`
-blanks `//` and `/* */` in place, because four rows pointed at a `// function Init` in a banner.
+bodies), and a scripted export beside an `ignores` stub (`scripted`, **1**). There is **no `hint` row left**:
+the text derives **11,687 of 11,687 anchored rows** with no shipped value at all, and
+`header_run_ties.csv` names every row whose name has more than one position -- **1,984** -- with the states and
+shapes at each, so the page's residue is a list, not a number. A declaration is matched only on the text the
+compiler parsed: `compiler_text()` blanks `//` and `/* */` (`code_text()`) **and** an arm this build did not
+compile (`blanked()`), because four rows pointed at a `// function Init` in a banner and the last four ties
+(`Engine.Weapon.GetErrorVec`/`GetFireStart`, `HitEffectManager.SetupFade`/`Update`) each had a `native` declaration
+inside an `#ifdefPS2` arm whose phantom anchor landed in the next function's body. A bodyless declaration (a `;`
+before any `{`) is never the pair of a scripted export either, which is the same rule stated on the shape.
 
 The shapes, measured one at a time: `#ifdefPS2`/`#ifdefPC` arms at a body's head (`STAFFWEAPON.PlaySelect`,
 295 characters / 10 lines), a two-line `local` list (`PlayerController.DualServerMove`, 52 / 2), and a `const`
@@ -201,6 +205,17 @@ def code_text(text):
     return got
 
 
+def compiler_text(text):
+    """The class text as the compiler parsed it: comments blanked and an arm this build did not compile blanked.
+
+    Both keep every offset, so a position measured on this string still names the same character of the class's
+    `ScriptText`. Matching declarations on the raw text let an `#ifdefPS2` arm offer a position the build never
+    declared -- `HitEffectManager.SetupFade`/`Update` ship a `native` declaration inside one, and its phantom anchor
+    landed in the next function's body (`Init`), turning a one-position row into a two-position tie.
+    """
+    return code_text(blanked(text))
+
+
 def state_spans(text):
     """`[(name, start, end)]` for every state body the class text spells, braced or not.
 
@@ -246,17 +261,17 @@ def derive(text, fname, state, w1=None, w2=None, scripted=True, cands=None):
     The class text names a declaration's position, and a name the text spells more than once is separated by the
     three things that are not a position of *this* export:
 
-    * `only` -- the text names one position, and it is the pair (9,639 rows);
+    * `only` -- the text names one position, and it is the pair (9,703 rows);
     * `state` -- the export's owner is a state (or the class), and exactly one position sits in that state's body
-      (1,991 rows, braced and brace-less bodies both);
-    * `scripted` -- a scripted export's pair cannot name an `ignores` stub, which is a list entry and not a body
-      (the remaining 11 rows of the tied population);
-    * `hint` -- the shipped pair picks among what is left, which is where the residue stands.
+      (1,983 rows, braced and brace-less bodies both);
+    * `scripted` -- a scripted export's pair cannot name an `ignores` stub or a bodyless declaration, which are
+      list entries and declarations with no body (1 row of the tied population);
+    * `hint` -- the shipped pair picks among what is left, and no anchored row in the corpus is left.
 
     `None` means the text names no position at all.
     """
     if cands is None:
-        cands = candidates(code_text(text), fname)
+        cands = candidates(compiler_text(text), fname)
     if not cands:
         return None, "none"
     spots = sorted({pos for _kind, pos in cands})
@@ -268,7 +283,10 @@ def derive(text, fname, state, w1=None, w2=None, scripted=True, cands=None):
         return here[0], "state"
     pool, rule = (here, "state") if here else (spots, "hint")
     if scripted:
-        no_stub = [p for p in pool if any(k != "ignores" for k, q in cands if q == p)]
+        # A scripted export's pair names the body's first compiled statement, so it cannot name an `ignores`
+        # list entry or a declaration with no body (a `native`/`delegate` declaration beside the scripted one).
+        body_spots = {p for k, p, body in shapes(compiler_text(text), fname) if k != "ignores" and body}
+        no_stub = [p for p in pool if p in body_spots]
         if len(no_stub) == 1:
             return no_stub[0], "scripted"
         if no_stub:
@@ -289,28 +307,47 @@ def candidates(text, fname):
     **after** the name -- the compiler visits the identifier and records the position it reached, measured on all
     193 ignores rows as exact once that is the rule, and on none of them at the name's start.
     """
+    return [(kind, pos) for kind, pos, _body in shapes(text, fname)]
+
+
+def shapes(text, fname):
+    """`[(kind, position, has_body)]`: the candidates, and whether the declaration carries a `{ .. }` body.
+
+    A declaration whose `;` comes before any `{` is bodyless (`native`/`delegate`/stub); a scripted export's pair
+    cannot name one, which is what separates the four class-level `native function X(...);` + `function X(...)`
+    rows the derivation used to leave to the shipped pair.
+    """
     out = []
+    low = fname.lower()
     for m in ud()._SRC_FUNC.finditer(text):
-        if m.group(2).lower() == fname.lower():
+        if m.group(2).lower() == low:
             a = anchor(text, m)
             if a is not None:
-                out.append(("strict", a))
+                out.append(("strict", a, _has_body(text, m)))
     for kind, pattern in LOOSE:
         for m in re.finditer(pattern % re.escape(fname), text, re.I):
             a = anchor(text, m)
             if a is not None:
-                out.append((kind, a))
+                out.append((kind, a, _has_body(text, m)))
     for m in re.finditer(IGNORES % re.escape(fname), text, re.I):
         span = text[m.start():m.end()].lower()
-        at = span.find(fname.lower())
+        at = span.find(low)
         if at >= 0:
-            out.append(("ignores", m.start() + at + len(fname)))
+            out.append(("ignores", m.start() + at + len(fname), False))
     seen, uniq = set(), []
     for c in out:
-        if c not in seen:
-            seen.add(c)
+        if c[:2] not in seen:
+            seen.add(c[:2])
             uniq.append(c)
     return uniq
+
+
+def _has_body(text, m):
+    """True when the declaration matched at `m` opens a body before its closing `;` -- `anchor()`'s own test."""
+    src = blanked(text)
+    brace = src.find("{", m.start())
+    semi = src.find(";", m.start())
+    return brace >= 0 and (semi < 0 or brace < semi)
 
 
 def pick(text, cands, w1, w2):
@@ -584,7 +621,7 @@ def census(path):
                         outer = pkg.exports[e["outer"] - 1]
                         if pkg.class_name_of(outer) == "State":
                             owner_state = pkg.name(outer["name"])
-                    ccands = candidates(code_text(text), fname)
+                    ccands = candidates(compiler_text(text), fname)
                     spots = sorted({pos for _kind, pos in ccands})
                     pos, rule = derive(text, fname, owner_state, w[1], w[2], scripted=True, cands=ccands)
                     row["positions"] = len(spots)
@@ -1080,6 +1117,16 @@ def _derive_selftest():
     if pos is None or rule != "scripted" or not text.startswith("if (B) Stop();", pos):
         print("FAIL header-run: a scripted export beside an ignores stub derived %r (%s), want the body at `if (B)`"
               % (text[pos:pos + 16] if pos is not None else None, rule))
+        fails += 1
+    # A bodyless declaration beside the scripted one (`native function X(...);` + `function X(...)`) -- four
+    # class-level rows in the corpus (Weapon.GetErrorVec/GetFireStart, HitEffectManager.SetupFade/Update).
+    two = ("class A extends B;\r\n\r\n"
+           "native function Barmy(float accuracy);\r\n"
+           "function Barmy(float accuracy)\r\n{\r\n\tif (A != None)\r\n\t\tPlay(A);\r\n}\r\n")
+    pos, rule = derive(two, "Barmy", "")
+    if pos is None or rule != "scripted" or not two.startswith("if (A != None)", pos):
+        print("FAIL header-run: a native declaration beside the scripted function derived %r (%s), want the body"
+              % (two[pos:pos + 16] if pos is not None else None, rule))
         fails += 1
     spots = sorted({p for _k, p in candidates(code_text(text), "Commented")})
     if spots:

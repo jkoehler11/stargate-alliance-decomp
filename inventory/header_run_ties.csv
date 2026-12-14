@@ -360,10 +360,8 @@ Engine.u,PlayerController,Timer,Dead,6,PlayerSwimming|Spectating|WaitingForPawn|
 Engine.u,PlayerController,BeginState,Dead,16,PlayerWalking|PlayerClimbing|PlayerDriving|PlayerEnterVehicle|PlayerSpidering|PlayerSwimming|PlayerFlying|PlayerSpaceFlying|PlayerRocketing|PlayerTurreting|Spectating|PlayerWaiting|WaitingForPawn|GameEnded|RoundEnded|Dead,loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict,state,203339,7334,203339,1
 Engine.u,PlayerController,EndState,Dead,13,PlayerWalking|PlayerClimbing|PlayerDriving|PlayerEnterVehicle|PlayerSpidering|PlayerSpaceFlying|PlayerRocketing|PlayerTurreting|Spectating|PlayerWaiting|WaitingForPawn|GameEnded|Dead,loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict|loose+strict,state,204157,7362,204157,1
 Engine.u,Powerups,Activate,Activated,2,|Activated,loose+strict|loose+strict,state,3578,162,3578,1
-Engine.u,Weapon,GetErrorVec,,2,|,loose+strict|loose+strict,hint,9320,256,9320,1
 Engine.u,Console,KeyEvent,Typing,2,|Typing,strict|loose+strict,state,5702,233,5702,1
 Engine.u,Console,Type,Typing,2,|Typing,loose+strict|loose+strict,state,5087,207,5087,1
-Engine.u,Weapon,GetFireStart,,2,|,loose+strict|loose+strict,hint,35667,1322,35667,1
 Engine.u,Weapon,IsFiring,NormalFire,2,|NormalFire,loose+strict|loose+strict,state,42919,1609,42919,1
 Engine.u,Weapon,CheckAnimating,NormalFire,5,|NormalFire|Reloading|Active|ClientFiring,loose+strict|loose+strict|loose+strict|loose+strict|loose+strict,state,42973,1614,42973,1
 Engine.u,Weapon,ServerFire,NormalFire,5,|NormalFire|Reloading|Active|DownWeapon,loose+strict|loose+strict|loose+strict|loose+strict|loose+strict,state,43107,1620,43107,1
@@ -1828,8 +1826,6 @@ StargateGame.u,GravCraneLifter,ToggleGravBeam,GravBeamOn,3,|GravBeamOff|GravBeam
 StargateGame.u,GravCraneLifter,BeginState,GravBeamDeactivate,3,GravBeamOff|GravBeamOn|GravBeamDeactivate,loose+strict|loose+strict|loose+strict,state,7721,380,7721,1
 StargateGame.u,GravCraneLifter,Timer,GravBeamDeactivate,3,|GravBeamOn|GravBeamDeactivate,loose+strict|loose+strict|loose+strict,state,7821,386,7821,1
 StargateGame.u,GravCraneLifter,Tick,GravBeamDeactivate,3,|GravBeamOn|GravBeamDeactivate,loose+strict|loose+strict|loose+strict,state,8148,399,8148,1
-StargateGame.u,HitEffectManager,SetupFade,,2,|,loose+strict|loose+strict,hint,3511,150,3511,1
-StargateGame.u,HitEffectManager,Update,,2,|,loose+strict|loose+strict,hint,4079,166,4079,1
 StargateGame.u,SGInsetCameraTarget,Timer,TriggerTimeOut,2,TriggerTimeOut|Disabled,loose+strict|ignores,state,898,53,898,1
 StargateGame.u,SGInsetCameraTarget,Trigger,TriggerTimeOut,2,TriggerTimeOut|Disabled,loose+strict|ignores,state,1221,69,1221,1
 StargateGame.u,TransportRings,Trigger,PreTransportPhase,3,|PreTransportPhase|PostTransportPhase,strict|strict|strict,state,4477,218,4477,1
