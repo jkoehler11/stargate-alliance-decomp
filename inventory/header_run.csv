@@ -2701,7 +2701,7 @@ Engine.u,InteractionMaster,Process_PreRender,scripted,0,274,7875,123,95,1,strict
 Engine.u,Weapon,updateLeadLag,scripted,0,236,8979,3,3,2,strict,236,8924,236,0,1,0,,1,8979,236,0,0,1,,only,8979,1,,
 Engine.u,Weapon,RangedAttackTime,scripted,0,241,9040,9,9,2,strict,241,9039,241,0,1,0,,1,9040,241,0,0,1,,only,9040,1,,
 Engine.u,Weapon,VerifyProjectilePath,scripted,0,246,9146,5,5,2,strict,246,9145,246,0,1,0,,1,9146,246,0,0,1,,only,9146,1,,
-Engine.u,Weapon,GetErrorVec,scripted,0,256,9320,240,178,4,strict,256,9319,256,0,1,0,,1,9320,256,0,0,2,,hint,9320,1,|,loose+strict|loose+strict
+Engine.u,Weapon,GetErrorVec,scripted,0,256,9320,240,178,4,strict,256,9319,256,0,1,0,,1,9320,256,0,0,1,,only,9320,1,,
 Engine.u,BroadcastHandler,AllowBroadcastLocalized,scripted,0,179,6417,125,85,1,strict,179,6416,179,0,1,0,,1,6417,179,0,0,1,,only,6417,1,,
 Engine.u,Weapon,RecommendRangedAttack,scripted,0,276,9986,5,5,2,strict,276,9985,276,0,1,0,,1,9986,276,0,0,1,,only,9986,1,,
 Engine.u,Weapon,SplashDamage,scripted,0,284,10198,19,14,2,strict,284,10197,284,0,1,0,,1,10198,284,0,0,1,,only,10198,1,,
@@ -2781,7 +2781,7 @@ Engine.u,Console,DelayedConsoleCommand,scripted,0,137,3444,40,30,2,strict,137,34
 Engine.u,Console,NotifyLevelChange,scripted,0,132,3370,9,7,1,strict,132,3366,132,0,1,0,,1,3370,132,0,0,1,,only,3370,1,,
 Engine.u,Console,StopRollingDemo,scripted,0,125,3252,40,33,2,strict,125,3248,125,0,1,0,,1,3252,125,0,0,1,,only,3252,1,,
 Engine.u,Weapon,PlayFiring,scripted,0,1316,35558,3,3,2,strict,1316,35558,1316,0,1,0,,1,35558,1316,0,0,1,,only,35558,1,,
-Engine.u,Weapon,GetFireStart,scripted,0,1322,35667,92,60,4,strict,1322,35666,1322,0,1,0,,1,35667,1322,0,0,2,,hint,35667,1,|,loose+strict|loose+strict
+Engine.u,Weapon,GetFireStart,scripted,0,1322,35667,92,60,4,strict,1322,35666,1322,0,1,0,,1,35667,1322,0,0,1,,only,35667,1,,
 Engine.u,GameInfo,CreateDataObject,scriptless,0,264,11391,17,0,,,,,,,,,,,,,,,,,,,,,
 Engine.u,BroadcastHandler,AllowsBroadcast,scripted,0,62,2119,225,167,2,strict,62,2118,62,0,1,0,,1,2119,62,0,0,1,,only,2119,1,,
 Engine.u,Weapon,AdjustAim,scripted,0,1330,35941,253,168,2,strict,1330,35940,1330,0,1,0,,1,35941,1330,0,0,1,,only,35941,1,,
@@ -10167,8 +10167,8 @@ StargateGame.u,GravCraneConsole,MoveLeft,scripted,0,126,2836,18,14,2,strict,126,
 StargateGame.u,GravCraneConsole,MoveUp,scripted,0,121,2789,18,14,2,strict,121,2788,121,0,1,0,,1,2789,121,0,0,1,,only,2789,1,,
 StargateGame.u,GravCraneConsole,MoveRight,scripted,0,116,2741,18,14,2,strict,116,2740,116,0,1,0,,1,2741,116,0,0,1,,only,2741,1,,
 StargateGame.u,HitEffectManager,Reset,scripted,0,141,3332,55,43,2,strict,141,3331,141,0,1,0,,1,3332,141,0,0,1,,only,3332,1,,
-StargateGame.u,HitEffectManager,SetupFade,scripted,0,150,3511,176,131,4,strict,150,3510,150,0,1,0,,1,3511,150,0,0,2,,hint,3511,1,|,loose+strict|loose+strict
-StargateGame.u,HitEffectManager,Update,scripted,0,166,4079,72,53,4,strict,166,4078,166,0,1,0,,1,4079,166,0,0,2,,hint,4079,1,|,loose+strict|loose+strict
+StargateGame.u,HitEffectManager,SetupFade,scripted,0,150,3511,176,131,4,strict,150,3510,150,0,1,0,,1,3511,150,0,0,1,,only,3511,1,,
+StargateGame.u,HitEffectManager,Update,scripted,0,166,4079,72,53,4,strict,166,4078,166,0,1,0,,1,4079,166,0,0,1,,only,4079,1,,
 StargateGame.u,GravCraneConsole,SpecialCalcFirstPersonView,scripted,0,111,2641,33,23,2,strict,111,2640,111,0,1,0,,1,2641,111,0,0,1,,only,2641,1,,
 StargateGame.u,GravCraneConsole,SpecialCalcBehindView,scripted,0,103,2363,75,51,2,strict,103,2362,103,0,1,0,,1,2363,103,0,0,1,,only,2363,1,,
 StargateGame.u,ShieldEffect,Init,scripted,0,36,738,38,30,2,strict,36,737,36,0,1,0,,1,738,36,0,0,1,,only,738,1,,

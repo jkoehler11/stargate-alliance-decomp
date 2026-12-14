@@ -1929,7 +1929,7 @@ package-emit: uscript-tree
 	@test -d "$(EMIT)" || $(PYTHON) tools/uscript-emit.py --tree "$(WORK)/scripts-dedup" --dump "$(SYSTEM_DIR)" -o "$(EMIT)" --residue-out "$(EMIT)/res"
 	@$(PYTHON) tools/uscript-package.py --dump "$(SYSTEM_DIR)" --emit-dir "$(EMIT)" --write "$(WORK)/rebuilt" --text-dir "$(WORK)/scripts-dedup" --csv inventory/package_emit.csv --refresh-pairs
 	@$(PYTHON) tools/uscript-package.py --write-doc docs/COMPILE.md
-	@echo "wrote inventory/package_emit.csv and $WORK/rebuilt"
+	@echo "wrote inventory/package_emit.csv and $(WORK)/rebuilt"
 
 # 6.3's question is not "do two runs agree" -- they do, because both see the same order. It is whether the writer's
 # output is a function of its input or of the order it is read: the tree's directory order, and Python's hash seed,

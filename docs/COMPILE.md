@@ -308,10 +308,11 @@ One word — `"Build: "` → `"Build: X"` — and every stage runs to PASS:
 | `package-check` | 17 records present, **16 reproduce**, `StargateMenus.u` the named edit |
 | `manifest` | **17 identical, 1 expected edit** (`StargateMenus.u`, sha256 `be637e55…`) |
 
-Pair and body move together in that package: **331** function pairs still agree with the shipped pair, **1** is
-U46's known residue, and of the **2** pairs recomputed under the moved text one is unmoved (`InitComponent` — the
-edit is inside its body) and the other moves by exactly the one character. The other seventeen packages are still
-the source's own files byte for byte, which is what makes the edit the only difference the tree carries.
+Pair and body move together in that package: **331** function pairs still agree with the shipped pair (the edit is
+inside one body, so every pair but the one after it is unmoved), and of the **2** pairs recomputed under the moved
+text one is unmoved (`InitComponent`) and the other moves by exactly the one character; no pair is left to the old
+shipped value. The other seventeen packages are still the source's own files byte for byte, which is what makes the
+edit the only difference the tree carries.
 
 **It is deterministic under an edit too.** Two independent runs of that edited tree — each its own source tree,
 emitter walk and repack — produce the same eighteen files: the seventeen source files and the edited
@@ -367,8 +368,10 @@ payload, so the fix is a rewrite of one front rather than a table edit.
 **The pair rule survives a shape change of the whole text.** The three declarations after the cut are recomputed
 against the shorter text and move by exactly (-45 characters, -5 lines) — the cut's own measure — because the cut is
 whole: each surviving name still has the one declaration it had, so `header-run.py`'s candidate list keeps its
-shape and only the position moves. `DoYes`, declared before the cut, is unmoved and byte-identical. The one
-`differ` row is the same 19-row U46 residue this page already names, not a drop artefact.
+shape and only the position moves. `DoYes`, declared before the cut, is unmoved and byte-identical. The drop
+rebuilds **329 exact / 0 differ** of its 333 pairs (4 shifted, 1 unmoved and 3 by the cut's exact length): the one
+`differ` row the old artifact carried was a moved-text rule falling back to the shipped pair, not a drop artefact,
+and it closes with the rule that derives the pair from the text the compiler parsed.
 
 **It is deterministic.** Two independent runs of the drop write the same 285,782 bytes (sha256
 `39a93cf5…` both runs): the text, the body set, the tables and the counts are all generated.
@@ -754,8 +757,9 @@ a rebuild would not describe (`--check` in `make ci`, no dump).
 Three of the four states a row can hold are not blockers and are named so they cannot be read as one: `no-functions`
 (a class whose text declares nothing has nothing to write -- 1,115 of 2,319, most of them content classes that are
 all defaults), `native-only` (every declaration is `native`, so no package carries a script body for it -- 14, the
-class of `Engine.CacheManager`, `Engine.FileLog` and `Engine.Movie`), and `pairs:U46` (the class's own text does not
-change, so the writer leaves the shipped pair alone -- 17 classes carrying the 33 change points U46 names). A row is
+class of `Engine.CacheManager`, `Engine.FileLog` and `Engine.Movie`), and `pairs:U46` (a label for a class whose
+text carries a change point in `header_run_residue.csv`; that artifact is now **0 change points**, because the
+pair rule is exact on 11,687 of 11,687 anchored rows, so no class carries the label today). A row is
 `written` 0 only for a defaults state outside the four, a readiness blocker, a flags word the rule misses, or a
 class that declares script functions and has no emitted body; that last shape is the one the join exists to catch,
 and it is **0 classes** today.
@@ -976,7 +980,7 @@ step existed.
 | whose ancestry needs two | **1** |
 | class-level declarations that write a `Super` | **3,633** |
 | **the walk reproduces the shipped value on** | **3,633 (100%)** |
-| declarations nested in a **state** (a state's own chain, not this rule's) | 1,999 |
+| declarations nested in a **state** (scored by the state chain, below) | 1,999 |
 
 **`--add` now applies that rule**, through the same function (`tools/uscript-package.py`'s `super_reference` reads
 `class-chain.resolve_super`), so the score above is the writer's rule and not a parallel description of it:
@@ -985,10 +989,18 @@ the children round trip reads **six of seven**. The chain is read from `--dump` 
 directory of the file being written, because a round trip's add runs on a temporary copy beside no other package --
 a system dir derived per call finds no ancestor and refuses a base that lives one level up.
 
-**What it does not prove.** The 1,999 state-nested declarations are a different chain (a state's `Super` names the
-class it sits in or the state before it) and are not scored here; the writer does not add state declarations. And a
-chain whose *next* level this file cannot name answers the next ancestor it can, which the corpus endorses (all
-3,633 agree) but a package written against a tree with a different import table could disagree with.
+**The 1,999 state-nested declarations are scored by the same walk (measured 2026-12-14).** A state function's
+`Super` walks the state chain first -- a state's `Super` names the state it extends, a same-package export or an
+import whose `Outer` is a class import, resolved by the owning class because state names repeat -- and then the
+class the state sits in and its ancestors, including that class, because a state function can override its own
+class's class-level declaration. `tools/class-chain.py` reproduces **1,964 of 1,999 (98.2%)**: the old name-keyed
+walk matched 1,180, and the 784 it missed were the repeated state names and the state imports whose package
+`package_of_import` could not name through the class import. The 35 residue all ship a class-level function on the
+class chain -- 28 equal the `Super` of the declaration the walk chose (the shipped value flattens through the
+nearest state declaration to its base), and 7 are the state's own class's class-level override of the same name --
+and are listed by `--report`. The writer still does not add state declarations. And a chain whose *next* level
+this file cannot name answers the next ancestor it can, which the corpus endorses (all 3,633 agree) but a package
+written against a tree with a different import table could disagree with.
 
 ## What still has to be true before 3.6 can start
 
@@ -1043,10 +1055,11 @@ chain whose *next* level this file cannot name answers the next ancestor it can,
   `local`s. The twelfth, `CoopPlayerPanel.Timer`, was a list index the relink read after the cascade had filtered
   the removed records out of `pkg.exports` (`owner_map`). **A name declared in two states is no longer a refusal
   shape**: `--refresh-pairs` now calls `header-run.py`'s `derive()` with the export's own state instead of carrying
-  a candidate *index* into the new text, and the shape-list comparison that refused a changed candidate list is gone, so 1,988 rows over 607 names in 116 classes are placed from the text —
-  1,983 by state, 1 by the scripted-beside-`ignores` separation, and 4 by the shipped pair (each a delegate
-  declaration and a function of the same name at class level; `inventory/header_run_ties.csv`,
-  `docs/L1_READINESS.md`) — and the 18 packages written on the shipped tree stay byte-identical, 11,687 of 11,687
+  a candidate *index* into the new text, and the shape-list comparison that refused a changed candidate list is gone, so 1,984 rows over 603 names in 115 classes are placed from the text —
+  1,983 by state and 1 by the scripted-beside-`ignores` separation, with **no shipped pair left** (the last four
+  were an `#ifdefPS2` arm's native declaration whose phantom anchor landed in the next function's body;
+  `compiler_text()` blanks inactive arms, and a bodyless declaration is not a scripted pair;
+  `inventory/header_run_ties.csv`, `docs/L1_READINESS.md`) — and the 18 packages written on the shipped tree stay byte-identical, 11,687 of 11,687
   pairs exact, 0 refused. The same path on moved text: `--shift GUIPage` prepends a 17-byte comment, 24 pairs move
   by exactly that length, 0 by anything else, 0 refused (file 658,290 -> 658,307). `--add`'s own position check is unchanged (`len(spots) != 1` is still
   refused), so adding a *new* override of a name already spelled twice is not in this measurement.

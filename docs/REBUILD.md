@@ -306,8 +306,8 @@ unilateral choice: the next session should run the union measurement, and the de
 * **It does not touch the dump.** Stages read the dump, never modify it; `docs/LEGAL.md` and `AGENTS.md` apply.
 * **It is not a packaging tool.** `--dry-run` still runs stages 1-4, because they are cheap and they are the ones
   a change is likely to break, and it reports stages 5-6 as a dry run rather than walking the corpus. No external
-  compiler is consulted: a stock UE2 `ucc` cannot read a 130/4 package (`docs/COMPILER.md`), and `$UCC` is only
-  printed in the header.
+  compiler is consulted: a stock UE2 `ucc` cannot read a 130/4 package (`docs/COMPILER.md`), and the header no
+  longer prints a `$UCC` it does not use.
 
 ## Reproducing each claim
 

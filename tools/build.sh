@@ -197,7 +197,7 @@ say "rebuild $stamp  target $target"
 say "repository $(git rev-parse --short HEAD 2>/dev/null || echo 'not a git checkout')"
 say "python $(python3 -V 2>&1 | cut -d' ' -f2)"
 say "dump ${SG1_DUMP:-<unset>}"
-say "compiler ${UCC:-<unset>}"
+say "compiler this project's front end (tools/uscript-emit.py)"
 say ""
 
 system="${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System"
@@ -208,8 +208,9 @@ stage writer-relay python3 tools/pkg-write.py "$system" --relay
 
 # 2. Rebuild identity (PLAN 6.1/6.3). The writer assembles each package from its own model and must reproduce the
 #    original byte for byte. That is also why determinism needs no separate test for a *copy*: there is nothing
-#    that could differ between runs. The generated-payload determinism test is stage 6's own report, and 6.3
-#    stays open on the part a compiler owns (timestamps, name ordering).
+#    that could differ between runs. The generated-payload determinism test is stage 6's own report; 6.3's
+#    timestamps half is retired (the format carries no clock) and its ordering half is measured by
+#    `tools/package-order.py` -- what stays with a real compiler is which order it would have chosen.
 if [ -d "$system" ]; then
     stage rebuild-identity sh -c 'python3 tools/pkg-write.py "'"$system"'" --rebuild > "'"$out"'/rebuild.txt" 2>&1 &&
         grep -q "18 of 18 packages rebuild byte for byte" "'"$out"'/rebuild.txt"'

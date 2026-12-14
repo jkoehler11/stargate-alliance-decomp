@@ -2971,17 +2971,29 @@ report cites file-level evidence for each claim.
       unmoved, 0 anything else, of `PlayerController`'s 360 class-level functions). `--check` drives three
       synthetic bodies, one per shape, and the old anchor fails all three (`docs/L1_READINESS.md`,
       `docs/UNKNOWNS.md` U46). **A name the text spells twice is separated by its state (2026-12-14):**
-      `tools/header-run.py`'s `derive()` names the pair from the class text alone -- one position (`only` 9,699),
-      the export's own state body (`state` 1,983, braced or brace-less), a scripted export beside an `ignores` stub
-      (`scripted` 1), and only then the shipped pair (`hint` 4) -- so **11,683 of 11,687 anchored rows need no
-      shipped value**, and the four that do are a delegate and a function of the same name at class level
-      (`Engine.Weapon.GetErrorVec`, `Engine.Weapon.GetFireStart`, `HitEffectManager.SetupFade`,
-      `HitEffectManager.Update`). `inventory/header_run_ties.csv` lists all 1,988 tied rows (607 names in 116
-      classes, 115 of them spelling one name in two states) with the state and shape at each position, and
+      `tools/header-run.py`'s `derive()` names the pair from the class text alone -- one position (`only` 9,703),
+      the export's own state body (`state` 1,983, braced or brace-less), and a scripted export beside an `ignores`
+      stub (`scripted` 1) -- so **11,687 of 11,687 anchored rows need no shipped value** and no `hint` row is left.
+      The last four (`Engine.Weapon.GetErrorVec`, `Engine.Weapon.GetFireStart`, `HitEffectManager.SetupFade`,
+      `HitEffectManager.Update`) carried a second declaration inside an `#ifdefPS2` arm the build did not compile;
+      `compiler_text()` blanks comments and inactive arms in place before matching, and a bodyless declaration is
+      not a scripted pair. `inventory/header_run_ties.csv` lists all 1,984 tied rows (603 names in 115 classes)
+      with the state and shape at each position, and
       `tools/uscript-package.py --refresh-pairs` now calls `derive()` with the export's own state instead of
       carrying a candidate index into the new text, so the candidate-list comparison that refused an edit adding a
       second declaration of a name is gone (`docs/L1_READINESS.md`, `docs/COMPILE.md`); `--add`'s one-position check
-      still refuses a *new* declaration whose name the text spells twice. What is left of 6.1 is a body the
+      still refuses a *new* declaration whose name the text spells twice. **The `Super` a state declaration writes
+      is scored too (2026-12-14):** `tools/class-chain.py`'s walk now takes a state function through its own state
+      chain (a state's `Super` names the state it extends, same-package or imported through a class import,
+      disambiguated by the owning class because state names repeat) and then its class's chain including the class
+      itself, and reproduces **1,964 of 1,999 (98.2%)** state-nested values (the old name-keyed walk matched 1,180);
+      the 35 residue are class-level targets all listed by `--report`, and the writer still does not add state
+      declarations (`docs/COMPILE.md`). **The compile prose and build header are corrected in place
+      (2026-12-14):** `docs/COMPILE.md` no longer says a class carries U46 change points (the residue artifact is
+      empty) or that a drop has one `differ` pair row (the refreshed artifacts read 0), `tools/build.sh` and
+      `docs/REBUILD.md` no longer print or cite a `$UCC` nothing consults (and the stage-2 comment states 6.3's
+      timestamp half is retired and ordering is measured), and `make package-emit`'s echo prints `$(WORK)` rather
+      than the shell's `$WORK`. What is left of 6.1 is a body the
       **emitter** compiles for a new construct and the boot of a disc built from a regenerated `System/` (the runtime
       stream's instrument).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
