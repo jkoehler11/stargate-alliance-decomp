@@ -3030,7 +3030,27 @@ report cites file-level evidence for each claim.
       assert and `UdpGamespyQuery.PreBeginPlay` does not" was wrong, all 18 do (`docs/L1_READINESS.md`).
       What is left of 6.1 is a body the
       **emitter** compiles for a new construct and the boot of a disc built from a regenerated `System/` (the runtime
-      stream's instrument).
+      stream's instrument). **The constructs the corpus never spells are asked, and the front end refuses each one
+      it is asked, by name (2026-12-14):** `tools/uscript-constructs.py` (`make uscript-constructs`,
+      `inventory/uscript_constructs.csv`) counts `tools/uscript-lex.py`'s keyword and operator tables over the
+      2,319-class tree plus the one statement shape with no token of its own (a bare nested block) -- 18 constructs
+      the corpus never spells, against twelve spelled controls (`+=` 835, `switch` 337, `goto` 196, ...) -- and asks
+      `tools/uscript-emit.py` each one on a synthetic `Probe` class: **13 refused** (12 operators, `not`), every one
+      naming its own spelling; **1 emits** (the bare nested block, shape `block`); and the four declaration modifiers
+      are the declaration scan's (`public`/`repnotify` read as modifiers, `expands`/`returns` read as the return
+      type, `expands.int`); no probe crashed. The probe paid for itself in a diagnostic: the seven compound
+      spellings with no operator row (`%=` `&=` `|=` `^=` `<<=` `>>=` `**=`) were declined by `_compound` and
+      refused by `emit_call` as *a call the statement walk cannot bound (a receiver, or a statement after the call)*
+      -- the walk now names the declined operator where it declines it, `--check` holds all seven plus a
+      `Health += 3;` control, and the corpus emit is unchanged (11,687 of 11,687 identical, artifact sha256 equal).
+      **The 785 carried payloads are named too (2026-12-14):** `tools/package-carried.py` (`make package-carried`,
+      `inventory/package_carried.csv`) joins `package_emit.csv`'s `carried` column against `matching_baseline.csv`
+      and it is exact on 18 of 18 packages: **673 scriptless natives + 112 operator declarations**, all natives, no
+      third kind; the pages' "scriptless, operator, native stubs" prose, the stale "`build.sh` has no `--add` yet"
+      sentence (`docs/COMPILE.md`), the "bytecode equality needs the 3.7 comparator" line (`docs/PATH.md`), the
+      "--body would have to carry it" line (`docs/L1_READINESS.md`) and U46's heading (`docs/UNKNOWNS.md`, now
+      answered: the text is the source on 11,687 of 11,687 rows) are corrected in place (`docs/UNKNOWNS.md` U52,
+      `docs/COMPILE.md`).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the

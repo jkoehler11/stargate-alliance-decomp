@@ -69,7 +69,11 @@ time is not.
    problem is none — the critical path starts at item 2.
 2. **Ask the front end for a construct it has never seen.** Every body it emits is a body the shipped corpus
    already contains, so the next class of failure is a *new* shape, and `inventory/uscript_emit.csv` is where it
-   would appear as a refusal rather than as a mismatch.
+   would appear as a refusal rather than as a mismatch. **Asked (2026-12-14):** `tools/uscript-constructs.py`
+   counts the lexer's own tables over the 2,319-class tree and finds **18 constructs the corpus never spells**
+   (`inventory/uscript_constructs.csv`); 13 of them are refused and every refusal names its spelling, the bare nested
+   block emits, and two modifier keywords (`expands`, `returns`) are read as the return type. What is still missing
+   for a new construct is an oracle for its bytes, not a refusal.
 3. **Boot a package this project wrote, at package scale** (`docs/COMPILE.md`) — the disc's `System/` regenerated,
    then one edited class swapped in. Per-body boots are all on `docs/L1_READINESS.md`; the package is the
    untested unit, and it is the runtime stream's instrument.
@@ -82,7 +86,10 @@ time is not.
 * That the shipped source compiles as a *class*: `L1` in `docs/STATUS.md` is `--`, because no compiler has run a
   class end to end — the **bodies** compile (`inventory/uscript_emit.csv`), the defaults a class carries are
   accounted for on 2,319 of 2,319, and their binary streams compile on 1,981 of 1,981 located blocks.
-* That a hybrid build would *behave* identically: bytecode equality is unmeasured and needs the 3.7 comparator.
+* That a hybrid build would *behave* identically: bytecode equality on the shipped tree is measured by construction
+  (18 of 18 packages byte-identical, `inventory/package_emit.csv`) and the comparator exists
+  (`tools/uscript-dis.py --compare`, 3.8); whether a package this project wrote *runs* is the boot experiment on
+  `docs/L1_READINESS.md`, and a rebuild whose bodies differ has no oracle to grade them against.
 * Any date. The only defensible statement is the shape: Goal A is bounded by a construct the front end has not been
   asked to compile and a boot of a disc this pipeline writes -- not by an acquisition, since the compiler in the loop
   is this project's own (`tools/uscript-emit.py`, `docs/COMPILE.md`) -- and Goal B is bounded by a change of method.
