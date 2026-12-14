@@ -190,7 +190,10 @@ splices exactly one body — so every boot on `docs/L1_READINESS.md` carried one
 was otherwise copied. `tools/uscript-package.py` is the join: for every `Function` export it takes the emitter's
 own bytes, recomputes the header dword at `name_end + 12` (the script's in-memory size) and re-lays the whole file
 with every payload's length — the names, imports and exports tables move, and the only payloads carried unchanged
-are the `Function`s the emitter does not model (scriptless, operator, native stubs).
+are the `Function`s the emitter does not model: **785 native declarations**, 673 scriptless (no epilogue for
+`uscript-dis.locate` to place a script in) and 112 operator declarations (their front is not the six-value header
+the model reads) — the join of `package_emit.csv`'s `carried` column against `matching_baseline.csv`'s
+`scriptless + operator` is exact on all 18 packages (`make package-carried`, `inventory/package_carried.csv`).
 
     make package-emit OUT=$WORK/package-emit            # the artifact below, from an emit of the shipped tree
 
@@ -323,8 +326,9 @@ they are generated identically.
 **What this does not prove.** The edit is a body, not a declaration: a text that adds or removes a function changes
 the export table, and the sections below measure both halves on a package directly — the **removal** (a record from
 the middle, and a record other declarations override) and the **add** (a record built from the front's five values,
-`inventory/export_front.csv`); `build.sh` itself has no `--add` yet, because a declaration the corpus does not carry
-also has no emitted body. And the bytes are only read back by this project's reader — whether the guest accepts this
+`inventory/export_front.csv`); `build.sh` now carries both directions (`--drop` and `--add`, the latter taking
+`--body HEX` for a declaration the corpus does not carry, because the emitter walks exports and so has no body for
+a declaration that has none yet). And the bytes are only read back by this project's reader — whether the guest accepts this
 tree is the runtime stream's disc experiment, and `boot` stays SKIP for that reason.
 
 ## A removed declaration is a table edit, and the exports follow the text (measured 2026-11-30)
@@ -1068,6 +1072,64 @@ And a chain whose *next* level
 this file cannot name answers the next ancestor it can, which the corpus endorses (all 3,633 agree) but a package
 written against a tree with a different import table could disagree with.
 
+## The constructs the corpus never spells: the front end refuses each one it is asked, by name (measured 2026-12-14)
+
+Every body `tools/uscript-emit.py` compiles is a body the shipped corpus already contains, so `docs/PATH.md`'s
+second critical-path item is a *construct the corpus never spells*. `tools/uscript-constructs.py`
+(`make uscript-constructs`, `inventory/uscript_constructs.csv`) counts the lexer's own tables over the 2,319-class
+tree — the keyword and operator tokens `tools/uscript-lex.py` carries, plus the one statement *shape* that has no
+token of its own (a bare nested block: a `{` whose previous token is `;`, `{` or `}`) — and carries twelve spelled
+constructs as controls, because a counter that answered zero everywhere would agree with a counter that finds
+nothing (`+=` 835, `$=` 53, `switch` 337, `do`/`until` 9 each, `goto` 196, `assert` 100, ...). It then asks the
+emitter, on one synthetic `Probe` class with a function per absent body construct, and records the answer: bytes, a
+refusal and its reason, or a crash.
+
+<!-- generated:uscript-constructs -->
+**18 constructs the corpus never spells** — 13 refuse (13 of them naming their own spelling in the reason), 1 emit bytes, and 4 are declaration modifiers the declaration scan reads; 12 spelled controls count through the same pass.
+
+| construct | kind | witness | corpus | sample | the emitter's answer |
+|---|---|---|---:|---|---|
+| `%=` | operator | `%=` | 0 | `Health %= 3;` | refused: a compound assignment whose operator this build installs no function for ('%=') |
+| `&=` | operator | `&=` | 0 | `Health &= 3;` | refused: a compound assignment whose operator this build installs no function for ('&=') |
+| `|=` | operator | `|=` | 0 | `Health \|= 3;` | refused: a compound assignment whose operator this build installs no function for ('\|=') |
+| `^=` | operator | `^=` | 0 | `Health ^= 3;` | refused: a compound assignment whose operator this build installs no function for ('^=') |
+| `<<=` | operator | `<<=` | 0 | `Health <<= 1;` | refused: a compound assignment whose operator this build installs no function for ('<<=') |
+| `>>=` | operator | `>>=` | 0 | `Health >>= 1;` | refused: a compound assignment whose operator this build installs no function for ('>>=') |
+| `**=` | operator | `**=` | 0 | `Health **= 2;` | refused: a compound assignment whose operator this build installs no function for ('**=') |
+| `~~` | operator | `~~` | 0 | `return ~~Health;` | refused: a compound expression, which needs the statement walk ('~~ Health') |
+| `?` | operator | `?` | 0 | `return B ? 1 : 2;` | refused: a compound expression, which needs the statement walk ('B ? 1 : 2') |
+| `#` | operator | `#` | 0 | `return Health # 3;` | refused: a compound expression, which needs the statement walk ('Health # 3') |
+| `->` | operator | `->` | 0 | `return Health -> 1;` | refused: a compound expression, which needs the statement walk ('Health -> 1') |
+| `...` | operator | `...` | 0 | `return Health ...;` | refused: a compound expression, which needs the statement walk ('Health ...') |
+| `not` | keyword | `not` | 0 | `return not B;` | refused: a compound expression, which needs the statement walk ('not B') |
+| `nested-block` | shape | `{ after ; { }` | 0 | `{ Health = 1; }` | emits 0f016e0426040b47 (assign) |
+| `public` | modifier | `public` | 0 | `function public int ModFn() { return 1; }` | declared (functions_of: rettype 'int') |
+| `expands` | modifier | `expands` | 0 | `function expands int ModFn() { return 1; }` | misread (functions_of: rettype 'expands.int') |
+| `repnotify` | modifier | `repnotify` | 0 | `function repnotify int ModFn() { return 1; }` | declared (functions_of: rettype 'int') |
+| `returns` | modifier | `returns` | 0 | `function returns int ModFn() { return 1; }` | misread (functions_of: rettype 'returns.int') |
+<!-- /generated -->
+
+**What it settles.** Of the 18 absent constructs, **13 are refused** — twelve operators and the `not` keyword — and
+every one of those refusals **names its own spelling**; **one emits** (the bare nested block: `{ Health = 1; }` is
+`0f 01 6e 04 26 04 0b 47`, the inner statement's own bytes under shape `block`, a rule the corpus never witnesses);
+and the four declaration modifiers are the declaration scan's: `public` and `repnotify` are skipped as modifiers (the
+function is declared with its `int` return), while `expands` and `returns` are read as **the return type**
+(`expands.int`) — a modifier keyword this build's scan does not know falls into the type slot, which is what a text
+using one would be compiled against. No probe crashed.
+
+**The diagnostic the probe fixed.** The seven compound-assignment spellings this build installs no function for —
+`%=`, `&=`, `|=`, `^=`, `<<=`, `>>=` and `**=`, which the lexer knows and the operator table does not list — were
+declined by `_compound` and fell through the statement walk to `emit_call`, which refused them as *a call the
+statement walk cannot bound (a receiver, or a statement after the call)*, a message pointing at a receiver. The walk
+now names the declined operator (`a compound assignment whose operator this build installs no function for
+(`%=`)`); `--check` holds all seven and a `Health += 3;` control (an injected spelling must still emit), and the
+corpus emit is unchanged: 11,687 of 11,687 identical, `inventory/uscript_emit.csv` sha256 equal.
+
+**What it does not settle** is whether an emitted byte for a new construct is what the compiler would write — that
+needs an oracle (a `ucc` or a boot), and a rule's output on a construct with no shipped body is reachability, not
+verification. Nor is the table the whole grammar: it is the lexer's own tokens plus one shape, so a construct spelled
+with tokens the corpus uses (a `switch` arm form, say) is not in this census.
+
 ## What still has to be true before 3.6 can start
 
 1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route or the
@@ -1097,6 +1159,9 @@ written against a tree with a different import table could disagree with.
 
 ## Not measured
 
+* Whether the bytes the emitter writes for a construct the corpus never spells are what the compiler would write:
+  `tools/uscript-constructs.py` records what the front end **answers** (13 named refusals, one emit, two modifier
+  keywords read as the return type), and with no shipped body there is no byte to compare a new construct against.
 * Whether the shipped source compiles clean — `L1` stays `--` in `docs/STATUS.md`, not `0%`.
 * ~~Whether the classes that are ready would produce byte-identical bytecode.~~ **The text-only half is
   measured**: an edit that adds a comment and no statement leaves **11,669 of 11,687** bodies byte-identical, and

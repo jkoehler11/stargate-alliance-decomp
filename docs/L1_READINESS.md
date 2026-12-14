@@ -957,7 +957,7 @@ dword at `name_end + 12`, and re-lays the file with every payload's new length, 
 | packages regenerated | **18 of 18**, each byte-identical to the shipped file |
 | `Function` payloads in them | **12,472** |
 | written from the emitter's output | **11,687** |
-| carried (scriptless, operator and native-stub payloads the emitter does not model) | 785 |
+| carried (673 scriptless natives + 112 operator declarations; `inventory/package_carried.csv`) | 785 |
 | payloads whose length changed | **0** — the no-op case; every size dword was still rewritten from its body |
 
 That is the same 11,687 the corpus walk models, so the join loses nothing: a payload the emitter handles is a
@@ -1321,7 +1321,10 @@ class also declares at class level (`ExtendedConsole.ConsoleVisible.KeyEvent`, `
   `NotifyTakeHit`'s `DamageType` parameter record one byte short.
 
 **What it does not prove.** Everything here is static: no package this path writes has been booted. A *new* state
-declaration whose body the corpus does not carry is unmeasured (`--body` would have to carry it). The state
+declaration's body is an **input**, not the emitter's: `--body` carries it (`inventory/package_newdecl.csv`), because
+the emitter walks the package's exports and a declaration with no record yet has no export to walk; the constructs
+the front end is asked for instead are on `docs/COMPILE.md` (`tools/uscript-constructs.py` — 18 constructs the
+corpus never spells, 13 refused by name, one emits). The state
 `Super` walk the writer reads now reproduces **1,999 of 1,999** state-nested values: its last 35 were two text
 rules -- a same-class declaration later in the class text is not visible, and a state `ignores` stub is skipped
 (`docs/COMPILE.md`, *the state-nested declarations*), and `--add` passes the new declaration's text position so it

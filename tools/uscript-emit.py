@@ -5786,6 +5786,28 @@ def _compound(stmt, env):
     return None
 
 
+# The compound-assignment spellings this build installs **no** function for: the six of `COMPOUND` the corpus never
+# spells (0 tokens over 2,319 classes) plus `**=`, which the lexer knows and the table does not list. A statement
+# carrying one is not a call, but `_compound` declines it and the walk fell through to `emit_call`, whose refusal
+# named "a call the statement walk cannot bound (a receiver, or a statement after the call)" -- a diagnostic that
+# sends the reader to the wrong line. The instrument pointed at a new construct (`tools/uscript-constructs.py`)
+# reads the refusal text, so the declined operator is named where it is declined.
+DECLINED_COMPOUND = ("%=", "&=", "|=", "^=", "<<=", ">>=", "**=")
+
+
+def _declined_compound(stmt):
+    """The compound-assignment operator at depth 0 of a statement `_compound` declined, or None."""
+    depth = 0
+    for kind, val in stmt:
+        if kind == "op" and val in "([{":
+            depth += 1
+        elif kind == "op" and val in ")]}":
+            depth -= 1
+        elif kind == "op" and depth == 0 and val in DECLINED_COMPOUND:
+            return val
+    return None
+
+
 def _value_size(rtype, env):
     """The size byte a `Context` writes for a call's **value**: 0 for a void call, 4 for an object.
 
@@ -6258,6 +6280,9 @@ def emit_stmt(stmt, rettype, env):
     comp = _compound(stmt, env)
     if comp is not None:
         return comp[0], "expr", comp[1]
+    unk = _declined_compound(stmt)
+    if unk is not None:
+        raise Refused("a compound assignment whose operator this build installs no function for (`%s`)" % unk)
     sup = _super_call(stmt, env)
     if sup is not None:
         return sup, "super-call", "super-call"
@@ -8845,6 +8870,30 @@ def check(args):
         except Refused:
             continue
         print("FAIL uscript-emit: %s did not refuse" % label)
+        return 1
+    # A compound assignment this build installs no function for is **not a call**. `Health %= 3;` carries no row
+    # in the operator table, and the walk fell through to `emit_call`, whose refusal named "a call the statement
+    # walk cannot bound (a receiver, or a statement after the call)" -- a message that points at the wrong thing.
+    # The construct instrument (`tools/uscript-constructs.py`) reads the refusal text, so each absent spelling must
+    # refuse naming its own operator, and the control (`+=`, installed) must still emit: a guard that swallowed
+    # every compound statement would fail the control.
+    for op in DECLINED_COMPOUND:
+        try:
+            emit_stmt([("ident", "Health"), ("op", op), ("number", "3")], "", env)
+        except Refused as exc:
+            if op not in str(exc):
+                print("FAIL uscript-emit: a declined `%s` refused without naming it: %s" % (op, exc))
+                return 1
+            continue
+        print("FAIL uscript-emit: a `%s` statement did not refuse" % op)
+        return 1
+    try:
+        kept, _m, _s = emit_stmt([("ident", "Health"), ("op", "+="), ("number", "3")], "", env)
+    except Refused as exc:
+        print("FAIL uscript-emit: the control `Health += 3` refused: %s" % exc)
+        return 1
+    if not kept:
+        print("FAIL uscript-emit: the control `Health += 3` emitted nothing")
         return 1
     # P7: a `continue` names the loop's **test node** -- the trailing `Jump` in a `while`, the trailing
     # `JumpIfNot` in a `do`/`until` -- not the loop's first byte. Settled by two shipped bodies

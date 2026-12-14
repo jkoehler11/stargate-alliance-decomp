@@ -7473,7 +7473,7 @@ reads the chapter-list file -- the two rows `inventory/loadconfig_runtime.csv` m
 **What is left.** Nothing on the file question: the static censuses and one live mission load agree. A
 future build still needs both censuses before its loader is assumed to behave the same way.
 
-## U46. The shipped `ScriptText` is not the source the compiler read, and the header run measures by how much
+## U46. The shipped `ScriptText` is not the source the compiler read — answered: it is, on 11,687 of 11,687 rows
 
 **Revised 2026-11-29: the text is the source the compiler read, over all but 19 rows.** Two reader defects, not a
 revision of the sources, produced almost the whole of the residue below. The class text starts where the
@@ -7965,3 +7965,35 @@ it is a number: **117 of the 128 `TargetTag`s name a placed actor of the same ma
 `CoverInfo`, 6 `StaticMeshActor`, 4 `LookTarget`, 1 `RoadPathNode`). `MOVE_ORDER_Charge`, the one preset with no
 class block, is authored only on the placement (5 of its 220 archetypes set properties). Values are content and
 are not written.
+
+
+## U52. A construct the corpus never spells has no byte oracle — measured: 18 constructs, 13 refused by name, one emits
+
+**Question.** `docs/COMPILE.md`'s compile stage compiles every body the shipped corpus walks (11,687 of 11,687
+byte-identical), so a *new* shape — a construct no shipped body spells — is the one case with no shipped bytes to
+score against. `docs/PATH.md`'s critical-path item 2 asked what the front end does with one.
+
+**Measured (2026-12-14).** `tools/uscript-constructs.py` (`make uscript-constructs`,
+`inventory/uscript_constructs.csv`) counts the lexer's own tables (`tools/uscript-lex.py`'s keywords and operators,
+plus the one statement *shape* with no token of its own — a bare nested block, `{` after `;`, `{` or `}`) over the
+2,319-class tree, with twelve spelled constructs as controls (they count: `+=` 835, `$=` 53, `switch` 337, `goto`
+196, `assert` 100, `do`/`until` 9 each), and then asks `tools/uscript-emit.py` about every zero-witness construct
+through one synthetic `Probe` class:
+
+| the corpus never spells | count | what the front end answers |
+|---|---:|---|
+| `%=` `&=` `|=` `^=` `<<=` `>>=` `**=` (compound assignment, no operator row) | 7 | refused, naming its own operator |
+| `~~` `?` `#` `->` `...` (expression operators with no row) | 5 | refused, naming the expression (`~~ Health`, `B ? 1 : 2`) |
+| `not` (keyword) | 1 | refused, naming the expression (`not B`) |
+| bare nested block `{ ... }` | 1 | **emits** (`{ Health = 1; }` is `0f 01 6e 04 26 04 0b 47`, shape `block`) |
+| `public`, `repnotify` | 2 | read as a modifier; the function is declared with its `int` return |
+| `expands`, `returns` | 2 | read as the **return type** (`expands.int`) — the modifier falls into the type slot |
+
+No probe crashed. The seven compound spellings used to refuse as *a call the statement walk cannot bound*, a
+message that named a receiver; the walk now raises at `_compound`'s decline naming the operator, and `--check` holds
+all seven plus a `Health += 3;` control.
+
+**What would settle an emitted byte.** Nothing on this disc: a construct with no shipped body has no oracle, and a
+rule's output on it is reachability, not verification. The two routes are a compiler (the `ucc` of `docs/COMPILE.md`
+3.6) or a boot that exercises the path — the nested block's shape `block` is the one emitted answer a boot could
+test, in the runtime stream's instrument.

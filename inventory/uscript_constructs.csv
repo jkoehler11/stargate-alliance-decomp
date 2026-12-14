@@ -1,0 +1,31 @@
+construct,kind,witness,corpus_count,sample,outcome,detail
+%=,operator,%=,0,Health %= 3;,refused,a compound assignment whose operator this build installs no function for (`%=`)
+&=,operator,&=,0,Health &= 3;,refused,a compound assignment whose operator this build installs no function for (`&=`)
+|=,operator,|=,0,Health |= 3;,refused,a compound assignment whose operator this build installs no function for (`|=`)
+^=,operator,^=,0,Health ^= 3;,refused,a compound assignment whose operator this build installs no function for (`^=`)
+<<=,operator,<<=,0,Health <<= 1;,refused,a compound assignment whose operator this build installs no function for (`<<=`)
+>>=,operator,>>=,0,Health >>= 1;,refused,a compound assignment whose operator this build installs no function for (`>>=`)
+**=,operator,**=,0,Health **= 2;,refused,a compound assignment whose operator this build installs no function for (`**=`)
+~~,operator,~~,0,return ~~Health;,refused,"a compound expression, which needs the statement walk (`~~ Health`)"
+?,operator,?,0,return B ? 1 : 2;,refused,"a compound expression, which needs the statement walk (`B ? 1 : 2`)"
+#,operator,#,0,return Health # 3;,refused,"a compound expression, which needs the statement walk (`Health # 3`)"
+->,operator,->,0,return Health -> 1;,refused,"a compound expression, which needs the statement walk (`Health -> 1`)"
+...,operator,...,0,return Health ...;,refused,"a compound expression, which needs the statement walk (`Health ...`)"
+not,keyword,not,0,return not B;,refused,"a compound expression, which needs the statement walk (`not B`)"
+nested-block,shape,{ after ; { },0,{ Health = 1; },emits,0f016e0426040b47 (assign)
+public,modifier,public,0,function public int ModFn() { return 1; },declared,functions_of: rettype 'int'
+expands,modifier,expands,0,function expands int ModFn() { return 1; },misread,functions_of: rettype 'expands.int'
+repnotify,modifier,repnotify,0,function repnotify int ModFn() { return 1; },declared,functions_of: rettype 'int'
+returns,modifier,returns,0,function returns int ModFn() { return 1; },misread,functions_of: rettype 'returns.int'
++=,control,+=,835,,control,
+$=,control,$=,53,,control,
+<<,control,<<,10,,control,
+>>>,control,>>>,4,,control,
+~=,control,~=,205,,control,
+**,control,**,2,,control,
+switch,control,switch,337,,control,
+do,control,do,9,,control,
+until,control,until,9,,control,
+foreach,control,foreach,358,,control,
+goto,control,goto,196,,control,
+assert,control,assert,100,,control,
