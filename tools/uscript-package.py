@@ -184,13 +184,38 @@ EPILOGUE = b"\x04\x0b\x47"
 NAME_FLAGS = 0x70010
 
 
-def front_at(payload, name_index, limit=8):
+FRONT_LEN = {"Class": 5, "Function": 6, "State": 6, "Struct": 6}
+
+
+def front_len(pkg, record):
+    """How many compact values the export's front carries, by the record's own kind -- None when it has none."""
+    kind_of = getattr(pkg, "class_name_of", None)
+    kind = kind_of(record) if kind_of else None
+    return FRONT_LEN.get(kind)
+
+
+def front_at(payload, name_index, nfront=None, limit=8):
     """`(values, end)`: the compact values through the export's own name, and where they stop.
 
-    A `Function` front is six values and a `Class` front five -- `[Super][0][ScriptText][Children][Name]` -- and
-    the first value equal to the export's own name index ends it, which is the rule `sd.locate` pins
-    (`inventory/export_front.csv`, `tools/uscript-front.py`).
+    A `Function` front is six values and a `Class` front five -- `[Super][0][ScriptText][Children][Name]` -- so
+    the length is the record's kind (`FRONT_LEN`), not the first value that happens to equal the name index: a
+    middle removal rewrites the values, and a `Super` that lands on the export's own name index then stopped the
+    read one value in (`GUIListBox` super 376 against name index 376 after a cascade renumber), leaving the rest
+    of its front stale. Measured over the shipped 15,522 named fronts: 8 carry an earlier value equal to the name
+    index, the shape a stop-on-first-match read misreads. `nfront` is the kind's length; the loop is the fallback
+    for a caller without a kind.
     """
+    if nfront:
+        vals, off = [], 0
+        try:
+            for _ in range(nfront):
+                v, off = sd.read_index(payload, off)
+                vals.append(v)
+        except IndexError:
+            raise ValueError("the payload is shorter than a %d-value front" % nfront)
+        if vals[-1] != name_index:
+            raise ValueError("the payload's %d-value front does not end on the export's name" % nfront)
+        return vals, off
     vals, off = [], 0
     try:
         for _ in range(limit):
@@ -203,14 +228,14 @@ def front_at(payload, name_index, limit=8):
     raise ValueError("the payload's front does not end on the export's name")
 
 
-def set_front(payload, name_index, changes):
+def set_front(payload, name_index, changes, nfront=None):
     """The payload with front values replaced: the values before the name are re-encoded, the rest is carried.
 
     A compact value's width is not fixed, so replacing one re-encodes every value in front of the name; the run,
     the script and the trailer follow the name and are untouched, which is what keeps this a front edit rather
     than a payload rewrite.
     """
-    vals, end = front_at(payload, name_index)
+    vals, end = front_at(payload, name_index, nfront)
     for i, v in changes.items():
         vals[i] = v
     return b"".join(pw.write_index(v) for v in vals) + payload[end:]
@@ -242,7 +267,7 @@ def prop_front(payload, values=PROP_FRONT):
     return vals, off
 
 
-def property_payload(next_export, flags, ref=0, dim=1):
+def property_payload(next_export, flags, ref=0, dim=1, meta=0):
     """The payload a parameter, return-value or local record carries.
 
     `ArrayDim` is the `[n]` the declaration spells on that name (1 when it spells none; `--add` carries a fixed
@@ -251,9 +276,16 @@ def property_payload(next_export, flags, ref=0, dim=1):
     an `ObjectProperty` holds, the struct a `StructProperty` names, the enum a `ByteProperty` carries, the `Inner`
     property of an `ArrayProperty`. A reference of 0 writes no bytes -- the primitive kinds carry an empty front
     plus the single `0x00` separator and nothing else.
+
+    A `ClassProperty` carries **two** references and `meta` is the first: the metaclass, which is the `Class`
+    import on all 423 function-owned ClassProperty records in the corpus, and then the class the declaration
+    names. Writing one reference made a parameter record one byte short and the round trip of
+    `BotEnemy.Ranged.NotifyTakeHit` differ at `DamageType` alone.
     """
     out = b"".join(pw.write_index(v) for v in (0, 0, next_export))
     out += struct.pack("<i", dim) + struct.pack("<I", flags & 0xFFFFFFFF) + b"\x00"
+    if meta:
+        out += pw.write_index(meta)
     if ref:
         out += pw.write_index(ref)
     return out
@@ -619,7 +651,7 @@ def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
                 # stale by a middle removal. `prop_front` reads the three values the census measured.
                 vals, _end = prop_front(pay)
             else:
-                vals, _end = front_at(pay, e["name"])
+                vals, _end = front_at(pay, e["name"], front_len(pkg, e))
         except (ValueError, IndexError):
             # A `TextBuffer` front is nine zero bytes and no name at all: nothing in it names an export.
             st["fronts_unread"] += 1
@@ -640,7 +672,7 @@ def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
                 rekeyed[e["index"]] = (b"".join(pw.write_index(changes.get(i, v)) for i, v in enumerate(vals))
                                        + pay[_end:])
             else:
-                rekeyed[e["index"]] = set_front(pay, e["name"], changes)
+                rekeyed[e["index"]] = set_front(pay, e["name"], changes, front_len(pkg, e))
             st["fronts_moved"] += 1
             st.setdefault("fronts_touched", set()).add(e["index"])
             moved += len(changes)
@@ -708,7 +740,7 @@ def relocate_records(pkg, blobs, positions, st):
         pay = blobs[e["index"]]
         prop = locate_property(pkg, e)
         try:
-            vals, end = prop_front(pay) if prop else front_at(pay, e["name"])
+            vals, end = prop_front(pay) if prop else front_at(pay, e["name"], front_len(pkg, e))
         except (ValueError, IndexError):
             st["fronts_unread"] += 1
             continue
@@ -723,7 +755,7 @@ def relocate_records(pkg, blobs, positions, st):
                 blobs[e["index"]] = (b"".join(pw.write_index(changes.get(i, v)) for i, v in enumerate(vals))
                                      + pay[end:])
             else:
-                blobs[e["index"]] = set_front(pay, e["name"], changes)
+                blobs[e["index"]] = set_front(pay, e["name"], changes, front_len(pkg, e))
             st["fronts_moved"] += 1
             moved += len(changes)
     st["relocated"] = k
@@ -917,11 +949,15 @@ def super_reference(pkg, kinds, names, class_export, fname, chain=None):
     v = super_function(pkg, kinds, names, class_export, fname)
     if v:
         return v
-    sup = class_export.get("super") or 0
-    if chain is not None and sup < 0:
+    if chain is not None:
+        # The same walk the census scores (`class-chain.py`): a `Class` owner walks its ancestry across packages
+        # (3,633 of 3,633), a `State` owner walks its state chain and then the class it sits in (1,964 of 1,999).
+        # Calling it for a state is what answers a declaration inside a state whose own `Super` is 0 but whose class
+        # declares the name at class level -- `super_function` stops at the first zero `Super`.
         value, _kind = cc.resolve_super(pkg, class_export, fname, chain)
         if value:
             return value
+    sup = class_export.get("super") or 0
     if sup < 0 and -sup <= len(pkg.imports):
         # The base class is in another package: the only place its members can be named is the import table, and
         # the entry the shipped record carries has the ancestor *class* as its `Outer` (`SGPageBase.InitComponent`
@@ -941,20 +977,26 @@ def super_reference(pkg, kinds, names, class_export, fname, chain=None):
     return 0
 
 
-def function_chain(pkg, kinds, names, class_export):
-    """`{export index: (next value, textpos)}` for the class's own functions, and the class's head value.
+def function_chain(pkg, kinds, names, owner):
+    """`{export index: (next value, textpos)}` for `owner`'s own functions, and `owner`'s head value.
 
     `textpos` is the run's third word -- the declaration's character position in the class text -- and `next` is
     the front's `[0][Super][Next][0][Children]` third value. The chain visits a class's members in **descending**
     text position (measured: 10,512 links to another function, none to a higher position), so a declaration
     inserted before an anchor sits between the functions whose positions bracket it.
+
+    A `State` export's own children are chained the same way, with the head in the same front slot a `Function`'s
+    `Children` sits in: a `Class` front is five values `[Super][0][ScriptText][Children][Name]` (slot 3), while a
+    `State` front is six `[0][Super][Next][0][Children][Name]` (slot 4) -- measured over all 553 states, whose
+    slot-4 walk covers every `Function` and `State` whose `Outer` is the state, 553 of 553.
     """
     out, head = {}, 0
-    idx = class_export["index"] + 1
-    pay = pkg.data[class_export["offset"]:class_export["offset"] + class_export["size"]]
+    idx = owner["index"] + 1
+    pay = pkg.data[owner["offset"]:owner["offset"] + owner["size"]]
     try:
-        vals, _end = front_at(pay, class_export["name"])
-        head = vals[3] if len(vals) >= 4 else 0
+        vals, _end = front_at(pay, owner["name"], front_len(pkg, owner))
+        slot = 3 if pkg.class_name_of(owner) == "Class" else 4
+        head = vals[slot] if len(vals) > slot else 0
     except ValueError:
         head = 0
     for e in pkg.exports:
@@ -962,7 +1004,7 @@ def function_chain(pkg, kinds, names, class_export):
             continue
         pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
         try:
-            vals, end = front_at(pay, e["name"])
+            vals, end = front_at(pay, e["name"], front_len(pkg, e))
         except ValueError:
             continue
         run = struct.unpack_from("<4I", pay, end) if len(pay) >= end + 16 else (0, 0, 0, 0)
@@ -978,7 +1020,8 @@ def _next_of(pkg, blobs, record):
     try:
         is_prop = getattr(pkg, "class_name_of", None) and pkg.class_name_of(record) in PROPERTY_KINDS
         vals, _end = prop_front(pay) if is_prop else front_at(pay,
-                                                                                                 record["name"])
+                                                                                                 record["name"],
+                                                                                                 front_len(pkg, record))
     except (ValueError, IndexError):
         return None
     return vals[2] if len(vals) > 2 else None
@@ -1079,7 +1122,62 @@ def child_text_export(pkg, cls_export):
     return None
 
 
-def drop_declaration(text, fname):
+def _decl_hits(text, fname, state=None):
+    """`sd._SRC_FUNC` matches for `fname`, narrowed to one `state` body when a state is named.
+
+    A class text can spell one function name twice -- at class level and again inside a `state` body (a state
+    override) -- and the export table holds one record for each (`inventory/header_run_ties.csv` lists 1,984 tied
+    rows). The state the edit names separates them the same way `header-run.py`'s pair rule does: `state` `""` is
+    class level, a name is that state's body, and `None` leaves the text's own count to decide.
+    """
+    hits = [m for m in sd._SRC_FUNC.finditer(text) if m.group(2).lower() == fname.lower()]
+    if state is not None:
+        spans = hr.state_spans(text)
+        want = state.lower()
+        hits = [m for m in hits if hr.state_of(spans, m.start()).lower() == want]
+    return hits
+
+
+def declaration_export(pkg, kinds, hit, fname, state=None):
+    """`[(record, state)]`: the `Function` exports `fname` names under class `hit`, at class level or in a state.
+
+    A `Function`'s owner is its `Outer`, and a state declaration's owner is the `State` export (`Engine.Weapon`
+    holds `Spectating.Timer` under the state export, not under the class). The class text carries both the class's
+    own declaration and each state's, so an edit names which one by the state -- `STATE.CLASS` order is
+    `PACKAGE/CLASS.STATE.FUNCTION`, and `state=None` means "any".
+    """
+    cls_idx = hit["index"] + 1
+    out = []
+    for e in pkg.exports:
+        if kinds.get(e["index"] + 1) != "Function" or pkg.name(e["name"]).lower() != fname.lower():
+            continue
+        if e["outer"] == cls_idx:
+            out.append((e, ""))
+        elif 0 < e["outer"] <= len(pkg.exports):
+            o = pkg.exports[e["outer"] - 1]
+            if kinds.get(o["index"] + 1) == "State" and o["outer"] == cls_idx:
+                out.append((e, pkg.name(o["name"])))
+    if state is not None:
+        out = [(e, s) for e, s in out if s.lower() == state.lower()]
+    return out
+
+
+def split_decl_spec(spec, default_pkg=None):
+    """`PACKAGE/CLASS[.STATE].FUNCTION` -> `(package, class, state, function)`; state is None when not spelled."""
+    if "." not in spec:
+        raise ValueError("a declaration spec is PACKAGE/CLASS[.STATE].FUNCTION")
+    where, fname = spec.rsplit(".", 1)
+    state = None
+    if "/" in where:
+        pkgname, cls = where.split("/", 1)
+    else:
+        pkgname, cls = default_pkg, where
+    if "." in cls:
+        cls, state = cls.rsplit(".", 1)
+    return pkgname, cls, state, fname
+
+
+def drop_declaration(text, fname, state=None):
     """The class text with `fname`'s declaration cut out, and how much was cut: `(new_text, (chars, lines))`.
 
     A dropped declaration is a *text* edit as well as a table one -- the compiler's buffer no longer names the
@@ -1088,9 +1186,9 @@ def drop_declaration(text, fname):
     count, which is the only parsing a cut needs. A name with no declaration, or with two, is refused rather than
     guessed: cutting the wrong one of two states' bodies would write a package no compiler would produce.
     """
-    hits = [m for m in sd._SRC_FUNC.finditer(text) if m.group(2).lower() == fname.lower()]
+    hits = _decl_hits(text, fname, state)
     if not hits:
-        raise ValueError("the text declares no %r" % fname)
+        raise ValueError("the text declares no %r%s" % (fname, " in state %r" % state if state is not None else ""))
     if len(hits) > 1:
         raise ValueError("the text declares %r %d times" % (fname, len(hits)))
     m = hits[0]
@@ -1109,7 +1207,7 @@ def drop_declaration(text, fname):
     return text[:m.start()] + text[cut:], (len(gone), gone.count("\n"))
 
 
-def declaration_text(text, fname):
+def declaration_text(text, fname, state=None):
     """The text `drop_declaration` cuts for `fname`, the declaration that follows it, and where the cut starts:
     `(decl, next_name, start)`.
 
@@ -1119,7 +1217,7 @@ def declaration_text(text, fname):
     and `start` is why the insert takes an offset as well as a name: the declaration that follows can sit past a
     comment banner, which a name anchor would put the cut text after.
     """
-    hits = [m for m in sd._SRC_FUNC.finditer(text) if m.group(2).lower() == fname.lower()]
+    hits = _decl_hits(text, fname, state)
     if len(hits) != 1:
         raise ValueError("the text declares %r %d times" % (fname, len(hits)))
     m = hits[0]
@@ -1313,18 +1411,30 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     if drops and texts is None:
         texts = {}
     for spec in drops:
-        cls_name, fname = spec
+        cls_name, state, fname = spec
         hit = next((e for e in pkg.exports if kinds.get(e["index"] + 1) == "Class"
                     and pkg.name(e["name"]).lower() == cls_name.lower()), None)
         if hit is None:
             problems.append("no class named %r to drop from" % cls_name)
             continue
-        exp = next((e for e in pkg.exports if kinds.get(e["index"] + 1) == "Function"
-                    and e["outer"] == hit["index"] + 1
-                    and pkg.name(e["name"]).lower() == fname.lower()), None)
-        if exp is None:
-            problems.append("%s declares no Function %r" % (cls_name, fname))
+        cands = declaration_export(pkg, kinds, hit, fname, state)
+        if state is None and len(cands) > 1:
+            # A name the text spells at class level and in a state has one record for each; without a state the
+            # class-level declaration is the one `--drop CLASS.FUNC` has always meant when it exists.
+            cls_only = [(e, s) for e, s in cands if not s]
+            if len(cls_only) == 1:
+                cands = cls_only
+        if not cands:
+            problems.append("%s declares no Function %r%s"
+                            % (cls_name, fname, " in state %r" % state if state is not None else ""))
             continue
+        if len(cands) > 1:
+            problems.append("%s declares %r %d times (%s); name the state as CLASS.STATE.FUNCTION"
+                            % (cls_name, fname, len(cands), ", ".join(repr(s) for _e, s in cands)))
+            continue
+        exp, exp_state = cands[0]
+        decl_owner = pkg.exports[exp["outer"] - 1] if 0 < exp["outer"] <= len(pkg.exports) else hit
+        head_slot = 3 if pkg.class_name_of(decl_owner) == "Class" else 4
         refs = []
         overrides = []
         # A record's descendants go with it. In this build a `Function`'s parameters and its return value are
@@ -1364,7 +1474,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         key = next((k for k in texts if k.lower() == cls_name.lower()), None)
         old_text = texts[key][0] if key else ""
         try:
-            edited, cut = drop_declaration(old_text, fname)
+            edited, cut = drop_declaration(old_text, fname, state=exp_state)
         except ValueError as exc:
             problems.append("%s.%s: %s" % (pname, cls_name, exc))
             continue
@@ -1389,7 +1499,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if len(blobs[kid["index"]]) != len(raw):
                 st["texts_resized"] += 1
         try:
-            dvals, _dend = front_at(blobs[exp["index"]], exp["name"])
+            dvals, _dend = front_at(blobs[exp["index"]], exp["name"], front_len(pkg, exp))
             dropped_next = dvals[2] if len(dvals) > 2 else 0
         except ValueError:
             dropped_next = 0
@@ -1435,25 +1545,37 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         # instead: otherwise the class carries a link to an export that no longer exists, which is a package the
         # loader would follow into the wrong record or off the table. The class's own `Children` head and any
         # function whose `Next` is the dropped index are the two places the link can be.
-        targets = [(hit, 3)] + [(x, 2) for x in pkg.exports if kinds.get(x["index"] + 1) == "Function"
-                                and x["outer"] == hit["index"] + 1]
+        targets = [(decl_owner, head_slot)] + [(x, 2) for x in pkg.exports
+                                               if kinds.get(x["index"] + 1) == "Function"
+                                               and x["outer"] == decl_owner["index"] + 1]
         for target, slot in targets:
             pay = blobs.get(target["index"])
             if not pay:
                 continue
             try:
-                tvals, _tend = front_at(pay, target["name"])
+                tvals, _tend = front_at(pay, target["name"], front_len(pkg, target))
             except ValueError:
                 continue
             if len(tvals) > slot and tvals[slot] == gone:
-                blobs[target["index"]] = set_front(pay, target["name"], {slot: dropped_next})
+                blobs[target["index"]] = set_front(pay, target["name"], {slot: dropped_next},
+                                                    front_len(pkg, target))
                 st.setdefault("fronts_touched", set()).add(target["index"])
+                st.setdefault("fronts_touched_pre", set()).add(target["index"])
                 st["relinked"] += 1
                 st.setdefault("link_keys", []).append((owner_names.get(target["outer"], ""),
                                                        pkg.name(target["name"]), pkg.class_name_of(target),
                                                        slot))
         if middle:
             blobs, ren_problems = renumber_after_removal(pkg, blobs, cascade, st, remap_fronts)
+            # A relink wrote a front *before* the renumber moved the record it belongs to, so the index it
+            # recorded is the old one: the payload loop's `fronts_touched` check is keyed by the new one, and a
+            # relinked predecessor above the cut (`BotEnemy.Ranged`'s `EnemyNotVisible`, old 8272 -> 8266) was
+            # re-read at the shipped name offset and refused as `the shipped size dword is 117440512`.
+            if st.get("fronts_touched_pre"):
+                moved_touched = {(k + 1) - sum(1 for g in cascade if g < k + 1) - 1
+                                 for k in st["fronts_touched_pre"]}
+                st["fronts_touched"] = set(st.get("fronts_touched") or ()) | moved_touched
+                st["fronts_touched_pre"] = set()
             # The payload maps are keyed by export index, so they move with the records -- a text the drop wrote
             # for a class whose record is after the cut would otherwise be looked up at its old number.
             text_written = {(k - sum(1 for g in cascade if g <= k + 1)): v for k, v in text_written.items()}
@@ -1491,15 +1613,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     # that refusal is named, not guessed at.
     added = {}
     for spec in adds or []:
-        cls_name, fname, decl, before = spec
+        cls_name, state, fname, decl, before = spec
         hit = next((e for e in pkg.exports if kinds.get(e["index"] + 1) == "Class"
                     and pkg.name(e["name"]).lower() == cls_name.lower()), None)
         if hit is None:
             problems.append("no class named %r to add to" % cls_name)
-            continue
-        if any(kinds.get(e["index"] + 1) == "Function" and e["outer"] == hit["index"] + 1
-               and pkg.name(e["name"]).lower() == fname.lower() for e in pkg.exports):
-            problems.append("%s already exports a Function %r" % (cls_name, fname))
             continue
         kid = child_text_export(pkg, hit)
         if kid is None:
@@ -1536,13 +1654,45 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         # and a name declared once is one position whatever shape spelled it.
         cands = hr.candidates(hr.compiler_text(new_text), fname)
         spots = sorted({pos for _kind, pos in cands})
-        if len(spots) != 1:
-            problems.append("%s.%s: the text names %d positions for the new declaration" % (pname, cls_name,
-                                                                                           len(spots)))
+        spans = hr.state_spans(new_text)
+        if len(spots) == 1:
+            textpos = spots[0]
+        elif state is None:
+            problems.append("%s.%s: the text names %d positions for the new declaration; name its state as "
+                            "CLASS.STATE.FUNCTION" % (pname, cls_name, len(spots)))
             continue
-        textpos = spots[0]
+        else:
+            here = [p for p in spots if hr.state_of(spans, p).lower() == state.lower()]
+            if len(here) != 1:
+                problems.append("%s.%s: the text names %d position(s) in state %r for the new declaration"
+                                % (pname, cls_name, len(here), state))
+                continue
+            textpos = here[0]
+        decl_state = state if state is not None else hr.state_of(spans, textpos)
+        if state is not None and hr.state_of(spans, textpos).lower() != state.lower():
+            problems.append("%s.%s: the declaration at %d is not inside state %r"
+                            % (pname, cls_name, textpos, state))
+            continue
+        # The owner is the export the new record's `Outer` names: the class, or the `State` export the declaration
+        # sits in. A state declaration's record has `Outer` = the state, and its `Super`, member chain and pair are
+        # the state's (a state front is `[0][Super][Next][0][Children][Name]`, slot 4 its children's head).
+        if decl_state:
+            owner = next((e for e in pkg.exports if kinds.get(e["index"] + 1) == "State"
+                          and e["outer"] == hit["index"] + 1
+                          and pkg.name(e["name"]).lower() == decl_state.lower()), None)
+            if owner is None:
+                problems.append("%s: the text declares state %r but the package carries no State export of it"
+                                % (cls_name, decl_state))
+                continue
+        else:
+            owner = hit
+        if any(kinds.get(e["index"] + 1) == "Function" and e["outer"] == owner["index"] + 1
+               and pkg.name(e["name"]).lower() == fname.lower() for e in pkg.exports):
+            problems.append("%s already exports a Function %r%s"
+                            % (cls_name, fname, " in state %r" % decl_state if decl_state else ""))
+            continue
         line = hr.line_of(new_text, textpos)
-        body = bodies.get((pname.lower(), cls_name.lower(), "", fname.lower()))
+        body = bodies.get((pname.lower(), cls_name.lower(), decl_state.lower(), fname.lower()))
         if body is None:
             if body_given is None:
                 problems.append("%s.%s: the emitter's output carries no body for a declaration the corpus does not "
@@ -1562,13 +1712,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["add_names"] += 1
             name_added = 1
         try:
-            sup = super_reference(pkg, kinds, names, hit, fname, chain=CHAIN)
+            sup = super_reference(pkg, kinds, names, owner, fname, chain=CHAIN)
         except ValueError as exc:
             problems.append("%s.%s: %s" % (cls_name, fname, exc))
             continue
         base = pkg.exports[sup - 1] if 0 < sup <= len(pkg.exports) else None
         try:
-            flags, flags_how = declaration_flags(pkg, kinds, decl, base, flags_given, hit, fname,
+            flags, flags_how = declaration_flags(pkg, kinds, decl, base, flags_given, owner, fname,
                                                  os.path.dirname(path))
             rec_flags = export_flags(pkg, kinds)
             check_payload_shape(pkg, kinds, names, table)
@@ -1576,7 +1726,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         except (ValueError, sd.Refused, IndexError) as exc:
             problems.append("%s.%s: %s" % (cls_name, fname, exc))
             continue
-        chain, head = function_chain(pkg, kinds, names, hit)
+        chain, head = function_chain(pkg, kinds, names, owner)
         above = [i for i, (_n, tp) in chain.items() if tp > textpos]
         m = min(above, key=lambda i: chain[i][1]) if above else 0
         # The member that linked to this declaration before a drop is known to the drop and passed back (`link`):
@@ -1682,24 +1832,27 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         if link_rec is not None:
             link_owner, slot = link_rec
         else:
-            link_owner = next((c for c in pkg.exports if c is not hit and _next_of(pkg, blobs, c) == want_next),
+            link_owner = next((c for c in pkg.exports if c is not owner and _next_of(pkg, blobs, c) == want_next),
                               None)
         if link_owner is not None:
             slot = link_rec[1] if link_rec is not None else 2
         else:
-            link_owner = hit
-            slot = 4 if pkg.class_name_of(hit) == "Function" else 3
+            link_owner = owner
+            # The owner's own `Children` slot: a `Class` front is `[Super][0][ScriptText][Children][Name]` (3), a
+            # `State` front is `[0][Super][Next][0][Children][Name]` (4). Reading slot 3 on a state would write the
+            # new record's number over the state's zero slot and leave its real children head pointing elsewhere.
+            slot = 3 if pkg.class_name_of(owner) == "Class" else 4
         if _next_of(pkg, blobs, link_owner) != want_next and slot in (2,):
             problems.append("%s.%s: no member links to %r, the successor the text implies" % (cls_name, fname,
                                                                                              want_next))
             continue
         blobs[link_owner["index"]] = set_front(blobs[link_owner["index"]], link_owner["name"],
-                                               {slot: new_index + 1})
+                                               {slot: new_index + 1}, front_len(pkg, link_owner))
         # A front's width follows the value it holds, so the body walk has to re-locate this payload before it reads
         # the size dword -- the same rule the dict's own remap path states.
         st.setdefault("fronts_touched", set()).add(link_owner["index"])
         pkg.exports.append({"index": new_index, "class": func_class, "super": sup,
-                            "outer": hit["index"] + 1, "name": name_index, "flags": rec_flags,
+                            "outer": owner["index"] + 1, "name": name_index, "flags": rec_flags,
                             "size": len(payload), "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
         blobs[new_index] = payload
         written[new_index] = body
@@ -1722,8 +1875,9 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 pkg.names.append((kname, NAME_FLAGS if name_flags is None else name_flags))
                 st["add_names"] += 1
             kref = type_reference(pkg, kinds, ktype) if ktype else 0
+            kmeta = type_reference(pkg, kinds, "Class") if kkind == "ClassProperty" else 0
             knext = kid_index[i + 1] if i + 1 < len(kid_index) else 0
-            kpayload = property_payload(knext, kflags, kref, kdim)
+            kpayload = property_payload(knext, kflags, kref, kdim, kmeta)
             kidx = kid_index[i] - 1
             pkg.exports.append({"index": kidx, "class": kcls, "super": 0, "outer": new_index + 1,
                                 "name": kname_index, "flags": rec_flags, "size": len(kpayload),
@@ -1751,7 +1905,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 if (pkg.name(outer["name"]).lower(), pkg.name(x["name"]).lower()) not in want_over:
                     continue
                 x["super"] = new_index + 1
-                blobs[x["index"]] = set_front(blobs[x["index"]], x["name"], {1: new_index + 1})
+                blobs[x["index"]] = set_front(blobs[x["index"]], x["name"], {1: new_index + 1},
+                                              front_len(pkg, x))
                 # The front's width can change with the value it now holds, so the body walk has to re-locate this
                 # payload before it reads the size dword twelve bytes past the name.
                 st.setdefault("fronts_touched", set()).add(x["index"])
@@ -1967,13 +2122,22 @@ def verify(path, written, shipped, text_written=None, defaults_written=None, exp
     expected = expected or {}
     if expect_exports is not None and len(back.exports) != expect_exports:
         problems.append("%d exports after the rebuild, wrote %d" % (len(back.exports), expect_exports))
-    for cls_name, fname in absent or []:
+    for item in absent or []:
+        cls_name, fname = item[0], item[1]
+        state = item[2] if len(item) > 2 else None
         b_kinds = {i + 1: back.class_name_of(e) for i, e in enumerate(back.exports)}
         b_names = {i + 1: back.name(e["name"]) for i, e in enumerate(back.exports)}
         cls = next((e for e in back.exports if b_kinds.get(e["index"] + 1) == "Class"
                     and b_names.get(e["index"] + 1, "").lower() == cls_name.lower()), None)
+        # The owner the declaration was under: the class itself, or the `State` export of that name (a state
+        # declaration's `Outer` is the state, so a by-class-level lookup would never see it as still present).
+        owner = cls
+        if state and cls is not None:
+            owner = next((e for e in back.exports if b_kinds.get(e["index"] + 1) == "State"
+                          and e["outer"] == cls["index"] + 1
+                          and b_names.get(e["index"] + 1, "").lower() == state.lower()), None)
         still = [e for e in back.exports if b_kinds.get(e["index"] + 1) == "Function"
-                 and cls is not None and e["outer"] == cls["index"] + 1
+                 and owner is not None and e["outer"] == owner["index"] + 1
                  and b_names.get(e["index"] + 1, "").lower() == fname.lower()]
         if still:
             problems.append("%s.%s is still an export after the drop" % (cls_name, fname))
@@ -2113,32 +2277,26 @@ def run(args):
             with open(decl, "r", encoding="latin-1", newline="") as fh:
                 decl = fh.read()
         if "." not in spec:
-            print("FAIL uscript-package: --add takes PACKAGE/CLASS.FUNCTION")
+            print("FAIL uscript-package: --add takes PACKAGE/CLASS[.STATE].FUNCTION")
             return 2
-        where, fname = spec.rsplit(".", 1)
-        if "/" in where:
-            pkgname, cls = where.split("/", 1)
-        elif args.package:
-            pkgname, cls = os.path.basename(args.package)[:-2], where
-        else:
+        pkgname, cls, state, fname = split_decl_spec(spec, os.path.basename(args.package)[:-2]
+                                                     if args.package else None)
+        if not pkgname:
             print("FAIL uscript-package: --add needs the package: PACKAGE/CLASS.FUNCTION")
             return 2
-        adds[pkgname.lower()].append((cls, fname, decl, args.before))
+        adds[pkgname.lower()].append((cls, state, fname, decl, args.before))
     drops = collections.defaultdict(list)
     for spec in args.drop or []:
-        # `--drop PACKAGE/CLASS.FUNCTION`; the package may be omitted when `--package` names it
+        # `--drop PACKAGE/CLASS[.STATE].FUNCTION`; the package may be omitted when `--package` names it
         if "." not in spec:
-            print("FAIL uscript-package: --drop takes PACKAGE/CLASS.FUNCTION")
+            print("FAIL uscript-package: --drop takes PACKAGE/CLASS[.STATE].FUNCTION")
             return 2
-        where, fname = spec.rsplit(".", 1)
-        if "/" in where:
-            pkgname, cls = where.split("/", 1)
-        elif args.package:
-            pkgname, cls = os.path.basename(args.package)[:-2], where
-        else:
+        pkgname, cls, state, fname = split_decl_spec(spec, os.path.basename(args.package)[:-2]
+                                                     if args.package else None)
+        if not pkgname:
             print("FAIL uscript-package: --drop needs the package: PACKAGE/CLASS.FUNCTION")
             return 2
-        drops[pkgname.lower()].append((cls, fname))
+        drops[pkgname.lower()].append((cls, state, fname))
     seen_packages = set()
     for path in paths:
         pname = os.path.basename(path)
@@ -2169,8 +2327,8 @@ def run(args):
         problems = verify(target, st.get("written") or {}, st.get("shipped") or {}, st.get("texts_written"),
                           st.get("defaults_written"),
                           expect_exports=st.get("exports_after"),
-                          absent=[(c, f) for (c, f) in (drops.get(pname[:-2].lower()) or [])] if st.get("dropped")
-                          else None,
+                          absent=[(c, f, s) for (c, s, f) in (drops.get(pname[:-2].lower()) or [])]
+                          if st.get("dropped") else None,
                           expected=st.get("expected") if st.get("renumbered") else None)
         if st.get("dropped_set"):
             problems = problems + verify_identity(target, path, st["dropped_set"], st.get("super_remaps"))
@@ -2256,6 +2414,10 @@ ROUND_COLUMNS = ["package", "class", "function", "exports", "shipped_bytes", "dr
                  "add_identical", "drop_identical", "sha_shipped", "sha_dropped", "sha_added", "before", "cut_at",
                  "line", "textpos", "super", "next", "flags", "relinked", "note"]
 
+STATE_COLUMNS = ["package", "class", "state", "function", "exports", "shipped_bytes", "dropped_bytes",
+                 "added_bytes", "add_identical", "drop_identical", "sha_shipped", "sha_dropped", "sha_added",
+                 "before", "cut_at", "line", "textpos", "super", "next", "flags", "relinked", "note"]
+
 NEW_COLUMNS = ["package", "class", "function", "decl_chars", "body", "name_index", "names", "exports",
                "shipped_bytes", "added_bytes", "dropped_bytes", "add_identical", "drop_identical",
                "sha_added", "sha_dropped", "flags", "note"]
@@ -2300,11 +2462,7 @@ def run_roundtrip_new(args, bodies, conflicts):
             else:
                 print("FAIL uscript-package: --roundtrip-new takes PACKAGE/CLASS.FUNCTION=DECLFILE")
                 return 2
-            where, fname = spec.rsplit(".", 1)
-            if "/" in where:
-                pkgname, cls = where.split("/", 1)
-            else:
-                pkgname, cls = pname[:-2], where
+            pkgname, cls, state, fname = split_decl_spec(spec, pname[:-2])
             if pkgname.lower() != pname[:-2].lower():
                 continue
             with open(declfile, "r", encoding="latin-1", newline="") as fh:
@@ -2313,7 +2471,7 @@ def run_roundtrip_new(args, bodies, conflicts):
             row.update({"package": pname, "class": cls, "function": fname, "decl_chars": len(decl),
                         "body": args.body.replace(" ", "").lower(), "exports": len(pkg0.exports)})
             with tempfile.TemporaryDirectory() as tmp:
-                added, st1 = rebuild_package(path, bodies, conflicts, adds=[(cls, fname, decl, args.before)],
+                added, st1 = rebuild_package(path, bodies, conflicts, adds=[(cls, state, fname, decl, args.before)],
                                              body_given=body, name_flags=name_flags)
                 if added is None:
                     row["note"] = "add refused: " + "; ".join(st1.get("problems") or [])
@@ -2324,7 +2482,7 @@ def run_roundtrip_new(args, bodies, conflicts):
                 p1 = os.path.join(tmp, pname)
                 with open(p1, "wb") as fh:
                     fh.write(added)
-                dropped, st2 = rebuild_package(p1, bodies, conflicts, drops=[(cls, fname)])
+                dropped, st2 = rebuild_package(p1, bodies, conflicts, drops=[(cls, state, fname)])
             rec = next(iter((getattr(st1, "added_records", {}) or {}).values()), None)
             if rec:
                 row.update({"name_index": rec[10], "flags": "0x%x (%s)" % (rec[8], rec[9])})
@@ -2386,18 +2544,28 @@ def run_roundtrip(args, bodies, conflicts):
         kinds = {e["index"] + 1: pkg0.class_name_of(e) for e in pkg0.exports}
         texts = class_texts(pkg0)
         for spec in args.roundtrip or []:
-            where, fname = spec.rsplit(".", 1)
-            if "/" in where:
-                pkgname, cls = where.split("/", 1)
-            else:
-                pkgname, cls = pname[:-2], where
+            pkgname, cls, state, fname = split_decl_spec(spec, pname[:-2])
             if pkgname.lower() != pname[:-2].lower():
                 continue
-            row = {c: "" for c in ROUND_COLUMNS}
+            row = {c: "" for c in ROUND_COLUMNS + ["state"]}
             row.update({"package": pname, "class": cls, "function": fname, "exports": len(pkg0.exports)})
             key = next((k for k in texts if k.lower() == cls.lower()), None)
+            # A state declaration's record hangs under a `State` export, not the class: read the record first so
+            # the text cut, the drop and the add all name the same state as the export table does.
+            cls_export = next((e for e in pkg0.exports if pkg0.class_name_of(e) == "Class"
+                               and pkg0.name(e["name"]).lower() == cls.lower()), None)
+            fexp, exp_state = None, None
+            if cls_export is not None:
+                cands = declaration_export(pkg0, kinds, cls_export, fname, state)
+                if state is None and len(cands) > 1:
+                    cls_only = [(e, s) for e, s in cands if not s]
+                    if len(cls_only) == 1:
+                        cands = cls_only
+                if len(cands) == 1:
+                    fexp, exp_state = cands[0]
+            row["state"] = exp_state if exp_state is not None else (state or "")
             try:
-                decl, nxt, cut_at = declaration_text(texts[key][0] if key else "", fname)
+                decl, nxt, cut_at = declaration_text(texts[key][0] if key else "", fname, state=exp_state)
             except ValueError as exc:
                 row["note"] = str(exc)
                 rows.append(row)
@@ -2418,11 +2586,8 @@ def run_roundtrip(args, bodies, conflicts):
             at = None
             try:
                 ret_type, params, lcls = signature_of(decl)
-                cls_export = next(e for e in pkg0.exports
-                                  if pkg0.class_name_of(e) == "Class" and pkg0.name(e["name"]).lower() == cls.lower())
-                fexp = next(e for e in pkg0.exports
-                            if pkg0.class_name_of(e) == "Function" and e["outer"] == cls_export["index"] + 1
-                            and pkg0.name(e["name"]).lower() == fname.lower())
+                if fexp is None:
+                    raise ValueError("no single record names the declaration")
                 at = [fexp["index"] + 1]
                 want = ([p[2].lower() for p in params] + (["returnvalue"] if ret_type else [])
                         + [l[1].lower() for l in lcls])
@@ -2434,7 +2599,7 @@ def run_roundtrip(args, bodies, conflicts):
             except (StopIteration, KeyError, ValueError):
                 at = None
             with tempfile.TemporaryDirectory() as tmp:
-                dropped, st1 = rebuild_package(path, bodies, conflicts, drops=[(cls, fname)])
+                dropped, st1 = rebuild_package(path, bodies, conflicts, drops=[(cls, state, fname)])
                 if dropped is None:
                     row["note"] = "drop refused: " + "; ".join(st1.get("problems") or [])
                     rows.append(row)
@@ -2443,7 +2608,7 @@ def run_roundtrip(args, bodies, conflicts):
                 p1 = os.path.join(tmp, pname)
                 with open(p1, "wb") as fh:
                     fh.write(dropped)
-                added, st2 = rebuild_package(p1, bodies, conflicts, adds=[(cls, fname, decl, before)],
+                added, st2 = rebuild_package(p1, bodies, conflicts, adds=[(cls, state, fname, decl, before)],
                                              flags_given=(int(args.flags, 0) if args.flags else None), at=at,
                                              repare=(st1.get("override_keys") or None),
                                              link=(st1.get("link_keys") or None))
@@ -2455,7 +2620,7 @@ def run_roundtrip(args, bodies, conflicts):
                 p2 = os.path.join(tmp, pname)
                 with open(p2, "wb") as fh:
                     fh.write(added)
-                again, st3 = rebuild_package(p2, bodies, conflicts, drops=[(cls, fname)])
+                again, st3 = rebuild_package(p2, bodies, conflicts, drops=[(cls, state, fname)])
             rec = (getattr(st2, "added_records", {}) or {})
             rec = next(iter(rec.values()), None)
             if rec:
@@ -2474,12 +2639,13 @@ def run_roundtrip(args, bodies, conflicts):
                 row["note"] = "round trip does not close"
                 bad += 1
             rows.append(row)
-            print("%s %s.%s: %d -> %d -> %d bytes; drop->add %s, add->drop %s"
-                  % (pname, cls, fname, len(shipped), len(dropped), len(added),
-                     "identical" if added == shipped else "DIFFERS",
+            print("%s %s%s.%s: %d -> %d -> %d bytes; drop->add %s, add->drop %s"
+                  % (pname, cls, "." + exp_state if exp_state else "", fname, len(shipped), len(dropped),
+                     len(added), "identical" if added == shipped else "DIFFERS",
                      "identical" if again == dropped else "DIFFERS"))
     if args.csv:
-        write_csv(args.csv, rows, ROUND_COLUMNS)
+        cols = STATE_COLUMNS if getattr(args, "roundtrip_state", False) else ROUND_COLUMNS
+        write_csv(args.csv, rows, cols)
     return 1 if bad else 0
 
 
@@ -2735,6 +2901,57 @@ def check(_args):
             return 1
         print("ok   uscript-package: a cascade shifts every reference by the cuts below it, and refuses a dangling one")
 
+        # A front's length is its kind's, not the first value that equals the export's name index: a `Super` that
+        # lands on the export's own name index (`GUIListBox` 376 against name index 376 after a cascade renumber)
+        # stopped a first-match read one value in, so its `ScriptText`/`Children` values stayed stale and the
+        # added package differed in two payloads. The same bytes read at the kind's length are the whole front.
+        collided = front([9, 0, 30, 31, 9]) + b"\x00" * 8
+        got, _end = front_at(collided, 9)
+        v5, end5 = front_at(collided, 9, FRONT_LEN["Class"])
+        moved5 = set_front(collided, 9, {3: 40}, FRONT_LEN["Class"])
+        if (len(got) != 1 or v5 != [9, 0, 30, 31, 9] or end5 >= len(collided)
+                or front_at(moved5, 9, FRONT_LEN["Class"])[0][:4] != [9, 0, 30, 40]
+                or front_at(moved5, 9)[0] != [9]):
+            print("FAIL uscript-package: a front whose earlier value is the name index is not read at its kind's length")
+            return 1
+        print("ok   uscript-package: a front is read at its kind's length, so a value equal to the name index ends nothing")
+
+        # A state declaration's spec names its state (`PACKAGE/CLASS.STATE.FUNCTION`) and the cut narrows to that
+        # state's body: a class that spells one function name at class level and again inside a state has two
+        # records, and cutting the wrong one would write a package no compiler would produce.
+        stext = ("class Gate extends Object;\r\n\r\nfunction bool KeyEvent()\r\n{\r\n\treturn true;\r\n}\r\n\r\n"
+                 "state Visible\r\n{\r\n\tfunction bool KeyEvent()\r\n\t{\r\n\t\treturn false;\r\n\t}\r\n}\r\n")
+        if split_decl_spec("Engine/Weapon.Spectating.Fire") != ("Engine", "Weapon", "Spectating", "Fire"):
+            print("FAIL uscript-package: a state declaration spec does not split into package, class, state, function")
+            return 1
+        if split_decl_spec("SGPageBase.InitComponent", "StargateMenus") != ("StargateMenus", "SGPageBase", None,
+                                                                             "InitComponent"):
+            print("FAIL uscript-package: a class-level declaration spec did not take its package from the default")
+            return 1
+        try:
+            drop_declaration(stext, "KeyEvent")
+        except ValueError:
+            pass
+        else:
+            print("FAIL uscript-package: a name spelled at class level and in a state was cut without a state")
+            return 1
+        cut_vis, _cut_info = drop_declaration(stext, "KeyEvent", state="Visible")
+        if "state Visible" not in cut_vis or "return true;" not in cut_vis or "return false" in cut_vis:
+            print("FAIL uscript-package: a state cut did not remove that state's body alone")
+            return 1
+        print("ok   uscript-package: a state declaration is named by its state and cut from that state's body")
+
+        # A `ClassProperty`'s payload carries two references: the metaclass, then the class. One reference made
+        # the parameter record one byte short (`DamageType` in `BotEnemy.Ranged.NotifyTakeHit`), and the corpus's
+        # 423 function-owned ClassProperty records all read the two-ref shape.
+        cp = property_payload(0, 0x80, ref=-67, dim=1, meta=-20)
+        want_cp = (b"\x00\x00\x00" + struct.pack("<i", 1) + struct.pack("<I", 0x80) + b"\x00"
+                   + pw.write_index(-20) + pw.write_index(-67))
+        if cp != want_cp or property_payload(0, 0x80, ref=-67, dim=1) == want_cp:
+            print("FAIL uscript-package: a ClassProperty payload is not its metaclass then its class")
+            return 1
+        print("ok   uscript-package: a ClassProperty carries its metaclass and then its class")
+
         # The relink's owner lookup, on the shape that named the wrong class: a cascade whose removed records sit
         # **below** the member's owner, so a list index read off the shortened list is not an export number.
         # `CoopPlayerPanel.Timer`'s predecessor is export 1367, its class is 394, and five of the eight records that
@@ -2852,9 +3069,12 @@ def main():
     ap.add_argument("--before", metavar="DECL|@OFFSET",
                     help="where --add inserts: a declaration name, or @N for the character offset a drop cut from "
                          "(what --roundtrip passes); default: the end of the class text")
-    ap.add_argument("--roundtrip", action="append", metavar="PACKAGE/CLASS.FUNCTION",
+    ap.add_argument("--roundtrip", action="append", metavar="PACKAGE/CLASS[.STATE].FUNCTION",
                     help="drop that declaration, add it back, and report whether the file returns: "
-                         "drop->add == shipped and add->drop == dropped")
+                         "drop->add == shipped and add->drop == dropped; `.STATE.` names a declaration nested in a "
+                         "state body")
+    ap.add_argument("--roundtrip-state", action="store_true",
+                    help="write the round-trip CSV with its `state` column (inventory/package_statedecl.csv)")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     if args.check:
