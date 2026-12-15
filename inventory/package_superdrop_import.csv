@@ -1,2 +1,2 @@
-package,functions,emitted,relays,carried,missing,pairs_exact,pairs_differ,pairs_absent,resized,texts,texts_changed,texts_resized,bytes_shipped,bytes_rebuilt,identical,sha256,note,dropped
-StargateMenus.u,333,333,0,0,0,330,0,0,1,1,1,1,285884,285665,0,0b7d4c865303cac0,pairs shifted 3 (exact 2); 1 super(s) remapped -> I:Timer,1
+package,functions,emitted,relays,operator_bodies,carried,missing,pairs_exact,pairs_differ,pairs_absent,resized,texts,texts_changed,texts_resized,bytes_shipped,bytes_rebuilt,identical,sha256,note,dropped
+StargateMenus.u,333,333,0,0,0,0,330,0,0,1,1,1,1,285884,285665,0,0b7d4c865303cac0,pairs shifted 3 (exact 2); 1 super(s) remapped -> I:Timer,1

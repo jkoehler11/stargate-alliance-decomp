@@ -53,7 +53,7 @@ corpus,!=,hud,object,no,object,object,119,numeric,6,3
 corpus,!=,imusiccontroller,object,no,object,object,119,numeric,4,4
 corpus,!=,int,byte,no,int,int,155,numeric,9,5
 corpus,!=,int,float,no,float,float,181,int-promoted,2,1
-corpus,!=,int,int,yes,int,int,155,exact,301,166
+corpus,!=,int,int,yes,int,int,155,exact,302,167
 corpus,!=,intelligentspawner,object,no,object,object,119,numeric,2,2
 corpus,!=,interaction,object,no,object,object,119,numeric,13,10
 corpus,!=,interactionmaster,object,no,object,object,119,numeric,2,2
@@ -201,7 +201,7 @@ corpus,&,byte,int,no,int,int,156,numeric,29,10
 corpus,&,float,int,no,int,int,156,numeric,2,2
 corpus,&,int,byte,no,int,int,156,numeric,1,1
 corpus,&,int,int,yes,int,int,156,exact,83,26
-corpus,&&,bool,bool,yes,bool,bool,130,exact,3940,1759
+corpus,&&,bool,bool,yes,bool,bool,130,exact,3941,1760
 corpus,*,byte,float,no,float,float,171,int-promoted,1,1
 corpus,*,color,float,yes,color,float,552,exact,13,3
 corpus,*,float,byte,no,float,float,171,int-promoted,2,1
@@ -287,7 +287,7 @@ corpus,<,float,float,yes,float,float,176,exact,648,386
 corpus,<,float,int,no,float,float,176,int-promoted,259,158
 corpus,<,int,byte,no,int,int,150,numeric,2,2
 corpus,<,int,float,no,float,float,176,int-promoted,21,19
-corpus,<,int,int,yes,int,int,150,exact,1537,979
+corpus,<,int,int,yes,int,int,150,exact,1540,980
 corpus,<,string,string,yes,string,string,115,exact,2,2
 corpus,<<,int,int,yes,int,int,148,exact,6,3
 corpus,<<,vector,rotator,yes,vector,rotator,275,exact,2,2
@@ -334,7 +334,7 @@ corpus,==,float,float,yes,float,float,180,exact,77,55
 corpus,==,float,int,no,float,float,180,int-promoted,57,43
 corpus,==,font,object,no,object,object,114,numeric,10,5
 corpus,==,gameinfo,object,no,object,object,114,numeric,2,2
-corpus,==,gameinfo.keyvaluepair,gameinfo.keyvaluepair,no,,,,untyped,12,3
+corpus,==,gameinfo.keyvaluepair,gameinfo.keyvaluepair,no,,,,untyped,16,4
 corpus,==,gamereplicationinfo,object,no,object,object,114,numeric,5,5
 corpus,==,goauldconsolecrystal,object,no,object,object,114,numeric,1,1
 corpus,==,guicomponent,guibutton,no,object,object,114,numeric,1,1
@@ -349,7 +349,7 @@ corpus,==,healthregenerator,object,no,object,object,114,numeric,1,1
 corpus,==,hudoverlay,object,no,object,object,114,numeric,4,2
 corpus,==,int,byte,no,int,int,154,numeric,11,7
 corpus,==,int,float,no,float,float,180,int-promoted,2,2
-corpus,==,int,int,yes,int,int,154,exact,776,403
+corpus,==,int,int,yes,int,int,154,exact,778,404
 corpus,==,intelligentspawner,object,no,object,object,114,numeric,4,3
 corpus,==,interaction,object,no,object,object,114,numeric,11,5
 corpus,==,inventory,object,no,object,object,114,numeric,16,14
@@ -509,7 +509,7 @@ corpus,|,int,int,yes,int,int,158,exact,123,24
 corpus,||,bool,bool,yes,bool,bool,132,exact,1644,905
 corpus,~=,float,float,yes,float,float,210,exact,1,1
 corpus,~=,float,int,no,float,float,210,int-promoted,1,1
-corpus,~=,string,string,yes,string,string,124,exact,299,119
+corpus,~=,string,string,yes,string,string,124,exact,302,121
 probe,!=,bool,bool,yes,bool,bool,243,exact,,
 probe,!=,byte,byte,no,int,int,155,numeric,,
 probe,!=,byte,float,no,float,float,181,int-promoted,,

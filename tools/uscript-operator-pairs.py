@@ -12,7 +12,7 @@ gate and page renderer.
 
 Two sources are joined into one artifact:
 
-* **corpus** -- the nodes the emitter resolved over the 11,687 walked bodies (`--from-emit`), counted per
+* **corpus** -- the nodes the emitter resolved over the 11,689 walked bodies (`--from-emit`), counted per
   `(rule, symbol, typed pair, row)` with the bodies that carry them.
 * **probe** -- a synthetic `Probe` class (one property per type, struct-typed ones through `friendly` like a real
   class) asked `_operator_types` for every `(symbol, pair)` over the ten types it declares, at a neutral site. A
@@ -215,7 +215,7 @@ def block(rows):
     declared_sites = sum(_int(r["sites"]) or 0 for r in corpus if r["typed_declared"] == "yes")
     pairs = {(r["symbol"], r["typed_a"], r["typed_b"]) for r in corpus}
     lines = []
-    lines.append("**%d operator node(s) resolved over the corpus's 11,687 bodies** across %d distinct typed pair(s) -- "
+    lines.append("**%d operator node(s) resolved over the corpus's 11,689 bodies** across %d distinct typed pair(s) -- "
                  "**%d** on a pair the declaration table holds and **%d** on one it does not, each through a named "
                  "rule. The neutral-site probe asks the same question of every `(symbol, pair)` over the probe's "
                  "%d types: **%d** cells, %d resolve and **%d** have neither a row nor a rule."

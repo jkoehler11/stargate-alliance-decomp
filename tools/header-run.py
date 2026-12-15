@@ -82,7 +82,10 @@ as the control that would show one if a new shape appeared.
 The declaration each row is measured against comes from the tree's own pattern first (`strict`), then from three
 looser shapes the tree's pattern cannot spell: a `delegate` declaration, a `function` whose modifiers sit between
 `native(` and the keyword (`native(225) static final function float VSize(...)`), and an entry in a class's
-`ignores ...;` list. `decls` is how many positions those shapes offer and `decl_kind` which one the pair picked:
+`ignores ...;` list. An **operator declaration** is a fifth shape: the class text spells it by its symbol
+(`operator(24) bool == ( Map A, Map B )`) while the export carries the compiler's composed record name
+(`EqualEqual_MapMap`), which `native-operators.py`'s `compose()` names -- the writer places the 112 operator
+pairs by it (`docs/UNKNOWNS.md` U56). `decls` is how many positions those shapes offer and `decl_kind` which one the pair picked:
 **193** rows answer to an `ignores` entry, and the one row that names none, `BotScarab.DoBury`, is absent from its
 class's text altogether.
 
@@ -151,6 +154,61 @@ UD = None
 LOOSE = (("delegate", r"\bdelegate\b[^\n;{}]*?\b%s\s*\("),
          ("loose", r"\bfunction\b[^\n;{}]*?\b%s\s*\("))
 IGNORES = r"\bignores\b[^;]*?\b%s\b[^;]*;"
+
+# An operator declaration is spelled by its **symbol** in the class text (`operator(24) bool == ( Map A, Map B )`)
+# while its export carries the compiler's composed record name (`EqualEqual_MapMap`); `tools/native-operators.py` is
+# the one rule that composes it -- the native census and the body walk both read it -- so the shape reuses that rule
+# rather than a second spelling. A declaration sits at the head of its line with its modifiers (the optional
+# `native(NNN)` group stepped over), and its anchor is `anchor()`'s answer: the `;` of a native declaration, the
+# body's first statement of a scripted one.
+OPDECL = re.compile(r"^[ \t]*(?:native(?:[ \t]*\([ \t]*\d+[ \t]*\))?[ \t]+|"
+                    r"(?:static|final|simulated|exec|private|protected|public|const|latent)[ \t]+)*"
+                    r"(?P<form>pre|post)?operator[ \t]*(?:\([ \t]*[\d,]+[ \t]*\))?[ \t]+"
+                    r"(?:[\w<>\[\].]+[ \t]+)?(?P<symbol>[A-Za-z_]\w*|[+\-*/%<>=!&|^@~$]{1,3})[ \t]*\(",
+                    re.M | re.I)
+_OPDECL_CACHE = {}
+_NOPS = None
+
+
+def _nops():
+    """`tools/native-operators.py` as a module: `compose()` is the compiler's record-name rule."""
+    global _NOPS
+    if _NOPS is None:
+        spec = importlib.util.spec_from_file_location("sg1_native_operators",
+                                                      os.path.join(ROOT, "tools", "native-operators.py"))
+        _NOPS = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_NOPS)
+    return _NOPS
+
+
+def operator_decls(text):
+    """`{lower-case composed record name: [(position, has_body)]}` for the operator declarations in `text`.
+
+    The composed name is `native-operators.py`'s `compose(symbol, param_types)` -- the same rule that names the 110
+    `native` operator rows -- so the census, the emitter's index and this position rule cannot spell a record
+    differently. A declaration the rule cannot compose is skipped rather than guessed. Cached per string, because
+    `shapes()` is called once per export and the scan is over the whole class text.
+    """
+    hit = _OPDECL_CACHE.get(id(text))
+    if hit is not None and hit[0] is text:
+        return hit[1]
+    out = collections.defaultdict(list)
+    nops = _nops()
+    for m in OPDECL.finditer(text):
+        pm = re.match(r"\(([^()]*)\)", text[m.end() - 1:], re.S)
+        if pm is None:
+            continue
+        nm = nops.compose(m.group("symbol"), nops.param_types(pm.group(1)), m.group("form") or "")
+        if not nm:
+            continue
+        a = anchor(text, m)
+        if a is not None:
+            out[nm.lower()].append((a, _has_body(text, m)))
+    if len(_OPDECL_CACHE) > 64:
+        _OPDECL_CACHE.clear()
+    _OPDECL_CACHE[id(text)] = (text, out)
+    return out
+
 
 # A class text's state bodies, and the text as the compiler read it. Both blank in place, so every position the
 # payload's pair carries still names the same character.
@@ -334,6 +392,8 @@ def shapes(text, fname):
         at = span.find(low)
         if at >= 0:
             out.append(("ignores", m.start() + at + len(fname), False))
+    for a, has_body in operator_decls(text).get(low, []):
+        out.append(("operator", a, has_body))
     seen, uniq = set(), []
     for c in out:
         if c[:2] not in seen:
@@ -1131,6 +1191,22 @@ def _derive_selftest():
     spots = sorted({p for _k, p in candidates(code_text(text), "Commented")})
     if spots:
         print("FAIL header-run: a declaration inside a comment names %d positions" % len(spots))
+        fails += 1
+    # An operator declaration is spelled by its symbol while the export carries the composed record name
+    # (`EqualEqual_IntInt`): the shape composes it through native-operators.py and anchors on the `;` (native) or the
+    # body's first statement (scripted).
+    ops = ("class A extends B;\r\n\r\n"
+           "native(242) static final operator(24) bool == ( int A, int B );\r\n"
+           "static final operator(24) bool == ( Map A, Map B )\r\n{\r\n\treturn A.K ~= B.K;\r\n}\r\n")
+    pos, rule = derive(ops, "EqualEqual_IntInt", "")
+    if pos is None or rule != "only" or ops[pos] != ";":
+        print("FAIL header-run: a native operator declaration derived %r (%s), want the `;`"
+              % (ops[pos:pos + 16] if pos is not None else None, rule))
+        fails += 1
+    pos, rule = derive(ops, "EqualEqual_MapMap", "")
+    if pos is None or rule != "only" or not ops.startswith("return A.K", pos):
+        print("FAIL header-run: a scripted operator declaration derived %r (%s), want the body"
+              % (ops[pos:pos + 16] if pos is not None else None, rule))
         fails += 1
     return fails
 

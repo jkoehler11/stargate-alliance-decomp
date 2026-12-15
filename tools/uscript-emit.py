@@ -521,21 +521,44 @@ def functions_of(text):
             continue
         # A `delegate` declaration is one property (`__X__delegate`) *and* one Function named after it (75 names
         # across 20 classes), so it is a declaration this walk must read: its text carries no body and the package's
-        # script is the stub.
-        if (kind == "keyword" and low in ("function", "event", "delegate") and paren_at[i] == 0
-                and (depth_at[i] == 0 or depth_at[i] == state_depth)):
+        # script is the stub. An **operator** declaration (`static final operator(24) bool == ( Map A, Map B )`)
+        # is spelled by its symbol while its export carries the compiler's composed record name
+        # (`EqualEqual_MapMap`), so the name comes from `native-operators.py`'s `compose()` -- the same rule the
+        # 110 `native` operator rows and the class-text pair rule read -- and the priority group `(24)` is stepped
+        # over before the return type and symbol.
+        if (kind == "keyword" and low in ("function", "event", "delegate", "operator", "preoperator", "postoperator")
+                and paren_at[i] == 0 and (depth_at[i] == 0 or depth_at[i] == state_depth)):
             j = i + 1
+            op_form, is_op = "", low in ("operator", "preoperator", "postoperator")
+            if low == "preoperator":
+                op_form = "pre"
+            elif low == "postoperator":
+                op_form = "post"
+            if is_op and j < len(toks) and toks[j][0] == "op" and toks[j][1] == "(":
+                close = _paren_end(toks, j)
+                if close is not None and all(k == "number" or v == "," for k, v in toks[j + 1:close]):
+                    j = close + 1
             words = []
             while j < len(toks) and not (toks[j][0] == "op" and toks[j][1] == "("):
-                if toks[j][0] in ("ident", "keyword"):
+                # An operator's symbol is punctuation the lexer types `op` (`==`, `+=`, `>>>`), not an
+                # identifier, so the operator shape keeps those tokens as words where a function drops them.
+                if toks[j][0] in ("ident", "keyword") or (is_op and toks[j][0] == "op"):
                     words.append(toks[j][1])
                 j += 1
             close = _paren_end(toks, j)
             if not words or close is None:
                 i += 1
                 continue
-            name, rettype = words[-1], rettype_of(words[:-1])
-            params = params_of(toks, j)
+            if is_op:
+                params = params_of(toks, j)
+                name = _nops().compose(words[-1], [p[0] for p in params], op_form)
+                if not name:
+                    i = close + 1
+                    continue
+                rettype = rettype_of(words[:-1])
+            else:
+                name, rettype = words[-1], rettype_of(words[:-1])
+                params = params_of(toks, j)
             mods = [w.lower() for w in words[:-1] + _modifiers_before(toks, i)]
             is_native = "native" in mods
             # `final function X()` is a call the compiler binds to the Function record itself (`1c <index>`) rather
@@ -6956,6 +6979,20 @@ def _dis():
     return _DIS_MODULE
 
 
+_NOPS_MODULE = None
+
+
+def _nops():
+    """`native-operators.py` as a module: `compose()` is the compiler's record-name rule for an operator."""
+    global _NOPS_MODULE
+    if _NOPS_MODULE is None:
+        spec = importlib.util.spec_from_file_location("sg1_native_operators",
+                                                      os.path.join(ROOT, "tools", "native-operators.py"))
+        _NOPS_MODULE = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_NOPS_MODULE)
+    return _NOPS_MODULE
+
+
 def _assert_lines(text, body):
     """The source lines the compiler recorded for **every** `assert` in `body`, in order, or None.
 
@@ -7356,8 +7393,17 @@ def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None,
                 continue
             status, body, _s, _e, _ne, _front = dis.locate(e, pkg.data)
             if status != "ok":
-                tally["scriptless"] += 1
-                continue
+                # An operator declaration's front names its **symbol** (`==`), so `locate()` refuses it on the
+                # name test alone. `place_payload()` places it; the native operator declarations (110 of the 112)
+                # are the relay rule's -- one `NativeParm` per parameter, the writer's -- while a *scripted*
+                # operator body (`Engine.MaplistRecord`'s two `==`) is a body this walk compiles like any other.
+                placed = dis.place_payload(e, pkg.data)
+                if (placed is not None and placed["symbol_front"]
+                        and placed["body"] != dis.relay_body(pkg, e)):
+                    body = placed["body"]
+                else:
+                    tally["scriptless"] += 1
+                    continue
             try:
                 nodes = dis.parse(body, table)
             except dis.Refused:
