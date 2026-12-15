@@ -3227,6 +3227,16 @@ report cites file-level evidence for each claim.
       `14e2ab7e84264ebc`, `inventory/package_defaults_edit.csv` fifth row), the pipeline run is **17 identical
       + 1 expected edit**, a misspelt name is refused `undeclared` and an indexed-only property
       `edit-property-absent`. `docs/UNKNOWNS.md` U58, `docs/COMPILE.md`, `docs/REBUILD.md`; nothing boots.
+      **A corpus run now carries differing bodies, predicted byte for byte (2026-12-15):** every score of the
+      front end compared the shipped text with the shipped bytes, so `tools/uscript-boolflip.py` (`make
+      bool-flip`, `inventory/uscript_boolflip.csv`, `--check` in `make ci`) flips every `true`/`false` keyword
+      inside every active function/event body of the extracted tree and recompiles the corpus: a bool literal
+      is one opcode byte, so each differing body must keep its shipped length and move only swapped bool
+      bytes. **8,065 of 11,689 bodies identical (the control), 3,624 differ, 0 refused; all 3,624 are pure
+      `0x27`/`0x28` swaps at the literal the edited source spells (0 mismatch), 7,864 bytes moved for 7,887
+      literals flipped**, 23 unmoved (`#ifdefPC` arms inside active bodies, e.g. `Engine.GameInfo.Login`)
+      -- the `docs/L1_READINESS.md` "a body that differs from the shipped bytes, in a scored corpus run: none
+      exists" bullet is rewritten in place, and `docs/COMPILE.md` carries the section and table.
 
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.

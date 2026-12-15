@@ -1724,6 +1724,43 @@ indexed refusal and the `undeclared` refusal with no dump.
 last, not placed in the class's declaration order, because the block's own text is what the compiler is handed
 and a `defaultproperties` line added by hand goes at the end (`compile_text` emits in line order).
 
+## A body that differs from the shipped bytes, predicted byte for byte (measured 2026-12-15)
+
+Every score the front end has compares a body compiled from the **shipped** text with the shipped bytes, so the
+corpus run has never carried a difference — an emitter that echoed the package's payload would pass all of them.
+`tools/uscript-boolflip.py` (`make bool-flip`, `inventory/uscript_boolflip.csv`) is a corpus run whose text
+betrays the bytes, with an answer computable in advance: a bool literal is one opcode byte (`0x27` for `true`,
+`0x28` for `false`), so flipping every `true`/`false` keyword inside every function/event body must leave each
+body the shipped length and move exactly the flipped bytes. The edit is the lexer's own tokens, restricted to
+bodies (`uscript-dis._SRC_FUNC` plus the lexer's brace tokens, a bodyless `native` skipped by its `;` and an
+inactive `#ifdef` declaration by `uscript-package.active_arms`); a `true` in a string, a comment or a
+`defaultproperties` block is not one of those tokens.
+
+| measure | count |
+|---|---:|
+| bodies the emitter walked | 11,689 |
+| **identical** — the control: no bool literal in the body | **8,065** |
+| **differ** — the edit's bodies | **3,624** |
+| refused | 0 |
+| bool literals flipped in the extracted tree | 7,887 |
+| bytes the emitter moved | 7,864 |
+| differing bodies whose every changed byte is a `0x27`/`0x28` swap at the literal the edited source spells | **3,624 of 3,624 (0 mismatch)** |
+| flipped literals that moved no byte (`unmoved`) | 23 |
+
+**All 3,624 differing bodies are pure swaps** and every one keeps its shipped length: the residue row's own
+`theirs`/`ours` byte strings are checked byte for byte — the n-th difference must be `ours` = the n-th bool
+literal of the body's (edited) source and `theirs` its opposite — with a package-level cross-check that the
+bytes moved never exceed the literals flipped. The **23** that moved nothing are literals in text the emitter did
+not compile as part of that body: a `#ifdefPC` arm sitting inside an active body is the measured case
+(`Engine.GameInfo.Login`'s two, verified in the raw text), and the artifact's `unmoved` column names the eight
+classes the rest sit in. `--check` drives the transform on synthetic text (a string, a comment, a
+`defaultproperties` value, a bodyless `native` before a `state` block and an inactive `#ifdef` duplicate are all
+left alone), the swap prediction in both directions, and the artifact's arithmetic with no dump.
+
+**What it does not prove.** Nothing boots: this is a compile-level prediction about bytes the writer never
+installed in a package. It also does not replace the 3.7 comparator for a body whose *constructs* differ — the
+edit changes literal values in shapes the corpus spells, not a statement the corpus never spells (`U52`).
+
 ## What still has to be true before 3.6 can start
 
 1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route or the

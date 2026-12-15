@@ -59,11 +59,18 @@ Put together, a class in that set can be regenerated end to end today and the re
 
 ### What has not been exercised
 
-* **A body that differs from the shipped bytes, in a scored corpus run.** None exists: the families were built body by
-  body until each matched, so the corpus artifact has never carried a difference. Differences are exercised in the
-  *change loop* described further down instead — an edited source compiled into a differing body, installed at its
-  shipped payload size and booted — and the corpus run stays at 0 differing by construction, because it scores the
-  shipped text.
+* **A body that differs from the shipped bytes, in a scored corpus run.** `tools/uscript-boolflip.py` (`make
+  bool-flip`, `inventory/uscript_boolflip.csv`) is that run (2026-12-15): it flips every `true`/`false` keyword
+  inside every function/event body of the extracted tree that is not inside an arm this build did not compile
+  (`uscript-package.active_arms`), recompiles the corpus from that text, and checks the prediction — a bool
+  literal is one opcode byte (`0x27`/`0x28`), so a differing body must keep its shipped length and move only
+  swapped bool bytes, and a body with no bool literal must stay the shipped bytes. **8,065 of 11,689 bodies are
+  identical (the control), 3,624 differ, 0 refused; all 3,624 differing bodies are pure bool swaps (0 mismatch),
+  7,864 bytes moved for 7,887 literals flipped** (`unmoved` 23 — literals in text the emitter did not compile as
+  part of that body, e.g. a `#ifdefPC` arm inside `Engine.GameInfo.Login`'s active body). Differences are also
+  exercised in the *change loop* described further down — an edited source compiled into a differing body,
+  installed at its shipped payload size and booted — and the plain corpus run stays at 0 differing by
+  construction, because it scores the shipped text.
 * **A payload whose size changes.** Exercised in both directions since the field that carries the script's in-memory
   size is written with the body (`--size-field auto`): one body 50 -> 52 bytes and one 50 -> 47, each booted, each
   showing its new value on the title screen (the last section). It is no longer only `tools/l1-change.py`:

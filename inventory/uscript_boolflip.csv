@@ -1,0 +1,20 @@
+package,files,bodies,flips,identical,differ,refused,changed_bytes,unmoved,swap_only,mismatch,note
+AmbientCreatures,18,97,29,76,21,0,29,0,21,0,
+Core,7,19,0,19,0,0,0,0,0,0,
+Editor,16,23,10,13,10,0,10,0,10,0,
+Engine,367,3398,2031,2388,1010,0,2024,7,1010,0,7 flipped literal(s) in a declaration the emitter did not change
+Fire,7,0,0,0,0,0,0,0,0,0,
+GUI,148,719,444,545,174,0,444,0,174,0,
+GamePlay,262,382,322,208,174,0,322,0,174,0,
+IpDrv,14,83,52,61,22,0,52,0,22,0,
+Sharpeffects,158,40,38,24,16,0,38,0,16,0,
+StargateContent,567,1834,980,1312,522,0,979,1,522,0,1 flipped literal(s) in a declaration the emitter did not change
+StargateGame,306,3256,2815,2101,1155,0,2800,15,1155,0,15 flipped literal(s) in a declaration the emitter did not change
+StargateMenus,98,334,218,240,94,0,218,0,94,0,
+StargateVehicles,142,545,388,371,174,0,388,0,174,0,
+Stargateeffects,77,58,24,41,17,0,24,0,17,0,
+UDebugMenu,38,157,174,111,46,0,174,0,46,0,
+UPreview,4,13,5,9,4,0,5,0,4,0,
+UWindow,78,731,357,546,185,0,357,0,185,0,
+UnrealEd,12,0,0,0,0,0,0,0,0,0,
+(census),2319,11689,7887,8065,3624,0,7864,23,3624,0,bool literals flipped inside function bodies
