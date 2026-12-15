@@ -3064,6 +3064,24 @@ report cites file-level evidence for each claim.
       333/1,244 bodies/operands on `PickDestination`, 333/4,279 on the cascade, 333/4,317 and 4,315 on the two
       superdrops (`docs/COMPILE.md`; residuals named in `docs/UNKNOWNS.md` U53: 163 class-level property payloads
       and 6 array-valued defaults tags per StargateMenus run are counted, not rewritten).
+      **The renumber's two counted residuals are decoded (2026-12-14):** a class-level property payload is
+      `[0][0][Next]` + `ArrayDim` + `PropertyFlags` + a compact **Category** name index (the `var(X)` name, 0 when
+      none) + a two-byte field when the Net flag (`0x20`) is set + the kind's type references (0/1/2: `ArrayProperty`'s
+      Inner, `StructProperty`'s struct, `ByteProperty`'s enum, `ObjectProperty`'s class, `ClassProperty`'s metaclass
+      then class, `DelegateProperty`'s function) -- measured on all **11,462** class-level property records in the 18
+      packages (`property_tail()`), 3,876 with a Category, 318 with the net field, 0 unread (the old read took the
+      Category byte for a `0x00` separator and left 163 of StargateMenus's 252 type references stale). The defaults
+      rewrite's block locator was the map-actor `find_block` (agreed with the located defaults start on none of
+      StargateMenus's 98 classes); it now uses `defaults-emit.block_of` -- 1,986 blocks carrying 2,311 object
+      references, including **513 array tags** walked by the declared inner type (301 object, 10 `Class<X>`, 103
+      name, 27 string, 27 atomic struct, 4 primitive, 29 tagged struct). `verify_ref_identity` checks the property
+      refs with the same tail rule and compares every defaults reference on both sides: 155 on StargateMenus's
+      Timer drop (46 property records), 153/34 on `QuestionPage.DoYes`, 100/31 on `RightLockingMenuPanel.Timer`,
+      155/76 on the `SGPageBase.InitComponent` cascade, 11/8 on `PickDestination` (`inventory/package_cascade.csv`,
+      `package_superdrop*.csv` shas moved, byte counts unchanged). Residual counted: **28** array tags nested inside
+      structs with no declared inner type; `defaults block(s) unread` is the classes with no defaults stream
+      (4 StargateMenus, 2 AmbientCreatures). `docs/UNKNOWNS.md` U53 is answered; `docs/COMPILE.md` and
+      `docs/L1_READINESS.md` carry the new counts.
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the
