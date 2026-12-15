@@ -3404,6 +3404,10 @@ def run(args):
         if st.get("defaults"):
             print("   defaults streams: %d written, %d resized" % (st.get("defaults", 0),
                                                                   st.get("defaults_resized", 0)))
+        if st.get("defaults_renumbered_refs"):
+            # A compiled stream is in the shipped export numbering, so a drop above a reference moved it;
+            # the count is separate from `defaults` because a stream can be written unchanged and moved.
+            print("   compiled defaults references shifted: %d" % st["defaults_renumbered_refs"])
         if st.get("texts_changed"):
             print("   text payloads: %d written, %d changed, %d resized"
                   % (st.get("texts", 0), st.get("texts_changed", 0), st.get("texts_resized", 0)))

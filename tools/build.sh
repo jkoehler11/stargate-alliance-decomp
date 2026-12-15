@@ -14,16 +14,19 @@
 # package still has to be the source's own file. Without `--edit` the three gates stay strict.
 #
 # `--drop PACKAGE/CLASS.FUNCTION` is the edit that removes a *declaration*: stage 6 drops its `Function` export and
-# payload and rewrites the header's export count, and the class's text must lose the same block (the `--edit` file
-# above), or the two disagree and stage 6 refuses. The package is an expected diff like an edited one. A record
+# payload and rewrites the header's export count, and the class's text must lose the same block -- either from the
+# `--edit` file above or, when no `--edit` names the class, by the writer's own cut (`--tree-drop`, stage 3's
+# `tree-edit`), so a declaration edit with no replacement file is one flag. The package is an expected diff like an
+# edited one. A record
 # dropped from the middle renumbers every later record, a record another declaration overrides is remapped to that
 # declaration's own `super`, and a record that owns exports takes them with it: a function's parameters and
 # its return value are records of their own, removed in the same pass and renumbered once against the removed
 # set -- indices are positions (`docs/COMPILE.md`, `make package-superdrop`, `make package-cascade`).
 #
 # `--add PACKAGE/CLASS.FUNCTION[=DECLFILE]` is the other half: stage 6 appends a `Function` record built from the
-# rules `inventory/export_front.csv` measured, and the class's text has to carry the new declaration -- so it goes
-# with an `--edit` for that class, exactly as a drop does. A declaration the corpus does not carry has no body in
+# rules `inventory/export_front.csv` measured, and the class's text has to carry the new declaration -- from the
+# `--edit` file for that class, or from `=DECLFILE` inserted into the tree at the end of the class body or the
+# named state's body (`--tree-add`, stage 3's `tree-edit`). `--add` without either is refused at stage 3. A declaration the corpus does not carry has no body in
 # stage 5's output, because the emitter walks the packages' exports and the declaration has no record yet; stage 6
 # compiles it from the same tree (two passes: the record with the bare trailer, the emitter over that one package,
 # then its bytes in the real pass), so `--body HEX` is only for a body the source text does not spell. Which text
