@@ -3302,6 +3302,18 @@ report cites file-level evidence for each claim.
       `renumber_after_removal`): **155** moved on the drop above, the read-back verified 155 defaults refs name
       the same object, and a width change or a reference to a removed record is refused. `docs/COMPILE.md`,
       `docs/REBUILD.md` and `docs/L1_READINESS.md` carry the numbers; `docs/UNKNOWNS.md` U53 the amendment.
+      **A `defaultproperties` edit is one flag in the change loop (2026-12-15):** `tools/build.sh
+      --default-edit PACKAGE/CLASS.PROPERTY=VALUE` compiles that class's block with the line rewritten
+      (`tools/uscript-defaults.py --edits-file`, whose `--edit` is repeatable and filters to the named packages
+      and classes) and stage 6 splices the stream; `IpDrv/MasterServerUplink.MSUPropText="Advertise Server X"`
+      is 83,120 -> 83,122 bytes (sha `6aad968f...`, the same `inventory/package_defaults_edit.csv` records),
+      17 identical + 1 expected edit in 29 s, the shipped value the 18-of-18 control, two packages in one run
+      both built. An edited stream shifts with a `--drop` (3 references beside the 155 shipped ones on the
+      `XBoxLiveFindGameMenu.Timer` sample). An `--edit` file that introduces a `defaultproperties` block used to
+      be silently wrong in both halves (merge overwrote the edit; the block landed in the `ScriptText` payload,
+      `IpDrv.u` 83,120 -> 83,261) and is refused by name; an edit that writes no stream (a `Begin Object`
+      subobject default, `edit-property-absent`, or a misspelt property) fails the stage. `docs/COMPILE.md`,
+      `docs/REBUILD.md`, `docs/L1_READINESS.md` and `docs/UNKNOWNS.md` U53 carry the numbers.
 - [~] 6.3 Ensure deterministic output (fixed timestamps, sorted names) so rebuilt packages diff cleanly between runs.
       **Measured for generated payloads (2026-11-30), still not claimed for a compiler.** Payloads are no longer
       only copied: stage 5-6 writes them from the emitter's output, and **two independent emit runs of the same

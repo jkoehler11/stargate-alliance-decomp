@@ -1583,6 +1583,53 @@ the spliced compiled stream stale. `shift_defaults_refs` now shifts it after the
 compiled defaults references moved (the same 155 the shipped streams carry) and the read-back verified they name
 the same object. The run reports the count (`compiled defaults references shifted: 155`).
 
+## A `defaultproperties` edit is one flag, and an `--edit` block is refused (measured 2026-12-15)
+
+A default could not be edited through the pipeline. Stage 4's merge writes the shipped block over a class's
+`defaultproperties` in the tree, and stage 6 writes the class's `ScriptText` payload from the *unmerged* tree, so
+an `--edit` file carrying a block got both halves wrong at once -- the merge replaced the edited value, and the
+block it carried was written into the `ScriptText` payload. Measured on `IpDrv/MasterServerUplink` with one
+changed string (`MSUPropText="Advertise Server X"`): the build passed, writing `IpDrv.u` 83,120 -> 83,261 bytes
+that carried the literal `defaultproperties` block inside the class's `ScriptText` payload while the class's
+defaults stream was still the shipped 211 bytes -- the edit lost and the payload wrong. An `--edit` file that
+introduces such a block is refused now, naming the class (`FAIL edit: ... introduces a defaultproperties block`).
+
+`--default-edit PACKAGE/CLASS.PROPERTY=VALUE` is the supported way. Stage 4b compiles that class's block from the
+merged tree with the line rewritten (`tools/uscript-defaults.py --edits-file`, which filters to the named packages
+and classes and applies several edits to one class in order), writes the one stream, and stage 6 splices it
+(`--defaults-dir`) -- the `Class` payload resizes when the compiled stream changes length and the tables re-lay.
+The value is the text as the block spells it, quotes included:
+`--default-edit 'IpDrv/MasterServerUplink.MSUPropText="Advertise Server X"'`.
+
+| one `--default-edit` build (`--target hybrid --emit`) | compiled stream | file | manifest |
+|---|---:|---:|---|
+| `IpDrv/MasterServerUplink.MSUPropText="Advertise Server X"` | 211 -> 213 | 83,120 -> **83,122** (sha `6aad968f...`) | 17 identical + 1 expected edit |
+| `IpDrv/MasterServerUplink.MSUPropText="Advertise"` | 211 -> 204 | 83,120 -> **83,113** (sha `7958505e...`) | 17 identical + 1 expected edit |
+| `IpDrv/MasterServerUplink.CachePlayerCount=1` (same length, new value) | 211 -> 211 | 83,120 (sha `9ac94060...`) | 17 identical + 1 expected edit |
+| the shipped value (control) | 211 -> 211 | **identical**, 18 of 18 | 18 identical |
+
+Those three shas are the ones `inventory/package_defaults_edit.csv` records for the same edits made at tool level:
+the pipeline writes the same bytes the writer-level round trip measured, in **28-32 seconds** end to end (stage 4b
+reads one package and compiles one stream, stage 5 walks that package's 111 `Function` payloads, stage 6 writes
+its 111 functions and 14 class texts with 1 payload resized). Two `--default-edit` flags naming two packages build
+both in one run (`ONLY IpDrv,StargateMenus`, `StargateMenus.u` 285,884 -> 285,869, sha `d7bcc58c...`) and build the
+same shas twice. A refusal is not silent: a `Begin Object` subobject's default is not among the class-level lines
+the lines compiler reads (`StargateMenus.ConnectPanel.WinTop=0.08` is refused `edit-property-absent`), and an
+edited class that writes no stream fails the stage (`FAIL uscript-defaults: ... no stream written`, rc 1) instead
+of leaving the package untouched and the build green -- measured through the pipeline with
+`--default-edit IpDrv/MasterServerUplink.NoSuchProp=1` (`FAIL defaults-streams`, `RESULT FAIL`).
+
+Combined with a declaration edit the edited stream shifts with the table:
+`--drop StargateMenus/XBoxLiveFindGameMenu.Timer --default-edit StargateMenus/XBoxLiveFindGameMenu.TitleString='"XBox Live"'`
+gives 284,670 bytes (the drop alone 284,685; `TitleString` is 15 characters shorter), 17 identical + 1 expected edit, one defaults
+stream written and resized, and **3** of its compiled references shifted by `shift_defaults_refs` beside the 155
+shipped ones (1,659 body operands in 333 bodies, 155 defaults refs and 26 subobject refs in 173 blocks all
+verified to name the same object).
+
+**What it does not prove.** Nothing boots: the edited package is still the disc experiment's input, and a
+subobject's own default (a `Begin Object` block in the rendered tree) is outside what the lines compiler reads,
+so it is refused rather than written.
+
 ## What still has to be true before 3.6 can start
 
 1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route or the

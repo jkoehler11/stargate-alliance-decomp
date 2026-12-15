@@ -7,7 +7,7 @@ result is not that it runs: it is *which* stages run. All seven run today — th
 walk over the corpus. `boot` is the one stage that stays SKIP, because it needs a disc and the runtime instrument,
 not another tool here.
 
-A change loop (`--edit`/`--drop`/`--add`) does not pay that walk: it names one package, so stages 5-6 run with
+A change loop (`--edit`/`--drop`/`--add`/`--default-edit`) does not pay that walk: it names one package, so stages 5-6 run with
 `--only` over just that package and the run takes **42 seconds** against ~11 minutes, writing the same bytes the
 full walk does (measured 2026-12-15, the section *the change loop compiles only the package it edited*).
 
@@ -17,6 +17,8 @@ full walk does (measured 2026-12-15, the section *the change loop compiles only 
     SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit # the same, every payload written from the emitter
     SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit \
         --edit StargateMenus/MainMenu=MainMenu.uc             # a compile loop's input: one edited class
+    SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit \
+        --default-edit 'IpDrv/MasterServerUplink.MSUPropText="Advertise Server X"'   # one default edited
 
 One directory per run under `build/rebuild/<UTC>/`, one log per stage, `summary.txt` at the top, nothing committed.
 
@@ -72,6 +74,17 @@ agree at stage 6. Measured: dropping `StargateMenus/SGPageBase.InitComponent` (1
 286,024) each run every stage PASS with **17 identical + 1 expected edit**, and the drop builds the same sha256 on
 a repeat. A compiled defaults stream spliced by `--defaults-dir` is in the shipped numbering and moves with the
 table: **155** references shifted on that drop.
+
+**A default is edited one flag too, and an `--edit` block is refused.** `--default-edit PACKAGE/CLASS.PROPERTY=VALUE`
+rewrites that line when stage 4b compiles the class's block (`tools/uscript-defaults.py --edits-file`) and stage 6
+splices the stream: `IpDrv/MasterServerUplink.MSUPropText="Advertise Server X"` is 83,120 -> 83,122 bytes, **17
+identical + 1 expected edit**, sha `6aad968f...` (the same sha `inventory/package_defaults_edit.csv` records), in
+29 seconds; a value equal to the shipped one is the 18-of-18 control, and two packages in one run build both. An
+edited stream shifts with a drop (`--drop StargateMenus/XBoxLiveFindGameMenu.Timer` beside a 15-character
+`TitleString` edit: 284,670 bytes, 3 compiled references shifted beside the 155 shipped ones), an edit that writes
+no stream fails the stage, and an `--edit` file carrying a `defaultproperties` block is refused by name -- the
+merge replaced the block (the edit lost) and stage 6 wrote it into the `ScriptText` payload (83,120 -> 83,261
+bytes before the gate; `docs/COMPILE.md`).
 
 So 6.1 is *built through repack*: the container is a non-risk (stages 1-2), the input tree carries the defaults
 bytes for **2,319 of 2,319** classes (stages 3-4; the seven the page used to leave are `no-block` — their payloads

@@ -8115,6 +8115,14 @@ with the same rule (`v - count(gone < v)`) and refuses a width change or a refer
 `SGPageBase.InitComponent` drop **155** compiled references moved, and the read-back verified they name the same
 object.
 
+**2026-12-15 (third): the change loop edits a default now.** `tools/build.sh --default-edit
+PACKAGE/CLASS.PROPERTY=VALUE` compiles that class's block with the line rewritten (`tools/uscript-defaults.py
+--edits-file`) and splices the stream, and the shift above runs on the edited stream too (3 references moved on a
+stream edited beside the `XBoxLiveFindGameMenu.Timer` drop, beside the 155 shipped ones). A `Begin Object`
+subobject's default is not edited: those lines are dropped before the compiler reads the block and the edit is
+refused `edit-property-absent` (exit 1) rather than written unchanged; an `--edit` file carrying a
+`defaultproperties` block is refused by the build (`docs/COMPILE.md`).
+
 ## U54. A declaration the corpus does not carry had no body the emitter could compile — answered: the record is built first, with a placeholder
 
 **Question.** `tools/uscript-package.py --add` writes every structural field of a new declaration's record, and its
