@@ -267,6 +267,44 @@ def prop_front(payload, values=PROP_FRONT):
     return vals, off
 
 
+def property_tail(payload, end):
+    """`(category, flags, refs)` for a property payload's tail, `refs` as `(offset, value)`; `None` if not that shape.
+
+    Measured over all **11,462 class-level property records** in the 18 packages -- the function-owned ones
+    `inventory/property_record.csv` covers are the same shape with a zero category. After the front, `ArrayDim` and
+    `PropertyFlags` come a compact **Category** name index (the name a `var(X)` declaration spells, 0 when it spells
+    none), then -- only when `PropertyFlags & 0x20` (the Net flag) -- a two-byte field, then the **type reference(s)**
+    the kind predicts: `ArrayProperty`'s `Inner`, `StructProperty`'s struct, `ByteProperty`'s enum, `ObjectProperty`'s
+    class, `ClassProperty`'s metaclass then class, `DelegateProperty`'s function, and none for the primitive kinds
+    (0/1/2, exact on every record).
+
+    The old reader took `pay[end + 8]` for a `0x00` separator and refused any tail that was not zero there, so every
+    class-level property whose `var(X)` names a category (163 of StargateMenus's 252) was counted unread and its
+    type reference left stale by a middle removal (`docs/UNKNOWNS.md` U53).
+    """
+    if end + 8 > len(payload):
+        return None
+    flags = struct.unpack_from("<I", payload, end + 4)[0]
+    cursor = end + 8
+    try:
+        cat, cursor = sd.read_index(payload, cursor)
+    except IndexError:
+        return None
+    if flags & 0x20:                                  # CPF_Net: a two-byte field sits between the category and the refs
+        if cursor + 2 > len(payload):
+            return None
+        cursor += 2
+    refs = []
+    while cursor < len(payload):
+        start = cursor
+        try:
+            v, cursor = sd.read_index(payload, cursor)
+        except IndexError:
+            return None
+        refs.append((start, v))
+    return cat, flags, refs
+
+
 def property_payload(next_export, flags, ref=0, dim=1, meta=0):
     """The payload a parameter, return-value or local record carries.
 
@@ -582,6 +620,144 @@ def owner_map(exports, name_of):
     return {e["index"] + 1: name_of(e) for e in exports}
 
 
+_CLASS_DEFAULTS = None
+
+
+def class_defaults_ctx():
+    """`(de, supers, declared_all, props_meta, classes, structs)` from the committed tables, loaded once.
+
+    The class-defaults locator is `tools/defaults-emit.py`'s `block_of`: it requires every tag the block names to be
+    a property the class or an ancestor declares, and it searches the whole payload. The old walk here called
+    `prop-stream.find_block` (the map-actor locator, 64-byte window, no declared-name test) on a class payload: on
+    the 98 StargateMenus classes it agreed with the located defaults start on **none** (63 other starts, 33 none, 2
+    with no located block), so the tag references "rewritten" there mostly were not defaults tags at all. Only the
+    five classes whose guess happened to overlap the real stream changed a byte inside it.
+    """
+    global _CLASS_DEFAULTS
+    if _CLASS_DEFAULTS is None:
+        de = _module("defaults_emit", "defaults-emit.py")
+        cd = _module("class_defaults", "class-defaults.py")
+        structs = set()
+        path = os.path.join(ROOT, "inventory", "struct_members.csv")
+        if os.path.exists(path):
+            with open(path, newline="") as fh:
+                for row in csv.DictReader(fh):
+                    if row.get("struct"):
+                        structs.add(row["struct"].lower())
+        classes = set(c.lower() for c in de.class_set())
+        _CLASS_DEFAULTS = (de, cd.super_map(), cd.declared_properties(), de.property_meta(), classes, structs)
+    return _CLASS_DEFAULTS
+
+
+_ARRAY_PRIM = {"float": 4, "int": 4, "byte": 1, "bool": 1}
+_ARRAY_ATOMIC = {"vector": 12, "rotator": 12, "color": 4}
+
+
+def walk_array_refs(pay, pkg, off, size, inner, hits, ctx, st):
+    """Collect the compact object references an `Array`/`FixedArray` defaults tag carries, if its element type is known.
+
+    An array's value region is a compact **count** then that many *untagged* elements, each element's width coming
+    from the property's declared inner type (`inventory/class_properties.csv`'s `friendly_type` -- `render_element`
+    in `defaults-emit` carries the same dispatch). Rewriting a reference needs its exact offset, so this walks the
+    elements the same way for the kinds that are unambiguous: an **object** or **class reference** element is a
+    compact index (the reference to shift), a `name` one is a compact index that does not move, a primitive or
+    atomic struct has a fixed width, an FString's compact length says how many bytes follow, and a tagged struct
+    element is a property block of its own (`ps.read_block`). The walk must tile the value region exactly; anything
+    else -- an enum name, an array inside a struct with no declared type, a non-tiling element -- is counted in
+    `defaults_arrays_unread` and left alone rather than guessed at.
+
+    `Array` of `localized string` (27 tags in the located blocks), `name` (103), object (301), `Class<X>` (10) and
+    the atomic structs (27) are the shapes 1,986 located blocks carry.
+    """
+    de, _supers, _declared, _meta, classes, structs = ctx
+    if not isinstance(inner, str):
+        inner = None
+    end = off + size
+    if inner is None:
+        st["defaults_arrays_unread"] += 1
+        return
+    low = inner.lower()
+    try:
+        count, cur = ps.read_index(pay, off)
+    except IndexError:
+        st["defaults_arrays_unread"] += 1
+        return
+    if count < 0 or count > 65536:
+        st["defaults_arrays_unread"] += 1
+        return
+    if low.startswith("class<") and low.endswith(">"):
+        kind = "ref"
+    elif low in classes:
+        kind = "ref"
+    elif low == "name":
+        kind = "name"
+    elif low in _ARRAY_PRIM:
+        kind = "prim"
+    elif low in ("string", "str"):
+        kind = "string"
+    elif low in _ARRAY_ATOMIC:
+        kind = "atomic"
+    elif low in structs:
+        kind = "struct"
+    else:
+        st["defaults_arrays_unread"] += 1
+        return
+    mine = []
+    for _ in range(count):
+        try:
+            if kind == "ref":
+                start = cur
+                v, cur = ps.read_index(pay, cur)
+                if v > 0:
+                    mine.append((start, v))
+            elif kind == "prim":
+                cur += _ARRAY_PRIM[low]
+            elif kind == "name":
+                _v, cur = ps.read_index(pay, cur)
+            elif kind == "string":
+                n, cur = ps.read_index(pay, cur)
+                cur += n
+            elif kind == "atomic":
+                cur += _ARRAY_ATOMIC[low]
+            else:                                        # a tagged struct element ends at its own `None`
+                fields, rel_end, why = ps.read_block(pay[cur:end], pkg, True)
+                if why != "None":
+                    raise IndexError(why)
+                _walk_defaults_refs(pay, pkg, fields, cur, mine, ctx, st, None, False)
+                cur += rel_end
+        except (IndexError, ValueError):
+            st["defaults_arrays_unread"] += 1
+            return
+        if cur > end:
+            st["defaults_arrays_unread"] += 1
+            return
+    if cur != end:
+        st["defaults_arrays_unread"] += 1
+        return
+    hits.extend(mine)
+
+
+def _walk_defaults_refs(pay, pkg, plist, at, hits, ctx, st, meta_of=None, top=True):
+    """Collect `(offset, value)` for every compact object reference a defaults block's tags carry."""
+    de, _supers, _declared, _meta, classes, structs = ctx
+    for pr in plist:
+        off = at + pr.get("value_offset", 0)
+        t = pr.get("type")
+        if t in ("Object", "Class"):
+            try:
+                v, _ = ps.read_index(pay, off)
+            except Exception:                              # noqa: BLE001 - an unreadable tag is not a guess
+                continue
+            if v > 0:
+                hits.append((off, v))
+        elif t == "Struct":
+            _walk_defaults_refs(pay, pkg, pr.get("fields") or [], off, hits, ctx, st, None, False)
+        elif t in ("Array", "FixedArray"):
+            meta = meta_of(pr.get("name")) if (top and meta_of) else None
+            inner = de.inner_type(meta) if meta else None
+            walk_array_refs(pay, pkg, off, pr.get("size", 0), inner, hits, ctx, st)
+
+
 def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
     """Remove one export from **anywhere** in the table: renumber every later record and every reference to it.
 
@@ -707,26 +883,21 @@ def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
         except (ValueError, IndexError):
             st["prop_tail_unread"] += 1
             continue
-        if end + 9 > len(pay) or pay[end + 8] != 0:
+        tail = property_tail(pay, end)
+        if tail is None:
             st["prop_tail_unread"] += 1
             continue
-        cursor, refs, ok = end + 9, [], True
-        while cursor < len(pay):
-            try:
-                v, cursor = sd.read_index(pay, cursor)
-            except IndexError:
-                ok = False
-                break
-            refs.append(v)
-        if not ok:
-            st["prop_tail_unread"] += 1
+        _cat, _flags, refs = tail
+        if not any(v > 0 for _s, v in refs):
             continue
-        if not any(v > 0 for v in refs):
-            continue
-        out = bytearray(pay[:end + 9])
+        # The bytes before the first reference (the tile through `ArrayDim`, `PropertyFlags`, the Category and the
+        # net field) are copied as they are: a Category is a name index and does not move. Only the references are
+        # re-encoded, so a compact index that crosses a width boundary grows or shrinks the payload.
+        first = refs[0][0]
+        out = bytearray(pay[:first])
         changed = False
         hit_gone = False
-        for v in refs:
+        for _start, v in refs:
             if v in gones:
                 problems.append("%s: export %d's payload still names the removed record %d"
                                 % (os.path.basename(pkg.path), e["index"] + 1, v))
@@ -742,50 +913,35 @@ def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
         prop_tail += 1
     st["prop_tail_refs"] = prop_tail
 
+    ctx = class_defaults_ctx()
+    de, _supers, _declared, props_meta, _classes, _structs = ctx
     for e in ([] if st.get("relax_gone") else pkg.exports):
         if not has_kind or pkg.class_name_of(e) != "Class":
             continue
         pay = rekeyed[e["index"]]
         if not pay:
             continue
+        cls = pkg.name(e["name"])
+        # The class-defaults locator (`defaults-emit.block_of`), not the map-actor `find_block`: it requires every
+        # tag's name to be declared by the class or an ancestor and it searches the whole payload.
         try:
-            props, _end, why = ps.read_block(pay, pkg, want_values=True)
-            base = 0
-            if why != "None":
-                # A class's payload is not the defaults block from its first byte: the record's own native prefix
-                # sits in front of it (`prop-stream.find_block` locates a block that ends exactly at the payload's
-                # end and decodes values cleanly). Using `read_block` at 0 left 40 StargateMenus class blocks
-                # unread -- a residual that looked like "no refs" and was not checked at all.
-                fb = ps.find_block(pay, pkg, min_props=1)
-                if fb is None:
-                    st["defaults_refs_unread"] += 1
-                    continue
-                _count, base, props = fb
-                if not props:
-                    continue
-        except Exception:                                      # noqa: BLE001 - an unreadable block is a residue
+            res = de.block_of(pkg, cls, _supers, _declared)
+        except Exception:                                      # noqa: BLE001 - an unlocated block is a residue
+            res = None
+        if not res or res[0] is None:
             st["defaults_refs_unread"] += 1
             continue
+        props, start, _trailer = res[0]
+        orig = pkg.data[e["offset"]:e["offset"] + e["size"]]
+        # The front pass may have changed the payload's length (a compact index crossing a width boundary); the
+        # defaults stream sits at the payload's tail, so its start moves with that length.
+        start = len(pay) - (len(orig) - start)
+        if start < 0 or start >= len(pay):
+            st["defaults_refs_unread"] += 1
+            continue
+        meta_of = de.prop_meta_for(cls, _supers, props_meta)
         hits = []
-
-        def _walk(plist, at):
-            for pr in plist:
-                off = at + pr.get("value_offset", 0)
-                t = pr.get("type")
-                if t in ("Object", "Class"):
-                    try:
-                        v, _ = ps.read_index(pay, off)
-                    except Exception:                          # noqa: BLE001
-                        continue
-                    if v > 0:
-                        hits.append((off, v))
-                elif t == "Struct":
-                    _walk(pr.get("fields") or [], off)
-                elif t in ("Array", "FixedArray"):
-                    nonlocal arrays_unread
-                    arrays_unread += 1
-
-        _walk(props, base)
+        _walk_defaults_refs(pay, pkg, props, start, hits, ctx, st, meta_of, True)
         buf = bytearray(pay)
         moved_here = 0
         for off, v in hits:
@@ -808,7 +964,7 @@ def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
             rekeyed[e["index"]] = bytes(buf)
             defaults_refs += moved_here
     st["defaults_refs_moved"] = defaults_refs
-    st["defaults_arrays_unread"] = arrays_unread
+    st["defaults_arrays_unread"] = st.get("defaults_arrays_unread", 0)
     st["renumbered"] = moved
     return rekeyed, problems
 
@@ -2515,8 +2671,8 @@ def verify_ref_identity(written_path, shipped_path, gone, remaps=None, relax=Fal
             if t0 != t1:
                 problems.append("%s.%s: %s operand %d names %s, was %d -> %s"
                                 % (key[0], key[2], "ref", v1, t1, v0, t0))
-    # Property records: the type reference after `ArrayDim`/`PropertyFlags`/0x00, matched by the record's own
-    # surviving position (the table's surviving rows are in order on both sides).
+    # Property records: the type reference(s) after `ArrayDim`/`PropertyFlags`/Category (+ the net field), matched
+    # by the record's own surviving position (the table's surviving rows are in order on both sides).
     def prop_refs(pkg, kinds, names, e, idx):
         pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
         if not pay:
@@ -2525,16 +2681,10 @@ def verify_ref_identity(written_path, shipped_path, gone, remaps=None, relax=Fal
             _v, end = prop_front(pay)
         except Exception:                                      # noqa: BLE001
             return None
-        if end + 9 > len(pay) or pay[end + 8] != 0:
+        tail = property_tail(pay, end)
+        if tail is None:
             return None
-        cursor, refs = end + 9, []
-        while cursor < len(pay):
-            try:
-                v, cursor = sd.read_index(pay, cursor)
-            except IndexError:
-                return None
-            refs.append(target(pkg, kinds, names, v))
-        return refs
+        return [target(pkg, kinds, names, v) for _s, v in tail[2]]
 
     surviving0 = [(i + 1, e) for i, e in enumerate(p0.exports) if i + 1 not in gones]
     for k, (old_i, e0) in enumerate(surviving0):
@@ -2549,7 +2699,53 @@ def verify_ref_identity(written_path, shipped_path, gone, remaps=None, relax=Fal
         if r0 != r1:
             problems.append("property %s (export %d) type references %s, was %s"
                             % (p0.name(e0["name"]), k + 1, r1, r0))
-    return problems[:4], {"bodies": checked, "operands": operands}
+    # Class defaults streams: every `Object`/`Class` tag and every object-reference array element, located with the
+    # same declared-property locator the rewrite uses, must name the same object on both sides.
+    ctx = class_defaults_ctx()
+    de, _supers, _declared, props_meta, _classes, _structs = ctx
+
+    def defaults_targets(pkg, kinds, names, cls, meta_of):
+        exp = None
+        for e in pkg.exports:
+            if pkg.class_name_of(e) == "Class" and pkg.name(e["name"]) == cls:
+                exp = e
+                break
+        if exp is None:
+            return None
+        try:
+            res = de.block_of(pkg, cls, _supers, _declared)
+        except Exception:                                      # noqa: BLE001
+            return None
+        if not res or res[0] is None:
+            return None
+        props, start, _trailer = res[0]
+        pay = pkg.data[exp["offset"]:exp["offset"] + exp["size"]]
+        hits = []
+        _walk_defaults_refs(pay, pkg, props, start, hits, ctx, {"defaults_arrays_unread": 0}, meta_of, True)
+        return [target(pkg, kinds, names, v) for _off, v in hits]
+
+    defs = 0
+    for e0 in p0.exports:
+        if p0.class_name_of(e0) != "Class":
+            continue
+        cls = p0.name(e0["name"])
+        if cls not in _supers and cls not in props_meta:
+            continue
+        try:
+            t0 = defaults_targets(p0, k0, n0, cls, de.prop_meta_for(cls, _supers, props_meta))
+        except Exception:                                      # noqa: BLE001
+            continue
+        if not t0:
+            continue
+        try:
+            t1 = defaults_targets(p1, k1, n1, cls, de.prop_meta_for(cls, _supers, props_meta))
+        except Exception:                                      # noqa: BLE001
+            t1 = None
+        if t1 != t0:
+            problems.append("%s's defaults stream references %s, was %s" % (cls, t1, t0))
+            continue
+        defs += len(t0)
+    return problems[:4], {"bodies": checked, "operands": operands, "defaults": defs}
 
 
 def package_paths(args):
@@ -2692,9 +2888,11 @@ def run(args):
                       % (st.get("renumbered", 0), st.get("fronts_moved", 0)))
                 rc = st.get("ref_identity") or {}
                 print("   references renumbered: %d body operand(s) in %d body(ies), %d property record(s), "
-                      "%d defaults tag(s); verified %d body(ies) / %d operand(s) name the same object"
+                      "%d defaults ref(s); verified %d body(ies) / %d operand(s) / %d defaults ref(s) name the same "
+                      "object"
                       % (st.get("body_refs_moved", 0), st.get("body_refs_scan", 0), st.get("prop_tail_refs", 0),
-                         st.get("defaults_refs_moved", 0), rc.get("bodies", 0), rc.get("operands", 0)))
+                         st.get("defaults_refs_moved", 0), rc.get("bodies", 0), rc.get("operands", 0),
+                         rc.get("defaults", 0)))
                 if st.get("defaults_arrays_unread") or st.get("defaults_refs_unread") or st.get("prop_tail_unread"):
                     print("   refs not decoded: defaults array tag(s) %d, defaults block(s) unread %d, "
                           "property payload(s) unread %d"
@@ -3444,6 +3642,59 @@ def check(_args):
                 print("FAIL uscript-package: export %d did not survive the dropped record" % (e["index"] + 1))
                 return 1
         print("ok   uscript-package: dropping the last export rewrites the count and keeps every other payload")
+
+        # A property payload's tail is a Category name index, a two-byte field when the Net flag (0x20) is set, and
+        # the kind's type reference(s) -- not `0x00` + ref. The old read refused every class-level property whose
+        # `var(X)` named a category (163 of StargateMenus's 252), so its type reference stayed stale on a drop.
+        def prop_bytes(next_v, dim, flags, cat, refs, net=None):
+            out = front([0, 0, next_v]) + struct.pack("<i", dim) + struct.pack("<I", flags)
+            out += pw.write_index(cat)
+            if net is not None:
+                out += struct.pack("<H", net)
+            out += b"".join(pw.write_index(v) for v in refs)
+            return out
+
+        plain = prop_bytes(0, 1, 0x1, 5, [3])
+        _v0, end0 = prop_front(plain)
+        tail = property_tail(plain, end0)
+        net = prop_bytes(0, 1, 0x20 | 0x1, 7, [3], net=1226)
+        _v1, end1 = prop_front(net)
+        tail_net = property_tail(net, end1)
+        prim = prop_bytes(0, 1, 0, 4, [])
+        _v2, end2 = prop_front(prim)
+        tail_prim = property_tail(prim, end2)
+        if (tail is None or tail[0] != 5 or [v for _s, v in tail[2]] != [3]
+                or tail_net is None or tail_net[0] != 7 or [v for _s, v in tail_net[2]] != [3]
+                or tail_prim is None or tail_prim[2]):
+            print("FAIL uscript-package: a property tail is not category + (net field) + refs: %r %r %r"
+                  % (tail, tail_net, tail_prim))
+            return 1
+        if tail[2][0][0] != len(plain) - 1:
+            print("FAIL uscript-package: the property tail's ref offset is %d, want %d"
+                  % (tail[2][0][0], len(plain) - 1))
+            return 1
+        print("ok   uscript-package: a property payload tail is its Category, an optional net field, then its refs")
+
+        # An array-valued defaults tag: a compact count then untagged elements whose width is the declared inner
+        # type. Object elements are compact refs to shift; a region that does not tile exactly is counted, not read.
+        ctx_t = (None, {}, {}, {}, {"sound"}, {"somestruct"})
+        arr = pw.write_index(2) + pw.write_index(5) + pw.write_index(9)
+        hits_t = []
+        st_t = collections.Counter()
+        walk_array_refs(arr, None, 0, len(arr), "Sound", hits_t, ctx_t, st_t)
+        bad_arr = pw.write_index(1) + pw.write_index(5) + b"\x00"
+        hits_bad = []
+        st_bad = collections.Counter()
+        walk_array_refs(bad_arr, None, 0, len(bad_arr), "Sound", hits_bad, ctx_t, st_bad)
+        hits_none = []
+        st_none = collections.Counter()
+        walk_array_refs(arr, None, 0, len(arr), None, hits_none, ctx_t, st_none)
+        if ([v for _o, v in hits_t] != [5, 9] or hits_bad or st_bad["defaults_arrays_unread"] != 1
+                or hits_none or st_none["defaults_arrays_unread"] != 1):
+            print("FAIL uscript-package: an array tag's elements are not walked by the declared inner type: %r %r %r"
+                  % (hits_t, hits_bad, hits_none))
+            return 1
+        print("ok   uscript-package: an array-valued defaults tag is walked by its inner type, a non-tiling one counted")
 
         rows = [{"package": "Alpha.u", "functions": "3", "emitted": "3", "carried": "0", "resized": "0",
                  "bytes_shipped": "100", "identical": "1"},
