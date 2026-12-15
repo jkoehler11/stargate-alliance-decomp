@@ -91,9 +91,11 @@ time is not.
 
 ## What is not being claimed
 
-* That the shipped source compiles as a *class*: `L1` in `docs/STATUS.md` is `--`, because no compiler has run a
-  class end to end — the **bodies** compile (`inventory/uscript_emit.csv`), the defaults a class carries are
-  accounted for on 2,319 of 2,319, and their binary streams compile on 1,981 of 1,981 located blocks.
+* That the shipped source compiles as a *class*: `L1` in `docs/STATUS.md` is the emitter's own set — **1,200 of
+  1,200** classes that carry a body compile to the shipped bytes (`inventory/l1_ready.csv`, `docs/L1_READINESS.md`),
+  which is reproduction, not a boot; the defaults a class carries are accounted for on 2,319 of 2,319, and their
+  binary streams compile on 1,981 of 1,981 located blocks. What no compiler run has done is a body that differs from
+  the shipped bytes at class scale, and that is the boot experiment, not this row.
 * That a hybrid build would *behave* identically: bytecode equality on the shipped tree is measured by construction
   (18 of 18 packages byte-identical, `inventory/package_emit.csv`) and the comparator exists
   (`tools/uscript-dis.py --compare`, 3.8); whether a package this project wrote *runs* is the boot experiment on
