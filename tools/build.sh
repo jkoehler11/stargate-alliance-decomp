@@ -14,16 +14,19 @@
 # package still has to be the source's own file. Without `--edit` the three gates stay strict.
 #
 # `--drop PACKAGE/CLASS.FUNCTION` is the edit that removes a *declaration*: stage 6 drops its `Function` export and
-# payload and rewrites the header's export count, and the class's text must lose the same block (the `--edit` file
-# above), or the two disagree and stage 6 refuses. The package is an expected diff like an edited one. A record
+# payload and rewrites the header's export count, and the class's text must lose the same block -- either from the
+# `--edit` file above or, when no `--edit` names the class, by the writer's own cut (`--tree-drop`, stage 3's
+# `tree-edit`), so a declaration edit with no replacement file is one flag. The package is an expected diff like an
+# edited one. A record
 # dropped from the middle renumbers every later record, a record another declaration overrides is remapped to that
 # declaration's own `super`, and a record that owns exports takes them with it: a function's parameters and
 # its return value are records of their own, removed in the same pass and renumbered once against the removed
 # set -- indices are positions (`docs/COMPILE.md`, `make package-superdrop`, `make package-cascade`).
 #
 # `--add PACKAGE/CLASS.FUNCTION[=DECLFILE]` is the other half: stage 6 appends a `Function` record built from the
-# rules `inventory/export_front.csv` measured, and the class's text has to carry the new declaration -- so it goes
-# with an `--edit` for that class, exactly as a drop does. A declaration the corpus does not carry has no body in
+# rules `inventory/export_front.csv` measured, and the class's text has to carry the new declaration -- from the
+# `--edit` file for that class, or from `=DECLFILE` inserted into the tree at the end of the class body or the
+# named state's body (`--tree-add`, stage 3's `tree-edit`). `--add` without either is refused at stage 3. A declaration the corpus does not carry has no body in
 # stage 5's output, because the emitter walks the packages' exports and the declaration has no record yet; stage 6
 # compiles it from the same tree (two passes: the record with the bare trailer, the emitter over that one package,
 # then its bytes in the real pass), so `--body HEX` is only for a body the source text does not spell. Which text
@@ -67,6 +70,7 @@ target=full
 emit=0
 edits=""
 edited=""
+edit_targets=""
 drops=""
 adds=""
 body_hex=""
@@ -142,17 +146,23 @@ done
 
 say() { printf '%s\n' "$*" | tee -a "$summary"; }
 
+# An edited package is named once in `edited`, however many flags name it: an `--edit` and an `--add` on the same
+# class used to pass `--expect-diff` twice, the same answer printed twice.
+add_edited() {  # add_edited PKG
+    case " $edited " in *" $1 "*) ;; *) edited="$edited $1" ;; esac
+}
 # A drop is a table edit as well as a text one, so its package is an expected diff like an `--edit` one: the writer
 # takes the class's text from the *unmerged* tree, so the tree has to lose the declaration too or stage 6 refuses
-# the pair (the derived text and the tree's text disagree).
+# the pair (the derived text and the tree's text disagree). Without an `--edit` for the class the text half is
+# applied to the tree by the writer's own cut (`--tree-drop`), so `--drop PACKAGE/CLASS.FUNCTION` is one flag.
 for spec in $drops; do
     pkg=${spec%%/*}
-    edited="$edited $pkg"
+    add_edited "$pkg"
     say "DROP  $spec  (expected to differ: $pkg.u)"
 done
 for spec in $adds; do
     pkg=${spec%%/*}
-    edited="$edited $pkg"
+    add_edited "$pkg"
     say "ADD   $spec  (expected to differ: $pkg.u)"
 done
 
@@ -252,9 +262,31 @@ if [ -d "$system" ]; then
             continue
         fi
         cp "$src" "$target" || fail=1
-        edited="$edited $pkg"
+        add_edited "$pkg"
+        edit_targets="$edit_targets $pkg/$cls"
         say "EDIT  $dest  <- $src  (expected to differ: $pkg.u)"
     done
+    # A declaration edit's text half when no `--edit` names the class: the cut / the new declaration goes into the
+    # tree with the writer's own rule (`--tree-drop` / `--tree-add`), so `--drop PACKAGE/CLASS.FUNCTION` is one flag
+    # and `--add PACKAGE/CLASS.FUNCTION=DECLFILE` is one flag. An `--add` with no declaration file has no text to
+    # insert, so it is refused here rather than at stage 6's tree/derived comparison.
+    tree_flags=""
+    for spec in $drops; do
+        pkg=${spec%%/*}; dcls=${spec#*/}; dcls=${dcls%%.*}
+        case " $edit_targets " in *" $pkg/$dcls "*) continue ;; esac
+        tree_flags="$tree_flags --tree-drop $spec"
+    done
+    for spec in $adds; do
+        pkg=${spec%%/*}; acls=${spec#*/}; acls=${acls%%.*}
+        case " $edit_targets " in *" $pkg/$acls "*) continue ;; esac
+        case "$spec" in
+            *=*) tree_flags="$tree_flags --tree-add $spec" ;;
+            *) say "FAIL  add: --add $spec with no --edit needs =DECLFILE for its text"; fail=1 ;;
+        esac
+    done
+    if [ -n "$tree_flags" ]; then
+        stage tree-edit python3 tools/uscript-package.py --tree "$out/text-tree" $tree_flags
+    fi
     cp -a "$out/text-tree" "$out/source-tree"
     stage merge-defaults python3 tools/defaults-emit.py "$system" --merge "$out/source-tree"
     # 4b: the defaults half of the compiler's job, written rather than rendered. Every class's

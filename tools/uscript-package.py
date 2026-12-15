@@ -960,6 +960,7 @@ def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
     # several at once, and a table's positions all move together, so the set is shifted in one pass rather than
     # one record at a time against a table that is itself moving.
     gones = {gone} if isinstance(gone, int) else set(gone)
+    st["gone_set"] = sorted(gones)
 
     def shift(v):
         # A positive value is a 1-based export number and moves down by the number of removed records below it.
@@ -1879,6 +1880,38 @@ def pop_name_tail(pkg, after, gone_name, name_floor, st):
         st["names_removed"] += 1
 
 
+def shift_defaults_refs(payload, start, props, gones, meta_of, ctx, pkg=None):
+    """Rewrite the references a *compiled* defaults stream carries from the shipped table to the one with
+    `gones` removed: `(payload, moved, problems)`.
+
+    `--defaults-dir` hands the writer a stream compiled against the shipped export numbering, and a drop above a
+    reference moves it. The splice runs after `renumber_after_removal`, so that pass does not walk this stream;
+    this shifts it with the same rule (`v - count(gone < v)`), and refuses a width change or a reference to a
+    removed record rather than patching one in place.
+    """
+    hits = []
+    _walk_defaults_refs(payload, pkg, props, start, hits, ctx, collections.Counter(), meta_of, True)
+    buf = bytearray(payload)
+    moved = 0
+    problems = []
+    gone = set(gones)
+    for off, v in hits:
+        if v in gone:
+            problems.append("the compiled defaults stream still names the removed record %d" % v)
+            continue
+        nv = v - sum(1 for g in gones if g < v)
+        if nv == v:
+            continue
+        enc = sd.write_index(nv)
+        if len(enc) != len(sd.write_index(v)):
+            problems.append("compiled defaults reference %d -> %d changes the tag's width; the stream has to be "
+                            "compiled against the new table" % (v, nv))
+            continue
+        buf[off:off + len(enc)] = enc
+        moved += 1
+    return bytes(buf), moved, problems
+
+
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
                     drops=None, adds=None, flags_given=None, body_given=None, name_flags=None, at=None,
                     repare=None, link=None, name_floor=None, relax_gone=False):
@@ -2692,11 +2725,32 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             problems.append("%s: the manifest names a %d-byte block at %d, the payload reads %s at %d"
                             % (pkg.name(e["name"]), slen, start, why, end))
             continue
-        blobs[e["index"]] = payload[:start] + stream + payload[start + slen:]
+        payload = payload[:start] + stream + payload[start + slen:]
         st["defaults"] += 1
         if len(stream) != slen:
             st["defaults_resized"] += 1
-        defaults_written[e["index"]] = (start, stream)
+        # A drop above this class's references moved their numbers: the compiled stream was produced against the
+        # shipped table, so its object references sit in the old numbering exactly like the shipped stream
+        # `renumber_after_removal` walked. Shift them here with the same rule, after the splice and before the
+        # stream is recorded, so the read-back's name-level comparison sees the new values.
+        gones = st.get("gone_set") or []
+        if gones:
+            props2, _end2, why2 = ps.read_block(payload[start:], pkg, False)
+            if why2 != "None":
+                problems.append("%s: the compiled defaults stream does not parse (%s)"
+                                % (pkg.name(e["name"]), why2))
+                continue
+            ctx2 = class_defaults_ctx()
+            de2, supers2, _decl2, props_meta2, _classes2, _structs2 = ctx2
+            meta_of = de2.prop_meta_for(pkg.name(e["name"]), supers2, props_meta2)
+            payload, moved, ref_problems = shift_defaults_refs(payload, start, props2, gones, meta_of, ctx2, pkg)
+            if ref_problems:
+                problems.extend("%s: %s" % (pkg.name(e["name"]), m) for m in ref_problems)
+                continue
+            if moved:
+                st["defaults_renumbered_refs"] = st.get("defaults_renumbered_refs", 0) + moved
+        blobs[e["index"]] = payload
+        defaults_written[e["index"]] = (start, payload[start:start + len(stream)])
 
     if at:
         try:
@@ -3350,6 +3404,10 @@ def run(args):
         if st.get("defaults"):
             print("   defaults streams: %d written, %d resized" % (st.get("defaults", 0),
                                                                   st.get("defaults_resized", 0)))
+        if st.get("defaults_renumbered_refs"):
+            # A compiled stream is in the shipped export numbering, so a drop above a reference moved it;
+            # the count is separate from `defaults` because a stream can be written unchanged and moved.
+            print("   compiled defaults references shifted: %d" % st["defaults_renumbered_refs"])
         if st.get("texts_changed"):
             print("   text payloads: %d written, %d changed, %d resized"
                   % (st.get("texts", 0), st.get("texts_changed", 0), st.get("texts_resized", 0)))
@@ -4079,6 +4137,30 @@ def check(_args):
             return 1
         print("ok   uscript-package: a front is read at its kind's length, so a value equal to the name index ends nothing")
 
+        # A compiled defaults stream spliced after a drop is in the shipped numbering and has to move with the
+        # table: the splice calls the same shift, and a width change or a reference to a removed record refuses.
+        ctx2 = class_defaults_ctx()
+        de2, supers2, _decl2, props_meta2, _classes2, _structs2 = ctx2
+        meta_of = de2.prop_meta_for("Core.Object", supers2, props_meta2)
+        blob = b"\x4a" * 4 + pw.write_index(7) + b"\x5a" * 2
+        obj_prop = [{"name": "Owner", "type": "Object", "value_offset": 0}]
+        shifted, moved_n, ref_prob = shift_defaults_refs(blob, 4, obj_prop, [3, 4, 5], meta_of, ctx2)
+        got_v, _ctx = ps.read_index(shifted, 4)
+        if moved_n != 1 or ref_prob or got_v != 4 or shifted[:4] != b"\x4a" * 4 or shifted[5:] != b"\x5a" * 2:
+            print("FAIL uscript-package: a compiled defaults reference 7 with 3,4,5 gone read %s (moved %d)"
+                  % (got_v, moved_n))
+            return 1
+        wide = b"\x00" * 2 + pw.write_index(70)
+        _w, w_moved, w_prob = shift_defaults_refs(wide, 2, obj_prop, [10, 11, 12, 13, 14, 15, 16], meta_of, ctx2)
+        if w_moved or not w_prob or "width" not in w_prob[0]:
+            print("FAIL uscript-package: a compiled defaults reference that changes width was not refused")
+            return 1
+        _d, d_moved, d_prob = shift_defaults_refs(blob, 4, obj_prop, [7], meta_of, ctx2)
+        if d_moved or not d_prob or "removed record 7" not in d_prob[0]:
+            print("FAIL uscript-package: a compiled defaults reference to a removed record was not refused")
+            return 1
+        print("ok   uscript-package: a compiled defaults stream shifts with a drop, and a width change or a gone ref refuses")
+
         # A state declaration's spec names its state (`PACKAGE/CLASS.STATE.FUNCTION`) and the cut narrows to that
         # state's body: a class that spells one function name at class level and again inside a state has two
         # records, and cutting the wrong one would write a package no compiler would produce.
@@ -4285,6 +4367,40 @@ def check(_args):
             return 1
         print("ok   uscript-package: --only filters a dump to the named packages and refuses an absent one")
 
+        # The change loop's text half: `--tree-drop` cuts a declaration out of the tree file with the writer's own
+        # rule and `--tree-add` appends a declaration file, newlines and the UTF-8-of-bytes encoding preserved.
+        tdir = os.path.join(tmp, "tree", "Synth")
+        os.makedirs(tdir)
+        tfile = os.path.join(tdir, "Gate.uc")
+        with open(tfile, "w", encoding="utf-8", newline="") as fh:
+            fh.write(body)
+        ns = argparse.Namespace(tree=os.path.join(tmp, "tree"), tree_drop=["Synth/Gate.Opener"], tree_add=None)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc_drop = run_tree_edits(ns)
+        if rc_drop or open(tfile, encoding="utf-8", newline="").read() != cut_text:
+            print("FAIL uscript-package: --tree-drop did not cut the declaration out of the tree file")
+            return 1
+        ns = argparse.Namespace(tree=os.path.join(tmp, "tree"), tree_drop=["Synth/Gate.Door"], tree_add=None)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc_miss = run_tree_edits(ns)
+        if rc_miss == 0:
+            print("FAIL uscript-package: --tree-drop cut a declaration the text does not carry")
+            return 1
+        with open(tfile, "w", encoding="utf-8", newline="") as fh:
+            fh.write(body)
+        dfile = os.path.join(tmp, "decl.uc")
+        with open(dfile, "w", encoding="utf-8", newline="") as fh:
+            fh.write(new_decl)
+        ns = argparse.Namespace(tree=os.path.join(tmp, "tree"), tree_drop=None,
+                                tree_add=["Synth/Gate.N=" + dfile])
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc_add = run_tree_edits(ns)
+        got_tree = open(tfile, encoding="utf-8", newline="").read()
+        if rc_add or got_tree != body + new_decl or "\r\n" not in got_tree:
+            print("FAIL uscript-package: --tree-add did not append the declaration with its newlines")
+            return 1
+        print("ok   uscript-package: --tree-drop/--tree-add edit the tree file with the writer's own rule")
+
         rows = [{"package": "Alpha.u", "functions": "3", "emitted": "3", "relays": "0", "carried": "0", "resized": "0",
                  "bytes_shipped": "100", "identical": "1"},
                 {"package": "Beta.u", "functions": "4", "emitted": "2", "relays": "1", "carried": "1", "resized": "1",
@@ -4310,6 +4426,67 @@ def check(_args):
             return 1
     print("ok   uscript-package: the doc block round-trips and goes stale when the rows move")
     return 0
+
+
+def _tree_file(tree, pkgname, cls):
+    """The tree's `<Package>/<Class>.uc`, matched case-insensitively (a package filename may differ in case)."""
+    for d in sorted(os.listdir(tree)):
+        if d.lower() == pkgname.lower() and os.path.isdir(os.path.join(tree, d)):
+            for fn in sorted(os.listdir(os.path.join(tree, d))):
+                if fn.lower() == (cls + ".uc").lower():
+                    return os.path.join(tree, d, fn)
+            raise ValueError("the tree has no %s.uc under %s" % (cls, pkgname))
+    raise ValueError("the tree has no %s directory" % pkgname)
+
+
+def run_tree_edits(args):
+    """Apply a declaration edit to the extracted tree with the writer's own cut/insert rule.
+
+    `tools/build.sh`'s change loop hands `--drop`/`--add` the same text edit the writer derives, so a declaration
+    edit is one flag on the command line: `--tree-drop PACKAGE/CLASS[.STATE].FUNCTION` cuts the declaration with
+    `drop_declaration` and `--tree-add PACKAGE/CLASS[.STATE].FUNCTION=DECLFILE` inserts the declaration file's text
+    at the end of the class body (or at the end of the named state's body). The file is read and written as UTF-8
+    of every byte -- the convention `tree_texts` reads -- with newlines preserved, so the insert is the exact
+    inverse the round trip measures and the writer's tree/derived comparison still agrees.
+    """
+    bad = 0
+    for spec in args.tree_drop or []:
+        try:
+            pkg, cls, state, fname = split_decl_spec(spec)
+            path = _tree_file(args.tree, pkg, cls)
+            with open(path, encoding="utf-8", newline="") as fh:
+                text = fh.read()
+            new, cut = drop_declaration(text, fname, state=state)
+        except (ValueError, OSError) as exc:
+            print("FAIL uscript-package: --tree-drop %s: %s" % (spec, exc))
+            bad += 1
+            continue
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(new)
+        print("TREE-DROP %s/%s.%s: -%d characters, -%d line(s)" % (pkg, cls, fname, cut[0], cut[1]))
+    for spec in args.tree_add or []:
+        if "=" not in spec:
+            print("FAIL uscript-package: --tree-add takes PACKAGE/CLASS[.STATE].FUNCTION=DECLFILE")
+            bad += 1
+            continue
+        where, declfile = spec.split("=", 1)
+        try:
+            pkg, cls, state, fname = split_decl_spec(where)
+            path = _tree_file(args.tree, pkg, cls)
+            with open(path, encoding="utf-8", newline="") as fh:
+                text = fh.read()
+            with open(declfile, encoding="utf-8", newline="") as fh:
+                decl = fh.read()
+            anchor = state_anchor(text, state) if state else None
+            new, at = insert_declaration(text, decl, anchor)
+        except (ValueError, OSError) as exc:
+            print("FAIL uscript-package: --tree-add %s: %s" % (spec, exc))
+            bad += 1
+            continue
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(new)
+        print("TREE-ADD  %s/%s.%s: +%d characters at %d" % (pkg, cls, fname, len(decl), at))
+    return 1 if bad else 0
 
 
 def main():
@@ -4363,6 +4540,13 @@ def main():
     ap.add_argument("--name-flags", metavar="WORD",
                     help="the flags word a name entry appended for a new declaration carries (default 0x70010, the "
                          "packages' modal word)")
+    ap.add_argument("--tree-drop", action="append", metavar="PACKAGE/CLASS[.STATE].FUNCTION",
+                    help="cut that declaration out of the extracted source tree (`--tree TREE`) with the writer's "
+                         "own rule: the change loop's text half when no `--edit` names the class")
+    ap.add_argument("--tree-add", action="append", metavar="PACKAGE/CLASS[.STATE].FUNCTION=DECLFILE",
+                    help="insert that declaration file into the extracted tree (`--tree TREE`), at the end of the "
+                         "class body or the named state's body")
+    ap.add_argument("--tree", metavar="TREE", help="the extracted source tree the --tree-drop/--tree-add modes edit")
     ap.add_argument("--roundtrip-new", action="append", metavar="PACKAGE/CLASS.FUNCTION=DECL",
                     help="add a declaration the corpus does not carry (with --body) and drop it again: the shipped "
                          "file must come back byte for byte")
@@ -4381,6 +4565,11 @@ def main():
         args.compile_tree = args.text_dir
     if args.check:
         return check(args)
+    if args.tree_drop or args.tree_add:
+        if not args.tree:
+            print("FAIL uscript-package: --tree-drop/--tree-add need --tree TREE")
+            return 2
+        return run_tree_edits(args)
     if args.write_doc or args.check_doc:
         path = args.write_doc or args.check_doc
         inv = args.csv or os.path.join(ROOT, "inventory", "package_emit.csv")

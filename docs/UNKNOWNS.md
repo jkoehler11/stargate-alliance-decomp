@@ -8107,6 +8107,14 @@ stream (4 in StargateMenus, 2 in AmbientCreatures); the drop artifacts reproduce
 block too, the renumber did not walk it, and U55 measures and closes that: 167 blocks / 187 references over the 18
 packages, six blocks stale on the StargateMenus mid-removal before the fix.
 
+
+**2026-12-15 (second): a *compiled* defaults stream is in the shipped numbering too.** `--defaults-dir` streams are
+written against the shipped export table and are spliced after `renumber_after_removal`, which walks the shipped
+stream, so a drop above a reference left the compiled one stale. `shift_defaults_refs` shifts the spliced stream
+with the same rule (`v - count(gone < v)`) and refuses a width change or a reference to a removed record; on the
+`SGPageBase.InitComponent` drop **155** compiled references moved, and the read-back verified they name the same
+object.
+
 ## U54. A declaration the corpus does not carry had no body the emitter could compile — answered: the record is built first, with a placeholder
 
 **Question.** `tools/uscript-package.py --add` writes every structural field of a new declaration's record, and its

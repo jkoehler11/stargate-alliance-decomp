@@ -3288,6 +3288,20 @@ report cites file-level evidence for each claim.
       regenerated) and `--check` drives both collisions. `docs/REBUILD.md`, `docs/COMPILE.md` and
       `docs/L1_READINESS.md` carry the tables; the emitter still needs the whole tree (`--only` filters the walk,
       not the source index).
+      **A declaration edit in the change loop is one flag (2026-12-15):** `--drop PACKAGE/CLASS.FUNCTION` and
+      `--add PACKAGE/CLASS.FUNCTION=DECLFILE` no longer need a companion `--edit`: stage 3 runs a `tree-edit`
+      stage (`tools/uscript-package.py --tree-drop`/`--tree-add`) that applies the writer's own cut / declaration
+      insert to the tree, so the tree and the derived text still agree at stage 6, and `--add` with neither is
+      refused there. A package is named once in `edited` however many flags name it. Measured one-flag builds:
+      `--drop StargateMenus/SGPageBase.InitComponent` (1,809 -> 1,806 exports, file 285,884 -> 284,991, 17
+      identical + 1 expected edit, sha256 `66d2a2a4...`, tree cut -634 characters / -22 lines) and `--add
+      StargateMenus/SinglePlayerNewGame.DoAnswer=doanswer.uc` (`function int DoAnswer() { return 42; }`, tree +44
+      characters, file 285,884 -> 286,024, 17 identical + 1 expected edit, sha256 `fa72b7eb...`), the drop built
+      the same sha on a repeat. The compiled defaults stream `--defaults-dir` splices is in the shipped export
+      numbering, so a drop shifts its references too (`shift_defaults_refs`, same rule as
+      `renumber_after_removal`): **155** moved on the drop above, the read-back verified 155 defaults refs name
+      the same object, and a width change or a reference to a removed record is refused. `docs/COMPILE.md`,
+      `docs/REBUILD.md` and `docs/L1_READINESS.md` carry the numbers; `docs/UNKNOWNS.md` U53 the amendment.
 - [~] 6.3 Ensure deterministic output (fixed timestamps, sorted names) so rebuilt packages diff cleanly between runs.
       **Measured for generated payloads (2026-11-30), still not claimed for a compiler.** Payloads are no longer
       only copied: stage 5-6 writes them from the emitter's output, and **two independent emit runs of the same
