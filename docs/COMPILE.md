@@ -1558,6 +1558,31 @@ filter is on the walk, not the context: the emitter reads the whole tree's sourc
 one-package tree leaves 192 of 334 bodies unmodelled. What this does not change is the construct frontier
 (`docs/UNKNOWNS.md` U52) and nothing here boots (`docs/L1_READINESS.md`).
 
+
+### A declaration edit is one flag, and the tree is cut by the writer's own rule
+
+`--drop PACKAGE/CLASS.FUNCTION` and `--add PACKAGE/CLASS.FUNCTION=DECLFILE` used to need a companion `--edit` file
+spelling the same text change, because stage 6 compares the text it derives from the declaration edit with the
+tree's text and refuses a disagreement. Stage 3 now applies that text half itself when no `--edit` names the class:
+the new `tree-edit` stage calls `tools/uscript-package.py --tree TREE --tree-drop ...` / `--tree-add ...`, which cut
+the declaration with the writer's own `drop_declaration` rule and insert a declaration file at the end of the class
+body (or the named state's body) with its newlines preserved as UTF-8 of every byte. `--add` with neither an
+`--edit` nor `=DECLFILE` is refused at stage 3 rather than at stage 6's tree/derived comparison, and a package is
+named once in `edited` however many flags name it (an `--edit` and an `--add` on one class used to pass
+`--expect-diff` twice). `uscript-package.py --check` drives both tree edits on a synthetic class.
+
+| one-flag change-loop build (`--target hybrid --emit`) | result |
+|---|---|
+| `--drop StargateMenus/SGPageBase.InitComponent` | 1,809 -> 1,806 exports, file 285,884 -> 284,991, **17 identical + 1 expected edit**, sha256 `66d2a2a4...`; tree cut -634 characters / -22 lines; the same sha on a repeat |
+| `--add StargateMenus/SinglePlayerNewGame.DoAnswer=doanswer.uc` | `function int DoAnswer() { return 42; }`, tree +44 characters, file 285,884 -> 286,024, **17 identical + 1 expected edit**, sha256 `fa72b7eb...` |
+
+**A compiled defaults stream is in the shipped numbering.** `--defaults-dir` streams are produced against the
+shipped export table, and `renumber_after_removal` walks the *shipped* stream -- so a drop above a reference left
+the spliced compiled stream stale. `shift_defaults_refs` now shifts it after the splice with the same rule
+(`v - count(gone < v)`), refusing a width change or a reference to a removed record; on the drop above **155**
+compiled defaults references moved (the same 155 the shipped streams carry) and the read-back verified they name
+the same object. The run reports the count (`compiled defaults references shifted: 155`).
+
 ## What still has to be true before 3.6 can start
 
 1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route or the

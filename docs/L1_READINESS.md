@@ -1408,3 +1408,20 @@ approximation: a full-emit build of the same edited tree agrees on **18 of 18 pa
 **What it does not prove.** Nothing boots: the edited package this path writes is the disc experiment's input,
 not a run, and the edit is a literal changed at the same statement, not a new construct (`docs/UNKNOWNS.md` U52).
 
+## A declaration edit is one flag in the change loop (measured 2026-12-15)
+
+The change loop's `--edit` replaced a class file wholesale, and a `--drop` or `--add` also needed one spelling the
+same text change: stage 6 compares the text it derives from the declaration edit with the tree's text and refuses
+a disagreement. Stage 3 now applies that text half itself (`tree-edit`, `uscript-package.py --tree-drop` /
+`--tree-add`), cutting with the writer's own `drop_declaration` rule and inserting a declaration file with its
+newlines preserved, so a declaration edit is one flag.
+
+| one-flag build (`tools/build.sh --target hybrid --emit`) | manifest | file |
+|---|---|---|
+| `--drop StargateMenus/SGPageBase.InitComponent` | 17 identical + 1 expected edit | 285,884 -> 284,991 bytes (`66d2a2a4...`), 1,809 -> 1,806 exports, 23 overrides remapped |
+| `--add StargateMenus/SinglePlayerNewGame.DoAnswer=doanswer.uc` | 17 identical + 1 expected edit | 285,884 -> 286,024 bytes (`fa72b7eb...`), 334 functions |
+
+The drop also shifts the compiled defaults streams `--defaults-dir` splices (they are produced against the shipped
+export numbering): **155** references moved with the same rule `renumber_after_removal` applied to the shipped
+streams, and the read-back verified 155 defaults refs name the same object. Both runs are deterministic (the drop
+built the same sha256 on a repeat) and nothing boots; the disc is still the next experiment.

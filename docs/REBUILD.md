@@ -64,6 +64,15 @@ Both tools refuse a package name the dump does not carry rather than writing no 
 absent name). The emitter still needs the **whole** tree: `--only` filters the walk, not the source index, and a
 one-package tree leaves 192 of `StargateMenus`'s 334 bodies unmodelled (callees the other packages declare).
 
+**A declaration edit is one flag.** `--drop PACKAGE/CLASS.FUNCTION` and
+`--add PACKAGE/CLASS.FUNCTION=DECLFILE` need no `--edit`: the new `tree-edit` stage applies the text half through
+the writer's own cut/insert (`uscript-package.py --tree-drop`/`--tree-add`), so the tree and the derived text still
+agree at stage 6. Measured: dropping `StargateMenus/SGPageBase.InitComponent` (1,809 -> 1,806 exports, file
+285,884 -> 284,991) and adding `SinglePlayerNewGame.DoAnswer` from a 44-character declaration file (file 285,884 ->
+286,024) each run every stage PASS with **17 identical + 1 expected edit**, and the drop builds the same sha256 on
+a repeat. A compiled defaults stream spliced by `--defaults-dir` is in the shipped numbering and moves with the
+table: **155** references shifted on that drop.
+
 So 6.1 is *built through repack*: the container is a non-risk (stages 1-2), the input tree carries the defaults
 bytes for **2,319 of 2,319** classes (stages 3-4; the seven the page used to leave are `no-block` — their payloads
 carry no defaults stream at all, `docs/COMPILE.md`), stages 5-6 run through the front end and the writer this
