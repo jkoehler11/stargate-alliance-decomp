@@ -127,6 +127,7 @@ sd = _module("uscript_dis", "uscript-dis.py")
 hr = _module("header_run", "header-run.py")
 ps = _module("prop_stream", "prop-stream.py")
 cc = _module("class_chain", "class-chain.py")
+sp = _module("uscript_pad", "uscript-pad.py")
 
 TRAILER = getattr(sd, "TRAILER", b"\x0b\x47")
 
@@ -1649,6 +1650,45 @@ def name_unreferenced(pkg, name_index, texts):
     return True
 
 
+def fit_body_size(body, shipped_len):
+    """`(body, padded_bytes, problem)` for `--keep-payload-sizes`: pad a shorter body with `Nothing`, refuse a longer.
+
+    The guest keeps every payload's serialised size (`docs/L1_READINESS.md`): a body compiled from edited source
+    has to land at the shipped length, and `tools/uscript-pad.py` fills a gap of any size with `Nothing`
+    statements inserted before the top-level `Return`. A body that comes out *longer* cannot be fitted here and is
+    refused by name rather than resized.
+    """
+    if len(body) == shipped_len:
+        return body, 0, None
+    if len(body) > shipped_len:
+        return body, 0, ("the new body is %d bytes, longer than the shipped %d; a payload's size may not change "
+                         "(docs/L1_READINESS.md)" % (len(body), shipped_len))
+    padded, why = sp.pad(body, shipped_len)
+    if padded is None:
+        return body, 0, "the shorter body cannot be padded to %d bytes: %s" % (shipped_len, why)
+    return padded, shipped_len - len(body), None
+
+
+def fit_text_size(new, shipped):
+    """`(new_text, padded_bytes, problem)`: pad a shorter class text with trailing spaces to its shipped byte length.
+
+    The `ScriptText` payload is the text plus a length index and a NUL, so its size is its text's; trailing
+    whitespace is ignored by a parser and lands after the last comment, so a shorter edit is padded back rather
+    than resizing the payload. A longer edit has no such fix and is refused.
+    """
+    try:
+        nb, sb = len(new.encode("latin1")), len(shipped.encode("latin1"))
+    except UnicodeEncodeError:
+        return new, 0, "the class text is not latin-1 encodable"
+    if nb == sb:
+        return new, 0, None
+    if nb > sb:
+        return new, 0, ("the edited class text is %d bytes, longer than the shipped %d; a payload's size may not "
+                        "change (docs/L1_READINESS.md)" % (nb, sb))
+    pad = sb - nb
+    return new + " " * pad, pad, None
+
+
 def text_payload(raw, text):
     """A `TextBuffer` payload carrying `text`: the prologue and zero run are the payload's own, the length is new.
 
@@ -1928,7 +1968,8 @@ def shift_defaults_refs(payload, start, props, gones, meta_of, ctx, pkg=None):
 
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
                     drops=None, adds=None, flags_given=None, body_given=None, name_flags=None, at=None,
-                    repare=None, link=None, name_floor=None, relax_gone=False, sub_defaults=None):
+                    repare=None, link=None, name_floor=None, relax_gone=False, sub_defaults=None,
+                    keep_sizes=False):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
@@ -2006,6 +2047,15 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     problems.append("%s: %s" % (pname, exc))
                     continue
                 new = new_texts[cls_name]
+                if keep_sizes and new != old:
+                    fitted_text, pad_bytes, why = fit_text_size(new, old)
+                    if why:
+                        problems.append("%s.%s: %s" % (pname, cls_name, why))
+                        continue
+                    if pad_bytes:
+                        st["texts_padded"] += 1
+                        st["texts_padded_bytes"] += pad_bytes
+                    new = fitted_text
                 try:
                     blobs[kid["index"]] = text_payload(raw, new)
                 except (ValueError, UnicodeEncodeError) as exc:
@@ -2639,6 +2689,15 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 continue
             st["body_refs_moved"] += _moved_refs
             st["body_refs_scan"] += 1
+        if keep_sizes and not is_relay:
+            fitted, pad_bytes, why = fit_body_size(body, len(old_body))
+            if why:
+                problems.append("%s.%s: %s" % (cls, fname, why))
+                continue
+            if pad_bytes:
+                st["bodies_padded"] += 1
+                st["bodies_padded_bytes"] += pad_bytes
+            body = fitted
         payload = blobs[idx]
         if idx in (st.get("fronts_touched") or ()):
             # This payload's front was rewritten by the table edit (a relinked `Next`, a remapped `Super`), and a
@@ -2835,6 +2894,15 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             blobs[e["index"]] = payload
             defaults_written[e["index"]] = (start, payload[start:start + len(stream)])
 
+    if keep_sizes:
+        for e in pkg.exports:
+            idx = e["index"]
+            if idx in added:
+                continue
+            pay = blobs.get(idx)
+            if pay is not None and len(pay) != e["size"]:
+                problems.append("%s: payload %d (%s) changes size %d -> %d; --keep-payload-sizes cannot pad it"
+                                % (pname, idx + 1, pkg.name(e["name"]), e["size"], len(pay)))
     if at:
         try:
             relocate_records(pkg, blobs, at, st)
@@ -3400,7 +3468,7 @@ def run(args):
                                     add_specs, flags_given,
                                     bytes.fromhex(args.body.replace(" ", "")) if args.body else None,
                                     int(args.name_flags, 0) if args.name_flags else None, at, repare, link,
-                                    sub_defaults=sub_defaults)
+                                    sub_defaults=sub_defaults, keep_sizes=args.keep_payload_sizes)
         if compiled:
             st["add_emitted"] = len(compiled)
             st["add_emitted_stubs"] = sum(1 for b in compiled.values() if b == PLACEHOLDER)
@@ -3514,6 +3582,10 @@ def run(args):
         if st.get("texts_changed"):
             print("   text payloads: %d written, %d changed, %d resized"
                   % (st.get("texts", 0), st.get("texts_changed", 0), st.get("texts_resized", 0)))
+        if st.get("bodies_padded") or st.get("texts_padded"):
+            print("   fitted to shipped size: %d body(ies) padded (%d byte(s)), %d text(s) padded (%d byte(s))"
+                  % (st.get("bodies_padded", 0), st.get("bodies_padded_bytes", 0),
+                     st.get("texts_padded", 0), st.get("texts_padded_bytes", 0)))
     for want in sorted(set(drops or {}) | set(adds or {})) if not args.package else []:
         # `--package` names one file, and a spec may name its class by the package's own name rather than the
         # file's; the check is for a `--dump` run, where a spec can name a package the run does not carry.
@@ -4565,6 +4637,26 @@ def check(_args):
             print("FAIL uscript-package: --check-doc passed on a page that disagrees with the rows")
             return 1
     print("ok   uscript-package: the doc block round-trips and goes stale when the rows move")
+
+    # `--keep-payload-sizes`' two fitters: a shorter body pads with Nothing, a shorter text with spaces; a longer
+    # one of either is refused rather than resized.
+    got, pad, why = fit_body_size(bytes.fromhex("040b47"), 6)
+    if got != bytes.fromhex("0b0b0b040b47") or pad != 3 or why:
+        print("FAIL uscript-package: fit_body_size did not pad a shorter body")
+        return 1
+    got, pad, why = fit_body_size(bytes.fromhex("0b0b0b040b47"), 3)
+    if why is None:
+        print("FAIL uscript-package: fit_body_size accepted a longer body")
+        return 1
+    got, pad, why = fit_text_size("abc", "abcde")
+    if got != "abc  " or pad != 2 or why:
+        print("FAIL uscript-package: fit_text_size did not pad a shorter text")
+        return 1
+    got, pad, why = fit_text_size("abcdef", "abcde")
+    if why is None:
+        print("FAIL uscript-package: fit_text_size accepted a longer text")
+        return 1
+    print("ok   uscript-package: --keep-payload-sizes pads a shorter body/text and refuses a longer one")
     return 0
 
 
@@ -4699,6 +4791,9 @@ def main():
                          "state body")
     ap.add_argument("--roundtrip-state", action="store_true",
                     help="write the round-trip CSV with its `state` column (inventory/package_statedecl.csv)")
+    ap.add_argument("--keep-payload-sizes", action="store_true",
+                    help="pad every changed body/text back to its shipped length and refuse any payload whose size "
+                         "would change (docs/L1_READINESS.md)")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     if not args.compile_tree and args.text_dir:

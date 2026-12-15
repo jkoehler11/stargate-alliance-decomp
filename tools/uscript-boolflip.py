@@ -36,7 +36,7 @@ ROOT = os.environ.get("SG1_ROOT") or (os.getcwd() if os.path.exists(os.path.join
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 COLUMNS = ["package", "files", "bodies", "flips", "identical", "differ", "refused", "changed_bytes",
-           "unmoved", "swap_only", "mismatch", "note"]
+           "unmoved", "inactive", "unexplained", "swap_only", "mismatch", "note"]
 TRUE_OP, FALSE_OP = 0x27, 0x28
 DIFFERS = "an emitted body that differs"
 
@@ -117,19 +117,33 @@ def bool_tokens(toks, text, spans=None, lo=0, hi=None):
     return out
 
 
-def flip_text(text):
-    """`(new_text, flips, spans)`: every bool literal inside a function body flipped, and the count."""
+def flip_text_detail(text):
+    """`(new_text, flips, bodies, inactive)`: the flipped text, and how many of those literals are in an inactive arm.
+
+    A `#ifdefPC`/`#ifdefPS2`/`#ifndefXBox` arm inside an *active* declaration is text this build did not compile
+    (`uscript-package.active_arms` blanks it in place), so a literal inside one is flipped in the edited tree and
+    moves no byte in the emitter's output -- the `inactive` count is the explanation, not an error.
+    """
     spans, toks = body_spans(text)
     hits = bool_tokens(toks, text, spans)
     if not hits:
-        return text, 0, len(spans)
+        return text, 0, len(spans), 0
+    up = _module("uscript_package", "uscript-package.py")
+    active = up.active_arms(text)
+    inactive = sum(1 for s, _w in hits if active[s] == " ")
     out, last = [], 0
     for s, word in hits:
         out.append(text[last:s])
         out.append("false" if word == "true" else "true")
         last = s + len(word)
     out.append(text[last:])
-    return "".join(out), len(hits), len(spans)
+    return "".join(out), len(hits), len(spans), inactive
+
+
+def flip_text(text):
+    """`(new_text, flips, spans)`: every bool literal inside a function body flipped, and the count."""
+    new, flips, bodies, _inactive = flip_text_detail(text)
+    return new, flips, bodies
 
 
 def source_bools(source):
@@ -144,7 +158,9 @@ def score_row(theirs_hex, ours_hex, source):
 
     Every differing byte must be a swap between the two bool opcodes and the emitted value of the n-th difference
     must be the n-th bool literal of the body's source (the snippet may be cut at 300 characters, so it has to
-    agree on the prefix it does carry -- the package-level `flips` total is the exact count). The row's `source`
+    agree on the prefix it does carry -- the package-level `flips` total is the exact count). A literal inside an inactive
+`#ifdef` arm of an active declaration is flipped in the tree and compiled out, so it moves no byte: `inactive`
+counts those and `unexplained` (unmoved minus inactive) is 0 on every row. The row's `source`
     is the **edited** body's text, so the literal it spells is the value the emitter wrote, not the shipped one.
     """
     a = bytes.fromhex(theirs_hex)
@@ -168,8 +184,8 @@ def score_row(theirs_hex, ours_hex, source):
 
 
 def transform_tree(tree, dest):
-    """Copy `tree` to `dest` with every body's bool literals flipped; `{package: [files, flips, bodies]}`."""
-    per = collections.defaultdict(lambda: [0, 0, 0])
+    """Copy `tree` to `dest` with every body's bool literals flipped; `{package: [files, flips, bodies, inactive]}`."""
+    per = collections.defaultdict(lambda: [0, 0, 0, 0])
     for dirpath, _dirs, names in os.walk(tree):
         for name in sorted(names):
             if not name.endswith(".uc"):
@@ -180,13 +196,14 @@ def transform_tree(tree, dest):
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             with open(src, encoding="utf-8", errors="surrogateescape", newline="") as fh:
                 text = fh.read()
-            new, flips, bodies = flip_text(text)
+            new, flips, bodies, inactive = flip_text_detail(text)
             with open(dst, "w", encoding="utf-8", errors="surrogateescape", newline="") as fh:
                 fh.write(new)
             pkg = rel.split(os.sep)[0]
             per[pkg][0] += 1
             per[pkg][1] += flips
             per[pkg][2] += bodies
+            per[pkg][3] += inactive
     return per
 
 
@@ -237,10 +254,13 @@ def report(emit_dir, tree_per, out_dir, out_csv=True):
     tot = collections.Counter()
     for pkg in sorted(set(per) | set(tree_per)):
         c = per.get(pkg, collections.Counter())
-        t = tree_per.get(pkg, [0, 0, 0])
+        t = tree_per.get(pkg, [0, 0, 0, 0])
+        unmoved = t[1] - c["changed_bytes"]
+        unexplained = unmoved - t[3]
         row = {"package": pkg, "files": t[0], "bodies": c["bodies"], "flips": t[1],
                "identical": c["identical"], "differ": c["differ"], "refused": c["refused"],
-               "changed_bytes": c["changed_bytes"], "unmoved": t[1] - c["changed_bytes"],
+               "changed_bytes": c["changed_bytes"], "unmoved": unmoved, "inactive": t[3],
+               "unexplained": unexplained,
                "swap_only": c["swap_only"], "mismatch": c["mismatch"], "note": ""}
         if c["changed_bytes"] > t[1]:
             # More bytes moved than the transform flipped: the emitter wrote a difference no literal accounts
@@ -249,14 +269,18 @@ def report(emit_dir, tree_per, out_dir, out_csv=True):
                             % (pkg, c["changed_bytes"], t[1]))
             row["note"] = "changed_bytes > flips"
         elif c["changed_bytes"] < t[1]:
-            row["note"] = "%d flipped literal(s) in a declaration the emitter did not change" % row["unmoved"]
+            row["note"] = "%d flipped literal(s) in an inactive arm (not compiled)" % row["unmoved"]
+        if row["unexplained"] > 0:
+            problems.append("%s: %d flipped literal(s) moved no byte and are not in an inactive arm"
+                            % (pkg, row["unexplained"]))
         out_rows.append(row)
         for k in ("files", "bodies", "flips", "identical", "differ", "refused", "changed_bytes", "unmoved",
-                  "swap_only", "mismatch"):
+                  "inactive", "unexplained", "swap_only", "mismatch"):
             tot[k] += row[k]
     census = {"package": "(census)", "note": "bool literals flipped inside function bodies"}
     census.update({k: tot[k] for k in ("files", "bodies", "flips", "identical", "differ", "refused",
-                                       "changed_bytes", "unmoved", "swap_only", "mismatch")})
+                                       "changed_bytes", "unmoved", "inactive", "unexplained", "swap_only",
+                                       "mismatch")})
     out_rows.append(census)
     if out_csv:
         os.makedirs(out_dir, exist_ok=True)
@@ -323,6 +347,13 @@ def check(_args):
         print("FAIL uscript-boolflip: a bodyless native took a state block as its body (%d flip(s), %d bod(ies))"
               % (n_flip, n_bodies))
         return 1
+    inner = ("class E extends B;\nfunction bool F()\n{\n#ifdefPC\n\tif (true) return false;\n#endif\n"
+             "\treturn true;\n}\n")
+    _new, n_flip, n_bodies, n_inactive = flip_text_detail(inner)
+    if n_flip != 3 or n_bodies != 1 or n_inactive != 2:
+        print("FAIL uscript-boolflip: an inactive arm inside an active body was not counted (%d flip(s), %d)"
+              % (n_flip, n_inactive))
+        return 1
     arm_text = ("class D extends B;\n#ifdefPC\nfunction bool F()\n{\n\treturn true;\n}\n#endif\n"
                 "#ifdefXBox\nfunction bool F()\n{\n\treturn false;\n}\n#endif\n")
     _new, n_flip, n_bodies = flip_text(arm_text)
@@ -358,6 +389,10 @@ def check(_args):
             print("FAIL uscript-boolflip: %s's unmoved %s is not flips %s minus changed %s"
                   % (r["package"], r["unmoved"], r["flips"], r["changed_bytes"]))
             return 1
+        if int(r["unexplained"]) != int(r["unmoved"]) - int(r["inactive"]) or int(r["unexplained"]):
+            print("FAIL uscript-boolflip: %s's %s unmoved literal(s) are not all in an inactive arm (%s inactive)"
+                  % (r["package"], r["unmoved"], r["inactive"]))
+            return 1
         if int(r["mismatch"]):
             print("FAIL uscript-boolflip: %s has %s unpredicted differing body(ies)" % (r["package"], r["mismatch"]))
             return 1
@@ -386,7 +421,7 @@ def main():
     emit = args.report or os.path.join(work, "emit")
     if args.report:
         # The tree edit is only a count for the report: recompute it in memory, write nothing.
-        tree_per = collections.defaultdict(lambda: [0, 0, 0])
+        tree_per = collections.defaultdict(lambda: [0, 0, 0, 0])
         for dirpath, _dirs, names in os.walk(args.tree):
             for name in sorted(names):
                 if not name.lower().endswith(".uc"):
@@ -394,11 +429,12 @@ def main():
                 src = os.path.join(dirpath, name)
                 with open(src, encoding="utf-8", errors="surrogateescape", newline="") as fh:
                     text = fh.read()
-                _new, flips, bodies = flip_text(text)
+                _new, flips, bodies, inactive = flip_text_detail(text)
                 pkg = os.path.relpath(src, args.tree).split(os.sep)[0]
                 tree_per[pkg][0] += 1
                 tree_per[pkg][1] += flips
                 tree_per[pkg][2] += bodies
+                tree_per[pkg][3] += inactive
     else:
         if not args.dump:
             print("FAIL uscript-boolflip: --dump is required unless --report is given")

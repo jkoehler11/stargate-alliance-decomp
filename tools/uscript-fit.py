@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Fit a constant-return body to a target length by choosing the constant's encoding.
 
-Why this exists: a body may not change the package's length on disk. Growing one payload pushes every later payload to a
-new offset, and the guest page-faults on that (`CR2=0xfff0007b`, kernel idle) while this project's reader accepts the file
-— `docs/L1_READINESS.md` has the six-build matrix. So a recompiled body has to come out at its shipped length, and the
-cheapest honest way to arrange that is the encoding the compiler itself varies: the same integer can be written four ways.
+Why this exists: a payload's serialised size may not change (`docs/L1_READINESS.md`). Payloads may move and a body
+may change in place, but every build whose one payload changed length failed while every build that kept all its
+sizes played, so a recompiled body has to come out at its shipped length. The cheapest honest way to arrange that is
+the encoding the compiler itself varies: the same integer can be written four ways.
 
     IntZero      `04 25`            2 bytes   value 0
     IntOne       `04 26`            2 bytes   value 1

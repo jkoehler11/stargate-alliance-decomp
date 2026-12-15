@@ -1470,3 +1470,20 @@ rebuilds byte-identical, and `--default-edit StargateMenus/InGameMenu.cExitBN.Ca
 (also the subobject row of `inventory/package_defaults_edit.csv`) compiles the block 114 -> 116 bytes and moves
 `StargateMenus.u` 285,884 -> 285,886 with one payload differing. **What it does not prove:** nothing boots — the
 edited subobject package is the runtime stream's disc experiment, not a run.
+
+## A same-size change-loop build: the shape a boot has accepted (measured 2026-12-15)
+
+The size rule above is a constraint on every change the loop makes: a payload's serialised size may not change.
+`tools/uscript-package.py --keep-payload-sizes` (and `tools/build.sh --keep-size`) enforces it: a changed body
+compiled shorter than its shipped body is padded back with `Nothing` statements (`tools/uscript-pad.py`), a
+changed class text shorter than its shipped text is padded back with trailing spaces, and any edit that would
+grow a payload is refused by name rather than resized.
+
+| run | result |
+|---|---|
+| shipped `StargateMenus` tree, writer alone (`--only StargateMenus --keep-payload-sizes`) | 334 bodies, 98 texts, 0 resized, **byte-identical** |
+| `build.sh --target hybrid --emit --keep-size --edit StargateMenus/MainMenu` (`"Build: "` -> `"B: "`) | every stage PASS; `StargateMenus.u` 285,884 -> **285,884** (sha `79be8cb480d6a3bb…`), 1,809 payloads with **0 size differences**, 1 body padded 4 bytes and 1 text padded 4 spaces, pairs shifted 2, manifest 17 identical + 1 expected edit |
+| the same edit lengthened (`"Build: XXXXX"`) | **FAIL** stage `repack`: `the edited class text is 2099 bytes, longer than the shipped 2094; a payload's size may not change` |
+
+The fitted package is the input the disc experiment needs — every export still has its shipped serial size, only
+bytes differ — and nothing here boots it (the runtime stream's instrument).

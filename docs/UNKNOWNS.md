@@ -8324,9 +8324,11 @@ and a class with no block gains one.** Three shapes remained, and each has its o
   An edit on one compiles the block from its tree text (usually empty) and the manifest names `start` at the
   payload's end with `shipped_length` 0, so `uscript-package.py --defaults-dir` appends it: `UWindow/UWindowList.
   CompareCount=3` writes an 8-byte stream (`73 11 22 03 00 00 00 00`), file 652,275 -> 652,283 (sha
-  `974726ea4a1a59fe`), and `block_of` locates the block again on the written package. `Core.Locale` names the
-  limit: its `var const localized string Months[12]` has no property record in the metadata, so `Months(3)` still
-  refuses `undeclared`.
+  `974726ea4a1a59fe`), and `block_of` locates the block again on the written package. `Core.Locale` is not a
+  limit but an empty class in this build: its 17 `var` declarations and its `defaultproperties` block sit inside
+  the class text's `/* ... */` block (`inventory/class_text_comments.csv`: `body-in-comment`, `live_vars` 0,
+  `comment_vars` 17, `comment_defaults` 1; all 53 body-in-comment classes read live_vars 0 / record_properties 0
+  against 214 of 227 live-body classes), so `Months(3)` has no property to name and `undeclared` is correct.
 
 `inventory/package_defaults_edit.csv` carries all **seven** rows (the fifth's sha moved to
 `77beb3c96fc66946`), `docs/COMPILE.md` has the section and table, and `uscript-defaults.py --check` holds the

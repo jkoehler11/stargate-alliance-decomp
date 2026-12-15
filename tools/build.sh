@@ -67,6 +67,12 @@
 #       --default-edit IpDrv/MasterServerUplink.MSUPropText='"Advertise Server X"'   # one default edited
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit \
 #       --default-edit 'StargateMenus/InGameMenu.cExitBN.Caption="Return to Main Menu X"'  # a subobject default
+#   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit --keep-size \
+#       --edit StargateMenus/MainMenu=$WORK/MainMenu.uc   # every payload keeps its shipped size (L1_READINESS)
+#
+# `--keep-size` is the shape the guest has been measured to accept: a payload's serialised size may not change
+# (`docs/L1_READINESS.md`). Stage 6 pads a shorter body with `Nothing` statements and a shorter class text with
+# trailing spaces back to the shipped length and refuses any edit that would grow a payload instead of resizing it.
 #
 # Two targets (PLAN 6.4): `hybrid` is our scripts + the original assets, `full` is our scripts + re-extracted
 # assets. Both run the same compile/repack/describe stages; `hybrid` also places the shipped payloads when the
@@ -85,6 +91,7 @@ dry=0
 
 target=full
 emit=0
+keep=0
 edits=""
 edited=""
 edit_targets=""
@@ -97,6 +104,7 @@ while [ "$#" -gt 0 ]; do
     case "$1" in
         --dry-run) dry=1 ;;
         --emit) emit=1 ;;
+        --keep-size) keep=1 ;;
         --edit)
             shift
             case "${1:-}" in
@@ -152,6 +160,10 @@ while [ "$#" -gt 0 ]; do
     shift
 done
 
+if [ "$keep" = 1 ] && [ "$emit" != 1 ]; then
+    echo "--keep-size needs --emit: without a compiler stage there are no new bodies or texts to fit"
+    exit 2
+fi
 if [ -n "$edits" ] && [ "$emit" != 1 ]; then
     echo "--edit needs --emit: without a compiler stage the edited tree is never written"
     exit 2
@@ -392,6 +404,8 @@ elif [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
     add_flags=$(for spec in $adds; do printf -- '--add %s ' "$spec"; done)
     body_flag=""
     [ -n "$body_hex" ] && body_flag="--body $body_hex"
+    keep_flag=""
+    [ "$keep" = 1 ] && keep_flag="--keep-payload-sizes"
     if [ -n "$only_arg" ]; then
         # The change loop: one package's bodies are compiled (the walk over the whole tree is ~8 minutes, over one
         # package ~12 seconds), the other seventeen are placed from the shipped payloads by the writer's own
@@ -402,13 +416,13 @@ elif [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
         stage place-others python3 tools/pkg-write.py "$system" --rebuild --write "$out/workdir/System"
         stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" --only "$only_arg" \
             --write "$out/workdir/System" --text-dir "$out/text-tree" --compile-tree "$out/text-tree" \
-            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag
+            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag $keep_flag
     else
         stage compile python3 tools/uscript-emit.py --tree "$out/source-tree" --dump "$system" \
             -o "$out/emit" --residue-out "$out/emit/res"
         stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" \
             --write "$out/workdir/System" --text-dir "$out/text-tree" --compile-tree "$out/text-tree" \
-            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag
+            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag $keep_flag
     fi
 elif [ "$emit" = 1 ]; then
     skip compile "--emit needs the dump and a source tree (stage 3)"
