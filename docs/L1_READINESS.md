@@ -1177,7 +1177,9 @@ insertion precedes move by the whole class-text delta. The 6 that do not fit wer
 name the text declares twice, or a shipped pair that is not its declaration's position); the pair rule is now
 derived from the text on 11,687 of 11,687 anchored rows, every tie row placed by its state (the pair sections
 below), so a re-run of this edit is expected to read 334 of 334 -- that re-run is not part of this measurement,
-and the number here is the one taken under the old anchor.
+and the number here is the one taken under the old anchor. **Re-run 2026-12-15: 334 of 334**, the section *The
+change loop edits one package in 42 seconds* below (the first re-run read 329 of 334, and all five were
+`pair_positions`' class-key suffix match, not the pair rule).
 
 **What it does not prove.** Nothing boots: the package this edit writes is an input of the disc experiment
 below, not a run. And a comment is the cheapest text-only edit; a rename or a reformat that changes a
@@ -1377,3 +1379,32 @@ is the same `sha_added` the `DoAnswer` row records.
 **What it does not prove.** The bodies are constructs the corpus already spells, so what is verified is the
 mechanism, not a new construct (`docs/UNKNOWNS.md` U52); and no package with an added record has been booted -- the
 disc is the runtime stream's instrument.
+
+## The change loop edits one package in 42 seconds, and the pair rule reads 334 of 334 (measured 2026-12-15)
+
+The 2026-12-01 edit-invariance section above left one expectation open: the comment-line edit re-run under the
+current pair rule "is expected to read 334 of 334 -- that re-run is not part of this measurement". Re-run for
+`StargateMenus` on today's tree (the transform over the extracted corpus, then the emitter and the writer with
+`--only StargateMenus`, 17 s): **334 of 334** pair positions equal the shipped pair plus the insertions in
+front of the declaration, 0 otherwise (`tools/uscript-invariance.py pair_positions`, `ins=15`).
+
+The first run of that measurement read **329 of 334** and five rows "other". All five were the checker, not the
+writer: `pair_positions` resolved the class's text with `endswith(cls)`, so `MainMenu` took `VSMainMenu`'s text
+and `MapFileList` took `MultiplayerMapFileList`'s (one row, three declarations and one more each = 1 + 4). The
+writer's derive already placed all 334 by the declaration's position. `class_key()` now tries the exact name,
+then the case-insensitive exact name, then a unique suffix, and walks an export's outer chain to the owning
+`Class` for a state declaration; `--check` drives both collisions (`MainMenu` beside `VSMainMenu`, `MapFileList`
+beside `MultiplayerMapFileList`) and a class the package does not carry.
+
+**The loop's cost.** The same edit through `tools/build.sh --edit StargateMenus/MainMenu=…` used to pay the
+whole-corpus walk (524 s emit, 128 s writer, ~11 min the run). Stages 5-6 now take `--only` for the packages the
+edit names, so the run is **42 s** end to end: stage 5 compiles the 334 bodies of that one package in 12 s,
+stage 6 writes it in 1 s, and the untouched seventeen are placed from the shipped payloads through the writer's
+own assembly. The manifest reads **17 identical + 1 expected edit** (`StargateMenus.u` 285,884 → 285,886) and
+`package-check` stays green with the edit as the named difference. The incremental output is not a cheaper
+approximation: a full-emit build of the same edited tree agrees on **18 of 18 packages** (`sha256` equal,
+`be637e55c4d3fda3…` for the edited one in both; `docs/COMPILE.md`, `docs/REBUILD.md`).
+
+**What it does not prove.** Nothing boots: the edited package this path writes is the disc experiment's input,
+not a run, and the edit is a literal changed at the same statement, not a new construct (`docs/UNKNOWNS.md` U52).
+

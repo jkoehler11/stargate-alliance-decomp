@@ -3084,7 +3084,22 @@ def package_paths(args):
     if args.package:
         return [args.package]
     if args.dump:
-        return [os.path.join(args.dump, f) for f in sorted(os.listdir(args.dump)) if f.lower().endswith(".u")]
+        paths = [os.path.join(args.dump, f) for f in sorted(os.listdir(args.dump)) if f.lower().endswith(".u")]
+        # `--only PKG[,PKG]` is the change loop's half of the walk: an `--edit` touches one package, the emitter
+        # was run with `--only` over that package, and the other seventeen are placed from the shipped payloads.
+        # A package named here that is absent from the dump is refused rather than skipped, because a filter that
+        # matches nothing writes zero packages and exits 0 -- a complete report of an empty corpus.
+        if getattr(args, "only", None):
+            want = {p.strip().lower() for p in args.only.split(",") if p.strip()}
+            want = {p if p.endswith(".u") else p + ".u" for p in want}
+            got = {os.path.basename(p).lower() for p in paths}
+            missing = want - got
+            if missing:
+                print("FAIL uscript-package: --only names no package present in the dump: %s"
+                      % ", ".join(sorted(missing)))
+                return []
+            paths = [p for p in paths if os.path.basename(p).lower() in want]
+        return paths
     return []
 
 
@@ -3095,6 +3110,8 @@ def run(args):
         return 1
     paths = package_paths(args)
     if not paths:
+        if getattr(args, "only", None) and args.dump:
+            return 2  # package_paths already named the missing package(s)
         print("FAIL uscript-package: --package or --dump is required")
         return 2
     global PROPERTY_WORDS
@@ -4243,6 +4260,31 @@ def check(_args):
                 return 1
         print("ok   uscript-package: a whole-payload one-tag subobject block is vouched, three impostors refused")
 
+        # `--only` is the change loop's half of a `--dump` walk: it filters the directory to the named packages
+        # (with or without `.u`, any case), refuses a name the dump does not carry rather than writing zero
+        # packages and exiting 0, and leaves the unfiltered walk alone.
+        import contextlib
+        import io
+        od = os.path.join(tmp, "only-dump")
+        os.makedirs(od, exist_ok=True)
+        for fn in ("Alpha.u", "Beta.u"):
+            open(os.path.join(od, fn), "wb").close()
+
+        def _paths(**kw):
+            return [os.path.basename(x) for x in package_paths(argparse.Namespace(package=None, dump=od, **kw))]
+
+        if _paths(only=None) != ["Alpha.u", "Beta.u"] or _paths(only="alpha") != ["Alpha.u"] \
+                or _paths(only="Alpha.u,beta") != ["Alpha.u", "Beta.u"]:
+            print("FAIL uscript-package: the --only filter does not select the named packages: %r %r %r"
+                  % (_paths(only=None), _paths(only="alpha"), _paths(only="Alpha.u,beta")))
+            return 1
+        with contextlib.redirect_stdout(io.StringIO()) as _buf:
+            gone = _paths(only="NoSuchPkg")
+        if gone != [] or "names no package present in the dump" not in _buf.getvalue():
+            print("FAIL uscript-package: --only on an absent package answered %r without naming it" % (gone,))
+            return 1
+        print("ok   uscript-package: --only filters a dump to the named packages and refuses an absent one")
+
         rows = [{"package": "Alpha.u", "functions": "3", "emitted": "3", "relays": "0", "carried": "0", "resized": "0",
                  "bytes_shipped": "100", "identical": "1"},
                 {"package": "Beta.u", "functions": "4", "emitted": "2", "relays": "1", "carried": "1", "resized": "1",
@@ -4274,6 +4316,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--package")
     ap.add_argument("--dump", help="a System directory: every .u in it")
+    ap.add_argument("--only", metavar="PKG", help="write only these packages (comma separated, with or without "
+                                                  ".u): the change loop's half of a `--dump` walk, where the "
+                                                  "emitter ran with `--only` over the same packages. The others "
+                                                  "are placed from the shipped payloads by `tools/build.sh`")
     ap.add_argument("--emit-dir", help="an `uscript-emit.py -o` directory (reads uscript_emit.csv and res/residue.csv)")
     ap.add_argument("--write", help="directory to write the rebuilt packages into")
     ap.add_argument("-o", "--out")

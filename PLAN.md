@@ -3272,6 +3272,22 @@ report cites file-level evidence for each claim.
       bodies, 11,671 identical; its one pair row 328/6 -> 329/5 was stale from an earlier writer change -- the base
       commit's tools write the same). U56 records the answer; `docs/COMPILE.md`, `REBUILD.md`, `L1_READINESS.md`,
       `PATH.md` and `docs/UNKNOWNS.md` U46/U52/U56 carry the numbers.
+      **The change loop compiles only the package an edit names, in 42 seconds (2026-12-15):** stages 5-6 walked the
+      whole corpus for any `--edit` (524 s emit, 128 s writer). `tools/uscript-package.py` now takes the same
+      `--only PKG[,PKG]` filter the emitter already had (refusing a name the dump does not carry, `--check` drives it
+      on a synthetic dump), and `tools/build.sh` hands both tools the packages an `--edit`/`--drop`/`--add` names
+      while `place-others` builds the rest from the shipped payloads through `pkg-write --rebuild`. One `--edit`
+      build (`StargateMenus/MainMenu`, `"Build: "` -> `"Build: X"`): stage 5 **12 s** for 334 bodies, stage 6 **1 s**,
+      the run **42 s** against ~11 min, manifest **17 identical + 1 expected edit** (285,884 -> 285,886,
+      sha256 `be637e55…`). The incremental path writes the full path's bytes: a full-emit writer run over the same
+      edited tree and the change-loop build agree **18 of 18** packages, and `--only StargateMenus` reproduces the
+      334 rows of `inventory/uscript_emit.csv` for that package byte for byte. `tools/uscript-invariance.py`'s
+      `pair_positions` resolved a class text by suffix (`MainMenu` -> `VSMainMenu`), which made 5 of 334 rows read
+      as a wrong pair move; `class_key()` now resolves the exact name and the owning `Class` of a state declaration,
+      the comment-line edit re-run reads **334 of 334** (the old note's stated expectation; `inventory/edit_invariance.csv`
+      regenerated) and `--check` drives both collisions. `docs/REBUILD.md`, `docs/COMPILE.md` and
+      `docs/L1_READINESS.md` carry the tables; the emitter still needs the whole tree (`--only` filters the walk,
+      not the source index).
 - [~] 6.3 Ensure deterministic output (fixed timestamps, sorted names) so rebuilt packages diff cleanly between runs.
       **Measured for generated payloads (2026-11-30), still not claimed for a compiler.** Payloads are no longer
       only copied: stage 5-6 writes them from the emitter's output, and **two independent emit runs of the same
