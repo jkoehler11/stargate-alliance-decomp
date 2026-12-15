@@ -1139,7 +1139,65 @@ def _sole_unary():
 COMPOUND = ("+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=", "$=", "@=")
 
 
+# `--op-pairs PATH`: a census of the operator rows the walk **resolves**, not only the rows the table declares
+# (U52's residue: "a type pair the declaration table lacks"). The key is the pair the walk typed, the row is the
+# one the table answered and `rule` is which branch of `_operator_types` matched -- so a pair the declaration
+# table does not hold is visible beside the implicit rule that covered it. Only the **emitting** outermost call
+# of an expression counts (`typing` is False and the depth is 0), so one operator node is one counted resolution.
+OP_PAIRS = None
+OP_RESULT = [None]
+OP_DEPTH = [0]
+OP_BODY = [0]
+
+
+def _start_op_pairs():
+    global OP_PAIRS
+    OP_PAIRS = {}
+
+
+def _op_pair(rule, sym, typed_a, typed_b, row_a, row_b, token):
+    """Count one resolved operator node into `OP_PAIRS`; a no-op on every run without `--op-pairs`."""
+    if OP_PAIRS is None:
+        return
+    key = (rule, sym, typed_a, typed_b, row_a, row_b, "" if token is None else str(token))
+    hit = OP_PAIRS.get(key)
+    if hit is None:
+        OP_PAIRS[key] = hit = [0, set()]
+    hit[0] += 1
+    hit[1].add(OP_BODY[0])
+
+
+def _write_op_pairs(path):
+    """`rule, symbol, typed_a, typed_b, row_a, row_b, token, sites, bodies` -- the corpus half of the census."""
+    import csv as _csv
+    global OP_PAIRS
+    if OP_PAIRS is None:
+        return 0
+    rows = [{"rule": k[0], "symbol": k[1], "typed_a": k[2], "typed_b": k[3], "row_a": k[4], "row_b": k[5],
+             "token": k[6], "sites": str(v[0]), "bodies": str(len(v[1]))} for k, v in OP_PAIRS.items()]
+    rows.sort(key=lambda r: (r["symbol"], r["typed_a"], r["typed_b"], r["rule"], r["row_a"], r["row_b"]))
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = _csv.DictWriter(fh, ["rule", "symbol", "typed_a", "typed_b", "row_a", "row_b", "token", "sites",
+                                 "bodies"], lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    OP_PAIRS = None
+    return len(rows)
+
+
 def _operator_types(expr, env, site="", root=False, typing=False):
+    """`_operator_types_inner` plus the resolution it last returned, kept in `OP_RESULT` for `--op-pairs`.
+
+    The census counts an **emitted node**, so `_op_pair` is called from `_emit_operator` after its own call: the
+    statement and expression walks ask this function up to three times about one expression (the probe at
+    `emit_expr`, the statement walk's compound test, then the emitter), and recording here would count a node once
+    per question rather than once per node.
+    """
+    OP_RESULT[0] = None
+    return _operator_types_inner(expr, env, site, root, typing)
+
+
+def _operator_types_inner(expr, env, site="", root=False, typing=False):
     """`(symbol, left type, right type, result type, token, position)` for the loosest depth-0 operator, or None.
 
     A `byte` operand is promoted to `int` before the pair is looked up -- `DirtyMask & 254` is `And_IntInt` with the
@@ -1147,6 +1205,7 @@ def _operator_types(expr, env, site="", root=False, typing=False):
     one. `site` and `root` are the *expression's* own type and position, which the mixed `int`/`float` fallback
     reads (`_emit_operator` passes them; `_type_of` does not).
     """
+    OP_RESULT[0] = None
     ops = _operators()
     if not ops:
         return None
@@ -1205,6 +1264,7 @@ def _operator_types(expr, env, site="", root=False, typing=False):
     # `Controller.GetAggroLevel() != AGGRO_High` refused as `(eaggrolevel != byte)` for want of that mapping, and
     # the same mapping is what `_operand` needs to write the `39 3a` (`ByteToInt`) around the call.
     t1, t2 = _enum_byte(t1, env), _enum_byte(t2, env)
+    typed_a, typed_b = t1, t2
     n1, n2 = _numeric(t1, env), _numeric(t2, env)
     if (not typing and root and (site or "").lower() == "int"
             and sym in ("+", "-", "*", "/")):
@@ -1259,6 +1319,7 @@ def _operator_types(expr, env, site="", root=False, typing=False):
             hit = _operators().get((sym, "bool", "bool"))
             if hit is not None:
                 token, ret = hit
+                OP_RESULT[0] = ("sole-row-bool", sym, typed_a, typed_b, "bool", "bool", token)
                 return sym, "bool", "bool", ret, token, at
     # A **float site promotes both operands**, and the promotion is per operand: `W.WinHeight = 12 +
     # MiscBevelT[2].H + MiscBevelB[2].H` ships `Add_FloatFloat(FloatConst 12, IntToFloat(.H), IntToFloat(.H))`
@@ -1304,6 +1365,7 @@ def _operator_types(expr, env, site="", root=False, typing=False):
         hit = _operators().get((sym, "float", "float"))
         if hit is not None:
             token, ret = hit
+            OP_RESULT[0] = ("float-site", sym, typed_a, typed_b, "float", "float", token)
             return sym, "float", "float", ret, token, at
     # A **compound assignment on a byte** keeps the byte operator: the target's declared type picks the family and
     # the right operand converts *down* at its own site, where the expression rule promotes both sides and writes the
@@ -1318,6 +1380,7 @@ def _operator_types(expr, env, site="", root=False, typing=False):
         hit = _operators().get((sym, "byte", "byte"))
         if hit is not None:
             token, ret = hit
+            OP_RESULT[0] = ("byte-compound", sym, typed_a, typed_b, "byte", "byte", token)
             return sym, "byte", "byte", ret, token, at
     # A **promoted subtree** keeps taking the site's expectation, when the pair that promoted it was a
     # both-`int` one. `UPreviewMapListClient.Paint`'s `C.SetPos((WinWidth/2)-(xl/2), 120 + 5 + yl)` ships
@@ -1337,16 +1400,20 @@ def _operator_types(expr, env, site="", root=False, typing=False):
         hit = _operators().get((sym, "float", "float"))
         if hit is not None:
             token, ret = hit
+            OP_RESULT[0] = ("promote-both", sym, typed_a, typed_b, "float", "float", token)
             return sym, "float", "float", ret, token, at
     for a, b in ((n1, n2), (t1, t2)):
         hit = _operators().get((sym, a, b))
         if hit is not None:
             token, ret = hit
+            OP_RESULT[0] = ("exact" if (a, b) == (typed_a, typed_b) else "numeric",
+                            sym, typed_a, typed_b, a, b, token)
             return sym, a, b, ret, token, at
         fn = _operator_fn().get((sym, a, b))
         if fn is not None:
             # A no-index operator has no token at all; `_emit_operator` writes the record the table names, and the
             # result type is still the declaration's (`bool` for `ClockwiseFrom`).
+            OP_RESULT[0] = ("no-index", sym, typed_a, typed_b, a, b, None)
             return sym, a, b, fn[1], None, at
     # `int` against `float`: the table installs the `(float, float)` row and the compiler wraps the int operand in
     # a `PrimitiveCast` -- `Pickup.BotDesireability`'s `RespawnTime < 10` is `b0 01 72 09 39 3f 2c 0a 16`, an
@@ -1380,6 +1447,7 @@ def _operator_types(expr, env, site="", root=False, typing=False):
             hit = _operators().get((sym, a, b))
             if hit is not None:
                 token, ret = hit
+                OP_RESULT[0] = ("compound-target", sym, typed_a, typed_b, a, b, token)
                 return sym, a, b, ret, token, at
     if n1 == "int" or n2 == "int":
         # A **binary** operator's `int` operand is promoted to `float` when the exact pair is not installed and the
@@ -1393,6 +1461,7 @@ def _operator_types(expr, env, site="", root=False, typing=False):
             hit = _operators().get((sym, a, b))
             if hit is not None:
                 token, ret = hit
+                OP_RESULT[0] = ("int-promoted", sym, typed_a, typed_b, a, b, token)
                 return sym, a, b, ret, token, at
     # `$` and `@` are declared `coerce string` on both sides, so a non-string operand is converted with the
     # image's own cast table: `AIMessage.DecRefCount` writes `" msg DecRefCount = : " $ RefCount` as
@@ -1403,7 +1472,9 @@ def _operator_types(expr, env, site="", root=False, typing=False):
         if hit is not None and all(n == "string" or _cast_slots().get((n, "string")) is not None
                                    for n in (n1, n2)):
             token, ret = hit
+            OP_RESULT[0] = ("string-cast", sym, typed_a, typed_b, "string", "string", token)
             return sym, "string", "string", ret, token, at
+    OP_RESULT[0] = ("untyped", sym, typed_a, typed_b, "", "", None)
     return sym, t1, t2, "", None, at
 
 
@@ -2757,6 +2828,8 @@ def _emit_operator(expr, rettype, env, root=False):
     is the same shape one level in, with `d6` (`Divide_VectorFloat` 214).
     """
     op = _operator_types(expr, env, rettype, root)
+    if OP_PAIRS is not None and OP_RESULT[0] is not None:
+        _op_pair(*OP_RESULT[0])
     if op is None:
         raise Refused("a compound expression, which needs the statement walk (no operator row: `%s`)"
                       % _spell(expr))
@@ -6309,6 +6382,7 @@ def emit_stmt(stmt, rettype, env):
 
 def emit_body(body, rettype, env, is_native=False):
     """`(bytes, model, shape)` for a modelled body, or Refused naming what is not modelled."""
+    OP_BODY[0] += 1
     if body is None:
         if is_native:
             # A native declared without a script body is still compiled to a **relay**: one `NativeParm` per
@@ -7175,7 +7249,9 @@ def _source_index(tree, recovered=None):
             classrefs, localtypes_fn, classrefs_fn, (enum_members, proptypes_mod), voids, rets_state)
 
 
-def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None):
+def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None, op_pairs_path=None):
+    if op_pairs_path:
+        _start_op_pairs()
     dis = _dis()
     from ue2pkg import Package                                  # noqa: PLC0415 - only with a real dump
 
@@ -7478,6 +7554,9 @@ def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None)
         for reason, names in examples.items():
             print("  %-60s %s" % (reason[:60], ", ".join(names[:4])))
     print("wrote %s and %s" % (os.path.relpath(path, ROOT), os.path.relpath(jpath, ROOT)))
+    if op_pairs_path:
+        n = _write_op_pairs(op_pairs_path)
+        print("wrote the resolved-operator census (%d row(s)) to %s" % (n, op_pairs_path))
     return 0
 
 
@@ -9728,6 +9807,7 @@ def main():
     ap.add_argument("-o", "--out", default=os.path.join(ROOT, "inventory"))
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--residue-out", metavar="DIR", help="write the refused bodies and their reasons here")
+    ap.add_argument("--op-pairs", metavar="PATH", help="write the resolved-operator census (U52's type-pair residue) here")
     ap.add_argument("--only", metavar="PKG", help="score only these packages (comma separated). A debug aid -- the "
                                                   "artifact it writes is partial and must not be committed")
     ap.add_argument("--recovered", metavar="PATH",
@@ -9745,7 +9825,7 @@ def main():
         # package and exit 2 with a message that named the right package, which reads as a broken dump path.
         only = {p.strip().lower() for p in args.only.split(",") if p.strip()}
         only = {p if p.endswith(".u") else p + ".u" for p in only}
-    return score(args.tree, args.dump, args.out, args.residue_out, only, args.recovered)
+    return score(args.tree, args.dump, args.out, args.residue_out, only, args.recovered, args.op_pairs)
 
 
 if __name__ == "__main__":

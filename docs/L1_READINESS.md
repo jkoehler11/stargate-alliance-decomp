@@ -1,7 +1,9 @@
 # How far each class is from compiling clean (L1)
 
-`docs/STATUS.md` prints `--` for L1 because compilation has never been measured. What *is* measured is the distance
-the emitter itself reports: `tools/uscript-emit.py` decides every body in the dump — modelled byte-identically, or
+`docs/STATUS.md`'s compile row is the emitter's own set from 2026-12-15 — `classes whose bodies compile to the
+shipped bytes (L1)`, **1,200 of 1,200** classes that carry a body (`inventory/l1_ready.csv`); the page used to
+leave L1 at `--` because nothing measured compilation, and the row's source line states what the number is
+(reproduction, not a boot). What *is* measured is the distance the emitter itself reports: `tools/uscript-emit.py` decides every body in the dump — modelled byte-identically, or
 refused with a reason — and `tools/l1-ready.py` joins its two outputs per class into `inventory/l1_ready.csv`. The
 block below is generated from that artifact (and the two joins beside it) by `tools/l1-ready.py --write-doc`, and
 `make ci` fails when it drifts from it.
@@ -1137,7 +1139,9 @@ the source: that body's own last statement is `assert( OldQueryPortNumber == bou
 offset 288 of its 308 bytes. What differs is that operand
 -- the value the compiler writes from the text's position -- so an edit that adds a line and no statement
 still moves those bytes, and a compile loop has to expect it. The emitter is not wrong here: it writes the
-operand from the edited text, which is why an emitted body is the shipped one on the shipped text and
+operand from the edited text, which is why an emitted body is the shipped one on the shipped text and a
+different one on a text that adds a line above an `assert`.
+
 Which number the operand is **is measured, and it is the class text's absolute source line** (uint16): the
 section below compiles those bodies from three edits -- a line inserted inside the body, twelve characters
 inserted on the assert's own line, and a line inserted before the class declaration -- and only the two that
@@ -1162,8 +1166,11 @@ page whose input the corpus does not contain.
 
 The last row is the rule: a pair is a **position**, so a declaration's pair moves by the bytes inserted in
 front of it -- 15 per body ahead of it in its class -- which is why only the 87 declarations that no
-insertion precedes move by the whole class-text delta. The 6 that do not fit are the U46 residue this page
-already carries (a name the text declares twice, or a shipped pair that is not its declaration's position).
+insertion precedes move by the whole class-text delta. The 6 that do not fit were the **old anchor's** residue (a
+name the text declares twice, or a shipped pair that is not its declaration's position); the pair rule is now
+derived from the text on 11,687 of 11,687 anchored rows, every tie row placed by its state (the pair sections
+below), so a re-run of this edit is expected to read 334 of 334 -- that re-run is not part of this measurement,
+and the number here is the one taken under the old anchor.
 
 **What it does not prove.** Nothing boots: the package this edit writes is an input of the disc experiment
 below, not a run. And a comment is the cheapest text-only edit; a rename or a reformat that changes a

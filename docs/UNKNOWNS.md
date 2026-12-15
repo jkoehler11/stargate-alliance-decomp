@@ -8022,6 +8022,23 @@ unchanged in kind: whether the
 compiler would write the same bytes for a construct with no shipped body (no oracle — a `ucc` or a boot), and a
 *type pair* the declaration table lacks, since the census is keyed on declared rows.
 
+**2026-12-15: the type-pair residue is measured, and it is a rule rather than a gap.** The clause left open above
+-- "a *type pair* the declaration table lacks, since the census is keyed on declared rows" -- is the pair the walk
+types, not a row the engine declares. `tools/uscript-emit.py --op-pairs` records every operator node the emitting
+path resolves (typed pair, row answered, token, branch; one record per emitted node, taken in `_emit_operator`), and
+`tools/uscript-operator-pairs.py` (`make operator-pairs`, `inventory/uscript_operator_pairs.csv`, `--check` in
+`make ci`) joins that census to a probe of every `(symbol, pair)` over ten types: **43,710 nodes over the 11,687
+bodies, 499 typed pairs, 32,550 on a pair the declaration table holds and 11,160 on one it does not** -- every one
+answered by a declared row through a named rule (`numeric` for byte/class, `int-promoted`, `string-cast`,
+`compound-target`, `byte-compound`, `float-site`, `promote-both`). The 36 `untyped` nodes are the struct comparisons
+(`==`/`!=` over `color`, `ipaddr`, `mapitem`, `voiceref`, `gameinfo.keyvaluepair`), compiled through the struct path
+(`StructCmpEq` or a class-declared operator record) rather than an operator row. The probe answers the other
+direction: 3,300 cells, 738 resolve and 2,562 have no row and no rule -- a refusal by name, the same limit
+`uscript-constructs.py` records for an unwitnessed spelling. The census closes against `inventory/native_opcodes.csv`
+in both directions: the 80 declared binary rows with a site are all selected, `ClockwiseFrom` is the one tokenless
+row selected, and the 16 never selected are rows with no site. **What is still open** is unchanged: no byte oracle
+for a pair the corpus does not spell (a `ucc` or a boot).
+
 ## U53. A middle removal's payload references — answered: the property tail and the defaults stream are both decoded
 
 `--drop` from the middle of an export table moves every later record, and three kinds of bytes *inside* the
