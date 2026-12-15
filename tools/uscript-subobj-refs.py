@@ -10,23 +10,26 @@ a defaults tag is. A middle removal that skipped them left them naming the recor
 number -- `StargateMenus/XBoxLiveFindGameMenu.Timer` moved six `cPanel` blocks (26 references) one export past
 their targets, and the tool reported success (`docs/COMPILE.md`, `docs/UNKNOWNS.md` U55).
 
-This tool is the census of that population: per package, the non-standard exports, how many the scored subobject
-locator (`defaults-emit.block_for_export`) places, how many it vouches for (`clean`), how many of those carry
-object references and how many references they carry, and the two residues (a block the locator does not place or
+This tool is the census of that population: per package, the non-standard exports, how many the subobject locator
+(`uscript-package.subobject_block`) places, how many it vouches for by the two-tag floor (`clean`) and how many as a
+whole-payload one-tag block (`single`), how many carry an empty block (`empty` -- a lone terminator byte), how many
+of those blocks carry object references and how many references they carry, and the residues (a parse the locator
 does not vouch for; an array tag whose element type the walk cannot read). The walk is the writer's own
 (`uscript-package._walk_defaults_refs`, against the subobject's class and `defaults-emit.prop_meta_for`), so the
-census cannot drift from the renumber it describes.
+census cannot drift from the renumber it describes. `--explain` buckets the unread residue by export kind.
 
     python3 tools/uscript-subobj-refs.py --dump "$SYSTEM_DIR" -o inventory
     python3 tools/uscript-subobj-refs.py --write-doc docs/COMPILE.md
     python3 tools/uscript-subobj-refs.py --check          # no dump, no writes
     python3 tools/uscript-subobj-refs.py --check-doc docs/COMPILE.md
+    python3 tools/uscript-subobj-refs.py --explain "$SYSTEM_DIR"   # the unread residue by export kind
 
 `--check` validates the committed artifact's shape and arithmetic and drives the walker over a synthetic block
 (an `Object` tag and an object-reference array), so a walker change fails the gate naming the offset.
 """
 
 import argparse
+import collections
 import csv
 import importlib.util
 import os
@@ -37,7 +40,8 @@ ROOT = os.environ.get("SG1_ROOT") or (os.getcwd() if os.path.exists(os.path.join
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 MARKERS = ("<!-- generated:subobject-refs -->", "<!-- /generated -->")
-COLUMNS = ["package", "subobjects", "located", "clean", "with_refs", "refs", "unread", "large", "array_unread"]
+COLUMNS = ["package", "subobjects", "located", "clean", "single", "empty", "with_refs", "refs", "unread", "large",
+           "array_unread"]
 ARTIFACT = "subobject_refs.csv"
 STANDARD = ("Class", "Function", "TextBuffer", "State", "Struct")
 
@@ -58,8 +62,8 @@ def _mods():
 def census_package(pkg, up, ctx, std, only_class=None):
     """One package's row: the non-standard exports, the located/vouched blocks, and the references they carry."""
     de, supers, declared, props_meta, _classes, _structs = ctx
-    row = {"subobjects": 0, "located": 0, "clean": 0, "with_refs": 0, "refs": 0, "unread": 0, "large": 0,
-           "array_unread": 0}
+    row = {"subobjects": 0, "located": 0, "clean": 0, "single": 0, "empty": 0, "with_refs": 0, "refs": 0,
+           "unread": 0, "large": 0, "array_unread": 0}
     for e in pkg.exports:
         kind = pkg.class_name_of(e)
         if kind in std or kind in up.PROPERTY_KINDS:
@@ -69,18 +73,24 @@ def census_package(pkg, up, ctx, std, only_class=None):
             row["large"] += 1
             continue
         try:
-            got, _why = de.block_for_export(pkg, e, kind, supers, declared)
+            got, _why = up.subobject_block(pkg, e, kind, de, supers, declared)
         except Exception:                                      # noqa: BLE001 - an unlocated block is a residue
             got = None
-        if got is None:
-            row["unread"] += 1
+        pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
+        if got is None or not got[2]:
+            if pay in (b"", b"\x00"):
+                row["empty"] += 1
+            else:
+                row["unread"] += 1
+            if got is not None:
+                row["located"] += 1
             continue
         props, start, is_clean = got
         row["located"] += 1
-        if not is_clean:
-            row["unread"] += 1
-            continue
-        row["clean"] += 1
+        if len(props) == 1 and start == 0:
+            row["single"] += 1
+        else:
+            row["clean"] += 1
         pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
         hits = []
         st = {"defaults_arrays_unread": 0}
@@ -113,17 +123,20 @@ def census(system_dir):
         row = census_package(pkg, up, ctx, std)
         row["package"] = name
         rows.append(row)
-        print("%-22s sub %4d located %4d clean %4d with_refs %3d refs %4d unread %3d large %2d array_unread %d"
-              % (name, row["subobjects"], row["located"], row["clean"], row["with_refs"], row["refs"],
-                 row["unread"], row["large"], row["array_unread"]), flush=True)
+        print("%-22s sub %4d located %4d clean %4d single %3d empty %3d with_refs %3d refs %4d unread %3d "
+              "large %2d array_unread %d"
+              % (name, row["subobjects"], row["located"], row["clean"], row["single"], row["empty"],
+                 row["with_refs"], row["refs"], row["unread"], row["large"], row["array_unread"]), flush=True)
     total = {c: 0 for c in COLUMNS if c != "package"}
     for row in rows:
         for c in total:
             total[c] += row[c]
     total["package"] = "(census)"
     rows.append(total)
-    print("census: %d package(s), %d subobject export(s), %d located, %d clean, %d block(s) with %d reference(s)"
-          % (len(rows) - 1, total["subobjects"], total["located"], total["clean"], total["with_refs"], total["refs"]))
+    print("census: %d package(s), %d subobject export(s), %d located, %d clean, %d single-tag, %d empty, "
+          "%d unread, %d block(s) with %d reference(s)"
+          % (len(rows) - 1, total["subobjects"], total["located"], total["clean"], total["single"], total["empty"],
+             total["unread"], total["with_refs"], total["refs"]))
     return rows
 
 
@@ -155,11 +168,13 @@ def block(rows):
         return ""
     carry = [r for r in body if _int(r.get("refs"))]
     lines = [
-        "Of **%s** default-subobject exports across %s packages, **%s** are placed by the scored locator and "
-        "**%s** it vouches for; **%s** of those blocks hold **%s** object reference(s) (`inventory/%s`). "
-        "**%s** are not placed or not vouched for and **%s** are over the %s-byte bound -- counted, never rewritten."
-        % (tot["subobjects"], len(body), tot["located"], tot["clean"], tot["with_refs"], tot["refs"], ARTIFACT,
-           tot["unread"], tot["large"], 8192),
+        "Of **%s** default-subobject exports across %s packages, **%s** are placed by the scored locator, **%s** "
+        "vouched for by the two-tag floor and **%s** more as whole-payload one-tag blocks (`inventory/%s`); "
+        "**%s** of those blocks hold **%s** object reference(s). **%s** carry an empty block (a lone terminator "
+        "byte), **%s** are over the %s-byte safety guard and **%s** are unread."
+        % (tot["subobjects"], len(body), tot["located"], tot["clean"], tot["single"], ARTIFACT,
+           tot["with_refs"], tot["refs"], tot["empty"], tot["large"],
+           format(_mods()[1].SUBOBJECT_BLOCK_LIMIT, ","), tot["unread"]),
         "",
         "| package | blocks with references | references | clean blocks |",
         "|---|---:|---:|---:|",
@@ -269,13 +284,19 @@ def check(_args):
             print("FAIL uscript-subobj-refs: %s reads clean %d > located %d > subobjects %d"
                   % (r["package"], vals["clean"], vals["located"], vals["subobjects"]))
             return 1
-        if not (vals["with_refs"] <= vals["clean"] and vals["refs"] >= vals["with_refs"]):
-            print("FAIL uscript-subobj-refs: %s reads %d block(s) with %d reference(s) over %d clean block(s)"
-                  % (r["package"], vals["with_refs"], vals["refs"], vals["clean"]))
+        if not (vals["single"] <= vals["located"] and vals["clean"] + vals["single"] <= vals["located"]):
+            print("FAIL uscript-subobj-refs: %s reads single %d and clean %d over located %d"
+                  % (r["package"], vals["single"], vals["clean"], vals["located"]))
             return 1
-        if vals["unread"] != vals["subobjects"] - vals["clean"] - vals["large"]:
-            print("FAIL uscript-subobj-refs: %s's unread %d is not its subobjects %d minus clean %d and large %d"
-                  % (r["package"], vals["unread"], vals["subobjects"], vals["clean"], vals["large"]))
+        if not (vals["with_refs"] <= vals["clean"] + vals["single"] and vals["refs"] >= vals["with_refs"]):
+            print("FAIL uscript-subobj-refs: %s reads %d block(s) with %d reference(s) over %d vouched block(s)"
+                  % (r["package"], vals["with_refs"], vals["refs"], vals["clean"] + vals["single"]))
+            return 1
+        if vals["unread"] != vals["subobjects"] - vals["clean"] - vals["single"] - vals["empty"] - vals["large"]:
+            print("FAIL uscript-subobj-refs: %s's unread %d is not its subobjects %d minus clean %d, single %d, "
+                  "empty %d and large %d"
+                  % (r["package"], vals["unread"], vals["subobjects"], vals["clean"], vals["single"],
+                     vals["empty"], vals["large"]))
             return 1
         for c in sums:
             sums[c] += vals[c]
@@ -288,6 +309,49 @@ def check(_args):
     return selftest()
 
 
+def explain(system_dir):
+    """The unread residue by export kind: what a drop leaves alone, and whether that kind declares anything."""
+    ue2pkg, up = _mods()
+    ctx = up.class_defaults_ctx()
+    de = ctx[0]
+    supers, declared = ctx[1], ctx[2]
+    std = set(STANDARD)
+    rows = collections.Counter()
+    for name in sorted(os.listdir(system_dir)):
+        if not name.lower().endswith(".u"):
+            continue
+        pkg = ue2pkg.Package(os.path.join(system_dir, name))
+        pkg.read_names()
+        pkg.read_imports()
+        pkg.read_exports()
+        for e in pkg.exports:
+            kind = pkg.class_name_of(e)
+            if kind in std or kind in up.PROPERTY_KINDS:
+                continue
+            if e["size"] > up.SUBOBJECT_BLOCK_LIMIT:
+                rows[(kind, "over-bound")] += 1
+                continue
+            try:
+                got, _why = up.subobject_block(pkg, e, kind, de, supers, declared)
+            except Exception:                                  # noqa: BLE001
+                got = None
+            pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
+            if got is not None and got[2]:
+                continue
+            if pay in (b"", b"\x00"):
+                continue
+            rows[(kind, "unread")] += 1
+    kinds = collections.Counter()
+    for (kind, _reason), n in rows.items():
+        kinds[kind] += n
+    total = sum(rows.values())
+    print("residue: %d unread export(s) over %d kind(s)" % (total, len(kinds)))
+    for kind, n in kinds.most_common():
+        nd = len(de.class_declared(kind, supers, declared))
+        print("  %-32s %4d  class closure declares %d propert%s" % (kind, n, nd, "y" if nd == 1 else "ies"))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--dump", help="a System directory: every .u in it")
@@ -295,9 +359,12 @@ def main():
     ap.add_argument("--write-doc", metavar="PATH")
     ap.add_argument("--check-doc", metavar="PATH")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--explain", metavar="DUMP", help="bucket the unread residue by export kind")
     args = ap.parse_args()
     if args.check:
         return check(args)
+    if args.explain:
+        return explain(args.explain)
     if args.check_doc:
         return check_doc(args.check_doc)
     rows = None

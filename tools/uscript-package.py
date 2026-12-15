@@ -233,12 +233,14 @@ NAME_FLAGS = 0x70010
 
 FRONT_LEN = {"Class": 5, "Function": 6, "State": 6, "Struct": 6}
 
-# The bound a default subobject's payload is scored under (`renumber_after_removal`, `verify_ref_identity`,
-# `tools/uscript-subobj-refs.py`). The subobject locator the class path uses scans **every** offset of a payload,
-# which is O(len) block parses: the 155 `cPanel` blocks of StargateMenus cost 0.1 s while UPreview's three 87-350 KB
-# `Texture` exports never finish, and a texture is not a property block anyway. So an export over the bound is
-# counted (`subobject_large`), not searched -- a named residue rather than a silent skip or a minute per asset.
-SUBOBJECT_BLOCK_LIMIT = 8192
+# The safety guard a default subobject's payload is scored under (`renumber_after_removal`,
+# `verify_ref_identity`, `tools/uscript-subobj-refs.py`). The subobject locator (`subobject_block` below) prefilters
+# its candidate starts on a compact index that names a declared property, which costs 0.09 s on the largest payload
+# in the corpus (`UPreview.iMapListBk`, 349,734 bytes, 15 candidate starts) instead of the minutes a block parse at
+# every offset took. The 8,192-byte bound that used to sit here is retired: the 30 exports it withheld were walked
+# on 2026-12-15 (29 admit no candidate at all, one a two-tag parse the locator does not vouch for) and the census
+# reads 0 over the bound.
+SUBOBJECT_BLOCK_LIMIT = 1 << 20
 
 
 def front_len(pkg, record):
@@ -705,6 +707,85 @@ def class_defaults_ctx():
     return _CLASS_DEFAULTS
 
 
+def subobject_block(pkg, exp, kind, de, supers, declared, floor=2):
+    """`((props, start, clean), reason)` for a default subobject export's property block.
+
+    The rule is `defaults-emit.block_for_export`'s -- every tag names a property the class closure declares, no
+    tag's type contradicts the declaration (`class-defaults.contradictions`), and the block ends within 64 trailer
+    bytes of the payload's last byte, the best candidate winning on `(declared fraction, bad == 0, count, own
+    names, -trailer)` -- with two changes a measurement forced:
+
+    * The candidate starts are **prefiltered**: a start survives only when its first compact index names a
+      declared property, because a clean block names only declared properties, so no clean candidate can start on
+      an undeclared index. A scan of the whole corpus (2,468 subobjects under the old 8,192-byte bound) returns the
+      same clean set and the same start on every one of them as the unfiltered scan, and it costs 0.09 s on the
+      largest payload in the corpus (`UPreview.iMapListBk`, 349,734 bytes, 15 candidate starts) against minutes.
+    * A **one-tag block that is the whole payload** (starts at 0 and ends on the last byte) is a block. The
+      two-property floor `class-defaults.candidates()` applies withheld **180** of them -- the `VoiceSet.VDesc`
+      structs, the `Roster_*` exports' `PlayerName` strings, `SGInteraction.DisplayText`, the
+      `MultiLayerSound.layeredSounds` arrays, a panel's `__OnActivate__Delegate` -- which are clean under this same
+      test and carry **0** object references (`inventory/subobject_refs.csv`, `docs/COMPILE.md`).
+
+    Returns the same shape as `block_for_export`: `((props, start, clean), None)` or `(None, reason)`.
+    """
+    cd = de.cd
+    ps = de.ps
+    data = pkg.data[exp["offset"]:exp["offset"] + exp["size"]]
+    if not data:
+        return None, "no-block"
+    decl = de.class_declared(kind, supers, declared)
+    kinds = cd.kinds_for_class(kind)
+    cands = []
+    for start in range(len(data)):
+        try:
+            nm, _off = ps.read_index(data, start)
+        except Exception:                                      # noqa: BLE001 - an offset that is not an index
+            continue
+        if nm == 0:
+            continue
+        try:
+            nname = pkg.name(nm)
+        except Exception:                                      # noqa: BLE001
+            continue
+        if nname not in decl:
+            continue
+        try:
+            props, end, reason = ps.read_block(data[start:], pkg, False)
+        except Exception:                                      # noqa: BLE001
+            continue
+        if reason != "None" or len(props) < floor:
+            continue
+        if any(p["name"] == "?" for p in props):
+            continue
+        if start + end > len(data):
+            continue
+        trailer = len(data) - (start + end)
+        if trailer > 64:
+            continue
+        cands.append((len(props), start, [p["name"] for p in props], trailer,
+                      cd.contradictions(props, kinds)))
+    best, reason = de.choose_scored(cands, decl, declared.get(kind, set()))
+    if best is not None:
+        _score, _count, start, _names, bad = best
+        clean = best[0][0] == 1.0 and bad == 0
+        try:
+            props, _end, why = ps.read_block(data[start:], pkg, True)
+        except Exception:                                      # noqa: BLE001
+            return None, "unparsed"
+        if why != "None":
+            return None, "unparsed"
+        return (props, start, clean), None
+    # The whole payload as one tag -- the shape `class-defaults.single_declared_block` names for classes.
+    try:
+        props, end, why = ps.read_block(data, pkg, True)
+    except Exception:                                          # noqa: BLE001
+        return None, "unparsed"
+    if (why == "None" and len(props) == 1 and end == len(data) and props[0]["name"] != "?"
+            and props[0]["name"] in decl and cd.contradictions(props, kinds) == 0):
+        return (props, 0, True), None
+    return None, reason or why
+
+
 _ARRAY_PRIM = {"float": 4, "int": 4, "byte": 1, "bool": 1}
 _ARRAY_ATOMIC = {"vector": 12, "rotator": 12, "color": 4}
 
@@ -1064,9 +1145,10 @@ def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
     # used to sit at its number: on `StargateMenus/XBoxLiveFindGameMenu.Timer` six `cPanel` blocks (26 references)
     # named a neighbouring export after the cut while the tool reported success and `verify_ref_identity` passed
     # (`docs/COMPILE.md`, `docs/UNKNOWNS.md` U55). The block is located by the same scored subobject path
-    # (`defaults-emit.block_for_export`), walked by the same `_walk_defaults_refs` against the subobject's own
-    # class, and rewritten against the same `shift()`. `clean` is the locator's own guarantee -- every tag names a
-    # declared property and contradicts none -- so a block it does not vouch for is counted, never rewritten.
+    # (`subobject_block`: the scored path with a prefiltered start list and a whole-payload one-tag rule), walked by
+    # the same `_walk_defaults_refs` against the subobject's own class, and rewritten against the same `shift()`.
+    # `clean` is the locator's own guarantee -- every tag names a declared property and contradicts none -- so a
+    # block it does not vouch for is counted, never rewritten.
     sub_blocks = sub_refs = sub_unread = sub_large = 0
     for e in ([] if st.get("relax_gone") else pkg.exports):
         if not has_kind:
@@ -1081,7 +1163,7 @@ def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
             sub_large += 1
             continue
         try:
-            got, _why = de.block_for_export(pkg, e, kind, _supers, _declared)
+            got, _why = subobject_block(pkg, e, kind, de, _supers, _declared)
         except Exception:                                      # noqa: BLE001 - an unlocated block is a residue
             got = None
         if got is None or not got[2]:
@@ -2943,7 +3025,7 @@ def verify_ref_identity(written_path, shipped_path, gone, remaps=None, relax=Fal
         if e["size"] > SUBOBJECT_BLOCK_LIMIT:
             return None
         try:
-            got, _why = de.block_for_export(pkg, e, kind, _supers, _declared)
+            got, _why = subobject_block(pkg, e, kind, de, _supers, _declared)
         except Exception:                                      # noqa: BLE001
             return None
         if got is None or not got[2]:
@@ -4093,6 +4175,36 @@ def check(_args):
                   "%r %r %r %r" % (hits_nest, st_nest, hits_unk, st_unk))
             return 1
         print("ok   uscript-package: an array tag nested in a struct is walked by its member's declared type")
+
+        # The subobject locator's two rules: a whole-payload one-tag block is vouched (the shape 180 of the
+        # corpus's subobject blocks have, which the two-property floor withheld), and a trailing byte, an
+        # undeclared name or a contradicting tag type is refused rather than called a block.
+        ctx_sub = class_defaults_ctx()
+        de_sub = ctx_sub[0]
+
+        class _StubPkg:
+            def __init__(self, data):
+                self.data = data
+
+            def name(self, i):
+                return ["None", "VBits", "NotAProp"][i]
+
+        good = b"\x01\x01\x2a\x00"              # name VBits, Byte value 42, None terminator
+        one, _why = subobject_block(_StubPkg(good), {"offset": 0, "size": len(good)}, "Texture", de_sub,
+                                    ctx_sub[1], ctx_sub[2])
+        if not one or not one[2] or one[1] != 0 or len(one[0]) != 1 or one[0][0]["name"] != "VBits":
+            print("FAIL uscript-package: a whole-payload one-tag subobject block was not vouched: %r" % (one,))
+            return 1
+        for label, payload in (("trailing byte", good + b"\x99"),
+                               ("undeclared name", b"\x02\x01\x2a\x00"),
+                               ("contradicted type", b"\x01\x24" + b"\x00" * 5)):
+            got_bad, _w = subobject_block(_StubPkg(payload), {"offset": 0, "size": len(payload)}, "Texture",
+                                          de_sub, ctx_sub[1], ctx_sub[2])
+            if got_bad is not None:
+                print("FAIL uscript-package: a %s one-tag payload was read as a serialized block: %r"
+                      % (label, got_bad))
+                return 1
+        print("ok   uscript-package: a whole-payload one-tag subobject block is vouched, three impostors refused")
 
         rows = [{"package": "Alpha.u", "functions": "3", "emitted": "3", "relays": "0", "carried": "0", "resized": "0",
                  "bytes_shipped": "100", "identical": "1"},

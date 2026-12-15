@@ -3237,6 +3237,27 @@ report cites file-level evidence for each claim.
       (`0x00504660`, only dword ref `0x005046d8`) and has no `E8` call site, so the check runs as a commandlet and
       this disc has no command line to launch one with (`tools/vtable-reach.py`; a console boot that typed
       `md5 -s` stopped it zero times).
+      **The subobject locator's floor and bound are measured, and the residue is nine kinds (2026-12-15):** the
+      census left 1,067 subobject exports unplaced and the renumber skipped 30 over its 8,192-byte bound.
+      `tools/uscript-subobject_block` (in `tools/uscript-package.py`) now **prefilters** a candidate start on the
+      first compact index naming a declared property -- the condition every `clean` block satisfies -- and scores
+      the 349,734-byte `UPreview.iMapListBk` in **0.09 s** where the every-offset scan never finished (the 2,468
+      exports under the old bound give the same clean set and the same start as the unfiltered scan; the whole
+      census is 2 s). It also accepts a **whole-payload one-tag block** (start 0, ends on the last byte, every tag
+      declared, no type contradicted), the shape **180** of the unread exports have -- 62 `Roster_*` `PlayerName`
+      strings, 50 `MultiLayerSound.layeredSounds` arrays, 36 `VoiceSet.VDesc` structs, 18
+      `__OnActivate__Delegate` strings, 7 `SGInteraction.DisplayText`, 7 more -- and **none carries an object
+      reference** (the census's 167 blocks / 187 refs are unchanged; the midremove reads 26 refs in **173** blocks,
+      StargateMenus unread 31 -> 13, `package_cascade.csv` unchanged). The 8,192-byte bound is retired to a 1 MiB
+      guard: the 30 exports it withheld were scanned (**29** no candidate, one a two-tag parse of `MipZero` and an
+      undeclared `Color` the locator does not vouch for; `large` reads 0). `tools/uscript-subobj-refs.py --explain`
+      buckets the remaining **769** unread into nine kinds, **641** of them kinds whose class closure declares no
+      property (`Const` 368, `Enum` 222, `PointerProperty` 44, `VertMesh` 4, `StaticMesh` 2, `Font` 1), plus 63
+      `Palette`, 63 `Texture`, 2 `Sound` payloads not clean; **148** are empty blocks (a lone `\x00` terminator).
+      Census columns gain `single` and `empty`; `--check` in `make ci` checks the new arithmetic and the locator's
+      four synthetic cases (`--check` of `uscript-package.py`). `docs/COMPILE.md` has the section, `docs/UNKNOWNS.md`
+      U55 the update, `docs/PATH.md`'s stale "`L1` is `--`" sentence is corrected to the 1,200-of-1,200 row, and
+      `docs/REBUILD.md` stage 6 names the one-tag blocks.
 - [~] 6.3 Ensure deterministic output (fixed timestamps, sorted names) so rebuilt packages diff cleanly between runs.
       **Measured for generated payloads (2026-11-30), still not claimed for a compiler.** Payloads are no longer
       only copied: stage 5-6 writes them from the emitter's output, and **two independent emit runs of the same

@@ -1446,24 +1446,23 @@ cascade records at 119 and 186 below it): the written package's six `cPanel` blo
 it), while every stage the tool printed was a success and `verify_ref_identity` passed: its payload half walked
 `Class` exports only.
 
-**Now walked.** `renumber_after_removal` scores every non-standard export's payload with the subobject path
-`defaults-emit` renders from (`block_for_export`), requires the locator's own `clean` verdict (every tag a declared
-property and none contradicting its kind), walks it with `_walk_defaults_refs` against the subobject's own class
+**Now walked.** `renumber_after_removal` scores every non-standard export's payload with
+`uscript-package.subobject_block` (the scored subobject path, with the prefiltered start list and the whole-payload
+one-tag rule the section below measures), requires its own `clean` verdict (every tag a declared property and none
+contradicting its kind), walks it with `_walk_defaults_refs` against the subobject's own class
 (`prop_meta_for(kind, ...)`) and rewrites each hit with the same `shift()`. A reference that would change the
 tag's width is refused naming the block, as a defaults stream is; a block the locator does not place or does not
-vouch for is counted (`subobject_unread`), never rewritten; and an export over **8,192 bytes** is counted
-(`subobject_large`) without a search -- the locator scans every offset of a payload, so UPreview's three 87-350 KB
-`Texture` exports never finish under it (and a texture is not a property block). The same drop now reads
-`26 subobject ref(s) in 155 block(s)`.
+vouch for is counted (`subobject_unread`), never rewritten; and an export over the 1 MiB safety guard is counted
+(`subobject_large`), which is 0 on the corpus. The same drop reads `26 subobject ref(s) in 173 block(s)`.
 
 **And verified.** `verify_ref_identity` gains the same half: every vouchable block's targets are compared at name
 level between the two packages, keyed by `export_path` (the subobject's name under its outer chain, which a drop
 does not move), and only blocks the locator vouches for on both sides are compared. It is the check that bites: on
 the pre-fix `midremove` output it names **all six** blocks (`subobject ErrorPage.cPanel's payload references
 [['GUIButton:cAudio', 'GUILabel:cTitle']], was [['GUIButton:cOkayButton', 'GUILabel:cDesc']]`), and on the rebuilt
-one **155 blocks / 26 references** resolve to the same object beside the 333 bodies / 4,294 operands / 155 defaults
-refs that were already checked. 31 StargateMenus subobjects are `unread` (`Const`/`Enum` exports carry no block)
-and none is over the bound.
+one **173 blocks / 26 references** resolve to the same object beside the 333 bodies / 4,294 operands / 155 defaults
+refs that were already checked. 13 StargateMenus subobjects are `unread` (`Const`/`Enum` exports carry no block)
+and none is over the guard.
 
 **The census** (`tools/uscript-subobj-refs.py`, `make subobject-refs`, `inventory/subobject_refs.csv`, `--check`
 in `make ci`): the same walk over all 18 packages, so the population the renumber covers is a number rather than a
@@ -1472,7 +1471,7 @@ census row) and drives the walker over a synthetic block (an `Object` tag and a 
 array, and a `Name` value that must add nothing).
 
 <!-- generated:subobject-refs -->
-Of **2498** default-subobject exports across 18 packages, **1409** are placed by the scored locator and **1401** it vouches for; **167** of those blocks hold **187** object reference(s) (`inventory/subobject_refs.csv`). **1067** are not placed or not vouched for and **30** are over the 8192-byte bound -- counted, never rewritten.
+Of **2498** default-subobject exports across 18 packages, **1589** are placed by the scored locator, **1401** vouched for by the two-tag floor and **180** more as whole-payload one-tag blocks (`inventory/subobject_refs.csv`); **167** of those blocks hold **187** object reference(s). **148** carry an empty block (a lone terminator byte), **0** are over the 1,048,576-byte safety guard and **769** are unread.
 
 | package | blocks with references | references | clean blocks |
 |---|---:|---:|---:|
@@ -1488,10 +1487,49 @@ Of the **187** references: StargateContent's **134** are `RosterEntry.PawnClass`
 **26** are the two `MyComponents` array-of-widget defaults above, UWindow's **14** and UDebugMenu's **13** are
 `Texture.Palette` in blocks under the bound. Nothing else in the corpus holds one, and no array tag is unread.
 
-**What it does not settle.** A block the locator does not place or does not vouch for (1,067 of 2,498 exports
-here, most of them `Const`/`Enum`/`PointerProperty` exports that carry no property block) and the 30 exports over
-the bound are counted, not walked: a reference inside one of those is left alone by a drop. And nothing here
-boots -- the disc that reads a package whose subobject block was rewritten is the runtime stream's instrument.
+## A one-tag subobject block is a block, and the residue is nine kinds (measured 2026-12-15)
+
+The census left 1,067 exports unplaced and the renumber skipped **30** over its 8,192-byte bound, and two questions
+sat inside those numbers: does the two-property floor withhold blocks that are really there, and does the bound hide
+a block `clean` would vouch for? Both were answered from the bytes.
+
+**The one-tag block.** The floor of two properties was written for a class export, where one tag ending on a
+payload's last byte is a weak witness. For a **subobject** the witness is stronger: the block starts at offset 0 and
+the whole payload is one tag. **180** of the 1,067 are that shape, and every one is a real property block: **62**
+`PlayerName` strings on the `Roster_*` exports (`Roster_Haaken`'s `"Haaken"`, `Roster_BloodyGrahamCoulder`'s
+`"Graham Coulder Bloodied Dirty"`), **50** `MultiLayerSound.layeredSounds` arrays, **36** `VoiceSet.VDesc` structs
+(the `VoiceDesc` with its `MSGID_*` names), **18** `__OnActivate__Delegate` strings on the `GUI` panels, **7**
+`SGInteraction.DisplayText`, **2** `RandomVolume.VolumeRange` structs, **2** `ACTION_WaitForTimer.PauseTime`, and one
+each of `USoundEmitter.Radius` (`400.0`), `MoveDuration` and `bAllowSuppressionFire`. `uscript-package.subobject_block`
+accepts that shape -- start 0, ends on the last byte, every tag declared, no type contradicted, the same `clean`
+test otherwise -- and **none of the 180 carries an object reference** (the census's reference columns are unchanged
+at 167 blocks / 187 refs), so the renumber never had a byte to move. A trailing byte, an undeclared name and a
+contradicting tag type each stay refused; `uscript-package.py --check` drives all four cases on a stub package.
+
+**The 30 over the bound, and the bound was the scan.** `defaults-emit.block_for_export` parses a block at every
+offset of a payload, which is O(len): UPreview's 349,734-byte `iMapListBk` never finished. Prefiltering the candidate
+starts on the first compact index naming a declared property -- the condition every `clean` block satisfies by
+construction -- leaves **15** candidate starts in that payload and scores it in **0.09 s**; the whole 2,498-export
+census now runs in 2 s. Checked against the unfiltered scan on the **2,468** exports under the old bound: the clean
+set and every chosen start are identical, and the only additions are the 180 one-tag blocks. With the scan cheap the
+8,192-byte bound is retired to a 1 MiB safety guard: **29** of the 30 admit no candidate at all, and the one that has
+one (`UPreview.iMapListBk`) is a two-tag parse (`MipZero`, then an undeclared `Color`) the locator does not vouch
+for. None carries a block, and the census reads `large` 0.
+
+**The residue is nine kinds.** `tools/uscript-subobj-refs.py --explain` buckets the remaining **769** unread exports
+by kind: **368** `Const`, **222** `Enum`, **63** `Palette`, **63** `Texture`, **44** `PointerProperty`, **4**
+`VertMesh`, **2** `StaticMesh`, **2** `Sound`, **1** `Font`. Six of the nine kinds -- `Const`, `Enum`,
+`PointerProperty`, `VertMesh`, `StaticMesh`, `Font`, **641** exports -- declare **no property in their class closure
+at all**, so a tag cannot name a declared property and no block could exist there. The other 128 are asset payloads
+whose parse the locator already rejects (`Palette`'s 1,027-byte colour table, `Texture`'s bits, `Sound`'s samples):
+8 `Texture` exports admit a candidate naming declared properties, and none is `clean`. **148** more exports carry an
+**empty block** -- a one-byte `\x00` terminator and nothing else, the subobject counterpart of the 246 classes whose
+payload carries no defaults buffer.
+
+**What it does not settle.** A block the locator does not place or does not vouch for (769 of 2,498 here; 641 of
+them kinds that declare no property) is counted, never rewritten: a reference inside one of those is left alone by a
+drop, and `--explain` names the kinds. And nothing here boots -- the disc that reads a package whose subobject block
+was rewritten is the runtime stream's instrument.
 
 ## What still has to be true before 3.6 can start
 

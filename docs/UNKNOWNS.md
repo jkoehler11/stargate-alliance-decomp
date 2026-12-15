@@ -8138,7 +8138,7 @@ hold **187** references (`inventory/subobject_refs.csv`: StargateContent 134, al
 StargateMenus 26; UWindow 14 and UDebugMenu 13, all `Texture.Palette`). **1,067** are not placed or not vouched for
 (mostly `Const`/`Enum`/`PointerProperty` exports that carry no block) and **30** are over the **8,192-byte** bound
 the walk imposes -- the locator scans every offset of a payload, so UPreview's 87-350 KB `Texture` exports never
-finish under it.
+finish under it. *(Both residues were measured the same day; see the update below.)*
 
 **Answered.** `renumber_after_removal` walks those blocks with the writer's own `_walk_defaults_refs` against the
 subobject's class (`prop_meta_for(kind, ...)`) and rewrites each hit with the same `shift()`, refusing a reference
@@ -8148,6 +8148,22 @@ whose compact width would change and counting what it does not walk (`subobject_
 333 bodies / 4,294 operands / 155 defaults refs. `make subobject-refs` writes the census and `--check` in
 `make ci` validates its arithmetic and drives the walker over a synthetic block (`docs/COMPILE.md`).
 
-**What it does not settle.** A reference inside a block the locator does not place or vouch for (1,067) or over the
-bound (30) is left alone by a drop, and a package whose subobject block was rewritten has been read back, not
-booted -- the disc is the runtime stream's instrument.
+**Updated (2026-12-15, later): the unread residue is 769 and the 8,192-byte bound is retired.**
+`uscript-package.subobject_block` replaces `block_for_export` in the renumber, the verifier and the census: it
+**prefilters** candidate starts on a compact index naming a declared property (the 2,468 exports under the old bound
+give the same clean set and every same start as the unfiltered scan; `UPreview.iMapListBk`'s 349,734 bytes go from
+never finishing to **0.09 s**, 15 candidate starts), and it accepts a **whole-payload one-tag block** (start 0, ends
+on the last byte, every tag declared, no type contradicted) -- the shape **180** of the unread exports have: 62
+`Roster_*` `PlayerName` strings, 50 `MultiLayerSound.layeredSounds` arrays, 36 `VoiceSet.VDesc` structs, 18
+`__OnActivate__Delegate` strings, 7 `SGInteraction.DisplayText` and 7 more. **None of the 180 carries an object
+reference**, so the renumber moved no byte and the census's 167 blocks / 187 references are unchanged. The bound is a
+1 MiB safety guard now: the 30 exports it withheld were scanned -- **29** admit no candidate, one (`iMapListBk`) a
+two-tag parse the locator does not vouch for. The census reads **2,498** exports: **1,401** clean, **180** one-tag,
+**148** empty (a lone `\x00` terminator), **769** unread, **0** over the guard; `--explain` buckets the 769 into
+nine kinds, **641** of them kinds whose class closure declares no property at all (`Const` 368, `Enum` 222,
+`PointerProperty` 44, `VertMesh` 4, `StaticMesh` 2, `Font` 1), plus 63 `Palette`, 63 `Texture` and 2 `Sound`
+payloads the parse rejects as not clean. `docs/COMPILE.md` has the section.
+
+**What it does not settle.** A reference inside a block the locator does not place or vouch for (769 after the
+update above, 641 of them kinds that declare no property) is left alone by a drop, and a package whose subobject
+block was rewritten has been read back, not booted -- the disc is the runtime stream's instrument.
