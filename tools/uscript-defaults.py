@@ -19,6 +19,7 @@ Two measurements, in the order of what they prove about the encoder:
     python3 tools/uscript-defaults.py DUMP/System --tree TREE -o inventory/defaults_write.csv
     python3 tools/uscript-defaults.py DUMP/System --tree TREE --write-dir STREAMS   # + a stream per class
     python3 tools/uscript-defaults.py DUMP/System --tree TREE --edit PKG.Class.Prop=Value --write-dir EDIT
+    python3 tools/uscript-defaults.py DUMP/System --tree TREE --edits-file EDITS --write-dir EDIT
     python3 tools/uscript-defaults.py --check                                       # dump-free (in `make ci`)
 
 A `--write-dir` carries `manifest.csv` (package, class, start, length, stream) beside `<Package>/<Class>.props`, and
@@ -888,7 +889,7 @@ def rules(system_dir):
     print("Str layout (size class, size - text bytes): %s" % dict(layout.most_common(8)))
 
 
-def sweep(system_dir, tree=None, write_dir=None, edit=None, outdir=None, show=None, quiet=False):
+def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=None, quiet=False):
     de = load("defaults_emit", "defaults-emit.py")
     supers = de.cd.super_map()
     declared_all = de.cd.declared_properties()
@@ -906,10 +907,10 @@ def sweep(system_dir, tree=None, write_dir=None, edit=None, outdir=None, show=No
     reasons = collections.Counter()
     residue = []
     manifest = []
-    edit_cls = edit["class"].lower() if edit else None
+    edit_pkgs, edit_for = edit_index(edits)
     for fname in sorted(f for f in os.listdir(system_dir) if f.lower().endswith(".u")):
         pname = fname[:-2]
-        if edit and pname.lower() != edit["package"].lower():
+        if edit_pkgs and pname.lower() not in edit_pkgs:
             continue
         pkg = Package(os.path.join(system_dir, fname))
         pkg.read_names()
@@ -922,7 +923,8 @@ def sweep(system_dir, tree=None, write_dir=None, edit=None, outdir=None, show=No
             if pkg.class_name_of(exp) != "Class":
                 continue
             cls = pkg.name(exp["name"])
-            if edit_cls and cls.lower() != edit_cls:
+            cls_edits = edit_for.get((pname.lower(), cls.lower())) if edit_pkgs else None
+            if edit_pkgs and not cls_edits:
                 continue
             got, _reason = locate(de, pkg, cls, supers, declared_all)
             if got is None:
@@ -960,8 +962,8 @@ def sweep(system_dir, tree=None, write_dir=None, edit=None, outdir=None, show=No
             if lines is None:
                 continue                      # this class carries no merged block; nothing to compile
             try:
-                if edit_cls:
-                    lines = apply_edit(lines, edit)
+                for e in cls_edits or []:
+                    lines = apply_edit(lines, e)
                 enc, _notes = compile_text(ctx, view, lines, meta_for(meta, supers, cls, flags))
             except Refused as exc:
                 row["text_refused"] += 1
@@ -982,13 +984,13 @@ def sweep(system_dir, tree=None, write_dir=None, edit=None, outdir=None, show=No
                 residue.append((pname, cls, "differs"))
                 if show and show.lower() == cls.lower():
                     report_diff(shipped, enc, props)
-            if write_dir and (enc == shipped or edit_cls):
+            if write_dir and (enc == shipped or cls_edits):
                 rel = os.path.join(pname, cls + ".props")
                 os.makedirs(os.path.join(write_dir, pname), exist_ok=True)
                 with open(os.path.join(write_dir, rel), "wb") as fh:
                     fh.write(enc)
                 row["streams_written"] += 1
-                if edit_cls and enc != shipped:
+                if cls_edits and enc != shipped:
                     row["edited"] = 1
                 manifest.append([pname, cls, got["start"], len(enc), len(shipped), rel,
                                  hashlib.sha256(enc).hexdigest()])
@@ -1029,6 +1031,21 @@ def sweep(system_dir, tree=None, write_dir=None, edit=None, outdir=None, show=No
                 # Named, not counted: a residue of three blocks is only useful to the next run by its class.
                 print("  %s.%s: %s" % (where, cls, why))
     return rows, tot, reasons
+
+
+def edit_index(edits):
+    """`(packages, {(package, class): [edit, ...]})` -- the filter a `--edit` run works under.
+
+    A compile loop edits one package (or a few), so an edit names the packages to open and the class in each to
+    rewrite; every other class is skipped rather than compiled and written again, which is what keeps a change
+    loop to one package's blocks. Several edits may name two properties of one class (they apply in the order
+    given) or two classes of one package.
+    """
+    pkgs, by_class = set(), {}
+    for e in edits or []:
+        pkgs.add(e["package"].lower())
+        by_class.setdefault((e["package"].lower(), e["class"].lower()), []).append(e)
+    return pkgs, by_class
 
 
 def apply_edit(lines, edit):
@@ -1158,11 +1175,31 @@ def check(_args=None):
     except Refused as exc:
         if exc.reason != "undeclared":
             problems.append("undeclared refusal %r" % exc.reason)
+    lines = ["Health=1", "Bar(1)=2.0", "Foo=(Min=1.0,Max=2.0)"]
+    if apply_edit(lines, {"property": "health", "value": "7"}) != ["Health=7", "Bar(1)=2.0", "Foo=(Min=1.0,Max=2.0)"]:
+        problems.append("apply_edit rewrite")
+    both = apply_edit(apply_edit(lines, {"property": "Health", "value": "7"}),
+                      {"property": "Foo", "value": "(Min=2.0,Max=3.0)"})
+    if both != ["Health=7", "Bar(1)=2.0", "Foo=(Min=2.0,Max=3.0)"]:
+        problems.append("apply_edit two edits %r" % both)
+    try:
+        apply_edit(lines, {"property": "Bar", "value": "3.0"})
+        problems.append("apply_edit matched an indexed line")
+    except Refused as exc:
+        if exc.reason != "edit-property-absent":
+            problems.append("apply_edit refusal %r" % exc.reason)
+    pkgs, by_class = edit_index([{"package": "IpDrv", "class": "A", "property": "P", "value": "1"},
+                                 {"package": "IpDrv", "class": "A", "property": "Q", "value": "2"},
+                                 {"package": "StargateMenus", "class": "B", "property": "R", "value": "3"}])
+    if (pkgs != {"ipdrv", "stargatemenus"} or sorted(by_class) != [("ipdrv", "a"), ("stargatemenus", "b")]
+            or [e["property"] for e in by_class[("ipdrv", "a")]] != ["P", "Q"]):
+        problems.append("edit_index filter %r %r" % (sorted(pkgs), sorted(by_class)))
     for p in problems:
         print("FAIL uscript-defaults: %s" % p)
     if not problems:
         print("uscript-defaults --check: codecs, a three-tag block, an enum byte, an array, an indexed scalar, "
-              "an object reference, an object-reference array, a tagged struct and three refusals")
+              "an object reference, an object-reference array, a tagged struct, a line rewrite and its "
+              "class filter, and three refusals")
     return 1 if problems else 0
 
 
@@ -1224,7 +1261,10 @@ def main():
     ap.add_argument("system", nargs="?", help="a System directory: every .u in it")
     ap.add_argument("--tree", help="the source tree stage 3/4 writes (<TREE>/<Package>/<Class>.uc)")
     ap.add_argument("--write-dir", help="write a stream per compiled class here, plus manifest.csv")
-    ap.add_argument("--edit", help="Package.Class.Property=Value: rewrite one line before compiling")
+    ap.add_argument("--edit", action="append",
+                    help="Package.Class.Property=Value: rewrite one line before compiling (repeatable)")
+    ap.add_argument("--edits-file", metavar="PATH",
+                    help="a file of Package.Class.Property=Value lines (one edit each, `#` comments)")
     ap.add_argument("-o", "--out", help="directory for defaults_write.csv")
     ap.add_argument("--show", help="print the first difference for this class")
     ap.add_argument("--rules", action="store_true", help="print the shipped tag-rule histogram")
@@ -1252,13 +1292,18 @@ def main():
         return 0
     if not args.system:
         ap.error("a System directory is required")
-    edit = None
-    if args.edit:
-        m = re.match(r"^(\w+)\.(\w+)\.(\w+)=(.*)$", args.edit)
+    specs = list(args.edit or [])
+    if args.edits_file:
+        with open(args.edits_file, encoding="utf-8") as fh:
+            specs += [ln.strip() for ln in fh if ln.strip() and not ln.lstrip().startswith("#")]
+    edits = []
+    for spec in specs:
+        m = re.match(r"^(\w+)\.(\w+)\.(\w+)=(.*)$", spec, re.S)
         if not m:
             ap.error("--edit wants Package.Class.Property=Value")
-        edit = {"package": m.group(1), "class": m.group(2), "property": m.group(3), "value": m.group(4)}
-    sweep(args.system, tree=args.tree, write_dir=args.write_dir, edit=edit, outdir=args.out,
+        edits.append({"package": m.group(1), "class": m.group(2), "property": m.group(3),
+                      "value": m.group(4)})
+    sweep(args.system, tree=args.tree, write_dir=args.write_dir, edits=edits, outdir=args.out,
           show=args.show)
     return 0
 
