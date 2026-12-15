@@ -1,8 +1,10 @@
 # What a rebuild would have, per class
 
-PLAN 3.6 asks for a compile loop, and the blocker everyone knows is `ucc`: this project cannot obtain the UE2
-compiler, so nothing has been compiled here. What is *not* blocked is measuring whether the inputs are present,
-and that is what this page is — no compile happened, and nothing below claims one did.
+PLAN 3.6 asks for a compile loop. The compiler in this loop is this project's own front end
+(`tools/uscript-emit.py`, `docs/COMPILER_FRONTEND.md`): it compiles the 11,687 bodies the shipped corpus walks to
+the shipped bytes, and `tools/uscript-package.py` writes a whole `.u` from that output. A stock UE2 `ucc` cannot
+read a 130/4 package (`docs/COMPILER.md`), so it is not in the loop. This page is what a rebuild would have, per
+class, and the rest of the compile stage (`docs/L1_READINESS.md` carries the boot history and the size-field rule).
 
     make compile-readiness        # tools/compile-readiness.py, reads only committed artifacts
     make compile-readiness-doc    # regenerate the tables below from that run (`--check-doc` in `make ci`)
@@ -1231,27 +1233,28 @@ refusal and its reason, or a crash.
 
 <!-- generated:uscript-constructs -->
 **18 constructs the corpus never spells** — 13 refuse (13 of them naming their own spelling in the reason), 1 emit bytes, and 4 are declaration modifiers the declaration scan reads; 12 spelled controls count through the same pass.
+**The refusals are the build's own limit.** The 13 refused spellings are 0 rows of the engine's operator table between them (`inventory/native_operators.csv`, counted per spelling): `Core.Object` declares no function for any of them, while the same count reads `+=` 5, `$=` 1, `<<` 2, `>>>` 1, `~=` 2, `**` 1 for the spelled controls.
 
-| construct | kind | witness | corpus | sample | the emitter's answer |
-|---|---|---|---:|---|---|
-| `%=` | operator | `%=` | 0 | `Health %= 3;` | refused: a compound assignment whose operator this build installs no function for ('%=') |
-| `&=` | operator | `&=` | 0 | `Health &= 3;` | refused: a compound assignment whose operator this build installs no function for ('&=') |
-| `|=` | operator | `|=` | 0 | `Health \|= 3;` | refused: a compound assignment whose operator this build installs no function for ('\|=') |
-| `^=` | operator | `^=` | 0 | `Health ^= 3;` | refused: a compound assignment whose operator this build installs no function for ('^=') |
-| `<<=` | operator | `<<=` | 0 | `Health <<= 1;` | refused: a compound assignment whose operator this build installs no function for ('<<=') |
-| `>>=` | operator | `>>=` | 0 | `Health >>= 1;` | refused: a compound assignment whose operator this build installs no function for ('>>=') |
-| `**=` | operator | `**=` | 0 | `Health **= 2;` | refused: a compound assignment whose operator this build installs no function for ('**=') |
-| `~~` | operator | `~~` | 0 | `return ~~Health;` | refused: a compound expression, which needs the statement walk ('~~ Health') |
-| `?` | operator | `?` | 0 | `return B ? 1 : 2;` | refused: a compound expression, which needs the statement walk ('B ? 1 : 2') |
-| `#` | operator | `#` | 0 | `return Health # 3;` | refused: a compound expression, which needs the statement walk ('Health # 3') |
-| `->` | operator | `->` | 0 | `return Health -> 1;` | refused: a compound expression, which needs the statement walk ('Health -> 1') |
-| `...` | operator | `...` | 0 | `return Health ...;` | refused: a compound expression, which needs the statement walk ('Health ...') |
-| `not` | keyword | `not` | 0 | `return not B;` | refused: a compound expression, which needs the statement walk ('not B') |
-| `nested-block` | shape | `{ after ; { }` | 0 | `{ Health = 1; }` | emits 0f016e0426040b47 (assign) |
-| `public` | modifier | `public` | 0 | `function public int ModFn() { return 1; }` | declared (functions_of: rettype 'int') |
-| `expands` | modifier | `expands` | 0 | `function expands int ModFn() { return 1; }` | declared (functions_of: rettype 'int') |
-| `repnotify` | modifier | `repnotify` | 0 | `function repnotify int ModFn() { return 1; }` | declared (functions_of: rettype 'int') |
-| `returns` | modifier | `returns` | 0 | `function returns int ModFn() { return 1; }` | declared (functions_of: rettype 'int') |
+| construct | kind | witness | corpus | sample | engine rows | the emitter's answer |
+|---|---|---|---:|---|---:|---|
+| `%=` | operator | `%=` | 0 | `Health %= 3;` | 0 | refused: a compound assignment whose operator this build installs no function for ('%=') |
+| `&=` | operator | `&=` | 0 | `Health &= 3;` | 0 | refused: a compound assignment whose operator this build installs no function for ('&=') |
+| `|=` | operator | `|=` | 0 | `Health \|= 3;` | 0 | refused: a compound assignment whose operator this build installs no function for ('\|=') |
+| `^=` | operator | `^=` | 0 | `Health ^= 3;` | 0 | refused: a compound assignment whose operator this build installs no function for ('^=') |
+| `<<=` | operator | `<<=` | 0 | `Health <<= 1;` | 0 | refused: a compound assignment whose operator this build installs no function for ('<<=') |
+| `>>=` | operator | `>>=` | 0 | `Health >>= 1;` | 0 | refused: a compound assignment whose operator this build installs no function for ('>>=') |
+| `**=` | operator | `**=` | 0 | `Health **= 2;` | 0 | refused: a compound assignment whose operator this build installs no function for ('**=') |
+| `~~` | operator | `~~` | 0 | `return ~~Health;` | 0 | refused: a compound expression, which needs the statement walk ('~~ Health') |
+| `?` | operator | `?` | 0 | `return B ? 1 : 2;` | 0 | refused: a compound expression, which needs the statement walk ('B ? 1 : 2') |
+| `#` | operator | `#` | 0 | `return Health # 3;` | 0 | refused: a compound expression, which needs the statement walk ('Health # 3') |
+| `->` | operator | `->` | 0 | `return Health -> 1;` | 0 | refused: a compound expression, which needs the statement walk ('Health -> 1') |
+| `...` | operator | `...` | 0 | `return Health ...;` | 0 | refused: a compound expression, which needs the statement walk ('Health ...') |
+| `not` | keyword | `not` | 0 | `return not B;` | 0 | refused: a compound expression, which needs the statement walk ('not B') |
+| `nested-block` | shape | `{ after ; { }` | 0 | `{ Health = 1; }` | - | emits 0f016e0426040b47 (assign) |
+| `public` | modifier | `public` | 0 | `function public int ModFn() { return 1; }` | 0 | declared (functions_of: rettype 'int') |
+| `expands` | modifier | `expands` | 0 | `function expands int ModFn() { return 1; }` | 0 | declared (functions_of: rettype 'int') |
+| `repnotify` | modifier | `repnotify` | 0 | `function repnotify int ModFn() { return 1; }` | 0 | declared (functions_of: rettype 'int') |
+| `returns` | modifier | `returns` | 0 | `function returns int ModFn() { return 1; }` | 0 | declared (functions_of: rettype 'int') |
 <!-- /generated -->
 
 **What it settles.** Of the 18 absent constructs, **13 are refused** — twelve operators and the `not` keyword — and
@@ -1276,6 +1279,72 @@ corpus emit is unchanged: 11,687 of 11,687 identical, `inventory/uscript_emit.cs
 needs an oracle (a `ucc` or a boot), and a rule's output on a construct with no shipped body is reachability, not
 verification. Nor is the table the whole grammar: it is the lexer's own tokens plus one shape, so a construct spelled
 with tokens the corpus uses (a `switch` arm form, say) is not in this census.
+
+## The operator rows the engine declares and the corpus never exercises (measured 2026-12-14)
+
+The section above asked what the front end does with a *spelling* the corpus never writes. The same question has a
+second half: an operator can be **declared** by the engine and still never instantiated by a shipped body.
+`Core.Object` declares its operators in its own class text — `native(133) static final operator(34) byte *= ( out
+byte A, byte B )` — and `inventory/native_operators.csv` holds all **110** of those declarations, **107** of them
+carrying a `native(N)` token. The disassembler's site census (`inventory/native_opcodes.csv`) counts the sites each
+token dispatches across the placed bodies, and the lexer counts the spellings in the 2,319-class tree (a symbol is
+usually spelled on another type row: `*=`, `++`, `-=`), so a row can be counted from both sides.
+`tools/uscript-operator-rows.py` (`make operator-rows`, `inventory/uscript_operator_rows.csv`) joins the two
+readings and then asks `tools/uscript-emit.py` each token-bearing row a synthetic witness **typed by the row's own
+declaration** — a binary `return A <sym> B;`, a compound `A <sym> B;` whose first parameter is `out`, a one-operand
+`return <sym>A;` (pre) or `return A<sym>;` (post) — with struct-typed operands resolved through the `friendly`
+table the way a real class resolves `Vector`/`Rotator`/`Color`. It records the bytes the emitter writes and where
+the row's declared token sits in them (one byte for a token `0x70..0xff`, `0x60 + (token >> 8), token & 0xff`
+above that).
+
+<!-- generated:operator-rows -->
+**110 operator declarations the engine's `Core.Object` writes, 107 carrying a `native(N)` token** — 92 have a site in the shipped bodies and 15 have none. The front end composes a node for every one of the 107 indexed rows and writes the row's own token at its head on **107 of 107** (the 92 witnessed rows are the rule's control group); the 3 tokenless rows write the `FinalFunction` on the operator's own record once it is imported.
+
+| symbol | composed | token | head | sites | text | witness | emitted | token at |
+|---|---|---:|---|---:|---:|---|---|---:|
+| `*=` | `MultiplyEqual_ByteByte` | 133 | `85` | 0 | 158 | `pbyte1 *= pbyte2;` | `85017a07017b0716040b47` | 0 |
+| `/=` | `DivideEqual_ByteByte` | 134 | `86` | 0 | 17 | `pbyte1 /= pbyte2;` | `86017a07017b0716040b47` | 0 |
+| `++` | `AddAdd_PreByte` | 137 | `89` | 0 | 1329 | `return ++pbyte1;` | `0489017a0716040b47` | 1 |
+| `/=` | `DivideEqual_IntFloat` | 160 | `a0` | 0 | 17 | `pint1 /= pfloat2;` | `a001760701430816040b47` | 0 |
+| `*=` | `MultiplyEqual_VectorVector` | 297 | `6129` | 0 | 158 | `pvector1 *= pvector2;` | `6129014a08014b0816040b47` | 0 |
+| `==` | `EqualEqual_RotatorRotator` | 142 | `8e` | 0 | 5731 | `return protator1 == protator2;` | `048e014e08014f0816040b47` | 1 |
+| `/` | `Divide_RotatorFloat` | 289 | `6121` | 0 | 826 | `return protator1 / pfloat2;` | `046121014e0801430816040b47` | 1 |
+| `*=` | `MultiplyEqual_RotatorFloat` | 290 | `6122` | 0 | 158 | `protator1 *= pfloat2;` | `6122014e0801430816040b47` | 0 |
+| `/=` | `DivideEqual_RotatorFloat` | 291 | `6123` | 0 | 17 | `protator1 /= pfloat2;` | `6123014e0801430816040b47` | 0 |
+| `-=` | `SubtractEqual_RotatorRotator` | 319 | `613f` | 0 | 211 | `protator1 -= protator2;` | `613f014e08014f0816040b47` | 0 |
+| `@=` | `AtEqual_StrStr` | 323 | `6143` | 0 | 1 | `pstring1 @= pstring2;` | `0e614301460801470816040b47` | 1 |
+| `-=` | `SubtractEqual_StrStr` | 324 | `6144` | 0 | 211 | `pstring1 -= pstring2;` | `0e614401460801470816040b47` | 1 |
+| `-` | `Subtract_ColorColor` | 549 | `6225` | 0 | 3707 | `return pcolor1 - pcolor2;` | `04622501520801530816040b47` | 1 |
+| `*` | `Multiply_FloatColor` | 550 | `6226` | 0 | 2627 | `return pfloat1 * pcolor2;` | `04622601420801530816040b47` | 1 |
+| `+` | `Add_ColorColor` | 551 | `6227` | 0 | 2704 | `return pcolor1 + pcolor2;` | `04622701520801530816040b47` | 1 |
+<!-- /generated -->
+
+**What it settles, and what the control is.** Every one of the 107 indexed rows compiles to a node whose head is
+the row's own declared token; the **92** rows with a corpus site are the control group for the rule (their
+witnesses are the shipped-bodies' own typing), and the **15** rows with no site are the population: declared,
+dispatchable, and never written by any shipped body — `@=` (spelled once, in its own declaration in `Core.Object`)
+and the `color` arithmetic rows are among them. That moves `docs/UNKNOWNS.md` U52's answer from "the front end
+refuses the spellings the corpus never writes" to both halves: **the 13 refused spellings are not rows of the
+engine's table at all** (0 rows each, while the spelled controls read rows in the same table — `+=` 5, `$=` 1,
+`<<` 2, `>>>` 1, `~=` 2, `**` 1 — the `engine_rows` column of `inventory/uscript_constructs.csv`), so the refusal is the build's own limit; and every **declared** row the corpus
+never exercises is composed by the same operator rule with its declared token. `--check` re-probes all 107 rows
+against the committed artifact (a change to the emitter's operator rule fails it, naming the row), checks the site
+column against `inventory/native_opcodes.csv`, and drives the witness parser on three declaration shapes; it reads
+no dump and writes nothing.
+
+The **three tokenless rows** (`ClockwiseFrom_IntInt`, `Multiply_StrStr`, `MultiplyEqual_StrStr`) take the other
+path the emitter carries: an operator with no `native(N)` index compiles to a `FinalFunction` on the operator's own
+record (`1c` + index — `ClockwiseFrom` is the corpus's witness of that shape, `1c c5 04`), and the probe writes it
+for all three once the record is imported. Only `ClockwiseFrom_IntInt` is imported anywhere in the eighteen
+packages' tables (`GamePlay.u`, import 261 — the corpus's one use); neither `Multiply_StrStr` nor
+`MultiplyEqual_StrStr` is, so a source that spelled `string * string` would also need the import the compiler writes
+when it first sees the declaration.
+
+**What it does not settle** is whether the compiler would write the same *bytes* for a construct with no shipped
+body — a rule's output on an unwitnessed row is reachability and a declaration's own token, not an oracle; the
+oracle is still U52's open question, a `ucc` or a boot. Nor does a declared row cover a *type pair* the declaration
+table lacks: the census is keyed on rows the engine writes, so a mixed pair the compiler might promote is outside
+it.
 
 ## What still has to be true before 3.6 can start
 

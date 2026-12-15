@@ -7967,7 +7967,7 @@ class block, is authored only on the placement (5 of its 220 archetypes set prop
 are not written.
 
 
-## U52. A construct the corpus never spells has no byte oracle — measured: 18 constructs, 13 refused by name, one emits
+## U52. A construct the corpus never spells has no byte oracle — measured: 18 constructs, 13 refused by name, one emits, and the 15 declared operator rows compile to their token
 
 **Question.** `docs/COMPILE.md`'s compile stage compiles every body the shipped corpus walks (11,687 of 11,687
 byte-identical), so a *new* shape — a construct no shipped body spells — is the one case with no shipped bytes to
@@ -8002,6 +8002,25 @@ test, in the runtime stream's instrument.
 does not carry was `--add`'s own input for its body because the emitter walks a package's `Function` exports; the
 writer now gives the record a placeholder trailer first and compiles the body from the text. That is a construct
 the corpus spells with no shipped body; a construct with no *witness* is still this entry's question.
+
+**2026-12-14, later: the refusals are the engine's own limit, and the rows it declares are composed.** Two readings
+close whether a refusal is a front-end gap. `inventory/uscript_constructs.csv` gains an `engine_rows` column: each
+token-bearing spelling is looked up in `inventory/native_operators.csv` (the 110 operator declarations
+`Core.Object`'s own class text writes), and **all 13 refused spellings are 0 rows** — the engine declares no
+function to call — while the spelled controls read rows (`+=` 5, `$=` 1, `<<` 2, `>>>` 1, `~=` 2, `**` 1). So those
+13 are the language's limit, not a missing parser rule. The other half is `tools/uscript-operator-rows.py` (`make
+operator-rows`, `inventory/uscript_operator_rows.csv`): 107 of the 110 declarations carry a `native(N)` token; the
+disassembler's site census (`inventory/native_opcodes.csv`) finds a site for **92** and none for **15**, and the
+front end composes a node for every one of the 107 — its head the row's own token on **107 of 107**, the 92
+witnessed rows the control group and the 15 unwitnessed the population (`@=` is spelled once in the tree, in its
+own declaration; the `color` `+`, `-` and `float color` rows are never dispatched). `--check` re-probes all 107
+rows, so a rule change fails the gate naming the row. The three tokenless declarations (`ClockwiseFrom`,
+`Multiply_StrStr`, `MultiplyEqual_StrStr`) write the `FinalFunction` on the operator's own record (`1c` + index) once
+the record is imported; only `ClockwiseFrom_IntInt` has an import in the eighteen packages (`GamePlay.u`, 261), the
+two string rows have none. **What is still open** is
+unchanged in kind: whether the
+compiler would write the same bytes for a construct with no shipped body (no oracle — a `ucc` or a boot), and a
+*type pair* the declaration table lacks, since the census is keyed on declared rows.
 
 ## U53. A middle removal's payload references — answered: the property tail and the defaults stream are both decoded
 

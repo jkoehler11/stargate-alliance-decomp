@@ -1,0 +1,111 @@
+symbol,composed,token,head,sites,witnessed,text_uses,witness,emitted,token_at,outcome,detail
+!,Not_PreBool,129,81,1915,yes,2072,return !pbool1;,04812d017e0716040b47,1,emits,return
+==,EqualEqual_BoolBool,242,f2,203,yes,5731,return pbool1 == pbool2;,04f22d017e072d017f0716040b47,1,emits,return
+!=,NotEqual_BoolBool,243,f3,30,yes,7041,return pbool1 != pbool2;,04f32d017e072d017f0716040b47,1,emits,return
+&&,AndAnd_BoolBool,130,82,3393,yes,3686,return pbool1 && pbool2;,04822d017e071807002d017f0716040b47,1,emits,return
+^^,XorXor_BoolBool,131,83,12,yes,13,return pbool1 ^^ pbool2;,04832d017e072d017f0716040b47,1,emits,return
+||,OrOr_BoolBool,132,84,1465,yes,1568,return pbool1 || pbool2;,04842d017e071807002d017f0716040b47,1,emits,return
+*=,MultiplyEqual_ByteByte,133,85,0,no,158,pbyte1 *= pbyte2;,85017a07017b0716040b47,0,emits,expr
+/=,DivideEqual_ByteByte,134,86,0,no,17,pbyte1 /= pbyte2;,86017a07017b0716040b47,0,emits,expr
++=,AddEqual_ByteByte,135,87,9,yes,835,pbyte1 += pbyte2;,87017a07017b0716040b47,0,emits,expr
+-=,SubtractEqual_ByteByte,136,88,2,yes,211,pbyte1 -= pbyte2;,88017a07017b0716040b47,0,emits,expr
+++,AddAdd_PreByte,137,89,0,no,1329,return ++pbyte1;,0489017a0716040b47,1,emits,return
+--,SubtractSubtract_PreByte,138,8a,1,yes,151,return --pbyte1;,048a017a0716040b47,1,emits,return
+++,AddAdd_Byte,139,8b,7,yes,1329,return pbyte1++;,048b017a0716040b47,1,emits,return
+--,SubtractSubtract_Byte,140,8c,7,yes,151,return pbyte1--;,048c017a0716040b47,1,emits,return
+~,Complement_PreInt,141,8d,2,yes,3,return ~pint1;,048d01760716040b47,1,emits,return
+-,Subtract_PreInt,143,8f,49,yes,3707,return -pint1;,048f01760716040b47,1,emits,return
+*,Multiply_IntInt,144,90,195,yes,2627,return pint1 * pint2;,049001760701770716040b47,1,emits,return
+/,Divide_IntInt,145,91,111,yes,826,return pint1 / pint2;,049101760701770716040b47,1,emits,return
++,Add_IntInt,146,92,880,yes,2704,return pint1 + pint2;,049201760701770716040b47,1,emits,return
+-,Subtract_IntInt,147,93,490,yes,3707,return pint1 - pint2;,049301760701770716040b47,1,emits,return
+<<,LessLess_IntInt,148,94,6,yes,10,return pint1 << pint2;,049401760701770716040b47,1,emits,return
+>>,GreaterGreater_IntInt,149,95,3,yes,108,return pint1 >> pint2;,049501760701770716040b47,1,emits,return
+>>>,GreaterGreaterGreater_IntInt,196,c4,3,yes,4,return pint1 >>> pint2;,04c401760701770716040b47,1,emits,return
+<,Less_IntInt,150,96,1456,yes,3720,return pint1 < pint2;,049601760701770716040b47,1,emits,return
+>,Greater_IntInt,151,97,529,yes,2717,return pint1 > pint2;,049701760701770716040b47,1,emits,return
+<=,LessEqual_IntInt,152,98,190,yes,388,return pint1 <= pint2;,049801760701770716040b47,1,emits,return
+>=,GreaterEqual_IntInt,153,99,296,yes,509,return pint1 >= pint2;,049901760701770716040b47,1,emits,return
+==,EqualEqual_IntInt,154,9a,1560,yes,5731,return pint1 == pint2;,049a01760701770716040b47,1,emits,return
+!=,NotEqual_IntInt,155,9b,537,yes,7041,return pint1 != pint2;,049b01760701770716040b47,1,emits,return
+&,And_IntInt,156,9c,115,yes,116,return pint1 & pint2;,049c01760701770716040b47,1,emits,return
+^,Xor_IntInt,157,9d,3,yes,4,return pint1 ^ pint2;,049d01760701770716040b47,1,emits,return
+|,Or_IntInt,158,9e,123,yes,128,return pint1 | pint2;,049e01760701770716040b47,1,emits,return
+*=,MultiplyEqual_IntFloat,159,9f,29,yes,158,pint1 *= pfloat2;,9f01760701430816040b47,0,emits,expr
+/=,DivideEqual_IntFloat,160,a0,0,no,17,pint1 /= pfloat2;,a001760701430816040b47,0,emits,expr
++=,AddEqual_IntInt,161,a1,173,yes,835,pint1 += pint2;,a101760701770716040b47,0,emits,expr
+-=,SubtractEqual_IntInt,162,a2,51,yes,211,pint1 -= pint2;,a201760701770716040b47,0,emits,expr
+++,AddAdd_PreInt,163,a3,84,yes,1329,return ++pint1;,04a301760716040b47,1,emits,return
+--,SubtractSubtract_PreInt,164,a4,10,yes,151,return --pint1;,04a401760716040b47,1,emits,return
+++,AddAdd_Int,165,a5,1219,yes,1329,return pint1++;,04a501760716040b47,1,emits,return
+--,SubtractSubtract_Int,166,a6,127,yes,151,return pint1--;,04a601760716040b47,1,emits,return
+-,Subtract_PreFloat,169,a9,77,yes,3707,return -pfloat1;,04a901420816040b47,1,emits,return
+**,MultiplyMultiply_FloatFloat,170,aa,1,yes,2,return pfloat1 ** pfloat2;,04aa01420801430816040b47,1,emits,return
+*,Multiply_FloatFloat,171,ab,1516,yes,2627,return pfloat1 * pfloat2;,04ab01420801430816040b47,1,emits,return
+/,Divide_FloatFloat,172,ac,675,yes,826,return pfloat1 / pfloat2;,04ac01420801430816040b47,1,emits,return
+%,Percent_FloatFloat,173,ad,44,yes,49,return pfloat1 % pfloat2;,04ad01420801430816040b47,1,emits,return
++,Add_FloatFloat,174,ae,1030,yes,2704,return pfloat1 + pfloat2;,04ae01420801430816040b47,1,emits,return
+-,Subtract_FloatFloat,175,af,1638,yes,3707,return pfloat1 - pfloat2;,04af01420801430816040b47,1,emits,return
+<,Less_FloatFloat,176,b0,806,yes,3720,return pfloat1 < pfloat2;,04b001420801430816040b47,1,emits,return
+>,Greater_FloatFloat,177,b1,773,yes,2717,return pfloat1 > pfloat2;,04b101420801430816040b47,1,emits,return
+<=,LessEqual_FloatFloat,178,b2,186,yes,388,return pfloat1 <= pfloat2;,04b201420801430816040b47,1,emits,return
+>=,GreaterEqual_FloatFloat,179,b3,199,yes,509,return pfloat1 >= pfloat2;,04b301420801430816040b47,1,emits,return
+==,EqualEqual_FloatFloat,180,b4,118,yes,5731,return pfloat1 == pfloat2;,04b401420801430816040b47,1,emits,return
+~=,ComplementEqual_FloatFloat,210,d2,2,yes,205,return pfloat1 ~= pfloat2;,04d201420801430816040b47,1,emits,return
+!=,NotEqual_FloatFloat,181,b5,110,yes,7041,return pfloat1 != pfloat2;,04b501420801430816040b47,1,emits,return
+*=,MultiplyEqual_FloatFloat,182,b6,81,yes,158,pfloat1 *= pfloat2;,b601420801430816040b47,0,emits,expr
+/=,DivideEqual_FloatFloat,183,b7,9,yes,17,pfloat1 /= pfloat2;,b701420801430816040b47,0,emits,expr
++=,AddEqual_FloatFloat,184,b8,543,yes,835,pfloat1 += pfloat2;,b801420801430816040b47,0,emits,expr
+-=,SubtractEqual_FloatFloat,185,b9,126,yes,211,pfloat1 -= pfloat2;,b901420801430816040b47,0,emits,expr
+-,Subtract_PreVector,211,d3,18,yes,3707,return -pvector1;,04d3014a0816040b47,1,emits,return
+*,Multiply_VectorFloat,212,d4,345,yes,2627,return pvector1 * pfloat2;,04d4014a0801430816040b47,1,emits,return
+*,Multiply_FloatVector,213,d5,458,yes,2627,return pfloat1 * pvector2;,04d5014208014b0816040b47,1,emits,return
+*,Multiply_VectorVector,296,6128,1,yes,2627,return pvector1 * pvector2;,046128014a08014b0816040b47,1,emits,return
+/,Divide_VectorFloat,214,d6,20,yes,826,return pvector1 / pfloat2;,04d6014a0801430816040b47,1,emits,return
++,Add_VectorVector,215,d7,683,yes,2704,return pvector1 + pvector2;,04d7014a08014b0816040b47,1,emits,return
+-,Subtract_VectorVector,216,d8,610,yes,3707,return pvector1 - pvector2;,04d8014a08014b0816040b47,1,emits,return
+<<,LessLess_VectorRotator,275,6113,2,yes,10,return pvector1 << protator2;,046113014a08014f0816040b47,1,emits,return
+>>,GreaterGreater_VectorRotator,276,6114,103,yes,108,return pvector1 >> protator2;,046114014a08014f0816040b47,1,emits,return
+==,EqualEqual_VectorVector,217,d9,50,yes,5731,return pvector1 == pvector2;,04d9014a08014b0816040b47,1,emits,return
+!=,NotEqual_VectorVector,218,da,42,yes,7041,return pvector1 != pvector2;,04da014a08014b0816040b47,1,emits,return
+Dot,Dot_VectorVector,219,db,149,yes,153,return pvector1 dot pvector2;,04db014a08014b0816040b47,1,emits,return
+Cross,Cross_VectorVector,220,dc,39,yes,41,return pvector1 cross pvector2;,04dc014a08014b0816040b47,1,emits,return
+*=,MultiplyEqual_VectorFloat,221,dd,40,yes,158,pvector1 *= pfloat2;,dd014a0801430816040b47,0,emits,expr
+*=,MultiplyEqual_VectorVector,297,6129,0,no,158,pvector1 *= pvector2;,6129014a08014b0816040b47,0,emits,expr
+/=,DivideEqual_VectorFloat,222,de,3,yes,17,pvector1 /= pfloat2;,de014a0801430816040b47,0,emits,expr
++=,AddEqual_VectorVector,223,df,74,yes,835,pvector1 += pvector2;,df014a08014b0816040b47,0,emits,expr
+-=,SubtractEqual_VectorVector,224,e0,2,yes,211,pvector1 -= pvector2;,e0014a08014b0816040b47,0,emits,expr
+==,EqualEqual_RotatorRotator,142,8e,0,no,5731,return protator1 == protator2;,048e014e08014f0816040b47,1,emits,return
+!=,NotEqual_RotatorRotator,203,cb,6,yes,7041,return protator1 != protator2;,04cb014e08014f0816040b47,1,emits,return
+*,Multiply_RotatorFloat,287,611f,13,yes,2627,return protator1 * pfloat2;,04611f014e0801430816040b47,1,emits,return
+*,Multiply_FloatRotator,288,6120,1,yes,2627,return pfloat1 * protator2;,046120014208014f0816040b47,1,emits,return
+/,Divide_RotatorFloat,289,6121,0,no,826,return protator1 / pfloat2;,046121014e0801430816040b47,1,emits,return
+*=,MultiplyEqual_RotatorFloat,290,6122,0,no,158,protator1 *= pfloat2;,6122014e0801430816040b47,0,emits,expr
+/=,DivideEqual_RotatorFloat,291,6123,0,no,17,protator1 /= pfloat2;,6123014e0801430816040b47,0,emits,expr
++,Add_RotatorRotator,316,613c,33,yes,2704,return protator1 + protator2;,04613c014e08014f0816040b47,1,emits,return
+-,Subtract_RotatorRotator,317,613d,13,yes,3707,return protator1 - protator2;,04613d014e08014f0816040b47,1,emits,return
++=,AddEqual_RotatorRotator,318,613e,5,yes,835,protator1 += protator2;,613e014e08014f0816040b47,0,emits,expr
+-=,SubtractEqual_RotatorRotator,319,613f,0,no,211,protator1 -= protator2;,613f014e08014f0816040b47,0,emits,expr
+ClockwiseFrom,ClockwiseFrom_IntInt,,,,,2,return pint1 clockwisefrom pint2;,041c8201760701770716040b47,,finalfunction,"no `native(N)` token: the compiler writes a `FinalFunction` on the operator's record (`1c` + index) once the record is imported, and no import without it"
+$,Concat_StrStr,112,70,3862,yes,4057,return pstring1 $ pstring2;,047001460801470816040b47,1,emits,return
+@,At_StrStr,168,a8,691,yes,696,return pstring1 @ pstring2;,04a801460801470816040b47,1,emits,return
+<,Less_StrStr,115,73,2,yes,3720,return pstring1 < pstring2;,047301460801470816040b47,1,emits,return
+>,Greater_StrStr,116,74,1,yes,2717,return pstring1 > pstring2;,047401460801470816040b47,1,emits,return
+<=,LessEqual_StrStr,120,78,1,yes,388,return pstring1 <= pstring2;,047801460801470816040b47,1,emits,return
+>=,GreaterEqual_StrStr,121,79,1,yes,509,return pstring1 >= pstring2;,047901460801470816040b47,1,emits,return
+==,EqualEqual_StrStr,122,7a,328,yes,5731,return pstring1 == pstring2;,047a01460801470816040b47,1,emits,return
+!=,NotEqual_StrStr,123,7b,339,yes,7041,return pstring1 != pstring2;,047b01460801470816040b47,1,emits,return
+~=,ComplementEqual_StrStr,124,7c,198,yes,205,return pstring1 ~= pstring2;,047c01460801470816040b47,1,emits,return
+$=,ConcatEqual_StrStr,322,6142,52,yes,53,pstring1 $= pstring2;,0e614201460801470816040b47,1,emits,expr
+@=,AtEqual_StrStr,323,6143,0,no,1,pstring1 @= pstring2;,0e614301460801470816040b47,1,emits,expr
+-=,SubtractEqual_StrStr,324,6144,0,no,211,pstring1 -= pstring2;,0e614401460801470816040b47,1,emits,expr
+==,EqualEqual_ObjectObject,114,72,2647,yes,5731,return pobject1 == pobject2;,047201560801570816040b47,1,emits,return
+!=,NotEqual_ObjectObject,119,77,5406,yes,7041,return pobject1 != pobject2;,047701560801570816040b47,1,emits,return
+==,EqualEqual_NameName,254,fe,416,yes,5731,return pname1 == pname2;,04fe015a08015b0816040b47,1,emits,return
+!=,NotEqual_NameName,255,ff,331,yes,7041,return pname1 != pname2;,04ff015a08015b0816040b47,1,emits,return
+-,Subtract_ColorColor,549,6225,0,no,3707,return pcolor1 - pcolor2;,04622501520801530816040b47,1,emits,return
+*,Multiply_FloatColor,550,6226,0,no,2627,return pfloat1 * pcolor2;,04622601420801530816040b47,1,emits,return
++,Add_ColorColor,551,6227,0,no,2704,return pcolor1 + pcolor2;,04622701520801530816040b47,1,emits,return
+*,Multiply_ColorFloat,552,6228,11,yes,2627,return pcolor1 * pfloat2;,04622801520801430816040b47,1,emits,return
+*,Multiply_StrStr,,,,,2627,return pstring1 * pstring2;,041c8201460801470816040b47,,finalfunction,"no `native(N)` token: the compiler writes a `FinalFunction` on the operator's record (`1c` + index) once the record is imported, and no import without it"
+*=,MultiplyEqual_StrStr,,,,,158,pstring1 *= pstring2;,0e1c8201460801470816040b47,,finalfunction,"no `native(N)` token: the compiler writes a `FinalFunction` on the operator's record (`1c` + index) once the record is imported, and no import without it"
