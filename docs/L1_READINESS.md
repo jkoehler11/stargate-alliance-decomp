@@ -1425,3 +1425,21 @@ The drop also shifts the compiled defaults streams `--defaults-dir` splices (the
 export numbering): **155** references moved with the same rule `renumber_after_removal` applied to the shipped
 streams, and the read-back verified 155 defaults refs name the same object. Both runs are deterministic (the drop
 built the same sha256 on a repeat) and nothing boots; the disc is still the next experiment.
+
+## A default is edited one flag in the change loop, and an `--edit` block is refused (measured 2026-12-15)
+
+`tools/build.sh --default-edit PACKAGE/CLASS.PROPERTY=VALUE` closes the last payload a change loop could not
+edit: stage 4b compiles that class's `defaultproperties` block with the line rewritten and stage 6 splices the
+stream, resizing the `Class` payload when it changes length. One `IpDrv/MasterServerUplink` string edit builds in
+29 seconds and lands on the same sha `inventory/package_defaults_edit.csv` records for the tool-level round trip
+(83,120 -> 83,122 for the longer value, 83,113 for the shorter, 83,120 for a same-length new value), the shipped
+value is the 18-of-18 control, two packages build in one run, and beside a `--drop` the edited stream's own 3
+references shift with the table (`docs/COMPILE.md`).
+
+**Before the gate, a default edit through `--edit` was silently wrong in both halves**: the merge wrote the shipped
+block over the edited one (so the stream stayed 211 bytes) and the block the edit file carried was written into
+the class's `ScriptText` payload (`IpDrv.u` 83,120 -> 83,261 bytes). An `--edit` file that introduces a
+`defaultproperties` block is refused by name now, and an edit that writes no stream (a `Begin Object` subobject's
+default, refused `edit-property-absent`, or a misspelt property) fails the stage instead of passing green.
+
+**What it does not prove.** Nothing boots; the edited package is the disc experiment's input.

@@ -23,6 +23,15 @@
 # its return value are records of their own, removed in the same pass and renumbered once against the removed
 # set -- indices are positions (`docs/COMPILE.md`, `make package-superdrop`, `make package-cascade`).
 #
+# `--default-edit PACKAGE/CLASS.PROPERTY=VALUE` is the third edit a compile loop makes: a `defaultproperties`
+# value. Stage 4b compiles that class's block from the merged tree with the line rewritten (`uscript-defaults.py
+# --edits-file`), writes the one stream, and stage 6 splices it into the class's payload -- the `Class` payload
+# resizes when the compiled stream changes length, the tables re-lay, and the package is an expected diff. The
+# value is the text as the block spells it, quotes included (`--default-edit PKG/CLASS.MSUPropText='"Advertise"'`).
+# An `--edit` file must not introduce a `defaultproperties` block: stage 4's merge writes the shipped block over
+# it (so the edit would be lost) and stage 6 writes the class's `ScriptText` payload from the unmerged tree (so a
+# block the class text never carried would land inside that payload); such a file is refused here by name.
+#
 # `--add PACKAGE/CLASS.FUNCTION[=DECLFILE]` is the other half: stage 6 appends a `Function` record built from the
 # rules `inventory/export_front.csv` measured, and the class's text has to carry the new declaration -- from the
 # `--edit` file for that class, or from `=DECLFILE` inserted into the tree at the end of the class body or the
@@ -50,6 +59,8 @@
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit \
 #       --edit StargateMenus/SinglePlayerNewGame=$WORK/SPNG.uc \
 #       --add StargateMenus/SinglePlayerNewGame.DoNewThing   # a declaration added; the emitter compiles its body
+#   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit \
+#       --default-edit IpDrv/MasterServerUplink.MSUPropText='"Advertise Server X"'   # one default edited
 #
 # Two targets (PLAN 6.4): `hybrid` is our scripts + the original assets, `full` is our scripts + re-extracted
 # assets. Both run the same compile/repack/describe stages; `hybrid` also places the shipped payloads when the
@@ -74,6 +85,8 @@ edit_targets=""
 drops=""
 adds=""
 body_hex=""
+default_edits="$out/default-edits.txt"
+: > "$default_edits"
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --dry-run) dry=1 ;;
@@ -97,6 +110,17 @@ while [ "$#" -gt 0 ]; do
             case "${1:-}" in
                 */*.*) adds="$adds $1" ;;
                 *) echo "--add takes PACKAGE/CLASS[.STATE].FUNCTION[=DECLFILE]"; exit 2 ;;
+            esac
+            ;;
+        --default-edit)
+            shift
+            case "${1:-}" in
+                */*.*=*)
+                    # `PACKAGE/CLASS.PROPERTY=VALUE` -> the tool's `PACKAGE.CLASS.PROPERTY=VALUE`, one per line so
+                    # a value with spaces or quotes crosses no shell word-splitting below.
+                    printf '%s=%s\n' "$(printf '%s' "${1%%=*}" | tr '/' '.')" "${1#*=}" >> "$default_edits"
+                    ;;
+                *) echo "--default-edit takes PACKAGE/CLASS.PROPERTY=VALUE"; exit 2 ;;
             esac
             ;;
         --body)
@@ -134,6 +158,10 @@ if [ -n "$adds" ] && [ "$emit" != 1 ]; then
     echo "--add needs --emit: the declaration's export is written in stage 6, which --emit turns on"
     exit 2
 fi
+if [ -s "$default_edits" ] && [ "$emit" != 1 ]; then
+    echo "--default-edit needs --emit: without a compiler stage the edited defaults stream is never written"
+    exit 2
+fi
 # A change loop edits one package (or a few). Everything from emitted bodies is a function of the source tree,
 # so the compile stage only has to walk the packages an `--edit`/`--drop`/`--add` names: `--only` on the emitter
 # and the writer, and the untouched packages are placed from the shipped payloads through the writer's own
@@ -143,6 +171,12 @@ for spec in $edits $drops $adds; do
     pkg=${spec%%/*}
     case " $touched " in *" $pkg "*) ;; *) touched="$touched $pkg" ;; esac
 done
+if [ -s "$default_edits" ]; then
+    while IFS= read -r line; do
+        pkg=${line%%.*}
+        case " $touched " in *" $pkg "*) ;; *) touched="$touched $pkg" ;; esac
+    done < "$default_edits"
+fi
 
 say() { printf '%s\n' "$*" | tee -a "$summary"; }
 
@@ -165,6 +199,13 @@ for spec in $adds; do
     add_edited "$pkg"
     say "ADD   $spec  (expected to differ: $pkg.u)"
 done
+if [ -s "$default_edits" ]; then
+    while IFS= read -r line; do
+        pkg=${line%%.*}
+        add_edited "$pkg"
+        say "DEFAULT $line  (expected to differ: $pkg.u)"
+    done < "$default_edits"
+fi
 
 stage() {  # stage NAME COMMAND...
     name=$1; shift
@@ -261,6 +302,17 @@ if [ -d "$system" ]; then
             fail=1
             continue
         fi
+        # An `--edit` file is the class's text: a `defaultproperties` block in it would be replaced by the
+        # merge (so the edit would be lost) and would be written into the ScriptText payload from the unmerged
+        # tree. A class whose shipped text carries such a block (GUI.SGVertScrollBar) already has it in
+        # `$target`, so only a block the edit *introduces* is refused.
+        if awk '/^[ \t]*defaultproperties[ \t]*$/ { h = 1; next } h { if ($0 ~ /^[ \t]*\{/) b = 1; h = 0; next } { h = 0 } END { exit b ? 0 : 1 }' "$src"; then
+            if ! awk '/^[ \t]*defaultproperties[ \t]*$/ { h = 1; next } h { if ($0 ~ /^[ \t]*\{/) b = 1; h = 0; next } { h = 0 } END { exit b ? 0 : 1 }' "$target"; then
+                say "FAIL  edit: $src introduces a defaultproperties block; edit a default with --default-edit $pkg/${cls}.PROPERTY=VALUE"
+                fail=1
+                continue
+            fi
+        fi
         cp "$src" "$target" || fail=1
         add_edited "$pkg"
         edit_targets="$edit_targets $pkg/$cls"
@@ -292,8 +344,10 @@ if [ -d "$system" ]; then
     # 4b: the defaults half of the compiler's job, written rather than rendered. Every class's
     # `defaultproperties` is compiled into the binary property stream its `Class` export carries, and the streams
     # that reproduce the shipped bytes are what stage 6 splices; the stream writer refuses a block it cannot type.
+    defaults_edit_flag=""
+    [ -s "$default_edits" ] && defaults_edit_flag="--edits-file $default_edits"
     stage defaults-streams python3 tools/uscript-defaults.py "$system" --tree "$out/source-tree" \
-        -o "$out/defaults" --write-dir "$out/defaults-streams"
+        -o "$out/defaults" --write-dir "$out/defaults-streams" $defaults_edit_flag
 else
     skip source-tree "needs the dump (the classes ship their own source inside the packages)"
     skip merge-defaults "needs the dump"
