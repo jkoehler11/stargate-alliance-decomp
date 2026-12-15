@@ -384,13 +384,13 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/order_presets.csv` | 17 | 24 | `make order-presets` |
 | `inventory/package_add.csv` | 1 | 21 | `make package-add` |
 | `inventory/package_carried.csv` | 18 | 14 | `make package-carried` |
-| `inventory/package_cascade.csv` | 18 | 18 | `make package-cascade` |
+| `inventory/package_cascade.csv` | 18 | 19 | `make package-cascade` |
 | `inventory/package_check.csv` | 18 | 5 | `make package-check` |
 | `inventory/package_check_code.csv` | 6 | 7 | `make package-check-pairs` |
 | `inventory/package_check_pairs.csv` | 168 | 5 | `make package-check-pairs` |
 | `inventory/package_check_quick.csv` | 168 | 9 | `make package-check-quick` |
 | `inventory/package_children.csv` | 12 | 21 | `make package-children` |
-| `inventory/package_drop.csv` | 1 | 18 | `make package-drop` |
+| `inventory/package_drop.csv` | 1 | 19 | `make package-drop` |
 | `inventory/package_emit.csv` | 18 | 19 | `make package-emit` |
 | `inventory/package_exports_summary.csv` | 18 | 6 | `make package-census` |
 | `inventory/package_layout.csv` | 18 | 11 | `make pkg-layout` |
@@ -400,8 +400,8 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/package_relayout.csv` | 18 | 6 | `make pkg-resize` |
 | `inventory/package_script_text.csv` | 18 | 4 | `make compile-readiness` |
 | `inventory/package_statedecl.csv` | 10 | 22 | `make package-statedecl` |
-| `inventory/package_superdrop.csv` | 1 | 18 | `make package-superdrop` |
-| `inventory/package_superdrop_import.csv` | 1 | 18 | `make package-superdrop` |
+| `inventory/package_superdrop.csv` | 1 | 19 | `make package-superdrop` |
+| `inventory/package_superdrop_import.csv` | 1 | 19 | `make package-superdrop` |
 | `inventory/packages.csv` | 18 | 18 | `make help` |
 | `inventory/path_literals.csv` | 137 | 5 | `make path-literals` |
 | `inventory/pixel_shader_ids.csv` | 41 | 6 | `make pixel-shader-ids` |
