@@ -3082,6 +3082,26 @@ report cites file-level evidence for each claim.
       structs with no declared inner type; `defaults block(s) unread` is the classes with no defaults stream
       (4 StargateMenus, 2 AmbientCreatures). `docs/UNKNOWNS.md` U53 is answered; `docs/COMPILE.md` and
       `docs/L1_READINESS.md` carry the new counts.
+      **The last 673 payloads any writer copied are written too (2026-12-14):** the 785 payloads
+      `uscript-dis.locate()` refuses were two kinds, and `tools/uscript-dis.py` now places both:
+      `place_payload()` reads a body from the payload's own trailer (`trailer_of()` -- 7 bytes, or the 9-byte Net
+      form whose `RepOffset` sits *after* the `FunctionFlags` at `end - 6`, which is why the five Net natives'
+      flag word read `0x066d0002` before) and `relay_body()` composes the body a `native` declaration compiles
+      to -- one `NativeParm` (`0x29`) per `Parm` parameter in the export's `Children` chain order, then
+      `EndOfScript` (`0b 47`) -- matching the shipped body on **783 of the 785** (all 673 scriptless natives plus
+      110 of the 112 operator declarations, whose front names the operator symbol). `tools/uscript-package.py`
+      writes those **673 relays** (`relays` column beside `emitted`/`carried` in `inventory/package_emit.csv`,
+      **12,360 of 12,360** class-text pairs exact) and carries only the **112 operator declarations** -- 2 of them
+      (`Engine.MaplistRecord`'s `EqualEqual_*`) are compiled operator bodies whose front names `==` rather than
+      the export. `tools/package-carried.py` joins `relays + carried` against `matching_baseline.csv` and stays
+      exact on 18 of 18 packages; `make package-emit` writes **18 of 18** packages byte-identical with 11,687
+      emitted + 673 relay + 112 carried (`docs/COMPILE.md`, `docs/L1_READINESS.md`, `docs/REBUILD.md`).
+      **The scriptless census is the `locate()` one (2026-12-14):** `tools/function-no-script.py` now applies the
+      same located test -- the trailer position *and* a six-value front that names the export -- because counting
+      `04 0b 47` anywhere, or by position alone, read 29 operator relays whose last parameter index is `46 04` as
+      scripted; the census moves **756 -> 785** with **783 of 785** setting `FUNC_Native` (the 2 without it are
+      the compiled operator bodies) and **0** bodied natives missing the flag once the Net trailer is read at
+      `end - 6` (`inventory/function_no_script.csv`, `docs/BYTECODE.md`).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the

@@ -58,25 +58,76 @@ BITS = ((0x00000001, "Final"), (0x00000004, "Iterator"), (0x00000008, "Latent"),
 
 
 # --- the payload ---------------------------------------------------------------------------------
-def classify(data):
-    """(epilogue count, trailer length) for one payload; the trailer is the distance from its end.
+def front_last(data):
+    """The sixth archive-compact index a `Function` payload opens with (its name), or None if it is short.
+
+    The same read `uscript-dis.locate` makes; copied here (ten lines, `read_index`'s rule) so this census
+    needs no opcode table and its `--check` stays a pure byte test.
+    """
+    off = 0
+    last = None
+    for _ in range(6):
+        try:
+            b = data[off]
+        except IndexError:
+            return None
+        sign, cont, val = b & 0x80, b & 0x40, b & 0x3F
+        off += 1
+        shift = 6
+        while cont and shift < 32:
+            try:
+                b = data[off]
+            except IndexError:
+                return None
+            off += 1
+            cont = b & 0x80
+            val |= (b & 0x7F) << shift
+            shift += 7
+        last = -val if sign else val
+    return last
+
+
+def classify(data, name=None):
+    """(1 for a located epilogue at the 7/9-byte trailer position else 0, trailer length or None).
 
     A payload shorter than the tail has no trailer to report, so both answers are `None` rather than
-    a number the caller could mistake for a measurement.
+    a number the caller could mistake for a measurement. Two things make the test **located**, the
+    same answer `uscript-dis.locate` gives:
+
+    * the position is the trailer's, not "anywhere": counting the `04 0b 47` pattern anywhere read a
+      native relay whose parameter index ends in `04` (`29 46 04 0b 47`) as scripted -- 29 operator
+      declarations, the whole difference between 756 and the 785 payloads `locate()` refuses;
+    * the six-value front must **name the export** (`name`), which is what separates a compiled
+      operator body (`MaplistRecord.EqualEqual_*`, front's sixth value `==`) from the 110 relay-bodied
+      operator declarations. Given `name=None` the front test is skipped, for synthetic payloads.
     """
-    if len(data) < TAIL:
+    n = len(data)
+    if n < TAIL:
         return None, None
-    n = data.count(EPILOGUE)
-    if n == 0:
+    if name is not None and front_last(data) != name:
         return 0, None
-    return n, len(data) - data.rfind(EPILOGUE) - len(EPILOGUE)
+    if n >= 10 and data[n - 10:n - 7] == EPILOGUE:
+        return 1, 7
+    if n >= 12 and data[n - 12:n - 9] == EPILOGUE:
+        return 1, 9
+    return 0, None
 
 
 def flags_of(data):
-    """The `FunctionFlags` word the payload ends with, or None when it is too short to hold one."""
-    if len(data) < 4:
+    """The `FunctionFlags` word the payload ends with, or None when it is too short to hold one.
+
+    A Net function's trailer is 9 bytes and keeps `RepOffset` **after** the flags, so the word sits at
+    `end - 6`, not `end - 4`: the old read returned `0x066d0002`-style words on the five Net natives,
+    and with the word read where it is every scriptless payload sets `FUNC_Native`.
+    """
+    n = len(data)
+    if n < 4:
         return None
-    return struct.unpack_from("<I", data, len(data) - 4)[0]
+    if (n >= 12 and data[n - 12:n - 9] == EPILOGUE or n >= 11 and data[n - 11:n - 9] == b"\x0b\x47"):
+        word = struct.unpack_from("<I", data, n - 6)[0]
+        if word & 0x40:
+            return word
+    return struct.unpack_from("<I", data, n - 4)[0]
 
 
 def decode(flags):
@@ -106,7 +157,7 @@ def bodies():
 
 # --- the sweep -----------------------------------------------------------------------------------
 def functions(pkg):
-    """Yield (class name, function name, payload bytes) for every `Function` export of a package."""
+    """Yield (class name, function name, payload bytes, export name index) for every `Function` export."""
     for exp in pkg.exports:
         if pkg.class_name_of(exp) != "Function":
             continue
@@ -114,7 +165,7 @@ def functions(pkg):
         if exp["outer"] > 0 and exp["outer"] <= len(pkg.exports):
             cls = pkg.name(pkg.exports[exp["outer"] - 1]["name"]).split(".")[-1]
         data = pkg.data[exp["offset"]:exp["offset"] + exp["size"]]
-        yield cls, pkg.name(exp["name"]).split(".")[-1], data
+        yield cls, pkg.name(exp["name"]).split(".")[-1], data, exp["name"]
 
 
 def sweep(system, out):
@@ -133,10 +184,10 @@ def sweep(system, out):
         except Exception:                      # an unreadable package is not a zero
             continue
         p, n, nat, inb, flagless = 0, 0, 0, 0, 0
-        for cls, fn, data in functions(pkg):
+        for cls, fn, data, name in functions(pkg):
             p += 1
             total += 1
-            count, _trailer = classify(data)
+            count, _trailer = classify(data, name)
             if count != 0:
                 continue
             n += 1
@@ -197,11 +248,19 @@ def render(rows):
                   if r["payloads"].isdigit() and int(r["payloads"]) > 0), reverse=True)
     per = [(n, p) for n, p in per if n > 0]
     out = ["**The scriptless population is the native one, and the payload says so itself**: %d of the %d "
-           "payloads that carry no script epilogue set `FUNC_Native` in their own tail's `FunctionFlags`, "
-           "%d are bound to a native body by `inventory/native_bodies.csv`, and the %d with no body row are "
-           "the operator natives (`%s`) whose names the source never spells as functions."
+           "payloads `uscript-dis.locate()` places no script in set `FUNC_Native` in their own tail's "
+           "`FunctionFlags`, %d are bound to a native body by `inventory/native_bodies.csv`, and the %d with "
+           "no body row are the operator natives (`%s`) whose names the source never spells as functions."
            % (nat, none, inb, orphan,
               ", ".join("%d in %s" % (n, p) for n, p in per) or "none"), ""]
+    nonana = sum(int(r["count"]) for r in flags
+                 if "0x1000:Operator" in r["note"] and "0x400:Native" not in r["note"])
+    if none - nat:
+        out.append("The %d that do not set it are `Operator` (`0x1000`) payloads without the native bit%s -- a "
+                   "compiled operator body, which `uscript-dis.locate()` refuses because its sixth front value "
+                   "names the operator symbol (`==`) rather than the export's name."
+                   % (none - nat, "" if nonana == none - nat else " (%d of them)" % nonana))
+        out.append("")
     operators = sum(int(r["count"]) for r in flags if "0x1000:Operator" in r["note"])
     if operators:
         out.append("%d of the %d carry `Operator` (`0x1000`) in the same word, so the body-less population "
@@ -212,7 +271,8 @@ def render(rows):
     out.append("| measure | answer |")
     out.append("|---|---|")
     out.append("| `Function` payloads over %s packages | **%d** |" % (census_row["count"], total))
-    out.append("| with no epilogue | **%d** (%.1f%%) |" % (none, 100.0 * none / total if total else 0.0))
+    out.append("| with no located script epilogue (`uscript-dis.locate()` refuses them) | **%d** (%.1f%%) |"
+               % (none, 100.0 * none / total if total else 0.0))
     out.append("| of those, `FUNC_Native` set in the tail's `FunctionFlags` | **%d of %d** |" % (nat, none))
     out.append("| of those, bound to a native body by `inventory/native_bodies.csv` | **%d** |" % inb)
     out.append("| bodied natives whose own flags lack the native bit | **%d** |" % flagless)
@@ -237,14 +297,16 @@ def render(rows):
             and int(r["no_script"]) - int(r["native_flag"]) > 0]
     out.append("")
     if rest:
-        out.append("**%d package(s) hold a scriptless payload whose own flags omit the native bit** -- `%s` "
-                   "(%s payloads) -- and every one of those is a bodied native, so the flag is the weaker "
-                   "claim there and the body row is what names it."
+        out.append("**%d package(s) hold a payload with no located script whose own flags omit the native bit** -- "
+                   "`%s` (%s) -- and %d of those %d are `Operator` payloads without the native bit (a compiled body "
+                   "whose front names the symbol, which `locate()` refuses at the front), so the flag does not "
+                   "contradict the split."
                    % (len(rest), "`, `".join(r["package"] for r in rest),
-                      ", ".join("%s of its %s scriptless" % (r["bodies_no_flag"], r["no_script"])
-                                for r in rest)))
+                      ", ".join("%d of its %s without the native bit" % (int(r["no_script"]) - int(r["native_flag"]),
+                                                                         r["no_script"]) for r in rest),
+                      nonana, none - nat))
     else:
-        out.append("**No package holds a scriptless payload without the native bit** -- the split is the "
+        out.append("**No package holds a payload with no located script and no native bit** -- the split is the "
                    "same in every one of them.")
     out.append("")
     out.append("Census: %s %s." % (census_row["key"], census_row["note"]))
@@ -278,18 +340,47 @@ def splice(path, block):
 # --- self-test -----------------------------------------------------------------------------------
 def self_check():
     bad = []
-    # 1. the epilogue and the trailer, from payloads built here rather than from the dump
-    scripted = b"\x01\x02\x03" + EPILOGUE + b"\x2b\x01\x00" + struct.pack("<I", 0x00000402)
-    if classify(scripted) != (1, 7):
-        bad.append("scripted payload: %r" % (classify(scripted),))
-    net = b"\x01" + EPILOGUE + b"\xff\xff" + b"\x2b\x01\x00" + struct.pack("<I", 0x00000240)
-    if classify(net) != (1, 9):
-        bad.append("network payload: %r" % (classify(net),))
-    native = b"\x00\x00" + b"\x2b\x01\x00" + struct.pack("<I", 0x00020401)
-    if classify(native) != (0, None):
-        bad.append("native payload: %r" % (classify(native),))
+    # 1. the epilogue and the trailer, from payloads built here rather than from the dump. Each is a
+    # whole payload: six-value front (its sixth value the export's name index), a 16-byte run, the body
+    # and a 7-byte trailer (or a 9-byte Net one, `RepOffset` after the flags).
+    def _payload(front, body, flags, net=False):
+        tail = (struct.pack("<HBIH", 0, 0, flags, 0x76) if net
+                else b"\x2b\x01\x00" + struct.pack("<I", flags))
+        return (b"".join(bytes([v]) for v in front) + struct.pack("<4I", 0, 1, 2, 7) + body + tail)
+
+    named = (0, 0, 0, 0, 1, 42)
+    scripted = _payload(named, b"\x01" + EPILOGUE, 0x00000402)
+    if classify(scripted, 42) != (1, 7):
+        bad.append("scripted payload: %r" % (classify(scripted, 42),))
+    if classify(scripted, 43) != (0, None):
+        bad.append("a scripted payload whose front names another object: %r" % (classify(scripted, 43),))
+    net = _payload(named, b"\x01" + EPILOGUE, 0x00000240, net=True)
+    if classify(net, 42) != (1, 9):
+        bad.append("network payload: %r" % (classify(net, 42),))
     if classify(b"\x04\x0b") != (None, None):
         bad.append("a short payload reported a trailer")
+    native = _payload(named, b"\x29\x01\x0b\x47", 0x00020401)
+    if classify(native, 42) != (0, None):
+        bad.append("native payload: %r" % (classify(native, 42),))
+    if flags_of(native) != 0x00020401:
+        bad.append("flags: %r" % (flags_of(native),))
+    # The 29 operator declarations whose relay ends `29 46 04 0b 47`: the `04` at the trailer position
+    # belongs to a two-byte parameter index, and the sixth front value is the operator symbol, not the
+    # export's name -- both tests say "no script", where counting the pattern anywhere called it scripted.
+    relay = _payload((0, 0, 0, 0, 1, 7), b"\x29\x46\x04\x0b\x47", 0x00023401)
+    if front_last(relay) != 7 or classify(relay, 42) != (0, None):
+        bad.append("a relay whose operand ends in 04 read as scripted: %r" % (classify(relay, 42),))
+    # A compiled operator body (`MaplistRecord.EqualEqual_*`) ends in a real epilogue but its front names
+    # the symbol too, so `locate()` refuses it: the located answer is "no script", and the bytes are why.
+    compiled_op = _payload((0, 0, 0, 0, 1, 7), b"\x04\x27" + EPILOGUE, 0x00023003)
+    if classify(compiled_op, 42) != (0, None):
+        bad.append("a compiled operator body read past its symbol front: %r" % (classify(compiled_op, 42),))
+    # ...and a Net relay's trailer is 9 bytes with the flags at end-6 (RepOffset is the last two).
+    net_native = _payload(named, b"\x29\x7e\x75\x0b\x47", 0x00020D40, net=True)
+    if classify(net_native, 42) != (0, None):
+        bad.append("a Net native read as scripted: %r" % (classify(net_native, 42),))
+    if flags_of(net_native) != 0x00020D40:
+        bad.append("a Net native's flags read %r, expected the word at end-6" % (flags_of(net_native),))
     # 2. the flag word is read from the payload's own end, and decoded by name
     if flags_of(native) != 0x00020401:
         bad.append("flags: %r" % (flags_of(native),))

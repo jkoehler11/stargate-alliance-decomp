@@ -383,7 +383,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/order_preset_sites.csv` | 21 | 6 | `make order-presets` |
 | `inventory/order_presets.csv` | 17 | 24 | `make order-presets` |
 | `inventory/package_add.csv` | 1 | 21 | `make package-add` |
-| `inventory/package_carried.csv` | 18 | 13 | `make package-carried` |
+| `inventory/package_carried.csv` | 18 | 14 | `make package-carried` |
 | `inventory/package_cascade.csv` | 18 | 18 | `make package-cascade` |
 | `inventory/package_check.csv` | 18 | 5 | `make package-check` |
 | `inventory/package_check_code.csv` | 6 | 7 | `make package-check-pairs` |
@@ -391,7 +391,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/package_check_quick.csv` | 168 | 9 | `make package-check-quick` |
 | `inventory/package_children.csv` | 12 | 21 | `make package-children` |
 | `inventory/package_drop.csv` | 1 | 18 | `make package-drop` |
-| `inventory/package_emit.csv` | 18 | 18 | `make package-emit` |
+| `inventory/package_emit.csv` | 18 | 19 | `make package-emit` |
 | `inventory/package_exports_summary.csv` | 18 | 6 | `make package-census` |
 | `inventory/package_layout.csv` | 18 | 11 | `make pkg-layout` |
 | `inventory/package_newdecl.csv` | 4 | 18 | `make package-newdecl` |
