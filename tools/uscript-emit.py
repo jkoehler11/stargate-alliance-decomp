@@ -55,6 +55,7 @@ import os
 import re
 import struct
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -7137,6 +7138,62 @@ VAR_DECL_MOD = re.compile(r"(?m)^[ \t]*(?:var|Automated)\s*(?:\([^)]*\))?\s*"
                           r"((?:,\s*[A-Za-z_]\w*\s*(?:\[[^\]\n]*\])?\s*)*)", re.I)
 
 
+def _tree_classes(tree):
+    """The `.uc` basenames a source tree carries, lowercased -- the key `_source_index` walks by."""
+    have = set()
+    for _dirpath, _dirs, names in os.walk(tree):
+        for name in names:
+            if name.endswith(".uc"):
+                have.add(os.path.splitext(name)[0].lower())
+    return have
+
+
+def _complete_tree(tree, dump):
+    """Return `(root, filled)` -- a source tree the index can walk.
+
+    A change loop can hand the emitter a one-package tree; the declarations the rest of the corpus supplies (a
+    callee's return type, its parameters, a `local`'s class) live in the other packages' own `ScriptText`. When
+    the tree lacks a class a shipped package carries, the tree's `.uc` files are linked and those classes'
+    texts are written from the packages into a temp directory, so `--only PKG` over a partial tree reads the
+    same index a full tree gives. A tree that carries every class is returned untouched (`filled` 0) and no
+    package text is written.
+    """
+    from ue2pkg import Package                                  # noqa: PLC0415 - only with a real dump
+    have = _tree_classes(tree)
+    texts = {}
+    for fn in sorted(os.listdir(dump)):
+        if not fn.lower().endswith(".u"):
+            continue
+        pkg = Package(os.path.join(dump, fn))
+        pkg.read_names()
+        pkg.read_imports()
+        pkg.read_exports()
+        for e in pkg.exports:
+            if pkg.class_name_of(e) != "Class":
+                continue
+            cls = pkg.name(e["name"])
+            low = cls.lower()
+            if low in have or low in texts:
+                continue
+            text = pkg.script_text(e)
+            if text is not None:
+                texts[low] = (cls, text)
+    if not texts:
+        return tree, 0
+    tmp = tempfile.mkdtemp(prefix="sg1-emit-tree-")
+    for dirpath, _dirs, names in os.walk(tree):
+        for name in names:
+            if not name.endswith(".uc"):
+                continue
+            dest = os.path.join(tmp, name)
+            if not os.path.exists(dest):
+                os.symlink(os.path.abspath(os.path.join(dirpath, name)), dest)
+    for _low, (cls, text) in sorted(texts.items()):
+        with open(os.path.join(tmp, cls + ".uc"), "w", newline="") as fh:
+            fh.write(text)
+    return tmp, len(texts)
+
+
 def _source_index(tree, recovered=None):
     """`{(class, state, function): (rettype, body, text, native, final)}` from the extracted corpus, plus every
     declaration's parameter list, every enum constant and every callee's return type -- the three joins a cast's
@@ -7293,6 +7350,11 @@ def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None,
     from ue2pkg import Package                                  # noqa: PLC0415 - only with a real dump
 
     recovered = load_recovered(recovered_path)
+    tree, filled = _complete_tree(tree, dump)
+    if filled:
+        # A partial tree (the change loop's one-package case) is completed from the packages themselves, so the
+        # index is the one a full tree reads; say so rather than letting a partial read look like a full one.
+        print("note: %d class text(s) the tree lacks were read from the dump's packages (partial tree)" % filled)
     index, files, params, enums, enum_names, rets, localtypes, proptypes, withins, dims, consts, stateparents, \
         classrefs, localtypes_fn, classrefs_fn, (enum_members, proptypes_mod), voids, rets_state = \
         _source_index(tree, recovered)
@@ -8576,6 +8638,25 @@ def check(args):
         sidx, _f, _p, _e, _en, _r, _lt, _pt, _w, _d, _c, _sp, _cr, _ltf, _crf, _tabs, _vd, _rs = _source_index(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    # P1b: the partial-tree fallback's no-op half -- `_tree_classes` keys on the lowercased `.uc` basename, and
+    # a tree with every class the (here empty) dump carries is returned as it is with nothing written. The
+    # completing half opens the packages themselves and is measured by a dump run (`docs/COMPILE.md`).
+    t2 = tempfile.mkdtemp(prefix="sg1-emit-t2-")
+    d2 = tempfile.mkdtemp(prefix="sg1-emit-d2-")
+    try:
+        os.makedirs(os.path.join(t2, "StargateMenus"))
+        with open(os.path.join(t2, "StargateMenus", "MainMenu.uc"), "w") as fh:
+            fh.write("class MainMenu;\n")
+        if _tree_classes(t2) != {"mainmenu"}:
+            print("FAIL uscript-emit: _tree_classes reads %r" % (_tree_classes(t2),))
+            return 1
+        root, filled = _complete_tree(t2, d2)
+        if root != t2 or filled != 0:
+            print("FAIL uscript-emit: an empty dump changed the tree (%r, %d)" % (root, filled))
+            return 1
+    finally:
+        shutil.rmtree(t2, ignore_errors=True)
+        shutil.rmtree(d2, ignore_errors=True)
     stub = (sidx.get(("probe", "", "disabletrigger")) or (None, None))[1]
     state = (sidx.get(("probe", "opentimedmover", "disabletrigger")) or (None, None))[1]
     if stub is not None:
@@ -9858,7 +9939,8 @@ def main():
                                                   "half: `tools/build.sh --edit` passes the edited package(s) here, "
                                                   "and the rows are the full run's for those packages (the artifact "
                                                   "it writes is partial and must not be committed, and a one-package "
-                                                  "tree is not enough context -- hand it the whole tree)")
+                                                  "tree is completed from the dump's packages for any class "
+                                                  "the tree lacks, so a one-package tree reads the same index)")
     ap.add_argument("--recovered", metavar="PATH",
                     help="declarations a class text does not carry, as an input CSV (default symbols/recovered_decls.csv)")
     args = ap.parse_args()

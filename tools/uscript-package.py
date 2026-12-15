@@ -1653,16 +1653,18 @@ def name_unreferenced(pkg, name_index, texts):
 def fit_body_size(body, shipped_len):
     """`(body, padded_bytes, problem)` for `--keep-payload-sizes`: pad a shorter body with `Nothing`, refuse a longer.
 
-    The guest keeps every payload's serialised size (`docs/L1_READINESS.md`): a body compiled from edited source
-    has to land at the shipped length, and `tools/uscript-pad.py` fills a gap of any size with `Nothing`
-    statements inserted before the top-level `Return`. A body that comes out *longer* cannot be fitted here and is
-    refused by name rather than resized.
+    `--keep-payload-sizes` keeps every payload at its shipped serialised size -- the conservative shape every
+    boot on `docs/L1_READINESS.md` accepted (a payload may in fact change size once the header's size dword is
+    rewritten with it, which is the writer's default path). A body compiled from edited source has to land at
+    the shipped length, and `tools/uscript-pad.py` fills a gap of any size with `Nothing` statements inserted
+    before the top-level `Return`. A body that comes out *longer* cannot be fitted here and is refused by name
+    rather than resized.
     """
     if len(body) == shipped_len:
         return body, 0, None
     if len(body) > shipped_len:
-        return body, 0, ("the new body is %d bytes, longer than the shipped %d; a payload's size may not change "
-                         "(docs/L1_READINESS.md)" % (len(body), shipped_len))
+        return body, 0, ("the new body is %d bytes, longer than the shipped %d; --keep-payload-sizes cannot "
+                         "fit a longer body (docs/L1_READINESS.md)" % (len(body), shipped_len))
     padded, why = sp.pad(body, shipped_len)
     if padded is None:
         return body, 0, "the shorter body cannot be padded to %d bytes: %s" % (shipped_len, why)
@@ -1683,10 +1685,26 @@ def fit_text_size(new, shipped):
     if nb == sb:
         return new, 0, None
     if nb > sb:
-        return new, 0, ("the edited class text is %d bytes, longer than the shipped %d; a payload's size may not "
-                        "change (docs/L1_READINESS.md)" % (nb, sb))
+        return new, 0, ("the edited class text is %d bytes, longer than the shipped %d; --keep-payload-sizes "
+                        "cannot shorten a class text (docs/L1_READINESS.md)" % (nb, sb))
     pad = sb - nb
     return new + " " * pad, pad, None
+
+
+def keep_size_message(pname, export_index, name, shipped, got, defaults=False):
+    """The `--keep-payload-sizes` refusal for one payload whose serialised size moved.
+
+    A body and a class text are padded back to their shipped length (`fit_body_size`, `fit_text_size`); a
+    compiled defaults stream cannot be -- a property block has no padding form, it ends on the payload's last
+    byte -- so the message for one says the edit has to keep its block's shipped length rather than offering a
+    pad. `defaults_written` in `rebuild_package` marks the payloads a defaults splice touched.
+    """
+    if defaults:
+        return ("%s: payload %d (%s) changes size %d -> %d: a compiled defaults stream cannot be padded, so the "
+                "edit has to keep its block's shipped %d bytes (a same-length value builds)"
+                % (pname, export_index, name, shipped, got, shipped))
+    return ("%s: payload %d (%s) changes size %d -> %d; --keep-payload-sizes cannot pad it"
+            % (pname, export_index, name, shipped, got))
 
 
 def text_payload(raw, text):
@@ -2901,8 +2919,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 continue
             pay = blobs.get(idx)
             if pay is not None and len(pay) != e["size"]:
-                problems.append("%s: payload %d (%s) changes size %d -> %d; --keep-payload-sizes cannot pad it"
-                                % (pname, idx + 1, pkg.name(e["name"]), e["size"], len(pay)))
+                problems.append(keep_size_message(pname, idx + 1, pkg.name(e["name"]), e["size"], len(pay),
+                                                  defaults=idx in defaults_written))
     if at:
         try:
             relocate_records(pkg, blobs, at, st)
@@ -4656,7 +4674,16 @@ def check(_args):
     if why is None:
         print("FAIL uscript-package: fit_text_size accepted a longer text")
         return 1
-    print("ok   uscript-package: --keep-payload-sizes pads a shorter body/text and refuses a longer one")
+    msg = keep_size_message("P.u", 43, "C", 466, 468, defaults=True)
+    if "compiled defaults stream cannot be padded" not in msg or "466" not in msg:
+        print("FAIL uscript-package: the defaults-stream size message reads %r" % msg)
+        return 1
+    msg2 = keep_size_message("P.u", 43, "C", 466, 468)
+    if "cannot pad it" not in msg2 or "defaults" in msg2:
+        print("FAIL uscript-package: the payload size message reads %r" % msg2)
+        return 1
+    print("ok   uscript-package: --keep-payload-sizes pads a shorter body/text and refuses a longer one "
+          "(naming a defaults stream when a splice moved it)")
     return 0
 
 

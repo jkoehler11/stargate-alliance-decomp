@@ -1185,7 +1185,7 @@ name the text declares twice, or a shipped pair that is not its declaration's po
 derived from the text on 11,687 of 11,687 anchored rows, every tie row placed by its state (the pair sections
 below), so a re-run of this edit is expected to read 334 of 334 -- that re-run is not part of this measurement,
 and the number here is the one taken under the old anchor. **Re-run 2026-12-15: 334 of 334**, the section *The
-change loop edits one package in 42 seconds* below (the first re-run read 329 of 334, and all five were
+change loop edits one package in 32 seconds* below (the first re-run read 329 of 334, and all five were
 `pair_positions`' class-key suffix match, not the pair rule).
 
 **What it does not prove.** Nothing boots: the package this edit writes is an input of the disc experiment
@@ -1387,7 +1387,7 @@ is the same `sha_added` the `DoAnswer` row records.
 mechanism, not a new construct (`docs/UNKNOWNS.md` U52); and no package with an added record has been booted -- the
 disc is the runtime stream's instrument.
 
-## The change loop edits one package in 42 seconds, and the pair rule reads 334 of 334 (measured 2026-12-15)
+## The change loop edits one package in 32 seconds, and the pair rule reads 334 of 334 (measured 2026-12-15)
 
 The 2026-12-01 edit-invariance section above left one expectation open: the comment-line edit re-run under the
 current pair rule "is expected to read 334 of 334 -- that re-run is not part of this measurement". Re-run for
@@ -1404,10 +1404,10 @@ then the case-insensitive exact name, then a unique suffix, and walks an export'
 beside `MultiplayerMapFileList`) and a class the package does not carry.
 
 **The loop's cost.** The same edit through `tools/build.sh --edit StargateMenus/MainMenu=…` used to pay the
-whole-corpus walk (524 s emit, 128 s writer, ~11 min the run). Stages 5-6 now take `--only` for the packages the
-edit names, so the run is **42 s** end to end: stage 5 compiles the 334 bodies of that one package in 12 s,
-stage 6 writes it in 1 s, and the untouched seventeen are placed from the shipped payloads through the writer's
-own assembly. The manifest reads **17 identical + 1 expected edit** (`StargateMenus.u` 285,884 → 285,886) and
+whole-corpus walk (524 s emit, 128 s writer, ~11 min the run). Stages 4b-6 now take `--only` for the packages the
+edit names, so the run is **32 s** end to end: stage 4b compiles that package's defaults blocks in 1 s where the
+corpus sweep is 27 s, stage 5 compiles the 334 bodies of that one package in 12 s, stage 6 writes it in 1 s, and
+the untouched seventeen are placed from the shipped payloads through the writer's own assembly. The manifest reads **17 identical + 1 expected edit** (`StargateMenus.u` 285,884 → 285,886) and
 `package-check` stays green with the edit as the named difference. The incremental output is not a cheaper
 approximation: a full-emit build of the same edited tree agrees on **18 of 18 packages** (`sha256` equal,
 `be637e55c4d3fda3…` for the edited one in both; `docs/COMPILE.md`, `docs/REBUILD.md`).
@@ -1473,17 +1473,23 @@ edited subobject package is the runtime stream's disc experiment, not a run.
 
 ## A same-size change-loop build: the shape a boot has accepted (measured 2026-12-15)
 
-The size rule above is a constraint on every change the loop makes: a payload's serialised size may not change.
-`tools/uscript-package.py --keep-payload-sizes` (and `tools/build.sh --keep-size`) enforces it: a changed body
-compiled shorter than its shipped body is padded back with `Nothing` statements (`tools/uscript-pad.py`), a
-changed class text shorter than its shipped text is padded back with trailing spaces, and any edit that would
-grow a payload is refused by name rather than resized.
+`tools/uscript-package.py --keep-payload-sizes` (and `tools/build.sh --keep-size`) holds every payload at its
+shipped serial size -- the conservative shape every boot on this page accepted (a payload may in fact change size
+once the header's size dword is rewritten with it, the rule above). A changed body compiled shorter than its
+shipped body is padded back with `Nothing` statements (`tools/uscript-pad.py`), a changed class text shorter than
+its shipped text is padded back with trailing spaces, and any edit that would change a payload's size is refused
+by name rather than resized. A compiled **defaults stream** has no padding form (its block ends on the payload's
+last byte), so a `--default-edit` under `--keep-size` must keep its block's shipped length: a same-length value
+passes (`CachePlayerCount=1`, `IpDrv.u` 83,120 -> 83,120 bytes, sha `9ac940606c3aea51…`), and a longer stream is
+refused naming the stream (`a compiled defaults stream cannot be padded`).
 
 | run | result |
 |---|---|
 | shipped `StargateMenus` tree, writer alone (`--only StargateMenus --keep-payload-sizes`) | 334 bodies, 98 texts, 0 resized, **byte-identical** |
 | `build.sh --target hybrid --emit --keep-size --edit StargateMenus/MainMenu` (`"Build: "` -> `"B: "`) | every stage PASS; `StargateMenus.u` 285,884 -> **285,884** (sha `79be8cb480d6a3bb…`), 1,809 payloads with **0 size differences**, 1 body padded 4 bytes and 1 text padded 4 spaces, pairs shifted 2, manifest 17 identical + 1 expected edit |
-| the same edit lengthened (`"Build: XXXXX"`) | **FAIL** stage `repack`: `the edited class text is 2099 bytes, longer than the shipped 2094; a payload's size may not change` |
+| `--keep-size --default-edit IpDrv/MasterServerUplink.MSUPropText="Advertise Server X"` (stream 466 -> 468) | **FAIL** stage `repack`: `IpDrv.u: payload 43 (MasterServerUplink) changes size 466 -> 468: a compiled defaults stream cannot be padded, so the edit has to keep its block's shipped 466 bytes (a same-length value builds)` |
+| `--keep-size --default-edit IpDrv/MasterServerUplink.CachePlayerCount=1` (stream 466 -> 466) | every stage PASS; `IpDrv.u` **83,120** bytes (sha `9ac940606c3aea51…`), manifest 17 identical + 1 expected edit, 0 payloads resized |
+| the same edit lengthened (`"Build: XXXXX"`) | **FAIL** stage `repack`: `the edited class text is 2099 bytes, longer than the shipped 2094; --keep-payload-sizes cannot shorten a class text (docs/L1_READINESS.md)` |
 
 The fitted package is the input the disc experiment needs — every export still has its shipped serial size, only
 bytes differ — and nothing here boots it (the runtime stream's instrument).

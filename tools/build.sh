@@ -70,9 +70,11 @@
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit --keep-size \
 #       --edit StargateMenus/MainMenu=$WORK/MainMenu.uc   # every payload keeps its shipped size (L1_READINESS)
 #
-# `--keep-size` is the shape the guest has been measured to accept: a payload's serialised size may not change
-# (`docs/L1_READINESS.md`). Stage 6 pads a shorter body with `Nothing` statements and a shorter class text with
-# trailing spaces back to the shipped length and refuses any edit that would grow a payload instead of resizing it.
+# `--keep-size` is the conservative shape a boot has accepted: every payload keeps its shipped serialised size
+# (a payload may in fact change size once the header's size dword is rewritten with it -- `docs/L1_READINESS.md`).
+# Stage 6 pads a shorter body with `Nothing` statements and a shorter class text with trailing spaces back to the
+# shipped length and refuses any edit that would change a payload's size instead of resizing it. A compiled
+# defaults stream has no padding form, so a default edit under `--keep-size` has to keep its block's shipped length.
 #
 # Two targets (PLAN 6.4): `hybrid` is our scripts + the original assets, `full` is our scripts + re-extracted
 # assets. Both run the same compile/repack/describe stages; `hybrid` also places the shipped payloads when the
@@ -195,6 +197,14 @@ if [ -s "$default_edits" ]; then
         case " $touched " in *" $pkg "*) ;; *) touched="$touched $pkg" ;; esac
     done < "$default_edits"
 fi
+# The same packages are stage 4b's filter: without `--only` there every change-loop run compiled all 1,981 class
+# blocks and 1,697 subobject blocks (~27 s) even when the edit touched no defaults. `uscript-defaults.py --only`
+# restricts the sweep to the packages the edit names, and the manifest rows it writes for them are the full
+# run's own (`docs/COMPILE.md`).
+only_arg=""
+for spec in $touched; do
+    only_arg="${only_arg:+$only_arg,}${spec%.u}"
+done
 
 say() { printf '%s\n' "$*" | tee -a "$summary"; }
 
@@ -362,11 +372,14 @@ if [ -d "$system" ]; then
     # 4b: the defaults half of the compiler's job, written rather than rendered. Every class's
     # `defaultproperties` is compiled into the binary property stream its `Class` export carries, and each
     # default subobject's `Begin Object` block into that export's own stream; the streams that reproduce the
-    # shipped bytes are what stage 6 splices, and the stream writer refuses a block it cannot type.
+    # shipped bytes are what stage 6 splices, and the stream writer refuses a block it cannot type. The change
+    # loop passes `--only`, so stage 4b compiles the packages the edit names rather than the whole corpus.
     defaults_edit_flag=""
     [ -s "$default_edits" ] && defaults_edit_flag="--edits-file $default_edits"
+    only_flag=""
+    [ -n "$only_arg" ] && only_flag="--only $only_arg"
     stage defaults-streams python3 tools/uscript-defaults.py "$system" --tree "$out/source-tree" \
-        -o "$out/defaults" --write-dir "$out/defaults-streams" $defaults_edit_flag
+        -o "$out/defaults" --write-dir "$out/defaults-streams" $defaults_edit_flag $only_flag
 else
     skip source-tree "needs the dump (the classes ship their own source inside the packages)"
     skip merge-defaults "needs the dump"
@@ -387,7 +400,7 @@ else
 fi
 
 # 5-6. Compile and repack. `tools/uscript-emit.py` is this project's front end -- no `ucc` reads a 130/4 package
-#    (a stock UE2 Runtime 2226 stops in `SerializeExpr`, docs/COMPILER.md) -- and it compiles the 11,687 bodies
+#    (a stock UE2 Runtime 2226 stops in `SerializeExpr`, docs/COMPILER.md) -- and it compiles the 11,689 bodies
 #    it walks to the shipped bytes. It is behind `--emit` because the walk is ~8 minutes. Stage 6 writes every
 #    payload from that output, recomputes the header's size dword and re-lays the tables; it fails on any package
 #    that is not the shipped file, so on shipped source its PASS *is* "18 of 18 identical".
@@ -396,10 +409,6 @@ if [ "$dry" = 1 ]; then
     skip repack "dry run: would write every payload with tools/uscript-package.py"
 elif [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
     mkdir -p "$out/workdir/System"
-    only_arg=""
-    for spec in $touched; do
-        only_arg="${only_arg:+$only_arg,}${spec%.u}"
-    done
     drop_flags=$(for spec in $drops; do printf -- '--drop %s ' "$spec"; done)
     add_flags=$(for spec in $adds; do printf -- '--add %s ' "$spec"; done)
     body_flag=""
