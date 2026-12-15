@@ -882,7 +882,9 @@ subject is the argument records (the row's `declared` column is empty for them; 
 | `ClassProperty` | 359 |
 | `ArrayProperty` | 166 |
 
-**The payload is `[0][0][Next]` + `ArrayDim` + `PropertyFlags` + `0x00` + an optional reference.** `Super` is 0 on
+**The payload is `[0][0][Next]` + `ArrayDim` + `PropertyFlags` + a compact Category name index + an optional type
+reference** (the Category is `0` on every function-owned record; a class-level `var(X)` property carries the
+`var` category there, and the Net flag adds a two-byte field -- `docs/UNKNOWNS.md` U53). `Super` is 0 on
 every record; `ArrayDim` is 1 on every one; and the trailing compact value is the **type** and nothing else -- the
 class an `ObjectProperty` holds, the struct a `StructProperty` names, the enum a `ByteProperty` carries, the
 metaclass of a `ClassProperty`, the `Inner` record of an `ArrayProperty`. It resolves to the declared type on

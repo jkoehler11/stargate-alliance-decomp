@@ -258,7 +258,8 @@ def prop_front(payload, values=PROP_FRONT):
     export record and the record's class says how the payload is read. So `renumber_after_removal` could not move a
     property's `Next` link (it counted them in `fronts_unread` and left them), and an added declaration's children
     could not be chained. The count is measured: **22,086 of 22,086** parameter and local records in the corpus read
-    as `[0][0][Next]` + `ArrayDim` + `PropertyFlags` + `0x00` + an optional reference (`inventory/property_record.csv`).
+    as `[0][0][Next]` + `ArrayDim` + `PropertyFlags` + a compact Category name index (`0` on every function-owned
+    record) + the kind's type reference(s) (`inventory/property_record.csv`; `property_tail`).
     """
     vals, off = [], 0
     for _ in range(values):
@@ -313,7 +314,8 @@ def property_payload(next_export, flags, ref=0, dim=1, meta=0):
     `(kind, type)`, `inventory/property_record.csv`), and the trailing compact reference is the *type*: the class
     an `ObjectProperty` holds, the struct a `StructProperty` names, the enum a `ByteProperty` carries, the `Inner`
     property of an `ArrayProperty`. A reference of 0 writes no bytes -- the primitive kinds carry an empty front
-    plus the single `0x00` separator and nothing else.
+    plus the `0x00` Category byte and nothing else (a parameter's Category is 0; a class-level `var(X)` property
+    carries its name there).
 
     A `ClassProperty` carries **two** references and `meta` is the first: the metaclass, which is the `Class`
     import on all 423 function-owned ClassProperty records in the corpus, and then the class the declaration
