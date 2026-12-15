@@ -3050,7 +3050,20 @@ report cites file-level evidence for each claim.
       sentence (`docs/COMPILE.md`), the "bytecode equality needs the 3.7 comparator" line (`docs/PATH.md`), the
       "--body would have to carry it" line (`docs/L1_READINESS.md`) and U46's heading (`docs/UNKNOWNS.md`, now
       answered: the text is the source on 11,687 of 11,687 rows) are corrected in place (`docs/UNKNOWNS.md` U52,
-      `docs/COMPILE.md`).
+      `docs/COMPILE.md`). **A middle removal rewrites the payload references too (2026-12-14):** `tools/uscript-dis.py`
+      classifies each compact-index operand as an object record or a name entry (`OBJECT_REF_OPS`; `1b`/`21`/`38`/`44`
+      are names, `1c`/`20`/`01`/`00`/`02`/`36`/`2e`/`13`/`32`/`33`/`29` and the first index of `43` are records),
+      and `--drop` now rewrites every surviving `Function` body's record operands, the type reference of every
+      parameter/local property payload, and the `Object`/`Class` tags of every Class payload's defaults stream
+      (`prop-stream.find_block` when the block sits past a native prefix) -- and refuses a body that still calls the
+      removed record by index, naming the caller (`VirtualKeyboardPanel.UpdateKeyboard`, a `final function` with two
+      callers, replaces the old `package-midremove` sample with `XBoxLiveFindGameMenu.Timer`, 1,809 -> 1,806
+      exports, 1,659 body operands in 333 bodies, 32 property records, 16 defaults tags); an override's
+      `Super.F()` call moves to the removed declaration's own `super` (23 overrides in the `SGPageBase.InitComponent`
+      cascade). `verify_ref_identity` resolves each operand through both tables and requires the same object:
+      333/1,244 bodies/operands on `PickDestination`, 333/4,279 on the cascade, 333/4,317 and 4,315 on the two
+      superdrops (`docs/COMPILE.md`; residuals named in `docs/UNKNOWNS.md` U53: 163 class-level property payloads
+      and 6 array-valued defaults tags per StargateMenus run are counted, not rewritten).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the

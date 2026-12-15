@@ -7997,3 +7997,42 @@ all seven plus a `Health += 3;` control.
 rule's output on it is reachability, not verification. The two routes are a compiler (the `ucc` of `docs/COMPILE.md`
 3.6) or a boot that exercises the path — the nested block's shape `block` is the one emitted answer a boot could
 test, in the runtime stream's instrument.
+
+## U53. A middle removal's payload references — measured, with two residual shapes
+
+`--drop` from the middle of an export table moves every later record, and three kinds of bytes *inside* the
+surviving payloads name an export by the same 1-based compact index:
+
+* **Function bodies** — every object-record operand (`0x00`/`0x01`/`0x02` local/instance/default variable, `0x13`
+  `MetaClassCast`, `0x1c` `FinalFunction`, `0x20` `ObjectConst`, `0x29` `NativeParm`, `0x2e` `DynamicCast`,
+  `0x32`/`0x33` `StructCmpEq`/`Ne`, `0x36` `StructMember`, and the **first** operand of `0x43` `DelegateFunction`);
+  the name-table operands (`0x1b` `VirtualFunction`, `0x21` `NameConst`, `0x38` `GlobalFunction`, `0x44`
+  `DelegateProperty`, `0x43`'s second operand) do not move. Measured: `1b 47`'s operand is name 71 `SetVisibility`
+  in StargateMenus, `1c 05` is export 5 `InitComponent`, and `38 50 06` is name 400 `VehicleCeaseFire` — not export
+  400 (`IntProperty i`). `tools/uscript-dis.py`'s `object_ref_spans`/`rewrite_refs` encodes this; a width change
+  re-encodes the operand and the script's size dword is recomputed.
+* **Property payloads** in the parameter/local shape (`[0][0][Next]` + `ArrayDim` + `PropertyFlags` + `0x00` +
+  optional type reference): the type reference is rewritten (43 records in the `SGPageBase.InitComponent` cascade).
+* **Class payload defaults streams**: `Object`/`Class` tags at top level and inside struct fields are rewritten
+  (22 tags in that cascade), located through `prop-stream.find_block` when the block is not at the payload's first
+  byte. A width-changing reference is refused rather than patched in place (the tag's own size field would need
+  re-encoding).
+* **A caller reference**: a surviving body whose object operand still names the removed record is refused by the
+  caller's name (`VirtualKeyboardPanel.UpdateKeyboard` is a `final function` called from two bodies); an
+  override's `Super.F()` call is remapped to the removed declaration's own `super`, which is the same record its
+  remapped `super` field names (23 overrides of `SGPageBase.InitComponent`).
+
+`verify_ref_identity` resolves every surviving operand through the shipped and written tables and requires the same
+object (name + record kind): 1,659 body operands in 333 bodies, 32 property records and 16 defaults tags on
+`StargateMenus/XBoxLiveFindGameMenu.Timer`; 2,771/43/22 on the `SGPageBase.InitComponent` cascade; 601/27/12 on
+`QuestionPage.DoYes`; 309/24/9 on `RightLockingMenuPanel.Timer` (`docs/COMPILE.md`).
+
+**Residual, counted not rewritten.** Two payload shapes are not decoded by the renumber and are counted in the tool's
+output: **163** class-level property records per StargateMenus run (`var` declarations, whose payload tail is not
+the parameter/local shape — e.g. `IntProperty kNumberOfKeys` ends `34`, `ArrayProperty MyCompleteData` ends
+`47 02 45 17`) and **6** array-valued defaults tags (their element width depends on the declared inner type). What
+would settle them: a decode of the class-level `UProperty` tail (it is not `ArrayDim`+`PropertyFlags`+`0x00`+ref as
+the child records are) and a defaults stream walk that carries `inventory/class_properties.csv`'s declared
+`friendly_type` into array elements so each element's compact index has a known width. Until then a drop that moves
+an export referenced by one of these two shapes can leave that field stale, and the tool's count is the boundary
+rather than a claim of completeness.

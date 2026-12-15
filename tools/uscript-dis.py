@@ -353,6 +353,24 @@ def read_index(data, off):
     return (-val if sign else val), off
 
 
+def write_index(value):
+    """The inverse of `read_index` (the same encoder `uscript-emit.py` and `pkg-write.py` carry)."""
+    if value == 0:
+        return bytes([0])
+    sign = 0x80 if value < 0 else 0
+    v = abs(value)
+    first = sign | (v & 0x3F)
+    v >>= 6
+    if not v:
+        return bytes([first])
+    out = [first | 0x40]
+    while v:
+        b = v & 0x7F
+        v >>= 7
+        out.append(b | 0x80 if v else b)
+    return bytes(out)
+
+
 def payloads(path, natives=os.path.join(ROOT, "inventory", "natives.csv"), quiet=False):
     """Measure a package's `Function` payloads: the trailer, and how far locating the script gets.
 
@@ -1435,6 +1453,67 @@ def _spans_with_op(data, table):
 def operand_spans(data, table):
     """`(start, end, kind)` for every token's own bytes -- `_spans_with_op` without the owning opcode."""
     return [(a, b, k) for a, b, k, _op in _spans_with_op(data, table)]
+
+
+# The compact-index operands that name an **export or import record** are the ones an export-table edit moves:
+# a local/instance/default variable's property record, a cast's class record, a final call's function record, an
+# object constant, a native parameter record, a struct comparison's struct, a struct member's property record, and
+# the first operand of `DelegateFunction` (the delegate property record; the second is a name index). The other
+# compact indices a body carries -- `VirtualFunction` (0x1b), `NameConst` (0x21), `GlobalFunction` (0x38),
+# `DelegateProperty` (0x44) and `DelegateFunction`'s second operand -- index the **name** table, which an export
+# edit never moves. Measured on the corpus: `1b 47`'s operand equals the called method's name index (`SetVisibility`
+# 71 in StargateMenus), while `1c 05`'s names export 5 (`InitComponent`, a Function), and `38 50 06` (400) names
+# name-table entry 400 (`VehicleCeaseFire`), not export 400 (an `IntProperty`). `GlobalFunction`'s operand is the
+# same one a bare `F()` writes -- a name index for a virtual callee, which is every 0x38 in this corpus.
+OBJECT_REF_OPS = {0x00, 0x01, 0x02, 0x13, 0x1C, 0x20, 0x29, 0x2E, 0x32, 0x33, 0x36}
+
+
+def object_ref_spans(data, table):
+    """`(start, end, value, opcode)` for every compact index a body carries that names an **object record**.
+
+    `0x43 DelegateFunction` carries two indices and only the **first** is the delegate property's record; the
+    second is the callee's name index. The spans come from the same grammar walk the parser uses, so an operand
+    inside a nested call (`19 ...` context, `1b` parms) is found where the token's own bytes are.
+    """
+    out = []
+    seen43 = 0
+    for a, b, kind, op in _spans_with_op(data, table):
+        if kind != "index":
+            continue
+        is_ref = op in OBJECT_REF_OPS
+        if op == 0x43:
+            is_ref = (seen43 % 2 == 0)
+            seen43 += 1
+        if not is_ref:
+            continue
+        v, _ = read_index(data, a)
+        out.append((a, b, v, op))
+    return out
+
+
+def rewrite_refs(data, table, remap):
+    """`(new_bytes, changed, problems)` after applying `remap(value) -> (new_value, problem|None)` to every
+    object-record compact index in `data`. Bytes outside those operands are copied verbatim; a compact index that
+    changes width is re-encoded, so the caller must re-read lengths (the script length and the payload survive in
+    `locate`'s `start`/`end` bounds, and the size dword is the caller's to rewrite).
+    """
+    spans = object_ref_spans(data, table)
+    if not spans:
+        return data, 0, []
+    out = bytearray()
+    cursor, changed, problems = 0, 0, []
+    for a, b, v, op in spans:
+        out += data[cursor:a]
+        nv, problem = remap(v)
+        if problem:
+            problems.append(problem)
+        enc = write_index(nv)
+        if enc != data[a:b]:
+            changed += 1
+        out += enc
+        cursor = b
+    out += data[cursor:]
+    return bytes(out), changed, problems
 
 
 def hex_pattern(data, spans, limit):

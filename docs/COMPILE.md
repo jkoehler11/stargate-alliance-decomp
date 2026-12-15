@@ -89,27 +89,72 @@ because a table's indices are positions. `tools/uscript-package.py --drop PACKAG
 | export record `outer` | plain `int32`, the 1-based export number | `-1` above the cut |
 | payload front: parent, text child, `Next`, `Children` | plain 1-based export numbers in the same signed slot space | `-1` above the cut, and the class's own chain is relinked first |
 
-**The case is `StargateMenus/VirtualKeyboardPanel.UpdateKeyboard`** -- export **95 of 1,809**, so 1,714 records
-follow it. `make package-midremove` is the run; the row is `$WORK/midremove` and the console carries the counts.
+**The case is `StargateMenus/XBoxLiveFindGameMenu.Timer`** -- export **1,069 of 1,809** with two auxiliary records
+removed with it, so 740 records follow the cut. `make package-midremove` is the run; the row is
+`$WORK/midremove` and the console carries the counts. (The original sample, `VirtualKeyboardPanel.UpdateKeyboard`
+at export 95, is now **refused by its callers**: it is a `final function` called from two bodies, and rewriting a
+call to a removed record would be a guess -- see the payload-references section below.)
 
 | | shipped | dropped |
 |---|---|---|
-| exports | 1,809 | **1,808** |
-| the class's text | 16,583 characters | **15,768** (-815 characters, -36 lines) |
+| exports | 1,809 | **1,806** |
+| the class's text | 3,234 characters | **2,416** (-818 characters, -28 lines) |
 | `Function` payloads written from the emitter | 334 | **333 of 333**, 0 refused |
 | payloads whose length changed | -- | **1** (the text; the function's payload is gone, not resized) |
-| pairs: exact / differ / absent | 333 / 1 / 0 | **316 / 1 / 0**; 16 shifted (10 unmoved, 6 by exactly the cut) |
-| `StargateMenus.u` | 285,884 bytes | **284,673** |
-| sha256 over two independent runs | -- | **identical** (`ecb0ec354536bc1a…`) |
+| pairs: exact / differ / absent | 333 / 0 / 0 | **327 / 0 / 0**; 6 shifted (5 unmoved, 1 by exactly the cut) |
+| `StargateMenus.u` | 285,884 bytes | **284,685** |
 
 **What the read-back proves, and what it does not.** `verify_identity` compares the two tables at *name* level --
-each surviving record's own name, class, super and outer, resolved through the tables they point into, with record
-95 deleted -- so **1,808 of 1,808** records name the same object they named before; an index-level comparison would
-pass on a table that shifted a link into a neighbouring record, which is the one way this edit can be wrong while
-the file still reads. What is *not* measured is a payload that names an export for its own reasons: a defaults
-stream's object reference is written in **import** space by every block this project reproduces (1,986 of 1,986),
-so no such reference can move with an export renumber -- but a subobject export named from a defaults stream would,
-and the tool refuses a drop whose record another record names rather than guessing.
+each surviving record's own name, class, super and outer, resolved through the tables they point into, with the
+removed record deleted -- so **1,808 of 1,808** records name the same object they named before; an index-level
+comparison would pass on a table that shifted a link into a neighbouring record, which is the one way this edit can
+be wrong while the file still reads. The paragraph that used to stand here said a payload names no export for its own
+reasons -- **that was wrong**, and the section below measures the three places it does and rewrites them. The table
+edit is refused when a surviving body still calls the removed record by record index and no `super` remap covers it,
+naming the caller (`VirtualKeyboardPanel.UpdateKeyboard`, a `final function`, is refused for its two callers).
+
+### A middle removal rewrites the payload references too (measured 2026-12-14)
+
+A table edit that moves records is only half an edit: the **scripts and property payloads** inside the surviving
+records name exports by the same 1-based compact index. A drop of export 95 shifted every later record while
+`SGPageBase.InitComponent`'s body bytes stayed put, so its `01 6a` (TitleBar, export 266) then resolved to
+`PosX` (now 266) -- the read-back accepted the file and every body named the wrong record. `tools/uscript-dis.py`
+now separates the compact-index operands that name an object record from the ones that name a **name** entry
+(`OBJECT_REF_OPS`: local/instance/default variable, `MetaClassCast`, `FinalFunction`, `ObjectConst`, `NativeParm`,
+`DynamicCast`, `StructCmpEq`/`Ne`, `StructMember`, and the first operand of `DelegateFunction`; `VirtualFunction`,
+`NameConst`, `GlobalFunction`, `DelegateProperty` and `DelegateFunction`'s second operand index the name table and
+do not move -- `38 50 06` is name 400 `VehicleCeaseFire`, not export 400), and `tools/uscript-package.py` rewrites
+them against the cut:
+
+* every surviving `Function` body (`sd.rewrite_refs`), with the script's size dword recomputed from the new bytes;
+* every property record whose payload is the writer's `property_payload` shape: the type reference after
+  `ArrayDim`/`PropertyFlags`/`0x00` (`ArrayProperty`'s `Inner`, `StructProperty`'s struct, ...);
+* every `Class` payload's defaults stream: the `Object`/`Class` tags (top-level and inside struct fields), located
+  through `prop-stream.find_block` when the block is not at the payload's first byte (34 of StargateMenus's Class
+  payloads carry no block and are counted unread; a reference whose compact width would change is refused rather
+  than patched, because the tag's own size field is a recompile, not a renumber). The `super` value of the removed
+  declaration is the replacement for a `Super.F()` call in a body that overrode it -- `SGPageBase.InitComponent`'s
+  23 overrides each call `Super.InitComponent()` and their call now names the same parent record their remapped
+  `super` does; a caller outside that set is a refusal naming the body, not a dangling operand.
+
+`verify_ref_identity` resolves every surviving operand's target through the tables on both sides (name and record
+kind; an export and an import of the same kind and name compare equal, which is what a repointed `super` is) and
+fails by name on any mismatch, next to `verify_identity` for the tables:
+
+| drop | records / fronts moved | body operands moved | property records / defaults tags | verified |
+|---|---:|---:|---:|---|
+| `StargateMenus/XBoxLiveFindGameMenu.Timer` (export 1069, `make package-midremove`) | 2,977 / 1,046 | **1,659 in 333 bodies** | 32 / 16 | 333 bodies, 4,294 operands |
+| `StargateMenus/QuestionPage.DoYes` (export 455, overrides remapped) | 2,260 / 838 | **601 in 333 bodies** | 27 / 12 | 333 bodies, 4,317 operands |
+| `StargateMenus/RightLockingMenuPanel.Timer` (export 703) | 1,900 / 698 | **309 in 333 bodies** | 24 / 9 | 333 bodies, 4,315 operands |
+| `StargateMenus/SGPageBase.InitComponent` cascade (exports 5, 762, 765) | 3,468 / 1,118 | **2,771 in 333 bodies** | 43 / 22 | 333 bodies, 4,279 operands |
+| `AmbientCreatures/TransientAmbientCreature.PickDestination` cascade (export 70) | 576 / 215 | **223 in 96 bodies** | 0 / 0 | 96 bodies, 1,244 operands |
+
+The files move (`package_cascade.csv`'s StargateMenus row 284,975 -> **284,991 bytes**, 27 payloads resized instead
+of 26; the two superdrop shas change) because a compact index that crosses a width boundary re-encodes one byte
+shorter or longer -- the same rule `l1-change.py` measures for a body. Two residuals are counted, not rewritten:
+**163** class-level property records per package (`var` records, whose payload tail is not the parameter/local
+`property_payload` shape) and **6** array-valued defaults tags in StargateMenus (their element width depends on the
+declared inner type) -- both are named in `docs/UNKNOWNS.md` U53.
 
 **A function other records override is remapped, not refused (measured 2026-11-30).** `QuestionPage.DoYes` (export
 455) is the `super` of exports 1213 and 1215, and the cut used to answer `is referenced by export 1213's super …`
@@ -386,7 +431,8 @@ front of an anchor restores the shipped file byte for byte. What is still open t
 not carry -- the emitter only compiles declarations it can score -- and the name table's flags word. The drop is
 **not** limited to the table's last record: a middle removal renumbers every record after the cut, and it is
 measured (`make package-midremove`): a `Function` dropped from anywhere in a table moves every later record and every
-reference to it and all 1,808 survivors name the same object their record named before. And the name table keeps
+reference to it -- record fields, payload fronts, and the object-record compact indices inside every surviving body,
+property record and defaults tag (`verify_ref_identity`) -- and all survivors name the same object their record named before. And the name table keeps
 `DoNo`'s entry (a compiler would drop a name nothing references): an unused name is legal in a UE2 package, and
 removing it would renumber every name index after it, which is the same renumbering problem from the other table --
 unless it is the table's **last** entry and nothing names it, which is the one case a drop takes back (the section
@@ -517,7 +563,8 @@ the number).
 input rather than the emitter's output: compiling a new construct from source is still the front end's work and this
 changes nothing about it. Nothing here boots -- the disc that reads a package with an added record is the runtime
 stream's instrument -- and a **middle** removal of an **export** is measured rather than refused (`--drop` renumbers
-every later record, `make package-midremove`); what a middle removal still cannot do is take a **name** entry, because
+every later record and every payload reference to it, `make package-midremove`; a surviving body that still calls the
+removed record by index is refused naming the body); what a middle removal still cannot do is take a **name** entry, because
 a name is an index in every payload that carries one, so the drop only takes the table's last entry when nothing
 names it.
 

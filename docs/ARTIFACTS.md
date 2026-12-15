@@ -382,7 +382,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/oracle_diff.csv` | 1653 | 11 | `make oracle-diff` |
 | `inventory/order_preset_sites.csv` | 21 | 6 | `make order-presets` |
 | `inventory/order_presets.csv` | 17 | 24 | `make order-presets` |
-| `inventory/package_add.csv` | 1 | 20 | `make package-add` |
+| `inventory/package_add.csv` | 1 | 21 | `make package-add` |
 | `inventory/package_carried.csv` | 18 | 13 | `make package-carried` |
 | `inventory/package_cascade.csv` | 18 | 18 | `make package-cascade` |
 | `inventory/package_check.csv` | 18 | 5 | `make package-check` |
