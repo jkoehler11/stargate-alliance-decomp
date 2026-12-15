@@ -85,8 +85,9 @@ def rebuild_with(pkg, index, blob, append=False):
 
     Two strategies, and the difference is measured, not stylistic. `append=True` leaves the original file a byte prefix,
     patches one export entry in place and puts the new payload at the old end of file. The relayout path moves every
-    payload after the target, and a package rebuilt that way boots the game to a **frozen title** while this project's
-    reader accepts it (2026-11-22) -- so the relayout is the suspect, not the bytes.
+    payload after the target. The early failure of a relayout build was first blamed on the move and that reading is
+    retracted: shifting every payload by four bytes with no size change plays (docs/L1_READINESS.md, 2026-11-23),
+    and the fault was the payload's own size field at `name_end + 12`, which `--size-field auto` now rewrites.
     """
 
     if append == "insert":
