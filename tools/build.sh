@@ -130,6 +130,16 @@ if [ -n "$adds" ] && [ "$emit" != 1 ]; then
     echo "--add needs --emit: the declaration's export is written in stage 6, which --emit turns on"
     exit 2
 fi
+# A change loop edits one package (or a few). Everything from emitted bodies is a function of the source tree,
+# so the compile stage only has to walk the packages an `--edit`/`--drop`/`--add` names: `--only` on the emitter
+# and the writer, and the untouched packages are placed from the shipped payloads through the writer's own
+# assembly (stage 4's `place-others`). The manifest still requires the untouched seventeen to be identical.
+touched=""
+for spec in $edits $drops $adds; do
+    pkg=${spec%%/*}
+    case " $touched " in *" $pkg "*) ;; *) touched="$touched $pkg" ;; esac
+done
+
 say() { printf '%s\n' "$*" | tee -a "$summary"; }
 
 # A drop is a table edit as well as a text one, so its package is an expected diff like an `--edit` one: the writer
@@ -281,15 +291,32 @@ if [ "$dry" = 1 ]; then
     skip repack "dry run: would write every payload with tools/uscript-package.py"
 elif [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
     mkdir -p "$out/workdir/System"
-    stage compile python3 tools/uscript-emit.py --tree "$out/source-tree" --dump "$system" \
-        -o "$out/emit" --residue-out "$out/emit/res"
+    only_arg=""
+    for spec in $touched; do
+        only_arg="${only_arg:+$only_arg,}${spec%.u}"
+    done
     drop_flags=$(for spec in $drops; do printf -- '--drop %s ' "$spec"; done)
     add_flags=$(for spec in $adds; do printf -- '--add %s ' "$spec"; done)
     body_flag=""
     [ -n "$body_hex" ] && body_flag="--body $body_hex"
-    stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" \
-        --write "$out/workdir/System" --text-dir "$out/text-tree" --compile-tree "$out/text-tree" \
-        --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag
+    if [ -n "$only_arg" ]; then
+        # The change loop: one package's bodies are compiled (the walk over the whole tree is ~8 minutes, over one
+        # package ~12 seconds), the other seventeen are placed from the shipped payloads by the writer's own
+        # assembly. Stage 6 overwrites the compiled packages; `manifest` requires the rest to be identical.
+        say "ONLY  $only_arg  (change loop: stage 5 and 6 read and write only the edited package(s))"
+        stage compile python3 tools/uscript-emit.py --tree "$out/source-tree" --dump "$system" \
+            -o "$out/emit" --residue-out "$out/emit/res" --only "$only_arg"
+        stage place-others python3 tools/pkg-write.py "$system" --rebuild --write "$out/workdir/System"
+        stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" --only "$only_arg" \
+            --write "$out/workdir/System" --text-dir "$out/text-tree" --compile-tree "$out/text-tree" \
+            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag
+    else
+        stage compile python3 tools/uscript-emit.py --tree "$out/source-tree" --dump "$system" \
+            -o "$out/emit" --residue-out "$out/emit/res"
+        stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" \
+            --write "$out/workdir/System" --text-dir "$out/text-tree" --compile-tree "$out/text-tree" \
+            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag
+    fi
 elif [ "$emit" = 1 ]; then
     skip compile "--emit needs the dump and a source tree (stage 3)"
     skip repack "needs stage 5"

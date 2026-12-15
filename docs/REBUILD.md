@@ -7,6 +7,10 @@ result is not that it runs: it is *which* stages run. All seven run today — th
 walk over the corpus. `boot` is the one stage that stays SKIP, because it needs a disc and the runtime instrument,
 not another tool here.
 
+A change loop (`--edit`/`--drop`/`--add`) does not pay that walk: it names one package, so stages 5-6 run with
+`--only` over just that package and the run takes **42 seconds** against ~11 minutes, writing the same bytes the
+full walk does (measured 2026-12-15, the section *the change loop compiles only the package it edited*).
+
     tools/build.sh --dry-run                                  # every stage that needs no compiler
     SG1_DUMP=~/sg1/dump tools/build.sh                        # + the dump-side stages (target `full`)
     SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid        # the packages a hybrid build carries + a manifest
@@ -34,6 +38,31 @@ blocks with no reference among them; `docs/UNKNOWNS.md` U55) --
 naming the same object as before; a body that still calls the removed record by index is refused by its name. A declaration that takes arguments owns records — its parameters and its return value are exports of their own — and the cut takes the whole chain in one pass and renumbers once against the removed set (**9,335 of 12,472** `Function` exports own **24,508** records, `inventory/function_children.csv`; `make package-cascade`, `SGPageBase.InitComponent` losing exports 5, 762 and 765 with **16 of 18** packages byte-identical as the control). `--edit PACKAGE/CLASS=FILE` makes that an input: the edited package is a **named expected diff** at `package-check` and the manifest, every other package must still be the source's own bytes, and the run is deterministic under the edit (**17 identical, 1 expected edit**, `docs/COMPILE.md`). A declaration the corpus does not carry is written too: `--roundtrip-new` has the emitter compile its body from the text (`--compile-tree`, two passes -- the record with the bare trailer first; `--body` is kept for a script the tree does not spell) and appends its **name entry** (the flags word measured over 37,094 names, `inventory/name_flags.csv`), and add-then-drop returns the shipped `StargateMenus.u` byte for byte (**1,016 -> 1,017 -> 1,016** names, 1,809 -> 1,810 -> 1,809 exports) — and four shapes of it now round-trip byte for byte: a declaration inside a `state` body (anchored at the end of the state), a *new* state declaration overriding a name the class also spells, one taking arguments and a local (four exports, three appended names taken back by the drop's tail pop; 285,884 bytes both ways), and four emitter-compiled bodies (`DoAnswer` `return 42;`, a parameter read/write, an `assert` whose operand is the text's own line, and a local + float literal + `if`; `docs/COMPILE.md`), `make package-newdecl`, `inventory/package_newdecl.csv`. A declaration that was cut out goes back at **the offset the cut started** (`--before @OFFSET`, which `--roundtrip` passes), not in front of the next declaration's name: a comment banner between two declarations moved that anchor by its own length, and **twelve of twelve** sampled declarations drop and add back byte for byte (`make package-children`; the last two were an insertion anchor and a relink that read a record's *owner* by list index -- both writer bugs, `docs/COMPILE.md`) |
 | 7 | `write-check-data` + `package-check` | the build **writes** its own `Packages.md5` from the packages it places, then checks them against the cook's records | **proven on the hybrid target**: **18 records** written for 18 placed packages (17 of them records the cook's file already has, 1 new: `UPreview.u`), read back 18 of 18 (`tools/package-check-emit.py`, byte-identical reproduction of the shipped 20,111-byte file); **17 of 17** placed records still reproduce against the source (`tools/package-check-quick.py`; the quick transform `0x00121cf0` hashes the header dwords plus 8 bytes per name entry, `docs/PACKAGE_CHECK.md`). `UPreview.u` is the one `System/*.u` package with no record. **Both targets run it** — a generated tree is described the same way a placed one is, so a `full --emit` build hands back its own `Packages.md5` and a manifest |
 | 8 | `boot` | the rebuilt image boots | **blocked on a disc, not on a stage**: 1-7 run, so what it needs is an HDD image built from the packages this pipeline writes plus the runtime instrument (`tools/xemu/smoke.py`, `docs/XEMU.md`) |
+
+## The change loop compiles only the package it edited (measured 2026-12-15)
+
+Every `--edit`, `--drop` or `--add` names a package, and everything from emitted bodies is a function of the
+source tree, so the whole-corpus walk (524 s, 11,689 bodies) is not what a loop that edits one class needs.
+`tools/build.sh` passes the named packages to both tools as `--only`: stage 5 walks only them and stage 6 writes
+only them, while the new `place-others` stage builds the other seventeen from the shipped payloads through the
+writer's own assembly (`pkg-write --rebuild --write`). The manifest still requires every untouched package to be
+the source's own bytes.
+
+| one `--edit` build (`MainMenu.uc`, `"Build: "` → `"Build: X"`) | full `--emit` walk | change loop (`--only`) |
+|---|---:|---:|
+| stage 5 `compile` | 524 s, 11,689 bodies, 1 differs | **12 s**, 334 bodies, 1 differs (the edit) |
+| stage 6 `repack` | 128 s, 12,472 payloads | **1 s**, 334 payloads, 2 resized |
+| the whole `build.sh` run | ~11 min | **42 s** |
+| `manifest.csv` | 17 identical + 1 expected edit | 17 identical + 1 expected edit (285,884 → 285,886) |
+
+The two paths write the same bytes: a full `--emit` writer run over the same edited tree and the change-loop
+build are **18 of 18 packages identical** (`sha256` equal; the edited package is
+`be637e55c4d3fda31eee9026555ef987b2dd46793b38ae2b659159e46850ad4f` in both), and `--only StargateMenus` on the
+emitter writes the 334 rows the committed `inventory/uscript_emit.csv` carries for that package, byte for byte.
+Both tools refuse a package name the dump does not carry rather than writing no packages and exiting 0, and
+`uscript-package.py --check` drives the filter on a synthetic dump (exact name, `PKG.u` spelling, comma list,
+absent name). The emitter still needs the **whole** tree: `--only` filters the walk, not the source index, and a
+one-package tree leaves 192 of `StargateMenus`'s 334 bodies unmodelled (callees the other packages declare).
 
 So 6.1 is *built through repack*: the container is a non-risk (stages 1-2), the input tree carries the defaults
 bytes for **2,319 of 2,319** classes (stages 3-4; the seven the page used to leave are `no-block` — their payloads

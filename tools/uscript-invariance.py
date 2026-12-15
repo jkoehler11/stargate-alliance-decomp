@@ -104,6 +104,23 @@ def write_tree(tree, dest, kind):
     return files, spots, added
 
 
+def class_key(texts, cls):
+    """The class's own text: an exact key first, then a case-insensitive exact, then a unique suffix.
+
+    `pair_positions` resolved the class with `endswith(cls)` over the dict, so `MainMenu` took `VSMainMenu`'s text
+    and `MapFileList` took `MultiplayerMapFileList`'s -- five of 334 rows were compared against another class's
+    text and read as a pair that moved by the wrong amount (measured 2026-12-15).
+    """
+    if cls in texts:
+        return cls
+    low = cls.lower()
+    for k in texts:
+        if k.lower() == low:
+            return k
+    hits = [k for k in texts if k.lower().endswith(low)]
+    return hits[0] if len(hits) == 1 else None
+
+
 def pair_positions(shipped, written, ins=15):
     """`(exact, other)`: does each written pair equal the shipped one plus the insertions in front of it?
 
@@ -128,7 +145,11 @@ def pair_positions(shipped, written, ins=15):
         if kinds.get(ea["index"] + 1) != "Function" or ea["size"] != eb["size"]:
             continue
         cls = a.name(a.exports[ea["outer"] - 1]["name"]) if ea["outer"] > 0 else ""
-        key = next((k for k in texts if k.lower().endswith(cls.lower())), None)
+        owner = hr.outer_class(a, ea)
+        if owner is not None:
+            # A state declaration's outer is the state, not the class (2,137 of the corpus's Function exports).
+            cls = a.name(owner["name"])
+        key = class_key(texts, cls)
         if not key:
             other += 1
             continue
@@ -249,6 +270,16 @@ def check(_args):
     # A declaration the regex does not read (a `native` stub has no body) must not be edited.
     if body_braces("native function int F();\n") != []:
         print("FAIL uscript-invariance: a body-less native declaration was edited")
+        return 1
+    # The class-key resolution: `MainMenu` must not take `VSMainMenu`'s text, `MapFileList` not
+    # `MultiplayerMapFileList`'s, and a class the package does not carry must answer None rather than a stranger.
+    synth_texts = {"VSMainMenu": ("vs", 0), "MainMenu": ("mm", 0),
+                   "MultiplayerMapFileList": ("mp", 0), "MapFileList": ("mf", 0)}
+    if class_key(synth_texts, "MainMenu") != "MainMenu" \
+            or class_key(synth_texts, "MapFileList") != "MapFileList" \
+            or class_key(synth_texts, "mainmenu") != "MainMenu" \
+            or class_key(synth_texts, "NotAClass") is not None:
+        print("FAIL uscript-invariance: the class key resolves a suffix match as the class's own text")
         return 1
     print("ok   uscript-invariance: 3 bodies edited, the cut is the inverse, a native stub is left alone")
     return 0
@@ -382,7 +413,41 @@ def main():
         w = csv.DictWriter(fh, COLUMNS, lineterminator="\r\n")
         w.writeheader()
         w.writerows(rows)
-    return 0 if tot["differ"] == 0 and tot["refused"] == 0 else 1
+    # A differing body is expected where it carries an `assert`: the operand is the class text's absolute source
+    # line (`docs/L1_READINESS.md`), this edit inserts a line in every body, and `inventory/assert_operand.csv`
+    # lists the carriers (18: Engine 12, IpDrv 1, UWindow 5). A run is judged on the residue being exactly them --
+    # nothing refused and every differing body an assert carrier. The old criterion (`differ == 0`) made every
+    # correct run exit 1 once the assert rule landed.
+    differ_bodies = set()
+    for art, whole in ((os.path.join(outdir, "uscript_emit.csv"), False),
+                       (os.path.join(outdir, "res", "residue.csv"), True)):
+        if not os.path.exists(art):
+            continue
+        for row in read_rows(art):
+            dev = (row.get("differ") or "").strip().lower()
+            if not whole and dev not in ("1", "true", "yes"):
+                continue
+            pkg_n = (row.get("package") or "").strip().lower()
+            if pkg_n.endswith(".u"):
+                pkg_n = pkg_n[:-2]
+            differ_bodies.add((pkg_n, (row.get("class") or "").strip().lower(),
+                               (row.get("function") or "").strip().lower()))
+    carriers = set()
+    ao = os.path.join(ROOT, "inventory", "assert_operand.csv")
+    if os.path.exists(ao):
+        for row in read_rows(ao):
+            carriers.add(((row.get("package") or "").strip().lower(),
+                          (row.get("class") or "").strip().lower(),
+                          (row.get("function") or "").strip().lower()))
+    stray = sorted(differ_bodies - carriers)
+    if tot["refused"] or stray or (tot["differ"] and not carriers):
+        print("FAIL uscript-invariance: %d refused, %d differing body(ies) are not assert carriers%s"
+              % (tot["refused"], len(stray),
+                 (": " + ", ".join("%s.%s.%s" % x for x in stray[:4])) if stray else ""))
+        return 1
+    print("ok   uscript-invariance: %d differing bod(ies) are the %d assert carrier(s) the operand rule expects"
+          % (tot["differ"], len(carriers)))
+    return 0
 
 
 if __name__ == "__main__":

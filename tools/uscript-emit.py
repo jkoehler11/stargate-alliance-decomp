@@ -9854,8 +9854,11 @@ def main():
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--residue-out", metavar="DIR", help="write the refused bodies and their reasons here")
     ap.add_argument("--op-pairs", metavar="PATH", help="write the resolved-operator census (U52's type-pair residue) here")
-    ap.add_argument("--only", metavar="PKG", help="score only these packages (comma separated). A debug aid -- the "
-                                                  "artifact it writes is partial and must not be committed")
+    ap.add_argument("--only", metavar="PKG", help="score only these packages (comma separated). The change loop's "
+                                                  "half: `tools/build.sh --edit` passes the edited package(s) here, "
+                                                  "and the rows are the full run's for those packages (the artifact "
+                                                  "it writes is partial and must not be committed, and a one-package "
+                                                  "tree is not enough context -- hand it the whole tree)")
     ap.add_argument("--recovered", metavar="PATH",
                     help="declarations a class text does not carry, as an input CSV (default symbols/recovered_decls.csv)")
     args = ap.parse_args()

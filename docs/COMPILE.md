@@ -1535,6 +1535,29 @@ them kinds that declare no property) is counted, never rewritten: a reference in
 drop, and `--explain` names the kinds. And nothing here boots -- the disc that reads a package whose subobject block
 was rewritten is the runtime stream's instrument.
 
+## The change loop compiles only the package it edited (measured 2026-12-15)
+
+`tools/uscript-emit.py --only` already restricted the walk to one package, and `tools/uscript-package.py` now
+takes the same `--only` filter (`PKG` or `PKG.u`, comma separated): `tools/build.sh` hands it the packages an
+`--edit`/`--drop`/`--add` names, so a change-loop build runs stages 5-6 over those packages alone and `place-others`
+builds the rest from the shipped payloads through the writer's own assembly. A package named in `--only` that the
+dump does not carry is refused by both tools (`FAIL … names no package present in the dump`) instead of writing
+zero packages and exiting 0; `uscript-package.py --check` drives the filter on a synthetic dump.
+
+| one `--edit` build (`StargateMenus/MainMenu`: `"Build: "` → `"Build: X"`) | full `--emit` walk | change loop (`--only`) |
+|---|---:|---:|
+| stage 5 `compile` | 524 s, 11,689 bodies | **12 s**, 334 bodies of `StargateMenus`, 1 differs (the edit) |
+| stage 6 `repack` | 128 s, 12,472 payloads | **1 s**, 334 payloads, 2 resized |
+| the whole `build.sh` run | ~11 min | **42 s** (`manifest.csv`: 17 identical + 1 expected edit) |
+
+**The incremental path writes the full path's bytes.** A full-emit writer run over the same edited tree and the
+change-loop build give **18 of 18 identical packages**, the edited `StargateMenus.u` sha256
+`be637e55c4d3fda31eee9026555ef987b2dd46793b38ae2b659159e46850ad4f` in both, and `--only StargateMenus` on the
+emitter reproduces the 334 rows the committed `inventory/uscript_emit.csv` holds for that package exactly. The
+filter is on the walk, not the context: the emitter reads the whole tree's source index either way, and a
+one-package tree leaves 192 of 334 bodies unmodelled. What this does not change is the construct frontier
+(`docs/UNKNOWNS.md` U52) and nothing here boots (`docs/L1_READINESS.md`).
+
 ## What still has to be true before 3.6 can start
 
 1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route or the
