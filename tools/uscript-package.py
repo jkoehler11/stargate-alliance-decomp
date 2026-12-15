@@ -960,6 +960,7 @@ def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
     # several at once, and a table's positions all move together, so the set is shifted in one pass rather than
     # one record at a time against a table that is itself moving.
     gones = {gone} if isinstance(gone, int) else set(gone)
+    st["gone_set"] = sorted(gones)
 
     def shift(v):
         # A positive value is a 1-based export number and moves down by the number of removed records below it.
@@ -1879,6 +1880,38 @@ def pop_name_tail(pkg, after, gone_name, name_floor, st):
         st["names_removed"] += 1
 
 
+def shift_defaults_refs(payload, start, props, gones, meta_of, ctx, pkg=None):
+    """Rewrite the references a *compiled* defaults stream carries from the shipped table to the one with
+    `gones` removed: `(payload, moved, problems)`.
+
+    `--defaults-dir` hands the writer a stream compiled against the shipped export numbering, and a drop above a
+    reference moves it. The splice runs after `renumber_after_removal`, so that pass does not walk this stream;
+    this shifts it with the same rule (`v - count(gone < v)`), and refuses a width change or a reference to a
+    removed record rather than patching one in place.
+    """
+    hits = []
+    _walk_defaults_refs(payload, pkg, props, start, hits, ctx, collections.Counter(), meta_of, True)
+    buf = bytearray(payload)
+    moved = 0
+    problems = []
+    gone = set(gones)
+    for off, v in hits:
+        if v in gone:
+            problems.append("the compiled defaults stream still names the removed record %d" % v)
+            continue
+        nv = v - sum(1 for g in gones if g < v)
+        if nv == v:
+            continue
+        enc = sd.write_index(nv)
+        if len(enc) != len(sd.write_index(v)):
+            problems.append("compiled defaults reference %d -> %d changes the tag's width; the stream has to be "
+                            "compiled against the new table" % (v, nv))
+            continue
+        buf[off:off + len(enc)] = enc
+        moved += 1
+    return bytes(buf), moved, problems
+
+
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
                     drops=None, adds=None, flags_given=None, body_given=None, name_flags=None, at=None,
                     repare=None, link=None, name_floor=None, relax_gone=False):
@@ -2692,11 +2725,32 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             problems.append("%s: the manifest names a %d-byte block at %d, the payload reads %s at %d"
                             % (pkg.name(e["name"]), slen, start, why, end))
             continue
-        blobs[e["index"]] = payload[:start] + stream + payload[start + slen:]
+        payload = payload[:start] + stream + payload[start + slen:]
         st["defaults"] += 1
         if len(stream) != slen:
             st["defaults_resized"] += 1
-        defaults_written[e["index"]] = (start, stream)
+        # A drop above this class's references moved their numbers: the compiled stream was produced against the
+        # shipped table, so its object references sit in the old numbering exactly like the shipped stream
+        # `renumber_after_removal` walked. Shift them here with the same rule, after the splice and before the
+        # stream is recorded, so the read-back's name-level comparison sees the new values.
+        gones = st.get("gone_set") or []
+        if gones:
+            props2, _end2, why2 = ps.read_block(payload[start:], pkg, False)
+            if why2 != "None":
+                problems.append("%s: the compiled defaults stream does not parse (%s)"
+                                % (pkg.name(e["name"]), why2))
+                continue
+            ctx2 = class_defaults_ctx()
+            de2, supers2, _decl2, props_meta2, _classes2, _structs2 = ctx2
+            meta_of = de2.prop_meta_for(pkg.name(e["name"]), supers2, props_meta2)
+            payload, moved, ref_problems = shift_defaults_refs(payload, start, props2, gones, meta_of, ctx2, pkg)
+            if ref_problems:
+                problems.extend("%s: %s" % (pkg.name(e["name"]), m) for m in ref_problems)
+                continue
+            if moved:
+                st["defaults_renumbered_refs"] = st.get("defaults_renumbered_refs", 0) + moved
+        blobs[e["index"]] = payload
+        defaults_written[e["index"]] = (start, payload[start:start + len(stream)])
 
     if at:
         try:
@@ -4078,6 +4132,30 @@ def check(_args):
             print("FAIL uscript-package: a front whose earlier value is the name index is not read at its kind's length")
             return 1
         print("ok   uscript-package: a front is read at its kind's length, so a value equal to the name index ends nothing")
+
+        # A compiled defaults stream spliced after a drop is in the shipped numbering and has to move with the
+        # table: the splice calls the same shift, and a width change or a reference to a removed record refuses.
+        ctx2 = class_defaults_ctx()
+        de2, supers2, _decl2, props_meta2, _classes2, _structs2 = ctx2
+        meta_of = de2.prop_meta_for("Core.Object", supers2, props_meta2)
+        blob = b"\x4a" * 4 + pw.write_index(7) + b"\x5a" * 2
+        obj_prop = [{"name": "Owner", "type": "Object", "value_offset": 0}]
+        shifted, moved_n, ref_prob = shift_defaults_refs(blob, 4, obj_prop, [3, 4, 5], meta_of, ctx2)
+        got_v, _ctx = ps.read_index(shifted, 4)
+        if moved_n != 1 or ref_prob or got_v != 4 or shifted[:4] != b"\x4a" * 4 or shifted[5:] != b"\x5a" * 2:
+            print("FAIL uscript-package: a compiled defaults reference 7 with 3,4,5 gone read %s (moved %d)"
+                  % (got_v, moved_n))
+            return 1
+        wide = b"\x00" * 2 + pw.write_index(70)
+        _w, w_moved, w_prob = shift_defaults_refs(wide, 2, obj_prop, [10, 11, 12, 13, 14, 15, 16], meta_of, ctx2)
+        if w_moved or not w_prob or "width" not in w_prob[0]:
+            print("FAIL uscript-package: a compiled defaults reference that changes width was not refused")
+            return 1
+        _d, d_moved, d_prob = shift_defaults_refs(blob, 4, obj_prop, [7], meta_of, ctx2)
+        if d_moved or not d_prob or "removed record 7" not in d_prob[0]:
+            print("FAIL uscript-package: a compiled defaults reference to a removed record was not refused")
+            return 1
+        print("ok   uscript-package: a compiled defaults stream shifts with a drop, and a width change or a gone ref refuses")
 
         # A state declaration's spec names its state (`PACKAGE/CLASS.STATE.FUNCTION`) and the cut narrows to that
         # state's body: a class that spells one function name at class level and again inside a state has two
