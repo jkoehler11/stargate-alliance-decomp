@@ -1,7 +1,7 @@
 # What a rebuild would have, per class
 
 PLAN 3.6 asks for a compile loop. The compiler in this loop is this project's own front end
-(`tools/uscript-emit.py`, `docs/COMPILER_FRONTEND.md`): it compiles the 11,687 bodies the shipped corpus walks to
+(`tools/uscript-emit.py`, `docs/COMPILER_FRONTEND.md`): it compiles the 11,689 bodies the shipped corpus walks to
 the shipped bytes, and `tools/uscript-package.py` writes a whole `.u` from that output. A stock UE2 `ucc` cannot
 read a 130/4 package (`docs/COMPILER.md`), so it is not in the loop. This page is what a rebuild would have, per
 class, and the rest of the compile stage (`docs/L1_READINESS.md` carries the boot history and the size-field rule).
@@ -1608,14 +1608,15 @@ zero packages and exiting 0; `uscript-package.py --check` drives the filter on a
 |---|---:|---:|
 | stage 5 `compile` | 524 s, 11,689 bodies | **12 s**, 334 bodies of `StargateMenus`, 1 differs (the edit) |
 | stage 6 `repack` | 128 s, 12,472 payloads | **1 s**, 334 payloads, 2 resized |
-| the whole `build.sh` run | ~11 min | **42 s** (`manifest.csv`: 17 identical + 1 expected edit) |
+| the whole `build.sh` run | ~11 min | **32 s** (`manifest.csv`: 17 identical + 1 expected edit) |
 
 **The incremental path writes the full path's bytes.** A full-emit writer run over the same edited tree and the
 change-loop build give **18 of 18 identical packages**, the edited `StargateMenus.u` sha256
 `be637e55c4d3fda31eee9026555ef987b2dd46793b38ae2b659159e46850ad4f` in both, and `--only StargateMenus` on the
-emitter reproduces the 334 rows the committed `inventory/uscript_emit.csv` holds for that package exactly. The
-filter is on the walk, not the context: the emitter reads the whole tree's source index either way, and a
-one-package tree leaves 192 of 334 bodies unmodelled. What this does not change is the construct frontier
+emitter reproduces the 334 rows the committed `inventory/uscript_emit.csv` holds for that package exactly. A
+one-package tree now reads the same index as the whole one: the emitter completes a tree that lacks classes from
+the dump's own packages (the section below), and stage 4b takes the same `--only` filter (the section after
+that), so the change loop is **32 s** rather than 42. What this does not change is the construct frontier
 (`docs/UNKNOWNS.md` U52) and nothing here boots (`docs/L1_READINESS.md`).
 
 
@@ -1834,6 +1835,81 @@ left alone), the swap prediction in both directions, and the artifact's arithmet
 **What it does not prove.** Nothing boots: this is a compile-level prediction about bytes the writer never
 installed in a package. It also does not replace the 3.7 comparator for a body whose *constructs* differ — the
 edit changes literal values in shapes the corpus spells, not a statement the corpus never spells (`U52`).
+
+## A one-package tree reads the whole corpus's declarations (measured 2026-12-15)
+
+The change loop's `--only` filtered the emitter's *walk*, not its source index, and the tool's help said so ("a
+one-package tree is not enough context -- hand it the whole tree"): a tree holding only `StargateMenus` modelled
+**142 of its 334 bodies** and refused the other 192, because a callee's return type, its parameters and a
+`local`'s class are declared in the other seventeen packages. `tools/uscript-emit.py`'s `score` now completes the
+tree from the dump the command already takes: `_complete_tree(tree, dump)` links the tree's `.uc` files and
+writes the text of every class the tree lacks out of the packages' own `ScriptText` (2,319 texts, 6.1 M
+characters, **0.8 s** over the 18 packages) into a temp directory, and the source index walks that. A tree that
+already carries every class is returned untouched with nothing written (`filled` 0, the half `--check` drives on
+a synthetic tree); the completing half needs the dump and is measured here. The emitter prints a `note:` line
+naming how many texts it read when the fallback fires.
+
+| one-package tree, `--only PKG` | modelled before | modelled after | committed rows |
+|---|---:|---:|---:|
+| AmbientCreatures | 40 | **97** | 97 |
+| Core | 19 | **19** | 19 |
+| Editor | 18 | **23** | 23 |
+| Engine | 2665 | **3398** | 3398 |
+| Fire | 0 | **0** | 0 |
+| GUI | 602 | **719** | 719 |
+| GamePlay | 215 | **382** | 382 |
+| IpDrv | 48 | **83** | 83 |
+| Sharpeffects | 10 | **40** | 40 |
+| StargateContent | 793 | **1834** | 1834 |
+| StargateGame | 1723 | **3256** | 3256 |
+| StargateMenus | 142 | **334** | 334 |
+| StargateVehicles | 218 | **545** | 545 |
+| Stargateeffects | 22 | **58** | 58 |
+| UDebugMenu | 17 | **157** | 157 |
+| UPreview | 2 | **13** | 13 |
+| UWindow | 623 | **731** | 731 |
+| UnrealEd | 0 | **0** | 0 |
+| **total** | **7157** | **11689** | **11689** |
+
+Sweep: 18 packages, one tree and one emitter run each side (`--tree one --only PKG`; the emitter at `HEAD` and the
+patched one). The after column equals `inventory/uscript_emit.csv`'s row count for every package, and for
+`StargateMenus` all 334 rows were compared field by field (`ours`, `theirs`, `verdict`, `walked`, `differ`)
+against the committed artifact and are equal.
+
+**What it does not prove.** A class neither the tree nor the dump carries is still unread; the fallback reads
+the dump the run already requires, so this is the same command with a smaller tree, not a dump-free compile.
+
+## Stage 4b takes the change loop's filter (measured 2026-12-15)
+
+`tools/uscript-defaults.py` compiled the whole corpus's defaults -- 1,981 class blocks and 1,697 subobject
+blocks, **27 s** on this host -- on every change-loop run, even an `--edit` that touches no defaults: its only
+filter was the `--edits-file` package list, and an `--edit` build passes none. It now takes `--only PKG[,PKG]`
+(the rule `uscript-package.py --only` already keeps: the `.u` spelling or not, and a name the dump does not carry
+is refused rather than matching nothing), and `tools/build.sh` hands it the packages the edit names. `--only
+IpDrv` compiles that package's 11 blocks in **1 s** and writes the **9** manifest rows the full sweep writes,
+equal field for field (`docs`'s own bytes for the shipped tree; a full sweep is still 1,981 + 1,697). One
+`--edit StargateMenus/MainMenu` build is **32 s** end to end (was 42 s), manifest still **17 identical + 1
+expected edit** (`StargateMenus.u` 285,884 -> 285,876, sha `9bc7d1951dfc5dbd…`). `--check` drives the filter on a
+synthetic System directory (both spellings, an absent name, an empty spec).
+
+## The size rule under `--keep-size` names the defaults stream (measured 2026-12-15)
+
+A payload the loop changes can be padded back to its shipped serial size only when it is a body (`Nothing`
+statements) or a class text (trailing spaces). A compiled **defaults stream** has no padding form -- the property
+block has to end on the payload's last byte -- so a default edit whose stream changes length changes the export's
+serial size and `--keep-payload-sizes` refuses it. The refusal now names the payload and the stream (the defaults
+splice records the payload in `defaults_written`):
+
+| build (`--keep-size`) | result |
+|---|---|
+| `--default-edit IpDrv/MasterServerUplink.MSUPropText="Advertise Server X"` (stream 466 -> 468) | **FAIL** stage `repack`: `IpDrv.u: payload 43 (MasterServerUplink) changes size 466 -> 468: a compiled defaults stream cannot be padded, so the edit has to keep its block's shipped 466 bytes (a same-length value builds)` |
+| `--default-edit IpDrv/MasterServerUplink.CachePlayerCount=1` (stream 466 -> 466) | every stage PASS; `IpDrv.u` **83,120 -> 83,120** bytes (sha `9ac940606c3aea51…`, the row `inventory/package_defaults_edit.csv` records), manifest 17 identical + 1 expected edit, 0 payloads resized |
+| `--edit StargateMenus/MainMenu` lengthened (`"Build: XXXXX"`) | **FAIL** stage `repack`: `the edited class text is 2099 bytes, longer than the shipped 2094; --keep-payload-sizes cannot shorten a class text (docs/L1_READINESS.md)` |
+
+The measured rule is narrower than "a payload's size may not change": a payload may change size once the
+header's size dword is rewritten with it (`docs/L1_READINESS.md`); `--keep-size` is the conservative shape every
+boot on that page accepted, and that is what the fitter docstrings (`tools/uscript-pad.py`, `tools/uscript-fit.py`)
+and `tools/build.sh` now say -- they still stated the retracted rule.
 
 ## What still has to be true before 3.6 can start
 

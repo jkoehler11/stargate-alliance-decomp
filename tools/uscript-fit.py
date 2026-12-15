@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Fit a constant-return body to a target length by choosing the constant's encoding.
 
-Why this exists: a payload's serialised size may not change (`docs/L1_READINESS.md`). Payloads may move and a body
-may change in place, but every build whose one payload changed length failed while every build that kept all its
-sizes played, so a recompiled body has to come out at its shipped length. The cheapest honest way to arrange that is
-the encoding the compiler itself varies: the same integer can be written four ways.
+Why this exists: `--keep-payload-sizes` keeps every payload at its shipped serial size, the conservative shape
+every boot on `docs/L1_READINESS.md` accepted (a payload may in fact change size once the header's size dword is
+rewritten with it, which is the writer's default path), and a body compiled from edited source then has to come
+out at its shipped length. The cheapest honest way to arrange that is the encoding the compiler itself varies:
+the same integer can be written four ways.
 
     IntZero      `04 25`            2 bytes   value 0
     IntOne       `04 26`            2 bytes   value 1

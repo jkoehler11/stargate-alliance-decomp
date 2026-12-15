@@ -1002,7 +1002,8 @@ def rules(system_dir):
     print("Str layout (size class, size - text bytes): %s" % dict(layout.most_common(8)))
 
 
-def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=None, quiet=False):
+def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=None, quiet=False,
+          only=None):
     de = load("defaults_emit", "defaults-emit.py")
     ps = de.ps
     supers = de.cd.super_map()
@@ -1045,6 +1046,8 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
     for fname in sorted(f for f in os.listdir(system_dir) if f.lower().endswith(".u")):
         pname = fname[:-2]
         if edit_pkgs and pname.lower() not in edit_pkgs:
+            continue
+        if only is not None and pname.lower() not in only:
             continue
         pkg = Package(os.path.join(system_dir, fname))
         pkg.read_names()
@@ -1304,6 +1307,23 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                                          % (pk, ck, e["property"], why))
         tot["edit_problems"] = edit_problems
     return rows, tot, reasons
+
+def only_packages(spec, system_dir):
+    """`({bare package names}, missing)` for a `--only PKG[,PKG]` filter -- None when no filter is given.
+
+    The change loop's half of stage 4b, the rule `tools/uscript-package.py`'s `--only` already keeps: a name may
+    carry the `.u` spelling or not, and a name the System directory does not carry is returned as missing
+    rather than matching nothing -- a filter that matches nothing compiles zero blocks and exits 0, which is a
+    complete report of an empty corpus.
+    """
+    if not spec or not spec.strip():
+        return None, []
+    want = {p.strip().lower() for p in spec.split(",") if p.strip()}
+    want = {p if p.endswith(".u") else p + ".u" for p in want}
+    got = {f.lower() for f in os.listdir(system_dir) if f.lower().endswith(".u")}
+    missing = sorted(want - got)
+    return {p[:-2] for p in want & got}, missing
+
 
 def edit_index(edits):
     """`(packages, {(package, class): [edit, ...]})` -- the filter a `--edit` run works under.
@@ -1765,13 +1785,29 @@ def check(_args=None):
     hit, _note = dv.ref("GUIButton", "", "Panel")
     if hit != 2:
         problems.append("ref_outer disambiguation %r" % hit)
+    # The `--only` filter stage 4b takes in the change loop: either spelling selects the package, and a name the
+    # directory does not carry is a refusal rather than a filter that matches nothing and exits 0.
+    import shutil
+    import tempfile
+    o_tmp = tempfile.mkdtemp(prefix="sg1-defaults-only-")
+    try:
+        for fn in ("Alpha.u", "Beta.u"):
+            open(os.path.join(o_tmp, fn), "w").close()
+        if only_packages("Alpha,Alpha.u", o_tmp) != ({"alpha"}, []):
+            problems.append("--only filter %r" % (only_packages("Alpha,Alpha.u", o_tmp),))
+        if only_packages("Alpha,Gamma.u", o_tmp) != ({"alpha"}, ["gamma.u"]):
+            problems.append("--only absent package %r" % (only_packages("Alpha,Gamma.u", o_tmp),))
+        if only_packages("", o_tmp) != (None, []):
+            problems.append("--only empty spec %r" % (only_packages("", o_tmp),))
+    finally:
+        shutil.rmtree(o_tmp, ignore_errors=True)
     for p in problems:
         print("FAIL uscript-defaults: %s" % p)
     if not problems:
         print("uscript-defaults --check: codecs, a three-tag block, an enum byte, an array, an indexed scalar, "
               "an object reference, an object-reference array, a tagged struct, a line rewrite and its "
               "class filter, subobject block parsing, a dotted enum member type, a container-bound delegate, "
-              "ref_outer duplicate resolution, and three refusals")
+              "ref_outer duplicate resolution, the --only filter, and three refusals")
     return 1 if problems else 0
 
 
@@ -1838,6 +1874,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("system", nargs="?", help="a System directory: every .u in it")
     ap.add_argument("--tree", help="the source tree stage 3/4 writes (<TREE>/<Package>/<Class>.uc)")
+    ap.add_argument("--only", metavar="PKG", help="compile only these packages' blocks (comma separated, with "
+                                                  "or without `.u`): the change loop's half, so one edited "
+                                                  "package does not pay the whole corpus (a name the dump does "
+                                                  "not carry is refused)")
     ap.add_argument("--write-dir", help="write a stream per compiled class here, plus manifest.csv")
     ap.add_argument("--edit", action="append",
                     help="Package.Class[.Subobject].Property=Value: rewrite one line before compiling "
@@ -1896,8 +1936,14 @@ def main():
         prop, idx = split_edit_property(m.group(3))
         edits.append({"package": m.group(1), "class": m.group(2), "property": prop, "index": idx,
                       "value": m.group(4)})
+    only = None
+    if args.only:
+        only, missing = only_packages(args.only, args.system)
+        if missing:
+            print("FAIL uscript-defaults: --only names no package present in the dump: %s" % ", ".join(missing))
+            return 2
     _rows, tot, _reasons = sweep(args.system, tree=args.tree, write_dir=args.write_dir, edits=edits,
-                                 outdir=args.out, show=args.show)
+                                 outdir=args.out, show=args.show, only=only)
     problems = tot.get("edit_problems") or []
     for why in problems:
         print("FAIL uscript-defaults: %s" % why)

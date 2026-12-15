@@ -3302,6 +3302,25 @@ report cites file-level evidence for each claim.
       is a payload's size), and `tools/class-text-comments.py` still said 39 body-in-comment classes against the
       artifact's 53. Nothing boots.
 
+      **A one-package tree reads the whole corpus, stage 4b takes the change loop's filter, and `--keep-size` names
+      the defaults stream (2026-12-15):** the change loop's `--only` filtered the emitter's walk and stage 4b not at
+      all. `tools/uscript-emit.py`'s `score` now completes a source tree that lacks classes from the dump's own
+      packages' `ScriptText` (`_complete_tree`: 2,319 texts / 6.1 M characters, 0.8 s over the 18 packages) -- a
+      one-package `StargateMenus` tree goes from **142 of 334** modelled bodies to **334 of 334**, all 334 rows
+      equal to the committed artifact field for field, and an 18-package one-tree sweep reads every package at its
+      committed row count (`11,689 of 11,689`). `tools/uscript-defaults.py` gains `--only PKG[,PKG]` (same rule:
+      an absent name is refused) and `tools/build.sh` passes the edit's packages to stage 4b, so one `--edit`
+      build compiles 11 blocks in 1 s instead of the corpus's 1,981 class + 1,697 subobject blocks in 27 s
+      (`--only IpDrv`'s 9 manifest rows equal the full sweep's) -- the change loop is **32 s** end to end (was 42),
+      manifest 17 identical + 1 expected edit. `--keep-size`'s size refusal now names a compiled defaults stream
+      (`defaults_written`): a stream that changes length is refused (`MasterServerUplink.MSUPropText` 466 -> 468:
+      `a compiled defaults stream cannot be padded ...`), a same-length value passes (`CachePlayerCount=1`, file
+      83,120 bytes, sha `9ac940606c3aea51...`) -- a property block has no padding form. The two fitter docstrings
+      that still stated the retracted "a payload's size may not change" rule (`uscript-pad.py`, `uscript-fit.py`)
+      and `build.sh`'s 11,687 count are corrected to the measured rule (a payload may change size once the size
+      dword is rewritten with it). `docs/COMPILE.md` has the three sections and the fallback table,
+      `docs/REBUILD.md` and `docs/L1_READINESS.md` the numbers. Nothing boots.
+
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the

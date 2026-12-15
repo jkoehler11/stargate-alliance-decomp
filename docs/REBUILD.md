@@ -8,7 +8,7 @@ walk over the corpus. `boot` is the one stage that stays SKIP, because it needs 
 not another tool here.
 
 A change loop (`--edit`/`--drop`/`--add`/`--default-edit`) does not pay that walk: it names one package, so stages 5-6 run with
-`--only` over just that package and the run takes **42 seconds** against ~11 minutes, writing the same bytes the
+`--only` over just that package and the run takes **32 seconds** against ~11 minutes, writing the same bytes the
 full walk does (measured 2026-12-15, the section *the change loop compiles only the package it edited*).
 
     tools/build.sh --dry-run                                  # every stage that needs no compiler
@@ -51,7 +51,10 @@ the identity (`StargateMenus`: 334 bodies, 98 texts, 0 resized, byte-identical);
 with `"Build: "` -> `"B: "` passes every stage with manifest **17 identical + 1 expected edit** and
 `StargateMenus.u` 285,884 -> **285,884** (sha `79be8cb480d6a3bb…`), 1,809 payloads with **0 size differences**,
 one body padded 4 bytes and one text padded 4 spaces; the lengthened edit (`"Build: XXXXX"`) fails stage `repack`
-naming the class text (2,099 > 2,094). Nothing boots: the fitted package is the disc experiment's input.
+naming the class text (2,099 > 2,094). A compiled **defaults stream** has no padding form, so a `--default-edit`
+whose stream changes length is refused naming the payload (`a compiled defaults stream cannot be padded`, 466 ->
+468 on `MasterServerUplink.MSUPropText`), while a same-length value passes with the file unchanged (83,120 bytes,
+`CachePlayerCount=1`, sha `9ac940606c3aea51…`). Nothing boots: the fitted package is the disc experiment's input.
 
 ## The change loop compiles only the package it edited (measured 2026-12-15)
 
@@ -66,7 +69,7 @@ the source's own bytes.
 |---|---:|---:|
 | stage 5 `compile` | 524 s, 11,689 bodies, 1 differs | **12 s**, 334 bodies, 1 differs (the edit) |
 | stage 6 `repack` | 128 s, 12,472 payloads | **1 s**, 334 payloads, 2 resized |
-| the whole `build.sh` run | ~11 min | **42 s** |
+| the whole `build.sh` run | ~11 min | **32 s** |
 | `manifest.csv` | 17 identical + 1 expected edit | 17 identical + 1 expected edit (285,884 → 285,886) |
 
 The two paths write the same bytes: a full `--emit` writer run over the same edited tree and the change-loop
@@ -75,8 +78,11 @@ build are **18 of 18 packages identical** (`sha256` equal; the edited package is
 emitter writes the 334 rows the committed `inventory/uscript_emit.csv` carries for that package, byte for byte.
 Both tools refuse a package name the dump does not carry rather than writing no packages and exiting 0, and
 `uscript-package.py --check` drives the filter on a synthetic dump (exact name, `PKG.u` spelling, comma list,
-absent name). The emitter still needs the **whole** tree: `--only` filters the walk, not the source index, and a
-one-package tree leaves 192 of `StargateMenus`'s 334 bodies unmodelled (callees the other packages declare).
+absent name). A one-package tree reads the same index as the whole one: the emitter completes a tree that lacks
+a class from the dump's own packages' `ScriptText` (`StargateMenus` 142 -> **334** of 334 modelled rows, every one
+of the 18 packages at its committed row count, `docs/COMPILE.md`). Stage 4b (`uscript-defaults.py`) takes the same
+`--only`, so an `--edit` compiles its own package's defaults blocks rather than the corpus's 1,981 (27 s -> 1 s),
+and the change loop is **32 s** end to end.
 
 **A declaration edit is one flag.** `--drop PACKAGE/CLASS.FUNCTION` and
 `--add PACKAGE/CLASS.FUNCTION=DECLFILE` need no `--edit`: the new `tree-edit` stage applies the text half through

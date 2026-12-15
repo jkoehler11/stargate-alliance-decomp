@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Pad a body to a target length with `Nothing;` statements.
 
-The package rule is that a payload's size may not change (docs/L1_READINESS.md), so a body compiled from
-edited source has to land *inside* its shipped payload. Widening a constant's encoding (tools/uscript-fit.py)
-does that at coarse granularity; a `Nothing` statement is one byte and has no effect, so it fills any gap
-exactly.
+`--keep-payload-sizes` keeps every payload at its shipped serial size, the conservative shape every boot on
+`docs/L1_READINESS.md` accepted: a body compiled from edited source then has to land *inside* its shipped
+payload, though a payload may in fact change size once the header's size dword is rewritten with it (the
+writer's default path). Widening a constant's encoding (tools/uscript-fit.py) does the fitting at coarse
+granularity; a `Nothing` statement is one byte and has no effect, so it fills any gap exactly.
 
 The insertion point is computed from the grammar, not guessed: the statements go immediately before the
 top-level `Return`, where every preceding statement is complete. A body with no top-level `Return` is refused
