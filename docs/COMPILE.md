@@ -243,11 +243,16 @@ the join. `tools/uscript-emit.py` writes bodies, `tools/pkg-write.py` re-lays a 
 splices exactly one body — so every boot on `docs/L1_READINESS.md` carried one compiled body inside a package that
 was otherwise copied. `tools/uscript-package.py` is the join: for every `Function` export it takes the emitter's
 own bytes, recomputes the header dword at `name_end + 12` (the script's in-memory size) and re-lays the whole file
-with every payload's length — the names, imports and exports tables move, and the only payloads carried unchanged
-are the `Function`s the emitter does not model: **785 native declarations**, 673 scriptless (no epilogue for
-`uscript-dis.locate` to place a script in) and 112 operator declarations (their front is not the six-value header
-the model reads) — the join of `package_emit.csv`'s `carried` column against `matching_baseline.csv`'s
-`scriptless + operator` is exact on all 18 packages (`make package-carried`, `inventory/package_carried.csv`).
+with every payload's length — the names, imports and exports tables move. The **785 payloads `uscript-dis.locate()`
+refuses** are two populations: the **673 scriptless natives** (no epilogue to place a script in, 5 of them Net) are
+written too, as the **relay** their export's `Children` chain compiles to — one `NativeParm` (`0x29`) per `Parm`
+parameter in chain order, then `EndOfScript` (`0b 47`) — and the **112 operator declarations** are the only
+payloads carried unchanged, because their six-value front's last value names the operator symbol (`==`) rather
+than the export's name. The relay rule reproduces the shipped body on **783 of the 785** — all 673 written, plus
+110 of the 112 operators, which are carried for their front; the other 2 (`Engine.MaplistRecord`'s equality
+operators) carry a compiled body whose front names the symbol. The join of `package_emit.csv`'s `relays +
+carried` against `matching_baseline.csv`'s `scriptless + operator` is exact on all 18 packages (`make
+package-carried`, `inventory/package_carried.csv`).
 
     make package-emit OUT=$WORK/package-emit            # the artifact below, from an emit of the shipped tree
 
@@ -255,33 +260,34 @@ the model reads) — the join of `package_emit.csv`'s `carried` column against `
 
 **18 of 18 packages regenerated from emitted bodies are the shipped file, byte for byte.**
 
-12,472 `Function` payloads, **11,687 written from the emitter's output**, 785 carried; the class-text pair the writer re-derives agrees with the shipped pair on **11,687 of 11,687** rows. With `--text-dir` it also writes **2,319 `ScriptText` payloads** from the tree, **0 of them changed** and 0 resized.
+12,472 `Function` payloads, **11,687 written from the emitter's output**, **673 native relays** from the export's `Children` chain, 112 carried; the class-text pair the writer re-derives agrees with the shipped pair on **12,360 of 12,360** rows. With `--text-dir` it also writes **2,319 `ScriptText` payloads** from the tree, **0 of them changed** and 0 resized.
 
-| package | functions | from the emitter | carried | pair exact | pair differs | payloads resized | texts written | texts changed | file bytes | identical |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `AmbientCreatures.u` | 97 | 97 | 0 | 97 | 0 | 0 | 18 | 0 | 73,342 | yes |
-| `Core.u` | 214 | 19 | 195 | 19 | 0 | 0 | 7 | 0 | 79,165 | yes |
-| `Editor.u` | 37 | 23 | 14 | 23 | 0 | 0 | 16 | 0 | 457,514 | yes |
-| `Engine.u` | 3,842 | 3,396 | 446 | 3,396 | 0 | 0 | 367 | 0 | 3,090,635 | yes |
-| `Fire.u` | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 15,474 | yes |
-| `GUI.u` | 800 | 719 | 81 | 719 | 0 | 0 | 148 | 0 | 658,290 | yes |
-| `GamePlay.u` | 382 | 382 | 0 | 382 | 0 | 0 | 262 | 0 | 334,722 | yes |
-| `IpDrv.u` | 111 | 83 | 28 | 83 | 0 | 0 | 14 | 0 | 83,120 | yes |
-| `Sharpeffects.u` | 40 | 40 | 0 | 40 | 0 | 0 | 158 | 0 | 365,841 | yes |
-| `StargateContent.u` | 1,834 | 1,834 | 0 | 1,834 | 0 | 0 | 567 | 0 | 1,743,988 | yes |
-| `StargateGame.u` | 3,273 | 3,256 | 17 | 3,256 | 0 | 0 | 306 | 0 | 3,031,678 | yes |
-| `StargateMenus.u` | 334 | 334 | 0 | 334 | 0 | 0 | 98 | 0 | 285,884 | yes |
-| `StargateVehicles.u` | 549 | 545 | 4 | 545 | 0 | 0 | 142 | 0 | 498,874 | yes |
-| `Stargateeffects.u` | 58 | 58 | 0 | 58 | 0 | 0 | 77 | 0 | 131,482 | yes |
-| `UDebugMenu.u` | 157 | 157 | 0 | 157 | 0 | 0 | 38 | 0 | 402,839 | yes |
-| `UPreview.u` | 13 | 13 | 0 | 13 | 0 | 0 | 4 | 0 | 734,635 | yes |
-| `UWindow.u` | 731 | 731 | 0 | 731 | 0 | 0 | 78 | 0 | 652,275 | yes |
-| `UnrealEd.u` | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 17,588 | yes |
+| package | functions | from the emitter | native relays | carried | pair exact | pair differs | payloads resized | texts written | texts changed | file bytes | identical |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `AmbientCreatures.u` | 97 | 97 | 0 | 0 | 97 | 0 | 0 | 18 | 0 | 73,342 | yes |
+| `Core.u` | 214 | 19 | 91 | 104 | 110 | 0 | 0 | 7 | 0 | 79,165 | yes |
+| `Editor.u` | 37 | 23 | 14 | 0 | 37 | 0 | 0 | 16 | 0 | 457,514 | yes |
+| `Engine.u` | 3,842 | 3,396 | 438 | 8 | 3,834 | 0 | 0 | 367 | 0 | 3,090,635 | yes |
+| `Fire.u` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 15,474 | yes |
+| `GUI.u` | 800 | 719 | 81 | 0 | 800 | 0 | 0 | 148 | 0 | 658,290 | yes |
+| `GamePlay.u` | 382 | 382 | 0 | 0 | 382 | 0 | 0 | 262 | 0 | 334,722 | yes |
+| `IpDrv.u` | 111 | 83 | 28 | 0 | 111 | 0 | 0 | 14 | 0 | 83,120 | yes |
+| `Sharpeffects.u` | 40 | 40 | 0 | 0 | 40 | 0 | 0 | 158 | 0 | 365,841 | yes |
+| `StargateContent.u` | 1,834 | 1,834 | 0 | 0 | 1,834 | 0 | 0 | 567 | 0 | 1,743,988 | yes |
+| `StargateGame.u` | 3,273 | 3,256 | 17 | 0 | 3,273 | 0 | 0 | 306 | 0 | 3,031,678 | yes |
+| `StargateMenus.u` | 334 | 334 | 0 | 0 | 334 | 0 | 0 | 98 | 0 | 285,884 | yes |
+| `StargateVehicles.u` | 549 | 545 | 4 | 0 | 549 | 0 | 0 | 142 | 0 | 498,874 | yes |
+| `Stargateeffects.u` | 58 | 58 | 0 | 0 | 58 | 0 | 0 | 77 | 0 | 131,482 | yes |
+| `UDebugMenu.u` | 157 | 157 | 0 | 0 | 157 | 0 | 0 | 38 | 0 | 402,839 | yes |
+| `UPreview.u` | 13 | 13 | 0 | 0 | 13 | 0 | 0 | 4 | 0 | 734,635 | yes |
+| `UWindow.u` | 731 | 731 | 0 | 0 | 731 | 0 | 0 | 78 | 0 | 652,275 | yes |
+| `UnrealEd.u` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 17,588 | yes |
 <!-- /generated -->
 
 **The no-op case is the measurement, and it is exact.** On the shipped source tree the emitter's body *is* the
 shipped body, so a package written from that output has to equal the shipped file; all eighteen do, with 12,472
-`Function` payloads of which **11,687 are written from the emitter's bytes** and 785 are carried. A no-op rebuild
+`Function` payloads of which **11,687 are written from the emitter's bytes**, 673 as the native relay from the
+`Children` chain, and 112 are carried. A no-op rebuild
 that returned the input would prove nothing here — `pkg-write.py --rebuild` already does that — and this one does
 not: the payloads are re-spliced, the size dwords are rewritten from the new bodies by the widening rule, and the
 tables are placed again from the settled layout.
@@ -298,8 +304,8 @@ class moves: the package is a function of the emitted bodies.
 the body's first **compiled statement**. Three things that look like a statement are not one, and each used to be
 read as a text difference — an `#ifdef` arm this build did not compile (`#ifdefPS2`/`#ifdefPC`; the build compiled
 the XBox arms), a `local` declaration split over two lines, and a `const` declaration inside a body. Skipping the
-three, the writer derives **11,687 of 11,687** pairs to the shipped (line, character) and leaves **nothing** as
-shipped: before the rule it was 11,668, with the 19 rows `docs/UNKNOWNS.md` U46 named. The reader that measures the
+three, the writer derives **12,360 of 12,360** pairs (the 11,687 walked bodies and the 673 relays) to the shipped
+(line, character) and leaves **nothing** as shipped: before the rule it was 11,668, with the 19 rows `docs/UNKNOWNS.md` U46 named. The reader that measures the
 same thing (`tools/header-run.py`, `make header-run`) moves with it, so the two tools are one rule, and its
 `--check` drives three synthetic bodies — one per shape — because a gate that only re-reads a CSV cannot see it
 regress.
@@ -360,7 +366,7 @@ One word — `"Build: "` → `"Build: X"` — and every stage runs to PASS:
 | `source-tree` + `EDIT` | `MainMenu.uc` replaced in the pre-merge tree: 2,094 → 2,095 characters |
 | `merge-defaults`, `defaults-streams` | PASS |
 | `compile` | 11,687 of 11,687 bodies walked; the residue is **one** row, `MainMenu.InitComponent` — the edit |
-| `repack` | 18 packages, 12,472 `Function` payloads (11,687 written, 785 carried), **2 payloads resized** (the function 81 → 82 and the text 2,094 → 2,095), 2,319 texts written with **1 changed**; `StargateMenus.u` 285,884 → **285,886**; **17 identical**, 0 refused |
+| `repack` | 18 packages, 12,472 `Function` payloads (11,687 written, 673 relays, 112 carried), **2 payloads resized** (the function 81 → 82 and the text 2,094 → 2,095), 2,319 texts written with **1 changed**; `StargateMenus.u` 285,884 → **285,886**; **17 identical**, 0 refused |
 | `write-check-data` | 18 records for the placed tree, read back 18 of 18 |
 | `package-check` | 17 records present, **16 reproduce**, `StargateMenus.u` the named edit |
 | `manifest` | **17 identical, 1 expected edit** (`StargateMenus.u`, sha256 `be637e55…`) |
@@ -1248,7 +1254,7 @@ with tokens the corpus uses (a `switch` arm form, say) is not in this census.
   1,983 by state and 1 by the scripted-beside-`ignores` separation, with **no shipped pair left** (the last four
   were an `#ifdefPS2` arm's native declaration whose phantom anchor landed in the next function's body;
   `compiler_text()` blanks inactive arms, and a bodyless declaration is not a scripted pair;
-  `inventory/header_run_ties.csv`, `docs/L1_READINESS.md`) — and the 18 packages written on the shipped tree stay byte-identical, 11,687 of 11,687
+  `inventory/header_run_ties.csv`, `docs/L1_READINESS.md`) — and the 18 packages written on the shipped tree stay byte-identical, 12,360 of 12,360
   pairs exact, 0 refused. The same path on moved text: `--shift GUIPage` prepends a 17-byte comment, 24 pairs move
   by exactly that length, 0 by anything else, 0 refused (file 658,290 -> 658,307). `--add`'s own position check is unchanged (`len(spots) != 1` is still
   refused), so adding a *new* override of a name already spelled twice is not in this measurement; **2026-12-14: an

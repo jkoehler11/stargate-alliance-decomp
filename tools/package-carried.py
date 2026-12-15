@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""The payloads a whole-package emit carries unchanged, joined to the disassembler's own census (no dump).
+"""The payloads a whole-package emit does not write from the emitter, joined to the disassembler's census.
 
-`tools/uscript-package.py` writes every `Function` payload whose script `tools/uscript-dis.py`'s `locate()` can
-place; the rest are **carried**. `docs/COMPILE.md` and `docs/L1_READINESS.md` called those "scriptless, operator and
-native-stub payloads" without a count per kind. Two committed artifacts already carry both sides of that split:
+`tools/uscript-package.py` writes every `Function` payload three ways: **from the emitter's body** for the
+11,687 it walks, **from the native relay rule** (one `NativeParm` per parameter, read off the export's `Children`
+chain) for the 673 scriptless natives `uscript-dis.locate()` cannot place, and **carried unchanged** for the 112
+operator declarations, whose six-value front names the operator symbol rather than the export's name
+(`docs/COMPILE.md`). Two committed artifacts carry both sides of that split:
 
-* `inventory/package_emit.csv` -- per package: `functions`, `emitted`, `carried`;
+* `inventory/package_emit.csv` -- per package: `functions`, `emitted`, `relays`, `carried`;
 * `inventory/matching_baseline.csv` -- the disassembler's census, per package: `functions`, `scripted`,
   `scriptless`, `refused`, `operator`, `unaligned`, `other` (`tools/uscript-dis.py --baseline SYSTEM`).
 
-If the writer and the census are the same walk, then for every package `emitted == scripted` and `carried` is exactly
-the sum of the non-scripted statuses. This tool makes that join a gate rather than a sentence, and writes the result
-to `inventory/package_carried.csv`. It reads only the two committed CSVs: no dump and no writes under `--check`.
+If the writer and the census are the same walk, then for every package `emitted == scripted` and
+`relays + carried` is exactly the sum of the non-scripted statuses. This tool makes that join a gate rather than a
+sentence, and writes the result to `inventory/package_carried.csv`. It reads only the two committed CSVs: no dump
+and no writes under `--check`.
 
     make package-carried                # writes inventory/package_carried.csv
     make ci                             # tools/package-carried.py --check
@@ -24,8 +27,8 @@ import sys
 
 ROOT = os.environ.get("SG1_ROOT") or (os.getcwd() if os.path.exists(os.path.join(os.getcwd(), "tools", "ue2pkg.py"))
                                       else os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-COLUMNS = ["package", "functions", "functions_baseline", "emitted", "scripted", "carried", "scriptless", "operator",
-           "refused", "unaligned", "other", "expected_carried", "verdict"]
+COLUMNS = ["package", "functions", "functions_baseline", "emitted", "scripted", "relays", "carried", "scriptless",
+           "operator", "refused", "unaligned", "other", "expected_nonemitted", "verdict"]
 STATUSES = ("scriptless", "operator", "refused", "unaligned", "other")
 
 
@@ -58,16 +61,17 @@ def join(emit_rows, base_rows):
             "functions_baseline": as_int(b.get("functions")),
             "emitted": as_int(e.get("emitted")),
             "scripted": as_int(b.get("scripted")),
+            "relays": as_int(e.get("relays")),
             "carried": as_int(e.get("carried")),
             "scriptless": statuses["scriptless"],
             "operator": statuses["operator"],
             "refused": statuses["refused"],
             "unaligned": statuses["unaligned"],
             "other": statuses["other"],
-            "expected_carried": expected,
+            "expected_nonemitted": expected,
         }
         ok = (row["functions"] == row["functions_baseline"] and row["emitted"] == row["scripted"]
-              and row["carried"] == expected)
+              and row["relays"] + row["carried"] == expected)
         row["verdict"] = "ok" if ok else "differs"
         rows.append(row)
     return rows
@@ -85,26 +89,30 @@ def check(_args):
         print("FAIL package-carried: %d emit rows, %d baseline rows, want 18 of each"
               % (len(emit_rows), len(base_rows)))
         return 1
+    if "relays" not in emit_rows[0]:
+        print("FAIL package-carried: inventory/package_emit.csv has no relays column (regenerate it)")
+        return 1
     rows = join(emit_rows, base_rows)
     bad = [r for r in rows if r["verdict"] != "ok"]
     if bad:
-        print("FAIL package-carried: %d package(s) where carried is not the census's sum: %s"
-              % (len(bad), [(r["package"], r["carried"], r["expected_carried"]) for r in bad[:4]]))
+        print("FAIL package-carried: %d package(s) where relays + carried is not the census's non-scripted sum: %s"
+              % (len(bad), [(r["package"], r["relays"], r["carried"], r["expected_nonemitted"]) for r in bad[:4]]))
         return 1
-    if sum(r["carried"] for r in rows) != sum(r["scriptless"] + r["operator"] + r["refused"] + r["unaligned"]
-                                              + r["other"] for r in rows):
+    if sum(r["relays"] + r["carried"] for r in rows) != sum(
+            r["scriptless"] + r["operator"] + r["refused"] + r["unaligned"] + r["other"] for r in rows):
         print("FAIL package-carried: the totals do not reconcile")
         return 1
     path = os.path.join(ROOT, "inventory", "package_carried.csv")
     if os.path.exists(path):
         have = read(path)
-        if [[str(r[c]) for c in COLUMNS] for r in have] != [[str(r[c]) for c in COLUMNS] for r in rows]:
+        if [[str(r.get(c, "")) for c in COLUMNS] for r in have] != [[str(r[c]) for c in COLUMNS] for r in rows]:
             print("FAIL package-carried: inventory/package_carried.csv is not this join")
             return 1
-    total = sum(r["carried"] for r in rows)
-    print("ok   package-carried: %d carried over 18 packages = %d scriptless + %d operator + %d refused + %d "
-          "unaligned + %d other"
-          % (total, sum(r["scriptless"] for r in rows), sum(r["operator"] for r in rows),
+    total = sum(r["relays"] + r["carried"] for r in rows)
+    print("ok   package-carried: %d non-emitted over 18 packages = %d relay(s) + %d carried = %d scriptless + "
+          "%d operator + %d refused + %d unaligned + %d other"
+          % (total, sum(r["relays"] for r in rows), sum(r["carried"] for r in rows),
+             sum(r["scriptless"] for r in rows), sum(r["operator"] for r in rows),
              sum(r["refused"] for r in rows), sum(r["unaligned"] for r in rows), sum(r["other"] for r in rows)))
     return 0
 
@@ -125,13 +133,14 @@ def main():
         w = csv.DictWriter(fh, COLUMNS, lineterminator="\r\n")
         w.writeheader()
         w.writerows(rows)
-    print("%-20s %6s %7s %7s %6s  %s" % ("package", "fns", "emitted", "carried", "expect", "kinds"))
+    print("%-20s %6s %7s %7s %5s %6s  %s" % ("package", "fns", "emitted", "relays", "car", "expect", "kinds"))
     for r in rows:
         kinds = " ".join("%s %d" % (s, r[s]) for s in STATUSES if r[s])
-        print("%-20s %6s %7d %7s %6s  %-30s %s" % (r["package"], r["functions"], r["emitted"], r["carried"],
-                                                  r["expected_carried"], kinds, r["verdict"]))
-    print("%d carried of %d functions over %d packages"
-          % (sum(r["carried"] for r in rows), sum(r["functions"] for r in rows), len(rows)))
+        print("%-20s %6s %7d %7d %5d %6s  %-30s %s" % (r["package"], r["functions"], r["emitted"], r["relays"],
+                                                       r["carried"], r["expected_nonemitted"], kinds, r["verdict"]))
+    print("%d relay(s) + %d carried of %d functions over %d packages"
+          % (sum(r["relays"] for r in rows), sum(r["carried"] for r in rows),
+             sum(r["functions"] for r in rows), len(rows)))
     print("wrote " + path)
     return 0 if all(r["verdict"] == "ok" for r in rows) else 1
 

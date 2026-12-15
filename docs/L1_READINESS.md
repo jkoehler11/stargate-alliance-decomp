@@ -952,20 +952,23 @@ apart after the fact, which the runs on this page could not do.
 
 Every result above installs **one** body into a package that is otherwise copied, so "the emitter reproduces
 11,687 bodies" and "a package can be regenerated" were still separate claims. They are the same claim now:
-`tools/uscript-package.py` writes every `Function` payload from the emitter's own bytes, recomputes the header
-dword at `name_end + 12`, and re-lays the file with every payload's new length, and on the shipped source tree the
-**18 of 18** packages it writes are the shipped files, sha256 equal.
+`tools/uscript-package.py` writes every `Function` payload from the emitter's own bytes (or, for the 673
+scriptless natives, as the relay its export's `Children` chain compiles to), recomputes the header dword at
+`name_end + 12`, and re-lays the file with every payload's new length, and on the shipped source tree the **18 of
+18** packages it writes are the shipped files, sha256 equal.
 
 | | count |
 |---|---|
 | packages regenerated | **18 of 18**, each byte-identical to the shipped file |
 | `Function` payloads in them | **12,472** |
 | written from the emitter's output | **11,687** |
-| carried (673 scriptless natives + 112 operator declarations; `inventory/package_carried.csv`) | 785 |
+| written as the native relay from the export's `Children` chain (673 of the 785 `locate()` refuses; `inventory/package_carried.csv`) | **673** |
+| carried (the 112 operator declarations, whose front names the operator symbol) | 112 |
 | payloads whose length changed | **0** — the no-op case; every size dword was still rewritten from its body |
 
-That is the same 11,687 the corpus walk models, so the join loses nothing: a payload the emitter handles is a
-payload this writer writes, and the ones it does not are named as carried rather than silently copied.
+That is the same 11,687 the corpus walk models, plus the 673 relays the compiler's own rule for a `native`
+declaration gives, so the join loses nothing: a payload the emitter or the relay rule handles is a payload this
+writer writes, and the 112 it does not are named as carried rather than silently copied.
 
 **An edited class at a new length rebuilds inside its package.** `StargateMenus/MainMenu.uc`'s
 `"Build: "` → `"Build: X"` compiles `InitComponent` to **51 bytes** against the shipped 50; the package written
@@ -976,7 +979,8 @@ loop produces.
 
 **The class-text pair moves with the text, on every row (UNKNOWNS U46).** `--refresh-pairs` re-derives each
 `Function`'s `w1`/`w2` — the position of the body's first **compiled** statement inside the class's `ScriptText` —
-and the rule now agrees with the shipped pair on **11,687 of 11,687** anchored rows; the 19 rows this page used to
+and the rule now agrees with the shipped pair on **11,687 of 11,687** anchored rows (the writer applies the
+same rule to the 673 relays too: **12,360 of 12,360** placed payloads); the 19 rows this page used to
 carry as a residue were the anchor's definition, not a difference between the text and the compiled source (the
 section below names the three shapes). When the text changes the pair follows it, and the rows that must *not*
 move are the control: prepending `abcdef\n` to `PlayerController`'s text moves **335 of its 360** class-level
@@ -1245,7 +1249,7 @@ instead of to the end of its line. With that, `d_char` and `d_line` are **0 on 1
 `inventory/header_run_residue.csv` holds **no change point**, and the profile's **1,201** classes are all `clean`,
 with **4,238,626** characters of class text sitting between two exact samples (the whole population, where 4,056,310
 was confirmed and 78,431 + 103,383 sat at an offset or across a step). The writer reaches the same answer from the
-payload side: `tools/uscript-package.py --refresh-pairs` derives **11,687 of 11,687** pairs and writes **18 of 18**
+payload side: `tools/uscript-package.py --refresh-pairs` derives **12,360 of 12,360** pairs and writes **18 of 18**
 packages byte-identical, so the compile loop's pairs are the compiler's positions rather than a search.
 
 `--check` drives three synthetic bodies — one per shape — and the old anchor fails all three, so the rule is gated
@@ -1286,7 +1290,7 @@ carrying the old candidate's **index** into the new text's candidate list, which
 second declaration of the name (a state override) because the list's shape had changed. It now calls `derive()`
 with the export's own state, so the shape-list comparison that refused an edit adding a second declaration of a
 name is gone. On the shipped tree the result is the shipped file: **18 of 18 packages identical,
-11,687 of 11,687 pairs exact, 0 differ, 0 refused**, and each run reports which separation named its pairs
+12,360 of 12,360 pairs exact, 0 differ, 0 refused**, and each run reports which separation named its pairs
 (`only` 9,703, `state` 1,983, `scripted` 1, `hint` 0). The writer passes no shipped pair to `derive()` at all, so
 a text the rule cannot place is refused rather than read off the old payload. A text that moves exercises the same path:
 prepending the 17-byte comment `// shift-b probe\n` to `GUI.GUIPage` moves **24 pairs by exactly that length, 0

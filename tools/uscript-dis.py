@@ -335,6 +335,66 @@ def selftest():
             return 1
     print("ok   uscript-dis: %d rows, %d streams split, %d refusals honoured, shuffle rotates %d types,"
           " state spans blanked" % (len(table.rows), len(checks), len(refusals), len(pool)))
+    # The trailer's two forms and the two payload shapes `locate()` refuses (measured 2026-12-14): the
+    # 7-byte trailer `[token u16][precedence u8][flags u32]`, the Net 9-byte one that keeps `RepOffset`
+    # **after** the flags, a native relay body from the `Children` chain, and an operator front whose sixth
+    # value is the operator symbol rather than the export's name.
+    seven = bytes([0x04, 0x0B, 0x47]) + struct.pack("<HB", 0x1234, 0x19) + struct.pack("<I", 0x20400)
+    if trailer_of(seven) != (3, 0x20400, 0x1234, 0x19, None, 7):
+        print("FAIL uscript-dis: the 7-byte trailer read %r" % (trailer_of(seven),))
+        return 1
+    nine = bytes([0x0B, 0x47]) + struct.pack("<HBIH", 0, 0, 0x40CC0, 0x76)
+    if trailer_of(nine) != (2, 0x40CC0, 0, 0, 0x76, 9):
+        print("FAIL uscript-dis: the 9-byte Net trailer read %r" % (trailer_of(nine),))
+        return 1
+    if trailer_of(b"\x00" * 9) is not None:
+        print("FAIL uscript-dis: bytes with no terminator read as a trailer")
+        return 1
+
+    class _Pkg:
+        pass
+
+    def _fn_payload(front5, flags, body, line=10, tpos=100):
+        return (b"".join(write_index(v) for v in (0, 0, 0, 0, front5, 5))
+                + struct.pack("<4I", 0, line, tpos, 7) + body
+                + bytes([0, 0, 0]) + struct.pack("<I", flags))
+
+    kid = b"".join(write_index(v) for v in (0, 0, 0)) + struct.pack("<iI", 1, 0x80)
+    body = bytes([0x29]) + write_index(1) + b"\x0b\x47"
+    fn = _fn_payload(1, 0x20400, body)
+    data = kid + fn
+    fake = _Pkg()
+    fake.data = data
+    fake.exports = [{"index": 0, "offset": 0, "size": len(kid), "name": 3},
+                    {"index": 1, "offset": len(kid), "size": len(fn), "name": 5}]
+    placed = place_payload(fake.exports[1], data)
+    if (not placed or placed["body"] != body or placed["symbol_front"] or placed["name_end"] != 6
+            or placed["end"] != placed["name_end"] + 16 + len(body) or placed["tail_len"] != 7):
+        print("FAIL uscript-dis: the relay payload did not place (%r)" % (placed,))
+        return 1
+    # ...and a Net relay's trailer is 9 bytes: `RepOffset` (u16) sits after the flags, so the flags word
+    # is at `end - 6` and the body starts two bytes earlier than a plain payload's.
+    net = (b"".join(write_index(v) for v in (0, 0, 0, 0, 1, 5)) + struct.pack("<4I", 0, 10, 100, 7)
+           + body + struct.pack("<HBIH", 0x1234, 0x19, 0x20D40, 0x76))
+    nplaced = place_payload({"offset": 0, "size": len(net), "name": 5}, net)
+    if (not nplaced or nplaced["body"] != body or nplaced["flags"] != 0x20D40
+            or nplaced["token"] != 0x1234 or nplaced["rep_offset"] != 0x76 or nplaced["tail_len"] != 9):
+        print("FAIL uscript-dis: the Net relay payload did not place (%r)" % (nplaced,))
+        return 1
+    if relay_body(fake, fake.exports[1]) != body:
+        print("FAIL uscript-dis: the relay from the Children chain is %r, expected %s"
+              % (relay_body(fake, fake.exports[1]), body.hex()))
+        return 1
+    op = _fn_payload(1, 0x23401, body)
+    oplaced = place_payload({"offset": 0, "size": len(op), "name": 7}, op)
+    if (not oplaced or not oplaced["symbol_front"] or oplaced["name_end"] != 6
+            or oplaced["front"][5] != 5):
+        print("FAIL uscript-dis: an operator payload with a symbol front did not place (%r)" % (oplaced,))
+        return 1
+    bad = _fn_payload(1, 0x20400, body)
+    if place_payload({"offset": 0, "size": len(bad), "name": 99}, bad) is not None:
+        print("FAIL uscript-dis: a payload whose front names another object placed")
+        return 1
     return 0
 
 
@@ -381,8 +441,9 @@ def payloads(path, natives=os.path.join(ROOT, "inventory", "natives.csv"), quiet
         after `UStruct`'s script. The token agrees with the index the script declares (`native(1234)`) for the
         great majority of functions, and an empty script has no `04 0b 47` epilogue at all, which is why the
         native half of `natives.csv` is also the half with no epilogue;
-      * a Net function (flag 0x40) serialises `RepOffset` (u16) between `OperPrecedence` and the flags, which is
-        why its epilogue sits two bytes earlier: a 9-byte trailer instead of 7;
+      * a Net function (flag 0x40) serialises `RepOffset` (u16) **after** the flags -- the last two bytes --
+        which is why its epilogue sits two bytes earlier: a 9-byte trailer instead of 7 (`trailer_of` reads
+        both, including the five Net natives whose payload has no epilogue);
       * **still open**: where the 4-byte `ScriptStorageSize` sits. A dword immediately before a script the table
         walks exactly is found in a minority of payloads, so the object references in front of it are not pinned
         -- `docs/UNKNOWNS.md` U13.
@@ -458,22 +519,25 @@ def payloads(path, natives=os.path.join(ROOT, "inventory", "natives.csv"), quiet
             continue
         seen += 1
         owner = exports.get(e["outer"] - 1) if e["outer"] > 0 else None
+        # The trailer comes from the payload's end, so a Net function's flags (at `end-6`, the last two
+        # bytes its `RepOffset`) and token (at `end-9`) are read where they sit -- including the 5 Net
+        # natives, which have no epilogue for the position test below.
+        tr = trailer_of(pay)
+        flags_here = tr[1] if tr is not None else struct.unpack_from("<I", pay, n - 4)[0]
         key = None
         if owner is not None:
             key = (pkg.name(owner["name"]).lower(), pkg.name(e["name"]).lower())
             if key in known:
                 joined += 1
-                if struct.unpack_from("<I", pay, n - 4)[0] == known[key]:
+                if flags_here == known[key]:
                     matched += 1
                 else:
                     exceptions.append("%s.%s: flags %#x in the payload, %#x in the script"
-                                      % (key[0], key[1], struct.unpack_from("<I", pay, n - 4)[0], known[key]))
-        # `NativeToken` (u16) then `OperPrecedence` (u8) sit in front of the flags; a Net function keeps
-        # `RepOffset` (u16) between them, so the token moves two bytes further back. The count runs over *every*
-        # payload, because the native functions -- the only ones `natives.csv` describes -- have no script and so
-        # no epilogue to find.
-        flags_here = struct.unpack_from("<I", pay, n - 4)[0]
-        token_at = n - 9 if (flags_here >> 6) % 2 == 1 else n - 7
+                                      % (key[0], key[1], flags_here, known[key]))
+        # `NativeToken` (u16) then `OperPrecedence` (u8) sit at the trailer's own start. The count runs
+        # over *every* payload, because the native functions -- the only ones `natives.csv` describes --
+        # have no script and so no epilogue to find.
+        token_at = tr[0] if tr is not None else n - 7
         if token_at >= 0 and key is not None and key in declared_token:
             token = struct.unpack_from("<H", pay, token_at)[0]
             want = declared_token[key]
@@ -4227,6 +4291,113 @@ def locate(export, data):
     if start >= end:
         return "empty", b"", start, end, off, front
     return "ok", pay[start:end], start, end, off, front
+
+
+def trailer_of(pay):
+    """`(body_end, flags, token, precedence, rep_offset, length)` for a `Function` payload's tail, or None.
+
+    The 7-byte trailer is `[NativeToken u16][OperPrecedence u8][FunctionFlags u32]` and the 9-byte Net
+    form keeps `RepOffset` (u16) **after** the flags -- the last two bytes -- so the flags word sits at
+    `payload_end - 6`, not `payload_end - 4` (`docs/BYTECODE.md`, corrected 2026-12-14 on the five Net
+    natives that are the only scriptless payloads with that trailer). A body ends on `0b 47` either way:
+    a scripted one puts `04` (`Return`) in front of it, a native relay has no `Return`. The function
+    reads the trailer from the payload's end instead of from an epilogue position, so it also answers
+    for the 785 payloads `locate()` refuses (no `04 0b 47` at the 7/9-byte offset).
+    """
+    n = len(pay)
+    if n >= 11 and pay[n - 11:n - 9] == b"\x0b\x47":
+        flags = struct.unpack_from("<I", pay, n - 6)[0]
+        if flags & 0x40:
+            token = struct.unpack_from("<H", pay, n - 9)[0]
+            rep = struct.unpack_from("<H", pay, n - 2)[0]
+            return n - 9, flags, token, pay[n - 7], rep, 9
+    if n >= 9 and pay[n - 9:n - 7] == b"\x0b\x47":
+        flags = struct.unpack_from("<I", pay, n - 4)[0]
+        if not (flags & 0x40):
+            token = struct.unpack_from("<H", pay, n - 7)[0]
+            return n - 7, flags, token, pay[n - 5], None, 7
+    return None
+
+
+def place_payload(export, data):
+    """Where a payload `locate()` refuses has its body: a dict, or None.
+
+    Two shapes are left after the epilogue locator: a native's **relay** body (no `04` return, 673
+    payloads, 5 of them Net) and an **operator declaration** (112), whose six-value front's last value
+    is the operator's own symbol rather than the export's name -- the export's name is the composed
+    `Add_IntInt`, the front names `+`. Both keep the same 16-byte run after the front
+    (`0, line, textpos, size`) and the same trailer (`trailer_of`). Returns `body`, `start`, `end`
+    (where the trailer begins), `name_end`, `front`, `flags`, `token`, `precedence`, `rep_offset`,
+    `symbol_front` (True when the sixth value is not the export's name) and the run's four words.
+    """
+    pay = data[export["offset"]:export["offset"] + export["size"]]
+    n = len(pay)
+    tr = trailer_of(pay)
+    if tr is None:
+        return None
+    body_end, flags, token, prec, rep, tail_len = tr
+    try:
+        off, vals = 0, []
+        for _ in range(6):
+            v, off = read_index(pay, off)
+            vals.append(v)
+    except IndexError:
+        return None
+    name_ok = vals[5] == export["name"]
+    if not name_ok and (flags & OPERATOR_FLAGS) != OPERATOR_FLAGS:
+        return None
+    start = off + 16
+    if start >= body_end:
+        return None
+    body = pay[start:body_end]
+    if not body.endswith(b"\x0b\x47"):
+        return None
+    if off + 16 > n:
+        return None
+    run = struct.unpack_from("<4I", pay, off)
+    return {"status": "placed", "body": body, "start": start, "end": body_end, "name_end": off,
+            "front": vals, "flags": flags, "token": token, "precedence": prec, "rep_offset": rep,
+            "tail_len": tail_len, "symbol_front": not name_ok, "run": run,
+            "size_field": run[3]}
+
+
+def relay_body(pkg, export, data=None):
+    """The body a native declaration compiles to: one `NativeParm` per parameter, then `EndOfScript`.
+
+    `Children` head is the function payload front's fifth value; each child property's own payload
+    starts `[0][0][Next]`, so the chain walks to the end. A parameter is a child whose
+    `PropertyFlags & 0x80` (Parm) is set and `& 0x400` (ReturnParm) is not; the operand is the child's
+    own **one-based export index** (`Object.VSize(vector A)` ships `29 62 04 0b 47`). The order is the
+    chain's and matched the shipped body on 783 of the 785 payloads (`docs/COMPILE.md`). None when the
+    chain does not read, which refuses rather than relaying a guessed index.
+    """
+    pay = data if data is not None else pkg.data[export["offset"]:export["offset"] + export["size"]]
+    try:
+        off, vals = 0, []
+        for _ in range(6):
+            v, off = read_index(pay, off)
+            vals.append(v)
+    except IndexError:
+        return None
+    ref = vals[4]
+    parms, seen = [], set()
+    while ref:
+        if ref in seen or ref <= 0 or ref > len(pkg.exports):
+            return None
+        seen.add(ref)
+        kid = pkg.exports[ref - 1]
+        kpay = pkg.data[kid["offset"]:kid["offset"] + kid["size"]]
+        try:
+            _a, o1 = read_index(kpay, 0)
+            _b, o2 = read_index(kpay, o1)
+            nxt, o3 = read_index(kpay, o2)
+            _dim, kflags = struct.unpack_from("<iI", kpay, o3)
+        except (IndexError, struct.error):
+            return None
+        if kflags & 0x80 and not kflags & 0x400:
+            parms.append(ref)
+        ref = nxt
+    return b"".join(bytes([0x29]) + write_index(r) for r in parms) + b"\x0b\x47"
 
 
 def parsed(export, data, table):
