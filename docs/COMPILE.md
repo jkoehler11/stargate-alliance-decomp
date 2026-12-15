@@ -786,15 +786,16 @@ Two measurements, in the order of what they prove about the encoder:
 
 <!-- generated:defaults-write -->
 
-**1986 of 1986 located blocks re-encode from their own parse; 1981 of 1986 compile from the rendered text, byte for byte.**
+**1986 of 1986 located class blocks re-encode from their own parse; 1981 of 1986 compile from the rendered text, byte for byte; and 1697 of 1697 default subobject blocks compile from the same tree, byte for byte.**
 
 | | blocks |
 |---|---:|
-| located blocks | 1986 |
+| located class blocks | 1986 |
 | identity: re-encoded from the parse | **1986 exact** |
-| text: compiled from the tree | **1981 exact**, 0 differ, 0 refused |
-| blocks carrying a struct | 362 |
-| blocks carrying an array | 377 |
+| class text: compiled from the tree | **1981 exact**, 0 differ, 0 refused |
+| class blocks carrying a struct | 362 |
+| class blocks carrying an array | 377 |
+| default subobject blocks | **1697 exact** of 1697 (0 differ, 0 refused, 0 missing) |
 
 <!-- /generated -->
 
@@ -881,6 +882,58 @@ differs).
 **What this does not prove.** Nothing here boots — a package carrying an edited default is a disc the runtime stream
 builds — and the other shapes the encoder carries (an edited array's element count, a struct field) are the same
 splice and are not in this table.
+
+## A class's default subobjects are compiled from the same text (measured 2026-12-15)
+
+A `Class` export is not the only export with a defaults stream: its **default subobjects** (`Begin Object
+Class=.. Name=..` blocks in the rendered `defaultproperties`, 1,697 over the 18 packages) are exports of their
+own, and each carries its own property block as its payload. `tools/uscript-defaults.py` compiles those blocks
+from the same merged tree now, with the subobject's own class as the declaration closure and its own export as its
+delegate subject. The sweep counts them in `inventory/defaults_write.csv` beside the class blocks and the
+generated block above renders both: **1,697 of 1,697 compile byte-identically**, 0 differing, 0 refused, 0
+missing.
+
+**What the measurement needed.** The rendered tree already carried 1,697 `Begin Object` blocks, but they were not
+the same text a compiler would consume until four things moved:
+
+* **180 one-tag blocks were rendered as empty blocks.** `defaults-emit.block_for_export` applied the
+  two-property candidate floor, which withholds a subobject whose whole payload is one declared tag (`U55`'s
+  `subobject_block` accepts exactly that shape). `block_for_export` now takes the whole-payload one-tag rule,
+  and the renderer's subobject property count moves 17,089 -> **17,269** (of 17,269 rendered).
+* **Eight `BeamEndPoints` arrays were unrendered.** Each element is a `ParticleBeamEndPoint` whose `offset` is a
+  `RangeVector` of three `Range`s -- two nested tagged structs -- and both renderer depth guards stopped at 3/4.
+  Raising them to 8 renders the eight arrays (the class-level block count is unchanged).
+* **Fixed-array scalar lines dropped their element index.** `render_subobject` wrote `KInertiaTensor=3.0` three
+  times instead of `KInertiaTensor=3.0`, `(3)=5.0`, `(5)=5.0`; `render_class` already printed `array_index`, the
+  subobject path did not. The compiler's indexed-scalar branch then wrote the three tags (`KarmaParamsRBFull`)
+  byte-identically.
+* **A dotted struct-member enum type was not recognised.** `declared_id` looked up `actor.emsgtone` as a whole
+  where the enum table keys `EMsgTone`; 298 `VoiceDesc`-bearing subobject blocks refused `member-type-actor.emsgtone`.
+  The lookup now uses the tail after the last dot, and those 298 compile.
+
+**A subobject delegate binds its own export or the container class, and the text has the rule.** 155 of the
+corpus's 194 delegate values in subobject blocks bind the subobject itself; the other 39 bind the container class.
+Every one of the 39 has a handler its subobject class chain does not declare and the container class does (the
+same test over `inventory/function_flags.csv` + the super map separates all 194). `compile_text` takes the
+subject class and container export, and `View.ref_outer` now separates the duplicate-resolution context from the
+delegate subject: an object reference inside a subobject block resolves against its **container class**'s
+exports (`QuestionPage.cPanel.MyComponents` -> `cYesButton`), while the delegate's object index is the subobject's
+own export. Both are driven by synthetic cases in `uscript-defaults.py --check`.
+
+**The splice writes subobject streams beside the class streams.** `--write-dir` writes `subobjects.csv`
+(`package,class,subobject,start,length,shipped_length,stream,sha256`) and `uscript-package.py --defaults-dir`
+splices each one at its located start, resizing the subobject export's payload when the compiled stream changes
+length and relaying the tables exactly as it does for a class. On the shipped tree one package (`StargateMenus`,
+93 class + 176 subobject streams) rebuilds **byte-identical**; a `--default-edit` of
+`StargateMenus/InGameMenu.cExitBN.Caption="Return to Main Menu X"` compiles the block 114 -> **116** bytes,
+grows `StargateMenus.u` 285,884 -> **285,886**, and read back has one differing payload (that subobject export)
+with the class streams untouched (`inventory/package_defaults_edit.csv`). The four-row edit artifact also carries
+the class-level grow/shrink/same-length rows; its subobject row is the same write path.
+
+**What this does not prove.** Nothing here boots: a package carrying an edited subobject default is still input
+to the runtime stream's disc. The 148 empty subobject blocks (a lone `\x00` terminator) compile to that byte and
+are counted in the 1,697; the 769 unread exports `U55` counts by kind are not `Begin Object` blocks in the tree
+(641 are classes whose closure declares no property) and are not part of this count.
 
 ## The writer's output is a function of its input, not of its order (measured 2026-12-01)
 
@@ -1613,11 +1666,12 @@ the pipeline writes the same bytes the writer-level round trip measured, in **28
 reads one package and compiles one stream, stage 5 walks that package's 111 `Function` payloads, stage 6 writes
 its 111 functions and 14 class texts with 1 payload resized). Two `--default-edit` flags naming two packages build
 both in one run (`ONLY IpDrv,StargateMenus`, `StargateMenus.u` 285,884 -> 285,869, sha `d7bcc58c...`) and build the
-same shas twice. A refusal is not silent: a `Begin Object` subobject's default is not among the class-level lines
-the lines compiler reads (`StargateMenus.ConnectPanel.WinTop=0.08` is refused `edit-property-absent`), and an
-edited class that writes no stream fails the stage (`FAIL uscript-defaults: ... no stream written`, rc 1) instead
-of leaving the package untouched and the build green -- measured through the pipeline with
-`--default-edit IpDrv/MasterServerUplink.NoSuchProp=1` (`FAIL defaults-streams`, `RESULT FAIL`).
+same shas twice. A refusal is not silent: an edited class that writes no stream fails the stage (`FAIL uscript-defaults: ... no
+stream written`, rc 1) instead of leaving the package untouched and the build green -- measured through the
+pipeline with `--default-edit IpDrv/MasterServerUplink.NoSuchProp=1` (`FAIL defaults-streams`, `RESULT FAIL`). A
+default subobject's line is edited the same way by naming its block (`--default-edit
+PACKAGE/CLASS.SUBOBJECT.PROPERTY=VALUE`), and a misspelt property or a subobject the class text does not spell is
+refused by the same `edit-property-absent` check rather than written unchanged.
 
 Combined with a declaration edit the edited stream shifts with the table:
 `--drop StargateMenus/XBoxLiveFindGameMenu.Timer --default-edit StargateMenus/XBoxLiveFindGameMenu.TitleString='"XBox Live"'`
@@ -1626,9 +1680,9 @@ stream written and resized, and **3** of its compiled references shifted by `shi
 shipped ones (1,659 body operands in 333 bodies, 155 defaults refs and 26 subobject refs in 173 blocks all
 verified to name the same object).
 
-**What it does not prove.** Nothing boots: the edited package is still the disc experiment's input, and a
-subobject's own default (a `Begin Object` block in the rendered tree) is outside what the lines compiler reads,
-so it is refused rather than written.
+**What it does not prove.** Nothing boots: the edited package is still the disc experiment's input. A subobject's
+own default is written too (`--default-edit PACKAGE/CLASS.SUBOBJECT.PROPERTY=VALUE`; all 1,697 blocks compile,
+above), so the refused shape here is only a misspelt property or an unknown subobject.
 
 ## What still has to be true before 3.6 can start
 
@@ -1642,7 +1696,10 @@ so it is refused rather than written.
    its property stream and reproduces the shipped stream on **1,981 of 1,981** located blocks (**1,986 of 1,986**
    when the five classes a rebuild writes nothing for are counted), with nothing refused and nothing differing: a
    delegate's value compiles from its handler's name, and the last difference was an object reference whose Outer is
-   a class, which the text now spells (`StargateVehicles.GoauldKillerDroid`). The **declaration set** is edited both
+   a class, which the text now spells (`StargateVehicles.GoauldKillerDroid`). A class's **default subobjects**
+   are compiled the same way: all **1,697 of 1,697** `Begin Object` blocks in the 18 packages compile to their
+   export payloads byte-identically (`inventory/defaults_write.csv`, the section above), including the 180
+   one-tag blocks and the 298 dotted-enum struct blocks. The **declaration set** is edited both
    ways: a drop removes a record, relinks the class's member chain and remaps the records that overrode it, and an
    add writes one from the front's rules -- drop then add restores the shipped package byte for byte (the section
    above). A declaration the corpus does not carry is written too, with its name appended and its body compiled by

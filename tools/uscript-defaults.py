@@ -276,6 +276,9 @@ class View:
         # The class export being compiled: two classes can carry a subobject of the same name, so an export
         # reference without a package is resolved to the one whose outer is this class.
         self.outer = None
+        # The export table a reference resolves duplicate `(class, name)` pairs against: the class export for a
+        # class's own block, the **container class** for a subobject block (its siblings' Outer is the class).
+        self.ref_outer = None
 
     @staticmethod
     def outer_name(pkg, ref):
@@ -333,9 +336,10 @@ class View:
             return None, "no-such-import"
         hits = self.exports.get((cls.lower(), obj))
         if hits:
-            if len(hits) > 1 and self.outer is not None:
+            dis = self.ref_outer if self.ref_outer is not None else self.outer
+            if len(hits) > 1 and dis is not None:
                 for h in hits:
-                    if self.pkg.exports[h - 1].get("outer") == self.outer:
+                    if self.pkg.exports[h - 1].get("outer") == dis:
                         return h, "ref-outer"
             return hits[0], (None if len(hits) == 1 else "ref-duplicate")
         return None, "no-such-export"
@@ -350,29 +354,53 @@ TUPLE = re.compile(r"^\((.*)\)$", re.S)
 FLAGS = re.compile(r"^(?:(?:editinlinenotify|editinline|export|localized|const|private|protected)\s+)+", re.I)
 
 
-def block_lines(text):
-    """The lines of the class's last `defaultproperties` block, comments stripped, subobject blocks dropped."""
+def text_blocks(text):
+    """`(class lines, [(subobject name, its lines)])` from the class's last `defaultproperties` block.
+
+    A default subobject is a direct `Begin Object ... Name=..` .. `End Object` pair in the same block the class
+    lines live in (`defaults-emit.py` renders one block for each inline reference and each subobject's own
+    properties). Its lines are the block the compiler consumes for that subobject's payload stream, so they are
+    kept per name here while the class-level lines stay in source order.
+    """
     heads = list(HEAD.finditer(text))
     if not heads:
-        return None
+        return None, []
     rest = text[heads[-1].end():]
     end = re.search(r"(?m)^[ \t]*\}", rest)
     body = rest[:end.start()] if end else rest
-    out, depth = [], 0
-    for line in body.splitlines():
-        line = re.sub(r"//.*$", "", line).strip()
+    out, subs, cur, depth = [], [], None, 0
+    for raw in body.splitlines():
+        line = re.sub(r"//.*$", "", raw).strip()
         if not line:
             continue
-        if line.lower().startswith("begin object"):
+        low = line.lower()
+        if low.startswith("begin object"):
             depth += 1
+            if depth == 1:
+                m = re.search(r"\bName=(\w+)", line)
+                cur = [m.group(1) if m else None, []]
+            elif cur is not None:
+                # A nested Begin Object is kept in its parent's lines; it is not a sibling subobject.
+                cur[1].append(line.rstrip(";").strip())
             continue
-        if line.lower().startswith("end object"):
+        if low.startswith("end object"):
             depth = max(0, depth - 1)
+            if depth == 0 and cur is not None:
+                subs.append((cur[0], cur[1]))
+                cur = None
             continue
         if depth:
+            if cur is not None and depth == 1:
+                cur[1].append(line.rstrip(";").strip())
             continue
         out.append(line.rstrip(";").strip())
-    return out
+    return out, subs
+
+
+def block_lines(text):
+    """The lines of the class's last `defaultproperties` block, comments stripped, subobject blocks dropped."""
+    lines, _subs = text_blocks(text)
+    return lines
 
 
 def unquote(text):
@@ -547,7 +575,9 @@ def declared_id(ctx, declared):
         return 5, low
     if low in STRUCT_ATOMIC or low in ctx.get("structs", ()):
         return 10, low
-    if low in ctx.get("enums", {}) or low in ctx.get("enums_ci", {}):
+    tail = low.split(".")[-1].strip(">")
+    if (low in ctx.get("enums", {}) or low in ctx.get("enums_ci", {})
+            or tail in ctx.get("enums", {}) or tail in ctx.get("enums_ci", {})):
         return 1, low
     if low in ctx.get("classes", ()):
         return 5, low
@@ -682,7 +712,21 @@ def array_element(ctx, view, inner, text):
     raise Refused("array-element-" + inner, text)
 
 
-def compile_text(ctx, view, lines, meta_of):
+def delegate_owner(view, ctx, subject, container_index, handler):
+    """The export a delegate default binds: its own subject, or the container class that declares the handler.
+
+    A class-level delegate binds the class export (`view.outer`). A default subobject's delegate binds the
+    subobject itself when its class chain declares the handler, and its **container class** otherwise -- measured
+    on all 194 delegate values in subobject blocks: 155 subobject, 39 container, and the 39 are exactly the ones
+    whose handler the subobject's closure does not declare.
+    """
+    if subject is not None and container_index is not None and ctx.get("declares"):
+        if not ctx["declares"](subject, handler):
+            return container_index
+    return view.outer
+
+
+def compile_text(ctx, view, lines, meta_of, subject=None, container_index=None):
     """Encode a parsed `defaultproperties` block; returns (bytes, notes) or raises `Refused`."""
     order, single, indexed = [], {}, collections.defaultdict(dict)
     for line in lines:
@@ -719,7 +763,8 @@ def compile_text(ctx, view, lines, meta_of):
                 raise Refused("delegate-name", handler)
             if view.outer is None:
                 raise Refused("delegate-no-class", name)
-            blob = write_index(view.outer) + write_index(fidx)
+            owner = delegate_owner(view, ctx, subject, container_index, handler)
+            blob = write_index(owner) + write_index(fidx)
             out += encode_tag(nidx, 7, blob, len(blob))
             notes["delegate"] += 1
             continue
@@ -810,7 +855,9 @@ def encode_parsed(view, props, buf):
 
 COLUMNS = ["package", "blocks", "tags", "identity_exact", "identity_differ", "scalar_blocks",
            "text_exact", "text_differ", "text_refused", "struct_blocks", "array_blocks", "streams_written",
-           "bytes_shipped", "bytes_written", "edited"]
+           "bytes_shipped", "bytes_written", "edited",
+           "subobjects", "sub_exact", "sub_differ", "sub_refused", "sub_missing", "sub_streams",
+           "sub_bytes_shipped", "sub_bytes_written", "sub_edited"]
 
 
 def locate(de, pkg, cls, supers, declared_all):
@@ -852,6 +899,17 @@ def meta_for(meta, supers, cls, flags=None):
     return meta_of
 
 
+def function_decls(path=None):
+    """`{class (lower): {function (lower)}}` from `inventory/function_flags.csv`."""
+    path = path or os.path.join(ROOT, "inventory", "function_flags.csv")
+    out = collections.defaultdict(set)
+    if os.path.isfile(path):
+        with open(path, newline="") as fh:
+            for r in csv.DictReader(fh):
+                out[r["class"].lower()].add(r["function"].lower())
+    return out
+
+
 def rules(system_dir):
     """The shipped tag-rule histogram the encoder follows (`--rules`)."""
     de = load("defaults_emit", "defaults-emit.py")
@@ -891,24 +949,39 @@ def rules(system_dir):
 
 def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=None, quiet=False):
     de = load("defaults_emit", "defaults-emit.py")
+    ps = de.ps
     supers = de.cd.super_map()
     declared_all = de.cd.declared_properties()
     meta = de.property_meta()
     flags = property_flags()
     enums, _conflicts = de.global_enums(system_dir)
     members, structs = struct_table()
+    sup_low = dict((k.lower(), (v.lower() if v else None)) for k, v in supers.items())
+    fns = function_decls()
+
+    def declares(cls, fn):
+        c, seen = cls.lower(), set()
+        while c and c not in seen:
+            seen.add(c)
+            if fn.lower() in fns.get(c, ()):
+                return True
+            c = sup_low.get(c)
+        return False
+
     # `classes` is what tells an `array<X>` whose `X` is a class name (object references) from one whose `X` is a
     # struct (a tagged block per element); `members` is the declaration a tagged struct is compiled against.
     ctx = {"enums": enums, "enums_ci": dict((k.lower(), v) for k, v in enums.items()),
            "members": members, "structs": structs,
-           "classes": set(k.lower() for k in supers)}
+           "classes": set(k.lower() for k in supers), "declares": declares}
     rows = []
     tot = collections.Counter()
     reasons = collections.Counter()
     residue = []
     manifest = []
+    manifest_subs = []
     edit_pkgs, edit_for = edit_index(edits)
     edited_written = set()
+    sub_written = set()
     for fname in sorted(f for f in os.listdir(system_dir) if f.lower().endswith(".u")):
         pname = fname[:-2]
         if edit_pkgs and pname.lower() not in edit_pkgs:
@@ -927,76 +1000,152 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
             cls_edits = edit_for.get((pname.lower(), cls.lower())) if edit_pkgs else None
             if edit_pkgs and not cls_edits:
                 continue
+            class_edits = [e for e in (cls_edits or []) if not e.get("subobject")]
+            sub_edits = [e for e in (cls_edits or []) if e.get("subobject")]
             got, _reason = locate(de, pkg, cls, supers, declared_all)
-            if got is None:
-                continue
-            view.outer = exp["index"] + 1
-            row["blocks"] += 1
-            props, buf, end = got["props"], got["buf"], got["end"]
-            row["tags"] += len(props)
-            shipped = bytes(buf[:end])
-            row["bytes_shipped"] += len(shipped)
-            types = set(p["type"] for p in props)
-            if types & {"Struct", "Vector", "Rotator"}:
-                row["struct_blocks"] += 1
-            if "Array" in types:
-                row["array_blocks"] += 1
-            if types <= {"Byte", "Int", "Bool", "Float", "Name", "Str", "String", "Object", "Class"}:
-                row["scalar_blocks"] += 1
-            try:
-                enc = encode_parsed(view, props, buf)
-                ok = (none_idx is not None and buf[len(enc):end] == write_index(none_idx)
-                      and enc == shipped[:len(enc)])
-                row["identity_exact" if ok else "identity_differ"] += 1
-                if not ok:
-                    reasons["identity-differ"] += 1
-            except Refused as exc:
-                row["identity_differ"] += 1
-                reasons["identity:" + exc.reason] += 1
+            lines, subs = None, []
+            if tree is not None:
+                path = os.path.join(tree, pname, cls + ".uc")
+                if os.path.isfile(path):
+                    lines, subs = text_blocks(open(path, "r", encoding="latin-1").read())
+                else:
+                    reasons["text:no-tree-file"] += 1
+            want_class = got is not None and (not edit_pkgs or class_edits)
+            if got is not None:
+                row["blocks"] += 1
+                props, buf, end = got["props"], got["buf"], got["end"]
+                row["tags"] += len(props)
+                shipped = bytes(buf[:end])
+                row["bytes_shipped"] += len(shipped)
+                types = set(p["type"] for p in props)
+                if types & {"Struct", "Vector", "Rotator"}:
+                    row["struct_blocks"] += 1
+                if "Array" in types:
+                    row["array_blocks"] += 1
+                if types <= {"Byte", "Int", "Bool", "Float", "Name", "Str", "String", "Object", "Class"}:
+                    row["scalar_blocks"] += 1
+                view.outer = exp["index"] + 1
+                view.ref_outer = exp["index"] + 1
+                try:
+                    enc = encode_parsed(view, props, buf)
+                    ok = (none_idx is not None and buf[len(enc):end] == write_index(none_idx)
+                          and enc == shipped[:len(enc)])
+                    row["identity_exact" if ok else "identity_differ"] += 1
+                    if not ok:
+                        reasons["identity-differ"] += 1
+                except Refused as exc:
+                    row["identity_differ"] += 1
+                    reasons["identity:" + exc.reason] += 1
             if tree is None:
                 continue
-            path = os.path.join(tree, pname, cls + ".uc")
-            if not os.path.isfile(path):
-                reasons["text:no-tree-file"] += 1
-                continue
-            lines = block_lines(open(path, "r", encoding="latin-1").read())
-            if lines is None:
-                continue                      # this class carries no merged block; nothing to compile
-            try:
-                for e in cls_edits or []:
-                    lines = apply_edit(lines, e)
-                enc, _notes = compile_text(ctx, view, lines, meta_for(meta, supers, cls, flags))
-            except Refused as exc:
-                row["text_refused"] += 1
-                reasons["text:" + exc.reason] += 1
-                residue.append((pname, cls, "refused " + exc.reason))
-                continue
-            except (ValueError, struct.error, IndexError, KeyError) as exc:
-                row["text_refused"] += 1
-                reasons["text:%s" % type(exc).__name__] += 1
-                residue.append((pname, cls, "refused " + type(exc).__name__))
-                continue
-            row["bytes_written"] += len(enc)
-            if enc == shipped:
-                row["text_exact"] += 1
-            else:
-                row["text_differ"] += 1
-                reasons["text-differ"] += 1
-                residue.append((pname, cls, "differs"))
-                if show and show.lower() == cls.lower():
-                    report_diff(shipped, enc, props)
-            if write_dir and (enc == shipped or cls_edits):
-                rel = os.path.join(pname, cls + ".props")
-                os.makedirs(os.path.join(write_dir, pname), exist_ok=True)
-                with open(os.path.join(write_dir, rel), "wb") as fh:
-                    fh.write(enc)
-                row["streams_written"] += 1
-                edited_written.add((pname.lower(), cls.lower()))
-                if cls_edits and enc != shipped:
-                    row["edited"] = 1
-                manifest.append([pname, cls, got["start"], len(enc), len(shipped), rel,
-                                 hashlib.sha256(enc).hexdigest()])
-        if row["blocks"]:
+            if want_class and lines is not None:
+                try:
+                    for e in class_edits:
+                        lines = apply_edit(lines, e)
+                    enc, _notes = compile_text(ctx, view, lines, meta_for(meta, supers, cls, flags))
+                except Refused as exc:
+                    row["text_refused"] += 1
+                    reasons["text:" + exc.reason] += 1
+                    residue.append((pname, cls, "refused " + exc.reason))
+                    enc = None
+                except (ValueError, struct.error, IndexError, KeyError) as exc:
+                    row["text_refused"] += 1
+                    reasons["text:%s" % type(exc).__name__] += 1
+                    residue.append((pname, cls, "refused " + type(exc).__name__))
+                    enc = None
+                if enc is not None:
+                    row["bytes_written"] += len(enc)
+                    if enc == shipped:
+                        row["text_exact"] += 1
+                    else:
+                        row["text_differ"] += 1
+                        reasons["text-differ"] += 1
+                        residue.append((pname, cls, "differs"))
+                        if show and show.lower() == cls.lower():
+                            report_diff(shipped, enc, props)
+                    if write_dir and (enc == shipped or class_edits):
+                        rel = os.path.join(pname, cls + ".props")
+                        os.makedirs(os.path.join(write_dir, pname), exist_ok=True)
+                        with open(os.path.join(write_dir, rel), "wb") as fh:
+                            fh.write(enc)
+                        row["streams_written"] += 1
+                        if class_edits:
+                            edited_written.add((pname.lower(), cls.lower()))
+                            if enc != shipped:
+                                row["edited"] = 1
+                        manifest.append([pname, cls, got["start"], len(enc), len(shipped), rel,
+                                         hashlib.sha256(enc).hexdigest()])
+
+            # A class's default subobjects: each `Begin Object ... Name=..` block is the property stream of one
+            # export whose Outer is this class. They compile with their own class's declarations and their own
+            # export for a delegate's object reference, while an object reference resolves duplicates against the
+            # container class (their siblings' Outer).
+            for sname, sublines in subs:
+                cands = [x for x in pkg.exports if pkg.name(x["name"]) == sname
+                         and x.get("outer") == exp["index"] + 1]
+                if len(cands) != 1:
+                    row["sub_missing"] += 1
+                    reasons["sub-export-%d" % len(cands)] += 1
+                    continue
+                se = cands[0]
+                skind = pkg.class_name_of(se)
+                sdata = pkg.data[se["offset"]:se["offset"] + se["size"]]
+                sgot, swhy = de.block_for_export(pkg, se, skind, supers, declared_all)
+                if sgot is None:
+                    if sdata == b"\x00":
+                        sstart, block = 0, b"\x00"
+                    else:
+                        row["sub_missing"] += 1
+                        reasons["sub-block:" + str(swhy)] += 1
+                        continue
+                else:
+                    _sp, sstart, _sclean = sgot
+                    _pp, send, sret = ps.read_block(sdata[sstart:], pkg, False)
+                    if sret != "None" or send <= 0:
+                        row["sub_missing"] += 1
+                        reasons["sub-block:" + str(sret)] += 1
+                        continue
+                    block = sdata[sstart:sstart + send]
+                row["subobjects"] += 1
+                these = [e for e in sub_edits if (e.get("subobject") or "").lower() == sname.lower()]
+                sview = View(pkg)
+                sview.outer = se["index"] + 1
+                sview.ref_outer = exp["index"] + 1
+                try:
+                    for e in these:
+                        sublines = apply_edit(sublines, e)
+                    senc, _snotes = compile_text(ctx, sview, sublines, meta_for(meta, supers, skind, flags),
+                                                 subject=skind, container_index=exp["index"] + 1)
+                except Refused as exc:
+                    row["sub_refused"] += 1
+                    reasons["sub-text:" + exc.reason] += 1
+                    residue.append((pname, cls + "." + sname, "refused " + exc.reason))
+                    continue
+                except (ValueError, struct.error, IndexError, KeyError) as exc:
+                    row["sub_refused"] += 1
+                    reasons["sub-text:%s" % type(exc).__name__] += 1
+                    residue.append((pname, cls + "." + sname, "refused " + type(exc).__name__))
+                    continue
+                row["sub_bytes_written"] += len(senc)
+                if senc == block:
+                    row["sub_exact"] += 1
+                else:
+                    row["sub_differ"] += 1
+                    reasons["sub-text-differ"] += 1
+                    residue.append((pname, cls + "." + sname, "differs"))
+                if write_dir and ((not edit_pkgs and senc == block) or these):
+                    rel = os.path.join(pname, cls + "." + sname + ".props")
+                    os.makedirs(os.path.join(write_dir, pname), exist_ok=True)
+                    with open(os.path.join(write_dir, rel), "wb") as fh:
+                        fh.write(senc)
+                    row["sub_streams"] += 1
+                    if these:
+                        sub_written.add((pname.lower(), cls.lower(), sname.lower()))
+                        if senc != block:
+                            row["sub_edited"] = 1
+                    manifest_subs.append([pname, cls, sname, sstart, len(senc), len(block), rel,
+                                          hashlib.sha256(senc).hexdigest()])
+        if row["blocks"] or row["subobjects"]:
             rows.append(row)
             for k, v in row.items():
                 if k != "package":
@@ -1007,6 +1156,10 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
             w = csv.writer(fh, lineterminator="\n")
             w.writerow(["package", "class", "start", "length", "shipped_length", "stream", "sha256"])
             w.writerows(manifest)
+        with open(os.path.join(write_dir, "subobjects.csv"), "w", newline="") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerow(["package", "class", "subobject", "start", "length", "shipped_length", "stream", "sha256"])
+            w.writerows(manifest_subs)
     if outdir:
         os.makedirs(outdir, exist_ok=True)
         path = os.path.join(outdir, "defaults_write.csv")
@@ -1025,8 +1178,11 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
             print("text: %d exact, %d differ, %d refused; %d scalar blocks, %d struct, %d array"
                   % (tot["text_exact"], tot["text_differ"], tot["text_refused"], tot["scalar_blocks"],
                      tot["struct_blocks"], tot["array_blocks"]))
+            print("subobjects: %d exact, %d differ, %d refused, %d missing"
+                  % (tot["sub_exact"], tot["sub_differ"], tot["sub_refused"], tot["sub_missing"]))
         if write_dir:
-            print("wrote %d stream(s) to %s" % (tot["streams_written"], write_dir))
+            print("wrote %d class stream(s) and %d subobject stream(s) to %s"
+                  % (tot["streams_written"], tot["sub_streams"], write_dir))
         if reasons:
             print("refusals and differences: %s" % dict(reasons.most_common(14)))
             for where, cls, why in residue[:20]:
@@ -1037,14 +1193,22 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
         # class and the build would hand back the shipped bytes with the edit silently dropped. Name each one.
         edit_problems = []
         for (pk, ck), elist in edit_for.items():
-            if (pk, ck) not in edited_written:
-                why = next((w for p, c, w in residue if p.lower() == pk and c.lower() == ck),
-                           "no block located" if tree is not None else "no --tree given")
-                edit_problems.append("%s.%s.%s: no stream written (%s)"
-                                     % (pk, ck, elist[0]["property"], why))
+            for e in elist:
+                sub = (e.get("subobject") or "").lower()
+                if sub:
+                    if (pk, ck, sub) not in sub_written:
+                        why = next((w for p, c, w in residue
+                                    if p.lower() == pk and c.lower() == ck + "." + sub),
+                                   "no block located" if tree is not None else "no --tree given")
+                        edit_problems.append("%s.%s.%s.%s: no stream written (%s)"
+                                             % (pk, ck, e["subobject"], e["property"], why))
+                elif (pk, ck) not in edited_written:
+                    why = next((w for p, c, w in residue if p.lower() == pk and c.lower() == ck),
+                               "no block located" if tree is not None else "no --tree given")
+                    edit_problems.append("%s.%s.%s: no stream written (%s)"
+                                         % (pk, ck, e["property"], why))
         tot["edit_problems"] = edit_problems
     return rows, tot, reasons
-
 
 def edit_index(edits):
     """`(packages, {(package, class): [edit, ...]})` -- the filter a `--edit` run works under.
@@ -1114,7 +1278,7 @@ def check(_args=None):
     class Fake:
         names = [(n,) for n in ["None", "Health", "bHidden", "DrawScale", "Foo", "Bar", "Damage",
                                 "Body", "Mesh", "Light", "Sound", "Core", "Min", "Max", "Range",
-                                "Weight", "Tint"]]
+                                "Weight", "Tint", "Remote", "Local", "VoiceDesc", "Tone"]]
         data = b""
 
         def __init__(self):
@@ -1203,16 +1367,57 @@ def check(_args=None):
             problems.append("apply_edit refusal %r" % exc.reason)
     pkgs, by_class = edit_index([{"package": "IpDrv", "class": "A", "property": "P", "value": "1"},
                                  {"package": "IpDrv", "class": "A", "property": "Q", "value": "2"},
-                                 {"package": "StargateMenus", "class": "B", "property": "R", "value": "3"}])
+                                 {"package": "StargateMenus", "class": "B", "property": "R", "value": "3"},
+                                 {"package": "StargateMenus", "class": "B", "subobject": "Panel",
+                                  "property": "S", "value": "4"}])
     if (pkgs != {"ipdrv", "stargatemenus"} or sorted(by_class) != [("ipdrv", "a"), ("stargatemenus", "b")]
-            or [e["property"] for e in by_class[("ipdrv", "a")]] != ["P", "Q"]):
+            or [e["property"] for e in by_class[("ipdrv", "a")]] != ["P", "Q"]
+            or [e.get("subobject") for e in by_class[("stargatemenus", "b")]] != [None, "Panel"]):
         problems.append("edit_index filter %r %r" % (sorted(pkgs), sorted(by_class)))
+    top, subs = text_blocks("defaultproperties\n{\n A=1\n Begin Object Class=X Name=Panel\n B=2\n"
+                            " End Object\n C=3\n}\n")
+    if top != ["A=1", "C=3"] or subs != [("Panel", ["B=2"])]:
+        problems.append("text_blocks %r %r" % (top, subs))
+    if declared_id({"enums": {"EMsgTone": ["Low", "Mid"]}, "enums_ci": {"emsgtone": ["Low", "Mid"]}},
+                   "actor.emsgtone") != (1, "actor.emsgtone"):
+        problems.append("dotted enum member type")
+    ctx_d = dict(ctx, declares=lambda subject, fn: fn != "Remote")
+    view.outer = 3
+    enc, _n = compile_text(ctx_d, view, ["Mesh=Remote"], lambda n: ("UDelegateProperty", "delegate<OnClick>"),
+                           subject="GUIButton", container_index=9)
+    if enc != encode_tag(8, 7, write_index(9) + write_index(17), 2) + write_index(0):
+        problems.append("delegate container owner %r" % enc)
+    enc, _n = compile_text(ctx_d, view, ["Mesh=Local"], lambda n: ("UDelegateProperty", "delegate<OnClick>"),
+                           subject="GUIButton", container_index=9)
+    if enc != encode_tag(8, 7, write_index(3) + write_index(18), 2) + write_index(0):
+        problems.append("delegate subject owner %r" % enc)
+
+    class DupPkg:
+        names = [(n,) for n in ["None", "Panel"]]
+
+        def __init__(self):
+            self.imports = []
+            self.exports = [{"index": 0, "name": 1, "outer": 3}, {"index": 1, "name": 1, "outer": 9}]
+
+        def name(self, i):
+            return self.names[i][0]
+
+        def class_name_of(self, e):
+            return "GUIButton"
+
+    dv = View(DupPkg())
+    dv.outer = 3
+    dv.ref_outer = 9
+    hit, _note = dv.ref("GUIButton", "", "Panel")
+    if hit != 2:
+        problems.append("ref_outer disambiguation %r" % hit)
     for p in problems:
         print("FAIL uscript-defaults: %s" % p)
     if not problems:
         print("uscript-defaults --check: codecs, a three-tag block, an enum byte, an array, an indexed scalar, "
               "an object reference, an object-reference array, a tagged struct, a line rewrite and its "
-              "class filter, and three refusals")
+              "class filter, subobject block parsing, a dotted enum member type, a container-bound delegate, "
+              "ref_outer duplicate resolution, and three refusals")
     return 1 if problems else 0
 
 
@@ -1229,17 +1434,22 @@ def render_doc(csv_path):
         for k, v in r.items():
             if k != "package":
                 total[k] += int(v)
+    sub_total = total["sub_exact"] + total["sub_differ"] + total["sub_refused"] + total["sub_missing"]
     lines = [DOC_BEGIN, "",
-             "**%d of %d located blocks re-encode from their own parse; %d of %d compile from the rendered text, "
-             "byte for byte.**" % (total["identity_exact"], total["blocks"], total["text_exact"],
-                                   total["blocks"]), "",
+             "**%d of %d located class blocks re-encode from their own parse; %d of %d compile from the rendered "
+             "text, byte for byte; and %d of %d default subobject blocks compile from the same tree, byte for "
+             "byte.**" % (total["identity_exact"], total["blocks"], total["text_exact"],
+                            total["blocks"], total["sub_exact"], sub_total), "",
              "| | blocks |", "|---|---:|",
-             "| located blocks | %d |" % total["blocks"],
+             "| located class blocks | %d |" % total["blocks"],
              "| identity: re-encoded from the parse | **%d exact** |" % total["identity_exact"],
-             "| text: compiled from the tree | **%d exact**, %d differ, %d refused |"
+             "| class text: compiled from the tree | **%d exact**, %d differ, %d refused |"
              % (total["text_exact"], total["text_differ"], total["text_refused"]),
-             "| blocks carrying a struct | %d |" % total["struct_blocks"],
-             "| blocks carrying an array | %d |" % total["array_blocks"], "", DOC_END]
+             "| class blocks carrying a struct | %d |" % total["struct_blocks"],
+             "| class blocks carrying an array | %d |" % total["array_blocks"],
+             "| default subobject blocks | **%d exact** of %d (%d differ, %d refused, %d missing) |"
+             % (total["sub_exact"], sub_total, total["sub_differ"], total["sub_refused"], total["sub_missing"]),
+             "", DOC_END]
     return "\n".join(lines)
 
 
@@ -1275,7 +1485,8 @@ def main():
     ap.add_argument("--tree", help="the source tree stage 3/4 writes (<TREE>/<Package>/<Class>.uc)")
     ap.add_argument("--write-dir", help="write a stream per compiled class here, plus manifest.csv")
     ap.add_argument("--edit", action="append",
-                    help="Package.Class.Property=Value: rewrite one line before compiling (repeatable)")
+                    help="Package.Class[.Subobject].Property=Value: rewrite one line before compiling "
+                         "(repeatable)")
     ap.add_argument("--edits-file", metavar="PATH",
                     help="a file of Package.Class.Property=Value lines (one edit each, `#` comments)")
     ap.add_argument("-o", "--out", help="directory for defaults_write.csv")
@@ -1311,9 +1522,14 @@ def main():
             specs += [ln.strip() for ln in fh if ln.strip() and not ln.lstrip().startswith("#")]
     edits = []
     for spec in specs:
+        m4 = re.match(r"^(\w+)\.(\w+)\.(\w+)\.(\w+)=(.*)$", spec, re.S)
+        if m4:
+            edits.append({"package": m4.group(1), "class": m4.group(2), "subobject": m4.group(3),
+                          "property": m4.group(4), "value": m4.group(5)})
+            continue
         m = re.match(r"^(\w+)\.(\w+)\.(\w+)=(.*)$", spec, re.S)
         if not m:
-            ap.error("--edit wants Package.Class.Property=Value")
+            ap.error("--edit wants Package.Class[.Subobject].Property=Value")
         edits.append({"package": m.group(1), "class": m.group(2), "property": m.group(3),
                       "value": m.group(4)})
     _rows, tot, _reasons = sweep(args.system, tree=args.tree, write_dir=args.write_dir, edits=edits,

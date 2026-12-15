@@ -157,9 +157,10 @@ Where it still fails:
 | others (9 packages) | 254 | 123 | 718 | 716 | 99.7% | 139 |
 | **total** | **2,319** | **1,664** | **15,521** | **15,518** | **99.98%** | **1,313** |
 
-That table is the state of this measurement; the current artifacts read **15,521 of 15,521** properties (100.00%)
-and **15,813 of 15,821** subobject properties over 1,318 references, because the own-first tie-break in the closing
-section recovers three residue values and one inline object.
+That table is the state of this measurement; the current artifacts read **15,838 of 15,838** properties (100.00%)
+and **17,269 of 17,269** subobject properties over 1,697 references — the 180 whole-payload one-tag blocks and
+eight nested `RangeVector` arrays now rendered as well (`docs/COMPILE.md`, U57) — because the own-first tie-break
+in the closing section recovers three residue values and one inline object.
 
 `blocks` is the fully-declared count, because only those render. The renderer settles **1,898** blocks in all:
 the 1,664 above plus **234** whose parse does not account for itself, whose **491** properties are withheld;
@@ -339,9 +340,9 @@ outer is the class being described** — a subobject the compiler expects to be 
     End Object
     Emitters(0)=SpriteEmitter'SpriteEmitter0'
 
-The emitter renders those blocks recursively, using the same locator on the subobject's own export: **1,313
-subobjects carrying 15,798 properties, of which 15,790 render**, so a class's defaults are 15,518 + 15,790 =
-**31,308 rendered properties** in total. Subobjects gained the most from the array fix (15,010 → 15,802, before the
+The emitter renders those blocks recursively, using the same locator on the subobject's own export: **1,697
+subobjects carrying 17,269 properties, all 17,269 rendered** (after the one-tag, nested-struct and index fixes in
+`docs/COMPILE.md`), so a class's defaults are 15,838 + 17,269 = **33,107 rendered properties** in total. Subobjects gained the most from the array fix (15,010 → 15,802, before the
 type check withheld a few blocks): a particle system's own defaults are full of struct arrays. Without the declaration a reference names an object the compiler has never
 seen; that is why they are part of this pass and not a cosmetic extra.
 

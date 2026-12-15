@@ -1839,7 +1839,11 @@ def tree_texts(text_dir, pname):
 
 
 def defaults_streams(dirpath, pname):
-    """{class (lower): (start, shipped length, stream)} from the writer's own manifest, for one package."""
+    """`({class: (start, shipped_length, stream)}, {(class, subobject): (...)})` from the writer's manifest.
+
+    The class rows are `manifest.csv` (`uscript-defaults.py`); a class's default subobjects are a second table,
+    `subobjects.csv`, keyed by the container class and the subobject export's own name.
+    """
     man = os.path.join(dirpath, "manifest.csv")
     if not os.path.isfile(man):
         raise SystemExit("FAIL uscript-package: %s has no manifest.csv" % dirpath)
@@ -1850,7 +1854,17 @@ def defaults_streams(dirpath, pname):
                 continue
             with open(os.path.join(dirpath, r["stream"]), "rb") as sh:
                 out[r["class"].lower()] = (int(r["start"]), int(r["shipped_length"]), sh.read())
-    return out
+    subs = {}
+    subman = os.path.join(dirpath, "subobjects.csv")
+    if os.path.isfile(subman):
+        with open(subman, newline="") as fh:
+            for r in csv.DictReader(fh):
+                if r["package"].lower() != pname.lower():
+                    continue
+                with open(os.path.join(dirpath, r["stream"]), "rb") as sh:
+                    subs[(r["class"].lower(), r["subobject"].lower())] = (
+                        int(r["start"]), int(r["shipped_length"]), sh.read())
+    return out, subs
 
 
 class Stats(collections.Counter):
@@ -1914,7 +1928,7 @@ def shift_defaults_refs(payload, start, props, gones, meta_of, ctx, pkg=None):
 
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
                     drops=None, adds=None, flags_given=None, body_given=None, name_flags=None, at=None,
-                    repare=None, link=None, name_floor=None, relax_gone=False):
+                    repare=None, link=None, name_floor=None, relax_gone=False, sub_defaults=None):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
@@ -2752,6 +2766,64 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         blobs[e["index"]] = payload
         defaults_written[e["index"]] = (start, payload[start:start + len(stream)])
 
+    if sub_defaults:
+        by_index = {x["index"]: x for x in pkg.exports}
+
+        def container_of(exp):
+            cur, seen = exp, set()
+            while cur is not None:
+                idx = cur["index"]
+                if idx in seen:
+                    return None
+                seen.add(idx)
+                if pkg.class_name_of(cur) == "Class":
+                    return pkg.name(cur["name"])
+                outer = cur.get("outer") or 0
+                if outer <= 0:
+                    return None
+                cur = by_index.get(outer - 1)
+            return None
+
+        for e in pkg.exports:
+            kind = pkg.class_name_of(e)
+            if kind in ("Class", "Function", "State"):
+                continue
+            owner_cls = container_of(e)
+            if owner_cls is None:
+                continue
+            key = (owner_cls.lower(), pkg.name(e["name"]).lower())
+            if key not in sub_defaults:
+                continue
+            start, slen, stream = sub_defaults[key]
+            payload = blobs[e["index"]]
+            props, end, why = ps.read_block(payload[start:], pkg, False)
+            if why != "None" or end != slen:
+                problems.append("%s.%s: the manifest names a %d-byte subobject block at %d, the payload reads "
+                                "%s at %d" % (owner_cls, pkg.name(e["name"]), slen, start, why, end))
+                continue
+            payload = payload[:start] + stream + payload[start + slen:]
+            st["sub_defaults"] += 1
+            if len(stream) != slen:
+                st["sub_defaults_resized"] += 1
+            gones = st.get("gone_set") or []
+            if gones:
+                props2, _end2, why2 = ps.read_block(payload[start:], pkg, False)
+                if why2 != "None":
+                    problems.append("%s.%s: the compiled subobject stream does not parse (%s)"
+                                    % (owner_cls, pkg.name(e["name"]), why2))
+                    continue
+                ctx2 = class_defaults_ctx()
+                de2, supers2, _decl2, props_meta2, _classes2, _structs2 = ctx2
+                meta_of = de2.prop_meta_for(kind, supers2, props_meta2)
+                payload, moved, ref_problems = shift_defaults_refs(payload, start, props2, gones, meta_of, ctx2, pkg)
+                if ref_problems:
+                    problems.extend("%s.%s: %s" % (owner_cls, pkg.name(e["name"]), m) for m in ref_problems)
+                    continue
+                if moved:
+                    st["sub_defaults_renumbered_refs"] = st.get("sub_defaults_renumbered_refs", 0) + moved
+            blobs[e["index"]] = payload
+            defaults_written[e["index"]] = (start, payload[start:start + len(stream)])
+
     if at:
         try:
             relocate_records(pkg, blobs, at, st)
@@ -3236,8 +3308,8 @@ def run(args):
     for path in paths:
         pname = os.path.basename(path)
         seen_packages.add(pname[:-2].lower())
-        defaults = (defaults_streams(args.defaults_dir, os.path.basename(path)[:-2])
-                    if args.defaults_dir else None)
+        defaults, sub_defaults = (defaults_streams(args.defaults_dir, os.path.basename(path)[:-2])
+                                  if args.defaults_dir else (None, None))
         add_specs = adds.get(pname[:-2].lower()) if adds else None
         use_bodies = bodies
         compiled = {}
@@ -3251,7 +3323,8 @@ def run(args):
                 placeholder, st_ph = rebuild_package(
                     path, bodies, conflicts, shifts, args.refresh_pairs, args.text_dir, defaults,
                     drops.get(pname[:-2].lower()) if drops else None, add_specs, flags_given, PLACEHOLDER,
-                    int(args.name_flags, 0) if args.name_flags else None, at, repare, link)
+                    int(args.name_flags, 0) if args.name_flags else None, at, repare, link,
+                    sub_defaults=sub_defaults)
                 if placeholder is None:
                     row = {c: "" for c in COLUMNS}
                     row["package"] = pname
@@ -3300,7 +3373,8 @@ def run(args):
                                     defaults, drops.get(pname[:-2].lower()) if drops else None,
                                     add_specs, flags_given,
                                     bytes.fromhex(args.body.replace(" ", "")) if args.body else None,
-                                    int(args.name_flags, 0) if args.name_flags else None, at, repare, link)
+                                    int(args.name_flags, 0) if args.name_flags else None, at, repare, link,
+                                    sub_defaults=sub_defaults)
         if compiled:
             st["add_emitted"] = len(compiled)
             st["add_emitted_stubs"] = sum(1 for b in compiled.values() if b == PLACEHOLDER)
@@ -3401,13 +3475,15 @@ def run(args):
             # How the text named each position: `only`/`state`/`scripted` are the text's own separations, `hint` is
             # the shipped pair settling what the text could not, and each is a different claim about the edit.
             print("   pairs derived: %s" % ", ".join("%s %d" % (k, v) for k, v in sorted(st["pairs_rules"].items())))
-        if st.get("defaults"):
-            print("   defaults streams: %d written, %d resized" % (st.get("defaults", 0),
-                                                                  st.get("defaults_resized", 0)))
-        if st.get("defaults_renumbered_refs"):
+        if st.get("defaults") or st.get("sub_defaults"):
+            print("   defaults streams: %d class written, %d resized; %d subobject written, %d resized"
+                  % (st.get("defaults", 0), st.get("defaults_resized", 0),
+                     st.get("sub_defaults", 0), st.get("sub_defaults_resized", 0)))
+        if st.get("defaults_renumbered_refs") or st.get("sub_defaults_renumbered_refs"):
             # A compiled stream is in the shipped export numbering, so a drop above a reference moved it;
             # the count is separate from `defaults` because a stream can be written unchanged and moved.
-            print("   compiled defaults references shifted: %d" % st["defaults_renumbered_refs"])
+            print("   compiled defaults references shifted: %d class, %d subobject"
+                  % (st.get("defaults_renumbered_refs", 0), st.get("sub_defaults_renumbered_refs", 0)))
         if st.get("texts_changed"):
             print("   text payloads: %d written, %d changed, %d resized"
                   % (st.get("texts", 0), st.get("texts_changed", 0), st.get("texts_resized", 0)))
@@ -4341,6 +4417,24 @@ def check(_args):
                       % (label, got_bad))
                 return 1
         print("ok   uscript-package: a whole-payload one-tag subobject block is vouched, three impostors refused")
+
+        # `--defaults-dir` reads a class manifest and a subobject table; the subobject row is keyed by its
+        # container class and its own name so `rebuild_package` can find the export after renumbering.
+        sd_dir = os.path.join(tmp, "streams-sub")
+        os.makedirs(os.path.join(sd_dir, "Alpha"), exist_ok=True)
+        with open(os.path.join(sd_dir, "manifest.csv"), "w", newline="") as fh:
+            fh.write("package,class,start,length,shipped_length,stream,sha256\n")
+        with open(os.path.join(sd_dir, "subobjects.csv"), "w", newline="") as fh:
+            fh.write("package,class,subobject,start,length,shipped_length,stream,sha256\n")
+            fh.write("Alpha,Panel,Header,0,3,3,Alpha/Panel.Header.props,abc\n")
+        with open(os.path.join(sd_dir, "Alpha", "Panel.Header.props"), "wb") as fh:
+            fh.write(b"\x01\x02\x00")
+        d_cls, d_sub = defaults_streams(sd_dir, "Alpha")
+        if d_cls or d_sub.get(("panel", "header")) != (0, 3, b"\x01\x02\x00"):
+            print("FAIL uscript-package: defaults_streams did not read the subobject table: %r %r"
+                  % (d_cls, d_sub))
+            return 1
+        print("ok   uscript-package: defaults_streams reads the class manifest and the subobject table")
 
         # `--only` is the change loop's half of a `--dump` walk: it filters the directory to the named packages
         # (with or without `.u`, any case), refuses a name the dump does not carry rather than writing zero

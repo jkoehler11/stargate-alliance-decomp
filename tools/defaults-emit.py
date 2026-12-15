@@ -452,7 +452,7 @@ def render_tagged_struct(pkg, buf, start, end, ctx, depth=0, exact=True):
     UELib's `UDefaultProperty` falls back to this for every struct its atomic serialiser does not claim, and the
     recursion is bounded because a malformed stream can otherwise nest without end.
     """
-    if depth > 4 or end > len(buf):
+    if depth > 8 or end > len(buf):
         return None, start
     fields, off = [], start
     while off < end:
@@ -564,7 +564,11 @@ def render_value(pkg, entry, meta, buf, ctx=None, depth=0, self_index=None, cont
                     return text, sn.lower()
             # A struct whose name is atomic can still be serialised as tags: `Plane` arrives as four tagged
             # floats (29 bytes) in this build, not as 16 raw ones. Fall through rather than refuse.
-        if depth >= 3:
+        # `BeamEndPoint.offset` is a `RangeVector` of three `Range`s -- two nested tagged structs below the
+        # top-level one -- so the renderer's guard has to sit at the same depth as `render_tagged_struct`'s
+        # (`depth > 4`); at 3 those eight `BeamEndPoints` arrays came back unrendered (`// unrendered
+        # BeamEndPoints (array)`), which left the subobject text incomplete.
+        if depth >= 8:
             return None, "struct"
         start = entry.get("value_offset")
         if start is None:
@@ -711,6 +715,9 @@ def block_for_export(pkg, exp, cls, supers, declared_all, limit=None):
     cands, _data = cd.candidates(pkg, ps, exp, limit=limit, kinds=cd.kinds_for_class(cls))
     best, reason = choose_scored(cands, decl, declared_all.get(cls, set()))
     if best is None:
+        got, why = one_tag_block_for_export(pkg, exp, cls, supers, declared_all)
+        if got is not None:
+            return got, None
         return None, reason
     _score, _count, start, _names, bad = best
     data = pkg.data[exp["offset"]:exp["offset"] + exp["size"]]
@@ -721,6 +728,32 @@ def block_for_export(pkg, exp, cls, supers, declared_all, limit=None):
     if reason != "None":
         return None, "unparsed"
     return (props, start, best[0][0] == 1.0 and bad == 0), None
+
+
+def one_tag_block_for_export(pkg, exp, cls, supers, declared_all):
+    """The whole payload as one declared tag, the shape the subobject locator accepts (U55).
+
+    A default subobject of `Texture`/`SGInteraction`/`VoiceSet` often carries exactly one property and is
+    serialised as one tag from byte 0 to the payload's last byte. The two-property floor `candidates()` applies
+    withholds those 180 blocks, and the renderer then wrote an empty `Begin Object` block for them even though
+    `uscript-package.subobject_block` vouches for exactly this shape.
+    """
+    data = pkg.data[exp["offset"]:exp["offset"] + exp["size"]]
+    if not data:
+        return None, "no-block"
+    decl = class_declared(cls, supers, declared_all)
+    kinds = cd.kinds_for_class(cls)
+    try:
+        props, end, why = ps.read_block(data, pkg, True)
+    except Exception:                                   # noqa: BLE001
+        return None, "unparsed"
+    if why != "None" or end != len(data) or not props:
+        return None, why
+    if any(p["name"] not in decl for p in props):
+        return None, "undeclared"
+    if cd.contradictions(props, kinds):
+        return None, "contradicted"
+    return (props, 0, True), None
 
 
 def block_of(pkg, cls, supers, declared_all, limit=None, want_score=False, guard=True):
@@ -857,6 +890,8 @@ def render_subobject(pkg, ref, supers, declared_all, props_meta, ctx, tot, seen,
     if depth > 1:
         return None
     got, _reason = block_for_export(pkg, exp, cls, supers, declared_all)
+    if got is None:
+        got, _reason = one_tag_block_for_export(pkg, exp, cls, supers, declared_all)
     tot["inline_objects"] += 1
     lines = ["Begin Object Class=%s Name=%s" % (cls, name)]
     if got is not None:
@@ -879,7 +914,10 @@ def render_subobject(pkg, ref, supers, declared_all, props_meta, ctx, tot, seen,
                     for index, value in text:
                         lines.append("%s(%d)=%s" % (prop["name"], index, value))
                     continue
-                lines.append("%s=%s" % (prop["name"], text))
+                if prop.get("array_index"):
+                    lines.append("%s(%d)=%s" % (prop["name"], prop["array_index"], text))
+                else:
+                    lines.append("%s=%s" % (prop["name"], text))
             if queue is not None and container_index is not None and depth == 0:
                 inner = object_refs(pkg, props, buf, meta_of, ctx, container_index)
                 have = set(seen) | {(pkg.class_name_of(pkg.exports[r - 1]),

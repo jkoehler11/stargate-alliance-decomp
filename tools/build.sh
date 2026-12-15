@@ -23,11 +23,13 @@
 # its return value are records of their own, removed in the same pass and renumbered once against the removed
 # set -- indices are positions (`docs/COMPILE.md`, `make package-superdrop`, `make package-cascade`).
 #
-# `--default-edit PACKAGE/CLASS.PROPERTY=VALUE` is the third edit a compile loop makes: a `defaultproperties`
-# value. Stage 4b compiles that class's block from the merged tree with the line rewritten (`uscript-defaults.py
-# --edits-file`), writes the one stream, and stage 6 splices it into the class's payload -- the `Class` payload
-# resizes when the compiled stream changes length, the tables re-lay, and the package is an expected diff. The
-# value is the text as the block spells it, quotes included (`--default-edit PKG/CLASS.MSUPropText='"Advertise"'`).
+# `--default-edit PACKAGE/CLASS[.SUBOBJECT].PROPERTY=VALUE` is the third edit a compile loop makes: a
+# `defaultproperties` value, on the class's own block or on one of its `Begin Object` default subobjects. Stage
+# 4b compiles that block from the merged tree with the line rewritten (`uscript-defaults.py --edits-file`),
+# writes the stream, and stage 6 splices it into the `Class` payload or the subobject export's payload -- that
+# payload resizes when the compiled stream changes length, the tables re-lay, and the package is an expected
+# diff. The value is the text as the block spells it, quotes included
+# (`--default-edit PKG/CLASS.MSUPropText='"Advertise"'`, `--default-edit PKG/CLASS.cExitBN.Caption='"Return"'`).
 # An `--edit` file must not introduce a `defaultproperties` block: stage 4's merge writes the shipped block over
 # it (so the edit would be lost) and stage 6 writes the class's `ScriptText` payload from the unmerged tree (so a
 # block the class text never carried would land inside that payload); such a file is refused here by name.
@@ -61,6 +63,8 @@
 #       --add StargateMenus/SinglePlayerNewGame.DoNewThing   # a declaration added; the emitter compiles its body
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit \
 #       --default-edit IpDrv/MasterServerUplink.MSUPropText='"Advertise Server X"'   # one default edited
+#   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit \
+#       --default-edit 'StargateMenus/InGameMenu.cExitBN.Caption="Return to Main Menu X"'  # a subobject default
 #
 # Two targets (PLAN 6.4): `hybrid` is our scripts + the original assets, `full` is our scripts + re-extracted
 # assets. Both run the same compile/repack/describe stages; `hybrid` also places the shipped payloads when the
@@ -120,7 +124,7 @@ while [ "$#" -gt 0 ]; do
                     # a value with spaces or quotes crosses no shell word-splitting below.
                     printf '%s=%s\n' "$(printf '%s' "${1%%=*}" | tr '/' '.')" "${1#*=}" >> "$default_edits"
                     ;;
-                *) echo "--default-edit takes PACKAGE/CLASS.PROPERTY=VALUE"; exit 2 ;;
+                *) echo "--default-edit takes PACKAGE/CLASS[.SUBOBJECT].PROPERTY=VALUE"; exit 2 ;;
             esac
             ;;
         --body)
@@ -308,7 +312,7 @@ if [ -d "$system" ]; then
         # `$target`, so only a block the edit *introduces* is refused.
         if awk '/^[ \t]*defaultproperties[ \t]*$/ { h = 1; next } h { if ($0 ~ /^[ \t]*\{/) b = 1; h = 0; next } { h = 0 } END { exit b ? 0 : 1 }' "$src"; then
             if ! awk '/^[ \t]*defaultproperties[ \t]*$/ { h = 1; next } h { if ($0 ~ /^[ \t]*\{/) b = 1; h = 0; next } { h = 0 } END { exit b ? 0 : 1 }' "$target"; then
-                say "FAIL  edit: $src introduces a defaultproperties block; edit a default with --default-edit $pkg/${cls}.PROPERTY=VALUE"
+                say "FAIL  edit: $src introduces a defaultproperties block; edit a default with --default-edit $pkg/${cls}[.SUBOBJECT].PROPERTY=VALUE"
                 fail=1
                 continue
             fi
@@ -342,8 +346,9 @@ if [ -d "$system" ]; then
     cp -a "$out/text-tree" "$out/source-tree"
     stage merge-defaults python3 tools/defaults-emit.py "$system" --merge "$out/source-tree"
     # 4b: the defaults half of the compiler's job, written rather than rendered. Every class's
-    # `defaultproperties` is compiled into the binary property stream its `Class` export carries, and the streams
-    # that reproduce the shipped bytes are what stage 6 splices; the stream writer refuses a block it cannot type.
+    # `defaultproperties` is compiled into the binary property stream its `Class` export carries, and each
+    # default subobject's `Begin Object` block into that export's own stream; the streams that reproduce the
+    # shipped bytes are what stage 6 splices, and the stream writer refuses a block it cannot type.
     defaults_edit_flag=""
     [ -s "$default_edits" ] && defaults_edit_flag="--edits-file $default_edits"
     stage defaults-streams python3 tools/uscript-defaults.py "$system" --tree "$out/source-tree" \
