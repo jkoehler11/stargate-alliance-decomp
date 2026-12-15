@@ -2471,6 +2471,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         # A front's width follows the value it holds, so the body walk has to re-locate this payload before it reads
         # the size dword -- the same rule the dict's own remap path states.
         st.setdefault("fronts_touched", set()).add(link_owner["index"])
+        st["add_rows"] = st.get("add_rows", 0) + 1
         pkg.exports.append({"index": new_index, "class": func_class, "super": sup,
                             "outer": owner["index"] + 1, "name": name_index, "flags": rec_flags,
                             "size": len(payload), "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
@@ -2499,6 +2500,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             knext = kid_index[i + 1] if i + 1 < len(kid_index) else 0
             kpayload = property_payload(knext, kflags, kref, kdim, kmeta)
             kidx = kid_index[i] - 1
+            st["add_rows"] = st.get("add_rows", 0) + 1
             pkg.exports.append({"index": kidx, "class": kcls, "super": 0, "outer": new_index + 1,
                                 "name": kname_index, "flags": rec_flags, "size": len(kpayload),
                                 "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
@@ -2959,7 +2961,7 @@ def verify(path, written, shipped, text_written=None, defaults_written=None, exp
     return problems
 
 
-def verify_identity(written_path, shipped_path, gone, remaps=None):
+def verify_identity(written_path, shipped_path, gone, remaps=None, added=0):
     """The middle drop's own test: every surviving record names the same object it named before.
 
     Compares the two tables at *name* level -- each record's own name, its class, its super and its outer,
@@ -2968,6 +2970,11 @@ def verify_identity(written_path, shipped_path, gone, remaps=None):
     way this edit can be wrong while the file still reads. `remaps` is `{old export number: name-level super}` for
     the records that overrode the dropped declaration: their `super` is *expected* to name a different object, and
     the caller's own record of what it should be is what the comparison holds them to.
+
+    `added` is how many records the same run appended (`st["add_rows"]`): an `--add` writes its record and its
+    children past the table's end, so a `--drop` and an `--add` in one invocation leaves `added` rows at the tail
+    and the surviving prefix must match the shipped list minus `gone` exactly. Reading the two lengths without
+    it refused every combined run (`1808 records read back, 1806 survived the drop`, measured 2026-12-15).
     """
     def resolve(pkg, v):
         return _resolve_ref(pkg, v)
@@ -2985,13 +2992,23 @@ def verify_identity(written_path, shipped_path, gone, remaps=None):
 
     before = rows(shipped_path)
     after = rows(written_path)
+    return identity_mismatch(before, after, gone, remaps, added)
+
+
+def identity_mismatch(before, after, gone, remaps=None, added=0):
+    """`verify_identity`'s comparison over row lists already read: empty when the surviving table is exact.
+
+    Split out so `--check` can drive it with no dump: the added rows sit at the tail (`added` of them), the
+    surviving prefix is the shipped list minus `gone` at name level.
+    """
     gones = {gone} if isinstance(gone, int) else set(gone)
     expect = [(i + 1, r) for i, r in enumerate(before) if i + 1 not in gones]
     for k, (old_i, row) in enumerate(expect):
         if remaps and old_i in remaps:
             expect[k] = (old_i, (row[0], row[1], remaps[old_i], row[3]))
-    if len(expect) != len(after):
-        return ["%d records read back, %d survived the drop" % (len(after), len(expect))]
+    if len(after) != len(expect) + added:
+        return ["%d records read back, %d survived the drop%s"
+                % (len(after), len(expect), ", %d added" % added if added else "")]
     problems = []
     for i, ((old_i, want), got) in enumerate(zip(expect, after)):
         if want != got:
@@ -3410,7 +3427,8 @@ def run(args):
                           if st.get("dropped") else None,
                           expected=st.get("expected") if st.get("renumbered") else None)
         if st.get("dropped_set"):
-            problems = problems + verify_identity(target, path, st["dropped_set"], st.get("super_remaps"))
+            problems = problems + verify_identity(target, path, st["dropped_set"], st.get("super_remaps"),
+                                                 added=st.get("add_rows", 0))
             if not st.get("relax_gone"):
                 ref_problems, ref_counts = verify_ref_identity(target, path, st["dropped_set"])
                 problems = problems + ref_problems
@@ -4024,6 +4042,25 @@ def check(_args):
             print("FAIL uscript-package: %d payloads resized, two were given new lengths" % info["resized"])
             return 1
         print("ok   uscript-package: two of three payloads resized at once, every payload reads back")
+
+        # A drop and an add in one run: the added rows (a function record and its children) sit past the table's
+        # end, so the name-level identity check has to count them -- without it the read-back refused every
+        # combined run (`1808 records read back, 1806 survived the drop`, measured 2026-12-15).
+        rows0 = [("A", "Class:X", "Class:Y", "-"), ("B", "Function:X", "None", "E:A"),
+                 ("C", "Function:X", "None", "E:A")]
+        rows1 = [rows0[0], rows0[2], ("New", "Function:X", "None", "E:A"),
+                 ("NewChild", "IntProperty:X", "None", "E:New")]
+        if identity_mismatch(rows0, rows1, {2}, added=2):
+            print("FAIL uscript-package: a dropped row plus two added rows was refused: %r"
+                  % identity_mismatch(rows0, rows1, {2}, added=2))
+            return 1
+        if not identity_mismatch(rows0, rows1, {2}):
+            print("FAIL uscript-package: two extra tail rows were accepted without the added count")
+            return 1
+        if not identity_mismatch(rows0, [("WRONG",) + rows1[0][1:]] + rows1[1:], {2}, added=2):
+            print("FAIL uscript-package: a renamed surviving record was accepted")
+            return 1
+        print("ok   uscript-package: a drop plus an add reads back by its surviving prefix and the added tail")
 
         # The `ScriptText` encoder, dump-free: re-encoding a payload's own text is the payload, and a longer text
         # moves the length field and the payload by exactly that much. The length counts the trailing NUL.
