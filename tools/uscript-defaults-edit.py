@@ -9,7 +9,8 @@ This is the round trip for that case -- text edit, stream compile, splice by `to
 --defaults-dir`, then the written package read back through the package reader and the defaults locator. A fifth
 row edits a property the class declares and its block never spelled (`StargateMenus.SaveGamePanel.bIsSave`): the
 rendered block is the shipped tag stream, so the edit adds the line, at its declaration rank (the new tag is the
-block's first, +4 bytes). A sixth row edits a class whose payload carries no defaults block at all
+block's **second**, after the class's own `SavedGames` and ahead of the inherited `bTabStop`/`StyleName`, +4
+bytes; the first version appended it last). A sixth row edits a class whose payload carries no defaults block at all
 (`UWindow.UWindowList.CompareCount`): the compiled block is **appended** at the record's end and the class payload
 grows by its length. A seventh names one fixed-array element line
 (`StargateVehicles.AlkeshBomber.KParams0.KInertiaTensor(3)`), the shape `apply_edit` used to refuse

@@ -8332,3 +8332,22 @@ and a class with no block gains one.** Three shapes remained, and each has its o
 `77beb3c96fc66946`), `docs/COMPILE.md` has the section and table, and `uscript-defaults.py --check` holds the
 append, the rank insertion, the indexed rewrite and all three refusals with no dump. Nothing boots; the edited
 packages are the disc experiment's input.
+
+**Updated (2026-12-15, later): the declaration-order scan reads class-level `var` lines only, and the change
+loop's four edits compose.** The rank rule an added line is placed by had been scored 591 of 600 by a scan that
+counted three things it should not: a repeated name took its **last** rank (`name.lower() not in order` against a
+mixed-case list appended duplicates, and the rank dict kept the last index -- `Engine.Canvas`'s `Z` at 11 and
+78); the type pattern missed every template (`Class<FractalTexture>`, `array<string>`, 438 var lines); and a
+`var` inside a `struct` or function body is a field or local, not a class property (`GameInfo.uc`'s struct
+`MaxPlayers` at line 59 outranked the class's own at 158). `class_var_names` now blanks comments and string
+literals in place and takes depth-0 lines with a template-aware pattern (`VAR_DECL`), and `declaration_order`
+dedupes lowercased: of 1,986 located blocks, **1,185 scored, 1,185 ascending, 0 out of order** (296 unresolved,
+317 one-tag, 188 repeating a name) -- 591 -> 599 with the dedupe, 600 -> 1,148 scored with templates, 1,185 with
+the depth filter. `insert_by_declaration` keeps the first occurrence, `make package-defaults-edit` reproduces
+all seven rows byte-identically (the `SaveGamePanel.bIsSave` tag still second, `77beb3c96fc66946`), and
+`uscript-defaults.py --check` drives the scan and a duplicated order name with no dump. Beside it, a run naming
+`--edit`, `--drop`, `--add` and `--default-edit` at once failed stage 6 `1808 records read back, 1806 survived
+the drop`: `verify_identity` did not count the records an `--add` appends. With `added` (`st["add_rows"]`) the
+combined `tools/build.sh --target hybrid --emit` run passes every stage, manifest **17 identical + 1 expected
+edit**, `StargateMenus.u` 285,884 -> 285,137 bytes (sha `a5a514927f69363b`), a repeat build the same sha256;
+`identity_mismatch` is the synthetic check. `docs/COMPILE.md` carries both sections. Nothing boots.

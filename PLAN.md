@@ -3262,6 +3262,25 @@ report cites file-level evidence for each claim.
       the rule, the score and the superseded sha. Nothing boots: the edited packages are the disc experiment's
       input.
 
+      **The declaration-order rank rule scores 1,185 of 1,185 blocks, and the change loop's four edits compose
+      (2026-12-15):** `tools/uscript-defaults.py`'s `--order-stats` read 591 of 600 ascending; the nine were the
+      scan. `declaration_order` tested `name.lower() not in order` against a spellings list, so repeats appended
+      duplicates and the rank dict kept the last index (`Engine.Canvas`'s `Z` at 11 and 78); the type pattern
+      missed every template (`Class<FractalTexture>`, `array<string>`, 438 var lines); and a `var` inside a
+      `struct` or function body is a field/local, not a class property (`GameInfo.uc`'s struct `MaxPlayers` at
+      line 59 outranked the class's own at 158). `class_var_names` blanks comments and literals in place and
+      takes depth-0 lines with a template-aware `VAR_DECL`, deduped lowercased, and `insert_by_declaration` keeps
+      the first occurrence: **1,185 scored, 1,185 ascending, 0 out of order** of 1,986 located blocks (296
+      unresolved, 317 one-tag, 188 repeat a name) -- 591 -> 599 with the dedupe, 600 -> 1,148 with templates,
+      1,185 with the depth filter. `make package-defaults-edit` rebuilds all seven rows of
+      `inventory/package_defaults_edit.csv` byte-identically (SaveGamePanel.bIsSave still second,
+      `77beb3c96fc66946`). A `tools/build.sh --emit` run naming `--edit`, `--drop`, `--add` and `--default-edit`
+      at once had failed stage 6 `1808 records read back, 1806 survived the drop` -- `verify_identity` ignored
+      the records an `--add` appends; with `added` (`st["add_rows"]`) the run passes every stage, manifest
+      **17 identical + 1 expected edit**, `StargateMenus.u` 285,884 -> 285,137 bytes (sha `a5a514927f69363b`),
+      1809 -> 1808 exports, a repeat build the same sha256; `identity_mismatch` is the synthetic check.
+      `docs/COMPILE.md` has both sections, `docs/UNKNOWNS.md` U58 the update. Nothing boots.
+
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the

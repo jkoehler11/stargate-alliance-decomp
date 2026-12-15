@@ -84,15 +84,19 @@ edited stream shifts with a drop (`--drop StargateMenus/XBoxLiveFindGameMenu.Tim
 `TitleString` edit: 284,670 bytes, 3 compiled references shifted beside the 155 shipped ones), a default subobject's
 line is edited by naming its block (`--default-edit StargateMenus/InGameMenu.cExitBN.Caption='"Return to Main Menu X"'`:
 subobject stream 114 -> 116 bytes, file 285,884 -> 285,886, one subobject payload resized), a property the
-block does not spell at all has its line added at its declaration rank (`--default-edit
-StargateMenus/SaveGamePanel.bIsSave=True`: stream 28 -> 32 bytes, file 285,884 -> 285,888, sha `77beb3c9...`,
-**17 identical + 1 expected edit**), one fixed-array element is edited by naming its index
+block does not spell at all has its line added at its declaration rank -- the rank rule scores **1,185 of
+1,185** blocks (`docs/COMPILE.md`) -- (`--default-edit StargateMenus/SaveGamePanel.bIsSave=True`: stream 28 -> 32
+bytes, file 285,884 -> 285,888, sha `77beb3c9...`, **17 identical + 1 expected edit**), one fixed-array element is edited by naming its index
 (`--default-edit StargateVehicles/AlkeshBomber.KParams0.KInertiaTensor(3)=5.5`), a class whose payload carries no
 defaults block gains one appended at the record's end (`--default-edit UWindow/UWindowList.CompareCount=3`:
 0 -> 8 bytes, 652,275 -> 652,283), an edit that writes no stream fails the stage, and an `--edit` file carrying a
 `defaultproperties` block is refused by name -- the
 merge replaced the block (the edit lost) and stage 6 wrote it into the `ScriptText` payload (83,120 -> 83,261
-bytes before the gate; `docs/COMPILE.md`).
+bytes before the gate; `docs/COMPILE.md`). All four edits compose in one run: `--edit StargateMenus/MainMenu`,
+`--drop StargateMenus/SGPageBase.InitComponent`, `--add StargateMenus/SinglePlayerNewGame.DoAnswer` and
+`--default-edit StargateMenus/SaveGamePanel.bIsSave=True` is one `--emit` build, every stage PASS, **17 identical +
+1 expected edit** at 285,884 -> 285,137 bytes (the drop's identity check had refused the add's appended records:
+`docs/COMPILE.md`).
 
 So 6.1 is *built through repack*: the container is a non-risk (stages 1-2), the input tree carries the defaults
 bytes for **2,319 of 2,319** classes (stages 3-4; the seven the page used to leave are `no-block` — their payloads
