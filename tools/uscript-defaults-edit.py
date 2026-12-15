@@ -6,7 +6,9 @@ scored on identity. What a compile loop does is *edit* a default, and the two st
 length: a longer string grows the `Str` tag's size class, a shorter one shrinks it, and the `Class` export payload
 carrying the stream has to grow or shrink with it while every other payload in the package stays the shipped bytes.
 This is the round trip for that case -- text edit, stream compile, splice by `tools/uscript-package.py
---defaults-dir`, then the written package read back through the package reader and the defaults locator.
+--defaults-dir`, then the written package read back through the package reader and the defaults locator. A fifth
+row edits a property the class declares and its block never spelled (`StargateMenus.SaveGamePanel.bIsSave`): the
+rendered block is the shipped tag stream, so the edit adds the line and the tag lands last (+4 bytes).
 
     python3 tools/uscript-defaults-edit.py --dump SYSTEM --tree MERGED_TREE --write $WORK/defaults-edit -o inventory
     python3 tools/uscript-defaults-edit.py --check
@@ -48,6 +50,8 @@ EDITS = [
      "value": "1", "note": "same length, new value"},
     {"package": "StargateMenus", "class": "InGameMenu", "subobject": "cExitBN", "property": "Caption",
      "value": '"Return to Main Menu X"', "note": "a subobject string, +2 bytes"},
+    {"package": "StargateMenus", "class": "SaveGamePanel", "property": "bIsSave",
+     "value": "True", "note": "a property the block did not spell: the line is added, +4 bytes"},
 ]
 
 

@@ -3,3 +3,4 @@ IpDrv.u,MasterServerUplink,,MSUPropText,"""Advertise Server X""",211,213,2,83120
 IpDrv.u,MasterServerUplink,,MSUPropText,"""Advertise""",211,204,-7,83120,83113,1,1,1,1,7958505ef77aef58,a shorter string
 IpDrv.u,MasterServerUplink,,CachePlayerCount,1,211,211,0,83120,83120,1,1,1,1,9ac940606c3aea51,"same length, new value"
 StargateMenus.u,InGameMenu,cExitBN,Caption,"""Return to Main Menu X""",114,116,2,285884,285886,1,1,1,1,e759003426bb8c9f,"a subobject string, +2 bytes"
+StargateMenus.u,SaveGamePanel,,bIsSave,True,28,32,4,285884,285888,1,1,1,1,14e2ab7e84264ebc,"a property the block did not spell: the line is added, +4 bytes"

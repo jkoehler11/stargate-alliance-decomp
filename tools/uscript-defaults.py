@@ -1226,17 +1226,28 @@ def edit_index(edits):
 
 
 def apply_edit(lines, edit):
-    """Rewrite one `Name=value` line; the edit names the class, so a missing property is a refusal."""
-    out, hit = [], 0
+    """Rewrite one `Name=value` line, or append the line when the block does not spell the property at all.
+
+    A rendered block is the shipped tag stream, so a property the class inherits and never overrode has no line
+    in the text. Appending is the position a hand-added last line of `defaultproperties` has, and `compile_text`
+    writes the tags in line order, so the new tag lands last. Two refusals stay: a property the block carries
+    only as an indexed element (`Bar(1)=2.0`) is `edit-property-absent`, because the edit names no index, and a
+    name the class closure does not declare is refused by `compile_text` as `undeclared`.
+    """
+    out, hit, indexed = [], 0, False
     for line in lines:
         m = LINE.match(line)
-        if m and m.group(1).lower() == edit["property"].lower() and not m.group(2):
-            out.append("%s=%s" % (m.group(1), edit["value"]))
-            hit += 1
-            continue
+        if m and m.group(1).lower() == edit["property"].lower():
+            if not m.group(2):
+                out.append("%s=%s" % (m.group(1), edit["value"]))
+                hit += 1
+                continue
+            indexed = True
         out.append(line)
     if not hit:
-        raise Refused("edit-property-absent", edit["property"])
+        if indexed:
+            raise Refused("edit-property-absent", edit["property"])
+        out.append("%s=%s" % (edit["property"], edit["value"]))
     return out
 
 
@@ -1365,6 +1376,22 @@ def check(_args=None):
     except Refused as exc:
         if exc.reason != "edit-property-absent":
             problems.append("apply_edit refusal %r" % exc.reason)
+    # An edit naming a property the block does not spell at all appends the line last; the tag then compiles at
+    # the end of the stream, and a name the closure does not declare is still refused (`undeclared`).
+    if apply_edit(lines, {"property": "Other", "value": "5"}) != lines + ["Other=5"]:
+        problems.append("apply_edit append %r" % apply_edit(lines, {"property": "Other", "value": "5"}))
+    if apply_edit([], {"property": "Health", "value": "1"}) != ["Health=1"]:
+        problems.append("apply_edit append to an empty block")
+    enc, _n = compile_text(ctx, view, ["DrawScale=0.25", "Health=9"], kinds.get)
+    if enc != (encode_tag(3, 4, struct.pack("<f", 0.25), 4) + encode_tag(1, 2, struct.pack("<i", 9), 4)
+               + write_index(0)):
+        problems.append("appended line compiles last %r" % enc)
+    try:
+        compile_text(ctx, view, apply_edit([], {"property": "Nope", "value": "1"}), kinds.get)
+        problems.append("appended undeclared property not refused")
+    except Refused as exc:
+        if exc.reason != "undeclared":
+            problems.append("appended undeclared refusal %r" % exc.reason)
     pkgs, by_class = edit_index([{"package": "IpDrv", "class": "A", "property": "P", "value": "1"},
                                  {"package": "IpDrv", "class": "A", "property": "Q", "value": "2"},
                                  {"package": "StargateMenus", "class": "B", "property": "R", "value": "3"},

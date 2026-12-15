@@ -1528,7 +1528,7 @@ census row) and drives the walker over a synthetic block (an `Object` tag and a 
 array, and a `Name` value that must add nothing).
 
 <!-- generated:subobject-refs -->
-Of **2498** default-subobject exports across 18 packages, **1589** are placed by the scored locator, **1401** vouched for by the two-tag floor and **180** more as whole-payload one-tag blocks (`inventory/subobject_refs.csv`); **167** of those blocks hold **187** object reference(s). **148** carry an empty block (a lone terminator byte), **0** are over the 1,048,576-byte safety guard and **769** are unread.
+Of **2498** default-subobject exports across 18 packages, **1589** are placed by the scored locator, **1401** vouched for by the two-tag floor and **180** more as whole-payload one-tag blocks (`inventory/subobject_refs.csv`); **167** of those blocks hold **187** object reference(s). **148** carry an empty block (a lone terminator byte), **0** are over the 1,048,576-byte safety guard and **769** are unread — **128** of those a payload whose class closure declares properties (native data: a palette's fixed array, texture mips, a sound's stream bytes), which no tag stream starts in.
 
 | package | blocks with references | references | clean blocks |
 |---|---:|---:|---:|
@@ -1577,16 +1577,22 @@ for. None carries a block, and the census reads `large` 0.
 by kind: **368** `Const`, **222** `Enum`, **63** `Palette`, **63** `Texture`, **44** `PointerProperty`, **4**
 `VertMesh`, **2** `StaticMesh`, **2** `Sound`, **1** `Font`. Six of the nine kinds -- `Const`, `Enum`,
 `PointerProperty`, `VertMesh`, `StaticMesh`, `Font`, **641** exports -- declare **no property in their class closure
-at all**, so a tag cannot name a declared property and no block could exist there. The other 128 are asset payloads
-whose parse the locator already rejects (`Palette`'s 1,027-byte colour table, `Texture`'s bits, `Sound`'s samples):
-8 `Texture` exports admit a candidate naming declared properties, and none is `clean`. **148** more exports carry an
+at all**, so a tag cannot name a declared property and no block could exist there. The other 128 (`native` in
+`inventory/subobject_refs.csv`) are asset payloads whose parse the locator already rejects (`Palette`'s 1,027-byte
+colour table, `Texture`'s bits, `Sound`'s samples): 120 of them admit no candidate parse at any offset, and 8
+`Texture` exports admit a parse the locator refuses -- 6 carry a tag whose type contradicts its declaration
+(`MipZero`, a struct property, read as a `Class`) and 2 a tag naming a property the closure does not declare (1 of 2
+tags on `UPreview.iMapListBk` and `UWindow.MouseHand`). Walking those rejected parses would call 14 byte positions
+inside them object references, which is the parse and not the payload: none is a vouched block, so the renumber
+never reads them. **148** more exports carry an
 **empty block** -- a one-byte `\x00` terminator and nothing else, the subobject counterpart of the 246 classes whose
 payload carries no defaults buffer.
 
 **What it does not settle.** A block the locator does not place or does not vouch for (769 of 2,498 here; 641 of
-them kinds that declare no property) is counted, never rewritten: a reference inside one of those is left alone by a
-drop, and `--explain` names the kinds. And nothing here boots -- the disc that reads a package whose subobject block
-was rewritten is the runtime stream's instrument.
+them kinds that declare no property and 128 native payloads; `--explain` splits the residue by kind and prints each
+kind's candidate statistics) is counted, never rewritten: a reference inside one of those is left alone by a
+drop. And nothing here boots -- the disc that reads a package whose subobject block was rewritten is the runtime
+stream's instrument.
 
 ## The change loop compiles only the package it edited (measured 2026-12-15)
 
@@ -1670,8 +1676,9 @@ same shas twice. A refusal is not silent: an edited class that writes no stream 
 stream written`, rc 1) instead of leaving the package untouched and the build green -- measured through the
 pipeline with `--default-edit IpDrv/MasterServerUplink.NoSuchProp=1` (`FAIL defaults-streams`, `RESULT FAIL`). A
 default subobject's line is edited the same way by naming its block (`--default-edit
-PACKAGE/CLASS.SUBOBJECT.PROPERTY=VALUE`), and a misspelt property or a subobject the class text does not spell is
-refused by the same `edit-property-absent` check rather than written unchanged.
+PACKAGE/CLASS.SUBOBJECT.PROPERTY=VALUE`), and a property the block carries only as an indexed element is refused
+by the same `edit-property-absent` check rather than written unchanged; a misspelt name is refused as
+`undeclared` by the compiler (`apply_edit` appends a line the block does not spell -- next section).
 
 Combined with a declaration edit the edited stream shifts with the table:
 `--drop StargateMenus/XBoxLiveFindGameMenu.Timer --default-edit StargateMenus/XBoxLiveFindGameMenu.TitleString='"XBox Live"'`
@@ -1683,6 +1690,76 @@ verified to name the same object).
 **What it does not prove.** Nothing boots: the edited package is still the disc experiment's input. A subobject's
 own default is written too (`--default-edit PACKAGE/CLASS.SUBOBJECT.PROPERTY=VALUE`; all 1,697 blocks compile,
 above), so the refused shape here is only a misspelt property or an unknown subobject.
+
+## A default the class's block does not spell is added (measured 2026-12-15)
+
+The rendered `defaultproperties` block is the shipped tag stream, so a class that inherits a property and never
+overrode it has no line for it: `--default-edit` refused that edit `edit-property-absent`, and the change loop
+could only rewrite a value the block already carried. `tools/uscript-defaults.py`'s `apply_edit` now appends the
+line when the block does not spell the property at all -- the end of the block's line list is the position a
+hand-added last line of `defaultproperties` has, and `compile_text` writes the tags in line order, so the new
+tag lands last. The shipped blocks themselves follow the class's own declaration order: of the **465** blocks
+carrying two or more tags for properties the class itself declares, 389 resolve every tag name to a `var` line of
+the class's text and **387** of those are in that declaration order (the two that differ are
+`Engine.xWeatherEffect` and `Engine.ColorModifier`).
+
+Two refusals stay and are what keeps the gate honest: a property the block carries only as an indexed element
+(`Bar(1)=2.0`) is still `edit-property-absent`, and a name the class closure does not declare is refused by the
+compiler as `undeclared`, so a misspelt `--default-edit` still fails the stage (`FAIL defaults-streams`).
+
+| edit | block | stream | file | manifest |
+|---|---|---:|---:|---|
+| tool: `StargateMenus/SaveGamePanel.bIsSave=True` | 28 -> **32** bytes, the new `Bool` tag last | 28 -> 32 | 285,884 -> **285,888** (sha `14e2ab7e84264ebc`) | one payload differs, block reads back at the payload end |
+| pipeline: `tools/build.sh --target hybrid --emit --default-edit 'StargateMenus/SaveGamePanel.bIsSave=True'` | every stage PASS | 28 -> 32 | **285,888** (sha `14e2ab7e...`) | **17 identical + 1 expected edit** |
+
+The pipeline writes the same bytes the tool-level row records, and `inventory/package_defaults_edit.csv` now
+carries it as a fifth row beside the grow, shrink, same-length and subobject edits (`make package-defaults-edit`,
+`--check` in `make ci`). `StargateMenus/SaveGamePanel` is a class whose three-line block sets only
+`SGCentralPanel` and `cPanel`, and `bIsSave` is a `UBoolProperty` its own class declares: the edit names a
+property that exists, so the tag compiles from the closure's declaration exactly as a hand-added last line
+would. `uscript-defaults.py --check` drives the append on an empty block, the appended tag compiled last, the
+indexed refusal and the `undeclared` refusal with no dump.
+
+**What it does not prove.** Nothing boots: the edited package is the disc experiment's input. The tag is appended
+last, not placed in the class's declaration order, because the block's own text is what the compiler is handed
+and a `defaultproperties` line added by hand goes at the end (`compile_text` emits in line order).
+
+## A body that differs from the shipped bytes, predicted byte for byte (measured 2026-12-15)
+
+Every score the front end has compares a body compiled from the **shipped** text with the shipped bytes, so the
+corpus run has never carried a difference — an emitter that echoed the package's payload would pass all of them.
+`tools/uscript-boolflip.py` (`make bool-flip`, `inventory/uscript_boolflip.csv`) is a corpus run whose text
+betrays the bytes, with an answer computable in advance: a bool literal is one opcode byte (`0x27` for `true`,
+`0x28` for `false`), so flipping every `true`/`false` keyword inside every function/event body must leave each
+body the shipped length and move exactly the flipped bytes. The edit is the lexer's own tokens, restricted to
+bodies (`uscript-dis._SRC_FUNC` plus the lexer's brace tokens, a bodyless `native` skipped by its `;` and an
+inactive `#ifdef` declaration by `uscript-package.active_arms`); a `true` in a string, a comment or a
+`defaultproperties` block is not one of those tokens.
+
+| measure | count |
+|---|---:|
+| bodies the emitter walked | 11,689 |
+| **identical** — the control: no bool literal in the body | **8,065** |
+| **differ** — the edit's bodies | **3,624** |
+| refused | 0 |
+| bool literals flipped in the extracted tree | 7,887 |
+| bytes the emitter moved | 7,864 |
+| differing bodies whose every changed byte is a `0x27`/`0x28` swap at the literal the edited source spells | **3,624 of 3,624 (0 mismatch)** |
+| flipped literals that moved no byte (`unmoved`) | 23 |
+
+**All 3,624 differing bodies are pure swaps** and every one keeps its shipped length: the residue row's own
+`theirs`/`ours` byte strings are checked byte for byte — the n-th difference must be `ours` = the n-th bool
+literal of the body's (edited) source and `theirs` its opposite — with a package-level cross-check that the
+bytes moved never exceed the literals flipped. The **23** that moved nothing are literals in text the emitter did
+not compile as part of that body: a `#ifdefPC` arm sitting inside an active body is the measured case
+(`Engine.GameInfo.Login`'s two, verified in the raw text), and the artifact's `unmoved` column names the eight
+classes the rest sit in. `--check` drives the transform on synthetic text (a string, a comment, a
+`defaultproperties` value, a bodyless `native` before a `state` block and an inactive `#ifdef` duplicate are all
+left alone), the swap prediction in both directions, and the artifact's arithmetic with no dump.
+
+**What it does not prove.** Nothing boots: this is a compile-level prediction about bytes the writer never
+installed in a package. It also does not replace the 3.7 comparator for a body whose *constructs* differ — the
+edit changes literal values in shapes the corpus spells, not a statement the corpus never spells (`U52`).
 
 ## What still has to be true before 3.6 can start
 
