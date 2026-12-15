@@ -908,6 +908,7 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
     residue = []
     manifest = []
     edit_pkgs, edit_for = edit_index(edits)
+    edited_written = set()
     for fname in sorted(f for f in os.listdir(system_dir) if f.lower().endswith(".u")):
         pname = fname[:-2]
         if edit_pkgs and pname.lower() not in edit_pkgs:
@@ -990,6 +991,7 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                 with open(os.path.join(write_dir, rel), "wb") as fh:
                     fh.write(enc)
                 row["streams_written"] += 1
+                edited_written.add((pname.lower(), cls.lower()))
                 if cls_edits and enc != shipped:
                     row["edited"] = 1
                 manifest.append([pname, cls, got["start"], len(enc), len(shipped), rel,
@@ -1030,6 +1032,17 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
             for where, cls, why in residue[:20]:
                 # Named, not counted: a residue of three blocks is only useful to the next run by its class.
                 print("  %s.%s: %s" % (where, cls, why))
+    if edits:
+        # An edit that writes no stream is a refusal, not a pass: the change loop would splice nothing for that
+        # class and the build would hand back the shipped bytes with the edit silently dropped. Name each one.
+        edit_problems = []
+        for (pk, ck), elist in edit_for.items():
+            if (pk, ck) not in edited_written:
+                why = next((w for p, c, w in residue if p.lower() == pk and c.lower() == ck),
+                           "no block located" if tree is not None else "no --tree given")
+                edit_problems.append("%s.%s.%s: no stream written (%s)"
+                                     % (pk, ck, elist[0]["property"], why))
+        tot["edit_problems"] = edit_problems
     return rows, tot, reasons
 
 
@@ -1303,9 +1316,12 @@ def main():
             ap.error("--edit wants Package.Class.Property=Value")
         edits.append({"package": m.group(1), "class": m.group(2), "property": m.group(3),
                       "value": m.group(4)})
-    sweep(args.system, tree=args.tree, write_dir=args.write_dir, edits=edits, outdir=args.out,
-          show=args.show)
-    return 0
+    _rows, tot, _reasons = sweep(args.system, tree=args.tree, write_dir=args.write_dir, edits=edits,
+                                 outdir=args.out, show=args.show)
+    problems = tot.get("edit_problems") or []
+    for why in problems:
+        print("FAIL uscript-defaults: %s" % why)
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":
