@@ -7998,6 +7998,11 @@ rule's output on it is reachability, not verification. The two routes are a comp
 3.6) or a boot that exercises the path — the nested block's shape `block` is the one emitted answer a boot could
 test, in the runtime stream's instrument.
 
+**2026-12-14: a declaration with no record is a different gap, and it is closed (U54).** A declaration the corpus
+does not carry was `--add`'s own input for its body because the emitter walks a package's `Function` exports; the
+writer now gives the record a placeholder trailer first and compiles the body from the text. That is a construct
+the corpus spells with no shipped body; a construct with no *witness* is still this entry's question.
+
 ## U53. A middle removal's payload references — answered: the property tail and the defaults stream are both decoded
 
 `--drop` from the middle of an export table moves every later record, and three kinds of bytes *inside* the
@@ -8045,3 +8050,25 @@ refused rather than patched in place (the tag's own size field would need re-enc
 fields, 16 in struct-array elements). Nothing else is counted: `property payload(s) unread 0` and `defaults array
 tag(s) 0` on every StargateMenus and AmbientCreatures run, and `defaults block(s) unread` is the classes with no
 defaults stream (4 in StargateMenus, 2 in AmbientCreatures).
+
+## U54. A declaration the corpus does not carry had no body the emitter could compile — answered: the record is built first, with a placeholder
+
+**Question.** `tools/uscript-package.py --add` writes every structural field of a new declaration's record, and its
+body was an input (`--body HEX`): the emitter walks a package's `Function` exports, and a declaration the package
+does not export yet has none. Compiling the body before the record exists is not an option either: a declaration's
+parameters and locals are exports `--add` creates, and a body names them by their one-based compact indices.
+
+**Measured (2026-12-14).** `--compile-tree TREE` (default `--text-dir`) runs the two passes: the record is written
+with the bare trailer `04 0b 47`, that one package goes to a temporary `System/`, `tools/uscript-emit.py --only PKG`
+runs over it against the tree, and the row that differs from the placeholder (or the identical row when the body is
+the stub) is the body the real pass writes. Four bodies over `StargateMenus/SinglePlayerNewGame` compile and each
+round-trips add -> drop to the shipped `StargateMenus.u` byte for byte (`inventory/package_newdecl.csv`, eight rows,
+`body_from=emitted`): `DoAnswer` `return 42;` -> `042c2a040b47`; `DoSum(int Count)` (parameter read and write) ->
+`0f00531c9200531c26160400531c040b47`; `DoCheck(int Count)` with `assert(Count > 0)` -> `092b009700531c25160400531c040b47`
+(the uint16 operand **43** is the new declaration's own line in the text); `DoLocal(int Count)` with a local, a float
+literal and an `if` -> 34 bytes. `tools/build.sh --add` carries the same path from its source tree, so a declaration
+an `--edit` adds needs no `--body`.
+
+**What it does not settle.** A *construct* the corpus never spells (U52) still has no byte oracle; the bodies here
+use constructs the corpus spells. And a package with an added record has been read back, not booted — the disc is
+the runtime stream's instrument.

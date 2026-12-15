@@ -3102,6 +3102,25 @@ report cites file-level evidence for each claim.
       scripted; the census moves **756 -> 785** with **783 of 785** setting `FUNC_Native` (the 2 without it are
       the compiled operator bodies) and **0** bodied natives missing the flag once the Net trailer is read at
       `end - 6` (`inventory/function_no_script.csv`, `docs/BYTECODE.md`).
+      **A declaration the corpus does not carry has its body compiled by the emitter (2026-12-14):** the emitter
+      walks a package's `Function` exports, so a declaration `--add` creates had no body in its output and `--body`
+      was an input; a body also names its parameters and locals by the compact index of the record `--add` creates,
+      so it cannot be compiled before that record exists. `tools/uscript-package.py --compile-tree` (default
+      `--text-dir`) runs the two passes: the record with the bare trailer `04 0b 47`, that one package written to a
+      temp `System/`, `tools/uscript-emit.py --only PKG` over it against the tree, then the real pass with the bytes
+      it compiled. `make package-newdecl` now carries **eight** rows (`inventory/package_newdecl.csv`, a
+      `body_from` column reading `emitted`): the four empty-body shapes plus `DoAnswer` (`042c2a040b47`, a literal
+      return), `DoSum` (a parameter read and write), `DoCheck` (an `assert` whose uint16 operand is the new
+      declaration's own line, **43**) and `DoLocal` (a local, a float literal and an `if`), every one add -> drop
+      back to the shipped `StargateMenus.u` byte for byte. `tools/build.sh --add` passes `--compile-tree
+      "$out/text-tree"`, so a declaration an `--edit` adds needs no `--body` (`--body` stays for a script the text
+      does not spell; the `--emit` run with an `--edit` and an `--add` passes every stage, manifest **17 identical + 1
+      expected edit**, `StargateMenus.u` 285,884 -> 286,024, sha `fa72b7ebb7688c77…`, the same `sha_added` the
+      package-newdecl row records -- and a second round trip writes the same sha).
+      `tools/uscript-emit.py --only` now accepts the package name its help prints (`--only Engine` matched no
+      `Engine.u` and exited 2). What is left of 6.1 is a *construct* the corpus never spells (`docs/UNKNOWNS.md`
+      U52, no byte oracle) and the boot of a disc built from a regenerated `System/` (`docs/UNKNOWNS.md` U54
+      records the answered body question).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the

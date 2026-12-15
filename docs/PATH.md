@@ -26,7 +26,8 @@ game in xemu. The compiler is this project's own front end now (`tools/uscript-e
 **Estimate: the compiler is no longer the unknown.** The front end compiles every body the corpus walks, and a whole
 package written from its output is the shipped file (`docs/COMPILE.md`), so the remaining work on Goal A is
 mechanical and enumerated: the classes the emitter has never been asked to compile a *new* construct for, and the
-boot-and-diff loop. The seven classes whose only located defaults parse contradicted its own declaration carry no
+boot-and-diff loop. A declaration the corpus does not carry gets its body from the same front end (two passes
+through the writer, `docs/COMPILE.md`), so the record is no longer the gap. The seven classes whose only located defaults parse contradicted its own declaration carry no
 block at all (measured with a control, `inventory/defaults_no_block.csv`), so a rebuild writes nothing there. The *binary*
 serialisation of an edited `defaultproperties` block is written too — `tools/uscript-defaults.py` compiles
 **1,981 of 1,981** located blocks to the shipped stream — so what a `ucc` would still own is a *new* construct, not the defaults encoding; `docs/CLASS_DEFAULTS.md` is the alternative route.
@@ -73,7 +74,10 @@ time is not.
    counts the lexer's own tables over the 2,319-class tree and finds **18 constructs the corpus never spells**
    (`inventory/uscript_constructs.csv`); 13 of them are refused and every refusal names its spelling, the bare nested
    block emits, and two modifier keywords (`expands`, `returns`) are read as the return type. What is still missing
-   for a new construct is an oracle for its bytes, not a refusal.
+   for a new construct is an oracle for its bytes, not a refusal. A new declaration's *body* is no longer the
+   blocker: its record is built with the bare trailer, the emitter compiles that one package against the text, and
+   the bytes round-trip add -> drop (`docs/COMPILE.md`, 2026-12-14); a construct with no witness is what has no
+   oracle.
 3. **Boot a package this project wrote, at package scale** (`docs/COMPILE.md`) — the disc's `System/` regenerated,
    then one edited class swapped in. Per-body boots are all on `docs/L1_READINESS.md`; the package is the
    untested unit, and it is the runtime stream's instrument.
