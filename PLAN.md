@@ -3214,6 +3214,19 @@ report cites file-level evidence for each claim.
       (`StargateMenus/InGameMenu.cExitBN.Caption="Return to Main Menu X"`: stream 114 -> **116**, file 285,884 ->
       **285,886**, one payload differs; `inventory/package_defaults_edit.csv` row). `docs/UNKNOWNS.md` U57 records
       it; nothing boots (the edited subobject package is the runtime stream's disc input).
+      **The subobject residue splits, and a default the block does not spell is added (2026-12-15):** the
+      unread residue's 769 rows were one bucket; `inventory/subobject_refs.csv` gains a `native` column and
+      `--explain` splits them -- **641** are kinds whose class closure declares no property and **128** are
+      payloads that are not tag streams (63 `Palette` 1,027-byte colour tables, 63 `Texture` bits, 2 `Sound`
+      samples); 120 of the 128 admit no candidate parse at any offset, and the 8 `Texture` exports that admit
+      one fail the locator's own vouch (6 a tag whose type contradicts its declaration, 2 a tag naming an
+      undeclared property), so no block the renumber reads has moved. `--default-edit` can now name a property
+      the class declares and its block never spelled: `apply_edit` appends the line (the shipped blocks follow
+      the class's own declaration order, 387 of 389 resolved blocks), `--default-edit
+      StargateMenus/SaveGamePanel.bIsSave=True` is stream 28 -> 32 and file 285,884 -> **285,888** (sha
+      `14e2ab7e84264ebc`, `inventory/package_defaults_edit.csv` fifth row), the pipeline run is **17 identical
+      + 1 expected edit**, a misspelt name is refused `undeclared` and an indexed-only property
+      `edit-property-absent`. `docs/UNKNOWNS.md` U58, `docs/COMPILE.md`, `docs/REBUILD.md`; nothing boots.
 
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.

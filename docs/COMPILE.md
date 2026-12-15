@@ -1676,8 +1676,9 @@ same shas twice. A refusal is not silent: an edited class that writes no stream 
 stream written`, rc 1) instead of leaving the package untouched and the build green -- measured through the
 pipeline with `--default-edit IpDrv/MasterServerUplink.NoSuchProp=1` (`FAIL defaults-streams`, `RESULT FAIL`). A
 default subobject's line is edited the same way by naming its block (`--default-edit
-PACKAGE/CLASS.SUBOBJECT.PROPERTY=VALUE`), and a misspelt property or a subobject the class text does not spell is
-refused by the same `edit-property-absent` check rather than written unchanged.
+PACKAGE/CLASS.SUBOBJECT.PROPERTY=VALUE`), and a property the block carries only as an indexed element is refused
+by the same `edit-property-absent` check rather than written unchanged; a misspelt name is refused as
+`undeclared` by the compiler (`apply_edit` appends a line the block does not spell -- next section).
 
 Combined with a declaration edit the edited stream shifts with the table:
 `--drop StargateMenus/XBoxLiveFindGameMenu.Timer --default-edit StargateMenus/XBoxLiveFindGameMenu.TitleString='"XBox Live"'`
@@ -1689,6 +1690,39 @@ verified to name the same object).
 **What it does not prove.** Nothing boots: the edited package is still the disc experiment's input. A subobject's
 own default is written too (`--default-edit PACKAGE/CLASS.SUBOBJECT.PROPERTY=VALUE`; all 1,697 blocks compile,
 above), so the refused shape here is only a misspelt property or an unknown subobject.
+
+## A default the class's block does not spell is added (measured 2026-12-15)
+
+The rendered `defaultproperties` block is the shipped tag stream, so a class that inherits a property and never
+overrode it has no line for it: `--default-edit` refused that edit `edit-property-absent`, and the change loop
+could only rewrite a value the block already carried. `tools/uscript-defaults.py`'s `apply_edit` now appends the
+line when the block does not spell the property at all -- the end of the block's line list is the position a
+hand-added last line of `defaultproperties` has, and `compile_text` writes the tags in line order, so the new
+tag lands last. The shipped blocks themselves follow the class's own declaration order: of the **465** blocks
+carrying two or more tags for properties the class itself declares, 389 resolve every tag name to a `var` line of
+the class's text and **387** of those are in that declaration order (the two that differ are
+`Engine.xWeatherEffect` and `Engine.ColorModifier`).
+
+Two refusals stay and are what keeps the gate honest: a property the block carries only as an indexed element
+(`Bar(1)=2.0`) is still `edit-property-absent`, and a name the class closure does not declare is refused by the
+compiler as `undeclared`, so a misspelt `--default-edit` still fails the stage (`FAIL defaults-streams`).
+
+| edit | block | stream | file | manifest |
+|---|---|---:|---:|---|
+| tool: `StargateMenus/SaveGamePanel.bIsSave=True` | 28 -> **32** bytes, the new `Bool` tag last | 28 -> 32 | 285,884 -> **285,888** (sha `14e2ab7e84264ebc`) | one payload differs, block reads back at the payload end |
+| pipeline: `tools/build.sh --target hybrid --emit --default-edit 'StargateMenus/SaveGamePanel.bIsSave=True'` | every stage PASS | 28 -> 32 | **285,888** (sha `14e2ab7e...`) | **17 identical + 1 expected edit** |
+
+The pipeline writes the same bytes the tool-level row records, and `inventory/package_defaults_edit.csv` now
+carries it as a fifth row beside the grow, shrink, same-length and subobject edits (`make package-defaults-edit`,
+`--check` in `make ci`). `StargateMenus/SaveGamePanel` is a class whose three-line block sets only
+`SGCentralPanel` and `cPanel`, and `bIsSave` is a `UBoolProperty` its own class declares: the edit names a
+property that exists, so the tag compiles from the closure's declaration exactly as a hand-added last line
+would. `uscript-defaults.py --check` drives the append on an empty block, the appended tag compiled last, the
+indexed refusal and the `undeclared` refusal with no dump.
+
+**What it does not prove.** Nothing boots: the edited package is the disc experiment's input. The tag is appended
+last, not placed in the class's declaration order, because the block's own text is what the compiler is handed
+and a `defaultproperties` line added by hand goes at the end (`compile_text` emits in line order).
 
 ## What still has to be true before 3.6 can start
 

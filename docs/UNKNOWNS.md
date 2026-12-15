@@ -8273,3 +8273,33 @@ choice and the `ref_outer` duplicate.
 The 769 exports `U55` counts as unread are not `Begin Object` blocks in the tree (641 are kinds whose class closure
 declares no property) and are outside this count; 148 of the 1,697 blocks are empty (a lone `\x00` terminator),
 which compiles to that byte and is counted in the 1,697.
+
+
+## U58. A default the class's block does not spell had no line to edit — answered: the edit adds the line (measured 2026-12-15)
+
+**Question.** The rendered `defaultproperties` block is the shipped tag stream, so a class that inherits a property
+and never overrode it has no line for it: `--default-edit` refused that edit `edit-property-absent` and the change
+loop could only rewrite a value the block already carried, and a class whose block is empty could not gain one.
+
+**Measured (2026-12-15).** `tools/uscript-defaults.py`'s `apply_edit` appends `Name=value` at the end of the
+block's line list when the block does not spell the property at all; `compile_text` writes the tags in line order,
+so the new tag lands last. The shipped blocks follow the class's own declaration order: of the **465** blocks
+carrying two or more tags for properties the class itself declares, 389 resolve every tag name to a `var` line of
+the class's text and **387** are in that declaration order (`Engine.xWeatherEffect` and `Engine.ColorModifier`
+differ). Two refusals stay: a property the block carries only as an indexed element is still `edit-property-absent`
+(and `compile_text`'s synthetic case holds it), and a name the class closure does not declare is refused
+`undeclared` by the compiler, so `--default-edit IpDrv/MasterServerUplink.NoSuchProp=1` still fails
+`defaults-streams` (`refused undeclared`).
+
+`StargateMenus/SaveGamePanel.bIsSave=True` -- a declared `UBoolProperty` the class's three-line block does not
+spell (`SGCentralPanel`, `cPanel` only) -- compiles the stream 28 -> **32** bytes and moves `StargateMenus.u`
+285,884 -> **285,888** (sha `14e2ab7e84264ebc`), one payload differs, the block reads back as the compiled stream
+at the payload end (`inventory/package_defaults_edit.csv`, a fifth row; `make package-defaults-edit`). Through
+`tools/build.sh --target hybrid --emit --default-edit 'StargateMenus/SaveGamePanel.bIsSave=True'` every stage is
+PASS with **17 identical + 1 expected edit** and the same sha (`docs/COMPILE.md`); `uscript-defaults.py --check`
+drives the append on an empty block, the appended tag compiled last, the indexed refusal and the `undeclared`
+refusal with no dump.
+
+**What it does not settle.** Nothing boots: the edited package is the disc experiment's input. The tag is appended
+last, not placed in the class's declaration order, because the text the compiler is handed is the block's line
+list and a hand-added `defaultproperties` line goes at the end.
