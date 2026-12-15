@@ -1,0 +1,4 @@
+package,class,property,value,stream_shipped,stream_compiled,delta,file_shipped,file_rebuilt,payloads_differ,block_matches,block_at_end,others_identical,sha256,note
+IpDrv.u,MasterServerUplink,MSUPropText,"""Advertise Server X""",211,213,2,83120,83122,1,1,1,1,6aad968fcb7e7e0a,a longer string
+IpDrv.u,MasterServerUplink,MSUPropText,"""Advertise""",211,204,-7,83120,83113,1,1,1,1,7958505ef77aef58,a shorter string
+IpDrv.u,MasterServerUplink,CachePlayerCount,1,211,211,0,83120,83120,1,1,1,1,9ac940606c3aea51,"same length, new value"

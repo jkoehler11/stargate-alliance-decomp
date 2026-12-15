@@ -14,9 +14,9 @@ construct,kind,witness,corpus_count,sample,outcome,detail
 not,keyword,not,0,return not B;,refused,"a compound expression, which needs the statement walk (`not B`)"
 nested-block,shape,{ after ; { },0,{ Health = 1; },emits,0f016e0426040b47 (assign)
 public,modifier,public,0,function public int ModFn() { return 1; },declared,functions_of: rettype 'int'
-expands,modifier,expands,0,function expands int ModFn() { return 1; },misread,functions_of: rettype 'expands.int'
+expands,modifier,expands,0,function expands int ModFn() { return 1; },declared,functions_of: rettype 'int'
 repnotify,modifier,repnotify,0,function repnotify int ModFn() { return 1; },declared,functions_of: rettype 'int'
-returns,modifier,returns,0,function returns int ModFn() { return 1; },misread,functions_of: rettype 'returns.int'
+returns,modifier,returns,0,function returns int ModFn() { return 1; },declared,functions_of: rettype 'int'
 +=,control,+=,835,,control,
 $=,control,$=,53,,control,
 <<,control,<<,10,,control,

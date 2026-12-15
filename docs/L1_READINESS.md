@@ -1080,12 +1080,15 @@ reach the second form read as `size - 2`, so every text of 63..127 characters ha
 character and re-encoding one byte long. Fixing the reader (`tools/prop-stream.py`) and the writer together took the
 differing blocks from 13 to 2, and moved no other committed artifact.
 
-**What this changes on this page.** Nothing about a boot: no package carrying a compiled default has been played,
-and the payload-size rule measured above is untouched — an edited default still has to fit its block or the package
-refuses it. It changes what a *compile loop* can hand the runtime: an edited default in 1,953 of 1,986 blocks now
-produces the bytes the package carries, so the disc experiment below can carry one. The residue is the delegate
-default (its value is two compact indices and its text is the renderer's byte echo, not a function name), one float
-whose printed text does not round-trip, and one duplicate name index — `docs/COMPILE.md` names all three.
+**What this changes on this page.** Nothing about a boot: no package carrying a compiled default has been played.
+An edited default that compiles to a **different length** is written and read back (2026-12-14): the `Class` export
+payload is resized rather than refused, and the file moves by the stream's own delta
+(`tools/uscript-defaults-edit.py`, `make package-defaults-edit`, `inventory/package_defaults_edit.csv`: a longer
+`Str` 211 -> 213 stream bytes and 83,120 -> 83,122 file bytes, a shorter one 211 -> 204 and 83,120 -> 83,113, one
+payload differing each time, the block equal to the stream — `docs/COMPILE.md`). What a *compile loop* can hand the
+runtime is the shipped bytes on the shipped tree in 1,981 of 1,986 blocks, so the disc experiment below can carry an
+edited one. **The count the paragraph below was written at is older than the close above:** it says 1,953 with a
+residue of delegate, float and duplicate name; the writer now compiles 1,981 of 1,981 with nothing refused.
 
 ## The defaults half closes: a delegate compiles from its handler, and nothing is refused (measured 2026-11-30)
 

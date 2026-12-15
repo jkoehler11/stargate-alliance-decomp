@@ -3120,7 +3120,24 @@ report cites file-level evidence for each claim.
       `tools/uscript-emit.py --only` now accepts the package name its help prints (`--only Engine` matched no
       `Engine.u` and exited 2). What is left of 6.1 is a *construct* the corpus never spells (`docs/UNKNOWNS.md`
       U52, no byte oracle) and the boot of a disc built from a regenerated `System/` (`docs/UNKNOWNS.md` U54
-      records the answered body question).
+      records the answered body question). **The writer's last counted residues are closed and an edited default
+      at a new length round-trips (2026-12-14):** the defaults walk carries a struct tag's declared type into its
+      recursion, so the **28** array tags nested in structs that `docs/UNKNOWNS.md` U53 counted as unread are read
+      by their member's declared type (`inventory/struct_members.csv`) -- **1,986 blocks, 2,311 object references,
+      0 unread array tags** (the same instrument with the member types switched off answers 28: 12 in
+      `StargateVehicles`'s four `InterpCurve` defaults, 16 inside `Engine.TextToSpeechAlias`'s
+      `array<SpeechReplacement>` elements) and the `package-midremove` / `package-superdrop` / `package-cascade`
+      artifacts reproduce byte for byte; the two declaration modifiers the corpus never spells (`expands`,
+      `returns`, U52) were read as the return type (`expands.int`) because the emitter's `MODIFIERS` did not list
+      them, and are read as modifiers now (`inventory/uscript_constructs.csv`: all four modifier rows `declared`,
+      rettype `int`; a `--check` fixture holds the four); and an edited `defaultproperties` whose compiled stream
+      changes **length** is written, re-laid and read back rather than refused -- `tools/uscript-defaults-edit.py`
+      (`make package-defaults-edit`, `inventory/package_defaults_edit.csv`) runs three edits over
+      `IpDrv.MasterServerUplink` through `uscript-defaults.py --edit` and `uscript-package.py --defaults-dir`: a
+      longer `Str` stream 211 -> 213, file 83,120 -> 83,122; a shorter one 211 -> 204, file 83,120 -> 83,113; a
+      same-length value 211 -> 211, file unchanged -- **one payload differs** in each, the block equals the
+      stream and ends on the payload's last byte, 0 refused (`docs/COMPILE.md`; the `docs/L1_READINESS.md`
+      sentence that an edited default still has to fit its block is corrected in place).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the
