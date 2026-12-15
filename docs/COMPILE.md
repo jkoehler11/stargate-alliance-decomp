@@ -1528,7 +1528,7 @@ census row) and drives the walker over a synthetic block (an `Object` tag and a 
 array, and a `Name` value that must add nothing).
 
 <!-- generated:subobject-refs -->
-Of **2498** default-subobject exports across 18 packages, **1589** are placed by the scored locator, **1401** vouched for by the two-tag floor and **180** more as whole-payload one-tag blocks (`inventory/subobject_refs.csv`); **167** of those blocks hold **187** object reference(s). **148** carry an empty block (a lone terminator byte), **0** are over the 1,048,576-byte safety guard and **769** are unread.
+Of **2498** default-subobject exports across 18 packages, **1589** are placed by the scored locator, **1401** vouched for by the two-tag floor and **180** more as whole-payload one-tag blocks (`inventory/subobject_refs.csv`); **167** of those blocks hold **187** object reference(s). **148** carry an empty block (a lone terminator byte), **0** are over the 1,048,576-byte safety guard and **769** are unread — **128** of those a payload whose class closure declares properties (native data: a palette's fixed array, texture mips, a sound's stream bytes), which no tag stream starts in.
 
 | package | blocks with references | references | clean blocks |
 |---|---:|---:|---:|
@@ -1577,16 +1577,22 @@ for. None carries a block, and the census reads `large` 0.
 by kind: **368** `Const`, **222** `Enum`, **63** `Palette`, **63** `Texture`, **44** `PointerProperty`, **4**
 `VertMesh`, **2** `StaticMesh`, **2** `Sound`, **1** `Font`. Six of the nine kinds -- `Const`, `Enum`,
 `PointerProperty`, `VertMesh`, `StaticMesh`, `Font`, **641** exports -- declare **no property in their class closure
-at all**, so a tag cannot name a declared property and no block could exist there. The other 128 are asset payloads
-whose parse the locator already rejects (`Palette`'s 1,027-byte colour table, `Texture`'s bits, `Sound`'s samples):
-8 `Texture` exports admit a candidate naming declared properties, and none is `clean`. **148** more exports carry an
+at all**, so a tag cannot name a declared property and no block could exist there. The other 128 (`native` in
+`inventory/subobject_refs.csv`) are asset payloads whose parse the locator already rejects (`Palette`'s 1,027-byte
+colour table, `Texture`'s bits, `Sound`'s samples): 120 of them admit no candidate parse at any offset, and 8
+`Texture` exports admit a parse the locator refuses -- 6 carry a tag whose type contradicts its declaration
+(`MipZero`, a struct property, read as a `Class`) and 2 a tag naming a property the closure does not declare (1 of 2
+tags on `UPreview.iMapListBk` and `UWindow.MouseHand`). Walking those rejected parses would call 14 byte positions
+inside them object references, which is the parse and not the payload: none is a vouched block, so the renumber
+never reads them. **148** more exports carry an
 **empty block** -- a one-byte `\x00` terminator and nothing else, the subobject counterpart of the 246 classes whose
 payload carries no defaults buffer.
 
 **What it does not settle.** A block the locator does not place or does not vouch for (769 of 2,498 here; 641 of
-them kinds that declare no property) is counted, never rewritten: a reference inside one of those is left alone by a
-drop, and `--explain` names the kinds. And nothing here boots -- the disc that reads a package whose subobject block
-was rewritten is the runtime stream's instrument.
+them kinds that declare no property and 128 native payloads; `--explain` splits the residue by kind and prints each
+kind's candidate statistics) is counted, never rewritten: a reference inside one of those is left alone by a
+drop. And nothing here boots -- the disc that reads a package whose subobject block was rewritten is the runtime
+stream's instrument.
 
 ## The change loop compiles only the package it edited (measured 2026-12-15)
 

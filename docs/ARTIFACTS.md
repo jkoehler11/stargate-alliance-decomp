@@ -470,7 +470,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/struct_field_records.csv` | 27 | 9 | `make ci` |
 | `inventory/struct_members.csv` | 815 | 5 | `make struct-members` |
 | `inventory/struct_widths.csv` | 167 | 6 | `make ci` |
-| `inventory/subobject_refs.csv` | 19 | 11 | `make subobject-refs` |
+| `inventory/subobject_refs.csv` | 19 | 12 | `make subobject-refs` |
 | `inventory/super_rule.csv` | 5632 | 10 | `make class-chain` |
 | `inventory/switch_arms.csv` | 1275 | 18 | `make switch-arms` |
 | `inventory/switch_join.csv` | 200 | 9 | `make switch-join` |

@@ -14,7 +14,9 @@ This tool is the census of that population: per package, the non-standard export
 (`uscript-package.subobject_block`) places, how many it vouches for by the two-tag floor (`clean`) and how many as a
 whole-payload one-tag block (`single`), how many carry an empty block (`empty` -- a lone terminator byte), how many
 of those blocks carry object references and how many references they carry, and the residues (a parse the locator
-does not vouch for; an array tag whose element type the walk cannot read). The walk is the writer's own
+does not vouch for; an array tag whose element type the walk cannot read). The `native` column splits `unread`:
+those rows whose class closure *does* declare properties, i.e. payloads that are not tag streams at all (a
+`Palette`'s 1,027-byte colour table, a `Texture`'s bits, a `Sound`'s samples). The walk is the writer's own
 (`uscript-package._walk_defaults_refs`, against the subobject's class and `defaults-emit.prop_meta_for`), so the
 census cannot drift from the renumber it describes. `--explain` buckets the unread residue by export kind.
 
@@ -40,8 +42,8 @@ ROOT = os.environ.get("SG1_ROOT") or (os.getcwd() if os.path.exists(os.path.join
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 MARKERS = ("<!-- generated:subobject-refs -->", "<!-- /generated -->")
-COLUMNS = ["package", "subobjects", "located", "clean", "single", "empty", "with_refs", "refs", "unread", "large",
-           "array_unread"]
+COLUMNS = ["package", "subobjects", "located", "clean", "single", "empty", "with_refs", "refs", "unread", "native",
+           "large", "array_unread"]
 ARTIFACT = "subobject_refs.csv"
 STANDARD = ("Class", "Function", "TextBuffer", "State", "Struct")
 
@@ -63,7 +65,7 @@ def census_package(pkg, up, ctx, std, only_class=None):
     """One package's row: the non-standard exports, the located/vouched blocks, and the references they carry."""
     de, supers, declared, props_meta, _classes, _structs = ctx
     row = {"subobjects": 0, "located": 0, "clean": 0, "single": 0, "empty": 0, "with_refs": 0, "refs": 0,
-           "unread": 0, "large": 0, "array_unread": 0}
+           "unread": 0, "native": 0, "large": 0, "array_unread": 0}
     for e in pkg.exports:
         kind = pkg.class_name_of(e)
         if kind in std or kind in up.PROPERTY_KINDS:
@@ -82,6 +84,12 @@ def census_package(pkg, up, ctx, std, only_class=None):
                 row["empty"] += 1
             else:
                 row["unread"] += 1
+                # An unread export whose class closure *does* declare properties is not a class with nothing to
+                # read: its payload is native data (a palette's fixed array, texture mips, a sound's stream
+                # bytes), which no tag stream starts in. Counted apart so `unread` splits into "the kind has no
+                # property to name" and "the payload is not a property block" (`--explain`).
+                if de.class_declared(kind, supers, declared):
+                    row["native"] += 1
             if got is not None:
                 row["located"] += 1
             continue
@@ -171,10 +179,12 @@ def block(rows):
         "Of **%s** default-subobject exports across %s packages, **%s** are placed by the scored locator, **%s** "
         "vouched for by the two-tag floor and **%s** more as whole-payload one-tag blocks (`inventory/%s`); "
         "**%s** of those blocks hold **%s** object reference(s). **%s** carry an empty block (a lone terminator "
-        "byte), **%s** are over the %s-byte safety guard and **%s** are unread."
+        "byte), **%s** are over the %s-byte safety guard and **%s** are unread — **%s** of those a payload whose "
+        "class closure declares properties (native data: a palette's fixed array, texture mips, a sound's stream "
+        "bytes), which no tag stream starts in."
         % (tot["subobjects"], len(body), tot["located"], tot["clean"], tot["single"], ARTIFACT,
            tot["with_refs"], tot["refs"], tot["empty"], tot["large"],
-           format(_mods()[1].SUBOBJECT_BLOCK_LIMIT, ","), tot["unread"]),
+           format(_mods()[1].SUBOBJECT_BLOCK_LIMIT, ","), tot["unread"], tot["native"]),
         "",
         "| package | blocks with references | references | clean blocks |",
         "|---|---:|---:|---:|",
@@ -298,6 +308,10 @@ def check(_args):
                   % (r["package"], vals["unread"], vals["subobjects"], vals["clean"], vals["single"],
                      vals["empty"], vals["large"]))
             return 1
+        if vals["native"] > vals["unread"]:
+            print("FAIL uscript-subobj-refs: %s reads native %d over unread %d"
+                  % (r["package"], vals["native"], vals["unread"]))
+            return 1
         for c in sums:
             sums[c] += vals[c]
     for c, v in sums.items():
@@ -310,13 +324,19 @@ def check(_args):
 
 
 def explain(system_dir):
-    """The unread residue by export kind: what a drop leaves alone, and whether that kind declares anything."""
+    """The unread residue by export kind: closure declarations, and what an unvouched candidate parse holds.
+
+    A residue row whose class closure declares no property has nothing to name. One whose closure does declare
+    properties is a payload that is not a property block (a palette's fixed array, texture mips, a sound's
+    stream bytes) unless the locator placed a candidate it would not vouch for. That candidate is walked with
+    the writer's own reference walker: the count printed is what a middle removal would still have to shift if
+    the parse were a block, so a residue of 0 references is closed at the loosest reading.
+    """
     ue2pkg, up = _mods()
     ctx = up.class_defaults_ctx()
-    de = ctx[0]
-    supers, declared = ctx[1], ctx[2]
+    de, supers, declared, props_meta = ctx[0], ctx[1], ctx[2], ctx[3]
     std = set(STANDARD)
-    rows = collections.Counter()
+    per = collections.defaultdict(collections.Counter)
     for name in sorted(os.listdir(system_dir)):
         if not name.lower().endswith(".u"):
             continue
@@ -329,26 +349,51 @@ def explain(system_dir):
             if kind in std or kind in up.PROPERTY_KINDS:
                 continue
             if e["size"] > up.SUBOBJECT_BLOCK_LIMIT:
-                rows[(kind, "over-bound")] += 1
+                continue
+            pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
+            if pay in (b"", b"\x00"):
                 continue
             try:
                 got, _why = up.subobject_block(pkg, e, kind, de, supers, declared)
             except Exception:                                  # noqa: BLE001
                 got = None
-            pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
             if got is not None and got[2]:
                 continue
-            if pay in (b"", b"\x00"):
+            c = per[kind]
+            c["unread"] += 1
+            decl = de.class_declared(kind, supers, declared)
+            c["declared"] = len(decl)
+            if not decl:
+                c["nothing"] += 1
                 continue
-            rows[(kind, "unread")] += 1
-    kinds = collections.Counter()
-    for (kind, _reason), n in rows.items():
-        kinds[kind] += n
-    total = sum(rows.values())
-    print("residue: %d unread export(s) over %d kind(s)" % (total, len(kinds)))
-    for kind, n in kinds.most_common():
-        nd = len(de.class_declared(kind, supers, declared))
-        print("  %-32s %4d  class closure declares %d propert%s" % (kind, n, nd, "y" if nd == 1 else "ies"))
+            if got is None:
+                c["noblock"] += 1
+                continue
+            props, start, _clean = got
+            c["cand"] += 1
+            c["tags"] = max(c["tags"], len(props))
+            c["undeclared"] = max(c["undeclared"], sum(1 for p in props if p["name"] not in decl))
+            hits = []
+            st = {"defaults_arrays_unread": 0}
+            try:
+                up._walk_defaults_refs(pay, pkg, props, start, hits, ctx, st,
+                                       de.prop_meta_for(kind, supers, props_meta), True)
+            except Exception:                                  # noqa: BLE001 - an unwalked candidate is reported
+                c["cand_unwalked"] += 1
+                continue
+            c["cand_refs"] += len(hits)
+    total = sum(c["unread"] for c in per.values())
+    native = sum(c["unread"] - c["nothing"] for c in per.values())
+    print("residue: %d unread export(s) over %d kind(s); %d of them a class closure that declares properties"
+          % (total, len(per), native))
+    for kind, c in sorted(per.items(), key=lambda kv: (-kv[1]["unread"], kv[0])):
+        if not c["declared"]:
+            print("  %-24s %4d  class closure declares 0 properties" % (kind, c["unread"]))
+            continue
+        print("  %-24s %4d  class closure declares %d: %d no block at any offset, %d unvouched candidate(s) "
+              "(<=%d tags, <=%d undeclared, %d reference(s) inside, %d unwalked)"
+              % (kind, c["unread"], c["declared"], c["noblock"], c["cand"], c["tags"], c["undeclared"],
+                 c["cand_refs"], c["cand_unwalked"]))
     return 0
 
 
