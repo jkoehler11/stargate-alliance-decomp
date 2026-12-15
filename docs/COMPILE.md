@@ -1430,6 +1430,69 @@ dump: it reconciles every row's declared column and token against `native_operat
 to `inventory/native_opcodes.csv` (both directions), and **recomputes the whole probe half live**, so a rule change
 in the emitter fails the gate naming the cell.
 
+## A default subobject's payload is a property block too (measured 2026-12-15)
+
+`renumber_after_removal` walked three payload kinds on a middle removal -- every surviving `Function` body's
+record operands, every property record's type references, and every `Class` export's defaults stream -- and a
+`Class`'s defaults are not the only tagged property block a package carries. A class's **default subobjects** are
+exports of their own kind (`GUIButton`'s `cPanel`, `StargateContent`'s `RosterEntry`, a `VoiceSet`), their payloads
+are property blocks, and an `Object`/`Class` tag or an object-reference array element inside one is a compact
+record index like any defaults tag. The loop skipped them, so after a middle removal every such block named the
+record that used to sit at its number. Measured on `StargateMenus/XBoxLiveFindGameMenu.Timer` (export 1069, its two
+cascade records at 119 and 186 below it): the written package's six `cPanel` blocks -- **26 references**, 14 in
+`RightLockingMenuPanel.MyComponents` and 12 in `FullSlidingPanel.MyComponents` -- each named a neighbouring export
+(`OptionsEditProfile.cPanel`'s `cControls` read `GUIEditBox:TextEditBox` instead of `GUIButton:cControls`,
+`MainMenu.cPanel`'s `cContinueBN` read `Class:LoadGameMenu`, and every later element of each array shifted with
+it), while every stage the tool printed was a success and `verify_ref_identity` passed: its payload half walked
+`Class` exports only.
+
+**Now walked.** `renumber_after_removal` scores every non-standard export's payload with the subobject path
+`defaults-emit` renders from (`block_for_export`), requires the locator's own `clean` verdict (every tag a declared
+property and none contradicting its kind), walks it with `_walk_defaults_refs` against the subobject's own class
+(`prop_meta_for(kind, ...)`) and rewrites each hit with the same `shift()`. A reference that would change the
+tag's width is refused naming the block, as a defaults stream is; a block the locator does not place or does not
+vouch for is counted (`subobject_unread`), never rewritten; and an export over **8,192 bytes** is counted
+(`subobject_large`) without a search -- the locator scans every offset of a payload, so UPreview's three 87-350 KB
+`Texture` exports never finish under it (and a texture is not a property block). The same drop now reads
+`26 subobject ref(s) in 155 block(s)`.
+
+**And verified.** `verify_ref_identity` gains the same half: every vouchable block's targets are compared at name
+level between the two packages, keyed by `export_path` (the subobject's name under its outer chain, which a drop
+does not move), and only blocks the locator vouches for on both sides are compared. It is the check that bites: on
+the pre-fix `midremove` output it names **all six** blocks (`subobject ErrorPage.cPanel's payload references
+[['GUIButton:cAudio', 'GUILabel:cTitle']], was [['GUIButton:cOkayButton', 'GUILabel:cDesc']]`), and on the rebuilt
+one **155 blocks / 26 references** resolve to the same object beside the 333 bodies / 4,294 operands / 155 defaults
+refs that were already checked. 31 StargateMenus subobjects are `unread` (`Const`/`Enum` exports carry no block)
+and none is over the bound.
+
+**The census** (`tools/uscript-subobj-refs.py`, `make subobject-refs`, `inventory/subobject_refs.csv`, `--check`
+in `make ci`): the same walk over all 18 packages, so the population the renumber covers is a number rather than a
+claim. `--check` reads no dump: it validates the artifact's shape and arithmetic (each package row against the
+census row) and drives the walker over a synthetic block (an `Object` tag and a two-element object-reference
+array, and a `Name` value that must add nothing).
+
+<!-- generated:subobject-refs -->
+Of **2498** default-subobject exports across 18 packages, **1409** are placed by the scored locator and **1401** it vouches for; **167** of those blocks hold **187** object reference(s) (`inventory/subobject_refs.csv`). **1067** are not placed or not vouched for and **30** are over the 8192-byte bound -- counted, never rewritten.
+
+| package | blocks with references | references | clean blocks |
+|---|---:|---:|---:|
+| StargateContent.u | 134 | 134 | 490 |
+| StargateMenus.u | 6 | 26 | 155 |
+| UWindow.u | 14 | 14 | 14 |
+| UDebugMenu.u | 13 | 13 | 14 |
+
+Total references: **187** in **167** blocks; array tags the walk could not read: **0**.
+<!-- /generated -->
+
+Of the **187** references: StargateContent's **134** are `RosterEntry.PawnClass` in 134 blocks, StargateMenus's
+**26** are the two `MyComponents` array-of-widget defaults above, UWindow's **14** and UDebugMenu's **13** are
+`Texture.Palette` in blocks under the bound. Nothing else in the corpus holds one, and no array tag is unread.
+
+**What it does not settle.** A block the locator does not place or does not vouch for (1,067 of 2,498 exports
+here, most of them `Const`/`Enum`/`PointerProperty` exports that carry no property block) and the 30 exports over
+the bound are counted, not walked: a reference inside one of those is left alone by a drop. And nothing here
+boots -- the disc that reads a package whose subobject block was rewritten is the runtime stream's instrument.
+
 ## What still has to be true before 3.6 can start
 
 1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route or the
