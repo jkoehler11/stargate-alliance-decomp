@@ -796,6 +796,7 @@ Two measurements, in the order of what they prove about the encoder:
 | class blocks carrying a struct | 362 |
 | class blocks carrying an array | 377 |
 | default subobject blocks | **1697 exact** of 1697 (0 differ, 0 refused, 0 missing) |
+| class blocks added where the payload carried none | 0 |
 
 <!-- /generated -->
 
@@ -1676,9 +1677,10 @@ same shas twice. A refusal is not silent: an edited class that writes no stream 
 stream written`, rc 1) instead of leaving the package untouched and the build green -- measured through the
 pipeline with `--default-edit IpDrv/MasterServerUplink.NoSuchProp=1` (`FAIL defaults-streams`, `RESULT FAIL`). A
 default subobject's line is edited the same way by naming its block (`--default-edit
-PACKAGE/CLASS.SUBOBJECT.PROPERTY=VALUE`), and a property the block carries only as an indexed element is refused
-by the same `edit-property-absent` check rather than written unchanged; a misspelt name is refused as
-`undeclared` by the compiler (`apply_edit` appends a line the block does not spell -- next section).
+PACKAGE/CLASS.SUBOBJECT.PROPERTY=VALUE`), and one fixed-array element line is named with its index
+(`PROPERTY(3)=VALUE`); a plain `PROPERTY` edit of a block that carries only indexed elements is still refused
+`edit-property-absent`, an index the block does not carry is refused `edit-index-absent`, and a misspelt name is
+refused as `undeclared` by the compiler (`apply_edit` adds a line the block does not spell -- next section).
 
 Combined with a declaration edit the edited stream shifts with the table:
 `--drop StargateMenus/XBoxLiveFindGameMenu.Timer --default-edit StargateMenus/XBoxLiveFindGameMenu.TitleString='"XBox Live"'`
@@ -1691,38 +1693,50 @@ verified to name the same object).
 own default is written too (`--default-edit PACKAGE/CLASS.SUBOBJECT.PROPERTY=VALUE`; all 1,697 blocks compile,
 above), so the refused shape here is only a misspelt property or an unknown subobject.
 
-## A default the class's block does not spell is added (measured 2026-12-15)
+## A default is added, an indexed element is edited, and a class with no block gains one (measured 2026-12-15)
 
 The rendered `defaultproperties` block is the shipped tag stream, so a class that inherits a property and never
-overrode it has no line for it: `--default-edit` refused that edit `edit-property-absent`, and the change loop
-could only rewrite a value the block already carried. `tools/uscript-defaults.py`'s `apply_edit` now appends the
-line when the block does not spell the property at all -- the end of the block's line list is the position a
-hand-added last line of `defaultproperties` has, and `compile_text` writes the tags in line order, so the new
-tag lands last. The shipped blocks themselves follow the class's own declaration order: of the **465** blocks
-carrying two or more tags for properties the class itself declares, 389 resolve every tag name to a `var` line of
-the class's text and **387** of those are in that declaration order (the two that differ are
-`Engine.xWeatherEffect` and `Engine.ColorModifier`).
+overrode it has no line for it, and `--default-edit` used to refuse that edit `edit-property-absent`. Three shapes
+close the editor. The shipped blocks' own order is the rule: `tools/uscript-defaults.py SYSTEM --tree TREE
+--order-stats` scores a block whose every tag name resolves to a `var` line along the derived-first class chain
+against the rank of that `var` line, and of **600** such blocks (1,986 located blocks: 317 one-tag, 188 repeat a
+property name, 881 carry a tag whose name resolves to no `var` line) **591 ascend the order** and 9 do not.
 
-Two refusals stay and are what keeps the gate honest: a property the block carries only as an indexed element
-(`Bar(1)=2.0`) is still `edit-property-absent`, and a name the class closure does not declare is refused by the
-compiler as `undeclared`, so a misspelt `--default-edit` still fails the stage (`FAIL defaults-streams`).
+1. **A line the block does not spell is added at its declaration rank.** `apply_edit` inserts the line where the
+   class chain declares the property, not last: `StargateMenus/SaveGamePanel.bIsSave=True` now writes the new
+   `Bool` tag second, after the class's own `SavedGames` and ahead of the inherited `bTabStop`/`StyleName`
+   (stream 28 -> 32 bytes, file 285,884 -> 285,888, sha `77beb3c96fc66946`); it used to be appended last
+   (`docs/UNKNOWNS.md` U58).
+2. **One fixed-array element line is edited by naming its index.** `--default-edit`'s property may carry `(N)`:
+   `StargateVehicles/AlkeshBomber.KParams0.KInertiaTensor(3)=5.5` rewrites that element of the subobject's block
+   (stream 66 -> 66 bytes, file 498,874 unchanged, sha `d38a7a9ae6417d13`); an index the block does not carry is
+   refused `edit-index-absent`, and a plain `Prop` edit still refuses an indexed-only line `edit-property-absent`.
+3. **A class whose payload carries no defaults block gains one.** 333 classes meet no `block_of` block at all; the
+   `Class` payload is the record only. An edit on one compiles the block from the (usually empty) tree text and
+   the manifest names `start` at the payload's own end with `shipped_length` 0, so `uscript-package.py
+   --defaults-dir` **appends** it and resizes the class export: `UWindow/UWindowList.CompareCount=3` writes an
+   8-byte tag stream (`73 11 22 03 00 00 00 00`), file 652,275 -> 652,283 (sha `974726ea4a1a59fe`), one payload
+   differs, and the block locates again through `block_of` on the written package. `Core.Locale` names the limit:
+   its `var const localized string Months[12]` has no record the property metadata carries, so `Months(3)` still
+   refuses `undeclared`.
+
+A name the class closure does not declare is still refused by the compiler as `undeclared`, so a misspelt
+`--default-edit` still fails the stage (`FAIL defaults-streams`).
 
 | edit | block | stream | file | manifest |
 |---|---|---:|---:|---|
-| tool: `StargateMenus/SaveGamePanel.bIsSave=True` | 28 -> **32** bytes, the new `Bool` tag last | 28 -> 32 | 285,884 -> **285,888** (sha `14e2ab7e84264ebc`) | one payload differs, block reads back at the payload end |
-| pipeline: `tools/build.sh --target hybrid --emit --default-edit 'StargateMenus/SaveGamePanel.bIsSave=True'` | every stage PASS | 28 -> 32 | **285,888** (sha `14e2ab7e...`) | **17 identical + 1 expected edit** |
+| `StargateMenus/SaveGamePanel.bIsSave=True` | 28 -> **32** bytes, the new `Bool` tag second | 28 -> 32 | 285,884 -> **285,888** (sha `77beb3c96fc66946`) | one payload differs, block reads back at the payload's end |
+| `UWindow/UWindowList.CompareCount=3` | 0 -> **8** bytes, a new block appended | 0 -> 8 | 652,275 -> **652,283** (sha `974726ea4a1a59fe`) | one payload differs, block locates again at the payload's end |
+| `StargateVehicles/AlkeshBomber.KParams0.KInertiaTensor(3)=5.5` | 66 -> 66 bytes, one indexed element | 66 -> 66 | 498,874 (sha `d38a7a9ae6417d13`) | one subobject payload differs, block matches |
 
-The pipeline writes the same bytes the tool-level row records, and `inventory/package_defaults_edit.csv` now
-carries it as a fifth row beside the grow, shrink, same-length and subobject edits (`make package-defaults-edit`,
-`--check` in `make ci`). `StargateMenus/SaveGamePanel` is a class whose three-line block sets only
-`SGCentralPanel` and `cPanel`, and `bIsSave` is a `UBoolProperty` its own class declares: the edit names a
-property that exists, so the tag compiles from the closure's declaration exactly as a hand-added last line
-would. `uscript-defaults.py --check` drives the append on an empty block, the appended tag compiled last, the
-indexed refusal and the `undeclared` refusal with no dump.
+All seven rows are in `inventory/package_defaults_edit.csv` (`make package-defaults-edit`, `--check` in `make ci`)
+beside the grow, shrink, same-length and subobject edits; the generated block above reports `added_blocks` (0 on
+the shipped tree, where no class gains a block). `uscript-defaults.py --check` drives the append, the
+declaration-rank insertion, the indexed rewrite and its two refusals, and the `undeclared` refusal with no dump.
 
-**What it does not prove.** Nothing boots: the edited package is the disc experiment's input. The tag is appended
-last, not placed in the class's declaration order, because the block's own text is what the compiler is handed
-and a `defaultproperties` line added by hand goes at the end (`compile_text` emits in line order).
+**What it does not prove.** Nothing boots: the edited packages are the disc experiment's input. The appended block
+is placed at the payload's end because that is the only position after the record the payload carries, and its
+read-back is the locator, not a loader.
 
 ## A body that differs from the shipped bytes, predicted byte for byte (measured 2026-12-15)
 

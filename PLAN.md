@@ -3238,6 +3238,30 @@ report cites file-level evidence for each claim.
       -- the `docs/L1_READINESS.md` "a body that differs from the shipped bytes, in a scored corpus run: none
       exists" bullet is rewritten in place, and `docs/COMPILE.md` carries the section and table.
 
+      **A class with no defaults block gains one, an indexed element is editable, and an added line is placed at
+      its declaration rank (2026-12-15):** `tools/uscript-defaults.py`'s `apply_edit` now inserts a line the block
+      does not spell where the class chain declares the property (`declaration_order`, derived-first `var` order
+      with the emitter's own `VAR_DECL_MOD`): `--order-stats` scores it, of 1,986 located blocks 317 one-tag,
+      188 repeating a name and 881 unresolved, and of the **600** that resolve **591 ascend** and 9 do not;
+      `StargateMenus/SaveGamePanel.bIsSave=True` now writes the new `Bool` tag second, so its stream stays
+      28 -> 32 bytes and file 285,884 -> 285,888 with sha `77beb3c96fc66946` (was `14e2ab7e84264ebc` appended last
+      -- corrected here from the note above, which recorded the five-row table before this change).
+      `--default-edit`'s property may carry `(N)` to rewrite one fixed-array element line:
+      `StargateVehicles/AlkeshBomber.KParams0.KInertiaTensor(3)=5.5` compiles the subobject block 66 -> 66 bytes,
+      file 498,874 (sha `d38a7a9ae6417d13`), an index the block lacks is refused `edit-index-absent`, and a plain
+      `Prop` edit of an indexed-only line stays `edit-property-absent`. A class whose payload carries no defaults
+      block (333 meet no `block_of` block: 196 `no-declared-name`, 137 `no-block`) gains one: the manifest names
+      `start` at the payload's end with `shipped_length` 0, `uscript-package.py --defaults-dir` appends the
+      compiled block and resizes the class export -- `UWindow/UWindowList.CompareCount=3` writes 8 bytes
+      (`73 11 22 03 00 00 00 00`), file 652,275 -> 652,283 (sha `974726ea4a1a59fe`), one payload differs and
+      `block_of` locates it again on the written package; `Core.Locale` names the limit (its property has no record
+      the metadata carries, so `Months(3)` still refuses `undeclared`). `inventory/package_defaults_edit.csv` is
+      **seven** rows (`make package-defaults-edit`), `inventory/defaults_write.csv` gains `added_blocks` (0 on the
+      shipped tree) and its generated block renders it, `docs/COMPILE.md`'s section is rewritten,
+      `docs/REBUILD.md`'s change-loop paragraph names the three flags, and `docs/UNKNOWNS.md` U58's update records
+      the rule, the score and the superseded sha. Nothing boots: the edited packages are the disc experiment's
+      input.
+
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the

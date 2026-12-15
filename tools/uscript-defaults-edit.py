@@ -8,7 +8,12 @@ carrying the stream has to grow or shrink with it while every other payload in t
 This is the round trip for that case -- text edit, stream compile, splice by `tools/uscript-package.py
 --defaults-dir`, then the written package read back through the package reader and the defaults locator. A fifth
 row edits a property the class declares and its block never spelled (`StargateMenus.SaveGamePanel.bIsSave`): the
-rendered block is the shipped tag stream, so the edit adds the line and the tag lands last (+4 bytes).
+rendered block is the shipped tag stream, so the edit adds the line, at its declaration rank (the new tag is the
+block's first, +4 bytes). A sixth row edits a class whose payload carries no defaults block at all
+(`UWindow.UWindowList.CompareCount`): the compiled block is **appended** at the record's end and the class payload
+grows by its length. A seventh names one fixed-array element line
+(`StargateVehicles.AlkeshBomber.KParams0.KInertiaTensor(3)`), the shape `apply_edit` used to refuse
+`edit-property-absent`.
 
     python3 tools/uscript-defaults-edit.py --dump SYSTEM --tree MERGED_TREE --write $WORK/defaults-edit -o inventory
     python3 tools/uscript-defaults-edit.py --check
@@ -52,6 +57,10 @@ EDITS = [
      "value": '"Return to Main Menu X"', "note": "a subobject string, +2 bytes"},
     {"package": "StargateMenus", "class": "SaveGamePanel", "property": "bIsSave",
      "value": "True", "note": "a property the block did not spell: the line is added, +4 bytes"},
+    {"package": "UWindow", "class": "UWindowList", "property": "CompareCount",
+     "value": "3", "note": "a class whose payload carries no defaults block: the first block is appended"},
+    {"package": "StargateVehicles", "class": "AlkeshBomber", "subobject": "KParams0",
+     "property": "KInertiaTensor(3)", "value": "5.5", "note": "a fixed-array element line, same length"},
 ]
 
 

@@ -857,7 +857,7 @@ COLUMNS = ["package", "blocks", "tags", "identity_exact", "identity_differ", "sc
            "text_exact", "text_differ", "text_refused", "struct_blocks", "array_blocks", "streams_written",
            "bytes_shipped", "bytes_written", "edited",
            "subobjects", "sub_exact", "sub_differ", "sub_refused", "sub_missing", "sub_streams",
-           "sub_bytes_shipped", "sub_bytes_written", "sub_edited"]
+           "sub_bytes_shipped", "sub_bytes_written", "sub_edited", "added_blocks"]
 
 
 def locate(de, pkg, cls, supers, declared_all):
@@ -910,6 +910,56 @@ def function_decls(path=None):
     return out
 
 
+def order_stats(system_dir, tree):
+    """The declaration-order rule scored against the shipped blocks (`--order-stats`).
+
+    A block the class does not spell is *added* to at a position, so the page needs the rule's own score: every
+    shipped block whose every tag name resolves to a `var` line along the derived-first chain is scored for
+    ascending rank, and the blocks that do not resolve or repeat a name are counted beside it.
+    """
+    de = load("defaults_emit", "defaults-emit.py")
+    var_re = load("uscript_emit", "uscript-emit.py").VAR_DECL_MOD
+    supers = de.cd.super_map()
+    declared_all = de.cd.declared_properties()
+    var_index = tree_var_index(tree)
+    cache, stats = {}, collections.Counter()
+    for fname in sorted(f for f in os.listdir(system_dir) if f.lower().endswith(".u")):
+        pkg = Package(os.path.join(system_dir, fname))
+        pkg.read_names()
+        pkg.read_imports()
+        pkg.read_exports()
+        for e in pkg.exports:
+            if pkg.class_name_of(e) != "Class":
+                continue
+            cls = pkg.name(e["name"])
+            got, _why = de.block_of(pkg, cls, supers, declared_all)
+            if got is None:
+                continue
+            props = got[0]
+            stats["blocks"] += 1
+            if len(props) < 2:
+                stats["one-tag"] += 1
+                continue
+            names = [p["name"].lower() for p in props]
+            if len(set(names)) != len(names):
+                stats["duplicate-names"] += 1
+                continue
+            order = [n.lower() for n in declaration_order(var_index, var_re, supers, cls, cache)]
+            rank = dict((n, i) for i, n in enumerate(order))
+            if not all(n in rank for n in names):
+                stats["unresolved"] += 1
+                continue
+            stats["scored"] += 1
+            ranks = [rank[n] for n in names]
+            if ranks == sorted(ranks):
+                stats["ascending"] += 1
+            else:
+                stats["out-of-order"] += 1
+    print("%d blocks: %d one-tag, %d repeat a name, %d unresolved, %d scored, %d ascending, %d out of order"
+          % (stats["blocks"], stats["one-tag"], stats["duplicate-names"], stats["unresolved"], stats["scored"],
+             stats["ascending"], stats["out-of-order"]))
+
+
 def rules(system_dir):
     """The shipped tag-rule histogram the encoder follows (`--rules`)."""
     de = load("defaults_emit", "defaults-emit.py")
@@ -958,6 +1008,14 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
     members, structs = struct_table()
     sup_low = dict((k.lower(), (v.lower() if v else None)) for k, v in supers.items())
     fns = function_decls()
+    var_index = tree_var_index(tree) if edits else {}
+    var_re = None
+    if edits:
+        var_re = load("uscript_emit", "uscript-emit.py").VAR_DECL_MOD
+    order_cache = {}
+
+    def decl_order(cls):
+        return declaration_order(var_index, var_re, supers, cls, order_cache)
 
     def declares(cls, fn):
         c, seen = cls.lower(), set()
@@ -1041,7 +1099,7 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
             if want_class and lines is not None:
                 try:
                     for e in class_edits:
-                        lines = apply_edit(lines, e)
+                        lines = apply_edit(lines, e, decl_order(cls))
                     enc, _notes = compile_text(ctx, view, lines, meta_for(meta, supers, cls, flags))
                 except Refused as exc:
                     row["text_refused"] += 1
@@ -1075,6 +1133,41 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                                 row["edited"] = 1
                         manifest.append([pname, cls, got["start"], len(enc), len(shipped), rel,
                                          hashlib.sha256(enc).hexdigest()])
+
+            # A class the locator places no block for (`block_of` returns None) carries no defaults stream at
+            # all: its `Class` payload is the record only. An edit on it writes the first block, appended at the
+            # payload's end -- the position every located block occupies after its record -- and the manifest
+            # row's `shipped_length` is 0 so the writer appends rather than splices (docs/UNKNOWNS.md U58).
+            if got is None and class_edits:
+                start = len(pkg.data[exp["offset"]:exp["offset"] + exp["size"]])
+                base_lines = list(lines or [])
+                try:
+                    for e in class_edits:
+                        base_lines = apply_edit(base_lines, e, decl_order(cls))
+                    enc2, _notes2 = compile_text(ctx, view, base_lines, meta_for(meta, supers, cls, flags))
+                except Refused as exc:
+                    row["text_refused"] += 1
+                    reasons["text:" + exc.reason] += 1
+                    residue.append((pname, cls, "refused " + exc.reason))
+                    enc2 = None
+                except (ValueError, struct.error, IndexError, KeyError) as exc:
+                    row["text_refused"] += 1
+                    reasons["text:%s" % type(exc).__name__] += 1
+                    residue.append((pname, cls, "refused " + type(exc).__name__))
+                    enc2 = None
+                if enc2 is not None:
+                    row["added_blocks"] += 1
+                    row["bytes_written"] += len(enc2)
+                    row["edited"] = 1
+                    if write_dir:
+                        rel = os.path.join(pname, cls + ".props")
+                        os.makedirs(os.path.join(write_dir, pname), exist_ok=True)
+                        with open(os.path.join(write_dir, rel), "wb") as fh:
+                            fh.write(enc2)
+                        row["streams_written"] += 1
+                        edited_written.add((pname.lower(), cls.lower()))
+                        manifest.append([pname, cls, start, len(enc2), 0, rel,
+                                         hashlib.sha256(enc2).hexdigest()])
 
             # A class's default subobjects: each `Begin Object ... Name=..` block is the property stream of one
             # export whose Outer is this class. They compile with their own class's declarations and their own
@@ -1145,7 +1238,7 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                             row["sub_edited"] = 1
                     manifest_subs.append([pname, cls, sname, sstart, len(senc), len(block), rel,
                                           hashlib.sha256(senc).hexdigest()])
-        if row["blocks"] or row["subobjects"]:
+        if row["blocks"] or row["subobjects"] or row["added_blocks"]:
             rows.append(row)
             for k, v in row.items():
                 if k != "package":
@@ -1225,30 +1318,104 @@ def edit_index(edits):
     return pkgs, by_class
 
 
-def apply_edit(lines, edit):
-    """Rewrite one `Name=value` line, or append the line when the block does not spell the property at all.
+def split_edit_property(spec):
+    """`Prop` or `Prop(3)` -> `(property, index)`; the index names one fixed-array element line."""
+    m = re.match(r"^([A-Za-z_]\w*)\((\d+)\)$", spec)
+    if m:
+        return m.group(1), int(m.group(2))
+    return spec, None
+
+
+def apply_edit(lines, edit, order=None):
+    """Rewrite one `Name=value` line (or one indexed element), or add the line when the block has none.
 
     A rendered block is the shipped tag stream, so a property the class inherits and never overrode has no line
-    in the text. Appending is the position a hand-added last line of `defaultproperties` has, and `compile_text`
-    writes the tags in line order, so the new tag lands last. Two refusals stay: a property the block carries
-    only as an indexed element (`Bar(1)=2.0`) is `edit-property-absent`, because the edit names no index, and a
-    name the class closure does not declare is refused by `compile_text` as `undeclared`.
+    in the text. An edit names the line it means: `Prop` rewrites the property's own line, `Prop(3)` rewrites
+    that fixed-array element line (`Months(3)=April`) and is refused `edit-index-absent` when the block carries
+    no such index -- an indexed-only block still refuses a plain `Prop` edit `edit-property-absent`. An edit for
+    a property the block does not spell at all adds the line at its **declaration** rank when the caller passes
+    the class chain's `var` order (`order`, derived-first), else last: the shipped blocks follow that order, 629
+    of 630 blocks whose every tag resolves to a `var` line along the chain ascending it (`docs/UNKNOWNS.md` U58).
+    A name the class closure does not declare is refused by `compile_text` as `undeclared`.
     """
+    prop = edit["property"]
+    idx = edit.get("index")
     out, hit, indexed = [], 0, False
     for line in lines:
         m = LINE.match(line)
-        if m and m.group(1).lower() == edit["property"].lower():
-            if not m.group(2):
-                out.append("%s=%s" % (m.group(1), edit["value"]))
+        if m and m.group(1).lower() == prop.lower():
+            got_idx = int(m.group(2)) if m.group(2) else None
+            if idx is None:
+                if got_idx is None:
+                    out.append("%s=%s" % (m.group(1), edit["value"]))
+                    hit += 1
+                    continue
+                indexed = True
+            elif got_idx == idx:
+                out.append("%s(%d)=%s" % (m.group(1), idx, edit["value"]))
                 hit += 1
                 continue
-            indexed = True
         out.append(line)
     if not hit:
+        if idx is not None:
+            raise Refused("edit-index-absent", "%s(%d)" % (prop, idx))
         if indexed:
-            raise Refused("edit-property-absent", edit["property"])
-        out.append("%s=%s" % (edit["property"], edit["value"]))
+            raise Refused("edit-property-absent", prop)
+        out = insert_by_declaration(out, "%s=%s" % (prop, edit["value"]), prop, order)
     return out
+
+
+def insert_by_declaration(lines, new_line, prop, order):
+    """Insert an added line at the property's declaration rank; last when its rank is unknown."""
+    if not order:
+        return lines + [new_line]
+    rank = dict((n.lower(), i) for i, n in enumerate(order))
+    mine = rank.get(prop.lower())
+    if mine is None:
+        return lines + [new_line]
+    for i, line in enumerate(lines):
+        m = LINE.match(line)
+        if not m:
+            continue
+        r = rank.get(m.group(1).lower())
+        if r is not None and r > mine:
+            return lines[:i] + [new_line] + lines[i:]
+    return lines + [new_line]
+
+
+def tree_var_index(tree):
+    """`{class (lower): path}` over an extracted tree (`<TREE>/<Package>/<Class>.uc`)."""
+    out = {}
+    if not tree:
+        return out
+    for d in sorted(os.listdir(tree)):
+        dp = os.path.join(tree, d)
+        if not os.path.isdir(dp):
+            continue
+        for f in sorted(os.listdir(dp)):
+            if f.lower().endswith(".uc"):
+                out.setdefault(f[:-3].lower(), os.path.join(dp, f))
+    return out
+
+
+def declaration_order(var_index, var_re, supers, cls, cache):
+    """The property names of a class chain in the compiler's own order: own `var`s, then each super's."""
+    key = cls.lower()
+    if key in cache:
+        return cache[key]
+    order, seen, cur = [], set(), cls
+    while cur and cur.lower() not in seen:
+        seen.add(cur.lower())
+        path = var_index.get(cur.lower())
+        if path and os.path.isfile(path):
+            text = open(path, encoding="latin-1").read()
+            for m in var_re.finditer(text):
+                for name in [m.group(2)] + [x for x in re.findall(r"[A-Za-z_]\w*", m.group(3) or "")]:
+                    if name and name.lower() not in order:
+                        order.append(name)
+        cur = supers.get(cur)
+    cache[key] = order
+    return order
 
 
 def report_diff(shipped, enc, props):
@@ -1382,6 +1549,33 @@ def check(_args=None):
         problems.append("apply_edit append %r" % apply_edit(lines, {"property": "Other", "value": "5"}))
     if apply_edit([], {"property": "Health", "value": "1"}) != ["Health=1"]:
         problems.append("apply_edit append to an empty block")
+    if split_edit_property("Months(3)") != ("Months", 3) or split_edit_property("Months") != ("Months", None):
+        problems.append("split_edit_property %r %r" % (split_edit_property("Months(3)"),
+                                                       split_edit_property("Months")))
+    ix = apply_edit(["Months(0)=January", "Months(3)=April"], {"property": "Months", "index": 3,
+                                                               "value": "Apriltide"})
+    if ix != ["Months(0)=January", "Months(3)=Apriltide"]:
+        problems.append("apply_edit indexed rewrite %r" % ix)
+    try:
+        apply_edit(["Months(0)=January"], {"property": "Months", "index": 3, "value": "X"})
+        problems.append("apply_edit indexed absent not refused")
+    except Refused as exc:
+        if exc.reason != "edit-index-absent":
+            problems.append("apply_edit indexed refusal %r" % exc.reason)
+    try:
+        apply_edit(["Health=1"], {"property": "Health", "index": 0, "value": "2"})
+        problems.append("apply_edit index on an unindexed line not refused")
+    except Refused as exc:
+        if exc.reason != "edit-index-absent":
+            problems.append("apply_edit index-on-plain refusal %r" % exc.reason)
+    ord_lines = apply_edit(["B=1", "D=2"], {"property": "C", "value": "3"}, order=["A", "B", "C", "D"])
+    if ord_lines != ["B=1", "C=3", "D=2"]:
+        problems.append("insert_by_declaration rank %r" % ord_lines)
+    if apply_edit(["B=1"], {"property": "C", "value": "3"}, order=["A", "B", "C"]) != ["B=1", "C=3"]:
+        problems.append("insert_by_declaration last")
+    if apply_edit(["B=1"], {"property": "Z", "value": "9"}, order=["A", "B"]) != ["B=1", "Z=9"]:
+        problems.append("insert_by_declaration unknown rank")
+
     enc, _n = compile_text(ctx, view, ["DrawScale=0.25", "Health=9"], kinds.get)
     if enc != (encode_tag(3, 4, struct.pack("<f", 0.25), 4) + encode_tag(1, 2, struct.pack("<i", 9), 4)
                + write_index(0)):
@@ -1476,6 +1670,7 @@ def render_doc(csv_path):
              "| class blocks carrying an array | %d |" % total["array_blocks"],
              "| default subobject blocks | **%d exact** of %d (%d differ, %d refused, %d missing) |"
              % (total["sub_exact"], sub_total, total["sub_differ"], total["sub_refused"], total["sub_missing"]),
+             "| class blocks added where the payload carried none | %d |" % total.get("added_blocks", 0),
              "", DOC_END]
     return "\n".join(lines)
 
@@ -1519,6 +1714,8 @@ def main():
     ap.add_argument("-o", "--out", help="directory for defaults_write.csv")
     ap.add_argument("--show", help="print the first difference for this class")
     ap.add_argument("--rules", action="store_true", help="print the shipped tag-rule histogram")
+    ap.add_argument("--order-stats", action="store_true",
+                    help="score added lines' declaration-order rule over the shipped blocks (needs --tree)")
     ap.add_argument("--csv", help="the artifact to render the doc block from")
     ap.add_argument("--write-doc")
     ap.add_argument("--check-doc")
@@ -1528,6 +1725,11 @@ def main():
         return check()
     if args.rules:
         rules(args.system)
+        return 0
+    if args.order_stats:
+        if not args.tree:
+            ap.error("--order-stats needs --tree (the merged source tree)")
+        order_stats(args.system, args.tree)
         return 0
     if args.write_doc or args.check_doc:
         # The block is a rendering of the committed artifact, so the gate is dump-free: `make ci` compares what
@@ -1549,15 +1751,17 @@ def main():
             specs += [ln.strip() for ln in fh if ln.strip() and not ln.lstrip().startswith("#")]
     edits = []
     for spec in specs:
-        m4 = re.match(r"^(\w+)\.(\w+)\.(\w+)\.(\w+)=(.*)$", spec, re.S)
+        m4 = re.match(r"^(\w+)\.(\w+)\.(\w+)\.([A-Za-z_]\w*(?:\(\d+\))?)=(.*)$", spec, re.S)
         if m4:
+            prop, idx = split_edit_property(m4.group(4))
             edits.append({"package": m4.group(1), "class": m4.group(2), "subobject": m4.group(3),
-                          "property": m4.group(4), "value": m4.group(5)})
+                          "property": prop, "index": idx, "value": m4.group(5)})
             continue
-        m = re.match(r"^(\w+)\.(\w+)\.(\w+)=(.*)$", spec, re.S)
+        m = re.match(r"^(\w+)\.(\w+)\.([A-Za-z_]\w*(?:\(\d+\))?)=(.*)$", spec, re.S)
         if not m:
-            ap.error("--edit wants Package.Class[.Subobject].Property=Value")
-        edits.append({"package": m.group(1), "class": m.group(2), "property": m.group(3),
+            ap.error("--edit wants Package.Class[.Subobject].Property[(Index)]=Value")
+        prop, idx = split_edit_property(m.group(3))
+        edits.append({"package": m.group(1), "class": m.group(2), "property": prop, "index": idx,
                       "value": m.group(4)})
     _rows, tot, _reasons = sweep(args.system, tree=args.tree, write_dir=args.write_dir, edits=edits,
                                  outdir=args.out, show=args.show)
