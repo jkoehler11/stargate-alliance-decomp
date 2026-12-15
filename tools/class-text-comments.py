@@ -3,14 +3,14 @@
 
 `docs/PACKAGE_SCRIPT_TEXT.md` reads the text as "the class declaration and its functions" and counts
 declarations across the whole buffer. Measured here, that buffer is not uniformly live source: **252 of the
-2,319 classes** carry a `/* ... */` block, and in **39** of them the remainder outside every comment is the
+2,319 classes** carry a `/* ... */` block, and in **53** of them the remainder outside every comment is the
 declaration alone -- natives, vars, functions and sometimes a `defaultproperties` block sit *inside* the
-comment. The class record is the second witness: all 39 are `functions=0, properties=0` in
-`inventory/classes.csv` and **none** of the 213 classes that keep a live body is, so the comment is where
+comment. The class record is the second witness: all 53 are `functions=0, properties=0` in
+`inventory/classes.csv` and **1** of the 227 classes that keep a live body is, so the comment is where
 that body went.
 
-The 39 matter beyond the census. Both `defaultproperties` blocks the build ships as text (`Core.Locale` 50
-properties, `GUI.SGVertScrollBar` 13) are in that population, so `tools/defaults-emit.py --verify` has never
+The 53 matter beyond the census. Both `defaultproperties` blocks the build ships as text (`Core.Locale`,
+`GUI.SGVertScrollBar`) are in that population, so `tools/defaults-emit.py --verify` has never
 been reading this build's defaults: it is reading a commented-out revision of the class, which is what that
 page's "The shipped text is not an oracle for defaults" section left as three unmeasured candidates.
 

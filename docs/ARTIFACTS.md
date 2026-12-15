@@ -501,7 +501,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/ui_list_native.csv` | 69 | 9 | `make ci` |
 | `inventory/ui_list_rows.csv` | 48 | 9 | `make ci` |
 | `inventory/uixnamespace_methods.csv` | 40 | 7 | **no generator** |
-| `inventory/uscript_boolflip.csv` | 19 | 12 | `make bool-flip` |
+| `inventory/uscript_boolflip.csv` | 19 | 14 | `make bool-flip` |
 | `inventory/uscript_calls.csv` | 9572 | 8 | `make uscript-calls` |
 | `inventory/uscript_constructs.csv` | 30 | 8 | `make uscript-constructs` |
 | `inventory/uscript_decls.csv` | 2319 | 13 | `make uscript-decls` |

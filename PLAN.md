@@ -3281,6 +3281,27 @@ report cites file-level evidence for each claim.
       1809 -> 1808 exports, a repeat build the same sha256; `identity_mismatch` is the synthetic check.
       `docs/COMPILE.md` has both sections, `docs/UNKNOWNS.md` U58 the update. Nothing boots.
 
+      **A change-loop build writes the only shape a boot has accepted (2026-12-15):** `tools/uscript-package.py
+      --keep-payload-sizes` (also `tools/build.sh --keep-size`) pads a shorter compiled body with `Nothing`
+      statements (`tools/uscript-pad.py`) and a shorter class text with trailing spaces back to its shipped length
+      and refuses any edit that would grow a payload, so every payload keeps the serialised size the guest has been
+      measured to require (`docs/L1_READINESS.md`). On the shipped tree the flag is the identity (`StargateMenus`:
+      334 bodies, 98 texts, 0 resized, byte-identical); `--edit StargateMenus/MainMenu` `"Build: "` -> `"B: "` with
+      `--keep-size` passes every stage with manifest **17 identical + 1 expected edit** and `StargateMenus.u`
+      285,884 -> 285,884 (sha `79be8cb480d6a3bb...`), 1,809 payloads with 0 size differences, one body padded 4
+      bytes and one text padded 4 spaces, 2 pairs shifted; the lengthened edit (`"Build: XXXXX"`) fails stage
+      `repack` naming the class text (2,099 > 2,094). **The boolflip residue is inactive arms, not a second
+      cause:** `inventory/uscript_boolflip.csv` gains `inactive`/`unexplained` columns and reads 23 unmoved = 23
+      inside inactive `#ifdef` arms (Engine 7, StargateGame 15, StargateContent 1), 0 unexplained, which
+      `--check` now requires; `docs/COMPILE.md`'s section is corrected in place. **`Core.Locale`'s `Months(3)`
+      refusal is correct, not a metadata gap:** its 17 vars and its `defaultproperties` block are inside its class
+      text's block comment (`inventory/class_text_comments.csv`: `body-in-comment`, `live_vars` 0, `comment_vars`
+      17, `comment_defaults` 1; all 53 body-in-comment classes read live_vars 0 / record_properties 0 against 214
+      of 227 live-body classes). Two stale tool docstrings are corrected to the measured facts:
+      `tools/uscript-fit.py` still blamed a moved payload offset for the fault (the retracted reading; the rule
+      is a payload's size), and `tools/class-text-comments.py` still said 39 body-in-comment classes against the
+      artifact's 53. Nothing boots.
+
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the

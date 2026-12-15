@@ -1718,9 +1718,13 @@ the next section but one corrects it.
    the manifest names `start` at the payload's own end with `shipped_length` 0, so `uscript-package.py
    --defaults-dir` **appends** it and resizes the class export: `UWindow/UWindowList.CompareCount=3` writes an
    8-byte tag stream (`73 11 22 03 00 00 00 00`), file 652,275 -> 652,283 (sha `974726ea4a1a59fe`), one payload
-   differs, and the block locates again through `block_of` on the written package. `Core.Locale` names the limit:
-   its `var const localized string Months[12]` has no record the property metadata carries, so `Months(3)` still
-   refuses `undeclared`.
+   differs, and the block locates again through `block_of` on the written package.
+   **`Core.Locale` names no limit: it is an empty class in this build.** Its whole body -- 17 `var` declarations
+   and the `defaultproperties` block that spells `Months(0..11)` -- sits inside the class text's `/* ... */`
+   block (`inventory/class_text_comments.csv`: `body-in-comment`, `live_vars` 0, `comment_vars` 17,
+   `comment_defaults` 1). All **53** body-in-comment classes read `live_vars` 0 and `record_properties` 0,
+   against **214 of 227** live-body classes with both nonzero, so `Months(3)` has no property to name and the
+   compiler's `undeclared` refusal is the correct answer rather than a metadata gap.
 
 A name the class closure does not declare is still refused by the compiler as `undeclared`, so a misspelt
 `--default-edit` still fails the stage (`FAIL defaults-streams`).
@@ -1813,14 +1817,17 @@ inactive `#ifdef` declaration by `uscript-package.active_arms`); a `true` in a s
 | bytes the emitter moved | 7,864 |
 | differing bodies whose every changed byte is a `0x27`/`0x28` swap at the literal the edited source spells | **3,624 of 3,624 (0 mismatch)** |
 | flipped literals that moved no byte (`unmoved`) | 23 |
+| ... of those inside an inactive `#ifdef` arm (`inactive`) | **23** (`unexplained` 0) |
 
 **All 3,624 differing bodies are pure swaps** and every one keeps its shipped length: the residue row's own
 `theirs`/`ours` byte strings are checked byte for byte — the n-th difference must be `ours` = the n-th bool
 literal of the body's (edited) source and `theirs` its opposite — with a package-level cross-check that the
-bytes moved never exceed the literals flipped. The **23** that moved nothing are literals in text the emitter did
-not compile as part of that body: a `#ifdefPC` arm sitting inside an active body is the measured case
-(`Engine.GameInfo.Login`'s two, verified in the raw text), and the artifact's `unmoved` column names the eight
-classes the rest sit in. `--check` drives the transform on synthetic text (a string, a comment, a
+bytes moved never exceed the literals flipped. The **23** that moved nothing are every one a bool literal inside
+an inactive `#ifdef` arm of an active declaration -- `inactive` **23**, `unexplained` 0, split Engine 7 (including
+`Engine.GameInfo.Login`'s two), StargateGame 15 and StargateContent 1 -- which `uscript-package.active_arms`
+blanks in place; the artifact carries both columns and `--check` holds `unexplained` to 0, so a literal that
+moves nothing for any other reason fails the gate instead of being read past. `--check` drives the transform on
+synthetic text (a string, a comment, a
 `defaultproperties` value, a bodyless `native` before a `state` block and an inactive `#ifdef` duplicate are all
 left alone), the swap prediction in both directions, and the artifact's arithmetic with no dump.
 

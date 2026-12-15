@@ -41,6 +41,18 @@ naming the same object as before; a body that still calls the removed record by 
 | 7 | `write-check-data` + `package-check` | the build **writes** its own `Packages.md5` from the packages it places, then checks them against the cook's records | **proven on the hybrid target**: **18 records** written for 18 placed packages (17 of them records the cook's file already has, 1 new: `UPreview.u`), read back 18 of 18 (`tools/package-check-emit.py`, byte-identical reproduction of the shipped 20,111-byte file); **17 of 17** placed records still reproduce against the source (`tools/package-check-quick.py`; the quick transform `0x00121cf0` hashes the header dwords plus 8 bytes per name entry, `docs/PACKAGE_CHECK.md`). `UPreview.u` is the one `System/*.u` package with no record. **Both targets run it** — a generated tree is described the same way a placed one is, so a `full --emit` build hands back its own `Packages.md5` and a manifest |
 | 8 | `boot` | the rebuilt image boots | **blocked on a disc, not on a stage**: 1-7 run, so what it needs is an HDD image built from the packages this pipeline writes plus the runtime instrument (`tools/xemu/smoke.py`, `docs/XEMU.md`) |
 
+## `--keep-size` writes the shape a boot has accepted (measured 2026-12-15)
+
+`--keep-size` (passed to the writer as `--keep-payload-sizes`) enforces `docs/L1_READINESS.md`'s size rule on a
+change-loop build: a changed body compiled shorter than its shipped body is padded back with `Nothing` statements
+(`tools/uscript-pad.py`), a changed class text shorter than its shipped text is padded back with trailing spaces,
+and an edit that would grow a payload is refused by name instead of resizing it. On the shipped tree the flag is
+the identity (`StargateMenus`: 334 bodies, 98 texts, 0 resized, byte-identical); `--edit StargateMenus/MainMenu`
+with `"Build: "` -> `"B: "` passes every stage with manifest **17 identical + 1 expected edit** and
+`StargateMenus.u` 285,884 -> **285,884** (sha `79be8cb480d6a3bb…`), 1,809 payloads with **0 size differences**,
+one body padded 4 bytes and one text padded 4 spaces; the lengthened edit (`"Build: XXXXX"`) fails stage `repack`
+naming the class text (2,099 > 2,094). Nothing boots: the fitted package is the disc experiment's input.
+
 ## The change loop compiles only the package it edited (measured 2026-12-15)
 
 Every `--edit`, `--drop` or `--add` names a package, and everything from emitted bodies is a function of the
