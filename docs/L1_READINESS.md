@@ -1493,3 +1493,19 @@ refused naming the stream (`a compiled defaults stream cannot be padded`).
 
 The fitted package is the input the disc experiment needs — every export still has its shipped serial size, only
 bytes differ — and nothing here boots it (the runtime stream's instrument).
+
+## A state-nested body and a state declaration build; a State's own code edit is refused (measured 2026-12-15)
+
+The change loop's `--edit` replaces one class text, and a class can carry a `State` export whose own code block
+(statements at state scope under a label) is a second code region the emitter does not compile. Through
+`tools/build.sh --target hybrid --emit` on `AmbientCreatures/TransientAmbientPawn`: a state-nested function body
+edit (`Dying.Landed` + `Sleep(0.5);`, body 14 -> 22 bytes) passes every stage with `AmbientCreatures.u`
+73,342 -> **73,365**, payload 46 -> 54, text 3,820 -> 3,835 and pairs shifted 17; `--drop
+AmbientCreatures/TransientAmbientPawn.Dying.Landed` is 96 functions and **73,103** bytes (cascade 1 record
+`HitNormal`, pairs shifted 16); `--add AmbientCreatures/TransientAmbientPawn.Dying.DoStateThing` is 97 functions and
+**73,486** bytes with `texts_changed` 1 (fixed from a double count in the `--add` pass). A state-nested edit is
+therefore the same shape a class-level body edit is — and nothing here boots. The `State` export's **own** code is
+not compiled: before the gate an edit to `Dying`'s `Sleep(5);` -> `Sleep(6);` built PASS with only the `ScriptText`
+payload differing and the `State` payload byte-identical. `tools/uscript-package.py` now refuses a text edit outside
+a function/event body (or a declaration header, unless `--drop`/`--add` names it) by name, which also refuses an
+`--edit` to a `var` line or a function signature; `docs/COMPILE.md` carries the table.

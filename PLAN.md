@@ -2850,9 +2850,10 @@ report cites file-level evidence for each claim.
       once against the removed **set**: `SGPageBase.InitComponent` loses exports 5, 762 and 765 with 23 overrides
       remapped, `TransientAmbientCreature.PickDestination` loses a struct return beside an object parameter, both
       deterministic over two runs and read back at name level, with **16 of 18** packages byte-identical as the
-      control (`make package-cascade`, `inventory/package_cascade.csv`). What 6.1 still lacks is a body for a
-      declaration the corpus does not carry, and the inverse of the cascade -- `--add` writes `Children` 0, so a
-      declaration that takes arguments cannot be added. **The 495-class gap was a join, not a
+      control (`make package-cascade`, `inventory/package_cascade.csv`). *(Corrected in a later note: a declaration the
+      corpus does not carry gets its body from the emitter, and `--add` builds its parameter, return and local
+      records too — twelve of twelve sampled declarations round-trip byte for byte; every input a rebuild needs is
+      2,319 of 2,319, with 0 contradicted.)* **The 495-class gap was a join, not a
       hole (2026-11-30):** `tools/compile-readiness.py` took its defaults state from `class_defaults_per_class.csv`,
       the locator's floor-of-two verdict, so it counted two *measured* populations as missing -- the **317 one-tag
       blocks** the renderer writes (`origin=group-end`: their start is the class record's closing group's end, so a
@@ -3321,6 +3322,23 @@ report cites file-level evidence for each claim.
       dword is rewritten with it). `docs/COMPILE.md` has the three sections and the fallback table,
       `docs/REBUILD.md` and `docs/L1_READINESS.md` the numbers. Nothing boots.
 
+      **A State's own code block is not compiled, and the writer refuses an edit to it (2026-12-15):** the change
+      loop compiles `Function`/`event` bodies, and a `State` export carries a second code region of its own (the
+      statements at state scope under a label) that `uscript-emit.py` never walks. Changing `Sleep(5);` ->
+      `Sleep(6);` in `AmbientCreatures.TransientAmbientPawn`'s `Dying` state built with every stage PASS, the file
+      the same length, and only the `ScriptText` payload differing -- the `State` payload byte-identical.
+      `tools/uscript-package.py`'s `uncompiled_edit_problem` now refuses a text edit outside a function/event body
+      (or a declaration header not named by `--drop`/`--add`), naming the first differing token: that edit fails
+      stage `repack` with `('5' -> '6' at token 179)`. The passing controls are a state-nested body edit
+      (`Dying.Landed` +8 bytes: 73,342 -> 73,365, payload 46 -> 54, text 3,820 -> 3,835, 17 pairs shifted) and a
+      one-flag state declaration `--drop ...Dying.Landed` (96 functions, 73,103 bytes, cascade 1, 16 pairs) and
+      `--add ...Dying.DoStateThing` (97 functions, +2 exports, 73,486 bytes). The `--add` pass was also counting a
+      class the text-dir pass had already written, so a one-class add read `texts_changed 2`; it now counts only
+      an uncounted class (same sha256 `02c261bc...`, row `texts_changed 1, texts_resized 1`).
+      `uscript-package.py --check` drives the gate's six synthetic cases; `tools/l1-change.py`'s restated retracted
+      relayout claim and the stale `pkg-write.py`/`uscript-package.py` docstrings are corrected. `docs/COMPILE.md`,
+      `docs/REBUILD.md` and `docs/L1_READINESS.md` carry the numbers. Nothing boots.
+
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the
@@ -3411,8 +3429,8 @@ report cites file-level evidence for each claim.
       as a wrong pair move; `class_key()` now resolves the exact name and the owning `Class` of a state declaration,
       the comment-line edit re-run reads **334 of 334** (the old note's stated expectation; `inventory/edit_invariance.csv`
       regenerated) and `--check` drives both collisions. `docs/REBUILD.md`, `docs/COMPILE.md` and
-      `docs/L1_READINESS.md` carry the tables; the emitter still needs the whole tree (`--only` filters the walk,
-      not the source index).
+      `docs/L1_READINESS.md` carry the tables. *(Corrected in the next note: a one-package tree reads the whole
+      corpus's declarations — `_complete_tree` completes it from the dump's `ScriptText`.)*
       **A declaration edit in the change loop is one flag (2026-12-15):** `--drop PACKAGE/CLASS.FUNCTION` and
       `--add PACKAGE/CLASS.FUNCTION=DECLFILE` no longer need a companion `--edit`: stage 3 runs a `tree-edit`
       stage (`tools/uscript-package.py --tree-drop`/`--tree-add`) that applies the writer's own cut / declaration

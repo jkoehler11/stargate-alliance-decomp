@@ -351,9 +351,10 @@ goes 285,884 → 285,886, the export table is re-laid, and the class's two funct
 declaration after it moves by exactly the one character. Every other class in the package is the shipped bytes.
 
 **What this does not prove.** The shipped-tree result is reproduction, not a behavioural change: no payload differs
-from what the disc already carries, and the edited package is the other stream's instrument (a boot). It also says
-nothing about a class whose text adds or removes a *declaration* — the pair rule refuses a candidate list that
-changes shape rather than guessing, and no such edit is measured here — nor about a class's `defaultproperties`
+from what the disc already carries, and the edited package is the other stream's instrument (a boot). *(Corrected
+later: a class whose text adds or removes a declaration is measured — `--drop`/`--add` write the record and the
+pair rule `derive()` places the pair from the text without a shipped value; see the declaration sections below and
+`docs/L1_READINESS.md`.)* It also says nothing about a class's `defaultproperties`
 serialisation: the renderer writes the *text* a compiler would consume (`inventory/class_defaults_emit_classes.csv`),
 and `tools/uscript-defaults.py` writes the binary stream — the section below is that measurement.
 
@@ -1910,6 +1911,45 @@ The measured rule is narrower than "a payload's size may not change": a payload 
 header's size dword is rewritten with it (`docs/L1_READINESS.md`); `--keep-size` is the conservative shape every
 boot on that page accepted, and that is what the fitter docstrings (`tools/uscript-pad.py`, `tools/uscript-fit.py`)
 and `tools/build.sh` now say -- they still stated the retracted rule.
+
+## A State's own code block is not compiled, so an edit to it is refused (measured 2026-12-15)
+
+The change loop compiles a class's `Function`/`event` bodies into their `Function` payloads and writes a declaration
+only through `--drop`/`--add`. A `State` export carries a **second code region** of its own — the statements at
+state scope under a label (`Dead:` / `Sleep(5);` ...) — and `tools/uscript-emit.py` does not compile it: it walks
+`Function` exports only, and `tools/uscript-package.py` writes a `State` payload's front (its member link and
+`Children` head) and carries the rest from the shipped package. Before this measurement that gap was silent:
+changing `Sleep(5);` to `Sleep(6);` in `AmbientCreatures.TransientAmbientPawn`'s `Dying` state built with every
+stage PASS, `AmbientCreatures.u` 73,342 -> 73,342 bytes (same length), and **only export 313 `ScriptText` differed**
+— the `Dying` `State` payload was byte-identical, so the package would still run `Sleep(5)` while its text said
+`Sleep(6)`.
+
+The writer now refuses that edit in the text-dir pass. `uncompiled_edit_problem` lexes the shipped and new class
+texts (after this build's inactive `#ifdef` arms are blanked), masks every active `function`/`event` declaration and
+compares the tokens outside them, then the declaration headers with the names this run's `--drop`/`--add` own
+exempted. An edit may move a body, a comment or whitespace; a state code-block change is refused naming the first
+differing token, and a `var`/`struct`/`enum` or function-header change is refused naming the declaration header:
+
+| edit to `AmbientCreatures/TransientAmbientPawn` (`tools/build.sh --target hybrid --emit`) | result |
+|---|---|
+| `Dying.Landed` gains `Sleep(0.5);` (a state-nested function body, 14 -> 22 bytes) | **PASS**, `AmbientCreatures.u` 73,342 -> **73,365**, payload 46 -> 54, text 3,820 -> 3,835, pairs shifted 17 |
+| `Dying`'s own code `Sleep(5);` -> `Sleep(6);` | **FAIL** stage `repack`: `AmbientCreatures.u.TransientAmbientPawn: the edit changes text outside any function/event body ('5' -> '6' at token 179); ...` |
+| `--drop AmbientCreatures/TransientAmbientPawn.Dying.Landed` | **PASS**, 96 functions, 73,342 -> **73,103**, cascade 1 record (`HitNormal`), pairs shifted 16 |
+| `--add AmbientCreatures/TransientAmbientPawn.Dying.DoStateThing` (`function int DoStateThing() { return 7; }`) | **PASS**, 97 functions, 2 exports added (`Function` 367, `IntProperty` 368), text +43, 73,342 -> **73,486**, `texts_changed` 1 |
+
+**The `--add` pass was double-counting a changed text (fixed).** The text-dir pass counts a class whose tree text
+differs from the shipped one; the `--add` pass then incremented `texts_changed` unconditionally, so the
+`DoStateThing` build reported **2** changed texts for a one-class add and no `texts_resized`. It now counts only a
+class the text-dir pass did not write: the build writes the same sha256 (`02c261bcaf2bdc20...`) and the row reads
+`texts_changed 1, texts_resized 1`. `tools/uscript-package.py --check` drives the gate's synthetic cases — a body
+edit, a comment edit and an `--add` declaration admitted; a state code edit, a `var` edit and a header edit refused,
+and an added declaration the `--add` spec does not name refused.
+
+**What this does not prove.** Nothing boots: the refused edit is one the change loop could not compile, and the
+passing state-nested body is compiled like any other `Function`. The gate compares token streams and declaration
+headers, so a comment or whitespace change anywhere is admitted (the emitter ignores both); an edit to a state's
+code block that keeps every token identical but moves a `#ifdef` arm would still pass, as the arms are blanked in
+this build (`uscript-package.active_arms`).
 
 ## What still has to be true before 3.6 can start
 

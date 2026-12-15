@@ -3,7 +3,8 @@
 
 Writing a package is the step PLAN 6.1 needs and the one that proves the reader: if the name, import and export
 tables can be *regenerated* from what we parsed and come out byte-identical, the model is right, not merely
-plausible. What is not yet written is payload generation — a rebuild gets those bytes from a compiler.
+plausible. Payload generation lives in `tools/uscript-package.py` (bodies from `tools/uscript-emit.py`'s
+front end, class texts, defaults streams); this file re-encodes the container the payloads sit in.
 
     python3 tools/pkg-write.py DUMP/System              # re-encode every package's tables and diff
     python3 tools/pkg-write.py DUMP/System --rebuild    # rebuild whole files from header + tables + payloads

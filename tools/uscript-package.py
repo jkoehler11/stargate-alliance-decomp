@@ -54,8 +54,10 @@ deleted.
 the class text gains the declaration in front of an anchor, the `ScriptText` payload is written from the longer
 text, a `Function` export record is appended, and its payload is **built** -- the front's `Super` from the
 same-named ancestor in this package, its `Next` from the declaration's position in the text (the chain runs in
-descending text position), its `Children` zero, the name index the table carries (or one **appended** to it when
-the table does not carry the name: a name entry is a position like every other index, so the last one is free),
+descending text position), its `Children` head and one child export per parameter, return value and `local`
+built from the declaration (so a declaration that takes arguments adds its own records back), the name index
+the table carries (or one **appended** to it when the table does not carry the name: a name entry is a position
+like every other index, so the last one is free),
 the `FunctionFlags` word from the declaration's modifiers, and the class's `Children` head moved only when the new
 declaration is the highest in the text. The body is the emitter's too: the emitter walks a package's `Function`
 exports, so a declaration the package does not export yet has none in its output -- and the declaration's parameter
@@ -1650,6 +1652,109 @@ def name_unreferenced(pkg, name_index, texts):
     return True
 
 
+def _decl_info(text):
+    """`(spans, headers, masked, code)` for every active function/event declaration in a class text.
+
+    `spans` are `(start, end)` from the `function`/`event` keyword through the closing brace (or the `;` of a
+    bodyless declaration); `headers` are `(name, tokens)` over the declaration before its body; `masked` is the
+    text with this build's inactive `#ifdef` arms blanked in place (so offsets match `text`) and `code` is its
+    non-space, non-comment token list. The declarations are found with the cutter's own `_SRC_FUNC` and the
+    lexer's brace tokens, and a regex match whose first token is not a `function`/`event` keyword (a declaration
+    inside a block comment) is skipped rather than masked.
+    """
+    lx = _module("uscript_lex", "uscript-lex.py")
+    masked = active_arms(text)
+    toks, bad = lx.lex(masked)
+    if bad is not None:
+        raise ValueError("the lexer could not classify the byte at %d" % bad)
+    code = [(k, s, e) for k, s, e in toks if k not in ("space", "comment")]
+    spans, headers = [], []
+    for m in sd._SRC_FUNC.finditer(text):
+        i = next((j for j, (_k, s, _e) in enumerate(code) if s >= m.start()), None)
+        if i is None:
+            continue
+        k, s, e = code[i]
+        if k != "keyword" or masked[s:e].lower() not in ("function", "event"):
+            continue
+        j = next((x for x in range(i, len(code)) if code[x][1] >= m.end() and code[x][0] == "op"
+                  and masked[code[x][1]:code[x][2]] in ("{", ";")), None)
+        if j is None:
+            continue
+        if masked[code[j][1]:code[j][2]] == ";":
+            end = code[j][2]
+        else:
+            depth, end = 0, None
+            for x in range(j, len(code)):
+                kk, ss, ee = code[x]
+                if kk != "op":
+                    continue
+                tok = masked[ss:ee]
+                if tok == "{":
+                    depth += 1
+                elif tok == "}":
+                    depth -= 1
+                    if depth == 0:
+                        end = ee
+                        break
+            if end is None:
+                continue
+        spans.append((s, end))
+        hdr = tuple(masked[ss:ee] for _k, ss, ee in code[i:j])
+        headers.append(((m.group(2) or "").lower(), hdr))
+    return spans, headers, masked, code
+
+
+def _edit_canon(masked, code, spans):
+    """The text's tokens outside every declaration span: class header, `var`/`struct`/`enum`/`const` lines,
+    state headers and a state's own label code."""
+    out = []
+    for _k, s, e in code:
+        if any(a <= s and e <= b for a, b in spans):
+            continue
+        out.append(masked[s:e])
+    return out
+
+
+def uncompiled_edit_problem(old, new, allowed=()):
+    """`None` when `new` edits only function/event bodies or declarations named in `allowed`; else why.
+
+    The change loop compiles function/event bodies into their `Function` payloads and writes a declaration only
+    through `--drop`/`--add`; it does not compile a `State` export's own code block (the statements at state
+    scope under a label), a `var`/`struct`/`enum` line, or a function declaration's signature, all of which are
+    carried from the shipped package. An edit that changes any of that would leave the package's records and
+    the class text disagreeing, so it is refused by name instead of written green. `allowed` is the set of
+    declaration names this run's `--drop`/`--add` specs own.
+    """
+    try:
+        o_spans, o_hdr, o_mask, o_code = _decl_info(old)
+        n_spans, n_hdr, n_mask, n_code = _decl_info(new)
+    except (ValueError, IndexError, AttributeError) as exc:
+        return "the text cannot be read for the edit check (%s)" % exc
+    allow = {str(a).lower() for a in (allowed or ())}
+    o_bodyless = _edit_canon(o_mask, o_code, o_spans)
+    n_bodyless = _edit_canon(n_mask, n_code, n_spans)
+    if o_bodyless != n_bodyless:
+        i = 0
+        while i < min(len(o_bodyless), len(n_bodyless)) and o_bodyless[i] == n_bodyless[i]:
+            i += 1
+        a = o_bodyless[i] if i < len(o_bodyless) else "<end>"
+        b = n_bodyless[i] if i < len(n_bodyless) else "<end>"
+        return ("the edit changes text outside any function/event body (%r -> %r at token %d); the change loop "
+                "compiles bodies, and a State's own code block or a class declaration is written only by "
+                "--add/--drop (docs/COMPILE.md)" % (a, b, i))
+    o_hdr = [h for name, h in o_hdr if name not in allow]
+    n_hdr = [h for name, h in n_hdr if name not in allow]
+    if o_hdr != n_hdr:
+        i = 0
+        while i < min(len(o_hdr), len(n_hdr)) and o_hdr[i] == n_hdr[i]:
+            i += 1
+        a = " ".join(o_hdr[i][:8]) if i < len(o_hdr) else "<none>"
+        b = " ".join(n_hdr[i][:8]) if i < len(n_hdr) else "<none>"
+        return ("the edit changes a function/event declaration's header (%s -> %s); a declaration is written "
+                "by --drop/--add, not by editing its signature (docs/COMPILE.md)" % (a, b))
+    return None
+
+
 def fit_body_size(body, shipped_len):
     """`(body, padded_bytes, problem)` for `--keep-payload-sizes`: pad a shorter body with `Nothing`, refuse a longer.
 
@@ -2074,6 +2179,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                         st["texts_padded"] += 1
                         st["texts_padded_bytes"] += pad_bytes
                     new = fitted_text
+                if new != old:
+                    allowed = {spec[2] for spec in drops if spec[0].lower() == cls_name.lower()}
+                    allowed |= {spec[2] for spec in (adds or []) if spec[0].lower() == cls_name.lower()}
+                    why_edit = uncompiled_edit_problem(old, new, allowed)
+                    if why_edit:
+                        problems.append("%s.%s: %s" % (pname, pkg.name(hit["name"]), why_edit))
+                        continue
                 try:
                     blobs[kid["index"]] = text_payload(raw, new)
                 except (ValueError, UnicodeEncodeError) as exc:
@@ -2548,9 +2660,15 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         if new_texts is None:
             new_texts = {}
         new_texts[cls_name.lower()] = new_text
+        # A class the text-dir pass already wrote was counted there against the *shipped* text; counting it
+        # again here reported two changed texts for a one-class add (`texts_changed` 2 on the `DoStateThing`
+        # build, measured 2026-12-15). Only an add whose text the tree did not carry counts here.
         if kid["index"] not in text_written:
             st["texts"] += 1
-        st["texts_changed"] += 1
+            if new_text != old:
+                st["texts_changed"] += 1
+                if len(text_payload(raw, new_text)) != len(raw):
+                    st["texts_resized"] += 1
         blobs[kid["index"]] = text_payload(raw, new_text)
         text_written[kid["index"]] = new_text
         for i, (kname, kkind, ktype, kflags, kdim) in enumerate(kids):
@@ -4684,6 +4802,57 @@ def check(_args):
         return 1
     print("ok   uscript-package: --keep-payload-sizes pads a shorter body/text and refuses a longer one "
           "(naming a defaults stream when a splice moved it)")
+
+    # The uncompiled-edit gate: an edit may move a function/event body, a comment or whitespace, and a
+    # declaration named by `--drop`/`--add`; a state's own code block or a declaration header is refused.
+    base = ("class Probe extends Actor;\r\n"
+            "var int Count;\r\n"
+            "state Dying\r\n"
+            "{\r\n"
+            "\tfunction BeginState()\r\n"
+            "\t{\r\n"
+            "\t\tSleep(5);\r\n"
+            "\t}\r\n"
+            "Dead:\r\n"
+            "\tSleep(5);\r\n"
+            "}\r\n")
+    body_edit = base.replace("\t\tSleep(5);", "\t\tSleep(6);", 1)
+    if uncompiled_edit_problem(base, body_edit) is not None:
+        print("FAIL uscript-package: a function body edit was refused: %r"
+              % uncompiled_edit_problem(base, body_edit))
+        return 1
+    state_edit = base.replace("Dead:\r\n\tSleep(5);", "Dead:\r\n\tSleep(6);", 1)
+    why = uncompiled_edit_problem(base, state_edit)
+    if not why or "outside any function/event body" not in why:
+        print("FAIL uscript-package: a state code-block edit was not refused with its own reason: %r" % why)
+        return 1
+    sig_edit = base.replace("var int Count;", "var float Count;", 1)
+    why = uncompiled_edit_problem(base, sig_edit)
+    if not why or "outside any function/event body" not in why:
+        print("FAIL uscript-package: a class declaration edit was not refused: %r" % why)
+        return 1
+    hdr_edit = base.replace("function BeginState()", "function BeginState(int N)", 1)
+    why = uncompiled_edit_problem(base, hdr_edit)
+    if not why or "declaration's header" not in why:
+        print("FAIL uscript-package: a function header edit was not refused: %r" % why)
+        return 1
+    added = base.replace("Dead:\r\n", "function int Extra()\r\n\t{\r\n\t\treturn 1;\r\n\t}\r\n"
+                         "Dead:\r\n", 1)
+    if uncompiled_edit_problem(base, added, {"extra"}) is not None:
+        print("FAIL uscript-package: an --add declaration was refused: %r"
+              % uncompiled_edit_problem(base, added, {"extra"}))
+        return 1
+    why = uncompiled_edit_problem(base, added)
+    if not why or "declaration's header" not in why:
+        print("FAIL uscript-package: an un-named added declaration was not refused: %r" % why)
+        return 1
+    commented = base.replace("var int Count;", "var int Count; // note", 1)
+    if uncompiled_edit_problem(base, commented) is not None:
+        print("FAIL uscript-package: a comment edit was refused: %r"
+              % uncompiled_edit_problem(base, commented))
+        return 1
+    print("ok   uscript-package: an edit may move a function body, refuses a state code block or a declaration "
+          "header, and admits the declaration --drop/--add names")
     return 0
 
 

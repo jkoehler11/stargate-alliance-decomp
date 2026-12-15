@@ -84,6 +84,14 @@ of the 18 packages at its committed row count, `docs/COMPILE.md`). Stage 4b (`us
 `--only`, so an `--edit` compiles its own package's defaults blocks rather than the corpus's 1,981 (27 s -> 1 s),
 and the change loop is **32 s** end to end.
 
+A **state-nested** declaration goes through the same loop: editing `AmbientCreatures/TransientAmbientPawn`'s
+`Dying.Landed` body (+8 bytes, 14 -> 22) passes every stage with `AmbientCreatures.u` 73,342 -> 73,365, the payload
+46 -> 54 and 17 pairs shifted, and `--drop`/`--add` name `PACKAGE/CLASS.STATE.FUNCTION` for a one-flag build
+(`Dying.Landed` drop: 96 functions, 73,103 bytes; `Dying.DoStateThing` add: 97 functions, 73,486 bytes, `texts_changed`
+1). A `State` export's **own** code block (statements at state scope under a label) is not compiled by the front end,
+so the writer refuses an edit that changes it by name rather than shipping a text that disagrees with the State
+payload (`docs/COMPILE.md`).
+
 **A declaration edit is one flag.** `--drop PACKAGE/CLASS.FUNCTION` and
 `--add PACKAGE/CLASS.FUNCTION=DECLFILE` need no `--edit`: the new `tree-edit` stage applies the text half through
 the writer's own cut/insert (`uscript-package.py --tree-drop`/`--tree-add`), so the tree and the derived text still
