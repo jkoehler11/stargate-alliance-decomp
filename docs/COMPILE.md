@@ -1698,9 +1698,11 @@ above), so the refused shape here is only a misspelt property or an unknown subo
 The rendered `defaultproperties` block is the shipped tag stream, so a class that inherits a property and never
 overrode it has no line for it, and `--default-edit` used to refuse that edit `edit-property-absent`. Three shapes
 close the editor. The shipped blocks' own order is the rule: `tools/uscript-defaults.py SYSTEM --tree TREE
---order-stats` scores a block whose every tag name resolves to a `var` line along the derived-first class chain
-against the rank of that `var` line, and of **600** such blocks (1,986 located blocks: 317 one-tag, 188 repeat a
-property name, 881 carry a tag whose name resolves to no `var` line) **591 ascend the order** and 9 do not.
+--order-stats` scores a block whose every tag name resolves to a class-level `var` line along the derived-first
+class chain against the rank of that `var` line, and **1,185 of 1,185** such blocks ascend the order, 0 out of it
+(1,986 located blocks: 317 one-tag, 188 repeat a property name, 296 carry a tag whose name resolves to no
+class-level `var` line). The first reading of that rule, 591 of 600, measured the scan rather than the blocks --
+the next section but one corrects it.
 
 1. **A line the block does not spell is added at its declaration rank.** `apply_edit` inserts the line where the
    class chain declares the property, not last: `StargateMenus/SaveGamePanel.bIsSave=True` now writes the new
@@ -1737,6 +1739,57 @@ declaration-rank insertion, the indexed rewrite and its two refusals, and the `u
 **What it does not prove.** Nothing boots: the edited packages are the disc experiment's input. The appended block
 is placed at the payload's end because that is the only position after the record the payload carries, and its
 read-back is the locator, not a loader.
+
+## The declaration-order scan reads class-level `var` lines only, and scores 1,185 of 1,185 (measured 2026-12-15)
+
+The rule an added default line is placed by is the class chain's `var` order, and the scan behind it counted
+every line that looked like a declaration. Working the nine blocks `--order-stats` called out of order showed the
+nine were the scan, not the blocks, in three layers:
+
+* **A repeated name took its last rank.** `declaration_order` tested `name.lower() not in order` against a list of
+  the names as spelled, so every repeat appended a second entry -- a super redeclaring a field, a `var` inside a
+  function body -- and the rank dict built from the list kept the *last* index (`Engine.Canvas`'s `Z` ranks 11
+  and 78 in the same list). Deduped lowercased, the score goes 591 -> **599 of 600**; `rank.setdefault` keeps the
+  first occurrence in `order_stats` and `insert_by_declaration` too, so an added line can no longer be placed
+  after a duplicate.
+* **Templated types are types.** The emitter's `VAR_DECL_MOD` requires a bare identifier for the type, so it
+  missed every `Class<FractalTexture>`, `class<Pawn>` and `array<string>` declaration -- **438** var lines over
+  the tree. The order scan now uses its own pattern with an optional `<...>` after the type: scored blocks
+  600 -> **1,148**, unresolved 881 -> 333, and `Editor.FractalTextureFactory` (whose first own `var` is
+  `var() Class<FractalTexture> Class;`) moves into the ascending set.
+* **A `var` in a `struct` or a function body is not a class property.** Blanking comments and string literals in
+  place (length-preserving) and taking only lines that start at brace depth 0 drops the **868** `var` lines
+  inside bodies (11,028 of 11,896 remain) -- and blanking comments also repairs a multi-line declaration whose
+  continuation sits behind a trailing `//` (`MaterialBlendingOp, // ...\n FrameBufferBlendingOp;` in
+  `Engine.Projector`; **37** blocks move from unresolved to scored with the masked scan). Scored **1,185**,
+  ascending **1,185**, 0 out of order: `StargateGame.DeathMatch`'s `MaxPlayers` was `GameInfo`'s struct field at
+  line 59 outranking the class's own at line 158.
+
+The scan is `VAR_DECL` + `mask_depth` + `class_var_names` in `tools/uscript-defaults.py`; `--check` drives a
+synthetic class with a templated var, a commented continuation, a struct field and a function local, plus a
+duplicated order name. The editor's own artifacts are the control: `make package-defaults-edit` rebuilds all
+seven rows of `inventory/package_defaults_edit.csv` byte-identically (the `SaveGamePanel.bIsSave` tag is still
+second, sha `77beb3c96fc66946`), and `make ci` is green.
+
+## The change loop composes its four edits in one run (measured 2026-12-15)
+
+`--edit`, `--drop`, `--add` and `--default-edit` had each been measured alone and in pairs; a run naming all four
+on one package failed at stage 6 with `1808 records read back, 1806 survived the drop`. The drop's name-level
+identity check (`verify_identity`) compared the written table against the shipped table minus the dropped set and
+knew nothing of records an `--add` appends, so its length test refused every combined run: `StargateMenus.u`
+drop `SGPageBase.InitComponent` (3 records: export 5 plus `MyController`/`MyOwner`) plus add
+`SinglePlayerNewGame.DoAnswer` (2 records: the function and its `ReturnValue` child) leaves 1809 - 3 + 2 = 1808.
+`verify_identity` now takes `added` (`st["add_rows"]`, incremented at both append sites) and compares the
+surviving prefix; `identity_mismatch` is the pure comparison `--check` drives with a synthetic table.
+
+One `tools/build.sh --target hybrid --emit` run with all four flags -- `--edit StargateMenus/MainMenu=...`,
+`--drop StargateMenus/SGPageBase.InitComponent`, `--add StargateMenus/SinglePlayerNewGame.DoAnswer=...`,
+`--default-edit StargateMenus/SaveGamePanel.bIsSave=True` -- passes every stage with the manifest reading
+**17 identical + 1 expected edit**: `StargateMenus.u` 285,884 -> 285,137 bytes (sha `a5a514927f69363b`), 1809 ->
+1808 exports (3 records dropped, 2 added), 333 bodies emitted, 30 payloads resized, 155 shipped defaults
+references shifted beside the one compiled stream, and a repeat build writes the same sha256. A `--drop` alone is
+unchanged (1809 -> 1806 exports, 285,037 bytes) and nothing boots: the edited package is the disc experiment's
+input.
 
 ## A body that differs from the shipped bytes, predicted byte for byte (measured 2026-12-15)
 
