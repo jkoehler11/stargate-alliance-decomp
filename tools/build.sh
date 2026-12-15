@@ -67,6 +67,7 @@ target=full
 emit=0
 edits=""
 edited=""
+edit_targets=""
 drops=""
 adds=""
 body_hex=""
@@ -142,17 +143,23 @@ done
 
 say() { printf '%s\n' "$*" | tee -a "$summary"; }
 
+# An edited package is named once in `edited`, however many flags name it: an `--edit` and an `--add` on the same
+# class used to pass `--expect-diff` twice, the same answer printed twice.
+add_edited() {  # add_edited PKG
+    case " $edited " in *" $1 "*) ;; *) edited="$edited $1" ;; esac
+}
 # A drop is a table edit as well as a text one, so its package is an expected diff like an `--edit` one: the writer
 # takes the class's text from the *unmerged* tree, so the tree has to lose the declaration too or stage 6 refuses
-# the pair (the derived text and the tree's text disagree).
+# the pair (the derived text and the tree's text disagree). Without an `--edit` for the class the text half is
+# applied to the tree by the writer's own cut (`--tree-drop`), so `--drop PACKAGE/CLASS.FUNCTION` is one flag.
 for spec in $drops; do
     pkg=${spec%%/*}
-    edited="$edited $pkg"
+    add_edited "$pkg"
     say "DROP  $spec  (expected to differ: $pkg.u)"
 done
 for spec in $adds; do
     pkg=${spec%%/*}
-    edited="$edited $pkg"
+    add_edited "$pkg"
     say "ADD   $spec  (expected to differ: $pkg.u)"
 done
 
@@ -252,9 +259,31 @@ if [ -d "$system" ]; then
             continue
         fi
         cp "$src" "$target" || fail=1
-        edited="$edited $pkg"
+        add_edited "$pkg"
+        edit_targets="$edit_targets $pkg/$cls"
         say "EDIT  $dest  <- $src  (expected to differ: $pkg.u)"
     done
+    # A declaration edit's text half when no `--edit` names the class: the cut / the new declaration goes into the
+    # tree with the writer's own rule (`--tree-drop` / `--tree-add`), so `--drop PACKAGE/CLASS.FUNCTION` is one flag
+    # and `--add PACKAGE/CLASS.FUNCTION=DECLFILE` is one flag. An `--add` with no declaration file has no text to
+    # insert, so it is refused here rather than at stage 6's tree/derived comparison.
+    tree_flags=""
+    for spec in $drops; do
+        pkg=${spec%%/*}; dcls=${spec#*/}; dcls=${dcls%%.*}
+        case " $edit_targets " in *" $pkg/$dcls "*) continue ;; esac
+        tree_flags="$tree_flags --tree-drop $spec"
+    done
+    for spec in $adds; do
+        pkg=${spec%%/*}; acls=${spec#*/}; acls=${acls%%.*}
+        case " $edit_targets " in *" $pkg/$acls "*) continue ;; esac
+        case "$spec" in
+            *=*) tree_flags="$tree_flags --tree-add $spec" ;;
+            *) say "FAIL  add: --add $spec with no --edit needs =DECLFILE for its text"; fail=1 ;;
+        esac
+    done
+    if [ -n "$tree_flags" ]; then
+        stage tree-edit python3 tools/uscript-package.py --tree "$out/text-tree" $tree_flags
+    fi
     cp -a "$out/text-tree" "$out/source-tree"
     stage merge-defaults python3 tools/defaults-emit.py "$system" --merge "$out/source-tree"
     # 4b: the defaults half of the compiler's job, written rather than rendered. Every class's

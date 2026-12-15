@@ -4363,6 +4363,40 @@ def check(_args):
             return 1
         print("ok   uscript-package: --only filters a dump to the named packages and refuses an absent one")
 
+        # The change loop's text half: `--tree-drop` cuts a declaration out of the tree file with the writer's own
+        # rule and `--tree-add` appends a declaration file, newlines and the UTF-8-of-bytes encoding preserved.
+        tdir = os.path.join(tmp, "tree", "Synth")
+        os.makedirs(tdir)
+        tfile = os.path.join(tdir, "Gate.uc")
+        with open(tfile, "w", encoding="utf-8", newline="") as fh:
+            fh.write(body)
+        ns = argparse.Namespace(tree=os.path.join(tmp, "tree"), tree_drop=["Synth/Gate.Opener"], tree_add=None)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc_drop = run_tree_edits(ns)
+        if rc_drop or open(tfile, encoding="utf-8", newline="").read() != cut_text:
+            print("FAIL uscript-package: --tree-drop did not cut the declaration out of the tree file")
+            return 1
+        ns = argparse.Namespace(tree=os.path.join(tmp, "tree"), tree_drop=["Synth/Gate.Door"], tree_add=None)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc_miss = run_tree_edits(ns)
+        if rc_miss == 0:
+            print("FAIL uscript-package: --tree-drop cut a declaration the text does not carry")
+            return 1
+        with open(tfile, "w", encoding="utf-8", newline="") as fh:
+            fh.write(body)
+        dfile = os.path.join(tmp, "decl.uc")
+        with open(dfile, "w", encoding="utf-8", newline="") as fh:
+            fh.write(new_decl)
+        ns = argparse.Namespace(tree=os.path.join(tmp, "tree"), tree_drop=None,
+                                tree_add=["Synth/Gate.N=" + dfile])
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc_add = run_tree_edits(ns)
+        got_tree = open(tfile, encoding="utf-8", newline="").read()
+        if rc_add or got_tree != body + new_decl or "\r\n" not in got_tree:
+            print("FAIL uscript-package: --tree-add did not append the declaration with its newlines")
+            return 1
+        print("ok   uscript-package: --tree-drop/--tree-add edit the tree file with the writer's own rule")
+
         rows = [{"package": "Alpha.u", "functions": "3", "emitted": "3", "relays": "0", "carried": "0", "resized": "0",
                  "bytes_shipped": "100", "identical": "1"},
                 {"package": "Beta.u", "functions": "4", "emitted": "2", "relays": "1", "carried": "1", "resized": "1",
@@ -4388,6 +4422,67 @@ def check(_args):
             return 1
     print("ok   uscript-package: the doc block round-trips and goes stale when the rows move")
     return 0
+
+
+def _tree_file(tree, pkgname, cls):
+    """The tree's `<Package>/<Class>.uc`, matched case-insensitively (a package filename may differ in case)."""
+    for d in sorted(os.listdir(tree)):
+        if d.lower() == pkgname.lower() and os.path.isdir(os.path.join(tree, d)):
+            for fn in sorted(os.listdir(os.path.join(tree, d))):
+                if fn.lower() == (cls + ".uc").lower():
+                    return os.path.join(tree, d, fn)
+            raise ValueError("the tree has no %s.uc under %s" % (cls, pkgname))
+    raise ValueError("the tree has no %s directory" % pkgname)
+
+
+def run_tree_edits(args):
+    """Apply a declaration edit to the extracted tree with the writer's own cut/insert rule.
+
+    `tools/build.sh`'s change loop hands `--drop`/`--add` the same text edit the writer derives, so a declaration
+    edit is one flag on the command line: `--tree-drop PACKAGE/CLASS[.STATE].FUNCTION` cuts the declaration with
+    `drop_declaration` and `--tree-add PACKAGE/CLASS[.STATE].FUNCTION=DECLFILE` inserts the declaration file's text
+    at the end of the class body (or at the end of the named state's body). The file is read and written as UTF-8
+    of every byte -- the convention `tree_texts` reads -- with newlines preserved, so the insert is the exact
+    inverse the round trip measures and the writer's tree/derived comparison still agrees.
+    """
+    bad = 0
+    for spec in args.tree_drop or []:
+        try:
+            pkg, cls, state, fname = split_decl_spec(spec)
+            path = _tree_file(args.tree, pkg, cls)
+            with open(path, encoding="utf-8", newline="") as fh:
+                text = fh.read()
+            new, cut = drop_declaration(text, fname, state=state)
+        except (ValueError, OSError) as exc:
+            print("FAIL uscript-package: --tree-drop %s: %s" % (spec, exc))
+            bad += 1
+            continue
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(new)
+        print("TREE-DROP %s/%s.%s: -%d characters, -%d line(s)" % (pkg, cls, fname, cut[0], cut[1]))
+    for spec in args.tree_add or []:
+        if "=" not in spec:
+            print("FAIL uscript-package: --tree-add takes PACKAGE/CLASS[.STATE].FUNCTION=DECLFILE")
+            bad += 1
+            continue
+        where, declfile = spec.split("=", 1)
+        try:
+            pkg, cls, state, fname = split_decl_spec(where)
+            path = _tree_file(args.tree, pkg, cls)
+            with open(path, encoding="utf-8", newline="") as fh:
+                text = fh.read()
+            with open(declfile, encoding="utf-8", newline="") as fh:
+                decl = fh.read()
+            anchor = state_anchor(text, state) if state else None
+            new, at = insert_declaration(text, decl, anchor)
+        except (ValueError, OSError) as exc:
+            print("FAIL uscript-package: --tree-add %s: %s" % (spec, exc))
+            bad += 1
+            continue
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(new)
+        print("TREE-ADD  %s/%s.%s: +%d characters at %d" % (pkg, cls, fname, len(decl), at))
+    return 1 if bad else 0
 
 
 def main():
@@ -4441,6 +4536,13 @@ def main():
     ap.add_argument("--name-flags", metavar="WORD",
                     help="the flags word a name entry appended for a new declaration carries (default 0x70010, the "
                          "packages' modal word)")
+    ap.add_argument("--tree-drop", action="append", metavar="PACKAGE/CLASS[.STATE].FUNCTION",
+                    help="cut that declaration out of the extracted source tree (`--tree TREE`) with the writer's "
+                         "own rule: the change loop's text half when no `--edit` names the class")
+    ap.add_argument("--tree-add", action="append", metavar="PACKAGE/CLASS[.STATE].FUNCTION=DECLFILE",
+                    help="insert that declaration file into the extracted tree (`--tree TREE`), at the end of the "
+                         "class body or the named state's body")
+    ap.add_argument("--tree", metavar="TREE", help="the extracted source tree the --tree-drop/--tree-add modes edit")
     ap.add_argument("--roundtrip-new", action="append", metavar="PACKAGE/CLASS.FUNCTION=DECL",
                     help="add a declaration the corpus does not carry (with --body) and drop it again: the shipped "
                          "file must come back byte for byte")
@@ -4459,6 +4561,11 @@ def main():
         args.compile_tree = args.text_dir
     if args.check:
         return check(args)
+    if args.tree_drop or args.tree_add:
+        if not args.tree:
+            print("FAIL uscript-package: --tree-drop/--tree-add need --tree TREE")
+            return 2
+        return run_tree_edits(args)
     if args.write_doc or args.check_doc:
         path = args.write_doc or args.check_doc
         inv = args.csv or os.path.join(ROOT, "inventory", "package_emit.csv")
