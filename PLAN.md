@@ -3258,6 +3258,20 @@ report cites file-level evidence for each claim.
       four synthetic cases (`--check` of `uscript-package.py`). `docs/COMPILE.md` has the section, `docs/UNKNOWNS.md`
       U55 the update, `docs/PATH.md`'s stale "`L1` is `--`" sentence is corrected to the 1,200-of-1,200 row, and
       `docs/REBUILD.md` stage 6 names the one-tag blocks.
+      **The 112 operator declarations are written too, and no payload in the 18 packages is carried (2026-12-15):**
+      `tools/uscript-dis.py`'s `place_payload()` already placed the symbol-front shape; `tools/uscript-emit.py`'s
+      `functions_of` now reads `operator`/`preoperator`/`postoperator` declarations under
+      `native-operators.py`'s `compose()` name and compiles `Engine.MaplistRecord`'s two scripted `==` bodies
+      (23 and 89 bytes, byte-identical), while the writer takes the 110 `native` operator payloads from the relay
+      rule: `emitted` 11,687 -> **11,689**, `relays` 673 -> **783**, `carried` 112 -> **0**, 18 of 18 packages
+      still the shipped bytes (`inventory/package_emit.csv`, a new `operator_bodies` column). Their class-text pair
+      is the `;` of a native declaration or the body's first statement, named through the same `compose()`
+      (`tools/header-run.py`'s operator shape): pairs **12,360 -> 12,472 of 12,472**, 0 differ, 0 refused.
+      `tools/package-carried.py` splits the census's `operator` status (783 relays + 2 scripted = 112); U46 and
+      U52's counts move to 11,689 walked bodies, and `inventory/edit_invariance.csv` is regenerated (11,689
+      bodies, 11,671 identical; its one pair row 328/6 -> 329/5 was stale from an earlier writer change -- the base
+      commit's tools write the same). U56 records the answer; `docs/COMPILE.md`, `REBUILD.md`, `L1_READINESS.md`,
+      `PATH.md` and `docs/UNKNOWNS.md` U46/U52/U56 carry the numbers.
 - [~] 6.3 Ensure deterministic output (fixed timestamps, sorted names) so rebuilt packages diff cleanly between runs.
       **Measured for generated payloads (2026-11-30), still not claimed for a compiler.** Payloads are no longer
       only copied: stage 5-6 writes them from the emitter's output, and **two independent emit runs of the same

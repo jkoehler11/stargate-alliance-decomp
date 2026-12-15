@@ -7,7 +7,7 @@ whose edit is *not* in the corpus: it inserts a comment at the start of every fu
 tree, recompiles the corpus from that text, and requires
 
   * every body byte-identical to the shipped one -- a comment is not a statement, so the compiler must not see
-    it, and the corpus run's 11,687 rows are the control; and
+    it, and the corpus run's 11,689 rows are the control; and
   * the package writer to carry the edited class's *text* payload at its new length while every body's stays put,
     which is the cheapest real edit a compile loop makes.
 

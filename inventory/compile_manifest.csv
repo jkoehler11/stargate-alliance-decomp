@@ -191,7 +191,7 @@ Engine,MapVolume,1,0,1,0,read,1,1,0,1,
 Engine,MapVolumeViewPoint,0,0,0,0,empty,0,0,0,1,no-functions
 Engine,MaplistManager,55,0,55,0,read,55,55,0,1,
 Engine,MaplistManagerBase,29,0,29,0,empty,29,29,0,1,
-Engine,MaplistRecord,47,0,45,0,empty,45,45,0,1,
+Engine,MaplistRecord,47,0,47,0,empty,45,45,0,1,
 Engine,MatAction,0,0,0,0,read,0,0,0,1,no-functions
 Engine,MatActionWaitForEvent,0,0,0,0,read,0,0,0,1,no-functions
 Engine,MatDemoActor,0,0,0,0,read,0,0,0,1,no-functions

@@ -9,11 +9,11 @@ block below is generated from that artifact (and the two joins beside it) by `to
 `make ci` fails when it drifts from it.
 
 <!-- BEGIN l1-ready -->
-**Every walked body is modelled, and every modelled body is the package's own bytes: 11,687 of 11,687** (`inventory/uscript_emit.csv`; the `emit_differ.csv` census reads 0 differing and the residue from the same run is empty). **1,200 classes carry a body and all 1,200 are fully covered**, so the emitter's verdict is no longer what stands between a class and a rebuild.
+**Every walked body is modelled, and every modelled body is the package's own bytes: 11,689 of 11,689** (`inventory/uscript_emit.csv`; the `emit_differ.csv` census reads 0 differing and the residue from the same run is empty). **1,200 classes carry a body and all 1,200 are fully covered**, so the emitter's verdict is no longer what stands between a class and a rebuild.
 
 | set | classes | bodies |
 |---|---:|---:|
-| **fully covered today** -- every body modelled, so nothing in the emitter blocks them | **1,200** | 11,687 |
+| **fully covered today** -- every body modelled, so nothing in the emitter blocks them | **1,200** | 11,689 |
 | **one refusal away** -- a single body stands between the class and coverage | **0** | 0 |
 | the rest | 0 | 0 |
 
@@ -954,7 +954,7 @@ apart after the fact, which the runs on this page could not do.
 ## A whole package regenerated from emitted bodies is the shipped file (measured 2026-11-30)
 
 Every result above installs **one** body into a package that is otherwise copied, so "the emitter reproduces
-11,687 bodies" and "a package can be regenerated" were still separate claims. They are the same claim now:
+11,689 bodies" and "a package can be regenerated" were still separate claims. They are the same claim now:
 `tools/uscript-package.py` writes every `Function` payload from the emitter's own bytes (or, for the 673
 scriptless natives, as the relay its export's `Children` chain compiles to), recomputes the header dword at
 `name_end + 12`, and re-lays the file with every payload's new length, and on the shipped source tree the **18 of
@@ -964,14 +964,19 @@ scriptless natives, as the relay its export's `Children` chain compiles to), rec
 |---|---|
 | packages regenerated | **18 of 18**, each byte-identical to the shipped file |
 | `Function` payloads in them | **12,472** |
-| written from the emitter's output | **11,687** |
-| written as the native relay from the export's `Children` chain (673 of the 785 `locate()` refuses; `inventory/package_carried.csv`) | **673** |
-| carried (the 112 operator declarations, whose front names the operator symbol) | 112 |
+| written from the emitter's output | **11,689** (2 of them scripted operator bodies) |
+| written as the native relay from the export's `Children` chain (the 673 scriptless natives plus the 110 `native` operator declarations; `inventory/package_carried.csv`) | **783** |
+| carried | **0** |
 | payloads whose length changed | **0** — the no-op case; every size dword was still rewritten from its body |
 
-That is the same 11,687 the corpus walk models, plus the 673 relays the compiler's own rule for a `native`
-declaration gives, so the join loses nothing: a payload the emitter or the relay rule handles is a payload this
-writer writes, and the 112 it does not are named as carried rather than silently copied.
+That is the same 11,689 the corpus walk models (the 11,687 scripted bodies plus the two scripted operator bodies
+`Engine.MaplistRecord` declares with `operator(24) bool ==`), plus the 783 relays the compiler's own rule gives
+(the 673 scriptless natives and the 110 `native` operator declarations), so the join loses nothing: **every
+`Function` payload is written and none is carried**. The 112 operator declarations were the last payloads a writer
+copied, because their six-value front's sixth value names the operator **symbol** (`==`) rather than the export's
+composed record name (`EqualEqual_IntInt`); `place_payload()` places them, the relay rule writes the 110 native
+ones, and the emitter compiles the two scripted ones from the class text (`native-operators.py`'s `compose()`
+names each record, and each body reproduces the shipped bytes).
 
 **An edited class at a new length rebuilds inside its package.** `StargateMenus/MainMenu.uc`'s
 `"Build: "` → `"Build: X"` compiles `InitComponent` to **51 bytes** against the shipped 50; the package written
@@ -983,7 +988,9 @@ loop produces.
 **The class-text pair moves with the text, on every row (UNKNOWNS U46).** `--refresh-pairs` re-derives each
 `Function`'s `w1`/`w2` — the position of the body's first **compiled** statement inside the class's `ScriptText` —
 and the rule now agrees with the shipped pair on **11,687 of 11,687** anchored rows (the writer applies the
-same rule to the 673 relays too: **12,360 of 12,360** placed payloads); the 19 rows this page used to
+same rule to the 783 relays and the 112 operator declarations too: **12,472 of 12,472** placed payloads, an
+operator declaration's pair being the `;` of a `native` declaration or the body's first statement of a scripted
+one); the 19 rows this page used to
 carry as a residue were the anchor's definition, not a difference between the text and the compiled source (the
 section below names the three shapes). When the text changes the pair follows it, and the rows that must *not*
 move are the control: prepending `abcdef\n` to `PlayerController`'s text moves **335 of its 360** class-level
@@ -1127,8 +1134,8 @@ brace in the extracted tree, recompiles the corpus from that text, and asks ever
 | | |
 |---|---:|
 | bodies edited in the tree | **11,898** over **2,319** class files, 178,470 bytes inserted |
-| bodies the emitter walks from that text | **11,687**, in 16 of the 18 packages (`Fire` and `UnrealEd` carry no body) |
-| byte-identical to the shipped body | **11,669** |
+| bodies the emitter walks from that text | **11,689**, in 16 of the 18 packages (`Fire` and `UnrealEd` carry no body) |
+| byte-identical to the shipped body | **11,671** |
 | differing | **18** |
 | refused | **0** |
 
@@ -1147,7 +1154,7 @@ section below compiles those bodies from three edits -- a line inserted inside t
 inserted on the assert's own line, and a line inserted before the class declaration -- and only the two that
 add a line move it.
 
-For the other 11,669 the comment is invisible, which is what a compiler must be: the parser reads the same
+For the other 11,671 the comment is invisible, which is what a compiler must be: the parser reads the same
 statements, the type tables answer the same rows, and the bytes are the shipped ones because the text said
 the same thing. That is evidence a payload-copying tool could not have produced, and the only test on this
 page whose input the corpus does not contain.
@@ -1260,7 +1267,7 @@ instead of to the end of its line. With that, `d_char` and `d_line` are **0 on 1
 `inventory/header_run_residue.csv` holds **no change point**, and the profile's **1,201** classes are all `clean`,
 with **4,238,626** characters of class text sitting between two exact samples (the whole population, where 4,056,310
 was confirmed and 78,431 + 103,383 sat at an offset or across a step). The writer reaches the same answer from the
-payload side: `tools/uscript-package.py --refresh-pairs` derives **12,360 of 12,360** pairs and writes **18 of 18**
+payload side: `tools/uscript-package.py --refresh-pairs` derives **12,472 of 12,472** pairs and writes **18 of 18**
 packages byte-identical, so the compile loop's pairs are the compiler's positions rather than a search.
 
 `--check` drives three synthetic bodies — one per shape — and the old anchor fails all three, so the rule is gated
@@ -1301,7 +1308,7 @@ carrying the old candidate's **index** into the new text's candidate list, which
 second declaration of the name (a state override) because the list's shape had changed. It now calls `derive()`
 with the export's own state, so the shape-list comparison that refused an edit adding a second declaration of a
 name is gone. On the shipped tree the result is the shipped file: **18 of 18 packages identical,
-12,360 of 12,360 pairs exact, 0 differ, 0 refused**, and each run reports which separation named its pairs
+12,472 of 12,472 pairs exact, 0 differ, 0 refused**, and each run reports which separation named its pairs
 (`only` 9,703, `state` 1,983, `scripted` 1, `hint` 0). The writer passes no shipped pair to `derive()` at all, so
 a text the rule cannot place is refused rather than read off the old payload. A text that moves exercises the same path:
 prepending the 17-byte comment `// shift-b probe\n` to `GUI.GUIPage` moves **24 pairs by exactly that length, 0

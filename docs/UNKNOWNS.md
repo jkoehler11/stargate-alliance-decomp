@@ -7714,6 +7714,17 @@ body opening before it in its class file), with 0 bytes outside an operand movin
 does not" was a count that had not read the source: all 18 do, that body's last statement included
 (`docs/L1_READINESS.md`).
 
+**2026-12-15: the 112 operator declarations are placed by the same rule, so the writer's pair count is 12,472.**
+An operator declaration is spelled in the class text by its **symbol** while its export carries the compiler's
+composed record name (`EqualEqual_MapItemMapItem`), so `candidates()` had no spelling for it and the writer
+carried those 112 payloads. `tools/header-run.py` gains an **operator shape**: it reads the declaration at the
+head of its line, names the record through `native-operators.py`'s `compose()`, and anchors it like any other --
+the `;` of a `native` declaration (110 of the 112) or the body's first statement (the two scripted `==` of
+`Engine.MaplistRecord`). The pair is exact on all **112 of 112**, the writer's count moves **12,360 -> 12,472
+of 12,472** (0 differ, 0 refused) with the 18 packages still byte-identical, and `header_run.csv` is unchanged:
+its census derives only `status == ok`, so the 11,687 anchored scripted rows and the `docs/BYTECODE.md` block
+reproduce byte for byte. `docs/UNKNOWNS.md` U56 records the payload half.
+
 ## U48. 1,030 classes are named by no content, no script and no reachable default — measured, and narrowed to 174
 
 **Answered (2026-11-29): the defaults channel is real, and it is 144 classes of the residue.** `CUT_CONTENT.md`
@@ -7969,7 +7980,7 @@ are not written.
 
 ## U52. A construct the corpus never spells has no byte oracle — measured: 18 constructs, 13 refused by name, one emits, and the 15 declared operator rows compile to their token
 
-**Question.** `docs/COMPILE.md`'s compile stage compiles every body the shipped corpus walks (11,687 of 11,687
+**Question.** `docs/COMPILE.md`'s compile stage compiles every body the shipped corpus walks (11,689 of 11,689
 byte-identical), so a *new* shape — a construct no shipped body spells — is the one case with no shipped bytes to
 score against. `docs/PATH.md`'s critical-path item 2 asked what the front end does with one.
 
@@ -8027,8 +8038,8 @@ compiler would write the same bytes for a construct with no shipped body (no ora
 types, not a row the engine declares. `tools/uscript-emit.py --op-pairs` records every operator node the emitting
 path resolves (typed pair, row answered, token, branch; one record per emitted node, taken in `_emit_operator`), and
 `tools/uscript-operator-pairs.py` (`make operator-pairs`, `inventory/uscript_operator_pairs.csv`, `--check` in
-`make ci`) joins that census to a probe of every `(symbol, pair)` over ten types: **43,710 nodes over the 11,687
-bodies, 499 typed pairs, 32,550 on a pair the declaration table holds and 11,160 on one it does not** -- every one
+`make ci`) joins that census to a probe of every `(symbol, pair)` over ten types: **43,724 nodes over the 11,689
+bodies, 499 typed pairs, 32,560 on a pair the declaration table holds and 11,164 on one it does not** -- every one
 answered by a declared row through a named rule (`numeric` for byte/class, `int-promoted`, `string-cast`,
 `compound-target`, `byte-compound`, `float-site`, `promote-both`). The 36 `untyped` nodes are the struct comparisons
 (`==`/`!=` over `color`, `ipaddr`, `mapitem`, `voiceref`, `gameinfo.keyvaluepair`), compiled through the struct path
@@ -8167,3 +8178,28 @@ payloads the parse rejects as not clean. `docs/COMPILE.md` has the section.
 **What it does not settle.** A reference inside a block the locator does not place or vouch for (769 after the
 update above, 641 of them kinds that declare no property) is left alone by a drop, and a package whose subobject
 block was rewritten has been read back, not booted -- the disc is the runtime stream's instrument.
+
+
+## U56. The 112 operator declarations were the last payloads a whole-package writer copied — answered: they are written (measured 2026-12-15)
+
+**Question.** `docs/COMPILE.md`'s stage 6 writes every `Function` payload from the emitter or from the native
+relay rule except **112 operator declarations**, whose six-value front's sixth value names the operator **symbol**
+(`==`) and not the export's composed record name (`EqualEqual_IntInt`); those were copied verbatim, so "a whole
+package is regenerated" was 12,360 of 12,472 payloads.
+
+**Measured.** `tools/uscript-dis.py`'s `place_payload()` already places all 112 (it accepts the symbol front when
+the `Operator`/`PreOperator` flags are set) and `relay_body()` reproduces **110** of them -- the `native` operator
+rows of `Core.Object` (104) and `Engine` (6). The other **2** are scripted bodies `Engine.MaplistRecord` declares
+as `static final operator(24) bool ==` over `GameInfo.KeyValuePair` and over `MapItem` -- 23 and 89 bytes; the
+emitter now reads operator declarations too (`functions_of()` composes the record name through
+`native-operators.py`'s `compose()` and steps over the priority group `(24)`) and compiles both byte-identically.
+The writer accepts the placed symbol-front shape: `relays` 673 -> **783**, `emitted` 11,687 -> **11,689** (a new
+`operator_bodies` column counts the 2), `carried` 112 -> **0**, and all 18 packages remain the shipped bytes
+(`inventory/package_emit.csv`, `make package-emit`). Their class-text pair is placed by the same rule through
+`tools/header-run.py`'s operator shape (U46), so `pairs_exact` moves 12,360 -> **12,472 of 12,472**.
+`tools/package-carried.py`'s join splits the census's `operator` status into relays and the 2 scripted bodies:
+783 + 2 + 0 = 673 scriptless + 112 operator.
+
+**What it does not settle.** Nothing here is booted: the 18 packages are the shipped bytes, so the change is
+that no payload is copied rather than a behavioural diff; a disc built from a regenerated `System/` remains the
+runtime stream's instrument.

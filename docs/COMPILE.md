@@ -254,13 +254,15 @@ own bytes, recomputes the header dword at `name_end + 12` (the script's in-memor
 with every payload's length — the names, imports and exports tables move. The **785 payloads `uscript-dis.locate()`
 refuses** are two populations: the **673 scriptless natives** (no epilogue to place a script in, 5 of them Net) are
 written too, as the **relay** their export's `Children` chain compiles to — one `NativeParm` (`0x29`) per `Parm`
-parameter in chain order, then `EndOfScript` (`0b 47`) — and the **112 operator declarations** are the only
-payloads carried unchanged, because their six-value front's last value names the operator symbol (`==`) rather
-than the export's name. The relay rule reproduces the shipped body on **783 of the 785** — all 673 written, plus
-110 of the 112 operators, which are carried for their front; the other 2 (`Engine.MaplistRecord`'s equality
-operators) carry a compiled body whose front names the symbol. The join of `package_emit.csv`'s `relays +
-carried` against `matching_baseline.csv`'s `scriptless + operator` is exact on all 18 packages (`make
-package-carried`, `inventory/package_carried.csv`).
+parameter in chain order, then `EndOfScript` (`0b 47`) — and the **112 operator declarations**, whose six-value
+front's last value names the operator **symbol** (`==`) rather than the export's composed record name
+(`EqualEqual_IntInt`). `place_payload()` places both: the relay rule writes the **110** `native` operator rows,
+and the other **2** — `Engine.MaplistRecord`'s `==` over `GameInfo.KeyValuePair` and over `MapItem` — are
+**compiled by the emitter** from the class text, where `native-operators.py`'s `compose()` gives the record name
+(23 and 89 bytes, both byte-identical to the shipped bodies). So **12,472 of 12,472 `Function` payloads are
+written — 11,689 emitter bodies and 783 relays, none carried** — and the join of `package_emit.csv`'s
+`relays + operator_bodies + carried` against `matching_baseline.csv`'s `scriptless + operator` is exact on all 18
+packages (`make package-carried`, `inventory/package_carried.csv`).
 
     make package-emit OUT=$WORK/package-emit            # the artifact below, from an emit of the shipped tree
 
@@ -268,14 +270,14 @@ package-carried`, `inventory/package_carried.csv`).
 
 **18 of 18 packages regenerated from emitted bodies are the shipped file, byte for byte.**
 
-12,472 `Function` payloads, **11,687 written from the emitter's output**, **673 native relays** from the export's `Children` chain, 112 carried; the class-text pair the writer re-derives agrees with the shipped pair on **12,360 of 12,360** rows. With `--text-dir` it also writes **2,319 `ScriptText` payloads** from the tree, **0 of them changed** and 0 resized.
+12,472 `Function` payloads, **11,689 written from the emitter's output** (**2** of them scripted operator bodies), **783 native relays** from the export's `Children` chain, 0 carried; the class-text pair the writer re-derives agrees with the shipped pair on **12,472 of 12,472** rows. With `--text-dir` it also writes **2,319 `ScriptText` payloads** from the tree, **0 of them changed** and 0 resized.
 
 | package | functions | from the emitter | native relays | carried | pair exact | pair differs | payloads resized | texts written | texts changed | file bytes | identical |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `AmbientCreatures.u` | 97 | 97 | 0 | 0 | 97 | 0 | 0 | 18 | 0 | 73,342 | yes |
-| `Core.u` | 214 | 19 | 91 | 104 | 110 | 0 | 0 | 7 | 0 | 79,165 | yes |
+| `Core.u` | 214 | 19 | 195 | 0 | 214 | 0 | 0 | 7 | 0 | 79,165 | yes |
 | `Editor.u` | 37 | 23 | 14 | 0 | 37 | 0 | 0 | 16 | 0 | 457,514 | yes |
-| `Engine.u` | 3,842 | 3,396 | 438 | 8 | 3,834 | 0 | 0 | 367 | 0 | 3,090,635 | yes |
+| `Engine.u` | 3,842 | 3,398 | 444 | 0 | 3,842 | 0 | 0 | 367 | 0 | 3,090,635 | yes |
 | `Fire.u` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 15,474 | yes |
 | `GUI.u` | 800 | 719 | 81 | 0 | 800 | 0 | 0 | 148 | 0 | 658,290 | yes |
 | `GamePlay.u` | 382 | 382 | 0 | 0 | 382 | 0 | 0 | 262 | 0 | 334,722 | yes |
@@ -294,8 +296,8 @@ package-carried`, `inventory/package_carried.csv`).
 
 **The no-op case is the measurement, and it is exact.** On the shipped source tree the emitter's body *is* the
 shipped body, so a package written from that output has to equal the shipped file; all eighteen do, with 12,472
-`Function` payloads of which **11,687 are written from the emitter's bytes**, 673 as the native relay from the
-`Children` chain, and 112 are carried. A no-op rebuild
+`Function` payloads of which **11,689 are written from the emitter's bytes** (the 11,687 scripted bodies plus
+the two scripted operator bodies), 783 as the native relay from the `Children` chain, and none is carried. A no-op rebuild
 that returned the input would prove nothing here — `pkg-write.py --rebuild` already does that — and this one does
 not: the payloads are re-spliced, the size dwords are rewritten from the new bodies by the widening rule, and the
 tables are placed again from the settled layout.
@@ -312,8 +314,10 @@ class moves: the package is a function of the emitted bodies.
 the body's first **compiled statement**. Three things that look like a statement are not one, and each used to be
 read as a text difference — an `#ifdef` arm this build did not compile (`#ifdefPS2`/`#ifdefPC`; the build compiled
 the XBox arms), a `local` declaration split over two lines, and a `const` declaration inside a body. Skipping the
-three, the writer derives **12,360 of 12,360** pairs (the 11,687 walked bodies and the 673 relays) to the shipped
-(line, character) and leaves **nothing** as shipped: before the rule it was 11,668, with the 19 rows `docs/UNKNOWNS.md` U46 named. The reader that measures the
+three, the writer derives **12,472 of 12,472** pairs (the 11,689 emitter bodies and the 783 relays) to the shipped
+(line, character) and leaves **nothing** as shipped: before the rule it was 11,668, with the 19 rows `docs/UNKNOWNS.md` U46 named. An operator declaration's pair is the `;` of a `native` declaration or the body's first
+statement of a scripted one, under the composed record name (`header-run.py`'s operator shape, which reads
+`native-operators.py`'s `compose()`). The reader that measures the
 same thing (`tools/header-run.py`, `make header-run`) moves with it, so the two tools are one rule, and its
 `--check` drives three synthetic bodies — one per shape — because a gate that only re-reads a CSV cannot see it
 regress.
@@ -373,8 +377,8 @@ One word — `"Build: "` → `"Build: X"` — and every stage runs to PASS:
 |---|---|
 | `source-tree` + `EDIT` | `MainMenu.uc` replaced in the pre-merge tree: 2,094 → 2,095 characters |
 | `merge-defaults`, `defaults-streams` | PASS |
-| `compile` | 11,687 of 11,687 bodies walked; the residue is **one** row, `MainMenu.InitComponent` — the edit |
-| `repack` | 18 packages, 12,472 `Function` payloads (11,687 written, 673 relays, 112 carried), **2 payloads resized** (the function 81 → 82 and the text 2,094 → 2,095), 2,319 texts written with **1 changed**; `StargateMenus.u` 285,884 → **285,886**; **17 identical**, 0 refused |
+| `compile` | 11,689 of 11,689 bodies walked; the residue is **one** row, `MainMenu.InitComponent` — the edit |
+| `repack` | 18 packages, 12,472 `Function` payloads (11,689 written, 783 relays, 0 carried), **2 payloads resized** (the function 81 → 82 and the text 2,094 → 2,095), 2,319 texts written with **1 changed**; `StargateMenus.u` 285,884 → **285,886**; **17 identical**, 0 refused |
 | `write-check-data` | 18 records for the placed tree, read back 18 of 18 |
 | `package-check` | 17 records present, **16 reproduce**, `StargateMenus.u` the named edit |
 | `manifest` | **17 identical, 1 expected edit** (`StargateMenus.u`, sha256 `be637e55…`) |
@@ -909,7 +913,7 @@ a rebuild would not describe (`--check` in `make ci`, no dump).
 | `AmbientCreatures` | 18 | 97 | 34 | 59 | 0 | 18 |
 | `Core` | 7 | 19 | 0 | 53 | 0 | 7 |
 | `Editor` | 16 | 23 | 0 | 37 | 0 | 16 |
-| `Engine` | 367 | 3396 | 365 | 3262 | 0 | 367 |
+| `Engine` | 367 | 3398 | 365 | 3262 | 0 | 367 |
 | `Fire` | 7 | 0 | 0 | 0 | 0 | 7 |
 | `GUI` | 148 | 719 | 5 | 734 | 0 | 148 |
 | `GamePlay` | 262 | 382 | 38 | 334 | 0 | 262 |
@@ -924,7 +928,7 @@ a rebuild would not describe (`--check` in `make ci`, no dump).
 | `UPreview` | 4 | 13 | 2 | 11 | 0 | 4 |
 | `UWindow` | 78 | 731 | 8 | 720 | 0 | 78 |
 | `UnrealEd` | 12 | 0 | 0 | 0 | 0 | 12 |
-| **all** | **2319** | **11687** | **2137** | **9683** | **0** | **2319** |
+| **all** | **2319** | **11689** | **2137** | **9683** | **0** | **2319** |
 
 <!-- /generated -->
 
@@ -938,7 +942,7 @@ pair rule is exact on 11,687 of 11,687 anchored rows, so no class carries the la
 class that declares script functions and has no emitted body; that last shape is the one the join exists to catch,
 and it is **0 classes** today.
 
-**What the join proves.** Every one of the 2,319 classes is written from this project's own output: 11,687 bodies,
+**What the join proves.** Every one of the 2,319 classes is written from this project's own output: 11,689 bodies,
 9,683 flags words exact, 2,319 defaults states accounted, and no class where a declared script function has nothing
 behind it. What it does not prove is that the *set* is closed: the manifest reads the artifacts, so a class missing
 from all four is a class it cannot see -- `inventory/classes.csv` is the roster the readiness table is built from,
@@ -1273,7 +1277,7 @@ declined by `_compound` and fell through the statement walk to `emit_call`, whic
 statement walk cannot bound (a receiver, or a statement after the call)*, a message pointing at a receiver. The walk
 now names the declined operator (`a compound assignment whose operator this build installs no function for
 (`%=`)`); `--check` holds all seven and a `Health += 3;` control (an injected spelling must still emit), and the
-corpus emit is unchanged: 11,687 of 11,687 identical, `inventory/uscript_emit.csv` sha256 equal.
+corpus emit is unchanged: 11,689 of 11,689 identical (the same sha256 before and after that patch).
 
 **What it does not settle** is whether an emitted byte for a new construct is what the compiler would write — that
 needs an oracle (a `ucc` or a boot), and a rule's output on a construct with no shipped body is reachability, not
@@ -1362,11 +1366,11 @@ at a neutral site — so the answer is the whole matrix over that vocabulary, no
 to spell.
 
 <!-- generated:operator-pairs -->
-**43710 operator node(s) resolved over the corpus's 11,687 bodies** across 499 distinct typed pair(s) -- **32550** on a pair the declaration table holds and **11160** on one it does not, each through a named rule. The neutral-site probe asks the same question of every `(symbol, pair)` over the probe's 10 types: **3300** cells, 738 resolve and **2562** have neither a row nor a rule.
+**43724 operator node(s) resolved over the corpus's 11,689 bodies** across 499 distinct typed pair(s) -- **32560** on a pair the declaration table holds and **11164** on one it does not, each through a named rule. The neutral-site probe asks the same question of every `(symbol, pair)` over the probe's 10 types: **3300** cells, 738 resolve and **2562** have neither a row nor a rule.
 
 | rule | what it is | corpus nodes | pairs | pairs the table lacks | probe cells |
 |---|---|---:|---:|---:|---:|
-| `exact` | the typed pair is a row of the declaration table | 32332 | 76 | 0 | 90 |
+| `exact` | the typed pair is a row of the declaration table | 32342 | 76 | 0 | 90 |
 | `numeric` | `byte` promoted to `int` (or a class name to `object`), then the promoted pair's row | 5555 | 319 | 319 | 50 |
 | `int-promoted` | an `int` side promoted to `float` and the `(float, float)` row used (right side, then left, then both) | 3203 | 38 | 35 | 80 |
 | `compound-target` | a compound assignment's row chosen by the target's declared type | 224 | 12 | 12 | 168 |
@@ -1375,11 +1379,11 @@ to spell.
 | `promote-both` | a promoted subtree takes the `(float, float)` row of a both-`int` pair | 1 | 1 | 0 | 0 |
 | `string-cast` | the `(string, string)` row with the non-string side cast by the image's cast table | 2142 | 51 | 51 | 304 |
 | `no-index` | a declaration with no `native(N)` token: a `FinalFunction` on the operator's own record | 1 | 1 | 0 | 6 |
-| `untyped` | no operator row: a struct comparison (the struct path) in the corpus, or a pair the table declines | 36 | 5 | 5 | 0 |
+| `untyped` | no operator row: a struct comparison (the struct path) in the corpus, or a pair the table declines | 40 | 5 | 5 | 0 |
 
 **Closed against the other census.** The declaration table holds **97** binary rows and `inventory/native_opcodes.csv` gives a site to **80** of them; the corpus census selects **81** declared rows -- those 80 and `ClockwiseFrom/int/int` -- and never selects the other **16** (14 token-bearing row(s) with no site, 2 tokenless declaration(s)).
 
-The `untyped` corpus rows are the struct comparisons -- `!=` over `color`; `==` over `voiceref`, `gameinfo.keyvaluepair`, `mapitem`, `ipaddr` (36 node(s)) -- which `_emit_operator` compiles through its struct path (`StructCmpEq` or a class-declared operator record) rather than an operator row.
+The `untyped` corpus rows are the struct comparisons -- `!=` over `color`; `==` over `gameinfo.keyvaluepair`, `voiceref`, `mapitem`, `ipaddr` (40 node(s)) -- which `_emit_operator` compiles through its struct path (`StructCmpEq` or a class-declared operator record) rather than an operator row.
 
 The pairs the declaration table lacks, by the nodes that use them:
 
@@ -1424,7 +1428,7 @@ that spells one gets a named refusal, the same limit `tools/uscript-constructs.p
 *spelling*.
 
 **What it does not settle** is what the compiler would write for a pair the corpus never spells: the rules are this
-front end's model of the shipped bytes on 11,687 bodies, not an independent oracle, and the probe's 2,562 declined
+front end's model of the shipped bytes on 11,689 bodies, not an independent oracle, and the probe's 2,562 declined
 cells are declines, not measurements — U52's byte-oracle half is unchanged (a `ucc` or a boot). `--check` reads no
 dump: it reconciles every row's declared column and token against `native_operators.csv`, joins the selected rows
 to `inventory/native_opcodes.csv` (both directions), and **recomputes the whole probe half live**, so a rule change
@@ -1534,7 +1538,7 @@ was rewritten is the runtime stream's instrument.
 ## What still has to be true before 3.6 can start
 
 1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route or the
-   critical path: the front end here compiles the 11,687 bodies it walks to the shipped bytes, a whole package
+   critical path: the front end here compiles the 11,689 bodies it walks to the shipped bytes, a whole package
    written from that output is the shipped file, the class's `ScriptText` payload is written from the same tree,
    and the defaults a class carries are accounted for on **2,319 of 2,319** classes. A declaration the corpus
    does not carry is compiled too, once its record exists (`--compile-tree`, two passes: the record with the bare
@@ -1574,7 +1578,7 @@ was rewritten is the runtime stream's instrument.
   the number is: the emitter's reproduction, not a boot (`docs/L1_READINESS.md`); the `bootable rebuild (6.x)`
   row is the one still unmeasured.
 * ~~Whether the classes that are ready would produce byte-identical bytecode.~~ **The text-only half is
-  measured**: an edit that adds a comment and no statement leaves **11,669 of 11,687** bodies byte-identical, and
+  measured**: an edit that adds a comment and no statement leaves **11,671 of 11,689** bodies byte-identical, and
   the 18 that move are the bodies carrying an `assert`, whose operand the compiler writes from the text's position
   (`tools/uscript-invariance.py`, `make edit-invariance`, `docs/L1_READINESS.md`). What is still open is a body
   whose *statements* differ -- the 3.7 comparator -- not the layout.

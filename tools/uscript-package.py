@@ -6,9 +6,11 @@
 in this file: every `Function` payload in a package is written from the emitter's own output, the header dword at
 `name_end + 12` (the script's in-memory size, `docs/L1_READINESS.md`) is recomputed from the new body, and the file
 is laid out again with every payload's new length -- the three tables move, the size words move, and the 673 native
-relays the emitter does not walk are written from their `Children` chain (one `NativeParm` per parameter, 0x29);
-the only payloads carried unchanged are the 112 **operator declarations**, whose front's sixth value names the
-operator symbol rather than the export's name.
+relays the emitter does not walk are written from their `Children` chain (one `NativeParm` per parameter, 0x29).
+The 112 **operator declarations** are written too: their front's sixth value names the operator **symbol**
+(`==`) rather than the export's composed name (`EqualEqual_IntInt`), so `place_payload()` places them and the
+same relay rule writes the 110 native ones, while the two scripted `==` bodies (`Engine.MaplistRecord`) are the
+emitter's own -- every one of the 12,472 `Function` payloads in the 18 packages is generated, none carried.
 
 The no-op case is what makes the rest checkable: on shipped source the emitter's body *is* the shipped body, so a
 package regenerated this way must equal the shipped file byte for byte. Run it on a tree with one class edited and
@@ -107,7 +109,7 @@ from ue2pkg import Package                                        # noqa: E402
 import ue2pkg                                                     # noqa: E402
 
 MARKERS = ("<!-- generated:package-emit -->", "<!-- /generated -->")
-COLUMNS = ["package", "functions", "emitted", "relays", "carried", "missing", "pairs_exact", "pairs_differ",
+COLUMNS = ["package", "functions", "emitted", "relays", "operator_bodies", "carried", "missing", "pairs_exact", "pairs_differ",
            "pairs_absent", "resized", "texts", "texts_changed", "texts_resized", "bytes_shipped", "bytes_rebuilt",
            "identical", "sha256", "note", "dropped"]
 
@@ -2508,16 +2510,22 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         st["functions"] += 1
         status, old_body, start, end, name_end, _front = sd.locate(e, pkg.data)
         is_relay = False
+        is_symbol = False
         if status != "ok" or old_body is None or name_end is None:
-            # The 673 natives `locate()` leaves out have a relay body and no epilogue; the 112 operator
-            # declarations are carried here because their six-value front names the operator symbol and
-            # the class text's pair rule has no spelling for a composed name yet (`docs/COMPILE.md`).
+            # `locate()` answers the 673 scriptless natives and the 112 operator declarations by their own
+            # shape: a native's body is the relay (one `NativeParm` per parameter), and an operator declaration's
+            # six-value front's sixth value names the **symbol** (`==`) rather than the export's composed record
+            # name (`EqualEqual_IntInt`). `place_payload()` places both; the relay rule below writes the 110
+            # native operator bodies, and the class-text pair rule places the composed name through
+            # `header-run.py`'s operator shape, while the two scripted `==` bodies are the emitter's
+            # (`uscript-emit.py` composes the same name through `native-operators.py`).
             placed = None
             if status != "ok" and not (st.get("dropped_set") or added):
                 placed = sd.place_payload(e, pkg.data)
-            if placed is not None and not placed["symbol_front"]:
+            if placed is not None:
                 old_body, start, end, name_end = placed["body"], placed["start"], placed["end"], placed["name_end"]
                 status = "placed"
+                is_symbol = bool(placed.get("symbol_front"))
             else:
                 st["carried:" + str(status)] += 1
                 st["carried"] += 1
@@ -2533,8 +2541,9 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         body = bodies.get(key)
         if body is None and status == "placed":
             # A native relay is a compiler rule, not a body the emitter walks: one NativeParm per
-            # parameter, read off the export's own Children chain. A placed payload whose body is not
-            # that relay (the two operator declarations that carry a compiled body) stays carried.
+            # parameter, read off the export's own Children chain (`relay_body`). A placed payload whose body is
+            # not that relay (the two scripted `==` operator bodies of `Engine.MaplistRecord`) is the emitter's
+            # and answers `carried:operator-script` only when the emit run did not supply it.
             relay = sd.relay_body(pkg, e)
             if relay is not None and relay == old_body:
                 body, is_relay = relay, True
@@ -2624,7 +2633,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 # The pair is a position in the class text, so an edit asks the **text** where the declaration now
                 # sits rather than carrying an index through the old candidate list: `hr.derive` names the position
                 # from the declaration's own state and the shape that offered it, with no shipped value at all --
-                # the corpus derives 11,687 of 11,687 anchored rows from the text the compiler parsed
+                # the corpus derives 11,687 of 11,687 anchored rows from the text the compiler parsed (and the
+                # 112 operator declarations by their composed record name, `header-run.py`'s operator shape)
                 # (`docs/L1_READINESS.md`), so a text the rule cannot place is refused instead of read off the old
                 # payload. That is what makes an edit which adds a second declaration of the name -- a state
                 # override -- a position instead of a refusal, and it leaves `pairs_refused` meaning the text no
@@ -2662,6 +2672,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         shipped[idx] = payload
         if not is_relay:
             st["emitted"] += 1
+            if is_symbol:
+                # An operator declaration whose body the emitter compiled (the front names its symbol, so the
+                # relay rule is not what it needs): a subset of `emitted`, counted so `package-carried.py` can
+                # split the census's `operator` status into relayed and scripted bodies.
+                st["operator_bodies"] += 1
 
     defaults_written = {}
     for e in pkg.exports:
@@ -3219,9 +3234,9 @@ def run(args):
             st["add_emitted"] = len(compiled)
             st["add_emitted_stubs"] = sum(1 for b in compiled.values() if b == PLACEHOLDER)
         row = {c: "" for c in COLUMNS}
-        for c in ("functions", "emitted", "relays", "carried", "missing", "resized", "texts", "texts_changed",
-                  "texts_resized", "bytes_shipped", "bytes_rebuilt", "identical", "sha256", "pairs_exact",
-                  "pairs_differ", "pairs_absent", "dropped"):
+        for c in ("functions", "emitted", "relays", "operator_bodies", "carried", "missing", "resized", "texts",
+                  "texts_changed", "texts_resized", "bytes_shipped", "bytes_rebuilt", "identical", "sha256",
+                  "pairs_exact", "pairs_differ", "pairs_absent", "dropped"):
             row[c] = st.get(c, 0)
         row["package"] = st.get("package", os.path.basename(path))
         if built is None:
@@ -3332,11 +3347,13 @@ def run(args):
     if args.csv:
         write_csv(args.csv, rows)
     total = {c: sum(int(r[c] or 0) for r in rows if str(r[c]).isdigit()) for c in
-             ("functions", "emitted", "relays", "carried", "missing", "resized", "texts", "texts_changed",
-              "texts_resized", "pairs_exact", "pairs_differ", "pairs_absent")}
-    print("total: %d package(s), %d Function payload(s), %d written from the emitter, %d relay(s), %d carried, "
-          "%d payload(s) changed length, %d ScriptText payload(s) written (%d changed); %d identical, %d refused%s"
-          % (len(rows), total["functions"], total["emitted"], total["relays"], total["carried"], total["resized"],
+             ("functions", "emitted", "relays", "operator_bodies", "carried", "missing", "resized", "texts",
+              "texts_changed", "texts_resized", "pairs_exact", "pairs_differ", "pairs_absent")}
+    print("total: %d package(s), %d Function payload(s), %d written from the emitter (%d operator bodies), "
+          "%d relay(s), %d carried, %d payload(s) changed length, %d ScriptText payload(s) written (%d changed); "
+          "%d identical, %d refused%s"
+          % (len(rows), total["functions"], total["emitted"], total["operator_bodies"], total["relays"],
+             total["carried"], total["resized"],
              total["texts"], total["texts_changed"], sum(1 for r in rows if str(r["identical"]) == "1"), bad,
              (", %d declaration(s) dropped" % sum(int(r.get("dropped") or 0) for r in rows))
              if any(str(r.get("dropped") or "") not in ("", "0") for r in rows) else ""))
@@ -3711,10 +3728,12 @@ def block(rows):
     lines = ["**%d of %d packages regenerated from emitted bodies are the shipped file, byte for byte.**"
              % (sum(1 for r in rows if str(r.get("identical")) == "1"), len(rows)),
              "",
-             "%s `Function` payloads, **%s written from the emitter's output**, **%s native relays** from the export's `Children` chain, %s carried; the class-text pair the"
+             "%s `Function` payloads, **%s written from the emitter's output** (**%s** of them scripted operator "
+             "bodies), **%s native relays** from the export's `Children` chain, %s carried; the class-text pair the"
              " writer re-derives agrees with the shipped pair on **%s of %s** rows. With `--text-dir` it also writes"
              " **%s `ScriptText` payloads** from the tree, **%s of them changed** and %s resized."
-             % (num(total("functions")), num(total("emitted")), num(total("relays")), num(total("carried")),
+             % (num(total("functions")), num(total("emitted")), num(total("operator_bodies")), num(total("relays")),
+                num(total("carried")),
                 num(total("pairs_exact")),
                 num(total("pairs_exact") + total("pairs_differ")), num(total("texts")), num(total("texts_changed")),
                 num(total("texts_resized"))),
@@ -3796,6 +3815,24 @@ def check(_args):
               % (differ, seen))
         return 1
     print("ok   uscript-package: every artifact row's emitted body equals the shipped body (%d rows)" % seen)
+
+    # The join's other half: no `Function` payload in any of the 18 packages is carried any more -- every one is
+    # an emitter body or a relay from the export's `Children` chain. A writer that silently went back to copying
+    # an operator declaration (or any other shape) would leave `carried` non-zero while the emit artifact above
+    # still passed, which is the gap this gate closes.
+    pemit = os.path.join(ROOT, "inventory", "package_emit.csv")
+    if os.path.exists(pemit):
+        with open(pemit, newline="", encoding="utf-8") as fh:
+            tot = collections.Counter()
+            for r in csv.DictReader(fh):
+                for col in ("functions", "emitted", "relays", "carried"):
+                    tot[col] += int(r[col] or 0)
+        if tot["carried"] or tot["functions"] != tot["emitted"] + tot["relays"]:
+            print("FAIL uscript-package: %d of %d Function payloads are still carried"
+                  % (tot["carried"], tot["functions"]))
+            return 1
+        print("ok   uscript-package: every Function payload is written (%d emitter + %d relay, 0 carried)"
+              % (tot["emitted"], tot["relays"]))
 
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "synth.u")

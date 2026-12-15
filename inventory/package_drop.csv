@@ -1,2 +1,2 @@
-package,functions,emitted,relays,carried,missing,pairs_exact,pairs_differ,pairs_absent,resized,texts,texts_changed,texts_resized,bytes_shipped,bytes_rebuilt,identical,sha256,note,dropped
-StargateMenus.u,333,333,0,0,0,329,0,0,1,1,1,1,285884,285782,0,39a93cf5929d5200,pairs shifted 4 (exact 3),1
+package,functions,emitted,relays,operator_bodies,carried,missing,pairs_exact,pairs_differ,pairs_absent,resized,texts,texts_changed,texts_resized,bytes_shipped,bytes_rebuilt,identical,sha256,note,dropped
+StargateMenus.u,333,333,0,0,0,0,329,0,0,1,1,1,1,285884,285782,0,39a93cf5929d5200,pairs shifted 4 (exact 3),1
