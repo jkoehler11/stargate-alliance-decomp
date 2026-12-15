@@ -8291,15 +8291,44 @@ differ). Two refusals stay: a property the block carries only as an indexed elem
 `undeclared` by the compiler, so `--default-edit IpDrv/MasterServerUplink.NoSuchProp=1` still fails
 `defaults-streams` (`refused undeclared`).
 
-`StargateMenus/SaveGamePanel.bIsSave=True` -- a declared `UBoolProperty` the class's three-line block does not
-spell (`SGCentralPanel`, `cPanel` only) -- compiles the stream 28 -> **32** bytes and moves `StargateMenus.u`
-285,884 -> **285,888** (sha `14e2ab7e84264ebc`), one payload differs, the block reads back as the compiled stream
-at the payload end (`inventory/package_defaults_edit.csv`, a fifth row; `make package-defaults-edit`). Through
+`StargateMenus/SaveGamePanel.bIsSave=True` -- a declared `UBoolProperty` the class's block does not spell --
+compiles the stream 28 -> **32** bytes and moves `StargateMenus.u` 285,884 -> **285,888** (sha
+`14e2ab7e84264ebc` when the tag was appended last; `77beb3c96fc66946` at its declaration rank, below), one
+payload differs, the block reads back as the compiled stream at the payload end
+(`inventory/package_defaults_edit.csv`, a fifth row; `make package-defaults-edit`). Through
 `tools/build.sh --target hybrid --emit --default-edit 'StargateMenus/SaveGamePanel.bIsSave=True'` every stage is
 PASS with **17 identical + 1 expected edit** and the same sha (`docs/COMPILE.md`); `uscript-defaults.py --check`
 drives the append on an empty block, the appended tag compiled last, the indexed refusal and the `undeclared`
 refusal with no dump.
 
-**What it does not settle.** Nothing boots: the edited package is the disc experiment's input. The tag is appended
-last, not placed in the class's declaration order, because the text the compiler is handed is the block's line
-list and a hand-added `defaultproperties` line goes at the end.
+**What it does not settle.** Nothing boots: the edited package is the disc experiment's input. The tag was
+appended last here, not placed in the class's declaration order, because the text the compiler is handed is the
+block's line list and a hand-added `defaultproperties` line goes at the end -- superseded by the update below.
+
+**Updated (2026-12-15, later): the added line is placed at its declaration rank, an indexed element is editable,
+and a class with no block gains one.** Three shapes remained, and each has its own refusal in the code above:
+
+* **Declaration order.** `apply_edit` now inserts an added line where the class chain declares the property
+  (`declaration_order` over the tree `var` lines with the emitter's own `VAR_DECL_MOD`, derived-first).
+  `uscript-defaults.py SYSTEM --tree TREE --order-stats` scores the rule against the shipped blocks: of 1,986
+  located blocks, 317 are one-tag, 188 repeat a property name and 881 carry a tag name that resolves to no `var`
+  line; of the **600** whose every tag resolves, **591 ascend** the derived-first order and 9 do not. The
+  `SaveGamePanel.bIsSave` row still moves the stream 28 -> 32 bytes, now with the new `Bool` tag **second** (after
+  the class's own `SavedGames`, ahead of the inherited `bTabStop`/`StyleName`): sha `77beb3c96fc66946`, file
+  285,884 -> 285,888.
+* **Indexed element.** `--default-edit PACKAGE/CLASS[.SUBOBJECT].PROPERTY(INDEX)=VALUE` rewrites one element line
+  (`Months(3)=April`); a block with no such index is refused `edit-index-absent` and a plain `PROPERTY` edit of an
+  indexed-only line stays `edit-property-absent`. `StargateVehicles/AlkeshBomber.KParams0.KInertiaTensor(3)=5.5`
+  compiles the subobject block 66 -> 66 bytes, file 498,874 unchanged (sha `d38a7a9ae6417d13`), one payload differs.
+* **A class with no block.** 333 classes meet no `block_of` block at all (196 `no-declared-name`, 137 `no-block`).
+  An edit on one compiles the block from its tree text (usually empty) and the manifest names `start` at the
+  payload's end with `shipped_length` 0, so `uscript-package.py --defaults-dir` appends it: `UWindow/UWindowList.
+  CompareCount=3` writes an 8-byte stream (`73 11 22 03 00 00 00 00`), file 652,275 -> 652,283 (sha
+  `974726ea4a1a59fe`), and `block_of` locates the block again on the written package. `Core.Locale` names the
+  limit: its `var const localized string Months[12]` has no property record in the metadata, so `Months(3)` still
+  refuses `undeclared`.
+
+`inventory/package_defaults_edit.csv` carries all **seven** rows (the fifth's sha moved to
+`77beb3c96fc66946`), `docs/COMPILE.md` has the section and table, and `uscript-defaults.py --check` holds the
+append, the rank insertion, the indexed rewrite and all three refusals with no dump. Nothing boots; the edited
+packages are the disc experiment's input.

@@ -2734,11 +2734,20 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             continue
         start, slen, stream = defaults[key]
         payload = blobs[e["index"]]
-        props, end, why = ps.read_block(payload[start:], pkg, False)
-        if why != "None" or end != slen:
-            problems.append("%s: the manifest names a %d-byte block at %d, the payload reads %s at %d"
-                            % (pkg.name(e["name"]), slen, start, why, end))
-            continue
+        if slen == 0:
+            # A class the locator places no block for carries no defaults stream: its payload is the record
+            # only, and the manifest row names `start` at the payload's own end with `shipped_length` 0, so the
+            # block the edit compiled is **appended** (`docs/UNKNOWNS.md` U58).
+            if start != len(payload) or not stream:
+                problems.append("%s: the manifest names a new %d-byte block at %d, the payload is %d"
+                                % (pkg.name(e["name"]), len(stream), start, len(payload)))
+                continue
+        else:
+            props, end, why = ps.read_block(payload[start:], pkg, False)
+            if why != "None" or end != slen:
+                problems.append("%s: the manifest names a %d-byte block at %d, the payload reads %s at %d"
+                                % (pkg.name(e["name"]), slen, start, why, end))
+                continue
         payload = payload[:start] + stream + payload[start + slen:]
         st["defaults"] += 1
         if len(stream) != slen:

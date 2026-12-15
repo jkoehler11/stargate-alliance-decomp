@@ -23,8 +23,10 @@
 # its return value are records of their own, removed in the same pass and renumbered once against the removed
 # set -- indices are positions (`docs/COMPILE.md`, `make package-superdrop`, `make package-cascade`).
 #
-# `--default-edit PACKAGE/CLASS[.SUBOBJECT].PROPERTY=VALUE` is the third edit a compile loop makes: a
-# `defaultproperties` value, on the class's own block or on one of its `Begin Object` default subobjects. Stage
+# `--default-edit PACKAGE/CLASS[.SUBOBJECT].PROPERTY[(INDEX)]=VALUE` is the third edit a compile loop makes: a
+# `defaultproperties` value, on the class's own block or on one of its `Begin Object` default subobjects, one
+# fixed-array element line when the property carries `(N)`, a line the block does not spell (added at its
+# declaration rank), or a class whose payload carries no defaults block at all (the block is appended). Stage
 # 4b compiles that block from the merged tree with the line rewritten (`uscript-defaults.py --edits-file`),
 # writes the stream, and stage 6 splices it into the `Class` payload or the subobject export's payload -- that
 # payload resizes when the compiled stream changes length, the tables re-lay, and the package is an expected
@@ -124,7 +126,7 @@ while [ "$#" -gt 0 ]; do
                     # a value with spaces or quotes crosses no shell word-splitting below.
                     printf '%s=%s\n' "$(printf '%s' "${1%%=*}" | tr '/' '.')" "${1#*=}" >> "$default_edits"
                     ;;
-                *) echo "--default-edit takes PACKAGE/CLASS[.SUBOBJECT].PROPERTY=VALUE"; exit 2 ;;
+                *) echo "--default-edit takes PACKAGE/CLASS[.SUBOBJECT].PROPERTY[(INDEX)]=VALUE"; exit 2 ;;
             esac
             ;;
         --body)

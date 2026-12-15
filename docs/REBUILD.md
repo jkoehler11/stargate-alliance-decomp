@@ -84,9 +84,13 @@ edited stream shifts with a drop (`--drop StargateMenus/XBoxLiveFindGameMenu.Tim
 `TitleString` edit: 284,670 bytes, 3 compiled references shifted beside the 155 shipped ones), a default subobject's
 line is edited by naming its block (`--default-edit StargateMenus/InGameMenu.cExitBN.Caption='"Return to Main Menu X"'`:
 subobject stream 114 -> 116 bytes, file 285,884 -> 285,886, one subobject payload resized), a property the
-block does not spell at all has its line added (`--default-edit StargateMenus/SaveGamePanel.bIsSave=True`: stream
-28 -> 32 bytes, file 285,884 -> 285,888, sha `14e2ab7e...`, **17 identical + 1 expected edit**), an edit that
-writes no stream fails the stage, and an `--edit` file carrying a `defaultproperties` block is refused by name -- the
+block does not spell at all has its line added at its declaration rank (`--default-edit
+StargateMenus/SaveGamePanel.bIsSave=True`: stream 28 -> 32 bytes, file 285,884 -> 285,888, sha `77beb3c9...`,
+**17 identical + 1 expected edit**), one fixed-array element is edited by naming its index
+(`--default-edit StargateVehicles/AlkeshBomber.KParams0.KInertiaTensor(3)=5.5`), a class whose payload carries no
+defaults block gains one appended at the record's end (`--default-edit UWindow/UWindowList.CompareCount=3`:
+0 -> 8 bytes, 652,275 -> 652,283), an edit that writes no stream fails the stage, and an `--edit` file carrying a
+`defaultproperties` block is refused by name -- the
 merge replaced the block (the edit lost) and stage 6 wrote it into the `ScriptText` payload (83,120 -> 83,261
 bytes before the gate; `docs/COMPILE.md`).
 
