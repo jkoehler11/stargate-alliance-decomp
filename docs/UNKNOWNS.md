@@ -7998,7 +7998,7 @@ rule's output on it is reachability, not verification. The two routes are a comp
 3.6) or a boot that exercises the path — the nested block's shape `block` is the one emitted answer a boot could
 test, in the runtime stream's instrument.
 
-## U53. A middle removal's payload references — measured, with two residual shapes
+## U53. A middle removal's payload references — answered: the property tail and the defaults stream are both decoded
 
 `--drop` from the middle of an export table moves every later record, and three kinds of bytes *inside* the
 surviving payloads name an export by the same 1-based compact index:
@@ -8011,28 +8011,37 @@ surviving payloads name an export by the same 1-based compact index:
   in StargateMenus, `1c 05` is export 5 `InitComponent`, and `38 50 06` is name 400 `VehicleCeaseFire` — not export
   400 (`IntProperty i`). `tools/uscript-dis.py`'s `object_ref_spans`/`rewrite_refs` encodes this; a width change
   re-encodes the operand and the script's size dword is recomputed.
-* **Property payloads** in the parameter/local shape (`[0][0][Next]` + `ArrayDim` + `PropertyFlags` + `0x00` +
-  optional type reference): the type reference is rewritten (43 records in the `SGPageBase.InitComponent` cascade).
-* **Class payload defaults streams**: `Object`/`Class` tags at top level and inside struct fields are rewritten
-  (22 tags in that cascade), located through `prop-stream.find_block` when the block is not at the payload's first
-  byte. A width-changing reference is refused rather than patched in place (the tag's own size field would need
-  re-encoding).
+* **Property payloads** — after the front, `ArrayDim` and `PropertyFlags` come a compact **Category** name index
+  (the name a `var(X)` declaration spells, `0` when it spells none), then a two-byte field only when
+  `PropertyFlags & 0x20` (the Net flag) is set, then the kind's type reference(s): `ArrayProperty`'s `Inner`,
+  `StructProperty`'s struct, `ByteProperty`'s enum, `ObjectProperty`'s class, `ClassProperty`'s metaclass then
+  class, `DelegateProperty`'s function, none for the primitive kinds. Measured over all **11,462 class-level
+  property records** in the 18 packages (`property_tail()`): 3,876 carry a non-zero Category, 318 the net field, and
+  every record has the reference count its kind predicts (0/1/2, **0 unread**). The old read took `pay[end + 8]` for
+  a `0x00` separator, so every class-level property with a category (163 of StargateMenus's 252) was counted unread
+  and its type reference left stale.
+* **Class payload defaults streams** — the rewrite used `prop-stream.find_block` (the map-actor locator, 64-byte
+  window, no declared-name test) on a class payload and agreed with the located defaults start on **none** of
+  StargateMenus's 98 classes (63 other starts, 33 none, 2 with no located block). It now locates with
+  `defaults-emit.block_of`, the declared-property locator: **1,986** blocks (all 1,197 `read` classes; the 333
+  classes without one are 246 `empty`, 85 `not-applicable` and 2 `no-block` states, so there is no stream to
+  rewrite). Those blocks carry **2,311** object references: `Object`/`Class` tags at top level and in struct fields,
+  and the elements of **513 array tags**, walked by the declared inner type (`inventory/class_properties.csv`'s
+  `friendly_type`): 301 object, 10 `Class<X>`, 103 `name`, 27 `string`, 27 atomic struct, 4 primitive, 29
+  tagged-struct (element blocks walked recursively).
 * **A caller reference**: a surviving body whose object operand still names the removed record is refused by the
   caller's name (`VirtualKeyboardPanel.UpdateKeyboard` is a `final function` called from two bodies); an
   override's `Super.F()` call is remapped to the removed declaration's own `super`, which is the same record its
   remapped `super` field names (23 overrides of `SGPageBase.InitComponent`).
 
 `verify_ref_identity` resolves every surviving operand through the shipped and written tables and requires the same
-object (name + record kind): 1,659 body operands in 333 bodies, 32 property records and 16 defaults tags on
-`StargateMenus/XBoxLiveFindGameMenu.Timer`; 2,771/43/22 on the `SGPageBase.InitComponent` cascade; 601/27/12 on
-`QuestionPage.DoYes`; 309/24/9 on `RightLockingMenuPanel.Timer` (`docs/COMPILE.md`).
+object (name + record kind): 1,659 body operands in 333 bodies, 46 property records and 155 defaults references on
+`StargateMenus/XBoxLiveFindGameMenu.Timer`; 2,771/76/155 on the `SGPageBase.InitComponent` cascade; 601/34/153 on
+`QuestionPage.DoYes`; 309/31/100 on `RightLockingMenuPanel.Timer`; 223/0/8 (11 references checked) on
+`AmbientCreatures/TransientAmbientCreature.PickDestination` (`docs/COMPILE.md`). A width-changing reference is
+refused rather than patched in place (the tag's own size field would need re-encoding).
 
-**Residual, counted not rewritten.** Two payload shapes are not decoded by the renumber and are counted in the tool's
-output: **163** class-level property records per StargateMenus run (`var` declarations, whose payload tail is not
-the parameter/local shape — e.g. `IntProperty kNumberOfKeys` ends `34`, `ArrayProperty MyCompleteData` ends
-`47 02 45 17`) and **6** array-valued defaults tags (their element width depends on the declared inner type). What
-would settle them: a decode of the class-level `UProperty` tail (it is not `ArrayDim`+`PropertyFlags`+`0x00`+ref as
-the child records are) and a defaults stream walk that carries `inventory/class_properties.csv`'s declared
-`friendly_type` into array elements so each element's compact index has a known width. Until then a drop that moves
-an export referenced by one of these two shapes can leave that field stale, and the tool's count is the boundary
-rather than a claim of completeness.
+**Residual, counted not rewritten: 28 array tags nested inside structs with no declared inner type** (12 in struct
+fields, 16 in struct-array elements). Nothing else is counted: `property payload(s) unread 0` and `defaults array
+tag(s) 0` on every StargateMenus and AmbientCreatures run, and `defaults block(s) unread` is the classes with no
+defaults stream (4 in StargateMenus, 2 in AmbientCreatures).

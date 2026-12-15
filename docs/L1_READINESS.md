@@ -87,7 +87,8 @@ Put together, a class in that set can be regenerated end to end today and the re
   reference to it (record `class`/`super`/`outer`, each payload front, and the object-record compact indices inside
   every surviving body, property record and defaults tag -- `verify_ref_identity` resolves each through both
   tables), 1,809 -> 1,806 exports on `StargateMenus/XBoxLiveFindGameMenu.Timer` with 1,659 body operands in 333
-  bodies, 32 property records and 16 defaults tags rewritten and all survivors naming the same object as before;
+  bodies, 46 property records and 155 defaults references rewritten and all survivors naming the same object as
+  before;
   a surviving body that still calls a removed record by index (`VirtualKeyboardPanel.UpdateKeyboard`) is refused
   naming the caller (`docs/COMPILE.md`). A package whose export table has gained or lost a record has not been booted.
 

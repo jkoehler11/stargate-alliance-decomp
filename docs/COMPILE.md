@@ -127,12 +127,19 @@ do not move -- `38 50 06` is name 400 `VehicleCeaseFire`, not export 400), and `
 them against the cut:
 
 * every surviving `Function` body (`sd.rewrite_refs`), with the script's size dword recomputed from the new bytes;
-* every property record whose payload is the writer's `property_payload` shape: the type reference after
-  `ArrayDim`/`PropertyFlags`/`0x00` (`ArrayProperty`'s `Inner`, `StructProperty`'s struct, ...);
-* every `Class` payload's defaults stream: the `Object`/`Class` tags (top-level and inside struct fields), located
-  through `prop-stream.find_block` when the block is not at the payload's first byte (34 of StargateMenus's Class
-  payloads carry no block and are counted unread; a reference whose compact width would change is refused rather
-  than patched, because the tag's own size field is a recompile, not a renumber). The `super` value of the removed
+* every property record: the type reference(s) after the front, `ArrayDim`, `PropertyFlags` and the compact
+  **Category** name index, plus a two-byte field only when the Net flag (`0x20`) is set (`property_tail()`,
+  measured on all 11,462 class-level property records in the 18 packages: `ArrayProperty`'s `Inner`,
+  `StructProperty`'s struct, `ByteProperty`'s enum, `ObjectProperty`'s class, `ClassProperty`'s metaclass then
+  class, `DelegateProperty`'s function, and none for the primitive kinds -- 0 unread);
+* every `Class` payload's defaults stream: the `Object`/`Class` tags (top-level and inside struct fields) and the
+  elements of its array-valued tags, located with `defaults-emit.block_of`, the declared-property locator (1,986
+  blocks -- every `read` class; the 333 classes without one are `empty`/`not-applicable`/`no-block` states). An
+  array tag is walked by its declared inner type (`inventory/class_properties.csv`'s `friendly_type`): an object or
+  `Class<X>` element is a compact reference to shift, a `name` one does not move, primitives, FStrings and atomic
+  structs have known widths, and a tagged struct element is a block of its own. The 1,986 blocks carry 2,311 object
+  references. A reference whose compact width would change is refused rather than patched, because the tag's own
+  size field is a recompile, not a renumber. The `super` value of the removed
   declaration is the replacement for a `Super.F()` call in a body that overrode it -- `SGPageBase.InitComponent`'s
   23 overrides each call `Super.InitComponent()` and their call now names the same parent record their remapped
   `super` does; a caller outside that set is a refusal naming the body, not a dangling operand.
@@ -141,20 +148,22 @@ them against the cut:
 kind; an export and an import of the same kind and name compare equal, which is what a repointed `super` is) and
 fails by name on any mismatch, next to `verify_identity` for the tables:
 
-| drop | records / fronts moved | body operands moved | property records / defaults tags | verified |
-|---|---:|---:|---:|---|
-| `StargateMenus/XBoxLiveFindGameMenu.Timer` (export 1069, `make package-midremove`) | 2,977 / 1,046 | **1,659 in 333 bodies** | 32 / 16 | 333 bodies, 4,294 operands |
-| `StargateMenus/QuestionPage.DoYes` (export 455, overrides remapped) | 2,260 / 838 | **601 in 333 bodies** | 27 / 12 | 333 bodies, 4,317 operands |
-| `StargateMenus/RightLockingMenuPanel.Timer` (export 703) | 1,900 / 698 | **309 in 333 bodies** | 24 / 9 | 333 bodies, 4,315 operands |
-| `StargateMenus/SGPageBase.InitComponent` cascade (exports 5, 762, 765) | 3,468 / 1,118 | **2,771 in 333 bodies** | 43 / 22 | 333 bodies, 4,279 operands |
-| `AmbientCreatures/TransientAmbientCreature.PickDestination` cascade (export 70) | 576 / 215 | **223 in 96 bodies** | 0 / 0 | 96 bodies, 1,244 operands |
+| drop | records / fronts moved | body operands moved | property records / defaults refs | verified |
+|---|---:|---:|---:|---:|
+| `StargateMenus/XBoxLiveFindGameMenu.Timer` (export 1069, `make package-midremove`) | 2,977 / 1,046 | **1,659 in 333 bodies** | 46 / 155 | 333 bodies, 4,294 operands, 155 defaults refs |
+| `StargateMenus/QuestionPage.DoYes` (export 455, overrides remapped) | 2,260 / 838 | **601 in 333 bodies** | 34 / 153 | 333 bodies, 4,317 operands, 155 defaults refs |
+| `StargateMenus/RightLockingMenuPanel.Timer` (export 703) | 1,900 / 698 | **309 in 333 bodies** | 31 / 100 | 333 bodies, 4,315 operands, 155 defaults refs |
+| `StargateMenus/SGPageBase.InitComponent` cascade (exports 5, 762, 765) | 3,468 / 1,118 | **2,771 in 333 bodies** | 76 / 155 | 333 bodies, 4,279 operands, 155 defaults refs |
+| `AmbientCreatures/TransientAmbientCreature.PickDestination` cascade (export 70) | 576 / 215 | **223 in 96 bodies** | 0 / 8 | 96 bodies, 1,244 operands, 11 defaults refs |
 
 The files move (`package_cascade.csv`'s StargateMenus row 284,975 -> **284,991 bytes**, 27 payloads resized instead
 of 26; the two superdrop shas change) because a compact index that crosses a width boundary re-encodes one byte
-shorter or longer -- the same rule `l1-change.py` measures for a body. Two residuals are counted, not rewritten:
-**163** class-level property records per package (`var` records, whose payload tail is not the parameter/local
-`property_payload` shape) and **6** array-valued defaults tags in StargateMenus (their element width depends on the
-declared inner type) -- both are named in `docs/UNKNOWNS.md` U53.
+shorter or longer -- the same rule `l1-change.py` measures for a body. Two shapes the rewrite used to count are
+decoded now (`docs/UNKNOWNS.md` U53): the class-level property tail (163 of StargateMenus's 252 records were
+unread because the Category byte was taken for a separator, so their type reference stayed stale) and the
+array-valued defaults tags (walked by the declared inner type). What remains counted is **28** array tags nested
+inside structs (12 in struct fields, 16 in struct-array elements), which carry no declared inner type;
+`defaults block(s) unread` counts the classes with no defaults stream (4 in StargateMenus, 2 in AmbientCreatures).
 
 **A function other records override is remapped, not refused (measured 2026-11-30).** `QuestionPage.DoYes` (export
 455) is the `super` of exports 1213 and 1215, and the cut used to answer `is referenced by export 1213's super …`
@@ -873,7 +882,9 @@ subject is the argument records (the row's `declared` column is empty for them; 
 | `ClassProperty` | 359 |
 | `ArrayProperty` | 166 |
 
-**The payload is `[0][0][Next]` + `ArrayDim` + `PropertyFlags` + `0x00` + an optional reference.** `Super` is 0 on
+**The payload is `[0][0][Next]` + `ArrayDim` + `PropertyFlags` + a compact Category name index + an optional type
+reference** (the Category is `0` on every function-owned record; a class-level `var(X)` property carries the
+`var` category there, and the Net flag adds a two-byte field -- `docs/UNKNOWNS.md` U53). `Super` is 0 on
 every record; `ArrayDim` is 1 on every one; and the trailing compact value is the **type** and nothing else -- the
 class an `ObjectProperty` holds, the struct a `StructProperty` names, the enum a `ByteProperty` carries, the
 metaclass of a `ClassProperty`, the `Inner` record of an `ArrayProperty`. It resolves to the declared type on
