@@ -8092,6 +8092,10 @@ three each) and 16 inside `Engine.TextToSpeechAlias`'s `array<SpeechReplacement>
 else is counted: `property payload(s) unread 0`, and `defaults block(s) unread` is the classes with no defaults
 stream (4 in StargateMenus, 2 in AmbientCreatures); the drop artifacts reproduce byte for byte.
 
+**2026-12-15: the list above stops at `Class` exports.** A default subobject's own payload is a property
+block too, the renumber did not walk it, and U55 measures and closes that: 167 blocks / 187 references over the 18
+packages, six blocks stale on the StargateMenus mid-removal before the fix.
+
 ## U54. A declaration the corpus does not carry had no body the emitter could compile — answered: the record is built first, with a placeholder
 
 **Question.** `tools/uscript-package.py --add` writes every structural field of a new declaration's record, and its
@@ -8113,3 +8117,37 @@ an `--edit` adds needs no `--body`.
 **What it does not settle.** A *construct* the corpus never spells (U52) still has no byte oracle; the bodies here
 use constructs the corpus spells. And a package with an added record has been read back, not booted — the disc is
 the runtime stream's instrument.
+
+## U55. A middle removal left every default subobject's property block pointing at the wrong record — answered: the block is walked (measured 2026-12-15)
+
+**Question.** `renumber_after_removal` rewrites the record references inside every surviving `Function` body, every
+property record's type references and every `Class` export's defaults stream. A class's **default subobjects** are
+exports of their own kind (`GUIButton`'s `cPanel`, `RosterEntry`, a `VoiceSet`), their payloads are property blocks
+too, and an `Object`/`Class` tag or an object-reference array element in one is a compact record index like any
+defaults tag. Nothing walked them.
+
+**Measured (2026-12-15).** On `StargateMenus/XBoxLiveFindGameMenu.Timer` (export 1069, its two cascade records at
+119 and 186) the written package's six `cPanel` blocks carried **26 references** -- 14 in
+`RightLockingMenuPanel.MyComponents`, 12 in `FullSlidingPanel.MyComponents` -- and every one named a neighbouring
+export: `OptionsEditProfile.cPanel`'s `cControls` read `GUIEditBox:TextEditBox` where the shipped block names
+`GUIButton:cControls`, `MainMenu.cPanel`'s `cContinueBN` read `Class:LoadGameMenu`, and each array's later elements
+shifted with it. The tool printed success and `verify_ref_identity` passed, because its payload half also stopped at
+`Class` exports. Over the 18 packages the population is **2,498** subobject exports, **1,409** placed by the scored
+subobject locator (`defaults-emit.block_for_export`) and **1,401** it vouches for (`clean`), of which **167** blocks
+hold **187** references (`inventory/subobject_refs.csv`: StargateContent 134, all `RosterEntry.PawnClass`;
+StargateMenus 26; UWindow 14 and UDebugMenu 13, all `Texture.Palette`). **1,067** are not placed or not vouched for
+(mostly `Const`/`Enum`/`PointerProperty` exports that carry no block) and **30** are over the **8,192-byte** bound
+the walk imposes -- the locator scans every offset of a payload, so UPreview's 87-350 KB `Texture` exports never
+finish under it.
+
+**Answered.** `renumber_after_removal` walks those blocks with the writer's own `_walk_defaults_refs` against the
+subobject's class (`prop_meta_for(kind, ...)`) and rewrites each hit with the same `shift()`, refusing a reference
+whose compact width would change and counting what it does not walk (`subobject_unread`, `subobject_large`);
+`verify_ref_identity` compares the same blocks at name level keyed by `export_path`, which is the check that bites
+-- **six** problems on the pre-fix output, **0** on the rebuilt one, **155 blocks / 26 references** verified beside
+333 bodies / 4,294 operands / 155 defaults refs. `make subobject-refs` writes the census and `--check` in
+`make ci` validates its arithmetic and drives the walker over a synthetic block (`docs/COMPILE.md`).
+
+**What it does not settle.** A reference inside a block the locator does not place or vouch for (1,067) or over the
+bound (30) is left alone by a drop, and a package whose subobject block was rewritten has been read back, not
+booted -- the disc is the runtime stream's instrument.

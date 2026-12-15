@@ -233,6 +233,13 @@ NAME_FLAGS = 0x70010
 
 FRONT_LEN = {"Class": 5, "Function": 6, "State": 6, "Struct": 6}
 
+# The bound a default subobject's payload is scored under (`renumber_after_removal`, `verify_ref_identity`,
+# `tools/uscript-subobj-refs.py`). The subobject locator the class path uses scans **every** offset of a payload,
+# which is O(len) block parses: the 155 `cPanel` blocks of StargateMenus cost 0.1 s while UPreview's three 87-350 KB
+# `Texture` exports never finish, and a texture is not a property block anyway. So an export over the bound is
+# counted (`subobject_large`), not searched -- a named residue rather than a silent skip or a minute per asset.
+SUBOBJECT_BLOCK_LIMIT = 8192
+
 
 def front_len(pkg, record):
     """How many compact values the export's front carries, by the record's own kind -- None when it has none."""
@@ -1049,6 +1056,73 @@ def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
             rekeyed[e["index"]] = bytes(buf)
             defaults_refs += moved_here
     st["defaults_refs_moved"] = defaults_refs
+
+    # A **subobject's** payload is a property block too -- a `GUIButton` default subobject's `cPanel`, a
+    # `RosterEntry`'s `Members`, a `VoiceSet`'s arrays -- and the `Object`/`Class` tags and object-reference array
+    # elements it carries are compact record indices exactly as a class's defaults tags are. The loop above walks
+    # only `Class` exports, so a middle removal used to leave every one of these blocks naming the record that
+    # used to sit at its number: on `StargateMenus/XBoxLiveFindGameMenu.Timer` six `cPanel` blocks (26 references)
+    # named a neighbouring export after the cut while the tool reported success and `verify_ref_identity` passed
+    # (`docs/COMPILE.md`, `docs/UNKNOWNS.md` U55). The block is located by the same scored subobject path
+    # (`defaults-emit.block_for_export`), walked by the same `_walk_defaults_refs` against the subobject's own
+    # class, and rewritten against the same `shift()`. `clean` is the locator's own guarantee -- every tag names a
+    # declared property and contradicts none -- so a block it does not vouch for is counted, never rewritten.
+    sub_blocks = sub_refs = sub_unread = sub_large = 0
+    for e in ([] if st.get("relax_gone") else pkg.exports):
+        if not has_kind:
+            continue
+        kind = pkg.class_name_of(e)
+        if kind in ("Class", "Function", "TextBuffer", "State", "Struct") or kind in PROPERTY_KINDS:
+            continue
+        pay = rekeyed[e["index"]]
+        if not pay:
+            continue
+        if e["size"] > SUBOBJECT_BLOCK_LIMIT:
+            sub_large += 1
+            continue
+        try:
+            got, _why = de.block_for_export(pkg, e, kind, _supers, _declared)
+        except Exception:                                      # noqa: BLE001 - an unlocated block is a residue
+            got = None
+        if got is None or not got[2]:
+            sub_unread += 1
+            continue
+        props, start, _clean = got
+        orig = pkg.data[e["offset"]:e["offset"] + e["size"]]
+        # A payload the front pass resized moves the block with its length, the same way a defaults stream does.
+        start = len(pay) - (len(orig) - start)
+        if start < 0 or start >= len(pay):
+            sub_unread += 1
+            continue
+        meta_of = de.prop_meta_for(kind, _supers, props_meta)
+        hits = []
+        _walk_defaults_refs(pay, pkg, props, start, hits, ctx, st, meta_of, True)
+        buf = bytearray(pay)
+        moved_here = 0
+        for off, v in hits:
+            if v in gones:
+                problems.append("%s: %s.%s's payload still names the removed record %d"
+                                % (os.path.basename(pkg.path), kind, pkg.name(e["name"]), v))
+                continue
+            nv = shift(v)
+            if nv == v:
+                continue
+            enc = sd.write_index(nv)
+            if len(enc) != len(sd.write_index(v)):
+                problems.append("%s: %s.%s's reference %d -> %d changes the tag's width; recompile the block "
+                                "with the new table rather than renumbering it"
+                                % (os.path.basename(pkg.path), kind, pkg.name(e["name"]), v, nv))
+                continue
+            buf[off:off + len(enc)] = enc
+            moved_here += 1
+        if moved_here:
+            rekeyed[e["index"]] = bytes(buf)
+            sub_refs += moved_here
+        sub_blocks += 1
+    st["subobject_blocks"] = sub_blocks
+    st["subobject_refs_moved"] = sub_refs
+    st["subobject_unread"] = sub_unread
+    st["subobject_large"] = sub_large
     st["defaults_arrays_unread"] = st.get("defaults_arrays_unread", 0)
     st["renumbered"] = moved
     return rekeyed, problems
@@ -2858,7 +2932,55 @@ def verify_ref_identity(written_path, shipped_path, gone, remaps=None, relax=Fal
             problems.append("%s's defaults stream references %s, was %s" % (cls, t1, t0))
             continue
         defs += len(t0)
-    return problems[:4], {"bodies": checked, "operands": operands, "defaults": defs}
+
+    # Subobject payload blocks: the same `Object`/`Class` tags a class's defaults stream carries, in the blocks
+    # the loop above never walks (a `GUIButton` default subobject's `cPanel`). Keyed by `export_path` -- the
+    # subobject's name under its outer chain, which a drop does not change -- so a block that moved with the
+    # table is compared against the same object on both sides. A block the locator does not vouch for is skipped
+    # on both sides rather than compared.
+    def sub_targets(pkg, kinds, names, e):
+        kind = pkg.class_name_of(e)
+        if e["size"] > SUBOBJECT_BLOCK_LIMIT:
+            return None
+        try:
+            got, _why = de.block_for_export(pkg, e, kind, _supers, _declared)
+        except Exception:                                      # noqa: BLE001
+            return None
+        if got is None or not got[2]:
+            return None
+        props, start, _clean = got
+        pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
+        hits = []
+        _walk_defaults_refs(pay, pkg, props, start, hits, ctx, {"defaults_arrays_unread": 0},
+                            de.prop_meta_for(kind, _supers, props_meta), True)
+        return [target(pkg, kinds, names, v) for _off, v in hits]
+
+    def sub_map(pkg, kinds, names):
+        out = {}
+        for e in pkg.exports:
+            kk = pkg.class_name_of(e)
+            if kk in ("Class", "Function", "TextBuffer", "State", "Struct") or kk in PROPERTY_KINDS:
+                continue
+            t = sub_targets(pkg, kinds, names, e)
+            if t is None:
+                continue
+            out.setdefault(sd.export_path(pkg, e), []).append(t)
+        return out
+
+    m0 = sub_map(p0, k0, n0)
+    m1 = sub_map(p1, k1, n1)
+    subs = subrefs = 0
+    for key, lists0 in sorted(m0.items()):
+        if key not in m1:
+            problems.append("subobject block %s did not survive the drop" % key)
+            continue
+        if m1[key] != lists0:
+            problems.append("subobject %s's payload references %s, was %s" % (key, m1[key], lists0))
+            continue
+        subs += len(lists0)
+        subrefs += sum(len(x) for x in lists0)
+    return problems[:4], {"bodies": checked, "operands": operands, "defaults": defs,
+                          "subobjects": subs, "sub_refs": subrefs}
 
 
 def package_paths(args):
@@ -3062,16 +3184,19 @@ def run(args):
                       % (st.get("renumbered", 0), st.get("fronts_moved", 0)))
                 rc = st.get("ref_identity") or {}
                 print("   references renumbered: %d body operand(s) in %d body(ies), %d property record(s), "
-                      "%d defaults ref(s); verified %d body(ies) / %d operand(s) / %d defaults ref(s) name the same "
-                      "object"
+                      "%d defaults ref(s), %d subobject ref(s) in %d block(s); verified %d body(ies) / %d "
+                      "operand(s) / %d defaults ref(s) / %d subobject ref(s) name the same object"
                       % (st.get("body_refs_moved", 0), st.get("body_refs_scan", 0), st.get("prop_tail_refs", 0),
-                         st.get("defaults_refs_moved", 0), rc.get("bodies", 0), rc.get("operands", 0),
-                         rc.get("defaults", 0)))
-                if st.get("defaults_arrays_unread") or st.get("defaults_refs_unread") or st.get("prop_tail_unread"):
+                         st.get("defaults_refs_moved", 0), st.get("subobject_refs_moved", 0),
+                         st.get("subobject_blocks", 0), rc.get("bodies", 0), rc.get("operands", 0),
+                         rc.get("defaults", 0), rc.get("sub_refs", 0)))
+                if (st.get("defaults_arrays_unread") or st.get("defaults_refs_unread") or st.get("prop_tail_unread")
+                        or st.get("subobject_unread") or st.get("subobject_large")):
                     print("   refs not decoded: defaults array tag(s) %d, defaults block(s) unread %d, "
-                          "property payload(s) unread %d"
+                          "property payload(s) unread %d, subobject block(s) unread %d, over the %d-byte bound %d"
                           % (st.get("defaults_arrays_unread", 0), st.get("defaults_refs_unread", 0),
-                             st.get("prop_tail_unread", 0)))
+                             st.get("prop_tail_unread", 0), st.get("subobject_unread", 0),
+                             SUBOBJECT_BLOCK_LIMIT, st.get("subobject_large", 0)))
             if st.get("super_remapped"):
                 print("   overrides remapped: %d record(s) now override %s"
                       % (st["super_remapped"], next(iter(st["super_remaps"].values()))))

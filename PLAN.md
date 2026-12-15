@@ -3174,6 +3174,27 @@ report cites file-level evidence for each claim.
       `classes whose bodies compile to the shipped bytes (L1)` reads 1,200 of 1,200 from `inventory/l1_ready.csv`
       (reproduction, not a boot), with `docs/L1_READINESS.md`'s `--` sentence and the `bootable rebuild (6.x)` source
       line corrected. What is still open is unchanged: no byte oracle for a construct or pair the corpus never
+      **A middle removal rewrites a default subobject's own property block too (2026-12-15):** `renumber_after_removal`
+      walked every surviving `Function` body, every property record's type references and every `Class` export's
+      defaults stream -- and a class's default subobjects are exports whose payloads are property blocks with the
+      same `Object`/`Class` tags and object-reference array elements. Nothing walked them, so on
+      `StargateMenus/XBoxLiveFindGameMenu.Timer` (export 1069, cascade records 119 and 186) the written package's six
+      `cPanel` blocks (**26 references**: 14 in `RightLockingMenuPanel.MyComponents`, 12 in
+      `FullSlidingPanel.MyComponents`) each named a neighbouring export while the tool printed success and
+      `verify_ref_identity` passed. The loop now scores every non-standard export with `defaults-emit.block_for_export`,
+      requires its `clean` verdict, walks it with `_walk_defaults_refs` against the subobject's class and rewrites
+      each hit with the same `shift()` -- refusing a width change, counting what it does not walk (`subobject_unread`
+      31 on StargateMenus, `subobject_large` for an export over **8,192 bytes**, the bound the O(len) locator needs
+      after UPreview's 87-350 KB `Texture` exports never finished under it). `verify_ref_identity` gains the same
+      half keyed by `export_path` and is the check that bites: **six** problems on the pre-fix `midremove` output,
+      **0** on the rebuilt one (**155 blocks / 26 references** beside 333 bodies / 4,294 operands / 155 defaults
+      refs). `tools/uscript-subobj-refs.py` (`make subobject-refs`, `inventory/subobject_refs.csv`, `--check` in
+      `make ci`) is the census of the population: **2,498** subobject exports, **1,409** placed, **1,401** vouched
+      for, **167** blocks with **187** references (StargateContent 134 `RosterEntry.PawnClass`, StargateMenus 26,
+      UWindow 14 and UDebugMenu 13 `Texture.Palette`), 0 array tags unread. `docs/COMPILE.md` carries the section
+      and generated block, `docs/UNKNOWNS.md` U55 (and the U53 scope note), `docs/REBUILD.md`'s stage 6 row; the
+      `package_superdrop*.csv` and `package_cascade.csv` shas moved (same byte counts, 18 of 18 packages still write,
+      16 identical + 2 edits).
       spells (a `ucc` or a boot).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
