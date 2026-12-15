@@ -161,9 +161,15 @@ of 26; the two superdrop shas change) because a compact index that crosses a wid
 shorter or longer -- the same rule `l1-change.py` measures for a body. Two shapes the rewrite used to count are
 decoded now (`docs/UNKNOWNS.md` U53): the class-level property tail (163 of StargateMenus's 252 records were
 unread because the Category byte was taken for a separator, so their type reference stayed stale) and the
-array-valued defaults tags (walked by the declared inner type). What remains counted is **28** array tags nested
-inside structs (12 in struct fields, 16 in struct-array elements), which carry no declared inner type;
-`defaults block(s) unread` counts the classes with no defaults stream (4 in StargateMenus, 2 in AmbientCreatures).
+array-valued defaults tags (walked by the declared inner type). **2026-12-14: the 28 nested array tags are read
+too, and the residue is 0.** An `Array` tag inside a struct carries no element type of its own; its declared
+member's does (`inventory/struct_members.csv` — `interpcurve.points` is `array<interpcurvepoint>`), and the walk now
+carries the struct type into the recursion (`pr["struct"]`, or the array's own inner element type). Over all 1,986
+located blocks it finds **2,311** object references and leaves **0** array tags unread (was **28**: 12 in
+`StargateVehicles`'s four `InterpCurve` defaults, 16 inside `Engine.TextToSpeechAlias`'s `array<SpeechReplacement>`
+elements); `defaults block(s) unread` is still the classes with no defaults stream (4 in StargateMenus, 2 in
+AmbientCreatures), and the drop artifacts reproduce byte for byte (`make package-midremove`, `package-superdrop`,
+`package-cascade`).
 
 **A function other records override is remapped, not refused (measured 2026-11-30).** `QuestionPage.DoYes` (export
 455) is the `super` of exports 1213 and 1215, and the cut used to answer `is referenced by export 1213's super …`
@@ -824,11 +830,13 @@ with a **stray first character** — which is why a handful of blocks wrote one 
 writer were both corrected. The 2 that still differ are not this: one is a `Vector` whose printed text does not
 round-trip to its float32 (`LavaVolume.ViewFog`), the other a duplicate name index (`GoauldKillerDroid`).
 
-**The splice is a length-checked replacement, not an append.** `tools/uscript-package.py --defaults-dir` reads the
-writer's `manifest.csv` (package, class, start, length, stream), re-reads the shipped block at that start, and
-**refuses** a stream whose manifested length is not the block's own before it replaces anything — so a stream that
-does not describe this payload stops the package rather than shifting the rest of it. The class payload is then
-re-laid with every other payload exactly as stage 6 lays it.
+**The splice is a length-checked replacement, and a compiled stream may be a different length.** `tools/uscript-package.py
+--defaults-dir` reads the writer's `manifest.csv` (package, class, start, length, shipped_length, stream), re-reads
+the shipped block at that start and **refuses** when the block it reads is not `shipped_length` bytes — the check
+names the payload, so a stream that does not describe this class stops the package rather than shifting the rest of
+it. The stream it splices is `length` bytes and need not be the shipped block's length: the `Class` export payload
+grows or shrinks with it, the export table's `SerialSize` and every offset after it are re-laid exactly as stage 6
+lays them, and the write reports the resized payload (`defaults streams: 1 written, 1 resized`).
 
 **What the split means for a compile loop.** Every class whose block the writer compiles carries an edited
 default as a stream -- the sweep renders **1,981** blocks of the 1,986 located (the other five have no
@@ -840,6 +848,33 @@ against it rather than guessed.
 **What this does not prove.** The streams are the shipped bytes on the shipped tree, so nothing here is a
 behavioural change, and no package carrying an edited stream has been booted — that disc is the other stream's
 instrument (rebuild the hybrid tree with `--defaults-dir`, then `checkpoint-load.sh`).
+
+## An edited default at a new stream length is written, re-laid and read back (measured 2026-12-14)
+
+An edit to `defaultproperties` is the one compile-loop change the streams above had not been measured on: they are
+the shipped bytes on the shipped tree, so every splice took the shipped length. `tools/uscript-defaults-edit.py`
+(`make package-defaults-edit`, `inventory/package_defaults_edit.csv`) walks three edits over
+`IpDrv.MasterServerUplink` — one `Str` value that grows the stream, one that shrinks it, and one that changes the
+value at the same length — through the compile loop: `uscript-defaults.py --edit PKG.CLASS.PROP=Value` compiles the
+stream, `uscript-package.py --defaults-dir` splices it in a rebuild whose bodies are an emitter run for that one
+package (`--only IpDrv.u`), and the written package is read back through the package reader and the defaults locator.
+
+| edit | stream shipped -> compiled | file shipped -> rebuilt | payloads that differ | the block |
+|---|---:|---:|---:|---|
+| `MSUPropText="Advertise Server X"` (longer) | 211 -> **213** | 83,120 -> **83,122** | **1** | equals the stream, ends on the payload's last byte |
+| `MSUPropText="Advertise"` (shorter) | 211 -> **204** | 83,120 -> **83,113** | **1** | equals the stream |
+| `CachePlayerCount=1` (same length) | 211 -> **211** | 83,120 -> **83,120** | **1** | equals the stream |
+
+So an edited default **does not have to fit its block**: the `Class` export payload is resized, every other payload
+(533 of 534) is the shipped bytes, the names and import tables are unchanged, and the written block re-parses to the
+edited value (`MSUPropText` reads `'Advertise Server X'`). The writer's own read-back holds it — `0 refused` — and
+the file moved by exactly the stream's delta on each row. `--check` drives the read-back predicate on synthetic
+tails and holds the three rows' shapes (grow, shrink, same length; delta equals the file's move; one payload
+differs).
+
+**What this does not prove.** Nothing here boots — a package carrying an edited default is a disc the runtime stream
+builds — and the other shapes the encoder carries (an edited array's element count, a struct field) are the same
+splice and are not in this table.
 
 ## The writer's output is a function of its input, not of its order (measured 2026-12-01)
 
@@ -1214,18 +1249,20 @@ refusal and its reason, or a crash.
 | `not` | keyword | `not` | 0 | `return not B;` | refused: a compound expression, which needs the statement walk ('not B') |
 | `nested-block` | shape | `{ after ; { }` | 0 | `{ Health = 1; }` | emits 0f016e0426040b47 (assign) |
 | `public` | modifier | `public` | 0 | `function public int ModFn() { return 1; }` | declared (functions_of: rettype 'int') |
-| `expands` | modifier | `expands` | 0 | `function expands int ModFn() { return 1; }` | misread (functions_of: rettype 'expands.int') |
+| `expands` | modifier | `expands` | 0 | `function expands int ModFn() { return 1; }` | declared (functions_of: rettype 'int') |
 | `repnotify` | modifier | `repnotify` | 0 | `function repnotify int ModFn() { return 1; }` | declared (functions_of: rettype 'int') |
-| `returns` | modifier | `returns` | 0 | `function returns int ModFn() { return 1; }` | misread (functions_of: rettype 'returns.int') |
+| `returns` | modifier | `returns` | 0 | `function returns int ModFn() { return 1; }` | declared (functions_of: rettype 'int') |
 <!-- /generated -->
 
 **What it settles.** Of the 18 absent constructs, **13 are refused** — twelve operators and the `not` keyword — and
 every one of those refusals **names its own spelling**; **one emits** (the bare nested block: `{ Health = 1; }` is
 `0f 01 6e 04 26 04 0b 47`, the inner statement's own bytes under shape `block`, a rule the corpus never witnesses);
-and the four declaration modifiers are the declaration scan's: `public` and `repnotify` are skipped as modifiers (the
-function is declared with its `int` return), while `expands` and `returns` are read as **the return type**
-(`expands.int`) — a modifier keyword this build's scan does not know falls into the type slot, which is what a text
-using one would be compiled against. No probe crashed.
+and the four declaration modifiers are the declaration scan's: **all four** — `public`, `repnotify`, `expands` and
+`returns` — are skipped as modifiers, so the function is declared with its `int` return
+(`function expands int ModFn()` -> `rettype 'int'`). The first probe of the table read `expands` and `returns` as
+**the return type** (`expands.int`), because `MODIFIERS` did not list the two keywords the lexer table carries:
+adding them is the whole rule (`tools/uscript-emit.py`), and `--check` holds all four as a declaration fixture. No
+probe crashed.
 
 **The diagnostic the probe fixed.** The seven compound-assignment spellings this build installs no function for —
 `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=` and `**=`, which the lexer knows and the operator table does not list — were
@@ -1274,8 +1311,9 @@ with tokens the corpus uses (a `switch` arm form, say) is not in this census.
 ## Not measured
 
 * Whether the bytes the emitter writes for a construct the corpus never spells are what the compiler would write:
-  `tools/uscript-constructs.py` records what the front end **answers** (13 named refusals, one emit, two modifier
-  keywords read as the return type), and with no shipped body there is no byte to compare a new construct against.
+  `tools/uscript-constructs.py` records what the front end **answers** (13 named refusals, one emit, four
+  declaration modifiers read as modifiers), and with no shipped body there is no byte to compare a new construct
+  against.
 * Whether the shipped source compiles clean — `L1` stays `--` in `docs/STATUS.md`, not `0%`.
 * ~~Whether the classes that are ready would produce byte-identical bytecode.~~ **The text-only half is
   measured**: an edit that adds a comment and no statement leaves **11,669 of 11,687** bodies byte-identical, and

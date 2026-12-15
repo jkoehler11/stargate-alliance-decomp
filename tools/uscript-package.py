@@ -701,6 +701,30 @@ def class_defaults_ctx():
 _ARRAY_PRIM = {"float": 4, "int": 4, "byte": 1, "bool": 1}
 _ARRAY_ATOMIC = {"vector": 12, "rotator": 12, "color": 4}
 
+_STRUCT_MEMBERS = None
+
+
+def struct_member_types():
+    """`{struct lower: {member lower: declared type}}` from `inventory/struct_members.csv`.
+
+    A defaults tag names only the property it sets: an `Array` tag inside a struct carries its `size` and its
+    elements, and the **element type is the declared member's**, which lives in the struct's declaration, not in
+    the tag. The census is the same artifact `uscript-defaults.py` compiles a struct by (`tools/struct-members.py`)
+    -- `interpcurve.points` is `array<interpcurvepoint>` -- so a nested array is walked by the member's own type
+    rather than counted unread.
+    """
+    global _STRUCT_MEMBERS
+    if _STRUCT_MEMBERS is None:
+        out = {}
+        path = os.path.join(ROOT, "inventory", "struct_members.csv")
+        if os.path.exists(path):
+            with open(path, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    if row.get("struct") and row.get("member") and row.get("type"):
+                        out.setdefault(row["struct"].lower(), {})[row["member"].lower()] = row["type"]
+        _STRUCT_MEMBERS = out
+    return _STRUCT_MEMBERS
+
 
 def walk_array_refs(pay, pkg, off, size, inner, hits, ctx, st):
     """Collect the compact object references an `Array`/`FixedArray` defaults tag carries, if its element type is known.
@@ -772,7 +796,9 @@ def walk_array_refs(pay, pkg, off, size, inner, hits, ctx, st):
                 fields, rel_end, why = ps.read_block(pay[cur:end], pkg, True)
                 if why != "None":
                     raise IndexError(why)
-                _walk_defaults_refs(pay, pkg, fields, cur, mine, ctx, st, None, False)
+                # The element's struct is this array's declared inner type, so an array *inside* the element
+                # resolves its own inner type from that struct's declaration too.
+                _walk_defaults_refs(pay, pkg, fields, cur, mine, ctx, st, None, False, low)
                 cur += rel_end
         except (IndexError, ValueError):
             st["defaults_arrays_unread"] += 1
@@ -786,8 +812,13 @@ def walk_array_refs(pay, pkg, off, size, inner, hits, ctx, st):
     hits.extend(mine)
 
 
-def _walk_defaults_refs(pay, pkg, plist, at, hits, ctx, st, meta_of=None, top=True):
-    """Collect `(offset, value)` for every compact object reference a defaults block's tags carry."""
+def _walk_defaults_refs(pay, pkg, plist, at, hits, ctx, st, meta_of=None, top=True, struct=None):
+    """Collect `(offset, value)` for every compact object reference a defaults block's tags carry.
+
+    `struct` is the struct type the fields in `plist` were declared by: the tag names a `Struct`'s own type, so
+    the recursion carries `pr["struct"]` (or the array's inner element type) and a nested `Array` tag reads the
+    member's declared type out of `struct_member_types()` instead of counting itself unread.
+    """
     de, _supers, _declared, _meta, classes, structs = ctx
     for pr in plist:
         off = at + pr.get("value_offset", 0)
@@ -800,10 +831,15 @@ def _walk_defaults_refs(pay, pkg, plist, at, hits, ctx, st, meta_of=None, top=Tr
             if v > 0:
                 hits.append((off, v))
         elif t == "Struct":
-            _walk_defaults_refs(pay, pkg, pr.get("fields") or [], off, hits, ctx, st, None, False)
+            _walk_defaults_refs(pay, pkg, pr.get("fields") or [], off, hits, ctx, st, None, False,
+                                (pr.get("struct") or "").lower() or struct)
         elif t in ("Array", "FixedArray"):
             meta = meta_of(pr.get("name")) if (top and meta_of) else None
             inner = de.inner_type(meta) if meta else None
+            if inner is None and struct:
+                declared = struct_member_types().get(struct, {}).get((pr.get("name") or "").lower())
+                if declared:
+                    inner = de.inner_type((None, declared))
             walk_array_refs(pay, pkg, off, pr.get("size", 0), inner, hits, ctx, st)
 
 
@@ -3912,6 +3948,26 @@ def check(_args):
                   % (hits_t, hits_bad, hits_none))
             return 1
         print("ok   uscript-package: an array-valued defaults tag is walked by its inner type, a non-tiling one counted")
+
+        # A nested array tag takes the struct member's declared type: the tag names the struct, the struct's own
+        # declaration names the array's element type (`inventory/struct_members.csv`, `objectarray.objects`).
+        ctx_n = (_module("defaults_emit", "defaults-emit.py"), {}, {}, {}, {"object"}, {"somestruct"})
+        nested = [{"name": "Holder", "type": "Struct", "struct": "ObjectArray", "value_offset": 0,
+                   "fields": [{"name": "Objects", "type": "Array", "size": len(arr), "value_offset": 0}]}]
+        hits_nest = []
+        st_nest = collections.Counter()
+        _walk_defaults_refs(arr, None, nested, 0, hits_nest, ctx_n, st_nest, None, True)
+        unknown = [{"name": "Holder", "type": "Struct", "struct": "NotACensusStruct", "value_offset": 0,
+                    "fields": [{"name": "Objects", "type": "Array", "size": len(arr), "value_offset": 0}]}]
+        hits_unk = []
+        st_unk = collections.Counter()
+        _walk_defaults_refs(arr, None, unknown, 0, hits_unk, ctx_n, st_unk, None, True)
+        if ([v for _o, v in hits_nest] != [5, 9] or st_nest["defaults_arrays_unread"]
+                or hits_unk or st_unk["defaults_arrays_unread"] != 1):
+            print("FAIL uscript-package: a nested array tag is not walked by its struct member's declared type: "
+                  "%r %r %r %r" % (hits_nest, st_nest, hits_unk, st_unk))
+            return 1
+        print("ok   uscript-package: an array tag nested in a struct is walked by its member's declared type")
 
         rows = [{"package": "Alpha.u", "functions": "3", "emitted": "3", "relays": "0", "carried": "0", "resized": "0",
                  "bytes_shipped": "100", "identical": "1"},

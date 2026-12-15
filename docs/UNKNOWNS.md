@@ -7987,7 +7987,7 @@ through one synthetic `Probe` class:
 | `not` (keyword) | 1 | refused, naming the expression (`not B`) |
 | bare nested block `{ ... }` | 1 | **emits** (`{ Health = 1; }` is `0f 01 6e 04 26 04 0b 47`, shape `block`) |
 | `public`, `repnotify` | 2 | read as a modifier; the function is declared with its `int` return |
-| `expands`, `returns` | 2 | read as the **return type** (`expands.int`) — the modifier falls into the type slot |
+| `expands`, `returns` | 2 | **read as the return type** (`expands.int`) — the modifier falls into the type slot; **2026-12-14: fixed, all four are read as modifiers** now that `MODIFIERS` lists the two keywords (`inventory/uscript_constructs.csv` reads `declared`, `rettype 'int'`, and `--check` holds all four) |
 
 No probe crashed. The seven compound spellings used to refuse as *a call the statement walk cannot bound*, a
 message that named a receiver; the walk now raises at `_compound`'s decline naming the operator, and `--check` holds
@@ -8046,10 +8046,15 @@ object (name + record kind): 1,659 body operands in 333 bodies, 46 property reco
 `AmbientCreatures/TransientAmbientCreature.PickDestination` (`docs/COMPILE.md`). A width-changing reference is
 refused rather than patched in place (the tag's own size field would need re-encoding).
 
-**Residual, counted not rewritten: 28 array tags nested inside structs with no declared inner type** (12 in struct
-fields, 16 in struct-array elements). Nothing else is counted: `property payload(s) unread 0` and `defaults array
-tag(s) 0` on every StargateMenus and AmbientCreatures run, and `defaults block(s) unread` is the classes with no
-defaults stream (4 in StargateMenus, 2 in AmbientCreatures).
+**2026-12-14: the 28 nested array tags are read now, and the residual is 0.** An `Array` tag inside a struct names
+no element type; its declared member's does (`inventory/struct_members.csv`, `interpcurve.points` is
+`array<interpcurvepoint>`), so `_walk_defaults_refs` carries the struct type down (`pr["struct"]`, or the array's
+own inner element type) and reads a nested array by that member's declared type. The same instrument over all
+1,986 located blocks finds **2,311** object references and **0** unread array tags — 28 with the struct member
+types switched off: 12 in `StargateVehicles`'s four `InterpCurve` defaults (`QuadBike`, `Jeep`, `Hummvee`, `APC`,
+three each) and 16 inside `Engine.TextToSpeechAlias`'s `array<SpeechReplacement>` elements (`MatchWords`). Nothing
+else is counted: `property payload(s) unread 0`, and `defaults block(s) unread` is the classes with no defaults
+stream (4 in StargateMenus, 2 in AmbientCreatures); the drop artifacts reproduce byte for byte.
 
 ## U54. A declaration the corpus does not carry had no body the emitter could compile — answered: the record is built first, with a placeholder
 

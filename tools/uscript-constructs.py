@@ -328,12 +328,13 @@ def check(args):
     if outcome != "emits":
         print("FAIL uscript-constructs: a bare nested block probe answered %s: %s" % (outcome, detail))
         return 1
-    mod_row = {"name": "public", "kind": "modifier", "tok": "keyword", "witness": "public", "ret": "int",
-               "sample": "function public int ModFn() { return 1; }"}
-    outcome, detail = probe_construct(em, mod_row)
-    if outcome != "declared":
-        print("FAIL uscript-constructs: the `public` modifier probe answered %s: %s" % (outcome, detail))
-        return 1
+    for mod in ("public", "repnotify", "expands", "returns"):
+        mod_row = {"name": mod, "kind": "modifier", "tok": "keyword", "witness": mod, "ret": "int",
+                   "sample": "function %s int ModFn() { return 1; }" % mod}
+        outcome, detail = probe_construct(em, mod_row)
+        if outcome != "declared":
+            print("FAIL uscript-constructs: the `%s` modifier probe answered %s: %s" % (mod, outcome, detail))
+            return 1
     # the counter on a corpus that is a file, through the same walk the tree takes
     path = os.path.join(ROOT, "inventory", "uscript_constructs.csv")
     if not os.path.exists(path):

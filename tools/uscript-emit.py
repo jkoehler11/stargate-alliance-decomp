@@ -105,6 +105,10 @@ def load_recovered(path=None):
 MODIFIERS = {"native", "static", "final", "simulated", "latent", "iterator", "singular", "private", "protected",
              "public", "reliable", "unreliable", "exec", "coerce", "const", "config", "global", "noexport",
              "preoperator", "postoperator", "operator", "abstract", "deprecated", "travel", "repnotify",
+             # The two modifiers the corpus never spells (UNKNOWNS U52): the lexer's keyword table carries them and
+             # `functions_of` read each as the return type (`expands int` -> "expands.int"). A declaration modifier
+             # is stepped over like every other, so a new declaration that spells one is read with its own type.
+             "expands", "returns",
              # The declaration keyword repeated after `delegate`, and the two keywords themselves: this build
              # spells a delegate `delegate function GotFocus(UIWidget widget)` (`UIWidget.uc`), so the word in
              # front of the name is `function` and `rettype_of` read it as the return type. The Function record a
@@ -9702,6 +9706,16 @@ def check(args):
         print("FAIL uscript-emit: the same slot at a float site writes %r, expected the `39 44` narrowing"
               % (got,))
         return 1
+    # P46: the declaration modifiers the corpus never spells (`expands`, `returns` -- UNKNOWNS U52) are modifiers
+    # like any other. The lexer's keyword table carries them and `functions_of` read each as the **return type**
+    # (`function expands int ModFn()` -> `expands.int`), so a new declaration that spells one was typed as a type
+    # the tables do not have. `public` and `repnotify` are the control: they were already in the set.
+    for mod in ("public", "repnotify", "expands", "returns"):
+        decls = {f[1].lower(): f[2] for f in functions_of(
+            "class Probe extends Object;\nfunction %s int ModFn() { return 1; }\n" % mod)}
+        if decls.get("modfn") != "int":
+            print("FAIL uscript-emit: a `%s` modifier reads the return type as %r" % (mod, decls.get("modfn")))
+            return 1
     print("ok uscript-emit: %d synthetic bodies, artifact %d rows (%d identical, %d differ)"
           % (len(WANT), len(body_rows), identical, differ))
     return 0
