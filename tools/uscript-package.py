@@ -676,6 +676,139 @@ def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
             st["fronts_moved"] += 1
             st.setdefault("fronts_touched", set()).add(e["index"])
             moved += len(changes)
+
+    # A record's payload carries an object reference past its front in two more places, and neither was moved by
+    # the front pass:
+    #
+    #   * a **property** record's type reference sits after `ArrayDim`, `PropertyFlags` and the `0x00` separator
+    #     (`property_payload`): an `ArrayProperty`'s `Inner`, a `StructProperty`'s struct record, an
+    #     `ObjectProperty`'s class -- `StargateMenus.shiftButtons` (export 4) names export 1596, and a drop at
+    #     export 95 left it naming a different record;
+    #   * a **`Class`** record's defaults stream is a tagged property stream whose object/class tags are compact
+    #     record indices too (`docs/COMPILE.md`, `tools/uscript-defaults.py`).
+    #
+    # Both are rewritten against the same `shift()`. A defaults reference whose compact width would change is
+    # refused rather than patched in place: the tag's own size field would have to be re-encoded with it, which is
+    # a recompile of the block, not a renumber. Array-valued defaults tags are not decoded here (their element
+    # widths depend on the declared inner type); `st["defaults_arrays_unread"]` is counted so the residue is named.
+    prop_tail = 0
+    defaults_refs = 0
+    arrays_unread = 0
+    has_kind = bool(getattr(pkg, "class_name_of", None))
+    # A round trip (`relax_gone`, used by `--roundtrip`/`--roundtrip-new`) drops and re-adds one declaration to
+    # test the *table* edit, and the intermediate file is not a shippable package: its add step writes the
+    # shipped bodies and restores the numbering, so the payload rewrites here would be undone asymmetrically.
+    for e in ([] if st.get("relax_gone") else pkg.exports):
+        if not has_kind or pkg.class_name_of(e) not in PROPERTY_KINDS:
+            continue
+        pay = rekeyed[e["index"]]
+        try:
+            _vals, end = prop_front(pay)
+        except (ValueError, IndexError):
+            st["prop_tail_unread"] += 1
+            continue
+        if end + 9 > len(pay) or pay[end + 8] != 0:
+            st["prop_tail_unread"] += 1
+            continue
+        cursor, refs, ok = end + 9, [], True
+        while cursor < len(pay):
+            try:
+                v, cursor = sd.read_index(pay, cursor)
+            except IndexError:
+                ok = False
+                break
+            refs.append(v)
+        if not ok:
+            st["prop_tail_unread"] += 1
+            continue
+        if not any(v > 0 for v in refs):
+            continue
+        out = bytearray(pay[:end + 9])
+        changed = False
+        hit_gone = False
+        for v in refs:
+            if v in gones:
+                problems.append("%s: export %d's payload still names the removed record %d"
+                                % (os.path.basename(pkg.path), e["index"] + 1, v))
+                hit_gone = True
+                break
+            nv = shift(v) if v > 0 else v
+            if nv != v:
+                changed = True
+            out += sd.write_index(nv)
+        if hit_gone or not changed:
+            continue
+        rekeyed[e["index"]] = bytes(out)
+        prop_tail += 1
+    st["prop_tail_refs"] = prop_tail
+
+    for e in ([] if st.get("relax_gone") else pkg.exports):
+        if not has_kind or pkg.class_name_of(e) != "Class":
+            continue
+        pay = rekeyed[e["index"]]
+        if not pay:
+            continue
+        try:
+            props, _end, why = ps.read_block(pay, pkg, want_values=True)
+            base = 0
+            if why != "None":
+                # A class's payload is not the defaults block from its first byte: the record's own native prefix
+                # sits in front of it (`prop-stream.find_block` locates a block that ends exactly at the payload's
+                # end and decodes values cleanly). Using `read_block` at 0 left 40 StargateMenus class blocks
+                # unread -- a residual that looked like "no refs" and was not checked at all.
+                fb = ps.find_block(pay, pkg, min_props=1)
+                if fb is None:
+                    st["defaults_refs_unread"] += 1
+                    continue
+                _count, base, props = fb
+                if not props:
+                    continue
+        except Exception:                                      # noqa: BLE001 - an unreadable block is a residue
+            st["defaults_refs_unread"] += 1
+            continue
+        hits = []
+
+        def _walk(plist, at):
+            for pr in plist:
+                off = at + pr.get("value_offset", 0)
+                t = pr.get("type")
+                if t in ("Object", "Class"):
+                    try:
+                        v, _ = ps.read_index(pay, off)
+                    except Exception:                          # noqa: BLE001
+                        continue
+                    if v > 0:
+                        hits.append((off, v))
+                elif t == "Struct":
+                    _walk(pr.get("fields") or [], off)
+                elif t in ("Array", "FixedArray"):
+                    nonlocal arrays_unread
+                    arrays_unread += 1
+
+        _walk(props, base)
+        buf = bytearray(pay)
+        moved_here = 0
+        for off, v in hits:
+            if v in gones:
+                problems.append("%s: %s's defaults stream still names the removed record %d"
+                                % (os.path.basename(pkg.path), pkg.name(e["name"]), v))
+                continue
+            nv = shift(v)
+            if nv == v:
+                continue
+            enc = sd.write_index(nv)
+            if len(enc) != len(sd.write_index(v)):
+                problems.append("%s: %s's defaults reference %d -> %d changes the tag's width; recompile the "
+                                "defaults stream with the new table rather than renumbering it"
+                                % (os.path.basename(pkg.path), pkg.name(e["name"]), v, nv))
+                continue
+            buf[off:off + len(enc)] = enc
+            moved_here += 1
+        if moved_here:
+            rekeyed[e["index"]] = bytes(buf)
+            defaults_refs += moved_here
+    st["defaults_refs_moved"] = defaults_refs
+    st["defaults_arrays_unread"] = arrays_unread
     st["renumbered"] = moved
     return rekeyed, problems
 
@@ -1349,7 +1482,7 @@ def pop_name_tail(pkg, after, gone_name, name_floor, st):
 
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
                     drops=None, adds=None, flags_given=None, body_given=None, name_flags=None, at=None,
-                    repare=None, link=None, name_floor=None):
+                    repare=None, link=None, name_floor=None, relax_gone=False):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
@@ -1363,6 +1496,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     pname = os.path.basename(path)
     st = Stats()
     st["package"] = pname
+    if relax_gone:
+        st["relax_gone"] = 1
     kinds = {i + 1: pkg.class_name_of(e) for i, e in enumerate(pkg.exports)}
     names = {i + 1: pkg.name(e["name"]) for i, e in enumerate(pkg.exports)}
     blobs = {e["index"]: pkg.data[e["offset"]:e["offset"] + e["size"]] for e in pkg.exports}
@@ -1557,6 +1692,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         # table keeps the old value and `renumber_after_removal` moves it; the front is written after the renumber and
         # so takes the moved one directly.
         new_parent = parent_super if parent_super <= 0 else parent_super - sum(1 for g in cascade if g < parent_super)
+        st.setdefault("super_remap_values", {})[gone] = new_parent
         st["override_keys"] = []
         for x in overrides:
             st["super_remaps"][x["index"] + 1] = _resolve_ref(pkg, parent_super)
@@ -1621,6 +1757,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 continue
         dropped[exp["index"]] = (pkg.name(hit["name"]), fname, cut, len(old_text), len(edited))
         st["dropped"] += 1
+        st["relax_gone"] = 1 if relax_gone else 0
         # The name table is a position table too, so the drop can take its **last** entry back -- the name the cutter
         # just removed from the text -- when nothing else in the package still names it. That is the other half of an
         # added declaration's round trip: the name was appended at the end, so removing it moves nothing. A new
@@ -1990,6 +2127,40 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             problems.append("no emitted body for %s.%s (%s)" % (cls, fname, state or "class"))
             st["missing"] += 1
             continue
+        if st.get("dropped_set") and not st.get("relax_gone"):
+            # A drop moves every record after the cut down by one, and a body names a record through the compact
+            # indices of its object-reference operands: `1c 05` is export 5, `01 6a` is a property record. The
+            # front of the payload was rewritten by `renumber_after_removal`; the script it carries has to be
+            # rewritten too, or every surviving body still names the record that used to sit at that number
+            # (`docs/COMPILE.md`). A reference to the removed record itself is refused -- except a `Super.F()`
+            # call in a body that overrode the dropped declaration: that override's `super` now names the
+            # removed record's own parent (`super_remap_values`), so its call moves to the same record instead of
+            # dangling (SGPageBase.InitComponent's 23 overrides each call `Super.InitComponent()`).
+            gones = set(st["dropped_set"])
+            overrides = {(c.lower(), f.lower()) for c, f in (st.get("override_keys") or [])}
+            replacements = st.get("super_remap_values") or {}
+            _is_override = (cls.lower(), fname.lower()) in overrides
+
+            def _shift_body_ref(v, gones=gones, _is_override=_is_override, replacements=replacements):
+                if v in gones:
+                    if _is_override and v in replacements and replacements[v]:
+                        return replacements[v], None
+                    if relax_gone:
+                        # A round trip re-adds the declaration it cut, so the intermediate dropped file keeps a
+                        # caller reference for the add step to restore; the intermediate is not a shippable
+                        # package and `verify_ref_identity` skips these operands under the same flag.
+                        return v, None
+                    return v, "a body operand still names the removed export %d" % v
+                if v > 0:
+                    return v - sum(1 for g in gones if g < v), None
+                return v, None
+
+            body, _moved_refs, _ref_problems = sd.rewrite_refs(body, table, _shift_body_ref)
+            if _ref_problems:
+                problems.extend("%s.%s: %s" % (cls, fname, p) for p in _ref_problems[:2])
+                continue
+            st["body_refs_moved"] += _moved_refs
+            st["body_refs_scan"] += 1
         payload = blobs[idx]
         if idx in (st.get("fronts_touched") or ()):
             # This payload's front was rewritten by the table edit (a relinked `Next`, a remapped `Super`), and a
@@ -2253,6 +2424,134 @@ def verify_identity(written_path, shipped_path, gone, remaps=None):
     return problems[:4]
 
 
+def verify_ref_identity(written_path, shipped_path, gone, remaps=None, relax=False):
+    """The middle drop's payload half: every surviving body's object-reference operand names the same object.
+
+    `verify_identity` checks the two *tables* at name level; this checks the `ObjectConst`/`InstanceVariable`/
+    `FinalFunction`/... compact indices inside every surviving `Function` script (and the type references after a
+    property record's front). Both are resolved through the package's own tables on each side, so a reference
+    that moved with the cut but now lands on a neighbouring record is a named failure rather than a silent stale
+    index -- the defect this check was written for: a body's bytes were untouched while the table shifted, and the
+    written package read back cleanly naming the wrong property at every later record.
+    """
+    def load(path):
+        pkg = Package(path)
+        pkg.read_names()
+        pkg.read_imports()
+        pkg.read_exports()
+        kinds = {i + 1: pkg.class_name_of(e) for i, e in enumerate(pkg.exports)}
+        names = {i + 1: pkg.name(e["name"]) for i, e in enumerate(pkg.exports)}
+        return pkg, kinds, names
+
+    def funcs(pkg, kinds, names):
+        out = {}
+        for e in pkg.exports:
+            if pkg.class_name_of(e) != "Function" or e["outer"] <= 0:
+                continue
+            st_, body, *_rest = sd.locate(e, pkg.data)
+            if st_ != "ok" or body is None:
+                continue
+            outer = pkg.exports[e["outer"] - 1]
+            state = pkg.name(outer["name"]) if pkg.class_name_of(outer) == "State" else ""
+            cls = sd.owner_class(pkg.exports, kinds, names, e["outer"])
+            out[(cls.lower(), state.lower(), pkg.name(e["name"]).lower())] = (e, body)
+        return out
+
+    table = sd.Table()
+    p0, k0, n0 = load(shipped_path)
+    p1, k1, n1 = load(written_path)
+    gones = {gone} if isinstance(gone, int) else set(gone)
+    problems = []
+
+    def target(pkg, kinds, names, v):
+        """Name-level identity of a compact record reference: `E:<kind>:<name>` or `I:<class>:<name>`.
+
+        `prop-stream.resolve_ref` prints an import as `class'class_package.name'` (Core'Function.InitComponent'),
+        which is the class's package, not the owner, so a reference that legitimately moved from an in-package
+        export to an import of the same name (`Super.InitComponent()` after the base declaration was dropped)
+        compared unequal. Identity here is the object's own name and its record kind, which an export edit must
+        preserve; the owner chain is not compared (a same-named function in another class is what `super` itself
+        remaps to, and the body was checked against the same value).
+        """
+        if v == 0:
+            return "None"
+        if v > 0:
+            return "%s:%s" % (kinds.get(v, "?"), names.get(v, "?"))
+        try:
+            imp = pkg.imports[-v - 1]
+            return "%s:%s" % (pkg.name(imp["class"]), pkg.name(imp["name"]))
+        except Exception:                                      # noqa: BLE001
+            return "ref:%d" % v
+
+    f0 = funcs(p0, k0, n0)
+    f1 = funcs(p1, k1, n1)
+    checked, operands = 0, 0
+    for key, (e0, body0) in sorted(f0.items()):
+        if e0["index"] + 1 in gones:
+            continue
+        if key not in f1:
+            problems.append("body %s.%s.%s did not survive the drop" % (key[0], key[1] or "class", key[2]))
+            continue
+        _e1, body1 = f1[key]
+        try:
+            sp0 = sd.object_ref_spans(body0, table)
+            sp1 = sd.object_ref_spans(body1, table)
+        except sd.Refused as exc:
+            problems.append("%s.%s: a body no longer walks (%s)" % (key[0], key[2], exc))
+            continue
+        if len(sp0) != len(sp1):
+            problems.append("%s.%s: %d reference operand(s), was %d" % (key[0], key[2], len(sp1), len(sp0)))
+            continue
+        checked += 1
+        for (_a0, _b0, v0, op0), (_a1, _b1, v1, op1) in zip(sp0, sp1):
+            if relax and v0 in gones:
+                continue
+            operands += 1
+            if op0 != op1:
+                problems.append("%s.%s: operand opcode %02x, was %02x" % (key[0], key[2], op1, op0))
+                continue
+            t0 = target(p0, k0, n0, v0)
+            t1 = target(p1, k1, n1, v1)
+            if t0 != t1:
+                problems.append("%s.%s: %s operand %d names %s, was %d -> %s"
+                                % (key[0], key[2], "ref", v1, t1, v0, t0))
+    # Property records: the type reference after `ArrayDim`/`PropertyFlags`/0x00, matched by the record's own
+    # surviving position (the table's surviving rows are in order on both sides).
+    def prop_refs(pkg, kinds, names, e, idx):
+        pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
+        if not pay:
+            return None
+        try:
+            _v, end = prop_front(pay)
+        except Exception:                                      # noqa: BLE001
+            return None
+        if end + 9 > len(pay) or pay[end + 8] != 0:
+            return None
+        cursor, refs = end + 9, []
+        while cursor < len(pay):
+            try:
+                v, cursor = sd.read_index(pay, cursor)
+            except IndexError:
+                return None
+            refs.append(target(pkg, kinds, names, v))
+        return refs
+
+    surviving0 = [(i + 1, e) for i, e in enumerate(p0.exports) if i + 1 not in gones]
+    for k, (old_i, e0) in enumerate(surviving0):
+        kk0 = p0.class_name_of(e0)
+        if kk0 not in PROPERTY_KINDS or e0["index"] + 1 >= len(p1.exports) + 1:
+            continue
+        e1 = p1.exports[k]
+        r0 = prop_refs(p0, k0, n0, e0, old_i)
+        if r0 is None:
+            continue
+        r1 = prop_refs(p1, k1, n1, e1, k + 1)
+        if r0 != r1:
+            problems.append("property %s (export %d) type references %s, was %s"
+                            % (p0.name(e0["name"]), k + 1, r1, r0))
+    return problems[:4], {"bodies": checked, "operands": operands}
+
+
 def package_paths(args):
     if args.package:
         return [args.package]
@@ -2369,6 +2668,10 @@ def run(args):
                           expected=st.get("expected") if st.get("renumbered") else None)
         if st.get("dropped_set"):
             problems = problems + verify_identity(target, path, st["dropped_set"], st.get("super_remaps"))
+            if not st.get("relax_gone"):
+                ref_problems, ref_counts = verify_ref_identity(target, path, st["dropped_set"])
+                problems = problems + ref_problems
+                st["ref_identity"] = ref_counts
         if problems:
             bad += 1
             row["note"] = "; ".join(problems[:3])[:200]
@@ -2387,6 +2690,16 @@ def run(args):
             if st.get("renumbered"):
                 print("   renumbered: %d record field(s) moved, %d payload front(s) rewritten"
                       % (st.get("renumbered", 0), st.get("fronts_moved", 0)))
+                rc = st.get("ref_identity") or {}
+                print("   references renumbered: %d body operand(s) in %d body(ies), %d property record(s), "
+                      "%d defaults tag(s); verified %d body(ies) / %d operand(s) name the same object"
+                      % (st.get("body_refs_moved", 0), st.get("body_refs_scan", 0), st.get("prop_tail_refs", 0),
+                         st.get("defaults_refs_moved", 0), rc.get("bodies", 0), rc.get("operands", 0)))
+                if st.get("defaults_arrays_unread") or st.get("defaults_refs_unread") or st.get("prop_tail_unread"):
+                    print("   refs not decoded: defaults array tag(s) %d, defaults block(s) unread %d, "
+                          "property payload(s) unread %d"
+                          % (st.get("defaults_arrays_unread", 0), st.get("defaults_refs_unread", 0),
+                             st.get("prop_tail_unread", 0)))
             if st.get("super_remapped"):
                 print("   overrides remapped: %d record(s) now override %s"
                       % (st["super_remapped"], next(iter(st["super_remaps"].values()))))
@@ -2547,7 +2860,7 @@ def run_roundtrip_new(args, bodies, conflicts):
                 with open(p1, "wb") as fh:
                     fh.write(added)
                 dropped, st2 = rebuild_package(p1, bodies, conflicts, drops=[(cls, state, fname)],
-                                               name_floor=len(pkg0.names))
+                                               name_floor=len(pkg0.names), relax_gone=True)
             rec = next(iter((getattr(st1, "added_records", {}) or {}).values()), None)
             if rec:
                 row.update({"name_index": rec[10], "flags": "0x%x (%s)" % (rec[8], rec[9])})
@@ -2664,7 +2977,8 @@ def run_roundtrip(args, bodies, conflicts):
             except (StopIteration, KeyError, ValueError):
                 at = None
             with tempfile.TemporaryDirectory() as tmp:
-                dropped, st1 = rebuild_package(path, bodies, conflicts, drops=[(cls, state, fname)])
+                dropped, st1 = rebuild_package(path, bodies, conflicts, drops=[(cls, state, fname)],
+                                               relax_gone=True)
                 if dropped is None:
                     row["note"] = "drop refused: " + "; ".join(st1.get("problems") or [])
                     rows.append(row)
@@ -2685,7 +2999,8 @@ def run_roundtrip(args, bodies, conflicts):
                 p2 = os.path.join(tmp, pname)
                 with open(p2, "wb") as fh:
                     fh.write(added)
-                again, st3 = rebuild_package(p2, bodies, conflicts, drops=[(cls, state, fname)])
+                again, st3 = rebuild_package(p2, bodies, conflicts, drops=[(cls, state, fname)],
+                                             relax_gone=True)
             rec = (getattr(st2, "added_records", {}) or {})
             rec = next(iter(rec.values()), None)
             if rec:

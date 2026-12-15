@@ -84,9 +84,12 @@ Put together, a class in that set can be regenerated end to end today and the re
   `InGameMenu.ButtonClick`, whose re-insertion lands at a different character offset in the class text than the
   drop cut from. A **middle**
   removal is measured too: a `Function` dropped from anywhere in a table renumbers every later record and every
-  reference to it (record `class`/`super`/`outer` and each payload front), 1,809 -> 1,808 exports on
-  `StargateMenus/VirtualKeyboardPanel.UpdateKeyboard` with all 1,808 survivors naming the same object as before
-  (`docs/COMPILE.md`). A package whose export table has gained or lost a record has not been booted.
+  reference to it (record `class`/`super`/`outer`, each payload front, and the object-record compact indices inside
+  every surviving body, property record and defaults tag -- `verify_ref_identity` resolves each through both
+  tables), 1,809 -> 1,806 exports on `StargateMenus/XBoxLiveFindGameMenu.Timer` with 1,659 body operands in 333
+  bodies, 32 property records and 16 defaults tags rewritten and all survivors naming the same object as before;
+  a surviving body that still calls a removed record by index (`VirtualKeyboardPanel.UpdateKeyboard`) is refused
+  naming the caller (`docs/COMPILE.md`). A package whose export table has gained or lost a record has not been booted.
 
 So L1's honest statement today is: *"every class with a body regenerates identically, 18 of 18 packages re-encode with
 every byte accounted for, and a class has been rebuilt from a body this project compiled -- at the shipped length, two

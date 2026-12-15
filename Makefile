@@ -1977,12 +1977,16 @@ package-drop: uscript-tree
 	@echo "wrote inventory/package_drop.csv and $(WORK)/drop"
 
 # 6.1's removal half, from **anywhere** in the table. A record's indices are positions, so one dropped from the
-# middle renumbers every record after it: the export table's `class`/`super`/`outer` fields and every payload front
-# that names an export move down by one with it (`renumber_after_removal`), and the read-back compares the two
-# tables at name level with the removed record deleted (`verify_identity`). `MID` is a `Function` no other record
-# names -- 26 of StargateMenus's 334 functions are, and the ones other records *override* are a second target below
-# (`package-superdrop`), because an override's `super` is remapped to the dropped record's own rather than refused.
-MID ?= StargateMenus/VirtualKeyboardPanel.UpdateKeyboard
+# middle renumbers every record after it: the export table's `class`/`super`/`outer` fields, every payload front
+# that names an export, and the object-record compact indices **inside** every surviving payload move down with it
+# (`renumber_after_removal`: bodies, property type references and defaults tags; `verify_ref_identity` resolves each
+# one through both tables and requires the same object), and the read-back compares the two tables at name level
+# with the removed record deleted (`verify_identity`). `MID` is a `Function` no other record names and no body
+# references -- 119 of StargateMenus's 334 functions are, and the ones other records *override* are a second target
+# below (`package-superdrop`), because an override's `super` is remapped to the dropped record's own rather than
+# refused. A declaration other bodies still call by record (`VirtualKeyboardPanel.UpdateKeyboard` is a `final
+# function` called from two bodies) is **refused by the caller's name** instead of leaving a stale operand.
+MID ?= StargateMenus/XBoxLiveFindGameMenu.Timer
 package-midremove: uscript-tree
 	@test -n "$(SG1_DUMP)" || { echo "set SG1_DUMP to the dump root (…/Stargate_SG-1_-_The_Alliance-2005-12-15), not its System directory"; exit 2; }
 	@test -d "$(EMIT)" || $(PYTHON) tools/uscript-emit.py --tree "$(WORK)/scripts-dedup" --dump "$(SYSTEM_DIR)" -o "$(EMIT)" --residue-out "$(EMIT)/res"
