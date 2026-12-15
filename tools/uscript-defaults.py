@@ -914,11 +914,16 @@ def order_stats(system_dir, tree):
     """The declaration-order rule scored against the shipped blocks (`--order-stats`).
 
     A block the class does not spell is *added* to at a position, so the page needs the rule's own score: every
-    shipped block whose every tag name resolves to a `var` line along the derived-first chain is scored for
-    ascending rank, and the blocks that do not resolve or repeat a name are counted beside it.
+    shipped block whose every tag name resolves to a class-level `var` line along the derived-first chain is
+    scored for ascending rank, and the blocks that do not resolve or repeat a name are counted beside it.
+
+    Measured over the 18 packages after the scan was fixed (class-level lines only, comments blanked, templated
+    types admitted): **1,986 blocks -- 317 one-tag, 188 repeat a name, 296 unresolved, 1,185 scored, 1,185
+    ascending, 0 out of order**. The same scorer on the scan it replaces (every `var`-looking line in the text,
+    plain type, list order deduped by case) read 600 scored / 591 ascending / 9 out of order, and the 9 were the
+    bug rather than the blocks: `rank` kept the *last* occurrence of a repeated name.
     """
     de = load("defaults_emit", "defaults-emit.py")
-    var_re = load("uscript_emit", "uscript-emit.py").VAR_DECL_MOD
     supers = de.cd.super_map()
     declared_all = de.cd.declared_properties()
     var_index = tree_var_index(tree)
@@ -944,7 +949,7 @@ def order_stats(system_dir, tree):
             if len(set(names)) != len(names):
                 stats["duplicate-names"] += 1
                 continue
-            order = [n.lower() for n in declaration_order(var_index, var_re, supers, cls, cache)]
+            order = [n.lower() for n in declaration_order(var_index, supers, cls, cache)]
             rank = dict((n, i) for i, n in enumerate(order))
             if not all(n in rank for n in names):
                 stats["unresolved"] += 1
@@ -1009,13 +1014,10 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
     sup_low = dict((k.lower(), (v.lower() if v else None)) for k, v in supers.items())
     fns = function_decls()
     var_index = tree_var_index(tree) if edits else {}
-    var_re = None
-    if edits:
-        var_re = load("uscript_emit", "uscript-emit.py").VAR_DECL_MOD
     order_cache = {}
 
     def decl_order(cls):
-        return declaration_order(var_index, var_re, supers, cls, order_cache)
+        return declaration_order(var_index, supers, cls, order_cache)
 
     def declares(cls, fn):
         c, seen = cls.lower(), set()
@@ -1334,8 +1336,9 @@ def apply_edit(lines, edit, order=None):
     that fixed-array element line (`Months(3)=April`) and is refused `edit-index-absent` when the block carries
     no such index -- an indexed-only block still refuses a plain `Prop` edit `edit-property-absent`. An edit for
     a property the block does not spell at all adds the line at its **declaration** rank when the caller passes
-    the class chain's `var` order (`order`, derived-first), else last: the shipped blocks follow that order, 629
-    of 630 blocks whose every tag resolves to a `var` line along the chain ascending it (`docs/UNKNOWNS.md` U58).
+    the class chain's `var` order (`order`, derived-first), else last: the shipped blocks follow that order,
+    **1,185 of 1,185** blocks whose every tag resolves to a class-level `var` line along the chain ascending it
+    (`--order-stats`, `docs/UNKNOWNS.md` U58).
     A name the class closure does not declare is refused by `compile_text` as `undeclared`.
     """
     prop = edit["property"]
@@ -1369,7 +1372,9 @@ def insert_by_declaration(lines, new_line, prop, order):
     """Insert an added line at the property's declaration rank; last when its rank is unknown."""
     if not order:
         return lines + [new_line]
-    rank = dict((n.lower(), i) for i, n in enumerate(order))
+    rank = {}
+    for i, n in enumerate(order):
+        rank.setdefault(n.lower(), i)
     mine = rank.get(prop.lower())
     if mine is None:
         return lines + [new_line]
@@ -1398,21 +1403,110 @@ def tree_var_index(tree):
     return out
 
 
-def declaration_order(var_index, var_re, supers, cls, cache):
-    """The property names of a class chain in the compiler's own order: own `var`s, then each super's."""
+# `uscript-emit.py`'s `VAR_DECL_MOD` with the type group widened to admit a template (`Class<FractalTexture>`,
+# `array<string>`). The emitter keeps its own copy: this one is the order rule's and nothing else reads it.
+VAR_DECL = re.compile(
+    r"(?m)^[ \t]*(?:var|Automated)\s*(?:\([^)]*\))?\s*(?:(?:const|config|globalconfig|private|protected|"
+    r"public|transient|native|editconst|editinline|editinlineuse|edfindable|editinlinenotify|export|noimport|"
+    r"duplicatetransient|localized|input|travel|cache|noexport|deprecated|atomic|repnotify|nontransactional)\s+)*"
+    r"([A-Za-z_]\w*(?:\s*<[^>\n]*>)?)\s+([A-Za-z_]\w*)\s*(?:\[[^\]\n]*\])?\s*"
+    r"((?:,\s*[A-Za-z_]\w*\s*(?:\[[^\]\n]*\])?\s*)*)")
+
+
+def mask_depth(text):
+    """`(masked, depth)`: comments and string literals blanked in place, and the brace depth at each character.
+
+    Blanking is length-preserving, so an offset in `masked` is the same offset in `text`. Both halves are
+    needed by the `var` scan: a `var` line inside a function body or a `struct` block declares a **local** or a
+    struct **field** (`Canvas.uc` has `var Actor A;` in a function; `GameInfo.uc` has a struct's `MaxPlayers`
+    above the class's own), and a trailing `//` comment on a multi-line declaration hides its continuation
+    (`MaterialBlendingOp, // first
+ FrameBufferBlendingOp;`) unless the comment is blanked first.
+    """
+    out = list(text)
+    n, i, state = len(text), 0, 0        # 0 code, 1 line comment, 2 block comment, 3 "..." 4 '...'
+    while i < n:
+        c = text[i]
+        if state == 0:
+            if c == "/" and i + 1 < n and text[i + 1] == "/":
+                state = 1
+                out[i] = out[i + 1] = " "
+            elif c == "/" and i + 1 < n and text[i + 1] == "*":
+                state = 2
+                out[i] = out[i + 1] = " "
+            elif c == '"':
+                state = 3
+                out[i] = " "
+            elif c == "'":
+                state = 4
+                out[i] = " "
+        elif state == 1:
+            if c == "\n":
+                state = 0
+            else:
+                out[i] = " "
+        elif state == 2:
+            if c == "*" and i + 1 < n and text[i + 1] == "/":
+                state = 0
+                out[i] = out[i + 1] = " "
+            elif c != "\n":
+                out[i] = " "
+        elif state == 3:
+            out[i] = " "
+            if c == '"':
+                state = 0
+        else:
+            out[i] = " "
+            if c == "'":
+                state = 0
+        i += 1
+    depth, d = [], 0
+    for c in out:
+        depth.append(d)
+        if c == "{":
+            d += 1
+        elif c == "}":
+            d = max(0, d - 1)
+    return "".join(out), depth
+
+
+def class_var_names(text):
+    """`[(name, rest)]` for every class-level `var` line, in declaration order.
+
+    Only a line that starts at brace depth 0 is a class property: function bodies and `struct` blocks hold
+    `var` statements too and neither is a property of the class. Templates count as types. Measured over the
+    tree: 11,028 depth-0 `var` lines, 10,996 matched by the pattern here (the 32 left are dotted enum types
+    like `var Actor.EMsgTone Tone;` and three declarations split over a line, none of them a defaults tag).
+    """
+    masked, depth = mask_depth(text)
+    out = []
+    for m in VAR_DECL.finditer(masked):
+        if depth[m.start()] == 0:
+            out.append((m.group(2), m.group(3) or ""))
+    return out
+
+
+def declaration_order(var_index, supers, cls, cache):
+    """The property names of a class chain in the compiler's own order: own `var`s, then each super's.
+
+    The names are deduped **lowercased** (`declaration_order` used to test `name.lower() not in order` against a
+    mixed-case list, so every repeat -- a super redeclaring a field, a local in a function body -- appended a
+    second entry, and every rank built from the list kept the *last* one). The scan is `class_var_names`'s:
+    depth-0 lines only, comments blanked, templates admitted.
+    """
     key = cls.lower()
     if key in cache:
         return cache[key]
-    order, seen, cur = [], set(), cls
+    order, seen, seen_names, cur = [], set(), set(), cls
     while cur and cur.lower() not in seen:
         seen.add(cur.lower())
         path = var_index.get(cur.lower())
         if path and os.path.isfile(path):
-            text = open(path, encoding="latin-1").read()
-            for m in var_re.finditer(text):
-                for name in [m.group(2)] + [x for x in re.findall(r"[A-Za-z_]\w*", m.group(3) or "")]:
-                    if name and name.lower() not in order:
-                        order.append(name)
+            for name, rest in class_var_names(open(path, encoding="latin-1").read()):
+                for nm in [name] + re.findall(r"[A-Za-z_]\w*", rest):
+                    if nm and nm.lower() not in seen_names:
+                        seen_names.add(nm.lower())
+                        order.append(nm)
         cur = supers.get(cur)
     cache[key] = order
     return order
@@ -1575,6 +1669,45 @@ def check(_args=None):
         problems.append("insert_by_declaration last")
     if apply_edit(["B=1"], {"property": "Z", "value": "9"}, order=["A", "B"]) != ["B=1", "Z=9"]:
         problems.append("insert_by_declaration unknown rank")
+    # A repeated name in the order takes its FIRST rank: `declaration_order` used to append repeats (it compared
+    # a lowercased name against a mixed-case list) and the rank dict kept the last index, which read as nine
+    # out-of-order blocks. `B`'s first rank is 1, so the line goes before `C`, not after it.
+    if apply_edit(["A=1", "C=2"], {"property": "B", "value": "9"},
+                  order=["A", "B", "C", "B"]) != ["A=1", "B=9", "C=2"]:
+        problems.append("insert_by_declaration first occurrence %r"
+                        % apply_edit(["A=1", "C=2"], {"property": "B", "value": "9"},
+                                     order=["A", "B", "C", "B"]))
+    # The order scan: a templated type is a type, a multi-line comma list behind a comment keeps its
+    # continuation, and a `var` inside a `struct` or a function body is not a class property.
+    scan = ("class Foo extends Bar;\n"
+            "var() Class<FractalTexture> Class;\n"
+            "enum EMode\n{\n\tM_One,\n};\n"
+            "struct Sub\n{\n\tvar int Hidden;\n};\n"
+            "var() EMode Width, Height;\n"
+            "var() EMode MaterialBlendingOp,\t\t// first\n\t\t\tFrameBufferBlendingOp;\n"
+            "function X()\n{\n\tvar int Local;\n\t// var int Commented;\n}\n")
+    got_names = []
+    for _n, _rest in class_var_names(scan):
+        got_names.append(_n)
+        got_names += re.findall(r"[A-Za-z_]\w*", _rest)
+    if got_names != ["Class", "Width", "Height", "MaterialBlendingOp", "FrameBufferBlendingOp"]:
+        problems.append("class_var_names scan %r" % got_names)
+    import tempfile as _tempfile
+    _d = _tempfile.mkdtemp()
+    try:
+        with open(os.path.join(_d, "bar.uc"), "w", encoding="latin-1") as fh:
+            fh.write("class Bar extends Object;\nvar() int First;\nvar() int Second;\n")
+        with open(os.path.join(_d, "foo.uc"), "w", encoding="latin-1") as fh:
+            fh.write(scan)
+        _idx = {"bar": os.path.join(_d, "bar.uc"), "foo": os.path.join(_d, "foo.uc")}
+        _ord = declaration_order(_idx, {"Foo": "Bar"}, "Foo", {})
+        if _ord != ["Class", "Width", "Height", "MaterialBlendingOp", "FrameBufferBlendingOp",
+                    "First", "Second"]:
+            problems.append("declaration_order chain %r" % _ord)
+    finally:
+        for _f in os.listdir(_d):
+            os.remove(os.path.join(_d, _f))
+        os.rmdir(_d)
 
     enc, _n = compile_text(ctx, view, ["DrawScale=0.25", "Health=9"], kinds.get)
     if enc != (encode_tag(3, 4, struct.pack("<f", 0.25), 4) + encode_tag(1, 2, struct.pack("<i", 9), 4)
