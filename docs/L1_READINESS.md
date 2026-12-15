@@ -1439,7 +1439,27 @@ references shift with the table (`docs/COMPILE.md`).
 **Before the gate, a default edit through `--edit` was silently wrong in both halves**: the merge wrote the shipped
 block over the edited one (so the stream stayed 211 bytes) and the block the edit file carried was written into
 the class's `ScriptText` payload (`IpDrv.u` 83,120 -> 83,261 bytes). An `--edit` file that introduces a
-`defaultproperties` block is refused by name now, and an edit that writes no stream (a `Begin Object` subobject's
-default, refused `edit-property-absent`, or a misspelt property) fails the stage instead of passing green.
+`defaultproperties` block is refused by name now, and an edit that writes no stream (a misspelt property or a
+subobject the class text does not spell, refused `edit-property-absent`) fails the stage instead of passing green.
 
 **What it does not prove.** Nothing boots; the edited package is the disc experiment's input.
+
+## A class's default subobjects are compiled from the same text (measured 2026-12-15)
+
+`tools/uscript-defaults.py` now compiles every `Begin Object` block in the rendered `defaultproperties` too: a
+default subobject is an export of its own carrying a property-block payload. The sweep pairs **1,697** blocks with
+their exports and compiles all **1,697 byte-identically**, 0 differing, 0 refused, 0 missing
+(`inventory/defaults_write.csv`); the renderer changes that number needed are 180 whole-payload one-tag blocks
+(rendered empty before `block_for_export` took `U55`'s rule), 8 `BeamEndPoints` arrays whose nested `RangeVector`
+structs exceeded the depth guard, fixed-array scalar indices in subobject lines (`KInertiaTensor(3)=5.0`), and a
+dotted enum member type (`actor.emsgtone`). A subobject's delegate binds its own export on 155 values and the
+container class on 39, exactly the 39 whose handler the subobject's class chain does not declare; object references
+inside a subobject block resolve duplicates against the container class (`View.ref_outer`), measured on
+`QuestionPage.cPanel.MyComponents`.
+
+`tools/uscript-package.py --defaults-dir` reads `subobjects.csv` and splices each stream at its block start, resizing
+the subobject export's payload when the stream length changes: `StargateMenus` (93 class + 176 subobject streams)
+rebuilds byte-identical, and `--default-edit StargateMenus/InGameMenu.cExitBN.Caption="Return to Main Menu X"`
+(also the subobject row of `inventory/package_defaults_edit.csv`) compiles the block 114 -> 116 bytes and moves
+`StargateMenus.u` 285,884 -> 285,886 with one payload differing. **What it does not prove:** nothing boots — the
+edited subobject package is the runtime stream's disc experiment, not a run.

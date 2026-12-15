@@ -3196,6 +3196,25 @@ report cites file-level evidence for each claim.
       `package_superdrop*.csv` and `package_cascade.csv` shas moved (same byte counts, 18 of 18 packages still write,
       16 identical + 2 edits).
       spells (a `ucc` or a boot).
+      **A class's default subobjects are compiled from the same text (2026-12-15):** `tools/uscript-defaults.py`
+      pairs each `Begin Object ... Name=..` block in the rendered `defaultproperties` with the export whose outer
+      is the class and compiles it with that subobject's own class closure and export as delegate subject --
+      **1,697 of 1,697** subobject blocks byte-identical, 0 differ/refused/missing (`inventory/defaults_write.csv`
+      gains `subobjects,sub_exact,sub_differ,sub_refused,sub_missing,...`; `docs/COMPILE.md` generated block and
+      section). Four renderer/compiler gaps closed: 180 whole-payload one-tag blocks rendered empty before
+      `defaults-emit.block_for_export` took U55's rule (subobject properties 17,089 -> **17,269**, all rendered);
+      8 `BeamEndPoints` arrays whose nested `RangeVector` structs exceeded the depth guard (3/4 -> 8); fixed-array
+      scalar indices in subobject lines (`KInertiaTensor(3)/(5)`, `KarmaParamsRBFull`); and dotted enum member
+      types (`actor.emsgtone` -> `EMsgTone`, 298 `VoiceDesc` blocks). The delegate owner is a rule: 155 bind the
+      subobject and 39 bind the container class, exactly those whose handler the subobject closure does not
+      declare (`inventory/function_flags.csv` + super chain); object references resolve duplicates against the
+      container class (`View.ref_outer`; `QuestionPage.cPanel.MyComponents`). `--write-dir` writes `subobjects.csv`
+      and `--defaults-dir` splices/resizes each subobject export payload: `StargateMenus` (93 class + 176 subobject
+      streams) rebuilds byte-identical; `--default-edit PACKAGE/CLASS.SUBOBJECT.PROPERTY=VALUE` edits one
+      (`StargateMenus/InGameMenu.cExitBN.Caption="Return to Main Menu X"`: stream 114 -> **116**, file 285,884 ->
+      **285,886**, one payload differs; `inventory/package_defaults_edit.csv` row). `docs/UNKNOWNS.md` U57 records
+      it; nothing boots (the edited subobject package is the runtime stream's disc input).
+
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the

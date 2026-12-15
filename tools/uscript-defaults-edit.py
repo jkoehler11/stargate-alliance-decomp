@@ -32,8 +32,8 @@ ROOT = os.environ.get("SG1_ROOT") or (os.getcwd() if os.path.exists(os.path.join
                                       else os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-COLUMNS = ["package", "class", "property", "value", "stream_shipped", "stream_compiled", "delta",
-           "file_shipped", "file_rebuilt", "payloads_differ", "block_matches", "block_at_end",
+COLUMNS = ["package", "class", "subobject", "property", "value", "stream_shipped", "stream_compiled",
+           "delta", "file_shipped", "file_rebuilt", "payloads_differ", "block_matches", "block_at_end",
            "others_identical", "sha256", "note"]
 
 # The edits: one string that grows the stream, one that shrinks it, and one that changes a value at the same
@@ -46,6 +46,8 @@ EDITS = [
      "value": '"Advertise"', "note": "a shorter string"},
     {"package": "IpDrv", "class": "MasterServerUplink", "property": "CachePlayerCount",
      "value": "1", "note": "same length, new value"},
+    {"package": "StargateMenus", "class": "InGameMenu", "subobject": "cExitBN", "property": "Caption",
+     "value": '"Return to Main Menu X"', "note": "a subobject string, +2 bytes"},
 ]
 
 
@@ -68,29 +70,45 @@ def run(cmd):
     return proc.returncode, proc.stdout.strip()
 
 
-def one_edit(edit, system, tree, write, emit_dir, de, ue2pkg):
+def one_edit(edit, system, tree, write, emit_dir, de, ue2pkg, emit_cache=None):
     """Compile one edit's stream, write its package, read it back: a row plus a problem string."""
     pname = edit["package"]
     cls = edit["class"]
-    work = os.path.join(write, "%s-%s" % (pname, edit["property"]))
+    subobject = edit.get("subobject") or ""
+    work = os.path.join(write, "%s-%s-%s" % (pname, subobject or cls, edit["property"]))
     shutil.rmtree(work, ignore_errors=True)
     streams = os.path.join(work, "streams")
     emitted = os.path.join(work, "emit")
     rebuilt = os.path.join(work, "rebuilt")
     os.makedirs(work)
+    spec = ("%s.%s.%s.%s=%s" % (pname, cls, subobject, edit["property"], edit["value"]) if subobject
+            else "%s.%s.%s=%s" % (pname, cls, edit["property"], edit["value"]))
     rc, out = run([sys.executable, os.path.join(ROOT, "tools", "uscript-defaults.py"), system, "--tree", tree,
-                   "--edit", "%s.%s.%s=%s" % (pname, cls, edit["property"], edit["value"]),
-                   "--write-dir", streams, "-o", os.path.join(work, "csv")])
+                   "--edit", spec, "--write-dir", streams, "-o", os.path.join(work, "csv")])
     if rc != 0:
         return None, "uscript-defaults exited %d: %s" % (rc, out[-200:])
-    man = os.path.join(streams, "manifest.csv")
-    if not os.path.isfile(man):
-        return None, "no manifest.csv in the stream directory"
-    with open(man, newline="") as fh:
-        rows = list(csv.DictReader(fh))
-    if len(rows) != 1 or rows[0]["class"].lower() != cls.lower():
-        return None, "the manifest names %d class(es), not just %s" % (len(rows), cls)
-    srow = rows[0]
+    if subobject:
+        man = os.path.join(streams, "subobjects.csv")
+        if not os.path.isfile(man):
+            return None, "no subobjects.csv in the stream directory"
+        with open(man, newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        if (len(rows) != 1 or rows[0]["class"].lower() != cls.lower()
+                or rows[0]["subobject"].lower() != subobject.lower()):
+            return None, "the subobject manifest names %d row(s), not just %s.%s" % (len(rows), cls, subobject)
+        srow = rows[0]
+        if os.path.getsize(os.path.join(streams, "manifest.csv")) and \
+                len(list(csv.DictReader(open(os.path.join(streams, "manifest.csv"), newline="")))) != 0:
+            return None, "the class manifest has a row on a subobject-only edit"
+    else:
+        man = os.path.join(streams, "manifest.csv")
+        if not os.path.isfile(man):
+            return None, "no manifest.csv in the stream directory"
+        with open(man, newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        if len(rows) != 1 or rows[0]["class"].lower() != cls.lower():
+            return None, "the manifest names %d class(es), not just %s" % (len(rows), cls)
+        srow = rows[0]
     with open(os.path.join(streams, srow["stream"]), "rb") as fh:
         stream = fh.read()
     if len(stream) != int(srow["length"]):
@@ -98,12 +116,17 @@ def one_edit(edit, system, tree, write, emit_dir, de, ue2pkg):
     if emit_dir:
         emit = emit_dir
     else:
-        rc, out = run([sys.executable, os.path.join(ROOT, "tools", "uscript-emit.py"), "--tree", tree,
-                       "--dump", system, "--only", pname + ".u", "-o", emitted,
-                       "--residue-out", os.path.join(emitted, "res")])
-        if rc != 0:
-            return None, "uscript-emit exited %d: %s" % (rc, out[-200:])
-        emit = emitted
+        emit_cache = emit_cache if emit_cache is not None else {}
+        emit = emit_cache.get(pname)
+        if emit is None:
+            emit = os.path.join(write, "_emit-" + pname)
+            os.makedirs(emit, exist_ok=True)
+            rc, out = run([sys.executable, os.path.join(ROOT, "tools", "uscript-emit.py"), "--tree", tree,
+                           "--dump", system, "--only", pname + ".u", "-o", emit,
+                           "--residue-out", os.path.join(emit, "res")])
+            if rc != 0:
+                return None, "uscript-emit exited %d: %s" % (rc, out[-200:])
+            emit_cache[pname] = emit
     src = os.path.join(system, pname + ".u")
     rc, out = run([sys.executable, os.path.join(ROOT, "tools", "uscript-package.py"), "--package", src,
                    "--emit-dir", emit, "--defaults-dir", streams, "--write", rebuilt,
@@ -132,14 +155,27 @@ def one_edit(edit, system, tree, write, emit_dir, de, ue2pkg):
         return None, "%d payloads differ, expected one" % differ
     supers = de.cd.super_map()
     declared = de.cd.declared_properties()
-    res = de.block_of(b, cls, supers, declared)
-    if not res or res[0] is None:
-        return None, "the edited class's defaults block did not locate in the written payload"
-    _props, start, _trailer = res[0]
-    eb = next(e for e in b.exports if b.class_name_of(e) == "Class" and b.name(e["name"]).lower() == cls.lower())
-    payload = b.data[eb["offset"]:eb["offset"] + eb["size"]]
+    if subobject:
+        ce = next(e for e in b.exports if b.class_name_of(e) == "Class"
+                  and b.name(e["name"]).lower() == cls.lower())
+        eb = next(e for e in b.exports if b.name(e["name"]).lower() == subobject.lower()
+                  and e.get("outer") == ce["index"] + 1)
+        got, why = de.block_for_export(b, eb, b.class_name_of(eb), supers, declared)
+        if got is None:
+            return None, "the edited subobject's property block did not locate in the written payload (%s)" % why
+        _props, start, _clean = got
+        payload = b.data[eb["offset"]:eb["offset"] + eb["size"]]
+    else:
+        res = de.block_of(b, cls, supers, declared)
+        if not res or res[0] is None:
+            return None, "the edited class's defaults block did not locate in the written payload"
+        _props, start, _trailer = res[0]
+        eb = next(e for e in b.exports if b.class_name_of(e) == "Class"
+                  and b.name(e["name"]).lower() == cls.lower())
+        payload = b.data[eb["offset"]:eb["offset"] + eb["size"]]
     row = {
-        "package": pname + ".u", "class": cls, "property": edit["property"], "value": edit["value"],
+        "package": pname + ".u", "class": cls, "subobject": subobject,
+        "property": edit["property"], "value": edit["value"],
         "stream_shipped": srow["shipped_length"], "stream_compiled": str(len(stream)),
         "delta": str(len(stream) - int(srow["shipped_length"])),
         "file_shipped": str(len(a.data)), "file_rebuilt": str(len(b.data)),
@@ -162,8 +198,9 @@ def measure(system, tree, write, emit_dir):
     de = _module("defaults_emit", "defaults-emit.py")
     import ue2pkg
     rows, problems = [], []
+    emit_cache = {}
     for edit in EDITS:
-        row, why = one_edit(edit, system, tree, write, emit_dir, de, ue2pkg)
+        row, why = one_edit(edit, system, tree, write, emit_dir, de, ue2pkg, emit_cache)
         if row is None:
             problems.append("%s.%s.%s: %s" % (edit["package"], edit["class"], edit["property"], why))
         else:
@@ -200,10 +237,10 @@ def check(_args):
         print("FAIL uscript-defaults-edit: %d artifact row(s), the table has %d edits" % (len(rows), len(EDITS)))
         return 1
     for r, e in zip(rows, EDITS):
-        want = "%s.%s.%s" % (e["package"] + ".u", e["class"], e["property"])
-        if "%s.%s.%s" % (r["package"], r["class"], r["property"]) != want:
-            print("FAIL uscript-defaults-edit: artifact row %s is not the table's %s" % (
-                "%s.%s" % (r["class"], r["property"]), want))
+        want = "%s.%s.%s.%s" % (e["package"] + ".u", e["class"], e.get("subobject") or "", e["property"])
+        got = "%s.%s.%s.%s" % (r["package"], r["class"], r.get("subobject") or "", r["property"])
+        if got != want:
+            print("FAIL uscript-defaults-edit: artifact row %s is not the table's %s" % (got, want))
             return 1
         if int(r["stream_compiled"]) - int(r["stream_shipped"]) != int(r["delta"]):
             print("FAIL uscript-defaults-edit: %s's delta %s is not the stream lengths' difference"

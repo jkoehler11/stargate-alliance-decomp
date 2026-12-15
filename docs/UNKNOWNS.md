@@ -8119,9 +8119,10 @@ object.
 PACKAGE/CLASS.PROPERTY=VALUE` compiles that class's block with the line rewritten (`tools/uscript-defaults.py
 --edits-file`) and splices the stream, and the shift above runs on the edited stream too (3 references moved on a
 stream edited beside the `XBoxLiveFindGameMenu.Timer` drop, beside the 155 shipped ones). A `Begin Object`
-subobject's default is not edited: those lines are dropped before the compiler reads the block and the edit is
-refused `edit-property-absent` (exit 1) rather than written unchanged; an `--edit` file carrying a
-`defaultproperties` block is refused by the build (`docs/COMPILE.md`).
+subobject's default is edited by naming its block (`PACKAGE/CLASS.SUBOBJECT.PROPERTY=VALUE`): the lines parser
+keeps each block per subobject and the stream writer compiles it too (U57), so a selected subobject is written and
+a misspelt property or unknown subobject is refused `edit-property-absent` (exit 1) rather than written unchanged;
+an `--edit` file carrying a `defaultproperties` block is refused by the build (`docs/COMPILE.md`).
 
 ## U54. A declaration the corpus does not carry had no body the emitter could compile — answered: the record is built first, with a placeholder
 
@@ -8219,3 +8220,56 @@ The writer accepts the placed symbol-front shape: `relays` 673 -> **783**, `emit
 **What it does not settle.** Nothing here is booted: the 18 packages are the shipped bytes, so the change is
 that no payload is copied rather than a behavioural diff; a disc built from a regenerated `System/` remains the
 runtime stream's instrument.
+
+## U57. A class's default subobjects were rendered, not compiled — answered: all 1,697 blocks compile from the same text
+
+**Question.** `tools/uscript-defaults.py` compiled a class's `defaultproperties` stream on **1,981 of 1,981** blocks
+and `docs/COMPILE.md` called the defaults writer closed, but the tree also renders **1,697 `Begin Object` blocks**
+for a class's default subobjects (each a separate export whose payload is its own property block), and nothing
+compiled them: `--default-edit` named a subobject's line and was refused `edit-property-absent`. The `U55` census
+already showed the payloads exist; what was missing was the text-to-stream rule and the splice.
+
+**Measured (2026-12-15).** `tools/uscript-defaults.py` now parses the class's `defaultproperties` into its
+class-level lines and a `(subobject name, lines)` list (`text_blocks`), pairs each block with the export whose
+`outer` is the class (`pkg.name(e["name"]) == Name`, `e["outer"] == class_index + 1`), and compiles it with the
+subobject's own class as the declaration closure and its own export as the delegate subject. Over the 18 packages
+all **1,697 of 1,697 compile byte-identically**, 0 differing, 0 refused, 0 missing (`inventory/defaults_write.csv`
+gains `subobjects,sub_exact,sub_differ,sub_refused,sub_missing,...`; the generated block in `docs/COMPILE.md`
+renders the totals). Four rendering gaps had to close, and each is a measured fix rather than a rule change:
+
+* **180 one-tag whole-payload blocks were rendered empty.** `defaults-emit.block_for_export` used the
+  two-property candidate floor, which withholds a payload that is one declared tag from byte 0 to the end --
+  the shape `uscript-package.subobject_block` already vouches for (`U55`). `block_for_export` now accepts the
+  whole-payload one-tag rule (start 0, terminator on the last byte, every tag declared and uncontradicted), and
+  the renderer's subobject properties move 17,089 -> **17,269** (17,269 rendered).
+* **8 `BeamEndPoints` arrays were unrendered.** Each element is a `ParticleBeamEndPoint` whose `offset` is a
+  `RangeVector` of three `Range`s -- two nested tagged structs -- and both renderer depth guards stopped at
+  3/4; raising them to 8 renders all eight arrays without moving any class-level count.
+* **Fixed-array scalar lines dropped their element index.** `render_subobject` wrote `KInertiaTensor=3.0` three
+  times instead of `KInertiaTensor=3.0`, `(3)=5.0`, `(5)=5.0`; `render_class` already printed `array_index`, the
+  subobject path did not. The compiler writes the three tags (`KarmaParamsRBFull`) byte-identically.
+* **Dotted struct-member enum types were not resolved.** `declared_id` looked up `actor.emsgtone` whole where the
+  enum table keys `EMsgTone`, refusing 298 `VoiceDesc`-carrying blocks `member-type-actor.emsgtone`; the lookup now
+  uses the tail after the last dot and all 298 compile.
+
+**The delegate owner is a rule the text carries.** The 194 delegate values in subobject blocks split 155 binding
+the subobject's own export and 39 binding the container class; checking `inventory/function_flags.csv` + the
+class's `super` chain for the handler shows the 39 are exactly the blocks whose subobject class closure does not
+declare the handler (`delegate_owner`). Object references inside a subobject block resolve duplicates against the
+**container class** (`View.ref_outer`; `QuestionPage.cPanel.MyComponents` -> `cYesButton`), which is a different
+context from the delegate's subject.
+
+**Splicing and the change loop.** `--write-dir` writes `subobjects.csv`
+(`package,class,subobject,start,length,shipped_length,stream,sha256`), and `--defaults-dir` splices each stream at
+its block start and resizes the subobject export's payload when its length changes. On the shipped tree
+`StargateMenus` (93 class + 176 subobject streams) rebuilds byte-identical. `--default-edit
+PACKAGE/CLASS.SUBOBJECT.PROPERTY=VALUE` now edits one: `StargateMenus/InGameMenu.cExitBN.Caption="Return to Main
+Menu X"` compiles the block 114 -> **116** bytes, moves `StargateMenus.u` 285,884 -> **285,886**, and leaves one
+payload differing (that subobject export; `inventory/package_defaults_edit.csv` has the row). The model is
+`uscript-defaults.py --check` drives a one-tag block, the dotted enum member type, the delegate self/container
+choice and the `ref_outer` duplicate.
+
+**What it does not settle.** Nothing boots: the edited subobject package is input to the runtime stream's disc.
+The 769 exports `U55` counts as unread are not `Begin Object` blocks in the tree (641 are kinds whose class closure
+declares no property) and are outside this count; 148 of the 1,697 blocks are empty (a lone `\x00` terminator),
+which compiles to that byte and is counted in the 1,697.
