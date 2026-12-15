@@ -75,8 +75,9 @@ Put together, a class in that set can be regenerated end to end today and the re
   boot: `tools/uscript-package.py --drop` removes a declaration's export, payload and text and relinks the member
   chain, `--add` writes one from the front's rules, and the two are inverses -- drop then add is the shipped
   `StargateMenus.u` byte for byte, add then drop the dropped file (`inventory/package_add.csv`, `docs/COMPILE.md`).
-  A declaration the corpus does not carry is written too -- `--body` is its script and its name is one entry appended
-  that takes arguments is written too (2026-12-01):** its parameters and its return value are records of their
+  A declaration the corpus does not carry is written too: its name is one entry appended, and its body is compiled
+  by the emitter from the tree once its record exists (`--compile-tree`, the last section of this page). **A
+  declaration that takes arguments is written too (2026-12-01):** its parameters and its return value are records of their
   own, and `--add` now builds them from the declaration with the shipped table positions, the override set and
   the member link its drop recorded -- **six of seven** declarations drop and add back byte for byte, including
   one whose base is in another package, one whose base is two levels up a chain that leaves the package, and one
@@ -1329,11 +1330,33 @@ class also declares at class level (`ExtendedConsole.ConsoleVisible.KeyEvent`, `
   `NotifyTakeHit`'s `DamageType` parameter record one byte short.
 
 **What it does not prove.** Everything here is static: no package this path writes has been booted. A *new* state
-declaration's body is an **input**, not the emitter's: `--body` carries it (`inventory/package_newdecl.csv`), because
-the emitter walks the package's exports and a declaration with no record yet has no export to walk; the constructs
-the front end is asked for instead are on `docs/COMPILE.md` (`tools/uscript-constructs.py` — 18 constructs the
-corpus never spells, 13 refused by name, one emits). The state
+declaration's body is the emitter's now (`--compile-tree`: the record with the bare trailer first, then the emitter
+over that one package, `inventory/package_newdecl.csv`, the next section); the constructs the front end is asked
+for instead are on `docs/COMPILE.md` (`tools/uscript-constructs.py` — 18 constructs the corpus never spells, 13
+refused by name, one emits). The state
 `Super` walk the writer reads now reproduces **1,999 of 1,999** state-nested values: its last 35 were two text
 rules -- a same-class declaration later in the class text is not visible, and a state `ignores` stub is skipped
 (`docs/COMPILE.md`, *the state-nested declarations*), and `--add` passes the new declaration's text position so it
 writes the value the compiler would have.
+
+## A declaration the corpus does not carry gets its body from the emitter (measured 2026-12-14)
+
+The emitter walks a package's `Function` exports, so a declaration `--add` creates had no body in its output and
+`--body` supplied one as an input. Its parameters and locals are records `--add` creates, and a body names them by
+their one-based compact indices, so the body cannot be compiled before the record exists;
+`tools/uscript-package.py --compile-tree` runs the two passes -- the record with the bare trailer `04 0b 47`, the
+emitter over that one package against the tree, then the real write -- and the bytes it compiled are the record's
+body.
+
+`make package-newdecl` now carries four emitter-compiled bodies over the shipped `StargateMenus.u`:
+`DoAnswer` (`042c2a040b47`, a literal return, file 285,884 -> 286,024), `DoSum` (a parameter read and write, 17
+bytes), `DoCheck` (`assert`, operand **43**, the new declaration's own text line) and `DoLocal` (a local, a float
+literal and an `if`, 34 bytes) -- each add -> drop back to the shipped file byte for byte
+(`inventory/package_newdecl.csv`, 8 rows, `body_from=emitted`), and `tools/build.sh --add` compiles the same way
+from its source tree: a hybrid `--emit` run with an `--edit` and an `--add` reaches every stage PASS, the manifest
+reads **17 identical + 1 expected edit**, and its `StargateMenus.u` (285,884 -> 286,024, sha `fa72b7ebb7688c77…`)
+is the same `sha_added` the `DoAnswer` row records.
+
+**What it does not prove.** The bodies are constructs the corpus already spells, so what is verified is the
+mechanism, not a new construct (`docs/UNKNOWNS.md` U52); and no package with an added record has been booted -- the
+disc is the runtime stream's instrument.

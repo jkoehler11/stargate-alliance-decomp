@@ -23,8 +23,11 @@
 #
 # `--add PACKAGE/CLASS.FUNCTION[=DECLFILE]` is the other half: stage 6 appends a `Function` record built from the
 # rules `inventory/export_front.csv` measured, and the class's text has to carry the new declaration -- so it goes
-# with an `--edit` for that class, exactly as a drop does. A declaration the corpus does not carry has no emitted
-# body and takes `--body HEX` (the emitter's unit, trailer included). Which text is used is the tree's: when
+# with an `--edit` for that class, exactly as a drop does. A declaration the corpus does not carry has no body in
+# stage 5's output, because the emitter walks the packages' exports and the declaration has no record yet; stage 6
+# compiles it from the same tree (two passes: the record with the bare trailer, the emitter over that one package,
+# then its bytes in the real pass), so `--body HEX` is only for a body the source text does not spell. Which text
+# is used is the tree's: when
 # `--text-dir` is in play the class text is an input, so stage 6 builds the record from the tree's text and inserts
 # nothing; without a tree it inserts the declaration into the shipped text. A declaration nested in a `state` body
 # is named `PACKAGE/CLASS.STATE.FUNCTION` on both `--drop` and `--add`: its record's `Outer` is the `State` export,
@@ -43,7 +46,7 @@
 #       --drop StargateMenus/SinglePlayerNewGame.DoNo           # a declaration removed: its export and payload go
 #   SG1_DUMP=~/sg1/dump tools/build.sh --target hybrid --emit \
 #       --edit StargateMenus/SinglePlayerNewGame=$WORK/SPNG.uc \
-#       --add StargateMenus/SinglePlayerNewGame.DoNewThing --body 040b47   # a declaration added
+#       --add StargateMenus/SinglePlayerNewGame.DoNewThing   # a declaration added; the emitter compiles its body
 #
 # Two targets (PLAN 6.4): `hybrid` is our scripts + the original assets, `full` is our scripts + re-extracted
 # assets. Both run the same compile/repack/describe stages; `hybrid` also places the shipped payloads when the
@@ -285,8 +288,8 @@ elif [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
     body_flag=""
     [ -n "$body_hex" ] && body_flag="--body $body_hex"
     stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" \
-        --write "$out/workdir/System" --text-dir "$out/text-tree" --csv "$out/package_emit.csv" \
-        --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag
+        --write "$out/workdir/System" --text-dir "$out/text-tree" --compile-tree "$out/text-tree" \
+        --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag
 elif [ "$emit" = 1 ]; then
     skip compile "--emit needs the dump and a source tree (stage 3)"
     skip repack "needs stage 5"

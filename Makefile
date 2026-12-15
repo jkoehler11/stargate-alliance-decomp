@@ -78,7 +78,7 @@ help:
 	@echo "  package-emit   6.1 stage 5-6: every body and every class text written, the package re-laid (needs the dump)"
 	@echo "  package-drop   6.1: one declaration removed -- its export and payload go, the table's count follows (needs the dump)"
 	@echo "  package-add    6.1: one declaration added -- text, export, payload and member chain; drop/add are inverses (needs the dump)"
-	@echo "  package-newdecl  6.1: a declaration the corpus does not carry -- a given body and an appended name entry, added then dropped (needs the dump)"
+	@echo "  package-newdecl  6.1: a declaration the corpus does not carry -- the emitter compiles its body from the tree, an appended name entry, added then dropped (needs the dump)"
 	@echo "  package-midremove  6.1: a Function dropped from the middle of the table -- every later record renumbered (needs the dump)"
 	@echo "  package-superdrop  6.1: a Function other records override dropped -- every override remapped to its parent (needs the dump)"
 	@echo "  package-cascade  6.1: a Function that owns records (its parameters) dropped -- the records go with it, the table renumbered once (needs the dump)"
@@ -2141,25 +2141,38 @@ package-add: uscript-tree
 	@echo "wrote inventory/package_add.csv"
 
 # The two refusals an added declaration used to hit were a body the corpus does not carry and a name the name table
-# does not hold. Both are inputs now: `BODY` is the script the record carries (the emitter's unit, trailer included)
-# and the name is **appended** to the table with the word `tools/name-flags.py` measured. The round trip adds the
-# declaration and drops it again, so the shipped file has to come back byte for byte -- true only if the drop takes
-# the appended name entries back as well (`inventory/package_newdecl.csv`, `docs/COMPILE.md`).
-# Four declarations, four shapes of the same round trip: a class-level no-arg declaration with a floor appended name
-# (`NEWDECL`), the same inside a `state` body (`NEWDECL_STATE`, anchored at the end of the state by `state_anchor`),
-# a state declaration that overrides a name the class also spells at class level (`NEWDECL_OVERRIDE`, which the
-# writer separates by the state the spec names), and one that **takes arguments** and a local (`NEWDECL_ARGS`) --
-# four exports, three appended names (`DoStuff`, `Count`, `Tag`), and the drop's pop runs down the tail to the floor
-# the add started from (`pop_name_tail`).
+# does not hold. The name is **appended** to the table with the word `tools/name-flags.py` measured; the body is
+# compiled by the emitter from the source tree: `--compile-tree` runs the two-pass loop (the record with the bare
+# trailer first, then the emitter over that one package, then its bytes), so `--body` is only for a body the text
+# does not spell. The round trip adds the declaration and drops it again, so the shipped file has to come back byte
+# for byte -- true only if the drop takes the appended name entries back as well (`inventory/package_newdecl.csv`,
+# `docs/COMPILE.md`).
+# Eight declarations, four empty-record shapes and four emitter-compiled bodies: a class-level no-arg declaration
+# with a floor appended name (`NEWDECL`), the same inside a `state` body (`NEWDECL_STATE`, anchored at the end of
+# the state by `state_anchor`), a state declaration that overrides a name the class also spells at class level
+# (`NEWDECL_OVERRIDE`, which the writer separates by the state the spec names), and one that **takes arguments** and
+# a local (`NEWDECL_ARGS`) -- four exports, three appended names (`DoStuff`, `Count`, `Tag`), and the drop's pop runs
+# down the tail to the floor the add started from (`pop_name_tail`). The four compiled bodies are a plain return
+# (`DoAnswer`), an arithmetic assignment to a parameter (`DoSum`), an `assert` whose line operand comes from the
+# text (`DoCheck`), and a local, a float literal and a branch (`DoLocal`); each names its parameters and locals by
+# the compact index of the record the add created.
 NEWDECL ?= StargateMenus/SinglePlayerNewGame.DoNothingB
 NEWDECL_STATE ?= AmbientCreatures/FishBase.Flopping.DoNothingB
 NEWDECL_OVERRIDE ?= GUI/ExtendedConsole.ConsoleVisible.ConsoleToggle
 NEWDECL_ARGS ?= StargateMenus/SinglePlayerNewGame.DoStuff
-BODY ?= 040b47
+NEWDECL_ANSWER ?= StargateMenus/SinglePlayerNewGame.DoAnswer
+NEWDECL_SUM ?= StargateMenus/SinglePlayerNewGame.DoSum
+NEWDECL_CHECK ?= StargateMenus/SinglePlayerNewGame.DoCheck
+NEWDECL_LOCAL ?= StargateMenus/SinglePlayerNewGame.DoLocal
+BODY ?=
 NEWDECL_FILE ?= $(WORK)/newdecl.uc
 NEWDECL_STATE_FILE ?= $(WORK)/newdecl-state.uc
 NEWDECL_OVERRIDE_FILE ?= $(WORK)/newdecl-override.uc
 NEWDECL_ARGS_FILE ?= $(WORK)/newdecl-args.uc
+NEWDECL_ANSWER_FILE ?= $(WORK)/newdecl-answer.uc
+NEWDECL_SUM_FILE ?= $(WORK)/newdecl-sum.uc
+NEWDECL_CHECK_FILE ?= $(WORK)/newdecl-check.uc
+NEWDECL_LOCAL_FILE ?= $(WORK)/newdecl-local.uc
 package-newdecl: uscript-tree
 	@test -n "$(SG1_DUMP)" || { echo "set SG1_DUMP to the dump root (…/Stargate_SG-1_-_The_Alliance-2005-12-15), not its System directory"; exit 2; }
 	@test -d "$(EMIT)" || $(PYTHON) tools/uscript-emit.py --tree "$(WORK)/scripts-dedup" --dump "$(SYSTEM_DIR)" -o "$(EMIT)" --residue-out "$(EMIT)/res"
@@ -2167,13 +2180,22 @@ package-newdecl: uscript-tree
 	@printf 'function DoNothingB()\r\n{\r\n}\r\n\r\n' > "$(NEWDECL_FILE)"
 	@printf 'function DoNothingB()\r\n{\r\n}\r\n' > "$(NEWDECL_STATE_FILE)"
 	@printf 'function ConsoleToggle()\r\n{\r\n}\r\n' > "$(NEWDECL_OVERRIDE_FILE)"
-	@printf 'function DoStuff(int Count, string Tag)\r\n{\r\n	local float Scale;\r\n}\r\n' > "$(NEWDECL_ARGS_FILE)"
+	@printf 'function DoStuff(int Count, string Tag)\r\n{\r\n\tlocal float Scale;\r\n}\r\n' > "$(NEWDECL_ARGS_FILE)"
+	@printf 'function int DoAnswer()\r\n{\r\n\treturn 42;\r\n}\r\n' > "$(NEWDECL_ANSWER_FILE)"
+	@printf 'function int DoSum(int Count)\r\n{\r\n\tCount = Count + 1;\r\n\treturn Count;\r\n}\r\n' > "$(NEWDECL_SUM_FILE)"
+	@printf 'function int DoCheck(int Count)\r\n{\r\n\tassert(Count > 0);\r\n\treturn Count;\r\n}\r\n' > "$(NEWDECL_CHECK_FILE)"
+	@printf 'function float DoLocal(int Count)\r\n{\r\n\tlocal float Scale;\r\n\tScale = 1.0;\r\n\tif (Count > 0)\r\n\t{\r\n\t\tScale = 2.0;\r\n\t}\r\n\treturn Scale;\r\n}\r\n' > "$(NEWDECL_LOCAL_FILE)"
 	@$(PYTHON) tools/uscript-package.py --dump "$(SYSTEM_DIR)" --emit-dir "$(EMIT)" \
+		--compile-tree "$(WORK)/scripts-dedup" $(if $(strip $(BODY)),--body "$(BODY)",) \
 		--roundtrip-new "$(NEWDECL)=$(NEWDECL_FILE)" \
 		--roundtrip-new "$(NEWDECL_STATE)=$(NEWDECL_STATE_FILE)" \
 		--roundtrip-new "$(NEWDECL_OVERRIDE)=$(NEWDECL_OVERRIDE_FILE)" \
 		--roundtrip-new "$(NEWDECL_ARGS)=$(NEWDECL_ARGS_FILE)" \
-		--body "$(BODY)" --csv inventory/package_newdecl.csv
+		--roundtrip-new "$(NEWDECL_ANSWER)=$(NEWDECL_ANSWER_FILE)" \
+		--roundtrip-new "$(NEWDECL_SUM)=$(NEWDECL_SUM_FILE)" \
+		--roundtrip-new "$(NEWDECL_CHECK)=$(NEWDECL_CHECK_FILE)" \
+		--roundtrip-new "$(NEWDECL_LOCAL)=$(NEWDECL_LOCAL_FILE)" \
+		--csv inventory/package_newdecl.csv
 	@echo "wrote inventory/package_newdecl.csv and the declaration files in $(WORK)"
 
 name-flags:

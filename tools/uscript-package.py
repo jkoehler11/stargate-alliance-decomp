@@ -55,12 +55,18 @@ same-named ancestor in this package, its `Next` from the declaration's position 
 descending text position), its `Children` zero, the name index the table carries (or one **appended** to it when
 the table does not carry the name: a name entry is a position like every other index, so the last one is free),
 the `FunctionFlags` word from the declaration's modifiers, and the class's `Children` head moved only when the new
-declaration is the highest in the text. The body is the emitter's; a declaration the corpus does not carry has none
-unless `--body` supplies one, and that is an input rather than a guess.
+declaration is the highest in the text. The body is the emitter's too: the emitter walks a package's `Function`
+exports, so a declaration the package does not export yet has none in its output -- and the declaration's parameter
+and local records are exports whose compact indices a body names, so the body cannot be compiled before the record
+exists. `--compile-tree TREE` (default `--text-dir`) is the two-pass loop that closes it: `--add` first writes the
+record carrying the bare trailer, the emitter is run over that one package against the tree, and the bytes it
+compiles (the `ours` of the row that differs from the placeholder, or of the identical row when the declaration's
+body is the stub) are written in the real pass. `--body HEX` still supplies a body explicitly when the text is not
+the compiler's input.
 
 `--roundtrip-new PACKAGE/CLASS.FUNCTION=DECL` is the round trip for a declaration the corpus does not carry: add it
-(with `--body`, and with a name the table gains), drop it again, and the file must come back byte for byte -- which
-is only true if the drop takes the name entry back too.
+(with `--compile-tree` so the emitter compiles its body, or with `--body`, and with a name the table gains), drop it
+again, and the file must come back byte for byte -- which is only true if the drop takes the name entry back too.
 
 `--roundtrip PACKAGE/CLASS.FUNCTION` runs the two edits against each other in both orders and compares whole files:
 drop then add must give back the shipped package byte for byte, and add then drop must give back the dropped one.
@@ -89,6 +95,7 @@ import os
 import re
 import shutil
 import struct
+import subprocess
 import sys
 import tempfile
 
@@ -153,6 +160,44 @@ def emit_bodies(emit_dir):
                 bodies.setdefault(key, blob)
                 counts["rows"] += 1
     return bodies, conflicts, counts
+
+
+PLACEHOLDER = bytes([0x04, 0x0B, 0x47])     # the bare trailer: the body a new Function record carries until compiled
+
+
+def emitted_new_bodies(tree, placeholder, pname, added):
+    """Compile the bodies of the declarations `--add` created: `(bodies, reasons, problem)`.
+
+    `placeholder` is the package `--add` wrote with each new record carrying `PLACEHOLDER`; `added` is that
+    package's `added_records`. The emitter is run over that one package (in a temp directory -- the dump is never
+    touched) against `tree`, and what it compiled for a new declaration is the `ours` of the row that differs from
+    the placeholder (or of the identical row when the declaration's body is the bare stub). A refusal comes back
+    keyed as `(class, state, function)` with the emitter's own reason.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        dump = os.path.join(tmp, "System")
+        os.makedirs(dump)
+        with open(os.path.join(dump, pname), "wb") as fh:
+            fh.write(placeholder)
+        out = os.path.join(tmp, "emit")
+        cmd = [sys.executable, os.path.join(ROOT, "tools", "uscript-emit.py"), "--tree", tree, "--dump", dump,
+               "--only", pname, "-o", out, "--residue-out", os.path.join(out, "res")]
+        proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if proc.returncode != 0:
+            tail = " / ".join(proc.stdout.strip().splitlines()[-2:])
+            return {}, {}, "the emitter exited %d (%s)" % (proc.returncode, tail)
+        bodies, _conflicts, counts = emit_bodies(out)
+        if counts.get("bad-hex"):
+            return {}, {}, "the emitter wrote a body that is not hex"
+        reasons = {}
+        rpath = os.path.join(out, "res", "residue.csv")
+        if os.path.exists(rpath):
+            with open(rpath, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    if row.get("function") and not (row.get("ours") or "").strip():
+                        reasons[(row["class"].lower(), (row.get("state") or "").lower(),
+                                 row["function"].lower())] = row.get("reason", "")
+        return bodies, reasons, ""
 
 
 def wide_size(body, table=None):
@@ -2246,7 +2291,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 st.setdefault("fronts_touched", set()).add(x["index"])
                 st["overrides_repointed"] += 1
         added[new_index] = (cls_name, fname, len(old), len(new_text), line, textpos, sup, want_next, flags,
-                            flags_how, name_index, name_added)
+                            flags_how, name_index, name_added, decl_state or "")
         st["added"] += 1
     if added:
         st["exports_after"] = len(pkg.exports)
@@ -2867,11 +2912,72 @@ def run(args):
         seen_packages.add(pname[:-2].lower())
         defaults = (defaults_streams(args.defaults_dir, os.path.basename(path)[:-2])
                     if args.defaults_dir else None)
-        built, st = rebuild_package(path, bodies, conflicts, shifts, args.refresh_pairs, args.text_dir,
+        add_specs = adds.get(pname[:-2].lower()) if adds else None
+        use_bodies = bodies
+        compiled = {}
+        if add_specs and args.body is None and args.compile_tree:
+            # A declaration the emitter's own run could not walk: no export record existed when it read the
+            # package. Write the record with the bare trailer first, run the emitter over that one package
+            # against the tree, and carry the body it compiled into the real pass.
+            missing = [sp for sp in add_specs
+                       if (pname.lower(), sp[0].lower(), (sp[1] or "").lower(), sp[2].lower()) not in bodies]
+            if missing:
+                placeholder, st_ph = rebuild_package(
+                    path, bodies, conflicts, shifts, args.refresh_pairs, args.text_dir, defaults,
+                    drops.get(pname[:-2].lower()) if drops else None, add_specs, flags_given, PLACEHOLDER,
+                    int(args.name_flags, 0) if args.name_flags else None, at, repare, link)
+                if placeholder is None:
+                    row = {c: "" for c in COLUMNS}
+                    row["package"] = pname
+                    row["identical"] = 0
+                    row["note"] = ("the record could not be built before its body: "
+                                   + "; ".join(st_ph.get("problems") or ["refused"]))[:200]
+                    rows.append(row)
+                    bad += 1
+                    print("FAIL uscript-package: %s -- %s" % (pname, row["note"]))
+                    continue
+                found, reasons, why = emitted_new_bodies(
+                    args.compile_tree, placeholder, pname, getattr(st_ph, "added_records", {}) or {})
+                use_bodies = dict(bodies)
+                failed = []
+                for rec in (getattr(st_ph, "added_records", {}) or {}).values():
+                    cls_n, fn_n = rec[0], rec[1]
+                    st_n = rec[12] if len(rec) > 12 else ""
+                    key = (pname.lower(), cls_n.lower(), st_n.lower(), fn_n.lower())
+                    body = found.get(key)
+                    if body is None:
+                        cands = [b for k, b in found.items()
+                                 if k[0] == pname.lower() and k[1] == cls_n.lower() and k[3] == fn_n.lower()
+                                 and (not st_n or not k[2] or k[2] == st_n.lower())]
+                        if len(cands) == 1:
+                            body = cands[0]
+                    if body is None:
+                        why_n = reasons.get((cls_n.lower(), st_n.lower(), fn_n.lower()), "")
+                        if not why_n:
+                            why_n = next((v for (c_r, _s, f_r), v in reasons.items()
+                                          if c_r == cls_n.lower() and f_r == fn_n.lower()), "")
+                        failed.append("%s.%s%s: %s" % (cls_n, fn_n, " (state %s)" % st_n if st_n else "",
+                                                      why_n or why or "the emitter's output carries no body for it"))
+                        continue
+                    use_bodies[key] = body
+                    compiled[key] = body
+                if failed:
+                    row = {c: "" for c in COLUMNS}
+                    row["package"] = pname
+                    row["identical"] = 0
+                    row["note"] = ("; ".join(failed))[:200]
+                    rows.append(row)
+                    bad += 1
+                    print("FAIL uscript-package: %s -- %s" % (pname, row["note"]))
+                    continue
+        built, st = rebuild_package(path, use_bodies, conflicts, shifts, args.refresh_pairs, args.text_dir,
                                     defaults, drops.get(pname[:-2].lower()) if drops else None,
-                                    adds.get(pname[:-2].lower()) if adds else None, flags_given,
+                                    add_specs, flags_given,
                                     bytes.fromhex(args.body.replace(" ", "")) if args.body else None,
                                     int(args.name_flags, 0) if args.name_flags else None, at, repare, link)
+        if compiled:
+            st["add_emitted"] = len(compiled)
+            st["add_emitted_stubs"] = sum(1 for b in compiled.values() if b == PLACEHOLDER)
         row = {c: "" for c in COLUMNS}
         for c in ("functions", "emitted", "relays", "carried", "missing", "resized", "texts", "texts_changed",
                   "texts_resized", "bytes_shipped", "bytes_rebuilt", "identical", "sha256", "pairs_exact",
@@ -2940,6 +3046,9 @@ def run(args):
             notes.append("cascade %d record(s): %s" % (st["cascade_children"], ",".join(st["cascade_names"])))
         if st.get("pairs_shifted") and not problems:
             notes.append("pairs shifted %d (exact %d)" % (st["pairs_shifted"], st["pairs_moved_exactly"]))
+        if st.get("add_emitted"):
+            notes.append("%d new declaration body(ies) compiled by the emitter (%d bare stub)"
+                         % (st["add_emitted"], st.get("add_emitted_stubs", 0)))
         if st.get("super_remapped"):
             # A row that carries a remap has to say so: the read-back holds those records to a *different* super
             # than the shipped table names, and a note that reads "identical" without it reads as no edit there.
@@ -2999,16 +3108,18 @@ STATE_COLUMNS = ["package", "class", "state", "function", "exports", "shipped_by
                  "added_bytes", "add_identical", "drop_identical", "sha_shipped", "sha_dropped", "sha_added",
                  "before", "cut_at", "line", "textpos", "super", "next", "flags", "relinked", "note"]
 
-NEW_COLUMNS = ["package", "class", "state", "function", "decl_chars", "body", "name_index", "names", "exports",
-               "shipped_bytes", "added_bytes", "dropped_bytes", "add_identical", "drop_identical",
-               "sha_added", "sha_dropped", "flags", "note"]
+NEW_COLUMNS = ["package", "class", "state", "function", "decl_chars", "body", "body_from", "name_index",
+               "names", "exports", "shipped_bytes", "added_bytes", "dropped_bytes", "add_identical",
+               "drop_identical", "sha_added", "sha_dropped", "flags", "note"]
 
 
 def run_roundtrip_new(args, bodies, conflicts):
     """Add a declaration the corpus does not carry, then drop it again: the file must come back.
 
     The two refusals an `--add` used to make are what this closes. A declaration the corpus does not carry has no
-    emitted body, so `--body` supplies one (the emitter's unit, trailer included) -- an input, like `--flags`. And a
+    emitted body in the emitter's own run, so `--compile-tree TREE` has it compile one for the record `--add`
+    creates (the two-pass loop in `emitted_new_bodies`), or `--body` supplies one (the emitter's unit, trailer
+    included) -- an input, like `--flags`. And a
     name the package's table does not carry becomes one entry **appended** to it, because a name index is a position
     and the last one costs nothing. The drop then takes both back: the export is the table's last record, and the
     name is its last entry with nothing left naming it, so the round trip is a whole-file comparison of a declaration
@@ -3019,20 +3130,23 @@ def run_roundtrip_new(args, bodies, conflicts):
     class level is separated by the state the same way `--drop` and `--add` already separate an existing one --
     the row's `state` column says which body the round trip edited.
     """
-    if not args.body:
-        print("FAIL uscript-package: --roundtrip-new needs --body HEX (a declaration the corpus does not carry has no "
-              "emitted body)")
-        return 2
-    try:
-        body = bytes.fromhex(args.body.replace(" ", ""))
-    except ValueError:
-        print("FAIL uscript-package: --body is not hex")
+    body = None
+    if args.body:
+        try:
+            body = bytes.fromhex(args.body.replace(" ", ""))
+        except ValueError:
+            print("FAIL uscript-package: --body is not hex")
+            return 2
+    if body is None and not args.compile_tree:
+        print("FAIL uscript-package: --roundtrip-new needs --compile-tree TREE (the emitter compiles the new "
+              "declaration's body) or --body HEX")
         return 2
     paths = package_paths(args)
     if not paths:
         print("FAIL uscript-package: --roundtrip-new needs --package or --dump")
         return 2
     name_flags = int(args.name_flags, 0) if args.name_flags else NAME_FLAGS
+    given_body = body
     rows, bad = [], 0
     for path in paths:
         pname = os.path.basename(path)
@@ -3043,6 +3157,7 @@ def run_roundtrip_new(args, bodies, conflicts):
         pkg0.read_imports()
         pkg0.read_exports()
         for spec in args.roundtrip_new or []:
+            body = given_body
             if "=" in spec:
                 spec, declfile = spec.split("=", 1)
             else:
@@ -3076,11 +3191,78 @@ def run_roundtrip_new(args, bodies, conflicts):
                 decl += "\r\n"
             row = {c: "" for c in NEW_COLUMNS}
             row.update({"package": pname, "class": cls, "state": state or "", "function": fname,
-                        "decl_chars": len(decl),
-                        "body": args.body.replace(" ", "").lower(), "exports": len(pkg0.exports)})
+                        "decl_chars": len(decl), "body_from": "given" if given_body is not None else "emitted",
+                        "exports": len(pkg0.exports)})
             with tempfile.TemporaryDirectory() as tmp:
-                added, st1 = rebuild_package(path, bodies, conflicts, adds=[(cls, state, fname, decl, anchor)],
-                                             body_given=body, name_flags=name_flags)
+                use_bodies = bodies
+                add_body = body
+                if body is None:
+                    # The emitter walks a package's exports, so the declaration has to exist as a record first;
+                    # its parameter and local records carry the compact indices a body names, so the body
+                    # cannot be compiled before them. Build the record with the bare trailer, put the class's
+                    # text -- declaration inserted -- into a copy of the tree, run the emitter over that one
+                    # package, and write the bytes it compiled in the real pass.
+                    texts0 = class_texts(pkg0)
+                    old0 = next((v[0] if isinstance(v, tuple) else v for k, v in texts0.items()
+                                 if k.lower() == cls.lower()), None)
+                    if old0 is None:
+                        row["note"] = "add refused: the package carries no ScriptText for the class"
+                        rows.append(row)
+                        bad += 1
+                        print("FAIL %s %s: %s" % (pname, entry, row["note"]))
+                        continue
+                    new_text, _at = insert_declaration(old0, decl, anchor)
+                    added, st1 = rebuild_package(path, bodies, conflicts, adds=[(cls, state, fname, decl, anchor)],
+                                                 body_given=PLACEHOLDER, name_flags=name_flags)
+                    if added is None:
+                        row["note"] = "add refused: " + "; ".join(st1.get("problems") or [])
+                        rows.append(row)
+                        bad += 1
+                        print("FAIL %s %s: %s" % (pname, entry, row["note"]))
+                        continue
+                    tdir = os.path.join(tmp, "tree")
+                    shutil.copytree(args.compile_tree, tdir)
+                    root = next((d for d in os.listdir(tdir) if d.lower() == pname[:-2].lower()), None)
+                    if root is None:
+                        row["note"] = "the tree has no package directory for %s" % pname
+                        rows.append(row)
+                        bad += 1
+                        print("FAIL %s %s: %s" % (pname, entry, row["note"]))
+                        continue
+                    fname_uc = next((n for n in os.listdir(os.path.join(tdir, root))
+                                     if n.endswith(".uc") and os.path.splitext(n)[0].lower() == cls.lower()),
+                                    cls + ".uc")
+                    with open(os.path.join(tdir, root, fname_uc), "w", encoding="latin-1", newline="") as fh:
+                        fh.write(new_text)
+                    found, reasons, why = emitted_new_bodies(
+                        tdir, added, pname, getattr(st1, "added_records", {}) or {})
+                    rec1 = next(iter((getattr(st1, "added_records", {}) or {}).values()), None)
+                    st1d = (rec1[12] if rec1 is not None and len(rec1) > 12 else (state or ""))
+                    key = (pname.lower(), cls.lower(), st1d.lower(), fname.lower())
+                    add_body = found.get(key)
+                    if add_body is None:
+                        cands = [b for k, b in found.items()
+                                 if k[0] == pname.lower() and k[1] == cls.lower() and k[3] == fname.lower()
+                                 and (not st1d or not k[2] or k[2] == st1d.lower())]
+                        if len(cands) == 1:
+                            add_body = cands[0]
+                    if add_body is None:
+                        why_n = reasons.get((cls.lower(), st1d.lower(), fname.lower()), "")
+                        if not why_n:
+                            why_n = next((v for (c_r, _s, f_r), v in reasons.items()
+                                          if c_r == cls.lower() and f_r == fname.lower()), "")
+                        row["note"] = "the emitter refused the body: " + (why_n or why or "no body in its output")
+                        rows.append(row)
+                        bad += 1
+                        print("FAIL %s %s: %s" % (pname, entry, row["note"]))
+                        continue
+                    use_bodies = dict(bodies)
+                    use_bodies[key] = add_body
+                    body = add_body
+                row["body"] = body.hex()
+                added, st1 = rebuild_package(path, use_bodies, conflicts, adds=[(cls, state, fname, decl, anchor)],
+                                             body_given=None if given_body is None else body,
+                                             name_flags=name_flags)
                 if added is None:
                     row["note"] = "add refused: " + "; ".join(st1.get("problems") or [])
                     rows.append(row)
@@ -3090,7 +3272,7 @@ def run_roundtrip_new(args, bodies, conflicts):
                 p1 = os.path.join(tmp, pname)
                 with open(p1, "wb") as fh:
                     fh.write(added)
-                dropped, st2 = rebuild_package(p1, bodies, conflicts, drops=[(cls, state, fname)],
+                dropped, st2 = rebuild_package(p1, use_bodies, conflicts, drops=[(cls, state, fname)],
                                                name_floor=len(pkg0.names), relax_gone=True)
             rec = next(iter((getattr(st1, "added_records", {}) or {}).values()), None)
             if rec:
@@ -3788,7 +3970,12 @@ def main():
                     help="the FunctionFlags word --add writes, when the measured rule is not the right answer")
     ap.add_argument("--body", metavar="HEX",
                     help="the script --add writes for a declaration the corpus does not carry (the emitter's unit, "
-                         "trailer included)")
+                         "trailer included); without it --compile-tree has the emitter compile the body")
+    ap.add_argument("--compile-tree", metavar="TREE",
+                    help="the extracted source tree the emitter reads, for a declaration --add creates whose record "
+                         "the emitter's own run could not walk: the record is written with a placeholder body, "
+                         "the emitter compiles that one package against this tree, and the real pass writes its "
+                         "bytes (default: --text-dir)")
     ap.add_argument("--link", metavar="CLASS.FUNCTION",
                     help="the member that linked to the added declaration before a drop: its `Next` is put back")
     ap.add_argument("--repare", metavar="CLASS.FUNCTION[,CLASS.FUNCTION]",
@@ -3814,6 +4001,8 @@ def main():
                     help="write the round-trip CSV with its `state` column (inventory/package_statedecl.csv)")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
+    if not args.compile_tree and args.text_dir:
+        args.compile_tree = args.text_dir
     if args.check:
         return check(args)
     if args.write_doc or args.check_doc:

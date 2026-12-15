@@ -386,9 +386,9 @@ they are generated identically.
 **What this does not prove.** The edit is a body, not a declaration: a text that adds or removes a function changes
 the export table, and the sections below measure both halves on a package directly — the **removal** (a record from
 the middle, and a record other declarations override) and the **add** (a record built from the front's five values,
-`inventory/export_front.csv`); `build.sh` now carries both directions (`--drop` and `--add`, the latter taking
-`--body HEX` for a declaration the corpus does not carry, because the emitter walks exports and so has no body for
-a declaration that has none yet). And the bytes are only read back by this project's reader — whether the guest accepts this
+`inventory/export_front.csv`); `build.sh` now carries both directions (`--drop` and `--add`; the body of a
+declaration the corpus does not carry is compiled by the emitter from the tree in a two-pass loop, `--compile-tree`
+below — `--body HEX` is kept for a script the text does not spell). And the bytes are only read back by this project's reader — whether the guest accepts this
 tree is the runtime stream's disc experiment, and `boot` stays SKIP for that reason.
 
 ## A removed declaration is a table edit, and the exports follow the text (measured 2026-11-30)
@@ -517,10 +517,11 @@ index, pointing both at the removed record's own successor -- **`LoadMap.Next` 1
 `add -> drop == dropped` holds.
 
 **What this does not prove.** The body is the **emitter's**: a declaration the corpus does not carry has no body
-to score, so `--add` refuses it by name (*the emitter's output carries no body for a declaration the corpus does
-not have*) rather than compiling it -- unless `--body` supplies the script, which is the next section. That is the
-gap a new function still has, and it is the emitter's, not the writer's: every structural field of the record is
-written. One field keeps a named residue:
+to score, so `--add` used to refuse it by name (*the emitter's output carries no body for a declaration the corpus
+does not have*) rather than compiling it -- unless `--body` supplied the script. **Updated 2026-12-14:** the body
+is no longer an input: `--compile-tree` runs the two-pass loop that has the emitter compile it once the record
+exists (section below, `inventory/package_newdecl.csv`). Every structural field of the record is written. One
+field keeps a named residue:
 
 * **`FunctionFlags`** follows the declaration's modifiers (`final` 1, `iterator` 4, `latent` 8, `simulated` 0x100,
   `exec` 0x200, `static` 0x2000, `event` 0x800) over the class-scope base `0x20000` and the `Defined` bit 2:
@@ -549,9 +550,10 @@ carries the same set of (`None` at index 0, `Class`, `Function`, `State`, `Packa
 `Color`, ...), and the 1,229 are names an ancestor package owns and this one imports. So an entry appended for a
 declaration takes `0x70010`, and `--name-flags` writes another when a caller has a reason to.
 
-**The body is an input.** `--body HEX` is the script the new record carries, in the emitter's own unit (trailer
-included) -- exactly what `--flags` is for the word, because nothing here can compile a declaration the corpus does
-not contain.
+**The body was an input (updated 2026-12-14: the emitter compiles it now).** `--body HEX` is the script the new
+record carries, in the emitter's own unit (trailer included) -- exactly what `--flags` is for the word, because the
+emitter walks a package's exports and a declaration with no record yet had none; `--compile-tree` closes that gap in
+the section at the end of this page, and `--body` stays for a script the tree does not spell.
 
 **The round trip, on a declaration that exists only in the run.** `--roundtrip-new PACKAGE/CLASS.FUNCTION=DECL`
 adds it and drops it again (`inventory/package_newdecl.csv`, `make package-newdecl`):
@@ -574,9 +576,10 @@ references into the export and import tables, and reading them as names is what 
 refuse every drop (it found `InitComponent`'s `Children`, export 1016, "naming" a name entry that happened to share
 the number).
 
-**What this does not prove.** The declaration is one the corpus does not carry *in this class*, and its body is an
-input rather than the emitter's output: compiling a new construct from source is still the front end's work and this
-changes nothing about it. Nothing here boots -- the disc that reads a package with an added record is the runtime
+**What this does not prove.** The declaration is one the corpus does not carry *in this class*; its body was an
+input when these rows were measured, and the emitter compiles one from the tree now (`--compile-tree`, next
+sections). Compiling a *new construct* from source is still the front end's work and this changes nothing about
+it. Nothing here boots -- the disc that reads a package with an added record is the runtime
 stream's instrument -- and a **middle** removal of an **export** is measured rather than refused (`--drop` renumbers
 every later record and every payload reference to it, `make package-midremove`; a surviving body that still calls the
 removed record by index is refused naming the body); what a middle removal still cannot do is take a **name** entry, because
@@ -586,8 +589,8 @@ names it.
 ## A new declaration in a state, over a class name, or taking arguments (measured 2026-12-14)
 
 The round trip above is one shape: a no-argument declaration at the end of a class whose name the table appended.
-Three more shapes of the same edit are measured now (`inventory/package_newdecl.csv`, four rows,
-`make package-newdecl`) -- every one add then drop back to the shipped file byte for byte:
+Three more shapes of the same edit are measured now (`inventory/package_newdecl.csv`; four rows in this measurement,
+eight after the emitter-compiled bodies below) -- every one add then drop back to the shipped file byte for byte:
 
 | shape | spec | what changed | round trip |
 |---|---|---|---|
@@ -604,9 +607,52 @@ unreferenced since the cut, bounded by `name_floor` -- the table length the roun
 `--roundtrip-new`, so a shipped table's own unused tail is never swept up. `--check` drives the floor, the pop, a
 name the text still spells (the pop stops) and the no-floor case.
 
-**What this does not prove.** The body is still the input `--body 040b47`, not the emitter's output: the emitter
-walks the package's `Function` exports, so a declaration that has no export yet is not a body it compiles.
-Compiling a new construct from its text remains the front end's open item, and nothing here boots.
+**What this does not prove.** These four rows' bodies are the empty stub `--body 040b47` (the four compiled bodies
+are the next section). Compiling a new *construct* from its text remains the front end's open item, and nothing
+here boots.
+
+## The body of a declaration the corpus does not carry is the emitter's (measured 2026-12-14)
+
+`--add` writes every structural field of a new declaration's record, and its body was the one field that was an
+input: the emitter walks a package's `Function` exports, and a declaration the package does not export yet has none
+in its output. The dependency runs the other way too -- a new declaration's parameters and locals are exports
+`--add` creates, and their one-based compact indices are what a compiled body names -- so the body cannot be
+compiled before the record exists. `tools/uscript-package.py --compile-tree TREE` (default `--text-dir`) runs the
+two passes itself:
+
+1. `--add` builds the record with the bare trailer `04 0b 47` (the shape a bodyless declaration compiles to) and
+   writes that one package to a temporary `System/` directory -- the dump is never touched.
+2. `tools/uscript-emit.py --only PKG` runs over that one package against the source tree, and the emitter's `ours`
+   for the new declaration -- the row that differs from the placeholder, or the identical row when the body is the
+   stub -- is its body.
+3. The real pass rebuilds the package with that body.
+
+**Four bodies compiled from text, and every one round-trips** (`inventory/package_newdecl.csv`, eight rows with
+`body_from=emitted`, `make package-newdecl`; the four rows above are empty bodies and compile to `040b47` the same
+way):
+
+| declaration (`StargateMenus/SinglePlayerNewGame.*`) | body it compiles to | what it exercises | add -> drop |
+|---|---|---|---|
+| `int DoAnswer()` { `return 42;` } | `042c2a040b47` (6 bytes) | a literal return | `285,884 -> 286,024 -> 285,884`, identical |
+| `int DoSum(int Count)` { `Count = Count + 1; return Count;` } | `0f00531c9200531c26160400531c040b47` (17) | a parameter read and write (`0x53` is the parameter record the add created) and `IntAdd` | `285,884 -> 286,102 -> 285,884`, identical |
+| `int DoCheck(int Count)` { `assert(Count > 0); return Count;` } | `092b009700531c25160400531c040b47` (16) | an `assert` whose uint16 operand is **43** -- the line the declaration's text sits on -- read from the new text, not from a shipped byte | `285,884 -> 286,105 -> 285,884`, identical |
+| `float DoLocal(int Count)` { `local float Scale; Scale = 1.0; if (Count > 0) { Scale = 2.0; } return Scale;` } | `0f00551c1e0000803f0721009700531c25160f00551c1e000000400400551c040b47` (34) | a local record, a float literal, a comparison and an `if` | `285,884 -> 286,222 -> 285,884`, identical |
+
+The `body_from` column reads `emitted` on all eight rows; `--body` is kept for a script the tree does not spell.
+`tools/build.sh --add PACKAGE/CLASS.FUNCTION` needs no `--body` for the same reason: stage 6 passes
+`--compile-tree "$out/text-tree"`, so a declaration an `--edit` adds to the tree has its body compiled there. The
+whole pipeline on that edit (`--target hybrid --emit --edit StargateMenus/SinglePlayerNewGame=SPNG.uc --add
+StargateMenus/SinglePlayerNewGame.DoAnswer`) runs every stage to PASS: stage 6 reports `1 new declaration body(ies)
+compiled by the emitter (0 bare stub)`, the manifest reads **17 identical + 1 expected edit**, and `StargateMenus.u`
+goes 285,884 -> **286,024** (sha256 `fa72b7ebb7688c77…`) -- the same `sha_added` the `package_newdecl` row records
+for `DoAnswer`. The two-pass path is deterministic: a second round trip writes the same `sha_added`
+(`fa72b7ebb7688c77`). `tools/uscript-emit.py --only` now accepts the package name its help prints (`--only Engine`
+used to match no `Engine.u` and exit 2).
+
+**What this does not prove.** The bodies use constructs the corpus spells, so each rule is one of the eleven
+thousand measured ones rather than an unverified one; a *new* construct is still `docs/UNKNOWNS.md` U52's question,
+with no byte oracle. And nothing boots: a package this path writes with an added record has been read back by this
+project's reader only, which is the runtime stream's disc experiment.
 
 ## The `FunctionFlags` word is a rule, not a residue (measured 2026-11-30)
 
@@ -1199,7 +1245,9 @@ with tokens the corpus uses (a `switch` arm form, say) is not in this census.
 1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route or the
    critical path: the front end here compiles the 11,687 bodies it walks to the shipped bytes, a whole package
    written from that output is the shipped file, the class's `ScriptText` payload is written from the same tree,
-   and the defaults a class carries are accounted for on **2,319 of 2,319** classes. The *binary* half of a
+   and the defaults a class carries are accounted for on **2,319 of 2,319** classes. A declaration the corpus
+   does not carry is compiled too, once its record exists (`--compile-tree`, two passes: the record with the bare
+   trailer then the emitter over that one package), and four of its bodies round-trip add -> drop byte for byte. The *binary* half of a
    compiler's defaults job is written too: `tools/uscript-defaults.py` compiles a class's `defaultproperties` into
    its property stream and reproduces the shipped stream on **1,981 of 1,981** located blocks (**1,986 of 1,986**
    when the five classes a rebuild writes nothing for are counted), with nothing refused and nothing differing: a
@@ -1207,8 +1255,10 @@ with tokens the corpus uses (a `switch` arm form, say) is not in this census.
    a class, which the text now spells (`StargateVehicles.GoauldKillerDroid`). The **declaration set** is edited both
    ways: a drop removes a record, relinks the class's member chain and remaps the records that overrode it, and an
    add writes one from the front's rules -- drop then add restores the shipped package byte for byte (the section
-   above). A declaration the corpus does not carry is written too, with `--body` for its script and an appended name
-   entry for its name: add then drop returns the shipped file (the next section but one).
+   above). A declaration the corpus does not carry is written too, with its name appended and its body compiled by
+   the emitter from the tree (`--compile-tree`, the section *the body of a declaration the corpus does not carry*;
+   `--body` is kept for a script the text does not spell): add then drop returns the shipped file (the next section
+   but one).
 2. ~~**A block for the seven contradicted classes.**~~ **Settled -- they carry none.** `Engine.Armor`,
    `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
    `StargateMenus.MultiplayerMapFileList` and `StargateVehicles.VehicleRemoteTurret` were the page's last data gap,
@@ -1260,9 +1310,10 @@ with tokens the corpus uses (a `switch` arm form, say) is not in this census.
   refused), so adding a *new* override of a name already spelled twice is not in this measurement; **2026-12-14: an
   existing state declaration of such a name does round-trip when the spec names its state**
   (`PACKAGE/CLASS.STATE.FUNCTION`, `make package-statedecl`, ten of ten); adding a *new* state declaration whose
-  body the corpus does not carry is measured now with `--body` (`inventory/package_newdecl.csv`: a state
-  declaration, one overriding a class-level name, and one taking arguments and a local, all add -> drop byte for
-  byte) -- the body there is an input, not the emitter's output.
+  body the corpus does not carry is measured too (`inventory/package_newdecl.csv`: a state declaration, one
+  overriding a class-level name, one taking arguments and a local, and four with emitter-compiled bodies, all
+  add -> drop byte for byte) -- **2026-12-14: the body is the emitter's now** (`--compile-tree`; the four compiled
+  bodies are `docs/COMPILE.md`'s section, `docs/UNKNOWNS.md` U54).
 * Whether a package this project wrote is accepted by a loader at package scale: the boot history on
   `docs/L1_READINESS.md` is per-body, and the whole-package disc is the next experiment there.
 * ~~What a delegate default's two indices mean as a name.~~ **Measured and written**: the pair is `{class export,

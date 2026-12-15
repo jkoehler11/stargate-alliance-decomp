@@ -9724,7 +9724,13 @@ def main():
     if not args.tree or not args.dump:
         print("FAIL uscript-emit: --tree and --dump are required (the corpus and the dump stay outside the repo)")
         return 2
-    only = {p.strip().lower() for p in args.only.split(",") if p.strip()} if args.only else None
+    only = None
+    if args.only:
+        # The filter compares against the directory's file names (`Engine.u`), so `--only Engine` -- the spelling
+        # the help and the docs use -- is the same filter as `--only Engine.u`; a bare name used to match no
+        # package and exit 2 with a message that named the right package, which reads as a broken dump path.
+        only = {p.strip().lower() for p in args.only.split(",") if p.strip()}
+        only = {p if p.endswith(".u") else p + ".u" for p in only}
     return score(args.tree, args.dump, args.out, args.residue_out, only, args.recovered)
 
 
