@@ -18,7 +18,7 @@ game in xemu. The compiler is this project's own front end now (`tools/uscript-e
 | defaults: the bytes the class carries | 1,197 a block the renderer writes + 869 with nothing to set + 246 measured empty (no defaults buffer in the payload) + 7 whose payload carries no block at any offset; **0 contradicted** | same |
 | a compiler for these 130/4 packages | **the front end here**: `tools/uscript-emit.py` compiles 11,687 of 11,687 walked bodies to the shipped bytes | `docs/COMPILER_FRONTEND.md`, `inventory/uscript_emit.csv` |
 | a package writer that places generated bodies | **built**: every payload from the emitter, size dword recomputed, tables re-laid, and every class's `ScriptText` written from the tree — 18 of 18 packages are the shipped file | `docs/COMPILE.md`, `inventory/package_emit.csv` |
-| a UE2 `ucc` (for a *new* construct) | **not needed and not usable**: a stock UE2 Runtime 2226 under Wine emits 126/0 and stops in `SerializeExpr`, so a *new* construct is the front end's job (`tools/uscript-emit.py`, refusal named in `inventory/uscript_emit.csv`) | `docs/COMPILER.md`, `docs/COMPILER_FRONTEND.md` |
+| a UE2 `ucc` (for a *new* construct) | **not needed and not usable**: a stock UE2 Runtime 2226 under Wine emits 126/0 and stops in `SerializeExpr`, so a *new* construct is the front end's job (`tools/uscript-emit.py`): the spellings the engine declares no operator for are refused by name (`inventory/uscript_constructs.csv`), and all 107 declared operator rows compile to their own token (`inventory/uscript_operator_rows.csv`) | `docs/COMPILER.md`, `docs/COMPILER_FRONTEND.md` |
 | package integrity check (`Packages.md5`) | **reproduced** (168 of 168 records, `tools/package-check-quick.py`; the file itself byte-identical from its records), and the loader never opens it on a play path | `docs/PACKAGE_CHECK.md` |
 | a boot harness | **works**: the title boots in xemu and executes game code | `docs/XEMU.md` |
 | mission-load automation | **measured**: `tools/xemu/drive.py` + `vpad.py` press the pad and load the list's maps — 71 of 73 entries load | `inventory/map_loads.csv`, PLAN 7.2 |
@@ -72,12 +72,16 @@ time is not.
    already contains, so the next class of failure is a *new* shape, and `inventory/uscript_emit.csv` is where it
    would appear as a refusal rather than as a mismatch. **Asked (2026-12-14):** `tools/uscript-constructs.py`
    counts the lexer's own tables over the 2,319-class tree and finds **18 constructs the corpus never spells**
-   (`inventory/uscript_constructs.csv`); 13 of them are refused and every refusal names its spelling, the bare nested
-   block emits, and two modifier keywords (`expands`, `returns`) are read as the return type. What is still missing
-   for a new construct is an oracle for its bytes, not a refusal. A new declaration's *body* is no longer the
-   blocker: its record is built with the bare trailer, the emitter compiles that one package against the text, and
-   the bytes round-trip add -> drop (`docs/COMPILE.md`, 2026-12-14); a construct with no witness is what has no
-   oracle.
+   (`inventory/uscript_constructs.csv`); 13 of them are refused and every refusal names its spelling, and the bare
+   nested block emits. The 13 refusals are **not** spellings this build's compiler accepts: `Core.Object` declares
+   no operator row for any of them (0 rows each in `inventory/native_operators.csv`, the spelled controls read
+   rows), and all four declaration modifiers (`public`, `expands`, `repnotify`, `returns`) are read as modifiers.
+   The other half is measured too (`inventory/uscript_operator_rows.csv`): every one of the **107** operator rows
+   the engine does declare with a token — including the **15** no shipped body dispatches — compiles to a node
+   whose head is the row's own declared token. What is still missing for a new construct is an oracle for its
+   bytes, not a refusal. A new declaration's *body* is no longer the blocker: its record is built with the bare
+   trailer, the emitter compiles that one package against the text, and the bytes round-trip add -> drop
+   (`docs/COMPILE.md`, 2026-12-14); a construct with no witness is what has no oracle.
 3. **Boot a package this project wrote, at package scale** (`docs/COMPILE.md`) — the disc's `System/` regenerated,
    then one edited class swapped in. Per-body boots are all on `docs/L1_READINESS.md`; the package is the
    untested unit, and it is the runtime stream's instrument.

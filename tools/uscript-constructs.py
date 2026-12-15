@@ -44,7 +44,7 @@ ROOT = os.environ.get("SG1_ROOT") or (os.getcwd() if os.path.exists(os.path.join
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 MARKERS = ("<!-- generated:uscript-constructs -->", "<!-- /generated -->")
-COLUMNS = ["construct", "kind", "witness", "corpus_count", "sample", "outcome", "detail"]
+COLUMNS = ["construct", "kind", "witness", "corpus_count", "sample", "outcome", "detail", "engine_rows"]
 # `space`, `comment`, `directive` and `macro` are the lexer's non-code kinds; everything else is a token the
 # compiler sees. `decls.unbuilt_removed` is the emitter's own filter and is applied by its `tokens_of`, not here:
 # the census counts the source as spelled, so an inactive arm is still text the corpus **wrote**.
@@ -101,6 +101,32 @@ CONSTRUCTS = [
 # The set the artifact must report absent: the census's answer, so an artifact that silently widens or narrows it
 # fails the gate. 17 tokens + the bare block.
 ABSENT = sorted(r["name"] for r in CONSTRUCTS if r["kind"] != "control")
+
+
+def engine_symbols():
+    """`{spelling: rows}` over `inventory/native_operators.csv`: how many operator declarations the engine writes.
+
+    A spelling with **0** here is not an operator of this build at all: `Core.Object` declares no row for it, so
+    the compiler has no function to call and the front end's refusal is the language's limit rather than a gap.
+    The controls (`+=`, `$=`, `<<`, `>>>`, `~=`, `**`) are in the same table, so a zero elsewhere is a reading.
+    """
+    path = os.path.join(ROOT, "inventory", "native_operators.csv")
+    counts = {}
+    try:
+        with open(path, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                sym = (r.get("symbol") or "").strip().lower()
+                counts[sym] = counts.get(sym, 0) + 1
+    except OSError:
+        return {}
+    return counts
+
+
+def engine_rows_for(row, counts):
+    """The table's rows for a construct row's spelling, blank for a shape or a declaration modifier."""
+    if not row.get("tok"):
+        return ""
+    return str(counts.get(row["witness"].lower(), 0))
 
 
 def _module(name, filename):
@@ -204,10 +230,12 @@ def measure(tree, constructs=None):
     em = _emitter()
     rows_in = constructs if constructs is not None else CONSTRUCTS
     counts, files = census(tree, rows_in)
+    engine = engine_symbols()
     out = []
     for r in rows_in:
         row = {"construct": r["name"], "kind": r["kind"], "witness": r["witness"], "corpus_count": str(counts[r["name"]]),
-               "sample": r.get("sample", ""), "outcome": "", "detail": ""}
+               "sample": r.get("sample", ""), "outcome": "", "detail": "",
+               "engine_rows": engine_rows_for(r, engine)}
         if r["kind"] == "control":
             row["outcome"] = "control"
         elif counts[r["name"]] == 0:
@@ -246,9 +274,16 @@ def block(rows):
                  " reason), %d emit bytes, and %d are declaration modifiers the declaration scan reads; %d spelled"
                  " controls count through the same pass."
                  % (len(absent), len(refused), len(named), len(emitted), len(declared), len(controls)))
+    refused_rows = sum(int(r.get("engine_rows") or 0) for r in refused)
+    shown = ", ".join("`%s` %s" % (r["construct"], r["engine_rows"]) for r in controls
+                      if (r.get("engine_rows") or "") not in ("", "0"))
+    lines.append("**The refusals are the build's own limit.** The %d refused spellings are %d rows of the engine's "
+                 "operator table between them (`inventory/native_operators.csv`, counted per spelling): `Core.Object` "
+                 "declares no function for any of them, while the same count reads %s for the spelled controls."
+                 % (len(refused), refused_rows, shown))
     lines.append("")
-    lines.append("| construct | kind | witness | corpus | sample | the emitter's answer |")
-    lines.append("|---|---|---|---:|---|---|")
+    lines.append("| construct | kind | witness | corpus | sample | engine rows | the emitter's answer |")
+    lines.append("|---|---|---|---:|---|---:|---|")
     for r in absent:
         answer = r["outcome"]
         if answer == "refused":
@@ -257,9 +292,10 @@ def block(rows):
             answer = "emits %s" % r["detail"]
         elif answer in ("declared", "missed", "misread"):
             answer = "%s (%s)" % (answer, r["detail"])
-        lines.append("| `%s` | %s | `%s` | %s | `%s` | %s |"
+        lines.append("| `%s` | %s | `%s` | %s | `%s` | %s | %s |"
                      % (r["construct"], r["kind"], r["witness"], r["corpus_count"],
-                        (r["sample"] or r["witness"]).replace("|", "\\|"), answer))
+                        (r["sample"] or r["witness"]).replace("|", "\\|"),
+                        r.get("engine_rows") or "-", answer))
     return "\n".join(lines)
 
 
@@ -362,6 +398,30 @@ def check(args):
     if not any(int(r["corpus_count"]) > 0 for r in rows if r["kind"] == "control"):
         print("FAIL uscript-constructs: no control counted a witness -- the counter is not reading the tree")
         return 1
+    # the engine's own operator table is the second reading: rejections with rows are front-end gaps, not limits
+    engine = engine_symbols()
+    if not engine:
+        print("FAIL uscript-constructs: no operator table at inventory/native_operators.csv")
+        return 1
+    if engine_rows_for({"tok": "op", "witness": "+="}, {"+=": 5}) != "5" or engine_rows_for({"witness": "x"}, {}) != "":
+        print("FAIL uscript-constructs: engine_rows_for misreads a token row or a shape")
+        return 1
+    spec = {r["name"]: r for r in CONSTRUCTS}
+    for r in rows:
+        want = engine_rows_for(spec[r["construct"]], engine)
+        if r["engine_rows"] != want:
+            print("FAIL uscript-constructs: %s engine_rows %r, the table says %r"
+                  % (r["construct"], r["engine_rows"], want))
+            return 1
+    # the emitter is asked again for every absent row: a rule change that moves an answer fails here
+    for r in rows:
+        if r["kind"] == "control" or r["corpus_count"] != "0":
+            continue
+        outcome, detail = probe_construct(em, spec[r["construct"]])
+        if outcome != r["outcome"] or detail != r["detail"]:
+            print("FAIL uscript-constructs: %s re-probes as %s (%s), the artifact holds %s (%s)"
+                  % (r["construct"], outcome, detail, r["outcome"], r["detail"]))
+            return 1
     print("ok   uscript-constructs: %d absent constructs, %d rows, the probe answers each and names what it refuses"
           % (len(ABSENT), len(rows)))
     return 0

@@ -3138,6 +3138,24 @@ report cites file-level evidence for each claim.
       same-length value 211 -> 211, file unchanged -- **one payload differs** in each, the block equals the
       stream and ends on the payload's last byte, 0 refused (`docs/COMPILE.md`; the `docs/L1_READINESS.md`
       sentence that an edited default still has to fit its block is corrected in place).
+      **The operators the engine declares are composed, and the refused spellings are its own limit (2026-12-14):**
+      `tools/uscript-constructs.py` gains an `engine_rows` column (`inventory/uscript_constructs.csv`): all **13**
+      refused spellings are **0** rows of `inventory/native_operators.csv` -- `Core.Object` declares no function for
+      them -- while the spelled controls read rows (`+=` 5, `$=` 1, `<<` 2, `>>>` 1, `~=` 2, `**` 1), and the tool's
+      `--check` now re-probes every absent row and recomputes the column (a rule change fails naming the row).
+      `tools/uscript-operator-rows.py` (`make operator-rows`, `inventory/uscript_operator_rows.csv`, `--check` in
+      `make ci`) reads the **110** operator declarations, **107** with a `native(N)` token, joins them to the site
+      census (`inventory/native_opcodes.csv`: **92** have a site, **15** have none) and the tree's spellings, and
+      asks the emitter each token-bearing row a witness typed by its own declaration: **107 of 107** emit a node
+      whose head is the row's declared token (the 92 witnessed rows are the control group; the 15 unwitnessed --
+      byte `*=` `/=` `++`, `int /= float`, `vector *= vector`, rotator `==` `/` `*=` `/=` `-=`, string `@=` `-=`,
+      color `-` and `+` and the `float color` row -- are the population), with a `--check` that re-probes all 107;
+      the three tokenless rows write the `FinalFunction` on the operator's record (`1c` + index) once it is
+      imported (`ClockwiseFrom_IntInt` is `GamePlay.u`'s import 261, the one corpus use), and the two string rows
+      (`Multiply_StrStr`, `MultiplyEqual_StrStr`) have no import in any of the eighteen packages.
+      `docs/COMPILE.md` carries the section and generated block, the page intro no longer says nothing has been
+      compiled, `docs/PATH.md`'s stale "two modifier keywords are read as the return type" is corrected, and U52
+      now states both halves.
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the
