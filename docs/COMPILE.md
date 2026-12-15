@@ -1344,7 +1344,91 @@ when it first sees the declaration.
 body — a rule's output on an unwitnessed row is reachability and a declaration's own token, not an oracle; the
 oracle is still U52's open question, a `ucc` or a boot. Nor does a declared row cover a *type pair* the declaration
 table lacks: the census is keyed on rows the engine writes, so a mixed pair the compiler might promote is outside
-it.
+it — the next section measures that set.
+
+## The type pairs the operator table lacks, and the rule the compiler used instead (measured 2026-12-15)
+
+The section above scores the front end on the **rows** `Core.Object` declares, so its key is the row. An operator
+the corpus spells with a **pair of operand types the table has no row for** is outside it: `inventory/native_operators.csv`
+holds no `(byte, byte)` row for `==`, and the shipped bytes still write `EqualEqual_IntInt` (154) with both sides
+promoted. `tools/uscript-emit.py --op-pairs PATH` records every resolution the walk makes on its emitting path —
+the pair it typed, the row the table answered, the token written and which branch of `_operator_types` matched —
+**one record per emitted node** (the statement and expression walks ask the type question up to three times about
+one expression, so the record is taken in `_emit_operator` after its own call rather than in the type query).
+`tools/uscript-operator-pairs.py` (`make operator-pairs`, `inventory/uscript_operator_pairs.csv`, `--check` in
+`make ci`) writes that census beside a **probe**: a synthetic `Probe` class, one property per type over the ten
+primitive types (struct-typed ones through the `friendly` table), asked `_operator_types` for every `(symbol, pair)`
+at a neutral site — so the answer is the whole matrix over that vocabulary, not only the pairs the corpus happens
+to spell.
+
+<!-- generated:operator-pairs -->
+**43710 operator node(s) resolved over the corpus's 11,687 bodies** across 499 distinct typed pair(s) -- **32550** on a pair the declaration table holds and **11160** on one it does not, each through a named rule. The neutral-site probe asks the same question of every `(symbol, pair)` over the probe's 10 types: **3300** cells, 738 resolve and **2562** have neither a row nor a rule.
+
+| rule | what it is | corpus nodes | pairs | pairs the table lacks | probe cells |
+|---|---|---:|---:|---:|---:|
+| `exact` | the typed pair is a row of the declaration table | 32332 | 76 | 0 | 90 |
+| `numeric` | `byte` promoted to `int` (or a class name to `object`), then the promoted pair's row | 5555 | 319 | 319 | 50 |
+| `int-promoted` | an `int` side promoted to `float` and the `(float, float)` row used (right side, then left, then both) | 3203 | 38 | 35 | 80 |
+| `compound-target` | a compound assignment's row chosen by the target's declared type | 224 | 12 | 12 | 168 |
+| `byte-compound` | a compound assignment on a `byte` keeps the `(byte, byte)` row | 11 | 2 | 2 | 40 |
+| `float-site` | a `float` site retypes an all-`int` pair to the `(float, float)` row | 205 | 6 | 2 | 0 |
+| `promote-both` | a promoted subtree takes the `(float, float)` row of a both-`int` pair | 1 | 1 | 0 | 0 |
+| `string-cast` | the `(string, string)` row with the non-string side cast by the image's cast table | 2142 | 51 | 51 | 304 |
+| `no-index` | a declaration with no `native(N)` token: a `FinalFunction` on the operator's own record | 1 | 1 | 0 | 6 |
+| `untyped` | no operator row: a struct comparison (the struct path) in the corpus, or a pair the table declines | 36 | 5 | 5 | 0 |
+
+**Closed against the other census.** The declaration table holds **97** binary rows and `inventory/native_opcodes.csv` gives a site to **80** of them; the corpus census selects **81** declared rows -- those 80 and `ClockwiseFrom/int/int` -- and never selects the other **16** (14 token-bearing row(s) with no site, 2 tokenless declaration(s)).
+
+The `untyped` corpus rows are the struct comparisons -- `!=` over `color`; `==` over `voiceref`, `gameinfo.keyvaluepair`, `mapitem`, `ipaddr` (36 node(s)) -- which `_emit_operator` compiles through its struct path (`StructCmpEq` or a class-declared operator record) rather than an operator row.
+
+The pairs the declaration table lacks, by the nodes that use them:
+
+| symbol | typed pair | row the table answered | rule | nodes | bodies |
+|---|---|---|---|---:|---:|
+| `!=` | `(class, object)` | `(object, object)` | `numeric` | 1039 | 700 |
+| `==` | `(byte, byte)` | `(int, int)` | `numeric` | 804 | 445 |
+| `-` | `(float, int)` | `(float, float)` | `int-promoted` | 674 | 197 |
+| `/` | `(float, int)` | `(float, float)` | `int-promoted` | 419 | 128 |
+| `*` | `(int, float)` | `(float, float)` | `int-promoted` | 369 | 156 |
+| `$` | `(string, int)` | `(string, string)` | `string-cast` | 353 | 152 |
+| `$` | `(string, object)` | `(string, string)` | `string-cast` | 312 | 156 |
+| `$` | `(string, float)` | `(string, string)` | `string-cast` | 304 | 104 |
+| `>` | `(float, int)` | `(float, float)` | `int-promoted` | 268 | 193 |
+| `!=` | `(byte, byte)` | `(int, int)` | `numeric` | 259 | 216 |
+| `<` | `(float, int)` | `(float, float)` | `int-promoted` | 259 | 158 |
+| `*` | `(float, int)` | `(float, float)` | `int-promoted` | 257 | 115 |
+| `==` | `(object, uwindowcheckbox)` | `(object, object)` | `numeric` | 252 | 21 |
+| `$` | `(string, name)` | `(string, string)` | `string-cast` | 249 | 104 |
+| `!=` | `(pawn, object)` | `(object, object)` | `numeric` | 223 | 140 |
+
+*`407` more such pair(s) in `inventory/uscript_operator_pairs.csv`.*
+<!-- /generated -->
+
+**What it settles.** Every one of the corpus's operator nodes resolves either to a **declared row** of
+`inventory/native_operators.csv` or through a named rule to one; the 36 `untyped` nodes are the struct comparisons
+(`==`/`!=` over `color`, `ipaddr`, `mapitem`, `voiceref` and `gameinfo.keyvaluepair`), which `_emit_operator`
+compiles through its struct path (`StructCmpEq` or a class-declared operator record) and not through an operator
+row. Roughly a quarter of the nodes sit on a typed pair the declaration table does **not** hold — `(class, object)`
+for `!=` 1,039 nodes, `(byte, byte)` for `==` 804, `(float, int)` for `-` 674, `$` over a non-string 2,142 — and
+each is a rule this front end implements rather than a gap: `numeric` (byte→int, a class name→object),
+`int-promoted` (promote the int side to float and take the `(float, float)` row), `string-cast`,
+`compound-target`, `byte-compound`, and the site rules `float-site` / `promote-both`. The census closes against
+the other one in both directions: of the **97** binary rows the declaration table holds, the **80** with a site in
+`inventory/native_opcodes.csv` are all selected by some corpus body, `ClockwiseFrom` is the one tokenless row
+selected (its `FinalFunction` path), and the **16** never selected are the 14 token-bearing rows with no site plus
+the two tokenless `string *` / `string *=` declarations.
+
+The probe asks the other direction — a pair the corpus never spells: of 3,300 `(symbol, pair)` cells **738
+resolve** (each to a declared row by one of the same rules) and **2,562 have neither a row nor a rule**, so a source
+that spells one gets a named refusal, the same limit `tools/uscript-constructs.py` records for an unwitnessed
+*spelling*.
+
+**What it does not settle** is what the compiler would write for a pair the corpus never spells: the rules are this
+front end's model of the shipped bytes on 11,687 bodies, not an independent oracle, and the probe's 2,562 declined
+cells are declines, not measurements — U52's byte-oracle half is unchanged (a `ucc` or a boot). `--check` reads no
+dump: it reconciles every row's declared column and token against `native_operators.csv`, joins the selected rows
+to `inventory/native_opcodes.csv` (both directions), and **recomputes the whole probe half live**, so a rule change
+in the emitter fails the gate naming the cell.
 
 ## What still has to be true before 3.6 can start
 
@@ -1383,7 +1467,11 @@ it.
   `tools/uscript-constructs.py` records what the front end **answers** (13 named refusals, one emit, four
   declaration modifiers read as modifiers), and with no shipped body there is no byte to compare a new construct
   against.
-* Whether the shipped source compiles clean — `L1` stays `--` in `docs/STATUS.md`, not `0%`.
+* ~~Whether the shipped source compiles clean — `L1` stays `--` in `docs/STATUS.md`, not `0%`.~~ **The compile
+  stage's own set is a row now** (2026-12-15): `classes whose bodies compile to the shipped bytes (L1)` reads
+  **1,200 of 1,200** from `inventory/l1_ready.csv` — every class that carries a body. The row's source says what
+  the number is: the emitter's reproduction, not a boot (`docs/L1_READINESS.md`); the `bootable rebuild (6.x)`
+  row is the one still unmeasured.
 * ~~Whether the classes that are ready would produce byte-identical bytecode.~~ **The text-only half is
   measured**: an edit that adds a comment and no statement leaves **11,669 of 11,687** bodies byte-identical, and
   the 18 that move are the bodies carrying an `assert`, whose operand the compiler writes from the text's position

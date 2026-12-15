@@ -39,7 +39,9 @@ project wrote, and stage 4b compiles the defaults the class carries into its bin
 1,981** blocks reproduce the shipped bytes, 0 refused, `make defaults-write`). What is still missing is not a stage
 of the container: it is a body that uses a **construct the corpus never spells** (the emitter compiles a new
 declaration's body from its text once the writer has built its record -- `--compile-tree`, `docs/COMPILE.md` -- but
-a new construct has no byte oracle, `docs/UNKNOWNS.md` U52) and the boot of a disc this pipeline writes. A
+a new construct has no byte oracle, `docs/UNKNOWNS.md` U52), the operator *type pairs* the declaration table
+lacks are measured as named rules rather than left open (`tools/uscript-operator-pairs.py`, `docs/COMPILE.md`),
+and the boot of a disc this pipeline writes. A
 **middle** removal is no longer one of them: `--drop` renumbers every record after the cut and every payload
 reference to it, so a `Function` can go from anywhere in a table (1,809 -> 1,806 exports on the `make
 package-midremove` sample, all surviving records, body operands, property type references and defaults tags naming

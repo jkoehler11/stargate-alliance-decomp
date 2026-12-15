@@ -58,7 +58,7 @@ so the target is semantic and opcode-level equivalence, not identical bytes. Sco
 | Script | shipped packages parsed | 18 | 18 | `████████████████████████` 100.00% | 🟩 |
 | Script | classes agreeing with the 2006 source | 204 | 291 | `█████████████████░░░░░░░` 70.10% | 🟨 |
 | Script | functions whose shipped bytecode matches (L2) | 11,687 | 12,472 | `██████████████████████░░` 93.71% | 🟩 |
-| Script | classes compiling clean (L1) | -- | -- | `░░░░░░░░░░░░░░░░░░░░░░░░` | ⬜ |
+| Script | classes whose bodies compile to the shipped bytes (L1) | 1,200 | 1,200 | `████████████████████████` 100.00% | 🟩 |
 | Script | function bodies the emitter reproduces | 11,687 | 11,687 | `████████████████████████` 100.00% | 🟩 |
 | Script | class defaults decoded | 1,664 | 2,319 | `█████████████████░░░░░░░` 71.76% | 🟨 |
 | Script | defaults blocks emitted (renderer) | 1,981 | 2,319 | `█████████████████████░░░` 85.42% | 🟨 |

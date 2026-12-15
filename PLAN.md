@@ -3156,6 +3156,25 @@ report cites file-level evidence for each claim.
       `docs/COMPILE.md` carries the section and generated block, the page intro no longer says nothing has been
       compiled, `docs/PATH.md`'s stale "two modifier keywords are read as the return type" is corrected, and U52
       now states both halves.
+      **The operator type pairs the table lacks are measured, and each is a named rule (2026-12-15):** the
+      operator-rows census is keyed on declared rows, so a pair the table does not hold (`(byte, byte)` for `==`)
+      was outside it. `tools/uscript-emit.py --op-pairs` records every operator node the emitting path resolves (the
+      typed pair, the row the table answered, the token, the branch; one record per emitted node, taken in
+      `_emit_operator`), and `tools/uscript-operator-pairs.py` (`make operator-pairs`,
+      `inventory/uscript_operator_pairs.csv`, `--check` in `make ci`) joins it to a probe of every `(symbol, pair)`
+      over ten types: **43,710 nodes over the 11,687 bodies, 499 typed pairs, 32,550 on a pair the table holds and
+      11,160 on one it does not** -- all answered by a declared row through a named rule (`numeric`, `int-promoted`,
+      `string-cast`, `compound-target`, `byte-compound`, `float-site`, `promote-both`); the 36 `untyped` nodes are
+      the struct comparisons (`StructCmpEq` or a class-declared operator record), not a missing operator. The probe:
+      3,300 cells, 738 resolve, 2,562 have no row and no rule. The census closes against
+      `inventory/native_opcodes.csv` in both directions (80 site-bearing binary rows all selected, `ClockwiseFrom`
+      the one tokenless row selected, 16 never selected = 14 token-bearing with no site + the two tokenless string
+      rows), and `--check` recomputes the probe half live with no dump. `docs/COMPILE.md` carries the section and
+      generated block, U52 records the measurement, and **`docs/STATUS.md`'s compile row stops printing `--`**:
+      `classes whose bodies compile to the shipped bytes (L1)` reads 1,200 of 1,200 from `inventory/l1_ready.csv`
+      (reproduction, not a boot), with `docs/L1_READINESS.md`'s `--` sentence and the `bootable rebuild (6.x)` source
+      line corrected. What is still open is unchanged: no byte oracle for a construct or pair the corpus never
+      spells (a `ucc` or a boot).
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the

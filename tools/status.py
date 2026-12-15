@@ -3,7 +3,8 @@
 
 The table in `README.md` and the page in `docs/STATUS.md` are generated: every percentage comes from a
 committed CSV or the symbol map, and each row names its source. Nothing here is estimated -- a metric
-that has not been measured prints as `--`, which is the honest state of the compile and asset layers.
+that has not been measured prints as `--` (the bootable rebuild is the row that still does), and a measure
+that quotes a reproduction says so in its own source line.
 
     python3 tools/status.py            # rewrites docs/STATUS.md, the README table and both badges
     python3 tools/status.py --check    # exit 1 if any of that is stale (what `make ci` runs)
@@ -91,8 +92,13 @@ def collect():
     l2_funcs = sum(int(r["functions"]) for r in l2_rows)
     out.append(("Script", "functions whose shipped bytecode matches (L2)", l2_match, l2_funcs,
                 "inventory/matching_baseline.csv (l2 / functions)"))
-    out.append(("Script", "classes compiling clean (L1)", None, None,
-                "compilation is unmeasured; the emitter's distance is inventory/l1_ready.csv (docs/L1_READINESS.md)"))
+    # The compile stage's own measure: a class whose every body `tools/uscript-emit.py` compiles to the shipped
+    # bytes (inventory/l1_ready.csv, coverage 100). It is **reproduction, not a boot** -- docs/L1_READINESS.md
+    # states the boundary -- and the row used to print `--` because nothing had measured it.
+    l1 = rows_of("inventory/l1_ready.csv")
+    l1_ok = [r for r in l1 if int(r["bodies"] or 0) > 0 and r["refused"] == "0"]
+    out.append(("Script", "classes whose bodies compile to the shipped bytes (L1)", len(l1_ok), len(l1),
+                "inventory/l1_ready.csv (coverage 100 / classes carrying a body; reproduction, not a boot)"))
     # The emitter's own verdicts: a modelled body is the package's byte-identical script, and the census row carries
     # how many bodies the walk reached. The two are now the same number: the last body the text does not declare
     # (`BotScarab.DoBury`) is compiled from a declaration recovered from its own bytes (`symbols/recovered_decls.csv`).
@@ -182,7 +188,8 @@ def collect():
                     "inventory/assets.csv (status ok / all packages; docs/ASSETS.md has the object counts)"))
     else:
         out.append(("Deliverables", "assets exported (5.1)", None, None, "PLAN 5.1 has not started"))
-    out.append(("Deliverables", "bootable rebuild (6.x)", None, None, "PLAN 6.1 has not started"))
+    out.append(("Deliverables", "bootable rebuild (6.x)", None, None,
+                "PLAN 6.1 runs through repack (docs/REBUILD.md); no disc built from this tree has been booted"))
     return out
 
 
@@ -297,9 +304,11 @@ def main():
         + headline(rows) + "\n\n" + table + "\n"
         "| | |\n|---|---|\n"
         "| \U0001f7e9 \u2265 90% | \U0001f7e8 \u2265 50% | \U0001f7e7 \u2265 10% | \U0001f7e5 < 10% | \u2b1c not measured |\n\n"
-        "A row that has not been measured says `--` rather than `0.00%`: the compile loop (PLAN 3.6), the\n"
-        "bootable rebuild (6.x) has not started, so the honest number does not\n"
-        "exist yet. That is different from a layer that was measured and scored badly.\n\n"
+        "A row that has not been measured says `--` rather than `0.00%`: no disc built from this project's own\n"
+        "packages has been booted (6.x), so the honest number does not exist yet. That is different from a layer\n"
+        "that was measured and scored badly. The compile row is the emitter's own set -- every body of a class\n"
+        "that carries one compiles to the shipped bytes, which is reproduction and not a boot\n"
+        "(`docs/L1_READINESS.md`).\n\n"
         "## Where each number comes from\n\n" + sources(rows) + "\n"
         "## Reading the native rows\n\n"
         "`functions carrying a name` counts every function whose name is not `FUN_*`: assert-derived file\n"
