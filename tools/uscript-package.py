@@ -133,6 +133,7 @@ cc = _module("class_chain", "class-chain.py")
 sp = _module("uscript_pad", "uscript-pad.py")
 uv = _module("uscript_vars", "uscript-vars.py")
 ue = _module("uscript_enums", "uscript-enums.py")
+ust = _module("uscript_structs", "uscript-structs.py")
 
 TRAILER = getattr(sd, "TRAILER", b"\x0b\x47")
 
@@ -367,7 +368,8 @@ def prop_front(payload, values=PROP_FRONT):
 def property_tail(payload, end):
     """`(category, flags, refs)` for a property payload's tail, `refs` as `(offset, value)`; `None` if not that shape.
 
-    Measured over all **11,462 class-level property records** in the 18 packages -- the function-owned ones
+    Measured over all **11,496 class-level property records** in the 18 packages (the 11,462 of the property
+    kinds plus 34 `PointerProperty` records, one per `var ... pointer` declaration) -- the function-owned ones
     `inventory/property_record.csv` covers are the same shape with a zero category. After the front, `ArrayDim` and
     `PropertyFlags` come a compact **Category** name index (the name a `var(X)` declaration spells, 0 when it spells
     none), then -- only when `PropertyFlags & 0x20` (the Net flag) -- a two-byte field, then the **type reference(s)**
@@ -1880,7 +1882,7 @@ def var_edit_problem(o_vars, n_vars):
     own type inline (`var(Display) enum EShape { ... } Shape;`, 56 inline enums and 2 inline structs over the
     corpus). An inline block's *members* are not that record: the enum/struct is an export of its own, so an
     edit that changes its name or kind is refused by name. An inline enum's member list is compiled into its
-    `Enum` export payload (`apply_enum_edits`); an inline struct's is refused. Adding or removing a
+    `Enum` export payload (`apply_enum_edits`); an inline struct's by the struct rule (`apply_struct_edits`). Adding or removing a
     declaration, or changing its type or dimension, is a record-set edit and belongs to `--add`/`--drop`; a
     modifier whose bit the measured table does not carry is refused by name rather than written with a
     guessed word.
@@ -1900,10 +1902,9 @@ def var_edit_problem(o_vars, n_vars):
                 return ("the edit adds or removes an inline `enum`/`struct` declaration on the class `var` %r; "
                         "an inline type is an `Enum` (or `Struct`) export of its own and is written only by "
                         "--add/--drop (docs/COMPILE.md)" % a["name"])
-            if ia["kind"] != "enum" and ia.get("body_key") != ib.get("body_key"):
-                return ("the edit changes the members of the inline `%s %s` a class `var` declares (%r); an "
-                        "inline struct is a `Struct` export of its own and no edit writes its member records "
-                        "(docs/COMPILE.md)" % (ia["kind"], ia["name"], a["name"]))
+            # an inline enum's member list is compiled into its `Enum` payload (`apply_enum_edits`), and an
+            # inline struct's block by `struct_edit_problem`/`apply_struct_edits` (`uscript-structs.py`), so
+            # neither is refused on its body here.
         if uv.var_signature(a) != uv.var_signature(b):
             return ("the edit changes the type or dimension of the class `var` %r (%s -> %s); only its "
                     "modifiers or category are compiled by an edit (docs/COMPILE.md)"
@@ -1937,7 +1938,7 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
         old_cat = uv.category_name(a, cls)
         if a["modifiers"] == b["modifiers"] and (old_cat or "").lower() == (want_cat or "").lower()                 and (old_cat is None) == (want_cat is None):
             continue
-        rec = next((e for e in pkg.exports if kinds.get(e["index"] + 1) in PROPERTY_KINDS
+        rec = next((e for e in pkg.exports if kinds.get(e["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"})
                     and e["outer"] == hit["index"] + 1 and pkg.name(e["name"]).lower() == nm), None)
         if rec is None:
             problems.append("%s.%s: the text declares `var %s` but the package carries no property record for it"
@@ -2050,6 +2051,123 @@ def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, nam
     return problems
 
 
+def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
+    """`problems`: write a `Struct` export's `StructFlags` word and its members' property records.
+
+    The declaration is the class text's (`struct_edit_problem` already accepted the change): a struct's
+    modifier words are the little-endian `StructFlags` dword after the payload's six-value front (`native`
+    0x1, `export` 0x2, `init` 0x8; `inventory/struct_exports.csv`, 178 of 178), and a member's modifiers /
+    `var(X)` category are its own property record's `PropertyFlags` word and Category index -- the same rule
+    `apply_var_edits` applies to a class-level `var`, with the **struct's** own name as the `var()` category.
+    A member's record is found by its `outer` (the Struct export) and its name; the record kinds are
+    `PROPERTY_KINDS` plus `PointerProperty`, which is what a `var pointer` member is.
+    """
+    problems = []
+    cls = pkg.name(hit["name"])
+    o_map = {d["name"].lower(): d for d in ust.parse_struct_decls(old)}
+    n_map = {d["name"].lower(): d for d in ust.parse_struct_decls(new)}
+    for nm in sorted(set(o_map) & set(n_map)):
+        a, b = o_map[nm], n_map[nm]
+        am = {d["name"].lower(): d for d in a["members"]}
+        bm = {d["name"].lower(): d for d in b["members"]}
+        changed = [m for m in sorted(set(am) & set(bm))
+                   if am[m]["modifiers"] != bm[m]["modifiers"]
+                   or (uv.category_name(am[m], a["name"]) or "").lower()
+                   != (uv.category_name(bm[m], b["name"]) or "").lower()
+                   or (uv.category_name(am[m], a["name"]) is None)
+                   != (uv.category_name(bm[m], b["name"]) is None)]
+        if a["mods"] == b["mods"] and not changed:
+            continue
+        rec = None
+        for e in pkg.exports:
+            if kinds.get(e["index"] + 1) != "Struct" or pkg.name(e["name"]).lower() != nm:
+                continue
+            owner = ue.class_owner(pkg, e)
+            if owner is not None and owner["index"] == hit["index"]:
+                rec = e
+                break
+        if rec is None:
+            problems.append("%s.%s: the text declares struct %s but the package carries no Struct export for it"
+                            % (cls, b["name"], b["name"]))
+            continue
+        if a["mods"] != b["mods"]:
+            pay = blobs[rec["index"]]
+            off = 0
+            try:
+                for _ in range(6):
+                    _v, off = sd.read_index(pay, off)
+            except (IndexError, ValueError) as exc:
+                problems.append("%s.%s: the Struct payload's front does not read (%s)" % (cls, b["name"], exc))
+                continue
+            if off + 4 > len(pay):
+                problems.append("%s.%s: the Struct payload carries no StructFlags tail" % (cls, b["name"]))
+                continue
+            have = struct.unpack_from("<I", pay, off)[0]
+            want_old = ust.struct_flags_word(a["mods"])
+            if have != want_old:
+                problems.append("%s.%s: the shipped StructFlags word %d does not follow the declaration (%d); "
+                                "not rewriting it" % (cls, b["name"], have, want_old))
+                continue
+            blobs[rec["index"]] = pay[:off] + struct.pack("<I", ust.struct_flags_word(b["mods"])) + pay[off + 4:]
+            st["struct_flags"] = st.get("struct_flags", 0) + 1
+        for m in changed:
+            da, db = am[m], bm[m]
+            mrec = None
+            for e in pkg.exports:
+                if e.get("outer") != rec["index"] + 1 or pkg.name(e["name"]).lower() != m:
+                    continue
+                if kinds.get(e["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"}):
+                    mrec = e
+                    break
+            if mrec is None:
+                problems.append("%s.%s.%s: the text declares the member but the package carries no property "
+                                "record for it" % (cls, b["name"], da["name"]))
+                continue
+            pay = blobs[mrec["index"]]
+            fv, fe = prop_front(pay)
+            off = fe + 8
+            try:
+                cat_val, off2 = sd.read_index(pay, off)
+            except (IndexError, ValueError) as exc:
+                problems.append("%s.%s.%s: the member's category does not read (%s)"
+                                % (cls, b["name"], da["name"], exc))
+                continue
+            flags = struct.unpack_from("<I", pay, fe + 4)[0]
+            bits_old = uv.rule_bits(da["modifiers"])
+            bits_new = uv.rule_bits(db["modifiers"])
+            new_flags = (flags & ~bits_old) | bits_new
+            if (flags & 0x1) != (1 if (cat_val or 0) else 0):
+                problems.append("%s.%s.%s: the record's 0x1 bit does not follow its category; not rewriting it"
+                                % (cls, b["name"], da["name"]))
+                continue
+            want_cat = uv.category_name(db, b["name"])
+            if want_cat is None:
+                new_cat = 0
+                new_flags &= ~0x1
+            else:
+                new_cat = next((i for i in range(len(pkg.names or []))
+                                if pkg.name(i).lower() == want_cat.lower()), None)
+                if new_cat is None:
+                    new_cat = len(pkg.names)
+                    pkg.names.append((want_cat, NAME_FLAGS))
+                    st["add_names"] = st.get("add_names", 0) + 1
+                new_flags |= 0x1
+            net = pay[off2:off2 + 2] if (flags & 0x20) else b""
+            rest = pay[off2 + (2 if (flags & 0x20) else 0):]
+            new_pay = pay[:fe] + pay[fe:fe + 4] + struct.pack("<I", new_flags & 0xFFFFFFFF) + \
+                pw.write_index(new_cat) + net + rest
+            if keep_sizes and len(new_pay) != len(pay):
+                problems.append("%s.%s.%s: the edited member record changes its payload %d -> %d bytes; "
+                                "--keep-payload-sizes holds every payload's size (docs/L1_READINESS.md)"
+                                % (cls, b["name"], da["name"], len(pay), len(new_pay)))
+                continue
+            blobs[mrec["index"]] = new_pay
+            st["struct_members"] = st.get("struct_members", 0) + 1
+            if len(new_pay) != len(pay):
+                st["resized"] += 1
+    return problems
+
+
 def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     """`None` when `new` edits function/event bodies, a var's modifiers, an enum's members or `allowed`; else why.
 
@@ -2073,9 +2191,9 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     o_vars, o_vprob = uv.parse_class_vars(old, masked=o_mask)
     n_vars, n_vprob = uv.parse_class_vars(new, masked=n_mask)
     o_extra = (list(_state_code_spans(o_mask) if state_ok else ()) + [d["span"] for d in o_vars]
-               + ue.enum_spans(old))
+               + ue.enum_spans(old) + ust.struct_spans(old))
     n_extra = (list(_state_code_spans(n_mask) if state_ok else ()) + [d["span"] for d in n_vars]
-               + ue.enum_spans(new))
+               + ue.enum_spans(new) + ust.struct_spans(new))
     o_bodyless = _edit_canon(o_mask, o_code, o_spans, o_extra)
     n_bodyless = _edit_canon(n_mask, n_code, n_spans, n_extra)
     if o_bodyless != n_bodyless:
@@ -2090,6 +2208,9 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     vwhy = var_edit_problem(o_vars, n_vars)
     if vwhy:
         return vwhy
+    swhy = ust.struct_edit_problem(old, new)
+    if swhy:
+        return swhy
     o_hdr = [h for name, h in o_hdr if name not in allow]
     n_hdr = [h for name, h in n_hdr if name not in allow]
     if o_hdr != n_hdr:
@@ -2549,6 +2670,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     eprobs = apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes, name_flags)
                     if eprobs:
                         problems.extend("%s: %s" % (pname, x) for x in eprobs)
+                        continue
+                    sprobs = apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
+                    if sprobs:
+                        problems.extend("%s: %s" % (pname, x) for x in sprobs)
                         continue
                 if len(blobs[kid["index"]]) != len(raw):
                     st["texts_resized"] += 1
@@ -5425,9 +5550,44 @@ def check(_args):
     if not why or "changes the type or dimension" not in why:
         print("FAIL uscript-package: a capital-`Var` type edit was not refused: %r" % why)
         return 1
-    print("ok   uscript-package: an edit may move a function body, an enum's members or a var's modifiers, "
-          "refuses a state code block, an enum rename/add, a declaration header or an inline-struct member "
-          "edit, admits the declaration --drop/--add names, and reads a capital-`Var` declaration")
+    # a `struct` block is a `Struct` export plus one property record per member: an edit may change the
+    # struct's modifier words and a member's modifiers/category; the set, a member's type and the base are
+    # refused, and the struct block's text is a span the change loop compiles.
+    sbase = ("class Probe extends Actor;\r\n"
+             "struct Range2\r\n"
+             "{\r\n"
+             "\tvar() float Min;\r\n"
+             "\tvar config float Max;\r\n"
+             "};\r\n"
+             "struct native export Range3 extends Range2\r\n"
+             "{\r\n"
+             "\tvar() name Tag;\r\n"
+             "};\r\n")
+    for old_s, new_s, label in (("\tvar config float Max;", "\tvar(Collision) float Max;", "struct member category"),
+                                 ("\tvar() float Min;", "\tvar() editconst float Min;", "struct member modifier"),
+                                 ("struct native export Range3", "struct native Range3", "struct modifier")):
+        why = uncompiled_edit_problem(sbase, sbase.replace(old_s, new_s, 1))
+        if why is not None:
+            print("FAIL uscript-package: a %s edit was refused: %r" % (label, why))
+            return 1
+    for old_s, new_s, label in (("\tvar() float Min;", "\tvar() byte Min;", "struct member type"),
+                                 ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() byte Extra;",
+                                  "struct member add"),
+                                 ("struct Range2\r\n", "struct Range9\r\n", "struct rename"),
+                                 ("struct native export Range3 extends Range2",
+                                  "struct native export Range3 extends Nothing", "struct base"),
+                                 ("\tvar() float Min;", "\tvar() repnotify float Min;",
+                                  "unfitted member modifier"),
+                                 ("struct Range2\r\n", "struct abstract Range2\r\n",
+                                  "unfitted struct modifier")):
+        why = uncompiled_edit_problem(sbase, sbase.replace(old_s, new_s, 1))
+        if why is None:
+            print("FAIL uscript-package: a %s edit was not refused" % label)
+            return 1
+    print("ok   uscript-package: an edit may move a function body, an enum's members, a var's modifiers or a "
+          "struct's members/modifiers, refuses a state code block, an enum rename/add, a declaration header, "
+          "a struct/member set change, a struct base or a member type/dimension, admits the declaration "
+          "--drop/--add names, and reads a capital-`Var` declaration")
     return 0
 
 

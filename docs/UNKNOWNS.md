@@ -8422,17 +8422,19 @@ its artifact check; `docs/COMPILE.md`, `docs/REBUILD.md` and `docs/L1_READINESS.
 U54's whole-package boot question); and a `Goto` to a label a state does not declare is refused rather than
 compiled. No game data is written here.
 
-## U61. A class-level `var` declaration's record fields were not a rule — answered: the modifiers, the category and the editable bit agree on 11,382 of 11,382
+## U61. A class-level `var` declaration's record fields were not a rule — answered: the modifiers, the category and the editable bit agree on 11,416 of 11,416
 
 The change loop refused every edit to a `var` line because the writer had no rule for the property record it
 belongs to. `tools/uscript-vars.py` (`make class-var-records`, `inventory/class_var_records.csv`, `--check` in
 `make ci`) parses the class text's depth-0 `var` declarations (active `#ifdef` arms only, comments and strings
-blanked) and matches them to the class's property records: **11,382 of 11,462** matched over the 18 packages —
+blanked) and matches them to the class's property records: **11,416 of 11,496** matched over the 18 packages —
 the text's 11,416 parsed declarations all parse (0 problems). The residue is named, not a gap: **80**
 `DelegateProperty` records the text declares no `var` for are the compiler's own holders, one per `delegate`
 declaration (`delegate OnThing();` or `delegate bool OnClick(GUIComponent Sender);` makes
-`__<Name>__Delegate`); **34** declarations the text spells with no record are all `pointer`, a native-only
-type the compiler writes no `UProperty` for. Three declaration shapes the line scan used to skip are read:
+`__<Name>__Delegate`); the **34** `pointer` declarations carry `PointerProperty` records of their own and
+match too (the census's record filter, `PROPERTY_KINDS`, did not list that kind — corrected 2026-12-16: the
+earlier reading of 11,382 of 11,462 called them recordless, and the same flag/category rule holds on all
+34). Three declaration shapes the line scan used to skip are read:
 **56** inline `enum`s and **2** inline `struct`s spelled in a brace block (`var(Display) enum ERenderStyle {
 STY_None, ... } Style;` — the statement ends at its `;` outside the braces; a `var` inside the struct is at
 depth 1 and skipped) and **7** declarations whose keyword is `Var`.
@@ -8445,7 +8447,7 @@ The fields are a rule:
   `deprecated` `0x20000000`, `travel` `0x10000`, `export` `0x8`, `editinline` `0x04000000`,
   `editinlinenotify` `0x44000000` (implies `editinline`; `GUIMultiComponent.Controls` `0x44400001`),
   `editinlineuse` `0x14000000`, `input` `0x4`, `automated` `0xc0000000`, `edfindable` `0x8000000`;
-  `private`/`protected`/`public` none) — **0 of 11,382** records miss a bit their declaration spells;
+  `private`/`protected`/`public` none) — **0 of 11,416** records miss a bit their declaration spells;
 * the editable bit `0x1` is set exactly when the record carries a Category, and the Category index is the
   class's own name for `var()` or `automated`, the spelled name for `var(X)`, `0` for a bare `var` —
   **0 disagreements**;
@@ -8465,9 +8467,10 @@ dropping `editinlinenotify` from `GUI/GUIMultiComponent.Controls` writes `0x4440
 1 expected edit**, `docs/COMPILE.md`). Adding/removing a `var`, changing its type or dimension, a modifier the
 table does not fit, and an edit to an inline `struct`'s name or members (that block is a `Struct` export
 of its own) are refused by name. **Updated 2026-12-16:** an enum declaration's member list — top-level or
-inline on a `var` — now compiles into its `Enum` export payload (**222 of 222** scored, `U62`). **What
-remains open:** a `struct` declaration or its members is still refused as text outside a body, and nothing
-boots the edited package.
+inline on a `var` — now compiles into its `Enum` export payload (**222 of 222** scored, `U62`), and a `struct`
+declaration's modifier words and member fields compile into its `Struct` export and its members' records
+(`U63`). **What remains open:** a struct's member set, name and base are still refused (record-set edits),
+and nothing boots the edited package.
 
 ## U62. A class text's `enum` declaration was refused — answered: it compiles to its `Enum` export payload, 222 of 222 (measured 2026-12-16)
 
@@ -8495,5 +8498,37 @@ appended even with no table edit. Measured through `tools/build.sh --target hybr
 445), names 445 -> **446**, manifest **17 identical + 1 expected edit**, `inventory/enum_exports.csv`
 agreeing on the written package; `--keep-size` refuses on the class text's growth (3,603 -> 3,660 bytes).
 Adding/removing/renaming an enum declaration and a `struct`'s members stay refused by name. **What remains
-open:** a `Struct` declaration's member records (`docs/COMPILE.md`), and nothing boots the edited package —
-the disc experiment belongs to the runtime stream.
+open:** a struct's member set, name and base (record-set edits), and nothing boots the edited package — the
+disc experiment belongs to the runtime stream. **Updated 2026-12-16:** a struct's modifier words and existing
+member records compile (`U63`, `docs/COMPILE.md`).
+
+## U63. A class text's `struct` declaration was refused — answered: 178 of 178 exports and 854 of 854 member records agree (measured 2026-12-16)
+
+**Observed.** The change loop compiled function bodies, a `State` payload's own code, a class `var`'s record
+and an `enum`'s members, and carried every `struct` block from the shipped package: a `Struct` export's
+payload and its members' property records were written by nothing.
+
+**The rule (measured).** `tools/uscript-structs.py` (`make struct-exports`, `inventory/struct_exports.csv`,
+`--check` in `make ci`) parses the class text's struct declarations (top-level or inline on a `var`, the
+modifier words before the name, an `extends` base, each member through `uscript-vars.parse_class_vars`) and
+scores all **178** `Struct` exports: the payload is a six-value front
+`[0][Super][Next][0][Children][FriendlyName]` then a 16-byte tail — a little-endian `StructFlags` dword and 12
+zero bytes — and `StructFlags` is the declaration's modifier bits (`native` 0x1, `export` 0x2, `init` 0x8),
+**178 of 178** agreeing (`()` 124, `native` 37, `native export` 9, `native init` 8). A struct's members are
+property records whose outer is the `Struct` export: **854 declared members, 854 records**, name sets equal on
+178 of 178, record kind = `property_kind()` on 854 of 854, and the class `var` field rule holds (0 missing
+modifier bits, 0 editable-bit disagreements, 363 of 363 Categories agreeing — the Category for `var()` is the
+**struct's own name**). A `var pointer` member is a `PointerProperty` record: the kind `PROPERTY_KINDS` omits,
+which is also why U61's class-level census reported the 34 class `pointer` vars as recordless — corrected
+there now (11,416 of 11,496).
+
+**The writer.** `tools/uscript-package.py` (`struct_edit_problem`, `apply_struct_edits`) compiles an `--edit`
+to a struct's modifier words into the `StructFlags` dword and to an existing member's modifiers/category into
+that member's record; a struct's or a member's name/set, a member's type or dimension, the `extends` base and
+an unfitted modifier word are refused by name. Measured through `tools/build.sh --target hybrid --emit --edit
+StargateGame/StargateVehicle=…`: `struct native export DriverWeaponStruct` -> `struct native`, `WeaponBone`
+gaining `editconst`, `WeaponClass` `var(Display)` — every stage PASS, `StructFlags` 3 -> 1, member flags
+0x80001 -> 0xa0001, Category index 482 -> 287, `StargateGame.u` 3,031,678 -> **3,031,688**, manifest **17
+identical + 1 expected edit**, and the census over the written package reads **178 of 178**. **What remains
+open:** a struct's member set, its name and its base are still refused (record-set edits, `--add`/`--drop`'s
+job), and nothing boots the edited package — the disc experiment belongs to the runtime stream.
