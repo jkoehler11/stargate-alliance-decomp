@@ -8606,6 +8606,50 @@ class text does not spell). `var_edit_problem` admits the dimension and `apply_v
 `var localized string MSUPropText[MSUPROPNUM]` -> `[4]` builds every stage PASS, `ArrayDim` 2 -> 4, payload 13
 bytes both ways, `IpDrv.u` 83,120 -> 83,111 bytes.
 
-**What remains open.** Nothing boots. A struct member's `[n]`, a `[Const]` whose const another class declares,
-an edit to a `replication { }` block, and a declaration whose modifier is outside the cutter's list stay
-refused by name (`docs/COMPILE.md`).
+**What remains open.** Nothing boots. **Updated 2026-12-16:** a struct member's `[n]`, a `[Const]` an ancestor
+class declares and a `replication { }` block now compile (U66, U67); a declaration whose modifier is outside
+the cutter's list still stays refused by name (`docs/COMPILE.md`).
+
+## U66. A declaration's `[n]` read only its own class text — answered: an ancestor's `const` resolves it, and a struct member's `[n]` compiles (measured 2026-12-16)
+
+**Observed.** `resolve_dim` searched only the class text, so `StargateContent.StaffWeaponProjectile.NormalSpawnSound`'s
+`[MAX_SPAWN_SOUNDS]` was `unresolved` in `inventory/class_var_records.csv` (11,415 of 11,416 `dim_ok`; the const
+is `Engine.Projectile`'s `const MAX_SPAWN_SOUNDS = 3;`, an ancestor across a package boundary), and a struct
+member's `[n]` was refused by `struct_edit_problem` with a type change.
+
+**The rule.** `resolve_dim(value, text, extra)` reads the class's own `const`s then its ancestors'
+(`ancestor_texts`: the super chain through `function-flags-rule._parent`, across packages);
+`inventory/class_var_records.csv` reads **11,416 of 11,416** `dim_ok` (the one row `unresolved` -> `yes`),
+`inventory/struct_exports.csv` gains `dim_total`/`dim_ok` at **854 of 854** member records, and
+`struct_edit_problem`/`apply_struct_edits` accept a member's `[n]` and write the record's `ArrayDim` (the old
+value validated against the old text). Built: `StaffWeaponProjectile` `[MAX_SPAWN_SOUNDS]` -> `[4]`
+(`StargateContent.u` 1,743,988 -> 1,743,973; ArrayDim 3 -> 4) and `Engine/Interaction` `XUID[12]` -> `[16]`
+(`PlayerRungData.XUID` ArrayDim 16, same length) each PASS, manifest 16 identical + 2 expected edits. **What
+remains open:** a `[Const]` neither the class nor an ancestor declares is still refused; nothing boots.
+
+## U67. A `replication { }` block is a compiled region, and a function's `Net` bit is not — the `RepOffset` has no rule (measured 2026-12-16)
+
+**Observed.** The change-loop gate read a `replication { }` block and a `persistent` statement as text outside
+any body, so no edit to either compiled; the shipped `FunctionFlags` word was read at `end-4` for every
+function, which read a Net function's `RepOffset` as half its word (247 payloads).
+
+**The rule.** `tools/uscript-replication.py` (`make replication-blocks`, `inventory/replication_blocks.csv`,
+`--check` in `make ci`) scores 152 classes: an entry names a function (`Net` 0x40, `reliable` adds `NetReliable`
+0x80), an entry names a property (`0x20`), the `persistent` statement names a property (`0x80000`) --
+**5,247 of 5,247** function pairs (own class, else the nearest ancestor across a package boundary), **318 of
+318** and **705 of 705** property bits, 522 entry names each a declared function or property. The text is lexer-
+masked (a `replication` word in a comment or string is not a block; a name behind `//` is not in a list) and
+arm-filtered. `flags_offset_from_end` reads the word at `end-6` for a 9-byte Net tail (or a no-epilogue payload
+whose Net bit is set) and `end-4` otherwise. The writer compiles: `apply_replication_edits` rewrites property
+bits (shipped bits validated against the old text), the body loop writes `NetReliable` from the new text and a
+modifier edit on a replicated function compiles too. Built: `Engine/Controller` `reliable` -> `unreliable` on
+`ServerReStartPlayer` gives `0x000200c2` -> `0x00020042`, `Engine.u` 3,090,635 -> 3,090,637; `Engine/LevelInfo`'s
+first entry losing `Pauser` clears its record's `0x20`, `Engine.u` 3,090,635 -> 3,090,627; a change to a
+function's **`Net`** bit is refused by name.
+
+**What remains open.** A Net function's 9-byte tail is `[header][size][script]["G"][3][FunctionFlags u32][RepOffset u16]`
+and a non-Net one's is 7 bytes, so flipping the Net bit adds or drops two bytes whose value is not a function of
+the declaration: over the 337 shipped Net payloads `RepOffset` reads `0xffff` 138 times, `0` 17, 118 34, 320 24,
+307 19 and other offsets otherwise. What would settle it: the compiler-side writer of `RepOffset` (or its
+consumer in the replication channel) read from the image, and a rule that reproduces those 337 values. Nothing
+boots the edited packages.

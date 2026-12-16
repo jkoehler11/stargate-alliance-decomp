@@ -13,9 +13,9 @@ The rules were measured over the 18 packages (`--census`, `inventory/class_var_r
 * the record goes in the member chain's property tail after the functions, in **declaration order**
   (ascending text position) -- that order is the chain's own and is not rebuilt here;
 * `ArrayDim` (the four bytes after the three-value front) is the declaration's `[n]`, resolved through
-  `uscript-package.resolve_dim` (a number, an empty `[]` = 1, or the class's own `const`) -- **11,415 of
-  11,416** rows read `yes`, and the one `unresolved` is `StaffWeaponProjectile.NormalSpawnSound`'s
-  `[MAX_SPAWN_SOUNDS]` (a const its class text does not spell); the columns are `dim` and `dim_ok`
+  `uscript-package.resolve_dim` (a number, an empty `[]` = 1, or a `const` the class or one of its ancestors
+  declares: `StaffWeaponProjectile.NormalSpawnSound`'s `[MAX_SPAWN_SOUNDS]` is `Engine.Projectile`'s) --
+  **11,416 of 11,416** rows read `yes` (0 `unresolved`, 0 `no`); the columns are `dim` and `dim_ok`
   (`yes` / `no` / `unresolved`);
 * `PropertyFlags` is the type's word (`inventory/property_record.csv` + `inventory/local_words.csv`, the
   same `type_word()` the parameter/return records take) OR the modifier bits in `MOD_BITS` OR `0x1`
@@ -345,6 +345,7 @@ def census(system_dir):
                 continue
             cls = names[ce["index"] + 1]
             text = pkg.script_text(ce) or ""
+            anc_txt = usp.ancestor_texts(pkg, ce, system_dir)
             decls, problems = parse_class_vars(text)
             st["parse_problems"] += len(problems)
             st["declarations"] += len(decls)
@@ -370,7 +371,7 @@ def census(system_dir):
                 cat, flags, refs = usp.property_tail(pay, fe)
                 kind = kinds.get(e["index"] + 1)
                 have_dim = int.from_bytes(pay[fe:fe + 4], "little", signed=True)
-                want_dim = usp.resolve_dim(d["dim"], text) if d["dim"] is not None else 1
+                want_dim = usp.resolve_dim(d["dim"], text, anc_txt) if d["dim"] is not None else 1
                 if want_dim is None:
                     dim_ok = "unresolved"
                 else:
