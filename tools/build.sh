@@ -32,9 +32,13 @@
 # payload resizes when the compiled stream changes length, the tables re-lay, and the package is an expected
 # diff. The value is the text as the block spells it, quotes included
 # (`--default-edit PKG/CLASS.MSUPropText='"Advertise"'`, `--default-edit PKG/CLASS.cExitBN.Caption='"Return"'`).
-# An `--edit` file must not introduce a `defaultproperties` block: stage 4's merge writes the shipped block over
-# it (so the edit would be lost) and stage 6 writes the class's `ScriptText` payload from the unmerged tree (so a
-# block the class text never carried would land inside that payload); such a file is refused here by name.
+# An `--edit` file may carry the class's `defaultproperties` block: the class source without the block is what
+# stage 6 writes into the `ScriptText` payload (the payload does not carry one for 2,317 of 2,319 classes), and
+# the block itself is compiled by stage 4b into the defaults stream and spliced into the `Class` payload. A
+# `Begin Object` subobject block the file spells replaces that subobject's rendered lines; one it does not
+# spell keeps the rendered block. This is the whole-block form of `--default-edit`; both may be combined (a
+# `--default-edit` line edits the block's lines before compiling). A class whose shipped text already carries a
+# block (`GUI.SGVertScrollBar`) keeps the edited block in its text payload too.
 #
 # `--add PACKAGE/CLASS.FUNCTION[=DECLFILE]` is the other half: stage 6 appends a `Function` record built from the
 # rules `inventory/export_front.csv` measured, and the class's text has to carry the new declaration -- from the
@@ -102,6 +106,8 @@ adds=""
 body_hex=""
 default_edits="$out/default-edits.txt"
 : > "$default_edits"
+block_edits_file="$out/block-edits.txt"
+: > "$block_edits_file"
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --dry-run) dry=1 ;;
@@ -319,6 +325,7 @@ fi
 #    block, so stage 6 writes the text from the unmerged copy (`--text-dir`).
 if [ -d "$system" ]; then
     stage source-tree python3 tools/pkg-script-text.py "$system" --tree --write "$out/text-tree"
+    mkdir -p "$out/edit-blocks"
     # A compile loop's input is an edit. It lands in the *pre-merge* tree, so stage 4's copy carries it into the
     # tree the compiler reads and `--text-dir` still writes the ScriptText payload from the same edited text.
     for spec in $edits; do
@@ -330,18 +337,32 @@ if [ -d "$system" ]; then
             fail=1
             continue
         fi
-        # An `--edit` file is the class's text: a `defaultproperties` block in it would be replaced by the
-        # merge (so the edit would be lost) and would be written into the ScriptText payload from the unmerged
-        # tree. A class whose shipped text carries such a block (GUI.SGVertScrollBar) already has it in
-        # `$target`, so only a block the edit *introduces* is refused.
-        if awk '/^[ \t]*defaultproperties[ \t]*$/ { h = 1; next } h { if ($0 ~ /^[ \t]*\{/) b = 1; h = 0; next } { h = 0 } END { exit b ? 0 : 1 }' "$src"; then
-            if ! awk '/^[ \t]*defaultproperties[ \t]*$/ { h = 1; next } h { if ($0 ~ /^[ \t]*\{/) b = 1; h = 0; next } { h = 0 } END { exit b ? 0 : 1 }' "$target"; then
-                say "FAIL  edit: $src introduces a defaultproperties block; edit a default with --default-edit $pkg/${cls}[.SUBOBJECT].PROPERTY=VALUE"
+        # The file may carry the class's `defaultproperties` block. Split it once for the text payload (the base,
+        # which is what ScriptText holds -- two of 2,319 classes ship a block in their text) and once for the
+        # merged block itself, which stage 4b compiles instead of the rendered one.
+        base_tmp="$out/edit-blocks/$pkg.$cls.base.uc"
+        block_tmp="$out/edit-blocks/$pkg.$cls.block.uc"
+        kind=$(python3 tools/uscript-defaults.py --split-edit-source "$src" "$base_tmp" "$block_tmp") || {
+            fail=1
+            continue
+        }
+        if [ "$kind" = "block" ]; then
+            tgt_base="$out/edit-blocks/$pkg.$cls.target-base.uc"
+            tgt_block="$out/edit-blocks/$pkg.$cls.target-block.uc"
+            tkind=$(python3 tools/uscript-defaults.py --split-edit-source "$target" "$tgt_base" "$tgt_block") || {
                 fail=1
                 continue
+            }
+            printf '%s.%s=%s\n' "$pkg" "$cls" "$block_tmp" >> "$block_edits_file"
+            if [ "$tkind" = "block" ]; then
+                cp "$src" "$target" || fail=1
+            else
+                cp "$base_tmp" "$target" || fail=1
             fi
+            say "BLOCK $pkg.$cls  (defaults block compiled from the edit; expected to differ: $pkg.u)"
+        else
+            cp "$src" "$target" || fail=1
         fi
-        cp "$src" "$target" || fail=1
         add_edited "$pkg"
         edit_targets="$edit_targets $pkg/$cls"
         say "EDIT  $dest  <- $src  (expected to differ: $pkg.u)"
@@ -376,10 +397,12 @@ if [ -d "$system" ]; then
     # loop passes `--only`, so stage 4b compiles the packages the edit names rather than the whole corpus.
     defaults_edit_flag=""
     [ -s "$default_edits" ] && defaults_edit_flag="--edits-file $default_edits"
+    defaults_block_flag=""
+    [ -s "$block_edits_file" ] && defaults_block_flag="--block-edits-file $block_edits_file"
     only_flag=""
     [ -n "$only_arg" ] && only_flag="--only $only_arg"
     stage defaults-streams python3 tools/uscript-defaults.py "$system" --tree "$out/source-tree" \
-        -o "$out/defaults" --write-dir "$out/defaults-streams" $defaults_edit_flag $only_flag
+        -o "$out/defaults" --write-dir "$out/defaults-streams" $defaults_edit_flag $defaults_block_flag $only_flag
 else
     skip source-tree "needs the dump (the classes ship their own source inside the packages)"
     skip merge-defaults "needs the dump"

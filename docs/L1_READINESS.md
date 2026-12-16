@@ -1433,7 +1433,7 @@ export numbering): **155** references moved with the same rule `renumber_after_r
 streams, and the read-back verified 155 defaults refs name the same object. Both runs are deterministic (the drop
 built the same sha256 on a repeat) and nothing boots; the disc is still the next experiment.
 
-## A default is edited one flag in the change loop, and an `--edit` block is refused (measured 2026-12-15)
+## A default is edited one flag in the change loop, and a whole-block `--edit` compiles (measured 2026-12-15/16)
 
 `tools/build.sh --default-edit PACKAGE/CLASS.PROPERTY=VALUE` closes the last payload a change loop could not
 edit: stage 4b compiles that class's `defaultproperties` block with the line rewritten and stage 6 splices the
@@ -1443,11 +1443,18 @@ stream, resizing the `Class` payload when it changes length. One `IpDrv/MasterSe
 value is the 18-of-18 control, two packages build in one run, and beside a `--drop` the edited stream's own 3
 references shift with the table (`docs/COMPILE.md`).
 
-**Before the gate, a default edit through `--edit` was silently wrong in both halves**: the merge wrote the shipped
-block over the edited one (so the stream stayed 211 bytes) and the block the edit file carried was written into
-the class's `ScriptText` payload (`IpDrv.u` 83,120 -> 83,261 bytes). An `--edit` file that introduces a
-`defaultproperties` block is refused by name now, and an edit that writes no stream (a misspelt property or a
-subobject the class text does not spell, refused `edit-property-absent`) fails the stage instead of passing green.
+**A whole `defaultproperties` block in an `--edit` file compiles now (2026-12-16).** The earlier gate refused it
+because the merge wrote the shipped block over the edited one (so the stream stayed 211 bytes) and the block the
+edit file carried was written into the class's `ScriptText` payload (`IpDrv.u` 83,120 -> 83,261 bytes).
+`tools/uscript-defaults.py --split-edit-source` now splits the file at its last block: the base text goes into
+the pre-merge tree (and becomes the `ScriptText` payload, byte-identical to shipped), and the block goes to stage
+4b as `--block-edits-file`, which compiles the class's lines from it and replaces any subobject block the file
+spells. `IpDrv/MasterServerUplink`'s block with `MSUPropText="Advertise Server X"` builds 83,120 -> 83,122 bytes
+with sha `6aad968f...` (`texts_changed` 0); `StargateMenus/InGameMenu`'s block with
+`cExitBN.Caption="Return to Main Menu X"` builds 285,884 -> 285,886 with sha `e7590034...` -- both the
+`--default-edit` shas, **17 identical + 1 expected edit**. An edit that writes no stream (a misspelt property or a
+subobject the class text does not spell, refused `edit-property-absent`) still fails the stage instead of passing
+green.
 
 **What it does not prove.** Nothing boots; the edited package is the disc experiment's input.
 
@@ -1541,8 +1548,9 @@ script into every `State` payload beside its pair, so the shipped tree stays 18 
 The edit that used to be refused now builds: `AmbientCreatures/TransientAmbientPawn`'s `Dying` state `Sleep(5);` ->
 `Sleep(6);` through `tools/build.sh --target hybrid --emit` passes every stage with `AmbientCreatures.u` 73,342 ->
 73,342 bytes, the `State` payload differing at the literal (`1e 0000a040` -> `1e 0000c040`) and the class's
-`ScriptText` with it. A `var`/`struct`/`enum` edit or a function header is still refused by name. Nothing boots --
-the edited package is the disc experiment's input.
+`ScriptText` with it. A function declaration header is still refused by name (the rest of the class text's
+declarations compile through their own rules below). Nothing boots -- the edited package is the disc
+experiment's input.
 
 ## A class `var` declaration's modifiers compile into its property record (measured 2026-12-16)
 
@@ -1635,5 +1643,8 @@ to an existing member's modifiers/category: `StargateGame/StargateVehicle`'s `st
 DriverWeaponStruct` -> `struct native`, `WeaponBone` gaining `editconst` and `WeaponClass` `var(Display)` build
 with every stage PASS, `StructFlags` 3 -> 1, the member's flags 0x80001 -> 0xa0001, the Category index
 482 -> 287, `StargateGame.u` 3,031,678 -> **3,031,688**, manifest **17 identical + 1 expected edit**, and the
-census over the written package still reads 178 of 178. A struct's member set, name and base are refused by
-name; nothing boots. `docs/UNKNOWNS.md` U63 carries the rule and the residue.
+census over the written package still reads 178 of 178. A struct's `extends` base compiles into its `Super`
+(record `super` and payload front slot 1): `Core/Object`'s `struct Plane extends Vector` -> `extends Box`
+builds every stage PASS, `Core.u` 79,165 -> **79,164**, `Plane` `super` 71 beside `Box` 0, and an unknown base
+is refused by name (`docs/COMPILE.md`). A struct's name and member set are still refused by name; nothing boots.
+`docs/UNKNOWNS.md` U63 carries the rule and the residue.

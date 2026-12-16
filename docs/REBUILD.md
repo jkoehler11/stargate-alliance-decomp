@@ -138,7 +138,7 @@ agree at stage 6. Measured: dropping `StargateMenus/SGPageBase.InitComponent` (1
 a repeat. A compiled defaults stream spliced by `--defaults-dir` is in the shipped numbering and moves with the
 table: **155** references shifted on that drop.
 
-**A default is edited one flag too, and an `--edit` block is refused.** `--default-edit PACKAGE/CLASS.PROPERTY=VALUE`
+**A default is edited one flag too, and a whole-block `--edit` compiles.** `--default-edit PACKAGE/CLASS.PROPERTY=VALUE`
 rewrites that line when stage 4b compiles the class's block (`tools/uscript-defaults.py --edits-file`) and stage 6
 splices the stream: `IpDrv/MasterServerUplink.MSUPropText="Advertise Server X"` is 83,120 -> 83,122 bytes, **17
 identical + 1 expected edit**, sha `6aad968f...` (the same sha `inventory/package_defaults_edit.csv` records), in
@@ -152,10 +152,14 @@ block does not spell at all has its line added at its declaration rank -- the ra
 bytes, file 285,884 -> 285,888, sha `77beb3c9...`, **17 identical + 1 expected edit**), one fixed-array element is edited by naming its index
 (`--default-edit StargateVehicles/AlkeshBomber.KParams0.KInertiaTensor(3)=5.5`), a class whose payload carries no
 defaults block gains one appended at the record's end (`--default-edit UWindow/UWindowList.CompareCount=3`:
-0 -> 8 bytes, 652,275 -> 652,283), an edit that writes no stream fails the stage, and an `--edit` file carrying a
-`defaultproperties` block is refused by name -- the
-merge replaced the block (the edit lost) and stage 6 wrote it into the `ScriptText` payload (83,120 -> 83,261
-bytes before the gate; `docs/COMPILE.md`). All four edits compose in one run: `--edit StargateMenus/MainMenu`,
+0 -> 8 bytes, 652,275 -> 652,283), and an edit that writes no stream fails the stage.
+**A whole `defaultproperties` block in an `--edit` file compiles (2026-12-16):** `uscript-defaults.py
+--split-edit-source` separates the class source (written to `ScriptText`, byte-identical to the shipped text) from
+the block, which stage 4b compiles through `--block-edits-file` instead of the rendered block; a `Begin Object`
+subobject block the file spells replaces that subobject's lines. `IpDrv/MasterServerUplink`'s block with
+`MSUPropText="Advertise Server X"` is 83,120 -> 83,122 bytes with sha `6aad968f...` and `StargateMenus/InGameMenu`'s
+block with the `cExitBN` caption is 285,884 -> 285,886 with sha `e7590034...` -- both the `--default-edit` shas,
+**17 identical + 1 expected edit**, `texts_changed` 0 (`docs/COMPILE.md`). All four edits compose in one run: `--edit StargateMenus/MainMenu`,
 `--drop StargateMenus/SGPageBase.InitComponent`, `--add StargateMenus/SinglePlayerNewGame.DoAnswer` and
 `--default-edit StargateMenus/SaveGamePanel.bIsSave=True` is one `--emit` build, every stage PASS, **17 identical +
 1 expected edit** at 285,884 -> 285,137 bytes (the drop's identity check had refused the add's appended records:

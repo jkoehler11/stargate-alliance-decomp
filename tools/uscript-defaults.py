@@ -397,10 +397,46 @@ def text_blocks(text):
     return out, subs
 
 
+def split_source(text):
+    """`(base, block)`: a class source without its last `defaultproperties` block, and the block itself.
+
+    A compile-loop `--edit` file may carry the class's `defaultproperties` block, which `uscript-package.py`
+    compiles into the defaults stream and must not write into the `ScriptText` payload (the payload never
+    carries one for 2,317 of 2,319 classes). The block runs from the last `defaultproperties` head through its
+    closing brace line; the base is the exact prefix before that line (`block` is None when the source carries
+    no block), so a file formed as the extracted class text with the block appended -- or appended after its
+    own trailing blank line -- recovers the extracted text byte for byte.
+    """
+    heads = list(HEAD.finditer(text))
+    if not heads:
+        return text, None
+    m = heads[-1]
+    rest = text[m.end():]
+    end = re.search(r"(?m)^[ \t]*\}", rest)
+    if not end:
+        raise ValueError("the defaultproperties block is not closed")
+    block = text[m.start():m.end() + end.end()]
+    return text[:m.start()], block
+
+
 def block_lines(text):
     """The lines of the class's last `defaultproperties` block, comments stripped, subobject blocks dropped."""
     lines, _subs = text_blocks(text)
     return lines
+
+
+def parse_block_edits(specs):
+    """`{(package.lower(), class.lower()): path}` for `Package.Class=BLOCKFILE` specs."""
+    out = {}
+    for spec in specs or []:
+        if "=" not in spec:
+            raise ValueError("--block-edit wants Package.Class=BLOCKFILE")
+        where, path = spec.split("=", 1)
+        if "." not in where:
+            raise ValueError("--block-edit wants Package.Class=BLOCKFILE")
+        pkg, cls = where.split(".", 1)
+        out[(pkg.lower(), cls.lower())] = path
+    return out
 
 
 def unquote(text):
@@ -1003,7 +1039,7 @@ def rules(system_dir):
 
 
 def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=None, quiet=False,
-          only=None):
+          only=None, block_edits=None):
     de = load("defaults_emit", "defaults-emit.py")
     ps = de.ps
     supers = de.cd.super_map()
@@ -1041,6 +1077,9 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
     manifest = []
     manifest_subs = []
     edit_pkgs, edit_for = edit_index(edits)
+    block_edits = dict(block_edits or {})
+    if block_edits:
+        edit_pkgs = set(edit_pkgs) | {pk for pk, _ck in block_edits}
     edited_written = set()
     sub_written = set()
     for fname in sorted(f for f in os.listdir(system_dir) if f.lower().endswith(".u")):
@@ -1061,10 +1100,12 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                 continue
             cls = pkg.name(exp["name"])
             cls_edits = edit_for.get((pname.lower(), cls.lower())) if edit_pkgs else None
-            if edit_pkgs and not cls_edits:
-                continue
             class_edits = [e for e in (cls_edits or []) if not e.get("subobject")]
             sub_edits = [e for e in (cls_edits or []) if e.get("subobject")]
+            block_path = block_edits.get((pname.lower(), cls.lower()))
+            class_block = block_path is not None
+            if edit_pkgs and not (cls_edits or class_block):
+                continue
             got, _reason = locate(de, pkg, cls, supers, declared_all)
             lines, subs = None, []
             if tree is not None:
@@ -1073,7 +1114,38 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                     lines, subs = text_blocks(open(path, "r", encoding="latin-1").read())
                 else:
                     reasons["text:no-tree-file"] += 1
-            want_class = got is not None and (not edit_pkgs or class_edits)
+            block_subs = set()
+            if class_block:
+                # A block edit is the class's whole `defaultproperties` text: the class lines replace the
+                # merged tree's block, and a subobject block the file spells replaces that subobject's lines
+                # (a subobject it does not spell keeps the rendered one).
+                try:
+                    with open(block_path, "r", encoding="latin-1") as fh:
+                        blines, bsubs = text_blocks(fh.read())
+                except OSError as exc:
+                    reasons["block:read"] += 1
+                    residue.append((pname, cls, "block read: %s" % exc))
+                    class_block = False
+                    blines, bsubs = None, []
+                if class_block and blines is None:
+                    reasons["block:no-block"] += 1
+                    residue.append((pname, cls, "block edit carries no defaultproperties block"))
+                    class_block = False
+                if class_block:
+                    lines = blines
+                    override = {}
+                    for sname, slines in bsubs:
+                        if sname:
+                            override[sname.lower()] = slines
+                            block_subs.add(sname.lower())
+                    subs = [(sname, override.get((sname or "").lower(), slines)) for sname, slines in (subs or [])]
+                    have = {(s or "").lower() for s, _sl in subs}
+                    for sname, slines in bsubs:
+                        if sname and sname.lower() not in have:
+                            subs.append((sname, slines))
+                            have.add(sname.lower())
+            class_edited = bool(class_edits) or class_block
+            want_class = got is not None and (not edit_pkgs or class_edited)
             if got is not None:
                 row["blocks"] += 1
                 props, buf, end = got["props"], got["buf"], got["end"]
@@ -1126,13 +1198,13 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                         residue.append((pname, cls, "differs"))
                         if show and show.lower() == cls.lower():
                             report_diff(shipped, enc, props)
-                    if write_dir and (enc == shipped or class_edits):
+                    if write_dir and (enc == shipped or class_edited):
                         rel = os.path.join(pname, cls + ".props")
                         os.makedirs(os.path.join(write_dir, pname), exist_ok=True)
                         with open(os.path.join(write_dir, rel), "wb") as fh:
                             fh.write(enc)
                         row["streams_written"] += 1
-                        if class_edits:
+                        if class_edited:
                             edited_written.add((pname.lower(), cls.lower()))
                             if enc != shipped:
                                 row["edited"] = 1
@@ -1143,7 +1215,7 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
             # all: its `Class` payload is the record only. An edit on it writes the first block, appended at the
             # payload's end -- the position every located block occupies after its record -- and the manifest
             # row's `shipped_length` is 0 so the writer appends rather than splices (docs/UNKNOWNS.md U58).
-            if got is None and class_edits:
+            if got is None and class_edited:
                 start = len(pkg.data[exp["offset"]:exp["offset"] + exp["size"]])
                 base_lines = list(lines or [])
                 try:
@@ -1206,6 +1278,7 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                     block = sdata[sstart:sstart + send]
                 row["subobjects"] += 1
                 these = [e for e in sub_edits if (e.get("subobject") or "").lower() == sname.lower()]
+                block_sub = class_block and bool(sname) and sname.lower() in block_subs
                 sview = View(pkg)
                 sview.outer = se["index"] + 1
                 sview.ref_outer = exp["index"] + 1
@@ -1231,13 +1304,13 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                     row["sub_differ"] += 1
                     reasons["sub-text-differ"] += 1
                     residue.append((pname, cls + "." + sname, "differs"))
-                if write_dir and ((not edit_pkgs and senc == block) or these):
+                if write_dir and ((not edit_pkgs and senc == block) or these or block_sub):
                     rel = os.path.join(pname, cls + "." + sname + ".props")
                     os.makedirs(os.path.join(write_dir, pname), exist_ok=True)
                     with open(os.path.join(write_dir, rel), "wb") as fh:
                         fh.write(senc)
                     row["sub_streams"] += 1
-                    if these:
+                    if these or block_sub:
                         sub_written.add((pname.lower(), cls.lower(), sname.lower()))
                         if senc != block:
                             row["sub_edited"] = 1
@@ -1286,7 +1359,7 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
             for where, cls, why in residue[:20]:
                 # Named, not counted: a residue of three blocks is only useful to the next run by its class.
                 print("  %s.%s: %s" % (where, cls, why))
-    if edits:
+    if edits or block_edits:
         # An edit that writes no stream is a refusal, not a pass: the change loop would splice nothing for that
         # class and the build would hand back the shipped bytes with the edit silently dropped. Name each one.
         edit_problems = []
@@ -1305,6 +1378,11 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                                "no block located" if tree is not None else "no --tree given")
                     edit_problems.append("%s.%s.%s: no stream written (%s)"
                                          % (pk, ck, e["property"], why))
+        for (pk, ck) in sorted(block_edits or {}):
+            if write_dir and (pk, ck) not in edited_written:
+                why = next((w for p, c, w in residue if p.lower() == pk and c.lower() == ck),
+                           "no block located" if tree is not None else "no --tree given")
+                edit_problems.append("%s.%s: block edit wrote no stream (%s)" % (pk, ck, why))
         tot["edit_problems"] = edit_problems
     return rows, tot, reasons
 
@@ -1752,6 +1830,21 @@ def check(_args=None):
                             " End Object\n C=3\n}\n")
     if top != ["A=1", "C=3"] or subs != [("Panel", ["B=2"])]:
         problems.append("text_blocks %r %r" % (top, subs))
+    # A class source carrying a `defaultproperties` block splits into the base text (its ScriptText payload) and
+    # the block (its compiled defaults stream): the base is stable under a second split, and appending the block
+    # to the base (the shape a source file carrying both has) splits back to the same base.
+    _src = ("class Probe extends Actor;\r\nvar() int A;\r\n\r\n"
+            "defaultproperties\r\n{\r\n\tA=1\r\n}\r\n")
+    _base, _blk = split_source(_src)
+    if _base != "class Probe extends Actor;\r\nvar() int A;\r\n\r\n" or not _blk.startswith("defaultproperties"):
+        problems.append("split_source base %r block %r" % (_base, _blk))
+    if split_source(_base) != (_base, None):
+        problems.append("split_source a blockless source changed it")
+    if split_source(_base + _blk) != (_base, _blk):
+        problems.append("split_source did not split an appended block back to its base")
+    if parse_block_edits(["IpDrv.MasterServerUplink=/tmp/b.uc", "Alpha.Beta=/tmp/c.uc"]) != {
+            ("ipdrv", "masterserveruplink"): "/tmp/b.uc", ("alpha", "beta"): "/tmp/c.uc"}:
+        problems.append("parse_block_edits %r" % (parse_block_edits(["IpDrv.MasterServerUplink=/tmp/b.uc"]),))
     if declared_id({"enums": {"EMsgTone": ["Low", "Mid"]}, "enums_ci": {"emsgtone": ["Low", "Mid"]}},
                    "actor.emsgtone") != (1, "actor.emsgtone"):
         problems.append("dotted enum member type")
@@ -1806,7 +1899,8 @@ def check(_args=None):
     if not problems:
         print("uscript-defaults --check: codecs, a three-tag block, an enum byte, an array, an indexed scalar, "
               "an object reference, an object-reference array, a tagged struct, a line rewrite and its "
-              "class filter, subobject block parsing, a dotted enum member type, a container-bound delegate, "
+              "class filter, subobject block parsing, a source/block split with block-edit parsing, a dotted "
+              "enum member type, a container-bound delegate, "
               "ref_outer duplicate resolution, the --only filter, and three refusals")
     return 1 if problems else 0
 
@@ -1884,6 +1978,13 @@ def main():
                          "(repeatable)")
     ap.add_argument("--edits-file", metavar="PATH",
                     help="a file of Package.Class.Property=Value lines (one edit each, `#` comments)")
+    ap.add_argument("--block-edit", action="append", metavar="PACKAGE.CLASS=BLOCKFILE",
+                    help="compile that class's class `defaultproperties` block from BLOCKFILE instead of the tree's")
+    ap.add_argument("--block-edits-file", metavar="PATH",
+                    help="a file of Package.Class=BLOCKFILE lines (one block edit each, `#` comments)")
+    ap.add_argument("--split-edit-source", nargs=3, metavar=("SRC", "BASE", "BLOCK"),
+                    help="split SRC into the class source without its `defaultproperties` block (BASE) and the "
+                         "block itself (BLOCK); prints `block` or `noblock`")
     ap.add_argument("-o", "--out", help="directory for defaults_write.csv")
     ap.add_argument("--show", help="print the first difference for this class")
     ap.add_argument("--rules", action="store_true", help="print the shipped tag-rule histogram")
@@ -1896,6 +1997,21 @@ def main():
     args = ap.parse_args()
     if args.check:
         return check()
+    if args.split_edit_source:
+        src, basep, blockp = args.split_edit_source
+        try:
+            with open(src, "r", encoding="latin-1", newline="") as fh:
+                text = fh.read()
+            base, block = split_source(text)
+        except (OSError, ValueError) as exc:
+            print("FAIL uscript-defaults: --split-edit-source %s: %s" % (src, exc))
+            return 2
+        with open(basep, "w", encoding="latin-1", newline="") as fh:
+            fh.write(base)
+        with open(blockp, "w", encoding="latin-1", newline="") as fh:
+            fh.write(block or "")
+        print("block" if block is not None else "noblock")
+        return 0
     if args.rules:
         rules(args.system)
         return 0
@@ -1942,8 +2058,20 @@ def main():
         if missing:
             print("FAIL uscript-defaults: --only names no package present in the dump: %s" % ", ".join(missing))
             return 2
+    block_specs = list(args.block_edit or [])
+    if args.block_edits_file:
+        with open(args.block_edits_file, encoding="utf-8") as fh:
+            block_specs += [ln.strip() for ln in fh if ln.strip() and not ln.lstrip().startswith("#")]
+    try:
+        block_edits = parse_block_edits(block_specs)
+    except ValueError as exc:
+        print("FAIL uscript-defaults: %s" % exc)
+        return 2
+    if block_edits and not args.tree:
+        print("FAIL uscript-defaults: a block edit needs --tree (its declarations come from the tree)")
+        return 2
     _rows, tot, _reasons = sweep(args.system, tree=args.tree, write_dir=args.write_dir, edits=edits,
-                                 outdir=args.out, show=args.show, only=only)
+                                 outdir=args.out, show=args.show, only=only, block_edits=block_edits)
     problems = tot.get("edit_problems") or []
     for why in problems:
         print("FAIL uscript-defaults: %s" % why)

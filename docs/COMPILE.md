@@ -1645,7 +1645,7 @@ the spliced compiled stream stale. `shift_defaults_refs` now shifts it after the
 compiled defaults references moved (the same 155 the shipped streams carry) and the read-back verified they name
 the same object. The run reports the count (`compiled defaults references shifted: 155`).
 
-## A `defaultproperties` edit is one flag, and an `--edit` block is refused (measured 2026-12-15)
+## A `defaultproperties` edit is one flag, and a whole-block `--edit` compiles (measured 2026-12-15/16)
 
 A default could not be edited through the pipeline. Stage 4's merge writes the shipped block over a class's
 `defaultproperties` in the tree, and stage 6 writes the class's `ScriptText` payload from the *unmerged* tree, so
@@ -1653,10 +1653,32 @@ an `--edit` file carrying a block got both halves wrong at once -- the merge rep
 block it carried was written into the `ScriptText` payload. Measured on `IpDrv/MasterServerUplink` with one
 changed string (`MSUPropText="Advertise Server X"`): the build passed, writing `IpDrv.u` 83,120 -> 83,261 bytes
 that carried the literal `defaultproperties` block inside the class's `ScriptText` payload while the class's
-defaults stream was still the shipped 211 bytes -- the edit lost and the payload wrong. An `--edit` file that
-introduces such a block is refused now, naming the class (`FAIL edit: ... introduces a defaultproperties block`).
+defaults stream was still the shipped 211 bytes -- the edit lost and the payload wrong. The first fix refused an
+`--edit` file that introduces such a block; the larger fix compiles it:
 
-`--default-edit PACKAGE/CLASS.PROPERTY=VALUE` is the supported way. Stage 4b compiles that class's block from the
+**A whole `defaultproperties` block in an `--edit` file is compiled (2026-12-16).** `tools/uscript-defaults.py
+--split-edit-source SRC BASE BLOCK` splits the class source at its last `defaultproperties` head: BASE is the
+exact prefix before the block (the `ScriptText` payload's text, byte for byte) and BLOCK is the block itself.
+`tools/build.sh --edit PACKAGE/CLASS=FILE` writes BASE into the pre-merge tree (`--text-dir` reads it, so the
+block never lands in `ScriptText`) and passes BLOCK to stage 4b as `Package.Class=FILE` on `--block-edits-file`
+(`uscript-defaults.py --block-edit PACKAGE.CLASS=BLOCKFILE` for one). The sweep compiles the class's lines from
+that block instead of the rendered tree's, and a `Begin Object` subobject block the file spells replaces that
+subobject's rendered lines (one it does not spell keeps the rendered block). A `--default-edit` line still edits
+the block's lines when both are given, and a class whose shipped text already carries a block
+(`GUI.SGVertScrollBar`, 2 of 2,319) keeps the edited block in its text payload too. `--split-edit-source` is
+driven by `uscript-defaults.py --check` (a block-bearing source splits to its base, a second split leaves a
+blockless source alone, and appending the block back recovers base + block) and by `--block-edit` parsing.
+
+| whole-block `--edit` build (`--target hybrid --emit`) | compiled stream | file | manifest |
+|---|---:|---:|---|
+| `IpDrv/MasterServerUplink`, block with `MSUPropText="Advertise Server X"` | 211 -> 213 | 83,120 -> **83,122** (sha `6aad968f...`, the `--default-edit` sha) | 17 identical + 1 expected edit; `texts_changed` 0 |
+| `StargateMenus/InGameMenu`, block with `cExitBN.Caption="Return to Main Menu X"` | class 31 -> 31, subobject 114 -> 116 | 285,884 -> **285,886** (sha `e7590034...`, the `--default-edit` sha) | 17 identical + 1 expected edit; `texts_changed` 0 |
+
+Both shas equal what the same changes produce through `--default-edit` (the class text's `ScriptText` payload
+is unchanged from the shipped bytes in both runs), so the two edit forms are one compile path. A block edit that
+writes no stream fails the stage (`uscript-defaults: ... block edit wrote no stream`), like a line edit.
+
+`--default-edit PACKAGE/CLASS.PROPERTY=VALUE` is the one-line form. Stage 4b compiles that class's block from the
 merged tree with the line rewritten (`tools/uscript-defaults.py --edits-file`, which filters to the named packages
 and classes and applies several edits to one class in order), writes the one stream, and stage 6 splices it
 (`--defaults-dir`) -- the `Class` payload resizes when the compiled stream changes length and the tables re-lay.
@@ -2114,20 +2136,33 @@ it, scored against every struct the 18 packages carry (`tools/uscript-structs.py
   categorized members agreeing.
 
 `tools/uscript-package.py` imports the same parser and rule (`struct_edit_problem`, `apply_struct_edits`): an
-`--edit` may change a struct's modifier words (the `StructFlags` dword) and an existing member's modifiers or
+`--edit` may change a struct's modifier words (the `StructFlags` dword), its `extends` base (the `Super` front
+value and the record's `super`, both the same signed compact reference) and an existing member's modifiers or
 `var(X)` category (that member's record, exactly as `apply_var_edits` rewrites a class `var`), including a
 member declared with its own inline `enum` (whose member list is the `Enum` rule's). Adding, removing or
-renaming a struct or a member, changing a member's type or dimension, changing the `extends` base (the `Super`
-front value), and a modifier word the table does not carry are refused by name. Measured through
+renaming a struct or a member, changing a member's type or dimension, and a modifier word the table does not
+carry are refused by name. Measured through
 `tools/build.sh --target hybrid --emit --edit StargateGame/StargateVehicle=…` — three edits in one class:
 `struct native export DriverWeaponStruct` -> `struct native` (`StructFlags` **3 -> 1**, payload 24 bytes both
 ways), `var() name WeaponBone;` -> `var() editconst name WeaponBone;` (flags **0x80001 -> 0xa0001**) and
 `var() class<Weapon> WeaponClass;` -> `var(Display) …` (Category index **482 -> 287**): every stage PASS in
 3.9 min, `StargateGame.u` **3,031,678 -> 3,031,688** (+10, the class text's own growth; one payload resized),
 manifest **17 identical + 1 expected edit**, and `tools/uscript-structs.py --census` over the written package
-reads **178 of 178** agree, the edited struct's row `mods native`, `flags 1`. **What this does not prove.**
-Nothing boots: the edited package is the disc experiment's input; a struct's member set is a record-set edit
-and belongs to `--add`/`--drop`.
+reads **178 of 178** agree, the edited struct's row `mods native`, `flags 1`.
+
+**A struct's `extends` base compiles into its `Super` (measured 2026-12-16).** The corpus carries two struct
+bases (`Core.Object.Plane extends Vector`, `BoundingVolume extends Box`); both hold the same
+value in the export record's `super` and the payload front's slot 1 (1 and 71), and every other struct is 0.
+`apply_struct_edits` resolves a changed base by name to one `Struct` export of the package (a same-owner match
+when the name is duplicated) or one `Struct` import, verifies the shipped value names the declared old base,
+and rewrites the front and the record together. Measured through `tools/build.sh --target hybrid --emit
+--edit Core/Object=…` with `struct Plane extends Vector` -> `struct Plane extends Box`: every stage PASS,
+`Core.u` 79,165 -> **79,164** (text -3 characters, the front +1 byte for 71's two-byte compact index), sha
+`00f89e68...`, manifest **17 identical + 1 expected edit**, and the written package reads `Plane` `super` 71 /
+front `[0, 71, 1, 0, 852, 34]` beside `Box` 0. An unknown base is refused by name (`Object.Plane: the base
+'Boxx' resolves to 0 Struct export(s) and 0 import(s); cannot write Super`, stage `repack` FAIL — measured).
+**What this does not prove.** Nothing boots: the edited package is the disc experiment's input; a struct's
+name and member set are record-set edits and belong to `--add`/`--drop`.
 
 ## What still has to be true before 3.6 can start
 
@@ -2155,7 +2190,7 @@ and belongs to `--add`/`--drop`.
    but one). An enum declaration's member list compiles into its `Enum` export payload (`inventory/enum_exports.csv`,
    the section above); a `struct` declaration's modifier words compile into its `Struct` export's
    `StructFlags` dword and each member into its property record (`inventory/struct_exports.csv`, the
-   section above), **178 of 178** and **854 of 854**, while a struct's member set and its base are still
+   section above), **178 of 178** and **854 of 854**, while a struct's name and member set are still
    carried.
 2. ~~**A block for the seven contradicted classes.**~~ **Settled -- they carry none.** `Engine.Armor`,
    `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,

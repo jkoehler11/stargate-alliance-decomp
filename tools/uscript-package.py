@@ -2052,15 +2052,16 @@ def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, nam
 
 
 def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
-    """`problems`: write a `Struct` export's `StructFlags` word and its members' property records.
+    """`problems`: write a `Struct` export's `Super`, `StructFlags` word and its members' property records.
 
     The declaration is the class text's (`struct_edit_problem` already accepted the change): a struct's
-    modifier words are the little-endian `StructFlags` dword after the payload's six-value front (`native`
-    0x1, `export` 0x2, `init` 0x8; `inventory/struct_exports.csv`, 178 of 178), and a member's modifiers /
-    `var(X)` category are its own property record's `PropertyFlags` word and Category index -- the same rule
-    `apply_var_edits` applies to a class-level `var`, with the **struct's** own name as the `var()` category.
-    A member's record is found by its `outer` (the Struct export) and its name; the record kinds are
-    `PROPERTY_KINDS` plus `PointerProperty`, which is what a `var pointer` member is.
+    `extends` base is its record's `super` and the payload front's slot 1 (the same signed compact reference,
+    resolved by name to an export or import), its modifier words are the little-endian `StructFlags` dword
+    after the six-value front (`native` 0x1, `export` 0x2, `init` 0x8; `inventory/struct_exports.csv`, 178 of
+    178), and a member's modifiers / `var(X)` category are its own property record's `PropertyFlags` word and
+    Category index -- the same rule `apply_var_edits` applies to a class-level `var`, with the **struct's** own
+    name as the `var()` category. A member's record is found by its `outer` (the Struct export) and its name;
+    the record kinds are `PROPERTY_KINDS` plus `PointerProperty`, which is what a `var pointer` member is.
     """
     problems = []
     cls = pkg.name(hit["name"])
@@ -2076,7 +2077,8 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
                    != (uv.category_name(bm[m], b["name"]) or "").lower()
                    or (uv.category_name(am[m], a["name"]) is None)
                    != (uv.category_name(bm[m], b["name"]) is None)]
-        if a["mods"] == b["mods"] and not changed:
+        if a["mods"] == b["mods"] and not changed \
+                and (a["base"] or "").lower() == (b["base"] or "").lower():
             continue
         rec = None
         for e in pkg.exports:
@@ -2090,6 +2092,66 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
             problems.append("%s.%s: the text declares struct %s but the package carries no Struct export for it"
                             % (cls, b["name"], b["name"]))
             continue
+        if (a["base"] or "").lower() != (b["base"] or "").lower():
+            # A struct's `Super` is its record's `super` and the payload front's slot 1, both carrying the same
+            # signed compact reference: positive is an export of this package, negative an import (the only
+            # shape a base in another package can take). The declared base resolves by name against this
+            # package's `Struct` exports (a same-owner match breaks a duplicate) and its `Struct` imports.
+            pay = blobs[rec["index"]]
+            old_ref = rec.get("super") or 0
+            old_res = _resolve_ref(pkg, old_ref)
+            want_old = (("E:" if old_ref > 0 else "I:") + a["base"]) if a["base"] else None
+            if (want_old is None and old_res != "-") or \
+                    (want_old is not None and old_res.lower() != want_old.lower()):
+                problems.append("%s.%s: the shipped Super %r names %r, not the declared base %r; not rewriting it"
+                                % (cls, b["name"], old_ref, old_res, a["base"] or "none"))
+                continue
+            try:
+                vals, _name_end = front_at(pay, rec["name"], nfront=6)
+            except ValueError as exc:
+                problems.append("%s.%s: the Struct payload's front does not read (%s)" % (cls, b["name"], exc))
+                continue
+            if vals[1] != old_ref:
+                problems.append("%s.%s: the Struct front's Super %r disagrees with the record's %r; not rewriting it"
+                                % (cls, b["name"], vals[1], old_ref))
+                continue
+            new_ref = 0
+            if b["base"]:
+                want = b["base"].lower()
+                cands = [e["index"] + 1 for e in pkg.exports
+                         if e is not rec and kinds.get(e["index"] + 1) == "Struct"
+                         and pkg.name(e["name"]).lower() == want]
+                if len(cands) > 1:
+                    owner = ue.class_owner(pkg, rec)
+                    if owner is not None:
+                        same = [c for c in cands
+                                if (pkg.exports[c - 1].get("outer") or 0) == owner["index"] + 1]
+                        if len(same) == 1:
+                            cands = same
+                imps = [-(i + 1) for i, imp in enumerate(pkg.imports)
+                        if pkg.name(imp["class"]) == "Struct" and pkg.name(imp["name"]).lower() == want]
+                if len(cands) == 1 and not imps:
+                    new_ref = cands[0]
+                elif len(imps) == 1 and not cands:
+                    new_ref = imps[0]
+                else:
+                    problems.append("%s.%s: the base %r resolves to %d Struct export(s) and %d import(s); "
+                                    "cannot write Super" % (cls, b["name"], b["base"], len(cands), len(imps)))
+                    continue
+            try:
+                new_pay = set_front(pay, rec["name"], {1: new_ref}, nfront=6)
+            except ValueError as exc:
+                problems.append("%s.%s: the Struct front cannot be rewritten (%s)" % (cls, b["name"], exc))
+                continue
+            if keep_sizes and len(new_pay) != len(pay):
+                problems.append("%s.%s: the base change resizes the Struct payload %d -> %d bytes under "
+                                "--keep-payload-sizes" % (cls, b["name"], len(pay), len(new_pay)))
+                continue
+            blobs[rec["index"]] = new_pay
+            rec["super"] = new_ref
+            if len(new_pay) != len(pay):
+                st["resized"] += 1
+            st["struct_base"] = st.get("struct_base", 0) + 1
         if a["mods"] != b["mods"]:
             pay = blobs[rec["index"]]
             off = 0
@@ -5551,8 +5613,8 @@ def check(_args):
         print("FAIL uscript-package: a capital-`Var` type edit was not refused: %r" % why)
         return 1
     # a `struct` block is a `Struct` export plus one property record per member: an edit may change the
-    # struct's modifier words and a member's modifiers/category; the set, a member's type and the base are
-    # refused, and the struct block's text is a span the change loop compiles.
+    # struct's modifier words, its `extends` base (`Super`) and a member's modifiers/category; the set and a
+    # member's type are refused, and the struct block's text is a span the change loop compiles.
     sbase = ("class Probe extends Actor;\r\n"
              "struct Range2\r\n"
              "{\r\n"
@@ -5565,7 +5627,9 @@ def check(_args):
              "};\r\n")
     for old_s, new_s, label in (("\tvar config float Max;", "\tvar(Collision) float Max;", "struct member category"),
                                  ("\tvar() float Min;", "\tvar() editconst float Min;", "struct member modifier"),
-                                 ("struct native export Range3", "struct native Range3", "struct modifier")):
+                                 ("struct native export Range3", "struct native Range3", "struct modifier"),
+                                 ("struct native export Range3 extends Range2",
+                                  "struct native export Range3 extends Range2x", "struct base")):
         why = uncompiled_edit_problem(sbase, sbase.replace(old_s, new_s, 1))
         if why is not None:
             print("FAIL uscript-package: a %s edit was refused: %r" % (label, why))
@@ -5574,8 +5638,6 @@ def check(_args):
                                  ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() byte Extra;",
                                   "struct member add"),
                                  ("struct Range2\r\n", "struct Range9\r\n", "struct rename"),
-                                 ("struct native export Range3 extends Range2",
-                                  "struct native export Range3 extends Nothing", "struct base"),
                                  ("\tvar() float Min;", "\tvar() repnotify float Min;",
                                   "unfitted member modifier"),
                                  ("struct Range2\r\n", "struct abstract Range2\r\n",
@@ -5585,8 +5647,8 @@ def check(_args):
             print("FAIL uscript-package: a %s edit was not refused" % label)
             return 1
     print("ok   uscript-package: an edit may move a function body, an enum's members, a var's modifiers or a "
-          "struct's members/modifiers, refuses a state code block, an enum rename/add, a declaration header, "
-          "a struct/member set change, a struct base or a member type/dimension, admits the declaration "
+          "struct's members/modifiers/base, refuses a state code block, an enum rename/add, a declaration header, "
+          "a struct/member set change or a member type/dimension, admits the declaration "
           "--drop/--add names, and reads a capital-`Var` declaration")
     return 0
 

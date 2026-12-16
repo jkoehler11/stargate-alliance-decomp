@@ -8529,6 +8529,37 @@ an unfitted modifier word are refused by name. Measured through `tools/build.sh 
 StargateGame/StargateVehicle=…`: `struct native export DriverWeaponStruct` -> `struct native`, `WeaponBone`
 gaining `editconst`, `WeaponClass` `var(Display)` — every stage PASS, `StructFlags` 3 -> 1, member flags
 0x80001 -> 0xa0001, Category index 482 -> 287, `StargateGame.u` 3,031,678 -> **3,031,688**, manifest **17
-identical + 1 expected edit**, and the census over the written package reads **178 of 178**. **What remains
-open:** a struct's member set, its name and its base are still refused (record-set edits, `--add`/`--drop`'s
-job), and nothing boots the edited package — the disc experiment belongs to the runtime stream.
+identical + 1 expected edit**, and the census over the written package reads **178 of 178**. **Updated
+2026-12-16:** a struct's `extends` base now compiles into its `Super` (record `super` and payload front slot
+1, resolved by name to one `Struct` export or import): `Core/Object`'s `Plane extends Vector` -> `extends Box`
+builds every stage PASS, `Core.u` 79,165 -> 79,164, `Plane` `super` 71 beside `Box` 0, and an unknown base is
+refused by name (`docs/COMPILE.md`). **What remains open:** a struct's name and member set are still refused
+(record-set edits, `--add`/`--drop`'s job), and nothing boots the edited package — the disc experiment
+belongs to the runtime stream.
+
+## U64. A class's `defaultproperties` block could not be edited through `--edit` — answered: the block compiles from the source file (measured 2026-12-16)
+
+**Observed.** `tools/build.sh --edit PACKAGE/CLASS=FILE` replaced a class's source before stage 4 merged the
+rendered `defaultproperties` block over it, and stage 6 wrote the unmerged text into `ScriptText`; a FILE that
+carried a block was therefore wrong in both halves (the merge dropped its values and the block landed in the
+`ScriptText` payload, `IpDrv.u` 83,120 -> 83,261 bytes in the first try). The pipeline refused such a file by
+name and offered only `--default-edit PACKAGE/CLASS.PROPERTY=VALUE`, one line at a time.
+
+**The rule.** A class source splits at its last `defaultproperties` head: the exact prefix before that line is
+the `ScriptText` payload's text (the shipped payload never carries a block for 2,317 of 2,319 classes; the two
+that do, `GUI.SGVertScrollBar` and `Core.Locale`, keep the block in their text), and the block is the class's
+`defaultproperties` source (`uscript-defaults.split_source`; the block's class lines replace the rendered
+block, and a `Begin Object` subobject block the file spells replaces that subobject's rendered lines).
+
+**What the tools do now.** `tools/uscript-defaults.py --split-edit-source SRC BASE BLOCK` performs the split for
+`tools/build.sh --edit` (BASE goes to the pre-merge tree, BLOCK to `--block-edits-file` stage 4b);
+`uscript-defaults.py --block-edit PACKAGE.CLASS=BLOCKFILE` / `--block-edits-file` compile the block instead of
+the rendered one and refuse a block edit that writes no stream. Measured through
+`tools/build.sh --target hybrid --emit --edit`: `IpDrv/MasterServerUplink`'s block with
+`MSUPropText="Advertise Server X"` gives `IpDrv.u` 83,120 -> **83,122**, sha `6aad968f...`, `texts_changed` 0,
+manifest **17 identical + 1 expected edit**; `StargateMenus/InGameMenu`'s block with
+`cExitBN.Caption="Return to Main Menu X"` gives 285,884 -> **285,886**, sha `e7590034...`, subobject stream
+114 -> 116 — both the exact shas the same edits produce through `--default-edit`. `uscript-defaults.py --check`
+drives the split, its idempotence and block-edit parsing. **What remains open:** nothing boots; a block edit
+cannot add or remove a subobject export (that is a record-set edit), and the `ScriptText` of the two classes
+that ship a block keeps the edited block verbatim.
