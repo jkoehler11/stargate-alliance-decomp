@@ -1509,3 +1509,20 @@ not compiled: before the gate an edit to `Dying`'s `Sleep(5);` -> `Sleep(6);` bu
 payload differing and the `State` payload byte-identical. `tools/uscript-package.py` now refuses a text edit outside
 a function/event body (or a declaration header, unless `--drop`/`--add` names it) by name, which also refuses an
 `--edit` to a `var` line or a function signature; `docs/COMPILE.md` carries the table.
+
+## A State payload's own pair moves with the class text (measured 2026-12-15)
+
+A `State` export's payload carries the same `(0, Line, TextPos, ScriptStorageSize)` header a `Function` does, and
+its pair names where the state's own label code begins — the first label or statement after the declarations at the
+state's own scope, or the state's closing brace when it declares nothing there. `tools/header-run.py`'s
+`state_derive` derives **553 of 553** states' shipped pairs from the class text (comments and inactive `#ifdef`
+arms blanked; a header may spell `extends Parent`): **166** name the first token of the state's own code — the
+same 166 payloads `inventory/state_code.csv` walks a code region for — and **387** the state's closing brace (the
+387 whose `LabelTableOffset` is `0xffff`). Before this the writer never refreshed the pair: prepending
+`// p\n` to `AmbientCreatures.TransientAmbientPawn` moved 17 `Function` pairs and left both `State` payloads
+byte-identical. Now `tools/uscript-package.py` refreshes it in `--refresh-pairs`/`--text-dir`/`--shift`/`--drop`/
+`--add`: the shipped tree is 18 of 18 packages byte-identical with `inventory/package_emit.csv` reading
+`state_pairs_exact` 553 / `differ` 0, and the shift moves Dying 184/3620 -> 185/3625 and Wandering 148/2881 ->
+149/2886 ("moved by exactly the text's length 2, otherwise 0") with the package's nine other states unmoved
+(`docs/COMPILE.md`, `docs/UNKNOWNS.md` U59). The state's own code is still carried, so its size dword is the
+shipped one; nothing here boots.

@@ -358,6 +358,143 @@ def derive(text, fname, state, w1=None, w2=None, scripted=True, cands=None):
 
 
 
+# --------------------------------------------------------------------------------------------------------------
+# A `State` payload's own pair (the state analogue of `derive`, `docs/UNKNOWNS.md` U59).
+
+_STATE_DECL = {"function", "event", "delegate", "operator", "preoperator", "postoperator", "ignores", "var"}
+_STATE_MODS = {"simulated", "exec", "native", "final", "static", "private", "protected", "public", "const",
+               "latent", "singular", "abstract", "iterator", "reliable", "unreliable", "replication",
+               "caching", "cached", "edithide", "editinline", "editconst", "edittext", "noexport", "transient",
+               "deprecated", "special", "gui", "auto"}
+_STATE_WORD = re.compile(r"[A-Za-z_]\w*")
+
+
+def _state_ws(text, i, end):
+    while i < end:
+        if text[i] in " \t\r\n":
+            i += 1
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            i = end if j < 0 or j > end else j + 1
+        elif text.startswith("/*", i):
+            j = text.find("*/", i)
+            i = end if j < 0 else j + 2
+        else:
+            break
+    return i
+
+
+def _state_skip_decl(text, i, end):
+    """Skip one declaration (or `ignores` list) starting at `i`: through its `{ .. }` block or its `;`."""
+    j, depth = i, 0
+    while j < end:
+        c = text[j]
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+        elif c == "{" and depth == 0:
+            d = 0
+            while j < end:
+                if text[j] == "{":
+                    d += 1
+                elif text[j] == "}":
+                    d -= 1
+                    if d == 0:
+                        break
+                j += 1
+            return min(j + 1, end)
+        elif c == ";" and depth <= 0:
+            return j + 1
+        j += 1
+    return end
+
+
+def _state_code_start(src, bstart, end):
+    """The first token of a state's own code: past every declaration at the state's own scope."""
+    i, last = bstart, bstart
+    while True:
+        i = _state_ws(src, i, end)
+        if i >= end:
+            return _state_ws(src, last, end)
+        m = _STATE_WORD.match(src, i)
+        if not m:
+            return i
+        w = m.group(0).lower()
+        if w in _STATE_MODS:
+            k = m.end()
+            while True:
+                k = _state_ws(src, k, end)
+                mm = _STATE_WORD.match(src, k)
+                if not mm:
+                    return last
+                if mm.group(0).lower() in _STATE_MODS:
+                    k = mm.end()
+                    continue
+                i = _state_skip_decl(src, k, end)
+                last = i
+                break
+            continue
+        if w in _STATE_DECL:
+            i = _state_skip_decl(src, i, end)
+            last = i
+            continue
+        return i
+
+
+_STATE_CACHE = {}
+_STATE_SPANS = {}
+
+
+def state_derive(text, state):
+    """`(position, rule)` for a `State` payload's own `(Line, TextPos)` pair -- the State analogue of `derive`.
+
+    A `State` export's payload carries `(0, Line, TextPos, ScriptStorageSize)` after its six-value front, the
+    layout a `Function` payload has (`tools/uscript-package.py` `pair_at`: `name_end + 4` is the line and
+    `name_end + 8` the character). The position is where the state's own label code begins: the first label or
+    statement after the declarations at the state's own scope, or the closing brace when the state declares
+    nothing there. Measured over the 18 packages: **553 of 553** payloads derive their shipped pair this way
+    (`docs/UNKNOWNS.md` U59; the synthetic cases are in `_state_derive_selftest`).
+    """
+    key = (id(text), state.lower())
+    hit = _STATE_CACHE.get(key)
+    if hit is not None and hit[0] is text:
+        return hit[1], hit[2]
+    src = compiler_text(text)
+    hit = _STATE_SPANS.get(id(src))
+    if hit is not None and hit[0] is src:
+        spans_all = hit[1]
+    else:
+        spans_all = state_spans(src)
+        if len(_STATE_SPANS) > 64:
+            _STATE_SPANS.clear()
+        _STATE_SPANS[id(src)] = (src, spans_all)
+    hits = [m for m in STATE_HEAD.finditer(src) if (m.group(1) or "").lower() == state.lower()]
+    if len(hits) != 1:
+        got = (None, "states=%d" % len(hits))
+        if len(_STATE_CACHE) > 512:
+            _STATE_CACHE.clear()
+        _STATE_CACHE[key] = (text, got[0], got[1])
+        return got
+    spans = [(n, s, en) for n, s, en in spans_all if n.lower() == state.lower()]
+    end = spans[0][2] if len(spans) == 1 else len(src)
+    i = _state_ws(src, hits[0].end(), end)
+    # a state header may carry `extends ParentState` between its name and its brace (`auto State Swimming
+    # extends Wandering`, FishBase): step over it before looking for the body.
+    mm = _STATE_WORD.match(src, i) if i < end else None
+    if mm is not None and mm.group(0).lower() == "extends":
+        k = _state_ws(src, mm.end(), end)
+        mm2 = _STATE_WORD.match(src, k) if k < end else None
+        i = _state_ws(src, mm2.end() if mm2 else mm.end(), end)
+    if i < end and src[i] == "{":
+        i += 1
+    pos = _state_code_start(src, i, end)
+    if len(_STATE_CACHE) > 512:
+        _STATE_CACHE.clear()
+    _STATE_CACHE[key] = (text, pos, "code")
+    return pos, "code"
+
+
 def candidates(text, fname):
     """`[(kind, position)]`: every position the class text names for `fname`, whichever shape spells it.
 
@@ -1211,6 +1348,38 @@ def _derive_selftest():
     return fails
 
 
+def _state_derive_selftest():
+    """Synthetic states for the State pair rule: labelled code, statement code, no code, a brace-less body,
+    an inactive `#ifdefPS2` arm, and a `simulated function` before the code."""
+    text = ("class A extends B;\r\n\r\n"
+            "state S1\r\n{\r\n\tfunction Landed(vector V)\r\n\t{\r\n\t\tSetPhysics(PHYS_None);\r\n\t}\r\n\r\n"
+            "Dead:\r\n\tSleep(5);\r\n}\r\n\r\n"
+            "state S2 { Stop(); }\r\n\r\n"
+            "state S3\r\n{\r\n\tfunction Foo() { Stop(); }\r\n}\r\n\r\n"
+            "state S4\r\n\tsimulated function Bar() { Stop(); }\r\n\r\n"
+            "Begin:\r\n\tSleep(1);\r\n\r\n"
+            "state S5\r\n{\r\n#ifdefPS2\r\n\tDead:\r\n\t\tSleep(9);\r\n#endif\r\n\tSleep(2);\r\n}\r\n\r\n"
+            "state S6\r\n{\r\n\tStop();\r\n}\r\n")
+    src = compiler_text(text)
+    fails = 0
+    wants = [("S1", "Dead:"), ("S2", "Stop();"), ("S4", "Begin:"), ("S5", "Sleep(2);"), ("S6", "Stop();")]
+    for state, want in wants:
+        pos, rule = state_derive(text, state)
+        at = src.find(want, src.find("state " + state))
+        if pos is None or pos != at:
+            print("FAIL header-run: state %s derived %d (%s), want %d (%r)"
+                  % (state, pos if pos is not None else -1, rule, at, want))
+            fails += 1
+    # a state whose body declares nothing at its own scope: its pair is its closing brace
+    pos, rule = state_derive(text, "S3")
+    close = [en for n, _s, en in state_spans(src) if n == "S3"][0]
+    if pos is None or pos != close:
+        print("FAIL header-run: a state with declarations and no code derived %r (%s), want its closing brace"
+              % (src[pos:pos + 8] if pos is not None else None, rule))
+        fails += 1
+    return fails
+
+
 def check():
     """No dump: the artifact's own counts against the other generator that counts the same corpus."""
     rows = read_rows()
@@ -1225,7 +1394,7 @@ def check():
     mine = collections.Counter()
     for r in rows:
         mine[(r["package"], r["status"])] += 1
-    fails = _anchor_selftest() + _derive_selftest()
+    fails = _anchor_selftest() + _derive_selftest() + _state_derive_selftest()
     for pkg, b in sorted(base.items()):
         for status, column in (("scripted", "scripted"), ("scriptless", "scriptless"), ("operator", "operator")):
             want, got = int(b[column] or 0), mine[(pkg, status)]

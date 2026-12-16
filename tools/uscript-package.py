@@ -112,7 +112,8 @@ import ue2pkg                                                     # noqa: E402
 
 MARKERS = ("<!-- generated:package-emit -->", "<!-- /generated -->")
 COLUMNS = ["package", "functions", "emitted", "relays", "operator_bodies", "carried", "missing", "pairs_exact", "pairs_differ",
-           "pairs_absent", "resized", "texts", "texts_changed", "texts_resized", "bytes_shipped", "bytes_rebuilt",
+           "pairs_absent", "state_pairs_exact", "state_pairs_differ", "state_pairs_absent", "resized", "texts",
+           "texts_changed", "texts_resized", "bytes_shipped", "bytes_rebuilt",
            "identical", "sha256", "note", "dropped"]
 
 
@@ -2922,6 +2923,58 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 # split the census's `operator` status into relayed and scripted bodies.
                 st["operator_bodies"] += 1
 
+    # A `State` export's payload carries its own class-text pair too: `(0, Line, TextPos, ScriptStorageSize)` after
+    # its six-value front, the same layout a `Function` payload has (`pair_at` reads `name_end + 4` and `+ 8`). The
+    # position is where the state's own label code begins (the first label or statement after the declarations at
+    # the state's own scope, or its closing brace when there are none), so a class-text edit moves it exactly as a
+    # Function's pair moves; before this the writer left every State pair at its shipped value (`docs/UNKNOWNS.md`
+    # U59: 553 of 553 derive from the text).
+    if texts and (shifted or refresh_pairs or new_texts is not None):
+        for e in pkg.exports:
+            idx = e["index"]
+            if kinds.get(idx + 1) != "State":
+                continue
+            outer = pkg.exports[e["outer"] - 1] if 0 < e["outer"] <= len(pkg.exports) else None
+            if outer is None or kinds.get(outer["index"] + 1) != "Class":
+                continue
+            cls = pkg.name(outer["name"])
+            state = pkg.name(e["name"])
+            payload = blobs[idx]
+            try:
+                _vals, name_end = front_at(payload, e["name"], nfront=6)
+                w1, w2 = pair_at(payload, name_end)
+            except (ValueError, IndexError, struct.error) as exc:
+                problems.append("%s.%s: the State payload's front reads %s" % (cls, state, exc))
+                continue
+            old_text = texts.get(cls, ("", 0))[0]
+            if new_texts is not None:
+                new_text = new_texts.get(cls.lower(), old_text)
+            else:
+                new_text = shifted.get(cls, (old_text, old_text))[1]
+            text_moved = new_text != old_text
+            pos, rule = hr.state_derive(new_text, state) if new_text else (None, "none")
+            if pos is None:
+                st["state_pairs_absent"] += 1
+                continue
+            st.setdefault("state_pairs_rules", collections.Counter())[rule] += 1
+            new_w1, new_w2 = hr.line_of(new_text, pos), pos
+            if text_moved:
+                st["state_pairs_shifted"] += 1
+                delta = (new_w1 - w1, new_w2 - w2)
+                whole = (new_text.count("\n") - old_text.count("\n"), len(new_text) - len(old_text))
+                if delta == (0, 0):
+                    st["state_pairs_unmoved"] += 1
+                elif delta == whole:
+                    st["state_pairs_moved_exactly"] += 1
+                else:
+                    st["state_pairs_moved_oddly"] += 1
+            elif (new_w1, new_w2) == (w1, w2):
+                st["state_pairs_exact"] += 1
+            else:
+                st["state_pairs_differ"] += 1
+            if text_moved or (new_w1, new_w2) == (w1, w2):
+                blobs[idx] = set_pair(payload, name_end, new_w1, new_w2)
+
     defaults_written = {}
     for e in pkg.exports:
         if kinds.get(e["index"] + 1) != "Class":
@@ -3611,7 +3664,8 @@ def run(args):
         row = {c: "" for c in COLUMNS}
         for c in ("functions", "emitted", "relays", "operator_bodies", "carried", "missing", "resized", "texts",
                   "texts_changed", "texts_resized", "bytes_shipped", "bytes_rebuilt", "identical", "sha256",
-                  "pairs_exact", "pairs_differ", "pairs_absent", "dropped"):
+                  "pairs_exact", "pairs_differ", "pairs_absent", "state_pairs_exact", "state_pairs_differ",
+                  "state_pairs_absent", "dropped"):
             row[c] = st.get(c, 0)
         row["package"] = st.get("package", os.path.basename(path))
         if built is None:
@@ -3697,7 +3751,10 @@ def run(args):
                  "identical" if st.get("identical") else "differs",
                  ("  pairs %d exact / %d differ / %d absent" % (st.get("pairs_exact", 0), st.get("pairs_differ", 0),
                                                                 st.get("pairs_absent", 0)))
-                 if st.get("pairs_exact") or st.get("pairs_differ") else ""))
+                 if st.get("pairs_exact") or st.get("pairs_differ") else "")
+                 + ("  state pairs %d exact / %d differ" % (st.get("state_pairs_exact", 0),
+                                                            st.get("state_pairs_differ", 0))
+                    if st.get("state_pairs_exact") or st.get("state_pairs_differ") else ""))
         if st.get("pairs_shifted"):
             print("   pairs shifted: %d (unmoved %d, moved by exactly the text's length %d, otherwise %d)"
                   % (st.get("pairs_shifted", 0), st.get("pairs_unmoved", 0), st.get("pairs_moved_exactly", 0),
@@ -3706,6 +3763,10 @@ def run(args):
             # How the text named each position: `only`/`state`/`scripted` are the text's own separations, `hint` is
             # the shipped pair settling what the text could not, and each is a different claim about the edit.
             print("   pairs derived: %s" % ", ".join("%s %d" % (k, v) for k, v in sorted(st["pairs_rules"].items())))
+        if st.get("state_pairs_shifted"):
+            print("   state pairs shifted: %d (unmoved %d, moved by exactly the text's length %d, otherwise %d)"
+                  % (st.get("state_pairs_shifted", 0), st.get("state_pairs_unmoved", 0),
+                     st.get("state_pairs_moved_exactly", 0), st.get("state_pairs_moved_oddly", 0)))
         if st.get("defaults") or st.get("sub_defaults"):
             print("   defaults streams: %d class written, %d resized; %d subobject written, %d resized"
                   % (st.get("defaults", 0), st.get("defaults_resized", 0),
@@ -3734,7 +3795,8 @@ def run(args):
         write_csv(args.csv, rows)
     total = {c: sum(int(r[c] or 0) for r in rows if str(r[c]).isdigit()) for c in
              ("functions", "emitted", "relays", "operator_bodies", "carried", "missing", "resized", "texts",
-              "texts_changed", "texts_resized", "pairs_exact", "pairs_differ", "pairs_absent")}
+              "texts_changed", "texts_resized", "pairs_exact", "pairs_differ", "pairs_absent",
+              "state_pairs_exact", "state_pairs_differ", "state_pairs_absent")}
     print("total: %d package(s), %d Function payload(s), %d written from the emitter (%d operator bodies), "
           "%d relay(s), %d carried, %d payload(s) changed length, %d ScriptText payload(s) written (%d changed); "
           "%d identical, %d refused%s"
@@ -4116,22 +4178,28 @@ def block(rows):
              "",
              "%s `Function` payloads, **%s written from the emitter's output** (**%s** of them scripted operator "
              "bodies), **%s native relays** from the export's `Children` chain, %s carried; the class-text pair the"
-             " writer re-derives agrees with the shipped pair on **%s of %s** rows. With `--text-dir` it also writes"
+             " writer re-derives agrees with the shipped pair on **%s of %s** rows, and a `State` payload's own"
+             " pair on **%s of %s**. With `--text-dir` it also writes"
              " **%s `ScriptText` payloads** from the tree, **%s of them changed** and %s resized."
              % (num(total("functions")), num(total("emitted")), num(total("operator_bodies")), num(total("relays")),
                 num(total("carried")),
                 num(total("pairs_exact")),
-                num(total("pairs_exact") + total("pairs_differ")), num(total("texts")), num(total("texts_changed")),
+                num(total("pairs_exact") + total("pairs_differ")),
+                num(total("state_pairs_exact")),
+                num(total("state_pairs_exact") + total("state_pairs_differ")),
+                num(total("texts")), num(total("texts_changed")),
                 num(total("texts_resized"))),
              ""]
     lines.append("| package | functions | from the emitter | native relays | carried | pair exact | pair differs "
-                 "| payloads resized | texts written | texts changed | file bytes | identical |")
-    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+                 "| state pair exact | state pair differs | payloads resized | texts written | texts changed "
+                 "| file bytes | identical |")
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for r in sorted(rows, key=lambda r: r["package"]):
-        lines.append("| `%s` | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |"
+        lines.append("| `%s` | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |"
                      % (r["package"], num(r.get("functions", "")), num(r.get("emitted", "")),
                         num(r.get("relays", "0")), num(r.get("carried", "")),
                         num(r.get("pairs_exact", "")), num(r.get("pairs_differ", "")),
+                        num(r.get("state_pairs_exact", "")), num(r.get("state_pairs_differ", "")),
                         num(r.get("resized", "")), num(r.get("texts", "")), num(r.get("texts_changed", "")),
                         num(r.get("bytes_shipped", "")),
                         "yes" if str(r.get("identical")) == "1" else "**no**"))
@@ -4219,6 +4287,22 @@ def check(_args):
             return 1
         print("ok   uscript-package: every Function payload is written (%d emitter + %d relay, 0 carried)"
               % (tot["emitted"], tot["relays"]))
+        stot = collections.Counter()
+        with open(pemit, newline="", encoding="utf-8") as fh:
+            rd = csv.DictReader(fh)
+            if "state_pairs_exact" not in (rd.fieldnames or []):
+                print("FAIL uscript-package: inventory/package_emit.csv has no state_pairs_exact column "
+                      "(regenerate it)")
+                return 1
+            for r in rd:
+                for col in ("state_pairs_exact", "state_pairs_differ", "state_pairs_absent"):
+                    stot[col] += int(r.get(col) or 0)
+        if stot["state_pairs_differ"] or stot["state_pairs_absent"] or not stot["state_pairs_exact"]:
+            print("FAIL uscript-package: %d State payload pair(s) differ and %d absent against %d exact"
+                  % (stot["state_pairs_differ"], stot["state_pairs_absent"], stot["state_pairs_exact"]))
+            return 1
+        print("ok   uscript-package: every State payload's own pair is derived from the class text (%d exact)"
+              % stot["state_pairs_exact"])
 
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "synth.u")

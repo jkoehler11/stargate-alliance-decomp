@@ -1,6 +1,6 @@
 package,class,state,function,decl_chars,body,body_from,name_index,names,exports,shipped_bytes,added_bytes,dropped_bytes,add_identical,drop_identical,sha_added,sha_dropped,flags,note
-AmbientCreatures.u,FishBase,Flopping,DoNothingB,29,040b47,emitted,313,313 -> 314 -> 313,367 -> 368 -> 367,73342,73438,73342,n/a (a new record),yes,8cd417f31f565c42,24cf251151b9c9be,0x20002 (modifiers),
-GUI.u,ExtendedConsole,ConsoleVisible,ConsoleToggle,32,040b47,emitted,896,2116 -> 2116 -> 2116,3682 -> 3683 -> 3682,658290,658374,658290,n/a (a new record),yes,5fac76a3c2d26fbc,74d028aa3a4038e4,0x20002 (modifiers),
+AmbientCreatures.u,FishBase,Flopping,DoNothingB,29,040b47,emitted,313,313 -> 314 -> 313,367 -> 368 -> 367,73342,73438,73342,n/a (a new record),yes,ed9e53c78a060bea,24cf251151b9c9be,0x20002 (modifiers),
+GUI.u,ExtendedConsole,ConsoleVisible,ConsoleToggle,32,040b47,emitted,896,2116 -> 2116 -> 2116,3682 -> 3683 -> 3682,658290,658374,658290,n/a (a new record),yes,cb4ffece2e8a043c,74d028aa3a4038e4,0x20002 (modifiers),
 StargateMenus.u,SinglePlayerNewGame,,DoNothingB,31,040b47,emitted,1016,1016 -> 1017 -> 1016,1809 -> 1810 -> 1809,285884,285981,285884,n/a (a new record),yes,9d56d8bfa18df0a8,773c6f97158e9c3e,0x20002 (modifiers),
 StargateMenus.u,SinglePlayerNewGame,,DoStuff,68,040b47,emitted,1016,1016 -> 1019 -> 1016,1809 -> 1813 -> 1809,285884,286124,285884,n/a (a new record),yes,6a715cec0b4099d8,773c6f97158e9c3e,0x20002 (modifiers),
 StargateMenus.u,SinglePlayerNewGame,,DoAnswer,44,042c2a040b47,emitted,1016,1016 -> 1017 -> 1016,1809 -> 1811 -> 1809,285884,286024,285884,n/a (a new record),yes,fa72b7ebb7688c77,773c6f97158e9c3e,0x20002 (modifiers),

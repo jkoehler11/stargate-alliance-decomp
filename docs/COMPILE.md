@@ -270,28 +270,28 @@ packages (`make package-carried`, `inventory/package_carried.csv`).
 
 **18 of 18 packages regenerated from emitted bodies are the shipped file, byte for byte.**
 
-12,472 `Function` payloads, **11,689 written from the emitter's output** (**2** of them scripted operator bodies), **783 native relays** from the export's `Children` chain, 0 carried; the class-text pair the writer re-derives agrees with the shipped pair on **12,472 of 12,472** rows. With `--text-dir` it also writes **2,319 `ScriptText` payloads** from the tree, **0 of them changed** and 0 resized.
+12,472 `Function` payloads, **11,689 written from the emitter's output** (**2** of them scripted operator bodies), **783 native relays** from the export's `Children` chain, 0 carried; the class-text pair the writer re-derives agrees with the shipped pair on **12,472 of 12,472** rows, and a `State` payload's own pair on **553 of 553**. With `--text-dir` it also writes **2,319 `ScriptText` payloads** from the tree, **0 of them changed** and 0 resized.
 
-| package | functions | from the emitter | native relays | carried | pair exact | pair differs | payloads resized | texts written | texts changed | file bytes | identical |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `AmbientCreatures.u` | 97 | 97 | 0 | 0 | 97 | 0 | 0 | 18 | 0 | 73,342 | yes |
-| `Core.u` | 214 | 19 | 195 | 0 | 214 | 0 | 0 | 7 | 0 | 79,165 | yes |
-| `Editor.u` | 37 | 23 | 14 | 0 | 37 | 0 | 0 | 16 | 0 | 457,514 | yes |
-| `Engine.u` | 3,842 | 3,398 | 444 | 0 | 3,842 | 0 | 0 | 367 | 0 | 3,090,635 | yes |
-| `Fire.u` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 15,474 | yes |
-| `GUI.u` | 800 | 719 | 81 | 0 | 800 | 0 | 0 | 148 | 0 | 658,290 | yes |
-| `GamePlay.u` | 382 | 382 | 0 | 0 | 382 | 0 | 0 | 262 | 0 | 334,722 | yes |
-| `IpDrv.u` | 111 | 83 | 28 | 0 | 111 | 0 | 0 | 14 | 0 | 83,120 | yes |
-| `Sharpeffects.u` | 40 | 40 | 0 | 0 | 40 | 0 | 0 | 158 | 0 | 365,841 | yes |
-| `StargateContent.u` | 1,834 | 1,834 | 0 | 0 | 1,834 | 0 | 0 | 567 | 0 | 1,743,988 | yes |
-| `StargateGame.u` | 3,273 | 3,256 | 17 | 0 | 3,273 | 0 | 0 | 306 | 0 | 3,031,678 | yes |
-| `StargateMenus.u` | 334 | 334 | 0 | 0 | 334 | 0 | 0 | 98 | 0 | 285,884 | yes |
-| `StargateVehicles.u` | 549 | 545 | 4 | 0 | 549 | 0 | 0 | 142 | 0 | 498,874 | yes |
-| `Stargateeffects.u` | 58 | 58 | 0 | 0 | 58 | 0 | 0 | 77 | 0 | 131,482 | yes |
-| `UDebugMenu.u` | 157 | 157 | 0 | 0 | 157 | 0 | 0 | 38 | 0 | 402,839 | yes |
-| `UPreview.u` | 13 | 13 | 0 | 0 | 13 | 0 | 0 | 4 | 0 | 734,635 | yes |
-| `UWindow.u` | 731 | 731 | 0 | 0 | 731 | 0 | 0 | 78 | 0 | 652,275 | yes |
-| `UnrealEd.u` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 17,588 | yes |
+| package | functions | from the emitter | native relays | carried | pair exact | pair differs | state pair exact | state pair differs | payloads resized | texts written | texts changed | file bytes | identical |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `AmbientCreatures.u` | 97 | 97 | 0 | 0 | 97 | 0 | 11 | 0 | 0 | 18 | 0 | 73,342 | yes |
+| `Core.u` | 214 | 19 | 195 | 0 | 214 | 0 | 0 | 0 | 0 | 7 | 0 | 79,165 | yes |
+| `Editor.u` | 37 | 23 | 14 | 0 | 37 | 0 | 0 | 0 | 0 | 16 | 0 | 457,514 | yes |
+| `Engine.u` | 3,842 | 3,398 | 444 | 0 | 3,842 | 0 | 89 | 0 | 0 | 367 | 0 | 3,090,635 | yes |
+| `Fire.u` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | 15,474 | yes |
+| `GUI.u` | 800 | 719 | 81 | 0 | 800 | 0 | 1 | 0 | 0 | 148 | 0 | 658,290 | yes |
+| `GamePlay.u` | 382 | 382 | 0 | 0 | 382 | 0 | 17 | 0 | 0 | 262 | 0 | 334,722 | yes |
+| `IpDrv.u` | 111 | 83 | 28 | 0 | 111 | 0 | 0 | 0 | 0 | 14 | 0 | 83,120 | yes |
+| `Sharpeffects.u` | 40 | 40 | 0 | 0 | 40 | 0 | 2 | 0 | 0 | 158 | 0 | 365,841 | yes |
+| `StargateContent.u` | 1,834 | 1,834 | 0 | 0 | 1,834 | 0 | 202 | 0 | 0 | 567 | 0 | 1,743,988 | yes |
+| `StargateGame.u` | 3,273 | 3,256 | 17 | 0 | 3,273 | 0 | 159 | 0 | 0 | 306 | 0 | 3,031,678 | yes |
+| `StargateMenus.u` | 334 | 334 | 0 | 0 | 334 | 0 | 0 | 0 | 0 | 98 | 0 | 285,884 | yes |
+| `StargateVehicles.u` | 549 | 545 | 4 | 0 | 549 | 0 | 62 | 0 | 0 | 142 | 0 | 498,874 | yes |
+| `Stargateeffects.u` | 58 | 58 | 0 | 0 | 58 | 0 | 6 | 0 | 0 | 77 | 0 | 131,482 | yes |
+| `UDebugMenu.u` | 157 | 157 | 0 | 0 | 157 | 0 | 1 | 0 | 0 | 38 | 0 | 402,839 | yes |
+| `UPreview.u` | 13 | 13 | 0 | 0 | 13 | 0 | 1 | 0 | 0 | 4 | 0 | 734,635 | yes |
+| `UWindow.u` | 731 | 731 | 0 | 0 | 731 | 0 | 2 | 0 | 0 | 78 | 0 | 652,275 | yes |
+| `UnrealEd.u` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 17,588 | yes |
 <!-- /generated -->
 
 **The no-op case is the measurement, and it is exact.** On the shipped source tree the emitter's body *is* the
@@ -1911,6 +1911,32 @@ The measured rule is narrower than "a payload's size may not change": a payload 
 header's size dword is rewritten with it (`docs/L1_READINESS.md`); `--keep-size` is the conservative shape every
 boot on that page accepted, and that is what the fitter docstrings (`tools/uscript-pad.py`, `tools/uscript-fit.py`)
 and `tools/build.sh` now say -- they still stated the retracted rule.
+
+## A State payload's own class-text pair is a position too (measured 2026-12-15)
+
+A `State` export's payload carries `(0, Line, TextPos, ScriptStorageSize)` after its six-value front — the header
+layout a `Function` payload has (`pair_at` reads `name_end + 4` and `+ 8`) — and the writer never moved it. Prepending
+`// p\n` to `AmbientCreatures.TransientAmbientPawn` moved 17 `Function` pairs and left both `State` payloads
+byte-identical (Dying 184/3620, Wandering 148/2881), so an edit that moves a state's declaration would leave its
+record naming the old position.
+
+**The pair names where the state's own label code begins** — the first label or statement after the declarations at
+the state's own scope (`function`/`event`/`ignores`/`var` skipped with its body), or the state's closing brace when
+it declares nothing there. The text is the compiler's (`header-run.compiler_text`: comments and inactive `#ifdef`
+arms blanked) and a state header may carry `extends Parent` before its brace (`auto State Swimming extends
+Wandering`). `tools/header-run.py`'s `state_derive` derives **553 of 553** states' shipped pairs from the text,
+with `--check` driving synthetic cases (labelled code, a statement first, no own code, a brace-less body, an
+inactive `#ifdefPS2` arm, `extends`). Of the 553, **166 name the first token of the state's own code** — the same 166 payloads
+`inventory/state_code.csv` walks a code region for — and **387 name the state's closing brace** (the 387 whose
+`LabelTableOffset` is `0xffff`: no code); one state is written brace-less (`BotEnemy.FindAir`).
+
+`tools/uscript-package.py` refreshes a State payload's pair beside the `Function` pairs in `--refresh-pairs`,
+`--text-dir`, `--shift`, `--drop` and `--add`. On the shipped tree all **18 of 18** packages stay byte-identical and
+`inventory/package_emit.csv` gains `state_pairs_exact`/`state_pairs_differ`/`state_pairs_absent` = **553 / 0 / 0**;
+the same `--shift` build moves Dying 184/3620 -> 185/3625 and Wandering 148/2881 -> 149/2886
+(`state pairs shifted: 2 (unmoved 0, moved by exactly the text's length 2, otherwise 0)`) and leaves the package's
+nine other states unmoved. The state's own code is still carried, so the payload's size dword stays the shipped
+one — compiling that code is the open piece below. Nothing boots.
 
 ## A State's own code block is not compiled, so an edit to it is refused (measured 2026-12-15)
 
