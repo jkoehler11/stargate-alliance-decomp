@@ -8353,3 +8353,31 @@ the drop`: `verify_identity` did not count the records an `--add` appends. With 
 combined `tools/build.sh --target hybrid --emit` run passes every stage, manifest **17 identical + 1 expected
 edit**, `StargateMenus.u` 285,884 -> 285,137 bytes (sha `a5a514927f69363b`), a repeat build the same sha256;
 `identity_mismatch` is the synthetic check. `docs/COMPILE.md` carries both sections. Nothing boots.
+
+## U59. A State payload's own class-text pair was never refreshed — answered: the text names it, 553 of 553
+
+**Observed.** A `State` export's payload carries `(0, Line, TextPos, ScriptStorageSize)` after its six-value front,
+the same header a `Function` has, and U46's pair work (`--refresh-pairs`, `--shift`, the change loop) covered
+`Function` exports only: prepending `// p\n` to `AmbientCreatures.TransientAmbientPawn` moved 17 `Function` pairs
+and left both `State` payloads byte-identical (Dying 184/3620, Wandering 148/2881 unchanged), so an edit that moves
+a state's declaration would leave its record naming the old position.
+
+**The rule.** The pair names the position where the state's own label code begins: the first label or statement
+after the declarations at the state's own scope (a `function`/`event`/`ignores`/`var` declaration is skipped with
+its body), or the state's closing brace when it declares nothing at its own scope. The text is the compiler's
+(`header-run.compiler_text`: comments and inactive `#ifdef` arms blanked in place) and a state header may carry
+`extends Parent` before its brace (`auto State Swimming extends Wandering`). Measured over the 18 packages:
+**553 of 553** payloads derive their shipped `(line, character)` from the class text this way
+(`header-run.state_derive`, `--check`'s synthetic cases: labelled code, a statement first, no own code, a
+brace-less body, an inactive `#ifdefPS2` arm and `extends`). The split joins U19's census to the unit: **166**
+name the first token of the state's own code — the same 166 payloads `inventory/state_code.csv` walks a code
+region for — and **387** the state's closing brace (the 387 whose `LabelTableOffset` is `0xffff`); one is
+brace-less (`BotEnemy.FindAir`).
+
+**What the writer does now.** `tools/uscript-package.py` refreshes a State payload's pair in `--refresh-pairs`,
+`--text-dir`, `--shift`, `--drop` and `--add` beside the `Function` pairs: the shipped tree is 18 of 18 packages
+byte-identical with `inventory/package_emit.csv` reading `state_pairs_exact` 553, `differ` 0, `absent` 0; the
+`--shift` moves both states of `TransientAmbientPawn` by exactly the inserted text (Dying 184/3620 -> 185/3625,
+Wandering 148/2881 -> 149/2886; "moved by exactly the text's length 2, otherwise 0") and leaves the package's nine
+other states unmoved. The state's own code is still carried, so the payload's size dword stays the shipped one —
+compiling that code is the next open piece (`docs/COMPILE.md`). Nothing boots.

@@ -1,5 +1,5 @@
 package,class,function,exports,shipped_bytes,dropped_bytes,added_bytes,add_identical,drop_identical,sha_shipped,sha_dropped,sha_added,before,cut_at,line,textpos,super,next,flags,relinked,note
-AmbientCreatures.u,TransientAmbientCreature,PickDestination,367 -> 364 -> 367,73342,73128,73342,yes,yes,24cf251151b9c9be,abaf7d38e90fad08,24cf251151b9c9be,PickSlaveDestination,6914,243,6975,0,282,0x20002 (modifiers),1,
+AmbientCreatures.u,TransientAmbientCreature,PickDestination,367 -> 364 -> 367,73342,73128,73342,yes,yes,24cf251151b9c9be,55927c1401e34110,24cf251151b9c9be,PickSlaveDestination,6914,243,6975,0,282,0x20002 (modifiers),1,
 StargateMenus.u,SGPageBase,InitComponent,1809 -> 1806 -> 1809,285884,284975,285884,yes,yes,773c6f97158e9c3e,f9943b3d84ab314a,773c6f97158e9c3e,MyKeyEvent,501,21,579,-86,265,0x20002 (modifiers),1,
 StargateMenus.u,SGPageBase,ButtonClick,1809 -> 1806 -> 1809,285884,285681,285884,yes,yes,773c6f97158e9c3e,78bcf356dd6e5901,773c6f97158e9c3e,isBackBN,1612,67,1686,0,12,0x20002 (modifiers),1,
 StargateMenus.u,InGameMenu,ButtonClick,1809 -> 1806 -> 1809,285884,285177,285884,yes,yes,773c6f97158e9c3e,c336e35ca242c092,773c6f97158e9c3e,Opened,304,15,356,16,259,0x20002 (modifiers),1,

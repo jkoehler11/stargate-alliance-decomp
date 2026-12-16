@@ -3457,6 +3457,24 @@ report cites file-level evidence for each claim.
       `IpDrv.u` 83,120 -> 83,261) and is refused by name; an edit that writes no stream (a `Begin Object`
       subobject default, `edit-property-absent`, or a misspelt property) fails the stage. `docs/COMPILE.md`,
       `docs/REBUILD.md`, `docs/L1_READINESS.md` and `docs/UNKNOWNS.md` U53 carry the numbers.
+      **A State export's own class-text pair is a position too (2026-12-15):** a `State` payload carries
+      `(0, Line, TextPos, ScriptStorageSize)` after its six-value front as a `Function` does, and the writer left
+      the pair at its shipped value whenever the class text moved (`--shift` moved 17 `Function` pairs and left
+      both `State` payloads byte-identical). `tools/header-run.py`'s `state_derive` now reads the pair from the
+      text -- the position where the state's own label code begins, or its closing brace -- deriving **553 of
+      553** states' shipped pairs (`--check` drives labelled code, a statement first, no code, a brace-less body,
+      an inactive `#ifdefPS2` arm and `extends`; the split joins U19's census to the unit -- 166 name the
+      first token of the state's own code, the same 166 payloads `inventory/state_code.csv` walks a code region
+      for, and 387 the closing brace, the 387 with `LabelTableOffset` `0xffff`), and `tools/uscript-package.py`
+      refreshes it in
+      `--refresh-pairs`/`--text-dir`/`--shift`/`--drop`/`--add` beside the Function pairs: the shipped tree is
+      **18 of 18** packages byte-identical, `inventory/package_emit.csv` gains `state_pairs_exact`/`differ`/
+      `absent` = 553/0/0, and `--shift TransientAmbientPawn="// p\n"` moves Dying 184/3620 -> 185/3625 and
+      Wandering 148/2881 -> 149/2886 ("moved by exactly the text's length 2, otherwise 0") with the package's
+      nine other states unmoved. `--check` now requires the column and 0 differ; the `package-drop`/`cascade`/
+      `midremove`/`add`/`children`/`statedecl`/`superdrop`/`defaults-edit`/`newdecl` artifacts are regenerated
+      (their digests move with the moved State pairs). `docs/UNKNOWNS.md` U59 records it; `docs/COMPILE.md`,
+      `docs/REBUILD.md` and `docs/L1_READINESS.md` carry the section. Nothing boots.
 - [~] 6.3 Ensure deterministic output (fixed timestamps, sorted names) so rebuilt packages diff cleanly between runs.
       **Measured for generated payloads (2026-11-30), still not claimed for a compiler.** Payloads are no longer
       only copied: stage 5-6 writes them from the emitter's output, and **two independent emit runs of the same

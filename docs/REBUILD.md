@@ -41,6 +41,18 @@ naming the same object as before; a body that still calls the removed record by 
 | 7 | `write-check-data` + `package-check` | the build **writes** its own `Packages.md5` from the packages it places, then checks them against the cook's records | **proven on the hybrid target**: **18 records** written for 18 placed packages (17 of them records the cook's file already has, 1 new: `UPreview.u`), read back 18 of 18 (`tools/package-check-emit.py`, byte-identical reproduction of the shipped 20,111-byte file); **17 of 17** placed records still reproduce against the source (`tools/package-check-quick.py`; the quick transform `0x00121cf0` hashes the header dwords plus 8 bytes per name entry, `docs/PACKAGE_CHECK.md`). `UPreview.u` is the one `System/*.u` package with no record. **Both targets run it** — a generated tree is described the same way a placed one is, so a `full --emit` build hands back its own `Packages.md5` and a manifest |
 | 8 | `boot` | the rebuilt image boots | **blocked on a disc, not on a stage**: 1-7 run, so what it needs is an HDD image built from the packages this pipeline writes plus the runtime instrument (`tools/xemu/smoke.py`, `docs/XEMU.md`) |
 
+## A State export's own pair moves with the text too (measured 2026-12-15)
+
+A `State` payload carries `(0, Line, TextPos, ScriptStorageSize)` after its six-value front exactly as a `Function`
+does; the pair names the position where the state's own label code begins (or its closing brace when it declares
+none at its own scope), and `header-run.py`'s `state_derive` derives it for **553 of 553** states (166 name the first token of the
+state's own code — the same 166 `inventory/state_code.csv` walks — and 387 its closing brace). The writer
+refreshes it in `--refresh-pairs`/`--text-dir`/`--shift`/`--drop`/`--add` beside the `Function` pairs:
+`inventory/package_emit.csv` reads `state_pairs_exact` 553 / `differ` 0, the shipped tree is 18 of 18 packages
+byte-identical, and `--shift` moves both states of `TransientAmbientPawn` by exactly the inserted text (Dying
+184/3620 -> 185/3625) while the package's nine other states stay put. Before that, `--shift` moved 17 `Function`
+pairs and left both `State` payloads unchanged (`docs/UNKNOWNS.md` U59, `docs/COMPILE.md`).
+
 ## `--keep-size` writes the shape a boot has accepted (measured 2026-12-15)
 
 `--keep-size` (passed to the writer as `--keep-payload-sizes`) enforces `docs/L1_READINESS.md`'s size rule on a
