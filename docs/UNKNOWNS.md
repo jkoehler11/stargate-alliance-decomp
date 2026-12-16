@@ -8796,9 +8796,9 @@ runs only for the records the add appended there; and a `(kind, type)` key the t
 takes the kind's modal word only where that word is uniform (`ArrayProperty`/`StrProperty`, 0x400000) and a
 struct type is refused by name instead of written with a 0 word.
 
-**What it does not settle.** Nothing boots. A `var` whose default the class's `defaultproperties` block sets and
-an inline `enum`/`struct` `var` are refused by name (a `var` a `replication { }` entry or the `persistent` list
-names is written now -- U71). **Updated 2026-12-16:** a `var` statement declaring several names (`var int A, B;`, **280**
+**What it does not settle.** Nothing boots. An inline `struct` `var` is still refused by name (a `var` a
+`replication { }` entry or the `persistent` list names is written now -- U71; a `var` whose block sets it and
+an inline `enum` `var` drop now -- U72). **Updated 2026-12-16:** a `var` statement declaring several names (`var int A, B;`, **280**
 statements / **805** declarations) now drops one declarator while keeping the others (`--drop
 UWindow/UWindowDialogControl.var:MinHeight` gives text 2,831 -> **2,820** and `UWindow.u` 652,275 -> **652,235**,
 715 pairs exact, **17 identical + 1 expected edit**); and a **primitive** type change (`byte`/`int`/`bool`/
@@ -8852,5 +8852,30 @@ StargateGame/StargatePawn.var:LastIdleAnim` cuts export 11,291, text 146,798 -> 
 StargateGame/GravCrane.var:bLifterActive` (`ToggleGravBeam` still reads export 5849).
 
 **What remains open.** A changed, added or removed condition expression is still refused by name (its `Script`
-bytes are not compiled here); a `var` whose `defaultproperties` block sets it and an inline `enum`/`struct`
-`var` stay refused; nothing boots the edited packages (the disc experiment belongs to the runtime stream).
+bytes are not compiled here); an inline `struct` `var` stays refused; nothing boots the edited packages (the
+disc experiment belongs to the runtime stream). **Updated 2026-12-16 (U72/U73):** a `var` whose
+`defaultproperties` block sets it, an inline `enum` `var` and a `delegate` declaration now drop.
+
+
+## U72. A dropped `var`'s defaults tag and inline `Enum` export were not dropped -- answered: the tag by an `@DROP` edit, the enum in the cascade (measured 2026-12-16)
+
+`--drop PKG/CLASS.var:NAME` refused a `var` whose class `defaultproperties` block set it ("a compiler writes no
+tag for a declaration that is gone") and refused an inline `enum` at the enum gate. Answered: `tools/build.sh`
+emits `Pkg.Class.Property=@DROP` for a dropped var the merged block names (stage 4b cuts the line, plain or
+indexed, in `tools/uscript-defaults.py`'s `apply_edit`), the writer requires that defaults stream and re-reads
+the spliced block to fail if a tag still names the property; an inline `enum`'s `Enum` export (the export the
+record's `ByteProperty` reference names, a member of the class chain) joins the cascade and is refused when
+another record still names it. Measured: `Editor/BrushBuilder.var:ToolTip` `Editor.u` 457,514 -> 457,427 (block
+35 -> 15 bytes); `Engine/TexEnvMap.var:EnvMapType` `Engine.u` 3,090,635 -> 3,090,408 (exports 17,980 -> 17,978,
+`ETexEnvMapType` exports 1 -> 0). **What remains open:** an inline `struct`/`enum` `var` is not *added*, a
+`var` added back with a default value writes no tag, and a middle removal from the name table is still refused.
+
+## U73. A `delegate` declaration is two class-chain records -- answered: `--drop PKG/CLASS.delegate:NAME` drops the `Function` and its holder (measured 2026-12-16)
+
+A `delegate` declaration makes the compiler write a callable `Function` (with its parameter and return records)
+and a `__<Name>__Delegate` `DelegateProperty`, both members of the class chain; the declaration was refused by
+the drop and its text span sat outside the gate. Answered: `delegate_spec`, `drop_delegate_declaration` and the
+gate's allowed-span mask; the drop takes both records and the function's children in one cascade. Measured:
+`GUI/GUIComponent.delegate:OnArrival` `GUI.u` 658,290 -> 658,085, exports 3,682 -> 3,678, class children
+243 -> 241. **What remains open:** `--add` of a delegate, and a delegate a `var delegate<X>` record names
+(refused by name).

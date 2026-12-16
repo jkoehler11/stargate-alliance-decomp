@@ -3280,7 +3280,9 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     except (ValueError, IndexError, AttributeError) as exc:
         return "the text cannot be read for the edit check (%s)" % exc
     allow = {str(a).lower() for a in (allowed or ())}
-    ewhy = ue.enum_edit_problem(old, new)
+    enum_allow = {d["inline"]["name"].lower() for d in uv.parse_class_vars(old, masked=o_mask)[0]
+                  if d.get("inline") and ("var:" + d["name"].lower()) in allow}
+    ewhy = ue.enum_edit_problem(old, new, allowed=enum_allow)
     if ewhy:
         return ewhy
     rwhy = urep.condition_problem(ffr.live_text(old), ffr.live_text(new))
@@ -3297,12 +3299,15 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     # `var` statement is masked out of the text comparison (its fields are checked by `var_edit_problem`), and
     # `allow_vars` leaves the named one out of the `var` set comparison.
     allow_vars = {v for v in (var_spec(a) for a in allow) if v}
+    allow_del = {delegate_spec(a).lower() for a in allow if delegate_spec(a)}
+    o_del = [(s, e) for n_d, s, e in _delegate_spans(old) if n_d.lower() in allow_del]
+    n_del = [(s, e) for n_d, s, e in _delegate_spans(new) if n_d.lower() in allow_del]
     o_extra = (list(_state_code_spans(o_mask) if state_ok else ())
                + [d["span"] for d in o_vars]
-               + ue.enum_spans(old) + ust.struct_spans(old) + _replication_regions(o_mask))
+               + ue.enum_spans(old) + ust.struct_spans(old) + _replication_regions(o_mask) + o_del)
     n_extra = (list(_state_code_spans(n_mask) if state_ok else ())
                + [d["span"] for d in n_vars]
-               + ue.enum_spans(new) + ust.struct_spans(new) + _replication_regions(n_mask))
+               + ue.enum_spans(new) + ust.struct_spans(new) + _replication_regions(n_mask) + n_del)
     o_bodyless = _edit_canon(o_mask, o_code, o_spans, o_extra)
     n_bodyless = _edit_canon(n_mask, n_code, n_spans, n_extra)
     if o_bodyless != n_bodyless:
@@ -3483,6 +3488,108 @@ def var_spec(fname):
     if fname and fname.lower().startswith("var:"):
         return fname.split(":", 1)[1]
     return None
+
+
+def delegate_spec(fname):
+    """`NAME` when a declaration spec names a `delegate` (`PACKAGE/CLASS.delegate:NAME`), else None.
+
+    A `delegate` declaration makes the compiler synthesise a `DelegateProperty` export named
+    `__<Name>__Delegate`, a member of the class's chain the text does not spell by that name
+    (`tools/uscript-vars.py`'s `delegate_holder` bucket). The prefix keeps it apart from a `var` (`var:`) and
+    a `function` of the same name in one spec syntax.
+    """
+    if fname and fname.lower().startswith("delegate:"):
+        return fname.split(":", 1)[1]
+    return None
+
+
+def _delegate_spans(text):
+    """`[(name, start, end)]` for every active `delegate` declaration in `text` (offsets in `text`'s chars)."""
+    masked = hr.compiler_text(text or "")
+    out = []
+    for m in re.finditer(r"(?mi)^[ \t]*(delegate)\b", masked):
+        i = masked.find("(", m.end())
+        if i < 0:
+            continue
+        nm = re.search(r"([A-Za-z_]\w*)\s*$", masked[m.end():i])
+        if not nm:
+            continue
+        d, j = 0, i
+        while j < len(masked):
+            if masked[j] == "(":
+                d += 1
+            elif masked[j] == ")":
+                d -= 1
+                if d == 0:
+                    break
+            j += 1
+        if j >= len(masked) or d:
+            continue
+        k = j + 1
+        while k < len(masked) and masked[k] in " \t\r\n":
+            k += 1
+        if k < len(masked) and masked[k] == ";":
+            end = k + 1
+        elif k < len(masked) and masked[k] == "{":
+            depth = 0
+            while k < len(masked):
+                if masked[k] == "{":
+                    depth += 1
+                elif masked[k] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                k += 1
+            if depth:
+                continue
+            end = k + 1
+        else:
+            continue
+        out.append((nm.group(1), m.start(), end))
+    return out
+
+
+def drop_delegate_declaration(text, dname):
+    """`(new_text, (chars, lines))` with the `delegate` declaration `dname` cut out.
+
+    Cuts from the declaration's line through its `;` (or its body's closing brace) and the line ending plus
+    one blank line after it, the shape `_var_cut` cuts a `var` statement with. A name with no declaration, or
+    with two, is refused rather than guessed.
+    """
+    hits = [(n, s, e) for n, s, e in _delegate_spans(text) if n.lower() == dname.lower()]
+    if not hits:
+        raise ValueError("the text declares no `delegate %s`" % dname)
+    if len(hits) > 1:
+        raise ValueError("the text declares `delegate %s` %d times" % (dname, len(hits)))
+    _n, start, end = hits[0]
+    cut = end
+    for _ in range(2):
+        if text.startswith("\r\n", cut):
+            cut += 2
+        elif text.startswith("\n", cut):
+            cut += 1
+        else:
+            break
+    new_text = text[:start] + text[cut:]
+    return new_text, (len(text) - len(new_text), text[start:cut].count("\n"))
+
+
+def delegate_declaration_export(pkg, kinds, hit, dname):
+    """The class's `DelegateProperty` record named `__<dname>__Delegate` under `hit`."""
+    want = ("__%s__delegate" % dname).lower()
+    return [e for e in pkg.exports if kinds.get(e["index"] + 1) == "DelegateProperty"
+            and e["outer"] == hit["index"] + 1 and pkg.name(e["name"]).lower() == want]
+
+
+def delegate_function_export(pkg, kinds, hit, dname):
+    """The `Function` record a `delegate` declaration makes: the class's own function of that name.
+
+    The compiler writes both a `Function` (the callable signature, with its parameter and return records) and
+    the `__<Name>__Delegate` `DelegateProperty`; both are members of the class's chain and both go with the
+    declaration.
+    """
+    return [e for e in pkg.exports if kinds.get(e["index"] + 1) == "Function"
+            and e["outer"] == hit["index"] + 1 and pkg.name(e["name"]).lower() == dname.lower()]
 
 
 def var_declaration_export(pkg, kinds, hit, vname):
@@ -4298,12 +4405,17 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 got_d = de_d.block_of(pkg, pkg.name(hit["name"]), d_supers, d_declared)
             except (ValueError, IndexError, KeyError, OSError, TypeError):
                 got_d = None
-            if got_d and got_d[0] and got_d[0][0] and any((p.get("name") or "").lower() == vname.lower()
-                                                         for p in got_d[0][0]):
-                problems.append("%s: the class's defaults block sets `%s`; a compiler writes no tag for a "
-                                "declaration that is gone, and the block's line is not recompiled here"
-                                % (cls_name, vname))
+            block_sets = bool(got_d and got_d[0] and got_d[0][0]
+                              and any((p.get("name") or "").lower() == vname.lower() for p in got_d[0][0]))
+            if block_sets and not (defaults and pkg.name(hit["name"]).lower() in defaults):
+                problems.append(
+                    "%s: the class's defaults block sets `%s`; a compiler writes no tag for a declaration that "
+                    "is gone, so the drop needs a defaults stream compiled with the line cut (`--default-edit "
+                    "%s/%s.%s=@DROP` through stage 4b, `--defaults-dir`) (docs/COMPILE.md)"
+                    % (cls_name, vname, pname[:-2], cls_name, vname))
                 continue
+            if block_sets:
+                st.setdefault("dropped_default_names", []).append((cls_name.lower(), vname.lower()))
             middle = any(g != len(pkg.exports) for g in cascade)
             key = next((k for k in texts if k.lower() == cls_name.lower()), None)
             old_text = texts[key][0] if key else ""
@@ -4319,6 +4431,43 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if new_texts is None:
                 new_texts = {}
             new_texts[cls_name.lower()] = edited
+            # An inline `enum` a dropped `var` declares is an `Enum` export in the class's member chain, and the
+            # record's `ByteProperty` type reference names it: a compiler that no longer reads the declaration
+            # writes no `Enum`, so the export goes with the record. `var enum X { .. } A, B;` leaves a second
+            # declaration that still names the export -- any other reference keeps the enum, refused by name.
+            decl_now = next((x for x in uv.parse_class_vars(old_text, masked=uv.active_arms(old_text))[0]
+                             if x["name"].lower() == vname.lower()), None)
+            if decl_now and decl_now.get("inline") and decl_now["inline"]["kind"] == "enum":
+                _tw = property_tail(blobs[exp["index"]], prop_front(blobs[exp["index"]])[1])
+                eref = ([v for _o, v in _tw[2]] or [0])[-1] if _tw else 0
+                if eref <= 0 or kinds.get(eref) != "Enum" or pkg.name(pkg.exports[eref - 1]["name"]).lower() \
+                        != decl_now["inline"]["name"].lower():
+                    problems.append("%s.var %s: the inline `enum %s` is not the `Enum` export its record "
+                                    "references (%s); refused"
+                                    % (cls_name, vname, decl_now["inline"]["name"],
+                                       "export %d is a %s" % (eref, kinds.get(eref)) if eref > 0
+                                       else "reference 0"))
+                    continue
+                others = []
+                for x in pkg.exports:
+                    if x["index"] + 1 in cascade or x["index"] + 1 == eref:
+                        continue
+                    if kinds.get(x["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"}):
+                        px = blobs.get(x["index"])
+                        if not px:
+                            continue
+                        tx = property_tail(px, prop_front(px)[1])
+                        if tx and any(v == eref for _o, v in tx[2]):
+                            others.append("%s %s" % (kinds.get(x["index"] + 1), pkg.name(x["name"])))
+                    if x["class"] == eref:
+                        others.append("export %d's class" % (x["index"] + 1))
+                if others:
+                    problems.append("%s.var %s: its inline `enum %s` (export %d) is still named by %s; a record "
+                                    "that names the enum keeps it"
+                                    % (cls_name, vname, decl_now["inline"]["name"], eref, ", ".join(others[:3])))
+                    continue
+                cascade.add(eref)
+                st["dropped_enum"] = eref
             kid = child_text_export(pkg, hit)
             if kid is None:
                 problems.append("%s: %s carries no ScriptText to edit" % (pname, cls_name))
@@ -4355,6 +4504,24 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             members = [decl_owner] + [x for x in pkg.exports
                                       if x is not decl_owner and x["outer"] == decl_owner["index"] + 1
                                       and kinds.get(x["index"] + 1) != "TextBuffer"]
+            # A member whose `Next` link names a record the cascade removed takes the next *surviving*
+            # member: a `var` drop removes the class chain's own node and, for an inline `enum`, the `Enum`
+            # export beside it -- two links in one chain, not necessarily adjacent.
+            removed_next = {}
+            for x in members:
+                if x["index"] + 1 in cascade:
+                    try:
+                        removed_next[x["index"] + 1] = member_next(pkg, blobs, x, kinds.get(x["index"] + 1))
+                    except (ValueError, IndexError, sd.Refused, struct.error):
+                        removed_next[x["index"] + 1] = 0
+
+            def survivor(v):
+                seen2 = set()
+                while v in cascade and v not in seen2:
+                    seen2.add(v)
+                    v = removed_next.get(v) or 0
+                return v if v not in cascade else 0
+
             for target in members:
                 pay = blobs.get(target["index"])
                 if not pay:
@@ -4365,18 +4532,20 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                         tvals, _tend = front_at(pay, target["name"], front_len(pkg, target))
                     except (ValueError, IndexError, sd.Refused, struct.error):
                         continue
-                    if len(tvals) <= 3 or tvals[3] != gone:
+                    if len(tvals) <= 3 or tvals[3] not in cascade:
                         continue
-                    blobs[target["index"]] = set_front(pay, target["name"], {3: dropped_next},
+                    blobs[target["index"]] = set_front(pay, target["name"], {3: survivor(tvals[3])},
                                                        front_len(pkg, target))
                     slot = 3
                 else:
-                    if member_next(pkg, blobs, target, tk) != gone:
+                    nxt = member_next(pkg, blobs, target, tk)
+                    if nxt not in cascade:
                         continue
+                    new_next = survivor(nxt)
                     if tk in PROPERTY_KINDS or tk in ("PointerProperty", "Enum", "Const"):
-                        blobs[target["index"]] = set_prop_next(pay, dropped_next)
+                        blobs[target["index"]] = set_prop_next(pay, new_next)
                     else:
-                        blobs[target["index"]] = set_front(pay, target["name"], {2: dropped_next},
+                        blobs[target["index"]] = set_front(pay, target["name"], {2: new_next},
                                                            front_len(pkg, target))
                     slot = 2
                 st.setdefault("fronts_touched", set()).add(target["index"])
@@ -4404,6 +4573,174 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if new_texts:
                 after_v.update({k.lower(): v for k, v in new_texts.items()})
             pop_name_tail(pkg, after_v, exp["name"], name_floor, st)
+            continue
+        dname = delegate_spec(fname)
+        if dname is not None:
+            # A `delegate` declaration's export is the synthesised `__<Name>__Delegate` `DelegateProperty`
+            # record: removing the declaration removes the record, cuts the text and relinks the class chain
+            # like a `var` drop. A `var delegate<X>` record whose type reference names the holder keeps it.
+            if state is not None:
+                problems.append("%s.delegate %s: a `delegate` is declared at class level, not in state %r"
+                                % (cls_name, dname, state))
+                continue
+            hitd = delegate_declaration_export(pkg, kinds, hit, dname)
+            hitf = delegate_function_export(pkg, kinds, hit, dname)
+            if not (hitd or hitf):
+                problems.append("%s carries no record for `delegate %s`" % (cls_name, dname))
+                continue
+            if len(hitd) > 1 or len(hitf) > 1:
+                problems.append("%s carries %d `__%s__Delegate` record(s) and %d `Function` record(s)"
+                                % (cls_name, len(hitd), dname, len(hitf)))
+                continue
+            exp = (hitf or hitd)[0]
+            decl_owner = hit
+            cascade = {e["index"] + 1 for e in (hitd + hitf)}
+            frontier = [exp["index"] + 1] + [e["index"] + 1 for e in (hitd + hitf) if e is not exp]
+            while frontier:
+                head = frontier.pop()
+                for x in pkg.exports:
+                    if x["index"] + 1 in cascade or x["outer"] != head:
+                        continue
+                    cascade.add(x["index"] + 1)
+                    frontier.append(x["index"] + 1)
+            refs = []
+            for x in pkg.exports:
+                if x["index"] + 1 in cascade:
+                    continue
+                if x["class"] in cascade:
+                    refs.append("export %d's class" % (x["index"] + 1))
+                if x["outer"] in cascade:
+                    refs.append("export %d's outer" % (x["index"] + 1))
+                if x["super"] in cascade:
+                    refs.append("export %d's super" % (x["index"] + 1))
+            if refs:
+                problems.append("%s.delegate %s is referenced by %s" % (cls_name, dname, ", ".join(refs[:3])))
+                continue
+            holders = []
+            for x in pkg.exports:
+                if x["index"] + 1 in cascade:
+                    continue
+                if kinds.get(x["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"}):
+                    px = blobs.get(x["index"])
+                    if not px:
+                        continue
+                    tx = property_tail(px, prop_front(px)[1])
+                    if tx and any(v == exp["index"] + 1 for _o, v in tx[2]):
+                        holders.append("%s %s" % (kinds.get(x["index"] + 1), pkg.name(x["name"])))
+            if holders:
+                problems.append("%s.delegate %s: its `__%s__Delegate` record is the type reference of %s"
+                                % (cls_name, dname, dname, ", ".join(holders[:3])))
+                continue
+            middle = any(g != len(pkg.exports) for g in cascade)
+            key = next((k for k in texts if k.lower() == cls_name.lower()), None)
+            old_text = texts[key][0] if key else ""
+            try:
+                edited, cut = drop_delegate_declaration(old_text, dname)
+            except ValueError as exc:
+                problems.append("%s.%s: %s" % (pname, cls_name, exc))
+                continue
+            if new_texts is not None and cls_name.lower() in new_texts \
+                    and new_texts[cls_name.lower()] != edited:
+                problems.append("%s: the tree's text and the derived text differ; a drop cuts exactly one "
+                                "declaration" % cls_name)
+                continue
+            if new_texts is None:
+                new_texts = {}
+            new_texts[cls_name.lower()] = edited
+            kid = child_text_export(pkg, hit)
+            if kid is None:
+                problems.append("%s: %s carries no ScriptText to edit" % (pname, cls_name))
+                continue
+            raw = pkg.data[kid["offset"]:kid["offset"] + kid["size"]]
+            counted = kid["index"] in text_written
+            blobs[kid["index"]] = text_payload(raw, edited)
+            text_written[kid["index"]] = edited
+            if not counted:
+                st["texts"] += 1
+                st["texts_changed"] += 1
+                if len(blobs[kid["index"]]) != len(raw):
+                    st["texts_resized"] += 1
+            gone = exp["index"] + 1
+            st["dropped_at"] = gone
+            st["dropped_set"] = sorted(cascade)
+            st["cascade_children"] = len(cascade) - 1
+            st["cascade_names"] = sorted(pkg.name(e["name"]) for e in pkg.exports
+                                         if e["index"] + 1 in cascade and e["index"] + 1 != gone)
+            st["super_remaps"] = {}
+            st["override_keys"] = []
+            owner_names = owner_map(pkg.exports, lambda e: pkg.name(e["name"]))
+            pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cascade]
+            for g in cascade:
+                blobs.pop(g - 1, None)
+            members = [decl_owner] + [x for x in pkg.exports
+                                      if x is not decl_owner and x["outer"] == decl_owner["index"] + 1
+                                      and kinds.get(x["index"] + 1) != "TextBuffer"]
+            removed_next = {}
+            for x in members:
+                if x["index"] + 1 in cascade:
+                    try:
+                        removed_next[x["index"] + 1] = member_next(pkg, blobs, x, kinds.get(x["index"] + 1))
+                    except (ValueError, IndexError, sd.Refused, struct.error):
+                        removed_next[x["index"] + 1] = 0
+
+            def survivor(v):
+                seen2 = set()
+                while v in cascade and v not in seen2:
+                    seen2.add(v)
+                    v = removed_next.get(v) or 0
+                return v if v not in cascade else 0
+
+            for target in members:
+                pay = blobs.get(target["index"])
+                if not pay:
+                    continue
+                tk = kinds.get(target["index"] + 1)
+                if target is decl_owner:
+                    try:
+                        tvals, _tend = front_at(pay, target["name"], front_len(pkg, target))
+                    except (ValueError, IndexError, sd.Refused, struct.error):
+                        continue
+                    if len(tvals) <= 3 or tvals[3] not in cascade:
+                        continue
+                    blobs[target["index"]] = set_front(pay, target["name"], {3: survivor(tvals[3])},
+                                                       front_len(pkg, target))
+                    slot = 3
+                else:
+                    nxt = member_next(pkg, blobs, target, tk)
+                    if nxt not in cascade:
+                        continue
+                    new_next = survivor(nxt)
+                    if tk in PROPERTY_KINDS or tk in ("PointerProperty", "Enum", "Const"):
+                        blobs[target["index"]] = set_prop_next(pay, new_next)
+                    else:
+                        blobs[target["index"]] = set_front(pay, target["name"], {2: new_next},
+                                                           front_len(pkg, target))
+                    slot = 2
+                st.setdefault("fronts_touched", set()).add(target["index"])
+                st.setdefault("fronts_touched_pre", set()).add(target["index"])
+                st["relinked"] += 1
+                st.setdefault("link_keys", []).append((owner_names.get(target["outer"], ""),
+                                                       pkg.name(target["name"]), tk, slot))
+            if middle:
+                blobs, ren_problems = renumber_after_removal(pkg, blobs, cascade, st)
+                if st.get("fronts_touched_pre"):
+                    moved_touched = {(k + 1) - sum(1 for g in cascade if g < k + 1) - 1
+                                     for k in st["fronts_touched_pre"]}
+                    st["fronts_touched"] = set(st.get("fronts_touched") or ()) | moved_touched
+                    st["fronts_touched_pre"] = set()
+                text_written = {(k - sum(1 for g in cascade if g <= k + 1)): v for k, v in text_written.items()}
+                if ren_problems:
+                    problems.extend(ren_problems)
+                    continue
+            dropped[exp["index"]] = (cls_name, "delegate:" + dname, cut, len(old_text), len(edited))
+            st["dropped"] += 1
+            st["relax_gone"] = 1 if relax_gone else 0
+            after_d = {}
+            for k, v in (texts or {}).items():
+                after_d[k.lower()] = v[0] if isinstance(v, tuple) else v
+            if new_texts:
+                after_d.update({k.lower(): v for k, v in new_texts.items()})
+            pop_name_tail(pkg, after_d, exp["name"], name_floor, st)
             continue
         cands = declaration_export(pkg, kinds, hit, fname, state)
         if state is None and len(cands) > 1:
@@ -5569,7 +5906,18 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                                 % (pkg.name(e["name"]), len(stream), start, len(payload)))
                 continue
         else:
-            props, end, why = ps.read_block(payload[start:], pkg, False)
+            # A drop above this class's records may have rewritten the class record's own front (its
+            # `Children` head and the links the cascade moved), which can change the record's length and so
+            # the block's offset: the defaults block is the payload's **tail**, so its current start is the
+            # payload length minus the block's length. The manifest's `start` is the shipped offset and is
+            # used when the tail does not read as the block (a payload the drop did not move).
+            tail = len(payload) - slen
+            props, end, why = (ps.read_block(payload[tail:], pkg, False) if tail >= 0
+                               else (None, -1, "short"))
+            if why == "None" and end == slen:
+                start = tail
+            else:
+                props, end, why = ps.read_block(payload[start:], pkg, False)
             if why != "None" or end != slen:
                 problems.append("%s: the manifest names a %d-byte block at %d, the payload reads %s at %d"
                                 % (pkg.name(e["name"]), slen, start, why, end))
@@ -5600,6 +5948,26 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 st["defaults_renumbered_refs"] = st.get("defaults_renumbered_refs", 0) + moved
         blobs[e["index"]] = payload
         defaults_written[e["index"]] = (start, payload[start:start + len(stream)])
+
+    # A dropped `var` whose class block set it: the spliced stream must no longer carry a tag naming it. The
+    # defaults text is compiled from the merged tree with the line cut (`@DROP`), so a stream that still sets
+    # the property is a splice of the wrong block, not a package to write green.
+    for cl, nm in (st.get("dropped_default_names") or []):
+        ce2 = next((x for x in pkg.exports if kinds.get(x["index"] + 1) == "Class"
+                    and pkg.name(x["name"]).lower() == cl), None)
+        if ce2 is None or not defaults or cl not in defaults:
+            problems.append("%s: the dropped `%s` has no defaults stream to verify against" % (pname, nm))
+            continue
+        dw = defaults_written.get(ce2["index"])
+        start2 = dw[0] if dw else defaults[cl][0]
+        props3, _end3, why3 = ps.read_block(blobs[ce2["index"]][start2:], pkg, False)
+        if why3 != "None":
+            problems.append("%s.%s: the spliced defaults stream does not parse after the drop (%s)"
+                            % (pname, pkg.name(ce2["name"]), why3))
+            continue
+        if any((pp.get("name") or "").lower() == nm for pp in props3):
+            problems.append("%s.%s: the spliced defaults stream still sets the dropped `%s`"
+                            % (pname, pkg.name(ce2["name"]), nm))
 
     if sub_defaults:
         by_index = {x["index"]: x for x in pkg.exports}
@@ -7617,6 +7985,34 @@ def check(_args):
             or split_decl_spec("Probe.var:Count")[3] != "var:Count"):
         print("FAIL uscript-package: var_spec reads %r / %r" % (var_spec("var:Count"), var_spec("Probe.Foo")))
         return 1
+    if (delegate_spec("delegate:OnDone") != "OnDone" or delegate_spec("var:Count") is not None
+            or split_decl_spec("Probe.delegate:OnDone")[3] != "delegate:OnDone"):
+        print("FAIL uscript-package: delegate_spec reads %r" % (delegate_spec("delegate:OnDone"),))
+        return 1
+    dbase = ("class P extends Actor;\r\n\r\n"
+             "// delegate OnCommented(int A);\r\n"
+             "delegate OnDone(int A);\r\n\r\n"
+             "delegate bool OnCheck(GUIComponent Sender)\r\n"
+             "{\r\n\treturn true;\r\n}\r\n\r\n"
+             "function int F()\r\n{\r\n\treturn 1;\r\n}\r\n")
+    if [n for n, _s, _e in _delegate_spans(dbase)] != ["OnDone", "OnCheck"]:
+        print("FAIL uscript-package: _delegate_spans read %r" % ([n for n, _s, _e in _delegate_spans(dbase)],))
+        return 1
+    dcut, dinfo = drop_delegate_declaration(dbase, "OnDone")
+    if "OnDone" in dcut or "delegate bool OnCheck" not in dcut \
+            or dinfo != (len(dbase) - len(dcut), 2):
+        print("FAIL uscript-package: drop_delegate_declaration cut %r (%r)" % (dcut, dinfo))
+        return 1
+    dcut2, _di2 = drop_delegate_declaration(dbase, "OnCheck")
+    if "OnCheck" in dcut2 or "\treturn true;" in dcut2 or "function int F()" not in dcut2:
+        print("FAIL uscript-package: drop_delegate_declaration left a body %r" % dcut2)
+        return 1
+    try:
+        drop_delegate_declaration(dbase, "OnMissing")
+        print("FAIL uscript-package: drop_delegate_declaration cut an absent delegate")
+        return 1
+    except ValueError:
+        pass
     vcut, vinfo = drop_var_declaration(vbase, "Count")
     if "\tvar int Count;\r\n" in vcut or vinfo != (17, 1):
         print("FAIL uscript-package: drop_var_declaration cut %r (%r)" % (vcut, vinfo))
@@ -8043,7 +8439,9 @@ def run_tree_edits(args):
             with open(path, encoding="utf-8", newline="") as fh:
                 text = fh.read()
             new, cut = (drop_var_declaration(text, var_spec(fname)) if var_spec(fname) is not None
-                        else drop_declaration(text, fname, state=state))
+                        else (drop_delegate_declaration(text, delegate_spec(fname))
+                              if delegate_spec(fname) is not None
+                              else drop_declaration(text, fname, state=state)))
         except (ValueError, OSError) as exc:
             print("FAIL uscript-package: --tree-drop %s: %s" % (spec, exc))
             bad += 1

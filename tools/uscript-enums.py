@@ -137,12 +137,14 @@ def enum_renames(old, new):
     return out
 
 
-def enum_edit_problem(old, new):
+def enum_edit_problem(old, new, allowed=()):
     """`None` when `new` changes enum member lists or renames a declaration; else why the edit is refused.
 
     An enum's name is its export's record name and a rename keeps the record's slot, so a text edit that
     renames one of the class's enums is compiled. Adding or removing an enum declaration is still a record-set
-    edit (not written by a text edit), and changing the member list of an existing enum is compiled.
+    edit (not written by a text edit) -- except an enum name `allowed` by the run, the inline
+    `enum` a dropped `var` declares, whose `Enum` export the drop takes with the record
+    (`docs/COMPILE.md`) -- and changing the member list of an existing enum is compiled.
     """
     try:
         om = {d["name"].lower(): d for d in parse_enum_decls(old)}
@@ -153,7 +155,8 @@ def enum_edit_problem(old, new):
     for d in list(om.values()) + list(nm.values()):
         if d["problems"]:
             return "enum %s: %s" % (d["name"], "; ".join(d["problems"]))
-    gone = sorted(set(om) - set(nm) - set(renames))
+    allow = {str(a).lower() for a in (allowed or ())}
+    gone = sorted(set(om) - set(nm) - set(renames) - allow)
     added = sorted(set(nm) - set(om) - {b["name"].lower() for b in renames.values()})
     if gone or added:
         return ("the edit adds/removes an enum declaration (%s); an `Enum` export is a record of its own and "
@@ -319,6 +322,15 @@ def check(path):
         if enum_edit_problem(base, bad) is None:
             print("FAIL uscript-enums: %s an enum declaration was not refused" % label)
             return 1
+    # An inline `enum` a dropped `var` declares is allowed to go with its record; any other name is not.
+    inline_gone = base.replace("var(Display) enum EInline { I_A, I_B } Mode;\r\n", "")
+    if enum_edit_problem(base, inline_gone, allowed={"einline"}) is not None:
+        print("FAIL uscript-enums: an allowed inline enum removal was refused: %r"
+              % enum_edit_problem(base, inline_gone, allowed={"einline"}))
+        return 1
+    if enum_edit_problem(base, inline_gone, allowed={"other"}) is None:
+        print("FAIL uscript-enums: an inline enum removal named by another var was allowed")
+        return 1
     renamed = base.replace("enum EMode", "enum EModeRenamed")
     if enum_edit_problem(base, renamed) is not None:
         print("FAIL uscript-enums: renaming an enum declaration was refused: %r"

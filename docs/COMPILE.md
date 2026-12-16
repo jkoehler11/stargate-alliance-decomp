@@ -2538,12 +2538,12 @@ tails are still in the shipped numbering (the intermediate skips the reference r
 `StructProperty`'s is per type -- so a `(kind, type)` key the census has no row for takes the kind's modal word
 only for the uniform kinds, and a struct type is refused by name instead of written with a 0 word.
 
-**What it does not prove.** Nothing boots (the edited packages are the disc experiment's input). A `var` whose
-default the class's `defaultproperties` block sets is refused by name: a compiler writes no tag for a declaration
-that is gone and dropping the block's line is a defaults stream edit this writer does not compile. **Updated
+**What it does not prove.** Nothing boots (the edited packages are the disc experiment's input). **Updated
 2026-12-16:** a class-level `var` named in a `replication { }` entry or the `persistent` list now drops and adds
 too -- the `0x20` record's two-byte field is its entry's condition offset (section below); a sole name beside an
-`if` condition stays refused. Still refused by an `--edit`: a **non-primitive** type change, a
+`if` condition stays refused; a `var` whose default the class's `defaultproperties` block sets used to be refused
+by name and now drops, taking the tag with it (the `@DROP` edit, section *A dropped declaration's own records*).
+Still refused by an `--edit`: a **non-primitive** type change, a
 `var` added or removed (that is `--drop`/`--add`), an inline `enum`/`struct` declaration. Updated
 2026-12-16: the property-kind rule reads the `enum`/`struct` keyword in front of a type and `pointer`
 (`inventory/class_var_records.csv` gains `kind_rule`/`kind_ok`: **11,415 of 11,416**); a primitive type change
@@ -2736,5 +2736,49 @@ edit**, nothing boots):
 | `--drop StargateGame/GravCrane.var:bLifterActive` | refused: `a body operand still names the removed export 5849` (`ToggleGravBeam` reads it) |
 
 **What it does not prove.** Nothing boots; a changed condition expression is still refused by name (the class's
-`Script` is not compiled here); a `var` whose `defaultproperties` block sets it and an inline `enum`/`struct`
-`var` stay refused.
+`Script` is not compiled here); a `var` whose `defaultproperties` block sets it and an inline `enum` `var` drop
+now (section *A dropped declaration's own records*); an inline `struct` `var` stays refused.
+
+
+## A dropped declaration's own records: the defaults tag, the inline `Enum`, the delegate pair (measured 2026-12-16)
+
+Three declarations the change loop could not drop are dropped now (`tools/build.sh --target hybrid --emit --drop`):
+
+* **A `var` whose class `defaultproperties` block sets it.** Stage 4b compiles the class's block with the tag's
+  line cut: `tools/build.sh` asks `tools/uscript-defaults.py --block-has` whether the merged block names the
+  property and, when it does, appends a `Pkg.Class.Property=@DROP` edit (`apply_edit`'s drop branch cuts the
+  line, plain or indexed, and refuses an absent one). The writer lifts the old refusal only when a defaults
+  stream for that class is supplied (`--defaults-dir`), and after splicing it re-reads the block and fails if
+  a tag still names the dropped property.
+* **A `var` that declares an inline `enum`.** Its `Enum` export is a member of the class chain and the record's
+  `ByteProperty` type reference names it, so the drop takes the export with the record: the drop adds the
+  export its record references to the cascade, `uscript-enums.enum_edit_problem(old, new, allowed)` admits the
+  var's own inline enum name, and another record that still names that export (a second declarator of a
+  `var enum X { .. } A, B;`) refuses the drop by name.
+* **A `delegate` declaration** (`--drop PKG/CLASS.delegate:NAME`). The compiler writes both a callable
+  `Function` (with its parameter and return records) and the `__<Name>__Delegate` `DelegateProperty`; the drop
+  cuts the declaration from the text (`drop_delegate_declaration`), takes both records and the function's
+  children in one cascade, and the gate masks an allowed delegate declaration's span.
+
+Two passes the drops needed: the class's member-chain relink handles a cascade that removes **two** members (a
+`var` record and its `Enum`, or the `delegate`'s `Function` and holder) by taking the next surviving member for
+every link that names a removed one, and the `--defaults-dir` splice locates the block as the payload's
+**tail** when a drop moved the class record's length (the manifest `start` is the shipped offset).
+
+Measured through `tools/build.sh --target hybrid --emit` (every stage PASS, manifest **17 identical + 1 expected
+edit**, nothing boots):
+
+| drop | result |
+|---|---|
+| `--drop Editor/BrushBuilder.var:ToolTip` | defaults stream 35 -> **15** bytes, `Editor.u` 457,514 -> **457,427** bytes |
+| `--drop Engine/TexEnvMap.var:EnvMapType` (inline `enum ETexEnvMapType`) | `Engine.u` 3,090,635 -> **3,090,408**, exports 17,980 -> **17,978**, the `Enum` export and the cell gone (`ETexEnvMapType` exports 1 -> 0), block 9 -> **5** bytes |
+| `--drop GUI/GUIComponent.delegate:OnArrival` | `GUI.u` 658,290 -> **658,085**, exports 3,682 -> **3,678**, class children 243 -> **241**, 799 functions |
+
+A drop a body still reads is refused by name, as before: `--drop Editor/SheetBuilder.var:Axis` stops at the
+emitter having no body for `SheetBuilder.Build`, `--drop UWindow/UWindowSmallOKButton.var:OKText` at `a body
+operand still names the removed export 2167`, and `--drop GUI/GUIComponent.delegate:OnPreRender` at `a body
+operand still names the removed export 1295`.
+
+**What it does not prove.** Nothing boots; an inline `struct`/`enum` `var` is still not *added*, a `var` added
+back with a default value writes no tag, a `delegate` is not added, and a middle removal from the name table
+stays refused.

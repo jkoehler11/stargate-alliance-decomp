@@ -1426,6 +1426,44 @@ def split_edit_property(spec):
     return spec, None
 
 
+DROP_MARK = "@DROP"
+
+
+def drop_block_lines(lines, edit):
+    """Remove every line a dropped declaration's `@DROP` edit names: the block's lines minus the tag.
+
+    A class-level `var` the change loop drops (`--drop PKG/CLASS.var:NAME`) takes its `defaultproperties`
+    tag with it -- a compiler writes no tag for a declaration that is gone -- so stage 4b compiles the
+    class's block with the line cut and the writer splices that stream. The edit's value is the marker
+    `@DROP` (`Pkg.Class.Property=@DROP`), a spelling no default value carries, so a block line's own text
+    cannot be mistaken for it; the property is matched case-insensitively on the `Name=` shape with or
+    without an index (`Name(0)=`). A property the block does not spell is refused by name rather than
+    compiling the shipped stream unchanged: a drop that removes no tag is not the edit the caller asked for.
+    """
+    prop = edit["property"]
+    idx = edit.get("index")
+    out, hit = [], 0
+    for line in lines:
+        m = LINE.match(line)
+        if m and m.group(1).lower() == prop.lower():
+            got = int(m.group(2)) if m.group(2) else None
+            if idx is None or got == idx:
+                hit += 1
+                continue
+        out.append(line)
+    if not hit:
+        raise Refused("edit-property-absent", prop)
+    return out
+
+
+def block_names(text, name):
+    """True when the class text's last `defaultproperties` block spells a line for `name` (reads no dump)."""
+    lines, _subs = text_blocks(text or "")
+    if lines is None:
+        return False
+    return any((m.group(1).lower() == name.lower()) for m in (LINE.match(line) for line in lines) if m)
+
+
 def apply_edit(lines, edit, order=None):
     """Rewrite one `Name=value` line (or one indexed element), or add the line when the block has none.
 
@@ -1439,6 +1477,8 @@ def apply_edit(lines, edit, order=None):
     (`--order-stats`, `docs/UNKNOWNS.md` U58).
     A name the class closure does not declare is refused by `compile_text` as `undeclared`.
     """
+    if edit.get("op") == "drop":
+        return drop_block_lines(lines, edit)
     prop = edit["property"]
     idx = edit.get("index")
     out, hit, indexed = [], 0, False
@@ -1735,6 +1775,22 @@ def check(_args=None):
     except Refused as exc:
         if exc.reason != "edit-property-absent":
             problems.append("apply_edit refusal %r" % exc.reason)
+    # A dropped declaration's `@DROP` edit cuts its line (plain or indexed); a property the block does not
+    # spell is refused by name, and a block that names the property is what the stage 4b hook tests.
+    if apply_edit(lines, {"property": "health", "op": "drop"}) != ["Bar(1)=2.0", "Foo=(Min=1.0,Max=2.0)"]:
+        problems.append("apply_edit drop %r" % apply_edit(lines, {"property": "health", "op": "drop"}))
+    if apply_edit(["Foo(0)=1", "Foo(1)=2", "Health=1"], {"property": "Foo", "op": "drop"}) != ["Health=1"]:
+        problems.append("apply_edit drop of an indexed property")
+    try:
+        apply_edit(lines, {"property": "Nope", "op": "drop"})
+        problems.append("apply_edit drop of an absent property not refused")
+    except Refused as exc:
+        if exc.reason != "edit-property-absent":
+            problems.append("apply_edit drop refusal %r" % exc.reason)
+    if not (block_names("class A;\r\ndefaultproperties\r\n{\r\n\tHealth=1\r\n}\r\n", "Health")
+            and not block_names("class A;\r\ndefaultproperties\r\n{\r\n\tHealth=1\r\n}\r\n", "Nope")
+            and not block_names("class A;\r\n", "Health")):
+        problems.append("block_names")
     # An edit naming a property the block does not spell at all appends the line last; the tag then compiles at
     # the end of the stream, and a name the closure does not declare is still refused (`undeclared`).
     if apply_edit(lines, {"property": "Other", "value": "5"}) != lines + ["Other=5"]:
@@ -1982,6 +2038,8 @@ def main():
                     help="compile that class's class `defaultproperties` block from BLOCKFILE instead of the tree's")
     ap.add_argument("--block-edits-file", metavar="PATH",
                     help="a file of Package.Class=BLOCKFILE lines (one block edit each, `#` comments)")
+    ap.add_argument("--block-has", nargs=2, metavar=("FILE", "NAME"),
+                    help="exit 0 when the file's defaultproperties block spells a line for NAME")
     ap.add_argument("--split-edit-source", nargs=3, metavar=("SRC", "BASE", "BLOCK"),
                     help="split SRC into the class source without its `defaultproperties` block (BASE) and the "
                          "block itself (BLOCK); prints `block` or `noblock`")
@@ -1995,6 +2053,17 @@ def main():
     ap.add_argument("--check-doc")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
+    if args.block_has:
+        bpath, bname = args.block_has
+        try:
+            with open(bpath, "r", encoding="latin-1", newline="") as fh:
+                btext = fh.read()
+        except OSError:
+            print("no")
+            return 1
+        ok = block_names(btext, bname)
+        print("yes" if ok else "no")
+        return 0 if ok else 1
     if args.check:
         return check()
     if args.split_edit_source:
@@ -2043,15 +2112,18 @@ def main():
         m4 = re.match(r"^(\w+)\.(\w+)\.(\w+)\.([A-Za-z_]\w*(?:\(\d+\))?)=(.*)$", spec, re.S)
         if m4:
             prop, idx = split_edit_property(m4.group(4))
+            drop = m4.group(5).strip() == DROP_MARK
             edits.append({"package": m4.group(1), "class": m4.group(2), "subobject": m4.group(3),
-                          "property": prop, "index": idx, "value": m4.group(5)})
+                          "property": prop, "index": idx, "value": None if drop else m4.group(5),
+                          "op": "drop" if drop else None})
             continue
         m = re.match(r"^(\w+)\.(\w+)\.([A-Za-z_]\w*(?:\(\d+\))?)=(.*)$", spec, re.S)
         if not m:
             ap.error("--edit wants Package.Class[.Subobject].Property[(Index)]=Value")
         prop, idx = split_edit_property(m.group(3))
+        drop = m.group(4).strip() == DROP_MARK
         edits.append({"package": m.group(1), "class": m.group(2), "property": prop, "index": idx,
-                      "value": m.group(4)})
+                      "value": None if drop else m.group(4), "op": "drop" if drop else None})
     only = None
     if args.only:
         only, missing = only_packages(args.only, args.system)
