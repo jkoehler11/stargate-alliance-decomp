@@ -8463,7 +8463,37 @@ dropping `editinlinenotify` from `GUI/GUIMultiComponent.Controls` writes `0x4440
 658,290 -> **658,273**; `Engine/Trigger`'s inline-enum `var() enum ETriggerType { ... } TriggerType;` ->
 `var(Collision) ...` writes the category index 4 -> 12, file 3,090,635 -> **3,090,644** (each **17 identical +
 1 expected edit**, `docs/COMPILE.md`). Adding/removing a `var`, changing its type or dimension, a modifier the
-table does not fit, and an edit to an inline block's name or members (that block is an `Enum`/`Struct` export
-of its own) are refused by name. **What remains open:** a `struct`/`enum` *declaration* (outside a `var`
-line) is still refused as text outside a body, `Core.Locale`'s declarations are inside the file's one block
-comment so its text declares none, and nothing boots the edited package.
+table does not fit, and an edit to an inline `struct`'s name or members (that block is a `Struct` export
+of its own) are refused by name. **Updated 2026-12-16:** an enum declaration's member list — top-level or
+inline on a `var` — now compiles into its `Enum` export payload (**222 of 222** scored, `U62`). **What
+remains open:** a `struct` declaration or its members is still refused as text outside a body, and nothing
+boots the edited package.
+
+## U62. A class text's `enum` declaration was refused — answered: it compiles to its `Enum` export payload, 222 of 222 (measured 2026-12-16)
+
+**Observed.** `tools/uscript-package.py`'s change loop compiled function bodies, a `State` payload's own
+code and a `var` line's property record, but every enum block was text carried from the shipped package and
+an edit to one was refused by name; 222 `Enum` exports in the 18 packages carry a payload no rule had scored.
+
+**The rule (measured).** `tools/uscript-enums.py` (`make enum-exports`, `inventory/enum_exports.csv`,
+`--check` in `make ci`) parses each class text's enum declarations (`parse_enum_decls`, compiler arms only,
+comments and strings blanked in place) and matches them to the `Enum` export their owning class carries
+(walking the export's Outer chain to the nearest `Class` — two enums are owned by an inline `Struct`):
+**222 of 222** match, including 56 inline `var enum`s and a capital `Enum` (`TeamScriptedSequence`'s
+`ETeamGoalType`). The payload is `[0][0][Next][count]` then `count` compact **name** indices in declaration
+order (`Next` the member-chain link; four values then entries). **A name's case is the name table's**:
+`PlayType` spells `PLAY3D` and ships `Play3D`, `AlkeshSubPart` spells `ALKESH_Cockpit` and ships
+`Alkesh_cockpit` (220 exact, 2 case-folded).
+
+**The writer.** `tools/uscript-package.py` imports the parser (`apply_enum_edits`, `enum_edit_problem`): an
+`--edit` to an existing enum's member list rewrites that `Enum` export payload — `Next` carried, count
+recomputed, existing names resolved case-insensitively, a new entry's spelling appended with `NAME_FLAGS`,
+the export resized — and `rebuild_package` now moves the header's `name_count` (0x0c) whenever a name was
+appended even with no table edit. Measured through `tools/build.sh --target hybrid --emit --edit`:
+`IpDrv/TcpLink`'s `var enum ELinkState` gaining `STATE_EnumProbe` passes every stage in 30 s,
+`IpDrv.u` 83,120 -> **83,202** bytes, `ELinkState` export 244 payload 22 -> 24 bytes (`[0][0][0][10]` + index
+445), names 445 -> **446**, manifest **17 identical + 1 expected edit**, `inventory/enum_exports.csv`
+agreeing on the written package; `--keep-size` refuses on the class text's growth (3,603 -> 3,660 bytes).
+Adding/removing/renaming an enum declaration and a `struct`'s members stay refused by name. **What remains
+open:** a `Struct` declaration's member records (`docs/COMPILE.md`), and nothing boots the edited package —
+the disc experiment belongs to the runtime stream.

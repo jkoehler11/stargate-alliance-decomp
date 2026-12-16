@@ -1599,6 +1599,21 @@ The GUI build first refused `moImageListMap.MapName`: that class carries **both*
 `MapName` and a `GUILabel` default subobject named `MapName`, and the subobject splice keyed on
 `(container class, export name)` read the property record's payload as the 50-byte subobject block (`the
 payload reads None at 1`); the splice skips `PROPERTY_KINDS` exports now and the package writes. An edit to
-an inline block's members or name is still refused by name (the enum/struct is an `Enum`/`Struct` export of
-its own), as are a `var` added/removed/retyped and a modifier the table does not fit. Nothing boots: the
-edited packages are the disc experiment's input. `docs/UNKNOWNS.md` U61 carries the rule and the residue.
+an inline `struct` block's members or a block's name is still refused by name, as are a `var`
+added/removed/retyped and a modifier the table does not fit; an inline `enum`'s members compile into their
+`Enum` export payload (updated 2026-12-16, the section below). Nothing boots:
+the edited packages are the disc experiment's input. `docs/UNKNOWNS.md` U61 carries the rule and the residue.
+
+## An enum declaration's members compile into its `Enum` export payload (measured 2026-12-16)
+
+A class text's `enum` block is an export's payload, not only text: `tools/uscript-enums.py` (`make enum-exports`,
+`inventory/enum_exports.csv`, `--check` in `make ci`) scores the rule `[0][0][Next][count][entry name indices]`
+against every `Enum` export the 18 packages carry — **222 of 222** agree with their owning class's
+declaration (220 exact, 2 case-folded to the name table's spelling), including 56 inline `var enum`s, a
+capital `Enum`, and two enums an inline `Struct` owns. `tools/uscript-package.py` compiles an `--edit` to an
+existing enum's member list into that payload: `IpDrv/TcpLink`'s `var enum ELinkState` gaining
+`STATE_EnumProbe` builds through `tools/build.sh --target hybrid --emit --edit` in 30 s with
+`IpDrv.u` **83,120 -> 83,202** bytes, the export payload 22 -> 24 bytes, a new name appended (445 -> **446**),
+manifest **17 identical + 1 expected edit**, and `inventory/enum_exports.csv` reading the edited row `agree`.
+`--keep-size` refuses it earlier on the class text's growth (3,603 -> 3,660 bytes). Adding/removing/renaming
+an enum declaration and a `struct`'s members stay refused by name; nothing boots.

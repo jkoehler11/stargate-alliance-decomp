@@ -132,6 +132,7 @@ ps = _module("prop_stream", "prop-stream.py")
 cc = _module("class_chain", "class-chain.py")
 sp = _module("uscript_pad", "uscript-pad.py")
 uv = _module("uscript_vars", "uscript-vars.py")
+ue = _module("uscript_enums", "uscript-enums.py")
 
 TRAILER = getattr(sd, "TRAILER", b"\x0b\x47")
 
@@ -1878,7 +1879,8 @@ def var_edit_problem(o_vars, n_vars):
     may change a declaration's modifiers or its `var(X)` category -- including a declaration that spells its
     own type inline (`var(Display) enum EShape { ... } Shape;`, 56 inline enums and 2 inline structs over the
     corpus). An inline block's *members* are not that record: the enum/struct is an export of its own, so an
-    edit that changes its name, its kind or its member list is refused by name. Adding or removing a
+    edit that changes its name or kind is refused by name. An inline enum's member list is compiled into its
+    `Enum` export payload (`apply_enum_edits`); an inline struct's is refused. Adding or removing a
     declaration, or changing its type or dimension, is a record-set edit and belongs to `--add`/`--drop`; a
     modifier whose bit the measured table does not carry is refused by name rather than written with a
     guessed word.
@@ -1898,9 +1900,9 @@ def var_edit_problem(o_vars, n_vars):
                 return ("the edit adds or removes an inline `enum`/`struct` declaration on the class `var` %r; "
                         "an inline type is an `Enum` (or `Struct`) export of its own and is written only by "
                         "--add/--drop (docs/COMPILE.md)" % a["name"])
-            if ia.get("body_key") != ib.get("body_key"):
+            if ia["kind"] != "enum" and ia.get("body_key") != ib.get("body_key"):
                 return ("the edit changes the members of the inline `%s %s` a class `var` declares (%r); an "
-                        "inline enum is an `Enum` export of its own and no edit writes its member records "
+                        "inline struct is a `Struct` export of its own and no edit writes its member records "
                         "(docs/COMPILE.md)" % (ia["kind"], ia["name"], a["name"]))
         if uv.var_signature(a) != uv.var_signature(b):
             return ("the edit changes the type or dimension of the class `var` %r (%s -> %s); only its "
@@ -1983,15 +1985,81 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
     return problems
 
 
-def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
-    """`None` when `new` edits only function/event bodies or declarations named in `allowed`; else why.
+def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, name_flags=None):
+    """`problems`: rewrite the `Enum` export payload of every enum whose member list changed.
 
-    The change loop compiles function/event bodies into their `Function` payloads and writes a declaration only
-    through `--drop`/`--add`; it does not compile a `State` export's own code block (the statements at state
-    scope under a label), a `var`/`struct`/`enum` line, or a function declaration's signature, all of which are
-    carried from the shipped package. An edit that changes any of that would leave the package's records and
-    the class text disagreeing, so it is refused by name instead of written green. `allowed` is the set of
-    declaration names this run's `--drop`/`--add` specs own.
+    The declaration is the class text's (`enum_edit_problem` already accepted the change), and the payload
+    is `[0][0][Next][count]` then one compact name index per entry (`docs/COMPILE.md`, 222 of 222 enums):
+    `Next` is carried from the shipped payload, the count is recomputed, and each entry takes the name
+    table's existing index case-insensitively (a name's case is the table's) or appends its spelling when
+    the table does not carry it.
+    """
+    problems = []
+    flags_word = NAME_FLAGS if name_flags is None else name_flags
+    o_map = {d["name"].lower(): d for d in ue.parse_enum_decls(old)}
+    n_map = {d["name"].lower(): d for d in ue.parse_enum_decls(new)}
+    cls = pkg.name(hit["name"])
+    for nm in sorted(set(o_map) & set(n_map)):
+        if o_map[nm]["entries"] == n_map[nm]["entries"]:
+            continue
+        ename = n_map[nm]["name"]
+        rec = None
+        for e in pkg.exports:
+            if kinds.get(e["index"] + 1) != "Enum" or pkg.name(e["name"]).lower() != nm:
+                continue
+            owner = ue.class_owner(pkg, e)
+            if owner is not None and owner["index"] == hit["index"]:
+                rec = e
+                break
+        if rec is None:
+            problems.append("%s.%s: the text declares enum %s but the package carries no Enum export for it"
+                            % (cls, ename, ename))
+            continue
+        pay = blobs[rec["index"]]
+        vals, off = [], 0
+        try:
+            while off < len(pay):
+                v, off = ue2pkg.read_compact(pay, off)
+                vals.append(v)
+        except (IndexError, ValueError) as exc:
+            problems.append("%s.%s: the Enum payload does not read (%s)" % (cls, ename, exc))
+            continue
+        if len(vals) < 4 or vals[0] != 0 or vals[1] != 0:
+            problems.append("%s.%s: the Enum payload is not [0][0][Next][count] (%s)" % (cls, ename, vals[:4]))
+            continue
+        idxs = []
+        for entry in n_map[nm]["entries"]:
+            found = next((i for i in range(len(pkg.names or []))
+                          if pkg.name(i).lower() == entry.lower()), None)
+            if found is None:
+                found = len(pkg.names)
+                pkg.names.append((entry, flags_word))
+                st["add_names"] = st.get("add_names", 0) + 1
+                st["enum_names_added"] = st.get("enum_names_added", 0) + 1
+            idxs.append(found)
+        new_pay = ue.enum_payload(vals[2], idxs)
+        if keep_sizes and len(new_pay) != len(pay):
+            problems.append("%s.%s: the edited Enum payload changes %d -> %d bytes; --keep-payload-sizes "
+                            "holds every payload's size (docs/L1_READINESS.md)"
+                            % (cls, ename, len(pay), len(new_pay)))
+            continue
+        blobs[rec["index"]] = new_pay
+        st["enum_records"] = st.get("enum_records", 0) + 1
+        if len(new_pay) != len(pay):
+            st["resized"] += 1
+    return problems
+
+
+def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
+    """`None` when `new` edits function/event bodies, a var's modifiers, an enum's members or `allowed`; else why.
+
+    The change loop compiles function/event bodies into their `Function` payloads, a `var` line's modifiers
+    into its property record and an enum block's members into its `Enum` export payload, and writes a
+    declaration only through `--drop`/`--add`; it does not compile a `State` export's own code block (the
+    statements at state scope under a label), a `struct` line, or a function declaration's signature, all of
+    which are carried from the shipped package. An edit that changes any of that would leave the package's
+    records and the class text disagreeing, so it is refused by name instead of written green. `allowed` is
+    the set of declaration names this run's `--drop`/`--add` specs own.
     """
     try:
         o_spans, o_hdr, o_mask, o_code = _decl_info(old)
@@ -1999,10 +2067,15 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     except (ValueError, IndexError, AttributeError) as exc:
         return "the text cannot be read for the edit check (%s)" % exc
     allow = {str(a).lower() for a in (allowed or ())}
+    ewhy = ue.enum_edit_problem(old, new)
+    if ewhy:
+        return ewhy
     o_vars, o_vprob = uv.parse_class_vars(old, masked=o_mask)
     n_vars, n_vprob = uv.parse_class_vars(new, masked=n_mask)
-    o_extra = list(_state_code_spans(o_mask) if state_ok else ()) + [d["span"] for d in o_vars]
-    n_extra = list(_state_code_spans(n_mask) if state_ok else ()) + [d["span"] for d in n_vars]
+    o_extra = (list(_state_code_spans(o_mask) if state_ok else ()) + [d["span"] for d in o_vars]
+               + ue.enum_spans(old))
+    n_extra = (list(_state_code_spans(n_mask) if state_ok else ()) + [d["span"] for d in n_vars]
+               + ue.enum_spans(new))
     o_bodyless = _edit_canon(o_mask, o_code, o_spans, o_extra)
     n_bodyless = _edit_canon(n_mask, n_code, n_spans, n_extra)
     if o_bodyless != n_bodyless:
@@ -2379,6 +2452,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     pkg.read_imports()
     pkg.read_exports()
     pname = os.path.basename(path)
+    name_count0 = len(pkg.names or [])
     st = Stats()
     st["package"] = pname
     if relax_gone:
@@ -2471,6 +2545,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     vprobs = apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
                     if vprobs:
                         problems.extend("%s: %s" % (pname, x) for x in vprobs)
+                        continue
+                    eprobs = apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes, name_flags)
+                    if eprobs:
+                        problems.extend("%s: %s" % (pname, x) for x in eprobs)
                         continue
                 if len(blobs[kid["index"]]) != len(raw):
                     st["texts_resized"] += 1
@@ -3462,7 +3540,9 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             expected[e["index"]] = pay
     st["expected"] = expected
     built, info = pw.relayout_blobs(pkg, blobs,
-                                   counts={"exports": len(pkg.exports)} if (dropped or added) else None)
+                                   counts=({"exports": len(pkg.exports)}
+                                           if (dropped or added or len(pkg.names or []) != name_count0)
+                                           else None))
     st["bytes_shipped"] = len(pkg.data)
     st["bytes_rebuilt"] = len(built)
     st["resized"] = info["resized"]
@@ -5317,20 +5397,37 @@ def check(_args):
         print("FAIL uscript-package: a capital-`Var` modifier edit was refused: %r" % why)
         return 1
     why = uncompiled_edit_problem(ibase, ibase.replace("\tS_B,\r\n", "\tS_C,\r\n", 1))
-    if not why or "members of the inline" not in why:
-        print("FAIL uscript-package: an inline-enum member edit was not refused with its own reason: %r" % why)
+    if why is not None:
+        print("FAIL uscript-package: an inline-enum member edit was refused: %r" % why)
+        return 1
+    ebase = "class Probe extends Actor;\r\nenum EMode\r\n{\r\n\tM_A,\r\n\tM_B\r\n};\r\n"
+    eedit = ebase.replace("\tM_B\r\n", "\tM_B,\r\n\tM_C\r\n", 1)
+    why = uncompiled_edit_problem(ebase, eedit)
+    if why is not None:
+        print("FAIL uscript-package: an enum member edit was refused: %r" % why)
+        return 1
+    why = uncompiled_edit_problem(ebase, ebase + "enum ENew\r\n{\r\n\tN_A\r\n};\r\n")
+    if not why or "enum declaration" not in why:
+        print("FAIL uscript-package: adding an enum declaration was not refused: %r" % why)
+        return 1
+    why = uncompiled_edit_problem(ebase, ebase.replace("EMode", "EOther"))
+    if not why or "enum declaration" not in why:
+        print("FAIL uscript-package: renaming an enum declaration was not refused: %r" % why)
+        return 1
+    if ue.enum_payload(0, [1, 2]) != bytes([0, 0, 0, 2, 1, 2]):
+        print("FAIL uscript-package: enum_payload does not encode [0][0][Next][count][entries]")
         return 1
     why = uncompiled_edit_problem(ibase, ibase.replace("EShape", "EOther"))
-    if not why or "inline `enum`/`struct`" not in why:
+    if not why or "enum declaration" not in why:
         print("FAIL uscript-package: an inline-enum rename was not refused with its own reason: %r" % why)
         return 1
     why = uncompiled_edit_problem(ibase, ibase.replace("Var config int Capital;", "Var config float Capital;", 1))
     if not why or "changes the type or dimension" not in why:
         print("FAIL uscript-package: a capital-`Var` type edit was not refused: %r" % why)
         return 1
-    print("ok   uscript-package: an edit may move a function body, refuses a state code block or a declaration "
-          "header, admits the declaration --drop/--add names, and reads an inline-enum/capital-`Var` declaration "
-          "while refusing its members")
+    print("ok   uscript-package: an edit may move a function body, an enum's members or a var's modifiers, "
+          "refuses a state code block, an enum rename/add, a declaration header or an inline-struct member "
+          "edit, admits the declaration --drop/--add names, and reads a capital-`Var` declaration")
     return 0
 
 

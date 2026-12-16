@@ -62,6 +62,17 @@ is `0d 21 <index>`, `Stop;` is `08`, the widened code is padded with `0x0b` to f
 `State` payloads so `--edit` to a state's own code is a build (`AmbientCreatures/TransientAmbientPawn` `Dying`
 `Sleep(5);` -> `Sleep(6);`, 73,342 bytes both ways, `State` payload 189 and `ScriptText` 314 differ, every stage PASS).
 
+## An enum declaration's members are a payload the writer writes (measured 2026-12-16)
+
+An `Enum` export's payload is `[0][0][Next][count]` then one compact name index per entry, and the rule holds on
+**222 of 222** enums (`tools/uscript-enums.py`, `inventory/enum_exports.csv`, `--check` in `make ci`): the
+class text's declaration — top-level, inline on a `var`, capitalised, or owned by an inline `Struct` —
+resolves case-insensitively to the name table's spelling. The writer compiles an edit to an enum's member list
+into that payload (count recomputed, `Next` carried, an unknown entry appended to the name table and the
+header's name count moved with it): `IpDrv/TcpLink`'s `ELinkState` gaining `STATE_EnumProbe` builds with
+every stage PASS (`IpDrv.u` 83,120 -> **83,202** bytes, names 445 -> 446, manifest **17 identical + 1 expected
+edit**); a renamed/added/removed enum declaration or a struct member edit stays refused.
+
 ## `--keep-size` writes the shape a boot has accepted (measured 2026-12-15)
 
 `--keep-size` (passed to the writer as `--keep-payload-sizes`) enforces `docs/L1_READINESS.md`'s size rule on a
