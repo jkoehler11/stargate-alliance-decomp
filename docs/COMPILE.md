@@ -2477,6 +2477,68 @@ synthetic script shapes and the writer gate without the dump.
 change is refused by name), so the class's replication `Script` remains an input that has not moved in a build;
 nothing boots.
 
+## A class-level `var` declaration is dropped and added: `PACKAGE/CLASS.var:NAME` (measured 2026-12-16)
+
+A class-level `var` is a **property record** of the class's `Children` chain, not a `Function` export: no body, no
+signature records, no state owner. `--drop`/`--add`/`--roundtrip` now take `PACKAGE/CLASS.var:NAME` beside
+`PACKAGE/CLASS.FUNCTION` (the `var:` prefix keeps the two apart -- a class can spell a `var Foo` and a
+`function Foo()` at once), and the writer does the three edits a function drop makes, on a property record:
+
+- **the record goes, with its descendants**: an `array<X>`'s `Inner` record has `outer` = the array record, so the
+  cascade takes both in one pass (`SendFIFO` is export 321 and its `Inner` 322);
+- **the chain relinks**: the `Class` front's slot 3 is the `Children` head and every member's `Next` is the link,
+  but a member's front is not one shape -- a property, an `Enum` and a `Const` carry `[0][0][Next]` with no name
+  (`prop_front`), a `Function`/`State`/`Struct` the named front (`front_at`), and an operator `Function`'s sixth
+  front value is its symbol's name index so the named read refuses it. `member_next` reads all three
+  (`inventory/export_front.csv` counts only the named kinds; 96 `Const` and 167 `Enum` members sit in the chains);
+- **the text loses the statement**: the whole `var ... ;` line, its indent and the line ending (the shape
+  `drop_declaration` cuts a function with), and a statement that declares several names (`var int A, B;`) is
+  refused by name rather than cutting the other names out with it;
+- **the pairs and the table move** as a function drop's do (`renumber_after_removal`, `verify_identity`,
+  `verify_ref_identity`).
+
+`--add` builds the record from the declaration's own rule (`tools/uscript-vars.py`): the kind and type reference
+from the declaration's type, `ArrayDim` from the `[n]`, `PropertyFlags` as the type's word OR the modifier bits
+OR the editable bit and the Category (`var(X)`), the `Inner` record of an `array<X>`, the name's index (appended
+when the table does not spell it), and the record's place in the chain: the property run is contiguous and in
+declaration order, so the new record goes in front of the first property declared later in the text (or of a
+`delegate` holder, which closes the run). The `var` statement goes in at the end of the class body
+(`class_body_anchor` -- the line that closes the class, or the end of the text for the many classes whose text
+carries no closing brace), and `--before @OFFSET` is the inverse of the cut. `uncompiled_edit_problem` admits the
+declaration the run names (`var:NAME`) and still refuses a `var` set changed by an `--edit`.
+
+**The round trip closes on 8 of 10 sampled declarations** (`--roundtrip`, two packages: `IpDrv` and
+`AmbientCreatures`): drop -> add gives the shipped file back byte for byte and add -> drop the dropped one, for a
+`bool` at the head and an `object` in the middle of the property run, a `string` with a Category, a
+`globalconfig int`, a `config int` with a Category, an `array<byte>` with its `Inner` record,
+`array<class<Pawn>>[8]`, and a `class<...>` array with a Category. The two refused by name are a
+`var struct X { ... } Name[a];` (an inline struct is an export of its own) and `array<QueryData>` (the census
+carries no flag word for that struct type, and the bit is the type's, not the kind's).
+
+**Measured through the change loop** (`tools/build.sh --target hybrid --emit`, every stage PASS, manifest 17
+identical + 1 expected edit, nothing boots):
+
+| edit | result |
+|---|---|
+| `--drop IpDrv/TcpLink.var:SendFIFO` | exports 534 -> 532 (the array and its `Inner`), `IpDrv.u` 83,120 -> **83,029**, sha256 `163ce355...`, 5 property records' references renumbered, 14 ScriptText written (1 changed, 1 resized) |
+| `--add IpDrv/UdpGamespyQuery.var:ProbeCounter=decl` | `\tvar int ProbeCounter;\r\n` (+24 characters at 15,117, the end of the text), 1 payload appended, `IpDrv.u` 83,120 -> **83,193**, sha256 `81ef1256...` |
+
+Two corrections came out of it. `relocate_records` (`--at`) rewrote a property record's **front** references and
+left its **tail** references alone -- an `array<X>`'s `Inner` reference lives in the tail, so a relocated array
+pointed at the appended number instead of the one it was moved to; the tail pass now runs for the records `--at`
+moved, and a relaxed round trip's intermediate (`relax_gone`) only for the records the add appended, because its
+tails are still in the shipped numbering (the intermediate skips the reference rewrites). And the type word of a
+`StrProperty`/`ArrayProperty` is the kind's (`0x400000` on every row of `inventory/property_record.csv`) while a
+`StructProperty`'s is per type -- so a `(kind, type)` key the census has no row for takes the kind's modal word
+only for the uniform kinds, and a struct type is refused by name instead of written with a 0 word.
+
+**What it does not prove.** Nothing boots (the edited packages are the disc experiment's input). A `var` whose
+default the class's `defaultproperties` block sets is refused by name: a compiler writes no tag for a declaration
+that is gone and dropping the block's line is a defaults stream edit this writer does not compile. A class-level
+`var` named in a `replication { }` entry is refused too (the `0x20` record carries a two-byte field no rule here
+reads); `persistent` (a flags bit) compiles. Still refused by an `--edit`: a `var`'s type, a `var`
+added or removed (that is `--drop`/`--add`), an inline `enum`/`struct` declaration.
+
 ## What still has to be true before 3.6 can start
 
 1. **Not `ucc`** — no UE2 build matching licensee 4, version 130 is required or in the loop: the front end here
