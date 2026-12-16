@@ -405,7 +405,7 @@ def property_tail(payload, end):
     return cat, flags, refs
 
 
-def property_payload(next_export, flags, ref=0, dim=1, meta=0):
+def property_payload(next_export, flags, ref=0, dim=1, meta=0, kind=None):
     """The payload a parameter, return-value or local record carries.
 
     `ArrayDim` is the `[n]` the declaration spells on that name (1 when it spells none; `--add` carries a fixed
@@ -425,7 +425,10 @@ def property_payload(next_export, flags, ref=0, dim=1, meta=0):
     out += struct.pack("<i", dim) + struct.pack("<I", flags & 0xFFFFFFFF) + b"\x00"
     if meta:
         out += pw.write_index(meta)
-    if ref:
+    # A `ByteProperty` writes its type reference even when it is 0 (no enum): 308 parameter, return and local
+    # records in the corpus carry that trailing `0x00` and a payload without it is one byte short
+    # (`inventory/signature_records.csv`).
+    if ref or kind == "ByteProperty":
         out += pw.write_index(ref)
     return out
 
@@ -602,6 +605,90 @@ def signature_of(decl):
     return ret, params, locals_
 
 
+SIG_PARM_BITS = {"out": 0x100, "optional": 0x10, "const": 0x1, "coerce": 0x800}
+
+
+def param_flags(word, pmods):
+    """A parameter record's `PropertyFlags`: the type's word OR `Parm` 0x80 OR one bit per modifier word.
+
+    `coerce` is **0x800**, not 0x20: 0x20 is `CPF_Net`, which no shipped parameter record carries for a `coerce`
+    modifier (`inventory/signature_records.csv`, `tools/uscript-signature-records.py`; 97 of the 107 records the
+    old `--add` rule missed were this bit). An unknown modifier word is not silently dropped: it sets no bit here
+    and the caller's comparison against the shipped record refuses.
+    """
+    bits = (word or 0) | 0x80
+    for w in pmods:
+        bits |= SIG_PARM_BITS.get(str(w).lower(), 0)
+    return bits & 0xFFFFFFFF
+
+
+def return_flags(word):
+    """A `ReturnValue` record's `PropertyFlags`: the type's word OR `Parm` | `OutParm` | `ReturnParm` (0x580)."""
+    return ((word or 0) | 0x580) & 0xFFFFFFFF
+
+
+def sig_child_specs(pkg, kinds, text, ret_type, params, locals_, words, extra=()):
+    """`[(name, kind, ref_type, flags, dim), ...]` for one declaration's `Children` chain.
+
+    The chain a `--add` writes and an `--edit` rewrites: parameters in declaration order, then `ReturnValue`
+    when the declaration spells a return type, then the locals in declaration order. The kind and the type word
+    are the writer's own rules (`property_kind`, `type_word`), the flag bits are `param_flags`/`return_flags`
+    (a local takes the word with no Parm bit), and the dimension is `resolve_dim` against the class text and
+    its ancestors' `const`s. Raises `ValueError` when a type's word is unsettled or a dimension does not resolve
+    rather than writing a guess (`inventory/signature_records.csv`).
+    """
+    out = []
+    for pmods, ptype, pname, pdim in params:
+        kind_k, ref_type = property_kind(ptype, pkg, kinds)
+        word = type_word(kind_k, ref_type, words)
+        if word is None:
+            raise ValueError("%s: the census carries two flag words for %r" % (pname, ref_type))
+        dim = resolve_dim(pdim, text, extra)
+        if dim is None:
+            raise ValueError("%s: the dimension [%s] is not a number and the class declares no const"
+                             % (pname, pdim))
+        out.append((pname, kind_k, ref_type, param_flags(word, pmods), dim))
+    if ret_type:
+        kind_k, ref_type = property_kind(ret_type, pkg, kinds)
+        word = type_word(kind_k, ref_type, words)
+        if word is None:
+            raise ValueError("ReturnValue: the census carries two flag words for %r" % ref_type)
+        out.append(("ReturnValue", kind_k, ref_type, return_flags(word), 1))
+    for ltype, lname, ldim in locals_:
+        kind_k, ref_type = property_kind(ltype, pkg, kinds)
+        word = type_word(kind_k, ref_type, words)
+        if word is None:
+            raise ValueError("%s: the census carries two flag words for %r" % (lname, ref_type))
+        dim = resolve_dim(ldim, text, extra)
+        if dim is None:
+            raise ValueError("%s: the dimension [%s] is not a number and the class declares no const"
+                             % (lname, ldim))
+        out.append((lname, kind_k, ref_type, word, dim))
+    return out
+
+
+def _child_chain(pkg, func, blobs):
+    """`[export index, ...]` of a Function's `Children` chain (payload front slot 4), or `None` if it does not read."""
+    pay = blobs[func["index"]]
+    try:
+        vals, _end = front_at(pay, func["name"], front_len(pkg, func) or 6)
+    except ValueError:
+        return None
+    out, seen, link = [], set(), vals[4]
+    while link:
+        idx = link - 1
+        if idx < 0 or idx >= len(pkg.exports) or idx in seen:
+            return None
+        seen.add(idx)
+        out.append(idx)
+        try:
+            cv, _o = prop_front(blobs[idx])
+        except (IndexError, sd.Refused):
+            return None
+        link = cv[2]
+    return out
+
+
 def _split_top(text):
     """Split a parameter list on its own commas: `array<class<A>> A` and `optional int B` survive."""
     out, depth, cur = [], 0, ""
@@ -643,7 +730,9 @@ def property_kind(typ, pkg, kinds):
     if low.startswith("array"):
         return "ArrayProperty", _angle(t)
     if low.startswith("class"):
-        return "ClassProperty", _angle(t) or "class"
+        # a bare `class` parameter is `class<Object>`: the shipped reference pair is the `Class` metaclass and
+        # the `Object` class on all 11 of them (`Core` 3, `Engine` -3, `UWindow` -9; `inventory/signature_records.csv`)
+        return "ClassProperty", _angle(t) or "Object"
     if low.startswith("delegate"):
         return "DelegateProperty", _angle(t)
     if low in PRIM_KIND:
@@ -695,7 +784,12 @@ def type_reference(pkg, kinds, name):
     for e in pkg.exports:
         if pkg.name(e["name"]).lower() == low and kinds.get(e["index"] + 1) in type_classes:
             return e["index"] + 1
-    imp = next((i for i, row in enumerate(pkg.imports) if pkg.name(row["name"]).lower() == low), None)
+    # An import carries the same name for a *property* as for a class: `StargateGame` imports `Font` twice, once
+    # as `Class` (-108) and once as an `ObjectProperty` (-94), and taking the first import of the name answered the
+    # property for every `font` declaration (31 records, `inventory/signature_records.csv`). Only an import whose
+    # own class is a type answers -- the same filter the export loop above applies.
+    imp = next((i for i, row in enumerate(pkg.imports)
+                if pkg.name(row["name"]).lower() == low and pkg.name(row["class"]) in type_classes), None)
     return -(imp + 1) if imp is not None else 0
 
 
@@ -724,6 +818,10 @@ def load_type_words(path=None):
     global TYPE_WORDS
     if path is None and TYPE_WORDS is not None:
         return TYPE_WORDS
+    # `path` is reassigned below, so the supplement is gated on the *caller's* None, not on the rebound path: the
+    # old `if path is None:` after the reassignment was never true, so `inventory/local_words.csv` (179 keys that
+    # appear only as a local, like `GUButton`'s 0x4000008 word) was never read by the writer at all.
+    supplement = path is None
     path = path or os.path.join(ROOT, "inventory", "property_record.csv")
     out, counts = {}, {}
     if not os.path.exists(path):
@@ -741,7 +839,7 @@ def load_type_words(path=None):
         # 3,236 of its 3,238 rows and 0x200 on two (a `bool` returned through a `struct`-shaped declaration whose
         # type this census reads as empty). A tie is not a rule, and the caller refuses it by name.
         out[key] = top[0][0] if len(top) == 1 or top[0][1] > top[1][1] else None
-    if path is None:
+    if supplement:
         # The supplement is for the writer only: `tools/uscript-locals.py` asks for the census by path so that it
         # measures which keys are local-only, which it cannot see if it is handed the file it writes.
         extra = os.path.join(ROOT, "inventory", "local_words.csv")
@@ -2533,6 +2631,138 @@ def apply_replication_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=Fal
     return problems
 
 
+def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
+    """`problems`: write a declaration's parameter, return-value and local records from its new signature.
+
+    The class text's own declarations are the input (`uncompiled_edit_problem` already admitted a same-arity
+    signature edit): for every declaration both texts spell whose signature changed -- a parameter's type,
+    modifier word, dimension or name, a return type, a local's type/dimension/name -- the `Children` chain is
+    walked (`_child_chain`) and each changed record rebuilt from `sig_child_specs`' rule. The export's name
+    moves to the new parameter name (appended to the name table when the table does not spell it), the payload
+    keeps its `Next` link, and `ArrayDim`/`PropertyFlags` are written from the rule. The **type reference** is
+    carried from the shipped record when the property kind and the reference type name are unchanged (the
+    residue: an `array<X>` record's reference is the compiler's `Inner` record and a bare `class` parameter's
+    is the `Class` record), and built by `type_reference` when the type changed -- an `array<>` element type
+    change is refused by name, because it rewrites the `Inner` record, and so is a shipped record whose own
+    flags/dimension/kind do not follow the old declaration (a record the rule cannot explain is not rewritten).
+    """
+    problems = []
+    cls = pkg.name(hit["name"])
+    if PROPERTY_WORDS:
+        words = PROPERTY_WORDS
+    else:
+        words = load_type_words()
+    o_spans, o_hdr, _om, _oc = _decl_info(old)
+    n_spans, n_hdr, _nm, _nc = _decl_info(new)
+    if [h[0] for h in o_hdr] != [h[0] for h in n_hdr]:
+        return problems          # a declaration added or removed is --add/--drop's job
+    extra = ancestor_texts(pkg, hit, os.path.dirname(getattr(pkg, "path", "") or ""))
+    for k, (oh, nh) in enumerate(zip(o_hdr, n_hdr)):
+        o_txt = old[o_spans[k][0]:o_spans[k][1]]
+        n_txt = new[n_spans[k][0]:n_spans[k][1]]
+        if o_txt == n_txt:
+            continue
+        try:
+            o_ret, o_params, o_locals = signature_of(o_txt)
+            n_ret, n_params, n_locals = signature_of(n_txt)
+        except ValueError:
+            continue             # a header the gate already names; a body edit is nothing this writer reads
+        if o_ret == n_ret and o_params == n_params and o_locals == n_locals:
+            continue
+        name = nh[0]
+        decl_state = hr.state_of(hr.state_spans(new), n_spans[k][0])
+        if decl_state:
+            problems.append("%s.%s: a state declaration's signature edit is not compiled here" % (cls, name))
+            continue
+        funcs = [e for e in pkg.exports if kinds.get(e["index"] + 1) == "Function"
+                 and e["outer"] == hit["index"] + 1 and pkg.name(e["name"]).lower() == name.lower()]
+        if len(funcs) != 1:
+            problems.append("%s.%s: the package carries %d Function records of that name at class level; "
+                            "not rewriting a signature" % (cls, name, len(funcs)))
+            continue
+        func = funcs[0]
+        chain = _child_chain(pkg, func, blobs)
+        if chain is None:
+            problems.append("%s.%s: the Function's Children chain does not read" % (cls, name))
+            continue
+        try:
+            o_specs = sig_child_specs(pkg, kinds, old, o_ret, o_params, o_locals, words, extra)
+            n_specs = sig_child_specs(pkg, kinds, new, n_ret, n_params, n_locals, words, extra)
+        except ValueError as exc:
+            problems.append("%s.%s: %s" % (cls, name, exc))
+            continue
+        if [pkg.name(pkg.exports[i]["name"]).lower() for i in chain] != [sp[0].lower() for sp in o_specs]:
+            problems.append("%s.%s: the shipped Children chain does not spell the declaration's signature "
+                            "(%s); not rewriting it"
+                            % (cls, name, ", ".join(pkg.name(pkg.exports[i]["name"]) for i in chain)))
+            continue
+        for i, (os_, ns_) in enumerate(zip(o_specs, n_specs)):
+            if os_ == ns_:
+                continue
+            idx = chain[i]
+            child = pkg.exports[idx]
+            pay = blobs[idx]
+            try:
+                vals, off = prop_front(pay)
+                sdim = struct.unpack_from("<i", pay, off)[0]
+                sflags = struct.unpack_from("<I", pay, off + 4)[0]
+            except (IndexError, sd.Refused, struct.error) as exc:
+                problems.append("%s.%s.%s: the record payload does not read (%s)" % (cls, name, ns_[0], exc))
+                continue
+            if kinds.get(idx + 1) != os_[1] or sflags != os_[3] or sdim != os_[4]:
+                problems.append("%s.%s.%s: the shipped record (%s flags 0x%X dim %d) does not follow the "
+                                "declaration's rule (%s flags 0x%X dim %d); not rewriting it"
+                                % (cls, name, ns_[0], kinds.get(idx + 1), sflags, sdim, os_[1], os_[3], os_[4]))
+                continue
+            cur = off + 8
+            try:
+                _cat, cur = sd.read_index(pay, cur)
+            except (IndexError, ValueError) as exc:
+                problems.append("%s.%s.%s: the record's Category does not read (%s)" % (cls, name, ns_[0], exc))
+                continue
+            if sflags & 0x20:
+                cur += 2
+            ref_bytes = pay[cur:]
+            nk, nref, nflags, ndim, nm = ns_[1], ns_[2], ns_[3], ns_[4], ns_[0]
+            if nk == os_[1] and nref == os_[2]:
+                new_refs = ref_bytes
+            elif nk == "ArrayProperty":
+                problems.append("%s.%s.%s: an `array<>` element type change rewrites the Inner record; not "
+                                "compiled here" % (cls, name, nm))
+                continue
+            else:
+                meta = type_reference(pkg, kinds, "Class") if nk == "ClassProperty" else 0
+                ref = type_reference(pkg, kinds, nref) if nref else 0
+                new_refs = ((pw.write_index(meta) if meta else b"")
+                            + (pw.write_index(ref) if (ref or nk == "ByteProperty") else b""))
+            new_pay = (b"".join(pw.write_index(v) for v in (vals[0], vals[1], vals[2]))
+                       + struct.pack("<i", ndim) + struct.pack("<I", nflags & 0xFFFFFFFF) + b"\x00" + new_refs)
+            if keep_sizes and len(new_pay) != len(pay):
+                problems.append("%s.%s.%s: the edited signature record changes its payload %d -> %d bytes; "
+                                "--keep-payload-sizes holds every payload's size (docs/L1_READINESS.md)"
+                                % (cls, name, nm, len(pay), len(new_pay)))
+                continue
+            if nk != os_[1]:
+                new_cls = property_class_import(pkg, nk)
+                if new_cls is None:
+                    problems.append("%s.%s.%s: the imports name no %s record class" % (cls, name, nm, nk))
+                    continue
+                child["class"] = new_cls
+            if nm.lower() != pkg.name(child["name"]).lower():
+                new_idx = next((j for j in range(len(pkg.names or []))
+                                if pkg.name(j).lower() == nm.lower()), None)
+                if new_idx is None:
+                    new_idx = len(pkg.names)
+                    pkg.names.append((nm, NAME_FLAGS))
+                    st["add_names"] = st.get("add_names", 0) + 1
+                child["name"] = new_idx
+            blobs[idx] = new_pay
+            st["sig_records"] = st.get("sig_records", 0) + 1
+            if len(new_pay) != len(pay):
+                st["resized"] += 1
+    return problems
+
+
 def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     """`None` when `new` edits function/event bodies, a var's modifiers, an enum's members or `allowed`; else why.
 
@@ -2585,18 +2815,51 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     swhy = ust.struct_edit_problem(old, new, tr)
     if swhy:
         return swhy
+    o_all = [(h, o_spans[k]) for k, h in enumerate(o_hdr) if h[0] not in allow]
+    n_all = [(h, n_spans[k]) for k, h in enumerate(n_hdr) if h[0] not in allow]
     o_hdr = [h for h in o_hdr if h[0] not in allow]
     n_hdr = [h for h in n_hdr if h[0] not in allow]
     o_rest = [(name, hdr, has) for name, hdr, _mods, has in o_hdr]
     n_rest = [(name, hdr, has) for name, hdr, _mods, has in n_hdr]
     if o_rest != n_rest:
-        i = 0
-        while i < min(len(o_rest), len(n_rest)) and o_rest[i] == n_rest[i]:
-            i += 1
-        a = " ".join(o_hdr[i][1][:8]) if i < len(o_hdr) else "<none>"
-        b = " ".join(n_hdr[i][1][:8]) if i < len(n_hdr) else "<none>"
-        return ("the edit changes a function/event declaration's header (%s -> %s); a declaration is written "
-                "by --drop/--add, not by editing its signature (docs/COMPILE.md)" % (a, b))
+        # A header the writer compiles: the same declaration set, and only a signature changed -- a parameter's
+        # type, modifier word, dimension or name, or a return type -- which `apply_signature_edits` writes into
+        # the child records. A parameter added or removed, or a return value gained or dropped, is a record-set
+        # edit (`--drop`/`--add`).
+        same_set = (len(o_all) == len(n_all)
+                    and all(a[0][0] == b[0][0] and a[0][3] == b[0][3] for a, b in zip(o_all, n_all)))
+        why_sig = None
+        if same_set:
+            for (oh, osp), (nh, nsp) in zip(o_all, n_all):
+                if oh[1] == nh[1]:
+                    continue
+                try:
+                    o_ret, o_par, _ol = signature_of(old[osp[0]:osp[1]])
+                    n_ret, n_par, _nl = signature_of(new[nsp[0]:nsp[1]])
+                except ValueError as exc:
+                    why_sig = ("the edit changes a function/event declaration's header of %r and its signature "
+                               "does not read (%s)" % (nh[0], exc))
+                    break
+                if len(o_par) != len(n_par):
+                    why_sig = ("the edit changes a function/event declaration's header of %r: the parameter "
+                               "count moves %d -> %d, a record-set edit that --drop/--add writes, not a "
+                               "signature edit (docs/COMPILE.md)" % (nh[0], len(o_par), len(n_par)))
+                    break
+                if bool(o_ret) != bool(n_ret):
+                    why_sig = ("the edit changes a function/event declaration's header of %r: it %s the return "
+                               "value, a record-set edit that --drop/--add writes (docs/COMPILE.md)"
+                               % (nh[0], "adds" if n_ret else "removes"))
+                    break
+        if why_sig:
+            return why_sig
+        if not same_set:
+            i = 0
+            while i < min(len(o_rest), len(n_rest)) and o_rest[i] == n_rest[i]:
+                i += 1
+            a = " ".join(o_hdr[i][1][:8]) if i < len(o_hdr) else "<none>"
+            b = " ".join(n_hdr[i][1][:8]) if i < len(n_hdr) else "<none>"
+            return ("the edit changes a function/event declaration's header (%s -> %s); a declaration is "
+                    "written by --drop/--add, not by editing its signature (docs/COMPILE.md)" % (a, b))
     for (name, _hdr, omods, _ohas), (_n, _nh, nmods, _nhas) in zip(o_hdr, n_hdr):
         if tuple(sorted(omods)) == tuple(sorted(nmods)):
             continue
@@ -3062,6 +3325,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     if rprobs:
                         problems.extend("%s: %s" % (pname, x) for x in rprobs)
                         continue
+                    gprobs = apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
+                    if gprobs:
+                        problems.extend("%s: %s" % (pname, x) for x in gprobs)
+                        continue
                 if len(blobs[kid["index"]]) != len(raw):
                     st["texts_resized"] += 1
                 text_written[kid["index"]] = new
@@ -3456,15 +3723,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 bad = "%s.%s: the dimension [%s] is not a number and the class declares no const for it" \
                       % (cls_name, arg_name, pdim)
                 break
-            kflags = word | 0x80
-            if "out" in pmods:
-                kflags |= 0x100
-            if "optional" in pmods:
-                kflags |= 0x10
-            if "coerce" in pmods:
-                kflags |= 0x20
-            if "const" in pmods:
-                kflags |= 0x1
+            kflags = param_flags(word, pmods)
             kids.append((arg_name, kind_k, ref_type, kflags, dim))
         if bad is None and ret_type:
             kind_k, ref_type = property_kind(ret_type, pkg, kinds)
@@ -3472,7 +3731,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if word is None:
                 bad = "%s.ReturnValue: the census carries two flag words for %r" % (cls_name, ref_type)
             else:
-                kids.append(("ReturnValue", kind_k, ref_type, word | 0x580, 1))
+                kids.append(("ReturnValue", kind_k, ref_type, return_flags(word), 1))
         for ltype, lname, ldim in (locals_ if bad is None else ()):
             kind_k, ref_type = property_kind(ltype, pkg, kinds)
             word = type_word(kind_k, ref_type)
@@ -3556,7 +3815,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             kref = type_reference(pkg, kinds, ktype) if ktype else 0
             kmeta = type_reference(pkg, kinds, "Class") if kkind == "ClassProperty" else 0
             knext = kid_index[i + 1] if i + 1 < len(kid_index) else 0
-            kpayload = property_payload(knext, kflags, kref, kdim, kmeta)
+            kpayload = property_payload(knext, kflags, kref, kdim, kmeta, kkind)
             kidx = kid_index[i] - 1
             st["add_rows"] = st.get("add_rows", 0) + 1
             pkg.exports.append({"index": kidx, "class": kcls, "super": 0, "outer": new_index + 1,
@@ -5927,8 +6186,47 @@ def check(_args):
         return 1
     hdr_edit = base.replace("function BeginState()", "function BeginState(int N)", 1)
     why = uncompiled_edit_problem(base, hdr_edit)
+    if not why or "declaration's header" not in why or "parameter count" not in why:
+        print("FAIL uscript-package: a parameter-count edit was not refused by name: %r" % why)
+        return 1
+    # a signature edit at the same arity compiles (`apply_signature_edits`): a parameter's type, its modifier
+    # word, its dimension, its name, and a return type. A parameter added/removed or a return value gained or
+    # dropped is a record-set edit and stays refused.
+    sigbase = (base.replace("function BeginState()", "function BeginState(float Delta)", 1)
+               .replace("state Dying", "function int GetCount()\r\n{\r\n\treturn 1;\r\n}\r\nstate Dying", 1))
+    for old_s, new_s, label in (("float Delta", "int Delta", "parameter type"),
+                                ("float Delta", "out float Delta", "parameter modifier"),
+                                ("float Delta", "float Delta[4]", "parameter dimension"),
+                                ("float Delta", "float Dwell", "parameter name"),
+                                ("function int GetCount()", "function float GetCount()", "return type")):
+        why = uncompiled_edit_problem(sigbase, sigbase.replace(old_s, new_s, 1))
+        if why is not None:
+            print("FAIL uscript-package: a signature %s edit was refused: %r" % (label, why))
+            return 1
+    why = uncompiled_edit_problem(sigbase, sigbase.replace("BeginState(float Delta)",
+                                                           "BeginState(float Delta, int Extra)", 1))
     if not why or "declaration's header" not in why:
-        print("FAIL uscript-package: a function header edit was not refused: %r" % why)
+        print("FAIL uscript-package: a parameter added by an edit was not refused: %r" % why)
+        return 1
+    why = uncompiled_edit_problem(sigbase, sigbase.replace("BeginState(float Delta)",
+                                                           "BeginState()", 1))
+    if not why or "declaration's header" not in why:
+        print("FAIL uscript-package: a parameter removed by an edit was not refused: %r" % why)
+        return 1
+    if param_flags(0x400000, ["out", "optional", "coerce", "const"]) != 0x400000 | 0x80 | 0x100 | 0x10 | 0x800 | 0x1:
+        print("FAIL uscript-package: param_flags does not set the measured bits")
+        return 1
+    if param_flags(0, ["coerce"]) & 0x20:
+        print("FAIL uscript-package: param_flags sets CPF_Net 0x20 for coerce")
+        return 1
+    if return_flags(0x400000) != 0x400580:
+        print("FAIL uscript-package: return_flags is not the word OR 0x580")
+        return 1
+    # the payload a rebuilt signature record is: [0][0][Next] + ArrayDim + flags + category + ref bytes
+    pay = property_payload(7, param_flags(0x400000, ["optional"]), 5, 2, 0)
+    if pay != b"\x00\x00\x07" + struct.pack("<i", 2) + struct.pack("<I", 0x400090) + b"\x00" + bytes([5]):
+        print("FAIL uscript-package: property_payload does not build the parameter record the rule names: %r"
+              % pay)
         return 1
     added = base.replace("Dead:\r\n", "function int Extra()\r\n\t{\r\n\t\treturn 1;\r\n\t}\r\n"
                          "Dead:\r\n", 1)

@@ -218,8 +218,10 @@ the shipped word; `IpDrv/MasterServerUplink.Tick` losing `simulated` builds ever
 record's `ArrayDim` (**11,416 of 11,416** rows of `inventory/class_var_records.csv` read `dim_ok` once the
 dimension resolves through the class's ancestors; `MSUPropText` `[MSUPROPNUM]` -> `[4]` builds PASS at 83,120 ->
 **83,111** bytes), as is a struct member's `[n]` (**854 of 854** member records, `inventory/struct_exports.csv`).
-A signature edit, a modifier outside the cutter's list and a `replication { }` entry that flips a function's
-`Net` bit stay refused by name (`docs/COMPILE.md`).
+A signature edit **at the same arity** compiles: a parameter's type, modifier words, dimension or name, or a
+return type, is rebuilt in its `Children` record by `apply_signature_edits` from the scored rule (`inventory/signature_records.csv`: 21,126 records, 2 differ, 45 chain; `docs/COMPILE.md`). A parameter
+added or removed, a return value gained or dropped, a modifier outside the cutter's list and a `replication { }`
+entry that flips a function's `Net` bit stay refused by name (`docs/COMPILE.md`).
 
 ## A `replication { }` block is a compiled region (measured 2026-12-16)
 
