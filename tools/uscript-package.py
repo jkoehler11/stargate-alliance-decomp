@@ -3280,7 +3280,9 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     except (ValueError, IndexError, AttributeError) as exc:
         return "the text cannot be read for the edit check (%s)" % exc
     allow = {str(a).lower() for a in (allowed or ())}
-    ewhy = ue.enum_edit_problem(old, new)
+    enum_allow = {d["inline"]["name"].lower() for d in uv.parse_class_vars(old, masked=o_mask)[0]
+                  if d.get("inline") and ("var:" + d["name"].lower()) in allow}
+    ewhy = ue.enum_edit_problem(old, new, allowed=enum_allow)
     if ewhy:
         return ewhy
     rwhy = urep.condition_problem(ffr.live_text(old), ffr.live_text(new))
@@ -4324,6 +4326,43 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if new_texts is None:
                 new_texts = {}
             new_texts[cls_name.lower()] = edited
+            # An inline `enum` a dropped `var` declares is an `Enum` export in the class's member chain, and the
+            # record's `ByteProperty` type reference names it: a compiler that no longer reads the declaration
+            # writes no `Enum`, so the export goes with the record. `var enum X { .. } A, B;` leaves a second
+            # declaration that still names the export -- any other reference keeps the enum, refused by name.
+            decl_now = next((x for x in uv.parse_class_vars(old_text, masked=uv.active_arms(old_text))[0]
+                             if x["name"].lower() == vname.lower()), None)
+            if decl_now and decl_now.get("inline") and decl_now["inline"]["kind"] == "enum":
+                _tw = property_tail(blobs[exp["index"]], prop_front(blobs[exp["index"]])[1])
+                eref = ([v for _o, v in _tw[2]] or [0])[-1] if _tw else 0
+                if eref <= 0 or kinds.get(eref) != "Enum" or pkg.name(pkg.exports[eref - 1]["name"]).lower() \
+                        != decl_now["inline"]["name"].lower():
+                    problems.append("%s.var %s: the inline `enum %s` is not the `Enum` export its record "
+                                    "references (%s); refused"
+                                    % (cls_name, vname, decl_now["inline"]["name"],
+                                       "export %d is a %s" % (eref, kinds.get(eref)) if eref > 0
+                                       else "reference 0"))
+                    continue
+                others = []
+                for x in pkg.exports:
+                    if x["index"] + 1 in cascade or x["index"] + 1 == eref:
+                        continue
+                    if kinds.get(x["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"}):
+                        px = blobs.get(x["index"])
+                        if not px:
+                            continue
+                        tx = property_tail(px, prop_front(px)[1])
+                        if tx and any(v == eref for _o, v in tx[2]):
+                            others.append("%s %s" % (kinds.get(x["index"] + 1), pkg.name(x["name"])))
+                    if x["class"] == eref:
+                        others.append("export %d's class" % (x["index"] + 1))
+                if others:
+                    problems.append("%s.var %s: its inline `enum %s` (export %d) is still named by %s; a record "
+                                    "that names the enum keeps it"
+                                    % (cls_name, vname, decl_now["inline"]["name"], eref, ", ".join(others[:3])))
+                    continue
+                cascade.add(eref)
+                st["dropped_enum"] = eref
             kid = child_text_export(pkg, hit)
             if kid is None:
                 problems.append("%s: %s carries no ScriptText to edit" % (pname, cls_name))
@@ -4360,6 +4399,24 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             members = [decl_owner] + [x for x in pkg.exports
                                       if x is not decl_owner and x["outer"] == decl_owner["index"] + 1
                                       and kinds.get(x["index"] + 1) != "TextBuffer"]
+            # A member whose `Next` link names a record the cascade removed takes the next *surviving*
+            # member: a `var` drop removes the class chain's own node and, for an inline `enum`, the `Enum`
+            # export beside it -- two links in one chain, not necessarily adjacent.
+            removed_next = {}
+            for x in members:
+                if x["index"] + 1 in cascade:
+                    try:
+                        removed_next[x["index"] + 1] = member_next(pkg, blobs, x, kinds.get(x["index"] + 1))
+                    except (ValueError, IndexError, sd.Refused, struct.error):
+                        removed_next[x["index"] + 1] = 0
+
+            def survivor(v):
+                seen2 = set()
+                while v in cascade and v not in seen2:
+                    seen2.add(v)
+                    v = removed_next.get(v) or 0
+                return v if v not in cascade else 0
+
             for target in members:
                 pay = blobs.get(target["index"])
                 if not pay:
@@ -4370,18 +4427,20 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                         tvals, _tend = front_at(pay, target["name"], front_len(pkg, target))
                     except (ValueError, IndexError, sd.Refused, struct.error):
                         continue
-                    if len(tvals) <= 3 or tvals[3] != gone:
+                    if len(tvals) <= 3 or tvals[3] not in cascade:
                         continue
-                    blobs[target["index"]] = set_front(pay, target["name"], {3: dropped_next},
+                    blobs[target["index"]] = set_front(pay, target["name"], {3: survivor(tvals[3])},
                                                        front_len(pkg, target))
                     slot = 3
                 else:
-                    if member_next(pkg, blobs, target, tk) != gone:
+                    nxt = member_next(pkg, blobs, target, tk)
+                    if nxt not in cascade:
                         continue
+                    new_next = survivor(nxt)
                     if tk in PROPERTY_KINDS or tk in ("PointerProperty", "Enum", "Const"):
-                        blobs[target["index"]] = set_prop_next(pay, dropped_next)
+                        blobs[target["index"]] = set_prop_next(pay, new_next)
                     else:
-                        blobs[target["index"]] = set_front(pay, target["name"], {2: dropped_next},
+                        blobs[target["index"]] = set_front(pay, target["name"], {2: new_next},
                                                            front_len(pkg, target))
                     slot = 2
                 st.setdefault("fronts_touched", set()).add(target["index"])
@@ -5574,7 +5633,18 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                                 % (pkg.name(e["name"]), len(stream), start, len(payload)))
                 continue
         else:
-            props, end, why = ps.read_block(payload[start:], pkg, False)
+            # A drop above this class's records may have rewritten the class record's own front (its
+            # `Children` head and the links the cascade moved), which can change the record's length and so
+            # the block's offset: the defaults block is the payload's **tail**, so its current start is the
+            # payload length minus the block's length. The manifest's `start` is the shipped offset and is
+            # used when the tail does not read as the block (a payload the drop did not move).
+            tail = len(payload) - slen
+            props, end, why = (ps.read_block(payload[tail:], pkg, False) if tail >= 0
+                               else (None, -1, "short"))
+            if why == "None" and end == slen:
+                start = tail
+            else:
+                props, end, why = ps.read_block(payload[start:], pkg, False)
             if why != "None" or end != slen:
                 problems.append("%s: the manifest names a %d-byte block at %d, the payload reads %s at %d"
                                 % (pkg.name(e["name"]), slen, start, why, end))
@@ -5615,7 +5685,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         if ce2 is None or not defaults or cl not in defaults:
             problems.append("%s: the dropped `%s` has no defaults stream to verify against" % (pname, nm))
             continue
-        start2 = defaults[cl][0]
+        dw = defaults_written.get(ce2["index"])
+        start2 = dw[0] if dw else defaults[cl][0]
         props3, _end3, why3 = ps.read_block(blobs[ce2["index"]][start2:], pkg, False)
         if why3 != "None":
             problems.append("%s.%s: the spliced defaults stream does not parse after the drop (%s)"
