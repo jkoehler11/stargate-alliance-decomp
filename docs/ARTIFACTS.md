@@ -434,7 +434,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/sfx_index.csv` | 55 | 4 | `make lipsinc-index` |
 | `inventory/sgs_schema.csv` | 1739 | 7 | `make formats` |
 | `inventory/shader_programs.csv` | 60 | 8 | `make shader-programs` |
-| `inventory/signature_records.csv` | 21145 | 26 | `make signature-records` |
+| `inventory/signature_records.csv` | 21145 | 29 | `make signature-records` |
 | `inventory/silent_bodies.csv` | 417 | 41 | `make ci` |
 | `inventory/sound_export.csv` | 3047 | 13 | **no generator** |
 | `inventory/source_tree_summary.csv` | 18 | 2 | `make checkpoint-residue` |
