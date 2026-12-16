@@ -564,5 +564,20 @@ export and payload beside its text block, and `--add PACKAGE/CLASS.delegate:NAME
 inverse of the `--drop ...enum:`/`--drop ...delegate:` cuts and round-trip byte for byte; through `tools/build.sh
 --target hybrid --emit --add` (17 identical + 1 expected edit) `IpDrv/MasterServerUplink.enum:EProbe` gives
 `IpDrv.u` 83,120 -> 83,211 bytes and `GUI/GUIComponent.delegate:OnProbe` gives `GUI.u` 658,290 -> 658,498 bytes.
-A delegate with a body, an inline `struct`/`enum` `var`, a struct's member set and a middle name-table removal
+**Updated 2026-12-16:** an inline `enum` `var`, a body-bearing `delegate` and a replicated `var` are added
+back in the subsection below; an inline `struct` `var`, a struct's member set and a middle name-table removal
 stay refused; nothing boots.
+
+
+### An inline `enum` `var`, a body-bearing `delegate` and a replicated `var` are added back (measured 2026-12-16)
+
+`--add PACKAGE/CLASS.var:NAME=FILE` writes an inline-enum `var` and its `Enum` export (`--roundtrip` closes
+byte for byte on `Engine/LevelInfo.var:LevelAction`); `--add PACKAGE/CLASS.delegate:NAME=FILE` writes a
+body-bearing delegate with the emitter's body, `FunctionFlags` `0x120002` and the first body token as its pair
+(`Engine/PlayerController.delegate:DialogStreamFinishDelegate`, `GUI/GUIComponent.delegate:OnKeyType` and
+`GetHoverControl` round-trip byte for byte); and a replicated `var` added back restores the exact
+`replication { }`/`persistent` name slice its drop cut (`Engine/Actor.var:LightType` 3,090,635 -> 3,090,320 ->
+3,090,635). Through `tools/build.sh --target hybrid --emit --add Engine/LevelInfo.var:LevelProbe=decl` (every
+stage PASS, manifest 17 identical + 1 expected edit) `Engine.u` is 3,090,635 -> **3,090,814** bytes, sha
+`9a54334485024c7d...`. An inline `struct` `var`, a struct's member set, a default tag on an added `var`, a
+changed replication condition and a middle name-table removal stay refused; nothing boots.

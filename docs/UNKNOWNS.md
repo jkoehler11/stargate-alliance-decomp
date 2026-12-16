@@ -8863,7 +8863,10 @@ StargateGame/GravCrane.var:bLifterActive` (`ToggleGravBeam` still reads export 5
 **What remains open.** A changed, added or removed condition expression is still refused by name (its `Script`
 bytes are not compiled here); an inline `struct` `var` stays refused; nothing boots the edited packages (the
 disc experiment belongs to the runtime stream). **Updated 2026-12-16 (U72/U73):** a `var` whose
-`defaultproperties` block sets it, an inline `enum` `var` and a `delegate` declaration now drop.
+`defaultproperties` block sets it, an inline `enum` `var` and a `delegate` declaration now drop. **Updated
+later:** a `replication { }` / `persistent` name a drop cut is restored by the round trip's add from the exact
+slice and offset, and each relinked predecessor's `link_keys` entry carries the removed member's `kind:name`,
+so `Engine/Actor.var:LightType` (inline enum + replicated) round-trips byte for byte.
 
 
 ## U72. A dropped `var`'s defaults tag and inline `Enum` export were not dropped -- answered: the tag by an `@DROP` edit, the enum in the cascade (measured 2026-12-16)
@@ -8876,8 +8879,10 @@ the spliced block to fail if a tag still names the property; an inline `enum`'s 
 record's `ByteProperty` reference names, a member of the class chain) joins the cascade and is refused when
 another record still names it. Measured: `Editor/BrushBuilder.var:ToolTip` `Editor.u` 457,514 -> 457,427 (block
 35 -> 15 bytes); `Engine/TexEnvMap.var:EnvMapType` `Engine.u` 3,090,635 -> 3,090,408 (exports 17,980 -> 17,978,
-`ETexEnvMapType` exports 1 -> 0). **What remains open:** an inline `struct`/`enum` `var` is not *added*, a
-`var` added back with a default value writes no tag, and a middle removal from the name table is still refused.
+`ETexEnvMapType` exports 1 -> 0). **What remains open:** an inline `struct` `var` is not *added*, a `var`
+added back with a default value writes no tag, and a middle removal from the name table is still refused.
+**Updated 2026-12-16:** an inline `enum` `var` is added back with its `Enum` export and round-trips byte for
+byte (`docs/COMPILE.md`).
 
 ## U73. A `delegate` declaration is two class-chain records -- answered: `--drop PKG/CLASS.delegate:NAME` drops the `Function` and its holder (measured 2026-12-16)
 
@@ -8897,4 +8902,7 @@ byte for byte on `Engine/StreamPlaylist.delegate:OnPlaylistChanged` (3,090,635 -
 658,290); `tools/build.sh --target hybrid --emit --add GUI/GUIComponent.delegate:OnProbe` gives `GUI.u` 658,290 ->
 **658,498** bytes, every stage PASS, 17 identical + 1 expected edit; nothing boots. Both adds also exposed the
 drops' chain relink (`chain_successors` before the cascade is popped) and the missing `Enum`/`Const`/
-`PointerProperty` fronts in `renumber_after_removal`/`relocate_records`, now fixed (`docs/COMPILE.md`).
+`PointerProperty` fronts in `renumber_after_removal`/`relocate_records`, now fixed (`docs/COMPILE.md`). **Updated later:** a body-bearing delegate declaration is added back too (the
+emitter's body, `FunctionFlags` `0x120002`, its pair the first body token):
+`Engine/PlayerController.delegate:DialogStreamFinishDelegate`, `GUI/GUIComponent.delegate:OnKeyType` and
+`GetHoverControl` round-trip byte for byte.
