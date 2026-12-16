@@ -8574,3 +8574,38 @@ manifest **17 identical + 1 expected edit**; `StargateMenus/InGameMenu`'s block 
 drives the split, its idempotence and block-edit parsing. **What remains open:** nothing boots; a block edit
 cannot add or remove a subobject export (that is a record-set edit), and the `ScriptText` of the two classes
 that ship a block keeps the edited block verbatim.
+
+## U65. A declaration that carries modifier words was invisible to the change-loop gate — answered: the gate reads it, and its modifier words are a `FunctionFlags` field (measured 2026-12-16)
+
+**Observed.** `tools/uscript-package.py`'s gate (`_decl_info`) built its declaration spans from
+`uscript-dis.py`'s `_SRC_FUNC` regex and required the first code token after the match's start to be
+`function`/`event`. That regex opens on the declaration's modifier run, so the first token is `simulated`, `final`,
+`native`, ... and the match was skipped: **3,679 of 12,062** declarations over **502 classes** had no span. A
+body edit inside one was refused as *text outside any function/event body* (measured on
+`IpDrv/MasterServerUplink.Tick`, `10.0` -> `20.0`), and nothing in a modifier word could be compiled.
+
+**The rule.** `_decl_info` walks the match's leading modifier words (`_MOD_TOKENS`, the cutter's own list) to
+the keyword; the span starts at the declaration's first token, and a header is
+`(name, tokens, modifier words, has_body)`. Every modifier word the gate admits is in the measured
+`FunctionFlags` table (`function-flags-rule.py`), and `--check` asserts that (and that `abstract function` --
+a word outside the cutter's list -- is still refused as outside a body).
+
+**The modifier edit.** `declaration_word(mods, kind, has_body, shipped & 0xC0)` -- the `Net`/`NetReliable` pair
+carried from the shipped word, since a `replication { }` block is not a compiled region of this loop --
+reproduces the shipped dword on **9,683 of 9,683** declarations the class text spells (`inventory/function_flags.csv`;
+3,101 carry a modifier word; `function-flags-rule.py`'s own 9,659/9,683 re-derived the pair and missed 24
+ancestor entries). `rebuild_package` writes the new word at the payload's last four bytes and refuses a
+modifier edit whose shipped word is not the rule's. Measured: `IpDrv/MasterServerUplink.Tick`
+`simulated function Tick` -> `function Tick` builds every stage PASS, flags `0x00020102` -> `0x00020002`,
+`IpDrv.u` 83,120 -> 83,110 bytes.
+
+**The dimension edit.** A class-level `var`'s `[n]` is the record's `ArrayDim` (four bytes after the three-value
+front): `inventory/class_var_records.csv` gains `dim` and `dim_ok` and reads **11,415 of 11,416** `yes` (an empty
+`[]` is 1; the one `unresolved` is `StaffWeaponProjectile.NormalSpawnSound`'s `[MAX_SPAWN_SOUNDS]`, a const its
+class text does not spell). `var_edit_problem` admits the dimension and `apply_var_edits` writes it:
+`var localized string MSUPropText[MSUPROPNUM]` -> `[4]` builds every stage PASS, `ArrayDim` 2 -> 4, payload 13
+bytes both ways, `IpDrv.u` 83,120 -> 83,111 bytes.
+
+**What remains open.** Nothing boots. A struct member's `[n]`, a `[Const]` whose const another class declares,
+an edit to a `replication { }` block, and a declaration whose modifier is outside the cutter's list stay
+refused by name (`docs/COMPILE.md`).
