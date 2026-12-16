@@ -2631,20 +2631,74 @@ def apply_replication_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=Fal
     return problems
 
 
+def set_prop_next(payload, value):
+    """A property payload with its `Next` link replaced: the `[0][0][Next]` front re-encoded, the tail carried."""
+    vals, off = prop_front(payload)
+    vals[2] = value
+    return b"".join(pw.write_index(v) for v in vals) + payload[off:]
+
+
+def inner_record(pkg, blobs, array_index, name):
+    """The 0-based index of the `Inner` record an `ArrayProperty`'s first reference points at, or `None`.
+
+    An `array<X>` record's tail reference is the compiler's `Inner` record: same name, `Outer` = the array record,
+    class = X's property class, `ArrayDim` 1, `PropertyFlags` = X's type word, reference = X's type reference
+    (`element_spec`). `inventory/signature_records.csv` scores that rule on every array the corpus declares from
+    text; a reference that is not such a record answers `None` and the writer refuses rather than inventing one.
+    """
+    try:
+        _vals, off = prop_front(blobs[array_index])
+        tail = property_tail(blobs[array_index], off)
+    except (IndexError, struct.error, sd.Refused):
+        return None
+    if not tail or not tail[2]:
+        return None
+    ref = tail[2][0][1]
+    if ref <= 0 or ref > len(pkg.exports):
+        return None
+    tgt = pkg.exports[ref - 1]
+    if tgt["outer"] != array_index + 1 or pkg.name(tgt["name"]).lower() != name.lower():
+        return None
+    return ref - 1
+
+
+def element_spec(pkg, kinds, words, elem):
+    """`(kind, ref, flags, meta, refnum)` for an `array<X>` element type X, by the parameter record's rule."""
+    kind, ref = property_kind(elem, pkg, kinds)
+    word = type_word(kind, ref, words)
+    if word is None:
+        raise ValueError("the census carries two flag words for %r" % ref)
+    meta = type_reference(pkg, kinds, "Class") if kind == "ClassProperty" else 0
+    refnum = type_reference(pkg, kinds, ref) if ref else 0
+    return kind, ref, word, meta, refnum
+
+
 def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
     """`problems`: write a declaration's parameter, return-value and local records from its new signature.
 
-    The class text's own declarations are the input (`uncompiled_edit_problem` already admitted a same-arity
-    signature edit): for every declaration both texts spell whose signature changed -- a parameter's type,
-    modifier word, dimension or name, a return type, a local's type/dimension/name -- the `Children` chain is
-    walked (`_child_chain`) and each changed record rebuilt from `sig_child_specs`' rule. The export's name
-    moves to the new parameter name (appended to the name table when the table does not spell it), the payload
-    keeps its `Next` link, and `ArrayDim`/`PropertyFlags` are written from the rule. The **type reference** is
-    carried from the shipped record when the property kind and the reference type name are unchanged (the
-    residue: an `array<X>` record's reference is the compiler's `Inner` record and a bare `class` parameter's
-    is the `Class` record), and built by `type_reference` when the type changed -- an `array<>` element type
-    change is refused by name, because it rewrites the `Inner` record, and so is a shipped record whose own
-    flags/dimension/kind do not follow the old declaration (a record the rule cannot explain is not rewritten).
+    The class text's own declarations are the input (`uncompiled_edit_problem` already admitted the edit):
+    for every declaration both texts spell whose signature changed -- a parameter's type, modifier word,
+    dimension or name, a return type, a local's type/dimension/name, or a record added -- the `Children` chain
+    is walked (`_child_chain`) and each changed record rebuilt from `sig_child_specs`' rule. The export's name
+    moves to the new parameter name (appended to the name table when the table does not spell it), `ArrayDim`
+    and `PropertyFlags` are written from the rule, and the **type reference** is carried from the shipped
+    record when the property kind and the reference type name are unchanged (the residue: an `array<X>`
+    record's reference is the compiler's `Inner` record and a bare `class` parameter's is the `Class`
+    record), and built by `type_reference` when the type changed. Three shapes this now compiles beside the
+    same-arity rewrite:
+
+    * a **state-nested declaration**: its `Function` record is owned by the `State` export, so the lookup is
+      `declaration_export` with the declaration's own state rather than the class's direct `outer`;
+    * a **parameter added or a return value gained**: the new child record is appended at the export table's
+      end (a name the table lacks is appended too) and the whole chain relinked -- the `Function`'s front slot
+      4 is its `Children` head, each record's front `Next` is the next record's export number;
+    * an **`array<X>` -> `array<Y>` element type**: the array record keeps its reference, which names the
+      `Inner` record beside it (`inner_record`), and that record is rewritten from the new element type after
+      the shipped one is validated against the old element's rule.
+
+    A record-set **removal** is refused by name (the export-table cut is `--drop`'s cascade), and so is a
+    shipped record whose own flags/dimension/kind do not follow the old declaration (a record the rule cannot
+    explain is not rewritten).
     """
     problems = []
     cls = pkg.name(hit["name"])
@@ -2671,16 +2725,13 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
             continue
         name = nh[0]
         decl_state = hr.state_of(hr.state_spans(new), n_spans[k][0])
-        if decl_state:
-            problems.append("%s.%s: a state declaration's signature edit is not compiled here" % (cls, name))
+        cands = [e for e, _s in declaration_export(pkg, kinds, hit, name, state=decl_state)]
+        if len(cands) != 1:
+            problems.append("%s.%s%s: the package carries %d Function records of that name; "
+                            "not rewriting a signature"
+                            % (cls, name, " in state %r" % decl_state if decl_state else "", len(cands)))
             continue
-        funcs = [e for e in pkg.exports if kinds.get(e["index"] + 1) == "Function"
-                 and e["outer"] == hit["index"] + 1 and pkg.name(e["name"]).lower() == name.lower()]
-        if len(funcs) != 1:
-            problems.append("%s.%s: the package carries %d Function records of that name at class level; "
-                            "not rewriting a signature" % (cls, name, len(funcs)))
-            continue
-        func = funcs[0]
+        func = cands[0]
         chain = _child_chain(pkg, func, blobs)
         if chain is None:
             problems.append("%s.%s: the Function's Children chain does not read" % (cls, name))
@@ -2691,15 +2742,41 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
         except ValueError as exc:
             problems.append("%s.%s: %s" % (cls, name, exc))
             continue
-        if [pkg.name(pkg.exports[i]["name"]).lower() for i in chain] != [sp[0].lower() for sp in o_specs]:
+        o_names = [sp[0].lower() for sp in o_specs]
+        n_names = [sp[0].lower() for sp in n_specs]
+        if [pkg.name(pkg.exports[i]["name"]).lower() for i in chain] != o_names:
             problems.append("%s.%s: the shipped Children chain does not spell the declaration's signature "
                             "(%s); not rewriting it"
                             % (cls, name, ", ".join(pkg.name(pkg.exports[i]["name"]) for i in chain)))
             continue
-        for i, (os_, ns_) in enumerate(zip(o_specs, n_specs)):
+        if len(n_specs) < len(o_specs):
+            problems.append("%s.%s: the edit removes a parameter or a return value (%d -> %d records); a "
+                            "record-set removal is not compiled here (docs/COMPILE.md)"
+                            % (cls, name, len(o_specs), len(n_specs)))
+            continue
+        added_pos = []
+        if len(n_specs) == len(o_specs):
+            pairs = [(i, i) for i in range(len(o_specs))]
+        else:
+            pairs, j = [], 0
+            for i, nm in enumerate(n_names):
+                if j < len(o_names) and nm == o_names[j]:
+                    pairs.append((j, i))
+                    j += 1
+                else:
+                    added_pos.append(i)
+            if j != len(o_names):
+                problems.append("%s.%s: the edit adds a signature record and renames or reorders another; "
+                                "not rewriting the signature" % (cls, name))
+                continue
+        final = [None] * len(n_specs)
+        for oi, ni in pairs:
+            final[ni] = chain[oi]
+        for oi, ni in pairs:
+            os_, ns_ = o_specs[oi], n_specs[ni]
             if os_ == ns_:
                 continue
-            idx = chain[i]
+            idx = chain[oi]
             child = pkg.exports[idx]
             pay = blobs[idx]
             try:
@@ -2724,11 +2801,21 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                 cur += 2
             ref_bytes = pay[cur:]
             nk, nref, nflags, ndim, nm = ns_[1], ns_[2], ns_[3], ns_[4], ns_[0]
+            inner = None
             if nk == os_[1] and nref == os_[2]:
                 new_refs = ref_bytes
+            elif nk == "ArrayProperty" and os_[1] == "ArrayProperty":
+                # `array<X>` -> `array<Y>`: the array record's reference is the `Inner` record beside it and
+                # does not move; the Inner record is rewritten from the new element type further down.
+                inner = inner_record(pkg, blobs, idx, pkg.name(child["name"]))
+                if inner is None:
+                    problems.append("%s.%s.%s: the array's reference is not an `Inner` record beside it; an "
+                                    "`array<>` element type change is not compiled here" % (cls, name, nm))
+                    continue
+                new_refs = ref_bytes
             elif nk == "ArrayProperty":
-                problems.append("%s.%s.%s: an `array<>` element type change rewrites the Inner record; not "
-                                "compiled here" % (cls, name, nm))
+                problems.append("%s.%s.%s: a %s -> `array<>` change needs an Inner record this writer does "
+                                "not create; not compiled here" % (cls, name, nm, os_[1]))
                 continue
             else:
                 meta = type_reference(pkg, kinds, "Class") if nk == "ClassProperty" else 0
@@ -2760,6 +2847,95 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
             st["sig_records"] = st.get("sig_records", 0) + 1
             if len(new_pay) != len(pay):
                 st["resized"] += 1
+            if inner is None:
+                continue
+            ipay = blobs[inner]
+            itgt = pkg.exports[inner]
+            try:
+                ivals, ioff = prop_front(ipay)
+                idim = struct.unpack_from("<i", ipay, ioff)[0]
+                iflags = struct.unpack_from("<I", ipay, ioff + 4)[0]
+                itail = property_tail(ipay, ioff)
+                igot = [v for _o, v in (itail[2] if itail else [])]
+            except (IndexError, sd.Refused, struct.error) as exc:
+                problems.append("%s.%s.%s: the Inner record's payload does not read (%s)" % (cls, name, nm, exc))
+                continue
+            try:
+                ok, oref, oword, ometa, orefnum = element_spec(pkg, kinds, words, os_[2])
+                ek, eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, nref)
+            except ValueError as exc:
+                problems.append("%s.%s.%s: %s" % (cls, name, nm, exc))
+                continue
+            owant = ([ometa, orefnum] if ok == "ClassProperty"
+                     else ([orefnum] if (orefnum or ok == "ByteProperty") else []))
+            if kinds.get(inner + 1) != ok or iflags != oword or idim != 1 or igot != owant:
+                problems.append("%s.%s.%s: the Inner record (class %s flags 0x%X dim %d refs %r) does not "
+                                "follow the element's old rule (%s 0x%X dim 1 refs %r); not rewriting it"
+                                % (cls, name, nm, kinds.get(inner + 1), iflags, idim, igot, ok, oword, owant))
+                continue
+            new_ipay = property_payload(ivals[2], eword, erefnum, 1, emeta, ek)
+            if keep_sizes and len(new_ipay) != len(ipay):
+                problems.append("%s.%s.%s: the Inner record changes its payload %d -> %d bytes; "
+                                "--keep-payload-sizes holds every payload's size (docs/L1_READINESS.md)"
+                                % (cls, name, nm, len(ipay), len(new_ipay)))
+                continue
+            if ek != ok:
+                icls = property_class_import(pkg, ek)
+                if icls is None:
+                    problems.append("%s.%s.%s: the imports name no %s record class" % (cls, name, nm, ek))
+                    continue
+                itgt["class"] = icls
+            blobs[inner] = new_ipay
+            st["inner_records"] = st.get("inner_records", 0) + 1
+            if len(new_ipay) != len(ipay):
+                st["resized"] += 1
+        if not added_pos:
+            continue
+        rec_flags = export_flags(pkg, kinds)
+        for ni in added_pos:
+            ns_ = n_specs[ni]
+            kcls = property_class_import(pkg, ns_[1])
+            if kcls is None:
+                problems.append("%s.%s.%s: the imports name no %s record class" % (cls, name, ns_[0], ns_[1]))
+                continue
+            kname_index = next((j for j in range(len(pkg.names or []))
+                                if pkg.name(j).lower() == ns_[0].lower()), None)
+            if kname_index is None:
+                kname_index = len(pkg.names)
+                pkg.names.append((ns_[0], NAME_FLAGS))
+                st["add_names"] = st.get("add_names", 0) + 1
+            kref = type_reference(pkg, kinds, ns_[2]) if ns_[2] else 0
+            kmeta = type_reference(pkg, kinds, "Class") if ns_[1] == "ClassProperty" else 0
+            kpayload = property_payload(0, ns_[3], kref, ns_[4], kmeta, ns_[1])
+            new_idx = len(pkg.exports)
+            pkg.exports.append({"index": new_idx, "class": kcls, "super": 0, "outer": func["index"] + 1,
+                                "name": kname_index, "flags": rec_flags, "size": len(kpayload),
+                                "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+            blobs[new_idx] = kpayload
+            final[ni] = new_idx
+            st["sig_records"] = st.get("sig_records", 0) + 1
+            st["add_rows"] = st.get("add_rows", 0) + 1
+            st["add_children"] = st.get("add_children", 0) + 1
+        # Relink the whole chain: the `Function`'s `Children` head is front slot 4, and each record's `Next`
+        # (the property payload's front value 2) is the export number of the record after it.
+        try:
+            blobs[func["index"]] = set_front(blobs[func["index"]], func["name"],
+                                             {4: (final[0] + 1) if final and final[0] is not None else 0},
+                                             front_len(pkg, func))
+            # A front rewrite re-encodes a compact value, so the name offset -- and the size dword twelve
+            # bytes past it -- can move; the body pass has to re-locate this payload before it reads it.
+            st.setdefault("fronts_touched", set()).add(func["index"])
+        except ValueError as exc:
+            problems.append("%s.%s: the Function's front does not read (%s)" % (cls, name, exc))
+            continue
+        for i, idx in enumerate(final):
+            if idx is None:
+                continue
+            want = (final[i + 1] + 1) if i + 1 < len(final) and final[i + 1] is not None else 0
+            try:
+                blobs[idx] = set_prop_next(blobs[idx], want)
+            except (IndexError, sd.Refused, struct.error) as exc:
+                problems.append("%s.%s: record %d's Next does not read (%s)" % (cls, name, idx, exc))
     return problems
 
 
@@ -2771,12 +2947,14 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     refused by name), a `var` line's modifiers/category/dimension into its property record, an enum block's
     members into its `Enum` export payload, a `struct` block's modifiers/base/member fields into its `Struct`
     export and records, and a `State` export's own code block into its `State` payload; it writes a
-    declaration only through `--drop`/`--add`. What it still refuses is a function declaration's signature
-    (name, return type, parameter list, body presence) and a record-set change (a declaration added or
-    removed; a declaration's name is a rename, compiled by the enum/struct rules). An edit
-    that changes any of that would leave the package's records and the class text disagreeing, so it is
-    refused by name instead of written green. `allowed` is the set of declaration names this run's
-    `--drop`/`--add` specs own.
+    declaration only through `--drop`/`--add`. A function declaration's **signature** compiles: a parameter's
+    type, modifier word, dimension or name, a return type, a parameter **added** or a return value **gained**
+    (an appended child record), and an `array<>` element-type change (the `Inner` record beside it). What it
+    still refuses is a **record-set removal** (a parameter or return value dropped -- the export-table cut is
+    `--drop`'s cascade) and a declaration added or removed (written by `--drop`/`--add`; a declaration's name
+    is a rename, compiled by the enum/struct rules). An edit that changes any of that would leave the package's
+    records and the class text disagreeing, so it is refused by name instead of written green. `allowed` is
+    the set of declaration names this run's `--drop`/`--add` specs own.
     """
     try:
         o_spans, o_hdr, o_mask, o_code = _decl_info(old)
@@ -2823,9 +3001,10 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     n_rest = [(name, hdr, has) for name, hdr, _mods, has in n_hdr]
     if o_rest != n_rest:
         # A header the writer compiles: the same declaration set, and only a signature changed -- a parameter's
-        # type, modifier word, dimension or name, or a return type -- which `apply_signature_edits` writes into
-        # the child records. A parameter added or removed, or a return value gained or dropped, is a record-set
-        # edit (`--drop`/`--add`).
+        # type, modifier word, dimension or name, a return type, a parameter added or a return value gained,
+        # or an `array<>` element type -- which `apply_signature_edits` writes into the child records. A
+        # record-set *removal* (a parameter or return value dropped) is refused here: the export-table cut is
+        # `--drop`'s cascade.
         same_set = (len(o_all) == len(n_all)
                     and all(a[0][0] == b[0][0] and a[0][3] == b[0][3] for a, b in zip(o_all, n_all)))
         why_sig = None
@@ -2840,15 +3019,16 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
                     why_sig = ("the edit changes a function/event declaration's header of %r and its signature "
                                "does not read (%s)" % (nh[0], exc))
                     break
-                if len(o_par) != len(n_par):
+                if len(n_par) < len(o_par):
                     why_sig = ("the edit changes a function/event declaration's header of %r: the parameter "
-                               "count moves %d -> %d, a record-set edit that --drop/--add writes, not a "
-                               "signature edit (docs/COMPILE.md)" % (nh[0], len(o_par), len(n_par)))
+                               "count drops %d -> %d, a record-set removal the writer does not compile; "
+                               "--drop/--add writes the declaration (docs/COMPILE.md)"
+                               % (nh[0], len(o_par), len(n_par)))
                     break
-                if bool(o_ret) != bool(n_ret):
-                    why_sig = ("the edit changes a function/event declaration's header of %r: it %s the return "
-                               "value, a record-set edit that --drop/--add writes (docs/COMPILE.md)"
-                               % (nh[0], "adds" if n_ret else "removes"))
+                if bool(o_ret) != bool(n_ret) and not n_ret:
+                    why_sig = ("the edit changes a function/event declaration's header of %r: it removes the "
+                               "return value, a record-set removal the writer does not compile; --drop/--add "
+                               "writes the declaration (docs/COMPILE.md)" % nh[0])
                     break
         if why_sig:
             return why_sig
@@ -6186,12 +6366,13 @@ def check(_args):
         return 1
     hdr_edit = base.replace("function BeginState()", "function BeginState(int N)", 1)
     why = uncompiled_edit_problem(base, hdr_edit)
-    if not why or "declaration's header" not in why or "parameter count" not in why:
-        print("FAIL uscript-package: a parameter-count edit was not refused by name: %r" % why)
+    if why is not None:
+        print("FAIL uscript-package: a parameter added to a state declaration was refused: %r" % why)
         return 1
-    # a signature edit at the same arity compiles (`apply_signature_edits`): a parameter's type, its modifier
-    # word, its dimension, its name, and a return type. A parameter added/removed or a return value gained or
-    # dropped is a record-set edit and stays refused.
+    # a signature edit compiles (`apply_signature_edits`): a parameter's type, its modifier word, its
+    # dimension, its name, a return type, a parameter added or a return value gained (an appended child
+    # record) and an `array<>` element-type change (the Inner record beside it). A record-set *removal* is
+    # refused.
     sigbase = (base.replace("function BeginState()", "function BeginState(float Delta)", 1)
                .replace("state Dying", "function int GetCount()\r\n{\r\n\treturn 1;\r\n}\r\nstate Dying", 1))
     for old_s, new_s, label in (("float Delta", "int Delta", "parameter type"),
@@ -6205,13 +6386,42 @@ def check(_args):
             return 1
     why = uncompiled_edit_problem(sigbase, sigbase.replace("BeginState(float Delta)",
                                                            "BeginState(float Delta, int Extra)", 1))
-    if not why or "declaration's header" not in why:
-        print("FAIL uscript-package: a parameter added by an edit was not refused: %r" % why)
+    if why is not None:
+        print("FAIL uscript-package: a parameter added by an edit was refused: %r" % why)
         return 1
     why = uncompiled_edit_problem(sigbase, sigbase.replace("BeginState(float Delta)",
                                                            "BeginState()", 1))
-    if not why or "declaration's header" not in why:
+    if not why or "record-set removal" not in why:
         print("FAIL uscript-package: a parameter removed by an edit was not refused: %r" % why)
+        return 1
+    why = uncompiled_edit_problem(sigbase, sigbase.replace("function int GetCount()", "function GetCount()", 1))
+    if not why or "record-set removal" not in why:
+        print("FAIL uscript-package: a return value dropped by an edit was not refused: %r" % why)
+        return 1
+    why = uncompiled_edit_problem(sigbase, sigbase.replace("function BeginState(float Delta)",
+                                                           "function int BeginState(float Delta)", 1))
+    if why is not None:
+        print("FAIL uscript-package: a return value gained by an edit was refused: %r" % why)
+        return 1
+    # the Inner record an `array<X>` record references: same name, outer = the array record, and the
+    # `Next` link a chain relink writes
+    _names = ["Thing", "Thing"]
+    _stub = types.SimpleNamespace(path=None, names=[("Thing", 0), ("Thing", 0)],
+                                  exports=[{"index": 0, "class": -1, "super": 0, "outer": 1, "name": 0},
+                                           {"index": 1, "class": -2, "super": 0, "outer": 1, "name": 0}],
+                                  name=lambda i: _names[i] if i < len(_names) else "",
+                                  class_name_of=lambda e: "ArrayProperty" if e["index"] == 0 else "IntProperty")
+    _blobs = {0: property_payload(0, 0x400000, 2, 1, 0, "ArrayProperty"),
+              1: property_payload(0, 0, 0, 1, 0, "IntProperty")}
+    if inner_record(_stub, _blobs, 0, "thing") != 1:
+        print("FAIL uscript-package: inner_record did not find the Inner record beside an array record")
+        return 1
+    if inner_record(_stub, _blobs, 0, "other") is not None:
+        print("FAIL uscript-package: inner_record found an Inner record under another name")
+        return 1
+    _linked = set_prop_next(property_payload(0, 0x80, 0, 1, 0, "IntProperty"), 9)
+    if prop_front(_linked)[0][2] != 9:
+        print("FAIL uscript-package: set_prop_next did not write the Next link")
         return 1
     if param_flags(0x400000, ["out", "optional", "coerce", "const"]) != 0x400000 | 0x80 | 0x100 | 0x10 | 0x800 | 0x1:
         print("FAIL uscript-package: param_flags does not set the measured bits")
@@ -6378,8 +6588,13 @@ def check(_args):
               % why)
         return 1
     why = uncompiled_edit_problem(mbase, mbase.replace("function DoIt()", "function DoIt(int N)", 1))
-    if not why or "declaration's header" not in why:
-        print("FAIL uscript-package: a signature edit of a modifier-carrying class was not refused: %r" % why)
+    if why is not None:
+        print("FAIL uscript-package: a signature edit of a modifier-carrying class was refused: %r" % why)
+        return 1
+    why = uncompiled_edit_problem(mbase, mbase.replace("simulated function Tick()",
+                                                       "simulated function Tick(int N)", 1))
+    if why is not None:
+        print("FAIL uscript-package: a signature edit of a modifier-led declaration was refused: %r" % why)
         return 1
     dbase = mbase.replace("class Probe extends Actor;\r\n",
                           "class Probe extends Actor;\r\nvar int Count[4];\r\n", 1)

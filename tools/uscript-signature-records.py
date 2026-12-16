@@ -53,7 +53,8 @@ def _module(name, filename):
 
 COLUMNS = ["package", "class", "function", "role", "order", "record", "name", "declared", "kind", "dkind",
            "dim", "dim_ok", "flags", "word", "flags_ok", "ref", "ref_ok", "verdict", "note",
-           "n_functions", "n_chain_ok", "n_no_decl", "n_sig_refused", "n_params", "n_returns", "n_locals"]
+           "n_functions", "n_chain_ok", "n_no_decl", "n_sig_refused", "n_params", "n_returns", "n_locals",
+           "inner_kind", "inner_flags", "inner_ok"]
 MARKERS = ("<!-- generated:signature-records -->", "<!-- /generated -->")
 
 
@@ -165,6 +166,7 @@ def _package_rows(entry, system, up, sd, ue2, words):
             flags_ok = "yes" if sflags == flags else "no"
             tail = up.property_tail(pay, off)
             refs = [v for _o, v in tail[2]] if tail else []
+            inner_kind, inner_flags, inner_ok = "", "", ""
             if kind_k == "ArrayProperty":
                 # the reference points at the compiler's `Inner` record: same name, Outer = this record
                 inner = None
@@ -178,6 +180,29 @@ def _package_rows(entry, system, up, sd, ue2, words):
                     dkind, elem = up.property_kind(up._angle("array<%s>" % ref_type), pkg, kinds)
                     ref_ok = "inner" if kinds.get(inner["index"] + 1) == dkind else "no"
                     ref_txt = refs[0]
+                    # The Inner record's own rule: class = the element's property class, `PropertyFlags` = the
+                    # element type's word, `ArrayDim` 1, reference = the element's (`type_reference`; two refs
+                    # for a `class<>` element, the trailing 0 for an enum-less `byte`).
+                    ipay = pkg.data[inner["offset"]:inner["offset"] + inner["size"]]
+                    try:
+                        _iv, ioff = up.prop_front(ipay)
+                        idim = struct.unpack_from("<i", ipay, ioff)[0]
+                        iflg = struct.unpack_from("<I", ipay, ioff + 4)[0]
+                        itail = up.property_tail(ipay, ioff)
+                        igot = [v for _o, v in (itail[2] if itail else [])]
+                    except (IndexError, struct.error):
+                        inner_ok = "no"
+                    else:
+                        ekind, eref = up.property_kind(ref_type, pkg, kinds)
+                        eword = up.type_word(ekind, eref, words)
+                        emeta = up.type_reference(pkg, kinds, "Class") if ekind == "ClassProperty" else 0
+                        erefnum = up.type_reference(pkg, kinds, eref) if eref else 0
+                        ewant = ([emeta, erefnum] if ekind == "ClassProperty"
+                                 else ([erefnum] if (erefnum or ekind == "ByteProperty") else []))
+                        inner_ok = "yes" if (kinds.get(inner["index"] + 1) == ekind and iflg == eword
+                                             and idim == 1 and igot == ewant) else "no"
+                    inner_kind = kinds.get(inner["index"] + 1) or ""
+                    inner_flags = "0x%X" % iflg
             elif kind_k == "ClassProperty":
                 meta = up.type_reference(pkg, kinds, "Class")
                 ref = up.type_reference(pkg, kinds, ref_type) if ref_type else 0
@@ -203,7 +228,7 @@ def _package_rows(entry, system, up, sd, ue2, words):
             rows.append(_row(entry, cls, fname, role, i, idx + 1, pkg.name(child["name"]),
                              _declared(ret_type, params, locals_, i), kinds.get(idx + 1) or "?", kind_k,
                              str(sdim), dim_ok, "0x%X" % sflags, "0x%X" % flags, flags_ok, str(ref_txt), ref_ok,
-                             verdict, note))
+                             verdict, note, inner_kind=inner_kind, inner_flags=inner_flags, inner_ok=inner_ok))
             cnt[role] += 1
     census = _row("(all)", "(census)", "(census)", "census", 0, 0, "", "", "", "", "", "", "", "", "", "", "",
                   "census", "package counters for %s" % entry,
@@ -232,7 +257,8 @@ def _row(package, cls, function, role, order, record, name, declared, kind, dkin
          "name": name, "declared": declared, "kind": kind, "dkind": dkind, "dim": dim, "dim_ok": dim_ok,
          "flags": flags, "word": word, "flags_ok": flags_ok, "ref": ref, "ref_ok": ref_ok, "verdict": verdict,
          "note": note}
-    for k in ("n_functions", "n_chain_ok", "n_no_decl", "n_sig_refused", "n_params", "n_returns", "n_locals"):
+    for k in ("n_functions", "n_chain_ok", "n_no_decl", "n_sig_refused", "n_params", "n_returns", "n_locals",
+              "inner_kind", "inner_flags", "inner_ok"):
         r[k] = kw.get(k, "")
     return r
 
@@ -269,6 +295,8 @@ def summarise(rows):
         out[col + "_yes"] = sum(1 for r in rec if r[col] == "yes")
     out["ref_yes"] = sum(1 for r in rec if r["ref_ok"] == "yes")
     out["ref_inner"] = sum(1 for r in rec if r["ref_ok"] == "inner")
+    out["inner_yes"] = sum(1 for r in rec if r.get("inner_ok") == "yes")
+    out["inner_no"] = sum(1 for r in rec if r.get("inner_ok") == "no")
     out["agree"] = sum(1 for r in rec if r["verdict"] == "agree")
     out["differ"] = sum(1 for r in rec if r["verdict"] == "differ")
     out["chain"] = sum(1 for r in rec if r["verdict"] == "chain")
@@ -280,8 +308,14 @@ def summarise(rows):
     return out
 
 
+INNER_EXC = [""]
+
+
 def block(rows):
     s = summarise(rows)
+    exc = ["%s.%s" % (r["class"], r["function"]) for r in rows if r.get("inner_ok") == "no"]
+    INNER_EXC[0] = (" -- the exception %s is the census's own `differ` row (a package-qualified struct name "
+                    "the word table keys by the struct's own name)" % ", ".join(exc)) if exc else ""
     n = lambda v: format(int(v), ",")
     rec = s["params"] + s["returns"] + s["locals"]
     return "\n".join([
@@ -292,10 +326,13 @@ def block(rows):
         "`PropertyFlags` on **%s of %s** (the type word OR the modifier bits -- `out` 0x100, `optional` 0x10, "
         "`const` 0x1, `coerce` 0x800, `Parm` 0x80; a return value OR 0x580; a local the word alone), and the "
         "type reference on **%s of %s** (`yes`) plus **%s** `ArrayProperty` records whose reference is the "
-        "compiler's `Inner` record, which agrees with the element's property class."
+        "compiler's `Inner` record, which agrees with the element's property class -- and those Inner records "
+        "carry the element's own rule (class, `PropertyFlags` = the element type's word, `ArrayDim` 1, "
+        "reference) on **%s of %s**%s."
         % (n(rec), n(s["functions"]), n(rec), n(s["params"]), n(s["returns"]), n(s["locals"]),
            n(s["chain_ok"]), n(s["functions"]), n(s["kind_ok"]), n(s["dim_ok_yes"]), n(rec),
-           n(s["flags_ok_yes"]), n(rec), n(s["ref_yes"]), n(rec), n(s["ref_inner"])),
+           n(s["flags_ok_yes"]), n(rec), n(s["ref_yes"]), n(rec), n(s["ref_inner"]),
+           n(s["inner_yes"]), n(s["ref_inner"]), INNER_EXC[0]),
         "",
         "Residue: **%s** rows `differ` and **%s** `chain`; **%s** functions carry no unique declaration in their "
         "class text and **%s** signatures do not parse (`note` on each row names the field that disagrees). The "
@@ -385,6 +422,14 @@ def check(csv_path):
             return 1
         bad = (r["dim_ok"] != "yes" or r["flags_ok"] != "yes" or r["ref_ok"] not in ("yes", "inner")
                or r["kind"] != r["dkind"])
+        if r.get("inner_ok") == "yes" and r["ref_ok"] != "inner":
+            print("FAIL uscript-signature-records: %s.%s %s reads inner_ok yes with ref_ok %s"
+                  % (r["class"], r["function"], r["name"], r["ref_ok"]))
+            return 1
+        if r.get("inner_ok") == "no" and r["verdict"] != "differ":
+            print("FAIL uscript-signature-records: %s.%s %s reads inner_ok no on a row whose own verdict is %s"
+                  % (r["class"], r["function"], r["name"], r["verdict"]))
+            return 1
         if r["verdict"] == "differ" and not bad:
             print("FAIL uscript-signature-records: %s.%s %s reads differ with every field agreeing"
                   % (r["class"], r["function"], r["name"]))
@@ -404,9 +449,9 @@ def check(csv_path):
             return 1
     s = summarise(rows)
     print("ok   uscript-signature-records: %d signature rows over %d functions (%d chain exactly), %d kind, "
-          "%d dim, %d flags, %d ref (+%d inner), %d differ, %d chain"
+          "%d dim, %d flags, %d ref (+%d inner, %d inner agree), %d differ, %d chain"
           % (len(rec), s["functions"], s["chain_ok"], s["kind_ok"], s["dim_ok_yes"], s["flags_ok_yes"],
-             s["ref_yes"], s["ref_inner"], s["differ"], s["chain"]))
+             s["ref_yes"], s["ref_inner"], s["inner_yes"], s["differ"], s["chain"]))
     return 0
 
 
@@ -444,9 +489,10 @@ def main():
         for r in rows:
             w.writerow(r)
     s = summarise(rows)
-    print("wrote %s: %d rows, %d functions (%d chain), %d kind, %d dim, %d flags, %d ref (+%d inner), %d differ, "
-          "%d chain" % (args.out, len(rows), s["functions"], s["chain_ok"], s["kind_ok"], s["dim_ok_yes"],
-                        s["flags_ok_yes"], s["ref_yes"], s["ref_inner"], s["differ"], s["chain"]))
+    print("wrote %s: %d rows, %d functions (%d chain), %d kind, %d dim, %d flags, %d ref (+%d inner, %d inner "
+          "agree), %d differ, %d chain" % (args.out, len(rows), s["functions"], s["chain_ok"], s["kind_ok"],
+                        s["dim_ok_yes"], s["flags_ok_yes"], s["ref_yes"], s["ref_inner"], s["inner_yes"],
+                        s["differ"], s["chain"]))
     if args.write_doc:
         write_doc(args.write_doc, rows)
     return 0

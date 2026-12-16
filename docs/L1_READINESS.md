@@ -1722,3 +1722,30 @@ stage PASS, manifest 17 identical + 1 expected edit. Three corrections came out 
 by its class (two `Font` imports in StargateGame). A parameter added or removed, a return value gained or
 dropped, a state declaration's signature and an `array<>` element-type change stay refused by name. Nothing
 boots.
+
+## A state-nested signature, an array's element type and a record added compile (measured 2026-12-16)
+
+The same-arity signature rule left three shapes refused; each is now written and measured through
+`tools/build.sh --target hybrid --emit --edit` on an edited class text (manifest **17 identical + 1 expected
+edit**, every stage PASS, nothing boots):
+
+* **a state-nested declaration**: its `Function` record is owned by the `State` export, resolved by
+  `declaration_export` with the state the declaration sits in. `AmbientCreatures/TransientAmbientPawn` state
+  `Wandering`'s `function Landed(vector HitNormal)` -> `float HitNormal`: `AmbientCreatures.u` 73,342 ->
+  **73,340** (the `Vector` struct record becomes a `FloatProperty`, the text one character shorter);
+* **an `array<X>` -> `array<Y>` element type**: the array record keeps its reference (the compiler's `Inner`
+  record beside it) and that record is rewritten from the new element's class, word and reference
+  (`inner_record`, `element_spec`); `inventory/signature_records.csv` now scores the rule on the **111** Inner
+  records -- **110 agree**, the exception being the census's own `differ` row (`GUI.u
+  GUIController.GetMutatorList`, a package-qualified struct name). `StargateMenus/VirtualKeyboardPanel`
+  `array<GUIButton>` -> `array<GUILabel>`: `StargateMenus.u` 285,884 -> **285,883**;
+* **a parameter added or a return value gained**: the child record is appended at the export table's end and
+  the `Children` chain relinked (the `Function`'s front slot 4 is the head, each record's `Next` its
+  successor). `function DestroyAll()` -> `DestroyAll(int N)`: 73,342 -> **73,383**; `function MakePermanent()`
+  -> `function int MakePermanent()`: 73,342 -> **73,375**; both plus a state parameter (`Landed(vector, int)`)
+  in one class: **73,435** with 3 payloads resized.
+
+**Still refused.** A record-set **removal** (a parameter or a return value dropped -- the export-table cut is
+`--drop`'s cascade; `function Landed(vector HitNormal)` -> `function Landed()` exits `RESULT FAIL` with `the
+parameter count drops 1 -> 0, a record-set removal the writer does not compile`), a scalar -> `array<>` change,
+and a signature change beside a record added. `docs/UNKNOWNS.md` U67's `RepOffset` is untouched.

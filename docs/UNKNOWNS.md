@@ -8681,7 +8681,23 @@ re-resolved). Measured on `IpDrv/InternetLink`: `int GetLastError()` -> `byte` 8
 Str` -> 83,127; `IpAddr Arg` -> `IpAddr Thing` -> 83,134; `string Str` -> `name Str` -> 83,118; every stage PASS,
 manifest 17 identical + 1 expected edit.
 
-**What remains open.** A parameter added or removed and a return value gained or dropped (record-set edits --
-`--drop`/`--add`); a state-nested declaration's signature; an `array<>` element-type change (it rewrites the
-`Inner` record); `docs/UNKNOWNS.md` U67's `RepOffset`. What would settle them: the `Inner`-record writer for
-arrays, the state path of `apply_signature_edits`, and a record-set signature edit built on `--drop`/`--add`.
+**Updated 2026-12-16: three of the four shapes are answered.** (1) A **state-nested declaration's** signature
+compiles: the lookup is `declaration_export` with the declaration's own state (`Outer` = the `State` export);
+`AmbientCreatures.TransientAmbientPawn` state `Wandering`'s `Landed(vector)` -> `float` builds 73,342 -> 73,340. (2) An
+**`array<X>` -> `array<Y>`** element type rewrites the `Inner` record beside the array (`inner_record` /
+`element_spec`: class = the element's property class, `PropertyFlags` = the element's type word, `ArrayDim` 1,
+reference = the element's `type_reference`), validated against the old element's rule first; the census scores
+that rule on the **111** Inner records (`inventory/signature_records.csv` columns `inner_kind`,
+`inner_flags`, `inner_ok`): **110 agree** and the exception is this census's own `differ` row
+(`GUI.GUIController.GetMutatorList`, a package-qualified struct name the word table keys by the struct's own
+name). `VirtualKeyboardPanel.constructKeyboard(array<GUIButton>)` -> `array<GUILabel>` builds 285,884 ->
+285,883. (3) A **parameter added or a return value gained** appends the child record at the export table's end
+and relinks the `Children` chain; `DestroyAll(int N)` builds 73,342 -> 73,383, `function int MakePermanent()`
+73,342 -> 73,375, both plus a state parameter added 73,435.
+
+**What remains open.** A record-set **removal** (a parameter or a return value dropped): the export-table cut
+is `--drop`'s cascade and the gate refuses it by name (`the parameter count drops 1 -> 0, a record-set removal
+the writer does not compile`). A record-set addition beside a rename or reorder of another signature record is
+refused too, and a scalar -> `array<>` change needs an `Inner` record the writer does not create.
+`docs/UNKNOWNS.md` U67's `RepOffset` is untouched. What would settle the removal: the cascade path applied to
+one child record (cutting the export, renumbering, and relinking the chain's predecessor).

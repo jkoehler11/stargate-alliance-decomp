@@ -24319,3 +24319,45 @@ no decompiled output, no boot.
   `RepOffset`; nothing boots (the disc experiment belongs to the runtime stream).
 - **Gates.** `make ci` (`uscript-signature-records --check` + its doc block; `uscript-package --check` drives the
   signature gate and the flag-bit fixtures), the artifact index/hashes loop, the four measured builds.
+
+
+### Execution notes (2026-12-16, the rest of a signature compiles: a state declaration, an array element, a record added)
+
+- **Task.** PLAN 6.1's compile stage refused three shapes of a signature beside the same-arity rewrite (PLAN
+  6.1; `docs/UNKNOWNS.md` U68's "what remains open"): a state-nested declaration's signature, an `array<X>` ->
+  `array<Y>` element type, and a record-set addition (a parameter added or a return value gained).
+- **State declaration.** Its `Function` record is owned by the `State` export, not the `Class`, so
+  `apply_signature_edits` resolves it with `declaration_export(pkg, kinds, hit, name, state=<hr.state_of>)`.
+  Built: `AmbientCreatures/TransientAmbientPawn` state `Wandering` `function Landed(vector HitNormal)` ->
+  `float HitNormal`, every stage PASS, `AmbientCreatures.u` 73,342 -> **73,340** (the `Vector` record 14 bytes
+  -> `FloatProperty` 13, text one character shorter).
+- **Array element.** The array record's reference is the compiler's `Inner` record beside it (same name, outer =
+  the array record, class = the element's property class, `PropertyFlags` = the element's type word, `ArrayDim`
+  1, reference = the element's `type_reference`); `inner_record` / `element_spec` are that rule and the writer
+  validates the shipped Inner against the **old** element before rewriting it. `tools/uscript-signature-records.py`
+  gains `inner_kind` / `inner_flags` / `inner_ok`: **110 of 111** Inner records agree, the exception this
+  census's own `differ` row (`GUI.u GUIController.GetMutatorList`, a package-qualified struct name).
+  Built: `StargateMenus/VirtualKeyboardPanel` `out array<GUIButton>` -> `array<GUILabel>`, every stage PASS,
+  `StargateMenus.u` 285,884 -> **285,883**.
+- **A record added.** A parameter added or a return value gained appends the child record at the export table's
+  end (name appended when absent) and relinks the `Children` chain -- `Function` front slot 4 is the head, each
+  record's front `Next` its successor's export number; the rewritten Function front is added to
+  `fronts_touched` so the body pass re-locates it (without that the wider compact index shifted the name offset
+  and the build said `the shipped size dword is 8192, the rule says 32`). `uncompiled_edit_problem` admits a
+  parameter added and a return value gained and still refuses a **removal** by name. Built:
+  `function DestroyAll()` -> `DestroyAll(int N)` 73,342 -> **73,383**; `function MakePermanent()` ->
+  `function int MakePermanent()` 73,342 -> **73,375**; both plus the state parameter `Landed(vector, int)`
+  73,342 -> **73,435** (3 payloads resized); each manifest **17 identical + 1 expected edit**. Refusal measured:
+  `Landed(vector HitNormal)` -> `Landed()` exits `RESULT FAIL` with `the parameter count drops 1 -> 0, a
+  record-set removal the writer does not compile`.
+- **Docs.** `docs/COMPILE.md` (the generated signature block re-rendered, the refusal sentences corrected, new
+  section), `docs/L1_READINESS.md`, `docs/UNKNOWNS.md` U68, `tools/uscript-package.py` and
+  `tools/uscript-signature-records.py` (`--check` drives the state/addition fixtures, `inner_record`,
+  `set_prop_next`), the regenerated `inventory/signature_records.csv`, the index/hashes pair, this note.
+- **Not in this PR.** Nothing boots (the edited packages are the disc experiment's input); a record-set
+  removal, a scalar -> `array<>` change and a record added beside a rename/reorder stay refused by name;
+  U67's `RepOffset` untouched.
+- **Gates.** `make ci` (`uscript-package --check` drives the signature gate, the parameter-added and
+  return-gained admits, the removal refusals, `inner_record` and `set_prop_next`;
+  `uscript-signature-records --check` and its doc block), the artifact index/hashes loop, the six measured
+  `tools/build.sh --target hybrid --emit` runs.

@@ -2309,7 +2309,7 @@ of their own -- the `Function`'s `Children` chain -- so a signature edit is a re
 `make ci`) scores the rule on the 18 packages against the class text:
 
 <!-- generated:signature-records -->
-**21,126 function-owned records over 10,148 functions follow the signature's rule, and the residue is named** (`inventory/signature_records.csv`; `tools/uscript-signature-records.py`): of the **21,126** records whose function the class text declares (11,047 parameters, 3,400 return values, 6,679 locals), **10,135 of 10,148** functions chain `parameters, ReturnValue, locals` exactly, the kind agrees on **21,081**, `ArrayDim` on **21,081 of 21,126**, `PropertyFlags` on **21,079 of 21,126** (the type word OR the modifier bits -- `out` 0x100, `optional` 0x10, `const` 0x1, `coerce` 0x800, `Parm` 0x80; a return value OR 0x580; a local the word alone), and the type reference on **20,970 of 21,126** (`yes`) plus **111** `ArrayProperty` records whose reference is the compiler's `Inner` record, which agrees with the element's property class.
+**21,126 function-owned records over 10,148 functions follow the signature's rule, and the residue is named** (`inventory/signature_records.csv`; `tools/uscript-signature-records.py`): of the **21,126** records whose function the class text declares (11,047 parameters, 3,400 return values, 6,679 locals), **10,135 of 10,148** functions chain `parameters, ReturnValue, locals` exactly, the kind agrees on **21,081**, `ArrayDim` on **21,081 of 21,126**, `PropertyFlags` on **21,079 of 21,126** (the type word OR the modifier bits -- `out` 0x100, `optional` 0x10, `const` 0x1, `coerce` 0x800, `Parm` 0x80; a return value OR 0x580; a local the word alone), and the type reference on **20,970 of 21,126** (`yes`) plus **111** `ArrayProperty` records whose reference is the compiler's `Inner` record, which agrees with the element's property class -- and those Inner records carry the element's own rule (class, `PropertyFlags` = the element type's word, `ArrayDim` 1, reference) on **110 of 111** -- the exception GUIController.GetMutatorList is the census's own `differ` row (a package-qualified struct name the word table keys by the struct's own name).
 
 Residue: **2** rows `differ` and **45** `chain`; **2,272** functions carry no unique declaration in their class text and **52** signatures do not parse (`note` on each row names the field that disagrees). The `coerce` word is 0x800, not 0x20: 0x20 is `CPF_Net` and no shipped parameter record carries it for a `coerce` modifier.
 <!-- /generated -->
@@ -2334,8 +2334,9 @@ each changed declaration's `Children` chain, validates each changed record again
 it from the new rule: the export's name index moves to a renamed parameter (the name appended when the table
 lacks it), the record's class moves when the property kind changes, `ArrayDim` is `resolve_dim` against the class
 and its ancestors' `const`s, and the reference bytes are **carried** when the kind and the reference type name
-are unchanged or rebuilt by `type_reference` when the type changed. An `array<>` element-type change is refused
-by name (it rewrites the `Inner` record).
+are unchanged or rebuilt by `type_reference` when the type changed. An `array<X>` element-type change rewrites
+the `Inner` record beside the array, and a state-nested declaration, a parameter added or a return value gained
+compiled in the next section.
 
 Measured through `tools/build.sh --target hybrid --emit --edit IpDrv/InternetLink=...` -- all four every stage
 PASS, manifest **17 identical + 1 expected edit**:
@@ -2347,9 +2348,51 @@ PASS, manifest **17 identical + 1 expected edit**:
 | `IpAddrToString( IpAddr Arg )` -> `( IpAddr Thing )` | child record name `Arg` -> **`Thing`** (name appended); `IpDrv.u` 83,120 -> **83,134** |
 | `bool StringToIpAddr( string Str, ... )` -> `name Str` | `str` record class **StrProperty -> NameProperty**, flags 0x400080 -> **0x80**; `IpDrv.u` 83,120 -> **83,118** |
 
-**What it does not prove.** Nothing boots. A parameter added or removed, a return value gained or dropped, a
-state-nested declaration's signature, an `array<>` element-type change and a resize under `--keep-payload-sizes`
-are refused by name; `docs/UNKNOWNS.md` U67's `RepOffset` is untouched.
+**What it does not prove.** Nothing boots. At this head a record-set **removal** (a parameter or a return value
+dropped) and a resize under `--keep-payload-sizes` are refused by name; the other three shapes the same section
+left refused -- a state-nested declaration, an `array<>` element-type change and a record added -- are the next
+section's. `docs/UNKNOWNS.md` U67's `RepOffset` is untouched.
+
+## The rest of a signature compiles: a state declaration, an array's element, a record added (measured 2026-12-16)
+
+The previous section left four shapes of a signature refused. Three of them are the same rule read further
+(`docs/UNKNOWNS.md` U68's residue):
+
+* **a state-nested declaration's** `Function` record is owned by the `State` export, not the `Class`; the lookup
+  is `declaration_export(pkg, kinds, hit, name, state=...)` with the state the declaration sits in
+  (`hr.state_of(hr.state_spans(new), span)`), and the chain rewrite is the same one a class-level declaration
+  gets. `AmbientCreatures/TransientAmbientPawn` state `Wandering`'s `function Landed(vector HitNormal)` ->
+  `float HitNormal`: every stage PASS, `AmbientCreatures.u` 73,342 -> **73,340** bytes (the `Vector` struct
+  record 14 bytes becomes a `FloatProperty` 13, the text one character shorter);
+* **an `array<X>` -> `array<Y>` element type** does not move the array record's reference: it names the
+  compiler's `Inner` record beside the array (same name, `Outer` = the array record, `ArrayDim` 1), whose own
+  class, `PropertyFlags` word and reference are the element's (`inner_record` / `element_spec`). The census now
+  scores that rule on the **111** Inner records the corpus declares from text: **110 agree**, and the one
+  exception is the census's own `differ` row (`GUI.u GUIController.GetMutatorList`, whose declaration spells
+  the package-qualified struct name `GUI.GUIMutatorRecord`, which the word table keys by the struct's own
+  name). The writer validates the shipped Inner against the **old** element's rule and refuses a record it
+  cannot explain. `StargateMenus/VirtualKeyboardPanel`
+  `final function constructKeyboard(string Keytops, out array<GUIButton> Keyboard)` -> `array<GUILabel>`:
+  every stage PASS, the Inner record's class moves `ObjectProperty` with its reference, `StargateMenus.u`
+  285,884 -> **285,883** bytes;
+* **a parameter added or a return value gained** appends the new child record at the export table's end (its
+  name appended to the table when absent) and relinks the whole chain -- the `Function` front's slot 4 is its
+  `Children` head, each record's front `Next` its successor's export number, and the rewritten front is added to
+  `fronts_touched` so the body pass re-locates the payload before it reads the size dword (without it the
+  front's wider compact index shifted the name offset and the build refused `the shipped size dword is 8192,
+  the rule says 32`). Built: `function DestroyAll()` -> `DestroyAll(int N)` gives `AmbientCreatures.u` 73,342 ->
+  **73,383** (2 payloads resized); `function MakePermanent()` -> `function int MakePermanent()` gives 73,342 ->
+  **73,375**; both in one class with a state parameter added too (`Landed(vector, int)`) gives **73,435** with
+  3 payloads resized -- each every stage PASS, manifest **17 identical + 1 expected edit**.
+
+**What is still refused.** A record-set **removal** (a parameter or a return value dropped: the export-table
+cut is `--drop`'s cascade, and the gate names it `a record-set removal the writer does not compile`); a
+`{scalar} -> array<>` change needs an `Inner` record this writer does not create; a record-set addition beside
+a rename or reorder of another signature record. Measured refusal: `function Landed(vector HitNormal)` ->
+`function Landed()` in one class exits `RESULT FAIL` with `the parameter count drops 1 -> 0, a record-set
+removal the writer does not compile`.
+
+**What it does not prove.** Nothing boots: the edited packages are the disc experiment's input.
 
 ## What still has to be true before 3.6 can start
 
@@ -2385,7 +2428,10 @@ are refused by name; `docs/UNKNOWNS.md` U67's `RepOffset` is untouched.
    **`replication { }`** entries / `persistent` statement compile into the property bits and the function's
    `NetReliable` bit (152 classes, 5,247 of 5,247 pairs; a `Net` flip refused on the unmeasured `RepOffset`,
    U67), and a declaration that carries modifier words is inside the gate's span (3,679 of 12,062 were
-   not).
+   not); a **signature** compiles for a state-nested declaration and for an `array<X>` -> `array<Y>` element
+   type too, and a recorded **addition** (a parameter added or a return value gained) appends its child record
+   and relinks the chain, while a record-set removal (a parameter or a return value dropped) stays refused --
+   the two sections above.
 2. ~~**A block for the seven contradicted classes.**~~ **Settled -- they carry none.** `Engine.Armor`,
    `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
    `StargateMenus.MultiplayerMapFileList` and `StargateVehicles.VehicleRemoteTurret` were the page's last data gap,
