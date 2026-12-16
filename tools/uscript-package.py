@@ -710,9 +710,16 @@ def _split_top(text):
 def property_kind(typ, pkg, kinds):
     """`(kind, reference type name)` for a declared type, from the class text and this package's tables.
 
-    A primitive is its own kind, `array<...>` an `ArrayProperty`, `class<...>` a `ClassProperty`, an **enum name**
-    a `ByteProperty` (an enum is an export or import whose class is `Enum`, and the record's reference is it), and a
-    bare name is a `StructProperty` when the package holds a struct of that name and an `ObjectProperty` otherwise.
+    A primitive is its own kind, `array<...>` an `ArrayProperty`, `class<...>` a `ClassProperty`, a bare
+    `pointer` a `PointerProperty`, an **enum name** a `ByteProperty` (an enum is an export or import whose
+    class is `Enum`, and the record's reference is it), and a bare name is a `StructProperty` when the
+    package holds a struct of that name and an `ObjectProperty` otherwise.
+
+    The declaration may spell its type's keyword in front of the name (`var enum EPhysics Physics;`,
+    `var struct Pair P;`, 58 class-level declarations); the keyword is dropped before the lookup. The kind
+    rule reads **11,415 of 11,416** class-level property records (`inventory/class_var_records.csv`,
+    `kind_ok`): the exception is `Engine.LevelInfo.EventCache`, declared `array<Name> EventCache[64]` but
+    written as a `NameProperty`, which the writer refuses rather than guessing.
 
     Two readings this took from the local census (`inventory/local_records.csv`, `tools/uscript-locals.py`):
 
@@ -724,9 +731,16 @@ def property_kind(typ, pkg, kinds):
       on the part after the last dot.
     """
     t = typ.strip()
+    while True:
+        m_te = re.match(r"(?i)^(?:enum|struct)\s+(.*)$", t)
+        if not m_te:
+            break
+        t = m_te.group(1).strip()
     if "." in t and not t.lower().startswith(("array", "class", "delegate")):
         t = t.rsplit(".", 1)[1].strip()
     low = t.lower()
+    if low == "pointer":
+        return "PointerProperty", ""
     if low.startswith("array"):
         return "ArrayProperty", _angle(t)
     if low.startswith("class"):
@@ -2184,19 +2198,58 @@ def _state_code_spans(masked):
     return spans
 
 
+def prim_word(kind):
+    """The `PropertyFlags` type word of a primitive property kind: `0x400000` on `StrProperty`, else 0."""
+    return 0x400000 if kind == "StrProperty" else 0
+
+
+def apply_prim_type_record(pkg, kinds, rec, pay, fe, flags, old_kind, new_kind):
+    """`((new_flags, new_ref_bytes, new_class), None)` or `(None, problem)` for one primitive type change.
+
+    Validates the shipped record against the old primitive type's rule (`kind`, the word bit, and the type
+    reference list) before writing the new word and reference list; a change of kind also moves the record's
+    export class (`property_class_import`). The record's residual bits are carried.
+    """
+    if kinds.get(rec["index"] + 1) != old_kind:
+        return None, "the record is a %s, not the %s the old declaration spells" % (
+            kinds.get(rec["index"] + 1), old_kind)
+    old_word, new_word = prim_word(old_kind), prim_word(new_kind)
+    if old_word:
+        if (flags & old_word) != old_word:
+            return None, "the shipped flags 0x%08X do not carry the %s type word 0x%X" % (
+                flags, old_kind, old_word)
+    elif flags & 0x400000:
+        return None, "the shipped flags 0x%08X carry the ctor word a %s does not have" % (flags, old_kind)
+    tail = property_tail(pay, fe)
+    got = [v for _o, v in (tail[2] if tail else [])]
+    want = [0] if old_kind == "ByteProperty" else []
+    if got != want:
+        return None, "the shipped type references read %r, the %s rule gives %r" % (got, old_kind, want)
+    new_cls = None
+    if new_kind != old_kind:
+        new_cls = property_class_import(pkg, new_kind)
+        if new_cls is None:
+            return None, "the imports name no %s record class" % new_kind
+    new_flags = (flags & ~old_word) | new_word
+    new_refs = pw.write_index(0) if new_kind == "ByteProperty" else b""
+    return (new_flags & 0xFFFFFFFF, new_refs, new_cls), None
+
+
 def var_edit_problem(o_vars, n_vars, renames=None, allowed=()):
-    """`None` when the class text's depth-0 `var` declarations differ only in modifiers/category; else why.
+    """`None` when the class text's depth-0 `var` declarations differ in fields an edit compiles; else why.
 
     The change loop compiles a `var` line into its property record (flags word, category and dim), so an edit
     may change a declaration's modifiers or its `var(X)` category -- including a declaration that spells its
     own type inline (`var(Display) enum EShape { ... } Shape;`, 56 inline enums and 2 inline structs over the
     corpus). An inline block's *members* are not that record: the enum/struct is an export of its own, so an
     edit that changes its name or kind is refused by name. An inline enum's member list is compiled into its
-    `Enum` export payload (`apply_enum_edits`); an inline struct's by the struct rule (`apply_struct_edits`). Adding or removing a
-    declaration, or changing its type or dimension, is a record-set edit and belongs to `--add`/`--drop`; a
-    modifier whose bit the measured table does not carry is refused by name rather than written with a
-    guessed word. `allowed` is the set of names the run's `--add`/`--drop` own -- a `var` named there is the
-    edit, not a change to compile.
+    `Enum` export payload (`apply_enum_edits`); an inline struct's by the struct rule (`apply_struct_edits`).
+    A **primitive type change** (`int` -> `float`, `string` -> `name`, `byte` -> `int`, ...) compiles: the
+    record's kind, type word and reference list are the measured rule (`prim_type_edit`), and a change to
+    any other type is refused by name. Adding or removing a declaration, or changing its dimension, is a
+    record-set edit and belongs to `--add`/`--drop`; a modifier whose bit the measured table does not carry
+    is refused by name rather than written with a guessed word. `allowed` is the set of names the run's
+    `--add`/`--drop` own -- a `var` named there is the edit, not a change to compile.
     """
     o_map, n_map = uv.decl_map(o_vars), uv.decl_map(n_vars)
     allow = {str(a).lower() for a in (allowed or ())}
@@ -2223,11 +2276,12 @@ def var_edit_problem(o_vars, n_vars, renames=None, allowed=()):
                         "--add/--drop (docs/COMPILE.md)" % a["name"])
             # a renamed inline type is the declaration rename the enum/struct rule compiles; its member list is
             # compiled into its payload (`apply_enum_edits` / `struct_edit_problem`), so neither is refused here.
-        ta = re.sub(r"\s+", " ", (a.get("type") or "")).strip().lower()
-        tb = re.sub(r"\s+", " ", (b.get("type") or "")).strip().lower()
-        if ta != tb and not uv.type_renamed(a.get("type"), b.get("type"), tr):
-            return ("the edit changes the type or dimension of the class `var` %r (%s -> %s); its modifiers, "
-                    "category and `[n]` dimension are compiled by an edit, its type is not (docs/COMPILE.md)"
+        ta = uv.norm_type_text(a.get("type"))
+        tb = uv.norm_type_text(b.get("type"))
+        if ta != tb and not uv.type_renamed(a.get("type"), b.get("type"), tr) and not uv.prim_type_edit(a, b):
+            return ("the edit changes the class `var` %r to a type this writer does not compile (%s -> %s); "
+                    "a primitive type change compiles, any other type change is refused by name "
+                    "(docs/COMPILE.md)"
                     % (a["name"], "/".join(uv.var_signature(a)), "/".join(uv.var_signature(b))))
         if set(a["modifiers"]) != set(b["modifiers"]) or (a.get("category") is None) != (b.get("category") is None):
             bad = uv.unfitted(a["modifiers"]) + uv.unfitted(b["modifiers"])
@@ -2249,8 +2303,9 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
     there from the declaration (`resolve_dim`, a number or the class's own `const`) -- the shipped dword
     follows the declaration on **11,414 of 11,414** class-level records the text resolves
     (`inventory/class_var_records.csv`). Bits the declaration does not own -- a `replication` statement's
-    `0x20`/`0x80000`, the type's word -- are left as shipped, and the type reference bytes are carried
-    untouched (a type change is refused above).
+    `0x20`/`0x80000` -- are left as shipped, and the type reference bytes are carried untouched unless a
+    **primitive type change** rewrites the record's class, type word and reference list
+    (`apply_prim_type_record`; any other type change is refused above).
     """
     problems = []
     cls = pkg.name(hit["name"])
@@ -2263,8 +2318,9 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
         old_cat = uv.category_name(a, cls)
         dim_old = (a.get("dim") or "").strip()
         dim_new = (b.get("dim") or "").strip()
+        pe = uv.prim_type_edit(a, b)
         if a["modifiers"] == b["modifiers"] and (old_cat or "").lower() == (want_cat or "").lower() \
-                and (old_cat is None) == (want_cat is None) and dim_old == dim_new:
+                and (old_cat is None) == (want_cat is None) and dim_old == dim_new and not pe:
             continue
         rec = next((e for e in pkg.exports if kinds.get(e["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"})
                     and e["outer"] == hit["index"] + 1 and pkg.name(e["name"]).lower() == nm), None)
@@ -2300,6 +2356,15 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
             new_flags |= 0x1
         net = pay[off2:off2 + 2] if (flags & 0x20) else b""
         rest = pay[off2 + (2 if (flags & 0x20) else 0):]
+        if pe:
+            info, why = apply_prim_type_record(pkg, kinds, rec, pay, fe, flags, pe[0], pe[1])
+            if why:
+                problems.append("%s.%s: %s" % (cls, a["name"], why))
+                continue
+            new_flags, rest, new_cls = info
+            if new_cls is not None:
+                rec["class"] = new_cls
+            st["var_type_changed"] = st.get("var_type_changed", 0) + 1
         old_dim = struct.unpack_from("<i", pay, fe)[0]
         want_old_dim = resolve_dim(a.get("dim"), old, anc) if a.get("dim") is not None else 1
         if want_old_dim is not None and old_dim != want_old_dim:
@@ -2432,6 +2497,9 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
     Category index -- the same rule `apply_var_edits` applies to a class-level `var`, with the **struct's** own
     name as the `var()` category. A member's record is found by its `outer` (the Struct export) and its name;
     the record kinds are `PROPERTY_KINDS` plus `PointerProperty`, which is what a `var pointer` member is.
+    A member's **primitive type change** rewrites that record's class, type word and reference list
+    (`apply_prim_type_record`) beside its modifiers/category/dimension; other type changes are refused by
+    `struct_edit_problem`.
     """
     problems = []
     cls = pkg.name(hit["name"])
@@ -2461,7 +2529,8 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
                    or (uv.category_name(am[m], a["name"]) or "").lower()
                    != (uv.category_name(bm[m], b["name"]) or "").lower()
                    or (uv.category_name(am[m], a["name"]) is None)
-                   != (uv.category_name(bm[m], b["name"]) is None)]
+                   != (uv.category_name(bm[m], b["name"]) is None)
+                   or bool(uv.prim_type_edit(am[m], bm[m]))]
         if not renamed and a["mods"] == b["mods"] and not changed \
                 and (a["base"] or "").lower() == (b["base"] or "").lower():
             continue
@@ -2628,6 +2697,16 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
                 new_flags |= 0x1
             net = pay[off2:off2 + 2] if (flags & 0x20) else b""
             rest = pay[off2 + (2 if (flags & 0x20) else 0):]
+            mpe = uv.prim_type_edit(da, db)
+            if mpe:
+                info, why = apply_prim_type_record(pkg, kinds, mrec, pay, fe, flags, mpe[0], mpe[1])
+                if why:
+                    problems.append("%s.%s.%s: %s" % (cls, b["name"], da["name"], why))
+                    continue
+                new_flags, rest, new_cls = info
+                if new_cls is not None:
+                    mrec["class"] = new_cls
+                st["struct_type_changed"] = st.get("struct_type_changed", 0) + 1
             # A member's `[n]` dimension is its record's `ArrayDim`, the four bytes after the three-value front
             # (the class `var` rule): resolved through the class's own `const`s and its ancestors', the shipped
             # dword must follow the old declaration and the new one is written from the new text.
@@ -3442,14 +3521,87 @@ def _var_cut(text, d, vname, decls):
     return start, cut
 
 
-def drop_var_declaration(text, vname, masked=None):
-    """The class text with the depth-0 `var` statement that declares `vname` cut out: `(new_text, (chars, lines))`.
+def _var_statement_declarators(raw, same):
+    """`(body_start, [(start, end), ...])` for the comma-separated declarators of one `var` statement."""
+    if not raw.endswith(";"):
+        raise ValueError("the `var` statement does not end on its `;`")
+    semi = len(raw) - 1
+    m = re.match(r"\s*var\s*(?:\([^)]*\))?\s*", raw, re.I)
+    i = m.end() if m else 0
+    while True:
+        m2 = re.match(r"([A-Za-z_]\w*)\s+", raw[i:semi])
+        if m2 and m2.group(1).lower() in uv.MOD_WORDS:
+            i += m2.end()
+        else:
+            break
+    body = raw[i:semi]
+    segs, depth, cur = [], 0, 0
+    for k, c in enumerate(body):
+        if c in "<([{":
+            depth += 1
+        elif c in ">)]}":
+            depth = max(0, depth - 1)
+        elif c == "," and depth == 0:
+            segs.append((i + cur, i + k))
+            cur = k + 1
+    segs.append((i + cur, i + len(body)))
+    if len(segs) != len(same):
+        raise ValueError("the `var` statement splits into %d declarator(s), not %d"
+                         % (len(segs), len(same)))
+    for idx, (a, b) in enumerate(segs):
+        seg = raw[a:b].strip()
+        d = same[idx]
+        if idx == 0:
+            if not re.search(r"(?<![A-Za-z0-9_])%s(?:\s*\[[^\]]*\])?$" % re.escape(d["name"]), seg):
+                raise ValueError("the first `var` declarator does not name %r" % d["name"])
+        elif not re.match(r"(?i)^%s(?:\s*\[[^\]]*\])?$" % re.escape(d["name"]), seg):
+            raise ValueError("the `var` declarator %r does not read as %r" % (seg[:40], d["name"]))
+    return i, segs
 
-    The cut is the whole statement (its line, its indent, the line ending and one blank line if the source had
-    one) -- the shape `drop_declaration` cuts a function with. A statement that declares several names
-    (`var int A, B;`) is refused by name rather than cutting the other names out with it.
+
+def _drop_var_declarator(raw, same, vname):
+    """The one `var` statement `raw` with the declarator named `vname` removed, the rest kept."""
+    idx = next((k for k, x in enumerate(same) if x["name"].lower() == vname.lower()), None)
+    if idx is None:
+        raise ValueError("the `var` statement does not declare %r" % vname)
+    _bs, segs = _var_statement_declarators(raw, same)
+    if len(segs) < 2:
+        raise ValueError("the `var` statement declares only %r" % vname)
+    if idx == 0:
+        seg0 = raw[segs[0][0]:segs[0][1]]
+        m = re.search(r"(?<![A-Za-z0-9_])%s(?:\s*\[[^\]]*\])?\s*$" % re.escape(same[0]["name"]), seg0)
+        if not m or not seg0[:m.start()].strip():
+            raise ValueError("the first `var` declarator does not read as a type and %r" % same[0]["name"])
+        nxt = raw[segs[1][0]:segs[1][1]].strip()
+        new_seg0 = seg0[:m.start()] + nxt
+        new_raw = raw[:segs[0][0]] + new_seg0 + raw[segs[1][1]:]
+    else:
+        new_raw = raw[:segs[idx - 1][1]] + raw[segs[idx][1]:]
+    decls2, probs2 = uv.parse_class_vars(new_raw)
+    names2 = [x["name"].lower() for x in decls2]
+    want = [x["name"].lower() for k, x in enumerate(same) if k != idx]
+    if probs2 or names2 != want:
+        raise ValueError("the edited `var` statement does not read back as its remaining declarations")
+    return new_raw
+
+
+def drop_var_declaration(text, vname, masked=None):
+    """The class text with the declaration named `vname` cut out: `(new_text, (chars, lines))`.
+
+    A statement that declares one name is cut whole (its line, its indent, the line ending and one blank line
+    if the source had one) -- the shape `drop_declaration` cuts a function with. A statement that declares
+    several names (`var int A, B;`, 280 statements over the corpus) keeps the other names: the dropped
+    declarator is cut from the comma list, and when it is the first one its type prefix is carried onto the
+    next declarator (`var int A, B;` dropping A gives `var int B;`). The statement's line ending stays, so
+    the cut's line count is 0 and `chars` is the character difference.
     """
     decls, d = _var_decl_hit(text, vname, masked)
+    same = [x for x in decls if x["span"] == d["span"]]
+    start, end = d["span"]
+    if len(same) > 1:
+        new_raw = _drop_var_declarator(text[start:end], same, vname)
+        new_text = text[:start] + new_raw + text[end:]
+        return new_text, (len(text) - len(new_text), 0)
     start, cut = _var_cut(text, d, vname, decls)
     gone = text[start:cut]
     return text[:start] + text[cut:], (len(gone), gone.count("\n"))
@@ -7219,12 +7371,42 @@ def check(_args):
         return 1
     sig_edit = base.replace("var int Count;", "var float Count;", 1)
     why = uncompiled_edit_problem(base, sig_edit)
-    if not why or "changes the type or dimension" not in why:
-        print("FAIL uscript-package: a `var` type edit was not refused with its own reason: %r" % why)
+    if why is not None:
+        print("FAIL uscript-package: a primitive `var` type edit was refused: %r" % why)
         return 1
-    why = uncompiled_edit_problem(base, sig_edit, state_ok=True)
-    if not why or "changes the type or dimension" not in why:
-        print("FAIL uscript-package: a `var` type edit was admitted under state_ok: %r" % why)
+    sig_edit = base.replace("var int Count;", "var actor Count;", 1)
+    why = uncompiled_edit_problem(base, sig_edit)
+    if not why or "does not compile" not in why:
+        print("FAIL uscript-package: a non-primitive `var` type edit was admitted: %r" % why)
+        return 1
+    if uv.prim_type_edit({"type": "int"}, {"type": "string"}) != ("IntProperty", "StrProperty") or \
+            uv.prim_type_edit({"type": "int"}, {"type": "Actor"}):
+        print("FAIL uscript-package: prim_type_edit reads the primitive table wrong")
+        return 1
+    # a primitive record rewrite: the record's class, type word and references move; a record that does not
+    # follow the old type's rule is refused
+    _pnames = ["Actor", "IntProperty", "StrProperty", "ByteProperty", "Class"]
+    _synth = types.SimpleNamespace(
+        imports=[{"name": 1, "class": 4}, {"name": 2, "class": 4}, {"name": 3, "class": 4}],
+        exports=[{"index": 0, "class": 1, "super": 0, "outer": 1, "name": 0}],
+        name=lambda i: _pnames[i] if i < len(_pnames) else "",
+        class_name_of=lambda e: _pnames[e["class"]] if e["class"] > 0 else "")
+    _rec = {"index": 0}
+    _pay = property_payload(0, 0, 0, 1, 0, "IntProperty")
+    _fe = prop_front(_pay)[1]
+    _info, _why = apply_prim_type_record(_synth, {1: "IntProperty"}, _rec, _pay, _fe, 0, "IntProperty", "StrProperty")
+    if _why or _info[0] != 0x400000 or _info[1] != b"" or _info[2] is None:
+        print("FAIL uscript-package: apply_prim_type_record int -> string wrote %r / %r" % (_info, _why))
+        return 1
+    _info2, _why2 = apply_prim_type_record(_synth, {1: "IntProperty"}, _rec, _pay, _fe, 0x400000, "IntProperty",
+                                           "FloatProperty")
+    if not _why2 or "ctor word" not in _why2:
+        print("FAIL uscript-package: a record carrying a ctor word for an int was not refused: %r" % _why2)
+        return 1
+    _info3, _why3 = apply_prim_type_record(_synth, {1: "IntProperty"}, _rec, _pay, _fe, 0, "IntProperty", "ByteProperty")
+    if _why3 or _info3[1] != b"\x00":
+        print("FAIL uscript-package: apply_prim_type_record int -> byte did not write the zero reference: %r / %r"
+              % (_info3, _why3))
         return 1
     var_mod = base.replace("var int Count;", "var config int Count;", 1)
     if uncompiled_edit_problem(base, var_mod) is not None:
@@ -7262,14 +7444,20 @@ def check(_args):
     if insert_declaration(vcut, vdecl, "@%d" % vat)[0] != vbase:
         print("FAIL uscript-package: inserting a dropped `var` back at its offset is not the original text")
         return 1
-    try:
-        drop_var_declaration(vbase, "Speed")
-        print("FAIL uscript-package: a `var` statement declaring two names was cut for one of them")
+    # A statement declaring several names keeps the others: dropping one declarator cuts it from the comma
+    # list, and dropping the first carries the type prefix onto the next one.
+    v2 = drop_var_declaration(vbase, "Speed")
+    if v2[0].count("var float MaxSpeed;") != 1 or "Speed," in v2[0]:
+        print("FAIL uscript-package: dropping Speed from `var float Speed, MaxSpeed;` gave %r" % v2)
         return 1
-    except ValueError as exc:
-        if "also declares" not in str(exc):
-            print("FAIL uscript-package: a two-name `var` statement was refused with %r" % exc)
-            return 1
+    v3 = drop_var_declaration(vbase, "MaxSpeed")
+    if v3[0].count("var float Speed;") != 1 or "MaxSpeed" in v3[0]:
+        print("FAIL uscript-package: dropping MaxSpeed from `var float Speed, MaxSpeed;` gave %r" % v3)
+        return 1
+    v4 = drop_var_declaration(vbase.replace("Speed, MaxSpeed", "Speed, Middle, MaxSpeed"), "Middle")
+    if v4[0].count("var float Speed, MaxSpeed;") != 1:
+        print("FAIL uscript-package: dropping a middle declarator gave %r" % v4)
+        return 1
     try:
         drop_var_declaration(vbase, "Nope")
         print("FAIL uscript-package: dropping a `var` the text does not declare was not refused")
@@ -7442,12 +7630,17 @@ def check(_args):
         print("FAIL uscript-package: an inline-enum rename was refused with its own reason: %r" % why)
         return 1
     why = uncompiled_edit_problem(ibase, ibase.replace("Var config int Capital;", "Var config float Capital;", 1))
-    if not why or "changes the type or dimension" not in why:
-        print("FAIL uscript-package: a capital-`Var` type edit was not refused: %r" % why)
+    if why is not None:
+        print("FAIL uscript-package: a capital-`Var` primitive type edit was refused: %r" % why)
+        return 1
+    why = uncompiled_edit_problem(ibase, ibase.replace("Var config int Capital;", "Var config actor Capital;", 1))
+    if not why or "does not compile" not in why:
+        print("FAIL uscript-package: a capital-`Var` non-primitive type edit was admitted: %r" % why)
         return 1
     # a `struct` block is a `Struct` export plus one property record per member: an edit may change the
-    # struct's modifier words, its `extends` base (`Super`) and a member's modifiers/category; the set and a
-    # member's type are refused, and the struct block's text is a span the change loop compiles.
+    # struct's modifier words, its `extends` base (`Super`) and a member's modifiers/category or primitive
+    # type; the set and any other type change are refused, and the struct block's text is a span the change
+    # loop compiles.
     sbase = ("class Probe extends Actor;\r\n"
              "struct Range2\r\n"
              "{\r\n"
@@ -7464,6 +7657,7 @@ def check(_args):
         return 1
     for old_s, new_s, label in (("\tvar config float Max;", "\tvar(Collision) float Max;", "struct member category"),
                                  ("\tvar() float Min;", "\tvar() editconst float Min;", "struct member modifier"),
+                                 ("\tvar() float Min;", "\tvar() byte Min;", "struct member primitive type"),
                                  ("struct native export Range3", "struct native Range3", "struct modifier"),
                                  ("struct native export Range3 extends Range2",
                                   "struct native export Range3 extends Range2x", "struct base")):
@@ -7471,7 +7665,7 @@ def check(_args):
         if why is not None:
             print("FAIL uscript-package: a %s edit was refused: %r" % (label, why))
             return 1
-    for old_s, new_s, label in (("\tvar() float Min;", "\tvar() byte Min;", "struct member type"),
+    for old_s, new_s, label in (("\tvar() float Min;", "\tvar() actor Min;", "struct member non-primitive type"),
                                  ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() byte Extra;",
                                   "struct member add"),
                                  ("\tvar() float Min;", "\tvar() repnotify float Min;",
@@ -7548,8 +7742,12 @@ def check(_args):
         print("FAIL uscript-package: a `var` dimension+modifier edit was refused: %r" % why)
         return 1
     why = uncompiled_edit_problem(dbase, dbase.replace("var int Count[4];", "var float Count[4];", 1))
-    if not why or "changes the type or dimension" not in why:
-        print("FAIL uscript-package: a `var` type edit under a dimension was not refused: %r" % why)
+    if why is not None:
+        print("FAIL uscript-package: a primitive `var` type edit under a dimension was refused: %r" % why)
+        return 1
+    why = uncompiled_edit_problem(dbase, dbase.replace("var int Count[4];", "var actor Count[4];", 1))
+    if not why or "does not compile" not in why:
+        print("FAIL uscript-package: a non-primitive `var` type edit under a dimension was admitted: %r" % why)
         return 1
     rbase = ("class Probe extends Actor;\r\n"
              "var int Count;\r\n"
@@ -7582,12 +7780,13 @@ def check(_args):
         return 1
     del rbase
     print("ok   uscript-package: an edit may move a function body (a modifier-carrying declaration included), "
-          "a declaration's modifier words or enum's members/name, a var's modifiers/category/dimension or a "
-          "struct's members/modifiers/dimension/base or name, a replication block or a persistent list, a "
+          "a declaration's modifier words or enum's members/name, a var's modifiers/category/dimension/primitive "
+          "type or a struct's members/modifiers/dimension/base/primitive type or name, a multi-name var "
+          "statement drop, a replication block or a persistent list, a "
           "declaration's signature (type, modifier, dimension, name, added, cut, array element or array<->scalar), "
           "refuses a state code block, an enum add, a declaration add/remove, a modifier outside the cutter's "
-          "list, a struct member set change or a member type, admits the declaration --drop/--add names, and "
-          "reads a capital-`Var` declaration")
+          "list, a struct member set change or a non-primitive member/var type, admits the declaration "
+          "--drop/--add names, and reads a capital-`Var` declaration")
     return 0
 
 

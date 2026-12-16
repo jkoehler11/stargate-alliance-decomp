@@ -175,9 +175,10 @@ def struct_edit_problem(old, new, renames=None):
     package's `Struct` exports and imports by `tools/uscript-package.py`), and a member's modifiers or
     `var(X)` category into that member's property record. A struct's name and member set are records of their
     own (the `Struct` export and one property record per member), so adding, removing or renaming either is a
-    record-set edit that belongs to `--add`/`--drop`; a member's type or dimension is refused the same way a
-    class `var`'s is; and a modifier word whose bit the measured table does not carry is refused by name
-    rather than written with a guessed word.
+    record-set edit that belongs to `--add`/`--drop`; a **primitive member type change** (`int` -> `float`,
+    `string` -> `name`, ...) compiles through the `uscript-vars.prim_type_edit` rule and any other type
+    change is refused by name; and a modifier word whose bit the measured table does not carry is refused by
+    name rather than written with a guessed word.
     """
     uv = _uv()
     try:
@@ -242,9 +243,11 @@ def struct_edit_problem(old, new, renames=None):
                             "--add/--drop (docs/COMPILE.md)" % (b["name"], db["name"]))
             ta, _da_dim = uv.var_signature(da)
             tb, _db_dim = uv.var_signature(db)
-            if ta != tb and not uv.type_renamed(da.get("type"), db.get("type"), tr):
-                return ("the edit changes the type of struct %s's member %r (%s -> %s); only its modifiers, "
-                        "category and `[n]` dimension are compiled by an edit (docs/COMPILE.md)"
+            if ta != tb and not uv.type_renamed(da.get("type"), db.get("type"), tr) \
+                    and not uv.prim_type_edit(da, db):
+                return ("the edit changes the type of struct %s's member %r to a type this writer does not "
+                        "compile (%s -> %s); a primitive type change compiles, any other type change is "
+                        "refused by name (docs/COMPILE.md)"
                         % (b["name"], da["name"], "/".join(uv.var_signature(da)),
                            "/".join(uv.var_signature(db))))
             if set(da["modifiers"]) != set(db["modifiers"]) or \
@@ -484,7 +487,8 @@ def check(path):
             ("struct native export Special extends Plain", "struct native export Special extends Plain2",
              "struct base"),
             ("\tvar() byte B;", "\tvar() config byte B;", "second member modifier"),
-            ("\tvar() float X, Y;", "\tvar() float X[4], Y;", "member dimension change")):
+            ("\tvar() float X, Y;", "\tvar() float X[4], Y;", "member dimension change"),
+            ("\tvar() float X, Y;", "\tvar() byte X, Y;", "primitive member type change")):
         why = struct_edit_problem(base, base.replace(old, new, 1))
         if why is not None:
             print("FAIL uscript-structs: a %s edit was refused: %r" % (label, why))
@@ -493,7 +497,7 @@ def check(path):
     # change inside it is not refused here; a member's own signature or set is.
     for old, new, label in (
             ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() byte E;", "member added"),
-            ("\tvar() float X, Y;", "\tvar() byte X, Y;", "member type change"),
+            ("\tvar() float X, Y;", "\tvar() actor X, Y;", "non-primitive member type change"),
             ("\tvar() byte B;", "\tvar() repnotify byte B;", "unfitted member modifier"),
             ("struct Plain\r\n", "struct abstract Plain\r\n", "unfitted struct modifier")):
         why = struct_edit_problem(base, base.replace(old, new, 1))

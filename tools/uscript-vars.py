@@ -23,7 +23,11 @@ The rules were measured over the 18 packages (`--census`, `inventory/class_var_r
   `replication` block (`0x20` for a `reliable`/`unreliable if` entry, `0x80000` for the `persistent`
   statement), which a `var` edit leaves alone;
 * the Category name index is the class's own name index for an empty `var()` or an `automated`
-  declaration, the spelled name for `var(X)`, and 0 for a bare `var`.
+  declaration, the spelled name for `var(X)`, and 0 for a bare `var`;
+* the record's **kind** is `uscript-package.property_kind()`'s answer for the declared type (the
+  `enum`/`struct` keyword in front of a type is stripped, a bare `pointer` is a `PointerProperty`), scored
+  into `kind_rule`/`kind_ok`: **11,415 of 11,416** rows agree and the exception is named
+  (`Engine.LevelInfo.EventCache`, declared `array<Name> EventCache[64]` but written as a `NameProperty`).
 
     python3 tools/uscript-vars.py --census "$SG1_DUMP/System" -o inventory
     python3 tools/uscript-vars.py --check        # no dump, no writes: `make ci`
@@ -90,7 +94,37 @@ UNFITTED_MODS = {"duplicatetransient", "noimport", "atomic", "repnotify", "nontr
 MOD_WORDS = set(MOD_BITS) | UNFITTED_MODS
 
 COLUMNS = ["package", "class", "property", "record", "kind", "declared_type", "modifiers", "category",
-           "cat_ok", "flags", "decl_bits", "editable_bits", "residual_bits", "dim", "dim_ok", "verdict"]
+           "cat_ok", "flags", "decl_bits", "editable_bits", "residual_bits", "dim", "dim_ok", "verdict",
+           "kind_rule", "kind_ok"]
+
+
+# The primitive `var` types: the kind `property_kind()` answers for each, and a type change between them is
+# the one type edit the writer compiles (`docs/COMPILE.md`). The record rule for these six is fully measured:
+# `kind`, the `PropertyFlags` word (`0x400000` on `StrProperty`, `0` on the other five) and the reference list
+# (`[0]` on `ByteProperty`, empty on the rest), on 7,483 of 7,484 class-level records and 598 of 598
+# struct-member records.
+PRIM_PROPERTY_KINDS = {"byte": "ByteProperty", "int": "IntProperty", "bool": "BoolProperty",
+                       "float": "FloatProperty", "string": "StrProperty", "name": "NameProperty"}
+
+
+def norm_type_text(typ):
+    """A declared type normalised for comparison: whitespace collapsed, lower-cased."""
+    return re.sub(r"\s+", " ", (typ or "").strip()).lower()
+
+
+def prim_type_edit(a, b):
+    """`(old_kind, new_kind)` when two declarations change between primitive types, else None.
+
+    The kinds are the ones `property_kind()` answers for the six primitive type names; any other type change
+    (object, class, struct, enum, array, delegate, pointer) is refused by name rather than written from a
+    guessed word or reference.
+    """
+    ta, tb = norm_type_text(a.get("type")), norm_type_text(b.get("type"))
+    if ta == tb:
+        return None
+    if ta in PRIM_PROPERTY_KINDS and tb in PRIM_PROPERTY_KINDS:
+        return PRIM_PROPERTY_KINDS[ta], PRIM_PROPERTY_KINDS[tb]
+    return None
 
 
 def rule_bits(modifiers):
@@ -397,6 +431,13 @@ def census(system_dir):
                 if verdict == "differ":
                     st["flags_differ"] += 1
                 st["matched"] += 1
+                try:
+                    kk, _kr = usp.property_kind(d["type"], pkg, kinds)
+                except (ValueError, IndexError, AttributeError):
+                    kk = ""
+                kind_ok = "yes" if kk == kind else "no"
+                if kind_ok == "no":
+                    st["kind_differ"] += 1
                 rows.append({
                     "package": pkg.package_name, "class": cls, "property": d["name"],
                     "record": e["index"] + 1, "kind": kind, "declared_type": d["type"],
@@ -404,7 +445,7 @@ def census(system_dir):
                     "cat_ok": cat_ok, "flags": hex(flags),
                     "decl_bits": hex(db), "editable_bits": hex(eb), "residual_bits": hex(resid),
                     "dim": "" if d["dim"] is None else d["dim"], "dim_ok": dim_ok,
-                    "verdict": verdict,
+                    "verdict": verdict, "kind_rule": kk, "kind_ok": kind_ok,
                 })
             for nm, d in dmap.items():
                 if nm in recnames:
@@ -519,6 +560,14 @@ def check(path):
             if row.get("dim_ok") not in ("yes", "no", "unresolved"):
                 print("FAIL uscript-vars: %s.%s carries dim_ok %r (regenerate the artifact)"
                       % (row["class"], row["property"], row.get("dim_ok")))
+                return 1
+            if row.get("kind_ok") not in ("yes", "no"):
+                print("FAIL uscript-vars: %s.%s carries kind_ok %r (regenerate the artifact)"
+                      % (row["class"], row["property"], row.get("kind_ok")))
+                return 1
+            if row["kind_ok"] == "no" and not (row["class"] == "LevelInfo" and row["property"] == "EventCache"):
+                print("FAIL uscript-vars: %s.%s declares %s and the kind rule reads %s"
+                      % (row["class"], row["property"], row["declared_type"], row.get("kind_rule")))
                 return 1
             if row["dim_ok"] == "no":
                 print("FAIL uscript-vars: %s.%s declares [%s] and its record's ArrayDim disagrees"

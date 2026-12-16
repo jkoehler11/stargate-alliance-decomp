@@ -8469,8 +8469,13 @@ table does not fit, and an edit to an inline `struct`'s name or members (that bl
 of its own) are refused by name. **Updated 2026-12-16:** an enum declaration's member list — top-level or
 inline on a `var` — now compiles into its `Enum` export payload (**222 of 222** scored, `U62`), and a `struct`
 declaration's modifier words and member fields compile into its `Struct` export and its members' records
-(`U63`). **What remains open:** a struct's member set is still refused (a record-set edit); an enum or struct
-**name** compiles as a rename (`U62`/`U63`, updated 2026-12-16), and nothing boots the edited package.
+(`U63`). **Updated later (2026-12-16):** the kind rule strips the `enum`/`struct` type keyword and reads
+`pointer` (**11,415 of 11,416** class-level records, the exception `Engine.LevelInfo.EventCache`, which the
+writer refuses); a **primitive** type change compiles for a class `var` and a struct member
+(`U70`'s "a `var`'s type change stays an `--edit` refusal" is superseded for the six primitive types); and a
+`var` statement declaring several names drops one declarator (the other names kept). **What remains open:** a
+struct's member set is still refused (a record-set edit); a non-primitive type change is refused; an enum or
+struct **name** compiles as a rename (`U62`/`U63`, updated 2026-12-16), and nothing boots the edited package.
 
 ## U62. A class text's `enum` declaration was refused — answered: it compiles to its `Enum` export payload, 222 of 222 (measured 2026-12-16)
 
@@ -8792,6 +8797,13 @@ takes the kind's modal word only where that word is uniform (`ArrayProperty`/`St
 struct type is refused by name instead of written with a 0 word.
 
 **What it does not settle.** Nothing boots. A `var` whose default the class's `defaultproperties` block sets, a
-`var` a `replication { }` entry names (the `0x20` record's two-byte field), a `var` statement declaring several
-names (`var int A, B;`), an inline `enum`/`struct` `var`, and an `array<>` whose element struct type the
-type-word census has no row for are all refused by name; a `var`'s type change stays an `--edit` refusal.
+`var` a `replication { }` entry names (the `0x20` record's two-byte field), and an inline `enum`/`struct` `var`
+are refused by name. **Updated 2026-12-16:** a `var` statement declaring several names (`var int A, B;`, **280**
+statements / **805** declarations) now drops one declarator while keeping the others (`--drop
+UWindow/UWindowDialogControl.var:MinHeight` gives text 2,831 -> **2,820** and `UWindow.u` 652,275 -> **652,235**,
+715 pairs exact, **17 identical + 1 expected edit**); and a **primitive** type change (`byte`/`int`/`bool`/
+`float`/`string`/`name`, the rule scored on **7,483 of 7,484** class-level and **598 of 598** struct-member
+records) compiles for a class `var` and a struct member (`IpDrv/UdpLink` and `IpDrv/InternetLink` each
+83,120 -> **83,122**, **17 identical + 1 expected edit**). A non-primitive type change stays refused; the
+`array<>` `QueryData` round-trip refusal is still open (the type word is computed for structs only where the
+census has a row).

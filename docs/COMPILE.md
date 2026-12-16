@@ -2047,8 +2047,10 @@ change loop: an `--edit` may change a class-level `var` declaration's **modifier
 { ... } Shape;`) — and the writer rewrites that property record — the old modifiers' bits cleared, the new
 ones set, the `0x1` editable bit following the category, the Category index re-encoded (the category name
 appended to the name table when the table does not spell it) and the record's type-reference bytes and
-replication bits carried. Adding or removing a `var`, changing its type or dimension, and a modifier whose bit
-is not in the table are refused by name: those are record-set edits or unmeasured words, not guesses. An
+replication bits carried. A **primitive type change** (`int` -> `float`, `string` -> `name`, `byte` -> `int`)
+compiles: the record's kind, type word and reference list are the `uscript-vars.prim_type_edit` rule (the
+section below). Adding or removing a `var` is a record-set edit (`--drop`/`--add`), any other type change
+and a modifier whose bit is not in the table are refused by name: those are unmeasured words, not guesses. An
 inline **enum**'s member list and any enum declaration's entries compile into their `Enum` export payload (the
 section below); a `struct` block's modifier words, its `extends` base and member fields compile into its
 `Struct` export and their property records (the section below); a declaration's **name** compiles into its
@@ -2186,7 +2188,7 @@ The rule follows the record's other name-bearing fields:
 * a `var` or struct-member type line that changes only from the old enum/struct name to the new one is the
   rename, not an untracked type edit: `uscript-vars.type_renamed` substitutes the renamed identifiers and
   compares, so `var ELineMode Mode;` -> `var ELineModeX Mode;` and `array<...>` references are admitted while a
-  real type change stays refused.
+  non-primitive type change is still refused by name (a primitive type change compiles, the section below).
 
 Adding or removing a declaration, and a struct member set change, are still refused. Measured through
 `tools/build.sh --target hybrid --emit --edit`:
@@ -2492,8 +2494,10 @@ signature records, no state owner. `--drop`/`--add`/`--roundtrip` now take `PACK
   front value is its symbol's name index so the named read refuses it. `member_next` reads all three
   (`inventory/export_front.csv` counts only the named kinds; 96 `Const` and 167 `Enum` members sit in the chains);
 - **the text loses the statement**: the whole `var ... ;` line, its indent and the line ending (the shape
-  `drop_declaration` cuts a function with), and a statement that declares several names (`var int A, B;`) is
-  refused by name rather than cutting the other names out with it;
+  `drop_declaration` cuts a function with); a statement that declares several names (`var int A, B;`, **280**
+  statements over the corpus, **805** declarations) keeps the other names — the dropped declarator is cut from
+  the comma list, and dropping the first carries the type prefix onto the next one (`var int A, B;` dropping
+  `A` gives `var int B;`);
 - **the pairs and the table move** as a function drop's do (`renumber_after_removal`, `verify_identity`,
   `verify_ref_identity`).
 
@@ -2522,6 +2526,7 @@ identical + 1 expected edit, nothing boots):
 |---|---|
 | `--drop IpDrv/TcpLink.var:SendFIFO` | exports 534 -> 532 (the array and its `Inner`), `IpDrv.u` 83,120 -> **83,029**, sha256 `163ce355...`, 5 property records' references renumbered, 14 ScriptText written (1 changed, 1 resized) |
 | `--add IpDrv/UdpGamespyQuery.var:ProbeCounter=decl` | `\tvar int ProbeCounter;\r\n` (+24 characters at 15,117, the end of the text), 1 payload appended, `IpDrv.u` 83,120 -> **83,193**, sha256 `81ef1256...` |
+| `--drop UWindow/UWindowDialogControl.var:MinHeight` | the second declarator of `var float MinWidth, MinHeight;` is cut (`var float MinWidth;`, text 2,831 -> **2,820** characters), export 2,538 removed and the table renumbered 3,446 -> **3,445**, `UWindow.u` 652,275 -> **652,235**, 715 pairs exact / 0 differ, pairs shifted 16, 5 compiled defaults references shifted, manifest **17 identical + 1 expected edit** |
 
 Two corrections came out of it. `relocate_records` (`--at`) rewrote a property record's **front** references and
 left its **tail** references alone -- an `array<X>`'s `Inner` reference lives in the tail, so a relocated array
@@ -2536,8 +2541,48 @@ only for the uniform kinds, and a struct type is refused by name instead of writ
 default the class's `defaultproperties` block sets is refused by name: a compiler writes no tag for a declaration
 that is gone and dropping the block's line is a defaults stream edit this writer does not compile. A class-level
 `var` named in a `replication { }` entry is refused too (the `0x20` record carries a two-byte field no rule here
-reads); `persistent` (a flags bit) compiles. Still refused by an `--edit`: a `var`'s type, a `var`
-added or removed (that is `--drop`/`--add`), an inline `enum`/`struct` declaration.
+reads); `persistent` (a flags bit) compiles. Still refused by an `--edit`: a **non-primitive** type change, a
+`var` added or removed (that is `--drop`/`--add`), an inline `enum`/`struct` declaration. Updated
+2026-12-16: the property-kind rule reads the `enum`/`struct` keyword in front of a type and `pointer`
+(`inventory/class_var_records.csv` gains `kind_rule`/`kind_ok`: **11,415 of 11,416**); a primitive type change
+compiles for a class `var` and a struct member (section below); and a `var` statement declaring several names
+drops one declarator (the `UWindow` row above).
+
+## A property's kind and a primitive type change (measured 2026-12-16)
+
+`property_kind()` now reads the type keyword a declaration may spell in front of its name (`var enum
+EPhysics Physics;`, `var struct Pair P;`, **58** class-level declarations) and a bare `pointer` as a
+`PointerProperty` (**34** declarations). `tools/uscript-vars.py` scores the rule into
+`inventory/class_var_records.csv` (`kind_rule`, `kind_ok`): **11,415 of 11,416** class-level property records
+agree. The one exception is `Engine.LevelInfo.EventCache`, declared `array<Name> EventCache[64]` but written
+as a `NameProperty`; the writer refuses that record rather than guessing.
+
+The six **primitive** types are the one family whose property record is fully described by the measured
+fields — whose kind `property_kind()` answers (`ByteProperty`, `IntProperty`, `BoolProperty`,
+`FloatProperty`, `StrProperty`, `NameProperty`), type word (`0x400000` on `StrProperty`, `0` on the other
+five) and reference list (`[0]` on `ByteProperty`, empty on the rest). Scored over the corpus: **7,484**
+class-level primitive records read **7,483** (`1` type-word exception, `Engine.Sound.FileName`, a native
+transient `string` whose word is 0; **0** kind and **0** reference disagreements), and **598 of 598**
+struct-member primitive records read. `tools/uscript-vars.py`'s `prim_type_edit` admits a primitive->primitive
+change; `tools/uscript-package.py`'s `apply_prim_type_record` validates the old record's kind, word and
+references against the old type, writes the new word and reference list (a `ByteProperty` gains or drops its
+one-byte zero reference), moves the record's export class on a kind change (`property_class_import`) and
+carries the record's residual bits. Any other type change is refused by name.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical +
+1 expected edit**, nothing boots):
+
+| edit | result |
+|---|---|
+| `IpDrv/UdpLink`: `var() const int BroadcastAddr;` -> `float` | `IpDrv.u` 83,120 -> **83,122** (the class text 2 bytes longer), 111 functions, 83 emitted, 103 pairs exact / 0 differ, 1 resized payload (the `ScriptText`) |
+| `IpDrv/InternetLink`: struct `IpAddr`'s `var int Port;` -> `float` | `IpDrv.u` 83,120 -> **83,122**, 100 pairs exact / 0 differ, 1 resized payload (the `ScriptText`) |
+
+`tools/uscript-structs.py`'s `struct_edit_problem` admits a primitive member type change through the same
+`prim_type_edit` rule. Both gates are in `--check`: `uscript-package.py --check` drives
+`apply_prim_type_record` on a synthetic record (`int` -> `string` sets the ctor word, `int` -> `byte` writes
+the zero reference, a record carrying the ctor word for an `int` is refused), the primitive/non-primitive
+gate and the multi-name `var` drop. **What this does not prove.** Nothing boots, and object/class/struct/enum/
+array/delegate/pointer type changes stay refused by name.
 
 ## What still has to be true before 3.6 can start
 
