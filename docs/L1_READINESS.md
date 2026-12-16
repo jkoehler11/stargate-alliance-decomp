@@ -1626,8 +1626,9 @@ existing enum's member list into that payload: `IpDrv/TcpLink`'s `var enum ELink
 `STATE_EnumProbe` builds through `tools/build.sh --target hybrid --emit --edit` in 30 s with
 `IpDrv.u` **83,120 -> 83,202** bytes, the export payload 22 -> 24 bytes, a new name appended (445 -> **446**),
 manifest **17 identical + 1 expected edit**, and `inventory/enum_exports.csv` reading the edited row `agree`.
-`--keep-size` refuses it earlier on the class text's growth (3,603 -> 3,660 bytes). Adding/removing/renaming
-an enum declaration and a `struct`'s members stay refused by name; nothing boots.
+`--keep-size` refuses it earlier on the class text's growth (3,603 -> 3,660 bytes). Adding or removing an
+enum declaration and a struct's member set stay refused by name; renaming a declaration compiles (the next
+section); nothing boots.
 
 
 ## A `struct` declaration's modifiers and members compile (measured 2026-12-16)
@@ -1646,5 +1647,21 @@ with every stage PASS, `StructFlags` 3 -> 1, the member's flags 0x80001 -> 0xa00
 census over the written package still reads 178 of 178. A struct's `extends` base compiles into its `Super`
 (record `super` and payload front slot 1): `Core/Object`'s `struct Plane extends Vector` -> `extends Box`
 builds every stage PASS, `Core.u` 79,165 -> **79,164**, `Plane` `super` 71 beside `Box` 0, and an unknown base
-is refused by name (`docs/COMPILE.md`). A struct's name and member set are still refused by name; nothing boots.
+is refused by name (`docs/COMPILE.md`). A struct's member set is still refused; its name and an enum's name
+compiles as a rename (the next section); nothing boots.
 `docs/UNKNOWNS.md` U63 carries the rule and the residue.
+
+
+## A declaration's name compiles into its export record (measured 2026-12-16)
+
+An enum or struct declaration can be renamed by an `--edit` and the export record moves its name instead of
+being refused. `IpDrv/InternetLink`'s `enum ELineMode` -> `enum ELineModeX` builds with every stage PASS,
+`IpDrv.u` **83,120 -> 83,138** bytes, manifest 1 expected edit, and `tools/uscript-enums.py --census` over
+the written package reads `ELineModeX` `agree`; `IpDrv/MasterServerUplink`'s `struct MD5UpdateData` ->
+`MD5UpdateDataX` builds PASS at **83,143** bytes and its 3 member Categories move with it. Renaming either
+back on the written package restores the shipped `IpDrv.u` byte for byte (sha `669c831b...`); a `var` type
+line that changes only from the old type name to the new one is admitted as the rename. Also measured:
+`--add PACKAGE/CLASS.STATE.FUNCTION` with a tree now passes its state to `declaration_text`, so
+`AmbientCreatures/FishBase.Swimming.Landed` (the name is also class-level and in `Flopping`) builds PASS,
+73,342 -> **73,520** bytes. Adding/removing a declaration, a member rename and cross-package references stay
+refused/untouched; nothing boots. `docs/COMPILE.md` carries the rule and `docs/UNKNOWNS.md` U62/U63 the update.

@@ -2313,7 +2313,8 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     into its property record, an enum block's members into its `Enum` export payload, a `struct` block's
     modifiers/base/member fields into its `Struct` export and records, and a `State` export's own code block
     into its `State` payload; it writes a declaration only through `--drop`/`--add`. What it still refuses is a
-    function declaration's signature and a record-set change (a declaration added, removed or renamed). An edit
+    function declaration's signature and a record-set change (a declaration added or removed; a declaration's
+    name is a rename, compiled by the enum/struct rules). An edit
     that changes any of that would leave the package's records and the class text disagreeing, so it is
     refused by name instead of written green. `allowed` is the set of declaration names this run's
     `--drop`/`--add` specs own.

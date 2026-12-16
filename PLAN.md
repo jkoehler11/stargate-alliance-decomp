@@ -24200,3 +24200,34 @@ no decompiled output, no boot.
 - **Gates.** `make ci` (`uscript-defaults --check` drives the split, its idempotence and block-edit parsing;
   `uscript-structs --check` admits the base edit; `uscript-package --check` admits a struct base change),
   `sh -n tools/build.sh`, and the two measured `build.sh --edit` runs.
+
+### Execution notes (2026-12-16, an enum or struct declaration renames in place, and a state add reads the tree's state)
+
+- **Task.** The change loop's last declaration-shape refusals named in `docs/UNKNOWNS.md` U62/U63: renaming an
+  enum or struct declaration (PLAN 6.1), plus the state-spec `--add` path whose tree read did not narrow a
+  doubly-spelled name.
+- **Rules.** `uscript-enums.enum_renames` / `uscript-structs.struct_renames` pair two declaration lists
+  positionally under conservative conditions (same count, same member list/entries, no collision with an old
+  name); `var_edit_problem` / `struct_edit_problem` admit a type change that is only the old name replaced by
+  the new (`uscript-vars.type_renamed`), and `uncompiled_edit_problem` passes that map through. The writer
+  moves the `Enum` record's `name`; for a `Struct` the record `name`, payload front slot 5 (`FriendlyName`) and
+  each member's `var()` Category index move with it, and a leaving name at the table tail is popped when
+  unreferenced (`pop_name_tail`), so a rename reverses byte for byte. Adding/removing a declaration and a
+  struct member set stay refused.
+- **Measured.** `IpDrv/InternetLink` `enum ELineMode` -> `ELineModeX`: every stage PASS, `IpDrv.u` 83,120 ->
+  **83,138** bytes, manifest 1 expected edit, `uscript-enums --census` over the written package `agree` 13 of
+  13, reverse rename on the written package restores the shipped sha `669c831b...` byte for byte.
+  `IpDrv/MasterServerUplink` `struct MD5UpdateData` -> `MD5UpdateDataX`: every stage PASS, 83,120 ->
+  **83,143** bytes, `uscript-structs --census` agrees with 3 Categories re-indexed, reverse restores the
+  shipped sha byte for byte. `--add AmbientCreatures/FishBase.Swimming.Landed` (name also class-level and in
+  `Flopping`): `rebuild_package` passes `state=state` to `declaration_text`; every stage PASS,
+  `AmbientCreatures.u` 73,342 -> **73,520** bytes, manifest 1 expected edit.
+- **Docs.** `docs/COMPILE.md` (new rename section; the enum/struct refusal sentences updated),
+  `docs/REBUILD.md`, `docs/L1_READINESS.md` (new section), `docs/UNKNOWNS.md` U61/U62/U63 updated in place;
+  `uscript-enums`/`uscript-structs`/`uscript-package` `--check` drive rename maps, the refusals and the
+  state-narrowed `declaration_text`.
+- **Not in this PR.** Adding/removing a declaration, a struct member rename/member-set edit, cross-package
+  references to a renamed type, and the boot of any edited package (the disc experiment belongs to the
+  runtime stream).
+- **Gates.** `make ci`; the three measured `build.sh --target hybrid --emit` runs; the two reverse rebuilds
+  and both censuses on the written packages.

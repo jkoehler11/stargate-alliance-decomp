@@ -2048,8 +2048,8 @@ replication bits carried. Adding or removing a `var`, changing its type or dimen
 is not in the table are refused by name: those are record-set edits or unmeasured words, not guesses. An
 inline **enum**'s member list and any enum declaration's entries compile into their `Enum` export payload (the
 section below); a `struct` block's modifier words, its `extends` base and member fields compile into its
-`Struct` export and their property records (the section below), while a struct's member set and name are
-refused. Measured through
+`Struct` export and their property records (the section below); a declaration's **name** compiles into its
+export record (the rename section below), while a struct's member set is still refused. Measured through
 `tools/build.sh --target hybrid --emit --edit …`:
 
 | edit | result |
@@ -2096,9 +2096,9 @@ case-insensitive and keeps the first spelling; the text list matches the shipped
 `apply_enum_edits` rewrites that `Enum` export payload — `Next` carried from the shipped payload, the count
 recomputed, each entry resolved to the name table's existing index case-insensitively or its spelling appended
 with the measured `NAME_FLAGS` word (`inventory/name_flags.csv`), the export resized and the header count
-written. Adding or removing an enum declaration and renaming one stay refused by name (`enum_edit_problem`,
-`uncompiled_edit_problem`); a `struct` declaration's modifier words and member records compile (the
-section above).
+written. Adding or removing an enum declaration stays refused by name; renaming one compiles into the
+export record's `name` (the rename section below). A `struct` declaration's modifier words and member
+records compile (the section above).
 
 | edit to `IpDrv/TcpLink` (`tools/build.sh --target hybrid --emit --edit`) | result |
 |---|---|
@@ -2108,9 +2108,9 @@ The payload-only re-lay needed one fix the measurement found: an appended name (
 category) has to move the header's `name_count` (0x0c) as well as the table, which the writer only did when
 the export table also changed; `rebuild_package` now passes `counts={"exports", "names"}` whenever either
 moved. `uscript-enums.py --check` drives the parser on a synthetic class (comment/string-blanked entries, an
-inline enum, a capitalised `Enum`, a struct-owned enum), the edit rule (entry change admitted; rename, add and
-remove refused) and the artifact's verdicts; `uscript-package.py --check` drives the enum edit, rename/add
-refusals and the `[0][0][Next][count]` encoder. **What this does not prove.** Nothing boots: the edited package
+inline enum, a capitalised `Enum`, a struct-owned enum), the edit rule (entry change and rename admitted; add
+and remove refused) and the artifact's verdicts; `uscript-package.py --check` drives the enum edit, the add
+refusal and the `[0][0][Next][count]` encoder. **What this does not prove.** Nothing boots: the edited package
 is the disc experiment's input; a struct's member set (adding or removing a member) is still refused.
 
 ## A class text's `struct` declaration compiles into its `Struct` export and its members' records (measured 2026-12-16)
@@ -2140,9 +2140,10 @@ it, scored against every struct the 18 packages carry (`tools/uscript-structs.py
 `--edit` may change a struct's modifier words (the `StructFlags` dword), its `extends` base (the `Super` front
 value and the record's `super`, both the same signed compact reference) and an existing member's modifiers or
 `var(X)` category (that member's record, exactly as `apply_var_edits` rewrites a class `var`), including a
-member declared with its own inline `enum` (whose member list is the `Enum` rule's). Adding, removing or
-renaming a struct or a member, changing a member's type or dimension, and a modifier word the table does not
-carry are refused by name. Measured through
+member declared with its own inline `enum` (whose member list is the `Enum` rule's). A struct declaration's
+**name** compiles into its record (`FriendlyName`). Adding or removing a struct or member, renaming a
+member, changing a member's type or dimension, and a modifier word the table does not carry are refused by
+name. Measured through
 `tools/build.sh --target hybrid --emit --edit StargateGame/StargateVehicle=…` — three edits in one class:
 `struct native export DriverWeaponStruct` -> `struct native` (`StructFlags` **3 -> 1**, payload 24 bytes both
 ways), `var() name WeaponBone;` -> `var() editconst name WeaponBone;` (flags **0x80001 -> 0xa0001**) and
@@ -2163,7 +2164,47 @@ and rewrites the front and the record together. Measured through `tools/build.sh
 front `[0, 71, 1, 0, 852, 34]` beside `Box` 0. An unknown base is refused by name (`Object.Plane: the base
 'Boxx' resolves to 0 Struct export(s) and 0 import(s); cannot write Super`, stage `repack` FAIL — measured).
 **What this does not prove.** Nothing boots: the edited package is the disc experiment's input; a struct's
-name and member set are record-set edits and belong to `--add`/`--drop`.
+member set is a record-set edit and belongs to `--add`/`--drop` (its name compiles in the next section).
+
+## A declaration's name compiles into its export record (measured 2026-12-16)
+
+An enum or struct declaration can be **renamed in place** by an `--edit`. The export keeps its slot and its
+payload; the record's `name` moves to the new spelling (`tools/uscript-enums.py`'s `enum_renames` and
+`tools/uscript-structs.py`'s `struct_renames` pair the two declaration lists positionally, reject a new name
+that collides with an old one, and require the same member set for a struct / the same entries for an enum).
+The rule follows the record's other name-bearing fields:
+
+* an `Enum` export's record `name` moves; its payload is untouched unless the member list also changed. A name
+  the rename leaves behind is popped when it is the name table's tail and nothing in the package's records,
+  imports or class texts still names it, so renaming back restores the shipped bytes;
+* a `Struct` export's record `name` **and** its payload front slot 5 (`FriendlyName`) move, and every member
+  record whose Category named the old struct name (the `var()` rule, the struct section above) is re-encoded
+  to the new name index;
+* a `var` or struct-member type line that changes only from the old enum/struct name to the new one is the
+  rename, not an untracked type edit: `uscript-vars.type_renamed` substitutes the renamed identifiers and
+  compares, so `var ELineMode Mode;` -> `var ELineModeX Mode;` and `array<...>` references are admitted while a
+  real type change stays refused.
+
+Adding or removing a declaration, and a struct member set change, are still refused. Measured through
+`tools/build.sh --target hybrid --emit --edit`:
+
+| edit on `IpDrv` (shipped 83,120 bytes, sha `669c831b...`) | result |
+|---|---|
+| `InternetLink`: `enum ELineMode` -> `enum ELineModeX` | every stage PASS; `IpDrv.u` **83,138** bytes, manifest **1 expected edit**; `tools/uscript-enums.py --census` over the written package reads `ELineModeX` `agree` (13 of 13); renaming it back on the written package restores the shipped `IpDrv.u` byte for byte (sha `669c831bcdc0b4dd35a489709dc8b4dfba46515912c81bf4a044d4aa40cf5595`) |
+| `MasterServerUplink`: `struct MD5UpdateData` -> `struct MD5UpdateDataX` | every stage PASS; `IpDrv.u` **83,143** bytes; `tools/uscript-structs.py --census` reads `MD5UpdateDataX` `agree` with its 3 member Categories re-indexed; renaming back restores the shipped sha byte for byte |
+
+**The change loop's `--add` reads the state it names.** `--add PACKAGE/CLASS.STATE.FUNCTION=DECL` with a tree
+used to pass no state to `declaration_text`, so a name the class text spells at class level and in a state (or
+in two states) was refused as a multi-position match before the state-specific position check ran;
+`rebuild_package` now passes `state=state`. Measured: `--add AmbientCreatures/FishBase.Swimming.Landed` (the
+name is also class-level and in `Flopping`; the body `GotoState('Flopping');`) builds with every stage PASS,
+`AmbientCreatures.u` 73,342 -> **73,520** bytes, manifest **1 expected edit**. `uscript-package.py --check`
+drives `declaration_text` with a state against the class-level/state double match.
+
+**What this does not prove.** Nothing boots: the renamed or added packages are the disc experiment's input.
+Cross-package references to a renamed enum/struct are not rewritten (the rename is one package's text and
+record; a renamed type's users in another package's text would need their own edit), and a member rename is
+still refused (property names also index a defaults stream).
 
 ## What still has to be true before 3.6 can start
 
@@ -2191,8 +2232,9 @@ name and member set are record-set edits and belong to `--add`/`--drop`.
    but one). An enum declaration's member list compiles into its `Enum` export payload (`inventory/enum_exports.csv`,
    the section above); a `struct` declaration's modifier words compile into its `Struct` export's
    `StructFlags` dword and each member into its property record (`inventory/struct_exports.csv`, the
-   section above), **178 of 178** and **854 of 854**, while a struct's name and member set are still
-   carried.
+   section above), **178 of 178** and **854 of 854**, while a struct's member set is still refused; an enum
+   or struct declaration's **name** compiles into its export record and reverses byte for byte (the rename
+   section below).
 2. ~~**A block for the seven contradicted classes.**~~ **Settled -- they carry none.** `Engine.Armor`,
    `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
    `StargateMenus.MultiplayerMapFileList` and `StargateVehicles.VehicleRemoteTurret` were the page's last data gap,
