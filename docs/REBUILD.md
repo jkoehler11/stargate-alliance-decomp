@@ -165,15 +165,23 @@ a middle removal from the **name** table is still refused, because a name is an 
 
 ## A class `var` declaration's modifiers compile into its record (measured 2026-12-16)
 
-`tools/uscript-vars.py` (`make class-var-records`, `inventory/class_var_records.csv`) matches **11,317** of the
-**11,462** class-level property records to the class text's `var` declaration — the modifier bits, the
-Category rule and the editable bit agree on **11,317 of 11,317** — and `tools/uscript-package.py` imports the
-same `parse_class_vars`/`rule_bits`/`category_name` so an `--edit` may change a class-level `var`'s modifiers
-or `var(X)` category and the writer rewrites that record (`--edit StargateMenus/SGPageBase=…`: `localized`
-dropped writes flags `0x408000` -> `0x400000` and `StargateMenus.u` 285,884 -> **285,874**; adding
-`var(Display)` writes flags `0x408001`, category index 680 and payload 13 -> 14 bytes, 285,884 -> **285,894**,
-each run **17 identical + 1 expected edit**). A `var` added, removed, retyped or given an unmeasured modifier
-is refused by name (`docs/COMPILE.md`). Nothing boots.
+`tools/uscript-vars.py` (`make class-var-records`, `inventory/class_var_records.csv`) matches **11,382** of the
+**11,462** class-level property records to the class text's `var` declaration (11,416 parsed declarations,
+0 parse problems; the 80 records left are the compiler's `__<Name>__Delegate` holders, one per `delegate`
+declaration, and 34 `pointer` declarations carry no record) — the modifier bits (including
+`editinlinenotify` `0x44000000`), the Category rule and the editable bit agree on **11,382 of 11,382** —
+and `tools/uscript-package.py` imports the same `parse_class_vars`/`rule_bits`/`category_name` so an `--edit`
+may change a class-level `var`'s modifiers or `var(X)` category (including the 56 inline `enum`s and 2 inline
+`struct`s a declaration spells, and a capital-`Var` keyword) and the writer rewrites that record
+(`--edit StargateMenus/SGPageBase=…`: `localized` dropped writes flags `0x408000` -> `0x400000` and
+`StargateMenus.u` 285,884 -> **285,874**; adding `var(Display)` writes flags `0x408001`, category index 680
+and payload 13 -> 14 bytes, 285,884 -> **285,894**; `GUI/GUIMultiComponent` dropping `editinlinenotify` writes
+flags `0x44400001` -> `0x00400001` and `GUI.u` 658,290 -> **658,273**; `Engine/Trigger`'s inline-enum var
+`var()` -> `var(Collision)` writes category index 4 -> 12 and `Engine.u` 3,090,635 -> **3,090,644**, each run
+**17 identical + 1 expected edit**). A `var` added, removed, retyped, given an unmeasured modifier, or with
+its inline block's name or members changed is refused by name (`docs/COMPILE.md`). Nothing boots. The
+subobject splice also skips a property record that shares a subobject's name (`GUI.moImageListMap` has both a
+`MapName` `StrProperty` and a `MapName` `GUILabel` subobject), which is what kept `GUI.u` from writing at all.
 
 ## The two targets (PLAN 6.4)
 

@@ -8422,33 +8422,48 @@ its artifact check; `docs/COMPILE.md`, `docs/REBUILD.md` and `docs/L1_READINESS.
 U54's whole-package boot question); and a `Goto` to a label a state does not declare is refused rather than
 compiled. No game data is written here.
 
-## U61. A class-level `var` declaration's record fields were not a rule — answered: the modifiers, the category and the editable bit agree on 11,317 of 11,317
+## U61. A class-level `var` declaration's record fields were not a rule — answered: the modifiers, the category and the editable bit agree on 11,382 of 11,382
 
 The change loop refused every edit to a `var` line because the writer had no rule for the property record it
 belongs to. `tools/uscript-vars.py` (`make class-var-records`, `inventory/class_var_records.csv`, `--check` in
 `make ci`) parses the class text's depth-0 `var` declarations (active `#ifdef` arms only, comments and strings
-blanked) and matches them to the class's property records: **11,317 of 11,462** matched (145 records carry no
-declaration in the active text, 56 declaration lines do not parse; the text spells 11,351 parsed
-declarations). The fields are a rule:
+blanked) and matches them to the class's property records: **11,382 of 11,462** matched over the 18 packages —
+the text's 11,416 parsed declarations all parse (0 problems). The residue is named, not a gap: **80**
+`DelegateProperty` records the text declares no `var` for are the compiler's own holders, one per `delegate`
+declaration (`delegate OnThing();` or `delegate bool OnClick(GUIComponent Sender);` makes
+`__<Name>__Delegate`); **34** declarations the text spells with no record are all `pointer`, a native-only
+type the compiler writes no `UProperty` for. Three declaration shapes the line scan used to skip are read:
+**56** inline `enum`s and **2** inline `struct`s spelled in a brace block (`var(Display) enum ERenderStyle {
+STY_None, ... } Style;` — the statement ends at its `;` outside the braces; a `var` inside the struct is at
+depth 1 and skipped) and **7** declarations whose keyword is `Var`.
+
+The fields are a rule:
 
 * `PropertyFlags` carries the OR of the declaration's modifier bits (`MOD_BITS`: `config` `0x4000`,
   `globalconfig` `0x44000`, `const` `0x2`, `localized` `0x8000`, `transient` `0x2000`, `native` `0x1000`,
   `editconst` `0x20000`, `editconstarray` `0x40`, `noexport` `0x800000`, `cache` `0x1000000`,
   `deprecated` `0x20000000`, `travel` `0x10000`, `export` `0x8`, `editinline` `0x04000000`,
+  `editinlinenotify` `0x44000000` (implies `editinline`; `GUIMultiComponent.Controls` `0x44400001`),
   `editinlineuse` `0x14000000`, `input` `0x4`, `automated` `0xc0000000`, `edfindable` `0x8000000`;
-  `private`/`protected`/`public` none) — **0 of 11,317** records miss a bit their declaration spells;
+  `private`/`protected`/`public` none) — **0 of 11,382** records miss a bit their declaration spells;
 * the editable bit `0x1` is set exactly when the record carries a Category, and the Category index is the
   class's own name for `var()` or `automated`, the spelled name for `var(X)`, `0` for a bare `var` —
   **0 disagreements**;
 * the residual bits (`residual_bits`) are the type's word and the class's `replication` block: `0x20` for a
-  property a `reliable`/`unreliable if` entry names, `0x80000` for one in the `persistent` statement.
+  property a `reliable`/`unreliable if` entry names, `0x80000` for one in the `persistent` statement, and the
+  `editinline` bit `automated` implies.
 
 `tools/uscript-package.py` imports the same parser and rule table so an `--edit` may change a class-level
-`var`'s modifiers or `var(X)` category and the writer rewrites the record (flags word, category index
-re-encoded and name appended if absent; type-reference bytes and replication bits carried): dropping
-`localized` from `StargateMenus/SGPageBase.TitleString` writes flags `0x408000` -> `0x400000`, file 285,884 ->
-**285,874**; adding `var(Display)` writes flags `0x408001`, category index 680, payload 13 -> 14 bytes, file
-**285,894** (`docs/COMPILE.md`). Adding/removing a `var`, changing its type or dimension, and an unmeasured
-modifier (`editinlinenotify` and the other unfitted words) are refused by name. **What remains open:** a
-`struct`/`enum` edit stays refused, `Core.Locale`'s declarations are inside the file's one block comment so
-its text declares none, and nothing boots the edited package.
+`var`'s modifiers or `var(X)` category — a capital-`Var` declaration or one with an inline `enum`/`struct`
+included — and the writer rewrites the record (flags word, category index re-encoded and name appended if
+absent; type-reference bytes and replication bits carried): dropping `localized` from
+`StargateMenus/SGPageBase.TitleString` writes flags `0x408000` -> `0x400000`, file 285,884 -> **285,874**;
+adding `var(Display)` writes flags `0x408001`, category index 680, payload 13 -> 14 bytes, file **285,894**;
+dropping `editinlinenotify` from `GUI/GUIMultiComponent.Controls` writes `0x44400001` -> `0x00400001`, file
+658,290 -> **658,273**; `Engine/Trigger`'s inline-enum `var() enum ETriggerType { ... } TriggerType;` ->
+`var(Collision) ...` writes the category index 4 -> 12, file 3,090,635 -> **3,090,644** (each **17 identical +
+1 expected edit**, `docs/COMPILE.md`). Adding/removing a `var`, changing its type or dimension, a modifier the
+table does not fit, and an edit to an inline block's name or members (that block is an `Enum`/`Struct` export
+of its own) are refused by name. **What remains open:** a `struct`/`enum` *declaration* (outside a `var`
+line) is still refused as text outside a body, `Core.Locale`'s declarations are inside the file's one block
+comment so its text declares none, and nothing boots the edited package.

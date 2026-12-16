@@ -3489,7 +3489,10 @@ report cites file-level evidence for each claim.
       into its record (`--edit StargateMenus/SGPageBase=…`: dropping `localized` writes flags `0x408000` ->
       `0x400000`, `StargateMenus.u` 285,884 -> 285,874; adding `var(Display)` writes flags `0x408001`,
       category 680, payload 13 -> 14 bytes, 285,894; each 17 identical + 1 expected edit) while a `var`
-      added/removed/retyped or given an unmeasured modifier is refused by name. `docs/UNKNOWNS.md` U61,
+      added/removed/retyped or given an unmeasured modifier is refused by name. *(Corrected in a later note:
+      the parser now reads a declaration spelling its own inline `enum`/`struct` and the capital-`Var` keyword
+      too — **11,382 of 11,462** records match, the 80 left are `delegate` holders, and `editinlinenotify`
+      is fitted at `0x44000000`; `docs/UNKNOWNS.md` U61, `docs/COMPILE.md`.)* `docs/UNKNOWNS.md` U61,
       `docs/COMPILE.md`, `docs/REBUILD.md`, `docs/L1_READINESS.md` carry the numbers; the stale
       `InGameMenu.ButtonClick` "does not close" sentence in `docs/L1_READINESS.md` is corrected in place
       (seven of seven now close). Nothing boots.
@@ -24058,3 +24061,37 @@ no decompiled output, no boot.
   `--add`/`--drop`; the `editinlinenotify` bit is unfitted (one record).
 - **Gates.** `make ci` (uscript-vars `--check` recomputes every rule-owned column from the committed CSV and
   drives the parser on a synthetic class; uscript-package `--check` drives the four var refusals/admits).
+
+### Execution notes (2026-12-16, every class-level property record's declaration is read: inline enums/structs, capital `Var`, delegate holders)
+
+- **Task.** `docs/COMPILE.md`'s `var` rule matched 11,317 of 11,462 class-level property records and left 145
+  records and 56 unparsed declarations as residue (PLAN 6.1, `docs/UNKNOWNS.md` U61).
+- **What the residue was (measured).** The scan missed an inline `enum`/`struct` spelled as the type of a
+  `var` — **56** inline enums (`var(Display) enum ERenderStyle { ... } Style;`) and **2** inline structs
+  (`var struct BeaconInfo { ... } Beacons[32];`) — and the capital-`Var` keyword (**7** declarations), and the
+  **80** remaining `DelegateProperty` records are the compiler's own holders per `delegate` declaration
+  (`__<Name>__Delegate`, the name being the identifier before the parameter list); the **34** declarations
+  with no record are all `pointer`, which has no `UProperty`. `editinlinenotify` is fitted at `0x44000000`
+  (implying `editinline`'s `0x04000000`; its one record `GUIMultiComponent.Controls` carries `0x44400001`).
+- **Tools.** `tools/uscript-vars.py`: the statement ends at its `;` outside braces (a brace block's members
+  are the declaration's `inline` with a collapsed `body_key`), the keyword scan is case-insensitive, the
+  `delegate` holder and `pointer` buckets are counted rather than left unexplained; `--check` drives all
+  the shapes. `tools/uscript-package.py`: `var_edit_problem` refuses an edit to an inline block's members or
+  name by name and admits modifier/category edits on inline and capital-`Var` declarations; the default
+  subobject splice skips `PROPERTY_KINDS` exports (`GUI.moImageListMap` has a `MapName` `StrProperty` beside
+  a `MapName` `GUILabel` subobject, which used to refuse the whole GUI package); `--check` drives both.
+- **Measured loop.** `tools/build.sh --target hybrid --emit --edit`: `GUI/GUIMultiComponent` dropping
+  `editinlinenotify` -> record flags `0x44400001` -> `0x00400001`, `GUI.u` 658,290 -> **658,273**, pairs
+  shifted 42, 17 identical + 1 expected edit; `Engine/Trigger` `var()` -> `var(Collision)` on the inline-enum
+  `TriggerType` -> category index 4 -> 12, `Engine.u` 3,090,635 -> **3,090,644**, 3,842 functions, 3,398
+  emitted, 444 relays, 17 identical + 1 expected edit. Artifact `inventory/class_var_records.csv` is
+  11,382 rows (+66 rows, 1 row re-derived).
+- **Docs.** `docs/COMPILE.md` (the section rewritten in place, the fresh history rows and the subobject
+  collision), `docs/L1_READINESS.md`, `docs/REBUILD.md`, `docs/UNKNOWNS.md` U61 (rewritten), `PLAN.md`
+  (correction pointer and this note), `Makefile` help line.
+- **Not in this PR.** Nothing boots the edited packages (the disc experiment belongs to the runtime stream);
+  adding/removing a `var` is still a `--add`/`--drop` job; a `struct`/`enum` declaration outside a `var` line
+  is still refused; the other unfitted modifier words have no corpus witness.
+- **Gates.** `make ci` (uscript-vars `--check` re-derives every row and drives the new synthetic class;
+  uscript-package `--check` drives the inline-member/rename refusals and the capital-`Var` cases), the
+  artifact index and hashes.

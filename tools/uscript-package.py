@@ -1875,9 +1875,13 @@ def var_edit_problem(o_vars, n_vars):
     """`None` when the class text's depth-0 `var` declarations differ only in modifiers/category; else why.
 
     The change loop compiles a `var` line into its property record (flags word, category and dim), so an edit
-    may change a declaration's modifiers or its `var(X)` category. Adding or removing a declaration, or
-    changing its type or dimension, is a record-set edit and belongs to `--add`/`--drop`; a modifier whose bit
-    the measured table does not carry is refused by name rather than written with a guessed word.
+    may change a declaration's modifiers or its `var(X)` category -- including a declaration that spells its
+    own type inline (`var(Display) enum EShape { ... } Shape;`, 56 inline enums and 2 inline structs over the
+    corpus). An inline block's *members* are not that record: the enum/struct is an export of its own, so an
+    edit that changes its name, its kind or its member list is refused by name. Adding or removing a
+    declaration, or changing its type or dimension, is a record-set edit and belongs to `--add`/`--drop`; a
+    modifier whose bit the measured table does not carry is refused by name rather than written with a
+    guessed word.
     """
     o_map, n_map = uv.decl_map(o_vars), uv.decl_map(n_vars)
     if set(o_map) != set(n_map):
@@ -1888,6 +1892,16 @@ def var_edit_problem(o_vars, n_vars):
                 % (", ".join(["+" + x for x in add] + ["-" + x for x in gone])[:160]))
     for nm in sorted(o_map):
         a, b = o_map[nm], n_map[nm]
+        ia, ib = a.get("inline"), b.get("inline")
+        if ia or ib:
+            if not ia or not ib or ia["kind"] != ib["kind"] or ia["name"].lower() != ib["name"].lower():
+                return ("the edit adds or removes an inline `enum`/`struct` declaration on the class `var` %r; "
+                        "an inline type is an `Enum` (or `Struct`) export of its own and is written only by "
+                        "--add/--drop (docs/COMPILE.md)" % a["name"])
+            if ia.get("body_key") != ib.get("body_key"):
+                return ("the edit changes the members of the inline `%s %s` a class `var` declares (%r); an "
+                        "inline enum is an `Enum` export of its own and no edit writes its member records "
+                        "(docs/COMPILE.md)" % (ia["kind"], ia["name"], a["name"]))
         if uv.var_signature(a) != uv.var_signature(b):
             return ("the edit changes the type or dimension of the class `var` %r (%s -> %s); only its "
                     "modifiers or category are compiled by an edit (docs/COMPILE.md)"
@@ -3365,7 +3379,12 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
 
         for e in pkg.exports:
             kind = pkg.class_name_of(e)
-            if kind in ("Class", "Function", "State"):
+            if kind in ("Class", "Function", "State") or kind in PROPERTY_KINDS:
+                # A `Class`/`Function`/`State` export is not a subobject, and neither is a property record:
+                # a class can carry both a `var` and a default subobject of one name (`GUI.moImageListMap`
+                # has the `StrProperty` `MapName` and the `GUILabel` subobject `MapName`), and the manifest
+                # key is the pair, so the property record would be read as the subobject and its payload
+                # refused ("the payload reads None at 1").
                 continue
             owner_cls = container_of(e)
             if owner_cls is None:
@@ -5275,8 +5294,43 @@ def check(_args):
         print("FAIL uscript-package: a comment edit was refused: %r"
               % uncompiled_edit_problem(base, commented))
         return 1
+    # an inline `enum`/`struct` on a `var` line is the same record a `var` compiles to; the block's members
+    # are an export of their own, so an edit may change the declaration's modifiers/category and not its type.
+    ibase = ("class Probe extends Actor;\r\n"
+             "var(Display) enum EShape\r\n"
+             "{\r\n"
+             "\tS_A,\r\n"
+             "\tS_B,\r\n"
+             "} Shape;\r\n"
+             "Var config int Capital;\r\n"
+             "function DoIt()\r\n"
+             "{\r\n"
+             "\tHealth = 1;\r\n"
+             "}\r\n")
+    for mod, why_ok in (("var(Display) const enum EShape", "modifier"), ("var() enum EShape", "category")):
+        why = uncompiled_edit_problem(ibase, ibase.replace("var(Display) enum EShape", mod, 1))
+        if why is not None:
+            print("FAIL uscript-package: an inline-enum `var` %s edit was refused: %r" % (why_ok, why))
+            return 1
+    why = uncompiled_edit_problem(ibase, ibase.replace("Var config int Capital;", "Var int Capital;", 1))
+    if why is not None:
+        print("FAIL uscript-package: a capital-`Var` modifier edit was refused: %r" % why)
+        return 1
+    why = uncompiled_edit_problem(ibase, ibase.replace("\tS_B,\r\n", "\tS_C,\r\n", 1))
+    if not why or "members of the inline" not in why:
+        print("FAIL uscript-package: an inline-enum member edit was not refused with its own reason: %r" % why)
+        return 1
+    why = uncompiled_edit_problem(ibase, ibase.replace("EShape", "EOther"))
+    if not why or "inline `enum`/`struct`" not in why:
+        print("FAIL uscript-package: an inline-enum rename was not refused with its own reason: %r" % why)
+        return 1
+    why = uncompiled_edit_problem(ibase, ibase.replace("Var config int Capital;", "Var config float Capital;", 1))
+    if not why or "changes the type or dimension" not in why:
+        print("FAIL uscript-package: a capital-`Var` type edit was not refused: %r" % why)
+        return 1
     print("ok   uscript-package: an edit may move a function body, refuses a state code block or a declaration "
-          "header, and admits the declaration --drop/--add names")
+          "header, admits the declaration --drop/--add names, and reads an inline-enum/capital-`Var` declaration "
+          "while refusing its members")
     return 0
 
 

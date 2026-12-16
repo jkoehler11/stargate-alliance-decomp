@@ -99,6 +99,7 @@ Editor,SheetBuilder,Height,26,IntProperty,int,,SheetBuilder,yes,0x1,0x0,0x1,0x0,
 Editor,SheetBuilder,Width,27,IntProperty,int,,SheetBuilder,yes,0x1,0x0,0x1,0x0,agree
 Editor,SheetBuilder,HorizBreaks,109,IntProperty,int,,SheetBuilder,yes,0x1,0x0,0x1,0x0,agree
 Editor,SheetBuilder,VertBreaks,110,IntProperty,int,,SheetBuilder,yes,0x1,0x0,0x1,0x0,agree
+Editor,SheetBuilder,Axis,140,ByteProperty,enum ESheetAxis,,SheetBuilder,yes,0x1,0x0,0x1,0x0,agree
 Editor,SheetBuilder,GroupName,162,NameProperty,name,,SheetBuilder,yes,0x1,0x0,0x1,0x0,agree
 Editor,RawMaterialFactory,MaterialClass,126,ClassProperty,Class<Material>,,RawMaterialFactory,yes,0x1,0x0,0x1,0x0,agree
 Editor,LinearStairBuilder,StepHeight,18,IntProperty,int,,LinearStairBuilder,yes,0x1,0x0,0x1,0x0,agree
@@ -510,6 +511,7 @@ Engine,Actor,Role,21,ByteProperty,ENetRole,,,yes,0x20,0x0,0x0,0x20,agree
 Engine,Actor,Velocity,26,StructProperty,vector,,Movement,yes,0x80021,0x0,0x1,0x80020,agree
 Engine,Actor,Inventory,29,ObjectProperty,Inventory,,,yes,0x80020,0x0,0x0,0x80020,agree
 Engine,Actor,Owner,32,ObjectProperty,Actor,const,,yes,0x80022,0x2,0x0,0x80020,agree
+Engine,Actor,Physics,40,ByteProperty,enum EPhysics,const,Movement,yes,0x80023,0x2,0x1,0x80020,agree
 Engine,Actor,Acceleration,42,StructProperty,vector,,,yes,0x80000,0x0,0x0,0x80000,agree
 Engine,Actor,CollisionHeight,62,FloatProperty,float,const,Collision,yes,0x80023,0x2,0x1,0x80020,agree
 Engine,Actor,Base,67,ObjectProperty,Actor,const,,yes,0x80022,0x2,0x0,0x80020,agree
@@ -524,6 +526,7 @@ Engine,Actor,PhysicsVolume,159,ObjectProperty,PhysicsVolume,const,,yes,0x80002,0
 Engine,Actor,Tag,160,NameProperty,name,,Events,yes,0x80001,0x0,0x1,0x80000,agree
 Engine,Actor,RemoteRole,183,ByteProperty,ENetRole,,,yes,0x20,0x0,0x0,0x20,agree
 Engine,Actor,Mass,201,FloatProperty,float,,Movement,yes,0x1,0x0,0x1,0x0,agree
+Engine,Actor,DrawType,208,ByteProperty,enum EDrawType,const,Display,yes,0x23,0x2,0x1,0x20,agree
 Engine,Actor,bDeleteMe,220,BoolProperty,bool,const,,yes,0x2,0x2,0x0,0x0,agree
 Engine,Actor,bHidden,222,BoolProperty,bool,,Advanced,yes,0x80021,0x0,0x1,0x80020,agree
 Engine,Actor,bSkipActorPropertyReplication,231,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
@@ -542,6 +545,7 @@ Engine,Actor,bDemoOwner,598,BoolProperty,bool,const,,yes,0x2,0x2,0x0,0x0,agree
 Engine,Actor,bOwnerNoSee,665,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Actor,InteractionData,747,ArrayProperty,Array<SGInteraction>,editinline export,Interaction,yes,0x4400009,0x4000008,0x1,0x400000,agree
 Engine,Actor,bReplicateMovement,762,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
+Engine,Actor,Style,790,ByteProperty,enum ERenderStyle,,Display,yes,0x21,0x0,0x1,0x20,agree
 Engine,Actor,Mesh,794,ObjectProperty,mesh,const,Display,yes,0x23,0x2,0x1,0x20,agree
 Engine,Actor,bStatic,863,BoolProperty,bool,const,Advanced,yes,0x3,0x2,0x1,0x0,agree
 Engine,Actor,Texture,876,ObjectProperty,Material,,Display,yes,0x21,0x0,0x1,0x20,agree
@@ -603,6 +607,7 @@ Engine,Actor,bOnlyRelevantToOwner,4418,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,a
 Engine,Actor,bHighDetail,4424,BoolProperty,bool,,Advanced,yes,0x1,0x0,0x1,0x0,agree
 Engine,Actor,bDynamicLight,4429,BoolProperty,bool,,Lighting,yes,0x1,0x0,0x1,0x0,agree
 Engine,Actor,bNoDelete,4434,BoolProperty,bool,const,Advanced,yes,0x3,0x2,0x1,0x0,agree
+Engine,Actor,LightType,4453,ByteProperty,enum ELightType,,Lighting,yes,0x21,0x0,0x1,0x20,agree
 Engine,Actor,bActorShadows,6670,BoolProperty,bool,,Lighting,yes,0x1,0x0,0x1,0x0,agree
 Engine,Actor,bAcceptsProjectors,6687,BoolProperty,bool,,Display,yes,0x1,0x0,0x1,0x0,agree
 Engine,Actor,bIgnoreEncroachers,6695,BoolProperty,bool,,Movement,yes,0x21,0x0,0x1,0x20,agree
@@ -613,6 +618,7 @@ Engine,Actor,AttachmentBone,6702,NameProperty,name,const,,yes,0x22,0x2,0x0,0x20,
 Engine,Actor,LatentFloat,6725,FloatProperty,float,const,,yes,0x2,0x2,0x0,0x0,agree
 Engine,Actor,RelativeLocation,6734,StructProperty,vector,const,,yes,0x80022,0x2,0x0,0x80020,agree
 Engine,Actor,MapDisplayIcon,6748,ObjectProperty,Material,,Display,yes,0x1,0x0,0x1,0x0,agree
+Engine,Actor,SurfaceType,6749,ByteProperty,enum ESurfaceTypes,,Collision,yes,0x1,0x0,0x1,0x0,agree
 Engine,Actor,bDestroyInPainVolume,6768,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Actor,bNotifyLocalPlayerTeamReceived,6769,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Actor,TransientSoundRadius,6787,FloatProperty,float,config,Sound,yes,0x4001,0x4000,0x1,0x0,agree
@@ -677,6 +683,7 @@ Engine,Actor,MapDisplayScale,12493,FloatProperty,float,,Display,yes,0x1,0x0,0x1,
 Engine,Actor,ScaleGlow,12494,FloatProperty,float,,Display,yes,0x1,0x0,0x1,0x0,agree
 Engine,Actor,UV2Texture,12515,ObjectProperty,Material,,Display,yes,0x1,0x0,0x1,0x0,agree
 Engine,Actor,AntiPortal,12522,ObjectProperty,ConvexVolume,,Display,yes,0x1,0x0,0x1,0x0,agree
+Engine,Actor,UV2Mode,12523,ByteProperty,enum EUV2Mode,,Display,yes,0x1,0x0,0x1,0x0,agree
 Engine,Actor,AmbientGlow,12525,ByteProperty,byte,,Display,yes,0x21,0x0,0x1,0x20,agree
 Engine,Actor,RepSkin,12526,ObjectProperty,Material,,,yes,0x20,0x0,0x0,0x20,agree
 Engine,Actor,PrePivot,12529,StructProperty,vector,,Display,yes,0x21,0x0,0x1,0x20,agree
@@ -756,8 +763,10 @@ Engine,Actor,LightRadius,12805,FloatProperty,float,,Lighting,yes,0x21,0x0,0x1,0x
 Engine,Actor,LightBrightness,12808,FloatProperty,float,,LightColor,yes,0x21,0x0,0x1,0x20,agree
 Engine,Actor,LightSaturation,12809,ByteProperty,byte,,LightColor,yes,0x21,0x0,0x1,0x20,agree
 Engine,Actor,LightHue,12810,ByteProperty,byte,,LightColor,yes,0x21,0x0,0x1,0x20,agree
+Engine,Actor,LightEffect,12811,ByteProperty,enum ELightEffect,,Lighting,yes,0x21,0x0,0x1,0x20,agree
 Engine,LevelInfo,TimeSeconds,14,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,LevelInfo,Game,16,ObjectProperty,GameInfo,,,yes,0x0,0x0,0x0,0x0,agree
+Engine,LevelInfo,NetMode,28,ByteProperty,enum ENetMode,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,LevelInfo,ControllerList,87,ObjectProperty,Controller,const,,yes,0x2,0x2,0x0,0x0,agree
 Engine,LevelInfo,Pauser,179,ObjectProperty,PlayerReplicationInfo,,,yes,0x20,0x0,0x0,0x20,agree
 Engine,LevelInfo,IMusicController,225,ObjectProperty,IMusicController,,,yes,0x0,0x0,0x0,0x0,agree
@@ -831,6 +840,7 @@ Engine,LevelInfo,MissionBriefing,15122,StrProperty,string,,LevelInfo,yes,0x40000
 Engine,LevelInfo,StallZ,15124,FloatProperty,float,,LevelInfo,yes,0x1,0x0,0x1,0x0,agree
 Engine,LevelInfo,EngineBuildStamp,15185,StrProperty,string,,,yes,0x400000,0x0,0x0,0x400000,agree
 Engine,LevelInfo,MinNetVersion,15189,StrProperty,string,,,yes,0x400000,0x0,0x0,0x400000,agree
+Engine,LevelInfo,LevelAction,15220,ByteProperty,enum ELevelAction,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,LevelInfo,HubStackLevel,15227,IntProperty,int,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,LevelInfo,LargeVertex,15229,ObjectProperty,texture,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,LevelInfo,WhiteSquareTexture,15230,ObjectProperty,texture,,,yes,0x0,0x0,0x0,0x0,agree
@@ -876,6 +886,8 @@ Engine,LevelInfo,KarmaGravScale,15597,FloatProperty,float,,Karma,yes,0x21,0x0,0x
 Engine,LevelInfo,MaxRagdolls,15600,IntProperty,int,,Karma,yes,0x1,0x0,0x1,0x0,agree
 Engine,LevelInfo,RagdollTimeScale,15601,FloatProperty,float,,Karma,yes,0x21,0x0,0x1,0x20,agree
 Engine,LevelInfo,KarmaTimeScale,15602,FloatProperty,float,,Karma,yes,0x21,0x0,0x1,0x20,agree
+Engine,LevelInfo,MeshLODDetailLevel,15603,ByteProperty,enum EMeshLODDetailLevel,config,LevelInfo,yes,0x4001,0x4000,0x1,0x0,agree
+Engine,LevelInfo,PhysicsDetailLevel,15604,ByteProperty,enum EPhysicsDetailLevel,config,LevelInfo,yes,0x4001,0x4000,0x1,0x0,agree
 Engine,LevelInfo,CustomRadarRange,15605,FloatProperty,float,,RadarMap,yes,0x1,0x0,0x1,0x0,agree
 Engine,LevelInfo,RadarMapImage,15606,ObjectProperty,Material,,RadarMap,yes,0x1,0x0,0x1,0x0,agree
 Engine,LevelInfo,SinglePlayerTeamSize,15607,IntProperty,int,,SinglePlayer,yes,0x1,0x0,0x1,0x0,agree
@@ -963,6 +975,7 @@ Engine,Controller,bNotifyFallingHitWall,10079,BoolProperty,bool,,,yes,0x0,0x0,0x
 Engine,Controller,bNotifiedApproachingDestination,10080,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Controller,bSlowerZAcquire,10081,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Controller,bForceStrafe,10084,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
+Engine,Controller,AttitudeToPlayer,10087,ByteProperty,enum EAttitude,,AI,yes,0x80001,0x0,0x1,0x80000,agree
 Engine,Controller,Stimulus,10096,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Controller,MoveTargetOffset,10099,StructProperty,vector,,,yes,0x80000,0x0,0x0,0x80000,agree
 Engine,Controller,FocusLead,10103,FloatProperty,float,,,yes,0x80000,0x0,0x0,0x80000,agree
@@ -1768,6 +1781,7 @@ Engine,Inventory,bDrawingFirstPerson,12781,BoolProperty,bool,,Inventory,yes,0x80
 Engine,Inventory,IconMaterial,12785,ObjectProperty,Material,,Inventory,yes,0x1,0x0,0x1,0x0,agree
 Engine,Inventory,IconCoords,12786,StructProperty,IntBox,,Inventory,yes,0x1,0x0,0x1,0x0,agree
 Engine,Material,FallbackMaterial,319,ObjectProperty,Material,,Material,yes,0x1,0x0,0x1,0x0,agree
+Engine,Material,SurfaceType,4758,ByteProperty,enum ESurfaceTypes,,Material,yes,0x1,0x0,0x1,0x0,agree
 Engine,Material,DefaultMaterial,14956,ObjectProperty,Material,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Material,UseFallback,14959,BoolProperty,bool,const transient,,yes,0x2002,0x2002,0x0,0x0,agree
 Engine,Material,Validated,14960,BoolProperty,bool,const transient,,yes,0x2002,0x2002,0x0,0x0,agree
@@ -2083,6 +2097,7 @@ Engine,Texture,MaxColor,14989,StructProperty,color,const,,yes,0x2,0x2,0x0,0x0,ag
 Engine,Texture,InternalTime,14990,IntProperty,int,const,,yes,0x2,0x2,0x0,0x0,agree
 Engine,Texture,DetailTexture,14991,ObjectProperty,texture,deprecated,,yes,0x20000000,0x20000000,0x0,0x0,agree
 Engine,Texture,EnvironmentMap,14992,ObjectProperty,texture,deprecated,,yes,0x20000000,0x20000000,0x0,0x0,agree
+Engine,Texture,EnvMapTransformType,14994,ByteProperty,enum EEnvMapTransformType,deprecated,,yes,0x20000000,0x20000000,0x0,0x0,agree
 Engine,Texture,Specular,14995,FloatProperty,float,deprecated,,yes,0x20000000,0x20000000,0x0,0x0,agree
 Engine,Texture,bMasked,14996,BoolProperty,bool,,Surface,yes,0x1,0x0,0x1,0x0,agree
 Engine,Texture,bAlphaTexture,14997,BoolProperty,bool,,Surface,yes,0x1,0x0,0x1,0x0,agree
@@ -2093,6 +2108,7 @@ Engine,Texture,bRealtime,15001,BoolProperty,bool,private,,yes,0x0,0x0,0x0,0x0,ag
 Engine,Texture,bParametric,15002,BoolProperty,bool,private,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Texture,bRealtimeChanged,15003,BoolProperty,bool,private transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,Texture,bHasComp,15004,BoolProperty,bool,const editconst private,,yes,0x20002,0x20002,0x0,0x0,agree
+Engine,Texture,LODSet,15006,ByteProperty,enum ELODSet,,Texture,yes,0x1,0x0,0x1,0x0,agree
 Engine,Texture,NormalLOD,15007,IntProperty,int,,Texture,yes,0x1,0x0,0x1,0x0,agree
 Engine,Texture,MinLOD,15008,IntProperty,int,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Texture,MaxLOD,15009,IntProperty,int,transient,,yes,0x2000,0x2000,0x0,0x0,agree
@@ -2169,6 +2185,7 @@ Engine,Mover,Follower,342,ObjectProperty,Mover,,,yes,0x80000,0x0,0x0,0x80000,agr
 Engine,Mover,bDelaying,357,BoolProperty,bool,,,yes,0x80000,0x0,0x0,0x80000,agree
 Engine,Mover,MoveTimes,358,FloatProperty,float,,Mover,yes,0x1,0x0,0x1,0x0,agree
 Engine,Mover,bOpening,359,BoolProperty,bool,,,yes,0x80000,0x0,0x0,0x80000,agree
+Engine,Mover,BumpType,398,ByteProperty,enum EBumpType,,Mover,yes,0x1,0x0,0x1,0x0,agree
 Engine,Mover,DelayTime,491,FloatProperty,float,,Mover,yes,0x1,0x0,0x1,0x0,agree
 Engine,Mover,Leader,559,ObjectProperty,Mover,,,yes,0x80000,0x0,0x0,0x80000,agree
 Engine,Mover,NumKeys,653,ByteProperty,byte,const,Mover,yes,0x3,0x2,0x1,0x0,agree
@@ -2185,6 +2202,7 @@ Engine,Mover,ReturnGroup,1373,NameProperty,name,,ReturnGroup,yes,0x1,0x0,0x1,0x0
 Engine,Mover,Backup_InitialState,1955,NameProperty,name,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Mover,OldRot,1957,StructProperty,rotator,,,yes,0x80000,0x0,0x0,0x80000,agree
 Engine,Mover,bSlave,1974,BoolProperty,bool,,Mover,yes,0x1,0x0,0x1,0x0,agree
+Engine,Mover,MoverEncroachType,2150,ByteProperty,enum EMoverEncroachType,,Mover,yes,0x1,0x0,0x1,0x0,agree
 Engine,Mover,bDamageTriggered,2161,BoolProperty,bool,,Mover,yes,0x1,0x0,0x1,0x0,agree
 Engine,Mover,MoveAmbientSound,2173,ObjectProperty,sound,,MoverSounds,yes,0x1,0x0,0x1,0x0,agree
 Engine,Mover,ClientUpdate,2183,IntProperty,int,,,yes,0x80000,0x0,0x0,0x80000,agree
@@ -2226,6 +2244,7 @@ Engine,Mover,bUseTriggered,8352,BoolProperty,bool,,Mover,yes,0x1,0x0,0x1,0x0,agr
 Engine,Mover,bToggleDirection,8353,BoolProperty,bool,,Mover,yes,0x1,0x0,0x1,0x0,agree
 Engine,Mover,OtherTime,8354,FloatProperty,float,,Mover,yes,0x1,0x0,0x1,0x0,agree
 Engine,Mover,StartKeyNum,8355,ByteProperty,byte,,,yes,0x0,0x0,0x0,0x0,agree
+Engine,Mover,MoverGlideType,8715,ByteProperty,enum EMoverGlideType,,Mover,yes,0x1,0x0,0x1,0x0,agree
 Engine,Mover,WorldRaytraceKey,8721,ByteProperty,byte,const,Mover,yes,0x3,0x2,0x1,0x0,agree
 Engine,Mover,BrushRaytraceKey,8722,ByteProperty,byte,const,Mover,yes,0x3,0x2,0x1,0x0,agree
 Engine,Mover,bDynamicLightMover,8734,BoolProperty,bool,,Mover,yes,0x1,0x0,0x1,0x0,agree
@@ -2809,6 +2828,7 @@ Engine,Condition,_bTrue,1933,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Condition,_ParentEvent,2244,ObjectProperty,ScriptEvent,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Condition,_bValid,3401,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Condition,_ParentScreenplay,5044,ObjectProperty,Screenplay,,,yes,0x0,0x0,0x0,0x0,agree
+Engine,TestInfo,ST,282,StructProperty,struct STest,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,TestInfo,v1,599,StructProperty,vector,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,TestInfo,xnum,1397,IntProperty,int,,TestInfo,yes,0x1,0x0,0x1,0x0,agree
 Engine,TestInfo,v2,1434,StructProperty,vector,,,yes,0x0,0x0,0x0,0x0,agree
@@ -2851,6 +2871,8 @@ Engine,Powerups,ExpireMessage,6552,StrProperty,String,localized,Powerups,yes,0x4
 Engine,Powerups,bCanHaveMultipleCopies,6555,BoolProperty,bool,,Powerups,yes,0x1,0x0,0x1,0x0,agree
 Engine,Powerups,NumCopies,6556,IntProperty,int,travel,,yes,0x10020,0x10000,0x0,0x20,agree
 Engine,Powerups,ActivateSound,12908,ObjectProperty,sound,,Powerups,yes,0x1,0x0,0x1,0x0,agree
+Engine,TexModifier,TexCoordSource,15321,ByteProperty,enum ETexCoordSrc,,,yes,0x0,0x0,0x0,0x0,agree
+Engine,TexModifier,TexCoordCount,15323,ByteProperty,enum ETexCoordCount,,TexModifier,yes,0x1,0x0,0x1,0x0,agree
 Engine,TexModifier,TexCoordProjected,15324,BoolProperty,bool,,TexModifier,yes,0x1,0x0,0x1,0x0,agree
 Engine,TexModifier,texmodifier_dummy,15325,IntProperty,int,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,ShadowProjector,ShadowTexture,215,ObjectProperty,ShadowBitmapMaterial,,,yes,0x0,0x0,0x0,0x0,agree
@@ -2968,6 +2990,7 @@ Engine,LogEntry,Next,476,ObjectProperty,LogEntry,,LogEntry,yes,0x1,0x0,0x1,0x0,a
 Engine,LogEntry,DateTime,17089,StrProperty,string,config,LogEntry,yes,0x404001,0x4000,0x1,0x400000,agree
 Engine,LogEntry,Entry,17090,StrProperty,string,config,LogEntry,yes,0x404001,0x4000,0x1,0x400000,agree
 Engine,Trigger,bInitiallyActive,251,BoolProperty,bool,,Trigger,yes,0x1,0x0,0x1,0x0,agree
+Engine,Trigger,TriggerType,468,ByteProperty,enum ETriggerType,,Trigger,yes,0x1,0x0,0x1,0x0,agree
 Engine,Trigger,Message,968,StrProperty,string,localized,Trigger,yes,0x488001,0x8000,0x1,0x480000,agree
 Engine,Trigger,bTriggerOnceOnly,1083,BoolProperty,bool,,Trigger,yes,0x80001,0x0,0x1,0x80000,agree
 Engine,Trigger,TriggerActor,1107,ObjectProperty,actor,,,yes,0x0,0x0,0x0,0x0,agree
@@ -2989,6 +3012,7 @@ Engine,StatsQuery,PendingStatSpecs,15687,ArrayProperty,array<int>,transient,,yes
 Engine,StatsQuery,bQueryInProgress,15691,BoolProperty,bool,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,RenderedMaterial,renderedmaterial_dummy,14972,IntProperty,int,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,SceneManager,OldPawn,475,ObjectProperty,Pawn,transient,,yes,0x2000,0x2000,0x0,0x0,agree
+Engine,SceneManager,Affect,807,ByteProperty,enum EAffect,config,SceneManager,yes,0x4001,0x4000,0x1,0x0,agree
 Engine,SceneManager,Viewer,921,ObjectProperty,Actor,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,SceneManager,Actions,1215,ArrayProperty,array<MatAction>,editinline export,SceneManager,yes,0x4400009,0x4000008,0x1,0x400000,agree
 Engine,SceneManager,bIsRunning,1795,BoolProperty,bool,transient,,yes,0x2000,0x2000,0x0,0x0,agree
@@ -3076,6 +3100,7 @@ Engine,Shader,Opacity,2625,ObjectProperty,Material,editinlineuse,Shader,yes,0x14
 Engine,Shader,Diffuse,2633,ObjectProperty,Material,editinlineuse,Shader,yes,0x14000001,0x14000000,0x1,0x0,agree
 Engine,Shader,Detail,15263,ObjectProperty,Material,editinlineuse,Shader,yes,0x14000001,0x14000000,0x1,0x0,agree
 Engine,Shader,DetailScale,15264,FloatProperty,float,,Shader,yes,0x1,0x0,0x1,0x0,agree
+Engine,Shader,OutputBlending,15266,ByteProperty,enum EOutputBlending,,Shader,yes,0x1,0x0,0x1,0x0,agree
 Engine,Shader,TwoSided,15267,BoolProperty,bool,,Shader,yes,0x1,0x0,0x1,0x0,agree
 Engine,Shader,Wireframe,15268,BoolProperty,bool,,Shader,yes,0x1,0x0,0x1,0x0,agree
 Engine,Shader,ModulateStaticLighting2X,15269,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
@@ -3191,6 +3216,7 @@ Engine,SVehicleWheel,bPoweredWheel,15432,BoolProperty,bool,,SVehicleWheel,yes,0x
 Engine,SVehicleWheel,bHandbrakeWheel,15433,BoolProperty,bool,,SVehicleWheel,yes,0x1,0x0,0x1,0x0,agree
 Engine,SVehicleWheel,bTrackWheel,15434,BoolProperty,bool,,SVehicleWheel,yes,0x1,0x0,0x1,0x0,agree
 Engine,SVehicleWheel,bLeftTrack,15435,BoolProperty,bool,,SVehicleWheel,yes,0x1,0x0,0x1,0x0,agree
+Engine,SVehicleWheel,SteerType,15437,ByteProperty,enum EVehicleSteerType,,SVehicleWheel,yes,0x1,0x0,0x1,0x0,agree
 Engine,SVehicleWheel,BoneName,15438,NameProperty,name,,SVehicleWheel,yes,0x1,0x0,0x1,0x0,agree
 Engine,SVehicleWheel,BoneRollAxis,15439,ByteProperty,EAxis,,SVehicleWheel,yes,0x1,0x0,0x1,0x0,agree
 Engine,SVehicleWheel,BoneSteerAxis,15440,ByteProperty,EAxis,,SVehicleWheel,yes,0x1,0x0,0x1,0x0,agree
@@ -3288,6 +3314,9 @@ Engine,LadderInfo,ChampionshipMatches,3418,ArrayProperty,array<MatchInfo>,editin
 Engine,LadderInfo,OpenNextLadderAtRung,17357,IntProperty,int,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,BitmapMaterial,VSize,633,IntProperty,int,const,,yes,0x2,0x2,0x0,0x0,agree
 Engine,BitmapMaterial,USize,634,IntProperty,int,const,,yes,0x2,0x2,0x0,0x0,agree
+Engine,BitmapMaterial,Format,14975,ByteProperty,enum ETextureFormat,const editconst,TextureFormat,yes,0x20003,0x20002,0x1,0x0,agree
+Engine,BitmapMaterial,UClampMode,14977,ByteProperty,enum ETexClampMode,,Texture,yes,0x1,0x0,0x1,0x0,agree
+Engine,BitmapMaterial,VClampMode,14978,ByteProperty,enum ETexClampMode,,Texture,yes,0x1,0x0,0x1,0x0,agree
 Engine,BitmapMaterial,UBits,14979,ByteProperty,byte,const,,yes,0x2,0x2,0x0,0x0,agree
 Engine,BitmapMaterial,VBits,14980,ByteProperty,byte,const,,yes,0x2,0x2,0x0,0x0,agree
 Engine,BitmapMaterial,UClamp,14983,IntProperty,int,const,Texture,yes,0x3,0x2,0x1,0x0,agree
@@ -3410,6 +3439,7 @@ Engine,ChatRoomMessage,ChatRoomString,2194,StrProperty,string,localized,,yes,0x4
 Engine,ChatRoomMessage,AnonText,6565,StrProperty,string,localized,,yes,0x408000,0x8000,0x0,0x400000,agree
 Engine,ActionMoveCamera,AttachActorTag,4802,NameProperty,name,,Attach,yes,0x1,0x0,0x1,0x0,agree
 Engine,ActionMoveCamera,AttachActor,5924,ObjectProperty,Actor,,,yes,0x0,0x0,0x0,0x0,agree
+Engine,ActionMoveCamera,PathStyle,15578,ByteProperty,enum EPathStyle,config,Path,yes,0x4001,0x4000,0x1,0x0,agree
 Engine,ActionMoveCamera,AttachBoneName,15580,NameProperty,name,,Attach,yes,0x1,0x0,0x1,0x0,agree
 Engine,ActionMoveCamera,AttachOffset_Relative,15581,StructProperty,vector,,Attach,yes,0x1,0x0,0x1,0x0,agree
 Engine,ActionMoveCamera,AttachOffset_Absolute,15582,StructProperty,vector,,Attach,yes,0x1,0x0,0x1,0x0,agree
@@ -3491,6 +3521,7 @@ Engine,SVehicle,WheelEmitIndex,8460,IntProperty,int,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,SVehicle,DecoBlockersInitialized,8465,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Security,LastParams,2424,StrProperty,string,,,yes,0x400000,0x0,0x0,0x400000,agree
 Engine,Security,LastType,3909,IntProperty,int,,,yes,0x0,0x0,0x0,0x0,agree
+Engine,PSBumpSpecular,Shininess,15167,ByteProperty,enum ESpecularExponent,,PSBumpSpecular,yes,0x1,0x0,0x1,0x0,agree
 Engine,PSBump,Diffuse,15156,ObjectProperty,Material,editinlineuse,PSBump,yes,0x14000001,0x14000000,0x1,0x0,agree
 Engine,PSBump,NormalMap,15157,ObjectProperty,Material,editinlineuse,PSBump,yes,0x14000001,0x14000000,0x1,0x0,agree
 Engine,PSBump,Normalizer,15158,ObjectProperty,Material,,,yes,0x0,0x0,0x0,0x0,agree
@@ -3625,6 +3656,7 @@ Engine,LiftCenter,LiftTrigger,3873,NameProperty,name,,LiftCenter,yes,0x1,0x0,0x1
 Engine,LiftCenter,LiftOffset,8208,StructProperty,vector,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,LiftCenter,MaxDist2D,8209,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,LiftCenter,LiftTag,9389,NameProperty,name,,LiftCenter,yes,0x1,0x0,0x1,0x0,agree
+Engine,Brush,CsgOper,8990,ByteProperty,enum ECsgOper,,Brush,yes,0x1,0x0,0x1,0x0,agree
 Engine,Brush,UnusedLightMesh,8991,ObjectProperty,object,const,,yes,0x2,0x2,0x0,0x0,agree
 Engine,Brush,PostPivot,8992,StructProperty,vector,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Brush,MainScale,8993,StructProperty,scale,,,yes,0x0,0x0,0x0,0x0,agree
@@ -3649,9 +3681,11 @@ Engine,xEmitter,mPosColorMapXZ,2617,ObjectProperty,Texture,,PclVisuals,yes,0x1,0
 Engine,xEmitter,mLifeColorMap,2618,ObjectProperty,Texture,,PclVisuals,yes,0x1,0x0,0x1,0x0,agree
 Engine,xEmitter,mMaxParticles,2834,IntProperty,int,private,PclEmitter,yes,0x1,0x0,0x1,0x0,agree
 Engine,xEmitter,mStartParticles,2837,IntProperty,int,,PclEmitter,yes,0x1,0x0,0x1,0x0,agree
+Engine,xEmitter,mParticleType,2844,ByteProperty,enum ExParticleTypes,,PclEmitter,yes,0x1,0x0,0x1,0x0,agree
 Engine,xEmitter,mRegenPause,4659,BoolProperty,bool,,PclEmitter,yes,0x1,0x0,0x1,0x0,agree
 Engine,xEmitter,mRegenRange,4661,FloatProperty,float,,PclEmitter,yes,0x1,0x0,0x1,0x0,agree
 Engine,xEmitter,bSuspendWhenNotVisible,6174,BoolProperty,bool,,PclEmitter,yes,0x1,0x0,0x1,0x0,agree
+Engine,xEmitter,mSpawningType,14216,ByteProperty,enum ExSpawningTypes,,PclEmitter,yes,0x1,0x0,0x1,0x0,agree
 Engine,xEmitter,mRegen,14217,BoolProperty,bool,,PclEmitter,yes,0x1,0x0,0x1,0x0,agree
 Engine,xEmitter,mRegenOnTime,14219,FloatProperty,float,,PclEmitter,yes,0x1,0x0,0x1,0x0,agree
 Engine,xEmitter,mRegenOffTime,14220,FloatProperty,float,,PclEmitter,yes,0x1,0x0,0x1,0x0,agree
@@ -3681,6 +3715,7 @@ Engine,xEmitter,mColorRange,14247,StructProperty,color,,PclVisuals,yes,0x1,0x0,0
 Engine,xEmitter,mAttenuate,14248,BoolProperty,bool,,PclVisuals,yes,0x1,0x0,0x1,0x0,agree
 Engine,xEmitter,mAttenKa,14249,FloatProperty,float,,PclVisuals,yes,0x1,0x0,0x1,0x0,agree
 Engine,xEmitter,mAttenKb,14250,FloatProperty,float,,PclVisuals,yes,0x1,0x0,0x1,0x0,agree
+Engine,xEmitter,mAttenFunc,14252,ByteProperty,enum EAttenFunc,,PclVisuals,yes,0x1,0x0,0x1,0x0,agree
 Engine,xEmitter,mpAttenFunc,14253,IntProperty,int,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,xEmitter,mRandTextures,14254,BoolProperty,bool,,PclVisuals,yes,0x1,0x0,0x1,0x0,agree
 Engine,xEmitter,mTileAnimation,14255,BoolProperty,bool,,PclVisuals,yes,0x1,0x0,0x1,0x0,agree
@@ -3944,6 +3979,7 @@ Engine,FluidSurfaceInfo,FluidHeightScale,16397,FloatProperty,float,,FluidSurface
 Engine,FluidSurfaceInfo,FluidYSize,16399,IntProperty,int,,FluidSurfaceInfo,yes,0x1,0x0,0x1,0x0,agree
 Engine,FluidSurfaceInfo,FluidXSize,16403,IntProperty,int,,FluidSurfaceInfo,yes,0x1,0x0,0x1,0x0,agree
 Engine,FluidSurfaceInfo,FluidGridSpacing,16410,FloatProperty,float,,FluidSurfaceInfo,yes,0x1,0x0,0x1,0x0,agree
+Engine,FluidSurfaceInfo,FluidGridType,16411,ByteProperty,enum EFluidGridType,,FluidSurfaceInfo,yes,0x1,0x0,0x1,0x0,agree
 Engine,LevelSummary,Title,17105,StrProperty,String,localized,LevelSummary,yes,0x408001,0x8000,0x1,0x400000,agree
 Engine,LevelSummary,Description,17106,StrProperty,String,localized,LevelSummary,yes,0x408001,0x8000,0x1,0x400000,agree
 Engine,LevelSummary,LevelEnterText,17107,StrProperty,string,localized,LevelSummary,yes,0x408001,0x8000,0x1,0x400000,agree
@@ -3991,9 +4027,11 @@ Engine,xMaterialController,Target,415,ObjectProperty,Material,,xMaterialControll
 Engine,xMaterialController,tickPtA,1156,FloatProperty,float,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,xMaterialController,tickAccum,1159,FloatProperty,float,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,xMaterialController,tickPtB,1728,FloatProperty,float,transient,,yes,0x2000,0x2000,0x0,0x0,agree
+Engine,xMaterialController,MatTickFunc,2676,ByteProperty,enum EMatTickFunc,,xMaterialController,yes,0x1,0x0,0x1,0x0,agree
 Engine,xMaterialController,SwapMaterialA,2778,ObjectProperty,Material,,xMaterialController,yes,0x1,0x0,0x1,0x0,agree
 Engine,xMaterialController,triggerOn,2786,BoolProperty,bool,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,xMaterialController,SwapMaterialB,4737,ObjectProperty,Material,,xMaterialController,yes,0x1,0x0,0x1,0x0,agree
+Engine,xMaterialController,MatTriggerAction,4743,ByteProperty,enum EMatAction,,xMaterialController,yes,0x1,0x0,0x1,0x0,agree
 Engine,xMaterialController,MatTickValue,6107,FloatProperty,float,,xMaterialController,yes,0x1,0x0,0x1,0x0,agree
 Engine,WeaponTurret,Gunner,211,ObjectProperty,Pawn,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,WeaponTurret,gPreviousPawn,2065,ObjectProperty,Pawn,,,yes,0x0,0x0,0x0,0x0,agree
@@ -4109,9 +4147,11 @@ Engine,xProcMesh,Noise,14156,FloatProperty,float,,xProcMesh,yes,0x1,0x0,0x1,0x0,
 Engine,xProcMesh,NoiseForce,14157,StructProperty,Range,,xProcMesh,yes,0x1,0x0,0x1,0x0,agree
 Engine,xProcMesh,NoiseTimer,14158,StructProperty,Range,,xProcMesh,yes,0x1,0x0,0x1,0x0,agree
 Engine,xProcMesh,NoiseCounter,14159,FloatProperty,float,transient,,yes,0x2000,0x2000,0x0,0x0,agree
+Engine,xProcMesh,ProcType,14161,ByteProperty,enum EProcMeshType,,xProcMesh,yes,0x1,0x0,0x1,0x0,agree
 Engine,xProcMesh,bForceAffected,14162,BoolProperty,bool,,Force,yes,0x1,0x0,0x1,0x0,agree
 Engine,xProcMesh,bRigidEdges,14163,BoolProperty,bool,,xProcMesh,yes,0x1,0x0,0x1,0x0,agree
 Engine,xProcMesh,InfluenceRadius,14171,FloatProperty,float,,xProcMesh,yes,0x1,0x0,0x1,0x0,agree
+Engine,xWeatherEffect,WeatherType,14108,ByteProperty,enum EWeatherType,,xWeatherEffect,yes,0x1,0x0,0x1,0x0,agree
 Engine,xWeatherEffect,numParticles,14109,IntProperty,int,,xWeatherEffect,yes,0x1,0x0,0x1,0x0,agree
 Engine,xWeatherEffect,numActive,14110,IntProperty,int,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,xWeatherEffect,box,14111,StructProperty,Box,transient,,yes,0x2000,0x2000,0x0,0x0,agree
@@ -4140,6 +4180,7 @@ Engine,xWeatherEffect,bForceAffected,14133,BoolProperty,bool,,Force,yes,0x1,0x0,
 Engine,xWeatherEffect,pcl,14134,ArrayProperty,array<WeatherPcl>,transient,,yes,0x402000,0x2000,0x0,0x400000,agree
 Engine,xWeatherEffect,pclBlockers,14136,ArrayProperty,array<Volume>,transient,,yes,0x402000,0x2000,0x0,0x400000,agree
 Engine,KHinge,KUseAltDesired,766,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
+Engine,KHinge,KHingeType,774,ByteProperty,enum EHingeType,,KarmaConstraint,yes,0x1,0x0,0x1,0x0,agree
 Engine,KHinge,KDesiredAngle,4641,FloatProperty,float,,KarmaConstraint,yes,0x1,0x0,0x1,0x0,agree
 Engine,KHinge,KCurrentAngle,4643,FloatProperty,float,const,,yes,0x2,0x2,0x0,0x0,agree
 Engine,KHinge,KStiffness,14050,FloatProperty,float,,KarmaConstraint,yes,0x1,0x0,0x1,0x0,agree
@@ -4362,6 +4403,7 @@ Engine,TexOscillatorTriggered,Reverse,2589,BoolProperty,bool,transient,,yes,0x20
 Engine,TexOscillatorTriggered,TriggeredTime,2595,FloatProperty,float,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,TexOscillatorTriggered,RetriggerAction,4781,ByteProperty,ERetriggerAction,,TexOscillatorTriggered,yes,0x1,0x0,0x1,0x0,agree
 Engine,TexOscillatorTriggered,StopAfterPeriod,15349,FloatProperty,float,,TexOscillatorTriggered,yes,0x1,0x0,0x1,0x0,agree
+Engine,TexEnvMap,EnvMapType,15329,ByteProperty,enum ETexEnvMapType,,TexEnvMap,yes,0x1,0x0,0x1,0x0,agree
 Engine,TexEnvMap,M,15330,StructProperty,Matrix,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,TexCoordSource,SourceChannel,15326,IntProperty,int,,TexCoordSource,yes,0x1,0x0,0x1,0x0,agree
 Engine,MaterialSwitch,Current,1759,IntProperty,int,transient,MaterialSwitch,yes,0x2001,0x2000,0x1,0x0,agree
@@ -4408,10 +4450,12 @@ Engine,PSBlurMaterial,BlurSourceOffset3,15199,ObjectProperty,TexModifier,editinl
 Engine,PSBlurMaterial,BlurOffset,15200,IntProperty,int,,PSBlurMaterial,yes,0x1,0x0,0x1,0x0,agree
 Engine,PSBlurMaterial,Weights,15206,StructProperty,ColorFloat,,PSBlurMaterial,yes,0x1,0x0,0x1,0x0,agree
 Engine,PSBlurMaterial,ConstantColor,15207,StructProperty,ColorFloat,,PSBlurMaterial,yes,0x1,0x0,0x1,0x0,agree
+Engine,PSBlurMaterial,BlurBlendMode,15209,ByteProperty,enum EBlurBlendMode,,PSBlurMaterial,yes,0x1,0x0,0x1,0x0,agree
 Engine,PSRefractionMaterial,IndexOfRefraction,15192,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,PSRefractionMaterial,BackBufferMaterial,15193,ObjectProperty,TexMatrix,transient,PSRefractionMaterial,yes,0x2001,0x2000,0x1,0x0,agree
 Engine,PSRefractionMaterial,MatTextureSpace,15194,StructProperty,Matrix,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,PSBackBufferEffect,Mask,15188,ObjectProperty,Material,,PSBackBufferEffect,yes,0x1,0x0,0x1,0x0,agree
+Engine,PSBackBufferEffect,BackBufferEffect,15190,ByteProperty,enum EBBEffect,,PSBackBufferEffect,yes,0x1,0x0,0x1,0x0,agree
 Engine,PSBackBufferEffect,bIsTwoSided,15191,BoolProperty,bool,,PSBackBufferEffect,yes,0x1,0x0,0x1,0x0,agree
 Engine,PSEmissiveConstColor,Color,15187,StructProperty,color,,PSEmissiveConstColor,yes,0x1,0x0,0x1,0x0,agree
 Engine,PSEmissiveShader,Diffuse,15177,ObjectProperty,Material,editinlineuse,PSEmissiveShader,yes,0x14000001,0x14000000,0x1,0x0,agree
@@ -4422,6 +4466,7 @@ Engine,PSEmissiveShader,bUseLightingForSpecular,15181,BoolProperty,bool,,SpecLig
 Engine,PSEmissiveShader,bIsTwoSided,15182,BoolProperty,bool,,PSEmissiveShader,yes,0x1,0x0,0x1,0x0,agree
 Engine,PSEmissiveShader,bIsTranslucent,15183,BoolProperty,bool,,PSEmissiveShader,yes,0x1,0x0,0x1,0x0,agree
 Engine,PSEmissiveShader,EmissiveColor,15184,StructProperty,Color,,PSEmissiveShader,yes,0x1,0x0,0x1,0x0,agree
+Engine,PSEmissiveShader,EmissiveBlendMode,15186,ByteProperty,enum EEmissiveBlendMode,,PSEmissiveShader,yes,0x1,0x0,0x1,0x0,agree
 Engine,PSSimple,Diffuse,15175,ObjectProperty,Material,editinlineuse,PSSimple,yes,0x14000001,0x14000000,0x1,0x0,agree
 Engine,PSSimple,Color,15176,StructProperty,Color,,PSSimple,yes,0x1,0x0,0x1,0x0,agree
 Engine,PSDistortionMaterial,Mask,15174,ObjectProperty,Material,editinlineuse,Distortion,yes,0x14000001,0x14000000,0x1,0x0,agree
@@ -4864,7 +4909,7 @@ GUI,GUILabel,ScaleX,2792,FloatProperty,float,,Label,yes,0x1,0x0,0x1,0x0,agree
 GUI,GUILabel,ScaleY,2793,FloatProperty,float,,Label,yes,0x1,0x0,0x1,0x0,agree
 GUI,GUILabel,BackColor,2794,StructProperty,color,,Style,yes,0x1,0x0,0x1,0x0,agree
 GUI,GUILabel,TextLinesOffset,2796,FloatProperty,float,,Style,yes,0x1,0x0,0x1,0x0,agree
-GUI,GUIMultiComponent,Controls,5,ArrayProperty,array<GUIComponent>,editinlinenotify,Menu,yes,0x44400001,0x0,0x1,0x44400000,agree
+GUI,GUIMultiComponent,Controls,5,ArrayProperty,array<GUIComponent>,editinlinenotify,Menu,yes,0x44400001,0x44000000,0x1,0x400000,agree
 GUI,GUIMultiComponent,Components,61,ArrayProperty,array<GUIComponent>,editconstarray,GUIMultiComponent,yes,0x400041,0x40,0x1,0x400000,agree
 GUI,GUIMultiComponent,AnimationCount,429,IntProperty,int,editconst,Animation,yes,0x20001,0x20000,0x1,0x0,agree
 GUI,GUIMultiComponent,bPropagateState,568,BoolProperty,bool,,State,yes,0x1,0x0,0x1,0x0,agree
@@ -5322,6 +5367,7 @@ GamePlay,PuzzleTrigger,CorrectPuzzleMoverTag,391,NameProperty,name,,PuzzleTrigge
 GamePlay,PuzzleTrigger,FailureEvent,392,NameProperty,name,,PuzzleEvents,yes,0x1,0x0,0x1,0x0,agree
 GamePlay,PuzzleTrigger,SuccessEvent,393,NameProperty,name,,PuzzleEvents,yes,0x1,0x0,0x1,0x0,agree
 GamePlay,PuzzleTrigger,FinishEvent,394,NameProperty,name,,PuzzleEvents,yes,0x1,0x0,0x1,0x0,agree
+GamePlay,PuzzleTrigger,PuzzleType,701,ByteProperty,enum EPuzzleType,,PuzzleTrigger,yes,0x1,0x0,0x1,0x0,agree
 GamePlay,ACTION_MoveToPoint,DestinationTag,67,NameProperty,name,,Action,yes,0x1,0x0,0x1,0x0,agree
 GamePlay,ACTION_MoveToPoint,Movetarget,73,ObjectProperty,Actor,,,yes,0x0,0x0,0x0,0x0,agree
 GamePlay,Ambushpoint,bActive,290,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
@@ -5468,6 +5514,7 @@ GamePlay,ACTION_SetHidden,HideActorTag,425,NameProperty,name,,Action,yes,0x1,0x0
 GamePlay,ACTION_SetGodMode,TargetPawnTag,408,NameProperty,name,,Action,yes,0x1,0x0,0x1,0x0,agree
 GamePlay,ACTION_SetGodMode,bNewGodModeValue,412,BoolProperty,bool,,Action,yes,0x1,0x0,0x1,0x0,agree
 GamePlay,TriggeredScript,bInitiallyActive,27,BoolProperty,bool,,TriggeredScript,yes,0x1,0x0,0x1,0x0,agree
+GamePlay,TriggeredScript,TriggerType,41,ByteProperty,enum ETriggerType,,TriggeredScript,yes,0x1,0x0,0x1,0x0,agree
 GamePlay,TriggeredScript,TriggerActor,84,ObjectProperty,actor,,,yes,0x0,0x0,0x0,0x0,agree
 GamePlay,TriggeredScript,TriggerActor2,138,ObjectProperty,actor,,,yes,0x0,0x0,0x0,0x0,agree
 GamePlay,TriggeredScript,TriggerTime,166,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
@@ -5581,14 +5628,19 @@ IpDrv,MasterServerUplink,ServerBehindNAT,451,BoolProperty,bool,globalconfig,,yes
 IpDrv,MasterServerUplink,DoLANBroadcast,452,BoolProperty,bool,globalconfig,,yes,0x44000,0x44000,0x0,0x0,agree
 IpDrv,ServerQueryClient,bLANQuery,474,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
 IpDrv,InternetLink,Port,134,IntProperty,int,const,,yes,0x2,0x2,0x0,0x0,agree
+IpDrv,InternetLink,LinkMode,326,ByteProperty,enum ELinkMode,,,yes,0x0,0x0,0x0,0x0,agree
+IpDrv,InternetLink,InLineMode,338,ByteProperty,enum ELineMode,,,yes,0x0,0x0,0x0,0x0,agree
+IpDrv,InternetLink,OutLineMode,342,ByteProperty,enum ELineMode,,,yes,0x0,0x0,0x0,0x0,agree
 IpDrv,InternetLink,LocalSessionID,349,StrProperty,string,,InternetLink,yes,0x400001,0x0,0x1,0x400000,agree
 IpDrv,InternetLink,LocalExchangeKey,364,StrProperty,string,,InternetLink,yes,0x400001,0x0,0x1,0x400000,agree
 IpDrv,InternetLink,LocalHostAddr,376,StrProperty,string,,InternetLink,yes,0x400001,0x0,0x1,0x400000,agree
 IpDrv,InternetLink,DataPending,387,IntProperty,int,const,,yes,0x2,0x2,0x0,0x0,agree
+IpDrv,InternetLink,ReceiveMode,389,ByteProperty,enum EReceiveMode,,,yes,0x0,0x0,0x0,0x0,agree
 IpDrv,MasterServerLink,MasterServerList,112,ArrayProperty,array<tMasterServerEntry>,globalconfig,,yes,0x444000,0x44000,0x0,0x400000,agree
 IpDrv,MasterServerLink,LANServerPort,167,IntProperty,int,globalconfig,,yes,0x44000,0x44000,0x0,0x0,agree
 IpDrv,MasterServerLink,LANPort,417,IntProperty,int,globalconfig,,yes,0x44000,0x44000,0x0,0x0,agree
 IpDrv,MasterServerGameStats,Uplink,65,ObjectProperty,MasterServerUplink,,,yes,0x0,0x0,0x0,0x0,agree
+IpDrv,TcpLink,LinkState,318,ByteProperty,enum ELinkState,,,yes,0x0,0x0,0x0,0x0,agree
 IpDrv,TcpLink,RemoteAddr,319,StructProperty,IpAddr,,,yes,0x0,0x0,0x0,0x0,agree
 IpDrv,TcpLink,AcceptClass,320,ClassProperty,class<TcpLink>,,,yes,0x0,0x0,0x0,0x0,agree
 IpDrv,TcpLink,SendFIFO,321,ArrayProperty,Array<byte>,const,,yes,0x400002,0x2,0x0,0x400000,agree
@@ -5609,6 +5661,7 @@ IpDrv,UdpGamespyUplink,HeartbeatMessage,156,StrProperty,string,,,yes,0x400000,0x
 IpDrv,UdpGamespyUplink,UpdateMinutes,263,IntProperty,int,config,UdpGamespyUplink,yes,0x4001,0x4000,0x1,0x0,agree
 IpDrv,UdpGamespyUplink,MasterServerPort,265,IntProperty,int,config,UdpGamespyUplink,yes,0x4001,0x4000,0x1,0x0,agree
 IpDrv,UdpGamespyUplink,TargetQueryName,267,NameProperty,name,,UdpGamespyUplink,yes,0x1,0x0,0x1,0x0,agree
+IpDrv,ClientBeaconReceiver,Beacons,10,StructProperty,struct BeaconInfo,,,yes,0x400000,0x0,0x0,0x400000,agree
 IpDrv,BufferedTCPLink,InputBuffer,2,StrProperty,string,,,yes,0x400000,0x0,0x0,0x400000,agree
 IpDrv,BufferedTCPLink,bWaiting,32,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
 IpDrv,BufferedTCPLink,WaitForCountChars,33,IntProperty,int,,,yes,0x0,0x0,0x0,0x0,agree
@@ -6059,6 +6112,7 @@ StargateContent,CrystalTunnelLayer,DissolvingEffect,567,ObjectProperty,CrystalTu
 StargateContent,CrystalTunnelLayer,GrowingEffect,568,ObjectProperty,CrystalTunnelGrow,,,yes,0x0,0x0,0x0,0x0,agree
 StargateContent,CrystalTunnelLayer,WaitTime,857,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 StargateContent,GoaDropTurret,TurretBase,43,ObjectProperty,GoaDropTurretBase,,,yes,0x0,0x0,0x0,0x0,agree
+StargateContent,GoaDropTurret,LandingStage,54,ByteProperty,enum ELandingStage,,,yes,0x0,0x0,0x0,0x0,agree
 StargateContent,GoaDropTurret,TurretAltitude,400,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 StargateContent,GoaDropTurret,bOnGround,401,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
 StargateContent,GoaDropTurret,AirBrakeAltitude,723,FloatProperty,float,config,,yes,0x4000,0x4000,0x0,0x0,agree
@@ -6208,6 +6262,7 @@ StargateContent,StaffCannonGun,ElectricChargedEmitter,752,ObjectProperty,emitter
 StargateContent,StaffCannonGun,bSpawnElectric,1247,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
 StargateContent,StaffCannonGun,bSpawnSmoke,1248,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
 StargateContent,StaffCannonGun,ChargeHeldTime,1699,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
+StargateContent,StaffCannonGun,TargetTexPanner,1700,ObjectProperty,TexPanner,,,yes,0x0,0x0,0x0,0x0,agree
 StargateContent,StaffCannonGun,FullyChargedEmitterClass,1708,ClassProperty,class<Emitter>,,,yes,0x0,0x0,0x0,0x0,agree
 StargateContent,StaffCannonGun,ChargingEmitterClass,1711,ClassProperty,class<Emitter>,,,yes,0x0,0x0,0x0,0x0,agree
 StargateContent,StaffCannonGun,FullChargeTime,1718,FloatProperty,float,config,,yes,0x4000,0x4000,0x0,0x0,agree
@@ -7763,6 +7818,7 @@ StargateGame,UnrealPawn,OldLocation,4871,StructProperty,vector,,,yes,0x0,0x0,0x0
 StargateGame,UnrealPawn,BloodDecalTime,4873,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 StargateGame,UnrealPawn,BloodSmudgeDecal,4876,ObjectProperty,DynamicProjector,,,yes,0x0,0x0,0x0,0x0,agree
 StargateGame,UnrealPawn,bEnableGibb,4879,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
+StargateGame,UnrealPawn,BloodSmudgeCount,4881,IntProperty,int,,,yes,0x0,0x0,0x0,0x0,agree
 StargateGame,UnrealPawn,BloodRandomSpawn,5638,FloatProperty,float,globalconfig,,yes,0x44000,0x44000,0x0,0x0,agree
 StargateGame,UnrealPawn,BEnableGore,5640,BoolProperty,bool,globalconfig,,yes,0x44000,0x44000,0x0,0x0,agree
 StargateGame,UnrealPawn,BloodDecal,5641,ObjectProperty,Scorch,,,yes,0x0,0x0,0x0,0x0,agree
@@ -8119,6 +8175,7 @@ StargateGame,IntelligentSpawner,RemainingSquadsToSpawn,1573,IntProperty,int,,,ye
 StargateGame,IntelligentSpawner,SpawnMembers,1576,ObjectProperty,SquadAIBasic,,,yes,0x80000,0x0,0x0,0x80000,agree
 StargateGame,IntelligentSpawner,spawningBlocked,1588,BoolProperty,bool,,,yes,0x80000,0x0,0x0,0x80000,agree
 StargateGame,IntelligentSpawner,bSpawnOnceOnly,2725,BoolProperty,bool,,IntelligentSpawner,yes,0x80001,0x0,0x1,0x80000,agree
+StargateGame,IntelligentSpawner,SpawnPriority,2731,ByteProperty,enum EPriority,,IntelligentSpawner,yes,0x1,0x0,0x1,0x0,agree
 StargateGame,IntelligentSpawner,Squad,2739,ObjectProperty,SquadRoster,editinline export,IntelligentSpawner,yes,0x4480009,0x4000008,0x1,0x480000,agree
 StargateGame,IntelligentSpawner,Size,2757,IntProperty,int,,,yes,0x80000,0x0,0x0,0x80000,agree
 StargateGame,IntelligentSpawner,SpawningRate,4861,FloatProperty,float,,IntelligentSpawner,yes,0x1,0x0,0x1,0x0,agree
@@ -9250,6 +9307,7 @@ StargateGame,SGMenuInteraction,objectiveTextWindowWidth,6847,FloatProperty,float
 StargateGame,SGMenuInteraction,objectiveTextWindowHeight,6850,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 StargateGame,SGMenuInteraction,objectiveTextWindowYScrollOffset,6852,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 StargateGame,SGMenuInteraction,Readme000Text,7575,StrProperty,string,localized,,yes,0x408000,0x8000,0x0,0x400000,agree
+StargateGame,SGMenuInteraction,Style,9216,ByteProperty,enum ERenderStyle,,Display,yes,0x1,0x0,0x1,0x0,agree
 StargateGame,SGMenuInteraction,objectiveTextWindowCursorY,9219,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 StargateGame,SGMenuInteraction,objectiveTextWindowCursorX,9224,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 StargateGame,SGMenuInteraction,MapSize,9254,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
@@ -9394,9 +9452,11 @@ StargateGame,ACTION_SuggestNextState,ChangeNow,7202,BoolProperty,bool,,Action,ye
 StargateGame,ACTION_SpawnSquad,Squad,3522,ObjectProperty,SquadRoster,editinline export,Action,yes,0x4400009,0x4000008,0x1,0x400000,agree
 StargateGame,ACTION_SpawnSquad,TeamIndex,7169,IntProperty,int,,Action,yes,0x1,0x0,0x1,0x0,agree
 StargateGame,ACTION_SpawnSquad,Formation,7172,ClassProperty,class<SGFormation>,,Action,yes,0x1,0x0,0x1,0x0,agree
+StargateGame,ACTION_SpawnSquad,SpawnPriority,7182,ByteProperty,enum EPriority,,Action,yes,0x1,0x0,0x1,0x0,agree
 StargateGame,ACTION_SpawnScriptedActor,ScriptTag,4093,NameProperty,name,,Action,yes,0x1,0x0,0x1,0x0,agree
 StargateGame,ACTION_SetTeamAggroStatus,TeamID,3517,IntProperty,int,,Action,yes,0x1,0x0,0x1,0x0,agree
 StargateGame,ACTION_SetTeamAggroStatus,bSetPlayerAsEnemy,7140,BoolProperty,bool,,Action,yes,0x1,0x0,0x1,0x0,agree
+StargateGame,ACTION_SetPosture,AnimationPosture,12875,ByteProperty,enum EAnimPosture,,Action,yes,0x1,0x0,0x1,0x0,agree
 StargateGame,ACTION_SetPlayerMoveRestrictions,bAllowViewRotation,4002,BoolProperty,bool,,Action,yes,0x1,0x0,0x1,0x0,agree
 StargateGame,ACTION_SetPlayerMoveRestrictions,bAllowMovement,4003,BoolProperty,bool,,Action,yes,0x1,0x0,0x1,0x0,agree
 StargateGame,ACTION_SetPlayerMoveRestrictions,bAllowFire,4004,BoolProperty,bool,,Action,yes,0x1,0x0,0x1,0x0,agree
@@ -10101,10 +10161,15 @@ StargateVehicles,GoauldDroneBot,bEvade,308,BoolProperty,bool,,,yes,0x0,0x0,0x0,0
 StargateVehicles,GoauldDroneBot,LastNavPoint,311,ObjectProperty,NavigationPoint,,,yes,0x0,0x0,0x0,0x0,agree
 StargateVehicles,GoauldDroneBot,LastFireTime,354,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 StargateVehicles,AlkeshBombProjectile,bAutoDestroy,492,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
+StargateVehicles,AlkeshBombProjectile,BombFearspot,504,ObjectProperty,fearspot,,,yes,0x0,0x0,0x0,0x0,agree
+StargateVehicles,AlkeshBombProjectile,bSpawnFearSpot,677,BoolProperty,bool,config,,yes,0x4000,0x4000,0x0,0x0,agree
 StargateVehicles,AlkeshBombProjectile,DroppingSound,1000,ObjectProperty,Sound,,,yes,0x0,0x0,0x0,0x0,agree
 StargateVehicles,AlkeshBombProjectile,ExplodeSound,1007,ObjectProperty,Sound,,,yes,0x0,0x0,0x0,0x0,agree
 StargateVehicles,AlkeshBombProjectile,ExplosionEmitterClass,1009,ClassProperty,class<Emitter>,,,yes,0x0,0x0,0x0,0x0,agree
+StargateVehicles,AlkeshBombProjectile,FearRadius,1019,IntProperty,int,config,,yes,0x4000,0x4000,0x0,0x0,agree
+StargateVehicles,AlkeshBombProjectile,FearHeight,1023,IntProperty,int,config,,yes,0x4000,0x4000,0x0,0x0,agree
 StargateVehicles,AlkeshBombProjectile,ProjectileEmitterClass,1026,ClassProperty,class<Emitter>,,,yes,0x0,0x0,0x0,0x0,agree
+StargateVehicles,AlkeshBombProjectile,bInBlastRadius,2369,BoolProperty,bool,config,,yes,0x4000,0x4000,0x0,0x0,agree
 StargateVehicles,HoverCraftTurretGunAttachment,YawRotatorBone,1232,NameProperty,name,,,yes,0x0,0x0,0x0,0x0,agree
 StargateVehicles,HoverCraftTurretGunAttachment,YawRotatorPreRotation,1233,StructProperty,rotator,,,yes,0x0,0x0,0x0,0x0,agree
 StargateVehicles,HoverCraftTurretGunAttachment,TracerOffset,1305,StructProperty,vector,,,yes,0x0,0x0,0x0,0x0,agree
