@@ -8796,9 +8796,9 @@ runs only for the records the add appended there; and a `(kind, type)` key the t
 takes the kind's modal word only where that word is uniform (`ArrayProperty`/`StrProperty`, 0x400000) and a
 struct type is refused by name instead of written with a 0 word.
 
-**What it does not settle.** Nothing boots. A `var` whose default the class's `defaultproperties` block sets, a
-`var` a `replication { }` entry names (the `0x20` record's two-byte field), and an inline `enum`/`struct` `var`
-are refused by name. **Updated 2026-12-16:** a `var` statement declaring several names (`var int A, B;`, **280**
+**What it does not settle.** Nothing boots. A `var` whose default the class's `defaultproperties` block sets and
+an inline `enum`/`struct` `var` are refused by name (a `var` a `replication { }` entry or the `persistent` list
+names is written now -- U71). **Updated 2026-12-16:** a `var` statement declaring several names (`var int A, B;`, **280**
 statements / **805** declarations) now drops one declarator while keeping the others (`--drop
 UWindow/UWindowDialogControl.var:MinHeight` gives text 2,831 -> **2,820** and `UWindow.u` 652,275 -> **652,235**,
 715 pairs exact, **17 identical + 1 expected edit**); and a **primitive** type change (`byte`/`int`/`bool`/
@@ -8807,3 +8807,50 @@ records) compiles for a class `var` and a struct member (`IpDrv/UdpLink` and `Ip
 83,120 -> **83,122**, **17 identical + 1 expected edit**). A non-primitive type change stays refused; the
 `array<>` `QueryData` round-trip refusal is still open (the type word is computed for structs only where the
 census has a row).
+
+
+## U71. A replicated property's two-byte field is its entry's condition start, and a `var` a `replication { }` entry names drops and adds — answered: `net_property_offset`, 315 of 318 agree (measured 2026-12-16)
+
+**Observed.** U70's writer refused a `var` a `replication { }` entry names, because a `0x20` property record
+carries a two-byte field between its Category and its type reference(s) that no rule read; and the `Net`-flip
+writer refused a declaration that overrides an ancestor, because the base declaration carries the `RepOffset`
+(U67).
+
+**The rule.** That two-byte field is the expanded start of the `if` condition of the entry naming the property
+-- the same expanded condition offsets `RepOffset` uses. `tools/uscript-repconditions.py`
+(`inventory/rep_conditions.csv` gains `net_props` / `net_prop_agree` / `net_prop_differ` /
+`net_prop_unlocated`) scores **318** class-level property records carrying `0x20` over 56 classes: **315
+agree**, **0 differ**, **3 unlocated** (`Engine.Powerups`, whose class record the chain does not place); on every
+agreeing row the property is named by one conditional entry. `net_property_offset` resolves the offset for the
+writer, and a `Net` flip on a declaration that overrides an ancestor writes `0xffff` (all 26 shipped overriding
+Net functions carry the sentinel).
+
+**The writer.** `tools/uscript-package.py`: `--drop PACKAGE/CLASS.var:NAME` also cuts the name from the class's
+`replication { }` entry comma list and its `persistent` list (`drop_replication_name`, over the lexer-masked,
+arm-filtered text so a name in a comment is not a list); an unconditional entry whose last name goes is cut
+whole with its line, and a sole name beside an `if` condition is refused by name -- cutting it would drop a
+condition from the class's `Script`. `--add ...var:NAME=DECL` writes the `0x20` bit and the field from the
+entry's condition start, refusing a name no single `if` entry resolves or a class whose script is not located.
+The property-run placement now ends at the first non-property member (`Enum`/`Const`/`Struct`) after the run, so
+a `var` declared past every property goes in front of it (the `ProgressTrigger` walk had reached an `Enum` front
+with no name and failed the relink).
+
+**Measured** through `tools/build.sh --target hybrid --emit` (every stage PASS, manifest **17 identical + 1
+expected edit**, nothing boots): `--edit StargateGame/GravCrane` (+`var byte GravProbe;`, also in the second
+`if` entry) `--add ...var:GravProbe` gives `StargateGame.u` 3,031,678 -> **3,031,759**, exports 13,425 ->
+**13,426**, record 15 bytes, field **24** (`starts [0, 24]`), 3,257 pairs exact; `--edit
+StargateGame/ProgressTrigger` (+`var byte ProbeState;`, also in the second entry) `--add ...var:ProbeState`
+gives 3,031,678 -> **3,031,762**, record 16 bytes, field **13** (`starts [0, 13]`), chain
+`ProgressLoopStartTime -> 13,426 -> Enum 4,570`, 3,261 pairs exact; `--edit StargateGame/GravCraneConsole`
+(adding `PostBeginPlay` to the existing `reliable if` entry) gives 3,031,678 -> **3,031,695**, payload 255 ->
+**257**, `FunctionFlags` 0x00020102 -> **0x000201c2**, `RepOffset` **0xffff**, 3,258 pairs exact; `--drop
+Engine/Pawn.var:HitFxTicker` cuts export 11,373, text 102,468 -> **102,419** chars, `Engine.u` 3,090,635 ->
+**3,090,554**, exports 17,980 -> **17,979**, 3,153 pairs exact; `--drop
+StargateGame/StargatePawn.var:LastIdleAnim` cuts export 11,291, text 146,798 -> **146,759** chars,
+`StargateGame.u` 3,031,678 -> **3,031,609**, exports 13,425 -> **13,424**, 3,029 pairs exact. Refused by name:
+`--drop StargateGame/GravCraneConsole.var:Crane` (sole name beside its `if` condition) and `--drop
+StargateGame/GravCrane.var:bLifterActive` (`ToggleGravBeam` still reads export 5849).
+
+**What remains open.** A changed, added or removed condition expression is still refused by name (its `Script`
+bytes are not compiled here); a `var` whose `defaultproperties` block sets it and an inline `enum`/`struct`
+`var` stay refused; nothing boots the edited packages (the disc experiment belongs to the runtime stream).

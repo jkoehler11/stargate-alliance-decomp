@@ -15,7 +15,11 @@ This tool scores that reading over the 18 packages:
   `tools/class-script-expand.py` already scored on the same 62 classes);
 * a base class-level Net function named by a conditional entry carries that entry's condition offset; a
   function that overrides an ancestor carries `0xffff` (the consumer walks `Super` to the base declaration), and
-  every state-nested Net function carries `0xffff` too.
+  every state-nested Net function carries `0xffff` too;
+* the same two-byte field on a class-level property record carrying the Net flag (`PropertyFlags & 0x20`) is
+  the expanded start of the condition of the `if` entry naming it: `net_props`, `net_prop_agree`,
+  `net_prop_differ` and `net_prop_unlocated` in `inventory/rep_conditions.csv` (315 of 318 agree, 0 differ, 3
+  unlocated: `Engine.Powerups`, whose class record the chain does not place).
 
     python3 tools/uscript-repconditions.py --census "$SG1_DUMP/System" -o inventory
     python3 tools/uscript-repconditions.py --check        # dump-free, writes nothing: make ci
@@ -49,7 +53,8 @@ def _module(name, filename):
 
 COLUMNS = ["package", "class", "entries", "if_entries", "uncond", "stored", "declared", "roots", "expanded",
            "script", "net", "numeric", "agree", "numeric_differ", "ffff", "ffff_override", "ffff_other",
-           "state_net", "state_ffff", "verdict"]
+           "state_net", "state_ffff", "net_props", "net_prop_agree", "net_prop_differ", "net_prop_unlocated",
+           "verdict"]
 
 
 def chain_rows(path):
@@ -162,11 +167,38 @@ def census(system_dir, chain_path):
             row.update({"numeric": str(numeric), "agree": str(agree), "numeric_differ": str(differ),
                         "ffff": str(ffff), "ffff_override": str(over), "ffff_other": str(other),
                         "state_ffff": str(state_nets)})
-            ok = differ == 0 and other == 0 and agree == numeric
+            # The same two-byte field on a replicated property record: a class-level property whose
+            # `PropertyFlags & 0x20` carries the expanded start of the `if` condition of the entry naming it,
+            # between its Category and its type reference (class_var_records: 318 records carry the bit).
+            usp = _module("usp", "uscript-package.py")
+            propset = usp.PROPERTY_KINDS | {"PointerProperty"}
+            np_tot = np_agree = np_differ = np_unloc = 0
+            for e in pkg.exports:
+                if kinds.get(e["index"] + 1) not in propset or e["outer"] != ce["index"] + 1:
+                    continue
+                pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
+                _fv, fe = usp.prop_front(pay)
+                pflags = int.from_bytes(pay[fe + 4:fe + 8], "little")
+                if not (pflags & ur.PROP_NET):
+                    continue
+                _cat, off = sd.read_index(pay, fe + 8)
+                val = int.from_bytes(pay[off:off + 2], "little")
+                np_tot += 1
+                nm = pkg.name(e["name"]).lower()
+                hits = [k for k, en in enumerate(ifs) if nm in en["names"]]
+                if len(hits) != 1 or not script_ok or hits[0] >= len(starts):
+                    np_unloc += 1
+                elif starts[hits[0]] == val:
+                    np_agree += 1
+                else:
+                    np_differ += 1
+            row.update({"net_props": str(np_tot), "net_prop_agree": str(np_agree),
+                        "net_prop_differ": str(np_differ), "net_prop_unlocated": str(np_unloc)})
+            ok = differ == 0 and other == 0 and agree == numeric and np_differ == 0
             if ifs and not script_ok:
                 # No located class Script: the class record chain did not place this class at all
                 # (`Engine.Powerups`), so the script is unmeasured rather than contradicted -- and it owns no
-                # Net function whose RepOffset would need it.
+                # Net function whose RepOffset would need it; its replicated property records are unlocated too.
                 row["verdict"] = "unlocated" if ok and not nets and not state_nets else "differ"
             else:
                 row["verdict"] = "agree" if ok else "differ"
@@ -237,11 +269,20 @@ def check(path):
                 print("FAIL uscript-repconditions: %s.%s is unlocated but carries %s conditions / %s Net functions"
                       % (row["package"], row["class"], row["if_entries"], row["net"]))
                 return 1
-            for col in ("numeric_differ", "ffff_other", "uncond"):
+            for col in ("numeric_differ", "ffff_other", "uncond", "net_prop_differ"):
                 if row[col] != "0":
                     print("FAIL uscript-repconditions: %s.%s %s = %s"
                           % (row["package"], row["class"], col, row[col]))
                     return 1
+            if (int(row["net_prop_agree"]) + int(row["net_prop_differ"])
+                    + int(row["net_prop_unlocated"]) != int(row["net_props"])):
+                print("FAIL uscript-repconditions: %s.%s net property offsets do not split into the records"
+                      % (row["package"], row["class"]))
+                return 1
+            if row["verdict"] == "agree" and row["net_prop_unlocated"] != "0":
+                print("FAIL uscript-repconditions: %s.%s agrees with an unlocated replicated property"
+                      % (row["package"], row["class"]))
+                return 1
             if int(row["numeric"]) != int(row["agree"]):
                 print("FAIL uscript-repconditions: %s.%s numeric %s != agree %s"
                       % (row["package"], row["class"], row["numeric"], row["agree"]))
