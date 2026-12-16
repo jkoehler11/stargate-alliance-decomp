@@ -1866,5 +1866,27 @@ keeps the declaration, refused by name. Measured through `tools/build.sh --targe
 exports 534 -> **533**, text 4,301 -> **4,146** characters, 166 export fields and 93 payload fronts
 renumbered with 0 body operands moved, 77 pairs exact / 0 differ, every stage PASS and manifest **17
 identical + 1 expected edit**. Nothing boots: the edited package is the disc experiment's input. An `enum`
-declaration is still not *added* by `--add`, and a middle removal from the name table stays refused.
+declaration was not added by `--add` then -- **updated the same day: `--add PACKAGE/CLASS.enum:NAME=FILE`
+writes it (the section at the end)** -- and a middle removal from the name table stays refused.
 
+
+
+## The other halves of the declaration drops: an `enum` and a `delegate` are written back (measured 2026-12-16)
+
+`--add PACKAGE/CLASS.enum:NAME=FILE` inserts the `enum NAME { ... };` block into the class text, appends its
+`Enum` export (`[0][0][Next][count][entry indices]`, entries existing names or appended) and links it at its
+declaration position; `--add PACKAGE/CLASS.delegate:NAME=FILE` writes the `Function` (body `04 0b 47`,
+`FunctionFlags` `0x120000`, parameter and return records) plus the `__<Name>__Delegate` `DelegateProperty`
+referencing it, and places both in the class chain by declaration position (a delegate with a body is
+refused by name). Both round-trip byte for byte with the drops: `IpDrv/MasterServerUplink.enum:EServerToMaster`,
+`EMasterToServer`, `EHeartbeatType` (83,120 -> ... -> 83,120), `Engine/StreamPlaylist.delegate:OnPlaylistChanged`
+(3,090,635 -> 3,090,518 -> 3,090,635), `GUI/GUIComponent.delegate:OnClick` (658,290 -> 658,107 -> 658,290) and
+`OnDeActivate` (658,290 -> 658,132 -> 658,290), each drop->add and add->drop identical. Through
+`tools/build.sh --target hybrid --emit --add` (every stage PASS, manifest **17 identical + 1 expected edit**,
+nothing boots): `IpDrv/MasterServerUplink.enum:EProbe` gives `IpDrv.u` 83,120 -> **83,211** bytes, exports 534
+-> **535**, names 445 -> **448**; `GUI/GUIComponent.delegate:OnProbe` gives `GUI.u` 658,290 -> **658,498**
+bytes, exports 3,682 -> 3,686. The round trips also repaired two shared-helper defects in the drops: the
+relink read each removed record's `Next` after the cascade had already been popped (`chain_successors` now
+reads it before), and `renumber_after_removal`/`relocate_records` left `Enum`/`Const`/`PointerProperty` fronts
+in the pre-cut numbering (they now take the three-value property front). `IpDrv/TcpLink.var:SendFIFO`'s drop
+is back to 83,029 bytes and its round trip is byte-identical again.

@@ -8513,7 +8513,14 @@ Measured: `IpDrv/InternetLink` `ELineMode` -> `ELineModeX` (83,120 -> 83,138 byt
 `IpDrv/MasterServerUplink` `MD5UpdateData` -> `MD5UpdateDataX` (83,120 -> 83,143) each build every stage
 PASS and rename back to the shipped `IpDrv.u` byte for byte; the census reads the new names `agree`.
 
-**Updated 2026-12-16: a standalone `enum` declaration drops.** `--drop PACKAGE/CLASS.enum:NAME` cuts the `enum NAME { ... };` block from the class text (`drop_enum_declaration`; an inline `enum` on a `var` line is that record's, refused here) and takes its `Enum` export -- a member of the class chain, outer the `Class` export like the inline ones -- into the cascade, relinking and renumbering like a `var` drop; a record that still names the export keeps it, refused by name, and `enum_edit_problem(old, new, allowed=...)` admits the removal through `enum_spec` (`enum:` beside `var:`/`delegate:`). `enum_spans` now ends on the block's `;` so the gate's outside-a-body comparison sees no leftover token. Measured through `tools/build.sh --target hybrid --emit --drop IpDrv/MasterServerUplink.enum:EServerToMaster`: export 430 cut, `IpDrv.u` 83,120 -> **82,932**, exports 534 -> **533**, text 4,301 -> **4,146** characters, 166 export fields / 93 payload fronts renumbered with 0 body operands moved, 77 pairs exact / 0 differ, every stage PASS, manifest 17 identical + 1 expected edit; nothing boots. **Still open:** adding an `enum` declaration, a struct's member set, a middle removal from the name table.
+**Updated 2026-12-16: a standalone `enum` declaration drops.** `--drop PACKAGE/CLASS.enum:NAME` cuts the `enum NAME { ... };` block from the class text (`drop_enum_declaration`; an inline `enum` on a `var` line is that record's, refused here) and takes its `Enum` export -- a member of the class chain, outer the `Class` export like the inline ones -- into the cascade, relinking and renumbering like a `var` drop; a record that still names the export keeps it, refused by name, and `enum_edit_problem(old, new, allowed=...)` admits the removal through `enum_spec` (`enum:` beside `var:`/`delegate:`). `enum_spans` now ends on the block's `;` so the gate's outside-a-body comparison sees no leftover token. Measured through `tools/build.sh --target hybrid --emit --drop IpDrv/MasterServerUplink.enum:EServerToMaster`: export 430 cut, `IpDrv.u` 83,120 -> **82,932**, exports 534 -> **533**, text 4,301 -> **4,146** characters, 166 export fields / 93 payload fronts renumbered with 0 body operands moved, 77 pairs exact / 0 differ, every stage PASS, manifest 17 identical + 1 expected edit; nothing boots. **Updated 2026-12-16: a standalone `enum` declaration is added back.** `--add
+PACKAGE/CLASS.enum:NAME=FILE` inserts the `enum NAME { ... };` block into the class text (`--tree-add`), appends
+the class's `Enum` export and its `[0][0][Next][count][entry indices]` payload (entries looked up case-insensitively
+or appended with `NAME_FLAGS`), and links it at its declaration position among the class's enums; `--roundtrip`
+closes byte for byte on `IpDrv/MasterServerUplink.enum:EServerToMaster`, `EMasterToServer` and `EHeartbeatType`,
+and `tools/build.sh --target hybrid --emit --add ...enum:EProbe` gives `IpDrv.u` 83,120 -> **83,211** bytes, exports
+534 -> **535**, names 445 -> **448**, every stage PASS and 17 identical + 1 expected edit; nothing boots.
+**Still open:** a struct's member set and a middle removal from the name table.
 
 ## U63. A class text's `struct` declaration was refused — answered: 178 of 178 exports and 854 of 854 member records agree (measured 2026-12-16)
 
@@ -8879,5 +8886,15 @@ and a `__<Name>__Delegate` `DelegateProperty`, both members of the class chain; 
 the drop and its text span sat outside the gate. Answered: `delegate_spec`, `drop_delegate_declaration` and the
 gate's allowed-span mask; the drop takes both records and the function's children in one cascade. Measured:
 `GUI/GUIComponent.delegate:OnArrival` `GUI.u` 658,290 -> 658,085, exports 3,682 -> 3,678, class children
-243 -> 241. **What remains open:** `--add` of a delegate, and a delegate a `var delegate<X>` record names
-(refused by name).
+243 -> 241. **What remains open:** a delegate a `var delegate<X>` record names (refused by name) and a delegate
+declaration carrying a body. **Updated 2026-12-16: a bodyless `delegate` declaration is added back.**
+`--add PACKAGE/CLASS.delegate:NAME=FILE` inserts the declaration, appends the `Function` (front
+`[0][0][Next][0][Children][Name]`, pair `(line, offset of the ';')`, body `04 0b 47`, `FunctionFlags` `0x120000`,
+`Super` 0, plus its parameter and `ReturnValue` records) and the `__<Name>__Delegate` `DelegateProperty` (flags
+`0x400000`, type reference the Function export) at its declaration positions in the chain. `--roundtrip` closes
+byte for byte on `Engine/StreamPlaylist.delegate:OnPlaylistChanged` (3,090,635 -> 3,090,518 -> 3,090,635),
+`GUI/GUIComponent.delegate:OnClick` (658,290 -> 658,107 -> 658,290) and `OnDeActivate` (658,290 -> 658,132 ->
+658,290); `tools/build.sh --target hybrid --emit --add GUI/GUIComponent.delegate:OnProbe` gives `GUI.u` 658,290 ->
+**658,498** bytes, every stage PASS, 17 identical + 1 expected edit; nothing boots. Both adds also exposed the
+drops' chain relink (`chain_successors` before the cascade is popped) and the missing `Enum`/`Const`/
+`PointerProperty` fronts in `renumber_after_removal`/`relocate_records`, now fixed (`docs/COMPILE.md`).

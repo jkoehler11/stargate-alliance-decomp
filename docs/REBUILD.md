@@ -553,3 +553,16 @@ class text and its `Enum` export from the class's member chain, renumbering the 
 drop (`IpDrv/MasterServerUplink.enum:EServerToMaster`: `IpDrv.u` 83,120 -> 82,932 bytes, exports 534 -> 533,
 17 identical + 1 expected edit through `tools/build.sh --target hybrid --emit`). Nothing boots.
 
+
+
+### An `enum` and a `delegate` declaration are added back (measured 2026-12-16)
+
+`tools/uscript-package.py --add PACKAGE/CLASS.enum:NAME=FILE` writes a standalone `enum` declaration's `Enum`
+export and payload beside its text block, and `--add PACKAGE/CLASS.delegate:NAME=FILE` writes a bodyless
+`delegate` declaration's `Function` (with its parameter/return records) and `__<Name>__Delegate`
+`DelegateProperty` holder, each linked into the class's member chain by declaration position. Both are the
+inverse of the `--drop ...enum:`/`--drop ...delegate:` cuts and round-trip byte for byte; through `tools/build.sh
+--target hybrid --emit --add` (17 identical + 1 expected edit) `IpDrv/MasterServerUplink.enum:EProbe` gives
+`IpDrv.u` 83,120 -> 83,211 bytes and `GUI/GUIComponent.delegate:OnProbe` gives `GUI.u` 658,290 -> 658,498 bytes.
+A delegate with a body, an inline `struct`/`enum` `var`, a struct's member set and a middle name-table removal
+stay refused; nothing boots.
