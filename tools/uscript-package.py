@@ -4298,12 +4298,17 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 got_d = de_d.block_of(pkg, pkg.name(hit["name"]), d_supers, d_declared)
             except (ValueError, IndexError, KeyError, OSError, TypeError):
                 got_d = None
-            if got_d and got_d[0] and got_d[0][0] and any((p.get("name") or "").lower() == vname.lower()
-                                                         for p in got_d[0][0]):
-                problems.append("%s: the class's defaults block sets `%s`; a compiler writes no tag for a "
-                                "declaration that is gone, and the block's line is not recompiled here"
-                                % (cls_name, vname))
+            block_sets = bool(got_d and got_d[0] and got_d[0][0]
+                              and any((p.get("name") or "").lower() == vname.lower() for p in got_d[0][0]))
+            if block_sets and not (defaults and pkg.name(hit["name"]).lower() in defaults):
+                problems.append(
+                    "%s: the class's defaults block sets `%s`; a compiler writes no tag for a declaration that "
+                    "is gone, so the drop needs a defaults stream compiled with the line cut (`--default-edit "
+                    "%s/%s.%s=@DROP` through stage 4b, `--defaults-dir`) (docs/COMPILE.md)"
+                    % (cls_name, vname, pname[:-2], cls_name, vname))
                 continue
+            if block_sets:
+                st.setdefault("dropped_default_names", []).append((cls_name.lower(), vname.lower()))
             middle = any(g != len(pkg.exports) for g in cascade)
             key = next((k for k in texts if k.lower() == cls_name.lower()), None)
             old_text = texts[key][0] if key else ""
@@ -5600,6 +5605,25 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 st["defaults_renumbered_refs"] = st.get("defaults_renumbered_refs", 0) + moved
         blobs[e["index"]] = payload
         defaults_written[e["index"]] = (start, payload[start:start + len(stream)])
+
+    # A dropped `var` whose class block set it: the spliced stream must no longer carry a tag naming it. The
+    # defaults text is compiled from the merged tree with the line cut (`@DROP`), so a stream that still sets
+    # the property is a splice of the wrong block, not a package to write green.
+    for cl, nm in (st.get("dropped_default_names") or []):
+        ce2 = next((x for x in pkg.exports if kinds.get(x["index"] + 1) == "Class"
+                    and pkg.name(x["name"]).lower() == cl), None)
+        if ce2 is None or not defaults or cl not in defaults:
+            problems.append("%s: the dropped `%s` has no defaults stream to verify against" % (pname, nm))
+            continue
+        start2 = defaults[cl][0]
+        props3, _end3, why3 = ps.read_block(blobs[ce2["index"]][start2:], pkg, False)
+        if why3 != "None":
+            problems.append("%s.%s: the spliced defaults stream does not parse after the drop (%s)"
+                            % (pname, pkg.name(ce2["name"]), why3))
+            continue
+        if any((pp.get("name") or "").lower() == nm for pp in props3):
+            problems.append("%s.%s: the spliced defaults stream still sets the dropped `%s`"
+                            % (pname, pkg.name(ce2["name"]), nm))
 
     if sub_defaults:
         by_index = {x["index"]: x for x in pkg.exports}

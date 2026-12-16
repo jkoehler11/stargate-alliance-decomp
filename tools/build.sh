@@ -390,6 +390,24 @@ if [ -d "$system" ]; then
     fi
     cp -a "$out/text-tree" "$out/source-tree"
     stage merge-defaults python3 tools/defaults-emit.py "$system" --merge "$out/source-tree"
+    # A dropped `var` whose class `defaultproperties` block sets it loses its tag too: the merged block is
+    # compiled with that line cut (an `@DROP` edit, `uscript-defaults.py`), so the stream stage 6 splices
+    # carries no tag for a declaration that is gone (docs/COMPILE.md). Only a class whose merged block names
+    # the property gets the edit; a dropped var the block does not set needs no defaults stream at all.
+    for dspec in $drops; do
+        case "$dspec" in
+            *.var:*) ;;
+            *) continue ;;
+        esac
+        dpk=${dspec%%/*}
+        drest=${dspec#*/}
+        dvar=${drest##*.var:}
+        dcls=${drest%%.var:*}
+        if python3 tools/uscript-defaults.py --block-has "$out/source-tree/$dpk/$dcls.uc" "$dvar" >/dev/null 2>&1; then
+            printf '%s.%s.%s=@DROP\n' "$dpk" "$dcls" "$dvar" >> "$default_edits"
+            say "DEFAULT $dpk.$dcls.$dvar=@DROP  (a dropped var's default line: expected to differ: $dpk.u)"
+        fi
+    done
     # 4b: the defaults half of the compiler's job, written rather than rendered. Every class's
     # `defaultproperties` is compiled into the binary property stream its `Class` export carries, and each
     # default subobject's `Begin Object` block into that export's own stream; the streams that reproduce the
