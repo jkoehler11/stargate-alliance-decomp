@@ -220,8 +220,8 @@ dimension resolves through the class's ancestors; `MSUPropText` `[MSUPROPNUM]` -
 **83,111** bytes), as is a struct member's `[n]` (**854 of 854** member records, `inventory/struct_exports.csv`).
 A signature edit **at the same arity** compiles: a parameter's type, modifier words, dimension or name, or a
 return type, is rebuilt in its `Children` record by `apply_signature_edits` from the scored rule (`inventory/signature_records.csv`: 21,126 records, 2 differ, 45 chain; `docs/COMPILE.md`). A parameter
-added or removed, a return value gained or dropped, a modifier outside the cutter's list and a `replication { }`
-entry that flips a function's `Net` bit stay refused by name (`docs/COMPILE.md`).
+added or removed and a modifier outside the cutter's list stay refused by name; a `Net` flip now compiles from the
+entry's condition offset in the class's own `Script`, while a changed condition is refused (`docs/COMPILE.md`).
 
 ## A `replication { }` block is a compiled region (measured 2026-12-16)
 
@@ -231,7 +231,8 @@ property `0x20`, `persistent` -> property `0x80000`; **5,247 of 5,247** function
 nearest ancestor, across packages), **318 of 318** and **705 of 705** property bits, 522 entry names. The writer
 compiles the block: `apply_replication_edits` rewrites property bits and the body loop writes the `FunctionFlags`
 word (`NetReliable` compiled from the text, the word read at `end-6` for a Net function's 9-byte tail; a `Net`
-flip refused because that tail carries an unmeasured `RepOffset`, `docs/UNKNOWNS.md` U67). Built:
+flip compiles when the condition list is unchanged: `RepOffset` is the expanded offset of the entry's condition
+in the class's own `Script`, measured on all 342 Net records, `docs/UNKNOWNS.md` U67). Built:
 `Engine/Controller` `reliable` -> `unreliable` on `ServerReStartPlayer` gives `0x000200c2` -> `0x00020042`,
 `Engine.u` 3,090,635 -> **3,090,637** bytes; `Engine/LevelInfo`'s entry losing `Pauser` clears the property's
 `0x20` (`Engine.u` 3,090,635 -> **3,090,627**). Nothing boots.

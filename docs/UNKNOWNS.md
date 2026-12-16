@@ -8627,7 +8627,7 @@ value validated against the old text). Built: `StaffWeaponProjectile` `[MAX_SPAW
 (`PlayerRungData.XUID` ArrayDim 16, same length) each PASS, manifest 16 identical + 2 expected edits. **What
 remains open:** a `[Const]` neither the class nor an ancestor declares is still refused; nothing boots.
 
-## U67. A `replication { }` block is a compiled region, and a function's `Net` bit is not — the `RepOffset` has no rule (measured 2026-12-16)
+## U67. A `replication { }` block is a compiled region, and a function's `Net` bit is not — the `RepOffset` has no rule -- answered: `RepOffset` is the entry's condition offset in the class's own `Script` (measured 2026-12-16)
 
 **Observed.** The change-loop gate read a `replication { }` block and a `persistent` statement as text outside
 any body, so no edit to either compiled; the shipped `FunctionFlags` word was read at `end-4` for every
@@ -8653,6 +8653,28 @@ the declaration: over the 337 shipped Net payloads `RepOffset` reads `0xffff` 13
 307 19 and other offsets otherwise. What would settle it: the compiler-side writer of `RepOffset` (or its
 consumer in the replication channel) read from the image, and a rule that reproduces those 337 values. Nothing
 boots the edited packages.
+
+**2026-12-16: answered.** The consumer `0x00219290` walks a `Function`'s `Super` chain (`+0x28`) to the
+base-most override, calls the owning `UClass`'s `Script` buffer (`+0x48`) plus `RepOffset`, and dispatches the
+first opcode through `GNatives` to evaluate the replication condition -- so `RepOffset` is a byte offset into
+the class's **expanded** `Script`. That `Script` is the concatenation of one compiled expression per `if` entry
+of the class's `replication { }` block, in source order, plus the `0x47` marker (`UStruct::Serialize` widens
+every compact index operand to a four-byte slot in memory; `tools/class-script-expand.py` scored that widening
+on the same classes). `tools/uscript-repconditions.py` (`make rep-conditions`, `inventory/rep_conditions.csv`,
+`--check` in `make ci`) scores 81 classes with a replication entry or replicated function: **63** carry `if`
+conditions, **62** have a `Script` located in `inventory/class_record_chain.csv` and all 62 expand exactly to
+the declared length with one condition start per `if` entry (the one unlocated is `Engine.Powerups`, which owns
+no Net function; there are **0** conditional-less entries in the corpus). Of the **342** Net `Function` records,
+**204** are base class-level declarations and every one equals the expanded start of the condition of the
+entry naming it (**204 of 204**, e.g. `Engine.Weapon`'s third condition at 48 and `PlayerController`'s 16
+distinct starts); the **26** class-level `0xffff` records are overrides of an ancestor declaration and the
+**112** state-nested ones carry `0xffff` too -- the consumer reads the base declaration's field. The writer
+compiles a **`Net` flip** when the condition list is unchanged: adding `CanFire` to `Engine/Weapon`'s
+`reliable if (Role<ROLE_Authority)` entry writes `FunctionFlags` 0x00020002 -> 0x000200c2, `RepOffset` 48,
+payload 89 -> 91, `Engine.u` 3,090,635 -> 3,090,646 (every stage PASS, 17 identical + 1 expected edit), and
+adding `CreateFlipTrigger` to `StargateCar`'s one condition gives `RepOffset` 0 and 498,874 -> 498,895. **What
+remains open:** a changed, added or removed **condition** expression would need its compiled bytes in the
+class's `Script` and is refused by name (`docs/COMPILE.md`), and nothing boots the edited packages.
 
 
 ## U68. A declaration's signature was refused — answered: the parameter, return and local records are a scored rule, and a same-arity signature edit compiles (measured 2026-12-16)

@@ -1701,9 +1701,12 @@ new text and a function edit writes the word at its own tail position (`end-4`, 
 which the old `end-4` read as half the word on 247 payloads). Built: `Engine/Controller` `reliable` ->
 `unreliable` on `ServerReStartPlayer` gives `0x000200c2` -> `0x00020042` (`Engine.u` 3,090,635 -> 3,090,637);
 `Engine/LevelInfo`'s first entry losing `Pauser` clears its record's `0x20` (`Engine.u` 3,090,635 -> 3,090,627).
-A `replication { }` entry that flips a function's `Net` bit is refused by name: its 9-byte tail carries a
-`RepOffset` u16 no rule derives (`docs/UNKNOWNS.md` U67). A modifier edit on a replicated function now compiles
-too. Nothing boots.
+A `replication { }` entry that flips a function's `Net` bit now compiles too: `RepOffset` is the expanded
+offset of its entry's condition in the class's own `Script` (`tools/uscript-repconditions.py`,
+`inventory/rep_conditions.csv`: 204 of 204 base class-level Net functions at their entry's condition start, 26
+class-level overrides and 112 state-nested functions at `0xffff`, 342 records in all; `docs/COMPILE.md`). A
+changed condition is refused by name because its expression bytes are not compiled. A modifier edit on a
+replicated function compiles as well. Nothing boots.
 
 
 ## A declaration's signature compiles at the same arity (measured 2026-12-16)
@@ -1748,4 +1751,4 @@ edit**, every stage PASS, nothing boots):
 **Still refused.** A record-set **removal** (a parameter or a return value dropped -- the export-table cut is
 `--drop`'s cascade; `function Landed(vector HitNormal)` -> `function Landed()` exits `RESULT FAIL` with `the
 parameter count drops 1 -> 0, a record-set removal the writer does not compile`), a scalar -> `array<>` change,
-and a signature change beside a record added. `docs/UNKNOWNS.md` U67's `RepOffset` is untouched.
+and a signature change beside a record added. `docs/UNKNOWNS.md` U67's `RepOffset` is measured in the class-script section above (a Net flip compiles).
