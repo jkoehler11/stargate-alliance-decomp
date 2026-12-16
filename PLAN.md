@@ -3496,6 +3496,29 @@ report cites file-level evidence for each claim.
       `docs/COMPILE.md`, `docs/REBUILD.md`, `docs/L1_READINESS.md` carry the numbers; the stale
       `InGameMenu.ButtonClick` "does not close" sentence in `docs/L1_READINESS.md` is corrected in place
       (seven of seven now close). Nothing boots.
+      **Dimensions resolve through the class's ancestors, and a `replication { }` block is a compiled region
+      (2026-12-16):** `resolve_dim` reads the class's own `const`s then its ancestors' (`ancestor_texts`, the
+      super chain across packages via `function-flags-rule._parent`) -- `StargateContent.StaffWeaponProjectile`'s
+      `NormalSpawnSound` is `[MAX_SPAWN_SOUNDS]`, `Engine.Projectile`'s `const = 3` -- so
+      `inventory/class_var_records.csv` reads **11,416 of 11,416** `dim_ok` (`unresolved` 0), and the same scope
+      resolves every struct member's `[n]`: `inventory/struct_exports.csv` gains `dim_total`/`dim_ok` at **854 of
+      854** member records and `struct_edit_problem`/`apply_struct_edits` accept and write a member's ArrayDim.
+      `tools/uscript-replication.py` (`make replication-blocks`, `inventory/replication_blocks.csv`, `--check` in
+      `make ci`) is the rule for a class's `replication { }` entries and `persistent` statement over **152
+      classes**: **522** entry names, **5,247 of 5,247** function `Net`/`NetReliable` pairs (own class, else the
+      nearest ancestor, across a package boundary), **318 of 318** property `0x20` and **705 of 705** `0x80000`
+      bits. `uncompiled_edit_problem` admits the two regions, `apply_replication_edits` rewrites property bits,
+      the body loop writes the `FunctionFlags` word from the new text (and reads it at `end-6` for a Net
+      function's 9-byte tail -- `end-4` read `RepOffset` as half the word on 247 payloads -- so a modifier edit
+      on a replicated function compiles too), and a `Net` flip is refused by name because that tail's
+      `RepOffset` u16 has no rule (`docs/UNKNOWNS.md` U67). Built with `--target hybrid --emit --edit`:
+      `StaffWeaponProjectile` `[MAX_SPAWN_SOUNDS]` -> `[4]` (1,743,988 -> 1,743,973; ArrayDim 3 -> 4) and
+      `Engine/Interaction` `XUID[12]` -> `[16]` (a struct member; ArrayDim 12 -> 16) PASS together; a single run
+      with both is 16 identical + 2 expected edits; `Engine/Controller` `reliable` -> `unreliable` on
+      `ServerReStartPlayer` gives `0x000200c2` -> `0x00020042` and `Engine.u` 3,090,635 -> 3,090,637, and
+      `Engine/LevelInfo`'s first entry losing `Pauser` clears the record's `0x20` (3,090,635 -> 3,090,627), each
+      PASS. `docs/COMPILE.md`, `docs/REBUILD.md`, `docs/L1_READINESS.md`, `docs/UNKNOWNS.md` U66/U67; nothing
+      boots.
 - [~] 6.3 Ensure deterministic output (fixed timestamps, sorted names) so rebuilt packages diff cleanly between runs.
       **Measured for generated payloads (2026-11-30), still not claimed for a compiler.** Payloads are no longer
       only copied: stage 5-6 writes them from the emitter's output, and **two independent emit runs of the same

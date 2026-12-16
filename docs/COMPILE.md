@@ -2249,6 +2249,56 @@ shipped dword that does not follow the old one. Measured: `var localized string 
 declares, an edit to a `replication { }` block (a function's `Net`/`NetReliable` pair or a property's
 `0x20`/`0x80000` bits), and a declaration whose modifier is outside the cutter's list stay refused by name.
 
+## A dimension resolves through the class's ancestors, and a `replication { }` block is a compiled region (measured 2026-12-16)
+
+**A `[n]` dimension.** `resolve_dim` searched only the class's own text, so
+`StargateContent.StaffWeaponProjectile.NormalSpawnSound`'s `[MAX_SPAWN_SOUNDS]` -- a `const` in
+`Engine.Projectile` (`const MAX_SPAWN_SOUNDS = 3;`), an ancestor across a package boundary -- was `unresolved`
+(11,415 of 11,416 `dim_ok`). `ancestor_texts` walks the super chain (`function-flags-rule.py`'s `_parent`,
+crossing a package boundary) and `resolve_dim(value, text, extra)` reads the class's own `const`s then the
+ancestors': `inventory/class_var_records.csv` reads **11,416 of 11,416** `dim_ok` (the one row moves
+`unresolved` -> `yes`, 0 `no`). `apply_var_edits` and `apply_struct_edits` validate the shipped `ArrayDim`
+against the old text and write the new one from the new text, so a dimension edit compiles for a class `var`
+**and** for a struct member: `inventory/struct_exports.csv` gains `dim_total`/`dim_ok` and reads **854 of 854**
+member records following their declaration (4 of them declare a non-trivial `[n]`).
+
+**The replication block.** `tools/uscript-replication.py` (`make replication-blocks`,
+`inventory/replication_blocks.csv`, `--check` in `make ci`) scores the **152 classes** with a block, a
+`persistent` list or a replicated function and agrees on every one:
+
+| rule | shipped | agree |
+|---|---|---|
+| a `replication { }` entry names a function -> `Net` 0x40, `reliable` adds `NetReliable` 0x80 (own class, else the nearest ancestor, across a package boundary) | 5,247 `Function` records | 5,247 of 5,247 |
+| an entry names a property -> its `PropertyFlags` `0x20` | 318 records | 318 of 318 |
+| the `persistent` statement names a property -> `0x80000` | 705 records | 705 of 705 |
+| 522 entry names, each a declared function or a declared property | 522 | 522 of 522 |
+
+The text is masked by `uscript-lex.py` first (a `replication` word in a comment or string is not a block, a
+commented name behind `//` is not in a list) and arm-filtered (`function-flags-rule.live_text`), so a name
+inside an `#ifdefPC`/`#ifdefPS2` arm never counts. The `FunctionFlags` word is read at `end-4` for the 7-byte
+tail and `end-6` for a Net function's 9-byte tail (`flags_offset_from_end`, chosen by where the `04 0b 47`
+epilogue sits, or the Net bit at `end-4` when there is no epilogue): reading `end-4` for every function read
+247 Net payloads' `RepOffset` as half the word.
+
+**The writer.** `uncompiled_edit_problem` admits the two regions (`_replication_regions`);
+`apply_replication_edits` rewrites each class-level property record's `0x20`/`0x80000` from the new text after
+validating the shipped bits against the old; the body loop writes the `FunctionFlags` word from the new
+text's `replication_bits` when the entry naming that function changes, and also compiles a **modifier** edit
+on a replicated function (the word is no longer read at `end-4` for a Net one). Measured through
+`tools/build.sh --target hybrid --emit --edit`:
+
+| edit | result |
+|---|---|
+| `StargateContent/StaffWeaponProjectile`: `NormalSpawnSound[MAX_SPAWN_SOUNDS]` -> `[4]` | every stage PASS; the record's ArrayDim 3 -> 4, `StargateContent.u` 1,743,988 -> **1,743,973** bytes (text 15 shorter) |
+| `Engine/Interaction`: `var() byte XUID[12];` -> `[16]` (a struct member of `PlayerRungData`) | every stage PASS; the member record's ArrayDim 12 -> 16, `Engine.u` 3,090,635 -> **3,090,635** bytes (same length) |
+| `Engine/Controller`: `reliable if ( Role < ROLE_Authority ) ServerReStartPlayer;` -> `unreliable` | every stage PASS; the function's word `0x000200c2` -> `0x00020042` (`Net` set, `NetReliable` clear), `Engine.u` 3,090,635 -> **3,090,637** bytes (text 2 longer) |
+| `Engine/LevelInfo`: the first entry loses `Pauser` | every stage PASS; `Pauser`'s `PropertyFlags` `0x20` -> `0x0`, `Engine.u` 3,090,635 -> **3,090,627** bytes (text 8 shorter) |
+
+**What it does not prove.** A change to a function's **`Net`** bit is refused by name: a Net function's tail is
+9 bytes with a `RepOffset` u16 after the flags and a non-Net one's is 7, so flipping the bit adds or drops two
+bytes whose value no rule derives (`0xffff` 138 times, `0` 17 times and other offsets over the 337 shipped Net
+payloads; `docs/UNKNOWNS.md` U67). Nothing boots.
+
 ## What still has to be true before 3.6 can start
 
 1. **Not `ucc`** — no UE2 build matching licensee 4, version 130 is required or in the loop: the front end here
@@ -2278,8 +2328,11 @@ declares, an edit to a `replication { }` block (a function's `Net`/`NetReliable`
    section above), **178 of 178** and **854 of 854**, while a struct's member set is still refused; an enum
    or struct declaration's **name** compiles into its export record and reverses byte for byte (the rename
    section below); a function/event declaration's **modifier words** compile into its `FunctionFlags` dword
-   and a `var`'s **`[n]`** into its record's `ArrayDim` (the section above: 9,683 of 9,683 and 11,415 of
-   11,416), and a declaration that carries modifier words is inside the gate's span (3,679 of 12,062 were
+   and a `var`'s **`[n]`** into its record's `ArrayDim` (the section above: 9,683 of 9,683 and 11,416 of
+   11,416), as is a struct member's `[n]` (854 of 854, `inventory/struct_exports.csv`), and a class's
+   **`replication { }`** entries / `persistent` statement compile into the property bits and the function's
+   `NetReliable` bit (152 classes, 5,247 of 5,247 pairs; a `Net` flip refused on the unmeasured `RepOffset`,
+   U67), and a declaration that carries modifier words is inside the gate's span (3,679 of 12,062 were
    not).
 2. ~~**A block for the seven contradicted classes.**~~ **Settled -- they carry none.** `Engine.Armor`,
    `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
@@ -2343,6 +2396,12 @@ declares, an edit to a `replication { }` block (a function's `Net`/`NetReliable`
   bodies are `docs/COMPILE.md`'s section, `docs/UNKNOWNS.md` U54).
 * Whether a package this project wrote is accepted by a loader at package scale: the boot history on
   `docs/L1_READINESS.md` is per-body, and the whole-package disc is the next experiment there.
+* **The `RepOffset` a Net function's 9-byte tail carries.** `RepOffset` is written after the `FunctionFlags`
+  word only when `FunctionFlags & 0x40` (`docs/BYTECODE.md`), so a `replication { }` entry that turns the
+  `Net` bit on or off changes a payload's tail by two bytes: this writer compiles the `NetReliable` bit and
+  every property bit and refuses a `Net` flip by name. What would settle it: the compiler-side writer of
+  `RepOffset` (or its consumer in the replication channel) read from the image, and a rule that reproduces
+  the 337 shipped values (`0xffff` 138, `0` 17, 118 34, 320 24, 307 19, ...).
 * ~~What a delegate default's two indices mean as a name.~~ **Measured and written**: the pair is `{class export,
   handler name}`, 39 of 42 class-level values bind the class itself (`inventory/delegate_defaults.csv`), 155 of 194
   subobject ones bind the subobject and 39 the container class, and the writer compiles an edited delegate from the

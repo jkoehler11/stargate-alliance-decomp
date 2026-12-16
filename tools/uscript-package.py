@@ -134,6 +134,7 @@ sp = _module("uscript_pad", "uscript-pad.py")
 uv = _module("uscript_vars", "uscript-vars.py")
 ue = _module("uscript_enums", "uscript-enums.py")
 ust = _module("uscript_structs", "uscript-structs.py")
+urep = _module("uscript_replication", "uscript-replication.py")
 
 TRAILER = getattr(sd, "TRAILER", b"\x0b\x47")
 
@@ -471,12 +472,15 @@ def active_arms(text):
     return "".join(out)
 
 
-def resolve_dim(value, text):
-    """An `ArrayDim` from what a declaration spells: the number itself, or the `const` the class declares.
+def resolve_dim(value, text, extra=()):
+    """An `ArrayDim` from what a declaration spells: the number itself, or a `const` in scope.
 
     `float filter[MaxFilterEntries]` is a dimension of 4 in the shipped record, so the bracket is an *expression*:
-    the class's own `const MaxFilterEntries = 4;` is the value. A bracket that is neither a number nor a const the
-    text declares is `None`, which the writer refuses rather than writes as 1.
+    the class's own `const MaxFilterEntries = 4;` is the value. The scope is the class and its **ancestors**
+    (`extra`, nearest first): `StaffWeaponProjectile.NormalSpawnSound` is `[MAX_SPAWN_SOUNDS]` and that const is
+    `Engine.Projectile`'s (`= 3`), so a read of the class text alone left one of 11,416 rows `unresolved`. A
+    bracket that is neither a number nor a const the class or an ancestor declares is `None`, which the writer
+    refuses rather than writes as 1.
     """
     if value is None or isinstance(value, int):
         return value
@@ -484,8 +488,49 @@ def resolve_dim(value, text):
         return 1                      # a `var byte Name[];` dynamic array: the record's ArrayDim is 1
     if str(value).isdigit():
         return int(value)
-    m = re.search(r"(?i)\bconst\s+%s\s*=\s*(-?\d+)\s*;" % re.escape(str(value).strip()), text or "")
-    return int(m.group(1)) if m else None
+    pat = r"(?i)\bconst\s+%s\s*=\s*(-?\d+)\s*;" % re.escape(str(value).strip())
+    for t in (text or "",) + tuple(extra or ()):
+        m = re.search(pat, t or "")
+        if m:
+            return int(m.group(1))
+    return None
+
+
+_ANCESTOR_TEXTS = {}
+
+
+def ancestor_texts(pkg, cls_export, directory):
+    """The texts of `cls_export`'s ancestor classes, nearest first, across package boundaries.
+
+    A declaration's `[n]` resolves through the scope the compiler saw, and that scope includes the ancestor
+    classes -- across a package boundary when an ancestor's `super` is an import (`Engine.Projectile`'s
+    `const MAX_SPAWN_SOUNDS = 3;` is the value `StargateContent.StaffWeaponProjectile.NormalSpawnSound`'s
+    ArrayDim takes). The walk is `function-flags-rule.py`'s `_parent` / `_load` (an export in this file or an
+    import's class in the package beside it, read beside this one), cached per class so the 18-package census
+    pays each chain once. A directory with no other package answers the in-package ancestors only.
+    """
+    key = (getattr(pkg, "path", id(pkg)), cls_export.get("index"))
+    if key in _ANCESTOR_TEXTS:
+        return _ANCESTOR_TEXTS[key]
+    out, seen = [], set()
+    cur, curpkg = cls_export, pkg
+    while True:
+        k = (getattr(curpkg, "path", id(curpkg)), cur.get("index"))
+        if k in seen:
+            break
+        seen.add(k)
+        parent_pkg, parent = ffr._parent(curpkg, cur, directory or "")
+        if parent is None:
+            break
+        try:
+            txt = parent_pkg.script_text(parent) or ""
+        except (ValueError, KeyError, IndexError):
+            txt = ""
+        if txt:
+            out.append(txt)
+        cur, curpkg = parent, parent_pkg
+    _ANCESTOR_TEXTS[key] = out
+    return out
 
 
 def signature_of(decl):
@@ -1807,6 +1852,51 @@ def _edit_canon(masked, code, spans, extra=()):
     return out
 
 
+def _replication_regions(masked):
+    """`(start, end)` char spans of a class text's `replication { ... }` block and `persistent ...;` statement.
+
+    Both are class-level statements, not function bodies, so the gate read their tokens as text outside any
+    body and refused every edit to them (`docs/UNKNOWNS.md` U65). A `replication` word followed by a brace
+    block, and a `persistent` word through its `;`, are the regions the writer compiles (`apply_replication_edits`
+    for the property bits; the `FunctionFlags` word for a function's NetReliable bit). Comments and strings are
+    lexer kinds here, so a word inside one is not a region.
+    """
+    lx = _module("uscript_lex", "uscript-lex.py")
+    toks, bad = lx.lex(masked)
+    if bad is not None:
+        raise ValueError("the lexer could not classify the byte at %d" % bad)
+    code = [(k, s, e) for k, s, e in toks if k not in ("space", "comment", "string")]
+    out = []
+    for i, (k, s, e) in enumerate(code):
+        if k not in ("keyword", "ident"):
+            continue
+        w = masked[s:e].lower()
+        if w == "persistent":
+            j = i + 1
+            while j < len(code) and masked[code[j][1]:code[j][2]] != ";":
+                j += 1
+            end = code[j][2] if j < len(code) else code[-1][2]
+            out.append((s, end))
+        elif w == "replication":
+            j = i + 1
+            if j >= len(code) or masked[code[j][1]:code[j][2]] != "{":
+                continue
+            depth = 0
+            while j < len(code):
+                if code[j][0] == "op":
+                    t = masked[code[j][1]:code[j][2]]
+                    if t == "{":
+                        depth += 1
+                    elif t == "}":
+                        depth -= 1
+                        if depth == 0:
+                            break
+                j += 1
+            if j < len(code):
+                out.append((s, code[j][2]))
+    return out
+
+
 def _state_code_spans(masked):
     """`(start, end)` token spans of the code a `state` block runs at its own scope (labels and statements)."""
     lx = _module("uscript_lex", "uscript-lex.py")
@@ -1992,6 +2082,7 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
     """
     problems = []
     cls = pkg.name(hit["name"])
+    anc = ancestor_texts(pkg, hit, os.path.dirname(getattr(pkg, "path", "") or ""))
     o_map = uv.decl_map(uv.parse_class_vars(old, masked=active_arms(old))[0])
     n_map = uv.decl_map(uv.parse_class_vars(new, masked=active_arms(new))[0])
     for nm in sorted(set(o_map) & set(n_map)):
@@ -2038,12 +2129,12 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
         net = pay[off2:off2 + 2] if (flags & 0x20) else b""
         rest = pay[off2 + (2 if (flags & 0x20) else 0):]
         old_dim = struct.unpack_from("<i", pay, fe)[0]
-        want_old_dim = resolve_dim(a.get("dim"), old) if a.get("dim") is not None else 1
+        want_old_dim = resolve_dim(a.get("dim"), old, anc) if a.get("dim") is not None else 1
         if want_old_dim is not None and old_dim != want_old_dim:
             problems.append("%s.%s: the shipped ArrayDim %d does not follow the declaration's [%s]; not "
                             "rewriting the record" % (cls, a["name"], old_dim, a.get("dim")))
             continue
-        new_dim = resolve_dim(b.get("dim"), new) if b.get("dim") is not None else 1
+        new_dim = resolve_dim(b.get("dim"), new, anc) if b.get("dim") is not None else 1
         if new_dim is None:
             problems.append("%s.%s: the declared dimension [%s] is neither a number nor a const the class "
                             "declares; not writing it" % (cls, b["name"], b.get("dim")))
@@ -2172,6 +2263,7 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
     """
     problems = []
     cls = pkg.name(hit["name"])
+    anc = ancestor_texts(pkg, hit, os.path.dirname(getattr(pkg, "path", "") or ""))
     o_map = {d["name"].lower(): d for d in ust.parse_struct_decls(old)}
     n_map = {d["name"].lower(): d for d in ust.parse_struct_decls(new)}
     sren = ust.struct_renames(old, new)
@@ -2193,6 +2285,7 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
         bm = {d["name"].lower(): d for d in b["members"]}
         changed = [m for m in sorted(set(am) & set(bm))
                    if am[m]["modifiers"] != bm[m]["modifiers"]
+                   or (am[m].get("dim") or "").strip() != (bm[m].get("dim") or "").strip()
                    or (uv.category_name(am[m], a["name"]) or "").lower()
                    != (uv.category_name(bm[m], b["name"]) or "").lower()
                    or (uv.category_name(am[m], a["name"]) is None)
@@ -2363,7 +2456,22 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
                 new_flags |= 0x1
             net = pay[off2:off2 + 2] if (flags & 0x20) else b""
             rest = pay[off2 + (2 if (flags & 0x20) else 0):]
-            new_pay = pay[:fe] + pay[fe:fe + 4] + struct.pack("<I", new_flags & 0xFFFFFFFF) + \
+            # A member's `[n]` dimension is its record's `ArrayDim`, the four bytes after the three-value front
+            # (the class `var` rule): resolved through the class's own `const`s and its ancestors', the shipped
+            # dword must follow the old declaration and the new one is written from the new text.
+            have_dim = struct.unpack_from("<i", pay, fe)[0]
+            want_old_dim = resolve_dim(da.get("dim"), old, anc) if da.get("dim") is not None else 1
+            if want_old_dim is not None and have_dim != want_old_dim:
+                problems.append("%s.%s.%s: the shipped ArrayDim %d does not follow the declaration's [%s]; not "
+                                "rewriting the record" % (cls, b["name"], da["name"], have_dim, da.get("dim")))
+                continue
+            new_dim = resolve_dim(db.get("dim"), new, anc) if db.get("dim") is not None else 1
+            if new_dim is None:
+                problems.append("%s.%s.%s: the declared dimension [%s] is neither a number nor a const the class "
+                                "or an ancestor declares; not writing it"
+                                % (cls, b["name"], db["name"], db.get("dim")))
+                continue
+            new_pay = pay[:fe] + struct.pack("<i", new_dim) + struct.pack("<I", new_flags & 0xFFFFFFFF) + \
                 pw.write_index(new_cat) + net + rest
             if keep_sizes and len(new_pay) != len(pay):
                 problems.append("%s.%s.%s: the edited member record changes its payload %d -> %d bytes; "
@@ -2371,9 +2479,57 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
                                 % (cls, b["name"], da["name"], len(pay), len(new_pay)))
                 continue
             blobs[mrec["index"]] = new_pay
+            if new_dim != have_dim:
+                st["struct_dims"] = st.get("struct_dims", 0) + 1
             st["struct_members"] = st.get("struct_members", 0) + 1
             if len(new_pay) != len(pay):
                 st["resized"] += 1
+    return problems
+
+
+def apply_replication_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
+    """`problems`: rewrite the `0x20`/`0x80000` property bits a `replication { }` / `persistent` edit moves.
+
+    A class's `replication { }` entries set `0x20` on the `PropertyFlags` word of every property they name and
+    its `persistent` statement sets `0x80000`; the rule agrees with the shipped word on **11,416 of 11,416**
+    class-level property records (`tools/uscript-replication.py`, `inventory/replication_blocks.csv`). An edit
+    to either statement is compiled here: the shipped bits must follow the old text (refused otherwise) and the
+    record is rewritten with the new text's bits -- the rest of the word (the declaration's modifier bits, the
+    type's word) is kept as it stands, the same residual `apply_var_edits` carries.
+    """
+    problems = []
+    cls = pkg.name(hit["name"])
+    lo, ln = ffr.live_text(old), ffr.live_text(new)
+    eo, en = urep.entry_names(lo), urep.entry_names(ln)
+    po, pn = urep.persistent_names(lo), urep.persistent_names(ln)
+    if eo == en and po == pn:
+        return problems
+    for e in pkg.exports:
+        if kinds.get(e["index"] + 1) not in (PROPERTY_KINDS | {"PointerProperty"}):
+            continue
+        if e["outer"] != hit["index"] + 1:
+            continue
+        nm = pkg.name(e["name"]).lower()
+        pay = blobs[e["index"]]
+        fv, fe = prop_front(pay)
+        flags = struct.unpack_from("<I", pay, fe + 4)[0]
+        old20, old80 = nm in eo, nm in po
+        if bool(flags & 0x20) != old20 or bool(flags & 0x80000) != old80:
+            problems.append("%s.%s: the shipped PropertyFlags 0x%08x does not follow the class's replication "
+                            "block (entry %s, persistent %s); not rewriting the record"
+                            % (cls, pkg.name(e["name"]), flags, old20, old80))
+            continue
+        new20, new80 = nm in en, nm in pn
+        if (new20, new80) == (old20, old80):
+            continue
+        new_flags = (flags & ~0x20 & ~0x80000) | (0x20 if new20 else 0) | (0x80000 if new80 else 0)
+        new_pay = pay[:fe + 4] + struct.pack("<I", new_flags & 0xFFFFFFFF) + pay[fe + 8:]
+        if keep_sizes and len(new_pay) != len(pay):
+            problems.append("%s.%s: the property record changed its payload size under --keep-payload-sizes"
+                            % (cls, pkg.name(e["name"])))
+            continue
+        blobs[e["index"]] = new_pay
+        st["rep_props"] = st.get("rep_props", 0) + 1
     return problems
 
 
@@ -2409,9 +2565,9 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     o_vars, o_vprob = uv.parse_class_vars(old, masked=o_mask)
     n_vars, n_vprob = uv.parse_class_vars(new, masked=n_mask)
     o_extra = (list(_state_code_spans(o_mask) if state_ok else ()) + [d["span"] for d in o_vars]
-               + ue.enum_spans(old) + ust.struct_spans(old))
+               + ue.enum_spans(old) + ust.struct_spans(old) + _replication_regions(o_mask))
     n_extra = (list(_state_code_spans(n_mask) if state_ok else ()) + [d["span"] for d in n_vars]
-               + ue.enum_spans(new) + ust.struct_spans(new))
+               + ue.enum_spans(new) + ust.struct_spans(new) + _replication_regions(n_mask))
     o_bodyless = _edit_canon(o_mask, o_code, o_spans, o_extra)
     n_bodyless = _edit_canon(n_mask, n_code, n_spans, n_extra)
     if o_bodyless != n_bodyless:
@@ -2901,6 +3057,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     sprobs = apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
                     if sprobs:
                         problems.extend("%s: %s" % (pname, x) for x in sprobs)
+                        continue
+                    rprobs = apply_replication_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
+                    if rprobs:
+                        problems.extend("%s: %s" % (pname, x) for x in rprobs)
                         continue
                 if len(blobs[kid["index"]]) != len(raw):
                     st["texts_resized"] += 1
@@ -3588,24 +3748,51 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     mod_cache[mk] = (decl_modifier_map(old_text), decl_modifier_map(new_text))
                 om, nm = mod_cache[mk]
                 dk = (state.lower(), fname.lower())
-                if dk in om and dk in nm and tuple(sorted(om[dk][1])) != tuple(sorted(nm[dk][1])):
-                    # A declaration's modifier words are a `FunctionFlags` rule: every bit the word carries is
-                    # the declaration's, except the Net/NetReliable pair (0x40/0x80), which a replication block
-                    # names and which this gate refuses to edit, so the shipped pair is carried. The rule
-                    # reproduces the shipped word on 9,683 of 9,683 declarations the class text spells; a
-                    # shipped word it does not reproduce refuses the edit rather than writing on top of it.
-                    ship = struct.unpack_from("<I", new_payload, len(new_payload) - 4)[0]
-                    rep = ship & 0xC0
-                    want_old = ffr.declaration_word(list(om[dk][1]), om[dk][0], om[dk][2], rep)
-                    want_new = ffr.declaration_word(list(nm[dk][1]), nm[dk][0], nm[dk][2], rep)
+                mods_changed = dk in om and dk in nm and tuple(sorted(om[dk][1])) != tuple(sorted(nm[dk][1]))
+                # A declaration's modifier words are a `FunctionFlags` rule and so is its Net/NetReliable
+                # pair (0x40/0x80): the class's `replication { }` entry naming the function, read from the
+                # text (own class, else the nearest ancestor, across a package boundary; the pair alone is
+                # scored on every function of the 152 classes with a block in `inventory/replication_blocks.csv`,
+                # 5,247 of 5,247). A word the rule does not reproduce refuses the edit rather than writing on
+                # top of it. The word sits at `end-4` (7-byte tail) or `end-6` (a Net function's 9-byte tail,
+                # `RepOffset` after it): reading `end-4` for a Net function read the wrong half (247 rows).
+                rk = ("rep", cls)
+                if rk not in mod_cache:
+                    mod_cache[rk] = (urep.entry_names(ffr.live_text(old_text)),
+                                     urep.entry_names(ffr.live_text(new_text)))
+                eo, en = mod_cache[rk]
+                rep_changed = dk in om and dk in nm and eo.get(fname.lower()) != en.get(fname.lower())
+                if dk in om and dk in nm and (mods_changed or rep_changed):
+                    foff = urep.flags_offset_from_end(payload)
+                    ship = struct.unpack_from("<I", new_payload, len(new_payload) - foff)[0]
+                    if rep_changed:
+                        ce = next((x for x in pkg.exports if kinds.get(x["index"] + 1) == "Class"
+                                   and pkg.name(x["name"]).lower() == cls.lower()), None)
+                        directory = os.path.dirname(getattr(pkg, "path", "") or path or "")
+                        rep_old = ffr.replication_bits(pkg, ce, fname, directory, text=old_text)[0]
+                        rep_new = ffr.replication_bits(pkg, ce, fname, directory, text=new_text)[0]
+                        if (rep_old ^ rep_new) & 0x40:
+                            # A Net function carries a `RepOffset` u16 after its FunctionFlags word and a
+                            # non-Net one does not, so this edit changes the payload's tail length by two
+                            # bytes with a value (0..65535) no rule derives yet (docs/UNKNOWNS.md U67).
+                            problems.append("%s.%s: the edit changes whether the function is replicated (Net bit "
+                                            "%s), which adds or drops the `RepOffset` word after FunctionFlags; "
+                                            "refused rather than written with a guessed RepOffset"
+                                            % (cls, fname, "set" if rep_new & 0x40 else "clear"))
+                            continue
+                    else:
+                        rep_old = rep_new = ship & 0xC0
+                    want_old = ffr.declaration_word(list(om[dk][1]), om[dk][0], om[dk][2], rep_old)
+                    want_new = ffr.declaration_word(list(nm[dk][1]), nm[dk][0], nm[dk][2], rep_new)
                     if want_old != ship:
                         problems.append("%s.%s: the shipped FunctionFlags word 0x%08x does not follow its "
-                                        "declaration (the rule reads 0x%08x); the modifier edit is refused "
+                                        "declaration (the rule reads 0x%08x); the flags edit is refused "
                                         "rather than written on top of it"
                                         % (cls, fname, ship, want_old))
                         continue
-                    struct.pack_into("<I", new_payload, len(new_payload) - 4, want_new & 0xFFFFFFFF)
-                    st["flags_words"] = st.get("flags_words", 0) + 1
+                    if want_new != ship:
+                        struct.pack_into("<I", new_payload, len(new_payload) - foff, want_new & 0xFFFFFFFF)
+                        st["flags_words"] = st.get("flags_words", 0) + 1
             w1, w2 = pair_at(payload, name_end)
             cands_old = hr.candidates(hr.compiler_text(old_text), fname) if old_text else []
             if not cands_old:
@@ -5910,11 +6097,38 @@ def check(_args):
     if not why or "changes the type or dimension" not in why:
         print("FAIL uscript-package: a `var` type edit under a dimension was not refused: %r" % why)
         return 1
+    rbase = ("class Probe extends Actor;\r\n"
+             "var int Count;\r\n"
+             "replication\r\n"
+             "{\r\n"
+             "\treliable if ( Role < ROLE_Authority )\r\n"
+             "\t\tServerFoo, Count;\r\n"
+             "}\r\n"
+             "persistent\r\n"
+             "\tCount;\r\n"
+             "function Tick() { }\r\n")
+    for old_r, new_r, label in (("\t\tServerFoo, Count;", "\t\tServerFoo, Count, Extra;",
+                                  "a replication entry added"),
+                                 ("\t\tServerFoo, Count;", "\t\tCount;", "a replication entry removed"),
+                                 ("\treliable if ( Role < ROLE_Authority )", "\tunreliable if ( Role < ROLE_Authority )",
+                                  "a replication entry made unreliable"),
+                                 ("\tCount;\r\nfunction Tick()", "\tCount, Other;\r\nfunction Tick()",
+                                  "a persistent name added")):
+        why = uncompiled_edit_problem(rbase, rbase.replace(old_r, new_r, 1))
+        if why is not None:
+            print("FAIL uscript-package: a %s edit was refused: %r" % (label, why))
+            return 1
+    if _replication_regions(rbase) != [(rbase.index("replication"), rbase.index("}\r\n") + 1),
+                                       (rbase.index("persistent"), rbase.index("Count;\r\nfunction") + 6)]:
+        print("FAIL uscript-package: _replication_regions does not span the block and the persistent list")
+        return 1
+    del rbase
     print("ok   uscript-package: an edit may move a function body (a modifier-carrying declaration included), "
           "a declaration's modifier words or enum's members/name, a var's modifiers/category/dimension or a "
-          "struct's members/modifiers/base or name, refuses a state code block, an enum add, a declaration "
-          "header, a signature, a modifier outside the cutter's list, a struct/member set change or a member "
-          "type/dimension, admits the declaration --drop/--add names, and reads a capital-`Var` declaration")
+          "struct's members/modifiers/dimension/base or name, a replication block or a persistent list, refuses "
+          "a state code block, an enum add, a declaration header, a signature, a modifier outside the cutter's "
+          "list, a struct/member set change or a member type, admits the declaration --drop/--add names, and "
+          "reads a capital-`Var` declaration")
     return 0
 
 

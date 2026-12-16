@@ -6191,7 +6191,7 @@ StargateContent,StaffWeaponMeleeAmmo,SpecialHitDamage,2996,IntProperty,int,confi
 StargateContent,StaffWeaponMeleeAmmo,HitSound,3839,ObjectProperty,Sound,,,yes,0x0,0x0,0x0,0x0,,yes,agree
 StargateContent,StaffWeaponProjectile,chargedEnergy,624,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,,yes,agree
 StargateContent,StaffWeaponProjectile,MinDamage,1475,FloatProperty,float,config,,yes,0x4000,0x4000,0x0,0x0,,yes,agree
-StargateContent,StaffWeaponProjectile,NormalSpawnSound,1477,ObjectProperty,sound,config,,yes,0x4000,0x4000,0x0,0x0,MAX_SPAWN_SOUNDS,unresolved,agree
+StargateContent,StaffWeaponProjectile,NormalSpawnSound,1477,ObjectProperty,sound,config,,yes,0x4000,0x4000,0x0,0x0,MAX_SPAWN_SOUNDS,yes,agree
 StargateContent,StaffWeaponProjectile,UnChargedDecal,3305,ClassProperty,class<Projector>,,,yes,0x0,0x0,0x0,0x0,,yes,agree
 StargateContent,StaffWeaponProjectile,FullyChargedSpawnSound,3306,ObjectProperty,sound,config,,yes,0x4000,0x4000,0x0,0x0,,yes,agree
 StargateContent,StaffWeaponProjectile,MaxDamage,3313,FloatProperty,float,config,,yes,0x4000,0x4000,0x0,0x0,,yes,agree

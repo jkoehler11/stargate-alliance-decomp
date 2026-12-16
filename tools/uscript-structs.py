@@ -69,7 +69,7 @@ STRUCT_MOD_BITS = {"native": 0x1, "export": 0x2, "init": 0x8}
 STRUCT_MOD_WORDS = set(STRUCT_MOD_BITS)
 COLUMNS = ["package", "class", "struct", "export", "decl", "mods", "flags", "flags_rule", "base", "members",
            "records", "member_set", "kind_agree", "cat_agree", "cat_total", "missing_bits", "editable_bad",
-           "verdict"]
+           "dim_total", "dim_ok", "verdict"]
 
 # `struct`, the modifier words before the name, the name, an optional `extends <Base>`, then the block's `{`.
 # The text is already comment/string-blanked and arm-filtered, so a commented `struct` never matches and a
@@ -240,13 +240,13 @@ def struct_edit_problem(old, new, renames=None):
                 if ia["kind"] == "struct" and ia.get("body_key") != ib.get("body_key"):
                     return ("the edit changes the inline struct on %s.%s; its member records are written only by "
                             "--add/--drop (docs/COMPILE.md)" % (b["name"], db["name"]))
-            if uv.var_signature(da) != uv.var_signature(db):
-                same_dim = (da.get("dim") or "").strip() == (db.get("dim") or "").strip()
-                if not (same_dim and uv.type_renamed(da.get("type"), db.get("type"), tr)):
-                    return ("the edit changes the type or dimension of struct %s's member %r (%s -> %s); only its "
-                            "modifiers or category are compiled by an edit (docs/COMPILE.md)"
-                            % (b["name"], da["name"], "/".join(uv.var_signature(da)),
-                               "/".join(uv.var_signature(db))))
+            ta, _da_dim = uv.var_signature(da)
+            tb, _db_dim = uv.var_signature(db)
+            if ta != tb and not uv.type_renamed(da.get("type"), db.get("type"), tr):
+                return ("the edit changes the type of struct %s's member %r (%s -> %s); only its modifiers, "
+                        "category and `[n]` dimension are compiled by an edit (docs/COMPILE.md)"
+                        % (b["name"], da["name"], "/".join(uv.var_signature(da)),
+                           "/".join(uv.var_signature(db))))
             if set(da["modifiers"]) != set(db["modifiers"]) or \
                     (da.get("category") is None) != (db.get("category") is None):
                 bad = uv.unfitted(da["modifiers"]) + uv.unfitted(db["modifiers"])
@@ -287,6 +287,7 @@ def census(system_dir):
         kinds = {e["index"] + 1: pkg.class_name_of(e) for e in pkg.exports}
         texts = {}
         varcache = {}
+        anc_txt = {}
         for e in pkg.exports:
             if kinds.get(e["index"] + 1) != "Struct":
                 continue
@@ -335,6 +336,7 @@ def census(system_dir):
             if cname not in texts:
                 texts[cname] = pkg.script_text(owner) or ""
                 varcache[cname] = uv.parse_class_vars(texts[cname])[0]
+                anc_txt[cname] = up.ancestor_texts(pkg, owner, system_dir)
             blocks = parse_struct_decls(texts[cname])
             hit = next((d for d in blocks if d["name"].lower() == pkg.name(e["name"]).lower()), None)
             if hit is None:
@@ -366,6 +368,7 @@ def census(system_dir):
             row["records"] = str(records)
             row["member_set"] = "1" if set(kids) == set(dn) and records == len(dn) else "0"
             kind_agree = cat_agree = cat_total = missing = editable_bad = 0
+            dim_total = dim_agree = 0
             for d in hit["members"]:
                 x = kids.get(d["name"].lower())
                 if x is None:
@@ -394,6 +397,11 @@ def census(system_dir):
                     missing += 1
                 if (mflags & 0x1) != (1 if cat else 0):
                     editable_bad += 1
+                have_dim = int.from_bytes(pay[fe:fe + 4], "little", signed=True)
+                dim_total += 1
+                want_dim = up.resolve_dim(d["dim"], texts[cname], anc_txt[cname]) if d.get("dim") is not None else 1
+                if want_dim is not None and have_dim == want_dim:
+                    dim_agree += 1
                 want_cat = uv.category_name(d, hit["name"])
                 if want_cat is not None or cat:
                     cat_total += 1
@@ -401,10 +409,11 @@ def census(system_dir):
                         cat_agree += 1
             row.update({"kind_agree": str(kind_agree), "cat_agree": str(cat_agree),
                         "cat_total": str(cat_total), "missing_bits": str(missing),
-                        "editable_bad": str(editable_bad)})
+                        "editable_bad": str(editable_bad),
+                        "dim_total": str(dim_total), "dim_ok": str(dim_agree)})
             ok = (flags == struct_flags_word(hit["mods"]) and row["member_set"] == "1"
                   and kind_agree == len(dn) and cat_agree == cat_total and missing == 0 and editable_bad == 0
-                  and records == len(dn))
+                  and dim_agree == dim_total and records == len(dn))
             row["verdict"] = "agree" if ok else "differ"
             stats[row["verdict"]] += 1
             rows.append(row)
@@ -474,7 +483,8 @@ def check(path):
             ("struct native export Special", "struct native Special", "struct modifier drop"),
             ("struct native export Special extends Plain", "struct native export Special extends Plain2",
              "struct base"),
-            ("\tvar() byte B;", "\tvar() config byte B;", "second member modifier")):
+            ("\tvar() byte B;", "\tvar() config byte B;", "second member modifier"),
+            ("\tvar() float X, Y;", "\tvar() float X[4], Y;", "member dimension change")):
         why = struct_edit_problem(base, base.replace(old, new, 1))
         if why is not None:
             print("FAIL uscript-structs: a %s edit was refused: %r" % (label, why))
@@ -484,7 +494,6 @@ def check(path):
     for old, new, label in (
             ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() byte E;", "member added"),
             ("\tvar() float X, Y;", "\tvar() byte X, Y;", "member type change"),
-            ("\tvar() float X, Y;", "\tvar() float X[4], Y;", "member dimension change"),
             ("\tvar() byte B;", "\tvar() repnotify byte B;", "unfitted member modifier"),
             ("struct Plain\r\n", "struct abstract Plain\r\n", "unfitted struct modifier")):
         why = struct_edit_problem(base, base.replace(old, new, 1))
@@ -538,6 +547,10 @@ def check(path):
                 return 1
             if row["cat_agree"] != row["cat_total"] or row["missing_bits"] != "0" or row["editable_bad"] != "0":
                 print("FAIL uscript-structs: %s.%s member field check disagrees" % (row["package"], row["struct"]))
+                return 1
+            if row["dim_ok"] != row["dim_total"]:
+                print("FAIL uscript-structs: %s.%s member ArrayDim %s of %s records follow their [n]"
+                      % (row["package"], row["struct"], row["dim_ok"], row["dim_total"]))
                 return 1
     print("ok   uscript-structs: %d Struct export(s) agree with their class text's declaration; the parser reads "
           "4 synthetic structs (a base, an inline one, native/export/init) and the StructFlags rule reads "

@@ -1680,3 +1680,27 @@ dword (`declaration_word(mods, kind, has_body, shipped & 0xC0)` reproduces the s
 `inventory/class_var_records.csv` read `dim_ok` yes; `MSUPropText[MSUPROPNUM]` -> `[4]` builds PASS, ArrayDim
 2 -> 4, `IpDrv.u` 83,120 -> **83,111**). Nothing boots: the edited packages are the disc experiment's input.
 
+## A `[n]` resolves through the class's ancestors, and a struct member's dimension compiles (measured 2026-12-16)
+
+`resolve_dim` searched the class's own text only, so `StargateContent.StaffWeaponProjectile.NormalSpawnSound`'s
+`[MAX_SPAWN_SOUNDS]` was `unresolved` (11,415 of 11,416 `dim_ok`) -- the const is `Engine.Projectile`'s, an
+ancestor across a package boundary. `ancestor_texts` walks the super chain and `resolve_dim(value, text, extra)`
+reads the ancestors' `const`s after the class's own: `inventory/class_var_records.csv` reads **11,416 of 11,416**
+`dim_ok`, and `inventory/struct_exports.csv` gains `dim_total`/`dim_ok` at **854 of 854** member records. The
+change loop compiles a dimension edit for both: `StaffWeaponProjectile` `[MAX_SPAWN_SOUNDS]` -> `[4]` builds
+every stage PASS (`StargateContent.u` 1,743,988 -> 1,743,973; ArrayDim 3 -> 4) and `Engine/Interaction`
+`XUID[12]` -> `[16]` (a struct member; ArrayDim 12 -> 16, same file length). Nothing boots.
+
+## A `replication { }` block compiles: property bits and a function's NetReliable bit (measured 2026-12-16)
+
+`tools/uscript-replication.py` (`inventory/replication_blocks.csv`) scores 152 classes: an entry names a
+function (`Net` 0x40, `reliable` + `NetReliable` 0x80), a property (`0x20`), the `persistent` statement a
+property (`0x80000`) -- 5,247 of 5,247 function pairs, 318 of 318 and 705 of 705 property bits, 522 entry names.
+The change loop now admits the block as a region: a property edit rewrites the `0x20`/`0x80000` bits from the
+new text and a function edit writes the word at its own tail position (`end-4`, or `end-6` for a Net function,
+which the old `end-4` read as half the word on 247 payloads). Built: `Engine/Controller` `reliable` ->
+`unreliable` on `ServerReStartPlayer` gives `0x000200c2` -> `0x00020042` (`Engine.u` 3,090,635 -> 3,090,637);
+`Engine/LevelInfo`'s first entry losing `Pauser` clears its record's `0x20` (`Engine.u` 3,090,635 -> 3,090,627).
+A `replication { }` entry that flips a function's `Net` bit is refused by name: its 9-byte tail carries a
+`RepOffset` u16 no rule derives (`docs/UNKNOWNS.md` U67). A modifier edit on a replicated function now compiles
+too. Nothing boots.

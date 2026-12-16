@@ -215,9 +215,24 @@ text outside any body. `_decl_info` now walks the leading modifier words to the 
 shipped word on **9,683 of 9,683** declarations the class text spells, the `Net`/`NetReliable` pair carried from
 the shipped word; `IpDrv/MasterServerUplink.Tick` losing `simulated` builds every stage PASS with flags
 `0x00020102` -> `0x00020002` and `IpDrv.u` 83,120 -> **83,110** bytes), and a `var`'s `[n]` is compiled into its
-record's `ArrayDim` (**11,415 of 11,416** rows of `inventory/class_var_records.csv` read `dim_ok`; `MSUPropText`
-`[MSUPROPNUM]` -> `[4]` builds PASS at 83,120 -> **83,111** bytes). A signature edit, a `replication { }` block, a
-struct member's `[n]` and a modifier outside the cutter's list stay refused by name (`docs/COMPILE.md`).
+record's `ArrayDim` (**11,416 of 11,416** rows of `inventory/class_var_records.csv` read `dim_ok` once the
+dimension resolves through the class's ancestors; `MSUPropText` `[MSUPROPNUM]` -> `[4]` builds PASS at 83,120 ->
+**83,111** bytes), as is a struct member's `[n]` (**854 of 854** member records, `inventory/struct_exports.csv`).
+A signature edit, a modifier outside the cutter's list and a `replication { }` entry that flips a function's
+`Net` bit stay refused by name (`docs/COMPILE.md`).
+
+## A `replication { }` block is a compiled region (measured 2026-12-16)
+
+`tools/uscript-replication.py` (`make replication-blocks`, `inventory/replication_blocks.csv`, `--check` in
+`make ci`) is the rule over 152 classes: entry -> function `Net` 0x40 / `NetReliable` 0x80 (`reliable`), entry ->
+property `0x20`, `persistent` -> property `0x80000`; **5,247 of 5,247** function pairs (own class, else the
+nearest ancestor, across packages), **318 of 318** and **705 of 705** property bits, 522 entry names. The writer
+compiles the block: `apply_replication_edits` rewrites property bits and the body loop writes the `FunctionFlags`
+word (`NetReliable` compiled from the text, the word read at `end-6` for a Net function's 9-byte tail; a `Net`
+flip refused because that tail carries an unmeasured `RepOffset`, `docs/UNKNOWNS.md` U67). Built:
+`Engine/Controller` `reliable` -> `unreliable` on `ServerReStartPlayer` gives `0x000200c2` -> `0x00020042`,
+`Engine.u` 3,090,635 -> **3,090,637** bytes; `Engine/LevelInfo`'s entry losing `Pauser` clears the property's
+`0x20` (`Engine.u` 3,090,635 -> **3,090,627**). Nothing boots.
 
 ## The two targets (PLAN 6.4)
 
