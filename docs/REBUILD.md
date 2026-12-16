@@ -142,6 +142,18 @@ agree at stage 6. Measured: dropping `StargateMenus/SGPageBase.InitComponent` (1
 a repeat. A compiled defaults stream spliced by `--defaults-dir` is in the shipped numbering and moves with the
 table: **155** references shifted on that drop.
 
+**A class-level `var` is a declaration edit too, spelled `PACKAGE/CLASS.var:NAME`.** It is a property record of
+the class's `Children` chain rather than a `Function` export, so `--drop`/`--add` cascade its `Inner` record,
+relink the chain, cut the `var ... ;` statement and renumber/verify exactly as a function drop does;
+`--add PACKAGE/CLASS.var:NAME=DECLFILE` builds the record from `tools/uscript-vars.py`'s rule (kind, type
+reference, `ArrayDim`, `PropertyFlags`, Category, the name index and the `Inner` record of an `array<X>`) and puts
+it in the chain's property run at its
+declaration's text position. Measured (`tools/build.sh --target hybrid --emit`, every stage PASS, manifest
+**17 identical + 1 expected edit**): `--drop IpDrv/TcpLink.var:SendFIFO` (534 -> 532 exports, `IpDrv.u` 83,120 ->
+**83,029**) and `--add IpDrv/UdpGamespyQuery.var:ProbeCounter=file` (83,120 -> **83,193**); `--roundtrip` closes
+byte for byte on 8 of 10 sampled declarations, and two shapes are refused by name (an inline `struct` `var`, and
+an `array<>` element the type-word census has no row for).
+
 **A default is edited one flag too, and a whole-block `--edit` compiles.** `--default-edit PACKAGE/CLASS.PROPERTY=VALUE`
 rewrites that line when stage 4b compiles the class's block (`tools/uscript-defaults.py --edits-file`) and stage 6
 splices the stream: `IpDrv/MasterServerUplink.MSUPropText="Advertise Server X"` is 83,120 -> 83,122 bytes, **17

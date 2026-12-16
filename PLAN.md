@@ -3565,6 +3565,21 @@ report cites file-level evidence for each claim.
       `Engine/MaplistManagerBase.AddList` `array<string> Maps` -> `string Maps` drops the `Inner` and
       renumbers, 3,090,635 -> **3,090,597** (`docs/COMPILE.md`, `docs/L1_READINESS.md`, `docs/REBUILD.md`,
       `docs/UNKNOWNS.md` U68/U69).
+      **A class-level `var` declaration is a record-set edit the writer makes both ways (2026-12-16):**
+      `--drop`/`--add`/`--roundtrip` take `PACKAGE/CLASS.var:NAME` beside `PACKAGE/CLASS.FUNCTION`. A `var` is a
+      property record of the class's `Children` chain, so a drop removes it and its `outer` descendants (an
+      `array<X>`'s `Inner`), cuts the `var ... ;` statement and relinks the chain (`member_next` reads a
+      property's/`Enum`'s/`Const`'s `[0][0][Next]` front and a named front's slot 2); `--add` builds the record
+      from `tools/uscript-vars.py`'s rule and puts it in the property run at its declaration's text position
+      (`class_body_anchor` for the statement). `--roundtrip` closes byte for byte on **8 of 10** sampled
+      declarations (`IpDrv`, `AmbientCreatures`); through `tools/build.sh --target hybrid --emit` (every stage
+      PASS, manifest **17 identical + 1 expected edit**) `--drop IpDrv/TcpLink.var:SendFIFO` gives 534 -> 532
+      exports and 83,120 -> **83,029** bytes, `--add IpDrv/UdpGamespyQuery.var:ProbeCounter=decl` gives 83,120 ->
+      **83,193**. Two corrections: `relocate_records` left property **tail** references alone (an array's `Inner`
+      reference lives there) and the type-word census's `(kind, type)` miss takes the kind's modal word only
+      where it is uniform. Refused by name: an inline `struct` `var`, an `array<>` element with no type-word row,
+      a `var` the class's defaults block sets or a `replication { }` entry names. `docs/COMPILE.md`,
+      `docs/REBUILD.md`, `docs/L1_READINESS.md`, `docs/UNKNOWNS.md` U70; nothing boots.
 - [~] 6.3 Ensure deterministic output (fixed timestamps, sorted names) so rebuilt packages diff cleanly between runs.
       **Measured for generated payloads (2026-11-30), still not claimed for a compiler.** Payloads are no longer
       only copied: stage 5-6 writes them from the emitter's output, and **two independent emit runs of the same
@@ -24427,3 +24442,45 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Docs.** `docs/COMPILE.md` (new section, the two refusal paragraphs and the "what still has to be true" sentence corrected), `docs/L1_READINESS.md` (new section, refusal paragraph corrected), `docs/REBUILD.md`, `docs/UNKNOWNS.md` U68 updated and U69 added, this note; no new artifact and no Makefile change.
 - **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); one signature cut per package per run and a cut beside `--drop`/`--add` stay refused by name; a record-set change whose shipped record does not follow the old declaration's rule is refused.
 - **Gates.** `make ci` (uscript-package `--check` drives `align_specs`, the admitted removal/addition edits and the `changed` identity fixture), `sh -n tools/build.sh`, the artifact index/hashes loop (unchanged artifacts), and the four measured build runs above.
+
+### Execution notes (2026-12-16, a class-level `var` declaration is dropped and added: the property record set the change loop could not write)
+
+- **Task.** PLAN 6.1's change loop refused a `var` added or removed with "a declaration's set is written by
+  `--add`/`--drop`", but `--add`/`--drop` took `PACKAGE/CLASS.FUNCTION` only -- the class's property record set
+  had no writer. Advanced: the property record set (`var:NAME` on `--drop`, `--add`, `--roundtrip`), the chain
+  reader that made it possible, and two bugs it exposed in shared helpers.
+- **The rule.** `tools/uscript-package.py`: `var_spec` reads `PACKAGE/CLASS.var:NAME`; `var_declaration_export`
+  finds the record (class kind, `outer` = the class); `drop_var_declaration` / `var_declaration_text` cut and
+  re-read the `var ... ;` statement (refusing a statement declaring several names);
+  `class_body_anchor` places the statement (closing brace line, or the end of the text for the classes that
+  carry no closing brace); `member_next` reads a member's `Next` for every kind a `Children` chain holds
+  (property/`Enum`/`Const` `[0][0][Next]` front, named front slot 2, operator `Function`'s symbol-valued sixth
+  value). `--drop` cascades `outer` descendants, relinks predecessor, renumbers (`renumber_after_removal`) and
+  keeps `verify_identity`/`verify_ref_identity`; `--add` builds the record from `tools/uscript-vars.py`'s rule
+  and places it in the property run (contiguous, declaration order) before the first later declaration or
+  `delegate` holder. `uncompiled_edit_problem` admits the declaration `--drop`/`--add` name.
+- **Corrections to shared helpers.** `relocate_records` (`--at`) rewrote a property record's **front** references
+  and left its **tail** references alone: an `array<X>`'s `Inner` reference is a tail value, so a relocated array
+  pointed at the appended number; the tail pass runs for the records `--at` moved, and for a relaxed round trip
+  (`relax_gone`) only for the records the add appended (its tails are still in the shipped numbering). The type
+  word of an `array<byte>` has no census row: a `(kind, type)` miss takes the kind's modal word where it is
+  uniform (`StrProperty`/`ArrayProperty`, 0x400000) and refuses a struct type rather than writing 0.
+- **Measured** (`tools/build.sh --target hybrid --emit`, every stage PASS, manifest **17 identical + 1 expected
+  edit**, nothing boots): `--drop IpDrv/TcpLink.var:SendFIFO` 534 -> 532 exports (array + `Inner`), `IpDrv.u`
+  83,120 -> **83,029**, sha256 `163ce355...`, 5 property references renumbered; `--add
+  IpDrv/UdpGamespyQuery.var:ProbeCounter=decl` (+24 chars at 15,117) 83,120 -> **83,193**, sha256 `81ef1256...`.
+  `--roundtrip` closes byte for byte on **8 of 10** sampled declarations over `IpDrv` and `AmbientCreatures`
+  (bool/object in the run, `string` and `config int` with a Category, `globalconfig int`, `array<byte>`,
+  `array<class<Pawn>>[8]`, `class<...>` array); two refused by name: an inline `struct` `var`, and
+  `array<QueryData>` (no type-word row for the struct type).
+- **Docs.** `docs/COMPILE.md` (new section, the round-trip and change-loop tables, the two refusals), `docs/REBUILD.md`
+  (the change-loop section), `docs/L1_READINESS.md` (new section), `docs/UNKNOWNS.md` U70, PLAN 6.1's bullet and
+  this note. `tools/uscript-package.py --check` drives the cutter, its inverse, the multi-name refusal, the anchor
+  and the `var:` spec.
+- **Not in this PR.** Nothing boots (the edited packages are the disc experiment's input, runtime stream). Still
+  refused by name: a `var` added/removed through `--edit` (that is `--drop`/`--add`), a `var`'s type change, a
+  `var` statement declaring several names, an inline `enum`/`struct` declaration, a `var` whose default the
+  class's block sets, a `var` a `replication { }` entry names; a middle removal from the name table and the
+  compiler's own ordering (6.3) are untouched.
+- **Gates.** `make ci` (`uscript-package --check`), the two `tools/build.sh --target hybrid --emit` runs, the
+  round trips, `sh -n tools/build.sh`, the index/hashes loop.

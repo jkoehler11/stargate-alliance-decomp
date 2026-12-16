@@ -8753,3 +8753,45 @@ identical + 1 expected edit, nothing boots): removal 73,342 -> 73,294 (367 -> 36
 
 **What remains open.** One signature cut per package per run and a cut beside `--drop`/`--add` are refused by
 name; nothing boots the edited packages (the disc experiment belongs to the runtime stream).
+
+## U70. A class-level `var` declaration is a property record, and the change loop edits the set both ways — answered: `PACKAGE/CLASS.var:NAME` on `--drop`/`--add` (measured 2026-12-16)
+
+**The question.** An `--edit` could move an existing `var`'s modifiers, category and `[n]` into its record and
+refused a `var` added or removed with "a declaration's set is written by `--add`/`--drop`" — but `--add`/`--drop`
+took a `Function` spec only, so a class's `var` list had no writer: the property record set was the one
+declaration edit the change loop could neither do nor name a tool for.
+
+**The answer.** A class-level `var` is a property record (`PROPERTY_KINDS` / `PointerProperty`) whose `outer` is
+the class export and whose front is `[0][0][Next]`, sitting in the class's `Children` chain in a contiguous
+property run after the states and functions and in declaration order (a `delegate` holder closes the run). The
+writer spells it `PACKAGE/CLASS.var:NAME` (the `var:` prefix keeps it apart from a same-named `Function`) and:
+
+* `--drop` removes the record and its `outer` descendants (an `array<X>`'s `Inner` record), cuts the whole
+  `var ... ;` statement from the class text, relinks the predecessor (the `Class` front's slot 3 is the head;
+  a property's / `Enum`'s / `Const`'s `Next` is front value 2, a named front's slot 2 the same link --
+  `member_next` reads all three, and an operator `Function`'s sixth front value is its symbol's name index so the
+  named read refuses it), then renumbers and verifies as a function drop does (`verify_identity`,
+  `verify_ref_identity`);
+* `--add` builds the record from `tools/uscript-vars.py`'s rule: kind and type reference from the type,
+  `ArrayDim` from `[n]` (resolved through the class and its ancestors), `PropertyFlags` = the type's word OR the
+  modifier bits OR the editable bit and Category, the name's index (appended when absent), the `Inner` record of
+  an `array<X>`, and its chain place by declaration text position; the statement goes in at the class body's end
+  (`class_body_anchor`: the closing brace line, or the end of the text for the classes that carry none).
+  `--before @OFFSET` is the inverse of the cut, which is what the round trip uses.
+
+**Measured.** `--roundtrip` closes byte for byte (drop -> add == shipped, add -> drop == dropped) on **8 of 10**
+sampled declarations over `IpDrv` and `AmbientCreatures` (bool at the head and object in the middle of the run, a
+`string` and a `config int` with a Category, a `globalconfig int`, `array<byte>` with its `Inner`,
+`array<class<Pawn>>[8]`, `class<...>` array). Through `tools/build.sh --target hybrid --emit`, every stage PASS,
+manifest **17 identical + 1 expected edit**: `--drop IpDrv/TcpLink.var:SendFIFO` 534 -> 532 exports, `IpDrv.u`
+83,120 -> **83,029**; `--add IpDrv/UdpGamespyQuery.var:ProbeCounter=decl` 83,120 -> **83,193**. Two writer bugs
+fell out: `relocate_records` (`--at`) left property **tail** references alone (an array's `Inner` reference lives
+there, not in the front) and a relaxed intermediate's tails are still in the shipped numbering, so the tail pass
+runs only for the records the add appended there; and a `(kind, type)` key the type-word census has no row for
+takes the kind's modal word only where that word is uniform (`ArrayProperty`/`StrProperty`, 0x400000) and a
+struct type is refused by name instead of written with a 0 word.
+
+**What it does not settle.** Nothing boots. A `var` whose default the class's `defaultproperties` block sets, a
+`var` a `replication { }` entry names (the `0x20` record's two-byte field), a `var` statement declaring several
+names (`var int A, B;`), an inline `enum`/`struct` `var`, and an `array<>` whose element struct type the
+type-word census has no row for are all refused by name; a `var`'s type change stays an `--edit` refusal.

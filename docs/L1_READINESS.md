@@ -1769,3 +1769,18 @@ nothing boots):
 
 **What it does not prove.** Nothing boots: the edited packages are the disc experiment's input. One signature
 cut per package and no cut beside `--drop`/`--add` are the writer's bounds.
+
+## A class-level `var` declaration is added and removed (measured 2026-12-16)
+
+A `var` declaration is a property record of the class's `Children` chain, and the change loop now edits the set
+both ways with `--drop PACKAGE/CLASS.var:NAME` and `--add PACKAGE/CLASS.var:NAME=DECLFILE` (`docs/COMPILE.md`):
+the record goes with the `Inner` record an `array<X>` owns, the chain relinks (a property's, `Enum`'s and
+`Const`'s front is `[0][0][Next]`, a named front's slot 2 the same link), the `var ... ;` statement is cut from the
+text and the table renumbers and verifies as a function drop does; `--add` builds the record from
+`tools/uscript-vars.py`'s rule and places it in the chain's property run at its declaration's text position.
+`tools/build.sh --target hybrid --emit`: `--drop IpDrv/TcpLink.var:SendFIFO` gives 534 -> 532 exports and
+`IpDrv.u` 83,120 -> **83,029** bytes, `--add IpDrv/UdpGamespyQuery.var:ProbeCounter=file` gives 83,120 ->
+**83,193**, both with every stage PASS and manifest **17 identical + 1 expected edit**; `--roundtrip` returns the
+shipped file byte for byte on **8 of 10** sampled declarations (and the two refusals are by name: an inline
+`struct` `var`, and an `array<>` element the type-word census has no row for). A `var` whose default the class's
+block sets, and a `var` a `replication { }` entry names, are refused by name; nothing boots.
