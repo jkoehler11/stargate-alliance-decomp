@@ -2295,10 +2295,9 @@ on a replicated function (the word is no longer read at `end-4` for a Net one). 
 | `Engine/Controller`: `reliable if ( Role < ROLE_Authority ) ServerReStartPlayer;` -> `unreliable` | every stage PASS; the function's word `0x000200c2` -> `0x00020042` (`Net` set, `NetReliable` clear), `Engine.u` 3,090,635 -> **3,090,637** bytes (text 2 longer) |
 | `Engine/LevelInfo`: the first entry loses `Pauser` | every stage PASS; `Pauser`'s `PropertyFlags` `0x20` -> `0x0`, `Engine.u` 3,090,635 -> **3,090,627** bytes (text 8 shorter) |
 
-**What it does not prove.** A change to a function's **`Net`** bit is refused by name: a Net function's tail is
-9 bytes with a `RepOffset` u16 after the flags and a non-Net one's is 7, so flipping the bit adds or drops two
-bytes whose value no rule derives (`0xffff` 138 times, `0` 17 times and other offsets over the 337 shipped Net
-payloads; `docs/UNKNOWNS.md` U67). Nothing boots.
+**What it does not prove.** A change to a function's **`Net`** bit compiles from the entry's condition offset in
+the class's own `Script` (the section below; `docs/UNKNOWNS.md` U67), while a changed or added *condition* is
+refused by name because its expression bytes are not compiled here. Nothing boots.
 
 ## A declaration's signature compiles at the same arity (measured 2026-12-16)
 
@@ -2351,7 +2350,7 @@ PASS, manifest **17 identical + 1 expected edit**:
 **What it does not prove.** Nothing boots. At this head a record-set **removal** (a parameter or a return value
 dropped) and a resize under `--keep-payload-sizes` are refused by name; the other three shapes the same section
 left refused -- a state-nested declaration, an `array<>` element-type change and a record added -- are the next
-section's. `docs/UNKNOWNS.md` U67's `RepOffset` is untouched.
+section's. `docs/UNKNOWNS.md` U67's `RepOffset` is measured in the class-script section above.
 
 ## The rest of a signature compiles: a state declaration, an array's element, a record added (measured 2026-12-16)
 
@@ -2394,6 +2393,60 @@ removal the writer does not compile`.
 
 **What it does not prove.** Nothing boots: the edited packages are the disc experiment's input.
 
+## The class's own `Script` is its compiled replication conditions, and `RepOffset` is a position in it (measured 2026-12-16)
+
+`UFunction::Serialize` (`0x00039f10`) writes a 9-byte tail for a Net function: the 7-byte
+`[NativeToken u16][OperPrec u8][FunctionFlags u32]` plus `RepOffset u16` after the flags
+(`docs/BYTECODE.md`). Its consumer is `0x00219290`, which walks the `Function`'s `Super` chain (`+0x28`) to the
+base-most override, takes the owning `UClass`'s `Script` buffer (`+0x48`), adds `RepOffset` and dispatches the
+first opcode through `GNatives` to evaluate the replication condition. **`RepOffset` is a byte offset into the
+class's own `Script`, widened to its in-memory form**: the `Class` export serialises the concatenation of one
+compiled expression per `if` entry of its `replication { }` block, in source order, then the `0x47` marker; in
+memory every compact index operand is a four-byte slot (the widening `tools/class-script-expand.py` already
+scored on the same 62 classes). `tools/uscript-repconditions.py` (`make rep-conditions`,
+`inventory/rep_conditions.csv`, `--check` in `make ci`) scores the rule over the 18 packages:
+
+| measure | answer |
+|---|---|
+| classes with a `replication { }` entry or a replicated function | **81** (80 `agree`, 1 `unlocated`) |
+| classes whose block is conditional (`if` entries) | **63**; **62** have a `Script` located in `inventory/class_record_chain.csv` and all 62 expand to the declared length, with one condition start per `if` entry |
+| entries without an `if` in the corpus | **0** |
+| class-level Net functions carrying a condition offset | **204**; every one equals the expanded start of the condition of the entry that names it (**204 of 204**) |
+| class-level Net functions carrying `0xffff` | **26** -- every one an override of an ancestor declaration (the consumer walks `Super` to the base-most function, which carries the offset) |
+| state-nested Net functions | **112**, all `0xffff` |
+| total Net `Function` records | **342** = 204 + 26 + 112 |
+
+The one `unlocated` class is `Engine.Powerups`: it carries a conditional entry and no Net function, and
+`class_record_chain.csv` never placed its class record (`unlocated` is recorded, not folded into `agree`). The
+condition starts come from the serialised stream itself: `sd.parse` returns its top-level expressions in order,
+a root `0x01` immediately after a `0x2d` is the operand of a bare bool variable (`2d 01 <index>`) and not a new
+start, and `--check` drives both shapes synthetically.
+
+**The writer.** The change loop now compiles a **`Net` flip** when the condition list is unchanged -- a name
+added to or removed from an existing `replication { }` entry, or `reliable`/`unreliable` switched -- by writing
+the 2-byte `RepOffset` at the condition's expanded start (or dropping it), rewriting `FunctionFlags` at the new
+tail position and resizing the payload. `uncompiled_edit_problem` refuses a **changed, added or removed
+condition** by name (`the edit changes replication condition N (...)`), because the class's `Script` bytes would
+have to be recompiled and no rule here does that; `--keep-payload-sizes` refuses the 2-byte change, and a Net
+flip on a declaration that overrides an ancestor is refused too (the base declaration carries the offset).
+Measured through `tools/build.sh --target hybrid --emit --edit`:
+
+| edit | result |
+|---|---|
+| `StargateVehicles/StargateCar`: add `CreateFlipTrigger` to `unreliable if(Role == ROLE_Authority)` | every stage PASS; `CreateFlipTrigger` payload 156 -> **158**, `FunctionFlags` 0x00020002 -> **0x00020042**, `RepOffset` **0** (the only condition starts at 0), `StargateVehicles.u` 498,874 -> **498,895**, manifest **17 identical + 1 expected edit** |
+| `Engine/Weapon`: add `CanFire` to `reliable if (Role<ROLE_Authority)` (the third entry) | every stage PASS; `CanFire` payload 89 -> **91**, flags 0x00020002 -> **0x000200c2** (`Net`+`NetReliable`), `RepOffset` **48** (the third condition starts at 48), `Engine.u` 3,090,635 -> **3,090,646**, manifest **17 identical + 1 expected edit** |
+| `Engine/Weapon`: remove `ClientBulletImpact` from `reliable if (Role==ROLE_Authority)` | every stage PASS; payload 77 -> **75**, flags 0x000201c2 -> **0x00020102** (`Net` and `NetReliable` cleared), `RepOffset` dropped (9-byte tail -> 7), `Engine.u` 3,090,635 -> **3,090,613** |
+
+A changed condition is refused by the gate, not written stale: `Role == ROLE_Authority` -> `Role != ROLE_Authority`
+in `StargateCar` exits `RESULT FAIL` at stage `repack` with
+`the edit changes replication condition 1 ('Role == ROLE_Authority' -> 'Role != ROLE_Authority')`.
+`uscript-package.py --check` and `uscript-repconditions.py --check` drive the condition comparison, the two
+synthetic script shapes and the writer gate without the dump.
+
+**What it does not prove.** A changed or new condition expression is not compiled into new `Script` bytes (the
+change is refused by name), so the class's replication `Script` remains an input that has not moved in a build;
+nothing boots.
+
 ## What still has to be true before 3.6 can start
 
 1. **Not `ucc`** — no UE2 build matching licensee 4, version 130 is required or in the loop: the front end here
@@ -2426,9 +2479,9 @@ removal the writer does not compile`.
    and a `var`'s **`[n]`** into its record's `ArrayDim` (the section above: 9,683 of 9,683 and 11,416 of
    11,416), as is a struct member's `[n]` (854 of 854, `inventory/struct_exports.csv`), and a class's
    **`replication { }`** entries / `persistent` statement compile into the property bits and the function's
-   `NetReliable` bit (152 classes, 5,247 of 5,247 pairs; a `Net` flip refused on the unmeasured `RepOffset`,
-   U67), and a declaration that carries modifier words is inside the gate's span (3,679 of 12,062 were
-   not); a **signature** compiles for a state-nested declaration and for an `array<X>` -> `array<Y>` element
+   `NetReliable` bit (152 classes, 5,247 of 5,247 pairs; a `Net` flip compiles from the entry's condition
+   offset in the class's own `Script`, 204 of 204, while a changed condition is refused by name, U67), and a
+   declaration that carries modifier words is inside the gate's span (3,679 of 12,062 were not); a **signature** compiles for a state-nested declaration and for an `array<X>` -> `array<Y>` element
    type too, and a recorded **addition** (a parameter added or a return value gained) appends its child record
    and relinks the chain, while a record-set removal (a parameter or a return value dropped) stays refused --
    the two sections above.
@@ -2494,12 +2547,12 @@ removal the writer does not compile`.
   bodies are `docs/COMPILE.md`'s section, `docs/UNKNOWNS.md` U54).
 * Whether a package this project wrote is accepted by a loader at package scale: the boot history on
   `docs/L1_READINESS.md` is per-body, and the whole-package disc is the next experiment there.
-* **The `RepOffset` a Net function's 9-byte tail carries.** `RepOffset` is written after the `FunctionFlags`
-  word only when `FunctionFlags & 0x40` (`docs/BYTECODE.md`), so a `replication { }` entry that turns the
-  `Net` bit on or off changes a payload's tail by two bytes: this writer compiles the `NetReliable` bit and
-  every property bit and refuses a `Net` flip by name. What would settle it: the compiler-side writer of
-  `RepOffset` (or its consumer in the replication channel) read from the image, and a rule that reproduces
-  the 337 shipped values (`0xffff` 138, `0` 17, 118 34, 320 24, 307 19, ...).
+* ~~**The `RepOffset` a Net function's 9-byte tail carries.**~~ **Measured** (`tools/uscript-repconditions.py`,
+  `inventory/rep_conditions.csv`): `RepOffset` is the expanded offset of its entry's condition in the class's
+  own `Script`; 204 base class-level Net functions carry their entry's offset, 26 class-level overrides and 112
+  state-nested functions carry `0xffff` (accounting for all 342), and the writer compiles a `Net` flip when the
+  condition list is unchanged. What is still open is compiling a **changed condition** into new class `Script`
+  bytes -- those edits are refused by name.
 * ~~What a delegate default's two indices mean as a name.~~ **Measured and written**: the pair is `{class export,
   handler name}`, 39 of 42 class-level values bind the class itself (`inventory/delegate_defaults.csv`), 155 of 194
   subobject ones bind the subobject and 39 the container class, and the writer compiles an edited delegate from the

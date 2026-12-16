@@ -3341,6 +3341,32 @@ report cites file-level evidence for each claim.
       relayout claim and the stale `pkg-write.py`/`uscript-package.py` docstrings are corrected. `docs/COMPILE.md`,
       `docs/REBUILD.md` and `docs/L1_READINESS.md` carry the numbers. Nothing boots.
 
+      **The class's own `Script` is its compiled replication conditions, and a `Net` flip writes `RepOffset`
+      (2026-12-16):** the class `Script` payload was the last thing the writer did not reason about; the
+      consumer `0x00219290` walks a `Function`'s `Super` chain to the base-most override, reads the owning
+      `UClass`'s `Script` (`+0x48`) plus `RepOffset`, and evaluates the condition at that offset. That `Script`
+      is the concatenation of one compiled expression per `if` entry of the class's `replication { }` block in
+      source order plus the `0x47` marker, expanded with a four-byte slot per compact index operand
+      (`tools/class-script-expand.py`'s widening). `tools/uscript-repconditions.py` (`make rep-conditions`,
+      `inventory/rep_conditions.csv`, `--check` in `make ci`) scores 81 classes: **63** carry `if` conditions,
+      **62** have a located `Script` and all 62 expand exactly to the declared length with one condition start
+      per entry (`Engine.Powerups` is the one unlocated class and owns no Net function; there are **0**
+      conditional-less entries); of **342** Net `Function` records **204** base class-level ones equal their
+      entry's condition start (204 of 204), **26** class-level overrides and **112** state-nested functions
+      carry `0xffff` (the consumer reads the base declaration). The writer now compiles a **`Net` flip** when
+      the condition list is unchanged: `Engine/Weapon` adding `CanFire` to `reliable if (Role<ROLE_Authority)`
+      writes `FunctionFlags` 0x00020002 -> 0x000200c2, `RepOffset` 48, payload 89 -> 91, `Engine.u` 3,090,635 ->
+      **3,090,646**; `StargateVehicles/StargateCar` adding `CreateFlipTrigger` writes `RepOffset` 0 and file
+      498,874 -> **498,895**; removing `ClientBulletImpact` from `Engine/Weapon`'s `reliable if
+      (Role==ROLE_Authority)` entry drops the 2-byte tail (payload 77 -> **75**, flags 0x000201c2 ->
+      0x00020102, `Engine.u` 3,090,635 -> **3,090,613**) (each every stage PASS, **17 identical + 1 expected
+      edit**). `uncompiled_edit_problem`
+      now refuses a changed, added or removed **condition** by name (the condition's compiled bytes would have
+      to move the class `Script`), `--keep-payload-sizes` refuses the two-byte change and a Net flip on an
+      override is refused; the negative build exits FAIL at `repack` with `the edit changes replication
+      condition 1 ('Role == ROLE_Authority' -> 'Role != ROLE_Authority')`. `docs/COMPILE.md`, `docs/REBUILD.md`,
+      `docs/L1_READINESS.md` and `docs/UNKNOWNS.md` U67 carry the numbers. Nothing boots.
+
 - [x] 6.2 Solve the package-check problem: regenerate `Packages.md5`-equivalent check data, or patch the check
       off in the XBE for dev builds. Document both paths in `docs/PACKAGE_CHECK.md`.
       **The records now pair with files, and the digest is a header-and-name hash.** The first 32-hex field is the
