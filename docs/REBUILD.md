@@ -53,6 +53,15 @@ byte-identical, and `--shift` moves both states of `TransientAmbientPawn` by exa
 184/3620 -> 185/3625) while the package's nine other states stay put. Before that, `--shift` moved 17 `Function`
 pairs and left both `State` payloads unchanged (`docs/UNKNOWNS.md` U59, `docs/COMPILE.md`).
 
+## A State export's own code is a payload the writer writes (measured 2026-12-16)
+
+The 553 State scripts compile from the class text through the same statement walk: labels are positions, `Goto('Label')`
+is `0d 21 <index>`, `Stop;` is `08`, the widened code is padded with `0x0b` to four bytes before the reverse-order
+`LabelTable`, and the header's `ScriptStorageSize` and the record's `LabelTableOffset` are recomputed with it.
+**553 identical, 0 differ** on the shipped tree (`inventory/state_code_emit.csv`); the writer splices them into the
+`State` payloads so `--edit` to a state's own code is a build (`AmbientCreatures/TransientAmbientPawn` `Dying`
+`Sleep(5);` -> `Sleep(6);`, 73,342 bytes both ways, `State` payload 189 and `ScriptText` 314 differ, every stage PASS).
+
 ## `--keep-size` writes the shape a boot has accepted (measured 2026-12-15)
 
 `--keep-size` (passed to the writer as `--keep-payload-sizes`) enforces `docs/L1_READINESS.md`'s size rule on a
@@ -100,9 +109,11 @@ A **state-nested** declaration goes through the same loop: editing `AmbientCreat
 `Dying.Landed` body (+8 bytes, 14 -> 22) passes every stage with `AmbientCreatures.u` 73,342 -> 73,365, the payload
 46 -> 54 and 17 pairs shifted, and `--drop`/`--add` name `PACKAGE/CLASS.STATE.FUNCTION` for a one-flag build
 (`Dying.Landed` drop: 96 functions, 73,103 bytes; `Dying.DoStateThing` add: 97 functions, 73,486 bytes, `texts_changed`
-1). A `State` export's **own** code block (statements at state scope under a label) is not compiled by the front end,
-so the writer refuses an edit that changes it by name rather than shipping a text that disagrees with the State
-payload (`docs/COMPILE.md`).
+1). A `State` export's **own** code block (statements at state scope under a label) compiles too: the emitter walks
+all **553** State scripts to the shipped bytes (`inventory/state_code_emit.csv`, 166 with label code, 387 the bare
+`08 47` script) and stage 6 splices each into its `State` payload beside its pair. `Dying`'s `Sleep(5);` -> `Sleep(6);`
+builds with every stage PASS, `AmbientCreatures.u` 73,342 -> 73,342 bytes, the `State` payload differing at the
+literal (`docs/COMPILE.md`).
 
 **A declaration edit is one flag.** `--drop PACKAGE/CLASS.FUNCTION` and
 `--add PACKAGE/CLASS.FUNCTION=DECLFILE` need no `--edit`: the new `tree-edit` stage applies the text half through

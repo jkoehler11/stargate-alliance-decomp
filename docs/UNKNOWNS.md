@@ -8379,5 +8379,45 @@ brace-less (`BotEnemy.FindAir`).
 byte-identical with `inventory/package_emit.csv` reading `state_pairs_exact` 553, `differ` 0, `absent` 0; the
 `--shift` moves both states of `TransientAmbientPawn` by exactly the inserted text (Dying 184/3620 -> 185/3625,
 Wandering 148/2881 -> 149/2886; "moved by exactly the text's length 2, otherwise 0") and leaves the package's nine
-other states unmoved. The state's own code is still carried, so the payload's size dword stays the shipped one —
-compiling that code is the next open piece (`docs/COMPILE.md`). Nothing boots.
+other states unmoved. The state's own code was carried at that point (the payload's size dword stayed the shipped
+one); **the next step is closed in U60: the emitter compiles all 553 State scripts to the shipped bytes and the
+writer splices them** (`docs/COMPILE.md`). Nothing boots.
+
+## U60. A State export's own code block was not compiled — answered: the emitter compiles 553 of 553 scripts to the shipped bytes (measured 2026-12-16)
+
+**Observed.** A `State` export carries a second code region of its own beside its `Function` children: the statements
+at state scope under its labels (`Dead:` / `Sleep(5);`), plus its own `(0, Line, TextPos, ScriptStorageSize)` header,
+a `LabelTable` and the 22-byte `UState` record. `tools/uscript-emit.py` walked `Function` exports only, so the change
+loop's `--edit` of `Sleep(5);` -> `Sleep(6);` in `AmbientCreatures.TransientAmbientPawn`'s `Dying` state built with
+every stage PASS and only the `ScriptText` payload differing — the `State` payload stayed byte-identical. The writer
+then refused any such edit by name (`uncompiled_edit_problem`).
+
+**The rules the corpus pins, measured on all 553 State scripts.** A label occupies a position in the code and writes
+no bytes; `Goto('Label')` is `0d 21 <name index>`; an explicit `Stop;` is `08`, and the compiler appends its own
+`Stop` even after one (three corpus states end `08 08`). It pads the code with `0x0b` `Nothing` bytes until the **widened** script length (code + label
+table) is a multiple of four; the `LabelTable` (`0c`) then holds one entry per label in **reverse declaration order**
+— a compact name index and a 4-byte widened code offset — and ends on the None name with offset `0xffff`. The record's
+`LabelTableOffset` is the widened position of the table's first entry (`0xffff` when the state has no labels), and
+the header's `ScriptStorageSize` is the widened script length including the `0x47` marker. A state with no labels
+carries no table (`08 47`). A call may omit trailing arguments, required or optional, and writes nothing for them:
+`BotEnemy.Mellee`'s state code calls `PickDestination()` over `function PickDestination(bool bNoCharge)` and ships
+`1b 32 16`, the rule that had refused 22 State scripts. The 553 scripts split **166** with label code and **387**
+bare `08 47`.
+
+**What the tools do now.** `tools/uscript-emit.py` extracts each state's own tokens from the class text
+(`state_code_of`, skipping `ignores`, `var`, and `function`/`event` declarations with their modifiers) and compiles
+them with `emit_state_code`, writing `state_code_emit.csv` beside `uscript_emit.csv`: **553 identical, 0 differ,
+0 refused** (`inventory/state_code_emit.csv`, written by `make l1-ready`). `tools/uscript-package.py` reads that
+artifact (`emit_state_codes`) and splices each script into its `State` payload — header size dword, script, and the
+record's `LabelTableOffset` — beside the class-text pair, so the shipped tree is **18 of 18 packages byte-identical**;
+under a `--drop` it shifts state-script object references with the same rule as function bodies. The change loop gate
+no longer refuses a state code-block edit when the State-code artifact is present (`state_ok`), while `var`/`struct`/
+`enum` edits and function headers are still refused by name. Measured through `tools/build.sh --target hybrid --emit`:
+`AmbientCreatures/TransientAmbientPawn` `Dying` `Sleep(5);` -> `Sleep(6);` passes every stage with
+`AmbientCreatures.u` 73,342 -> 73,342 bytes, one `State` payload differing at the literal (`1e 0000a040` ->
+`1e 0000c040`) and `ScriptText` with it. `uscript-emit.py --check` drives the synthetic label/table/padding case and
+its artifact check; `docs/COMPILE.md`, `docs/REBUILD.md` and `docs/L1_READINESS.md` carry the numbers.
+
+**What is still open.** Nothing boots this edited package — it is the disc experiment's input (`docs/UNKNOWNS.md`
+U54's whole-package boot question); and a `Goto` to a label a state does not declare is refused rather than
+compiled. No game data is written here.

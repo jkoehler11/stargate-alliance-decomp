@@ -168,6 +168,38 @@ def emit_bodies(emit_dir):
     return bodies, conflicts, counts
 
 
+def emit_state_codes(emit_dir):
+    """`{(package, class, state): (script bytes, wide size, label-table offset or None)}` from `state_code_emit.csv`.
+
+    The emitter's State-code artifact carries one row per State export with the script bytes it compiled from the
+    class text (marker included), the header's widened size dword, and the record's `LabelTableOffset` (0xffff
+    when the state has no labels). A package the emitter was not run over has no rows here and its states are
+    carried from the shipped payloads.
+    """
+    path = os.path.join(emit_dir, "state_code_emit.csv")
+    out = {}
+    if not os.path.exists(path):
+        return out
+    with open(path, newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            if not (row.get("class") or "").strip() or not (row.get("ours") or "").strip():
+                continue
+            if row.get("verdict") not in ("identical", "differ"):
+                continue
+            try:
+                blob = bytes.fromhex(row["ours"].strip())
+                size = int(row["size_ours"])
+            except ValueError:
+                continue
+            lbl = (row.get("label_offset_ours") or "").strip()
+            pkg_key = row["package"].strip().lower()
+            if pkg_key.endswith(".u"):
+                pkg_key = pkg_key[:-2]
+            out[(pkg_key, row["class"].strip().lower(),
+                 row["state"].strip().lower())] = (blob, size, (None if lbl in ("", "65535") else int(lbl)))
+    return out
+
+
 PLACEHOLDER = bytes([0x04, 0x0B, 0x47])     # the bare trailer: the body a new Function record carries until compiled
 
 
@@ -1705,18 +1737,140 @@ def _decl_info(text):
     return spans, headers, masked, code
 
 
-def _edit_canon(masked, code, spans):
+def _edit_canon(masked, code, spans, extra=()):
     """The text's tokens outside every declaration span: class header, `var`/`struct`/`enum`/`const` lines,
-    state headers and a state's own label code."""
+    state headers and a state's own label code. `extra` names state-code token spans the emitter compiles."""
     out = []
     for _k, s, e in code:
         if any(a <= s and e <= b for a, b in spans):
+            continue
+        if extra and any(a <= s and e <= b for a, b in extra):
             continue
         out.append(masked[s:e])
     return out
 
 
-def uncompiled_edit_problem(old, new, allowed=()):
+def _state_code_spans(masked):
+    """`(start, end)` token spans of the code a `state` block runs at its own scope (labels and statements)."""
+    lx = _module("uscript_lex", "uscript-lex.py")
+    toks, bad = lx.lex(masked)
+    if bad is not None:
+        raise ValueError("the lexer could not classify the byte at %d" % bad)
+    code = [(k, s, e) for k, s, e in toks if k not in ("space", "comment")]
+    depth, dd = [], 0
+    for _k, s, e in code:
+        depth.append(dd)
+        v = masked[s:e]
+        if _k == "op" and v == "{":
+            dd += 1
+        elif _k == "op" and v == "}":
+            dd -= 1
+    paren, pd = [], 0
+    for _k, s, e in code:
+        paren.append(pd)
+        v = masked[s:e]
+        if _k == "op" and v in ("(", "["):
+            pd += 1
+        elif _k == "op" and v in (")", "]"):
+            pd -= 1
+    ATTR = {"simulated", "singular", "latent", "exec", "final", "static", "native", "reliable", "unreliable",
+            "private", "protected", "public", "travel", "transient", "abstract", "auto", "config"}
+    DECLKW = {"function", "event", "delegate", "operator", "preoperator", "postoperator"}
+    spans = []
+    i = 0
+    while i < len(code):
+        k, st, en = code[i]
+        v = masked[st:en]
+        if k == "keyword" and v.lower() == "state" and paren[i] == 0:
+            j = i + 1
+            if j < len(code) and code[j][0] == "op" and masked[code[j][1]:code[j][2]] == "(":
+                c, d = j, 0
+                while c < len(code):
+                    t = masked[code[c][1]:code[c][2]]
+                    if code[c][0] == "op":
+                        if t == "(":
+                            d += 1
+                        elif t == ")":
+                            d -= 1
+                            if d == 0:
+                                break
+                    c += 1
+                j = c + 1
+            while j < len(code) and not (code[j][0] == "op" and masked[code[j][1]:code[j][2]] in ("{", ";")):
+                j += 1
+            if j < len(code) and masked[code[j][1]:code[j][2]] == "{":
+                sd_d = depth[i] + 1
+                c, d = j + 1, 0
+                body_end = None
+                while c < len(code):
+                    t = masked[code[c][1]:code[c][2]]
+                    if code[c][0] == "op" and t == "{":
+                        d += 1
+                    elif code[c][0] == "op" and t == "}":
+                        if d == 0:
+                            body_end = c
+                            break
+                        d -= 1
+                    c += 1
+                if body_end is None:
+                    break
+                q = j + 1
+                while q < body_end:
+                    qk, qs, qe = code[q]
+                    qv = masked[qs:qe]
+                    qlow = qv.lower() if qk in ("keyword", "ident") else None
+                    if qk == "keyword" and qlow == "ignores" and depth[q] == sd_d and paren[q] == 0:
+                        q += 1
+                        while q < body_end and masked[code[q][1]:code[q][2]] != ";":
+                            q += 1
+                        q += 1
+                        continue
+                    if qk == "keyword" and (qlow in ATTR or qlow in DECLKW) and depth[q] == sd_d and paren[q] == 0:
+                        r = q
+                        while r < body_end and code[r][0] == "keyword" \
+                                and masked[code[r][1]:code[r][2]].lower() in ATTR:
+                            r += 1
+                        if r < body_end and code[r][0] == "keyword" \
+                                and masked[code[r][1]:code[r][2]].lower() in DECLKW:
+                            while r < body_end and depth[r] == sd_d \
+                                    and masked[code[r][1]:code[r][2]] not in ("{", ";"):
+                                r += 1
+                            if r < body_end and masked[code[r][1]:code[r][2]] == "{":
+                                e2, dd2 = r, 0
+                                while e2 < body_end:
+                                    t2 = masked[code[e2][1]:code[e2][2]]
+                                    if code[e2][0] == "op" and t2 == "{":
+                                        dd2 += 1
+                                    elif code[e2][0] == "op" and t2 == "}":
+                                        dd2 -= 1
+                                        if dd2 == 0:
+                                            break
+                                    e2 += 1
+                                q = e2 + 1
+                                continue
+                            q = r + 1
+                            continue
+                        spans.append((qs, qe))
+                        q += 1
+                        continue
+                    if qk == "keyword" and qlow in ("var", "struct", "enum", "const") and depth[q] == sd_d \
+                            and paren[q] == 0:
+                        q += 1
+                        while q < body_end and masked[code[q][1]:code[q][2]] != ";":
+                            q += 1
+                        q += 1
+                        continue
+                    spans.append((qs, qe))
+                    q += 1
+                i = body_end + 1
+                continue
+            i = j + 1
+            continue
+        i += 1
+    return spans
+
+
+def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     """`None` when `new` edits only function/event bodies or declarations named in `allowed`; else why.
 
     The change loop compiles function/event bodies into their `Function` payloads and writes a declaration only
@@ -1732,8 +1886,10 @@ def uncompiled_edit_problem(old, new, allowed=()):
     except (ValueError, IndexError, AttributeError) as exc:
         return "the text cannot be read for the edit check (%s)" % exc
     allow = {str(a).lower() for a in (allowed or ())}
-    o_bodyless = _edit_canon(o_mask, o_code, o_spans)
-    n_bodyless = _edit_canon(n_mask, n_code, n_spans)
+    o_extra = _state_code_spans(o_mask) if state_ok else ()
+    n_extra = _state_code_spans(n_mask) if state_ok else ()
+    o_bodyless = _edit_canon(o_mask, o_code, o_spans, o_extra)
+    n_bodyless = _edit_canon(n_mask, n_code, n_spans, n_extra)
     if o_bodyless != n_bodyless:
         i = 0
         while i < min(len(o_bodyless), len(n_bodyless)) and o_bodyless[i] == n_bodyless[i]:
@@ -2093,7 +2249,7 @@ def shift_defaults_refs(payload, start, props, gones, meta_of, ctx, pkg=None):
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
                     drops=None, adds=None, flags_given=None, body_given=None, name_flags=None, at=None,
                     repare=None, link=None, name_floor=None, relax_gone=False, sub_defaults=None,
-                    keep_sizes=False):
+                    keep_sizes=False, state_code=None):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
@@ -2183,7 +2339,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 if new != old:
                     allowed = {spec[2] for spec in drops if spec[0].lower() == cls_name.lower()}
                     allowed |= {spec[2] for spec in (adds or []) if spec[0].lower() == cls_name.lower()}
-                    why_edit = uncompiled_edit_problem(old, new, allowed)
+                    why_edit = uncompiled_edit_problem(old, new, allowed, state_ok=bool(state_code))
                     if why_edit:
                         problems.append("%s.%s: %s" % (pname, pkg.name(hit["name"]), why_edit))
                         continue
@@ -2975,6 +3131,62 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if text_moved or (new_w1, new_w2) == (w1, w2):
                 blobs[idx] = set_pair(payload, name_end, new_w1, new_w2)
 
+    # A `State` export's own code (its label code) is written from the emitter's bytes beside its pair: the
+    # payload's (0, Line, TextPos, ScriptStorageSize) header dword is the widened script size, the script is
+    # replaced whole (marker included) and the 22-byte UState record's LabelTableOffset is set from the same
+    # emission. On the shipped tree the emitted script is the shipped one, so the splice is a no-op byte for byte.
+    if state_code:
+        for e in pkg.exports:
+            idx = e["index"]
+            if kinds.get(idx + 1) != "State":
+                continue
+            outer_e = pkg.exports[e["outer"] - 1] if 0 < e["outer"] <= len(pkg.exports) else None
+            if outer_e is None or kinds.get(outer_e["index"] + 1) != "Class":
+                continue
+            cls = pkg.name(outer_e["name"])
+            state = pkg.name(e["name"])
+            hit = state_code.get((pname[:-2].lower(), cls.lower(), state.lower()))
+            if hit is None:
+                continue
+            script, size, lbl = hit
+            payload = blobs[idx]
+            try:
+                _vals, name_end = front_at(payload, e["name"], nfront=6)
+            except (ValueError, IndexError, struct.error) as exc:
+                problems.append("%s.%s.%s: the State payload's front reads %s" % (pname, cls, state, exc))
+                continue
+            if len(payload) < name_end + 16 + 23:
+                problems.append("%s.%s.%s: the State payload is shorter than its header" % (pname, cls, state))
+                continue
+            rec = bytearray(payload[-22:])
+            struct.pack_into("<H", rec, 16, lbl if lbl is not None else 0xFFFF)
+            new_payload = payload[:name_end + 12] + struct.pack("<I", size) + script + bytes(rec)
+            if st.get("dropped_set") and not st.get("relax_gone"):
+                gones = set(st["dropped_set"])
+
+                def _shift_state_ref(v, gones=gones):
+                    if v in gones:
+                        return v, "a State script operand still names the removed export %d" % v
+                    if v > 0:
+                        return v - sum(1 for g in gones if g < v), None
+                    return v, None
+
+                script2, moved_refs, ref_problems = sd.rewrite_refs(script, table, _shift_state_ref)
+                if ref_problems:
+                    problems.extend("%s.%s.%s: %s" % (pname, cls, state, x) for x in ref_problems[:2])
+                    continue
+                if moved_refs:
+                    st["state_refs_moved"] = st.get("state_refs_moved", 0) + moved_refs
+                    new_payload = payload[:name_end + 12] + struct.pack("<I", size) + script2 + bytes(rec)
+            if keep_sizes and len(new_payload) != len(payload):
+                problems.append("%s.%s.%s: the compiled State script changes the payload size %d -> %d under "
+                                "--keep-payload-sizes" % (pname, cls, state, len(payload), len(new_payload)))
+                continue
+            if len(new_payload) != len(payload):
+                st["state_resized"] = st.get("state_resized", 0) + 1
+            blobs[idx] = new_payload
+            st["state_code"] = st.get("state_code", 0) + 1
+
     defaults_written = {}
     for e in pkg.exports:
         if kinds.get(e["index"] + 1) != "Class":
@@ -3514,6 +3726,7 @@ def package_paths(args):
 
 def run(args):
     bodies, conflicts, counts = emit_bodies(args.emit_dir)
+    state_codes = emit_state_codes(args.emit_dir)
     if counts.get("bad-hex"):
         print("FAIL uscript-package: %d row(s) in the emitter's output are not hex" % counts["bad-hex"])
         return 1
@@ -3657,7 +3870,8 @@ def run(args):
                                     add_specs, flags_given,
                                     bytes.fromhex(args.body.replace(" ", "")) if args.body else None,
                                     int(args.name_flags, 0) if args.name_flags else None, at, repare, link,
-                                    sub_defaults=sub_defaults, keep_sizes=args.keep_payload_sizes)
+                                    sub_defaults=sub_defaults, keep_sizes=args.keep_payload_sizes,
+                                    state_code=state_codes)
         if compiled:
             st["add_emitted"] = len(compiled)
             st["add_emitted_stubs"] = sum(1 for b in compiled.values() if b == PLACEHOLDER)
@@ -4910,10 +5124,18 @@ def check(_args):
     if not why or "outside any function/event body" not in why:
         print("FAIL uscript-package: a state code-block edit was not refused with its own reason: %r" % why)
         return 1
+    why = uncompiled_edit_problem(base, state_edit, state_ok=True)
+    if why is not None:
+        print("FAIL uscript-package: a state code edit with the emitter's State code is still refused: %r" % why)
+        return 1
     sig_edit = base.replace("var int Count;", "var float Count;", 1)
     why = uncompiled_edit_problem(base, sig_edit)
     if not why or "outside any function/event body" not in why:
         print("FAIL uscript-package: a class declaration edit was not refused: %r" % why)
+        return 1
+    why = uncompiled_edit_problem(base, sig_edit, state_ok=True)
+    if not why or "outside any function/event body" not in why:
+        print("FAIL uscript-package: a class declaration edit was admitted under state_ok: %r" % why)
         return 1
     hdr_edit = base.replace("function BeginState()", "function BeginState(int N)", 1)
     why = uncompiled_edit_problem(base, hdr_edit)

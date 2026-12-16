@@ -1901,7 +1901,7 @@ l1-ready:
 	@$(PYTHON) tools/inventory-index.py
 	@$(PYTHON) tools/artifact-hashes.py
 	@$(PYTHON) tools/inventory-index.py
-	@echo "wrote inventory/uscript_emit.csv, emit_differ.csv, l1_ready.csv and both page blocks"
+	@echo "wrote inventory/uscript_emit.csv, state_code_emit.csv, emit_differ.csv, l1_ready.csv and both page blocks"
 
 # --- the front end's stage-2 censuses ---------------------------------------------------------------
 # PLAN 3.6 / docs/UNKNOWNS.md U45: these artifacts had a writer and no target, so `docs/ARTIFACTS.md` called them
