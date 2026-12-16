@@ -8719,9 +8719,37 @@ name). `VirtualKeyboardPanel.constructKeyboard(array<GUIButton>)` -> `array<GUIL
 and relinks the `Children` chain; `DestroyAll(int N)` builds 73,342 -> 73,383, `function int MakePermanent()`
 73,342 -> 73,375, both plus a state parameter added 73,435.
 
-**What remains open.** A record-set **removal** (a parameter or a return value dropped): the export-table cut
-is `--drop`'s cascade and the gate refuses it by name (`the parameter count drops 1 -> 0, a record-set removal
-the writer does not compile`). A record-set addition beside a rename or reorder of another signature record is
-refused too, and a scalar -> `array<>` change needs an `Inner` record the writer does not create.
-`docs/UNKNOWNS.md` U67's `RepOffset` is untouched. What would settle the removal: the cascade path applied to
-one child record (cutting the export, renumbering, and relinking the chain's predecessor).
+**Answered 2026-12-16 (`docs/UNKNOWNS.md` U69).** A record-set removal now compiles: the child record (and
+any `outer` descendant, such as an `array<X>`'s `Inner`) is cut and the table renumbered by
+`renumber_after_removal`, the same middle drop's pass (`AmbientCreatures/TransientAmbientPawn` `MoveTimeTo()`,
+exports 367 -> 366, 73,342 -> 73,294 bytes). A record-set addition beside a renamed or reordered sibling pairs
+by `align_specs` and compiles (`Engine/GameProfile.CanChangeTeam`, exports 17,980 -> 17,981), and a scalar <->
+`array<>` change writes the `Inner` record or drops it with the cut (`Engine/Controller.GetDebugLocation`,
+`Engine/MaplistManagerBase.AddList`). What stays refused is named in U69 (one cut per package per run, and no
+cut beside `--drop`/`--add`).
+
+## U69. A function's `Children` chain is an export-table record set, and an `array<X>`'s `Inner` record moves with it — answered: the cut is the middle drop's renumber and `Inner` is appended or dropped (measured 2026-12-16)
+
+**Observed.** `apply_signature_edits` rewrote a declaration's existing child records by name/position; it
+refused a record-set removal, an addition beside a rename/reorder, and a scalar <-> `array<>` change (the last
+left by a `{scalar} -> array<>` refusal and by an `array<> -> scalar` rewrite that leaked the old `Inner`
+record). A function's children are ordinary exports (`9,335 of 12,472` functions own one, `24,508` records), and
+an `ArrayProperty` record's reference names the `Inner` record beside it (`inner_record`).
+
+**The rule.** `align_specs` pairs old and new `sig_child_specs` (equal counts pair by position, otherwise a
+score-DP pairs by name: identical 3, same name 2), so an addition beside a renamed or reordered sibling pairs
+what survives. Removed records (the unpaired old specs plus any `outer` descendant) are cut in one pass by
+`renumber_after_removal` after the `Children` chain is relinked (`Function` front slot 4, each record's
+`Next`), so every surviving front and body operand is shifted and verified by `verify_identity` /
+`verify_ref_identity` (with the run's own rewritten rows named in `changed`/`edited_funcs`). A scalar ->
+`array<X>` appends an `Inner` record (class/word/reference from `element_spec`, `Outer` = the array record,
+same name, `ArrayDim` 1) and an `array<X>` -> scalar drops the old `Inner` after validating it against the
+element's rule; the relayout takes the new export count whenever the table grew or shrank
+(`len(pkg.exports) != export_count0`), which the name-count test alone missed when the appended `Inner` reused
+an existing name. Built through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest 17
+identical + 1 expected edit, nothing boots): removal 73,342 -> 73,294 (367 -> 366 exports); add-beside-reorder
+3,090,635 -> 3,090,717 (17,980 -> 17,981 exports, names 10,406 -> 10,408); scalar -> array 3,090,635 ->
+3,090,674 (Inner appended at export 17,981); array -> scalar 3,090,635 -> 3,090,597 (exports 17,980 -> 17,979).
+
+**What remains open.** One signature cut per package per run and a cut beside `--drop`/`--add` are refused by
+name; nothing boots the edited packages (the disc experiment belongs to the runtime stream).

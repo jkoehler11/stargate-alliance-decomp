@@ -218,10 +218,13 @@ the shipped word; `IpDrv/MasterServerUplink.Tick` losing `simulated` builds ever
 record's `ArrayDim` (**11,416 of 11,416** rows of `inventory/class_var_records.csv` read `dim_ok` once the
 dimension resolves through the class's ancestors; `MSUPropText` `[MSUPROPNUM]` -> `[4]` builds PASS at 83,120 ->
 **83,111** bytes), as is a struct member's `[n]` (**854 of 854** member records, `inventory/struct_exports.csv`).
-A signature edit **at the same arity** compiles: a parameter's type, modifier words, dimension or name, or a
-return type, is rebuilt in its `Children` record by `apply_signature_edits` from the scored rule (`inventory/signature_records.csv`: 21,126 records, 2 differ, 45 chain; `docs/COMPILE.md`). A parameter
-added or removed and a modifier outside the cutter's list stay refused by name; a `Net` flip now compiles from the
-entry's condition offset in the class's own `Script`, while a changed condition is refused (`docs/COMPILE.md`).
+A signature edit compiles in both directions: a parameter's type, modifier words, dimension, name or added /
+removed record and a return value gained or dropped are rebuilt or cut in the `Children` chain by
+`apply_signature_edits` from the scored rule (`inventory/signature_records.csv`: 21,126 records, 2 differ, 45
+chain; `docs/COMPILE.md`), an `array<X>` element change rewrites its `Inner` record and a scalar <-> `array<>`
+change writes or drops it, and an addition beside a renamed or reordered sibling pairs by `align_specs`.
+A modifier outside the cutter's list stays refused by name; a `Net` flip compiles from the entry's condition
+offset in the class's own `Script`, while a changed condition is refused (`docs/COMPILE.md`).
 
 ## A `replication { }` block is a compiled region (measured 2026-12-16)
 

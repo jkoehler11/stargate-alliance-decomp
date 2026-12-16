@@ -3537,7 +3537,9 @@ report cites file-level evidence for each claim.
       the body loop writes the `FunctionFlags` word from the new text (and reads it at `end-6` for a Net
       function's 9-byte tail -- `end-4` read `RepOffset` as half the word on 247 payloads -- so a modifier edit
       on a replicated function compiles too), and a `Net` flip is refused by name because that tail's
-      `RepOffset` u16 has no rule (`docs/UNKNOWNS.md` U67). Built with `--target hybrid --emit --edit`:
+      `RepOffset` u16 has no rule (`docs/UNKNOWNS.md` U67). *(Corrected in the next note: the `Net` flip
+      compiles from the entry's condition offset in the class's `Script`; #1178, U67.)* Built with
+      `--target hybrid --emit --edit`:
       `StaffWeaponProjectile` `[MAX_SPAWN_SOUNDS]` -> `[4]` (1,743,988 -> 1,743,973; ArrayDim 3 -> 4) and
       `Engine/Interaction` `XUID[12]` -> `[16]` (a struct member; ArrayDim 12 -> 16) PASS together; a single run
       with both is 16 identical + 2 expected edits; `Engine/Controller` `reliable` -> `unreliable` on
@@ -3545,6 +3547,24 @@ report cites file-level evidence for each claim.
       `Engine/LevelInfo`'s first entry losing `Pauser` clears the record's `0x20` (3,090,635 -> 3,090,627), each
       PASS. `docs/COMPILE.md`, `docs/REBUILD.md`, `docs/L1_READINESS.md`, `docs/UNKNOWNS.md` U66/U67; nothing
       boots.
+      **A signature record set is edited both ways, and an `array<X>`'s `Inner` record moves with it
+      (2026-12-16):** `align_specs` pairs a declaration's `Children` specs (equal counts by position, otherwise
+      by name), so a record added beside a renamed or reordered sibling pairs what survived; a removed
+      parameter, return value or local is cut with its `outer` descendants by `renumber_after_removal` (the
+      middle drop's pass) after the chain is relinked, and `verify_identity`/`verify_ref_identity` hold every
+      other row and operand at name level with the run's rewritten rows named in `changed`/`edited`. A scalar
+      -> `array<X>` change appends the `Inner` record (`element_spec`), and an `array<X>` -> scalar change
+      drops the old one (the earlier writer leaked it); the relayout takes the new export count when the table
+      grew or shrank. Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS,
+      manifest 17 identical + 1 expected edit, nothing boots): `AmbientCreatures/TransientAmbientPawn`
+      `MoveTimeTo(vector Destination)` -> `MoveTimeTo()` cuts export 245 and gives 73,342 -> **73,294** bytes,
+      367 -> **366** exports; `Engine/GameProfile.CanChangeTeam(Controller Other, int NewTeam)` ->
+      `(int NewTeam, Controller OtherRenamed, bool bExtra)` pairs `NewTeam`, cuts 17082 and appends two
+      records, 3,090,635 -> **3,090,717**; `Engine/Controller.GetDebugLocation(int LocNum)` -> `array<int>
+      LocNum` appends its `Inner` record at export 17,981, 3,090,635 -> **3,090,674**;
+      `Engine/MaplistManagerBase.AddList` `array<string> Maps` -> `string Maps` drops the `Inner` and
+      renumbers, 3,090,635 -> **3,090,597** (`docs/COMPILE.md`, `docs/L1_READINESS.md`, `docs/REBUILD.md`,
+      `docs/UNKNOWNS.md` U68/U69).
 - [~] 6.3 Ensure deterministic output (fixed timestamps, sorted names) so rebuilt packages diff cleanly between runs.
       **Measured for generated payloads (2026-11-30), still not claimed for a compiler.** Payloads are no longer
       only copied: stage 5-6 writes them from the emitter's output, and **two independent emit runs of the same
@@ -24387,3 +24407,12 @@ no decompiled output, no boot.
   return-gained admits, the removal refusals, `inner_record` and `set_prop_next`;
   `uscript-signature-records --check` and its doc block), the artifact index/hashes loop, the six measured
   `tools/build.sh --target hybrid --emit` runs.
+
+### Execution notes (2026-12-16, a signature record set is edited both ways: cut through the middle drop's renumber, and an array's Inner record written or dropped)
+
+- **Task.** PLAN 6.1's compile stage refused a record-set removal of a declaration's `Children` chain, an addition beside a rename/reorder, and a scalar <-> `array<>` change (`docs/UNKNOWNS.md` U68's "What remains open").
+- **The rule.** `tools/uscript-package.py`: `align_specs` pairs old/new `sig_child_specs` (equal counts pair by position, otherwise a score-DP pairs by name: identical spec 3, same name 2); a removed parameter, return value, local or `Inner` record is cut with its `outer` descendants by `renumber_after_removal` after the `Children` chain is relinked, so surviving fronts and body operands shift; `verify_identity`/`verify_ref_identity` take `changed`/`edited_funcs` sets for the rows and functions this edit rewrote; the relayout takes the new export count when `len(pkg.exports) != export_count0` (a scalar -> `array<>` change appends an `Inner` record that reuses the name, so the name-count test alone missed it); `uncompiled_edit_problem` no longer refuses a parameter/return removal.
+- **Measured builds** (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, manifest 17 identical + 1 expected edit, nothing boots): removal `AmbientCreatures/TransientAmbientPawn.MoveTimeTo(vector Destination)` -> `MoveTimeTo()` 73,342 -> **73,294** bytes, 367 -> **366** exports (child export 245 cut, `ReturnValue` 248 -> 247); add beside reorder/rename `Engine/GameProfile.CanChangeTeam(Controller Other, int NewTeam)` -> `(int NewTeam, Controller OtherRenamed, bool bExtra)` 3,090,635 -> **3,090,717**, exports 17,980 -> **17,981**, names 10,406 -> **10,408**; scalar -> array `Engine/Controller.GetDebugLocation(int LocNum)` -> `array<int> LocNum` 3,090,635 -> **3,090,674** (`Inner` appended at export 17,981, `Outer` = the array record 10,261); array -> scalar `Engine/MaplistManagerBase.AddList(..., array<string> Maps)` -> `string Maps` 3,090,635 -> **3,090,597**, exports 17,980 -> **17,979** (`Inner` cut, `ReturnValue` 10,877 -> 10,876). A relay check on the written `Engine.u` read all 340 native relay bodies byte-consistent with the new table.
+- **Docs.** `docs/COMPILE.md` (new section, the two refusal paragraphs and the "what still has to be true" sentence corrected), `docs/L1_READINESS.md` (new section, refusal paragraph corrected), `docs/REBUILD.md`, `docs/UNKNOWNS.md` U68 updated and U69 added, this note; no new artifact and no Makefile change.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); one signature cut per package per run and a cut beside `--drop`/`--add` stay refused by name; a record-set change whose shipped record does not follow the old declaration's rule is refused.
+- **Gates.** `make ci` (uscript-package `--check` drives `align_specs`, the admitted removal/addition edits and the `changed` identity fixture), `sh -n tools/build.sh`, the artifact index/hashes loop (unchanged artifacts), and the four measured build runs above.
