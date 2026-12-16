@@ -1938,44 +1938,37 @@ the same `--shift` build moves Dying 184/3620 -> 185/3625 and Wandering 148/2881
 nine other states unmoved. The state's own code is still carried, so the payload's size dword stays the shipped
 one — compiling that code is the open piece below. Nothing boots.
 
-## A State's own code block is not compiled, so an edit to it is refused (measured 2026-12-15)
+## A State's own code compiles too: 553 of 553 scripts are the emitter's bytes (measured 2026-12-16)
 
-The change loop compiles a class's `Function`/`event` bodies into their `Function` payloads and writes a declaration
-only through `--drop`/`--add`. A `State` export carries a **second code region** of its own — the statements at
-state scope under a label (`Dead:` / `Sleep(5);` ...) — and `tools/uscript-emit.py` does not compile it: it walks
-`Function` exports only, and `tools/uscript-package.py` writes a `State` payload's front (its member link and
-`Children` head) and carries the rest from the shipped package. Before this measurement that gap was silent:
-changing `Sleep(5);` to `Sleep(6);` in `AmbientCreatures.TransientAmbientPawn`'s `Dying` state built with every
-stage PASS, `AmbientCreatures.u` 73,342 -> 73,342 bytes (same length), and **only export 313 `ScriptText` differed**
-— the `Dying` `State` payload was byte-identical, so the package would still run `Sleep(5)` while its text said
-`Sleep(6)`.
+A `State` export carries a second code region of its own beside its `Function` children: the statements at state
+scope under its labels (`Dead:` / `Sleep(5);`), with its own `(0, Line, TextPos, ScriptStorageSize)` header, label
+table and 22-byte `UState` record. `tools/uscript-emit.py` now compiles it from the class text with the same
+statement walk (`state_code_of` / `emit_state_code`): a label occupies a position and writes no bytes, `Goto('Label')`
+writes `0d 21 <name index>`, an explicit `Stop;` is `08`, and the compiler's implicit `Stop` ends the code (an
+explicit `Stop;` still takes it: three corpus states end `08 08`). The `0x0b` `Nothing` tokens between that `Stop`
+and the `LabelTable` are padding to a four-byte boundary in the **widened** code array; the table is in reverse declaration order (each entry a compact name index and a 4-byte
+widened offset, terminated by the None name with offset `0xffff`) and the record's `LabelTableOffset` is the
+widened position of the table's first entry (`0xffff` when the state has no labels). The header's
+`ScriptStorageSize` is the widened script length including the `0x47` marker. A call may omit trailing arguments,
+required or optional, and writes nothing for them: `BotEnemy.Mellee`'s state code calls `PickDestination()` over a
+`function PickDestination(bool bNoCharge)` and ships `1b 32 16` (that rule was what refused 22 State scripts before
+it was measured).
 
-The writer now refuses that edit in the text-dir pass. `uncompiled_edit_problem` lexes the shipped and new class
-texts (after this build's inactive `#ifdef` arms are blanked), masks every active `function`/`event` declaration and
-compares the tokens outside them, then the declaration headers with the names this run's `--drop`/`--add` own
-exempted. An edit may move a body, a comment or whitespace; a state code-block change is refused naming the first
-differing token, and a `var`/`struct`/`enum` or function-header change is refused naming the declaration header:
+All **553** State scripts in the 18 packages compile to the shipped bytes -- **553 identical, 0 differ, 0 refused**
+(`inventory/state_code_emit.csv`, written by `make l1-ready` beside `uscript_emit.csv`) -- **166** carrying label
+code and **387** the bare `08 47` script. `tools/uscript-package.py` splices the emitter's script into every
+`State` payload beside its pair (header size, script, record offset), so the shipped tree stays **18 of 18 packages
+byte-identical** and a state's own code is an input the change loop compiles:
 
 | edit to `AmbientCreatures/TransientAmbientPawn` (`tools/build.sh --target hybrid --emit`) | result |
 |---|---|
-| `Dying.Landed` gains `Sleep(0.5);` (a state-nested function body, 14 -> 22 bytes) | **PASS**, `AmbientCreatures.u` 73,342 -> **73,365**, payload 46 -> 54, text 3,820 -> 3,835, pairs shifted 17 |
-| `Dying`'s own code `Sleep(5);` -> `Sleep(6);` | **FAIL** stage `repack`: `AmbientCreatures.u.TransientAmbientPawn: the edit changes text outside any function/event body ('5' -> '6' at token 179); ...` |
-| `--drop AmbientCreatures/TransientAmbientPawn.Dying.Landed` | **PASS**, 96 functions, 73,342 -> **73,103**, cascade 1 record (`HitNormal`), pairs shifted 16 |
-| `--add AmbientCreatures/TransientAmbientPawn.Dying.DoStateThing` (`function int DoStateThing() { return 7; }`) | **PASS**, 97 functions, 2 exports added (`Function` 367, `IntProperty` 368), text +43, 73,342 -> **73,486**, `texts_changed` 1 |
+| `Dying`'s own code `Sleep(5);` -> `Sleep(6);` | every stage PASS; `AmbientCreatures.u` **73,342 -> 73,342** bytes (same length); export 189 `State Dying` differs at the literal (`1e 0000a040` -> `1e 0000c040`) and export 314 `ScriptText` with it |
 
-**The `--add` pass was double-counting a changed text (fixed).** The text-dir pass counts a class whose tree text
-differs from the shipped one; the `--add` pass then incremented `texts_changed` unconditionally, so the
-`DoStateThing` build reported **2** changed texts for a one-class add and no `texts_resized`. It now counts only a
-class the text-dir pass did not write: the build writes the same sha256 (`02c261bcaf2bdc20...`) and the row reads
-`texts_changed 1, texts_resized 1`. `tools/uscript-package.py --check` drives the gate's synthetic cases — a body
-edit, a comment edit and an `--add` declaration admitted; a state code edit, a `var` edit and a header edit refused,
-and an added declaration the `--add` spec does not name refused.
-
-**What this does not prove.** Nothing boots: the refused edit is one the change loop could not compile, and the
-passing state-nested body is compiled like any other `Function`. The gate compares token streams and declaration
-headers, so a comment or whitespace change anywhere is admitted (the emitter ignores both); an edit to a state's
-code block that keeps every token identical but moves a `#ifdef` arm would still pass, as the arms are blanked in
-this build (`uscript-package.active_arms`).
+The refusal gate no longer treats a state code-block edit as uncompiled: `uncompiled_edit_problem` admits the
+state-scope token spans when the emitter's State-code artifact is present (`state_ok`), while a `var`/`struct`/
+`enum` edit or a function declaration header is still refused by name. `uscript-emit.py --check` drives the
+synthetic label/table/padding case and the extractor's declaration skipping, and its artifact check holds the
+committed rows. **What this does not prove.** Nothing boots: the edited package is the disc experiment's input.
 
 ## What still has to be true before 3.6 can start
 
@@ -1992,7 +1985,9 @@ this build (`uscript-package.active_arms`).
    a class, which the text now spells (`StargateVehicles.GoauldKillerDroid`). A class's **default subobjects**
    are compiled the same way: all **1,697 of 1,697** `Begin Object` blocks in the 18 packages compile to their
    export payloads byte-identically (`inventory/defaults_write.csv`, the section above), including the 180
-   one-tag blocks and the 298 dotted-enum struct blocks. The **declaration set** is edited both
+   one-tag blocks and the 298 dotted-enum struct blocks. A `State` export's **own code** is written too: **553 of 553** State scripts
+   compile from the class text to the shipped bytes (`inventory/state_code_emit.csv`, the section above). The
+   **declaration set** is edited both
    ways: a drop removes a record, relinks the class's member chain and remaps the records that overrode it, and an
    add writes one from the front's rules -- drop then add restores the shipped package byte for byte (the section
    above). A declaration the corpus does not carry is written too, with its name appended and its body compiled by

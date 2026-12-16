@@ -1526,3 +1526,20 @@ byte-identical. Now `tools/uscript-package.py` refreshes it in `--refresh-pairs`
 149/2886 ("moved by exactly the text's length 2, otherwise 0") with the package's nine other states unmoved
 (`docs/COMPILE.md`, `docs/UNKNOWNS.md` U59). The state's own code is still carried, so its size dword is the
 shipped one; nothing here boots.
+
+## A State export's own code is the emitter's bytes on 553 of 553 states (measured 2026-12-16)
+
+A `State` export carries its own code region beside its `Function` children -- the statements at state scope under
+its labels -- and `tools/uscript-emit.py` now compiles it from the class text (`state_code_of` / `emit_state_code`):
+labels are positions with no bytes, `Goto('Label')` writes `0d 21 <name index>`, `Stop;` is `08`, the implicit
+`Stop` ends the code, `0x0b` padding aligns the widened code to four bytes before the reverse-order `LabelTable`,
+and the record's `LabelTableOffset` is the table's widened position + 1 (`0xffff` with no labels).
+**553 of 553** State scripts in the 18 packages are the shipped bytes (**166** with label code, **387** the bare
+`08 47` script; `inventory/state_code_emit.csv`, `--check` in `make ci`), and `tools/uscript-package.py` splices that
+script into every `State` payload beside its pair, so the shipped tree stays 18 of 18 packages byte-identical.
+
+The edit that used to be refused now builds: `AmbientCreatures/TransientAmbientPawn`'s `Dying` state `Sleep(5);` ->
+`Sleep(6);` through `tools/build.sh --target hybrid --emit` passes every stage with `AmbientCreatures.u` 73,342 ->
+73,342 bytes, the `State` payload differing at the literal (`1e 0000a040` -> `1e 0000c040`) and the class's
+`ScriptText` with it. A `var`/`struct`/`enum` edit or a function header is still refused by name. Nothing boots --
+the edited package is the disc experiment's input.

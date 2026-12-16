@@ -585,6 +585,101 @@ def functions_of(text):
     return out
 
 
+def state_code_of(text):
+    """`[(state, tokens)]` for every `state` block's own code: the statements and labels at state scope.
+
+    A state body declares functions, `ignores` clauses and (rarely) variables beside the code the state itself runs.
+    The declarations are skipped -- a `simulated function`'s modifiers first, then its header and body; an
+    `ignores` list to its `;`; a `var`/`struct`/`enum`/`const` to its `;` -- and the rest is the state's own token
+    stream, labels included. Nothing is filtered out of that stream: the text is the compiler's own, and the labels
+    are tokens the emitter's statement walk reads.
+    """
+    toks = tokens_of(text)
+    if toks is None:
+        return []
+    depth_at, d = [], 0
+    for k, v in toks:
+        depth_at.append(d)
+        if k == "op" and v == "{":
+            d += 1
+        elif k == "op" and v == "}":
+            d -= 1
+    paren_at, pd = [], 0
+    for k, v in toks:
+        paren_at.append(pd)
+        if k == "op" and v in "([":
+            pd += 1
+        elif k == "op" and v in ")]":
+            pd -= 1
+    ATTR = {"simulated", "singular", "latent", "exec", "final", "static", "native", "reliable", "unreliable",
+            "private", "protected", "public", "travel", "transient", "abstract", "auto", "config"}
+    DECLKW = {"function", "event", "delegate", "operator", "preoperator", "postoperator"}
+    out = []
+    i = 0
+    while i < len(toks):
+        kind, val = toks[i]
+        low = val.lower() if kind in ("keyword", "ident") else None
+        if kind == "keyword" and low == "state" and paren_at[i] == 0:
+            j = i + 1
+            if j < len(toks) and toks[j] == ("op", "("):
+                close = _paren_end(toks, j)
+                if close is None:
+                    i += 1
+                    continue
+                j = close + 1
+            label = toks[j][1] if j < len(toks) and toks[j][0] in ("ident", "keyword") else ""
+            while j < len(toks) and toks[j] not in (("op", "{"), ("op", ";")):
+                j += 1
+            if label and j < len(toks) and toks[j] == ("op", "{"):
+                end = _brace_end(toks, j)
+                if end is None:
+                    break
+                sd = depth_at[i] + 1
+                code, q = [], j + 1
+                while q < end:
+                    qk, qv = toks[q]
+                    qlow = qv.lower() if qk in ("keyword", "ident") else None
+                    if qk == "keyword" and qlow == "ignores" and depth_at[q] == sd and paren_at[q] == 0:
+                        q += 1
+                        while q < end and toks[q] != ("op", ";"):
+                            q += 1
+                        q += 1
+                        continue
+                    if qk == "keyword" and (qlow in ATTR or qlow in DECLKW) and depth_at[q] == sd \
+                            and paren_at[q] == 0:
+                        r = q
+                        while r < end and toks[r][0] == "keyword" and toks[r][1].lower() in ATTR:
+                            r += 1
+                        if r < end and toks[r][0] == "keyword" and toks[r][1].lower() in DECLKW:
+                            while r < end and depth_at[r] == sd and toks[r] not in (("op", "{"), ("op", ";")):
+                                r += 1
+                            if r < end and toks[r] == ("op", "{"):
+                                e2 = _brace_end(toks, r)
+                                q = (e2 + 1) if e2 is not None else end
+                                continue
+                            q = r + 1
+                            continue
+                        code.append(toks[q])
+                        q += 1
+                        continue
+                    if qk == "keyword" and qlow in ("var", "struct", "enum", "const") and depth_at[q] == sd \
+                            and paren_at[q] == 0:
+                        q += 1
+                        while q < end and toks[q] != ("op", ";"):
+                            q += 1
+                        q += 1
+                        continue
+                    code.append(toks[q])
+                    q += 1
+                out.append((label, code))
+                i = end + 1
+                continue
+            i = j + 1
+            continue
+        i += 1
+    return out
+
+
 # ----------------------------------------------------------------------------------------------------------------
 # classification and emission
 
@@ -5205,10 +5300,10 @@ def emit_call(stmt, env, receiver=None, head=None):
         args.pop()
     if len(args) > len(params):
         raise Refused("a call with %d argument(s) to a %d-parameter callee" % (len(args), len(params)))
-    short = [p for p in params[len(args):] if not p[2]]
-    if short:
-        raise Refused("a call with %d argument(s) to a %d-parameter callee (%d required)"
-                      % (len(args), len(params), len(params) - len(short)))
+    # An omitted **trailing** argument writes nothing -- required or optional. `BotEnemy.Mellee`'s state code
+    # spells `PickDestination()` over a `function PickDestination(bool bNoCharge)` declaration and ships
+    # `1b 32 16` (`VirtualFunction 50`, `EndFunctionParms`), the same shape as the trailing-comma case above; the
+    # compiler asks nothing about `required` at a call site. The earlier guard refused those 22 State scripts.
     if not args:
         return head + b"\x16"
     out = head
@@ -5482,6 +5577,10 @@ def _stmt_at(toks, i):
         return None, i
     kind, val = toks[i]
     low = val.lower()
+    if kind in ("ident", "keyword") and i + 1 < len(toks) and toks[i + 1] == ("op", ":") \
+            and low not in ("case", "default"):
+        # A state's own code label (`Dead:`, `begin:`): zero bytes of its own, a position in the label table.
+        return ("label", val), i + 2
     if kind == "op" and val == "{":
         nodes, j = _block_at(toks, i + 1)
         return ("block", nodes), j
@@ -5674,6 +5773,9 @@ def emit_flow(node, rettype, env, pos):
     and `while (c) S;` writes the trailing `Jump`'s position while that `Jump` writes the loop's own start.
     """
     kind = node[0]
+    if kind == "label":
+        env.setdefault("_labels", {})[node[1].lower()] = pos
+        return b"", "label", "label"
     if kind == "empty":
         # The body of `for (...);` -- no bytes at all, so the step follows the condition directly.
         return b"", "empty", "empty"
@@ -6345,6 +6447,29 @@ def _stmt_member_call(stmt, env):
 
 def emit_stmt(stmt, rettype, env):
     """`(bytes, model, shape)` for one simple statement, without the body trailer."""
+    if stmt and stmt[0][0] in ("keyword", "ident") and stmt[0][1].lower() == "goto":
+        rest = stmt[1:]
+        if len(rest) >= 3 and rest[0] == ("op", "(") and rest[-1] == ("op", ")"):
+            inner = rest[1:-1]
+        else:
+            inner = rest
+        if len(inner) != 1:
+            raise Refused("a Goto whose label the walk cannot bound")
+        tk_kind, tk_val = inner[0]
+        if tk_kind == "quoted" and len(tk_val) >= 2:
+            label = tk_val[1:-1]
+        elif tk_kind in ("ident", "keyword"):
+            label = tk_val
+        else:
+            raise Refused("a Goto whose label is not a name")
+        if label.lower() not in (env.get("_state_labels") or ()):
+            raise Refused("a Goto to a label the state does not declare (`%s`)" % label)
+        idx = (env.get("names") or {}).get(label.lower())
+        if idx is None:
+            raise Refused("a Goto to a label the package name table does not carry (`%s`)" % label)
+        return bytes([0x0D, 0x21]) + write_index(idx), "goto-label", "goto-label"
+    if len(stmt) == 1 and stmt[0][0] in ("ident", "keyword") and stmt[0][1].lower() == "stop":
+        return bytes([0x08]), "stop", "stop"
     if stmt and stmt[0][0] == "keyword" and stmt[0][1].lower() == "return":
         expr, shape = emit_expr(stmt[1:], rettype, env)
         # A `return` that leaves a `foreach` pops the iterator first: `Pawn.TouchingWaterVolume` ships
@@ -6448,6 +6573,74 @@ def emit_body(body, rettype, env, is_native=False):
     return out + TRAILER, "sequence", "sequence(%d)" % len(nodes)
 
 
+
+
+def _labels_in(nodes):
+    """Label names in declaration order, through every nested statement list a state's code can them in."""
+    out = []
+    for node in nodes:
+        if not isinstance(node, tuple) or not node:
+            continue
+        k = node[0]
+        if k == "label":
+            out.append(node[1])
+        elif k == "block":
+            out.extend(_labels_in(node[1]))
+        elif k == "if":
+            out.extend(_labels_in([node[2]]))
+            if node[3] is not None:
+                out.extend(_labels_in([node[3]]))
+        elif k in ("while", "until", "foreach", "for"):
+            out.extend(_labels_in([node[-1]]))
+        elif k == "switch":
+            for _lab, stmts in node[2]:
+                out.extend(_labels_in(stmts))
+    return out
+
+
+def emit_state_code(tokens, env):
+    """`(script bytes with the 0x47 marker, wide size, label-table offset or None, models)` for a State's own code.
+
+    A state's own code is a function body with three differences the corpus pins: labels occupy a position but
+    write no bytes, `Goto('Label')` writes `0d 21 <name index>`, and the script ends on a `Stop` (`08`) whose
+    padding to a four-byte boundary in the **widened** code array is `0x0b` bytes -- then the `LabelTable` (`0c`),
+    whose entries are (name index, 4-byte widened code offset) in reverse declaration order and whose terminator is
+    the None name with offset `0xffff`. A state with no labels carries no table at all.
+    """
+    nodes = stmt_tree(tokens)
+    labels = _labels_in(nodes)
+    seen = set()
+    for nm in labels:
+        if nm.lower() in seen:
+            raise Refused("a state label spelled twice (`%s`)" % nm)
+        seen.add(nm.lower())
+    env = dict(env, _labels={}, _state_labels=seen)
+    out, models = b"", []
+    for node in nodes:
+        chunk, model, _shape = emit_flow(node, "", env, _wide(out))
+        out += chunk
+        models.append(model)
+    # The compiler's implicit `Stop` is written even when the last statement was an explicit `Stop;`: the corpus
+    # states ending on `Stop;` ship `08 08` before the padding (`Mover.LoopMove`, `Mover.TriggerAdvance`,
+    # `PteroBossBot.Protected`).
+    out += b"\x08"
+    table_wide = (1 + 8 * (len(labels) + 1)) if labels else 0
+    pad = (-(_wide(out) + table_wide)) % 4 if labels else 0
+    if pad:
+        out += bytes([0x0B]) * pad
+    table_w = _wide(out) if labels else None
+    if labels:
+        table = b""
+        for nm in reversed(labels):
+            idx = (env.get("names") or {}).get(nm.lower())
+            if idx is None:
+                raise Refused("a state label the package name table does not carry (`%s`)" % nm)
+            table += write_index(idx) + struct.pack("<I", env["_labels"][nm.lower()])
+        table += write_index(0) + struct.pack("<I", 0xFFFF)
+        out += bytes([0x0C]) + table
+    code_wide = (_wide(out) if not labels else table_w + table_wide)
+    script = out + b"\x47"
+    return script, code_wide + 1, (table_w + 1 if labels else None), models
 # ----------------------------------------------------------------------------------------------------------------
 # scoring against the dump
 
@@ -7343,6 +7536,26 @@ def _source_index(tree, recovered=None):
             classrefs, localtypes_fn, classrefs_fn, (enum_members, proptypes_mod), voids, rets_state)
 
 
+def _state_script(payload):
+    """`(script_start, size_dword, script_bytes_with_marker, 22_byte_record)` for a `State` export payload.
+
+    The payload is `[6 compact front values][(0, Line, TextPos, ScriptStorageSize) as 4 dwords][script][0x47][22-byte
+    UState record]` -- the same layout a `Function` payload has for its header, with `UState`'s own record at the end
+    (`docs/UNKNOWNS.md` U59, `tools/state-code.py`).
+    """
+    off = 0
+    for _ in range(6):
+        _v, off = _dis().read_index(payload, off)
+    if len(payload) < off + 16 + 23:
+        raise ValueError("a State payload of %d bytes is shorter than its header" % len(payload))
+    size = struct.unpack_from("<I", payload, off + 12)[0]
+    start = off + 16
+    script = payload[start:len(payload) - 22]
+    if not script.endswith(b"\x47"):
+        raise ValueError("a State script does not end on its 0x47 marker")
+    return start, size, script, payload[len(payload) - 22:]
+
+
 def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None, op_pairs_path=None):
     if op_pairs_path:
         _start_op_pairs()
@@ -7351,6 +7564,12 @@ def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None,
 
     recovered = load_recovered(recovered_path)
     tree, filled = _complete_tree(tree, dump)
+    texts_by_cls = {}
+    for dirpath, _dirs, nms in os.walk(tree):
+        for nm in sorted(nms):
+            if nm.endswith(".uc"):
+                with open(os.path.join(dirpath, nm), "r", encoding="latin-1", newline="") as fh:
+                    texts_by_cls[os.path.splitext(nm)[0].lower()] = fh.read()
     if filled:
         # A partial tree (the change loop's one-package case) is completed from the packages themselves, so the
         # index is the one a full tree reads; say so rather than letting a partial read look like a full one.
@@ -7422,6 +7641,9 @@ def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None,
         return 2
     table = dis.Table()
     rows, residue, refused, examples = [], [], [], {}
+    state_rows = []
+    state_fields = ["package", "class", "state", "labels", "models", "ours", "theirs", "size_ours", "size_theirs",
+                    "label_offset_ours", "label_offset_theirs", "verdict", "reason"]
     tally = collections.Counter()
     shapes = collections.Counter()
     reasons = collections.Counter()
@@ -7447,53 +7669,9 @@ def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None,
                                         if any(k == "Class" for _r, k in refs)}
         func_owners = _func_owners(pkg, kinds, names)
         pack = os.path.splitext(fn)[0].lower()
-        # the body's own export index: `_scope` reads locals off the export whose outer is this function, so the
-        # index has to be the loop's own -- reusing `i` from the name-table sweep above scoped every body to the
-        # last name index, so no local was ever built and a parameter read fell back to the property table
-        for ei, e in enumerate(pkg.exports):
-            if pkg.class_name_of(e) != "Function" or e["outer"] <= 0:
-                continue
-            status, body, _s, _e, _ne, _front = dis.locate(e, pkg.data)
-            if status != "ok":
-                # An operator declaration's front names its **symbol** (`==`), so `locate()` refuses it on the
-                # name test alone. `place_payload()` places it; the native operator declarations (110 of the 112)
-                # are the relay rule's -- one `NativeParm` per parameter, the writer's -- while a *scripted*
-                # operator body (`Engine.MaplistRecord`'s two `==`) is a body this walk compiles like any other.
-                placed = dis.place_payload(e, pkg.data)
-                if (placed is not None and placed["symbol_front"]
-                        and placed["body"] != dis.relay_body(pkg, e)):
-                    body = placed["body"]
-                else:
-                    tally["scriptless"] += 1
-                    continue
-            try:
-                nodes = dis.parse(body, table)
-            except dis.Refused:
-                tally["refused"] += 1
-                continue
-            if sum(x["end"] - x["offset"] for x in nodes) != len(body):
-                tally["uncovered"] += 1
-                continue
-            tally["walked"] += 1
-            if body.endswith(TRAILER):
-                tally["trailer"] += 1
-            if body == TRAILER:
-                tally["bare-trailer"] += 1
-            cls = dis.owner_class(pkg.exports, kinds, names, e["outer"])
-            outer = pkg.exports[e["outer"] - 1]
-            state = pkg.name(outer["name"]) if pkg.class_name_of(outer) == "State" else ""
-            fname = pkg.name(e["name"])
-            got = index.get((cls.lower(), state.lower(), fname.lower()))
-            if not got and not state:
-                got = index.get((cls.lower(), "", fname.lower()))
-            if not got:
-                tally["no-source" if not state else "no-state-source"] += 1
-                residue.append({"package": fn, "class": cls, "state": state, "function": fname,
-                                "cause": _residue_cause(src_texts.get(cls.lower(), []), fname, state)})
-                continue
-            rettype, src_body, _text, is_native, _is_final, decl_params, alines = got
+        def make_env(cls, state, fname, func_index, decl_params, alines, is_native=False, src_body=None):
             wcls = _within_of(withins, chain, pack, cls)
-            scope = _scope(pkg, kinds, names, tables, pack, cls, ei + 1, chain, natives, table_index, final_of,
+            scope = _scope(pkg, kinds, names, tables, pack, cls, func_index, chain, natives, table_index, final_of,
                            dims_by_cls, consts_by_cls, within=wcls)
             # The declared type of every property the `within` class's chain spells, nearest ancestor first: the
             # package's class table carries no row for a native record (`Pawn`, `Level`), so the source text is the
@@ -7564,6 +7742,54 @@ def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None,
                    "state_parents": stateparents.get(cls.lower(), {}),
                    # a function record's owning class and state, walked past the state's own Outer
                    "func_owners": func_owners}
+            return env
+
+        # the body's own export index: `_scope` reads locals off the export whose outer is this function, so the
+        # index has to be the loop's own -- reusing `i` from the name-table sweep above scoped every body to the
+        # last name index, so no local was ever built and a parameter read fell back to the property table
+        for ei, e in enumerate(pkg.exports):
+            if pkg.class_name_of(e) != "Function" or e["outer"] <= 0:
+                continue
+            status, body, _s, _e, _ne, _front = dis.locate(e, pkg.data)
+            if status != "ok":
+                # An operator declaration's front names its **symbol** (`==`), so `locate()` refuses it on the
+                # name test alone. `place_payload()` places it; the native operator declarations (110 of the 112)
+                # are the relay rule's -- one `NativeParm` per parameter, the writer's -- while a *scripted*
+                # operator body (`Engine.MaplistRecord`'s two `==`) is a body this walk compiles like any other.
+                placed = dis.place_payload(e, pkg.data)
+                if (placed is not None and placed["symbol_front"]
+                        and placed["body"] != dis.relay_body(pkg, e)):
+                    body = placed["body"]
+                else:
+                    tally["scriptless"] += 1
+                    continue
+            try:
+                nodes = dis.parse(body, table)
+            except dis.Refused:
+                tally["refused"] += 1
+                continue
+            if sum(x["end"] - x["offset"] for x in nodes) != len(body):
+                tally["uncovered"] += 1
+                continue
+            tally["walked"] += 1
+            if body.endswith(TRAILER):
+                tally["trailer"] += 1
+            if body == TRAILER:
+                tally["bare-trailer"] += 1
+            cls = dis.owner_class(pkg.exports, kinds, names, e["outer"])
+            outer = pkg.exports[e["outer"] - 1]
+            state = pkg.name(outer["name"]) if pkg.class_name_of(outer) == "State" else ""
+            fname = pkg.name(e["name"])
+            got = index.get((cls.lower(), state.lower(), fname.lower()))
+            if not got and not state:
+                got = index.get((cls.lower(), "", fname.lower()))
+            if not got:
+                tally["no-source" if not state else "no-state-source"] += 1
+                residue.append({"package": fn, "class": cls, "state": state, "function": fname,
+                                "cause": _residue_cause(src_texts.get(cls.lower(), []), fname, state)})
+                continue
+            rettype, src_body, _text, is_native, _is_final, decl_params, alines = got
+            env = make_env(cls, state, fname, ei + 1, decl_params, alines, is_native, src_body)
             REFUSAL.clear()
             try:
                 ours, model, shape = emit_body(src_body, rettype, env, is_native)
@@ -7612,6 +7838,89 @@ def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None,
                          "ours": ours.hex(), "theirs": body.hex(), "verdict": verdict,
                          "walked": "", "differ": "",
                          "decl": "recovered" if (cls.lower(), fname.lower()) in recovered else "text"})
+        # A `State` export's own code (the statements at state scope under its labels) compiles too: it is a
+        # second code region beside the `Function` bodies, emitted by `emit_state_code` from the class text and
+        # written to its own artifact so `uscript_emit.csv`'s 11,689-body census does not move.
+        st_cache = {}
+
+        def _state_tokens_for(cls, text):
+            low = cls.lower()
+            if low not in st_cache:
+                st_cache[low] = {}
+                try:
+                    for nm, toks in state_code_of(text):
+                        st_cache[low][nm.lower()] = toks
+                except Exception as exc:                               # noqa: BLE001 - reported per row
+                    st_cache[low]["__error__"] = str(exc)
+            return st_cache[low]
+
+        for ei, e in enumerate(pkg.exports):
+            if pkg.class_name_of(e) != "State" or e["outer"] <= 0:
+                continue
+            outer = pkg.exports[e["outer"] - 1]
+            if pkg.class_name_of(outer) != "Class":
+                continue
+            cls = pkg.name(outer["name"])
+            state = pkg.name(e["name"])
+            payload = pkg.data[e["offset"]:e["offset"] + e["size"]]
+            row = {"package": fn, "class": cls, "state": state, "labels": "", "models": "", "ours": "",
+                   "theirs": "", "size_ours": "", "size_theirs": "", "label_offset_ours": "",
+                   "label_offset_theirs": "", "verdict": "", "reason": ""}
+            try:
+                _ss, shipped_size, shipped_script, rec_blob = _state_script(payload)
+                shipped_lbl = struct.unpack_from("<H", rec_blob, 16)[0]
+            except Exception as exc:                                    # noqa: BLE001 - reported per row
+                row["verdict"] = "unreadable"
+                row["reason"] = str(exc)
+                state_rows.append(row)
+                continue
+            text = texts_by_cls.get(cls.lower())
+            if text is None:
+                row["verdict"] = "no-source"
+                row["reason"] = "the tree carries no %s.uc" % cls
+                state_rows.append(row)
+                continue
+            cache = _state_tokens_for(cls, text)
+            if "__error__" in cache:
+                row["verdict"] = "not-modelled"
+                row["reason"] = "the class text does not tokenise: %s" % cache["__error__"]
+                state_rows.append(row)
+                continue
+            toks = cache.get(state.lower())
+            if toks is None:
+                row["verdict"] = "no-source"
+                row["reason"] = "the class text declares no state %s" % state
+                state_rows.append(row)
+                continue
+            row["theirs"] = shipped_script.hex()
+            row["size_theirs"] = str(shipped_size)
+            row["label_offset_theirs"] = str(shipped_lbl)
+            try:
+                ev = make_env(cls, state, "", ei + 1, [], None)
+                ours, size, lbl, _models = emit_state_code(toks, ev)
+            except Refused as exc:
+                row["verdict"] = "not-modelled"
+                row["reason"] = str(exc)
+                state_rows.append(row)
+                continue
+            except Exception as exc:                                    # noqa: BLE001 - a walk bug, reported
+                row["verdict"] = "not-modelled"
+                row["reason"] = "%s: %s" % (type(exc).__name__, exc)
+                state_rows.append(row)
+                continue
+            row["ours"] = ours.hex()
+            row["size_ours"] = str(size)
+            row["label_offset_ours"] = str(lbl if lbl is not None else 0xFFFF)
+            if ours == shipped_script and size == shipped_size \
+                    and (lbl if lbl is not None else 0xFFFF) == shipped_lbl:
+                row["verdict"] = "identical"
+            else:
+                row["verdict"] = "differ"
+                row["reason"] = "script %d vs %d bytes, size %d vs %d, label_offset %s vs %s" % (
+                    len(ours), len(shipped_script), size, shipped_size,
+                    row["label_offset_ours"], row["label_offset_theirs"])
+            state_rows.append(row)
+
     rows.sort(key=lambda r: (r["package"], r["class"].lower(), r["state"].lower(), r["function"].lower()))
     census = {"package": "(census)", "class": "", "state": "", "function": "", "model": "census", "rettype": "",
               "source": "", "ours": str(tally["modelled"]), "theirs": str(tally["identical"]),
@@ -7624,6 +7933,21 @@ def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None,
         w.writerow({k: census.get(k, "") for k in FIELDS})
         for r in rows:
             w.writerow({k: r.get(k, "") for k in FIELDS})
+    spath = os.path.join(out_dir, "state_code_emit.csv")
+    state_rows.sort(key=lambda r: (r["package"], r["class"].lower(), r["state"].lower()))
+    with open(spath, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=state_fields, lineterminator="\n")
+        w.writeheader()
+        st_counts = collections.Counter(r["verdict"] for r in state_rows)
+        w.writerow({"package": "(census)", "class": "", "state": "",
+                    "verdict": "modelled/identical", "ours": str(st_counts["identical"]),
+                    "theirs": str(len(state_rows)),
+                    "reason": "; ".join("%s %d" % kv for kv in st_counts.most_common())})
+        for r in state_rows:
+            w.writerow({k: r.get(k, "") for k in state_fields})
+    print("state code: %d State scripts, %d identical (%s)"
+          % (len(state_rows), st_counts.get("identical", 0),
+             "; ".join("%s %d" % kv for kv in st_counts.most_common())))
     residue.sort(key=lambda r: (r["package"], r["class"].lower(), r["state"].lower(), r["function"].lower()))
     causes = collections.Counter(r["cause"] for r in residue)
     jpath = os.path.join(out_dir, "uscript_emit_join.csv")
@@ -8017,6 +8341,9 @@ WANT = {
     "callvirtual": "1b2716040b47",           # VirtualFunction, name index 39
     "call": "041b292616040b47",              # return Foo(1); -- int parameter, IntOne
     "callargs": "1b292616040b47",            # Foo(1); as a statement
+    # `Foo();` omits Foo's required `int` argument and still writes no placeholder: `BotEnemy.Mellee`'s state
+    # code calls `PickDestination()` over a `PickDestination(bool bNoCharge)` and ships `1b 32 16`.
+    "callmissing": "1b2916040b47",
     "callbool": "1b2c2d012d16040b47",              # Bar(bDead) -- a bool argument behind BoolVariable
     "callenum": "62c1240316040b47",                # Baz(PROBE_SWIMMING) -- native token 705, ByteConst 3
     "callmix": "1b2e281e0000c03f16040b47",         # Mix(false, 1.5) -- False, FloatConst
@@ -8255,7 +8582,7 @@ WANT = {
 }
 
 # Bodies the emitter must refuse, each for a named reason rather than a guess.
-REFUSE = ("wrongargc", "nativestub", "callbadnative", "callmissing",
+REFUSE = ("wrongargc", "nativestub", "callbadnative",
           "castnoslot", "opnoslot", "incfloat", "callunknown", "acountunknown", "acountmemberbad", "badclass",
           "badstatic", "eachnested", "callglobalnative", "badenummember", "rotexpression",
           "setdelegatebad")
@@ -9140,6 +9467,69 @@ def check(args):
             print("FAIL uscript-emit: %s's `continue` emits %s, expected a jump to %d (the loop's test)"
                   % (fn, got_jump.hex(), want))
             return 1
+    # P13: a `State` export's own code compiles through the same walk. Labels are positions with no bytes of
+    # their own, `Goto('Label')` writes `0d 21 <name index>`, an explicit `Stop;` is `08`, and the script ends on
+    # a `Stop` padded with `0x0b` to a four-byte boundary in the **widened** code array, then the `LabelTable`
+    # in reverse declaration order (terminator: None name, offset 0xffff) and the 0x47 marker. The table's first
+    # entry sits one byte past the `0x0c` opcode, which is the record's `LabelTableOffset`.
+    senv = dict(env, names=dict(env["names"], begin=5, dead=6))
+    stoks = [("ident", "Begin"), ("op", ":"), ("ident", "Stop"), ("op", ";"),
+             ("keyword", "Goto"), ("op", "("), ("quoted", "'Dead'"), ("op", ")"), ("op", ";"),
+             ("ident", "Dead"), ("op", ":")]
+    sscript, ssize, slbl, _smodels = emit_state_code(stoks, senv)
+    swant = (b"\x08\x0d\x21\x06\x08\x0b\x0b\x0b\x0c"
+             b"\x06\x07\x00\x00\x00\x05\x00\x00\x00\x00\x00\xff\xff\x00\x00\x47")
+    if sscript != swant or ssize != 37 or slbl != 12:
+        print("FAIL uscript-emit: synthetic state code emits %s size %s label at %s, expected %s size 37 label at 12"
+              % (sscript.hex(), ssize, slbl, swant.hex()))
+        return 1
+    # A state with no labels carries no table, and an explicit `Stop;` still takes the compiler's implicit Stop
+    # (`08 08`), exactly as the corpus states ending on `Stop;` ship.
+    s2, z2, l2, _m2 = emit_state_code([("ident", "Stop"), ("op", ";")], senv)
+    if s2 != b"\x08\x08\x47" or z2 != 3 or l2 is not None:
+        print("FAIL uscript-emit: a label-less state emits %s size %s label %s" % (s2.hex(), z2, l2))
+        return 1
+    s3, z3, l3, _m3 = emit_state_code([], senv)
+    if s3 != b"\x08\x47" or z3 != 2 or l3 is not None:
+        print("FAIL uscript-emit: an empty state emits %s size %s label %s" % (s3.hex(), z3, l3))
+        return 1
+    # A `Goto` to a label the state does not declare refuses rather than writing the name index.
+    try:
+        emit_state_code([("keyword", "Goto"), ("op", "("), ("quoted", "'Nowhere'"), ("op", ")"), ("op", ";")],
+                        senv)
+    except Refused:
+        pass
+    else:
+        print("FAIL uscript-emit: a Goto to an undeclared label did not refuse")
+        return 1
+    # The extractor keeps the state's own tokens and drops its declarations: `ignores`, a `var`, and a function.
+    stext = ("class Probe extends Object;\r\nstate Sl:\r\n{\r\n\tignores Touch;\r\n"
+             "\tvar int N;\r\n\tfunction int F()\r\n\t{\r\n\t\treturn 1;\r\n\t}\r\n"
+             "Begin:\r\n\tStop;\r\n}\r\n")
+    got_states = dict(state_code_of(stext))
+    if "Sl" not in got_states or got_states["Sl"] != [("ident", "Begin"), ("op", ":"), ("ident", "Stop"),
+                                                     ("op", ";")]:
+        print("FAIL uscript-emit: state_code_of keeps %r, expected the label and Stop" % (got_states,))
+        return 1
+    sart = os.path.join(ROOT, "inventory", "state_code_emit.csv")
+    if os.path.exists(sart):
+        with open(sart, newline="", encoding="utf-8") as fh:
+            srows = list(csv.DictReader(fh))
+        scensus = [r for r in srows if r["package"] == "(census)"]
+        sbody = [r for r in srows if r["package"] != "(census)"]
+        if len(scensus) != 1:
+            print("FAIL uscript-emit: state_code_emit.csv carries %d census rows" % len(scensus))
+            return 1
+        sidd = sum(1 for r in sbody if r["verdict"] == "identical")
+        if sidd != len(sbody) or int(scensus[0]["ours"]) != sidd or int(scensus[0]["theirs"]) != len(sbody):
+            print("FAIL uscript-emit: state_code_emit.csv reads %d identical of %d against census %s/%s"
+                  % (sidd, len(sbody), scensus[0]["ours"], scensus[0]["theirs"]))
+            return 1
+        for r in sbody:
+            if (r["ours"] == r["theirs"]) != (r["verdict"] == "identical"):
+                print("FAIL uscript-emit: state %s.%s reads %s against its own bytes"
+                      % (r["class"], r["state"], r["verdict"]))
+                return 1
     if not os.path.exists(ARTIFACT):
         print("ok uscript-emit: %d synthetic bodies, no artifact to check" % len(WANT))
         return 0
