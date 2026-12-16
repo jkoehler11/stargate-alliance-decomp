@@ -244,7 +244,8 @@ def struct_edit_problem(old, new, renames=None):
             ta, _da_dim = uv.var_signature(da)
             tb, _db_dim = uv.var_signature(db)
             if ta != tb and not uv.type_renamed(da.get("type"), db.get("type"), tr) \
-                    and not uv.prim_type_edit(da, db):
+                    and not uv.prim_type_edit(da, db) and not uv.ref_type_edit(da, db) \
+                    and not uv.array_type_edit(da, db):
                 return ("the edit changes the type of struct %s's member %r to a type this writer does not "
                         "compile (%s -> %s); a primitive type change compiles, any other type change is "
                         "refused by name (docs/COMPILE.md)"

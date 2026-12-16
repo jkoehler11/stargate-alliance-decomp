@@ -127,6 +127,63 @@ def prim_type_edit(a, b):
     return None
 
 
+# A named type is an object/class/struct/enum (or a dotted `Package.Type` naming one): the kinds whose property
+# record carries a type reference and which the writer resolves through `property_kind` / `type_reference`.
+_CLASS_TYPE = re.compile(r"^class\s*<\s*([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?)\s*>$")
+_NAME_TYPE = re.compile(r"^[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?$")
+
+
+def named_type_name(typ):
+    """The normalised type name when `typ` spells a named object/class/struct/enum type, else None."""
+    t = norm_type_text(typ)
+    t = re.sub(r"^(?:enum|struct)\s+", "", t).strip()
+    if t in PRIM_PROPERTY_KINDS:
+        return None
+    if t == "class":
+        return "class<object>"
+    m = _CLASS_TYPE.match(t)
+    if m:
+        return "class<%s>" % m.group(1)
+    if t.startswith(("array", "delegate")) or t == "pointer":
+        return None
+    if not _NAME_TYPE.match(t):
+        return None
+    return t
+
+
+def ref_type_edit(a, b):
+    """`(old_type, new_type)` when both declarations change between named reference types, else None."""
+    ta, tb = norm_type_text(a.get("type")), norm_type_text(b.get("type"))
+    if ta == tb:
+        return None
+    na, nb = named_type_name(a.get("type")), named_type_name(b.get("type"))
+    if not na or not nb:
+        return None
+    return na, nb
+
+
+def array_element_type(typ):
+    """The element type text inside `array<...>`, whitespace-collapsed, or None."""
+    t = norm_type_text(typ)
+    m = re.match(r"^array\s*<\s*(.+)\s*>$", t)
+    return m.group(1).strip() if m else None
+
+
+def array_type_edit(a, b):
+    """`(old_element, new_element)` when an `array<X>` declaration changes its element type, else None."""
+    ta, tb = norm_type_text(a.get("type")), norm_type_text(b.get("type"))
+    if ta == tb:
+        return None
+    ea, eb = array_element_type(a.get("type")), array_element_type(b.get("type"))
+    if not ea or not eb or ea == eb:
+        return None
+    def ok(e):
+        return e in PRIM_PROPERTY_KINDS or named_type_name(e) is not None
+    if not (ok(ea) and ok(eb)):
+        return None
+    return ea, eb
+
+
 def rule_bits(modifiers):
     """The `PropertyFlags` bits a declaration's modifiers set (the table above, OR'd)."""
     out = 0

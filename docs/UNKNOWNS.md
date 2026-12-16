@@ -8474,8 +8474,12 @@ declaration's modifier words and member fields compile into its `Struct` export 
 writer refuses); a **primitive** type change compiles for a class `var` and a struct member
 (`U70`'s "a `var`'s type change stays an `--edit` refusal" is superseded for the six primitive types); and a
 `var` statement declaring several names drops one declarator (the other names kept). **What remains open:** a
-struct's member set is still refused (a record-set edit); a non-primitive type change is refused; an enum or
-struct **name** compiles as a rename (`U62`/`U63`, updated 2026-12-16), and nothing boots the edited package.
+struct's member set is still refused (a record-set edit); an enum or struct **name** compiles as a rename
+(`U62`/`U63`, updated 2026-12-16), and nothing boots the edited package. **Updated 2026-12-16 (type names):**
+a **named reference type change** (object, class, struct, enum) and an `array<X>` element type change now
+compile for a class `var` and a struct member (`docs/COMPILE.md`: `UWindowRootWindow.FocusedWindow` object,
+`TcpLink.AcceptClass` class, `TcpLink.RemoteAddr` struct, `QueryData.QueryType` enum, `TcpLink.SendFIFO`
+`array<byte>` -> `array<int>`); scalar <-> array, delegate/pointer changes and the member set stay refused.
 
 ## U62. A class text's `enum` declaration was refused — answered: it compiles to its `Enum` export payload, 222 of 222 (measured 2026-12-16)
 
@@ -8813,9 +8817,12 @@ UWindow/UWindowDialogControl.var:MinHeight` gives text 2,831 -> **2,820** and `U
 715 pairs exact, **17 identical + 1 expected edit**); and a **primitive** type change (`byte`/`int`/`bool`/
 `float`/`string`/`name`, the rule scored on **7,483 of 7,484** class-level and **598 of 598** struct-member
 records) compiles for a class `var` and a struct member (`IpDrv/UdpLink` and `IpDrv/InternetLink` each
-83,120 -> **83,122**, **17 identical + 1 expected edit**). A non-primitive type change stays refused; the
-`array<>` `QueryData` round-trip refusal is still open (the type word is computed for structs only where the
-census has a row).
+83,120 -> **83,122**, **17 identical + 1 expected edit**). **Updated 2026-12-16:** a named reference type
+change (object/class/struct/enum) and an `array<X>` element type change now compile for a class `var` and a
+struct member (`docs/COMPILE.md`: `UWindowRootWindow.FocusedWindow` object, `TcpLink.AcceptClass` class,
+`TcpLink.RemoteAddr` struct, `QueryData.QueryType` enum, `TcpLink.SendFIFO` `array<byte>` -> `array<int>`);
+scalar <-> array and delegate/pointer changes stay refused, and the `array<>` `QueryData` add round trip is
+still open (the type word is computed for structs only where the census has a row).
 
 
 ## U71. A replicated property's two-byte field is its entry's condition start, and a `var` a `replication { }` entry names drops and adds — answered: `net_property_offset`, 315 of 318 agree (measured 2026-12-16)

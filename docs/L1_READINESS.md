@@ -1805,8 +1805,8 @@ exception) and **598 of 598** struct-member records. A primitive type change the
 | `IpDrv/InternetLink`: struct `IpAddr`'s `var int Port;` -> `float` | every stage PASS, `IpDrv.u` 83,120 -> **83,122**, 100 pairs exact / 0 differ, **17 identical + 1 expected edit** |
 | `--drop UWindow/UWindowDialogControl.var:MinHeight` from `var float MinWidth, MinHeight;` | the statement keeps `MinWidth` (`var float MinWidth;`, text 2,831 -> **2,820** characters), export 2,538 removed, 3,446 -> **3,445** exports, `UWindow.u` 652,275 -> **652,235**, 715 pairs exact / 0 differ, **17 identical + 1 expected edit** |
 
-Any non-primitive type change (object, class, struct, enum, array, delegate, pointer) is refused by name.
-Nothing boots the edited packages; they are the disc experiment's input.
+Any non-primitive type change (object, class, struct, enum, array, delegate, pointer) was refused by name
+at this section's commit. Nothing boots the edited packages; they are the disc experiment's input.
 
 
 ## A `var` a `replication { }` entry names drops and adds, and the two-byte field is its condition start (measured 2026-12-16)
@@ -1922,3 +1922,25 @@ Measured through `tools/build.sh --target hybrid --emit --add Engine/LevelInfo.v
 body's end. **What it does not prove.** Nothing boots (the disc experiment belongs to the runtime stream); an
 inline `struct` `var`, a body the emitter's output does not carry (refused by name), a `var` added back with a
 default value (writes no tag), a struct's member set and a middle name-table removal stay refused.
+
+
+## A named reference type and an `array<>` element type change compile (measured 2026-12-16)
+
+The change loop now compiles a **named reference type change** (an object, class, struct or enum type name,
+including `class<X>` and dotted names) and an **`array<X>` element type change** on a class `var` and on a
+struct member (`tools/uscript-vars.py`'s `ref_type_edit` / `array_type_edit`; `tools/uscript-package.py`'s
+`rewrite_ref_type` / `array_inner_rewrite`, which validate the shipped record's kind, type word and reference
+list against the old type before moving the class, word and references to the new type and, for an array,
+the `Inner` record's class/word/references). Scalar <-> array, delegate and pointer type changes stay refused
+by name.
+
+| edit | result |
+|---|---|
+| `UWindow/UWindowRootWindow`: `FocusedWindow` `UWindowWindow` -> `UWindowDialogControl` | every stage PASS, `UWindow.u` 652,275 -> **652,282**, 731 functions / 731 emitted, 698 pairs exact / 0 differ, ref 1 -> **38**, manifest **17 identical + 1 expected edit** |
+| `IpDrv/TcpLink`: `AcceptClass` `class<TcpLink>` -> `class<UdpLink>` | every stage PASS, `IpDrv.u` 83,120 -> **83,119**, 111 / 83 / 28, 96 pairs exact / 0 differ, refs `[-14, 114]` -> `[-14, 16]`, **17 identical + 1 expected edit** |
+| `IpDrv/TcpLink`: `RemoteAddr` `IpAddr` -> `tMasterServerEntry` | every stage PASS, `IpDrv.u` 83,120 -> **83,133**, 111 / 83 / 28, 96 pairs exact / 0 differ, record 14 -> **15** bytes, ref 1 -> **173**, **17 identical + 1 expected edit** |
+| `IpDrv/MasterServerClient`: struct member `QueryData.QueryType` `EQueryType` -> `ELinkMode` | every stage PASS, `IpDrv.u` 83,120 -> **83,119**, 111 / 83 / 28, 103 pairs exact / 0 differ, enum ref 259 -> **245**, **17 identical + 1 expected edit** |
+| `IpDrv/TcpLink`: `SendFIFO` `Array<byte>` -> `Array<int>` | every stage PASS, `IpDrv.u` 83,120 -> **83,118**, 111 / 83 / 28, 96 pairs exact / 0 differ, Inner kind `ByteProperty` -> `IntProperty`, **17 identical + 1 expected edit** |
+
+Nothing boots (the edited packages are the disc experiment's input); the written packages re-read with the new
+type references and record classes, and the gate's fixtures drive the admissions and the remaining refusals.

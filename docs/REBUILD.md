@@ -264,7 +264,10 @@ field rule reads **7,483 of 7,484** primitive class-level records and **598 of 5
 declarator from a multi-name statement (`UWindowDialogControl.var:MinHeight` from `var float MinWidth,
 MinHeight;`) keeps the other names, cuts the comma declarator and removes the record: text 2,831 -> **2,820**,
 3,446 -> **3,445** exports, `UWindow.u` 652,275 -> **652,235**, 715 pairs exact / 0 differ, **17 identical + 1
-expected edit**. Any other type change is refused by name; nothing boots.
+expected edit**. Any other type change was refused by name at this section's commit. **Updated 2026-12-16:**
+a named reference type change (object/class/struct/enum) and an `array<X>` element type change compile for a
+class `var` and a struct member (`docs/COMPILE.md`); scalar <-> array, delegate and pointer changes stay
+refused. Nothing boots.
 
 ## The two targets (PLAN 6.4)
 
