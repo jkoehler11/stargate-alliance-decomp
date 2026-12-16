@@ -1965,10 +1965,53 @@ byte-identical** and a state's own code is an input the change loop compiles:
 | `Dying`'s own code `Sleep(5);` -> `Sleep(6);` | every stage PASS; `AmbientCreatures.u` **73,342 -> 73,342** bytes (same length); export 189 `State Dying` differs at the literal (`1e 0000a040` -> `1e 0000c040`) and export 314 `ScriptText` with it |
 
 The refusal gate no longer treats a state code-block edit as uncompiled: `uncompiled_edit_problem` admits the
-state-scope token spans when the emitter's State-code artifact is present (`state_ok`), while a `var`/`struct`/
-`enum` edit or a function declaration header is still refused by name. `uscript-emit.py --check` drives the
+state-scope token spans when the emitter's State-code artifact is present (`state_ok`), while a `var` line's
+modifiers or category compile into its property record (the section above) and a `struct`/`enum` edit or a
+function declaration header is still refused by name. `uscript-emit.py --check` drives the
 synthetic label/table/padding case and the extractor's declaration skipping, and its artifact check holds the
 committed rows. **What this does not prove.** Nothing boots: the edited package is the disc experiment's input.
+
+## A class `var` declaration compiles into its property record (measured 2026-12-16)
+
+`tools/uscript-vars.py` (`make class-var-records`, `inventory/class_var_records.csv`, `--check` in `make ci`)
+reads every class-level `var` line from the class text (depth 0, active `#ifdef` arms only, comments and
+strings blanked) and matches it to the property record the class owns: of **11,462** class-level property
+records **11,317** match a declaration (the text spells 11,351 parsed declarations; 145 records carry no
+declaration in the active text and 56 declaration lines do not parse). The record's fields are a rule:
+
+* `ArrayDim` is the declaration's `[n]`;
+* `PropertyFlags` is the word the declaration's modifiers OR together — measured bits: `config` `0x4000`,
+  `globalconfig` `0x44000` (both bits), `const` `0x2`, `localized` `0x8000`, `transient` `0x2000`,
+  `native` `0x1000`, `editconst` `0x20000`, `editconstarray` `0x40`, `noexport` `0x800000`,
+  `cache` `0x1000000`, `deprecated` `0x20000000`, `travel` `0x10000`, `export` `0x8`,
+  `editinline` `0x04000000`, `editinlineuse` `0x14000000`, `input` `0x4`, `automated` `0xc0000000`,
+  `edfindable` `0x8000000`, and `private`/`protected`/`public` none — **0 of 11,317** records miss a bit
+  their declaration spells, and **0** carry the editable bit (`0x1`) without a Category;
+* the Category name index is the class's own name for `var()` or an `automated` declaration, the spelled name
+  for `var(X)`, and `0` for a bare `var`: **11,317 of 11,317** agree;
+* the residual bits (`residual_bits`, everything `PropertyFlags` carries beyond the declaration's own bits)
+  are the type's word and the class's `replication` block — `0x20` when a `reliable`/`unreliable if` entry
+  names the property and `0x80000` when the `persistent` statement does (`Pawn.EyeHeight` `0x80000`,
+  `Pawn.JumpZ` `0x84020`).
+
+`tools/uscript-package.py` imports the same `parse_class_vars`, `rule_bits` and `category_name` for the
+change loop: an `--edit` may change a class-level `var` declaration's **modifiers or its `var(X)` category**,
+and the writer rewrites that property record — the old modifiers' bits cleared, the new ones set, the `0x1`
+editable bit following the category, the Category index re-encoded (the category name appended to the name
+table when the table does not spell it) and the record's type-reference bytes and replication bits carried.
+Adding or removing a `var`, changing its type or dimension, or a modifier whose bit is not in the table is
+refused by name: those are record-set edits or unmeasured words, not guesses. Measured through
+`tools/build.sh --target hybrid --emit --edit StargateMenus/SGPageBase=…`:
+
+| edit to `SGPageBase`'s `var localized string TitleString;` | result |
+|---|---|
+| `localized` dropped | every stage PASS; record flags `0x408000` -> `0x400000` (the string's word kept, `0x8000` cleared), `StargateMenus.u` **285,884 -> 285,874** (the class text 10 bytes shorter), pairs shifted 6, manifest **17 identical + 1 expected edit** |
+| `var(Display) localized string TitleString;` | every stage PASS; flags `0x408001`, category index 680 (`Display`), record payload **13 -> 14** bytes (a two-byte index), `StargateMenus.u` **285,884 -> 285,894** |
+
+`uscript-vars.py --check` re-derives each row's modifier bits, editable bit, residual and verdict from the
+committed CSV and drives the parser on a synthetic class; `uscript-package.py --check` drives the
+type-change, added-`var`, modifier-admit and unmeasured-modifier refusals. **What this does not prove.**
+Nothing boots: the edited package is the disc experiment's input.
 
 ## What still has to be true before 3.6 can start
 

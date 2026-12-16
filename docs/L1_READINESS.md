@@ -90,9 +90,9 @@ Put together, a class in that set can be regenerated end to end today and the re
   own, and `--add` now builds them from the declaration with the shipped table positions, the override set and
   the member link its drop recorded -- **six of seven** declarations drop and add back byte for byte, including
   one whose base is in another package, one whose base is two levels up a chain that leaves the package, and one
-  whose return is a struct (`inventory/package_children.csv`, `docs/COMPILE.md`). The one that does not is
-  `InGameMenu.ButtonClick`, whose re-insertion lands at a different character offset in the class text than the
-  drop cut from. A **middle**
+  whose return is a struct (`inventory/package_children.csv`, `docs/COMPILE.md`). The one that used not to,
+  `InGameMenu.ButtonClick`, now closes too: the declaration goes back at the offset the cut started
+  (`--before @OFFSET`), so **seven of seven** sampled declarations drop and add back byte for byte. A **middle**
   removal is measured too: a `Function` dropped from anywhere in a table renumbers every later record and every
   reference to it (record `class`/`super`/`outer`, each payload front, and the object-record compact indices inside
   every surviving body, property record and defaults tag -- `verify_ref_identity` resolves each through both
@@ -1543,3 +1543,21 @@ The edit that used to be refused now builds: `AmbientCreatures/TransientAmbientP
 73,342 bytes, the `State` payload differing at the literal (`1e 0000a040` -> `1e 0000c040`) and the class's
 `ScriptText` with it. A `var`/`struct`/`enum` edit or a function header is still refused by name. Nothing boots --
 the edited package is the disc experiment's input.
+
+## A class `var` declaration's modifiers compile into its property record (measured 2026-12-16)
+
+An edit to a `var` line used to be refused by name, and the rule it needs is measured: `tools/uscript-vars.py`
+(`make class-var-records`, `inventory/class_var_records.csv`, `--check` in `make ci`) reads the class text's
+depth-0 `var` declarations and matches **11,317** of the **11,462** class-level property records — every
+record carries the bits its modifiers spell (**0 misses**), the editable bit `0x1` is present exactly when a
+Category is (**0 disagreements**) and the Category index is the class's own name for `var()`/`automated`, the
+spelled name for `var(X)` and `0` for a bare `var` (**11,317 of 11,317**). The residual bits are the type's
+word and the class's `replication` block (`0x20` reliable/unreliable, `0x80000` persistent).
+
+`tools/uscript-package.py` now compiles a `var` edit's modifiers/category into the record: through
+`tools/build.sh --target hybrid --emit --edit StargateMenus/SGPageBase=…`, dropping `localized` from
+`var localized string TitleString;` passes every stage with record flags `0x408000` -> `0x400000` and
+`StargateMenus.u` 285,884 -> **285,874**; adding `var(Display)` writes flags `0x408001`, category index 680 and
+a payload **13 -> 14** bytes (**285,894**, the two-byte category index), each **17 identical + 1 expected
+edit**. Adding/removing a `var`, changing its type or dimension, and a modifier whose bit is not measured are
+refused by name. Nothing boots: the edited package is the disc experiment's input.

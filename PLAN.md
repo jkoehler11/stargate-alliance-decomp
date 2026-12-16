@@ -3477,6 +3477,22 @@ report cites file-level evidence for each claim.
       `midremove`/`add`/`children`/`statedecl`/`superdrop`/`defaults-edit`/`newdecl` artifacts are regenerated
       (their digests move with the moved State pairs). `docs/UNKNOWNS.md` U59 records it; `docs/COMPILE.md`,
       `docs/REBUILD.md` and `docs/L1_READINESS.md` carry the section. Nothing boots.
+      **A class `var` declaration's modifiers compile into its property record (2026-12-16):** an edit to a
+      `var` line was refused by name; `tools/uscript-vars.py` (`make class-var-records`,
+      `inventory/class_var_records.csv`, `--check` in `make ci`) now matches **11,317 of 11,462** class-level
+      property records to the class text's depth-0 `var` declarations and the fields are a rule: the modifier
+      bits (`MOD_BITS`), the editable bit `0x1` exactly when a Category is present and the Category index
+      (`var()`/`automated` -> the class's own name, `var(X)` -> X, bare `var` -> 0) agree on **11,317 of
+      11,317** (0 misses), and the residual bits are the type's word and the class's `replication` block
+      (`0x20` reliable/unreliable, `0x80000` persistent). `tools/uscript-package.py` imports the same
+      `parse_class_vars`/`rule_bits`/`category_name` so `--edit` compiles a `var`'s modifiers or category
+      into its record (`--edit StargateMenus/SGPageBase=…`: dropping `localized` writes flags `0x408000` ->
+      `0x400000`, `StargateMenus.u` 285,884 -> 285,874; adding `var(Display)` writes flags `0x408001`,
+      category 680, payload 13 -> 14 bytes, 285,894; each 17 identical + 1 expected edit) while a `var`
+      added/removed/retyped or given an unmeasured modifier is refused by name. `docs/UNKNOWNS.md` U61,
+      `docs/COMPILE.md`, `docs/REBUILD.md`, `docs/L1_READINESS.md` carry the numbers; the stale
+      `InGameMenu.ButtonClick` "does not close" sentence in `docs/L1_READINESS.md` is corrected in place
+      (seven of seven now close). Nothing boots.
 - [~] 6.3 Ensure deterministic output (fixed timestamps, sorted names) so rebuilt packages diff cleanly between runs.
       **Measured for generated payloads (2026-11-30), still not claimed for a compiler.** Payloads are no longer
       only copied: stage 5-6 writes them from the emitter's output, and **two independent emit runs of the same
@@ -24009,3 +24025,36 @@ no decompiled output, no boot.
   `Goto` to an undeclared label is refused by name; state-scope `var` declarations are not written.
 - **Gates.** `make ci` (emitter `--check` incl. the new synthetic state cases and `state_code_emit.csv` consistency),
   `make artifact-hashes` after adding the artifact.
+
+### Execution notes (2026-12-16, a class `var` declaration's modifiers compile into its property record)
+
+- **Task.** The compile stage's last refused text edit: a class-level `var` line (`docs/COMPILE.md`'s
+  refusal gate still refused `var`/`struct`/`enum` edits; PLAN 6.1; `docs/UNKNOWNS.md` U61).
+- **Measured rule.** `tools/uscript-vars.py --census`: of **11,462** class-level property records **11,317**
+  match their class text's depth-0 `var` declaration (11,351 declarations parsed, 56 lines unparsed, 145
+  records without a declaration). The modifier bits (`MOD_BITS`, 19 words fitted: config `0x4000`,
+  globalconfig `0x44000`, const `0x2`, localized `0x8000`, transient `0x2000`, native `0x1000`, editconst
+  `0x20000`, editconstarray `0x40`, noexport `0x800000`, cache `0x1000000`, deprecated `0x20000000`,
+  travel `0x10000`, export `0x8`, editinline `0x04000000`, editinlineuse `0x14000000`, input `0x4`,
+  automated `0xc0000000`, edfindable `0x8000000`, private/protected/public 0), the editable bit `0x1`
+  exactly when a Category is present, and the Category index (class name for `var()`/`automated`, X for
+  `var(X)`, 0 for bare) have **0 disagreements** over the 11,317; the residual bits are the type's word and
+  the class's `replication` block (`0x20` reliable/unreliable, `0x80000` persistent).
+- **Writer.** `tools/uscript-package.py` imports `parse_class_vars`/`rule_bits`/`category_name`; an `--edit`
+  that changes a `var`'s modifiers/category rewrites that property record (bits flipped, category index
+  re-encoded, name appended when absent, type-reference bytes and replication bits carried); a `var` added or
+  removed, a type/dimension change or an unmeasured modifier is refused by name (`--check` drives all four).
+- **Measured edit.** `tools/build.sh --target hybrid --emit --edit StargateMenus/SGPageBase=…`: dropping
+  `localized` from `var localized string TitleString;` PASSES every stage, record flags `0x408000` ->
+  `0x400000`, `StargateMenus.u` 285,884 -> **285,874** (text 10 bytes shorter), pairs shifted 6, manifest 17
+  identical + 1 expected edit; adding `var(Display)` PASSES every stage, flags `0x408001`, category index 680,
+  record payload 13 -> 14 bytes, file **285,894**.
+- **Docs.** `docs/COMPILE.md` (new section; the State section's gate sentence corrected), `docs/REBUILD.md`,
+  `docs/L1_READINESS.md` (new section; the stale `InGameMenu.ButtonClick` sentence corrected to seven of
+  seven), `docs/UNKNOWNS.md` U61, `PLAN.md` 6.1 note, `Makefile` `class-var-records` target, the new artifact
+  `inventory/class_var_records.csv` and the index/hashes pair.
+- **Not in this PR.** Nothing boots the edited package (the disc experiment belongs to the runtime stream); a
+  `struct`/`enum` edit stays refused; adding or removing a `var` declaration (a record-set edit) stays with
+  `--add`/`--drop`; the `editinlinenotify` bit is unfitted (one record).
+- **Gates.** `make ci` (uscript-vars `--check` recomputes every rule-owned column from the committed CSV and
+  drives the parser on a synthetic class; uscript-package `--check` drives the four var refusals/admits).
