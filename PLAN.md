@@ -24524,3 +24524,33 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Gates.** `make ci` (`uscript-vars --check` with the kind columns, `uscript-structs --check` with the
   primitive member gate, `uscript-package --check` with `apply_prim_type_record` fixtures and the multi-name
   drop), the three measured `tools/build.sh --target hybrid --emit` runs, the index/hashes loop.
+
+
+### Execution notes (2026-12-16, a `var` a `replication { }` entry names drops and adds, and the two-byte field is its condition start)
+
+- **Task.** U70's refusal of a `var` a `replication { }` entry names (the `0x20` record's two-byte field no rule
+  read) and U67's refusal of a Net flip on an overriding declaration.
+- **The rule.** `tools/uscript-repconditions.py` reads the field as the expanded start of the entry's `if`
+  condition: `inventory/rep_conditions.csv` gains `net_props`/`net_prop_agree`/`net_prop_differ`/
+  `net_prop_unlocated` -- 318 records over 56 classes, 315 agree, 0 differ, 3 unlocated (`Engine.Powerups`).
+  `tools/uscript-package.py`: `drop_replication_name` cuts a dropped `var`'s name from `replication { }` entries
+  and the `persistent` list (an unconditional entry left empty is cut with its line; a sole name beside an `if`
+  condition is refused); `--add ...var:NAME` writes the `0x20` bit and the condition start
+  (`net_property_offset`); a Net flip on an override writes `0xffff`; the property-run walk now stops at the
+  first non-property member (`Enum`/`Const`/`Struct`) after the run, which fixed an `Enum` relink crash on
+  `ProgressTrigger`.
+- **Measured builds** (`tools/build.sh --target hybrid --emit`, every stage PASS, manifest 17 identical + 1
+  expected edit): GravCrane add GravProbe 3,031,678 -> 3,031,759 (record 15 bytes, field 24); ProgressTrigger
+  add ProbeState 3,031,678 -> 3,031,762 (record 16 bytes, field 13, chain before Enum 4,570); GravCraneConsole
+  PostBeginPlay reliable 255 -> 257, flags 0x00020102 -> 0x000201c2, RepOffset 0xffff, 3,031,678 -> 3,031,695;
+  drop Engine/Pawn.var:HitFxTicker 3,090,635 -> 3,090,554 (export 11,373); drop
+  StargateGame/StargatePawn.var:LastIdleAnim 3,031,678 -> 3,031,609 (export 11,291). Refusals measured: drop
+  GravCraneConsole.var:Crane (sole name beside `if`), drop GravCrane.var:bLifterActive (a body operand still
+  names export 5849).
+- **Docs.** `docs/COMPILE.md` (new section, the earlier refusals corrected), `docs/L1_READINESS.md` (new
+  section), `docs/UNKNOWNS.md` U71 added and U70 updated, `tools/uscript-repconditions.py` docstring,
+  `inventory/rep_conditions.csv` regenerated (4 new columns), this note.
+- **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's); a changed/added/removed
+  condition expression, a `var` whose default block sets it, an inline `enum`/`struct` `var` stay refused; a
+  dropped `var` a body references stays refused.
+- **Gates.** `make ci`, the artifact index/hashes loop, the seven measured build runs above.

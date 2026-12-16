@@ -3585,6 +3585,149 @@ def _drop_var_declarator(raw, same, vname):
     return new_raw
 
 
+def drop_replication_name(text, vname):
+    """`(new_text, (chars, lines))`: cut `vname` from the class's `replication { }` entries and `persistent` list.
+
+    A `replication` entry naming a property sets `0x20` on its record and the `persistent` statement `0x80000`
+    (`docs/UNKNOWNS.md` U70), so a declaration a `--drop` removes leaves its name in the class text; that name is
+    cut from the entry's comma list, or from the `persistent` list, here. An entry naming only the dropped
+    property **and carrying an `if` condition** is refused by name (ValueError): cutting the entry would drop a
+    condition from the class's own `Script`, which this writer does not compile (`docs/UNKNOWNS.md` U67). An
+    unconditional entry or a `persistent` statement that loses its last name is cut whole (its line included).
+    The text comes back unchanged when neither list names it. The scan reads the arm-filtered, comment-blanked
+    text (`ffr.live_text` -> `urep.masked_text`, both length-preserving), so every offset lands in `text`.
+    """
+    low = vname.lower()
+    s = urep.masked_text(ffr.live_text(text))
+    cuts = []
+    refuses = None
+
+    def spans_for(names_seg, base):
+        """`[(name_lower, start, end)]` for a comma list `names_seg` at absolute offset `base`."""
+        out, pos = [], base
+        for part in names_seg.split(","):
+            if re.match(r"^\s*[A-Za-z_]\w*\s*$", part):
+                m = re.search(r"[A-Za-z_]\w*", part)
+                out.append((m.group(0).lower(), pos + m.start(), pos + m.end()))
+            pos += len(part) + 1
+        return out
+
+    def list_cut(names, idx):
+        if len(names) == 1:
+            return None
+        if idx > 0:
+            a, b = names[idx - 1][2], names[idx][2]
+            ok = re.match(r"^[\s,]*$", s[a:names[idx][1]]) and re.match(r"^[\s,]*$", s[names[idx][2]:b])
+        else:
+            a, b = names[0][1], names[1][1]
+            ok = re.match(r"^[\s,]*$", s[names[0][2]:b])
+        return (a, b) if ok else None
+
+    def whole_clause(a, b, floor):
+        """Extend `[a, b)` to the surrounding lines when they hold nothing else."""
+        ls = s.rfind("\n", floor, a) + 1
+        if ls < floor:
+            ls = a
+        if s[ls:a].strip():
+            return a, b
+        le = s.find("\n", b)
+        if le < 0:
+            return ls, b
+        return (ls, le + 1) if not s[b:le].strip("\r").strip() else (ls, b)
+
+    for mblk in re.finditer(r"\breplication\s*\{", s, re.I):
+        i, depth = mblk.end(), 1
+        while i < len(s) and depth:
+            if s[i] == "{":
+                depth += 1
+            elif s[i] == "}":
+                depth -= 1
+            i += 1
+        body0, body1 = mblk.end(), i - 1
+        pos = body0
+        while pos < body1:
+            me = re.compile(r"\b(reliable|unreliable)\b", re.I).search(s, pos, body1)
+            if not me:
+                break
+            k = me.end()
+            while k < body1 and s[k] in " \t\r\n":
+                k += 1
+            has_if = False
+            if s[k:k + 2].lower() == "if" and (k + 2 >= body1 or not (s[k + 2].isalnum() or s[k + 2] == "_")):
+                k += 2
+                while k < body1 and s[k] in " \t\r\n":
+                    k += 1
+                if k < body1 and s[k] == "(":
+                    depth, j = 1, k + 1
+                    while j < body1 and depth:
+                        if s[j] == "(":
+                            depth += 1
+                        elif s[j] == ")":
+                            depth -= 1
+                        j += 1
+                    has_if, k = True, j
+            semi = s.find(";", k, body1)
+            if semi < 0:
+                break
+            names = spans_for(s[k:semi], k)
+            hit = [n for n in range(len(names)) if names[n][0] == low]
+            if hit:
+                if len(names) == 1:
+                    if has_if:
+                        refuses = ("the `replication { }` entry naming %r carries an `if` condition and no other "
+                                   "name; dropping it would recompile the class's Script (docs/UNKNOWNS.md U67)"
+                                   % vname)
+                    else:
+                        cuts.append(whole_clause(me.start(), semi + 1, body0))
+                else:
+                    c = list_cut(names, hit[0])
+                    if c is None:
+                        refuses = ("the `replication { }` name list around %r does not parse as a plain comma "
+                                   "list" % vname)
+                    else:
+                        cuts.append(c)
+            pos = semi + 1
+
+    for mp in re.finditer(r"\bpersistent\b", s, re.I):
+        semi = s.find(";", mp.end())
+        if semi < 0:
+            continue
+        k = mp.end()
+        seg = s[k:semi]
+        mm = re.match(r"\s*if\s*\(", seg, re.I)
+        if mm:
+            d, j = 0, mm.end() - 1
+            while j < len(seg):
+                if seg[j] == "(":
+                    d += 1
+                elif seg[j] == ")":
+                    d -= 1
+                    if d == 0:
+                        break
+                j += 1
+            k += j + 1
+        names = spans_for(s[k:semi], k)
+        hit = [n for n in range(len(names)) if names[n][0] == low]
+        if not hit:
+            continue
+        if len(names) == 1:
+            cuts.append(whole_clause(mp.start(), semi + 1, 0))
+        else:
+            c = list_cut(names, hit[0])
+            if c is None:
+                refuses = ("the `persistent` name list around %r does not parse as a plain comma list" % vname)
+            else:
+                cuts.append(c)
+    if refuses:
+        raise ValueError(refuses)
+    if not cuts:
+        return text, (0, 0)
+    new_text = text
+    for a, b in sorted(cuts, reverse=True):
+        new_text = new_text[:a] + new_text[b:]
+    return new_text, (len(text) - len(new_text), text.count("\n") - new_text.count("\n"))
+
+
 def drop_var_declaration(text, vname, masked=None):
     """The class text with the declaration named `vname` cut out: `(new_text, (chars, lines))`.
 
@@ -3593,7 +3736,10 @@ def drop_var_declaration(text, vname, masked=None):
     several names (`var int A, B;`, 280 statements over the corpus) keeps the other names: the dropped
     declarator is cut from the comma list, and when it is the first one its type prefix is carried onto the
     next declarator (`var int A, B;` dropping A gives `var int B;`). The statement's line ending stays, so
-    the cut's line count is 0 and `chars` is the character difference.
+    the cut's line count is 0 and `chars` is the character difference. The name is also cut from the class's
+    `replication { }` entries and `persistent` list (`drop_replication_name`), because those name the
+    property a dropped record no longer is; a `replication` entry left empty beside its `if` condition is
+    refused by name there.
     """
     decls, d = _var_decl_hit(text, vname, masked)
     same = [x for x in decls if x["span"] == d["span"]]
@@ -3601,10 +3747,14 @@ def drop_var_declaration(text, vname, masked=None):
     if len(same) > 1:
         new_raw = _drop_var_declarator(text[start:end], same, vname)
         new_text = text[:start] + new_raw + text[end:]
-        return new_text, (len(text) - len(new_text), 0)
-    start, cut = _var_cut(text, d, vname, decls)
-    gone = text[start:cut]
-    return text[:start] + text[cut:], (len(gone), gone.count("\n"))
+        info = (len(text) - len(new_text), 0)
+    else:
+        start, cut = _var_cut(text, d, vname, decls)
+        gone = text[start:cut]
+        new_text = text[:start] + text[cut:]
+        info = (len(gone), gone.count("\n"))
+    new_text, rep = drop_replication_name(new_text, vname)
+    return new_text, (len(text) - len(new_text), info[1] + rep[1])
 
 
 def var_declaration_text(text, vname):
@@ -3908,6 +4058,24 @@ def class_script_starts(pkg, ce, cls):
     if total != int(row["script_len"]):
         return None
     return starts
+
+
+def net_property_offset(starts, ifs, name):
+    """The `u16` a `0x20` property record carries after its Category: its entry's condition start, expanded.
+
+    `property_tail` skips those two bytes when `PropertyFlags & 0x20`; measured over the 18 packages
+    (`tools/uscript-repconditions.py`, `inventory/rep_conditions.csv`, the `net_prop_*` columns) every
+    class-level property record with that bit is named by an `if` entry of the class's `replication { }`
+    block and its two bytes equal `starts[k]` -- the expanded offset of the entry's condition in the class's
+    own `Script`: 315 of 318, the other three `Engine.Powerups` (class record unlocated). `None` when the
+    name resolves to no single condition or the class's Script is not located.
+    """
+    if starts is None:
+        return None
+    hits = [k for k, e in enumerate(ifs or ()) if name.lower() in e.get("names", ())]
+    if len(hits) != 1 or hits[0] >= len(starts):
+        return None
+    return starts[hits[0]] & 0xFFFF
 
 
 def ancestor_declares(pkg, ce, fname, directory):
@@ -4518,15 +4686,24 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     problems.append("%s.var %s: the census carries no flag word for the %s type %r"
                                     % (cls_name, vname, kind_k, ref_type))
                     continue
-            # A `replication { }` entry sets a bit on the record (`0x20` for an entry, `0x80000` for `persistent`)
-            # and the `0x20` record carries a two-byte field between its Category and its type reference that no
-            # rule here reads -- so an entry name is refused and `persistent` (a flags bit only) is written.
+            # A `replication { }` entry sets a bit on the record (`0x20` for an entry, `0x80000` for `persistent`);
+            # a `0x20` record also carries a two-byte field between its Category and its type reference, which
+            # is the expanded start of the entry's `if` condition in the class's own `Script` (measured,
+            # `net_property_offset`). A name no single `if` condition resolves is refused by name.
             live_new = ffr.live_text(new_text)
             rep_bits = urep.property_bits(live_new).get(vname.lower(), 0)
+            net_val = None
             if vname.lower() in urep.entry_names(live_new):
-                problems.append("%s.var %s: a `replication` entry names it; the Net record's two-byte field is "
-                                "not compiled here" % (cls_name, vname))
-                continue
+                starts = class_script_starts(pkg, hit, cls_name)
+                ifs_new = [e for e in urep.block_entries(live_new) if e["has_if"]]
+                net_val = net_property_offset(starts, ifs_new, vname)
+                if net_val is None:
+                    problems.append("%s.var %s: a `replication { }` entry names it and its `if` condition offset "
+                                    "does not resolve (%s); refused (docs/UNKNOWNS.md U71)"
+                                    % (cls_name, vname,
+                                       "the class's Script is not located" if starts is None
+                                       else "no single entry names it"))
+                    continue
             anc = ancestor_texts(pkg, hit, os.path.dirname(getattr(pkg, "path", "") or ""))
             dim = resolve_dim(d.get("dim"), new_text, anc) if d.get("dim") is not None else 1
             if dim is None:
@@ -4590,13 +4767,14 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             head = cvals[3] if len(cvals) > 3 else 0
             d_starts = {x["name"].lower(): x["span"][0] for x in new_decls}
             new_start = d_starts.get(vname.lower(), 0)
-            pred, succ, cur, walked = None, 0, head, set()
+            pred, succ, cur, walked, seen_prop = None, 0, head, set(), False
             while cur and cur not in walked and 0 < cur <= len(pkg.exports):
                 walked.add(cur)
                 node = pkg.exports[cur - 1]
                 nk = kinds.get(cur)
                 nxt = member_next(pkg, blobs, node, nk)
                 if nk in PROPERTY_KINDS or nk == "PointerProperty":
+                    seen_prop = True
                     here = d_starts.get(pkg.name(node["name"]).lower())
                     if here is None or here > new_start:
                         # a `delegate` holder (a property record the class text does not declare) closes the
@@ -4604,11 +4782,17 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                         # the successor too (the run is in declaration order)
                         succ = cur
                         break
+                elif seen_prop:
+                    # the property run ends at a member that is not a property (`Enum`, `Const`, `Struct`):
+                    # a `var` declared past every property goes in front of it, keeping the run contiguous
+                    succ = cur
+                    break
                 pred = node
                 cur = nxt or 0
             payload = (b"".join(pw.write_index(v) for v in (0, 0, succ))
                        + struct.pack("<i", dim) + struct.pack("<I", flags)
                        + pw.write_index(cat_index)
+                       + (struct.pack("<H", net_val) if net_val is not None else b"")
                        + ((pw.write_index(meta) if meta else b"")
                           + (pw.write_index(ref) if (ref or kind_k == "ByteProperty") else b"")))
             if pred is None:
@@ -5158,13 +5342,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                                 problems.append("%s.%s: the class's Class export does not read; the RepOffset "
                                                 "is refused" % (cls, fname))
                                 continue
-                            if ancestor_declares(pkg, ce, fname, directory):
-                                problems.append("%s.%s: the declaration overrides an ancestor function and a "
-                                                "Net flip on an override is not measured (the base declaration "
-                                                "carries the RepOffset); refused (docs/UNKNOWNS.md U67)"
-                                                % (cls, fname))
-                                continue
-                            if rep_new & 0x40:
+                            if rep_new & 0x40 and ancestor_declares(pkg, ce, fname, directory):
+                                # An override carries 0xffff: the consumer walks `Super` to the base declaration,
+                                # which carries the condition offset (26 of the 26 shipped overrides,
+                                # `inventory/rep_conditions.csv` `ffff_override`), so a Net flip on an override
+                                # writes the sentinel rather than a condition start of its own class.
+                                rep_val = 0xFFFF
+                            elif rep_new & 0x40:
                                 starts = class_script_starts(pkg, ce, cls)
                                 ifs = [en_ for en_ in urep.block_entries(ffr.live_text(new_text)) if en_["has_if"]]
                                 hits = [k for k, en_ in enumerate(ifs) if fname.lower() in en_["names"]]
@@ -7464,6 +7648,46 @@ def check(_args):
         return 1
     except ValueError:
         pass
+    # A dropped `var` a `replication { }` entry or `persistent` list names: the name goes from the list, an
+    # unconditional entry standing empty goes whole, and a sole name beside an `if` condition is refused.
+    rbase = ("class Probe extends Actor;\r\n"
+             "\tvar int Count;\r\n"
+             "\tvar int Other;\r\n"
+             "replication\r\n"
+             "{\r\n"
+             "\treliable if (Role == ROLE_Authority)\r\n"
+             "\t\tCount, Other;\r\n"
+             "\tunreliable\r\n"
+             "\t\tOther;\r\n"
+             "}\r\n"
+             "persistent\r\n"
+             "\tCount, Other;\r\n")
+    rc, _ri = drop_var_declaration(rbase, "Count")
+    if "Count, Other" in rc or "Other, Count" in rc or "\t\tOther;" not in rc \
+            or "persistent\r\n\tOther;" not in rc or "var int Count;" in rc:
+        print("FAIL uscript-package: dropping Count from a replication/persistent list gave %r" % rc)
+        return 1
+    ro, _ri = drop_var_declaration(rbase, "Other")
+    if "Other" in ro or "reliable if (Role == ROLE_Authority)\r\n\t\tCount;" not in ro \
+            or "persistent\r\n\tCount;" not in ro:
+        print("FAIL uscript-package: dropping Other from a replication/persistent list gave %r" % ro)
+        return 1
+    rref = ("class P extends Actor;\r\n\tvar int Only;\r\nreplication\r\n{\r\n"
+            "\treliable if (Role == ROLE_Authority)\r\n\t\tOnly;\r\n}\r\n")
+    try:
+        drop_var_declaration(rref, "Only")
+        print("FAIL uscript-package: dropping the sole name of a conditional entry was not refused")
+        return 1
+    except ValueError as exc:
+        if "replication" not in str(exc):
+            print("FAIL uscript-package: the conditional-entry refusal does not name the entry: %s" % exc)
+            return 1
+    # the two-byte field of a `0x20` record is its entry's expanded condition start (`net_property_offset`)
+    if net_property_offset([0, 14], [{"names": ["a"]}, {"names": ["b", "c"]}], "c") != 14 \
+            or net_property_offset([0, 14], [{"names": ["a"]}, {"names": ["b", "c"]}], "zz") is not None \
+            or net_property_offset(None, [{"names": ["a"]}], "a") is not None:
+        print("FAIL uscript-package: net_property_offset does not resolve a condition start per name")
+        return 1
     vanch = insert_declaration(vbase, "\tvar int Extra;\r\n", class_body_anchor(vbase))[0]
     vextra = [x for x in uv.parse_class_vars(vanch, masked=uv.active_arms(vanch))[0] if x["name"] == "Extra"]
     if len(vextra) != 1 or not vanch.rstrip().endswith("}"):

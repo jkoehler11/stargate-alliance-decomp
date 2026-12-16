@@ -1783,7 +1783,8 @@ text and the table renumbers and verifies as a function drop does; `--add` build
 **83,193**, both with every stage PASS and manifest **17 identical + 1 expected edit**; `--roundtrip` returns the
 shipped file byte for byte on **8 of 10** sampled declarations (and the two refusals are by name: an inline
 `struct` `var`, and an `array<>` element the type-word census has no row for). A `var` whose default the class's
-block sets, and a `var` a `replication { }` entry names, are refused by name; nothing boots.
+block sets is refused by name (a `var` a `replication { }` entry or the `persistent` list names is written too --
+section below); nothing boots.
 
 ## A property's kind and a primitive type change compile (measured 2026-12-16)
 
@@ -1806,3 +1807,33 @@ exception) and **598 of 598** struct-member records. A primitive type change the
 
 Any non-primitive type change (object, class, struct, enum, array, delegate, pointer) is refused by name.
 Nothing boots the edited packages; they are the disc experiment's input.
+
+
+## A `var` a `replication { }` entry names drops and adds, and the two-byte field is its condition start (measured 2026-12-16)
+
+`tools/uscript-repconditions.py` (`inventory/rep_conditions.csv`) now reads the two-byte field a `0x20`
+class-level property record carries after its Category (`net_props` / `net_prop_agree` / `net_prop_differ` /
+`net_prop_unlocated`): **318** records over 56 classes, **315 agree**, **0 differ**, **3 unlocated**
+(`Engine.Powerups`). The change loop writes it and both directions of a `var` a `replication { }` entry or the
+`persistent` list names: `--drop PACKAGE/CLASS.var:NAME` cuts the name from the entry's comma list or the
+`persistent` list (refusing a sole name beside its `if` condition, which would drop a condition from the class's
+`Script`), `--add ...var:NAME=DECL` writes `0x20` and the condition start; a `Net` flip on an overriding
+declaration writes `0xffff`.
+
+Measured through `tools/build.sh --target hybrid --emit` (every stage PASS, manifest **17 identical + 1 expected
+edit**, nothing boots):
+
+| edit | result |
+|---|---|
+| `StargateGame/GravCrane` +`var byte GravProbe;` in the class and in the second `reliable if` entry, `--add ...var:GravProbe` | `StargateGame.u` 3,031,678 -> **3,031,759**, exports 13,425 -> **13,426**, record 15 bytes, field **24** (`starts [0, 24]`), 3,257 pairs exact |
+| `StargateGame/ProgressTrigger` +`var byte ProbeState;` and in the second entry, `--add ...var:ProbeState` | `StargateGame.u` 3,031,678 -> **3,031,762**, record 16 bytes, field **13** (`starts [0, 13]`), chain `ProgressLoopStartTime -> 13,426 -> Enum 4,570`, 3,261 pairs exact |
+| `StargateGame/GravCraneConsole` adds `PostBeginPlay` to the existing `reliable if` entry | `StargateGame.u` 3,031,678 -> **3,031,695**, payload 255 -> **257**, `FunctionFlags` 0x00020102 -> **0x000201c2**, `RepOffset` **0xffff**, 3,258 pairs exact |
+| `--drop Engine/Pawn.var:HitFxTicker` | export 11,373 cut, text 102,468 -> **102,419** chars, `Engine.u` 3,090,635 -> **3,090,554**, exports 17,980 -> **17,979**, 3,153 pairs exact |
+| `--drop StargateGame/StargatePawn.var:LastIdleAnim` | export 11,291 cut, text 146,798 -> **146,759** chars, `StargateGame.u` 3,031,678 -> **3,031,609**, exports 13,425 -> **13,424**, 3,029 pairs exact |
+| `--drop StargateGame/GravCraneConsole.var:Crane` | refused by name: the entry carries an `if` condition and no other name |
+
+**What it does not prove.** Nothing boots (the edited packages are the disc experiment's input); a changed
+condition expression, a `var` whose default block sets it and an inline `enum`/`struct` `var` stay refused by
+name. The ProgressTrigger add also exposed a property-run placement bug: the walk reached an `Enum` member
+(whose front has no name) and died relinking it; the walk now ends at the first non-property member after the
+run.

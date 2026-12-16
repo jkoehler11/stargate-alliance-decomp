@@ -420,7 +420,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/registration_ctor_arguments.csv` | 493 | 17 | `make class-table-residual` |
 | `inventory/registration_sites.csv` | 493 | 6 | `make registration-sites` |
 | `inventory/remote_talker_methods.csv` | 23 | 9 | `make native-method-notes` |
-| `inventory/rep_conditions.csv` | 81 | 20 | `make rep-conditions` |
+| `inventory/rep_conditions.csv` | 81 | 24 | `make rep-conditions` |
 | `inventory/replication_blocks.csv` | 152 | 17 | `make replication-blocks` |
 | `inventory/residue_bodies.csv` | 15 | 38 | `make ci` |
 | `inventory/save_path_compose.csv` | 63 | 4 | `make save-path-compose` |

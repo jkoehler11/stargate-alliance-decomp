@@ -2459,8 +2459,9 @@ added to or removed from an existing `replication { }` entry, or `reliable`/`unr
 the 2-byte `RepOffset` at the condition's expanded start (or dropping it), rewriting `FunctionFlags` at the new
 tail position and resizing the payload. `uncompiled_edit_problem` refuses a **changed, added or removed
 condition** by name (`the edit changes replication condition N (...)`), because the class's `Script` bytes would
-have to be recompiled and no rule here does that; `--keep-payload-sizes` refuses the 2-byte change, and a Net
-flip on a declaration that overrides an ancestor is refused too (the base declaration carries the offset).
+have to be recompiled and no rule here does that; `--keep-payload-sizes` refuses the 2-byte change. A Net flip
+on a declaration that overrides an ancestor writes `0xffff` (the consumer walks `Super` to the base-most
+declaration, so all 26 shipped overriding Net functions carry the sentinel; updated 2026-12-16).
 Measured through `tools/build.sh --target hybrid --emit --edit`:
 
 | edit | result |
@@ -2539,9 +2540,10 @@ only for the uniform kinds, and a struct type is refused by name instead of writ
 
 **What it does not prove.** Nothing boots (the edited packages are the disc experiment's input). A `var` whose
 default the class's `defaultproperties` block sets is refused by name: a compiler writes no tag for a declaration
-that is gone and dropping the block's line is a defaults stream edit this writer does not compile. A class-level
-`var` named in a `replication { }` entry is refused too (the `0x20` record carries a two-byte field no rule here
-reads); `persistent` (a flags bit) compiles. Still refused by an `--edit`: a **non-primitive** type change, a
+that is gone and dropping the block's line is a defaults stream edit this writer does not compile. **Updated
+2026-12-16:** a class-level `var` named in a `replication { }` entry or the `persistent` list now drops and adds
+too -- the `0x20` record's two-byte field is its entry's condition offset (section below); a sole name beside an
+`if` condition stays refused. Still refused by an `--edit`: a **non-primitive** type change, a
 `var` added or removed (that is `--drop`/`--add`), an inline `enum`/`struct` declaration. Updated
 2026-12-16: the property-kind rule reads the `enum`/`struct` keyword in front of a type and `pointer`
 (`inventory/class_var_records.csv` gains `kind_rule`/`kind_ok`: **11,415 of 11,416**); a primitive type change
@@ -2696,3 +2698,43 @@ array/delegate/pointer type changes stay refused by name.
 * ~~Whether `Scale.SheerAxis` is a declared member the census dropped.~~ **It was the census**: the struct parser
   never read a member declared with its own inline enum, and `inventory/struct_members.csv` gains
   `scale.sheeraxis` and `materialpassitem.shaderoutputblending` (813 -> 815 rows).
+
+
+## A replicated property's two-byte field is its condition start, and a `var` a `replication { }` entry names drops and adds (measured 2026-12-16)
+
+A class-level property record carrying the Net flag `0x20` has a two-byte field between its Category index and
+its type reference(s) (`property_tail()`), and `tools/uscript-repconditions.py` (`inventory/rep_conditions.csv`,
+`--check` in `make ci`) reads it as the expanded start of the `if` condition of the `replication { }` entry
+naming the property -- the same expanded offsets `RepOffset` uses (`docs/UNKNOWNS.md` U67). The census columns
+`net_props` / `net_prop_agree` / `net_prop_differ` / `net_prop_unlocated` read **318** records over 56 classes:
+**315 agree**, **0 differ**, and the **3 unlocated** are `Engine.Powerups`, whose class record the chain does not
+place. On every agreeing row the property is named by one conditional entry.
+
+The writer (`tools/uscript-package.py`, `docs/UNKNOWNS.md` U71):
+
+* `--drop PACKAGE/CLASS.var:NAME` also cuts the name from the class's `replication { }` entries and the
+  `persistent` list (`drop_replication_name`); the scan is of the lexer-masked, arm-filtered text, so a name
+  behind `//` is not a list. An unconditional entry whose last name goes is cut whole with its line, and a sole
+  name beside an `if` condition is refused by name -- cutting it would drop a condition from the class's `Script`;
+* `--add ...var:NAME=DECL` writes the `0x20` bit and the field from the entry's condition start
+  (`net_property_offset`); a name no single `if` entry resolves, or a class whose script is not located, is
+  refused by name. The property-run placement now ends at the first non-property member (`Enum`, `Const`,
+  `Struct`) after the run, so a `var` declared past every property goes in front of it instead of after it (the
+  `ProgressTrigger` walk had reached an `Enum` front with no name and failed the relink).
+
+Measured through `tools/build.sh --target hybrid --emit` (every stage PASS, manifest **17 identical + 1 expected
+edit**, nothing boots):
+
+| edit | result |
+|---|---|
+| `--edit StargateGame/GravCrane` (`var byte GravProbe;` added to the class and to the second `reliable if` entry) `--add StargateGame/GravCrane.var:GravProbe` | `StargateGame.u` 3,031,678 -> **3,031,759**, exports 13,425 -> **13,426**; `GravProbe` record 15 bytes, `PropertyFlags` 0x20, field **24** (`starts [0, 24]`), reference 0; 3,257 pairs exact / 0 differ |
+| `--edit StargateGame/ProgressTrigger` (`var byte ProbeState;` added to the class and the second entry) `--add ...var:ProbeState` | `StargateGame.u` 3,031,678 -> **3,031,762**; `ProbeState` record 16 bytes, field **13** (`starts [0, 13]`), `Next` = the `Enum` export 4,570 and `ProgressLoopStartTime`'s `Next` = 13,426 (property run contiguous); 3,261 pairs exact / 0 differ |
+| `--edit StargateGame/GravCraneConsole` (adds `PostBeginPlay` to the existing `reliable if` entry) | `StargateGame.u` 3,031,678 -> **3,031,695**; `PostBeginPlay` 255 -> **257** bytes, `FunctionFlags` 0x00020102 -> **0x000201c2** (`Net` 0x40 + `NetReliable` 0x80), `RepOffset` **0xffff** (it overrides an ancestor declaration); 3,258 pairs exact / 0 differ |
+| `--drop Engine/Pawn.var:HitFxTicker` | export 11,373 cut, text 102,468 -> **102,419** characters, `Engine.u` 3,090,635 -> **3,090,554**, exports 17,980 -> **17,979**, 3,153 pairs exact / 0 differ |
+| `--drop StargateGame/StargatePawn.var:LastIdleAnim` | export 11,291 cut, text 146,798 -> **146,759** characters, `StargateGame.u` 3,031,678 -> **3,031,609**, exports 13,425 -> **13,424**, 3,029 pairs exact / 0 differ |
+| `--drop StargateGame/GravCraneConsole.var:Crane` | refused at `repack` (`RESULT FAIL`, 1 refused): ``the `replication { }` entry naming 'Crane' carries an `if` condition and no other name; dropping it would recompile the class's Script`` |
+| `--drop StargateGame/GravCrane.var:bLifterActive` | refused: `a body operand still names the removed export 5849` (`ToggleGravBeam` reads it) |
+
+**What it does not prove.** Nothing boots; a changed condition expression is still refused by name (the class's
+`Script` is not compiled here); a `var` whose `defaultproperties` block sets it and an inline `enum`/`struct`
+`var` stay refused.
