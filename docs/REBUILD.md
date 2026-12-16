@@ -163,6 +163,18 @@ package-midremove` sample, all surviving records, body operands, property type r
 the same object, `docs/COMPILE.md`);
 a middle removal from the **name** table is still refused, because a name is an index in every payload. The cascade's **inverse** is written: `--add` builds a new declaration's parameter, return-value and **`local`** records from the declaration (`inventory/local_records.csv`: 6,428 locals over 2,940 functions, chain order, kind, word and `ArrayDim` scored on all of them), and **twelve of twelve** sampled declarations drop and add back byte for byte -- several carrying `local`s — including one whose base is two levels up a chain that leaves the package (`SGPageBase.ChangeHint`, `docs/COMPILE.md`). The last two closed when the insertion anchor became the cut's own offset (`InGameMenu.ButtonClick`) and when the drop stopped resolving a relinked member's owner through a list the cascade had already shortened (`CoopPlayerPanel.Timer`).
 
+## A class `var` declaration's modifiers compile into its record (measured 2026-12-16)
+
+`tools/uscript-vars.py` (`make class-var-records`, `inventory/class_var_records.csv`) matches **11,317** of the
+**11,462** class-level property records to the class text's `var` declaration — the modifier bits, the
+Category rule and the editable bit agree on **11,317 of 11,317** — and `tools/uscript-package.py` imports the
+same `parse_class_vars`/`rule_bits`/`category_name` so an `--edit` may change a class-level `var`'s modifiers
+or `var(X)` category and the writer rewrites that record (`--edit StargateMenus/SGPageBase=…`: `localized`
+dropped writes flags `0x408000` -> `0x400000` and `StargateMenus.u` 285,884 -> **285,874**; adding
+`var(Display)` writes flags `0x408001`, category index 680 and payload 13 -> 14 bytes, 285,884 -> **285,894**,
+each run **17 identical + 1 expected edit**). A `var` added, removed, retyped or given an unmeasured modifier
+is refused by name (`docs/COMPILE.md`). Nothing boots.
+
 ## The two targets (PLAN 6.4)
 
 `--target hybrid|full` selects what the run is *for*; stages 1-4 are shared.

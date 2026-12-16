@@ -131,6 +131,7 @@ hr = _module("header_run", "header-run.py")
 ps = _module("prop_stream", "prop-stream.py")
 cc = _module("class_chain", "class-chain.py")
 sp = _module("uscript_pad", "uscript-pad.py")
+uv = _module("uscript_vars", "uscript-vars.py")
 
 TRAILER = getattr(sd, "TRAILER", b"\x0b\x47")
 
@@ -1870,6 +1871,104 @@ def _state_code_spans(masked):
     return spans
 
 
+def var_edit_problem(o_vars, n_vars):
+    """`None` when the class text's depth-0 `var` declarations differ only in modifiers/category; else why.
+
+    The change loop compiles a `var` line into its property record (flags word, category and dim), so an edit
+    may change a declaration's modifiers or its `var(X)` category. Adding or removing a declaration, or
+    changing its type or dimension, is a record-set edit and belongs to `--add`/`--drop`; a modifier whose bit
+    the measured table does not carry is refused by name rather than written with a guessed word.
+    """
+    o_map, n_map = uv.decl_map(o_vars), uv.decl_map(n_vars)
+    if set(o_map) != set(n_map):
+        add = sorted(set(n_map) - set(o_map))
+        gone = sorted(set(o_map) - set(n_map))
+        return ("the edit adds or removes a class `var` declaration (%s); a declaration's set is written by "
+                "--add/--drop, not by editing its text (docs/COMPILE.md)"
+                % (", ".join(["+" + x for x in add] + ["-" + x for x in gone])[:160]))
+    for nm in sorted(o_map):
+        a, b = o_map[nm], n_map[nm]
+        if uv.var_signature(a) != uv.var_signature(b):
+            return ("the edit changes the type or dimension of the class `var` %r (%s -> %s); only its "
+                    "modifiers or category are compiled by an edit (docs/COMPILE.md)"
+                    % (a["name"], "/".join(uv.var_signature(a)), "/".join(uv.var_signature(b))))
+        if set(a["modifiers"]) != set(b["modifiers"]) or (a.get("category") is None) != (b.get("category") is None):
+            bad = uv.unfitted(a["modifiers"]) + uv.unfitted(b["modifiers"])
+            if bad:
+                return ("the class `var` %r carries a modifier whose bit is not measured (%s); the writer "
+                        "refuses it rather than guessing a PropertyFlags word (docs/COMPILE.md)"
+                        % (a["name"], ", ".join(sorted(set(bad)))))
+    return None
+
+
+def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
+    """`problems`: rewrite the property record of every `var` declaration whose modifiers/category changed.
+
+    The class text's own `var` lines are the input (`var_edit_problem` already accepted the change): the
+    record's `PropertyFlags` word is the old word with the old modifiers' bits cleared and the new ones set,
+    plus `0x1` exactly when the declaration carries a Category, and the Category index is re-encoded (the
+    category name is appended to the name table when the table does not spell it). Bits the declaration does
+    not own -- a `replication` statement's `0x20`/`0x80000`, the type's word -- are left as shipped, and the
+    type reference bytes are carried untouched (a type change is refused above).
+    """
+    problems = []
+    cls = pkg.name(hit["name"])
+    o_map = uv.decl_map(uv.parse_class_vars(old, masked=active_arms(old))[0])
+    n_map = uv.decl_map(uv.parse_class_vars(new, masked=active_arms(new))[0])
+    for nm in sorted(set(o_map) & set(n_map)):
+        a, b = o_map[nm], n_map[nm]
+        want_cat = uv.category_name(b, cls)
+        old_cat = uv.category_name(a, cls)
+        if a["modifiers"] == b["modifiers"] and (old_cat or "").lower() == (want_cat or "").lower()                 and (old_cat is None) == (want_cat is None):
+            continue
+        rec = next((e for e in pkg.exports if kinds.get(e["index"] + 1) in PROPERTY_KINDS
+                    and e["outer"] == hit["index"] + 1 and pkg.name(e["name"]).lower() == nm), None)
+        if rec is None:
+            problems.append("%s.%s: the text declares `var %s` but the package carries no property record for it"
+                            % (cls, a["name"], a["name"]))
+            continue
+        pay = blobs[rec["index"]]
+        fv, fe = prop_front(pay)
+        off = fe + 8
+        try:
+            cat_val, off2 = sd.read_index(pay, off)
+        except (IndexError, ValueError) as exc:
+            problems.append("%s.%s: the property record's category does not read (%s)" % (cls, a["name"], exc))
+            continue
+        flags = struct.unpack_from("<I", pay, fe + 4)[0]
+        bits_old = uv.rule_bits(a["modifiers"])
+        bits_new = uv.rule_bits(b["modifiers"])
+        new_flags = (flags & ~bits_old) | bits_new
+        if (flags & 0x1) != (1 if (cat_val or 0) else 0):
+            problems.append("%s.%s: the record's 0x1 bit does not follow its category; not rewriting it"
+                            % (cls, a["name"]))
+            continue
+        if want_cat is None:
+            new_cat = 0
+            new_flags &= ~0x1
+        else:
+            new_cat = next((i for i in range(len(pkg.names or [])) if pkg.name(i).lower() == want_cat.lower()), None)
+            if new_cat is None:
+                new_cat = len(pkg.names)
+                pkg.names.append((want_cat, NAME_FLAGS if globals().get("NAME_FLAGS") is not None else 0x70010))
+                st["add_names"] = st.get("add_names", 0) + 1
+            new_flags |= 0x1
+        net = pay[off2:off2 + 2] if (flags & 0x20) else b""
+        rest = pay[off2 + (2 if (flags & 0x20) else 0):]
+        new_pay = pay[:fe] + pay[fe:fe + 4] + struct.pack("<I", new_flags & 0xFFFFFFFF) + \
+            pw.write_index(new_cat) + net + rest
+        if keep_sizes and len(new_pay) != len(pay):
+            problems.append("%s.%s: the edited `var` record changes its payload %d -> %d bytes; "
+                            "--keep-payload-sizes holds every payload's size (docs/L1_READINESS.md)"
+                            % (cls, a["name"], len(pay), len(new_pay)))
+            continue
+        blobs[rec["index"]] = new_pay
+        st["var_records"] = st.get("var_records", 0) + 1
+        if len(new_pay) != len(pay):
+            st["resized"] += 1
+    return problems
+
+
 def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     """`None` when `new` edits only function/event bodies or declarations named in `allowed`; else why.
 
@@ -1886,8 +1985,10 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     except (ValueError, IndexError, AttributeError) as exc:
         return "the text cannot be read for the edit check (%s)" % exc
     allow = {str(a).lower() for a in (allowed or ())}
-    o_extra = _state_code_spans(o_mask) if state_ok else ()
-    n_extra = _state_code_spans(n_mask) if state_ok else ()
+    o_vars, o_vprob = uv.parse_class_vars(old, masked=o_mask)
+    n_vars, n_vprob = uv.parse_class_vars(new, masked=n_mask)
+    o_extra = list(_state_code_spans(o_mask) if state_ok else ()) + [d["span"] for d in o_vars]
+    n_extra = list(_state_code_spans(n_mask) if state_ok else ()) + [d["span"] for d in n_vars]
     o_bodyless = _edit_canon(o_mask, o_code, o_spans, o_extra)
     n_bodyless = _edit_canon(n_mask, n_code, n_spans, n_extra)
     if o_bodyless != n_bodyless:
@@ -1899,6 +2000,9 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
         return ("the edit changes text outside any function/event body (%r -> %r at token %d); the change loop "
                 "compiles bodies, and a State's own code block or a class declaration is written only by "
                 "--add/--drop (docs/COMPILE.md)" % (a, b, i))
+    vwhy = var_edit_problem(o_vars, n_vars)
+    if vwhy:
+        return vwhy
     o_hdr = [h for name, h in o_hdr if name not in allow]
     n_hdr = [h for name, h in n_hdr if name not in allow]
     if o_hdr != n_hdr:
@@ -2350,6 +2454,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     continue
                 if new != old:
                     st["texts_changed"] += 1
+                    vprobs = apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
+                    if vprobs:
+                        problems.extend("%s: %s" % (pname, x) for x in vprobs)
+                        continue
                 if len(blobs[kid["index"]]) != len(raw):
                     st["texts_resized"] += 1
                 text_written[kid["index"]] = new
@@ -5130,12 +5238,22 @@ def check(_args):
         return 1
     sig_edit = base.replace("var int Count;", "var float Count;", 1)
     why = uncompiled_edit_problem(base, sig_edit)
-    if not why or "outside any function/event body" not in why:
-        print("FAIL uscript-package: a class declaration edit was not refused: %r" % why)
+    if not why or "changes the type or dimension" not in why:
+        print("FAIL uscript-package: a `var` type edit was not refused with its own reason: %r" % why)
         return 1
     why = uncompiled_edit_problem(base, sig_edit, state_ok=True)
-    if not why or "outside any function/event body" not in why:
-        print("FAIL uscript-package: a class declaration edit was admitted under state_ok: %r" % why)
+    if not why or "changes the type or dimension" not in why:
+        print("FAIL uscript-package: a `var` type edit was admitted under state_ok: %r" % why)
+        return 1
+    var_mod = base.replace("var int Count;", "var config int Count;", 1)
+    if uncompiled_edit_problem(base, var_mod) is not None:
+        print("FAIL uscript-package: a `var` modifier edit was refused: %r"
+              % uncompiled_edit_problem(base, var_mod))
+        return 1
+    var_add = base.replace("var int Count;", "var int Count;\r\nvar int Extra;", 1)
+    why = uncompiled_edit_problem(base, var_add)
+    if not why or "adds or removes a class `var`" not in why:
+        print("FAIL uscript-package: a `var` declaration added by an edit was not refused: %r" % why)
         return 1
     hdr_edit = base.replace("function BeginState()", "function BeginState(int N)", 1)
     why = uncompiled_edit_problem(base, hdr_edit)

@@ -8421,3 +8421,34 @@ its artifact check; `docs/COMPILE.md`, `docs/REBUILD.md` and `docs/L1_READINESS.
 **What is still open.** Nothing boots this edited package — it is the disc experiment's input (`docs/UNKNOWNS.md`
 U54's whole-package boot question); and a `Goto` to a label a state does not declare is refused rather than
 compiled. No game data is written here.
+
+## U61. A class-level `var` declaration's record fields were not a rule — answered: the modifiers, the category and the editable bit agree on 11,317 of 11,317
+
+The change loop refused every edit to a `var` line because the writer had no rule for the property record it
+belongs to. `tools/uscript-vars.py` (`make class-var-records`, `inventory/class_var_records.csv`, `--check` in
+`make ci`) parses the class text's depth-0 `var` declarations (active `#ifdef` arms only, comments and strings
+blanked) and matches them to the class's property records: **11,317 of 11,462** matched (145 records carry no
+declaration in the active text, 56 declaration lines do not parse; the text spells 11,351 parsed
+declarations). The fields are a rule:
+
+* `PropertyFlags` carries the OR of the declaration's modifier bits (`MOD_BITS`: `config` `0x4000`,
+  `globalconfig` `0x44000`, `const` `0x2`, `localized` `0x8000`, `transient` `0x2000`, `native` `0x1000`,
+  `editconst` `0x20000`, `editconstarray` `0x40`, `noexport` `0x800000`, `cache` `0x1000000`,
+  `deprecated` `0x20000000`, `travel` `0x10000`, `export` `0x8`, `editinline` `0x04000000`,
+  `editinlineuse` `0x14000000`, `input` `0x4`, `automated` `0xc0000000`, `edfindable` `0x8000000`;
+  `private`/`protected`/`public` none) — **0 of 11,317** records miss a bit their declaration spells;
+* the editable bit `0x1` is set exactly when the record carries a Category, and the Category index is the
+  class's own name for `var()` or `automated`, the spelled name for `var(X)`, `0` for a bare `var` —
+  **0 disagreements**;
+* the residual bits (`residual_bits`) are the type's word and the class's `replication` block: `0x20` for a
+  property a `reliable`/`unreliable if` entry names, `0x80000` for one in the `persistent` statement.
+
+`tools/uscript-package.py` imports the same parser and rule table so an `--edit` may change a class-level
+`var`'s modifiers or `var(X)` category and the writer rewrites the record (flags word, category index
+re-encoded and name appended if absent; type-reference bytes and replication bits carried): dropping
+`localized` from `StargateMenus/SGPageBase.TitleString` writes flags `0x408000` -> `0x400000`, file 285,884 ->
+**285,874**; adding `var(Display)` writes flags `0x408001`, category index 680, payload 13 -> 14 bytes, file
+**285,894** (`docs/COMPILE.md`). Adding/removing a `var`, changing its type or dimension, and an unmeasured
+modifier (`editinlinenotify` and the other unfitted words) are refused by name. **What remains open:** a
+`struct`/`enum` edit stays refused, `Core.Locale`'s declarations are inside the file's one block comment so
+its text declares none, and nothing boots the edited package.
