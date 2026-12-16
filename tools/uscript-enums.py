@@ -102,8 +102,19 @@ def parse_enum_decls(text):
 
 
 def enum_spans(text):
-    """`[(start, end)]` for every enum block: the region the change loop compiles as an `Enum` payload."""
-    return [(d["start"], d["end"]) for d in parse_enum_decls(text)]
+    """`[(start, end)]` for every enum block: the region the change loop compiles as an `Enum` payload.
+
+    The span ends on the block's closing `}` plus its terminating `;` when one follows: a declaration the
+    change loop drops (`--drop PACKAGE/CLASS.enum:NAME`) takes the `;` with the block, so the gate's
+    outside-a-body comparison must not see the semicolon left over as a changed token.
+    """
+    out = []
+    for d in parse_enum_decls(text):
+        e = d["end"]
+        if text.startswith(";", e):
+            e += 1
+        out.append((d["start"], e))
+    return out
 
 
 def enum_renames(old, new):

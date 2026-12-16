@@ -2782,3 +2782,26 @@ operand still names the removed export 1295`.
 **What it does not prove.** Nothing boots; an inline `struct`/`enum` `var` is still not *added*, a `var` added
 back with a default value writes no tag, a `delegate` is not added, and a middle removal from the name table
 stays refused.
+
+## A standalone `enum` declaration drops, and its `Enum` export goes with it (measured 2026-12-16)
+
+`--drop PACKAGE/CLASS.enum:NAME` removes a class text's standalone `enum NAME { ... };` declaration: the text
+loses the block (`drop_enum_declaration`; an `enum` declared inline on a `var` line belongs to that record and
+is refused here), the class's `Enum` export -- a member of the class chain, as the inline one is -- leaves the
+table and the chain relinks and renumbers like a `var` drop, and `enum_edit_problem(old, new, allowed=...)`
+admits the removal by name (`enum_spec`, the third spec prefix beside `var:` and `delegate:`). A record that
+still names the export -- a `ByteProperty` whose type reference is the enum, or an export whose
+class/outer/super is it -- keeps the declaration, refused by name. `tools/uscript-enums.py`'s `enum_spans` now
+ends on the block's terminating `;`, so the gate's outside-a-body comparison does not read the leftover
+semicolon as a changed token; `--tree-drop` cuts the same block out of the tree file, and `--check` drives
+`enum_spec`, the cutter, the allowed removal and the refusal of an enum the drop does not name.
+
+Measured through `tools/build.sh --target hybrid --emit --drop IpDrv/MasterServerUplink.enum:EServerToMaster`
+(every stage PASS, manifest 17 identical + 1 expected edit, nothing boots):
+
+| drop | result |
+|---|---|
+| `IpDrv/MasterServerUplink.enum:EServerToMaster` | export 430 cut, `IpDrv.u` 83,120 -> **82,932**, exports 534 -> **533**; text 4,301 -> **4,146** characters (-155, -10 lines); 166 export fields and 93 payload fronts renumbered, 1 property record's reference moved, 0 body operands, 0 defaults references; 77 pairs exact / 0 differ, 83 bodies emitted |
+
+**What it does not prove.** Nothing boots; adding a standalone `enum` declaration and a struct's member set
+stay refused by name; a middle removal from the name table is still refused.

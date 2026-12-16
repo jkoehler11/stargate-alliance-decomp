@@ -3282,6 +3282,7 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     allow = {str(a).lower() for a in (allowed or ())}
     enum_allow = {d["inline"]["name"].lower() for d in uv.parse_class_vars(old, masked=o_mask)[0]
                   if d.get("inline") and ("var:" + d["name"].lower()) in allow}
+    enum_allow |= {enum_spec(a).lower() for a in allow if enum_spec(a)}
     ewhy = ue.enum_edit_problem(old, new, allowed=enum_allow)
     if ewhy:
         return ewhy
@@ -3503,6 +3504,19 @@ def delegate_spec(fname):
     return None
 
 
+def enum_spec(fname):
+    """`NAME` when a declaration spec names a class-level `enum` (`PACKAGE/CLASS.enum:NAME`), else None.
+
+    The prefix keeps a standalone `enum NAME { ... };` apart from a `var` (`var:`) and a `delegate`
+    (`delegate:`): an `enum` declaration is an `Enum` export of the class's member chain, so its removal is a
+    record-set edit the change loop's drop carries (`docs/COMPILE.md`). An `enum` declared inline on a `var`
+    line is that record's (`--drop ... var:NAME`).
+    """
+    if fname and fname.lower().startswith("enum:"):
+        return fname.split(":", 1)[1]
+    return None
+
+
 def _delegate_spans(text):
     """`[(name, start, end)]` for every active `delegate` declaration in `text` (offsets in `text`'s chars)."""
     masked = hr.compiler_text(text or "")
@@ -3572,6 +3586,47 @@ def drop_delegate_declaration(text, dname):
             break
     new_text = text[:start] + text[cut:]
     return new_text, (len(text) - len(new_text), text[start:cut].count("\n"))
+
+
+def drop_enum_declaration(text, ename):
+    """`(new_text, (chars, lines))` with the standalone `enum NAME { ... };` declaration cut out.
+
+    The block is the `enum` keyword through its `}` (the span `tools/uscript-enums.py` reads), its
+    terminating `;`, and the line ending plus one blank line after it -- the shape `drop_delegate_declaration`
+    cuts. An `enum` declared inline on a `var` line belongs to that record (`--drop ... var:NAME`) and is
+    refused here; a name the text declares zero or twice is refused rather than guessed.
+    """
+    decls = [d for d in ue.parse_enum_decls(text) if d["name"].lower() == ename.lower()]
+    if not decls:
+        raise ValueError("the text declares no `enum %s`" % ename)
+    if len(decls) > 1:
+        raise ValueError("the text declares `enum %s` %d times" % (ename, len(decls)))
+    d = decls[0]
+    for v in uv.parse_class_vars(text, masked=uv.active_arms(text))[0]:
+        if v["span"][0] <= d["start"] < v["span"][1]:
+            raise ValueError("`enum %s` is declared inline on `var %s`; drop the `var` instead"
+                             % (ename, v["name"]))
+    start, cut = d["start"], d["end"]
+    if text.startswith(";", cut):
+        cut += 1
+    for _ in range(2):
+        if text.startswith("\r\n", cut):
+            cut += 2
+        elif text.startswith("\n", cut):
+            cut += 1
+        else:
+            break
+    line_start = text.rfind("\n", 0, start) + 1
+    if text[line_start:start].strip() == "":
+        start = line_start
+    new_text = text[:start] + text[cut:]
+    return new_text, (len(text) - len(new_text), text[start:cut].count("\n"))
+
+
+def enum_declaration_export(pkg, kinds, hit, ename):
+    """The class's `Enum` export named `ename` (a standalone declaration's `Enum` is a member of the class)."""
+    return [e for e in pkg.exports if kinds.get(e["index"] + 1) == "Enum"
+            and e["outer"] == hit["index"] + 1 and pkg.name(e["name"]).lower() == ename.lower()]
 
 
 def delegate_declaration_export(pkg, kinds, hit, dname):
@@ -4741,6 +4796,168 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if new_texts:
                 after_d.update({k.lower(): v for k, v in new_texts.items()})
             pop_name_tail(pkg, after_d, exp["name"], name_floor, st)
+            continue
+        ename = enum_spec(fname)
+        if ename is not None:
+            # A class text's standalone `enum NAME { ... };` declaration is an `Enum` export of the class's
+            # member chain: removing the declaration removes that export, cuts the block and relinks the chain
+            # like a `var` drop. A record that still names the export keeps it, refused by name (the
+            # inline-enum rule); an inline `enum` on a `var` line is that record's (`var:NAME`).
+            if state is not None:
+                problems.append("%s.enum %s: an `enum` is declared at class level, not in state %r"
+                                % (cls_name, ename, state))
+                continue
+            hite = enum_declaration_export(pkg, kinds, hit, ename)
+            if not hite:
+                problems.append("%s carries no `Enum` export for `enum %s`" % (cls_name, ename))
+                continue
+            if len(hite) > 1:
+                problems.append("%s carries %d `Enum` exports named %s" % (cls_name, len(hite), ename))
+                continue
+            exp = hite[0]
+            decl_owner = hit
+            cascade = {exp["index"] + 1}
+            frontier = [exp["index"] + 1]
+            while frontier:
+                head = frontier.pop()
+                for x in pkg.exports:
+                    if x["index"] + 1 in cascade or x["outer"] != head:
+                        continue
+                    cascade.add(x["index"] + 1)
+                    frontier.append(x["index"] + 1)
+            refs = []
+            for x in pkg.exports:
+                if x["index"] + 1 in cascade:
+                    continue
+                if x["class"] in cascade:
+                    refs.append("export %d's class" % (x["index"] + 1))
+                if x["outer"] in cascade:
+                    refs.append("export %d's outer" % (x["index"] + 1))
+                if x["super"] in cascade:
+                    refs.append("export %d's super" % (x["index"] + 1))
+                if kinds.get(x["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"}):
+                    px = blobs.get(x["index"])
+                    if not px:
+                        continue
+                    tx = property_tail(px, prop_front(px)[1])
+                    if tx and any(v == exp["index"] + 1 for _o, v in tx[2]):
+                        refs.append("%s %s names it as its type" % (kinds.get(x["index"] + 1),
+                                                                    pkg.name(x["name"])))
+            if refs:
+                problems.append("%s.enum %s is named by %s; a record that names the enum keeps it"
+                                % (cls_name, ename, ", ".join(refs[:3])))
+                continue
+            middle = any(g != len(pkg.exports) for g in cascade)
+            key = next((k for k in texts if k.lower() == cls_name.lower()), None)
+            old_text = texts[key][0] if key else ""
+            try:
+                edited, cut = drop_enum_declaration(old_text, ename)
+            except ValueError as exc:
+                problems.append("%s.%s: %s" % (pname, cls_name, exc))
+                continue
+            if new_texts is not None and cls_name.lower() in new_texts \
+                    and new_texts[cls_name.lower()] != edited:
+                problems.append("%s: the tree's text and the derived text differ; a drop cuts exactly one "
+                                "declaration" % cls_name)
+                continue
+            if new_texts is None:
+                new_texts = {}
+            new_texts[cls_name.lower()] = edited
+            kid = child_text_export(pkg, hit)
+            if kid is None:
+                problems.append("%s: %s carries no ScriptText to edit" % (pname, cls_name))
+                continue
+            raw = pkg.data[kid["offset"]:kid["offset"] + kid["size"]]
+            counted = kid["index"] in text_written
+            blobs[kid["index"]] = text_payload(raw, edited)
+            text_written[kid["index"]] = edited
+            if not counted:
+                st["texts"] += 1
+                st["texts_changed"] += 1
+                if len(blobs[kid["index"]]) != len(raw):
+                    st["texts_resized"] += 1
+            gone = exp["index"] + 1
+            st["dropped_at"] = gone
+            st["dropped_set"] = sorted(cascade)
+            st["cascade_children"] = len(cascade) - 1
+            st["cascade_names"] = sorted(pkg.name(e["name"]) for e in pkg.exports
+                                         if e["index"] + 1 in cascade and e["index"] + 1 != gone)
+            st["super_remaps"] = {}
+            st["override_keys"] = []
+            owner_names = owner_map(pkg.exports, lambda e: pkg.name(e["name"]))
+            pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cascade]
+            for g in cascade:
+                blobs.pop(g - 1, None)
+            members = [decl_owner] + [x for x in pkg.exports
+                                      if x is not decl_owner and x["outer"] == decl_owner["index"] + 1
+                                      and kinds.get(x["index"] + 1) != "TextBuffer"]
+            removed_next = {}
+            for x in members:
+                if x["index"] + 1 in cascade:
+                    try:
+                        removed_next[x["index"] + 1] = member_next(pkg, blobs, x, kinds.get(x["index"] + 1))
+                    except (ValueError, IndexError, sd.Refused, struct.error):
+                        removed_next[x["index"] + 1] = 0
+
+            def survivor(v):
+                seen2 = set()
+                while v in cascade and v not in seen2:
+                    seen2.add(v)
+                    v = removed_next.get(v) or 0
+                return v if v not in cascade else 0
+
+            for target in members:
+                pay = blobs.get(target["index"])
+                if not pay:
+                    continue
+                tk = kinds.get(target["index"] + 1)
+                if target is decl_owner:
+                    try:
+                        tvals, _tend = front_at(pay, target["name"], front_len(pkg, target))
+                    except (ValueError, IndexError, sd.Refused, struct.error):
+                        continue
+                    if len(tvals) <= 3 or tvals[3] not in cascade:
+                        continue
+                    blobs[target["index"]] = set_front(pay, target["name"], {3: survivor(tvals[3])},
+                                                       front_len(pkg, target))
+                    slot = 3
+                else:
+                    nxt = member_next(pkg, blobs, target, tk)
+                    if nxt not in cascade:
+                        continue
+                    new_next = survivor(nxt)
+                    if tk in PROPERTY_KINDS or tk in ("PointerProperty", "Enum", "Const"):
+                        blobs[target["index"]] = set_prop_next(pay, new_next)
+                    else:
+                        blobs[target["index"]] = set_front(pay, target["name"], {2: new_next},
+                                                           front_len(pkg, target))
+                    slot = 2
+                st.setdefault("fronts_touched", set()).add(target["index"])
+                st.setdefault("fronts_touched_pre", set()).add(target["index"])
+                st["relinked"] += 1
+                st.setdefault("link_keys", []).append((owner_names.get(target["outer"], ""),
+                                                       pkg.name(target["name"]), tk, slot))
+            if middle:
+                blobs, ren_problems = renumber_after_removal(pkg, blobs, cascade, st)
+                if st.get("fronts_touched_pre"):
+                    moved_touched = {(k + 1) - sum(1 for g in cascade if g < k + 1) - 1
+                                     for k in st["fronts_touched_pre"]}
+                    st["fronts_touched"] = set(st.get("fronts_touched") or ()) | moved_touched
+                    st["fronts_touched_pre"] = set()
+                text_written = {(k - sum(1 for g in cascade if g <= k + 1)): v
+                                for k, v in text_written.items()}
+                if ren_problems:
+                    problems.extend(ren_problems)
+                    continue
+            dropped[exp["index"]] = (cls_name, "enum:" + ename, cut, len(old_text), len(edited))
+            st["dropped"] += 1
+            st["relax_gone"] = 1 if relax_gone else 0
+            after_e = {}
+            for k, v in (texts or {}).items():
+                after_e[k.lower()] = v[0] if isinstance(v, tuple) else v
+            if new_texts:
+                after_e.update({k.lower(): v for k, v in new_texts.items()})
+            pop_name_tail(pkg, after_e, exp["name"], name_floor, st)
             continue
         cands = declaration_export(pkg, kinds, hit, fname, state)
         if state is None and len(cands) > 1:
@@ -7989,6 +8206,11 @@ def check(_args):
             or split_decl_spec("Probe.delegate:OnDone")[3] != "delegate:OnDone"):
         print("FAIL uscript-package: delegate_spec reads %r" % (delegate_spec("delegate:OnDone"),))
         return 1
+    if (enum_spec("enum:EMode") != "EMode" or enum_spec("var:Count") is not None
+            or enum_spec("delegate:OnDone") is not None
+            or split_decl_spec("Probe.enum:EMode")[3] != "enum:EMode"):
+        print("FAIL uscript-package: enum_spec reads %r" % (enum_spec("enum:EMode"),))
+        return 1
     dbase = ("class P extends Actor;\r\n\r\n"
              "// delegate OnCommented(int A);\r\n"
              "delegate OnDone(int A);\r\n\r\n"
@@ -8238,6 +8460,25 @@ def check(_args):
     if not why or "enum declaration" not in why:
         print("FAIL uscript-package: adding an enum declaration was not refused: %r" % why)
         return 1
+    ecut, einfo = drop_enum_declaration(ebase, "EMode")
+    if ecut != "class Probe extends Actor;\r\n" or einfo != (len(ebase) - len(ecut), 5):
+        print("FAIL uscript-package: drop_enum_declaration cut %r (%r)" % (ecut, einfo))
+        return 1
+    if uncompiled_edit_problem(ebase, ecut, allowed=("enum:EMode",)) is not None:
+        print("FAIL uscript-package: a dropped `enum EMode` was refused: %r"
+              % uncompiled_edit_problem(ebase, ecut, allowed=("enum:EMode",)))
+        return 1
+    if uncompiled_edit_problem(ebase, ecut, allowed=("enum:EOther",)) is None:
+        print("FAIL uscript-package: an enum removal the drop does not name was allowed")
+        return 1
+    try:
+        drop_enum_declaration(ibase, "EShape")
+        print("FAIL uscript-package: drop_enum_declaration cut an inline `var` enum")
+        return 1
+    except ValueError as exc:
+        if "inline" not in str(exc):
+            print("FAIL uscript-package: drop_enum_declaration refused an inline enum as %r" % (exc,))
+            return 1
     why = uncompiled_edit_problem(ebase, ebase.replace("EMode", "EOther"))
     if why is not None:
         print("FAIL uscript-package: renaming an enum declaration was refused: %r" % why)
@@ -8441,7 +8682,9 @@ def run_tree_edits(args):
             new, cut = (drop_var_declaration(text, var_spec(fname)) if var_spec(fname) is not None
                         else (drop_delegate_declaration(text, delegate_spec(fname))
                               if delegate_spec(fname) is not None
-                              else drop_declaration(text, fname, state=state)))
+                              else (drop_enum_declaration(text, enum_spec(fname))
+                                    if enum_spec(fname) is not None
+                                    else drop_declaration(text, fname, state=state))))
         except (ValueError, OSError) as exc:
             print("FAIL uscript-package: --tree-drop %s: %s" % (spec, exc))
             bad += 1
