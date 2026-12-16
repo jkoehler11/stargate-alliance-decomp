@@ -8653,3 +8653,35 @@ the declaration: over the 337 shipped Net payloads `RepOffset` reads `0xffff` 13
 307 19 and other offsets otherwise. What would settle it: the compiler-side writer of `RepOffset` (or its
 consumer in the replication channel) read from the image, and a rule that reproduces those 337 values. Nothing
 boots the edited packages.
+
+
+## U68. A declaration's signature was refused — answered: the parameter, return and local records are a scored rule, and a same-arity signature edit compiles (measured 2026-12-16)
+
+**Observed.** `uncompiled_edit_problem` compared the header tokens (keyword through the parameter list) and
+refused every function declaration whose **signature** changed ("a declaration is written by --drop/--add, not by
+editing its signature"). Nothing said what a parameter, return or local record *is*, so no writer could rebuild
+one.
+
+**The rule.** `tools/uscript-signature-records.py` (`make signature-records`, `inventory/signature_records.csv`,
+`--check` in `make ci`) walks every `Function`'s `Children` chain against the class text: the chain is the
+parameters, then `ReturnValue`, then the locals; a parameter's `PropertyFlags` is the type's word OR 0x80 OR one
+bit per modifier word (out 0x100, optional 0x10, const 0x1, **coerce 0x800**); a return value's is the word OR
+0x580; a local's is the word alone; `ArrayDim` is the resolved `[n]`; the reference is `type_reference` except
+for `ArrayProperty`, whose reference is the compiler's `Inner` record (same name, `Outer` = the array record,
+class = the element's property class). Corpus: **21,126** records over **10,148** functions (10,135 chain),
+kind 21,081, dim 21,081, flags 21,079, ref 20,970 + 111 inner, **2** differ, 45 chain (13 functions). Three
+fixes: coerce 97 of the 107 old misses; a `ByteProperty` writes its reference even when 0 (308 records);
+`type_reference` filters an import by its class and a bare `class` is `class<Object>`; `load_type_words` never
+read its `local_words.csv` supplement (`if path is None` after `path` was rebound).
+
+**The writer.** `uncompiled_edit_problem` admits a header change at the same parameter count and return-value
+presence; `apply_signature_edits` validates each changed record against the old declaration's rule and rebuilds
+it (name index appended, record class moved on a kind change, flags/dim written, reference carried or
+re-resolved). Measured on `IpDrv/InternetLink`: `int GetLastError()` -> `byte` 83,120 -> 83,122; `coerce string
+Str` -> 83,127; `IpAddr Arg` -> `IpAddr Thing` -> 83,134; `string Str` -> `name Str` -> 83,118; every stage PASS,
+manifest 17 identical + 1 expected edit.
+
+**What remains open.** A parameter added or removed and a return value gained or dropped (record-set edits --
+`--drop`/`--add`); a state-nested declaration's signature; an `array<>` element-type change (it rewrites the
+`Inner` record); `docs/UNKNOWNS.md` U67's `RepOffset`. What would settle them: the `Inner`-record writer for
+arrays, the state path of `apply_signature_edits`, and a record-set signature edit built on `--drop`/`--add`.

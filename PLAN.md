@@ -24289,3 +24289,33 @@ no decompiled output, no boot.
   parser), the artifact index/hashes loop, and the three measured `tools/build.sh --target hybrid --emit`
   runs.
 
+
+### Execution notes (2026-12-16, a declaration's signature compiles at the same arity)
+
+- **Task.** PLAN 6.1's compile stage refused every function declaration whose **signature** changed (the last
+  header refusal in `docs/COMPILE.md`; `docs/UNKNOWNS.md` U68). Nothing measured what a parameter, return or
+  local record *is*, so no writer could rebuild one.
+- **Measured rule + artifact.** `tools/uscript-signature-records.py` (`make signature-records`,
+  `inventory/signature_records.csv`, `--check` in `make ci`, a generated block in `docs/COMPILE.md`): **21,126**
+  records over **10,148** functions (10,135 chain exactly), kind 21,081, dim 21,081, flags 21,079, ref 20,970 +
+  111 inner, **2 differ**, 45 chain (13 functions).
+- **Corrections the census found.** `coerce` is 0x800 (97 of 107 misses); a `ByteProperty` writes its type
+  reference even when 0 (308 records; `property_payload` takes the kind); `type_reference` filters an import by
+  its own class (two `Font` imports in StargateGame) and a bare `class` is `class<Object>`; `load_type_words`
+  never read its `local_words.csv` supplement (`if path is None` after `path` was rebound) -- fixed.
+- **Writer.** `uncompiled_edit_problem` admits a header change at the same arity/return presence;
+  `apply_signature_edits` rebuilds the changed child records from `sig_child_specs` (name index appended,
+  record class moved on a kind change, flags/dim written, reference carried or re-resolved). `--check` drives
+  parameter type/modifier/dim/name and return-type admits plus the parameter add/remove refusals and the bits.
+- **Measured edits.** `tools/build.sh --target hybrid --emit --edit IpDrv/InternetLink=...`: `int GetLastError()`
+  -> `byte` 83,120 -> 83,122 (ReturnValue IntProperty 12 bytes -> ByteProperty 13, ref `[0]`); `coerce string
+  Str` -> 83,127 (flags 0x400080 -> 0x400880); `IpAddr Arg` -> `IpAddr Thing` -> 83,134 (record name appended);
+  `string Str` -> `name Str` -> 83,118 (record class StrProperty -> NameProperty). Each every stage PASS,
+  manifest **17 identical + 1 expected edit**.
+- **Docs.** `docs/COMPILE.md` (new section + generated block, the earlier signature-refusal sentence corrected),
+  `docs/L1_READINESS.md`, `docs/UNKNOWNS.md` U68, `docs/REBUILD.md`, `Makefile` (`signature-records`), this note.
+- **Not in this PR.** A parameter added or removed and a return value gained or dropped (record-set edits); a
+  state-nested declaration's signature; an `array<>` element-type change; `--keep-payload-sizes` resize; U67's
+  `RepOffset`; nothing boots (the disc experiment belongs to the runtime stream).
+- **Gates.** `make ci` (`uscript-signature-records --check` + its doc block; `uscript-package --check` drives the
+  signature gate and the flag-bit fixtures), the artifact index/hashes loop, the four measured builds.

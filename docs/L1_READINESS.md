@@ -1704,3 +1704,21 @@ which the old `end-4` read as half the word on 247 payloads). Built: `Engine/Con
 A `replication { }` entry that flips a function's `Net` bit is refused by name: its 9-byte tail carries a
 `RepOffset` u16 no rule derives (`docs/UNKNOWNS.md` U67). A modifier edit on a replicated function now compiles
 too. Nothing boots.
+
+
+## A declaration's signature compiles at the same arity (measured 2026-12-16)
+
+`tools/uscript-signature-records.py` scores every function-owned record (`Function`'s `Children` chain) against
+the declaration the class text spells: **21,126** records over **10,148** functions (10,135 chain exactly),
+kind 21,081, `ArrayDim` 21,081, `PropertyFlags` 21,079, type reference 20,970 `yes` + 111 `ArrayProperty`
+`Inner` records, **2** rows differ and 45 are `chain` (13 functions whose shipped chain does not spell the
+declaration's order). The writer (`apply_signature_edits`) compiles a parameter's type, modifier words, dimension
+or name and a return type through `tools/build.sh --target hybrid --emit --edit`: `IpDrv/InternetLink`
+`int GetLastError()` -> `byte` (83,120 -> 83,122; record IntProperty -> ByteProperty, ref `[0]`), `coerce string
+Str` (83,120 -> 83,127; flags 0x400080 -> 0x400880), `IpAddr Arg` -> `IpAddr Thing` (83,120 -> 83,134; record
+name appended), `string Str` -> `name Str` (83,120 -> 83,118; record class StrProperty -> NameProperty) -- every
+stage PASS, manifest 17 identical + 1 expected edit. Three corrections came out of the census: `coerce` is 0x800
+(not 0x20, `CPF_Net`), a `ByteProperty` writes its reference even when 0, and `type_reference` filters an import
+by its class (two `Font` imports in StargateGame). A parameter added or removed, a return value gained or
+dropped, a state declaration's signature and an `array<>` element-type change stay refused by name. Nothing
+boots.

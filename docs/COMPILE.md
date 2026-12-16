@@ -1989,8 +1989,9 @@ byte-identical** and a state's own code is an input the change loop compiles:
 The refusal gate no longer treats a state code-block edit as uncompiled: `uncompiled_edit_problem` admits the
 state-scope token spans when the emitter's State-code artifact is present (`state_ok`), while a `var` line's
 modifiers or category compile into its property record and an enum declaration's members into its `Enum`
-export payload (the two sections below); a `struct` edit or a
-function declaration's **signature** is still refused by name (its **modifier words** compile into the
+export payload (the two sections below), and a function declaration's **signature** compiles at the same
+arity (`apply_signature_edits`, the signature section below); only a parameter added or removed or a
+return value gained or dropped is still refused by name (its **modifier words** compile into the
 `FunctionFlags` dword, and a modifier-carrying declaration is inside its span -- the section below).
 `uscript-emit.py --check` drives the
 synthetic label/table/padding case and the extractor's declaration skipping, and its artifact check holds the
@@ -2298,6 +2299,57 @@ on a replicated function (the word is no longer read at `end-4` for a Net one). 
 9 bytes with a `RepOffset` u16 after the flags and a non-Net one's is 7, so flipping the bit adds or drops two
 bytes whose value no rule derives (`0xffff` 138 times, `0` 17 times and other offsets over the 337 shipped Net
 payloads; `docs/UNKNOWNS.md` U67). Nothing boots.
+
+## A declaration's signature compiles at the same arity (measured 2026-12-16)
+
+A function/event declaration's **signature** was the change loop's last header refusal: a parameter's type, its
+modifier words (`out`/`optional`/`coerce`/`const`), its dimension or its name, or a return type. They are records
+of their own -- the `Function`'s `Children` chain -- so a signature edit is a record edit, and
+`tools/uscript-signature-records.py` (`make signature-records`, `inventory/signature_records.csv`, `--check` in
+`make ci`) scores the rule on the 18 packages against the class text:
+
+<!-- generated:signature-records -->
+**21,126 function-owned records over 10,148 functions follow the signature's rule, and the residue is named** (`inventory/signature_records.csv`; `tools/uscript-signature-records.py`): of the **21,126** records whose function the class text declares (11,047 parameters, 3,400 return values, 6,679 locals), **10,135 of 10,148** functions chain `parameters, ReturnValue, locals` exactly, the kind agrees on **21,081**, `ArrayDim` on **21,081 of 21,126**, `PropertyFlags` on **21,079 of 21,126** (the type word OR the modifier bits -- `out` 0x100, `optional` 0x10, `const` 0x1, `coerce` 0x800, `Parm` 0x80; a return value OR 0x580; a local the word alone), and the type reference on **20,970 of 21,126** (`yes`) plus **111** `ArrayProperty` records whose reference is the compiler's `Inner` record, which agrees with the element's property class.
+
+Residue: **2** rows `differ` and **45** `chain`; **2,272** functions carry no unique declaration in their class text and **52** signatures do not parse (`note` on each row names the field that disagrees). The `coerce` word is 0x800, not 0x20: 0x20 is `CPF_Net` and no shipped parameter record carries it for a `coerce` modifier.
+<!-- /generated -->
+
+Three corrections the census found:
+
+* **`coerce` is 0x800**, not 0x20: 0x20 is `CPF_Net`, and 97 of the 107 records the old `--add` rule missed were
+  this bit (`param_flags` replaces the inline bits in the `--add` path and the new writer);
+* **a `ByteProperty` writes its type reference even when it is 0** (no enum): 308 records carry that trailing
+  `0x00` and a payload without it is one byte short (`property_payload` takes the kind now);
+* **`type_reference` filters an import by its own class**, because `StargateGame` imports `Font` twice -- as
+  `Class` and as an `ObjectProperty` -- and the first import of a name answered a property for 31 records; a bare
+  `class` parameter is `class<Object>` (reference pair the `Class` metaclass and `Object`: Core 3, Engine -3,
+  UWindow -9). `load_type_words` also never read its `inventory/local_words.csv` supplement (the `if path is None`
+  test after `path` had been rebound); 179 local-only keys were missing from the writer's word table.
+
+The writer: `uncompiled_edit_problem` admits a header change within the same declaration set when the parameter
+count and the presence of a return value are unchanged (a parameter added or removed, or a return value gained
+or dropped, stays a record-set edit for `--drop`/`--add`, refused by name). `apply_signature_edits` then walks
+each changed declaration's `Children` chain, validates each changed record against the declaration's **old** rule
+(kind, `PropertyFlags`, `ArrayDim` -- a record the rule cannot explain is refused, not rewritten), and rebuilds
+it from the new rule: the export's name index moves to a renamed parameter (the name appended when the table
+lacks it), the record's class moves when the property kind changes, `ArrayDim` is `resolve_dim` against the class
+and its ancestors' `const`s, and the reference bytes are **carried** when the kind and the reference type name
+are unchanged or rebuilt by `type_reference` when the type changed. An `array<>` element-type change is refused
+by name (it rewrites the `Inner` record).
+
+Measured through `tools/build.sh --target hybrid --emit --edit IpDrv/InternetLink=...` -- all four every stage
+PASS, manifest **17 identical + 1 expected edit**:
+
+| edit | result |
+|---|---|
+| `native function int GetLastError();` -> `byte` | `ReturnValue` IntProperty 0x580 12 bytes -> **ByteProperty** 0x580 refs `[0]` 13 bytes; `IpDrv.u` 83,120 -> **83,122** |
+| `StringToIpAddr( string Str, ... )` -> `coerce string Str` | `str` `PropertyFlags` 0x400080 -> **0x400880**; `IpDrv.u` 83,120 -> **83,127** (text 7 longer) |
+| `IpAddrToString( IpAddr Arg )` -> `( IpAddr Thing )` | child record name `Arg` -> **`Thing`** (name appended); `IpDrv.u` 83,120 -> **83,134** |
+| `bool StringToIpAddr( string Str, ... )` -> `name Str` | `str` record class **StrProperty -> NameProperty**, flags 0x400080 -> **0x80**; `IpDrv.u` 83,120 -> **83,118** |
+
+**What it does not prove.** Nothing boots. A parameter added or removed, a return value gained or dropped, a
+state-nested declaration's signature, an `array<>` element-type change and a resize under `--keep-payload-sizes`
+are refused by name; `docs/UNKNOWNS.md` U67's `RepOffset` is untouched.
 
 ## What still has to be true before 3.6 can start
 
