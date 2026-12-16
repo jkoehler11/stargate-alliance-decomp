@@ -70,6 +70,7 @@ MOD_BITS = {
     "travel": 0x10000,
     "export": 0x8,
     "editinline": 0x04000000,
+    "editinlinenotify": 0x44000000,
     "editinlineuse": 0x14000000,
     "editconstarray": 0x40,
     "input": 0x4,
@@ -81,8 +82,7 @@ MOD_BITS = {
 }
 # Modifier words the corpus spells on a `var` line whose bit is not fitted (so an edit adding or removing
 # one is refused by name rather than written with a guessed word).
-UNFITTED_MODS = {"editinlinenotify", "duplicatetransient", "noimport", "atomic", "repnotify",
-                 "nontransactional"}
+UNFITTED_MODS = {"duplicatetransient", "noimport", "atomic", "repnotify", "nontransactional"}
 MOD_WORDS = set(MOD_BITS) | UNFITTED_MODS
 
 COLUMNS = ["package", "class", "property", "record", "kind", "declared_type", "modifiers", "category",
@@ -174,48 +174,96 @@ def _split_top(text):
     return segs
 
 
+VAR_START = re.compile(r"(?mi)^[ \t]*var\b")
+
+
 def parse_class_vars(text, masked=None):
     """`(decls, problems)`: every class-level `var` declaration in `text`, in declaration order.
 
     Each decl is a dict: `name`, `type`, `dim` (the `[n]` text or None), `modifiers` (sorted tuple),
-    `category` (None for a bare `var`, "" for `var()`, the spelled name for `var(X)`), `span` (start, end)
-    over the whole `var ... ;` statement, and `raw`. `masked` is the arm-blanked text when the caller
-    already has it (`tools/uscript-package.py`'s pair check does), so both tools parse the same bytes.
+    `category` (None for a bare `var`, "" for `var()`, the spelled name for `var(X)`), `inline` (None, or
+    `{"kind", "name", "span", "body_key"}` for a declaration that declares its own `enum`/`struct` in a brace
+    block -- `var(Display) enum EType { ... } X;`), `span` (start, end) over the whole `var ... ;` statement,
+    and `raw`. `masked` is the arm-blanked text when the caller already has it (`tools/uscript-package.py`'s
+    pair check does), so both tools parse the same bytes.
+
+    The statement ends at the first `;` outside braces: a UE2 class text may declare its enum (or struct)
+    inline -- 56 inline enums and 2 inline structs over the 18 packages -- so the block's braces are not the
+    statement's end, and a `var` inside an inline struct is at depth 1 and skipped by the depth test. The
+    keyword is case-insensitive (eight declarations over the corpus spell it `Var`), while the type and name
+    keep the text's spelling.
     """
     problems = []
     arms = active_arms(text) if masked is None else masked
     masked, depth = _masked_depth(arms, masked=arms)
     decls = []
-    for m in re.finditer(r"(?m)^[ \t]*var\b", masked):
+    for m in VAR_START.finditer(masked):
         if depth[m.start()] != 0:
             continue
-        semi = masked.find(";", m.end())
-        if semi < 0:
+        i, nest, semi = m.end(), 0, None
+        while i < len(masked):
+            c = masked[i]
+            if c == "{":
+                nest += 1
+            elif c == "}":
+                nest -= 1
+                if nest < 0:
+                    break
+            elif c == ";" and nest == 0:
+                semi = i
+                break
+            i += 1
+        if semi is None:
             problems.append("a `var` at %d has no terminating `;`" % m.start())
             continue
         body = masked[m.start():semi + 1]
-        if "{" in body or "}" in body:
-            problems.append("a `var` at %d spans a brace" % m.start())
-            continue
-        mm = re.match(r"\s*var\s*(?:\(([^)]*)\))?\s*", body)
+        mm = re.match(r"\s*var\s*(?:\(([^)]*)\))?\s*", body, re.I)
         paren = (mm.group(1) or "").strip() if mm.group(1) is not None else None
-        rest = body[mm.end():].rstrip(";").strip()
+        brace = body.find("{")
+        head = body[mm.end():brace if brace >= 0 else len(body)].rstrip(";").strip()
         mods = []
         while True:
-            m2 = re.match(r"^([A-Za-z_]\w*)\s+(.*)$", rest, re.S)
+            m2 = re.match(r"^([A-Za-z_]\w*)\s+(.*)$", head, re.S)
             if m2 and m2.group(1).lower() in MOD_WORDS:
                 mods.append(m2.group(1).lower())
-                rest = m2.group(2)
+                head = m2.group(2)
             else:
                 break
-        rest = re.sub(r"\s+", " ", rest).strip()
-        segs = _split_top(rest)
+        head = re.sub(r"\s+", " ", head).strip()
+        inline = None
+        if brace >= 0:
+            mi = re.match(r"^(enum|struct)\s+([A-Za-z_]\w*)$", head, re.I)
+            if not mi:
+                problems.append("a `var` at %d spans a brace and declares neither an inline `enum` nor an "
+                                "inline `struct`: %r" % (m.start(), body.strip()[:80]))
+                continue
+            k, j = brace, 0
+            while k < len(body):
+                if body[k] == "{":
+                    j += 1
+                elif body[k] == "}":
+                    j -= 1
+                    if j == 0:
+                        break
+                k += 1
+            if j != 0:
+                problems.append("a `var` at %d has an unbalanced brace block" % m.start())
+                continue
+            block = body[brace:k + 1]
+            typ = head
+            inline = {"kind": mi.group(1).lower(), "name": mi.group(2),
+                      "span": (m.start() + brace, m.start() + k + 1),
+                      "body_key": re.sub(r"\s+", " ", block).strip()}
+            tail = body[k + 1:].rstrip(";").strip()
+        else:
+            typ, tail = None, head
+        segs = _split_top(tail)
         ok = True
-        for i, seg in enumerate(segs):
+        for n, seg in enumerate(segs):
             seg = seg.strip()
             if not seg:
                 continue
-            if i == 0:
+            if inline is None and n == 0:
                 m3 = re.match(r"^(.+?)\s+([A-Za-z_]\w*)\s*(?:\[([^\]]*)\])?$", seg)
                 if not m3:
                     ok = False
@@ -226,9 +274,10 @@ def parse_class_vars(text, masked=None):
                 if not m3:
                     ok = False
                     break
-                typ, name, dim = typ, m3.group(1), m3.group(2)
+                name, dim = m3.group(1), m3.group(2)
             decls.append({"name": name, "type": re.sub(r"\s+", " ", typ).strip(), "dim": dim,
                           "modifiers": tuple(sorted(set(mods))), "category": paren,
+                          "inline": dict(inline) if inline else None,
                           "span": (m.start(), semi + 1), "raw": text[m.start():semi + 1]})
         if not ok:
             problems.append("a `var` at %d does not parse: %r" % (m.start(), body.strip()[:80]))
@@ -250,7 +299,16 @@ def var_signature(d):
 
 # -- the census over the corpus --------------------------------------------------------------------------
 def census(system_dir):
-    """`(rows, stats)`: one row per class-level property record that its class text's `var` declares."""
+    """`(rows, stats)`: one row per class-level property record that its class text's `var` declares.
+
+    A record whose class text declares no `var` of its name is not left unexplained: a `delegate` declaration
+    (`delegate OnThing();` / `delegate bool OnThing(...) {}` -- the name is the identifier before the parameter
+    list, so a return type or `function` keyword may sit in front of it) makes the compiler synthesise a
+    `DelegateProperty` export named `__<Name>__Delegate`, and that pair is checked by name here (the bucket
+    `delegate_holder`). A `var ... pointer X;` declaration carries no property record at all -- `pointer` is a
+    native-only type the compiler erases from the export table -- so it is counted as `pointer_declarations`
+    and anything else a text declares with no record is `declaration_without_record`.
+    """
     usp = _module("usp", "uscript-package.py")
     from ue2pkg import Package
     rows, st = [], collections.Counter()
@@ -270,12 +328,19 @@ def census(system_dir):
             st["parse_problems"] += len(problems)
             st["declarations"] += len(decls)
             dmap = decl_map(decls)
+            holders = {"__%s__delegate" % m.group(1).lower() for m in
+                       re.finditer(r"(?mi)^[ \t]*delegate\b[^(\r\n]*?(\w+)\s*\(", active_arms(text))}
+            recnames = set()
             for e in pkg.exports:
                 if kinds.get(e["index"] + 1) not in usp.PROPERTY_KINDS or e["outer"] != ce["index"] + 1:
                     continue
                 nm = names[e["index"] + 1].lower()
+                recnames.add(nm)
                 if nm not in dmap:
-                    st["record_without_declaration"] += 1
+                    if nm in holders and kinds.get(e["index"] + 1) == "DelegateProperty":
+                        st["delegate_holder"] += 1
+                    else:
+                        st["record_without_declaration"] += 1
                     continue
                 d = dmap[nm]
                 pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
@@ -307,6 +372,13 @@ def census(system_dir):
                     "decl_bits": hex(db), "editable_bits": hex(eb), "residual_bits": hex(resid),
                     "verdict": verdict,
                 })
+            for nm, d in dmap.items():
+                if nm in recnames:
+                    continue
+                if d["type"].strip().lower() == "pointer":
+                    st["pointer_declarations"] += 1
+                else:
+                    st["declaration_without_record"] += 1
     return rows, st
 
 
@@ -328,10 +400,23 @@ def check(path):
         "var(Display) config float Scale;\n"
         "var localized string Text;\n"
         "var array<int> Items;\n"
+        "Var config int Capital;\n"
+        "var(Display) const enum EShape\n"
+        "{\n"
+        "\tS_A,\n"
+        "\tS_B,\n"
+        "} Shape;\n"
+        "var struct Pair\n"
+        "{\n"
+        "\tvar int X;\n"
+        "\tvar float Y;\n"
+        "} P2;\n"
+        "delegate OnThing(int A);\n"
+        "var private native const pointer Ptr;\n"
         "function DoIt() { var int Inside; }\n"
         "struct P { var float X; };\n"
         "var P Point;\n")
-    if problems or len(decls) != 7:
+    if problems or len(decls) != 11:
         print("FAIL uscript-vars: the synthetic class reads %d declarations (%s)" % (len(decls), problems))
         return 1
     dm = decl_map(decls)
@@ -339,6 +424,28 @@ def check(path):
             dm["scale"]["category"] != "Display" or dm["scale"]["modifiers"] != ("config",) or \
             dm["items"]["dim"] is not None or dm["point"]["type"] != "P" or "inside" in dm or "x" in dm:
         print("FAIL uscript-vars: the parser's fields do not match the synthetic declarations")
+        return 1
+    if dm["capital"]["modifiers"] != ("config",) or dm["capital"]["type"] != "int" or \
+            dm["shape"]["type"].lower() != "enum eshape" or not dm["shape"]["inline"] or \
+            dm["shape"]["inline"]["kind"] != "enum" or dm["shape"]["inline"]["name"] != "EShape" or \
+            dm["shape"]["modifiers"] != ("const",) or dm["shape"]["category"] != "Display" or \
+            dm["p2"]["type"].lower() != "struct pair" or dm["p2"]["inline"]["kind"] != "struct" or \
+            dm["ptr"]["type"] != "pointer" or "x" in dm or "y" in dm or "onthing" in dm:
+        print("FAIL uscript-vars: the parser does not read the capital-`Var`, inline `enum`/`struct` or "
+              "`pointer` shapes")
+        return 1
+    moved = parse_class_vars(
+        "class Probe extends Object;\n"
+        "var(Display) const enum EShape\n"
+        "{\n"
+        "\tS_A,\n"
+        "\tS_C,\n"
+        "} Shape;\n")[0]
+    if not moved or moved[0]["inline"]["body_key"] == dm["shape"]["inline"]["body_key"]:
+        print("FAIL uscript-vars: an inline enum's member list does not move its body key")
+        return 1
+    if rule_bits(("editinlinenotify",)) != 0x44000000:
+        print("FAIL uscript-vars: the editinlinenotify bit is not the fitted 0x44000000")
         return 1
     if rule_bits(("config", "globalconfig", "localized")) != (0x4000 | 0x44000 | 0x8000):
         print("FAIL uscript-vars: the modifier table does not OR as stored")
@@ -371,7 +478,7 @@ def check(path):
                 print("FAIL uscript-vars: %s.%s carries verdict %r" % (row["class"], row["property"], row["verdict"]))
                 return 1
     print("ok   uscript-vars: %d record row(s) re-derive their modifier, editable and residual bits and their "
-          "category; the parser reads 7 synthetic declarations" % n)
+          "category; the parser reads %d synthetic declarations" % (n, len(decls)))
     return 0
 
 
@@ -394,7 +501,8 @@ def main():
     write_csv(path, rows)
     print("matched %d record(s) to their class text's `var` declaration; %s; wrote %s"
           % (len(rows), ", ".join("%s %d" % (k, v) for k, v in sorted(st.items())), path))
-    return 0 if st["flags_differ"] == 0 and st["category_differ"] == 0 else 1
+    return 0 if not (st["flags_differ"] or st["category_differ"] or st["parse_problems"]
+                     or st["record_without_declaration"] or st["declaration_without_record"]) else 1
 
 
 if __name__ == "__main__":

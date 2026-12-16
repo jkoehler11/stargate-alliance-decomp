@@ -84,7 +84,7 @@ help:
 	@echo "  package-cascade  6.1: a Function that owns records (its parameters) dropped -- the records go with it, the table renumbered once (needs the dump)"
 	@echo "  package-order  6.3: the writer run three ways (two hash seeds, a reverse-order tree) -- the packages have to be the same bytes (needs the dump)"
 	@echo "  property-record  6.1: every function-owned property record in the corpus, joined to the declaration the class text spells (needs the dump)"
-	@echo "  class-var-records  the `var` line -> PropertyFlags/Category/ArrayDim rule, 11,317 of 11,462 matched (needs the dump)"
+	@echo "  class-var-records  the `var` line -> PropertyFlags/Category/ArrayDim rule, 11,382 of 11,462 matched (needs the dump)"
 	@echo "  package-children 6.1: drop a declaration and add it back with its parameter records -- the package must be the shipped file (needs the dump)"
 	@echo "  package-statedecl 6.1: a declaration nested in a state drops and adds back -- the state chain and its records (needs the dump)"
 	@echo "  class-chain    6.1: the super chain across packages -- what a declaration overrides, scored against the corpus (needs the dump)"

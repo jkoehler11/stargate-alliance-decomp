@@ -1561,3 +1561,44 @@ word and the class's `replication` block (`0x20` reliable/unreliable, `0x80000` 
 a payload **13 -> 14** bytes (**285,894**, the two-byte category index), each **17 identical + 1 expected
 edit**. Adding/removing a `var`, changing its type or dimension, and a modifier whose bit is not measured are
 refused by name. Nothing boots: the edited package is the disc experiment's input.
+
+## Every class-level property record's declaration is read, and a GUI class edits (measured 2026-12-16)
+
+`tools/uscript-vars.py`'s scan read 11,317 of the 11,462 class-level property records, and the residue was
+three declaration shapes it did not parse: **56** declarations that spell an inline `enum` in a brace block
+(`var(Display) enum ERenderStyle { STY_None, ... } Style;` on `Engine.Actor`) and **2** inline `struct`s
+(`var struct BeaconInfo { ... } Beacons[32];` on `IpDrv.ClientBeaconReceiver`, `Engine.TestInfo.ST`), **7**
+declarations whose keyword is capitalised `Var` (`StargateVehicles.AlkeshBombProjectile`'s `FearRadius`,
+`FearHeight`, `BombFearspot`, `bSpawnFearSpot`, `bInBlastRadius`; `StargateGame.UnrealPawn.BloodSmudgeCount`;
+`StargateGame.StaffCannonGun.TargetTexPanner`), and the **80** `DelegateProperty` records no `var` declares at
+all. All four are read or accounted for now (`inventory/class_var_records.csv`, `--check` in `make ci`):
+
+* the statement ends at its `;` outside braces, the inline block's type is `enum EName` / `struct Name`, and a
+  `var` inside the struct (depth 1) is skipped: the 58 records match their declarations —
+  **11,382 of 11,462** matched, 11,416 parsed declarations, **0 parse problems**;
+* the 80 records are the compiler's own holders, one per `delegate` declaration
+  (`delegate OnThing();` / `delegate bool OnClick(GUIComponent Sender);` makes `__<Name>__Delegate`, the name
+  being the identifier before the parameter list), checked by name and kind (`delegate_holder` 80);
+* the 34 declarations with no record are all `pointer` (`Core.Object.ObjectInternal`, `Engine.Sound.Handle`,
+  ...), a native-only type the compiler writes no `UProperty` for;
+* `editinlinenotify` is fitted (`0x44000000`, implying `editinline`'s `0x04000000`): the one record that spells
+  it, `GUI.GUIMultiComponent.Controls`, carries `0x44400001`, and the modifier table now has no unfitted word
+  the corpus uses.
+
+The change loop compiles those declarations too: `tools/build.sh --target hybrid --emit --edit ...` gives
+**17 identical + 1 expected edit** on
+
+* `GUI/GUIMultiComponent`, `editinlinenotify` dropped from `var(Menu) editinlinenotify array<GUIComponent>
+  Controls;`: record flags `0x44400001` -> `0x00400001`, `GUI.u` 658,290 -> **658,273** (text 17 bytes shorter,
+  148 `ScriptText` payloads written with 1 changed, pairs shifted 42, 800 functions / 719 emitted / 81 relays);
+* `Engine/Trigger`, `var() enum ETriggerType { ... } TriggerType;` -> `var(Collision) ...`: the record's
+  Category index 4 -> 12, payload 15 bytes both ways, `Engine.u` 3,090,635 -> **3,090,644** (text 9 bytes
+  longer; the resized payload is the `ScriptText`), 3,842 functions, 3,398 emitted, 444 relays, 0 carried.
+
+The GUI build first refused `moImageListMap.MapName`: that class carries **both** a `StrProperty` named
+`MapName` and a `GUILabel` default subobject named `MapName`, and the subobject splice keyed on
+`(container class, export name)` read the property record's payload as the 50-byte subobject block (`the
+payload reads None at 1`); the splice skips `PROPERTY_KINDS` exports now and the package writes. An edit to
+an inline block's members or name is still refused by name (the enum/struct is an `Enum`/`Struct` export of
+its own), as are a `var` added/removed/retyped and a modifier the table does not fit. Nothing boots: the
+edited packages are the disc experiment's input. `docs/UNKNOWNS.md` U61 carries the rule and the residue.

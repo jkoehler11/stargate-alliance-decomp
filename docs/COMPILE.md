@@ -1976,42 +1976,72 @@ committed rows. **What this does not prove.** Nothing boots: the edited package 
 `tools/uscript-vars.py` (`make class-var-records`, `inventory/class_var_records.csv`, `--check` in `make ci`)
 reads every class-level `var` line from the class text (depth 0, active `#ifdef` arms only, comments and
 strings blanked) and matches it to the property record the class owns: of **11,462** class-level property
-records **11,317** match a declaration (the text spells 11,351 parsed declarations; 145 records carry no
-declaration in the active text and 56 declaration lines do not parse). The record's fields are a rule:
+records **11,382** match a declaration and every one of the text's **11,416** parsed declarations is read with
+**0** parse problems. The three shapes a plain line scan missed are read now:
+
+* a declaration that spells its own type in a brace block — **56** inline `enum`s and **2** inline
+  `struct`s (`var(Display) enum ERenderStyle { STY_None, ... } Style;`, `var struct BeaconInfo { ... }
+  Beacons[32];`): the statement ends at its `;` outside the braces, the type is `enum EName` / `struct Name`,
+  and the block's members are carried as that declaration's own (`inline.body_key`);
+* a keyword spelled `Var` — **7** declarations in the corpus (`AlkeshBombProjectile`'s `FearRadius`/`FearHeight`/
+  `BombFearspot`/`bSpawnFearSpot`/`bInBlastRadius`, `UnrealPawn.BloodSmudgeCount`, `StaffCannonGun.TargetTexPanner`):
+  the scan is case-insensitive, as the language's keywords are;
+* the **80** `DelegateProperty` records the text declares no `var` for are the compiler's own holders, one per
+  `delegate` declaration (`delegate OnThing();` or `delegate bool OnClick(GUIComponent Sender);` makes
+  `__<Name>__Delegate`, the name being the identifier before the parameter list); checked by name and kind,
+  they are `delegate_holder` rather than an unexplained record. The **34** declarations left with no record are
+  all `pointer` — a native-only type the compiler writes no `UProperty` for (`Core.Object.ObjectInternal`,
+  `Engine.Sound.Handle`, ...).
+
+The record's fields are a rule:
 
 * `ArrayDim` is the declaration's `[n]`;
 * `PropertyFlags` is the word the declaration's modifiers OR together — measured bits: `config` `0x4000`,
   `globalconfig` `0x44000` (both bits), `const` `0x2`, `localized` `0x8000`, `transient` `0x2000`,
   `native` `0x1000`, `editconst` `0x20000`, `editconstarray` `0x40`, `noexport` `0x800000`,
   `cache` `0x1000000`, `deprecated` `0x20000000`, `travel` `0x10000`, `export` `0x8`,
-  `editinline` `0x04000000`, `editinlineuse` `0x14000000`, `input` `0x4`, `automated` `0xc0000000`,
-  `edfindable` `0x8000000`, and `private`/`protected`/`public` none — **0 of 11,317** records miss a bit
-  their declaration spells, and **0** carry the editable bit (`0x1`) without a Category;
+  `editinline` `0x04000000`, `editinlinenotify` `0x44000000` (implies `editinline`: one record,
+  `GUIMultiComponent.Controls`, flags `0x44400001`), `editinlineuse` `0x14000000`, `input` `0x4`,
+  `automated` `0xc0000000`, `edfindable` `0x8000000`, and `private`/`protected`/`public` none — **0 of
+  11,382** records miss a bit their declaration spells, and **0** carry the editable bit (`0x1`) without a
+  Category;
 * the Category name index is the class's own name for `var()` or an `automated` declaration, the spelled name
-  for `var(X)`, and `0` for a bare `var`: **11,317 of 11,317** agree;
+  for `var(X)`, and `0` for a bare `var`: **11,382 of 11,382** agree;
 * the residual bits (`residual_bits`, everything `PropertyFlags` carries beyond the declaration's own bits)
   are the type's word and the class's `replication` block — `0x20` when a `reliable`/`unreliable if` entry
   names the property and `0x80000` when the `persistent` statement does (`Pawn.EyeHeight` `0x80000`,
-  `Pawn.JumpZ` `0x84020`).
+  `Pawn.JumpZ` `0x84020`); an `automated` declaration carries the implied `editinline` bit there too.
 
 `tools/uscript-package.py` imports the same `parse_class_vars`, `rule_bits` and `category_name` for the
-change loop: an `--edit` may change a class-level `var` declaration's **modifiers or its `var(X)` category**,
-and the writer rewrites that property record — the old modifiers' bits cleared, the new ones set, the `0x1`
-editable bit following the category, the Category index re-encoded (the category name appended to the name
-table when the table does not spell it) and the record's type-reference bytes and replication bits carried.
-Adding or removing a `var`, changing its type or dimension, or a modifier whose bit is not in the table is
-refused by name: those are record-set edits or unmeasured words, not guesses. Measured through
-`tools/build.sh --target hybrid --emit --edit StargateMenus/SGPageBase=…`:
+change loop: an `--edit` may change a class-level `var` declaration's **modifiers or its `var(X)` category**
+— including a capital-`Var` declaration and one that spells its own type inline (`var(Display) enum EShape
+{ ... } Shape;`) — and the writer rewrites that property record — the old modifiers' bits cleared, the new
+ones set, the `0x1` editable bit following the category, the Category index re-encoded (the category name
+appended to the name table when the table does not spell it) and the record's type-reference bytes and
+replication bits carried. Adding or removing a `var`, changing its type or dimension, a modifier whose bit is
+not in the table, and an edit to an inline block's **members or name** (the enum/struct is an `Enum`/`Struct`
+export of its own, not the record's field) are refused by name: those are record-set edits or unmeasured
+words, not guesses. Measured through `tools/build.sh --target hybrid --emit --edit …`:
 
-| edit to `SGPageBase`'s `var localized string TitleString;` | result |
+| edit | result |
 |---|---|
-| `localized` dropped | every stage PASS; record flags `0x408000` -> `0x400000` (the string's word kept, `0x8000` cleared), `StargateMenus.u` **285,884 -> 285,874** (the class text 10 bytes shorter), pairs shifted 6, manifest **17 identical + 1 expected edit** |
-| `var(Display) localized string TitleString;` | every stage PASS; flags `0x408001`, category index 680 (`Display`), record payload **13 -> 14** bytes (a two-byte index), `StargateMenus.u` **285,884 -> 285,894** |
+| `StargateMenus/SGPageBase`: `localized` dropped from `var localized string TitleString;` | every stage PASS; record flags `0x408000` -> `0x400000` (the string's word kept, `0x8000` cleared), `StargateMenus.u` **285,884 -> 285,874** (the class text 10 bytes shorter), pairs shifted 6, manifest **17 identical + 1 expected edit** |
+| `StargateMenus/SGPageBase`: `var(Display) localized string TitleString;` | every stage PASS; flags `0x408001`, category index 680 (`Display`), record payload **13 -> 14** bytes (a two-byte index), `StargateMenus.u` **285,884 -> 285,894** |
+| `GUI/GUIMultiComponent`: `editinlinenotify` dropped from `var(Menu) editinlinenotify array<GUIComponent> Controls;` | every stage PASS; the record's `PropertyFlags` `0x44400001` -> `0x00400001` (the implied `editinline` bit goes with the modifier), `GUI.u` **658,290 -> 658,273** (the class text 17 bytes shorter; the one resized payload), 148 `ScriptText` payloads written with 1 changed, pairs shifted 42, 800 functions / 719 emitted / 81 relays, manifest **17 identical + 1 expected edit** |
+| `Engine/Trigger`: `var() enum ETriggerType { ... } TriggerType;` -> `var(Collision) enum ETriggerType { ... } TriggerType;` | every stage PASS; the record's Category index **4 -> 12** (`Collision`), payload 15 bytes both ways, `Engine.u` **3,090,635 -> 3,090,644** (the text 9 bytes longer; the one resized payload is the `ScriptText`), 3,842 functions, 3,398 emitted, 444 relays, 0 carried, manifest **17 identical + 1 expected edit** |
+
+The GUI build needed one fix first: `GUI.moImageListMap` carries **both** a `StrProperty` named `MapName`
+and a `GUILabel` default subobject named `MapName`, and the subobject splice keyed on
+`(container class, export name)` so it read the property record's payload as the 50-byte subobject block and
+refused it (`the payload reads None at 1`). The loop skips `PROPERTY_KINDS` exports now (a property record is
+not a subobject) and the package writes.
 
 `uscript-vars.py --check` re-derives each row's modifier bits, editable bit, residual and verdict from the
-committed CSV and drives the parser on a synthetic class; `uscript-package.py --check` drives the
-type-change, added-`var`, modifier-admit and unmeasured-modifier refusals. **What this does not prove.**
-Nothing boots: the edited package is the disc experiment's input.
+committed CSV and drives the parser on a synthetic class (capital `Var`, an inline `enum`, an inline `struct`
+with its `var` members at depth 1, a `pointer` declaration, an `editinlinenotify` word and an inline member
+list that moves its `body_key`); `uscript-package.py --check` drives the type-change, added-`var`,
+modifier-admit, unmeasured-modifier, inline-member/rename and capital-`Var` cases. **What this does not
+prove.** Nothing boots: the edited packages are the disc experiment's input.
 
 ## What still has to be true before 3.6 can start
 
