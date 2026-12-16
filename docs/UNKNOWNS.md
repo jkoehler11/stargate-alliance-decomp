@@ -8411,8 +8411,8 @@ them with `emit_state_code`, writing `state_code_emit.csv` beside `uscript_emit.
 artifact (`emit_state_codes`) and splices each script into its `State` payload — header size dword, script, and the
 record's `LabelTableOffset` — beside the class-text pair, so the shipped tree is **18 of 18 packages byte-identical**;
 under a `--drop` it shifts state-script object references with the same rule as function bodies. The change loop gate
-no longer refuses a state code-block edit when the State-code artifact is present (`state_ok`), while `var`/`struct`/
-`enum` edits and function headers are still refused by name. Measured through `tools/build.sh --target hybrid --emit`:
+no longer refuses a state code-block edit when the State-code artifact is present (`state_ok`), while function
+headers are still refused by name (`var`/`struct`/`enum` edits compile in the later sections). Measured through `tools/build.sh --target hybrid --emit`:
 `AmbientCreatures/TransientAmbientPawn` `Dying` `Sleep(5);` -> `Sleep(6);` passes every stage with
 `AmbientCreatures.u` 73,342 -> 73,342 bytes, one `State` payload differing at the literal (`1e 0000a040` ->
 `1e 0000c040`) and `ScriptText` with it. `uscript-emit.py --check` drives the synthetic label/table/padding case and
@@ -8469,9 +8469,8 @@ table does not fit, and an edit to an inline `struct`'s name or members (that bl
 of its own) are refused by name. **Updated 2026-12-16:** an enum declaration's member list — top-level or
 inline on a `var` — now compiles into its `Enum` export payload (**222 of 222** scored, `U62`), and a `struct`
 declaration's modifier words and member fields compile into its `Struct` export and its members' records
-(`U63`). **What remains open:** a struct's member set and name are still refused (record-set edits), and a
-struct's `extends` base now compiles into its `Super` (`U63`, updated 2026-12-16); nothing boots the edited
-package.
+(`U63`). **What remains open:** a struct's member set is still refused (a record-set edit); an enum or struct
+**name** compiles as a rename (`U62`/`U63`, updated 2026-12-16), and nothing boots the edited package.
 
 ## U62. A class text's `enum` declaration was refused — answered: it compiles to its `Enum` export payload, 222 of 222 (measured 2026-12-16)
 
@@ -8498,10 +8497,16 @@ appended even with no table edit. Measured through `tools/build.sh --target hybr
 `IpDrv.u` 83,120 -> **83,202** bytes, `ELinkState` export 244 payload 22 -> 24 bytes (`[0][0][0][10]` + index
 445), names 445 -> **446**, manifest **17 identical + 1 expected edit**, `inventory/enum_exports.csv`
 agreeing on the written package; `--keep-size` refuses on the class text's growth (3,603 -> 3,660 bytes).
-Adding/removing/renaming an enum declaration and a `struct`'s members stay refused by name. **What remains
-open:** a struct's member set and name (record-set edits), and nothing boots the edited package — the
-disc experiment belongs to the runtime stream. **Updated 2026-12-16:** a struct's modifier words, existing
-member records and `extends` base compile (`U63`, `docs/COMPILE.md`).
+Adding or removing an enum declaration and a struct's member set stay refused by name. **What remains
+open:** a struct's member set (a record-set edit), and nothing boots the edited package — the disc
+experiment belongs to the runtime stream. **Updated 2026-12-16:** a struct's modifier words, existing
+member records and `extends` base compile (`U63`, `docs/COMPILE.md`). **Updated 2026-12-16: a declaration's
+name is a rename.** `enum_renames`/`struct_renames` pair the declaration lists positionally, the record's
+`name` moves (with the struct's front `FriendlyName` and its members' `var()` Categories), a `var` type line
+that follows the rename is admitted, and a leaving name at the table tail is popped when unreferenced.
+Measured: `IpDrv/InternetLink` `ELineMode` -> `ELineModeX` (83,120 -> 83,138 bytes) and
+`IpDrv/MasterServerUplink` `MD5UpdateData` -> `MD5UpdateDataX` (83,120 -> 83,143) each build every stage
+PASS and rename back to the shipped `IpDrv.u` byte for byte; the census reads the new names `agree`.
 
 ## U63. A class text's `struct` declaration was refused — answered: 178 of 178 exports and 854 of 854 member records agree (measured 2026-12-16)
 
@@ -8525,8 +8530,8 @@ there now (11,416 of 11,496).
 
 **The writer.** `tools/uscript-package.py` (`struct_edit_problem`, `apply_struct_edits`) compiles an `--edit`
 to a struct's modifier words into the `StructFlags` dword and to an existing member's modifiers/category into
-that member's record; a struct's or a member's name/set, a member's type or dimension, the `extends` base and
-an unfitted modifier word are refused by name. Measured through `tools/build.sh --target hybrid --emit --edit
+that member's record; a struct's or a member's set, a member's type or dimension, the `extends` base and
+an unfitted modifier word are refused by name (a struct's **name** compiles as a rename, below). Measured through `tools/build.sh --target hybrid --emit --edit
 StargateGame/StargateVehicle=…`: `struct native export DriverWeaponStruct` -> `struct native`, `WeaponBone`
 gaining `editconst`, `WeaponClass` `var(Display)` — every stage PASS, `StructFlags` 3 -> 1, member flags
 0x80001 -> 0xa0001, Category index 482 -> 287, `StargateGame.u` 3,031,678 -> **3,031,688**, manifest **17
@@ -8534,9 +8539,14 @@ identical + 1 expected edit**, and the census over the written package reads **1
 2026-12-16:** a struct's `extends` base now compiles into its `Super` (record `super` and payload front slot
 1, resolved by name to one `Struct` export or import): `Core/Object`'s `Plane extends Vector` -> `extends Box`
 builds every stage PASS, `Core.u` 79,165 -> 79,164, `Plane` `super` 71 beside `Box` 0, and an unknown base is
-refused by name (`docs/COMPILE.md`). **What remains open:** a struct's name and member set are still refused
-(record-set edits, `--add`/`--drop`'s job), and nothing boots the edited package — the disc experiment
-belongs to the runtime stream.
+refused by name (`docs/COMPILE.md`). **What remains open:** a struct's member set is still refused (a record-set edit,
+`--add`/`--drop`'s job), and nothing boots the edited package — the disc experiment belongs to the runtime
+stream. **Updated 2026-12-16: a struct's name compiles as a rename.** `struct_renames` pairs the declaration
+list positionally, `apply_struct_edits` moves the record's `name` and the payload front's slot 5
+(`FriendlyName`) to the new name index and re-encodes every member record whose `var()` Category names the
+struct, and a `var`/member type line that follows the rename is admitted (`uscript-vars.type_renamed`).
+Measured: `IpDrv/MasterServerUplink` `MD5UpdateData` -> `MD5UpdateDataX` builds every stage PASS, `IpDrv.u`
+83,120 -> 83,143 bytes, census agrees with 3 categories, and renaming back restores the shipped sha.
 
 ## U64. A class's `defaultproperties` block could not be edited through `--edit` — answered: the block compiles from the source file (measured 2026-12-16)
 

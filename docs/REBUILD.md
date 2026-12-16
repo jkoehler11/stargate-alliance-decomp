@@ -71,11 +71,14 @@ resolves case-insensitively to the name table's spelling. The writer compiles an
 into that payload (count recomputed, `Next` carried, an unknown entry appended to the name table and the
 header's name count moved with it): `IpDrv/TcpLink`'s `ELinkState` gaining `STATE_EnumProbe` builds with
 every stage PASS (`IpDrv.u` 83,120 -> **83,202** bytes, names 445 -> 446, manifest **17 identical + 1 expected
-edit**); a renamed/added/removed enum declaration stays refused, and a struct declaration's modifier words
-and member records compile into its `Struct` export (`tools/uscript-structs.py`, `inventory/struct_exports.csv`:
-**178 of 178** `Struct` exports, **854 of 854** members; `StargateGame/StargateVehicle` edits build
-`StargateGame.u` 3,031,678 -> **3,031,688**), while a struct's member set and name stay refused (its
-`extends` base compiles into the `Super`, `docs/COMPILE.md`).
+edit**); adding or removing an enum declaration stays refused while renaming one compiles into the export
+record's `name` (`IpDrv/InternetLink`'s `ELineMode` -> `ELineModeX`: 83,120 -> **83,138** bytes, reversed back
+byte for byte), and a struct declaration's modifier words, name and member records compile into its `Struct`
+export (`tools/uscript-structs.py`, `inventory/struct_exports.csv`: **178 of 178** `Struct` exports, **854 of
+854** members; `StargateGame/StargateVehicle` edits build `StargateGame.u` 3,031,678 -> **3,031,688**;
+`IpDrv/MasterServerUplink`'s `MD5UpdateData` -> `MD5UpdateDataX` is 83,120 -> **83,143** bytes and reverses
+byte for byte), while a struct's member set stays refused (its `extends` base compiles into the `Super`,
+`docs/COMPILE.md`).
 
 ## `--keep-size` writes the shape a boot has accepted (measured 2026-12-15)
 

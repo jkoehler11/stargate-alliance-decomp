@@ -137,7 +137,37 @@ def struct_flags_word(mods):
     return out
 
 
-def struct_edit_problem(old, new):
+def struct_renames(old, new):
+    """`{old_name_lower: new_decl}` for struct declarations the edit *renames* at their own position.
+
+    Positional and conservative like `uscript-enums.enum_renames`: the two texts must declare the same number
+    of structs, only unmatched names may differ, a new name may not collide with a name the old text used, and
+    the member name set must be the same (a rename with member modifier edits is the same rename; a member
+    added or removed is not). A struct's name is also the `var()` Category its members carry, so the rename
+    rewrites that name index too (`tools/uscript-package.py`).
+    """
+    olds, news = parse_struct_decls(old), parse_struct_decls(new)
+    if len(olds) != len(news):
+        return {}
+    out = {}
+    old_names = {d["name"].lower() for d in olds}
+    for a, b in zip(olds, news):
+        if a["name"].lower() == b["name"].lower():
+            continue
+        if b["name"].lower() in old_names:
+            return {}
+        am = {m["name"].lower() for m in a["members"]}
+        bm = {m["name"].lower() for m in b["members"]}
+        if am != bm:
+            return {}
+        out[a["name"].lower()] = b
+    unchanged = sum(1 for a, b in zip(olds, news) if a["name"].lower() == b["name"].lower())
+    if len(old_names) - len(out) != unchanged:
+        return {}
+    return out
+
+
+def struct_edit_problem(old, new, renames=None):
     """`None` when `new` changes only struct modifiers and existing members' modifiers/category; else why.
 
     The change loop compiles a struct's modifier words into its `StructFlags` dword, an `extends` base change
@@ -152,22 +182,35 @@ def struct_edit_problem(old, new):
     uv = _uv()
     try:
         olds, news = parse_struct_decls(old), parse_struct_decls(new)
+        sren = struct_renames(old, new)
     except (ValueError, IndexError, AttributeError) as exc:
         return "the struct declarations cannot be read for the edit check (%s)" % exc
     om = {d["name"].lower(): d for d in olds}
-    nm = {d["name"].lower(): d for d in news}
+    # Key each new declaration by the old name it pairs with: an unchanged name keeps its key, a renamed one
+    # takes the old name's key, so the set and member loops below treat the rename as the same declaration.
+    n_by_old = {}
+    for d in news:
+        key = d["name"].lower()
+        if d["name"].lower() not in om:
+            hit = next((o for o, nd in sren.items() if nd["name"].lower() == d["name"].lower()), None)
+            if hit is not None:
+                key = hit
+        n_by_old[key] = d
     for d in list(olds) + list(news):
         if d["problems"]:
             return "struct %s: %s" % (d["name"], "; ".join(d["problems"]))
-    if set(om) != set(nm):
-        add = sorted(set(nm) - set(om))
-        gone = sorted(set(om) - set(nm))
+    if set(om) != set(n_by_old):
+        add = sorted(set(n_by_old) - set(om))
+        gone = sorted(set(om) - set(n_by_old))
         return ("the edit adds or removes a struct declaration (%s); a `Struct` export is a record of its own and "
                 "a text edit compiles an existing struct's modifiers and member records, not the set "
                 "(docs/COMPILE.md)"
                 % (", ".join(["+" + x for x in add] + ["-" + x for x in gone]) or "?"))
+    tr = dict(renames or {})
+    for o, nd in sren.items():
+        tr.setdefault(o, nd["name"])
     for k in sorted(om):
-        a, b = om[k], nm[k]
+        a, b = om[k], n_by_old[k]
         if a["mods"] != b["mods"]:
             changed = sorted(set(a["mods"]) ^ set(b["mods"]))
             bad = [w for w in changed if w not in STRUCT_MOD_BITS]
@@ -187,7 +230,10 @@ def struct_edit_problem(old, new):
             da, db = am[mn], bm[mn]
             ia, ib = da.get("inline"), db.get("inline")
             if ia or ib:
-                if not ia or not ib or ia["kind"] != ib["kind"] or ia["name"].lower() != ib["name"].lower():
+                named_same = ia and ib and ia["kind"] == ib["kind"]
+                renamed_inline = named_same and ia["name"].lower() != ib["name"].lower() \
+                    and tr.get(ia["name"].lower(), "").lower() == ib["name"].lower()
+                if not named_same or (ia["name"].lower() != ib["name"].lower() and not renamed_inline):
                     return ("the edit adds, removes or renames the inline `%s` on struct %s's member %r; an inline "
                             "type is an export of its own (docs/COMPILE.md)"
                             % ((ia or ib or {}).get("kind", "type"), b["name"], da["name"]))
@@ -195,10 +241,12 @@ def struct_edit_problem(old, new):
                     return ("the edit changes the inline struct on %s.%s; its member records are written only by "
                             "--add/--drop (docs/COMPILE.md)" % (b["name"], db["name"]))
             if uv.var_signature(da) != uv.var_signature(db):
-                return ("the edit changes the type or dimension of struct %s's member %r (%s -> %s); only its "
-                        "modifiers or category are compiled by an edit (docs/COMPILE.md)"
-                        % (b["name"], da["name"], "/".join(uv.var_signature(da)),
-                           "/".join(uv.var_signature(db))))
+                same_dim = (da.get("dim") or "").strip() == (db.get("dim") or "").strip()
+                if not (same_dim and uv.type_renamed(da.get("type"), db.get("type"), tr)):
+                    return ("the edit changes the type or dimension of struct %s's member %r (%s -> %s); only its "
+                            "modifiers or category are compiled by an edit (docs/COMPILE.md)"
+                            % (b["name"], da["name"], "/".join(uv.var_signature(da)),
+                               "/".join(uv.var_signature(db))))
             if set(da["modifiers"]) != set(db["modifiers"]) or \
                     (da.get("category") is None) != (db.get("category") is None):
                 bad = uv.unfitted(da["modifiers"]) + uv.unfitted(db["modifiers"])
@@ -437,7 +485,6 @@ def check(path):
             ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() byte E;", "member added"),
             ("\tvar() float X, Y;", "\tvar() byte X, Y;", "member type change"),
             ("\tvar() float X, Y;", "\tvar() float X[4], Y;", "member dimension change"),
-            ("struct Plain\r\n", "struct Plain2\r\n", "struct rename"),
             ("\tvar() byte B;", "\tvar() repnotify byte B;", "unfitted member modifier"),
             ("struct Plain\r\n", "struct abstract Plain\r\n", "unfitted struct modifier")):
         why = struct_edit_problem(base, base.replace(old, new, 1))
@@ -446,6 +493,20 @@ def check(path):
             return 1
     if struct_edit_problem(base, base + "struct Extra\r\n{\r\n\tvar() byte Q;\r\n};\r\n") is None:
         print("FAIL uscript-structs: an added struct declaration was not refused")
+        return 1
+    renamed = base.replace("struct Plain\r\n", "struct Plain2\r\n", 1)
+    if struct_edit_problem(base, renamed) is not None:
+        print("FAIL uscript-structs: a struct rename was refused: %r" % struct_edit_problem(base, renamed))
+        return 1
+    sr = struct_renames(base, renamed)
+    if list(sr) != ["plain"] or sr["plain"]["name"] != "Plain2":
+        print("FAIL uscript-structs: struct_renames read %r" % (sr,))
+        return 1
+    if struct_renames(base, base.replace("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() byte E;", 1)) != {}:
+        print("FAIL uscript-structs: a member-set change was read as a struct rename")
+        return 1
+    if struct_renames(base, base.replace("struct native init Holder", "struct native init Plain")) != {}:
+        print("FAIL uscript-structs: a rename colliding with an existing struct was read as a rename")
         return 1
     if not os.path.exists(path):
         print("FAIL uscript-structs: %s is missing" % path)

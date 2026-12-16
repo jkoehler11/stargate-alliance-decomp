@@ -1874,7 +1874,7 @@ def _state_code_spans(masked):
     return spans
 
 
-def var_edit_problem(o_vars, n_vars):
+def var_edit_problem(o_vars, n_vars, renames=None):
     """`None` when the class text's depth-0 `var` declarations differ only in modifiers/category; else why.
 
     The change loop compiles a `var` line into its property record (flags word, category and dim), so an edit
@@ -1888,6 +1888,7 @@ def var_edit_problem(o_vars, n_vars):
     guessed word.
     """
     o_map, n_map = uv.decl_map(o_vars), uv.decl_map(n_vars)
+    tr = renames or {}
     if set(o_map) != set(n_map):
         add = sorted(set(n_map) - set(o_map))
         gone = sorted(set(o_map) - set(n_map))
@@ -1898,17 +1899,21 @@ def var_edit_problem(o_vars, n_vars):
         a, b = o_map[nm], n_map[nm]
         ia, ib = a.get("inline"), b.get("inline")
         if ia or ib:
-            if not ia or not ib or ia["kind"] != ib["kind"] or ia["name"].lower() != ib["name"].lower():
+            named = ia and ib and ia["kind"] == ib["kind"]
+            renamed_inline = named and ia["name"].lower() != ib["name"].lower() \
+                and tr.get(ia["name"].lower(), "").lower() == ib["name"].lower()
+            if not named or (ia["name"].lower() != ib["name"].lower() and not renamed_inline):
                 return ("the edit adds or removes an inline `enum`/`struct` declaration on the class `var` %r; "
                         "an inline type is an `Enum` (or `Struct`) export of its own and is written only by "
                         "--add/--drop (docs/COMPILE.md)" % a["name"])
-            # an inline enum's member list is compiled into its `Enum` payload (`apply_enum_edits`), and an
-            # inline struct's block by `struct_edit_problem`/`apply_struct_edits` (`uscript-structs.py`), so
-            # neither is refused on its body here.
+            # a renamed inline type is the declaration rename the enum/struct rule compiles; its member list is
+            # compiled into its payload (`apply_enum_edits` / `struct_edit_problem`), so neither is refused here.
         if uv.var_signature(a) != uv.var_signature(b):
-            return ("the edit changes the type or dimension of the class `var` %r (%s -> %s); only its "
-                    "modifiers or category are compiled by an edit (docs/COMPILE.md)"
-                    % (a["name"], "/".join(uv.var_signature(a)), "/".join(uv.var_signature(b))))
+            same_dim = (a.get("dim") or "").strip() == (b.get("dim") or "").strip()
+            if not (same_dim and uv.type_renamed(a.get("type"), b.get("type"), tr)):
+                return ("the edit changes the type or dimension of the class `var` %r (%s -> %s); only its "
+                        "modifiers or category are compiled by an edit (docs/COMPILE.md)"
+                        % (a["name"], "/".join(uv.var_signature(a)), "/".join(uv.var_signature(b))))
         if set(a["modifiers"]) != set(b["modifiers"]) or (a.get("category") is None) != (b.get("category") is None):
             bad = uv.unfitted(a["modifiers"]) + uv.unfitted(b["modifiers"])
             if bad:
@@ -1987,26 +1992,40 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
 
 
 def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, name_flags=None):
-    """`problems`: rewrite the `Enum` export payload of every enum whose member list changed.
+    """`problems`: rewrite the `Enum` export payload of every enum whose member list changed, and its record
+    name when an enum declaration was renamed.
 
-    The declaration is the class text's (`enum_edit_problem` already accepted the change), and the payload
-    is `[0][0][Next][count]` then one compact name index per entry (`docs/COMPILE.md`, 222 of 222 enums):
-    `Next` is carried from the shipped payload, the count is recomputed, and each entry takes the name
-    table's existing index case-insensitively (a name's case is the table's) or appends its spelling when
-    the table does not carry it.
+    The declaration is the class text's (`enum_edit_problem` already accepted the change). A rename keeps the
+    export's slot and moves the record's `name` to the new spelling, which the name table gets (appended when
+    absent) -- the same rule a member list's entries follow case-insensitively. A name the rename leaves behind
+    is popped when it is the table's tail and nothing names it any more, so the rename is reversible. The
+    payload is `[0][0][Next][count]` then one compact name index per entry (`docs/COMPILE.md`, 222 of 222
+    enums): `Next` is carried from the shipped payload, the count is recomputed.
     """
     problems = []
     flags_word = NAME_FLAGS if name_flags is None else name_flags
     o_map = {d["name"].lower(): d for d in ue.parse_enum_decls(old)}
     n_map = {d["name"].lower(): d for d in ue.parse_enum_decls(new)}
+    renames = ue.enum_renames(old, new)
     cls = pkg.name(hit["name"])
-    for nm in sorted(set(o_map) & set(n_map)):
-        if o_map[nm]["entries"] == n_map[nm]["entries"]:
+    for nm in sorted(n_map):
+        b = n_map[nm]
+        old_key = nm
+        renamed = False
+        if nm not in o_map:
+            hit_old = next((k for k, nd in renames.items() if nd["name"].lower() == nm), None)
+            if hit_old is None:
+                problems.append("%s.%s: the edit adds an enum declaration; not written by a text edit"
+                                % (cls, b["name"]))
+                continue
+            old_key, renamed = hit_old, True
+        a = o_map[old_key]
+        if a["entries"] == b["entries"] and not renamed:
             continue
-        ename = n_map[nm]["name"]
+        ename = b["name"]
         rec = None
         for e in pkg.exports:
-            if kinds.get(e["index"] + 1) != "Enum" or pkg.name(e["name"]).lower() != nm:
+            if kinds.get(e["index"] + 1) != "Enum" or pkg.name(e["name"]).lower() != old_key:
                 continue
             owner = ue.class_owner(pkg, e)
             if owner is not None and owner["index"] == hit["index"]:
@@ -2015,6 +2034,23 @@ def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, nam
         if rec is None:
             problems.append("%s.%s: the text declares enum %s but the package carries no Enum export for it"
                             % (cls, ename, ename))
+            continue
+        if renamed:
+            new_idx = next((i for i in range(len(pkg.names or []))
+                            if pkg.name(i).lower() == ename.lower()), None)
+            if new_idx is None:
+                new_idx = len(pkg.names)
+                pkg.names.append((ename, flags_word))
+                st["add_names"] = st.get("add_names", 0) + 1
+            old_idx = rec["name"]
+            rec["name"] = new_idx
+            st["enum_renamed"] = st.get("enum_renamed", 0) + 1
+            after = {}
+            for k, v in class_texts(pkg).items():
+                after[k.lower()] = v[0] if isinstance(v, tuple) else v
+            after[cls.lower()] = new
+            pop_name_tail(pkg, after, old_idx, None, st)
+        if a["entries"] == b["entries"]:
             continue
         pay = blobs[rec["index"]]
         vals, off = [], 0
@@ -2029,7 +2065,7 @@ def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, nam
             problems.append("%s.%s: the Enum payload is not [0][0][Next][count] (%s)" % (cls, ename, vals[:4]))
             continue
         idxs = []
-        for entry in n_map[nm]["entries"]:
+        for entry in b["entries"]:
             found = next((i for i in range(len(pkg.names or []))
                           if pkg.name(i).lower() == entry.lower()), None)
             if found is None:
@@ -2067,8 +2103,21 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
     cls = pkg.name(hit["name"])
     o_map = {d["name"].lower(): d for d in ust.parse_struct_decls(old)}
     n_map = {d["name"].lower(): d for d in ust.parse_struct_decls(new)}
-    for nm in sorted(set(o_map) & set(n_map)):
-        a, b = o_map[nm], n_map[nm]
+    sren = ust.struct_renames(old, new)
+    pairs = []
+    for nm in sorted(n_map):
+        d = n_map[nm]
+        old_key = nm
+        if nm not in o_map:
+            hit_old = next((k for k, nd in sren.items() if nd["name"].lower() == nm), None)
+            if hit_old is None:
+                problems.append("%s.%s: the edit adds a struct declaration; not written by a text edit"
+                                % (cls, d["name"]))
+                continue
+            old_key = hit_old
+        pairs.append((old_key, o_map[old_key], d))
+    for old_key, a, b in pairs:
+        renamed = a["name"].lower() != b["name"].lower()
         am = {d["name"].lower(): d for d in a["members"]}
         bm = {d["name"].lower(): d for d in b["members"]}
         changed = [m for m in sorted(set(am) & set(bm))
@@ -2077,12 +2126,13 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
                    != (uv.category_name(bm[m], b["name"]) or "").lower()
                    or (uv.category_name(am[m], a["name"]) is None)
                    != (uv.category_name(bm[m], b["name"]) is None)]
-        if a["mods"] == b["mods"] and not changed \
+        if not renamed and a["mods"] == b["mods"] and not changed \
                 and (a["base"] or "").lower() == (b["base"] or "").lower():
             continue
         rec = None
         for e in pkg.exports:
-            if kinds.get(e["index"] + 1) != "Struct" or pkg.name(e["name"]).lower() != nm:
+            want_name = old_key if renamed else b["name"].lower()
+            if kinds.get(e["index"] + 1) != "Struct" or pkg.name(e["name"]).lower() != want_name:
                 continue
             owner = ue.class_owner(pkg, e)
             if owner is not None and owner["index"] == hit["index"]:
@@ -2092,6 +2142,32 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
             problems.append("%s.%s: the text declares struct %s but the package carries no Struct export for it"
                             % (cls, b["name"], b["name"]))
             continue
+        if renamed:
+            # `FriendlyName` is the Struct front's slot 5 and equals the export record's name, so the payload
+            # front moves with the record; the members' `var()` Category is the struct's own name too, so the
+            # member pass below rewrites every such record to the new name index (`changed` sees the old/new
+            # category names differ).
+            new_idx = next((i for i in range(len(pkg.names or []))
+                            if pkg.name(i).lower() == b["name"].lower()), None)
+            if new_idx is None:
+                new_idx = len(pkg.names)
+                pkg.names.append((b["name"], NAME_FLAGS if NAME_FLAGS is not None else 0x70010))
+                st["add_names"] = st.get("add_names", 0) + 1
+            old_rec_name = rec["name"]
+            pay = blobs[rec["index"]]
+            try:
+                blobs[rec["index"]] = set_front(pay, old_rec_name, {5: new_idx}, nfront=6)
+            except ValueError as exc:
+                problems.append("%s.%s: the Struct front does not end on its record name (%s)"
+                                % (cls, b["name"], exc))
+                continue
+            rec["name"] = new_idx
+            st["struct_renamed"] = st.get("struct_renamed", 0) + 1
+            after = {}
+            for k, v in class_texts(pkg).items():
+                after[k.lower()] = v[0] if isinstance(v, tuple) else v
+            after[cls.lower()] = new
+            pop_name_tail(pkg, after, old_rec_name, None, st)
         if (a["base"] or "").lower() != (b["base"] or "").lower():
             # A struct's `Super` is its record's `super` and the payload front's slot 1, both carrying the same
             # signed compact reference: positive is an export of this package, negative an import (the only
@@ -2237,7 +2313,8 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     into its property record, an enum block's members into its `Enum` export payload, a `struct` block's
     modifiers/base/member fields into its `Struct` export and records, and a `State` export's own code block
     into its `State` payload; it writes a declaration only through `--drop`/`--add`. What it still refuses is a
-    function declaration's signature and a record-set change (a declaration added, removed or renamed). An edit
+    function declaration's signature and a record-set change (a declaration added or removed; a declaration's
+    name is a rename, compiled by the enum/struct rules). An edit
     that changes any of that would leave the package's records and the class text disagreeing, so it is
     refused by name instead of written green. `allowed` is the set of declaration names this run's
     `--drop`/`--add` specs own.
@@ -2251,6 +2328,11 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     ewhy = ue.enum_edit_problem(old, new)
     if ewhy:
         return ewhy
+    try:
+        tr = {k: v["name"] for k, v in ue.enum_renames(old, new).items()}
+        tr.update({k: v["name"] for k, v in ust.struct_renames(old, new).items()})
+    except (ValueError, IndexError, AttributeError):
+        tr = {}
     o_vars, o_vprob = uv.parse_class_vars(old, masked=o_mask)
     n_vars, n_vprob = uv.parse_class_vars(new, masked=n_mask)
     o_extra = (list(_state_code_spans(o_mask) if state_ok else ()) + [d["span"] for d in o_vars]
@@ -2268,10 +2350,10 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
         return ("the edit changes text outside any function/event body (%r -> %r at token %d); the change loop "
                 "compiles bodies, and a State's own code block or a class declaration is written only by "
                 "--add/--drop (docs/COMPILE.md)" % (a, b, i))
-    vwhy = var_edit_problem(o_vars, n_vars)
+    vwhy = var_edit_problem(o_vars, n_vars, tr)
     if vwhy:
         return vwhy
-    swhy = ust.struct_edit_problem(old, new)
+    swhy = ust.struct_edit_problem(old, new, tr)
     if swhy:
         return swhy
     o_hdr = [h for name, h in o_hdr if name not in allow]
@@ -2978,7 +3060,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         src = (new_texts or {}).get(cls_name.lower()) if new_texts else None
         try:
             if src is not None:
-                decl, _before, _start = declaration_text(src, fname)
+                # A class-level declaration and a state's can share a name, so the state the add spec names is
+                # the separator here as it is for the clip check below (`declaration_text` refuses a plain
+                # double match; passing None for a class-level spec keeps the old one-position rule there).
+                decl, _before, _start = declaration_text(src, fname, state=state)
                 new_text = src
             elif decl is None:
                 raise ValueError("--add needs the declaration (FUNCTION=FILE) or a tree that carries it (--text-dir)")
@@ -5207,6 +5292,10 @@ def check(_args):
         if "state Visible" not in cut_vis or "return true;" not in cut_vis or "return false" in cut_vis:
             print("FAIL uscript-package: a state cut did not remove that state's body alone")
             return 1
+        dvis, _dnxt, _dstart = declaration_text(stext, "KeyEvent", state="Visible")
+        if "return false;" not in dvis or "return true;" in dvis:
+            print("FAIL uscript-package: declaration_text with a state read the wrong declaration: %r" % dvis)
+            return 1
         print("ok   uscript-package: a state declaration is named by its state and cut from that state's body")
 
         # A `ClassProperty`'s payload carries two references: the metaclass, then the class. One reference made
@@ -5599,15 +5688,15 @@ def check(_args):
         print("FAIL uscript-package: adding an enum declaration was not refused: %r" % why)
         return 1
     why = uncompiled_edit_problem(ebase, ebase.replace("EMode", "EOther"))
-    if not why or "enum declaration" not in why:
-        print("FAIL uscript-package: renaming an enum declaration was not refused: %r" % why)
+    if why is not None:
+        print("FAIL uscript-package: renaming an enum declaration was refused: %r" % why)
         return 1
     if ue.enum_payload(0, [1, 2]) != bytes([0, 0, 0, 2, 1, 2]):
         print("FAIL uscript-package: enum_payload does not encode [0][0][Next][count][entries]")
         return 1
     why = uncompiled_edit_problem(ibase, ibase.replace("EShape", "EOther"))
-    if not why or "enum declaration" not in why:
-        print("FAIL uscript-package: an inline-enum rename was not refused with its own reason: %r" % why)
+    if why is not None:
+        print("FAIL uscript-package: an inline-enum rename was refused with its own reason: %r" % why)
         return 1
     why = uncompiled_edit_problem(ibase, ibase.replace("Var config int Capital;", "Var config float Capital;", 1))
     if not why or "changes the type or dimension" not in why:
@@ -5626,6 +5715,10 @@ def check(_args):
              "{\r\n"
              "\tvar() name Tag;\r\n"
              "};\r\n")
+    why = uncompiled_edit_problem(sbase, sbase.replace("struct Range2\r\n", "struct Range9\r\n", 1))
+    if why is not None:
+        print("FAIL uscript-package: renaming a struct declaration was refused: %r" % why)
+        return 1
     for old_s, new_s, label in (("\tvar config float Max;", "\tvar(Collision) float Max;", "struct member category"),
                                  ("\tvar() float Min;", "\tvar() editconst float Min;", "struct member modifier"),
                                  ("struct native export Range3", "struct native Range3", "struct modifier"),
@@ -5638,7 +5731,6 @@ def check(_args):
     for old_s, new_s, label in (("\tvar() float Min;", "\tvar() byte Min;", "struct member type"),
                                  ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() byte Extra;",
                                   "struct member add"),
-                                 ("struct Range2\r\n", "struct Range9\r\n", "struct rename"),
                                  ("\tvar() float Min;", "\tvar() repnotify float Min;",
                                   "unfitted member modifier"),
                                  ("struct Range2\r\n", "struct abstract Range2\r\n",
@@ -5647,9 +5739,9 @@ def check(_args):
         if why is None:
             print("FAIL uscript-package: a %s edit was not refused" % label)
             return 1
-    print("ok   uscript-package: an edit may move a function body, an enum's members, a var's modifiers or a "
-          "struct's members/modifiers/base, refuses a state code block, an enum rename/add, a declaration header, "
-          "a struct/member set change or a member type/dimension, admits the declaration "
+    print("ok   uscript-package: an edit may move a function body, an enum's members or name, a var's modifiers "
+          "or a struct's members/modifiers/base or name, refuses a state code block, an enum add, a declaration "
+          "header, a struct/member set change or a member type/dimension, admits the declaration "
           "--drop/--add names, and reads a capital-`Var` declaration")
     return 0
 

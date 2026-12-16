@@ -297,6 +297,20 @@ def var_signature(d):
     return (re.sub(r"\s+", " ", (d.get("type") or "")).strip().lower(), (d.get("dim") or "").strip())
 
 
+def type_renamed(old_type, new_type, renames):
+    """True when `new_type` is `old_type` with renamed enum/struct identifiers substituted.
+
+    `renames` maps an old type name (lower) to its new spelling; an edit that renames an enum or struct
+    declaration also rewrites every `var` line that names it (`var ELinkState State;` ->
+    `var ELinkStateX State;`), and that type change is the rename, not an untracked type edit.
+    """
+    if not renames:
+        return False
+    out = re.sub(r"[A-Za-z_]\w*", lambda m: renames.get(m.group(0).lower(), m.group(0)), old_type or "")
+    norm = lambda x: re.sub(r"\s+", " ", x or "").strip().lower()
+    return norm(out) == norm(new_type) and norm(old_type) != norm(new_type)
+
+
 # -- the census over the corpus --------------------------------------------------------------------------
 def census(system_dir):
     """`(rows, stats)`: one row per class-level property record that its class text's `var` declares.
