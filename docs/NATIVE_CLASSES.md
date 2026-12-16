@@ -375,8 +375,8 @@ These are bodies, not pointers into data: median 106 bytes / 39 instructions, th
 log-filter natives whose whole body is `ret 8`: `ListLogFilters`, `SetLogFilter`, `ClearLogFilter`,
 `EmptyLogFilters`), the largest 2,016 bytes / 571 instructions (`Actor.GetClosestBone`), and all 274 end on a flow
 terminator. The script creates functions in address order, so a false start would be reported as `inside` the body
-created just before it; none was. `docs/PATH.md` therefore states **15,231** functions (14,957 + 274) and a named
-share of 1,988/15,231 = **13.05%**. Of the 274, 271 are the body of a `native function` declaration and 3 carry no
+created just before it; none was. `docs/PATH.md` at the date of this measurement stated **15,231** functions (the then-14,957 map plus these 274)
+and a named share of 1,988/15,231 = **13.05%**; the map has since grown to 16,909, which `docs/PATH.md` now quotes. Of the 274, 271 are the body of a `native function` declaration and 3 carry no
 declaration at all (`Object.ClockwiseFrom_IntInt`, one of the operator-expansion records; `SVehicle.UpdateVehicle`
 and `GUIFont.GetFont`, whose declarer the text does not spell as a binding).
 

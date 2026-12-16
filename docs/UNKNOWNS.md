@@ -79,7 +79,7 @@ address with no boot, and the 261 records whose declaration also carries an inde
 *The registration table*. 274 of the table's 883 distinct body addresses are outside every function in the call-graph census (275
 records: one address carries two registrations) and all 274 are verified function starts — one Ghidra import
 accepted 274, rejected 0, `inventory/native_census.csv` — so the records also seed the function map and correct its
-denominator to 15,231 (`docs/PATH.md`). **And the records that *do* carry a token are now explained one by one**
+denominator to 15,231 (`docs/PATH.md` at the time; the map is 16,909 as of 2026-12-16). **And the records that *do* carry a token are now explained one by one**
 (`inventory/native_tokens.csv`, *Every token has a basis* in `docs/NATIVE_CLASSES.md`): 166 spell their index in the
 class's own text, 107 are operator signatures the compiler expands, 0 come from a declaration that spelled no index,
 1 is an artefact of the editor package `UPreview` — so a token never means "the compiler filled this in".

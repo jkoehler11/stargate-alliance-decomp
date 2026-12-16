@@ -17,32 +17,40 @@ A release is cut from `main` only after its milestone's exit criteria are met �
 |---|---|---|---|
 | A | inventory and tooling | every artifact in the repository can be regenerated from the dump | **met** |
 | B | scripts decompiled | all classes decompile to readable source and the tree is complete | partial |
-| C | scripts compile | the tree compiles with a UE2 build of the same generation | not started |
+| C | scripts compile | the tree compiles with a UE2 build of the same generation | **met by the project front end** |
 | D | bytecode match | recompiled bytecode matches the original function for function | not started |
 | E | playable rebuild | a rebuilt package set boots and plays a mission in the emulator | not started |
 | F | asset-complete rebuild | rebuilt packages plus original assets reproduce the build | not started |
 
 **Why A is met:** every committed artifact has a target or tool that regenerates it — 13 `make` targets and
 20 tools, mapped step by step in `docs/BUILDING.md` — and `make ci` (which never touches the game) verifies
-the committed shapes: the symbol map regenerates, the docs' counts match, all 15,423 symbol addresses land
-inside the image's sections, and the status table is current. `make inventory`, `make ghidra`, `make
+the committed shapes: the symbol map regenerates, the docs' counts match, every symbol address lands inside the
+image's sections, and the status table is current. `make inventory`, `make ghidra`, `make
 symbols` and the content indexes rebuild the rest from the dump.
 
 **Why B is only partial:** all 2,319 classes are reconstructed at L0 (readable source), but "the tree is
 complete" also means the reconstruction is *right*, and the only evidence for that is the 2006 oracle, where
-204 of 291 classes agree, 56 drift, 16 diverge and 15 are oracle-only (`docs/ORACLE_DIFF.md`). Calling that
+204 of 291 classes agree, 63 drift, 11 diverge and 13 are oracle-only (`inventory/oracle_diff.csv`). Calling that
 complete would be claiming something the measurement does not support.
 
-**C through F are not started.** The compile loop needs a matching `ucc` under Wine (3.6); bytecode match
-needs the disassembler/comparator (3.7); E and F depend on both. The asset export (5.1) is blocked on an
-external viewer and is what F additionally needs.
+**Why C is met by the project front end:** no stock UE2 `ucc` reads these 130/4 packages (`docs/COMPILER.md`), so
+the compiler for this milestone is `tools/uscript-emit.py`: it reproduces **11,689 of 11,689** walked function bodies
+and **553 of 553** State scripts, **1,200 of 1,200** body-carrying classes compile to the shipped bytes
+(`inventory/uscript_emit.csv`, `inventory/state_code_emit.csv`, `inventory/l1_ready.csv`), and **18 of 18** packages
+rebuild byte-identically from the emitter's payloads (`inventory/package_emit.csv`). Edited classes compile too (a
+changed length, a declaration added or cut, a struct/enum/state/defaults edit); a boot of a package this tree wrote
+is milestone E's experiment, not this one's.
+
+**D through F are not started.** Bytecode match needs the comparator run against a rebuild (3.7); E and F depend
+on that and on a booted disc. The asset export (5.1) is partial (339 of 399 packages, `docs/STATUS.md`) and is what
+F additionally needs.
 
 ## What goes in a release body
 
 The generator emits three things, in this order: the milestone's exit criteria, a table of measured state
 with the artifact each number came from, and the checks a reader can run. It also states what the release
-is *not* — no game data, and no rebuilt package until C lands. That last paragraph is not boilerplate: it
-is the difference between a reader trusting the numbers and a reader discovering later that "13.29% named"
+is *not* — no game data, and no booted rebuild until E lands. That last paragraph is not boilerplate: it
+is the difference between a reader trusting the numbers and a reader discovering later that "52.54% named"
 does not imply anything is playable.
 
 ## Notes for whoever cuts the next one
