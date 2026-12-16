@@ -24165,3 +24165,38 @@ no decompiled output, no boot.
 - **Gates.** `make ci` (`uscript-structs --check` drives the parser, the `StructFlags` rule, the edit rule's
   refusals and the artifact's verdicts; `uscript-package --check` drives the struct edit and its refusals),
   the artifact index/hashes loop.
+
+### Execution notes (2026-12-16, a class's defaultproperties block compiles from --edit, and a struct's extends base compiles)
+
+- **Task.** Two compile-stage refusals the change loop still had (`docs/COMPILE.md`, `docs/UNKNOWNS.md` U63/U64):
+  a class source passed to `--edit` could not carry its `defaultproperties` block (the merge overwrote it and
+  the block was written into `ScriptText`), and a struct's `extends` base was refused as a record-set edit.
+- **Block edit (U64).** `tools/uscript-defaults.py` gains `split_source` / `--split-edit-source SRC BASE BLOCK`
+  (the base is the exact prefix before the last `defaultproperties` head, so the `ScriptText` payload stays
+  byte-identical), `--block-edit PACKAGE.CLASS=BLOCKFILE` and `--block-edits-file`. The sweep compiles the
+  class's lines from that block instead of the rendered tree's; a `Begin Object` block the file spells
+  replaces that subobject's rendered lines, and a block edit that writes no stream is refused. `tools/build.sh
+  --edit` splits the file, writes BASE to the pre-merge tree, and passes BLOCK to stage 4b. Measured through
+  `tools/build.sh --target hybrid --emit --edit`: `IpDrv/MasterServerUplink`'s block with
+  `MSUPropText="Advertise Server X"` is 83,120 -> **83,122** bytes, sha `6aad968f...`, `texts_changed` 0,
+  manifest **17 identical + 1 expected edit**; `StargateMenus/InGameMenu`'s block with
+  `cExitBN.Caption="Return to Main Menu X"` is 285,884 -> **285,886**, sha `e7590034...`, subobject stream
+  114 -> 116 -- both the exact shas the same edits produce through `--default-edit`.
+- **Struct base (U63).** `struct_edit_problem` admits an `extends` change; `apply_struct_edits` resolves the
+  new base by name to one `Struct` export (same-owner tie-break) or one `Struct` import, verifies the shipped
+  `super` names the declared old base, and rewrites the record's `super` plus the payload front's slot 1.
+  The corpus has two struct bases (`Core.Object.Plane extends Vector`, `BoundingVolume extends Box`) and both
+  hold the same signed reference in record and front (1 and 71). Measured: `Core/Object` `Plane extends
+  Vector` -> `extends Box` through `build.sh --target hybrid --emit --edit` passes every stage, `Core.u`
+  79,165 -> **79,164**, sha `00f89e68...`, manifest **17 identical + 1 expected edit**, the written package
+  reading `Plane` `super` 71 / front `[0, 71, 1, 0, 852, 34]` beside `Box` 0. An unknown base is refused by
+  name (`the base 'Boxx' resolves to 0 Struct export(s) and 0 import(s); cannot write Super`).
+- **Docs.** `docs/COMPILE.md` (whole-block section replacing the refusal; struct base rule and measurements),
+  `docs/REBUILD.md`, `docs/L1_READINESS.md`, `docs/UNKNOWNS.md` U63 updated and U64 added, this note; no
+  Makefile or artifact change.
+- **Not in this PR.** A struct's name and member set and an enum declaration's add/remove/rename are still
+  refused (record-set edits belong to `--add`/`--drop`); nothing boots the edited package (the disc
+  experiment belongs to the runtime stream).
+- **Gates.** `make ci` (`uscript-defaults --check` drives the split, its idempotence and block-edit parsing;
+  `uscript-structs --check` admits the base edit; `uscript-package --check` admits a struct base change),
+  `sh -n tools/build.sh`, and the two measured `build.sh --edit` runs.

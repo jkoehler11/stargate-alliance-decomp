@@ -140,11 +140,13 @@ def struct_flags_word(mods):
 def struct_edit_problem(old, new):
     """`None` when `new` changes only struct modifiers and existing members' modifiers/category; else why.
 
-    The change loop compiles a struct's modifier words into its `StructFlags` dword and a member's modifiers or
-    `var(X)` category into that member's property record. A struct's name, base and member set are records of
-    their own (the `Struct` export and one property record per member), so adding, removing or renaming either
-    is a record-set edit that belongs to `--add`/`--drop`; a member's type or dimension is refused the same way
-    a class `var`'s is; and a modifier word whose bit the measured table does not carry is refused by name
+    The change loop compiles a struct's modifier words into its `StructFlags` dword, an `extends` base change
+    into its export's `Super` value (the record's `super` and the front's slot 1, resolved by name against the
+    package's `Struct` exports and imports by `tools/uscript-package.py`), and a member's modifiers or
+    `var(X)` category into that member's property record. A struct's name and member set are records of their
+    own (the `Struct` export and one property record per member), so adding, removing or renaming either is a
+    record-set edit that belongs to `--add`/`--drop`; a member's type or dimension is refused the same way a
+    class `var`'s is; and a modifier word whose bit the measured table does not carry is refused by name
     rather than written with a guessed word.
     """
     uv = _uv()
@@ -166,10 +168,6 @@ def struct_edit_problem(old, new):
                 % (", ".join(["+" + x for x in add] + ["-" + x for x in gone]) or "?"))
     for k in sorted(om):
         a, b = om[k], nm[k]
-        if (a["base"] or "").lower() != (b["base"] or "").lower():
-            return ("the edit changes the base of struct %s (%s -> %s); a struct's `Super` is its export's front "
-                    "value and belongs to --add/--drop (docs/COMPILE.md)"
-                    % (b["name"], a["base"] or "none", b["base"] or "none"))
         if a["mods"] != b["mods"]:
             changed = sorted(set(a["mods"]) ^ set(b["mods"]))
             bad = [w for w in changed if w not in STRUCT_MOD_BITS]
@@ -426,6 +424,8 @@ def check(path):
             ("\tvar config int Count;", "\tvar(Collision) int Count;", "member category"),
             ("struct Plain\r\n", "struct native Plain\r\n", "struct modifier"),
             ("struct native export Special", "struct native Special", "struct modifier drop"),
+            ("struct native export Special extends Plain", "struct native export Special extends Plain2",
+             "struct base"),
             ("\tvar() byte B;", "\tvar() config byte B;", "second member modifier")):
         why = struct_edit_problem(base, base.replace(old, new, 1))
         if why is not None:
@@ -438,8 +438,6 @@ def check(path):
             ("\tvar() float X, Y;", "\tvar() byte X, Y;", "member type change"),
             ("\tvar() float X, Y;", "\tvar() float X[4], Y;", "member dimension change"),
             ("struct Plain\r\n", "struct Plain2\r\n", "struct rename"),
-            ("struct native export Special extends Plain", "struct native export Special extends Plain2",
-             "struct base change"),
             ("\tvar() byte B;", "\tvar() repnotify byte B;", "unfitted member modifier"),
             ("struct Plain\r\n", "struct abstract Plain\r\n", "unfitted struct modifier")):
         why = struct_edit_problem(base, base.replace(old, new, 1))
