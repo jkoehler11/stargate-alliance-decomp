@@ -49,6 +49,7 @@ Core,Object,Class,847,ClassProperty,class,const editconst native,,yes,0x21002,0x
 Core,Object,Name,860,NameProperty,name,const editconst native noexport,Object,yes,0x821003,0x821002,0x1,0x0,agree
 Core,Object,ObjectFlags,862,IntProperty,int,const native,,yes,0x1002,0x1002,0x0,0x0,agree
 Core,Object,Outer,866,ObjectProperty,object,const native,,yes,0x1002,0x1002,0x0,0x0,agree
+Core,Object,ObjectInternal,867,PointerProperty,pointer,const native private,,yes,0x3002,0x1002,0x0,0x2000,agree
 Core,Commandlet,HelpCmd,876,StrProperty,string,localized,,yes,0x408000,0x8000,0x0,0x400000,agree
 Core,Commandlet,HelpOneLiner,877,StrProperty,string,localized,,yes,0x408000,0x8000,0x0,0x400000,agree
 Core,Commandlet,HelpUsage,878,StrProperty,string,localized,,yes,0x408000,0x8000,0x0,0x400000,agree
@@ -65,6 +66,7 @@ Core,Commandlet,ShowBanner,888,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
 Core,SimpleCommandlet,intparm,897,IntProperty,int,,,yes,0x0,0x0,0x0,0x0,agree
 Core,HelloWorldCommandlet,intparm,23,IntProperty,int,,,yes,0x0,0x0,0x0,0x0,agree
 Core,HelloWorldCommandlet,strparm,28,StrProperty,string,,,yes,0x400000,0x0,0x0,0x400000,agree
+Core,Subsystem,ExecVtbl,875,PointerProperty,pointer,const native private,,yes,0x3002,0x1002,0x0,0x2000,agree
 Editor,BrushBuilder,MergeCoplanars,207,BoolProperty,bool,private,,yes,0x0,0x0,0x0,0x0,agree
 Editor,BrushBuilder,Group,230,NameProperty,name,private,,yes,0x0,0x0,0x0,0x0,agree
 Editor,BrushBuilder,Polys,252,ArrayProperty,array<BuilderPoly>,private,,yes,0x400000,0x0,0x0,0x400000,agree
@@ -1380,6 +1382,7 @@ Engine,Canvas,TinyFontName,16670,StrProperty,string,localized,,yes,0x408000,0x80
 Engine,Canvas,SmallFontName,16671,StrProperty,string,localized,,yes,0x408000,0x8000,0x0,0x400000,agree
 Engine,Canvas,MedFontName,16672,StrProperty,string,localized,,yes,0x408000,0x8000,0x0,0x400000,agree
 Engine,Canvas,Viewport,16673,ObjectProperty,viewport,const,,yes,0x2,0x2,0x0,0x0,agree
+Engine,Canvas,pCanvasUtil,16674,PointerProperty,pointer,const,,yes,0x2002,0x2,0x0,0x2000,agree
 Engine,Canvas,WinX,16675,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Canvas,WinY,16676,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Canvas,WinW,16677,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
@@ -1881,6 +1884,7 @@ Engine,Sound,FileType,16952,NameProperty,Name,const native,,yes,0x1002,0x1002,0x
 Engine,Sound,FileName,16953,StrProperty,String,const native,,yes,0x1002,0x1002,0x0,0x0,agree
 Engine,Sound,OriginalSize,16954,IntProperty,int,const native,,yes,0x1002,0x1002,0x0,0x0,agree
 Engine,Sound,Duration,16955,FloatProperty,float,const native,,yes,0x1002,0x1002,0x0,0x0,agree
+Engine,Sound,Handle,16956,PointerProperty,pointer,const native,,yes,0x3002,0x1002,0x0,0x2000,agree
 Engine,Sound,Flags,16957,IntProperty,int,const native,,yes,0x1002,0x1002,0x0,0x0,agree
 Engine,Sound,BaseRadius,16958,FloatProperty,float,,Sound,yes,0x1,0x0,0x1,0x0,agree
 Engine,Sound,VelocityScale,16959,FloatProperty,float,,Sound,yes,0x1,0x0,0x1,0x0,agree
@@ -2123,6 +2127,7 @@ Engine,Texture,Mips,15017,ArrayProperty,array<int>,const native private,,yes,0x1
 Engine,Texture,CompFormat,15019,ByteProperty,ETextureFormat,const editconst,,yes,0x20002,0x20002,0x0,0x0,agree
 Engine,Texture,PS2FirstMip,15020,ByteProperty,byte,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Texture,PS2NumMips,15021,ByteProperty,byte,,,yes,0x0,0x0,0x0,0x0,agree
+Engine,Texture,RenderInterface,15022,PointerProperty,pointer,const transient,,yes,0x2002,0x2002,0x0,0x0,agree
 Engine,Texture,__LastUpdateTime,15023,IntProperty,int,const transient,,yes,0x2002,0x2002,0x0,0x0,agree
 Engine,Mutator,NextMutator,68,ObjectProperty,Mutator,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Mutator,GroupName,2940,StrProperty,string,cache,Mutator,yes,0x1400001,0x1000000,0x1,0x400000,agree
@@ -2271,6 +2276,8 @@ Engine,Player,WindowsMouseY,15941,FloatProperty,float,const transient,,yes,0x200
 Engine,Player,WindowsMouseX,15942,FloatProperty,float,const transient,,yes,0x2002,0x2002,0x0,0x0,agree
 Engine,Player,bShowWindowsMouse,15943,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Player,bWindowsMouseAvailable,15944,BoolProperty,bool,const transient,,yes,0x2002,0x2002,0x0,0x0,agree
+Engine,Player,vfExec,15945,PointerProperty,pointer,const native,,yes,0x3002,0x1002,0x0,0x2000,agree
+Engine,Player,vfOut,15946,PointerProperty,pointer,const native,,yes,0x3002,0x1002,0x0,0x2000,agree
 Engine,Ammunition,AmmoAmount,142,IntProperty,int,config travel,,yes,0x94020,0x14000,0x0,0x80020,agree
 Engine,Ammunition,MaxAmmo,987,IntProperty,int,config,,yes,0x4000,0x4000,0x0,0x0,agree
 Engine,Ammunition,ProjectileClass,1875,ClassProperty,class<Projectile>,,,yes,0x0,0x0,0x0,0x0,agree
@@ -2984,6 +2991,7 @@ Engine,ShadowBitmapMaterial,bBlobShadow,6048,BoolProperty,bool,,,yes,0x0,0x0,0x0
 Engine,ShadowBitmapMaterial,LightFOV,6052,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,ShadowBitmapMaterial,LightDistance,6053,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,ShadowBitmapMaterial,LightDirection,6054,StructProperty,vector,,,yes,0x0,0x0,0x0,0x0,agree
+Engine,ShadowBitmapMaterial,TextureInterfaces,15043,PointerProperty,pointer,const transient,,yes,0x2002,0x2002,0x0,0x0,agree
 Engine,ShadowBitmapMaterial,ShadowDarkness,15053,ByteProperty,byte,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,ShadowBitmapMaterial,BlobShadow,15054,ObjectProperty,BitmapMaterial,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,LogEntry,Next,476,ObjectProperty,LogEntry,,LogEntry,yes,0x1,0x0,0x1,0x0,agree
@@ -3121,6 +3129,8 @@ Engine,CacheManager,CacheVehicles,11724,ArrayProperty,array<VehicleRecord>,const
 Engine,CacheManager,CacheCrosshairs,11742,ArrayProperty,array<CrosshairRecord>,const private,CacheManager,yes,0x400003,0x2,0x1,0x400000,agree
 Engine,CacheManager,CacheGameTypes,11759,ArrayProperty,array<GameRecord>,const private,CacheManager,yes,0x400003,0x2,0x1,0x400000,agree
 Engine,CacheManager,CacheAnnouncers,11771,ArrayProperty,array<AnnouncerRecord>,const private,CacheManager,yes,0x400003,0x2,0x1,0x400000,agree
+Engine,CacheManager,FileManager,11777,PointerProperty,pointer,const native protected,,yes,0x3002,0x1002,0x0,0x2000,agree
+Engine,CacheManager,Tracker,11780,PointerProperty,pointer,const native protected,,yes,0x3002,0x1002,0x0,0x2000,agree
 Engine,PlaylistParserBase,Lines,180,ArrayProperty,array<string>,,,yes,0x400000,0x0,0x0,0x400000,agree
 Engine,PlaylistParserBase,Paths,623,ArrayProperty,array<string>,,,yes,0x400000,0x0,0x0,0x400000,agree
 Engine,PlaylistParserBase,PlaylistName,1402,StrProperty,string,,,yes,0x400000,0x0,0x0,0x400000,agree
@@ -3244,6 +3254,7 @@ Engine,SVehicleWheel,SpinVel,15464,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agr
 Engine,SVehicleWheel,TrackVel,15465,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,SVehicleWheel,SuspensionPosition,15468,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,SVehicleWheel,CurrentRotation,15469,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
+Engine,SVehicleWheel,KContact,15471,PointerProperty,pointer,const transient,,yes,0x2002,0x2002,0x0,0x0,agree
 Engine,SGInteraction,InteractionSound,2175,ObjectProperty,Sound,,SGInteraction,yes,0x1,0x0,0x1,0x0,agree
 Engine,SGInteraction,DisplayText,2176,StrProperty,string,localized,SGInteraction,yes,0x408001,0x8000,0x1,0x400000,agree
 Engine,SGInteraction,ActiveDistance,5244,FloatProperty,float,,SGInteraction,yes,0x1,0x0,0x1,0x0,agree
@@ -3356,6 +3367,7 @@ Engine,StreamTag,Album,4844,StructProperty,ID3Field,const editconst,StreamTag,ye
 Engine,StreamTag,Artist,4845,StructProperty,ID3Field,const editconst,StreamTag,yes,0x420003,0x20002,0x1,0x400000,agree
 Engine,StreamTag,TrackNumber,4848,StructProperty,ID3Field,const editconst,StreamTag,yes,0x420003,0x20002,0x1,0x400000,agree
 Engine,StreamTag,TagID,4849,StructProperty,ID3Field,const editconst,StreamTag,yes,0x420003,0x20002,0x1,0x400000,agree
+Engine,StreamTag,NativeID3Tag,15855,PointerProperty,pointer,private,,yes,0x2000,0x0,0x0,0x2000,agree
 Engine,PlayerChatManager,PlayerOwner,8179,ObjectProperty,PlayerController,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,MatAction,SubActions,4801,ArrayProperty,array<MatSubAction>,editinline export,Sub,yes,0x4400009,0x4000008,0x1,0x400000,agree
 Engine,MatAction,IntPoint,15550,ObjectProperty,interpolationpoint,,MatAction,yes,0x1,0x0,0x1,0x0,agree
@@ -3410,6 +3422,8 @@ Engine,KVehicle,bAutoDrive,8494,BoolProperty,bool,,KVehicle,yes,0x1,0x0,0x1,0x0,
 Engine,CheatManager,bCheatsEnabled,3243,BoolProperty,bool,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,CheatManager,LockedRotation,4962,StructProperty,rotator,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,KarmaParams,KMaxSpeed,5310,FloatProperty,float,,KarmaParams,yes,0x80001,0x0,0x1,0x80000,agree
+Engine,KarmaParams,KAng3,17145,PointerProperty,pointer,const transient,,yes,0x2002,0x2002,0x0,0x0,agree
+Engine,KarmaParams,KTriList,17146,PointerProperty,pointer,const transient,,yes,0x2002,0x2002,0x0,0x0,agree
 Engine,KarmaParams,KLastVel,17147,FloatProperty,float,const transient,,yes,0x2002,0x2002,0x0,0x0,agree
 Engine,KarmaParams,KMass,17148,FloatProperty,float,,KarmaParams,yes,0x80001,0x0,0x1,0x80000,agree
 Engine,KarmaParams,KLinearDamping,17149,FloatProperty,float,,KarmaParams,yes,0x80001,0x0,0x1,0x80000,agree
@@ -3487,6 +3501,7 @@ Engine,AnnouncerQueueManager,LastTimerCheck,2136,FloatProperty,float,,,yes,0x0,0
 Engine,AnnouncerQueueManager,GapTime,4449,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,FileLog,TempFileName,14168,StrProperty,string,const,,yes,0x400002,0x2,0x0,0x400000,agree
 Engine,FileLog,LogFileName,14169,StrProperty,string,const,,yes,0x400002,0x2,0x0,0x400000,agree
+Engine,FileLog,LogAr,14170,PointerProperty,pointer,,,yes,0x2000,0x0,0x0,0x2000,agree
 Engine,InteractionMaster,GlobalInteractions,583,ArrayProperty,array<Interaction>,transient,,yes,0x402000,0x2000,0x0,0x400000,agree
 Engine,InteractionMaster,GameInfo,13135,ObjectProperty,GameInfo,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,InteractionMaster,bRequireRawJoystick,13136,BoolProperty,bool,transient,,yes,0x2000,0x2000,0x0,0x0,agree
@@ -3639,6 +3654,7 @@ Engine,XBoxPlayerInput,bLookSpring,16417,BoolProperty,bool,config,XBoxPlayerInpu
 Engine,XBoxPlayerInput,LookPresets,16433,StructProperty,LookPreset,config,XBoxPlayerInput,yes,0x404001,0x4000,0x1,0x400000,agree
 Engine,XBoxPlayerInput,SelectedPresetName,16434,StrProperty,string,config,XBoxPlayerInput,yes,0x404001,0x4000,0x1,0x400000,agree
 Engine,FailedConnect,FailMessage,6576,StrProperty,string,localized,,yes,0x408000,0x8000,0x0,0x400000,agree
+Engine,KarmaParamsCollision,KarmaData,17132,PointerProperty,pointer,const transient,,yes,0x2002,0x2002,0x0,0x0,agree
 Engine,KarmaParamsCollision,KScale,17133,FloatProperty,float,const,,yes,0x80002,0x2,0x0,0x80000,agree
 Engine,KarmaParamsCollision,KScale3D,17134,StructProperty,vector,const,,yes,0x80002,0x2,0x0,0x80000,agree
 Engine,KarmaParamsCollision,KAcceleration,17135,StructProperty,vector,,,yes,0x80000,0x0,0x0,0x80000,agree
@@ -3665,6 +3681,7 @@ Engine,Brush,TempScale,8995,StructProperty,scale,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,Brush,BrushColor,8996,StructProperty,color,,Brush,yes,0x1,0x0,0x1,0x0,agree
 Engine,Brush,PolyFlags,8997,IntProperty,int,,Brush,yes,0x1,0x0,0x1,0x0,agree
 Engine,Brush,bColored,8998,BoolProperty,bool,,Brush,yes,0x1,0x0,0x1,0x0,agree
+Engine,ScriptedTexture,RenderTarget,15055,PointerProperty,pointer,const transient,,yes,0x2002,0x2002,0x0,0x0,agree
 Engine,ScriptedTexture,RenderViewport,15056,ObjectProperty,Viewport,const transient,,yes,0x2002,0x2002,0x0,0x0,agree
 Engine,ScriptedTexture,Client,15057,ObjectProperty,Actor,,,yes,0x0,0x0,0x0,0x0,agree
 Engine,ScriptedTexture,Revision,15058,IntProperty,int,transient,,yes,0x2000,0x2000,0x0,0x0,agree
@@ -3739,7 +3756,9 @@ Engine,xEmitter,mWaveLockEnd,14275,BoolProperty,bool,,pclBeam,yes,0x1,0x0,0x1,0x
 Engine,xEmitter,bForceAffected,14276,BoolProperty,bool,,Force,yes,0x1,0x0,0x1,0x0,agree
 Engine,xEmitter,SystemHandle,14277,IntProperty,int,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,xEmitter,Expire,14278,IntProperty,int,transient,,yes,0x2000,0x2000,0x0,0x0,agree
+Engine,xEmitter,mpParticles,14279,PointerProperty,pointer,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,xEmitter,mNumActivePcl,14280,IntProperty,int,transient,,yes,0x2000,0x2000,0x0,0x0,agree
+Engine,xEmitter,mpIterator,14281,PointerProperty,pointer,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,xEmitter,mbSpinningNodes,14282,IntProperty,int,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,xEmitter,mLastPos,14283,StructProperty,vector,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,xEmitter,mLastVector,14284,StructProperty,vector,transient,,yes,0x2000,0x2000,0x0,0x0,agree
@@ -3758,6 +3777,7 @@ Engine,xEmitter,mTexU,14296,FloatProperty,float,transient,,yes,0x2000,0x2000,0x0
 Engine,xEmitter,mTexV,14297,FloatProperty,float,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,xEmitter,mTotalTiles,14298,FloatProperty,float,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,xEmitter,mInvTileCols,14299,FloatProperty,float,transient,,yes,0x2000,0x2000,0x0,0x0,agree
+Engine,xEmitter,mpSprings,14300,PointerProperty,pointer,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,xEmitter,mNumSprings,14301,IntProperty,int,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,xEmitter,mWavePhaseA,14302,FloatProperty,float,transient,,yes,0x2000,0x2000,0x0,0x0,agree
 Engine,xEmitter,mWavePhaseB,14303,FloatProperty,float,transient,,yes,0x2000,0x2000,0x0,0x0,agree
@@ -3999,6 +4019,7 @@ Engine,KRepulsor,CheckDist,13931,FloatProperty,float,,KRepulsor,yes,0x80001,0x0,
 Engine,KRepulsor,Softness,13932,FloatProperty,float,,KRepulsor,yes,0x80001,0x0,0x1,0x80000,agree
 Engine,KRepulsor,PenScale,13933,FloatProperty,float,,KRepulsor,yes,0x80001,0x0,0x1,0x80000,agree
 Engine,KRepulsor,PenOffset,13934,FloatProperty,float,,KRepulsor,yes,0x80001,0x0,0x1,0x80000,agree
+Engine,KRepulsor,KContact,13935,PointerProperty,pointer,const transient,,yes,0x2002,0x2002,0x0,0x0,agree
 Engine,KCarWheelJoint,KSteerAngle,14031,FloatProperty,float,,KarmaConstraint,yes,0x1,0x0,0x1,0x0,agree
 Engine,KCarWheelJoint,KProportionalGap,14032,FloatProperty,float,,KarmaConstraint,yes,0x1,0x0,0x1,0x0,agree
 Engine,KCarWheelJoint,KMaxSteerTorque,14033,FloatProperty,float,,KarmaConstraint,yes,0x1,0x0,0x1,0x0,agree
@@ -4150,6 +4171,7 @@ Engine,xProcMesh,NoiseCounter,14159,FloatProperty,float,transient,,yes,0x2000,0x
 Engine,xProcMesh,ProcType,14161,ByteProperty,enum EProcMeshType,,xProcMesh,yes,0x1,0x0,0x1,0x0,agree
 Engine,xProcMesh,bForceAffected,14162,BoolProperty,bool,,Force,yes,0x1,0x0,0x1,0x0,agree
 Engine,xProcMesh,bRigidEdges,14163,BoolProperty,bool,,xProcMesh,yes,0x1,0x0,0x1,0x0,agree
+Engine,xProcMesh,pProcData,14164,PointerProperty,pointer,const transient,,yes,0x2002,0x2002,0x0,0x0,agree
 Engine,xProcMesh,InfluenceRadius,14171,FloatProperty,float,,xProcMesh,yes,0x1,0x0,0x1,0x0,agree
 Engine,xWeatherEffect,WeatherType,14108,ByteProperty,enum EWeatherType,,xWeatherEffect,yes,0x1,0x0,0x1,0x0,agree
 Engine,xWeatherEffect,numParticles,14109,IntProperty,int,,xWeatherEffect,yes,0x1,0x0,0x1,0x0,agree
@@ -4325,6 +4347,7 @@ Engine,SubActionCameraEffect,StartAlpha,15547,FloatProperty,float,,SubActionCame
 Engine,SubActionCameraEffect,EndAlpha,15548,FloatProperty,float,,SubActionCameraEffect,yes,0x1,0x0,0x1,0x0,agree
 Engine,SubActionCameraEffect,DisableAfterDuration,15549,BoolProperty,bool,,SubActionCameraEffect,yes,0x1,0x0,0x1,0x0,agree
 Engine,MotionBlur,BlurAlpha,16915,ByteProperty,byte,,MotionBlur,yes,0x1,0x0,0x1,0x0,agree
+Engine,MotionBlur,RenderTargets,16916,PointerProperty,pointer,const,,yes,0x2002,0x2,0x0,0x2000,agree
 Engine,MotionBlur,LastFrameTime,16917,FloatProperty,float,const,,yes,0x2,0x2,0x0,0x0,agree
 Engine,CameraOverlay,OverlayColor,16913,StructProperty,color,,CameraOverlay,yes,0x1,0x0,0x1,0x0,agree
 Engine,CameraOverlay,OverlayMaterial,16914,ObjectProperty,Material,,CameraOverlay,yes,0x1,0x0,0x1,0x0,agree
@@ -5634,10 +5657,14 @@ IpDrv,InternetLink,OutLineMode,342,ByteProperty,enum ELineMode,,,yes,0x0,0x0,0x0
 IpDrv,InternetLink,LocalSessionID,349,StrProperty,string,,InternetLink,yes,0x400001,0x0,0x1,0x400000,agree
 IpDrv,InternetLink,LocalExchangeKey,364,StrProperty,string,,InternetLink,yes,0x400001,0x0,0x1,0x400000,agree
 IpDrv,InternetLink,LocalHostAddr,376,StrProperty,string,,InternetLink,yes,0x400001,0x0,0x1,0x400000,agree
+IpDrv,InternetLink,Socket,378,PointerProperty,pointer,const,,yes,0x2002,0x2,0x0,0x2000,agree
+IpDrv,InternetLink,RemoteSocket,379,PointerProperty,pointer,const,,yes,0x2002,0x2,0x0,0x2000,agree
+IpDrv,InternetLink,PrivateResolveInfo,386,PointerProperty,pointer,const native private,,yes,0x3002,0x1002,0x0,0x2000,agree
 IpDrv,InternetLink,DataPending,387,IntProperty,int,const,,yes,0x2,0x2,0x0,0x0,agree
 IpDrv,InternetLink,ReceiveMode,389,ByteProperty,enum EReceiveMode,,,yes,0x0,0x0,0x0,0x0,agree
 IpDrv,MasterServerLink,MasterServerList,112,ArrayProperty,array<tMasterServerEntry>,globalconfig,,yes,0x444000,0x44000,0x0,0x400000,agree
 IpDrv,MasterServerLink,LANServerPort,167,IntProperty,int,globalconfig,,yes,0x44000,0x44000,0x0,0x0,agree
+IpDrv,MasterServerLink,LinkPtr,416,PointerProperty,pointer,const native,,yes,0x3002,0x1002,0x0,0x2000,agree
 IpDrv,MasterServerLink,LANPort,417,IntProperty,int,globalconfig,,yes,0x44000,0x44000,0x0,0x0,agree
 IpDrv,MasterServerGameStats,Uplink,65,ObjectProperty,MasterServerUplink,,,yes,0x0,0x0,0x0,0x0,agree
 IpDrv,TcpLink,LinkState,318,ByteProperty,enum ELinkState,,,yes,0x0,0x0,0x0,0x0,agree
@@ -5673,6 +5700,7 @@ IpDrv,BufferedTCPLink,LF,74,StrProperty,string,,,yes,0x400000,0x0,0x0,0x400000,a
 IpDrv,BufferedTCPLink,CR,77,StrProperty,string,,,yes,0x400000,0x0,0x0,0x400000,agree
 IpDrv,BufferedTCPLink,WaitTimeoutTime,111,FloatProperty,float,,,yes,0x0,0x0,0x0,0x0,agree
 IpDrv,BufferedTCPLink,CRLF,131,StrProperty,string,,,yes,0x400000,0x0,0x0,0x400000,agree
+IpDrv,MasterServerClient,MSLinkPtr,504,PointerProperty,pointer,const native,,yes,0x3002,0x1002,0x0,0x2000,agree
 IpDrv,MasterServerClient,OwnageLevel,505,IntProperty,int,,,yes,0x0,0x0,0x0,0x0,agree
 IpDrv,MasterServerClient,ModRevLevel,506,IntProperty,int,,,yes,0x0,0x0,0x0,0x0,agree
 IpDrv,MasterServerClient,Query,507,ArrayProperty,array<QueryData>,,Query,yes,0x400001,0x0,0x1,0x400000,agree
@@ -11324,6 +11352,7 @@ UnrealEd,LIPSincAnimProps,BlendInTime,132,FloatProperty,float,,Properties,yes,0x
 UnrealEd,LIPSincAnimProps,BlendOutTime,133,FloatProperty,float,,Properties,yes,0x1,0x0,0x1,0x0,agree
 UnrealEd,LIPSincControllerProps,WBrowserLIPSincPtr,134,IntProperty,int,const,,yes,0x2,0x2,0x0,0x0,agree
 UnrealEd,LIPSincPrefsProps,WBrowserLIPSincPtr,135,IntProperty,int,const,,yes,0x2,0x2,0x0,0x0,agree
+UnrealEd,MeshEditProps,WBrowserAnimationPtr,61,PointerProperty,pointer,const,,yes,0x2002,0x2,0x0,0x2000,agree
 UnrealEd,MeshEditProps,Scale,62,StructProperty,vector,,Mesh,yes,0x1,0x0,0x1,0x0,agree
 UnrealEd,MeshEditProps,Translation,63,StructProperty,vector,,Mesh,yes,0x1,0x0,0x1,0x0,agree
 UnrealEd,MeshEditProps,Rotation,64,StructProperty,rotator,,Mesh,yes,0x1,0x0,0x1,0x0,agree
@@ -11357,15 +11386,19 @@ UnrealEd,MeshEditProps,ImpLightMode,96,ByteProperty,EImpLightMode,,Impostor,yes,
 UnrealEd,NotifyProperties,OldArrayCount,136,IntProperty,int,,,yes,0x0,0x0,0x0,0x0,agree
 UnrealEd,NotifyProperties,WBrowserAnimationPtr,137,IntProperty,int,const,,yes,0x2,0x2,0x0,0x0,agree
 UnrealEd,NotifyProperties,Notifys,142,ArrayProperty,Array<NotifyInfo>,,NotifyProperties,yes,0x400001,0x0,0x1,0x400000,agree
+UnrealEd,SequEditProps,WBrowserAnimationPtr,97,PointerProperty,pointer,const,,yes,0x2002,0x2,0x0,0x2000,agree
 UnrealEd,SequEditProps,Translation,98,StructProperty,vector,,Adjust,yes,0x1,0x0,0x1,0x0,agree
 UnrealEd,SequEditProps,Rotation,99,StructProperty,rotator,,Adjust,yes,0x1,0x0,0x1,0x0,agree
 UnrealEd,SequEditProps,Rate,100,FloatProperty,float,,SequenceProperties,yes,0x1,0x0,0x1,0x0,agree
 UnrealEd,SequEditProps,Compression,101,FloatProperty,float,,SequenceProperties,yes,0x1,0x0,0x1,0x0,agree
 UnrealEd,SequEditProps,SequenceName,102,NameProperty,name,,SequenceProperties,yes,0x1,0x0,0x1,0x0,agree
 UnrealEd,SequEditProps,Groups,103,ArrayProperty,array<name>,,Groups,yes,0x400001,0x0,0x1,0x400000,agree
+UnrealEd,SkelPrefsEditProps,WBrowserAnimationPtr,105,PointerProperty,pointer,const,,yes,0x2002,0x2,0x0,0x2000,agree
 UnrealEd,SkelPrefsEditProps,RootZero,106,IntProperty,int,,Interface,yes,0x1,0x0,0x1,0x0,agree
 UnrealEd,SkelPrefsEditProps,AnimSlomo,107,FloatProperty,float,,Interface,yes,0x1,0x0,0x1,0x0,agree
 UnrealEd,SkelPrefsEditProps,WeldDuplicateVertices,108,BoolProperty,bool,,OnImport,yes,0x1,0x0,0x1,0x0,agree
+UnrealEd,UnrealEdEngine,NotifyVtbl,25,PointerProperty,pointer,const,,yes,0x2002,0x2,0x0,0x2000,agree
+UnrealEd,UnrealEdEngine,hWndMain,26,PointerProperty,pointer,const,,yes,0x2002,0x2,0x0,0x2000,agree
 UnrealEd,BlendEditProps,BlendAnimation,117,ObjectProperty,MeshAnimation,editconst,Blend,yes,0x20001,0x20000,0x1,0x0,agree
 UnrealEd,BlendEditProps,BlendSequence,118,NameProperty,name,,Blend,yes,0x1,0x0,0x1,0x0,agree
 UnrealEd,BlendEditProps,BlendRate,119,FloatProperty,float,,Blend,yes,0x1,0x0,0x1,0x0,agree
@@ -11376,6 +11409,7 @@ UnrealEd,BlendEditProps,InTime,123,FloatProperty,float,,Channel,yes,0x1,0x0,0x1,
 UnrealEd,BlendEditProps,OutTime,124,FloatProperty,float,,Channel,yes,0x1,0x0,0x1,0x0,agree
 UnrealEd,BlendEditProps,bLoop,125,BoolProperty,bool,,Channel,yes,0x1,0x0,0x1,0x0,agree
 UnrealEd,BlendEditProps,bWorldPose,126,BoolProperty,bool,,Channel,yes,0x1,0x0,0x1,0x0,agree
+UnrealEd,AnimEditProps,WBrowserAnimationPtr,109,PointerProperty,pointer,const,,yes,0x2002,0x2,0x0,0x2000,agree
 UnrealEd,AnimEditProps,GlobalCompression,110,FloatProperty,float,,Compression,yes,0x1,0x0,0x1,0x0,agree
 UnrealEd,AnimEditProps,BoneWeightings,111,ArrayProperty,array<BoneWeighting>,editinline export,Compression,yes,0x4400009,0x4000008,0x1,0x400000,agree
 UnrealEd,AnimEditProps,bTranslationsScaled,113,BoolProperty,bool,,TranslationScaling,yes,0x1,0x0,0x1,0x0,agree

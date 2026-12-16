@@ -71,7 +71,10 @@ resolves case-insensitively to the name table's spelling. The writer compiles an
 into that payload (count recomputed, `Next` carried, an unknown entry appended to the name table and the
 header's name count moved with it): `IpDrv/TcpLink`'s `ELinkState` gaining `STATE_EnumProbe` builds with
 every stage PASS (`IpDrv.u` 83,120 -> **83,202** bytes, names 445 -> 446, manifest **17 identical + 1 expected
-edit**); a renamed/added/removed enum declaration or a struct member edit stays refused.
+edit**); a renamed/added/removed enum declaration stays refused, and a struct declaration's modifier words
+and member records compile into its `Struct` export (`tools/uscript-structs.py`, `inventory/struct_exports.csv`:
+**178 of 178** `Struct` exports, **854 of 854** members; `StargateGame/StargateVehicle` edits build
+`StargateGame.u` 3,031,678 -> **3,031,688**), while a struct's member set and base stay refused.
 
 ## `--keep-size` writes the shape a boot has accepted (measured 2026-12-15)
 
@@ -176,11 +179,12 @@ a middle removal from the **name** table is still refused, because a name is an 
 
 ## A class `var` declaration's modifiers compile into its record (measured 2026-12-16)
 
-`tools/uscript-vars.py` (`make class-var-records`, `inventory/class_var_records.csv`) matches **11,382** of the
-**11,462** class-level property records to the class text's `var` declaration (11,416 parsed declarations,
+`tools/uscript-vars.py` (`make class-var-records`, `inventory/class_var_records.csv`) matches **11,416** of the
+**11,496** class-level property records to the class text's `var` declaration (11,416 parsed declarations,
 0 parse problems; the 80 records left are the compiler's `__<Name>__Delegate` holders, one per `delegate`
-declaration, and 34 `pointer` declarations carry no record) — the modifier bits (including
-`editinlinenotify` `0x44000000`), the Category rule and the editable bit agree on **11,382 of 11,382** —
+declaration; the 34 `pointer` declarations carry `PointerProperty` records and match) — the modifier bits
+(including `editinlinenotify` `0x44000000`), the Category rule and the editable bit agree on **11,416 of
+11,416** —
 and `tools/uscript-package.py` imports the same `parse_class_vars`/`rule_bits`/`category_name` so an `--edit`
 may change a class-level `var`'s modifiers or `var(X)` category (including the 56 inline `enum`s and 2 inline
 `struct`s a declaration spells, and a capital-`Var` keyword) and the writer rewrites that record

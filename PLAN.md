@@ -24126,3 +24126,42 @@ no decompiled output, no boot.
 - **Gates.** `make ci` (uscript-enums `--check` drives the parser, edit rule and artifact verdicts;
   uscript-package `--check` drives the enum edit, rename/add refusals and payload encoder), the artifact
   index/hashes loop.
+
+### Execution notes (2026-12-16, a class text's `struct` declaration compiles into its `Struct` export and its members' records)
+
+- **Task.** The compile stage's last refused declaration shape: `docs/UNKNOWNS.md` U61/U62's open half — a
+  `struct` declaration's members were carried as text and its `Struct` export payload was written by nothing
+  (PLAN 6.1; `docs/COMPILE.md`).
+- **Measured rule.** `tools/uscript-structs.py` (`make struct-exports`, `inventory/struct_exports.csv`,
+  `--check` in `make ci`) parses the class text's struct declarations (modifier words `native`/`export`/`init`,
+  an `extends` base, a comment between name and `{`, an inline struct, each member by
+  `uscript-vars.parse_class_vars`) and scores all **178** `Struct` exports: the payload is a six-value front
+  `[0][Super][Next][0][Children][FriendlyName]` then a 16-byte tail — a little-endian `StructFlags` dword and
+  12 zero bytes — and `StructFlags` is the declaration's modifier bits (`native` 0x1, `export` 0x2, `init`
+  0x8): **178 of 178** agree (`()` 124, `native` 37, `native export` 9, `native init` 8). Each declared member
+  is a property record (outer = the `Struct`): **854 members, 854 records**, kind = `property_kind()` on 854
+  of 854, the class `var` field rule holds (0 missing modifier bits, 0 editable-bit disagreements, 363 of 363
+  Categories agreeing — `var()`'s Category is the struct's own name).
+- **A correction the census found.** A struct's `var pointer` member is a `PointerProperty` record; the same
+  34 class-level `pointer` records exist, and `uscript-vars`' census filtered records by `PROPERTY_KINDS`,
+  which does not list that kind — so U61's "34 declarations with no record, a native-only type the compiler
+  erases" was the filter, not the compiler. `tools/uscript-vars.py` now matches them
+  (`inventory/class_var_records.csv` **11,416 of 11,496**; 80 delegate holders), `apply_var_edits` accepts the
+  kind, and U61/COMPILE/REBUILD/L1 are corrected in place.
+- **Writer.** `tools/uscript-package.py` (`struct_edit_problem`, `apply_struct_edits`): an `--edit` may change
+  a struct's modifier words (the `StructFlags` dword) and an existing member's modifiers/category (its record,
+  with the struct name as the `var()` category; a member's inline enum is the `Enum` rule's); a struct's or a
+  member's name/set, a member's type/dimension, the `extends` base and an unfitted modifier word are refused.
+- **Measured loop.** `tools/build.sh --target hybrid --emit --edit StargateGame/StargateVehicle=…` with
+  `struct native export DriverWeaponStruct` -> `struct native`, `WeaponBone` gaining `editconst`,
+  `WeaponClass` `var(Display)`: every stage PASS, `StructFlags` 3 -> 1, member flags 0x80001 -> 0xa0001,
+  Category index 482 -> 287, `StargateGame.u` 3,031,678 -> **3,031,688** (+10, the text), manifest 17 identical
+  + 1 expected edit; the census over the written package reads 178 of 178.
+- **Docs.** `docs/COMPILE.md` (new section, the "still carried" sentences in the enum section and "what still
+  has to be true" corrected), `docs/L1_READINESS.md`, `docs/REBUILD.md`, `docs/UNKNOWNS.md` U61/U62 updated and
+  U63 added, `Makefile` (`struct-exports`), the new artifact and the index/hashes pair, this note.
+- **Not in this PR.** A struct's member set, name and base are still refused (record-set edits belong to
+  `--add`/`--drop`); nothing boots the edited package (the disc experiment belongs to the runtime stream).
+- **Gates.** `make ci` (`uscript-structs --check` drives the parser, the `StructFlags` rule, the edit rule's
+  refusals and the artifact's verdicts; `uscript-package --check` drives the struct edit and its refusals),
+  the artifact index/hashes loop.

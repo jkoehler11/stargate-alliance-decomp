@@ -305,9 +305,12 @@ def census(system_dir):
     (`delegate OnThing();` / `delegate bool OnThing(...) {}` -- the name is the identifier before the parameter
     list, so a return type or `function` keyword may sit in front of it) makes the compiler synthesise a
     `DelegateProperty` export named `__<Name>__Delegate`, and that pair is checked by name here (the bucket
-    `delegate_holder`). A `var ... pointer X;` declaration carries no property record at all -- `pointer` is a
-    native-only type the compiler erases from the export table -- so it is counted as `pointer_declarations`
-    and anything else a text declares with no record is `declaration_without_record`.
+    `delegate_holder`). A `var ... pointer X;` declaration **does** carry a record -- a `PointerProperty`
+    export whose outer is the class, 34 of them in the 18 packages -- and it is matched like any other `var`:
+    the record filter here is `PROPERTY_KINDS` plus `PointerProperty` by name (an earlier version filtered by
+    `PROPERTY_KINDS` alone, which does not list that kind, and reported the 34 as `pointer_declarations` with
+    no record; `docs/UNKNOWNS.md` U61 corrected). Anything else a text declares with no record is
+    `declaration_without_record`.
     """
     usp = _module("usp", "uscript-package.py")
     from ue2pkg import Package
@@ -332,7 +335,8 @@ def census(system_dir):
                        re.finditer(r"(?mi)^[ \t]*delegate\b[^(\r\n]*?(\w+)\s*\(", active_arms(text))}
             recnames = set()
             for e in pkg.exports:
-                if kinds.get(e["index"] + 1) not in usp.PROPERTY_KINDS or e["outer"] != ce["index"] + 1:
+                if kinds.get(e["index"] + 1) not in (usp.PROPERTY_KINDS | {"PointerProperty"}) \
+                        or e["outer"] != ce["index"] + 1:
                     continue
                 nm = names[e["index"] + 1].lower()
                 recnames.add(nm)

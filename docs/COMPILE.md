@@ -131,7 +131,7 @@ them against the cut:
 * every surviving `Function` body (`sd.rewrite_refs`), with the script's size dword recomputed from the new bytes;
 * every property record: the type reference(s) after the front, `ArrayDim`, `PropertyFlags` and the compact
   **Category** name index, plus a two-byte field only when the Net flag (`0x20`) is set (`property_tail()`,
-  measured on all 11,462 class-level property records in the 18 packages: `ArrayProperty`'s `Inner`,
+  measured on all 11,496 class-level property records in the 18 packages: `ArrayProperty`'s `Inner`,
   `StructProperty`'s struct, `ByteProperty`'s enum, `ObjectProperty`'s class, `ClassProperty`'s metaclass then
   class, `DelegateProperty`'s function, and none for the primitive kinds -- 0 unread);
 * every `Class` payload's defaults stream: the `Object`/`Class` tags (top-level and inside struct fields) and the
@@ -1976,8 +1976,8 @@ committed rows. **What this does not prove.** Nothing boots: the edited package 
 
 `tools/uscript-vars.py` (`make class-var-records`, `inventory/class_var_records.csv`, `--check` in `make ci`)
 reads every class-level `var` line from the class text (depth 0, active `#ifdef` arms only, comments and
-strings blanked) and matches it to the property record the class owns: of **11,462** class-level property
-records **11,382** match a declaration and every one of the text's **11,416** parsed declarations is read with
+strings blanked) and matches it to the property record the class owns: of **11,496** class-level property
+records **11,416** match a declaration and every one of the text's **11,416** parsed declarations is read with
 **0** parse problems. The three shapes a plain line scan missed are read now:
 
 * a declaration that spells its own type in a brace block — **56** inline `enum`s and **2** inline
@@ -1990,9 +1990,12 @@ records **11,382** match a declaration and every one of the text's **11,416** pa
 * the **80** `DelegateProperty` records the text declares no `var` for are the compiler's own holders, one per
   `delegate` declaration (`delegate OnThing();` or `delegate bool OnClick(GUIComponent Sender);` makes
   `__<Name>__Delegate`, the name being the identifier before the parameter list); checked by name and kind,
-  they are `delegate_holder` rather than an unexplained record. The **34** declarations left with no record are
-  all `pointer` — a native-only type the compiler writes no `UProperty` for (`Core.Object.ObjectInternal`,
-  `Engine.Sound.Handle`, ...).
+  they are `delegate_holder` rather than an unexplained record. The **34** `var ... pointer` declarations
+  (`Core.Object.ObjectInternal`, `Engine.Sound.Handle`, ...) are matched too: each carries a
+  `PointerProperty` record and the census's record filter (`PROPERTY_KINDS`) simply did not list that kind
+  — the same flag/category rule holds on all 34 (0 missing bits, every Category agrees), so **11,416 of
+  11,496** records match a declaration and 80 are delegate holders. (Corrected 2026-12-16: an earlier
+  version reported 11,382 of 11,462 and called the 34 recordless.)
 
 The record's fields are a rule:
 
@@ -2004,10 +2007,10 @@ The record's fields are a rule:
   `editinline` `0x04000000`, `editinlinenotify` `0x44000000` (implies `editinline`: one record,
   `GUIMultiComponent.Controls`, flags `0x44400001`), `editinlineuse` `0x14000000`, `input` `0x4`,
   `automated` `0xc0000000`, `edfindable` `0x8000000`, and `private`/`protected`/`public` none — **0 of
-  11,382** records miss a bit their declaration spells, and **0** carry the editable bit (`0x1`) without a
+  11,416** records miss a bit their declaration spells, and **0** carry the editable bit (`0x1`) without a
   Category;
 * the Category name index is the class's own name for `var()` or an `automated` declaration, the spelled name
-  for `var(X)`, and `0` for a bare `var`: **11,382 of 11,382** agree;
+  for `var(X)`, and `0` for a bare `var`: **11,416 of 11,416** agree;
 * the residual bits (`residual_bits`, everything `PropertyFlags` carries beyond the declaration's own bits)
   are the type's word and the class's `replication` block — `0x20` when a `reliable`/`unreliable if` entry
   names the property and `0x80000` when the `persistent` statement does (`Pawn.EyeHeight` `0x80000`,
@@ -2022,7 +2025,8 @@ appended to the name table when the table does not spell it) and the record's ty
 replication bits carried. Adding or removing a `var`, changing its type or dimension, and a modifier whose bit
 is not in the table are refused by name: those are record-set edits or unmeasured words, not guesses. An
 inline **enum**'s member list and any enum declaration's entries compile into their `Enum` export payload (the
-section below); an inline `struct`'s members or a block's name are refused. Measured through
+section below); a `struct` block's modifier words and member fields compile into its `Struct` export and
+their property records (the section below), while a struct's member set, base and name are refused. Measured through
 `tools/build.sh --target hybrid --emit --edit …`:
 
 | edit | result |
@@ -2069,8 +2073,9 @@ case-insensitive and keeps the first spelling; the text list matches the shipped
 `apply_enum_edits` rewrites that `Enum` export payload — `Next` carried from the shipped payload, the count
 recomputed, each entry resolved to the name table's existing index case-insensitively or its spelling appended
 with the measured `NAME_FLAGS` word (`inventory/name_flags.csv`), the export resized and the header count
-written. Adding or removing an enum declaration, renaming one, or editing a `struct`'s members is still refused
-by name (`enum_edit_problem`, `uncompiled_edit_problem`).
+written. Adding or removing an enum declaration and renaming one stay refused by name (`enum_edit_problem`,
+`uncompiled_edit_problem`); a `struct` declaration's modifier words and member records compile (the
+section above).
 
 | edit to `IpDrv/TcpLink` (`tools/build.sh --target hybrid --emit --edit`) | result |
 |---|---|
@@ -2083,7 +2088,46 @@ moved. `uscript-enums.py --check` drives the parser on a synthetic class (commen
 inline enum, a capitalised `Enum`, a struct-owned enum), the edit rule (entry change admitted; rename, add and
 remove refused) and the artifact's verdicts; `uscript-package.py --check` drives the enum edit, rename/add
 refusals and the `[0][0][Next][count]` encoder. **What this does not prove.** Nothing boots: the edited package
-is the disc experiment's input; a struct declaration's members remain carried.
+is the disc experiment's input; a struct's member set (adding or removing a member) is still refused.
+
+## A class text's `struct` declaration compiles into its `Struct` export and its members' records (measured 2026-12-16)
+
+A `struct` block was the last declaration shape the change loop carried instead of compiling. Three rules cover
+it, scored against every struct the 18 packages carry (`tools/uscript-structs.py`, `make struct-exports`,
+`inventory/struct_exports.csv`, `--check` in `make ci`):
+
+* **the `Struct` export's payload** is a six-value front `[0][Super][Next][0][Children][FriendlyName]` (the
+  same shape the `Function` front has; `Children` is a child export on 178 of 178, `FriendlyName` the export's
+  own name) then a **16-byte tail**: a little-endian `StructFlags` dword and 12 zero bytes. `StructFlags` is
+  the OR of the declaration's modifier words — `native` 0x1, `export` 0x2, `init` 0x8 — and **178 of 178**
+  agree: the corpus spells `()` (124), `native` (37), `native export` (9) and `native init` (8). The modifier
+  words before the name (`struct native init MapRecord`) and a comment between the name and `{`
+  (`xProcMesh.ProcMeshVertex`) are read from the compiler's active, comment-blanked text;
+* **one property record per declared member**, whose `outer` is the `Struct` export: **854 declared members,
+  854 records**, the name sets equal on 178 of 178, and the record kind is `property_kind()`'s answer for the
+  declared type on 854 of 854. A `var pointer` member is a `PointerProperty` record (9 in structs beside 34 at
+  class level) — a kind `PROPERTY_KINDS` does not list, which is why the class-level `var` census had counted
+  `pointer` as recordless (corrected above);
+* **the member's fields are the class `var` rule**: its modifiers' bits, the type's word, `0x1` exactly when
+  it carries a Category, and the Category index is the **struct's own name** for `var()` and the spelled name
+  for `var(X)` — **0** of 854 missing a modifier bit, **0** editable-bit disagreements, **363 of 363**
+  categorized members agreeing.
+
+`tools/uscript-package.py` imports the same parser and rule (`struct_edit_problem`, `apply_struct_edits`): an
+`--edit` may change a struct's modifier words (the `StructFlags` dword) and an existing member's modifiers or
+`var(X)` category (that member's record, exactly as `apply_var_edits` rewrites a class `var`), including a
+member declared with its own inline `enum` (whose member list is the `Enum` rule's). Adding, removing or
+renaming a struct or a member, changing a member's type or dimension, changing the `extends` base (the `Super`
+front value), and a modifier word the table does not carry are refused by name. Measured through
+`tools/build.sh --target hybrid --emit --edit StargateGame/StargateVehicle=…` — three edits in one class:
+`struct native export DriverWeaponStruct` -> `struct native` (`StructFlags` **3 -> 1**, payload 24 bytes both
+ways), `var() name WeaponBone;` -> `var() editconst name WeaponBone;` (flags **0x80001 -> 0xa0001**) and
+`var() class<Weapon> WeaponClass;` -> `var(Display) …` (Category index **482 -> 287**): every stage PASS in
+3.9 min, `StargateGame.u` **3,031,678 -> 3,031,688** (+10, the class text's own growth; one payload resized),
+manifest **17 identical + 1 expected edit**, and `tools/uscript-structs.py --census` over the written package
+reads **178 of 178** agree, the edited struct's row `mods native`, `flags 1`. **What this does not prove.**
+Nothing boots: the edited package is the disc experiment's input; a struct's member set is a record-set edit
+and belongs to `--add`/`--drop`.
 
 ## What still has to be true before 3.6 can start
 
@@ -2109,7 +2153,10 @@ is the disc experiment's input; a struct declaration's members remain carried.
    the emitter from the tree (`--compile-tree`, the section *the body of a declaration the corpus does not carry*;
    `--body` is kept for a script the text does not spell): add then drop returns the shipped file (the next section
    but one). An enum declaration's member list compiles into its `Enum` export payload (`inventory/enum_exports.csv`,
-   the section above); a struct declaration's members are still carried.
+   the section above); a `struct` declaration's modifier words compile into its `Struct` export's
+   `StructFlags` dword and each member into its property record (`inventory/struct_exports.csv`, the
+   section above), **178 of 178** and **854 of 854**, while a struct's member set and its base are still
+   carried.
 2. ~~**A block for the seven contradicted classes.**~~ **Settled -- they carry none.** `Engine.Armor`,
    `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
    `StargateMenus.MultiplayerMapFileList` and `StargateVehicles.VehicleRemoteTurret` were the page's last data gap,
