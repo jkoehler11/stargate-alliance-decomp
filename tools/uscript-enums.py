@@ -106,26 +106,58 @@ def enum_spans(text):
     return [(d["start"], d["end"]) for d in parse_enum_decls(text)]
 
 
-def enum_edit_problem(old, new):
-    """`None` when `new` changes only enum member lists; else why the edit is a declaration-set change.
+def enum_renames(old, new):
+    """`{old_name_lower: new_decl}` for enum declarations the edit *renames* at their own position.
 
-    An enum's name is its export's name and the block's position is its record, so adding or removing an
-    enum declaration is a record-set edit (not written by a text edit); changing the member list of an
-    existing enum is compiled.
+    A text edit changes an enum's name by rewriting the identifier in its declaration; the `Enum` export
+    keeps its slot and the record's `name` moves. Pairing is positional (declaration order) and conservative:
+    the two texts must declare the same number of enums, only the unmatched names may differ, a new name may
+    not collide with a name the old text already used, and the member list must be the same. Anything else
+    (an enum added, removed, swapped or renamed together with a changed member list) is not a rename.
+    """
+    olds, news = parse_enum_decls(old), parse_enum_decls(new)
+    if len(olds) != len(news):
+        return {}
+    out = {}
+    old_names = {d["name"].lower() for d in olds}
+    for a, b in zip(olds, news):
+        if a["name"].lower() == b["name"].lower():
+            continue
+        if b["name"].lower() in old_names:
+            return {}
+        if [e.lower() for e in a["entries"]] != [e.lower() for e in b["entries"]]:
+            return {}
+        out[a["name"].lower()] = b
+    # every position must be either unchanged or a rename; an unseen old name would be a removal
+    seen = {d["name"].lower() for d in olds}
+    for k in out:
+        seen.discard(k)
+    if len(seen) != sum(1 for a, b in zip(olds, news) if a["name"].lower() == b["name"].lower()):
+        return {}
+    return out
+
+
+def enum_edit_problem(old, new):
+    """`None` when `new` changes enum member lists or renames a declaration; else why the edit is refused.
+
+    An enum's name is its export's record name and a rename keeps the record's slot, so a text edit that
+    renames one of the class's enums is compiled. Adding or removing an enum declaration is still a record-set
+    edit (not written by a text edit), and changing the member list of an existing enum is compiled.
     """
     try:
         om = {d["name"].lower(): d for d in parse_enum_decls(old)}
         nm = {d["name"].lower(): d for d in parse_enum_decls(new)}
+        renames = enum_renames(old, new)
     except (ValueError, IndexError, AttributeError) as exc:
         return "the enum declarations cannot be read for the edit check (%s)" % exc
     for d in list(om.values()) + list(nm.values()):
         if d["problems"]:
             return "enum %s: %s" % (d["name"], "; ".join(d["problems"]))
-    if set(om) != set(nm):
-        gone = sorted(set(om) - set(nm))
-        added = sorted(set(nm) - set(om))
+    gone = sorted(set(om) - set(nm) - set(renames))
+    added = sorted(set(nm) - set(om) - {b["name"].lower() for b in renames.values()})
+    if gone or added:
         return ("the edit adds/removes an enum declaration (%s); an `Enum` export is a record of its own and "
-                "a text edit compiles the member list of an existing one only"
+                "a text edit compiles the member list or the name of an existing one only"
                 % (", ".join(["-%s" % g for g in gone] + ["+%s" % a for a in added]) or "?"))
     for k in sorted(nm):
         if not nm[k]["entries"]:
@@ -281,13 +313,27 @@ def check(path):
         print("FAIL uscript-enums: an entry added to an existing enum was refused: %r"
               % enum_edit_problem(base, edited))
         return 1
-    for bad, label in ((base.replace("enum EMode", "enum ERenamed"), "renaming"),
-                       (base + "enum ENew { N_A };\r\n", "adding"),
+    for bad, label in ((base + "enum ENew { N_A };\r\n", "adding"),
                        (base.replace("enum EMode\r\n{\r\n\tM_One, // first\r\n\tM_Two /* second */\r\n};\r\n", ""),
                         "removing")):
         if enum_edit_problem(base, bad) is None:
             print("FAIL uscript-enums: %s an enum declaration was not refused" % label)
             return 1
+    renamed = base.replace("enum EMode", "enum EModeRenamed")
+    if enum_edit_problem(base, renamed) is not None:
+        print("FAIL uscript-enums: renaming an enum declaration was refused: %r"
+              % enum_edit_problem(base, renamed))
+        return 1
+    rm = enum_renames(base, renamed)
+    if list(rm) != ["emode"] or rm["emode"]["name"] != "EModeRenamed":
+        print("FAIL uscript-enums: enum_renames read %r" % (rm,))
+        return 1
+    if enum_renames(base, base.replace("\tM_One, // first\r\n\tM_Two", "\tM_Two")) != {}:
+        print("FAIL uscript-enums: a rename that also changes the member list was read as rename")
+        return 1
+    if enum_renames(base, base.replace("enum ECap", "enum EMode")) != {}:
+        print("FAIL uscript-enums: a rename colliding with an existing name was read as rename")
+        return 1
     if enum_payload(7, [3, 4]) != bytes([0, 0, 7, 2, 3, 4]):
         print("FAIL uscript-enums: the payload encoder does not write [0][0][Next][count][entries]")
         return 1
