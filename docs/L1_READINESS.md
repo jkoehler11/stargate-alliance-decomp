@@ -1784,3 +1784,25 @@ text and the table renumbers and verifies as a function drop does; `--add` build
 shipped file byte for byte on **8 of 10** sampled declarations (and the two refusals are by name: an inline
 `struct` `var`, and an `array<>` element the type-word census has no row for). A `var` whose default the class's
 block sets, and a `var` a `replication { }` entry names, are refused by name; nothing boots.
+
+## A property's kind and a primitive type change compile (measured 2026-12-16)
+
+`property_kind()` now strips the `enum`/`struct` keyword a declaration may spell in front of its type (58
+class-level declarations) and reads a bare `pointer` as a `PointerProperty` (34 declarations);
+`inventory/class_var_records.csv` scores the rule into `kind_rule`/`kind_ok` and reads **11,415 of 11,416**
+records agree (`Engine.LevelInfo.EventCache`, declared `array<Name> EventCache[64]` but written as a
+`NameProperty`, is the named exception the writer refuses). The six **primitive** types (`byte`, `int`,
+`bool`, `float`, `string`, `name`) are fully described by the measured record fields — kind, type word
+(`0x400000` on `string`, `0` on the other five) and reference list (`[0]` on `byte`, empty on the rest) — on
+**7,483 of 7,484** class-level records (`Engine.Sound.FileName`'s native transient `string` is the one word
+exception) and **598 of 598** struct-member records. A primitive type change therefore compiles through
+`--edit` for both a class `var` and a struct member:
+
+| edit | result |
+|---|---|
+| `IpDrv/UdpLink`: `var() const int BroadcastAddr;` -> `float` | every stage PASS, `IpDrv.u` 83,120 -> **83,122**, 111 functions, 83 emitted, 103 pairs exact / 0 differ, manifest **17 identical + 1 expected edit** |
+| `IpDrv/InternetLink`: struct `IpAddr`'s `var int Port;` -> `float` | every stage PASS, `IpDrv.u` 83,120 -> **83,122**, 100 pairs exact / 0 differ, **17 identical + 1 expected edit** |
+| `--drop UWindow/UWindowDialogControl.var:MinHeight` from `var float MinWidth, MinHeight;` | the statement keeps `MinWidth` (`var float MinWidth;`, text 2,831 -> **2,820** characters), export 2,538 removed, 3,446 -> **3,445** exports, `UWindow.u` 652,275 -> **652,235**, 715 pairs exact / 0 differ, **17 identical + 1 expected edit** |
+
+Any non-primitive type change (object, class, struct, enum, array, delegate, pointer) is refused by name.
+Nothing boots the edited packages; they are the disc experiment's input.

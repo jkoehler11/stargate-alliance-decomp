@@ -252,6 +252,20 @@ in the class's own `Script`, measured on all 342 Net records, `docs/UNKNOWNS.md`
 `Engine.u` 3,090,635 -> **3,090,637** bytes; `Engine/LevelInfo`'s entry losing `Pauser` clears the property's
 `0x20` (`Engine.u` 3,090,635 -> **3,090,627**). Nothing boots.
 
+## A property's kind and a primitive type change (measured 2026-12-16)
+
+`property_kind()` reads the `enum`/`struct` keyword in front of a type and `pointer` -> `PointerProperty`
+(`inventory/class_var_records.csv` gains `kind_rule`/`kind_ok`: **11,415 of 11,416**), and a primitive type
+change now compiles for a class `var` and a struct member (`tools/uscript-vars.py`'s `prim_type_edit`; the
+field rule reads **7,483 of 7,484** primitive class-level records and **598 of 598** struct-member records).
+`tools/build.sh --target hybrid --emit --edit` writes `IpDrv/UdpLink` (`var() const int BroadcastAddr;` ->
+`float`) and `IpDrv/InternetLink` (struct `IpAddr`'s `var int Port;` -> `float`) with every stage PASS,
+`IpDrv.u` 83,120 -> **83,122** and manifest **17 identical + 1 expected edit** each. A `--drop` of one
+declarator from a multi-name statement (`UWindowDialogControl.var:MinHeight` from `var float MinWidth,
+MinHeight;`) keeps the other names, cuts the comma declarator and removes the record: text 2,831 -> **2,820**,
+3,446 -> **3,445** exports, `UWindow.u` 652,275 -> **652,235**, 715 pairs exact / 0 differ, **17 identical + 1
+expected edit**. Any other type change is refused by name; nothing boots.
+
 ## The two targets (PLAN 6.4)
 
 `--target hybrid|full` selects what the run is *for*; stages 1-4 are shared.

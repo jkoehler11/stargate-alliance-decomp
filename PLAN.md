@@ -24484,3 +24484,43 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   compiler's own ordering (6.3) are untouched.
 - **Gates.** `make ci` (`uscript-package --check`), the two `tools/build.sh --target hybrid --emit` runs, the
   round trips, `sh -n tools/build.sh`, the index/hashes loop.
+
+### Execution notes (2026-12-16, a property's kind and a primitive type change compile, and a multi-name `var` statement drops one name)
+
+- **Task.** Three open compile-stage items in `docs/COMPILE.md` and `docs/UNKNOWNS.md` (U61, U63, U70): the
+  property-kind rule misread an `enum`/`struct` type keyword and `pointer`; an `--edit` refused every type
+  change for a class `var` and a struct member; and a `--drop` refused a `var` statement that declares several
+  names (`var int A, B;`).
+- **Kind rule.** `tools/uscript-package.py`'s `property_kind()` strips a leading `enum`/`struct` keyword
+  (**58** class-level declarations, 56 enum + 2 struct) and reads `pointer` as `PointerProperty` (**34**
+  declarations). `tools/uscript-vars.py`'s census gains `kind_rule`/`kind_ok` and scores **11,415 of 11,416**
+  class-level records agree; the one exception is `Engine.LevelInfo.EventCache`, declared `array<Name>
+  EventCache[64]` but written as a `NameProperty`, which the writer refuses rather than guessing.
+- **Primitive type change.** `tools/uscript-vars.py` gains `PRIM_PROPERTY_KINDS`, `norm_type_text` and
+  `prim_type_edit`; the six primitive kinds (`byte`, `int`, `bool`, `float`, `string`, `name`) are fully
+  described by kind, type word (`0x400000` on `string`, 0 on the other five) and reference list (`[0]` on
+  `byte`, empty on the rest): **7,484** class-level primitive records read **7,483** (one type-word exception,
+  `Engine.Sound.FileName` native transient `string`; 0 kind and 0 reference disagreements) and **598 of 598**
+  struct-member primitive records read. `tools/uscript-package.py` gains `apply_prim_type_record` (validates
+  the old kind/word/references, writes the new word and references, moves the record class through
+  `property_class_import`, carries residual bits), `var_edit_problem`/`struct_edit_problem` admit a primitive
+  change and refuse any other type change by name, and `apply_var_edits`/`apply_struct_edits` call it.
+- **Multi-name `var` statement.** `drop_var_declaration` cuts one declarator out of the comma list (the type
+  prefix is carried onto the next declarator when the first is dropped): **280** such statements / **805**
+  declarations over the corpus; `--roundtrip` still refuses one (the add writes its own statement).
+- **Measured builds** (`tools/build.sh --target hybrid --emit`, every stage PASS, manifest **17 identical + 1
+  expected edit**, nothing boots): `--edit IpDrv/UdpLink` (`var() const int BroadcastAddr;` -> `float`) gives
+  `IpDrv.u` 83,120 -> **83,122**, 103 pairs exact; `--edit IpDrv/InternetLink` (struct `IpAddr`'s `var int
+  Port;` -> `float`) gives 83,120 -> **83,122**, 100 pairs exact; `--drop
+  UWindow/UWindowDialogControl.var:MinHeight` keeps `var float MinWidth;` (text 2,831 -> **2,820**), removes
+  export 2,538 (3,446 -> **3,445**), `UWindow.u` 652,275 -> **652,235**, 715 pairs exact / 0 differ.
+- **Docs.** `docs/COMPILE.md` (new section, earlier refusal sentences corrected), `docs/L1_READINESS.md` (new
+  section), `docs/REBUILD.md` (new section), `docs/UNKNOWNS.md` U61/U70 updated, `tools/uscript-vars.py` and
+  `tools/uscript-structs.py` docstrings, regenerated `inventory/class_var_records.csv`, this note.
+- **Not in this PR.** Nothing boots (the edited packages are the disc experiment's input, runtime stream).
+  Still refused by name: a non-primitive type change, a struct's member set, a `var` whose default the class's
+  block sets, a `var` named in a `replication { }` entry, an inline `enum`/`struct` `var`, the `array<QueryData>`
+  round trip's struct type word, a middle removal from the name table and the compiler's own ordering (6.3).
+- **Gates.** `make ci` (`uscript-vars --check` with the kind columns, `uscript-structs --check` with the
+  primitive member gate, `uscript-package --check` with `apply_prim_type_record` fixtures and the multi-name
+  drop), the three measured `tools/build.sh --target hybrid --emit` runs, the index/hashes loop.
