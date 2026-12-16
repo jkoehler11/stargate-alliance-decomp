@@ -137,6 +137,176 @@ def block_present(live):
     return re.search(r"\breplication\s*\{", masked_text(live), re.I) is not None
 
 
+FRONT_TAIL = 8 + 8 + 2 + 4 + 4 + 16      # the class-record front's own tail, 42 bytes (tools/class-script-expand.py)
+
+
+def block_entries(live):
+    """The class's `replication { }` entries in source order, each with its `if` condition and its names.
+
+    One dict per entry: `kind` (`reliable`/`unreliable`), `bits` (`Net`|`NetReliable`), `has_if`, `cond` (the
+    parenthesised condition with its whitespace collapsed, blank when the entry has none) and `names` (the
+    lower-cased word list before the `;`). The text is the class source after the arm filter (`live`), with
+    comments and strings blanked in place by `masked_text`, so a commented-out entry or a `;` inside a comment
+    is not an entry. The `if` keyword is a whole word (`ifdef` is not an `if`).
+    """
+    s = masked_text(live)
+    out = []
+    for block in re.finditer(r"\breplication\s*\{", s, re.I):
+        i, depth = block.end(), 1
+        while i < len(s) and depth:
+            if s[i] == "{":
+                depth += 1
+            elif s[i] == "}":
+                depth -= 1
+            i += 1
+        body = s[block.end():i - 1]
+        pos = 0
+        while pos < len(body):
+            m = re.compile(r"\b(reliable|unreliable)\b", re.I).search(body, pos)
+            if not m:
+                break
+            bits = NET | (NET_RELIABLE if m.group(1).lower() == "reliable" else 0)
+            k = m.end()
+            while k < len(body) and body[k] in " \t\r\n":
+                k += 1
+            has_if, cond = False, ""
+            if body[k:k + 2].lower() == "if" and (k + 2 >= len(body) or not (body[k + 2].isalnum()
+                                                                             or body[k + 2] == "_")):
+                k += 2
+                while k < len(body) and body[k] in " \t\r\n":
+                    k += 1
+                if k < len(body) and body[k] == "(":
+                    depth, j = 1, k + 1
+                    while j < len(body) and depth:
+                        if body[j] == "(":
+                            depth += 1
+                        elif body[j] == ")":
+                            depth -= 1
+                        j += 1
+                    has_if, cond, k = True, body[k + 1:j - 1], j
+            end = body.find(";", k)
+            if end < 0:
+                break
+            names = [nm.strip().lower() for nm in body[k:end].split(",")]
+            names = [nm for nm in names if re.match(r"^[a-z_]\w*$", nm or "")]
+            out.append({"kind": m.group(1).lower(), "bits": bits, "has_if": has_if,
+                        "cond": re.sub(r"\s+", " ", cond).strip(), "names": names})
+            pos = end + 1
+    return out
+
+
+def conditions(live):
+    """The `if` conditions of every `replication { }` entry in source order (whitespace collapsed)."""
+    return tuple(e["cond"] for e in block_entries(live) if e["has_if"])
+
+
+def condition_problem(old, new):
+    """`None` when the edit leaves the replication condition list unchanged, else why the class script cannot move.
+
+    The class's own `Script` array is the compiled bytecode of these conditions, one expression per `if` entry
+    in source order plus the `0x47` marker (`inventory/rep_conditions.csv`). A name added to or removed from an
+    entry, or `reliable`/`unreliable` switched, leaves that stream unchanged and compiles through the function
+    bits; a changed, added or removed condition would need those expressions recompiled, which no rule here does
+    yet -- so refuse it by name rather than write a stale class script (docs/UNKNOWNS.md U67).
+    """
+    a, b = conditions(old), conditions(new)
+    if a == b:
+        return None
+    for i, (x, y) in enumerate(zip(a, b)):
+        if x != y:
+            return ("the edit changes replication condition %d (%r -> %r); the class's own Script is that "
+                    "expression's compiled bytes and this writer does not compile a condition yet "
+                    "(docs/UNKNOWNS.md U67)" % (i + 1, _clip(x), _clip(y)))
+    return ("the edit adds or removes a replication condition (%d -> %d); the class's own Script is not compiled "
+            "here (docs/UNKNOWNS.md U67)" % (len(a), len(b)))
+
+
+def _clip(text, n=48):
+    text = re.sub(r"\s+", " ", text or "").strip()
+    return text if len(text) <= n else text[:n - 1] + "..."
+
+
+def _node_widths(sd, table, opcode, blob):
+    """`(stored_bytes, expanded_bytes)` for one node: a compact index operand widens to a four-byte slot."""
+    pattern, _name = table.pattern(opcode)
+    pos, ewidth = 0, 1
+    for item in (pattern.split(",") if pattern else []):
+        if item == "index":
+            b = blob[pos]
+            w = 1
+            cont = b & 0x60
+            while cont and pos + w < len(blob):
+                b = blob[pos + w]
+                w += 1
+                cont = b & 0x80
+            pos += w
+            ewidth += 4
+        elif item.startswith("bytes:"):
+            k = int(item.split(":", 1)[1])
+            pos += k
+            ewidth += k
+        elif item in ("str", "utf16"):
+            k = len(blob)
+            pos += k
+            ewidth += k
+    return 1 + pos, ewidth
+
+
+def class_condition_starts(stream, table=None):
+    """`(starts, expanded_total, roots)` for a class's stored `Script` stream.
+
+    The stream is the concatenated compiled condition expressions plus the `0x47` marker. `sd.parse` returns its
+    top-level nodes in stream order; a condition starts at its root's **expanded** offset (each compact index
+    operand is a four-byte slot in memory, the same widening `tools/class-script-expand.py` scores). A bare bool
+    variable is written `0x2d` then `0x01 <index>`, which the walker returns as two sibling roots, so a root
+    `0x01` immediately after a `0x2d` is that condition's operand and not a new start. `starts[k]` is therefore
+    the offset of the k-th `if` entry's condition, in source order.
+    """
+    sd = _module("uscript_dis", "uscript-dis.py")
+    if table is None:
+        table = sd.Table()
+    tree = sd.parse(stream, table)
+    ex = [0]
+    roots = []
+
+    def walk(node):
+        _sw, ew = _node_widths(sd, table, node["opcode"], node["operands"])
+        ex[0] += ew
+        for child in node.get("children", []):
+            walk(child)
+
+    for node in tree:
+        start = ex[0]
+        walk(node)
+        roots.append((node["opcode"], start))
+    starts, prev = [], None
+    for opcode, off in roots:
+        if opcode == 0x47:
+            prev = opcode
+            continue
+        if opcode == 0x01 and prev == 0x2D:
+            prev = opcode
+            continue
+        starts.append(off)
+        prev = opcode
+    return starts, ex[0], len(tree)
+
+
+def script_slice(payload, row):
+    """The stored class script bytes of one class payload, from a `class_record_chain.csv` row, or `None`."""
+    try:
+        stored = int(row.get("script_store") or 0)
+        head = int(row.get("store_head") or 0) + int(row.get("prefix_end") or 0)
+    except ValueError:
+        return None
+    if stored <= 0:
+        return None
+    start = head - FRONT_TAIL - stored
+    if start < 0 or start + stored > len(payload):
+        return None
+    return payload[start:start + stored]
+
+
 EPILOGUE = bytes([0x04, 0x0B, 0x47])
 
 

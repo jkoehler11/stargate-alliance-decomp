@@ -2965,6 +2965,9 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     ewhy = ue.enum_edit_problem(old, new)
     if ewhy:
         return ewhy
+    rwhy = urep.condition_problem(ffr.live_text(old), ffr.live_text(new))
+    if rwhy:
+        return rwhy
     try:
         tr = {k: v["name"] for k, v in ue.enum_renames(old, new).items()}
         tr.update({k: v["name"] for k, v in ust.struct_renames(old, new).items()})
@@ -3382,6 +3385,65 @@ def shift_defaults_refs(payload, start, props, gones, meta_of, ctx, pkg=None):
         buf[off:off + len(enc)] = enc
         moved += 1
     return bytes(buf), moved, problems
+
+
+_CHAIN_ROWS = None
+
+
+def _chain_rows():
+    """`(package, class) -> row` of `inventory/class_record_chain.csv` where a class Script was located."""
+    global _CHAIN_ROWS
+    if _CHAIN_ROWS is None:
+        _CHAIN_ROWS = {}
+        cpath = os.path.join(ROOT, "inventory", "class_record_chain.csv")
+        if os.path.exists(cpath):
+            with open(cpath, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    if row.get("script_store") not in ("", "0") and row.get("script_len") not in ("", "0"):
+                        _CHAIN_ROWS[(row["package"].lower(), row["class"].lower())] = row
+    return _CHAIN_ROWS
+
+
+def class_script_starts(pkg, ce, cls):
+    """Expanded offsets of a class `Script`'s condition expressions, or `None` when the class has no located one.
+
+    The class's serialized `Script` is the concatenation of its `replication { }` conditions, one per `if`
+    entry in source order plus the `0x47` marker (`tools/uscript-repconditions.py`,
+    `inventory/rep_conditions.csv`). Its expanded offset -- each compact index operand widening to a four-byte
+    slot -- is what `RepOffset` carries for the base declaration of a replicated function (U67).
+    """
+    row = _chain_rows().get((getattr(pkg, "package_name", "").lower(), cls.lower()))
+    if row is None:
+        return None
+    payload = pkg.data[ce["offset"]:ce["offset"] + ce["size"]]
+    stream = urep.script_slice(payload, row)
+    if stream is None:
+        return None
+    try:
+        starts, total, _n = urep.class_condition_starts(stream)
+    except Exception:                                             # noqa: BLE001 - an unreadable script is a refusal
+        return None
+    if total != int(row["script_len"]):
+        return None
+    return starts
+
+
+def ancestor_declares(pkg, ce, fname, directory):
+    """True when a class above `ce` declares a function named `fname` (so `ce`'s declaration overrides it)."""
+    curpkg, cur, seen = pkg, ce, set()
+    while True:
+        key = (getattr(curpkg, "path", id(curpkg)), cur.get("index"))
+        if key in seen:
+            return False
+        seen.add(key)
+        parent_pkg, parent = ffr._parent(curpkg, cur, directory)
+        if parent is None:
+            return False
+        cname = parent_pkg.name(parent["name"])
+        text = ffr.class_texts(parent_pkg).get(cname.lower(), "")
+        if any(m.group(3).lower() == fname.lower() for m in ffr.DECL.finditer(text)):
+            return True
+        curpkg, cur = parent_pkg, parent
 
 
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
@@ -4204,6 +4266,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 if dk in om and dk in nm and (mods_changed or rep_changed):
                     foff = urep.flags_offset_from_end(payload)
                     ship = struct.unpack_from("<I", new_payload, len(new_payload) - foff)[0]
+                    net_flip = False
+                    rep_val = None
                     if rep_changed:
                         ce = next((x for x in pkg.exports if kinds.get(x["index"] + 1) == "Class"
                                    and pkg.name(x["name"]).lower() == cls.lower()), None)
@@ -4212,13 +4276,49 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                         rep_new = ffr.replication_bits(pkg, ce, fname, directory, text=new_text)[0]
                         if (rep_old ^ rep_new) & 0x40:
                             # A Net function carries a `RepOffset` u16 after its FunctionFlags word and a
-                            # non-Net one does not, so this edit changes the payload's tail length by two
-                            # bytes with a value (0..65535) no rule derives yet (docs/UNKNOWNS.md U67).
-                            problems.append("%s.%s: the edit changes whether the function is replicated (Net bit "
-                                            "%s), which adds or drops the `RepOffset` word after FunctionFlags; "
-                                            "refused rather than written with a guessed RepOffset"
-                                            % (cls, fname, "set" if rep_new & 0x40 else "clear"))
-                            continue
+                            # non-Net one does not: the flip changes the tail by two bytes. The value is the
+                            # expanded offset of the condition expression that `replication { }` entry names,
+                            # in the class's own Script (`docs/UNKNOWNS.md` U67); the class Script itself is
+                            # only written when the condition list is unchanged (`condition_problem`).
+                            net_flip = True
+                            if keep_sizes:
+                                problems.append("%s.%s: the edit %s the function's Net bit, which %s the "
+                                                "`RepOffset` word and changes the payload by two bytes; "
+                                                "--keep-payload-sizes holds every payload's size "
+                                                "(docs/L1_READINESS.md)"
+                                                % (cls, fname, "sets" if rep_new & 0x40 else "clears",
+                                                   "adds" if rep_new & 0x40 else "drops"))
+                                continue
+                            cprob = urep.condition_problem(ffr.live_text(old_text), ffr.live_text(new_text))
+                            if cprob:
+                                problems.append("%s.%s: %s" % (cls, fname, cprob))
+                                continue
+                            if ce is None:
+                                problems.append("%s.%s: the class's Class export does not read; the RepOffset "
+                                                "is refused" % (cls, fname))
+                                continue
+                            if ancestor_declares(pkg, ce, fname, directory):
+                                problems.append("%s.%s: the declaration overrides an ancestor function and a "
+                                                "Net flip on an override is not measured (the base declaration "
+                                                "carries the RepOffset); refused (docs/UNKNOWNS.md U67)"
+                                                % (cls, fname))
+                                continue
+                            if rep_new & 0x40:
+                                starts = class_script_starts(pkg, ce, cls)
+                                ifs = [en_ for en_ in urep.block_entries(ffr.live_text(new_text)) if en_["has_if"]]
+                                hits = [k for k, en_ in enumerate(ifs) if fname.lower() in en_["names"]]
+                                if starts is None:
+                                    problems.append("%s.%s: the class's Script is not located "
+                                                    "(inventory/class_record_chain.csv), so the RepOffset of "
+                                                    "its new replication entry has no value; refused"
+                                                    % (cls, fname))
+                                    continue
+                                if len(hits) != 1 or hits[0] >= len(starts):
+                                    problems.append("%s.%s: the new `replication { }` entry naming it does not "
+                                                    "resolve to one condition offset (%d hit(s), %d condition(s)); "
+                                                    "refused" % (cls, fname, len(hits), len(starts)))
+                                    continue
+                                rep_val = starts[hits[0]]
                     else:
                         rep_old = rep_new = ship & 0xC0
                     want_old = ffr.declaration_word(list(om[dk][1]), om[dk][0], om[dk][2], rep_old)
@@ -4230,7 +4330,20 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                                         % (cls, fname, ship, want_old))
                         continue
                     if want_new != ship:
-                        struct.pack_into("<I", new_payload, len(new_payload) - foff, want_new & 0xFFFFFFFF)
+                        if net_flip:
+                            if want_new & 0x40:
+                                new_payload = new_payload + struct.pack("<H", rep_val & 0xFFFF)
+                                struct.pack_into("<I", new_payload, len(new_payload) - 6,
+                                                 want_new & 0xFFFFFFFF)
+                            else:
+                                struct.pack_into("<I", new_payload, len(new_payload) - 6,
+                                                 want_new & 0xFFFFFFFF)
+                                new_payload = new_payload[:-2]
+                            st["net_flips"] = st.get("net_flips", 0) + 1
+                            st["resized"] = st.get("resized", 0) + 1
+                        else:
+                            struct.pack_into("<I", new_payload, len(new_payload) - foff,
+                                             want_new & 0xFFFFFFFF)
                         st["flags_words"] = st.get("flags_words", 0) + 1
             w1, w2 = pair_at(payload, name_end)
             cands_old = hr.candidates(hr.compiler_text(old_text), fname) if old_text else []
@@ -6631,6 +6744,10 @@ def check(_args):
         if why is not None:
             print("FAIL uscript-package: a %s edit was refused: %r" % (label, why))
             return 1
+    why = uncompiled_edit_problem(rbase, rbase.replace("Role < ROLE_Authority", "Role != ROLE_Authority", 1))
+    if not why or "changes replication condition" not in why:
+        print("FAIL uscript-package: a changed replication condition was not refused: %r" % why)
+        return 1
     if _replication_regions(rbase) != [(rbase.index("replication"), rbase.index("}\r\n") + 1),
                                        (rbase.index("persistent"), rbase.index("Count;\r\nfunction") + 6)]:
         print("FAIL uscript-package: _replication_regions does not span the block and the persistent list")
