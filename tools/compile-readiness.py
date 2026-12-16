@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """What the compile loop (PLAN 3.6) would have, per class, measured from committed artifacts.
 
-The compile loop needs `ucc`, which this project cannot obtain; what it does not need is guesswork about
-whether the *inputs* are present. This joins the four things a class needs and reports, per class, which of
+The compile loop's compiler is this project's own front end (`tools/uscript-emit.py`): every body the corpus
+walks compiles to the shipped bytes and the writer reproduces 18 of 18 packages, so what this page measures is
+whether each class's *inputs* are present. This joins the four things a class needs and reports, per class, which of
 them is missing:
 
 * **source** — the class's shipped `ScriptText` (2,319 of 2,319, `inventory/package_script_text.csv`)

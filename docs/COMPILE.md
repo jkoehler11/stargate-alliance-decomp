@@ -1966,7 +1966,8 @@ byte-identical** and a state's own code is an input the change loop compiles:
 
 The refusal gate no longer treats a state code-block edit as uncompiled: `uncompiled_edit_problem` admits the
 state-scope token spans when the emitter's State-code artifact is present (`state_ok`), while a `var` line's
-modifiers or category compile into its property record (the section above) and a `struct`/`enum` edit or a
+modifiers or category compile into its property record and an enum declaration's members into its `Enum`
+export payload (the two sections below); a `struct` edit or a
 function declaration header is still refused by name. `uscript-emit.py --check` drives the
 synthetic label/table/padding case and the extractor's declaration skipping, and its artifact check holds the
 committed rows. **What this does not prove.** Nothing boots: the edited package is the disc experiment's input.
@@ -2018,10 +2019,11 @@ change loop: an `--edit` may change a class-level `var` declaration's **modifier
 { ... } Shape;`) — and the writer rewrites that property record — the old modifiers' bits cleared, the new
 ones set, the `0x1` editable bit following the category, the Category index re-encoded (the category name
 appended to the name table when the table does not spell it) and the record's type-reference bytes and
-replication bits carried. Adding or removing a `var`, changing its type or dimension, a modifier whose bit is
-not in the table, and an edit to an inline block's **members or name** (the enum/struct is an `Enum`/`Struct`
-export of its own, not the record's field) are refused by name: those are record-set edits or unmeasured
-words, not guesses. Measured through `tools/build.sh --target hybrid --emit --edit …`:
+replication bits carried. Adding or removing a `var`, changing its type or dimension, and a modifier whose bit
+is not in the table are refused by name: those are record-set edits or unmeasured words, not guesses. An
+inline **enum**'s member list and any enum declaration's entries compile into their `Enum` export payload (the
+section below); an inline `struct`'s members or a block's name are refused. Measured through
+`tools/build.sh --target hybrid --emit --edit …`:
 
 | edit | result |
 |---|---|
@@ -2043,10 +2045,50 @@ list that moves its `body_key`); `uscript-package.py --check` drives the type-ch
 modifier-admit, unmeasured-modifier, inline-member/rename and capital-`Var` cases. **What this does not
 prove.** Nothing boots: the edited packages are the disc experiment's input.
 
+## A class text's `enum` declaration compiles into its `Enum` export payload (measured 2026-12-16)
+
+A `State` payload carries its own code and a `var` line its record's fields; the same is true of an enum. The
+`Enum` export an owning class carries holds a payload that is a plain rule over all **222** enums in the 18
+packages (`tools/uscript-enums.py`, `make enum-exports`, `inventory/enum_exports.csv`, `--check` in `make ci`):
+
+    [0] [0] [Next] [count] <count compact name indices>
+
+`Next` is the member-chain link the Function/Struct fronts carry (an export index of the same owning class or
+0), `count` is the number of entries, and the entries follow in declaration order as compact **name** indices.
+The class text is read from the compiler's active arms with comments and strings blanked
+(`header-run.compiler_text`); a declaration may be top-level (`enum EMode { A, B };`), inline on a `var`
+(`var enum ELinkState { ... } LinkState;`, 56 of them), capitalised (`Enum ETeamGoalType`), or owned by an
+inline `Struct` export (two: `Core.ESheerAxis`, `Engine.EOutputBlending`, found by walking the export's Outer
+chain to the nearest `Class`). **A name's case is the name table's**: `PlayType`'s text spells `PLAY3D` and
+ships `Play3D`, `AlkeshSubPart`'s `ALKESH_Cockpit` ships `Alkesh_cockpit`, because the FName lookup is
+case-insensitive and keeps the first spelling; the text list matches the shipped list case-insensitively on
+**222 of 222** (`exact` 220, `case-folded` 2) and the entries read `222 of 222`.
+
+`tools/uscript-package.py` imports the same parser: an `--edit` may change an existing enum's **member list**
+(entries added, removed, reordered or renamed, including an inline enum on a `var` line), and
+`apply_enum_edits` rewrites that `Enum` export payload — `Next` carried from the shipped payload, the count
+recomputed, each entry resolved to the name table's existing index case-insensitively or its spelling appended
+with the measured `NAME_FLAGS` word (`inventory/name_flags.csv`), the export resized and the header count
+written. Adding or removing an enum declaration, renaming one, or editing a `struct`'s members is still refused
+by name (`enum_edit_problem`, `uncompiled_edit_problem`).
+
+| edit to `IpDrv/TcpLink` (`tools/build.sh --target hybrid --emit --edit`) | result |
+|---|---|
+| `var enum ELinkState { ... }` gains `STATE_EnumProbe` | every stage PASS, 30 s; `ELinkState` export 244 payload **22 -> 24** bytes (`[0][0][0][10]` + the new index **445**), name 445 appended (`STATE_EnumProbe`, names 445 -> **446**), `IpDrv.u` **83,120 -> 83,202**, manifest **17 identical + 1 expected edit**; `tools/uscript-enums.py --census` over the written package reads the edited row `agree`. `--keep-size` fails the stage on the class text growing 3,603 -> 3,660 bytes (`--keep-payload-sizes` refuses a longer text) |
+
+The payload-only re-lay needed one fix the measurement found: an appended name (an enum entry or a `var`
+category) has to move the header's `name_count` (0x0c) as well as the table, which the writer only did when
+the export table also changed; `rebuild_package` now passes `counts={"exports", "names"}` whenever either
+moved. `uscript-enums.py --check` drives the parser on a synthetic class (comment/string-blanked entries, an
+inline enum, a capitalised `Enum`, a struct-owned enum), the edit rule (entry change admitted; rename, add and
+remove refused) and the artifact's verdicts; `uscript-package.py --check` drives the enum edit, rename/add
+refusals and the `[0][0][Next][count]` encoder. **What this does not prove.** Nothing boots: the edited package
+is the disc experiment's input; a struct declaration's members remain carried.
+
 ## What still has to be true before 3.6 can start
 
-1. **`ucc`** — a UE2 build of the compiler matching licensee 4, version 130. It is no longer the only route or the
-   critical path: the front end here compiles the 11,689 bodies it walks to the shipped bytes, a whole package
+1. **Not `ucc`** — no UE2 build matching licensee 4, version 130 is required or in the loop: the front end here
+   compiles the 11,689 bodies it walks to the shipped bytes, a whole package
    written from that output is the shipped file, the class's `ScriptText` payload is written from the same tree,
    and the defaults a class carries are accounted for on **2,319 of 2,319** classes. A declaration the corpus
    does not carry is compiled too, once its record exists (`--compile-tree`, two passes: the record with the bare
@@ -2066,7 +2108,8 @@ prove.** Nothing boots: the edited packages are the disc experiment's input.
    above). A declaration the corpus does not carry is written too, with its name appended and its body compiled by
    the emitter from the tree (`--compile-tree`, the section *the body of a declaration the corpus does not carry*;
    `--body` is kept for a script the text does not spell): add then drop returns the shipped file (the next section
-   but one).
+   but one). An enum declaration's member list compiles into its `Enum` export payload (`inventory/enum_exports.csv`,
+   the section above); a struct declaration's members are still carried.
 2. ~~**A block for the seven contradicted classes.**~~ **Settled -- they carry none.** `Engine.Armor`,
    `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
    `StargateMenus.MultiplayerMapFileList` and `StargateVehicles.VehicleRemoteTurret` were the page's last data gap,

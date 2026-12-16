@@ -24091,7 +24091,38 @@ no decompiled output, no boot.
   (correction pointer and this note), `Makefile` help line.
 - **Not in this PR.** Nothing boots the edited packages (the disc experiment belongs to the runtime stream);
   adding/removing a `var` is still a `--add`/`--drop` job; a `struct`/`enum` declaration outside a `var` line
-  is still refused; the other unfitted modifier words have no corpus witness.
+  is still refused (corrected in the next note: an enum declaration compiles; a struct's does not); the other unfitted modifier words have no corpus witness.
 - **Gates.** `make ci` (uscript-vars `--check` re-derives every row and drives the new synthetic class;
   uscript-package `--check` drives the inline-member/rename refusals and the capital-`Var` cases), the
   artifact index and hashes.
+
+### Execution notes (2026-12-16, a class text's enum declaration compiles into its Enum export payload, 222 of 222)
+
+- **Task.** PLAN 6.1's compile stage refused every enum declaration edit (`docs/UNKNOWNS.md` U61's open half:
+  a `struct`/`enum` declaration outside a `var` line was still refused as text outside a body), and no rule
+  scored the 222 `Enum` exports in the 18 packages (`docs/COMPILE.md`).
+- **Measured rule.** `tools/uscript-enums.py` (`make enum-exports`, `inventory/enum_exports.csv`, `--check`
+  in `make ci`) parses the class text's enum declarations (top-level, 56 inline `var enum`s, a capital `Enum`,
+  two owned by an inline `Struct`, from the compiler's active arms with comments/strings blanked) and matches
+  the owning class's `Enum` export: **222 of 222 agree** (220 exact, 2 case-folded to the name table's
+  spelling — `Play3D`, `Alkesh_cockpit`). Payload = `[0][0][Next][count]` then `count` compact name indices.
+- **Writer.** `tools/uscript-package.py` (`apply_enum_edits`, `enum_edit_problem`) compiles an `--edit` to an
+  existing enum's member list into that payload (count recomputed, `Next` carried, entries resolved
+  case-insensitively or appended with `NAME_FLAGS`, export resized), and `rebuild_package` now writes the
+  header `name_count` (0x0c) whenever a name was appended even without a table edit (the payload-only
+  re-lay previously kept the old count). Renaming/adding/removing an enum declaration and a `struct`'s
+  members stay refused by name.
+- **Measured loop.** `tools/build.sh --target hybrid --emit --edit IpDrv/TcpLink=…` with `STATE_EnumProbe`
+  added to `var enum ELinkState`: every stage PASS in 30 s, `ELinkState` export 244 payload 22 -> 24 bytes,
+  name 445 appended, `IpDrv.u` 83,120 -> **83,202**, manifest **17 identical + 1 expected edit**; a repeat
+  census of the written package reads the edited row `agree`. `--keep-size` fails stage 6 on the class text
+  growing 3,603 -> 3,660 bytes.
+- **Docs.** `docs/COMPILE.md` (new section, the two refusal sentences and the "What still has to be true"
+  `ucc` framing corrected), `docs/L1_READINESS.md`, `docs/REBUILD.md`, `docs/UNKNOWNS.md` U61 updated and U62
+  added, `tools/compile-readiness.py`'s stale docstring corrected, `Makefile` `enum-exports` target/help,
+  `inventory/enum_exports.csv` and the index/hashes pair, this note.
+- **Not in this PR.** A `struct` declaration's members are still carried/refused; nothing boots the edited
+  package (the disc experiment belongs to the runtime stream).
+- **Gates.** `make ci` (uscript-enums `--check` drives the parser, edit rule and artifact verdicts;
+  uscript-package `--check` drives the enum edit, rename/add refusals and payload encoder), the artifact
+  index/hashes loop.
