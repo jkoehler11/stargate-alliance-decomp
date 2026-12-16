@@ -24231,3 +24231,38 @@ no decompiled output, no boot.
   runtime stream).
 - **Gates.** `make ci`; the three measured `build.sh --target hybrid --emit` runs; the two reverse rebuilds
   and both censuses on the written packages.
+
+### Execution notes (2026-12-16, the gate reads a modifier-carrying declaration, and a modifier word and a `[n]` dimension are record fields)
+
+- **Task.** The compile-stage change loop's own gate was blind to every declaration that opens on a modifier
+  word, refused a body edit inside one, and refused a function declaration's modifier words and a `var`'s
+  array dimension as uncompiled edits (PLAN 6.1; `docs/UNKNOWNS.md` U65).
+- **Defect.** `_decl_info` required the first code token of an `_SRC_FUNC` match to be `function`/`event`, but
+  the cutter's regex opens on the modifier run: **3,679 of 12,062** declarations over **502 classes** were
+  outside every span, so `IpDrv/MasterServerUplink.Tick` `10.0` -> `20.0` was refused as text outside any body.
+  Fixed by walking the leading modifier words (`_MOD_TOKENS`, the cutter's own list); the span starts at the
+  declaration's first token and a header is `(name, tokens, modifier words, has_body)`; `--check` reads a
+  `simulated function` and a `final event` and asserts the admitted words have measured `FunctionFlags` bits.
+- **Modifier rule.** `declaration_word(mods, kind, has_body, shipped & 0xC0)` (the Net/NetReliable pair carried
+  from the shipped word) reproduces the shipped `FunctionFlags` dword on **9,683 of 9,683** declarations the
+  class text spells (`inventory/function_flags.csv`, 3,101 with a modifier word). `rebuild_package` writes
+  the dword at the payload's last four bytes and refuses an edit whose shipped word is not the rule's.
+  Measured: `simulated function Tick` -> `function Tick` builds every stage PASS, flags `0x00020102` ->
+  `0x00020002`, `IpDrv.u` 83,120 -> **83,110** bytes; a `Tick` body edit builds PASS with flags unchanged.
+- **ArrayDim rule.** `inventory/class_var_records.csv` gains `dim`/`dim_ok` (**11,415 of 11,416** `yes`; an
+  empty `[]` is 1; the one unresolved is `StaffWeaponProjectile.NormalSpawnSound`'s `[MAX_SPAWN_SOUNDS]`);
+  `var_edit_problem` admits a `[n]` change, `apply_var_edits` writes the dword and refuses one that does not
+  follow the old declaration. Measured: `MSUPropText[MSUPROPNUM]` -> `[4]` builds PASS, `ArrayDim` 2 -> 4,
+  payload 13 bytes both ways, `IpDrv.u` 83,120 -> **83,111** bytes.
+- **Docs.** `docs/COMPILE.md` (new section, the header-refusal and "what still has to be true" sentences
+  updated), `docs/L1_READINESS.md`, `docs/REBUILD.md`, `docs/UNKNOWNS.md` U65, `Makefile` help line
+  (`class-var-records`), `tools/uscript-package.py` and `tools/uscript-vars.py` (`--check` drives the new
+  fixtures), the regenerated `inventory/class_var_records.csv` and the index/hashes pair, this note.
+- **Not in this PR.** Nothing boots (the edited packages are the disc experiment's input); a struct member's
+  `[n]`, a `[Const]` a base class declares, a `replication { }` block edit and a modifier outside the cutter's
+  list stay refused by name.
+- **Gates.** `make ci` (uscript-package `--check` drives the modifier-led declaration fixtures, the modifier
+  and dimension gates and their refusals; uscript-vars `--check` re-derives `dim_ok` and drives the `[n]`
+  parser), the artifact index/hashes loop, and the three measured `tools/build.sh --target hybrid --emit`
+  runs.
+

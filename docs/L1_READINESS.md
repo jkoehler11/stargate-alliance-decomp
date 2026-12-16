@@ -1665,3 +1665,18 @@ line that changes only from the old type name to the new one is admitted as the 
 `AmbientCreatures/FishBase.Swimming.Landed` (the name is also class-level and in `Flopping`) builds PASS,
 73,342 -> **73,520** bytes. Adding/removing a declaration, a member rename and cross-package references stay
 refused/untouched; nothing boots. `docs/COMPILE.md` carries the rule and `docs/UNKNOWNS.md` U62/U63 the update.
+
+## The gate reads a declaration that carries modifier words, and two record fields compile (measured 2026-12-16)
+
+The change loop's gate (`tools/uscript-package.py`'s `_decl_info`) required the first token of an `_SRC_FUNC`
+match to be `function`/`event`, so every declaration that opens on a modifier word was outside its own span --
+**3,679 of 12,062** declarations over **502 classes** -- and a body edit inside a `simulated`/`final`/`native`
+declaration was refused as text outside any body (`IpDrv/MasterServerUplink.Tick` at the previous head). The
+gate reads modifier-led declarations now, a declaration's **modifier words** compile into its `FunctionFlags`
+dword (`declaration_word(mods, kind, has_body, shipped & 0xC0)` reproduces the shipped dword on **9,683 of
+9,683** declarations the class text spells, 3,101 of them carrying a modifier word: dropping `simulated` from
+`IpDrv/MasterServerUplink.Tick` builds every stage PASS, flags `0x00020102` -> `0x00020002`, `IpDrv.u` 83,120 ->
+**83,110**), and a `var`'s **`[n]`** compiles into its record's `ArrayDim` (**11,415 of 11,416** rows of
+`inventory/class_var_records.csv` read `dim_ok` yes; `MSUPropText[MSUPROPNUM]` -> `[4]` builds PASS, ArrayDim
+2 -> 4, `IpDrv.u` 83,120 -> **83,111**). Nothing boots: the edited packages are the disc experiment's input.
+

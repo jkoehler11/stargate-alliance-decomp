@@ -1990,7 +1990,9 @@ The refusal gate no longer treats a state code-block edit as uncompiled: `uncomp
 state-scope token spans when the emitter's State-code artifact is present (`state_ok`), while a `var` line's
 modifiers or category compile into its property record and an enum declaration's members into its `Enum`
 export payload (the two sections below); a `struct` edit or a
-function declaration header is still refused by name. `uscript-emit.py --check` drives the
+function declaration's **signature** is still refused by name (its **modifier words** compile into the
+`FunctionFlags` dword, and a modifier-carrying declaration is inside its span -- the section below).
+`uscript-emit.py --check` drives the
 synthetic label/table/padding case and the extractor's declaration skipping, and its artifact check holds the
 committed rows. **What this does not prove.** Nothing boots: the edited package is the disc experiment's input.
 
@@ -2206,6 +2208,47 @@ Cross-package references to a renamed enum/struct are not rewritten (the rename 
 record; a renamed type's users in another package's text would need their own edit), and a member rename is
 still refused (property names also index a defaults stream).
 
+## A modifier-carrying declaration is inside its span, and a modifier word is a FunctionFlags field (measured 2026-12-16)
+
+`tools/uscript-package.py`'s gate (`_decl_info`) required the first code token of an `_SRC_FUNC` match to be
+`function`/`event`, but the cutter's regex opens on the declaration's modifier run -- so every
+`simulated`/`final`/`native`/`static`/`exec`/`latent`/`iterator`/`singular`/`protected`/`private`/`public`
+declaration was skipped: **3,679 of 12,062** declarations over **502 classes**. The gate's span list was missing
+them, so a body edit inside one was refused as *text outside any function/event body* -- at the previous head
+`IpDrv/MasterServerUplink.Tick` `10.0` -> `20.0` was refused exactly so, and its `simulated` -> `static` read as
+a token diff. `_decl_info` now walks the match's leading words (`_MOD_TOKENS`, the cutter's own list) to the
+keyword, the span starts at the declaration's first token, and a header is
+`(name, tokens, modifier words, has_body)`. `--check` reads a `simulated function` and a `final event`, refuses
+`abstract function Tick` (a word outside the cutter's list, so still *outside any function body*) and asserts
+every word the gate admits has a bit in the measured `FunctionFlags` table.
+
+**A modifier word is a `FunctionFlags` field.** With the `Net`/`NetReliable` pair (`0x40`/`0x80`) carried from
+the shipped word -- a `replication { }` block is not a region this loop compiles -- `declaration_word(mods, kind,
+has_body, shipped & 0xC0)` reproduces the shipped dword on **9,683 of 9,683** declarations the class text spells
+(`inventory/function_flags.csv`; **3,101** of them carry a modifier word). `function-flags-rule.py`'s own 9,659 of
+9,683 re-derived the pair from the class's own block, and the 24 it missed are an ancestor's entry.
+`rebuild_package` writes the new dword at the payload's last four bytes when an edit changes a declaration's
+modifier words, and refuses the edit when the shipped word is not the rule's. Measured through
+`tools/build.sh --target hybrid --emit --edit`:
+
+| edit on `IpDrv/MasterServerUplink` (shipped 83,120 bytes) | result |
+|---|---|
+| `simulated function Tick` -> `function Tick` | every stage PASS; flags `0x00020102` -> `0x00020002`, payload 127 bytes both ways, `IpDrv.u` **83,110** bytes |
+| `Tick` body `ReconnectTime > 10.0` -> `> 20.0` (the shape refused before) | every stage PASS, flags unchanged |
+
+**A `var`'s `[n]` is the record's `ArrayDim`.** The four bytes after the three-value front are the declared
+dimension: `inventory/class_var_records.csv` carries `dim` and `dim_ok` and reads **11,415 of 11,416** `yes` (an
+empty `[]` is 1; `resolve_dim` reads a number or the class's own `const`; the one `unresolved` is
+`StargateContent/StaffWeaponProjectile.NormalSpawnSound`'s `[MAX_SPAWN_SOUNDS]`). `var_edit_problem` admits a
+dimension change (the type still refuses), `apply_var_edits` writes the dword from the declaration and refuses a
+shipped dword that does not follow the old one. Measured: `var localized string MSUPropText[MSUPROPNUM]` ->
+`[4]` builds every stage PASS, `MSUPropText`'s `ArrayDim` 2 -> 4 (payload 13 bytes both ways), `IpDrv.u`
+83,120 -> **83,111** bytes.
+
+**What it does not prove.** Nothing boots. A struct member's `[n]`, a `[Const]` whose const another class
+declares, an edit to a `replication { }` block (a function's `Net`/`NetReliable` pair or a property's
+`0x20`/`0x80000` bits), and a declaration whose modifier is outside the cutter's list stay refused by name.
+
 ## What still has to be true before 3.6 can start
 
 1. **Not `ucc`** — no UE2 build matching licensee 4, version 130 is required or in the loop: the front end here
@@ -2234,7 +2277,10 @@ still refused (property names also index a defaults stream).
    `StructFlags` dword and each member into its property record (`inventory/struct_exports.csv`, the
    section above), **178 of 178** and **854 of 854**, while a struct's member set is still refused; an enum
    or struct declaration's **name** compiles into its export record and reverses byte for byte (the rename
-   section below).
+   section below); a function/event declaration's **modifier words** compile into its `FunctionFlags` dword
+   and a `var`'s **`[n]`** into its record's `ArrayDim` (the section above: 9,683 of 9,683 and 11,415 of
+   11,416), and a declaration that carries modifier words is inside the gate's span (3,679 of 12,062 were
+   not).
 2. ~~**A block for the seven contradicted classes.**~~ **Settled -- they carry none.** `Engine.Armor`,
    `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
    `StargateMenus.MultiplayerMapFileList` and `StargateVehicles.VehicleRemoteTurret` were the page's last data gap,

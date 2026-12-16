@@ -480,6 +480,8 @@ def resolve_dim(value, text):
     """
     if value is None or isinstance(value, int):
         return value
+    if str(value).strip() == "":
+        return 1                      # a `var byte Name[];` dynamic array: the record's ArrayDim is 1
     if str(value).isdigit():
         return int(value)
     m = re.search(r"(?i)\bconst\s+%s\s*=\s*(-?\d+)\s*;" % re.escape(str(value).strip()), text or "")
@@ -1689,15 +1691,30 @@ def name_unreferenced(pkg, name_index, texts):
     return True
 
 
+# The modifier words `_SRC_FUNC` admits (tools/uscript-dis.py) -- the words `_decl_info` walks to the keyword.
+# A declaration spelled with a modifier outside this list (`abstract function`, `const function`, ...) is not
+# matched by the cutter at all and stays refused as text outside a body; --check asserts every word here is in
+# the measured FunctionFlags table (`function-flags-rule.py`).
+_MOD_TOKENS = frozenset(("exec", "protected", "private", "public", "simulated", "static", "final", "latent",
+                         "iterator", "singular", "native"))
+
+
 def _decl_info(text):
     """`(spans, headers, masked, code)` for every active function/event declaration in a class text.
 
-    `spans` are `(start, end)` from the `function`/`event` keyword through the closing brace (or the `;` of a
-    bodyless declaration); `headers` are `(name, tokens)` over the declaration before its body; `masked` is the
-    text with this build's inactive `#ifdef` arms blanked in place (so offsets match `text`) and `code` is its
-    non-space, non-comment token list. The declarations are found with the cutter's own `_SRC_FUNC` and the
-    lexer's brace tokens, and a regex match whose first token is not a `function`/`event` keyword (a declaration
-    inside a block comment) is skipped rather than masked.
+    `spans` are `(start, end)` from the declaration's first token (its first modifier word when it has one, else
+    the keyword) through the closing brace (or the `;` of a bodyless declaration); `headers` are
+    `(name, tokens, mods, has_body)` where `tokens` runs from the `function`/`event` keyword through the
+    parameter list, `mods` are the leading modifier words in text order, and `has_body` is whether the
+    declaration opens a `{` block; `masked` is the text with this build's inactive `#ifdef` arms blanked in
+    place (so offsets match `text`) and `code` is its non-space, non-comment token list.
+
+    A declaration that carries modifier words (`simulated function`, `final event`, `native function`, ...) is
+    read too: `_SRC_FUNC`'s match opens on the modifier run, so the keyword is found by walking the match's
+    leading words instead of requiring the first token to be `function`/`event`. Skipping those declarations
+    left **3,679 of 12,062** declarations over **502 classes** outside every span, so a body edit inside one
+    was refused as text outside any body and the gate could not see the declaration at all -- and a modifier
+    word is a `FunctionFlags` input the gate has to compare (`docs/UNKNOWNS.md` U65).
     """
     lx = _module("uscript_lex", "uscript-lex.py")
     masked = active_arms(text)
@@ -1710,15 +1727,28 @@ def _decl_info(text):
         i = next((j for j, (_k, s, _e) in enumerate(code) if s >= m.start()), None)
         if i is None:
             continue
-        k, s, e = code[i]
+        kw = i
+        while kw < len(code) and kw - i <= 12:
+            kk, ss, ee = code[kw]
+            tok = masked[ss:ee].lower()
+            if kk == "keyword" and tok in ("function", "event"):
+                break
+            if tok not in _MOD_TOKENS:
+                kw = -1
+                break
+            kw += 1
+        if kw < 0 or kw >= len(code):
+            continue
+        k, s, e = code[kw]
         if k != "keyword" or masked[s:e].lower() not in ("function", "event"):
             continue
-        j = next((x for x in range(i, len(code)) if code[x][1] >= m.end() and code[x][0] == "op"
+        j = next((x for x in range(kw, len(code)) if code[x][1] >= m.end() and code[x][0] == "op"
                   and masked[code[x][1]:code[x][2]] in ("{", ";")), None)
         if j is None:
             continue
         if masked[code[j][1]:code[j][2]] == ";":
             end = code[j][2]
+            has_body = False
         else:
             depth, end = 0, None
             for x in range(j, len(code)):
@@ -1735,10 +1765,33 @@ def _decl_info(text):
                         break
             if end is None:
                 continue
-        spans.append((s, end))
-        hdr = tuple(masked[ss:ee] for _k, ss, ee in code[i:j])
-        headers.append(((m.group(2) or "").lower(), hdr))
+            has_body = True
+        spans.append((code[i][1], end))
+        hdr = tuple(masked[ss:ee] for _k, ss, ee in code[kw:j])
+        mods = tuple(masked[code[x][1]:code[x][2]].lower() for x in range(i, kw))
+        headers.append(((m.group(2) or "").lower(), hdr, mods, has_body))
     return spans, headers, masked, code
+
+
+def decl_modifier_map(text):
+    """`{(state, name): (kind, modifier words, has_body)}` for every declaration `text` spells (names lowercased).
+
+    The writer's input for a modifier-word edit: a declaration's leading modifier words are a rule over its
+    `FunctionFlags` dword (`tools/function-flags-rule.py`: `declaration_word(mods, kind, has_body, shipped & 0xC0)`
+    reproduces the shipped word on **9,683 of 9,683** declarations the class text spells, `inventory/
+    function_flags.csv`), and `state` is the innermost `state` block the declaration sits in (`""` at class
+    level) so a name the class spells at class level and again in a state is two entries.
+    """
+    out = {}
+    if not text:
+        return out
+    spans, hdrs, _masked, _code = _decl_info(text)
+    sts = hr.state_spans(text)
+    for (name, hdr, mods, has), (start, _end) in zip(hdrs, spans):
+        inside = [(b - a, n) for n, a, b in sts if a <= start < b]
+        st = min(inside)[1].lower() if inside else ""
+        out.setdefault((st, name), (hdr[0].lower() if hdr else "function", mods, has))
+    return out
 
 
 def _edit_canon(masked, code, spans, extra=()):
@@ -1908,12 +1961,12 @@ def var_edit_problem(o_vars, n_vars, renames=None):
                         "--add/--drop (docs/COMPILE.md)" % a["name"])
             # a renamed inline type is the declaration rename the enum/struct rule compiles; its member list is
             # compiled into its payload (`apply_enum_edits` / `struct_edit_problem`), so neither is refused here.
-        if uv.var_signature(a) != uv.var_signature(b):
-            same_dim = (a.get("dim") or "").strip() == (b.get("dim") or "").strip()
-            if not (same_dim and uv.type_renamed(a.get("type"), b.get("type"), tr)):
-                return ("the edit changes the type or dimension of the class `var` %r (%s -> %s); only its "
-                        "modifiers or category are compiled by an edit (docs/COMPILE.md)"
-                        % (a["name"], "/".join(uv.var_signature(a)), "/".join(uv.var_signature(b))))
+        ta = re.sub(r"\s+", " ", (a.get("type") or "")).strip().lower()
+        tb = re.sub(r"\s+", " ", (b.get("type") or "")).strip().lower()
+        if ta != tb and not uv.type_renamed(a.get("type"), b.get("type"), tr):
+            return ("the edit changes the type or dimension of the class `var` %r (%s -> %s); its modifiers, "
+                    "category and `[n]` dimension are compiled by an edit, its type is not (docs/COMPILE.md)"
+                    % (a["name"], "/".join(uv.var_signature(a)), "/".join(uv.var_signature(b))))
         if set(a["modifiers"]) != set(b["modifiers"]) or (a.get("category") is None) != (b.get("category") is None):
             bad = uv.unfitted(a["modifiers"]) + uv.unfitted(b["modifiers"])
             if bad:
@@ -1929,9 +1982,13 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
     The class text's own `var` lines are the input (`var_edit_problem` already accepted the change): the
     record's `PropertyFlags` word is the old word with the old modifiers' bits cleared and the new ones set,
     plus `0x1` exactly when the declaration carries a Category, and the Category index is re-encoded (the
-    category name is appended to the name table when the table does not spell it). Bits the declaration does
-    not own -- a `replication` statement's `0x20`/`0x80000`, the type's word -- are left as shipped, and the
-    type reference bytes are carried untouched (a type change is refused above).
+    category name is appended to the name table when the table does not spell it). The four bytes a property
+    record carries after its three-value front are its `ArrayDim`, so a `[n]` the edit changes is written
+    there from the declaration (`resolve_dim`, a number or the class's own `const`) -- the shipped dword
+    follows the declaration on **11,414 of 11,414** class-level records the text resolves
+    (`inventory/class_var_records.csv`). Bits the declaration does not own -- a `replication` statement's
+    `0x20`/`0x80000`, the type's word -- are left as shipped, and the type reference bytes are carried
+    untouched (a type change is refused above).
     """
     problems = []
     cls = pkg.name(hit["name"])
@@ -1941,7 +1998,10 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
         a, b = o_map[nm], n_map[nm]
         want_cat = uv.category_name(b, cls)
         old_cat = uv.category_name(a, cls)
-        if a["modifiers"] == b["modifiers"] and (old_cat or "").lower() == (want_cat or "").lower()                 and (old_cat is None) == (want_cat is None):
+        dim_old = (a.get("dim") or "").strip()
+        dim_new = (b.get("dim") or "").strip()
+        if a["modifiers"] == b["modifiers"] and (old_cat or "").lower() == (want_cat or "").lower() \
+                and (old_cat is None) == (want_cat is None) and dim_old == dim_new:
             continue
         rec = next((e for e in pkg.exports if kinds.get(e["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"})
                     and e["outer"] == hit["index"] + 1 and pkg.name(e["name"]).lower() == nm), None)
@@ -1977,7 +2037,18 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
             new_flags |= 0x1
         net = pay[off2:off2 + 2] if (flags & 0x20) else b""
         rest = pay[off2 + (2 if (flags & 0x20) else 0):]
-        new_pay = pay[:fe] + pay[fe:fe + 4] + struct.pack("<I", new_flags & 0xFFFFFFFF) + \
+        old_dim = struct.unpack_from("<i", pay, fe)[0]
+        want_old_dim = resolve_dim(a.get("dim"), old) if a.get("dim") is not None else 1
+        if want_old_dim is not None and old_dim != want_old_dim:
+            problems.append("%s.%s: the shipped ArrayDim %d does not follow the declaration's [%s]; not "
+                            "rewriting the record" % (cls, a["name"], old_dim, a.get("dim")))
+            continue
+        new_dim = resolve_dim(b.get("dim"), new) if b.get("dim") is not None else 1
+        if new_dim is None:
+            problems.append("%s.%s: the declared dimension [%s] is neither a number nor a const the class "
+                            "declares; not writing it" % (cls, b["name"], b.get("dim")))
+            continue
+        new_pay = pay[:fe] + struct.pack("<i", new_dim) + struct.pack("<I", new_flags & 0xFFFFFFFF) + \
             pw.write_index(new_cat) + net + rest
         if keep_sizes and len(new_pay) != len(pay):
             problems.append("%s.%s: the edited `var` record changes its payload %d -> %d bytes; "
@@ -2309,12 +2380,14 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
 def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     """`None` when `new` edits function/event bodies, a var's modifiers, an enum's members or `allowed`; else why.
 
-    The change loop compiles function/event bodies into their `Function` payloads, a `var` line's modifiers
-    into its property record, an enum block's members into its `Enum` export payload, a `struct` block's
-    modifiers/base/member fields into its `Struct` export and records, and a `State` export's own code block
-    into its `State` payload; it writes a declaration only through `--drop`/`--add`. What it still refuses is a
-    function declaration's signature and a record-set change (a declaration added or removed; a declaration's
-    name is a rename, compiled by the enum/struct rules). An edit
+    The change loop compiles function/event bodies into their `Function` payloads, a declaration's **modifier
+    words** into its `FunctionFlags` dword (`decl_modifier_map`; a word the measured table does not name is
+    refused by name), a `var` line's modifiers/category/dimension into its property record, an enum block's
+    members into its `Enum` export payload, a `struct` block's modifiers/base/member fields into its `Struct`
+    export and records, and a `State` export's own code block into its `State` payload; it writes a
+    declaration only through `--drop`/`--add`. What it still refuses is a function declaration's signature
+    (name, return type, parameter list, body presence) and a record-set change (a declaration added or
+    removed; a declaration's name is a rename, compiled by the enum/struct rules). An edit
     that changes any of that would leave the package's records and the class text disagreeing, so it is
     refused by name instead of written green. `allowed` is the set of declaration names this run's
     `--drop`/`--add` specs own.
@@ -2356,16 +2429,25 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     swhy = ust.struct_edit_problem(old, new, tr)
     if swhy:
         return swhy
-    o_hdr = [h for name, h in o_hdr if name not in allow]
-    n_hdr = [h for name, h in n_hdr if name not in allow]
-    if o_hdr != n_hdr:
+    o_hdr = [h for h in o_hdr if h[0] not in allow]
+    n_hdr = [h for h in n_hdr if h[0] not in allow]
+    o_rest = [(name, hdr, has) for name, hdr, _mods, has in o_hdr]
+    n_rest = [(name, hdr, has) for name, hdr, _mods, has in n_hdr]
+    if o_rest != n_rest:
         i = 0
-        while i < min(len(o_hdr), len(n_hdr)) and o_hdr[i] == n_hdr[i]:
+        while i < min(len(o_rest), len(n_rest)) and o_rest[i] == n_rest[i]:
             i += 1
-        a = " ".join(o_hdr[i][:8]) if i < len(o_hdr) else "<none>"
-        b = " ".join(n_hdr[i][:8]) if i < len(n_hdr) else "<none>"
+        a = " ".join(o_hdr[i][1][:8]) if i < len(o_hdr) else "<none>"
+        b = " ".join(n_hdr[i][1][:8]) if i < len(n_hdr) else "<none>"
         return ("the edit changes a function/event declaration's header (%s -> %s); a declaration is written "
                 "by --drop/--add, not by editing its signature (docs/COMPILE.md)" % (a, b))
+    for (name, _hdr, omods, _ohas), (_n, _nh, nmods, _nhas) in zip(o_hdr, n_hdr):
+        if tuple(sorted(omods)) == tuple(sorted(nmods)):
+            continue
+        bad = sorted(set(nmods) - set(ffr.MOD_BITS) - set(ffr.ACCESS))
+        if bad:
+            return ("the declaration %r carries a modifier word the measured FunctionFlags table does not name "
+                    "(%s); refused rather than guessing a dword (docs/COMPILE.md)" % (name, ", ".join(bad)))
     return None
 
 
@@ -3362,6 +3444,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         st["problems"] = problems[:6]
         return None, st
 
+    mod_cache = {}
     for e in pkg.exports:
         idx = e["index"]
         kind = kinds.get(idx + 1)
@@ -3499,6 +3582,30 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             else:
                 new_text = shifted.get(cls, (old_text, old_text))[1]
             text_moved = new_text != old_text
+            if text_moved and new_text:
+                mk = ("mods", cls)
+                if mk not in mod_cache:
+                    mod_cache[mk] = (decl_modifier_map(old_text), decl_modifier_map(new_text))
+                om, nm = mod_cache[mk]
+                dk = (state.lower(), fname.lower())
+                if dk in om and dk in nm and tuple(sorted(om[dk][1])) != tuple(sorted(nm[dk][1])):
+                    # A declaration's modifier words are a `FunctionFlags` rule: every bit the word carries is
+                    # the declaration's, except the Net/NetReliable pair (0x40/0x80), which a replication block
+                    # names and which this gate refuses to edit, so the shipped pair is carried. The rule
+                    # reproduces the shipped word on 9,683 of 9,683 declarations the class text spells; a
+                    # shipped word it does not reproduce refuses the edit rather than writing on top of it.
+                    ship = struct.unpack_from("<I", new_payload, len(new_payload) - 4)[0]
+                    rep = ship & 0xC0
+                    want_old = ffr.declaration_word(list(om[dk][1]), om[dk][0], om[dk][2], rep)
+                    want_new = ffr.declaration_word(list(nm[dk][1]), nm[dk][0], nm[dk][2], rep)
+                    if want_old != ship:
+                        problems.append("%s.%s: the shipped FunctionFlags word 0x%08x does not follow its "
+                                        "declaration (the rule reads 0x%08x); the modifier edit is refused "
+                                        "rather than written on top of it"
+                                        % (cls, fname, ship, want_old))
+                        continue
+                    struct.pack_into("<I", new_payload, len(new_payload) - 4, want_new & 0xFFFFFFFF)
+                    st["flags_words"] = st.get("flags_words", 0) + 1
             w1, w2 = pair_at(payload, name_end)
             cands_old = hr.candidates(hr.compiler_text(old_text), fname) if old_text else []
             if not cands_old:
@@ -5739,10 +5846,75 @@ def check(_args):
         if why is None:
             print("FAIL uscript-package: a %s edit was not refused" % label)
             return 1
-    print("ok   uscript-package: an edit may move a function body, an enum's members or name, a var's modifiers "
-          "or a struct's members/modifiers/base or name, refuses a state code block, an enum add, a declaration "
-          "header, a struct/member set change or a member type/dimension, admits the declaration "
-          "--drop/--add names, and reads a capital-`Var` declaration")
+    # a declaration that carries modifier words is inside its span now: `_SRC_FUNC` opens on the modifier run,
+    # so the old gate skipped every one (3,679 of 12,062 declarations over 502 classes, UNKNOWNS U65) and
+    # refused a body edit inside it as text outside any body. Its modifier words are a FunctionFlags edit.
+    mbase = ("class Probe extends Actor;\r\n"
+             "simulated function Tick(float Delta)\r\n"
+             "{\r\n"
+             "\tSleep(5);\r\n"
+             "}\r\n"
+             "final event PreBeginPlay()\r\n"
+             "{\r\n"
+             "\tSuper.PreBeginPlay();\r\n"
+             "}\r\n"
+             "function DoIt()\r\n"
+             "{\r\n"
+             "\tHealth = 1;\r\n"
+             "}\r\n")
+    why = uncompiled_edit_problem(mbase, mbase.replace("\tSleep(5);", "\tSleep(6);", 1))
+    if why is not None:
+        print("FAIL uscript-package: a body edit inside a `simulated function` was refused: %r" % why)
+        return 1
+    why = uncompiled_edit_problem(mbase, mbase.replace("\tSuper.PreBeginPlay();",
+                                                       "\tSuper.PreBeginPlay();\r\n\tSleep(1);", 1))
+    if why is not None:
+        print("FAIL uscript-package: a body edit inside a `final event` was refused: %r" % why)
+        return 1
+    mspans, mhdrs, _mm, _mc = _decl_info(mbase)
+    if len(mspans) != 3 or len(mhdrs) != 3 or mhdrs[0][2] != ("simulated",) or not mhdrs[0][3] \
+            or mhdrs[1][0] != "prebeginplay" or mhdrs[1][2] != ("final",) or mhdrs[2][2] != ():
+        print("FAIL uscript-package: _decl_info does not read a modifier-led declaration: %r" % (mhdrs,))
+        return 1
+    for old_m, new_m, label in (("simulated function Tick", "simulated final function Tick", "add a modifier"),
+                                ("simulated function Tick", "function Tick", "drop a modifier"),
+                                ("final event PreBeginPlay", "event PreBeginPlay", "drop a modifier from an event")):
+        why = uncompiled_edit_problem(mbase, mbase.replace(old_m, new_m, 1))
+        if why is not None:
+            print("FAIL uscript-package: a %s edit was refused: %r" % (label, why))
+            return 1
+    if not set(_MOD_TOKENS) <= (set(ffr.MOD_BITS) | set(ffr.ACCESS)):
+        print("FAIL uscript-package: a modifier word the gate admits has no measured FunctionFlags bit: %s"
+              % sorted(set(_MOD_TOKENS) - set(ffr.MOD_BITS) - set(ffr.ACCESS)))
+        return 1
+    why = uncompiled_edit_problem(mbase, mbase.replace("simulated function Tick", "abstract function Tick", 1))
+    if not why or "outside any function/event body" not in why:
+        print("FAIL uscript-package: a modifier outside the cutter's list was not refused as outside a body: %r"
+              % why)
+        return 1
+    why = uncompiled_edit_problem(mbase, mbase.replace("function DoIt()", "function DoIt(int N)", 1))
+    if not why or "declaration's header" not in why:
+        print("FAIL uscript-package: a signature edit of a modifier-carrying class was not refused: %r" % why)
+        return 1
+    dbase = mbase.replace("class Probe extends Actor;\r\n",
+                          "class Probe extends Actor;\r\nvar int Count[4];\r\n", 1)
+    why = uncompiled_edit_problem(dbase, dbase.replace("var int Count[4];", "var int Count[8];", 1))
+    if why is not None:
+        print("FAIL uscript-package: a `var` dimension edit was refused: %r" % why)
+        return 1
+    why = uncompiled_edit_problem(dbase, dbase.replace("var int Count[4];", "var const int Count[4];", 1))
+    if why is not None:
+        print("FAIL uscript-package: a `var` dimension+modifier edit was refused: %r" % why)
+        return 1
+    why = uncompiled_edit_problem(dbase, dbase.replace("var int Count[4];", "var float Count[4];", 1))
+    if not why or "changes the type or dimension" not in why:
+        print("FAIL uscript-package: a `var` type edit under a dimension was not refused: %r" % why)
+        return 1
+    print("ok   uscript-package: an edit may move a function body (a modifier-carrying declaration included), "
+          "a declaration's modifier words or enum's members/name, a var's modifiers/category/dimension or a "
+          "struct's members/modifiers/base or name, refuses a state code block, an enum add, a declaration "
+          "header, a signature, a modifier outside the cutter's list, a struct/member set change or a member "
+          "type/dimension, admits the declaration --drop/--add names, and reads a capital-`Var` declaration")
     return 0
 
 

@@ -206,6 +206,19 @@ its inline block's name or members changed is refused by name (`docs/COMPILE.md`
 subobject splice also skips a property record that shares a subobject's name (`GUI.moImageListMap` has both a
 `MapName` `StrProperty` and a `MapName` `GUILabel` subobject), which is what kept `GUI.u` from writing at all.
 
+## A modifier-carrying declaration is in the gate's span, and a modifier word is a FunctionFlags field (measured 2026-12-16)
+
+The change loop's gate skipped every declaration that opens on a modifier word (`simulated`, `final`, `native`,
+`static`, ...): **3,679 of 12,062** declarations over **502 classes**, so a body edit inside one was refused as
+text outside any body. `_decl_info` now walks the leading modifier words to the keyword, a declaration's
+**modifier words** are compiled into its `FunctionFlags` dword (`rebuild_package`: the rule reproduces the
+shipped word on **9,683 of 9,683** declarations the class text spells, the `Net`/`NetReliable` pair carried from
+the shipped word; `IpDrv/MasterServerUplink.Tick` losing `simulated` builds every stage PASS with flags
+`0x00020102` -> `0x00020002` and `IpDrv.u` 83,120 -> **83,110** bytes), and a `var`'s `[n]` is compiled into its
+record's `ArrayDim` (**11,415 of 11,416** rows of `inventory/class_var_records.csv` read `dim_ok`; `MSUPropText`
+`[MSUPROPNUM]` -> `[4]` builds PASS at 83,120 -> **83,111** bytes). A signature edit, a `replication { }` block, a
+struct member's `[n]` and a modifier outside the cutter's list stay refused by name (`docs/COMPILE.md`).
+
 ## The two targets (PLAN 6.4)
 
 `--target hybrid|full` selects what the run is *for*; stages 1-4 are shared.

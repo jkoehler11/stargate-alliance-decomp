@@ -12,7 +12,11 @@ The rules were measured over the 18 packages (`--census`, `inventory/class_var_r
 
 * the record goes in the member chain's property tail after the functions, in **declaration order**
   (ascending text position) -- that order is the chain's own and is not rebuilt here;
-* `ArrayDim` is the declaration's `[n]`;
+* `ArrayDim` (the four bytes after the three-value front) is the declaration's `[n]`, resolved through
+  `uscript-package.resolve_dim` (a number, an empty `[]` = 1, or the class's own `const`) -- **11,415 of
+  11,416** rows read `yes`, and the one `unresolved` is `StaffWeaponProjectile.NormalSpawnSound`'s
+  `[MAX_SPAWN_SOUNDS]` (a const its class text does not spell); the columns are `dim` and `dim_ok`
+  (`yes` / `no` / `unresolved`);
 * `PropertyFlags` is the type's word (`inventory/property_record.csv` + `inventory/local_words.csv`, the
   same `type_word()` the parameter/return records take) OR the modifier bits in `MOD_BITS` OR `0x1`
   exactly when the declaration carries a Category, OR bits the compiler sets from the class's
@@ -86,7 +90,7 @@ UNFITTED_MODS = {"duplicatetransient", "noimport", "atomic", "repnotify", "nontr
 MOD_WORDS = set(MOD_BITS) | UNFITTED_MODS
 
 COLUMNS = ["package", "class", "property", "record", "kind", "declared_type", "modifiers", "category",
-           "cat_ok", "flags", "decl_bits", "editable_bits", "residual_bits", "verdict"]
+           "cat_ok", "flags", "decl_bits", "editable_bits", "residual_bits", "dim", "dim_ok", "verdict"]
 
 
 def rule_bits(modifiers):
@@ -365,6 +369,16 @@ def census(system_dir):
                 fv, fe = usp.prop_front(pay)
                 cat, flags, refs = usp.property_tail(pay, fe)
                 kind = kinds.get(e["index"] + 1)
+                have_dim = int.from_bytes(pay[fe:fe + 4], "little", signed=True)
+                want_dim = usp.resolve_dim(d["dim"], text) if d["dim"] is not None else 1
+                if want_dim is None:
+                    dim_ok = "unresolved"
+                else:
+                    dim_ok = "yes" if have_dim == want_dim else "no"
+                if dim_ok == "no":
+                    st["dim_differ"] += 1
+                elif dim_ok == "unresolved":
+                    st["dim_unresolved"] += 1
                 db = rule_bits(d["modifiers"])
                 eb = 0x1 if (cat or 0) != 0 else 0
                 resid = flags & ~(db | eb)
@@ -388,6 +402,7 @@ def census(system_dir):
                     "modifiers": " ".join(d["modifiers"]), "category": "" if want is None else want,
                     "cat_ok": cat_ok, "flags": hex(flags),
                     "decl_bits": hex(db), "editable_bits": hex(eb), "residual_bits": hex(resid),
+                    "dim": "" if d["dim"] is None else d["dim"], "dim_ok": dim_ok,
                     "verdict": verdict,
                 })
             for nm, d in dmap.items():
@@ -462,6 +477,11 @@ def check(path):
     if not moved or moved[0]["inline"]["body_key"] == dm["shape"]["inline"]["body_key"]:
         print("FAIL uscript-vars: an inline enum's member list does not move its body key")
         return 1
+    dims = parse_class_vars("class Probe extends Object;\nconst N = 4;\nvar int A[N];\nvar float B[3];\n"
+                            "var string C;\n")[0]
+    if [d["dim"] for d in dims] != ["N", "3", None]:
+        print("FAIL uscript-vars: the parser does not read the `[n]` dimensions: %r" % ([d["dim"] for d in dims],))
+        return 1
     if rule_bits(("editinlinenotify",)) != 0x44000000:
         print("FAIL uscript-vars: the editinlinenotify bit is not the fitted 0x44000000")
         return 1
@@ -495,8 +515,16 @@ def check(path):
             if row["verdict"] not in ("agree", "differ"):
                 print("FAIL uscript-vars: %s.%s carries verdict %r" % (row["class"], row["property"], row["verdict"]))
                 return 1
-    print("ok   uscript-vars: %d record row(s) re-derive their modifier, editable and residual bits and their "
-          "category; the parser reads %d synthetic declarations" % (n, len(decls)))
+            if row.get("dim_ok") not in ("yes", "no", "unresolved"):
+                print("FAIL uscript-vars: %s.%s carries dim_ok %r (regenerate the artifact)"
+                      % (row["class"], row["property"], row.get("dim_ok")))
+                return 1
+            if row["dim_ok"] == "no":
+                print("FAIL uscript-vars: %s.%s declares [%s] and its record's ArrayDim disagrees"
+                      % (row["class"], row["property"], row.get("dim")))
+                return 1
+    print("ok   uscript-vars: %d record row(s) re-derive their modifier, editable and residual bits, their "
+          "category and their ArrayDim verdict; the parser reads %d synthetic declarations" % (n, len(decls)))
     return 0
 
 

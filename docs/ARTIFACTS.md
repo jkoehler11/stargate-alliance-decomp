@@ -165,7 +165,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/class_text_comments.csv` | 324 | 27 | `make ci` |
 | `inventory/class_trailer_scan.csv` | 164 | 13 | `make class-overshoot-stream` |
 | `inventory/class_tree_vintages.csv` | 85 | 6 | `make class-tree-vintages` |
-| `inventory/class_var_records.csv` | 11416 | 14 | `make class-var-records` |
+| `inventory/class_var_records.csv` | 11416 | 16 | `make ci` |
 | `inventory/class_virtual_overrides.csv` | 1507 | 14 | `make ci` |
 | `inventory/classes.csv` | 2319 | 15 | `make help` |
 | `inventory/clearconfig_entries.csv` | 6 | 14 | `make loadconfig-entries` |
