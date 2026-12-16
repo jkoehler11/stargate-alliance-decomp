@@ -8502,7 +8502,7 @@ appended even with no table edit. Measured through `tools/build.sh --target hybr
 `IpDrv.u` 83,120 -> **83,202** bytes, `ELinkState` export 244 payload 22 -> 24 bytes (`[0][0][0][10]` + index
 445), names 445 -> **446**, manifest **17 identical + 1 expected edit**, `inventory/enum_exports.csv`
 agreeing on the written package; `--keep-size` refuses on the class text's growth (3,603 -> 3,660 bytes).
-Adding or removing an enum declaration and a struct's member set stay refused by name. **What remains
+Adding an enum declaration and a struct's member set stay refused by name (`--drop PACKAGE/CLASS.enum:NAME` removes one -- the paragraph below). **What remains
 open:** a struct's member set (a record-set edit), and nothing boots the edited package — the disc
 experiment belongs to the runtime stream. **Updated 2026-12-16:** a struct's modifier words, existing
 member records and `extends` base compile (`U63`, `docs/COMPILE.md`). **Updated 2026-12-16: a declaration's
@@ -8512,6 +8512,8 @@ that follows the rename is admitted, and a leaving name at the table tail is pop
 Measured: `IpDrv/InternetLink` `ELineMode` -> `ELineModeX` (83,120 -> 83,138 bytes) and
 `IpDrv/MasterServerUplink` `MD5UpdateData` -> `MD5UpdateDataX` (83,120 -> 83,143) each build every stage
 PASS and rename back to the shipped `IpDrv.u` byte for byte; the census reads the new names `agree`.
+
+**Updated 2026-12-16: a standalone `enum` declaration drops.** `--drop PACKAGE/CLASS.enum:NAME` cuts the `enum NAME { ... };` block from the class text (`drop_enum_declaration`; an inline `enum` on a `var` line is that record's, refused here) and takes its `Enum` export -- a member of the class chain, outer the `Class` export like the inline ones -- into the cascade, relinking and renumbering like a `var` drop; a record that still names the export keeps it, refused by name, and `enum_edit_problem(old, new, allowed=...)` admits the removal through `enum_spec` (`enum:` beside `var:`/`delegate:`). `enum_spans` now ends on the block's `;` so the gate's outside-a-body comparison sees no leftover token. Measured through `tools/build.sh --target hybrid --emit --drop IpDrv/MasterServerUplink.enum:EServerToMaster`: export 430 cut, `IpDrv.u` 83,120 -> **82,932**, exports 534 -> **533**, text 4,301 -> **4,146** characters, 166 export fields / 93 payload fronts renumbered with 0 body operands moved, 77 pairs exact / 0 differ, every stage PASS, manifest 17 identical + 1 expected edit; nothing boots. **Still open:** adding an `enum` declaration, a struct's member set, a middle removal from the name table.
 
 ## U63. A class text's `struct` declaration was refused — answered: 178 of 178 exports and 854 of 854 member records agree (measured 2026-12-16)
 

@@ -1855,3 +1855,16 @@ The tag is dropped by a `@DROP` edit stage 4b compiles (`tools/uscript-defaults.
 goes in the record's cascade, and the delegate's `Function` and `__<Name>__Delegate` holder go together;
 `docs/COMPILE.md` carries the rules and the refusals (a body that still names a dropped export, another
 declarator that still names the enum). Nothing boots.
+
+## A standalone `enum` declaration drops and its `Enum` export goes with it (measured 2026-12-16)
+
+`--drop PACKAGE/CLASS.enum:NAME` is now the removal half of an `enum` declaration's record-set edit: the
+class text loses the `enum NAME { ... };` block, the class's `Enum` export (a member of the class chain)
+leaves the table, and the chain relinks and renumbers like a `var` drop. A record that still names the export
+keeps the declaration, refused by name. Measured through `tools/build.sh --target hybrid --emit`:
+`IpDrv/MasterServerUplink.enum:EServerToMaster` gives export 430 cut, `IpDrv.u` 83,120 -> **82,932** bytes,
+exports 534 -> **533**, text 4,301 -> **4,146** characters, 166 export fields and 93 payload fronts
+renumbered with 0 body operands moved, 77 pairs exact / 0 differ, every stage PASS and manifest **17
+identical + 1 expected edit**. Nothing boots: the edited package is the disc experiment's input. An `enum`
+declaration is still not *added* by `--add`, and a middle removal from the name table stays refused.
+

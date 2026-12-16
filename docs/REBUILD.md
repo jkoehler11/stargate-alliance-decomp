@@ -545,3 +545,11 @@ make pkg-rebuild-all      # stage 2 over every container kind: .u, .sgs checkpoi
 make extract-script       # stage 3 alone
 make defaults-tree        # stage 4 alone
 ```
+
+### A declaration's `enum` drops with its `Enum` export (measured 2026-12-16)
+
+`tools/uscript-package.py --drop PACKAGE/CLASS.enum:NAME` removes a standalone `enum` declaration from the
+class text and its `Enum` export from the class's member chain, renumbering the records after it like a `var`
+drop (`IpDrv/MasterServerUplink.enum:EServerToMaster`: `IpDrv.u` 83,120 -> 82,932 bytes, exports 534 -> 533,
+17 identical + 1 expected edit through `tools/build.sh --target hybrid --emit`). Nothing boots.
+
