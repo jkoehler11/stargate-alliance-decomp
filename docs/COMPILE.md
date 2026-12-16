@@ -2347,10 +2347,10 @@ PASS, manifest **17 identical + 1 expected edit**:
 | `IpAddrToString( IpAddr Arg )` -> `( IpAddr Thing )` | child record name `Arg` -> **`Thing`** (name appended); `IpDrv.u` 83,120 -> **83,134** |
 | `bool StringToIpAddr( string Str, ... )` -> `name Str` | `str` record class **StrProperty -> NameProperty**, flags 0x400080 -> **0x80**; `IpDrv.u` 83,120 -> **83,118** |
 
-**What it does not prove.** Nothing boots. At this head a record-set **removal** (a parameter or a return value
-dropped) and a resize under `--keep-payload-sizes` are refused by name; the other three shapes the same section
-left refused -- a state-nested declaration, an `array<>` element-type change and a record added -- are the next
-section's. `docs/UNKNOWNS.md` U67's `RepOffset` is measured in the class-script section above.
+**What it does not prove.** Nothing boots. At this head a resize under `--keep-payload-sizes` is refused by
+name; the other shapes the section left refused -- a state-nested declaration, an `array<>` element-type
+change, a record added, removed or beside a rename/reorder, and an `array<>` <-> scalar change -- are the next
+two sections'. `docs/UNKNOWNS.md` U67's `RepOffset` is measured in the class-script section above.
 
 ## The rest of a signature compiles: a state declaration, an array's element, a record added (measured 2026-12-16)
 
@@ -2384,14 +2384,44 @@ The previous section left four shapes of a signature refused. Three of them are 
   **73,375**; both in one class with a state parameter added too (`Landed(vector, int)`) gives **73,435** with
   3 payloads resized -- each every stage PASS, manifest **17 identical + 1 expected edit**.
 
-**What is still refused.** A record-set **removal** (a parameter or a return value dropped: the export-table
-cut is `--drop`'s cascade, and the gate names it `a record-set removal the writer does not compile`); a
-`{scalar} -> array<>` change needs an `Inner` record this writer does not create; a record-set addition beside
-a rename or reorder of another signature record. Measured refusal: `function Landed(vector HitNormal)` ->
-`function Landed()` in one class exits `RESULT FAIL` with `the parameter count drops 1 -> 0, a record-set
-removal the writer does not compile`.
+**What is still refused.** A signature-record cut beside `--drop`/`--add` in one invocation, a second class
+in the same package that also removes a signature record, and an edit whose shipped record does not follow the
+old declaration's rule are refused by name; a whole declaration added or removed is still `--drop`/`--add`'s.
+`docs/UNKNOWNS.md` U67's `RepOffset` is measured in the class-script section above (a Net flip compiles).
 
 **What it does not prove.** Nothing boots: the edited packages are the disc experiment's input.
+
+## A record-set edit of a signature: the cut renumbers, and the `Inner` record is written or dropped (measured 2026-12-16)
+
+A function declaration's `Children` chain is a record set like any other (`docs/UNKNOWNS.md` U68/U69): a
+parameter, a return value, a local, and the `Inner` record an `array<X>` owns beside its `ArrayProperty`
+record. The writer now compiles the three shapes the section above refused, each through
+`tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical + 1 expected
+edit**, nothing boots):
+
+| edit | result |
+|---|---|
+| **removal**: `AmbientCreatures/TransientAmbientPawn` `function float MoveTimeTo(vector Destination)` -> `MoveTimeTo()` | `Destination` is export 245 and `ReturnValue` 248 -> **247**; `AmbientCreatures.u` 73,342 -> **73,294** bytes, **367 -> 366** exports, 97 of 97 bodies from the emitter; `verify_identity` (366 surviving rows at name level) and `verify_ref_identity` pass |
+| **addition beside a reorder/rename**: `Engine/GameProfile` `function bool CanChangeTeam(Controller Other, int NewTeam)` -> `(int NewTeam, Controller OtherRenamed, bool bExtra)` | the alignment pairs `NewTeam` (reordered), cuts `Other` (export 17082), appends `OtherRenamed` and `bExtra` (names 10,406 -> **10,408**, exports 17,980 -> **17,981**); `Engine.u` 3,090,635 -> **3,090,717** bytes |
+| **`{scalar} -> array<X>`**: `Engine/Controller` `function vector GetDebugLocation(int LocNum)` -> `GetDebugLocation(array<int> LocNum)` | the `Inner` record is appended (export **17,981**, class `IntProperty`, `Outer` = the array record 10,261), the array record's tail names it; `Engine.u` 3,090,635 -> **3,090,674** bytes, 2 payloads resized |
+| **`array<X> -> {scalar}`**: `Engine/MaplistManagerBase` `function int AddList(string GameType, string NewName, array<string> Maps)` -> `string Maps` | `Maps` record class `ArrayProperty` -> `StrProperty`, its `Inner` record is cut with the middle drop's renumber (`ReturnValue` 10,877 -> **10,876**); `Engine.u` 3,090,635 -> **3,090,597** bytes, exports 17,980 -> **17,979** |
+
+**How the cut works.** `align_specs` pairs the old and new `Children` specs (equal counts pair every position,
+a different count aligns by name: identical spec 3, same name 2), so a record added beside a renamed or
+reordered sibling pairs what survived. The writer rewrites the surviving records and appends any new ones,
+relinks the whole `Children` chain (`Function` front slot 4 and every record's `Next`), then cuts the removed
+records and their `outer` descendants in one pass through `renumber_after_removal` -- the same renumber the
+middle declaration drop uses, including the surviving bodies' compact record operands. `st["dropped_set"]` is
+the shipped numbering the read-back's `verify_identity`/`verify_ref_identity` compare against; their
+`changed`/`edited_funcs` arguments name the rows and functions this edit rewrote, and the relayout takes the
+new export count when the table grew or shrank (`len(pkg.exports) != export_count0`, which the name-count test
+alone missed when a new `Inner` record reused an existing name). A scalar -> `array<>` change appends the
+`Inner` record the element rule names (`element_spec`), and the `array<>` -> scalar change drops the old one
+after validating it against the old element -- the earlier writer would have left it orphaned.
+
+**What it does not prove.** Nothing boots: the edited packages are the disc experiment's input. One signature
+cut per package per run and a cut beside `--drop`/`--add` are refused by name; `--keep-payload-sizes` still
+refuses a resized record.
 
 ## The class's own `Script` is its compiled replication conditions, and `RepOffset` is a position in it (measured 2026-12-16)
 
@@ -2482,9 +2512,8 @@ nothing boots.
    `NetReliable` bit (152 classes, 5,247 of 5,247 pairs; a `Net` flip compiles from the entry's condition
    offset in the class's own `Script`, 204 of 204, while a changed condition is refused by name, U67), and a
    declaration that carries modifier words is inside the gate's span (3,679 of 12,062 were not); a **signature** compiles for a state-nested declaration and for an `array<X>` -> `array<Y>` element
-   type too, and a recorded **addition** (a parameter added or a return value gained) appends its child record
-   and relinks the chain, while a record-set removal (a parameter or a return value dropped) stays refused --
-   the two sections above.
+   type too, and the record set is edited both ways -- a parameter or return value added, cut and renumbered,
+   and an `array<X>` <-> scalar change writes or drops the `Inner` record -- the three sections above.
 2. ~~**A block for the seven contradicted classes.**~~ **Settled -- they carry none.** `Engine.Armor`,
    `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
    `StargateMenus.MultiplayerMapFileList` and `StargateVehicles.VehicleRemoteTurret` were the page's last data gap,

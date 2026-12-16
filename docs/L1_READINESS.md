@@ -1748,7 +1748,24 @@ edit**, every stage PASS, nothing boots):
   -> `function int MakePermanent()`: 73,342 -> **73,375**; both plus a state parameter (`Landed(vector, int)`)
   in one class: **73,435** with 3 payloads resized.
 
-**Still refused.** A record-set **removal** (a parameter or a return value dropped -- the export-table cut is
-`--drop`'s cascade; `function Landed(vector HitNormal)` -> `function Landed()` exits `RESULT FAIL` with `the
-parameter count drops 1 -> 0, a record-set removal the writer does not compile`), a scalar -> `array<>` change,
-and a signature change beside a record added. `docs/UNKNOWNS.md` U67's `RepOffset` is measured in the class-script section above (a Net flip compiles).
+**Still refused.** A signature-record cut beside `--drop`/`--add` in one run and a second class in the same
+package that removes a signature record are refused by name (`docs/COMPILE.md`); a whole declaration added or
+removed is still `--drop`/`--add`'s. `docs/UNKNOWNS.md` U67's `RepOffset` is measured in the class-script
+section above (a Net flip compiles).
+
+## A signature record is cut by the middle drop's renumber, and an `Inner` record is written or dropped (measured 2026-12-16)
+
+The record set a function declaration owns -- parameters, return value, locals, and the `Inner` record an
+`array<X>` owns beside its `ArrayProperty` record -- now compiles in every direction through
+`tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical + 1 expected edit**,
+nothing boots):
+
+| edit | result |
+|---|---|
+| `AmbientCreatures/TransientAmbientPawn` `MoveTimeTo(vector Destination)` -> `MoveTimeTo()` | export 245 cut, `ReturnValue` 248 -> **247**, `AmbientCreatures.u` 73,342 -> **73,294**, 367 -> **366** exports; `verify_identity` and `verify_ref_identity` pass |
+| `Engine/GameProfile` `CanChangeTeam(Controller Other, int NewTeam)` -> `(int NewTeam, Controller OtherRenamed, bool bExtra)` | `NewTeam` reordered and paired, `Other` cut (17082), `OtherRenamed` + `bExtra` appended at the tail (names 10,406 -> **10,408**, exports 17,980 -> **17,981**); `Engine.u` 3,090,635 -> **3,090,717** |
+| `Engine/Controller` `GetDebugLocation(int LocNum)` -> `GetDebugLocation(array<int> LocNum)` | `Inner` record appended (export **17,981**, `IntProperty`, `Outer` = array record 10,261); `Engine.u` 3,090,635 -> **3,090,674** |
+| `Engine/MaplistManagerBase` `AddList(..., array<string> Maps)` -> `string Maps` | `Maps` `ArrayProperty` -> `StrProperty`, its `Inner` record cut and the table renumbered (`ReturnValue` 10,877 -> **10,876**); `Engine.u` 3,090,635 -> **3,090,597**, exports 17,980 -> **17,979** |
+
+**What it does not prove.** Nothing boots: the edited packages are the disc experiment's input. One signature
+cut per package and no cut beside `--drop`/`--add` are the writer's bounds.

@@ -2673,7 +2673,51 @@ def element_spec(pkg, kinds, words, elem):
     return kind, ref, word, meta, refnum
 
 
-def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
+def align_specs(o_specs, n_specs):
+    """`(pairs, removed, added)` for one declaration's old and new `Children` specs.
+
+    `pairs` is `[(old_index, new_index)]`; `removed`/`added` are the unmatched indices. Equal counts pair
+    every position (a rename at the same arity rewrites that record). A different count aligns by name
+    (identical spec 3, same name 2) so a record added beside a renamed or reordered sibling pairs what
+    survived instead of refusing -- `docs/COMPILE.md`'s signature section.
+    """
+    if len(o_specs) == len(n_specs):
+        return [(i, i) for i in range(len(o_specs))], [], []
+    on = [str(sp[0]).lower() for sp in o_specs]
+    nn = [str(sp[0]).lower() for sp in n_specs]
+    m, n = len(on), len(nn)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+
+    def score(i, j):
+        if on[i] != nn[j]:
+            return 0
+        return 3 if o_specs[i] == n_specs[j] else 2
+
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            best = max(dp[i - 1][j], dp[i][j - 1])
+            sc = score(i - 1, j - 1)
+            if sc:
+                best = max(best, dp[i - 1][j - 1] + sc)
+            dp[i][j] = best
+    pairs, i, j = [], m, n
+    while i > 0 and j > 0:
+        sc = score(i - 1, j - 1)
+        if sc and dp[i][j] == dp[i - 1][j - 1] + sc:
+            pairs.append((i - 1, j - 1))
+            i -= 1
+            j -= 1
+        elif dp[i - 1][j] >= dp[i][j - 1]:
+            i -= 1
+        else:
+            j -= 1
+    pairs.reverse()
+    po = {a for a, _ in pairs}
+    pn = {b for _, b in pairs}
+    return pairs, [k for k in range(m) if k not in po], [k for k in range(n) if k not in pn]
+
+
+def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, book=None, names=None):
     """`problems`: write a declaration's parameter, return-value and local records from its new signature.
 
     The class text's own declarations are the input (`uncompiled_edit_problem` already admitted the edit):
@@ -2694,11 +2738,15 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
       4 is its `Children` head, each record's front `Next` is the next record's export number;
     * an **`array<X>` -> `array<Y>` element type**: the array record keeps its reference, which names the
       `Inner` record beside it (`inner_record`), and that record is rewritten from the new element type after
-      the shipped one is validated against the old element's rule.
+      the shipped one is validated against the old element's rule;
+    * a **record-set removal**: a parameter, return value, local or the `Inner` record an `array<X>` owns is
+      cut from the export table with `renumber_after_removal`'s pass (`book` carries the shipped-index map and
+      the text-written map the cut re-keys), after the chain is relinked so no surviving front names the
+      record; a `{scalar} -> array<X>` change appends its `Inner` record, and an `array<X> -> {scalar}` change
+      drops the old one;
+    * a record added beside a renamed or reordered sibling: `align_specs` pairs the survivors by name.
 
-    A record-set **removal** is refused by name (the export-table cut is `--drop`'s cascade), and so is a
-    shipped record whose own flags/dimension/kind do not follow the old declaration (a record the rule cannot
-    explain is not rewritten).
+    A shipped record whose own flags/dimension/kind do not follow the old declaration is not rewritten.
     """
     problems = []
     cls = pkg.name(hit["name"])
@@ -2749,29 +2797,14 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                             "(%s); not rewriting it"
                             % (cls, name, ", ".join(pkg.name(pkg.exports[i]["name"]) for i in chain)))
             continue
-        if len(n_specs) < len(o_specs):
-            problems.append("%s.%s: the edit removes a parameter or a return value (%d -> %d records); a "
-                            "record-set removal is not compiled here (docs/COMPILE.md)"
-                            % (cls, name, len(o_specs), len(n_specs)))
-            continue
-        added_pos = []
-        if len(n_specs) == len(o_specs):
-            pairs = [(i, i) for i in range(len(o_specs))]
-        else:
-            pairs, j = [], 0
-            for i, nm in enumerate(n_names):
-                if j < len(o_names) and nm == o_names[j]:
-                    pairs.append((j, i))
-                    j += 1
-                else:
-                    added_pos.append(i)
-            if j != len(o_names):
-                problems.append("%s.%s: the edit adds a signature record and renames or reorders another; "
-                                "not rewriting the signature" % (cls, name))
-                continue
+        pairs, removed_pos, added_pos = align_specs(o_specs, n_specs)
+        st.setdefault("sig_edited_funcs", set()).add(
+            (cls.lower(), (decl_state or "").lower(), name.lower()))
         final = [None] * len(n_specs)
         for oi, ni in pairs:
             final[ni] = chain[oi]
+        edited_cur = []
+        extra_removals = []
         for oi, ni in pairs:
             os_, ns_ = o_specs[oi], n_specs[ni]
             if os_ == ns_:
@@ -2801,6 +2834,14 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                 cur += 2
             ref_bytes = pay[cur:]
             nk, nref, nflags, ndim, nm = ns_[1], ns_[2], ns_[3], ns_[4], ns_[0]
+            new_name_idx = child["name"]
+            if nm.lower() != pkg.name(child["name"]).lower():
+                new_name_idx = next((j for j in range(len(pkg.names or []))
+                                     if pkg.name(j).lower() == nm.lower()), None)
+                if new_name_idx is None:
+                    new_name_idx = len(pkg.names)
+                    pkg.names.append((nm, NAME_FLAGS))
+                    st["add_names"] = st.get("add_names", 0) + 1
             inner = None
             if nk == os_[1] and nref == os_[2]:
                 new_refs = ref_bytes
@@ -2814,10 +2855,66 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                     continue
                 new_refs = ref_bytes
             elif nk == "ArrayProperty":
-                problems.append("%s.%s.%s: a %s -> `array<>` change needs an Inner record this writer does "
-                                "not create; not compiled here" % (cls, name, nm, os_[1]))
-                continue
+                # `{scalar} -> array<X>`: the compiler's `Inner` record is an export of its own beside the
+                # array (`element_spec`); it is appended at the table's end and the array record's tail names it.
+                try:
+                    ek, _eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, nref)
+                except ValueError as exc:
+                    problems.append("%s.%s.%s: %s" % (cls, name, nm, exc))
+                    continue
+                icls = property_class_import(pkg, ek)
+                if icls is None:
+                    problems.append("%s.%s.%s: the imports name no %s record class" % (cls, name, nm, ek))
+                    continue
+                inner_new = len(pkg.exports)
+                ipay = property_payload(0, eword, erefnum, 1, emeta, ek)
+                pkg.exports.append({"index": inner_new, "class": icls, "super": 0, "outer": idx + 1,
+                                    "name": new_name_idx, "flags": export_flags(pkg, kinds),
+                                    "size": len(ipay),
+                                    "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+                blobs[inner_new] = ipay
+                kinds[inner_new + 1] = ek
+                if names is not None:
+                    names[inner_new + 1] = pkg.name(new_name_idx)
+                st["inner_records"] = st.get("inner_records", 0) + 1
+                st["add_rows"] = st.get("add_rows", 0) + 1
+                st["add_children"] = st.get("add_children", 0) + 1
+                new_refs = pw.write_index(inner_new + 1)
             else:
+                if os_[1] == "ArrayProperty":
+                    # `array<X> -> {scalar}`: the array's `Inner` record is a record of its own and leaves with
+                    # the array (`inner_record`); it is dropped in the cut below once the old rule validates it,
+                    # so no orphan record stays in the table.
+                    old_inner = inner_record(pkg, blobs, idx, pkg.name(child["name"]))
+                    if old_inner is None:
+                        problems.append("%s.%s.%s: the array's reference is not an `Inner` record beside it; "
+                                        "an `array<>` -> %s change is not compiled here" % (cls, name, nm, nk))
+                        continue
+                    ipay = blobs[old_inner]
+                    try:
+                        _ivals, ioff = prop_front(ipay)
+                        idim = struct.unpack_from("<i", ipay, ioff)[0]
+                        iflags = struct.unpack_from("<I", ipay, ioff + 4)[0]
+                        itail = property_tail(ipay, ioff)
+                        igot = [v for _o, v in (itail[2] if itail else [])]
+                    except (IndexError, sd.Refused, struct.error) as exc:
+                        problems.append("%s.%s.%s: the Inner record's payload does not read (%s)"
+                                        % (cls, name, nm, exc))
+                        continue
+                    try:
+                        ok, _oref, oword, ometa, orefnum = element_spec(pkg, kinds, words, os_[2])
+                    except ValueError as exc:
+                        problems.append("%s.%s.%s: %s" % (cls, name, nm, exc))
+                        continue
+                    owant = ([ometa, orefnum] if ok == "ClassProperty"
+                             else ([orefnum] if (orefnum or ok == "ByteProperty") else []))
+                    if kinds.get(old_inner + 1) != ok or iflags != oword or idim != 1 or igot != owant:
+                        problems.append("%s.%s.%s: the Inner record (class %s flags 0x%X dim %d refs %r) does "
+                                        "not follow the element's old rule (%s 0x%X dim 1 refs %r); not dropping it"
+                                        % (cls, name, nm, kinds.get(old_inner + 1), iflags, idim, igot,
+                                           ok, oword, owant))
+                        continue
+                    extra_removals.append(old_inner + 1)
                 meta = type_reference(pkg, kinds, "Class") if nk == "ClassProperty" else 0
                 ref = type_reference(pkg, kinds, nref) if nref else 0
                 new_refs = ((pw.write_index(meta) if meta else b"")
@@ -2835,16 +2932,10 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                     problems.append("%s.%s.%s: the imports name no %s record class" % (cls, name, nm, nk))
                     continue
                 child["class"] = new_cls
-            if nm.lower() != pkg.name(child["name"]).lower():
-                new_idx = next((j for j in range(len(pkg.names or []))
-                                if pkg.name(j).lower() == nm.lower()), None)
-                if new_idx is None:
-                    new_idx = len(pkg.names)
-                    pkg.names.append((nm, NAME_FLAGS))
-                    st["add_names"] = st.get("add_names", 0) + 1
-                child["name"] = new_idx
+            child["name"] = new_name_idx
             blobs[idx] = new_pay
             st["sig_records"] = st.get("sig_records", 0) + 1
+            edited_cur.append(idx)
             if len(new_pay) != len(pay):
                 st["resized"] += 1
             if inner is None:
@@ -2889,7 +2980,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
             st["inner_records"] = st.get("inner_records", 0) + 1
             if len(new_ipay) != len(ipay):
                 st["resized"] += 1
-        if not added_pos:
+        if not added_pos and not removed_pos and not extra_removals:
             continue
         rec_flags = export_flags(pkg, kinds)
         for ni in added_pos:
@@ -2913,11 +3004,15 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                                 "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
             blobs[new_idx] = kpayload
             final[ni] = new_idx
+            kinds[new_idx + 1] = ns_[1]
+            if names is not None:
+                names[new_idx + 1] = pkg.name(kname_index)
             st["sig_records"] = st.get("sig_records", 0) + 1
             st["add_rows"] = st.get("add_rows", 0) + 1
             st["add_children"] = st.get("add_children", 0) + 1
         # Relink the whole chain: the `Function`'s `Children` head is front slot 4, and each record's `Next`
-        # (the property payload's front value 2) is the export number of the record after it.
+        # (the property payload's front value 2) is the export number of the record after it. The relink runs
+        # before any cut so no surviving front names a removed record when `renumber_after_removal` checks.
         try:
             blobs[func["index"]] = set_front(blobs[func["index"]], func["name"],
                                              {4: (final[0] + 1) if final and final[0] is not None else 0},
@@ -2936,6 +3031,75 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                 blobs[idx] = set_prop_next(blobs[idx], want)
             except (IndexError, sd.Refused, struct.error) as exc:
                 problems.append("%s.%s: record %d's Next does not read (%s)" % (cls, name, idx, exc))
+        if not removed_pos and not extra_removals:
+            continue
+        if book is None or not book.get("allow_cut"):
+            problems.append("%s.%s: the edit removes a signature record (a parameter, a return value, a local "
+                            "or an array Inner); a record-set removal beside --drop/--add (or without the "
+                            "rewrite context) is not compiled here (docs/COMPILE.md)" % (cls, name))
+            continue
+        if book.get("cut_used"):
+            problems.append("%s.%s: another class in this package already removes a signature record; one "
+                            "removal cut per package is compiled here (docs/COMPILE.md)" % (cls, name))
+            continue
+        cmap = book["cur_to_shipped"]
+        cut = {chain[oi] + 1 for oi in removed_pos} | set(extra_removals)
+        frontier = list(cut)
+        while frontier:
+            head = frontier.pop()
+            for x in pkg.exports:
+                if x["index"] + 1 in cut:
+                    continue
+                if x["outer"] == head:
+                    cut.add(x["index"] + 1)
+                    frontier.append(x["index"] + 1)
+        edited_shipped = {cmap[i] + 1 for i in edited_cur if i < len(cmap)}
+        survivor_old = [i for i in range(len(cmap)) if (i + 1) not in cut]
+        shipped_gones = {cmap[g - 1] + 1 for g in cut}
+        cut_names = sorted(pkg.name(e["name"]) for e in pkg.exports if e["index"] + 1 in cut)
+        pre_ft = set(st.get("fronts_touched") or ())
+        st.setdefault("exports_before", len(pkg.exports))
+        pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cut]
+        for g in cut:
+            blobs.pop(g - 1, None)
+        rekeyed, ren_problems = renumber_after_removal(pkg, blobs, cut, st)
+        if ren_problems:
+            problems.extend(ren_problems)
+            continue
+        blobs.clear()
+        blobs.update(rekeyed)
+        cmap[:] = [cmap[i] for i in survivor_old]
+        kinds.clear()
+        kinds.update({e["index"] + 1: pkg.class_name_of(e) for e in pkg.exports})
+        if names is not None:
+            names.clear()
+            names.update({e["index"] + 1: pkg.name(e["name"]) for e in pkg.exports})
+
+        def _moved(k):
+            if (k + 1) in cut:
+                return None
+            return k - sum(1 for g in cut if g <= k + 1)
+
+        tw = book.get("text_written")
+        if tw is not None:
+            new_tw = {}
+            for kk_, vv in tw.items():
+                mk = _moved(kk_)
+                if mk is not None:
+                    new_tw[mk] = vv
+            tw.clear()
+            tw.update(new_tw)
+        post_ft = set(st.get("fronts_touched") or ())
+        moved_pre = {_moved(kk_) for kk_ in pre_ft if _moved(kk_) is not None}
+        st["fronts_touched"] = (post_ft - pre_ft) | moved_pre
+        prev = set(st.get("dropped_set") or ())
+        prev.update(shipped_gones)
+        st["dropped_set"] = sorted(prev)
+        st["sig_cut"] = st.get("sig_cut", 0) + len(cut)
+        st.setdefault("sig_cut_names", []).extend(cut_names)
+        st["exports_after"] = len(pkg.exports)
+        st.setdefault("sig_edited_exports", set()).update(edited_shipped)
+        book["cut_used"] = True
     return problems
 
 
@@ -2949,12 +3113,13 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     export and records, and a `State` export's own code block into its `State` payload; it writes a
     declaration only through `--drop`/`--add`. A function declaration's **signature** compiles: a parameter's
     type, modifier word, dimension or name, a return type, a parameter **added** or a return value **gained**
-    (an appended child record), and an `array<>` element-type change (the `Inner` record beside it). What it
-    still refuses is a **record-set removal** (a parameter or return value dropped -- the export-table cut is
-    `--drop`'s cascade) and a declaration added or removed (written by `--drop`/`--add`; a declaration's name
-    is a rename, compiled by the enum/struct rules). An edit that changes any of that would leave the package's
-    records and the class text disagreeing, so it is refused by name instead of written green. `allowed` is
-    the set of declaration names this run's `--drop`/`--add` specs own.
+    (an appended child record), a **removal** (a parameter or a return value dropped -- the child record is
+    cut and renumbered like a middle declaration drop), and an `array<>` element-type change or an `array<>`
+    <-> scalar change (the `Inner` record beside it). A declaration added or removed is still refused here
+    and written by `--drop`/`--add` (a declaration's name is a rename, compiled by the enum/struct rules). An
+    edit that changes any of that would leave the package's records and the class text disagreeing, so it is
+    refused by name instead of written green. `allowed` is the set of declaration names this run's
+    `--drop`/`--add` specs own.
     """
     try:
         o_spans, o_hdr, o_mask, o_code = _decl_info(old)
@@ -3004,37 +3169,12 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     n_rest = [(name, hdr, has) for name, hdr, _mods, has in n_hdr]
     if o_rest != n_rest:
         # A header the writer compiles: the same declaration set, and only a signature changed -- a parameter's
-        # type, modifier word, dimension or name, a return type, a parameter added or a return value gained,
-        # or an `array<>` element type -- which `apply_signature_edits` writes into the child records. A
-        # record-set *removal* (a parameter or return value dropped) is refused here: the export-table cut is
-        # `--drop`'s cascade.
+        # type, modifier word, dimension or name, a return type, a parameter added, removed or a return value
+        # gained or dropped, or an `array<>` element type / array<->scalar change -- which
+        # `apply_signature_edits` writes into the child records (a removal cuts the record with the middle
+        # drop's renumber).
         same_set = (len(o_all) == len(n_all)
                     and all(a[0][0] == b[0][0] and a[0][3] == b[0][3] for a, b in zip(o_all, n_all)))
-        why_sig = None
-        if same_set:
-            for (oh, osp), (nh, nsp) in zip(o_all, n_all):
-                if oh[1] == nh[1]:
-                    continue
-                try:
-                    o_ret, o_par, _ol = signature_of(old[osp[0]:osp[1]])
-                    n_ret, n_par, _nl = signature_of(new[nsp[0]:nsp[1]])
-                except ValueError as exc:
-                    why_sig = ("the edit changes a function/event declaration's header of %r and its signature "
-                               "does not read (%s)" % (nh[0], exc))
-                    break
-                if len(n_par) < len(o_par):
-                    why_sig = ("the edit changes a function/event declaration's header of %r: the parameter "
-                               "count drops %d -> %d, a record-set removal the writer does not compile; "
-                               "--drop/--add writes the declaration (docs/COMPILE.md)"
-                               % (nh[0], len(o_par), len(n_par)))
-                    break
-                if bool(o_ret) != bool(n_ret) and not n_ret:
-                    why_sig = ("the edit changes a function/event declaration's header of %r: it removes the "
-                               "return value, a record-set removal the writer does not compile; --drop/--add "
-                               "writes the declaration (docs/COMPILE.md)" % nh[0])
-                    break
-        if why_sig:
-            return why_sig
         if not same_set:
             i = 0
             while i < min(len(o_rest), len(n_rest)) and o_rest[i] == n_rest[i]:
@@ -3462,6 +3602,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     pkg.read_exports()
     pname = os.path.basename(path)
     name_count0 = len(pkg.names or [])
+    export_count0 = len(pkg.exports)
     st = Stats()
     st["package"] = pname
     if relax_gone:
@@ -3476,6 +3617,12 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     texts = None
     new_texts = None
     text_written = {}
+    # The shipped-index map a signature record cut needs: `cur_to_shipped[i]` is the 0-based shipped export
+    # index of `pkg.exports[i]` as the table stands now, so the cut can report its gone set in the shipped
+    # numbering `verify_identity`/`verify_ref_identity` compare against. Only one cut per package is compiled
+    # (`docs/COMPILE.md`), and a cut beside `--drop`/`--add` is refused rather than mixed into their pass.
+    book = {"allow_cut": not (drops or adds), "text_written": text_written,
+            "cur_to_shipped": list(range(len(pkg.exports))), "cut_used": False}
     drops = drops or []
     if shifts or refresh_pairs or text_dir or drops or adds:
         texts = class_texts(pkg)
@@ -3567,7 +3714,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     if rprobs:
                         problems.extend("%s: %s" % (pname, x) for x in rprobs)
                         continue
-                    gprobs = apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
+                    gprobs = apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes,
+                                                   book=book, names=names)
                     if gprobs:
                         problems.extend("%s: %s" % (pname, x) for x in gprobs)
                         continue
@@ -4658,9 +4806,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         if expect_all or pay != pkg.data[e["offset"]:e["offset"] + e["size"]]:
             expected[e["index"]] = pay
     st["expected"] = expected
+    if st.get("sig_cut") or len(pkg.exports) != export_count0:
+        st["exports_after"] = len(pkg.exports)
     built, info = pw.relayout_blobs(pkg, blobs,
                                    counts=({"exports": len(pkg.exports)}
-                                           if (dropped or added or len(pkg.names or []) != name_count0)
+                                           if (dropped or added or st.get("sig_cut")
+                                               or len(pkg.exports) != export_count0
+                                               or len(pkg.names or []) != name_count0)
                                            else None))
     st["bytes_shipped"] = len(pkg.data)
     st["bytes_rebuilt"] = len(built)
@@ -4756,7 +4908,7 @@ def verify(path, written, shipped, text_written=None, defaults_written=None, exp
     return problems
 
 
-def verify_identity(written_path, shipped_path, gone, remaps=None, added=0):
+def verify_identity(written_path, shipped_path, gone, remaps=None, added=0, changed=None):
     """The middle drop's own test: every surviving record names the same object it named before.
 
     Compares the two tables at *name* level -- each record's own name, its class, its super and its outer,
@@ -4787,16 +4939,19 @@ def verify_identity(written_path, shipped_path, gone, remaps=None, added=0):
 
     before = rows(shipped_path)
     after = rows(written_path)
-    return identity_mismatch(before, after, gone, remaps, added)
+    return identity_mismatch(before, after, gone, remaps, added, changed)
 
 
-def identity_mismatch(before, after, gone, remaps=None, added=0):
+def identity_mismatch(before, after, gone, remaps=None, added=0, changed=None):
     """`verify_identity`'s comparison over row lists already read: empty when the surviving table is exact.
 
     Split out so `--check` can drive it with no dump: the added rows sit at the tail (`added` of them), the
-    surviving prefix is the shipped list minus `gone` at name level.
+    surviving prefix is the shipped list minus `gone` at name level. `changed` is the set of shipped export
+    numbers whose row this run rewrote on purpose (a renamed or retyped signature record): its row is not
+    compared, but it still occupies its place in the surviving order.
     """
     gones = {gone} if isinstance(gone, int) else set(gone)
+    changed = set(changed or ())
     expect = [(i + 1, r) for i, r in enumerate(before) if i + 1 not in gones]
     for k, (old_i, row) in enumerate(expect):
         if remaps and old_i in remaps:
@@ -4806,12 +4961,15 @@ def identity_mismatch(before, after, gone, remaps=None, added=0):
                 % (len(after), len(expect), ", %d added" % added if added else "")]
     problems = []
     for i, ((old_i, want), got) in enumerate(zip(expect, after)):
+        if old_i in changed:
+            continue
         if want != got:
             problems.append("record %d is %s, was %s" % (i + 1, got, want))
     return problems[:4]
 
 
-def verify_ref_identity(written_path, shipped_path, gone, remaps=None, relax=False):
+def verify_ref_identity(written_path, shipped_path, gone, remaps=None, relax=False, edited_funcs=None,
+                        changed_exports=None):
     """The middle drop's payload half: every surviving body's object-reference operand names the same object.
 
     `verify_identity` checks the two *tables* at name level; this checks the `ObjectConst`/`InstanceVariable`/
@@ -4872,9 +5030,11 @@ def verify_ref_identity(written_path, shipped_path, gone, remaps=None, relax=Fal
 
     f0 = funcs(p0, k0, n0)
     f1 = funcs(p1, k1, n1)
+    edited_funcs = {tuple(x.lower() for x in k) for k in (edited_funcs or ())}
+    changed_exports = set(changed_exports or ())
     checked, operands = 0, 0
     for key, (e0, body0) in sorted(f0.items()):
-        if e0["index"] + 1 in gones:
+        if e0["index"] + 1 in gones or key in edited_funcs:
             continue
         if key not in f1:
             problems.append("body %s.%s.%s did not survive the drop" % (key[0], key[1] or "class", key[2]))
@@ -4921,6 +5081,8 @@ def verify_ref_identity(written_path, shipped_path, gone, remaps=None, relax=Fal
     for k, (old_i, e0) in enumerate(surviving0):
         kk0 = p0.class_name_of(e0)
         if kk0 not in PROPERTY_KINDS or e0["index"] + 1 >= len(p1.exports) + 1:
+            continue
+        if old_i in changed_exports:
             continue
         e1 = p1.exports[k]
         r0 = prop_refs(p0, k0, n0, e0, old_i)
@@ -5226,9 +5388,12 @@ def run(args):
                           expected=st.get("expected") if st.get("renumbered") else None)
         if st.get("dropped_set"):
             problems = problems + verify_identity(target, path, st["dropped_set"], st.get("super_remaps"),
-                                                 added=st.get("add_rows", 0))
+                                                 added=st.get("add_rows", 0),
+                                                 changed=st.get("sig_edited_exports"))
             if not st.get("relax_gone"):
-                ref_problems, ref_counts = verify_ref_identity(target, path, st["dropped_set"])
+                ref_problems, ref_counts = verify_ref_identity(
+                    target, path, st["dropped_set"], edited_funcs=st.get("sig_edited_funcs"),
+                    changed_exports=st.get("sig_edited_exports"))
                 problems = problems + ref_problems
                 st["ref_identity"] = ref_counts
         if problems:
@@ -5268,6 +5433,9 @@ def run(args):
                 print("   overrides remapped: %d record(s) now override %s"
                       % (st["super_remapped"], next(iter(st["super_remaps"].values()))))
         notes = []
+        if st.get("sig_cut"):
+            notes.append("cut %d signature record(s): %s"
+                         % (st["sig_cut"], ",".join(st.get("sig_cut_names") or [])))
         if st.get("cascade_children"):
             # A row that removed records the command did not name has to say so: `dropped 1` beside an export
             # count that fell by three reads as a renumbering bug unless the cascade is in the row.
@@ -5892,6 +6060,11 @@ def check(_args):
         if not identity_mismatch(rows0, [("WRONG",) + rows1[0][1:]] + rows1[1:], {2}, added=2):
             print("FAIL uscript-package: a renamed surviving record was accepted")
             return 1
+        # the run's own rewritten row is named in `changed`: its name is not compared, its place is.
+        if identity_mismatch(rows0, [("WRONG",) + rows1[0][1:]] + rows1[1:], {2}, added=2, changed={1}):
+            print("FAIL uscript-package: a changed record named by the run was still refused: %r"
+                  % identity_mismatch(rows0, [("WRONG",) + rows1[0][1:]] + rows1[1:], {2}, added=2, changed={1}))
+            return 1
         print("ok   uscript-package: a drop plus an add reads back by its surviving prefix and the added tail")
 
         # The `ScriptText` encoder, dump-free: re-encoding a payload's own text is the payload, and a longer text
@@ -6483,9 +6656,9 @@ def check(_args):
         print("FAIL uscript-package: a parameter added to a state declaration was refused: %r" % why)
         return 1
     # a signature edit compiles (`apply_signature_edits`): a parameter's type, its modifier word, its
-    # dimension, its name, a return type, a parameter added or a return value gained (an appended child
-    # record) and an `array<>` element-type change (the Inner record beside it). A record-set *removal* is
-    # refused.
+    # dimension, its name, a return type, a parameter added or removed, a return value gained or dropped
+    # (an appended or cut child record) and an `array<>` element-type / array<->scalar change (the `Inner`
+    # record beside it).
     sigbase = (base.replace("function BeginState()", "function BeginState(float Delta)", 1)
                .replace("state Dying", "function int GetCount()\r\n{\r\n\treturn 1;\r\n}\r\nstate Dying", 1))
     for old_s, new_s, label in (("float Delta", "int Delta", "parameter type"),
@@ -6504,17 +6677,37 @@ def check(_args):
         return 1
     why = uncompiled_edit_problem(sigbase, sigbase.replace("BeginState(float Delta)",
                                                            "BeginState()", 1))
-    if not why or "record-set removal" not in why:
-        print("FAIL uscript-package: a parameter removed by an edit was not refused: %r" % why)
+    if why is not None:
+        print("FAIL uscript-package: a parameter removed by an edit was refused: %r" % why)
         return 1
     why = uncompiled_edit_problem(sigbase, sigbase.replace("function int GetCount()", "function GetCount()", 1))
-    if not why or "record-set removal" not in why:
-        print("FAIL uscript-package: a return value dropped by an edit was not refused: %r" % why)
+    if why is not None:
+        print("FAIL uscript-package: a return value dropped by an edit was refused: %r" % why)
         return 1
     why = uncompiled_edit_problem(sigbase, sigbase.replace("function BeginState(float Delta)",
                                                            "function int BeginState(float Delta)", 1))
     if why is not None:
         print("FAIL uscript-package: a return value gained by an edit was refused: %r" % why)
+        return 1
+    # `align_specs`: an addition beside a renamed or reordered sibling pairs what survived (`pairs`),
+    # leaves the rest in `added`/`removed`; equal counts pair every position.
+    _o = [("A", "IntProperty", "", 0x80, 1), ("B", "FloatProperty", "", 0x80, 1), ("C", "StrProperty", "", 0x80, 1)]
+    _n = [("B", "FloatProperty", "", 0x80, 1), ("A2", "IntProperty", "", 0x80, 1),
+          ("C", "StrProperty", "", 0x80, 1), ("D", "ByteProperty", "", 0x80, 1)]
+    _pairs, _rem, _add = align_specs(_o, _n)
+    if _pairs != [(1, 0), (2, 2)] or _rem != [0] or _add != [1, 3]:
+        print("FAIL uscript-package: align_specs paired %r removed %r added %r" % (_pairs, _rem, _add))
+        return 1
+    _pairs, _rem, _add = align_specs(_o, [("A3", "IntProperty", "", 0x80, 1), ("B", "FloatProperty", "", 0x80, 1),
+                                          ("C", "StrProperty", "", 0x80, 1)])
+    if _pairs != [(0, 0), (1, 1), (2, 2)] or _rem or _add:
+        print("FAIL uscript-package: align_specs at equal count did not pair by position")
+        return 1
+    _pairs, _rem, _add = align_specs(_o, [("B", "FloatProperty", "", 0x80, 1), ("C", "StrProperty", "", 0x80, 1),
+                                          ("D", "ByteProperty", "", 0x80, 1), ("E", "IntProperty", "", 0x80, 1)])
+    if _pairs != [(1, 0), (2, 1)] or _rem != [0] or _add != [2, 3]:
+        print("FAIL uscript-package: align_specs on a removal plus additions paired %r/%r/%r"
+              % (_pairs, _rem, _add))
         return 1
     # the Inner record an `array<X>` record references: same name, outer = the array record, and the
     # `Next` link a chain relink writes
@@ -6755,9 +6948,10 @@ def check(_args):
     del rbase
     print("ok   uscript-package: an edit may move a function body (a modifier-carrying declaration included), "
           "a declaration's modifier words or enum's members/name, a var's modifiers/category/dimension or a "
-          "struct's members/modifiers/dimension/base or name, a replication block or a persistent list, refuses "
-          "a state code block, an enum add, a declaration header, a signature, a modifier outside the cutter's "
-          "list, a struct/member set change or a member type, admits the declaration --drop/--add names, and "
+          "struct's members/modifiers/dimension/base or name, a replication block or a persistent list, a "
+          "declaration's signature (type, modifier, dimension, name, added, cut, array element or array<->scalar), "
+          "refuses a state code block, an enum add, a declaration add/remove, a modifier outside the cutter's "
+          "list, a struct member set change or a member type, admits the declaration --drop/--add names, and "
           "reads a capital-`Var` declaration")
     return 0
 
