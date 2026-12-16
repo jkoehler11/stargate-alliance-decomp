@@ -14415,8 +14415,9 @@ and a deliberate one-line script break is caught by the boot test.
       (e) playable rebuild, (f) asset-complete. **Milestone A is met and releasable**: `docs/RELEASES.md` defines all six
       with exit criteria and measured status, and `tools/release-notes.py` generates the release body from the committed
       artifacts (so two releases diff and a stale figure fails rather than misleads). Cutting the tag is a maintainer
-      action after merge; B stays partial because the oracle only agrees on 204 of 291 classes, and C–F have not
-      started.
+      action after merge; B stays partial because the oracle only agrees on 204 of 291 classes; C is met by the
+      project front end (11,689 of 11,689 bodies, 553 of 553 State scripts, 18 of 18 packages byte-identical),
+      and D–F have not started.
 - [x] 8.5 Publish the tooling separately as generally useful UE2/Xbox RE tools.
       **Done 2026-11-19** — [`jkoehler11/xbox-ue2-re-tools`](https://github.com/jkoehler11/xbox-ue2-re-tools), MIT:
       the XBE reader (`xbox_re.xbe`, `xbe-info`) and the COFF masked-body matcher (`xbox_re.coff` +
@@ -24407,6 +24408,16 @@ no decompiled output, no boot.
   return-gained admits, the removal refusals, `inner_record` and `set_prop_next`;
   `uscript-signature-records --check` and its doc block), the artifact index/hashes loop, the six measured
   `tools/build.sh --target hybrid --emit` runs.
+
+### Execution notes (2026-12-16, the estimate and release pages read the compile stage that shipped)
+
+`docs/PATH.md` still quoted the 2026-11-10 symbol map and `docs/RELEASES.md` still called milestone C not started, while the committed artifacts say otherwise. Both now quote the artifacts; no measurement was taken in this PR and no artifact or Makefile target changed.
+
+- **Goal B's table was from an old map.** `symbols/xbox_functions.csv` holds **16,909** functions with **8,884** carrying a name (52.54%); the page said 15,231 / 1,988 (13.05%). `inventory/xbe_class_table_names.csv` is **492 of 492** named, not 466 of 492. `inventory/oracle_diff.csv` is 204 matched, **63** drifted, **11** divergent and **13** oracle-only over 291, not 56/16/15. At the rate the page recorded (~19 new names per session) the remaining **8,025** are ~420 sessions -- still years, not months.
+- **Milestone C is met by the project front end.** No stock UE2 `ucc` reads these 130/4 packages (`docs/COMPILER.md`); `tools/uscript-emit.py` reproduces **11,689 of 11,689** walked bodies and **553 of 553** State scripts, **1,200 of 1,200** body-carrying classes compile to the shipped bytes (`inventory/uscript_emit.csv`, `inventory/state_code_emit.csv`, `inventory/l1_ready.csv`), and **18 of 18** packages rebuild byte-identically (`inventory/package_emit.csv`). A boot of a package this tree wrote is milestone E's experiment. `tools/release-notes.py`'s "What this release is not" paragraph now says that instead of "the compile loop has not started".
+- **Not in this PR.** The checkpoint acceptance boot (PLAN 6.4) is still unread: the second-window xemu boot failed first on a missing `$WORK/xemu/smoke1/eeprom.bin` (restored from `menu1`'s, md5 `aaa061bd64bbdfc09dcdadd33f6bdcf7`), then on the host's GPU wedge -- `amdgpu 0000:0c:00.0: MODE1 reset` at 06:35:30, before the boot, and the emulator again mapped a window and never created its QMP socket (`references/run-pitfalls.md`). No reading about `EndLoad` came from it; the desktop needs a reboot before that boot runs.
+
+Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNOWNS.md`, `tools/release-notes.py`, `PLAN.md`. No artifact change and no Makefile change.
 
 ### Execution notes (2026-12-16, a signature record set is edited both ways: cut through the middle drop's renumber, and an array's Inner record written or dropped)
 
