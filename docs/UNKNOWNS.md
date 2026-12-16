@@ -8672,7 +8672,9 @@ distinct starts); the **26** class-level `0xffff` records are overrides of an an
 compiles a **`Net` flip** when the condition list is unchanged: adding `CanFire` to `Engine/Weapon`'s
 `reliable if (Role<ROLE_Authority)` entry writes `FunctionFlags` 0x00020002 -> 0x000200c2, `RepOffset` 48,
 payload 89 -> 91, `Engine.u` 3,090,635 -> 3,090,646 (every stage PASS, 17 identical + 1 expected edit), and
-adding `CreateFlipTrigger` to `StargateCar`'s one condition gives `RepOffset` 0 and 498,874 -> 498,895. **What
+adding `CreateFlipTrigger` to `StargateCar`'s one condition gives `RepOffset` 0 and 498,874 -> 498,895; removing
+`ClientBulletImpact` from `Engine/Weapon`'s reliable entry drops the 2-byte tail (77 -> 75, flags 0x000201c2 ->
+0x00020102, `Engine.u` 3,090,635 -> 3,090,613). **What
 remains open:** a changed, added or removed **condition** expression would need its compiled bytes in the
 class's `Script` and is refused by name (`docs/COMPILE.md`), and nothing boots the edited packages.
 

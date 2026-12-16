@@ -3357,7 +3357,10 @@ report cites file-level evidence for each claim.
       the condition list is unchanged: `Engine/Weapon` adding `CanFire` to `reliable if (Role<ROLE_Authority)`
       writes `FunctionFlags` 0x00020002 -> 0x000200c2, `RepOffset` 48, payload 89 -> 91, `Engine.u` 3,090,635 ->
       **3,090,646**; `StargateVehicles/StargateCar` adding `CreateFlipTrigger` writes `RepOffset` 0 and file
-      498,874 -> **498,895** (each every stage PASS, **17 identical + 1 expected edit**). `uncompiled_edit_problem`
+      498,874 -> **498,895**; removing `ClientBulletImpact` from `Engine/Weapon`'s `reliable if
+      (Role==ROLE_Authority)` entry drops the 2-byte tail (payload 77 -> **75**, flags 0x000201c2 ->
+      0x00020102, `Engine.u` 3,090,635 -> **3,090,613**) (each every stage PASS, **17 identical + 1 expected
+      edit**). `uncompiled_edit_problem`
       now refuses a changed, added or removed **condition** by name (the condition's compiled bytes would have
       to move the class `Script`), `--keep-payload-sizes` refuses the two-byte change and a Net flip on an
       override is refused; the negative build exits FAIL at `repack` with `the edit changes replication

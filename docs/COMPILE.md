@@ -2435,6 +2435,7 @@ Measured through `tools/build.sh --target hybrid --emit --edit`:
 |---|---|
 | `StargateVehicles/StargateCar`: add `CreateFlipTrigger` to `unreliable if(Role == ROLE_Authority)` | every stage PASS; `CreateFlipTrigger` payload 156 -> **158**, `FunctionFlags` 0x00020002 -> **0x00020042**, `RepOffset` **0** (the only condition starts at 0), `StargateVehicles.u` 498,874 -> **498,895**, manifest **17 identical + 1 expected edit** |
 | `Engine/Weapon`: add `CanFire` to `reliable if (Role<ROLE_Authority)` (the third entry) | every stage PASS; `CanFire` payload 89 -> **91**, flags 0x00020002 -> **0x000200c2** (`Net`+`NetReliable`), `RepOffset` **48** (the third condition starts at 48), `Engine.u` 3,090,635 -> **3,090,646**, manifest **17 identical + 1 expected edit** |
+| `Engine/Weapon`: remove `ClientBulletImpact` from `reliable if (Role==ROLE_Authority)` | every stage PASS; payload 77 -> **75**, flags 0x000201c2 -> **0x00020102** (`Net` and `NetReliable` cleared), `RepOffset` dropped (9-byte tail -> 7), `Engine.u` 3,090,635 -> **3,090,613** |
 
 A changed condition is refused by the gate, not written stale: `Role == ROLE_Authority` -> `Role != ROLE_Authority`
 in `StargateCar` exits `RESULT FAIL` at stage `repack` with
