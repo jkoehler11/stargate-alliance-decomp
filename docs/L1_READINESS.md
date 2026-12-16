@@ -1833,7 +1833,25 @@ edit**, nothing boots):
 | `--drop StargateGame/GravCraneConsole.var:Crane` | refused by name: the entry carries an `if` condition and no other name |
 
 **What it does not prove.** Nothing boots (the edited packages are the disc experiment's input); a changed
-condition expression, a `var` whose default block sets it and an inline `enum`/`struct` `var` stay refused by
-name. The ProgressTrigger add also exposed a property-run placement bug: the walk reached an `Enum` member
+condition expression and an inline `struct` `var` stay refused by name; a `var` whose default block sets it
+and an inline `enum` drop now (the section below). The ProgressTrigger add also exposed a property-run placement bug: the walk reached an `Enum` member
 (whose front has no name) and died relinking it; the walk now ends at the first non-property member after the
 run.
+
+
+## A dropped declaration's tags, its inline `Enum` and a `delegate`'s records go with it (measured 2026-12-16)
+
+The change loop could drop a `var` but refused three shapes its declaration owns. Now, through
+`tools/build.sh --target hybrid --emit --drop` (every stage PASS, manifest **17 identical + 1 expected
+edit**, nothing boots):
+
+| drop | result |
+|---|---|
+| `Editor/BrushBuilder.var:ToolTip` (the defaults block sets it) | `Editor.u` 457,514 -> **457,427**, block 35 -> 15 bytes |
+| `Engine/TexEnvMap.var:EnvMapType` (inline `enum ETexEnvMapType`) | `Engine.u` 3,090,635 -> **3,090,408**, exports 17,980 -> **17,978** |
+| `GUI/GUIComponent.delegate:OnArrival` | `GUI.u` 658,290 -> **658,085**, exports 3,682 -> **3,678**, class children 243 -> 241 |
+
+The tag is dropped by a `@DROP` edit stage 4b compiles (`tools/uscript-defaults.py`), the inline enum's export
+goes in the record's cascade, and the delegate's `Function` and `__<Name>__Delegate` holder go together;
+`docs/COMPILE.md` carries the rules and the refusals (a body that still names a dropped export, another
+declarator that still names the enum). Nothing boots.
