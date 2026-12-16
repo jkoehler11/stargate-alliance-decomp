@@ -2047,8 +2047,9 @@ appended to the name table when the table does not spell it) and the record's ty
 replication bits carried. Adding or removing a `var`, changing its type or dimension, and a modifier whose bit
 is not in the table are refused by name: those are record-set edits or unmeasured words, not guesses. An
 inline **enum**'s member list and any enum declaration's entries compile into their `Enum` export payload (the
-section below); a `struct` block's modifier words and member fields compile into its `Struct` export and
-their property records (the section below), while a struct's member set, base and name are refused. Measured through
+section below); a `struct` block's modifier words, its `extends` base and member fields compile into its
+`Struct` export and their property records (the section below), while a struct's member set and name are
+refused. Measured through
 `tools/build.sh --target hybrid --emit --edit …`:
 
 | edit | result |

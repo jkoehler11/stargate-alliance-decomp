@@ -8122,7 +8122,7 @@ stream edited beside the `XBoxLiveFindGameMenu.Timer` drop, beside the 155 shipp
 subobject's default is edited by naming its block (`PACKAGE/CLASS.SUBOBJECT.PROPERTY=VALUE`): the lines parser
 keeps each block per subobject and the stream writer compiles it too (U57), so a selected subobject is written and
 a misspelt property or unknown subobject is refused `edit-property-absent` (exit 1) rather than written unchanged;
-an `--edit` file carrying a `defaultproperties` block is refused by the build (`docs/COMPILE.md`).
+an `--edit` file carrying a `defaultproperties` block compiles from that block (`U64`, `docs/COMPILE.md`).
 
 ## U54. A declaration the corpus does not carry had no body the emitter could compile — answered: the record is built first, with a placeholder
 
@@ -8469,8 +8469,9 @@ table does not fit, and an edit to an inline `struct`'s name or members (that bl
 of its own) are refused by name. **Updated 2026-12-16:** an enum declaration's member list — top-level or
 inline on a `var` — now compiles into its `Enum` export payload (**222 of 222** scored, `U62`), and a `struct`
 declaration's modifier words and member fields compile into its `Struct` export and its members' records
-(`U63`). **What remains open:** a struct's member set, name and base are still refused (record-set edits),
-and nothing boots the edited package.
+(`U63`). **What remains open:** a struct's member set and name are still refused (record-set edits), and a
+struct's `extends` base now compiles into its `Super` (`U63`, updated 2026-12-16); nothing boots the edited
+package.
 
 ## U62. A class text's `enum` declaration was refused — answered: it compiles to its `Enum` export payload, 222 of 222 (measured 2026-12-16)
 
@@ -8498,9 +8499,9 @@ appended even with no table edit. Measured through `tools/build.sh --target hybr
 445), names 445 -> **446**, manifest **17 identical + 1 expected edit**, `inventory/enum_exports.csv`
 agreeing on the written package; `--keep-size` refuses on the class text's growth (3,603 -> 3,660 bytes).
 Adding/removing/renaming an enum declaration and a `struct`'s members stay refused by name. **What remains
-open:** a struct's member set, name and base (record-set edits), and nothing boots the edited package — the
-disc experiment belongs to the runtime stream. **Updated 2026-12-16:** a struct's modifier words and existing
-member records compile (`U63`, `docs/COMPILE.md`).
+open:** a struct's member set and name (record-set edits), and nothing boots the edited package — the
+disc experiment belongs to the runtime stream. **Updated 2026-12-16:** a struct's modifier words, existing
+member records and `extends` base compile (`U63`, `docs/COMPILE.md`).
 
 ## U63. A class text's `struct` declaration was refused — answered: 178 of 178 exports and 854 of 854 member records agree (measured 2026-12-16)
 

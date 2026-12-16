@@ -2234,12 +2234,13 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     """`None` when `new` edits function/event bodies, a var's modifiers, an enum's members or `allowed`; else why.
 
     The change loop compiles function/event bodies into their `Function` payloads, a `var` line's modifiers
-    into its property record and an enum block's members into its `Enum` export payload, and writes a
-    declaration only through `--drop`/`--add`; it does not compile a `State` export's own code block (the
-    statements at state scope under a label), a `struct` line, or a function declaration's signature, all of
-    which are carried from the shipped package. An edit that changes any of that would leave the package's
-    records and the class text disagreeing, so it is refused by name instead of written green. `allowed` is
-    the set of declaration names this run's `--drop`/`--add` specs own.
+    into its property record, an enum block's members into its `Enum` export payload, a `struct` block's
+    modifiers/base/member fields into its `Struct` export and records, and a `State` export's own code block
+    into its `State` payload; it writes a declaration only through `--drop`/`--add`. What it still refuses is a
+    function declaration's signature and a record-set change (a declaration added, removed or renamed). An edit
+    that changes any of that would leave the package's records and the class text disagreeing, so it is
+    refused by name instead of written green. `allowed` is the set of declaration names this run's
+    `--drop`/`--add` specs own.
     """
     try:
         o_spans, o_hdr, o_mask, o_code = _decl_info(old)

@@ -74,7 +74,8 @@ every stage PASS (`IpDrv.u` 83,120 -> **83,202** bytes, names 445 -> 446, manife
 edit**); a renamed/added/removed enum declaration stays refused, and a struct declaration's modifier words
 and member records compile into its `Struct` export (`tools/uscript-structs.py`, `inventory/struct_exports.csv`:
 **178 of 178** `Struct` exports, **854 of 854** members; `StargateGame/StargateVehicle` edits build
-`StargateGame.u` 3,031,678 -> **3,031,688**), while a struct's member set and base stay refused.
+`StargateGame.u` 3,031,678 -> **3,031,688**), while a struct's member set and name stay refused (its
+`extends` base compiles into the `Super`, `docs/COMPILE.md`).
 
 ## `--keep-size` writes the shape a boot has accepted (measured 2026-12-15)
 
