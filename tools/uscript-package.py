@@ -339,6 +339,22 @@ def set_front(payload, name_index, changes, nfront=None):
     return b"".join(pw.write_index(v) for v in vals) + payload[end:]
 
 
+def set_front_raw(payload, changes, nfront):
+    """`payload` with its first `nfront` compact front values replaced, with no name check.
+
+    An operator `Function`'s sixth front value is its **symbol**'s name index rather than the record's own
+    (`member_next` reads such a front raw for the same reason), so a chain link written into its slot 2 has to
+    re-encode the values without requiring the last one to equal the export's name.
+    """
+    vals, off = [], 0
+    for _ in range(nfront):
+        v, off = sd.read_index(payload, off)
+        vals.append(v)
+    for i, v in changes.items():
+        vals[i] = v
+    return b"".join(pw.write_index(v) for v in vals) + payload[off:]
+
+
 PROPERTY_WORDS = {}
 PROPERTY_KINDS = {"ArrayProperty", "BoolProperty", "ByteProperty", "ClassProperty", "DelegateProperty",
                   "FloatProperty", "IntProperty", "NameProperty", "ObjectProperty", "StrProperty",
@@ -3359,6 +3375,9 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     allow = {str(a).lower() for a in (allowed or ())}
     enum_allow = {d["inline"]["name"].lower() for d in uv.parse_class_vars(old, masked=o_mask)[0]
                   if d.get("inline") and ("var:" + d["name"].lower()) in allow}
+    enum_allow |= {d["inline"]["name"].lower() for d in uv.parse_class_vars(new, masked=n_mask)[0]
+                   if d.get("inline") and d["inline"]["kind"] == "enum"
+                   and ("var:" + d["name"].lower()) in allow}
     enum_allow |= {enum_spec(a).lower() for a in allow if enum_spec(a)}
     ewhy = ue.enum_edit_problem(old, new, allowed=enum_allow)
     if ewhy:
@@ -3767,9 +3786,11 @@ def delegate_signature(decl):
     if not m:
         raise ValueError("the declaration does not open on delegate")
     rest = text[m.end():]
-    if "{" in rest.split(";")[0]:
-        raise ValueError("the delegate declaration carries a body; a compiled delegate body is not written here")
-    ret, params, locals_ = signature_of("function " + rest)
+    # A declaration with a body (`delegate bool OnKeyType(...) { return false; }`) parses the same signature:
+    # the body is the emitter's bytes (`--add` reads them by the same key a Function uses). A `local` inside the
+    # body is not a delegate's local record, so the signature reader sees the declaration only up to its `{`.
+    head = rest.split("{", 1)[0] if "{" in rest else rest
+    ret, params, locals_ = signature_of("function " + head)
     if locals_:
         raise ValueError("a delegate declaration declares no locals")
     return ret, params, locals_
@@ -3798,6 +3819,101 @@ def delegate_record_positions(pkg, kinds, cls_export, decl, dname):
     if any(w not in kids for w in want):
         return None
     return [fe["index"] + 1] + [kids[w] for w in want] + [hds[0]["index"] + 1]
+
+
+def add_enum_export(pkg, kinds, blobs, hit, cls_name, ename, de, new_text, pname, st, problems,
+                    link=None, name_flags=None):
+    """Append the `Enum` export an enum declaration compiles to and link it into the class member chain.
+
+    Returns `(new_index, link_next)` or `(None, None)` with the reason appended to `problems`. Shared by
+    `--add PACKAGE/CLASS.enum:NAME=FILE` and `--add PACKAGE/CLASS.var:NAME=FILE` for a `var` that declares its
+    `enum` inline (`var() enum E { ... } X;`): the `Enum` export is a member of the class chain and the
+    `ByteProperty` record's type reference names it. `de` is the parsed declaration (`uscript-enums.py`),
+    `new_text` the class text with it in place.
+    """
+    if any(not re.match(r"^[A-Za-z_]\w*$", tok) for tok in de["entries"]):
+        problems.append("%s.enum %s: an entry is not an identifier" % (cls_name, ename))
+        return None, None
+    ent_idx = []
+    for tok in de["entries"]:
+        idx = next((i for i in range(len(pkg.names or [])) if pkg.name(i).lower() == tok.lower()), None)
+        if idx is None:
+            idx = len(pkg.names)
+            pkg.names.append((tok, NAME_FLAGS if name_flags is None else name_flags))
+            st["add_names"] += 1
+        ent_idx.append(idx)
+    name_index = next((i for i in range(len(pkg.names or []))
+                       if pkg.name(i).lower() == ename.lower()), None)
+    if name_index is None:
+        name_index = len(pkg.names)
+        pkg.names.append((ename, NAME_FLAGS if name_flags is None else name_flags))
+        st["add_names"] += 1
+    ecls = property_class_import(pkg, "Enum")
+    if ecls is None:
+        problems.append("%s: the imports name no Enum record class" % pname)
+        return None, None
+    new_index = len(pkg.exports)
+    # The predecessor: a round trip's drop recorded the member that relinked across the removed export
+    # (`link`); otherwise by declaration position among the class's enums -- the corpus chains them in
+    # descending declaration order, so the new one goes in front of the first enum declared before it,
+    # after the last enum when it is earliest, or at the chain's tail when the class has none yet.
+    pred, forced_next = None, None
+    link_rec = None
+    lrecs = list(link or [])
+    tagged = [l for l in lrecs if len(l) > 4 and l[4].split(":", 1)[-1].lower() == ename.lower()]
+    if tagged:
+        lrecs = tagged
+    for lrec in lrecs:
+        owner_name, own_name, kind_want, slot_want = lrec[:4]
+        cand = next((c for c in pkg.exports
+                     if pkg.name(c["name"]).lower() == own_name.lower()
+                     and kinds.get(c["index"] + 1) == kind_want
+                     and (not owner_name or (0 < c["outer"] <= len(pkg.exports)
+                                             and pkg.name(pkg.exports[c["outer"] - 1]["name"]).lower()
+                                             == owner_name.lower()))), None)
+        if cand is not None:
+            link_rec = (cand, slot_want)
+            break
+    if link_rec is not None:
+        if link_rec[1] == 3:
+            pred = None
+        else:
+            pred = link_rec[0]
+    else:
+        chain = member_chain(pkg, kinds, blobs, hit)
+        enum_starts = {d["name"].lower(): d["start"] for d in ue.parse_enum_decls(new_text)}
+        enum_pos = [i for i, (_n, k, _x) in enumerate(chain) if k == "Enum"]
+        if enum_pos:
+            target = None
+            for i in enum_pos:
+                en_start = enum_starts.get(pkg.name(chain[i][0]["name"]).lower(), 0)
+                if en_start < de["start"]:
+                    target = i
+                    break
+            if target is not None:
+                forced_next = chain[target][0]["index"] + 1
+                pred = chain[target - 1][0] if target > 0 else None
+            else:
+                last_i = enum_pos[-1]
+                pred = chain[last_i][0]
+                forced_next = chain[last_i][2]
+        elif chain:
+            pred = chain[-1][0]
+            forced_next = chain[-1][2]
+    try:
+        link_next = link_member(pkg, blobs, hit, pred, new_index + 1, st, new_next=forced_next)
+    except (ValueError, IndexError, sd.Refused, struct.error) as exc:
+        problems.append("%s.enum %s: the chain does not link (%s)" % (cls_name, ename, exc))
+        return None, None
+    payload = ue.enum_payload(link_next, ent_idx)
+    rec_flags = export_flags(pkg, kinds)
+    pkg.exports.append({"index": new_index, "class": ecls, "super": 0, "outer": hit["index"] + 1,
+                        "name": name_index, "flags": rec_flags, "size": len(payload),
+                        "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+    blobs[new_index] = payload
+    kinds[new_index + 1] = "Enum"
+    st["add_rows"] = st.get("add_rows", 0) + 1
+    return new_index, link_next
 
 
 def enum_declaration_export(pkg, kinds, hit, ename):
@@ -4060,14 +4176,20 @@ def drop_replication_name(text, vname):
     if refuses:
         raise ValueError(refuses)
     if not cuts:
-        return text, (0, 0)
+        return text, (0, 0), []
     new_text = text
     for a, b in sorted(cuts, reverse=True):
         new_text = new_text[:a] + new_text[b:]
-    return new_text, (len(text) - len(new_text), text.count("\n") - new_text.count("\n"))
+    # The repair each cut needs to put the name back (`--roundtrip` passes them to the add): the exact slice cut
+    # and its offset in the new text, in ascending order.
+    repairs, shift = [], 0
+    for a, b in sorted(cuts):
+        repairs.append((a - shift, text[a:b], a))
+        shift += b - a
+    return new_text, (len(text) - len(new_text), text.count("\n") - new_text.count("\n")), repairs
 
 
-def drop_var_declaration(text, vname, masked=None):
+def drop_var_declaration(text, vname, masked=None, repairs=None):
     """The class text with the declaration named `vname` cut out: `(new_text, (chars, lines))`.
 
     A statement that declares one name is cut whole (its line, its indent, the line ending and one blank line
@@ -4092,7 +4214,9 @@ def drop_var_declaration(text, vname, masked=None):
         gone = text[start:cut]
         new_text = text[:start] + text[cut:]
         info = (len(gone), gone.count("\n"))
-    new_text, rep = drop_replication_name(new_text, vname)
+    new_text, rep, rlist = drop_replication_name(new_text, vname)
+    if repairs is not None:
+        repairs.extend(rlist)
     return new_text, (len(text) - len(new_text), info[1] + rep[1])
 
 
@@ -4438,7 +4562,7 @@ def ancestor_declares(pkg, ce, fname, directory):
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
                     drops=None, adds=None, flags_given=None, body_given=None, name_flags=None, at=None,
                     repare=None, link=None, name_floor=None, relax_gone=False, sub_defaults=None,
-                    keep_sizes=False, state_code=None):
+                    keep_sizes=False, state_code=None, repl=None):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
@@ -4551,10 +4675,19 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     if vprobs:
                         problems.extend("%s: %s" % (pname, x) for x in vprobs)
                         continue
+                    allowed_enums = {enum_spec(spec[2]).lower() for spec in (adds or [])
+                                     if spec[0].lower() == cls_name.lower() and enum_spec(spec[2])}
+                    var_adds = {var_spec(spec[2]).lower() for spec in (adds or [])
+                                if spec[0].lower() == cls_name.lower() and var_spec(spec[2])}
+                    if var_adds:
+                        # A `var` added with its `enum` inline declares an `Enum` export of its own: the add
+                        # writes it, so the enum edit rule admits the name.
+                        for _d in uv.parse_class_vars(new, masked=uv.active_arms(new))[0]:
+                            if _d["name"].lower() in var_adds and _d.get("inline") \
+                                    and _d["inline"]["kind"] == "enum":
+                                allowed_enums.add(_d["inline"]["name"].lower())
                     eprobs = apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes, name_flags,
-                                              allowed={enum_spec(spec[2]).lower() for spec in (adds or [])
-                                                       if spec[0].lower() == cls_name.lower()
-                                                       and enum_spec(spec[2])})
+                                              allowed=allowed_enums)
                     if eprobs:
                         problems.extend("%s: %s" % (pname, x) for x in eprobs)
                         continue
@@ -4654,11 +4787,14 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             middle = any(g != len(pkg.exports) for g in cascade)
             key = next((k for k in texts if k.lower() == cls_name.lower()), None)
             old_text = texts[key][0] if key else ""
+            drepairs = []
             try:
-                edited, cut = drop_var_declaration(old_text, vname)
+                edited, cut = drop_var_declaration(old_text, vname, repairs=drepairs)
             except ValueError as exc:
                 problems.append("%s.%s: %s" % (pname, cls_name, exc))
                 continue
+            if drepairs:
+                st["repl_repairs"] = dict(st.get("repl_repairs") or {}, **{cls_name.lower(): drepairs})
             if new_texts is not None and cls_name.lower() in new_texts and new_texts[cls_name.lower()] != edited:
                 problems.append("%s: the tree's text and the derived text differ; a drop cuts exactly one "
                                 "declaration" % cls_name)
@@ -4731,6 +4867,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["override_keys"] = []
             owner_names = owner_map(pkg.exports, lambda e: pkg.name(e["name"]))
             removed_next = chain_successors(pkg, kinds, blobs, cascade)
+            # The member each relinked predecessor used to point at, by its kind and name: an inline enum's `var`
+            # removes two records in one chain, and the round trip's add needs to know which predecessor link
+            # belongs to the `Enum` and which to the property.
+            cascade_tag = {e["index"] + 1: (kinds.get(e["index"] + 1) or "") + ":" + pkg.name(e["name"])
+                           for e in pkg.exports if e["index"] + 1 in cascade}
             pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cascade]
             for g in cascade:
                 blobs.pop(g - 1, None)
@@ -4765,6 +4906,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     blobs[target["index"]] = set_front(pay, target["name"], {3: survivor(tvals[3])},
                                                        front_len(pkg, target))
                     slot = 3
+                    removed_num = tvals[3]
                 else:
                     nxt = member_next(pkg, blobs, target, tk)
                     if nxt not in cascade:
@@ -4776,11 +4918,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                         blobs[target["index"]] = set_front(pay, target["name"], {2: new_next},
                                                            front_len(pkg, target))
                     slot = 2
+                    removed_num = nxt
                 st.setdefault("fronts_touched", set()).add(target["index"])
                 st.setdefault("fronts_touched_pre", set()).add(target["index"])
                 st["relinked"] += 1
                 st.setdefault("link_keys", []).append((owner_names.get(target["outer"], ""),
-                                                       pkg.name(target["name"]), tk, slot))
+                                                       pkg.name(target["name"]), tk, slot,
+                                                       cascade_tag.get(removed_num, "")))
             if middle:
                 blobs, ren_problems = renumber_after_removal(pkg, blobs, cascade, st)
                 if st.get("fronts_touched_pre"):
@@ -5352,6 +5496,15 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             except ValueError as exc:
                 problems.append("%s.%s: %s" % (pname, cls_name, exc))
                 continue
+            if src is None and isinstance(repl, dict):
+                # A round trip's add puts back the `replication { }`/`persistent` name the drop cut: the exact
+                # slice cut from the dropped text, at its dropped offset, shifted by the inserted declaration.
+                rlist = repl.get(cls_name.lower())
+                if rlist:
+                    delta = len(new_text) - len(old)
+                    for roff, rtext, _orig in sorted(rlist, reverse=True):
+                        at_off = roff + (delta if roff >= _at else 0)
+                        new_text = new_text[:at_off] + rtext + new_text[at_off:]
             if new_texts is not None and cls_name.lower() in new_texts and new_texts[cls_name.lower()] != new_text:
                 problems.append("%s: the tree's text and the derived text differ; an add inserts exactly one "
                                 "declaration" % cls_name)
@@ -5363,13 +5516,34 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                                 % (cls_name, vname, len(hitd)))
                 continue
             d = hitd[0]
-            if d.get("inline"):
-                problems.append("%s.var %s: an inline `%s` is an export of its own; not built here"
-                                % (cls_name, vname, d["inline"]["kind"]))
-                continue
             if var_declaration_export(pkg, kinds, hit, vname):
                 problems.append("%s already exports a property %r" % (cls_name, vname))
                 continue
+            if d.get("inline"):
+                if d["inline"]["kind"] != "enum":
+                    problems.append("%s.var %s: an inline `%s` is an export of its own; not built here"
+                                    % (cls_name, vname, d["inline"]["kind"]))
+                    continue
+                iename = d["inline"]["name"]
+                if enum_declaration_export(pkg, kinds, hit, iename):
+                    problems.append("%s already exports an enum %r" % (cls_name, iename))
+                    continue
+                nde = [x for x in ue.parse_enum_decls(new_text)
+                       if x["name"].lower() == iename.lower()
+                       and d["span"][0] <= x["start"] < d["span"][1]]
+                if len(nde) != 1:
+                    problems.append("%s.var %s: the inline `enum %s` reads %d declarations"
+                                    % (cls_name, vname, iename, len(nde)))
+                    continue
+                if nde[0]["problems"] or not nde[0]["entries"]:
+                    problems.append("%s.var %s: the inline `enum %s` %s"
+                                    % (cls_name, vname, iename,
+                                       "; ".join(nde[0]["problems"]) or "declares no entries"))
+                    continue
+                eidx, _elink = add_enum_export(pkg, kinds, blobs, hit, cls_name, iename, nde[0], new_text,
+                                               pname, st, problems, link=link, name_flags=name_flags)
+                if eidx is None:
+                    continue
             mods = tuple(sorted(set(d["modifiers"])))
             bad_mods = uv.unfitted(mods)
             if bad_mods:
@@ -5480,8 +5654,40 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             head = cvals[3] if len(cvals) > 3 else 0
             d_starts = {x["name"].lower(): x["span"][0] for x in new_decls}
             new_start = d_starts.get(vname.lower(), 0)
+            # A round trip's drop records the predecessor that linked to this `var` (`link` with the removed
+            # member's `kind:name` as its fifth field): a class chain is not ordered by text alone, so the exact
+            # relinked predecessor wins over the text walk. Its current `Next` is the successor the drop gave it.
+            vlink = None
+            for _lrec in (link or []):
+                if len(_lrec) <= 4 or ":" not in _lrec[4]:
+                    continue
+                rkind, rname = _lrec[4].split(":", 1)
+                if rname.lower() != vname.lower() or rkind == "Enum":
+                    continue
+                cand = next((c for c in pkg.exports
+                             if pkg.name(c["name"]).lower() == _lrec[1].lower()
+                             and kinds.get(c["index"] + 1) == _lrec[2]
+                             and (not _lrec[0] or (0 < c["outer"] <= len(pkg.exports)
+                                                   and pkg.name(pkg.exports[c["outer"] - 1]["name"]).lower()
+                                                   == _lrec[0].lower()))), None)
+                if cand is not None:
+                    vlink = (cand, _lrec[3])
+                    break
             pred, succ, cur, walked, seen_prop = None, 0, head, set(), False
-            while cur and cur not in walked and 0 < cur <= len(pkg.exports):
+            vlink_pred = None
+            if vlink is not None:
+                vlink_pred, vslot = vlink
+                if vslot == 3:
+                    vlink_pred = None
+                    try:
+                        hvals, _he = front_at(blobs[hit["index"]], hit["name"], front_len(pkg, hit))
+                        succ = hvals[3] if len(hvals) > 3 else 0
+                    except (ValueError, IndexError, sd.Refused):
+                        succ = 0
+                else:
+                    succ = member_next(pkg, blobs, vlink_pred, kinds.get(vlink_pred["index"] + 1)) or 0
+                pred = vlink_pred
+            while vlink is None and cur and cur not in walked and 0 < cur <= len(pkg.exports):
                 walked.add(cur)
                 node = pkg.exports[cur - 1]
                 nk = kinds.get(cur)
@@ -5514,11 +5720,15 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 st.setdefault("fronts_touched", set()).add(hit["index"])
             else:
                 pk = kinds.get(pred["index"] + 1)
-                if pk in PROPERTY_KINDS or pk == "PointerProperty":
+                if pk in PROPERTY_KINDS or pk in ("PointerProperty", "Enum", "Const"):
                     blobs[pred["index"]] = set_prop_next(blobs[pred["index"]], new_index + 1)
                 else:
-                    blobs[pred["index"]] = set_front(blobs[pred["index"]], pred["name"], {2: new_index + 1},
-                                                     front_len(pkg, pred))
+                    try:
+                        blobs[pred["index"]] = set_front(blobs[pred["index"]], pred["name"],
+                                                         {2: new_index + 1}, front_len(pkg, pred))
+                    except ValueError:
+                        blobs[pred["index"]] = set_front_raw(blobs[pred["index"]], {2: new_index + 1},
+                                                             front_len(pkg, pred))
                 st.setdefault("fronts_touched", set()).add(pred["index"])
             rec_flags = export_flags(pkg, kinds)
             pkg.exports.append({"index": new_index, "class": kcls, "super": 0, "outer": hit["index"] + 1,
@@ -5601,83 +5811,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 problems.append("%s.enum %s: %s" % (cls_name, ename,
                                                      "; ".join(de["problems"]) or "declares no entries"))
                 continue
-            if any(not re.match(r"^[A-Za-z_]\w*$", tok) for tok in de["entries"]):
-                problems.append("%s.enum %s: an entry is not an identifier" % (cls_name, ename))
+            new_index, link_next = add_enum_export(pkg, kinds, blobs, hit, cls_name, ename, de, new_text,
+                                                   pname, st, problems, link=link, name_flags=name_flags)
+            if new_index is None:
                 continue
-            ent_idx = []
-            for tok in de["entries"]:
-                idx = next((i for i in range(len(pkg.names or [])) if pkg.name(i).lower() == tok.lower()), None)
-                if idx is None:
-                    idx = len(pkg.names)
-                    pkg.names.append((tok, NAME_FLAGS if name_flags is None else name_flags))
-                    st["add_names"] += 1
-                ent_idx.append(idx)
-            name_index = next((i for i in range(len(pkg.names or []))
-                               if pkg.name(i).lower() == ename.lower()), None)
-            if name_index is None:
-                name_index = len(pkg.names)
-                pkg.names.append((ename, NAME_FLAGS if name_flags is None else name_flags))
-                st["add_names"] += 1
-            ecls = property_class_import(pkg, "Enum")
-            if ecls is None:
-                problems.append("%s: the imports name no Enum record class" % pname)
-                continue
-            new_index = len(pkg.exports)
-            # The predecessor: a round trip's drop recorded the member that relinked across the removed
-            # export (`link`); otherwise by declaration position among the class's enums -- the corpus chains
-            # them in descending declaration order, so the new one goes in front of the first enum declared
-            # before it, after the last enum when it is earliest, or at the chain's tail when the class has
-            # none yet.
-            pred, forced_next = None, None
-            link_rec = None
-            for owner_name, own_name, kind_want, slot_want in (link or []):
-                cand = next((c for c in pkg.exports
-                             if pkg.name(c["name"]).lower() == own_name.lower()
-                             and kinds.get(c["index"] + 1) == kind_want
-                             and (not owner_name or (0 < c["outer"] <= len(pkg.exports)
-                                                     and pkg.name(pkg.exports[c["outer"] - 1]["name"]).lower()
-                                                     == owner_name.lower()))), None)
-                if cand is not None:
-                    link_rec = (cand, slot_want)
-                    break
-            if link_rec is not None:
-                if link_rec[1] == 3:
-                    pred = None
-                else:
-                    pred = link_rec[0]
-            else:
-                chain = member_chain(pkg, kinds, blobs, hit)
-                enum_starts = {d["name"].lower(): d["start"] for d in ue.parse_enum_decls(new_text)}
-                enum_pos = [i for i, (_n, k, _x) in enumerate(chain) if k == "Enum"]
-                if enum_pos:
-                    target = None
-                    for i in enum_pos:
-                        en_start = enum_starts.get(pkg.name(chain[i][0]["name"]).lower(), 0)
-                        if en_start < de["start"]:
-                            target = i
-                            break
-                    if target is not None:
-                        forced_next = chain[target][0]["index"] + 1
-                        pred = chain[target - 1][0] if target > 0 else None
-                    else:
-                        last_i = enum_pos[-1]
-                        pred = chain[last_i][0]
-                        forced_next = chain[last_i][2]
-                elif chain:
-                    pred = chain[-1][0]
-                    forced_next = chain[-1][2]
-            try:
-                link_next = link_member(pkg, blobs, hit, pred, new_index + 1, st, new_next=forced_next)
-            except (ValueError, IndexError, sd.Refused, struct.error) as exc:
-                problems.append("%s.enum %s: the chain does not link (%s)" % (cls_name, ename, exc))
-                continue
-            payload = ue.enum_payload(link_next, ent_idx)
             rec_flags = export_flags(pkg, kinds)
-            pkg.exports.append({"index": new_index, "class": ecls, "super": 0, "outer": hit["index"] + 1,
-                                "name": name_index, "flags": rec_flags, "size": len(payload),
-                                "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
-            blobs[new_index] = payload
-            st["add_rows"] = st.get("add_rows", 0) + 1
             st["enum_added"] = st.get("enum_added", 0) + 1
             if new_texts is None:
                 new_texts = {}
@@ -5740,15 +5878,26 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 continue
             dname_text, ds, de_ = dspans[0]
             dtext = new_text[ds:de_]
-            if "{" in dtext:
-                problems.append("%s.delegate %s: the declaration carries a body; its script is not compiled here"
-                                % (cls_name, dname))
-                continue
-            semi = dtext.rfind(";")
-            if semi < 0:
-                problems.append("%s.delegate %s: the declaration has no `;`" % (cls_name, dname))
-                continue
-            textpos = ds + semi
+            has_body = "{" in dtext
+            body = b"\x04\x0b\x47"
+            if has_body:
+                body = bodies.get((pname.lower(), cls_name.lower(), "", dname.lower()))
+                if body is None:
+                    if body_given is None:
+                        problems.append("%s.delegate %s: the declaration carries a body and the emitter's output "
+                                        "carries no body for it" % (cls_name, dname))
+                        continue
+                    body = body_given
+            if has_body:
+                textpos = ds + dtext.find("{") + 1
+                while textpos < ds + len(dtext) and new_text[textpos] in " \t\r\n":
+                    textpos += 1
+            else:
+                semi = dtext.rfind(";")
+                if semi < 0:
+                    problems.append("%s.delegate %s: the declaration has no `;`" % (cls_name, dname))
+                    continue
+                textpos = ds + semi
             try:
                 ret, params, _locals = delegate_signature(dtext)
             except ValueError as exc:
@@ -5818,7 +5967,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 continue
             entries = [{"node": node, "kind": k, "next": nxt} for node, k, nxt in chain]
             flink, hlink = None, None
-            for owner_name, own_name, kind_want, slot_want in (link or []):
+            for _lrec in (link or []):
+                owner_name, own_name, kind_want, slot_want = _lrec[:4]
                 if slot_want == 3 and kind_want == "Class":
                     flink = (None, 3)
                     continue
@@ -5935,9 +6085,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             fnext = next(ent["next"] for ent in entries if ent.get("new") == "func")
             holder_next = next(ent["next"] for ent in entries if ent.get("new") == "holder")
             kid_index = [new_index + 2 + i for i in range(len(kids_specs))]
-            body = b"\x04\x0b\x47"
             wide = wide_size(body, table)
-            flags_word = 0x120000
+            # A bodyless delegate carries `0x120000`; a declaration with a body sets the Defined bit `0x2`
+            # (`0x120002`, `docs/COMPILE.md`).
+            flags_word = 0x120002 if has_body else 0x120000
             line = hr.line_of(new_text, textpos)
             rec_flags = export_flags(pkg, kinds)
             fp = function_payload([0, 0, fnext, 0, kid_index[0] if kid_index else 0, fname_idx],
@@ -6105,7 +6256,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         # payload carries no text position) -- `PickDestination`'s predecessor is record 162, a property, and the
         # class's head is 162 rather than the declaration.
         link_rec = None
-        for owner_name, own_name, kind_want, slot_want in (link or []):
+        for _lrec in (link or []):
+            owner_name, own_name, kind_want, slot_want = _lrec[:4]
             cand = next((c for c in pkg.exports
                          if pkg.name(c["name"]).lower() == own_name.lower()
                          and pkg.class_name_of(c) == kind_want
@@ -7897,6 +8049,18 @@ def run_roundtrip(args, bodies, conflicts):
                 if pexp is not None:
                     at = [pexp["index"] + 1]
                     at += [k["index"] + 1 for k in pkg0.exports if k["outer"] == pexp["index"] + 1]
+                    # A `var` that declares its `enum` inline writes the `Enum` export first, then the record:
+                    # `--at` takes one position per appended record in that order.
+                    vd = next((x for x in uv.parse_class_vars(texts[key][0] if key else "",
+                                                              masked=uv.active_arms(texts[key][0] if key else ""))[0]
+                               if x["name"].lower() == vname.lower()), None)
+                    inline = (vd or {}).get("inline") or {}
+                    if inline.get("kind") == "enum" and cls_export is not None:
+                        eexp = enum_declaration_export(pkg0, kinds, cls_export, inline["name"])
+                        if len(eexp) == 1:
+                            at = [eexp[0]["index"] + 1] + at
+                        else:
+                            at = None
                 else:
                     at = None
             elif ename is not None:
@@ -7929,10 +8093,17 @@ def run_roundtrip(args, bodies, conflicts):
                 p1 = os.path.join(tmp, pname)
                 with open(p1, "wb") as fh:
                     fh.write(dropped)
+                # A replication name the drop cut above the declaration shifts the insertion offset the round
+                # trip derived from the shipped text; the repair also carries its original offset.
+                rrepl = (st1.get("repl_repairs") or {}).get(cls.lower()) or []
+                rbefore = sum(len(sl) for _no, sl, oo in rrepl if oo < cut_at)
+                if rbefore and not args.before:
+                    before = "@%d" % (cut_at - rbefore)
                 added, st2 = rebuild_package(p1, bodies, conflicts, adds=[(cls, state, fname, decl, before)],
                                              flags_given=(int(args.flags, 0) if args.flags else None), at=at,
                                              repare=(st1.get("override_keys") or None),
-                                             link=(st1.get("link_keys") or None), relax_gone=True)
+                                             link=(st1.get("link_keys") or None), relax_gone=True,
+                                             repl=(st1.get("repl_repairs") or None))
                 if added is None:
                     row["note"] = "add refused: " + "; ".join(st2.get("problems") or [])
                     rows.append(row)
@@ -8714,6 +8885,65 @@ def check(_args):
     if "cannot pad it" not in msg2 or "defaults" in msg2:
         print("FAIL uscript-package: the payload size message reads %r" % msg2)
         return 1
+    # The `Enum` export an inline-enum `var` names is created by the same helper a standalone enum add uses.
+    en_names = ["Probe", "Class", "Enum", "EShape", "S_A", "S_B", "Function"]
+    e_synth = types.SimpleNamespace(path="synth-enum.u", names=list(en_names), data=b"",
+                                    imports=[{"name": 2, "class": 1}])
+    e_synth.name = lambda i: en_names[i]
+    e_synth.exports = [
+        {"index": 0, "class": 0, "super": 0, "outer": 0, "name": 0, "flags": 0x70004, "size": 5,
+         "offset": 0},
+        {"index": 1, "class": 0, "super": 0, "outer": 0, "name": 6, "flags": 0x70004, "size": 0,
+         "offset": 5},
+    ]
+    e_kinds = {1: "Class", 2: "Function"}
+    e_blobs = {0: front([0, 0, 0, 0, 0]) + b"\x00" * 8, 1: b""}
+    e_synth.class_name_of = lambda e: e_kinds.get(e["index"] + 1, "Class")
+    st_e = Stats()
+    e_probs = []
+    e_idx, e_next = add_enum_export(e_synth, e_kinds, e_blobs, e_synth.exports[0], "Probe", "EShape",
+                                    {"name": "EShape", "entries": ["S_A", "S_B"], "start": 0,
+                                     "problems": []}, "class Probe;", "synth", st_e, e_probs)
+    want_pay = ue.enum_payload(0, [4, 5])
+    if e_probs or e_idx != 2 or e_blobs[e_idx] != want_pay or e_kinds.get(3) != "Enum" \
+            or e_synth.exports[-1]["outer"] != 1 or e_synth.exports[-1]["class"] != -1 \
+            or front_at(e_blobs[0], 0, FRONT_LEN["Class"])[0][3] != 3:
+        print("FAIL uscript-package: add_enum_export wrote %r / %r / %r"
+              % (e_probs, e_blobs.get(e_idx), e_kinds))
+        return 1
+    st_e2 = Stats()
+    e_probs2 = []
+    e_bad, _bl = add_enum_export(e_synth, e_kinds, e_blobs, e_synth.exports[0], "Probe", "EBad",
+                                 {"name": "EBad", "entries": ["9bad"], "start": 0, "problems": []},
+                                 "class Probe;", "synth", st_e2, e_probs2)
+    if e_bad is not None or not e_probs2:
+        print("FAIL uscript-package: add_enum_export admitted a non-identifier entry")
+        return 1
+    print("ok   uscript-package: an inline-enum `var` add writes its `Enum` export and links it into the class")
+
+    # A replicated `var` dropped and added back restores the exact `replication { }`/`persistent` name slices.
+    rtext = ("class Probe extends Actor;\r\n"
+             "replication\r\n"
+             "{\r\n"
+             "\tunreliable if (bNetOwner) Health,Score;\r\n"
+             "\tpersistent Health;\r\n"
+             "}\r\n"
+             "var int Health;\r\n"
+             "var int Score;\r\n")
+    rreps = []
+    red, _rc = drop_var_declaration(rtext, "Health", repairs=rreps)
+    rdecl, _rn, rat = var_declaration_text(rtext, "Health")
+    rat_dropped = rat - sum(len(sl) for _no, sl, oo in rreps if oo < rat)
+    rback, _rat2 = insert_declaration(red, rdecl, "@%d" % rat_dropped)
+    rdelta = len(rback) - len(red)
+    for roff, rslice, _oo in sorted(rreps, reverse=True):
+        aoff = roff + (rdelta if roff >= rat_dropped else 0)
+        rback = rback[:aoff] + rslice + rback[aoff:]
+    if not rreps or rback != rtext:
+        print("FAIL uscript-package: a dropped replicated var's name was not restored (%r, %r)"
+              % (rreps, rback))
+        return 1
+    print("ok   uscript-package: a replicated var added back restores its replication name slice")
     print("ok   uscript-package: --keep-payload-sizes pads a shorter body/text and refuses a longer one "
           "(naming a defaults stream when a splice moved it)")
 
@@ -8848,12 +9078,13 @@ def check(_args):
     if insert_declaration(dcut, ddecl, "@%d" % dat)[0] != dbase:
         print("FAIL uscript-package: inserting a dropped `delegate` back at its offset is not the original text")
         return 1
-    try:
-        delegate_signature("delegate bool OnCheck(GUIComponent Sender)\r\n{\r\n\treturn true;\r\n}")
-        print("FAIL uscript-package: a body-bearing delegate declaration was read as a bodyless signature")
+    # A body-bearing delegate declaration parses the same signature; the body is the emitter's bytes.
+    dret, dparams, dloc = delegate_signature(
+        "delegate bool OnCheck(GUIComponent Sender)\r\n{\r\n\treturn true;\r\n}")
+    if dret != "bool" or dloc or len(dparams) != 1 or dparams[0][1:3] != ("GUIComponent", "Sender"):
+        print("FAIL uscript-package: a body-bearing delegate declaration read %r %r %r"
+              % (dret, dparams, dloc))
         return 1
-    except ValueError:
-        pass
     dret, dparams, dloc = delegate_signature("delegate bool OnCheck(out byte Key, optional string Text);")
     if dret != "bool" or dloc or [(p[0], p[1], p[2]) for p in dparams] != \
             [(["out"], "byte", "Key"), (["optional"], "string", "Text")]:

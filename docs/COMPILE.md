@@ -2779,9 +2779,9 @@ emitter having no body for `SheetBuilder.Build`, `--drop UWindow/UWindowSmallOKB
 operand still names the removed export 2167`, and `--drop GUI/GUIComponent.delegate:OnPreRender` at `a body
 operand still names the removed export 1295`.
 
-**What it does not prove.** Nothing boots; an inline `struct`/`enum` `var` is still not *added*, a `var` added
-back with a default value writes no tag, a `delegate` is not added, and a middle removal from the name table
-stays refused.
+**What it does not prove.** Nothing boots; **updated 2026-12-16:** an inline `enum` `var` and a body-bearing
+`delegate` are added back at the end of this page; an inline `struct` `var`, a `var` added back with a default
+value and a middle removal from the name table stay refused.
 
 ## A standalone `enum` declaration drops, and its `Enum` export goes with it (measured 2026-12-16)
 
@@ -2836,8 +2836,8 @@ a `Function` (front `[0][0][Next][0][Children][Name]`, pair `(line, offset of th
 parameter and `ReturnValue` records in declaration order, and a `__<Name>__Delegate` `DelegateProperty` (flag
 word `0x400000`, its type reference the Function's export number) in the property run at the declaration's
 text position. The declaration is inserted into the class text (`--tree-add`; `@OFFSET` in a round trip); a
-body-bearing declaration (15 of 80, flags `0x120002`) is refused by name, as are a duplicate delegate and an
-unresolvable type. `--roundtrip` closes byte for byte on three sampled delegates
+body-bearing declaration (15 of 80, flags `0x120002`) is added back from the emitter's body (see the section
+at the end of this page); a duplicate delegate and an unresolvable type are refused by name. `--roundtrip` closes byte for byte on three sampled delegates
 (`Engine/StreamPlaylist.delegate:OnPlaylistChanged` 3,090,635 -> 3,090,518 -> 3,090,635;
 `GUI/GUIComponent.delegate:OnClick` 658,290 -> 658,107 -> 658,290; `OnDeActivate` 658,290 -> 658,132 ->
 658,290), covering a zero-parameter, a return-value + parameter and a parameter-only signature. Measured
@@ -2846,8 +2846,9 @@ through `tools/build.sh --target hybrid --emit --add GUI/GUIComponent.delegate:O
 -> **658,498** bytes, exports 3,682 -> 3,686, 104 function pairs shifted.
 
 **What neither section proves.** Nothing boots: the edited packages are the disc experiment's input (the
-runtime stream owns it). An inline `struct`/`enum` `var` is still not added, a `delegate` declaration with a
-body is refused by name, and a struct's member set and a middle removal from the name table stay refused.
+runtime stream owns it). **Updated 2026-12-16:** an inline `enum` `var` and a body-bearing `delegate` are
+added back in the sections at the end of this page; an inline `struct` `var`, a struct's member set and a
+middle removal from the name table stay refused.
 
 ## The chain relink and the `Enum`/`Const`/`PointerProperty` fronts (corrected 2026-12-16)
 
@@ -2867,3 +2868,52 @@ Three defects in shared helpers were exposed by driving the new adds through `--
 
 After the corrections the same round trips are byte-identical: `IpDrv/TcpLink.var:SendFIFO` 83,120 -> 83,029
 -> 83,120, the three enums above, and the three delegates above.
+
+## An inline `enum` `var` is added back with its `Enum` export (measured 2026-12-16)
+
+`--add PACKAGE/CLASS.var:NAME=FILE` accepts a declaration that declares its `enum` inline (`var() enum E { ... }
+X;`, the 56 inline-enum vars of the 18 packages). `add_enum_export` (shared with `--add ...enum:NAME`) appends
+the class's `Enum` export and its `[0][0][Next][count][entry indices]` payload -- entries looked up
+case-insensitively or appended with `NAME_FLAGS`, the chain link at the declaration position -- and the var's
+`ByteProperty` record is then built with the type reference `type_reference` resolves to the new export. An
+inline enum whose name the class already exports is refused by name. The enum edit gate admits the declaration
+under the `var:NAME` spec (`uncompiled_edit_problem` and `apply_enum_edits` read the inline enum off the new
+text when the `var` add names it). `--roundtrip` builds the var record and the `Enum` export in that order and
+relocates both (`--at` takes the enum position first): `Engine/LevelInfo.var:LevelAction` 3,090,635 -> 3,090,426
+-> 3,090,635, drop->add and add->drop byte-identical. Measured through `tools/build.sh --target hybrid --emit
+--add Engine/LevelInfo.var:LevelProbe=decl_inline_enum.uc` (`var() enum ELevelProbe { LP_One, LP_Two }
+LevelProbe;`, every stage PASS, manifest 17 identical + 1 expected edit): `Engine.u` 3,090,635 -> **3,090,814**
+bytes (sha `9a54334485024c7d...`), 3,842 functions / 3,398 emitted / 444 relays, 3,811 pairs exact, 3 payloads
+resized, 367 texts written / 1 changed, 31 pairs shifted by the declaration added at the class body's end. An
+inline `struct` `var` stays refused by name; nothing boots.
+
+## A body-bearing `delegate` declaration is added back (measured 2026-12-16)
+
+The 15 body-bearing delegates of the 80 the corpus declares (`delegate bool OnKeyType(...) { return false; }`)
+were refused by `--add`; they are written now. `delegate_signature` reads the signature from the declaration up
+to its `{`, the body is the emitter's bytes for the same `(package, class, state, name)` key a `Function` add
+reads (or `--body`), and the `Function` record's `FunctionFlags` is `0x120002` (Defined beside the bodyless
+delegates' `0x120000`). The record pair's `TextPos` is the **first non-whitespace token after the `{`** -- for
+`{}` the closing brace (`DialogStreamFinishDelegate` pair `(549, 20626)` beside brace 20,625), for
+`{ return false; }` the `return` (`OnKeyType` `(314, 12659)` beside brace 12,655). `--roundtrip` closes byte for
+byte: `Engine/PlayerController.delegate:DialogStreamFinishDelegate` 3,090,635 -> 3,090,458 -> 3,090,635;
+`GUI/GUIComponent.delegate:OnKeyType` (non-empty body) 658,290 -> 658,015 -> 658,290; `GetHoverControl` (body
+`return self;`) 658,290 -> 658,113 -> 658,290. A body the emitter's output does not carry and no `--body` gives
+is still refused by name; nothing boots.
+
+## A replicated `var` added back restores its replication name, and a two-record cascade tags its relinks
+
+Dropping a replicated `var` cuts the name out of the class's `replication { }` entries and `persistent` list
+(`drop_replication_name`); the round trip's add put the declaration back but not that name, so
+`Engine/Actor.var:LightType` (a replicated inline-enum var, listed in an `unreliable if (...) Role,RemoteRole,
+bNetOwner,LightType,bTearOff;` entry) failed the text comparison. `drop_replication_name` now returns the exact
+slice each cut removed and its offset in the dropped text plus its original offset; the round trip's add
+re-inserts the slices around the inserted declaration (`repl=` passed by `run_roundtrip`, the insertion offset
+shifted when a replication cut sat above the declaration), and the `0x20` bit plus two-byte condition offset
+then resolve from the repaired text. The var drop also tags each relinked predecessor's `link_keys` entry with
+the removed member's `kind:name`, so an inline-enum `var`'s two records (`Enum:ELightType` and
+`ByteProperty:LightType`) each recover their own chain slot instead of a text-position guess: `Actor`'s chain
+is not ordered by text alone (`ELightType` is the class's chain tail). Measured: `Engine/Actor.var:LightType`
+3,090,635 -> 3,090,320 -> 3,090,635, drop->add and add->drop byte-identical (`--roundtrip`). A `var` added
+back with a default value still writes no tag; a changed `replication` condition expression stays refused by
+name (U67); nothing boots.

@@ -1890,3 +1890,35 @@ relink read each removed record's `Next` after the cascade had already been popp
 reads it before), and `renumber_after_removal`/`relocate_records` left `Enum`/`Const`/`PointerProperty` fronts
 in the pre-cut numbering (they now take the three-value property front). `IpDrv/TcpLink.var:SendFIFO`'s drop
 is back to 83,029 bytes and its round trip is byte-identical again.
+
+
+## An inline enum `var`, a body-bearing `delegate` and a replicated `var` are added back (measured 2026-12-16)
+
+`tools/uscript-package.py --add PACKAGE/CLASS.var:NAME=FILE` now accepts an inline `enum` declaration on the
+`var` line (`var() enum E { ... } X;`): the add creates the class's `Enum` export (payload
+`[0][0][Next][count][entry indices]`, linked into the member chain at its declaration position) before the
+`ByteProperty` record that references it. `--add PACKAGE/CLASS.delegate:NAME=FILE` now accepts a body-bearing
+`delegate`: `FunctionFlags` `0x120002` (Defined), the body is the emitter's bytes for the same key a `Function`
+uses, and the pair names the body's first non-whitespace token. A drop relink now records which removed member
+(`kind:name`) each predecessor linked to, and the round trip's add puts back the exact `replication { }` /
+`persistent` name slices a `var` drop cut, so an inline-enum replicated `var` recovers its exact chain slots
+and text.
+
+Measured through `--roundtrip` (whole-file sha256 equal in both directions, drop->add and add->drop; nothing
+boots):
+
+| round trip | shipped -> dropped -> added | both directions |
+|---|---|---|
+| `Engine/Actor.var:LightType` (inline enum + replicated) | 3,090,635 -> 3,090,320 -> 3,090,635 | identical |
+| `Engine/LevelInfo.var:LevelAction` (inline enum) | 3,090,635 -> 3,090,426 -> 3,090,635 | identical |
+| `Engine/PlayerController.delegate:DialogStreamFinishDelegate` (body-bearing, empty body) | 3,090,635 -> 3,090,458 -> 3,090,635 | identical |
+| `GUI/GUIComponent.delegate:OnKeyType` (body `return false;`) | 658,290 -> 658,015 -> 658,290 | identical |
+| `GUI/GUIComponent.delegate:GetHoverControl` (body `return self;`) | 658,290 -> 658,113 -> 658,290 | identical |
+
+Measured through `tools/build.sh --target hybrid --emit --add Engine/LevelInfo.var:LevelProbe=decl_inline_enum.uc`
+(every stage PASS, manifest 17 identical + 1 expected edit, nothing boots): `Engine.u` 3,090,635 ->
+**3,090,814** bytes (sha `9a54334485024c7d...`), 3,842 functions, 3,398 emitted, 444 relays, 3,811 pairs exact,
+3 payloads resized, 367 texts written / 1 changed, 31 pairs shifted by the declaration added at the class
+body's end. **What it does not prove.** Nothing boots (the disc experiment belongs to the runtime stream); an
+inline `struct` `var`, a body the emitter's output does not carry (refused by name), a `var` added back with a
+default value (writes no tag), a struct's member set and a middle name-table removal stay refused.
