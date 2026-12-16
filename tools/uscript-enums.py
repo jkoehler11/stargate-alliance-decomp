@@ -153,9 +153,10 @@ def enum_edit_problem(old, new, allowed=()):
 
     An enum's name is its export's record name and a rename keeps the record's slot, so a text edit that
     renames one of the class's enums is compiled. Adding or removing an enum declaration is still a record-set
-    edit (not written by a text edit) -- except an enum name `allowed` by the run, the inline
-    `enum` a dropped `var` declares, whose `Enum` export the drop takes with the record
-    (`docs/COMPILE.md`) -- and changing the member list of an existing enum is compiled.
+    edit (not written by a text edit) -- except an enum name `allowed` by the run, the inline `enum` a dropped
+    `var` declares or the standalone `enum` an `--add ...enum:NAME` writes, whose `Enum` export the drop/add
+    takes or writes with the record (`docs/COMPILE.md`) -- and changing the member list of an existing enum is
+    compiled.
     """
     try:
         om = {d["name"].lower(): d for d in parse_enum_decls(old)}
@@ -168,7 +169,7 @@ def enum_edit_problem(old, new, allowed=()):
             return "enum %s: %s" % (d["name"], "; ".join(d["problems"]))
     allow = {str(a).lower() for a in (allowed or ())}
     gone = sorted(set(om) - set(nm) - set(renames) - allow)
-    added = sorted(set(nm) - set(om) - {b["name"].lower() for b in renames.values()})
+    added = sorted(set(nm) - set(om) - {b["name"].lower() for b in renames.values()} - allow)
     if gone or added:
         return ("the edit adds/removes an enum declaration (%s); an `Enum` export is a record of its own and "
                 "a text edit compiles the member list or the name of an existing one only"

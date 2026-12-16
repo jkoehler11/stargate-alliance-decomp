@@ -2805,3 +2805,65 @@ Measured through `tools/build.sh --target hybrid --emit --drop IpDrv/MasterServe
 
 **What it does not prove.** Nothing boots; adding a standalone `enum` declaration and a struct's member set
 stay refused by name; a middle removal from the name table is still refused.
+
+
+## A standalone `enum` declaration is added back with its `Enum` export (measured 2026-12-16)
+
+`--add PACKAGE/CLASS.enum:NAME=DECLFILE` is the other half of the `enum` drop: the declaration file's
+`enum NAME { ... };` block is inserted into the class text (`--tree-add` stage 3, `@OFFSET` in a round trip),
+its `Enum` export is appended at the table's end (the class import for `Enum`, the record's flags word
+`0x70004`, `Outer` the class export) and its payload `[0][0][Next][count][entry indices]` is written from the
+declaration's entries, each entry an existing name-table index or appended at the end (`NAME_FLAGS`); the
+chain links it at its declaration position among the class's enums (descending declaration order, the order
+the corpus chains them; the first enum goes at the chain's tail). A name already exported as the class's
+enum, an empty entry list and a non-identifier entry are refused by name. `--roundtrip` closes byte for byte
+on three sampled enums (`IpDrv/MasterServerUplink.enum:EServerToMaster`, `EMasterToServer` and
+`EHeartbeatType`: 83,120 -> 82,932/82,844/83,004 -> 83,120 and add->drop back to the dropped file), and
+`--check` drives the declaration-text inverse (`enum_declaration_text`) and the gate's allowance for the named
+add (`enum_edit_problem` and `apply_enum_edits` subtract the run's `enum:` names from both the gone and added
+sets).
+
+Measured through `tools/build.sh --target hybrid --emit --add` (every stage PASS, manifest 17 identical + 1
+expected edit, nothing boots): `--add IpDrv/MasterServerUplink.enum:EProbe=probe_enum.uc` (`enum EProbe { P_A,
+P_B };`) gives `IpDrv.u` 83,120 -> **83,211** bytes, exports 534 -> **535**, names 445 -> **448**, text
+4,301 -> 4,334 characters, 6 function pairs shifted by the inserted 33 characters.
+
+## A `delegate` declaration is added back: the `Function` and its `DelegateProperty` holder (measured 2026-12-16)
+
+`--add PACKAGE/CLASS.delegate:NAME=DECLFILE` writes the two class-chain records a `delegate` declaration owns:
+a `Function` (front `[0][0][Next][0][Children][Name]`, pair `(line, offset of the ';')`, body `04 0b 47`,
+`FunctionFlags` `0x120000`, `Super` 0 -- measured on all 65 bodyless delegates of the corpus's 80) with its
+parameter and `ReturnValue` records in declaration order, and a `__<Name>__Delegate` `DelegateProperty` (flag
+word `0x400000`, its type reference the Function's export number) in the property run at the declaration's
+text position. The declaration is inserted into the class text (`--tree-add`; `@OFFSET` in a round trip); a
+body-bearing declaration (15 of 80, flags `0x120002`) is refused by name, as are a duplicate delegate and an
+unresolvable type. `--roundtrip` closes byte for byte on three sampled delegates
+(`Engine/StreamPlaylist.delegate:OnPlaylistChanged` 3,090,635 -> 3,090,518 -> 3,090,635;
+`GUI/GUIComponent.delegate:OnClick` 658,290 -> 658,107 -> 658,290; `OnDeActivate` 658,290 -> 658,132 ->
+658,290), covering a zero-parameter, a return-value + parameter and a parameter-only signature. Measured
+through `tools/build.sh --target hybrid --emit --add GUI/GUIComponent.delegate:OnProbe=probe_delegate.uc`
+(`delegate bool OnProbe(int N);`, every stage PASS, manifest 17 identical + 1 expected edit): `GUI.u` 658,290
+-> **658,498** bytes, exports 3,682 -> 3,686, 104 function pairs shifted.
+
+**What neither section proves.** Nothing boots: the edited packages are the disc experiment's input (the
+runtime stream owns it). An inline `struct`/`enum` `var` is still not added, a `delegate` declaration with a
+body is refused by name, and a struct's member set and a middle removal from the name table stay refused.
+
+## The chain relink and the `Enum`/`Const`/`PointerProperty` fronts (corrected 2026-12-16)
+
+Three defects in shared helpers were exposed by driving the new adds through `--roundtrip`:
+
+* `survivor()` read `removed_next` after the drop had already filtered the cascade out of `pkg.exports` and
+  popped its payloads, so every relinked predecessor was pointed at `0` instead of the removed record's own
+  `Next` -- a middle drop truncated the class's member chain at the predecessor (seen on
+  `IpDrv/TcpLink.var:SendFIFO`, whose round trip came back one byte short). `chain_successors()` reads each
+  removed record's `Next` before the filter and all three drops (`var`, `delegate`, `enum`) use it.
+* `renumber_after_removal`'s front pass treated only `PROPERTY_KINDS` as the three-value `[0][0][Next]` front
+  and not `PointerProperty`, `Enum` or `Const` (all three carry the same front), so their `Next` links stayed
+  in the pre-cut numbering; `relocate_records` had the same gap. Both now read the three-value front for those
+  kinds too.
+* `--add ...enum:NAME`/`--add ...delegate:NAME` are admitted through `--tree-add` at the class-body anchor;
+  the `--compile-tree` branch no longer expects an emitter body for a non-`Function` declaration spec.
+
+After the corrections the same round trips are byte-identical: `IpDrv/TcpLink.var:SendFIFO` 83,120 -> 83,029
+-> 83,120, the three enums above, and the three delegates above.

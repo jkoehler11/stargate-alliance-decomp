@@ -1194,7 +1194,11 @@ def renumber_after_removal(pkg, blobs, gone, st, remap_fronts=None):
     for e in pkg.exports:
         pay = rekeyed[e["index"]]
         # The selftest's package is a stub of the fields a renumber needs, so the kind is read where it exists.
-        prop = bool(getattr(pkg, "class_name_of", None) and pkg.class_name_of(e) in PROPERTY_KINDS)
+        # An `Enum`/`Const`/`PointerProperty` front is the same three-value `[0][0][Next]` front a property
+        # carries (no name in it): leaving those out of the prop test left their `Next` links stale by one
+        # per record removed below them, and an `--at` relocate then shifted them again.
+        knd_f = pkg.class_name_of(e) if getattr(pkg, "class_name_of", None) else None
+        prop = bool(knd_f and (knd_f in PROPERTY_KINDS or knd_f in ("PointerProperty", "Enum", "Const")))
         try:
             if prop:
                 # A property's front is `[0][0][Next]` and carries no name, so the name-anchored reader cannot
@@ -1470,7 +1474,11 @@ def relocate_records(pkg, blobs, positions, st):
     blobs.update(rekeyed)
     for e in pkg.exports:
         pay = blobs[e["index"]]
-        prop = locate_property(pkg, e)
+        knd = pkg.class_name_of(e)
+        # An `Enum`/`Const` front is the same three-value `[0][0][Next]` property front (no name in it), so
+        # `locate_property`'s named-kind test left their `Next` links stale when `--at` moved a record.
+        prop = (locate_property(pkg, e) or knd in ("PointerProperty", "Enum", "Const")
+                or knd in PROPERTY_KINDS)
         try:
             vals, end = prop_front(pay) if prop else front_at(pay, e["name"], front_len(pkg, e))
         except (ValueError, IndexError):
@@ -1827,6 +1835,71 @@ def member_next(pkg, blobs, record, kind=None):
     except (ValueError, IndexError, sd.Refused, struct.error):
         return None
     return vals[2] if len(vals) > 2 else None
+
+
+def member_chain(pkg, kinds, blobs, owner):
+    """`[(record, kind, next)]` walking `owner`'s `Children` chain from its head (empty when it has none)."""
+    slot = 3 if pkg.class_name_of(owner) == "Class" else 4
+    try:
+        vals, _end = front_at(blobs[owner["index"]], owner["name"], front_len(pkg, owner))
+    except (ValueError, IndexError, sd.Refused, struct.error):
+        raise ValueError("%s's front does not read" % pkg.name(owner["name"]))
+    cur = vals[slot] if len(vals) > slot else 0
+    out, seen = [], set()
+    while cur and cur not in seen and 0 < cur <= len(pkg.exports):
+        seen.add(cur)
+        node = pkg.exports[cur - 1]
+        k = kinds.get(cur)
+        nxt = member_next(pkg, blobs, node, k)
+        out.append((node, k, nxt or 0))
+        cur = nxt or 0
+    return out
+
+
+def link_member(pkg, blobs, owner, pred, new_export, st, new_next=None):
+    """Point the chain link so `new_export` follows `pred` (None = `owner`'s `Children` head).
+
+    Returns the `Next` value the new member carries: `new_next` when given, else the link the predecessor
+    already held (which the drop set to the removed record's successor). A property/`Enum`/`Const`
+    predecessor carries the link in its `[0][0][Next]` front, another named member in front slot 2, and the
+    owner's own `Children` slot (3 for a `Class`, 4 for a `State`) is used when the new member is the head.
+    """
+    if pred is None:
+        slot = 3 if pkg.class_name_of(owner) == "Class" else 4
+        vals, _end = front_at(blobs[owner["index"]], owner["name"], front_len(pkg, owner))
+        head_now = vals[slot] if len(vals) > slot else 0
+        blobs[owner["index"]] = set_front(blobs[owner["index"]], owner["name"], {slot: new_export},
+                                          front_len(pkg, owner))
+        st.setdefault("fronts_touched", set()).add(owner["index"])
+        return head_now if new_next is None else new_next
+    pk = pkg.class_name_of(pred)
+    pay = blobs[pred["index"]]
+    if new_next is None:
+        new_next = member_next(pkg, blobs, pred, pk) or 0
+    if pk in PROPERTY_KINDS or pk in ("PointerProperty", "Enum", "Const"):
+        blobs[pred["index"]] = set_prop_next(pay, new_export)
+    else:
+        blobs[pred["index"]] = set_front(pay, pred["name"], {2: new_export}, front_len(pkg, pred))
+    st.setdefault("fronts_touched", set()).add(pred["index"])
+    return new_next
+
+
+def chain_successors(pkg, kinds, blobs, cascade):
+    """`{removed export: its Next link}` read before the cascade leaves `pkg.exports`/`blobs`.
+
+    A relink reads the removed record's own `Next` to carry the chain past it; once the filter popped the
+    record and its payload, `removed_next` was empty and `survivor()` answered 0 for every removal -- which
+    truncated a class's member chain at the removed record's predecessor (the chain walk `member_chain` and
+    `--roundtrip`'s byte comparison both see it).
+    """
+    out = {}
+    for x in pkg.exports:
+        if x["index"] + 1 in cascade:
+            try:
+                out[x["index"] + 1] = member_next(pkg, blobs, x, kinds.get(x["index"] + 1)) or 0
+            except (ValueError, IndexError, sd.Refused, struct.error):
+                out[x["index"] + 1] = 0
+    return out
 
 
 def _next_of(pkg, blobs, record):
@@ -2390,7 +2463,7 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
     return problems
 
 
-def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, name_flags=None):
+def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, name_flags=None, allowed=()):
     """`problems`: rewrite the `Enum` export payload of every enum whose member list changed, and its record
     name when an enum declaration was renamed.
 
@@ -2402,6 +2475,7 @@ def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, nam
     enums): `Next` is carried from the shipped payload, the count is recomputed.
     """
     problems = []
+    allow = {str(a).lower() for a in (allowed or ())}
     flags_word = NAME_FLAGS if name_flags is None else name_flags
     o_map = {d["name"].lower(): d for d in ue.parse_enum_decls(old)}
     n_map = {d["name"].lower(): d for d in ue.parse_enum_decls(new)}
@@ -2414,6 +2488,9 @@ def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, nam
         if nm not in o_map:
             hit_old = next((k for k, nd in renames.items() if nd["name"].lower() == nm), None)
             if hit_old is None:
+                if nm in allow:
+                    # the `--add ...enum:NAME` this run writes: its `Enum` record is appended by the add loop
+                    continue
                 problems.append("%s.%s: the edit adds an enum declaration; not written by a text edit"
                                 % (cls, b["name"]))
                 continue
@@ -3623,6 +3700,106 @@ def drop_enum_declaration(text, ename):
     return new_text, (len(text) - len(new_text), text[start:cut].count("\n"))
 
 
+def enum_declaration_text(text, ename):
+    """`(decl_text, next_name, start)` for the standalone `enum` declaration `drop_enum_declaration` cuts.
+
+    The inverse of the drop: the slice is the block from its line through the terminating `;` and the line
+    ending(s) the drop consumes, and `start` is its character offset in `text`, so inserting it back at
+    `@start` restores the text character for character. A name the text declares zero or twice is refused.
+    """
+    decls = [d for d in ue.parse_enum_decls(text) if d["name"].lower() == ename.lower()]
+    if not decls:
+        raise ValueError("the text declares no `enum %s`" % ename)
+    if len(decls) > 1:
+        raise ValueError("the text declares `enum %s` %d times" % (ename, len(decls)))
+    d = decls[0]
+    for v in uv.parse_class_vars(text, masked=uv.active_arms(text))[0]:
+        if v["span"][0] <= d["start"] < v["span"][1]:
+            raise ValueError("`enum %s` is declared inline on `var %s`; drop the `var` instead"
+                             % (ename, v["name"]))
+    start, cut = d["start"], d["end"]
+    if text.startswith(";", cut):
+        cut += 1
+    for _ in range(2):
+        if text.startswith("\r\n", cut):
+            cut += 2
+        elif text.startswith("\n", cut):
+            cut += 1
+        else:
+            break
+    line_start = text.rfind("\n", 0, start) + 1
+    if text[line_start:start].strip() == "":
+        start = line_start
+    after = next((x for x in ue.parse_enum_decls(text) if x["start"] >= cut), None)
+    return text[start:cut], (after["name"] if after else None), start
+
+
+def delegate_declaration_text(text, dname):
+    """`(decl_text, next_name, start)` for the `delegate` declaration `drop_delegate_declaration` cuts."""
+    hits = [(n, s, e) for n, s, e in _delegate_spans(text) if n.lower() == dname.lower()]
+    if not hits:
+        raise ValueError("the text declares no `delegate %s`" % dname)
+    if len(hits) > 1:
+        raise ValueError("the text declares `delegate %s` %d times" % (dname, len(hits)))
+    _n, start, cut = hits[0]
+    for _ in range(2):
+        if text.startswith("\r\n", cut):
+            cut += 2
+        elif text.startswith("\n", cut):
+            cut += 1
+        else:
+            break
+    after = next((n for n, s, _e in _delegate_spans(text) if s >= cut), None)
+    return text[start:cut], after, start
+
+
+def delegate_signature(decl):
+    """`(return type, params, locals)` for a bodyless `delegate` declaration, via `signature_of`'s reader.
+
+    The declaration shapes in the corpus are `delegate Name(...);`, `delegate Type Name(...);` and
+    `delegate function Name(...);` (80 declarations, 65 bodyless with `0x120000` and body `04 0b 47`, 15 with
+    a body whose script this writer does not compile). The `delegate` (and an optional `function`/`event`
+    keyword) is rewritten to `function` and the same signature reader the `--add` path uses reads it; a
+    body-bearing declaration is refused by name rather than written with an empty body.
+    """
+    text = decl.strip()
+    m = re.match(r"(?is)^delegate\s+(?:(?:function|event)\s+)?", text)
+    if not m:
+        raise ValueError("the declaration does not open on delegate")
+    rest = text[m.end():]
+    if "{" in rest.split(";")[0]:
+        raise ValueError("the delegate declaration carries a body; a compiled delegate body is not written here")
+    ret, params, locals_ = signature_of("function " + rest)
+    if locals_:
+        raise ValueError("a delegate declaration declares no locals")
+    return ret, params, locals_
+
+
+def delegate_record_positions(pkg, kinds, cls_export, decl, dname):
+    """`--at` positions for a `--roundtrip` delegate add, in the writer's append order.
+
+    Append order is the `Function`, its parameters in declaration order, its `ReturnValue`, then the
+    `__<Name>__Delegate` `DelegateProperty`; the positions are the shipped export numbers of the same records.
+    `None` when the declaration does not parse or a record is absent (the round trip then compares at the tail).
+    """
+    if cls_export is None:
+        return None
+    fes = delegate_function_export(pkg, kinds, cls_export, dname)
+    hds = delegate_declaration_export(pkg, kinds, cls_export, dname)
+    if len(fes) != 1 or len(hds) != 1:
+        return None
+    try:
+        ret, params, _l = delegate_signature(decl)
+    except ValueError:
+        return None
+    fe = fes[0]
+    kids = {pkg.name(x["name"]).lower(): x["index"] + 1 for x in pkg.exports if x["outer"] == fe["index"] + 1}
+    want = [p[2].lower() for p in params] + (["returnvalue"] if ret else [])
+    if any(w not in kids for w in want):
+        return None
+    return [fe["index"] + 1] + [kids[w] for w in want] + [hds[0]["index"] + 1]
+
+
 def enum_declaration_export(pkg, kinds, hit, ename):
     """The class's `Enum` export named `ename` (a standalone declaration's `Enum` is a member of the class)."""
     return [e for e in pkg.exports if kinds.get(e["index"] + 1) == "Enum"
@@ -4374,7 +4551,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     if vprobs:
                         problems.extend("%s: %s" % (pname, x) for x in vprobs)
                         continue
-                    eprobs = apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes, name_flags)
+                    eprobs = apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes, name_flags,
+                                              allowed={enum_spec(spec[2]).lower() for spec in (adds or [])
+                                                       if spec[0].lower() == cls_name.lower()
+                                                       and enum_spec(spec[2])})
                     if eprobs:
                         problems.extend("%s: %s" % (pname, x) for x in eprobs)
                         continue
@@ -4550,6 +4730,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["super_remaps"] = {}
             st["override_keys"] = []
             owner_names = owner_map(pkg.exports, lambda e: pkg.name(e["name"]))
+            removed_next = chain_successors(pkg, kinds, blobs, cascade)
             pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cascade]
             for g in cascade:
                 blobs.pop(g - 1, None)
@@ -4562,14 +4743,6 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             # A member whose `Next` link names a record the cascade removed takes the next *surviving*
             # member: a `var` drop removes the class chain's own node and, for an inline `enum`, the `Enum`
             # export beside it -- two links in one chain, not necessarily adjacent.
-            removed_next = {}
-            for x in members:
-                if x["index"] + 1 in cascade:
-                    try:
-                        removed_next[x["index"] + 1] = member_next(pkg, blobs, x, kinds.get(x["index"] + 1))
-                    except (ValueError, IndexError, sd.Refused, struct.error):
-                        removed_next[x["index"] + 1] = 0
-
             def survivor(v):
                 seen2 = set()
                 while v in cascade and v not in seen2:
@@ -4724,20 +4897,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["super_remaps"] = {}
             st["override_keys"] = []
             owner_names = owner_map(pkg.exports, lambda e: pkg.name(e["name"]))
+            removed_next = chain_successors(pkg, kinds, blobs, cascade)
             pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cascade]
             for g in cascade:
                 blobs.pop(g - 1, None)
             members = [decl_owner] + [x for x in pkg.exports
                                       if x is not decl_owner and x["outer"] == decl_owner["index"] + 1
                                       and kinds.get(x["index"] + 1) != "TextBuffer"]
-            removed_next = {}
-            for x in members:
-                if x["index"] + 1 in cascade:
-                    try:
-                        removed_next[x["index"] + 1] = member_next(pkg, blobs, x, kinds.get(x["index"] + 1))
-                    except (ValueError, IndexError, sd.Refused, struct.error):
-                        removed_next[x["index"] + 1] = 0
-
             def survivor(v):
                 seen2 = set()
                 while v in cascade and v not in seen2:
@@ -4885,20 +5051,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["super_remaps"] = {}
             st["override_keys"] = []
             owner_names = owner_map(pkg.exports, lambda e: pkg.name(e["name"]))
+            removed_next = chain_successors(pkg, kinds, blobs, cascade)
             pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cascade]
             for g in cascade:
                 blobs.pop(g - 1, None)
             members = [decl_owner] + [x for x in pkg.exports
                                       if x is not decl_owner and x["outer"] == decl_owner["index"] + 1
                                       and kinds.get(x["index"] + 1) != "TextBuffer"]
-            removed_next = {}
-            for x in members:
-                if x["index"] + 1 in cascade:
-                    try:
-                        removed_next[x["index"] + 1] = member_next(pkg, blobs, x, kinds.get(x["index"] + 1))
-                    except (ValueError, IndexError, sd.Refused, struct.error):
-                        removed_next[x["index"] + 1] = 0
-
             def survivor(v):
                 seen2 = set()
                 while v in cascade and v not in seen2:
@@ -5395,6 +5554,438 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["var_added"] = st.get("var_added", 0) + 1
             st.setdefault("var_added_keys", []).append((cls_name, vname, new_index + 1))
             st["added"] += 1
+            continue
+        ename = enum_spec(fname)
+        if ename is not None:
+            # A standalone `enum NAME { ... };` declaration is an `Enum` export of the class's member chain:
+            # adding one inserts the declaration into the class text, appends the `Enum` record and its
+            # `[0][0][Next][count][entry indices]` payload, and links it into the chain by declaration position
+            # among the class's enums -- the inverse of `--drop ...enum:NAME` (docs/COMPILE.md).
+            if state is not None:
+                problems.append("%s.enum %s: an `enum` is declared at class level, not in state %r"
+                                % (cls_name, ename, state))
+                continue
+            if enum_declaration_export(pkg, kinds, hit, ename):
+                problems.append("%s already exports an enum %r" % (cls_name, ename))
+                continue
+            kid = child_text_export(pkg, hit)
+            if kid is None:
+                problems.append("%s carries no ScriptText to edit" % cls_name)
+                continue
+            raw = blobs[kid["index"]]
+            old = ue2pkg.text_buffer(raw, "%s.%s" % (pname, cls_name))
+            src = (new_texts or {}).get(cls_name.lower()) if new_texts else None
+            try:
+                if src is not None:
+                    new_text = src
+                elif decl is None:
+                    raise ValueError("--add needs the declaration (enum:NAME=FILE) or a tree that carries it "
+                                     "(--text-dir)")
+                else:
+                    anchor = class_body_anchor(old) if before is None else before
+                    new_text, _at = insert_declaration(old, decl, anchor)
+            except ValueError as exc:
+                problems.append("%s.%s: %s" % (pname, cls_name, exc))
+                continue
+            if new_texts is not None and cls_name.lower() in new_texts \
+                    and new_texts[cls_name.lower()] != new_text:
+                problems.append("%s: the tree's text and the derived text differ; an add inserts exactly one "
+                                "declaration" % cls_name)
+                continue
+            new_decls = [d for d in ue.parse_enum_decls(new_text) if d["name"].lower() == ename.lower()]
+            if len(new_decls) != 1:
+                problems.append("%s.enum %s: the text declares %d such enums" % (cls_name, ename, len(new_decls)))
+                continue
+            de = new_decls[0]
+            if de["problems"] or not de["entries"]:
+                problems.append("%s.enum %s: %s" % (cls_name, ename,
+                                                     "; ".join(de["problems"]) or "declares no entries"))
+                continue
+            if any(not re.match(r"^[A-Za-z_]\w*$", tok) for tok in de["entries"]):
+                problems.append("%s.enum %s: an entry is not an identifier" % (cls_name, ename))
+                continue
+            ent_idx = []
+            for tok in de["entries"]:
+                idx = next((i for i in range(len(pkg.names or [])) if pkg.name(i).lower() == tok.lower()), None)
+                if idx is None:
+                    idx = len(pkg.names)
+                    pkg.names.append((tok, NAME_FLAGS if name_flags is None else name_flags))
+                    st["add_names"] += 1
+                ent_idx.append(idx)
+            name_index = next((i for i in range(len(pkg.names or []))
+                               if pkg.name(i).lower() == ename.lower()), None)
+            if name_index is None:
+                name_index = len(pkg.names)
+                pkg.names.append((ename, NAME_FLAGS if name_flags is None else name_flags))
+                st["add_names"] += 1
+            ecls = property_class_import(pkg, "Enum")
+            if ecls is None:
+                problems.append("%s: the imports name no Enum record class" % pname)
+                continue
+            new_index = len(pkg.exports)
+            # The predecessor: a round trip's drop recorded the member that relinked across the removed
+            # export (`link`); otherwise by declaration position among the class's enums -- the corpus chains
+            # them in descending declaration order, so the new one goes in front of the first enum declared
+            # before it, after the last enum when it is earliest, or at the chain's tail when the class has
+            # none yet.
+            pred, forced_next = None, None
+            link_rec = None
+            for owner_name, own_name, kind_want, slot_want in (link or []):
+                cand = next((c for c in pkg.exports
+                             if pkg.name(c["name"]).lower() == own_name.lower()
+                             and kinds.get(c["index"] + 1) == kind_want
+                             and (not owner_name or (0 < c["outer"] <= len(pkg.exports)
+                                                     and pkg.name(pkg.exports[c["outer"] - 1]["name"]).lower()
+                                                     == owner_name.lower()))), None)
+                if cand is not None:
+                    link_rec = (cand, slot_want)
+                    break
+            if link_rec is not None:
+                if link_rec[1] == 3:
+                    pred = None
+                else:
+                    pred = link_rec[0]
+            else:
+                chain = member_chain(pkg, kinds, blobs, hit)
+                enum_starts = {d["name"].lower(): d["start"] for d in ue.parse_enum_decls(new_text)}
+                enum_pos = [i for i, (_n, k, _x) in enumerate(chain) if k == "Enum"]
+                if enum_pos:
+                    target = None
+                    for i in enum_pos:
+                        en_start = enum_starts.get(pkg.name(chain[i][0]["name"]).lower(), 0)
+                        if en_start < de["start"]:
+                            target = i
+                            break
+                    if target is not None:
+                        forced_next = chain[target][0]["index"] + 1
+                        pred = chain[target - 1][0] if target > 0 else None
+                    else:
+                        last_i = enum_pos[-1]
+                        pred = chain[last_i][0]
+                        forced_next = chain[last_i][2]
+                elif chain:
+                    pred = chain[-1][0]
+                    forced_next = chain[-1][2]
+            try:
+                link_next = link_member(pkg, blobs, hit, pred, new_index + 1, st, new_next=forced_next)
+            except (ValueError, IndexError, sd.Refused, struct.error) as exc:
+                problems.append("%s.enum %s: the chain does not link (%s)" % (cls_name, ename, exc))
+                continue
+            payload = ue.enum_payload(link_next, ent_idx)
+            rec_flags = export_flags(pkg, kinds)
+            pkg.exports.append({"index": new_index, "class": ecls, "super": 0, "outer": hit["index"] + 1,
+                                "name": name_index, "flags": rec_flags, "size": len(payload),
+                                "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+            blobs[new_index] = payload
+            st["add_rows"] = st.get("add_rows", 0) + 1
+            st["enum_added"] = st.get("enum_added", 0) + 1
+            if new_texts is None:
+                new_texts = {}
+            new_texts[cls_name.lower()] = new_text
+            if kid["index"] not in text_written:
+                st["texts"] += 1
+                if new_text != old:
+                    st["texts_changed"] += 1
+                    if len(text_payload(raw, new_text)) != len(raw):
+                        st["texts_resized"] += 1
+            blobs[kid["index"]] = text_payload(raw, new_text)
+            text_written[kid["index"]] = new_text
+            added[new_index] = (cls_name, "enum:" + ename, len(old), len(new_text), 0, de["start"], 0,
+                                link_next, rec_flags, "enum", name_index, 0, "")
+            st["added"] += 1
+            continue
+        dname = delegate_spec(fname)
+        if dname is not None:
+            # A `delegate NAME(...);` declaration is two class-chain records: a callable `Function` (with its
+            # parameter and return records) and a `__<Name>__Delegate` `DelegateProperty` whose type reference
+            # is that Function. Adding one inserts the declaration into the class text and appends the records
+            # -- the inverse of `--drop ...delegate:NAME` (docs/COMPILE.md). A body-bearing declaration is
+            # refused by name: its script is not compiled here.
+            if state is not None:
+                problems.append("%s.delegate %s: a `delegate` is declared at class level, not in state %r"
+                                % (cls_name, dname, state))
+                continue
+            if delegate_function_export(pkg, kinds, hit, dname) \
+                    or delegate_declaration_export(pkg, kinds, hit, dname):
+                problems.append("%s already carries a delegate %r" % (cls_name, dname))
+                continue
+            kid = child_text_export(pkg, hit)
+            if kid is None:
+                problems.append("%s carries no ScriptText to edit" % cls_name)
+                continue
+            raw = blobs[kid["index"]]
+            old = ue2pkg.text_buffer(raw, "%s.%s" % (pname, cls_name))
+            src = (new_texts or {}).get(cls_name.lower()) if new_texts else None
+            try:
+                if src is not None:
+                    new_text = src
+                elif decl is None:
+                    raise ValueError("--add needs the declaration (delegate:NAME=FILE) or a tree that carries it "
+                                     "(--text-dir)")
+                else:
+                    anchor = class_body_anchor(old) if before is None else before
+                    new_text, _at = insert_declaration(old, decl, anchor)
+            except ValueError as exc:
+                problems.append("%s.%s: %s" % (pname, cls_name, exc))
+                continue
+            if new_texts is not None and cls_name.lower() in new_texts \
+                    and new_texts[cls_name.lower()] != new_text:
+                problems.append("%s: the tree's text and the derived text differ; an add inserts exactly one "
+                                "declaration" % cls_name)
+                continue
+            dspans = [(n, s, e) for n, s, e in _delegate_spans(new_text) if n.lower() == dname.lower()]
+            if len(dspans) != 1:
+                problems.append("%s.delegate %s: the text declares %d such delegates"
+                                % (cls_name, dname, len(dspans)))
+                continue
+            dname_text, ds, de_ = dspans[0]
+            dtext = new_text[ds:de_]
+            if "{" in dtext:
+                problems.append("%s.delegate %s: the declaration carries a body; its script is not compiled here"
+                                % (cls_name, dname))
+                continue
+            semi = dtext.rfind(";")
+            if semi < 0:
+                problems.append("%s.delegate %s: the declaration has no `;`" % (cls_name, dname))
+                continue
+            textpos = ds + semi
+            try:
+                ret, params, _locals = delegate_signature(dtext)
+            except ValueError as exc:
+                problems.append("%s.delegate %s: %s" % (cls_name, dname, exc))
+                continue
+            words = PROPERTY_WORDS or load_type_words()
+            anc = ancestor_texts(pkg, hit, os.path.dirname(getattr(pkg, "path", "") or ""))
+            kids_specs = []
+            bad = None
+            for pmods, ptype, arg_name, pdim in params:
+                try:
+                    kind_k, ref_type = property_kind(ptype, pkg, kinds)
+                except ValueError as exc:
+                    bad = "%s.delegate %s: %s" % (cls_name, dname, exc)
+                    break
+                word = type_word(kind_k, ref_type, words)
+                if word is None:
+                    bad = "%s.delegate %s: the census carries two flag words for %r" % (cls_name, dname, ref_type)
+                    break
+                dim = resolve_dim(pdim, new_text, anc)
+                if dim is None:
+                    bad = "%s.delegate %s: the dimension [%s] is not resolved" % (cls_name, dname, pdim)
+                    break
+                kids_specs.append((arg_name, kind_k, ref_type, param_flags(word, pmods), dim))
+            if bad is None and ret:
+                try:
+                    kind_k, ref_type = property_kind(ret, pkg, kinds)
+                except ValueError as exc:
+                    bad = "%s.delegate %s: %s" % (cls_name, dname, exc)
+                else:
+                    word = type_word(kind_k, ref_type, words)
+                    if word is None:
+                        bad = ("%s.delegate %s: the census carries two flag words for %r"
+                               % (cls_name, dname, ref_type))
+                    else:
+                        kids_specs.append(("ReturnValue", kind_k, ref_type, return_flags(word), 1))
+            if bad:
+                problems.append(bad)
+                continue
+            hcls = property_class_import(pkg, "DelegateProperty")
+            if hcls is None:
+                problems.append("%s: the imports name no DelegateProperty record class" % pname)
+                continue
+            func_class = next((-(i + 1) for i, imp in enumerate(pkg.imports)
+                               if pkg.name(imp["name"]) == "Function"), None)
+            if func_class is None:
+                problems.append("%s: the imports name no Function class" % pname)
+                continue
+            new_index = len(pkg.exports)
+            fnum = new_index + 1
+            holder_num = new_index + 2 + len(kids_specs)
+
+            def _deleg_name(nm_):
+                idx = next((i for i in range(len(pkg.names or [])) if pkg.name(i).lower() == nm_.lower()), None)
+                if idx is None:
+                    idx = len(pkg.names)
+                    pkg.names.append((nm_, NAME_FLAGS if name_flags is None else name_flags))
+                    st["add_names"] += 1
+                return idx
+
+            fname_idx = _deleg_name(dname_text)
+            holder_idx = _deleg_name("__%s__Delegate" % dname_text)
+            try:
+                chain = member_chain(pkg, kinds, blobs, hit)
+            except ValueError as exc:
+                problems.append("%s.delegate %s: %s" % (cls_name, dname, exc))
+                continue
+            entries = [{"node": node, "kind": k, "next": nxt} for node, k, nxt in chain]
+            flink, hlink = None, None
+            for owner_name, own_name, kind_want, slot_want in (link or []):
+                if slot_want == 3 and kind_want == "Class":
+                    flink = (None, 3)
+                    continue
+                cand = next((c for c in pkg.exports
+                             if pkg.name(c["name"]).lower() == own_name.lower()
+                             and kinds.get(c["index"] + 1) == kind_want
+                             and (not owner_name or (0 < c["outer"] <= len(pkg.exports)
+                                                     and pkg.name(pkg.exports[c["outer"] - 1]["name"]).lower()
+                                                     == owner_name.lower()))), None)
+                if cand is None:
+                    continue
+                if kind_want == "Function":
+                    flink = (cand, slot_want)
+                else:
+                    hlink = (cand, slot_want)
+
+            def _ent_idx(rec):
+                return next((i for i, ent in enumerate(entries) if ent.get("node") is rec), None)
+
+            if flink is not None:
+                if flink[0] is None:
+                    fi = 0
+                else:
+                    j = _ent_idx(flink[0])
+                    fi = (j + 1) if j is not None else 0
+            else:
+                fi = None
+                for idx0, ent in enumerate(entries):
+                    if ent["kind"] != "Function":
+                        continue
+                    node = ent["node"]
+                    pay = blobs[node["index"]]
+                    try:
+                        _vals, end = front_at(pay, node["name"], front_len(pkg, node) or 6)
+                        _ln, ftp = pair_at(pay, end)
+                    except (ValueError, IndexError, sd.Refused, struct.error):
+                        continue
+                    if ftp < textpos:
+                        fi = idx0
+                        break
+                if fi is None:
+                    fi = 0
+            entries.insert(fi, {"node": None, "kind": "Function", "new": "func"})
+            prop_pos = {}
+            for d in uv.parse_class_vars(new_text, masked=uv.active_arms(new_text))[0]:
+                prop_pos[("Prop", d["name"].lower())] = d["span"][0]
+            for n_, s_, _e_ in _delegate_spans(new_text):
+                prop_pos[("Del", n_.lower())] = s_
+
+            def _member_pos(nd, kd):
+                nm_ = pkg.name(nd["name"]).lower()
+                if kd == "DelegateProperty" and nm_.startswith("__") and nm_.endswith("__delegate"):
+                    return prop_pos.get(("Del", nm_[2:-len("__delegate")]))
+                if kd in PROPERTY_KINDS or kd == "PointerProperty":
+                    return prop_pos.get(("Prop", nm_))
+                return None
+
+            if hlink is not None:
+                if hlink[0] is None:
+                    hi = 0
+                else:
+                    j = _ent_idx(hlink[0])
+                    hi = (j + 1) if j is not None else len(entries)
+            else:
+                hi = None
+                seen_prop = False
+                for idx0, ent in enumerate(entries):
+                    if ent.get("new"):
+                        if seen_prop:
+                            hi = idx0
+                            break
+                        continue
+                    kd = ent["kind"]
+                    if kd in PROPERTY_KINDS or kd in ("PointerProperty", "DelegateProperty"):
+                        seen_prop = True
+                        here = _member_pos(ent["node"], kd)
+                        if here is None or here > ds:
+                            hi = idx0
+                            break
+                    elif seen_prop:
+                        hi = idx0
+                        break
+                if hi is None:
+                    hi = len(entries)
+            entries.insert(hi, {"node": None, "kind": "DelegateProperty", "new": "holder"})
+
+            def _ent_num(ent_):
+                if ent_.get("new") == "func":
+                    return fnum
+                if ent_.get("new") == "holder":
+                    return holder_num
+                return ent_["node"]["index"] + 1
+
+            for i0, ent in enumerate(entries):
+                if not ent.get("new"):
+                    continue
+                num = _ent_num(ent)
+                ent["next"] = _ent_num(entries[i0 + 1]) if i0 + 1 < len(entries) else 0
+                if i0 == 0:
+                    blobs[hit["index"]] = set_front(blobs[hit["index"]], hit["name"], {3: num},
+                                                    front_len(pkg, hit))
+                    st.setdefault("fronts_touched", set()).add(hit["index"])
+                else:
+                    pv = entries[i0 - 1]
+                    if pv.get("new"):
+                        continue
+                    pn, pk = pv["node"], pv["kind"]
+                    if pk in PROPERTY_KINDS or pk in ("PointerProperty", "Enum", "Const"):
+                        blobs[pn["index"]] = set_prop_next(blobs[pn["index"]], num)
+                    else:
+                        blobs[pn["index"]] = set_front(blobs[pn["index"]], pn["name"], {2: num},
+                                                       front_len(pkg, pn))
+                    st.setdefault("fronts_touched", set()).add(pn["index"])
+            fnext = next(ent["next"] for ent in entries if ent.get("new") == "func")
+            holder_next = next(ent["next"] for ent in entries if ent.get("new") == "holder")
+            kid_index = [new_index + 2 + i for i in range(len(kids_specs))]
+            body = b"\x04\x0b\x47"
+            wide = wide_size(body, table)
+            flags_word = 0x120000
+            line = hr.line_of(new_text, textpos)
+            rec_flags = export_flags(pkg, kinds)
+            fp = function_payload([0, 0, fnext, 0, kid_index[0] if kid_index else 0, fname_idx],
+                                  line, textpos, wide, body, flags_word)
+            pkg.exports.append({"index": new_index, "class": func_class, "super": 0,
+                                "outer": hit["index"] + 1, "name": fname_idx, "flags": rec_flags,
+                                "size": len(fp), "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+            blobs[new_index] = fp
+            st["add_rows"] = st.get("add_rows", 0) + 1
+            for i0, (kname, kkind, ktype, kflags, kdim) in enumerate(kids_specs):
+                kname_idx = _deleg_name(kname)
+                kcls = property_class_import(pkg, kkind)
+                if kcls is None:
+                    problems.append("%s: the imports name no %s record class" % (pname, kkind))
+                    break
+                kref = type_reference(pkg, kinds, ktype) if ktype else 0
+                kmeta = type_reference(pkg, kinds, "Class") if kkind == "ClassProperty" else 0
+                knext = kid_index[i0 + 1] if i0 + 1 < len(kid_index) else 0
+                kpayload = property_payload(knext, kflags, kref, kdim, kmeta, kkind)
+                kidx = kid_index[i0] - 1
+                pkg.exports.append({"index": kidx, "class": kcls, "super": 0, "outer": new_index + 1,
+                                    "name": kname_idx, "flags": rec_flags, "size": len(kpayload),
+                                    "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+                blobs[kidx] = kpayload
+                st["add_rows"] = st.get("add_rows", 0) + 1
+                st["add_children"] = st.get("add_children", 0) + 1
+            hpayload = property_payload(holder_next, 0x400000, fnum, 1, 0, "DelegateProperty")
+            h_index = holder_num - 1
+            pkg.exports.append({"index": h_index, "class": hcls, "super": 0, "outer": hit["index"] + 1,
+                                "name": holder_idx, "flags": rec_flags, "size": len(hpayload),
+                                "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+            blobs[h_index] = hpayload
+            st["add_rows"] = st.get("add_rows", 0) + 1
+            st["delegate_added"] = st.get("delegate_added", 0) + 1
+            added[new_index] = (cls_name, "delegate:" + dname, len(old), len(new_text), line, textpos, 0, fnext,
+                                flags_word, "delegate", fname_idx, 0, "")
+            st["added"] += 1
+            if new_texts is None:
+                new_texts = {}
+            new_texts[cls_name.lower()] = new_text
+            if kid["index"] not in text_written:
+                st["texts"] += 1
+                if new_text != old:
+                    st["texts_changed"] += 1
+                    if len(text_payload(raw, new_text)) != len(raw):
+                        st["texts_resized"] += 1
+            blobs[kid["index"]] = text_payload(raw, new_text)
+            text_written[kid["index"]] = new_text
             continue
         kid = child_text_export(pkg, hit)
         if kid is None:
@@ -6792,7 +7383,8 @@ def run(args):
             # package. Write the record with the bare trailer first, run the emitter over that one package
             # against the tree, and carry the body it compiled into the real pass.
             missing = [sp for sp in add_specs
-                       if var_spec(sp[2]) is None
+                       if var_spec(sp[2]) is None and enum_spec(sp[2]) is None
+                       and delegate_spec(sp[2]) is None
                        and (pname.lower(), sp[0].lower(), (sp[1] or "").lower(), sp[2].lower()) not in bodies]
             if missing:
                 placeholder, st_ph = rebuild_package(
@@ -7263,14 +7855,24 @@ def run_roundtrip(args, bodies, conflicts):
                     fexp, exp_state = cands[0]
             row["state"] = exp_state if exp_state is not None else (state or "")
             vname = var_spec(fname)
+            ename = enum_spec(fname)
+            dname = delegate_spec(fname)
             pexp = None
             if vname is not None and cls_export is not None:
                 vc = var_declaration_export(pkg0, kinds, cls_export, vname)
                 if len(vc) == 1:
                     pexp = vc[0]
+            elif ename is not None and cls_export is not None:
+                ec = enum_declaration_export(pkg0, kinds, cls_export, ename)
+                if len(ec) == 1:
+                    pexp = ec[0]
             try:
                 if vname is not None:
                     decl, nxt, cut_at = var_declaration_text(texts[key][0] if key else "", vname)
+                elif ename is not None:
+                    decl, nxt, cut_at = enum_declaration_text(texts[key][0] if key else "", ename)
+                elif dname is not None:
+                    decl, nxt, cut_at = delegate_declaration_text(texts[key][0] if key else "", dname)
                 else:
                     decl, nxt, cut_at = declaration_text(texts[key][0] if key else "", fname, state=exp_state)
             except ValueError as exc:
@@ -7297,6 +7899,10 @@ def run_roundtrip(args, bodies, conflicts):
                     at += [k["index"] + 1 for k in pkg0.exports if k["outer"] == pexp["index"] + 1]
                 else:
                     at = None
+            elif ename is not None:
+                at = [pexp["index"] + 1] if pexp is not None else None
+            elif dname is not None:
+                at = delegate_record_positions(pkg0, kinds, cls_export, decl, dname)
             else:
                 try:
                     ret_type, params, lcls = signature_of(decl)
@@ -8235,6 +8841,24 @@ def check(_args):
         return 1
     except ValueError:
         pass
+    ddecl, dnext, dat = delegate_declaration_text(dbase, "OnDone")
+    if ddecl != "delegate OnDone(int A);\r\n\r\n" or dnext != "OnCheck" or dat != dbase.index("delegate OnDone"):
+        print("FAIL uscript-package: delegate_declaration_text read %r %r %r" % (ddecl, dnext, dat))
+        return 1
+    if insert_declaration(dcut, ddecl, "@%d" % dat)[0] != dbase:
+        print("FAIL uscript-package: inserting a dropped `delegate` back at its offset is not the original text")
+        return 1
+    try:
+        delegate_signature("delegate bool OnCheck(GUIComponent Sender)\r\n{\r\n\treturn true;\r\n}")
+        print("FAIL uscript-package: a body-bearing delegate declaration was read as a bodyless signature")
+        return 1
+    except ValueError:
+        pass
+    dret, dparams, dloc = delegate_signature("delegate bool OnCheck(out byte Key, optional string Text);")
+    if dret != "bool" or dloc or [(p[0], p[1], p[2]) for p in dparams] != \
+            [(["out"], "byte", "Key"), (["optional"], "string", "Text")]:
+        print("FAIL uscript-package: delegate_signature read %r %r" % (dret, dparams))
+        return 1
     vcut, vinfo = drop_var_declaration(vbase, "Count")
     if "\tvar int Count;\r\n" in vcut or vinfo != (17, 1):
         print("FAIL uscript-package: drop_var_declaration cut %r (%r)" % (vcut, vinfo))
@@ -8460,9 +9084,24 @@ def check(_args):
     if not why or "enum declaration" not in why:
         print("FAIL uscript-package: adding an enum declaration was not refused: %r" % why)
         return 1
+    enew = ebase + "enum ENew\r\n{\r\n\tN_A\r\n};\r\n"
+    if uncompiled_edit_problem(ebase, enew, allowed=("enum:ENew",)) is not None:
+        print("FAIL uscript-package: an enum add the run names was refused: %r"
+              % uncompiled_edit_problem(ebase, enew, allowed=("enum:ENew",)))
+        return 1
+    if uncompiled_edit_problem(ebase, enew, allowed=("enum:EOther",)) is None:
+        print("FAIL uscript-package: an enum add the run does not name was allowed")
+        return 1
     ecut, einfo = drop_enum_declaration(ebase, "EMode")
     if ecut != "class Probe extends Actor;\r\n" or einfo != (len(ebase) - len(ecut), 5):
         print("FAIL uscript-package: drop_enum_declaration cut %r (%r)" % (ecut, einfo))
+        return 1
+    edecl, enext, eat = enum_declaration_text(ebase, "EMode")
+    if edecl != ebase[len("class Probe extends Actor;\r\n"):] or eat != len("class Probe extends Actor;\r\n"):
+        print("FAIL uscript-package: enum_declaration_text read %r %r %r" % (edecl, enext, eat))
+        return 1
+    if insert_declaration(ecut, edecl, "@%d" % eat)[0] != ebase:
+        print("FAIL uscript-package: inserting a dropped `enum` back at its offset is not the original text")
         return 1
     if uncompiled_edit_problem(ebase, ecut, allowed=("enum:EMode",)) is not None:
         print("FAIL uscript-package: a dropped `enum EMode` was refused: %r"
@@ -8705,7 +9344,8 @@ def run_tree_edits(args):
                 text = fh.read()
             with open(declfile, encoding="utf-8", newline="") as fh:
                 decl = fh.read()
-            if var_spec(fname) is not None:
+            if (var_spec(fname) is not None or enum_spec(fname) is not None
+                    or delegate_spec(fname) is not None):
                 anchor = class_body_anchor(text)
             else:
                 anchor = state_anchor(text, state) if state else None
