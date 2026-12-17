@@ -3882,10 +3882,10 @@ the receiver's class` (`PlayerInput.PlayerInput`) and `an operator the image's t
 (`PlayerInput.CheckForDoubleClickMove`, `XBoxPlayerInput.VelToAccel`, `XBoxPlayerInput.PlayerInput`,
 `XBoxPlayerInput.GetComponentAccel`).
 
-**What it does not prove.** Nothing boots; 4 of the 7 declaring classes whose closing group is unlocated
-(`CheatManager`, `PlaylistParserBase`, `StreamTag`, `SGPlayerInput`) still refuse the edit by name; a cross-
-package `within` target whose package import is absent is written with a new package+class import row by code
-that no shipped `--edit` exercised (synthetic in `--check`).
+**What it does not prove.** Nothing boots; when this section was written 4 of the 7 declaring classes whose
+closing group was unlocated (`CheatManager`, `PlaylistParserBase`, `StreamTag`, `SGPlayerInput`) refused the
+edit by name — **updated later 2026-12-17:** all 2,319 locate, and a cross-package `within` target whose
+package import is absent is measured through a build (last section).
 
 ## `dependsOn(...)` compiles when the named class's package is in the dependency chain (measured 2026-12-17)
 
@@ -3947,9 +3947,11 @@ resized, 3,806 pairs exact / 0 differ and 36 pairs moved by exactly the text's l
 payload/text figures are the built `Engine.u` diffed against the shipped one; the first row is its own
 build.
 
-**What it does not prove.** Nothing boots. The fresh-name and fresh-category spellings are still the
-writer's append rule (not a measured compiler rule), a `within` removal a body depends on still fails the
-emitter, and an `extends` change stays refused.
+**What it does not prove.** Nothing boots. A fresh config or category name compiles through the writer's
+append rule, now exercised by a build in each case (`config(ProbeCfg)` and `hidecategories(Object,ProbeCat)`,
+last section); no shipped class spells one, so the spelling the compiler would pick is the writer's rule
+rather than a measured compiler rule. A `within` removal a body depends on still fails the emitter, and an
+`extends` change stays refused.
 
 
 ## An inherited class-modifier word's change cascades across packages (measured 2026-12-17)
@@ -3977,5 +3979,52 @@ Diffing the built packages against the shipped ones finds exactly **13 changed e
 11 descendants read back at their `new_bits` under `CLASS_FLAG_MASK`.
 
 **What it does not prove.** Nothing boots; `GUI.GUI` -`instanced` (235 descendants across `GUI` and
-`StargateMenus`) is planned by the same rule but not measured through a build here; an `extends` change stays
-refused.
+`StargateMenus`) is measured through a build in the last section; an `extends` change stays refused.
+
+## The three class-declaration edges a build had not exercised (measured 2026-12-17)
+
+Each of these was a named gap in the sections above: a cascade that was planned but never built, an import
+rule exercised only by `--check`, and a fresh category name the writer appended without a build showing the
+record takes it. All three run through `tools/build.sh --target hybrid --emit --edit` with the edit file taken
+from the **pre-merge** source tree (`pkg-script-text.py --tree`), so the text is the shipped one plus the edit
+and no line-ending conversion is mixed in; each ran twice with the same package sha256 (deterministic), every
+stage PASS, and nothing boots.
+
+### `GUI.GUI` -`instanced` cascades across two packages
+
+Removing the `instanced` line from `GUI/GUI`'s declaration (`class GUI extends object ...`) runs the
+`--flag-cascade-plan`: it prints `CASCADE GUI` and `CASCADE StargateMenus` and writes **235** descendant rows
+(138 `GUI`, 97 `StargateMenus`); the build treats both packages as expected edits (manifest **16 identical +
+2 expected edits**). `GUI.u` 658,290 -> **658,278** (-12, the removed `\tinstanced\r\n` line), `StargateMenus.u`
+285,884 -> **285,884** bytes:
+
+* `GUI.GUI` `ClassFlags` `0x201013` -> **`0x1013`** at its unchanged 92-byte class payload; **139** Class
+  payloads differ in `GUI.u` (`GUI` + its 138 descendants) and **97** in `StargateMenus.u`, all read back with
+  `0x200000` cleared (`0x201012` -> `0x1012` on the descendants, cascade CSV rows like `gui,controllerbutton`);
+* `GUI.u`'s 5 `Function` payloads (`JoinArray`, `PadLeft`, `PadRight`, `NextToken`, `AllObjectProperties`) move
+  only their line word `-1` (byte 13: `JoinArray` 209 -> 208) and their pair `-12` (byte 17: 35 -> 23), because
+  the removed line shifts both; 795 pairs exact / 0 differ, `texts_changed` 1, `resized` 1.
+
+The built-vs-shipped diff is exactly those 139 + 97 Class payloads, the 5 Functions and `GUI`'s `ScriptText`;
+every other export is byte-identical. Nothing boots.
+
+### A cross-package `within` target appends a package and class import
+
+`Engine/AnimNotify_DestroyEffect` (`class AnimNotify_DestroyEffect extends AnimNotify within StargatePlayer;`;
+`StargatePlayer` is a `StargateGame` class and `Engine` names neither the package nor the class) resolves
+through `resolve_class_ref` / `ensure_class_import`: names 10,406 -> **10,408** (`stargategame`,
+`StargatePlayer` appended), imports 120 -> **122** (121 `Package stargategame` outer 0, 122 `Class
+StargatePlayer` outer -121), exports unchanged at 17,980. The class record's closing group ref moves `-3`
+(`Object`) -> **-122** (`StargatePlayer`) and grows 7 -> **8** bytes, so the class payload 103 -> **104**;
+its `ScriptText` payload 203 -> **225** (+22, the inserted clause); `Engine.u` 3,090,635 -> **3,090,718**.
+Every other payload is byte-identical, 3,842 pairs exact / 0 differ, `texts_changed` 1, `resized` 2, manifest
+**17 identical + 1 expected edit**.
+
+### A fresh category name is appended and lands in the record's list
+
+`Engine/Sound` `hidecategories(Object)` -> `hidecategories(Object,ProbeCat)` (`ProbeCat` is in no shipped
+name table): names 10,406 -> **10,407** (`probecat` appended), imports unchanged at 120, exports unchanged at
+17,980. The record's categories list `Object` -> **`Object probecat`**, the closing group 7 -> **10** bytes
+and the class payload 108 -> **111**; `ScriptText` 1,563 -> **1,572** (+9, the edited word); `Engine.u`
+3,090,635 -> **3,090,661**. Every other payload is byte-identical, 3,842 pairs exact / 0 differ, manifest
+**17 identical + 1 expected edit**.

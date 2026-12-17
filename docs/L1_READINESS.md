@@ -2369,5 +2369,38 @@ stage 6, where `rebuild_package` rewrites each descendant's `ClassFlags` dword (
 11 rows; `Engine.u` 3,090,635 -> **3,090,621** (`Texture` 0x152 -> 0x112, text 2,871 -> 2,857; 4 Engine
 descendants moved to 0x112/0x12); `Fire.u` 15,474 -> **15,474 bytes** (same size, new sha256), 7 Class
 exports moved (0x112/0x113). The built-vs-shipped diff is exactly those 12 Class payloads plus `Texture`'s
-`ScriptText`. Nothing boots; `GUI.GUI`'s 235-descendant `instanced` cascade is not measured through a build;
-an `extends` change stays refused.
+`ScriptText`. Nothing boots; `GUI.GUI`'s 235-descendant `instanced` cascade is measured through a build in
+the last section; an `extends` change stays refused.
+
+## The three class-declaration edges a build had not exercised (measured 2026-12-17)
+
+These close the named gaps on this page and on `docs/COMPILE.md`: `GUI.GUI` -`instanced` across `GUI` and
+`StargateMenus`, a cross-package `within` target whose package import the package lacks, and a fresh
+category name appended to a closing group's list.
+
+* **`GUI.GUI` -`instanced`** (edit file from the pre-merge tree; `tools/build.sh --target hybrid --emit
+  --edit`, every stage PASS, manifest **16 identical + 2 expected edits**, deterministic across two runs):
+  the cascade plan prints `CASCADE GUI` / `CASCADE StargateMenus` and writes 235 descendant rows (138 GUI, 97
+  StargateMenus). `GUI.u` 658,290 -> **658,278** (-12, the removed line), `StargateMenus.u` 285,884 ->
+  **285,884** bytes. `GUI.GUI` `ClassFlags` 0x201013 -> **0x1013** at an unchanged 92-byte payload; **139**
+  Class payloads differ in `GUI.u` (the class + 138 descendants) and **97** in `StargateMenus.u`, all with
+  0x200000 cleared (0x201012 -> 0x1012 on descendants). `GUI.u`'s 5 class-level Functions after the line
+  (`JoinArray`, `PadLeft`, `PadRight`, `NextToken`, `AllObjectProperties`) move their line word -1 and their
+  pair -12; 795 pairs exact / 0 differ; the built-vs-shipped diff is exactly the 139 + 97 Class payloads, the
+  5 Functions and `GUI`'s `ScriptText`.
+* **A cross-package `within` target** (`Engine/AnimNotify_DestroyEffect` gains `within StargatePlayer`, a
+  `StargateGame` class neither imported nor named in `Engine`; manifest **17 identical + 1 expected edit**):
+  `ensure_class_import` appends names 10,406 -> **10,408** (`stargategame`, `StargatePlayer`) and imports 120
+  -> **122** (121 `Package` outer 0, 122 `Class` outer -121); the closing group's ref -3 (`Object`) ->
+  **-122** (`StargatePlayer`), group 7 -> **8** bytes, class payload 103 -> **104**, `ScriptText` 203 -> **225**
+  (+22), `Engine.u` 3,090,635 -> **3,090,718**; every other payload is byte-identical, 3,842 pairs exact.
+* **A fresh category name** (`Engine/Sound` `hidecategories(Object)` -> `hidecategories(Object,ProbeCat)`;
+  manifest **17 identical + 1 expected edit**): names 10,406 -> **10,407** (`probecat` appended), imports and
+  exports unchanged (120, 17,980); the record's list `Object` -> **`Object probecat`**, group 7 -> **10**
+  bytes, class payload 108 -> **111**, `ScriptText` 1,563 -> **1,572** (+9), `Engine.u` 3,090,635 ->
+  **3,090,661**; every other payload is byte-identical, 3,842 pairs exact.
+
+**What it does not prove.** Nothing boots; the edit files must come from the pre-merge tree (a file taken from
+the post-merge `source-tree` of a class that has a defaults block is split by `--split-edit-source` and its
+text loses CRLF, which is a line-ending difference in the measured text rather than part of the edit — the
+three runs here take `pkg-script-text.py --tree` output directly). An `extends` change stays refused.

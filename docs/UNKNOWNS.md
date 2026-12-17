@@ -9068,6 +9068,20 @@ resized, 36 pairs moved by the text's length). `config`/`hidecategories`/`showca
 compile on all 2,319; an `extends` change stays refused and a `dependsOn` target outside the chain stays
 refused.
 
+**Updated again 2026-12-17 (fresh-category name and cross-package `within`, both through a build):** a fresh
+category name is appended and lands in the record's list: `Engine/Sound` `hidecategories(Object)` ->
+`hidecategories(Object,ProbeCat)` appends the name (`probecat`, names 10,406 -> 10,407), grows the list
+`Object` -> `Object probecat`, the group 7 -> 10 bytes and the class payload 108 -> 111 (`Engine.u`
+3,090,635 -> 3,090,661; its `ScriptText` 1,563 -> 1,572; every other payload byte-identical, 3,842 pairs
+exact, manifest 17 identical + 1 expected edit). A `within` target in another package the edited package
+neither imports nor names appends both import rows: `Engine/AnimNotify_DestroyEffect` +`within StargatePlayer`
+(`StargateGame`) appends names `stargategame`, `StargatePlayer` (10,406 -> 10,408) and imports 120 -> 122 (a
+`Package` row outer 0 and a `Class` row outer -121), moves the group ref -3 (`Object`) -> **-122**
+(`StargatePlayer`), group 7 -> 8 bytes, class payload 103 -> 104, `ScriptText` 203 -> 225 (+22), `Engine.u`
+3,090,635 -> 3,090,718; every other payload byte-identical, 3,842 pairs exact, manifest 17 identical + 1
+expected edit. Both were deterministic across two runs; nothing boots. `extends` remains the one refused
+class-declaration edit.
+
 ## U75. An inherited class modifier word's change -- answered: the rule reproduces 2,204 of 2,204 and the cascade is written (measured 2026-12-17)
 
 `safereplace` 0x40 and `instanced` 0x200000 are inherited `ClassFlags` words (`Engine.Texture`'s 12-class
@@ -9101,9 +9115,19 @@ CSV loader and the own-bit empty case on a synthetic chain. Measured through `to
 edits**, nothing boots): the plan names `Engine Fire` and 11 rows; `Engine.u` 3,090,635 -> 3,090,621
 (`Texture` 0x152 -> 0x112, 4 Engine descendants moved), `Fire.u` 15,474 -> 15,474 bytes (7 Fire descendants
 moved); the built-vs-shipped diff is exactly the 12 Class payloads plus `Texture`'s `ScriptText`, and all 11
-descendants read back at their `new_bits`. `GUI.GUI` -`instanced` (235 descendants) is planned by the same
-rule but not measured through a build. **What remains open:** an `extends` change; a `dependsOn` target in a
-package outside the chain (U74).
+descendants read back at their `new_bits`. `GUI.GUI` -`instanced` (235 descendants) is measured through a
+build in the update below. **What remains open:** an `extends` change; a `dependsOn` target in a package
+outside the chain (U74).
+
+**Updated again 2026-12-17 (`GUI.GUI` -`instanced` through a build):** removing `instanced` from `GUI/GUI`'s
+declaration runs the cascade plan over **235** descendants (138 `GUI`, 97 `StargateMenus`) and the build
+(`tools/build.sh --target hybrid --emit --edit`; every stage PASS, manifest **16 identical + 2 expected
+edits**, deterministic across two runs, nothing boots) rewrites `GUI.GUI` `ClassFlags` 0x201013 -> **0x1013**
+(unchanged 92-byte payload), **139** Class payloads in `GUI.u` (the class + 138 descendants) and **97** in
+`StargateMenus.u` (0x200000 cleared; descendants 0x201012 -> 0x1012). `GUI.u` 658,290 -> **658,278** (-12, the
+removed line; its 5 class-level Functions after it shift line -1 and pair -12; 795 pairs exact / 0 differ),
+`StargateMenus.u` 285,884 -> **285,884** bytes; the built-vs-shipped diff is exactly the 139 + 97 Class
+payloads, the 5 Functions and `GUI`'s `ScriptText`. An `extends` change stays refused.
 
 ## U76. Which Epic build the engine was cut from, and what `ENGINE_VERSION` 4236 counts — open (measured 2026-12-16)
 
