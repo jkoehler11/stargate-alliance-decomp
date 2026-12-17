@@ -25010,3 +25010,41 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Gates.** `make ci` (`uscript-classflags --check`, `uscript-classgroup --check` and `uscript-package
   --check` incl. the new `changed_flag_descendants` synthetic chain; `sh -n tools/build.sh`), the six
   measured builds above, the artifact index/hashes loop.
+
+
+### Execution notes (2026-12-17, the closing group's dependency array, a `within X` change, and `dependsOn(...)`)
+
+- **Task.** PLAN 6.1's compile stage: the closing group's first names array (the class's dependency packages)
+  had only a loose locator check, and the refusal lines left by the previous note -- a `within X` change and
+  a `dependsOn(...)` class declaration word -- plus a measured rule for the dependency array.
+- **The rules.** `tools/uscript-package.py`: `class_dependencies` (deduplicated ancestor package chain, own
+  package first), `class_depends_words`, `class_name_packages`, `ensure_class_import` (the measured
+  `{class_package: Core, class: Class, outer: -package}` row, appending a package import when absent),
+  `resolve_class_ref`, `class_group_ref_name`, `class_group_rows`; `apply_class_group_edits` validates the
+  shipped dependency array, `ConfigName`, categories and `Within` against the old declaration's rules, rewrites
+  `Within` (from own `within X`, else `within_inherited`, else `Object`) and admits `dependsOn(...)` only when
+  every target class's package is in the chain; `uncompiled_edit_problem` admits a `within` change and
+  `dependson` tokens (only `extends` still refused); `apply_class_flag_edits` lets `dependson` through.
+  `tools/uscript-classgroup.py`: the census adds `deps_ok` and `within_inherited` columns, the locator now
+  requires the dependency chain, and `--check` drives the chain rule, a wrong-order refusal and the columns.
+- **Measured** (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, manifest **17 identical + 1
+  expected edit**, nothing boots): `Engine/LevelInfo` +`within Actor` gives `Engine.u` 3,090,635 ->
+  **3,090,648**, group ref **-3 (`Object`) -> 2 (`Actor`)** at an unchanged 868-byte payload, text payload
+  resized, 31 pairs moved by exactly the text's length; `Engine/Mutator` `DependsOn(GameInfo)` ->
+  `DependsOn(CacheManager)` gives **3,090,643** (+8 text only, no record field); `Engine/PlayerInput`
+  removing `within PlayerController` fails stage 6 `repack` with `no emitted body for PlayerInput.PlayerInput
+  (class)` and the emitter's member/operator residue (the bodies lost the outer class's scope); `Engine/Mutator`
+  `DependsOn(SGPlayerInput)` fails with the dependency-array refusal naming `stargategame`. The census reads
+  **2,319 class texts**: 5 declare `dependsOn` (6 tokens, all targets in the chain) and 7 declare `within`;
+  `deps_ok` agrees on **1,657 of 1,657** located rows (order included, 40 distinct arrays).
+- **Docs.** `docs/COMPILE.md` (three new sections and six stale refusal sentences corrected in place),
+  `docs/L1_READINESS.md` (three sections and the old refusal sentence updated), `docs/UNKNOWNS.md` U74/U75
+  updated in place, `Makefile` class-group help line, this note. `inventory/class_group_rule.csv`
+  regenerated with the two new columns; artifact index/hashes loop re-run.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); an `extends` change,
+  the inherited-word `ClassFlags` cascade, a middle removal from the name table, and the 662 classes with an
+  unlocated closing group stay refused by name.
+- **Gates.** `make ci` (`uscript-classgroup --check`, `uscript-package --check` incl. the new
+  `class_dependencies`/`resolve_class_ref` synthetic probes and the `within`/`dependsOn` admission), `sh -n
+  tools/build.sh`, the measured builds above, the artifact index/hashes loop.
+

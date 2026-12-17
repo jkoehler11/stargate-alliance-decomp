@@ -11,7 +11,9 @@ class's own `ScriptText` declaration:
 * **the categories list** -- the group's second array against the chain rule `uscript-package.class_categories`
   (ancestors root-first: an own `showcategories(...)` removes a name, an own `hidecategories(...)` appends);
 * **`Within`** -- the group's reference against a declared `within X`, else the nearest ancestor's
-  declaration (`class_within` inheritance), else the `Object` import/export.
+  declaration (`class_within` inheritance, `within_inherited`), else the `Object` import/export;
+* **the dependency package array** -- the group's first names array against `uscript-package.class_dependencies`
+  (the deduplicated ancestor package chain, own package first; `deps_ok`, added 2026-12-17);
 
 A span comes from two places (`located_by`):
 
@@ -69,7 +71,7 @@ def _pkgmod():
 ARTIFACT = "class_group_rule.csv"
 COLUMNS = ["package", "class", "start", "stop", "names", "cfg_decl", "cfg_record", "cfg_ok",
            "hide_decl", "show_decl", "list_record", "list_ok", "within_decl", "ref_name", "within_expected",
-           "within_ok", "located_by"]
+           "within_ok", "deps_ok", "within_inherited", "located_by"]
 LOCATED_BY = ("tail-run", "declaration-rule")
 
 
@@ -132,13 +134,23 @@ def within_expected(own_within, key, withins, sup):
     return "Object"
 
 
-def locate_by_declaration(pay, s0, stop, nnames, pkg, exp_cfg, exp_list, own_pkg, all_pkgs):
+def inherited_within(key, withins, sup):
+    """The nearest ancestor's own `within X` declaration, or the empty string when none declares one."""
+    for a in ancestor_keys(key[0], key[1], sup):
+        w = withins.get(a)
+        if w:
+            return w
+    return ""
+
+
+def locate_by_declaration(pay, s0, stop, nnames, pkg, exp_cfg, exp_list, own_pkg, all_pkgs, exp_deps=None):
     """The unique offset in `[s0, stop)` whose closing group parses to the declaration rules, or `None`.
 
     A candidate must end exactly on `stop` (`uscript-package.parse_class_group`), carry a duplicate-free
-    dependency names array naming only packages and the class's own package, and match the declaration's
-    `ConfigName` (`class_config_expected`) and categories list (`class_categories`). Two such starts are
-    ambiguous and refused (`None`).
+    dependency names array naming only packages and the class's own package (and equal to `exp_deps`, the
+    ancestor package chain rule `class_dependencies`, when given), and match the declaration's `ConfigName`
+    (`class_config_expected`) and categories list (`class_categories`). Two such starts are ambiguous and
+    refused (`None`).
     """
     usp = _usp()
     hits = []
@@ -148,6 +160,8 @@ def locate_by_declaration(pay, s0, stop, nnames, pkg, exp_cfg, exp_list, own_pkg
             continue
         nm = [pkg.name(v).lower() for v in g["names"]]
         if len(set(nm)) != len(nm) or own_pkg not in nm or any(x not in all_pkgs for x in nm):
+            continue
+        if exp_deps is not None and nm != [str(x).lower() for x in exp_deps]:
             continue
         if pkg.name(g["cfg"]).lower() != str(exp_cfg).lower():
             continue
@@ -213,6 +227,8 @@ def census(system_dir, outdir):
             mods = cd[3] if cd is not None else ()
             within = cd[2] if cd is not None else ""
             anc = usp.class_ancestor_words(key[0], key[1], words=words, sup=sup)
+            deps = usp.class_dependencies(key[0], key[1], sup=sup)
+            inh_within = inherited_within(key, withins, sup)
             pos = loc.get(key)
             by = "tail-run"
             if pos is None:
@@ -223,7 +239,8 @@ def census(system_dir, outdir):
                 pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
                 s = locate_by_declaration(pay, run[0], run[1], nnames, pkg,
                                           usp.class_config_expected(mods, anc),
-                                          usp.class_categories(mods, anc), pname.lower(), all_pkgs)
+                                          usp.class_categories(mods, anc), pname.lower(), all_pkgs,
+                                          exp_deps=deps)
                 if s is None:
                     stats["no_parse"] += 1
                     continue
@@ -236,9 +253,11 @@ def census(system_dir, outdir):
             row = {"package": pname, "class": cls, "start": start, "stop": stop, "names": "", "cfg_decl": "",
                    "cfg_record": "", "cfg_ok": "n/a", "hide_decl": "", "show_decl": "", "list_record": "",
                    "list_ok": "n/a", "within_decl": "", "ref_name": "", "within_expected": "",
-                   "within_ok": "n/a", "located_by": by}
+                   "within_ok": "n/a", "deps_ok": "n/a", "within_inherited": inh_within,
+                   "located_by": by}
             if g is None:
                 row["cfg_ok"] = row["list_ok"] = row["within_ok"] = "no-parse"
+                row["deps_ok"] = "no-parse"
                 rows.append(row)
                 stats["not_parsed"] += 1
                 continue
@@ -264,6 +283,7 @@ def census(system_dir, outdir):
                 "list_ok": "yes" if [x.lower() for x in rec_list] == [x.lower() for x in exp_list] else "no",
                 "within_decl": within, "ref_name": ref_name, "within_expected": exp_within,
                 "within_ok": "yes" if ref_name.lower() == exp_within.lower() else "no",
+                "deps_ok": "yes" if [x.lower() for x in rec_names] == deps else "no",
             })
             if row["cfg_ok"] == "yes":
                 stats["cfg_yes"] += 1
@@ -277,6 +297,10 @@ def census(system_dir, outdir):
                 stats["within_yes"] += 1
             else:
                 stats["within_no"] += 1
+            if row["deps_ok"] == "yes":
+                stats["deps_yes"] += 1
+            else:
+                stats["deps_no"] += 1
             rows.append(row)
     os.makedirs(outdir, exist_ok=True)
     path = os.path.join(outdir, ARTIFACT)
@@ -285,12 +309,13 @@ def census(system_dir, outdir):
         w.writeheader()
         w.writerows(rows)
     print("wrote %s: %d row(s) (%d tail-run, %d declaration-rule located, %d not located, %d no-parse); "
-          "cfg yes %d no %d; list yes %d no %d; within yes %d no %d"
+          "cfg yes %d no %d; list yes %d no %d; within yes %d no %d; deps yes %d no %d"
           % (path, len(rows), stats["located"] - stats["located_declaration"],
              stats["located_declaration"], stats["not_located"], stats["no_parse"],
              stats["cfg_yes"], stats["cfg_no"], stats["list_yes"], stats["list_no"],
-             stats["within_yes"], stats["within_no"]))
-    return 0 if stats["cfg_no"] == 0 and stats["list_no"] == 0 and stats["within_no"] == 0 else 1
+             stats["within_yes"], stats["within_no"], stats["deps_yes"], stats["deps_no"]))
+    return 0 if (stats["cfg_no"] == 0 and stats["list_no"] == 0 and stats["within_no"] == 0
+                 and stats["deps_no"] == 0) else 1
 
 
 def _read_csv(path):
@@ -339,11 +364,35 @@ def check():
             print("FAIL uscript-classgroup: %s.%s within_ok disagrees with ref_name/within_expected"
                   % (row["package"], row["class"]))
             return 1
+        if row["deps_ok"] not in ("yes", "no-parse"):
+            print("FAIL uscript-classgroup: %s.%s deps_ok %r"
+                  % (row["package"], row["class"], row["deps_ok"]))
+            return 1
+        if row["deps_ok"] == "no":
+            print("FAIL uscript-classgroup: %s.%s dependency names array does not follow the chain rule"
+                  % (row["package"], row["class"]))
+            return 1
+        if row["within_ok"] != "no-parse":
+            _wexp = row["within_decl"] or row["within_inherited"] or "Object"
+            if _wexp.lower() != row["within_expected"].lower():
+                print("FAIL uscript-classgroup: %s.%s within_expected %r disagrees with within_decl/"
+                      "within_inherited (%r)" % (row["package"], row["class"],
+                                                 row["within_expected"], _wexp))
+                return 1
     if not by_kind["tail-run"] or not by_kind["declaration-rule"]:
         print("FAIL uscript-classgroup: %s carries %r located_by rows" % (ARTIFACT, dict(by_kind)))
         return 1
     # The writer's group words are the declaration words the census scored.
     assert usp.CLASS_GROUP_WORDS == frozenset(("config", "hidecategories", "showcategories"))
+    # Dependency array: the ancestor package chain, deduplicated, own package first.
+    _dsup = {("p", "c"): ("q", "b"), ("q", "b"): ("q", "a"), ("q", "a"): ("", ""),
+             ("p", "own"): ("p", "c")}
+    if (usp.class_dependencies("p", "c", sup=_dsup) != ["p", "q"]
+            or usp.class_dependencies("q", "b", sup=_dsup) != ["q"]
+            or usp.class_dependencies("p", "own", sup=_dsup) != ["p", "q"]
+            or usp.class_dependencies("z", "none", sup=_dsup) != ["z"]):
+        print("FAIL uscript-classgroup: class_dependencies does not follow the ancestor package chain")
+        return 1
     # Synthetic probes: the codec round-trips, and the chain rule removes then appends.
     g = usp.parse_class_group(usp.class_group_bytes([1, 2, 3], -7, 4, [5, 6]), 0,
                               len(usp.class_group_bytes([1, 2, 3], -7, 4, [5, 6])), 16)
@@ -392,8 +441,13 @@ def check():
     grp = usp.class_group_bytes([4, 0], -2, 2, [0])
     pay = bytes(body) + grp
     if locate_by_declaration(pay, 2, len(pay), len(pkg.names), pkg, "system", ["engine"],
-                             "mypkg", {"engine", "core", "mypkg"}) != 6:
+                             "mypkg", {"engine", "core", "mypkg"}, exp_deps=["mypkg", "engine"]) != 6:
         print("FAIL uscript-classgroup: locate_by_declaration did not find the synthetic group at 6")
+        return 1
+    if locate_by_declaration(pay, 2, len(pay), len(pkg.names), pkg, "system", ["engine"],
+                             "mypkg", {"engine", "core", "mypkg"}, exp_deps=["engine", "mypkg"]) is not None:
+        print("FAIL uscript-classgroup: locate_by_declaration admitted a dependency order the chain "
+              "rule does not give")
         return 1
     if locate_by_declaration(pay, 2, len(pay), len(pkg.names), pkg, "user", ["engine"],
                              "mypkg", {"engine", "core", "mypkg"}) is not None:
@@ -407,10 +461,11 @@ def check():
         return 1
     n_yes = sum(1 for r in rows if r["cfg_ok"] == "yes")
     print("ok   uscript-classgroup: %d located class record(s) (%d tail-run, %d declaration-rule), "
-          "cfg agreed %d, list agreed %d, within agreed %d"
+          "cfg agreed %d, list agreed %d, within agreed %d, deps agreed %d"
           % (len(rows), by_kind["tail-run"], by_kind["declaration-rule"], n_yes,
              sum(1 for r in rows if r["list_ok"] == "yes"),
-             sum(1 for r in rows if r["within_ok"] == "yes")))
+             sum(1 for r in rows if r["within_ok"] == "yes"),
+             sum(1 for r in rows if r["deps_ok"] == "yes")))
     return 0
 
 

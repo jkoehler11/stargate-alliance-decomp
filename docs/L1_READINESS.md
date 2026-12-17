@@ -2246,7 +2246,11 @@ by name (`Engine/GameInfo` `config(Tweak_MP_GameModes)` -> `config(User)`: stage
 
 **What it does not prove.** Nothing boots; the classes the group does not parse (1,335 of 2,319) keep the
 refusal, a `config(...)` word added or removed has no record rule, and `dependsOn`/`instanced`/`safereplace`
-and `extends`/`within` changes stay refused.
+and `extends`/`within` changes stay refused. **Updated later (2026-12-17):** the declaration rule locates the
+group on 1,657 of 2,319 and `class_group_rule.csv` gains `deps_ok` (ancestor package chain, 1,657 of 1,657)
+and `within_inherited`; `config(...)` add/remove, `safereplace`/`instanced`, a `within X` change and
+`dependsOn(...)` compile (the sections at the end of this page); 662 classes keep the refusal, and an
+`extends` change and the inherited-word cascade stay refused.
 
 ## A raw latin-1 `--edit` file reads (measured 2026-12-17)
 
@@ -2301,3 +2305,33 @@ only the package the edit names, so `changed_flag_descendants` enumerates the de
 moves and `apply_class_flag_edits` refuses the edit by name (`Engine/Texture` -`safereplace`: 11 descendant
 classes named, stage 6 FAIL). `--check` drives the helper on a synthetic chain: a descendant that spells the
 word itself and an own-bit change do not move. Nothing boots; the cascade is not written.
+
+
+## The closing group's dependency array is the ancestor package chain (measured 2026-12-17)
+
+`inventory/class_group_rule.csv` (1,657 rows) gains `deps_ok` and `within_inherited`:
+`uscript-package.class_dependencies` reproduces the record's first names array -- the class's own package
+then its `Super` chain's packages, deduplicated, in order -- on **1,657 of 1,657** rows. `within_inherited` is
+the nearest ancestor's declared `within X` (empty when none), and the census read all 2,319 class texts for
+`within` declarations: **7** declare one (3 located, 3 unlocated, 1 in `StargateGame`), and
+`Engine.XBoxPlayerInput` carries the inherited `PlayerController`.
+
+## A class declaration's `within X` change compiles into its group reference (measured 2026-12-17)
+
+`apply_class_group_edits`/`resolve_class_ref`/`class_group_ref_name` check the shipped `Within` reference
+against `within_expected`, resolve a new `within X` (or the inherited/`Object` default on removal) to this
+package's `Class` export or a `Class` import, and append the package+class import rows when the package names
+none. `Engine/LevelInfo` +`within Actor`: `Engine.u` 3,090,635 -> **3,090,648**, group ref **-3 (`Object`) ->
+2 (`Actor`)**, payload 868 bytes unchanged, manifest **17 identical + 1 expected edit**, every stage PASS.
+Removing `within PlayerController` from `Engine/PlayerInput` is refused at the emitter (bodies lose the
+outer class's members: `no emitted body for PlayerInput.PlayerInput (class)` plus the `member that is not a
+property` and `operator the image's table does not install` residue rows; stage 6 FAIL). Nothing boots.
+
+## `dependsOn(...)` compiles when its target's package is in the chain (measured 2026-12-17)
+
+Five class texts spell `DependsOn` (6 tokens), all naming classes whose package the dependency chain already
+carries. `Engine/Mutator` `DependsOn(GameInfo)` -> `DependsOn(CacheManager)` gives `Engine.u` 3,090,635 ->
+**3,090,643** (text only, +8; 30 pairs moved by the text's length; no record field changed), every stage PASS,
+manifest **17 identical + 1 expected edit**. `DependsOn(SGPlayerInput)` (package `stargategame` outside
+`Engine`'s chain) is refused by name at stage 6. Nothing boots; an `extends` change and the inherited-word
+`ClassFlags` cascade stay refused.

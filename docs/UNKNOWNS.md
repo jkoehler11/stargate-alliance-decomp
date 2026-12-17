@@ -9024,7 +9024,8 @@ nothing boots): `Engine/Player` `config(User)` -> `config(System)` 3,090,635 -> 
 the 407 classes declaring `config(...)` split 406/1 on bit 0x4 while 1,155 non-declaring classes also carry
 it. **What remains open:** the 662 classes whose closing group is not located (427 with a run the rule does
 not place, 235 with none) refuse these edits by name; a fresh name is appended as the declaration spells it
-lowercased; `dependsOn(...)` and `extends`/`within` stay refused. Also measured: a raw latin-1 `--edit` file
+lowercased; an `extends` change stays refused (`dependsOn(...)` and a `within X` change compile since the
+update at the end of this entry). Also measured: a raw latin-1 `--edit` file
 reads through `tree_texts`' latin-1 fallback (`Engine/CacheManager` +`editinlinenew`, 3,090,635 -> 3,090,650,
 `ClassFlags` 0x11A -> 0x111A).
 
@@ -9037,6 +9038,18 @@ compiles** (measured: `Engine/Player` -`config(User)` 3,090,635 -> 3,090,619; de
 3,090,670, names 10,406 -> 10,407). `safereplace`/`instanced` are modelled; see U75.
 
 
+
+**Updated again 2026-12-17 (dependency array, `within`, `dependsOn`):** the closing group's first names array
+is the deduplicated ancestor package chain, own package first (`class_dependencies`): **1,657 of 1,657**
+located rows (`deps_ok` column; order included), and `within_inherited` records the nearest ancestor's
+declared `within` (7 class texts declare one). `Within` edits compile: `Engine/LevelInfo` +`within Actor`
+moves the group ref `-3 (Object)` -> `2 (Actor)` at an unchanged 868-byte payload (`Engine.u` 3,090,635 ->
+3,090,648, manifest 17 identical + 1 expected edit); removing `within PlayerController` from `PlayerInput`
+is refused by the emitter because its bodies lose the outer class's members (stage 6 FAIL). `dependsOn(...)`
+compiles when every named class's package is already in the chain: `Engine/Mutator` `DependsOn(GameInfo)` ->
+`DependsOn(CacheManager)` gives 3,090,643 (text only); `DependsOn(SGPlayerInput)` is refused by name
+(`stargategame` outside `Engine`'s chain). `extends` changes stay refused.
+
 ## U75. An inherited class modifier word's change -- the rule and a refusal until the cascade is written (measured 2026-12-17)
 
 `safereplace` 0x40 and `instanced` 0x200000 are inherited `ClassFlags` words (`Engine.Texture`'s 12-class
@@ -9048,7 +9061,11 @@ that does not spell the word itself, across packages: `Engine.Texture` 11 (4 `En
 the edited class's dword and `--only` compiles only its package, so `changed_flag_descendants` enumerates the
 moved descendants and `apply_class_flag_edits` refuses such an edit by name (`Engine/Texture` -`safereplace`
 fails stage 6 `repack` rc=1 naming 11 descendants in engine, fire). **What remains open:** the cascade itself
-(rewriting the affected packages' dwords in the same build); `extends`/`within` and `dependsOn(...)` class
-declaration edits stay refused. The `Engine.TexModifier` -`noteditinlinenew` build that opened
+(rewriting the affected packages' dwords in the same build) and an `extends` change; `within X` and
+`dependsOn(...)` compile since U74's last update. The `Engine.TexModifier` -`noteditinlinenew` build that opened
 `TexMatrix`'s expectation gap is corrected in `docs/COMPILE.md`. An edit of an **own** word (e.g.
 `abstract`) or a change to a word a descendant spells itself moves nothing and still compiles.
+
+
+**Updated 2026-12-17:** `within X` and `dependsOn(...)` class declaration edits compile (U74's last update);
+the cascade and an `extends` change remain open.
