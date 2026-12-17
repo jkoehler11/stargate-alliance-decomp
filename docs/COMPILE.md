@@ -3559,9 +3559,9 @@ and `rewrite_class_flags` on both the `front_len` and `store_head` tail shapes.
 located by the sixteen-zero witness (the section at the end of this page) and its dword written; a change to
 `extends` is refused (a `within X` change and `dependsOn(...)` compile since the sections at the end of this
 page), an inherited word whose change moves a descendant's bits
-is refused by name until the cascade is written (the section at the end of this page), and
-`config(...)`/`hidecategories(...)`/`showcategories(...)` compile their own record fields instead of a dword
-(the sections at the end of this page).
+is written across every moved descendant's package since the cascade section at the end of this page,
+and `config(...)`/`hidecategories(...)`/`showcategories(...)` compile their own record fields instead of a
+dword (the sections at the end of this page).
 
 ## An inline-struct member that is itself a nested inline `struct` or a `delegate<X>` compiles with the member (measured 2026-12-17)
 
@@ -3620,13 +3620,13 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 | edit | result |
 |---|---|
 | `Engine/LevelInfo` +`transient` (inherited word, own declaration) | `Engine.u` 3,090,635 -> **3,090,645**; `ClassFlags` **0x4000836 -> 0x400083E** (bit 3 set), class payload 868 bytes unchanged, text +10 characters |
-| `Engine/TexModifier` -`noteditinlinenew` (own negation removed -> ancestor `Modifier`'s `editinlinenew`) | `Engine.u` 3,090,635 -> **3,090,616**; `ClassFlags` **0x2012 -> 0x3012** (bit 12 set), class payload 109 bytes unchanged, text 1,165 -> 1,146 characters. **Corrected in the next note:** the build moved only the edited class's dword; `Engine.TexMatrix`, which inherits from it and declares neither word, stayed at 0x2012 where the rule now expects 0x3012 -- the writer now refuses such an edit by name (the section at the end of this page) |
+| `Engine/TexModifier` -`noteditinlinenew` (own negation removed -> ancestor `Modifier`'s `editinlinenew`) | `Engine.u` 3,090,635 -> **3,090,616**; `ClassFlags` **0x2012 -> 0x3012** (bit 12 set), class payload 109 bytes unchanged, text 1,165 -> 1,146 characters. **Corrected in the next note:** the build moved only the edited class's dword; `Engine.TexMatrix`, which inherits from it and declares neither word, stayed at 0x2012 where the rule now expects 0x3012 -- the writer then refused such an edit by name; **updated 2026-12-17:** the cascade is written and the edit now rewrites `TexMatrix` too (last section) |
 | `Engine/CacheManager` +`editinlinenew` (a class `class_record_chain.csv` does not locate) | `Engine.u` 3,090,635 -> **3,090,649**; `ClassFlags` **0x11A -> 0x111A** (bit 12 set), class payload 95 bytes unchanged, text 6,397 -> 6,411 characters |
 
 **What it does not prove.** Nothing boots; the edits are the disc experiment's input. `dependsOn(...)` and a `within X` change compile since the sections at the end of this page, an `extends` change
 is refused, and an inherited word's change that
-would move a descendant's bits is refused by name until the cascade is written (the section at the end of this
-page); `safereplace`/`instanced` write their bits and
+would move a descendant's bits writes its cascade across every moved descendant's package since the cascade
+section at the end of this page; `safereplace`/`instanced` write their bits and
 `config(...)`/`hidecategories(...)`/`showcategories(...)` compile their closing-group fields (the sections at
 the end of this page). An `--edit` file follows the extracted tree's UTF-8-of-bytes convention; a raw latin-1
 file reads through the fallback at the end of this page.
@@ -3785,13 +3785,14 @@ expected edit**, nothing boots):
 
 | edit | result |
 |---|---|
-| `Engine/Texture` -`safereplace` | `Engine.u` 3,090,635 -> **3,090,621**; `Texture`'s `ClassFlags` **0x152 -> 0x112** (bit 6 cleared), its class payload 129 bytes unchanged, text 2,871 -> 2,857 characters. Only the edited class's dword moved: the 11 descendants keep 0x40, which the rule no longer expects -- the cascade guard below refuses this edit by name |
+| `Engine/Texture` -`safereplace` | `Engine.u` 3,090,635 -> **3,090,621**; `Texture`'s `ClassFlags` **0x152 -> 0x112** (bit 6 cleared), its class payload 129 bytes unchanged, text 2,871 -> 2,857 characters. Only the edited class's dword moved: the 11 descendants keep 0x40, which the rule no longer expects -- the writer then refused this edit by name; **updated 2026-12-17:** the cascade is written (last section) and the 11 descendants follow |
 | `Engine/Material` +`dontcollapsecategories` (it also declares `collapsecategories`) | `Engine.u` 3,090,635 -> **3,090,660**; `ClassFlags` **0x2112 unchanged** (the positive word is read first, so the negation does not clear 0x2000), class payload 118 bytes unchanged, text 2,240 -> 2,265 characters, 4 pairs moved by exactly the text's length |
 
 **What it does not prove.** Nothing boots; the edits are the disc experiment's input. A class declaring both a
 word and its negation has no shipped instance, so the precedence the writer applies is its implementation's
 order, not a corpus measurement (`Engine.Material` is the one build that exercises it). The `Texture` row is
-what the writer did **before** the cascade guard below; the guard now refuses the edit.
+what the writer did **before** the cascade was written; the cascade section at the end of this page measures
+the edit with it.
 
 ## The closing group is located on 1,657 classes, and a `config(...)` word is added or removed (measured 2026-12-17)
 
@@ -3814,9 +3815,9 @@ removing `config(User)` gives `Engine.u` 3,090,635 -> **3,090,619** (`User` -> `
 (a declaration-rule row) `config(User)` -> `config(System)` gives **3,090,636**, and `Engine/LevelInfo` (a
 declaration-rule row declaring none) adding `config(ProbeCfg)` gives **3,090,670** names 10,406 -> 10,407.
 
-**What it does not prove.** Nothing boots; a class whose group is one of the 662 unlocated stays refused by
-name; an `extends` change stays refused, while a `within X` change and `dependsOn(...)` compile since the
-sections below.
+**What it does not prove.** Nothing boots; a class whose group is one of the 662 unlocated stayed refused by
+name (**updated 2026-12-17:** all 2,319 now locate, see the last section), an `extends` change stays refused,
+while a `within X` change and `dependsOn(...)` compile since the sections below.
 
 ## An inherited modifier word's change is refused while it would move a descendant's `ClassFlags` (measured 2026-12-17)
 
@@ -3839,8 +3840,11 @@ reaches stage 6 and fails `repack` rc=1 (`RESULT FAIL`) with
 `--check` drives the helper on a synthetic chain: a descendant that spells the word itself is not reported and an
 own-bit change moves nothing.
 
-**What it does not prove.** Nothing boots; the cascade itself is not written, so an inherited-word change on a
-class with descendants stays refused until stage 6 can rewrite the affected packages too.
+**What it does not prove.** Nothing boots; the cascade itself is not written in this pass, so an inherited-word
+change on a class with descendants stays refused until stage 6 can rewrite the affected packages too.
+**Updated later (2026-12-17):** the cascade is written -- `--flag-cascade-plan` names the moved descendants'
+packages, `tools/build.sh` adds them to `--only` and passes `--flag-cascade`, and `rebuild_package` rewrites
+their dwords; the last section measures `Engine/Texture` -`safereplace` with it.
 
 
 ## The class record's dependency array is the ancestor package chain (measured 2026-12-17)
@@ -3900,5 +3904,78 @@ package(s) stargategame the class's dependency array does not carry (the array i
 on 1,657 of 1,657); refused by name`.
 
 **What it does not prove.** Nothing boots; a `dependsOn` target in a package the chain does not carry is
-refused rather than modelled, and an `extends` change and the inherited-word `ClassFlags` cascade stay
+refused rather than modelled, and an `extends` change stays refused (the inherited-word `ClassFlags` cascade
+is written: last section).
+
+
+## The class record's closing group is located on all 2,319 classes (measured 2026-12-17)
+
+`tools/uscript-classgroup.py --census` placed 1,657 classes and refused a closing-group edit on the other
+662 by name. Two more stops close them, each candidate still checked against all four declaration rules
+(dependency array, `ConfigName`, categories list, `Within`):
+
+* **`defaults-start`** (324) -- the block start `inventory/class_defaults_per_class.csv` publishes, where
+  `class_record_bound.csv`'s stop fell 3-19 bytes short of the block; the group ends exactly on that start;
+* **`payload-terminator`** (338) -- no defaults buffer: the class payload's last byte is the `00` tag-block
+  terminator, and the group ends one byte before it. Those 338 are the 331 `empty-block` misses of
+  `class_defaults_misses.csv` plus all 7 classes `inventory/compile_readiness.csv` calls `contradicted`
+  (`type-contradiction` 5, `Engine.Armor` `single-property`, `VehicleRemoteTurret` `trailer-over-64`): the
+  7 were a defaults start the locator had placed on a payload that has no block, and their class record
+  group parses 4/4 at the terminator.
+
+`inventory/class_group_rule.csv` now carries **2,319** rows (984 `tail-run`, 673 `declaration-rule`, 324
+`defaults-start`, 338 `payload-terminator`), 0 `no-parse`: `ConfigName` agrees on 407 of 407 declaring
+classes and the categories list, `Within` and the dependency array on **2,319 of 2,319**. `--check` drives
+both new stops on synthetic payloads (wrong expectation, non-zero terminator, wrong run stop first).
+`class_group_tables` reads every row, so a `config`/`hidecategories`/`showcategories`/`within` edit now
+compiles on all 2,319 classes; the 4 `within`-declaring classes that were unlocated
+(`Engine.PlaylistParserBase`, `Engine.StreamTag`, `Engine.CheatManager`, `StargateGame.SGPlayerInput`)
+locate too.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest 17 identical +
+1 expected edit, nothing boots):
+
+| edit | located_by | result |
+|---|---|---|
+| `Engine/AnimNotify` `hidecategories(Object)` -> `hidecategories(Object,Lighting)` | payload-terminator | `Engine.u` 3,090,635 -> **3,090,645**; class payload 96 -> 97, text 247 -> 256, 2 payloads resized |
+| `Engine/PlayerStats` `config(Stats)` -> `config(User)` | defaults-start | `PlayerStats` class payload 99 -> 99, text 8,167 -> 8,166 |
+| `Engine/Material` `hidecategories(Object)` -> `hidecategories(Object,Lighting)` | defaults-start | `Material` class payload 118 -> 119, text 2,228 -> 2,237 |
+| `Engine/StreamTag` `within Stream` -> `within StreamBase` | payload-terminator | `StreamTag` class payload 97 -> 97, text 1,854 -> 1,858 |
+
+The last three ran in one build: `Engine.u` 3,090,635 -> **3,090,648**, 3 texts changed, 4 payloads
+resized, 3,806 pairs exact / 0 differ and 36 pairs moved by exactly the text's length. The per-class
+payload/text figures are the built `Engine.u` diffed against the shipped one; the first row is its own
+build.
+
+**What it does not prove.** Nothing boots. The fresh-name and fresh-category spellings are still the
+writer's append rule (not a measured compiler rule), a `within` removal a body depends on still fails the
+emitter, and an `extends` change stays refused.
+
+
+## An inherited class-modifier word's change cascades across packages (measured 2026-12-17)
+
+`tools/uscript-package.py --flag-cascade-plan PACKAGE/CLASS=FILE` reads the edit file's class declaration
+against the shipped `mods` (`inventory/class_decl_words.csv`) and runs `changed_flag_descendants`: it prints
+the packages of every descendant whose `ClassFlags` expectation moves and writes the rows
+(`package,class,old_bits,new_bits`) to `--flag-cascade-out`. `tools/build.sh` calls it for every `--edit`,
+adds those packages to the touched / `--only` set and the expected-diff list, and passes `--flag-cascade` to
+stage 6, where `rebuild_package` checks each descendant's shipped dword against `old_bits` and rewrites it
+to `new_bits` at its `flags_pos` (bits outside `CLASS_FLAG_MASK` preserved). `apply_class_flag_edits`
+accepts a moved descendant only when the plan carries its exact `(old_bits, new_bits)` pair; without the
+plan it still refuses by name (both paths are driven by `--check` on a synthetic chain). Consequently
+`Engine/TexModifier` -`noteditinlinenew` now rewrites `TexMatrix` as well.
+
+Measured through `tools/build.sh --target hybrid --emit --edit Engine/Texture=...` (`-safereplace`; every
+stage PASS, manifest **16 identical + 2 expected edits**, nothing boots): the plan printed `Engine Fire`
+and 11 rows; `Engine.u` 3,090,635 -> **3,090,621** (`Texture` `ClassFlags` 0x152 -> 0x112 at an unchanged
+129-byte class payload, text 2,871 -> 2,857; 4 Engine descendants moved -- `BackBufferTexture`/`Cubemap`
+0x152 -> 0x112, `MovieTexture`/`TextureEditable` 0x52 -> 0x12; 3,842 pairs exact); `Fire.u` 15,474 ->
+**15,474 bytes** (same size, different sha256), its 7 Class exports moved (`FireTexture`, `FluidTexture`,
+`IceTexture`, `WaveTexture`, `WetTexture` 0x152 -> 0x112; `FractalTexture`, `WaterTexture` 0x153 -> 0x113).
+Diffing the built packages against the shipped ones finds exactly **13 changed exports**: the 12 Class dwords
+(`Texture` + 11 descendants) and `Texture`'s one `ScriptText`; every other export is byte-identical, and all
+11 descendants read back at their `new_bits` under `CLASS_FLAG_MASK`.
+
+**What it does not prove.** Nothing boots; `GUI.GUI` -`instanced` (235 descendants across `GUI` and
+`StargateMenus`) is planned by the same rule but not measured through a build here; an `extends` change stays
 refused.
