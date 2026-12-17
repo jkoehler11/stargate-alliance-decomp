@@ -5141,6 +5141,40 @@ def tree_texts(text_dir, pname):
     return out
 
 
+def pending_names(dirpath, pname):
+    """`[(class_lower, name, index)]` from a defaults run's `pending.csv`.
+
+    A tag whose property name the shipped table lacks was compiled with a **pending** index, the writer's
+    append position at stage 6 (`docs/L1_READINESS.md`). Returns rows for `pname` only; an older run's
+    directory without the file has none.
+    """
+    path = os.path.join(dirpath, "pending.csv")
+    if not os.path.isfile(path):
+        return []
+    out = []
+    with open(path, newline="") as fh:
+        for r in csv.DictReader(fh):
+            if r["package"].lower() != pname.lower():
+                continue
+            out.append((r["class"].lower(), r["name"], int(r["index"])))
+    return out
+
+
+def pending_problem(pkg, pending):
+    """None when every pending defaults index names its property in the written table, else the first miss.
+
+    `pending` is `tools/uscript-defaults.py`'s `pending.csv` rows (`[(class, name, index)]`): a tag for a
+    property the shipped table lacks was compiled with the writer's append position and the writer's own
+    append is the authority on whether it landed there (`docs/L1_READINESS.md`).
+    """
+    for _cl, nm, nidx in pending or ():
+        got = pkg.name(nidx) if 0 <= nidx < len(pkg.names or []) else None
+        if got != nm:
+            return ("%s: the compiled defaults stream names the added property %r at name index %d, "
+                    "the written table carries %r there (docs/L1_READINESS.md)" % (nm, nm, nidx, got))
+    return None
+
+
 def defaults_streams(dirpath, pname):
     """`({class: (start, shipped_length, stream)}, {(class, subobject): (...)})` from the writer's manifest.
 
@@ -5309,7 +5343,7 @@ def ancestor_declares(pkg, ce, fname, directory):
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
                     drops=None, adds=None, flags_given=None, body_given=None, name_flags=None, at=None,
                     repare=None, link=None, name_floor=None, relax_gone=False, sub_defaults=None,
-                    keep_sizes=False, state_code=None, repl=None):
+                    keep_sizes=False, state_code=None, repl=None, pending=None):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
@@ -7728,6 +7762,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         blobs[e["index"]] = payload
         defaults_written[e["index"]] = (start, payload[start:start + len(stream)])
 
+    # A default tag for a property name the shipped table lacks used a pending index -- the writer's
+    # append position at the add path above (`tools/uscript-defaults.py`'s `pending.csv`). The append is
+    # the writer's own, so check it landed at the index the tag names instead of trusting two tools agree.
+    pending_bad = pending_problem(pkg, pending)
+    if pending_bad:
+        problems.append(pending_bad)
+
     # A dropped `var` whose class block set it: the spliced stream must no longer carry a tag naming it. The
     # defaults text is compiled from the merged tree with the line cut (`@DROP`), so a stream that still sets
     # the property is a splice of the wrong block, not a package to write green.
@@ -8346,6 +8387,8 @@ def run(args):
         seen_packages.add(pname[:-2].lower())
         defaults, sub_defaults = (defaults_streams(args.defaults_dir, os.path.basename(path)[:-2])
                                   if args.defaults_dir else (None, None))
+        pending = (pending_names(args.defaults_dir, os.path.basename(path)[:-2])
+                   if args.defaults_dir else None)
         add_specs = adds.get(pname[:-2].lower()) if adds else None
         use_bodies = bodies
         compiled = {}
@@ -8362,7 +8405,7 @@ def run(args):
                     path, bodies, conflicts, shifts, args.refresh_pairs, args.text_dir, defaults,
                     drops.get(pname[:-2].lower()) if drops else None, add_specs, flags_given, PLACEHOLDER,
                     int(args.name_flags, 0) if args.name_flags else None, at, repare, link,
-                    sub_defaults=sub_defaults)
+                    sub_defaults=sub_defaults, pending=pending)
                 if placeholder is None:
                     row = {c: "" for c in COLUMNS}
                     row["package"] = pname
@@ -8413,7 +8456,7 @@ def run(args):
                                     bytes.fromhex(args.body.replace(" ", "")) if args.body else None,
                                     int(args.name_flags, 0) if args.name_flags else None, at, repare, link,
                                     sub_defaults=sub_defaults, keep_sizes=args.keep_payload_sizes,
-                                    state_code=state_codes)
+                                    state_code=state_codes, pending=pending)
         if compiled:
             st["add_emitted"] = len(compiled)
             st["add_emitted_stubs"] = sum(1 for b in compiled.values() if b == PLACEHOLDER)
@@ -9614,6 +9657,38 @@ def check(_args):
                   % (d_cls, d_sub))
             return 1
         print("ok   uscript-package: defaults_streams reads the class manifest and the subobject table")
+
+        # A pending name from the defaults compiler: the reader takes the rows for its package only and the
+        # check refuses an index whose table entry spells another name (or is past the table).
+        with open(os.path.join(sd_dir, "pending.csv"), "w", newline="") as fh:
+            fh.write("package,class,name,index\n")
+            fh.write("Alpha,Panel,ProbeVal,22\nBeta,Other,ProbeOther,3\n")
+
+        class _NamePkg:
+            names = [("None",), ("Health",)]
+
+            def name(self, i):
+                if not 0 <= i < len(self.names):
+                    raise IndexError(i)
+                return self.names[i][0]
+
+        pn = pending_names(sd_dir, "Alpha")
+        if pn != [("panel", "ProbeVal", 22)]:
+            print("FAIL uscript-package: pending_names read %r" % (pn,))
+            return 1
+        _np = _NamePkg()
+        if pending_problem(_np, [("panel", "ProbeVal", 22)]) is None:
+            print("FAIL uscript-package: a pending index past the name table was not refused")
+            return 1
+        _np.names.append(("ProbeVal",))
+        if pending_problem(_np, [("panel", "ProbeVal", 22)]) is None:
+            print("FAIL uscript-package: a pending index that lands on the wrong name was not refused")
+            return 1
+        if pending_problem(_np, [("panel", "ProbeVal", 2)]) is not None:
+            print("FAIL uscript-package: a pending index that lands on its own name was refused: %r"
+                  % pending_problem(_np, [("panel", "ProbeVal", 2)]))
+            return 1
+        print("ok   uscript-package: pending_names reads one package, pending_problem checks the appended index")
 
         # `--only` is the change loop's half of a `--dump` walk: it filters the directory to the named packages
         # (with or without `.u`, any case), refuses a name the dump does not carry rather than writing zero
