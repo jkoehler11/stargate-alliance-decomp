@@ -24709,6 +24709,29 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   inline-enum member add/remove and refuses the inline-struct), `sh -n tools/build.sh`, the four measured builds
   above, the artifact index/hashes loop (unchanged).
 
+### Execution notes (2026-12-17, a struct member's inline struct compiles with the member)
+
+- **Task.** PLAN 6.1's compile stage, the struct member set: `docs/COMPILE.md`'s member-set section named a
+  member that declares its own inline `struct` as refused (the last `not built here` member shape).
+- **The rules.** `tools/uscript-package.py`'s `apply_struct_edits` builds an added member's inline `struct`
+  as a `Struct` export (outer = the enclosing `Struct` export, in its `Children` chain) plus its member
+  records, linked predecessor -> struct -> member, the member's `StructProperty` record referring to that
+  export; a removed member's inline struct export and records join the cut/renumber cascade.
+  `tools/uscript-structs.py`'s `struct_edit_problem` admits the shape and `_drop_inline_structs` drops the
+  inner `struct` from the declaration-set comparison.
+- **Measured** (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, manifest 17 identical + 1
+  expected edit, nothing boots): `IpDrv/MasterServerClient` struct `QueryData` gains
+  `var() struct ProbeInner { var int A; var() float B; } ProbeField;` -> `IpDrv.u` 83,120 -> **83,370**,
+  exports 534 -> **538**, names 445 -> **448**, chain `Key -> Value -> QueryType -> ProbeInner -> ProbeField`,
+  inner chain `A -> B`; removing the member from that written package (a copy of the 18 packages as the
+  dump's base) -> exports 538 -> **534**, chain restored, 83,162 bytes (the appended names left).
+- **Docs.** `docs/COMPILE.md` (new section and the "inline-struct member stays refused" sentences corrected),
+  `docs/L1_READINESS.md`, `docs/REBUILD.md`, `docs/UNKNOWNS.md` U61/U63, this note.
+- **Not in this PR.** Nothing boots. A member of the inner struct that is itself an `array<>`, struct or
+  delegate is refused; the name table keeps the appended names after the removal.
+- **Gates.** `make ci` (`uscript-structs --check` and `uscript-package --check` drive the inline-struct
+  member add and remove), the two measured builds, `sh -n tools/build.sh`, no artifact change.
+
 ### Execution notes (2026-12-17, a replication condition compiles into the class Script)
 
 - **Task.** PLAN 6.1's compile stage: `docs/UNKNOWNS.md` U67's remaining open item -- a changed

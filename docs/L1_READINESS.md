@@ -2124,3 +2124,14 @@ condition expression into the Class payload and moves the `RepOffset`/`0x20` con
 (`StargateGame/GameObject` `==` -> `!=`, `StargateGame.u` 3,031,678 -> 3,031,678; `Engine/Actor` a longer
 condition, `Engine.u` 3,090,635 -> 3,090,657, declared size 1,652 -> 1,663, 49 property fields and one
 `RepOffset` shifted by +11; every stage PASS, manifest 17 identical + 1 expected edit). Nothing boots.
+
+
+## A struct member's inline `struct` compiles with the member (measured 2026-12-17)
+
+`tools/uscript-package.py` builds an added member's inline `struct` as a `Struct` export (outer = the enclosing
+`Struct` export, in its `Children` chain) with its own member records and a `StructProperty` reference from the
+member, and cuts it with the member on removal; `tools/uscript-structs.py` admits the shape. Measured:
+`IpDrv/MasterServerClient` struct `QueryData` gains `ProbeField` -> `IpDrv.u` 83,120 -> **83,370** (exports
+534 -> 538, chain `QueryType -> ProbeInner -> ProbeField`), and its removal from the written package returns
+the exports to 534 and the chain to `QueryType -> 0` (83,162, the appended names left). Every stage PASS,
+manifest 17 identical + 1 expected edit; nothing boots.

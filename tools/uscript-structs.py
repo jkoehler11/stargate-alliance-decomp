@@ -147,6 +147,33 @@ def struct_spans(text):
     return out
 
 
+def _drop_inline_structs(decls):
+    """`decls` without a nested inline `struct` the parser also lists as a top-level declaration.
+
+    `parse_struct_decls` returns a member's inline `struct N { ... }` as a declaration of its own; it is the
+    member's type (an export the member add/remove writes or cuts), not a struct declaration the edit adds.
+    A declaration whose `start` lies inside another declaration's member span is dropped.
+    """
+    out = []
+    for d in decls:
+        inside = False
+        for o in decls:
+            if o is d:
+                continue
+            for m in o.get("members", ()):
+                sp = m.get("span")
+                il = m.get("inline") or {}
+                if sp and il.get("kind") == "struct" and il.get("name", "").lower() == d["name"].lower() \
+                        and sp[0] <= d["start"] <= sp[1]:
+                    inside = True
+                    break
+            if inside:
+                break
+        if not inside:
+            out.append(d)
+    return out
+
+
 def struct_flags_word(mods):
     """The `StructFlags` dword a declaration's modifier words set (`native` 0x1, `export` 0x2, `init` 0x8)."""
     out = 0
@@ -195,8 +222,8 @@ def struct_edit_problem(old, new, renames=None, allowed=()):
     of its own (the `Struct` export's `Children` chain holds one property record per member): the writer
     appends one at its declaration position or cuts one through the middle-drop renumber
     (`tools/uscript-package.py`), so the member set compiles too -- a member that declares its own inline
-    `enum` is an `Enum` export the writer builds beside the member record or cuts with it, while a member
-    that declares its own inline `struct` is refused by name. The struct's own name is still a rename
+    `enum` is an `Enum` export the writer builds beside the member record or cuts with it, and so is an
+    inline `struct` (a `Struct` export with its own member records). The struct's own name is still a rename
     written by the writer's rename rule; a **primitive member type change** (`int` -> `float`,
     `string` -> `name`, ...) compiles through the `uscript-vars.prim_type_edit` rule and any other type
     change is refused by name; and a modifier word whose bit the measured table does not carry is refused by
@@ -205,6 +232,7 @@ def struct_edit_problem(old, new, renames=None, allowed=()):
     uv = _uv()
     try:
         olds, news = parse_struct_decls(old), parse_struct_decls(new)
+        olds, news = _drop_inline_structs(olds), _drop_inline_structs(news)
         sren = struct_renames(old, new)
     except (ValueError, IndexError, AttributeError) as exc:
         return "the struct declarations cannot be read for the edit check (%s)" % exc
@@ -255,9 +283,9 @@ def struct_edit_problem(old, new, renames=None, allowed=()):
         bm = {d["name"].lower(): d for d in b["members"]}
         if set(am) != set(bm):
             for mname in sorted(set(bm) - set(am)):
-                if bm[mname].get("inline") and bm[mname]["inline"].get("kind") != "enum":
+                if bm[mname].get("inline") and bm[mname]["inline"].get("kind") not in ("enum", "struct"):
                     return ("the edit adds struct %s's member %r with an inline `%s`; an inline type is an "
-                            "export of its own and only the inline `enum` member is built here "
+                            "export of its own and only an inline `enum` or `struct` member is built here "
                             "(docs/COMPILE.md)" % (b["name"], bm[mname]["name"], bm[mname]["inline"].get("kind")))
                 badm = uv.unfitted(bm[mname]["modifiers"])
                 if badm:
@@ -265,10 +293,11 @@ def struct_edit_problem(old, new, renames=None, allowed=()):
                             "writer refuses it rather than guessing a `PropertyFlags` word (docs/COMPILE.md)"
                             % (b["name"], bm[mname]["name"], ", ".join(sorted(set(badm)))))
             for mname in sorted(set(am) - set(bm)):
-                if am[mname].get("inline") and am[mname]["inline"].get("kind") != "enum":
+                if am[mname].get("inline") and am[mname]["inline"].get("kind") not in ("enum", "struct"):
                     return ("the edit removes struct %s's member %r that declares an inline `%s`; an inline "
-                            "type is an export of its own and only the inline `enum` member is built here "
-                            "(docs/COMPILE.md)" % (b["name"], am[mname]["name"], am[mname]["inline"].get("kind")))
+                            "type is an export of its own and only an inline `enum` or `struct` member is "
+                            "built here (docs/COMPILE.md)"
+                            % (b["name"], am[mname]["name"], am[mname]["inline"].get("kind")))
         for mn in sorted(set(am) & set(bm)):
             da, db = am[mn], bm[mn]
             ia, ib = da.get("inline"), db.get("inline")
@@ -586,7 +615,9 @@ def check(path):
             ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() byte E;", "member added"),
             ("\tvar() byte B;\r\n", "", "member removed"),
             ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() enum ENew { E1 } F;",
-             "inline-enum member added")):
+             "inline-enum member added"),
+            ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() struct Inner { var int N; } G;",
+             "inline-struct member added")):
         why = struct_edit_problem(base, base.replace(old, new, 1))
         if why is not None:
             print("FAIL uscript-structs: a %s edit was refused: %r" % (label, why))
@@ -594,8 +625,6 @@ def check(path):
     # an inline enum on a struct member is the member's own Enum export (built by the writer); an inline
     # struct member is still refused by name, and a change inside an inline enum is the Enum rule's edit.
     for old, new, label in (
-            ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() struct Inner { var int N; } G;",
-             "inline-struct member added"),
             ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() repnotify byte E;", "unfitted added member modifier"),
             ("\tvar() byte B;", "\tvar() delegate<OnDone> B;", "delegate member type change"),
             ("\tvar() byte B;", "\tvar() repnotify byte B;", "unfitted member modifier"),
@@ -608,6 +637,12 @@ def check(path):
            "struct WithInline\r\n{\r\n\tvar() byte B;\r\n\tvar() enum EIn { A } F;\r\n};\r\n")
     if struct_edit_problem(inl, inl.replace("\tvar() enum EIn { A } F;\r\n", "")) is not None:
         print("FAIL uscript-structs: removing a member that declares an inline enum was refused")
+        return 1
+    inl2 = ("class Probe extends Actor;\r\n"
+            "struct WithInline\r\n{\r\n\tvar() byte B;\r\n"
+            "\tvar() struct In2 { var int N; } G;\r\n};\r\n")
+    if struct_edit_problem(inl2, inl2.replace("\tvar() struct In2 { var int N; } G;\r\n", "")) is not None:
+        print("FAIL uscript-structs: removing a member that declares an inline struct was refused")
         return 1
     if struct_edit_problem(base, base + "struct Extra\r\n{\r\n\tvar() byte Q;\r\n};\r\n") is None:
         print("FAIL uscript-structs: an added struct declaration was not refused")

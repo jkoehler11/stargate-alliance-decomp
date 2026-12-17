@@ -3124,14 +3124,15 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 | `IpDrv/ClientBeaconReceiver` inline `struct BeaconInfo`: add `var int ProbeTag;` | `IpDrv.u` 83,120 -> **83,184**, exports 534 -> 535 |
 
 `tools/uscript-structs.py --check` drives the member-set edit (added and removed admitted, including an
-inline-enum member; an unfitted added-member modifier and an inline-struct member refused) and
+inline-enum member; an unfitted added-member modifier refused; an inline-struct member compiles since
+2026-12-17, section at the end of this page) and
 `tools/uscript-package.py --check` moves its `struct member add` fixture to the admitted list and adds the
 inline and unfitted refusals.
 
-**What this does not prove.** Nothing boots. An added or removed member that declares an inline `struct` is
-refused by name, and since the section at the end of this page an inline `enum` member writes or cuts its
-`Enum` export; a removal beside `--drop`/`--add` composes since the section at the end of this page; a member removal
-together with a signature cut in one package compiles since the end of this page.
+**What this does not prove.** Nothing boots. An added or removed member that declares an inline `enum` or
+`struct` writes or cuts its export (the inline `struct` since the section at the end of this page); a removal
+beside `--drop`/`--add` composes since the section at the end of this page; a member removal together with a
+signature cut in one package compiles since the end of this page.
 
 ## Several removal cuts compile in one package (measured 2026-12-16)
 
@@ -3254,7 +3255,8 @@ refused by the member-set gate: the `Enum` is an export of its own. `tools/uscri
 `[0][0][Next][count]` with entries resolved case-insensitively) and the member's `ByteProperty` references that
 export; a member removed with an inline `enum` takes its `Enum` export into the same cut/renumber cascade.
 `tools/uscript-structs.py`'s gate and the enum gate allow the inline-enum member add/remove, matching the
-inline enum name by the struct parse; an inline `struct` member stays refused.
+inline enum name by the struct parse; an inline `struct` member compiles since 2026-12-17 (section at the
+end of this page).
 
 Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical + 1
 expected edit**, nothing boots):
@@ -3329,8 +3331,8 @@ record 426. A dropped property whose class defaults block names it still needs t
 unchanged.
 
 **What it does not prove.** Nothing boots; the edited packages are the disc experiment's input. A middle removal
-from the name table, a delegate type change and an inline-`struct` member stay refused by name; a changed
-replication condition compiles since later on 2026-12-17 (section at the end of this page).
+from the name table and a delegate type change stay refused by name; a changed replication condition and an
+inline-`struct` member compile since later on 2026-12-17 (sections at the end of this page).
 
 ## A missing record-class import and a cross-package struct type are written as import rows (measured 2026-12-17)
 
@@ -3401,3 +3403,38 @@ without).
 `Script` is written only at an unchanged count of entries), and the class flags dword beside the Script stays
 as shipped. On the shipped tree the emitted stream equals the shipped one on all 62 located classes -- the
 identity is the control that the bytes are compiled, not copied.
+
+
+## A struct member's inline `struct` is exported with the member (measured 2026-12-17)
+
+A member declaration that carries its own `struct` block (`var() struct ProbeInner { var int A; ... }
+ProbeField;`) used to be refused by the member-set gate: the inner `Struct` is an export of its own, with its
+own member records. `tools/uscript-package.py`'s `apply_struct_edits` now builds it:
+
+* an **added** member's inline `struct` appends a `Struct` export (outer = the enclosing `Struct` export,
+  a member of its `Children` chain like an inline `enum`; front `[0][Super][Next][0][Children][FriendlyName]`
+  + the `StructFlags` dword + 12 zero bytes) and its declared members as property records whose `outer` is
+  that export, linked as predecessor -> struct -> member; the member's `StructProperty` record refers to the
+  struct export and its type word is the closure rule (`struct_type_word` over the edited text);
+* a **removed** member's inline `struct` export and its member records go into the same cut/renumber cascade
+  as the member (`member_chain` of the inner export).
+
+`tools/uscript-structs.py`'s `struct_edit_problem` admits the inline-struct member on add and remove (the
+parser also lists the inner `struct` as a top-level declaration; `_drop_inline_structs` drops it from the
+declaration-set comparison so the edit is the member's, not a struct declaration's).
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical +
+1 expected edit**, nothing boots):
+
+| edit | result |
+|---|---|
+| `IpDrv/MasterServerClient` struct `QueryData`: add `var() struct ProbeInner { var int A; var() float B; } ProbeField;` | `IpDrv.u` 83,120 -> **83,370** bytes, exports 534 -> **538**, names 445 -> **448**; chain `Key -> Value -> QueryType -> ProbeInner` (535) `-> ProbeField` (538) `-> 0`; `ProbeInner`'s own chain `A` (536) `-> B` (537), `Children` 536; the struct payload `00 00 5a 08 00 58 08 <name> 00000000` + 12 zero bytes; `ProbeField`'s `StructProperty` reference **535** |
+| removing that member from the written package (the built `IpDrv.u` as the dump's base) | `IpDrv.u` 83,370 -> **83,162**, exports 538 -> **534**, chain `Key -> Value -> QueryType -> 0`; the removed names stay in the name table (445 -> 448), so the file is 42 bytes above the shipped one -- the middle name-table removal, still refused |
+
+`tools/uscript-structs.py --check` and `tools/uscript-package.py --check` drive the inline-struct member add
+and remove; `--check` still refuses an unfitted member modifier, a delegate member type change and a nested
+inline type inside the inner struct.
+
+**What it does not prove.** Nothing boots. A member of the inner struct that is itself an `array<>`, a
+struct or a delegate is refused by name; the round-trip does not pop the appended names (the name table is
+left with unreferenced entries).

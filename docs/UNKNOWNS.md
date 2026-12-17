@@ -8484,8 +8484,8 @@ pointer) and a scalar <-> `array<>` change compile for a class `var` and a struc
 type change stays refused. **Updated 2026-12-16 (later):** a struct's member set (add or remove a member of a
 named or inline `struct` by `--edit`) compiles -- a member record appended and linked at its declaration
 position, or cut through the middle-drop renumber (`docs/COMPILE.md`, `IpDrv.u` 83,120 -> 83,190 for an added
-`int` member and -> 83,069 for a removed `string` member); a member that declares an inline `enum`/`struct` is
-still refused by name.
+`int` member and -> 83,069 for a removed `string` member); a member that declares an inline `enum` is
+built with its `Enum` export and one that declares an inline `struct` since 2026-12-17 (`docs/COMPILE.md`).
 
 ## U62. A class text's `enum` declaration was refused — answered: it compiles to its `Enum` export payload, 222 of 222 (measured 2026-12-16)
 
@@ -8586,8 +8586,17 @@ PACKAGE/CLASS.struct:NAME=FILE` writes it through `add_struct_export`. `--roundt
 `Core/Object`'s `BoundingVolume` (`extends Box`, 79,165 -> 79,029 -> 79,165) and `ObjectArray` (`array<object>`,
 79,165 -> 79,009 -> 79,165); `InterpCurve` refuses on three `StructProperty` type references; the `--add
 Core/Object.struct:ProbeStruct=FILE` build is 79,165 -> **79,342** (exports 906 -> 909). The gate admits the set
-change only when `struct:NAME` names it, and `struct_spans` includes the trailing `;`. Still refused: an
-inline-`struct` member and a struct named by another record. Nothing boots (`docs/COMPILE.md`).
+change only when `struct:NAME` names it, and `struct_spans` includes the trailing `;`. Still refused: a struct
+named by another record; an inline-`struct` member compiles since 2026-12-17 (update below). Nothing boots
+(`docs/COMPILE.md`).
+
+**Updated 2026-12-17:** a member that declares an inline `struct` compiles too -- `apply_struct_edits` writes
+the inner `Struct` export and its member records on add and cuts them with the member on removal
+(`IpDrv/MasterServerClient` `QueryData` gains `ProbeField`, `IpDrv.u` 83,120 -> 83,370, exports 534 -> 538,
+chain `QueryType -> ProbeInner -> ProbeField`; removal from the written package restores 534 exports, 83,162
+bytes with the appended names left). A struct named by another record is still refused.
+
+
 
 ## U64. A class's `defaultproperties` block could not be edited through `--edit` — answered: the block compiles from the source file (measured 2026-12-16)
 
