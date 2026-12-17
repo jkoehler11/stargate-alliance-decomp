@@ -3797,14 +3797,18 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
 
 
 def apply_replication_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
-    """`problems`: rewrite the `0x20`/`0x80000` property bits a `replication { }` / `persistent` edit moves.
+    """`problems`: rewrite the `0x20`/`0x80000` property bits and condition fields a `replication { }` /
+    `persistent` edit moves.
 
     A class's `replication { }` entries set `0x20` on the `PropertyFlags` word of every property they name and
     its `persistent` statement sets `0x80000`; the rule agrees with the shipped word on **11,416 of 11,416**
-    class-level property records (`tools/uscript-replication.py`, `inventory/replication_blocks.csv`). An edit
-    to either statement is compiled here: the shipped bits must follow the old text (refused otherwise) and the
-    record is rewritten with the new text's bits -- the rest of the word (the declaration's modifier bits, the
-    type's word) is kept as it stands, the same residual `apply_var_edits` carries.
+    class-level property records (`tools/uscript-replication.py`, `inventory/replication_blocks.csv`). A
+    `0x20` record also carries a two-byte condition field between its Category and its type references, whose
+    value is its entry's expanded condition start (`net_property_offset`; `inventory/rep_conditions.csv`). An
+    edit to either statement is compiled here: the shipped bits and field must follow the old text (refused
+    otherwise) and the record is rewritten with the new text's bits and its field inserted, dropped or moved
+    to its entry's compiled start -- the rest of the word (the declaration's modifier bits, the type's word)
+    is kept as it stands, the same residual `apply_var_edits` carries.
     """
     problems = []
     cls = pkg.name(hit["name"])
@@ -3813,6 +3817,12 @@ def apply_replication_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=Fal
     po, pn = urep.persistent_names(lo), urep.persistent_names(ln)
     if eo == en and po == pn:
         return problems
+    ifs_old = [e for e in urep.block_entries(lo) if e["has_if"]]
+    ifs_new = [e for e in urep.block_entries(ln) if e["has_if"]]
+    old_starts = class_script_starts(pkg, hit, cls)
+    new_starts = compiled_class_starts(pkg, cls)
+    if new_starts is None and urep.conditions(lo) == urep.conditions(ln):
+        new_starts = old_starts
     for e in pkg.exports:
         if kinds.get(e["index"] + 1) not in (PROPERTY_KINDS | {"PointerProperty"}):
             continue
@@ -3829,10 +3839,41 @@ def apply_replication_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=Fal
                             % (cls, pkg.name(e["name"]), flags, old20, old80))
             continue
         new20, new80 = nm in en, nm in pn
-        if (new20, new80) == (old20, old80):
+        try:
+            _cat, off2 = sd.read_index(pay, fe + 8)
+        except (IndexError, ValueError) as exc:
+            problems.append("%s.%s: the property record's category does not read (%s)"
+                            % (cls, pkg.name(e["name"]), exc))
+            continue
+        net_old = pay[off2:off2 + 2] if old20 else b""
+        rest = pay[off2 + (2 if old20 else 0):]
+        if old20 and old_starts is not None:
+            wold = net_property_offset(old_starts, ifs_old, nm)
+            if wold is None or struct.unpack_from("<H", net_old, 0)[0] != wold:
+                problems.append("%s.%s: the shipped 0x20 condition field does not follow its entry's start "
+                                "(the rule gives %r); not rewriting the record"
+                                % (cls, pkg.name(e["name"]), wold))
+                continue
+        new_net = b""
+        if new20:
+            if new_starts is not None:
+                wnew = net_property_offset(new_starts, ifs_new, nm)
+                if wnew is None:
+                    problems.append("%s.%s: the new `replication { }` entry naming it does not resolve to one "
+                                    "condition start; refused" % (cls, pkg.name(e["name"])))
+                    continue
+                new_net = struct.pack("<H", wnew & 0xFFFF)
+            elif old20:
+                new_net = net_old
+            else:
+                problems.append("%s.%s: the class's Script is not located, so its new 0x20 condition field "
+                                "has no value; refused" % (cls, pkg.name(e["name"])))
+                continue
+        if new20 == old20 and new80 == old80 and new_net == net_old:
             continue
         new_flags = (flags & ~0x20 & ~0x80000) | (0x20 if new20 else 0) | (0x80000 if new80 else 0)
-        new_pay = pay[:fe + 4] + struct.pack("<I", new_flags & 0xFFFFFFFF) + pay[fe + 8:]
+        new_pay = (pay[:fe + 4] + struct.pack("<I", new_flags & 0xFFFFFFFF)
+                   + pay[fe + 8:off2] + new_net + rest)
         if keep_sizes and len(new_pay) != len(pay):
             problems.append("%s.%s: the property record changed its payload size under --keep-payload-sizes"
                             % (cls, pkg.name(e["name"])))
@@ -4367,7 +4408,8 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False, script_ok=Fals
     if ewhy:
         return ewhy
     rwhy = urep.condition_problem(ffr.live_text(old), ffr.live_text(new))
-    if rwhy and not (script_ok and "changes replication condition" in rwhy):
+    if rwhy and not (script_ok and ("changes replication condition" in rwhy
+                                    or "adds or removes a replication condition" in rwhy)):
         return rwhy
     try:
         tr = {k: v["name"] for k, v in ue.enum_renames(old, new).items()}
@@ -5931,6 +5973,20 @@ def class_script_starts(pkg, ce, cls):
     return starts
 
 
+def compiled_class_starts(pkg, cls):
+    """The emitter's expanded condition starts for `cls` when its class Script was compiled this run.
+
+    `None` when the package has no `class_script_emit.csv` row for the class (a `--check` fixture or a run
+    without `--emit`), so a caller falls back to the shipped Script's starts only when the condition list did
+    not change (`docs/COMPILE.md`).
+    """
+    pk = os.path.splitext(os.path.basename(getattr(pkg, "path", "") or ""))[0].lower()
+    val = _COMPILED_SCRIPTS.get((pk, cls.lower()))
+    if val is None:
+        val = _COMPILED_SCRIPTS.get((getattr(pkg, "package_name", "").lower(), cls.lower()))
+    return None if val is None else val[2]
+
+
 def net_property_offset(starts, ifs, name):
     """The `u16` a `0x20` property record carries after its Category: its entry's condition start, expanded.
 
@@ -5961,7 +6017,9 @@ def apply_class_script_edits(pkg, kinds, ce, old, new, blobs, st, keep_sizes=Fal
     starts)` for the class's new text (`class_script_emit.csv`): the stream replaces the stored bytes and the
     dword is rewritten. A Net `Function`'s `RepOffset` and a `0x20` property record's two-byte condition field
     that equals an entry's old expanded start moves to the compiled start of the same entry (index order).
-    The condition *count* must be unchanged: an entry added or removed is refused here.
+    Entries are paired by `urep.align_conditions` (shared names), so an entry added or removed shifts the
+    surviving entries' starts and a removed entry's `RepOffset`/field is left to the Net-flip and property
+    passes (docs/COMPILE.md).
     """
     cls = pkg.name(ce["name"])
     compiled = _COMPILED_SCRIPTS.get((getattr(pkg, "package_name", "").lower(), cls.lower()))
@@ -5971,9 +6029,11 @@ def apply_class_script_edits(pkg, kinds, ce, old, new, blobs, st, keep_sizes=Fal
     b = urep.conditions(ffr.live_text(new))
     if a == b:
         return []
-    if len(a) != len(b):
-        return ["%s: the edit changes the number of replication conditions (%d -> %d); the class Script "
-                "writes a changed expression at an unchanged count of entries" % (cls, len(a), len(b))]
+    try:
+        pairs, removed, _added = urep.align_conditions(ffr.live_text(old), ffr.live_text(new))
+    except ValueError as exc:
+        return ["%s: %s" % (cls, exc)]
+    gone_k = set(removed)
     row = _chain_rows().get((getattr(pkg, "package_name", "").lower(), cls.lower()))
     if row is None:
         return ["%s: the class Script is not located (inventory/class_record_chain.csv)" % cls]
@@ -5998,6 +6058,8 @@ def apply_class_script_edits(pkg, kinds, ce, old, new, blobs, st, keep_sizes=Fal
     if total != declared or len(old_starts) != len(a):
         return ["%s: the shipped Script reads %d starts of %d bytes for %d conditions; the front declares %d"
                 % (cls, len(old_starts), total, len(a), declared)]
+    ifs_old = [e for e in urep.block_entries(ffr.live_text(old)) if e["has_if"]]
+    old_entries = urep.entry_names(ffr.live_text(old))
     out = bytearray(payload[:start - 4] + struct.pack("<I", size) + stream + payload[start + stored:])
     if keep_sizes and len(out) != len(payload):
         return ["%s: the compiled class Script changes the payload size %d -> %d under --keep-payload-sizes"
@@ -6016,13 +6078,25 @@ def apply_class_script_edits(pkg, kinds, ce, old, new, blobs, st, keep_sizes=Fal
         val = struct.unpack_from("<H", pay, voff)[0]
         if val == 0xFFFF:
             continue
-        k = next((i for i, s0 in enumerate(old_starts) if s0 == val), None)
+        fn_low = pkg.name(e["name"]).lower()
+        fhits = [i for i, en_ in enumerate(ifs_old) if fn_low in en_["names"]]
+        if len(fhits) == 1:
+            k = fhits[0]
+        else:
+            k = next((i for i, s0 in enumerate(old_starts) if s0 == val), None)
         if k is None:
+            if any(starts[jj] == val for _kk, jj in pairs):
+                continue                       # already moved to its entry's compiled start
             return ["%s.%s: the RepOffset %d is no condition start of the shipped Script"
                     % (cls, pkg.name(e["name"]), val)]
-        if starts[k] != val:
-            blobs[e["index"]] = pay[:voff] + struct.pack("<H", starts[k] & 0xFFFF) + pay[voff + 2:]
-            moved.append("%s.RepOffset %d->%d" % (pkg.name(e["name"]), val, starts[k]))
+        if k in gone_k:
+            continue
+        j = next((jj for kk, jj in pairs if kk == k), None)
+        if j is None:
+            continue
+        if starts[j] != val:
+            blobs[e["index"]] = pay[:voff] + struct.pack("<H", starts[j] & 0xFFFF) + pay[voff + 2:]
+            moved.append("%s.RepOffset %d->%d" % (pkg.name(e["name"]), val, starts[j]))
     for e in pkg.exports:
         if kinds.get(e["index"] + 1) not in (PROPERTY_KINDS | {"PointerProperty"}):
             continue
@@ -6044,13 +6118,27 @@ def apply_class_script_edits(pkg, kinds, ce, old, new, blobs, st, keep_sizes=Fal
         if off + 2 > len(pay):
             continue
         val = struct.unpack_from("<H", pay, off)[0]
-        k = next((i for i, s0 in enumerate(old_starts) if s0 == val), None)
+        pm_low = pkg.name(e["name"]).lower()
+        if pm_low not in old_entries:
+            continue                           # newly Net: apply_replication_edits wrote its field
+        phits = [i for i, en_ in enumerate(ifs_old) if pm_low in en_["names"]]
+        if len(phits) == 1:
+            k = phits[0]
+        else:
+            k = next((i for i, s0 in enumerate(old_starts) if s0 == val), None)
         if k is None:
+            if any(starts[jj] == val for _kk, jj in pairs):
+                continue                       # already moved to its entry's compiled start
             return ["%s.%s: the property's condition field %d is no condition start of the shipped Script"
                     % (cls, pkg.name(e["name"]), val)]
-        if starts[k] != val:
-            blobs[e["index"]] = pay[:off] + struct.pack("<H", starts[k] & 0xFFFF) + pay[off + 2:]
-            moved.append("%s.%d %d->%d" % (pkg.name(e["name"]), 0x20, val, starts[k]))
+        if k in gone_k:
+            continue
+        j = next((jj for kk, jj in pairs if kk == k), None)
+        if j is None:
+            continue
+        if starts[j] != val:
+            blobs[e["index"]] = pay[:off] + struct.pack("<H", starts[j] & 0xFFFF) + pay[off + 2:]
+            moved.append("%s.%d %d->%d" % (pkg.name(e["name"]), 0x20, val, starts[j]))
     blobs[ce["index"]] = bytes(out)
     st["class_scripts"] = st.get("class_scripts", 0) + 1
     if len(out) != len(payload):
@@ -8480,8 +8568,9 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                             # A Net function carries a `RepOffset` u16 after its FunctionFlags word and a
                             # non-Net one does not: the flip changes the tail by two bytes. The value is the
                             # expanded offset of the condition expression that `replication { }` entry names,
-                            # in the class's own Script (`docs/UNKNOWNS.md` U67); the class Script itself is
-                            # only written when the condition list is unchanged (`condition_problem`).
+                            # in the class's own Script (`docs/UNKNOWNS.md` U67); the class Script is written
+                            # from the emitter's stream when the edit changed a condition or the entry list
+                            # (`apply_class_script_edits`), so the offset is the compiled one when present.
                             net_flip = True
                             if keep_sizes:
                                 problems.append("%s.%s: the edit %s the function's Net bit, which %s the "
@@ -8491,8 +8580,9 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                                                 % (cls, fname, "sets" if rep_new & 0x40 else "clears",
                                                    "adds" if rep_new & 0x40 else "drops"))
                                 continue
+                            cstarts = compiled_class_starts(pkg, cls)
                             cprob = urep.condition_problem(ffr.live_text(old_text), ffr.live_text(new_text))
-                            if cprob:
+                            if cprob and cstarts is None:
                                 problems.append("%s.%s: %s" % (cls, fname, cprob))
                                 continue
                             if ce is None:
@@ -8506,7 +8596,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                                 # writes the sentinel rather than a condition start of its own class.
                                 rep_val = 0xFFFF
                             elif rep_new & 0x40:
-                                starts = class_script_starts(pkg, ce, cls)
+                                starts = cstarts if cstarts is not None else class_script_starts(pkg, ce, cls)
                                 ifs = [en_ for en_ in urep.block_entries(ffr.live_text(new_text)) if en_["has_if"]]
                                 hits = [k for k, en_ in enumerate(ifs) if fname.lower() in en_["names"]]
                                 if starts is None:
@@ -11717,6 +11807,70 @@ def check(_args):
                                script_ok=True) is not None:
         print("FAIL uscript-package: a changed replication condition the emitter compiled was refused")
         return 1
+    rbase_add = rbase.replace("\treliable if ( Role < ROLE_Authority )",
+                              "\treliable if ( bNetOwner )\r\n\t\tExtra;\r\n"
+                              "\treliable if ( Role < ROLE_Authority )", 1)
+    _rwhy = uncompiled_edit_problem(rbase, rbase_add)
+    if not _rwhy or "replication condition" not in _rwhy:
+        print("FAIL uscript-package: an added replication condition entry was not refused by name: %r" % _rwhy)
+        return 1
+    if uncompiled_edit_problem(rbase, rbase_add, script_ok=True) is not None:
+        print("FAIL uscript-package: an added replication condition entry the emitter compiled was refused")
+        return 1
+    # `apply_replication_edits`: the 0x20 condition field is inserted, moved to its entry's compiled start and
+    # dropped with its last entry name.
+    class _FPkg(object):
+        def __init__(self, names, recs):
+            self._names = names
+            self.exports = recs
+            self.path = "Core.u"
+
+        def name(self, i):
+            return self._names[i]
+
+    _fp = _FPkg(["Probe", "Count", "Other"],
+                [{"index": 0, "outer": 1, "name": 1}, {"index": 1, "outer": 1, "name": 2}])
+    _fhit = {"index": 0, "name": 0}
+    _fkinds = {1: "IntProperty", 2: "IntProperty"}
+    _r_old = ("class P extends Actor;\r\nreplication\r\n{\r\n"
+              "\treliable if ( bNetOwner )\r\n\t\tCount;\r\n"
+              "\tunreliable if ( bDemo )\r\n\t\tOther;\r\n}\r\n")
+    _r_new = _r_old.replace("\treliable if ( bNetOwner )\r\n\t\tCount;\r\n", "")
+    _orig_css = class_script_starts
+    _saved = dict(_COMPILED_SCRIPTS)
+    try:
+        globals()["class_script_starts"] = lambda pkg, ce, cls: [0, 10]
+        _COMPILED_SCRIPTS.clear()
+        _COMPILED_SCRIPTS[("core", "probe")] = (b"", 0, [0])
+        _blobs = {0: property_payload(0, 0x20) + struct.pack("<H", 0),
+                  1: property_payload(0, 0x20) + struct.pack("<H", 10)}
+        _p1 = apply_replication_edits(_fp, _fkinds, _fhit, _r_old, _r_new, _blobs, Stats())
+        _b0, _b1 = _blobs[0], _blobs[1]
+        if _p1 or (struct.unpack_from("<I", _b0, 7)[0] & 0x20) or len(_b0) != len(property_payload(0, 0)) \
+                or struct.unpack_from("<H", _b1, 12)[0] != 0:
+            print("FAIL uscript-package: a removed entry did not drop/move the 0x20 fields: %r %r %r"
+                  % (_p1, _b0.hex(), _b1.hex()))
+            return 1
+        _r_new2 = ("class P extends Actor;\r\nreplication\r\n{\r\n"
+                   "\treliable if ( bDemo )\r\n\t\tOther;\r\n"
+                   "\treliable if ( bNetOwner )\r\n\t\tCount;\r\n}\r\n")
+        _COMPILED_SCRIPTS[("core", "probe")] = (b"", 0, [0, 10])
+        _blobs2 = {0: property_payload(0, 0x20) + struct.pack("<H", 0),
+                   1: property_payload(0, 0)}
+        _r_old2 = ("class P extends Actor;\r\nreplication\r\n{\r\n"
+                   "\treliable if ( bNetOwner )\r\n\t\tCount;\r\n}\r\n")
+        _p2 = apply_replication_edits(_fp, _fkinds, _fhit, _r_old2, _r_new2, _blobs2, Stats())
+        _c0, _c1 = _blobs2[0], _blobs2[1]
+        if _p2 or not (struct.unpack_from("<I", _c1, 7)[0] & 0x20) \
+                or struct.unpack_from("<H", _c1, 12)[0] != 0 \
+                or struct.unpack_from("<H", _c0, 12)[0] != 10:
+            print("FAIL uscript-package: an added entry did not insert/move the 0x20 fields: %r %r %r"
+                  % (_p2, _c0.hex(), _c1.hex()))
+            return 1
+    finally:
+        globals()["class_script_starts"] = _orig_css
+        _COMPILED_SCRIPTS.clear()
+        _COMPILED_SCRIPTS.update(_saved)
     import tempfile as _tf
     with _tf.TemporaryDirectory() as _td:
         with open(os.path.join(_td, "class_script_emit.csv"), "w", newline="", encoding="utf-8") as _fh:
@@ -11741,7 +11895,9 @@ def check(_args):
           "refuses a state code block, an enum add, a declaration add/remove, a modifier outside the cutter's "
           "list, a delegate type change, admits every scalar type change (primitive/named/pointer), a struct "
           "member added or removed, an `array<>` element change and a scalar <-> `array<>` change on a class "
-          "`var` or struct member, admits the declaration --drop/--add names, and reads a capital-`Var` declaration")
+          "`var` or struct member, admits the declaration --drop/--add names, a replication entry added or "
+          "removed once the emitter compiled the class Script, writes its 0x20 condition fields, and reads a "
+          "capital-`Var` declaration")
     return 0
 
 
