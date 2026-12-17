@@ -2135,3 +2135,27 @@ member, and cuts it with the member on removal; `tools/uscript-structs.py` admit
 534 -> 538, chain `QueryType -> ProbeInner -> ProbeField`), and its removal from the written package returns
 the exports to 534 and the chain to `QueryType -> 0` (83,162, the appended names left). Every stage PASS,
 manifest 17 identical + 1 expected edit; nothing boots.
+
+
+## A replication condition entry is added or removed into the class `Script` (measured 2026-12-17)
+
+`tools/uscript-replication.py`'s `align_conditions` pairs the old and new conditional entries by their name
+lists and `tools/uscript-package.py` writes the class `Script` from the emitter's compiled stream at a
+changed count of entries, moving every surviving `RepOffset` and `0x20` condition field to its compiled start;
+`apply_replication_edits` inserts, moves or drops the two-byte field with the `0x20` bit. Measured through
+`tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest 17 identical + 1 expected edit,
+nothing boots): `Engine/Weapon` with a new first entry `reliable if( bNetOwner ) FireSoundCount;` gives
+`Engine.u` 3,090,635 -> **3,090,689** (stored `Script` 49 -> 53 bytes, `FireSoundCount` flags 0x0 -> 0x20,
+field 0, the three old fields 0 -> 6); removing the first entry gives **3,090,497** (stored `Script` 49 -> 21,
+three records lose `0x20` and two bytes each); adding `FireSoundCount` to the existing first entry with no
+condition change gives **3,090,653** (`Script` unchanged, field 0 inserted); removing `StargateGame/GravCrane`'s
+second entry gives `StargateGame.u` 3,031,678 -> **3,031,515** (stored `Script` 41 -> 21, the four
+`ServerGravMove*` functions lose the Net pair and `RepOffset` 24, payload 138 -> 136).
+
+
+## A struct member's inline struct member that is an `array<>` exports its `Inner` record (measured 2026-12-17)
+
+`IpDrv/MasterServerClient` struct `QueryData` gains
+`var() struct ProbeInner { var int A; var array<int> B; } ProbeField;` -> `IpDrv.u` 83,120 -> **83,402**,
+exports 534 -> 538; export 537 `B` (`ArrayProperty`, flags 0x480000) references 538 `B` (`IntProperty`, outer
+537). Every stage PASS, manifest 17 identical + 1 expected edit, nothing boots.

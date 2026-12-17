@@ -8594,7 +8594,11 @@ named by another record; an inline-`struct` member compiles since 2026-12-17 (up
 the inner `Struct` export and its member records on add and cuts them with the member on removal
 (`IpDrv/MasterServerClient` `QueryData` gains `ProbeField`, `IpDrv.u` 83,120 -> 83,370, exports 534 -> 538,
 chain `QueryType -> ProbeInner -> ProbeField`; removal from the written package restores 534 exports, 83,162
-bytes with the appended names left). A struct named by another record is still refused.
+bytes with the appended names left). A struct named by another record is still refused. **Updated later
+2026-12-17:** a member of that inner struct that is itself an `array<>` is exported with its `Inner` record
+(`IpDrv/MasterServerClient` `QueryData` with `ProbeInner { var int A; var array<int> B; }`: `IpDrv.u` 83,120
+-> 83,402, exports 534 -> 538, export 538 `B` `IntProperty` outer 537, `docs/COMPILE.md`); a `struct` or
+`delegate` member of the inner struct is still refused.
 
 
 
@@ -8732,8 +8736,14 @@ class's `Script` and is refused by name (`docs/COMPILE.md`), and nothing boots t
 `tools/uscript-emit.py` emits `inventory/class_script_emit.csv` (63 classes, 156 conditions, 62 of 62
 located byte-identical, `Engine.Powerups` unlocated) and `tools/uscript-package.py` splices it into the
 Class payload, moving every `RepOffset` and `0x20` condition field (`Engine/Actor` declared 1,652 -> 1,663,
-49 fields and one `RepOffset` +11; `docs/COMPILE.md`). An entry added or removed, and the class flags word
-beside the Script, are still refused/unchanged.
+49 fields and one `RepOffset` +11; `docs/COMPILE.md`). **Updated 2026-12-17 (later):** an entry added or
+removed compiles too -- `align_conditions` pairs the conditional entries by the names they list,
+`apply_class_script_edits` moves the surviving `RepOffset`/`0x20` fields to the compiled starts and
+`apply_replication_edits` inserts, moves or drops the two-byte condition field (`Engine/Weapon` 3,090,635 ->
+3,090,689 with a new first condition, -> 3,090,497 with the first entry removed, -> 3,090,653 with a name
+added to an existing entry; `StargateGame/GravCrane`'s second entry removed gives 3,031,678 -> 3,031,515 with
+the four `ServerGravMove*` functions' Net pair and `RepOffset` 24 dropped; `docs/COMPILE.md`). The class flags
+word beside the Script stays as shipped.
 
 ## U68. A declaration's signature was refused — answered: the parameter, return and local records are a scored rule, and a same-arity signature edit compiles (measured 2026-12-16)
 
