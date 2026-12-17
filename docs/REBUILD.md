@@ -268,8 +268,8 @@ MinHeight;`) keeps the other names, cuts the comma declarator and removes the re
 expected edit**. Any other type change was refused by name at this section's commit. **Updated 2026-12-16:**
 a named reference type change (object/class/struct/enum) and an `array<X>` element type change compile for a
 class `var` and a struct member (`docs/COMPILE.md`); **updated later the same day:** every scalar type
-change (primitive, named, pointer) and a scalar <-> `array<>` change compile too, so only a delegate type
-change stays refused. Nothing boots.
+change (primitive, named, pointer), a scalar <-> `array<>` change and a delegate-type change compile too.
+Nothing boots.
 
 ## The two targets (PLAN 6.4)
 
@@ -619,8 +619,10 @@ stage PASS, manifest **17 identical + 1 expected edit**, nothing boots): `IpDrv/
 **83,126**; struct member changes in `IpDrv/MasterServerClient` (`Key` string -> `array<string>` 83,120 ->
 **83,157**, `Value` string -> `EQueryType` 83,120 -> **83,126**) and `UWindow/UWindowBase` (`HTMLStyle`
 `bCenter` bool -> `Texture` 652,275 -> **652,279**); `Editor/BrushBuilder` `VertexIndices` `array<int>` ->
-`int` 457,514 -> **457,477** (exports 384 -> 383). A delegate type change stays refused by name; a struct's
-member set and a `var` added with a default edit compile since the end of this page; nothing boots.
+`int` 457,514 -> **457,477** (exports 384 -> 383). A delegate-type change, a class declaration modifier word
+(`ClassFlags`) and a struct member whose type is a nested inline struct or a delegate compile since
+2026-12-17 (`docs/COMPILE.md`); a struct's member set and a `var` added with a default edit compile since the
+end of this page; nothing boots.
 
 
 

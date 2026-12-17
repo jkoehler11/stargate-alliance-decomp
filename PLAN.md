@@ -24842,3 +24842,42 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Docs.** `docs/COMPILE.md` (two new sections and the stale refused sentences corrected in place), `docs/L1_READINESS.md` (two sections), `docs/UNKNOWNS.md` U63/U67 updated in place, this note. No new artifact and no Makefile change.
 - **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); a middle removal from the name table, a delegate type change, the class flags dword beside the Script, and an inner-struct member that is a `struct` or `delegate` stay refused/unchanged.
 - **Gates.** `make ci` (`uscript-replication --check` drives `align_conditions` and the added-entry refusal; `uscript-package --check` drives the script-ok gate on an added entry, `apply_replication_edits`' insert/move/drop on synthetic fields, and the struct gate), `sh -n tools/build.sh`, the five measured builds above, the artifact index/hashes loop (unchanged).
+
+
+### Execution notes (2026-12-17, a delegate-typed property, a class declaration modifier word, and a nested inline-struct member compile)
+
+- **Task.** PLAN 6.1's compile stage: the refusal lines left by the previous note -- a delegate type change,
+  the `ClassFlags` dword beside the Script, and a member of an inner inline struct that is itself a `struct`
+  or `delegate`.
+- **The rules.** `tools/uscript-vars.py`: `delegate_type_name`/`delegate_type_edit`, and `array_type_edit`
+  admits a delegate element. `tools/uscript-package.py`: `delegate_function_ref` (the 80 of 80 shipped
+  `DelegateProperty` holders are `__<Name>__Delegate` records with flags 0x400000 referencing the `Function`
+  export named `Name`, 5 of 80 needing the owning class's `Super` chain); `type_word_checked`/`type_word`
+  return 0x400000 for `DelegateProperty`; `kind_ref_list`/`element_spec`/`rewrite_simple_type` take the owner and
+  rewrite a delegate type change's reference; `CLASS_FLAG_BITS`/`class_flag_word`/`class_declaration`/
+  `rewrite_class_flags`/`apply_class_flag_edits` compile a class declaration's modelled modifier word
+  (`abstract` 0x1, `noexport` 0x100, `perobjectconfig` 0x400, `exportstructs` 0x4000; measured two-sided over
+  the 2,204 located class records, tail witness 2,204 of 2,204, `store_flags` 62 of 62) into the dword at
+  `tail_end - 20`, and `uncompiled_edit_problem` admits only those words while refusing a class rename, an
+  `extends`/`within` change and an unmodelled word; `_inline_struct_specs`/`_assign_inline_numbers`/
+  `_inline_chain_heads`/`_emit_inline_specs` recurse an inline struct member's nested inline `struct` and
+  delegate member.
+- **Measured** (`tools/build.sh --target hybrid --emit`, every stage PASS, manifest 17 identical + 1 expected
+  edit, nothing boots): `--add Engine/StreamPlaylist.var:ProbeDelegate` (`var delegate<OnPlaylistChanged>
+  ProbeDelegate;`) gives `Engine.u` 3,090,635 -> **3,090,737**, export 17,981 `DelegateProperty` outer 64
+  flags 0x400000 reference 6067 `Function OnPlaylistChanged`; `--edit Engine/LevelInfo` (`noexport` added)
+  gives `Engine.u` 3,090,635 -> **3,090,644**, `ClassFlags` 0x4000836 -> **0x4000936** (payload unchanged 868
+  bytes); `--edit IpDrv/MasterServerClient` (`QueryData` gains `var() struct ProbeInner { var int A; var()
+  struct ProbeDeep { var int C; } Deep; var delegate<OnQueryFinished> Cb; } ProbeField;` multi-line) gives
+  `IpDrv.u` 83,120 -> **83,584**, exports 534 -> **541** (535 `ProbeInner` Struct, 537 `ProbeDeep` Struct,
+  540 `Cb` DelegateProperty reference 272 `Function OnQueryFinished`, 541 `ProbeField` reference 535).
+- **Docs.** `docs/COMPILE.md` (three new sections and the refusal sentences corrected in place),
+  `docs/L1_READINESS.md` (three sections), `docs/REBUILD.md`, `docs/UNKNOWNS.md` U63/U67/U69/U73 updated in
+  place, this note. No new artifact and no Makefile change.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); a middle removal from
+  the name table stays refused by name; a nested inline `struct` written on one line stays refused (the parser
+  reads `var` at a line start); the inheritable/unmodelled class modifier words (`transient`, `placeable`,
+  `editinlinenew`, `collapsecategories`, ...) and a class declaration's `extends`/`within` stay refused.
+- **Gates.** `make ci` (`uscript-package --check` drives the delegate rule, `class_declaration`,
+  `rewrite_class_flags`, the inline-struct numbering helpers and the gate's admission/refusals),
+  `sh -n tools/build.sh`, the three measured builds above, the artifact index/hashes loop (unchanged).

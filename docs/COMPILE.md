@@ -2055,8 +2055,9 @@ section below); a **named reference type change** (`Actor` -> `Pawn`, `class<A>`
 enum type) and an `array<X>` **element type** change compile too (the section at the end of this page).
 Adding or removing a `var` is a record-set edit (`--drop`/`--add`); every scalar type change (primitive,
 named, `pointer`), an `array<X>` element change and a scalar <-> `array<X>` change compile (the section at
-the end of this page), while a delegate type change and a modifier whose bit is not in the table are refused
-by name: those are unmeasured words, not guesses. An
+the end of this page), while a modifier whose bit is not in the table is refused by name:
+those are unmeasured words, not guesses (updated 2026-12-17: a delegate-type change compiles too -- the section
+at the end of this page). An
 inline **enum**'s member list and any enum declaration's entries compile into their `Enum` export payload (the
 section below); a `struct` block's modifier words, its `extends` base and member fields compile into its
 `Struct` export and their property records (the section below); a declaration's **name** compiles into its
@@ -2196,8 +2197,8 @@ The rule follows the record's other name-bearing fields:
 * a `var` or struct-member type line that changes only from the old enum/struct name to the new one is the
   rename, not an untracked type edit: `uscript-vars.type_renamed` substitutes the renamed identifiers and
   compares, so `var ELineMode Mode;` -> `var ELineModeX Mode;` and `array<...>` references are admitted while a
-  delegate type change is still refused by name (primitive, named, pointer, `array<>` element and scalar <->
-  `array<>` type changes compile -- the sections below and at the end).
+  delegate type change compiles since 2026-12-17 (the section at the end; primitive, named, pointer,
+  `array<>` element and scalar <-> `array<>` type changes compile -- the sections below and at the end).
 
 Adding or removing a declaration through `--edit` alone is still refused (a struct member set change
 compiles since the end of this page; a standalone `struct` declaration is added or removed by `--add`/`--drop
@@ -2492,7 +2493,8 @@ synthetic script shapes and the writer gate without the dump.
 
 **What it does not prove.** Nothing boots. (Updated 2026-12-17: a changed condition expression compiles into
 the class `Script`, and an entry added or removed compiles too -- the sections at the end of this page; the
-class flags dword beside the `Script` stays as shipped.)
+class flags dword beside the `Script` stays as shipped unless the class declaration's own modelled modifier
+word changes, which `rewrite_class_flags` writes since 2026-12-17 -- the section at the end of this page.)
 
 ## A class-level `var` declaration is dropped and added: `PACKAGE/CLASS.var:NAME` (measured 2026-12-16)
 
@@ -2557,7 +2559,7 @@ only for the uniform kinds, and a struct type is refused by name instead of writ
 too -- the `0x20` record's two-byte field is its entry's condition offset (section below); a sole name beside an
 `if` condition stays refused; a `var` whose default the class's `defaultproperties` block sets used to be refused
 by name and now drops, taking the tag with it (the `@DROP` edit, section *A dropped declaration's own records*).
-Still refused by an `--edit`: a delegate type change, a `var` added or removed (that is `--drop`/`--add`), an
+Still refused by an `--edit`: a `var` added or removed (that is `--drop`/`--add`), an
 inline `enum`/`struct` declaration. Updated 2026-12-16: the property-kind rule reads the `enum`/`struct`
 keyword in front of a type and `pointer` (`inventory/class_var_records.csv` gains `kind_rule`/`kind_ok`:
 **11,415 of 11,416**); a primitive type change compiles for a class `var` and a struct member (section
@@ -2602,8 +2604,8 @@ the zero reference, a record carrying the ctor word for an `int` is refused), th
 gate and the multi-name `var` drop. **What this does not prove.** Nothing boots; at this section's commit object/class/struct/enum/array/
 delegate/pointer type changes were still refused by name -- **updated 2026-12-16:** every scalar type change
 (primitive, named, pointer), an `array<X>` element type change and a scalar <-> `array<X>` change compile for
-a class `var` and a struct member (the section at the end of this page), while a delegate type change stays
-refused by name.
+a class `var` and a struct member (the section at the end of this page); **updated 2026-12-17:** a
+delegate-type change compiles too (the section at the end of this page).
 
 ## What still has to be true before 3.6 can start
 
@@ -2954,7 +2956,8 @@ moving the record's class, word and reference(s) to the new type (the metaclass-
 `ClassProperty`, the enum reference for `ByteProperty`), and `array_inner_rewrite` validates and rewrites the
 `Inner` record an `ArrayProperty` references (kind, type word, `ArrayDim` 1, references) before updating the
 array's own type word. **Updated 2026-12-16:** a scalar <-> `array<>` change, a primitive <-> named change
-and a `pointer` change compile too (the section below), so only a delegate type change is refused by name;
+and a `pointer` change compile too (the section below), and a delegate-type change compiles since 2026-12-17 (the
+section at the end of this page);
 the change loop requires the shipped record to follow the old declaration's rule rather than rewriting a
 record the old type cannot explain. Both `apply_var_edits` and `apply_struct_edits` call the type rule, and
 the gates (`var_edit_problem`, `tools/uscript-structs.py`'s `struct_edit_problem`) admit the same shapes.
@@ -2974,10 +2977,10 @@ The read-back over each written `workdir/System/*.u` confirms the changed field 
 reference and the same record class where the kind did not change (`ObjectProperty`, `ClassProperty`,
 `StructProperty`, `ByteProperty`) or the new class where it did (`ByteProperty` -> `IntProperty` for the
 `array<int>` `Inner`). `tools/uscript-package.py --check` drives the gate's admission of the named shapes
-and its admission of the scalar <-> `array<>`, primitive <-> named and `pointer` changes below and its refusal of
-a delegate type change. **What this does not prove.** Nothing boots (the disc experiment belongs to the
-runtime stream); a delegate type change stays refused by name (a struct member set edit compiles since the end
-of this page).
+and its admission of the scalar <-> `array<>`, primitive <-> named and `pointer` changes below, of a
+delegate-type change and of the delegate reference rule. **What this does not prove.** Nothing boots (the disc
+experiment belongs to the runtime stream); a struct member set edit compiles since the end of this page and a
+delegate-type change since 2026-12-17 (the section at the end of this page).
 
 
 ## An inline `struct` `var` adds back, and a `StructProperty` word is its closure (measured 2026-12-16)
@@ -3058,8 +3061,8 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 directions, a named -> array, `type_flags` on `0x2002`/`0x400002`, `type_word_checked` for `PointerProperty`,
 `StrProperty` and an unknown struct, and a delegate refusal) and `tools/uscript-structs.py --check` admits the
 same member shapes. **What this does not prove.** Nothing boots (the disc experiment belongs to the runtime
-stream); a delegate type change stays refused by name (a struct member set edit compiles since the end of this
-page); bit patterns outside the
+stream); a struct member set edit compiles since the end of this page and a delegate-type change since
+2026-12-17 (the section at the end of this page); bit patterns outside the
 declaration's own modifiers and type word are refused rather than guessed.
 
 
@@ -3331,8 +3334,8 @@ record 426. A dropped property whose class defaults block names it still needs t
 unchanged.
 
 **What it does not prove.** Nothing boots; the edited packages are the disc experiment's input. A middle removal
-from the name table and a delegate type change stay refused by name; a changed replication condition and an
-inline-`struct` member compile since later on 2026-12-17 (sections at the end of this page).
+from the name table stays refused by name; a changed replication condition, an inline-`struct` member and a
+delegate-type change compile since later on 2026-12-17 (sections at the end of this page).
 
 ## A missing record-class import and a cross-package struct type are written as import rows (measured 2026-12-17)
 
@@ -3401,7 +3404,8 @@ without).
 
 **What it does not prove.** Nothing boots. An entry **added or removed** compiles since the section at the
 end of this page (the `Script` is written at a changed count from `align_conditions`' pairing), and the class
-flags dword beside the Script stays as shipped. On the shipped tree the emitted stream equals the shipped one
+flags dword beside the Script is written only for a class declaration modifier word that changed (the section
+at the end of this page). On the shipped tree the emitted stream equals the shipped one
 on all 62 located classes -- the identity is the control that the bytes are compiled, not copied.
 
 
@@ -3432,11 +3436,12 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 | removing that member from the written package (the built `IpDrv.u` as the dump's base) | `IpDrv.u` 83,370 -> **83,162**, exports 538 -> **534**, chain `Key -> Value -> QueryType -> 0`; the removed names stay in the name table (445 -> 448), so the file is 42 bytes above the shipped one -- the middle name-table removal, still refused |
 
 `tools/uscript-structs.py --check` and `tools/uscript-package.py --check` drive the inline-struct member add
-and remove; `--check` still refuses an unfitted member modifier, a delegate member type change and a nested
-inline type inside the inner struct.
+and remove; `--check` still refuses an unfitted member modifier; a delegate member and a nested inline
+`struct` member compile since the section at the end of this page (the nested `struct` with each of its own
+members on its own line -- `parse_class_vars` reads `var` at a line's start).
 
-**What it does not prove.** Nothing boots. A member of the inner struct that is itself an `array<>` compiles
-since the section at the end of this page; a member that is a struct or a delegate is refused by name; the
+**What it does not prove.** Nothing boots. A member of the inner struct that is itself an `array<>`, a nested
+inline `struct` or a `delegate<X>` compiles since the section at the end of this page; the
 round-trip does not pop the appended names (the name table is left with unreferenced entries).
 
 
@@ -3465,7 +3470,9 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 `uscript-replication.py --check` drives `align_conditions` on synthetic added/removed/duplicate entries;
 `uscript-package.py --check` drives the script-ok gate on an added condition entry and `apply_replication_edits`
 on synthetic payloads (field inserted, moved, dropped). **What it does not prove.** Nothing boots; the class
-flags dword beside the `Script` stays as shipped and a middle removal from the name table stays refused.
+flags dword beside the `Script` is left as shipped for a replication edit and written for a class declaration
+modifier word edit (the section at the end of this page), and a middle removal from the name table stays
+refused.
 
 
 ## A struct member's inline struct member that is an `array<>` is exported with its `Inner` record (measured 2026-12-17)
@@ -3480,4 +3487,92 @@ member with `outer` = the member and the member's name). Measured through `tools
 exports 534 -> **538**; exports 535 `ProbeInner` (`Struct`, outer 262 `QueryData`) with `Children` 536 `A`
 (`IntProperty`), 537 `B` (`ArrayProperty`, flags 0x480000, tail reference **538**), 538 `B` (`IntProperty`,
 outer 537); `ProbeField` 539 `StructProperty` referencing 535. **What it does not prove.** Nothing boots; a
-member of the inner struct that is itself a `struct` or `delegate` is refused by name.
+member of the inner struct that is itself a `struct` or `delegate` compiles since the section at the end of
+this page.
+
+
+## A delegate-typed property's record resolves its delegate Function, and a delegate type change compiles (measured 2026-12-17)
+
+A `DelegateProperty` record's type reference names the delegate declaration's `Function` export. The rule is
+measured on the **80 of 80** shipped `DelegateProperty` records (read off the 18 packages in this run): every
+one is a `__<Name>__Delegate` holder with `PropertyFlags` **0x400000**, `ArrayDim` 1, and one compact reference
+that resolves to the `Function` export named `Name`. `delegate_function_ref` resolves that name in the owning
+class's own `Children` and then its `Super` chain (`ffr._parent`, crossing packages): 75 of the 80 holders name
+a unique `Function` in their package and **5** share a name with another class's `Function` (`GUI`
+`__OnScrollZoneClick__Delegate` twice, `__OnXControllerEvent__Delegate`, `__OnDraw__Delegate`), which the
+owning chain separates.
+
+`tools/uscript-package.py`: `type_word_checked`/`type_word` give a `DelegateProperty` its measured word
+`0x400000`, `kind_ref_list` resolves `DelegateProperty` through `delegate_function_ref` (owner-aware, its
+`Super` chain walked from `owning_class`), `element_spec` does the same for an `array<delegate<X>>` element,
+and `rewrite_simple_type`'s scalar kinds include `DelegateProperty`, so a same-kind delegate change rewrites the
+reference and keeps the word. `tools/uscript-vars.py`: `delegate_type_name` and `delegate_type_edit` admit a
+`delegate<X>` -> `delegate<Y>` declaration edit; `array_type_edit` admits a delegate element. `--add
+PACKAGE/CLASS.var:NAME=FILE` resolves a delegate-typed `var`'s reference through the same helper.
+
+Measured through `tools/build.sh --target hybrid --emit --add Engine/StreamPlaylist.var:ProbeDelegate=$WORK/deleg_decl.uc`
+(`var delegate<OnPlaylistChanged> ProbeDelegate;`; every stage PASS, manifest **17 identical + 1 expected
+edit**, nothing boots): `Engine.u` 3,090,635 -> **3,090,737**, export 17,981 `DelegateProperty ProbeDelegate`
+outer 64, payload 15 bytes, `PropertyFlags` **0x400000**, category 0, reference 6067 `Function`
+`OnPlaylistChanged`. `tools/uscript-package.py --check` drives `delegate_type_edit`, `kind_ref_list`,
+`element_spec` and `type_word` on a synthetic delegate package.
+
+**What it does not prove.** Nothing boots; no shipped class text spells a `var delegate<X>` (`delegate<` occurs
+0 times over the 2,319 `ScriptText`s), so the type-change path is exercised synthetically and the `--add` run is
+the shipped-package witness for the reference and word. The `--drop` refusal of a delegate declaration whose
+`Function` a `var delegate<X>` record references stays (a dangling reference is refused by name).
+
+## A class declaration's modelled modifier word writes the `ClassFlags` dword beside the Script (measured 2026-12-17)
+
+`inventory/class_record_chain.csv` places the class record's 42-byte tail: for a class that stores a `Script`,
+`store_head` (relative to `prefix_end`) is the tail's end; for a class with none, `front_len` is. The tail is 22
+state bytes, `ClassFlags`, then sixteen zero bytes, so the dword is at `tail_end - 20`. Measured over the
+**2,204** located rows: the sixteen-zero witness reads on **2,204 of 2,204**, the dword at that position equals
+the recorded `store_flags` on the **62 of 62** rows that carry one, and four class-declaration words follow
+their bits two-sided over the whole corpus -- `abstract` (bit 0) 105 vs 0, `noexport` (bit 8) 35 vs 0,
+`perobjectconfig` (bit 10) 2 vs 0, `exportstructs` (bit 14) 7 vs 0 (declaring vs non-declaring). `transient`
+(19 vs 17) and `placeable` (114 vs 480) are inherited through `CLASS_Inherit`, and `editinlinenew` (164 vs 515)
+and `collapsecategories` (22 vs 313) have non-declaring carriers, so those words (and `config(...)`, `native`,
+etc.) stay refused by name.
+
+`tools/uscript-package.py`: `CLASS_FLAG_BITS`/`CLASS_FLAG_MASK`/`class_flag_word` are the rule;
+`class_declaration` reads the active `class NAME extends BASE <mods>;` declaration (comments and strings
+blanked, `config(Engine)` kept as one normalised token) for the gate; `uncompiled_edit_problem` excludes the
+declaration tokens from the edit canon when the change is only modelled modifier word(s) and refuses a class
+rename, an `extends`/`within` change and an unmodelled word; `rewrite_class_flags` validates the shipped dword
+against the old declaration's rule and the zero witness before rewriting the four bytes in place, and
+`apply_class_flag_edits` is called on every edited class.
+
+Measured through `tools/build.sh --target hybrid --emit --edit Engine/LevelInfo=$WORK/LevelInfo_edit.uc`
+(`noexport` added to the class declaration; every stage PASS, manifest **17 identical + 1 expected edit**,
+nothing boots): `Engine.u` 3,090,635 -> **3,090,644**; `Engine.LevelInfo`'s `ClassFlags` **0x4000836 ->
+0x4000936** (bit 8 set), the class payload unchanged at 868 bytes, the class text +9 characters. `--check`
+drives `class_declaration` (a commented `// abstract` is not a modifier), the gate's admission and refusals,
+and `rewrite_class_flags` on both the `front_len` and `store_head` tail shapes.
+
+**What it does not prove.** Nothing boots. A class not located in `class_record_chain.csv` (115 of 2,319) is
+refused by name when its modifiers are edited, and a change to `extends`/`within` or to an inheritable or
+unmodelled word is refused rather than cascaded.
+
+## An inline-struct member that is itself a nested inline `struct` or a `delegate<X>` compiles with the member (measured 2026-12-17)
+
+`tools/uscript-package.py`'s inline-struct builder (`_inline_struct_specs`, `_assign_inline_numbers`,
+`_inline_chain_heads`, `_emit_inline_specs`) recurses: a member of an inline `struct` that declares its own
+inline `struct` gets a nested `Struct` export (outer = the enclosing inline struct's export), its member
+records and the referencing `StructProperty` record, chained `nested struct -> member record -> next sibling`
+with the nested struct's own `Children` pointing at its members; a `delegate<X>` member gets a
+`DelegateProperty` record (`PropertyFlags` `0x400000 | 0x80000` for a `var()` member) whose reference is
+`delegate_function_ref(..., owner=hit)`. `apply_struct_edits`'s added-member record for a delegate member
+resolves its reference the same way.
+
+Measured through `tools/build.sh --target hybrid --emit --edit IpDrv/MasterServerClient=$WORK/MSC_edit.uc`
+(struct `QueryData` gains `var() struct ProbeInner { var int A; var() struct ProbeDeep { var int C; } Deep; var delegate<OnQueryFinished> Cb; } ProbeField;` written multi-line; every stage PASS, manifest **17 identical
++ 1 expected edit**, nothing boots): `IpDrv.u` 83,120 -> **83,584**, exports 534 -> **541**; 535 `ProbeInner`
+`Struct` (outer QueryData, `Next` 541, `Children` 536), 536 `A` `IntProperty` next 537, 537 `ProbeDeep`
+`Struct` (outer ProbeInner, `Next` 539, `Children` 538), 538 `C` `IntProperty`, 539 `Deep` `StructProperty`
+reference 537, 540 `Cb` `DelegateProperty` flags 0x480000 reference 272 `Function OnQueryFinished`, 541
+`ProbeField` `StructProperty` reference 535. `--check` drives the numbering and chain-head helpers.
+
+**What it does not prove.** Nothing boots; the removal cascade for a nested inline `struct` relies on the
+existing outer-descendant cut, and a nested inline declaration written on one line is still refused because
+`parse_class_vars` reads `var` at a line's start (`docs/UNKNOWNS.md` U63).
