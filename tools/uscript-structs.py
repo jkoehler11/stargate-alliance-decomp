@@ -131,8 +131,20 @@ def parse_struct_decls(text):
 
 
 def struct_spans(text):
-    """`[(start, end)]` for every struct block: the region the change loop compiles as a `Struct` export."""
-    return [(d["start"], d["end"]) for d in parse_struct_decls(text)]
+    """`[(start, end)]` for every struct block: the region the change loop compiles as a `Struct` export.
+
+    The span ends on the block's closing `}` plus its terminating `;` when one follows: a declaration the
+    change loop drops (`--drop PACKAGE/CLASS.struct:NAME`) takes the `;` with the block, so the gate's
+    outside-a-body comparison must not see the semicolon left over as a changed token (the rule `enum_spans`
+    carries for an `Enum`).
+    """
+    out = []
+    for d in parse_struct_decls(text):
+        e = d["end"]
+        if text.startswith(";", e):
+            e += 1
+        out.append((d["start"], e))
+    return out
 
 
 def struct_flags_word(mods):
@@ -214,10 +226,14 @@ def struct_edit_problem(old, new, renames=None, allowed=()):
     if set(om) != set(n_by_old):
         add = sorted(set(n_by_old) - set(om))
         gone = sorted(set(om) - set(n_by_old))
-        if add and not gone and all(x in allow for x in add):
-            # a `--add ...var:NAME=FILE` inline struct: its `Struct` export is written by the add path
+        # A struct declaration the run's `--add`/`--drop` names (`struct:NAME`) or one declared inline on a
+        # `var` the run names (`var:NAME`) writes or cuts its own `Struct` export in the add/drop pass; the
+        # text edit only compiles an existing struct's modifiers and member records.
+        if all(x in allow for x in add) and all(x in allow for x in gone):
             for x in add:
                 n_by_old.pop(x, None)
+            for x in gone:
+                om.pop(x, None)
         else:
             return ("the edit adds or removes a struct declaration (%s); a `Struct` export is a record of its own and "
                     "a text edit compiles an existing struct's modifiers and member records, not the set "
