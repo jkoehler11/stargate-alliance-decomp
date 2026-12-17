@@ -5323,6 +5323,32 @@ def pending_names(dirpath, pname):
     return out
 
 
+def append_pending_names(pkg, pending, st, pname):
+    """Append the names `pending.csv` places at the table's end, in their recorded index order, or refuse.
+
+    `pending` is `[(class, name, index)]` from a defaults run. The compiled tag already carries the index the
+    defaults compiler predicted (`len(shipped names) + k`), so the writer has to make its own table match that
+    sequence before any other edit can append a name ahead of it; the add path then finds the name already in
+    the table at the predicted slot. Returns the problem strings (empty on success).
+    """
+    problems = []
+    for _pcl, _pnm, _pidx in sorted(pending or (), key=lambda row: row[2]):
+        names = pkg.names or []
+        if not 0 <= _pidx <= len(names):
+            problems.append("%s: pending name %r names index %d, the table has %d entries"
+                            % (pname, _pnm, _pidx, len(names)))
+            break
+        if _pidx < len(names):
+            if pkg.name(_pidx) != _pnm:
+                problems.append("%s: pending name %r names index %d, the table carries %r there"
+                                % (pname, _pnm, _pidx, pkg.name(_pidx)))
+                break
+            continue
+        pkg.names.append((_pnm, NAME_FLAGS if NAME_FLAGS is not None else 0x70010))
+        st["add_names"] = st.get("add_names", 0) + 1
+    return problems
+
+
 def pending_problem(pkg, pending):
     """None when every pending defaults index names its property in the written table, else the first miss.
 
@@ -5541,6 +5567,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     # refused rather than mixed into their pass.
     book = {"allow_cut": not (drops or adds), "text_written": text_written,
             "cur_to_shipped": list(range(len(pkg.exports)))}
+    # A pending defaults tag names a property the shipped table lacks at the index the defaults compiler
+    # predicted (`pending.csv`). Append those names first, in their recorded order, so no other edit that
+    # appends a name can push the add path past the predicted slot; the add path then finds the name there.
+    problems.extend(append_pending_names(pkg, pending, st, pname))
     drops = drops or []
     if shifts or refresh_pairs or text_dir or drops or adds:
         texts = class_texts(pkg)
@@ -7746,6 +7776,12 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                         st["pairs_differ"] += 1
                     if text_moved or (new_w1, new_w2) == (w1, w2):
                         new_payload = set_pair(new_payload, name_end, new_w1, new_w2)
+        if old_body is not None and body != old_body:
+            # A text edit whose compiled body differs from the shipped bytes (a call site moved with a
+            # signature change, a statement rewritten) legitimately changes its reference operands; the
+            # drop's ref-identity check compares surviving bodies against the shipped ones and has to skip it.
+            st.setdefault("body_edited_funcs", set()).add(
+                (cls.lower(), (state or "").lower(), fname.lower()))
         blobs[idx] = bytes(new_payload)
         written[idx] = body
         shipped[idx] = payload
@@ -8653,7 +8689,8 @@ def run(args):
                                                  changed=st.get("sig_edited_exports"))
             if not st.get("relax_gone"):
                 ref_problems, ref_counts = verify_ref_identity(
-                    target, path, st["dropped_set"], edited_funcs=st.get("sig_edited_funcs"),
+                    target, path, st["dropped_set"],
+                    edited_funcs=(st.get("sig_edited_funcs") or set()) | (st.get("body_edited_funcs") or set()),
                     changed_exports=st.get("sig_edited_exports"))
                 problems = problems + ref_problems
                 st["ref_identity"] = ref_counts
@@ -9853,6 +9890,28 @@ def check(_args):
                   % pending_problem(_np, [("panel", "ProbeVal", 2)]))
             return 1
         print("ok   uscript-package: pending_names reads one package, pending_problem checks the appended index")
+
+        # A pending row is appended at its recorded index before the add path runs, in index order, so two
+        # classes' added properties land on the two indices the defaults compiler predicted.
+        class _PendPkg:
+            names = [("None",), ("Health",)]
+
+            def name(self, i):
+                return self.names[i][0]
+
+        _pp = _PendPkg()
+        _pst = {}
+        if append_pending_names(_pp, [("panel", "ProbeTwo", 3), ("panel", "ProbeVal", 2)], _pst, "Alpha"):
+            print("FAIL uscript-package: appending two pending names was refused")
+            return 1
+        if [n for n, _f in _pp.names[2:]] != ["ProbeVal", "ProbeTwo"] or _pst.get("add_names") != 2:
+            print("FAIL uscript-package: pending names landed at %r (st %r)" % (_pp.names, _pst))
+            return 1
+        _bad = _PendPkg()
+        if not append_pending_names(_bad, [("panel", "ProbeVal", 3)], {}, "Alpha"):
+            print("FAIL uscript-package: a pending index past the table was not refused")
+            return 1
+        print("ok   uscript-package: append_pending_names places the pending rows at their recorded indices")
 
         # `--only` is the change loop's half of a `--dump` walk: it filters the directory to the named packages
         # (with or without `.u`, any case), refuses a name the dump does not carry rather than writing zero
