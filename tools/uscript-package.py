@@ -204,6 +204,37 @@ def emit_state_codes(emit_dir):
     return out
 
 
+def emit_class_scripts(emit_dir):
+    """`{(package, class): (stream bytes, wide size, starts)}` from the emitter's `class_script_emit.csv`.
+
+    A class's own `Script` is the concatenation of one compiled expression per `if` entry of its
+    `replication { }` block plus the `0x47` marker (`docs/UNKNOWNS.md` U67); `starts` are the expanded offsets
+    the Net functions' `RepOffset` and the `0x20` property records carry. A row whose verdict is neither
+    `identical` nor `differ` (an unlocated class Script, a refused condition) contributes nothing here.
+    """
+    path = os.path.join(emit_dir, "class_script_emit.csv")
+    out = {}
+    if not os.path.exists(path):
+        return out
+    with open(path, newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            if row.get("package") == "(census)" or (row.get("verdict") or "") not in ("identical", "differ"):
+                continue
+            if not (row.get("ours") or "").strip():
+                continue
+            try:
+                blob = bytes.fromhex(row["ours"].strip())
+                size = int(row["size_ours"])
+                starts = [int(v) for v in (row.get("starts") or "").split("+") if v != ""]
+            except ValueError:
+                continue
+            key_pkg = row["package"].strip().lower()
+            if key_pkg.endswith(".u"):
+                key_pkg = key_pkg[:-2]
+            out[(key_pkg, row["class"].strip().lower())] = (blob, size, starts)
+    return out
+
+
 PLACEHOLDER = bytes([0x04, 0x0B, 0x47])     # the bare trailer: the body a new Function record carries until compiled
 
 
@@ -3157,8 +3188,8 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
     problems = []
     cls = pkg.name(hit["name"])
     anc = ancestor_texts(pkg, hit, os.path.dirname(getattr(pkg, "path", "") or ""))
-    o_map = {d["name"].lower(): d for d in ust.parse_struct_decls(old)}
-    n_map = {d["name"].lower(): d for d in ust.parse_struct_decls(new)}
+    o_map = {d["name"].lower(): d for d in ust._drop_inline_structs(ust.parse_struct_decls(old))}
+    n_map = {d["name"].lower(): d for d in ust._drop_inline_structs(ust.parse_struct_decls(new))}
     sren = ust.struct_renames(old, new)
     allow_s = {str(a).lower() for a in (allowed or ())}
     pairs = []
@@ -3423,6 +3454,17 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
             if gone_inline_enums:
                 removed_nums |= {node["index"] + 1 for node, kk, _n in chain
                                  if kk == "Enum" and pkg.name(node["name"]).lower() in gone_inline_enums}
+            # A removed member's inline `struct` is a `Struct` export of its own in the Struct's chain, with
+            # its own member records under it: all of them go with the member that declares it.
+            gone_inline_structs = {am[x]["inline"]["name"].lower() for x in gone_m
+                                   if (am[x].get("inline") or {}).get("kind") == "struct"}
+            if gone_inline_structs:
+                st_nums = {node["index"] + 1 for node, kk, _n in chain
+                           if kk == "Struct" and pkg.name(node["name"]).lower() in gone_inline_structs}
+                for sn in st_nums:
+                    sub = member_chain(pkg, kinds, blobs, pkg.exports[sn - 1])
+                    removed_nums |= {node["index"] + 1 for node, _kk, _n in sub}
+                removed_nums |= st_nums
             member_removed = len([g for g in removed_nums
                                   if pkg.name(pkg.exports[g - 1]["name"]).lower() in gone_m])
             found = {pkg.name(pkg.exports[g - 1]["name"]).lower() for g in removed_nums}
@@ -3469,11 +3511,125 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                 return idx
             inline_enum_num = None
             inline_enum_name = None
-            if md.get("inline") and md["inline"].get("kind") != "enum":
+            inline_struct_num = None
+            inline_struct_name_index = None
+            if md.get("inline") and md["inline"].get("kind") not in ("enum", "struct"):
                 problems.append("%s.%s: the added member %s declares an inline `%s`; not built here"
                                 % (cls, b["name"], md["name"], md["inline"].get("kind")))
                 continue
-            if md.get("inline"):
+            if md.get("inline") and md["inline"].get("kind") == "struct":
+                # A member's inline `struct N { ... } M;` is a `Struct` export of its own (outer = the
+                # enclosing Struct export, a member of its `Children` chain like an inline enum) whose own
+                # member records are property records under it; the member's `StructProperty` record refers to
+                # that export. Build it (and its records) before the member record so the reference resolves
+                # to its export number; the chain link is predecessor -> struct -> member.
+                iname = md["inline"]["name"]
+                nsd = [x for x in ust.parse_struct_decls(new)
+                       if x["name"].lower() == iname.lower()
+                       and md["span"][0] <= x["start"] <= md["span"][1]]
+                if len(nsd) != 1 or nsd[0]["problems"] or not nsd[0]["members"]:
+                    problems.append("%s.%s: the added member %s declares an inline struct %s this reader "
+                                    "cannot match (%s)" % (cls, b["name"], md["name"], iname,
+                                                           "; ".join(nsd[0]["problems"]) if nsd
+                                                           else "not found in the member's span"))
+                    continue
+                sd = nsd[0]
+                scls = record_class(pkg, "Struct")
+                if scls is None:
+                    problems.append("%s: the imports name no Struct record class" % pname)
+                    continue
+                try:
+                    sbase = resolve_struct_base(pkg, kinds, iname, sd.get("base"))
+                except ValueError as exc:
+                    problems.append("%s.%s: inline struct %s: %s" % (cls, b["name"], iname, exc))
+                    continue
+                words = PROPERTY_WORDS or load_type_words()
+                ispecs, iok = [], True
+                for im in sd["members"]:
+                    if im.get("inline"):
+                        problems.append("%s.%s: inline struct %s member %s declares an inline `%s`; not "
+                                        "built here" % (cls, b["name"], iname, im["name"],
+                                                        im["inline"].get("kind")))
+                        iok = False
+                        break
+                    badi = uv.unfitted(im["modifiers"])
+                    if badi:
+                        problems.append("%s.%s: inline struct %s member %s: modifier(s) %s have no measured "
+                                        "bit" % (cls, b["name"], iname, im["name"], ", ".join(sorted(set(badi)))))
+                        iok = False
+                        break
+                    try:
+                        ik, iref = property_kind(im["type"], pkg, kinds)
+                        if ik in ("ArrayProperty", "StructProperty", "DelegateProperty"):
+                            raise ValueError("a %s member inside an inline struct is not built here" % ik)
+                        idim = resolve_dim(im.get("dim"), new, anc) if im.get("dim") is not None else 1
+                        if idim is None:
+                            raise ValueError("the declared dimension [%s] does not resolve" % im.get("dim"))
+                        iword = type_word(ik, iref, words)
+                        if (ik, (iref or "").lower()) not in words:
+                            modal = words.get((ik, ""))
+                            if modal:
+                                iword = modal
+                    except ValueError as exc:
+                        problems.append("%s.%s: inline struct %s member %s: %s"
+                                        % (cls, b["name"], iname, im["name"], exc))
+                        iok = False
+                        break
+                    ikls = record_class(pkg, ik)
+                    if ikls is None:
+                        problems.append("%s.%s: the imports name no %s record class"
+                                        % (cls, b["name"], ik))
+                        iok = False
+                        break
+                    ispecs.append({"d": im, "kind": ik, "ref": iref, "dim": idim, "word": iword,
+                                   "kcls": ikls, "name_index": _mname(im["name"]),
+                                   "cat": uv.category_name(im, iname), "num": None})
+                if not iok:
+                    continue
+                inline_struct_name_index = _mname(iname)
+                inline_struct_num = len(pkg.exports) + 1
+                cursor = inline_struct_num + 1
+                for sp in ispecs:
+                    sp["num"] = cursor
+                    cursor += 1
+                rec_flags = export_flags(pkg, kinds)
+                spay = (b"".join(pw.write_index(v) for v in (0, sbase, 0, 0, ispecs[0]["num"],
+                                                             inline_struct_name_index))
+                        + struct.pack("<I", ust.struct_flags_word(sd["mods"])) + b"\x00" * 12)
+                pkg.exports.append({"index": inline_struct_num - 1, "class": scls, "super": sbase,
+                                    "outer": rec["index"] + 1, "name": inline_struct_name_index,
+                                    "flags": rec_flags, "size": len(spay),
+                                    "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+                blobs[inline_struct_num - 1] = spay
+                kinds[inline_struct_num] = "Struct"
+                if names is not None:
+                    names[inline_struct_num] = pkg.name(inline_struct_name_index)
+                st["add_rows"] = st.get("add_rows", 0) + 1
+                st["struct_member_structs"] = st.get("struct_member_structs", 0) + 1
+                for i, sp in enumerate(ispecs):
+                    mnum = sp["num"]
+                    mnext = ispecs[i + 1]["num"] if i + 1 < len(ispecs) else 0
+                    icat = _mname(sp["cat"]) if sp["cat"] is not None else 0
+                    irefn = resolve_or_import(pkg, kinds, sp["ref"]) if sp["ref"] else 0
+                    imeta = type_reference(pkg, kinds, "Class") if sp["kind"] == "ClassProperty" else 0
+                    iflg = (sp["word"] | uv.rule_bits(sp["d"]["modifiers"]) | 0x80000) & 0xFFFFFFFF
+                    if sp["cat"] is not None:
+                        iflg |= 0x1
+                    ipay = (pw.write_index(0) + pw.write_index(0) + pw.write_index(mnext)
+                            + struct.pack("<i", sp["dim"]) + struct.pack("<I", iflg)
+                            + pw.write_index(icat)
+                            + ((pw.write_index(imeta) if imeta else b"")
+                               + (pw.write_index(irefn) if (irefn or sp["kind"] == "ByteProperty") else b"")))
+                    pkg.exports.append({"index": mnum - 1, "class": sp["kcls"], "super": 0,
+                                        "outer": inline_struct_num, "name": sp["name_index"],
+                                        "flags": rec_flags, "size": len(ipay),
+                                        "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+                    blobs[mnum - 1] = ipay
+                    kinds[mnum] = sp["kind"]
+                    if names is not None:
+                        names[mnum] = pkg.name(sp["name_index"])
+                    st["add_rows"] = st.get("add_rows", 0) + 1
+            if md.get("inline") and md["inline"].get("kind") == "enum":
                 # A member's inline `enum` is an `Enum` export of its own (outer = the Struct export, and a
                 # member of the Struct's `Children` chain -- `Core.Object`'s `Scale.SheerAxis` is the shipped
                 # shape). Create it before the member's property record so the record's type reference resolves
@@ -3519,7 +3675,10 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                 continue
             words = PROPERTY_WORDS or load_type_words()
             try:
-                kind_k, ref_type = property_kind(md["type"], pkg, kinds)
+                if inline_struct_num is not None:
+                    kind_k, ref_type = "StructProperty", md["inline"]["name"]
+                else:
+                    kind_k, ref_type = property_kind(md["type"], pkg, kinds)
                 dim = resolve_dim(md.get("dim"), new, anc) if md.get("dim") is not None else 1
                 if dim is None:
                     raise ValueError("the declared dimension [%s] does not resolve" % md.get("dim"))
@@ -3589,6 +3748,12 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                     # link the member's predecessor to the enum and give the member the predecessor's old
                     # successor. `link_member` returns that successor when `new_next` is omitted.
                     link_next = link_member(pkg, blobs, rec, pred, inline_enum_num, st)
+                elif inline_struct_num is not None:
+                    # The struct export is already appended (its member records under it): link the
+                    # predecessor to the struct, then point the struct's front `Next` at the member.
+                    link_next = link_member(pkg, blobs, rec, pred, inline_struct_num, st)
+                    blobs[inline_struct_num - 1] = set_front(blobs[inline_struct_num - 1],
+                                                             inline_struct_name_index, {2: new_num}, 6)
                 else:
                     link_next = link_member(pkg, blobs, rec, pred, new_num, st)
             except (ValueError, IndexError, sd.Refused, struct.error) as exc:
@@ -3598,7 +3763,9 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
             flags = (word | uv.rule_bits(md["modifiers"]) | 0x80000) & 0xFFFFFFFF
             if cat is not None:
                 flags |= 0x1
-            ref = inner_num if inner is not None else (resolve_or_import(pkg, kinds, ref_type) if ref_type else 0)
+            ref = (inner_num if inner is not None else
+                   inline_struct_num if inline_struct_num is not None else
+                   (resolve_or_import(pkg, kinds, ref_type) if ref_type else 0))
             meta = type_reference(pkg, kinds, "Class") if kind_k == "ClassProperty" else 0
             mpay = (pw.write_index(0) + pw.write_index(0) + pw.write_index(link_next)
                     + struct.pack("<i", dim) + struct.pack("<I", flags)
@@ -4151,7 +4318,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
     return problems
 
 
-def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
+def uncompiled_edit_problem(old, new, allowed=(), state_ok=False, script_ok=False):
     """`None` when `new` edits function/event bodies, a var's modifiers, an enum's members or `allowed`; else why.
 
     The change loop compiles function/event bodies into their `Function` payloads, a declaration's **modifier
@@ -4200,7 +4367,7 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     if ewhy:
         return ewhy
     rwhy = urep.condition_problem(ffr.live_text(old), ffr.live_text(new))
-    if rwhy:
+    if rwhy and not (script_ok and "changes replication condition" in rwhy):
         return rwhy
     try:
         tr = {k: v["name"] for k, v in ue.enum_renames(old, new).items()}
@@ -5745,6 +5912,9 @@ def class_script_starts(pkg, ce, cls):
     `inventory/rep_conditions.csv`). Its expanded offset -- each compact index operand widening to a four-byte
     slot -- is what `RepOffset` carries for the base declaration of a replicated function (U67).
     """
+    hit = _COMPILED_SCRIPTS.get((getattr(pkg, "package_name", "").lower(), cls.lower()))
+    if hit is not None:
+        return hit[2]
     row = _chain_rows().get((getattr(pkg, "package_name", "").lower(), cls.lower()))
     if row is None:
         return None
@@ -5779,6 +5949,117 @@ def net_property_offset(starts, ifs, name):
     return starts[hits[0]] & 0xFFFF
 
 
+_COMPILED_SCRIPTS = {}
+
+
+def apply_class_script_edits(pkg, kinds, ce, old, new, blobs, st, keep_sizes=False):
+    """`problems`: write the class's own `Script` from the emitter's compiled condition stream.
+
+    The class's serialised `Script` sits between the record front and the front's 42-byte tail
+    (`inventory/class_record_chain.csv`: `start = prefix_end + store_head - 42 - script_store`; the declared
+    expanded size is the dword at `start - 4`). `_COMPILED_SCRIPTS` carries the emitter's `(stream, wide size,
+    starts)` for the class's new text (`class_script_emit.csv`): the stream replaces the stored bytes and the
+    dword is rewritten. A Net `Function`'s `RepOffset` and a `0x20` property record's two-byte condition field
+    that equals an entry's old expanded start moves to the compiled start of the same entry (index order).
+    The condition *count* must be unchanged: an entry added or removed is refused here.
+    """
+    cls = pkg.name(ce["name"])
+    compiled = _COMPILED_SCRIPTS.get((getattr(pkg, "package_name", "").lower(), cls.lower()))
+    if compiled is None:
+        return []
+    a = urep.conditions(ffr.live_text(old))
+    b = urep.conditions(ffr.live_text(new))
+    if a == b:
+        return []
+    if len(a) != len(b):
+        return ["%s: the edit changes the number of replication conditions (%d -> %d); the class Script "
+                "writes a changed expression at an unchanged count of entries" % (cls, len(a), len(b))]
+    row = _chain_rows().get((getattr(pkg, "package_name", "").lower(), cls.lower()))
+    if row is None:
+        return ["%s: the class Script is not located (inventory/class_record_chain.csv)" % cls]
+    payload = blobs[ce["index"]]
+    pe = int(row["prefix_end"])
+    head = pe + int(row["store_head"])
+    stored = int(row["script_store"])
+    declared = int(row["script_len"])
+    start = head - 42 - stored
+    if start < 4 or start + stored + 42 != head:
+        return ["%s: the recorded class Script does not fit the payload (%d, %d)" % (cls, start, stored)]
+    if struct.unpack_from("<I", payload, start - 4)[0] != declared:
+        return ["%s: the front's script length dword does not read the recorded %d" % (cls, declared)]
+    stream, size, starts = compiled
+    if len(starts) != len(b):
+        return ["%s: the emitter's compiled condition starts (%d) do not match the %d conditions"
+                % (cls, len(starts), len(b))]
+    try:
+        old_starts, total, _roots = urep.class_condition_starts(payload[start:start + stored])
+    except Exception as exc:                                      # noqa: BLE001 - a refusal, named
+        return ["%s: the shipped class Script does not read (%s)" % (cls, exc)]
+    if total != declared or len(old_starts) != len(a):
+        return ["%s: the shipped Script reads %d starts of %d bytes for %d conditions; the front declares %d"
+                % (cls, len(old_starts), total, len(a), declared)]
+    out = bytearray(payload[:start - 4] + struct.pack("<I", size) + stream + payload[start + stored:])
+    if keep_sizes and len(out) != len(payload):
+        return ["%s: the compiled class Script changes the payload size %d -> %d under --keep-payload-sizes"
+                % (cls, len(payload), len(out))]
+    moved = []
+    for e in pkg.exports:
+        if kinds.get(e["index"] + 1) != "Function" or e["outer"] != ce["index"] + 1:
+            continue
+        pay = blobs[e["index"]]
+        foff = urep.flags_offset_from_end(pay)
+        if len(pay) < foff or not (struct.unpack_from("<I", pay, len(pay) - foff)[0] & 0x40):
+            continue
+        voff = len(pay) - 2
+        if voff < 0:
+            continue
+        val = struct.unpack_from("<H", pay, voff)[0]
+        if val == 0xFFFF:
+            continue
+        k = next((i for i, s0 in enumerate(old_starts) if s0 == val), None)
+        if k is None:
+            return ["%s.%s: the RepOffset %d is no condition start of the shipped Script"
+                    % (cls, pkg.name(e["name"]), val)]
+        if starts[k] != val:
+            blobs[e["index"]] = pay[:voff] + struct.pack("<H", starts[k] & 0xFFFF) + pay[voff + 2:]
+            moved.append("%s.RepOffset %d->%d" % (pkg.name(e["name"]), val, starts[k]))
+    for e in pkg.exports:
+        if kinds.get(e["index"] + 1) not in (PROPERTY_KINDS | {"PointerProperty"}):
+            continue
+        if e["outer"] != ce["index"] + 1:
+            continue
+        pay = blobs[e["index"]]
+        try:
+            _fv, fe = prop_front(pay)
+        except Exception:                                          # noqa: BLE001 - not a property front
+            continue
+        if fe + 8 > len(pay):
+            continue
+        if not (struct.unpack_from("<I", pay, fe + 4)[0] & 0x20):
+            continue
+        try:
+            _cat, off = sd.read_index(pay, fe + 8)
+        except Exception:                                          # noqa: BLE001 - refused by the reader
+            continue
+        if off + 2 > len(pay):
+            continue
+        val = struct.unpack_from("<H", pay, off)[0]
+        k = next((i for i, s0 in enumerate(old_starts) if s0 == val), None)
+        if k is None:
+            return ["%s.%s: the property's condition field %d is no condition start of the shipped Script"
+                    % (cls, pkg.name(e["name"]), val)]
+        if starts[k] != val:
+            blobs[e["index"]] = pay[:off] + struct.pack("<H", starts[k] & 0xFFFF) + pay[off + 2:]
+            moved.append("%s.%d %d->%d" % (pkg.name(e["name"]), 0x20, val, starts[k]))
+    blobs[ce["index"]] = bytes(out)
+    st["class_scripts"] = st.get("class_scripts", 0) + 1
+    if len(out) != len(payload):
+        st["resized"] = st.get("resized", 0) + 1
+    if moved:
+        st["rep_offsets_moved"] = st.get("rep_offsets_moved", 0) + len(moved)
+    return []
+
+
 def ancestor_declares(pkg, ce, fname, directory):
     """True when a class above `ce` declares a function named `fname` (so `ce`'s declaration overrides it)."""
     curpkg, cur, seen = pkg, ce, set()
@@ -5800,14 +6081,22 @@ def ancestor_declares(pkg, ce, fname, directory):
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
                     drops=None, adds=None, flags_given=None, body_given=None, name_flags=None, at=None,
                     repare=None, link=None, name_floor=None, relax_gone=False, sub_defaults=None,
-                    keep_sizes=False, state_code=None, repl=None, pending=None):
+                    keep_sizes=False, state_code=None, repl=None, pending=None, class_scripts=None):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
+    A `class_scripts` map (`emit_class_scripts`) sets `_COMPILED_SCRIPTS` for this package, so an edited
+    `replication { }` condition compiles into the class's own `Script` and the offsets computed from it.
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
     bodies, or a shipped size dword that does not follow the widening rule makes the package **refusable** -- a
     partial package is a package that would read back with one class's payload describing another's body.
     """
     pkg = Package(path)
+    _COMPILED_SCRIPTS.clear()
+    if class_scripts:
+        pk = os.path.splitext(os.path.basename(path))[0].lower()
+        for (kp, kc), val in class_scripts.items():
+            if kp == pk:
+                _COMPILED_SCRIPTS[(kp, kc)] = val
     pkg.read_names()
     pkg.read_imports()
     pkg.read_exports()
@@ -5903,7 +6192,9 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 if new != old:
                     allowed = {spec[2] for spec in drops if spec[0].lower() == cls_name.lower()}
                     allowed |= {spec[2] for spec in (adds or []) if spec[0].lower() == cls_name.lower()}
-                    why_edit = uncompiled_edit_problem(old, new, allowed, state_ok=bool(state_code))
+                    script_ok = (getattr(pkg, "package_name", "").lower(), cls_name.lower()) in _COMPILED_SCRIPTS
+                    why_edit = uncompiled_edit_problem(old, new, allowed, state_ok=bool(state_code),
+                                                       script_ok=script_ok)
                     if why_edit:
                         problems.append("%s.%s: %s" % (pname, pkg.name(hit["name"]), why_edit))
                         continue
@@ -5962,6 +6253,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     rprobs = apply_replication_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
                     if rprobs:
                         problems.extend("%s: %s" % (pname, x) for x in rprobs)
+                        continue
+                    cprobs = apply_class_script_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
+                    if cprobs:
+                        problems.extend("%s: %s" % (pname, x) for x in cprobs)
                         continue
                     gprobs = apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes,
                                                    book=book, names=names)
@@ -9036,6 +9331,7 @@ def package_paths(args):
 def run(args):
     bodies, conflicts, counts = emit_bodies(args.emit_dir)
     state_codes = emit_state_codes(args.emit_dir)
+    class_scripts = emit_class_scripts(args.emit_dir)
     if counts.get("bad-hex"):
         print("FAIL uscript-package: %d row(s) in the emitter's output are not hex" % counts["bad-hex"])
         return 1
@@ -9184,7 +9480,8 @@ def run(args):
                                     bytes.fromhex(args.body.replace(" ", "")) if args.body else None,
                                     int(args.name_flags, 0) if args.name_flags else None, at, repare, link,
                                     sub_defaults=sub_defaults, keep_sizes=args.keep_payload_sizes,
-                                    state_code=state_codes, pending=pending)
+                                    state_code=state_codes, pending=pending,
+                                    class_scripts=class_scripts)
         if compiled:
             st["add_emitted"] = len(compiled)
             st["add_emitted_stubs"] = sum(1 for b in compiled.values() if b == PLACEHOLDER)
@@ -11285,6 +11582,8 @@ def check(_args):
                                   "struct member add"),
                                  ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() enum ENewX { E1 } F;",
                                   "inline-enum struct member add"),
+                                 ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() struct InN { var int N; } G;",
+                                  "inline-struct struct member add"),
                                  ("\tvar() float Min;\r\n", "", "struct member remove"),
                                  ("\tvar config float Max;\r\n", "", "struct member remove with category"),
                                  ("struct native export Range3", "struct native Range3", "struct modifier"),
@@ -11413,6 +11712,21 @@ def check(_args):
     why = uncompiled_edit_problem(rbase, rbase.replace("Role < ROLE_Authority", "Role != ROLE_Authority", 1))
     if not why or "changes replication condition" not in why:
         print("FAIL uscript-package: a changed replication condition was not refused: %r" % why)
+        return 1
+    if uncompiled_edit_problem(rbase, rbase.replace("Role < ROLE_Authority", "Role != ROLE_Authority", 1),
+                               script_ok=True) is not None:
+        print("FAIL uscript-package: a changed replication condition the emitter compiled was refused")
+        return 1
+    import tempfile as _tf
+    with _tf.TemporaryDirectory() as _td:
+        with open(os.path.join(_td, "class_script_emit.csv"), "w", newline="", encoding="utf-8") as _fh:
+            _fh.write("package,class,conditions,starts,ours,theirs,size_ours,size_theirs,verdict,reason\n")
+            _fh.write('(census),,1,,,,"1","1",modelled/identical,"identical 1"\n')
+            _fh.write("Engine.u,Actor,2,0+12,9a4700,9a4700,3,3,identical,\n")
+            _fh.write("Engine.u,Camera,1,,,,,,unlocated,no row\n")
+        _got = emit_class_scripts(_td)
+    if _got != {("engine", "actor"): (bytes.fromhex("9a4700"), 3, [0, 12])}:
+        print("FAIL uscript-package: emit_class_scripts reads %r" % (_got,))
         return 1
     if _replication_regions(rbase) != [(rbase.index("replication"), rbase.index("}\r\n") + 1),
                                        (rbase.index("persistent"), rbase.index("Count;\r\nfunction") + 6)]:

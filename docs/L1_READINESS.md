@@ -1705,7 +1705,8 @@ A `replication { }` entry that flips a function's `Net` bit now compiles too: `R
 offset of its entry's condition in the class's own `Script` (`tools/uscript-repconditions.py`,
 `inventory/rep_conditions.csv`: 204 of 204 base class-level Net functions at their entry's condition start, 26
 class-level overrides and 112 state-nested functions at `0xffff`, 342 records in all; `docs/COMPILE.md`). A
-changed condition is refused by name because its expression bytes are not compiled. A modifier edit on a
+changed condition was refused by name because its expression bytes were not compiled (**updated
+2026-12-17:** they are, section at the end of this page). A modifier edit on a
 replicated function compiles as well. Nothing boots.
 
 
@@ -2112,3 +2113,25 @@ pairs exact). `ensure_import`/`record_class` append an import row at the table's
 `--default-edit ...ProbeRange=(Min=1.0,Max=2.0)` gives **652,389** (import -98 `Range` Struct Core outer -9 the
 `Object` import, names -> 1,390, exports -> 3,447, the class's struct defaults block compiled). Every run: every
 stage PASS, manifest 17 identical + 1 expected edit, nothing boots.
+
+
+## A changed replication condition compiles into the class `Script` (measured 2026-12-17)
+
+`inventory/class_script_emit.csv` is the emitter's third code region: **63 classes carry a conditional
+`replication { }` entry (156 conditions); 62 compile byte-identically to the shipped class `Script` (declared
+size equal too), the one unlocated is `Engine.Powerups`**. `tools/uscript-package.py` splices a changed
+condition expression into the Class payload and moves the `RepOffset`/`0x20` condition offsets
+(`StargateGame/GameObject` `==` -> `!=`, `StargateGame.u` 3,031,678 -> 3,031,678; `Engine/Actor` a longer
+condition, `Engine.u` 3,090,635 -> 3,090,657, declared size 1,652 -> 1,663, 49 property fields and one
+`RepOffset` shifted by +11; every stage PASS, manifest 17 identical + 1 expected edit). Nothing boots.
+
+
+## A struct member's inline `struct` compiles with the member (measured 2026-12-17)
+
+`tools/uscript-package.py` builds an added member's inline `struct` as a `Struct` export (outer = the enclosing
+`Struct` export, in its `Children` chain) with its own member records and a `StructProperty` reference from the
+member, and cuts it with the member on removal; `tools/uscript-structs.py` admits the shape. Measured:
+`IpDrv/MasterServerClient` struct `QueryData` gains `ProbeField` -> `IpDrv.u` 83,120 -> **83,370** (exports
+534 -> 538, chain `QueryType -> ProbeInner -> ProbeField`), and its removal from the written package returns
+the exports to 534 and the chain to `QueryType -> 0` (83,162, the appended names left). Every stage PASS,
+manifest 17 identical + 1 expected edit; nothing boots.

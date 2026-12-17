@@ -237,7 +237,7 @@ removed record and a return value gained or dropped are rebuilt or cut in the `C
 chain; `docs/COMPILE.md`), an `array<X>` element change rewrites its `Inner` record and a scalar <-> `array<>`
 change writes or drops it, and an addition beside a renamed or reordered sibling pairs by `align_specs`.
 A modifier outside the cutter's list stays refused by name; a `Net` flip compiles from the entry's condition
-offset in the class's own `Script`, while a changed condition is refused (`docs/COMPILE.md`).
+offset in the class's own `Script`, and a changed condition compiles since 2026-12-17 (`docs/COMPILE.md`).
 
 ## A `replication { }` block is a compiled region (measured 2026-12-16)
 
@@ -586,8 +586,8 @@ body-bearing delegate with the emitter's body, `FunctionFlags` `0x120002` and th
 3,090,635). Through `tools/build.sh --target hybrid --emit --add Engine/LevelInfo.var:LevelProbe=decl` (every
 stage PASS, manifest 17 identical + 1 expected edit) `Engine.u` is 3,090,635 -> **3,090,814** bytes, sha
 `9a54334485024c7d...`. An inline `struct` `var` is added back in the subsection at the end; a struct's member
-set, a default tag on an added `var`, a changed replication condition and a middle name-table removal stay
-refused; nothing boots.
+set, a default tag on an added `var` and a middle name-table removal stay refused (a changed replication
+condition compiles since 2026-12-17, subsection at the end); nothing boots.
 
 
 ### An inline `struct` `var` adds back, and a `StructProperty` type word is its closure (measured 2026-12-16)
@@ -661,7 +661,7 @@ array element line for a new array property inserts `PROPERTY(0)=VALUE` at decla
 **83,281** (exports 534 -> 536, names 445 -> 449, chain `Key -> Value -> QueryType -> EProbeMode -> ProbeMode
 -> 0`), while removing `Scale`'s `SheerAxis` member from `Core/Object` gives `Core.u` 79,165 -> **78,957**
 (exports 906 -> 904, chain `Scale -> SheerRate -> 0`). Every run: every stage PASS, manifest 17 identical + 1
-expected edit, nothing boots. An inline `struct` member stays refused.
+expected edit, nothing boots. An inline `struct` member compiles since 2026-12-17 (subsection at the end).
 
 ### A standalone `struct` declaration drops and adds with its member records (measured 2026-12-17)
 
@@ -689,3 +689,22 @@ gives 652,275 -> 652,412 (imports 97 -> 98 `ArrayProperty`), and `--add ...var:P
 `--default-edit ...ProbeRange=(Min=1.0,Max=2.0)` gives 652,275 -> 652,389 (import -98 `Range` Struct Core outer -9
 `Object`, names -> 1,390, struct defaults block compiled). Every run: every stage PASS, manifest 17 identical + 1
 expected edit, nothing boots.
+
+
+### A changed replication condition compiles into the class `Script` (measured 2026-12-17)
+
+`tools/uscript-emit.py` writes `inventory/class_script_emit.csv` (63 classes, 156 conditions, 62 identical,
+1 unlocated) and `tools/uscript-package.py` splices it: `--edit StargateGame/GameObject` (`Role ==
+ROLE_Authority` -> `Role != ROLE_Authority`) gives `StargateGame.u` 3,031,678 -> 3,031,678 with the Script's
+first token `9a` -> `9b`; `--edit Engine/Actor` (condition 4 gains `&& bNetDirty`) gives `Engine.u` 3,090,635
+-> 3,090,657, declared script size 1,652 -> 1,663, 49 `0x20` property fields and `DemoPlaySound`'s
+`RepOffset` shifted by +11. Every stage PASS, manifest 17 identical + 1 expected edit; nothing boots.
+
+
+### A struct member's inline `struct` compiles with the member (measured 2026-12-17)
+
+`--edit IpDrv/MasterServerClient` adding `var() struct ProbeInner { var int A; var() float B; } ProbeField;`
+inside struct `QueryData` gives `IpDrv.u` 83,120 -> 83,370 (exports 534 -> 538, names 445 -> 448, the
+`Struct` export `ProbeInner` with its members `A`/`B`, the member's `StructProperty` reference 535); removing
+it from that written package gives 83,162 with the exports back at 534 and the chain restored. Every stage
+PASS, manifest 17 identical + 1 expected edit; nothing boots.
