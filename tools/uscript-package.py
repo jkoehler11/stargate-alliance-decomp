@@ -2331,16 +2331,18 @@ def type_word_checked(kind, ref_type):
     """The measured type word for `(kind, type)`, or None when the census has two words for that key.
 
     A key the census lacks takes the kind's modal word (`(kind, "")`), the same fallback `--add` uses; a
-    struct type with no row answers 0 (the modal StructProperty word, which every shipped struct record
-    carries).
+    struct type with no row takes `struct_type_word`'s measured rule (1,006 of 1,006 class-level
+    `StructProperty` records, `inventory/struct_type_words.csv`).
     """
     words = PROPERTY_WORDS or load_type_words()
     key = (kind, (ref_type or "").lower())
     if key in words:
         return words[key]
+    if kind == "StructProperty" and ref_type:
+        return struct_type_word(ref_type)
     if (kind, "") in words:
         return words[(kind, "")]
-    return 0 if kind == "StructProperty" else 0
+    return 0
 
 
 def kind_ref_list(pkg, kinds, kind, ref_type):
@@ -3146,7 +3148,13 @@ def inner_record(pkg, blobs, array_index, name):
 def element_spec(pkg, kinds, words, elem):
     """`(kind, ref, flags, meta, refnum)` for an `array<X>` element type X, by the parameter record's rule."""
     kind, ref = property_kind(elem, pkg, kinds)
-    word = type_word(kind, ref, words)
+    key = (kind, (ref or "").lower())
+    if key in words:
+        word = words[key]
+    elif kind == "StructProperty" and ref:
+        word = struct_type_word(ref)
+    else:
+        word = words.get(key, 0)
     if word is None:
         raise ValueError("the census carries two flag words for %r" % ref)
     meta = type_reference(pkg, kinds, "Class") if kind == "ClassProperty" else 0
@@ -4108,8 +4116,12 @@ def struct_type_word(name, decl_map=None, seen=None):
     `name`/class/object/pointer member does not set it: `HitFxData`, `AnimRep`, `Orientation` stay 0) or an
     `array<...>` member. `decl_map` is the edited text's own struct declarations when the struct is not in the
     census yet (an inline one a run is adding); otherwise the committed `inventory/struct_members.csv` is read.
+    The scored census is `inventory/struct_type_words.csv` (`tools/uscript-structs.py --type-words`, 1,006 of
+    1,006 class-level records), and `type_word_checked` / `element_spec` / the add paths all consult this
+    rule when the function-owned census has no row for the struct type.
     """
-    key = (name or "").strip().split(".")[-1].lower()
+    key = re.sub(r"^(?:struct|enum)\s+", "", (name or "").strip(), flags=re.I)
+    key = key.split(".")[-1].strip().lower()
     seen = set() if seen is None else seen
     if not key or key in seen:
         return 0
@@ -4193,7 +4205,7 @@ def add_struct_export(pkg, kinds, blobs, hit, cls_name, sname, sdecl, new_text, 
             except ValueError as exc:
                 problems.append("%s.struct %s member %s: %s" % (cls_name, sname, m["name"], exc))
                 return None, None
-            if (ek, (ref_type or "").lower()) not in words:
+            if (ek, (ref_type or "").lower()) not in words and ek != "StructProperty":
                 modal = words.get((ek, ""))
                 if modal:
                     eword = modal
@@ -6205,7 +6217,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 except ValueError as exc:
                     problems.append("%s.var %s: %s" % (cls_name, vname, exc))
                     continue
-                if (ek, (ref_type or "").lower()) not in words:
+                if (ek, (ref_type or "").lower()) not in words and ek != "StructProperty":
                     modal = words.get((ek, ""))
                     if modal:
                         eword = modal
@@ -9524,6 +9536,45 @@ def check(_args):
         print("FAIL uscript-package: add_enum_export admitted a non-identifier entry")
         return 1
     print("ok   uscript-package: an inline-enum `var` add writes its `Enum` export and links it into the class")
+
+    # The `StructProperty` type word: 0x400000 exactly when the struct's closure declares a `string` or an
+    # `array<...>` member (measured 1,006 of 1,006 class-level records, inventory/struct_type_words.csv).
+    for sname, dmap, want_w in (
+            ("MixedStr", {"mixedstr": ["int", "string"]}, 0x400000),
+            ("MixedArr", {"mixedarr": ["array<int>"]}, 0x400000),
+            ("NestedStr", {"nestedstr": ["Inner"], "inner": ["string"]}, 0x400000),
+            ("PlainOnly", {"plainonly": ["int", "float", "name", "class<Actor>"]}, 0),
+            ("Join", {"join": ["A"], "a": ["B"], "b": ["byte"]}, 0)):
+        got_w = struct_type_word(sname, dmap)
+        if got_w != want_w:
+            print("FAIL uscript-package: struct_type_word(%s) reads 0x%X, want 0x%X"
+                  % (sname, got_w, want_w))
+            return 1
+    if struct_type_word("QueryData") != 0x400000 or struct_type_word("STest") != 0 \
+            or struct_type_word("struct BeaconInfo") != 0x400000 \
+            or type_word_checked("StructProperty", "QueryData") != 0x400000:
+        print("FAIL uscript-package: the struct type-word rule disagrees with the committed corpus")
+        return 1
+    _twpkg = types.SimpleNamespace(name=lambda i: ["None", "QueryData"][i], imports=[],
+                                   exports=[{"index": 0, "class": 0, "super": 0, "outer": 0, "name": 1}])
+    _es = element_spec(_twpkg, {1: "Struct"}, load_type_words(), "QueryData")
+    if _es != ("StructProperty", "QueryData", 0x400000, 0, 1):
+        print("FAIL uscript-package: element_spec of a struct with no census row reads %r" % (_es,))
+        return 1
+    print("ok   uscript-package: the StructProperty type word follows the struct's string/array closure "
+          "and the array element takes it")
+    # An inline `struct` var added by `--add` is admitted only when the run names it.
+    sbase = "class Probe extends Actor;\r\nfunction DoIt()\r\n{\r\n}\r\n"
+    sadd = sbase.replace("function DoIt()",
+                         "var struct ProbeInfo\r\n{\r\n\tvar string S;\r\n} ProbeStruct;\r\nfunction DoIt()", 1)
+    if uncompiled_edit_problem(sbase, sadd) is None:
+        print("FAIL uscript-package: an inline-struct var add was not refused without its name")
+        return 1
+    swhy = uncompiled_edit_problem(sbase, sadd, allowed=("var:ProbeStruct",))
+    if swhy is not None:
+        print("FAIL uscript-package: an inline-struct var add the run names was refused: %r" % swhy)
+        return 1
+    print("ok   uscript-package: an inline-struct var add is admitted by its var:NAME spec and refused otherwise")
 
     # A replicated `var` dropped and added back restores the exact `replication { }`/`persistent` name slices.
     rtext = ("class Probe extends Actor;\r\n"

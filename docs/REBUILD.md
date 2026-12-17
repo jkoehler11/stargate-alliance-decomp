@@ -151,8 +151,9 @@ it in the chain's property run at its
 declaration's text position. Measured (`tools/build.sh --target hybrid --emit`, every stage PASS, manifest
 **17 identical + 1 expected edit**): `--drop IpDrv/TcpLink.var:SendFIFO` (534 -> 532 exports, `IpDrv.u` 83,120 ->
 **83,029**) and `--add IpDrv/UdpGamespyQuery.var:ProbeCounter=file` (83,120 -> **83,193**); `--roundtrip` closes
-byte for byte on 8 of 10 sampled declarations, and two shapes are refused by name (an inline `struct` `var`, and
-an `array<>` element the type-word census has no row for).
+byte for byte on 8 of 10 sampled declarations, and the two shapes it refused by name are written now: an
+inline `struct` `var` adds its `Struct` export and member records, and an `array<>` struct element takes the
+struct-closure type word (the subsection at the end).
 
 **A default is edited one flag too, and a whole-block `--edit` compiles.** `--default-edit PACKAGE/CLASS.PROPERTY=VALUE`
 rewrites that line when stage 4b compiles the class's block (`tools/uscript-defaults.py --edits-file`) and stage 6
@@ -568,8 +569,8 @@ inverse of the `--drop ...enum:`/`--drop ...delegate:` cuts and round-trip byte 
 --target hybrid --emit --add` (17 identical + 1 expected edit) `IpDrv/MasterServerUplink.enum:EProbe` gives
 `IpDrv.u` 83,120 -> 83,211 bytes and `GUI/GUIComponent.delegate:OnProbe` gives `GUI.u` 658,290 -> 658,498 bytes.
 **Updated 2026-12-16:** an inline `enum` `var`, a body-bearing `delegate` and a replicated `var` are added
-back in the subsection below; an inline `struct` `var`, a struct's member set and a middle name-table removal
-stay refused; nothing boots.
+back in the subsections below, and an inline `struct` `var` is added back in the subsection at the end;
+a struct's member set and a middle name-table removal stay refused; nothing boots.
 
 
 ### An inline `enum` `var`, a body-bearing `delegate` and a replicated `var` are added back (measured 2026-12-16)
@@ -582,5 +583,21 @@ body-bearing delegate with the emitter's body, `FunctionFlags` `0x120002` and th
 `replication { }`/`persistent` name slice its drop cut (`Engine/Actor.var:LightType` 3,090,635 -> 3,090,320 ->
 3,090,635). Through `tools/build.sh --target hybrid --emit --add Engine/LevelInfo.var:LevelProbe=decl` (every
 stage PASS, manifest 17 identical + 1 expected edit) `Engine.u` is 3,090,635 -> **3,090,814** bytes, sha
-`9a54334485024c7d...`. An inline `struct` `var`, a struct's member set, a default tag on an added `var`, a
-changed replication condition and a middle name-table removal stay refused; nothing boots.
+`9a54334485024c7d...`. An inline `struct` `var` is added back in the subsection at the end; a struct's member
+set, a default tag on an added `var`, a changed replication condition and a middle name-table removal stay
+refused; nothing boots.
+
+
+### An inline `struct` `var` adds back, and a `StructProperty` type word is its closure (measured 2026-12-16)
+
+`--add PACKAGE/CLASS.var:NAME=FILE` writes an inline `struct` declaration's `Struct` export, its member
+records and the `var` record that references it; `--roundtrip` closes byte for byte on
+`IpDrv/ClientBeaconReceiver.var:Beacons` (83,120 -> 82,845 -> 83,120) and `Engine/TestInfo.var:ST`
+(3,090,635 -> 3,090,353 -> 3,090,635), and a probe add through `tools/build.sh --target hybrid --emit`
+passes every stage with manifest **17 identical + 1 expected edit** (`UWindow.u` 652,275 -> **652,506**).
+The `StructProperty` type word is a measured rule (`make struct-type-words`,
+`inventory/struct_type_words.csv`, **1,006 of 1,006**): `0x400000` iff the struct's closure declares a
+`string` or an `array<...>`; the writer reads the same `struct_type_word` for a struct-typed `var`/member, a
+struct type change and an `array<X>` element, so `--add IpDrv/MasterServerClient.var:QueryProbe=decl_arrayquery.uc`
+(`var(Query) array<QueryData> QueryProbe;`) builds every stage PASS (`IpDrv.u` 83,120 -> **83,239**, exports
+534 -> **536**). Nothing boots.

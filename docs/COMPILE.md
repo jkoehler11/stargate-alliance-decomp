@@ -2520,9 +2520,9 @@ declaration the run names (`var:NAME`) and still refuses a `var` set changed by 
 `AmbientCreatures`): drop -> add gives the shipped file back byte for byte and add -> drop the dropped one, for a
 `bool` at the head and an `object` in the middle of the property run, a `string` with a Category, a
 `globalconfig int`, a `config int` with a Category, an `array<byte>` with its `Inner` record,
-`array<class<Pawn>>[8]`, and a `class<...>` array with a Category. The two refused by name are a
-`var struct X { ... } Name[a];` (an inline struct is an export of its own) and `array<QueryData>` (the census
-carries no flag word for that struct type, and the bit is the type's, not the kind's).
+`array<class<Pawn>>[8]`, and a `class<...>` array with a Category. **Updated 2026-12-16:** both shapes this paragraph refused build now -- a
+`var struct X { ... } Name[a];` adds its `Struct` export and member records, and an `array<QueryData>` takes
+its `Inner` `StructProperty` word from the struct-closure rule (the section at the end of this page).
 
 **Measured through the change loop** (`tools/build.sh --target hybrid --emit`, every stage PASS, manifest 17
 identical + 1 expected edit, nothing boots):
@@ -2745,7 +2745,8 @@ edit**, nothing boots):
 
 **What it does not prove.** Nothing boots; a changed condition expression is still refused by name (the class's
 `Script` is not compiled here); a `var` whose `defaultproperties` block sets it and an inline `enum` `var` drop
-now (section *A dropped declaration's own records*); an inline `struct` `var` stays refused.
+now (section *A dropped declaration's own records*); an inline `struct` `var` now drops with its
+`Struct` export's cascade (the section at the end of this page).
 
 
 ## A dropped declaration's own records: the defaults tag, the inline `Enum`, the delegate pair (measured 2026-12-16)
@@ -2788,8 +2789,8 @@ operand still names the removed export 2167`, and `--drop GUI/GUIComponent.deleg
 operand still names the removed export 1295`.
 
 **What it does not prove.** Nothing boots; **updated 2026-12-16:** an inline `enum` `var` and a body-bearing
-`delegate` are added back at the end of this page; an inline `struct` `var`, a `var` added back with a default
-value and a middle removal from the name table stay refused.
+`delegate` are added back at the end of this page, and an inline `struct` `var` is added back there too; a
+`var` added back with a default value and a middle removal from the name table stay refused.
 
 ## A standalone `enum` declaration drops, and its `Enum` export goes with it (measured 2026-12-16)
 
@@ -2855,8 +2856,8 @@ through `tools/build.sh --target hybrid --emit --add GUI/GUIComponent.delegate:O
 
 **What neither section proves.** Nothing boots: the edited packages are the disc experiment's input (the
 runtime stream owns it). **Updated 2026-12-16:** an inline `enum` `var` and a body-bearing `delegate` are
-added back in the sections at the end of this page; an inline `struct` `var`, a struct's member set and a
-middle removal from the name table stay refused.
+added back in the sections at the end of this page, and an inline `struct` `var` is added back there too; a
+struct's member set and a middle removal from the name table stay refused.
 
 ## The chain relink and the `Enum`/`Const`/`PointerProperty` fronts (corrected 2026-12-16)
 
@@ -2893,7 +2894,7 @@ relocates both (`--at` takes the enum position first): `Engine/LevelInfo.var:Lev
 LevelProbe;`, every stage PASS, manifest 17 identical + 1 expected edit): `Engine.u` 3,090,635 -> **3,090,814**
 bytes (sha `9a54334485024c7d...`), 3,842 functions / 3,398 emitted / 444 relays, 3,811 pairs exact, 3 payloads
 resized, 367 texts written / 1 changed, 31 pairs shifted by the declaration added at the class body's end. An
-inline `struct` `var` stays refused by name; nothing boots.
+inline `struct` `var` is added back in the section at the end of this page; nothing boots.
 
 ## A body-bearing `delegate` declaration is added back (measured 2026-12-16)
 
@@ -2961,3 +2962,43 @@ reference and the same record class where the kind did not change (`ObjectProper
 and its refusal of scalar <-> array and mixed shape changes. **What this does not prove.** Nothing boots (the
 disc experiment belongs to the runtime stream); a scalar <-> array change, a delegate/pointer type change,
 and a struct's member set stay refused by name.
+
+
+## An inline `struct` `var` adds back, and a `StructProperty` word is its closure (measured 2026-12-16)
+
+`--add PACKAGE/CLASS.var:NAME=FILE` now accepts a `var` that declares its `struct` inline
+(`var struct ProbeInfo { var int A; var string S; } ProbeStruct;`). The add writes the `Struct` export the
+declaration compiles to -- its six-value front `[0][Super][Next][0][Children][FriendlyName]`, the
+`StructFlags` word and 12 zero bytes -- one property record per declared member (outer the `Struct` export,
+`Next` chained in declaration order, a `ClassProperty` child appended after its owner), links the `Struct`
+export into the class chain by declaration position, appends the names it needs, and writes the `var` record
+whose type reference is the new `Struct` export. A member whose type is another struct with no census row
+takes the closure rule below.
+
+`--roundtrip` closes byte for byte on both inline `struct` `var`s the corpus ships (drop->add and add->drop
+identical): `IpDrv/ClientBeaconReceiver.var:Beacons` 83,120 -> 82,845 -> 83,120 and
+`Engine/TestInfo.var:ST` 3,090,635 -> 3,090,353 -> 3,090,635. A probe add through `tools/build.sh --target
+hybrid --emit --add UWindow/UWindowDialogControl.var:ProbeStruct=decl_probestruct.uc`
+(`var struct ProbeInfo { var int A; var string S; } ProbeStruct;`) passes every stage with manifest
+**17 identical + 1 expected edit**; `UWindow.u` 652,275 -> **652,506** bytes, the new `Struct` export and its
+two member records appended with the `var` record. The drop cascade that an inline `enum` already used now
+covers an inline `struct` `var` too: the `Struct` export and its member records leave with the `var`, and a
+surviving record that still names them is refused by name.
+
+The `StructProperty` type word is a rule: `0x400000` exactly when the struct's own or nested members declare
+a `string` or an `array<...>`, 0 otherwise -- **1,006 of 1,006** class-level `StructProperty` records agree
+(`tools/uscript-structs.py --type-words`, `inventory/struct_type_words.csv`, `make struct-type-words`,
+`--check` in `make ci`, inline structs `BeaconInfo` and `STest` included). `tools/uscript-package.py`'s
+`struct_type_word` is the function the census and the writer both read, and the writer consults it wherever
+the function-owned census has no row: a `var` or member whose type is a struct, a named reference type change
+to or from a struct, and the `Inner` record of an `array<X>` whose element is a struct. Measured:
+`--add IpDrv/MasterServerClient.var:QueryProbe=decl_arrayquery.uc` (`var(Query) array<QueryData> QueryProbe;`)
+passes every stage with manifest **17 identical + 1 expected edit**; `IpDrv.u` 83,120 -> **83,239** bytes,
+exports 534 -> **536**, the `ArrayProperty` 15 bytes with its `Inner` reference 536 and the `Inner`
+`StructProperty` 14 bytes carrying flags **0x400000** (`QueryData` declares `string Key` and `Value`).
+`tools/uscript-package.py --check` drives the closure rule's synthetic cases (a string member, an `array<>`
+member, a nested string, a primitive/name/class-only struct, a chain that terminates) and `element_spec` on
+a struct with no census row.
+
+**What this does not prove.** Nothing boots (the disc experiment belongs to the runtime stream); a struct's
+member set, a `var` added back with a default value, and a middle removal from the name table stay refused.

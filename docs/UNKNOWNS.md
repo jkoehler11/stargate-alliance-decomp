@@ -8809,9 +8809,9 @@ runs only for the records the add appended there; and a `(kind, type)` key the t
 takes the kind's modal word only where that word is uniform (`ArrayProperty`/`StrProperty`, 0x400000) and a
 struct type is refused by name instead of written with a 0 word.
 
-**What it does not settle.** Nothing boots. An inline `struct` `var` is still refused by name (a `var` a
-`replication { }` entry or the `persistent` list names is written now -- U71; a `var` whose block sets it and
-an inline `enum` `var` drop now -- U72). **Updated 2026-12-16:** a `var` statement declaring several names (`var int A, B;`, **280**
+**What it does not settle.** Nothing boots. An inline `struct` `var` is added now (the update below; a `var`
+a `replication { }` entry or the `persistent` list names is written too -- U71; a `var` whose block sets it and
+an inline `enum`/`struct` `var` drop too -- U72). **Updated 2026-12-16:** a `var` statement declaring several names (`var int A, B;`, **280**
 statements / **805** declarations) now drops one declarator while keeping the others (`--drop
 UWindow/UWindowDialogControl.var:MinHeight` gives text 2,831 -> **2,820** and `UWindow.u` 652,275 -> **652,235**,
 715 pairs exact, **17 identical + 1 expected edit**); and a **primitive** type change (`byte`/`int`/`bool`/
@@ -8821,8 +8821,9 @@ records) compiles for a class `var` and a struct member (`IpDrv/UdpLink` and `Ip
 change (object/class/struct/enum) and an `array<X>` element type change now compile for a class `var` and a
 struct member (`docs/COMPILE.md`: `UWindowRootWindow.FocusedWindow` object, `TcpLink.AcceptClass` class,
 `TcpLink.RemoteAddr` struct, `QueryData.QueryType` enum, `TcpLink.SendFIFO` `array<byte>` -> `array<int>`);
-scalar <-> array and delegate/pointer changes stay refused, and the `array<>` `QueryData` add round trip is
-still open (the type word is computed for structs only where the census has a row).
+scalar <-> array and delegate/pointer changes stay refused. **Updated 2026-12-16:** the `array<QueryData>`
+add asks the struct-closure type-word rule (`inventory/struct_type_words.csv`, 1,006 of 1,006) and builds
+(`docs/COMPILE.md`), and an inline `struct` `var` adds back with its `Struct` export and member records.
 
 
 ## U71. A replicated property's two-byte field is its entry's condition start, and a `var` a `replication { }` entry names drops and adds — answered: `net_property_offset`, 315 of 318 agree (measured 2026-12-16)
@@ -8886,10 +8887,12 @@ the spliced block to fail if a tag still names the property; an inline `enum`'s 
 record's `ByteProperty` reference names, a member of the class chain) joins the cascade and is refused when
 another record still names it. Measured: `Editor/BrushBuilder.var:ToolTip` `Editor.u` 457,514 -> 457,427 (block
 35 -> 15 bytes); `Engine/TexEnvMap.var:EnvMapType` `Engine.u` 3,090,635 -> 3,090,408 (exports 17,980 -> 17,978,
-`ETexEnvMapType` exports 1 -> 0). **What remains open:** an inline `struct` `var` is not *added*, a `var`
-added back with a default value writes no tag, and a middle removal from the name table is still refused.
-**Updated 2026-12-16:** an inline `enum` `var` is added back with its `Enum` export and round-trips byte for
-byte (`docs/COMPILE.md`).
+`ETexEnvMapType` exports 1 -> 0). **What remains open:** a `var` added back with a default value writes no tag, and a middle removal from the
+name table is still refused. **Updated 2026-12-16:** an inline `enum` `var` is added back with its `Enum`
+export and round-trips byte for byte, and an inline `struct` `var` is added back with its `Struct` export and
+member records: `IpDrv/ClientBeaconReceiver.var:Beacons` 83,120 -> 82,845 -> 83,120 and
+`Engine/TestInfo.var:ST` 3,090,635 -> 3,090,353 -> 3,090,635, drop->add and add->drop identical
+(`docs/COMPILE.md`).
 
 ## U73. A `delegate` declaration is two class-chain records -- answered: `--drop PKG/CLASS.delegate:NAME` drops the `Function` and its holder (measured 2026-12-16)
 
