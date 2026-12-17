@@ -3312,6 +3312,197 @@ def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, nam
     return problems
 
 
+def _struct_decl_in_span(text, iname, span):
+    """`(sd, None)` for the inline `struct` declaration named `iname` inside `span`, else `(None, why)`."""
+    nsd = [x for x in ust.parse_struct_decls(text)
+           if x["name"].lower() == iname.lower() and span[0] <= x["start"] <= span[1]]
+    if len(nsd) != 1 or nsd[0]["problems"]:
+        return None, ("inline struct %s does not read (%s)"
+                      % (iname, "; ".join(nsd[0]["problems"]) if nsd else "not in the member's span"))
+    if not nsd[0]["members"]:
+        return None, "inline struct %s declares no members" % iname
+    return nsd[0], None
+
+
+def _inline_struct_specs(pkg, kinds, sd, text, sname, cls_name, b_name, anc, words, mname, st, problems,
+                         owner, depth=0):
+    """Member specs for an inline `struct` declaration `sd` (nested `struct`/`delegate` members included).
+
+    Returns a list of `{d, kind, ref, dim, word, kcls, name_index, cat, num, inner, nested}` or None after a
+    refusal named in `problems`. A member that declares its own inline `struct` gets a `nested` sub-struct
+    with its own specs (recursive); a `delegate<X>` member's reference is the delegate's `Function` export
+    (`delegate_function_ref`), written at emission.
+    """
+    specs = []
+    dmap = None
+    for im in sd["members"]:
+        badi = uv.unfitted(im["modifiers"])
+        if badi:
+            problems.append("%s.%s: inline struct %s member %s: modifier(s) %s have no measured bit"
+                            % (cls_name, b_name, sname, im["name"], ", ".join(sorted(set(badi)))))
+            return None
+        nested = None
+        if im.get("inline"):
+            if im["inline"].get("kind") != "struct":
+                problems.append("%s.%s: inline struct %s member %s declares an inline `%s`; not built here"
+                                % (cls_name, b_name, sname, im["name"], im["inline"].get("kind")))
+                return None
+            iname = im["inline"]["name"]
+            nsd, why = _struct_decl_in_span(text, iname, im["span"])
+            if why:
+                problems.append("%s.%s: member %s: %s" % (cls_name, b_name, im["name"], why))
+                return None
+            try:
+                nbase = resolve_struct_base(pkg, kinds, iname, nsd.get("base"))
+            except ValueError as exc:
+                problems.append("%s.%s: inline struct %s: %s" % (cls_name, b_name, iname, exc))
+                return None
+            nname_idx = mname(iname)
+            sub = _inline_struct_specs(pkg, kinds, nsd, text, iname, cls_name, b_name, anc, words, mname, st,
+                                       problems, owner, depth + 1)
+            if sub is None:
+                return None
+            nested = {"name": iname, "name_index": nname_idx, "base": nbase, "mods": nsd["mods"], "specs": sub}
+            ik, iref = "StructProperty", iname
+        else:
+            try:
+                ik, iref = property_kind(im["type"], pkg, kinds)
+            except ValueError as exc:
+                problems.append("%s.%s: inline struct %s member %s: %s"
+                                % (cls_name, b_name, sname, im["name"], exc))
+                return None
+        inner_spec = None
+        try:
+            if ik == "ArrayProperty":
+                if uv.simple_type_text(iref) is None and uv.delegate_type_name(iref) is None:
+                    raise ValueError("an `array<%s>` member inside an inline struct is not built here" % iref)
+                ek, eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, iref, owner=owner)
+                if (ek, (iref or "").lower()) not in words and ek not in ("StructProperty", "DelegateProperty"):
+                    modal = words.get((ek, ""))
+                    if modal:
+                        eword = modal
+                    else:
+                        raise ValueError("the census carries no flag word for the element type %r (%s)"
+                                         % (iref, ek))
+                ekls = record_class(pkg, ek)
+                if ekls is None:
+                    raise ValueError("the imports name no %s record class" % ek)
+                inner_spec = {"kind": ek, "class": ekls, "name_index": None,
+                              "payload": property_payload(0, eword, erefnum, 1, emeta, ek)}
+            idim = resolve_dim(im.get("dim"), text, anc) if im.get("dim") is not None else 1
+            if idim is None:
+                raise ValueError("the declared dimension [%s] does not resolve" % im.get("dim"))
+            iword = type_word(ik, iref, words)
+            if (ik, (iref or "").lower()) not in words:
+                modal = words.get((ik, ""))
+                if modal:
+                    iword = modal
+                elif ik == "DelegateProperty":
+                    iword = 0x400000
+                elif ik == "StructProperty" and iref:
+                    if dmap is None:
+                        dmap = {x["name"].lower(): [mm["type"] for mm in x["members"]]
+                                for x in ust.parse_struct_decls(text)}
+                    iword = struct_type_word(iref, dmap)
+                elif ik == "ArrayProperty" and iref:
+                    raise ValueError("the census carries no flag word for the ArrayProperty over %r" % iref)
+        except ValueError as exc:
+            problems.append("%s.%s: inline struct %s member %s: %s"
+                            % (cls_name, b_name, sname, im["name"], exc))
+            return None
+        ikls = record_class(pkg, ik)
+        if ikls is None:
+            problems.append("%s.%s: the imports name no %s record class" % (cls_name, b_name, ik))
+            return None
+        nidx = mname(im["name"])
+        if inner_spec is not None:
+            inner_spec["name_index"] = nidx
+        specs.append({"d": im, "kind": ik, "ref": iref, "dim": idim, "word": iword, "kcls": ikls,
+                      "name_index": nidx, "cat": uv.category_name(im, sname), "num": None,
+                      "inner": inner_spec, "nested": nested})
+    return specs
+
+
+def _assign_inline_numbers(specs, cursor):
+    """Pre-assign export numbers in emission order: a nested struct, its children, then the member record."""
+    for sp in specs:
+        if sp.get("nested") is not None:
+            sp["nested"]["num"] = cursor
+            cursor = _assign_inline_numbers(sp["nested"]["specs"], cursor + 1)
+            sp["num"] = cursor
+            cursor += 1
+        else:
+            sp["num"] = cursor
+            cursor += 1
+            if sp.get("inner") is not None:
+                sp["inner"]["num"] = cursor
+                cursor += 1
+    return cursor
+
+
+def _inline_chain_heads(specs):
+    """The export number each member contributes to its enclosing struct's `Children` chain."""
+    return [(sp["nested"]["num"] if sp.get("nested") is not None else sp["num"]) for sp in specs]
+
+
+def _emit_inline_specs(pkg, kinds, blobs, st, names, specs, parent_num, text, words, sname, mname, owner,
+                       cls_name, b_name, problems):
+    """Append the export records for one inline struct's member list; returns its first child number (0 if none)."""
+    heads = _inline_chain_heads(specs)
+    rec_flags = export_flags(pkg, kinds)
+
+    def append_export(num, ecls, outer, name_index, payload, kind):
+        pkg.exports.append({"index": num - 1, "class": ecls, "super": 0, "outer": outer,
+                            "name": name_index, "flags": rec_flags, "size": len(payload),
+                            "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+        blobs[num - 1] = payload
+        kinds[num] = kind
+        if names is not None:
+            names[num] = pkg.name(name_index)
+        st["add_rows"] = st.get("add_rows", 0) + 1
+
+    for i, sp in enumerate(specs):
+        nxt = heads[i + 1] if i + 1 < len(heads) else 0
+        if sp.get("nested") is not None:
+            ns = sp["nested"]
+            sub_heads = _inline_chain_heads(ns["specs"])
+            spay = (b"".join(pw.write_index(v) for v in (0, ns["base"], sp["num"], 0,
+                                                         sub_heads[0] if sub_heads else 0, ns["name_index"]))
+                    + struct.pack("<I", ust.struct_flags_word(ns["mods"])) + b"\x00" * 12)
+            append_export(ns["num"], record_class(pkg, "Struct"), parent_num, ns["name_index"], spay, "Struct")
+            st["struct_member_structs"] = st.get("struct_member_structs", 0) + 1
+            nfirst = _emit_inline_specs(pkg, kinds, blobs, st, names, ns["specs"], ns["num"], text, words,
+                                        ns["name"], mname, owner, cls_name, b_name, problems)
+            if (sub_heads[0] if sub_heads else 0) != nfirst:
+                problems.append("%s.%s: inline struct %s children do not line up (%r vs %r)"
+                                % (cls_name, b_name, ns["name"], sub_heads[0] if sub_heads else 0, nfirst))
+            irefn = ns["num"]
+        elif sp.get("inner") is not None:
+            irefn = sp["inner"]["num"]
+        elif sp["kind"] == "DelegateProperty":
+            irefn = delegate_function_ref(pkg, kinds, sp["ref"], owner=owner) if sp["ref"] else 0
+            if sp["ref"] and not irefn:
+                problems.append("%s.%s: inline struct %s member %s: the package declares no delegate "
+                                "Function named %r" % (cls_name, b_name, sname, sp["d"]["name"], sp["ref"]))
+                continue
+        else:
+            irefn = resolve_or_import(pkg, kinds, sp["ref"]) if sp["ref"] else 0
+        icat = mname(sp["cat"]) if sp["cat"] is not None else 0
+        imeta = type_reference(pkg, kinds, "Class") if sp["kind"] == "ClassProperty" else 0
+        iflg = (sp["word"] | uv.rule_bits(sp["d"]["modifiers"]) | 0x80000) & 0xFFFFFFFF
+        if sp["cat"] is not None:
+            iflg |= 0x1
+        ipay = (pw.write_index(0) + pw.write_index(0) + pw.write_index(nxt)
+                + struct.pack("<i", sp["dim"]) + struct.pack("<I", iflg) + pw.write_index(icat)
+                + ((pw.write_index(imeta) if imeta else b"")
+                   + (pw.write_index(irefn) if (irefn or sp["kind"] == "ByteProperty") else b"")))
+        append_export(sp["num"], sp["kcls"], parent_num, sp["name_index"], ipay, sp["kind"])
+        if sp.get("nested") is None and sp.get("inner") is not None:
+            isp = sp["inner"]
+            append_export(isp["num"], isp["class"], sp["num"], sp["name_index"], isp["payload"], isp["kind"])
+    return heads[0] if heads else 0
+
+
 def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, allowed=(), book=None, names=None):
     """`problems`: write a `Struct` export's `Super`, `StructFlags` word and its members' property records.
 
@@ -3691,80 +3882,17 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                     problems.append("%s.%s: inline struct %s: %s" % (cls, b["name"], iname, exc))
                     continue
                 words = PROPERTY_WORDS or load_type_words()
-                ispecs, iok = [], True
-                for im in sd["members"]:
-                    if im.get("inline"):
-                        problems.append("%s.%s: inline struct %s member %s declares an inline `%s`; not "
-                                        "built here" % (cls, b["name"], iname, im["name"],
-                                                        im["inline"].get("kind")))
-                        iok = False
-                        break
-                    badi = uv.unfitted(im["modifiers"])
-                    if badi:
-                        problems.append("%s.%s: inline struct %s member %s: modifier(s) %s have no measured "
-                                        "bit" % (cls, b["name"], iname, im["name"], ", ".join(sorted(set(badi)))))
-                        iok = False
-                        break
-                    try:
-                        ik, iref = property_kind(im["type"], pkg, kinds)
-                        if ik in ("StructProperty", "DelegateProperty"):
-                            raise ValueError("a %s member inside an inline struct is not built here" % ik)
-                        inner_spec = None
-                        if ik == "ArrayProperty":
-                            if uv.simple_type_text(iref) is None:
-                                raise ValueError("an `array<%s>` member inside an inline struct is not built "
-                                                 "here" % iref)
-                            ek, eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, iref)
-                            if (ek, (iref or "").lower()) not in words and ek != "StructProperty":
-                                modal = words.get((ek, ""))
-                                if modal:
-                                    eword = modal
-                                else:
-                                    raise ValueError("the census carries no flag word for the element type "
-                                                     "%r (%s)" % (iref, ek))
-                            ekls = record_class(pkg, ek)
-                            if ekls is None:
-                                raise ValueError("the imports name no %s record class" % ek)
-                            inner_spec = {"kind": ek, "class": ekls, "name_index": None,
-                                          "payload": property_payload(0, eword, erefnum, 1, emeta, ek)}
-                        idim = resolve_dim(im.get("dim"), new, anc) if im.get("dim") is not None else 1
-                        if idim is None:
-                            raise ValueError("the declared dimension [%s] does not resolve" % im.get("dim"))
-                        iword = type_word(ik, iref, words)
-                        if (ik, (iref or "").lower()) not in words:
-                            modal = words.get((ik, ""))
-                            if modal:
-                                iword = modal
-                    except ValueError as exc:
-                        problems.append("%s.%s: inline struct %s member %s: %s"
-                                        % (cls, b["name"], iname, im["name"], exc))
-                        iok = False
-                        break
-                    ikls = record_class(pkg, ik)
-                    if ikls is None:
-                        problems.append("%s.%s: the imports name no %s record class"
-                                        % (cls, b["name"], ik))
-                        iok = False
-                        break
-                    nidx = _mname(im["name"])
-                    if inner_spec is not None:
-                        inner_spec["name_index"] = nidx
-                    ispecs.append({"d": im, "kind": ik, "ref": iref, "dim": idim, "word": iword,
-                                   "kcls": ikls, "name_index": nidx,
-                                   "cat": uv.category_name(im, iname), "num": None, "inner": inner_spec})
-                if not iok:
+                ispecs = _inline_struct_specs(pkg, kinds, sd, new, iname, cls, b["name"], anc, words, _mname,
+                                              st, problems, hit)
+                if ispecs is None:
                     continue
                 inline_struct_name_index = _mname(iname)
                 inline_struct_num = len(pkg.exports) + 1
-                cursor = inline_struct_num + 1
-                for sp in ispecs:
-                    sp["num"] = cursor
-                    cursor += 1
-                    if sp.get("inner") is not None:
-                        sp["inner"]["num"] = cursor
-                        cursor += 1
+                _assign_inline_numbers(ispecs, inline_struct_num + 1)
                 rec_flags = export_flags(pkg, kinds)
-                spay = (b"".join(pw.write_index(v) for v in (0, sbase, 0, 0, ispecs[0]["num"],
+                sub_heads = _inline_chain_heads(ispecs)
+                spay = (b"".join(pw.write_index(v) for v in (0, sbase, 0, 0,
+                                                             sub_heads[0] if sub_heads else 0,
                                                              inline_struct_name_index))
                         + struct.pack("<I", ust.struct_flags_word(sd["mods"])) + b"\x00" * 12)
                 pkg.exports.append({"index": inline_struct_num - 1, "class": scls, "super": sbase,
@@ -3777,45 +3905,8 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                     names[inline_struct_num] = pkg.name(inline_struct_name_index)
                 st["add_rows"] = st.get("add_rows", 0) + 1
                 st["struct_member_structs"] = st.get("struct_member_structs", 0) + 1
-                for i, sp in enumerate(ispecs):
-                    mnum = sp["num"]
-                    mnext = ispecs[i + 1]["num"] if i + 1 < len(ispecs) else 0
-                    icat = _mname(sp["cat"]) if sp["cat"] is not None else 0
-                    if sp.get("inner") is not None:
-                        irefn = sp["inner"]["num"]
-                    else:
-                        irefn = resolve_or_import(pkg, kinds, sp["ref"]) if sp["ref"] else 0
-                    imeta = type_reference(pkg, kinds, "Class") if sp["kind"] == "ClassProperty" else 0
-                    iflg = (sp["word"] | uv.rule_bits(sp["d"]["modifiers"]) | 0x80000) & 0xFFFFFFFF
-                    if sp["cat"] is not None:
-                        iflg |= 0x1
-                    ipay = (pw.write_index(0) + pw.write_index(0) + pw.write_index(mnext)
-                            + struct.pack("<i", sp["dim"]) + struct.pack("<I", iflg)
-                            + pw.write_index(icat)
-                            + ((pw.write_index(imeta) if imeta else b"")
-                               + (pw.write_index(irefn) if (irefn or sp["kind"] == "ByteProperty") else b"")))
-                    pkg.exports.append({"index": mnum - 1, "class": sp["kcls"], "super": 0,
-                                        "outer": inline_struct_num, "name": sp["name_index"],
-                                        "flags": rec_flags, "size": len(ipay),
-                                        "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
-                    blobs[mnum - 1] = ipay
-                    kinds[mnum] = sp["kind"]
-                    if names is not None:
-                        names[mnum] = pkg.name(sp["name_index"])
-                    st["add_rows"] = st.get("add_rows", 0) + 1
-                    if sp.get("inner") is not None:
-                        isp = sp["inner"]
-                        innum = isp["num"]
-                        ipay2 = isp["payload"]
-                        pkg.exports.append({"index": innum - 1, "class": isp["class"], "super": 0,
-                                            "outer": mnum, "name": sp["name_index"], "flags": rec_flags,
-                                            "size": len(ipay2),
-                                            "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
-                        blobs[innum - 1] = ipay2
-                        kinds[innum] = isp["kind"]
-                        if names is not None:
-                            names[innum] = pkg.name(sp["name_index"])
-                        st["add_rows"] = st.get("add_rows", 0) + 1
+                _emit_inline_specs(pkg, kinds, blobs, st, names, ispecs, inline_struct_num, new, words,
+                                   iname, _mname, hit, cls, b["name"], problems)
             if md.get("inline") and md["inline"].get("kind") == "enum":
                 # A member's inline `enum` is an `Enum` export of its own (outer = the Struct export, and a
                 # member of the Struct's `Children` chain -- `Core.Object`'s `Scale.SheerAxis` is the shipped
@@ -3889,7 +3980,7 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
             inner = None
             if kind_k == "ArrayProperty":
                 try:
-                    ek, _eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, ref_type)
+                    ek, _eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, ref_type, owner=hit)
                 except ValueError as exc:
                     problems.append("%s.%s member %s: %s" % (cls, b["name"], md["name"], exc))
                     continue
@@ -3908,6 +3999,13 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                     continue
                 inner = {"kind": ek, "class": inner_cls,
                          "payload": property_payload(0, eword, erefnum, 1, emeta, ek)}
+            delegate_ref_num = None
+            if kind_k == "DelegateProperty" and ref_type and inline_struct_num is None:
+                delegate_ref_num = delegate_function_ref(pkg, kinds, ref_type, owner=hit)
+                if not delegate_ref_num:
+                    problems.append("%s.%s member %s: the package declares no delegate Function named %r"
+                                    % (cls, b["name"], md["name"], ref_type))
+                    continue
             kcls = record_class(pkg, kind_k)
             if kcls is None:
                 problems.append("%s.%s member %s: the imports name no %s record class"
@@ -3952,6 +4050,7 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                 flags |= 0x1
             ref = (inner_num if inner is not None else
                    inline_struct_num if inline_struct_num is not None else
+                   delegate_ref_num if delegate_ref_num is not None else
                    (resolve_or_import(pkg, kinds, ref_type) if ref_type else 0))
             meta = type_reference(pkg, kinds, "Class") if kind_k == "ClassProperty" else 0
             mpay = (pw.write_index(0) + pw.write_index(0) + pw.write_index(link_next)
@@ -11562,6 +11661,17 @@ def check(_args):
     if _fwhy2 or struct.unpack_from("<I", _fnew2, 30)[0] != 0x12:
         print("FAIL uscript-package: rewrite_class_flags did not use the store_head tail (%r %r)"
               % (_fwhy2, _fnew2))
+        return 1
+    _nspecs = [{"num": None, "inner": None,
+                "nested": {"num": None, "specs": [{"num": None, "inner": None, "nested": None},
+                                                  {"num": None, "inner": {"num": None}, "nested": None}]}},
+               {"num": None, "inner": {"num": None}, "nested": None}]
+    if _assign_inline_numbers(_nspecs, 10) != 17 \
+            or _inline_chain_heads(_nspecs) != [10, 15] \
+            or _nspecs[0]["nested"]["num"] != 10 or _nspecs[0]["nested"]["specs"][0]["num"] != 11 \
+            or _nspecs[0]["nested"]["specs"][1]["inner"]["num"] != 13 \
+            or _nspecs[0]["num"] != 14 or _nspecs[1]["inner"]["num"] != 16:
+        print("FAIL uscript-package: inline struct numbering/chain heads read wrong")
         return 1
     if uv.simple_type_text("pointer") != "pointer" or uv.simple_type_text("array<byte>") is not None \
             or uv.simple_type_text("delegate<OnDone>") is not None \
