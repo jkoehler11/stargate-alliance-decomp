@@ -1,0 +1,41 @@
+probe,value,detail
+version_log_sites,1,push sites of 'Version: %i (%i.%i)' (string at 0x004db528)
+version_log_site,0x0005ac42,Version: 4236 (130.4) is what the build logs at start-up
+engine_version,4236,first format argument (ENGINE_VERSION)
+package_version,130,second format argument (package file version)
+licensee_version,4,third format argument (licensee version)
+packages_128_4,1,System/*.u at version 128 / licensee 4: UPreview.u
+packages_130_4,17,System/*.u at version 130 / licensee 4: 17 packages
+marker:UT2004.ini,5,"occurrences, narrow plus wide"
+marker:ut2004.log,1,"occurrences, narrow plus wide"
+marker:UT2K4MOD.ini,1,"occurrences, narrow plus wide"
+marker:Is2004Content,1,"occurrences, narrow plus wide"
+marker:Is2003Content,1,"occurrences, narrow plus wide"
+marker:TeamSymbols_UT2004,1,"occurrences, narrow plus wide"
+marker:MasterServerUplink,11,"occurrences, narrow plus wide"
+module_run,0x005c17d8,"223 UTF-16 code units with no separators, in .data"
+module_run:ImpersonatorLib_rd,1,present in the run
+module_run:D3D9Drv,1,present in the run
+module_run:PixoDrv,1,present in the run
+module_run:UTV2004,1,present in the run
+module_run:MSVCR71,1,present in the run
+module_run:Onslaught,1,present in the run
+module_run:XGame,1,present in the run
+module_run:XInterface,1,present in the run
+module_run:GUIDesigner,1,present in the run
+module_run:MasterServer,1,present in the run
+absent:SpeedTree,0,"case-insensitive occurrences, narrow plus wide"
+uc_xbe_sites,1,push sites of D:\uc.xbe (string at 0x004e1ec8)
+uc_xbe_site,0x0007f133,"in FUN_0007ef20 (0x0007ef20, 1459 bytes), module Core by propagated"
+uc_xbe_call,0x0033dc3d,"first call after the push, at 0x0007f13a: _XLaunchNewImageA@8"
+uc_xbe_function_literals,24,literals pushed by FUN_0007ef20
+uc_xbe_literal-2,0x0007f0b9,RELAUNCH
+uc_xbe_literal-1,0x0007f0d8,Relaunch: %s
+uc_xbe_literal+1,0x0007f147,appRequestExit(%i)
+setup_files,13,"SetupUnrealEngine2Xbox.int, SetupUnrealEngine2XboxShip.int, SetupWarfareGCN.int, SetupWarfareGCNTpl.int, SetupWarfarePSX2.int, SetupWarfarePSX2Lins.int, SetupWarfarePSX2Ship.int, SetupWarfareUMOD.int, SetupWarfareXbox.int, SetupWarfareXboxShip.int, setupwarfare-ihv.int, setupwarfare.int, setupwarfarecodedrop.int"
+codedrop:LocalProduct,Unreal Engine,[Setup] LocalProduct in setupwarfarecodedrop.int
+codedrop:Developer,"Epic Games, Inc.",[Setup] Developer in setupwarfarecodedrop.int
+runtime_exports:Core.dll,2365,"named exports, UE2 Runtime 2226 (public binary)"
+runtime_linker:Core.dll,7.10,PE optional header linker version
+runtime_exports:Engine.dll,6052,"named exports, UE2 Runtime 2226 (public binary)"
+runtime_linker:Engine.dll,7.10,PE optional header linker version
