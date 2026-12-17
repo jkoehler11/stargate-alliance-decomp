@@ -24709,6 +24709,38 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   inline-enum member add/remove and refuses the inline-struct), `sh -n tools/build.sh`, the four measured builds
   above, the artifact index/hashes loop (unchanged).
 
+### Execution notes (2026-12-17, a replication condition compiles into the class Script)
+
+- **Task.** PLAN 6.1's compile stage: `docs/UNKNOWNS.md` U67's remaining open item -- a changed
+  `replication { }` condition expression had no rule to compile the class's own `Script` bytes.
+- **The rules.** `tools/uscript-emit.py`: `class_conditions` reads the `if (...)` token lists of a class
+  text's `replication { }` entries, `emit_class_script` compiles each with `emit_expr(cond, "bool", env)` (the
+  `if` statement's own call; a short-circuit `Skip` word is measured from its right operand's start, so the
+  conditions concatenate) and writes `inventory/class_script_emit.csv` with the expanded starts and the wide
+  size. `tools/uscript-package.py`: `emit_class_scripts` reads that artifact, `apply_class_script_edits`
+  rewrites the Class payload's stored stream (`class_record_chain.csv`'s `prefix_end + store_head - 42 -
+  script_store`; the declared size dword at `start - 4`; no stored-length field -- the stream ends on
+  `0x47`), and moves every Net `Function`'s `RepOffset` and every `0x20` property record's two-byte condition
+  field from its old expanded start to the compiled one; `uncompiled_edit_problem(..., script_ok)` admits a
+  changed condition when the emitter's row exists.
+- **Measured** (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, manifest 17 identical + 1
+  expected edit, nothing boots): `inventory/class_script_emit.csv` is **63 classes / 156 conditions / 62
+  identical / 1 unlocated (`Engine.Powerups`)**; `StargateGame/GameObject` `Role == ROLE_Authority` ->
+  `Role != ROLE_Authority` gives `StargateGame.u` 3,031,678 -> **3,031,678** and the Script's first token
+  `9a` -> **`9b`**; `Engine/Actor` condition 4 gains `&& bNetDirty` gives `Engine.u` 3,090,635 -> **3,090,657**,
+  declared 1,652 -> **1,663**, stored 1,374 -> 1,383, starts from index 4 on +11, `DemoPlaySound`'s
+  `RepOffset` 1,645 -> **1,656**, **49 of 56** `0x20` property fields +11.
+- **Docs.** `docs/COMPILE.md` (new section and the older "refused" sentences corrected in place),
+  `docs/L1_READINESS.md`, `docs/REBUILD.md`, `docs/UNKNOWNS.md` U67, this note; new artifact
+  `inventory/class_script_emit.csv`, `docs/ARTIFACTS.md`, `inventory/artifact_hashes.csv`.
+- **Not in this PR.** Nothing boots. A replication entry added or removed is still refused by name (the
+  Script is written only at an unchanged count of entries) and the class flags word beside the Script is
+  left as shipped; an inline-`struct` struct member, a delegate type change and a middle name-table removal
+  stay refused.
+- **Gates.** `make ci` (`uscript-emit --check` drives `class_conditions`/`emit_class_script` and validates
+  the artifact; `uscript-package --check` drives `emit_class_scripts` and `script_ok`), the two measured
+  builds, `sh -n tools/build.sh`, the artifact index/hashes loop.
+
 ### Execution notes (2026-12-17, a cut composes with `--drop`/`--add`, two drops compile, and a missing record-class or struct import is written)
 
 - **Task.** PLAN 6.1's compile stage and the change loop: the last refusal lines in `docs/COMPILE.md` /

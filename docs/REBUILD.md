@@ -237,7 +237,7 @@ removed record and a return value gained or dropped are rebuilt or cut in the `C
 chain; `docs/COMPILE.md`), an `array<X>` element change rewrites its `Inner` record and a scalar <-> `array<>`
 change writes or drops it, and an addition beside a renamed or reordered sibling pairs by `align_specs`.
 A modifier outside the cutter's list stays refused by name; a `Net` flip compiles from the entry's condition
-offset in the class's own `Script`, while a changed condition is refused (`docs/COMPILE.md`).
+offset in the class's own `Script`, and a changed condition compiles since 2026-12-17 (`docs/COMPILE.md`).
 
 ## A `replication { }` block is a compiled region (measured 2026-12-16)
 
@@ -586,8 +586,8 @@ body-bearing delegate with the emitter's body, `FunctionFlags` `0x120002` and th
 3,090,635). Through `tools/build.sh --target hybrid --emit --add Engine/LevelInfo.var:LevelProbe=decl` (every
 stage PASS, manifest 17 identical + 1 expected edit) `Engine.u` is 3,090,635 -> **3,090,814** bytes, sha
 `9a54334485024c7d...`. An inline `struct` `var` is added back in the subsection at the end; a struct's member
-set, a default tag on an added `var`, a changed replication condition and a middle name-table removal stay
-refused; nothing boots.
+set, a default tag on an added `var` and a middle name-table removal stay refused (a changed replication
+condition compiles since 2026-12-17, subsection at the end); nothing boots.
 
 
 ### An inline `struct` `var` adds back, and a `StructProperty` type word is its closure (measured 2026-12-16)
@@ -689,3 +689,13 @@ gives 652,275 -> 652,412 (imports 97 -> 98 `ArrayProperty`), and `--add ...var:P
 `--default-edit ...ProbeRange=(Min=1.0,Max=2.0)` gives 652,275 -> 652,389 (import -98 `Range` Struct Core outer -9
 `Object`, names -> 1,390, struct defaults block compiled). Every run: every stage PASS, manifest 17 identical + 1
 expected edit, nothing boots.
+
+
+### A changed replication condition compiles into the class `Script` (measured 2026-12-17)
+
+`tools/uscript-emit.py` writes `inventory/class_script_emit.csv` (63 classes, 156 conditions, 62 identical,
+1 unlocated) and `tools/uscript-package.py` splices it: `--edit StargateGame/GameObject` (`Role ==
+ROLE_Authority` -> `Role != ROLE_Authority`) gives `StargateGame.u` 3,031,678 -> 3,031,678 with the Script's
+first token `9a` -> `9b`; `--edit Engine/Actor` (condition 4 gains `&& bNetDirty`) gives `Engine.u` 3,090,635
+-> 3,090,657, declared script size 1,652 -> 1,663, 49 `0x20` property fields and `DemoPlaySound`'s
+`RepOffset` shifted by +11. Every stage PASS, manifest 17 identical + 1 expected edit; nothing boots.

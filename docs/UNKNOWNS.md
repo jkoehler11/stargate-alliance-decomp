@@ -8719,6 +8719,12 @@ adding `CreateFlipTrigger` to `StargateCar`'s one condition gives `RepOffset` 0 
 remains open:** a changed, added or removed **condition** expression would need its compiled bytes in the
 class's `Script` and is refused by name (`docs/COMPILE.md`), and nothing boots the edited packages.
 
+**Updated 2026-12-17:** a changed condition expression at an unchanged count of `if` entries compiles:
+`tools/uscript-emit.py` emits `inventory/class_script_emit.csv` (63 classes, 156 conditions, 62 of 62
+located byte-identical, `Engine.Powerups` unlocated) and `tools/uscript-package.py` splices it into the
+Class payload, moving every `RepOffset` and `0x20` condition field (`Engine/Actor` declared 1,652 -> 1,663,
+49 fields and one `RepOffset` +11; `docs/COMPILE.md`). An entry added or removed, and the class flags word
+beside the Script, are still refused/unchanged.
 
 ## U68. A declaration's signature was refused — answered: the parameter, return and local records are a scored rule, and a same-arity signature edit compiles (measured 2026-12-16)
 

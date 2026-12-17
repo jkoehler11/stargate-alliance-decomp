@@ -2482,9 +2482,11 @@ Measured through `tools/build.sh --target hybrid --emit --edit`:
 | `Engine/Weapon`: add `CanFire` to `reliable if (Role<ROLE_Authority)` (the third entry) | every stage PASS; `CanFire` payload 89 -> **91**, flags 0x00020002 -> **0x000200c2** (`Net`+`NetReliable`), `RepOffset` **48** (the third condition starts at 48), `Engine.u` 3,090,635 -> **3,090,646**, manifest **17 identical + 1 expected edit** |
 | `Engine/Weapon`: remove `ClientBulletImpact` from `reliable if (Role==ROLE_Authority)` | every stage PASS; payload 77 -> **75**, flags 0x000201c2 -> **0x00020102** (`Net` and `NetReliable` cleared), `RepOffset` dropped (9-byte tail -> 7), `Engine.u` 3,090,635 -> **3,090,613** |
 
-A changed condition is refused by the gate, not written stale: `Role == ROLE_Authority` -> `Role != ROLE_Authority`
-in `StargateCar` exits `RESULT FAIL` at stage `repack` with
-`the edit changes replication condition 1 ('Role == ROLE_Authority' -> 'Role != ROLE_Authority')`.
+A changed condition was refused by the gate, not written stale: `Role == ROLE_Authority` -> `Role != ROLE_Authority`
+in `StargateCar` exited `RESULT FAIL` at stage `repack` with
+`the edit changes replication condition 1 ('Role == ROLE_Authority' -> 'Role != ROLE_Authority')`. **Updated
+2026-12-17:** a changed condition expression compiles into the class `Script` (the section at the end of
+this page), so the gate admits it when the emitter's `class_script_emit.csv` row exists.
 `uscript-package.py --check` and `uscript-repconditions.py --check` drive the condition comparison, the two
 synthetic script shapes and the writer gate without the dump.
 
@@ -2637,7 +2639,7 @@ refused by name.
    11,416), as is a struct member's `[n]` (854 of 854, `inventory/struct_exports.csv`), and a class's
    **`replication { }`** entries / `persistent` statement compile into the property bits and the function's
    `NetReliable` bit (152 classes, 5,247 of 5,247 pairs; a `Net` flip compiles from the entry's condition
-   offset in the class's own `Script`, 204 of 204, while a changed condition is refused by name, U67), and a
+   offset in the class's own `Script`, 204 of 204; a changed condition compiles since 2026-12-17, U67), and a
    declaration that carries modifier words is inside the gate's span (3,679 of 12,062 were not); a **signature** compiles for a state-nested declaration and for an `array<X>` -> `array<Y>` element
    type too, and the record set is edited both ways -- a parameter or return value added, cut and renumbered,
    and an `array<X>` <-> scalar change writes or drops the `Inner` record -- the three sections above.
@@ -2707,8 +2709,9 @@ refused by name.
   `inventory/rep_conditions.csv`): `RepOffset` is the expanded offset of its entry's condition in the class's
   own `Script`; 204 base class-level Net functions carry their entry's offset, 26 class-level overrides and 112
   state-nested functions carry `0xffff` (accounting for all 342), and the writer compiles a `Net` flip when the
-  condition list is unchanged. What is still open is compiling a **changed condition** into new class `Script`
-  bytes -- those edits are refused by name.
+  condition list is unchanged. What was still open was compiling a **changed condition** into new class `Script`
+  bytes -- **updated 2026-12-17:** it compiles from the emitter's class-script emission (section at the end of
+  this page); an entry added or removed is still refused.
 * ~~What a delegate default's two indices mean as a name.~~ **Measured and written**: the pair is `{class export,
   handler name}`, 39 of 42 class-level values bind the class itself (`inventory/delegate_defaults.csv`), 155 of 194
   subobject ones bind the subobject and 39 the container class, and the writer compiles an edited delegate from the
@@ -2753,8 +2756,9 @@ edit**, nothing boots):
 | `--drop StargateGame/GravCraneConsole.var:Crane` | refused at `repack` (`RESULT FAIL`, 1 refused): ``the `replication { }` entry naming 'Crane' carries an `if` condition and no other name; dropping it would recompile the class's Script`` |
 | `--drop StargateGame/GravCrane.var:bLifterActive` | refused: `a body operand still names the removed export 5849` (`ToggleGravBeam` reads it) |
 
-**What it does not prove.** Nothing boots; a changed condition expression is still refused by name (the class's
-`Script` is not compiled here); a `var` whose `defaultproperties` block sets it and an inline `enum` `var` drop
+**What it does not prove.** Nothing boots; a changed condition expression was refused by name (the class's
+`Script` was not compiled here; **updated 2026-12-17:** it compiles, section at the end of this page); a `var`
+whose `defaultproperties` block sets it and an inline `enum` `var` drop
 now (section *A dropped declaration's own records*); an inline `struct` `var` now drops with its
 `Struct` export's cascade (the section at the end of this page).
 
@@ -3325,8 +3329,8 @@ record 426. A dropped property whose class defaults block names it still needs t
 unchanged.
 
 **What it does not prove.** Nothing boots; the edited packages are the disc experiment's input. A middle removal
-from the name table, a changed replication condition, a delegate type change and an inline-`struct` member stay
-refused by name.
+from the name table, a delegate type change and an inline-`struct` member stay refused by name; a changed
+replication condition compiles since later on 2026-12-17 (section at the end of this page).
 
 ## A missing record-class import and a cross-package struct type are written as import rows (measured 2026-12-17)
 
@@ -3354,3 +3358,46 @@ Both the `Range` build and the cut-plus-drop build write the same sha256 on a se
 `ca08639193851296c1a09f25d6f147446a789eca8bb3242a0d0a9b89e2b5c6f3`).
 
 **What it does not prove.** Nothing boots; the edited packages are the disc experiment's input.
+
+
+## A replication condition compiles into the class's own `Script` (measured 2026-12-17)
+
+The class `Script` described above is now **compiled** as well as read, and the writer splices a changed
+condition into it. `tools/uscript-emit.py`'s `class_conditions` reads the `if (...)` token lists of a class
+text's `replication { }` entries and `emit_class_script` emits each with the same `emit_expr(cond, "bool",
+env)` an `if` statement's condition uses: a short-circuit `Skip` word is measured from its right operand's own
+start, so a condition is position-independent and the conditions concatenate before the `0x47` marker. The
+third code region beside the 11,689 `Function` bodies and the 553 State scripts has its own artifact,
+`inventory/class_script_emit.csv` (`--check` in `make ci`):
+
+| measure | answer |
+|---|---|
+| classes with a conditional `replication { }` entry | **63** (156 conditions) |
+| compiled `Script` byte-identical to the shipped one (and the declared size equal) | **62** of 62 located |
+| unlocated | **1** -- `Engine.Powerups`, the class `inventory/class_record_chain.csv` places no `Script` for (the same row `inventory/rep_conditions.csv` records) |
+
+`tools/uscript-package.py` reads that artifact (`emit_class_scripts`, `--emit-dir`) and, when an `--edit`
+changes a condition **expression** at an unchanged count of entries, writes the Class payload's `Script`:
+`start = prefix_end + store_head - 42 - script_store` (`inventory/class_record_chain.csv`), the declared
+expanded size is the dword at `start - 4`, and the stored stream carries no length field (it ends on the
+`0x47` marker) -- so the stream replaces the stored bytes and the dword is rewritten. Every Net `Function`'s
+`RepOffset` and every `0x20` property record's two-byte condition field that equalled an entry's old expanded
+start moves to the compiled start of the same entry.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical +
+1 expected edit**, nothing boots):
+
+| edit | result |
+|---|---|
+| `StargateGame/GameObject`: `Role == ROLE_Authority` -> `Role != ROLE_Authority` | `StargateGame.u` 3,031,678 -> **3,031,678** (the file size is unchanged); the Script's first token `9a` -> **`9b`** (`9a 39 3a 01 d5 01 39 3a 24 04 16 47` -> `9b 39 3a 01 d5 01 39 3a 24 04 16 47`), declared size 14 -> 14 |
+| `Engine/Actor`: the fourth condition gains `&& bNetDirty` (a longer expression) | `Engine.u` 3,090,635 -> **3,090,657**; Actor payload 2,649 -> **2,658**, declared script size 1,652 -> **1,663**, stored 1,374 -> **1,383**; the 22 condition starts move from index 4 on by +11 (`580` -> **591**, ..., `1,645` -> **1,656**); `DemoPlaySound`'s `RepOffset` **1,645 -> 1,656**; **49 of 56** `0x20` property fields move by +11 |
+
+`tools/uscript-emit.py --check` drives `class_conditions` and `emit_class_script` on synthetic input and
+validates the committed artifact's census and its identical rows' bytes; `tools/uscript-package.py --check`
+drives `emit_class_scripts` and the gate's admission of a changed condition with `script_ok` (and its refusal
+without).
+
+**What it does not prove.** Nothing boots. An entry **added or removed** is still refused by name (the class
+`Script` is written only at an unchanged count of entries), and the class flags dword beside the Script stays
+as shipped. On the shipped tree the emitted stream equals the shipped one on all 62 located classes -- the
+identity is the control that the bytes are compiled, not copied.
