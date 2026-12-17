@@ -2141,18 +2141,111 @@ _MOD_TOKENS = frozenset(("exec", "protected", "private", "public", "simulated", 
                          "iterator", "singular", "native"))
 
 
-# The `ClassFlags` dword bits a class declaration's own modifier words set, measured over the **2,204** located
-# class records of `inventory/class_record_chain.csv`: each bit is set exactly when the declaration carries the
-# word and no class without the word carries it (abstract 105 vs 0, noexport 35 vs 0, perobjectconfig 2 vs 0,
-# exportstructs 7 vs 0). `transient`/`placeable` propagate through `CLASS_Inherit` and `editinlinenew`/
-# `collapsecategories` have non-declaring carriers in the corpus, so those stay refused rather than guessed.
-CLASS_FLAG_BITS = {"abstract": 0x1, "noexport": 0x100, "perobjectconfig": 0x400, "exportstructs": 0x4000}
-CLASS_FLAG_MASK = 0x1 | 0x100 | 0x400 | 0x4000
+# The `ClassFlags` dword bits a class declaration's modelled modifier words set, measured over the **2,204**
+# located class records by `tools/uscript-classflags.py --census` (`inventory/class_decl_words.csv`,
+# `inventory/class_flags_rule.csv`): `ClassFlags & 0xCC07F5B` equals the rule on 2,204 of 2,204 rows. An
+# **own** bit is set exactly when the class's own declaration spells the word; an **inherited** bit follows
+# the nearest declaration in the class chain (`inventory/classes.csv`), own first then ancestors -- a positive
+# word sets it, its negating word (`noteditinlinenew`, `notplaceable`, `dontsavegame`,
+# `dontcollapsecategories`) clears it, and a class that spells neither keeps its parent's answer -- which is
+# why `native` is on every class (Core.Object declares it) and `abstract` is not inherited.
+CLASS_OWN_BITS = {"abstract": 0x1, "noexport": 0x100, "nativereplication": 0x800, "exportstructs": 0x4000,
+                  "cacheexempt": 0x800000, "hidedropdown": 0x400000}
+CLASS_INHERITED_BITS = {"native": (0x12, None), "transient": (0x8, None),
+                        "dontcollapsecategories": (0x40, None), "placeable": (0x200, "notplaceable"),
+                        "perobjectconfig": (0x400, None), "editinlinenew": (0x1000, "noteditinlinenew"),
+                        "collapsecategories": (0x2000, "dontcollapsecategories"),
+                        "allowsavegame": (0x4000000, "dontsavegame"), "forcecleanup": (0x8000000, None)}
+CLASS_FLAG_MASK = 0xCC07F5B
+CLASS_FLAG_WORDS = (frozenset(CLASS_OWN_BITS) | frozenset(CLASS_INHERITED_BITS)
+                    | frozenset(n for _m, n in CLASS_INHERITED_BITS.values() if n))
 
 
-def class_flag_word(mods):
-    """The `ClassFlags` bits the class declaration's modelled modifier word(s) set."""
-    return sum(bit for word, bit in CLASS_FLAG_BITS.items() if word in (mods or ()))
+def class_flag_mod_bases(mods):
+    """The base words of a class declaration's modifier tokens (`config(user)` -> `config`), lowercased."""
+    return frozenset(str(m).split("(", 1)[0].strip().lower() for m in (mods or ()) if str(m).strip())
+
+
+def class_flag_expected(mods, ancestors=()):
+    """The masked `ClassFlags` bits a declaration's `mods` and its `ancestors` (nearest-first word tuples) give.
+
+    `tools/uscript-classflags.py --census` scores this rule over the corpus (`inventory/class_flags_rule.csv`);
+    the writer and the census both call this function, so the rule and its measurement cannot drift.
+    """
+    own = class_flag_mod_bases(mods)
+    out = 0
+    for word, bit in CLASS_OWN_BITS.items():
+        if word in own:
+            out |= bit
+    pending = dict(CLASS_INHERITED_BITS)
+    for word, (bit, neg) in list(pending.items()):
+        if word in own:
+            out |= bit
+            del pending[word]
+        elif neg and neg in own:
+            del pending[word]
+    for amods in ancestors:
+        if not pending:
+            break
+        aw = class_flag_mod_bases(amods)
+        for word, (bit, neg) in list(pending.items()):
+            if word in aw:
+                out |= bit
+                del pending[word]
+            elif neg and neg in aw:
+                del pending[word]
+    return out
+
+
+_CLASS_FLAG_WORDS = None
+_CLASS_FLAG_POS = None
+_CLASS_SUPER = None
+
+
+def class_flag_tables():
+    """`(words, positions)` from `inventory/class_decl_words.csv`: mods per class and its flags dword offset."""
+    global _CLASS_FLAG_WORDS, _CLASS_FLAG_POS
+    if _CLASS_FLAG_WORDS is None:
+        _CLASS_FLAG_WORDS, _CLASS_FLAG_POS = {}, {}
+        cpath = os.path.join(ROOT, "inventory", "class_decl_words.csv")
+        if os.path.exists(cpath):
+            with open(cpath, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    key = (row["package"].lower(), row["class"].lower())
+                    _CLASS_FLAG_WORDS[key] = tuple(w for w in (row.get("mods") or "").split() if w)
+                    if row.get("flags_pos") not in ("", None):
+                        _CLASS_FLAG_POS[key] = int(row["flags_pos"])
+    return _CLASS_FLAG_WORDS, _CLASS_FLAG_POS
+
+
+def class_super_map():
+    """`(package, class) -> (super_package, super_class)` lowercased, from `inventory/classes.csv`."""
+    global _CLASS_SUPER
+    if _CLASS_SUPER is None:
+        _CLASS_SUPER = {}
+        cpath = os.path.join(ROOT, "inventory", "classes.csv")
+        if os.path.exists(cpath):
+            with open(cpath, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    _CLASS_SUPER[(row["package"].lower(), row["class"].lower())] = (
+                        (row.get("package_of_super") or "").lower(), (row.get("super") or "").lower())
+    return _CLASS_SUPER
+
+
+def class_ancestor_words(pkg_name, cls_name, words=None, sup=None, cap=64):
+    """The ancestor classes' modifier tuples, nearest first, walking `classes.csv`'s super up to its end."""
+    words = class_flag_tables()[0] if words is None else words
+    sup = class_super_map() if sup is None else sup
+    out, cur = [], (pkg_name.lower(), cls_name.lower())
+    seen = {cur}
+    while len(out) < cap:
+        nxt = sup.get(cur)
+        if not nxt or not nxt[1] or nxt in seen:
+            break
+        seen.add(nxt)
+        out.append(words.get(nxt, ()))
+        cur = nxt
+    return out
 
 
 def class_declaration(text):
@@ -4686,11 +4779,11 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False, script_ok=Fals
             return ("the edit changes the class declaration's extends/within (%s within %s -> %s within %s); "
                     "only its modifier words compile into ClassFlags (docs/COMPILE.md)"
                     % (c_old[1], c_old[2], c_new[1], c_new[2]))
-        bad_cls = [w for w in sorted(c_old[3] ^ c_new[3]) if w.split("(", 1)[0] not in CLASS_FLAG_BITS]
+        bad_cls = [w for w in sorted(c_old[3] ^ c_new[3]) if w.split("(", 1)[0] not in CLASS_FLAG_WORDS]
         if bad_cls:
-            return ("the edit changes class modifier word(s) %s that have no measured ClassFlags bit "
+            return ("the edit changes class modifier word(s) %s that have no measured ClassFlags rule "
                     "(the rule covers %s); refused by name (docs/COMPILE.md)"
-                    % (", ".join(bad_cls), ", ".join(sorted(CLASS_FLAG_BITS))))
+                    % (", ".join(bad_cls), ", ".join(sorted(CLASS_FLAG_WORDS))))
         c_extra = [c_old[4], c_new[4]]
     allow = {str(a).lower() for a in (allowed or ())}
     enum_allow = {d["inline"]["name"].lower() for d in uv.parse_class_vars(old, masked=o_mask)[0]
@@ -6274,30 +6367,25 @@ def _chain_all_rows():
     return _CHAIN_ALL
 
 
-def rewrite_class_flags(pay, row, old_mods, new_mods):
-    """`(new_pay, None)` or `(None, problem)`: replace the `ClassFlags` dword beside the class `Script`.
+def rewrite_class_flags(pay, pos, old_bits, new_bits, mask=None):
+    """`(new_pay, None)` or `(None, problem)`: replace the `ClassFlags` dword at payload offset `pos`.
 
-    `inventory/class_record_chain.csv` places the class record's 42-byte tail: for a class that stores a
-    Script, `store_head` (relative to `prefix_end`) is the tail's end; for a class with none, `front_len` is.
-    The tail is 22 state bytes, `ClassFlags`, then sixteen zero bytes, so the dword is at `tail_end - 20`
-    and the sixteen zeros are its witness. Measured over the **2,204** located rows (`docs/COMPILE.md`):
-    the tail reads on 2,204 of 2,204, the dword equals `store_flags` on all 62 rows that carry it, and the
-    modelled words' bits follow the class's own declaration two-sided (abstract 105 vs 0, noexport 35 vs 0,
-    perobjectconfig 2 vs 0, exportstructs 7 vs 0).
+    `inventory/class_decl_words.csv` records each class record's `flags_pos` relative to its class export
+    payload: the class record's tail is 22 state bytes, `ClassFlags`, then sixteen zero bytes, so the dword
+    is at `tail_end - 20` and the sixteen zeros are its witness. `old_bits`/`new_bits` are the masked
+    expectation `class_flag_expected()` gives; the shipped dword must already agree with `old_bits`. The
+    bits outside `mask` (unmodelled engine flags) are preserved.
     """
-    pe = int(row["prefix_end"])
-    fl = int(row["store_head"]) if row.get("store_head") not in ("", None, "0") else int(row["front_len"])
-    pos = pe + fl - 20
-    if pos < pe or pos + 4 > len(pay):
-        return None, "the class record's flags position %d is outside the payload" % pos
-    if pay[pe + fl - 16:pe + fl] != b"\x00" * 16:
-        return None, "the sixteen zero bytes after ClassFlags do not read at %d" % (pe + fl - 16)
+    mask = CLASS_FLAG_MASK if mask is None else mask
+    if pos is None or pos < 0 or pos + 20 > len(pay):
+        return None, "the class record's flags position %r is outside the payload" % (pos,)
+    if pay[pos + 4:pos + 20] != b"\x00" * 16:
+        return None, "the sixteen zero bytes after ClassFlags do not read at %d" % (pos + 4)
     have = struct.unpack_from("<I", pay, pos)[0]
-    want_old = class_flag_word(old_mods)
-    if (have & CLASS_FLAG_MASK) != want_old:
+    if (have & mask) != (old_bits & mask):
         return None, ("the shipped ClassFlags 0x%08X do not follow the declaration (the rule gives 0x%X)"
-                      % (have, want_old))
-    new_flags = (have & ~CLASS_FLAG_MASK) | class_flag_word(new_mods)
+                      % (have, old_bits & mask))
+    new_flags = (have & ~mask) | (new_bits & mask)
     return pay[:pos] + struct.pack("<I", new_flags & 0xFFFFFFFF) + pay[pos + 4:], None
 
 
@@ -6307,14 +6395,20 @@ def apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st):
     if co is None or cn is None or co[3] == cn[3]:
         return []
     cls = pkg.name(hit["name"])
-    bad = [w for w in sorted(co[3] ^ cn[3]) if w.split("(", 1)[0] not in CLASS_FLAG_BITS]
+    bad = [w for w in sorted(co[3] ^ cn[3]) if w.split("(", 1)[0] not in CLASS_FLAG_WORDS]
     if bad:
-        return ["%s: class modifier(s) %s have no measured ClassFlags bit" % (cls, ", ".join(bad))]
-    row = _chain_all_rows().get((getattr(pkg, "package_name", "").lower(), cls.lower()))
-    if row is None:
-        return ["%s: the class record is not located (inventory/class_record_chain.csv)" % cls]
+        return ["%s: class modifier(s) %s have no measured ClassFlags rule" % (cls, ", ".join(bad))]
+    pname = os.path.splitext(os.path.basename(getattr(pkg, "path", "") or ""))[0].lower()
+    key = (pname, cls.lower())
+    words, posmap = class_flag_tables()
+    pos = posmap.get(key)
+    if pos is None:
+        return ["%s: the class record carries no located ClassFlags dword (inventory/class_decl_words.csv)" % cls]
+    anc = class_ancestor_words(key[0], key[1], words=words)
+    old_bits = class_flag_expected(co[3], anc) & CLASS_FLAG_MASK
+    new_bits = class_flag_expected(cn[3], anc) & CLASS_FLAG_MASK
     pay = blobs[hit["index"]]
-    new_pay, why = rewrite_class_flags(pay, row, co[3], cn[3])
+    new_pay, why = rewrite_class_flags(pay, pos, old_bits, new_bits)
     if why:
         return ["%s: %s" % (cls, why)]
     blobs[hit["index"]] = new_pay
@@ -11620,22 +11714,38 @@ def check(_args):
     # exact two-sided on the corpus, and a comment word / config(arg) / extends change read as what they are.
     _cd = class_declaration("// abstract\r\n/* noexport */ class Probe extends Actor abstract config(Engine);\r\n")
     if _cd is None or _cd[0] != "Probe" or _cd[1] != "Actor" or _cd[3] != {"abstract", "config(engine)"} \
-            or class_flag_word({"abstract", "exportstructs"}) != 0x4001 or CLASS_FLAG_MASK != 0x4501:
-        print("FAIL uscript-package: class_declaration reads %r" % (_cd,))
+            or class_flag_expected({"abstract", "exportstructs"}, ()) != 0x4001 \
+            or CLASS_FLAG_MASK != 0xCC07F5B \
+            or class_flag_expected({"native"}, ()) != 0x12 \
+            or class_flag_expected((), ({"placeable"},)) != 0x200 \
+            or class_flag_expected({"notplaceable"}, ({"placeable"},)) != 0 \
+            or class_flag_expected({"placeable"}, ({"notplaceable"},)) != 0x200 \
+            or class_flag_expected({"perobjectconfig"}, ()) != 0x400 \
+            or class_flag_expected((), ({"perobjectconfig"},)) != 0x400 \
+            or class_flag_expected((), ({"abstract"},)) != 0 \
+            or class_flag_expected({"abstract"}, ({"editinlinenew"},)) != 0x1001 \
+            or class_flag_expected({"noteditinlinenew"}, ({"editinlinenew"},)) != 0 \
+            or class_flag_expected((), ({"noteditinlinenew"}, {"editinlinenew"})) != 0:
+        print("FAIL uscript-package: class_declaration/class_flag_expected reads %r (%r)"
+              % (_cd, class_flag_expected({"noteditinlinenew"}, ({"editinlinenew"},))))
         return 1
     _cbase_t = "class Probe extends Actor;\r\nvar int Count;\r\n"
     for new_t, label in (("class Probe extends Actor abstract;", "abstract"),
                          ("class Probe extends Actor noexport;", "noexport"),
-                         ("class Probe extends Actor abstract exportstructs;", "two words")):
+                         ("class Probe extends Actor abstract exportstructs;", "two words"),
+                         ("class Probe extends Actor transient;", "transient"),
+                         ("class Probe extends Actor editinlinenew;", "editinlinenew"),
+                         ("class Probe extends Actor placeable;", "placeable"),
+                         ("class Probe extends Actor notplaceable;", "notplaceable"),
+                         ("class Probe extends Actor native transient;", "two inherited words")):
         _cb2 = _cbase_t.replace("class Probe extends Actor;", new_t, 1)
         if uncompiled_edit_problem(_cbase_t, _cb2) is not None:
             print("FAIL uscript-package: a class declaration %s edit was refused: %r"
                   % (label, uncompiled_edit_problem(_cbase_t, _cb2)))
             return 1
-    for new_t, label in (("class Probe extends Actor transient;", "transient"),
-                         ("class Probe extends Actor editinlinenew;", "editinlinenew"),
-                         ("class Probe extends Actor config(Engine);", "config(arg)"),
+    for new_t, label in (("class Probe extends Actor config(Engine);", "config(arg)"),
                          ("class Probe extends Actor config(Physics);", "config argument"),
+                         ("class Probe extends Actor instanced;", "unmodelled word"),
                          ("class Probe extends Pawn;", "extends"),
                          ("class Other extends Actor;", "name")):
         _cb2 = _cbase_t.replace("class Probe extends Actor;", new_t, 1)
@@ -11643,23 +11753,25 @@ def check(_args):
             print("FAIL uscript-package: a class declaration %s edit was not refused" % label)
             return 1
     _fpay = bytearray(b"\xaa" * 80)
-    _fpay[40:44] = struct.pack("<I", 0x12 | 0x1 | 0x8)
+    _fpay[40:44] = struct.pack("<I", 0x02000001)
     _fpay[44:60] = b"\x00" * 16
-    _frow = {"prefix_end": "5", "store_head": "", "front_len": "55"}
-    _fnew, _fwhy = rewrite_class_flags(bytes(_fpay), _frow, {"abstract"}, {"abstract", "noexport"})
-    if _fwhy or struct.unpack_from("<I", _fnew, 40)[0] != 0x11B:
+    _fnew, _fwhy = rewrite_class_flags(bytes(_fpay), 40, class_flag_expected({"abstract"}, ()),
+                                       class_flag_expected({"abstract", "noexport"}, ()))
+    if _fwhy or struct.unpack_from("<I", _fnew, 40)[0] != 0x02000101:
         print("FAIL uscript-package: rewrite_class_flags did not write the dword (%r %r)" % (_fwhy, _fnew))
         return 1
-    if rewrite_class_flags(bytes(_fpay), _frow, {"noexport"}, set())[1] is None:
+    if rewrite_class_flags(bytes(_fpay), 40, class_flag_expected({"noexport"}, ()),
+                           class_flag_expected({"noexport"}, ()))[1] is None:
         print("FAIL uscript-package: rewrite_class_flags accepted a shipped word that disagrees")
         return 1
     _fpay2 = bytearray(b"\xaa" * 60)
     _fpay2[30:34] = struct.pack("<I", 0x12 | 0x400)
     _fpay2[34:50] = b"\x00" * 16
-    _fnew2, _fwhy2 = rewrite_class_flags(bytes(_fpay2), {"prefix_end": "5", "store_head": "45",
-                                                         "front_len": "999"}, {"perobjectconfig"}, set())
+    _fnew2, _fwhy2 = rewrite_class_flags(bytes(_fpay2), 30,
+                                         class_flag_expected({"native", "perobjectconfig"}, ()),
+                                         class_flag_expected({"native"}, ()))
     if _fwhy2 or struct.unpack_from("<I", _fnew2, 30)[0] != 0x12:
-        print("FAIL uscript-package: rewrite_class_flags did not use the store_head tail (%r %r)"
+        print("FAIL uscript-package: rewrite_class_flags did not clear the word's bit (%r %r)"
               % (_fwhy2, _fnew2))
         return 1
     _nspecs = [{"num": None, "inner": None,
