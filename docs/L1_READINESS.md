@@ -2044,8 +2044,8 @@ now gives `ProbeText,1388` and `ProbeTwo,1389`, `UWindow.u` 652,275 -> **652,422
 Non-scalar defaults for an added `var` also build: `string` 652,275 -> **652,362**; `bool` + `float` -> **652,419**;
 `Vector` + existing `name` + object `None` + `class'UWindowWindow'` -> **652,590**; `Range` (tagged struct)
 3,031,678 -> **3,031,766** and enum `EScriptFollow` -> **3,031,760** on `StargateGame/GravCrane`. Still refused
-by name: a new `name` value absent from the table, a struct type name the package never spells, and an array
-element line for a new array property (`edit-index-absent`). Nothing boots.
+by name: a struct type name the package never spells. **Updated 2026-12-17:** a new `name` value and an array
+element line for a new array property compile (the two sections at the end of this page). Nothing boots.
 
 ## A struct member removal beside a signature cut in one package (measured 2026-12-16)
 
@@ -2055,3 +2055,29 @@ cut to `GotMatch()` (two call sites in `DoBufferQueueIO` updated) passes every s
 65 pairs exact / 18 shifted. The combination exposed that a body edit's reference operand count legitimately
 changes; `st["body_edited_funcs"]` now lets `verify_ref_identity` skip emitted bodies that differ from the
 shipped ones while unchanged bodies keep every operand checked. Nothing boots.
+
+## A new `name` default and an array element line compile for an added `var` (measured 2026-12-17)
+
+Two defaults-editor boundaries closed. `tools/uscript-defaults.py` adds the explicit edit's identifier-shaped
+value to `view.pending_ok` when the name table lacks it, so a `name` default takes the next pending index beside
+the added property's name (`pending.csv` rows `ProbeNewName,1388` and `ProbeFreshName,1389`); measured with
+`--add UWindow/UWindowDialogControl.var:ProbeNewName --default-edit ...ProbeNewName=ProbeFreshName`: every stage
+PASS, manifest 17 identical + 1 expected edit, `UWindow.u` 652,275 -> **652,371**, stream 9 -> 14 bytes, read
+back name 1388/1389 and a `Name` tag value index 1389. `apply_edit` inserts `PROPERTY(0)=VALUE` at declaration
+rank when the block spells no line for the property (still refusing a missing index on a property the block
+spells); measured with `--add IpDrv/MasterServerUplink.var:ProbeArr --default-edit ...ProbeArr(0)=3`: every stage
+PASS, `IpDrv.u` 83,120 -> **83,229**, exports 534 -> 536, array tag count 1 element 3, stream 211 -> 220 bytes.
+Nothing boots.
+
+## A struct member's inline `enum` is exported with the member (measured 2026-12-17)
+
+A member with an inline `enum` writes or cuts its `Enum` export with the member: the export's outer is the
+`Struct` export and it sits in the struct's `Children` chain, the member's `ByteProperty` references it, and a
+removal takes it into the same cut cascade (`tools/uscript-package.py`'s `apply_struct_edits`;
+`tools/uscript-structs.py` admits the inline-enum add/remove and still refuses an inline-`struct` member).
+Measured through `tools/build.sh --target hybrid --emit --edit`: adding `var() enum EProbeMode { PM_A, PM_B }
+ProbeMode;` to `IpDrv/MasterServerClient`'s `QueryData` gives `IpDrv.u` 83,120 -> **83,281**, exports 534 -> 536,
+names 445 -> 449, chain `Key -> Value -> QueryType -> EProbeMode -> ProbeMode -> 0`, enum payload
+`00 00 58 08 02 7d 06 7e 06`; removing `Scale`'s `SheerAxis` member (with its inline `ESheerAxis`) from
+`Core/Object` gives `Core.u` 79,165 -> **78,957**, exports 906 -> 904, chain `Scale -> SheerRate -> 0`, 16 pairs
+shifted, 4 payloads resized. Every stage PASS, manifest 17 identical + 1 expected edit, nothing boots.

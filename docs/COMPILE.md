@@ -1703,8 +1703,10 @@ pipeline with `--default-edit IpDrv/MasterServerUplink.NoSuchProp=1` (`FAIL defa
 default subobject's line is edited the same way by naming its block (`--default-edit
 PACKAGE/CLASS.SUBOBJECT.PROPERTY=VALUE`), and one fixed-array element line is named with its index
 (`PROPERTY(3)=VALUE`); a plain `PROPERTY` edit of a block that carries only indexed elements is still refused
-`edit-property-absent`, an index the block does not carry is refused `edit-index-absent`, and a misspelt name is
-refused as `undeclared` by the compiler (`apply_edit` adds a line the block does not spell -- next section).
+`edit-property-absent`, an index the block does not carry is refused `edit-index-absent` when the block already
+spells that property (a property with no line at all takes its first element line, `PROPERTY(0)=VALUE`, at its
+declaration rank), and a misspelt name is refused as `undeclared` by the compiler (`apply_edit` adds a line the
+block does not spell -- next section).
 
 Combined with a declaration edit the edited stream shifts with the table:
 `--drop StargateMenus/XBoxLiveFindGameMenu.Timer --default-edit StargateMenus/XBoxLiveFindGameMenu.TitleString='"XBox Live"'`
@@ -2931,8 +2933,8 @@ the removed member's `kind:name`, so an inline-enum `var`'s two records (`Enum:E
 `ByteProperty:LightType`) each recover their own chain slot instead of a text-position guess: `Actor`'s chain
 is not ordered by text alone (`ELightType` is the class's chain tail). Measured: `Engine/Actor.var:LightType`
 3,090,635 -> 3,090,320 -> 3,090,635, drop->add and add->drop byte-identical (`--roundtrip`). A `var` added
-back with a default value still writes no tag; a changed `replication` condition expression stays refused by
-name (U67); nothing boots.
+with a default writes its tag since the section *An added `var` with a default edit* above; a changed
+`replication` condition expression stays refused by name (U67); nothing boots.
 
 
 ## A named reference type and an `array<>` element type change compile (measured 2026-12-16)
@@ -3086,14 +3088,16 @@ command failed at `defaults-streams` with `refused undeclared`.
 **What this does not prove.** Nothing boots. The pending index assumed the added property was the next name
 the writer appends; that held for one class's properties and failed across two classes until `View.begin_class`
 made the counter package-wide and `append_pending_names` made the writer's appends match it (the section at the
-end of this page measures two classes and a non-scalar default; a struct type name or an array element line the
-package's name table lacks and a new `name` value stay refused).
+end of this page measures two classes and a non-scalar default; a struct type name the package's name table
+lacks is still refused, while a new `name` default value and an array element line for a new array property
+compile in the sections at the end of this page).
 
 ## A struct member is added or removed by an `--edit` (measured 2026-12-16)
 
 `tools/uscript-structs.py`'s `struct_edit_problem` admits a struct declaration whose **member set** changes
-(refusing only a member that declares its own inline `enum`/`struct`, and an added member whose modifier word
-has no measured bit), and `tools/uscript-package.py`'s `apply_struct_edits` writes it:
+(an added member whose modifier word has no measured bit is refused, and a member that declares its own inline
+`struct` is refused; an inline `enum` member compiles in the section at the end of this page), and
+`tools/uscript-package.py`'s `apply_struct_edits` writes it:
 
 * an **added** member is appended to the export table as a property record (the `add_struct_export` rule: the
   type word, the modifier bits and the `0x80000` member baseline bit, its `array<X>` `Inner` record beside
@@ -3113,13 +3117,15 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 | `IpDrv/MasterServerClient` `struct QueryData`: remove `var() string Value;` | `IpDrv.u` 83,120 -> **83,069**, exports 534 -> 533; record 500 cut, `QueryType` 501 -> 500, chain `499 Key -> 500 QueryType -> 0`, 77 pairs exact / 0 differ |
 | `IpDrv/ClientBeaconReceiver` inline `struct BeaconInfo`: add `var int ProbeTag;` | `IpDrv.u` 83,120 -> **83,184**, exports 534 -> 535 |
 
-`tools/uscript-structs.py --check` drives the member-set edit (added and removed admitted; an inline-typed
-added or removed member refused; an unfitted added-member modifier refused) and `tools/uscript-package.py
---check` moves its `struct member add` fixture to the admitted list and adds the inline and unfitted refusals.
+`tools/uscript-structs.py --check` drives the member-set edit (added and removed admitted, including an
+inline-enum member; an unfitted added-member modifier and an inline-struct member refused) and
+`tools/uscript-package.py --check` moves its `struct member add` fixture to the admitted list and adds the
+inline and unfitted refusals.
 
-**What this does not prove.** Nothing boots. An added or removed member that declares an inline type is
-refused by name and a removal beside `--drop`/`--add` is refused by the existing `allow_cut` rule; a member
-removal together with a signature cut in one package compiles since the end of this page.
+**What this does not prove.** Nothing boots. An added or removed member that declares an inline `struct` is
+refused by name, and since the section at the end of this page an inline `enum` member writes or cuts its
+`Enum` export; a removal beside `--drop`/`--add` is refused by the existing `allow_cut` rule; a member removal
+together with a signature cut in one package compiles since the end of this page.
 
 ## Several removal cuts compile in one package (measured 2026-12-16)
 
@@ -3177,12 +3183,12 @@ nothing boots; the written package re-read cleanly:
 | `var Range ProbeRange;` `(Min=1.0,Max=2.0)` | `StargateGame/GravCrane` | 3,031,678 -> **3,031,766**, tagged struct block |
 | `var EScriptFollow ProbeEnum;` `2` | `StargateGame/GravCrane` | 3,031,678 -> **3,031,760**, pending `ProbeEnum,8029` |
 
-The boundaries measured in the same runs: a `name` default the package's name table does not hold is refused
-`no-such-name` (only property names get pending indices); a non-atomic struct whose type name the package has
-never spelled is refused `struct-name` (`var Range` in `UWindow`); an array element line for a new array
-property is refused `edit-index-absent` (`--default-edit UdpLink.ProbeArr(0)=3`; `apply_edit` rewrites an
-existing indexed line and does not add one) and a package without an `ArrayProperty` import refuses the add
-itself (`UWindow`'s `no ArrayProperty record class`).
+The boundaries measured in the same runs and closed in the sections at the end of this page: a `name` default
+the package's name table does not hold now takes a pending index beside the added property's name
+(`ProbeNewName` / `ProbeFreshName` 1388/1389), and an array element line for a new array property inserts its
+first element at the declaration rank (`ProbeArr(0)=3`). Still refused by name: a non-atomic struct whose type
+name the package has never spelled (`struct-name`, `var Range` in `UWindow`) and a package without an
+`ArrayProperty` import (`UWindow`'s `no ArrayProperty record class`).
 
 ## A struct member removal and a signature cut compile in one package (measured 2026-12-16)
 
@@ -3197,3 +3203,60 @@ body (`bufferedtcplink.dobufferqueueio: 41 reference operand(s), was 43`). `rebu
 function whose emitted body differs from the shipped bytes (`st["body_edited_funcs"]`) and `verify_ref_identity`
 skips those alongside the signature-edited functions, while an unchanged body still has every operand checked.
 A cut beside `--drop`/`--add` stays refused (`book["allow_cut"]`).
+
+
+## A new `name` default takes a pending index and compiles (measured 2026-12-17)
+
+A `--default-edit` whose value is a `name` the package's name table lacks used to refuse `no-such-name`: only
+property names got pending indices. `tools/uscript-defaults.py` now adds the explicit edit's identifier-shaped
+value (unquoted) to `view.pending_ok` when the table does not hold it, so the `Name` scalar branch's
+`view.name()` allocates the next package-wide index beside the added property's name and records the row in
+`pending.csv`; the writer appends both rows in index order (`append_pending_names`) before the add path and
+`pending_problem` still verifies the final table.
+
+Measured through `tools/build.sh --target hybrid --emit --add UWindow/UWindowDialogControl.var:ProbeNewName=FILE
+--default-edit UWindow/UWindowDialogControl.ProbeNewName=ProbeFreshName` (every stage PASS, manifest **17
+identical + 1 expected edit**, nothing boots): `pending.csv` rows `ProbeNewName,1388` and
+`ProbeFreshName,1389`, `UWindow.u` 652,275 -> **652,371** bytes, the class's defaults stream 9 -> 14 bytes.
+Read back from the written package: `pkg.names[1388] == "ProbeNewName"`, `pkg.names[1389] == "ProbeFreshName"`,
+and the compiled block carries the tag `ProbeNewName` of type `Name` size 2 whose value index is 1389 beside
+the shipped `TextColor` tag. A `name` value the run does not name in an edit is still refused; a struct type
+name the package never spells stays refused.
+
+## An array element line is added for a new array property (measured 2026-12-17)
+
+`apply_edit` refused every indexed edit whose index the block did not carry (`edit-index-absent`), including a
+newly added `array<T>` property with no line in the block at all. It now tracks whether the block spells the
+property: a missing index on a property the block already names still refuses, while a property with no line
+gets its first element (`PROPERTY(0)=VALUE`) inserted at its declaration rank.
+
+Measured through `tools/build.sh --target hybrid --emit --add IpDrv/MasterServerUplink.var:ProbeArr=FILE
+--default-edit 'IpDrv/MasterServerUplink.ProbeArr(0)=3'` (every stage PASS, manifest **17 identical + 1 expected
+edit**, nothing boots): `IpDrv.u` 83,120 -> **83,229** bytes, exports 534 -> **536**, names 445 -> 446; export
+535 `ArrayProperty` outer the class with reference `[536]`, export 536 `Inner` `IntProperty`; the defaults
+stream 211 -> **220** bytes, its new tag property index 445 is an `Array` of size 5: count 1, element `3`
+(`7d 06 59 05 01 03 00 00 00 00`). Still refused: an index absent from a block that already spells that
+property, a plain edit of an indexed-only block, and a package with no `ArrayProperty` import.
+
+## A struct member's inline `enum` is exported with the member (measured 2026-12-17)
+
+A member declaration with its own inline `enum` (`var() enum EProbeMode { PM_A, PM_B } ProbeMode;`) used to be
+refused by the member-set gate: the `Enum` is an export of its own. `tools/uscript-package.py`'s
+`apply_struct_edits` now writes it: a member added with an inline `enum` appends an `Enum` export (outer the
+`Struct` export, linked into the struct's `Children` chain as predecessor -> enum -> member, payload
+`[0][0][Next][count]` with entries resolved case-insensitively) and the member's `ByteProperty` references that
+export; a member removed with an inline `enum` takes its `Enum` export into the same cut/renumber cascade.
+`tools/uscript-structs.py`'s gate and the enum gate allow the inline-enum member add/remove, matching the
+inline enum name by the struct parse; an inline `struct` member stays refused.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical + 1
+expected edit**, nothing boots):
+
+| edit | result |
+|---|---|
+| `IpDrv/MasterServerClient` struct `QueryData`: add `var() enum EProbeMode { PM_A, PM_B } ProbeMode;` | `IpDrv.u` 83,120 -> **83,281** bytes, exports 534 -> **536**, names 445 -> 449; export 535 `Enum EProbeMode` outer `QueryData`, export 536 `ByteProperty ProbeMode` referencing 535; chain `Key -> Value -> QueryType -> EProbeMode -> ProbeMode -> 0`; enum payload `00 00 58 08 02 7d 06 7e 06` (`Next` 536, count 2, entries 445/446) |
+| `Core/Object` struct `Scale`: remove `var() config enum ESheerAxis { ... } SheerAxis;` | `Core.u` 79,165 -> **78,957** bytes, exports 906 -> **904** (`ESheerAxis` and `SheerAxis` cut), names 472 unchanged, chain `Scale -> SheerRate -> 0`, 16 pairs shifted by the text length, 4 payloads resized |
+
+`tools/uscript-structs.py --check` admits an inline-enum member add/remove and refuses an inline-`struct`
+member; `tools/uscript-package.py --check` moves the inline-enum member add fixture to the admitted list.
+Nothing boots.
