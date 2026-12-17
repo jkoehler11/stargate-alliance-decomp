@@ -788,6 +788,8 @@ def property_kind(typ, pkg, kinds):
         return "ByteProperty", t
     if found & {"ScriptStruct", "StructProperty", "Struct"}:
         return "StructProperty", t
+    if not (found & {"Class", "Enum"}) and low in struct_owners():
+        return "StructProperty", t
     return "ObjectProperty", t
 
 
@@ -1706,6 +1708,98 @@ def property_class_import(pkg, kind):
     return next((-(j + 1) for j, imp in enumerate(pkg.imports) if pkg.name(imp["name"]) == kind), None)
 
 
+STRUCT_OWNERS = None
+
+
+def struct_owners():
+    """`{struct_lower: (package, owner_class, canonical_name)}` from `inventory/struct_exports.csv`.
+
+    A `Struct` export belongs to the class whose member chain carries it (`Core.Object.Range`), and another package
+    reaches it through an import row `{class_package: <package>, class: Struct, outer: <the owner class
+    import>, name: <struct>}` -- measured on the packages that import `Range`: `Engine.u` -28 -> outer -3
+    (`Object`), `GUI.u` -25 -> -9 (`Object`), `StargateContent.u` -312 -> -6 (`Object`). The census is the
+    committed struct artifact, so a writer can add the row without the dump.
+    """
+    global STRUCT_OWNERS
+    if STRUCT_OWNERS is None:
+        out = {}
+        path = os.path.join(ROOT, "inventory", "struct_exports.csv")
+        if os.path.exists(path):
+            with open(path, newline="", encoding="utf-8") as fh:
+                for r in csv.DictReader(fh):
+                    pn = r.get("package") or ""
+                    if pn.lower().endswith(".u"):
+                        pn = pn[:-2]
+                    out.setdefault((r.get("struct") or "").lower(),
+                                   (pn, r.get("class") or "", r.get("struct") or ""))
+        STRUCT_OWNERS = out
+    return STRUCT_OWNERS
+
+
+def ensure_name(pkg, text, name_flags=None):
+    """The name-table index `text` resolves to (case-insensitive), appended at the table's end when absent."""
+    low = (text or "").lower()
+    for i in range(len(pkg.names or [])):
+        if pkg.name(i).lower() == low:
+            return i
+    flags = NAME_FLAGS if name_flags is None else name_flags
+    idx = len(pkg.names)
+    pkg.names.append((text, flags))
+    return idx
+
+
+def ensure_import(pkg, name, class_name, package, owner_class=None, name_flags=None):
+    """The negative import index for `name`, appending one import row when the package lacks it.
+
+    Appending at the table's end leaves every existing negative index untouched, so a new reference costs a row and
+    no renumber. The row shape is measured: a property record class (`ArrayProperty`, ...) is
+    `{class_package: Core, class: Class, outer: <the Core Package import>, name: <kind>}`, and a struct the package
+    does not declare is `{class_package: <owner package>, class: Struct, outer: <the owner class import>,
+    name: <struct>}` (`docs/COMPILE.md`).
+    """
+    low = (name or "").lower()
+    for j, imp in enumerate(pkg.imports or []):
+        if (pkg.name(imp["name"]).lower() == low
+                and pkg.name(imp["class"]) == class_name
+                and pkg.name(imp["class_package"]).lower() == (package or "").lower()):
+            return -(j + 1)
+    cp = ensure_name(pkg, package, name_flags)
+    cl = ensure_name(pkg, class_name, name_flags)
+    ni = ensure_name(pkg, name, name_flags)
+    outer = 0
+    wanted = owner_class or package
+    want_class = "Class" if owner_class else "Package"
+    for j, imp in enumerate(pkg.imports or []):
+        if pkg.name(imp["name"]).lower() == wanted.lower() and pkg.name(imp["class"]) == want_class:
+            outer = -(j + 1)
+            break
+    if not outer and owner_class:
+        outer = ensure_import(pkg, owner_class, "Class", "Core", None, name_flags)
+    pkg.imports.append({"class_package": cp, "class": cl, "package": outer & 0xFFFFFFFF,
+                        "outer": outer, "name": ni})
+    return -len(pkg.imports)
+
+
+def record_class(pkg, kind, name_flags=None):
+    """`property_class_import`, appending the import row when the package carries no record of that kind."""
+    got = property_class_import(pkg, kind)
+    if got is not None:
+        return got
+    return ensure_import(pkg, kind, "Class", "Core", None, name_flags)
+
+
+def resolve_or_import(pkg, kinds, name, name_flags=None):
+    """`type_reference`, appending a struct import row when the type is a corpus struct the package never named."""
+    ref = type_reference(pkg, kinds, name)
+    if ref:
+        return ref
+    ow = struct_owners().get((name or "").rsplit(".", 1)[-1].strip().lower())
+    if ow is not None:
+        pkgname, owner, canon = ow
+        return ensure_import(pkg, canon, "Struct", pkgname, owner or None, name_flags)
+    return 0
+
+
 def export_flags(pkg, kinds):
     """The `Flags` field a `Function` **export record** carries: one value per package, measured.
 
@@ -2316,7 +2410,7 @@ def apply_prim_type_record(pkg, kinds, rec, pay, fe, flags, old_kind, new_kind):
         return None, "the shipped type references read %r, the %s rule gives %r" % (got, old_kind, want)
     new_cls = None
     if new_kind != old_kind:
-        new_cls = property_class_import(pkg, new_kind)
+        new_cls = record_class(pkg, new_kind)
         if new_cls is None:
             return None, "the imports name no %s record class" % new_kind
     new_flags = (flags & ~old_word) | new_word
@@ -2353,24 +2447,27 @@ def type_word_checked(kind, ref_type):
     return 0
 
 
-def kind_ref_list(pkg, kinds, kind, ref_type):
+def kind_ref_list(pkg, kinds, kind, ref_type, create=False):
     """The compact reference values a property record's tail carries for `kind` and its declared type name.
 
     The measured tail order (`property_tail`): `ByteProperty` always writes its enum reference (index 0 when
     the type names no enum), `ClassProperty` writes its metaclass import then the class, `ObjectProperty` and
     `StructProperty` write the class/struct reference when resolved, and the primitive kinds carry none.
+    `create` lets a writer's new record append a struct import row the package lacks (`resolve_or_import`); a
+    validation read leaves the tables alone.
     """
+    ref_of = (lambda n: resolve_or_import(pkg, kinds, n)) if create else (lambda n: type_reference(pkg, kinds, n))
     if kind == "ByteProperty":
-        return [type_reference(pkg, kinds, ref_type)] if ref_type else [0]
+        return [ref_of(ref_type)] if ref_type else [0]
     if kind == "ClassProperty":
         meta = type_reference(pkg, kinds, "Class")
-        ref = type_reference(pkg, kinds, ref_type) if ref_type else 0
+        ref = ref_of(ref_type) if ref_type else 0
         out = [meta] if meta else []
         if ref:
             out.append(ref)
         return out
     if kind in ("ObjectProperty", "StructProperty"):
-        ref = type_reference(pkg, kinds, ref_type) if ref_type else 0
+        ref = ref_of(ref_type) if ref_type else 0
         return [ref] if ref else []
     return []
 
@@ -2416,7 +2513,7 @@ def rewrite_simple_type(pkg, kinds, rec, pay, fe, old_kind, old_ref_type, new_ki
     if got != want_old:
         return None, "the shipped type references read %r, the old type %s %r resolves to %r" % (
             got, old_kind, old_ref_type, want_old)
-    want_new = kind_ref_list(pkg, kinds, new_kind, new_ref_type)
+    want_new = kind_ref_list(pkg, kinds, new_kind, new_ref_type, create=True)
     if new_kind in ("ObjectProperty", "StructProperty") and new_ref_type and not want_new:
         return None, "the package declares or imports no type named %r" % new_ref_type
     if new_kind == "ByteProperty" and new_ref_type and (not want_new or want_new[0] == 0):
@@ -2425,7 +2522,7 @@ def rewrite_simple_type(pkg, kinds, rec, pay, fe, old_kind, old_ref_type, new_ki
         return None, "the package declares or imports no class named %r" % new_ref_type
     new_cls = None
     if new_kind != old_kind:
-        new_cls = property_class_import(pkg, new_kind)
+        new_cls = record_class(pkg, new_kind)
         if new_cls is None:
             return None, "the imports name no %s record class" % new_kind
     refs_bytes = b"".join(pw.write_index(v) for v in want_new)
@@ -2493,14 +2590,14 @@ def array_inner_rewrite(pkg, kinds, blobs, rec, name, old_elem, new_elem, resid,
         return None, None, None, None, None, (
             "the Inner record's references read %r, the old element %s %r resolves to %r"
             % (got_old, o_ek, o_ert, want_old))
-    want_new = kind_ref_list(pkg, kinds, n_ek, n_ert)
+    want_new = kind_ref_list(pkg, kinds, n_ek, n_ert, create=True)
     if n_ek in ("ObjectProperty", "StructProperty") and n_ert and not want_new:
         return None, None, None, None, None, "the package declares or imports no type named %r" % n_ert
     if n_ek == "ByteProperty" and n_ert and (not want_new or want_new[0] == 0):
         return None, None, None, None, None, "the package declares or imports no enum named %r" % n_ert
     new_cls = None
     if n_ek != o_ek:
-        new_cls = property_class_import(pkg, n_ek)
+        new_cls = record_class(pkg, n_ek)
         if new_cls is None:
             return None, None, None, None, None, "the imports name no %s record class" % n_ek
     tail_start = irefs[0][0] if irefs else len(ipay)
@@ -2571,6 +2668,25 @@ def var_edit_problem(o_vars, n_vars, renames=None, allowed=()):
     return None
 
 
+def note_drop_cascade(st, book, cascade):
+    """Record one drop's gone records in **shipped** numbering and fold them out of `cur_to_shipped`.
+
+    A drop pass runs on the table as it stands, so a cut, a prior drop or a previous edit shifts the numbers:
+    `st["dropped_set"]` is what `verify_identity` compares against the shipped table, and the signature-cut
+    path reads `book["cur_to_shipped"]` after the drop. One mapping covers both (docs/COMPILE.md).
+    """
+    cut = set(cascade)
+    cmap = (book or {}).get("cur_to_shipped")
+    if cmap is not None:
+        shipped = {cmap[g - 1] + 1 for g in cut if 0 < g <= len(cmap)}
+    else:
+        shipped = set(cut)
+    st["dropped_set"] = sorted(set(st.get("dropped_set") or ()) | shipped)
+    if cmap is not None:
+        cmap[:] = [cmap[i] for i in range(len(cmap)) if (i + 1) not in cut]
+    return shipped
+
+
 def cut_export_records(pkg, kinds, blobs, st, book, names, cut, edited_cur):
     """Remove the 1-based current export numbers in `cut` (with their `outer` descendants), renumbering.
 
@@ -2578,7 +2694,8 @@ def cut_export_records(pkg, kinds, blobs, st, book, names, cut, edited_cur):
     table as it stands, so a second cut's numbers are the post-first-cut ones -- every reference to a later
     record moves down, the surviving rows keep their shipped names, and `edited_cur` (0-based current record
     indices whose own row this edit rewrote) is mapped to shipped numbers for `verify_identity`'s skip set.
-    A cut beside `--drop`/`--add` is still refused (`book["allow_cut"]`). Returns `problems` (empty on
+    A cut composes with `--drop`/`--add` in the same package: both passes map their removals to shipped
+    numbers through `book["cur_to_shipped"]` (`note_drop_cascade`). Returns `problems` (empty on
     success).
     """
     if book is None or not book.get("allow_cut"):
@@ -2690,10 +2807,10 @@ def rewrite_record_type(pkg, kinds, blobs, st, names, rec, pay, fe, flags, bits_
                 ek, eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, elem)
             except ValueError as exc:
                 return None, None, None, None, None, str(exc)
-            icls = property_class_import(pkg, ek)
+            icls = record_class(pkg, ek)
             if icls is None:
                 return None, None, None, None, None, "the imports name no %s record class" % ek
-            acls = property_class_import(pkg, "ArrayProperty")
+            acls = record_class(pkg, "ArrayProperty")
             if acls is None:
                 return None, None, None, None, None, "the imports name no ArrayProperty record class"
             new_word = type_word_checked("ArrayProperty", elem)
@@ -2758,7 +2875,7 @@ def rewrite_record_type(pkg, kinds, blobs, st, names, rec, pay, fe, flags, bits_
             igot = [v for _s, v in (itail[2] if itail else [])]
         except (IndexError, ValueError, sd.Refused, struct.error) as exc:
             return None, None, None, None, None, "the Inner record's payload does not read (%s)" % exc
-        iwant = kind_ref_list(pkg, kinds, ek, eref)
+        iwant = kind_ref_list(pkg, kinds, ek, eref, create=True)
         if kinds.get(inner_idx + 1) != ek or iflags != eword or idim != 1 or igot != iwant:
             return None, None, None, None, None, (
                 "the Inner record (class %s flags 0x%X dim %d refs %r) does not follow the element's rule "
@@ -2771,14 +2888,14 @@ def rewrite_record_type(pkg, kinds, blobs, st, names, rec, pay, fe, flags, bits_
         if new_word is None:
             return None, None, None, None, None, (
                 "the census carries two type words for the new %s %r" % (new_kind, new_rt))
-        new_refs = kind_ref_list(pkg, kinds, new_kind, new_rt)
+        new_refs = kind_ref_list(pkg, kinds, new_kind, new_rt, create=True)
         if new_kind in ("ObjectProperty", "StructProperty") and new_rt and not new_refs:
             return None, None, None, None, None, "the package declares or imports no type named %r" % new_rt
         if new_kind == "ByteProperty" and new_rt and (not new_refs or new_refs[0] == 0):
             return None, None, None, None, None, "the package declares or imports no enum named %r" % new_rt
         if new_kind == "ClassProperty" and new_rt and (not new_refs or new_refs[-1] == 0):
             return None, None, None, None, None, "the package declares or imports no class named %r" % new_rt
-        new_cls = property_class_import(pkg, new_kind)
+        new_cls = record_class(pkg, new_kind)
         if new_cls is None:
             return None, None, None, None, None, "the imports name no %s record class" % new_kind
         new_flags = type_flags(flags, bits_old, bits_new, old_word, new_word)
@@ -3376,7 +3493,7 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                     continue
                 ent_idx = [_mname(tok) for tok in nde[0]["entries"]]
                 ename_idx = _mname(iname)
-                ecls = property_class_import(pkg, "Enum")
+                ecls = record_class(pkg, "Enum")
                 if ecls is None:
                     problems.append("%s: the imports name no Enum record class" % pname)
                     continue
@@ -3438,14 +3555,14 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                         problems.append("%s.%s member %s: the census carries no flag word for the element "
                                         "type %r (%s)" % (cls, b["name"], md["name"], ref_type, ek))
                         continue
-                inner_cls = property_class_import(pkg, ek)
+                inner_cls = record_class(pkg, ek)
                 if inner_cls is None:
                     problems.append("%s.%s member %s: the imports name no %s record class"
                                     % (cls, b["name"], md["name"], ek))
                     continue
                 inner = {"kind": ek, "class": inner_cls,
                          "payload": property_payload(0, eword, erefnum, 1, emeta, ek)}
-            kcls = property_class_import(pkg, kind_k)
+            kcls = record_class(pkg, kind_k)
             if kcls is None:
                 problems.append("%s.%s member %s: the imports name no %s record class"
                                 % (cls, b["name"], md["name"], kind_k))
@@ -3481,7 +3598,7 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
             flags = (word | uv.rule_bits(md["modifiers"]) | 0x80000) & 0xFFFFFFFF
             if cat is not None:
                 flags |= 0x1
-            ref = inner_num if inner is not None else (type_reference(pkg, kinds, ref_type) if ref_type else 0)
+            ref = inner_num if inner is not None else (resolve_or_import(pkg, kinds, ref_type) if ref_type else 0)
             meta = type_reference(pkg, kinds, "Class") if kind_k == "ClassProperty" else 0
             mpay = (pw.write_index(0) + pw.write_index(0) + pw.write_index(link_next)
                     + struct.pack("<i", dim) + struct.pack("<I", flags)
@@ -3797,7 +3914,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                 except ValueError as exc:
                     problems.append("%s.%s.%s: %s" % (cls, name, nm, exc))
                     continue
-                icls = property_class_import(pkg, ek)
+                icls = record_class(pkg, ek)
                 if icls is None:
                     problems.append("%s.%s.%s: the imports name no %s record class" % (cls, name, nm, ek))
                     continue
@@ -3851,7 +3968,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                         continue
                     extra_removals.append(old_inner + 1)
                 meta = type_reference(pkg, kinds, "Class") if nk == "ClassProperty" else 0
-                ref = type_reference(pkg, kinds, nref) if nref else 0
+                ref = resolve_or_import(pkg, kinds, nref) if nref else 0
                 new_refs = ((pw.write_index(meta) if meta else b"")
                             + (pw.write_index(ref) if (ref or nk == "ByteProperty") else b""))
             new_pay = (b"".join(pw.write_index(v) for v in (vals[0], vals[1], vals[2]))
@@ -3862,7 +3979,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                                 % (cls, name, nm, len(pay), len(new_pay)))
                 continue
             if nk != os_[1]:
-                new_cls = property_class_import(pkg, nk)
+                new_cls = record_class(pkg, nk)
                 if new_cls is None:
                     problems.append("%s.%s.%s: the imports name no %s record class" % (cls, name, nm, nk))
                     continue
@@ -3906,7 +4023,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                                 % (cls, name, nm, len(ipay), len(new_ipay)))
                 continue
             if ek != ok:
-                icls = property_class_import(pkg, ek)
+                icls = record_class(pkg, ek)
                 if icls is None:
                     problems.append("%s.%s.%s: the imports name no %s record class" % (cls, name, nm, ek))
                     continue
@@ -3920,7 +4037,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
         rec_flags = export_flags(pkg, kinds)
         for ni in added_pos:
             ns_ = n_specs[ni]
-            kcls = property_class_import(pkg, ns_[1])
+            kcls = record_class(pkg, ns_[1])
             if kcls is None:
                 problems.append("%s.%s.%s: the imports name no %s record class" % (cls, name, ns_[0], ns_[1]))
                 continue
@@ -3930,7 +4047,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                 kname_index = len(pkg.names)
                 pkg.names.append((ns_[0], NAME_FLAGS))
                 st["add_names"] = st.get("add_names", 0) + 1
-            kref = type_reference(pkg, kinds, ns_[2]) if ns_[2] else 0
+            kref = resolve_or_import(pkg, kinds, ns_[2]) if ns_[2] else 0
             kmeta = type_reference(pkg, kinds, "Class") if ns_[1] == "ClassProperty" else 0
             kpayload = property_payload(0, ns_[3], kref, ns_[4], kmeta, ns_[1])
             new_idx = len(pkg.exports)
@@ -4751,14 +4868,14 @@ def add_struct_export(pkg, kinds, blobs, hit, cls_name, sname, sdecl, new_text, 
                     problems.append("%s.struct %s member %s: the census carries no flag word for the element "
                                     "type %r (%s)" % (cls_name, sname, m["name"], ref_type, ek))
                     return None, None
-            inner_cls = property_class_import(pkg, ek)
+            inner_cls = record_class(pkg, ek)
             if inner_cls is None:
                 problems.append("%s.struct %s member %s: the imports name no %s record class"
                                 % (cls_name, sname, m["name"], ek))
                 return None, None
             inner = {"kind": ek, "class": inner_cls, "num": None,
                      "payload": property_payload(0, eword, erefnum, 1, emeta, ek)}
-        kcls = property_class_import(pkg, kind_k)
+        kcls = record_class(pkg, kind_k)
         if kcls is None:
             problems.append("%s.struct %s member %s: the imports name no %s record class"
                             % (cls_name, sname, m["name"], kind_k))
@@ -4766,7 +4883,7 @@ def add_struct_export(pkg, kinds, blobs, hit, cls_name, sname, sdecl, new_text, 
         specs.append({"d": m, "kind": kind_k, "ref_type": ref_type, "dim": dim, "word": word,
                       "inner": inner, "kcls": kcls, "cat": uv.category_name(m, sname),
                       "cat_index": 0, "name_index": None, "num": None})
-    scls = property_class_import(pkg, "Struct")
+    scls = record_class(pkg, "Struct")
     if scls is None:
         problems.append("%s.struct %s: the imports name no Struct record class" % (cls_name, sname))
         return None, None
@@ -4851,7 +4968,7 @@ def add_struct_export(pkg, kinds, blobs, hit, cls_name, sname, sdecl, new_text, 
         mnext = specs[i + 1]["num"] if i + 1 < len(specs) else 0
         kind_k = sp["kind"]
         ref = sp["inner"]["num"] if sp["inner"] is not None else (
-            type_reference(pkg, kinds, sp["ref_type"]) if sp["ref_type"] else 0)
+            resolve_or_import(pkg, kinds, sp["ref_type"]) if sp["ref_type"] else 0)
         meta = type_reference(pkg, kinds, "Class") if kind_k == "ClassProperty" else 0
         # Every struct member record the corpus ships carries 0x80000 (854 of 854; a class-level `var` does
         # not): the member-record baseline bit, measured over `inventory/struct_exports.csv`'s members.
@@ -4909,7 +5026,7 @@ def add_enum_export(pkg, kinds, blobs, hit, cls_name, ename, de, new_text, pname
         name_index = len(pkg.names)
         pkg.names.append((ename, NAME_FLAGS if name_flags is None else name_flags))
         st["add_names"] += 1
-    ecls = property_class_import(pkg, "Enum")
+    ecls = record_class(pkg, "Enum")
     if ecls is None:
         problems.append("%s: the imports name no Enum record class" % pname)
         return None, None
@@ -5714,9 +5831,9 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     # The shipped-index map a signature record cut needs: `cur_to_shipped[i]` is the 0-based shipped export
     # index of `pkg.exports[i]` as the table stands now, so the cut can report its gone set in the shipped
     # numbering `verify_identity`/`verify_ref_identity` compare against. Several cuts may run in one package
-    # (`book["cuts"]` counts them, each against the table as it stands); a cut beside `--drop`/`--add` is still
-    # refused rather than mixed into their pass.
-    book = {"allow_cut": not (drops or adds), "text_written": text_written,
+    # (`book["cuts"]` counts them, each against the table as it stands), and a cut composes with a `--drop`/
+    # `--add` pass through the same shipped-number map.
+    book = {"allow_cut": True, "text_written": text_written,
             "cur_to_shipped": list(range(len(pkg.exports)))}
     # A pending defaults tag names a property the shipped table lacks at the index the defaults compiler
     # predicted (`pending.csv`). Append those names first, in their recorded order, so no other edit that
@@ -5868,6 +5985,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         texts = {}
     for spec in drops:
         cls_name, state, fname = spec
+        # A previous drop in this package renumbered the table, so the class/kind maps the next spec reads are
+        # rebuilt from the table as it stands (a second drop, or a signature cut before it, is one package).
+        kinds.clear()
+        kinds.update({e["index"] + 1: pkg.class_name_of(e) for e in pkg.exports})
+        if names is not None:
+            names.clear()
+            names.update({e["index"] + 1: pkg.name(e["name"]) for e in pkg.exports})
         hit = next((e for e in pkg.exports if kinds.get(e["index"] + 1) == "Class"
                     and pkg.name(e["name"]).lower() == cls_name.lower()), None)
         if hit is None:
@@ -6050,7 +6174,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 dropped_next = 0
             gone = exp["index"] + 1
             st["dropped_at"] = gone
-            st["dropped_set"] = sorted(cascade)
+            note_drop_cascade(st, book, cascade)
             st["cascade_children"] = len(cascade) - 1
             st["cascade_names"] = sorted(pkg.name(e["name"]) for e in pkg.exports
                                          if e["index"] + 1 in cascade and e["index"] + 1 != gone)
@@ -6225,7 +6349,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     st["texts_resized"] += 1
             gone = exp["index"] + 1
             st["dropped_at"] = gone
-            st["dropped_set"] = sorted(cascade)
+            note_drop_cascade(st, book, cascade)
             st["cascade_children"] = len(cascade) - 1
             st["cascade_names"] = sorted(pkg.name(e["name"]) for e in pkg.exports
                                          if e["index"] + 1 in cascade and e["index"] + 1 != gone)
@@ -6379,7 +6503,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     st["texts_resized"] += 1
             gone = exp["index"] + 1
             st["dropped_at"] = gone
-            st["dropped_set"] = sorted(cascade)
+            note_drop_cascade(st, book, cascade)
             st["cascade_children"] = len(cascade) - 1
             st["cascade_names"] = sorted(pkg.name(e["name"]) for e in pkg.exports
                                          if e["index"] + 1 in cascade and e["index"] + 1 != gone)
@@ -6534,7 +6658,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     st["texts_resized"] += 1
             gone = exp["index"] + 1
             st["dropped_at"] = gone
-            st["dropped_set"] = sorted(cascade)
+            note_drop_cascade(st, book, cascade)
             st["cascade_children"] = len(cascade) - 1
             st["cascade_names"] = sorted(pkg.name(e["name"]) for e in pkg.exports
                                          if e["index"] + 1 in cascade and e["index"] + 1 != gone)
@@ -6696,7 +6820,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             dropped_next = 0
         gone = exp["index"] + 1
         st["dropped_at"] = gone
-        st["dropped_set"] = sorted(cascade)
+        note_drop_cascade(st, book, cascade)
         st["cascade_children"] = len(cascade) - 1
         st["cascade_names"] = sorted(pkg.name(e["name"]) for e in pkg.exports
                                      if e["index"] + 1 in cascade and e["index"] + 1 != gone)
@@ -6999,16 +7123,16 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                         problems.append("%s.var %s: the census carries no flag word for the element type %r (%s)"
                                         % (cls_name, vname, ref_type, ek))
                         continue
-                inner_cls = property_class_import(pkg, ek)
+                inner_cls = record_class(pkg, ek)
                 if inner_cls is None:
                     problems.append("%s.var %s: the imports name no %s record class" % (cls_name, vname, ek))
                     continue
                 inner_spec = (ek, property_payload(0, eword, erefnum, 1, emeta, ek), inner_cls)
-            kcls = property_class_import(pkg, kind_k)
+            kcls = record_class(pkg, kind_k)
             if kcls is None:
                 problems.append("%s.var %s: the imports name no %s record class" % (cls_name, vname, kind_k))
                 continue
-            ref = type_reference(pkg, kinds, ref_type) if ref_type else 0
+            ref = resolve_or_import(pkg, kinds, ref_type) if ref_type else 0
             meta = type_reference(pkg, kinds, "Class") if kind_k == "ClassProperty" else 0
             if inner_spec is not None:
                 ref = new_index + 2                  # the `Inner` record appended right after this one
@@ -7378,7 +7502,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if bad:
                 problems.append(bad)
                 continue
-            hcls = property_class_import(pkg, "DelegateProperty")
+            hcls = record_class(pkg, "DelegateProperty")
             if hcls is None:
                 problems.append("%s: the imports name no DelegateProperty record class" % pname)
                 continue
@@ -7541,11 +7665,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["add_rows"] = st.get("add_rows", 0) + 1
             for i0, (kname, kkind, ktype, kflags, kdim) in enumerate(kids_specs):
                 kname_idx = _deleg_name(kname)
-                kcls = property_class_import(pkg, kkind)
+                kcls = record_class(pkg, kkind)
                 if kcls is None:
                     problems.append("%s: the imports name no %s record class" % (pname, kkind))
                     break
-                kref = type_reference(pkg, kinds, ktype) if ktype else 0
+                kref = resolve_or_import(pkg, kinds, ktype) if ktype else 0
                 kmeta = type_reference(pkg, kinds, "Class") if kkind == "ClassProperty" else 0
                 knext = kid_index[i0 + 1] if i0 + 1 < len(kid_index) else 0
                 kpayload = property_payload(knext, kflags, kref, kdim, kmeta, kkind)
@@ -7828,7 +7952,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         blobs[kid["index"]] = text_payload(raw, new_text)
         text_written[kid["index"]] = new_text
         for i, (kname, kkind, ktype, kflags, kdim) in enumerate(kids):
-            kcls = property_class_import(pkg, kkind)
+            kcls = record_class(pkg, kkind)
             if kcls is None:
                 problems.append("%s: the imports name no %s" % (pname, kkind))
                 break
@@ -7837,7 +7961,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 kname_index = len(pkg.names)
                 pkg.names.append((kname, NAME_FLAGS if name_flags is None else name_flags))
                 st["add_names"] += 1
-            kref = type_reference(pkg, kinds, ktype) if ktype else 0
+            kref = resolve_or_import(pkg, kinds, ktype) if ktype else 0
             kmeta = type_reference(pkg, kinds, "Class") if kkind == "ClassProperty" else 0
             knext = kid_index[i + 1] if i + 1 < len(kid_index) else 0
             kpayload = property_payload(knext, kflags, kref, kdim, kmeta, kkind)
@@ -10515,6 +10639,74 @@ def check(_args):
         return 1
     print("ok   uscript-package: the StructProperty type word follows the struct's string/array closure "
           "and the array element takes it")
+
+    # A record-class import and a struct type from another package are appended at the import table's end
+    # (existing negative indices unchanged): `ArrayProperty` on a package that never imported it, and a
+    # corpus struct (`Range`) whose owner class import gives the row its `outer` (docs/COMPILE.md).
+    class _ImpPkg:
+        def __init__(self):
+            self.names = [("None",), ("Core",), ("Engine",), ("Package",), ("Class",), ("Object",)]
+            self.imports = [
+                {"class_package": 1, "class": 4, "package": 0, "outer": 0, "name": 1},  # -1? keep below
+            ]
+            self.exports = []
+
+        def name(self, i):
+            return self.names[i][0]
+
+        def class_name_of(self, e):
+            return "Function"
+
+    _ip = _ImpPkg()
+    _ip.names = [("None",), ("Core",), ("Package",), ("Class",), ("Object",), ("Range",)]
+    _ip.imports = [
+        {"class_package": 1, "class": 2, "package": 0, "outer": 0, "name": 1},  # -1 Core Package
+        {"class_package": 1, "class": 3, "package": 0, "outer": 0, "name": 4},  # -2 Object Class
+    ]
+    _i1 = ensure_import(_ip, "ArrayProperty", "Class", "Core")
+    if _i1 != -3 or len(_ip.imports) != 3:
+        print("FAIL uscript-package: ensure_import appended %d, index %r" % (len(_ip.imports), _i1))
+        return 1
+    _row = _ip.imports[-1]
+    if (_ip.name(_row["name"]), _ip.name(_row["class"]), _ip.name(_row["class_package"]), _row["outer"]) \
+            != ("ArrayProperty", "Class", "Core", -1):
+        print("FAIL uscript-package: the property-class import row reads %r" % (_row,))
+        return 1
+    if ensure_import(_ip, "ArrayProperty", "Class", "Core") != -3 or len(_ip.imports) != 3:
+        print("FAIL uscript-package: ensure_import appended a duplicate row")
+        return 1
+    _i2 = ensure_import(_ip, "Range", "Struct", "Core", "Object")
+    _row2 = _ip.imports[-1]
+    if _i2 != -4 or (_ip.name(_row2["name"]), _ip.name(_row2["class"]), _row2["outer"]) \
+            != ("Range", "Struct", -2):
+        print("FAIL uscript-package: the struct import row reads %r at %r" % (_row2, _i2))
+        return 1
+    _ow = struct_owners().get("range")
+    if not _ow or _ow[0] != "Core" or _ow[1] != "Object" or _ow[2] != "Range":
+        print("FAIL uscript-package: struct_owners does not carry Range's owner: %r" % (_ow,))
+        return 1
+    _ip2 = _ImpPkg()
+    if property_kind("Range", _ip2, {}) != ("StructProperty", "Range"):
+        print("FAIL uscript-package: a corpus struct the package never named is not a StructProperty")
+        return 1
+    _ip3 = _ImpPkg()
+    if resolve_or_import(_ip3, {}, "Range") != -(len(_ip3.imports)) \
+            or _ip3.name(_ip3.imports[-1]["name"]) != "Range":
+        print("FAIL uscript-package: resolve_or_import did not append the struct import: %r" % (_ip3.imports,))
+        return 1
+    print("ok   uscript-package: a missing record-class or corpus-struct import is appended at the table's end")
+
+    # A drop's cascade is recorded in shipped numbering through `cur_to_shipped`, so a cut or a second drop
+    # before/after it keeps verify_identity's gone set and the signature-cut map agreeing.
+    _st = Stats()
+    _book = {"cur_to_shipped": [0, 1, 2, 3, 4]}
+    note_drop_cascade(_st, _book, {2})
+    note_drop_cascade(_st, _book, {3})
+    if _st["dropped_set"] != [2, 4] or _book["cur_to_shipped"] != [0, 2, 4]:
+        print("FAIL uscript-package: note_drop_cascade reads %r / %r"
+              % (_st["dropped_set"], _book["cur_to_shipped"]))
+        return 1
+    print("ok   uscript-package: a drop records its shipped gone set and folds cur_to_shipped")
     # An inline `struct` var added by `--add` is admitted only when the run names it.
     sbase = "class Probe extends Actor;\r\nfunction DoIt()\r\n{\r\n}\r\n"
     sadd = sbase.replace("function DoIt()",

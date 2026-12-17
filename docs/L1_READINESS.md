@@ -1748,9 +1748,9 @@ edit**, every stage PASS, nothing boots):
   -> `function int MakePermanent()`: 73,342 -> **73,375**; both plus a state parameter (`Landed(vector, int)`)
   in one class: **73,435** with 3 payloads resized.
 
-**Still refused.** A signature-record cut beside `--drop`/`--add` in one run and a second class in the same
-package that removes a signature record are refused by name (`docs/COMPILE.md`); a whole declaration added or
-removed is still `--drop`/`--add`'s. `docs/UNKNOWNS.md` U67's `RepOffset` is measured in the class-script
+**Still refused.** A second class in the same package that removes a signature record is refused by name
+(`docs/COMPILE.md`); a signature-record cut beside `--drop`/`--add` composes since 2026-12-17; a whole declaration
+added or removed is still `--drop`/`--add`'s. `docs/UNKNOWNS.md` U67's `RepOffset` is measured in the class-script
 section above (a Net flip compiles).
 
 ## A signature record is cut by the middle drop's renumber, and an `Inner` record is written or dropped (measured 2026-12-16)
@@ -1767,8 +1767,8 @@ nothing boots):
 | `Engine/Controller` `GetDebugLocation(int LocNum)` -> `GetDebugLocation(array<int> LocNum)` | `Inner` record appended (export **17,981**, `IntProperty`, `Outer` = array record 10,261); `Engine.u` 3,090,635 -> **3,090,674** |
 | `Engine/MaplistManagerBase` `AddList(..., array<string> Maps)` -> `string Maps` | `Maps` `ArrayProperty` -> `StrProperty`, its `Inner` record cut and the table renumbered (`ReturnValue` 10,877 -> **10,876**); `Engine.u` 3,090,635 -> **3,090,597**, exports 17,980 -> **17,979** |
 
-**What it does not prove.** Nothing boots: the edited packages are the disc experiment's input. One signature
-cut per package and no cut beside `--drop`/`--add` are the writer's bounds.
+**What it does not prove.** Nothing boots: the edited packages are the disc experiment's input. A cut beside
+`--drop`/`--add` composes since 2026-12-17 (`docs/COMPILE.md`).
 
 ## A class-level `var` declaration is added and removed (measured 2026-12-16)
 
@@ -2096,3 +2096,19 @@ both named `objects`), 16 pairs shifted; `--add Core/Object.struct:ProbeStruct=F
 79,165 and `Core/Object.struct:ObjectArray` 79,165 -> 79,009 -> 79,165; `InterpCurve` is refused (three
 `StructProperty` records name it). A `struct` declared inline on a `var` is still that `var`'s drop, and the
 gate only admits the set change when a `struct:NAME` spec names it. Nothing boots.
+
+
+## A cut composes with `--drop`/`--add`, and a missing record-class or struct import is written (measured 2026-12-17)
+
+`tools/uscript-package.py`'s `note_drop_cascade` maps a drop's cascade into shipped numbering through
+`book["cur_to_shipped"]` (so `verify_identity` and the signature-cut map agree whichever runs first), the drop
+loop rebuilds `kinds`/`names` per spec, and `book["allow_cut"]` is gone: `IpDrv` `--edit BufferedTCPLink`
+(`GotMatch(int MatchData)` -> `GotMatch()`, two call sites) with `--drop TcpLink.var:SendFIFO` gives 83,120 ->
+**82,957** (exports 534 -> 531, 65 pairs exact / 0 differ); the same edit with `--add UdpGamespyQuery.var:ProbeCut`
+gives **83,111**; two drops (`SendFIFO`, `MasterServerUplink.enum:EServerToMaster`) give **82,841** (534 -> 531, 71
+pairs exact). `ensure_import`/`record_class` append an import row at the table's end: `UWindow` `--add ...var:ProbeArrWin`
+(`var() array<int> ProbeArrWin;`) gives 652,275 -> **652,412** (imports 97 -> 98 `ArrayProperty` Class Core outer
+-1, names 1,388 -> 1,390, exports 3,446 -> 3,448); `--add ...var:ProbeRange` (`var() Range ProbeRange;`) with
+`--default-edit ...ProbeRange=(Min=1.0,Max=2.0)` gives **652,389** (import -98 `Range` Struct Core outer -9 the
+`Object` import, names -> 1,390, exports -> 3,447, the class's struct defaults block compiled). Every run: every
+stage PASS, manifest 17 identical + 1 expected edit, nothing boots.

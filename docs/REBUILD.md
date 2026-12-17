@@ -646,7 +646,7 @@ package, and `append_pending_names` places the writer's appends at the recorded 
 `GotMatch()`, call sites updated) now compile in one package: `IpDrv.u` 83,120 -> **82,998** bytes, 4 payloads
 resized, and an edited body is skipped by `verify_ref_identity` (`body_edited_funcs`) while unchanged bodies
 still compare. Every run: every stage PASS, manifest 17 identical + 1 expected edit, nothing boots. A cut
-beside `--drop`/`--add` stays refused.
+beside `--drop`/`--add` composes since 2026-12-17 (`docs/COMPILE.md`).
 
 
 ### A new `name` default, an array default and an inline-enum member compile (measured 2026-12-17)
@@ -676,3 +676,16 @@ stage PASS, 17 identical + 1 expected edit) `--drop Core/Object.struct:ObjectArr
 79,165 -> **79,342** bytes (exports 906 -> 909, names 472 -> 473); `--roundtrip` closes byte for byte on
 `BoundingVolume` (`extends Box`) 79,165 -> 79,029 -> 79,165 and `ObjectArray` 79,165 -> 79,009 -> 79,165.
 Nothing boots; an inline-`struct` member stays refused and a struct another record names stays refused.
+
+
+### A cut beside `--drop`/`--add`, two drops and missing import rows compile (measured 2026-12-17)
+
+`tools/uscript-package.py`: `note_drop_cascade` maps a drop's cascade into shipped numbering through
+`book["cur_to_shipped"]` and the drop loop rebuilds `kinds`/`names` per spec, so a signature cut composes with
+`--drop`/`--add` and two drops compile in one package (`IpDrv` 83,120 -> 82,957 with `GotMatch` cut + `SendFIFO`
+dropped, -> 83,111 with `--add ProbeCut` beside the cut, -> 82,841 for the two drops). `ensure_import`/`record_class`
+append an import row at the table's end when the package lacks it: `UWindow` `--add ...var:ProbeArrWin` (`array<int>`)
+gives 652,275 -> 652,412 (imports 97 -> 98 `ArrayProperty`), and `--add ...var:ProbeRange` (`Range`) with
+`--default-edit ...ProbeRange=(Min=1.0,Max=2.0)` gives 652,275 -> 652,389 (import -98 `Range` Struct Core outer -9
+`Object`, names -> 1,390, struct defaults block compiled). Every run: every stage PASS, manifest 17 identical + 1
+expected edit, nothing boots.

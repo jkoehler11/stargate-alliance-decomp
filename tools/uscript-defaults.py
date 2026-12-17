@@ -716,6 +716,12 @@ def atomic_struct(view, text, struct_name):
             vals.append(float(got[name]))
     sidx, _note = view.name(struct_name)
     if sidx is None:
+        # An atomic struct name the package never spelled (`Vector` in a package that only uses it through a
+        # new `var`) takes a pending index beside the added property's name (`pending.csv`), which the writer
+        # appends before its own edits (docs/COMPILE.md).
+        view.pending_ok.add(struct_name.lower())
+        sidx, _note = view.name(struct_name)
+    if sidx is None:
         raise Refused("struct-name", struct_name)
     return struct.pack(fmt, *vals), sidx
 
@@ -727,6 +733,11 @@ def struct_bytes(ctx, view, meta, text, struct_name, depth=0):
         return 10, packed, len(packed), sidx, None
     block = tagged_block(ctx, view, struct_name, tuple_pairs(text), depth)
     sidx, note = view.name_any(struct_name)
+    if sidx is None and struct_name.lower() in (ctx.get("structs") or ()):
+        # A non-atomic corpus struct the package never spelled (`Range` in `UWindow`) takes a pending name
+        # index; `struct_members.csv` is the member declaration the tagged block is compiled against.
+        view.pending_ok.add(struct_name.lower())
+        sidx, note = view.name_any(struct_name)
     if sidx is None:
         raise Refused("struct-name", struct_name)
     return 10, block, len(block), sidx, None
@@ -1872,6 +1883,22 @@ def check(_args=None):
         problems.append("pending name-value tag %r" % enc)
     if pview.pending != [("ProbeVal", 21), ("ProbeTwo", 22), ("ProbeName", 23), ("ProbeFresh", 24)]:
         problems.append("pending name-value rows %r" % pview.pending)
+    # A pending non-atomic struct type name beside the added property's name (`Range` in `UWindow`): the
+    # struct name is not in the package's table, so both names take successive pending indices.
+    sv = View(Fake())
+    sv.pending_ok = {"proberange", "probestruct"}
+    ctxs = dict(ctx)
+    ctxs["structs"] = set(ctx["structs"]) | {"probestruct"}
+    ctxs["members"] = dict(ctx["members"])
+    ctxs["members"][("probestruct", "min")] = "float"
+    ctxs["members"][("probestruct", "max")] = "float"
+    enc, _n = compile_text(ctxs, sv, ["ProbeRange=(Min=1.0,Max=2.0)"],
+                           lambda n: ("UStructProperty", "ProbeStruct") if n == "ProbeRange" else None)
+    block_b = (encode_tag(12, 4, struct.pack("<f", 1.0), 4)
+               + encode_tag(13, 4, struct.pack("<f", 2.0), 4) + write_index(0))
+    want_s = encode_tag(21, 10, block_b, len(block_b), struct_idx=22) + write_index(0)
+    if enc != want_s or sv.pending != [("ProbeRange", 21), ("ProbeStruct", 22)]:
+        problems.append("pending struct name %r %r" % (enc, sv.pending))
     tm = tree_var_meta("class A;\nvar int ProbeVal;\nvar array<float> Arr;\nvar bool Flag;\n"
                        "var enum EDamageType Dmg;\nvar Range R;\nvar Actor Who;\n", ctx)
     want_tm = {"probeval": ("UIntProperty", "int"), "arr": ("UArrayProperty", "array<float>"),
