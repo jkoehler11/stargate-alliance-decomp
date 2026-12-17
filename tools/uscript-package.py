@@ -4122,6 +4122,10 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     allow_structs = {d["inline"]["name"].lower() for d in n_vars
                      if d.get("inline") and d["inline"]["kind"] == "struct"
                      and ("var:" + d["name"].lower()) in allow}
+    allow_structs |= {d["inline"]["name"].lower() for d in o_vars
+                      if d.get("inline") and d["inline"]["kind"] == "struct"
+                      and ("var:" + d["name"].lower()) in allow}
+    allow_structs |= {struct_spec(a).lower() for a in allow if struct_spec(a)}
     swhy = ust.struct_edit_problem(old, new, tr, allowed=allow_structs)
     if swhy:
         return swhy
@@ -4316,6 +4320,19 @@ def enum_spec(fname):
     return None
 
 
+def struct_spec(fname):
+    """`NAME` when a declaration spec names a standalone `struct` (`PACKAGE/CLASS.struct:NAME`), else None.
+
+    The prefix keeps a standalone `struct NAME { ... };` declaration apart from a `var` (`var:`), an `enum`
+    (`enum:`) and a `delegate` (`delegate:`): a `struct` declaration is a `Struct` export of the class's member
+    chain whose members are property records of its own, so its removal is a record-set edit the drop carries
+    (`docs/COMPILE.md`). A `struct` declared inline on a `var` line is that record's (`--drop ... var:NAME`).
+    """
+    if fname and fname.lower().startswith("struct:"):
+        return fname.split(":", 1)[1]
+    return None
+
+
 def _delegate_spans(text):
     """`[(name, start, end)]` for every active `delegate` declaration in `text` (offsets in `text`'s chars)."""
     masked = hr.compiler_text(text or "")
@@ -4453,6 +4470,70 @@ def enum_declaration_text(text, ename):
     if text[line_start:start].strip() == "":
         start = line_start
     after = next((x for x in ue.parse_enum_decls(text) if x["start"] >= cut), None)
+    return text[start:cut], (after["name"] if after else None), start
+
+
+def drop_struct_declaration(text, sname):
+    """`(new_text, (chars, lines))` with the standalone `struct NAME { ... };` declaration cut out.
+
+    The block is the `struct` keyword through its `}` (the span `tools/uscript-structs.py` reads), its
+    terminating `;`, and the line ending plus one blank line after it -- the shape `drop_enum_declaration`
+    cuts. A `struct` declared inline on a `var` line belongs to that record (`--drop ... var:NAME`) and is
+    refused here; a name the text declares zero or twice is refused rather than guessed.
+    """
+    decls = [d for d in ust.parse_struct_decls(text) if d["name"].lower() == sname.lower()]
+    if not decls:
+        raise ValueError("the text declares no `struct %s`" % sname)
+    if len(decls) > 1:
+        raise ValueError("the text declares `struct %s` %d times" % (sname, len(decls)))
+    d = decls[0]
+    for v in uv.parse_class_vars(text, masked=uv.active_arms(text))[0]:
+        if v["span"][0] <= d["start"] < v["span"][1]:
+            raise ValueError("`struct %s` is declared inline on `var %s`; drop the `var` instead"
+                             % (sname, v["name"]))
+    start, cut = d["start"], d["end"]
+    if text.startswith(";", cut):
+        cut += 1
+    for _ in range(2):
+        if text.startswith("\r\n", cut):
+            cut += 2
+        elif text.startswith("\n", cut):
+            cut += 1
+        else:
+            break
+    line_start = text.rfind("\n", 0, start) + 1
+    if text[line_start:start].strip() == "":
+        start = line_start
+    new_text = text[:start] + text[cut:]
+    return new_text, (len(text) - len(new_text), text[start:cut].count("\n"))
+
+
+def struct_declaration_text(text, sname):
+    """`(decl_text, next_name, start)` for the standalone `struct` declaration `drop_struct_declaration` cuts."""
+    decls = [d for d in ust.parse_struct_decls(text) if d["name"].lower() == sname.lower()]
+    if not decls:
+        raise ValueError("the text declares no `struct %s`" % sname)
+    if len(decls) > 1:
+        raise ValueError("the text declares `struct %s` %d times" % (sname, len(decls)))
+    d = decls[0]
+    for v in uv.parse_class_vars(text, masked=uv.active_arms(text))[0]:
+        if v["span"][0] <= d["start"] < v["span"][1]:
+            raise ValueError("`struct %s` is declared inline on `var %s`; drop the `var` instead"
+                             % (sname, v["name"]))
+    start, cut = d["start"], d["end"]
+    if text.startswith(";", cut):
+        cut += 1
+    for _ in range(2):
+        if text.startswith("\r\n", cut):
+            cut += 2
+        elif text.startswith("\n", cut):
+            cut += 1
+        else:
+            break
+    line_start = text.rfind("\n", 0, start) + 1
+    if text[line_start:start].strip() == "":
+        start = line_start
+    after = next((x for x in ust.parse_struct_decls(text) if x["start"] >= cut), None)
     return text[start:cut], (after["name"] if after else None), start
 
 
@@ -5754,6 +5835,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                                        for _d in uv.parse_class_vars(new, masked=uv.active_arms(new))[0]
                                        if _d.get("inline") and _d["inline"]["kind"] == "struct"
                                        and _d["name"].lower() in var_adds}
+                    allowed_structs |= {struct_spec(spec[2]).lower() for spec in (adds or [])
+                                        if spec[0].lower() == cls_name.lower() and struct_spec(spec[2])}
                     sprobs = apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes,
                                                 allowed=allowed_structs, book=book, names=names)
                     if sprobs:
@@ -6370,6 +6453,161 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 after_e.update({k.lower(): v for k, v in new_texts.items()})
             pop_name_tail(pkg, after_e, exp["name"], name_floor, st)
             continue
+        sname = struct_spec(fname)
+        if sname is not None:
+            # A class text's standalone `struct NAME { ... };` declaration is a `Struct` export of the class's
+            # member chain whose members are property records of its own (`outer` the `Struct` export):
+            # removing the declaration removes the export and its member records, cuts the block and relinks
+            # the chain like an `enum` drop. A record that still names it keeps it, refused by name.
+            if state is not None:
+                problems.append("%s.struct %s: a `struct` is declared at class level, not in state %r"
+                                % (cls_name, sname, state))
+                continue
+            hits = struct_declaration_export(pkg, kinds, hit, sname)
+            if not hits:
+                problems.append("%s carries no `Struct` export for `struct %s`" % (cls_name, sname))
+                continue
+            if len(hits) > 1:
+                problems.append("%s carries %d `Struct` exports named %s" % (cls_name, len(hits), sname))
+                continue
+            exp = hits[0]
+            decl_owner = hit
+            cascade = {exp["index"] + 1}
+            frontier = [exp["index"] + 1]
+            while frontier:
+                head = frontier.pop()
+                for x in pkg.exports:
+                    if x["index"] + 1 in cascade or x["outer"] != head:
+                        continue
+                    cascade.add(x["index"] + 1)
+                    frontier.append(x["index"] + 1)
+            refs = []
+            for x in pkg.exports:
+                if x["index"] + 1 in cascade:
+                    continue
+                if x["class"] in cascade:
+                    refs.append("export %d's class" % (x["index"] + 1))
+                if x["outer"] in cascade:
+                    refs.append("export %d's outer" % (x["index"] + 1))
+                if x["super"] in cascade:
+                    refs.append("export %d's super" % (x["index"] + 1))
+                if kinds.get(x["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"}):
+                    px = blobs.get(x["index"])
+                    if not px:
+                        continue
+                    tx = property_tail(px, prop_front(px)[1])
+                    if tx and any(v in cascade for _o, v in tx[2]):
+                        refs.append("%s %s names it as its type" % (kinds.get(x["index"] + 1),
+                                                                    pkg.name(x["name"])))
+            if refs:
+                problems.append("%s.struct %s is named by %s; a record that names the struct keeps it"
+                                % (cls_name, sname, ", ".join(refs[:3])))
+                continue
+            middle = any(g != len(pkg.exports) for g in cascade)
+            key = next((k for k in texts if k.lower() == cls_name.lower()), None)
+            old_text = texts[key][0] if key else ""
+            try:
+                edited, cut = drop_struct_declaration(old_text, sname)
+            except ValueError as exc:
+                problems.append("%s.%s: %s" % (pname, cls_name, exc))
+                continue
+            if new_texts is not None and cls_name.lower() in new_texts \
+                    and new_texts[cls_name.lower()] != edited:
+                problems.append("%s: the tree's text and the derived text differ; a drop cuts exactly one "
+                                "declaration" % cls_name)
+                continue
+            if new_texts is None:
+                new_texts = {}
+            new_texts[cls_name.lower()] = edited
+            kid = child_text_export(pkg, hit)
+            if kid is None:
+                problems.append("%s: %s carries no ScriptText to edit" % (pname, cls_name))
+                continue
+            raw = pkg.data[kid["offset"]:kid["offset"] + kid["size"]]
+            counted = kid["index"] in text_written
+            blobs[kid["index"]] = text_payload(raw, edited)
+            text_written[kid["index"]] = edited
+            if not counted:
+                st["texts"] += 1
+                st["texts_changed"] += 1
+                if len(blobs[kid["index"]]) != len(raw):
+                    st["texts_resized"] += 1
+            gone = exp["index"] + 1
+            st["dropped_at"] = gone
+            st["dropped_set"] = sorted(cascade)
+            st["cascade_children"] = len(cascade) - 1
+            st["cascade_names"] = sorted(pkg.name(e["name"]) for e in pkg.exports
+                                         if e["index"] + 1 in cascade and e["index"] + 1 != gone)
+            st["super_remaps"] = {}
+            st["override_keys"] = []
+            owner_names = owner_map(pkg.exports, lambda e: pkg.name(e["name"]))
+            removed_next = chain_successors(pkg, kinds, blobs, cascade)
+            pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cascade]
+            for g in cascade:
+                blobs.pop(g - 1, None)
+            members = [decl_owner] + [x for x in pkg.exports
+                                      if x is not decl_owner and x["outer"] == decl_owner["index"] + 1
+                                      and kinds.get(x["index"] + 1) != "TextBuffer"]
+            def survivor(v):
+                seen2 = set()
+                while v in cascade and v not in seen2:
+                    seen2.add(v)
+                    v = removed_next.get(v) or 0
+                return v if v not in cascade else 0
+
+            for target in members:
+                pay = blobs.get(target["index"])
+                if not pay:
+                    continue
+                tk = kinds.get(target["index"] + 1)
+                if target is decl_owner:
+                    try:
+                        tvals, _tend = front_at(pay, target["name"], front_len(pkg, target))
+                    except (ValueError, IndexError, sd.Refused, struct.error):
+                        continue
+                    if len(tvals) <= 3 or tvals[3] not in cascade:
+                        continue
+                    blobs[target["index"]] = set_front(pay, target["name"], {3: survivor(tvals[3])},
+                                                       front_len(pkg, target))
+                    slot = 3
+                else:
+                    nxt = member_next(pkg, blobs, target, tk)
+                    if nxt not in cascade:
+                        continue
+                    new_next = survivor(nxt)
+                    if tk in PROPERTY_KINDS or tk in ("PointerProperty", "Enum", "Const"):
+                        blobs[target["index"]] = set_prop_next(pay, new_next)
+                    else:
+                        blobs[target["index"]] = set_front(pay, target["name"], {2: new_next},
+                                                           front_len(pkg, target))
+                    slot = 2
+                st.setdefault("fronts_touched", set()).add(target["index"])
+                st.setdefault("fronts_touched_pre", set()).add(target["index"])
+                st["relinked"] += 1
+                st.setdefault("link_keys", []).append((owner_names.get(target["outer"], ""),
+                                                       pkg.name(target["name"]), tk, slot))
+            if middle:
+                blobs, ren_problems = renumber_after_removal(pkg, blobs, cascade, st)
+                if st.get("fronts_touched_pre"):
+                    moved_touched = {(k + 1) - sum(1 for g in cascade if g < k + 1) - 1
+                                     for k in st["fronts_touched_pre"]}
+                    st["fronts_touched"] = set(st.get("fronts_touched") or ()) | moved_touched
+                    st["fronts_touched_pre"] = set()
+                text_written = {(k - sum(1 for g in cascade if g <= k + 1)): v
+                                for k, v in text_written.items()}
+                if ren_problems:
+                    problems.extend(ren_problems)
+                    continue
+            dropped[exp["index"]] = (cls_name, "struct:" + sname, cut, len(old_text), len(edited))
+            st["dropped"] += 1
+            st["relax_gone"] = 1 if relax_gone else 0
+            after_s = {}
+            for k, v in (texts or {}).items():
+                after_s[k.lower()] = v[0] if isinstance(v, tuple) else v
+            if new_texts:
+                after_s.update({k.lower(): v for k, v in new_texts.items()})
+            pop_name_tail(pkg, after_s, exp["name"], name_floor, st)
+            continue
         cands = declaration_export(pkg, kinds, hit, fname, state)
         if state is None and len(cands) > 1:
             # A name the text spells at class level and in a state has one record for each; without a state the
@@ -6961,6 +7199,78 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             text_written[kid["index"]] = new_text
             added[new_index] = (cls_name, "enum:" + ename, len(old), len(new_text), 0, de["start"], 0,
                                 link_next, rec_flags, "enum", name_index, 0, "")
+            st["added"] += 1
+            continue
+        sname = struct_spec(fname)
+        if sname is not None:
+            # A standalone `struct NAME { ... };` declaration is a `Struct` export of the class's member
+            # chain whose members are property records of its own: adding one inserts the declaration into
+            # the class text and appends the `Struct` record and its member records (and any array `Inner`),
+            # linked into the class chain by declaration position -- the inverse of `--drop ...struct:NAME`.
+            if state is not None:
+                problems.append("%s.struct %s: a `struct` is declared at class level, not in state %r"
+                                % (cls_name, sname, state))
+                continue
+            if struct_declaration_export(pkg, kinds, hit, sname):
+                problems.append("%s already exports a struct %r" % (cls_name, sname))
+                continue
+            kid = child_text_export(pkg, hit)
+            if kid is None:
+                problems.append("%s carries no ScriptText to edit" % cls_name)
+                continue
+            raw = blobs[kid["index"]]
+            old = ue2pkg.text_buffer(raw, "%s.%s" % (pname, cls_name))
+            src = (new_texts or {}).get(cls_name.lower()) if new_texts else None
+            try:
+                if src is not None:
+                    new_text = src
+                elif decl is None:
+                    raise ValueError("--add needs the declaration (struct:NAME=FILE) or a tree that carries it "
+                                     "(--text-dir)")
+                else:
+                    anchor = class_body_anchor(old) if before is None else before
+                    new_text, _at = insert_declaration(old, decl, anchor)
+            except ValueError as exc:
+                problems.append("%s.%s: %s" % (pname, cls_name, exc))
+                continue
+            if new_texts is not None and cls_name.lower() in new_texts \
+                    and new_texts[cls_name.lower()] != new_text:
+                problems.append("%s: the tree's text and the derived text differ; an add inserts exactly one "
+                                "declaration" % cls_name)
+                continue
+            new_decls = [d for d in ust.parse_struct_decls(new_text) if d["name"].lower() == sname.lower()]
+            if len(new_decls) != 1:
+                problems.append("%s.struct %s: the text declares %d such structs"
+                                % (cls_name, sname, len(new_decls)))
+                continue
+            sdecl_add = new_decls[0]
+            inline_hit = next((v["name"] for v in
+                               uv.parse_class_vars(new_text, masked=uv.active_arms(new_text))[0]
+                               if v["span"][0] <= sdecl_add["start"] < v["span"][1]), None)
+            if inline_hit is not None:
+                problems.append("%s.struct %s is declared inline on `var %s`; add the `var` instead"
+                                % (cls_name, sname, inline_hit))
+                continue
+            new_index, link_next = add_struct_export(pkg, kinds, blobs, hit, cls_name, sname, sdecl_add, new_text,
+                                                     pname, st, problems, link=link, name_flags=name_flags)
+            if new_index is None:
+                continue
+            rec_flags = export_flags(pkg, kinds)
+            name_index = pkg.exports[new_index]["name"]
+            st["struct_added"] = st.get("struct_added", 0) + 1
+            if new_texts is None:
+                new_texts = {}
+            new_texts[cls_name.lower()] = new_text
+            if kid["index"] not in text_written:
+                st["texts"] += 1
+                if new_text != old:
+                    st["texts_changed"] += 1
+                    if len(text_payload(raw, new_text)) != len(raw):
+                        st["texts_resized"] += 1
+            blobs[kid["index"]] = text_payload(raw, new_text)
+            text_written[kid["index"]] = new_text
+            added[new_index] = (cls_name, "struct:" + sname, len(old), len(new_text), 0, sdecl_add["start"], 0,
+                                link_next, rec_flags, "struct", name_index, 0, "")
             st["added"] += 1
             continue
         dname = delegate_spec(fname)
@@ -8234,12 +8544,22 @@ def verify(path, written, shipped, text_written=None, defaults_written=None, exp
                           and e["outer"] == cls["index"] + 1
                           and b_names.get(e["index"] + 1, "").lower() == state.lower()), None)
         vname = var_spec(fname)
+        sname = struct_spec(fname)
+        ename = enum_spec(fname)
         if vname is not None:
             still = [e for e in back.exports
                      if (b_kinds.get(e["index"] + 1) in PROPERTY_KINDS
                          or b_kinds.get(e["index"] + 1) == "PointerProperty")
                      and cls is not None and e["outer"] == cls["index"] + 1
                      and b_names.get(e["index"] + 1, "").lower() == vname.lower()]
+        elif sname is not None:
+            still = [e for e in back.exports if b_kinds.get(e["index"] + 1) == "Struct"
+                     and cls is not None and e["outer"] == cls["index"] + 1
+                     and b_names.get(e["index"] + 1, "").lower() == sname.lower()]
+        elif ename is not None:
+            still = [e for e in back.exports if b_kinds.get(e["index"] + 1) == "Enum"
+                     and cls is not None and e["outer"] == cls["index"] + 1
+                     and b_names.get(e["index"] + 1, "").lower() == ename.lower()]
         else:
             still = [e for e in back.exports if b_kinds.get(e["index"] + 1) == "Function"
                      and owner is not None and e["outer"] == owner["index"] + 1
@@ -8682,7 +9002,7 @@ def run(args):
             # against the tree, and carry the body it compiled into the real pass.
             missing = [sp for sp in add_specs
                        if var_spec(sp[2]) is None and enum_spec(sp[2]) is None
-                       and delegate_spec(sp[2]) is None
+                       and delegate_spec(sp[2]) is None and struct_spec(sp[2]) is None
                        and (pname.lower(), sp[0].lower(), (sp[1] or "").lower(), sp[2].lower()) not in bodies]
             if missing:
                 placeholder, st_ph = rebuild_package(
@@ -9156,6 +9476,7 @@ def run_roundtrip(args, bodies, conflicts):
             vname = var_spec(fname)
             ename = enum_spec(fname)
             dname = delegate_spec(fname)
+            sname = struct_spec(fname)
             pexp = None
             if vname is not None and cls_export is not None:
                 vc = var_declaration_export(pkg0, kinds, cls_export, vname)
@@ -9165,6 +9486,10 @@ def run_roundtrip(args, bodies, conflicts):
                 ec = enum_declaration_export(pkg0, kinds, cls_export, ename)
                 if len(ec) == 1:
                     pexp = ec[0]
+            elif sname is not None and cls_export is not None:
+                sc = struct_declaration_export(pkg0, kinds, cls_export, sname)
+                if len(sc) == 1:
+                    pexp = sc[0]
             try:
                 if vname is not None:
                     decl, nxt, cut_at = var_declaration_text(texts[key][0] if key else "", vname)
@@ -9172,6 +9497,8 @@ def run_roundtrip(args, bodies, conflicts):
                     decl, nxt, cut_at = enum_declaration_text(texts[key][0] if key else "", ename)
                 elif dname is not None:
                     decl, nxt, cut_at = delegate_declaration_text(texts[key][0] if key else "", dname)
+                elif sname is not None:
+                    decl, nxt, cut_at = struct_declaration_text(texts[key][0] if key else "", sname)
                 else:
                     decl, nxt, cut_at = declaration_text(texts[key][0] if key else "", fname, state=exp_state)
             except ValueError as exc:
@@ -9233,6 +9560,25 @@ def run_roundtrip(args, bodies, conflicts):
                     at = None
             elif ename is not None:
                 at = [pexp["index"] + 1] if pexp is not None else None
+            elif sname is not None:
+                at = None
+                if pexp is not None:
+                    sd0 = next((x for x in ust.parse_struct_decls(texts[key][0] if key else "")
+                                if x["name"].lower() == sname.lower()), None)
+                    if sd0 is not None:
+                        seq = [pexp["index"] + 1]
+                        snum = seq[0]
+                        for md in sd0["members"]:
+                            mrec = next((k for k in pkg0.exports
+                                         if k["outer"] == snum
+                                         and kinds.get(k["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"})
+                                         and pkg0.name(k["name"]).lower() == md["name"].lower()), None)
+                            if mrec is None:
+                                seq = None
+                                break
+                            seq.append(mrec["index"] + 1)
+                            seq += [k["index"] + 1 for k in pkg0.exports if k["outer"] == mrec["index"] + 1]
+                        at = seq if seq is not None else None
             elif dname is not None:
                 at = delegate_record_positions(pkg0, kinds, cls_export, decl, dname)
             else:
@@ -10362,6 +10708,11 @@ def check(_args):
             or split_decl_spec("Probe.delegate:OnDone")[3] != "delegate:OnDone"):
         print("FAIL uscript-package: delegate_spec reads %r" % (delegate_spec("delegate:OnDone"),))
         return 1
+    if (struct_spec("struct:Range2") != "Range2" or struct_spec("var:Count") is not None
+            or struct_spec("enum:EMode") is not None
+            or split_decl_spec("Probe.struct:Range2")[3] != "struct:Range2"):
+        print("FAIL uscript-package: struct_spec reads %r" % (struct_spec("struct:Range2"),))
+        return 1
     if (enum_spec("enum:EMode") != "EMode" or enum_spec("var:Count") is not None
             or enum_spec("delegate:OnDone") is not None
             or split_decl_spec("Probe.enum:EMode")[3] != "enum:EMode"):
@@ -10669,6 +11020,33 @@ def check(_args):
         if "inline" not in str(exc):
             print("FAIL uscript-package: drop_enum_declaration refused an inline enum as %r" % (exc,))
             return 1
+    sdrop = "class Probe extends Actor;\r\nstruct ProbeS\r\n{\r\n\tvar() int X;\r\n};\r\n"
+    scout, sinfo = drop_struct_declaration(sdrop, "ProbeS")
+    if scout != "class Probe extends Actor;\r\n" or sinfo != (len(sdrop) - len(scout), 4):
+        print("FAIL uscript-package: drop_struct_declaration cut %r (%r)" % (scout, sinfo))
+        return 1
+    sdecl_t, snext, sat = struct_declaration_text(sdrop, "ProbeS")
+    if sdecl_t != sdrop[len("class Probe extends Actor;\r\n"):] or sat != len("class Probe extends Actor;\r\n"):
+        print("FAIL uscript-package: struct_declaration_text read %r %r %r" % (sdecl_t, snext, sat))
+        return 1
+    if insert_declaration(scout, sdecl_t, "@%d" % sat)[0] != sdrop:
+        print("FAIL uscript-package: inserting a dropped `struct` back at its offset is not the original text")
+        return 1
+    if uncompiled_edit_problem(sdrop, scout, allowed=("struct:ProbeS",)) is not None:
+        print("FAIL uscript-package: a dropped `struct ProbeS` was refused: %r"
+              % uncompiled_edit_problem(sdrop, scout, allowed=("struct:ProbeS",)))
+        return 1
+    if uncompiled_edit_problem(sdrop, scout, allowed=("struct:Other",)) is None:
+        print("FAIL uscript-package: a struct removal the drop does not name was allowed")
+        return 1
+    try:
+        drop_struct_declaration("class P;\r\nvar struct S { var() int A; } V;\r\n", "S")
+        print("FAIL uscript-package: drop_struct_declaration cut an inline `var` struct")
+        return 1
+    except ValueError as exc:
+        if "inline" not in str(exc):
+            print("FAIL uscript-package: drop_struct_declaration refused an inline struct as %r" % (exc,))
+            return 1
     why = uncompiled_edit_problem(ebase, ebase.replace("EMode", "EOther"))
     if why is not None:
         print("FAIL uscript-package: renaming an enum declaration was refused: %r" % why)
@@ -10724,6 +11102,18 @@ def check(_args):
         if why is not None:
             print("FAIL uscript-package: a %s edit was refused: %r" % (label, why))
             return 1
+    snew = sbase + "struct ProbeS\r\n{\r\n\tvar() int X;\r\n};\r\n"
+    why = uncompiled_edit_problem(sbase, snew)
+    if not why or "struct declaration" not in why:
+        print("FAIL uscript-package: adding a struct declaration was not refused: %r" % why)
+        return 1
+    if uncompiled_edit_problem(sbase, snew, allowed=("struct:ProbeS",)) is not None:
+        print("FAIL uscript-package: a struct add the run names was refused: %r"
+              % uncompiled_edit_problem(sbase, snew, allowed=("struct:ProbeS",)))
+        return 1
+    if uncompiled_edit_problem(sbase, snew, allowed=("struct:Other",)) is None:
+        print("FAIL uscript-package: a struct add the run does not name was allowed")
+        return 1
     for old_s, new_s, label in (("\tvar() float Min;", "\tvar() repnotify float Min;",
                                   "unfitted member modifier"),
                                  ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() repnotify byte Extra;",
@@ -10882,7 +11272,9 @@ def run_tree_edits(args):
                               if delegate_spec(fname) is not None
                               else (drop_enum_declaration(text, enum_spec(fname))
                                     if enum_spec(fname) is not None
-                                    else drop_declaration(text, fname, state=state))))
+                                    else (drop_struct_declaration(text, struct_spec(fname))
+                                          if struct_spec(fname) is not None
+                                          else drop_declaration(text, fname, state=state)))))
         except (ValueError, OSError) as exc:
             print("FAIL uscript-package: --tree-drop %s: %s" % (spec, exc))
             bad += 1
@@ -10904,7 +11296,7 @@ def run_tree_edits(args):
             with open(declfile, encoding="utf-8", newline="") as fh:
                 decl = fh.read()
             if (var_spec(fname) is not None or enum_spec(fname) is not None
-                    or delegate_spec(fname) is not None):
+                    or delegate_spec(fname) is not None or struct_spec(fname) is not None):
                 anchor = class_body_anchor(text)
             else:
                 anchor = state_anchor(text, state) if state else None

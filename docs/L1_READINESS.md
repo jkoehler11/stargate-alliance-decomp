@@ -2081,3 +2081,18 @@ names 445 -> 449, chain `Key -> Value -> QueryType -> EProbeMode -> ProbeMode ->
 `00 00 58 08 02 7d 06 7e 06`; removing `Scale`'s `SheerAxis` member (with its inline `ESheerAxis`) from
 `Core/Object` gives `Core.u` 79,165 -> **78,957**, exports 906 -> 904, chain `Scale -> SheerRate -> 0`, 16 pairs
 shifted, 4 payloads resized. Every stage PASS, manifest 17 identical + 1 expected edit, nothing boots.
+
+## A standalone `struct` declaration drops and adds with its member records (measured 2026-12-17)
+
+A `struct` declaration is a `Struct` export in the class member chain whose members are property records of
+its own; `--drop PACKAGE/CLASS.struct:NAME` removes the declaration, its export and its outer descendants
+(member records, `array` `Inner`, inline enums) through the renumber, and `--add PACKAGE/CLASS.struct:NAME=FILE`
+writes the same records from the declaration text. Measured through `tools/build.sh --target hybrid --emit`
+(every stage PASS, manifest **17 identical + 1 expected edit**, nothing boots): `--drop Core/Object.struct:ObjectArray`
+gives `Core.u` 79,165 -> **79,009** bytes, exports 906 -> 903, cascade 2 records (`ArrayProperty` + `Inner`
+both named `objects`), 16 pairs shifted; `--add Core/Object.struct:ProbeStruct=FILE` (`int A; float B;`) gives
+79,165 -> **79,342** bytes, exports 906 -> 909, names 472 -> 473, chain `ProbeStruct` with children `A -> B`.
+`--roundtrip` closes byte for byte on `Core/Object.struct:BoundingVolume` (extends `Box`) 79,165 -> 79,029 ->
+79,165 and `Core/Object.struct:ObjectArray` 79,165 -> 79,009 -> 79,165; `InterpCurve` is refused (three
+`StructProperty` records name it). A `struct` declared inline on a `var` is still that `var`'s drop, and the
+gate only admits the set change when a `struct:NAME` spec names it. Nothing boots.
