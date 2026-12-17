@@ -279,6 +279,18 @@ class View:
         # The export table a reference resolves duplicate `(class, name)` pairs against: the class export for a
         # class's own block, the **container class** for a subobject block (its siblings' Outer is the class).
         self.ref_outer = None
+        # Names the change loop's writer will append to the table: a `var` the merged tree declares that the
+        # shipped package carries no record for gets its name appended at stage 6 (`tools/uscript-package.py`
+        # `--add ...var:NAME`). `pending_ok` is that set (lowercased) and `pending` records each index this
+        # compile used, which the writer verifies against the index its own append landed on.
+        self.pending = []
+        self.pending_ok = set()
+
+    def _pending(self, text):
+        idx = len(self.pkg.names or []) + len(self.pending)
+        self.names[text] = [idx]
+        self.pending.append((text, idx))
+        return idx, None
 
     @staticmethod
     def outer_name(pkg, ref):
@@ -303,6 +315,8 @@ class View:
     def name(self, text):
         hits = self.names.get(text)
         if not hits:
+            if text is not None and text.lower() in self.pending_ok:
+                return self._pending(text)
             return None, "no-such-name"
         return hits[0], (None if len(hits) == 1 else "name-duplicate")
 
@@ -320,6 +334,8 @@ class View:
         for candidate, indexes in self.names.items():
             if candidate.lower() == low:
                 return indexes[0], (None if len(indexes) == 1 else "name-duplicate")
+        if text is not None and low in self.pending_ok:
+            return self._pending(text)
         return None, "no-such-name"
 
     def ref(self, cls, package, obj):
@@ -921,8 +937,12 @@ def property_flags(path=None):
     return out
 
 
-def meta_for(meta, supers, cls, flags=None):
-    """name -> (kind, friendly_type, flags) closed over the class's ancestors."""
+def meta_for(meta, supers, cls, flags=None, own=None):
+    """name -> (kind, friendly_type, flags) closed over the class's ancestors.
+
+    `own` is the tree's own `var` declarations (`tree_var_meta`): a `var` the change loop adds to the text has
+    no row in the shipped property inventory, so its declaration is the metadata its default tag is typed by.
+    """
     def meta_of(name):
         cur, seen = cls, set()
         while cur and cur not in seen:
@@ -931,8 +951,57 @@ def meta_for(meta, supers, cls, flags=None):
                 kind, friendly = meta[cur][name]
                 return kind, friendly, (flags or {}).get((cur, name), "")
             cur = supers.get(cur)
+        if own and name is not None and name.lower() in own:
+            kind, friendly = own[name.lower()]
+            return kind, friendly, ""
         return None
     return meta_of
+
+
+def tree_var_meta(text, ctx):
+    """`{name_lower: (kind, friendly_type)}` for the class-level `var`s a merged tree text declares.
+
+    The defaults compiler types each tag from the shipped property inventory (`class_properties.csv`); a `var`
+    an edit adds has no row there. Its own declaration is that metadata, by the same rule the `var` census
+    scored (`tools/uscript-vars.py`): the kind is the inventory's `U`-prefixed spelling of
+    `property_kind()`'s answer and the friendly type is the declaration's type text (the enum/struct keyword
+    dropped, `array<X>`/`Class<X>` normalised, a named type kept as written).
+    """
+    try:
+        uv = load("uscript_vars", "uscript-vars.py")
+        decls, _probs = uv.parse_class_vars(text)
+    except Exception:                                            # noqa: BLE001 - a text that does not parse types nothing
+        return {}
+    out = {}
+    for d in decls:
+        if d.get("inline"):
+            continue
+        t = re.sub(r"(?i)^(?:enum|struct)\s+", "", (d.get("type") or "").strip()).strip()
+        low = t.lower()
+        if low == "pointer":
+            kind, friendly = "UPointerProperty", "pointer"
+        elif low.startswith("array"):
+            m = re.match(r"(?i)^array\s*<(.*)>$", t)
+            kind, friendly = "UArrayProperty", ("array<%s>" % (m.group(1).strip() if m else ""))
+        elif low.startswith("delegate"):
+            kind, friendly = "UDelegateProperty", "delegate<%s>" % (re.sub(r"(?i)^delegate\s*<?|>$", "", t).strip())
+        elif low.startswith("class"):
+            m = re.match(r"(?i)^class\s*<(.*)>$", t)
+            kind, friendly = "UClassProperty", ("Class<%s>" % (m.group(1).strip() if m else "Object"))
+        elif low in MEMBER_PRIMITIVE:
+            kind, friendly = MEMBER_KIND[low], ("string" if low == "str" else low)
+        else:
+            tail = low.rsplit(".", 1)[-1]
+            if tail in ctx.get("structs", ()):
+                kind = "UStructProperty"
+            elif (tail in {k.lower() for k in ctx.get("enums", {})}
+                  or tail in ctx.get("enums_ci", {})):
+                kind = "UByteProperty"
+            else:
+                kind = "UObjectProperty"
+            friendly = t
+        out[(d.get("name") or "").lower()] = (kind, friendly)
+    return out
 
 
 def function_decls(path=None):
@@ -1076,6 +1145,7 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
     residue = []
     manifest = []
     manifest_subs = []
+    manifest_pending = []
     edit_pkgs, edit_for = edit_index(edits)
     block_edits = dict(block_edits or {})
     if block_edits:
@@ -1108,10 +1178,17 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                 continue
             got, _reason = locate(de, pkg, cls, supers, declared_all)
             lines, subs = None, []
+            own_meta = {}
+            view.pending = []
+            view.pending_ok = set()
             if tree is not None:
                 path = os.path.join(tree, pname, cls + ".uc")
                 if os.path.isfile(path):
-                    lines, subs = text_blocks(open(path, "r", encoding="latin-1").read())
+                    tree_text = open(path, "r", encoding="latin-1").read()
+                    lines, subs = text_blocks(tree_text)
+                    own_meta = tree_var_meta(tree_text, ctx)
+                    have_names = {n.lower() for n in view.names}
+                    view.pending_ok = {nm for nm in own_meta if nm not in have_names}
                 else:
                     reasons["text:no-tree-file"] += 1
             block_subs = set()
@@ -1177,7 +1254,8 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                 try:
                     for e in class_edits:
                         lines = apply_edit(lines, e, decl_order(cls))
-                    enc, _notes = compile_text(ctx, view, lines, meta_for(meta, supers, cls, flags))
+                    enc, _notes = compile_text(ctx, view, lines,
+                                               meta_for(meta, supers, cls, flags, own_meta))
                 except Refused as exc:
                     row["text_refused"] += 1
                     reasons["text:" + exc.reason] += 1
@@ -1208,6 +1286,8 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                             edited_written.add((pname.lower(), cls.lower()))
                             if enc != shipped:
                                 row["edited"] = 1
+                        for nm, nidx in view.pending:
+                            manifest_pending.append([pname, cls, nm, nidx])
                         manifest.append([pname, cls, got["start"], len(enc), len(shipped), rel,
                                          hashlib.sha256(enc).hexdigest()])
 
@@ -1221,7 +1301,8 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                 try:
                     for e in class_edits:
                         base_lines = apply_edit(base_lines, e, decl_order(cls))
-                    enc2, _notes2 = compile_text(ctx, view, base_lines, meta_for(meta, supers, cls, flags))
+                    enc2, _notes2 = compile_text(ctx, view, base_lines,
+                                                 meta_for(meta, supers, cls, flags, own_meta))
                 except Refused as exc:
                     row["text_refused"] += 1
                     reasons["text:" + exc.reason] += 1
@@ -1243,6 +1324,8 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                             fh.write(enc2)
                         row["streams_written"] += 1
                         edited_written.add((pname.lower(), cls.lower()))
+                        for nm, nidx in view.pending:
+                            manifest_pending.append([pname, cls, nm, nidx])
                         manifest.append([pname, cls, start, len(enc2), 0, rel,
                                          hashlib.sha256(enc2).hexdigest()])
 
@@ -1331,6 +1414,12 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
             w = csv.writer(fh, lineterminator="\n")
             w.writerow(["package", "class", "subobject", "start", "length", "shipped_length", "stream", "sha256"])
             w.writerows(manifest_subs)
+        # A tag whose property name the shipped table lacks used a **pending** index (the writer appends the
+        # name at stage 6); the writer checks the index its own append landed on against these rows.
+        with open(os.path.join(write_dir, "pending.csv"), "w", newline="") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerow(["package", "class", "name", "index"])
+            w.writerows(manifest_pending)
     if outdir:
         os.makedirs(outdir, exist_ok=True)
         path = os.path.join(outdir, "defaults_write.csv")
@@ -1732,6 +1821,23 @@ def check(_args=None):
     enc, _n = compile_text(ctx, view, ["Foo(0)=None"], lambda n: ("UArrayProperty", "array<Material>"))
     if enc != encode_tag(4, 9, b"\x01\x00", 2) + write_index(0):
         problems.append("class-element array %r" % enc)
+    # A `var` the merged tree declares and the shipped inventory lacks: the declaration types the tag
+    # (`tree_var_meta`) and its name takes a pending index at the table's end, recorded in `pending` for the
+    # writer to check its own append landed there (docs/L1_READINESS.md).
+    pview = View(Fake())
+    pview.pending_ok = {"probeval"}
+    enc, _n = compile_text(ctx, pview, ["ProbeVal=7"], lambda n: ("UIntProperty", "int") if n == "ProbeVal" else None)
+    if enc != encode_tag(21, 2, struct.pack("<i", 7), 4) + write_index(0):
+        problems.append("pending name tag %r" % enc)
+    if pview.pending != [("ProbeVal", 21)]:
+        problems.append("pending names %r" % pview.pending)
+    tm = tree_var_meta("class A;\nvar int ProbeVal;\nvar array<float> Arr;\nvar bool Flag;\n"
+                       "var enum EDamageType Dmg;\nvar Range R;\nvar Actor Who;\n", ctx)
+    want_tm = {"probeval": ("UIntProperty", "int"), "arr": ("UArrayProperty", "array<float>"),
+               "flag": ("UBoolProperty", "bool"), "dmg": ("UByteProperty", "EDamageType"),
+               "r": ("UStructProperty", "Range"), "who": ("UObjectProperty", "Actor")}
+    if tm != want_tm:
+        problems.append("tree_var_meta %r" % (tm,))
     # A delegate is `{class export, function name}`, not text: U18's shape, encoded from a name.
     view.outer = 3
     enc, _n = compile_text(ctx, view, ["Mesh=Body"], lambda n: ("UDelegateProperty", "delegate<OnClick>"))

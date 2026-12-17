@@ -77,8 +77,8 @@ byte for byte), and a struct declaration's modifier words, name and member recor
 export (`tools/uscript-structs.py`, `inventory/struct_exports.csv`: **178 of 178** `Struct` exports, **854 of
 854** members; `StargateGame/StargateVehicle` edits build `StargateGame.u` 3,031,678 -> **3,031,688**;
 `IpDrv/MasterServerUplink`'s `MD5UpdateData` -> `MD5UpdateDataX` is 83,120 -> **83,143** bytes and reverses
-byte for byte), while a struct's member set stays refused (its `extends` base compiles into the `Super`,
-`docs/COMPILE.md`).
+byte for byte), and a struct member set edit compiles since the end of this page (its `extends` base compiles
+into the `Super`, `docs/COMPILE.md`).
 
 ## `--keep-size` writes the shape a boot has accepted (measured 2026-12-15)
 
@@ -571,7 +571,8 @@ inverse of the `--drop ...enum:`/`--drop ...delegate:` cuts and round-trip byte 
 `IpDrv.u` 83,120 -> 83,211 bytes and `GUI/GUIComponent.delegate:OnProbe` gives `GUI.u` 658,290 -> 658,498 bytes.
 **Updated 2026-12-16:** an inline `enum` `var`, a body-bearing `delegate` and a replicated `var` are added
 back in the subsections below, and an inline `struct` `var` is added back in the subsection at the end;
-a struct's member set and a middle name-table removal stay refused; nothing boots.
+a struct's member set compiles since the end of this page; a middle name-table removal stays refused; nothing
+boots.
 
 
 ### An inline `enum` `var`, a body-bearing `delegate` and a replicated `var` are added back (measured 2026-12-16)
@@ -618,5 +619,17 @@ stage PASS, manifest **17 identical + 1 expected edit**, nothing boots): `IpDrv/
 **83,126**; struct member changes in `IpDrv/MasterServerClient` (`Key` string -> `array<string>` 83,120 ->
 **83,157**, `Value` string -> `EQueryType` 83,120 -> **83,126**) and `UWindow/UWindowBase` (`HTMLStyle`
 `bCenter` bool -> `Texture` 652,275 -> **652,279**); `Editor/BrushBuilder` `VertexIndices` `array<int>` ->
-`int` 457,514 -> **457,477** (exports 384 -> 383). A delegate type change and a struct's member set stay
-refused by name; nothing boots.
+`int` 457,514 -> **457,477** (exports 384 -> 383). A delegate type change stays refused by name; a struct's
+member set and a `var` added with a default edit compile since the end of this page; nothing boots.
+
+
+
+## Change-loop additions at the end of 2026-12-16
+
+Three gaps close in the change loop (`docs/COMPILE.md` carries the measurements): a `var` added with
+`--add ...var:NAME` writes its default tag when the run also passes `--default-edit` for it (the defaults
+compiler types the property from the merged tree and assigns its name a pending index, the writer checking its
+own append landed there); a `struct` declaration's member set compiles (a member record appended and linked at
+its declaration position, or relinked and cut through the middle-drop renumber; named and inline structs);
+and several signature-record removal cuts compile in one package (`book["cuts"]`, each pass renumbering the
+table as it stands). Nothing boots.

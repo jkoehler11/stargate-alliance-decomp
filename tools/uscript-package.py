@@ -2574,17 +2574,16 @@ def var_edit_problem(o_vars, n_vars, renames=None, allowed=()):
 def cut_export_records(pkg, kinds, blobs, st, book, names, cut, edited_cur):
     """Remove the 1-based current export numbers in `cut` (with their `outer` descendants), renumbering.
 
-    The single removal pass one edit may make per package (`book["cut_used"]`): every reference to a later
+    A removal pass, and several may run in one package (`book["cuts"]` counts them): each pass renumbers the
+    table as it stands, so a second cut's numbers are the post-first-cut ones -- every reference to a later
     record moves down, the surviving rows keep their shipped names, and `edited_cur` (0-based current record
     indices whose own row this edit rewrote) is mapped to shipped numbers for `verify_identity`'s skip set.
-    Returns `problems` (empty on success).
+    A cut beside `--drop`/`--add` is still refused (`book["allow_cut"]`). Returns `problems` (empty on
+    success).
     """
     if book is None or not book.get("allow_cut"):
         return ["a record-set removal beside --drop/--add (or without the rewrite context) is not compiled "
                 "here (docs/COMPILE.md)"]
-    if book.get("cut_used"):
-        return ["another edit in this package already removes an export record; one removal cut per package "
-                "is compiled here (docs/COMPILE.md)"]
     cmap = book["cur_to_shipped"]
     cut = set(cut)
     frontier = list(cut)
@@ -2641,7 +2640,7 @@ def cut_export_records(pkg, kinds, blobs, st, book, names, cut, edited_cur):
     st.setdefault("sig_cut_names", []).extend(cut_names)
     st["exports_after"] = len(pkg.exports)
     st.setdefault("sig_edited_exports", set()).update(edited_shipped)
-    book["cut_used"] = True
+    book["cuts"] = book.get("cuts", 0) + 1
     return []
 
 
@@ -3033,7 +3032,10 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
     the record kinds are `PROPERTY_KINDS` plus `PointerProperty`, which is what a `var pointer` member is.
     A member's **primitive type change** rewrites that record's class, type word and reference list
     (`apply_prim_type_record`) beside its modifiers/category/dimension; other type changes are refused by
-    `struct_edit_problem`.
+    `struct_edit_problem`. A member the edit **adds** is appended to the export table as a property record
+    (the `add_struct_export` rule: the type word, the modifier bits and the `0x80000` member bit) and linked
+    into the `Struct` export's `Children` chain at its declaration position; a member it **removes** is cut
+    after the surviving chain is relinked, through the middle-drop renumber (`cut_export_records`).
     """
     problems = []
     cls = pkg.name(hit["name"])
@@ -3060,6 +3062,8 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
         renamed = a["name"].lower() != b["name"].lower()
         am = {d["name"].lower(): d for d in a["members"]}
         bm = {d["name"].lower(): d for d in b["members"]}
+        gone_m = [x for x in am if x not in bm]
+        new_m = [x for x in bm if x not in am]
         changed = [m for m in sorted(set(am) & set(bm))
                    if am[m]["modifiers"] != bm[m]["modifiers"]
                    or (am[m].get("dim") or "").strip() != (bm[m].get("dim") or "").strip()
@@ -3070,7 +3074,7 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                    or bool(uv.type_edit(am[m], bm[m]))
                    or bool(uv.array_type_edit(am[m], bm[m]))
                    or bool(uv.scalar_array_edit(am[m], bm[m]))]
-        if not renamed and a["mods"] == b["mods"] and not changed \
+        if not renamed and a["mods"] == b["mods"] and not changed and not gone_m and not new_m \
                 and (a["base"] or "").lower() == (b["base"] or "").lower():
             continue
         rec = None
@@ -3287,6 +3291,169 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                 if cprobs:
                     problems.extend("%s.%s.%s: %s" % (cls, b["name"], da["name"], x) for x in cprobs)
                     continue
+        # A member the edit adds or removes: the member set is a record set (the `Struct` export's `Children`
+        # chain), so it is written like a class `var` add/drop -- one property record appended and linked at
+        # its declaration position, or the chain relinked past it and the record cut through the middle-drop
+        # renumber (`docs/UNKNOWNS.md` U63).
+        if gone_m:
+            chain = member_chain(pkg, kinds, blobs, rec)
+            removed_nums = {node["index"] + 1 for node, _k, _n in chain
+                            if pkg.name(node["name"]).lower() in gone_m}
+            found = {pkg.name(pkg.exports[g - 1]["name"]).lower() for g in removed_nums}
+            miss = [x for x in gone_m if x not in found]
+            if miss:
+                problems.append("%s.%s: the text drops member(s) %s and the package carries no record for %s"
+                                % (cls, b["name"], ", ".join(gone_m), ", ".join(miss)))
+            else:
+                survivors = [node for node, _k, _n in chain if (node["index"] + 1) not in removed_nums]
+                try:
+                    blobs[rec["index"]] = set_front(blobs[rec["index"]], rec["name"],
+                                                    {4: (survivors[0]["index"] + 1) if survivors else 0},
+                                                    front_len(pkg, rec))
+                except ValueError as exc:
+                    problems.append("%s.%s: the Struct front does not read (%s)" % (cls, b["name"], exc))
+                else:
+                    for i, node in enumerate(survivors):
+                        want = (survivors[i + 1]["index"] + 1) if i + 1 < len(survivors) else 0
+                        kk = kinds.get(node["index"] + 1)
+                        try:
+                            if kk in PROPERTY_KINDS or kk in ("PointerProperty", "Enum", "Const"):
+                                blobs[node["index"]] = set_prop_next(blobs[node["index"]], want)
+                            else:
+                                blobs[node["index"]] = set_front(blobs[node["index"]], node["name"],
+                                                                 {2: want}, front_len(pkg, node))
+                        except ValueError as exc:
+                            problems.append("%s.%s.%s: the member's Next does not read (%s)"
+                                            % (cls, b["name"], pkg.name(node["name"]), exc))
+                            continue
+                        st.setdefault("fronts_touched", set()).add(node["index"])
+                    edited_cur = [rec["index"]] + [node["index"] for node in survivors]
+                    cprobs = cut_export_records(pkg, kinds, blobs, st, book, names, removed_nums, edited_cur)
+                    if cprobs:
+                        problems.extend("%s.%s: %s" % (cls, b["name"], x) for x in cprobs)
+                    else:
+                        st["struct_members_removed"] = st.get("struct_members_removed", 0) + len(removed_nums)
+        for md in [x for x in b["members"] if x["name"].lower() not in am]:
+            if md.get("inline"):
+                problems.append("%s.%s: the added member %s declares an inline `%s`; not built here"
+                                % (cls, b["name"], md["name"], md["inline"].get("kind")))
+                continue
+            badm = uv.unfitted(md["modifiers"])
+            if badm:
+                problems.append("%s.%s member %s: modifier(s) %s have no measured bit"
+                                % (cls, b["name"], md["name"], ", ".join(sorted(set(badm)))))
+                continue
+            words = PROPERTY_WORDS or load_type_words()
+            try:
+                kind_k, ref_type = property_kind(md["type"], pkg, kinds)
+                dim = resolve_dim(md.get("dim"), new, anc) if md.get("dim") is not None else 1
+                if dim is None:
+                    raise ValueError("the declared dimension [%s] does not resolve" % md.get("dim"))
+                word = type_word(kind_k, ref_type, words)
+                if word is None:
+                    raise ValueError("the type-word census carries two words for %r" % ref_type)
+                if (kind_k, (ref_type or "").lower()) not in words:
+                    modal = words.get((kind_k, ""))
+                    if modal:
+                        word = modal
+                    elif kind_k == "StructProperty" and ref_type:
+                        dmap = {x["name"].lower(): [mm["type"] for mm in x["members"]]
+                                for x in ust.parse_struct_decls(new)}
+                        word = struct_type_word(ref_type, dmap)
+                    elif kind_k == "ArrayProperty" and ref_type:
+                        raise ValueError("the census carries no flag word for the %s type %r"
+                                         % (kind_k, ref_type))
+            except ValueError as exc:
+                problems.append("%s.%s member %s: %s" % (cls, b["name"], md["name"], exc))
+                continue
+            inner = None
+            if kind_k == "ArrayProperty":
+                try:
+                    ek, _eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, ref_type)
+                except ValueError as exc:
+                    problems.append("%s.%s member %s: %s" % (cls, b["name"], md["name"], exc))
+                    continue
+                if (ek, (ref_type or "").lower()) not in words and ek != "StructProperty":
+                    modal = words.get((ek, ""))
+                    if modal:
+                        eword = modal
+                    else:
+                        problems.append("%s.%s member %s: the census carries no flag word for the element "
+                                        "type %r (%s)" % (cls, b["name"], md["name"], ref_type, ek))
+                        continue
+                inner_cls = property_class_import(pkg, ek)
+                if inner_cls is None:
+                    problems.append("%s.%s member %s: the imports name no %s record class"
+                                    % (cls, b["name"], md["name"], ek))
+                    continue
+                inner = {"kind": ek, "class": inner_cls,
+                         "payload": property_payload(0, eword, erefnum, 1, emeta, ek)}
+            kcls = property_class_import(pkg, kind_k)
+            if kcls is None:
+                problems.append("%s.%s member %s: the imports name no %s record class"
+                                % (cls, b["name"], md["name"], kind_k))
+                continue
+
+            def _mname(tok):
+                idx = next((i for i in range(len(pkg.names or [])) if pkg.name(i).lower() == tok.lower()), None)
+                if idx is None:
+                    idx = len(pkg.names)
+                    pkg.names.append((tok, NAME_FLAGS))
+                    st["add_names"] = st.get("add_names", 0) + 1
+                return idx
+
+            name_index = _mname(md["name"])
+            cat = uv.category_name(md, b["name"])
+            cat_index = _mname(cat) if cat is not None else 0
+            new_num = len(pkg.exports) + 1
+            inner_num = new_num + 1 if inner is not None else None
+            order = [x["name"].lower() for x in b["members"]]
+            pos = order.index(md["name"].lower())
+            pred = None
+            for prev in reversed(order[:pos]):
+                cand = next((e for e in pkg.exports if e.get("outer") == rec["index"] + 1
+                             and pkg.name(e["name"]).lower() == prev
+                             and kinds.get(e["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"})), None)
+                if cand is not None:
+                    pred = cand
+                    break
+            try:
+                link_next = link_member(pkg, blobs, rec, pred, new_num, st)
+            except (ValueError, IndexError, sd.Refused, struct.error) as exc:
+                problems.append("%s.%s member %s: the chain does not link (%s)"
+                                % (cls, b["name"], md["name"], exc))
+                continue
+            flags = (word | uv.rule_bits(md["modifiers"]) | 0x80000) & 0xFFFFFFFF
+            if cat is not None:
+                flags |= 0x1
+            ref = inner_num if inner is not None else (type_reference(pkg, kinds, ref_type) if ref_type else 0)
+            meta = type_reference(pkg, kinds, "Class") if kind_k == "ClassProperty" else 0
+            mpay = (pw.write_index(0) + pw.write_index(0) + pw.write_index(link_next)
+                    + struct.pack("<i", dim) + struct.pack("<I", flags)
+                    + pw.write_index(cat_index)
+                    + ((pw.write_index(meta) if meta else b"")
+                       + (pw.write_index(ref) if (ref or kind_k == "ByteProperty") else b"")))
+            rec_flags = export_flags(pkg, kinds)
+            pkg.exports.append({"index": new_num - 1, "class": kcls, "super": 0,
+                                "outer": rec["index"] + 1, "name": name_index, "flags": rec_flags,
+                                "size": len(mpay),
+                                "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+            blobs[new_num - 1] = mpay
+            kinds[new_num] = kind_k
+            if names is not None:
+                names[new_num] = pkg.name(name_index)
+            st["add_rows"] = st.get("add_rows", 0) + 1
+            if inner is not None:
+                pkg.exports.append({"index": inner_num - 1, "class": inner["class"], "super": 0,
+                                    "outer": new_num, "name": name_index, "flags": rec_flags,
+                                    "size": len(inner["payload"]),
+                                    "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+                blobs[inner_num - 1] = inner["payload"]
+                kinds[inner_num] = inner["kind"]
+                if names is not None:
+                    names[inner_num] = pkg.name(name_index)
+                st["add_rows"] = st.get("add_rows", 0) + 1
+            st["struct_members_added"] = st.get("struct_members_added", 0) + 1
     return problems
 
 
@@ -3751,10 +3918,6 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                             "or an array Inner); a record-set removal beside --drop/--add (or without the "
                             "rewrite context) is not compiled here (docs/COMPILE.md)" % (cls, name))
             continue
-        if book.get("cut_used"):
-            problems.append("%s.%s: another class in this package already removes a signature record; one "
-                            "removal cut per package is compiled here (docs/COMPILE.md)" % (cls, name))
-            continue
         cmap = book["cur_to_shipped"]
         cut = {chain[oi] + 1 for oi in removed_pos} | set(extra_removals)
         frontier = list(cut)
@@ -3812,7 +3975,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
         st.setdefault("sig_cut_names", []).extend(cut_names)
         st["exports_after"] = len(pkg.exports)
         st.setdefault("sig_edited_exports", set()).update(edited_shipped)
-        book["cut_used"] = True
+        book["cuts"] = book.get("cuts", 0) + 1
     return problems
 
 
@@ -5141,6 +5304,40 @@ def tree_texts(text_dir, pname):
     return out
 
 
+def pending_names(dirpath, pname):
+    """`[(class_lower, name, index)]` from a defaults run's `pending.csv`.
+
+    A tag whose property name the shipped table lacks was compiled with a **pending** index, the writer's
+    append position at stage 6 (`docs/L1_READINESS.md`). Returns rows for `pname` only; an older run's
+    directory without the file has none.
+    """
+    path = os.path.join(dirpath, "pending.csv")
+    if not os.path.isfile(path):
+        return []
+    out = []
+    with open(path, newline="") as fh:
+        for r in csv.DictReader(fh):
+            if r["package"].lower() != pname.lower():
+                continue
+            out.append((r["class"].lower(), r["name"], int(r["index"])))
+    return out
+
+
+def pending_problem(pkg, pending):
+    """None when every pending defaults index names its property in the written table, else the first miss.
+
+    `pending` is `tools/uscript-defaults.py`'s `pending.csv` rows (`[(class, name, index)]`): a tag for a
+    property the shipped table lacks was compiled with the writer's append position and the writer's own
+    append is the authority on whether it landed there (`docs/L1_READINESS.md`).
+    """
+    for _cl, nm, nidx in pending or ():
+        got = pkg.name(nidx) if 0 <= nidx < len(pkg.names or []) else None
+        if got != nm:
+            return ("%s: the compiled defaults stream names the added property %r at name index %d, "
+                    "the written table carries %r there (docs/L1_READINESS.md)" % (nm, nm, nidx, got))
+    return None
+
+
 def defaults_streams(dirpath, pname):
     """`({class: (start, shipped_length, stream)}, {(class, subobject): (...)})` from the writer's manifest.
 
@@ -5309,7 +5506,7 @@ def ancestor_declares(pkg, ce, fname, directory):
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
                     drops=None, adds=None, flags_given=None, body_given=None, name_flags=None, at=None,
                     repare=None, link=None, name_floor=None, relax_gone=False, sub_defaults=None,
-                    keep_sizes=False, state_code=None, repl=None):
+                    keep_sizes=False, state_code=None, repl=None, pending=None):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
@@ -5339,10 +5536,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     text_written = {}
     # The shipped-index map a signature record cut needs: `cur_to_shipped[i]` is the 0-based shipped export
     # index of `pkg.exports[i]` as the table stands now, so the cut can report its gone set in the shipped
-    # numbering `verify_identity`/`verify_ref_identity` compare against. Only one cut per package is compiled
-    # (`docs/COMPILE.md`), and a cut beside `--drop`/`--add` is refused rather than mixed into their pass.
+    # numbering `verify_identity`/`verify_ref_identity` compare against. Several cuts may run in one package
+    # (`book["cuts"]` counts them, each against the table as it stands); a cut beside `--drop`/`--add` is still
+    # refused rather than mixed into their pass.
     book = {"allow_cut": not (drops or adds), "text_written": text_written,
-            "cur_to_shipped": list(range(len(pkg.exports))), "cut_used": False}
+            "cur_to_shipped": list(range(len(pkg.exports)))}
     drops = drops or []
     if shifts or refresh_pairs or text_dir or drops or adds:
         texts = class_texts(pkg)
@@ -7728,6 +7926,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         blobs[e["index"]] = payload
         defaults_written[e["index"]] = (start, payload[start:start + len(stream)])
 
+    # A default tag for a property name the shipped table lacks used a pending index -- the writer's
+    # append position at the add path above (`tools/uscript-defaults.py`'s `pending.csv`). The append is
+    # the writer's own, so check it landed at the index the tag names instead of trusting two tools agree.
+    pending_bad = pending_problem(pkg, pending)
+    if pending_bad:
+        problems.append(pending_bad)
+
     # A dropped `var` whose class block set it: the spliced stream must no longer carry a tag naming it. The
     # defaults text is compiled from the merged tree with the line cut (`@DROP`), so a stream that still sets
     # the property is a splice of the wrong block, not a package to write green.
@@ -8346,6 +8551,8 @@ def run(args):
         seen_packages.add(pname[:-2].lower())
         defaults, sub_defaults = (defaults_streams(args.defaults_dir, os.path.basename(path)[:-2])
                                   if args.defaults_dir else (None, None))
+        pending = (pending_names(args.defaults_dir, os.path.basename(path)[:-2])
+                   if args.defaults_dir else None)
         add_specs = adds.get(pname[:-2].lower()) if adds else None
         use_bodies = bodies
         compiled = {}
@@ -8362,7 +8569,7 @@ def run(args):
                     path, bodies, conflicts, shifts, args.refresh_pairs, args.text_dir, defaults,
                     drops.get(pname[:-2].lower()) if drops else None, add_specs, flags_given, PLACEHOLDER,
                     int(args.name_flags, 0) if args.name_flags else None, at, repare, link,
-                    sub_defaults=sub_defaults)
+                    sub_defaults=sub_defaults, pending=pending)
                 if placeholder is None:
                     row = {c: "" for c in COLUMNS}
                     row["package"] = pname
@@ -8413,7 +8620,7 @@ def run(args):
                                     bytes.fromhex(args.body.replace(" ", "")) if args.body else None,
                                     int(args.name_flags, 0) if args.name_flags else None, at, repare, link,
                                     sub_defaults=sub_defaults, keep_sizes=args.keep_payload_sizes,
-                                    state_code=state_codes)
+                                    state_code=state_codes, pending=pending)
         if compiled:
             st["add_emitted"] = len(compiled)
             st["add_emitted_stubs"] = sum(1 for b in compiled.values() if b == PLACEHOLDER)
@@ -9615,6 +9822,38 @@ def check(_args):
             return 1
         print("ok   uscript-package: defaults_streams reads the class manifest and the subobject table")
 
+        # A pending name from the defaults compiler: the reader takes the rows for its package only and the
+        # check refuses an index whose table entry spells another name (or is past the table).
+        with open(os.path.join(sd_dir, "pending.csv"), "w", newline="") as fh:
+            fh.write("package,class,name,index\n")
+            fh.write("Alpha,Panel,ProbeVal,22\nBeta,Other,ProbeOther,3\n")
+
+        class _NamePkg:
+            names = [("None",), ("Health",)]
+
+            def name(self, i):
+                if not 0 <= i < len(self.names):
+                    raise IndexError(i)
+                return self.names[i][0]
+
+        pn = pending_names(sd_dir, "Alpha")
+        if pn != [("panel", "ProbeVal", 22)]:
+            print("FAIL uscript-package: pending_names read %r" % (pn,))
+            return 1
+        _np = _NamePkg()
+        if pending_problem(_np, [("panel", "ProbeVal", 22)]) is None:
+            print("FAIL uscript-package: a pending index past the name table was not refused")
+            return 1
+        _np.names.append(("ProbeVal",))
+        if pending_problem(_np, [("panel", "ProbeVal", 22)]) is None:
+            print("FAIL uscript-package: a pending index that lands on the wrong name was not refused")
+            return 1
+        if pending_problem(_np, [("panel", "ProbeVal", 2)]) is not None:
+            print("FAIL uscript-package: a pending index that lands on its own name was refused: %r"
+                  % pending_problem(_np, [("panel", "ProbeVal", 2)]))
+            return 1
+        print("ok   uscript-package: pending_names reads one package, pending_problem checks the appended index")
+
         # `--only` is the change loop's half of a `--dump` walk: it filters the directory to the named packages
         # (with or without `.u`, any case), refuses a name the dump does not carry rather than writing zero
         # packages and exiting 0, and leaves the unfiltered walk alone.
@@ -10329,6 +10568,10 @@ def check(_args):
                                  ("\tvar() float Min;", "\tvar() byte Min;", "struct member primitive type"),
                                  ("\tvar() float Min;", "\tvar() actor Min;", "struct member named type"),
                                  ("\tvar() float Min;", "\tvar() array<int> Min;", "struct member scalar->array"),
+                                 ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() byte Extra;",
+                                  "struct member add"),
+                                 ("\tvar() float Min;\r\n", "", "struct member remove"),
+                                 ("\tvar config float Max;\r\n", "", "struct member remove with category"),
                                  ("struct native export Range3", "struct native Range3", "struct modifier"),
                                  ("struct native export Range3 extends Range2",
                                   "struct native export Range3 extends Range2x", "struct base")):
@@ -10336,10 +10579,12 @@ def check(_args):
         if why is not None:
             print("FAIL uscript-package: a %s edit was refused: %r" % (label, why))
             return 1
-    for old_s, new_s, label in (("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() byte Extra;",
-                                  "struct member add"),
-                                 ("\tvar() float Min;", "\tvar() repnotify float Min;",
+    for old_s, new_s, label in (("\tvar() float Min;", "\tvar() repnotify float Min;",
                                   "unfitted member modifier"),
+                                 ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() enum ENewX { E1 } F;",
+                                  "inline-enum struct member add"),
+                                 ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() repnotify byte Extra;",
+                                  "unfitted struct member add modifier"),
                                  ("struct Range2\r\n", "struct abstract Range2\r\n",
                                   "unfitted struct modifier")):
         why = uncompiled_edit_problem(sbase, sbase.replace(old_s, new_s, 1))
@@ -10455,8 +10700,8 @@ def check(_args):
           "statement drop, a replication block or a persistent list, a "
           "declaration's signature (type, modifier, dimension, name, added, cut, array element or array<->scalar), "
           "refuses a state code block, an enum add, a declaration add/remove, a modifier outside the cutter's "
-          "list, a struct member set change, a delegate type change, admits every scalar type change "
-          "(primitive/named/pointer), an `array<>` element change and a scalar <-> `array<>` change on a class "
+          "list, a delegate type change, admits every scalar type change (primitive/named/pointer), a struct "
+          "member added or removed, an `array<>` element change and a scalar <-> `array<>` change on a class "
           "`var` or struct member, admits the declaration --drop/--add names, and reads a capital-`Var` declaration")
     return 0
 

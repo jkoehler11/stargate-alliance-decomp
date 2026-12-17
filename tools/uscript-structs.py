@@ -179,9 +179,12 @@ def struct_edit_problem(old, new, renames=None, allowed=()):
     The change loop compiles a struct's modifier words into its `StructFlags` dword, an `extends` base change
     into its export's `Super` value (the record's `super` and the front's slot 1, resolved by name against the
     package's `Struct` exports and imports by `tools/uscript-package.py`), and a member's modifiers or
-    `var(X)` category into that member's property record. A struct's name and member set are records of their
-    own (the `Struct` export and one property record per member), so adding, removing or renaming either is a
-    record-set edit that belongs to `--add`/`--drop`; a **primitive member type change** (`int` -> `float`,
+    `var(X)` category into that member's property record. A member the edit **adds or removes** is a record
+    of its own (the `Struct` export's `Children` chain holds one property record per member): the writer
+    appends one at its declaration position or cuts one through the middle-drop renumber
+    (`tools/uscript-package.py`), so the member set compiles too -- a member that declares its own inline
+    `enum`/`struct` is an export of its own and is refused by name. The struct's own name is still a rename
+    written by the writer's rename rule; a **primitive member type change** (`int` -> `float`,
     `string` -> `name`, ...) compiles through the `uscript-vars.prim_type_edit` rule and any other type
     change is refused by name; and a modifier word whose bit the measured table does not carry is refused by
     name rather than written with a guessed word.
@@ -234,12 +237,22 @@ def struct_edit_problem(old, new, renames=None, allowed=()):
         am = {d["name"].lower(): d for d in a["members"]}
         bm = {d["name"].lower(): d for d in b["members"]}
         if set(am) != set(bm):
-            add = sorted(set(bm) - set(am))
-            gone = sorted(set(am) - set(bm))
-            return ("the edit adds or removes a member of struct %s (%s); a member is a property record of its "
-                    "own, written by --add/--drop, not by editing the block (docs/COMPILE.md)"
-                    % (b["name"], (", ".join(["+" + x for x in add] + ["-" + x for x in gone]))[:160]))
-        for mn in sorted(am):
+            for mname in sorted(set(bm) - set(am)):
+                if bm[mname].get("inline"):
+                    return ("the edit adds struct %s's member %r with an inline `%s`; an inline type is an "
+                            "export of its own (docs/COMPILE.md)"
+                            % (b["name"], bm[mname]["name"], bm[mname]["inline"].get("kind")))
+                badm = uv.unfitted(bm[mname]["modifiers"])
+                if badm:
+                    return ("the added member %s.%s carries a modifier whose bit is not measured (%s); the "
+                            "writer refuses it rather than guessing a `PropertyFlags` word (docs/COMPILE.md)"
+                            % (b["name"], bm[mname]["name"], ", ".join(sorted(set(badm)))))
+            for mname in sorted(set(am) - set(bm)):
+                if am[mname].get("inline"):
+                    return ("the edit removes struct %s's member %r that declares an inline `%s`; an inline "
+                            "type is an export of its own (docs/COMPILE.md)"
+                            % (b["name"], am[mname]["name"], am[mname]["inline"].get("kind")))
+        for mn in sorted(set(am) & set(bm)):
             da, db = am[mn], bm[mn]
             ia, ib = da.get("inline"), db.get("inline")
             if ia or ib:
@@ -552,7 +565,9 @@ def check(path):
             ("\tvar() float X, Y;", "\tvar() byte X, Y;", "primitive member type change"),
             ("\tvar() float X, Y;", "\tvar() actor X, Y;", "named member type change"),
             ("\tvar() float X, Y;", "\tvar() array<actor> X, Y;", "member scalar->array"),
-            ("\tvar() array<byte> B;", "\tvar() byte B;", "member array->scalar")):
+            ("\tvar() array<byte> B;", "\tvar() byte B;", "member array->scalar"),
+            ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() byte E;", "member added"),
+            ("\tvar() byte B;\r\n", "", "member removed")):
         why = struct_edit_problem(base, base.replace(old, new, 1))
         if why is not None:
             print("FAIL uscript-structs: a %s edit was refused: %r" % (label, why))
@@ -560,7 +575,8 @@ def check(path):
     # an inline enum on a struct member is the Enum rule's edit (enums are scored by uscript-enums), so a
     # change inside it is not refused here; a member's own signature or set is.
     for old, new, label in (
-            ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() byte E;", "member added"),
+            ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() enum ENew { E1 } F;", "inline-enum member added"),
+            ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() repnotify byte E;", "unfitted added member modifier"),
             ("\tvar() byte B;", "\tvar() delegate<OnDone> B;", "delegate member type change"),
             ("\tvar() byte B;", "\tvar() repnotify byte B;", "unfitted member modifier"),
             ("struct Plain\r\n", "struct abstract Plain\r\n", "unfitted struct modifier")):
@@ -568,6 +584,11 @@ def check(path):
         if why is None:
             print("FAIL uscript-structs: a %s was not refused" % label)
             return 1
+    inl = ("class Probe extends Actor;\r\n"
+           "struct WithInline\r\n{\r\n\tvar() byte B;\r\n\tvar() enum EIn { A } F;\r\n};\r\n")
+    if struct_edit_problem(inl, inl.replace("\tvar() enum EIn { A } F;\r\n", "")) is None:
+        print("FAIL uscript-structs: removing a member that declares an inline enum was not refused")
+        return 1
     if struct_edit_problem(base, base + "struct Extra\r\n{\r\n\tvar() byte Q;\r\n};\r\n") is None:
         print("FAIL uscript-structs: an added struct declaration was not refused")
         return 1

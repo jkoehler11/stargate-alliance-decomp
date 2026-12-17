@@ -2058,7 +2058,8 @@ by name: those are unmeasured words, not guesses. An
 inline **enum**'s member list and any enum declaration's entries compile into their `Enum` export payload (the
 section below); a `struct` block's modifier words, its `extends` base and member fields compile into its
 `Struct` export and their property records (the section below); a declaration's **name** compiles into its
-export record (the rename section below), while a struct's member set is still refused. Measured through
+export record (the rename section below). **Updated 2026-12-16 (later):** a struct's member set is compiled
+too -- a member added or removed by the edit writes or cuts its record (the section at the end). Measured through
 `tools/build.sh --target hybrid --emit --edit …`:
 
 | edit | result |
@@ -2120,7 +2121,8 @@ moved. `uscript-enums.py --check` drives the parser on a synthetic class (commen
 inline enum, a capitalised `Enum`, a struct-owned enum), the edit rule (entry change and rename admitted; add
 and remove refused) and the artifact's verdicts; `uscript-package.py --check` drives the enum edit, the add
 refusal and the `[0][0][Next][count]` encoder. **What this does not prove.** Nothing boots: the edited package
-is the disc experiment's input; a struct's member set (adding or removing a member) is still refused.
+is the disc experiment's input; a struct's member set (adding or removing a member) compiles since the end of
+this page.
 
 ## A class text's `struct` declaration compiles into its `Struct` export and its members' records (measured 2026-12-16)
 
@@ -2173,7 +2175,7 @@ and rewrites the front and the record together. Measured through `tools/build.sh
 front `[0, 71, 1, 0, 852, 34]` beside `Box` 0. An unknown base is refused by name (`Object.Plane: the base
 'Boxx' resolves to 0 Struct export(s) and 0 import(s); cannot write Super`, stage `repack` FAIL — measured).
 **What this does not prove.** Nothing boots: the edited package is the disc experiment's input; a struct's
-member set is a record-set edit and belongs to `--add`/`--drop` (its name compiles in the next section).
+member set compiles since the end of this page (its name compiles in the next section).
 
 ## A declaration's name compiles into its export record (measured 2026-12-16)
 
@@ -2195,7 +2197,8 @@ The rule follows the record's other name-bearing fields:
   delegate type change is still refused by name (primitive, named, pointer, `array<>` element and scalar <->
   `array<>` type changes compile -- the sections below and at the end).
 
-Adding or removing a declaration, and a struct member set change, are still refused. Measured through
+Adding or removing a declaration is still refused (a struct member set change compiles since the end of this
+page). Measured through
 `tools/build.sh --target hybrid --emit --edit`:
 
 | edit on `IpDrv` (shipped 83,120 bytes, sha `669c831b...`) | result |
@@ -2622,7 +2625,8 @@ refused by name.
    but one). An enum declaration's member list compiles into its `Enum` export payload (`inventory/enum_exports.csv`,
    the section above); a `struct` declaration's modifier words compile into its `Struct` export's
    `StructFlags` dword and each member into its property record (`inventory/struct_exports.csv`, the
-   section above), **178 of 178** and **854 of 854**, while a struct's member set is still refused; an enum
+   section above), **178 of 178** and **854 of 854**, and a struct member set edit compiles since the end of
+   this page; an enum
    or struct declaration's **name** compiles into its export record and reverses byte for byte (the rename
    section below); a function/event declaration's **modifier words** compile into its `FunctionFlags` dword
    and a `var`'s **`[n]`** into its record's `ArrayDim` (the section above: 9,683 of 9,683 and 11,416 of
@@ -2792,7 +2796,8 @@ operand still names the removed export 1295`.
 
 **What it does not prove.** Nothing boots; **updated 2026-12-16:** an inline `enum` `var` and a body-bearing
 `delegate` are added back at the end of this page, and an inline `struct` `var` is added back there too; a
-`var` added back with a default value and a middle removal from the name table stay refused.
+`var` added back with a default value also writes its tag since the end of this page (a `--default-edit`
+after the `--add`); a middle removal from the name table stays refused.
 
 ## A standalone `enum` declaration drops, and its `Enum` export goes with it (measured 2026-12-16)
 
@@ -2814,8 +2819,8 @@ Measured through `tools/build.sh --target hybrid --emit --drop IpDrv/MasterServe
 |---|---|
 | `IpDrv/MasterServerUplink.enum:EServerToMaster` | export 430 cut, `IpDrv.u` 83,120 -> **82,932**, exports 534 -> **533**; text 4,301 -> **4,146** characters (-155, -10 lines); 166 export fields and 93 payload fronts renumbered, 1 property record's reference moved, 0 body operands, 0 defaults references; 77 pairs exact / 0 differ, 83 bodies emitted |
 
-**What it does not prove.** Nothing boots; adding a standalone `enum` declaration and a struct's member set
-stay refused by name; a middle removal from the name table is still refused.
+**What it does not prove.** Nothing boots; adding a standalone `enum` declaration stays refused by name (a struct member set edit compiles
+since the end of this page); a middle removal from the name table is still refused.
 
 
 ## A standalone `enum` declaration is added back with its `Enum` export (measured 2026-12-16)
@@ -2859,7 +2864,7 @@ through `tools/build.sh --target hybrid --emit --add GUI/GUIComponent.delegate:O
 **What neither section proves.** Nothing boots: the edited packages are the disc experiment's input (the
 runtime stream owns it). **Updated 2026-12-16:** an inline `enum` `var` and a body-bearing `delegate` are
 added back in the sections at the end of this page, and an inline `struct` `var` is added back there too; a
-struct's member set and a middle removal from the name table stay refused.
+struct's member set compiles since the end of this page; a middle removal from the name table stays refused.
 
 ## The chain relink and the `Enum`/`Const`/`PointerProperty` fronts (corrected 2026-12-16)
 
@@ -2963,7 +2968,8 @@ reference and the same record class where the kind did not change (`ObjectProper
 `array<int>` `Inner`). `tools/uscript-package.py --check` drives the gate's admission of the named shapes
 and its admission of the scalar <-> `array<>`, primitive <-> named and `pointer` changes below and its refusal of
 a delegate type change. **What this does not prove.** Nothing boots (the disc experiment belongs to the
-runtime stream); a delegate type change and a struct's member set stay refused by name.
+runtime stream); a delegate type change stays refused by name (a struct member set edit compiles since the end
+of this page).
 
 
 ## An inline `struct` `var` adds back, and a `StructProperty` word is its closure (measured 2026-12-16)
@@ -3002,8 +3008,9 @@ exports 534 -> **536**, the `ArrayProperty` 15 bytes with its `Inner` reference 
 member, a nested string, a primitive/name/class-only struct, a chain that terminates) and `element_spec` on
 a struct with no census row.
 
-**What this does not prove.** Nothing boots (the disc experiment belongs to the runtime stream); a struct's
-member set, a `var` added back with a default value, and a middle removal from the name table stay refused.
+**What this does not prove.** Nothing boots (the disc experiment belongs to the runtime stream); a struct member
+set edit and a `var` added back with a default value now compile (the sections at the end of this page); a
+middle removal from the name table stays refused.
 
 
 ## Every scalar type change compiles, and a scalar <-> `array<>` writes or drops its `Inner` (measured 2026-12-16)
@@ -3020,7 +3027,8 @@ struct-typed `StructProperty` goes through `struct_type_word`); a scalar change 
 appends the element's `Inner` record (`element_spec`, `property_payload`, `ArrayDim` 1), points the array's
 tail at it and moves its kind to `ArrayProperty`; an `array<X>` -> scalar change validates the old `Inner`
 record (kind, type word, `ArrayDim` 1, references), writes the scalar record and cuts the `Inner` through
-`cut_export_records` (the middle-drop renumber; one removal cut per package). The earlier
+`cut_export_records` (the middle-drop renumber; several cuts may run in one package, the end of this page).
+The earlier
 `rewrite_ref_type` helper is replaced by `rewrite_simple_type`; an `array<X>` element change still goes
 through `array_inner_rewrite`; a delegate declaration type change is still refused by name.
 
@@ -3042,5 +3050,90 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 directions, a named -> array, `type_flags` on `0x2002`/`0x400002`, `type_word_checked` for `PointerProperty`,
 `StrProperty` and an unknown struct, and a delegate refusal) and `tools/uscript-structs.py --check` admits the
 same member shapes. **What this does not prove.** Nothing boots (the disc experiment belongs to the runtime
-stream); a delegate type change and a struct's member set stay refused by name; bit patterns outside the
+stream); a delegate type change stays refused by name (a struct member set edit compiles since the end of this
+page); bit patterns outside the
 declaration's own modifiers and type word are refused rather than guessed.
+
+
+
+
+## An added `var` with a default edit compiles its tag (measured 2026-12-16)
+
+`--add PACKAGE/CLASS.var:NAME` plus a `--default-edit` for the same property used to fail at stage 4b:
+`defaults-streams FAIL`, `UWindow.UWindowDialogControl: refused undeclared`. Two things were missing: the
+defaults compiler types every tag from the shipped inventory (`inventory/class_properties.csv`), which has no
+row for a property the merged text has just gained, and the property's name is not in the shipped name table
+yet -- the writer appends it at stage 6.
+
+* `tools/uscript-defaults.py`'s `tree_var_meta` reads the merged tree text's class-level `var` declarations
+  (`tools/uscript-vars.py`'s `parse_class_vars`) into the same `(kind, friendly_type)` pair the inventory
+  carries (`U`-prefixed kind, the declaration's type text); `meta_for` falls back to it when the shipped
+  inventory has no row for the property.
+* `View.name` / `View.name_any` allocate a **pending** index for a property name the table lacks --
+  `len(pkg.names) + k` for the k-th pending name in the run -- and record `(name, index)`; the run writes
+  `pending.csv` beside `manifest.csv`.
+* `tools/uscript-package.py` reads `pending.csv` (`pending_names`) and, after its own add path appended the
+  names, checks `pending_problem`: the table at that index must spell the property, or the package is refused.
+
+Measured through `tools/build.sh --target hybrid --emit --add UWindow/UWindowDialogControl.var:ProbeVal=FILE
+--default-edit UWindow/UWindowDialogControl.ProbeVal=7` (every stage PASS, manifest **17 identical + 1 expected
+edit**, 1 class stream written, 0 refused; `pending.csv` row `UWindowDialogControl,ProbeVal,1388`):
+`UWindow.u` 652,275 -> **652,337** bytes. Read back from the written package: the defaults block carries a
+`ProbeVal` tag of type `Int` (size 4, value 7) naming index **1388**, `pkg.names[1388] == "ProbeVal"`, and the
+new record is export 3446 `IntProperty`, outer the class export, name index 1388. Without the change the same
+command failed at `defaults-streams` with `refused undeclared`.
+
+**What this does not prove.** Nothing boots. The pending index assumes the added property is the next name the
+writer appends: any other name appended ahead of it is caught by `pending_problem` as a refusal, which a build
+with two appended names has not exercised; a non-scalar default goes through the same encoder the shipped
+blocks do and was not built.
+
+## A struct member is added or removed by an `--edit` (measured 2026-12-16)
+
+`tools/uscript-structs.py`'s `struct_edit_problem` admits a struct declaration whose **member set** changes
+(refusing only a member that declares its own inline `enum`/`struct`, and an added member whose modifier word
+has no measured bit), and `tools/uscript-package.py`'s `apply_struct_edits` writes it:
+
+* an **added** member is appended to the export table as a property record (the `add_struct_export` rule: the
+  type word, the modifier bits and the `0x80000` member baseline bit, its `array<X>` `Inner` record beside
+  it), its name and category appended to the name table when absent, and linked into the `Struct` export's
+  `Children` chain at its declaration position (`link_member`);
+* a **removed** member's record is cut with its `outer` descendants after the surviving chain is relinked
+  past it (the `Struct` front's slot 4 and the surviving predecessor's `Next` re-pointed), through
+  `cut_export_records`' middle-drop renumber.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical +
+1 expected edit**, nothing boots):
+
+| edit | result |
+|---|---|
+| `IpDrv/MasterServerClient` `struct QueryData`: add `var() int ProbeField;` | `IpDrv.u` 83,120 -> **83,190** bytes, exports 534 -> 535; new export 535 `IntProperty` 12 bytes outer `QueryData`, `QueryType`'s `Next` 0 -> 535 (its record 14 -> 15 bytes); chain `499 Key -> 500 Value -> 501 QueryType -> 535 ProbeField -> 0` |
+| `IpDrv/MasterServerClient` `struct QueryData`: add `var(ProbeCat) array<int> ProbeArr;` | `IpDrv.u` 83,120 -> **83,247**, exports 534 -> 536; export 535 `ArrayProperty` flags `0x480001` (type word + member bit + category) referencing `Inner` 536 `IntProperty` 12 bytes; names 445 -> 447 (`ProbeArr`, `ProbeCat`) |
+| `IpDrv/MasterServerClient` `struct QueryData`: remove `var() string Value;` | `IpDrv.u` 83,120 -> **83,069**, exports 534 -> 533; record 500 cut, `QueryType` 501 -> 500, chain `499 Key -> 500 QueryType -> 0`, 77 pairs exact / 0 differ |
+| `IpDrv/ClientBeaconReceiver` inline `struct BeaconInfo`: add `var int ProbeTag;` | `IpDrv.u` 83,120 -> **83,184**, exports 534 -> 535 |
+
+`tools/uscript-structs.py --check` drives the member-set edit (added and removed admitted; an inline-typed
+added or removed member refused; an unfitted added-member modifier refused) and `tools/uscript-package.py
+--check` moves its `struct member add` fixture to the admitted list and adds the inline and unfitted refusals.
+
+**What this does not prove.** Nothing boots. An added or removed member that declares an inline type is
+refused by name, a removal beside `--drop`/`--add` is refused by the existing `allow_cut` rule, and a member
+removal together with another cut in the same package was not built.
+
+## Several removal cuts compile in one package (measured 2026-12-16)
+
+`book["cut_used"]` (one removal cut per package) is now a count, `book["cuts"]`: `cut_export_records` and
+`apply_signature_edits`' inline pass each renumber against the table as it stands, so a second cut's numbers
+are the post-first-cut ones and `cur_to_shipped` has already been filtered to the survivors. A cut beside
+`--drop`/`--add` is still refused (`book["allow_cut"]`). Measured through `tools/build.sh --target hybrid
+--emit --edit` with two classes of `AmbientCreatures`, each dropping a function parameter (every stage PASS,
+manifest **17 identical + 1 expected edit**, 97 bodies emitted, nothing boots): `FishBase.AnimEnd(int
+Channel)` -> `AnimEnd()` and `HerdAnimal.NotifyPhysicsVolumeChange(PhysicsVolume NewVolume)` ->
+`NotifyPhysicsVolumeChange()` give `AmbientCreatures.u` 73,342 -> **73,249** bytes (3 payloads resized, 0
+refused, 68 pairs exact / 0 differ, 7 state pairs exact). Before the change the same command failed at
+`repack` with `FishBase.animend: another class in this package already removes a signature record; one
+removal cut per package is compiled here`.
+
+**What this does not prove.** Nothing boots; a second cut in the same package that is itself a struct member
+removal (both calls go through `cut_export_records`) was not built, and a cut beside `--drop`/`--add` stays
+refused.
