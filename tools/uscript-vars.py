@@ -355,7 +355,9 @@ def _split_top(text):
     return segs
 
 
-VAR_START = re.compile(r"(?mi)^[ \t]*var\b")
+# A declaration need not start its line: an inline `struct` body written on one line (`var() struct S { var int A; } X;`)
+# has its members after a `{` or `;`, and depth 0 is what separates a class-level declaration from a body local.
+VAR_START = re.compile(r"(?mi)(?:^[ \t]*|\b)var\b")
 
 
 def parse_class_vars(text, masked=None):
@@ -661,6 +663,13 @@ def check(path):
         "} Shape;\n")[0]
     if not moved or moved[0]["inline"]["body_key"] == dm["shape"]["inline"]["body_key"]:
         print("FAIL uscript-vars: an inline enum's member list does not move its body key")
+        return 1
+    ol_decls, ol_prob = parse_class_vars("class Probe extends Object;\n"
+                                         "var() struct Outer { var int A; var() struct Inner { var int B; } In; } O;\n")
+    if ol_prob or len(ol_decls) != 1 or not ol_decls[0].get("inline") \
+            or ol_decls[0]["inline"]["name"] != "Outer" \
+            or ol_decls[0]["inline"]["body_key"] != "{ var int A; var() struct Inner { var int B; } In; }":
+        print("FAIL uscript-vars: a one-line nested inline struct reads %r" % (ol_decls,))
         return 1
     dims = parse_class_vars("class Probe extends Object;\nconst N = 4;\nvar int A[N];\nvar float B[3];\n"
                             "var string C;\n")[0]

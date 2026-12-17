@@ -3580,6 +3580,19 @@ report cites file-level evidence for each claim.
       where it is uniform. Refused by name: an inline `struct` `var`, an `array<>` element with no type-word row,
       a `var` the class's defaults block sets or a `replication { }` entry names. `docs/COMPILE.md`,
       `docs/REBUILD.md`, `docs/L1_READINESS.md`, `docs/UNKNOWNS.md` U70; nothing boots.
+      **The class declaration's modifier words are a measured rule (2026-12-17):** `tools/uscript-classflags.py`
+      (`make class-flags`, `inventory/class_decl_words.csv` + `inventory/class_flags_rule.csv`, `--check` in
+      `make ci`) scores own bits (`abstract`, `noexport`, `nativereplication`, `exportstructs`, `cacheexempt`,
+      `hidedropdown`) and inherited bits (nearest declaration in the class chain wins, negating word clears:
+      `native`, `transient`, `placeable`, `editinlinenew`, `collapsecategories`, `allowsavegame`,
+      `forcecleanup`, `perobjectconfig`, `dontcollapsecategories`) over **2,204 of 2,204** located class records
+      (mask 0xCC07F5B, 0 bad), places the dword by its sixteen-zero witness on the **115** classes
+      `class_record_chain.csv` does not locate (115 of 115 unique), and `--edit` writes it (`LevelInfo`
+      +`transient` 0x4000836 -> 0x400083E, `TexModifier` -`noteditinlinenew` 0x2012 -> 0x3012, unlocated
+      `CacheManager` +`editinlinenew` 0x11A -> 0x111A); a nested inline `struct` member written on one line
+      parses (`parse_class_vars` no longer needs `var` at a line start; census 11,416 of 11,416 identical,
+      `MasterServerClient` 83,120 -> 83,483, exports 534 -> 540). `docs/COMPILE.md`, `docs/L1_READINESS.md`,
+      `docs/UNKNOWNS.md` U62/U63/U67; nothing boots.
 - [~] 6.3 Ensure deterministic output (fixed timestamps, sorted names) so rebuilt packages diff cleanly between runs.
       **Measured for generated payloads (2026-11-30), still not claimed for a compiler.** Payloads are no longer
       only copied: stage 5-6 writes them from the emitter's output, and **two independent emit runs of the same
@@ -24881,3 +24894,40 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Gates.** `make ci` (`uscript-package --check` drives the delegate rule, `class_declaration`,
   `rewrite_class_flags`, the inline-struct numbering helpers and the gate's admission/refusals),
   `sh -n tools/build.sh`, the three measured builds above, the artifact index/hashes loop (unchanged).
+
+
+### Execution notes (2026-12-17, inherited class modifier words, the unlocated ClassFlags witness and a one-line nested inline struct compile)
+
+- **Task.** PLAN 6.1's compile stage: the last refusal lines of the previous note -- the unmodelled class
+  declaration modifier words (inherited through `CLASS_Inherit`, or negated by a partner word), the 115
+  classes `class_record_chain.csv` does not locate, and a nested inline `struct` member written on one line.
+- **The rules.** New `tools/uscript-classflags.py` (`--census` + `--check`) and artifacts
+  `inventory/class_decl_words.csv` (per class: own mods, located flag, `flags_pos`, witness candidates,
+  `flags_ok`) and `inventory/class_flags_rule.csv` (per word: mode, negate, mask, classes, located, bad).
+  `tools/uscript-package.py`: `CLASS_OWN_BITS` (`abstract` 0x1, `noexport` 0x100, `nativereplication` 0x800,
+  `exportstructs` 0x4000, `cacheexempt` 0x800000, `hidedropdown` 0x400000) and `CLASS_INHERITED_BITS`
+  (`native` 0x12, `transient` 0x8, `dontcollapsecategories` 0x40, `placeable` 0x200/`notplaceable`,
+  `perobjectconfig` 0x400, `editinlinenew` 0x1000/`noteditinlinenew`, `collapsecategories` 0x2000/
+  `dontcollapsecategories`, `allowsavegame` 0x4000000/`dontsavegame`, `forcecleanup` 0x8000000),
+  `CLASS_FLAG_MASK` 0xCC07F5B, `class_flag_expected` (nearest declaration wins; own overrides ancestor),
+  `class_flag_tables`, `class_super_map`, `class_ancestor_words`, `rewrite_class_flags` (position + old/new
+  bits, preserves unmasked bits) and `apply_class_flag_edits`. `tools/uscript-vars.py`: `VAR_START` matches a
+  depth-0 `var` on any line (`(?:^[ \t]*|\b)var\b`), with one-line nested-struct probes in `uscript-vars.py
+  --check` and `uscript-structs.py --check`.
+- **Measured** (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, manifest **17 identical +
+  1 expected edit**, nothing boots): `Engine/LevelInfo` +`transient` gives `Engine.u` 3,090,635 -> **3,090,645**,
+  `ClassFlags` 0x4000836 -> 0x400083E; `Engine/TexModifier` -`noteditinlinenew` gives 3,090,635 -> **3,090,616**,
+  0x2012 -> 0x3012; the unlocated `Engine/CacheManager` +`editinlinenew` gives 3,090,635 -> **3,090,649**, 0x11A
+  -> 0x111A; `IpDrv/MasterServerClient` one-line nested inline struct member gives `IpDrv.u` 83,120 ->
+  **83,483**, exports 534 -> 540, names 445 -> 450. The census reads **2,204 of 2,204** rule agreement (0 bad),
+  witness unique 2,204 of 2,204 located and 115 of 115 unlocated; the class-var census still reproduces 11,416
+  of 11,416 rows byte for byte.
+- **Docs.** `docs/COMPILE.md` (three new sections and three stale refusal sentences corrected in place),
+  `docs/L1_READINESS.md`, `docs/UNKNOWNS.md` U62/U63/U67 updated in place, this note. `Makefile` gains
+  `class-flags` (+ help line); the artifact index/hashes loop and `make ci` regenerated.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); a middle removal from
+  the name table, `config(...)`/`hidecategories`/`instanced`/`safereplace` class words and `extends`/`within`
+  stay refused.
+- **Gates.** `make ci` (`uscript-classflags --check`, `uscript-package --check`, `uscript-vars --check`,
+  `uscript-structs --check`, `sh -n tools/build.sh`), the four measured builds above, the artifact
+  index/hashes loop.

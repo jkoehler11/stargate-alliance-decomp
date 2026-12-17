@@ -2192,3 +2192,28 @@ payload unchanged 868 bytes; every stage PASS, manifest 17 identical + 1 expecte
 `Children` 536 `A` -> 537 `ProbeDeep` Struct (`Children` 538 `C`) -> `Next` 539 `Deep` -> 540 `Cb`
 `DelegateProperty` reference 272 `Function OnQueryFinished`; 541 `ProbeField` reference 535. Every stage PASS,
 manifest 17 identical + 1 expected edit. Nothing boots (`docs/COMPILE.md`).
+
+
+## A class declaration's inherited modifier words write their ClassFlags bits (measured 2026-12-17)
+
+`tools/uscript-classflags.py` (`make class-flags`, `inventory/class_decl_words.csv` + `inventory/class_flags_rule.csv`,
+`--check` in `make ci`) measures the class declaration modifier rule: own bits (`abstract`, `noexport`,
+`nativereplication`, `exportstructs`, `cacheexempt`, `hidedropdown`) and inherited bits (the nearest declaration in
+the class chain wins, a negating word clears: `native`, `transient`, `placeable`/`notplaceable`,
+`editinlinenew`/`noteditinlinenew`, `collapsecategories`/`dontcollapsecategories`,
+`allowsavegame`/`dontsavegame`, `forcecleanup`, `perobjectconfig`, `dontcollapsecategories`). The union mask is
+0xCC07F5B and `ClassFlags & 0xCC07F5B` equals the rule on **2,204 of 2,204** located class records. The
+sixteen-zero witness places the dword on the **115 of 2,319** classes `class_record_chain.csv` does not locate
+(115 of 115 unique). Three builds wrote it: `Engine/LevelInfo` +`transient` 0x4000836 -> 0x400083E (`Engine.u`
+3,090,635 -> 3,090,645), `Engine/TexModifier` -`noteditinlinenew` 0x2012 -> 0x3012 (3,090,635 -> 3,090,616), and
+the unlocated `Engine/CacheManager` +`editinlinenew` 0x11A -> 0x111A (3,090,635 -> **3,090,649**); every stage
+PASS, manifest 17 identical + 1 expected edit, nothing boots (`docs/COMPILE.md`).
+
+
+## A nested inline struct member declared on one line compiles (measured 2026-12-17)
+
+`uscript-vars.parse_class_vars` now matches a depth-0 `var` on any line, not only at a line's start, so a
+nested inline `struct` member written on one line reads; the class-var census still reproduces 11,416 of 11,416
+rows byte for byte. Measured through `tools/build.sh --target hybrid --emit --edit IpDrv/MasterServerClient`:
+`IpDrv.u` 83,120 -> **83,483**, exports 534 -> 540, names 445 -> 450; every stage PASS, manifest 17 identical + 1
+expected edit, nothing boots (`docs/COMPILE.md`).

@@ -592,6 +592,16 @@ def check(path):
     if any(d["problems"] for d in decls):
         print("FAIL uscript-structs: synthetic declarations carry a parse problem")
         return 1
+    oneline = ("class Probe extends Actor;\r\n"
+               "var() struct Outer { var int A; var() struct Inner { var int B; } In; } O;\r\n")
+    sods = {d["name"]: d for d in parse_struct_decls(oneline)}
+    if sorted(sods) != ["Inner", "Outer"] or any(d["problems"] for d in sods.values()) \
+            or [m["name"] for m in sods["Outer"]["members"]] != ["A", "In"] \
+            or not sods["Outer"]["members"][1].get("inline") \
+            or sods["Outer"]["members"][1]["inline"]["name"] != "Inner" \
+            or [m["name"] for m in sods["Inner"]["members"]] != ["B"]:
+        print("FAIL uscript-structs: a one-line nested inline struct reads %r" % (sods,))
+        return 1
     if len(struct_spans(base)) != 4:
         print("FAIL uscript-structs: synthetic class yields %d struct spans (want 4)" % len(struct_spans(base)))
         return 1

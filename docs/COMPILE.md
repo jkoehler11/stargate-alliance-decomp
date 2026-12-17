@@ -2109,9 +2109,9 @@ case-insensitive and keeps the first spelling; the text list matches the shipped
 `apply_enum_edits` rewrites that `Enum` export payload — `Next` carried from the shipped payload, the count
 recomputed, each entry resolved to the name table's existing index case-insensitively or its spelling appended
 with the measured `NAME_FLAGS` word (`inventory/name_flags.csv`), the export resized and the header count
-written. Adding or removing an enum declaration stays refused by name; renaming one compiles into the
-export record's `name` (the rename section below). A `struct` declaration's modifier words and member
-records compile (the section above).
+written. A standalone `enum` declaration drops and is added back with its `Enum` export (the sections below);
+renaming one compiles into the export record's `name` (the rename section below). A `struct`
+declaration's modifier words and member records compile (the section above).
 
 | edit to `IpDrv/TcpLink` (`tools/build.sh --target hybrid --emit --edit`) | result |
 |---|---|
@@ -3438,7 +3438,7 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 `tools/uscript-structs.py --check` and `tools/uscript-package.py --check` drive the inline-struct member add
 and remove; `--check` still refuses an unfitted member modifier; a delegate member and a nested inline
 `struct` member compile since the section at the end of this page (the nested `struct` with each of its own
-members on its own line -- `parse_class_vars` reads `var` at a line's start).
+members on its own line, and written on one line too since the last section of this page).
 
 **What it does not prove.** Nothing boots. A member of the inner struct that is itself an `array<>`, a nested
 inline `struct` or a `delegate<X>` compiles since the section at the end of this page; the
@@ -3532,16 +3532,20 @@ the recorded `store_flags` on the **62 of 62** rows that carry one, and four cla
 their bits two-sided over the whole corpus -- `abstract` (bit 0) 105 vs 0, `noexport` (bit 8) 35 vs 0,
 `perobjectconfig` (bit 10) 2 vs 0, `exportstructs` (bit 14) 7 vs 0 (declaring vs non-declaring). `transient`
 (19 vs 17) and `placeable` (114 vs 480) are inherited through `CLASS_Inherit`, and `editinlinenew` (164 vs 515)
-and `collapsecategories` (22 vs 313) have non-declaring carriers, so those words (and `config(...)`, `native`,
-etc.) stay refused by name.
+and `collapsecategories` (22 vs 313) have non-declaring carriers. The section at the end of this page measures
+that inheritance as a rule (the nearest declaration in the class chain wins, a negating word clears the bit),
+adds `allowsavegame`, `forcecleanup`, `nativereplication`, `cacheexempt` and `hidedropdown`, and locates the
+115 classes the chain rows above do not. `config(...)`, `hidecategories`, `instanced` and `safereplace` stay
+refused by name.
 
-`tools/uscript-package.py`: `CLASS_FLAG_BITS`/`CLASS_FLAG_MASK`/`class_flag_word` are the rule;
-`class_declaration` reads the active `class NAME extends BASE <mods>;` declaration (comments and strings
-blanked, `config(Engine)` kept as one normalised token) for the gate; `uncompiled_edit_problem` excludes the
-declaration tokens from the edit canon when the change is only modelled modifier word(s) and refuses a class
-rename, an `extends`/`within` change and an unmodelled word; `rewrite_class_flags` validates the shipped dword
-against the old declaration's rule and the zero witness before rewriting the four bytes in place, and
-`apply_class_flag_edits` is called on every edited class.
+`tools/uscript-package.py`: `CLASS_OWN_BITS`/`CLASS_INHERITED_BITS`/`CLASS_FLAG_MASK`/`class_flag_expected` are
+the rule (the tables mirror `inventory/class_flags_rule.csv`); `class_declaration` reads the active
+`class NAME extends BASE <mods>;` declaration (comments and strings blanked, `config(Engine)` kept as one
+normalised token) for the gate; `uncompiled_edit_problem` excludes the declaration tokens from the edit canon
+when the change is only modelled modifier word(s) and refuses a class rename, an `extends`/`within` change and
+an unmodelled word; `rewrite_class_flags` validates the shipped dword against the old declaration's rule and
+the sixteen-zero witness before rewriting the four bytes in place, and `apply_class_flag_edits` is called on
+every edited class.
 
 Measured through `tools/build.sh --target hybrid --emit --edit Engine/LevelInfo=$WORK/LevelInfo_edit.uc`
 (`noexport` added to the class declaration; every stage PASS, manifest **17 identical + 1 expected edit**,
@@ -3551,8 +3555,9 @@ drives `class_declaration` (a commented `// abstract` is not a modifier), the ga
 and `rewrite_class_flags` on both the `front_len` and `store_head` tail shapes.
 
 **What it does not prove.** Nothing boots. A class not located in `class_record_chain.csv` (115 of 2,319) is
-refused by name when its modifiers are edited, and a change to `extends`/`within` or to an inheritable or
-unmodelled word is refused rather than cascaded.
+located by the sixteen-zero witness (the section at the end of this page) and its dword written; a change to
+`extends`/`within` or to an unmodelled word (`config(...)`, `hidecategories`, `instanced`, `safereplace`) is
+refused rather than cascaded.
 
 ## An inline-struct member that is itself a nested inline `struct` or a `delegate<X>` compiles with the member (measured 2026-12-17)
 
@@ -3574,5 +3579,86 @@ reference 537, 540 `Cb` `DelegateProperty` flags 0x480000 reference 272 `Functio
 `ProbeField` `StructProperty` reference 535. `--check` drives the numbering and chain-head helpers.
 
 **What it does not prove.** Nothing boots; the removal cascade for a nested inline `struct` relies on the
-existing outer-descendant cut, and a nested inline declaration written on one line is still refused because
-`parse_class_vars` reads `var` at a line's start (`docs/UNKNOWNS.md` U63).
+existing outer-descendant cut, and a nested inline declaration written on one line compiles since the section
+at the end of this page (`parse_class_vars` matches `var` at any depth-0 position; `docs/UNKNOWNS.md` U63).
+
+
+## A class declaration's inherited modifier words write their `ClassFlags` bits (measured 2026-12-17)
+
+The class declaration's modifier words split into two kinds, and the split is a measurement, not a naming
+convention. **Own** bits are set exactly when the class's own declaration spells the word: `abstract` 0x1
+(121 classes), `noexport` 0x100 (44), `nativereplication` 0x800 (21), `exportstructs` 0x4000 (7),
+`cacheexempt` 0x800000 (3), `hidedropdown` 0x400000 (1). **Inherited** bits follow the nearest declaration in
+the class chain (`inventory/classes.csv`, own first then ancestors): a positive word sets the bit, its
+negating word clears it, and a class that spells neither keeps its parent's answer. Measured over the 2,204
+located class records (`tools/uscript-classflags.py --census`, `make class-flags`,
+`inventory/class_decl_words.csv` + `inventory/class_flags_rule.csv`, `--check` in `make ci`):
+`native` 0x12 (396 classes), `transient` 0x8 (23), `dontcollapsecategories` 0x40 (1), `placeable` 0x200
+(119, negated by `notplaceable`), `perobjectconfig` 0x400 (2), `editinlinenew` 0x1000 (176, negated by
+`noteditinlinenew`), `collapsecategories` 0x2000 (26, negated by `dontcollapsecategories`), `allowsavegame`
+0x4000000 (29, negated by `dontsavegame`), `forcecleanup` 0x8000000 (2). The union mask is **0xCC07F5B** and
+`ClassFlags & 0xCC07F5B` equals the rule on **2,204 of 2,204** located records (0 bad). `native` is on every
+class because `Core.Object` declares it; `abstract` is not inherited (children of an abstract class do not
+carry its bit).
+
+The writer (`class_flag_expected`, `class_ancestor_words`, `rewrite_class_flags`) reads the class's own mods
+and its ancestors' mods from `inventory/class_decl_words.csv` + `inventory/classes.csv`, validates the
+shipped dword's masked bits against the old declaration's expectation, and writes
+`(have & ~0xCC07F5B) | new_bits` so unmodelled engine flags are preserved. `uncompiled_edit_problem` admits
+every word in `CLASS_OWN_BITS` / `CLASS_INHERITED_BITS` and their negations.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical +
+1 expected edit**, nothing boots):
+
+| edit | result |
+|---|---|
+| `Engine/LevelInfo` +`transient` (inherited word, own declaration) | `Engine.u` 3,090,635 -> **3,090,645**; `ClassFlags` **0x4000836 -> 0x400083E** (bit 3 set), class payload 868 bytes unchanged, text +10 characters |
+| `Engine/TexModifier` -`noteditinlinenew` (own negation removed -> ancestor `Modifier`'s `editinlinenew`) | `Engine.u` 3,090,635 -> **3,090,616**; `ClassFlags` **0x2012 -> 0x3012** (bit 12 set), class payload 109 bytes unchanged, text 1,165 -> 1,146 characters |
+| `Engine/CacheManager` +`editinlinenew` (a class `class_record_chain.csv` does not locate) | `Engine.u` 3,090,635 -> **3,090,649**; `ClassFlags` **0x11A -> 0x111A** (bit 12 set), class payload 95 bytes unchanged, text 6,397 -> 6,411 characters |
+
+**What it does not prove.** Nothing boots; the edits are the disc experiment's input. `config(...)`,
+`hidecategories`, `showcategories`, `dependsOn`, `instanced` and `safereplace` remain unmodelled and refused
+by name, and a change to `extends`/`within` is still refused rather than cascaded. An `--edit` file follows
+the extracted tree's UTF-8-of-bytes convention (`tree_texts` decodes UTF-8); a raw latin-1 file whose class
+text carries a byte above 0x7f fails `tree_texts` with `UnicodeDecodeError` (measured on `Engine.CacheManager`'s
+header byte 0xa9).
+
+
+## A class record the chain file does not locate is placed by its sixteen-zero witness (measured 2026-12-17)
+
+`inventory/class_record_chain.csv` locates the class record's tail on **2,204** of the 2,319 classes. The
+other **115** had no `ClassFlags` dword the writer could find, and were refused by name when edited. The
+witness is the 42-byte tail's own shape: a candidate payload offset whose following sixteen bytes are zero
+and whose masked dword equals `class_flag_expected()`'s answer. `--census` scans every offset of each class
+export payload: on the **2,204 located** rows the witness finds exactly one candidate, and it is the chain
+file's own offset (**2,204 of 2,204**), and on the **115 unlocated** classes it finds exactly one candidate
+each (**115 of 115**, 0 missing, 0 ambiguous). `inventory/class_decl_words.csv` records per class the own mods,
+whether the chain file located it, the dword's payload offset (`flags_pos`), the witness candidate count and
+`flags_ok`; `rewrite_class_flags` reads `flags_pos` and still requires the sixteen zero bytes as its witness.
+The `Engine/CacheManager` build in the table above is the unlocated case (payload offset 48).
+
+**What it does not prove.** A candidate is a position, not a class-wide proof: the measurement is the 115 of
+115 unique answers plus the 2,204-of-2,204 agreement against the independent chain file. Nothing boots.
+
+
+## A nested inline struct member declared on one line compiles (measured 2026-12-17)
+
+`tools/uscript-vars.py`'s `VAR_START` matched a `var` only at a line's start, so an inline `struct` body
+written on one line (`var() struct ProbeOne { var int A; var() struct ProbeNest { var int C; } Deep; }
+ProbeField;`) had its members skipped and the add/edit was refused. It now matches a depth-0 `var` anywhere
+(`(?:^[ \t]*|\b)var\b`); the depth test is what separates a class-level declaration from a function-body
+local, and the census reproduces `inventory/class_var_records.csv` byte for byte (11,416 rows, 0 parse
+problems). `tools/uscript-vars.py --check` and `tools/uscript-structs.py --check` drive a one-line nested
+inline struct synthetically (outer member, nested member, both declarations read).
+
+Measured through `tools/build.sh --target hybrid --emit --edit IpDrv/MasterServerClient=$WORK/MSC_oneline.uc`
+(struct `QueryData` gains the member above, written on one line; every stage PASS, manifest **17 identical +
+1 expected edit**, nothing boots): `IpDrv.u` 83,120 -> **83,483** bytes, exports 534 -> **540**, names 445 ->
+**450**; `QueryData`'s chain gains 535 `ProbeOne` (`Struct`, outer 262 `QueryData`, `Children` 536 `A`
+`IntProperty`) -> 537 `ProbeNest` (`Struct`, outer 535, `Children` 538 `C` `IntProperty`) -> 539 `Deep`
+(`StructProperty`, outer 535, reference 537) and 540 `ProbeField` (`StructProperty`, outer 262, reference
+535).
+
+**What it does not prove.** Nothing boots; a standalone `struct` declaration written entirely on one line
+(outside a `var`) reads through the same `parse_struct_decls`/`parse_class_vars` path but was not the
+measured edit.

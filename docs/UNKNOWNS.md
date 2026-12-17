@@ -8512,7 +8512,7 @@ appended even with no table edit. Measured through `tools/build.sh --target hybr
 `IpDrv.u` 83,120 -> **83,202** bytes, `ELinkState` export 244 payload 22 -> 24 bytes (`[0][0][0][10]` + index
 445), names 445 -> **446**, manifest **17 identical + 1 expected edit**, `inventory/enum_exports.csv`
 agreeing on the written package; `--keep-size` refuses on the class text's growth (3,603 -> 3,660 bytes).
-Adding an enum declaration and a struct's member set stay refused by name (`--drop PACKAGE/CLASS.enum:NAME` removes one -- the paragraph below). **What remains
+Adding an enum declaration and a struct's member set were refused then (both compile later in this entry and in U63; `--drop PACKAGE/CLASS.enum:NAME` removes one -- the paragraph below). **What remains
 open:** a struct's member set (a record-set edit), and nothing boots the edited package — the disc
 experiment belongs to the runtime stream. **Updated 2026-12-16:** a struct's modifier words, existing
 member records and `extends` base compile (`U63`, `docs/COMPILE.md`). **Updated 2026-12-16: a declaration's
@@ -8530,7 +8530,7 @@ or appended with `NAME_FLAGS`), and links it at its declaration position among t
 closes byte for byte on `IpDrv/MasterServerUplink.enum:EServerToMaster`, `EMasterToServer` and `EHeartbeatType`,
 and `tools/build.sh --target hybrid --emit --add ...enum:EProbe` gives `IpDrv.u` 83,120 -> **83,211** bytes, exports
 534 -> **535**, names 445 -> **448**, every stage PASS and 17 identical + 1 expected edit; nothing boots.
-**Still open:** a middle removal from the name table (a struct's member set compiles since 2026-12-16, U63).
+**Still open:** a middle removal from the name table (a struct's member set compiles since 2026-12-16, U63; **updated 2026-12-17:** a nested inline `struct` member written on one line compiles too -- `parse_class_vars` matches a depth-0 `var` on any line, the census reproduces 11,416 of 11,416 rows byte for byte, and `--edit IpDrv/MasterServerClient` with `var() struct ProbeOne { var int A; var() struct ProbeNest { var int C; } Deep; } ProbeField;` on one line gives `IpDrv.u` 83,120 -> 83,483, exports 534 -> 540; every stage PASS, 17 identical + 1 expected edit, `docs/COMPILE.md`).
 
 ## U63. A class text's `struct` declaration was refused — answered: 178 of 178 exports and 854 of 854 member records agree (measured 2026-12-16)
 
@@ -8748,7 +8748,7 @@ the four `ServerGravMove*` functions' Net pair and `RepOffset` 24 dropped; `docs
 `noexport`, `perobjectconfig`, `exportstructs`) writes the `ClassFlags` dword beside the Script
 (`rewrite_class_flags`; 2,204 of 2,204 located records carry its sixteen-zero witness, 62 of 62 agree with
 `store_flags`; `Engine/LevelInfo` +`noexport` gives 0x4000836 -> 0x4000936, `Engine.u` 3,090,635 -> 3,090,644);
-the other modifier words and `extends`/`within` stay refused by name (`docs/COMPILE.md`).
+**Updated later 2026-12-17:** the inherited class modifier words compile too -- own bits are `abstract`, `noexport`, `nativereplication` 0x800, `exportstructs`, `cacheexempt` 0x800000 and `hidedropdown` 0x400000, and inherited bits follow the nearest declaration in the class chain (own first then ancestors, a negating word clears): `native` 0x12, `transient` 0x8, `dontcollapsecategories` 0x40, `placeable` 0x200 (`notplaceable` clears), `perobjectconfig` 0x400, `editinlinenew` 0x1000 (`noteditinlinenew` clears), `collapsecategories` 0x2000 (`dontcollapsecategories` clears), `allowsavegame` 0x4000000 (`dontsavegame` clears), `forcecleanup` 0x8000000. The rule reproduces `ClassFlags & 0xCC07F5B` on **2,204 of 2,204** located records (`tools/uscript-classflags.py`, `inventory/class_flags_rule.csv`, 0 bad); the sixteen-zero witness places the dword on the **115 of 2,319** classes `class_record_chain.csv` does not locate (115 of 115 unique, `inventory/class_decl_words.csv`); and builds wrote it: `Engine/LevelInfo` +`transient` 0x4000836 -> 0x400083E, `Engine/TexModifier` -`noteditinlinenew` 0x2012 -> 0x3012, unlocated `Engine/CacheManager` +`editinlinenew` 0x11A -> 0x111A (every stage PASS, 17 identical + 1 expected edit). The remaining unmodelled words (`config(...)`, `hidecategories`, `instanced`, `safereplace`) and `extends`/`within` stay refused by name (`docs/COMPILE.md`).
 
 ## U68. A declaration's signature was refused — answered: the parameter, return and local records are a scored rule, and a same-arity signature edit compiles (measured 2026-12-16)
 
