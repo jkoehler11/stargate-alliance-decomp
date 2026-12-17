@@ -9022,10 +9022,33 @@ nothing boots): `Engine/Player` `config(User)` -> `config(System)` 3,090,635 -> 
 `hidecategories(Object)` -> `hidecategories(Object,Lighting)` 3,090,635 -> 3,090,645; `Engine/FinalBlend`
 `showcategories(Material)` -> `showcategories(Object)` 3,090,635 -> 3,090,634. `ClassFlags` is not written:
 the 407 classes declaring `config(...)` split 406/1 on bit 0x4 while 1,155 non-declaring classes also carry
-it. **What remains open:** a class whose closing group does not parse (1,335 of 2,319) refuses these edits by
-name (`Engine/GameInfo` `config(Tweak_MP_GameModes)` -> `config(User)`: stage 6 FAIL naming the class);
-adding or removing a `config(...)` word has no rule (the record carries `System`/`UCMenu`/`User` without a
-declaration); a fresh name is appended as the declaration spells it lowercased; `dependsOn(...)`, `instanced`,
-`safereplace` and `extends`/`within` stay refused. Also measured: a raw latin-1 `--edit` file reads through
-`tree_texts`' latin-1 fallback (`Engine/CacheManager` +`editinlinenew`, 3,090,635 -> 3,090,650, `ClassFlags`
-0x11A -> 0x111A).
+it. **What remains open:** the 662 classes whose closing group is not located (427 with a run the rule does
+not place, 235 with none) refuse these edits by name; a fresh name is appended as the declaration spells it
+lowercased; `dependsOn(...)` and `extends`/`within` stay refused. Also measured: a raw latin-1 `--edit` file
+reads through `tree_texts`' latin-1 fallback (`Engine/CacheManager` +`editinlinenew`, 3,090,635 -> 3,090,650,
+`ClassFlags` 0x11A -> 0x111A).
+
+**Updated 2026-12-17:** the declaration rule also locates the group on **673 of the 1,152 `no-parse` runs**
+(1,657 of 2,319 located; 0 ambiguous), and `class_config_expected` (nearest `config(NAME)` in the class chain,
+else `System`) is the rule for the classes declaring none (`ConfigName` agreement **1,657 of 1,657**; 348
+declare a `config(NAME)` word and agree case-insensitively), so **adding or removing a `config(...)` word
+compiles** (measured: `Engine/Player` -`config(User)` 3,090,635 -> 3,090,619; declaration-rule rows
+`Engine/PlayerInput` `config(User)` -> `config(System)` 3,090,636 and `Engine/LevelInfo` +`config(ProbeCfg)`
+3,090,670, names 10,406 -> 10,407). `safereplace`/`instanced` are modelled; see U75.
+
+
+## U75. An inherited class modifier word's change -- the rule and a refusal until the cascade is written (measured 2026-12-17)
+
+`safereplace` 0x40 and `instanced` 0x200000 are inherited `ClassFlags` words (`Engine.Texture`'s 12-class
+subtree and `GUI.GUI`'s 236-class subtree carry them; the mask is 0xCE07F5B and the rule agrees on 2,204 of
+2,204 located records), and `dontcollapsecategories` is only `collapsecategories`'s negation (clears 0x2000)
+because its one declaring class also declares `safereplace`. An inherited word's change moves every descendant
+that does not spell the word itself, across packages: `Engine.Texture` 11 (4 `Engine`, 7 `Fire`),
+`Engine.TexModifier` 1 (`TexMatrix`), `GUI.GUI` 235 (138 `GUI`, 97 `StargateMenus`). The writer rewrites only
+the edited class's dword and `--only` compiles only its package, so `changed_flag_descendants` enumerates the
+moved descendants and `apply_class_flag_edits` refuses such an edit by name (`Engine/Texture` -`safereplace`
+fails stage 6 `repack` rc=1 naming 11 descendants in engine, fire). **What remains open:** the cascade itself
+(rewriting the affected packages' dwords in the same build); `extends`/`within` and `dependsOn(...)` class
+declaration edits stay refused. The `Engine.TexModifier` -`noteditinlinenew` build that opened
+`TexMatrix`'s expectation gap is corrected in `docs/COMPILE.md`. An edit of an **own** word (e.g.
+`abstract`) or a change to a word a descendant spells itself moves nothing and still compiles.

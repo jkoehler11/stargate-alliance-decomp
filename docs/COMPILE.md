@@ -3536,8 +3536,8 @@ and `collapsecategories` (22 vs 313) have non-declaring carriers. The section at
 that inheritance as a rule (the nearest declaration in the class chain wins, a negating word clears the bit),
 adds `allowsavegame`, `forcecleanup`, `nativereplication`, `cacheexempt` and `hidedropdown`, and locates the
 115 classes the chain rows above do not. `config(...)` and `hidecategories`/`showcategories` compile into the
-record's closing group (the sections at the end of this page); `instanced` and `safereplace` stay refused by
-name.
+record's closing group, and `safereplace`/`instanced` write their inherited bits (the sections at the end of
+this page).
 
 `tools/uscript-package.py`: `CLASS_OWN_BITS`/`CLASS_INHERITED_BITS`/`CLASS_FLAG_MASK`/`class_flag_expected` are
 the rule (the tables mirror `inventory/class_flags_rule.csv`); `class_declaration` reads the active
@@ -3557,7 +3557,8 @@ and `rewrite_class_flags` on both the `front_len` and `store_head` tail shapes.
 
 **What it does not prove.** Nothing boots. A class not located in `class_record_chain.csv` (115 of 2,319) is
 located by the sixteen-zero witness (the section at the end of this page) and its dword written; a change to
-`extends`/`within` or to an unmodelled word (`instanced`, `safereplace`) is refused rather than cascaded, and
+`extends`/`within` or to `dependsOn(...)` is refused, an inherited word whose change moves a descendant's bits
+is refused by name until the cascade is written (the section at the end of this page), and
 `config(...)`/`hidecategories(...)`/`showcategories(...)` compile their own record fields instead of a dword
 (the sections at the end of this page).
 
@@ -3595,18 +3596,21 @@ the class chain (`inventory/classes.csv`, own first then ancestors): a positive 
 negating word clears it, and a class that spells neither keeps its parent's answer. Measured over the 2,204
 located class records (`tools/uscript-classflags.py --census`, `make class-flags`,
 `inventory/class_decl_words.csv` + `inventory/class_flags_rule.csv`, `--check` in `make ci`):
-`native` 0x12 (396 classes), `transient` 0x8 (23), `dontcollapsecategories` 0x40 (1), `placeable` 0x200
+`native` 0x12 (396 classes), `transient` 0x8 (23), `safereplace` 0x40 (1), `placeable` 0x200
 (119, negated by `notplaceable`), `perobjectconfig` 0x400 (2), `editinlinenew` 0x1000 (176, negated by
-`noteditinlinenew`), `collapsecategories` 0x2000 (26, negated by `dontcollapsecategories`), `allowsavegame`
-0x4000000 (29, negated by `dontsavegame`), `forcecleanup` 0x8000000 (2). The union mask is **0xCC07F5B** and
-`ClassFlags & 0xCC07F5B` equals the rule on **2,204 of 2,204** located records (0 bad). `native` is on every
-class because `Core.Object` declares it; `abstract` is not inherited (children of an abstract class do not
-carry its bit).
+`noteditinlinenew`), `instanced` 0x200000 (1), `collapsecategories` 0x2000 (26, negated by
+`dontcollapsecategories`), `allowsavegame` 0x4000000 (29, negated by `dontsavegame`), `forcecleanup`
+0x8000000 (2). `dontcollapsecategories` is modelled only as `collapsecategories`'s negation: its one declaring
+class (`Engine.Texture`) also declares `safereplace`, so a 0x40 attribution is ambiguous by measurement, and
+`safereplace`/`instanced` take the bits the whole subtrees carry (the section at the end of this page). The
+union mask is **0xCE07F5B** and `ClassFlags & 0xCE07F5B` equals the rule on **2,204 of 2,204** located records
+(0 bad). `native` is on every class because `Core.Object` declares it; `abstract` is not inherited (children of
+an abstract class do not carry its bit).
 
 The writer (`class_flag_expected`, `class_ancestor_words`, `rewrite_class_flags`) reads the class's own mods
 and its ancestors' mods from `inventory/class_decl_words.csv` + `inventory/classes.csv`, validates the
 shipped dword's masked bits against the old declaration's expectation, and writes
-`(have & ~0xCC07F5B) | new_bits` so unmodelled engine flags are preserved. `uncompiled_edit_problem` admits
+`(have & ~0xCE07F5B) | new_bits` so unmodelled engine flags are preserved. `uncompiled_edit_problem` admits
 every word in `CLASS_OWN_BITS` / `CLASS_INHERITED_BITS` and their negations.
 
 Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical +
@@ -3615,14 +3619,16 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 | edit | result |
 |---|---|
 | `Engine/LevelInfo` +`transient` (inherited word, own declaration) | `Engine.u` 3,090,635 -> **3,090,645**; `ClassFlags` **0x4000836 -> 0x400083E** (bit 3 set), class payload 868 bytes unchanged, text +10 characters |
-| `Engine/TexModifier` -`noteditinlinenew` (own negation removed -> ancestor `Modifier`'s `editinlinenew`) | `Engine.u` 3,090,635 -> **3,090,616**; `ClassFlags` **0x2012 -> 0x3012** (bit 12 set), class payload 109 bytes unchanged, text 1,165 -> 1,146 characters |
+| `Engine/TexModifier` -`noteditinlinenew` (own negation removed -> ancestor `Modifier`'s `editinlinenew`) | `Engine.u` 3,090,635 -> **3,090,616**; `ClassFlags` **0x2012 -> 0x3012** (bit 12 set), class payload 109 bytes unchanged, text 1,165 -> 1,146 characters. **Corrected in the next note:** the build moved only the edited class's dword; `Engine.TexMatrix`, which inherits from it and declares neither word, stayed at 0x2012 where the rule now expects 0x3012 -- the writer now refuses such an edit by name (the section at the end of this page) |
 | `Engine/CacheManager` +`editinlinenew` (a class `class_record_chain.csv` does not locate) | `Engine.u` 3,090,635 -> **3,090,649**; `ClassFlags` **0x11A -> 0x111A** (bit 12 set), class payload 95 bytes unchanged, text 6,397 -> 6,411 characters |
 
-**What it does not prove.** Nothing boots; the edits are the disc experiment's input. `dependsOn`,
-`instanced` and `safereplace` remain unmodelled and refused by name, and a change to `extends`/`within` is
-still refused rather than cascaded; `config(...)`/`hidecategories(...)`/`showcategories(...)` compile their
-closing-group fields (the sections at the end of this page). An `--edit` file follows the extracted tree's
-UTF-8-of-bytes convention; a raw latin-1 file reads through the fallback at the end of this page.
+**What it does not prove.** Nothing boots; the edits are the disc experiment's input. `dependsOn` stays
+unmodelled and refused by name, `extends`/`within` changes are refused, and an inherited word's change that
+would move a descendant's bits is refused by name until the cascade is written (the section at the end of this
+page); `safereplace`/`instanced` write their bits and
+`config(...)`/`hidecategories(...)`/`showcategories(...)` compile their closing-group fields (the sections at
+the end of this page). An `--edit` file follows the extracted tree's UTF-8-of-bytes convention; a raw latin-1
+file reads through the fallback at the end of this page.
 
 
 ## A class record the chain file does not locate is placed by its sixteen-zero witness (measured 2026-12-17)
@@ -3670,40 +3676,46 @@ measured edit.
 `UClass::Serialize`'s closing group after the class record's array is a names array, one reference, the
 class's `ConfigName` name index and a second names array (`tools/class-tail-run.py`). The group parses on
 **984** of the 2,139 class records `inventory/class_tail_run.csv` places (`verdict` `names-ref-name-list`,
-`last_unit + 8` .. `block_start`); `tools/uscript-classgroup.py --census` (`make class-group`) records one row
-per located class in `inventory/class_group_rule.csv`. On those 984, **164** declare a `config(NAME)` word
-and the record's `ConfigName` agrees with it case-insensitively (**164 of 164**, 0 disagree); the shipped
-record spells the name table's own case (`config(user)` -> `User`, `config(tweak_pawns_jaffabase)` ->
-`Tweak_Pawns_JaffaBase`). The other 820 located classes carry a name with no `config(...)` word in their
-declaration (`System` 736, `UCMenu` 58, `User` 22), so adding or removing the word has no rule and stays
-refused; only a name change compiles. The `ClassFlags` dword is not touched: the 407 classes declaring
-`config(...)` split 406/1 on bit 0x4 while 1,155 that declare no `config` also carry it.
+`last_unit + 8` .. `block_start`) and the declaration rule locates **673 more** (the section below), so
+`tools/uscript-classgroup.py --census` (`make class-group`) records **1,657** rows in
+`inventory/class_group_rule.csv`. On those 1,657, **348** declare a `config(NAME)` word and the record's
+`ConfigName` agrees with it case-insensitively (**348 of 348**, 0 disagree); the shipped record spells the name
+table's own case (`config(user)` -> `User`, `config(tweak_pawns_jaffabase)` -> `Tweak_Pawns_JaffaBase`).
+`class_config_expected` is the rule for the other 1,309: the nearest `config(NAME)` in the class chain, else
+`System`; the record agrees with it on **1,657 of 1,657** (0 disagree; the 1,309 declaring none carry `System`
+1,173, `UCMenu` 58, `User` 52, `Tweak_MP_GameModes` 8 and so on). The `ClassFlags` dword is not touched: the
+407 classes declaring `config(...)` split 406/1 on bit 0x4 while 1,155 that declare no `config` also carry it.
 
-`tools/uscript-package.py`: `class_group_words`, `class_categories`, `parse_class_group`,
-`class_group_bytes`, `class_group_tables` (the `(start, stop)` span from `inventory/class_tail_run.csv`'s
-located rows) and `class_group_name_index` (case-insensitive lookup in the package's name table, else append
-with `NAME_FLAGS`). `apply_class_group_edits` checks the shipped record's `ConfigName` against the old
-declaration before rewriting the group in place, and refuses a group the census does not locate and an edit
-that adds or removes the word; `uncompiled_edit_problem` and `apply_class_flag_edits` admit
-`CLASS_GROUP_WORDS` (`config`, `hidecategories`, `showcategories`) beside the flag words.
+`tools/uscript-package.py`: `class_group_words`, `class_categories`, `class_config_expected`,
+`parse_class_group`, `class_group_bytes`, `class_group_tables` (the `(start, stop)` span from
+`inventory/class_group_rule.csv`) and `class_group_name_index` (case-insensitive lookup in the package's name
+table, else append with `NAME_FLAGS`). `apply_class_group_edits` checks the shipped record's `ConfigName` against
+the old declaration's expectation before rewriting the group in place, writes the new expectation's name index
+(at an unchanged name it keeps the index; at a changed one it looks it up or appends it) -- so adding or
+removing a `config(...)` word moves the record name to the new chain's expectation -- and refuses a group the
+census does not locate. `uncompiled_edit_problem` and `apply_class_flag_edits` admit `CLASS_GROUP_WORDS`
+(`config`, `hidecategories`, `showcategories`) beside the flag words.
 
-Measured through `tools/build.sh --target hybrid --emit --edit Engine/Player=$WORK/Player.uc` (every stage
-PASS, manifest **17 identical + 1 expected edit**, nothing boots):
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical + 1
+expected edit**, nothing boots):
 
 | edit | result |
 |---|---|
-| `config(User)` -> `config(System)` (a name the table has) | `Engine.u` 3,090,635 -> **3,090,636**; the class payload 109 -> 108 bytes, the group 87..94 -> 87..93, `ConfigName` `User` -> `System`, `ClassFlags` 0x116 unchanged, text 1,630 -> 1,632 characters |
-| `config(User)` -> `config(ProbeCfg)` (a name the table lacks) | `Engine.u` 3,090,635 -> **3,090,654**, names 10,406 -> 10,407 (`probecfg` appended), class payload 109 -> 110 bytes, group 87..94 -> 87..95, text 1,630 -> 1,634 characters |
+| `Engine/Player` `config(User)` -> `config(System)` (a name the table has) | `Engine.u` 3,090,635 -> **3,090,636**; the class payload 109 -> 108 bytes, the group 87..94 -> 87..93, `ConfigName` `User` -> `System`, `ClassFlags` 0x116 unchanged, text 1,630 -> 1,632 characters |
+| `Engine/Player` `config(User)` -> `config(ProbeCfg)` (a name the table lacks) | `Engine.u` 3,090,635 -> **3,090,654**, names 10,406 -> 10,407 (`probecfg` appended), class payload 109 -> 110 bytes, group 87..94 -> 87..95, text 1,630 -> 1,634 characters |
+| `Engine/Player` `config(User)` removed (no ancestor declares one -> `System`) | `Engine.u` 3,090,635 -> **3,090,619**; class payload 109 -> 108 bytes, the group 87..94 -> 87..93, `ConfigName` `User` -> `System`, `ClassFlags` 0x116 unchanged, text 1,630 -> 1,615 characters |
+| `Engine/PlayerInput` `config(User)` -> `config(System)` (located by the declaration rule) | `Engine.u` 3,090,635 -> **3,090,636**; class payload 258 -> 257 bytes, group 210..217 -> 210..216, `ConfigName` `User` -> `System`, text 12,038 -> 12,040 characters, 14 pairs moved by exactly the text's length |
+| `Engine/LevelInfo` `config(ProbeCfg)` added (declared none -> the word is the rule) | `Engine.u` 3,090,635 -> **3,090,670**, names 10,406 -> 10,407 (`probecfg` appended), class payload 868 -> 870 bytes, group 390..402 -> 390..404, `ConfigName` `System` -> `probecfg`, text 20,385 -> 20,404 characters, 31 pairs moved by exactly the text's length |
 
 `--check` (in `make ci` through `tool-check-contract`) drives the group codec round trip, the chain rule's
 remove/append order and the artifact's verdict columns; `uscript-package --check` drives `class_group_words`,
-`class_categories`, the codec and the gate's admission and refusals.
+`class_categories`, `class_config_expected`, the codec and the gate's admission and refusals.
 
-**What it does not prove.** Nothing boots; the edited package is the disc experiment's input. 1,335 of the
-2,319 classes have no located closing group (`no-parse` in `inventory/class_tail_run.csv`), so a
+**What it does not prove.** Nothing boots; the edited package is the disc experiment's input. 662 of the
+2,319 classes have no located closing group (427 with a run the rule does not place, 235 with none), so a
 `config`/`hidecategories`/`showcategories` edit on one is refused by name; a fresh config name the table lacks
 is appended as the declaration spells it lowercased, which is the only spelling available rather than a
-measured compiler rule.
+measured compiler rule; `dependsOn(...)` and an `extends`/`within` change stay refused.
 
 
 ## `hidecategories(...)` and `showcategories(...)` compile into the record's categories list (measured 2026-12-17)
@@ -3712,8 +3724,8 @@ The closing group's second names array is the class's categories list, and it fo
 chain (`class_categories`, shared by the writer and the census): walking root-first, an ancestor's
 `hidecategories(...)` appends its names, a class's own `showcategories(...)` removes its names from what it
 inherited, and its own `hidecategories(...)` appends after that removal (a duplicate stays duplicated). Scored
-on **984 of 984** located records (`inventory/class_group_rule.csv`, `list_record`/`list_ok`): 39 classes
-declare `hidecategories(...)` and 6 `showcategories(...)`. Examples of the inheritance: `Engine.AmbientSound`'s
+on **1,657 of 1,657** located records (`inventory/class_group_rule.csv`, `list_record`/`list_ok`): 19 classes
+declare `hidecategories(...)` and 5 `showcategories(...)`. Examples of the inheritance: `Engine.AmbientSound`'s
 own `hidecategories(collision,lighting,lightcolor,karma,force,wind)` is its record list; `Engine.PSBumpBSP`
 shows `Object,PixelShaderMaterial,PixelShaderMaterial` (two ancestors plus its own); `Engine.FinalBlend`
 declares `showcategories(material)` over `Engine.Modifier`'s `hidecategories(material)` and
@@ -3727,10 +3739,10 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 | `Engine/Sound` `hidecategories(Object)` -> `hidecategories(Object,Lighting)` | `Engine.u` 3,090,635 -> **3,090,645**; class payload 108 -> 109 bytes, group 86..93 -> 86..94, list `Object` -> `Object,Lighting`, `ClassFlags` 0x112 unchanged, text 1,563 -> 1,572 characters |
 | `Engine/FinalBlend` `showcategories(Material)` -> `showcategories(Object)` | `Engine.u` 3,090,635 -> **3,090,634**; class payload 116 -> 117 bytes, group 90..97 -> 90..98, list `Object` -> `Material`, `ClassFlags` 0x3012 unchanged, text 742 -> 740 characters |
 
-**What it does not prove.** Nothing boots; the edits are the disc experiment's input. All 27 category names the
-17 located classes declare resolve case-insensitively in their package's name table, so the append of a fresh
-category (as the declaration spells it, lowercased) is exercised only synthetically; `dependsOn(...)`,
-`instanced` and `safereplace` stay unmodelled and refused by name.
+**What it does not prove.** Nothing boots; the edits are the disc experiment's input. All 10 category names the
+1,657 located classes declare resolve case-insensitively in their package's name table, so the append of a fresh
+category (as the declaration spells it, lowercased) is exercised only synthetically; `dependsOn(...)` stays
+unmodelled and refused by name, and `safereplace`/`instanced` write their inherited bits (the sections below).
 
 
 ## A raw latin-1 `--edit` file reads (measured 2026-12-17)
@@ -3747,3 +3759,82 @@ file with one non-ASCII byte 0xA9, `editinlinenew` added to the class declaratio
 **What it does not prove.** Nothing boots; the file is the same edit a UTF-8 tree file makes, now read from the
 raw convention too. `uscript-defaults.py --split-edit-source` still reads an `--edit` file as latin-1 for the
 `defaultproperties` split, so both conventions name the same block.
+
+
+## A class declaration's `safereplace` and `instanced` words write their inherited `ClassFlags` bits (measured 2026-12-17)
+
+Two more class modifier words are inherited bits, measured over the 2,204 located class records
+(`tools/uscript-classflags.py --census`, `make class-flags`, `inventory/class_flags_rule.csv`):
+
+* **`safereplace` 0x40** -- `Engine.Texture` is the one class that declares it, and all **12** classes of its
+  subtree (itself and 11 descendants: 4 in `Engine`, 7 in `Fire`) carry 0x40;
+* **`instanced` 0x200000** -- `GUI.GUI` is the one class that declares it, and all **236** classes of its
+  subtree (itself and 235 descendants: 139 in `GUI`, 97 in `StargateMenus`) carry 0x200000.
+
+`dontcollapsecategories` was previously modelled as an own bit 0x40 from its one declaring class; that class
+(`Engine.Texture`) also declares `safereplace`, so the attribution is ambiguous by measurement and the word is
+now `collapsecategories`'s negation only (clears 0x2000). The union mask is **0xCE07F5B** and
+`ClassFlags & 0xCE07F5B` equals the rule on **2,204 of 2,204** located records (0 bad), 16 words.
+`tools/uscript-classflags.py --census` reproduces `inventory/class_decl_words.csv` and
+`inventory/class_flags_rule.csv` byte for byte.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical + 1
+expected edit**, nothing boots):
+
+| edit | result |
+|---|---|
+| `Engine/Texture` -`safereplace` | `Engine.u` 3,090,635 -> **3,090,621**; `Texture`'s `ClassFlags` **0x152 -> 0x112** (bit 6 cleared), its class payload 129 bytes unchanged, text 2,871 -> 2,857 characters. Only the edited class's dword moved: the 11 descendants keep 0x40, which the rule no longer expects -- the cascade guard below refuses this edit by name |
+| `Engine/Material` +`dontcollapsecategories` (it also declares `collapsecategories`) | `Engine.u` 3,090,635 -> **3,090,660**; `ClassFlags` **0x2112 unchanged** (the positive word is read first, so the negation does not clear 0x2000), class payload 118 bytes unchanged, text 2,240 -> 2,265 characters, 4 pairs moved by exactly the text's length |
+
+**What it does not prove.** Nothing boots; the edits are the disc experiment's input. A class declaring both a
+word and its negation has no shipped instance, so the precedence the writer applies is its implementation's
+order, not a corpus measurement (`Engine.Material` is the one build that exercises it). The `Texture` row is
+what the writer did **before** the cascade guard below; the guard now refuses the edit.
+
+## The closing group is located on 1,657 classes, and a `config(...)` word is added or removed (measured 2026-12-17)
+
+`inventory/class_tail_run.csv` parses the class record's closing group on 984 rows; the other 1,152 runs are
+`no-parse`. `tools/uscript-classgroup.py --census`'s `locate_by_declaration` scans `[last_unit + 8, block_start)`
+of each `no-parse` run for the unique start whose group ends exactly on `block_start`, carries a duplicate-free
+dependency-package names array naming the class's own package and only package names, and whose `ConfigName` and
+categories list equal the declaration rules (`class_config_expected`, `class_categories`): **673 of the 1,152**
+have exactly one such start (479 none, 0 ambiguous), and on the 984 tail-run rows the same scan selects the
+row's own start on **984 of 984** (a deliberately wrong `ConfigName` expectation matched 0 of 300).
+`inventory/class_group_rule.csv` now carries **1,657** rows (984 `tail-run`, 673 `declaration-rule`), 662
+classes stay unlocated (427 with a run the rule does not place, 235 with none), and `class_group_tables` reads
+every row's `(start, stop)` instead of the tail-run subset, so the writer's edits work on 673 more classes.
+
+Adding or removing a `config(...)` word is a rule now: `class_config_expected` gives the nearest declaration in
+the class chain else `System`, so the writer compares the record's name against the old rule and moves it to the
+new one (a name the table lacks is appended as spelled, lowercased -- `probecfg`). Measured through
+`tools/build.sh --target hybrid --emit --edit` (rows in the `ConfigName` section above): `Engine/Player`
+removing `config(User)` gives `Engine.u` 3,090,635 -> **3,090,619** (`User` -> `System`), `Engine/PlayerInput`
+(a declaration-rule row) `config(User)` -> `config(System)` gives **3,090,636**, and `Engine/LevelInfo` (a
+declaration-rule row declaring none) adding `config(ProbeCfg)` gives **3,090,670** names 10,406 -> 10,407.
+
+**What it does not prove.** Nothing boots; a class whose group is one of the 662 unlocated stays refused by
+name; `dependsOn(...)` and `extends`/`within` changes stay refused.
+
+## An inherited modifier word's change is refused while it would move a descendant's `ClassFlags` (measured 2026-12-17)
+
+An inherited word's change on a class propagates to every descendant whose chain reaches it and that does not
+spell the word itself, and those descendants can live in another package: `Engine.Texture`'s subtree reaches 11
+descendants (4 `Engine`, 7 `Fire`), `Engine.TexModifier`'s one (`TexMatrix`), `GUI.GUI`'s 235 (138 `GUI`, 97
+`StargateMenus`). The writer rewrites only the edited class's dword and the change loop's `--only` compiles only
+the package the edit names, so a change that would move a descendant's expectation cannot be written
+consistently yet: `Engine/TexModifier` -`noteditinlinenew` left `TexMatrix` at 0x2012 (the table above) and
+`Engine/Texture` -`safereplace` left its 11 descendants at 0x40. `changed_flag_descendants(key, old_mods,
+new_mods, words, sup)` enumerates the descendants from `inventory/classes.csv` + `inventory/class_decl_words.csv`
+by giving each an expectation with the edited class's old and new declaration, and `apply_class_flag_edits`
+refuses the edit naming them. Measured: `tools/build.sh --target hybrid --emit --edit Engine/Texture=...`
+reaches stage 6 and fails `repack` rc=1 (`RESULT FAIL`) with
+
+    FAIL uscript-package: Engine.u -- Engine.u: Texture: the edit moves the ClassFlags of 11 descendant class(es)
+    (engine.backbuffertexture, engine.cubemap, engine.movietexture, engine.textureeditable, ...) in engine, fire;
+    the inherited-word cascade is not written
+
+`--check` drives the helper on a synthetic chain: a descendant that spells the word itself is not reported and an
+own-bit change moves nothing.
+
+**What it does not prove.** Nothing boots; the cascade itself is not written, so an inherited-word change on a
+class with descendants stays refused until stage 6 can rewrite the affected packages too.

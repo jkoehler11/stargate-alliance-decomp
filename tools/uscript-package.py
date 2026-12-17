@@ -2376,6 +2376,46 @@ def class_flag_expected(mods, ancestors=()):
     return out
 
 
+def changed_flag_descendants(key, old_mods, new_mods, words=None, sup=None):
+    """`{(pkg_lower, class_lower): (old_bits, new_bits)}` for every descendant whose expectation moves.
+
+    An **inherited** word's change on `key` moves every class whose `Super` chain reaches `key` and does not
+    spell the word itself -- `class_flag_expected` walks nearest-first, so the two declarations give two
+    expectations per descendant. Measured on the 2,319 classes (`inventory/classes.csv`,
+    `inventory/class_decl_words.csv`): `Engine.Texture`'s `safereplace` reaches 11 descendants (4 Engine, 7
+    Fire) and `Engine.TexModifier`'s `noteditinlinenew` one (`TexMatrix`), so a change to either moves rows in
+    packages the edit did not name, which the writer cannot rewrite yet (`docs/COMPILE.md`).
+    """
+    words = class_flag_tables()[0] if words is None else words
+    sup = class_super_map() if sup is None else sup
+    old_m, new_m = tuple(old_mods or ()), tuple(new_mods or ())
+    out = {}
+    for other in sup:
+        if other == key:
+            continue
+        chain, cur, seen, hit = [], other, {other}, None
+        while True:
+            nxt = sup.get(cur)
+            if not nxt or not nxt[1] or nxt in seen:
+                break
+            seen.add(nxt)
+            if nxt == key:
+                hit = len(chain)
+                chain.append(old_m)
+                chain.extend(class_ancestor_words(key[0], key[1], words=words, sup=sup))
+                break
+            chain.append(words.get(nxt, ()))
+            cur = nxt
+        if hit is None:
+            continue
+        own = words.get(other, ())
+        old_b = class_flag_expected(own, chain) & CLASS_FLAG_MASK
+        new_b = class_flag_expected(own, chain[:hit] + [new_m] + chain[hit + 1:]) & CLASS_FLAG_MASK
+        if old_b != new_b:
+            out[other] = (old_b, new_b)
+    return out
+
+
 _CLASS_FLAG_WORDS = None
 _CLASS_FLAG_POS = None
 _CLASS_SUPER = None
@@ -6598,6 +6638,17 @@ def apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st):
     anc = class_ancestor_words(key[0], key[1], words=words)
     old_bits = class_flag_expected(co[3], anc) & CLASS_FLAG_MASK
     new_bits = class_flag_expected(cn[3], anc) & CLASS_FLAG_MASK
+    # An inherited word's change also moves the expectation of every descendant that does not spell the word
+    # itself, and that can be another package (`changed_flag_descendants`). The cascade is not written, so
+    # refuse by name rather than write a package set the measured rule contradicts.
+    moved = changed_flag_descendants(key, co[3], cn[3], words=words, sup=class_super_map())
+    if moved:
+        names = ["%s.%s" % (p, c) for (p, c) in sorted(moved)]
+        pkgs = sorted({p for (p, _c) in moved})
+        return ["%s: the edit moves the ClassFlags of %d descendant class(es) (%s%s) in %s; the "
+                "inherited-word cascade is not written" % (
+                    cls, len(moved), ", ".join(names[:4]), ", ..." if len(names) > 4 else "",
+                    ", ".join(pkgs))]
     pay = blobs[hit["index"]]
     new_pay, why = rewrite_class_flags(pay, pos, old_bits, new_bits)
     if why:
@@ -12065,6 +12116,20 @@ def check(_args):
     if _fwhy2 or struct.unpack_from("<I", _fnew2, 30)[0] != 0x12:
         print("FAIL uscript-package: rewrite_class_flags did not clear the word's bit (%r %r)"
               % (_fwhy2, _fnew2))
+        return 1
+    _dwords = {("p", "root"): (), ("p", "base"): ("native", "safereplace"),
+               ("p", "kid"): ("native",), ("q", "far"): ("native",),
+               ("p", "own"): ("native", "safereplace")}
+    _dsup = {("p", "root"): ("", ""), ("p", "base"): ("p", "root"), ("p", "kid"): ("p", "base"),
+             ("q", "far"): ("p", "kid"), ("p", "own"): ("p", "base")}
+    _moved = changed_flag_descendants(("p", "base"), ("native", "safereplace"), ("native",),
+                                      words=_dwords, sup=_dsup)
+    if set(_moved) != {("p", "kid"), ("q", "far")} or \
+            changed_flag_descendants(("p", "base"), ("native", "safereplace"),
+                                     ("native", "safereplace", "abstract"),
+                                     words=_dwords, sup=_dsup) != {}:
+        print("FAIL uscript-package: changed_flag_descendants read %r (a descendant that spells the word "
+              "or an own-bit change must not move)" % (sorted(_moved),))
         return 1
     _nspecs = [{"num": None, "inner": None,
                 "nested": {"num": None, "specs": [{"num": None, "inner": None, "nested": None},

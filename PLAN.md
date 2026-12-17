@@ -24972,3 +24972,41 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   remove/append order and the artifact's verdict columns; `uscript-package --check` drives
   `class_group_words`/`class_categories`, the codec and the gate's admission/refusals, and no longer refuses
   `config(...)`), `sh -n tools/build.sh`, the six measured builds above, the artifact index/hashes loop.
+
+
+### Execution notes (2026-12-17, `safereplace`/`instanced` `ClassFlags` bits, `config(...)` added or removed, 673 more closing groups, and the inherited-word cascade refused)
+
+- **Task.** PLAN 6.1's compile stage and the change loop: `docs/UNKNOWNS.md` U74's remaining open lines --
+  the `instanced`/`safereplace` class modifier words, a `config(...)` word added or removed, and the classes
+  whose closing group did not parse -- plus the cascade the first two opened.
+- **The rules.** `tools/uscript-classflags.py`: `safereplace` 0x40 and `instanced` 0x200000 are inherited
+  bits (`Engine.Texture` 12 of 12 subtree, `GUI.GUI` 236 of 236; mask 0xCE07F5B, 2,204 of 2,204 located
+  records, 0 bad); `dontcollapsecategories` is only `collapsecategories`'s negation (clears 0x2000).
+  `tools/uscript-classgroup.py`: `locate_by_declaration` locates the closing group on **673 of the 1,152
+  `no-parse` runs** (1,657 of 2,319 located, 0 ambiguous; the same scan picks the tail-run start on 984 of
+  984); `class_config_expected` (the nearest `config(NAME)` in the class chain else `System`) is the rule for
+  the 1,309 classes declaring none (`ConfigName` 1,657 of 1,657, `class_categories` 1,657 of 1,657, 348
+  declaring a config word agree 348 of 348). `tools/uscript-package.py`: `class_config_expected` drives adding
+  or removing a `config(...)` word; `class_group_tables` reads every row of `class_group_rule.csv`;
+  `changed_flag_descendants` enumerates the descendants whose expectation moves and `apply_class_flag_edits`
+  refuses such an edit by name (the cascade is not written).
+- **Measured** (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, manifest 17 identical + 1
+  expected edit, nothing boots): `Engine/Texture` -`safereplace` 3,090,635 -> **3,090,621** (`ClassFlags`
+  0x152 -> 0x112, text 2,871 -> 2,857; the 11 descendants kept 0x40 -- pre-guard); `Engine/Material`
+  +`dontcollapsecategories` -> **3,090,660** (`ClassFlags` 0x2112 unchanged); `Engine/Player` -`config(User)`
+  -> **3,090,619** (`ConfigName` `User` -> `System`); `Engine/PlayerInput` (declaration-rule row)
+  `config(User)` -> `config(System)` -> **3,090,636**; `Engine/LevelInfo` (declaration-rule row, none)
+  +`config(ProbeCfg)` -> **3,090,670** (names 10,406 -> 10,407, 31 pairs moved by exactly the text's length).
+  The guard: `Engine/Texture` -`safereplace` now fails stage 6 `repack` rc=1 naming 11 descendants in engine,
+  fire. Both censuses reproduce their artifacts byte for byte.
+- **Docs.** `docs/COMPILE.md` (three new sections and the stale `instanced`/`safereplace`/984/1,335/820
+  sentences corrected in place), `docs/L1_READINESS.md` (three sections), `docs/REBUILD.md`,
+  `docs/UNKNOWNS.md` U74 updated and U75 added, this note. No new artifact and no Makefile change.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream). The cascade is not
+  written (an inherited word change that moves a descendant stays refused); `extends`/`within` and
+  `dependsOn(...)` class declaration edits stay refused; the 662 classes without a located closing group stay
+  refused by name; the precedence of a word beside its negation is implementation order (`Engine.Material` is
+  the one build).
+- **Gates.** `make ci` (`uscript-classflags --check`, `uscript-classgroup --check` and `uscript-package
+  --check` incl. the new `changed_flag_descendants` synthetic chain; `sh -n tools/build.sh`), the six
+  measured builds above, the artifact index/hashes loop.

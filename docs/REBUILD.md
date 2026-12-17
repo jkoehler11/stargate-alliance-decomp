@@ -716,3 +716,17 @@ The class record's closing group is written too (measured 2026-12-17): `config(N
 `class_categories`, 984 of 984 located records; `ConfigName` 164 of 164), rewritten in place by
 `apply_class_group_edits` from `inventory/class_group_rule.csv`; a class whose group does not parse refuses
 those edits by name (`docs/COMPILE.md`). A raw latin-1 `--edit` file reads through `tree_texts`' fallback.
+
+
+### A class `config(...)` word is added or removed, and the closing group is located on 1,657 classes (measured 2026-12-17)
+
+The change loop's class group edits now cover 1,657 of 2,319 classes (984 tail-run + 673 located by the
+declaration rule) and follow `class_config_expected` (the nearest `config(NAME)` in the class chain, else
+`System`), so adding or removing a `config(...)` word compiles: `Engine/Player` -`config(User)` gives
+`Engine.u` 3,090,635 -> 3,090,619, and declaration-rule rows `Engine/PlayerInput` `config(User)` ->
+`config(System)` 3,090,636 and `Engine/LevelInfo` +`config(ProbeCfg)` 3,090,670 (names 10,406 -> 10,407),
+every stage PASS, manifest 17 identical + 1 expected edit, nothing boots. `safereplace`/`instanced` are
+inherited `ClassFlags` words (`Engine.Texture` 12-class subtree, `GUI.GUI` 236-class subtree; mask
+0xCE07F5B); an edit that would move a descendant's bits in another package is refused by name until the
+cascade is written (`Engine/Texture` -`safereplace` fails stage 6 `repack` rc=1 naming 11 descendants in
+engine, fire). `docs/COMPILE.md` and `docs/UNKNOWNS.md` U74/U75 carry the rules and the builds.
