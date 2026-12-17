@@ -3033,7 +3033,10 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
     the record kinds are `PROPERTY_KINDS` plus `PointerProperty`, which is what a `var pointer` member is.
     A member's **primitive type change** rewrites that record's class, type word and reference list
     (`apply_prim_type_record`) beside its modifiers/category/dimension; other type changes are refused by
-    `struct_edit_problem`.
+    `struct_edit_problem`. A member the edit **adds** is appended to the export table as a property record
+    (the `add_struct_export` rule: the type word, the modifier bits and the `0x80000` member bit) and linked
+    into the `Struct` export's `Children` chain at its declaration position; a member it **removes** is cut
+    after the surviving chain is relinked, through the middle-drop renumber (`cut_export_records`).
     """
     problems = []
     cls = pkg.name(hit["name"])
@@ -3060,6 +3063,8 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
         renamed = a["name"].lower() != b["name"].lower()
         am = {d["name"].lower(): d for d in a["members"]}
         bm = {d["name"].lower(): d for d in b["members"]}
+        gone_m = [x for x in am if x not in bm]
+        new_m = [x for x in bm if x not in am]
         changed = [m for m in sorted(set(am) & set(bm))
                    if am[m]["modifiers"] != bm[m]["modifiers"]
                    or (am[m].get("dim") or "").strip() != (bm[m].get("dim") or "").strip()
@@ -3070,7 +3075,7 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                    or bool(uv.type_edit(am[m], bm[m]))
                    or bool(uv.array_type_edit(am[m], bm[m]))
                    or bool(uv.scalar_array_edit(am[m], bm[m]))]
-        if not renamed and a["mods"] == b["mods"] and not changed \
+        if not renamed and a["mods"] == b["mods"] and not changed and not gone_m and not new_m \
                 and (a["base"] or "").lower() == (b["base"] or "").lower():
             continue
         rec = None
@@ -3287,6 +3292,169 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                 if cprobs:
                     problems.extend("%s.%s.%s: %s" % (cls, b["name"], da["name"], x) for x in cprobs)
                     continue
+        # A member the edit adds or removes: the member set is a record set (the `Struct` export's `Children`
+        # chain), so it is written like a class `var` add/drop -- one property record appended and linked at
+        # its declaration position, or the chain relinked past it and the record cut through the middle-drop
+        # renumber (`docs/UNKNOWNS.md` U63).
+        if gone_m:
+            chain = member_chain(pkg, kinds, blobs, rec)
+            removed_nums = {node["index"] + 1 for node, _k, _n in chain
+                            if pkg.name(node["name"]).lower() in gone_m}
+            found = {pkg.name(pkg.exports[g - 1]["name"]).lower() for g in removed_nums}
+            miss = [x for x in gone_m if x not in found]
+            if miss:
+                problems.append("%s.%s: the text drops member(s) %s and the package carries no record for %s"
+                                % (cls, b["name"], ", ".join(gone_m), ", ".join(miss)))
+            else:
+                survivors = [node for node, _k, _n in chain if (node["index"] + 1) not in removed_nums]
+                try:
+                    blobs[rec["index"]] = set_front(blobs[rec["index"]], rec["name"],
+                                                    {4: (survivors[0]["index"] + 1) if survivors else 0},
+                                                    front_len(pkg, rec))
+                except ValueError as exc:
+                    problems.append("%s.%s: the Struct front does not read (%s)" % (cls, b["name"], exc))
+                else:
+                    for i, node in enumerate(survivors):
+                        want = (survivors[i + 1]["index"] + 1) if i + 1 < len(survivors) else 0
+                        kk = kinds.get(node["index"] + 1)
+                        try:
+                            if kk in PROPERTY_KINDS or kk in ("PointerProperty", "Enum", "Const"):
+                                blobs[node["index"]] = set_prop_next(blobs[node["index"]], want)
+                            else:
+                                blobs[node["index"]] = set_front(blobs[node["index"]], node["name"],
+                                                                 {2: want}, front_len(pkg, node))
+                        except ValueError as exc:
+                            problems.append("%s.%s.%s: the member's Next does not read (%s)"
+                                            % (cls, b["name"], pkg.name(node["name"]), exc))
+                            continue
+                        st.setdefault("fronts_touched", set()).add(node["index"])
+                    edited_cur = [rec["index"]] + [node["index"] for node in survivors]
+                    cprobs = cut_export_records(pkg, kinds, blobs, st, book, names, removed_nums, edited_cur)
+                    if cprobs:
+                        problems.extend("%s.%s: %s" % (cls, b["name"], x) for x in cprobs)
+                    else:
+                        st["struct_members_removed"] = st.get("struct_members_removed", 0) + len(removed_nums)
+        for md in [x for x in b["members"] if x["name"].lower() not in am]:
+            if md.get("inline"):
+                problems.append("%s.%s: the added member %s declares an inline `%s`; not built here"
+                                % (cls, b["name"], md["name"], md["inline"].get("kind")))
+                continue
+            badm = uv.unfitted(md["modifiers"])
+            if badm:
+                problems.append("%s.%s member %s: modifier(s) %s have no measured bit"
+                                % (cls, b["name"], md["name"], ", ".join(sorted(set(badm)))))
+                continue
+            words = PROPERTY_WORDS or load_type_words()
+            try:
+                kind_k, ref_type = property_kind(md["type"], pkg, kinds)
+                dim = resolve_dim(md.get("dim"), new, anc) if md.get("dim") is not None else 1
+                if dim is None:
+                    raise ValueError("the declared dimension [%s] does not resolve" % md.get("dim"))
+                word = type_word(kind_k, ref_type, words)
+                if word is None:
+                    raise ValueError("the type-word census carries two words for %r" % ref_type)
+                if (kind_k, (ref_type or "").lower()) not in words:
+                    modal = words.get((kind_k, ""))
+                    if modal:
+                        word = modal
+                    elif kind_k == "StructProperty" and ref_type:
+                        dmap = {x["name"].lower(): [mm["type"] for mm in x["members"]]
+                                for x in ust.parse_struct_decls(new)}
+                        word = struct_type_word(ref_type, dmap)
+                    elif kind_k == "ArrayProperty" and ref_type:
+                        raise ValueError("the census carries no flag word for the %s type %r"
+                                         % (kind_k, ref_type))
+            except ValueError as exc:
+                problems.append("%s.%s member %s: %s" % (cls, b["name"], md["name"], exc))
+                continue
+            inner = None
+            if kind_k == "ArrayProperty":
+                try:
+                    ek, _eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, ref_type)
+                except ValueError as exc:
+                    problems.append("%s.%s member %s: %s" % (cls, b["name"], md["name"], exc))
+                    continue
+                if (ek, (ref_type or "").lower()) not in words and ek != "StructProperty":
+                    modal = words.get((ek, ""))
+                    if modal:
+                        eword = modal
+                    else:
+                        problems.append("%s.%s member %s: the census carries no flag word for the element "
+                                        "type %r (%s)" % (cls, b["name"], md["name"], ref_type, ek))
+                        continue
+                inner_cls = property_class_import(pkg, ek)
+                if inner_cls is None:
+                    problems.append("%s.%s member %s: the imports name no %s record class"
+                                    % (cls, b["name"], md["name"], ek))
+                    continue
+                inner = {"kind": ek, "class": inner_cls,
+                         "payload": property_payload(0, eword, erefnum, 1, emeta, ek)}
+            kcls = property_class_import(pkg, kind_k)
+            if kcls is None:
+                problems.append("%s.%s member %s: the imports name no %s record class"
+                                % (cls, b["name"], md["name"], kind_k))
+                continue
+
+            def _mname(tok):
+                idx = next((i for i in range(len(pkg.names or [])) if pkg.name(i).lower() == tok.lower()), None)
+                if idx is None:
+                    idx = len(pkg.names)
+                    pkg.names.append((tok, NAME_FLAGS))
+                    st["add_names"] = st.get("add_names", 0) + 1
+                return idx
+
+            name_index = _mname(md["name"])
+            cat = uv.category_name(md, b["name"])
+            cat_index = _mname(cat) if cat is not None else 0
+            new_num = len(pkg.exports) + 1
+            inner_num = new_num + 1 if inner is not None else None
+            order = [x["name"].lower() for x in b["members"]]
+            pos = order.index(md["name"].lower())
+            pred = None
+            for prev in reversed(order[:pos]):
+                cand = next((e for e in pkg.exports if e.get("outer") == rec["index"] + 1
+                             and pkg.name(e["name"]).lower() == prev
+                             and kinds.get(e["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"})), None)
+                if cand is not None:
+                    pred = cand
+                    break
+            try:
+                link_next = link_member(pkg, blobs, rec, pred, new_num, st)
+            except (ValueError, IndexError, sd.Refused, struct.error) as exc:
+                problems.append("%s.%s member %s: the chain does not link (%s)"
+                                % (cls, b["name"], md["name"], exc))
+                continue
+            flags = (word | uv.rule_bits(md["modifiers"]) | 0x80000) & 0xFFFFFFFF
+            if cat is not None:
+                flags |= 0x1
+            ref = inner_num if inner is not None else (type_reference(pkg, kinds, ref_type) if ref_type else 0)
+            meta = type_reference(pkg, kinds, "Class") if kind_k == "ClassProperty" else 0
+            mpay = (pw.write_index(0) + pw.write_index(0) + pw.write_index(link_next)
+                    + struct.pack("<i", dim) + struct.pack("<I", flags)
+                    + pw.write_index(cat_index)
+                    + ((pw.write_index(meta) if meta else b"")
+                       + (pw.write_index(ref) if (ref or kind_k == "ByteProperty") else b"")))
+            rec_flags = export_flags(pkg, kinds)
+            pkg.exports.append({"index": new_num - 1, "class": kcls, "super": 0,
+                                "outer": rec["index"] + 1, "name": name_index, "flags": rec_flags,
+                                "size": len(mpay),
+                                "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+            blobs[new_num - 1] = mpay
+            kinds[new_num] = kind_k
+            if names is not None:
+                names[new_num] = pkg.name(name_index)
+            st["add_rows"] = st.get("add_rows", 0) + 1
+            if inner is not None:
+                pkg.exports.append({"index": inner_num - 1, "class": inner["class"], "super": 0,
+                                    "outer": new_num, "name": name_index, "flags": rec_flags,
+                                    "size": len(inner["payload"]),
+                                    "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+                blobs[inner_num - 1] = inner["payload"]
+                kinds[inner_num] = inner["kind"]
+                if names is not None:
+                    names[inner_num] = pkg.name(name_index)
+                st["add_rows"] = st.get("add_rows", 0) + 1
+            st["struct_members_added"] = st.get("struct_members_added", 0) + 1
     return problems
 
 
@@ -10404,6 +10572,10 @@ def check(_args):
                                  ("\tvar() float Min;", "\tvar() byte Min;", "struct member primitive type"),
                                  ("\tvar() float Min;", "\tvar() actor Min;", "struct member named type"),
                                  ("\tvar() float Min;", "\tvar() array<int> Min;", "struct member scalar->array"),
+                                 ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() byte Extra;",
+                                  "struct member add"),
+                                 ("\tvar() float Min;\r\n", "", "struct member remove"),
+                                 ("\tvar config float Max;\r\n", "", "struct member remove with category"),
                                  ("struct native export Range3", "struct native Range3", "struct modifier"),
                                  ("struct native export Range3 extends Range2",
                                   "struct native export Range3 extends Range2x", "struct base")):
@@ -10411,10 +10583,12 @@ def check(_args):
         if why is not None:
             print("FAIL uscript-package: a %s edit was refused: %r" % (label, why))
             return 1
-    for old_s, new_s, label in (("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() byte Extra;",
-                                  "struct member add"),
-                                 ("\tvar() float Min;", "\tvar() repnotify float Min;",
+    for old_s, new_s, label in (("\tvar() float Min;", "\tvar() repnotify float Min;",
                                   "unfitted member modifier"),
+                                 ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() enum ENewX { E1 } F;",
+                                  "inline-enum struct member add"),
+                                 ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() repnotify byte Extra;",
+                                  "unfitted struct member add modifier"),
                                  ("struct Range2\r\n", "struct abstract Range2\r\n",
                                   "unfitted struct modifier")):
         why = uncompiled_edit_problem(sbase, sbase.replace(old_s, new_s, 1))
@@ -10530,8 +10704,8 @@ def check(_args):
           "statement drop, a replication block or a persistent list, a "
           "declaration's signature (type, modifier, dimension, name, added, cut, array element or array<->scalar), "
           "refuses a state code block, an enum add, a declaration add/remove, a modifier outside the cutter's "
-          "list, a struct member set change, a delegate type change, admits every scalar type change "
-          "(primitive/named/pointer), an `array<>` element change and a scalar <-> `array<>` change on a class "
+          "list, a delegate type change, admits every scalar type change (primitive/named/pointer), a struct "
+          "member added or removed, an `array<>` element change and a scalar <-> `array<>` change on a class "
           "`var` or struct member, admits the declaration --drop/--add names, and reads a capital-`Var` declaration")
     return 0
 
