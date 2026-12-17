@@ -9068,7 +9068,7 @@ resized, 36 pairs moved by the text's length). `config`/`hidecategories`/`showca
 compile on all 2,319; an `extends` change stays refused and a `dependsOn` target outside the chain stays
 refused.
 
-## U75. An inherited class modifier word's change -- the rule and a refusal until the cascade is written (measured 2026-12-17)
+## U75. An inherited class modifier word's change -- answered: the rule reproduces 2,204 of 2,204 and the cascade is written (measured 2026-12-17)
 
 `safereplace` 0x40 and `instanced` 0x200000 are inherited `ClassFlags` words (`Engine.Texture`'s 12-class
 subtree and `GUI.GUI`'s 236-class subtree carry them; the mask is 0xCE07F5B and the rule agrees on 2,204 of
@@ -9087,3 +9087,20 @@ fails stage 6 `repack` rc=1 naming 11 descendants in engine, fire). **What remai
 
 **Updated 2026-12-17:** `within X` and `dependsOn(...)` class declaration edits compile (U74's last update);
 the cascade and an `extends` change remain open.
+
+**Updated again 2026-12-17 (the cascade is written):** `tools/uscript-package.py --flag-cascade-plan
+PACKAGE/CLASS=FILE` runs `changed_flag_descendants` against the edit file's declaration and the shipped
+`mods` (`inventory/class_decl_words.csv`), prints the moved descendants' packages and writes their
+`(old_bits, new_bits)` rows (`--flag-cascade-out`); `tools/build.sh` adds those packages to the touched /
+`--only` set and the expected-diff list and passes `--flag-cascade` to stage 6, where `rebuild_package`
+rewrites each descendant's `ClassFlags` dword at its `flags_pos` (bits outside `CLASS_FLAG_MASK` preserved)
+after checking the shipped dword against `old_bits`. `apply_class_flag_edits` accepts a moved descendant only
+when the plan carries its exact bit pair and still refuses without the plan; `--check` drives the plan, the
+CSV loader and the own-bit empty case on a synthetic chain. Measured through `tools/build.sh --target hybrid
+--emit --edit Engine/Texture=...` (`-safereplace`; every stage PASS, manifest **16 identical + 2 expected
+edits**, nothing boots): the plan names `Engine Fire` and 11 rows; `Engine.u` 3,090,635 -> 3,090,621
+(`Texture` 0x152 -> 0x112, 4 Engine descendants moved), `Fire.u` 15,474 -> 15,474 bytes (7 Fire descendants
+moved); the built-vs-shipped diff is exactly the 12 Class payloads plus `Texture`'s `ScriptText`, and all 11
+descendants read back at their `new_bits`. `GUI.GUI` -`instanced` (235 descendants) is planned by the same
+rule but not measured through a build. **What remains open:** an `extends` change; a `dependsOn` target in a
+package outside the chain (U74).

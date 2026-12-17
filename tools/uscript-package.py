@@ -2446,8 +2446,10 @@ def class_group_tables():
     """`(package_lower, class_lower) -> (start, stop)` of the class record's closing group.
 
     Every row of `inventory/class_group_rule.csv` carries its span: 984 from `inventory/class_tail_run.csv`'s
-    located rows (`last_unit + 8` .. `block_start`) and the rows `tools/uscript-classgroup.py` located by the
-    class's own `ConfigName`/categories declaration rules (`located_by` column).
+    located rows (`last_unit + 8` .. `block_start`), 673 ones `tools/uscript-classgroup.py` located by the
+    class's own `ConfigName`/categories/dependency/`Within` declaration rules at the run's stop, 324 at the
+    defaults block start (`defaults-start`) and 338 ending before the payload's `00` terminator
+    (`payload-terminator`) -- 2,319 of 2,319 classes (`located_by` column).
     """
     global _GROUP_POS
     if _GROUP_POS is None:
@@ -2526,8 +2528,10 @@ def changed_flag_descendants(key, old_mods, new_mods, words=None, sup=None):
     spell the word itself -- `class_flag_expected` walks nearest-first, so the two declarations give two
     expectations per descendant. Measured on the 2,319 classes (`inventory/classes.csv`,
     `inventory/class_decl_words.csv`): `Engine.Texture`'s `safereplace` reaches 11 descendants (4 Engine, 7
-    Fire) and `Engine.TexModifier`'s `noteditinlinenew` one (`TexMatrix`), so a change to either moves rows in
-    packages the edit did not name, which the writer cannot rewrite yet (`docs/COMPILE.md`).
+    Fire), `Engine.TexModifier`'s `noteditinlinenew` one (`TexMatrix`) and `GUI.GUI`'s `instanced` 235 (138
+    GUI, 97 StargateMenus). `plan_flag_cascade` turns the moved rows into the `--flag-cascade` CSV and the
+    packages `tools/build.sh` adds to `--only`; `rebuild_package` rewrites each descendant's dword
+    (`docs/COMPILE.md`).
     """
     words = class_flag_tables()[0] if words is None else words
     sup = class_super_map() if sup is None else sup
@@ -2672,6 +2676,85 @@ def class_declaration(text):
             continue
         return name, base, within, mods, (s, end)
     return None
+
+
+_FLAG_CASCADE = None                 # {(pkg_lower, class_lower): (old_bits, new_bits)} from --flag-cascade CSV
+
+
+def load_flag_cascade(path):
+    """`{(pkg_lower, class_lower): (old_bits, new_bits)}` from a `--flag-cascade-plan` CSV, or `{}`."""
+    rows = {}
+    if not path:
+        return rows
+    with open(path, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if not r.get("class"):
+                continue
+            rows[(r["package"].lower(), r["class"].lower())] = (int(r["old_bits"], 0), int(r["new_bits"], 0))
+    return rows
+
+
+def plan_flag_cascade(specs, words=None, sup=None):
+    """`(packages, rows)` for `PACKAGE/CLASS=FILE` edits whose declaration change moves a descendant's ClassFlags.
+
+    An **inherited** class-modifier word (`safereplace`, `instanced`, `native`, `placeable`, ...) is read
+    nearest-first down the class chain, so changing it on one class moves `class_flag_expected` for every
+    descendant that does not spell the word itself and can move descendants in other packages
+    (`Engine.Texture` reaches 11: 4 Engine, 7 Fire; `GUI.GUI` reaches 235: 138 GUI, 97 StargateMenus;
+    `Engine.TexModifier` one: `TexMatrix`). The old declaration is the shipped mods tuple
+    (`inventory/class_decl_words.csv`); the new one is the edit file's `class ...;` declaration.
+    """
+    words = class_flag_tables()[0] if words is None else words
+    sup = class_super_map() if sup is None else sup
+    canon = {}
+    cpath = os.path.join(ROOT, "inventory", "classes.csv")
+    with open(cpath, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            canon[(r["package"].lower(), r["class"].lower())] = r["package"]
+    pkgs, rows = [], []
+    for spec in specs:
+        if "=" not in spec or "/" not in spec.split("=", 1)[0]:
+            raise ValueError("--flag-cascade-plan takes PACKAGE/CLASS=FILE, got %r" % (spec,))
+        dest, fname = spec.split("=", 1)
+        pkg, cls = dest.split("/", 1)
+        key = (pkg.lower(), cls.lower())
+        if key not in words:
+            raise ValueError("%s names no shipped class in inventory/class_decl_words.csv" % dest)
+        with open(fname, "rb") as fh:
+            raw = fh.read()
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            text = raw.decode("latin-1")
+        cd = class_declaration(text)
+        if cd is None:
+            raise ValueError("%s: no class declaration in %s" % (dest, fname))
+        moved = changed_flag_descendants(key, words[key], cd[3], words=words, sup=sup)
+        for (mp, mc), (ob, nb) in sorted(moved.items()):
+            rows.append((mp, mc, ob, nb))
+            pname = canon.get((mp, mc), mp)
+            if pname not in pkgs:
+                pkgs.append(pname)
+    return pkgs, rows
+
+
+def run_flag_cascade_plan(specs, out):
+    """Print the cascade's packages (space separated) and write its rows to `out`; 0 on success."""
+    try:
+        pkgs, rows = plan_flag_cascade(specs)
+    except (ValueError, OSError) as exc:
+        print("FAIL uscript-package: %s" % exc)
+        return 2
+    if out:
+        os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+        with open(out, "w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerow(["package", "class", "old_bits", "new_bits"])
+            for mp, mc, ob, nb in rows:
+                w.writerow([mp, mc, "0x%X" % ob, "0x%X" % nb])
+    if pkgs:
+        print(" ".join(pkgs))
+    return 0
 
 
 def _decl_info(text):
@@ -6783,16 +6866,21 @@ def apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st):
     old_bits = class_flag_expected(co[3], anc) & CLASS_FLAG_MASK
     new_bits = class_flag_expected(cn[3], anc) & CLASS_FLAG_MASK
     # An inherited word's change also moves the expectation of every descendant that does not spell the word
-    # itself, and that can be another package (`changed_flag_descendants`). The cascade is not written, so
-    # refuse by name rather than write a package set the measured rule contradicts.
+    # itself, and that can be another package (`changed_flag_descendants`). The cascade is written only when
+    # the plan covers every moved descendant (`--flag-cascade`, produced by `tools/build.sh` from
+    # `--flag-cascade-plan`); otherwise refuse by name rather than write a package set the rule contradicts.
     moved = changed_flag_descendants(key, co[3], cn[3], words=words, sup=class_super_map())
     if moved:
-        names = ["%s.%s" % (p, c) for (p, c) in sorted(moved)]
-        pkgs = sorted({p for (p, _c) in moved})
-        return ["%s: the edit moves the ClassFlags of %d descendant class(es) (%s%s) in %s; the "
-                "inherited-word cascade is not written" % (
-                    cls, len(moved), ", ".join(names[:4]), ", ..." if len(names) > 4 else "",
-                    ", ".join(pkgs))]
+        casc = _FLAG_CASCADE or {}
+        missing = sorted(k for k, bits in moved.items() if casc.get(k) != bits)
+        if missing or _FLAG_CASCADE is None:
+            names = ["%s.%s" % (p, c) for (p, c) in (missing or sorted(moved))]
+            pkgs = sorted({p for (p, _c) in (missing or sorted(moved))})
+            why = ("the inherited-word cascade is not written" if _FLAG_CASCADE is None
+                   else "no --flag-cascade plan covers these descendants")
+            return ["%s: the edit moves the ClassFlags of %d descendant class(es) (%s%s) in %s; %s"
+                    % (cls, len(names), ", ".join(names[:4]), ", ..." if len(names) > 4 else "",
+                       ", ".join(pkgs), why)]
     pay = blobs[hit["index"]]
     new_pay, why = rewrite_class_flags(pay, pos, old_bits, new_bits)
     if why:
@@ -9932,6 +10020,31 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             blobs[e["index"]] = payload
             defaults_written[e["index"]] = (start, payload[start:start + len(stream)])
 
+    # An inherited class-modifier word's change moves every descendant's ClassFlags expectation across
+    # packages (`--flag-cascade-plan`, produced from the same rule). Each row is a class whose shipped dword
+    # must still equal the old expectation before it is rewritten to the new one; the row's package is
+    # written this run because `tools/build.sh` adds the plan's packages to `--only`.
+    if _FLAG_CASCADE:
+        cascade_words, cascade_pos = class_flag_tables()
+        pkey = os.path.splitext(pname)[0].lower()
+        for (cp, cc), (ob, nb) in sorted(_FLAG_CASCADE.items()):
+            if cp != pkey:
+                continue
+            ce = next((x for x in pkg.exports if pkg.class_name_of(x) == "Class"
+                       and pkg.name(x["name"]).lower() == cc), None)
+            if ce is None:
+                problems.append("%s: the flag cascade names class %s, the package declares none" % (pname, cc))
+                continue
+            pos = cascade_pos.get((cp, cc))
+            pay = blobs[ce["index"]]
+            new_pay, why_c = rewrite_class_flags(pay, pos, ob, nb)
+            if why_c:
+                problems.append("%s.%s: flag cascade: %s" % (pname, pkg.name(ce["name"]), why_c))
+                continue
+            if new_pay != pay:
+                blobs[ce["index"]] = new_pay
+            st["class_flags_cascade"] = st.get("class_flags_cascade", 0) + 1
+
     if keep_sizes:
         for e in pkg.exports:
             idx = e["index"]
@@ -10399,6 +10512,8 @@ def run(args):
     bodies, conflicts, counts = emit_bodies(args.emit_dir)
     state_codes = emit_state_codes(args.emit_dir)
     class_scripts = emit_class_scripts(args.emit_dir)
+    global _FLAG_CASCADE
+    _FLAG_CASCADE = load_flag_cascade(getattr(args, "flag_cascade", None)) or None
     if counts.get("bad-hex"):
         print("FAIL uscript-package: %d row(s) in the emitter's output are not hex" % counts["bad-hex"])
         return 1
@@ -12348,6 +12463,35 @@ def check(_args):
         print("FAIL uscript-package: changed_flag_descendants read %r (a descendant that spells the word "
               "or an own-bit change must not move)" % (sorted(_moved),))
         return 1
+    # The flag cascade's plan and CSV: an inherited word's change on `Base` moves `kid` (p) and `far` (q),
+    # and the CSV round-trips into the loader the writer reads. A declaration that drops an own word moves
+    # only descendants whose expectation actually changed (`abstract` moves none).
+    with tempfile.TemporaryDirectory() as _ctd:
+        _cedit = os.path.join(_ctd, "Base.uc")
+        with open(_cedit, "w", encoding="utf-8", newline="") as _fh:
+            _fh.write("class Base extends Root native;\r\n")
+        _cpkgs, _crows = plan_flag_cascade(["p/Base=" + _cedit], words=_dwords, sup=_dsup)
+        if _cpkgs != ["p", "q"]:
+            print("FAIL uscript-package: plan_flag_cascade returned packages %r" % (_cpkgs,))
+            return 1
+        if sorted(_crows) != [("p", "kid", _moved[("p", "kid")][0], _moved[("p", "kid")][1]),
+                              ("q", "far", _moved[("q", "far")][0], _moved[("q", "far")][1])]:
+            print("FAIL uscript-package: plan_flag_cascade rows %r do not match the rule %r"
+                  % (_crows, sorted(_moved.items())))
+            return 1
+        _ccsv = os.path.join(_ctd, "cascade.csv")
+        with open(_ccsv, "w", encoding="utf-8", newline="") as _fh:
+            _fh.write("package,class,old_bits,new_bits\n")
+            for (_mp, _mc), (_ob, _nb) in sorted(_moved.items()):
+                _fh.write("%s,%s,0x%X,0x%X\n" % (_mp, _mc, _ob, _nb))
+        if load_flag_cascade(_ccsv) != {k: tuple(v) for k, v in _moved.items()}:
+            print("FAIL uscript-package: load_flag_cascade did not round-trip the plan CSV")
+            return 1
+        with open(_cedit, "w", encoding="utf-8", newline="") as _fh:
+            _fh.write("class Base extends Root native safereplace abstract;\r\n")
+        if plan_flag_cascade(["p/Base=" + _cedit], words=_dwords, sup=_dsup) != ([], []):
+            print("FAIL uscript-package: plan_flag_cascade reported an own-bit change as a cascade")
+            return 1
     _nspecs = [{"num": None, "inner": None,
                 "nested": {"num": None, "specs": [{"num": None, "inner": None, "nested": None},
                                                   {"num": None, "inner": {"num": None}, "nested": None}]}},
@@ -13197,10 +13341,20 @@ def main():
     ap.add_argument("--keep-payload-sizes", action="store_true",
                     help="pad every changed body/text back to its shipped length and refuse any payload whose size "
                          "would change (docs/L1_READINESS.md)")
+    ap.add_argument("--flag-cascade-plan", action="append", metavar="PACKAGE/CLASS=FILE",
+                    help="with --flag-cascade-out: print the packages whose ClassFlags an inherited class-modifier "
+                         "word change moves across the class chain and write the cascade rows for --flag-cascade")
+    ap.add_argument("--flag-cascade-out", metavar="FILE",
+                    help="the CSV --flag-cascade-plan writes (package,class,old_bits,new_bits)")
+    ap.add_argument("--flag-cascade", metavar="FILE",
+                    help="apply a --flag-cascade-plan CSV when writing the named packages: rewrite each descendant's "
+                         "ClassFlags from its old expectation to the new one (docs/COMPILE.md)")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     if not args.compile_tree and args.text_dir:
         args.compile_tree = args.text_dir
+    if args.flag_cascade_plan:
+        return run_flag_cascade_plan(args.flag_cascade_plan, args.flag_cascade_out)
     if args.check:
         return check(args)
     if args.tree_drop or args.tree_add:

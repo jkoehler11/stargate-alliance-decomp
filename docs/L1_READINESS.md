@@ -2295,8 +2295,8 @@ expected edit, nothing boots): `Engine/Player` removing `config(User)` gives `En
 `Engine/PlayerInput` (a declaration-rule row) `config(User)` -> `config(System)` gives **3,090,636** (payload
 258 -> 257, text 12,038 -> 12,040); `Engine/LevelInfo` (a declaration-rule row declaring none) adding
 `config(ProbeCfg)` gives **3,090,670** (`probecfg` appended, names 10,406 -> 10,407, class payload 868 -> 870,
-text 20,385 -> 20,404, 31 pairs moved by exactly the text's length). 662 classes stay without a located group
-and still refuse these edits by name.
+text 20,385 -> 20,404, 31 pairs moved by exactly the text's length). 662 classes stayed without a located group
+and refused these edits by name (**updated 2026-12-17:** all 2,319 locate, see the last section).
 
 ## An inherited modifier word's change is refused while it would move a descendant's `ClassFlags` (measured 2026-12-17)
 
@@ -2306,7 +2306,9 @@ be in another package (`Engine.Texture` 11: 4 `Engine`, 7 `Fire`; `Engine.TexMod
 only the package the edit names, so `changed_flag_descendants` enumerates the descendants whose expectation
 moves and `apply_class_flag_edits` refuses the edit by name (`Engine/Texture` -`safereplace`: 11 descendant
 classes named, stage 6 FAIL). `--check` drives the helper on a synthetic chain: a descendant that spells the
-word itself and an own-bit change do not move. Nothing boots; the cascade is not written.
+word itself and an own-bit change do not move. Nothing boots; the cascade was not written in that pass
+(**updated 2026-12-17:** the cascade is written -- `--flag-cascade-plan` adds the moved descendants'
+packages to `--only` and `rebuild_package` rewrites their dwords; see the last section).
 
 
 ## The closing group's dependency array is the ancestor package chain (measured 2026-12-17)
@@ -2335,8 +2337,8 @@ Five class texts spell `DependsOn` (6 tokens), all naming classes whose package 
 carries. `Engine/Mutator` `DependsOn(GameInfo)` -> `DependsOn(CacheManager)` gives `Engine.u` 3,090,635 ->
 **3,090,643** (text only, +8; 30 pairs moved by the text's length; no record field changed), every stage PASS,
 manifest **17 identical + 1 expected edit**. `DependsOn(SGPlayerInput)` (package `stargategame` outside
-`Engine`'s chain) is refused by name at stage 6. Nothing boots; an `extends` change and the inherited-word
-`ClassFlags` cascade stay refused.
+`Engine`'s chain) is refused by name at stage 6. Nothing boots; an `extends` change stays refused (the
+inherited-word `ClassFlags` cascade is written: last section).
 
 
 ## The closing group is located on all 2,319 classes (measured 2026-12-17)
@@ -2355,3 +2357,17 @@ payload 96 -> 97, text 247 -> 256, 2 payloads resized); one build with `Engine/P
 `Engine/StreamTag` `within Stream` -> `within StreamBase` gives **3,090,648** (4 payloads resized, 3,806
 pairs exact, 36 moved by the text's length). A `config`/`hidecategories`/`showcategories`/`within` edit now
 compiles on all 2,319 classes; an `extends` change stays refused.
+
+
+## An inherited modifier word's change cascades across packages (measured 2026-12-17)
+
+`--flag-cascade-plan` prints the moved descendants' packages and writes their `(old_bits, new_bits)` rows;
+`tools/build.sh` adds those packages to `--only` and the expected-diff list and passes `--flag-cascade` to
+stage 6, where `rebuild_package` rewrites each descendant's `ClassFlags` dword (bits outside
+`CLASS_FLAG_MASK` preserved). `Engine/Texture` -`safereplace` through `tools/build.sh --target hybrid --emit
+--edit` (every stage PASS, manifest **16 identical + 2 expected edits**, nothing boots): plan `Engine Fire`
+11 rows; `Engine.u` 3,090,635 -> **3,090,621** (`Texture` 0x152 -> 0x112, text 2,871 -> 2,857; 4 Engine
+descendants moved to 0x112/0x12); `Fire.u` 15,474 -> **15,474 bytes** (same size, new sha256), 7 Class
+exports moved (0x112/0x113). The built-vs-shipped diff is exactly those 12 Class payloads plus `Texture`'s
+`ScriptText`. Nothing boots; `GUI.GUI`'s 235-descendant `instanced` cascade is not measured through a build;
+an `extends` change stays refused.
