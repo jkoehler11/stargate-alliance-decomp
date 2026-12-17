@@ -25160,3 +25160,61 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   change stays refused (the last refused class-declaration edit) and a `dependsOn` target in a package
   outside the chain stays refused; a middle removal from the name table stays refused.
 - **Gates.** `make ci` (`sh -n tools/build.sh` covers the script), the three measured builds twice each.
+
+### Execution notes (2026-12-17, `extends`, `dependsOn` outside the chain, and the closing-group cascade)
+
+- **Task.** PLAN 6.1's compile stage: the two open lines of `docs/UNKNOWNS.md` U74 (`extends` was the last
+  refused class-declaration edit and a `dependsOn` target outside the chain was refused) and the inherited
+  closing-group hole they share with `config`/categories/`Within` edits -- a declaration edit that moves a
+  descendant's `ConfigName`/categories/`Within`/dependency array left the descendant's record stale (the
+  `Engine/PlayerStats` `config(Stats)` -> `config(User)` build of an earlier note left `PlayerStatCache` at
+  `Stats`).
+- **The plan.** `tools/uscript-package.py` gains `class_withins`, `class_base_key`, `ancestor_keys_v`,
+  `class_group_expect_v` (cfg/cats/within/deps over a chain with edited supers), `package_canon` and
+  `--group-cascade-out` / `--super-edits-out` on `--flag-cascade-plan`: `plan_class_edits` diffs
+  `class_group_expect_v` and `class_flag_expected` between the shipped chain and the chain with every edit's
+  declaration substituted and writes three CSVs (flag rows, `package,class,field,value` group rows, and the
+  edited class's new base for the emitter). `tools/build.sh` passes `--group-cascade` to stage 6 and
+  `--super-edits` to stage 5, adding every cascade package to `--only` and the expected-diff list; the two
+  header-only CSVs cost nothing on other edits.
+- **The writer and the emitter.** `apply_class_base_edits` writes `super` in the export record and slot 0 of
+  the `Class` payload front (measured: both agree on all 2,310 non-root classes, 0 mismatches), appends a
+  `Package`/`Class` import pair for a base in another package (`resolve_class_ref`), and tracks the front's
+  width change so `apply_class_flag_edits` and `apply_class_group_edits` read their shipped offsets at the
+  shifted position (`_front_delta`; `apply_class_script_edits` adds its own payload size delta to the same
+  counter). `apply_class_group_edits` computes the new closing group against the new ancestor chain
+  (`ancestor_keys_v`), appends a `dependsOn` target's package to the dependency array when the chain lacks it
+  (a writer's rule; a target in two packages with neither in the chain is refused by name), and a new
+  `apply_group_cascade` rewrites the plan's descendant rows after checking the shipped fields against the
+  shipped rule. `tools/uscript-emit.py` takes `--super-edits` and substitutes the edited class's base in
+  `_chain()` so bodies compile against the new ancestor walk.
+- **Measured** (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, nothing boots):
+  * `Engine/AnimNotify_DestroyEffect` `extends AnimNotify` -> `extends Actor`: `Engine.u` 3,090,635 ->
+    **3,090,627**, `super` 374 -> **2**, class payload 103 -> 101, cats `Object` -> [], exactly 2 payloads
+    differ (`Class`, `ScriptText`).
+  * the same class -> `extends StargatePlayer`: names 10,406 -> **10,409**, imports 120 -> **122** (`Package`
+    + `Class`), `super` **-122**, deps `Engine stargategame Core`, `ConfigName` `System` ->
+    **`Tweak_Misc_StargatePlayer`**, `Engine.u` -> **3,090,734**; three runs same `Engine.u` sha256
+    `749bf6799b7c7d0395d0c3a199d5d8cc2cbb91e56be0121075935f496e0c170d`.
+  * `Engine/PlayerController` `DependsOn(Interactions)` -> `DependsOn(StargatePlayer)`: names 10,406 ->
+    **10,407** (`stargategame`), imports unchanged 120, deps `Engine Core` -> `Engine Core stargategame`,
+    class payload 14,205 -> 14,208, 512 Function + 19 State pairs shifted by the text's length, `Engine.u`
+    -> **3,090,658**.
+  * `Engine/GameInfo` `config(Tweak_MP_GameModes)` -> `config(ProbeGameCfg)`: plan names 8 descendant rows
+    (all `StargateGame`); `Engine.u` 3,090,635 -> **3,090,648** (`GameInfo` Class + 172 Function pair shifts +
+    `ScriptText`), `StargateGame.u` 3,031,678 -> **3,031,696**, names 8,029 -> 8,030 (`probegamecfg`), exactly
+    its **8** Class payloads differ (the `GameInfo` descendants); manifest **16 identical + 2 expected edits**.
+  * `Engine/PlayerStats` `config(Stats)` -> `config(User)`: `Engine.u` 3,090,635 -> **3,090,634**; both
+    `PlayerStats` and its descendant `PlayerStatCache` read `ConfigName` **`User`** (2 Class payloads, 29
+    Function pair shifts, 1 text).
+- **Docs.** `docs/COMPILE.md` (stale `extends`/`dependsOn` refusal sentences corrected in place; the
+  `dependsOn` section re-titled; new section with the tables and limits), `docs/L1_READINESS.md` (stale
+  refusals corrected; new section), `docs/UNKNOWNS.md` U74/U75 updated in place plus an update paragraph at
+  the end of U74, this note.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); a middle removal
+  from the name table, a class rename and `--add`/`--drop` of a declaration stay as before; a `dependsOn`
+  target declared in two packages with neither in the chain is refused by name; a `--keep-payload-sizes`
+  build of a base change that resizes the Class payload is refused by the new code and was not run.
+- **Gates.** `make ci` (`uscript-package --check` with the new synthetic `class_base_key` /
+  `class_group_expect_v` / `plan_class_edits` / `load_group_cascade` fixtures, `sh -n tools/build.sh`, the
+  five measured builds above), artifact index/hashes unchanged (no artifact moved).

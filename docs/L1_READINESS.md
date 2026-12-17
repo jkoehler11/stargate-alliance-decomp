@@ -2245,14 +2245,14 @@ identical + 1 expected edit, `ClassFlags` unchanged, nothing boots. A class with
 by name (`Engine/GameInfo` `config(Tweak_MP_GameModes)` -> `config(User)`: stage 6 FAIL naming the class).
 
 **What it does not prove.** Nothing boots; the classes the group does not parse (1,335 of 2,319) keep the
-refusal, a `config(...)` word added or removed has no record rule, and `dependsOn`/`instanced`/`safereplace`
-and `extends`/`within` changes stay refused. **Updated later (2026-12-17):** the declaration rule locates the
+refusal, a `config(...)` word added or removed had no record rule, and `dependsOn`/`instanced`/`safereplace`
+and `extends`/`within` changes are refused at this point (all compile in the updates below). **Updated later (2026-12-17):** the declaration rule locates the
 group on 1,657 of 2,319 and `class_group_rule.csv` gains `deps_ok` (ancestor package chain, 1,657 of 1,657)
 and `within_inherited`; `config(...)` add/remove, `safereplace`/`instanced`, a `within X` change and
-`dependsOn(...)` compile (the sections at the end of this page); 662 classes keep the refusal, and an
-`extends` change and the inherited-word cascade stay refused. **Updated again (2026-12-17):** the other 662
+`dependsOn(...)` compile (the sections at the end of this page); 662 classes keep the refusal at this point,
+and an `extends` change and the inherited-word cascade are refused then (both written below). **Updated again (2026-12-17):** the other 662
 locate too (324 `defaults-start` + 338 `payload-terminator`), so all 2,319 classes compile these edits; the
-cascade is written as well (sections below), and only an `extends` change stays refused.
+cascade is written as well (sections below); `extends` compiles in the last section.
 
 ## A raw latin-1 `--edit` file reads (measured 2026-12-17)
 
@@ -2331,14 +2331,14 @@ Removing `within PlayerController` from `Engine/PlayerInput` is refused at the e
 outer class's members: `no emitted body for PlayerInput.PlayerInput (class)` plus the `member that is not a
 property` and `operator the image's table does not install` residue rows; stage 6 FAIL). Nothing boots.
 
-## `dependsOn(...)` compiles when its target's package is in the chain (measured 2026-12-17)
+## `dependsOn(...)` compiles, in or outside the chain, and an `extends` change compiles (measured 2026-12-17)
 
 Five class texts spell `DependsOn` (6 tokens), all naming classes whose package the dependency chain already
 carries. `Engine/Mutator` `DependsOn(GameInfo)` -> `DependsOn(CacheManager)` gives `Engine.u` 3,090,635 ->
 **3,090,643** (text only, +8; 30 pairs moved by the text's length; no record field changed), every stage PASS,
 manifest **17 identical + 1 expected edit**. `DependsOn(SGPlayerInput)` (package `stargategame` outside
-`Engine`'s chain) is refused by name at stage 6. Nothing boots; an `extends` change stays refused (the
-inherited-word `ClassFlags` cascade is written: last section).
+`Engine`'s chain) appends `stargategame` to the dependency array since the last section. Nothing boots; an
+`extends` change compiles there too.
 
 
 ## The closing group is located on all 2,319 classes (measured 2026-12-17)
@@ -2356,7 +2356,7 @@ payload 96 -> 97, text 247 -> 256, 2 payloads resized); one build with `Engine/P
 -> `config(User)`, `Engine/Material` `hidecategories(Object)` -> `hidecategories(Object,Lighting)` and
 `Engine/StreamTag` `within Stream` -> `within StreamBase` gives **3,090,648** (4 payloads resized, 3,806
 pairs exact, 36 moved by the text's length). A `config`/`hidecategories`/`showcategories`/`within` edit now
-compiles on all 2,319 classes; an `extends` change stays refused.
+compiles on all 2,319 classes; `extends` compiles in the last section.
 
 
 ## An inherited modifier word's change cascades across packages (measured 2026-12-17)
@@ -2370,7 +2370,7 @@ stage 6, where `rebuild_package` rewrites each descendant's `ClassFlags` dword (
 descendants moved to 0x112/0x12); `Fire.u` 15,474 -> **15,474 bytes** (same size, new sha256), 7 Class
 exports moved (0x112/0x113). The built-vs-shipped diff is exactly those 12 Class payloads plus `Texture`'s
 `ScriptText`. Nothing boots; `GUI.GUI`'s 235-descendant `instanced` cascade is measured through a build in
-the last section; an `extends` change stays refused.
+the last section; `extends` compiles in the last section.
 
 ## The three class-declaration edges a build had not exercised (measured 2026-12-17)
 
@@ -2403,4 +2403,28 @@ category name appended to a closing group's list.
 **What it does not prove.** Nothing boots; the edit files must come from the pre-merge tree (a file taken from
 the post-merge `source-tree` of a class that has a defaults block is split by `--split-edit-source` and its
 text loses CRLF, which is a line-ending difference in the measured text rather than part of the edit — the
-three runs here take `pkg-script-text.py --tree` output directly). An `extends` change stays refused.
+three runs here take `pkg-script-text.py --tree` output directly). `extends` compiles in the last section.
+
+## `extends` and a `dependsOn` outside the chain compile, and inherited closing-group fields cascade (measured 2026-12-17)
+
+The last refused class-declaration edit and the latent hole beside it closed together: `plan_class_edits` now
+diffs the closing group and `ClassFlags` between the shipped chain and the chain with each edit's
+declaration substituted, so a declaration change that moves a descendant's `ConfigName`, categories,
+`Within`, dependency array or `ClassFlags` writes every moved record (`--group-cascade`, `--flag-cascade`,
+`--super-edits` from `tools/build.sh`; the emitter substitutes the edited class's new base into its ancestor
+walk). `apply_class_base_edits` writes the record `super` and the `Class` payload front's slot 0, appends a
+`Package`/`Class` import pair for a base in another package, and shifts the `ClassFlags` dword and closing
+group offsets by the front width change; a `dependsOn(...)` target outside the chain appends its package to
+the dependency array.
+
+| edit (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, nothing boots) | result |
+|---|---|
+| `Engine/AnimNotify_DestroyEffect` `extends AnimNotify` -> `extends Actor` | `Engine.u` 3,090,635 -> **3,090,627**, `super` 374 -> **2**, class payload 103 -> 101, categories `Object` -> [], exactly 2 payloads differ (`Class`, `ScriptText`) |
+| `Engine/AnimNotify_DestroyEffect` -> `extends StargatePlayer` | names 10,406 -> **10,409**, imports 120 -> **122**, `super` **-122**, deps `Engine stargategame Core`, `ConfigName` `System` -> **`Tweak_Misc_StargatePlayer`**, `Engine.u` -> **3,090,734**; three runs, same sha256 `749bf6799b7c7d03...` |
+| `Engine/PlayerController` `DependsOn(Interactions)` -> `DependsOn(StargatePlayer)` | names 10,406 -> **10,407**, deps `Engine Core` -> `Engine Core stargategame`, class payload 14,205 -> 14,208, 512 Function + 19 State pairs moved, `Engine.u` -> **3,090,658** |
+| `Engine/GameInfo` `config(Tweak_MP_GameModes)` -> `config(ProbeGameCfg)` | `Engine.u` 3,090,635 -> **3,090,648**; `StargateGame.u` 3,031,678 -> **3,031,696**, names 8,029 -> 8,030 (`probegamecfg`), exactly its **8** `Class` payloads differ (the `GameInfo` descendants); manifest **16 identical + 2 expected edits** |
+| `Engine/PlayerStats` `config(Stats)` -> `config(User)` | `Engine.u` 3,090,635 -> **3,090,634**; `PlayerStatCache`, which inherits from `PlayerStats`, now reads `ConfigName` `User` too (the earlier build of this edit left it at `Stats`) |
+
+`docs/COMPILE.md` carries the tables, the `--check` fixtures and the limits (a base change that leaves a body
+unresolved is refused by the emitter; a middle name-table removal, a class rename and `--add`/`--drop` stay as
+before). Nothing boots: the whole-package disc remains the runtime stream's instrument.

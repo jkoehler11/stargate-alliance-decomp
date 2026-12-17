@@ -8748,7 +8748,7 @@ the four `ServerGravMove*` functions' Net pair and `RepOffset` 24 dropped; `docs
 `noexport`, `perobjectconfig`, `exportstructs`) writes the `ClassFlags` dword beside the Script
 (`rewrite_class_flags`; 2,204 of 2,204 located records carry its sixteen-zero witness, 62 of 62 agree with
 `store_flags`; `Engine/LevelInfo` +`noexport` gives 0x4000836 -> 0x4000936, `Engine.u` 3,090,635 -> 3,090,644);
-**Updated later 2026-12-17:** the inherited class modifier words compile too -- own bits are `abstract`, `noexport`, `nativereplication` 0x800, `exportstructs`, `cacheexempt` 0x800000 and `hidedropdown` 0x400000, and inherited bits follow the nearest declaration in the class chain (own first then ancestors, a negating word clears): `native` 0x12, `transient` 0x8, `dontcollapsecategories` 0x40, `placeable` 0x200 (`notplaceable` clears), `perobjectconfig` 0x400, `editinlinenew` 0x1000 (`noteditinlinenew` clears), `collapsecategories` 0x2000 (`dontcollapsecategories` clears), `allowsavegame` 0x4000000 (`dontsavegame` clears), `forcecleanup` 0x8000000. The rule reproduces `ClassFlags & 0xCC07F5B` on **2,204 of 2,204** located records (`tools/uscript-classflags.py`, `inventory/class_flags_rule.csv`, 0 bad); the sixteen-zero witness places the dword on the **115 of 2,319** classes `class_record_chain.csv` does not locate (115 of 115 unique, `inventory/class_decl_words.csv`); and builds wrote it: `Engine/LevelInfo` +`transient` 0x4000836 -> 0x400083E, `Engine/TexModifier` -`noteditinlinenew` 0x2012 -> 0x3012, unlocated `Engine/CacheManager` +`editinlinenew` 0x11A -> 0x111A (every stage PASS, 17 identical + 1 expected edit). The remaining unmodelled words (`instanced`, `safereplace`) and `extends`/`within` stay refused by name (`config(...)`, `hidecategories(...)` and `showcategories(...)` compile into the record's closing group, U74, `docs/COMPILE.md`).
+**Updated later 2026-12-17:** the inherited class modifier words compile too -- own bits are `abstract`, `noexport`, `nativereplication` 0x800, `exportstructs`, `cacheexempt` 0x800000 and `hidedropdown` 0x400000, and inherited bits follow the nearest declaration in the class chain (own first then ancestors, a negating word clears): `native` 0x12, `transient` 0x8, `dontcollapsecategories` 0x40, `placeable` 0x200 (`notplaceable` clears), `perobjectconfig` 0x400, `editinlinenew` 0x1000 (`noteditinlinenew` clears), `collapsecategories` 0x2000 (`dontcollapsecategories` clears), `allowsavegame` 0x4000000 (`dontsavegame` clears), `forcecleanup` 0x8000000. The rule reproduces `ClassFlags & 0xCC07F5B` on **2,204 of 2,204** located records (`tools/uscript-classflags.py`, `inventory/class_flags_rule.csv`, 0 bad); the sixteen-zero witness places the dword on the **115 of 2,319** classes `class_record_chain.csv` does not locate (115 of 115 unique, `inventory/class_decl_words.csv`); and builds wrote it: `Engine/LevelInfo` +`transient` 0x4000836 -> 0x400083E, `Engine/TexModifier` -`noteditinlinenew` 0x2012 -> 0x3012, unlocated `Engine/CacheManager` +`editinlinenew` 0x11A -> 0x111A (every stage PASS, 17 identical + 1 expected edit). `instanced` and `safereplace` write their inherited bits since the updates below; `extends`/`within` compile since U74's last update (`config(...)`, `hidecategories(...)` and `showcategories(...)` compile into the record's closing group, U74, `docs/COMPILE.md`).
 
 ## U68. A declaration's signature was refused — answered: the parameter, return and local records are a scored rule, and a same-arity signature edit compiles (measured 2026-12-16)
 
@@ -9024,8 +9024,8 @@ nothing boots): `Engine/Player` `config(User)` -> `config(System)` 3,090,635 -> 
 the 407 classes declaring `config(...)` split 406/1 on bit 0x4 while 1,155 non-declaring classes also carry
 it. **What remains open:** the 662 classes whose closing group is not located (427 with a run the rule does
 not place, 235 with none) refuse these edits by name; a fresh name is appended as the declaration spells it
-lowercased; an `extends` change stays refused (`dependsOn(...)` and a `within X` change compile since the
-update at the end of this entry). Also measured: a raw latin-1 `--edit` file
+lowercased; an `extends` change was refused here (`dependsOn(...)` and a `within X` change compiled at that point; both
+an `extends` change and a `dependsOn` outside the chain compile in the update at the end of this entry). Also measured: a raw latin-1 `--edit` file
 reads through `tree_texts`' latin-1 fallback (`Engine/CacheManager` +`editinlinenew`, 3,090,635 -> 3,090,650,
 `ClassFlags` 0x11A -> 0x111A).
 
@@ -9047,8 +9047,9 @@ moves the group ref `-3 (Object)` -> `2 (Actor)` at an unchanged 868-byte payloa
 3,090,648, manifest 17 identical + 1 expected edit); removing `within PlayerController` from `PlayerInput`
 is refused by the emitter because its bodies lose the outer class's members (stage 6 FAIL). `dependsOn(...)`
 compiles when every named class's package is already in the chain: `Engine/Mutator` `DependsOn(GameInfo)` ->
-`DependsOn(CacheManager)` gives 3,090,643 (text only); `DependsOn(SGPlayerInput)` is refused by name
-(`stargategame` outside `Engine`'s chain). `extends` changes stay refused.
+`DependsOn(CacheManager)` gives 3,090,643 (text only); `DependsOn(SGPlayerInput)` was refused at that point
+(`stargategame` outside `Engine`'s chain; it appends the package in the update below). `extends` changes
+compile in the update below.
 
 **Updated again 2026-12-17 (all 2,319 located):** the last 662 classes locate by two stops, each still
 checked against the four declaration rules: `defaults-start` (324 -- the block start
@@ -9065,8 +9066,7 @@ identical + 1 expected edit, nothing boots): `Engine/AnimNotify` `hidecategories
 `Engine/Material` `hidecategories(Object)` -> `hidecategories(Object,Lighting)` (both defaults-start) and
 `Engine/StreamTag` `within Stream` -> `within StreamBase` (payload-terminator) gives 3,090,648 (4 payloads
 resized, 36 pairs moved by the text's length). `config`/`hidecategories`/`showcategories`/`within` edits now
-compile on all 2,319; an `extends` change stays refused and a `dependsOn` target outside the chain stays
-refused.
+compile on all 2,319; `extends` and a `dependsOn` target outside the chain compile in the update below.
 
 **Updated again 2026-12-17 (fresh-category name and cross-package `within`, both through a build):** a fresh
 category name is appended and lands in the record's list: `Engine/Sound` `hidecategories(Object)` ->
@@ -9079,8 +9079,35 @@ neither imports nor names appends both import rows: `Engine/AnimNotify_DestroyEf
 `Package` row outer 0 and a `Class` row outer -121), moves the group ref -3 (`Object`) -> **-122**
 (`StargatePlayer`), group 7 -> 8 bytes, class payload 103 -> 104, `ScriptText` 203 -> 225 (+22), `Engine.u`
 3,090,635 -> 3,090,718; every other payload byte-identical, 3,842 pairs exact, manifest 17 identical + 1
-expected edit. Both were deterministic across two runs; nothing boots. `extends` remains the one refused
-class-declaration edit.
+expected edit. Both were deterministic across two runs; nothing boots. `extends` was the one refused
+class-declaration edit then; it compiles in the update below.
+
+
+**Updated again 2026-12-17 (`extends`, a `dependsOn` outside the chain, and the closing-group cascade):**
+a class declaration's `extends` now compiles into the record `super` and the `Class` payload front's slot 0
+(measured: both agree on all 2,310 non-root classes, 0 mismatches; a base in another package appends its
+`Package`/`Class` import pair and shifts the `ClassFlags` dword / closing-group offsets by the front's width
+change), and `plan_class_edits` diffs `class_group_expect_v` / `class_flag_expected` between the shipped
+chain and the chain with each edit's declaration substituted so every descendant whose inherited
+`ConfigName`, categories, `Within`, dependency array or `ClassFlags` moves is rewritten from
+`--group-cascade` / `--flag-cascade` rows (`--super-edits` gives stage 5 the new ancestor walk for bodies).
+A `dependsOn(...)` target outside the chain appends its package to the dependency array (a writer's rule; no
+shipped class measures one, and a target declared in two packages with neither in the chain is refused by
+name). Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, nothing boots):
+`Engine/AnimNotify_DestroyEffect` `extends AnimNotify` -> `extends Actor` gives `Engine.u` 3,090,635 ->
+**3,090,627**, `super` 374 -> **2**, class payload 103 -> 101, categories `Object` -> [], exactly 2 payloads
+differing; the same class -> `extends StargatePlayer` gives names 10,406 -> **10,409**, imports 120 ->
+**122**, `super` **-122**, deps `Engine stargategame Core`, `ConfigName` `System` ->
+**`Tweak_Misc_StargatePlayer`**, `Engine.u` -> **3,090,734**, the same sha256 on three runs
+(`749bf6799b7c7d03...`); `Engine/PlayerController` `DependsOn(Interactions)` -> `DependsOn(StargatePlayer)`
+gives names 10,406 -> **10,407**, deps `Engine Core` -> `Engine Core stargategame`, class payload 14,205 ->
+14,208, 512 Function and 19 State pairs moved, `Engine.u` -> **3,090,658**; `Engine/GameInfo`
+`config(Tweak_MP_GameModes)` -> `config(ProbeGameCfg)` cascades its `ConfigName` to its **8** `StargateGame`
+descendants (`StargateGame.u` 3,031,678 -> **3,031,696**, names 8,029 -> 8,030, exactly 8 Class payloads
+differ; `Engine.u` -> **3,090,648**; manifest **16 identical + 2 expected edits**), and `Engine/PlayerStats`
+`config(Stats)` -> `config(User)` now rewrites its descendant `PlayerStatCache` to `User` as well (`Engine.u`
+3,090,634). Remaining refused: a middle removal from the name table, a class rename, `--add`/`--drop` of a
+declaration (all as before), and a `dependsOn` target in two packages with neither in the chain.
 
 ## U75. An inherited class modifier word's change -- answered: the rule reproduces 2,204 of 2,204 and the cascade is written (measured 2026-12-17)
 
@@ -9092,15 +9119,15 @@ that does not spell the word itself, across packages: `Engine.Texture` 11 (4 `En
 `Engine.TexModifier` 1 (`TexMatrix`), `GUI.GUI` 235 (138 `GUI`, 97 `StargateMenus`). The writer rewrites only
 the edited class's dword and `--only` compiles only its package, so `changed_flag_descendants` enumerates the
 moved descendants and `apply_class_flag_edits` refuses such an edit by name (`Engine/Texture` -`safereplace`
-fails stage 6 `repack` rc=1 naming 11 descendants in engine, fire). **What remains open:** the cascade itself
-(rewriting the affected packages' dwords in the same build) and an `extends` change; `within X` and
-`dependsOn(...)` compile since U74's last update. The `Engine.TexModifier` -`noteditinlinenew` build that opened
+fails stage 6 `repack` rc=1 naming 11 descendants in engine, fire). **What was open at this point:** the cascade itself
+(rewriting the affected packages' dwords in the same build) and an `extends` change, both written below
+(`within X` and `dependsOn(...)` compile since U74's last update). The `Engine.TexModifier` -`noteditinlinenew` build that opened
 `TexMatrix`'s expectation gap is corrected in `docs/COMPILE.md`. An edit of an **own** word (e.g.
 `abstract`) or a change to a word a descendant spells itself moves nothing and still compiles.
 
 
 **Updated 2026-12-17:** `within X` and `dependsOn(...)` class declaration edits compile (U74's last update);
-the cascade and an `extends` change remain open.
+the cascade and an `extends` change compiled in the updates below.
 
 **Updated again 2026-12-17 (the cascade is written):** `tools/uscript-package.py --flag-cascade-plan
 PACKAGE/CLASS=FILE` runs `changed_flag_descendants` against the edit file's declaration and the shipped
@@ -9116,8 +9143,8 @@ edits**, nothing boots): the plan names `Engine Fire` and 11 rows; `Engine.u` 3,
 (`Texture` 0x152 -> 0x112, 4 Engine descendants moved), `Fire.u` 15,474 -> 15,474 bytes (7 Fire descendants
 moved); the built-vs-shipped diff is exactly the 12 Class payloads plus `Texture`'s `ScriptText`, and all 11
 descendants read back at their `new_bits`. `GUI.GUI` -`instanced` (235 descendants) is measured through a
-build in the update below. **What remains open:** an `extends` change; a `dependsOn` target in a package
-outside the chain (U74).
+build in the update below. **What remained open at that point:** an `extends` change and a `dependsOn` target in a package outside the
+chain (U74); both compile in U74's last update.
 
 **Updated again 2026-12-17 (`GUI.GUI` -`instanced` through a build):** removing `instanced` from `GUI/GUI`'s
 declaration runs the cascade plan over **235** descendants (138 `GUI`, 97 `StargateMenus`) and the build
@@ -9127,7 +9154,7 @@ edits**, deterministic across two runs, nothing boots) rewrites `GUI.GUI` `Class
 `StargateMenus.u` (0x200000 cleared; descendants 0x201012 -> 0x1012). `GUI.u` 658,290 -> **658,278** (-12, the
 removed line; its 5 class-level Functions after it shift line -1 and pair -12; 795 pairs exact / 0 differ),
 `StargateMenus.u` 285,884 -> **285,884** bytes; the built-vs-shipped diff is exactly the 139 + 97 Class
-payloads, the 5 Functions and `GUI`'s `ScriptText`. An `extends` change stays refused.
+payloads, the 5 Functions and `GUI`'s `ScriptText`. `extends` compiles in U74's last update.
 
 ## U76. Which Epic build the engine was cut from, and what `ENGINE_VERSION` 4236 counts — open (measured 2026-12-16)
 

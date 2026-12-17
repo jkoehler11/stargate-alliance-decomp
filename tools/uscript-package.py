@@ -2273,6 +2273,133 @@ def class_dependencies(pkg_name, cls_name, sup=None, cap=64):
     return out
 
 
+_PKG_CANON = None
+
+
+def package_canon(name):
+    """The package's own spelling in `inventory/classes.csv` (`gameplay` -> `GamePlay`), else the name given."""
+    global _PKG_CANON
+    if _PKG_CANON is None:
+        _PKG_CANON = {}
+        cpath = os.path.join(ROOT, "inventory", "classes.csv")
+        if os.path.exists(cpath):
+            with open(cpath, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    p = (row.get("package") or "").strip()
+                    if p:
+                        _PKG_CANON.setdefault(p.lower(), p)
+    return _PKG_CANON.get((name or "").strip().lower(), name)
+
+
+_CLASS_WITHINS = None
+
+
+def class_withins():
+    """`{(package_lower, class_lower): own within}` from `inventory/class_group_rule.csv` (`within_decl`)."""
+    global _CLASS_WITHINS
+    if _CLASS_WITHINS is None:
+        _CLASS_WITHINS = {}
+        cpath = os.path.join(ROOT, "inventory", "class_group_rule.csv")
+        if os.path.exists(cpath):
+            with open(cpath, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    _CLASS_WITHINS[(row["package"].lower(), row["class"].lower())] = \
+                        (row.get("within_decl") or "").strip()
+    return _CLASS_WITHINS
+
+
+def class_base_key(pkg_name, base_name, sup=None, pkgs_map=None):
+    """`(package_lower, base_lower)` for a base class named in an edited declaration, or None.
+
+    The edited package's own class wins (the reference is its export), then the one package
+    `inventory/classes.csv` declares the name in; a name two other packages carry is refused.
+    """
+    low = (base_name or "").strip().rsplit(".", 1)[-1].lower()
+    if not low:
+        return None
+    sup = class_super_map() if sup is None else sup
+    if (pkg_name.lower(), low) in sup:
+        return (pkg_name.lower(), low)
+    pkgs_map = class_name_packages() if pkgs_map is None else pkgs_map
+    cands = pkgs_map.get(low) or []
+    if len(cands) == 1:
+        return (cands[0].lower(), low)
+    return None
+
+
+def ancestor_keys_v(key, sup, over=None):
+    """Ancestor keys nearest-first; `over` maps an edited class to its new super key."""
+    out, cur, seen = [], key, {key}
+    while len(out) < 64:
+        nxt = over[cur] if (over and cur in over) else sup.get(cur)
+        if not nxt or not nxt[1] or nxt in seen:
+            break
+        out.append(nxt)
+        seen.add(nxt)
+        cur = nxt
+    return out
+
+
+def class_group_expect_v(key, words=None, withins=None, sup=None, over=None):
+    """`{cfg, cats, within, deps}` the class chain expects, with `over` replacing edited supers.
+
+    The four fields of the class record's closing group plus its dependency array (`class_dependencies_v`);
+    one function read by the plan that names what a declaration edit moves and by the writer that checks
+    and writes it, so the two cannot drift.
+    """
+    words = class_flag_tables()[0] if words is None else words
+    withins = class_withins() if withins is None else withins
+    sup = class_super_map() if sup is None else sup
+    anc = ancestor_keys_v(key, sup, over)
+    anc_words = [words.get(a, ()) for a in anc]
+    own = words.get(key, ())
+    cfg = class_config_expected(own, anc_words)
+    cats = class_categories(own, anc_words)
+    w = (withins.get(key) or "").strip()
+    if not w:
+        w = "Object"
+        for a in anc:
+            wa = (withins.get(a) or "").strip()
+            if wa:
+                w = wa
+                break
+    deps = []
+    for k in [key] + anc:
+        if k[0] and k[0] not in deps:
+            deps.append(k[0])
+    return {"cfg": cfg, "cats": list(cats), "within": w, "deps": deps}
+
+
+def class_dependencies_v(key, sup, over=None):
+    """The class record's dependency package names: own package then the ancestor chain's, with `over`."""
+    return class_group_expect_v(key, sup=sup, over=over)["deps"]
+
+
+_GROUP_CASCADE = None                # {(pkg_lower, class_lower): {field: value}} from --group-cascade CSV
+
+
+def load_group_cascade(path):
+    """`{(package, class): {field: value}}` from a group-cascade CSV (`package,class,field,value`), or `{}`."""
+    rows = {}
+    if not path:
+        return rows
+    with open(path, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            c = (r.get("class") or "").strip()
+            if not c:
+                continue
+            key = (r["package"].lower(), c.lower())
+            d = rows.setdefault(key, {})
+            f = (r.get("field") or "").strip()
+            v = r.get("value") or ""
+            if f in ("cats", "deps"):
+                d[f] = [x for x in v.split("|") if x]
+            elif f:
+                d[f] = v
+    return rows
+
+
+
 _CLASS_PKGS = None
 
 
@@ -2521,21 +2648,25 @@ def class_flag_expected(mods, ancestors=()):
     return out
 
 
-def changed_flag_descendants(key, old_mods, new_mods, words=None, sup=None):
+def changed_flag_descendants(key, old_mods, new_mods, words=None, sup=None, old_anc=None, new_anc=None):
     """`{(pkg_lower, class_lower): (old_bits, new_bits)}` for every descendant whose expectation moves.
 
     An **inherited** word's change on `key` moves every class whose `Super` chain reaches `key` and does not
     spell the word itself -- `class_flag_expected` walks nearest-first, so the two declarations give two
-    expectations per descendant. Measured on the 2,319 classes (`inventory/classes.csv`,
-    `inventory/class_decl_words.csv`): `Engine.Texture`'s `safereplace` reaches 11 descendants (4 Engine, 7
-    Fire), `Engine.TexModifier`'s `noteditinlinenew` one (`TexMatrix`) and `GUI.GUI`'s `instanced` 235 (138
-    GUI, 97 StargateMenus). `plan_flag_cascade` turns the moved rows into the `--flag-cascade` CSV and the
-    packages `tools/build.sh` adds to `--only`; `rebuild_package` rewrites each descendant's dword
-    (`docs/COMPILE.md`).
+    expectations per descendant. `old_anc`/`new_anc` are the edited class's ancestor word tuples, nearest
+    first, when the edit also changes its `extends` base (default: the shipped chain for both). Measured on
+    the 2,319 classes (`inventory/classes.csv`, `inventory/class_decl_words.csv`): `Engine.Texture`'s
+    `safereplace` reaches 11 descendants (4 Engine, 7 Fire), `Engine.TexModifier`'s `noteditinlinenew` one
+    (`TexMatrix`) and `GUI.GUI`'s `instanced` 235 (138 GUI, 97 StargateMenus). `plan_class_edits` turns the
+    moved rows into the `--flag-cascade` CSV and the packages `tools/build.sh` adds to `--only`;
+    `rebuild_package` rewrites each descendant's dword (`docs/COMPILE.md`).
     """
     words = class_flag_tables()[0] if words is None else words
     sup = class_super_map() if sup is None else sup
     old_m, new_m = tuple(old_mods or ()), tuple(new_mods or ())
+    old_tail = list(old_anc) if old_anc is not None else class_ancestor_words(
+        key[0], key[1], words=words, sup=sup)
+    new_tail = list(new_anc) if new_anc is not None else old_tail
     out = {}
     for other in sup:
         if other == key:
@@ -2549,7 +2680,7 @@ def changed_flag_descendants(key, old_mods, new_mods, words=None, sup=None):
             if nxt == key:
                 hit = len(chain)
                 chain.append(old_m)
-                chain.extend(class_ancestor_words(key[0], key[1], words=words, sup=sup))
+                chain.extend(old_tail)
                 break
             chain.append(words.get(nxt, ()))
             cur = nxt
@@ -2557,10 +2688,11 @@ def changed_flag_descendants(key, old_mods, new_mods, words=None, sup=None):
             continue
         own = words.get(other, ())
         old_b = class_flag_expected(own, chain) & CLASS_FLAG_MASK
-        new_b = class_flag_expected(own, chain[:hit] + [new_m] + chain[hit + 1:]) & CLASS_FLAG_MASK
+        new_b = class_flag_expected(own, chain[:hit] + [new_m] + new_tail) & CLASS_FLAG_MASK
         if old_b != new_b:
             out[other] = (old_b, new_b)
     return out
+
 
 
 _CLASS_FLAG_WORDS = None
@@ -2694,24 +2826,26 @@ def load_flag_cascade(path):
     return rows
 
 
-def plan_flag_cascade(specs, words=None, sup=None):
-    """`(packages, rows)` for `PACKAGE/CLASS=FILE` edits whose declaration change moves a descendant's ClassFlags.
+def _edit_declaration(fname):
+    with open(fname, "rb") as fh:
+        raw = fh.read()
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        text = raw.decode("latin-1")
+    cd = class_declaration(text)
+    if cd is None:
+        raise ValueError("%s: no class declaration in the edit file" % fname)
+    return cd
 
-    An **inherited** class-modifier word (`safereplace`, `instanced`, `native`, `placeable`, ...) is read
-    nearest-first down the class chain, so changing it on one class moves `class_flag_expected` for every
-    descendant that does not spell the word itself and can move descendants in other packages
-    (`Engine.Texture` reaches 11: 4 Engine, 7 Fire; `GUI.GUI` reaches 235: 138 GUI, 97 StargateMenus;
-    `Engine.TexModifier` one: `TexMatrix`). The old declaration is the shipped mods tuple
-    (`inventory/class_decl_words.csv`); the new one is the edit file's `class ...;` declaration.
-    """
+
+def _edited_chain(specs, words=None, withins=None, sup=None, pkgs_map=None):
+    """`(over_sup, words_v, withins_v, keys, super_rows)` for `[PACKAGE/CLASS=FILE]` edit specs."""
     words = class_flag_tables()[0] if words is None else words
+    withins = class_withins() if withins is None else withins
     sup = class_super_map() if sup is None else sup
-    canon = {}
-    cpath = os.path.join(ROOT, "inventory", "classes.csv")
-    with open(cpath, newline="", encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            canon[(r["package"].lower(), r["class"].lower())] = r["package"]
-    pkgs, rows = [], []
+    pkgs_map = class_name_packages() if pkgs_map is None else pkgs_map
+    over_sup, words_v, withins_v, super_rows, keys = {}, {}, {}, [], {}
     for spec in specs:
         if "=" not in spec or "/" not in spec.split("=", 1)[0]:
             raise ValueError("--flag-cascade-plan takes PACKAGE/CLASS=FILE, got %r" % (spec,))
@@ -2720,28 +2854,92 @@ def plan_flag_cascade(specs, words=None, sup=None):
         key = (pkg.lower(), cls.lower())
         if key not in words:
             raise ValueError("%s names no shipped class in inventory/class_decl_words.csv" % dest)
-        with open(fname, "rb") as fh:
-            raw = fh.read()
-        try:
-            text = raw.decode("utf-8")
-        except UnicodeDecodeError:
-            text = raw.decode("latin-1")
-        cd = class_declaration(text)
-        if cd is None:
-            raise ValueError("%s: no class declaration in %s" % (dest, fname))
-        moved = changed_flag_descendants(key, words[key], cd[3], words=words, sup=sup)
-        for (mp, mc), (ob, nb) in sorted(moved.items()):
-            rows.append((mp, mc, ob, nb))
-            pname = canon.get((mp, mc), mp)
-            if pname not in pkgs:
-                pkgs.append(pname)
-    return pkgs, rows
+        cd = _edit_declaration(fname)
+        keys[key] = cd
+        words_v[key] = tuple(cd[3])
+        withins_v[key] = (cd[2] or "").strip()
+        base_new = (cd[1] or "").strip()
+        shipped_base = (sup.get(key) or ("", ""))[1]
+        if base_new.lower() != (shipped_base or "").lower():
+            bk = class_base_key(pkg, base_new, sup=sup, pkgs_map=pkgs_map)
+            if bk is None:
+                raise ValueError("%s: the base %r resolves to no class package" % (dest, base_new))
+            over_sup[key] = bk
+            super_rows.append((pkg.lower(), cls.lower(), bk[0], bk[1]))
+    return over_sup, words_v, withins_v, keys, super_rows
 
 
-def run_flag_cascade_plan(specs, out):
-    """Print the cascade's packages (space separated) and write its rows to `out`; 0 on success."""
+def plan_class_edits(specs, words=None, sup=None, withins=None, pkgs_map=None):
+    """`{pkgs, flag_rows, group_rows, super_rows}` for a declaration edit set.
+
+    One diff of `class_group_expect_v` and `class_flag_expected` between the shipped chain and the chain with
+    every edited declaration substituted: every descendant whose inherited `ClassFlags`, `ConfigName`,
+    categories, `Within` or dependency array moves is a cascade row (the edited class itself is the writer's
+    own edit), and a base change is one more override in the same walk. `pkgs` names every package to emit
+    and write -- the flag cascade's, the closing-group cascade's, unioned once.
+    """
+    words = class_flag_tables()[0] if words is None else words
+    withins = class_withins() if withins is None else withins
+    sup = class_super_map() if sup is None else sup
+    pkgs_map = class_name_packages() if pkgs_map is None else pkgs_map
+    over_sup, words_v, withins_v, keys, super_rows = _edited_chain(
+        specs, words=words, withins=withins, sup=sup, pkgs_map=pkgs_map)
+    edited = set(keys)
+    canon = {}
+    cpath = os.path.join(ROOT, "inventory", "classes.csv")
+    if os.path.exists(cpath):
+        with open(cpath, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                canon[(r["package"].lower(), r["class"].lower())] = r["package"]
+    words_full = dict(words)
+    words_full.update(words_v)
+    withins_full = dict(withins)
+    withins_full.update(withins_v)
+    flag_rows, group_rows, pkgs = [], [], []
+    for k in sorted(set(sup) | set(words)):
+        if k in edited:
+            continue
+        old_w = class_ancestor_words(k[0], k[1], words=words, sup=sup)
+        ob = class_flag_expected(words.get(k, ()), old_w) & CLASS_FLAG_MASK
+        new_w = [words_full.get(a, ()) for a in ancestor_keys_v(k, sup, over_sup)]
+        nb = class_flag_expected(words_full.get(k, ()), new_w) & CLASS_FLAG_MASK
+        if ob != nb:
+            flag_rows.append((k[0], k[1], ob, nb))
+            p = canon.get(k, k[0])
+            if p not in pkgs:
+                pkgs.append(p)
+        old_g = class_group_expect_v(k, words=words, withins=withins, sup=sup)
+        new_g = class_group_expect_v(k, words=words_full, withins=withins_full, sup=sup, over=over_sup)
+        for field in ("cfg", "cats", "within", "deps"):
+            if old_g[field] != new_g[field]:
+                val = "|".join(new_g[field]) if isinstance(new_g[field], list) else new_g[field]
+                group_rows.append((k[0], k[1], field, val))
+                p = canon.get(k, k[0])
+                if p not in pkgs:
+                    pkgs.append(p)
+    return {"pkgs": pkgs, "flag_rows": flag_rows, "group_rows": group_rows,
+            "super_rows": super_rows}
+
+
+def plan_flag_cascade(specs, words=None, sup=None, withins=None, pkgs_map=None):
+    """`(packages, rows)` for `PACKAGE/CLASS=FILE` edits whose declaration change moves a descendant's ClassFlags.
+
+    An **inherited** class-modifier word (`safereplace`, `instanced`, `native`, `placeable`, ...) is read
+    nearest-first down the class chain, so changing it on one class moves `class_flag_expected` for every
+    descendant that does not spell the word itself and can move descendants in other packages
+    (`Engine.Texture` reaches 11: 4 Engine, 7 Fire; `GUI.GUI` reaches 235: 138 GUI, 97 StargateMenus;
+    `Engine.TexModifier` one: `TexMatrix`). The old declaration is the shipped mods tuple
+    (`inventory/class_decl_words.csv`); the new one is the edit file's `class ...;` declaration. The same walk
+    also reports the closing-group and base cascades (`plan_class_edits`).
+    """
+    plan = plan_class_edits(specs, words=words, sup=sup, withins=withins, pkgs_map=pkgs_map)
+    return plan["pkgs"], plan["flag_rows"]
+
+
+def run_flag_cascade_plan(specs, out, group_out=None, super_out=None):
+    """Print the cascade's packages and write its rows to the three CSVs; 0 on success."""
     try:
-        pkgs, rows = plan_flag_cascade(specs)
+        plan = plan_class_edits(specs)
     except (ValueError, OSError) as exc:
         print("FAIL uscript-package: %s" % exc)
         return 2
@@ -2750,11 +2948,26 @@ def run_flag_cascade_plan(specs, out):
         with open(out, "w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh, lineterminator="\n")
             w.writerow(["package", "class", "old_bits", "new_bits"])
-            for mp, mc, ob, nb in rows:
+            for mp, mc, ob, nb in plan["flag_rows"]:
                 w.writerow([mp, mc, "0x%X" % ob, "0x%X" % nb])
-    if pkgs:
-        print(" ".join(pkgs))
+    if group_out:
+        os.makedirs(os.path.dirname(group_out) or ".", exist_ok=True)
+        with open(group_out, "w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerow(["package", "class", "field", "value"])
+            for mp, mc, field, val in plan["group_rows"]:
+                w.writerow([mp, mc, field, val])
+    if super_out:
+        os.makedirs(os.path.dirname(super_out) or ".", exist_ok=True)
+        with open(super_out, "w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerow(["package", "class", "base_package", "base_class"])
+            for mp, mc, bp, bc in plan["super_rows"]:
+                w.writerow([mp, mc, bp, bc])
+    if plan["pkgs"]:
+        print(" ".join(plan["pkgs"]))
     return 0
+
 
 
 def _decl_info(text):
@@ -5220,9 +5433,6 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False, script_ok=Fals
         if c_old[0].lower() != c_new[0].lower():
             return ("the edit renames the class (%s -> %s); a class declaration's name is not compiled"
                     % (c_old[0], c_new[0]))
-        if c_old[1].lower() != c_new[1].lower():
-            return ("the edit changes the class declaration's extends (%s -> %s); a class's base is not "
-                    "compiled (docs/COMPILE.md)" % (c_old[1], c_new[1]))
         changed_cls = {w for w in (c_old[3] ^ c_new[3])
                        if w.split("(", 1)[0] not in CLASS_DEPENDS_WORDS}
         bad_cls = [w for w in sorted(changed_cls)
@@ -6844,17 +7054,76 @@ def rewrite_class_flags(pay, pos, old_bits, new_bits, mask=None):
     return pay[:pos] + struct.pack("<I", new_flags & 0xFFFFFFFF) + pay[pos + 4:], None
 
 
-def apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st):
-    """`problems`: write a class declaration's modifier-word edit into its `ClassFlags` dword."""
+def apply_class_base_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
+    """`problems`: write a class declaration's `extends X` into the record `super` and the payload front slot 0.
+
+    A class's base is two copies of the same signed compact reference: the export record's `super` and the
+    payload front's first value (`[Super][0][ScriptText][Children][Name]`, front length 5; measured on all
+    2,310 non-root classes, 0 mismatches between record and front). A base in another package is a `Class`
+    import, appended with its `Package` import when the package names neither (`resolve_class_ref`). The
+    inherited fields the change also moves -- `ClassFlags` and the closing group -- are written by their own
+    rules (`apply_class_flag_edits`, `apply_class_group_edits`) and, for descendants, by the cascade rows.
+    """
     co, cn = class_declaration(old), class_declaration(new)
-    if co is None or cn is None or co[3] == cn[3]:
+    if co is None or cn is None:
+        return []
+    old_base, new_base = (co[1] or "").strip(), (cn[1] or "").strip()
+    if old_base.lower() == new_base.lower():
+        return []
+    cls = pkg.name(hit["name"])
+    old_ref = hit.get("super") or 0
+    old_name = class_group_ref_name(pkg, old_ref) if old_ref else ""
+    if old_ref == 0 or old_name.lower() != old_base.lower():
+        return ["%s: the shipped Super %r names %r, not the declared base %r; not rewriting it"
+                % (cls, old_ref, old_name, old_base or "(none)")]
+    pay = blobs[hit["index"]]
+    try:
+        vals, old_off = front_at(pay, hit["name"], nfront=5)
+    except ValueError as exc:
+        return ["%s: the Class payload's front does not read (%s)" % (cls, exc)]
+    if vals[0] != old_ref:
+        return ["%s: the Class front's Super %r disagrees with the record's %r; not rewriting it"
+                % (cls, vals[0], old_ref)]
+    try:
+        new_ref = resolve_class_ref(pkg, kinds, new_base)
+    except ValueError as exc:
+        return ["%s: %s" % (cls, exc)]
+    if not new_ref:
+        return ["%s: the base %r resolves to no Class reference" % (cls, new_base)]
+    try:
+        new_pay = set_front(pay, hit["name"], {0: new_ref}, nfront=5)
+    except ValueError as exc:
+        return ["%s: the Class front cannot be rewritten (%s)" % (cls, exc)]
+    if keep_sizes and len(new_pay) != len(pay):
+        return ["%s: the base change resizes the Class payload %d -> %d bytes under --keep-payload-sizes"
+                % (cls, len(pay), len(new_pay))]
+    try:
+        _nv, new_off = front_at(new_pay, hit["name"], nfront=5)
+    except ValueError:
+        new_off = old_off
+    blobs[hit["index"]] = new_pay
+    hit["super"] = new_ref
+    st["_front_delta"] = st.get("_front_delta", 0) + (new_off - old_off)
+    if len(new_pay) != len(pay):
+        st["resized"] += 1
+    st["class_base"] = st.get("class_base", 0) + 1
+    return []
+
+
+def apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st):
+    """`problems`: write a class declaration's modifier-word or `extends` edit into its `ClassFlags` dword."""
+    co, cn = class_declaration(old), class_declaration(new)
+    if co is None or cn is None:
+        return []
+    base_changed = (co[1] or "").strip().lower() != (cn[1] or "").strip().lower()
+    if not base_changed and co[3] == cn[3]:
         return []
     cls = pkg.name(hit["name"])
     kinds_changed = {w.split("(", 1)[0] for w in (co[3] ^ cn[3])}
     bad = sorted(kinds_changed - CLASS_FLAG_WORDS - CLASS_GROUP_WORDS - CLASS_DEPENDS_WORDS)
     if bad:
         return ["%s: class modifier(s) %s have no measured ClassFlags rule" % (cls, ", ".join(bad))]
-    if not (kinds_changed & CLASS_FLAG_WORDS):
+    if not base_changed and not (kinds_changed & CLASS_FLAG_WORDS):
         return []                       # a closing-group word only: `apply_class_group_edits` writes it
     pname = os.path.splitext(os.path.basename(getattr(pkg, "path", "") or ""))[0].lower()
     key = (pname, cls.lower())
@@ -6862,25 +7131,32 @@ def apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st):
     pos = posmap.get(key)
     if pos is None:
         return ["%s: the class record carries no located ClassFlags dword (inventory/class_decl_words.csv)" % cls]
-    anc = class_ancestor_words(key[0], key[1], words=words)
+    pos += st.get("_front_delta", 0)
+    sup = class_super_map()
+    anc = class_ancestor_words(key[0], key[1], words=words, sup=sup)
+    anc_new = anc
+    if base_changed:
+        bk = class_base_key(pname, cn[1], sup=sup)
+        if bk is None:
+            return ["%s: the base %r resolves to no class package" % (cls, cn[1])]
+        anc_new = [words.get(a, ()) for a in ancestor_keys_v(key, sup, {key: bk})]
     old_bits = class_flag_expected(co[3], anc) & CLASS_FLAG_MASK
-    new_bits = class_flag_expected(cn[3], anc) & CLASS_FLAG_MASK
-    # An inherited word's change also moves the expectation of every descendant that does not spell the word
-    # itself, and that can be another package (`changed_flag_descendants`). The cascade is written only when
-    # the plan covers every moved descendant (`--flag-cascade`, produced by `tools/build.sh` from
-    # `--flag-cascade-plan`); otherwise refuse by name rather than write a package set the rule contradicts.
-    moved = changed_flag_descendants(key, co[3], cn[3], words=words, sup=class_super_map())
+    new_bits = class_flag_expected(cn[3], anc_new) & CLASS_FLAG_MASK
+    moved = changed_flag_descendants(key, co[3], cn[3], words=words, sup=sup,
+                                     old_anc=anc, new_anc=anc_new)
     if moved:
         casc = _FLAG_CASCADE or {}
         missing = sorted(k for k, bits in moved.items() if casc.get(k) != bits)
         if missing or _FLAG_CASCADE is None:
             names = ["%s.%s" % (p, c) for (p, c) in (missing or sorted(moved))]
-            pkgs = sorted({p for (p, _c) in (missing or sorted(moved))})
+            pkgs_ = sorted({p for (p, _c) in (missing or sorted(moved))})
             why = ("the inherited-word cascade is not written" if _FLAG_CASCADE is None
                    else "no --flag-cascade plan covers these descendants")
             return ["%s: the edit moves the ClassFlags of %d descendant class(es) (%s%s) in %s; %s"
                     % (cls, len(names), ", ".join(names[:4]), ", ..." if len(names) > 4 else "",
-                       ", ".join(pkgs), why)]
+                       ", ".join(pkgs_), why)]
+    if old_bits == new_bits:
+        return []
     pay = blobs[hit["index"]]
     new_pay, why = rewrite_class_flags(pay, pos, old_bits, new_bits)
     if why:
@@ -6891,23 +7167,24 @@ def apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st):
 
 
 def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
-    """`problems`: write a class declaration's closing-group edit -- `config(NAME)`, categories, `Within`.
+    """`problems`: write a class declaration's closing-group edit -- `extends`, `config`, categories, `Within`, `dependsOn`.
 
     The record's closing group (`class_group_tables`, `parse_class_group`) carries four fields this rule
     scores (`inventory/class_group_rule.csv`): the class's dependency package names (`class_dependencies`,
-    the deduplicated ancestor package chain, own package first -- 1,657 of 1,657 located records, order
+    the deduplicated ancestor package chain, own package first -- 2,319 of 2,319 located records, order
     included), `Within` (`within_expected`: own `within X`, else the nearest ancestor's, else `Object`),
     `ConfigName` (`class_config_expected`) and the categories list (`class_categories`). The writer checks
-    each shipped field against the old declaration's rule before rewriting: `unsigned` `within` resolves a
-    class name to this package's `Class` export or a `Class` import (`resolve_class_ref`, appending imports
-    when the package carries none), a `config(NAME)` word moves the record name (a name the table lacks is
-    appended case-insensitively matched, else as spelled), and `hidecategories`/`showcategories` re-lays
-    the list. A group the census does not locate is refused by name. `dependsOn(...)` names are admitted
-    only when every target class's package is already in the dependency chain: the array itself is the
-    chain rule, and no shipped instance measures a `dependsOn` target from another package, so a dependsOn
-    edit changes the text and no record field (refused by name otherwise). The `ClassFlags` dword is left
-    as it is: the 407 classes declaring `config(...)` split 406/1 on bit 0x4 while 1,155 classes declaring
-    no `config` also carry it, so no bit is attributed to these words.
+    each shipped field against the old declaration's rule before rewriting: an `extends` change moves the
+    ancestor chain, so every inherited field is computed against the new chain (`ancestor_keys_v`); an
+    unsigned `within` resolves a class name to this package's `Class` export or a `Class` import
+    (`resolve_class_ref`, appending imports when the package carries none); a `config(NAME)` word moves
+    the record name (a name the table lacks is appended case-insensitively matched, else as spelled);
+    `hidecategories`/`showcategories` re-lay the list; and `dependsOn(...)` appends a target's package to
+    the dependency array when the chain does not already carry it (a writer's rule: no shipped instance
+    names a `dependsOn` target outside its chain, `docs/COMPILE.md`). Descendants whose inherited fields
+    move are rewritten from the `--group-cascade` rows the plan writes. The `ClassFlags` dword is left to
+    `apply_class_flag_edits`: the 407 classes declaring `config(...)` split 406/1 on bit 0x4 while 1,155
+    classes declaring no `config` also carry it, so no bit is attributed to these words.
     """
     co, cn = class_declaration(old), class_declaration(new)
     if co is None or cn is None:
@@ -6916,24 +7193,46 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
     nc, nh, nsh = class_group_words(cn[3])
     dep_old, dep_new = class_depends_words(co[3]), class_depends_words(cn[3])
     ow, nw = (co[2] or "").strip(), (cn[2] or "").strip()
-    if (oc, oh, osh) == (nc, nh, nsh) and ow.lower() == nw.lower() and dep_old == dep_new:
+    base_old = (co[1] or "").strip().lower()
+    base_new = (cn[1] or "").strip().lower()
+    base_changed = base_old != base_new
+    if (not base_changed and (oc, oh, osh) == (nc, nh, nsh) and ow.lower() == nw.lower()
+            and dep_old == dep_new):
         return []
     pname = os.path.splitext(os.path.basename(getattr(pkg, "path", "") or ""))[0].lower()
     cls = pkg.name(hit["name"])
     key = (pname, cls.lower())
-    deps = class_dependencies(key[0], key[1])
+    sup = class_super_map()
+    deps = class_dependencies(key[0], key[1], sup=sup)
+    words = class_flag_tables()[0]
+    anc = class_ancestor_words(key[0], key[1], words=words, sup=sup)
+    bk = None
+    if base_changed:
+        bk = class_base_key(pname, cn[1], sup=sup)
+        if bk is None:
+            return ["%s: the base %r resolves to no class package" % (cls, cn[1])]
+    over = {key: bk} if bk is not None else None
+    deps_new = class_dependencies_v(key, sup, over) if bk is not None else list(deps)
     if dep_new != dep_old:
         pkgs_map = class_name_packages()
         for tgt in dep_new:
-            tp = pkgs_map.get(tgt.lower()) or []
+            tp = list(pkgs_map.get(tgt.lower()) or [])
             if not tp:
                 return ["%s: dependsOn(%s) names no class inventory/classes.csv declares" % (cls, tgt)]
-            if not any(p in deps for p in tp):
-                return ["%s: dependsOn(%s) names package(s) %s the class's dependency array does not carry "
-                        "(the array is the ancestor package chain on 1,657 of 1,657); refused by name"
+            pick = None
+            if len(tp) == 1:
+                pick = tp[0]
+            else:
+                in_chain = [p for p in tp if p.lower() in [x.lower() for x in deps_new]]
+                if len(in_chain) == 1:
+                    pick = in_chain[0]
+            if pick is None:
+                return ["%s: dependsOn(%s) names package(s) %s; cannot tell which package the target is in"
                         % (cls, tgt, ", ".join(tp))]
-    # A dependsOn-only edit adds no record field: the dependency array is the ancestor chain, unchanged.
-    if (oc, oh, osh) == (nc, nh, nsh) and ow.lower() == nw.lower():
+            if pick.lower() not in [x.lower() for x in deps_new]:
+                deps_new.append(package_canon(pick))
+    if (not base_changed and (oc, oh, osh) == (nc, nh, nsh) and ow.lower() == nw.lower()
+            and [x.lower() for x in deps_new] == [x.lower() for x in deps]):
         st["class_groups"] = st.get("class_groups", 0) + 1
         return []
     pos = class_group_tables().get(key)
@@ -6941,7 +7240,8 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
         return ["%s: the class record's closing group is not located (inventory/class_group_rule.csv); a "
                 "config/hidecategories/showcategories/within edit compiles only where the group parses"
                 % cls]
-    start, stop = pos
+    delta = st.get("_front_delta", 0)
+    start, stop = pos[0] + delta, pos[1] + delta
     pay = blobs[hit["index"]]
     g = parse_class_group(pay, start, stop, len(pkg.names or ()))
     if g is None:
@@ -6950,8 +7250,6 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
     if rec_names != deps:
         return ["%s: the record's dependency packages %s do not match the class chain rule (%s)"
                 % (cls, [pkg.name(v) for v in g["names"]], deps)]
-    words, _posmap = class_flag_tables()
-    anc = class_ancestor_words(key[0], key[1], words=words)
     exp_old_cfg = class_config_expected(co[3], anc)
     if pkg.name(g["cfg"]).lower() != exp_old_cfg.lower():
         return ["%s: the record's ConfigName %r does not match the declaration rule (%s)"
@@ -6966,17 +7264,34 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
     if class_group_ref_name(pkg, g["ref"]).lower() != exp_old_within.lower():
         return ["%s: the record's Within %r does not match the declaration rule (%s)"
                 % (cls, class_group_ref_name(pkg, g["ref"]), exp_old_within)]
+    anc_new = ([words.get(a, ()) for a in ancestor_keys_v(key, sup, over)] if base_changed else anc)
+    exp_new_cfg = class_config_expected(cn[3], anc_new)
     cfg_idx = g["cfg"]
-    exp_new_cfg = class_config_expected(cn[3], anc)
     if exp_new_cfg.lower() != pkg.name(g["cfg"]).lower():
         cfg_idx = class_group_name_index(pkg, st, exp_new_cfg)
     list_idx = list(g["list"])
     if ([x.lower() for x in oh] != [x.lower() for x in nh]
-            or [x.lower() for x in osh] != [x.lower() for x in nsh]):
-        list_idx = [class_group_name_index(pkg, st, x) for x in class_categories(cn[3], anc)]
+            or [x.lower() for x in osh] != [x.lower() for x in nsh]
+            or base_changed):
+        list_idx = [class_group_name_index(pkg, st, x) for x in class_categories(cn[3], anc_new)]
+    names_idx = list(g["names"])
+    if [x.lower() for x in deps_new] != [x.lower() for x in deps]:
+        by_name = {}
+        for v in g["names"]:
+            by_name.setdefault(pkg.name(v).lower(), v)
+        names_idx = []
+        for d in deps_new:
+            idx = by_name.get(d.lower())
+            if idx is None:
+                idx = class_group_name_index(pkg, st, package_canon(d))
+            names_idx.append(idx)
     ref_idx = g["ref"]
     if nw:
         exp_new_within = nw
+    elif base_changed:
+        wv = dict(class_withins())
+        wv[key] = nw
+        exp_new_within = class_group_expect_v(key, words=words, withins=wv, sup=sup, over=over)["within"]
     else:
         exp_new_within = (row.get("within_inherited") or "").strip() or "Object"
     if exp_new_within.lower() != class_group_ref_name(pkg, g["ref"]).lower():
@@ -6986,7 +7301,7 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
             return ["%s: %s" % (cls, exc)]
         if ref_idx == 0:
             return ["%s: within %r resolves to no Class in the package" % (cls, exp_new_within)]
-    group = class_group_bytes(g["names"], ref_idx, cfg_idx, list_idx)
+    group = class_group_bytes(names_idx, ref_idx, cfg_idx, list_idx)
     if group == pay[start:stop]:
         return []
     blobs[hit["index"]] = pay[:start] + group + pay[stop:]
@@ -6994,6 +7309,96 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
         st["resized"] = st.get("resized", 0) + 1
     st["class_groups"] = st.get("class_groups", 0) + 1
     return []
+
+
+def apply_group_cascade(pkg, kinds, blobs, st):
+    """`problems`: rewrite the closing group of a descendant whose inherited declaration fields moved.
+
+    Rows come from the same plan that writes `--flag-cascade` (`--group-cascade-out`): each is a class whose
+    shipped `ConfigName`, categories list, `Within` reference or dependency array no longer follows the class
+    chain once an edited declaration is substituted. The shipped fields are validated against the shipped
+    rule before any is rewritten; a field the plan does not name is left as it is.
+    """
+    if not _GROUP_CASCADE:
+        return []
+    pname = os.path.splitext(os.path.basename(getattr(pkg, "path", "") or ""))[0].lower()
+    problems = []
+    words = class_flag_tables()[0]
+    withins = class_withins()
+    sup = class_super_map()
+    for (cp, cc), fields in sorted(_GROUP_CASCADE.items()):
+        if cp != pname:
+            continue
+        ce = next((x for x in pkg.exports if kinds.get(x["index"] + 1) == "Class"
+                   and pkg.name(x["name"]).lower() == cc), None)
+        if ce is None:
+            problems.append("%s: the group cascade names class %s, the package declares none" % (pname, cc))
+            continue
+        key = (cp, cc)
+        pos = class_group_tables().get(key)
+        if pos is None:
+            problems.append("%s: %s: the class record's closing group is not located" % (pname, cc))
+            continue
+        start, stop = pos
+        pay = blobs[ce["index"]]
+        g = parse_class_group(pay, start, stop, len(pkg.names or ()))
+        if g is None:
+            problems.append("%s: %s: the class record's closing group at %d..%d does not parse"
+                            % (pname, cc, start, stop))
+            continue
+        old = class_group_expect_v(key, words=words, withins=withins, sup=sup)
+        if pkg.name(g["cfg"]).lower() != old["cfg"].lower():
+            problems.append("%s: %s: cascade: record ConfigName %r does not match the shipped rule (%s)"
+                            % (pname, cc, pkg.name(g["cfg"]), old["cfg"]))
+            continue
+        if [pkg.name(v).lower() for v in g["list"]] != [x.lower() for x in old["cats"]]:
+            problems.append("%s: %s: cascade: record categories do not match the shipped rule" % (pname, cc))
+            continue
+        if class_group_ref_name(pkg, g["ref"]).lower() != old["within"].lower():
+            problems.append("%s: %s: cascade: record Within %r does not match the shipped rule (%s)"
+                            % (pname, cc, class_group_ref_name(pkg, g["ref"]), old["within"]))
+            continue
+        if [pkg.name(v).lower() for v in g["names"]] != [x.lower() for x in old["deps"]]:
+            problems.append("%s: %s: cascade: record dependency array does not match the shipped rule"
+                            % (pname, cc))
+            continue
+        cfg_idx = g["cfg"]
+        if "cfg" in fields and fields["cfg"].lower() != pkg.name(g["cfg"]).lower():
+            cfg_idx = class_group_name_index(pkg, st, fields["cfg"])
+        list_idx = list(g["list"])
+        if "cats" in fields:
+            list_idx = [class_group_name_index(pkg, st, x) for x in fields["cats"]]
+        names_idx = list(g["names"])
+        if "deps" in fields:
+            by_name = {}
+            for v in g["names"]:
+                by_name.setdefault(pkg.name(v).lower(), v)
+            names_idx = []
+            for d in fields["deps"]:
+                idx = by_name.get(d.lower())
+                if idx is None:
+                    idx = class_group_name_index(pkg, st, package_canon(d))
+                names_idx.append(idx)
+        ref_idx = g["ref"]
+        if "within" in fields and fields["within"].lower() != class_group_ref_name(pkg, g["ref"]).lower():
+            try:
+                ref_idx = resolve_class_ref(pkg, kinds, fields["within"])
+            except ValueError as exc:
+                problems.append("%s: %s: cascade: %s" % (pname, cc, exc))
+                continue
+            if not ref_idx:
+                problems.append("%s: %s: cascade: within %r resolves to no Class"
+                                % (pname, cc, fields["within"]))
+                continue
+        group = class_group_bytes(names_idx, ref_idx, cfg_idx, list_idx)
+        if group == pay[start:stop]:
+            continue
+        blobs[ce["index"]] = pay[:start] + group + pay[stop:]
+        if len(group) != stop - start:
+            st["resized"] = st.get("resized", 0) + 1
+        st["class_groups_cascade"] = st.get("class_groups_cascade", 0) + 1
+    return problems
+
 
 
 def class_script_starts(pkg, ce, cls):
@@ -7191,6 +7596,7 @@ def apply_class_script_edits(pkg, kinds, ce, old, new, blobs, st, keep_sizes=Fal
             moved.append("%s.%d %d->%d" % (pkg.name(e["name"]), 0x20, val, starts[j]))
     blobs[ce["index"]] = bytes(out)
     st["class_scripts"] = st.get("class_scripts", 0) + 1
+    st["_front_delta"] = st.get("_front_delta", 0) + (len(out) - len(payload))
     if len(out) != len(payload):
         st["resized"] = st.get("resized", 0) + 1
     if moved:
@@ -7395,6 +7801,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     cprobs = apply_class_script_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
                     if cprobs:
                         problems.extend("%s: %s" % (pname, x) for x in cprobs)
+                        continue
+                    st["_front_delta"] = 0
+                    bprobs = apply_class_base_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
+                    if bprobs:
+                        problems.extend("%s: %s" % (pname, x) for x in bprobs)
                         continue
                     flprobs = apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st)
                     if flprobs:
@@ -10045,6 +10456,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 blobs[ce["index"]] = new_pay
             st["class_flags_cascade"] = st.get("class_flags_cascade", 0) + 1
 
+    gproblems = apply_group_cascade(pkg, kinds, blobs, st)
+    if gproblems:
+        problems.extend(gproblems)
+
     if keep_sizes:
         for e in pkg.exports:
             idx = e["index"]
@@ -10512,8 +10927,9 @@ def run(args):
     bodies, conflicts, counts = emit_bodies(args.emit_dir)
     state_codes = emit_state_codes(args.emit_dir)
     class_scripts = emit_class_scripts(args.emit_dir)
-    global _FLAG_CASCADE
+    global _FLAG_CASCADE, _GROUP_CASCADE
     _FLAG_CASCADE = load_flag_cascade(getattr(args, "flag_cascade", None)) or None
+    _GROUP_CASCADE = load_group_cascade(getattr(args, "group_cascade", None)) or None
     if counts.get("bad-hex"):
         print("FAIL uscript-package: %d row(s) in the emitter's output are not hex" % counts["bad-hex"])
         return 1
@@ -12371,7 +12787,6 @@ def check(_args):
                   % (label, uncompiled_edit_problem(_cbase_t, _cb2)))
             return 1
     for new_t, label in (("class Probe extends Actor editinline;", "unmodelled word"),
-                         ("class Probe extends Pawn;", "extends"),
                          ("class Other extends Actor;", "name")):
         _cb2 = _cbase_t.replace("class Probe extends Actor;", new_t, 1)
         if uncompiled_edit_problem(_cbase_t, _cb2) is None:
@@ -12491,6 +12906,62 @@ def check(_args):
             _fh.write("class Base extends Root native safereplace abstract;\r\n")
         if plan_flag_cascade(["p/Base=" + _cedit], words=_dwords, sup=_dsup) != ([], []):
             print("FAIL uscript-package: plan_flag_cascade reported an own-bit change as a cascade")
+            return 1
+    # An `extends` edit moves the ancestor chain, so the plan diffs the closing group and `ClassFlags`
+    # against the shipped chain with the edited class's new super substituted (`plan_class_edits`): the
+    # edited class's descendants inherit the new base's config, categories, `Within` and packages.
+    _gsup = {("p", "none"): ("", ""), ("q", "none"): ("", ""),
+             ("p", "root"): ("p", "none"), ("p", "base"): ("p", "root"),
+             ("p", "kid"): ("p", "base"), ("q", "far"): ("p", "kid"),
+             ("q", "other"): ("q", "none")}
+    _gwords = {("p", "none"): ("native",), ("q", "none"): ("native",),
+               ("p", "root"): ("native",),
+               ("p", "base"): ("native", "safereplace", "config(base)", "hidecategories(a)"),
+               ("p", "kid"): ("native",), ("q", "far"): ("native",),
+               ("q", "other"): ("native", "placeable", "config(ocfg)")}
+    _gwith = {("q", "other"): "OtherWithin"}
+    _gpkgs = {"none": ["p"], "root": ["p"], "base": ["p"], "kid": ["p"], "far": ["q"], "other": ["q"]}
+    if class_base_key("p", "Other", sup=_gsup, pkgs_map=_gpkgs) != ("q", "other") \
+            or class_base_key("q", "Base", sup=_gsup, pkgs_map=_gpkgs) != ("p", "base") \
+            or class_base_key("p", "Nowhere", sup=_gsup, pkgs_map=_gpkgs) is not None:
+        print("FAIL uscript-package: class_base_key resolved a base wrong")
+        return 1
+    _gw2 = dict(_gwords)
+    _gw2[("p", "base")] = ()
+    _ov = class_group_expect_v(("p", "kid"), words=_gw2, withins=_gwith, sup=_gsup,
+                               over={("p", "base"): ("q", "other")})
+    if (_ov["deps"] != ["p", "q"] or _ov["cfg"] != "ocfg" or _ov["within"] != "OtherWithin"
+            or _ov["cats"] != []):
+        print("FAIL uscript-package: class_group_expect_v under a base override reads %r" % (_ov,))
+        return 1
+    with tempfile.TemporaryDirectory() as _gtd:
+        _ge = os.path.join(_gtd, "Base.uc")
+        with open(_ge, "w", encoding="utf-8", newline="") as _fh:
+            _fh.write("class Base extends Other;\r\n")
+        _gp = plan_class_edits(["p/Base=" + _ge], words=_gwords, sup=_gsup, withins=_gwith, pkgs_map=_gpkgs)
+        if _gp["super_rows"] != [("p", "base", "q", "other")]:
+            print("FAIL uscript-package: plan_class_edits super rows %r" % (_gp["super_rows"],))
+            return 1
+        _gf = sorted((p, c) for p, c, _ob, _nb in _gp["flag_rows"])
+        _gg = {((p, c), f): v for p, c, f, v in _gp["group_rows"]}
+        if _gf != [("p", "kid"), ("q", "far")] \
+                or _gg.get((("p", "kid"), "cfg")) != "ocfg" \
+                or _gg.get((("p", "kid"), "deps")) != "p|q" \
+                or _gg.get((("p", "kid"), "within")) != "OtherWithin" \
+                or sorted(_gp["pkgs"]) != ["p", "q"]:
+            print("FAIL uscript-package: plan_class_edits base-change rows %r / %r / %r"
+                  % (_gf, _gg, _gp["pkgs"]))
+            return 1
+        _gc = os.path.join(_gtd, "group.csv")
+        with open(_gc, "w", encoding="utf-8", newline="") as _fh:
+            _fh.write("package,class,field,value\n")
+            for _mp, _mc, _f, _v in _gp["group_rows"]:
+                _fh.write("%s,%s,%s,%s\n" % (_mp, _mc, _f, _v))
+        _gl = load_group_cascade(_gc)
+        if _gl.get(("p", "kid"), {}).get("deps") != ["p", "q"] \
+                or _gl.get(("p", "kid"), {}).get("cfg") != "ocfg" \
+                or _gl.get(("q", "far"), {}).get("cats") != []:
+            print("FAIL uscript-package: load_group_cascade did not round-trip the plan CSV: %r" % (_gl,))
             return 1
     _nspecs = [{"num": None, "inner": None,
                 "nested": {"num": None, "specs": [{"num": None, "inner": None, "nested": None},
@@ -13346,6 +13817,15 @@ def main():
                          "word change moves across the class chain and write the cascade rows for --flag-cascade")
     ap.add_argument("--flag-cascade-out", metavar="FILE",
                     help="the CSV --flag-cascade-plan writes (package,class,old_bits,new_bits)")
+    ap.add_argument("--group-cascade-out", metavar="FILE",
+                    help="the CSV --flag-cascade-plan writes for the closing-group cascade "
+                         "(package,class,field,value)")
+    ap.add_argument("--super-edits-out", metavar="FILE",
+                    help="the CSV --flag-cascade-plan writes of edited class bases for the emitter "
+                         "(package,class,base_package,base_class)")
+    ap.add_argument("--group-cascade", metavar="FILE",
+                    help="apply a --group-cascade-out CSV: rewrite the closing group of every descendant "
+                         "whose inherited ConfigName/categories/Within/dependencies moved")
     ap.add_argument("--flag-cascade", metavar="FILE",
                     help="apply a --flag-cascade-plan CSV when writing the named packages: rewrite each descendant's "
                          "ClassFlags from its old expectation to the new one (docs/COMPILE.md)")
@@ -13354,7 +13834,9 @@ def main():
     if not args.compile_tree and args.text_dir:
         args.compile_tree = args.text_dir
     if args.flag_cascade_plan:
-        return run_flag_cascade_plan(args.flag_cascade_plan, args.flag_cascade_out)
+        return run_flag_cascade_plan(args.flag_cascade_plan, args.flag_cascade_out,
+                                     getattr(args, "group_cascade_out", None),
+                                     getattr(args, "super_edits_out", None))
     if args.check:
         return check(args)
     if args.tree_drop or args.tree_add:
