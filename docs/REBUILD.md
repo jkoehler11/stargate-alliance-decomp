@@ -647,3 +647,18 @@ package, and `append_pending_names` places the writer's appends at the recorded 
 resized, and an edited body is skipped by `verify_ref_identity` (`body_edited_funcs`) while unchanged bodies
 still compare. Every run: every stage PASS, manifest 17 identical + 1 expected edit, nothing boots. A cut
 beside `--drop`/`--add` stays refused.
+
+
+### A new `name` default, an array default and an inline-enum member compile (measured 2026-12-17)
+
+Three defaults/member boundaries closed in the change loop (`docs/COMPILE.md` carries the measurements). A
+`name` default whose value the name table lacks takes a pending index beside the added property's name
+(`ProbeNewName,1388` / `ProbeFreshName,1389`; `UWindow.u` 652,275 -> **652,371**, stream 9 -> 14 bytes). An
+array element line for a new array property inserts `PROPERTY(0)=VALUE` at declaration rank
+(`IpDrv/MasterServerUplink.var:ProbeArr` + `ProbeArr(0)=3`: 83,120 -> **83,229**, exports 534 -> 536, stream
+211 -> 220). A struct member's inline `enum` is exported with the member and cut with it: adding
+`var() enum EProbeMode { PM_A, PM_B } ProbeMode;` to `IpDrv/MasterServerClient`'s `QueryData` gives 83,120 ->
+**83,281** (exports 534 -> 536, names 445 -> 449, chain `Key -> Value -> QueryType -> EProbeMode -> ProbeMode
+-> 0`), while removing `Scale`'s `SheerAxis` member from `Core/Object` gives `Core.u` 79,165 -> **78,957**
+(exports 906 -> 904, chain `Scale -> SheerRate -> 0`). Every run: every stage PASS, manifest 17 identical + 1
+expected edit, nothing boots. An inline `struct` member stays refused.

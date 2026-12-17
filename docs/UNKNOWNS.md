@@ -8571,6 +8571,15 @@ list positionally, `apply_struct_edits` moves the record's `name` and the payloa
 struct, and a `var`/member type line that follows the rename is admitted (`uscript-vars.type_renamed`).
 Measured: `IpDrv/MasterServerUplink` `MD5UpdateData` -> `MD5UpdateDataX` builds every stage PASS, `IpDrv.u`
 83,120 -> 83,143 bytes, census agrees with 3 categories, and renaming back restores the shipped sha.
+**Updated 2026-12-17: a struct member's own inline `enum` is exported with the member.** `apply_struct_edits`
+appends the `Enum` export (outer the `Struct` export, linked in the struct's `Children` chain as predecessor ->
+enum -> member) before the member's `ByteProperty` and moves it into the cut cascade on removal; the gate admits
+the inline-enum add/remove and still refuses an inline-`struct` member. Measured: adding `var() enum EProbeMode
+{ PM_A, PM_B } ProbeMode;` to `IpDrv/MasterServerClient`'s `QueryData` gives `IpDrv.u` 83,120 -> **83,281**,
+exports 534 -> 536, names 445 -> 449, chain `Key -> Value -> QueryType -> EProbeMode -> ProbeMode -> 0`;
+removing `Core/Object`'s `Scale.SheerAxis` (with inline `ESheerAxis`) gives `Core.u` 79,165 -> **78,957**,
+exports 906 -> 904, chain `Scale -> SheerRate -> 0`. Both every stage PASS, 17 identical + 1 expected edit,
+nothing boots (`docs/COMPILE.md`).
 
 ## U64. A class's `defaultproperties` block could not be edited through `--edit` — answered: the block compiles from the source file (measured 2026-12-16)
 
@@ -8913,7 +8922,11 @@ stay refused. An inline `enum` `var` is added back with its `Enum`
 export and round-trips byte for byte, and an inline `struct` `var` is added back with its `Struct` export and
 member records: `IpDrv/ClientBeaconReceiver.var:Beacons` 83,120 -> 82,845 -> 83,120 and
 `Engine/TestInfo.var:ST` 3,090,635 -> 3,090,353 -> 3,090,635, drop->add and add->drop identical
-(`docs/COMPILE.md`).
+(`docs/COMPILE.md`). **Updated 2026-12-17:** a new `name` default value now takes a pending index beside the
+added property's name (`ProbeNewName,1388` / `ProbeFreshName,1389`, `UWindow.u` 652,275 -> **652,371**) and an
+array element line for a new array property inserts `PROPERTY(0)=VALUE` at declaration rank
+(`IpDrv/MasterServerUplink.var:ProbeArr` + `ProbeArr(0)=3`: 83,120 -> **83,229**); a struct type name the package
+never spells stays refused.
 
 ## U73. A `delegate` declaration is two class-chain records -- answered: `--drop PKG/CLASS.delegate:NAME` drops the `Function` and its holder (measured 2026-12-16)
 

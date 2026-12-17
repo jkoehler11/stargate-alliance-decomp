@@ -24669,4 +24669,42 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream). Still refused by name: a
   new `name` default value, a struct type name the package never spells, an array element line for a new array
   property, a cut beside `--drop`/`--add`, a changed replication condition, a delegate type change, a middle name-table
-  removal and a member that declares its own inline `enum`/`struct`.
+  removal and a member that declares its own inline `enum`/`struct`. *(Corrected in the next note: a new `name`
+  default value, an array element line for a new array property and a struct member's inline `enum` now compile.)*
+
+
+### Execution notes (2026-12-17, a new `name` default, an array default and an inline-enum member compile)
+
+- **Task.** PLAN 6.1's compile stage and the change loop: the open lines in `docs/COMPILE.md` and
+  `docs/UNKNOWNS.md` U63/U72 -- a new `name` default value absent from the name table, an array element line for
+  a new array property (`edit-index-absent`), and a struct member that declares its own inline `enum`/`struct`.
+- **Rules.** `tools/uscript-defaults.py`: `sweep` adds the explicit edit's identifier-shaped value (unquoted) to
+  `view.pending_ok` when the table lacks it, so a `Name` default allocates the next package-wide pending index
+  recorded in `pending.csv`; `apply_edit` tracks whether the block spells the property and inserts
+  `PROPERTY(0)=VALUE` at declaration rank when it does not (still refusing a missing index on a property the
+  block spells). `tools/uscript-package.py`: `apply_struct_edits` writes a member's inline `enum` as an `Enum`
+  export (outer the `Struct`, linked predecessor -> enum -> member in the struct's `Children` chain, member's
+  `ByteProperty` referencing it) and cuts it with the member on removal; `uncompiled_edit_problem` and
+  `rebuild_package` admit the struct member's inline enum name through the struct parse;
+  `tools/uscript-structs.py`'s gate admits inline-enum member add/remove and still refuses inline-`struct`.
+- **Measured** (`tools/build.sh --target hybrid --emit`, every stage PASS, manifest **17 identical + 1 expected
+  edit**, nothing boots): `--add UWindow/UWindowDialogControl.var:ProbeNewName --default-edit
+  ...ProbeNewName=ProbeFreshName` gives pending rows `ProbeNewName,1388` / `ProbeFreshName,1389`, `UWindow.u`
+  652,275 -> **652,371**, defaults stream 9 -> 14 bytes, read back `names[1388]/[1389]` and `Name` tag value
+  index 1389; `--add IpDrv/MasterServerUplink.var:ProbeArr --default-edit '...ProbeArr(0)=3'` gives `IpDrv.u`
+  83,120 -> **83,229**, exports 534 -> 536, names 445 -> 446, array tag count 1 element 3, stream 211 -> 220
+  bytes; `--edit IpDrv/MasterServerClient` adding `var() enum EProbeMode { PM_A, PM_B } ProbeMode;` to `QueryData`
+  gives 83,120 -> **83,281**, exports 534 -> 536, names 445 -> 449, chain `Key -> Value -> QueryType ->
+  EProbeMode -> ProbeMode -> 0`, enum payload `00 00 58 08 02 7d 06 7e 06`; `--edit Core/Object` removing
+  `Scale`'s `SheerAxis` member with its inline `ESheerAxis` gives `Core.u` 79,165 -> **78,957**, exports
+  906 -> 904, chain `Scale -> SheerRate -> 0`, 16 pairs shifted, 4 payloads resized.
+- **Docs.** `docs/COMPILE.md` (three new sections, stale refusal/boundary sentences corrected in place),
+  `docs/L1_READINESS.md` (two new sections and the stale boundary sentence), `docs/REBUILD.md` (new subsection),
+  `docs/UNKNOWNS.md` U63/U72 updated in place, this note. No new artifact and no Makefile change.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream). Still refused by name:
+  a struct type name the package never spells, a struct member's inline `struct`, a cut beside `--drop`/`--add`, a
+  changed replication condition, a delegate type change and a middle removal from the name table.
+- **Gates.** `make ci` (`uscript-defaults --check` drives a pending name-value tag and the indexed append;
+  `uscript-package --check` admits the inline-enum struct member add; `uscript-structs --check` admits the
+  inline-enum member add/remove and refuses the inline-struct), `sh -n tools/build.sh`, the four measured builds
+  above, the artifact index/hashes loop (unchanged).

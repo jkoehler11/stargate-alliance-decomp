@@ -1198,6 +1198,14 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                     own_meta = tree_var_meta(tree_text, ctx)
                     have_names = {n.lower() for n in view.names}
                     view.pending_ok = {nm for nm in own_meta if nm not in have_names}
+                    # A `name` default the edit introduces has no table entry either; the value itself is an
+                    # explicit input (`--default-edit ...=NewName`), so it takes a pending index beside the
+                    # added property's name (`View._pending`) and the writer appends both at stage 6.
+                    for e in class_edits:
+                        if e.get("value") is not None:
+                            cand = unquote(e["value"]).strip()
+                            if re.match(r"^[A-Za-z_]\w*$", cand) and cand.lower() not in have_names:
+                                view.pending_ok.add(cand.lower())
                 else:
                     reasons["text:no-tree-file"] += 1
             block_subs = set()
@@ -1568,21 +1576,24 @@ def apply_edit(lines, edit, order=None):
     A rendered block is the shipped tag stream, so a property the class inherits and never overrode has no line
     in the text. An edit names the line it means: `Prop` rewrites the property's own line, `Prop(3)` rewrites
     that fixed-array element line (`Months(3)=April`) and is refused `edit-index-absent` when the block carries
-    no such index -- an indexed-only block still refuses a plain `Prop` edit `edit-property-absent`. An edit for
-    a property the block does not spell at all adds the line at its **declaration** rank when the caller passes
-    the class chain's `var` order (`order`, derived-first), else last: the shipped blocks follow that order,
-    **1,185 of 1,185** blocks whose every tag resolves to a class-level `var` line along the chain ascending it
-    (`--order-stats`, `docs/UNKNOWNS.md` U58).
+    the property but not that index -- an indexed-only block still refuses a plain `Prop` edit
+    `edit-property-absent`. When the block carries no line for the property at all, an indexed edit inserts its
+    first element line (`Prop(0)=value`) at the property's declaration rank, so a newly added `array<T>` var
+    can take a default element. An edit for a property the block does not spell at all adds the line at its
+    **declaration** rank when the caller passes the class chain's `var` order (`order`, derived-first), else
+    last: the shipped blocks follow that order, **1,185 of 1,185** blocks whose every tag resolves to a
+    class-level `var` line along the chain ascending it (`--order-stats`, `docs/UNKNOWNS.md` U58).
     A name the class closure does not declare is refused by `compile_text` as `undeclared`.
     """
     if edit.get("op") == "drop":
         return drop_block_lines(lines, edit)
     prop = edit["property"]
     idx = edit.get("index")
-    out, hit, indexed = [], 0, False
+    out, hit, indexed, present = [], 0, False, False
     for line in lines:
         m = LINE.match(line)
         if m and m.group(1).lower() == prop.lower():
+            present = True
             got_idx = int(m.group(2)) if m.group(2) else None
             if idx is None:
                 if got_idx is None:
@@ -1597,6 +1608,8 @@ def apply_edit(lines, edit, order=None):
         out.append(line)
     if not hit:
         if idx is not None:
+            if not present:
+                return insert_by_declaration(out, "%s(%d)=%s" % (prop, idx, edit["value"]), prop, order)
             raise Refused("edit-index-absent", "%s(%d)" % (prop, idx))
         if indexed:
             raise Refused("edit-property-absent", prop)
@@ -1850,6 +1863,15 @@ def check(_args=None):
         problems.append("second pending name tag %r" % enc)
     if pview.pending != [("ProbeVal", 21), ("ProbeTwo", 22)]:
         problems.append("pending names across classes %r" % pview.pending)
+    # A `name` default value the table lacks takes a pending index after the added property's own name.
+    pview.begin_class()
+    pview.pending_ok = {"probename", "probefresh"}
+    enc, _n = compile_text(ctx, pview, ["ProbeName=ProbeFresh"],
+                           lambda n: ("UNameProperty", "name") if n == "ProbeName" else None)
+    if enc != encode_tag(23, 6, write_index(24), 1) + write_index(0):
+        problems.append("pending name-value tag %r" % enc)
+    if pview.pending != [("ProbeVal", 21), ("ProbeTwo", 22), ("ProbeName", 23), ("ProbeFresh", 24)]:
+        problems.append("pending name-value rows %r" % pview.pending)
     tm = tree_var_meta("class A;\nvar int ProbeVal;\nvar array<float> Arr;\nvar bool Flag;\n"
                        "var enum EDamageType Dmg;\nvar Range R;\nvar Actor Who;\n", ctx)
     want_tm = {"probeval": ("UIntProperty", "int"), "arr": ("UArrayProperty", "array<float>"),
@@ -1935,6 +1957,12 @@ def check(_args=None):
     except Refused as exc:
         if exc.reason != "edit-index-absent":
             problems.append("apply_edit indexed refusal %r" % exc.reason)
+    # A property the block does not spell at all has no earlier index to continue: its first element line is
+    # inserted at its declaration rank (a newly added array var taking a default).
+    added_ix = apply_edit(["Health=1"], {"property": "ProbeArr", "index": 0, "value": "3"},
+                          order=["Health", "ProbeArr"])
+    if added_ix != ["Health=1", "ProbeArr(0)=3"]:
+        problems.append("apply_edit indexed append %r" % (added_ix,))
     try:
         apply_edit(["Health=1"], {"property": "Health", "index": 0, "value": "2"})
         problems.append("apply_edit index on an unindexed line not refused")

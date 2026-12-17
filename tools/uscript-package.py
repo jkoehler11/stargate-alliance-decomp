@@ -3299,6 +3299,15 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
             chain = member_chain(pkg, kinds, blobs, rec)
             removed_nums = {node["index"] + 1 for node, _k, _n in chain
                             if pkg.name(node["name"]).lower() in gone_m}
+            # A removed member's inline `enum` is an `Enum` export of its own in the Struct's chain; it goes
+            # with the member that declares it.
+            gone_inline_enums = {am[x]["inline"]["name"].lower() for x in gone_m
+                                 if (am[x].get("inline") or {}).get("kind") == "enum"}
+            if gone_inline_enums:
+                removed_nums |= {node["index"] + 1 for node, kk, _n in chain
+                                 if kk == "Enum" and pkg.name(node["name"]).lower() in gone_inline_enums}
+            member_removed = len([g for g in removed_nums
+                                  if pkg.name(pkg.exports[g - 1]["name"]).lower() in gone_m])
             found = {pkg.name(pkg.exports[g - 1]["name"]).lower() for g in removed_nums}
             miss = [x for x in gone_m if x not in found]
             if miss:
@@ -3332,12 +3341,60 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                     if cprobs:
                         problems.extend("%s.%s: %s" % (cls, b["name"], x) for x in cprobs)
                     else:
-                        st["struct_members_removed"] = st.get("struct_members_removed", 0) + len(removed_nums)
+                        st["struct_members_removed"] = st.get("struct_members_removed", 0) + member_removed
         for md in [x for x in b["members"] if x["name"].lower() not in am]:
-            if md.get("inline"):
+            def _mname(tok):
+                idx = next((i for i in range(len(pkg.names or [])) if pkg.name(i).lower() == tok.lower()), None)
+                if idx is None:
+                    idx = len(pkg.names)
+                    pkg.names.append((tok, NAME_FLAGS))
+                    st["add_names"] = st.get("add_names", 0) + 1
+                return idx
+            inline_enum_num = None
+            inline_enum_name = None
+            if md.get("inline") and md["inline"].get("kind") != "enum":
                 problems.append("%s.%s: the added member %s declares an inline `%s`; not built here"
                                 % (cls, b["name"], md["name"], md["inline"].get("kind")))
                 continue
+            if md.get("inline"):
+                # A member's inline `enum` is an `Enum` export of its own (outer = the Struct export, and a
+                # member of the Struct's `Children` chain -- `Core.Object`'s `Scale.SheerAxis` is the shipped
+                # shape). Create it before the member's property record so the record's type reference resolves
+                # to the enum's export number; the chain link is the member's predecessor -> enum -> member.
+                iname = md["inline"]["name"]
+                nde = [x for x in ue.parse_enum_decls(new)
+                       if x["name"].lower() == iname.lower()
+                       and md["span"][0] <= x["start"] <= md["span"][1]]
+                if len(nde) != 1 or nde[0]["problems"] or not nde[0]["entries"]:
+                    problems.append("%s.%s: the added member %s declares an inline enum %s this reader cannot "
+                                    "match (%s)" % (cls, b["name"], md["name"], iname, "; ".join(nde[0]["problems"])
+                                                    if nde else "not found in the member's span"))
+                    continue
+                if any(not re.match(r"^[A-Za-z_]\w*$", tok) for tok in nde[0]["entries"]):
+                    problems.append("%s.%s: inline enum %s has an entry that is not an identifier"
+                                    % (cls, b["name"], iname))
+                    continue
+                ent_idx = [_mname(tok) for tok in nde[0]["entries"]]
+                ename_idx = _mname(iname)
+                ecls = property_class_import(pkg, "Enum")
+                if ecls is None:
+                    problems.append("%s: the imports name no Enum record class" % pname)
+                    continue
+                inline_enum_num = len(pkg.exports) + 1
+                member_num = inline_enum_num + 1
+                epay = ue.enum_payload(member_num, ent_idx)
+                eflags = export_flags(pkg, kinds)
+                pkg.exports.append({"index": inline_enum_num - 1, "class": ecls, "super": 0,
+                                    "outer": rec["index"] + 1, "name": ename_idx, "flags": eflags,
+                                    "size": len(epay),
+                                    "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+                blobs[inline_enum_num - 1] = epay
+                kinds[inline_enum_num] = "Enum"
+                if names is not None:
+                    names[inline_enum_num] = pkg.name(ename_idx)
+                st["add_rows"] = st.get("add_rows", 0) + 1
+                st["struct_member_enums"] = st.get("struct_member_enums", 0) + 1
+                inline_enum_name = iname
             badm = uv.unfitted(md["modifiers"])
             if badm:
                 problems.append("%s.%s member %s: modifier(s) %s have no measured bit"
@@ -3394,14 +3451,6 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                                 % (cls, b["name"], md["name"], kind_k))
                 continue
 
-            def _mname(tok):
-                idx = next((i for i in range(len(pkg.names or [])) if pkg.name(i).lower() == tok.lower()), None)
-                if idx is None:
-                    idx = len(pkg.names)
-                    pkg.names.append((tok, NAME_FLAGS))
-                    st["add_names"] = st.get("add_names", 0) + 1
-                return idx
-
             name_index = _mname(md["name"])
             cat = uv.category_name(md, b["name"])
             cat_index = _mname(cat) if cat is not None else 0
@@ -3418,7 +3467,13 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                     pred = cand
                     break
             try:
-                link_next = link_member(pkg, blobs, rec, pred, new_num, st)
+                if inline_enum_num is not None:
+                    # The enum is already appended and carries `Next = new_num` (the member's export number);
+                    # link the member's predecessor to the enum and give the member the predecessor's old
+                    # successor. `link_member` returns that successor when `new_next` is omitted.
+                    link_next = link_member(pkg, blobs, rec, pred, inline_enum_num, st)
+                else:
+                    link_next = link_member(pkg, blobs, rec, pred, new_num, st)
             except (ValueError, IndexError, sd.Refused, struct.error) as exc:
                 problems.append("%s.%s member %s: the chain does not link (%s)"
                                 % (cls, b["name"], md["name"], exc))
@@ -4009,6 +4064,21 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
                    if d.get("inline") and d["inline"]["kind"] == "enum"
                    and ("var:" + d["name"].lower()) in allow}
     enum_allow |= {enum_spec(a).lower() for a in allow if enum_spec(a)}
+    # An inline `enum` on a struct member is an `Enum` export the member add/remove writes or cuts with its
+    # member (`apply_struct_edits`); allow the enum names whose struct-member declaration the edit adds or
+    # removes, and leave a standalone enum declaration refused.
+    def _struct_inline_enums(txt):
+        out = set()
+        for sd_ in ust.parse_struct_decls(txt):
+            for mm_ in sd_["members"]:
+                il_ = mm_.get("inline") or {}
+                if il_.get("kind") == "enum":
+                    out.add(il_["name"].lower())
+        return out
+    try:
+        enum_allow |= _struct_inline_enums(old) ^ _struct_inline_enums(new)
+    except (ValueError, IndexError, AttributeError):
+        pass
     ewhy = ue.enum_edit_problem(old, new, allowed=enum_allow)
     if ewhy:
         return ewhy
@@ -5307,7 +5377,7 @@ def tree_texts(text_dir, pname):
 def pending_names(dirpath, pname):
     """`[(class_lower, name, index)]` from a defaults run's `pending.csv`.
 
-    A tag whose property name the shipped table lacks was compiled with a **pending** index, the writer's
+    A tag or value whose name the shipped table lacks was compiled with a **pending** index, the writer's
     append position at stage 6 (`docs/L1_READINESS.md`). Returns rows for `pname` only; an older run's
     directory without the file has none.
     """
@@ -5359,7 +5429,7 @@ def pending_problem(pkg, pending):
     for _cl, nm, nidx in pending or ():
         got = pkg.name(nidx) if 0 <= nidx < len(pkg.names or []) else None
         if got != nm:
-            return ("%s: the compiled defaults stream names the added property %r at name index %d, "
+            return ("%s: the compiled defaults stream names %r at name index %d, "
                     "the written table carries %r there (docs/L1_READINESS.md)" % (nm, nm, nidx, got))
     return None
 
@@ -5661,6 +5731,20 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                             if _d["name"].lower() in var_adds and _d.get("inline") \
                                     and _d["inline"]["kind"] == "enum":
                                 allowed_enums.add(_d["inline"]["name"].lower())
+                    # A struct member added or removed with an inline `enum`: `apply_struct_edits` writes or
+                    # cuts that `Enum` export with the member (`_struct_inline_enums`).
+                    try:
+                        def _sie(txt):
+                            o = set()
+                            for _sd in ust.parse_struct_decls(txt):
+                                for _mm in _sd["members"]:
+                                    _il = _mm.get("inline") or {}
+                                    if _il.get("kind") == "enum":
+                                        o.add(_il["name"].lower())
+                            return o
+                        allowed_enums |= _sie(old) ^ _sie(new)
+                    except (ValueError, IndexError, AttributeError):
+                        pass
                     eprobs = apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes, name_flags,
                                               allowed=allowed_enums)
                     if eprobs:
@@ -10629,6 +10713,8 @@ def check(_args):
                                  ("\tvar() float Min;", "\tvar() array<int> Min;", "struct member scalar->array"),
                                  ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() byte Extra;",
                                   "struct member add"),
+                                 ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() enum ENewX { E1 } F;",
+                                  "inline-enum struct member add"),
                                  ("\tvar() float Min;\r\n", "", "struct member remove"),
                                  ("\tvar config float Max;\r\n", "", "struct member remove with category"),
                                  ("struct native export Range3", "struct native Range3", "struct modifier"),
@@ -10640,8 +10726,6 @@ def check(_args):
             return 1
     for old_s, new_s, label in (("\tvar() float Min;", "\tvar() repnotify float Min;",
                                   "unfitted member modifier"),
-                                 ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() enum ENewX { E1 } F;",
-                                  "inline-enum struct member add"),
                                  ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() repnotify byte Extra;",
                                   "unfitted struct member add modifier"),
                                  ("struct Range2\r\n", "struct abstract Range2\r\n",
