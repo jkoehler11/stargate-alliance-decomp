@@ -70,6 +70,24 @@ _spec2.loader.exec_module(decls)
 
 SKIP = {"space", "comment", "high"}
 _CLASS_PKG = {}          # {class: package} for a name only one package declares (see `_chain`)
+_SUPER_EDITS = []          # [(package, class, base_package, base_class)] from --super-edits CSV
+
+
+def load_super_edits(path):
+    """`[(package, class, base_package, base_class)]` from a `--super-edits` CSV (a class base edit)."""
+    out = []
+    if not path:
+        return out
+    with open(path, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            c = (r.get("class") or "").strip()
+            bp = (r.get("base_package") or "").strip()
+            bc = (r.get("base_class") or "").strip()
+            if c and bp and bc:
+                out.append(((r["package"] or "").strip().lower(), c.lower(), bp.lower(), bc.lower()))
+    return out
+
+
 
 TRAILER = bytes([0x04, 0x0B, 0x47])          # Return Nothing; EndOfScript -- every shipped body ends with it
 ARTIFACT = os.path.join(ROOT, "inventory", "uscript_emit.csv")
@@ -6723,6 +6741,8 @@ def _chain():
             # stored in the walk's own order: the super's package first, then the super
             chain[(r["package"].lower(), r["class"].lower())] = (r["package_of_super"].lower(), r["super"].lower())
             pkgs.setdefault(r["class"].lower(), set()).add(r["package"].lower())
+    for _pk, _cl, _bp, _bc in _SUPER_EDITS:
+        chain[(_pk, _cl)] = (_bp, _bc)
     _CLASS_PKG = {c: next(iter(ps)) for c, ps in pkgs.items() if len(ps) == 1}
     return chain
 
@@ -10537,7 +10557,12 @@ def main():
                                                   "the tree lacks, so a one-package tree reads the same index)")
     ap.add_argument("--recovered", metavar="PATH",
                     help="declarations a class text does not carry, as an input CSV (default symbols/recovered_decls.csv)")
+    ap.add_argument("--super-edits", metavar="FILE",
+                    help="CSV package,class,base_package,base_class: an edited class's new `extends` base, "
+                         "substituted into the ancestor walk (`tools/uscript-package.py --super-edits-out`)")
     args = ap.parse_args()
+    global _SUPER_EDITS
+    _SUPER_EDITS = load_super_edits(args.super_edits)
     if args.check:
         return check(args)
     if not args.tree or not args.dump:

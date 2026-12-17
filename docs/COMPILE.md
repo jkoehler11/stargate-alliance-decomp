@@ -3544,7 +3544,7 @@ the rule (the tables mirror `inventory/class_flags_rule.csv`); `class_declaratio
 `class NAME extends BASE <mods>;` declaration (comments and strings blanked, `config(Engine)` kept as one
 normalised token) for the gate; `uncompiled_edit_problem` excludes the declaration tokens from the edit canon
 when the change is only modelled modifier word(s) or a closing-group/`within`/`dependsOn` field and refuses a
-class rename, an `extends` change and an unmodelled word; `rewrite_class_flags` validates the shipped dword against the old declaration's rule and
+class rename and an unmodelled word (an `extends` change compiles since the last section); `rewrite_class_flags` validates the shipped dword against the old declaration's rule and
 the sixteen-zero witness before rewriting the four bytes in place, and `apply_class_flag_edits` is called on
 every edited class.
 
@@ -3556,9 +3556,8 @@ drives `class_declaration` (a commented `// abstract` is not a modifier), the ga
 and `rewrite_class_flags` on both the `front_len` and `store_head` tail shapes.
 
 **What it does not prove.** Nothing boots. A class not located in `class_record_chain.csv` (115 of 2,319) is
-located by the sixteen-zero witness (the section at the end of this page) and its dword written; a change to
-`extends` is refused (a `within X` change and `dependsOn(...)` compile since the sections at the end of this
-page), an inherited word whose change moves a descendant's bits
+located by the sixteen-zero witness (the section at the end of this page) and its dword written; an `extends` change, a `within X` change and `dependsOn(...)` compile since the sections at the end of this
+page, and an inherited word whose change moves a descendant's bits
 is written across every moved descendant's package since the cascade section at the end of this page,
 and `config(...)`/`hidecategories(...)`/`showcategories(...)` compile their own record fields instead of a
 dword (the sections at the end of this page).
@@ -3623,8 +3622,7 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 | `Engine/TexModifier` -`noteditinlinenew` (own negation removed -> ancestor `Modifier`'s `editinlinenew`) | `Engine.u` 3,090,635 -> **3,090,616**; `ClassFlags` **0x2012 -> 0x3012** (bit 12 set), class payload 109 bytes unchanged, text 1,165 -> 1,146 characters. **Corrected in the next note:** the build moved only the edited class's dword; `Engine.TexMatrix`, which inherits from it and declares neither word, stayed at 0x2012 where the rule now expects 0x3012 -- the writer then refused such an edit by name; **updated 2026-12-17:** the cascade is written and the edit now rewrites `TexMatrix` too (last section) |
 | `Engine/CacheManager` +`editinlinenew` (a class `class_record_chain.csv` does not locate) | `Engine.u` 3,090,635 -> **3,090,649**; `ClassFlags` **0x11A -> 0x111A** (bit 12 set), class payload 95 bytes unchanged, text 6,397 -> 6,411 characters |
 
-**What it does not prove.** Nothing boots; the edits are the disc experiment's input. `dependsOn(...)` and a `within X` change compile since the sections at the end of this page, an `extends` change
-is refused, and an inherited word's change that
+**What it does not prove.** Nothing boots; the edits are the disc experiment's input. `dependsOn(...)`, a `within X` change and an `extends` change compile since the sections at the end of this page, and an inherited word's change that
 would move a descendant's bits writes its cascade across every moved descendant's package since the cascade
 section at the end of this page; `safereplace`/`instanced` write their bits and
 `config(...)`/`hidecategories(...)`/`showcategories(...)` compile their closing-group fields (the sections at
@@ -3716,8 +3714,7 @@ remove/append order and the artifact's verdict columns; `uscript-package --check
 2,319 classes have no located closing group (427 with a run the rule does not place, 235 with none), so a
 `config`/`hidecategories`/`showcategories` edit on one is refused by name; a fresh config name the table lacks
 is appended as the declaration spells it lowercased, which is the only spelling available rather than a
-measured compiler rule; `dependsOn(...)` and a `within X` change compile since the sections below, an `extends`
-change stays refused.
+measured compiler rule; `dependsOn(...)`, a `within X` change and an `extends` change compile since the sections below.
 
 
 ## `hidecategories(...)` and `showcategories(...)` compile into the record's categories list (measured 2026-12-17)
@@ -3816,8 +3813,7 @@ removing `config(User)` gives `Engine.u` 3,090,635 -> **3,090,619** (`User` -> `
 declaration-rule row declaring none) adding `config(ProbeCfg)` gives **3,090,670** names 10,406 -> 10,407.
 
 **What it does not prove.** Nothing boots; a class whose group is one of the 662 unlocated stayed refused by
-name (**updated 2026-12-17:** all 2,319 now locate, see the last section), an `extends` change stays refused,
-while a `within X` change and `dependsOn(...)` compile since the sections below.
+name (**updated 2026-12-17:** all 2,319 now locate, see the last section), an `extends` change, a `within X` change and `dependsOn(...)` compile since the sections below.
 
 ## An inherited modifier word's change is refused while it would move a descendant's `ClassFlags` (measured 2026-12-17)
 
@@ -3887,25 +3883,25 @@ closing group was unlocated (`CheatManager`, `PlaylistParserBase`, `StreamTag`, 
 edit by name — **updated later 2026-12-17:** all 2,319 locate, and a cross-package `within` target whose
 package import is absent is measured through a build (last section).
 
-## `dependsOn(...)` compiles when the named class's package is in the dependency chain (measured 2026-12-17)
+## `dependsOn(...)` compiles, in or outside the dependency chain, and so does an `extends` change (measured 2026-12-17)
 
 Five class texts spell `DependsOn(...)` (6 tokens: `Engine.PlayerController` `interactions`,
 `Engine.Mutator`/`Engine.MaplistRecord` `gameinfo`, `Engine.MaplistManager` `cachemanager`+`maplistrecord`,
 `GUI.GUIController` `gui`), and every token names a class whose package is already in the class's
 `class_dependencies` chain. The record's dependency array is that chain, not a `dependsOn` list, so a
-`dependsOn` edit changes no record field; `uncompiled_edit_problem` admits the token and
-`apply_class_group_edits` refuses by name a target whose package the chain does not carry (no shipped class
-measures what the compiler writes for one). Measured through `tools/build.sh --target hybrid --emit --edit
+`dependsOn` edit changes no record field when the target is in the chain; `uncompiled_edit_problem` admits
+the token and `apply_class_group_edits` appends a target's package to the dependency array when the chain
+does not carry it (a writer's rule: no shipped class measures what the compiler writes for one; a target
+declared in two packages with neither in the chain is refused by name). Measured through `tools/build.sh --target hybrid --emit --edit
 Engine/Mutator=$WORK/Mutator_dependsCache.uc` (`DependsOn(GameInfo)` -> `DependsOn(CacheManager)` in both
 arms; every stage PASS, manifest **17 identical + 1 expected edit**, nothing boots): `Engine.u` 3,090,635 ->
-**3,090,643** (+8 text only), 30 pairs moved by exactly the text's length, no record field changed. The
-refusal: `DependsOn(SGPlayerInput)` fails stage 6 `repack` with `Mutator: dependsOn(sgplayerinput) names
-package(s) stargategame the class's dependency array does not carry (the array is the ancestor package chain
-on 1,657 of 1,657); refused by name`.
+**3,090,643** (+8 text only), 30 pairs moved by exactly the text's length, no record field changed. A target outside the chain now appends its package: `Engine/PlayerController` `DependsOn(Interactions)` ->
+`DependsOn(StargatePlayer)` gives names 10,406 -> **10,407** (`stargategame`), imports unchanged at 120,
+array `Engine Core` -> **`Engine Core stargategame`**, class payload 14,205 -> 14,208, 512 Function pairs
+and 19 State pairs moved by the text's length, `Engine.u` 3,090,635 -> **3,090,658** (last section).
 
-**What it does not prove.** Nothing boots; a `dependsOn` target in a package the chain does not carry is
-refused rather than modelled, and an `extends` change stays refused (the inherited-word `ClassFlags` cascade
-is written: last section).
+**What it does not prove.** Nothing boots; an `extends` change and a `dependsOn` target outside the chain
+compile since the last section, and the inherited-word `ClassFlags` cascade is written there.
 
 
 ## The class record's closing group is located on all 2,319 classes (measured 2026-12-17)
@@ -3950,8 +3946,8 @@ build.
 **What it does not prove.** Nothing boots. A fresh config or category name compiles through the writer's
 append rule, now exercised by a build in each case (`config(ProbeCfg)` and `hidecategories(Object,ProbeCat)`,
 last section); no shipped class spells one, so the spelling the compiler would pick is the writer's rule
-rather than a measured compiler rule. A `within` removal a body depends on still fails the emitter, and an
-`extends` change stays refused.
+rather than a measured compiler rule. A `within` removal a body depends on still fails the emitter; an `extends` change compiles since the last
+section.
 
 
 ## An inherited class-modifier word's change cascades across packages (measured 2026-12-17)
@@ -3979,7 +3975,7 @@ Diffing the built packages against the shipped ones finds exactly **13 changed e
 11 descendants read back at their `new_bits` under `CLASS_FLAG_MASK`.
 
 **What it does not prove.** Nothing boots; `GUI.GUI` -`instanced` (235 descendants across `GUI` and
-`StargateMenus`) is measured through a build in the last section; an `extends` change stays refused.
+`StargateMenus`) is measured through a build in the last section; `extends` compiles since the last section.
 
 ## The three class-declaration edges a build had not exercised (measured 2026-12-17)
 
@@ -4028,3 +4024,46 @@ name table): names 10,406 -> **10,407** (`probecat` appended), imports unchanged
 and the class payload 108 -> **111**; `ScriptText` 1,563 -> **1,572** (+9, the edited word); `Engine.u`
 3,090,635 -> **3,090,661**. Every other payload is byte-identical, 3,842 pairs exact / 0 differ, manifest
 **17 identical + 1 expected edit**.
+
+## A class declaration's `extends` and a `dependsOn` outside the chain compile, and inherited closing-group fields cascade (measured 2026-12-17)
+
+The last refused class-declaration edit was `extends`, and a declaration change also moves fields a
+descendant's own record copies from the class chain. Both are written now from one plan
+(`plan_class_edits`): it diffs `class_group_expect_v` and `class_flag_expected` between the shipped chain and
+the chain with every edit's declaration substituted, and emits three CSVs -- `--flag-cascade-out` (the
+`ClassFlags` rows), `--group-cascade-out` (`package,class,field,value` for `ConfigName`, categories,
+`Within` and the dependency array) and `--super-edits-out` (the edited class's new base for the emitter).
+`tools/build.sh` adds every named package to `--only` and the expected-diff list, passes `--group-cascade`
+to stage 6 and `--super-edits` to stage 5, where `uscript-emit.py` replaces the edited class's super in the
+ancestor walk so bodies compile against the new chain.
+
+`apply_class_base_edits` writes the base as the record's `super` and the `Class` payload front's slot 0
+(measured: both agree on all 2,310 non-root classes, 0 mismatches), appends a `Package`/`Class` import pair
+when the new base is in another package (`resolve_class_ref`), and shifts the `ClassFlags` dword and closing
+group offsets by the front's width change. A base in another package that the package never named also
+changes the class's own dependency array, `ConfigName`/categories/`Within` (inherited from the new
+ancestors), and descendants' copies of all four are rewritten from the plan's rows after the shipped fields
+are checked against the shipped rule. `dependsOn(...)` appends a target's package to the dependency array
+when the chain does not carry it (a writer's rule: no shipped class measures a `dependsOn` target outside
+its chain; a target declared in two packages with neither in the chain is refused by name).
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, nothing boots):
+
+| edit | result |
+|---|---|
+| `Engine/AnimNotify_DestroyEffect` `extends AnimNotify` -> `extends Actor` (same package) | `Engine.u` 3,090,635 -> **3,090,627**; record/front `super` 374 (`AnimNotify`) -> **2** (`Actor`); class payload 103 -> 101, closing group 91..98 -> 90..96 (categories `Object` -> [], deps `Engine Core` unchanged); exactly **2** payloads differ (the Class and its `ScriptText`) |
+| `Engine/AnimNotify_DestroyEffect` `extends AnimNotify` -> `extends StargatePlayer` (another package) | names 10,406 -> **10,409** (`stargategame`, `StargatePlayer`, `tweak_misc_stargateplayer`), imports 120 -> **122** (`Package stargategame` and `Class StargatePlayer`), `super` **-122**, class payload 103 -> 107, deps `Engine stargategame Core`, `ConfigName` `System` -> **`Tweak_Misc_StargatePlayer`**, categories []; `Engine.u` 3,090,635 -> **3,090,734**; exactly 2 payloads differ |
+| `Engine/PlayerController` `DependsOn(Interactions)` -> `DependsOn(StargatePlayer)` (outside the chain) | names 10,406 -> **10,407** (`stargategame`), imports unchanged 120, deps `Engine Core` -> **`Engine Core stargategame`**, class payload 14,205 -> 14,208; 512 Function pairs and 19 State pairs moved by the text's length; `Engine.u` 3,090,635 -> **3,090,658** |
+| `Engine/GameInfo` `config(Tweak_MP_GameModes)` -> `config(ProbeGameCfg)` (closing-group cascade across packages) | `Engine.u` 3,090,635 -> **3,090,648** (`GameInfo` Class + 172 Function pair shifts + `ScriptText`); `StargateGame.u` 3,031,678 -> **3,031,696** with names 8,029 -> 8,030 (`probegamecfg`) and exactly its **8** `Class` payloads differing (the `GameInfo` descendants `CTFGame`, `DeathMatch`, ...); manifest **16 identical + 2 expected edits** |
+| `Engine/PlayerStats` `config(Stats)` -> `config(User)` (descendant in the same package) | `Engine.u` 3,090,635 -> **3,090,634**; `PlayerStats` and its descendant `PlayerStatCache` both read `ConfigName` **`User`** (the earlier build of this edit left `PlayerStatCache` at `Stats`); 2 Class payloads and 29 Function pair shifts |
+
+`--check` drives `class_base_key`, `class_group_expect_v` under a base override, `plan_class_edits`' three
+row sets and `load_group_cascade` on a synthetic chain. Determinism: the cross-package `extends` build ran
+three times with the same `Engine.u` sha256 (`749bf6799b7c7d03...`); the cascade build's two packages are in
+the PLAN note.
+
+**What it does not prove.** Nothing boots (the disc experiment belongs to the runtime stream); a base change
+that would make a body resolve a different member is compiled by the emitter against the new chain and
+refused by name if the body no longer resolves; a `dependsOn` target declared in two packages with neither in
+the chain is refused by name; a middle removal from the name table, a class rename and `--add`/`--drop` of a
+declaration stay as before.
