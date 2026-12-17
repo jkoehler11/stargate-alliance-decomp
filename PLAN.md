@@ -25119,3 +25119,44 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   `extends` change and a `dependsOn` target outside the dependency chain stay refused.
 - **Gates.** `make ci` (`uscript-package --check` incl. the new cascade synthetic probes), `sh -n
   tools/build.sh`, the measured build above.
+
+### Execution notes (2026-12-17, three class-declaration edits through a build: `GUI.GUI` -`instanced`, a cross-package `within`, a fresh category)
+
+- **Task.** The three named gaps left by the previous notes, all in PLAN 6.1's change loop: `GUI.GUI`
+  -`instanced` was planned by `--flag-cascade-plan` but not measured through a build; a cross-package
+  `within` target whose package import the edited package lacks existed only as `--check` synthetic; and a
+  fresh category name was the writer's append rule with no build showing the record takes it.
+- **The runs.** Each edit file is taken from the **pre-merge** tree (`tools/pkg-script-text.py --tree`) so
+  the shipped text is changed only by the edit; each run went through `tools/build.sh --target hybrid
+  --emit --edit` twice with the same package sha256 and every stage PASS (nothing boots). A file taken from
+  the post-merge `source-tree` instead is split by `--split-edit-source` when the class carries a defaults
+  block and its text loses CRLF — a line-ending difference that would otherwise be counted as part of the
+  edit (measured and named in `docs/L1_READINESS.md`).
+- **Measured.**
+  * `GUI/GUI` -`instanced`: the plan prints `CASCADE GUI` / `CASCADE StargateMenus` and writes 235
+    descendant rows (138 `GUI`, 97 `StargateMenus`); manifest **16 identical + 2 expected edits**. `GUI.u`
+    658,290 -> **658,278** (-12, the removed line), `StargateMenus.u` 285,884 -> **285,884** bytes.
+    `GUI.GUI` `ClassFlags` 0x201013 -> **0x1013** at an unchanged 92-byte payload; **139** Class payloads
+    differ in `GUI.u` (class + 138 descendants) and **97** in `StargateMenus.u` (0x201012 -> 0x1012 on the
+    descendants). `GUI.u`'s 5 class-level Functions after the line (`JoinArray`, `PadLeft`, `PadRight`,
+    `NextToken`, `AllObjectProperties`) move line -1 (`JoinArray` byte 13 209 -> 208) and pair -12 (byte 17
+    35 -> 23); 795 pairs exact / 0 differ. The built-vs-shipped diff is exactly those 139 + 97 Class
+    payloads, the 5 Functions and `GUI`'s `ScriptText`.
+  * `Engine/AnimNotify_DestroyEffect` +`within StargatePlayer` (`StargateGame`; `Engine` names neither the
+    package nor the class): names 10,406 -> **10,408** (`stargategame`, `StargatePlayer`), imports 120 ->
+    **122** (121 `Package` outer 0, 122 `Class` outer -121), exports unchanged at 17,980; the closing
+    group's ref -3 (`Object`) -> **-122** (`StargatePlayer`), group 7 -> **8** bytes, class payload 103 ->
+    **104**, `ScriptText` 203 -> **225** (+22), `Engine.u` 3,090,635 -> **3,090,718**; every other payload
+    byte-identical, 3,842 pairs exact / 0 differ, manifest **17 identical + 1 expected edit**.
+  * `Engine/Sound` `hidecategories(Object)` -> `hidecategories(Object,ProbeCat)`: names 10,406 -> **10,407**
+    (`probecat` appended), imports and exports unchanged (120, 17,980); the record's categories list
+    `Object` -> **`Object probecat`**, group 7 -> **10** bytes, class payload 108 -> **111**, `ScriptText`
+    1,563 -> **1,572** (+9), `Engine.u` 3,090,635 -> **3,090,661**; every other payload byte-identical,
+    3,842 pairs exact / 0 differ, manifest **17 identical + 1 expected edit**.
+- **Docs.** `docs/COMPILE.md` (new section and three stale "not measured/exercised/append rule" sentences
+  corrected in place), `docs/L1_READINESS.md` (new section and the stale cascade sentence),
+  `docs/UNKNOWNS.md` U74 and U75 updated in place; this note.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); an `extends`
+  change stays refused (the last refused class-declaration edit) and a `dependsOn` target in a package
+  outside the chain stays refused; a middle removal from the name table stays refused.
+- **Gates.** `make ci` (`sh -n tools/build.sh` covers the script), the three measured builds twice each.
