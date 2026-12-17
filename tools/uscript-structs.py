@@ -256,10 +256,11 @@ def struct_edit_problem(old, new, renames=None, allowed=()):
             ta, _da_dim = uv.var_signature(da)
             tb, _db_dim = uv.var_signature(db)
             if ta != tb and not uv.type_renamed(da.get("type"), db.get("type"), tr) \
-                    and not uv.prim_type_edit(da, db) and not uv.ref_type_edit(da, db) \
-                    and not uv.array_type_edit(da, db):
+                    and not uv.type_edit(da, db) and not uv.array_type_edit(da, db) \
+                    and not uv.scalar_array_edit(da, db):
                 return ("the edit changes the type of struct %s's member %r to a type this writer does not "
-                        "compile (%s -> %s); a primitive type change compiles, any other type change is "
+                        "compile (%s -> %s); a scalar type change (primitive, named, pointer), an `array<>` "
+                        "element change and a scalar <-> `array<>` change compile, any other type change is "
                         "refused by name (docs/COMPILE.md)"
                         % (b["name"], da["name"], "/".join(uv.var_signature(da)),
                            "/".join(uv.var_signature(db))))
@@ -548,7 +549,10 @@ def check(path):
              "struct base"),
             ("\tvar() byte B;", "\tvar() config byte B;", "second member modifier"),
             ("\tvar() float X, Y;", "\tvar() float X[4], Y;", "member dimension change"),
-            ("\tvar() float X, Y;", "\tvar() byte X, Y;", "primitive member type change")):
+            ("\tvar() float X, Y;", "\tvar() byte X, Y;", "primitive member type change"),
+            ("\tvar() float X, Y;", "\tvar() actor X, Y;", "named member type change"),
+            ("\tvar() float X, Y;", "\tvar() array<actor> X, Y;", "member scalar->array"),
+            ("\tvar() array<byte> B;", "\tvar() byte B;", "member array->scalar")):
         why = struct_edit_problem(base, base.replace(old, new, 1))
         if why is not None:
             print("FAIL uscript-structs: a %s edit was refused: %r" % (label, why))
@@ -557,7 +561,7 @@ def check(path):
     # change inside it is not refused here; a member's own signature or set is.
     for old, new, label in (
             ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() byte E;", "member added"),
-            ("\tvar() float X, Y;", "\tvar() actor X, Y;", "non-primitive member type change"),
+            ("\tvar() byte B;", "\tvar() delegate<OnDone> B;", "delegate member type change"),
             ("\tvar() byte B;", "\tvar() repnotify byte B;", "unfitted member modifier"),
             ("struct Plain\r\n", "struct abstract Plain\r\n", "unfitted struct modifier")):
         why = struct_edit_problem(base, base.replace(old, new, 1))

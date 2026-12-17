@@ -184,6 +184,64 @@ def array_type_edit(a, b):
     return ea, eb
 
 
+def simple_type_text(typ):
+    """The normalised spelling of a scalar type this writer models (`byte`/`int`/`string`/.../`pointer`/named).
+
+    `array<...>` and `delegate<...>` return None: an array is a pair of records whose `Inner` record is written
+    by the array rules, and a delegate property's reference names a `Function` export. `enum E`/`struct S`
+    keywords are stripped so the type name compares with the package's own.
+    """
+    t = norm_type_text(typ)
+    t = re.sub(r"^(?:enum|struct)\s+", "", t).strip()
+    if t in PRIM_PROPERTY_KINDS or t == "pointer":
+        return t
+    if t.startswith(("array", "delegate")):
+        return None
+    if named_type_name(t) is not None:
+        return t
+    return None
+
+
+def type_edit(a, b):
+    """`(old_type, new_type)` when two scalar declarations change type and both are modelled, else None.
+
+    Covers a primitive <-> primitive, primitive <-> named/pointer and named <-> named/pointer change through
+    one rule (the record's kind, type word and reference list); an `array<...>` or `delegate<...>` side is not
+    a scalar edit and returns None (arrays go through `array_type_edit`/`scalar_array_edit`).
+    """
+    ta, tb = norm_type_text(a.get("type")), norm_type_text(b.get("type"))
+    if ta == tb:
+        return None
+    sa, sb = simple_type_text(a.get("type")), simple_type_text(b.get("type"))
+    if sa is None or sb is None or sa == sb:
+        return None
+    return sa, sb
+
+
+def scalar_array_edit(a, b):
+    """`(direction, scalar_type, element_type)` for a scalar <-> `array<X>` change, else None.
+
+    direction is `to_array` when the old declaration is the scalar, `to_scalar` when the old one is the array.
+    Both the scalar type and the element type must be a modelled scalar (`simple_type_text`); a delegate or a
+    nested array is refused by name.
+    """
+    ta, tb = norm_type_text(a.get("type")), norm_type_text(b.get("type"))
+    if ta == tb:
+        return None
+    ea, eb = array_element_type(a.get("type")), array_element_type(b.get("type"))
+    if (ea is None) == (eb is None):
+        return None
+    if ea is not None:
+        sa, se = simple_type_text(b.get("type")), simple_type_text(ea)
+        if sa is None or se is None:
+            return None
+        return "to_scalar", sa, se
+    sb, se = simple_type_text(a.get("type")), simple_type_text(eb)
+    if sb is None or se is None:
+        return None
+    return "to_array", sb, se
+
+
 def rule_bits(modifiers):
     """The `PropertyFlags` bits a declaration's modifiers set (the table above, OR'd)."""
     out = 0

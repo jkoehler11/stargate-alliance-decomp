@@ -2325,15 +2325,23 @@ def apply_prim_type_record(pkg, kinds, rec, pay, fe, flags, old_kind, new_kind):
 
 
 REF_TYPE_KINDS = {"ObjectProperty", "ClassProperty", "StructProperty", "ByteProperty"}
+SIMPLE_TYPE_KINDS = REF_TYPE_KINDS | {"IntProperty", "BoolProperty", "FloatProperty", "StrProperty",
+                                     "NameProperty", "PointerProperty"}
 
 
 def type_word_checked(kind, ref_type):
     """The measured type word for `(kind, type)`, or None when the census has two words for that key.
 
-    A key the census lacks takes the kind's modal word (`(kind, "")`), the same fallback `--add` uses; a
-    struct type with no row takes `struct_type_word`'s measured rule (1,006 of 1,006 class-level
-    `StructProperty` records, `inventory/struct_type_words.csv`).
+    A primitive kind's word is `prim_word` (`0x400000` on `StrProperty`, 0 on the other five), a
+    `PointerProperty`'s is `0x2000` (`class_var_records.csv`'s residual on all 34 pointer records not also
+    `transient`, which sets the same bit), and a struct type with no census row takes `struct_type_word`'s
+    rule (1,006 of 1,006 class-level `StructProperty` records). Any other key the census lacks takes the
+    kind's modal word (`(kind, "")`), the same fallback `--add` uses.
     """
+    if kind in ("ByteProperty", "IntProperty", "BoolProperty", "FloatProperty", "StrProperty", "NameProperty"):
+        return prim_word(kind)
+    if kind == "PointerProperty":
+        return 0x2000
     words = PROPERTY_WORDS or load_type_words()
     key = (kind, (ref_type or "").lower())
     if key in words:
@@ -2367,49 +2375,62 @@ def kind_ref_list(pkg, kinds, kind, ref_type):
     return []
 
 
-def rewrite_ref_type(pkg, kinds, rec, pay, fe, old_kind, old_ref_type, new_kind, new_ref_type, resid):
-    """Validate and describe a named-type change's record rewrite.
+def type_flags(flags, bits_old, bits_new, old_word, new_word):
+    """The `PropertyFlags` word after a type change: keep every bit outside the old modifiers/type word."""
 
-    Returns `(refs_bytes, new_cls, old_word, new_word, None)` or `(None, None, None, None, problem)`. The
-    kind, the shipped type word and the shipped reference list are checked against the **old** type before
-    anything is written; a kind change moves the record's export class (`property_class_import`).
+    return ((flags & ~(bits_old | old_word)) | bits_new | new_word) & 0xFFFFFFFF
+
+
+def rewrite_simple_type(pkg, kinds, rec, pay, fe, old_kind, old_ref_type, new_kind, new_ref_type,
+                        flags, bits_old, bits_new):
+    """`((new_flags, refs_bytes, new_cls, old_word, new_word), None)` or `(None, problem)`.
+
+    One scalar property record's type change: the record's kind, type word and reference list are validated
+    against the old declaration's rule before the new kind, type word and references are written. A kind
+    change moves the record's export class (`property_class_import`); a reference an enum/object/class/struct
+    type names is resolved through this package's tables. `bits_old`/`bits_new` are the declaration's own
+    modifier bits (`uscript-vars.rule_bits`), which a type word may overlap (`pointer` and `transient` are
+    both `0x2000`), so the new flags keep every bit outside those two masks and OR in the new ones.
     """
     if kinds.get(rec["index"] + 1) != old_kind:
-        return None, None, None, None, "the record is a %s, not the %s the old declaration spells" % (
+        return None, "the record is a %s, not the %s the old declaration spells" % (
             kinds.get(rec["index"] + 1), old_kind)
-    if old_kind not in REF_TYPE_KINDS or new_kind not in REF_TYPE_KINDS:
-        return None, None, None, None, "a %s -> %s change is not a named reference type" % (old_kind, new_kind)
+    if old_kind not in SIMPLE_TYPE_KINDS or new_kind not in SIMPLE_TYPE_KINDS:
+        return None, "a %s -> %s change is not a scalar property type" % (old_kind, new_kind)
     old_word = type_word_checked(old_kind, old_ref_type)
     new_word = type_word_checked(new_kind, new_ref_type)
     if old_word is None:
-        return None, None, None, None, "the census carries two type words for the old %s %r" % (
-            old_kind, old_ref_type)
+        return None, "the census carries two type words for the old %s %r" % (old_kind, old_ref_type)
     if new_word is None:
-        return None, None, None, None, "the census carries two type words for the new %s %r" % (
-            new_kind, new_ref_type)
-    if resid != old_word:
-        return None, None, None, None, ("the shipped flags type word 0x%X does not follow the old type %s %r "
-                                        "(the rule gives 0x%X)" % (resid, old_kind, old_ref_type, old_word))
+        return None, "the census carries two type words for the new %s %r" % (new_kind, new_ref_type)
+    if (flags & old_word) != old_word:
+        return None, ("the shipped flags 0x%08X do not carry the old type %s %r word 0x%X"
+                      % (flags, old_kind, old_ref_type, old_word))
+    extra = flags & ~(bits_old | old_word | 0x1 | 0x20 | 0x80000)
+    if extra:
+        return None, ("the shipped flags 0x%08X carry bits 0x%X the old type %s %r does not explain"
+                      % (flags, extra, old_kind, old_ref_type))
     tail = property_tail(pay, fe)
     got = [v for _s, v in (tail[2] if tail else [])]
     want_old = kind_ref_list(pkg, kinds, old_kind, old_ref_type)
     if got != want_old:
-        return None, None, None, None, "the shipped type references read %r, the old type %s %r resolves to %r" % (
+        return None, "the shipped type references read %r, the old type %s %r resolves to %r" % (
             got, old_kind, old_ref_type, want_old)
     want_new = kind_ref_list(pkg, kinds, new_kind, new_ref_type)
     if new_kind in ("ObjectProperty", "StructProperty") and new_ref_type and not want_new:
-        return None, None, None, None, "the package declares or imports no type named %r" % new_ref_type
+        return None, "the package declares or imports no type named %r" % new_ref_type
     if new_kind == "ByteProperty" and new_ref_type and (not want_new or want_new[0] == 0):
-        return None, None, None, None, "the package declares or imports no enum named %r" % new_ref_type
+        return None, "the package declares or imports no enum named %r" % new_ref_type
     if new_kind == "ClassProperty" and new_ref_type and (not want_new or want_new[-1] == 0):
-        return None, None, None, None, "the package declares or imports no class named %r" % new_ref_type
+        return None, "the package declares or imports no class named %r" % new_ref_type
     new_cls = None
     if new_kind != old_kind:
         new_cls = property_class_import(pkg, new_kind)
         if new_cls is None:
-            return None, None, None, None, "the imports name no %s record class" % new_kind
+            return None, "the imports name no %s record class" % new_kind
     refs_bytes = b"".join(pw.write_index(v) for v in want_new)
-    return refs_bytes, new_cls, old_word, new_word, None
+    new_flags = type_flags(flags, bits_old, bits_new, old_word, new_word)
+    return (new_flags, refs_bytes, new_cls, old_word, new_word), None
 
 
 def array_inner_rewrite(pkg, kinds, blobs, rec, name, old_elem, new_elem, resid, st):
@@ -2533,11 +2554,13 @@ def var_edit_problem(o_vars, n_vars, renames=None, allowed=()):
             # compiled into its payload (`apply_enum_edits` / `struct_edit_problem`), so neither is refused here.
         ta = uv.norm_type_text(a.get("type"))
         tb = uv.norm_type_text(b.get("type"))
-        if ta != tb and not uv.type_renamed(a.get("type"), b.get("type"), tr) and not uv.prim_type_edit(a, b) \
-                and not uv.ref_type_edit(a, b) and not uv.array_type_edit(a, b):
+        if ta != tb and not uv.type_renamed(a.get("type"), b.get("type"), tr) \
+                and not uv.type_edit(a, b) and not uv.array_type_edit(a, b) \
+                and not uv.scalar_array_edit(a, b):
             return ("the edit changes the class `var` %r to a type this writer does not compile (%s -> %s); "
-                    "a primitive type change, a named reference type change and an `array<>` element change "
-                    "compile, any other type change is refused by name (docs/COMPILE.md)"
+                    "a scalar type change (primitive, named, pointer), an `array<>` element change and a "
+                    "scalar <-> `array<>` change compile, any other type change is refused by name "
+                    "(docs/COMPILE.md)"
                     % (a["name"], "/".join(uv.var_signature(a)), "/".join(uv.var_signature(b))))
         if set(a["modifiers"]) != set(b["modifiers"]) or (a.get("category") is None) != (b.get("category") is None):
             bad = uv.unfitted(a["modifiers"]) + uv.unfitted(b["modifiers"])
@@ -2548,8 +2571,247 @@ def var_edit_problem(o_vars, n_vars, renames=None, allowed=()):
     return None
 
 
-def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
-    """`problems`: rewrite the property record of every `var` declaration whose modifiers/category changed.
+def cut_export_records(pkg, kinds, blobs, st, book, names, cut, edited_cur):
+    """Remove the 1-based current export numbers in `cut` (with their `outer` descendants), renumbering.
+
+    The single removal pass one edit may make per package (`book["cut_used"]`): every reference to a later
+    record moves down, the surviving rows keep their shipped names, and `edited_cur` (0-based current record
+    indices whose own row this edit rewrote) is mapped to shipped numbers for `verify_identity`'s skip set.
+    Returns `problems` (empty on success).
+    """
+    if book is None or not book.get("allow_cut"):
+        return ["a record-set removal beside --drop/--add (or without the rewrite context) is not compiled "
+                "here (docs/COMPILE.md)"]
+    if book.get("cut_used"):
+        return ["another edit in this package already removes an export record; one removal cut per package "
+                "is compiled here (docs/COMPILE.md)"]
+    cmap = book["cur_to_shipped"]
+    cut = set(cut)
+    frontier = list(cut)
+    while frontier:
+        head = frontier.pop()
+        for x in pkg.exports:
+            if x["index"] + 1 in cut:
+                continue
+            if x["outer"] == head:
+                cut.add(x["index"] + 1)
+                frontier.append(x["index"] + 1)
+    edited_shipped = {cmap[i] + 1 for i in edited_cur if 0 <= i < len(cmap)}
+    survivor_old = [i for i in range(len(cmap)) if (i + 1) not in cut]
+    shipped_gones = {cmap[g - 1] + 1 for g in cut if 0 < g <= len(cmap)}
+    cut_names = sorted(pkg.name(e["name"]) for e in pkg.exports if e["index"] + 1 in cut)
+    pre_ft = set(st.get("fronts_touched") or ())
+    st.setdefault("exports_before", len(pkg.exports))
+    pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cut]
+    for g in cut:
+        blobs.pop(g - 1, None)
+    rekeyed, ren_problems = renumber_after_removal(pkg, blobs, cut, st)
+    if ren_problems:
+        return ren_problems
+    blobs.clear()
+    blobs.update(rekeyed)
+    cmap[:] = [cmap[i] for i in survivor_old]
+    kinds.clear()
+    kinds.update({e["index"] + 1: pkg.class_name_of(e) for e in pkg.exports})
+    if names is not None:
+        names.clear()
+        names.update({e["index"] + 1: pkg.name(e["name"]) for e in pkg.exports})
+
+    def _moved(k):
+        if (k + 1) in cut:
+            return None
+        return k - sum(1 for g in cut if g <= k + 1)
+
+    tw = book.get("text_written")
+    if tw is not None:
+        new_tw = {}
+        for kk_, vv in tw.items():
+            mk = _moved(kk_)
+            if mk is not None:
+                new_tw[mk] = vv
+        tw.clear()
+        tw.update(new_tw)
+    post_ft = set(st.get("fronts_touched") or ())
+    moved_pre = {_moved(kk_) for kk_ in pre_ft if _moved(kk_) is not None}
+    st["fronts_touched"] = (post_ft - pre_ft) | moved_pre
+    prev = set(st.get("dropped_set") or ())
+    prev.update(shipped_gones)
+    st["dropped_set"] = sorted(prev)
+    st["sig_cut"] = st.get("sig_cut", 0) + len(cut)
+    st.setdefault("sig_cut_names", []).extend(cut_names)
+    st["exports_after"] = len(pkg.exports)
+    st.setdefault("sig_edited_exports", set()).update(edited_shipped)
+    book["cut_used"] = True
+    return []
+
+
+def rewrite_record_type(pkg, kinds, blobs, st, names, rec, pay, fe, flags, bits_old, bits_new, catbit,
+                        rest_tail, old_type, new_type):
+    """`(new_flags, rest_bytes, new_cls, new_kind, cut_inner, problem)` for one record's type change.
+
+    Handles the three scalar/array shapes the change loop compiles: a scalar type change (primitive, named,
+    pointer, any mix -- `rewrite_simple_type`), an `array<X>` element-type change (`array_inner_rewrite`) and
+    a scalar <-> `array<X>` change. A scalar -> array change appends the element's `Inner` record and returns
+    the reference to it; an array -> scalar change validates and returns the `Inner` record's 0-based index
+    as `cut_inner` for the caller to cut after writing the rewritten record.
+    """
+    se = uv.scalar_array_edit({"type": old_type}, {"type": new_type})
+    if se is not None:
+        direction, _scalar_t, elem = se
+        if direction == "to_array":
+            old_kind, old_rt = property_kind(old_type, pkg, kinds)
+            if old_kind not in SIMPLE_TYPE_KINDS:
+                return None, None, None, None, None, "a %s -> array change is not a scalar type" % old_kind
+            if kinds.get(rec["index"] + 1) != old_kind:
+                return None, None, None, None, None, (
+                    "the record is a %s, not the %s the old declaration spells"
+                    % (kinds.get(rec["index"] + 1), old_kind))
+            old_word = type_word_checked(old_kind, old_rt)
+            if old_word is None:
+                return None, None, None, None, None, (
+                    "the census carries two type words for the old %s %r" % (old_kind, old_rt))
+            if (flags & old_word) != old_word:
+                return None, None, None, None, None, (
+                    "the shipped flags 0x%08X do not carry the old type %s %r word 0x%X"
+                    % (flags, old_kind, old_rt, old_word))
+            extra = flags & ~(bits_old | old_word | 0x1 | 0x20 | 0x80000)
+            if extra:
+                return None, None, None, None, None, (
+                    "the shipped flags 0x%08X carry bits 0x%X the old type %s %r does not explain"
+                    % (flags, extra, old_kind, old_rt))
+            tail = property_tail(pay, fe)
+            got = [v for _s, v in (tail[2] if tail else [])]
+            want_old = kind_ref_list(pkg, kinds, old_kind, old_rt)
+            if got != want_old:
+                return None, None, None, None, None, (
+                    "the shipped type references read %r, the old type %s %r resolves to %r"
+                    % (got, old_kind, old_rt, want_old))
+            words = PROPERTY_WORDS or load_type_words()
+            try:
+                ek, eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, elem)
+            except ValueError as exc:
+                return None, None, None, None, None, str(exc)
+            icls = property_class_import(pkg, ek)
+            if icls is None:
+                return None, None, None, None, None, "the imports name no %s record class" % ek
+            acls = property_class_import(pkg, "ArrayProperty")
+            if acls is None:
+                return None, None, None, None, None, "the imports name no ArrayProperty record class"
+            new_word = type_word_checked("ArrayProperty", elem)
+            if new_word is None:
+                return None, None, None, None, None, (
+                    "the census carries two type words for an ArrayProperty over %r" % elem)
+            inner_new = len(pkg.exports)
+            ipay = property_payload(0, eword, erefnum, 1, emeta, ek)
+            base_off = max((e["offset"] + e["size"] for e in pkg.exports), default=0)
+            pkg.exports.append({"index": inner_new, "class": icls, "super": 0, "outer": rec["index"] + 1,
+                                "name": rec["name"], "flags": export_flags(pkg, kinds),
+                                "size": len(ipay), "offset": base_off})
+            blobs[inner_new] = ipay
+            kinds[inner_new + 1] = ek
+            if names is not None:
+                names[inner_new + 1] = pkg.name(rec["name"])
+            st["inner_records"] = st.get("inner_records", 0) + 1
+            st["add_rows"] = st.get("add_rows", 0) + 1
+            new_flags = type_flags(flags, bits_old, bits_new, old_word, new_word)
+            return new_flags, pw.write_index(inner_new + 1), acls, "ArrayProperty", None, None
+        # array -> scalar
+        if kinds.get(rec["index"] + 1) != "ArrayProperty":
+            return None, None, None, None, None, (
+                "the record is a %s, not the ArrayProperty the old declaration spells"
+                % kinds.get(rec["index"] + 1))
+        old_word = type_word_checked("ArrayProperty", elem)
+        if old_word is None:
+            return None, None, None, None, None, (
+                "the census carries two type words for an ArrayProperty over %r" % elem)
+        if (flags & old_word) != old_word:
+            return None, None, None, None, None, (
+                "the shipped ArrayProperty type word 0x%X does not follow its old element %r "
+                "(the rule gives 0x%X)" % (flags & 0x400000, elem, old_word))
+        extra = flags & ~(bits_old | old_word | 0x1 | 0x20 | 0x80000)
+        if extra:
+            return None, None, None, None, None, (
+                "the shipped flags 0x%08X carry bits 0x%X the old ArrayProperty over %r does not explain"
+                % (flags, extra, elem))
+        tail = property_tail(pay, fe)
+        refs = [v for _s, v in (tail[2] if tail else [])]
+        if len(refs) != 1 or refs[0] <= 0 or refs[0] > len(pkg.exports):
+            return None, None, None, None, None, (
+                "the ArrayProperty's tail carries %r, not its Inner record" % (refs,))
+        inner_idx = refs[0] - 1
+        inner = pkg.exports[inner_idx]
+        if inner.get("outer") != rec["index"] + 1 or \
+                pkg.name(inner["name"]).lower() != pkg.name(rec["name"]).lower():
+            return None, None, None, None, None, "export %d is not the array's Inner record" % refs[0]
+        words = PROPERTY_WORDS or load_type_words()
+        try:
+            ek, eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, elem)
+        except ValueError as exc:
+            return None, None, None, None, None, str(exc)
+        ipay = blobs.get(inner_idx)
+        if not ipay:
+            return None, None, None, None, None, "the Inner record carries no payload"
+        try:
+            _ivals, ife = prop_front(ipay)
+            idim = struct.unpack_from("<i", ipay, ife)[0]
+            iflags = struct.unpack_from("<I", ipay, ife + 4)[0]
+            itail = property_tail(ipay, ife)
+            igot = [v for _s, v in (itail[2] if itail else [])]
+        except (IndexError, ValueError, sd.Refused, struct.error) as exc:
+            return None, None, None, None, None, "the Inner record's payload does not read (%s)" % exc
+        iwant = kind_ref_list(pkg, kinds, ek, eref)
+        if kinds.get(inner_idx + 1) != ek or iflags != eword or idim != 1 or igot != iwant:
+            return None, None, None, None, None, (
+                "the Inner record (class %s flags 0x%X dim %d refs %r) does not follow the element's rule "
+                "(%s 0x%X dim 1 refs %r)" % (kinds.get(inner_idx + 1), iflags, idim, igot, ek, eword, iwant))
+        new_kind, new_rt = property_kind(new_type, pkg, kinds)
+        if new_kind not in SIMPLE_TYPE_KINDS or new_kind == "ArrayProperty":
+            return None, None, None, None, None, "a %s element -> %s change is not a scalar type" % (
+                elem, new_kind)
+        new_word = type_word_checked(new_kind, new_rt)
+        if new_word is None:
+            return None, None, None, None, None, (
+                "the census carries two type words for the new %s %r" % (new_kind, new_rt))
+        new_refs = kind_ref_list(pkg, kinds, new_kind, new_rt)
+        if new_kind in ("ObjectProperty", "StructProperty") and new_rt and not new_refs:
+            return None, None, None, None, None, "the package declares or imports no type named %r" % new_rt
+        if new_kind == "ByteProperty" and new_rt and (not new_refs or new_refs[0] == 0):
+            return None, None, None, None, None, "the package declares or imports no enum named %r" % new_rt
+        if new_kind == "ClassProperty" and new_rt and (not new_refs or new_refs[-1] == 0):
+            return None, None, None, None, None, "the package declares or imports no class named %r" % new_rt
+        new_cls = property_class_import(pkg, new_kind)
+        if new_cls is None:
+            return None, None, None, None, None, "the imports name no %s record class" % new_kind
+        new_flags = type_flags(flags, bits_old, bits_new, old_word, new_word)
+        refs_bytes = b"".join(pw.write_index(v) for v in new_refs)
+        return new_flags, refs_bytes, new_cls, new_kind, inner_idx, None
+    te = uv.type_edit({"type": old_type}, {"type": new_type})
+    if te is not None:
+        old_kind, old_rt = property_kind(old_type, pkg, kinds)
+        new_kind, new_rt = property_kind(new_type, pkg, kinds)
+        info, why = rewrite_simple_type(pkg, kinds, rec, pay, fe, old_kind, old_rt, new_kind, new_rt,
+                                        flags, bits_old, bits_new)
+        if why:
+            return None, None, None, None, None, why
+        new_flags, refs_bytes, new_cls, _ow, _nw = info
+        return new_flags, refs_bytes, new_cls, new_kind, None, None
+    ae = uv.array_type_edit({"type": old_type}, {"type": new_type})
+    if ae is not None:
+        resid = flags & ~(bits_old | catbit | 0x20 | 0x80000)
+        ow, nw, ii, new_ipay, new_icl, why = array_inner_rewrite(
+            pkg, kinds, blobs, rec, pkg.name(rec["name"]), ae[0], ae[1], resid, st)
+        if why:
+            return None, None, None, None, None, why
+        blobs[ii] = new_ipay
+        if new_icl is not None:
+            pkg.exports[ii]["class"] = new_icl
+        new_flags = (((flags & ~bits_old) | bits_new) & ~ow) | nw
+        return new_flags & 0xFFFFFFFF, rest_tail, None, "ArrayProperty", None, None
+    return flags, rest_tail, None, None, None, None
+
+
+def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, book=None, names=None):
+    """`problems`: rewrite the property record of every `var` declaration whose modifiers/category/type changed.
 
     The class text's own `var` lines are the input (`var_edit_problem` already accepted the change): the
     record's `PropertyFlags` word is the old word with the old modifiers' bits cleared and the new ones set,
@@ -2559,9 +2821,10 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
     there from the declaration (`resolve_dim`, a number or the class's own `const`) -- the shipped dword
     follows the declaration on **11,414 of 11,414** class-level records the text resolves
     (`inventory/class_var_records.csv`). Bits the declaration does not own -- a `replication` statement's
-    `0x20`/`0x80000` -- are left as shipped, and the type reference bytes are carried untouched unless a
-    **primitive type change** rewrites the record's class, type word and reference list
-    (`apply_prim_type_record`; any other type change is refused above).
+    `0x20`/`0x80000` -- are left as shipped. A scalar type change (primitive, named, pointer, any mix) is
+    written through `rewrite_simple_type`; an `array<X>` element change through `array_inner_rewrite`; a
+    scalar <-> `array<X>` change through `rewrite_record_type` (which appends or cuts the element's `Inner`
+    record).
     """
     problems = []
     cls = pkg.name(hit["name"])
@@ -2574,12 +2837,12 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
         old_cat = uv.category_name(a, cls)
         dim_old = (a.get("dim") or "").strip()
         dim_new = (b.get("dim") or "").strip()
-        pe = uv.prim_type_edit(a, b)
-        re_ = None if pe else uv.ref_type_edit(a, b)
-        ae_ = None if (pe or re_) else uv.array_type_edit(a, b)
+        se_ = uv.scalar_array_edit(a, b)
+        te_ = None if se_ else uv.type_edit(a, b)
+        ae_ = None if (se_ or te_) else uv.array_type_edit(a, b)
         if a["modifiers"] == b["modifiers"] and (old_cat or "").lower() == (want_cat or "").lower() \
                 and (old_cat is None) == (want_cat is None) and dim_old == dim_new \
-                and not pe and not re_ and not ae_:
+                and not se_ and not te_ and not ae_:
             continue
         rec = next((e for e in pkg.exports if kinds.get(e["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"})
                     and e["outer"] == hit["index"] + 1 and pkg.name(e["name"]).lower() == nm), None)
@@ -2615,44 +2878,19 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
             new_flags |= 0x1
         net = pay[off2:off2 + 2] if (flags & 0x20) else b""
         rest = pay[off2 + (2 if (flags & 0x20) else 0):]
-        if pe:
-            info, why = apply_prim_type_record(pkg, kinds, rec, pay, fe, flags, pe[0], pe[1])
+        cut_inner = None
+        new_kind_used = None
+        if se_ or te_ or ae_:
+            new_flags, rest, new_cls, new_kind_used, cut_inner, why = rewrite_record_type(
+                pkg, kinds, blobs, st, names, rec, pay, fe, flags, bits_old, bits_new,
+                0x1 if (cat_val or 0) else 0, rest, a.get("type"), b.get("type"))
             if why:
                 problems.append("%s.%s: %s" % (cls, a["name"], why))
                 continue
-            new_flags, rest, new_cls = info
             if new_cls is not None:
                 rec["class"] = new_cls
-            st["var_type_changed"] = st.get("var_type_changed", 0) + 1
-        elif re_:
-            try:
-                old_kind, old_rt = property_kind(a.get("type"), pkg, kinds)
-                new_kind, new_rt = property_kind(b.get("type"), pkg, kinds)
-            except ValueError as exc:
-                problems.append("%s.%s: %s" % (cls, a["name"], exc))
-                continue
-            resid = flags & ~(bits_old | (0x1 if (cat_val or 0) else 0) | 0x20 | 0x80000)
-            refs_b, new_cls, ow, nw, why = rewrite_ref_type(pkg, kinds, rec, pay, fe, old_kind, old_rt,
-                                                            new_kind, new_rt, resid)
-            if why:
-                problems.append("%s.%s: %s" % (cls, a["name"], why))
-                continue
-            new_flags = (new_flags & ~ow) | nw
-            rest = refs_b
-            if new_cls is not None:
-                rec["class"] = new_cls
-            st["var_type_changed"] = st.get("var_type_changed", 0) + 1
-        elif ae_:
-            resid = flags & ~(bits_old | (0x1 if (cat_val or 0) else 0) | 0x20 | 0x80000)
-            ow, nw, ii, new_ipay, new_icl, why = array_inner_rewrite(
-                pkg, kinds, blobs, rec, pkg.name(rec["name"]), ae_[0], ae_[1], resid, st)
-            if why:
-                problems.append("%s.%s: %s" % (cls, a["name"], why))
-                continue
-            new_flags = (new_flags & ~ow) | nw
-            blobs[ii] = new_ipay
-            if new_icl is not None:
-                pkg.exports[ii]["class"] = new_icl
+            if new_kind_used is not None:
+                kinds[rec["index"] + 1] = new_kind_used
             st["var_type_changed"] = st.get("var_type_changed", 0) + 1
         old_dim = struct.unpack_from("<i", pay, fe)[0]
         want_old_dim = resolve_dim(a.get("dim"), old, anc) if a.get("dim") is not None else 1
@@ -2676,9 +2914,12 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
         st["var_records"] = st.get("var_records", 0) + 1
         if len(new_pay) != len(pay):
             st["resized"] += 1
+        if cut_inner is not None:
+            cprobs = cut_export_records(pkg, kinds, blobs, st, book, names, {cut_inner + 1}, [rec["index"]])
+            if cprobs:
+                problems.extend("%s.%s: %s" % (cls, a["name"], x) for x in cprobs)
+                continue
     return problems
-
-
 def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, name_flags=None, allowed=()):
     """`problems`: rewrite the `Enum` export payload of every enum whose member list changed, and its record
     name when an enum declaration was renamed.
@@ -2779,7 +3020,7 @@ def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, nam
     return problems
 
 
-def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, allowed=()):
+def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, allowed=(), book=None, names=None):
     """`problems`: write a `Struct` export's `Super`, `StructFlags` word and its members' property records.
 
     The declaration is the class text's (`struct_edit_problem` already accepted the change): a struct's
@@ -2826,9 +3067,9 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                    != (uv.category_name(bm[m], b["name"]) or "").lower()
                    or (uv.category_name(am[m], a["name"]) is None)
                    != (uv.category_name(bm[m], b["name"]) is None)
-                   or bool(uv.prim_type_edit(am[m], bm[m]))
-                   or bool(uv.ref_type_edit(am[m], bm[m]))
-                   or bool(uv.array_type_edit(am[m], bm[m]))]
+                   or bool(uv.type_edit(am[m], bm[m]))
+                   or bool(uv.array_type_edit(am[m], bm[m]))
+                   or bool(uv.scalar_array_edit(am[m], bm[m]))]
         if not renamed and a["mods"] == b["mods"] and not changed \
                 and (a["base"] or "").lower() == (b["base"] or "").lower():
             continue
@@ -2995,47 +3236,22 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                 new_flags |= 0x1
             net = pay[off2:off2 + 2] if (flags & 0x20) else b""
             rest = pay[off2 + (2 if (flags & 0x20) else 0):]
-            mpe = uv.prim_type_edit(da, db)
-            mre = None if mpe else uv.ref_type_edit(da, db)
-            mae = None if (mpe or mre) else uv.array_type_edit(da, db)
-            if mpe:
-                info, why = apply_prim_type_record(pkg, kinds, mrec, pay, fe, flags, mpe[0], mpe[1])
+            mse = uv.scalar_array_edit(da, db)
+            mte = None if mse else uv.type_edit(da, db)
+            mae = None if (mse or mte) else uv.array_type_edit(da, db)
+            cut_inner = None
+            new_kind_used = None
+            if mse or mte or mae:
+                new_flags, rest, new_cls, new_kind_used, cut_inner, why = rewrite_record_type(
+                    pkg, kinds, blobs, st, names, mrec, pay, fe, flags, bits_old, bits_new,
+                    0x1 if (cat_val or 0) else 0, rest, da.get("type"), db.get("type"))
                 if why:
                     problems.append("%s.%s.%s: %s" % (cls, b["name"], da["name"], why))
                     continue
-                new_flags, rest, new_cls = info
                 if new_cls is not None:
                     mrec["class"] = new_cls
-                st["struct_type_changed"] = st.get("struct_type_changed", 0) + 1
-            elif mre:
-                try:
-                    old_kind, old_rt = property_kind(da.get("type"), pkg, kinds)
-                    new_kind, new_rt = property_kind(db.get("type"), pkg, kinds)
-                except ValueError as exc:
-                    problems.append("%s.%s.%s: %s" % (cls, b["name"], da["name"], exc))
-                    continue
-                resid = flags & ~(bits_old | (0x1 if (cat_val or 0) else 0) | 0x20 | 0x80000)
-                refs_b, new_cls, ow, nw, why = rewrite_ref_type(pkg, kinds, mrec, pay, fe, old_kind, old_rt,
-                                                                new_kind, new_rt, resid)
-                if why:
-                    problems.append("%s.%s.%s: %s" % (cls, b["name"], da["name"], why))
-                    continue
-                new_flags = (new_flags & ~ow) | nw
-                rest = refs_b
-                if new_cls is not None:
-                    mrec["class"] = new_cls
-                st["struct_type_changed"] = st.get("struct_type_changed", 0) + 1
-            elif mae:
-                resid = flags & ~(bits_old | (0x1 if (cat_val or 0) else 0) | 0x20 | 0x80000)
-                ow, nw, ii, new_ipay, new_icl, why = array_inner_rewrite(
-                    pkg, kinds, blobs, mrec, pkg.name(mrec["name"]), mae[0], mae[1], resid, st)
-                if why:
-                    problems.append("%s.%s.%s: %s" % (cls, b["name"], da["name"], why))
-                    continue
-                new_flags = (new_flags & ~ow) | nw
-                blobs[ii] = new_ipay
-                if new_icl is not None:
-                    pkg.exports[ii]["class"] = new_icl
+                if new_kind_used is not None:
+                    kinds[mrec["index"] + 1] = new_kind_used
                 st["struct_type_changed"] = st.get("struct_type_changed", 0) + 1
             # A member's `[n]` dimension is its record's `ArrayDim`, the four bytes after the three-value front
             # (the class `var` rule): resolved through the class's own `const`s and its ancestors', the shipped
@@ -3065,6 +3281,12 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
             st["struct_members"] = st.get("struct_members", 0) + 1
             if len(new_pay) != len(pay):
                 st["resized"] += 1
+            if cut_inner is not None:
+                cprobs = cut_export_records(pkg, kinds, blobs, st, book, names,
+                                            {cut_inner + 1}, [mrec["index"]])
+                if cprobs:
+                    problems.extend("%s.%s.%s: %s" % (cls, b["name"], da["name"], x) for x in cprobs)
+                    continue
     return problems
 
 
@@ -3153,6 +3375,8 @@ def element_spec(pkg, kinds, words, elem):
         word = words[key]
     elif kind == "StructProperty" and ref:
         word = struct_type_word(ref)
+    elif kind == "PointerProperty":
+        word = 0x2000
     else:
         word = words.get(key, 0)
     if word is None:
@@ -5194,7 +5418,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     continue
                 if new != old:
                     st["texts_changed"] += 1
-                    vprobs = apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
+                    vprobs = apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes, book=book, names=names)
                     if vprobs:
                         problems.extend("%s: %s" % (pname, x) for x in vprobs)
                         continue
@@ -5219,7 +5443,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                                        if _d.get("inline") and _d["inline"]["kind"] == "struct"
                                        and _d["name"].lower() in var_adds}
                     sprobs = apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes,
-                                                allowed=allowed_structs)
+                                                allowed=allowed_structs, book=book, names=names)
                     if sprobs:
                         problems.extend("%s: %s" % (pname, x) for x in sprobs)
                         continue
@@ -8264,7 +8488,7 @@ def run(args):
                       % (st["super_remapped"], next(iter(st["super_remaps"].values()))))
         notes = []
         if st.get("sig_cut"):
-            notes.append("cut %d signature record(s): %s"
+            notes.append("cut %d record(s): %s"
                          % (st["sig_cut"], ",".join(st.get("sig_cut_names") or [])))
         if st.get("cascade_children"):
             # A row that removed records the command did not name has to say so: `dropped 1` beside an export
@@ -9634,22 +9858,19 @@ def check(_args):
     if why is not None:
         print("FAIL uscript-package: a primitive `var` type edit was refused: %r" % why)
         return 1
-    sig_edit = base.replace("var int Count;", "var actor Count;", 1)
-    why = uncompiled_edit_problem(base, sig_edit)
-    if not why or "does not compile" not in why:
-        print("FAIL uscript-package: a non-primitive `var` type edit was admitted: %r" % why)
-        return 1
     if uv.prim_type_edit({"type": "int"}, {"type": "string"}) != ("IntProperty", "StrProperty") or \
             uv.prim_type_edit({"type": "int"}, {"type": "Actor"}):
         print("FAIL uscript-package: prim_type_edit reads the primitive table wrong")
         return 1
-    # a named reference type change (object/class/struct/enum) and an `array<X>` element change compile;
-    # scalar<->array and named<->array stay refused by the gate
+    # every scalar type change compiles (primitive, named, pointer, any mix), an `array<X>` element change,
+    # and a scalar <-> array change; a delegate type change stays refused by name
     nbase = ("class Probe extends Actor;\r\n"
              "var Actor Count;\r\n"
              "var class<Actor> Kind;\r\n"
              "var Vector Loc;\r\n"
              "var EShape Shape;\r\n"
+             "var int Num;\r\n"
+             "var pointer Ptr;\r\n"
              "var array<byte> Bytes;\r\n"
              "var array<Actor> Actors;\r\n")
     for old_t, new_t, label in (("var Actor Count;", "var Pawn Count;", "object type"),
@@ -9658,24 +9879,51 @@ def check(_args):
                                 ("var EShape Shape;", "var EOther Shape;", "enum type"),
                                 ("var array<byte> Bytes;", "var array<int> Bytes;", "array element type"),
                                 ("var array<Actor> Actors;", "var array<Pawn> Actors;",
-                                 "array object element type")):
+                                 "array object element type"),
+                                ("var int Num;", "var Actor Num;", "primitive -> named"),
+                                ("var Actor Count;", "var string Count;", "named -> primitive"),
+                                ("var int Num;", "var pointer Num;", "primitive -> pointer"),
+                                ("var pointer Ptr;", "var Actor Ptr;", "pointer -> named"),
+                                ("var Actor Count;", "var array<Actor> Count;", "named -> array"),
+                                ("var array<byte> Bytes;", "var byte Bytes;", "array -> scalar"),
+                                ("var EShape Shape;", "var array<EShape> Shape;", "enum -> array")):
         why = uncompiled_edit_problem(nbase, nbase.replace(old_t, new_t, 1))
         if why is not None:
             print("FAIL uscript-package: a %s edit was refused: %r" % (label, why))
             return 1
-    for old_t, new_t, label in (("var Actor Count;", "var array<Actor> Count;", "named -> array"),
-                                ("var array<byte> Bytes;", "var byte Bytes;", "array -> scalar"),
-                                ("var EShape Shape;", "var array<EShape> Shape;", "enum -> array")):
-        why = uncompiled_edit_problem(nbase, nbase.replace(old_t, new_t, 1))
-        if why is None or "does not compile" not in why:
+    dbase_t = ("class Probe extends Actor;\r\n"
+               "var delegate<OnDone> Handler;\r\n"
+               "var array<delegate<OnDone>> Handlers;\r\n")
+    for old_t, new_t, label in (("var delegate<OnDone> Handler;", "var delegate<OnOther> Handler;",
+                                 "delegate type"),
+                                ("var array<delegate<OnDone>> Handlers;",
+                                 "var array<delegate<OnOther>> Handlers;", "array delegate element")):
+        why = uncompiled_edit_problem(dbase_t, dbase_t.replace(old_t, new_t, 1))
+        if not why or "does not compile" not in why:
             print("FAIL uscript-package: a %s edit was not refused by name: %r" % (label, why))
             return 1
+    if uv.simple_type_text("pointer") != "pointer" or uv.simple_type_text("array<byte>") is not None \
+            or uv.simple_type_text("delegate<OnDone>") is not None \
+            or uv.type_edit({"type": "int"}, {"type": "Actor"}) != ("int", "actor") \
+            or uv.type_edit({"type": "pointer"}, {"type": "Actor"}) != ("pointer", "actor") \
+            or uv.type_edit({"type": "int"}, {"type": "array<int>"}) \
+            or uv.scalar_array_edit({"type": "int"}, {"type": "array<Actor>"}) != ("to_array", "int", "actor") \
+            or uv.scalar_array_edit({"type": "array<byte>"}, {"type": "float"}) != ("to_scalar", "float", "byte") \
+            or uv.scalar_array_edit({"type": "array<byte>"}, {"type": "array<int>"}) \
+            or type_word_checked("PointerProperty", "") != 0x2000 \
+            or type_word_checked("StrProperty", "") != 0x400000 \
+            or type_word_checked("StructProperty", "NoSuchStruct") != 0 \
+            or type_flags(0x2002, 0x2002, 0x2002, 0x2000, 0) != 0x2002 \
+            or type_flags(0x2002, 0x2002, 0x2, 0x2000, 0) != 0x2 \
+            or type_flags(0x2, 0x2, 0x2, 0, 0x2000) != 0x2002 \
+            or type_flags(0x400002, 0x2, 0x2, 0x400000, 0) != 0x2:
+        print("FAIL uscript-package: the scalar/array type rules read wrong")
+        return 1
     if uv.ref_type_edit({"type": "Actor"}, {"type": "Pawn"}) != ("actor", "pawn") \
             or uv.ref_type_edit({"type": "int"}, {"type": "Actor"}) \
             or uv.ref_type_edit({"type": "array<byte>"}, {"type": "array<int>"}) \
             or uv.array_type_edit({"type": "array<byte>"}, {"type": "array<int>"}) != ("byte", "int") \
-            or uv.array_type_edit({"type": "byte"}, {"type": "int"}) \
-            or type_word_checked("StructProperty", "NoSuchStruct") != 0:
+            or uv.array_type_edit({"type": "byte"}, {"type": "int"}):
         print("FAIL uscript-package: ref_type_edit/array_type_edit reads the type rules wrong")
         return 1
     # a primitive record rewrite: the record's class, type word and references move; a record that does not
@@ -10055,8 +10303,8 @@ def check(_args):
         print("FAIL uscript-package: a capital-`Var` primitive type edit was refused: %r" % why)
         return 1
     why = uncompiled_edit_problem(ibase, ibase.replace("Var config int Capital;", "Var config actor Capital;", 1))
-    if not why or "does not compile" not in why:
-        print("FAIL uscript-package: a capital-`Var` non-primitive type edit was admitted: %r" % why)
+    if why is not None:
+        print("FAIL uscript-package: a capital-`Var` named type edit was refused: %r" % why)
         return 1
     # a `struct` block is a `Struct` export plus one property record per member: an edit may change the
     # struct's modifier words, its `extends` base (`Super`) and a member's modifiers/category or primitive
@@ -10079,6 +10327,8 @@ def check(_args):
     for old_s, new_s, label in (("\tvar config float Max;", "\tvar(Collision) float Max;", "struct member category"),
                                  ("\tvar() float Min;", "\tvar() editconst float Min;", "struct member modifier"),
                                  ("\tvar() float Min;", "\tvar() byte Min;", "struct member primitive type"),
+                                 ("\tvar() float Min;", "\tvar() actor Min;", "struct member named type"),
+                                 ("\tvar() float Min;", "\tvar() array<int> Min;", "struct member scalar->array"),
                                  ("struct native export Range3", "struct native Range3", "struct modifier"),
                                  ("struct native export Range3 extends Range2",
                                   "struct native export Range3 extends Range2x", "struct base")):
@@ -10086,8 +10336,7 @@ def check(_args):
         if why is not None:
             print("FAIL uscript-package: a %s edit was refused: %r" % (label, why))
             return 1
-    for old_s, new_s, label in (("\tvar() float Min;", "\tvar() actor Min;", "struct member non-primitive type"),
-                                 ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() byte Extra;",
+    for old_s, new_s, label in (("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() byte Extra;",
                                   "struct member add"),
                                  ("\tvar() float Min;", "\tvar() repnotify float Min;",
                                   "unfitted member modifier"),
@@ -10167,8 +10416,8 @@ def check(_args):
         print("FAIL uscript-package: a primitive `var` type edit under a dimension was refused: %r" % why)
         return 1
     why = uncompiled_edit_problem(dbase, dbase.replace("var int Count[4];", "var actor Count[4];", 1))
-    if not why or "does not compile" not in why:
-        print("FAIL uscript-package: a non-primitive `var` type edit under a dimension was admitted: %r" % why)
+    if why is not None:
+        print("FAIL uscript-package: a named `var` type edit under a dimension was refused: %r" % why)
         return 1
     rbase = ("class Probe extends Actor;\r\n"
              "var int Count;\r\n"
@@ -10206,9 +10455,9 @@ def check(_args):
           "statement drop, a replication block or a persistent list, a "
           "declaration's signature (type, modifier, dimension, name, added, cut, array element or array<->scalar), "
           "refuses a state code block, an enum add, a declaration add/remove, a modifier outside the cutter's "
-          "list, a struct member set change, a scalar/array or delegate/pointer type change, admits a named "
-          "reference type change (object/class/struct/enum) and an `array<>` element change on a class `var` "
-          "or struct member, admits the declaration --drop/--add names, and reads a capital-`Var` declaration")
+          "list, a struct member set change, a delegate type change, admits every scalar type change "
+          "(primitive/named/pointer), an `array<>` element change and a scalar <-> `array<>` change on a class "
+          "`var` or struct member, admits the declaration --drop/--add names, and reads a capital-`Var` declaration")
     return 0
 
 

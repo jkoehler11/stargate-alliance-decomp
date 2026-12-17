@@ -2051,9 +2051,10 @@ replication bits carried. A **primitive type change** (`int` -> `float`, `string
 compiles: the record's kind, type word and reference list are the `uscript-vars.prim_type_edit` rule (the
 section below); a **named reference type change** (`Actor` -> `Pawn`, `class<A>` -> `class<B>`, a struct or
 enum type) and an `array<X>` **element type** change compile too (the section at the end of this page).
-Adding or removing a `var` is a record-set edit (`--drop`/`--add`); a scalar <-> array or a delegate/pointer
-type change, and a modifier whose bit is not in the table, are refused by name: those are unmeasured words,
-not guesses. An
+Adding or removing a `var` is a record-set edit (`--drop`/`--add`); every scalar type change (primitive,
+named, `pointer`), an `array<X>` element change and a scalar <-> `array<X>` change compile (the section at
+the end of this page), while a delegate type change and a modifier whose bit is not in the table are refused
+by name: those are unmeasured words, not guesses. An
 inline **enum**'s member list and any enum declaration's entries compile into their `Enum` export payload (the
 section below); a `struct` block's modifier words, its `extends` base and member fields compile into its
 `Struct` export and their property records (the section below); a declaration's **name** compiles into its
@@ -2191,8 +2192,8 @@ The rule follows the record's other name-bearing fields:
 * a `var` or struct-member type line that changes only from the old enum/struct name to the new one is the
   rename, not an untracked type edit: `uscript-vars.type_renamed` substitutes the renamed identifiers and
   compares, so `var ELineMode Mode;` -> `var ELineModeX Mode;` and `array<...>` references are admitted while a
-  scalar/array or delegate/pointer type change is still refused by name (a primitive type change, a named
-  reference type change and an `array<>` element change compile -- the sections below and at the end).
+  delegate type change is still refused by name (primitive, named, pointer, `array<>` element and scalar <->
+  `array<>` type changes compile -- the sections below and at the end).
 
 Adding or removing a declaration, and a struct member set change, are still refused. Measured through
 `tools/build.sh --target hybrid --emit --edit`:
@@ -2547,14 +2548,14 @@ only for the uniform kinds, and a struct type is refused by name instead of writ
 too -- the `0x20` record's two-byte field is its entry's condition offset (section below); a sole name beside an
 `if` condition stays refused; a `var` whose default the class's `defaultproperties` block sets used to be refused
 by name and now drops, taking the tag with it (the `@DROP` edit, section *A dropped declaration's own records*).
-Still refused by an `--edit`: a scalar <-> array, delegate or pointer type change, a
-`var` added or removed (that is `--drop`/`--add`), an inline `enum`/`struct` declaration. Updated
-2026-12-16: the property-kind rule reads the `enum`/`struct` keyword in front of a type and `pointer`
-(`inventory/class_var_records.csv` gains `kind_rule`/`kind_ok`: **11,415 of 11,416**); a primitive type change
-compiles for a class `var` and a struct member (section below); a **named reference type change** (object,
-class, struct, enum -- `Actor` -> `Pawn`, `class<A>` -> `class<B>`, a struct or enum name) and an `array<X>`
-element type change compile too (the section at the end of this page); and a `var` statement declaring
-several names drops one declarator (the `UWindow` row above).
+Still refused by an `--edit`: a delegate type change, a `var` added or removed (that is `--drop`/`--add`), an
+inline `enum`/`struct` declaration. Updated 2026-12-16: the property-kind rule reads the `enum`/`struct`
+keyword in front of a type and `pointer` (`inventory/class_var_records.csv` gains `kind_rule`/`kind_ok`:
+**11,415 of 11,416**); a primitive type change compiles for a class `var` and a struct member (section
+below); a **named reference type change** (object, class, struct, enum -- `Actor` -> `Pawn`, `class<A>` ->
+`class<B>`, a struct or enum name), an `array<X>` element type change, **a scalar <-> `array<X>` change** and
+**every scalar type change (primitive, named, pointer)** compile too (the section at the end of this page);
+and a `var` statement declaring several names drops one declarator (the `UWindow` row above).
 
 ## A property's kind and a primitive type change (measured 2026-12-16)
 
@@ -2590,9 +2591,10 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 `apply_prim_type_record` on a synthetic record (`int` -> `string` sets the ctor word, `int` -> `byte` writes
 the zero reference, a record carrying the ctor word for an `int` is refused), the primitive/non-primitive
 gate and the multi-name `var` drop. **What this does not prove.** Nothing boots; at this section's commit object/class/struct/enum/array/
-delegate/pointer type changes were still refused by name -- **updated 2026-12-16:** a named reference type
-change and an `array<X>` element type change compile (the section at the end of this page), while
-scalar <-> array, delegate and pointer type changes stay refused by name.
+delegate/pointer type changes were still refused by name -- **updated 2026-12-16:** every scalar type change
+(primitive, named, pointer), an `array<X>` element type change and a scalar <-> `array<X>` change compile for
+a class `var` and a struct member (the section at the end of this page), while a delegate type change stays
+refused by name.
 
 ## What still has to be true before 3.6 can start
 
@@ -2938,11 +2940,11 @@ validates the shipped record against the old type's **kind**, **type word** and 
 moving the record's class, word and reference(s) to the new type (the metaclass-then-class pair for
 `ClassProperty`, the enum reference for `ByteProperty`), and `array_inner_rewrite` validates and rewrites the
 `Inner` record an `ArrayProperty` references (kind, type word, `ArrayDim` 1, references) before updating the
-array's own type word. A scalar <-> array change and a delegate/pointer type change stay refused by name, as
-does a mixed primitive <-> named change through this rule; the change loop requires the shipped record to
-follow the old declaration's rule rather than rewriting a record the old type cannot explain. Both
-`apply_var_edits` and `apply_struct_edits` call the two helpers, and the gates (`var_edit_problem`,
-`tools/uscript-structs.py`'s `struct_edit_problem`) admit the same shapes.
+array's own type word. **Updated 2026-12-16:** a scalar <-> `array<>` change, a primitive <-> named change
+and a `pointer` change compile too (the section below), so only a delegate type change is refused by name;
+the change loop requires the shipped record to follow the old declaration's rule rather than rewriting a
+record the old type cannot explain. Both `apply_var_edits` and `apply_struct_edits` call the type rule, and
+the gates (`var_edit_problem`, `tools/uscript-structs.py`'s `struct_edit_problem`) admit the same shapes.
 
 Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical +
 1 expected edit**, nothing boots):
@@ -2959,9 +2961,9 @@ The read-back over each written `workdir/System/*.u` confirms the changed field 
 reference and the same record class where the kind did not change (`ObjectProperty`, `ClassProperty`,
 `StructProperty`, `ByteProperty`) or the new class where it did (`ByteProperty` -> `IntProperty` for the
 `array<int>` `Inner`). `tools/uscript-package.py --check` drives the gate's admission of the named shapes
-and its refusal of scalar <-> array and mixed shape changes. **What this does not prove.** Nothing boots (the
-disc experiment belongs to the runtime stream); a scalar <-> array change, a delegate/pointer type change,
-and a struct's member set stay refused by name.
+and its admission of the scalar <-> `array<>`, primitive <-> named and `pointer` changes below and its refusal of
+a delegate type change. **What this does not prove.** Nothing boots (the disc experiment belongs to the
+runtime stream); a delegate type change and a struct's member set stay refused by name.
 
 
 ## An inline `struct` `var` adds back, and a `StructProperty` word is its closure (measured 2026-12-16)
@@ -3002,3 +3004,43 @@ a struct with no census row.
 
 **What this does not prove.** Nothing boots (the disc experiment belongs to the runtime stream); a struct's
 member set, a `var` added back with a default value, and a middle removal from the name table stay refused.
+
+
+## Every scalar type change compiles, and a scalar <-> `array<>` writes or drops its `Inner` (measured 2026-12-16)
+
+`tools/uscript-vars.py` reads one scalar rule for a class `var` and a struct member: `simple_type_text`
+(a primitive, `pointer` or a named object/class/struct/enum type, with the `enum`/`struct` keyword stripped;
+an `array<...>`/`delegate<...>` is not scalar), `type_edit` (primitive <-> named/pointer, any mix) and
+`scalar_array_edit` (a scalar <-> `array<X>` change, both directions). `tools/uscript-package.py`'s
+`rewrite_record_type` dispatches all three shapes for `apply_var_edits` and `apply_struct_edits`:
+`type_flags` keeps every flag bit outside the old declaration's modifier bits and the old type word and ORs in
+the new ones (`type_word_checked` gives `0x2000` for `PointerProperty`, which `transient` also sets, and a
+struct-typed `StructProperty` goes through `struct_type_word`); a scalar change resolves the new kind's class
+(`property_class_import`), type word and reference list (`kind_ref_list`); a scalar -> `array<X>` change
+appends the element's `Inner` record (`element_spec`, `property_payload`, `ArrayDim` 1), points the array's
+tail at it and moves its kind to `ArrayProperty`; an `array<X>` -> scalar change validates the old `Inner`
+record (kind, type word, `ArrayDim` 1, references), writes the scalar record and cuts the `Inner` through
+`cut_export_records` (the middle-drop renumber; one removal cut per package). The earlier
+`rewrite_ref_type` helper is replaced by `rewrite_simple_type`; an `array<X>` element change still goes
+through `array_inner_rewrite`; a delegate declaration type change is still refused by name.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical +
+1 expected edit**, nothing boots), with the written package read back:
+
+| edit | written record | file |
+|---|---|---|
+| `IpDrv/ServerQueryClient`: `var bool bLANQuery;` -> `array<bool>` | export 474 `BoolProperty` flags `0x0` -> `ArrayProperty` flags `0x400000` refs `[535]`, new `Inner` 535 `BoolProperty` flags `0x0`; exports 534 -> **535** | 83,120 -> **83,157** |
+| `IpDrv/TcpLink`: `var const Array<byte> SendFIFO;` -> `byte` | export 321 `ArrayProperty` flags `0x400002` (Inner 322 `ByteProperty` flags `0x0`) -> `ByteProperty` flags `0x2` refs `[0]`; `Inner` cut, exports 534 -> **533** | 83,120 -> **83,083** |
+| `IpDrv/MasterServerLink`: `var native const pointer LinkPtr;` -> `int` | export 416 `PointerProperty` flags `0x3002` -> `IntProperty` flags `0x1002` | 83,120 -> **83,116** |
+| `IpDrv/MasterServerUplink`: `var const int MatchID;` -> `TcpLink` | export 445 `IntProperty` flags `0x2` refs `[]` -> `ObjectProperty` flags `0x2` refs `[114]` | 83,120 -> **83,126** |
+| `IpDrv/MasterServerClient` struct `QueryData`: `var() string Key;` -> `array<string>` | export 499 `StrProperty` flags `0x480001` -> `ArrayProperty` flags `0x480001` refs `[535]`, new `Inner` 535 `StrProperty` flags `0x400000`; exports 534 -> **535** | 83,120 -> **83,157** |
+| `IpDrv/MasterServerClient` struct `QueryData`: `var() string Value;` -> `EQueryType` | export 500 `StrProperty` flags `0x480001` -> `ByteProperty` flags `0x80001` refs `[259]` | 83,120 -> **83,126** |
+| `Editor/BrushBuilder`: `var array<int> VertexIndices;` -> `int` | export 309 `ArrayProperty` flags `0x480000` (Inner 308 `IntProperty`, `ArrayDims` 1) -> export 308 `IntProperty` flags `0x80000` after the `Inner` cut; exports 384 -> **383** | 457,514 -> **457,477** |
+| `UWindow/UWindowBase` struct `HTMLStyle`: `var bool bCenter;` -> `Texture` | export 552 `BoolProperty` flags `0x80000` -> `ObjectProperty` flags `0x80000` refs `[-15]` (`Texture` import) | 652,275 -> **652,279** |
+
+`tools/uscript-package.py --check` drives the new rules (primitive <-> named/pointer, both scalar <-> `array<>`
+directions, a named -> array, `type_flags` on `0x2002`/`0x400002`, `type_word_checked` for `PointerProperty`,
+`StrProperty` and an unknown struct, and a delegate refusal) and `tools/uscript-structs.py --check` admits the
+same member shapes. **What this does not prove.** Nothing boots (the disc experiment belongs to the runtime
+stream); a delegate type change and a struct's member set stay refused by name; bit patterns outside the
+declaration's own modifiers and type word are refused rather than guessed.
