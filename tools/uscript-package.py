@@ -2574,17 +2574,16 @@ def var_edit_problem(o_vars, n_vars, renames=None, allowed=()):
 def cut_export_records(pkg, kinds, blobs, st, book, names, cut, edited_cur):
     """Remove the 1-based current export numbers in `cut` (with their `outer` descendants), renumbering.
 
-    The single removal pass one edit may make per package (`book["cut_used"]`): every reference to a later
+    A removal pass, and several may run in one package (`book["cuts"]` counts them): each pass renumbers the
+    table as it stands, so a second cut's numbers are the post-first-cut ones -- every reference to a later
     record moves down, the surviving rows keep their shipped names, and `edited_cur` (0-based current record
     indices whose own row this edit rewrote) is mapped to shipped numbers for `verify_identity`'s skip set.
-    Returns `problems` (empty on success).
+    A cut beside `--drop`/`--add` is still refused (`book["allow_cut"]`). Returns `problems` (empty on
+    success).
     """
     if book is None or not book.get("allow_cut"):
         return ["a record-set removal beside --drop/--add (or without the rewrite context) is not compiled "
                 "here (docs/COMPILE.md)"]
-    if book.get("cut_used"):
-        return ["another edit in this package already removes an export record; one removal cut per package "
-                "is compiled here (docs/COMPILE.md)"]
     cmap = book["cur_to_shipped"]
     cut = set(cut)
     frontier = list(cut)
@@ -2641,7 +2640,7 @@ def cut_export_records(pkg, kinds, blobs, st, book, names, cut, edited_cur):
     st.setdefault("sig_cut_names", []).extend(cut_names)
     st["exports_after"] = len(pkg.exports)
     st.setdefault("sig_edited_exports", set()).update(edited_shipped)
-    book["cut_used"] = True
+    book["cuts"] = book.get("cuts", 0) + 1
     return []
 
 
@@ -3919,10 +3918,6 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                             "or an array Inner); a record-set removal beside --drop/--add (or without the "
                             "rewrite context) is not compiled here (docs/COMPILE.md)" % (cls, name))
             continue
-        if book.get("cut_used"):
-            problems.append("%s.%s: another class in this package already removes a signature record; one "
-                            "removal cut per package is compiled here (docs/COMPILE.md)" % (cls, name))
-            continue
         cmap = book["cur_to_shipped"]
         cut = {chain[oi] + 1 for oi in removed_pos} | set(extra_removals)
         frontier = list(cut)
@@ -3980,7 +3975,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
         st.setdefault("sig_cut_names", []).extend(cut_names)
         st["exports_after"] = len(pkg.exports)
         st.setdefault("sig_edited_exports", set()).update(edited_shipped)
-        book["cut_used"] = True
+        book["cuts"] = book.get("cuts", 0) + 1
     return problems
 
 
@@ -5541,10 +5536,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     text_written = {}
     # The shipped-index map a signature record cut needs: `cur_to_shipped[i]` is the 0-based shipped export
     # index of `pkg.exports[i]` as the table stands now, so the cut can report its gone set in the shipped
-    # numbering `verify_identity`/`verify_ref_identity` compare against. Only one cut per package is compiled
-    # (`docs/COMPILE.md`), and a cut beside `--drop`/`--add` is refused rather than mixed into their pass.
+    # numbering `verify_identity`/`verify_ref_identity` compare against. Several cuts may run in one package
+    # (`book["cuts"]` counts them, each against the table as it stands); a cut beside `--drop`/`--add` is still
+    # refused rather than mixed into their pass.
     book = {"allow_cut": not (drops or adds), "text_written": text_written,
-            "cur_to_shipped": list(range(len(pkg.exports))), "cut_used": False}
+            "cur_to_shipped": list(range(len(pkg.exports)))}
     drops = drops or []
     if shifts or refresh_pairs or text_dir or drops or adds:
         texts = class_texts(pkg)
