@@ -2490,9 +2490,9 @@ this page), so the gate admits it when the emitter's `class_script_emit.csv` row
 `uscript-package.py --check` and `uscript-repconditions.py --check` drive the condition comparison, the two
 synthetic script shapes and the writer gate without the dump.
 
-**What it does not prove.** A changed or new condition expression is not compiled into new `Script` bytes (the
-change is refused by name), so the class's replication `Script` remains an input that has not moved in a build;
-nothing boots.
+**What it does not prove.** Nothing boots. (Updated 2026-12-17: a changed condition expression compiles into
+the class `Script`, and an entry added or removed compiles too -- the sections at the end of this page; the
+class flags dword beside the `Script` stays as shipped.)
 
 ## A class-level `var` declaration is dropped and added: `PACKAGE/CLASS.var:NAME` (measured 2026-12-16)
 
@@ -3399,10 +3399,10 @@ validates the committed artifact's census and its identical rows' bytes; `tools/
 drives `emit_class_scripts` and the gate's admission of a changed condition with `script_ok` (and its refusal
 without).
 
-**What it does not prove.** Nothing boots. An entry **added or removed** is still refused by name (the class
-`Script` is written only at an unchanged count of entries), and the class flags dword beside the Script stays
-as shipped. On the shipped tree the emitted stream equals the shipped one on all 62 located classes -- the
-identity is the control that the bytes are compiled, not copied.
+**What it does not prove.** Nothing boots. An entry **added or removed** compiles since the section at the
+end of this page (the `Script` is written at a changed count from `align_conditions`' pairing), and the class
+flags dword beside the Script stays as shipped. On the shipped tree the emitted stream equals the shipped one
+on all 62 located classes -- the identity is the control that the bytes are compiled, not copied.
 
 
 ## A struct member's inline `struct` is exported with the member (measured 2026-12-17)
@@ -3435,6 +3435,49 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 and remove; `--check` still refuses an unfitted member modifier, a delegate member type change and a nested
 inline type inside the inner struct.
 
-**What it does not prove.** Nothing boots. A member of the inner struct that is itself an `array<>`, a
-struct or a delegate is refused by name; the round-trip does not pop the appended names (the name table is
-left with unreferenced entries).
+**What it does not prove.** Nothing boots. A member of the inner struct that is itself an `array<>` compiles
+since the section at the end of this page; a member that is a struct or a delegate is refused by name; the
+round-trip does not pop the appended names (the name table is left with unreferenced entries).
+
+
+## A replication condition entry is added or removed into the class `Script` (measured 2026-12-17)
+
+`tools/uscript-replication.py`'s `align_conditions` pairs the old and new conditional entries by the names
+they list (a name is carried by one entry; a name in two entries of one text is refused by name), so a
+surviving entry keeps its identity across an added or removed one. `tools/uscript-package.py`'s
+`apply_class_script_edits` moves each surviving entry's `RepOffset` and `0x20` property field to its compiled
+start from the emitter's `class_script_emit.csv` row, and the Net-flip path reads those compiled starts too;
+an entry added or removed used to be refused (`the edit changes the number of replication conditions`).
+`apply_replication_edits` now writes the whole `0x20` record tail -- the two-byte condition field inserted
+or dropped with the bit and set to `net_property_offset`'s start of the new entry (`inventory/rep_conditions.csv`'s
+rule) -- where it used to flip the bit alone.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical +
+1 expected edit**, nothing boots):
+
+| edit | result |
+|---|---|
+| `Engine/Weapon`: a new first entry `reliable if( bNetOwner ) FireSoundCount;` | `Engine.u` 3,090,635 -> **3,090,689**, class payload 2,865 -> 2,869, stored `Script` 49 -> **53** bytes (wide 62 -> 68; starts `0+6+41+54`), `FireSoundCount` flags 0x0 -> **0x20** payload 13 -> 15 field **0**, `AmmoType`/`Affector`/`ReloadCount` fields 0 -> **6** |
+| `Engine/Weapon`: the first entry (`AmmoType, Affector, ReloadCount;`) removed | 3,090,635 -> **3,090,497**, stored `Script` 49 -> **21** (starts `0+13`), the three records lose `0x20` and their two-byte field (flags 0x90020 -> **0x90000**, 16 -> 14 / 18 -> 16 / 16 -> 14) |
+| `Engine/Weapon`: `FireSoundCount` added to the existing first entry (no condition change) | 3,090,635 -> **3,090,653**, class payload unchanged 2,865, `Script` unchanged; `FireSoundCount` flags 0x0 -> **0x20** 13 -> 15 field **0** |
+| `StargateGame/GravCrane`: the second entry (`ServerGravMoveUp, ServerGravMoveDown, ServerGravMoveRight, ServerGravMoveLeft;`) removed | `StargateGame.u` 3,031,678 -> **3,031,515**, stored `Script` 41 -> **21** bytes (wide 49 -> 25, one condition at 0); the four functions lose the Net pair (flags 0x200c2 -> **0x20002**) and `RepOffset` **24** (payload 138 -> 136 bytes) |
+
+`uscript-replication.py --check` drives `align_conditions` on synthetic added/removed/duplicate entries;
+`uscript-package.py --check` drives the script-ok gate on an added condition entry and `apply_replication_edits`
+on synthetic payloads (field inserted, moved, dropped). **What it does not prove.** Nothing boots; the class
+flags dword beside the `Script` stays as shipped and a middle removal from the name table stays refused.
+
+
+## A struct member's inline struct member that is an `array<>` is exported with its `Inner` record (measured 2026-12-17)
+
+`tools/uscript-package.py`'s added-member inline-struct builder (`apply_struct_edits`) now builds an
+`array<X>` member of that inner struct: the member is an `ArrayProperty` whose tail references its own
+`Inner` record (the element kind, `ArrayDim` 1, the element's type word and reference, appended after the
+member with `outer` = the member and the member's name). Measured through `tools/build.sh --target hybrid
+--emit --edit` (every stage PASS, manifest **17 identical + 1 expected edit**, nothing boots):
+`IpDrv/MasterServerClient` struct `QueryData` gains
+`var() struct ProbeInner { var int A; var array<int> B; } ProbeField;` -> `IpDrv.u` 83,120 -> **83,402**,
+exports 534 -> **538**; exports 535 `ProbeInner` (`Struct`, outer 262 `QueryData`) with `Children` 536 `A`
+(`IntProperty`), 537 `B` (`ArrayProperty`, flags 0x480000, tail reference **538**), 538 `B` (`IntProperty`,
+outer 537); `ProbeField` 539 `StructProperty` referencing 535. **What it does not prove.** Nothing boots; a
+member of the inner struct that is itself a `struct` or `delegate` is refused by name.
