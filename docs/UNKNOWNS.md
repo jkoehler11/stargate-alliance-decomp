@@ -8479,7 +8479,9 @@ struct's member set is still refused (a record-set edit); an enum or struct **na
 a **named reference type change** (object, class, struct, enum) and an `array<X>` element type change now
 compile for a class `var` and a struct member (`docs/COMPILE.md`: `UWindowRootWindow.FocusedWindow` object,
 `TcpLink.AcceptClass` class, `TcpLink.RemoteAddr` struct, `QueryData.QueryType` enum, `TcpLink.SendFIFO`
-`array<byte>` -> `array<int>`); scalar <-> array, delegate/pointer changes and the member set stay refused.
+`array<byte>` -> `array<int>`); **updated later 2026-12-16:** every scalar type change (primitive, named,
+pointer) and a scalar <-> `array<>` change compile for a class `var` and a struct member, while a delegate
+type change and the member set stay refused.
 
 ## U62. A class text's `enum` declaration was refused — answered: it compiles to its `Enum` export payload, 222 of 222 (measured 2026-12-16)
 
@@ -8821,9 +8823,11 @@ records) compiles for a class `var` and a struct member (`IpDrv/UdpLink` and `Ip
 change (object/class/struct/enum) and an `array<X>` element type change now compile for a class `var` and a
 struct member (`docs/COMPILE.md`: `UWindowRootWindow.FocusedWindow` object, `TcpLink.AcceptClass` class,
 `TcpLink.RemoteAddr` struct, `QueryData.QueryType` enum, `TcpLink.SendFIFO` `array<byte>` -> `array<int>`);
-scalar <-> array and delegate/pointer changes stay refused. **Updated 2026-12-16:** the `array<QueryData>`
-add asks the struct-closure type-word rule (`inventory/struct_type_words.csv`, 1,006 of 1,006) and builds
-(`docs/COMPILE.md`), and an inline `struct` `var` adds back with its `Struct` export and member records.
+**Updated later 2026-12-16:** every scalar type change (primitive, named, pointer) and a scalar <-> `array<>`
+change compile (both directions append or cut the `Inner` record), while a delegate type change stays
+refused. The `array<QueryData>` add asks the struct-closure type-word rule (`inventory/struct_type_words.csv`,
+1,006 of 1,006) and builds (`docs/COMPILE.md`), and an inline `struct` `var` adds back with its `Struct`
+export and member records.
 
 
 ## U71. A replicated property's two-byte field is its entry's condition start, and a `var` a `replication { }` entry names drops and adds — answered: `net_property_offset`, 315 of 318 agree (measured 2026-12-16)

@@ -1932,8 +1932,9 @@ including `class<X>` and dotted names) and an **`array<X>` element type change**
 struct member (`tools/uscript-vars.py`'s `ref_type_edit` / `array_type_edit`; `tools/uscript-package.py`'s
 `rewrite_ref_type` / `array_inner_rewrite`, which validate the shipped record's kind, type word and reference
 list against the old type before moving the class, word and references to the new type and, for an array,
-the `Inner` record's class/word/references). Scalar <-> array, delegate and pointer type changes stay refused
-by name.
+the `Inner` record's class/word/references). **Updated later 2026-12-16:** every scalar type change
+(primitive, named, pointer) and a scalar <-> `array<>` change compile too (the section at the end of this
+page); only a delegate type change stays refused by name.
 
 | edit | result |
 |---|---|
@@ -1962,3 +1963,31 @@ element; `--add IpDrv/MasterServerClient.var:QueryProbe=decl_arrayquery.uc` (`va
 QueryProbe;`) passes every stage, `IpDrv.u` 83,120 -> **83,239**, exports 534 -> **536**, the `Inner`
 `StructProperty` carrying flags **0x400000**. Nothing boots; a struct's member set, a `var` added back with a
 default value and a middle name-table removal stay refused.
+
+
+## Every scalar type change compiles, and a scalar <-> `array<>` writes or drops its `Inner` (measured 2026-12-16)
+
+`tools/uscript-vars.py`'s `simple_type_text` / `type_edit` / `scalar_array_edit` and
+`tools/uscript-package.py`'s `rewrite_record_type` now cover every scalar type change (primitive, named,
+`pointer`, any mix), an `array<X>` element type change and a scalar <-> `array<X>` change on a class `var`
+and a struct member; a scalar -> array appends the element's `Inner` record, an array -> scalar validates and
+cuts it through the middle-drop renumber, and `type_flags` rewrites the `PropertyFlags` word from the
+declaration's own bits. A delegate declaration type change stays refused by name.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical +
+1 expected edit**, nothing boots):
+
+| edit | result |
+|---|---|
+| `IpDrv/ServerQueryClient`: `bLANQuery` bool -> `array<bool>` | `IpDrv.u` 83,120 -> **83,157**, exports 534 -> **535**, record 474 `ArrayProperty` flags `0x400000` refs `[535]`, new `Inner` 535 `BoolProperty` flags `0x0`, 111 / 83 / 28, pairs exact / 0 differ |
+| `IpDrv/TcpLink`: `SendFIFO` `array<byte>` -> `byte` | `IpDrv.u` 83,120 -> **83,083**, exports 534 -> **533**, record 321 `ByteProperty` flags `0x2` refs `[0]`, `Inner` cut, 111 / 83 / 28, pairs exact / 0 differ |
+| `IpDrv/MasterServerLink`: `LinkPtr` `pointer` -> `int` | `IpDrv.u` 83,120 -> **83,116**, record 416 `IntProperty` flags `0x1002` (was `PointerProperty` flags `0x3002`) |
+| `IpDrv/MasterServerUplink`: `MatchID` `int` -> `TcpLink` | `IpDrv.u` 83,120 -> **83,126**, record 445 `ObjectProperty` flags `0x2` refs `[114]` |
+| `IpDrv/MasterServerClient` struct `QueryData`: `Key` `string` -> `array<string>` | `IpDrv.u` 83,120 -> **83,157**, exports 534 -> **535**, record 499 `ArrayProperty` flags `0x480001` refs `[535]`, new `Inner` 535 `StrProperty` flags `0x400000` |
+| `IpDrv/MasterServerClient` struct `QueryData`: `Value` `string` -> `EQueryType` | `IpDrv.u` 83,120 -> **83,126**, record 500 `ByteProperty` flags `0x80001` refs `[259]` |
+| `Editor/BrushBuilder`: `VertexIndices` `array<int>` -> `int` | `Editor.u` 457,514 -> **457,477**, exports 384 -> **383**, `Inner` 308 cut and the array record becomes export 308 `IntProperty` flags `0x80000` |
+| `UWindow/UWindowBase` struct `HTMLStyle`: `bCenter` bool -> `Texture` | `UWindow.u` 652,275 -> **652,279**, record 552 `ObjectProperty` flags `0x80000` refs `[-15]` (`Texture` import) |
+
+`tools/uscript-package.py --check` drives the new rules and `tools/uscript-structs.py --check` the member
+shapes; nothing boots (the edited packages are the disc experiment's input), a delegate type change and a
+struct's member set stay refused by name.
