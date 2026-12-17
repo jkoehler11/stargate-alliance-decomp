@@ -2217,3 +2217,40 @@ nested inline `struct` member written on one line reads; the class-var census st
 rows byte for byte. Measured through `tools/build.sh --target hybrid --emit --edit IpDrv/MasterServerClient`:
 `IpDrv.u` 83,120 -> **83,483**, exports 534 -> 540, names 445 -> 450; every stage PASS, manifest 17 identical + 1
 expected edit, nothing boots (`docs/COMPILE.md`).
+
+
+## The class record's closing group compiles `ConfigName` and the categories list (measured 2026-12-17)
+
+`UClass::Serialize` closes a class record with a names array, a reference, the class's `ConfigName` and a
+second names array. That group parses on **984** of the 2,139 rows `inventory/class_tail_run.csv` places
+(`verdict` `names-ref-name-list`, `last_unit + 8` .. `block_start`); the new census
+(`tools/uscript-classgroup.py --census`, `make class-group`, artifact `inventory/class_group_rule.csv`,
+`--check` in `make ci`) scores three fields against the class's own declaration on those rows:
+
+| field | rule | agreement |
+|---|---|---|
+| `ConfigName` | the declared `config(NAME)`, case-insensitive | **164 of 164** (those declaring it; 0 disagree) |
+| categories list | `class_categories`: root-first ancestors, an own `showcategories(...)` removes, an own `hidecategories(...)` appends (duplicates kept) | **984 of 984** |
+| `Within` | the declared `within X` (the `Object` import/export otherwise) | **984 of 984** (none declares `within`) |
+
+The writer (`tools/uscript-package.py`'s `apply_class_group_edits`, `parse_class_group`,
+`class_group_bytes`, `class_group_name_index`, `class_group_tables`) rewrites the group in place after
+checking the shipped bytes against the old declaration: `config(User)` -> `config(System)` on
+`Engine/Player` gives `Engine.u` 3,090,635 -> **3,090,636** (the group 87..94 -> 87..93, `ConfigName` `User`
+-> `System`), `config(User)` -> `config(ProbeCfg)` gives **3,090,654** (names 10,406 -> 10,407, `probecfg`
+appended), `Engine/Sound` `hidecategories(Object)` -> `hidecategories(Object,Lighting)` gives **3,090,645**
+(list `Object` -> `Object,Lighting`), and `Engine/FinalBlend` `showcategories(Material)` ->
+`showcategories(Object)` gives **3,090,634** (list `Object` -> `Material`), every stage PASS, manifest 17
+identical + 1 expected edit, `ClassFlags` unchanged, nothing boots. A class with no located group is refused
+by name (`Engine/GameInfo` `config(Tweak_MP_GameModes)` -> `config(User)`: stage 6 FAIL naming the class).
+
+**What it does not prove.** Nothing boots; the classes the group does not parse (1,335 of 2,319) keep the
+refusal, a `config(...)` word added or removed has no record rule, and `dependsOn`/`instanced`/`safereplace`
+and `extends`/`within` changes stay refused.
+
+## A raw latin-1 `--edit` file reads (measured 2026-12-17)
+
+`tree_texts` falls back to latin-1 when a tree file is not UTF-8, so an edit file saved from the classes' own
+latin-1 convention compiles: `Engine/CacheManager` from a raw latin-1 file (one byte 0xA9) with
+`editinlinenew` added gives `Engine.u` 3,090,635 -> **3,090,650**, `ClassFlags` 0x11A -> 0x111A at the
+unchanged 95-byte class payload, every stage PASS, nothing boots.

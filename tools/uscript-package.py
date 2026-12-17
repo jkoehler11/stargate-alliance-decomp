@@ -2161,6 +2161,160 @@ CLASS_FLAG_WORDS = (frozenset(CLASS_OWN_BITS) | frozenset(CLASS_INHERITED_BITS)
                     | frozenset(n for _m, n in CLASS_INHERITED_BITS.values() if n))
 
 
+# The class declaration words that compile into the class record's **closing group** (`UClass::Serialize`
+# after the record array: a names array, a reference, the `ConfigName` name and a second names array,
+# `inventory/class_tail_run.csv`): `config(NAME)` is the group's name field and `hidecategories(...)` /
+# `showcategories(...)` the second array (`inventory/class_group_rule.csv`, `tools/uscript-classgroup.py`).
+CLASS_GROUP_WORDS = frozenset(("config", "hidecategories", "showcategories"))
+
+
+def class_group_words(mods):
+    """`(config or None, hide list, show list)` a class declaration's modifier tokens spell.
+
+    The tokens are `class_declaration`'s normalised lowercase forms (`config(tweak_pawns_jaffabase)`,
+    `hidecategories(object,lighting)`), so the argument list splits on commas as spelled there.
+    """
+    cfg, hide, show = None, [], []
+    for m in mods or ():
+        low = str(m).strip().lower()
+        if low.startswith("config(") and low.endswith(")"):
+            cfg = low[7:-1].strip() or None
+        elif low.startswith("hidecategories(") and low.endswith(")"):
+            hide = [x.strip() for x in low[15:-1].split(",") if x.strip()]
+        elif low.startswith("showcategories(") and low.endswith(")"):
+            show = [x.strip() for x in low[15:-1].split(",") if x.strip()]
+    return cfg, hide, show
+
+
+def class_categories(own_mods, ancestors):
+    """The class record's categories list: ancestors root-first, own `showcategories` removes, own `hidecategories` appends.
+
+    `ancestors` is `class_ancestor_words`' list (nearest first). Measured against the record's second names
+    array on **984 of 984** located classes (`inventory/class_group_rule.csv`, `tools/uscript-classgroup.py`):
+    an ancestor's hidden category is inherited by every descendant, a descendant's `showcategories(...)`
+    removes the name again, and a duplicate stays duplicated. The writer and the census call this function.
+    """
+    base = []
+    for amods in list(ancestors or ())[::-1]:
+        _c, ah, ash = class_group_words(amods)
+        if ash:
+            low = {x.lower() for x in ash}
+            base = [x for x in base if x.lower() not in low]
+        base = base + ah
+    _c, h, sh = class_group_words(own_mods)
+    if sh:
+        low = {x.lower() for x in sh}
+        base = [x for x in base if x.lower() not in low]
+    return base + h
+
+
+def parse_class_group(pay, start, stop, nnames):
+    """The class record's closing group at `[start, stop)`: names array, ref, ConfigName, list array, or None.
+
+    `UClass::Serialize`'s group on this build (`tools/class-tail-run.py`, `inventory/class_tail_run.csv`): a
+    compact count then one compact index per element (the package-import names), one compact reference
+    (`Within`), one compact name index (`ConfigName`), then a second compact-counted index array (the
+    categories list). Every name index must be inside the package's name table and the list must end exactly
+    on `stop`, the boundary the census measured from the payload's other side.
+    """
+    def names_at(p):
+        try:
+            count, p = ue2pkg.read_compact(pay, p)
+        except IndexError:
+            return None
+        if count < 0 or count > 65536:
+            return None
+        vals = []
+        for _ in range(count):
+            if p >= stop:
+                return None
+            try:
+                v, p = ue2pkg.read_compact(pay, p)
+            except IndexError:
+                return None
+            vals.append(v)
+        return vals, p
+
+    first = names_at(start)
+    if first is None:
+        return None
+    vals, p = first
+    try:
+        ref, p = ue2pkg.read_compact(pay, p)
+        cfg, p = ue2pkg.read_compact(pay, p)
+    except IndexError:
+        return None
+    if p > stop:
+        return None
+    second = names_at(p)
+    if second is None:
+        return None
+    lst, end = second
+    if end != stop:
+        return None
+    if any(not (0 <= v < nnames) for v in vals + lst + [cfg]):
+        return None
+    return {"names": vals, "ref": ref, "cfg": cfg, "list": lst}
+
+
+def class_group_bytes(names_vals, ref, cfg, list_vals):
+    """The closing group's bytes for the parsed fields (the inverse of `parse_class_group`)."""
+    out = bytearray()
+    out += sd.write_index(len(names_vals))
+    for v in names_vals:
+        out += sd.write_index(v)
+    out += sd.write_index(ref)
+    out += sd.write_index(cfg)
+    out += sd.write_index(len(list_vals))
+    for v in list_vals:
+        out += sd.write_index(v)
+    return bytes(out)
+
+
+_GROUP_POS = None
+
+
+def class_group_tables():
+    """`(package_lower, class_lower) -> (start, stop)` of the class record's closing group.
+
+    From `inventory/class_tail_run.csv`'s located rows (verdict `names-ref-name-list`): the group opens at the
+    last record unit's end (`last_unit + 8`) and closes on `block_start`.
+    """
+    global _GROUP_POS
+    if _GROUP_POS is None:
+        _GROUP_POS = {}
+        cpath = os.path.join(ROOT, "inventory", "class_tail_run.csv")
+        if os.path.exists(cpath):
+            with open(cpath, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    if row.get("verdict") != "names-ref-name-list":
+                        continue
+                    try:
+                        start = int(row["last_unit"]) + 8
+                        stop = int(row["block_start"])
+                    except (TypeError, ValueError):
+                        continue
+                    _GROUP_POS[(row["package"].lower(), row["class"].lower())] = (start, stop)
+    return _GROUP_POS
+
+
+def class_group_name_index(pkg, st, name):
+    """The package's name index for `name`, matched case-insensitively, else appended as `name` spells it.
+
+    The shipped record spells the category and config names in the name table's own case (`hidecategories
+    (object)` -> `Object`, `config(tweak_pawns_jaffabase)` -> `Tweak_Pawns_JaffaBase`), so the lookup is
+    case-insensitive; a name the table lacks is appended with `NAME_FLAGS` (`st["add_names"]`).
+    """
+    low = str(name).strip().lower()
+    for i, ent in enumerate(pkg.names or ()):
+        nm = ent[0] if isinstance(ent, tuple) else ent
+        if nm.lower() == low:
+            return i
+    pkg.names.append((low, NAME_FLAGS if NAME_FLAGS is not None else 0x70010))
+    st["add_names"] = st.get("add_names", 0) + 1
+    return len(pkg.names) - 1
+
+
 def class_flag_mod_bases(mods):
     """The base words of a class declaration's modifier tokens (`config(user)` -> `config`), lowercased."""
     return frozenset(str(m).split("(", 1)[0].strip().lower() for m in (mods or ()) if str(m).strip())
@@ -4779,11 +4933,13 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False, script_ok=Fals
             return ("the edit changes the class declaration's extends/within (%s within %s -> %s within %s); "
                     "only its modifier words compile into ClassFlags (docs/COMPILE.md)"
                     % (c_old[1], c_old[2], c_new[1], c_new[2]))
-        bad_cls = [w for w in sorted(c_old[3] ^ c_new[3]) if w.split("(", 1)[0] not in CLASS_FLAG_WORDS]
+        bad_cls = [w for w in sorted(c_old[3] ^ c_new[3])
+                   if w.split("(", 1)[0] not in CLASS_FLAG_WORDS and w.split("(", 1)[0] not in CLASS_GROUP_WORDS]
         if bad_cls:
-            return ("the edit changes class modifier word(s) %s that have no measured ClassFlags rule "
-                    "(the rule covers %s); refused by name (docs/COMPILE.md)"
-                    % (", ".join(bad_cls), ", ".join(sorted(CLASS_FLAG_WORDS))))
+            return ("the edit changes class modifier word(s) %s that have no measured ClassFlags or closing-group "
+                    "rule (the rule covers %s); refused by name (docs/COMPILE.md)"
+                    % (", ".join(bad_cls),
+                       ", ".join(sorted(set(CLASS_FLAG_WORDS) | set(CLASS_GROUP_WORDS)))))
         c_extra = [c_old[4], c_new[4]]
     allow = {str(a).lower() for a in (allowed or ())}
     enum_allow = {d["inline"]["name"].lower() for d in uv.parse_class_vars(old, masked=o_mask)[0]
@@ -6181,8 +6337,15 @@ def tree_texts(text_dir, pname):
     for f in sorted(os.listdir(d)):
         if not f.endswith(".uc"):
             continue
-        with open(os.path.join(d, f), "r", encoding="utf-8", newline="") as fh:
-            out[os.path.splitext(f)[0].lower()] = fh.read()
+        with open(os.path.join(d, f), "rb") as fh:
+            raw = fh.read()
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            # An edit file saved from the classes' own latin-1 convention (`0xA9` as one byte, not `C2 A9`):
+            # the same text either way, so a raw latin-1 `--edit` file reads instead of failing `tree_texts`.
+            text = raw.decode("latin-1")
+        out[os.path.splitext(f)[0].lower()] = text
     return out
 
 
@@ -6395,9 +6558,12 @@ def apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st):
     if co is None or cn is None or co[3] == cn[3]:
         return []
     cls = pkg.name(hit["name"])
-    bad = [w for w in sorted(co[3] ^ cn[3]) if w.split("(", 1)[0] not in CLASS_FLAG_WORDS]
+    kinds_changed = {w.split("(", 1)[0] for w in (co[3] ^ cn[3])}
+    bad = sorted(kinds_changed - CLASS_FLAG_WORDS - CLASS_GROUP_WORDS)
     if bad:
         return ["%s: class modifier(s) %s have no measured ClassFlags rule" % (cls, ", ".join(bad))]
+    if not (kinds_changed & CLASS_FLAG_WORDS):
+        return []                       # a closing-group word only: `apply_class_group_edits` writes it
     pname = os.path.splitext(os.path.basename(getattr(pkg, "path", "") or ""))[0].lower()
     key = (pname, cls.lower())
     words, posmap = class_flag_tables()
@@ -6413,6 +6579,69 @@ def apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st):
         return ["%s: %s" % (cls, why)]
     blobs[hit["index"]] = new_pay
     st["class_flags"] = st.get("class_flags", 0) + 1
+    return []
+
+
+def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
+    """`problems`: write a class declaration's `config(NAME)` and `hidecategories`/`showcategories` edit.
+
+    The record's closing group (`class_group_tables`, `parse_class_group`) carries the class's `ConfigName` and
+    its categories list. On the 984 classes whose group parses (`inventory/class_group_rule.csv`): every
+    declared `config(NAME)` agrees with the record name case-insensitively (164 of 164), and the list follows
+    `class_categories` on 984 of 984. The writer checks the shipped bytes against the old declaration before
+    rewriting, writes the new name index (appending a name the table lacks case-insensitively matched, else as
+    spelled) and the new list, and re-lays the group in place. Adding or removing a `config(...)` word is
+    refused by name: the record's `ConfigName` for a class that declares none (`System`, `User`, ...) is not a
+    function of any declared word. A group the census does not locate is refused by name. The `ClassFlags`
+    dword is left as it is: the 407 classes declaring `config(...)` split 406/1 on bit 0x4 while 1,155
+    classes declaring no `config` also carry it, so no bit is attributed to these words.
+    """
+    co, cn = class_declaration(old), class_declaration(new)
+    if co is None or cn is None:
+        return []
+    oc, oh, osh = class_group_words(co[3])
+    nc, nh, nsh = class_group_words(cn[3])
+    if (oc, oh, osh) == (nc, nh, nsh):
+        return []
+    pname = os.path.splitext(os.path.basename(getattr(pkg, "path", "") or ""))[0].lower()
+    cls = pkg.name(hit["name"])
+    key = (pname, cls.lower())
+    pos = class_group_tables().get(key)
+    if pos is None:
+        return ["%s: the class record's closing group is not located (inventory/class_tail_run.csv); a "
+                "config/hidecategories/showcategories edit compiles only where the group parses" % cls]
+    start, stop = pos
+    pay = blobs[hit["index"]]
+    g = parse_class_group(pay, start, stop, len(pkg.names or ()))
+    if g is None:
+        return ["%s: the class record's closing group at %d..%d does not parse" % (cls, start, stop)]
+    words, _posmap = class_flag_tables()
+    anc = class_ancestor_words(key[0], key[1], words=words)
+    if oc is not None and pkg.name(g["cfg"]).lower() != oc:
+        return ["%s: the record's ConfigName %r does not match the declaration's config(%s)"
+                % (cls, pkg.name(g["cfg"]), oc)]
+    rec_list = [pkg.name(v) for v in g["list"]]
+    exp_old = class_categories(co[3], anc)
+    if [x.lower() for x in rec_list] != [x.lower() for x in exp_old]:
+        return ["%s: the record's categories %s do not follow the declaration rule (%s)"
+                % (cls, rec_list, exp_old)]
+    if (oc is None) != (nc is None):
+        return ["%s: adding or removing a config(...) word has no measured record rule (only a config name "
+                "change compiles; docs/COMPILE.md)" % cls]
+    cfg_idx = g["cfg"]
+    if nc != oc:
+        cfg_idx = class_group_name_index(pkg, st, nc)
+    list_idx = list(g["list"])
+    if ([x.lower() for x in oh] != [x.lower() for x in nh]
+            or [x.lower() for x in osh] != [x.lower() for x in nsh]):
+        list_idx = [class_group_name_index(pkg, st, x) for x in class_categories(cn[3], anc)]
+    group = class_group_bytes(g["names"], g["ref"], cfg_idx, list_idx)
+    if group == pay[start:stop]:
+        return []
+    blobs[hit["index"]] = pay[:start] + group + pay[stop:]
+    if len(group) != stop - start:
+        st["resized"] = st.get("resized", 0) + 1
+    st["class_groups"] = st.get("class_groups", 0) + 1
     return []
 
 
@@ -6819,6 +7048,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     flprobs = apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st)
                     if flprobs:
                         problems.extend("%s: %s" % (pname, x) for x in flprobs)
+                        continue
+                    grprobs = apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st)
+                    if grprobs:
+                        problems.extend("%s: %s" % (pname, x) for x in grprobs)
                         continue
                     gprobs = apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes,
                                                    book=book, names=names)
@@ -11737,21 +11970,41 @@ def check(_args):
                          ("class Probe extends Actor editinlinenew;", "editinlinenew"),
                          ("class Probe extends Actor placeable;", "placeable"),
                          ("class Probe extends Actor notplaceable;", "notplaceable"),
-                         ("class Probe extends Actor native transient;", "two inherited words")):
+                         ("class Probe extends Actor native transient;", "two inherited words"),
+                         ("class Probe extends Actor config(Engine);", "config(arg)"),
+                         ("class Probe extends Actor hidecategories(object);", "hidecategories"),
+                         ("class Probe extends Actor showcategories(object);", "showcategories")):
         _cb2 = _cbase_t.replace("class Probe extends Actor;", new_t, 1)
         if uncompiled_edit_problem(_cbase_t, _cb2) is not None:
             print("FAIL uscript-package: a class declaration %s edit was refused: %r"
                   % (label, uncompiled_edit_problem(_cbase_t, _cb2)))
             return 1
-    for new_t, label in (("class Probe extends Actor config(Engine);", "config(arg)"),
-                         ("class Probe extends Actor config(Physics);", "config argument"),
-                         ("class Probe extends Actor instanced;", "unmodelled word"),
+    for new_t, label in (("class Probe extends Actor instanced;", "unmodelled word"),
+                         ("class Probe extends Actor safereplace;", "unmodelled record word"),
                          ("class Probe extends Pawn;", "extends"),
                          ("class Other extends Actor;", "name")):
         _cb2 = _cbase_t.replace("class Probe extends Actor;", new_t, 1)
         if uncompiled_edit_problem(_cbase_t, _cb2) is None:
             print("FAIL uscript-package: a class declaration %s edit was not refused" % label)
             return 1
+    _gw = class_group_words({"config(probe)", "hidecategories(object, lighting)",
+                             "showcategories(x)"})
+    if _gw != ("probe", ["object", "lighting"], ["x"]):
+        print("FAIL uscript-package: class_group_words read %r" % (_gw,))
+        return 1
+    if class_categories({"showcategories(movement)", "hidecategories(new)"},
+                        ({"hidecategories(movement,lighting)"},)) != ["lighting", "new"]:
+        print("FAIL uscript-package: class_categories does not follow the record list rule")
+        return 1
+    _gb = class_group_bytes([1, 2], -3, 2, [1])
+    _gp = parse_class_group(_gb, 0, len(_gb), 5)
+    if _gp != {"names": [1, 2], "ref": -3, "cfg": 2, "list": [1]}:
+        print("FAIL uscript-package: class_group_bytes/parse_class_group do not round-trip (%r)" % (_gp,))
+        return 1
+    if parse_class_group(_gb[:-1], 0, len(_gb) - 1, 5) is not None or \
+            parse_class_group(_gb, 0, len(_gb) - 1, 5) is not None:
+        print("FAIL uscript-package: parse_class_group does not require the group to end on stop")
+        return 1
     _fpay = bytearray(b"\xaa" * 80)
     _fpay[40:44] = struct.pack("<I", 0x02000001)
     _fpay[44:60] = b"\x00" * 16

@@ -24931,3 +24931,44 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Gates.** `make ci` (`uscript-classflags --check`, `uscript-package --check`, `uscript-vars --check`,
   `uscript-structs --check`, `sh -n tools/build.sh`), the four measured builds above, the artifact
   index/hashes loop.
+
+
+### Execution notes (2026-12-17, the class record's closing group: `config(NAME)`, `hidecategories`/`showcategories`, and a raw latin-1 edit file)
+
+- **Task.** PLAN 6.1's compile stage: the refusal lines left by the previous note -- the `config(...)`,
+  `hidecategories`, `showcategories` class words, and the latin-1 `--edit` file the same page named.
+- **The rules.** New `tools/uscript-classgroup.py` (`--census` + `--check`) and artifact
+  `inventory/class_group_rule.csv`: the class record's closing group (`UClass::Serialize` after the record
+  array: names array, reference, `ConfigName`, second names array) on the **984** of 2,139 rows
+  `inventory/class_tail_run.csv` parses (`names-ref-name-list`, `last_unit + 8` .. `block_start`), scored
+  against the class's own declaration. `tools/uscript-package.py`: `CLASS_GROUP_WORDS`
+  (`config`, `hidecategories`, `showcategories`), `class_group_words`, `class_categories` (ancestors
+  root-first, own `showcategories` removes, own `hidecategories` appends, duplicates kept),
+  `parse_class_group`, `class_group_bytes`, `class_group_tables`, `class_group_name_index` (case-insensitive
+  lookup, else append with `NAME_FLAGS`) and `apply_class_group_edits`; `uncompiled_edit_problem` and
+  `apply_class_flag_edits` admit the group words and leave `ClassFlags` alone (the 407 `config(...)` classes
+  split 406/1 on bit 0x4 while 1,155 non-declaring classes also carry it). `tree_texts` reads bytes and falls
+  back to latin-1 when UTF-8 decoding fails.
+- **Measured** (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, manifest **17 identical +
+  1 expected edit**, nothing boots): `Engine/Player` `config(User)` -> `config(System)` `Engine.u` 3,090,635
+  -> **3,090,636** (group 87..94 -> 87..93, `ConfigName` `User` -> `System`, payload 109 -> 108) and ->
+  `config(ProbeCfg)` **3,090,654** (names 10,406 -> 10,407, `probecfg` appended, payload 109 -> 110);
+  `Engine/Sound` `hidecategories(Object)` -> `hidecategories(Object,Lighting)` **3,090,645** (list `Object`
+  -> `Object,Lighting`, payload 108 -> 109); `Engine/FinalBlend` `showcategories(Material)` ->
+  `showcategories(Object)` **3,090,634** (list `Object` -> `Material`, payload 116 -> 117); the refused
+  `Engine/GameInfo` `config(Tweak_MP_GameModes)` -> `config(User)` fails stage 6 naming the class (no located
+  group); the raw latin-1 `Engine/CacheManager` +`editinlinenew` **3,090,650** (`ClassFlags` 0x11A -> 0x111A,
+  `ScriptText` 6,409 -> 6,424). The census: `ConfigName` **164 of 164**, categories list **984 of 984**,
+  `Within` **984 of 984** (0 declare `within`).
+- **Docs.** `docs/COMPILE.md` (three new sections and the stale `config(...)`/`hidecategories` and latin-1
+  refusal sentences corrected in place), `docs/L1_READINESS.md` (two sections), `docs/UNKNOWNS.md` U74 and
+  U65's sentence, `docs/REBUILD.md`, this note. `Makefile` gains `class-group` (+ help line); the artifact
+  index/hashes loop and `make ci` regenerated.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); a middle removal from
+  the name table, `dependsOn`/`instanced`/`safereplace` class words, `extends`/`within` changes and a
+  `config(...)` word added or removed stay refused; the 1,335 classes whose closing group does not parse keep
+  that refusal by name.
+- **Gates.** `make ci` (`uscript-classgroup --check` drives the group codec round trip, the chain rule's
+  remove/append order and the artifact's verdict columns; `uscript-package --check` drives
+  `class_group_words`/`class_categories`, the codec and the gate's admission/refusals, and no longer refuses
+  `config(...)`), `sh -n tools/build.sh`, the six measured builds above, the artifact index/hashes loop.
