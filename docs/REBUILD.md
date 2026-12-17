@@ -662,3 +662,17 @@ array element line for a new array property inserts `PROPERTY(0)=VALUE` at decla
 -> 0`), while removing `Scale`'s `SheerAxis` member from `Core/Object` gives `Core.u` 79,165 -> **78,957**
 (exports 906 -> 904, chain `Scale -> SheerRate -> 0`). Every run: every stage PASS, manifest 17 identical + 1
 expected edit, nothing boots. An inline `struct` member stays refused.
+
+### A standalone `struct` declaration drops and adds with its member records (measured 2026-12-17)
+
+`tools/uscript-package.py --drop PACKAGE/CLASS.struct:NAME` cuts the class text's `struct NAME { ... };`
+declaration (`drop_struct_declaration`) and removes its `Struct` export plus the outer cascade of member
+records (`array` `Inner` and inline enums included), relinking and renumbering like the `enum` drop; a record
+that still names the struct keeps it, refused by name. `--add PACKAGE/CLASS.struct:NAME=FILE` writes the
+declaration into the class text and builds the `Struct` export and member records through `add_struct_export`,
+linked into the class chain by declaration position. Through `tools/build.sh --target hybrid --emit` (every
+stage PASS, 17 identical + 1 expected edit) `--drop Core/Object.struct:ObjectArray` gives `Core.u` 79,165 ->
+**79,009** bytes (exports 906 -> 903, cascade 2 records) and `--add Core/Object.struct:ProbeStruct=FILE` gives
+79,165 -> **79,342** bytes (exports 906 -> 909, names 472 -> 473); `--roundtrip` closes byte for byte on
+`BoundingVolume` (`extends Box`) 79,165 -> 79,029 -> 79,165 and `ObjectArray` 79,165 -> 79,009 -> 79,165.
+Nothing boots; an inline-`struct` member stays refused and a struct another record names stays refused.

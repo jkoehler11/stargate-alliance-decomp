@@ -2199,8 +2199,9 @@ The rule follows the record's other name-bearing fields:
   delegate type change is still refused by name (primitive, named, pointer, `array<>` element and scalar <->
   `array<>` type changes compile -- the sections below and at the end).
 
-Adding or removing a declaration is still refused (a struct member set change compiles since the end of this
-page). Measured through
+Adding or removing a declaration through `--edit` alone is still refused (a struct member set change
+compiles since the end of this page; a standalone `struct` declaration is added or removed by `--add`/`--drop
+...struct:NAME`, the last section). Measured through
 `tools/build.sh --target hybrid --emit --edit`:
 
 | edit on `IpDrv` (shipped 83,120 bytes, sha `669c831b...`) | result |
@@ -3260,3 +3261,42 @@ expected edit**, nothing boots):
 `tools/uscript-structs.py --check` admits an inline-enum member add/remove and refuses an inline-`struct`
 member; `tools/uscript-package.py --check` moves the inline-enum member add fixture to the admitted list.
 Nothing boots.
+
+## A standalone `struct` declaration drops and adds with its member records (measured 2026-12-17)
+
+`tools/uscript-package.py --drop PACKAGE/CLASS.struct:NAME` removes a class text's standalone
+`struct NAME { ... };` declaration and its `Struct` export, and `--add PACKAGE/CLASS.struct:NAME=FILE`
+writes one from its declaration text. A `Struct` export is a member of the class's member chain whose
+members are property records of its own (`outer` the `Struct` export, and an `array<X>` member's `Inner`
+record below it), so the drop takes the whole outer cascade through the middle-drop renumber and relinks the
+class chain; a record that still names the struct (`class`, `outer`, `super` or a property tail's type
+reference) keeps it, refused by name. The text half is `drop_struct_declaration` / `struct_declaration_text`
+(the `enum` rule: the block through its `}` plus the terminating `;` and line endings; a `struct` declared
+inline on a `var` is refused -- drop the `var` instead). The add is `add_struct_export`, which builds the
+`Struct` export's six-value front `[0][Super][Next][0][Children][FriendlyName]`, the `StructFlags` dword and
+12 zero bytes, each member's property record (and `Inner`), and links it into the class chain by declaration
+position.
+
+Measured through `tools/build.sh --target hybrid --emit` (every stage PASS, manifest **17 identical + 1
+expected edit**, nothing boots):
+
+| edit | result |
+|---|---|
+| `--drop Core/Object.struct:ObjectArray` (`var() array<object> Objects;`) | `Core.u` 79,165 -> **79,009** bytes, exports 906 -> 903, cascade 2 records (`ArrayProperty objects` + `Inner objects`), text -56 characters / -4 lines, 16 pairs shifted by exactly the length |
+| `--add Core/Object.struct:ProbeStruct=b_decl_probestruct.uc` (`var() int A; var() float B;`) | `Core.u` 79,165 -> **79,342** bytes, exports 906 -> 909, names 472 -> 473; export 907 `Struct ProbeStruct` outer 3, 908 `IntProperty A` outer 907, 909 `FloatProperty B` outer 907; class chain position 212 of 250, its `Children` chain reads `A -> B -> 0` |
+
+`--roundtrip` closes byte for byte in both directions for two shapes:
+`Core/Object.struct:BoundingVolume` (`extends Box`, one member) 79,165 -> 79,029 -> 79,165 and
+`Core/Object.struct:ObjectArray` (`array<object>`) 79,165 -> 79,009 -> 79,165 (drop->add == shipped,
+add->drop == dropped). `Core/Object.struct:InterpCurve` is refused by name because three `StructProperty`
+records name it as their type.
+
+The gate admits a struct declaration's set change only when the run names it (`struct:NAME` on
+`--add`/`--drop`, or the inline-`var` struct name on a `var:NAME` drop): `uncompiled_edit_problem` maps
+`struct_spec` into `allow_structs` and `struct_edit_problem` pops the allowed added/removed declarations;
+`--tree-drop`/`--tree-add` dispatch `struct:`; `struct_spans` now includes the terminating `;` (the rule
+`enum_spans` carries) so the outside-a-body comparison does not see the leftover semicolon. The drop
+read-back's `absent` check now looks for a `Struct`/`Enum` export under the class for `struct:`/`enum:`
+specs instead of a `Function` named with the qualified spec. Refused by name: a struct member declaring an
+inline `struct`, a struct type name the package never spells, a struct another record still names, and a
+`struct:NAME` spec naming an inline-`var` struct. Nothing boots.

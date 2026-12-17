@@ -24708,3 +24708,38 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   `uscript-package --check` admits the inline-enum struct member add; `uscript-structs --check` admits the
   inline-enum member add/remove and refuses the inline-struct), `sh -n tools/build.sh`, the four measured builds
   above, the artifact index/hashes loop (unchanged).
+
+### Execution notes (2026-12-17, a standalone struct declaration drops and adds with its member records)
+
+- **Task.** PLAN 6.1's compile stage and the change loop: a class text's standalone `struct NAME { ... };`
+  declaration had no `--drop`/`--add` spec and its set change was refused by the edit gate.
+- **Rules.** `tools/uscript-package.py`: `struct_spec` (`PACKAGE/CLASS.struct:NAME`),
+  `drop_struct_declaration`/`struct_declaration_text` (the `enum` block rule; an inline-`var` struct is
+  refused), a drop branch removing the `Struct` export and its outer cascade (member records, `Inner`,
+  inline `Enum`) through `renumber_after_removal` with class/outer/super and property-tail type-reference
+  checks, an add branch calling `add_struct_export` and recording the appended records in `added`;
+  `run_roundtrip`/`run_tree_edits` dispatch `struct:`; `uncompiled_edit_problem` maps `struct_spec` into
+  `allow_structs` (and an old inline-`var` struct name on a `var:NAME` drop) and `uscript-structs.py`'s
+  `struct_edit_problem` admits the allowed added/removed declarations; `struct_spans` includes the trailing
+  `;`; `verify`'s `absent` check reads a `Struct`/`Enum` export by outer instead of a `Function` named with
+  the qualified spec. `--check` drives `struct_spec`, the text cut/re-insert, and the gate with four new
+  synthetic assertions.
+- **Measured** (`tools/build.sh --target hybrid --emit`, every stage PASS, manifest **17 identical + 1
+  expected edit**, nothing boots): `--drop Core/Object.struct:ObjectArray` gives `Core.u` 79,165 -> **79,009**
+  bytes, exports 906 -> 903, cascade 2 records (`ArrayProperty objects` + `Inner objects`), text -56 chars /
+  -4 lines, 16 pairs shifted by the length; `--add Core/Object.struct:ProbeStruct=FILE` (`var() int A; var()
+  float B;`) gives 79,165 -> **79,342** bytes, exports 906 -> 909, names 472 -> 473, export 907 `Struct
+  ProbeStruct` outer 3 with children `IntProperty A` (908), `FloatProperty B` (909), chain position 212 of
+  250. `--roundtrip` closes both ways byte for byte on `Core/Object.struct:BoundingVolume` (`extends Box`)
+  79,165 -> 79,029 -> 79,165 and `Core/Object.struct:ObjectArray` 79,165 -> 79,009 -> 79,165;
+  `Core/Object.struct:InterpCurve` is refused on three `StructProperty` records naming it.
+- **Docs.** `docs/COMPILE.md` (new section and the rename section's refusal sentence scoped to `--edit`
+  alone), `docs/L1_READINESS.md`, `docs/REBUILD.md`, `docs/UNKNOWNS.md` U63 updated in place, this note. No
+  new artifact and no Makefile change.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream). Still refused by
+  name: an inline-`struct` member, a struct type name the package never spells, a struct another record
+  names, a cut beside `--drop`/`--add`, a changed replication condition, a delegate type change and a middle
+  removal from the name table.
+- **Gates.** `make ci` (`uscript-package --check` drives the struct spec/cut/gate selftests and
+  `uscript-structs --check` still refuses an inline-`struct` member; `sh -n tools/build.sh`), the two
+  measured builds and the two round trips above, the artifact index/hashes loop (unchanged).

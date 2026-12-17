@@ -8579,7 +8579,15 @@ the inline-enum add/remove and still refuses an inline-`struct` member. Measured
 exports 534 -> 536, names 445 -> 449, chain `Key -> Value -> QueryType -> EProbeMode -> ProbeMode -> 0`;
 removing `Core/Object`'s `Scale.SheerAxis` (with inline `ESheerAxis`) gives `Core.u` 79,165 -> **78,957**,
 exports 906 -> 904, chain `Scale -> SheerRate -> 0`. Both every stage PASS, 17 identical + 1 expected edit,
-nothing boots (`docs/COMPILE.md`).
+nothing boots (`docs/COMPILE.md`). **Updated 2026-12-17: a standalone `struct` declaration drops and adds with its member records.** `--drop
+PACKAGE/CLASS.struct:NAME` cuts the declaration, removes the `Struct` export and its outer cascade (member
+records, an `array` `Inner`), relinks and renumbers, and refuses a struct another record still names; `--add
+PACKAGE/CLASS.struct:NAME=FILE` writes it through `add_struct_export`. `--roundtrip` closes byte for byte on
+`Core/Object`'s `BoundingVolume` (`extends Box`, 79,165 -> 79,029 -> 79,165) and `ObjectArray` (`array<object>`,
+79,165 -> 79,009 -> 79,165); `InterpCurve` refuses on three `StructProperty` type references; the `--add
+Core/Object.struct:ProbeStruct=FILE` build is 79,165 -> **79,342** (exports 906 -> 909). The gate admits the set
+change only when `struct:NAME` names it, and `struct_spans` includes the trailing `;`. Still refused: an
+inline-`struct` member and a struct named by another record. Nothing boots (`docs/COMPILE.md`).
 
 ## U64. A class's `defaultproperties` block could not be edited through `--edit` — answered: the block compiles from the source file (measured 2026-12-16)
 
