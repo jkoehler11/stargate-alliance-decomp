@@ -24709,6 +24709,39 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   inline-enum member add/remove and refuses the inline-struct), `sh -n tools/build.sh`, the four measured builds
   above, the artifact index/hashes loop (unchanged).
 
+### Execution notes (2026-12-17, a cut composes with `--drop`/`--add`, two drops compile, and a missing record-class or struct import is written)
+
+- **Task.** PLAN 6.1's compile stage and the change loop: the last refusal lines in `docs/COMPILE.md` /
+  `docs/UNKNOWNS.md` U68/U69/U71/U72 -- a signature-record cut beside `--drop`/`--add`, a second drop in one
+  package, a `var` whose record class the package never imported (`UWindow` `array<int>`'s `no ArrayProperty
+  record class`), and a struct type name the package never spelled (`Range` in `UWindow`, `struct-name`).
+- **The rules.** `tools/uscript-package.py`: `book["allow_cut"]` is gone; `note_drop_cascade` maps each drop's
+  cascade into shipped numbering through `book["cur_to_shipped"]` and folds it out, and the drop loop rebuilds
+  `kinds`/`names` per spec. `struct_owners()` reads `inventory/struct_exports.csv`; `ensure_name`/`ensure_import`
+  append a name and an import row at the table's end; `record_class` wraps `property_class_import` with that
+  fallback; `property_kind` and `resolve_or_import` read the same census. `tools/uscript-defaults.py`: a struct
+  name in `ctx["structs"]` takes a pending index when `struct_bytes`/`atomic_struct` needs one.
+- **Measured** (`tools/build.sh --target hybrid --emit`, every stage PASS, manifest 17 identical + 1 expected
+  edit, nothing boots): `IpDrv` `--edit BufferedTCPLink` (`GotMatch(int MatchData)` -> `GotMatch()` with its two
+  call sites) + `--drop TcpLink.var:SendFIFO` gives 83,120 -> **82,957** (exports 534 -> 531, 65 pairs exact);
+  the same `--edit` + `--add UdpGamespyQuery.var:ProbeCut` gives **83,111**; two drops (`SendFIFO` and
+  `MasterServerUplink.enum:EServerToMaster`) give **82,841** (534 -> 531, 71 pairs exact); `UWindow`
+  `--add UWindowDialogControl.var:ProbeArrWin` (`array<int>`) gives 652,275 -> **652,412** (imports 97 -> 98
+  `ArrayProperty` Class Core outer -1, names 1,388 -> 1,390, exports 3,446 -> 3,448); `UWindow`
+  `--add ...var:ProbeRange` (`Range`) + `--default-edit ...ProbeRange=(Min=1.0,Max=2.0)` gives **652,389**
+  (import -98 `Range` Struct Core outer -9 `Object`, names -> 1,390, exports -> 3,447, struct defaults block
+  compiled).
+- **Docs.** `docs/COMPILE.md` (two new sections and the earlier refusal sentences corrected in place),
+  `docs/L1_READINESS.md`, `docs/REBUILD.md`, `docs/UNKNOWNS.md` U68/U69/U71/U72 updated in place, this note. No
+  new artifact and no Makefile change.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream). Still refused by name:
+  an inline-`struct` member, a struct another record names, a `struct:NAME` spec naming an inline-`var` struct, a
+  changed replication condition, a delegate type change and a middle removal from the name table.
+- **Gates.** `make ci` (`uscript-package --check` drives `ensure_import`/`record_class`/`struct_owners`/
+  `property_kind`/`resolve_or_import` and `note_drop_cascade`; `uscript-defaults --check` drives the pending
+  struct name; `sh -n tools/build.sh`), the five measured builds above, the artifact index/hashes loop
+  (unchanged).
+
 ### Execution notes (2026-12-17, a standalone struct declaration drops and adds with its member records)
 
 - **Task.** PLAN 6.1's compile stage and the change loop: a class text's standalone `struct NAME { ... };`
@@ -24740,6 +24773,8 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   name: an inline-`struct` member, a struct type name the package never spells, a struct another record
   names, a cut beside `--drop`/`--add`, a changed replication condition, a delegate type change and a middle
   removal from the name table.
+  *(Corrected in the next note: a cut beside `--drop`/`--add` composes, two drops compile in one package, and a
+  missing record-class or corpus-struct import is written.)*
 - **Gates.** `make ci` (`uscript-package --check` drives the struct spec/cut/gate selftests and
   `uscript-structs --check` still refuses an inline-`struct` member; `sh -n tools/build.sh`), the two
   measured builds and the two round trips above, the artifact index/hashes loop (unchanged).

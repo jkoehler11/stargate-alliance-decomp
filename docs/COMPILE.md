@@ -2397,9 +2397,10 @@ The previous section left four shapes of a signature refused. Three of them are 
   **73,375**; both in one class with a state parameter added too (`Landed(vector, int)`) gives **73,435** with
   3 payloads resized -- each every stage PASS, manifest **17 identical + 1 expected edit**.
 
-**What is still refused.** A signature-record cut beside `--drop`/`--add` in one invocation, a second class
-in the same package that also removes a signature record, and an edit whose shipped record does not follow the
-old declaration's rule are refused by name; a whole declaration added or removed is still `--drop`/`--add`'s.
+**What is still refused.** A second class in the same package that also removes a signature record, and an
+edit whose shipped record does not follow the old declaration's rule are refused by name; a signature-record cut
+beside `--drop`/`--add` composes since the section at the end of this page; a whole declaration added or removed
+is still `--drop`/`--add`'s.
 `docs/UNKNOWNS.md` U67's `RepOffset` is measured in the class-script section above (a Net flip compiles).
 
 **What it does not prove.** Nothing boots: the edited packages are the disc experiment's input.
@@ -2432,8 +2433,8 @@ alone missed when a new `Inner` record reused an existing name). A scalar -> `ar
 `Inner` record the element rule names (`element_spec`), and the `array<>` -> scalar change drops the old one
 after validating it against the old element -- the earlier writer would have left it orphaned.
 
-**What it does not prove.** Nothing boots: the edited packages are the disc experiment's input. One signature
-cut per package per run and a cut beside `--drop`/`--add` are refused by name; `--keep-payload-sizes` still
+**What it does not prove.** Nothing boots: the edited packages are the disc experiment's input. A cut beside
+`--drop`/`--add` composes since the section at the end of this page; `--keep-payload-sizes` still
 refuses a resized record.
 
 ## The class's own `Script` is its compiled replication conditions, and `RepOffset` is a position in it (measured 2026-12-16)
@@ -3125,7 +3126,7 @@ inline and unfitted refusals.
 
 **What this does not prove.** Nothing boots. An added or removed member that declares an inline `struct` is
 refused by name, and since the section at the end of this page an inline `enum` member writes or cuts its
-`Enum` export; a removal beside `--drop`/`--add` is refused by the existing `allow_cut` rule; a member removal
+`Enum` export; a removal beside `--drop`/`--add` composes since the section at the end of this page; a member removal
 together with a signature cut in one package compiles since the end of this page.
 
 ## Several removal cuts compile in one package (measured 2026-12-16)
@@ -3133,7 +3134,7 @@ together with a signature cut in one package compiles since the end of this page
 `book["cut_used"]` (one removal cut per package) is now a count, `book["cuts"]`: `cut_export_records` and
 `apply_signature_edits`' inline pass each renumber against the table as it stands, so a second cut's numbers
 are the post-first-cut ones and `cur_to_shipped` has already been filtered to the survivors. A cut beside
-`--drop`/`--add` is still refused (`book["allow_cut"]`). Measured through `tools/build.sh --target hybrid
+`--drop`/`--add` composes since the section at the end of this page. Measured through `tools/build.sh --target hybrid
 --emit --edit` with two classes of `AmbientCreatures`, each dropping a function parameter (every stage PASS,
 manifest **17 identical + 1 expected edit**, 97 bodies emitted, nothing boots): `FishBase.AnimEnd(int
 Channel)` -> `AnimEnd()` and `HerdAnimal.NotifyPhysicsVolumeChange(PhysicsVolume NewVolume)` ->
@@ -3143,7 +3144,7 @@ refused, 68 pairs exact / 0 differ, 7 state pairs exact). Before the change the 
 removal cut per package is compiled here`.
 
 **What this does not prove.** Nothing boots; a second cut in the same package that is itself a struct member
-removal now compiles in the section at the end of this page, and a cut beside `--drop`/`--add` stays refused.
+removal now compiles in the section at the end of this page, and a cut beside `--drop`/`--add` composes there too.
 
 
 ## A pending name takes a package-wide index, across classes (measured 2026-12-16)
@@ -3187,9 +3188,9 @@ nothing boots; the written package re-read cleanly:
 The boundaries measured in the same runs and closed in the sections at the end of this page: a `name` default
 the package's name table does not hold now takes a pending index beside the added property's name
 (`ProbeNewName` / `ProbeFreshName` 1388/1389), and an array element line for a new array property inserts its
-first element at the declaration rank (`ProbeArr(0)=3`). Still refused by name: a non-atomic struct whose type
-name the package has never spelled (`struct-name`, `var Range` in `UWindow`) and a package without an
-`ArrayProperty` import (`UWindow`'s `no ArrayProperty record class`).
+first element at the declaration rank (`ProbeArr(0)=3`). A non-atomic struct whose type name the package has
+never spelled (`var Range` in `UWindow`) and a package without an `ArrayProperty` import (`UWindow`) compile
+since the section at the end of this page: the writer appends the import row.
 
 ## A struct member removal and a signature cut compile in one package (measured 2026-12-16)
 
@@ -3203,7 +3204,7 @@ carried, 4 payloads resized, 65 pairs exact / 18 shifted. Two failures on the wa
 body (`bufferedtcplink.dobufferqueueio: 41 reference operand(s), was 43`). `rebuild_package` now records every
 function whose emitted body differs from the shipped bytes (`st["body_edited_funcs"]`) and `verify_ref_identity`
 skips those alongside the signature-edited functions, while an unchanged body still has every operand checked.
-A cut beside `--drop`/`--add` stays refused (`book["allow_cut"]`).
+A cut beside `--drop`/`--add` composes since the section at the end of this page.
 
 
 ## A new `name` default takes a pending index and compiles (measured 2026-12-17)
@@ -3237,7 +3238,8 @@ edit**, nothing boots): `IpDrv.u` 83,120 -> **83,229** bytes, exports 534 -> **5
 535 `ArrayProperty` outer the class with reference `[536]`, export 536 `Inner` `IntProperty`; the defaults
 stream 211 -> **220** bytes, its new tag property index 445 is an `Array` of size 5: count 1, element `3`
 (`7d 06 59 05 01 03 00 00 00 00`). Still refused: an index absent from a block that already spells that
-property, a plain edit of an indexed-only block, and a package with no `ArrayProperty` import.
+property and a plain edit of an indexed-only block (a package with no `ArrayProperty` import compiles since
+the section at the end of this page).
 
 ## A struct member's inline `enum` is exported with the member (measured 2026-12-17)
 
@@ -3300,3 +3302,51 @@ read-back's `absent` check now looks for a `Struct`/`Enum` export under the clas
 specs instead of a `Function` named with the qualified spec. Refused by name: a struct member declaring an
 inline `struct`, a struct type name the package never spells, a struct another record still names, and a
 `struct:NAME` spec naming an inline-`var` struct. Nothing boots.
+
+
+## A signature cut composes with `--drop`/`--add`, and two drops compile in one package (measured 2026-12-17)
+
+`book["allow_cut"]` is gone and `note_drop_cascade` records each drop's cascade in shipped numbering through
+`book["cur_to_shipped"]` (the same map the signature cut filters), so a removal cut and a declaration drop or add
+compose in one package, and the drop loop rebuilds the `kinds`/`names` maps per spec so a second drop reads the
+table as the first left it. Measured through `tools/build.sh --target hybrid --emit` (every stage PASS, manifest
+**17 identical + 1 expected edit**, nothing boots):
+
+| run | result |
+|---|---|
+| `--edit IpDrv/BufferedTCPLink=FILE` (`GotMatch(int MatchData)` -> `GotMatch()` with both `GotMatch(WaitMatchData);` call sites cut to `GotMatch();`) `--drop IpDrv/TcpLink.var:SendFIFO` | `IpDrv.u` 83,120 -> **82,957** bytes, exports 534 -> **531** (the array property and its `Inner`, plus `MatchData` export 380), 65 pairs exact / 0 differ, 0 refused |
+| the same `--edit` with `--add IpDrv/UdpGamespyQuery.var:ProbeCut=FILE` (`var int ProbeCut;`) | `IpDrv.u` 83,120 -> **83,111** bytes, 5 texts, 65 pairs exact / 0 differ, 0 refused |
+| `--drop IpDrv/TcpLink.var:SendFIFO --drop IpDrv/MasterServerUplink.enum:EServerToMaster` | `IpDrv.u` 83,120 -> **82,841** bytes, exports 534 -> **531**, 71 pairs exact / 0 differ, 2 declarations dropped |
+
+Before the change the first run refused (`531 records read back, 532 survived the drop`, because the drop
+overwrote the signature cut's `dropped_set`), the third refused `MasterServerUplink carries no `Enum` export` (a
+stale `kinds` map from the first drop's renumber), and an unmapped second drop disagrees with `verify_identity` at
+record 426. A dropped property whose class defaults block names it still needs the `@DROP` defaults stream,
+unchanged.
+
+**What it does not prove.** Nothing boots; the edited packages are the disc experiment's input. A middle removal
+from the name table, a changed replication condition, a delegate type change and an inline-`struct` member stay
+refused by name.
+
+## A missing record-class import and a cross-package struct type are written as import rows (measured 2026-12-17)
+
+`ensure_import` appends one import row at the table's end (existing negative indices unchanged) and `ensure_name`
+appends a name it needs; `record_class` is `property_class_import` with that fallback. The row shapes are measured:
+a record class is `{class_package: Core, class: Class, outer: <the Core Package import>, name: <kind>}`
+(`ArrayProperty` at -31 in `IpDrv`, a `Class` in Core, outer its Core Package import -1) and a struct the package
+never named is `{class_package: <owner package>, class: Struct, outer: <the owner class import>, name: <struct>}`
+from `inventory/struct_exports.csv` (`Range` -> Core, object class `Object`: `Engine.u` -28 outer -3, `GUI.u` -25
+outer -9, `StargateContent.u` -312 outer -6). `property_kind` reads the same census so a corpus struct name the
+package never spelled is a `StructProperty`, and `struct_owners` gives `type_reference` the row to append.
+`tools/uscript-defaults.py` lets the struct's own name take a pending index beside the added property's name in
+`pending.csv` when the struct is in `ctx["structs"]`.
+
+Measured through `tools/build.sh --target hybrid --emit` (every stage PASS, manifest **17 identical + 1 expected
+edit**, nothing boots):
+
+| run | result |
+|---|---|
+| `--add UWindow/UWindowDialogControl.var:ProbeArrWin=FILE` (`var() array<int> ProbeArrWin;`) | `UWindow.u` 652,275 -> **652,412** bytes, imports 97 -> **98** (import -98 `ArrayProperty` Class Core outer -1), names 1,388 -> **1,390**, exports 3,446 -> **3,448** (export 3,447 `ArrayProperty` outer the class referencing `Inner` 3,448 `IntProperty`), 715 pairs exact / 0 differ |
+| `--add UWindow/UWindowDialogControl.var:ProbeRange=FILE` (`var() Range ProbeRange;`) `--default-edit UWindow/UWindowDialogControl.ProbeRange=(Min=1.0,Max=2.0)` | `UWindow.u` 652,275 -> **652,389** bytes, imports 97 -> **98** (-98 `Range` Struct Core outer -9 the `Object` class import), names -> **1,390** (`ProbeRange` 1,388, `Range` 1,389), exports -> **3,447** (export 3,447 `StructProperty ProbeRange` referencing -98, 15 bytes), the class's defaults stream 1 class resized (0 scalar blocks, 1 struct block), 715 pairs exact / 0 differ |
+
+**What it does not prove.** Nothing boots; the edited packages are the disc experiment's input.

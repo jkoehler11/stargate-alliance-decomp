@@ -8766,8 +8766,8 @@ any `outer` descendant, such as an `array<X>`'s `Inner`) is cut and the table re
 exports 367 -> 366, 73,342 -> 73,294 bytes). A record-set addition beside a renamed or reordered sibling pairs
 by `align_specs` and compiles (`Engine/GameProfile.CanChangeTeam`, exports 17,980 -> 17,981), and a scalar <->
 `array<>` change writes the `Inner` record or drops it with the cut (`Engine/Controller.GetDebugLocation`,
-`Engine/MaplistManagerBase.AddList`). What stays refused is named in U69 (no cut beside `--drop`/`--add`; several cuts in one package compile since
-2026-12-16, `book["cuts"]`).
+`Engine/MaplistManagerBase.AddList`). What stays refused is named in U69; several cuts in one package compile since 2026-12-16 (`book["cuts"]`) and
+a cut beside `--drop`/`--add` composes since 2026-12-17.
 
 ## U69. A function's `Children` chain is an export-table record set, and an `array<X>`'s `Inner` record moves with it — answered: the cut is the middle drop's renumber and `Inner` is appended or dropped (measured 2026-12-16)
 
@@ -8794,9 +8794,9 @@ identical + 1 expected edit, nothing boots): removal 73,342 -> 73,294 (367 -> 36
 
 **What remains open.** Several cuts in one package now compile (`book["cuts"]`), and a struct member removal
 beside a signature cut compiles (measured 2026-12-16, `IpDrv.u` 83,120 -> 82,998; an emitted body that
-differs from the shipped one is skipped by `verify_ref_identity` through `body_edited_funcs`), while a cut
-beside `--drop`/`--add` is still refused by name; nothing boots the edited packages (the disc experiment
-belongs to the runtime stream).
+differs from the shipped one is skipped by `verify_ref_identity` through `body_edited_funcs`); a cut beside
+`--drop`/`--add` composes since 2026-12-17 (`note_drop_cascade`, measured on `IpDrv` in `docs/COMPILE.md`);
+nothing boots the edited packages (the disc experiment belongs to the runtime stream).
 
 ## U70. A class-level `var` declaration is a property record, and the change loop edits the set both ways — answered: `PACKAGE/CLASS.var:NAME` on `--drop`/`--add` (measured 2026-12-16)
 
@@ -8900,7 +8900,7 @@ StargateGame/GravCrane.var:bLifterActive` (`ToggleGravBeam` still reads export 5
 bytes are not compiled here); an inline `struct` `var` stays refused; nothing boots the edited packages (the
 disc experiment belongs to the runtime stream). **Updated 2026-12-16 (later):** several signature-record
 removal cuts in one package now compile (`AmbientCreatures`, two classes, `docs/COMPILE.md`; `book["cuts"]`
-counts them), a cut beside `--drop`/`--add` stays refused. **Updated 2026-12-16 (U72/U73):** a `var` whose
+counts them), a cut beside `--drop`/`--add` composes since 2026-12-17. **Updated 2026-12-16 (U72/U73):** a `var` whose
 `defaultproperties` block sets it, an inline `enum` `var` and a `delegate` declaration now drop. **Updated
 later:** a `replication { }` / `persistent` name a drop cut is restored by the round trip's add from the exact
 slice and offset, and each relinked predecessor's `link_keys` entry carries the removed member's `kind:name`,
@@ -8934,7 +8934,9 @@ member records: `IpDrv/ClientBeaconReceiver.var:Beacons` 83,120 -> 82,845 -> 83,
 added property's name (`ProbeNewName,1388` / `ProbeFreshName,1389`, `UWindow.u` 652,275 -> **652,371**) and an
 array element line for a new array property inserts `PROPERTY(0)=VALUE` at declaration rank
 (`IpDrv/MasterServerUplink.var:ProbeArr` + `ProbeArr(0)=3`: 83,120 -> **83,229**); a struct type name the package
-never spells stays refused.
+never spells stays refused. **Updated 2026-12-17:** a struct type name the package never spelled (`Range` in
+`UWindow`) and an `array<int>` on a package with no `ArrayProperty` import now compile by appending the import
+row (`docs/COMPILE.md`).
 
 ## U73. A `delegate` declaration is two class-chain records -- answered: `--drop PKG/CLASS.delegate:NAME` drops the `Function` and its holder (measured 2026-12-16)
 
