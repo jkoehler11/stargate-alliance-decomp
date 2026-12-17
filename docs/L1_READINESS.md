@@ -1833,8 +1833,8 @@ edit**, nothing boots):
 | `--drop StargateGame/GravCraneConsole.var:Crane` | refused by name: the entry carries an `if` condition and no other name |
 
 **What it does not prove.** Nothing boots (the edited packages are the disc experiment's input); a changed
-condition expression and an inline `struct` `var` stay refused by name; a `var` whose default block sets it
-and an inline `enum` drop now (the section below). The ProgressTrigger add also exposed a property-run placement bug: the walk reached an `Enum` member
+condition expression stays refused by name; a `var` whose default block sets it and an inline
+`enum`/`struct` `var` now drop (the sections below and at the end). The ProgressTrigger add also exposed a property-run placement bug: the walk reached an `Enum` member
 (whose front has no name) and died relinking it; the walk now ends at the first non-property member after the
 run.
 
@@ -1920,8 +1920,9 @@ Measured through `tools/build.sh --target hybrid --emit --add Engine/LevelInfo.v
 **3,090,814** bytes (sha `9a54334485024c7d...`), 3,842 functions, 3,398 emitted, 444 relays, 3,811 pairs exact,
 3 payloads resized, 367 texts written / 1 changed, 31 pairs shifted by the declaration added at the class
 body's end. **What it does not prove.** Nothing boots (the disc experiment belongs to the runtime stream); an
-inline `struct` `var`, a body the emitter's output does not carry (refused by name), a `var` added back with a
-default value (writes no tag), a struct's member set and a middle name-table removal stay refused.
+inline `struct` `var` is added back in the section at the end; a body the emitter's output does not carry
+(refused by name), a `var` added back with a default value (writes no tag), a struct's member set and a middle
+name-table removal stay refused.
 
 
 ## A named reference type and an `array<>` element type change compile (measured 2026-12-16)
@@ -1944,3 +1945,20 @@ by name.
 
 Nothing boots (the edited packages are the disc experiment's input); the written packages re-read with the new
 type references and record classes, and the gate's fixtures drive the admissions and the remaining refusals.
+
+
+## An inline `struct` `var` adds back, and a `StructProperty` word follows its closure (measured 2026-12-16)
+
+`--add PACKAGE/CLASS.var:NAME=FILE` writes an inline `struct` declaration's `Struct` export, its member
+records and the `var` record that references it, and `--roundtrip` closes byte for byte on both inline
+`struct` `var`s the corpus ships: `IpDrv/ClientBeaconReceiver.var:Beacons` 83,120 -> 82,845 -> 83,120 and
+`Engine/TestInfo.var:ST` 3,090,635 -> 3,090,353 -> 3,090,635 (drop->add and add->drop identical). A probe add
+through `tools/build.sh --target hybrid --emit` (every stage PASS, manifest **17 identical + 1 expected
+edit**) gives `UWindow.u` 652,275 -> **652,506** bytes. The `StructProperty` type word is measured over
+**1,006 of 1,006** class-level records (`inventory/struct_type_words.csv`, `make struct-type-words`,
+`--check` in `make ci`): `0x400000` iff the struct's closure declares a `string` or an `array<...>`. The
+writer consults the same rule for a struct-typed `var`/member, a struct type change and an `array<X>`
+element; `--add IpDrv/MasterServerClient.var:QueryProbe=decl_arrayquery.uc` (`var(Query) array<QueryData>
+QueryProbe;`) passes every stage, `IpDrv.u` 83,120 -> **83,239**, exports 534 -> **536**, the `Inner`
+`StructProperty` carrying flags **0x400000**. Nothing boots; a struct's member set, a `var` added back with a
+default value and a middle name-table removal stay refused.

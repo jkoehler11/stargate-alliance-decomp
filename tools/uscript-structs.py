@@ -26,9 +26,15 @@ The corpus rule was measured over all 178 `Struct` exports of the 18 packages (`
   `var(X)` (854 declared members: 0 missing modifier bits, 0 editable-bit disagreements, every declared
   Category agreeing with the record's category index);
 * the member's record kind is `property_kind()`'s answer for its declared type (the same function
-  `tools/uscript-package.py` writes a parameter/local record from).
+  `tools/uscript-package.py` writes a parameter/local record from);
+* a **`StructProperty` type word** is `0x400000` exactly when the struct's own or nested members
+  declare a `string` or an `array<...>`, 0 otherwise, and the rule is scored over the 1,006
+  class-level records (`--type-words`, `inventory/struct_type_words.csv`): **1,006 of 1,006** agree,
+  inline structs included (`BeaconInfo`, `STest`). The writer reads the same `struct_type_word` in
+  `tools/uscript-package.py`, so the census and the record it writes cannot drift.
 
     python3 tools/uscript-structs.py --census "$SG1_DUMP/System" -o inventory
+    python3 tools/uscript-structs.py --type-words -o inventory
     python3 tools/uscript-structs.py --check        # dump-free, writes nothing: `make ci`
 
 `--check` drives the parser and the edit rule on synthetic classes and validates the committed CSV's
@@ -167,7 +173,7 @@ def struct_renames(old, new):
     return out
 
 
-def struct_edit_problem(old, new, renames=None):
+def struct_edit_problem(old, new, renames=None, allowed=()):
     """`None` when `new` changes only struct modifiers and existing members' modifiers/category; else why.
 
     The change loop compiles a struct's modifier words into its `StructFlags` dword, an `extends` base change
@@ -200,13 +206,19 @@ def struct_edit_problem(old, new, renames=None):
     for d in list(olds) + list(news):
         if d["problems"]:
             return "struct %s: %s" % (d["name"], "; ".join(d["problems"]))
+    allow = {str(a).lower() for a in (allowed or ())}
     if set(om) != set(n_by_old):
         add = sorted(set(n_by_old) - set(om))
         gone = sorted(set(om) - set(n_by_old))
-        return ("the edit adds or removes a struct declaration (%s); a `Struct` export is a record of its own and "
-                "a text edit compiles an existing struct's modifiers and member records, not the set "
-                "(docs/COMPILE.md)"
-                % (", ".join(["+" + x for x in add] + ["-" + x for x in gone]) or "?"))
+        if add and not gone and all(x in allow for x in add):
+            # a `--add ...var:NAME=FILE` inline struct: its `Struct` export is written by the add path
+            for x in add:
+                n_by_old.pop(x, None)
+        else:
+            return ("the edit adds or removes a struct declaration (%s); a `Struct` export is a record of its own and "
+                    "a text edit compiles an existing struct's modifiers and member records, not the set "
+                    "(docs/COMPILE.md)"
+                    % (", ".join(["+" + x for x in add] + ["-" + x for x in gone]) or "?"))
     tr = dict(renames or {})
     for o, nd in sren.items():
         tr.setdefault(o, nd["name"])
@@ -444,6 +456,53 @@ def write_csv(path, rows):
     return path
 
 
+TYPE_WORD_COLUMNS = ["package", "class", "property", "record", "declared_type", "flags",
+                     "type_word", "rule_word", "match"]
+
+
+def type_word_rows():
+    """One row per class-level `StructProperty` record: its type word against the struct-closure rule.
+
+    The record's type word is its flags minus the declaration's modifier/editable bits and the two bits the
+    replication block owns (`0x20`, `0x80000`), which is the `residual_bits` column's value without those;
+    the rule is `tools/uscript-package.py`'s `struct_type_word` (0x400000 iff the struct's own or nested
+    members declare a `string` or an `array<...>`). Measured over `inventory/class_var_records.csv`: 1,006 of
+    1,006 class-level StructProperty records agree.
+    """
+    usp = _module("usp_tw", "uscript-package.py")
+    path = os.path.join(ROOT, "inventory", "class_var_records.csv")
+    if not os.path.exists(path):
+        print("FAIL uscript-structs: inventory/class_var_records.csv is missing")
+        return None
+    rows = []
+    with open(path, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if r.get("kind") != "StructProperty":
+                continue
+            flags = int(r["flags"], 16)
+            tw = flags & ~(int(r.get("decl_bits") or "0", 16) | int(r.get("editable_bits") or "0", 16)
+                           | 0x20 | 0x80000) & 0xFFFFFFFF
+            rw = usp.struct_type_word(r.get("declared_type"))
+            rows.append({"package": r["package"], "class": r["class"], "property": r["property"],
+                         "record": r["record"], "declared_type": r["declared_type"], "flags": r["flags"],
+                         "type_word": "0x%x" % tw, "rule_word": "0x%x" % rw,
+                         "match": "yes" if tw == rw else "no"})
+    return rows
+
+
+def write_type_words(path):
+    rows = type_word_rows()
+    if rows is None:
+        return None, 1
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=TYPE_WORD_COLUMNS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    bad = sum(1 for r in rows if r["match"] != "yes")
+    return rows, bad
+
+
 def check(path):
     """Drive the parser, the flags rule and the edit rule synthetically, then validate the committed CSV."""
     base = ("class Probe extends Actor;\r\n"
@@ -508,6 +567,14 @@ def check(path):
     if struct_edit_problem(base, base + "struct Extra\r\n{\r\n\tvar() byte Q;\r\n};\r\n") is None:
         print("FAIL uscript-structs: an added struct declaration was not refused")
         return 1
+    extra_s = base + "struct Extra\r\n{\r\n\tvar() byte Q;\r\n};\r\n"
+    if struct_edit_problem(base, extra_s, allowed=("Extra",)) is not None:
+        print("FAIL uscript-structs: an inline struct add the run names was refused: %r"
+              % struct_edit_problem(base, extra_s, allowed=("Extra",)))
+        return 1
+    if struct_edit_problem(base, extra_s, allowed=("Other",)) is None:
+        print("FAIL uscript-structs: an inline struct add the run does not name was admitted")
+        return 1
     renamed = base.replace("struct Plain\r\n", "struct Plain2\r\n", 1)
     if struct_edit_problem(base, renamed) is not None:
         print("FAIL uscript-structs: a struct rename was refused: %r" % struct_edit_problem(base, renamed))
@@ -557,9 +624,34 @@ def check(path):
                 print("FAIL uscript-structs: %s.%s member ArrayDim %s of %s records follow their [n]"
                       % (row["package"], row["struct"], row["dim_ok"], row["dim_total"]))
                 return 1
+    tw_path = os.path.join(ROOT, "inventory", "struct_type_words.csv")
+    if not os.path.exists(tw_path):
+        print("FAIL uscript-structs: inventory/struct_type_words.csv is missing (run make struct-type-words)")
+        return 1
+    want_rows = type_word_rows()
+    if want_rows is None:
+        return 1
+    with open(tw_path, newline="", encoding="utf-8") as fh:
+        rd = csv.DictReader(fh)
+        if rd.fieldnames != TYPE_WORD_COLUMNS:
+            print("FAIL uscript-structs: struct_type_words.csv header is %r" % (rd.fieldnames,))
+            return 1
+        got_rows = list(rd)
+    if got_rows != want_rows:
+        bad = sum(1 for r in want_rows if r.get("match") != "yes")
+        print("FAIL uscript-structs: struct_type_words.csv is stale (%d rows vs %d recomputed, %d disagree)"
+              % (len(got_rows), len(want_rows), bad))
+        return 1
+    if any(r["match"] != "yes" for r in got_rows):
+        print("FAIL uscript-structs: %d struct type word(s) disagree with the struct-closure rule"
+              % sum(1 for r in got_rows if r["match"] != "yes"))
+        return 1
+    ntw = len(got_rows)
     print("ok   uscript-structs: %d Struct export(s) agree with their class text's declaration; the parser reads "
           "4 synthetic structs (a base, an inline one, native/export/init) and the StructFlags rule reads "
           "native|export=3" % n)
+    print("ok   uscript-structs: %d of %d StructProperty type words follow the struct-closure rule"
+          % (ntw, ntw))
     return 0
 
 
@@ -568,6 +660,9 @@ def main():
     ap.add_argument("--census", metavar="SYSTEM", help="the dump's System directory to walk")
     ap.add_argument("-o", "--out", default="inventory")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--type-words", action="store_true",
+                    help="write inventory/struct_type_words.csv: the class-level StructProperty type "
+                         "word against the struct-closure rule (from committed CSVs, no dump)")
     args = ap.parse_args()
     path = os.path.join(args.out, "struct_exports.csv") if args.out else os.path.join(ROOT, "inventory",
                                                                                       "struct_exports.csv")
@@ -575,8 +670,16 @@ def main():
         if not os.path.isabs(path):
             path = os.path.join(ROOT, path)
         return check(path)
+    if args.type_words:
+        tw_path = os.path.join(args.out, "struct_type_words.csv")
+        rows, bad = write_type_words(tw_path)
+        if rows is None:
+            return 1
+        print("%d of %d StructProperty type words match the struct-closure rule; wrote %s"
+              % (len(rows) - bad, len(rows), tw_path))
+        return 0 if bad == 0 else 1
     if not args.census:
-        print("FAIL uscript-structs: --census SYSTEM or --check is required")
+        print("FAIL uscript-structs: --census SYSTEM, --type-words or --check is required")
         return 2
     rows, st = census(args.census)
     write_csv(path, rows)
