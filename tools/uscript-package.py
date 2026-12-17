@@ -3560,8 +3560,26 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                         break
                     try:
                         ik, iref = property_kind(im["type"], pkg, kinds)
-                        if ik in ("ArrayProperty", "StructProperty", "DelegateProperty"):
+                        if ik in ("StructProperty", "DelegateProperty"):
                             raise ValueError("a %s member inside an inline struct is not built here" % ik)
+                        inner_spec = None
+                        if ik == "ArrayProperty":
+                            if uv.simple_type_text(iref) is None:
+                                raise ValueError("an `array<%s>` member inside an inline struct is not built "
+                                                 "here" % iref)
+                            ek, eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, iref)
+                            if (ek, (iref or "").lower()) not in words and ek != "StructProperty":
+                                modal = words.get((ek, ""))
+                                if modal:
+                                    eword = modal
+                                else:
+                                    raise ValueError("the census carries no flag word for the element type "
+                                                     "%r (%s)" % (iref, ek))
+                            ekls = record_class(pkg, ek)
+                            if ekls is None:
+                                raise ValueError("the imports name no %s record class" % ek)
+                            inner_spec = {"kind": ek, "class": ekls, "name_index": None,
+                                          "payload": property_payload(0, eword, erefnum, 1, emeta, ek)}
                         idim = resolve_dim(im.get("dim"), new, anc) if im.get("dim") is not None else 1
                         if idim is None:
                             raise ValueError("the declared dimension [%s] does not resolve" % im.get("dim"))
@@ -3581,9 +3599,12 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                                         % (cls, b["name"], ik))
                         iok = False
                         break
+                    nidx = _mname(im["name"])
+                    if inner_spec is not None:
+                        inner_spec["name_index"] = nidx
                     ispecs.append({"d": im, "kind": ik, "ref": iref, "dim": idim, "word": iword,
-                                   "kcls": ikls, "name_index": _mname(im["name"]),
-                                   "cat": uv.category_name(im, iname), "num": None})
+                                   "kcls": ikls, "name_index": nidx,
+                                   "cat": uv.category_name(im, iname), "num": None, "inner": inner_spec})
                 if not iok:
                     continue
                 inline_struct_name_index = _mname(iname)
@@ -3592,6 +3613,9 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                 for sp in ispecs:
                     sp["num"] = cursor
                     cursor += 1
+                    if sp.get("inner") is not None:
+                        sp["inner"]["num"] = cursor
+                        cursor += 1
                 rec_flags = export_flags(pkg, kinds)
                 spay = (b"".join(pw.write_index(v) for v in (0, sbase, 0, 0, ispecs[0]["num"],
                                                              inline_struct_name_index))
@@ -3610,7 +3634,10 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                     mnum = sp["num"]
                     mnext = ispecs[i + 1]["num"] if i + 1 < len(ispecs) else 0
                     icat = _mname(sp["cat"]) if sp["cat"] is not None else 0
-                    irefn = resolve_or_import(pkg, kinds, sp["ref"]) if sp["ref"] else 0
+                    if sp.get("inner") is not None:
+                        irefn = sp["inner"]["num"]
+                    else:
+                        irefn = resolve_or_import(pkg, kinds, sp["ref"]) if sp["ref"] else 0
                     imeta = type_reference(pkg, kinds, "Class") if sp["kind"] == "ClassProperty" else 0
                     iflg = (sp["word"] | uv.rule_bits(sp["d"]["modifiers"]) | 0x80000) & 0xFFFFFFFF
                     if sp["cat"] is not None:
@@ -3629,6 +3656,19 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                     if names is not None:
                         names[mnum] = pkg.name(sp["name_index"])
                     st["add_rows"] = st.get("add_rows", 0) + 1
+                    if sp.get("inner") is not None:
+                        isp = sp["inner"]
+                        innum = isp["num"]
+                        ipay2 = isp["payload"]
+                        pkg.exports.append({"index": innum - 1, "class": isp["class"], "super": 0,
+                                            "outer": mnum, "name": sp["name_index"], "flags": rec_flags,
+                                            "size": len(ipay2),
+                                            "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+                        blobs[innum - 1] = ipay2
+                        kinds[innum] = isp["kind"]
+                        if names is not None:
+                            names[innum] = pkg.name(sp["name_index"])
+                        st["add_rows"] = st.get("add_rows", 0) + 1
             if md.get("inline") and md["inline"].get("kind") == "enum":
                 # A member's inline `enum` is an `Enum` export of its own (outer = the Struct export, and a
                 # member of the Struct's `Children` chain -- `Core.Object`'s `Scale.SheerAxis` is the shipped
