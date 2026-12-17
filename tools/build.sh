@@ -13,6 +13,12 @@
 # writes it, package-check and the manifest report it as the edit rather than failing the build, and every other
 # package still has to be the source's own file. Without `--edit` the three gates stay strict.
 #
+# An edit to an **inherited** class-modifier word (`safereplace`, `instanced`, ...) moves `ClassFlags` on every
+# descendant that does not spell the word itself, and those descendants can live in another package: the plan
+# (`uscript-package.py --flag-cascade-plan`) adds each moved descendant's package to the touched set (emitted
+# and written as an expected diff too) and passes its rows as `--flag-cascade`, which rewrites the descendant
+# dwords alongside the edited class's (`docs/COMPILE.md`).
+#
 # `--drop PACKAGE/CLASS.FUNCTION` is the edit that removes a *declaration*: stage 6 drops its `Function` export and
 # payload and rewrites the header's export count, and the class's text must lose the same block -- either from the
 # `--edit` file above or, when no `--edit` names the class, by the writer's own cut (`--tree-drop`, stage 3's
@@ -188,6 +194,20 @@ if [ -s "$default_edits" ] && [ "$emit" != 1 ]; then
     echo "--default-edit needs --emit: without a compiler stage the edited defaults stream is never written"
     exit 2
 fi
+# An **inherited** class-modifier word's change (`safereplace`, `instanced`, ...) moves the `ClassFlags`
+# expectation of every descendant that does not spell the word itself, across packages. The plan reads the
+# edited declarations against `inventory/class_decl_words.csv` and names the packages to emit and write as
+# well; its rows are the writer's cascade input (`--flag-cascade`). An edit with no moved descendant prints
+# nothing and writes a header-only CSV, so the whole thing is one empty pass on every other edit.
+cascade_plan="$out/flag-cascade.csv"
+cascade_pkgs=""
+if [ -n "$edits" ]; then
+    # shellcheck disable=SC2086
+    cascade_pkgs=$(python3 tools/uscript-package.py --flag-cascade-plan $edits --flag-cascade-out "$cascade_plan") || {
+        echo "FAIL  flag-cascade-plan refused the edit"
+        exit 2
+    }
+fi
 # A change loop edits one package (or a few). Everything from emitted bodies is a function of the source tree,
 # so the compile stage only has to walk the packages an `--edit`/`--drop`/`--add` names: `--only` on the emitter
 # and the writer, and the untouched packages are placed from the shipped payloads through the writer's own
@@ -203,6 +223,9 @@ if [ -s "$default_edits" ]; then
         case " $touched " in *" $pkg "*) ;; *) touched="$touched $pkg" ;; esac
     done < "$default_edits"
 fi
+for pkg in $cascade_pkgs; do
+    case " $touched " in *" $pkg "*) ;; *) touched="$touched $pkg" ;; esac
+done
 # The same packages are stage 4b's filter: without `--only` there every change-loop run compiled all 1,981 class
 # blocks and 1,697 subobject blocks (~27 s) even when the edit touched no defaults. `uscript-defaults.py --only`
 # restricts the sweep to the packages the edit names, and the manifest rows it writes for them are the full
@@ -240,6 +263,10 @@ if [ -s "$default_edits" ]; then
         say "DEFAULT $line  (expected to differ: $pkg.u)"
     done < "$default_edits"
 fi
+for pkg in $cascade_pkgs; do
+    add_edited "$pkg"
+    say "CASCADE $pkg  (an inherited modifier-word change moves ClassFlags in $pkg.u; expected to differ)"
+done
 
 stage() {  # stage NAME COMMAND...
     name=$1; shift
@@ -456,6 +483,8 @@ elif [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
     [ -n "$body_hex" ] && body_flag="--body $body_hex"
     keep_flag=""
     [ "$keep" = 1 ] && keep_flag="--keep-payload-sizes"
+    cascade_flag=""
+    [ -s "$cascade_plan" ] && cascade_flag="--flag-cascade $cascade_plan"
     if [ -n "$only_arg" ]; then
         # The change loop: one package's bodies are compiled (the walk over the whole tree is ~8 minutes, over one
         # package ~12 seconds), the other seventeen are placed from the shipped payloads by the writer's own
@@ -466,13 +495,13 @@ elif [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
         stage place-others python3 tools/pkg-write.py "$system" --rebuild --write "$out/workdir/System"
         stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" --only "$only_arg" \
             --write "$out/workdir/System" --text-dir "$out/text-tree" --compile-tree "$out/text-tree" \
-            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag $keep_flag
+            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag $keep_flag $cascade_flag
     else
         stage compile python3 tools/uscript-emit.py --tree "$out/source-tree" --dump "$system" \
             -o "$out/emit" --residue-out "$out/emit/res"
         stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" \
             --write "$out/workdir/System" --text-dir "$out/text-tree" --compile-tree "$out/text-tree" \
-            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag $keep_flag
+            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag $keep_flag $cascade_flag
     fi
 elif [ "$emit" = 1 ]; then
     skip compile "--emit needs the dump and a source tree (stage 3)"
