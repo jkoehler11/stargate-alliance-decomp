@@ -8597,8 +8597,10 @@ chain `QueryType -> ProbeInner -> ProbeField`; removal from the written package 
 bytes with the appended names left). A struct named by another record is still refused. **Updated later
 2026-12-17:** a member of that inner struct that is itself an `array<>` is exported with its `Inner` record
 (`IpDrv/MasterServerClient` `QueryData` with `ProbeInner { var int A; var array<int> B; }`: `IpDrv.u` 83,120
--> 83,402, exports 534 -> 538, export 538 `B` `IntProperty` outer 537, `docs/COMPILE.md`); a `struct` or
-`delegate` member of the inner struct is still refused.
+-> 83,402, exports 534 -> 538, export 538 `B` `IntProperty` outer 537, `docs/COMPILE.md`); **Updated later 2026-12-17:** a member of the inner struct that is itself a nested inline `struct` or a
+`delegate<X>` compiles with the member (`_inline_struct_specs` recurses; `IpDrv/MasterServerClient` `QueryData`
+with `ProbeInner { var int A; var() struct ProbeDeep { var int C; } Deep; var delegate<OnQueryFinished> Cb; }`:
+`IpDrv.u` 83,120 -> 83,584, exports 534 -> 541; `docs/COMPILE.md`).
 
 
 
@@ -8742,8 +8744,11 @@ removed compiles too -- `align_conditions` pairs the conditional entries by the 
 `apply_replication_edits` inserts, moves or drops the two-byte condition field (`Engine/Weapon` 3,090,635 ->
 3,090,689 with a new first condition, -> 3,090,497 with the first entry removed, -> 3,090,653 with a name
 added to an existing entry; `StargateGame/GravCrane`'s second entry removed gives 3,031,678 -> 3,031,515 with
-the four `ServerGravMove*` functions' Net pair and `RepOffset` 24 dropped; `docs/COMPILE.md`). The class flags
-word beside the Script stays as shipped.
+the four `ServerGravMove*` functions' Net pair and `RepOffset` 24 dropped; `docs/COMPILE.md`). **Updated 2026-12-17:** a class declaration's modelled modifier word (`abstract`,
+`noexport`, `perobjectconfig`, `exportstructs`) writes the `ClassFlags` dword beside the Script
+(`rewrite_class_flags`; 2,204 of 2,204 located records carry its sixteen-zero witness, 62 of 62 agree with
+`store_flags`; `Engine/LevelInfo` +`noexport` gives 0x4000836 -> 0x4000936, `Engine.u` 3,090,635 -> 3,090,644);
+the other modifier words and `extends`/`within` stay refused by name (`docs/COMPILE.md`).
 
 ## U68. A declaration's signature was refused — answered: the parameter, return and local records are a scored rule, and a same-arity signature edit compiles (measured 2026-12-16)
 
@@ -8873,8 +8878,11 @@ change (object/class/struct/enum) and an `array<X>` element type change now comp
 struct member (`docs/COMPILE.md`: `UWindowRootWindow.FocusedWindow` object, `TcpLink.AcceptClass` class,
 `TcpLink.RemoteAddr` struct, `QueryData.QueryType` enum, `TcpLink.SendFIFO` `array<byte>` -> `array<int>`);
 **Updated later 2026-12-16:** every scalar type change (primitive, named, pointer) and a scalar <-> `array<>`
-change compile (both directions append or cut the `Inner` record), while a delegate type change stays
-refused. The `array<QueryData>` add asks the struct-closure type-word rule (`inventory/struct_type_words.csv`,
+change compile (both directions append or cut the `Inner` record), while a delegate type change stayed refused **until 2026-12-17:** `delegate<X>` -> `delegate<Y>` and an
+`array<delegate<X>>` element change now rewrite the `DelegateProperty`'s reference to the new delegate
+`Function` export (`delegate_function_ref`; the 80 of 80 shipped holders score the rule;
+`Engine/StreamPlaylist` `--add ...var:ProbeDelegate` gives `Engine.u` 3,090,635 -> 3,090,737;
+`docs/COMPILE.md`). The `array<QueryData>` add asks the struct-closure type-word rule (`inventory/struct_type_words.csv`,
 1,006 of 1,006) and builds (`docs/COMPILE.md`), and an inline `struct` `var` adds back with its `Struct`
 export and member records.
 
@@ -8984,4 +8992,7 @@ drops' chain relink (`chain_successors` before the cascade is popped) and the mi
 `PointerProperty` fronts in `renumber_after_removal`/`relocate_records`, now fixed (`docs/COMPILE.md`). **Updated later:** a body-bearing delegate declaration is added back too (the
 emitter's body, `FunctionFlags` `0x120002`, its pair the first body token):
 `Engine/PlayerController.delegate:DialogStreamFinishDelegate`, `GUI/GUIComponent.delegate:OnKeyType` and
-`GetHoverControl` round-trip byte for byte.
+`GetHoverControl` round-trip byte for byte. **Updated 2026-12-17:** a `var delegate<X>` record's type
+reference resolves to the delegate's `Function` export (`delegate_function_ref`), so such a property is added
+(`--add ...var:NAME`) and retyped like any other reference; the drop of the delegate declaration still refuses
+while a `var delegate<X>` record references its `Function`.

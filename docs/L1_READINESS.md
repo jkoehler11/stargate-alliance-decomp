@@ -1935,7 +1935,7 @@ struct member (`tools/uscript-vars.py`'s `ref_type_edit` / `array_type_edit`; `t
 list against the old type before moving the class, word and references to the new type and, for an array,
 the `Inner` record's class/word/references). **Updated later 2026-12-16:** every scalar type change
 (primitive, named, pointer) and a scalar <-> `array<>` change compile too (the section at the end of this
-page); only a delegate type change stays refused by name.
+page); **updated 2026-12-17:** a delegate-type change compiles too (the section at the end).
 
 | edit | result |
 |---|---|
@@ -1990,8 +1990,8 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 | `UWindow/UWindowBase` struct `HTMLStyle`: `bCenter` bool -> `Texture` | `UWindow.u` 652,275 -> **652,279**, record 552 `ObjectProperty` flags `0x80000` refs `[-15]` (`Texture` import) |
 
 `tools/uscript-package.py --check` drives the new rules and `tools/uscript-structs.py --check` the member
-shapes; nothing boots (the edited packages are the disc experiment's input), a delegate type change stays
-refused by name; a struct's member set compiles since the end of this page.
+shapes; nothing boots (the edited packages are the disc experiment's input); a delegate-type change compiles
+since 2026-12-17, and a struct's member set compiles since the end of this page.
 
 
 
@@ -2159,3 +2159,36 @@ second entry gives `StargateGame.u` 3,031,678 -> **3,031,515** (stored `Script` 
 `var() struct ProbeInner { var int A; var array<int> B; } ProbeField;` -> `IpDrv.u` 83,120 -> **83,402**,
 exports 534 -> 538; export 537 `B` (`ArrayProperty`, flags 0x480000) references 538 `B` (`IntProperty`, outer
 537). Every stage PASS, manifest 17 identical + 1 expected edit, nothing boots.
+
+
+## A delegate-typed property resolves its delegate Function, and a delegate type change compiles (measured 2026-12-17)
+
+A `DelegateProperty` record's type reference names the delegate's `Function` export, measured on the **80 of
+80** shipped records (flags `0x400000`, `ArrayDim` 1; 75 unique by name, 5 separated by the owning class's
+`Super` chain). `delegate_function_ref`/`kind_ref_list`/`element_spec`/`type_word` implement the rule and
+`delegate_type_edit` admits `delegate<X>` -> `delegate<Y>` (and an `array<delegate<X>>` element change).
+Measured: `--add Engine/StreamPlaylist.var:ProbeDelegate` (`var delegate<OnPlaylistChanged> ProbeDelegate;`)
+gives `Engine.u` 3,090,635 -> **3,090,737**, export 17,981 `DelegateProperty` flags 0x400000 reference 6067
+`Function OnPlaylistChanged`; every stage PASS, manifest 17 identical + 1 expected edit. Nothing boots; no
+shipped text spells a `var delegate<X>` (`docs/COMPILE.md`).
+
+
+## A class declaration modifier word writes the ClassFlags dword beside the Script (measured 2026-12-17)
+
+Over **2,204** located class records the 42-byte tail's sixteen-zero witness reads on 2,204 of 2,204 and the
+`ClassFlags` dword at `tail_end - 20` equals `store_flags` on 62 of 62. `abstract` 0x1 (105 vs 0), `noexport`
+0x100 (35 vs 0), `perobjectconfig` 0x400 (2 vs 0) and `exportstructs` 0x4000 (7 vs 0) follow the class's own
+declaration two-sided; inheritable/unmodelled words stay refused. Measured: `--edit Engine/LevelInfo`
+(`noexport` added) gives `Engine.u` 3,090,635 -> **3,090,644**, `ClassFlags` 0x4000836 -> **0x4000936**, class
+payload unchanged 868 bytes; every stage PASS, manifest 17 identical + 1 expected edit. Nothing boots
+(`docs/COMPILE.md`).
+
+
+## An inline-struct member that is itself a nested inline struct or a delegate compiles (measured 2026-12-17)
+
+`_inline_struct_specs` recurses and `--edit IpDrv/MasterServerClient` (`QueryData` gains
+`ProbeInner { var int A; var() struct ProbeDeep { var int C; } Deep; var delegate<OnQueryFinished> Cb; }` as
+`ProbeField`) gives `IpDrv.u` 83,120 -> **83,584**, exports 534 -> **541**; 535 `ProbeInner` Struct ->
+`Children` 536 `A` -> 537 `ProbeDeep` Struct (`Children` 538 `C`) -> `Next` 539 `Deep` -> 540 `Cb`
+`DelegateProperty` reference 272 `Function OnQueryFinished`; 541 `ProbeField` reference 535. Every stage PASS,
+manifest 17 identical + 1 expected edit. Nothing boots (`docs/COMPILE.md`).
