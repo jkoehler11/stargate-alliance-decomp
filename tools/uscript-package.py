@@ -2777,7 +2777,7 @@ def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, nam
     return problems
 
 
-def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
+def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, allowed=()):
     """`problems`: write a `Struct` export's `Super`, `StructFlags` word and its members' property records.
 
     The declaration is the class text's (`struct_edit_problem` already accepted the change): a struct's
@@ -2798,6 +2798,7 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
     o_map = {d["name"].lower(): d for d in ust.parse_struct_decls(old)}
     n_map = {d["name"].lower(): d for d in ust.parse_struct_decls(new)}
     sren = ust.struct_renames(old, new)
+    allow_s = {str(a).lower() for a in (allowed or ())}
     pairs = []
     for nm in sorted(n_map):
         d = n_map[nm]
@@ -2805,6 +2806,8 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
         if nm not in o_map:
             hit_old = next((k for k, nd in sren.items() if nd["name"].lower() == nm), None)
             if hit_old is None:
+                if nm in allow_s:
+                    continue
                 problems.append("%s.%s: the edit adds a struct declaration; not written by a text edit"
                                 % (cls, d["name"]))
                 continue
@@ -3651,7 +3654,10 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     vwhy = var_edit_problem(o_vars, n_vars, tr, allowed=allow_vars)
     if vwhy:
         return vwhy
-    swhy = ust.struct_edit_problem(old, new, tr)
+    allow_structs = {d["inline"]["name"].lower() for d in n_vars
+                     if d.get("inline") and d["inline"]["kind"] == "struct"
+                     and ("var:" + d["name"].lower()) in allow}
+    swhy = ust.struct_edit_problem(old, new, tr, allowed=allow_structs)
     if swhy:
         return swhy
     o_all = [(h, o_spans[k]) for k, h in enumerate(o_hdr) if h[0] not in allow]
@@ -4051,6 +4057,279 @@ def delegate_record_positions(pkg, kinds, cls_export, decl, dname):
     if any(w not in kids for w in want):
         return None
     return [fe["index"] + 1] + [kids[w] for w in want] + [hds[0]["index"] + 1]
+
+
+def struct_declaration_export(pkg, kinds, hit, sname):
+    """The class's `Struct` export named `sname` (a struct declaration's export is a member of the class)."""
+    return [e for e in pkg.exports if kinds.get(e["index"] + 1) == "Struct"
+            and e["outer"] == hit["index"] + 1 and pkg.name(e["name"]).lower() == sname.lower()]
+
+
+def resolve_struct_base(pkg, kinds, sname, base):
+    """The signed reference a struct's `extends <base>` carries: this package's Struct export or its import."""
+    if not base:
+        return 0
+    want = base.lower()
+    cands = [e["index"] + 1 for e in pkg.exports if kinds.get(e["index"] + 1) == "Struct"
+             and pkg.name(e["name"]).lower() == want]
+    imps = [-(i + 1) for i, imp in enumerate(pkg.imports)
+            if pkg.name(imp["class"]) == "Struct" and pkg.name(imp["name"]).lower() == want]
+    if len(cands) == 1 and not imps:
+        return cands[0]
+    if len(imps) == 1 and not cands:
+        return imps[0]
+    raise ValueError("the base %r resolves to %d Struct export(s) and %d import(s); cannot write Super"
+                     % (base, len(cands), len(imps)))
+
+
+_STRUCT_MEMBER_TYPES = None
+
+
+def _struct_member_types_csv():
+    """`{struct (lower): [declared member type]}` from the committed struct-member census."""
+    global _STRUCT_MEMBER_TYPES
+    if _STRUCT_MEMBER_TYPES is None:
+        out = collections.defaultdict(list)
+        path = os.path.join(ROOT, "inventory", "struct_members.csv")
+        if os.path.exists(path):
+            with open(path, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    if row.get("struct"):
+                        out[row["struct"].lower()].append(row.get("type") or "")
+        _STRUCT_MEMBER_TYPES = out
+    return _STRUCT_MEMBER_TYPES
+
+
+def struct_type_word(name, decl_map=None, seen=None):
+    """The `StructProperty` type word: `0x400000` when the struct's closure holds a `string` or `array<...>`.
+
+    Measured on **1,006 of 1,006** class-level `StructProperty` records in `inventory/class_var_records.csv`:
+    the bit is set exactly for a struct whose own or nested members include a `string` (or `name`? no -- a
+    `name`/class/object/pointer member does not set it: `HitFxData`, `AnimRep`, `Orientation` stay 0) or an
+    `array<...>` member. `decl_map` is the edited text's own struct declarations when the struct is not in the
+    census yet (an inline one a run is adding); otherwise the committed `inventory/struct_members.csv` is read.
+    """
+    key = (name or "").strip().split(".")[-1].lower()
+    seen = set() if seen is None else seen
+    if not key or key in seen:
+        return 0
+    seen.add(key)
+    members = (decl_map or {}).get(key)
+    if members is None:
+        members = _struct_member_types_csv().get(key)
+    for typ in members or ():
+        t = re.sub(r"\s+", " ", (typ or "").strip()).lower()
+        t = re.sub(r"^(?:struct|enum)\s+", "", t)
+        if t.startswith("string") or re.match(r"^array\s*<", t):
+            return 0x400000
+        base = t.split()[-1] if t else ""
+        if base in ("int", "bool", "byte", "float", "name", "pointer", "string") or not base:
+            continue
+        if base.startswith(("class<", "object", "actor")) or base in ("object", "class"):
+            continue
+        if struct_type_word(base, decl_map, seen):
+            return 0x400000
+    return 0
+
+
+def add_struct_export(pkg, kinds, blobs, hit, cls_name, sname, sdecl, new_text, pname, st, problems,
+                      link=None, name_flags=None):
+    """Append the `Struct` export an inline `struct NAME { ... } Var;` declaration compiles to, with its members.
+
+    Shared by `--add PACKAGE/CLASS.var:NAME=FILE` for a `var` that declares its `struct` inline
+    (`var struct BeaconInfo { ... } Beacons[32];`, 2 over the corpus): the `Struct` export is a member of the
+    class chain whose front is `[0][Super][Next][0][Children][FriendlyName]` followed by the `StructFlags` dword
+    and 12 zero bytes (`inventory/struct_exports.csv`), each declared member is a property record whose `outer`
+    is the `Struct` export and whose `Next` chains in declaration order, and the `var` record's type reference
+    names the new export. `sdecl` is the parsed declaration (`uscript-structs.py`), `new_text` the class text
+    with it in place. Returns `(new_index, link_next)` or `(None, None)` with the reason appended to `problems`.
+    """
+    if sdecl.get("problems"):
+        problems.append("%s.struct %s: %s" % (cls_name, sname, "; ".join(sdecl["problems"])))
+        return None, None
+    try:
+        base_ref = resolve_struct_base(pkg, kinds, sname, sdecl.get("base"))
+    except ValueError as exc:
+        problems.append("%s.struct %s: %s" % (cls_name, sname, exc))
+        return None, None
+    words = PROPERTY_WORDS or load_type_words()
+    anc = ancestor_texts(pkg, hit, os.path.dirname(getattr(pkg, "path", "") or ""))
+    specs = []
+    for m in sdecl["members"]:
+        if m.get("inline"):
+            problems.append("%s.struct %s: member %s declares an inline `%s`; not built here"
+                            % (cls_name, sname, m["name"], m["inline"].get("kind")))
+            return None, None
+        bad = uv.unfitted(m["modifiers"])
+        if bad:
+            problems.append("%s.struct %s member %s: modifier(s) %s have no measured bit"
+                            % (cls_name, sname, m["name"], ", ".join(bad)))
+            return None, None
+        try:
+            kind_k, ref_type = property_kind(m["type"], pkg, kinds)
+            dim = resolve_dim(m.get("dim"), new_text, anc) if m.get("dim") is not None else 1
+            if dim is None:
+                raise ValueError("the declared dimension [%s] does not resolve" % m.get("dim"))
+            word = type_word(kind_k, ref_type, words)
+            if word is None:
+                raise ValueError("the type-word census carries two words for %r" % ref_type)
+            if (kind_k, (ref_type or "").lower()) not in words:
+                modal = words.get((kind_k, ""))
+                if modal:
+                    word = modal
+                elif kind_k == "StructProperty" and ref_type:
+                    dmap = {x["name"].lower(): [mm["type"] for mm in x["members"]]
+                            for x in ust.parse_struct_decls(new_text)}
+                    word = struct_type_word(ref_type, dmap)
+                elif kind_k == "ArrayProperty" and ref_type:
+                    raise ValueError("the census carries no flag word for the %s type %r" % (kind_k, ref_type))
+        except ValueError as exc:
+            problems.append("%s.struct %s member %s: %s" % (cls_name, sname, m["name"], exc))
+            return None, None
+        inner = None
+        if kind_k == "ArrayProperty":
+            try:
+                ek, _eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, ref_type)
+            except ValueError as exc:
+                problems.append("%s.struct %s member %s: %s" % (cls_name, sname, m["name"], exc))
+                return None, None
+            if (ek, (ref_type or "").lower()) not in words:
+                modal = words.get((ek, ""))
+                if modal:
+                    eword = modal
+                else:
+                    problems.append("%s.struct %s member %s: the census carries no flag word for the element "
+                                    "type %r (%s)" % (cls_name, sname, m["name"], ref_type, ek))
+                    return None, None
+            inner_cls = property_class_import(pkg, ek)
+            if inner_cls is None:
+                problems.append("%s.struct %s member %s: the imports name no %s record class"
+                                % (cls_name, sname, m["name"], ek))
+                return None, None
+            inner = {"kind": ek, "class": inner_cls, "num": None,
+                     "payload": property_payload(0, eword, erefnum, 1, emeta, ek)}
+        kcls = property_class_import(pkg, kind_k)
+        if kcls is None:
+            problems.append("%s.struct %s member %s: the imports name no %s record class"
+                            % (cls_name, sname, m["name"], kind_k))
+            return None, None
+        specs.append({"d": m, "kind": kind_k, "ref_type": ref_type, "dim": dim, "word": word,
+                      "inner": inner, "kcls": kcls, "cat": uv.category_name(m, sname),
+                      "cat_index": 0, "name_index": None, "num": None})
+    scls = property_class_import(pkg, "Struct")
+    if scls is None:
+        problems.append("%s.struct %s: the imports name no Struct record class" % (cls_name, sname))
+        return None, None
+    # Names: the struct's own, every member's name, and every Category it writes.
+    def _name_index(token):
+        idx = next((i for i in range(len(pkg.names or [])) if pkg.name(i).lower() == token.lower()), None)
+        if idx is None:
+            idx = len(pkg.names)
+            pkg.names.append((token, NAME_FLAGS if name_flags is None else name_flags))
+            st["add_names"] = st.get("add_names", 0) + 1
+        return idx
+    name_index = _name_index(sname)
+    for sp in specs:
+        sp["name_index"] = _name_index(sp["d"]["name"])
+        if sp["cat"] is not None:
+            sp["cat_index"] = _name_index(sp["cat"])
+    struct_num = len(pkg.exports) + 1
+    cursor = struct_num + 1
+    for sp in specs:
+        sp["num"] = cursor
+        cursor += 1
+        if sp["inner"] is not None:
+            sp["inner"]["num"] = cursor
+            cursor += 1
+    # Link the Struct export into the class's Children chain by declaration position (the chain visits
+    # members in descending text position, as `add_enum_export` does for an Enum).
+    pred, forced_next = None, None
+    link_rec = None
+    tagged = [l for l in list(link or []) if len(l) > 4
+              and l[4].split(":", 1)[-1].lower() == sname.lower()]
+    for lrec in (tagged or list(link or [])):
+        owner_name, own_name, kind_want, slot_want = lrec[:4]
+        cand = next((c for c in pkg.exports
+                     if pkg.name(c["name"]).lower() == own_name.lower()
+                     and kinds.get(c["index"] + 1) == kind_want
+                     and (not owner_name or (0 < c["outer"] <= len(pkg.exports)
+                                             and pkg.name(pkg.exports[c["outer"] - 1]["name"]).lower()
+                                             == owner_name.lower()))), None)
+        if cand is not None:
+            link_rec = (cand, slot_want)
+            break
+    if link_rec is not None:
+        pred = None if link_rec[1] == 3 else link_rec[0]
+    else:
+        chain = member_chain(pkg, kinds, blobs, hit)
+        starts = {d["name"].lower(): d["start"] for d in ust.parse_struct_decls(new_text)}
+        s_pos = [i for i, (_n, k, _x) in enumerate(chain) if k == "Struct"]
+        if s_pos:
+            target = None
+            for i in s_pos:
+                st_start = starts.get(pkg.name(chain[i][0]["name"]).lower(), 0)
+                if st_start < sdecl["start"]:
+                    target = i
+                    break
+            if target is not None:
+                forced_next = chain[target][0]["index"] + 1
+                pred = chain[target - 1][0] if target > 0 else None
+            else:
+                last_i = s_pos[-1]
+                pred = chain[last_i][0]
+                forced_next = chain[last_i][2]
+        elif chain:
+            pred = chain[-1][0]
+            forced_next = chain[-1][2]
+    try:
+        link_next = link_member(pkg, blobs, hit, pred, struct_num, st, new_next=forced_next)
+    except (ValueError, IndexError, sd.Refused, struct.error) as exc:
+        problems.append("%s.struct %s: the chain does not link (%s)" % (cls_name, sname, exc))
+        return None, None
+    rec_flags = export_flags(pkg, kinds)
+    first_member = specs[0]["num"] if specs else 0
+    payload = (b"".join(pw.write_index(v) for v in (0, base_ref, link_next, 0, first_member, name_index))
+               + struct.pack("<I", ust.struct_flags_word(sdecl["mods"])) + b"\x00" * 12)
+    pkg.exports.append({"index": struct_num - 1, "class": scls, "super": base_ref,
+                        "outer": hit["index"] + 1, "name": name_index, "flags": rec_flags,
+                        "size": len(payload), "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+    blobs[struct_num - 1] = payload
+    kinds[struct_num] = "Struct"
+    st["add_rows"] = st.get("add_rows", 0) + 1
+    for i, sp in enumerate(specs):
+        m_num = sp["num"]
+        mnext = specs[i + 1]["num"] if i + 1 < len(specs) else 0
+        kind_k = sp["kind"]
+        ref = sp["inner"]["num"] if sp["inner"] is not None else (
+            type_reference(pkg, kinds, sp["ref_type"]) if sp["ref_type"] else 0)
+        meta = type_reference(pkg, kinds, "Class") if kind_k == "ClassProperty" else 0
+        # Every struct member record the corpus ships carries 0x80000 (854 of 854; a class-level `var` does
+        # not): the member-record baseline bit, measured over `inventory/struct_exports.csv`'s members.
+        flags = (sp["word"] | uv.rule_bits(sp["d"]["modifiers"]) | 0x80000) & 0xFFFFFFFF
+        if sp["cat"] is not None:
+            flags |= 0x1
+        mpay = (pw.write_index(0) + pw.write_index(0) + pw.write_index(mnext)
+                + struct.pack("<i", sp["dim"]) + struct.pack("<I", flags)
+                + pw.write_index(sp["cat_index"])
+                + ((pw.write_index(meta) if meta else b"")
+                   + (pw.write_index(ref) if (ref or kind_k == "ByteProperty") else b"")))
+        pkg.exports.append({"index": m_num - 1, "class": sp["kcls"], "super": 0,
+                            "outer": struct_num, "name": sp["name_index"], "flags": rec_flags,
+                            "size": len(mpay),
+                            "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+        blobs[m_num - 1] = mpay
+        kinds[m_num] = kind_k
+        st["add_rows"] = st.get("add_rows", 0) + 1
+        if sp["inner"] is not None:
+            inum = sp["inner"]["num"]
+            pkg.exports.append({"index": inum - 1, "class": sp["inner"]["class"], "super": 0,
+                                "outer": m_num, "name": sp["name_index"], "flags": rec_flags,
+                                "size": len(sp["inner"]["payload"]),
+                                "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+            blobs[inum - 1] = sp["inner"]["payload"]
+            kinds[inum] = sp["inner"]["kind"]
+            st["add_rows"] = st.get("add_rows", 0) + 1
+    return struct_num - 1, link_next
 
 
 def add_enum_export(pkg, kinds, blobs, hit, cls_name, ename, de, new_text, pname, st, problems,
@@ -4923,7 +5202,12 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     if eprobs:
                         problems.extend("%s: %s" % (pname, x) for x in eprobs)
                         continue
-                    sprobs = apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
+                    allowed_structs = {_d["inline"]["name"].lower()
+                                       for _d in uv.parse_class_vars(new, masked=uv.active_arms(new))[0]
+                                       if _d.get("inline") and _d["inline"]["kind"] == "struct"
+                                       and _d["name"].lower() in var_adds}
+                    sprobs = apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes,
+                                                allowed=allowed_structs)
                     if sprobs:
                         problems.extend("%s: %s" % (pname, x) for x in sprobs)
                         continue
@@ -5071,6 +5355,50 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     continue
                 cascade.add(eref)
                 st["dropped_enum"] = eref
+            if decl_now and decl_now.get("inline") and decl_now["inline"]["kind"] == "struct":
+                sname = decl_now["inline"]["name"]
+                sexps = struct_declaration_export(pkg, kinds, hit, sname)
+                if len(sexps) != 1:
+                    problems.append("%s.var %s: its inline `struct %s` reads %d Struct export(s)"
+                                    % (cls_name, vname, sname, len(sexps)))
+                    continue
+                sref = sexps[0]["index"] + 1
+                _tw = property_tail(blobs[exp["index"]], prop_front(blobs[exp["index"]])[1])
+                srefs = [v for _o, v in _tw[2]] if _tw else []
+                if sref not in srefs:
+                    problems.append("%s.var %s: the inline `struct %s` is not the Struct export its record "
+                                    "references (export %d)" % (cls_name, vname, sname, sref))
+                    continue
+                newset = {sref}
+                fr = [sref]
+                while fr:
+                    h = fr.pop()
+                    for x in pkg.exports:
+                        if x["index"] + 1 in newset or x["index"] + 1 in cascade:
+                            continue
+                        if x["outer"] == h:
+                            newset.add(x["index"] + 1)
+                            fr.append(x["index"] + 1)
+                others = []
+                for x in pkg.exports:
+                    if x["index"] + 1 in cascade or x["index"] + 1 in newset:
+                        continue
+                    if x["class"] in newset or x["outer"] in newset or x["super"] in newset:
+                        others.append("export %d's class/outer/super" % (x["index"] + 1))
+                    if kinds.get(x["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"}):
+                        px = blobs.get(x["index"])
+                        if not px:
+                            continue
+                        tx = property_tail(px, prop_front(px)[1])
+                        if tx and any(v in newset for _o, v in tx[2]):
+                            others.append("%s %s" % (kinds.get(x["index"] + 1), pkg.name(x["name"])))
+                if others:
+                    problems.append("%s.var %s: its inline `struct %s` (export %d) is still named by %s; a "
+                                    "record that names the struct keeps it"
+                                    % (cls_name, vname, sname, sref, ", ".join(others[:3])))
+                    continue
+                cascade |= newset
+                st["dropped_struct"] = sref
             kid = child_text_export(pkg, hit)
             if kid is None:
                 problems.append("%s: %s carries no ScriptText to edit" % (pname, cls_name))
@@ -5752,29 +6080,47 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 problems.append("%s already exports a property %r" % (cls_name, vname))
                 continue
             if d.get("inline"):
-                if d["inline"]["kind"] != "enum":
+                if d["inline"]["kind"] == "struct":
+                    sname2 = d["inline"]["name"]
+                    if struct_declaration_export(pkg, kinds, hit, sname2):
+                        problems.append("%s already exports a struct %r" % (cls_name, sname2))
+                        continue
+                    sdecls = [x for x in ust.parse_struct_decls(new_text)
+                              if x["name"].lower() == sname2.lower()
+                              and d["span"][0] <= x["start"] and x["end"] <= d["span"][1]]
+                    if len(sdecls) != 1:
+                        problems.append("%s.var %s: the inline `struct %s` reads %d declarations"
+                                        % (cls_name, vname, sname2, len(sdecls)))
+                        continue
+                    sidx, _slink = add_struct_export(pkg, kinds, blobs, hit, cls_name, sname2, sdecls[0],
+                                                     new_text, pname, st, problems, link=link,
+                                                     name_flags=name_flags)
+                    if sidx is None:
+                        continue
+                elif d["inline"]["kind"] == "enum":
+                    iename = d["inline"]["name"]
+                    if enum_declaration_export(pkg, kinds, hit, iename):
+                        problems.append("%s already exports an enum %r" % (cls_name, iename))
+                        continue
+                    nde = [x for x in ue.parse_enum_decls(new_text)
+                           if x["name"].lower() == iename.lower()
+                           and d["span"][0] <= x["start"] < d["span"][1]]
+                    if len(nde) != 1:
+                        problems.append("%s.var %s: the inline `enum %s` reads %d declarations"
+                                        % (cls_name, vname, iename, len(nde)))
+                        continue
+                    if nde[0]["problems"] or not nde[0]["entries"]:
+                        problems.append("%s.var %s: the inline `enum %s` %s"
+                                        % (cls_name, vname, iename,
+                                           "; ".join(nde[0]["problems"]) or "declares no entries"))
+                        continue
+                    eidx, _elink = add_enum_export(pkg, kinds, blobs, hit, cls_name, iename, nde[0], new_text,
+                                                   pname, st, problems, link=link, name_flags=name_flags)
+                    if eidx is None:
+                        continue
+                else:
                     problems.append("%s.var %s: an inline `%s` is an export of its own; not built here"
                                     % (cls_name, vname, d["inline"]["kind"]))
-                    continue
-                iename = d["inline"]["name"]
-                if enum_declaration_export(pkg, kinds, hit, iename):
-                    problems.append("%s already exports an enum %r" % (cls_name, iename))
-                    continue
-                nde = [x for x in ue.parse_enum_decls(new_text)
-                       if x["name"].lower() == iename.lower()
-                       and d["span"][0] <= x["start"] < d["span"][1]]
-                if len(nde) != 1:
-                    problems.append("%s.var %s: the inline `enum %s` reads %d declarations"
-                                    % (cls_name, vname, iename, len(nde)))
-                    continue
-                if nde[0]["problems"] or not nde[0]["entries"]:
-                    problems.append("%s.var %s: the inline `enum %s` %s"
-                                    % (cls_name, vname, iename,
-                                       "; ".join(nde[0]["problems"]) or "declares no entries"))
-                    continue
-                eidx, _elink = add_enum_export(pkg, kinds, blobs, hit, cls_name, iename, nde[0], new_text,
-                                               pname, st, problems, link=link, name_flags=name_flags)
-                if eidx is None:
                     continue
             mods = tuple(sorted(set(d["modifiers"])))
             bad_mods = uv.unfitted(mods)
@@ -5796,12 +6142,17 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if (kind_k, (ref_type or "").lower()) not in words:
                 # the census keys a type word per `(kind, type)`; an `array<X>` element the census holds no row for
                 # (`array<byte>`) still takes the kind's own word -- every `ArrayProperty` and `StrProperty` row in
-                # `inventory/property_record.csv` reads `0x400000`. A struct type the census has no row for is
-                # refused rather than written with a 0 word: that bit is a property of the type, not of the kind.
+                # `inventory/property_record.csv` reads `0x400000`. A struct type the census has no row for takes
+                # the measured struct rule (`struct_type_word`: 0x400000 iff the struct's closure holds a string
+                # or array, 1,006 of 1,006 class-level records); an array of a struct with no row is refused.
                 modal = words.get((kind_k, ""))
                 if modal:
                     word = modal
-                elif kind_k in ("StructProperty", "ArrayProperty") and ref_type:
+                elif kind_k == "StructProperty" and ref_type:
+                    dmap = {x["name"].lower(): [mm["type"] for mm in x["members"]]
+                            for x in ust.parse_struct_decls(new_text)}
+                    word = struct_type_word(ref_type, dmap)
+                elif kind_k == "ArrayProperty" and ref_type:
                     problems.append("%s.var %s: the census carries no flag word for the %s type %r"
                                     % (cls_name, vname, kind_k, ref_type))
                     continue
@@ -8291,6 +8642,27 @@ def run_roundtrip(args, bodies, conflicts):
                         eexp = enum_declaration_export(pkg0, kinds, cls_export, inline["name"])
                         if len(eexp) == 1:
                             at = [eexp[0]["index"] + 1] + at
+                        else:
+                            at = None
+                    elif inline.get("kind") == "struct" and cls_export is not None:
+                        sexp = struct_declaration_export(pkg0, kinds, cls_export, inline["name"])
+                        sdecl = next((x for x in ust.parse_struct_decls(texts[key][0] if key else "")
+                                      if x["name"].lower() == inline["name"].lower()
+                                      and vd["span"][0] <= x["start"] and x["end"] <= vd["span"][1]), None)
+                        if len(sexp) == 1 and sdecl is not None:
+                            seq = [sexp[0]["index"] + 1]
+                            snum = seq[0]
+                            for md in sdecl["members"]:
+                                mrec = next((k for k in pkg0.exports
+                                             if k["outer"] == snum
+                                             and kinds.get(k["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"})
+                                             and pkg0.name(k["name"]).lower() == md["name"].lower()), None)
+                                if mrec is None:
+                                    seq = None
+                                    break
+                                seq.append(mrec["index"] + 1)
+                                seq += [k["index"] + 1 for k in pkg0.exports if k["outer"] == mrec["index"] + 1]
+                            at = (seq + at) if seq is not None else None
                         else:
                             at = None
                 else:

@@ -167,7 +167,7 @@ def struct_renames(old, new):
     return out
 
 
-def struct_edit_problem(old, new, renames=None):
+def struct_edit_problem(old, new, renames=None, allowed=()):
     """`None` when `new` changes only struct modifiers and existing members' modifiers/category; else why.
 
     The change loop compiles a struct's modifier words into its `StructFlags` dword, an `extends` base change
@@ -200,13 +200,19 @@ def struct_edit_problem(old, new, renames=None):
     for d in list(olds) + list(news):
         if d["problems"]:
             return "struct %s: %s" % (d["name"], "; ".join(d["problems"]))
+    allow = {str(a).lower() for a in (allowed or ())}
     if set(om) != set(n_by_old):
         add = sorted(set(n_by_old) - set(om))
         gone = sorted(set(om) - set(n_by_old))
-        return ("the edit adds or removes a struct declaration (%s); a `Struct` export is a record of its own and "
-                "a text edit compiles an existing struct's modifiers and member records, not the set "
-                "(docs/COMPILE.md)"
-                % (", ".join(["+" + x for x in add] + ["-" + x for x in gone]) or "?"))
+        if add and not gone and all(x in allow for x in add):
+            # a `--add ...var:NAME=FILE` inline struct: its `Struct` export is written by the add path
+            for x in add:
+                n_by_old.pop(x, None)
+        else:
+            return ("the edit adds or removes a struct declaration (%s); a `Struct` export is a record of its own and "
+                    "a text edit compiles an existing struct's modifiers and member records, not the set "
+                    "(docs/COMPILE.md)"
+                    % (", ".join(["+" + x for x in add] + ["-" + x for x in gone]) or "?"))
     tr = dict(renames or {})
     for o, nd in sren.items():
         tr.setdefault(o, nd["name"])
