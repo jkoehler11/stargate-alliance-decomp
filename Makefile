@@ -89,7 +89,7 @@ help:
 	@echo "  struct-exports  the `Struct` export: six-value front, StructFlags (native/export/init), one property record per member, 178 of 178, dimensions 854 of 854 (needs the dump)"
 	@echo "  struct-type-words  the StructProperty type word: 0x400000 iff the struct's closure holds a string or array, 1,006 of 1,006 (no dump)"
 	@echo "  class-flags class-group     a class declaration's modifier words -> the ClassFlags dword (own and inherited bits, nearest declaration wins), 2,204 of 2,204, flags position for 115 unlocated classes (no dump for --check)"
-	@echo "  class-group     the class record closing group: ConfigName, categories list, Within against the declaration (984 located classes, no dump for --check)"
+	@echo "  class-group     the class record closing group: ConfigName, categories list, Within, dependency packages against the declaration (1,657 located classes, no dump for --check)"
 	@echo "  replication-blocks  a class text's `replication { }` and `persistent` list -> property 0x20/0x80000 and the Net/NetReliable pair, 152 classes (needs the dump)"
 	@echo "  rep-conditions  a class's own Script is its compiled replication conditions, and a Net function's RepOffset is an expanded offset in it; 342 Net functions (needs the dump)"
 	@echo "  signature-records  a function declaration's parameter, return and local records: the Children chain rule, 21,126 records, 2 differ, 45 chain (needs the dump)"

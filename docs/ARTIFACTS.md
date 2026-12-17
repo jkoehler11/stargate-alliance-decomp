@@ -92,7 +92,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/class_flags_rule.csv` | 16 | 7 | `make class-flags` |
 | `inventory/class_graph.csv` | 32 | 11 | `make class-graph` |
 | `inventory/class_group_after_scan.csv` | 1700 | 20 | `make class-group-after-scan` |
-| `inventory/class_group_rule.csv` | 1657 | 17 | `make class-group` |
+| `inventory/class_group_rule.csv` | 1657 | 19 | `make class-group` |
 | `inventory/class_group_stop.csv` | 1883 | 16 | `make class-group-after-scan` |
 | `inventory/class_installer_callers.csv` | 724 | 19 | `make ci` |
 | `inventory/class_interface_behaviour.csv` | 233 | 24 | `make ci` |

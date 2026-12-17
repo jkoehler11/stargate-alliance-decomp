@@ -2233,6 +2233,149 @@ def class_config_expected(own_mods, ancestors):
     return DEFAULT_CONFIG_NAME
 
 
+CLASS_DEPENDS_WORDS = frozenset(("dependson",))
+
+
+def class_depends_words(mods):
+    """The class names a declaration's `dependsOn(...)` tokens name, lowercased, sorted (a set of tokens).
+
+    `dependsOn(Class)` is a compile-time package hint; the class record's own dependency names array is the
+    ancestor package chain (`class_dependencies`), not this list.
+    """
+    out = set()
+    for m in mods or ():
+        low = str(m).strip().lower()
+        if low.startswith("dependson(") and low.endswith(")"):
+            for x in low[10:-1].split(","):
+                x = x.strip()
+                if x:
+                    out.add(x)
+    return sorted(out)
+
+
+def class_dependencies(pkg_name, cls_name, sup=None, cap=64):
+    """The class record's dependency package names: the ancestor package chain, own package first.
+
+    Measured on the 1,657 located class records (`inventory/class_group_rule.csv`, `deps_ok`): the closing
+    group's first names array equals the deduplicated packages of the class's own package and its `Super`
+    chain (`inventory/classes.csv`, `package_of_super`/`super`) in that order on 1,657 of 1,657.
+    """
+    sup = class_super_map() if sup is None else sup
+    out, cur, seen = [], (pkg_name.lower(), cls_name.lower()), set()
+    while len(out) < cap and cur not in seen:
+        seen.add(cur)
+        if cur[0] and cur[0] not in out:
+            out.append(cur[0])
+        nxt = sup.get(cur)
+        if not nxt or not nxt[1]:
+            break
+        cur = nxt
+    return out
+
+
+_CLASS_PKGS = None
+
+
+def class_name_packages():
+    """`{class_lower: [package_lower, ...]}` from `inventory/classes.csv` (a name may be declared twice)."""
+    global _CLASS_PKGS
+    if _CLASS_PKGS is None:
+        _CLASS_PKGS = collections.defaultdict(list)
+        cpath = os.path.join(ROOT, "inventory", "classes.csv")
+        if os.path.exists(cpath):
+            with open(cpath, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    p = (row.get("package") or "").lower()
+                    c = (row.get("class") or "").lower()
+                    if p and c and p not in _CLASS_PKGS[c]:
+                        _CLASS_PKGS[c].append(p)
+    return _CLASS_PKGS
+
+
+_GROUP_ROWS = None
+
+
+def class_group_rows():
+    """`{(package_lower, class_lower): row}` of `inventory/class_group_rule.csv` (the located groups)."""
+    global _GROUP_ROWS
+    if _GROUP_ROWS is None:
+        _GROUP_ROWS = {}
+        cpath = os.path.join(ROOT, "inventory", "class_group_rule.csv")
+        if os.path.exists(cpath):
+            with open(cpath, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    _GROUP_ROWS[(row["package"].lower(), row["class"].lower())] = row
+    return _GROUP_ROWS
+
+
+def ensure_class_import(pkg, cls_name, cls_pkg, name_flags=None):
+    """The negative import index for a `Class` reference to `cls_name` declared in `cls_pkg`, appending rows.
+
+    The measured row shape (`Engine`, `StargateGame`, `StargateMenus`, `Fire` imports): a class import is
+    `{class_package: Core, class: Class, outer: -<package import>, name: <class>}` and the package import is
+    `{class_package: Core, class: Package, outer: 0, name: <package>}`. A missing package import is appended
+    first, so every existing negative index is unchanged.
+    """
+    low = (cls_name or "").lower()
+    flags = NAME_FLAGS if name_flags is None else name_flags
+    for j, imp in enumerate(pkg.imports or ()):
+        if pkg.name(imp["name"]).lower() == low and pkg.name(imp["class"]) == "Class":
+            return -(j + 1)
+    pj = None
+    for j, imp in enumerate(pkg.imports or ()):
+        if (pkg.name(imp["name"]).lower() == (cls_pkg or "").lower()
+                and pkg.name(imp["class"]) == "Package"):
+            pj = -(j + 1)
+            break
+    if pj is None:
+        cp_core = ensure_name(pkg, "Core", flags)
+        cl_pkg = ensure_name(pkg, "Package", flags)
+        nm_pkg = ensure_name(pkg, cls_pkg, flags)
+        pkg.imports.append({"class_package": cp_core, "class": cl_pkg, "package": 0, "outer": 0,
+                            "name": nm_pkg})
+        pj = -len(pkg.imports)
+    cp_core = ensure_name(pkg, "Core", flags)
+    cl_cls = ensure_name(pkg, "Class", flags)
+    nm_cls = ensure_name(pkg, cls_name, flags)
+    pkg.imports.append({"class_package": cp_core, "class": cl_cls, "package": pj & 0xFFFFFFFF,
+                        "outer": pj, "name": nm_cls})
+    return -len(pkg.imports)
+
+
+def resolve_class_ref(pkg, kinds, name, name_flags=None):
+    """The signed class reference a class name resolves to: this package's `Class` export or a `Class` import.
+
+    Same shape as `type_reference`: a same-package `Class` export is a positive export number and an import
+    whose own class is `Class` is a negative import index. A name the package carries nowhere gets a package
+    import and class import row appended (`ensure_class_import`), its declaring package read from
+    `inventory/classes.csv`; a name declared by two packages is refused rather than guessed.
+    """
+    if not name:
+        return 0
+    low = name.rsplit(".", 1)[-1].strip().lower()
+    for e in pkg.exports or ():
+        if kinds.get(e["index"] + 1) == "Class" and pkg.name(e["name"]).lower() == low:
+            return e["index"] + 1
+    for j, imp in enumerate(pkg.imports or ()):
+        if pkg.name(imp["name"]).lower() == low and pkg.name(imp["class"]) == "Class":
+            return -(j + 1)
+    pkgs = class_name_packages().get(low, [])
+    if len(pkgs) != 1:
+        raise ValueError("the class %r resolves to no Class export or import here and %d declaring "
+                         "package(s) in inventory/classes.csv; cannot write the class reference"
+                         % (name, len(pkgs)))
+    return ensure_class_import(pkg, name, pkgs[0], name_flags)
+
+
+def class_group_ref_name(pkg, ref):
+    """The object name a closing group's `Within` reference resolves to (import negative, export positive)."""
+    if ref < 0 and -ref <= len(pkg.imports or ()):
+        return pkg.name(pkg.imports[-ref - 1]["name"])
+    if ref > 0 and ref <= len(pkg.exports or ()):
+        return pkg.name(pkg.exports[ref - 1]["name"])
+    return ""
+
+
 def parse_class_group(pay, start, stop, nnames):
     """The class record's closing group at `[start, stop)`: names array, ref, ConfigName, list array, or None.
 
@@ -4994,11 +5137,12 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False, script_ok=Fals
         if c_old[0].lower() != c_new[0].lower():
             return ("the edit renames the class (%s -> %s); a class declaration's name is not compiled"
                     % (c_old[0], c_new[0]))
-        if (c_old[1].lower(), c_old[2].lower()) != (c_new[1].lower(), c_new[2].lower()):
-            return ("the edit changes the class declaration's extends/within (%s within %s -> %s within %s); "
-                    "only its modifier words compile into ClassFlags (docs/COMPILE.md)"
-                    % (c_old[1], c_old[2], c_new[1], c_new[2]))
-        bad_cls = [w for w in sorted(c_old[3] ^ c_new[3])
+        if c_old[1].lower() != c_new[1].lower():
+            return ("the edit changes the class declaration's extends (%s -> %s); a class's base is not "
+                    "compiled (docs/COMPILE.md)" % (c_old[1], c_new[1]))
+        changed_cls = {w for w in (c_old[3] ^ c_new[3])
+                       if w.split("(", 1)[0] not in CLASS_DEPENDS_WORDS}
+        bad_cls = [w for w in sorted(changed_cls)
                    if w.split("(", 1)[0] not in CLASS_FLAG_WORDS and w.split("(", 1)[0] not in CLASS_GROUP_WORDS]
         if bad_cls:
             return ("the edit changes class modifier word(s) %s that have no measured ClassFlags or closing-group "
@@ -6624,7 +6768,7 @@ def apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st):
         return []
     cls = pkg.name(hit["name"])
     kinds_changed = {w.split("(", 1)[0] for w in (co[3] ^ cn[3])}
-    bad = sorted(kinds_changed - CLASS_FLAG_WORDS - CLASS_GROUP_WORDS)
+    bad = sorted(kinds_changed - CLASS_FLAG_WORDS - CLASS_GROUP_WORDS - CLASS_DEPENDS_WORDS)
     if bad:
         return ["%s: class modifier(s) %s have no measured ClassFlags rule" % (cls, ", ".join(bad))]
     if not (kinds_changed & CLASS_FLAG_WORDS):
@@ -6659,39 +6803,65 @@ def apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st):
 
 
 def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
-    """`problems`: write a class declaration's `config(NAME)` and `hidecategories`/`showcategories` edit.
+    """`problems`: write a class declaration's closing-group edit -- `config(NAME)`, categories, `Within`.
 
-    The record's closing group (`class_group_tables`, `parse_class_group`) carries the class's `ConfigName` and
-    its categories list. On the located classes (`inventory/class_group_rule.csv`): every declared
-    `config(NAME)` agrees with the record name case-insensitively (164 of 164), the classes declaring none
-    carry `class_config_expected` (nearest ancestor's declaration, else `System`) on 820 of 820, and the list
-    follows `class_categories` on 984 of 984. The writer checks the shipped bytes against the old declaration
-    before rewriting, writes the new name index (a name the table lacks is appended case-insensitively
-    matched, else as spelled) and the new list, and re-lays the group in place; adding or removing a
-    `config(...)` word moves the record name to the new chain's expectation. A group the census does not
-    locate is refused by name. The `ClassFlags` dword is left as it is: the 407 classes declaring `config(...)`
-    split 406/1 on bit 0x4 while 1,155 classes declaring no `config` also carry it, so no bit is attributed to
-    these words.
+    The record's closing group (`class_group_tables`, `parse_class_group`) carries four fields this rule
+    scores (`inventory/class_group_rule.csv`): the class's dependency package names (`class_dependencies`,
+    the deduplicated ancestor package chain, own package first -- 1,657 of 1,657 located records, order
+    included), `Within` (`within_expected`: own `within X`, else the nearest ancestor's, else `Object`),
+    `ConfigName` (`class_config_expected`) and the categories list (`class_categories`). The writer checks
+    each shipped field against the old declaration's rule before rewriting: `unsigned` `within` resolves a
+    class name to this package's `Class` export or a `Class` import (`resolve_class_ref`, appending imports
+    when the package carries none), a `config(NAME)` word moves the record name (a name the table lacks is
+    appended case-insensitively matched, else as spelled), and `hidecategories`/`showcategories` re-lays
+    the list. A group the census does not locate is refused by name. `dependsOn(...)` names are admitted
+    only when every target class's package is already in the dependency chain: the array itself is the
+    chain rule, and no shipped instance measures a `dependsOn` target from another package, so a dependsOn
+    edit changes the text and no record field (refused by name otherwise). The `ClassFlags` dword is left
+    as it is: the 407 classes declaring `config(...)` split 406/1 on bit 0x4 while 1,155 classes declaring
+    no `config` also carry it, so no bit is attributed to these words.
     """
     co, cn = class_declaration(old), class_declaration(new)
     if co is None or cn is None:
         return []
     oc, oh, osh = class_group_words(co[3])
     nc, nh, nsh = class_group_words(cn[3])
-    if (oc, oh, osh) == (nc, nh, nsh):
+    dep_old, dep_new = class_depends_words(co[3]), class_depends_words(cn[3])
+    ow, nw = (co[2] or "").strip(), (cn[2] or "").strip()
+    if (oc, oh, osh) == (nc, nh, nsh) and ow.lower() == nw.lower() and dep_old == dep_new:
         return []
     pname = os.path.splitext(os.path.basename(getattr(pkg, "path", "") or ""))[0].lower()
     cls = pkg.name(hit["name"])
     key = (pname, cls.lower())
+    deps = class_dependencies(key[0], key[1])
+    if dep_new != dep_old:
+        pkgs_map = class_name_packages()
+        for tgt in dep_new:
+            tp = pkgs_map.get(tgt.lower()) or []
+            if not tp:
+                return ["%s: dependsOn(%s) names no class inventory/classes.csv declares" % (cls, tgt)]
+            if not any(p in deps for p in tp):
+                return ["%s: dependsOn(%s) names package(s) %s the class's dependency array does not carry "
+                        "(the array is the ancestor package chain on 1,657 of 1,657); refused by name"
+                        % (cls, tgt, ", ".join(tp))]
+    # A dependsOn-only edit adds no record field: the dependency array is the ancestor chain, unchanged.
+    if (oc, oh, osh) == (nc, nh, nsh) and ow.lower() == nw.lower():
+        st["class_groups"] = st.get("class_groups", 0) + 1
+        return []
     pos = class_group_tables().get(key)
     if pos is None:
         return ["%s: the class record's closing group is not located (inventory/class_group_rule.csv); a "
-                "config/hidecategories/showcategories edit compiles only where the group parses" % cls]
+                "config/hidecategories/showcategories/within edit compiles only where the group parses"
+                % cls]
     start, stop = pos
     pay = blobs[hit["index"]]
     g = parse_class_group(pay, start, stop, len(pkg.names or ()))
     if g is None:
         return ["%s: the class record's closing group at %d..%d does not parse" % (cls, start, stop)]
+    rec_names = [pkg.name(v).lower() for v in g["names"]]
+    if rec_names != deps:
+        return ["%s: the record's dependency packages %s do not match the class chain rule (%s)"
+                % (cls, [pkg.name(v) for v in g["names"]], deps)]
     words, _posmap = class_flag_tables()
     anc = class_ancestor_words(key[0], key[1], words=words)
     exp_old_cfg = class_config_expected(co[3], anc)
@@ -6703,6 +6873,11 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
     if [x.lower() for x in rec_list] != [x.lower() for x in exp_old]:
         return ["%s: the record's categories %s do not follow the declaration rule (%s)"
                 % (cls, rec_list, exp_old)]
+    row = class_group_rows().get(key) or {}
+    exp_old_within = (row.get("within_expected") or (ow or "Object"))
+    if class_group_ref_name(pkg, g["ref"]).lower() != exp_old_within.lower():
+        return ["%s: the record's Within %r does not match the declaration rule (%s)"
+                % (cls, class_group_ref_name(pkg, g["ref"]), exp_old_within)]
     cfg_idx = g["cfg"]
     exp_new_cfg = class_config_expected(cn[3], anc)
     if exp_new_cfg.lower() != pkg.name(g["cfg"]).lower():
@@ -6711,7 +6886,19 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
     if ([x.lower() for x in oh] != [x.lower() for x in nh]
             or [x.lower() for x in osh] != [x.lower() for x in nsh]):
         list_idx = [class_group_name_index(pkg, st, x) for x in class_categories(cn[3], anc)]
-    group = class_group_bytes(g["names"], g["ref"], cfg_idx, list_idx)
+    ref_idx = g["ref"]
+    if nw:
+        exp_new_within = nw
+    else:
+        exp_new_within = (row.get("within_inherited") or "").strip() or "Object"
+    if exp_new_within.lower() != class_group_ref_name(pkg, g["ref"]).lower():
+        try:
+            ref_idx = resolve_class_ref(pkg, kinds, exp_new_within)
+        except ValueError as exc:
+            return ["%s: %s" % (cls, exc)]
+        if ref_idx == 0:
+            return ["%s: within %r resolves to no Class in the package" % (cls, exp_new_within)]
+    group = class_group_bytes(g["names"], ref_idx, cfg_idx, list_idx)
     if group == pay[start:stop]:
         return []
     blobs[hit["index"]] = pay[:start] + group + pay[stop:]
@@ -12059,13 +12246,16 @@ def check(_args):
                          ("class Probe extends Actor showcategories(object);", "showcategories"),
                          ("class Probe extends Actor safereplace;", "safereplace"),
                          ("class Probe extends Actor instanced;", "instanced"),
-                         ("class Probe extends Actor dontcollapsecategories;", "dontcollapsecategories")):
+                         ("class Probe extends Actor dontcollapsecategories;", "dontcollapsecategories"),
+                         ("class Probe extends Actor within Actor;", "within"),
+                         ("class Probe extends Actor dependsOn(Actor);", "dependsOn"),
+                         ("class Probe extends Actor within Actor dependsOn(Actor);", "within+dependsOn")):
         _cb2 = _cbase_t.replace("class Probe extends Actor;", new_t, 1)
         if uncompiled_edit_problem(_cbase_t, _cb2) is not None:
             print("FAIL uscript-package: a class declaration %s edit was refused: %r"
                   % (label, uncompiled_edit_problem(_cbase_t, _cb2)))
             return 1
-    for new_t, label in (("class Probe extends Actor dependsOn(Engine);", "unmodelled word"),
+    for new_t, label in (("class Probe extends Actor editinline;", "unmodelled word"),
                          ("class Probe extends Pawn;", "extends"),
                          ("class Other extends Actor;", "name")):
         _cb2 = _cbase_t.replace("class Probe extends Actor;", new_t, 1)
@@ -12076,6 +12266,33 @@ def check(_args):
                              "showcategories(x)"})
     if _gw != ("probe", ["object", "lighting"], ["x"]):
         print("FAIL uscript-package: class_group_words read %r" % (_gw,))
+        return 1
+    if (class_depends_words({"dependson(gui)", "dependson(actor,pawn)"}) != ["actor", "gui", "pawn"]
+            or class_group_words({"dependson(gui)"}) != (None, [], [])):
+        print("FAIL uscript-package: class_depends_words read %r"
+              % (class_depends_words({"dependson(gui)", "dependson(actor,pawn)"}),))
+        return 1
+    _dsup = {("p", "c"): ("q", "b"), ("q", "b"): ("q", "a"), ("q", "a"): ("", ""),
+             ("p", "own"): ("p", "c")}
+    if (class_dependencies("p", "c", sup=_dsup) != ["p", "q"]
+            or class_dependencies("q", "b", sup=_dsup) != ["q"]
+            or class_dependencies("p", "own", sup=_dsup) != ["p", "q"]):
+        print("FAIL uscript-package: class_dependencies does not follow the ancestor package chain")
+        return 1
+    class _RP:
+        def __init__(self):
+            self.exports = [{"index": 0, "name": 0}]
+            self.imports = [{"name": 2, "class": 3, "class_package": 4, "package": 0, "outer": 0}]
+            self.names = ["Object", "Sample", "Actor", "Class", "Core", "Package"]
+            self.path = "Sample.u"
+        def name(self, i):
+            return self.names[i]
+    _rp = _RP()
+    if (resolve_class_ref(_rp, {1: "Class"}, "Object") != 1
+            or resolve_class_ref(_rp, {1: "Class"}, "Actor") != -1
+            or class_group_ref_name(_rp, -1) != "Actor"
+            or class_group_ref_name(_rp, 1) != "Object"):
+        print("FAIL uscript-package: resolve_class_ref/class_group_ref_name read the wrong reference")
         return 1
     if class_categories({"showcategories(movement)", "hidecategories(new)"},
                         ({"hidecategories(movement,lighting)"},)) != ["lighting", "new"]:
