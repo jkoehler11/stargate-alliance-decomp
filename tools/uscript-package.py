@@ -204,6 +204,37 @@ def emit_state_codes(emit_dir):
     return out
 
 
+def emit_class_scripts(emit_dir):
+    """`{(package, class): (stream bytes, wide size, starts)}` from the emitter's `class_script_emit.csv`.
+
+    A class's own `Script` is the concatenation of one compiled expression per `if` entry of its
+    `replication { }` block plus the `0x47` marker (`docs/UNKNOWNS.md` U67); `starts` are the expanded offsets
+    the Net functions' `RepOffset` and the `0x20` property records carry. A row whose verdict is neither
+    `identical` nor `differ` (an unlocated class Script, a refused condition) contributes nothing here.
+    """
+    path = os.path.join(emit_dir, "class_script_emit.csv")
+    out = {}
+    if not os.path.exists(path):
+        return out
+    with open(path, newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            if row.get("package") == "(census)" or (row.get("verdict") or "") not in ("identical", "differ"):
+                continue
+            if not (row.get("ours") or "").strip():
+                continue
+            try:
+                blob = bytes.fromhex(row["ours"].strip())
+                size = int(row["size_ours"])
+                starts = [int(v) for v in (row.get("starts") or "").split("+") if v != ""]
+            except ValueError:
+                continue
+            key_pkg = row["package"].strip().lower()
+            if key_pkg.endswith(".u"):
+                key_pkg = key_pkg[:-2]
+            out[(key_pkg, row["class"].strip().lower())] = (blob, size, starts)
+    return out
+
+
 PLACEHOLDER = bytes([0x04, 0x0B, 0x47])     # the bare trailer: the body a new Function record carries until compiled
 
 
@@ -4151,7 +4182,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
     return problems
 
 
-def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
+def uncompiled_edit_problem(old, new, allowed=(), state_ok=False, script_ok=False):
     """`None` when `new` edits function/event bodies, a var's modifiers, an enum's members or `allowed`; else why.
 
     The change loop compiles function/event bodies into their `Function` payloads, a declaration's **modifier
@@ -4200,7 +4231,7 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     if ewhy:
         return ewhy
     rwhy = urep.condition_problem(ffr.live_text(old), ffr.live_text(new))
-    if rwhy:
+    if rwhy and not (script_ok and "changes replication condition" in rwhy):
         return rwhy
     try:
         tr = {k: v["name"] for k, v in ue.enum_renames(old, new).items()}
@@ -5745,6 +5776,9 @@ def class_script_starts(pkg, ce, cls):
     `inventory/rep_conditions.csv`). Its expanded offset -- each compact index operand widening to a four-byte
     slot -- is what `RepOffset` carries for the base declaration of a replicated function (U67).
     """
+    hit = _COMPILED_SCRIPTS.get((getattr(pkg, "package_name", "").lower(), cls.lower()))
+    if hit is not None:
+        return hit[2]
     row = _chain_rows().get((getattr(pkg, "package_name", "").lower(), cls.lower()))
     if row is None:
         return None
@@ -5779,6 +5813,117 @@ def net_property_offset(starts, ifs, name):
     return starts[hits[0]] & 0xFFFF
 
 
+_COMPILED_SCRIPTS = {}
+
+
+def apply_class_script_edits(pkg, kinds, ce, old, new, blobs, st, keep_sizes=False):
+    """`problems`: write the class's own `Script` from the emitter's compiled condition stream.
+
+    The class's serialised `Script` sits between the record front and the front's 42-byte tail
+    (`inventory/class_record_chain.csv`: `start = prefix_end + store_head - 42 - script_store`; the declared
+    expanded size is the dword at `start - 4`). `_COMPILED_SCRIPTS` carries the emitter's `(stream, wide size,
+    starts)` for the class's new text (`class_script_emit.csv`): the stream replaces the stored bytes and the
+    dword is rewritten. A Net `Function`'s `RepOffset` and a `0x20` property record's two-byte condition field
+    that equals an entry's old expanded start moves to the compiled start of the same entry (index order).
+    The condition *count* must be unchanged: an entry added or removed is refused here.
+    """
+    cls = pkg.name(ce["name"])
+    compiled = _COMPILED_SCRIPTS.get((getattr(pkg, "package_name", "").lower(), cls.lower()))
+    if compiled is None:
+        return []
+    a = urep.conditions(ffr.live_text(old))
+    b = urep.conditions(ffr.live_text(new))
+    if a == b:
+        return []
+    if len(a) != len(b):
+        return ["%s: the edit changes the number of replication conditions (%d -> %d); the class Script "
+                "writes a changed expression at an unchanged count of entries" % (cls, len(a), len(b))]
+    row = _chain_rows().get((getattr(pkg, "package_name", "").lower(), cls.lower()))
+    if row is None:
+        return ["%s: the class Script is not located (inventory/class_record_chain.csv)" % cls]
+    payload = blobs[ce["index"]]
+    pe = int(row["prefix_end"])
+    head = pe + int(row["store_head"])
+    stored = int(row["script_store"])
+    declared = int(row["script_len"])
+    start = head - 42 - stored
+    if start < 4 or start + stored + 42 != head:
+        return ["%s: the recorded class Script does not fit the payload (%d, %d)" % (cls, start, stored)]
+    if struct.unpack_from("<I", payload, start - 4)[0] != declared:
+        return ["%s: the front's script length dword does not read the recorded %d" % (cls, declared)]
+    stream, size, starts = compiled
+    if len(starts) != len(b):
+        return ["%s: the emitter's compiled condition starts (%d) do not match the %d conditions"
+                % (cls, len(starts), len(b))]
+    try:
+        old_starts, total, _roots = urep.class_condition_starts(payload[start:start + stored])
+    except Exception as exc:                                      # noqa: BLE001 - a refusal, named
+        return ["%s: the shipped class Script does not read (%s)" % (cls, exc)]
+    if total != declared or len(old_starts) != len(a):
+        return ["%s: the shipped Script reads %d starts of %d bytes for %d conditions; the front declares %d"
+                % (cls, len(old_starts), total, len(a), declared)]
+    out = bytearray(payload[:start - 4] + struct.pack("<I", size) + stream + payload[start + stored:])
+    if keep_sizes and len(out) != len(payload):
+        return ["%s: the compiled class Script changes the payload size %d -> %d under --keep-payload-sizes"
+                % (cls, len(payload), len(out))]
+    moved = []
+    for e in pkg.exports:
+        if kinds.get(e["index"] + 1) != "Function" or e["outer"] != ce["index"] + 1:
+            continue
+        pay = blobs[e["index"]]
+        foff = urep.flags_offset_from_end(pay)
+        if len(pay) < foff or not (struct.unpack_from("<I", pay, len(pay) - foff)[0] & 0x40):
+            continue
+        voff = len(pay) - 2
+        if voff < 0:
+            continue
+        val = struct.unpack_from("<H", pay, voff)[0]
+        if val == 0xFFFF:
+            continue
+        k = next((i for i, s0 in enumerate(old_starts) if s0 == val), None)
+        if k is None:
+            return ["%s.%s: the RepOffset %d is no condition start of the shipped Script"
+                    % (cls, pkg.name(e["name"]), val)]
+        if starts[k] != val:
+            blobs[e["index"]] = pay[:voff] + struct.pack("<H", starts[k] & 0xFFFF) + pay[voff + 2:]
+            moved.append("%s.RepOffset %d->%d" % (pkg.name(e["name"]), val, starts[k]))
+    for e in pkg.exports:
+        if kinds.get(e["index"] + 1) not in (PROPERTY_KINDS | {"PointerProperty"}):
+            continue
+        if e["outer"] != ce["index"] + 1:
+            continue
+        pay = blobs[e["index"]]
+        try:
+            _fv, fe = prop_front(pay)
+        except Exception:                                          # noqa: BLE001 - not a property front
+            continue
+        if fe + 8 > len(pay):
+            continue
+        if not (struct.unpack_from("<I", pay, fe + 4)[0] & 0x20):
+            continue
+        try:
+            _cat, off = sd.read_index(pay, fe + 8)
+        except Exception:                                          # noqa: BLE001 - refused by the reader
+            continue
+        if off + 2 > len(pay):
+            continue
+        val = struct.unpack_from("<H", pay, off)[0]
+        k = next((i for i, s0 in enumerate(old_starts) if s0 == val), None)
+        if k is None:
+            return ["%s.%s: the property's condition field %d is no condition start of the shipped Script"
+                    % (cls, pkg.name(e["name"]), val)]
+        if starts[k] != val:
+            blobs[e["index"]] = pay[:off] + struct.pack("<H", starts[k] & 0xFFFF) + pay[off + 2:]
+            moved.append("%s.%d %d->%d" % (pkg.name(e["name"]), 0x20, val, starts[k]))
+    blobs[ce["index"]] = bytes(out)
+    st["class_scripts"] = st.get("class_scripts", 0) + 1
+    if len(out) != len(payload):
+        st["resized"] = st.get("resized", 0) + 1
+    if moved:
+        st["rep_offsets_moved"] = st.get("rep_offsets_moved", 0) + len(moved)
+    return []
+
+
 def ancestor_declares(pkg, ce, fname, directory):
     """True when a class above `ce` declares a function named `fname` (so `ce`'s declaration overrides it)."""
     curpkg, cur, seen = pkg, ce, set()
@@ -5800,14 +5945,22 @@ def ancestor_declares(pkg, ce, fname, directory):
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
                     drops=None, adds=None, flags_given=None, body_given=None, name_flags=None, at=None,
                     repare=None, link=None, name_floor=None, relax_gone=False, sub_defaults=None,
-                    keep_sizes=False, state_code=None, repl=None, pending=None):
+                    keep_sizes=False, state_code=None, repl=None, pending=None, class_scripts=None):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
+    A `class_scripts` map (`emit_class_scripts`) sets `_COMPILED_SCRIPTS` for this package, so an edited
+    `replication { }` condition compiles into the class's own `Script` and the offsets computed from it.
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
     bodies, or a shipped size dword that does not follow the widening rule makes the package **refusable** -- a
     partial package is a package that would read back with one class's payload describing another's body.
     """
     pkg = Package(path)
+    _COMPILED_SCRIPTS.clear()
+    if class_scripts:
+        pk = os.path.splitext(os.path.basename(path))[0].lower()
+        for (kp, kc), val in class_scripts.items():
+            if kp == pk:
+                _COMPILED_SCRIPTS[(kp, kc)] = val
     pkg.read_names()
     pkg.read_imports()
     pkg.read_exports()
@@ -5903,7 +6056,9 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 if new != old:
                     allowed = {spec[2] for spec in drops if spec[0].lower() == cls_name.lower()}
                     allowed |= {spec[2] for spec in (adds or []) if spec[0].lower() == cls_name.lower()}
-                    why_edit = uncompiled_edit_problem(old, new, allowed, state_ok=bool(state_code))
+                    script_ok = (getattr(pkg, "package_name", "").lower(), cls_name.lower()) in _COMPILED_SCRIPTS
+                    why_edit = uncompiled_edit_problem(old, new, allowed, state_ok=bool(state_code),
+                                                       script_ok=script_ok)
                     if why_edit:
                         problems.append("%s.%s: %s" % (pname, pkg.name(hit["name"]), why_edit))
                         continue
@@ -5962,6 +6117,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     rprobs = apply_replication_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
                     if rprobs:
                         problems.extend("%s: %s" % (pname, x) for x in rprobs)
+                        continue
+                    cprobs = apply_class_script_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
+                    if cprobs:
+                        problems.extend("%s: %s" % (pname, x) for x in cprobs)
                         continue
                     gprobs = apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes,
                                                    book=book, names=names)
@@ -9036,6 +9195,7 @@ def package_paths(args):
 def run(args):
     bodies, conflicts, counts = emit_bodies(args.emit_dir)
     state_codes = emit_state_codes(args.emit_dir)
+    class_scripts = emit_class_scripts(args.emit_dir)
     if counts.get("bad-hex"):
         print("FAIL uscript-package: %d row(s) in the emitter's output are not hex" % counts["bad-hex"])
         return 1
@@ -9184,7 +9344,8 @@ def run(args):
                                     bytes.fromhex(args.body.replace(" ", "")) if args.body else None,
                                     int(args.name_flags, 0) if args.name_flags else None, at, repare, link,
                                     sub_defaults=sub_defaults, keep_sizes=args.keep_payload_sizes,
-                                    state_code=state_codes, pending=pending)
+                                    state_code=state_codes, pending=pending,
+                                    class_scripts=class_scripts)
         if compiled:
             st["add_emitted"] = len(compiled)
             st["add_emitted_stubs"] = sum(1 for b in compiled.values() if b == PLACEHOLDER)
