@@ -169,6 +169,33 @@ def array_element_type(typ):
     return m.group(1).strip() if m else None
 
 
+_DELEGATE_TYPE = re.compile(r"^delegate\s*<\s*([A-Za-z_]\w*)\s*>$")
+
+
+def delegate_type_name(typ):
+    """The delegate name inside `delegate<X>`, or None (a `var` whose type is a delegate property)."""
+    t = norm_type_text(typ)
+    m = _DELEGATE_TYPE.match(t)
+    return m.group(1) if m else None
+
+
+def delegate_type_edit(a, b):
+    """`(old_delegate, new_delegate)` when two declarations change between delegate types, else None.
+
+    A `delegate<X>` property's record is a `DelegateProperty` whose type reference names the delegate's own
+    `Function` export, measured on the **80 of 80** shipped `DelegateProperty` records (the
+    `__<Name>__Delegate` holders, flags `0x400000`, `ArrayDim` 1, reference the `Function` export named
+    `Name`): so a `delegate<X>` -> `delegate<Y>` change is a reference rewrite, not a kind change.
+    """
+    ta, tb = norm_type_text(a.get("type")), norm_type_text(b.get("type"))
+    if ta == tb:
+        return None
+    da, db = delegate_type_name(a.get("type")), delegate_type_name(b.get("type"))
+    if not da or not db or da == db:
+        return None
+    return da, db
+
+
 def array_type_edit(a, b):
     """`(old_element, new_element)` when an `array<X>` declaration changes its element type, else None."""
     ta, tb = norm_type_text(a.get("type")), norm_type_text(b.get("type"))
@@ -178,7 +205,8 @@ def array_type_edit(a, b):
     if not ea or not eb or ea == eb:
         return None
     def ok(e):
-        return e in PRIM_PROPERTY_KINDS or named_type_name(e) is not None
+        return e in PRIM_PROPERTY_KINDS or named_type_name(e) is not None \
+            or delegate_type_name(e) is not None
     if not (ok(ea) and ok(eb)):
         return None
     return ea, eb

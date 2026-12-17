@@ -870,6 +870,8 @@ def type_word(kind, typ, table=None):
     parameter's type bits.
     """
     table = PROPERTY_WORDS if table is None else table
+    if kind == "DelegateProperty":
+        return 0x400000
     return table.get((kind, (typ or "").lower()), 0)
 
 
@@ -2467,6 +2469,8 @@ def type_word_checked(kind, ref_type):
         return prim_word(kind)
     if kind == "PointerProperty":
         return 0x2000
+    if kind == "DelegateProperty":
+        return 0x400000
     words = PROPERTY_WORDS or load_type_words()
     key = (kind, (ref_type or "").lower())
     if key in words:
@@ -2478,14 +2482,64 @@ def type_word_checked(kind, ref_type):
     return 0
 
 
-def kind_ref_list(pkg, kinds, kind, ref_type, create=False):
+def owning_class(pkg, rec):
+    """The `Class` export that owns `rec` (walking `outer` links), or None."""
+    cur, seen = rec, set()
+    while cur is not None and id(cur) not in seen:
+        seen.add(id(cur))
+        if getattr(pkg, "class_name_of", None) and pkg.class_name_of(cur) == "Class":
+            return cur
+        o = cur.get("outer") or 0
+        cur = pkg.exports[o - 1] if 0 < o <= len(pkg.exports) else None
+    return None
+
+
+def delegate_function_ref(pkg, kinds, name, owner=None):
+    """The `Function` export a `DelegateProperty`'s type reference names, or 0.
+
+    Measured on the **80 of 80** shipped `DelegateProperty` records (`docs/COMPILE.md`): each one is a
+    `__<Name>__Delegate` holder whose single reference is the `Function` export named `Name` in its owning
+    class. `owner` (the class export) disambiguates a package that spells the same delegate name in two
+    classes: the owning class's own record, then its `Super` chain (`ffr._parent`, which crosses packages).
+    """
+    low = (name or "").strip().rsplit(".", 1)[-1].lower()
+    if not low:
+        return 0
+    hits = [e for e in pkg.exports if kinds.get(e["index"] + 1) == "Function"
+            and pkg.name(e["name"]).lower() == low]
+    if len(hits) == 1:
+        return hits[0]["index"] + 1
+    if not hits or owner is None:
+        return 0
+    directory = os.path.dirname(getattr(pkg, "path", "") or "")
+    curpkg, cur, seen = pkg, owner, set()
+    while cur is not None:
+        key = (getattr(curpkg, "path", id(curpkg)), cur.get("index"))
+        if key in seen:
+            break
+        seen.add(key)
+        own = [e for e in curpkg.exports if curpkg.class_name_of(e) == "Function"
+               and curpkg.name(e["name"]).lower() == low
+               and e.get("outer") == (cur.get("index") or -1) + 1]
+        if own:
+            return own[0]["index"] + 1 if curpkg is pkg else 0
+        try:
+            curpkg, cur = ffr._parent(curpkg, cur, directory)
+        except Exception:                                      # noqa: BLE001 - no chain, no reference
+            break
+    return 0
+
+
+def kind_ref_list(pkg, kinds, kind, ref_type, create=False, owner=None):
     """The compact reference values a property record's tail carries for `kind` and its declared type name.
 
     The measured tail order (`property_tail`): `ByteProperty` always writes its enum reference (index 0 when
     the type names no enum), `ClassProperty` writes its metaclass import then the class, `ObjectProperty` and
-    `StructProperty` write the class/struct reference when resolved, and the primitive kinds carry none.
+    `StructProperty` write the class/struct reference when resolved, `DelegateProperty` writes the delegate's
+    `Function` export (`delegate_function_ref`, 80 of 80 holders), and the primitive kinds carry none.
     `create` lets a writer's new record append a struct import row the package lacks (`resolve_or_import`); a
-    validation read leaves the tables alone.
+    validation read leaves the tables alone. `owner` is the owning class export, for a `Super`-chain delegate
+    lookup when a package spells one delegate name twice.
     """
     ref_of = (lambda n: resolve_or_import(pkg, kinds, n)) if create else (lambda n: type_reference(pkg, kinds, n))
     if kind == "ByteProperty":
@@ -2499,6 +2553,9 @@ def kind_ref_list(pkg, kinds, kind, ref_type, create=False):
         return out
     if kind in ("ObjectProperty", "StructProperty"):
         ref = ref_of(ref_type) if ref_type else 0
+        return [ref] if ref else []
+    if kind == "DelegateProperty":
+        ref = delegate_function_ref(pkg, kinds, ref_type, owner=owner)
         return [ref] if ref else []
     return []
 
@@ -2523,7 +2580,8 @@ def rewrite_simple_type(pkg, kinds, rec, pay, fe, old_kind, old_ref_type, new_ki
     if kinds.get(rec["index"] + 1) != old_kind:
         return None, "the record is a %s, not the %s the old declaration spells" % (
             kinds.get(rec["index"] + 1), old_kind)
-    if old_kind not in SIMPLE_TYPE_KINDS or new_kind not in SIMPLE_TYPE_KINDS:
+    scalar_kinds = SIMPLE_TYPE_KINDS | {"DelegateProperty"}
+    if old_kind not in scalar_kinds or new_kind not in scalar_kinds:
         return None, "a %s -> %s change is not a scalar property type" % (old_kind, new_kind)
     old_word = type_word_checked(old_kind, old_ref_type)
     new_word = type_word_checked(new_kind, new_ref_type)
@@ -2540,13 +2598,16 @@ def rewrite_simple_type(pkg, kinds, rec, pay, fe, old_kind, old_ref_type, new_ki
                       % (flags, extra, old_kind, old_ref_type))
     tail = property_tail(pay, fe)
     got = [v for _s, v in (tail[2] if tail else [])]
-    want_old = kind_ref_list(pkg, kinds, old_kind, old_ref_type)
+    owner = owning_class(pkg, rec) if "DelegateProperty" in (old_kind, new_kind) else None
+    want_old = kind_ref_list(pkg, kinds, old_kind, old_ref_type, owner=owner)
     if got != want_old:
         return None, "the shipped type references read %r, the old type %s %r resolves to %r" % (
             got, old_kind, old_ref_type, want_old)
-    want_new = kind_ref_list(pkg, kinds, new_kind, new_ref_type, create=True)
+    want_new = kind_ref_list(pkg, kinds, new_kind, new_ref_type, create=True, owner=owner)
     if new_kind in ("ObjectProperty", "StructProperty") and new_ref_type and not want_new:
         return None, "the package declares or imports no type named %r" % new_ref_type
+    if new_kind == "DelegateProperty" and new_ref_type and not want_new:
+        return None, "the package declares no delegate Function named %r" % new_ref_type
     if new_kind == "ByteProperty" and new_ref_type and (not want_new or want_new[0] == 0):
         return None, "the package declares or imports no enum named %r" % new_ref_type
     if new_kind == "ClassProperty" and new_ref_type and (not want_new or want_new[-1] == 0):
@@ -2586,8 +2647,9 @@ def array_inner_rewrite(pkg, kinds, blobs, rec, name, old_elem, new_elem, resid,
     if len(refs) != 1 or refs[0] <= 0 or refs[0] > len(pkg.exports):
         return None, None, None, None, None, "the ArrayProperty's tail carries %r, not its Inner record" % (refs,)
     try:
-        old_spec = element_spec(pkg, kinds, PROPERTY_WORDS or load_type_words(), old_elem)
-        new_spec = element_spec(pkg, kinds, PROPERTY_WORDS or load_type_words(), new_elem)
+        owner = owning_class(pkg, rec)
+        old_spec = element_spec(pkg, kinds, PROPERTY_WORDS or load_type_words(), old_elem, owner=owner)
+        new_spec = element_spec(pkg, kinds, PROPERTY_WORDS or load_type_words(), new_elem, owner=owner)
     except ValueError as exc:
         return None, None, None, None, None, str(exc)
     o_ek, o_ert, o_word, _o_meta, _o_refnum = old_spec
@@ -2615,15 +2677,17 @@ def array_inner_rewrite(pkg, kinds, blobs, rec, name, old_elem, new_elem, resid,
         return None, None, None, None, None, (
             "the Inner record's flags 0x%08X do not follow the old element %r (the rule gives 0x%X)"
             % (iflags, old_elem, o_word))
-    want_old = kind_ref_list(pkg, kinds, o_ek, o_ert)
+    want_old = kind_ref_list(pkg, kinds, o_ek, o_ert, owner=owner)
     got_old = [v for _s, v in irefs]
     if got_old != want_old:
         return None, None, None, None, None, (
             "the Inner record's references read %r, the old element %s %r resolves to %r"
             % (got_old, o_ek, o_ert, want_old))
-    want_new = kind_ref_list(pkg, kinds, n_ek, n_ert, create=True)
+    want_new = kind_ref_list(pkg, kinds, n_ek, n_ert, create=True, owner=owner)
     if n_ek in ("ObjectProperty", "StructProperty") and n_ert and not want_new:
         return None, None, None, None, None, "the package declares or imports no type named %r" % n_ert
+    if n_ek == "DelegateProperty" and n_ert and not want_new:
+        return None, None, None, None, None, "the package declares no delegate Function named %r" % n_ert
     if n_ek == "ByteProperty" and n_ert and (not want_new or want_new[0] == 0):
         return None, None, None, None, None, "the package declares or imports no enum named %r" % n_ert
     new_cls = None
@@ -2684,11 +2748,11 @@ def var_edit_problem(o_vars, n_vars, renames=None, allowed=()):
         tb = uv.norm_type_text(b.get("type"))
         if ta != tb and not uv.type_renamed(a.get("type"), b.get("type"), tr) \
                 and not uv.type_edit(a, b) and not uv.array_type_edit(a, b) \
-                and not uv.scalar_array_edit(a, b):
+                and not uv.scalar_array_edit(a, b) and not uv.delegate_type_edit(a, b):
             return ("the edit changes the class `var` %r to a type this writer does not compile (%s -> %s); "
-                    "a scalar type change (primitive, named, pointer), an `array<>` element change and a "
-                    "scalar <-> `array<>` change compile, any other type change is refused by name "
-                    "(docs/COMPILE.md)"
+                    "a scalar type change (primitive, named, pointer), a delegate-type change, an `array<>` "
+                    "element change and a scalar <-> `array<>` change compile, any other type change is "
+                    "refused by name (docs/COMPILE.md)"
                     % (a["name"], "/".join(uv.var_signature(a)), "/".join(uv.var_signature(b))))
         if set(a["modifiers"]) != set(b["modifiers"]) or (a.get("category") is None) != (b.get("category") is None):
             bad = uv.unfitted(a["modifiers"]) + uv.unfitted(b["modifiers"])
@@ -2933,6 +2997,8 @@ def rewrite_record_type(pkg, kinds, blobs, st, names, rec, pay, fe, flags, bits_
         refs_bytes = b"".join(pw.write_index(v) for v in new_refs)
         return new_flags, refs_bytes, new_cls, new_kind, inner_idx, None
     te = uv.type_edit({"type": old_type}, {"type": new_type})
+    if te is None:
+        te = uv.delegate_type_edit({"type": old_type}, {"type": new_type})
     if te is not None:
         old_kind, old_rt = property_kind(old_type, pkg, kinds)
         new_kind, new_rt = property_kind(new_type, pkg, kinds)
@@ -2986,10 +3052,11 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, book
         dim_new = (b.get("dim") or "").strip()
         se_ = uv.scalar_array_edit(a, b)
         te_ = None if se_ else uv.type_edit(a, b)
-        ae_ = None if (se_ or te_) else uv.array_type_edit(a, b)
+        de_ = None if (se_ or te_) else uv.delegate_type_edit(a, b)
+        ae_ = None if (se_ or te_ or de_) else uv.array_type_edit(a, b)
         if a["modifiers"] == b["modifiers"] and (old_cat or "").lower() == (want_cat or "").lower() \
                 and (old_cat is None) == (want_cat is None) and dim_old == dim_new \
-                and not se_ and not te_ and not ae_:
+                and not se_ and not te_ and not de_ and not ae_:
             continue
         rec = next((e for e in pkg.exports if kinds.get(e["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"})
                     and e["outer"] == hit["index"] + 1 and pkg.name(e["name"]).lower() == nm), None)
@@ -3027,7 +3094,7 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, book
         rest = pay[off2 + (2 if (flags & 0x20) else 0):]
         cut_inner = None
         new_kind_used = None
-        if se_ or te_ or ae_:
+        if se_ or te_ or de_ or ae_:
             new_flags, rest, new_cls, new_kind_used, cut_inner, why = rewrite_record_type(
                 pkg, kinds, blobs, st, names, rec, pay, fe, flags, bits_old, bits_new,
                 0x1 if (cat_val or 0) else 0, rest, a.get("type"), b.get("type"))
@@ -3220,6 +3287,7 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
                    or (uv.category_name(am[m], a["name"]) is None)
                    != (uv.category_name(bm[m], b["name"]) is None)
                    or bool(uv.type_edit(am[m], bm[m]))
+                   or bool(uv.delegate_type_edit(am[m], bm[m]))
                    or bool(uv.array_type_edit(am[m], bm[m]))
                    or bool(uv.scalar_array_edit(am[m], bm[m]))]
         if not renamed and a["mods"] == b["mods"] and not changed and not gone_m and not new_m \
@@ -3390,10 +3458,11 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, a
             rest = pay[off2 + (2 if (flags & 0x20) else 0):]
             mse = uv.scalar_array_edit(da, db)
             mte = None if mse else uv.type_edit(da, db)
-            mae = None if (mse or mte) else uv.array_type_edit(da, db)
+            mde = None if (mse or mte) else uv.delegate_type_edit(da, db)
+            mae = None if (mse or mte or mde) else uv.array_type_edit(da, db)
             cut_inner = None
             new_kind_used = None
-            if mse or mte or mae:
+            if mse or mte or mde or mae:
                 new_flags, rest, new_cls, new_kind_used, cut_inner, why = rewrite_record_type(
                     pkg, kinds, blobs, st, names, mrec, pay, fe, flags, bits_old, bits_new,
                     0x1 if (cat_val or 0) else 0, rest, da.get("type"), db.get("type"))
@@ -3954,11 +4023,13 @@ def inner_record(pkg, blobs, array_index, name):
     return ref - 1
 
 
-def element_spec(pkg, kinds, words, elem):
+def element_spec(pkg, kinds, words, elem, owner=None):
     """`(kind, ref, flags, meta, refnum)` for an `array<X>` element type X, by the parameter record's rule."""
     kind, ref = property_kind(elem, pkg, kinds)
     key = (kind, (ref or "").lower())
-    if key in words:
+    if kind == "DelegateProperty":
+        word = 0x400000
+    elif key in words:
         word = words[key]
     elif kind == "StructProperty" and ref:
         word = struct_type_word(ref)
@@ -3969,7 +4040,12 @@ def element_spec(pkg, kinds, words, elem):
     if word is None:
         raise ValueError("the census carries two flag words for %r" % ref)
     meta = type_reference(pkg, kinds, "Class") if kind == "ClassProperty" else 0
-    refnum = type_reference(pkg, kinds, ref) if ref else 0
+    if kind == "DelegateProperty":
+        refnum = delegate_function_ref(pkg, kinds, ref, owner=owner) if ref else 0
+        if ref and not refnum:
+            raise ValueError("the package declares no delegate Function named %r" % ref)
+    else:
+        refnum = type_reference(pkg, kinds, ref) if ref else 0
     return kind, ref, word, meta, refnum
 
 
@@ -7555,7 +7631,14 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if kcls is None:
                 problems.append("%s.var %s: the imports name no %s record class" % (cls_name, vname, kind_k))
                 continue
-            ref = resolve_or_import(pkg, kinds, ref_type) if ref_type else 0
+            if kind_k == "DelegateProperty":
+                ref = delegate_function_ref(pkg, kinds, ref_type, owner=hit) if ref_type else 0
+                if ref_type and not ref:
+                    problems.append("%s.var %s: the package declares no delegate Function named %r"
+                                    % (cls_name, vname, ref_type))
+                    continue
+            else:
+                ref = resolve_or_import(pkg, kinds, ref_type) if ref_type else 0
             meta = type_reference(pkg, kinds, "Class") if kind_k == "ClassProperty" else 0
             if inner_spec is not None:
                 ref = new_index + 2                  # the `Inner` record appended right after this one
@@ -11210,7 +11293,7 @@ def check(_args):
         print("FAIL uscript-package: prim_type_edit reads the primitive table wrong")
         return 1
     # every scalar type change compiles (primitive, named, pointer, any mix), an `array<X>` element change,
-    # and a scalar <-> array change; a delegate type change stays refused by name
+    # a scalar <-> array change and a delegate-type change (a `DelegateProperty` reference rewrite)
     nbase = ("class Probe extends Actor;\r\n"
              "var Actor Count;\r\n"
              "var class<Actor> Kind;\r\n"
@@ -11246,9 +11329,29 @@ def check(_args):
                                 ("var array<delegate<OnDone>> Handlers;",
                                  "var array<delegate<OnOther>> Handlers;", "array delegate element")):
         why = uncompiled_edit_problem(dbase_t, dbase_t.replace(old_t, new_t, 1))
-        if not why or "does not compile" not in why:
-            print("FAIL uscript-package: a %s edit was not refused by name: %r" % (label, why))
+        if why is not None:
+            print("FAIL uscript-package: a %s edit was refused: %r" % (label, why))
             return 1
+    _dpkg = types.SimpleNamespace(
+        name=lambda i: ["none", "OnDone", "OnOther", "Probe"][i],
+        class_name_of=lambda e: "Class" if e["index"] == 0 else "Function",
+        exports=[{"index": 0, "outer": 0, "name": 3, "super": 0},
+                 {"index": 1, "outer": 1, "name": 1, "super": 0},
+                 {"index": 2, "outer": 1, "name": 2, "super": 0}],
+        imports=[], path="")
+    _dk = {1: "Class", 2: "Function", 3: "Function"}
+    if uv.delegate_type_edit({"type": "delegate<OnDone>"}, {"type": "delegate<OnOther>"}) != ("ondone", "onother") \
+            or uv.delegate_type_edit({"type": "delegate<OnDone>"}, {"type": "int"}) is not None \
+            or uv.array_type_edit({"type": "array<delegate<OnDone>>"},
+                                  {"type": "array<delegate<OnOther>>"}) != ("delegate<ondone>", "delegate<onother>") \
+            or kind_ref_list(_dpkg, _dk, "DelegateProperty", "OnDone") != [2] \
+            or kind_ref_list(_dpkg, _dk, "DelegateProperty", "OnOther") != [3] \
+            or type_word_checked("DelegateProperty", "OnDone") != 0x400000 \
+            or type_word("DelegateProperty", "OnDone", {}) != 0x400000 \
+            or element_spec(_dpkg, _dk, load_type_words(), "delegate<OnDone>") \
+            != ("DelegateProperty", "OnDone", 0x400000, 0, 2):
+        print("FAIL uscript-package: the delegate property rule does not resolve its Function export")
+        return 1
     if uv.simple_type_text("pointer") != "pointer" or uv.simple_type_text("array<byte>") is not None \
             or uv.simple_type_text("delegate<OnDone>") is not None \
             or uv.type_edit({"type": "int"}, {"type": "Actor"}) != ("int", "actor") \
@@ -11933,7 +12036,8 @@ def check(_args):
           "statement drop, a replication block or a persistent list, a "
           "declaration's signature (type, modifier, dimension, name, added, cut, array element or array<->scalar), "
           "refuses a state code block, an enum add, a declaration add/remove, a modifier outside the cutter's "
-          "list, a delegate type change, admits every scalar type change (primitive/named/pointer), a struct "
+          "list, a delegate-type change into its delegate Function reference, admits every scalar type "
+          "change (primitive/named/pointer), a struct "
           "member added or removed, an `array<>` element change and a scalar <-> `array<>` change on a class "
           "`var` or struct member, admits the declaration --drop/--add names, a replication entry added or "
           "removed once the emitter compiled the class Script, writes its 0x20 condition fields, and reads a "
