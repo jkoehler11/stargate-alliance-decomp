@@ -8748,7 +8748,7 @@ the four `ServerGravMove*` functions' Net pair and `RepOffset` 24 dropped; `docs
 `noexport`, `perobjectconfig`, `exportstructs`) writes the `ClassFlags` dword beside the Script
 (`rewrite_class_flags`; 2,204 of 2,204 located records carry its sixteen-zero witness, 62 of 62 agree with
 `store_flags`; `Engine/LevelInfo` +`noexport` gives 0x4000836 -> 0x4000936, `Engine.u` 3,090,635 -> 3,090,644);
-**Updated later 2026-12-17:** the inherited class modifier words compile too -- own bits are `abstract`, `noexport`, `nativereplication` 0x800, `exportstructs`, `cacheexempt` 0x800000 and `hidedropdown` 0x400000, and inherited bits follow the nearest declaration in the class chain (own first then ancestors, a negating word clears): `native` 0x12, `transient` 0x8, `dontcollapsecategories` 0x40, `placeable` 0x200 (`notplaceable` clears), `perobjectconfig` 0x400, `editinlinenew` 0x1000 (`noteditinlinenew` clears), `collapsecategories` 0x2000 (`dontcollapsecategories` clears), `allowsavegame` 0x4000000 (`dontsavegame` clears), `forcecleanup` 0x8000000. The rule reproduces `ClassFlags & 0xCC07F5B` on **2,204 of 2,204** located records (`tools/uscript-classflags.py`, `inventory/class_flags_rule.csv`, 0 bad); the sixteen-zero witness places the dword on the **115 of 2,319** classes `class_record_chain.csv` does not locate (115 of 115 unique, `inventory/class_decl_words.csv`); and builds wrote it: `Engine/LevelInfo` +`transient` 0x4000836 -> 0x400083E, `Engine/TexModifier` -`noteditinlinenew` 0x2012 -> 0x3012, unlocated `Engine/CacheManager` +`editinlinenew` 0x11A -> 0x111A (every stage PASS, 17 identical + 1 expected edit). The remaining unmodelled words (`config(...)`, `hidecategories`, `instanced`, `safereplace`) and `extends`/`within` stay refused by name (`docs/COMPILE.md`).
+**Updated later 2026-12-17:** the inherited class modifier words compile too -- own bits are `abstract`, `noexport`, `nativereplication` 0x800, `exportstructs`, `cacheexempt` 0x800000 and `hidedropdown` 0x400000, and inherited bits follow the nearest declaration in the class chain (own first then ancestors, a negating word clears): `native` 0x12, `transient` 0x8, `dontcollapsecategories` 0x40, `placeable` 0x200 (`notplaceable` clears), `perobjectconfig` 0x400, `editinlinenew` 0x1000 (`noteditinlinenew` clears), `collapsecategories` 0x2000 (`dontcollapsecategories` clears), `allowsavegame` 0x4000000 (`dontsavegame` clears), `forcecleanup` 0x8000000. The rule reproduces `ClassFlags & 0xCC07F5B` on **2,204 of 2,204** located records (`tools/uscript-classflags.py`, `inventory/class_flags_rule.csv`, 0 bad); the sixteen-zero witness places the dword on the **115 of 2,319** classes `class_record_chain.csv` does not locate (115 of 115 unique, `inventory/class_decl_words.csv`); and builds wrote it: `Engine/LevelInfo` +`transient` 0x4000836 -> 0x400083E, `Engine/TexModifier` -`noteditinlinenew` 0x2012 -> 0x3012, unlocated `Engine/CacheManager` +`editinlinenew` 0x11A -> 0x111A (every stage PASS, 17 identical + 1 expected edit). The remaining unmodelled words (`instanced`, `safereplace`) and `extends`/`within` stay refused by name (`config(...)`, `hidecategories(...)` and `showcategories(...)` compile into the record's closing group, U74, `docs/COMPILE.md`).
 
 ## U68. A declaration's signature was refused — answered: the parameter, return and local records are a scored rule, and a same-arity signature edit compiles (measured 2026-12-16)
 
@@ -8996,3 +8996,36 @@ emitter's body, `FunctionFlags` `0x120002`, its pair the first body token):
 reference resolves to the delegate's `Function` export (`delegate_function_ref`), so such a property is added
 (`--add ...var:NAME`) and retyped like any other reference; the drop of the delegate declaration still refuses
 while a `var delegate<X>` record references its `Function`.
+
+## U74. A class declaration's `config(NAME)`, `hidecategories(...)` and `showcategories(...)` were refused — answered: the class record's closing group carries `ConfigName` and the categories list (measured 2026-12-17)
+
+`UClass::Serialize`'s closing group after the class record's array is a names array, one reference, the
+class's `ConfigName` name index and a second names array (`tools/class-tail-run.py`, `inventory/class_tail_run.csv`;
+984 of 2,139 class records parse it, at `last_unit + 8` .. `block_start`). `tools/uscript-classgroup.py
+--census` (`make class-group`, `inventory/class_group_rule.csv`, `--check` in `make ci`) scores the three
+fields against the class's own `ScriptText` declaration on those 984 rows:
+
+* the declared `config(NAME)` equals the record's `ConfigName` case-insensitively on **164 of 164** classes
+  that declare it (the record spells the name table's case: `config(user)` -> `User`);
+* the second names array follows `class_categories` on **984 of 984** -- root-first ancestors, an own
+  `showcategories(...)` removes a name, an own `hidecategories(...)` appends (duplicates kept); 39 classes
+  declare `hidecategories` and 6 `showcategories`, all inherited/negated as the rule says;
+* the reference is `Within`: the `Object` import/export on all 984, 0 classes declaring `within` are among
+  them.
+
+The writer (`apply_class_group_edits`, `parse_class_group`, `class_group_bytes`, `class_group_tables`,
+`class_group_name_index` in `tools/uscript-package.py`) now admits the three words in `uncompiled_edit_problem`
+and rewrites the group in place after checking the shipped bytes against the old declaration. Measured
+(`tools/build.sh --target hybrid --emit --edit`, every stage PASS, manifest 17 identical + 1 expected edit,
+nothing boots): `Engine/Player` `config(User)` -> `config(System)` 3,090,635 -> 3,090,636 and ->
+`config(ProbeCfg)` 3,090,635 -> 3,090,654 (names 10,406 -> 10,407); `Engine/Sound`
+`hidecategories(Object)` -> `hidecategories(Object,Lighting)` 3,090,635 -> 3,090,645; `Engine/FinalBlend`
+`showcategories(Material)` -> `showcategories(Object)` 3,090,635 -> 3,090,634. `ClassFlags` is not written:
+the 407 classes declaring `config(...)` split 406/1 on bit 0x4 while 1,155 non-declaring classes also carry
+it. **What remains open:** a class whose closing group does not parse (1,335 of 2,319) refuses these edits by
+name (`Engine/GameInfo` `config(Tweak_MP_GameModes)` -> `config(User)`: stage 6 FAIL naming the class);
+adding or removing a `config(...)` word has no rule (the record carries `System`/`UCMenu`/`User` without a
+declaration); a fresh name is appended as the declaration spells it lowercased; `dependsOn(...)`, `instanced`,
+`safereplace` and `extends`/`within` stay refused. Also measured: a raw latin-1 `--edit` file reads through
+`tree_texts`' latin-1 fallback (`Engine/CacheManager` +`editinlinenew`, 3,090,635 -> 3,090,650, `ClassFlags`
+0x11A -> 0x111A).

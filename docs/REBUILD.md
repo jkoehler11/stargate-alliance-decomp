@@ -710,3 +710,9 @@ inside struct `QueryData` gives `IpDrv.u` 83,120 -> 83,370 (exports 534 -> 538, 
 `Struct` export `ProbeInner` with its members `A`/`B`, the member's `StructProperty` reference 535); removing
 it from that written package gives 83,162 with the exports back at 534 and the chain restored. Every stage
 PASS, manifest 17 identical + 1 expected edit; nothing boots.
+
+The class record's closing group is written too (measured 2026-12-17): `config(NAME)` is the record's
+`ConfigName` name index and `hidecategories(...)`/`showcategories(...)` its categories list (the chain rule
+`class_categories`, 984 of 984 located records; `ConfigName` 164 of 164), rewritten in place by
+`apply_class_group_edits` from `inventory/class_group_rule.csv`; a class whose group does not parse refuses
+those edits by name (`docs/COMPILE.md`). A raw latin-1 `--edit` file reads through `tree_texts`' fallback.
