@@ -3902,3 +3902,47 @@ on 1,657 of 1,657); refused by name`.
 **What it does not prove.** Nothing boots; a `dependsOn` target in a package the chain does not carry is
 refused rather than modelled, and an `extends` change and the inherited-word `ClassFlags` cascade stay
 refused.
+
+
+## The class record's closing group is located on all 2,319 classes (measured 2026-12-17)
+
+`tools/uscript-classgroup.py --census` placed 1,657 classes and refused a closing-group edit on the other
+662 by name. Two more stops close them, each candidate still checked against all four declaration rules
+(dependency array, `ConfigName`, categories list, `Within`):
+
+* **`defaults-start`** (324) -- the block start `inventory/class_defaults_per_class.csv` publishes, where
+  `class_record_bound.csv`'s stop fell 3-19 bytes short of the block; the group ends exactly on that start;
+* **`payload-terminator`** (338) -- no defaults buffer: the class payload's last byte is the `00` tag-block
+  terminator, and the group ends one byte before it. Those 338 are the 331 `empty-block` misses of
+  `class_defaults_misses.csv` plus all 7 classes `inventory/compile_readiness.csv` calls `contradicted`
+  (`type-contradiction` 5, `Engine.Armor` `single-property`, `VehicleRemoteTurret` `trailer-over-64`): the
+  7 were a defaults start the locator had placed on a payload that has no block, and their class record
+  group parses 4/4 at the terminator.
+
+`inventory/class_group_rule.csv` now carries **2,319** rows (984 `tail-run`, 673 `declaration-rule`, 324
+`defaults-start`, 338 `payload-terminator`), 0 `no-parse`: `ConfigName` agrees on 407 of 407 declaring
+classes and the categories list, `Within` and the dependency array on **2,319 of 2,319**. `--check` drives
+both new stops on synthetic payloads (wrong expectation, non-zero terminator, wrong run stop first).
+`class_group_tables` reads every row, so a `config`/`hidecategories`/`showcategories`/`within` edit now
+compiles on all 2,319 classes; the 4 `within`-declaring classes that were unlocated
+(`Engine.PlaylistParserBase`, `Engine.StreamTag`, `Engine.CheatManager`, `StargateGame.SGPlayerInput`)
+locate too.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest 17 identical +
+1 expected edit, nothing boots):
+
+| edit | located_by | result |
+|---|---|---|
+| `Engine/AnimNotify` `hidecategories(Object)` -> `hidecategories(Object,Lighting)` | payload-terminator | `Engine.u` 3,090,635 -> **3,090,645**; class payload 96 -> 97, text 247 -> 256, 2 payloads resized |
+| `Engine/PlayerStats` `config(Stats)` -> `config(User)` | defaults-start | `PlayerStats` class payload 99 -> 99, text 8,167 -> 8,166 |
+| `Engine/Material` `hidecategories(Object)` -> `hidecategories(Object,Lighting)` | defaults-start | `Material` class payload 118 -> 119, text 2,228 -> 2,237 |
+| `Engine/StreamTag` `within Stream` -> `within StreamBase` | payload-terminator | `StreamTag` class payload 97 -> 97, text 1,854 -> 1,858 |
+
+The last three ran in one build: `Engine.u` 3,090,635 -> **3,090,648**, 3 texts changed, 4 payloads
+resized, 3,806 pairs exact / 0 differ and 36 pairs moved by exactly the text's length. The per-class
+payload/text figures are the built `Engine.u` diffed against the shipped one; the first row is its own
+build.
+
+**What it does not prove.** Nothing boots. The fresh-name and fresh-category spellings are still the
+writer's append rule (not a measured compiler rule), a `within` removal a body depends on still fails the
+emitter, and an `extends` change stays refused.

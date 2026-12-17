@@ -15,7 +15,7 @@ class's own `ScriptText` declaration:
 * **the dependency package array** -- the group's first names array against `uscript-package.class_dependencies`
   (the deduplicated ancestor package chain, own package first; `deps_ok`, added 2026-12-17);
 
-A span comes from two places (`located_by`):
+A span comes from four places (`located_by`), and together they place **2,319 of 2,319** classes:
 
 * **`tail-run`** -- the **984** rows of `inventory/class_tail_run.csv` whose verdict is `names-ref-name-list`
   (`last_unit + 8` .. `block_start`);
@@ -26,6 +26,15 @@ A span comes from two places (`located_by`):
   **673 of the 1,152 no-parse rows** have exactly one such start (479 none, 0 ambiguous); on the 984
   tail-run rows the same scan selects the row's own start on **984 of 984**, and a deliberately wrong
   `ConfigName` expectation matched 0 of 300. The writer's `class_group_tables` reads this artifact's spans.
+* **`defaults-start`** -- the remaining classes whose block start `class_defaults_per_class.csv` publishes
+  differs from `class_record_bound.csv`'s stop by 3-19 bytes: the group ends on the defaults block start and
+  passes all four declaration rules (**324** classes);
+* **`payload-terminator`** -- the classes with no defaults buffer (the 331 `empty-block` misses, all 5
+  `type-contradiction` rows, `Engine.Armor` `single-property` and `VehicleRemoteTurret` `trailer-over-64`):
+  the class record ends on the payload's single `00` tag-block terminator, so the group ends one byte before
+  the payload end and passes all four rules (**338** classes; every payload's last byte is checked to be
+  that `00`). The 7 contradicted classes `compile-readiness.csv` lists were exactly a defaults start the
+  locator had placed on a payload with no block; their group parses 4/4 here.
 
 `inventory/class_group_rule.csv` records one row per located class and the verdict of each field, so the
 writer's rule and the census's measurement are the same function (`tools/uscript-package.py`).
@@ -72,7 +81,8 @@ ARTIFACT = "class_group_rule.csv"
 COLUMNS = ["package", "class", "start", "stop", "names", "cfg_decl", "cfg_record", "cfg_ok",
            "hide_decl", "show_decl", "list_record", "list_ok", "within_decl", "ref_name", "within_expected",
            "within_ok", "deps_ok", "within_inherited", "located_by"]
-LOCATED_BY = ("tail-run", "declaration-rule")
+LOCATED_BY = ("tail-run", "declaration-rule", "defaults-start", "payload-terminator")
+SCAN_WINDOW = 64                     # longest located group is 21 bytes; the scan is bounded by the rule anyway
 
 
 def located(rows):
@@ -173,6 +183,58 @@ def locate_by_declaration(pay, s0, stop, nnames, pkg, exp_cfg, exp_list, own_pkg
     return hits[0] if hits else None
 
 
+def locate_missing_group(pay, run, dstart, nnames, pkg, exp_cfg, exp_list, own_pkg, all_pkgs,
+                         exp_deps=None):
+    """`((start, stop), located_by)` for a class `class_tail_run.csv` does not locate, or `(None, None)`.
+
+    Three stops are tried in order: the `no-parse` run's own `block_start` (`declaration-rule`), the block
+    start `class_defaults_per_class.csv` publishes (`defaults-start`, where the bound's stop fell 3-9 bytes
+    short of the block on 324 classes), and the byte before a payload that ends on the single `00` an empty
+    tag block leaves (`payload-terminator`, the 338 classes with no defaults buffer). Every candidate must
+    pass the class's own dependency/ConfigName/categories declaration rule, so a wrong stop cannot land.
+    """
+    if run is not None:
+        s = locate_by_declaration(pay, run[0], run[1], nnames, pkg, exp_cfg, exp_list, own_pkg, all_pkgs,
+                                  exp_deps=exp_deps)
+        if s is not None:
+            return (s, run[1]), "declaration-rule"
+    n = len(pay)
+    if dstart is not None and 0 < dstart <= n:
+        s = locate_by_declaration(pay, max(0, dstart - SCAN_WINDOW), dstart, nnames, pkg, exp_cfg,
+                                  exp_list, own_pkg, all_pkgs, exp_deps=exp_deps)
+        if s is not None:
+            return (s, dstart), "defaults-start"
+    if n >= 2 and pay[-1] == 0:
+        stop = n - 1
+        s = locate_by_declaration(pay, max(0, stop - SCAN_WINDOW), stop, nnames, pkg, exp_cfg, exp_list,
+                                  own_pkg, all_pkgs, exp_deps=exp_deps)
+        if s is not None:
+            return (s, stop), "payload-terminator"
+    return None, None
+
+
+def defaults_starts():
+    """`{(package_lower, class_lower): block_start}` from `inventory/class_defaults_per_class.csv`.
+
+    The defaults locator publishes each located block's payload start. On 324 classes whose
+    `class_record_bound.csv` stop sits 3-9 bytes short of the block, the closing group ends on this start
+    instead (`located_by=defaults-start`); the 5 contradicted rows carry a located block start that is not a
+    block, so their group is found by the payload terminator rule instead.
+    """
+    out = {}
+    path = os.path.join(ROOT, "inventory", "class_defaults_per_class.csv")
+    if not os.path.exists(path):
+        return out
+    with open(path, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            try:
+                start = int(r["block_start"])
+            except (TypeError, ValueError, KeyError):
+                continue
+            out[(r["package"].lower(), r["class"].lower())] = start
+    return out
+
+
 def census(system_dir, outdir):
     usp = _usp()
     Package = _pkgmod().Package
@@ -181,6 +243,7 @@ def census(system_dir, outdir):
         trows = list(csv.DictReader(fh))
     loc = located(trows)
     nop = no_parse_runs(trows)
+    dstarts = defaults_starts()
     words, _pos = usp.class_flag_tables()
     sup = usp.class_super_map()
     all_pkgs = {f[:-2].lower() for f in os.listdir(system_dir) if f.lower().endswith(".u")}
@@ -231,24 +294,20 @@ def census(system_dir, outdir):
             inh_within = inherited_within(key, withins, sup)
             pos = loc.get(key)
             by = "tail-run"
+            pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
+            n = len(pay)
+            exp_cfg = usp.class_config_expected(mods, anc)
+            exp_list = usp.class_categories(mods, anc)
             if pos is None:
-                run = nop.get(key)
-                if run is None:
-                    stats["not_located"] += 1
-                    continue
-                pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
-                s = locate_by_declaration(pay, run[0], run[1], nnames, pkg,
-                                          usp.class_config_expected(mods, anc),
-                                          usp.class_categories(mods, anc), pname.lower(), all_pkgs,
-                                          exp_deps=deps)
-                if s is None:
+                pos, by = locate_missing_group(pay, nop.get(key), dstarts.get(key), nnames, pkg,
+                                               exp_cfg, exp_list, pname.lower(), all_pkgs, exp_deps=deps)
+                if pos is None:
                     stats["no_parse"] += 1
                     continue
-                pos = (s, run[1])
-                by = "declaration-rule"
-                stats["located_declaration"] += 1
+                stats[{"declaration-rule": "located_declaration",
+                       "defaults-start": "located_defaults_start",
+                       "payload-terminator": "located_terminator"}[by]] += 1
             start, stop = pos
-            pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
             g = usp.parse_class_group(pay, start, stop, nnames)
             row = {"package": pname, "class": cls, "start": start, "stop": stop, "names": "", "cfg_decl": "",
                    "cfg_record": "", "cfg_ok": "n/a", "hide_decl": "", "show_decl": "", "list_record": "",
@@ -308,14 +367,15 @@ def census(system_dir, outdir):
         w = csv.DictWriter(fh, fieldnames=COLUMNS, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
-    print("wrote %s: %d row(s) (%d tail-run, %d declaration-rule located, %d not located, %d no-parse); "
-          "cfg yes %d no %d; list yes %d no %d; within yes %d no %d; deps yes %d no %d"
-          % (path, len(rows), stats["located"] - stats["located_declaration"],
-             stats["located_declaration"], stats["not_located"], stats["no_parse"],
-             stats["cfg_yes"], stats["cfg_no"], stats["list_yes"], stats["list_no"],
+    print("wrote %s: %d row(s) (%d tail-run, %d declaration-rule, %d defaults-start, %d payload-terminator, "
+          "%d no-parse); cfg yes %d no %d; list yes %d no %d; within yes %d no %d; deps yes %d no %d"
+          % (path, len(rows), stats["located"] - stats["located_declaration"]
+             - stats["located_defaults_start"] - stats["located_terminator"],
+             stats["located_declaration"], stats["located_defaults_start"], stats["located_terminator"],
+             stats["no_parse"], stats["cfg_yes"], stats["cfg_no"], stats["list_yes"], stats["list_no"],
              stats["within_yes"], stats["within_no"], stats["deps_yes"], stats["deps_no"]))
     return 0 if (stats["cfg_no"] == 0 and stats["list_no"] == 0 and stats["within_no"] == 0
-                 and stats["deps_no"] == 0) else 1
+                 and stats["deps_no"] == 0 and stats["no_parse"] == 0) else 1
 
 
 def _read_csv(path):
@@ -379,7 +439,7 @@ def check():
                       "within_inherited (%r)" % (row["package"], row["class"],
                                                  row["within_expected"], _wexp))
                 return 1
-    if not by_kind["tail-run"] or not by_kind["declaration-rule"]:
+    if not all(by_kind[k] for k in LOCATED_BY):
         print("FAIL uscript-classgroup: %s carries %r located_by rows" % (ARTIFACT, dict(by_kind)))
         return 1
     # The writer's group words are the declaration words the census scored.
@@ -459,10 +519,44 @@ def check():
                              "mypkg", {"engine", "core", "mypkg"}) is not None:
         print("FAIL uscript-classgroup: locate_by_declaration admitted a duplicated dependency name")
         return 1
+    # The two stops a `class_tail_run.csv` miss falls back to: a block start that is 4 bytes past a
+    # bounds stop (`defaults-start`), and a payload ending on the empty block's single `00` terminator
+    # (`payload-terminator`). A payload whose last byte is not that terminator gets no third try.
+    _args = (len(pkg.names), pkg, "system", ["engine"], "mypkg", {"engine", "core", "mypkg"})
+    _dpay = bytes(body) + grp + b"\xde\xad\xbe\xef"
+    _dstop = 6 + len(grp)
+    _hit = locate_missing_group(_dpay, None, _dstop, *_args, exp_deps=["mypkg", "engine"])
+    if _hit != ((6, _dstop), "defaults-start"):
+        print("FAIL uscript-classgroup: locate_missing_group did not place a defaults-start group (%r)" % (_hit,))
+        return 1
+    if locate_missing_group(_dpay, (2, _dstop), _dstop, *_args,
+                            exp_deps=["mypkg", "engine"]) != ((6, _dstop), "declaration-rule"):
+        print("FAIL uscript-classgroup: locate_missing_group did not keep the declaration-rule stop first")
+        return 1
+    if locate_missing_group(_dpay, (2, len(_dpay)), _dstop, *_args,
+                            exp_deps=["mypkg", "engine"]) != ((6, _dstop), "defaults-start"):
+        print("FAIL uscript-classgroup: locate_missing_group let a wrong run stop displace defaults-start")
+        return 1
+    _tpay = bytes(body) + grp + b"\x00"
+    _hit = locate_missing_group(_tpay, None, None, *_args, exp_deps=["mypkg", "engine"])
+    if _hit != ((6, len(_tpay) - 1), "payload-terminator"):
+        print("FAIL uscript-classgroup: locate_missing_group did not place a payload-terminator group (%r)"
+              % (_hit,))
+        return 1
+    _npay = bytes(body) + grp + b"\x01"
+    if locate_missing_group(_npay, None, None, *_args, exp_deps=["mypkg", "engine"])[0] is not None:
+        print("FAIL uscript-classgroup: locate_missing_group used a non-zero terminator byte")
+        return 1
+    _badargs = (len(pkg.names), pkg, "user", ["engine"], "mypkg", {"engine", "core", "mypkg"})
+    if locate_missing_group(_tpay, None, None, *_badargs, exp_deps=["mypkg", "engine"])[0] is not None:
+        print("FAIL uscript-classgroup: locate_missing_group admitted a wrong ConfigName expectation")
+        return 1
     n_yes = sum(1 for r in rows if r["cfg_ok"] == "yes")
-    print("ok   uscript-classgroup: %d located class record(s) (%d tail-run, %d declaration-rule), "
-          "cfg agreed %d, list agreed %d, within agreed %d, deps agreed %d"
-          % (len(rows), by_kind["tail-run"], by_kind["declaration-rule"], n_yes,
+    print("ok   uscript-classgroup: %d located class record(s) (%d tail-run, %d declaration-rule, "
+          "%d defaults-start, %d payload-terminator), cfg agreed %d, list agreed %d, within agreed %d, "
+          "deps agreed %d"
+          % (len(rows), by_kind["tail-run"], by_kind["declaration-rule"], by_kind["defaults-start"],
+             by_kind["payload-terminator"], n_yes,
              sum(1 for r in rows if r["list_ok"] == "yes"),
              sum(1 for r in rows if r["within_ok"] == "yes"),
              sum(1 for r in rows if r["deps_ok"] == "yes")))

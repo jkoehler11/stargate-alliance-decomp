@@ -9050,6 +9050,24 @@ compiles when every named class's package is already in the chain: `Engine/Mutat
 `DependsOn(CacheManager)` gives 3,090,643 (text only); `DependsOn(SGPlayerInput)` is refused by name
 (`stargategame` outside `Engine`'s chain). `extends` changes stay refused.
 
+**Updated again 2026-12-17 (all 2,319 located):** the last 662 classes locate by two stops, each still
+checked against the four declaration rules: `defaults-start` (324 -- the block start
+`inventory/class_defaults_per_class.csv` publishes, where `class_record_bound.csv`'s stop fell 3-19 bytes
+short) and `payload-terminator` (338 -- no defaults buffer: the class payload ends on the single `00`
+tag-block terminator and the group ends one byte before it; the 331 `empty-block` misses plus all 7
+`contradicted` classes, so those 7 were a defaults start on a payload with no block). The artifact is
+**2,319 rows** (984 tail-run, 673 declaration-rule, 324 defaults-start, 338 payload-terminator), 0
+`no-parse`, `ConfigName` 407 of 407 declaring classes and categories / `Within` / dependencies 2,319 of
+2,319. Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest 17
+identical + 1 expected edit, nothing boots): `Engine/AnimNotify` `hidecategories(Object)` ->
+`hidecategories(Object,Lighting)` (payload-terminator) `Engine.u` 3,090,635 -> 3,090,645 (class payload
+96 -> 97, text 247 -> 256); one build with `Engine/PlayerStats` `config(Stats)` -> `config(User)` and
+`Engine/Material` `hidecategories(Object)` -> `hidecategories(Object,Lighting)` (both defaults-start) and
+`Engine/StreamTag` `within Stream` -> `within StreamBase` (payload-terminator) gives 3,090,648 (4 payloads
+resized, 36 pairs moved by the text's length). `config`/`hidecategories`/`showcategories`/`within` edits now
+compile on all 2,319; an `extends` change stays refused and a `dependsOn` target outside the chain stays
+refused.
+
 ## U75. An inherited class modifier word's change -- the rule and a refusal until the cascade is written (measured 2026-12-17)
 
 `safereplace` 0x40 and `instanced` 0x200000 are inherited `ClassFlags` words (`Engine.Texture`'s 12-class

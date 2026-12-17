@@ -2250,7 +2250,9 @@ and `extends`/`within` changes stay refused. **Updated later (2026-12-17):** the
 group on 1,657 of 2,319 and `class_group_rule.csv` gains `deps_ok` (ancestor package chain, 1,657 of 1,657)
 and `within_inherited`; `config(...)` add/remove, `safereplace`/`instanced`, a `within X` change and
 `dependsOn(...)` compile (the sections at the end of this page); 662 classes keep the refusal, and an
-`extends` change and the inherited-word cascade stay refused.
+`extends` change and the inherited-word cascade stay refused. **Updated again (2026-12-17):** the other 662
+locate too (324 `defaults-start` + 338 `payload-terminator`), so all 2,319 classes compile these edits; the
+cascade is written as well (sections below), and only an `extends` change stays refused.
 
 ## A raw latin-1 `--edit` file reads (measured 2026-12-17)
 
@@ -2300,7 +2302,7 @@ and still refuse these edits by name.
 
 An inherited word's change moves every descendant that does not spell the word itself, and the descendants can
 be in another package (`Engine.Texture` 11: 4 `Engine`, 7 `Fire`; `Engine.TexModifier` 1: `TexMatrix`;
-`GUI.GUI` 235: 139 `GUI`, 96? ...). The writer rewrites only the edited class and the change loop compiles
+`GUI.GUI` 235: 138 `GUI`, 97 `StargateMenus`). The writer rewrites only the edited class and the change loop compiles
 only the package the edit names, so `changed_flag_descendants` enumerates the descendants whose expectation
 moves and `apply_class_flag_edits` refuses the edit by name (`Engine/Texture` -`safereplace`: 11 descendant
 classes named, stage 6 FAIL). `--check` drives the helper on a synthetic chain: a descendant that spells the
@@ -2335,3 +2337,21 @@ carries. `Engine/Mutator` `DependsOn(GameInfo)` -> `DependsOn(CacheManager)` giv
 manifest **17 identical + 1 expected edit**. `DependsOn(SGPlayerInput)` (package `stargategame` outside
 `Engine`'s chain) is refused by name at stage 6. Nothing boots; an `extends` change and the inherited-word
 `ClassFlags` cascade stay refused.
+
+
+## The closing group is located on all 2,319 classes (measured 2026-12-17)
+
+The other 662 classes locate by two stops the declaration rule already scores: **`defaults-start`** (324 --
+the block start `inventory/class_defaults_per_class.csv` publishes, where `class_record_bound.csv`'s stop
+fell 3-19 bytes short) and **`payload-terminator`** (338 -- no defaults buffer: the class payload ends on
+the single `00` tag-block terminator and the group ends one byte before it; the 331 `empty-block` misses
+plus all 7 `contradicted` classes). `inventory/class_group_rule.csv` carries **2,319** rows (984 tail-run,
+673 declaration-rule, 324 defaults-start, 338 payload-terminator), `ConfigName` 407 of 407 declaring
+classes and the categories list / `Within` / dependency array on 2,319 of 2,319. Builds (every stage PASS,
+manifest 17 identical + 1 expected edit, nothing boots): `Engine/AnimNotify` `hidecategories(Object)` ->
+`hidecategories(Object,Lighting)` (payload-terminator) gives `Engine.u` 3,090,635 -> **3,090,645** (class
+payload 96 -> 97, text 247 -> 256, 2 payloads resized); one build with `Engine/PlayerStats` `config(Stats)`
+-> `config(User)`, `Engine/Material` `hidecategories(Object)` -> `hidecategories(Object,Lighting)` and
+`Engine/StreamTag` `within Stream` -> `within StreamBase` gives **3,090,648** (4 payloads resized, 3,806
+pairs exact, 36 moved by the text's length). A `config`/`hidecategories`/`showcategories`/`within` edit now
+compiles on all 2,319 classes; an `extends` change stays refused.

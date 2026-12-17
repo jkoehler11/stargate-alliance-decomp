@@ -25048,3 +25048,38 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   `class_dependencies`/`resolve_class_ref` synthetic probes and the `within`/`dependsOn` admission), `sh -n
   tools/build.sh`, the measured builds above, the artifact index/hashes loop.
 
+
+### Execution notes (2026-12-17, the closing group is located on all 2,319 classes)
+
+- **Task.** The residue of the previous note -- 662 classes whose class record closing group did not locate
+  (427 with a `no-parse` run, 235 with none) and so refused `config(...)`/categories/`within` edits by name --
+  plus the four `within`-declaring classes among them.
+- **The two stops.** `tools/uscript-classgroup.py`: `locate_missing_group` tries the run's own stop
+  (`declaration-rule`), then the defaults block start `inventory/class_defaults_per_class.csv` publishes
+  (`defaults-start`, where `class_record_bound.csv`'s stop fell 3-19 bytes short: **324** classes), then the
+  byte before a payload ending on the single `00` tag-block terminator (`payload-terminator`, **338**
+  classes). Every candidate still passes all four declaration rules (dependency array, `ConfigName`,
+  categories, `Within`), so a wrong stop cannot land. The 338 terminator classes are the 331 `empty-block`
+  misses of `class_defaults_misses.csv` plus all 7 classes `compile_readiness.csv` calls `contradicted`:
+  their defaults start was a locator miss on a payload with no block, and the group parses 4/4 at the
+  terminator. `--check` drives both new stops on synthetic payloads (wrong expectation, non-zero terminator,
+  wrong run stop first, wrong `ConfigName`).
+- **Measured** (`make class-group` read 2,319 rows: 984 tail-run, 673 declaration-rule, 324 defaults-start,
+  338 payload-terminator, 0 `no-parse`; `ConfigName` 407 of 407 declaring classes, categories / `Within` /
+  dependency array 2,319 of 2,319). Builds through `tools/build.sh --target hybrid --emit --edit` (every
+  stage PASS, manifest **17 identical + 1 expected edit**, nothing boots): `Engine/AnimNotify`
+  `hidecategories(Object)` -> `hidecategories(Object,Lighting)` (payload-terminator) gives `Engine.u`
+  3,090,635 -> **3,090,645** (class payload 96 -> 97, text 247 -> 256, 2 payloads resized); one build with
+  `Engine/PlayerStats` `config(Stats)` -> `config(User)`, `Engine/Material` `hidecategories(Object)` ->
+  `hidecategories(Object,Lighting)` (both defaults-start) and `Engine/StreamTag` `within Stream` ->
+  `within StreamBase` (payload-terminator) gives **3,090,648** (4 payloads resized, 3,806 pairs exact, 36
+  moved by the text's length).
+- **Docs.** `docs/COMPILE.md` and `docs/L1_READINESS.md` get the section, `docs/UNKNOWNS.md` U74 is updated
+  in place (all 2,319 located; the 7 contradicted classes explained), the stale "662 classes keep the
+  refusal"/"139 GUI, 96?" sentences are corrected, this note. `inventory/class_group_rule.csv` regenerated;
+  artifact index/hashes loop re-run.
+- **Not in this PR yet / left.** Nothing boots; the inherited-word `ClassFlags` cascade and an `extends`
+  change; a `dependsOn` target outside the dependency chain; a fresh config/category name's spelling is the
+  writer's append rule.
+- **Gates.** `make ci` (`uscript-classgroup --check` with the new synthetic probes), the two measured
+  builds above, the artifact hashes/index loop.
