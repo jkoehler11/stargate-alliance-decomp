@@ -8473,15 +8473,19 @@ declaration's modifier words and member fields compile into its `Struct` export 
 `pointer` (**11,415 of 11,416** class-level records, the exception `Engine.LevelInfo.EventCache`, which the
 writer refuses); a **primitive** type change compiles for a class `var` and a struct member
 (`U70`'s "a `var`'s type change stays an `--edit` refusal" is superseded for the six primitive types); and a
-`var` statement declaring several names drops one declarator (the other names kept). **What remains open:** a
-struct's member set is still refused (a record-set edit); an enum or struct **name** compiles as a rename
-(`U62`/`U63`, updated 2026-12-16), and nothing boots the edited package. **Updated 2026-12-16 (type names):**
+`var` statement declaring several names drops one declarator (the other names kept). **What remains open:** an enum or struct **name** compiles as a rename
+(`U62`/`U63`, updated 2026-12-16), a struct's member set now compiles (updated 2026-12-16, the section
+below), and nothing boots the edited package. **Updated 2026-12-16 (type names):**
 a **named reference type change** (object, class, struct, enum) and an `array<X>` element type change now
 compile for a class `var` and a struct member (`docs/COMPILE.md`: `UWindowRootWindow.FocusedWindow` object,
 `TcpLink.AcceptClass` class, `TcpLink.RemoteAddr` struct, `QueryData.QueryType` enum, `TcpLink.SendFIFO`
 `array<byte>` -> `array<int>`); **updated later 2026-12-16:** every scalar type change (primitive, named,
 pointer) and a scalar <-> `array<>` change compile for a class `var` and a struct member, while a delegate
-type change and the member set stay refused.
+type change stays refused. **Updated 2026-12-16 (later):** a struct's member set (add or remove a member of a
+named or inline `struct` by `--edit`) compiles -- a member record appended and linked at its declaration
+position, or cut through the middle-drop renumber (`docs/COMPILE.md`, `IpDrv.u` 83,120 -> 83,190 for an added
+`int` member and -> 83,069 for a removed `string` member); a member that declares an inline `enum`/`struct` is
+still refused by name.
 
 ## U62. A class text's `enum` declaration was refused — answered: it compiles to its `Enum` export payload, 222 of 222 (measured 2026-12-16)
 
@@ -8526,7 +8530,7 @@ or appended with `NAME_FLAGS`), and links it at its declaration position among t
 closes byte for byte on `IpDrv/MasterServerUplink.enum:EServerToMaster`, `EMasterToServer` and `EHeartbeatType`,
 and `tools/build.sh --target hybrid --emit --add ...enum:EProbe` gives `IpDrv.u` 83,120 -> **83,211** bytes, exports
 534 -> **535**, names 445 -> **448**, every stage PASS and 17 identical + 1 expected edit; nothing boots.
-**Still open:** a struct's member set and a middle removal from the name table.
+**Still open:** a middle removal from the name table (a struct's member set compiles since 2026-12-16, U63).
 
 ## U63. A class text's `struct` declaration was refused — answered: 178 of 178 exports and 854 of 854 member records agree (measured 2026-12-16)
 
@@ -8745,8 +8749,8 @@ any `outer` descendant, such as an `array<X>`'s `Inner`) is cut and the table re
 exports 367 -> 366, 73,342 -> 73,294 bytes). A record-set addition beside a renamed or reordered sibling pairs
 by `align_specs` and compiles (`Engine/GameProfile.CanChangeTeam`, exports 17,980 -> 17,981), and a scalar <->
 `array<>` change writes the `Inner` record or drops it with the cut (`Engine/Controller.GetDebugLocation`,
-`Engine/MaplistManagerBase.AddList`). What stays refused is named in U69 (one cut per package per run, and no
-cut beside `--drop`/`--add`).
+`Engine/MaplistManagerBase.AddList`). What stays refused is named in U69 (no cut beside `--drop`/`--add`; several cuts in one package compile since
+2026-12-16, `book["cuts"]`).
 
 ## U69. A function's `Children` chain is an export-table record set, and an `array<X>`'s `Inner` record moves with it — answered: the cut is the middle drop's renumber and `Inner` is appended or dropped (measured 2026-12-16)
 
@@ -8874,7 +8878,9 @@ StargateGame/GravCrane.var:bLifterActive` (`ToggleGravBeam` still reads export 5
 
 **What remains open.** A changed, added or removed condition expression is still refused by name (its `Script`
 bytes are not compiled here); an inline `struct` `var` stays refused; nothing boots the edited packages (the
-disc experiment belongs to the runtime stream). **Updated 2026-12-16 (U72/U73):** a `var` whose
+disc experiment belongs to the runtime stream). **Updated 2026-12-16 (later):** several signature-record
+removal cuts in one package now compile (`AmbientCreatures`, two classes, `docs/COMPILE.md`; `book["cuts"]`
+counts them), a cut beside `--drop`/`--add` stays refused. **Updated 2026-12-16 (U72/U73):** a `var` whose
 `defaultproperties` block sets it, an inline `enum` `var` and a `delegate` declaration now drop. **Updated
 later:** a `replication { }` / `persistent` name a drop cut is restored by the round trip's add from the exact
 slice and offset, and each relinked predecessor's `link_keys` entry carries the removed member's `kind:name`,
@@ -8891,8 +8897,11 @@ the spliced block to fail if a tag still names the property; an inline `enum`'s 
 record's `ByteProperty` reference names, a member of the class chain) joins the cascade and is refused when
 another record still names it. Measured: `Editor/BrushBuilder.var:ToolTip` `Editor.u` 457,514 -> 457,427 (block
 35 -> 15 bytes); `Engine/TexEnvMap.var:EnvMapType` `Engine.u` 3,090,635 -> 3,090,408 (exports 17,980 -> 17,978,
-`ETexEnvMapType` exports 1 -> 0). **What remains open:** a `var` added back with a default value writes no tag, and a middle removal from the
-name table is still refused. **Updated 2026-12-16:** an inline `enum` `var` is added back with its `Enum`
+`ETexEnvMapType` exports 1 -> 0). **What remains open:** a middle removal from the name table is still refused. **Updated later 2026-12-16:** a
+`var` added back with a default value writes its tag when the run also passes `--default-edit` for it -- the
+defaults compiler types the new property from the merged tree (`tree_var_meta`) and gives its name a pending
+index (`pending.csv`), the writer checking the index its own append landed on (`UWindow.u` 652,275 -> 652,337);
+a non-scalar default was not built. **Updated 2026-12-16:** an inline `enum` `var` is added back with its `Enum`
 export and round-trips byte for byte, and an inline `struct` `var` is added back with its `Struct` export and
 member records: `IpDrv/ClientBeaconReceiver.var:Beacons` 83,120 -> 82,845 -> 83,120 and
 `Engine/TestInfo.var:ST` 3,090,635 -> 3,090,353 -> 3,090,635, drop->add and add->drop identical

@@ -1627,8 +1627,8 @@ existing enum's member list into that payload: `IpDrv/TcpLink`'s `var enum ELink
 `IpDrv.u` **83,120 -> 83,202** bytes, the export payload 22 -> 24 bytes, a new name appended (445 -> **446**),
 manifest **17 identical + 1 expected edit**, and `inventory/enum_exports.csv` reading the edited row `agree`.
 `--keep-size` refuses it earlier on the class text's growth (3,603 -> 3,660 bytes). Adding or removing an
-enum declaration and a struct's member set stay refused by name; renaming a declaration compiles (the next
-section); nothing boots.
+enum declaration stays refused by name (a struct's member set compiles since the end of this page); renaming
+a declaration compiles (the next section); nothing boots.
 
 
 ## A `struct` declaration's modifiers and members compile (measured 2026-12-16)
@@ -1647,8 +1647,8 @@ with every stage PASS, `StructFlags` 3 -> 1, the member's flags 0x80001 -> 0xa00
 census over the written package still reads 178 of 178. A struct's `extends` base compiles into its `Super`
 (record `super` and payload front slot 1): `Core/Object`'s `struct Plane extends Vector` -> `extends Box`
 builds every stage PASS, `Core.u` 79,165 -> **79,164**, `Plane` `super` 71 beside `Box` 0, and an unknown base
-is refused by name (`docs/COMPILE.md`). A struct's member set is still refused; its name and an enum's name
-compiles as a rename (the next section); nothing boots.
+is refused by name (`docs/COMPILE.md`). A struct's member set compiles since the end of this page; its name and an enum's name
+compile as a rename (the next section); nothing boots.
 `docs/UNKNOWNS.md` U63 carries the rule and the residue.
 
 
@@ -1921,8 +1921,8 @@ Measured through `tools/build.sh --target hybrid --emit --add Engine/LevelInfo.v
 3 payloads resized, 367 texts written / 1 changed, 31 pairs shifted by the declaration added at the class
 body's end. **What it does not prove.** Nothing boots (the disc experiment belongs to the runtime stream); an
 inline `struct` `var` is added back in the section at the end; a body the emitter's output does not carry
-(refused by name), a `var` added back with a default value (writes no tag), a struct's member set and a middle
-name-table removal stay refused.
+(refused by name) and a middle name-table removal stay refused; a `var` added back with a default value and a
+struct's member set compile since the end of this page.
 
 
 ## A named reference type and an `array<>` element type change compile (measured 2026-12-16)
@@ -1961,8 +1961,8 @@ edit**) gives `UWindow.u` 652,275 -> **652,506** bytes. The `StructProperty` typ
 writer consults the same rule for a struct-typed `var`/member, a struct type change and an `array<X>`
 element; `--add IpDrv/MasterServerClient.var:QueryProbe=decl_arrayquery.uc` (`var(Query) array<QueryData>
 QueryProbe;`) passes every stage, `IpDrv.u` 83,120 -> **83,239**, exports 534 -> **536**, the `Inner`
-`StructProperty` carrying flags **0x400000**. Nothing boots; a struct's member set, a `var` added back with a
-default value and a middle name-table removal stay refused.
+`StructProperty` carrying flags **0x400000**. Nothing boots; a struct's member set and a `var` added back with
+a default value compile since the end of this page; a middle name-table removal stays refused.
 
 
 ## Every scalar type change compiles, and a scalar <-> `array<>` writes or drops its `Inner` (measured 2026-12-16)
@@ -1989,5 +1989,45 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 | `UWindow/UWindowBase` struct `HTMLStyle`: `bCenter` bool -> `Texture` | `UWindow.u` 652,275 -> **652,279**, record 552 `ObjectProperty` flags `0x80000` refs `[-15]` (`Texture` import) |
 
 `tools/uscript-package.py --check` drives the new rules and `tools/uscript-structs.py --check` the member
-shapes; nothing boots (the edited packages are the disc experiment's input), a delegate type change and a
-struct's member set stay refused by name.
+shapes; nothing boots (the edited packages are the disc experiment's input), a delegate type change stays
+refused by name; a struct's member set compiles since the end of this page.
+
+
+
+
+## An added `var` with a default edit writes its tag (measured 2026-12-16)
+
+`--add PACKAGE/CLASS.var:NAME` plus `--default-edit PACKAGE/CLASS.NAME=VALUE` (one `ProbeVal=7` on
+`UWindow/UWindowDialogControl`) now passes every stage: `UWindow.u` 652,275 -> **652,337** bytes, manifest **17
+identical + 1 expected edit**, 1 class stream written and 0 refused (`docs/COMPILE.md`). The defaults compiler
+types the new property from the merged tree's `var` declaration (`tree_var_meta`), gives its name a pending
+index -- `len(names) + 0 = 1388` here -- and writes `pending.csv`; the writer checks the name its own add
+appended sits at that index (`pending_problem`). Read back: the tag is `ProbeVal` `Int` size 4 naming 1388,
+`names[1388] == "ProbeVal"`, record 3446 `IntProperty` outer the class, name index 1388. Before the change the
+same run failed at `defaults-streams` with `refused undeclared`. Nothing boots; a non-scalar default was not
+built.
+
+## A struct member is added or removed by an `--edit` (measured 2026-12-16)
+
+A named or inline `struct` declaration's member set now compiles through `tools/build.sh --target hybrid
+--emit --edit` (every stage PASS, manifest **17 identical + 1 expected edit**, nothing boots):
+
+| edit | `IpDrv.u` |
+|---|---|
+| `MasterServerClient` `struct QueryData`: add `var() int ProbeField;` | 83,120 -> **83,190**, exports 534 -> 535, new export 535 `IntProperty` 12 bytes, `QueryType` record 14 -> 15 bytes (`Next` -> 535), chain `Key -> Value -> QueryType -> ProbeField -> 0` |
+| `MasterServerClient` `QueryData`: add `var(ProbeCat) array<int> ProbeArr;` | 83,120 -> **83,247**, exports 534 -> 536, `ArrayProperty` flags `0x480001` -> `Inner` 536 `IntProperty` 12 bytes, names 445 -> 447 |
+| `MasterServerClient` `QueryData`: remove `var() string Value;` | 83,120 -> **83,069**, exports 534 -> 533, record 500 cut, `QueryType` 501 -> 500, 77 pairs exact / 0 differ |
+| `ClientBeaconReceiver` inline `struct BeaconInfo`: add `var int ProbeTag;` | 83,120 -> **83,184**, exports 534 -> 535 |
+
+The gate refuses an added or removed member that declares an inline `enum`/`struct` and an added member with
+an unfitted modifier word (`tools/uscript-structs.py --check`, `tools/uscript-package.py --check`).
+
+## Two signature-record cuts in one package compile (measured 2026-12-16)
+
+`FishBase.AnimEnd(int Channel)` -> `AnimEnd()` and `HerdAnimal.NotifyPhysicsVolumeChange(PhysicsVolume
+NewVolume)` -> `NotifyPhysicsVolumeChange()` in one `tools/build.sh --target hybrid --emit --edit` run (two
+`--edit` flags on `AmbientCreatures`, every stage PASS, manifest **17 identical + 1 expected edit**, 97 bodies
+emitted, nothing boots): `AmbientCreatures.u` 73,342 -> **73,249** bytes, 3 payloads resized, 68 pairs exact /
+0 differ, 7 state pairs exact. Before the change the same run failed at `repack` with `FishBase.animend:
+another class in this package already removes a signature record; one removal cut per package is compiled
+here`.
