@@ -200,14 +200,76 @@ def conditions(live):
     return tuple(e["cond"] for e in block_entries(live) if e["has_if"])
 
 
+def align_conditions(old_live, new_live):
+    """`(pairs, removed, added)` between the old and new `if` entries of a class `replication { }` block.
+
+    Entries are paired by the names they list (a function or property is named by one entry), so adding or
+    removing an entry leaves every surviving entry's list matching. A pair shares at least one name, with the
+    condition text and the whole name list raising its score; an entry that lists no names pairs on its
+    condition text alone. `pairs` is `[(old_k, new_k)]` indices into `conditions()` (the conditional entries
+    in source order); `removed`/`added` are the unmatched indices. A name spelled in two entries of one text
+    cannot identify its entry and is refused by name (docs/COMPILE.md).
+    """
+    oe = [e for e in block_entries(old_live) if e["has_if"]]
+    ne = [e for e in block_entries(new_live) if e["has_if"]]
+    if conditions(old_live) == conditions(new_live):
+        return [(k, k) for k in range(min(len(oe), len(ne)))], \
+            list(range(len(ne), len(oe))), list(range(len(oe), len(ne)))
+    for rel, side in (("old", oe), ("new", ne)):
+        seen = {}
+        for k, e in enumerate(side):
+            for nm in e["names"]:
+                if nm in seen and seen[nm] != k:
+                    raise ValueError("the %s replication entries name %r twice; cannot align conditions"
+                                     % (rel, nm))
+                seen[nm] = k
+    m, n = len(oe), len(ne)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+
+    def score(i, j):
+        a, b = oe[i], ne[j]
+        shared = len(set(a["names"]) & set(b["names"]))
+        if shared:
+            if a["cond"] == b["cond"] and sorted(a["names"]) == sorted(b["names"]):
+                return 3 + shared
+            return 1 + shared
+        if not a["names"] and not b["names"] and a["cond"] == b["cond"]:
+            return 2
+        return 0
+
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            best = max(dp[i - 1][j], dp[i][j - 1])
+            sc = score(i - 1, j - 1)
+            if sc:
+                best = max(best, dp[i - 1][j - 1] + sc)
+            dp[i][j] = best
+    pairs, i, j = [], m, n
+    while i > 0 and j > 0:
+        sc = score(i - 1, j - 1)
+        if sc and dp[i][j] == dp[i - 1][j - 1] + sc:
+            pairs.append((i - 1, j - 1))
+            i -= 1
+            j -= 1
+        elif dp[i - 1][j] >= dp[i][j - 1]:
+            i -= 1
+        else:
+            j -= 1
+    pairs.reverse()
+    po = {a for a, _ in pairs}
+    pn = {b for _, b in pairs}
+    return pairs, [k for k in range(m) if k not in po], [k for k in range(n) if k not in pn]
+
+
 def condition_problem(old, new):
-    """`None` when the edit leaves the replication condition list unchanged, else why the class script cannot move.
+    """`None` when the edit leaves the replication condition list unchanged, else why the class script moved.
 
     The class's own `Script` array is the compiled bytecode of these conditions, one expression per `if` entry
     in source order plus the `0x47` marker (`inventory/rep_conditions.csv`). A name added to or removed from an
     entry, or `reliable`/`unreliable` switched, leaves that stream unchanged and compiles through the function
-    bits; a changed, added or removed condition would need those expressions recompiled, which no rule here does
-    yet -- so refuse it by name rather than write a stale class script (docs/UNKNOWNS.md U67).
+    bits. A changed condition, and an entry added or removed, compile only when the emitter's
+    `class_script_emit.csv` row exists for the class (`docs/COMPILE.md`); this function still names the change
+    so a call without that row refuses rather than writing a stale class script (docs/UNKNOWNS.md U67).
     """
     a, b = conditions(old), conditions(new)
     if a == b:
@@ -470,6 +532,30 @@ def check(path):
     if not block_present(base) or block_present("class A; // replication { } in a comment\r\n"):
         print("FAIL uscript-replication: block_present does not ignore a commented block")
         return 1
+    a0 = ("class P extends Actor;\r\nreplication\r\n{\r\n"
+          "\treliable if ( Role == ROLE_Authority )\r\n\t\tFoo, PropA;\r\n"
+          "\tunreliable if ( bNetOwner )\r\n\t\tBar;\r\n}\r\n")
+    a1 = a0.replace("\treliable if ( Role == ROLE_Authority )",
+                    "\treliable if ( bNetDirty )\r\n\t\tExtra;\r\n\treliable if ( Role == ROLE_Authority )")
+    if align_conditions(a0, a1) != ([(0, 1), (1, 2)], [], [0]):
+        print("FAIL uscript-replication: align_conditions pairs an added entry wrongly: %r"
+              % (align_conditions(a0, a1),))
+        return 1
+    b1 = a0.replace("\tunreliable if ( bNetOwner )\r\n\t\tBar;\r\n", "")
+    if align_conditions(a0, b1) != ([(0, 0)], [1], []):
+        print("FAIL uscript-replication: align_conditions pairs a removed entry wrongly: %r"
+              % (align_conditions(a0, b1),))
+        return 1
+    if not condition_problem(a0, a1):
+        print("FAIL uscript-replication: an added condition entry is not named by condition_problem")
+        return 1
+    dup = a0.replace("bNetOwner", "bNetDirty").replace("\t\tBar;", "\t\tFoo;")
+    try:
+        align_conditions(a0, dup)
+        print("FAIL uscript-replication: a name in two entries was aligned instead of refused")
+        return 1
+    except ValueError:
+        pass
     if not os.path.exists(path):
         print("FAIL uscript-replication: %s is missing" % path)
         return 1

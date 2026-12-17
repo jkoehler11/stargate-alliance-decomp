@@ -1627,8 +1627,8 @@ existing enum's member list into that payload: `IpDrv/TcpLink`'s `var enum ELink
 `IpDrv.u` **83,120 -> 83,202** bytes, the export payload 22 -> 24 bytes, a new name appended (445 -> **446**),
 manifest **17 identical + 1 expected edit**, and `inventory/enum_exports.csv` reading the edited row `agree`.
 `--keep-size` refuses it earlier on the class text's growth (3,603 -> 3,660 bytes). Adding or removing an
-enum declaration and a struct's member set stay refused by name; renaming a declaration compiles (the next
-section); nothing boots.
+enum declaration stays refused by name (a struct's member set compiles since the end of this page); renaming
+a declaration compiles (the next section); nothing boots.
 
 
 ## A `struct` declaration's modifiers and members compile (measured 2026-12-16)
@@ -1647,8 +1647,8 @@ with every stage PASS, `StructFlags` 3 -> 1, the member's flags 0x80001 -> 0xa00
 census over the written package still reads 178 of 178. A struct's `extends` base compiles into its `Super`
 (record `super` and payload front slot 1): `Core/Object`'s `struct Plane extends Vector` -> `extends Box`
 builds every stage PASS, `Core.u` 79,165 -> **79,164**, `Plane` `super` 71 beside `Box` 0, and an unknown base
-is refused by name (`docs/COMPILE.md`). A struct's member set is still refused; its name and an enum's name
-compiles as a rename (the next section); nothing boots.
+is refused by name (`docs/COMPILE.md`). A struct's member set compiles since the end of this page; its name and an enum's name
+compile as a rename (the next section); nothing boots.
 `docs/UNKNOWNS.md` U63 carries the rule and the residue.
 
 
@@ -1705,7 +1705,8 @@ A `replication { }` entry that flips a function's `Net` bit now compiles too: `R
 offset of its entry's condition in the class's own `Script` (`tools/uscript-repconditions.py`,
 `inventory/rep_conditions.csv`: 204 of 204 base class-level Net functions at their entry's condition start, 26
 class-level overrides and 112 state-nested functions at `0xffff`, 342 records in all; `docs/COMPILE.md`). A
-changed condition is refused by name because its expression bytes are not compiled. A modifier edit on a
+changed condition was refused by name because its expression bytes were not compiled (**updated
+2026-12-17:** they are, section at the end of this page). A modifier edit on a
 replicated function compiles as well. Nothing boots.
 
 
@@ -1748,9 +1749,9 @@ edit**, every stage PASS, nothing boots):
   -> `function int MakePermanent()`: 73,342 -> **73,375**; both plus a state parameter (`Landed(vector, int)`)
   in one class: **73,435** with 3 payloads resized.
 
-**Still refused.** A signature-record cut beside `--drop`/`--add` in one run and a second class in the same
-package that removes a signature record are refused by name (`docs/COMPILE.md`); a whole declaration added or
-removed is still `--drop`/`--add`'s. `docs/UNKNOWNS.md` U67's `RepOffset` is measured in the class-script
+**Still refused.** A second class in the same package that removes a signature record is refused by name
+(`docs/COMPILE.md`); a signature-record cut beside `--drop`/`--add` composes since 2026-12-17; a whole declaration
+added or removed is still `--drop`/`--add`'s. `docs/UNKNOWNS.md` U67's `RepOffset` is measured in the class-script
 section above (a Net flip compiles).
 
 ## A signature record is cut by the middle drop's renumber, and an `Inner` record is written or dropped (measured 2026-12-16)
@@ -1767,8 +1768,8 @@ nothing boots):
 | `Engine/Controller` `GetDebugLocation(int LocNum)` -> `GetDebugLocation(array<int> LocNum)` | `Inner` record appended (export **17,981**, `IntProperty`, `Outer` = array record 10,261); `Engine.u` 3,090,635 -> **3,090,674** |
 | `Engine/MaplistManagerBase` `AddList(..., array<string> Maps)` -> `string Maps` | `Maps` `ArrayProperty` -> `StrProperty`, its `Inner` record cut and the table renumbered (`ReturnValue` 10,877 -> **10,876**); `Engine.u` 3,090,635 -> **3,090,597**, exports 17,980 -> **17,979** |
 
-**What it does not prove.** Nothing boots: the edited packages are the disc experiment's input. One signature
-cut per package and no cut beside `--drop`/`--add` are the writer's bounds.
+**What it does not prove.** Nothing boots: the edited packages are the disc experiment's input. A cut beside
+`--drop`/`--add` composes since 2026-12-17 (`docs/COMPILE.md`).
 
 ## A class-level `var` declaration is added and removed (measured 2026-12-16)
 
@@ -1833,8 +1834,8 @@ edit**, nothing boots):
 | `--drop StargateGame/GravCraneConsole.var:Crane` | refused by name: the entry carries an `if` condition and no other name |
 
 **What it does not prove.** Nothing boots (the edited packages are the disc experiment's input); a changed
-condition expression and an inline `struct` `var` stay refused by name; a `var` whose default block sets it
-and an inline `enum` drop now (the section below). The ProgressTrigger add also exposed a property-run placement bug: the walk reached an `Enum` member
+condition expression stays refused by name; a `var` whose default block sets it and an inline
+`enum`/`struct` `var` now drop (the sections below and at the end). The ProgressTrigger add also exposed a property-run placement bug: the walk reached an `Enum` member
 (whose front has no name) and died relinking it; the walk now ends at the first non-property member after the
 run.
 
@@ -1920,8 +1921,9 @@ Measured through `tools/build.sh --target hybrid --emit --add Engine/LevelInfo.v
 **3,090,814** bytes (sha `9a54334485024c7d...`), 3,842 functions, 3,398 emitted, 444 relays, 3,811 pairs exact,
 3 payloads resized, 367 texts written / 1 changed, 31 pairs shifted by the declaration added at the class
 body's end. **What it does not prove.** Nothing boots (the disc experiment belongs to the runtime stream); an
-inline `struct` `var`, a body the emitter's output does not carry (refused by name), a `var` added back with a
-default value (writes no tag), a struct's member set and a middle name-table removal stay refused.
+inline `struct` `var` is added back in the section at the end; a body the emitter's output does not carry
+(refused by name) and a middle name-table removal stay refused; a `var` added back with a default value and a
+struct's member set compile since the end of this page.
 
 
 ## A named reference type and an `array<>` element type change compile (measured 2026-12-16)
@@ -1931,8 +1933,9 @@ including `class<X>` and dotted names) and an **`array<X>` element type change**
 struct member (`tools/uscript-vars.py`'s `ref_type_edit` / `array_type_edit`; `tools/uscript-package.py`'s
 `rewrite_ref_type` / `array_inner_rewrite`, which validate the shipped record's kind, type word and reference
 list against the old type before moving the class, word and references to the new type and, for an array,
-the `Inner` record's class/word/references). Scalar <-> array, delegate and pointer type changes stay refused
-by name.
+the `Inner` record's class/word/references). **Updated later 2026-12-16:** every scalar type change
+(primitive, named, pointer) and a scalar <-> `array<>` change compile too (the section at the end of this
+page); **updated 2026-12-17:** a delegate-type change compiles too (the section at the end).
 
 | edit | result |
 |---|---|
@@ -1944,3 +1947,391 @@ by name.
 
 Nothing boots (the edited packages are the disc experiment's input); the written packages re-read with the new
 type references and record classes, and the gate's fixtures drive the admissions and the remaining refusals.
+
+
+## An inline `struct` `var` adds back, and a `StructProperty` word follows its closure (measured 2026-12-16)
+
+`--add PACKAGE/CLASS.var:NAME=FILE` writes an inline `struct` declaration's `Struct` export, its member
+records and the `var` record that references it, and `--roundtrip` closes byte for byte on both inline
+`struct` `var`s the corpus ships: `IpDrv/ClientBeaconReceiver.var:Beacons` 83,120 -> 82,845 -> 83,120 and
+`Engine/TestInfo.var:ST` 3,090,635 -> 3,090,353 -> 3,090,635 (drop->add and add->drop identical). A probe add
+through `tools/build.sh --target hybrid --emit` (every stage PASS, manifest **17 identical + 1 expected
+edit**) gives `UWindow.u` 652,275 -> **652,506** bytes. The `StructProperty` type word is measured over
+**1,006 of 1,006** class-level records (`inventory/struct_type_words.csv`, `make struct-type-words`,
+`--check` in `make ci`): `0x400000` iff the struct's closure declares a `string` or an `array<...>`. The
+writer consults the same rule for a struct-typed `var`/member, a struct type change and an `array<X>`
+element; `--add IpDrv/MasterServerClient.var:QueryProbe=decl_arrayquery.uc` (`var(Query) array<QueryData>
+QueryProbe;`) passes every stage, `IpDrv.u` 83,120 -> **83,239**, exports 534 -> **536**, the `Inner`
+`StructProperty` carrying flags **0x400000**. Nothing boots; a struct's member set and a `var` added back with
+a default value compile since the end of this page; a middle name-table removal stays refused.
+
+
+## Every scalar type change compiles, and a scalar <-> `array<>` writes or drops its `Inner` (measured 2026-12-16)
+
+`tools/uscript-vars.py`'s `simple_type_text` / `type_edit` / `scalar_array_edit` and
+`tools/uscript-package.py`'s `rewrite_record_type` now cover every scalar type change (primitive, named,
+`pointer`, any mix), an `array<X>` element type change and a scalar <-> `array<X>` change on a class `var`
+and a struct member; a scalar -> array appends the element's `Inner` record, an array -> scalar validates and
+cuts it through the middle-drop renumber, and `type_flags` rewrites the `PropertyFlags` word from the
+declaration's own bits. A delegate declaration type change stays refused by name.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical +
+1 expected edit**, nothing boots):
+
+| edit | result |
+|---|---|
+| `IpDrv/ServerQueryClient`: `bLANQuery` bool -> `array<bool>` | `IpDrv.u` 83,120 -> **83,157**, exports 534 -> **535**, record 474 `ArrayProperty` flags `0x400000` refs `[535]`, new `Inner` 535 `BoolProperty` flags `0x0`, 111 / 83 / 28, pairs exact / 0 differ |
+| `IpDrv/TcpLink`: `SendFIFO` `array<byte>` -> `byte` | `IpDrv.u` 83,120 -> **83,083**, exports 534 -> **533**, record 321 `ByteProperty` flags `0x2` refs `[0]`, `Inner` cut, 111 / 83 / 28, pairs exact / 0 differ |
+| `IpDrv/MasterServerLink`: `LinkPtr` `pointer` -> `int` | `IpDrv.u` 83,120 -> **83,116**, record 416 `IntProperty` flags `0x1002` (was `PointerProperty` flags `0x3002`) |
+| `IpDrv/MasterServerUplink`: `MatchID` `int` -> `TcpLink` | `IpDrv.u` 83,120 -> **83,126**, record 445 `ObjectProperty` flags `0x2` refs `[114]` |
+| `IpDrv/MasterServerClient` struct `QueryData`: `Key` `string` -> `array<string>` | `IpDrv.u` 83,120 -> **83,157**, exports 534 -> **535**, record 499 `ArrayProperty` flags `0x480001` refs `[535]`, new `Inner` 535 `StrProperty` flags `0x400000` |
+| `IpDrv/MasterServerClient` struct `QueryData`: `Value` `string` -> `EQueryType` | `IpDrv.u` 83,120 -> **83,126**, record 500 `ByteProperty` flags `0x80001` refs `[259]` |
+| `Editor/BrushBuilder`: `VertexIndices` `array<int>` -> `int` | `Editor.u` 457,514 -> **457,477**, exports 384 -> **383**, `Inner` 308 cut and the array record becomes export 308 `IntProperty` flags `0x80000` |
+| `UWindow/UWindowBase` struct `HTMLStyle`: `bCenter` bool -> `Texture` | `UWindow.u` 652,275 -> **652,279**, record 552 `ObjectProperty` flags `0x80000` refs `[-15]` (`Texture` import) |
+
+`tools/uscript-package.py --check` drives the new rules and `tools/uscript-structs.py --check` the member
+shapes; nothing boots (the edited packages are the disc experiment's input); a delegate-type change compiles
+since 2026-12-17, and a struct's member set compiles since the end of this page.
+
+
+
+
+## An added `var` with a default edit writes its tag (measured 2026-12-16)
+
+`--add PACKAGE/CLASS.var:NAME` plus `--default-edit PACKAGE/CLASS.NAME=VALUE` (one `ProbeVal=7` on
+`UWindow/UWindowDialogControl`) now passes every stage: `UWindow.u` 652,275 -> **652,337** bytes, manifest **17
+identical + 1 expected edit**, 1 class stream written and 0 refused (`docs/COMPILE.md`). The defaults compiler
+types the new property from the merged tree's `var` declaration (`tree_var_meta`), gives its name a pending
+index -- `len(names) + 0 = 1388` here -- and writes `pending.csv`; the writer checks the name its own add
+appended sits at that index (`pending_problem`). Read back: the tag is `ProbeVal` `Int` size 4 naming 1388,
+`names[1388] == "ProbeVal"`, record 3446 `IntProperty` outer the class, name index 1388. Before the change the
+same run failed at `defaults-streams` with `refused undeclared`. Nothing boots; a non-scalar default was not
+built.
+
+## A struct member is added or removed by an `--edit` (measured 2026-12-16)
+
+A named or inline `struct` declaration's member set now compiles through `tools/build.sh --target hybrid
+--emit --edit` (every stage PASS, manifest **17 identical + 1 expected edit**, nothing boots):
+
+| edit | `IpDrv.u` |
+|---|---|
+| `MasterServerClient` `struct QueryData`: add `var() int ProbeField;` | 83,120 -> **83,190**, exports 534 -> 535, new export 535 `IntProperty` 12 bytes, `QueryType` record 14 -> 15 bytes (`Next` -> 535), chain `Key -> Value -> QueryType -> ProbeField -> 0` |
+| `MasterServerClient` `QueryData`: add `var(ProbeCat) array<int> ProbeArr;` | 83,120 -> **83,247**, exports 534 -> 536, `ArrayProperty` flags `0x480001` -> `Inner` 536 `IntProperty` 12 bytes, names 445 -> 447 |
+| `MasterServerClient` `QueryData`: remove `var() string Value;` | 83,120 -> **83,069**, exports 534 -> 533, record 500 cut, `QueryType` 501 -> 500, 77 pairs exact / 0 differ |
+| `ClientBeaconReceiver` inline `struct BeaconInfo`: add `var int ProbeTag;` | 83,120 -> **83,184**, exports 534 -> 535 |
+
+The gate refuses an added or removed member that declares an inline `enum`/`struct` and an added member with
+an unfitted modifier word (`tools/uscript-structs.py --check`, `tools/uscript-package.py --check`).
+
+## Two signature-record cuts in one package compile (measured 2026-12-16)
+
+`FishBase.AnimEnd(int Channel)` -> `AnimEnd()` and `HerdAnimal.NotifyPhysicsVolumeChange(PhysicsVolume
+NewVolume)` -> `NotifyPhysicsVolumeChange()` in one `tools/build.sh --target hybrid --emit --edit` run (two
+`--edit` flags on `AmbientCreatures`, every stage PASS, manifest **17 identical + 1 expected edit**, 97 bodies
+emitted, nothing boots): `AmbientCreatures.u` 73,342 -> **73,249** bytes, 3 payloads resized, 68 pairs exact /
+0 differ, 7 state pairs exact. Before the change the same run failed at `repack` with `FishBase.animend:
+another class in this package already removes a signature record; one removal cut per package is compiled
+here`.
+
+
+## Pending added names and non-scalar defaults compile (measured 2026-12-16)
+
+Two classes in one package each adding a `var` with a default got the same pending name index under the old
+per-class reset of `View.pending`: `UWindowDialogControl.ProbeText` and `UWindowBase.ProbeTwo` both named
+1388, and `repack` failed `the compiled defaults stream names the added property 'ProbeTwo' at name index
+1388, the written table carries 'ProbeText' there`. `View.begin_class()` keeps the counter across the package
+and `append_pending_names()` appends the `pending.csv` rows at their indices before other edits; the same run
+now gives `ProbeText,1388` and `ProbeTwo,1389`, `UWindow.u` 652,275 -> **652,422** bytes, every stage PASS.
+Non-scalar defaults for an added `var` also build: `string` 652,275 -> **652,362**; `bool` + `float` -> **652,419**;
+`Vector` + existing `name` + object `None` + `class'UWindowWindow'` -> **652,590**; `Range` (tagged struct)
+3,031,678 -> **3,031,766** and enum `EScriptFollow` -> **3,031,760** on `StargateGame/GravCrane`. Still refused
+by name: a struct type name the package never spells. **Updated 2026-12-17:** a new `name` value and an array
+element line for a new array property compile (the two sections at the end of this page). Nothing boots.
+
+## A struct member removal beside a signature cut in one package (measured 2026-12-16)
+
+`IpDrv` in one run: `MasterServerClient.QueryData.Value` removed and `BufferedTCPLink.GotMatch(int MatchData)`
+cut to `GotMatch()` (two call sites in `DoBufferQueueIO` updated) passes every stage, manifest **17 identical +
+1 expected edit**: `IpDrv.u` 83,120 -> **82,998** bytes, 2 records cut, 83 bodies emitted, 4 payloads resized,
+65 pairs exact / 18 shifted. The combination exposed that a body edit's reference operand count legitimately
+changes; `st["body_edited_funcs"]` now lets `verify_ref_identity` skip emitted bodies that differ from the
+shipped ones while unchanged bodies keep every operand checked. Nothing boots.
+
+## A new `name` default and an array element line compile for an added `var` (measured 2026-12-17)
+
+Two defaults-editor boundaries closed. `tools/uscript-defaults.py` adds the explicit edit's identifier-shaped
+value to `view.pending_ok` when the name table lacks it, so a `name` default takes the next pending index beside
+the added property's name (`pending.csv` rows `ProbeNewName,1388` and `ProbeFreshName,1389`); measured with
+`--add UWindow/UWindowDialogControl.var:ProbeNewName --default-edit ...ProbeNewName=ProbeFreshName`: every stage
+PASS, manifest 17 identical + 1 expected edit, `UWindow.u` 652,275 -> **652,371**, stream 9 -> 14 bytes, read
+back name 1388/1389 and a `Name` tag value index 1389. `apply_edit` inserts `PROPERTY(0)=VALUE` at declaration
+rank when the block spells no line for the property (still refusing a missing index on a property the block
+spells); measured with `--add IpDrv/MasterServerUplink.var:ProbeArr --default-edit ...ProbeArr(0)=3`: every stage
+PASS, `IpDrv.u` 83,120 -> **83,229**, exports 534 -> 536, array tag count 1 element 3, stream 211 -> 220 bytes.
+Nothing boots.
+
+## A struct member's inline `enum` is exported with the member (measured 2026-12-17)
+
+A member with an inline `enum` writes or cuts its `Enum` export with the member: the export's outer is the
+`Struct` export and it sits in the struct's `Children` chain, the member's `ByteProperty` references it, and a
+removal takes it into the same cut cascade (`tools/uscript-package.py`'s `apply_struct_edits`;
+`tools/uscript-structs.py` admits the inline-enum add/remove and still refuses an inline-`struct` member).
+Measured through `tools/build.sh --target hybrid --emit --edit`: adding `var() enum EProbeMode { PM_A, PM_B }
+ProbeMode;` to `IpDrv/MasterServerClient`'s `QueryData` gives `IpDrv.u` 83,120 -> **83,281**, exports 534 -> 536,
+names 445 -> 449, chain `Key -> Value -> QueryType -> EProbeMode -> ProbeMode -> 0`, enum payload
+`00 00 58 08 02 7d 06 7e 06`; removing `Scale`'s `SheerAxis` member (with its inline `ESheerAxis`) from
+`Core/Object` gives `Core.u` 79,165 -> **78,957**, exports 906 -> 904, chain `Scale -> SheerRate -> 0`, 16 pairs
+shifted, 4 payloads resized. Every stage PASS, manifest 17 identical + 1 expected edit, nothing boots.
+
+## A standalone `struct` declaration drops and adds with its member records (measured 2026-12-17)
+
+A `struct` declaration is a `Struct` export in the class member chain whose members are property records of
+its own; `--drop PACKAGE/CLASS.struct:NAME` removes the declaration, its export and its outer descendants
+(member records, `array` `Inner`, inline enums) through the renumber, and `--add PACKAGE/CLASS.struct:NAME=FILE`
+writes the same records from the declaration text. Measured through `tools/build.sh --target hybrid --emit`
+(every stage PASS, manifest **17 identical + 1 expected edit**, nothing boots): `--drop Core/Object.struct:ObjectArray`
+gives `Core.u` 79,165 -> **79,009** bytes, exports 906 -> 903, cascade 2 records (`ArrayProperty` + `Inner`
+both named `objects`), 16 pairs shifted; `--add Core/Object.struct:ProbeStruct=FILE` (`int A; float B;`) gives
+79,165 -> **79,342** bytes, exports 906 -> 909, names 472 -> 473, chain `ProbeStruct` with children `A -> B`.
+`--roundtrip` closes byte for byte on `Core/Object.struct:BoundingVolume` (extends `Box`) 79,165 -> 79,029 ->
+79,165 and `Core/Object.struct:ObjectArray` 79,165 -> 79,009 -> 79,165; `InterpCurve` is refused (three
+`StructProperty` records name it). A `struct` declared inline on a `var` is still that `var`'s drop, and the
+gate only admits the set change when a `struct:NAME` spec names it. Nothing boots.
+
+
+## A cut composes with `--drop`/`--add`, and a missing record-class or struct import is written (measured 2026-12-17)
+
+`tools/uscript-package.py`'s `note_drop_cascade` maps a drop's cascade into shipped numbering through
+`book["cur_to_shipped"]` (so `verify_identity` and the signature-cut map agree whichever runs first), the drop
+loop rebuilds `kinds`/`names` per spec, and `book["allow_cut"]` is gone: `IpDrv` `--edit BufferedTCPLink`
+(`GotMatch(int MatchData)` -> `GotMatch()`, two call sites) with `--drop TcpLink.var:SendFIFO` gives 83,120 ->
+**82,957** (exports 534 -> 531, 65 pairs exact / 0 differ); the same edit with `--add UdpGamespyQuery.var:ProbeCut`
+gives **83,111**; two drops (`SendFIFO`, `MasterServerUplink.enum:EServerToMaster`) give **82,841** (534 -> 531, 71
+pairs exact). `ensure_import`/`record_class` append an import row at the table's end: `UWindow` `--add ...var:ProbeArrWin`
+(`var() array<int> ProbeArrWin;`) gives 652,275 -> **652,412** (imports 97 -> 98 `ArrayProperty` Class Core outer
+-1, names 1,388 -> 1,390, exports 3,446 -> 3,448); `--add ...var:ProbeRange` (`var() Range ProbeRange;`) with
+`--default-edit ...ProbeRange=(Min=1.0,Max=2.0)` gives **652,389** (import -98 `Range` Struct Core outer -9 the
+`Object` import, names -> 1,390, exports -> 3,447, the class's struct defaults block compiled). Every run: every
+stage PASS, manifest 17 identical + 1 expected edit, nothing boots.
+
+
+## A changed replication condition compiles into the class `Script` (measured 2026-12-17)
+
+`inventory/class_script_emit.csv` is the emitter's third code region: **63 classes carry a conditional
+`replication { }` entry (156 conditions); 62 compile byte-identically to the shipped class `Script` (declared
+size equal too), the one unlocated is `Engine.Powerups`**. `tools/uscript-package.py` splices a changed
+condition expression into the Class payload and moves the `RepOffset`/`0x20` condition offsets
+(`StargateGame/GameObject` `==` -> `!=`, `StargateGame.u` 3,031,678 -> 3,031,678; `Engine/Actor` a longer
+condition, `Engine.u` 3,090,635 -> 3,090,657, declared size 1,652 -> 1,663, 49 property fields and one
+`RepOffset` shifted by +11; every stage PASS, manifest 17 identical + 1 expected edit). Nothing boots.
+
+
+## A struct member's inline `struct` compiles with the member (measured 2026-12-17)
+
+`tools/uscript-package.py` builds an added member's inline `struct` as a `Struct` export (outer = the enclosing
+`Struct` export, in its `Children` chain) with its own member records and a `StructProperty` reference from the
+member, and cuts it with the member on removal; `tools/uscript-structs.py` admits the shape. Measured:
+`IpDrv/MasterServerClient` struct `QueryData` gains `ProbeField` -> `IpDrv.u` 83,120 -> **83,370** (exports
+534 -> 538, chain `QueryType -> ProbeInner -> ProbeField`), and its removal from the written package returns
+the exports to 534 and the chain to `QueryType -> 0` (83,162, the appended names left). Every stage PASS,
+manifest 17 identical + 1 expected edit; nothing boots.
+
+
+## A replication condition entry is added or removed into the class `Script` (measured 2026-12-17)
+
+`tools/uscript-replication.py`'s `align_conditions` pairs the old and new conditional entries by their name
+lists and `tools/uscript-package.py` writes the class `Script` from the emitter's compiled stream at a
+changed count of entries, moving every surviving `RepOffset` and `0x20` condition field to its compiled start;
+`apply_replication_edits` inserts, moves or drops the two-byte field with the `0x20` bit. Measured through
+`tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest 17 identical + 1 expected edit,
+nothing boots): `Engine/Weapon` with a new first entry `reliable if( bNetOwner ) FireSoundCount;` gives
+`Engine.u` 3,090,635 -> **3,090,689** (stored `Script` 49 -> 53 bytes, `FireSoundCount` flags 0x0 -> 0x20,
+field 0, the three old fields 0 -> 6); removing the first entry gives **3,090,497** (stored `Script` 49 -> 21,
+three records lose `0x20` and two bytes each); adding `FireSoundCount` to the existing first entry with no
+condition change gives **3,090,653** (`Script` unchanged, field 0 inserted); removing `StargateGame/GravCrane`'s
+second entry gives `StargateGame.u` 3,031,678 -> **3,031,515** (stored `Script` 41 -> 21, the four
+`ServerGravMove*` functions lose the Net pair and `RepOffset` 24, payload 138 -> 136).
+
+
+## A struct member's inline struct member that is an `array<>` exports its `Inner` record (measured 2026-12-17)
+
+`IpDrv/MasterServerClient` struct `QueryData` gains
+`var() struct ProbeInner { var int A; var array<int> B; } ProbeField;` -> `IpDrv.u` 83,120 -> **83,402**,
+exports 534 -> 538; export 537 `B` (`ArrayProperty`, flags 0x480000) references 538 `B` (`IntProperty`, outer
+537). Every stage PASS, manifest 17 identical + 1 expected edit, nothing boots.
+
+
+## A delegate-typed property resolves its delegate Function, and a delegate type change compiles (measured 2026-12-17)
+
+A `DelegateProperty` record's type reference names the delegate's `Function` export, measured on the **80 of
+80** shipped records (flags `0x400000`, `ArrayDim` 1; 75 unique by name, 5 separated by the owning class's
+`Super` chain). `delegate_function_ref`/`kind_ref_list`/`element_spec`/`type_word` implement the rule and
+`delegate_type_edit` admits `delegate<X>` -> `delegate<Y>` (and an `array<delegate<X>>` element change).
+Measured: `--add Engine/StreamPlaylist.var:ProbeDelegate` (`var delegate<OnPlaylistChanged> ProbeDelegate;`)
+gives `Engine.u` 3,090,635 -> **3,090,737**, export 17,981 `DelegateProperty` flags 0x400000 reference 6067
+`Function OnPlaylistChanged`; every stage PASS, manifest 17 identical + 1 expected edit. Nothing boots; no
+shipped text spells a `var delegate<X>` (`docs/COMPILE.md`).
+
+
+## A class declaration modifier word writes the ClassFlags dword beside the Script (measured 2026-12-17)
+
+Over **2,204** located class records the 42-byte tail's sixteen-zero witness reads on 2,204 of 2,204 and the
+`ClassFlags` dword at `tail_end - 20` equals `store_flags` on 62 of 62. `abstract` 0x1 (105 vs 0), `noexport`
+0x100 (35 vs 0), `perobjectconfig` 0x400 (2 vs 0) and `exportstructs` 0x4000 (7 vs 0) follow the class's own
+declaration two-sided; inheritable/unmodelled words stay refused. Measured: `--edit Engine/LevelInfo`
+(`noexport` added) gives `Engine.u` 3,090,635 -> **3,090,644**, `ClassFlags` 0x4000836 -> **0x4000936**, class
+payload unchanged 868 bytes; every stage PASS, manifest 17 identical + 1 expected edit. Nothing boots
+(`docs/COMPILE.md`).
+
+
+## An inline-struct member that is itself a nested inline struct or a delegate compiles (measured 2026-12-17)
+
+`_inline_struct_specs` recurses and `--edit IpDrv/MasterServerClient` (`QueryData` gains
+`ProbeInner { var int A; var() struct ProbeDeep { var int C; } Deep; var delegate<OnQueryFinished> Cb; }` as
+`ProbeField`) gives `IpDrv.u` 83,120 -> **83,584**, exports 534 -> **541**; 535 `ProbeInner` Struct ->
+`Children` 536 `A` -> 537 `ProbeDeep` Struct (`Children` 538 `C`) -> `Next` 539 `Deep` -> 540 `Cb`
+`DelegateProperty` reference 272 `Function OnQueryFinished`; 541 `ProbeField` reference 535. Every stage PASS,
+manifest 17 identical + 1 expected edit. Nothing boots (`docs/COMPILE.md`).
+
+
+## A class declaration's inherited modifier words write their ClassFlags bits (measured 2026-12-17)
+
+`tools/uscript-classflags.py` (`make class-flags`, `inventory/class_decl_words.csv` + `inventory/class_flags_rule.csv`,
+`--check` in `make ci`) measures the class declaration modifier rule: own bits (`abstract`, `noexport`,
+`nativereplication`, `exportstructs`, `cacheexempt`, `hidedropdown`) and inherited bits (the nearest declaration in
+the class chain wins, a negating word clears: `native`, `transient`, `placeable`/`notplaceable`,
+`editinlinenew`/`noteditinlinenew`, `collapsecategories`/`dontcollapsecategories`,
+`allowsavegame`/`dontsavegame`, `forcecleanup`, `perobjectconfig`, `dontcollapsecategories`). The union mask is
+0xCC07F5B and `ClassFlags & 0xCC07F5B` equals the rule on **2,204 of 2,204** located class records. The
+sixteen-zero witness places the dword on the **115 of 2,319** classes `class_record_chain.csv` does not locate
+(115 of 115 unique). Three builds wrote it: `Engine/LevelInfo` +`transient` 0x4000836 -> 0x400083E (`Engine.u`
+3,090,635 -> 3,090,645), `Engine/TexModifier` -`noteditinlinenew` 0x2012 -> 0x3012 (3,090,635 -> 3,090,616), and
+the unlocated `Engine/CacheManager` +`editinlinenew` 0x11A -> 0x111A (3,090,635 -> **3,090,649**); every stage
+PASS, manifest 17 identical + 1 expected edit, nothing boots (`docs/COMPILE.md`).
+
+
+## A nested inline struct member declared on one line compiles (measured 2026-12-17)
+
+`uscript-vars.parse_class_vars` now matches a depth-0 `var` on any line, not only at a line's start, so a
+nested inline `struct` member written on one line reads; the class-var census still reproduces 11,416 of 11,416
+rows byte for byte. Measured through `tools/build.sh --target hybrid --emit --edit IpDrv/MasterServerClient`:
+`IpDrv.u` 83,120 -> **83,483**, exports 534 -> 540, names 445 -> 450; every stage PASS, manifest 17 identical + 1
+expected edit, nothing boots (`docs/COMPILE.md`).
+
+
+## The class record's closing group compiles `ConfigName` and the categories list (measured 2026-12-17)
+
+`UClass::Serialize` closes a class record with a names array, a reference, the class's `ConfigName` and a
+second names array. That group parses on **984** of the 2,139 rows `inventory/class_tail_run.csv` places
+(`verdict` `names-ref-name-list`, `last_unit + 8` .. `block_start`); the new census
+(`tools/uscript-classgroup.py --census`, `make class-group`, artifact `inventory/class_group_rule.csv`,
+`--check` in `make ci`) scores three fields against the class's own declaration on those rows:
+
+| field | rule | agreement |
+|---|---|---|
+| `ConfigName` | the declared `config(NAME)`, case-insensitive | **164 of 164** (those declaring it; 0 disagree) |
+| categories list | `class_categories`: root-first ancestors, an own `showcategories(...)` removes, an own `hidecategories(...)` appends (duplicates kept) | **984 of 984** |
+| `Within` | the declared `within X` (the `Object` import/export otherwise) | **984 of 984** (none declares `within`) |
+
+The writer (`tools/uscript-package.py`'s `apply_class_group_edits`, `parse_class_group`,
+`class_group_bytes`, `class_group_name_index`, `class_group_tables`) rewrites the group in place after
+checking the shipped bytes against the old declaration: `config(User)` -> `config(System)` on
+`Engine/Player` gives `Engine.u` 3,090,635 -> **3,090,636** (the group 87..94 -> 87..93, `ConfigName` `User`
+-> `System`), `config(User)` -> `config(ProbeCfg)` gives **3,090,654** (names 10,406 -> 10,407, `probecfg`
+appended), `Engine/Sound` `hidecategories(Object)` -> `hidecategories(Object,Lighting)` gives **3,090,645**
+(list `Object` -> `Object,Lighting`), and `Engine/FinalBlend` `showcategories(Material)` ->
+`showcategories(Object)` gives **3,090,634** (list `Object` -> `Material`), every stage PASS, manifest 17
+identical + 1 expected edit, `ClassFlags` unchanged, nothing boots. A class with no located group is refused
+by name (`Engine/GameInfo` `config(Tweak_MP_GameModes)` -> `config(User)`: stage 6 FAIL naming the class).
+
+**What it does not prove.** Nothing boots; the classes the group does not parse (1,335 of 2,319) keep the
+refusal, a `config(...)` word added or removed has no record rule, and `dependsOn`/`instanced`/`safereplace`
+and `extends`/`within` changes stay refused. **Updated later (2026-12-17):** the declaration rule locates the
+group on 1,657 of 2,319 and `class_group_rule.csv` gains `deps_ok` (ancestor package chain, 1,657 of 1,657)
+and `within_inherited`; `config(...)` add/remove, `safereplace`/`instanced`, a `within X` change and
+`dependsOn(...)` compile (the sections at the end of this page); 662 classes keep the refusal, and an
+`extends` change and the inherited-word cascade stay refused.
+
+## A raw latin-1 `--edit` file reads (measured 2026-12-17)
+
+`tree_texts` falls back to latin-1 when a tree file is not UTF-8, so an edit file saved from the classes' own
+latin-1 convention compiles: `Engine/CacheManager` from a raw latin-1 file (one byte 0xA9) with
+`editinlinenew` added gives `Engine.u` 3,090,635 -> **3,090,650**, `ClassFlags` 0x11A -> 0x111A at the
+unchanged 95-byte class payload, every stage PASS, nothing boots.
+
+
+## A class declaration's `safereplace` and `instanced` words write their inherited `ClassFlags` bits (measured 2026-12-17)
+
+Two class modifier words are inherited bits, measured over the 2,204 located class records
+(`inventory/class_flags_rule.csv`): `safereplace` 0x40 (its one declaring class, `Engine.Texture`, and all
+**12** classes of its subtree -- 4 `Engine`, 7 `Fire` -- carry it), and `instanced` 0x200000 (`GUI.GUI` and
+all **236** classes of its subtree -- 139 `GUI`, 97 `StargateMenus`). `dontcollapsecategories` is modelled only
+as `collapsecategories`'s negation (clears 0x2000): `Engine.Texture` declares both it and `safereplace`, so a
+0x40 attribution is ambiguous by measurement. The mask is **0xCE07F5B**; the rule agrees on **2,204 of 2,204**
+located records (0 bad), and the census reproduces its two artifacts byte for byte.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest 17 identical + 1
+expected edit, nothing boots): `Engine/Texture` -`safereplace` gives `Engine.u` 3,090,635 -> **3,090,621**
+(`ClassFlags` 0x152 -> 0x112, text 2,871 -> 2,857), and `Engine/Material` +`dontcollapsecategories` gives
+**3,090,660** (`ClassFlags` 0x2112 unchanged -- the positive word is read first; text 2,240 -> 2,265, 4 pairs
+moved by exactly the text's length). The Texture build moved only the edited class's dword; its 11 descendants
+kept 0x40, so the writer now refuses that edit by name (the section below).
+
+## The closing group locates on 1,657 classes and a `config(...)` word is added or removed (measured 2026-12-17)
+
+The declaration rule (`tools/uscript-classgroup.py --census`) locates the class record's closing group on **673
+more** classes (984 tail-run + 673 = **1,657** of 2,319), each span ending exactly on `block_start` with the
+class's own dependency packages, `ConfigName` and categories list; 0 ambiguous. The record's `ConfigName`
+follows `class_config_expected` (nearest `config(NAME)` in the chain, else `System`) on **1,657 of 1,657**, and
+the categories list follows `class_categories` on **1,657 of 1,657**; 348 classes declare a `config(NAME)` word
+(348 of 348 agree case-insensitively). The writer now adds or removes a `config(...)` word (moving the record's
+name to the new expectation) and reads spans from the artifact's 1,657 rows.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest 17 identical + 1
+expected edit, nothing boots): `Engine/Player` removing `config(User)` gives `Engine.u` 3,090,635 ->
+**3,090,619** (`ConfigName` `User` -> `System`, class payload 109 -> 108, text 1,630 -> 1,615);
+`Engine/PlayerInput` (a declaration-rule row) `config(User)` -> `config(System)` gives **3,090,636** (payload
+258 -> 257, text 12,038 -> 12,040); `Engine/LevelInfo` (a declaration-rule row declaring none) adding
+`config(ProbeCfg)` gives **3,090,670** (`probecfg` appended, names 10,406 -> 10,407, class payload 868 -> 870,
+text 20,385 -> 20,404, 31 pairs moved by exactly the text's length). 662 classes stay without a located group
+and still refuse these edits by name.
+
+## An inherited modifier word's change is refused while it would move a descendant's `ClassFlags` (measured 2026-12-17)
+
+An inherited word's change moves every descendant that does not spell the word itself, and the descendants can
+be in another package (`Engine.Texture` 11: 4 `Engine`, 7 `Fire`; `Engine.TexModifier` 1: `TexMatrix`;
+`GUI.GUI` 235: 139 `GUI`, 96? ...). The writer rewrites only the edited class and the change loop compiles
+only the package the edit names, so `changed_flag_descendants` enumerates the descendants whose expectation
+moves and `apply_class_flag_edits` refuses the edit by name (`Engine/Texture` -`safereplace`: 11 descendant
+classes named, stage 6 FAIL). `--check` drives the helper on a synthetic chain: a descendant that spells the
+word itself and an own-bit change do not move. Nothing boots; the cascade is not written.
+
+
+## The closing group's dependency array is the ancestor package chain (measured 2026-12-17)
+
+`inventory/class_group_rule.csv` (1,657 rows) gains `deps_ok` and `within_inherited`:
+`uscript-package.class_dependencies` reproduces the record's first names array -- the class's own package
+then its `Super` chain's packages, deduplicated, in order -- on **1,657 of 1,657** rows. `within_inherited` is
+the nearest ancestor's declared `within X` (empty when none), and the census read all 2,319 class texts for
+`within` declarations: **7** declare one (3 located, 3 unlocated, 1 in `StargateGame`), and
+`Engine.XBoxPlayerInput` carries the inherited `PlayerController`.
+
+## A class declaration's `within X` change compiles into its group reference (measured 2026-12-17)
+
+`apply_class_group_edits`/`resolve_class_ref`/`class_group_ref_name` check the shipped `Within` reference
+against `within_expected`, resolve a new `within X` (or the inherited/`Object` default on removal) to this
+package's `Class` export or a `Class` import, and append the package+class import rows when the package names
+none. `Engine/LevelInfo` +`within Actor`: `Engine.u` 3,090,635 -> **3,090,648**, group ref **-3 (`Object`) ->
+2 (`Actor`)**, payload 868 bytes unchanged, manifest **17 identical + 1 expected edit**, every stage PASS.
+Removing `within PlayerController` from `Engine/PlayerInput` is refused at the emitter (bodies lose the
+outer class's members: `no emitted body for PlayerInput.PlayerInput (class)` plus the `member that is not a
+property` and `operator the image's table does not install` residue rows; stage 6 FAIL). Nothing boots.
+
+## `dependsOn(...)` compiles when its target's package is in the chain (measured 2026-12-17)
+
+Five class texts spell `DependsOn` (6 tokens), all naming classes whose package the dependency chain already
+carries. `Engine/Mutator` `DependsOn(GameInfo)` -> `DependsOn(CacheManager)` gives `Engine.u` 3,090,635 ->
+**3,090,643** (text only, +8; 30 pairs moved by the text's length; no record field changed), every stage PASS,
+manifest **17 identical + 1 expected edit**. `DependsOn(SGPlayerInput)` (package `stargategame` outside
+`Engine`'s chain) is refused by name at stage 6. Nothing boots; an `extends` change and the inherited-word
+`ClassFlags` cascade stay refused.

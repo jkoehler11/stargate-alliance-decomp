@@ -72,7 +72,7 @@ No package is 129, although `README.md` and `PLAN.md` §0 used to say 128/129/13
 Epic's published UE2 and UE2.5 builds end at **3369**: UT2004 is 2500–3369 and Unreal Championship 2 is
 3357–3363 ([UnrealWiki](https://beyondunrealwiki.github.io/pages/unreal-engine-versions-2.html),
 [UE2.5](https://beyondunrealwiki.github.io/pages/unreal-engine-versions-2-5.html)). So 4236 does not identify an
-Epic build, and what it counts is open (`docs/UNKNOWNS.md` U74). Licensee 4 is Perception's own number. The 128/4
+Epic build, and what it counts is open (`docs/UNKNOWNS.md` U76). Licensee 4 is Perception's own number. The 128/4
 `UPreview.u` shows that their toolchain once wrote 128 under that number, which suggests the step from 128 to 130
 happened in Perception's tree rather than in Epic's. That is an inference, not a measurement. UEViewer's
 game-detection table puts UT2003 and UT2004 packages at versions 121–128 with licensee 29
@@ -104,7 +104,7 @@ them, and the image is silent on a fourth:
 
 So the drop is **3323 or later**. The missing SpeedTree points to a drop before 3369, but only weakly: a licensee
 could leave SpeedTree out, and an Xbox title had reason to. The bracket rests on UnrealWiki's feature table,
-which is community-maintained. It is not measured against a stock binary (U74).
+which is community-maintained. It is not measured against a stock binary (U76).
 
 `MSVCR71` in the run also says what UT2004's Windows build linked against: the Visual C++ 7.1 runtime. The image
 was built against XDK 1.0.5849 (`docs/IMPORTS.md`). The UE2 Runtime 2226 DLLs report linker **7.10**. The
@@ -168,7 +168,7 @@ first run is the measurement, and the PLAN change that adopts it belongs in its 
 
 ## What is not measured
 
-- **Which Epic build the drop was cut from**, beyond the ≥3323 bracket, and what 4236 counts (U74).
+- **Which Epic build the drop was cut from**, beyond the ≥3323 bracket, and what 4236 counts (U76).
 - **Stock UT2004's own package version.** No UT2004 install was on the measuring machine. UEViewer says 128 /
   licensee 29. `docs/COMPILER.md` (before this page) and `docs/EXTERNAL_REDIAL.md` say 129. The first 8 bytes of
   any UT2004 3369 `.u` settle it.

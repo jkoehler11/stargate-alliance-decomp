@@ -204,6 +204,37 @@ def emit_state_codes(emit_dir):
     return out
 
 
+def emit_class_scripts(emit_dir):
+    """`{(package, class): (stream bytes, wide size, starts)}` from the emitter's `class_script_emit.csv`.
+
+    A class's own `Script` is the concatenation of one compiled expression per `if` entry of its
+    `replication { }` block plus the `0x47` marker (`docs/UNKNOWNS.md` U67); `starts` are the expanded offsets
+    the Net functions' `RepOffset` and the `0x20` property records carry. A row whose verdict is neither
+    `identical` nor `differ` (an unlocated class Script, a refused condition) contributes nothing here.
+    """
+    path = os.path.join(emit_dir, "class_script_emit.csv")
+    out = {}
+    if not os.path.exists(path):
+        return out
+    with open(path, newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            if row.get("package") == "(census)" or (row.get("verdict") or "") not in ("identical", "differ"):
+                continue
+            if not (row.get("ours") or "").strip():
+                continue
+            try:
+                blob = bytes.fromhex(row["ours"].strip())
+                size = int(row["size_ours"])
+                starts = [int(v) for v in (row.get("starts") or "").split("+") if v != ""]
+            except ValueError:
+                continue
+            key_pkg = row["package"].strip().lower()
+            if key_pkg.endswith(".u"):
+                key_pkg = key_pkg[:-2]
+            out[(key_pkg, row["class"].strip().lower())] = (blob, size, starts)
+    return out
+
+
 PLACEHOLDER = bytes([0x04, 0x0B, 0x47])     # the bare trailer: the body a new Function record carries until compiled
 
 
@@ -788,6 +819,8 @@ def property_kind(typ, pkg, kinds):
         return "ByteProperty", t
     if found & {"ScriptStruct", "StructProperty", "Struct"}:
         return "StructProperty", t
+    if not (found & {"Class", "Enum"}) and low in struct_owners():
+        return "StructProperty", t
     return "ObjectProperty", t
 
 
@@ -837,6 +870,8 @@ def type_word(kind, typ, table=None):
     parameter's type bits.
     """
     table = PROPERTY_WORDS if table is None else table
+    if kind == "DelegateProperty":
+        return 0x400000
     return table.get((kind, (typ or "").lower()), 0)
 
 
@@ -1706,6 +1741,98 @@ def property_class_import(pkg, kind):
     return next((-(j + 1) for j, imp in enumerate(pkg.imports) if pkg.name(imp["name"]) == kind), None)
 
 
+STRUCT_OWNERS = None
+
+
+def struct_owners():
+    """`{struct_lower: (package, owner_class, canonical_name)}` from `inventory/struct_exports.csv`.
+
+    A `Struct` export belongs to the class whose member chain carries it (`Core.Object.Range`), and another package
+    reaches it through an import row `{class_package: <package>, class: Struct, outer: <the owner class
+    import>, name: <struct>}` -- measured on the packages that import `Range`: `Engine.u` -28 -> outer -3
+    (`Object`), `GUI.u` -25 -> -9 (`Object`), `StargateContent.u` -312 -> -6 (`Object`). The census is the
+    committed struct artifact, so a writer can add the row without the dump.
+    """
+    global STRUCT_OWNERS
+    if STRUCT_OWNERS is None:
+        out = {}
+        path = os.path.join(ROOT, "inventory", "struct_exports.csv")
+        if os.path.exists(path):
+            with open(path, newline="", encoding="utf-8") as fh:
+                for r in csv.DictReader(fh):
+                    pn = r.get("package") or ""
+                    if pn.lower().endswith(".u"):
+                        pn = pn[:-2]
+                    out.setdefault((r.get("struct") or "").lower(),
+                                   (pn, r.get("class") or "", r.get("struct") or ""))
+        STRUCT_OWNERS = out
+    return STRUCT_OWNERS
+
+
+def ensure_name(pkg, text, name_flags=None):
+    """The name-table index `text` resolves to (case-insensitive), appended at the table's end when absent."""
+    low = (text or "").lower()
+    for i in range(len(pkg.names or [])):
+        if pkg.name(i).lower() == low:
+            return i
+    flags = NAME_FLAGS if name_flags is None else name_flags
+    idx = len(pkg.names)
+    pkg.names.append((text, flags))
+    return idx
+
+
+def ensure_import(pkg, name, class_name, package, owner_class=None, name_flags=None):
+    """The negative import index for `name`, appending one import row when the package lacks it.
+
+    Appending at the table's end leaves every existing negative index untouched, so a new reference costs a row and
+    no renumber. The row shape is measured: a property record class (`ArrayProperty`, ...) is
+    `{class_package: Core, class: Class, outer: <the Core Package import>, name: <kind>}`, and a struct the package
+    does not declare is `{class_package: <owner package>, class: Struct, outer: <the owner class import>,
+    name: <struct>}` (`docs/COMPILE.md`).
+    """
+    low = (name or "").lower()
+    for j, imp in enumerate(pkg.imports or []):
+        if (pkg.name(imp["name"]).lower() == low
+                and pkg.name(imp["class"]) == class_name
+                and pkg.name(imp["class_package"]).lower() == (package or "").lower()):
+            return -(j + 1)
+    cp = ensure_name(pkg, package, name_flags)
+    cl = ensure_name(pkg, class_name, name_flags)
+    ni = ensure_name(pkg, name, name_flags)
+    outer = 0
+    wanted = owner_class or package
+    want_class = "Class" if owner_class else "Package"
+    for j, imp in enumerate(pkg.imports or []):
+        if pkg.name(imp["name"]).lower() == wanted.lower() and pkg.name(imp["class"]) == want_class:
+            outer = -(j + 1)
+            break
+    if not outer and owner_class:
+        outer = ensure_import(pkg, owner_class, "Class", "Core", None, name_flags)
+    pkg.imports.append({"class_package": cp, "class": cl, "package": outer & 0xFFFFFFFF,
+                        "outer": outer, "name": ni})
+    return -len(pkg.imports)
+
+
+def record_class(pkg, kind, name_flags=None):
+    """`property_class_import`, appending the import row when the package carries no record of that kind."""
+    got = property_class_import(pkg, kind)
+    if got is not None:
+        return got
+    return ensure_import(pkg, kind, "Class", "Core", None, name_flags)
+
+
+def resolve_or_import(pkg, kinds, name, name_flags=None):
+    """`type_reference`, appending a struct import row when the type is a corpus struct the package never named."""
+    ref = type_reference(pkg, kinds, name)
+    if ref:
+        return ref
+    ow = struct_owners().get((name or "").rsplit(".", 1)[-1].strip().lower())
+    if ow is not None:
+        pkgname, owner, canon = ow
+        return ensure_import(pkg, canon, "Struct", pkgname, owner or None, name_flags)
+    return 0
+
+
 def export_flags(pkg, kinds):
     """The `Flags` field a `Function` **export record** carries: one value per package, measured.
 
@@ -2014,6 +2141,539 @@ _MOD_TOKENS = frozenset(("exec", "protected", "private", "public", "simulated", 
                          "iterator", "singular", "native"))
 
 
+# The `ClassFlags` dword bits a class declaration's modelled modifier words set, measured over the **2,204**
+# located class records by `tools/uscript-classflags.py --census` (`inventory/class_decl_words.csv`,
+# `inventory/class_flags_rule.csv`): `ClassFlags & 0xCE07F5B` equals the rule on 2,204 of 2,204 rows. An
+# **own** bit is set exactly when the class's own declaration spells the word; an **inherited** bit follows
+# the nearest declaration in the class chain (`inventory/classes.csv`), own first then ancestors -- a positive
+# word sets it, its negating word (`noteditinlinenew`, `notplaceable`, `dontsavegame`,
+# `dontcollapsecategories`) clears it, and a class that spells neither keeps its parent's answer -- which is
+# why `native` is on every class (Core.Object declares it) and `abstract` is not inherited. `safereplace`
+# (0x40) and `instanced` (0x200000) are inherited: the two classes declaring them, Engine.Texture and
+# GUI.GUI, carry their bit on their whole subtree (12 of 12 and 236 of 236, 0 elsewhere in the 2,204 located
+# records; UELib's ClassFlags enum names 0x40 SafeReplace and 0x200000 Instanced). `dontcollapsecategories`
+# has no bit of its own: the one class declaring it (Engine.Texture) also declares `safereplace`, so the
+# 0x40 attribution is ambiguous by measurement and the word is modelled as the negation of
+# `collapsecategories` (clears 0x2000) only.
+CLASS_OWN_BITS = {"abstract": 0x1, "noexport": 0x100, "nativereplication": 0x800, "exportstructs": 0x4000,
+                  "cacheexempt": 0x800000, "hidedropdown": 0x400000}
+CLASS_INHERITED_BITS = {"native": (0x12, None), "transient": (0x8, None),
+                        "safereplace": (0x40, None), "placeable": (0x200, "notplaceable"),
+                        "perobjectconfig": (0x400, None), "editinlinenew": (0x1000, "noteditinlinenew"),
+                        "instanced": (0x200000, None),
+                        "collapsecategories": (0x2000, "dontcollapsecategories"),
+                        "allowsavegame": (0x4000000, "dontsavegame"), "forcecleanup": (0x8000000, None)}
+CLASS_FLAG_MASK = 0xCC07F5B | 0x200000
+CLASS_FLAG_WORDS = (frozenset(CLASS_OWN_BITS) | frozenset(CLASS_INHERITED_BITS)
+                    | frozenset(n for _m, n in CLASS_INHERITED_BITS.values() if n))
+
+
+# The class declaration words that compile into the class record's **closing group** (`UClass::Serialize`
+# after the record array: a names array, a reference, the `ConfigName` name and a second names array,
+# `inventory/class_tail_run.csv`): `config(NAME)` is the group's name field and `hidecategories(...)` /
+# `showcategories(...)` the second array (`inventory/class_group_rule.csv`, `tools/uscript-classgroup.py`).
+CLASS_GROUP_WORDS = frozenset(("config", "hidecategories", "showcategories"))
+
+
+def class_group_words(mods):
+    """`(config or None, hide list, show list)` a class declaration's modifier tokens spell.
+
+    The tokens are `class_declaration`'s normalised lowercase forms (`config(tweak_pawns_jaffabase)`,
+    `hidecategories(object,lighting)`), so the argument list splits on commas as spelled there.
+    """
+    cfg, hide, show = None, [], []
+    for m in mods or ():
+        low = str(m).strip().lower()
+        if low.startswith("config(") and low.endswith(")"):
+            cfg = low[7:-1].strip() or None
+        elif low.startswith("hidecategories(") and low.endswith(")"):
+            hide = [x.strip() for x in low[15:-1].split(",") if x.strip()]
+        elif low.startswith("showcategories(") and low.endswith(")"):
+            show = [x.strip() for x in low[15:-1].split(",") if x.strip()]
+    return cfg, hide, show
+
+
+def class_categories(own_mods, ancestors):
+    """The class record's categories list: ancestors root-first, own `showcategories` removes, own `hidecategories` appends.
+
+    `ancestors` is `class_ancestor_words`' list (nearest first). Measured against the record's second names
+    array on **984 of 984** located classes (`inventory/class_group_rule.csv`, `tools/uscript-classgroup.py`):
+    an ancestor's hidden category is inherited by every descendant, a descendant's `showcategories(...)`
+    removes the name again, and a duplicate stays duplicated. The writer and the census call this function.
+    """
+    base = []
+    for amods in list(ancestors or ())[::-1]:
+        _c, ah, ash = class_group_words(amods)
+        if ash:
+            low = {x.lower() for x in ash}
+            base = [x for x in base if x.lower() not in low]
+        base = base + ah
+    _c, h, sh = class_group_words(own_mods)
+    if sh:
+        low = {x.lower() for x in sh}
+        base = [x for x in base if x.lower() not in low]
+    return base + h
+
+
+DEFAULT_CONFIG_NAME = "System"
+
+
+def class_config_expected(own_mods, ancestors):
+    """The class record's `ConfigName`: the nearest `config(NAME)` in the class chain, else `System`.
+
+    Measured on the 984 located class records (`inventory/class_group_rule.csv`, `tools/uscript-classgroup.py`):
+    the 164 declaring `config(NAME)` carry their own name; the other 820 carry the nearest ancestor's
+    declaration (58 `UCMenu`, 20 `User`, 6 `Tweak_*`) or `System` where no ancestor declares one (736),
+    0 disagreeing on all 984. The writer and the census call this function.
+    """
+    for mods in [own_mods] + list(ancestors or ()):
+        cfg, _h, _sh = class_group_words(mods)
+        if cfg:
+            return cfg
+    return DEFAULT_CONFIG_NAME
+
+
+CLASS_DEPENDS_WORDS = frozenset(("dependson",))
+
+
+def class_depends_words(mods):
+    """The class names a declaration's `dependsOn(...)` tokens name, lowercased, sorted (a set of tokens).
+
+    `dependsOn(Class)` is a compile-time package hint; the class record's own dependency names array is the
+    ancestor package chain (`class_dependencies`), not this list.
+    """
+    out = set()
+    for m in mods or ():
+        low = str(m).strip().lower()
+        if low.startswith("dependson(") and low.endswith(")"):
+            for x in low[10:-1].split(","):
+                x = x.strip()
+                if x:
+                    out.add(x)
+    return sorted(out)
+
+
+def class_dependencies(pkg_name, cls_name, sup=None, cap=64):
+    """The class record's dependency package names: the ancestor package chain, own package first.
+
+    Measured on the 1,657 located class records (`inventory/class_group_rule.csv`, `deps_ok`): the closing
+    group's first names array equals the deduplicated packages of the class's own package and its `Super`
+    chain (`inventory/classes.csv`, `package_of_super`/`super`) in that order on 1,657 of 1,657.
+    """
+    sup = class_super_map() if sup is None else sup
+    out, cur, seen = [], (pkg_name.lower(), cls_name.lower()), set()
+    while len(out) < cap and cur not in seen:
+        seen.add(cur)
+        if cur[0] and cur[0] not in out:
+            out.append(cur[0])
+        nxt = sup.get(cur)
+        if not nxt or not nxt[1]:
+            break
+        cur = nxt
+    return out
+
+
+_CLASS_PKGS = None
+
+
+def class_name_packages():
+    """`{class_lower: [package_lower, ...]}` from `inventory/classes.csv` (a name may be declared twice)."""
+    global _CLASS_PKGS
+    if _CLASS_PKGS is None:
+        _CLASS_PKGS = collections.defaultdict(list)
+        cpath = os.path.join(ROOT, "inventory", "classes.csv")
+        if os.path.exists(cpath):
+            with open(cpath, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    p = (row.get("package") or "").lower()
+                    c = (row.get("class") or "").lower()
+                    if p and c and p not in _CLASS_PKGS[c]:
+                        _CLASS_PKGS[c].append(p)
+    return _CLASS_PKGS
+
+
+_GROUP_ROWS = None
+
+
+def class_group_rows():
+    """`{(package_lower, class_lower): row}` of `inventory/class_group_rule.csv` (the located groups)."""
+    global _GROUP_ROWS
+    if _GROUP_ROWS is None:
+        _GROUP_ROWS = {}
+        cpath = os.path.join(ROOT, "inventory", "class_group_rule.csv")
+        if os.path.exists(cpath):
+            with open(cpath, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    _GROUP_ROWS[(row["package"].lower(), row["class"].lower())] = row
+    return _GROUP_ROWS
+
+
+def ensure_class_import(pkg, cls_name, cls_pkg, name_flags=None):
+    """The negative import index for a `Class` reference to `cls_name` declared in `cls_pkg`, appending rows.
+
+    The measured row shape (`Engine`, `StargateGame`, `StargateMenus`, `Fire` imports): a class import is
+    `{class_package: Core, class: Class, outer: -<package import>, name: <class>}` and the package import is
+    `{class_package: Core, class: Package, outer: 0, name: <package>}`. A missing package import is appended
+    first, so every existing negative index is unchanged.
+    """
+    low = (cls_name or "").lower()
+    flags = NAME_FLAGS if name_flags is None else name_flags
+    for j, imp in enumerate(pkg.imports or ()):
+        if pkg.name(imp["name"]).lower() == low and pkg.name(imp["class"]) == "Class":
+            return -(j + 1)
+    pj = None
+    for j, imp in enumerate(pkg.imports or ()):
+        if (pkg.name(imp["name"]).lower() == (cls_pkg or "").lower()
+                and pkg.name(imp["class"]) == "Package"):
+            pj = -(j + 1)
+            break
+    if pj is None:
+        cp_core = ensure_name(pkg, "Core", flags)
+        cl_pkg = ensure_name(pkg, "Package", flags)
+        nm_pkg = ensure_name(pkg, cls_pkg, flags)
+        pkg.imports.append({"class_package": cp_core, "class": cl_pkg, "package": 0, "outer": 0,
+                            "name": nm_pkg})
+        pj = -len(pkg.imports)
+    cp_core = ensure_name(pkg, "Core", flags)
+    cl_cls = ensure_name(pkg, "Class", flags)
+    nm_cls = ensure_name(pkg, cls_name, flags)
+    pkg.imports.append({"class_package": cp_core, "class": cl_cls, "package": pj & 0xFFFFFFFF,
+                        "outer": pj, "name": nm_cls})
+    return -len(pkg.imports)
+
+
+def resolve_class_ref(pkg, kinds, name, name_flags=None):
+    """The signed class reference a class name resolves to: this package's `Class` export or a `Class` import.
+
+    Same shape as `type_reference`: a same-package `Class` export is a positive export number and an import
+    whose own class is `Class` is a negative import index. A name the package carries nowhere gets a package
+    import and class import row appended (`ensure_class_import`), its declaring package read from
+    `inventory/classes.csv`; a name declared by two packages is refused rather than guessed.
+    """
+    if not name:
+        return 0
+    low = name.rsplit(".", 1)[-1].strip().lower()
+    for e in pkg.exports or ():
+        if kinds.get(e["index"] + 1) == "Class" and pkg.name(e["name"]).lower() == low:
+            return e["index"] + 1
+    for j, imp in enumerate(pkg.imports or ()):
+        if pkg.name(imp["name"]).lower() == low and pkg.name(imp["class"]) == "Class":
+            return -(j + 1)
+    pkgs = class_name_packages().get(low, [])
+    if len(pkgs) != 1:
+        raise ValueError("the class %r resolves to no Class export or import here and %d declaring "
+                         "package(s) in inventory/classes.csv; cannot write the class reference"
+                         % (name, len(pkgs)))
+    return ensure_class_import(pkg, name, pkgs[0], name_flags)
+
+
+def class_group_ref_name(pkg, ref):
+    """The object name a closing group's `Within` reference resolves to (import negative, export positive)."""
+    if ref < 0 and -ref <= len(pkg.imports or ()):
+        return pkg.name(pkg.imports[-ref - 1]["name"])
+    if ref > 0 and ref <= len(pkg.exports or ()):
+        return pkg.name(pkg.exports[ref - 1]["name"])
+    return ""
+
+
+def parse_class_group(pay, start, stop, nnames):
+    """The class record's closing group at `[start, stop)`: names array, ref, ConfigName, list array, or None.
+
+    `UClass::Serialize`'s group on this build (`tools/class-tail-run.py`, `inventory/class_tail_run.csv`): a
+    compact count then one compact index per element (the package-import names), one compact reference
+    (`Within`), one compact name index (`ConfigName`), then a second compact-counted index array (the
+    categories list). Every name index must be inside the package's name table and the list must end exactly
+    on `stop`, the boundary the census measured from the payload's other side.
+    """
+    def names_at(p):
+        try:
+            count, p = ue2pkg.read_compact(pay, p)
+        except IndexError:
+            return None
+        if count < 0 or count > 65536:
+            return None
+        vals = []
+        for _ in range(count):
+            if p >= stop:
+                return None
+            try:
+                v, p = ue2pkg.read_compact(pay, p)
+            except IndexError:
+                return None
+            vals.append(v)
+        return vals, p
+
+    first = names_at(start)
+    if first is None:
+        return None
+    vals, p = first
+    try:
+        ref, p = ue2pkg.read_compact(pay, p)
+        cfg, p = ue2pkg.read_compact(pay, p)
+    except IndexError:
+        return None
+    if p > stop:
+        return None
+    second = names_at(p)
+    if second is None:
+        return None
+    lst, end = second
+    if end != stop:
+        return None
+    if any(not (0 <= v < nnames) for v in vals + lst + [cfg]):
+        return None
+    return {"names": vals, "ref": ref, "cfg": cfg, "list": lst}
+
+
+def class_group_bytes(names_vals, ref, cfg, list_vals):
+    """The closing group's bytes for the parsed fields (the inverse of `parse_class_group`)."""
+    out = bytearray()
+    out += sd.write_index(len(names_vals))
+    for v in names_vals:
+        out += sd.write_index(v)
+    out += sd.write_index(ref)
+    out += sd.write_index(cfg)
+    out += sd.write_index(len(list_vals))
+    for v in list_vals:
+        out += sd.write_index(v)
+    return bytes(out)
+
+
+_GROUP_POS = None
+
+
+def class_group_tables():
+    """`(package_lower, class_lower) -> (start, stop)` of the class record's closing group.
+
+    Every row of `inventory/class_group_rule.csv` carries its span: 984 from `inventory/class_tail_run.csv`'s
+    located rows (`last_unit + 8` .. `block_start`) and the rows `tools/uscript-classgroup.py` located by the
+    class's own `ConfigName`/categories declaration rules (`located_by` column).
+    """
+    global _GROUP_POS
+    if _GROUP_POS is None:
+        _GROUP_POS = {}
+        cpath = os.path.join(ROOT, "inventory", "class_group_rule.csv")
+        if os.path.exists(cpath):
+            with open(cpath, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    try:
+                        start = int(row["start"])
+                        stop = int(row["stop"])
+                    except (TypeError, ValueError):
+                        continue
+                    if start < stop:
+                        _GROUP_POS[(row["package"].lower(), row["class"].lower())] = (start, stop)
+    return _GROUP_POS
+
+
+def class_group_name_index(pkg, st, name):
+    """The package's name index for `name`, matched case-insensitively, else appended as `name` spells it.
+
+    The shipped record spells the category and config names in the name table's own case (`hidecategories
+    (object)` -> `Object`, `config(tweak_pawns_jaffabase)` -> `Tweak_Pawns_JaffaBase`), so the lookup is
+    case-insensitive; a name the table lacks is appended with `NAME_FLAGS` (`st["add_names"]`).
+    """
+    low = str(name).strip().lower()
+    for i, ent in enumerate(pkg.names or ()):
+        nm = ent[0] if isinstance(ent, tuple) else ent
+        if nm.lower() == low:
+            return i
+    pkg.names.append((low, NAME_FLAGS if NAME_FLAGS is not None else 0x70010))
+    st["add_names"] = st.get("add_names", 0) + 1
+    return len(pkg.names) - 1
+
+
+def class_flag_mod_bases(mods):
+    """The base words of a class declaration's modifier tokens (`config(user)` -> `config`), lowercased."""
+    return frozenset(str(m).split("(", 1)[0].strip().lower() for m in (mods or ()) if str(m).strip())
+
+
+def class_flag_expected(mods, ancestors=()):
+    """The masked `ClassFlags` bits a declaration's `mods` and its `ancestors` (nearest-first word tuples) give.
+
+    `tools/uscript-classflags.py --census` scores this rule over the corpus (`inventory/class_flags_rule.csv`);
+    the writer and the census both call this function, so the rule and its measurement cannot drift.
+    """
+    own = class_flag_mod_bases(mods)
+    out = 0
+    for word, bit in CLASS_OWN_BITS.items():
+        if word in own:
+            out |= bit
+    pending = dict(CLASS_INHERITED_BITS)
+    for word, (bit, neg) in list(pending.items()):
+        if word in own:
+            out |= bit
+            del pending[word]
+        elif neg and neg in own:
+            del pending[word]
+    for amods in ancestors:
+        if not pending:
+            break
+        aw = class_flag_mod_bases(amods)
+        for word, (bit, neg) in list(pending.items()):
+            if word in aw:
+                out |= bit
+                del pending[word]
+            elif neg and neg in aw:
+                del pending[word]
+    return out
+
+
+def changed_flag_descendants(key, old_mods, new_mods, words=None, sup=None):
+    """`{(pkg_lower, class_lower): (old_bits, new_bits)}` for every descendant whose expectation moves.
+
+    An **inherited** word's change on `key` moves every class whose `Super` chain reaches `key` and does not
+    spell the word itself -- `class_flag_expected` walks nearest-first, so the two declarations give two
+    expectations per descendant. Measured on the 2,319 classes (`inventory/classes.csv`,
+    `inventory/class_decl_words.csv`): `Engine.Texture`'s `safereplace` reaches 11 descendants (4 Engine, 7
+    Fire) and `Engine.TexModifier`'s `noteditinlinenew` one (`TexMatrix`), so a change to either moves rows in
+    packages the edit did not name, which the writer cannot rewrite yet (`docs/COMPILE.md`).
+    """
+    words = class_flag_tables()[0] if words is None else words
+    sup = class_super_map() if sup is None else sup
+    old_m, new_m = tuple(old_mods or ()), tuple(new_mods or ())
+    out = {}
+    for other in sup:
+        if other == key:
+            continue
+        chain, cur, seen, hit = [], other, {other}, None
+        while True:
+            nxt = sup.get(cur)
+            if not nxt or not nxt[1] or nxt in seen:
+                break
+            seen.add(nxt)
+            if nxt == key:
+                hit = len(chain)
+                chain.append(old_m)
+                chain.extend(class_ancestor_words(key[0], key[1], words=words, sup=sup))
+                break
+            chain.append(words.get(nxt, ()))
+            cur = nxt
+        if hit is None:
+            continue
+        own = words.get(other, ())
+        old_b = class_flag_expected(own, chain) & CLASS_FLAG_MASK
+        new_b = class_flag_expected(own, chain[:hit] + [new_m] + chain[hit + 1:]) & CLASS_FLAG_MASK
+        if old_b != new_b:
+            out[other] = (old_b, new_b)
+    return out
+
+
+_CLASS_FLAG_WORDS = None
+_CLASS_FLAG_POS = None
+_CLASS_SUPER = None
+
+
+def class_flag_tables():
+    """`(words, positions)` from `inventory/class_decl_words.csv`: mods per class and its flags dword offset."""
+    global _CLASS_FLAG_WORDS, _CLASS_FLAG_POS
+    if _CLASS_FLAG_WORDS is None:
+        _CLASS_FLAG_WORDS, _CLASS_FLAG_POS = {}, {}
+        cpath = os.path.join(ROOT, "inventory", "class_decl_words.csv")
+        if os.path.exists(cpath):
+            with open(cpath, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    key = (row["package"].lower(), row["class"].lower())
+                    _CLASS_FLAG_WORDS[key] = tuple(w for w in (row.get("mods") or "").split() if w)
+                    if row.get("flags_pos") not in ("", None):
+                        _CLASS_FLAG_POS[key] = int(row["flags_pos"])
+    return _CLASS_FLAG_WORDS, _CLASS_FLAG_POS
+
+
+def class_super_map():
+    """`(package, class) -> (super_package, super_class)` lowercased, from `inventory/classes.csv`."""
+    global _CLASS_SUPER
+    if _CLASS_SUPER is None:
+        _CLASS_SUPER = {}
+        cpath = os.path.join(ROOT, "inventory", "classes.csv")
+        if os.path.exists(cpath):
+            with open(cpath, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    _CLASS_SUPER[(row["package"].lower(), row["class"].lower())] = (
+                        (row.get("package_of_super") or "").lower(), (row.get("super") or "").lower())
+    return _CLASS_SUPER
+
+
+def class_ancestor_words(pkg_name, cls_name, words=None, sup=None, cap=64):
+    """The ancestor classes' modifier tuples, nearest first, walking `classes.csv`'s super up to its end."""
+    words = class_flag_tables()[0] if words is None else words
+    sup = class_super_map() if sup is None else sup
+    out, cur = [], (pkg_name.lower(), cls_name.lower())
+    seen = {cur}
+    while len(out) < cap:
+        nxt = sup.get(cur)
+        if not nxt or not nxt[1] or nxt in seen:
+            break
+        seen.add(nxt)
+        out.append(words.get(nxt, ()))
+        cur = nxt
+    return out
+
+
+def class_declaration(text):
+    """`(name, base, within, mods, span)` for a class text's `class ...;` declaration, or None.
+
+    `mods` is the set of normalised modifier tokens between `extends`/`within` and the `;` (a word with its
+    parenthesised argument kept, e.g. `config(engine)`), read from the active text with comments and strings
+    blanked (`ffr.live_text` + the lexer), so a commented `// abstract` is not a modifier. `span` is the
+    declaration's `(start, end)` char span, excluded from the edit canon when a modifier word compiles.
+    """
+    live = ffr.live_text(text)
+    lx = _module("uscript_lex", "uscript-lex.py")
+    toks, bad = lx.lex(live)
+    if bad is not None:
+        raise ValueError("the lexer could not classify the byte at %d" % bad)
+    code = [(k, s, e) for k, s, e in toks if k not in ("space", "comment", "string")]
+    for i, (k, s, e) in enumerate(code):
+        if k != "keyword" or live[s:e].lower() != "class":
+            continue
+        if i + 1 >= len(code) or code[i + 1][0] != "ident":
+            continue
+        name = live[code[i + 1][1]:code[i + 1][2]]
+        base = within = ""
+        mods, j, end = set(), i + 2, None
+        while j < len(code):
+            kk, ss, ee = code[j]
+            tok = live[ss:ee]
+            low = tok.lower()
+            if kk == "op" and tok == ";":
+                end = ee
+                break
+            if kk == "keyword" and low == "extends" and j + 1 < len(code):
+                base = live[code[j + 1][1]:code[j + 1][2]]
+                j += 2
+                continue
+            if kk == "keyword" and low == "within" and j + 1 < len(code):
+                within = live[code[j + 1][1]:code[j + 1][2]]
+                j += 2
+                continue
+            if kk in ("keyword", "ident"):
+                if j + 1 < len(code) and live[code[j + 1][1]:code[j + 1][2]] == "(":
+                    depth, stop = 0, j + 1
+                    while stop < len(code):
+                        t = live[code[stop][1]:code[stop][2]]
+                        if t == "(":
+                            depth += 1
+                        elif t == ")":
+                            depth -= 1
+                            if depth == 0:
+                                stop += 1
+                                break
+                        stop += 1
+                    endtok = code[stop - 1][2] if stop - 1 >= j else ee
+                    mods.add(re.sub(r"\s+", "", live[ss:endtok]).lower())
+                    j = max(stop, j + 1)
+                    continue
+                mods.add(low)
+                j += 1
+                continue
+            j += 1
+        if end is None:
+            continue
+        return name, base, within, mods, (s, end)
+    return None
+
+
 def _decl_info(text):
     """`(spans, headers, masked, code)` for every active function/event declaration in a class text.
 
@@ -2316,7 +2976,7 @@ def apply_prim_type_record(pkg, kinds, rec, pay, fe, flags, old_kind, new_kind):
         return None, "the shipped type references read %r, the %s rule gives %r" % (got, old_kind, want)
     new_cls = None
     if new_kind != old_kind:
-        new_cls = property_class_import(pkg, new_kind)
+        new_cls = record_class(pkg, new_kind)
         if new_cls is None:
             return None, "the imports name no %s record class" % new_kind
     new_flags = (flags & ~old_word) | new_word
@@ -2325,89 +2985,174 @@ def apply_prim_type_record(pkg, kinds, rec, pay, fe, flags, old_kind, new_kind):
 
 
 REF_TYPE_KINDS = {"ObjectProperty", "ClassProperty", "StructProperty", "ByteProperty"}
+SIMPLE_TYPE_KINDS = REF_TYPE_KINDS | {"IntProperty", "BoolProperty", "FloatProperty", "StrProperty",
+                                     "NameProperty", "PointerProperty"}
 
 
 def type_word_checked(kind, ref_type):
     """The measured type word for `(kind, type)`, or None when the census has two words for that key.
 
-    A key the census lacks takes the kind's modal word (`(kind, "")`), the same fallback `--add` uses; a
-    struct type with no row answers 0 (the modal StructProperty word, which every shipped struct record
-    carries).
+    A primitive kind's word is `prim_word` (`0x400000` on `StrProperty`, 0 on the other five), a
+    `PointerProperty`'s is `0x2000` (`class_var_records.csv`'s residual on all 34 pointer records not also
+    `transient`, which sets the same bit), and a struct type with no census row takes `struct_type_word`'s
+    rule (1,006 of 1,006 class-level `StructProperty` records). Any other key the census lacks takes the
+    kind's modal word (`(kind, "")`), the same fallback `--add` uses.
     """
+    if kind in ("ByteProperty", "IntProperty", "BoolProperty", "FloatProperty", "StrProperty", "NameProperty"):
+        return prim_word(kind)
+    if kind == "PointerProperty":
+        return 0x2000
+    if kind == "DelegateProperty":
+        return 0x400000
     words = PROPERTY_WORDS or load_type_words()
     key = (kind, (ref_type or "").lower())
     if key in words:
         return words[key]
+    if kind == "StructProperty" and ref_type:
+        return struct_type_word(ref_type)
     if (kind, "") in words:
         return words[(kind, "")]
-    return 0 if kind == "StructProperty" else 0
+    return 0
 
 
-def kind_ref_list(pkg, kinds, kind, ref_type):
+def owning_class(pkg, rec):
+    """The `Class` export that owns `rec` (walking `outer` links), or None."""
+    cur, seen = rec, set()
+    while cur is not None and id(cur) not in seen:
+        seen.add(id(cur))
+        if getattr(pkg, "class_name_of", None) and pkg.class_name_of(cur) == "Class":
+            return cur
+        o = cur.get("outer") or 0
+        cur = pkg.exports[o - 1] if 0 < o <= len(pkg.exports) else None
+    return None
+
+
+def delegate_function_ref(pkg, kinds, name, owner=None):
+    """The `Function` export a `DelegateProperty`'s type reference names, or 0.
+
+    Measured on the **80 of 80** shipped `DelegateProperty` records (`docs/COMPILE.md`): each one is a
+    `__<Name>__Delegate` holder whose single reference is the `Function` export named `Name` in its owning
+    class. `owner` (the class export) disambiguates a package that spells the same delegate name in two
+    classes: the owning class's own record, then its `Super` chain (`ffr._parent`, which crosses packages).
+    """
+    low = (name or "").strip().rsplit(".", 1)[-1].lower()
+    if not low:
+        return 0
+    hits = [e for e in pkg.exports if kinds.get(e["index"] + 1) == "Function"
+            and pkg.name(e["name"]).lower() == low]
+    if len(hits) == 1:
+        return hits[0]["index"] + 1
+    if not hits or owner is None:
+        return 0
+    directory = os.path.dirname(getattr(pkg, "path", "") or "")
+    curpkg, cur, seen = pkg, owner, set()
+    while cur is not None:
+        key = (getattr(curpkg, "path", id(curpkg)), cur.get("index"))
+        if key in seen:
+            break
+        seen.add(key)
+        own = [e for e in curpkg.exports if curpkg.class_name_of(e) == "Function"
+               and curpkg.name(e["name"]).lower() == low
+               and e.get("outer") == (cur.get("index") or -1) + 1]
+        if own:
+            return own[0]["index"] + 1 if curpkg is pkg else 0
+        try:
+            curpkg, cur = ffr._parent(curpkg, cur, directory)
+        except Exception:                                      # noqa: BLE001 - no chain, no reference
+            break
+    return 0
+
+
+def kind_ref_list(pkg, kinds, kind, ref_type, create=False, owner=None):
     """The compact reference values a property record's tail carries for `kind` and its declared type name.
 
     The measured tail order (`property_tail`): `ByteProperty` always writes its enum reference (index 0 when
     the type names no enum), `ClassProperty` writes its metaclass import then the class, `ObjectProperty` and
-    `StructProperty` write the class/struct reference when resolved, and the primitive kinds carry none.
+    `StructProperty` write the class/struct reference when resolved, `DelegateProperty` writes the delegate's
+    `Function` export (`delegate_function_ref`, 80 of 80 holders), and the primitive kinds carry none.
+    `create` lets a writer's new record append a struct import row the package lacks (`resolve_or_import`); a
+    validation read leaves the tables alone. `owner` is the owning class export, for a `Super`-chain delegate
+    lookup when a package spells one delegate name twice.
     """
+    ref_of = (lambda n: resolve_or_import(pkg, kinds, n)) if create else (lambda n: type_reference(pkg, kinds, n))
     if kind == "ByteProperty":
-        return [type_reference(pkg, kinds, ref_type)] if ref_type else [0]
+        return [ref_of(ref_type)] if ref_type else [0]
     if kind == "ClassProperty":
         meta = type_reference(pkg, kinds, "Class")
-        ref = type_reference(pkg, kinds, ref_type) if ref_type else 0
+        ref = ref_of(ref_type) if ref_type else 0
         out = [meta] if meta else []
         if ref:
             out.append(ref)
         return out
     if kind in ("ObjectProperty", "StructProperty"):
-        ref = type_reference(pkg, kinds, ref_type) if ref_type else 0
+        ref = ref_of(ref_type) if ref_type else 0
+        return [ref] if ref else []
+    if kind == "DelegateProperty":
+        ref = delegate_function_ref(pkg, kinds, ref_type, owner=owner)
         return [ref] if ref else []
     return []
 
 
-def rewrite_ref_type(pkg, kinds, rec, pay, fe, old_kind, old_ref_type, new_kind, new_ref_type, resid):
-    """Validate and describe a named-type change's record rewrite.
+def type_flags(flags, bits_old, bits_new, old_word, new_word):
+    """The `PropertyFlags` word after a type change: keep every bit outside the old modifiers/type word."""
 
-    Returns `(refs_bytes, new_cls, old_word, new_word, None)` or `(None, None, None, None, problem)`. The
-    kind, the shipped type word and the shipped reference list are checked against the **old** type before
-    anything is written; a kind change moves the record's export class (`property_class_import`).
+    return ((flags & ~(bits_old | old_word)) | bits_new | new_word) & 0xFFFFFFFF
+
+
+def rewrite_simple_type(pkg, kinds, rec, pay, fe, old_kind, old_ref_type, new_kind, new_ref_type,
+                        flags, bits_old, bits_new):
+    """`((new_flags, refs_bytes, new_cls, old_word, new_word), None)` or `(None, problem)`.
+
+    One scalar property record's type change: the record's kind, type word and reference list are validated
+    against the old declaration's rule before the new kind, type word and references are written. A kind
+    change moves the record's export class (`property_class_import`); a reference an enum/object/class/struct
+    type names is resolved through this package's tables. `bits_old`/`bits_new` are the declaration's own
+    modifier bits (`uscript-vars.rule_bits`), which a type word may overlap (`pointer` and `transient` are
+    both `0x2000`), so the new flags keep every bit outside those two masks and OR in the new ones.
     """
     if kinds.get(rec["index"] + 1) != old_kind:
-        return None, None, None, None, "the record is a %s, not the %s the old declaration spells" % (
+        return None, "the record is a %s, not the %s the old declaration spells" % (
             kinds.get(rec["index"] + 1), old_kind)
-    if old_kind not in REF_TYPE_KINDS or new_kind not in REF_TYPE_KINDS:
-        return None, None, None, None, "a %s -> %s change is not a named reference type" % (old_kind, new_kind)
+    scalar_kinds = SIMPLE_TYPE_KINDS | {"DelegateProperty"}
+    if old_kind not in scalar_kinds or new_kind not in scalar_kinds:
+        return None, "a %s -> %s change is not a scalar property type" % (old_kind, new_kind)
     old_word = type_word_checked(old_kind, old_ref_type)
     new_word = type_word_checked(new_kind, new_ref_type)
     if old_word is None:
-        return None, None, None, None, "the census carries two type words for the old %s %r" % (
-            old_kind, old_ref_type)
+        return None, "the census carries two type words for the old %s %r" % (old_kind, old_ref_type)
     if new_word is None:
-        return None, None, None, None, "the census carries two type words for the new %s %r" % (
-            new_kind, new_ref_type)
-    if resid != old_word:
-        return None, None, None, None, ("the shipped flags type word 0x%X does not follow the old type %s %r "
-                                        "(the rule gives 0x%X)" % (resid, old_kind, old_ref_type, old_word))
+        return None, "the census carries two type words for the new %s %r" % (new_kind, new_ref_type)
+    if (flags & old_word) != old_word:
+        return None, ("the shipped flags 0x%08X do not carry the old type %s %r word 0x%X"
+                      % (flags, old_kind, old_ref_type, old_word))
+    extra = flags & ~(bits_old | old_word | 0x1 | 0x20 | 0x80000)
+    if extra:
+        return None, ("the shipped flags 0x%08X carry bits 0x%X the old type %s %r does not explain"
+                      % (flags, extra, old_kind, old_ref_type))
     tail = property_tail(pay, fe)
     got = [v for _s, v in (tail[2] if tail else [])]
-    want_old = kind_ref_list(pkg, kinds, old_kind, old_ref_type)
+    owner = owning_class(pkg, rec) if "DelegateProperty" in (old_kind, new_kind) else None
+    want_old = kind_ref_list(pkg, kinds, old_kind, old_ref_type, owner=owner)
     if got != want_old:
-        return None, None, None, None, "the shipped type references read %r, the old type %s %r resolves to %r" % (
+        return None, "the shipped type references read %r, the old type %s %r resolves to %r" % (
             got, old_kind, old_ref_type, want_old)
-    want_new = kind_ref_list(pkg, kinds, new_kind, new_ref_type)
+    want_new = kind_ref_list(pkg, kinds, new_kind, new_ref_type, create=True, owner=owner)
     if new_kind in ("ObjectProperty", "StructProperty") and new_ref_type and not want_new:
-        return None, None, None, None, "the package declares or imports no type named %r" % new_ref_type
+        return None, "the package declares or imports no type named %r" % new_ref_type
+    if new_kind == "DelegateProperty" and new_ref_type and not want_new:
+        return None, "the package declares no delegate Function named %r" % new_ref_type
     if new_kind == "ByteProperty" and new_ref_type and (not want_new or want_new[0] == 0):
-        return None, None, None, None, "the package declares or imports no enum named %r" % new_ref_type
+        return None, "the package declares or imports no enum named %r" % new_ref_type
     if new_kind == "ClassProperty" and new_ref_type and (not want_new or want_new[-1] == 0):
-        return None, None, None, None, "the package declares or imports no class named %r" % new_ref_type
+        return None, "the package declares or imports no class named %r" % new_ref_type
     new_cls = None
     if new_kind != old_kind:
-        new_cls = property_class_import(pkg, new_kind)
+        new_cls = record_class(pkg, new_kind)
         if new_cls is None:
-            return None, None, None, None, "the imports name no %s record class" % new_kind
+            return None, "the imports name no %s record class" % new_kind
     refs_bytes = b"".join(pw.write_index(v) for v in want_new)
-    return refs_bytes, new_cls, old_word, new_word, None
+    new_flags = type_flags(flags, bits_old, bits_new, old_word, new_word)
+    return (new_flags, refs_bytes, new_cls, old_word, new_word), None
 
 
 def array_inner_rewrite(pkg, kinds, blobs, rec, name, old_elem, new_elem, resid, st):
@@ -2435,8 +3180,9 @@ def array_inner_rewrite(pkg, kinds, blobs, rec, name, old_elem, new_elem, resid,
     if len(refs) != 1 or refs[0] <= 0 or refs[0] > len(pkg.exports):
         return None, None, None, None, None, "the ArrayProperty's tail carries %r, not its Inner record" % (refs,)
     try:
-        old_spec = element_spec(pkg, kinds, PROPERTY_WORDS or load_type_words(), old_elem)
-        new_spec = element_spec(pkg, kinds, PROPERTY_WORDS or load_type_words(), new_elem)
+        owner = owning_class(pkg, rec)
+        old_spec = element_spec(pkg, kinds, PROPERTY_WORDS or load_type_words(), old_elem, owner=owner)
+        new_spec = element_spec(pkg, kinds, PROPERTY_WORDS or load_type_words(), new_elem, owner=owner)
     except ValueError as exc:
         return None, None, None, None, None, str(exc)
     o_ek, o_ert, o_word, _o_meta, _o_refnum = old_spec
@@ -2464,20 +3210,22 @@ def array_inner_rewrite(pkg, kinds, blobs, rec, name, old_elem, new_elem, resid,
         return None, None, None, None, None, (
             "the Inner record's flags 0x%08X do not follow the old element %r (the rule gives 0x%X)"
             % (iflags, old_elem, o_word))
-    want_old = kind_ref_list(pkg, kinds, o_ek, o_ert)
+    want_old = kind_ref_list(pkg, kinds, o_ek, o_ert, owner=owner)
     got_old = [v for _s, v in irefs]
     if got_old != want_old:
         return None, None, None, None, None, (
             "the Inner record's references read %r, the old element %s %r resolves to %r"
             % (got_old, o_ek, o_ert, want_old))
-    want_new = kind_ref_list(pkg, kinds, n_ek, n_ert)
+    want_new = kind_ref_list(pkg, kinds, n_ek, n_ert, create=True, owner=owner)
     if n_ek in ("ObjectProperty", "StructProperty") and n_ert and not want_new:
         return None, None, None, None, None, "the package declares or imports no type named %r" % n_ert
+    if n_ek == "DelegateProperty" and n_ert and not want_new:
+        return None, None, None, None, None, "the package declares no delegate Function named %r" % n_ert
     if n_ek == "ByteProperty" and n_ert and (not want_new or want_new[0] == 0):
         return None, None, None, None, None, "the package declares or imports no enum named %r" % n_ert
     new_cls = None
     if n_ek != o_ek:
-        new_cls = property_class_import(pkg, n_ek)
+        new_cls = record_class(pkg, n_ek)
         if new_cls is None:
             return None, None, None, None, None, "the imports name no %s record class" % n_ek
     tail_start = irefs[0][0] if irefs else len(ipay)
@@ -2531,11 +3279,13 @@ def var_edit_problem(o_vars, n_vars, renames=None, allowed=()):
             # compiled into its payload (`apply_enum_edits` / `struct_edit_problem`), so neither is refused here.
         ta = uv.norm_type_text(a.get("type"))
         tb = uv.norm_type_text(b.get("type"))
-        if ta != tb and not uv.type_renamed(a.get("type"), b.get("type"), tr) and not uv.prim_type_edit(a, b) \
-                and not uv.ref_type_edit(a, b) and not uv.array_type_edit(a, b):
+        if ta != tb and not uv.type_renamed(a.get("type"), b.get("type"), tr) \
+                and not uv.type_edit(a, b) and not uv.array_type_edit(a, b) \
+                and not uv.scalar_array_edit(a, b) and not uv.delegate_type_edit(a, b):
             return ("the edit changes the class `var` %r to a type this writer does not compile (%s -> %s); "
-                    "a primitive type change, a named reference type change and an `array<>` element change "
-                    "compile, any other type change is refused by name (docs/COMPILE.md)"
+                    "a scalar type change (primitive, named, pointer), a delegate-type change, an `array<>` "
+                    "element change and a scalar <-> `array<>` change compile, any other type change is "
+                    "refused by name (docs/COMPILE.md)"
                     % (a["name"], "/".join(uv.var_signature(a)), "/".join(uv.var_signature(b))))
         if set(a["modifiers"]) != set(b["modifiers"]) or (a.get("category") is None) != (b.get("category") is None):
             bad = uv.unfitted(a["modifiers"]) + uv.unfitted(b["modifiers"])
@@ -2546,8 +3296,268 @@ def var_edit_problem(o_vars, n_vars, renames=None, allowed=()):
     return None
 
 
-def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
-    """`problems`: rewrite the property record of every `var` declaration whose modifiers/category changed.
+def note_drop_cascade(st, book, cascade):
+    """Record one drop's gone records in **shipped** numbering and fold them out of `cur_to_shipped`.
+
+    A drop pass runs on the table as it stands, so a cut, a prior drop or a previous edit shifts the numbers:
+    `st["dropped_set"]` is what `verify_identity` compares against the shipped table, and the signature-cut
+    path reads `book["cur_to_shipped"]` after the drop. One mapping covers both (docs/COMPILE.md).
+    """
+    cut = set(cascade)
+    cmap = (book or {}).get("cur_to_shipped")
+    if cmap is not None:
+        shipped = {cmap[g - 1] + 1 for g in cut if 0 < g <= len(cmap)}
+    else:
+        shipped = set(cut)
+    st["dropped_set"] = sorted(set(st.get("dropped_set") or ()) | shipped)
+    if cmap is not None:
+        cmap[:] = [cmap[i] for i in range(len(cmap)) if (i + 1) not in cut]
+    return shipped
+
+
+def cut_export_records(pkg, kinds, blobs, st, book, names, cut, edited_cur):
+    """Remove the 1-based current export numbers in `cut` (with their `outer` descendants), renumbering.
+
+    A removal pass, and several may run in one package (`book["cuts"]` counts them): each pass renumbers the
+    table as it stands, so a second cut's numbers are the post-first-cut ones -- every reference to a later
+    record moves down, the surviving rows keep their shipped names, and `edited_cur` (0-based current record
+    indices whose own row this edit rewrote) is mapped to shipped numbers for `verify_identity`'s skip set.
+    A cut composes with `--drop`/`--add` in the same package: both passes map their removals to shipped
+    numbers through `book["cur_to_shipped"]` (`note_drop_cascade`). Returns `problems` (empty on
+    success).
+    """
+    if book is None or not book.get("allow_cut"):
+        return ["a record-set removal beside --drop/--add (or without the rewrite context) is not compiled "
+                "here (docs/COMPILE.md)"]
+    cmap = book["cur_to_shipped"]
+    cut = set(cut)
+    frontier = list(cut)
+    while frontier:
+        head = frontier.pop()
+        for x in pkg.exports:
+            if x["index"] + 1 in cut:
+                continue
+            if x["outer"] == head:
+                cut.add(x["index"] + 1)
+                frontier.append(x["index"] + 1)
+    edited_shipped = {cmap[i] + 1 for i in edited_cur if 0 <= i < len(cmap)}
+    survivor_old = [i for i in range(len(cmap)) if (i + 1) not in cut]
+    shipped_gones = {cmap[g - 1] + 1 for g in cut if 0 < g <= len(cmap)}
+    cut_names = sorted(pkg.name(e["name"]) for e in pkg.exports if e["index"] + 1 in cut)
+    pre_ft = set(st.get("fronts_touched") or ())
+    st.setdefault("exports_before", len(pkg.exports))
+    pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cut]
+    for g in cut:
+        blobs.pop(g - 1, None)
+    rekeyed, ren_problems = renumber_after_removal(pkg, blobs, cut, st)
+    if ren_problems:
+        return ren_problems
+    blobs.clear()
+    blobs.update(rekeyed)
+    cmap[:] = [cmap[i] for i in survivor_old]
+    kinds.clear()
+    kinds.update({e["index"] + 1: pkg.class_name_of(e) for e in pkg.exports})
+    if names is not None:
+        names.clear()
+        names.update({e["index"] + 1: pkg.name(e["name"]) for e in pkg.exports})
+
+    def _moved(k):
+        if (k + 1) in cut:
+            return None
+        return k - sum(1 for g in cut if g <= k + 1)
+
+    tw = book.get("text_written")
+    if tw is not None:
+        new_tw = {}
+        for kk_, vv in tw.items():
+            mk = _moved(kk_)
+            if mk is not None:
+                new_tw[mk] = vv
+        tw.clear()
+        tw.update(new_tw)
+    post_ft = set(st.get("fronts_touched") or ())
+    moved_pre = {_moved(kk_) for kk_ in pre_ft if _moved(kk_) is not None}
+    st["fronts_touched"] = (post_ft - pre_ft) | moved_pre
+    prev = set(st.get("dropped_set") or ())
+    prev.update(shipped_gones)
+    st["dropped_set"] = sorted(prev)
+    st["sig_cut"] = st.get("sig_cut", 0) + len(cut)
+    st.setdefault("sig_cut_names", []).extend(cut_names)
+    st["exports_after"] = len(pkg.exports)
+    st.setdefault("sig_edited_exports", set()).update(edited_shipped)
+    book["cuts"] = book.get("cuts", 0) + 1
+    return []
+
+
+def rewrite_record_type(pkg, kinds, blobs, st, names, rec, pay, fe, flags, bits_old, bits_new, catbit,
+                        rest_tail, old_type, new_type):
+    """`(new_flags, rest_bytes, new_cls, new_kind, cut_inner, problem)` for one record's type change.
+
+    Handles the three scalar/array shapes the change loop compiles: a scalar type change (primitive, named,
+    pointer, any mix -- `rewrite_simple_type`), an `array<X>` element-type change (`array_inner_rewrite`) and
+    a scalar <-> `array<X>` change. A scalar -> array change appends the element's `Inner` record and returns
+    the reference to it; an array -> scalar change validates and returns the `Inner` record's 0-based index
+    as `cut_inner` for the caller to cut after writing the rewritten record.
+    """
+    se = uv.scalar_array_edit({"type": old_type}, {"type": new_type})
+    if se is not None:
+        direction, _scalar_t, elem = se
+        if direction == "to_array":
+            old_kind, old_rt = property_kind(old_type, pkg, kinds)
+            if old_kind not in SIMPLE_TYPE_KINDS:
+                return None, None, None, None, None, "a %s -> array change is not a scalar type" % old_kind
+            if kinds.get(rec["index"] + 1) != old_kind:
+                return None, None, None, None, None, (
+                    "the record is a %s, not the %s the old declaration spells"
+                    % (kinds.get(rec["index"] + 1), old_kind))
+            old_word = type_word_checked(old_kind, old_rt)
+            if old_word is None:
+                return None, None, None, None, None, (
+                    "the census carries two type words for the old %s %r" % (old_kind, old_rt))
+            if (flags & old_word) != old_word:
+                return None, None, None, None, None, (
+                    "the shipped flags 0x%08X do not carry the old type %s %r word 0x%X"
+                    % (flags, old_kind, old_rt, old_word))
+            extra = flags & ~(bits_old | old_word | 0x1 | 0x20 | 0x80000)
+            if extra:
+                return None, None, None, None, None, (
+                    "the shipped flags 0x%08X carry bits 0x%X the old type %s %r does not explain"
+                    % (flags, extra, old_kind, old_rt))
+            tail = property_tail(pay, fe)
+            got = [v for _s, v in (tail[2] if tail else [])]
+            want_old = kind_ref_list(pkg, kinds, old_kind, old_rt)
+            if got != want_old:
+                return None, None, None, None, None, (
+                    "the shipped type references read %r, the old type %s %r resolves to %r"
+                    % (got, old_kind, old_rt, want_old))
+            words = PROPERTY_WORDS or load_type_words()
+            try:
+                ek, eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, elem)
+            except ValueError as exc:
+                return None, None, None, None, None, str(exc)
+            icls = record_class(pkg, ek)
+            if icls is None:
+                return None, None, None, None, None, "the imports name no %s record class" % ek
+            acls = record_class(pkg, "ArrayProperty")
+            if acls is None:
+                return None, None, None, None, None, "the imports name no ArrayProperty record class"
+            new_word = type_word_checked("ArrayProperty", elem)
+            if new_word is None:
+                return None, None, None, None, None, (
+                    "the census carries two type words for an ArrayProperty over %r" % elem)
+            inner_new = len(pkg.exports)
+            ipay = property_payload(0, eword, erefnum, 1, emeta, ek)
+            base_off = max((e["offset"] + e["size"] for e in pkg.exports), default=0)
+            pkg.exports.append({"index": inner_new, "class": icls, "super": 0, "outer": rec["index"] + 1,
+                                "name": rec["name"], "flags": export_flags(pkg, kinds),
+                                "size": len(ipay), "offset": base_off})
+            blobs[inner_new] = ipay
+            kinds[inner_new + 1] = ek
+            if names is not None:
+                names[inner_new + 1] = pkg.name(rec["name"])
+            st["inner_records"] = st.get("inner_records", 0) + 1
+            st["add_rows"] = st.get("add_rows", 0) + 1
+            new_flags = type_flags(flags, bits_old, bits_new, old_word, new_word)
+            return new_flags, pw.write_index(inner_new + 1), acls, "ArrayProperty", None, None
+        # array -> scalar
+        if kinds.get(rec["index"] + 1) != "ArrayProperty":
+            return None, None, None, None, None, (
+                "the record is a %s, not the ArrayProperty the old declaration spells"
+                % kinds.get(rec["index"] + 1))
+        old_word = type_word_checked("ArrayProperty", elem)
+        if old_word is None:
+            return None, None, None, None, None, (
+                "the census carries two type words for an ArrayProperty over %r" % elem)
+        if (flags & old_word) != old_word:
+            return None, None, None, None, None, (
+                "the shipped ArrayProperty type word 0x%X does not follow its old element %r "
+                "(the rule gives 0x%X)" % (flags & 0x400000, elem, old_word))
+        extra = flags & ~(bits_old | old_word | 0x1 | 0x20 | 0x80000)
+        if extra:
+            return None, None, None, None, None, (
+                "the shipped flags 0x%08X carry bits 0x%X the old ArrayProperty over %r does not explain"
+                % (flags, extra, elem))
+        tail = property_tail(pay, fe)
+        refs = [v for _s, v in (tail[2] if tail else [])]
+        if len(refs) != 1 or refs[0] <= 0 or refs[0] > len(pkg.exports):
+            return None, None, None, None, None, (
+                "the ArrayProperty's tail carries %r, not its Inner record" % (refs,))
+        inner_idx = refs[0] - 1
+        inner = pkg.exports[inner_idx]
+        if inner.get("outer") != rec["index"] + 1 or \
+                pkg.name(inner["name"]).lower() != pkg.name(rec["name"]).lower():
+            return None, None, None, None, None, "export %d is not the array's Inner record" % refs[0]
+        words = PROPERTY_WORDS or load_type_words()
+        try:
+            ek, eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, elem)
+        except ValueError as exc:
+            return None, None, None, None, None, str(exc)
+        ipay = blobs.get(inner_idx)
+        if not ipay:
+            return None, None, None, None, None, "the Inner record carries no payload"
+        try:
+            _ivals, ife = prop_front(ipay)
+            idim = struct.unpack_from("<i", ipay, ife)[0]
+            iflags = struct.unpack_from("<I", ipay, ife + 4)[0]
+            itail = property_tail(ipay, ife)
+            igot = [v for _s, v in (itail[2] if itail else [])]
+        except (IndexError, ValueError, sd.Refused, struct.error) as exc:
+            return None, None, None, None, None, "the Inner record's payload does not read (%s)" % exc
+        iwant = kind_ref_list(pkg, kinds, ek, eref, create=True)
+        if kinds.get(inner_idx + 1) != ek or iflags != eword or idim != 1 or igot != iwant:
+            return None, None, None, None, None, (
+                "the Inner record (class %s flags 0x%X dim %d refs %r) does not follow the element's rule "
+                "(%s 0x%X dim 1 refs %r)" % (kinds.get(inner_idx + 1), iflags, idim, igot, ek, eword, iwant))
+        new_kind, new_rt = property_kind(new_type, pkg, kinds)
+        if new_kind not in SIMPLE_TYPE_KINDS or new_kind == "ArrayProperty":
+            return None, None, None, None, None, "a %s element -> %s change is not a scalar type" % (
+                elem, new_kind)
+        new_word = type_word_checked(new_kind, new_rt)
+        if new_word is None:
+            return None, None, None, None, None, (
+                "the census carries two type words for the new %s %r" % (new_kind, new_rt))
+        new_refs = kind_ref_list(pkg, kinds, new_kind, new_rt, create=True)
+        if new_kind in ("ObjectProperty", "StructProperty") and new_rt and not new_refs:
+            return None, None, None, None, None, "the package declares or imports no type named %r" % new_rt
+        if new_kind == "ByteProperty" and new_rt and (not new_refs or new_refs[0] == 0):
+            return None, None, None, None, None, "the package declares or imports no enum named %r" % new_rt
+        if new_kind == "ClassProperty" and new_rt and (not new_refs or new_refs[-1] == 0):
+            return None, None, None, None, None, "the package declares or imports no class named %r" % new_rt
+        new_cls = record_class(pkg, new_kind)
+        if new_cls is None:
+            return None, None, None, None, None, "the imports name no %s record class" % new_kind
+        new_flags = type_flags(flags, bits_old, bits_new, old_word, new_word)
+        refs_bytes = b"".join(pw.write_index(v) for v in new_refs)
+        return new_flags, refs_bytes, new_cls, new_kind, inner_idx, None
+    te = uv.type_edit({"type": old_type}, {"type": new_type})
+    if te is None:
+        te = uv.delegate_type_edit({"type": old_type}, {"type": new_type})
+    if te is not None:
+        old_kind, old_rt = property_kind(old_type, pkg, kinds)
+        new_kind, new_rt = property_kind(new_type, pkg, kinds)
+        info, why = rewrite_simple_type(pkg, kinds, rec, pay, fe, old_kind, old_rt, new_kind, new_rt,
+                                        flags, bits_old, bits_new)
+        if why:
+            return None, None, None, None, None, why
+        new_flags, refs_bytes, new_cls, _ow, _nw = info
+        return new_flags, refs_bytes, new_cls, new_kind, None, None
+    ae = uv.array_type_edit({"type": old_type}, {"type": new_type})
+    if ae is not None:
+        resid = flags & ~(bits_old | catbit | 0x20 | 0x80000)
+        ow, nw, ii, new_ipay, new_icl, why = array_inner_rewrite(
+            pkg, kinds, blobs, rec, pkg.name(rec["name"]), ae[0], ae[1], resid, st)
+        if why:
+            return None, None, None, None, None, why
+        blobs[ii] = new_ipay
+        if new_icl is not None:
+            pkg.exports[ii]["class"] = new_icl
+        new_flags = (((flags & ~bits_old) | bits_new) & ~ow) | nw
+        return new_flags & 0xFFFFFFFF, rest_tail, None, "ArrayProperty", None, None
+    return flags, rest_tail, None, None, None, None
+
+
+def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, book=None, names=None):
+    """`problems`: rewrite the property record of every `var` declaration whose modifiers/category/type changed.
 
     The class text's own `var` lines are the input (`var_edit_problem` already accepted the change): the
     record's `PropertyFlags` word is the old word with the old modifiers' bits cleared and the new ones set,
@@ -2557,9 +3567,10 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
     there from the declaration (`resolve_dim`, a number or the class's own `const`) -- the shipped dword
     follows the declaration on **11,414 of 11,414** class-level records the text resolves
     (`inventory/class_var_records.csv`). Bits the declaration does not own -- a `replication` statement's
-    `0x20`/`0x80000` -- are left as shipped, and the type reference bytes are carried untouched unless a
-    **primitive type change** rewrites the record's class, type word and reference list
-    (`apply_prim_type_record`; any other type change is refused above).
+    `0x20`/`0x80000` -- are left as shipped. A scalar type change (primitive, named, pointer, any mix) is
+    written through `rewrite_simple_type`; an `array<X>` element change through `array_inner_rewrite`; a
+    scalar <-> `array<X>` change through `rewrite_record_type` (which appends or cuts the element's `Inner`
+    record).
     """
     problems = []
     cls = pkg.name(hit["name"])
@@ -2572,12 +3583,13 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
         old_cat = uv.category_name(a, cls)
         dim_old = (a.get("dim") or "").strip()
         dim_new = (b.get("dim") or "").strip()
-        pe = uv.prim_type_edit(a, b)
-        re_ = None if pe else uv.ref_type_edit(a, b)
-        ae_ = None if (pe or re_) else uv.array_type_edit(a, b)
+        se_ = uv.scalar_array_edit(a, b)
+        te_ = None if se_ else uv.type_edit(a, b)
+        de_ = None if (se_ or te_) else uv.delegate_type_edit(a, b)
+        ae_ = None if (se_ or te_ or de_) else uv.array_type_edit(a, b)
         if a["modifiers"] == b["modifiers"] and (old_cat or "").lower() == (want_cat or "").lower() \
                 and (old_cat is None) == (want_cat is None) and dim_old == dim_new \
-                and not pe and not re_ and not ae_:
+                and not se_ and not te_ and not de_ and not ae_:
             continue
         rec = next((e for e in pkg.exports if kinds.get(e["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"})
                     and e["outer"] == hit["index"] + 1 and pkg.name(e["name"]).lower() == nm), None)
@@ -2613,44 +3625,19 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
             new_flags |= 0x1
         net = pay[off2:off2 + 2] if (flags & 0x20) else b""
         rest = pay[off2 + (2 if (flags & 0x20) else 0):]
-        if pe:
-            info, why = apply_prim_type_record(pkg, kinds, rec, pay, fe, flags, pe[0], pe[1])
+        cut_inner = None
+        new_kind_used = None
+        if se_ or te_ or de_ or ae_:
+            new_flags, rest, new_cls, new_kind_used, cut_inner, why = rewrite_record_type(
+                pkg, kinds, blobs, st, names, rec, pay, fe, flags, bits_old, bits_new,
+                0x1 if (cat_val or 0) else 0, rest, a.get("type"), b.get("type"))
             if why:
                 problems.append("%s.%s: %s" % (cls, a["name"], why))
                 continue
-            new_flags, rest, new_cls = info
             if new_cls is not None:
                 rec["class"] = new_cls
-            st["var_type_changed"] = st.get("var_type_changed", 0) + 1
-        elif re_:
-            try:
-                old_kind, old_rt = property_kind(a.get("type"), pkg, kinds)
-                new_kind, new_rt = property_kind(b.get("type"), pkg, kinds)
-            except ValueError as exc:
-                problems.append("%s.%s: %s" % (cls, a["name"], exc))
-                continue
-            resid = flags & ~(bits_old | (0x1 if (cat_val or 0) else 0) | 0x20 | 0x80000)
-            refs_b, new_cls, ow, nw, why = rewrite_ref_type(pkg, kinds, rec, pay, fe, old_kind, old_rt,
-                                                            new_kind, new_rt, resid)
-            if why:
-                problems.append("%s.%s: %s" % (cls, a["name"], why))
-                continue
-            new_flags = (new_flags & ~ow) | nw
-            rest = refs_b
-            if new_cls is not None:
-                rec["class"] = new_cls
-            st["var_type_changed"] = st.get("var_type_changed", 0) + 1
-        elif ae_:
-            resid = flags & ~(bits_old | (0x1 if (cat_val or 0) else 0) | 0x20 | 0x80000)
-            ow, nw, ii, new_ipay, new_icl, why = array_inner_rewrite(
-                pkg, kinds, blobs, rec, pkg.name(rec["name"]), ae_[0], ae_[1], resid, st)
-            if why:
-                problems.append("%s.%s: %s" % (cls, a["name"], why))
-                continue
-            new_flags = (new_flags & ~ow) | nw
-            blobs[ii] = new_ipay
-            if new_icl is not None:
-                pkg.exports[ii]["class"] = new_icl
+            if new_kind_used is not None:
+                kinds[rec["index"] + 1] = new_kind_used
             st["var_type_changed"] = st.get("var_type_changed", 0) + 1
         old_dim = struct.unpack_from("<i", pay, fe)[0]
         want_old_dim = resolve_dim(a.get("dim"), old, anc) if a.get("dim") is not None else 1
@@ -2674,9 +3661,12 @@ def apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
         st["var_records"] = st.get("var_records", 0) + 1
         if len(new_pay) != len(pay):
             st["resized"] += 1
+        if cut_inner is not None:
+            cprobs = cut_export_records(pkg, kinds, blobs, st, book, names, {cut_inner + 1}, [rec["index"]])
+            if cprobs:
+                problems.extend("%s.%s: %s" % (cls, a["name"], x) for x in cprobs)
+                continue
     return problems
-
-
 def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, name_flags=None, allowed=()):
     """`problems`: rewrite the `Enum` export payload of every enum whose member list changed, and its record
     name when an enum declaration was renamed.
@@ -2777,7 +3767,198 @@ def apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, nam
     return problems
 
 
-def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
+def _struct_decl_in_span(text, iname, span):
+    """`(sd, None)` for the inline `struct` declaration named `iname` inside `span`, else `(None, why)`."""
+    nsd = [x for x in ust.parse_struct_decls(text)
+           if x["name"].lower() == iname.lower() and span[0] <= x["start"] <= span[1]]
+    if len(nsd) != 1 or nsd[0]["problems"]:
+        return None, ("inline struct %s does not read (%s)"
+                      % (iname, "; ".join(nsd[0]["problems"]) if nsd else "not in the member's span"))
+    if not nsd[0]["members"]:
+        return None, "inline struct %s declares no members" % iname
+    return nsd[0], None
+
+
+def _inline_struct_specs(pkg, kinds, sd, text, sname, cls_name, b_name, anc, words, mname, st, problems,
+                         owner, depth=0):
+    """Member specs for an inline `struct` declaration `sd` (nested `struct`/`delegate` members included).
+
+    Returns a list of `{d, kind, ref, dim, word, kcls, name_index, cat, num, inner, nested}` or None after a
+    refusal named in `problems`. A member that declares its own inline `struct` gets a `nested` sub-struct
+    with its own specs (recursive); a `delegate<X>` member's reference is the delegate's `Function` export
+    (`delegate_function_ref`), written at emission.
+    """
+    specs = []
+    dmap = None
+    for im in sd["members"]:
+        badi = uv.unfitted(im["modifiers"])
+        if badi:
+            problems.append("%s.%s: inline struct %s member %s: modifier(s) %s have no measured bit"
+                            % (cls_name, b_name, sname, im["name"], ", ".join(sorted(set(badi)))))
+            return None
+        nested = None
+        if im.get("inline"):
+            if im["inline"].get("kind") != "struct":
+                problems.append("%s.%s: inline struct %s member %s declares an inline `%s`; not built here"
+                                % (cls_name, b_name, sname, im["name"], im["inline"].get("kind")))
+                return None
+            iname = im["inline"]["name"]
+            nsd, why = _struct_decl_in_span(text, iname, im["span"])
+            if why:
+                problems.append("%s.%s: member %s: %s" % (cls_name, b_name, im["name"], why))
+                return None
+            try:
+                nbase = resolve_struct_base(pkg, kinds, iname, nsd.get("base"))
+            except ValueError as exc:
+                problems.append("%s.%s: inline struct %s: %s" % (cls_name, b_name, iname, exc))
+                return None
+            nname_idx = mname(iname)
+            sub = _inline_struct_specs(pkg, kinds, nsd, text, iname, cls_name, b_name, anc, words, mname, st,
+                                       problems, owner, depth + 1)
+            if sub is None:
+                return None
+            nested = {"name": iname, "name_index": nname_idx, "base": nbase, "mods": nsd["mods"], "specs": sub}
+            ik, iref = "StructProperty", iname
+        else:
+            try:
+                ik, iref = property_kind(im["type"], pkg, kinds)
+            except ValueError as exc:
+                problems.append("%s.%s: inline struct %s member %s: %s"
+                                % (cls_name, b_name, sname, im["name"], exc))
+                return None
+        inner_spec = None
+        try:
+            if ik == "ArrayProperty":
+                if uv.simple_type_text(iref) is None and uv.delegate_type_name(iref) is None:
+                    raise ValueError("an `array<%s>` member inside an inline struct is not built here" % iref)
+                ek, eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, iref, owner=owner)
+                if (ek, (iref or "").lower()) not in words and ek not in ("StructProperty", "DelegateProperty"):
+                    modal = words.get((ek, ""))
+                    if modal:
+                        eword = modal
+                    else:
+                        raise ValueError("the census carries no flag word for the element type %r (%s)"
+                                         % (iref, ek))
+                ekls = record_class(pkg, ek)
+                if ekls is None:
+                    raise ValueError("the imports name no %s record class" % ek)
+                inner_spec = {"kind": ek, "class": ekls, "name_index": None,
+                              "payload": property_payload(0, eword, erefnum, 1, emeta, ek)}
+            idim = resolve_dim(im.get("dim"), text, anc) if im.get("dim") is not None else 1
+            if idim is None:
+                raise ValueError("the declared dimension [%s] does not resolve" % im.get("dim"))
+            iword = type_word(ik, iref, words)
+            if (ik, (iref or "").lower()) not in words:
+                modal = words.get((ik, ""))
+                if modal:
+                    iword = modal
+                elif ik == "DelegateProperty":
+                    iword = 0x400000
+                elif ik == "StructProperty" and iref:
+                    if dmap is None:
+                        dmap = {x["name"].lower(): [mm["type"] for mm in x["members"]]
+                                for x in ust.parse_struct_decls(text)}
+                    iword = struct_type_word(iref, dmap)
+                elif ik == "ArrayProperty" and iref:
+                    raise ValueError("the census carries no flag word for the ArrayProperty over %r" % iref)
+        except ValueError as exc:
+            problems.append("%s.%s: inline struct %s member %s: %s"
+                            % (cls_name, b_name, sname, im["name"], exc))
+            return None
+        ikls = record_class(pkg, ik)
+        if ikls is None:
+            problems.append("%s.%s: the imports name no %s record class" % (cls_name, b_name, ik))
+            return None
+        nidx = mname(im["name"])
+        if inner_spec is not None:
+            inner_spec["name_index"] = nidx
+        specs.append({"d": im, "kind": ik, "ref": iref, "dim": idim, "word": iword, "kcls": ikls,
+                      "name_index": nidx, "cat": uv.category_name(im, sname), "num": None,
+                      "inner": inner_spec, "nested": nested})
+    return specs
+
+
+def _assign_inline_numbers(specs, cursor):
+    """Pre-assign export numbers in emission order: a nested struct, its children, then the member record."""
+    for sp in specs:
+        if sp.get("nested") is not None:
+            sp["nested"]["num"] = cursor
+            cursor = _assign_inline_numbers(sp["nested"]["specs"], cursor + 1)
+            sp["num"] = cursor
+            cursor += 1
+        else:
+            sp["num"] = cursor
+            cursor += 1
+            if sp.get("inner") is not None:
+                sp["inner"]["num"] = cursor
+                cursor += 1
+    return cursor
+
+
+def _inline_chain_heads(specs):
+    """The export number each member contributes to its enclosing struct's `Children` chain."""
+    return [(sp["nested"]["num"] if sp.get("nested") is not None else sp["num"]) for sp in specs]
+
+
+def _emit_inline_specs(pkg, kinds, blobs, st, names, specs, parent_num, text, words, sname, mname, owner,
+                       cls_name, b_name, problems):
+    """Append the export records for one inline struct's member list; returns its first child number (0 if none)."""
+    heads = _inline_chain_heads(specs)
+    rec_flags = export_flags(pkg, kinds)
+
+    def append_export(num, ecls, outer, name_index, payload, kind):
+        pkg.exports.append({"index": num - 1, "class": ecls, "super": 0, "outer": outer,
+                            "name": name_index, "flags": rec_flags, "size": len(payload),
+                            "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+        blobs[num - 1] = payload
+        kinds[num] = kind
+        if names is not None:
+            names[num] = pkg.name(name_index)
+        st["add_rows"] = st.get("add_rows", 0) + 1
+
+    for i, sp in enumerate(specs):
+        nxt = heads[i + 1] if i + 1 < len(heads) else 0
+        if sp.get("nested") is not None:
+            ns = sp["nested"]
+            sub_heads = _inline_chain_heads(ns["specs"])
+            spay = (b"".join(pw.write_index(v) for v in (0, ns["base"], sp["num"], 0,
+                                                         sub_heads[0] if sub_heads else 0, ns["name_index"]))
+                    + struct.pack("<I", ust.struct_flags_word(ns["mods"])) + b"\x00" * 12)
+            append_export(ns["num"], record_class(pkg, "Struct"), parent_num, ns["name_index"], spay, "Struct")
+            st["struct_member_structs"] = st.get("struct_member_structs", 0) + 1
+            nfirst = _emit_inline_specs(pkg, kinds, blobs, st, names, ns["specs"], ns["num"], text, words,
+                                        ns["name"], mname, owner, cls_name, b_name, problems)
+            if (sub_heads[0] if sub_heads else 0) != nfirst:
+                problems.append("%s.%s: inline struct %s children do not line up (%r vs %r)"
+                                % (cls_name, b_name, ns["name"], sub_heads[0] if sub_heads else 0, nfirst))
+            irefn = ns["num"]
+        elif sp.get("inner") is not None:
+            irefn = sp["inner"]["num"]
+        elif sp["kind"] == "DelegateProperty":
+            irefn = delegate_function_ref(pkg, kinds, sp["ref"], owner=owner) if sp["ref"] else 0
+            if sp["ref"] and not irefn:
+                problems.append("%s.%s: inline struct %s member %s: the package declares no delegate "
+                                "Function named %r" % (cls_name, b_name, sname, sp["d"]["name"], sp["ref"]))
+                continue
+        else:
+            irefn = resolve_or_import(pkg, kinds, sp["ref"]) if sp["ref"] else 0
+        icat = mname(sp["cat"]) if sp["cat"] is not None else 0
+        imeta = type_reference(pkg, kinds, "Class") if sp["kind"] == "ClassProperty" else 0
+        iflg = (sp["word"] | uv.rule_bits(sp["d"]["modifiers"]) | 0x80000) & 0xFFFFFFFF
+        if sp["cat"] is not None:
+            iflg |= 0x1
+        ipay = (pw.write_index(0) + pw.write_index(0) + pw.write_index(nxt)
+                + struct.pack("<i", sp["dim"]) + struct.pack("<I", iflg) + pw.write_index(icat)
+                + ((pw.write_index(imeta) if imeta else b"")
+                   + (pw.write_index(irefn) if (irefn or sp["kind"] == "ByteProperty") else b"")))
+        append_export(sp["num"], sp["kcls"], parent_num, sp["name_index"], ipay, sp["kind"])
+        if sp.get("nested") is None and sp.get("inner") is not None:
+            isp = sp["inner"]
+            append_export(isp["num"], isp["class"], sp["num"], sp["name_index"], isp["payload"], isp["kind"])
+    return heads[0] if heads else 0
+
+
+def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False, allowed=(), book=None, names=None):
     """`problems`: write a `Struct` export's `Super`, `StructFlags` word and its members' property records.
 
     The declaration is the class text's (`struct_edit_problem` already accepted the change): a struct's
@@ -2790,14 +3971,18 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
     the record kinds are `PROPERTY_KINDS` plus `PointerProperty`, which is what a `var pointer` member is.
     A member's **primitive type change** rewrites that record's class, type word and reference list
     (`apply_prim_type_record`) beside its modifiers/category/dimension; other type changes are refused by
-    `struct_edit_problem`.
+    `struct_edit_problem`. A member the edit **adds** is appended to the export table as a property record
+    (the `add_struct_export` rule: the type word, the modifier bits and the `0x80000` member bit) and linked
+    into the `Struct` export's `Children` chain at its declaration position; a member it **removes** is cut
+    after the surviving chain is relinked, through the middle-drop renumber (`cut_export_records`).
     """
     problems = []
     cls = pkg.name(hit["name"])
     anc = ancestor_texts(pkg, hit, os.path.dirname(getattr(pkg, "path", "") or ""))
-    o_map = {d["name"].lower(): d for d in ust.parse_struct_decls(old)}
-    n_map = {d["name"].lower(): d for d in ust.parse_struct_decls(new)}
+    o_map = {d["name"].lower(): d for d in ust._drop_inline_structs(ust.parse_struct_decls(old))}
+    n_map = {d["name"].lower(): d for d in ust._drop_inline_structs(ust.parse_struct_decls(new))}
     sren = ust.struct_renames(old, new)
+    allow_s = {str(a).lower() for a in (allowed or ())}
     pairs = []
     for nm in sorted(n_map):
         d = n_map[nm]
@@ -2805,6 +3990,8 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
         if nm not in o_map:
             hit_old = next((k for k, nd in sren.items() if nd["name"].lower() == nm), None)
             if hit_old is None:
+                if nm in allow_s:
+                    continue
                 problems.append("%s.%s: the edit adds a struct declaration; not written by a text edit"
                                 % (cls, d["name"]))
                 continue
@@ -2814,6 +4001,8 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
         renamed = a["name"].lower() != b["name"].lower()
         am = {d["name"].lower(): d for d in a["members"]}
         bm = {d["name"].lower(): d for d in b["members"]}
+        gone_m = [x for x in am if x not in bm]
+        new_m = [x for x in bm if x not in am]
         changed = [m for m in sorted(set(am) & set(bm))
                    if am[m]["modifiers"] != bm[m]["modifiers"]
                    or (am[m].get("dim") or "").strip() != (bm[m].get("dim") or "").strip()
@@ -2821,10 +4010,11 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
                    != (uv.category_name(bm[m], b["name"]) or "").lower()
                    or (uv.category_name(am[m], a["name"]) is None)
                    != (uv.category_name(bm[m], b["name"]) is None)
-                   or bool(uv.prim_type_edit(am[m], bm[m]))
-                   or bool(uv.ref_type_edit(am[m], bm[m]))
-                   or bool(uv.array_type_edit(am[m], bm[m]))]
-        if not renamed and a["mods"] == b["mods"] and not changed \
+                   or bool(uv.type_edit(am[m], bm[m]))
+                   or bool(uv.delegate_type_edit(am[m], bm[m]))
+                   or bool(uv.array_type_edit(am[m], bm[m]))
+                   or bool(uv.scalar_array_edit(am[m], bm[m]))]
+        if not renamed and a["mods"] == b["mods"] and not changed and not gone_m and not new_m \
                 and (a["base"] or "").lower() == (b["base"] or "").lower():
             continue
         rec = None
@@ -2990,47 +4180,23 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
                 new_flags |= 0x1
             net = pay[off2:off2 + 2] if (flags & 0x20) else b""
             rest = pay[off2 + (2 if (flags & 0x20) else 0):]
-            mpe = uv.prim_type_edit(da, db)
-            mre = None if mpe else uv.ref_type_edit(da, db)
-            mae = None if (mpe or mre) else uv.array_type_edit(da, db)
-            if mpe:
-                info, why = apply_prim_type_record(pkg, kinds, mrec, pay, fe, flags, mpe[0], mpe[1])
+            mse = uv.scalar_array_edit(da, db)
+            mte = None if mse else uv.type_edit(da, db)
+            mde = None if (mse or mte) else uv.delegate_type_edit(da, db)
+            mae = None if (mse or mte or mde) else uv.array_type_edit(da, db)
+            cut_inner = None
+            new_kind_used = None
+            if mse or mte or mde or mae:
+                new_flags, rest, new_cls, new_kind_used, cut_inner, why = rewrite_record_type(
+                    pkg, kinds, blobs, st, names, mrec, pay, fe, flags, bits_old, bits_new,
+                    0x1 if (cat_val or 0) else 0, rest, da.get("type"), db.get("type"))
                 if why:
                     problems.append("%s.%s.%s: %s" % (cls, b["name"], da["name"], why))
                     continue
-                new_flags, rest, new_cls = info
                 if new_cls is not None:
                     mrec["class"] = new_cls
-                st["struct_type_changed"] = st.get("struct_type_changed", 0) + 1
-            elif mre:
-                try:
-                    old_kind, old_rt = property_kind(da.get("type"), pkg, kinds)
-                    new_kind, new_rt = property_kind(db.get("type"), pkg, kinds)
-                except ValueError as exc:
-                    problems.append("%s.%s.%s: %s" % (cls, b["name"], da["name"], exc))
-                    continue
-                resid = flags & ~(bits_old | (0x1 if (cat_val or 0) else 0) | 0x20 | 0x80000)
-                refs_b, new_cls, ow, nw, why = rewrite_ref_type(pkg, kinds, mrec, pay, fe, old_kind, old_rt,
-                                                                new_kind, new_rt, resid)
-                if why:
-                    problems.append("%s.%s.%s: %s" % (cls, b["name"], da["name"], why))
-                    continue
-                new_flags = (new_flags & ~ow) | nw
-                rest = refs_b
-                if new_cls is not None:
-                    mrec["class"] = new_cls
-                st["struct_type_changed"] = st.get("struct_type_changed", 0) + 1
-            elif mae:
-                resid = flags & ~(bits_old | (0x1 if (cat_val or 0) else 0) | 0x20 | 0x80000)
-                ow, nw, ii, new_ipay, new_icl, why = array_inner_rewrite(
-                    pkg, kinds, blobs, mrec, pkg.name(mrec["name"]), mae[0], mae[1], resid, st)
-                if why:
-                    problems.append("%s.%s.%s: %s" % (cls, b["name"], da["name"], why))
-                    continue
-                new_flags = (new_flags & ~ow) | nw
-                blobs[ii] = new_ipay
-                if new_icl is not None:
-                    pkg.exports[ii]["class"] = new_icl
+                if new_kind_used is not None:
+                    kinds[mrec["index"] + 1] = new_kind_used
                 st["struct_type_changed"] = st.get("struct_type_changed", 0) + 1
             # A member's `[n]` dimension is its record's `ArrayDim`, the four bytes after the three-value front
             # (the class `var` rule): resolved through the class's own `const`s and its ancestors', the shipped
@@ -3060,18 +4226,330 @@ def apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
             st["struct_members"] = st.get("struct_members", 0) + 1
             if len(new_pay) != len(pay):
                 st["resized"] += 1
+            if cut_inner is not None:
+                cprobs = cut_export_records(pkg, kinds, blobs, st, book, names,
+                                            {cut_inner + 1}, [mrec["index"]])
+                if cprobs:
+                    problems.extend("%s.%s.%s: %s" % (cls, b["name"], da["name"], x) for x in cprobs)
+                    continue
+        # A member the edit adds or removes: the member set is a record set (the `Struct` export's `Children`
+        # chain), so it is written like a class `var` add/drop -- one property record appended and linked at
+        # its declaration position, or the chain relinked past it and the record cut through the middle-drop
+        # renumber (`docs/UNKNOWNS.md` U63).
+        if gone_m:
+            chain = member_chain(pkg, kinds, blobs, rec)
+            removed_nums = {node["index"] + 1 for node, _k, _n in chain
+                            if pkg.name(node["name"]).lower() in gone_m}
+            # A removed member's inline `enum` is an `Enum` export of its own in the Struct's chain; it goes
+            # with the member that declares it.
+            gone_inline_enums = {am[x]["inline"]["name"].lower() for x in gone_m
+                                 if (am[x].get("inline") or {}).get("kind") == "enum"}
+            if gone_inline_enums:
+                removed_nums |= {node["index"] + 1 for node, kk, _n in chain
+                                 if kk == "Enum" and pkg.name(node["name"]).lower() in gone_inline_enums}
+            # A removed member's inline `struct` is a `Struct` export of its own in the Struct's chain, with
+            # its own member records under it: all of them go with the member that declares it.
+            gone_inline_structs = {am[x]["inline"]["name"].lower() for x in gone_m
+                                   if (am[x].get("inline") or {}).get("kind") == "struct"}
+            if gone_inline_structs:
+                st_nums = {node["index"] + 1 for node, kk, _n in chain
+                           if kk == "Struct" and pkg.name(node["name"]).lower() in gone_inline_structs}
+                for sn in st_nums:
+                    sub = member_chain(pkg, kinds, blobs, pkg.exports[sn - 1])
+                    removed_nums |= {node["index"] + 1 for node, _kk, _n in sub}
+                removed_nums |= st_nums
+            member_removed = len([g for g in removed_nums
+                                  if pkg.name(pkg.exports[g - 1]["name"]).lower() in gone_m])
+            found = {pkg.name(pkg.exports[g - 1]["name"]).lower() for g in removed_nums}
+            miss = [x for x in gone_m if x not in found]
+            if miss:
+                problems.append("%s.%s: the text drops member(s) %s and the package carries no record for %s"
+                                % (cls, b["name"], ", ".join(gone_m), ", ".join(miss)))
+            else:
+                survivors = [node for node, _k, _n in chain if (node["index"] + 1) not in removed_nums]
+                try:
+                    blobs[rec["index"]] = set_front(blobs[rec["index"]], rec["name"],
+                                                    {4: (survivors[0]["index"] + 1) if survivors else 0},
+                                                    front_len(pkg, rec))
+                except ValueError as exc:
+                    problems.append("%s.%s: the Struct front does not read (%s)" % (cls, b["name"], exc))
+                else:
+                    for i, node in enumerate(survivors):
+                        want = (survivors[i + 1]["index"] + 1) if i + 1 < len(survivors) else 0
+                        kk = kinds.get(node["index"] + 1)
+                        try:
+                            if kk in PROPERTY_KINDS or kk in ("PointerProperty", "Enum", "Const"):
+                                blobs[node["index"]] = set_prop_next(blobs[node["index"]], want)
+                            else:
+                                blobs[node["index"]] = set_front(blobs[node["index"]], node["name"],
+                                                                 {2: want}, front_len(pkg, node))
+                        except ValueError as exc:
+                            problems.append("%s.%s.%s: the member's Next does not read (%s)"
+                                            % (cls, b["name"], pkg.name(node["name"]), exc))
+                            continue
+                        st.setdefault("fronts_touched", set()).add(node["index"])
+                    edited_cur = [rec["index"]] + [node["index"] for node in survivors]
+                    cprobs = cut_export_records(pkg, kinds, blobs, st, book, names, removed_nums, edited_cur)
+                    if cprobs:
+                        problems.extend("%s.%s: %s" % (cls, b["name"], x) for x in cprobs)
+                    else:
+                        st["struct_members_removed"] = st.get("struct_members_removed", 0) + member_removed
+        for md in [x for x in b["members"] if x["name"].lower() not in am]:
+            def _mname(tok):
+                idx = next((i for i in range(len(pkg.names or [])) if pkg.name(i).lower() == tok.lower()), None)
+                if idx is None:
+                    idx = len(pkg.names)
+                    pkg.names.append((tok, NAME_FLAGS))
+                    st["add_names"] = st.get("add_names", 0) + 1
+                return idx
+            inline_enum_num = None
+            inline_enum_name = None
+            inline_struct_num = None
+            inline_struct_name_index = None
+            if md.get("inline") and md["inline"].get("kind") not in ("enum", "struct"):
+                problems.append("%s.%s: the added member %s declares an inline `%s`; not built here"
+                                % (cls, b["name"], md["name"], md["inline"].get("kind")))
+                continue
+            if md.get("inline") and md["inline"].get("kind") == "struct":
+                # A member's inline `struct N { ... } M;` is a `Struct` export of its own (outer = the
+                # enclosing Struct export, a member of its `Children` chain like an inline enum) whose own
+                # member records are property records under it; the member's `StructProperty` record refers to
+                # that export. Build it (and its records) before the member record so the reference resolves
+                # to its export number; the chain link is predecessor -> struct -> member.
+                iname = md["inline"]["name"]
+                nsd = [x for x in ust.parse_struct_decls(new)
+                       if x["name"].lower() == iname.lower()
+                       and md["span"][0] <= x["start"] <= md["span"][1]]
+                if len(nsd) != 1 or nsd[0]["problems"] or not nsd[0]["members"]:
+                    problems.append("%s.%s: the added member %s declares an inline struct %s this reader "
+                                    "cannot match (%s)" % (cls, b["name"], md["name"], iname,
+                                                           "; ".join(nsd[0]["problems"]) if nsd
+                                                           else "not found in the member's span"))
+                    continue
+                sd = nsd[0]
+                scls = record_class(pkg, "Struct")
+                if scls is None:
+                    problems.append("%s: the imports name no Struct record class" % pname)
+                    continue
+                try:
+                    sbase = resolve_struct_base(pkg, kinds, iname, sd.get("base"))
+                except ValueError as exc:
+                    problems.append("%s.%s: inline struct %s: %s" % (cls, b["name"], iname, exc))
+                    continue
+                words = PROPERTY_WORDS or load_type_words()
+                ispecs = _inline_struct_specs(pkg, kinds, sd, new, iname, cls, b["name"], anc, words, _mname,
+                                              st, problems, hit)
+                if ispecs is None:
+                    continue
+                inline_struct_name_index = _mname(iname)
+                inline_struct_num = len(pkg.exports) + 1
+                _assign_inline_numbers(ispecs, inline_struct_num + 1)
+                rec_flags = export_flags(pkg, kinds)
+                sub_heads = _inline_chain_heads(ispecs)
+                spay = (b"".join(pw.write_index(v) for v in (0, sbase, 0, 0,
+                                                             sub_heads[0] if sub_heads else 0,
+                                                             inline_struct_name_index))
+                        + struct.pack("<I", ust.struct_flags_word(sd["mods"])) + b"\x00" * 12)
+                pkg.exports.append({"index": inline_struct_num - 1, "class": scls, "super": sbase,
+                                    "outer": rec["index"] + 1, "name": inline_struct_name_index,
+                                    "flags": rec_flags, "size": len(spay),
+                                    "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+                blobs[inline_struct_num - 1] = spay
+                kinds[inline_struct_num] = "Struct"
+                if names is not None:
+                    names[inline_struct_num] = pkg.name(inline_struct_name_index)
+                st["add_rows"] = st.get("add_rows", 0) + 1
+                st["struct_member_structs"] = st.get("struct_member_structs", 0) + 1
+                _emit_inline_specs(pkg, kinds, blobs, st, names, ispecs, inline_struct_num, new, words,
+                                   iname, _mname, hit, cls, b["name"], problems)
+            if md.get("inline") and md["inline"].get("kind") == "enum":
+                # A member's inline `enum` is an `Enum` export of its own (outer = the Struct export, and a
+                # member of the Struct's `Children` chain -- `Core.Object`'s `Scale.SheerAxis` is the shipped
+                # shape). Create it before the member's property record so the record's type reference resolves
+                # to the enum's export number; the chain link is the member's predecessor -> enum -> member.
+                iname = md["inline"]["name"]
+                nde = [x for x in ue.parse_enum_decls(new)
+                       if x["name"].lower() == iname.lower()
+                       and md["span"][0] <= x["start"] <= md["span"][1]]
+                if len(nde) != 1 or nde[0]["problems"] or not nde[0]["entries"]:
+                    problems.append("%s.%s: the added member %s declares an inline enum %s this reader cannot "
+                                    "match (%s)" % (cls, b["name"], md["name"], iname, "; ".join(nde[0]["problems"])
+                                                    if nde else "not found in the member's span"))
+                    continue
+                if any(not re.match(r"^[A-Za-z_]\w*$", tok) for tok in nde[0]["entries"]):
+                    problems.append("%s.%s: inline enum %s has an entry that is not an identifier"
+                                    % (cls, b["name"], iname))
+                    continue
+                ent_idx = [_mname(tok) for tok in nde[0]["entries"]]
+                ename_idx = _mname(iname)
+                ecls = record_class(pkg, "Enum")
+                if ecls is None:
+                    problems.append("%s: the imports name no Enum record class" % pname)
+                    continue
+                inline_enum_num = len(pkg.exports) + 1
+                member_num = inline_enum_num + 1
+                epay = ue.enum_payload(member_num, ent_idx)
+                eflags = export_flags(pkg, kinds)
+                pkg.exports.append({"index": inline_enum_num - 1, "class": ecls, "super": 0,
+                                    "outer": rec["index"] + 1, "name": ename_idx, "flags": eflags,
+                                    "size": len(epay),
+                                    "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+                blobs[inline_enum_num - 1] = epay
+                kinds[inline_enum_num] = "Enum"
+                if names is not None:
+                    names[inline_enum_num] = pkg.name(ename_idx)
+                st["add_rows"] = st.get("add_rows", 0) + 1
+                st["struct_member_enums"] = st.get("struct_member_enums", 0) + 1
+                inline_enum_name = iname
+            badm = uv.unfitted(md["modifiers"])
+            if badm:
+                problems.append("%s.%s member %s: modifier(s) %s have no measured bit"
+                                % (cls, b["name"], md["name"], ", ".join(sorted(set(badm)))))
+                continue
+            words = PROPERTY_WORDS or load_type_words()
+            try:
+                if inline_struct_num is not None:
+                    kind_k, ref_type = "StructProperty", md["inline"]["name"]
+                else:
+                    kind_k, ref_type = property_kind(md["type"], pkg, kinds)
+                dim = resolve_dim(md.get("dim"), new, anc) if md.get("dim") is not None else 1
+                if dim is None:
+                    raise ValueError("the declared dimension [%s] does not resolve" % md.get("dim"))
+                word = type_word(kind_k, ref_type, words)
+                if word is None:
+                    raise ValueError("the type-word census carries two words for %r" % ref_type)
+                if (kind_k, (ref_type or "").lower()) not in words:
+                    modal = words.get((kind_k, ""))
+                    if modal:
+                        word = modal
+                    elif kind_k == "StructProperty" and ref_type:
+                        dmap = {x["name"].lower(): [mm["type"] for mm in x["members"]]
+                                for x in ust.parse_struct_decls(new)}
+                        word = struct_type_word(ref_type, dmap)
+                    elif kind_k == "ArrayProperty" and ref_type:
+                        raise ValueError("the census carries no flag word for the %s type %r"
+                                         % (kind_k, ref_type))
+            except ValueError as exc:
+                problems.append("%s.%s member %s: %s" % (cls, b["name"], md["name"], exc))
+                continue
+            inner = None
+            if kind_k == "ArrayProperty":
+                try:
+                    ek, _eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, ref_type, owner=hit)
+                except ValueError as exc:
+                    problems.append("%s.%s member %s: %s" % (cls, b["name"], md["name"], exc))
+                    continue
+                if (ek, (ref_type or "").lower()) not in words and ek != "StructProperty":
+                    modal = words.get((ek, ""))
+                    if modal:
+                        eword = modal
+                    else:
+                        problems.append("%s.%s member %s: the census carries no flag word for the element "
+                                        "type %r (%s)" % (cls, b["name"], md["name"], ref_type, ek))
+                        continue
+                inner_cls = record_class(pkg, ek)
+                if inner_cls is None:
+                    problems.append("%s.%s member %s: the imports name no %s record class"
+                                    % (cls, b["name"], md["name"], ek))
+                    continue
+                inner = {"kind": ek, "class": inner_cls,
+                         "payload": property_payload(0, eword, erefnum, 1, emeta, ek)}
+            delegate_ref_num = None
+            if kind_k == "DelegateProperty" and ref_type and inline_struct_num is None:
+                delegate_ref_num = delegate_function_ref(pkg, kinds, ref_type, owner=hit)
+                if not delegate_ref_num:
+                    problems.append("%s.%s member %s: the package declares no delegate Function named %r"
+                                    % (cls, b["name"], md["name"], ref_type))
+                    continue
+            kcls = record_class(pkg, kind_k)
+            if kcls is None:
+                problems.append("%s.%s member %s: the imports name no %s record class"
+                                % (cls, b["name"], md["name"], kind_k))
+                continue
+
+            name_index = _mname(md["name"])
+            cat = uv.category_name(md, b["name"])
+            cat_index = _mname(cat) if cat is not None else 0
+            new_num = len(pkg.exports) + 1
+            inner_num = new_num + 1 if inner is not None else None
+            order = [x["name"].lower() for x in b["members"]]
+            pos = order.index(md["name"].lower())
+            pred = None
+            for prev in reversed(order[:pos]):
+                cand = next((e for e in pkg.exports if e.get("outer") == rec["index"] + 1
+                             and pkg.name(e["name"]).lower() == prev
+                             and kinds.get(e["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"})), None)
+                if cand is not None:
+                    pred = cand
+                    break
+            try:
+                if inline_enum_num is not None:
+                    # The enum is already appended and carries `Next = new_num` (the member's export number);
+                    # link the member's predecessor to the enum and give the member the predecessor's old
+                    # successor. `link_member` returns that successor when `new_next` is omitted.
+                    link_next = link_member(pkg, blobs, rec, pred, inline_enum_num, st)
+                elif inline_struct_num is not None:
+                    # The struct export is already appended (its member records under it): link the
+                    # predecessor to the struct, then point the struct's front `Next` at the member.
+                    link_next = link_member(pkg, blobs, rec, pred, inline_struct_num, st)
+                    blobs[inline_struct_num - 1] = set_front(blobs[inline_struct_num - 1],
+                                                             inline_struct_name_index, {2: new_num}, 6)
+                else:
+                    link_next = link_member(pkg, blobs, rec, pred, new_num, st)
+            except (ValueError, IndexError, sd.Refused, struct.error) as exc:
+                problems.append("%s.%s member %s: the chain does not link (%s)"
+                                % (cls, b["name"], md["name"], exc))
+                continue
+            flags = (word | uv.rule_bits(md["modifiers"]) | 0x80000) & 0xFFFFFFFF
+            if cat is not None:
+                flags |= 0x1
+            ref = (inner_num if inner is not None else
+                   inline_struct_num if inline_struct_num is not None else
+                   delegate_ref_num if delegate_ref_num is not None else
+                   (resolve_or_import(pkg, kinds, ref_type) if ref_type else 0))
+            meta = type_reference(pkg, kinds, "Class") if kind_k == "ClassProperty" else 0
+            mpay = (pw.write_index(0) + pw.write_index(0) + pw.write_index(link_next)
+                    + struct.pack("<i", dim) + struct.pack("<I", flags)
+                    + pw.write_index(cat_index)
+                    + ((pw.write_index(meta) if meta else b"")
+                       + (pw.write_index(ref) if (ref or kind_k == "ByteProperty") else b"")))
+            rec_flags = export_flags(pkg, kinds)
+            pkg.exports.append({"index": new_num - 1, "class": kcls, "super": 0,
+                                "outer": rec["index"] + 1, "name": name_index, "flags": rec_flags,
+                                "size": len(mpay),
+                                "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+            blobs[new_num - 1] = mpay
+            kinds[new_num] = kind_k
+            if names is not None:
+                names[new_num] = pkg.name(name_index)
+            st["add_rows"] = st.get("add_rows", 0) + 1
+            if inner is not None:
+                pkg.exports.append({"index": inner_num - 1, "class": inner["class"], "super": 0,
+                                    "outer": new_num, "name": name_index, "flags": rec_flags,
+                                    "size": len(inner["payload"]),
+                                    "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+                blobs[inner_num - 1] = inner["payload"]
+                kinds[inner_num] = inner["kind"]
+                if names is not None:
+                    names[inner_num] = pkg.name(name_index)
+                st["add_rows"] = st.get("add_rows", 0) + 1
+            st["struct_members_added"] = st.get("struct_members_added", 0) + 1
     return problems
 
 
 def apply_replication_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
-    """`problems`: rewrite the `0x20`/`0x80000` property bits a `replication { }` / `persistent` edit moves.
+    """`problems`: rewrite the `0x20`/`0x80000` property bits and condition fields a `replication { }` /
+    `persistent` edit moves.
 
     A class's `replication { }` entries set `0x20` on the `PropertyFlags` word of every property they name and
     its `persistent` statement sets `0x80000`; the rule agrees with the shipped word on **11,416 of 11,416**
-    class-level property records (`tools/uscript-replication.py`, `inventory/replication_blocks.csv`). An edit
-    to either statement is compiled here: the shipped bits must follow the old text (refused otherwise) and the
-    record is rewritten with the new text's bits -- the rest of the word (the declaration's modifier bits, the
-    type's word) is kept as it stands, the same residual `apply_var_edits` carries.
+    class-level property records (`tools/uscript-replication.py`, `inventory/replication_blocks.csv`). A
+    `0x20` record also carries a two-byte condition field between its Category and its type references, whose
+    value is its entry's expanded condition start (`net_property_offset`; `inventory/rep_conditions.csv`). An
+    edit to either statement is compiled here: the shipped bits and field must follow the old text (refused
+    otherwise) and the record is rewritten with the new text's bits and its field inserted, dropped or moved
+    to its entry's compiled start -- the rest of the word (the declaration's modifier bits, the type's word)
+    is kept as it stands, the same residual `apply_var_edits` carries.
     """
     problems = []
     cls = pkg.name(hit["name"])
@@ -3080,6 +4558,12 @@ def apply_replication_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=Fal
     po, pn = urep.persistent_names(lo), urep.persistent_names(ln)
     if eo == en and po == pn:
         return problems
+    ifs_old = [e for e in urep.block_entries(lo) if e["has_if"]]
+    ifs_new = [e for e in urep.block_entries(ln) if e["has_if"]]
+    old_starts = class_script_starts(pkg, hit, cls)
+    new_starts = compiled_class_starts(pkg, cls)
+    if new_starts is None and urep.conditions(lo) == urep.conditions(ln):
+        new_starts = old_starts
     for e in pkg.exports:
         if kinds.get(e["index"] + 1) not in (PROPERTY_KINDS | {"PointerProperty"}):
             continue
@@ -3096,10 +4580,41 @@ def apply_replication_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=Fal
                             % (cls, pkg.name(e["name"]), flags, old20, old80))
             continue
         new20, new80 = nm in en, nm in pn
-        if (new20, new80) == (old20, old80):
+        try:
+            _cat, off2 = sd.read_index(pay, fe + 8)
+        except (IndexError, ValueError) as exc:
+            problems.append("%s.%s: the property record's category does not read (%s)"
+                            % (cls, pkg.name(e["name"]), exc))
+            continue
+        net_old = pay[off2:off2 + 2] if old20 else b""
+        rest = pay[off2 + (2 if old20 else 0):]
+        if old20 and old_starts is not None:
+            wold = net_property_offset(old_starts, ifs_old, nm)
+            if wold is None or struct.unpack_from("<H", net_old, 0)[0] != wold:
+                problems.append("%s.%s: the shipped 0x20 condition field does not follow its entry's start "
+                                "(the rule gives %r); not rewriting the record"
+                                % (cls, pkg.name(e["name"]), wold))
+                continue
+        new_net = b""
+        if new20:
+            if new_starts is not None:
+                wnew = net_property_offset(new_starts, ifs_new, nm)
+                if wnew is None:
+                    problems.append("%s.%s: the new `replication { }` entry naming it does not resolve to one "
+                                    "condition start; refused" % (cls, pkg.name(e["name"])))
+                    continue
+                new_net = struct.pack("<H", wnew & 0xFFFF)
+            elif old20:
+                new_net = net_old
+            else:
+                problems.append("%s.%s: the class's Script is not located, so its new 0x20 condition field "
+                                "has no value; refused" % (cls, pkg.name(e["name"])))
+                continue
+        if new20 == old20 and new80 == old80 and new_net == net_old:
             continue
         new_flags = (flags & ~0x20 & ~0x80000) | (0x20 if new20 else 0) | (0x80000 if new80 else 0)
-        new_pay = pay[:fe + 4] + struct.pack("<I", new_flags & 0xFFFFFFFF) + pay[fe + 8:]
+        new_pay = (pay[:fe + 4] + struct.pack("<I", new_flags & 0xFFFFFFFF)
+                   + pay[fe + 8:off2] + new_net + rest)
         if keep_sizes and len(new_pay) != len(pay):
             problems.append("%s.%s: the property record changed its payload size under --keep-payload-sizes"
                             % (cls, pkg.name(e["name"])))
@@ -3140,14 +4655,29 @@ def inner_record(pkg, blobs, array_index, name):
     return ref - 1
 
 
-def element_spec(pkg, kinds, words, elem):
+def element_spec(pkg, kinds, words, elem, owner=None):
     """`(kind, ref, flags, meta, refnum)` for an `array<X>` element type X, by the parameter record's rule."""
     kind, ref = property_kind(elem, pkg, kinds)
-    word = type_word(kind, ref, words)
+    key = (kind, (ref or "").lower())
+    if kind == "DelegateProperty":
+        word = 0x400000
+    elif key in words:
+        word = words[key]
+    elif kind == "StructProperty" and ref:
+        word = struct_type_word(ref)
+    elif kind == "PointerProperty":
+        word = 0x2000
+    else:
+        word = words.get(key, 0)
     if word is None:
         raise ValueError("the census carries two flag words for %r" % ref)
     meta = type_reference(pkg, kinds, "Class") if kind == "ClassProperty" else 0
-    refnum = type_reference(pkg, kinds, ref) if ref else 0
+    if kind == "DelegateProperty":
+        refnum = delegate_function_ref(pkg, kinds, ref, owner=owner) if ref else 0
+        if ref and not refnum:
+            raise ValueError("the package declares no delegate Function named %r" % ref)
+    else:
+        refnum = type_reference(pkg, kinds, ref) if ref else 0
     return kind, ref, word, meta, refnum
 
 
@@ -3340,7 +4870,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                 except ValueError as exc:
                     problems.append("%s.%s.%s: %s" % (cls, name, nm, exc))
                     continue
-                icls = property_class_import(pkg, ek)
+                icls = record_class(pkg, ek)
                 if icls is None:
                     problems.append("%s.%s.%s: the imports name no %s record class" % (cls, name, nm, ek))
                     continue
@@ -3394,7 +4924,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                         continue
                     extra_removals.append(old_inner + 1)
                 meta = type_reference(pkg, kinds, "Class") if nk == "ClassProperty" else 0
-                ref = type_reference(pkg, kinds, nref) if nref else 0
+                ref = resolve_or_import(pkg, kinds, nref) if nref else 0
                 new_refs = ((pw.write_index(meta) if meta else b"")
                             + (pw.write_index(ref) if (ref or nk == "ByteProperty") else b""))
             new_pay = (b"".join(pw.write_index(v) for v in (vals[0], vals[1], vals[2]))
@@ -3405,7 +4935,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                                 % (cls, name, nm, len(pay), len(new_pay)))
                 continue
             if nk != os_[1]:
-                new_cls = property_class_import(pkg, nk)
+                new_cls = record_class(pkg, nk)
                 if new_cls is None:
                     problems.append("%s.%s.%s: the imports name no %s record class" % (cls, name, nm, nk))
                     continue
@@ -3449,7 +4979,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                                 % (cls, name, nm, len(ipay), len(new_ipay)))
                 continue
             if ek != ok:
-                icls = property_class_import(pkg, ek)
+                icls = record_class(pkg, ek)
                 if icls is None:
                     problems.append("%s.%s.%s: the imports name no %s record class" % (cls, name, nm, ek))
                     continue
@@ -3463,7 +4993,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
         rec_flags = export_flags(pkg, kinds)
         for ni in added_pos:
             ns_ = n_specs[ni]
-            kcls = property_class_import(pkg, ns_[1])
+            kcls = record_class(pkg, ns_[1])
             if kcls is None:
                 problems.append("%s.%s.%s: the imports name no %s record class" % (cls, name, ns_[0], ns_[1]))
                 continue
@@ -3473,7 +5003,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
                 kname_index = len(pkg.names)
                 pkg.names.append((ns_[0], NAME_FLAGS))
                 st["add_names"] = st.get("add_names", 0) + 1
-            kref = type_reference(pkg, kinds, ns_[2]) if ns_[2] else 0
+            kref = resolve_or_import(pkg, kinds, ns_[2]) if ns_[2] else 0
             kmeta = type_reference(pkg, kinds, "Class") if ns_[1] == "ClassProperty" else 0
             kpayload = property_payload(0, ns_[3], kref, ns_[4], kmeta, ns_[1])
             new_idx = len(pkg.exports)
@@ -3515,10 +5045,6 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
             problems.append("%s.%s: the edit removes a signature record (a parameter, a return value, a local "
                             "or an array Inner); a record-set removal beside --drop/--add (or without the "
                             "rewrite context) is not compiled here (docs/COMPILE.md)" % (cls, name))
-            continue
-        if book.get("cut_used"):
-            problems.append("%s.%s: another class in this package already removes a signature record; one "
-                            "removal cut per package is compiled here (docs/COMPILE.md)" % (cls, name))
             continue
         cmap = book["cur_to_shipped"]
         cut = {chain[oi] + 1 for oi in removed_pos} | set(extra_removals)
@@ -3577,11 +5103,11 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
         st.setdefault("sig_cut_names", []).extend(cut_names)
         st["exports_after"] = len(pkg.exports)
         st.setdefault("sig_edited_exports", set()).update(edited_shipped)
-        book["cut_used"] = True
+        book["cuts"] = book.get("cuts", 0) + 1
     return problems
 
 
-def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
+def uncompiled_edit_problem(old, new, allowed=(), state_ok=False, script_ok=False):
     """`None` when `new` edits function/event bodies, a var's modifiers, an enum's members or `allowed`; else why.
 
     The change loop compiles function/event bodies into their `Function` payloads, a declaration's **modifier
@@ -3602,8 +5128,28 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     try:
         o_spans, o_hdr, o_mask, o_code = _decl_info(old)
         n_spans, n_hdr, n_mask, n_code = _decl_info(new)
+        c_old = class_declaration(old)
+        c_new = class_declaration(new)
     except (ValueError, IndexError, AttributeError) as exc:
         return "the text cannot be read for the edit check (%s)" % exc
+    c_extra = []
+    if c_old is not None and c_new is not None:
+        if c_old[0].lower() != c_new[0].lower():
+            return ("the edit renames the class (%s -> %s); a class declaration's name is not compiled"
+                    % (c_old[0], c_new[0]))
+        if c_old[1].lower() != c_new[1].lower():
+            return ("the edit changes the class declaration's extends (%s -> %s); a class's base is not "
+                    "compiled (docs/COMPILE.md)" % (c_old[1], c_new[1]))
+        changed_cls = {w for w in (c_old[3] ^ c_new[3])
+                       if w.split("(", 1)[0] not in CLASS_DEPENDS_WORDS}
+        bad_cls = [w for w in sorted(changed_cls)
+                   if w.split("(", 1)[0] not in CLASS_FLAG_WORDS and w.split("(", 1)[0] not in CLASS_GROUP_WORDS]
+        if bad_cls:
+            return ("the edit changes class modifier word(s) %s that have no measured ClassFlags or closing-group "
+                    "rule (the rule covers %s); refused by name (docs/COMPILE.md)"
+                    % (", ".join(bad_cls),
+                       ", ".join(sorted(set(CLASS_FLAG_WORDS) | set(CLASS_GROUP_WORDS)))))
+        c_extra = [c_old[4], c_new[4]]
     allow = {str(a).lower() for a in (allowed or ())}
     enum_allow = {d["inline"]["name"].lower() for d in uv.parse_class_vars(old, masked=o_mask)[0]
                   if d.get("inline") and ("var:" + d["name"].lower()) in allow}
@@ -3611,11 +5157,27 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
                    if d.get("inline") and d["inline"]["kind"] == "enum"
                    and ("var:" + d["name"].lower()) in allow}
     enum_allow |= {enum_spec(a).lower() for a in allow if enum_spec(a)}
+    # An inline `enum` on a struct member is an `Enum` export the member add/remove writes or cuts with its
+    # member (`apply_struct_edits`); allow the enum names whose struct-member declaration the edit adds or
+    # removes, and leave a standalone enum declaration refused.
+    def _struct_inline_enums(txt):
+        out = set()
+        for sd_ in ust.parse_struct_decls(txt):
+            for mm_ in sd_["members"]:
+                il_ = mm_.get("inline") or {}
+                if il_.get("kind") == "enum":
+                    out.add(il_["name"].lower())
+        return out
+    try:
+        enum_allow |= _struct_inline_enums(old) ^ _struct_inline_enums(new)
+    except (ValueError, IndexError, AttributeError):
+        pass
     ewhy = ue.enum_edit_problem(old, new, allowed=enum_allow)
     if ewhy:
         return ewhy
     rwhy = urep.condition_problem(ffr.live_text(old), ffr.live_text(new))
-    if rwhy:
+    if rwhy and not (script_ok and ("changes replication condition" in rwhy
+                                    or "adds or removes a replication condition" in rwhy)):
         return rwhy
     try:
         tr = {k: v["name"] for k, v in ue.enum_renames(old, new).items()}
@@ -3633,10 +5195,12 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     n_del = [(s, e) for n_d, s, e in _delegate_spans(new) if n_d.lower() in allow_del]
     o_extra = (list(_state_code_spans(o_mask) if state_ok else ())
                + [d["span"] for d in o_vars]
-               + ue.enum_spans(old) + ust.struct_spans(old) + _replication_regions(o_mask) + o_del)
+               + ue.enum_spans(old) + ust.struct_spans(old) + _replication_regions(o_mask) + o_del
+               + ([c_old[4]] if c_extra else []))
     n_extra = (list(_state_code_spans(n_mask) if state_ok else ())
                + [d["span"] for d in n_vars]
-               + ue.enum_spans(new) + ust.struct_spans(new) + _replication_regions(n_mask) + n_del)
+               + ue.enum_spans(new) + ust.struct_spans(new) + _replication_regions(n_mask) + n_del
+               + ([c_new[4]] if c_extra else []))
     o_bodyless = _edit_canon(o_mask, o_code, o_spans, o_extra)
     n_bodyless = _edit_canon(n_mask, n_code, n_spans, n_extra)
     if o_bodyless != n_bodyless:
@@ -3651,7 +5215,14 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False):
     vwhy = var_edit_problem(o_vars, n_vars, tr, allowed=allow_vars)
     if vwhy:
         return vwhy
-    swhy = ust.struct_edit_problem(old, new, tr)
+    allow_structs = {d["inline"]["name"].lower() for d in n_vars
+                     if d.get("inline") and d["inline"]["kind"] == "struct"
+                     and ("var:" + d["name"].lower()) in allow}
+    allow_structs |= {d["inline"]["name"].lower() for d in o_vars
+                      if d.get("inline") and d["inline"]["kind"] == "struct"
+                      and ("var:" + d["name"].lower()) in allow}
+    allow_structs |= {struct_spec(a).lower() for a in allow if struct_spec(a)}
+    swhy = ust.struct_edit_problem(old, new, tr, allowed=allow_structs)
     if swhy:
         return swhy
     o_all = [(h, o_spans[k]) for k, h in enumerate(o_hdr) if h[0] not in allow]
@@ -3845,6 +5416,19 @@ def enum_spec(fname):
     return None
 
 
+def struct_spec(fname):
+    """`NAME` when a declaration spec names a standalone `struct` (`PACKAGE/CLASS.struct:NAME`), else None.
+
+    The prefix keeps a standalone `struct NAME { ... };` declaration apart from a `var` (`var:`), an `enum`
+    (`enum:`) and a `delegate` (`delegate:`): a `struct` declaration is a `Struct` export of the class's member
+    chain whose members are property records of its own, so its removal is a record-set edit the drop carries
+    (`docs/COMPILE.md`). A `struct` declared inline on a `var` line is that record's (`--drop ... var:NAME`).
+    """
+    if fname and fname.lower().startswith("struct:"):
+        return fname.split(":", 1)[1]
+    return None
+
+
 def _delegate_spans(text):
     """`[(name, start, end)]` for every active `delegate` declaration in `text` (offsets in `text`'s chars)."""
     masked = hr.compiler_text(text or "")
@@ -3985,6 +5569,70 @@ def enum_declaration_text(text, ename):
     return text[start:cut], (after["name"] if after else None), start
 
 
+def drop_struct_declaration(text, sname):
+    """`(new_text, (chars, lines))` with the standalone `struct NAME { ... };` declaration cut out.
+
+    The block is the `struct` keyword through its `}` (the span `tools/uscript-structs.py` reads), its
+    terminating `;`, and the line ending plus one blank line after it -- the shape `drop_enum_declaration`
+    cuts. A `struct` declared inline on a `var` line belongs to that record (`--drop ... var:NAME`) and is
+    refused here; a name the text declares zero or twice is refused rather than guessed.
+    """
+    decls = [d for d in ust.parse_struct_decls(text) if d["name"].lower() == sname.lower()]
+    if not decls:
+        raise ValueError("the text declares no `struct %s`" % sname)
+    if len(decls) > 1:
+        raise ValueError("the text declares `struct %s` %d times" % (sname, len(decls)))
+    d = decls[0]
+    for v in uv.parse_class_vars(text, masked=uv.active_arms(text))[0]:
+        if v["span"][0] <= d["start"] < v["span"][1]:
+            raise ValueError("`struct %s` is declared inline on `var %s`; drop the `var` instead"
+                             % (sname, v["name"]))
+    start, cut = d["start"], d["end"]
+    if text.startswith(";", cut):
+        cut += 1
+    for _ in range(2):
+        if text.startswith("\r\n", cut):
+            cut += 2
+        elif text.startswith("\n", cut):
+            cut += 1
+        else:
+            break
+    line_start = text.rfind("\n", 0, start) + 1
+    if text[line_start:start].strip() == "":
+        start = line_start
+    new_text = text[:start] + text[cut:]
+    return new_text, (len(text) - len(new_text), text[start:cut].count("\n"))
+
+
+def struct_declaration_text(text, sname):
+    """`(decl_text, next_name, start)` for the standalone `struct` declaration `drop_struct_declaration` cuts."""
+    decls = [d for d in ust.parse_struct_decls(text) if d["name"].lower() == sname.lower()]
+    if not decls:
+        raise ValueError("the text declares no `struct %s`" % sname)
+    if len(decls) > 1:
+        raise ValueError("the text declares `struct %s` %d times" % (sname, len(decls)))
+    d = decls[0]
+    for v in uv.parse_class_vars(text, masked=uv.active_arms(text))[0]:
+        if v["span"][0] <= d["start"] < v["span"][1]:
+            raise ValueError("`struct %s` is declared inline on `var %s`; drop the `var` instead"
+                             % (sname, v["name"]))
+    start, cut = d["start"], d["end"]
+    if text.startswith(";", cut):
+        cut += 1
+    for _ in range(2):
+        if text.startswith("\r\n", cut):
+            cut += 2
+        elif text.startswith("\n", cut):
+            cut += 1
+        else:
+            break
+    line_start = text.rfind("\n", 0, start) + 1
+    if text[line_start:start].strip() == "":
+        start = line_start
+    after = next((x for x in ust.parse_struct_decls(text) if x["start"] >= cut), None)
+    return text[start:cut], (after["name"] if after else None), start
+
+
 def delegate_declaration_text(text, dname):
     """`(decl_text, next_name, start)` for the `delegate` declaration `drop_delegate_declaration` cuts."""
     hits = [(n, s, e) for n, s, e in _delegate_spans(text) if n.lower() == dname.lower()]
@@ -4053,6 +5701,283 @@ def delegate_record_positions(pkg, kinds, cls_export, decl, dname):
     return [fe["index"] + 1] + [kids[w] for w in want] + [hds[0]["index"] + 1]
 
 
+def struct_declaration_export(pkg, kinds, hit, sname):
+    """The class's `Struct` export named `sname` (a struct declaration's export is a member of the class)."""
+    return [e for e in pkg.exports if kinds.get(e["index"] + 1) == "Struct"
+            and e["outer"] == hit["index"] + 1 and pkg.name(e["name"]).lower() == sname.lower()]
+
+
+def resolve_struct_base(pkg, kinds, sname, base):
+    """The signed reference a struct's `extends <base>` carries: this package's Struct export or its import."""
+    if not base:
+        return 0
+    want = base.lower()
+    cands = [e["index"] + 1 for e in pkg.exports if kinds.get(e["index"] + 1) == "Struct"
+             and pkg.name(e["name"]).lower() == want]
+    imps = [-(i + 1) for i, imp in enumerate(pkg.imports)
+            if pkg.name(imp["class"]) == "Struct" and pkg.name(imp["name"]).lower() == want]
+    if len(cands) == 1 and not imps:
+        return cands[0]
+    if len(imps) == 1 and not cands:
+        return imps[0]
+    raise ValueError("the base %r resolves to %d Struct export(s) and %d import(s); cannot write Super"
+                     % (base, len(cands), len(imps)))
+
+
+_STRUCT_MEMBER_TYPES = None
+
+
+def _struct_member_types_csv():
+    """`{struct (lower): [declared member type]}` from the committed struct-member census."""
+    global _STRUCT_MEMBER_TYPES
+    if _STRUCT_MEMBER_TYPES is None:
+        out = collections.defaultdict(list)
+        path = os.path.join(ROOT, "inventory", "struct_members.csv")
+        if os.path.exists(path):
+            with open(path, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    if row.get("struct"):
+                        out[row["struct"].lower()].append(row.get("type") or "")
+        _STRUCT_MEMBER_TYPES = out
+    return _STRUCT_MEMBER_TYPES
+
+
+def struct_type_word(name, decl_map=None, seen=None):
+    """The `StructProperty` type word: `0x400000` when the struct's closure holds a `string` or `array<...>`.
+
+    Measured on **1,006 of 1,006** class-level `StructProperty` records in `inventory/class_var_records.csv`:
+    the bit is set exactly for a struct whose own or nested members include a `string` (or `name`? no -- a
+    `name`/class/object/pointer member does not set it: `HitFxData`, `AnimRep`, `Orientation` stay 0) or an
+    `array<...>` member. `decl_map` is the edited text's own struct declarations when the struct is not in the
+    census yet (an inline one a run is adding); otherwise the committed `inventory/struct_members.csv` is read.
+    The scored census is `inventory/struct_type_words.csv` (`tools/uscript-structs.py --type-words`, 1,006 of
+    1,006 class-level records), and `type_word_checked` / `element_spec` / the add paths all consult this
+    rule when the function-owned census has no row for the struct type.
+    """
+    key = re.sub(r"^(?:struct|enum)\s+", "", (name or "").strip(), flags=re.I)
+    key = key.split(".")[-1].strip().lower()
+    seen = set() if seen is None else seen
+    if not key or key in seen:
+        return 0
+    seen.add(key)
+    members = (decl_map or {}).get(key)
+    if members is None:
+        members = _struct_member_types_csv().get(key)
+    for typ in members or ():
+        t = re.sub(r"\s+", " ", (typ or "").strip()).lower()
+        t = re.sub(r"^(?:struct|enum)\s+", "", t)
+        if t.startswith("string") or re.match(r"^array\s*<", t):
+            return 0x400000
+        base = t.split()[-1] if t else ""
+        if base in ("int", "bool", "byte", "float", "name", "pointer", "string") or not base:
+            continue
+        if base.startswith(("class<", "object", "actor")) or base in ("object", "class"):
+            continue
+        if struct_type_word(base, decl_map, seen):
+            return 0x400000
+    return 0
+
+
+def add_struct_export(pkg, kinds, blobs, hit, cls_name, sname, sdecl, new_text, pname, st, problems,
+                      link=None, name_flags=None):
+    """Append the `Struct` export an inline `struct NAME { ... } Var;` declaration compiles to, with its members.
+
+    Shared by `--add PACKAGE/CLASS.var:NAME=FILE` for a `var` that declares its `struct` inline
+    (`var struct BeaconInfo { ... } Beacons[32];`, 2 over the corpus): the `Struct` export is a member of the
+    class chain whose front is `[0][Super][Next][0][Children][FriendlyName]` followed by the `StructFlags` dword
+    and 12 zero bytes (`inventory/struct_exports.csv`), each declared member is a property record whose `outer`
+    is the `Struct` export and whose `Next` chains in declaration order, and the `var` record's type reference
+    names the new export. `sdecl` is the parsed declaration (`uscript-structs.py`), `new_text` the class text
+    with it in place. Returns `(new_index, link_next)` or `(None, None)` with the reason appended to `problems`.
+    """
+    if sdecl.get("problems"):
+        problems.append("%s.struct %s: %s" % (cls_name, sname, "; ".join(sdecl["problems"])))
+        return None, None
+    try:
+        base_ref = resolve_struct_base(pkg, kinds, sname, sdecl.get("base"))
+    except ValueError as exc:
+        problems.append("%s.struct %s: %s" % (cls_name, sname, exc))
+        return None, None
+    words = PROPERTY_WORDS or load_type_words()
+    anc = ancestor_texts(pkg, hit, os.path.dirname(getattr(pkg, "path", "") or ""))
+    specs = []
+    for m in sdecl["members"]:
+        if m.get("inline"):
+            problems.append("%s.struct %s: member %s declares an inline `%s`; not built here"
+                            % (cls_name, sname, m["name"], m["inline"].get("kind")))
+            return None, None
+        bad = uv.unfitted(m["modifiers"])
+        if bad:
+            problems.append("%s.struct %s member %s: modifier(s) %s have no measured bit"
+                            % (cls_name, sname, m["name"], ", ".join(bad)))
+            return None, None
+        try:
+            kind_k, ref_type = property_kind(m["type"], pkg, kinds)
+            dim = resolve_dim(m.get("dim"), new_text, anc) if m.get("dim") is not None else 1
+            if dim is None:
+                raise ValueError("the declared dimension [%s] does not resolve" % m.get("dim"))
+            word = type_word(kind_k, ref_type, words)
+            if word is None:
+                raise ValueError("the type-word census carries two words for %r" % ref_type)
+            if (kind_k, (ref_type or "").lower()) not in words:
+                modal = words.get((kind_k, ""))
+                if modal:
+                    word = modal
+                elif kind_k == "StructProperty" and ref_type:
+                    dmap = {x["name"].lower(): [mm["type"] for mm in x["members"]]
+                            for x in ust.parse_struct_decls(new_text)}
+                    word = struct_type_word(ref_type, dmap)
+                elif kind_k == "ArrayProperty" and ref_type:
+                    raise ValueError("the census carries no flag word for the %s type %r" % (kind_k, ref_type))
+        except ValueError as exc:
+            problems.append("%s.struct %s member %s: %s" % (cls_name, sname, m["name"], exc))
+            return None, None
+        inner = None
+        if kind_k == "ArrayProperty":
+            try:
+                ek, _eref, eword, emeta, erefnum = element_spec(pkg, kinds, words, ref_type)
+            except ValueError as exc:
+                problems.append("%s.struct %s member %s: %s" % (cls_name, sname, m["name"], exc))
+                return None, None
+            if (ek, (ref_type or "").lower()) not in words and ek != "StructProperty":
+                modal = words.get((ek, ""))
+                if modal:
+                    eword = modal
+                else:
+                    problems.append("%s.struct %s member %s: the census carries no flag word for the element "
+                                    "type %r (%s)" % (cls_name, sname, m["name"], ref_type, ek))
+                    return None, None
+            inner_cls = record_class(pkg, ek)
+            if inner_cls is None:
+                problems.append("%s.struct %s member %s: the imports name no %s record class"
+                                % (cls_name, sname, m["name"], ek))
+                return None, None
+            inner = {"kind": ek, "class": inner_cls, "num": None,
+                     "payload": property_payload(0, eword, erefnum, 1, emeta, ek)}
+        kcls = record_class(pkg, kind_k)
+        if kcls is None:
+            problems.append("%s.struct %s member %s: the imports name no %s record class"
+                            % (cls_name, sname, m["name"], kind_k))
+            return None, None
+        specs.append({"d": m, "kind": kind_k, "ref_type": ref_type, "dim": dim, "word": word,
+                      "inner": inner, "kcls": kcls, "cat": uv.category_name(m, sname),
+                      "cat_index": 0, "name_index": None, "num": None})
+    scls = record_class(pkg, "Struct")
+    if scls is None:
+        problems.append("%s.struct %s: the imports name no Struct record class" % (cls_name, sname))
+        return None, None
+    # Names: the struct's own, every member's name, and every Category it writes.
+    def _name_index(token):
+        idx = next((i for i in range(len(pkg.names or [])) if pkg.name(i).lower() == token.lower()), None)
+        if idx is None:
+            idx = len(pkg.names)
+            pkg.names.append((token, NAME_FLAGS if name_flags is None else name_flags))
+            st["add_names"] = st.get("add_names", 0) + 1
+        return idx
+    name_index = _name_index(sname)
+    for sp in specs:
+        sp["name_index"] = _name_index(sp["d"]["name"])
+        if sp["cat"] is not None:
+            sp["cat_index"] = _name_index(sp["cat"])
+    struct_num = len(pkg.exports) + 1
+    cursor = struct_num + 1
+    for sp in specs:
+        sp["num"] = cursor
+        cursor += 1
+        if sp["inner"] is not None:
+            sp["inner"]["num"] = cursor
+            cursor += 1
+    # Link the Struct export into the class's Children chain by declaration position (the chain visits
+    # members in descending text position, as `add_enum_export` does for an Enum).
+    pred, forced_next = None, None
+    link_rec = None
+    tagged = [l for l in list(link or []) if len(l) > 4
+              and l[4].split(":", 1)[-1].lower() == sname.lower()]
+    for lrec in (tagged or list(link or [])):
+        owner_name, own_name, kind_want, slot_want = lrec[:4]
+        cand = next((c for c in pkg.exports
+                     if pkg.name(c["name"]).lower() == own_name.lower()
+                     and kinds.get(c["index"] + 1) == kind_want
+                     and (not owner_name or (0 < c["outer"] <= len(pkg.exports)
+                                             and pkg.name(pkg.exports[c["outer"] - 1]["name"]).lower()
+                                             == owner_name.lower()))), None)
+        if cand is not None:
+            link_rec = (cand, slot_want)
+            break
+    if link_rec is not None:
+        pred = None if link_rec[1] == 3 else link_rec[0]
+    else:
+        chain = member_chain(pkg, kinds, blobs, hit)
+        starts = {d["name"].lower(): d["start"] for d in ust.parse_struct_decls(new_text)}
+        s_pos = [i for i, (_n, k, _x) in enumerate(chain) if k == "Struct"]
+        if s_pos:
+            target = None
+            for i in s_pos:
+                st_start = starts.get(pkg.name(chain[i][0]["name"]).lower(), 0)
+                if st_start < sdecl["start"]:
+                    target = i
+                    break
+            if target is not None:
+                forced_next = chain[target][0]["index"] + 1
+                pred = chain[target - 1][0] if target > 0 else None
+            else:
+                last_i = s_pos[-1]
+                pred = chain[last_i][0]
+                forced_next = chain[last_i][2]
+        elif chain:
+            pred = chain[-1][0]
+            forced_next = chain[-1][2]
+    try:
+        link_next = link_member(pkg, blobs, hit, pred, struct_num, st, new_next=forced_next)
+    except (ValueError, IndexError, sd.Refused, struct.error) as exc:
+        problems.append("%s.struct %s: the chain does not link (%s)" % (cls_name, sname, exc))
+        return None, None
+    rec_flags = export_flags(pkg, kinds)
+    first_member = specs[0]["num"] if specs else 0
+    payload = (b"".join(pw.write_index(v) for v in (0, base_ref, link_next, 0, first_member, name_index))
+               + struct.pack("<I", ust.struct_flags_word(sdecl["mods"])) + b"\x00" * 12)
+    pkg.exports.append({"index": struct_num - 1, "class": scls, "super": base_ref,
+                        "outer": hit["index"] + 1, "name": name_index, "flags": rec_flags,
+                        "size": len(payload), "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+    blobs[struct_num - 1] = payload
+    kinds[struct_num] = "Struct"
+    st["add_rows"] = st.get("add_rows", 0) + 1
+    for i, sp in enumerate(specs):
+        m_num = sp["num"]
+        mnext = specs[i + 1]["num"] if i + 1 < len(specs) else 0
+        kind_k = sp["kind"]
+        ref = sp["inner"]["num"] if sp["inner"] is not None else (
+            resolve_or_import(pkg, kinds, sp["ref_type"]) if sp["ref_type"] else 0)
+        meta = type_reference(pkg, kinds, "Class") if kind_k == "ClassProperty" else 0
+        # Every struct member record the corpus ships carries 0x80000 (854 of 854; a class-level `var` does
+        # not): the member-record baseline bit, measured over `inventory/struct_exports.csv`'s members.
+        flags = (sp["word"] | uv.rule_bits(sp["d"]["modifiers"]) | 0x80000) & 0xFFFFFFFF
+        if sp["cat"] is not None:
+            flags |= 0x1
+        mpay = (pw.write_index(0) + pw.write_index(0) + pw.write_index(mnext)
+                + struct.pack("<i", sp["dim"]) + struct.pack("<I", flags)
+                + pw.write_index(sp["cat_index"])
+                + ((pw.write_index(meta) if meta else b"")
+                   + (pw.write_index(ref) if (ref or kind_k == "ByteProperty") else b"")))
+        pkg.exports.append({"index": m_num - 1, "class": sp["kcls"], "super": 0,
+                            "outer": struct_num, "name": sp["name_index"], "flags": rec_flags,
+                            "size": len(mpay),
+                            "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+        blobs[m_num - 1] = mpay
+        kinds[m_num] = kind_k
+        st["add_rows"] = st.get("add_rows", 0) + 1
+        if sp["inner"] is not None:
+            inum = sp["inner"]["num"]
+            pkg.exports.append({"index": inum - 1, "class": sp["inner"]["class"], "super": 0,
+                                "outer": m_num, "name": sp["name_index"], "flags": rec_flags,
+                                "size": len(sp["inner"]["payload"]),
+                                "offset": max(e["offset"] + e["size"] for e in pkg.exports)})
+            blobs[inum - 1] = sp["inner"]["payload"]
+            kinds[inum] = sp["inner"]["kind"]
+            st["add_rows"] = st.get("add_rows", 0) + 1
+    return struct_num - 1, link_next
+
+
 def add_enum_export(pkg, kinds, blobs, hit, cls_name, ename, de, new_text, pname, st, problems,
                     link=None, name_flags=None):
     """Append the `Enum` export an enum declaration compiles to and link it into the class member chain.
@@ -4080,7 +6005,7 @@ def add_enum_export(pkg, kinds, blobs, hit, cls_name, ename, de, new_text, pname
         name_index = len(pkg.names)
         pkg.names.append((ename, NAME_FLAGS if name_flags is None else name_flags))
         st["add_names"] += 1
-    ecls = property_class_import(pkg, "Enum")
+    ecls = record_class(pkg, "Enum")
     if ecls is None:
         problems.append("%s: the imports name no Enum record class" % pname)
         return None, None
@@ -4621,9 +6546,76 @@ def tree_texts(text_dir, pname):
     for f in sorted(os.listdir(d)):
         if not f.endswith(".uc"):
             continue
-        with open(os.path.join(d, f), "r", encoding="utf-8", newline="") as fh:
-            out[os.path.splitext(f)[0].lower()] = fh.read()
+        with open(os.path.join(d, f), "rb") as fh:
+            raw = fh.read()
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            # An edit file saved from the classes' own latin-1 convention (`0xA9` as one byte, not `C2 A9`):
+            # the same text either way, so a raw latin-1 `--edit` file reads instead of failing `tree_texts`.
+            text = raw.decode("latin-1")
+        out[os.path.splitext(f)[0].lower()] = text
     return out
+
+
+def pending_names(dirpath, pname):
+    """`[(class_lower, name, index)]` from a defaults run's `pending.csv`.
+
+    A tag or value whose name the shipped table lacks was compiled with a **pending** index, the writer's
+    append position at stage 6 (`docs/L1_READINESS.md`). Returns rows for `pname` only; an older run's
+    directory without the file has none.
+    """
+    path = os.path.join(dirpath, "pending.csv")
+    if not os.path.isfile(path):
+        return []
+    out = []
+    with open(path, newline="") as fh:
+        for r in csv.DictReader(fh):
+            if r["package"].lower() != pname.lower():
+                continue
+            out.append((r["class"].lower(), r["name"], int(r["index"])))
+    return out
+
+
+def append_pending_names(pkg, pending, st, pname):
+    """Append the names `pending.csv` places at the table's end, in their recorded index order, or refuse.
+
+    `pending` is `[(class, name, index)]` from a defaults run. The compiled tag already carries the index the
+    defaults compiler predicted (`len(shipped names) + k`), so the writer has to make its own table match that
+    sequence before any other edit can append a name ahead of it; the add path then finds the name already in
+    the table at the predicted slot. Returns the problem strings (empty on success).
+    """
+    problems = []
+    for _pcl, _pnm, _pidx in sorted(pending or (), key=lambda row: row[2]):
+        names = pkg.names or []
+        if not 0 <= _pidx <= len(names):
+            problems.append("%s: pending name %r names index %d, the table has %d entries"
+                            % (pname, _pnm, _pidx, len(names)))
+            break
+        if _pidx < len(names):
+            if pkg.name(_pidx) != _pnm:
+                problems.append("%s: pending name %r names index %d, the table carries %r there"
+                                % (pname, _pnm, _pidx, pkg.name(_pidx)))
+                break
+            continue
+        pkg.names.append((_pnm, NAME_FLAGS if NAME_FLAGS is not None else 0x70010))
+        st["add_names"] = st.get("add_names", 0) + 1
+    return problems
+
+
+def pending_problem(pkg, pending):
+    """None when every pending defaults index names its property in the written table, else the first miss.
+
+    `pending` is `tools/uscript-defaults.py`'s `pending.csv` rows (`[(class, name, index)]`): a tag for a
+    property the shipped table lacks was compiled with the writer's append position and the writer's own
+    append is the authority on whether it landed there (`docs/L1_READINESS.md`).
+    """
+    for _cl, nm, nidx in pending or ():
+        got = pkg.name(nidx) if 0 <= nidx < len(pkg.names or []) else None
+        if got != nm:
+            return ("%s: the compiled defaults stream names %r at name index %d, "
+                    "the written table carries %r there (docs/L1_READINESS.md)" % (nm, nm, nidx, got))
+    return None
 
 
 def defaults_streams(dirpath, pname):
@@ -4731,6 +6723,191 @@ def _chain_rows():
     return _CHAIN_ROWS
 
 
+_CHAIN_ALL = None
+
+
+def _chain_all_rows():
+    """`(package, class) -> row` of every located row in `inventory/class_record_chain.csv`."""
+    global _CHAIN_ALL
+    if _CHAIN_ALL is None:
+        _CHAIN_ALL = {}
+        cpath = os.path.join(ROOT, "inventory", "class_record_chain.csv")
+        if os.path.exists(cpath):
+            with open(cpath, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    _CHAIN_ALL[(row["package"].lower(), row["class"].lower())] = row
+    return _CHAIN_ALL
+
+
+def rewrite_class_flags(pay, pos, old_bits, new_bits, mask=None):
+    """`(new_pay, None)` or `(None, problem)`: replace the `ClassFlags` dword at payload offset `pos`.
+
+    `inventory/class_decl_words.csv` records each class record's `flags_pos` relative to its class export
+    payload: the class record's tail is 22 state bytes, `ClassFlags`, then sixteen zero bytes, so the dword
+    is at `tail_end - 20` and the sixteen zeros are its witness. `old_bits`/`new_bits` are the masked
+    expectation `class_flag_expected()` gives; the shipped dword must already agree with `old_bits`. The
+    bits outside `mask` (unmodelled engine flags) are preserved.
+    """
+    mask = CLASS_FLAG_MASK if mask is None else mask
+    if pos is None or pos < 0 or pos + 20 > len(pay):
+        return None, "the class record's flags position %r is outside the payload" % (pos,)
+    if pay[pos + 4:pos + 20] != b"\x00" * 16:
+        return None, "the sixteen zero bytes after ClassFlags do not read at %d" % (pos + 4)
+    have = struct.unpack_from("<I", pay, pos)[0]
+    if (have & mask) != (old_bits & mask):
+        return None, ("the shipped ClassFlags 0x%08X do not follow the declaration (the rule gives 0x%X)"
+                      % (have, old_bits & mask))
+    new_flags = (have & ~mask) | (new_bits & mask)
+    return pay[:pos] + struct.pack("<I", new_flags & 0xFFFFFFFF) + pay[pos + 4:], None
+
+
+def apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st):
+    """`problems`: write a class declaration's modifier-word edit into its `ClassFlags` dword."""
+    co, cn = class_declaration(old), class_declaration(new)
+    if co is None or cn is None or co[3] == cn[3]:
+        return []
+    cls = pkg.name(hit["name"])
+    kinds_changed = {w.split("(", 1)[0] for w in (co[3] ^ cn[3])}
+    bad = sorted(kinds_changed - CLASS_FLAG_WORDS - CLASS_GROUP_WORDS - CLASS_DEPENDS_WORDS)
+    if bad:
+        return ["%s: class modifier(s) %s have no measured ClassFlags rule" % (cls, ", ".join(bad))]
+    if not (kinds_changed & CLASS_FLAG_WORDS):
+        return []                       # a closing-group word only: `apply_class_group_edits` writes it
+    pname = os.path.splitext(os.path.basename(getattr(pkg, "path", "") or ""))[0].lower()
+    key = (pname, cls.lower())
+    words, posmap = class_flag_tables()
+    pos = posmap.get(key)
+    if pos is None:
+        return ["%s: the class record carries no located ClassFlags dword (inventory/class_decl_words.csv)" % cls]
+    anc = class_ancestor_words(key[0], key[1], words=words)
+    old_bits = class_flag_expected(co[3], anc) & CLASS_FLAG_MASK
+    new_bits = class_flag_expected(cn[3], anc) & CLASS_FLAG_MASK
+    # An inherited word's change also moves the expectation of every descendant that does not spell the word
+    # itself, and that can be another package (`changed_flag_descendants`). The cascade is not written, so
+    # refuse by name rather than write a package set the measured rule contradicts.
+    moved = changed_flag_descendants(key, co[3], cn[3], words=words, sup=class_super_map())
+    if moved:
+        names = ["%s.%s" % (p, c) for (p, c) in sorted(moved)]
+        pkgs = sorted({p for (p, _c) in moved})
+        return ["%s: the edit moves the ClassFlags of %d descendant class(es) (%s%s) in %s; the "
+                "inherited-word cascade is not written" % (
+                    cls, len(moved), ", ".join(names[:4]), ", ..." if len(names) > 4 else "",
+                    ", ".join(pkgs))]
+    pay = blobs[hit["index"]]
+    new_pay, why = rewrite_class_flags(pay, pos, old_bits, new_bits)
+    if why:
+        return ["%s: %s" % (cls, why)]
+    blobs[hit["index"]] = new_pay
+    st["class_flags"] = st.get("class_flags", 0) + 1
+    return []
+
+
+def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
+    """`problems`: write a class declaration's closing-group edit -- `config(NAME)`, categories, `Within`.
+
+    The record's closing group (`class_group_tables`, `parse_class_group`) carries four fields this rule
+    scores (`inventory/class_group_rule.csv`): the class's dependency package names (`class_dependencies`,
+    the deduplicated ancestor package chain, own package first -- 1,657 of 1,657 located records, order
+    included), `Within` (`within_expected`: own `within X`, else the nearest ancestor's, else `Object`),
+    `ConfigName` (`class_config_expected`) and the categories list (`class_categories`). The writer checks
+    each shipped field against the old declaration's rule before rewriting: `unsigned` `within` resolves a
+    class name to this package's `Class` export or a `Class` import (`resolve_class_ref`, appending imports
+    when the package carries none), a `config(NAME)` word moves the record name (a name the table lacks is
+    appended case-insensitively matched, else as spelled), and `hidecategories`/`showcategories` re-lays
+    the list. A group the census does not locate is refused by name. `dependsOn(...)` names are admitted
+    only when every target class's package is already in the dependency chain: the array itself is the
+    chain rule, and no shipped instance measures a `dependsOn` target from another package, so a dependsOn
+    edit changes the text and no record field (refused by name otherwise). The `ClassFlags` dword is left
+    as it is: the 407 classes declaring `config(...)` split 406/1 on bit 0x4 while 1,155 classes declaring
+    no `config` also carry it, so no bit is attributed to these words.
+    """
+    co, cn = class_declaration(old), class_declaration(new)
+    if co is None or cn is None:
+        return []
+    oc, oh, osh = class_group_words(co[3])
+    nc, nh, nsh = class_group_words(cn[3])
+    dep_old, dep_new = class_depends_words(co[3]), class_depends_words(cn[3])
+    ow, nw = (co[2] or "").strip(), (cn[2] or "").strip()
+    if (oc, oh, osh) == (nc, nh, nsh) and ow.lower() == nw.lower() and dep_old == dep_new:
+        return []
+    pname = os.path.splitext(os.path.basename(getattr(pkg, "path", "") or ""))[0].lower()
+    cls = pkg.name(hit["name"])
+    key = (pname, cls.lower())
+    deps = class_dependencies(key[0], key[1])
+    if dep_new != dep_old:
+        pkgs_map = class_name_packages()
+        for tgt in dep_new:
+            tp = pkgs_map.get(tgt.lower()) or []
+            if not tp:
+                return ["%s: dependsOn(%s) names no class inventory/classes.csv declares" % (cls, tgt)]
+            if not any(p in deps for p in tp):
+                return ["%s: dependsOn(%s) names package(s) %s the class's dependency array does not carry "
+                        "(the array is the ancestor package chain on 1,657 of 1,657); refused by name"
+                        % (cls, tgt, ", ".join(tp))]
+    # A dependsOn-only edit adds no record field: the dependency array is the ancestor chain, unchanged.
+    if (oc, oh, osh) == (nc, nh, nsh) and ow.lower() == nw.lower():
+        st["class_groups"] = st.get("class_groups", 0) + 1
+        return []
+    pos = class_group_tables().get(key)
+    if pos is None:
+        return ["%s: the class record's closing group is not located (inventory/class_group_rule.csv); a "
+                "config/hidecategories/showcategories/within edit compiles only where the group parses"
+                % cls]
+    start, stop = pos
+    pay = blobs[hit["index"]]
+    g = parse_class_group(pay, start, stop, len(pkg.names or ()))
+    if g is None:
+        return ["%s: the class record's closing group at %d..%d does not parse" % (cls, start, stop)]
+    rec_names = [pkg.name(v).lower() for v in g["names"]]
+    if rec_names != deps:
+        return ["%s: the record's dependency packages %s do not match the class chain rule (%s)"
+                % (cls, [pkg.name(v) for v in g["names"]], deps)]
+    words, _posmap = class_flag_tables()
+    anc = class_ancestor_words(key[0], key[1], words=words)
+    exp_old_cfg = class_config_expected(co[3], anc)
+    if pkg.name(g["cfg"]).lower() != exp_old_cfg.lower():
+        return ["%s: the record's ConfigName %r does not match the declaration rule (%s)"
+                % (cls, pkg.name(g["cfg"]), exp_old_cfg)]
+    rec_list = [pkg.name(v) for v in g["list"]]
+    exp_old = class_categories(co[3], anc)
+    if [x.lower() for x in rec_list] != [x.lower() for x in exp_old]:
+        return ["%s: the record's categories %s do not follow the declaration rule (%s)"
+                % (cls, rec_list, exp_old)]
+    row = class_group_rows().get(key) or {}
+    exp_old_within = (row.get("within_expected") or (ow or "Object"))
+    if class_group_ref_name(pkg, g["ref"]).lower() != exp_old_within.lower():
+        return ["%s: the record's Within %r does not match the declaration rule (%s)"
+                % (cls, class_group_ref_name(pkg, g["ref"]), exp_old_within)]
+    cfg_idx = g["cfg"]
+    exp_new_cfg = class_config_expected(cn[3], anc)
+    if exp_new_cfg.lower() != pkg.name(g["cfg"]).lower():
+        cfg_idx = class_group_name_index(pkg, st, exp_new_cfg)
+    list_idx = list(g["list"])
+    if ([x.lower() for x in oh] != [x.lower() for x in nh]
+            or [x.lower() for x in osh] != [x.lower() for x in nsh]):
+        list_idx = [class_group_name_index(pkg, st, x) for x in class_categories(cn[3], anc)]
+    ref_idx = g["ref"]
+    if nw:
+        exp_new_within = nw
+    else:
+        exp_new_within = (row.get("within_inherited") or "").strip() or "Object"
+    if exp_new_within.lower() != class_group_ref_name(pkg, g["ref"]).lower():
+        try:
+            ref_idx = resolve_class_ref(pkg, kinds, exp_new_within)
+        except ValueError as exc:
+            return ["%s: %s" % (cls, exc)]
+        if ref_idx == 0:
+            return ["%s: within %r resolves to no Class in the package" % (cls, exp_new_within)]
+    group = class_group_bytes(g["names"], ref_idx, cfg_idx, list_idx)
+    if group == pay[start:stop]:
+        return []
+    blobs[hit["index"]] = pay[:start] + group + pay[stop:]
+    if len(group) != stop - start:
+        st["resized"] = st.get("resized", 0) + 1
+    st["class_groups"] = st.get("class_groups", 0) + 1
+    return []
+
+
 def class_script_starts(pkg, ce, cls):
     """Expanded offsets of a class `Script`'s condition expressions, or `None` when the class has no located one.
 
@@ -4739,6 +6916,9 @@ def class_script_starts(pkg, ce, cls):
     `inventory/rep_conditions.csv`). Its expanded offset -- each compact index operand widening to a four-byte
     slot -- is what `RepOffset` carries for the base declaration of a replicated function (U67).
     """
+    hit = _COMPILED_SCRIPTS.get((getattr(pkg, "package_name", "").lower(), cls.lower()))
+    if hit is not None:
+        return hit[2]
     row = _chain_rows().get((getattr(pkg, "package_name", "").lower(), cls.lower()))
     if row is None:
         return None
@@ -4753,6 +6933,20 @@ def class_script_starts(pkg, ce, cls):
     if total != int(row["script_len"]):
         return None
     return starts
+
+
+def compiled_class_starts(pkg, cls):
+    """The emitter's expanded condition starts for `cls` when its class Script was compiled this run.
+
+    `None` when the package has no `class_script_emit.csv` row for the class (a `--check` fixture or a run
+    without `--emit`), so a caller falls back to the shipped Script's starts only when the condition list did
+    not change (`docs/COMPILE.md`).
+    """
+    pk = os.path.splitext(os.path.basename(getattr(pkg, "path", "") or ""))[0].lower()
+    val = _COMPILED_SCRIPTS.get((pk, cls.lower()))
+    if val is None:
+        val = _COMPILED_SCRIPTS.get((getattr(pkg, "package_name", "").lower(), cls.lower()))
+    return None if val is None else val[2]
 
 
 def net_property_offset(starts, ifs, name):
@@ -4771,6 +6965,149 @@ def net_property_offset(starts, ifs, name):
     if len(hits) != 1 or hits[0] >= len(starts):
         return None
     return starts[hits[0]] & 0xFFFF
+
+
+_COMPILED_SCRIPTS = {}
+
+
+def apply_class_script_edits(pkg, kinds, ce, old, new, blobs, st, keep_sizes=False):
+    """`problems`: write the class's own `Script` from the emitter's compiled condition stream.
+
+    The class's serialised `Script` sits between the record front and the front's 42-byte tail
+    (`inventory/class_record_chain.csv`: `start = prefix_end + store_head - 42 - script_store`; the declared
+    expanded size is the dword at `start - 4`). `_COMPILED_SCRIPTS` carries the emitter's `(stream, wide size,
+    starts)` for the class's new text (`class_script_emit.csv`): the stream replaces the stored bytes and the
+    dword is rewritten. A Net `Function`'s `RepOffset` and a `0x20` property record's two-byte condition field
+    that equals an entry's old expanded start moves to the compiled start of the same entry (index order).
+    Entries are paired by `urep.align_conditions` (shared names), so an entry added or removed shifts the
+    surviving entries' starts and a removed entry's `RepOffset`/field is left to the Net-flip and property
+    passes (docs/COMPILE.md).
+    """
+    cls = pkg.name(ce["name"])
+    compiled = _COMPILED_SCRIPTS.get((getattr(pkg, "package_name", "").lower(), cls.lower()))
+    if compiled is None:
+        return []
+    a = urep.conditions(ffr.live_text(old))
+    b = urep.conditions(ffr.live_text(new))
+    if a == b:
+        return []
+    try:
+        pairs, removed, _added = urep.align_conditions(ffr.live_text(old), ffr.live_text(new))
+    except ValueError as exc:
+        return ["%s: %s" % (cls, exc)]
+    gone_k = set(removed)
+    row = _chain_rows().get((getattr(pkg, "package_name", "").lower(), cls.lower()))
+    if row is None:
+        return ["%s: the class Script is not located (inventory/class_record_chain.csv)" % cls]
+    payload = blobs[ce["index"]]
+    pe = int(row["prefix_end"])
+    head = pe + int(row["store_head"])
+    stored = int(row["script_store"])
+    declared = int(row["script_len"])
+    start = head - 42 - stored
+    if start < 4 or start + stored + 42 != head:
+        return ["%s: the recorded class Script does not fit the payload (%d, %d)" % (cls, start, stored)]
+    if struct.unpack_from("<I", payload, start - 4)[0] != declared:
+        return ["%s: the front's script length dword does not read the recorded %d" % (cls, declared)]
+    stream, size, starts = compiled
+    if len(starts) != len(b):
+        return ["%s: the emitter's compiled condition starts (%d) do not match the %d conditions"
+                % (cls, len(starts), len(b))]
+    try:
+        old_starts, total, _roots = urep.class_condition_starts(payload[start:start + stored])
+    except Exception as exc:                                      # noqa: BLE001 - a refusal, named
+        return ["%s: the shipped class Script does not read (%s)" % (cls, exc)]
+    if total != declared or len(old_starts) != len(a):
+        return ["%s: the shipped Script reads %d starts of %d bytes for %d conditions; the front declares %d"
+                % (cls, len(old_starts), total, len(a), declared)]
+    ifs_old = [e for e in urep.block_entries(ffr.live_text(old)) if e["has_if"]]
+    old_entries = urep.entry_names(ffr.live_text(old))
+    out = bytearray(payload[:start - 4] + struct.pack("<I", size) + stream + payload[start + stored:])
+    if keep_sizes and len(out) != len(payload):
+        return ["%s: the compiled class Script changes the payload size %d -> %d under --keep-payload-sizes"
+                % (cls, len(payload), len(out))]
+    moved = []
+    for e in pkg.exports:
+        if kinds.get(e["index"] + 1) != "Function" or e["outer"] != ce["index"] + 1:
+            continue
+        pay = blobs[e["index"]]
+        foff = urep.flags_offset_from_end(pay)
+        if len(pay) < foff or not (struct.unpack_from("<I", pay, len(pay) - foff)[0] & 0x40):
+            continue
+        voff = len(pay) - 2
+        if voff < 0:
+            continue
+        val = struct.unpack_from("<H", pay, voff)[0]
+        if val == 0xFFFF:
+            continue
+        fn_low = pkg.name(e["name"]).lower()
+        fhits = [i for i, en_ in enumerate(ifs_old) if fn_low in en_["names"]]
+        if len(fhits) == 1:
+            k = fhits[0]
+        else:
+            k = next((i for i, s0 in enumerate(old_starts) if s0 == val), None)
+        if k is None:
+            if any(starts[jj] == val for _kk, jj in pairs):
+                continue                       # already moved to its entry's compiled start
+            return ["%s.%s: the RepOffset %d is no condition start of the shipped Script"
+                    % (cls, pkg.name(e["name"]), val)]
+        if k in gone_k:
+            continue
+        j = next((jj for kk, jj in pairs if kk == k), None)
+        if j is None:
+            continue
+        if starts[j] != val:
+            blobs[e["index"]] = pay[:voff] + struct.pack("<H", starts[j] & 0xFFFF) + pay[voff + 2:]
+            moved.append("%s.RepOffset %d->%d" % (pkg.name(e["name"]), val, starts[j]))
+    for e in pkg.exports:
+        if kinds.get(e["index"] + 1) not in (PROPERTY_KINDS | {"PointerProperty"}):
+            continue
+        if e["outer"] != ce["index"] + 1:
+            continue
+        pay = blobs[e["index"]]
+        try:
+            _fv, fe = prop_front(pay)
+        except Exception:                                          # noqa: BLE001 - not a property front
+            continue
+        if fe + 8 > len(pay):
+            continue
+        if not (struct.unpack_from("<I", pay, fe + 4)[0] & 0x20):
+            continue
+        try:
+            _cat, off = sd.read_index(pay, fe + 8)
+        except Exception:                                          # noqa: BLE001 - refused by the reader
+            continue
+        if off + 2 > len(pay):
+            continue
+        val = struct.unpack_from("<H", pay, off)[0]
+        pm_low = pkg.name(e["name"]).lower()
+        if pm_low not in old_entries:
+            continue                           # newly Net: apply_replication_edits wrote its field
+        phits = [i for i, en_ in enumerate(ifs_old) if pm_low in en_["names"]]
+        if len(phits) == 1:
+            k = phits[0]
+        else:
+            k = next((i for i, s0 in enumerate(old_starts) if s0 == val), None)
+        if k is None:
+            if any(starts[jj] == val for _kk, jj in pairs):
+                continue                       # already moved to its entry's compiled start
+            return ["%s.%s: the property's condition field %d is no condition start of the shipped Script"
+                    % (cls, pkg.name(e["name"]), val)]
+        if k in gone_k:
+            continue
+        j = next((jj for kk, jj in pairs if kk == k), None)
+        if j is None:
+            continue
+        if starts[j] != val:
+            blobs[e["index"]] = pay[:off] + struct.pack("<H", starts[j] & 0xFFFF) + pay[off + 2:]
+            moved.append("%s.%d %d->%d" % (pkg.name(e["name"]), 0x20, val, starts[j]))
+    blobs[ce["index"]] = bytes(out)
+    st["class_scripts"] = st.get("class_scripts", 0) + 1
+    if len(out) != len(payload):
+        st["resized"] = st.get("resized", 0) + 1
+    if moved:
+        st["rep_offsets_moved"] = st.get("rep_offsets_moved", 0) + len(moved)
+    return []
 
 
 def ancestor_declares(pkg, ce, fname, directory):
@@ -4794,14 +7131,22 @@ def ancestor_declares(pkg, ce, fname, directory):
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
                     drops=None, adds=None, flags_given=None, body_given=None, name_flags=None, at=None,
                     repare=None, link=None, name_floor=None, relax_gone=False, sub_defaults=None,
-                    keep_sizes=False, state_code=None, repl=None):
+                    keep_sizes=False, state_code=None, repl=None, pending=None, class_scripts=None):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
+    A `class_scripts` map (`emit_class_scripts`) sets `_COMPILED_SCRIPTS` for this package, so an edited
+    `replication { }` condition compiles into the class's own `Script` and the offsets computed from it.
     Returns `(bytes or None, stats)`. A walked body that is missing from the emitter's output, a key with two
     bodies, or a shipped size dword that does not follow the widening rule makes the package **refusable** -- a
     partial package is a package that would read back with one class's payload describing another's body.
     """
     pkg = Package(path)
+    _COMPILED_SCRIPTS.clear()
+    if class_scripts:
+        pk = os.path.splitext(os.path.basename(path))[0].lower()
+        for (kp, kc), val in class_scripts.items():
+            if kp == pk:
+                _COMPILED_SCRIPTS[(kp, kc)] = val
     pkg.read_names()
     pkg.read_imports()
     pkg.read_exports()
@@ -4824,10 +7169,15 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     text_written = {}
     # The shipped-index map a signature record cut needs: `cur_to_shipped[i]` is the 0-based shipped export
     # index of `pkg.exports[i]` as the table stands now, so the cut can report its gone set in the shipped
-    # numbering `verify_identity`/`verify_ref_identity` compare against. Only one cut per package is compiled
-    # (`docs/COMPILE.md`), and a cut beside `--drop`/`--add` is refused rather than mixed into their pass.
-    book = {"allow_cut": not (drops or adds), "text_written": text_written,
-            "cur_to_shipped": list(range(len(pkg.exports))), "cut_used": False}
+    # numbering `verify_identity`/`verify_ref_identity` compare against. Several cuts may run in one package
+    # (`book["cuts"]` counts them, each against the table as it stands), and a cut composes with a `--drop`/
+    # `--add` pass through the same shipped-number map.
+    book = {"allow_cut": True, "text_written": text_written,
+            "cur_to_shipped": list(range(len(pkg.exports)))}
+    # A pending defaults tag names a property the shipped table lacks at the index the defaults compiler
+    # predicted (`pending.csv`). Append those names first, in their recorded order, so no other edit that
+    # appends a name can push the add path past the predicted slot; the add path then finds the name there.
+    problems.extend(append_pending_names(pkg, pending, st, pname))
     drops = drops or []
     if shifts or refresh_pairs or text_dir or drops or adds:
         texts = class_texts(pkg)
@@ -4892,7 +7242,9 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 if new != old:
                     allowed = {spec[2] for spec in drops if spec[0].lower() == cls_name.lower()}
                     allowed |= {spec[2] for spec in (adds or []) if spec[0].lower() == cls_name.lower()}
-                    why_edit = uncompiled_edit_problem(old, new, allowed, state_ok=bool(state_code))
+                    script_ok = (getattr(pkg, "package_name", "").lower(), cls_name.lower()) in _COMPILED_SCRIPTS
+                    why_edit = uncompiled_edit_problem(old, new, allowed, state_ok=bool(state_code),
+                                                       script_ok=script_ok)
                     if why_edit:
                         problems.append("%s.%s: %s" % (pname, pkg.name(hit["name"]), why_edit))
                         continue
@@ -4903,7 +7255,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     continue
                 if new != old:
                     st["texts_changed"] += 1
-                    vprobs = apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
+                    vprobs = apply_var_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes, book=book, names=names)
                     if vprobs:
                         problems.extend("%s: %s" % (pname, x) for x in vprobs)
                         continue
@@ -4918,18 +7270,51 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                             if _d["name"].lower() in var_adds and _d.get("inline") \
                                     and _d["inline"]["kind"] == "enum":
                                 allowed_enums.add(_d["inline"]["name"].lower())
+                    # A struct member added or removed with an inline `enum`: `apply_struct_edits` writes or
+                    # cuts that `Enum` export with the member (`_struct_inline_enums`).
+                    try:
+                        def _sie(txt):
+                            o = set()
+                            for _sd in ust.parse_struct_decls(txt):
+                                for _mm in _sd["members"]:
+                                    _il = _mm.get("inline") or {}
+                                    if _il.get("kind") == "enum":
+                                        o.add(_il["name"].lower())
+                            return o
+                        allowed_enums |= _sie(old) ^ _sie(new)
+                    except (ValueError, IndexError, AttributeError):
+                        pass
                     eprobs = apply_enum_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes, name_flags,
                                               allowed=allowed_enums)
                     if eprobs:
                         problems.extend("%s: %s" % (pname, x) for x in eprobs)
                         continue
-                    sprobs = apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
+                    allowed_structs = {_d["inline"]["name"].lower()
+                                       for _d in uv.parse_class_vars(new, masked=uv.active_arms(new))[0]
+                                       if _d.get("inline") and _d["inline"]["kind"] == "struct"
+                                       and _d["name"].lower() in var_adds}
+                    allowed_structs |= {struct_spec(spec[2]).lower() for spec in (adds or [])
+                                        if spec[0].lower() == cls_name.lower() and struct_spec(spec[2])}
+                    sprobs = apply_struct_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes,
+                                                allowed=allowed_structs, book=book, names=names)
                     if sprobs:
                         problems.extend("%s: %s" % (pname, x) for x in sprobs)
                         continue
                     rprobs = apply_replication_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
                     if rprobs:
                         problems.extend("%s: %s" % (pname, x) for x in rprobs)
+                        continue
+                    cprobs = apply_class_script_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
+                    if cprobs:
+                        problems.extend("%s: %s" % (pname, x) for x in cprobs)
+                        continue
+                    flprobs = apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st)
+                    if flprobs:
+                        problems.extend("%s: %s" % (pname, x) for x in flprobs)
+                        continue
+                    grprobs = apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st)
+                    if grprobs:
+                        problems.extend("%s: %s" % (pname, x) for x in grprobs)
                         continue
                     gprobs = apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes,
                                                    book=book, names=names)
@@ -4953,6 +7338,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         texts = {}
     for spec in drops:
         cls_name, state, fname = spec
+        # A previous drop in this package renumbered the table, so the class/kind maps the next spec reads are
+        # rebuilt from the table as it stands (a second drop, or a signature cut before it, is one package).
+        kinds.clear()
+        kinds.update({e["index"] + 1: pkg.class_name_of(e) for e in pkg.exports})
+        if names is not None:
+            names.clear()
+            names.update({e["index"] + 1: pkg.name(e["name"]) for e in pkg.exports})
         hit = next((e for e in pkg.exports if kinds.get(e["index"] + 1) == "Class"
                     and pkg.name(e["name"]).lower() == cls_name.lower()), None)
         if hit is None:
@@ -5071,6 +7463,50 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     continue
                 cascade.add(eref)
                 st["dropped_enum"] = eref
+            if decl_now and decl_now.get("inline") and decl_now["inline"]["kind"] == "struct":
+                sname = decl_now["inline"]["name"]
+                sexps = struct_declaration_export(pkg, kinds, hit, sname)
+                if len(sexps) != 1:
+                    problems.append("%s.var %s: its inline `struct %s` reads %d Struct export(s)"
+                                    % (cls_name, vname, sname, len(sexps)))
+                    continue
+                sref = sexps[0]["index"] + 1
+                _tw = property_tail(blobs[exp["index"]], prop_front(blobs[exp["index"]])[1])
+                srefs = [v for _o, v in _tw[2]] if _tw else []
+                if sref not in srefs:
+                    problems.append("%s.var %s: the inline `struct %s` is not the Struct export its record "
+                                    "references (export %d)" % (cls_name, vname, sname, sref))
+                    continue
+                newset = {sref}
+                fr = [sref]
+                while fr:
+                    h = fr.pop()
+                    for x in pkg.exports:
+                        if x["index"] + 1 in newset or x["index"] + 1 in cascade:
+                            continue
+                        if x["outer"] == h:
+                            newset.add(x["index"] + 1)
+                            fr.append(x["index"] + 1)
+                others = []
+                for x in pkg.exports:
+                    if x["index"] + 1 in cascade or x["index"] + 1 in newset:
+                        continue
+                    if x["class"] in newset or x["outer"] in newset or x["super"] in newset:
+                        others.append("export %d's class/outer/super" % (x["index"] + 1))
+                    if kinds.get(x["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"}):
+                        px = blobs.get(x["index"])
+                        if not px:
+                            continue
+                        tx = property_tail(px, prop_front(px)[1])
+                        if tx and any(v in newset for _o, v in tx[2]):
+                            others.append("%s %s" % (kinds.get(x["index"] + 1), pkg.name(x["name"])))
+                if others:
+                    problems.append("%s.var %s: its inline `struct %s` (export %d) is still named by %s; a "
+                                    "record that names the struct keeps it"
+                                    % (cls_name, vname, sname, sref, ", ".join(others[:3])))
+                    continue
+                cascade |= newset
+                st["dropped_struct"] = sref
             kid = child_text_export(pkg, hit)
             if kid is None:
                 problems.append("%s: %s carries no ScriptText to edit" % (pname, cls_name))
@@ -5091,7 +7527,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 dropped_next = 0
             gone = exp["index"] + 1
             st["dropped_at"] = gone
-            st["dropped_set"] = sorted(cascade)
+            note_drop_cascade(st, book, cascade)
             st["cascade_children"] = len(cascade) - 1
             st["cascade_names"] = sorted(pkg.name(e["name"]) for e in pkg.exports
                                          if e["index"] + 1 in cascade and e["index"] + 1 != gone)
@@ -5266,7 +7702,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     st["texts_resized"] += 1
             gone = exp["index"] + 1
             st["dropped_at"] = gone
-            st["dropped_set"] = sorted(cascade)
+            note_drop_cascade(st, book, cascade)
             st["cascade_children"] = len(cascade) - 1
             st["cascade_names"] = sorted(pkg.name(e["name"]) for e in pkg.exports
                                          if e["index"] + 1 in cascade and e["index"] + 1 != gone)
@@ -5420,7 +7856,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     st["texts_resized"] += 1
             gone = exp["index"] + 1
             st["dropped_at"] = gone
-            st["dropped_set"] = sorted(cascade)
+            note_drop_cascade(st, book, cascade)
             st["cascade_children"] = len(cascade) - 1
             st["cascade_names"] = sorted(pkg.name(e["name"]) for e in pkg.exports
                                          if e["index"] + 1 in cascade and e["index"] + 1 != gone)
@@ -5493,6 +7929,161 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if new_texts:
                 after_e.update({k.lower(): v for k, v in new_texts.items()})
             pop_name_tail(pkg, after_e, exp["name"], name_floor, st)
+            continue
+        sname = struct_spec(fname)
+        if sname is not None:
+            # A class text's standalone `struct NAME { ... };` declaration is a `Struct` export of the class's
+            # member chain whose members are property records of its own (`outer` the `Struct` export):
+            # removing the declaration removes the export and its member records, cuts the block and relinks
+            # the chain like an `enum` drop. A record that still names it keeps it, refused by name.
+            if state is not None:
+                problems.append("%s.struct %s: a `struct` is declared at class level, not in state %r"
+                                % (cls_name, sname, state))
+                continue
+            hits = struct_declaration_export(pkg, kinds, hit, sname)
+            if not hits:
+                problems.append("%s carries no `Struct` export for `struct %s`" % (cls_name, sname))
+                continue
+            if len(hits) > 1:
+                problems.append("%s carries %d `Struct` exports named %s" % (cls_name, len(hits), sname))
+                continue
+            exp = hits[0]
+            decl_owner = hit
+            cascade = {exp["index"] + 1}
+            frontier = [exp["index"] + 1]
+            while frontier:
+                head = frontier.pop()
+                for x in pkg.exports:
+                    if x["index"] + 1 in cascade or x["outer"] != head:
+                        continue
+                    cascade.add(x["index"] + 1)
+                    frontier.append(x["index"] + 1)
+            refs = []
+            for x in pkg.exports:
+                if x["index"] + 1 in cascade:
+                    continue
+                if x["class"] in cascade:
+                    refs.append("export %d's class" % (x["index"] + 1))
+                if x["outer"] in cascade:
+                    refs.append("export %d's outer" % (x["index"] + 1))
+                if x["super"] in cascade:
+                    refs.append("export %d's super" % (x["index"] + 1))
+                if kinds.get(x["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"}):
+                    px = blobs.get(x["index"])
+                    if not px:
+                        continue
+                    tx = property_tail(px, prop_front(px)[1])
+                    if tx and any(v in cascade for _o, v in tx[2]):
+                        refs.append("%s %s names it as its type" % (kinds.get(x["index"] + 1),
+                                                                    pkg.name(x["name"])))
+            if refs:
+                problems.append("%s.struct %s is named by %s; a record that names the struct keeps it"
+                                % (cls_name, sname, ", ".join(refs[:3])))
+                continue
+            middle = any(g != len(pkg.exports) for g in cascade)
+            key = next((k for k in texts if k.lower() == cls_name.lower()), None)
+            old_text = texts[key][0] if key else ""
+            try:
+                edited, cut = drop_struct_declaration(old_text, sname)
+            except ValueError as exc:
+                problems.append("%s.%s: %s" % (pname, cls_name, exc))
+                continue
+            if new_texts is not None and cls_name.lower() in new_texts \
+                    and new_texts[cls_name.lower()] != edited:
+                problems.append("%s: the tree's text and the derived text differ; a drop cuts exactly one "
+                                "declaration" % cls_name)
+                continue
+            if new_texts is None:
+                new_texts = {}
+            new_texts[cls_name.lower()] = edited
+            kid = child_text_export(pkg, hit)
+            if kid is None:
+                problems.append("%s: %s carries no ScriptText to edit" % (pname, cls_name))
+                continue
+            raw = pkg.data[kid["offset"]:kid["offset"] + kid["size"]]
+            counted = kid["index"] in text_written
+            blobs[kid["index"]] = text_payload(raw, edited)
+            text_written[kid["index"]] = edited
+            if not counted:
+                st["texts"] += 1
+                st["texts_changed"] += 1
+                if len(blobs[kid["index"]]) != len(raw):
+                    st["texts_resized"] += 1
+            gone = exp["index"] + 1
+            st["dropped_at"] = gone
+            note_drop_cascade(st, book, cascade)
+            st["cascade_children"] = len(cascade) - 1
+            st["cascade_names"] = sorted(pkg.name(e["name"]) for e in pkg.exports
+                                         if e["index"] + 1 in cascade and e["index"] + 1 != gone)
+            st["super_remaps"] = {}
+            st["override_keys"] = []
+            owner_names = owner_map(pkg.exports, lambda e: pkg.name(e["name"]))
+            removed_next = chain_successors(pkg, kinds, blobs, cascade)
+            pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cascade]
+            for g in cascade:
+                blobs.pop(g - 1, None)
+            members = [decl_owner] + [x for x in pkg.exports
+                                      if x is not decl_owner and x["outer"] == decl_owner["index"] + 1
+                                      and kinds.get(x["index"] + 1) != "TextBuffer"]
+            def survivor(v):
+                seen2 = set()
+                while v in cascade and v not in seen2:
+                    seen2.add(v)
+                    v = removed_next.get(v) or 0
+                return v if v not in cascade else 0
+
+            for target in members:
+                pay = blobs.get(target["index"])
+                if not pay:
+                    continue
+                tk = kinds.get(target["index"] + 1)
+                if target is decl_owner:
+                    try:
+                        tvals, _tend = front_at(pay, target["name"], front_len(pkg, target))
+                    except (ValueError, IndexError, sd.Refused, struct.error):
+                        continue
+                    if len(tvals) <= 3 or tvals[3] not in cascade:
+                        continue
+                    blobs[target["index"]] = set_front(pay, target["name"], {3: survivor(tvals[3])},
+                                                       front_len(pkg, target))
+                    slot = 3
+                else:
+                    nxt = member_next(pkg, blobs, target, tk)
+                    if nxt not in cascade:
+                        continue
+                    new_next = survivor(nxt)
+                    if tk in PROPERTY_KINDS or tk in ("PointerProperty", "Enum", "Const"):
+                        blobs[target["index"]] = set_prop_next(pay, new_next)
+                    else:
+                        blobs[target["index"]] = set_front(pay, target["name"], {2: new_next},
+                                                           front_len(pkg, target))
+                    slot = 2
+                st.setdefault("fronts_touched", set()).add(target["index"])
+                st.setdefault("fronts_touched_pre", set()).add(target["index"])
+                st["relinked"] += 1
+                st.setdefault("link_keys", []).append((owner_names.get(target["outer"], ""),
+                                                       pkg.name(target["name"]), tk, slot))
+            if middle:
+                blobs, ren_problems = renumber_after_removal(pkg, blobs, cascade, st)
+                if st.get("fronts_touched_pre"):
+                    moved_touched = {(k + 1) - sum(1 for g in cascade if g < k + 1) - 1
+                                     for k in st["fronts_touched_pre"]}
+                    st["fronts_touched"] = set(st.get("fronts_touched") or ()) | moved_touched
+                    st["fronts_touched_pre"] = set()
+                text_written = {(k - sum(1 for g in cascade if g <= k + 1)): v
+                                for k, v in text_written.items()}
+                if ren_problems:
+                    problems.extend(ren_problems)
+                    continue
+            dropped[exp["index"]] = (cls_name, "struct:" + sname, cut, len(old_text), len(edited))
+            st["dropped"] += 1
+            st["relax_gone"] = 1 if relax_gone else 0
+            after_s = {}
+            for k, v in (texts or {}).items():
+                after_s[k.lower()] = v[0] if isinstance(v, tuple) else v
+            if new_texts:
+                after_s.update({k.lower(): v for k, v in new_texts.items()})
+            pop_name_tail(pkg, after_s, exp["name"], name_floor, st)
             continue
         cands = declaration_export(pkg, kinds, hit, fname, state)
         if state is None and len(cands) > 1:
@@ -5582,7 +8173,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             dropped_next = 0
         gone = exp["index"] + 1
         st["dropped_at"] = gone
-        st["dropped_set"] = sorted(cascade)
+        note_drop_cascade(st, book, cascade)
         st["cascade_children"] = len(cascade) - 1
         st["cascade_names"] = sorted(pkg.name(e["name"]) for e in pkg.exports
                                      if e["index"] + 1 in cascade and e["index"] + 1 != gone)
@@ -5752,29 +8343,47 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 problems.append("%s already exports a property %r" % (cls_name, vname))
                 continue
             if d.get("inline"):
-                if d["inline"]["kind"] != "enum":
+                if d["inline"]["kind"] == "struct":
+                    sname2 = d["inline"]["name"]
+                    if struct_declaration_export(pkg, kinds, hit, sname2):
+                        problems.append("%s already exports a struct %r" % (cls_name, sname2))
+                        continue
+                    sdecls = [x for x in ust.parse_struct_decls(new_text)
+                              if x["name"].lower() == sname2.lower()
+                              and d["span"][0] <= x["start"] and x["end"] <= d["span"][1]]
+                    if len(sdecls) != 1:
+                        problems.append("%s.var %s: the inline `struct %s` reads %d declarations"
+                                        % (cls_name, vname, sname2, len(sdecls)))
+                        continue
+                    sidx, _slink = add_struct_export(pkg, kinds, blobs, hit, cls_name, sname2, sdecls[0],
+                                                     new_text, pname, st, problems, link=link,
+                                                     name_flags=name_flags)
+                    if sidx is None:
+                        continue
+                elif d["inline"]["kind"] == "enum":
+                    iename = d["inline"]["name"]
+                    if enum_declaration_export(pkg, kinds, hit, iename):
+                        problems.append("%s already exports an enum %r" % (cls_name, iename))
+                        continue
+                    nde = [x for x in ue.parse_enum_decls(new_text)
+                           if x["name"].lower() == iename.lower()
+                           and d["span"][0] <= x["start"] < d["span"][1]]
+                    if len(nde) != 1:
+                        problems.append("%s.var %s: the inline `enum %s` reads %d declarations"
+                                        % (cls_name, vname, iename, len(nde)))
+                        continue
+                    if nde[0]["problems"] or not nde[0]["entries"]:
+                        problems.append("%s.var %s: the inline `enum %s` %s"
+                                        % (cls_name, vname, iename,
+                                           "; ".join(nde[0]["problems"]) or "declares no entries"))
+                        continue
+                    eidx, _elink = add_enum_export(pkg, kinds, blobs, hit, cls_name, iename, nde[0], new_text,
+                                                   pname, st, problems, link=link, name_flags=name_flags)
+                    if eidx is None:
+                        continue
+                else:
                     problems.append("%s.var %s: an inline `%s` is an export of its own; not built here"
                                     % (cls_name, vname, d["inline"]["kind"]))
-                    continue
-                iename = d["inline"]["name"]
-                if enum_declaration_export(pkg, kinds, hit, iename):
-                    problems.append("%s already exports an enum %r" % (cls_name, iename))
-                    continue
-                nde = [x for x in ue.parse_enum_decls(new_text)
-                       if x["name"].lower() == iename.lower()
-                       and d["span"][0] <= x["start"] < d["span"][1]]
-                if len(nde) != 1:
-                    problems.append("%s.var %s: the inline `enum %s` reads %d declarations"
-                                    % (cls_name, vname, iename, len(nde)))
-                    continue
-                if nde[0]["problems"] or not nde[0]["entries"]:
-                    problems.append("%s.var %s: the inline `enum %s` %s"
-                                    % (cls_name, vname, iename,
-                                       "; ".join(nde[0]["problems"]) or "declares no entries"))
-                    continue
-                eidx, _elink = add_enum_export(pkg, kinds, blobs, hit, cls_name, iename, nde[0], new_text,
-                                               pname, st, problems, link=link, name_flags=name_flags)
-                if eidx is None:
                     continue
             mods = tuple(sorted(set(d["modifiers"])))
             bad_mods = uv.unfitted(mods)
@@ -5796,12 +8405,17 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if (kind_k, (ref_type or "").lower()) not in words:
                 # the census keys a type word per `(kind, type)`; an `array<X>` element the census holds no row for
                 # (`array<byte>`) still takes the kind's own word -- every `ArrayProperty` and `StrProperty` row in
-                # `inventory/property_record.csv` reads `0x400000`. A struct type the census has no row for is
-                # refused rather than written with a 0 word: that bit is a property of the type, not of the kind.
+                # `inventory/property_record.csv` reads `0x400000`. A struct type the census has no row for takes
+                # the measured struct rule (`struct_type_word`: 0x400000 iff the struct's closure holds a string
+                # or array, 1,006 of 1,006 class-level records); an array of a struct with no row is refused.
                 modal = words.get((kind_k, ""))
                 if modal:
                     word = modal
-                elif kind_k in ("StructProperty", "ArrayProperty") and ref_type:
+                elif kind_k == "StructProperty" and ref_type:
+                    dmap = {x["name"].lower(): [mm["type"] for mm in x["members"]]
+                            for x in ust.parse_struct_decls(new_text)}
+                    word = struct_type_word(ref_type, dmap)
+                elif kind_k == "ArrayProperty" and ref_type:
                     problems.append("%s.var %s: the census carries no flag word for the %s type %r"
                                     % (cls_name, vname, kind_k, ref_type))
                     continue
@@ -5854,7 +8468,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 except ValueError as exc:
                     problems.append("%s.var %s: %s" % (cls_name, vname, exc))
                     continue
-                if (ek, (ref_type or "").lower()) not in words:
+                if (ek, (ref_type or "").lower()) not in words and ek != "StructProperty":
                     modal = words.get((ek, ""))
                     if modal:
                         eword = modal
@@ -5862,16 +8476,23 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                         problems.append("%s.var %s: the census carries no flag word for the element type %r (%s)"
                                         % (cls_name, vname, ref_type, ek))
                         continue
-                inner_cls = property_class_import(pkg, ek)
+                inner_cls = record_class(pkg, ek)
                 if inner_cls is None:
                     problems.append("%s.var %s: the imports name no %s record class" % (cls_name, vname, ek))
                     continue
                 inner_spec = (ek, property_payload(0, eword, erefnum, 1, emeta, ek), inner_cls)
-            kcls = property_class_import(pkg, kind_k)
+            kcls = record_class(pkg, kind_k)
             if kcls is None:
                 problems.append("%s.var %s: the imports name no %s record class" % (cls_name, vname, kind_k))
                 continue
-            ref = type_reference(pkg, kinds, ref_type) if ref_type else 0
+            if kind_k == "DelegateProperty":
+                ref = delegate_function_ref(pkg, kinds, ref_type, owner=hit) if ref_type else 0
+                if ref_type and not ref:
+                    problems.append("%s.var %s: the package declares no delegate Function named %r"
+                                    % (cls_name, vname, ref_type))
+                    continue
+            else:
+                ref = resolve_or_import(pkg, kinds, ref_type) if ref_type else 0
             meta = type_reference(pkg, kinds, "Class") if kind_k == "ClassProperty" else 0
             if inner_spec is not None:
                 ref = new_index + 2                  # the `Inner` record appended right after this one
@@ -6064,6 +8685,78 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                                 link_next, rec_flags, "enum", name_index, 0, "")
             st["added"] += 1
             continue
+        sname = struct_spec(fname)
+        if sname is not None:
+            # A standalone `struct NAME { ... };` declaration is a `Struct` export of the class's member
+            # chain whose members are property records of its own: adding one inserts the declaration into
+            # the class text and appends the `Struct` record and its member records (and any array `Inner`),
+            # linked into the class chain by declaration position -- the inverse of `--drop ...struct:NAME`.
+            if state is not None:
+                problems.append("%s.struct %s: a `struct` is declared at class level, not in state %r"
+                                % (cls_name, sname, state))
+                continue
+            if struct_declaration_export(pkg, kinds, hit, sname):
+                problems.append("%s already exports a struct %r" % (cls_name, sname))
+                continue
+            kid = child_text_export(pkg, hit)
+            if kid is None:
+                problems.append("%s carries no ScriptText to edit" % cls_name)
+                continue
+            raw = blobs[kid["index"]]
+            old = ue2pkg.text_buffer(raw, "%s.%s" % (pname, cls_name))
+            src = (new_texts or {}).get(cls_name.lower()) if new_texts else None
+            try:
+                if src is not None:
+                    new_text = src
+                elif decl is None:
+                    raise ValueError("--add needs the declaration (struct:NAME=FILE) or a tree that carries it "
+                                     "(--text-dir)")
+                else:
+                    anchor = class_body_anchor(old) if before is None else before
+                    new_text, _at = insert_declaration(old, decl, anchor)
+            except ValueError as exc:
+                problems.append("%s.%s: %s" % (pname, cls_name, exc))
+                continue
+            if new_texts is not None and cls_name.lower() in new_texts \
+                    and new_texts[cls_name.lower()] != new_text:
+                problems.append("%s: the tree's text and the derived text differ; an add inserts exactly one "
+                                "declaration" % cls_name)
+                continue
+            new_decls = [d for d in ust.parse_struct_decls(new_text) if d["name"].lower() == sname.lower()]
+            if len(new_decls) != 1:
+                problems.append("%s.struct %s: the text declares %d such structs"
+                                % (cls_name, sname, len(new_decls)))
+                continue
+            sdecl_add = new_decls[0]
+            inline_hit = next((v["name"] for v in
+                               uv.parse_class_vars(new_text, masked=uv.active_arms(new_text))[0]
+                               if v["span"][0] <= sdecl_add["start"] < v["span"][1]), None)
+            if inline_hit is not None:
+                problems.append("%s.struct %s is declared inline on `var %s`; add the `var` instead"
+                                % (cls_name, sname, inline_hit))
+                continue
+            new_index, link_next = add_struct_export(pkg, kinds, blobs, hit, cls_name, sname, sdecl_add, new_text,
+                                                     pname, st, problems, link=link, name_flags=name_flags)
+            if new_index is None:
+                continue
+            rec_flags = export_flags(pkg, kinds)
+            name_index = pkg.exports[new_index]["name"]
+            st["struct_added"] = st.get("struct_added", 0) + 1
+            if new_texts is None:
+                new_texts = {}
+            new_texts[cls_name.lower()] = new_text
+            if kid["index"] not in text_written:
+                st["texts"] += 1
+                if new_text != old:
+                    st["texts_changed"] += 1
+                    if len(text_payload(raw, new_text)) != len(raw):
+                        st["texts_resized"] += 1
+            blobs[kid["index"]] = text_payload(raw, new_text)
+            text_written[kid["index"]] = new_text
+            added[new_index] = (cls_name, "struct:" + sname, len(old), len(new_text), 0, sdecl_add["start"], 0,
+                                link_next, rec_flags, "struct", name_index, 0, "")
+            st["added"] += 1
+            continue
         dname = delegate_spec(fname)
         if dname is not None:
             # A `delegate NAME(...);` declaration is two class-chain records: a callable `Function` (with its
@@ -6169,7 +8862,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if bad:
                 problems.append(bad)
                 continue
-            hcls = property_class_import(pkg, "DelegateProperty")
+            hcls = record_class(pkg, "DelegateProperty")
             if hcls is None:
                 problems.append("%s: the imports name no DelegateProperty record class" % pname)
                 continue
@@ -6332,11 +9025,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["add_rows"] = st.get("add_rows", 0) + 1
             for i0, (kname, kkind, ktype, kflags, kdim) in enumerate(kids_specs):
                 kname_idx = _deleg_name(kname)
-                kcls = property_class_import(pkg, kkind)
+                kcls = record_class(pkg, kkind)
                 if kcls is None:
                     problems.append("%s: the imports name no %s record class" % (pname, kkind))
                     break
-                kref = type_reference(pkg, kinds, ktype) if ktype else 0
+                kref = resolve_or_import(pkg, kinds, ktype) if ktype else 0
                 kmeta = type_reference(pkg, kinds, "Class") if kkind == "ClassProperty" else 0
                 knext = kid_index[i0 + 1] if i0 + 1 < len(kid_index) else 0
                 kpayload = property_payload(knext, kflags, kref, kdim, kmeta, kkind)
@@ -6619,7 +9312,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         blobs[kid["index"]] = text_payload(raw, new_text)
         text_written[kid["index"]] = new_text
         for i, (kname, kkind, ktype, kflags, kdim) in enumerate(kids):
-            kcls = property_class_import(pkg, kkind)
+            kcls = record_class(pkg, kkind)
             if kcls is None:
                 problems.append("%s: the imports name no %s" % (pname, kkind))
                 break
@@ -6628,7 +9321,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 kname_index = len(pkg.names)
                 pkg.names.append((kname, NAME_FLAGS if name_flags is None else name_flags))
                 st["add_names"] += 1
-            kref = type_reference(pkg, kinds, ktype) if ktype else 0
+            kref = resolve_or_import(pkg, kinds, ktype) if ktype else 0
             kmeta = type_reference(pkg, kinds, "Class") if kkind == "ClassProperty" else 0
             knext = kid_index[i + 1] if i + 1 < len(kid_index) else 0
             kpayload = property_payload(knext, kflags, kref, kdim, kmeta, kkind)
@@ -6852,8 +9545,9 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                             # A Net function carries a `RepOffset` u16 after its FunctionFlags word and a
                             # non-Net one does not: the flip changes the tail by two bytes. The value is the
                             # expanded offset of the condition expression that `replication { }` entry names,
-                            # in the class's own Script (`docs/UNKNOWNS.md` U67); the class Script itself is
-                            # only written when the condition list is unchanged (`condition_problem`).
+                            # in the class's own Script (`docs/UNKNOWNS.md` U67); the class Script is written
+                            # from the emitter's stream when the edit changed a condition or the entry list
+                            # (`apply_class_script_edits`), so the offset is the compiled one when present.
                             net_flip = True
                             if keep_sizes:
                                 problems.append("%s.%s: the edit %s the function's Net bit, which %s the "
@@ -6863,8 +9557,9 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                                                 % (cls, fname, "sets" if rep_new & 0x40 else "clears",
                                                    "adds" if rep_new & 0x40 else "drops"))
                                 continue
+                            cstarts = compiled_class_starts(pkg, cls)
                             cprob = urep.condition_problem(ffr.live_text(old_text), ffr.live_text(new_text))
-                            if cprob:
+                            if cprob and cstarts is None:
                                 problems.append("%s.%s: %s" % (cls, fname, cprob))
                                 continue
                             if ce is None:
@@ -6878,7 +9573,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                                 # writes the sentinel rather than a condition start of its own class.
                                 rep_val = 0xFFFF
                             elif rep_new & 0x40:
-                                starts = class_script_starts(pkg, ce, cls)
+                                starts = cstarts if cstarts is not None else class_script_starts(pkg, ce, cls)
                                 ifs = [en_ for en_ in urep.block_entries(ffr.live_text(new_text)) if en_["has_if"]]
                                 hits = [k for k, en_ in enumerate(ifs) if fname.lower() in en_["names"]]
                                 if starts is None:
@@ -6961,6 +9656,12 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                         st["pairs_differ"] += 1
                     if text_moved or (new_w1, new_w2) == (w1, w2):
                         new_payload = set_pair(new_payload, name_end, new_w1, new_w2)
+        if old_body is not None and body != old_body:
+            # A text edit whose compiled body differs from the shipped bytes (a call site moved with a
+            # signature change, a statement rewritten) legitimately changes its reference operands; the
+            # drop's ref-identity check compares surviving bodies against the shipped ones and has to skip it.
+            st.setdefault("body_edited_funcs", set()).add(
+                (cls.lower(), (state or "").lower(), fname.lower()))
         blobs[idx] = bytes(new_payload)
         written[idx] = body
         shipped[idx] = payload
@@ -7140,6 +9841,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 st["defaults_renumbered_refs"] = st.get("defaults_renumbered_refs", 0) + moved
         blobs[e["index"]] = payload
         defaults_written[e["index"]] = (start, payload[start:start + len(stream)])
+
+    # A default tag for a property name the shipped table lacks used a pending index -- the writer's
+    # append position at the add path above (`tools/uscript-defaults.py`'s `pending.csv`). The append is
+    # the writer's own, so check it landed at the index the tag names instead of trusting two tools agree.
+    pending_bad = pending_problem(pkg, pending)
+    if pending_bad:
+        problems.append(pending_bad)
 
     # A dropped `var` whose class block set it: the spliced stream must no longer carry a tag naming it. The
     # defaults text is compiled from the merged tree with the line cut (`@DROP`), so a stream that still sets
@@ -7322,12 +10030,22 @@ def verify(path, written, shipped, text_written=None, defaults_written=None, exp
                           and e["outer"] == cls["index"] + 1
                           and b_names.get(e["index"] + 1, "").lower() == state.lower()), None)
         vname = var_spec(fname)
+        sname = struct_spec(fname)
+        ename = enum_spec(fname)
         if vname is not None:
             still = [e for e in back.exports
                      if (b_kinds.get(e["index"] + 1) in PROPERTY_KINDS
                          or b_kinds.get(e["index"] + 1) == "PointerProperty")
                      and cls is not None and e["outer"] == cls["index"] + 1
                      and b_names.get(e["index"] + 1, "").lower() == vname.lower()]
+        elif sname is not None:
+            still = [e for e in back.exports if b_kinds.get(e["index"] + 1) == "Struct"
+                     and cls is not None and e["outer"] == cls["index"] + 1
+                     and b_names.get(e["index"] + 1, "").lower() == sname.lower()]
+        elif ename is not None:
+            still = [e for e in back.exports if b_kinds.get(e["index"] + 1) == "Enum"
+                     and cls is not None and e["outer"] == cls["index"] + 1
+                     and b_names.get(e["index"] + 1, "").lower() == ename.lower()]
         else:
             still = [e for e in back.exports if b_kinds.get(e["index"] + 1) == "Function"
                      and owner is not None and e["outer"] == owner["index"] + 1
@@ -7680,6 +10398,7 @@ def package_paths(args):
 def run(args):
     bodies, conflicts, counts = emit_bodies(args.emit_dir)
     state_codes = emit_state_codes(args.emit_dir)
+    class_scripts = emit_class_scripts(args.emit_dir)
     if counts.get("bad-hex"):
         print("FAIL uscript-package: %d row(s) in the emitter's output are not hex" % counts["bad-hex"])
         return 1
@@ -7759,6 +10478,8 @@ def run(args):
         seen_packages.add(pname[:-2].lower())
         defaults, sub_defaults = (defaults_streams(args.defaults_dir, os.path.basename(path)[:-2])
                                   if args.defaults_dir else (None, None))
+        pending = (pending_names(args.defaults_dir, os.path.basename(path)[:-2])
+                   if args.defaults_dir else None)
         add_specs = adds.get(pname[:-2].lower()) if adds else None
         use_bodies = bodies
         compiled = {}
@@ -7768,14 +10489,14 @@ def run(args):
             # against the tree, and carry the body it compiled into the real pass.
             missing = [sp for sp in add_specs
                        if var_spec(sp[2]) is None and enum_spec(sp[2]) is None
-                       and delegate_spec(sp[2]) is None
+                       and delegate_spec(sp[2]) is None and struct_spec(sp[2]) is None
                        and (pname.lower(), sp[0].lower(), (sp[1] or "").lower(), sp[2].lower()) not in bodies]
             if missing:
                 placeholder, st_ph = rebuild_package(
                     path, bodies, conflicts, shifts, args.refresh_pairs, args.text_dir, defaults,
                     drops.get(pname[:-2].lower()) if drops else None, add_specs, flags_given, PLACEHOLDER,
                     int(args.name_flags, 0) if args.name_flags else None, at, repare, link,
-                    sub_defaults=sub_defaults)
+                    sub_defaults=sub_defaults, pending=pending)
                 if placeholder is None:
                     row = {c: "" for c in COLUMNS}
                     row["package"] = pname
@@ -7826,7 +10547,8 @@ def run(args):
                                     bytes.fromhex(args.body.replace(" ", "")) if args.body else None,
                                     int(args.name_flags, 0) if args.name_flags else None, at, repare, link,
                                     sub_defaults=sub_defaults, keep_sizes=args.keep_payload_sizes,
-                                    state_code=state_codes)
+                                    state_code=state_codes, pending=pending,
+                                    class_scripts=class_scripts)
         if compiled:
             st["add_emitted"] = len(compiled)
             st["add_emitted_stubs"] = sum(1 for b in compiled.values() if b == PLACEHOLDER)
@@ -7859,7 +10581,8 @@ def run(args):
                                                  changed=st.get("sig_edited_exports"))
             if not st.get("relax_gone"):
                 ref_problems, ref_counts = verify_ref_identity(
-                    target, path, st["dropped_set"], edited_funcs=st.get("sig_edited_funcs"),
+                    target, path, st["dropped_set"],
+                    edited_funcs=(st.get("sig_edited_funcs") or set()) | (st.get("body_edited_funcs") or set()),
                     changed_exports=st.get("sig_edited_exports"))
                 problems = problems + ref_problems
                 st["ref_identity"] = ref_counts
@@ -7901,7 +10624,7 @@ def run(args):
                       % (st["super_remapped"], next(iter(st["super_remaps"].values()))))
         notes = []
         if st.get("sig_cut"):
-            notes.append("cut %d signature record(s): %s"
+            notes.append("cut %d record(s): %s"
                          % (st["sig_cut"], ",".join(st.get("sig_cut_names") or [])))
         if st.get("cascade_children"):
             # A row that removed records the command did not name has to say so: `dropped 1` beside an export
@@ -8241,6 +10964,7 @@ def run_roundtrip(args, bodies, conflicts):
             vname = var_spec(fname)
             ename = enum_spec(fname)
             dname = delegate_spec(fname)
+            sname = struct_spec(fname)
             pexp = None
             if vname is not None and cls_export is not None:
                 vc = var_declaration_export(pkg0, kinds, cls_export, vname)
@@ -8250,6 +10974,10 @@ def run_roundtrip(args, bodies, conflicts):
                 ec = enum_declaration_export(pkg0, kinds, cls_export, ename)
                 if len(ec) == 1:
                     pexp = ec[0]
+            elif sname is not None and cls_export is not None:
+                sc = struct_declaration_export(pkg0, kinds, cls_export, sname)
+                if len(sc) == 1:
+                    pexp = sc[0]
             try:
                 if vname is not None:
                     decl, nxt, cut_at = var_declaration_text(texts[key][0] if key else "", vname)
@@ -8257,6 +10985,8 @@ def run_roundtrip(args, bodies, conflicts):
                     decl, nxt, cut_at = enum_declaration_text(texts[key][0] if key else "", ename)
                 elif dname is not None:
                     decl, nxt, cut_at = delegate_declaration_text(texts[key][0] if key else "", dname)
+                elif sname is not None:
+                    decl, nxt, cut_at = struct_declaration_text(texts[key][0] if key else "", sname)
                 else:
                     decl, nxt, cut_at = declaration_text(texts[key][0] if key else "", fname, state=exp_state)
             except ValueError as exc:
@@ -8293,10 +11023,50 @@ def run_roundtrip(args, bodies, conflicts):
                             at = [eexp[0]["index"] + 1] + at
                         else:
                             at = None
+                    elif inline.get("kind") == "struct" and cls_export is not None:
+                        sexp = struct_declaration_export(pkg0, kinds, cls_export, inline["name"])
+                        sdecl = next((x for x in ust.parse_struct_decls(texts[key][0] if key else "")
+                                      if x["name"].lower() == inline["name"].lower()
+                                      and vd["span"][0] <= x["start"] and x["end"] <= vd["span"][1]), None)
+                        if len(sexp) == 1 and sdecl is not None:
+                            seq = [sexp[0]["index"] + 1]
+                            snum = seq[0]
+                            for md in sdecl["members"]:
+                                mrec = next((k for k in pkg0.exports
+                                             if k["outer"] == snum
+                                             and kinds.get(k["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"})
+                                             and pkg0.name(k["name"]).lower() == md["name"].lower()), None)
+                                if mrec is None:
+                                    seq = None
+                                    break
+                                seq.append(mrec["index"] + 1)
+                                seq += [k["index"] + 1 for k in pkg0.exports if k["outer"] == mrec["index"] + 1]
+                            at = (seq + at) if seq is not None else None
+                        else:
+                            at = None
                 else:
                     at = None
             elif ename is not None:
                 at = [pexp["index"] + 1] if pexp is not None else None
+            elif sname is not None:
+                at = None
+                if pexp is not None:
+                    sd0 = next((x for x in ust.parse_struct_decls(texts[key][0] if key else "")
+                                if x["name"].lower() == sname.lower()), None)
+                    if sd0 is not None:
+                        seq = [pexp["index"] + 1]
+                        snum = seq[0]
+                        for md in sd0["members"]:
+                            mrec = next((k for k in pkg0.exports
+                                         if k["outer"] == snum
+                                         and kinds.get(k["index"] + 1) in (PROPERTY_KINDS | {"PointerProperty"})
+                                         and pkg0.name(k["name"]).lower() == md["name"].lower()), None)
+                            if mrec is None:
+                                seq = None
+                                break
+                            seq.append(mrec["index"] + 1)
+                            seq += [k["index"] + 1 for k in pkg0.exports if k["outer"] == mrec["index"] + 1]
+                        at = seq if seq is not None else None
             elif dname is not None:
                 at = delegate_record_positions(pkg0, kinds, cls_export, decl, dname)
             else:
@@ -9007,6 +11777,60 @@ def check(_args):
             return 1
         print("ok   uscript-package: defaults_streams reads the class manifest and the subobject table")
 
+        # A pending name from the defaults compiler: the reader takes the rows for its package only and the
+        # check refuses an index whose table entry spells another name (or is past the table).
+        with open(os.path.join(sd_dir, "pending.csv"), "w", newline="") as fh:
+            fh.write("package,class,name,index\n")
+            fh.write("Alpha,Panel,ProbeVal,22\nBeta,Other,ProbeOther,3\n")
+
+        class _NamePkg:
+            names = [("None",), ("Health",)]
+
+            def name(self, i):
+                if not 0 <= i < len(self.names):
+                    raise IndexError(i)
+                return self.names[i][0]
+
+        pn = pending_names(sd_dir, "Alpha")
+        if pn != [("panel", "ProbeVal", 22)]:
+            print("FAIL uscript-package: pending_names read %r" % (pn,))
+            return 1
+        _np = _NamePkg()
+        if pending_problem(_np, [("panel", "ProbeVal", 22)]) is None:
+            print("FAIL uscript-package: a pending index past the name table was not refused")
+            return 1
+        _np.names.append(("ProbeVal",))
+        if pending_problem(_np, [("panel", "ProbeVal", 22)]) is None:
+            print("FAIL uscript-package: a pending index that lands on the wrong name was not refused")
+            return 1
+        if pending_problem(_np, [("panel", "ProbeVal", 2)]) is not None:
+            print("FAIL uscript-package: a pending index that lands on its own name was refused: %r"
+                  % pending_problem(_np, [("panel", "ProbeVal", 2)]))
+            return 1
+        print("ok   uscript-package: pending_names reads one package, pending_problem checks the appended index")
+
+        # A pending row is appended at its recorded index before the add path runs, in index order, so two
+        # classes' added properties land on the two indices the defaults compiler predicted.
+        class _PendPkg:
+            names = [("None",), ("Health",)]
+
+            def name(self, i):
+                return self.names[i][0]
+
+        _pp = _PendPkg()
+        _pst = {}
+        if append_pending_names(_pp, [("panel", "ProbeTwo", 3), ("panel", "ProbeVal", 2)], _pst, "Alpha"):
+            print("FAIL uscript-package: appending two pending names was refused")
+            return 1
+        if [n for n, _f in _pp.names[2:]] != ["ProbeVal", "ProbeTwo"] or _pst.get("add_names") != 2:
+            print("FAIL uscript-package: pending names landed at %r (st %r)" % (_pp.names, _pst))
+            return 1
+        _bad = _PendPkg()
+        if not append_pending_names(_bad, [("panel", "ProbeVal", 3)], {}, "Alpha"):
+            print("FAIL uscript-package: a pending index past the table was not refused")
+            return 1
+        print("ok   uscript-package: append_pending_names places the pending rows at their recorded indices")
+
         # `--only` is the change loop's half of a `--dump` walk: it filters the directory to the named packages
         # (with or without `.u`, any case), refuses a name the dump does not carry rather than writing zero
         # packages and exiting 0, and leaves the unfiltered walk alone.
@@ -9153,6 +11977,113 @@ def check(_args):
         return 1
     print("ok   uscript-package: an inline-enum `var` add writes its `Enum` export and links it into the class")
 
+    # The `StructProperty` type word: 0x400000 exactly when the struct's closure declares a `string` or an
+    # `array<...>` member (measured 1,006 of 1,006 class-level records, inventory/struct_type_words.csv).
+    for sname, dmap, want_w in (
+            ("MixedStr", {"mixedstr": ["int", "string"]}, 0x400000),
+            ("MixedArr", {"mixedarr": ["array<int>"]}, 0x400000),
+            ("NestedStr", {"nestedstr": ["Inner"], "inner": ["string"]}, 0x400000),
+            ("PlainOnly", {"plainonly": ["int", "float", "name", "class<Actor>"]}, 0),
+            ("Join", {"join": ["A"], "a": ["B"], "b": ["byte"]}, 0)):
+        got_w = struct_type_word(sname, dmap)
+        if got_w != want_w:
+            print("FAIL uscript-package: struct_type_word(%s) reads 0x%X, want 0x%X"
+                  % (sname, got_w, want_w))
+            return 1
+    if struct_type_word("QueryData") != 0x400000 or struct_type_word("STest") != 0 \
+            or struct_type_word("struct BeaconInfo") != 0x400000 \
+            or type_word_checked("StructProperty", "QueryData") != 0x400000:
+        print("FAIL uscript-package: the struct type-word rule disagrees with the committed corpus")
+        return 1
+    _twpkg = types.SimpleNamespace(name=lambda i: ["None", "QueryData"][i], imports=[],
+                                   exports=[{"index": 0, "class": 0, "super": 0, "outer": 0, "name": 1}])
+    _es = element_spec(_twpkg, {1: "Struct"}, load_type_words(), "QueryData")
+    if _es != ("StructProperty", "QueryData", 0x400000, 0, 1):
+        print("FAIL uscript-package: element_spec of a struct with no census row reads %r" % (_es,))
+        return 1
+    print("ok   uscript-package: the StructProperty type word follows the struct's string/array closure "
+          "and the array element takes it")
+
+    # A record-class import and a struct type from another package are appended at the import table's end
+    # (existing negative indices unchanged): `ArrayProperty` on a package that never imported it, and a
+    # corpus struct (`Range`) whose owner class import gives the row its `outer` (docs/COMPILE.md).
+    class _ImpPkg:
+        def __init__(self):
+            self.names = [("None",), ("Core",), ("Engine",), ("Package",), ("Class",), ("Object",)]
+            self.imports = [
+                {"class_package": 1, "class": 4, "package": 0, "outer": 0, "name": 1},  # -1? keep below
+            ]
+            self.exports = []
+
+        def name(self, i):
+            return self.names[i][0]
+
+        def class_name_of(self, e):
+            return "Function"
+
+    _ip = _ImpPkg()
+    _ip.names = [("None",), ("Core",), ("Package",), ("Class",), ("Object",), ("Range",)]
+    _ip.imports = [
+        {"class_package": 1, "class": 2, "package": 0, "outer": 0, "name": 1},  # -1 Core Package
+        {"class_package": 1, "class": 3, "package": 0, "outer": 0, "name": 4},  # -2 Object Class
+    ]
+    _i1 = ensure_import(_ip, "ArrayProperty", "Class", "Core")
+    if _i1 != -3 or len(_ip.imports) != 3:
+        print("FAIL uscript-package: ensure_import appended %d, index %r" % (len(_ip.imports), _i1))
+        return 1
+    _row = _ip.imports[-1]
+    if (_ip.name(_row["name"]), _ip.name(_row["class"]), _ip.name(_row["class_package"]), _row["outer"]) \
+            != ("ArrayProperty", "Class", "Core", -1):
+        print("FAIL uscript-package: the property-class import row reads %r" % (_row,))
+        return 1
+    if ensure_import(_ip, "ArrayProperty", "Class", "Core") != -3 or len(_ip.imports) != 3:
+        print("FAIL uscript-package: ensure_import appended a duplicate row")
+        return 1
+    _i2 = ensure_import(_ip, "Range", "Struct", "Core", "Object")
+    _row2 = _ip.imports[-1]
+    if _i2 != -4 or (_ip.name(_row2["name"]), _ip.name(_row2["class"]), _row2["outer"]) \
+            != ("Range", "Struct", -2):
+        print("FAIL uscript-package: the struct import row reads %r at %r" % (_row2, _i2))
+        return 1
+    _ow = struct_owners().get("range")
+    if not _ow or _ow[0] != "Core" or _ow[1] != "Object" or _ow[2] != "Range":
+        print("FAIL uscript-package: struct_owners does not carry Range's owner: %r" % (_ow,))
+        return 1
+    _ip2 = _ImpPkg()
+    if property_kind("Range", _ip2, {}) != ("StructProperty", "Range"):
+        print("FAIL uscript-package: a corpus struct the package never named is not a StructProperty")
+        return 1
+    _ip3 = _ImpPkg()
+    if resolve_or_import(_ip3, {}, "Range") != -(len(_ip3.imports)) \
+            or _ip3.name(_ip3.imports[-1]["name"]) != "Range":
+        print("FAIL uscript-package: resolve_or_import did not append the struct import: %r" % (_ip3.imports,))
+        return 1
+    print("ok   uscript-package: a missing record-class or corpus-struct import is appended at the table's end")
+
+    # A drop's cascade is recorded in shipped numbering through `cur_to_shipped`, so a cut or a second drop
+    # before/after it keeps verify_identity's gone set and the signature-cut map agreeing.
+    _st = Stats()
+    _book = {"cur_to_shipped": [0, 1, 2, 3, 4]}
+    note_drop_cascade(_st, _book, {2})
+    note_drop_cascade(_st, _book, {3})
+    if _st["dropped_set"] != [2, 4] or _book["cur_to_shipped"] != [0, 2, 4]:
+        print("FAIL uscript-package: note_drop_cascade reads %r / %r"
+              % (_st["dropped_set"], _book["cur_to_shipped"]))
+        return 1
+    print("ok   uscript-package: a drop records its shipped gone set and folds cur_to_shipped")
+    # An inline `struct` var added by `--add` is admitted only when the run names it.
+    sbase = "class Probe extends Actor;\r\nfunction DoIt()\r\n{\r\n}\r\n"
+    sadd = sbase.replace("function DoIt()",
+                         "var struct ProbeInfo\r\n{\r\n\tvar string S;\r\n} ProbeStruct;\r\nfunction DoIt()", 1)
+    if uncompiled_edit_problem(sbase, sadd) is None:
+        print("FAIL uscript-package: an inline-struct var add was not refused without its name")
+        return 1
+    swhy = uncompiled_edit_problem(sbase, sadd, allowed=("var:ProbeStruct",))
+    if swhy is not None:
+        print("FAIL uscript-package: an inline-struct var add the run names was refused: %r" % swhy)
+        return 1
+    print("ok   uscript-package: an inline-struct var add is admitted by its var:NAME spec and refused otherwise")
+
     # A replicated `var` dropped and added back restores the exact `replication { }`/`persistent` name slices.
     rtext = ("class Probe extends Actor;\r\n"
              "replication\r\n"
@@ -9211,22 +12142,19 @@ def check(_args):
     if why is not None:
         print("FAIL uscript-package: a primitive `var` type edit was refused: %r" % why)
         return 1
-    sig_edit = base.replace("var int Count;", "var actor Count;", 1)
-    why = uncompiled_edit_problem(base, sig_edit)
-    if not why or "does not compile" not in why:
-        print("FAIL uscript-package: a non-primitive `var` type edit was admitted: %r" % why)
-        return 1
     if uv.prim_type_edit({"type": "int"}, {"type": "string"}) != ("IntProperty", "StrProperty") or \
             uv.prim_type_edit({"type": "int"}, {"type": "Actor"}):
         print("FAIL uscript-package: prim_type_edit reads the primitive table wrong")
         return 1
-    # a named reference type change (object/class/struct/enum) and an `array<X>` element change compile;
-    # scalar<->array and named<->array stay refused by the gate
+    # every scalar type change compiles (primitive, named, pointer, any mix), an `array<X>` element change,
+    # a scalar <-> array change and a delegate-type change (a `DelegateProperty` reference rewrite)
     nbase = ("class Probe extends Actor;\r\n"
              "var Actor Count;\r\n"
              "var class<Actor> Kind;\r\n"
              "var Vector Loc;\r\n"
              "var EShape Shape;\r\n"
+             "var int Num;\r\n"
+             "var pointer Ptr;\r\n"
              "var array<byte> Bytes;\r\n"
              "var array<Actor> Actors;\r\n")
     for old_t, new_t, label in (("var Actor Count;", "var Pawn Count;", "object type"),
@@ -9235,24 +12163,224 @@ def check(_args):
                                 ("var EShape Shape;", "var EOther Shape;", "enum type"),
                                 ("var array<byte> Bytes;", "var array<int> Bytes;", "array element type"),
                                 ("var array<Actor> Actors;", "var array<Pawn> Actors;",
-                                 "array object element type")):
+                                 "array object element type"),
+                                ("var int Num;", "var Actor Num;", "primitive -> named"),
+                                ("var Actor Count;", "var string Count;", "named -> primitive"),
+                                ("var int Num;", "var pointer Num;", "primitive -> pointer"),
+                                ("var pointer Ptr;", "var Actor Ptr;", "pointer -> named"),
+                                ("var Actor Count;", "var array<Actor> Count;", "named -> array"),
+                                ("var array<byte> Bytes;", "var byte Bytes;", "array -> scalar"),
+                                ("var EShape Shape;", "var array<EShape> Shape;", "enum -> array")):
         why = uncompiled_edit_problem(nbase, nbase.replace(old_t, new_t, 1))
         if why is not None:
             print("FAIL uscript-package: a %s edit was refused: %r" % (label, why))
             return 1
-    for old_t, new_t, label in (("var Actor Count;", "var array<Actor> Count;", "named -> array"),
-                                ("var array<byte> Bytes;", "var byte Bytes;", "array -> scalar"),
-                                ("var EShape Shape;", "var array<EShape> Shape;", "enum -> array")):
-        why = uncompiled_edit_problem(nbase, nbase.replace(old_t, new_t, 1))
-        if why is None or "does not compile" not in why:
-            print("FAIL uscript-package: a %s edit was not refused by name: %r" % (label, why))
+    dbase_t = ("class Probe extends Actor;\r\n"
+               "var delegate<OnDone> Handler;\r\n"
+               "var array<delegate<OnDone>> Handlers;\r\n")
+    for old_t, new_t, label in (("var delegate<OnDone> Handler;", "var delegate<OnOther> Handler;",
+                                 "delegate type"),
+                                ("var array<delegate<OnDone>> Handlers;",
+                                 "var array<delegate<OnOther>> Handlers;", "array delegate element")):
+        why = uncompiled_edit_problem(dbase_t, dbase_t.replace(old_t, new_t, 1))
+        if why is not None:
+            print("FAIL uscript-package: a %s edit was refused: %r" % (label, why))
             return 1
+    _dpkg = types.SimpleNamespace(
+        name=lambda i: ["none", "OnDone", "OnOther", "Probe"][i],
+        class_name_of=lambda e: "Class" if e["index"] == 0 else "Function",
+        exports=[{"index": 0, "outer": 0, "name": 3, "super": 0},
+                 {"index": 1, "outer": 1, "name": 1, "super": 0},
+                 {"index": 2, "outer": 1, "name": 2, "super": 0}],
+        imports=[], path="")
+    _dk = {1: "Class", 2: "Function", 3: "Function"}
+    if uv.delegate_type_edit({"type": "delegate<OnDone>"}, {"type": "delegate<OnOther>"}) != ("ondone", "onother") \
+            or uv.delegate_type_edit({"type": "delegate<OnDone>"}, {"type": "int"}) is not None \
+            or uv.array_type_edit({"type": "array<delegate<OnDone>>"},
+                                  {"type": "array<delegate<OnOther>>"}) != ("delegate<ondone>", "delegate<onother>") \
+            or kind_ref_list(_dpkg, _dk, "DelegateProperty", "OnDone") != [2] \
+            or kind_ref_list(_dpkg, _dk, "DelegateProperty", "OnOther") != [3] \
+            or type_word_checked("DelegateProperty", "OnDone") != 0x400000 \
+            or type_word("DelegateProperty", "OnDone", {}) != 0x400000 \
+            or element_spec(_dpkg, _dk, load_type_words(), "delegate<OnDone>") \
+            != ("DelegateProperty", "OnDone", 0x400000, 0, 2):
+        print("FAIL uscript-package: the delegate property rule does not resolve its Function export")
+        return 1
+    # A class declaration's modelled modifier words compile into its `ClassFlags` dword; the word set is
+    # exact two-sided on the corpus, and a comment word / config(arg) / extends change read as what they are.
+    _cd = class_declaration("// abstract\r\n/* noexport */ class Probe extends Actor abstract config(Engine);\r\n")
+    if _cd is None or _cd[0] != "Probe" or _cd[1] != "Actor" or _cd[3] != {"abstract", "config(engine)"} \
+            or class_flag_expected({"abstract", "exportstructs"}, ()) != 0x4001 \
+            or CLASS_FLAG_MASK != 0xCE07F5B \
+            or class_flag_expected({"safereplace"}, ()) != 0x40 \
+            or class_flag_expected((), ({"safereplace"},)) != 0x40 \
+            or class_flag_expected({"instanced"}, ()) != 0x200000 \
+            or class_flag_expected((), ({"instanced"},)) != 0x200000 \
+            or class_flag_expected({"dontcollapsecategories"}, ()) != 0 \
+            or class_flag_expected({"dontcollapsecategories"}, ({"collapsecategories"},)) != 0 \
+            or class_flag_expected({"collapsecategories"}, ()) != 0x2000 \
+            or class_flag_expected({"native"}, ()) != 0x12 \
+            or class_flag_expected((), ({"placeable"},)) != 0x200 \
+            or class_flag_expected({"notplaceable"}, ({"placeable"},)) != 0 \
+            or class_flag_expected({"placeable"}, ({"notplaceable"},)) != 0x200 \
+            or class_flag_expected({"perobjectconfig"}, ()) != 0x400 \
+            or class_flag_expected((), ({"perobjectconfig"},)) != 0x400 \
+            or class_flag_expected((), ({"abstract"},)) != 0 \
+            or class_flag_expected({"abstract"}, ({"editinlinenew"},)) != 0x1001 \
+            or class_flag_expected({"noteditinlinenew"}, ({"editinlinenew"},)) != 0 \
+            or class_flag_expected((), ({"noteditinlinenew"}, {"editinlinenew"})) != 0:
+        print("FAIL uscript-package: class_declaration/class_flag_expected reads %r (%r)"
+              % (_cd, class_flag_expected({"noteditinlinenew"}, ({"editinlinenew"},))))
+        return 1
+    _cbase_t = "class Probe extends Actor;\r\nvar int Count;\r\n"
+    for new_t, label in (("class Probe extends Actor abstract;", "abstract"),
+                         ("class Probe extends Actor noexport;", "noexport"),
+                         ("class Probe extends Actor abstract exportstructs;", "two words"),
+                         ("class Probe extends Actor transient;", "transient"),
+                         ("class Probe extends Actor editinlinenew;", "editinlinenew"),
+                         ("class Probe extends Actor placeable;", "placeable"),
+                         ("class Probe extends Actor notplaceable;", "notplaceable"),
+                         ("class Probe extends Actor native transient;", "two inherited words"),
+                         ("class Probe extends Actor config(Engine);", "config(arg)"),
+                         ("class Probe extends Actor hidecategories(object);", "hidecategories"),
+                         ("class Probe extends Actor showcategories(object);", "showcategories"),
+                         ("class Probe extends Actor safereplace;", "safereplace"),
+                         ("class Probe extends Actor instanced;", "instanced"),
+                         ("class Probe extends Actor dontcollapsecategories;", "dontcollapsecategories"),
+                         ("class Probe extends Actor within Actor;", "within"),
+                         ("class Probe extends Actor dependsOn(Actor);", "dependsOn"),
+                         ("class Probe extends Actor within Actor dependsOn(Actor);", "within+dependsOn")):
+        _cb2 = _cbase_t.replace("class Probe extends Actor;", new_t, 1)
+        if uncompiled_edit_problem(_cbase_t, _cb2) is not None:
+            print("FAIL uscript-package: a class declaration %s edit was refused: %r"
+                  % (label, uncompiled_edit_problem(_cbase_t, _cb2)))
+            return 1
+    for new_t, label in (("class Probe extends Actor editinline;", "unmodelled word"),
+                         ("class Probe extends Pawn;", "extends"),
+                         ("class Other extends Actor;", "name")):
+        _cb2 = _cbase_t.replace("class Probe extends Actor;", new_t, 1)
+        if uncompiled_edit_problem(_cbase_t, _cb2) is None:
+            print("FAIL uscript-package: a class declaration %s edit was not refused" % label)
+            return 1
+    _gw = class_group_words({"config(probe)", "hidecategories(object, lighting)",
+                             "showcategories(x)"})
+    if _gw != ("probe", ["object", "lighting"], ["x"]):
+        print("FAIL uscript-package: class_group_words read %r" % (_gw,))
+        return 1
+    if (class_depends_words({"dependson(gui)", "dependson(actor,pawn)"}) != ["actor", "gui", "pawn"]
+            or class_group_words({"dependson(gui)"}) != (None, [], [])):
+        print("FAIL uscript-package: class_depends_words read %r"
+              % (class_depends_words({"dependson(gui)", "dependson(actor,pawn)"}),))
+        return 1
+    _dsup = {("p", "c"): ("q", "b"), ("q", "b"): ("q", "a"), ("q", "a"): ("", ""),
+             ("p", "own"): ("p", "c")}
+    if (class_dependencies("p", "c", sup=_dsup) != ["p", "q"]
+            or class_dependencies("q", "b", sup=_dsup) != ["q"]
+            or class_dependencies("p", "own", sup=_dsup) != ["p", "q"]):
+        print("FAIL uscript-package: class_dependencies does not follow the ancestor package chain")
+        return 1
+    class _RP:
+        def __init__(self):
+            self.exports = [{"index": 0, "name": 0}]
+            self.imports = [{"name": 2, "class": 3, "class_package": 4, "package": 0, "outer": 0}]
+            self.names = ["Object", "Sample", "Actor", "Class", "Core", "Package"]
+            self.path = "Sample.u"
+        def name(self, i):
+            return self.names[i]
+    _rp = _RP()
+    if (resolve_class_ref(_rp, {1: "Class"}, "Object") != 1
+            or resolve_class_ref(_rp, {1: "Class"}, "Actor") != -1
+            or class_group_ref_name(_rp, -1) != "Actor"
+            or class_group_ref_name(_rp, 1) != "Object"):
+        print("FAIL uscript-package: resolve_class_ref/class_group_ref_name read the wrong reference")
+        return 1
+    if class_categories({"showcategories(movement)", "hidecategories(new)"},
+                        ({"hidecategories(movement,lighting)"},)) != ["lighting", "new"]:
+        print("FAIL uscript-package: class_categories does not follow the record list rule")
+        return 1
+    if (class_config_expected({"config(probe)"}, ({"config(ucmenu)"},)) != "probe"
+            or class_config_expected((), ({"config(ucmenu)"},)) != "ucmenu"
+            or class_config_expected((), ({"native"},)) != "System"):
+        print("FAIL uscript-package: class_config_expected does not follow the chain rule")
+        return 1
+    _gb = class_group_bytes([1, 2], -3, 2, [1])
+    _gp = parse_class_group(_gb, 0, len(_gb), 5)
+    if _gp != {"names": [1, 2], "ref": -3, "cfg": 2, "list": [1]}:
+        print("FAIL uscript-package: class_group_bytes/parse_class_group do not round-trip (%r)" % (_gp,))
+        return 1
+    if parse_class_group(_gb[:-1], 0, len(_gb) - 1, 5) is not None or \
+            parse_class_group(_gb, 0, len(_gb) - 1, 5) is not None:
+        print("FAIL uscript-package: parse_class_group does not require the group to end on stop")
+        return 1
+    _fpay = bytearray(b"\xaa" * 80)
+    _fpay[40:44] = struct.pack("<I", 0x02000001)
+    _fpay[44:60] = b"\x00" * 16
+    _fnew, _fwhy = rewrite_class_flags(bytes(_fpay), 40, class_flag_expected({"abstract"}, ()),
+                                       class_flag_expected({"abstract", "noexport"}, ()))
+    if _fwhy or struct.unpack_from("<I", _fnew, 40)[0] != 0x02000101:
+        print("FAIL uscript-package: rewrite_class_flags did not write the dword (%r %r)" % (_fwhy, _fnew))
+        return 1
+    if rewrite_class_flags(bytes(_fpay), 40, class_flag_expected({"noexport"}, ()),
+                           class_flag_expected({"noexport"}, ()))[1] is None:
+        print("FAIL uscript-package: rewrite_class_flags accepted a shipped word that disagrees")
+        return 1
+    _fpay2 = bytearray(b"\xaa" * 60)
+    _fpay2[30:34] = struct.pack("<I", 0x12 | 0x400)
+    _fpay2[34:50] = b"\x00" * 16
+    _fnew2, _fwhy2 = rewrite_class_flags(bytes(_fpay2), 30,
+                                         class_flag_expected({"native", "perobjectconfig"}, ()),
+                                         class_flag_expected({"native"}, ()))
+    if _fwhy2 or struct.unpack_from("<I", _fnew2, 30)[0] != 0x12:
+        print("FAIL uscript-package: rewrite_class_flags did not clear the word's bit (%r %r)"
+              % (_fwhy2, _fnew2))
+        return 1
+    _dwords = {("p", "root"): (), ("p", "base"): ("native", "safereplace"),
+               ("p", "kid"): ("native",), ("q", "far"): ("native",),
+               ("p", "own"): ("native", "safereplace")}
+    _dsup = {("p", "root"): ("", ""), ("p", "base"): ("p", "root"), ("p", "kid"): ("p", "base"),
+             ("q", "far"): ("p", "kid"), ("p", "own"): ("p", "base")}
+    _moved = changed_flag_descendants(("p", "base"), ("native", "safereplace"), ("native",),
+                                      words=_dwords, sup=_dsup)
+    if set(_moved) != {("p", "kid"), ("q", "far")} or \
+            changed_flag_descendants(("p", "base"), ("native", "safereplace"),
+                                     ("native", "safereplace", "abstract"),
+                                     words=_dwords, sup=_dsup) != {}:
+        print("FAIL uscript-package: changed_flag_descendants read %r (a descendant that spells the word "
+              "or an own-bit change must not move)" % (sorted(_moved),))
+        return 1
+    _nspecs = [{"num": None, "inner": None,
+                "nested": {"num": None, "specs": [{"num": None, "inner": None, "nested": None},
+                                                  {"num": None, "inner": {"num": None}, "nested": None}]}},
+               {"num": None, "inner": {"num": None}, "nested": None}]
+    if _assign_inline_numbers(_nspecs, 10) != 17 \
+            or _inline_chain_heads(_nspecs) != [10, 15] \
+            or _nspecs[0]["nested"]["num"] != 10 or _nspecs[0]["nested"]["specs"][0]["num"] != 11 \
+            or _nspecs[0]["nested"]["specs"][1]["inner"]["num"] != 13 \
+            or _nspecs[0]["num"] != 14 or _nspecs[1]["inner"]["num"] != 16:
+        print("FAIL uscript-package: inline struct numbering/chain heads read wrong")
+        return 1
+    if uv.simple_type_text("pointer") != "pointer" or uv.simple_type_text("array<byte>") is not None \
+            or uv.simple_type_text("delegate<OnDone>") is not None \
+            or uv.type_edit({"type": "int"}, {"type": "Actor"}) != ("int", "actor") \
+            or uv.type_edit({"type": "pointer"}, {"type": "Actor"}) != ("pointer", "actor") \
+            or uv.type_edit({"type": "int"}, {"type": "array<int>"}) \
+            or uv.scalar_array_edit({"type": "int"}, {"type": "array<Actor>"}) != ("to_array", "int", "actor") \
+            or uv.scalar_array_edit({"type": "array<byte>"}, {"type": "float"}) != ("to_scalar", "float", "byte") \
+            or uv.scalar_array_edit({"type": "array<byte>"}, {"type": "array<int>"}) \
+            or type_word_checked("PointerProperty", "") != 0x2000 \
+            or type_word_checked("StrProperty", "") != 0x400000 \
+            or type_word_checked("StructProperty", "NoSuchStruct") != 0 \
+            or type_flags(0x2002, 0x2002, 0x2002, 0x2000, 0) != 0x2002 \
+            or type_flags(0x2002, 0x2002, 0x2, 0x2000, 0) != 0x2 \
+            or type_flags(0x2, 0x2, 0x2, 0, 0x2000) != 0x2002 \
+            or type_flags(0x400002, 0x2, 0x2, 0x400000, 0) != 0x2:
+        print("FAIL uscript-package: the scalar/array type rules read wrong")
+        return 1
     if uv.ref_type_edit({"type": "Actor"}, {"type": "Pawn"}) != ("actor", "pawn") \
             or uv.ref_type_edit({"type": "int"}, {"type": "Actor"}) \
             or uv.ref_type_edit({"type": "array<byte>"}, {"type": "array<int>"}) \
             or uv.array_type_edit({"type": "array<byte>"}, {"type": "array<int>"}) != ("byte", "int") \
-            or uv.array_type_edit({"type": "byte"}, {"type": "int"}) \
-            or type_word_checked("StructProperty", "NoSuchStruct") != 0:
+            or uv.array_type_edit({"type": "byte"}, {"type": "int"}):
         print("FAIL uscript-package: ref_type_edit/array_type_edit reads the type rules wrong")
         return 1
     # a primitive record rewrite: the record's class, type word and references move; a record that does not
@@ -9308,6 +12436,11 @@ def check(_args):
     if (delegate_spec("delegate:OnDone") != "OnDone" or delegate_spec("var:Count") is not None
             or split_decl_spec("Probe.delegate:OnDone")[3] != "delegate:OnDone"):
         print("FAIL uscript-package: delegate_spec reads %r" % (delegate_spec("delegate:OnDone"),))
+        return 1
+    if (struct_spec("struct:Range2") != "Range2" or struct_spec("var:Count") is not None
+            or struct_spec("enum:EMode") is not None
+            or split_decl_spec("Probe.struct:Range2")[3] != "struct:Range2"):
+        print("FAIL uscript-package: struct_spec reads %r" % (struct_spec("struct:Range2"),))
         return 1
     if (enum_spec("enum:EMode") != "EMode" or enum_spec("var:Count") is not None
             or enum_spec("delegate:OnDone") is not None
@@ -9616,6 +12749,33 @@ def check(_args):
         if "inline" not in str(exc):
             print("FAIL uscript-package: drop_enum_declaration refused an inline enum as %r" % (exc,))
             return 1
+    sdrop = "class Probe extends Actor;\r\nstruct ProbeS\r\n{\r\n\tvar() int X;\r\n};\r\n"
+    scout, sinfo = drop_struct_declaration(sdrop, "ProbeS")
+    if scout != "class Probe extends Actor;\r\n" or sinfo != (len(sdrop) - len(scout), 4):
+        print("FAIL uscript-package: drop_struct_declaration cut %r (%r)" % (scout, sinfo))
+        return 1
+    sdecl_t, snext, sat = struct_declaration_text(sdrop, "ProbeS")
+    if sdecl_t != sdrop[len("class Probe extends Actor;\r\n"):] or sat != len("class Probe extends Actor;\r\n"):
+        print("FAIL uscript-package: struct_declaration_text read %r %r %r" % (sdecl_t, snext, sat))
+        return 1
+    if insert_declaration(scout, sdecl_t, "@%d" % sat)[0] != sdrop:
+        print("FAIL uscript-package: inserting a dropped `struct` back at its offset is not the original text")
+        return 1
+    if uncompiled_edit_problem(sdrop, scout, allowed=("struct:ProbeS",)) is not None:
+        print("FAIL uscript-package: a dropped `struct ProbeS` was refused: %r"
+              % uncompiled_edit_problem(sdrop, scout, allowed=("struct:ProbeS",)))
+        return 1
+    if uncompiled_edit_problem(sdrop, scout, allowed=("struct:Other",)) is None:
+        print("FAIL uscript-package: a struct removal the drop does not name was allowed")
+        return 1
+    try:
+        drop_struct_declaration("class P;\r\nvar struct S { var() int A; } V;\r\n", "S")
+        print("FAIL uscript-package: drop_struct_declaration cut an inline `var` struct")
+        return 1
+    except ValueError as exc:
+        if "inline" not in str(exc):
+            print("FAIL uscript-package: drop_struct_declaration refused an inline struct as %r" % (exc,))
+            return 1
     why = uncompiled_edit_problem(ebase, ebase.replace("EMode", "EOther"))
     if why is not None:
         print("FAIL uscript-package: renaming an enum declaration was refused: %r" % why)
@@ -9632,8 +12792,8 @@ def check(_args):
         print("FAIL uscript-package: a capital-`Var` primitive type edit was refused: %r" % why)
         return 1
     why = uncompiled_edit_problem(ibase, ibase.replace("Var config int Capital;", "Var config actor Capital;", 1))
-    if not why or "does not compile" not in why:
-        print("FAIL uscript-package: a capital-`Var` non-primitive type edit was admitted: %r" % why)
+    if why is not None:
+        print("FAIL uscript-package: a capital-`Var` named type edit was refused: %r" % why)
         return 1
     # a `struct` block is a `Struct` export plus one property record per member: an edit may change the
     # struct's modifier words, its `extends` base (`Super`) and a member's modifiers/category or primitive
@@ -9656,6 +12816,16 @@ def check(_args):
     for old_s, new_s, label in (("\tvar config float Max;", "\tvar(Collision) float Max;", "struct member category"),
                                  ("\tvar() float Min;", "\tvar() editconst float Min;", "struct member modifier"),
                                  ("\tvar() float Min;", "\tvar() byte Min;", "struct member primitive type"),
+                                 ("\tvar() float Min;", "\tvar() actor Min;", "struct member named type"),
+                                 ("\tvar() float Min;", "\tvar() array<int> Min;", "struct member scalar->array"),
+                                 ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() byte Extra;",
+                                  "struct member add"),
+                                 ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() enum ENewX { E1 } F;",
+                                  "inline-enum struct member add"),
+                                 ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() struct InN { var int N; } G;",
+                                  "inline-struct struct member add"),
+                                 ("\tvar() float Min;\r\n", "", "struct member remove"),
+                                 ("\tvar config float Max;\r\n", "", "struct member remove with category"),
                                  ("struct native export Range3", "struct native Range3", "struct modifier"),
                                  ("struct native export Range3 extends Range2",
                                   "struct native export Range3 extends Range2x", "struct base")):
@@ -9663,11 +12833,22 @@ def check(_args):
         if why is not None:
             print("FAIL uscript-package: a %s edit was refused: %r" % (label, why))
             return 1
-    for old_s, new_s, label in (("\tvar() float Min;", "\tvar() actor Min;", "struct member non-primitive type"),
-                                 ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() byte Extra;",
-                                  "struct member add"),
-                                 ("\tvar() float Min;", "\tvar() repnotify float Min;",
+    snew = sbase + "struct ProbeS\r\n{\r\n\tvar() int X;\r\n};\r\n"
+    why = uncompiled_edit_problem(sbase, snew)
+    if not why or "struct declaration" not in why:
+        print("FAIL uscript-package: adding a struct declaration was not refused: %r" % why)
+        return 1
+    if uncompiled_edit_problem(sbase, snew, allowed=("struct:ProbeS",)) is not None:
+        print("FAIL uscript-package: a struct add the run names was refused: %r"
+              % uncompiled_edit_problem(sbase, snew, allowed=("struct:ProbeS",)))
+        return 1
+    if uncompiled_edit_problem(sbase, snew, allowed=("struct:Other",)) is None:
+        print("FAIL uscript-package: a struct add the run does not name was allowed")
+        return 1
+    for old_s, new_s, label in (("\tvar() float Min;", "\tvar() repnotify float Min;",
                                   "unfitted member modifier"),
+                                 ("\tvar() float Min;", "\tvar() float Min;\r\n\tvar() repnotify byte Extra;",
+                                  "unfitted struct member add modifier"),
                                  ("struct Range2\r\n", "struct abstract Range2\r\n",
                                   "unfitted struct modifier")):
         why = uncompiled_edit_problem(sbase, sbase.replace(old_s, new_s, 1))
@@ -9744,8 +12925,8 @@ def check(_args):
         print("FAIL uscript-package: a primitive `var` type edit under a dimension was refused: %r" % why)
         return 1
     why = uncompiled_edit_problem(dbase, dbase.replace("var int Count[4];", "var actor Count[4];", 1))
-    if not why or "does not compile" not in why:
-        print("FAIL uscript-package: a non-primitive `var` type edit under a dimension was admitted: %r" % why)
+    if why is not None:
+        print("FAIL uscript-package: a named `var` type edit under a dimension was refused: %r" % why)
         return 1
     rbase = ("class Probe extends Actor;\r\n"
              "var int Count;\r\n"
@@ -9772,6 +12953,85 @@ def check(_args):
     if not why or "changes replication condition" not in why:
         print("FAIL uscript-package: a changed replication condition was not refused: %r" % why)
         return 1
+    if uncompiled_edit_problem(rbase, rbase.replace("Role < ROLE_Authority", "Role != ROLE_Authority", 1),
+                               script_ok=True) is not None:
+        print("FAIL uscript-package: a changed replication condition the emitter compiled was refused")
+        return 1
+    rbase_add = rbase.replace("\treliable if ( Role < ROLE_Authority )",
+                              "\treliable if ( bNetOwner )\r\n\t\tExtra;\r\n"
+                              "\treliable if ( Role < ROLE_Authority )", 1)
+    _rwhy = uncompiled_edit_problem(rbase, rbase_add)
+    if not _rwhy or "replication condition" not in _rwhy:
+        print("FAIL uscript-package: an added replication condition entry was not refused by name: %r" % _rwhy)
+        return 1
+    if uncompiled_edit_problem(rbase, rbase_add, script_ok=True) is not None:
+        print("FAIL uscript-package: an added replication condition entry the emitter compiled was refused")
+        return 1
+    # `apply_replication_edits`: the 0x20 condition field is inserted, moved to its entry's compiled start and
+    # dropped with its last entry name.
+    class _FPkg(object):
+        def __init__(self, names, recs):
+            self._names = names
+            self.exports = recs
+            self.path = "Core.u"
+
+        def name(self, i):
+            return self._names[i]
+
+    _fp = _FPkg(["Probe", "Count", "Other"],
+                [{"index": 0, "outer": 1, "name": 1}, {"index": 1, "outer": 1, "name": 2}])
+    _fhit = {"index": 0, "name": 0}
+    _fkinds = {1: "IntProperty", 2: "IntProperty"}
+    _r_old = ("class P extends Actor;\r\nreplication\r\n{\r\n"
+              "\treliable if ( bNetOwner )\r\n\t\tCount;\r\n"
+              "\tunreliable if ( bDemo )\r\n\t\tOther;\r\n}\r\n")
+    _r_new = _r_old.replace("\treliable if ( bNetOwner )\r\n\t\tCount;\r\n", "")
+    _orig_css = class_script_starts
+    _saved = dict(_COMPILED_SCRIPTS)
+    try:
+        globals()["class_script_starts"] = lambda pkg, ce, cls: [0, 10]
+        _COMPILED_SCRIPTS.clear()
+        _COMPILED_SCRIPTS[("core", "probe")] = (b"", 0, [0])
+        _blobs = {0: property_payload(0, 0x20) + struct.pack("<H", 0),
+                  1: property_payload(0, 0x20) + struct.pack("<H", 10)}
+        _p1 = apply_replication_edits(_fp, _fkinds, _fhit, _r_old, _r_new, _blobs, Stats())
+        _b0, _b1 = _blobs[0], _blobs[1]
+        if _p1 or (struct.unpack_from("<I", _b0, 7)[0] & 0x20) or len(_b0) != len(property_payload(0, 0)) \
+                or struct.unpack_from("<H", _b1, 12)[0] != 0:
+            print("FAIL uscript-package: a removed entry did not drop/move the 0x20 fields: %r %r %r"
+                  % (_p1, _b0.hex(), _b1.hex()))
+            return 1
+        _r_new2 = ("class P extends Actor;\r\nreplication\r\n{\r\n"
+                   "\treliable if ( bDemo )\r\n\t\tOther;\r\n"
+                   "\treliable if ( bNetOwner )\r\n\t\tCount;\r\n}\r\n")
+        _COMPILED_SCRIPTS[("core", "probe")] = (b"", 0, [0, 10])
+        _blobs2 = {0: property_payload(0, 0x20) + struct.pack("<H", 0),
+                   1: property_payload(0, 0)}
+        _r_old2 = ("class P extends Actor;\r\nreplication\r\n{\r\n"
+                   "\treliable if ( bNetOwner )\r\n\t\tCount;\r\n}\r\n")
+        _p2 = apply_replication_edits(_fp, _fkinds, _fhit, _r_old2, _r_new2, _blobs2, Stats())
+        _c0, _c1 = _blobs2[0], _blobs2[1]
+        if _p2 or not (struct.unpack_from("<I", _c1, 7)[0] & 0x20) \
+                or struct.unpack_from("<H", _c1, 12)[0] != 0 \
+                or struct.unpack_from("<H", _c0, 12)[0] != 10:
+            print("FAIL uscript-package: an added entry did not insert/move the 0x20 fields: %r %r %r"
+                  % (_p2, _c0.hex(), _c1.hex()))
+            return 1
+    finally:
+        globals()["class_script_starts"] = _orig_css
+        _COMPILED_SCRIPTS.clear()
+        _COMPILED_SCRIPTS.update(_saved)
+    import tempfile as _tf
+    with _tf.TemporaryDirectory() as _td:
+        with open(os.path.join(_td, "class_script_emit.csv"), "w", newline="", encoding="utf-8") as _fh:
+            _fh.write("package,class,conditions,starts,ours,theirs,size_ours,size_theirs,verdict,reason\n")
+            _fh.write('(census),,1,,,,"1","1",modelled/identical,"identical 1"\n')
+            _fh.write("Engine.u,Actor,2,0+12,9a4700,9a4700,3,3,identical,\n")
+            _fh.write("Engine.u,Camera,1,,,,,,unlocated,no row\n")
+        _got = emit_class_scripts(_td)
+    if _got != {("engine", "actor"): (bytes.fromhex("9a4700"), 3, [0, 12])}:
+        print("FAIL uscript-package: emit_class_scripts reads %r" % (_got,))
+        return 1
     if _replication_regions(rbase) != [(rbase.index("replication"), rbase.index("}\r\n") + 1),
                                        (rbase.index("persistent"), rbase.index("Count;\r\nfunction") + 6)]:
         print("FAIL uscript-package: _replication_regions does not span the block and the persistent list")
@@ -9783,9 +13043,12 @@ def check(_args):
           "statement drop, a replication block or a persistent list, a "
           "declaration's signature (type, modifier, dimension, name, added, cut, array element or array<->scalar), "
           "refuses a state code block, an enum add, a declaration add/remove, a modifier outside the cutter's "
-          "list, a struct member set change, a scalar/array or delegate/pointer type change, admits a named "
-          "reference type change (object/class/struct/enum) and an `array<>` element change on a class `var` "
-          "or struct member, admits the declaration --drop/--add names, and reads a capital-`Var` declaration")
+          "list, a delegate-type change into its delegate Function reference, admits every scalar type "
+          "change (primitive/named/pointer), a struct "
+          "member added or removed, an `array<>` element change and a scalar <-> `array<>` change on a class "
+          "`var` or struct member, admits the declaration --drop/--add names, a replication entry added or "
+          "removed once the emitter compiled the class Script, writes its 0x20 condition fields, and reads a "
+          "capital-`Var` declaration")
     return 0
 
 
@@ -9822,7 +13085,9 @@ def run_tree_edits(args):
                               if delegate_spec(fname) is not None
                               else (drop_enum_declaration(text, enum_spec(fname))
                                     if enum_spec(fname) is not None
-                                    else drop_declaration(text, fname, state=state))))
+                                    else (drop_struct_declaration(text, struct_spec(fname))
+                                          if struct_spec(fname) is not None
+                                          else drop_declaration(text, fname, state=state)))))
         except (ValueError, OSError) as exc:
             print("FAIL uscript-package: --tree-drop %s: %s" % (spec, exc))
             bad += 1
@@ -9844,7 +13109,7 @@ def run_tree_edits(args):
             with open(declfile, encoding="utf-8", newline="") as fh:
                 decl = fh.read()
             if (var_spec(fname) is not None or enum_spec(fname) is not None
-                    or delegate_spec(fname) is not None):
+                    or delegate_spec(fname) is not None or struct_spec(fname) is not None):
                 anchor = class_body_anchor(text)
             else:
                 anchor = state_anchor(text, state) if state else None

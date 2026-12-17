@@ -6641,6 +6641,66 @@ def emit_state_code(tokens, env):
     code_wide = (_wide(out) if not labels else table_w + table_wide)
     script = out + b"\x47"
     return script, code_wide + 1, (table_w + 1 if labels else None), models
+
+
+def class_conditions(text):
+    """Token lists of the `if (...)` conditions of a class text's `replication { }` entries, in source order.
+
+    A class's serialised `Script` is the concatenation of one compiled expression per conditional entry of its
+    `replication { }` block, then the `0x47` marker (`docs/UNKNOWNS.md` U67). The conditions are the source
+    half: the tokens between the `if` entry's own parentheses, read from the same fan-out `tokens_of` produces
+    (comments skipped, unbuilt `#ifdef` arms dropped), so a `//`-commented entry is not a condition.
+    """
+    toks = tokens_of(text)
+    if toks is None:
+        raise Refused("the class text does not tokenise")
+    out, i = [], 0
+    while i < len(toks):
+        k, v = toks[i]
+        if k in ("keyword", "ident") and v.lower() == "replication" and i + 1 < len(toks) \
+                and toks[i + 1] == ("op", "{"):
+            depth, j = 1, i + 2
+            while j < len(toks) and depth:
+                if toks[j] == ("op", "{"):
+                    depth += 1
+                elif toks[j] == ("op", "}"):
+                    depth -= 1
+                j += 1
+            body = toks[i + 2:j - 1]
+            p = 0
+            while p < len(body):
+                kb, vb = body[p]
+                if kb in ("keyword", "ident") and vb.lower() == "if":
+                    q = p + 1
+                    if q < len(body) and body[q] == ("op", "("):
+                        e = _paren_end(body, q)
+                        if e is not None:
+                            out.append(body[q + 1:e])
+                            p = e + 1
+                            continue
+                p += 1
+            i = j
+        else:
+            i += 1
+    return out
+
+
+def emit_class_script(conds, env):
+    """`(stream, wide size, starts, models)` for a class's `replication { }` conditions in its `Script`.
+
+    Each condition is `emit_expr(cond, "bool", env)` -- the call an `if` statement's condition makes -- and a
+    short-circuit `Skip` word is measured from its right operand's own start, so a condition is
+    position-independent and they concatenate. `starts[k]` is the k-th condition's **wide** (in-memory) offset,
+    the value `RepOffset` and the `0x20` property field carry.
+    """
+    out, starts, models = b"", [], []
+    for cond in conds:
+        starts.append(_wide(out))
+        b, model = emit_expr(cond, "bool", env)
+        out += b
+        models.append(model)
+    stream = out + b"\x47"
+    return stream, _wide(stream), starts, models
 # ----------------------------------------------------------------------------------------------------------------
 # scoring against the dump
 
@@ -7159,6 +7219,20 @@ def _residue_cause(texts, name, state):
 _DIS_MODULE = None
 
 
+_UREP_MODULE = None
+
+
+def urep():
+    """`uscript-replication.py` as a module: its `script_slice` is the one class-Script reader."""
+    global _UREP_MODULE
+    if _UREP_MODULE is None:
+        spec = importlib.util.spec_from_file_location("sg1_uscript_replication",
+                                                      os.path.join(ROOT, "tools", "uscript-replication.py"))
+        _UREP_MODULE = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_UREP_MODULE)
+    return _UREP_MODULE
+
+
 def _dis():
     """`uscript-dis.py` as a module: the locator and the token walk are its own, one answer for both halves.
 
@@ -7556,6 +7630,21 @@ def _state_script(payload):
     return start, size, script, payload[len(payload) - 22:]
 
 
+def _class_script_rows():
+    """`(package, class)` lower-cased -> `class_record_chain.csv` row where a class `Script` was located."""
+    path = os.path.join(ROOT, "inventory", "class_record_chain.csv")
+    out = {}
+    if not os.path.exists(path):
+        return out
+    with open(path, newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            if str(row.get("script_store") or "").strip() in ("", "0") \
+                    or str(row.get("script_len") or "").strip() in ("", "0"):
+                continue
+            out[(row["package"].strip().lower(), row["class"].strip().lower())] = row
+    return out
+
+
 def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None, op_pairs_path=None):
     if op_pairs_path:
         _start_op_pairs()
@@ -7642,6 +7731,10 @@ def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None,
     table = dis.Table()
     rows, residue, refused, examples = [], [], [], {}
     state_rows = []
+    class_rows = []
+    chain_rows = _class_script_rows()
+    cfields = ["package", "class", "conditions", "starts", "ours", "theirs", "size_ours", "size_theirs",
+               "verdict", "reason"]
     state_fields = ["package", "class", "state", "labels", "models", "ours", "theirs", "size_ours", "size_theirs",
                     "label_offset_ours", "label_offset_theirs", "verdict", "reason"]
     tally = collections.Counter()
@@ -7921,6 +8014,70 @@ def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None,
                     row["label_offset_ours"], row["label_offset_theirs"])
             state_rows.append(row)
 
+        # A class's own `Script` is its `replication { }` conditions compiled (`docs/UNKNOWNS.md` U67): a third
+        # code region beside the `Function` bodies and the State scripts, written to its own artifact so
+        # `uscript_emit.csv`'s body census does not move.
+        for ei, e in enumerate(pkg.exports):
+            if pkg.class_name_of(e) != "Class":
+                continue
+            cls = pkg.name(e["name"])
+            text = texts_by_cls.get(cls.lower())
+            if text is None:
+                continue
+            try:
+                conds = class_conditions(text)
+            except Refused as exc:
+                class_rows.append({"package": fn, "class": cls, "conditions": "", "starts": "", "ours": "",
+                                   "theirs": "", "size_ours": "", "size_theirs": "", "verdict": "not-modelled",
+                                   "reason": str(exc)})
+                continue
+            if not conds:
+                continue
+            crow = chain_rows.get((pkg.package_name.lower(), cls.lower()))
+            row = {"package": fn, "class": cls, "conditions": str(len(conds)), "starts": "", "ours": "",
+                   "theirs": "", "size_ours": "", "size_theirs": "", "verdict": "", "reason": ""}
+            payload = pkg.data[e["offset"]:e["offset"] + e["size"]]
+            if crow is None:
+                row["verdict"] = "unlocated"
+                row["reason"] = "class_record_chain.csv locates no class Script for this class"
+                class_rows.append(row)
+                continue
+            try:
+                shipped = urep().script_slice(payload, crow)
+            except Exception as exc:                                    # noqa: BLE001 - reported per row
+                shipped = None
+            if shipped is None:
+                row["verdict"] = "unlocated"
+                row["reason"] = "the located class Script does not slice out of the payload"
+                class_rows.append(row)
+                continue
+            declared = int(crow["script_len"])
+            row["theirs"] = shipped.hex()
+            row["size_theirs"] = str(declared)
+            try:
+                ev = make_env(cls, "", "", 0, [], None)
+                stream, size, starts, _models = emit_class_script(conds, ev)
+            except Refused as exc:
+                row["verdict"] = "not-modelled"
+                row["reason"] = str(exc)
+                class_rows.append(row)
+                continue
+            except Exception as exc:                                    # noqa: BLE001 - a walk bug, reported
+                row["verdict"] = "not-modelled"
+                row["reason"] = "%s: %s" % (type(exc).__name__, exc)
+                class_rows.append(row)
+                continue
+            row["ours"] = stream.hex()
+            row["starts"] = "+".join(str(v) for v in starts)
+            row["size_ours"] = str(size)
+            if stream == shipped and size == declared:
+                row["verdict"] = "identical"
+            else:
+                row["verdict"] = "differ"
+                row["reason"] = "script %d vs %d bytes, size %d vs %d" % (
+                    len(stream), len(shipped), size, declared)
+            class_rows.append(row)
+
     rows.sort(key=lambda r: (r["package"], r["class"].lower(), r["state"].lower(), r["function"].lower()))
     census = {"package": "(census)", "class": "", "state": "", "function": "", "model": "census", "rettype": "",
               "source": "", "ours": str(tally["modelled"]), "theirs": str(tally["identical"]),
@@ -7948,6 +8105,21 @@ def score(tree, dump, out_dir, residue_dir=None, only=None, recovered_path=None,
     print("state code: %d State scripts, %d identical (%s)"
           % (len(state_rows), st_counts.get("identical", 0),
              "; ".join("%s %d" % kv for kv in st_counts.most_common())))
+    cpath = os.path.join(out_dir, "class_script_emit.csv")
+    class_rows.sort(key=lambda r: (r["package"], r["class"].lower()))
+    with open(cpath, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=cfields, lineterminator="\n")
+        w.writeheader()
+        cs = collections.Counter(r["verdict"] for r in class_rows)
+        w.writerow({"package": "(census)", "class": "", "verdict": "modelled/identical",
+                    "conditions": str(sum(int(r["conditions"]) for r in class_rows if r["conditions"])),
+                    "ours": str(cs["identical"]), "theirs": str(len(class_rows)),
+                    "reason": "; ".join("%s %d" % kv for kv in cs.most_common())})
+        for r in class_rows:
+            w.writerow({k: r.get(k, "") for k in cfields})
+    print("class script: %d classes, %d identical (%s)"
+          % (len(class_rows), cs.get("identical", 0),
+             "; ".join("%s %d" % kv for kv in cs.most_common())))
     residue.sort(key=lambda r: (r["package"], r["class"].lower(), r["state"].lower(), r["function"].lower()))
     causes = collections.Counter(r["cause"] for r in residue)
     jpath = os.path.join(out_dir, "uscript_emit_join.csv")
@@ -9530,6 +9702,38 @@ def check(args):
                 print("FAIL uscript-emit: state %s.%s reads %s against its own bytes"
                       % (r["class"], r["state"], r["verdict"]))
                 return 1
+    car = os.path.join(ROOT, "inventory", "class_script_emit.csv")
+    if os.path.exists(car):
+        with open(car, newline="", encoding="utf-8") as fh:
+            crows = list(csv.DictReader(fh))
+        ccensus = [r for r in crows if r["package"] == "(census)"]
+        cbody = [r for r in crows if r["package"] != "(census)"]
+        if len(ccensus) != 1:
+            print("FAIL uscript-emit: class_script_emit.csv carries %d census rows" % len(ccensus))
+            return 1
+        cidd = sum(1 for r in cbody if r["verdict"] == "identical")
+        if int(ccensus[0]["ours"]) != cidd or int(ccensus[0]["theirs"]) != len(cbody):
+            print("FAIL uscript-emit: class_script_emit.csv reads %d identical of %d against census %s/%s"
+                  % (cidd, len(cbody), ccensus[0]["ours"], ccensus[0]["theirs"]))
+            return 1
+        for r in cbody:
+            if r["verdict"] == "identical" and (r["ours"] != r["theirs"]
+                                               or r["size_ours"] != r["size_theirs"]):
+                print("FAIL uscript-emit: class %s.%s reads identical against different bytes"
+                      % (r["class"], r["package"]))
+                return 1
+    # a class text's replication conditions are read as token lists, and the compiled stream is the
+    # expression bytes plus the `0x47` marker (synthetic: a constant `true` is `27`).
+    ctext = ("class Probe extends Object;\r\nreplication\r\n{\r\n\treliable if (Role == ROLE_Authority)\r\n"
+             "\t\tFoo;\r\n\t// unreliable if (bComment) Bar;\r\n}\r\n")
+    _cs = class_conditions(ctext)
+    if len(_cs) != 1 or "".join(v for _k, v in _cs[0]) != "Role==ROLE_Authority":
+        print("FAIL uscript-emit: class_conditions reads %r" % (_cs,))
+        return 1
+    _stream, _size, _starts, _models = emit_class_script([[("keyword", "true")]], {"names": {}})
+    if _stream != b"\x27\x47" or _size != 2 or _starts != [0]:
+        print("FAIL uscript-emit: emit_class_script on `true` gives %r %r %r" % (_stream, _size, _starts))
+        return 1
     if not os.path.exists(ARTIFACT):
         print("ok uscript-emit: %d synthetic bodies, no artifact to check" % len(WANT))
         return 0

@@ -77,8 +77,8 @@ byte for byte), and a struct declaration's modifier words, name and member recor
 export (`tools/uscript-structs.py`, `inventory/struct_exports.csv`: **178 of 178** `Struct` exports, **854 of
 854** members; `StargateGame/StargateVehicle` edits build `StargateGame.u` 3,031,678 -> **3,031,688**;
 `IpDrv/MasterServerUplink`'s `MD5UpdateData` -> `MD5UpdateDataX` is 83,120 -> **83,143** bytes and reverses
-byte for byte), while a struct's member set stays refused (its `extends` base compiles into the `Super`,
-`docs/COMPILE.md`).
+byte for byte), and a struct member set edit compiles since the end of this page (its `extends` base compiles
+into the `Super`, `docs/COMPILE.md`).
 
 ## `--keep-size` writes the shape a boot has accepted (measured 2026-12-15)
 
@@ -151,8 +151,9 @@ it in the chain's property run at its
 declaration's text position. Measured (`tools/build.sh --target hybrid --emit`, every stage PASS, manifest
 **17 identical + 1 expected edit**): `--drop IpDrv/TcpLink.var:SendFIFO` (534 -> 532 exports, `IpDrv.u` 83,120 ->
 **83,029**) and `--add IpDrv/UdpGamespyQuery.var:ProbeCounter=file` (83,120 -> **83,193**); `--roundtrip` closes
-byte for byte on 8 of 10 sampled declarations, and two shapes are refused by name (an inline `struct` `var`, and
-an `array<>` element the type-word census has no row for).
+byte for byte on 8 of 10 sampled declarations, and the two shapes it refused by name are written now: an
+inline `struct` `var` adds its `Struct` export and member records, and an `array<>` struct element takes the
+struct-closure type word (the subsection at the end).
 
 **A default is edited one flag too, and a whole-block `--edit` compiles.** `--default-edit PACKAGE/CLASS.PROPERTY=VALUE`
 rewrites that line when stage 4b compiles the class's block (`tools/uscript-defaults.py --edits-file`) and stage 6
@@ -236,7 +237,7 @@ removed record and a return value gained or dropped are rebuilt or cut in the `C
 chain; `docs/COMPILE.md`), an `array<X>` element change rewrites its `Inner` record and a scalar <-> `array<>`
 change writes or drops it, and an addition beside a renamed or reordered sibling pairs by `align_specs`.
 A modifier outside the cutter's list stays refused by name; a `Net` flip compiles from the entry's condition
-offset in the class's own `Script`, while a changed condition is refused (`docs/COMPILE.md`).
+offset in the class's own `Script`, and a changed condition compiles since 2026-12-17 (`docs/COMPILE.md`).
 
 ## A `replication { }` block is a compiled region (measured 2026-12-16)
 
@@ -266,8 +267,9 @@ MinHeight;`) keeps the other names, cuts the comma declarator and removes the re
 3,446 -> **3,445** exports, `UWindow.u` 652,275 -> **652,235**, 715 pairs exact / 0 differ, **17 identical + 1
 expected edit**. Any other type change was refused by name at this section's commit. **Updated 2026-12-16:**
 a named reference type change (object/class/struct/enum) and an `array<X>` element type change compile for a
-class `var` and a struct member (`docs/COMPILE.md`); scalar <-> array, delegate and pointer changes stay
-refused. Nothing boots.
+class `var` and a struct member (`docs/COMPILE.md`); **updated later the same day:** every scalar type
+change (primitive, named, pointer), a scalar <-> `array<>` change and a delegate-type change compile too.
+Nothing boots.
 
 ## The two targets (PLAN 6.4)
 
@@ -568,8 +570,9 @@ inverse of the `--drop ...enum:`/`--drop ...delegate:` cuts and round-trip byte 
 --target hybrid --emit --add` (17 identical + 1 expected edit) `IpDrv/MasterServerUplink.enum:EProbe` gives
 `IpDrv.u` 83,120 -> 83,211 bytes and `GUI/GUIComponent.delegate:OnProbe` gives `GUI.u` 658,290 -> 658,498 bytes.
 **Updated 2026-12-16:** an inline `enum` `var`, a body-bearing `delegate` and a replicated `var` are added
-back in the subsection below; an inline `struct` `var`, a struct's member set and a middle name-table removal
-stay refused; nothing boots.
+back in the subsections below, and an inline `struct` `var` is added back in the subsection at the end;
+a struct's member set compiles since the end of this page; a middle name-table removal stays refused; nothing
+boots.
 
 
 ### An inline `enum` `var`, a body-bearing `delegate` and a replicated `var` are added back (measured 2026-12-16)
@@ -582,5 +585,148 @@ body-bearing delegate with the emitter's body, `FunctionFlags` `0x120002` and th
 `replication { }`/`persistent` name slice its drop cut (`Engine/Actor.var:LightType` 3,090,635 -> 3,090,320 ->
 3,090,635). Through `tools/build.sh --target hybrid --emit --add Engine/LevelInfo.var:LevelProbe=decl` (every
 stage PASS, manifest 17 identical + 1 expected edit) `Engine.u` is 3,090,635 -> **3,090,814** bytes, sha
-`9a54334485024c7d...`. An inline `struct` `var`, a struct's member set, a default tag on an added `var`, a
-changed replication condition and a middle name-table removal stay refused; nothing boots.
+`9a54334485024c7d...`. An inline `struct` `var` is added back in the subsection at the end; a struct's member
+set, a default tag on an added `var` and a middle name-table removal stay refused (a changed replication
+condition compiles since 2026-12-17, subsection at the end); nothing boots.
+
+
+### An inline `struct` `var` adds back, and a `StructProperty` type word is its closure (measured 2026-12-16)
+
+`--add PACKAGE/CLASS.var:NAME=FILE` writes an inline `struct` declaration's `Struct` export, its member
+records and the `var` record that references it; `--roundtrip` closes byte for byte on
+`IpDrv/ClientBeaconReceiver.var:Beacons` (83,120 -> 82,845 -> 83,120) and `Engine/TestInfo.var:ST`
+(3,090,635 -> 3,090,353 -> 3,090,635), and a probe add through `tools/build.sh --target hybrid --emit`
+passes every stage with manifest **17 identical + 1 expected edit** (`UWindow.u` 652,275 -> **652,506**).
+The `StructProperty` type word is a measured rule (`make struct-type-words`,
+`inventory/struct_type_words.csv`, **1,006 of 1,006**): `0x400000` iff the struct's closure declares a
+`string` or an `array<...>`; the writer reads the same `struct_type_word` for a struct-typed `var`/member, a
+struct type change and an `array<X>` element, so `--add IpDrv/MasterServerClient.var:QueryProbe=decl_arrayquery.uc`
+(`var(Query) array<QueryData> QueryProbe;`) builds every stage PASS (`IpDrv.u` 83,120 -> **83,239**, exports
+534 -> **536**). Nothing boots.
+
+
+### Every scalar type change and a scalar <-> `array<>` change compile (measured 2026-12-16)
+
+`tools/uscript-vars.py`'s `simple_type_text` / `type_edit` / `scalar_array_edit` and
+`tools/uscript-package.py`'s `rewrite_record_type` cover every scalar type change (primitive, named,
+`pointer`, any mix), an `array<X>` element type change and a scalar <-> `array<X>` change on a class `var`
+and a struct member; a scalar -> array appends the element's `Inner` record and an array -> scalar cuts it
+through the middle-drop renumber. Measured through `tools/build.sh --target hybrid --emit --edit` (every
+stage PASS, manifest **17 identical + 1 expected edit**, nothing boots): `IpDrv/ServerQueryClient`
+`bLANQuery` bool -> `array<bool>` 83,120 -> **83,157** (exports 534 -> 535); `IpDrv/TcpLink` `SendFIFO`
+`array<byte>` -> `byte` 83,120 -> **83,083** (exports 534 -> 533); `IpDrv/MasterServerLink` `LinkPtr`
+`pointer` -> `int` 83,120 -> **83,116**; `IpDrv/MasterServerUplink` `MatchID` `int` -> `TcpLink` 83,120 ->
+**83,126**; struct member changes in `IpDrv/MasterServerClient` (`Key` string -> `array<string>` 83,120 ->
+**83,157**, `Value` string -> `EQueryType` 83,120 -> **83,126**) and `UWindow/UWindowBase` (`HTMLStyle`
+`bCenter` bool -> `Texture` 652,275 -> **652,279**); `Editor/BrushBuilder` `VertexIndices` `array<int>` ->
+`int` 457,514 -> **457,477** (exports 384 -> 383). A delegate-type change, a class declaration modifier word
+(`ClassFlags`) and a struct member whose type is a nested inline struct or a delegate compile since
+2026-12-17 (`docs/COMPILE.md`); a struct's member set and a `var` added with a default edit compile since the
+end of this page; nothing boots.
+
+
+
+## Change-loop additions at the end of 2026-12-16
+
+Three gaps close in the change loop (`docs/COMPILE.md` carries the measurements): a `var` added with
+`--add ...var:NAME` writes its default tag when the run also passes `--default-edit` for it (the defaults
+compiler types the property from the merged tree and assigns its name a pending index, the writer checking its
+own append landed there); a `struct` declaration's member set compiles (a member record appended and linked at
+its declaration position, or relinked and cut through the middle-drop renumber; named and inline structs);
+and several signature-record removal cuts compile in one package (`book["cuts"]`, each pass renumbering the
+table as it stands). Nothing boots.
+
+
+### Added defaults across a package and edits beside a cut (measured 2026-12-16)
+
+Two classes' added `var`s with defaults now take successive pending name indices (the counter spans the
+package, and `append_pending_names` places the writer's appends at the recorded slots): `UWindow.u` 652,275 ->
+**652,422** bytes with `ProbeText,1388` and `ProbeTwo,1389`. Non-scalar defaults compile for an added `var`
+(`string`, `bool`, `float`, `Vector`, `Range`, `name`, object `None`, `class'...'`, enum: 652,275 -> 652,362 /
+652,419 / 652,590 on `UWindow`, 3,031,678 -> 3,031,766 / 3,031,760 on `StargateGame`). A struct member removal
+(`MasterServerClient.QueryData.Value`) and a signature cut (`BufferedTCPLink.GotMatch(int MatchData)` ->
+`GotMatch()`, call sites updated) now compile in one package: `IpDrv.u` 83,120 -> **82,998** bytes, 4 payloads
+resized, and an edited body is skipped by `verify_ref_identity` (`body_edited_funcs`) while unchanged bodies
+still compare. Every run: every stage PASS, manifest 17 identical + 1 expected edit, nothing boots. A cut
+beside `--drop`/`--add` composes since 2026-12-17 (`docs/COMPILE.md`).
+
+
+### A new `name` default, an array default and an inline-enum member compile (measured 2026-12-17)
+
+Three defaults/member boundaries closed in the change loop (`docs/COMPILE.md` carries the measurements). A
+`name` default whose value the name table lacks takes a pending index beside the added property's name
+(`ProbeNewName,1388` / `ProbeFreshName,1389`; `UWindow.u` 652,275 -> **652,371**, stream 9 -> 14 bytes). An
+array element line for a new array property inserts `PROPERTY(0)=VALUE` at declaration rank
+(`IpDrv/MasterServerUplink.var:ProbeArr` + `ProbeArr(0)=3`: 83,120 -> **83,229**, exports 534 -> 536, stream
+211 -> 220). A struct member's inline `enum` is exported with the member and cut with it: adding
+`var() enum EProbeMode { PM_A, PM_B } ProbeMode;` to `IpDrv/MasterServerClient`'s `QueryData` gives 83,120 ->
+**83,281** (exports 534 -> 536, names 445 -> 449, chain `Key -> Value -> QueryType -> EProbeMode -> ProbeMode
+-> 0`), while removing `Scale`'s `SheerAxis` member from `Core/Object` gives `Core.u` 79,165 -> **78,957**
+(exports 906 -> 904, chain `Scale -> SheerRate -> 0`). Every run: every stage PASS, manifest 17 identical + 1
+expected edit, nothing boots. An inline `struct` member compiles since 2026-12-17 (subsection at the end).
+
+### A standalone `struct` declaration drops and adds with its member records (measured 2026-12-17)
+
+`tools/uscript-package.py --drop PACKAGE/CLASS.struct:NAME` cuts the class text's `struct NAME { ... };`
+declaration (`drop_struct_declaration`) and removes its `Struct` export plus the outer cascade of member
+records (`array` `Inner` and inline enums included), relinking and renumbering like the `enum` drop; a record
+that still names the struct keeps it, refused by name. `--add PACKAGE/CLASS.struct:NAME=FILE` writes the
+declaration into the class text and builds the `Struct` export and member records through `add_struct_export`,
+linked into the class chain by declaration position. Through `tools/build.sh --target hybrid --emit` (every
+stage PASS, 17 identical + 1 expected edit) `--drop Core/Object.struct:ObjectArray` gives `Core.u` 79,165 ->
+**79,009** bytes (exports 906 -> 903, cascade 2 records) and `--add Core/Object.struct:ProbeStruct=FILE` gives
+79,165 -> **79,342** bytes (exports 906 -> 909, names 472 -> 473); `--roundtrip` closes byte for byte on
+`BoundingVolume` (`extends Box`) 79,165 -> 79,029 -> 79,165 and `ObjectArray` 79,165 -> 79,009 -> 79,165.
+Nothing boots; an inline-`struct` member stays refused and a struct another record names stays refused.
+
+
+### A cut beside `--drop`/`--add`, two drops and missing import rows compile (measured 2026-12-17)
+
+`tools/uscript-package.py`: `note_drop_cascade` maps a drop's cascade into shipped numbering through
+`book["cur_to_shipped"]` and the drop loop rebuilds `kinds`/`names` per spec, so a signature cut composes with
+`--drop`/`--add` and two drops compile in one package (`IpDrv` 83,120 -> 82,957 with `GotMatch` cut + `SendFIFO`
+dropped, -> 83,111 with `--add ProbeCut` beside the cut, -> 82,841 for the two drops). `ensure_import`/`record_class`
+append an import row at the table's end when the package lacks it: `UWindow` `--add ...var:ProbeArrWin` (`array<int>`)
+gives 652,275 -> 652,412 (imports 97 -> 98 `ArrayProperty`), and `--add ...var:ProbeRange` (`Range`) with
+`--default-edit ...ProbeRange=(Min=1.0,Max=2.0)` gives 652,275 -> 652,389 (import -98 `Range` Struct Core outer -9
+`Object`, names -> 1,390, struct defaults block compiled). Every run: every stage PASS, manifest 17 identical + 1
+expected edit, nothing boots.
+
+
+### A changed replication condition compiles into the class `Script` (measured 2026-12-17)
+
+`tools/uscript-emit.py` writes `inventory/class_script_emit.csv` (63 classes, 156 conditions, 62 identical,
+1 unlocated) and `tools/uscript-package.py` splices it: `--edit StargateGame/GameObject` (`Role ==
+ROLE_Authority` -> `Role != ROLE_Authority`) gives `StargateGame.u` 3,031,678 -> 3,031,678 with the Script's
+first token `9a` -> `9b`; `--edit Engine/Actor` (condition 4 gains `&& bNetDirty`) gives `Engine.u` 3,090,635
+-> 3,090,657, declared script size 1,652 -> 1,663, 49 `0x20` property fields and `DemoPlaySound`'s
+`RepOffset` shifted by +11. Every stage PASS, manifest 17 identical + 1 expected edit; nothing boots.
+
+
+### A struct member's inline `struct` compiles with the member (measured 2026-12-17)
+
+`--edit IpDrv/MasterServerClient` adding `var() struct ProbeInner { var int A; var() float B; } ProbeField;`
+inside struct `QueryData` gives `IpDrv.u` 83,120 -> 83,370 (exports 534 -> 538, names 445 -> 448, the
+`Struct` export `ProbeInner` with its members `A`/`B`, the member's `StructProperty` reference 535); removing
+it from that written package gives 83,162 with the exports back at 534 and the chain restored. Every stage
+PASS, manifest 17 identical + 1 expected edit; nothing boots.
+
+The class record's closing group is written too (measured 2026-12-17): `config(NAME)` is the record's
+`ConfigName` name index and `hidecategories(...)`/`showcategories(...)` its categories list (the chain rule
+`class_categories`, 984 of 984 located records; `ConfigName` 164 of 164), rewritten in place by
+`apply_class_group_edits` from `inventory/class_group_rule.csv`; a class whose group does not parse refuses
+those edits by name (`docs/COMPILE.md`). A raw latin-1 `--edit` file reads through `tree_texts`' fallback.
+
+
+### A class `config(...)` word is added or removed, and the closing group is located on 1,657 classes (measured 2026-12-17)
+
+The change loop's class group edits now cover 1,657 of 2,319 classes (984 tail-run + 673 located by the
+declaration rule) and follow `class_config_expected` (the nearest `config(NAME)` in the class chain, else
+`System`), so adding or removing a `config(...)` word compiles: `Engine/Player` -`config(User)` gives
+`Engine.u` 3,090,635 -> 3,090,619, and declaration-rule rows `Engine/PlayerInput` `config(User)` ->
+`config(System)` 3,090,636 and `Engine/LevelInfo` +`config(ProbeCfg)` 3,090,670 (names 10,406 -> 10,407),
+every stage PASS, manifest 17 identical + 1 expected edit, nothing boots. `safereplace`/`instanced` are
+inherited `ClassFlags` words (`Engine.Texture` 12-class subtree, `GUI.GUI` 236-class subtree; mask
+0xCE07F5B); an edit that would move a descendant's bits in another package is refused by name until the
+cascade is written (`Engine/Texture` -`safereplace` fails stage 6 `repack` rc=1 naming 11 descendants in
+engine, fire). `docs/COMPILE.md` and `docs/UNKNOWNS.md` U74/U75 carry the rules and the builds.

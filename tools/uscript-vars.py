@@ -169,6 +169,33 @@ def array_element_type(typ):
     return m.group(1).strip() if m else None
 
 
+_DELEGATE_TYPE = re.compile(r"^delegate\s*<\s*([A-Za-z_]\w*)\s*>$")
+
+
+def delegate_type_name(typ):
+    """The delegate name inside `delegate<X>`, or None (a `var` whose type is a delegate property)."""
+    t = norm_type_text(typ)
+    m = _DELEGATE_TYPE.match(t)
+    return m.group(1) if m else None
+
+
+def delegate_type_edit(a, b):
+    """`(old_delegate, new_delegate)` when two declarations change between delegate types, else None.
+
+    A `delegate<X>` property's record is a `DelegateProperty` whose type reference names the delegate's own
+    `Function` export, measured on the **80 of 80** shipped `DelegateProperty` records (the
+    `__<Name>__Delegate` holders, flags `0x400000`, `ArrayDim` 1, reference the `Function` export named
+    `Name`): so a `delegate<X>` -> `delegate<Y>` change is a reference rewrite, not a kind change.
+    """
+    ta, tb = norm_type_text(a.get("type")), norm_type_text(b.get("type"))
+    if ta == tb:
+        return None
+    da, db = delegate_type_name(a.get("type")), delegate_type_name(b.get("type"))
+    if not da or not db or da == db:
+        return None
+    return da, db
+
+
 def array_type_edit(a, b):
     """`(old_element, new_element)` when an `array<X>` declaration changes its element type, else None."""
     ta, tb = norm_type_text(a.get("type")), norm_type_text(b.get("type"))
@@ -178,10 +205,69 @@ def array_type_edit(a, b):
     if not ea or not eb or ea == eb:
         return None
     def ok(e):
-        return e in PRIM_PROPERTY_KINDS or named_type_name(e) is not None
+        return e in PRIM_PROPERTY_KINDS or named_type_name(e) is not None \
+            or delegate_type_name(e) is not None
     if not (ok(ea) and ok(eb)):
         return None
     return ea, eb
+
+
+def simple_type_text(typ):
+    """The normalised spelling of a scalar type this writer models (`byte`/`int`/`string`/.../`pointer`/named).
+
+    `array<...>` and `delegate<...>` return None: an array is a pair of records whose `Inner` record is written
+    by the array rules, and a delegate property's reference names a `Function` export. `enum E`/`struct S`
+    keywords are stripped so the type name compares with the package's own.
+    """
+    t = norm_type_text(typ)
+    t = re.sub(r"^(?:enum|struct)\s+", "", t).strip()
+    if t in PRIM_PROPERTY_KINDS or t == "pointer":
+        return t
+    if t.startswith(("array", "delegate")):
+        return None
+    if named_type_name(t) is not None:
+        return t
+    return None
+
+
+def type_edit(a, b):
+    """`(old_type, new_type)` when two scalar declarations change type and both are modelled, else None.
+
+    Covers a primitive <-> primitive, primitive <-> named/pointer and named <-> named/pointer change through
+    one rule (the record's kind, type word and reference list); an `array<...>` or `delegate<...>` side is not
+    a scalar edit and returns None (arrays go through `array_type_edit`/`scalar_array_edit`).
+    """
+    ta, tb = norm_type_text(a.get("type")), norm_type_text(b.get("type"))
+    if ta == tb:
+        return None
+    sa, sb = simple_type_text(a.get("type")), simple_type_text(b.get("type"))
+    if sa is None or sb is None or sa == sb:
+        return None
+    return sa, sb
+
+
+def scalar_array_edit(a, b):
+    """`(direction, scalar_type, element_type)` for a scalar <-> `array<X>` change, else None.
+
+    direction is `to_array` when the old declaration is the scalar, `to_scalar` when the old one is the array.
+    Both the scalar type and the element type must be a modelled scalar (`simple_type_text`); a delegate or a
+    nested array is refused by name.
+    """
+    ta, tb = norm_type_text(a.get("type")), norm_type_text(b.get("type"))
+    if ta == tb:
+        return None
+    ea, eb = array_element_type(a.get("type")), array_element_type(b.get("type"))
+    if (ea is None) == (eb is None):
+        return None
+    if ea is not None:
+        sa, se = simple_type_text(b.get("type")), simple_type_text(ea)
+        if sa is None or se is None:
+            return None
+        return "to_scalar", sa, se
+    sb, se = simple_type_text(a.get("type")), simple_type_text(eb)
+    if sb is None or se is None:
+        return None
+    return "to_array", sb, se
 
 
 def rule_bits(modifiers):
@@ -269,7 +355,9 @@ def _split_top(text):
     return segs
 
 
-VAR_START = re.compile(r"(?mi)^[ \t]*var\b")
+# A declaration need not start its line: an inline `struct` body written on one line (`var() struct S { var int A; } X;`)
+# has its members after a `{` or `;`, and depth 0 is what separates a class-level declaration from a body local.
+VAR_START = re.compile(r"(?mi)(?:^[ \t]*|\b)var\b")
 
 
 def parse_class_vars(text, masked=None):
@@ -575,6 +663,13 @@ def check(path):
         "} Shape;\n")[0]
     if not moved or moved[0]["inline"]["body_key"] == dm["shape"]["inline"]["body_key"]:
         print("FAIL uscript-vars: an inline enum's member list does not move its body key")
+        return 1
+    ol_decls, ol_prob = parse_class_vars("class Probe extends Object;\n"
+                                         "var() struct Outer { var int A; var() struct Inner { var int B; } In; } O;\n")
+    if ol_prob or len(ol_decls) != 1 or not ol_decls[0].get("inline") \
+            or ol_decls[0]["inline"]["name"] != "Outer" \
+            or ol_decls[0]["inline"]["body_key"] != "{ var int A; var() struct Inner { var int B; } In; }":
+        print("FAIL uscript-vars: a one-line nested inline struct reads %r" % (ol_decls,))
         return 1
     dims = parse_class_vars("class Probe extends Object;\nconst N = 4;\nvar int A[N];\nvar float B[3];\n"
                             "var string C;\n")[0]

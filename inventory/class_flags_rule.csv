@@ -1,0 +1,17 @@
+word,mode,negate,mask,classes,located,bad
+allowsavegame,inherited,dontsavegame,0x4000000,29,29,0
+collapsecategories,inherited,dontcollapsecategories,0x2000,26,22,0
+editinlinenew,inherited,noteditinlinenew,0x1000,176,164,0
+forcecleanup,inherited,,0x8000000,2,2,0
+instanced,inherited,,0x200000,1,0,0
+native,inherited,,0x12,396,351,0
+perobjectconfig,inherited,,0x400,2,2,0
+placeable,inherited,notplaceable,0x200,119,114,0
+safereplace,inherited,,0x40,1,1,0
+transient,inherited,,0x8,23,19,0
+abstract,own,,0x1,121,105,0
+cacheexempt,own,,0x800000,3,3,0
+exportstructs,own,,0x4000,7,7,0
+hidedropdown,own,,0x400000,1,1,0
+nativereplication,own,,0x800,21,20,0
+noexport,own,,0x100,44,35,0

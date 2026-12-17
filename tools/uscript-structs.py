@@ -26,9 +26,15 @@ The corpus rule was measured over all 178 `Struct` exports of the 18 packages (`
   `var(X)` (854 declared members: 0 missing modifier bits, 0 editable-bit disagreements, every declared
   Category agreeing with the record's category index);
 * the member's record kind is `property_kind()`'s answer for its declared type (the same function
-  `tools/uscript-package.py` writes a parameter/local record from).
+  `tools/uscript-package.py` writes a parameter/local record from);
+* a **`StructProperty` type word** is `0x400000` exactly when the struct's own or nested members
+  declare a `string` or an `array<...>`, 0 otherwise, and the rule is scored over the 1,006
+  class-level records (`--type-words`, `inventory/struct_type_words.csv`): **1,006 of 1,006** agree,
+  inline structs included (`BeaconInfo`, `STest`). The writer reads the same `struct_type_word` in
+  `tools/uscript-package.py`, so the census and the record it writes cannot drift.
 
     python3 tools/uscript-structs.py --census "$SG1_DUMP/System" -o inventory
+    python3 tools/uscript-structs.py --type-words -o inventory
     python3 tools/uscript-structs.py --check        # dump-free, writes nothing: `make ci`
 
 `--check` drives the parser and the edit rule on synthetic classes and validates the committed CSV's
@@ -125,8 +131,47 @@ def parse_struct_decls(text):
 
 
 def struct_spans(text):
-    """`[(start, end)]` for every struct block: the region the change loop compiles as a `Struct` export."""
-    return [(d["start"], d["end"]) for d in parse_struct_decls(text)]
+    """`[(start, end)]` for every struct block: the region the change loop compiles as a `Struct` export.
+
+    The span ends on the block's closing `}` plus its terminating `;` when one follows: a declaration the
+    change loop drops (`--drop PACKAGE/CLASS.struct:NAME`) takes the `;` with the block, so the gate's
+    outside-a-body comparison must not see the semicolon left over as a changed token (the rule `enum_spans`
+    carries for an `Enum`).
+    """
+    out = []
+    for d in parse_struct_decls(text):
+        e = d["end"]
+        if text.startswith(";", e):
+            e += 1
+        out.append((d["start"], e))
+    return out
+
+
+def _drop_inline_structs(decls):
+    """`decls` without a nested inline `struct` the parser also lists as a top-level declaration.
+
+    `parse_struct_decls` returns a member's inline `struct N { ... }` as a declaration of its own; it is the
+    member's type (an export the member add/remove writes or cuts), not a struct declaration the edit adds.
+    A declaration whose `start` lies inside another declaration's member span is dropped.
+    """
+    out = []
+    for d in decls:
+        inside = False
+        for o in decls:
+            if o is d:
+                continue
+            for m in o.get("members", ()):
+                sp = m.get("span")
+                il = m.get("inline") or {}
+                if sp and il.get("kind") == "struct" and il.get("name", "").lower() == d["name"].lower() \
+                        and sp[0] <= d["start"] <= sp[1]:
+                    inside = True
+                    break
+            if inside:
+                break
+        if not inside:
+            out.append(d)
+    return out
 
 
 def struct_flags_word(mods):
@@ -167,15 +212,19 @@ def struct_renames(old, new):
     return out
 
 
-def struct_edit_problem(old, new, renames=None):
+def struct_edit_problem(old, new, renames=None, allowed=()):
     """`None` when `new` changes only struct modifiers and existing members' modifiers/category; else why.
 
     The change loop compiles a struct's modifier words into its `StructFlags` dword, an `extends` base change
     into its export's `Super` value (the record's `super` and the front's slot 1, resolved by name against the
     package's `Struct` exports and imports by `tools/uscript-package.py`), and a member's modifiers or
-    `var(X)` category into that member's property record. A struct's name and member set are records of their
-    own (the `Struct` export and one property record per member), so adding, removing or renaming either is a
-    record-set edit that belongs to `--add`/`--drop`; a **primitive member type change** (`int` -> `float`,
+    `var(X)` category into that member's property record. A member the edit **adds or removes** is a record
+    of its own (the `Struct` export's `Children` chain holds one property record per member): the writer
+    appends one at its declaration position or cuts one through the middle-drop renumber
+    (`tools/uscript-package.py`), so the member set compiles too -- a member that declares its own inline
+    `enum` is an `Enum` export the writer builds beside the member record or cuts with it, and so is an
+    inline `struct` (a `Struct` export with its own member records). The struct's own name is still a rename
+    written by the writer's rename rule; a **primitive member type change** (`int` -> `float`,
     `string` -> `name`, ...) compiles through the `uscript-vars.prim_type_edit` rule and any other type
     change is refused by name; and a modifier word whose bit the measured table does not carry is refused by
     name rather than written with a guessed word.
@@ -183,6 +232,7 @@ def struct_edit_problem(old, new, renames=None):
     uv = _uv()
     try:
         olds, news = parse_struct_decls(old), parse_struct_decls(new)
+        olds, news = _drop_inline_structs(olds), _drop_inline_structs(news)
         sren = struct_renames(old, new)
     except (ValueError, IndexError, AttributeError) as exc:
         return "the struct declarations cannot be read for the edit check (%s)" % exc
@@ -200,13 +250,23 @@ def struct_edit_problem(old, new, renames=None):
     for d in list(olds) + list(news):
         if d["problems"]:
             return "struct %s: %s" % (d["name"], "; ".join(d["problems"]))
+    allow = {str(a).lower() for a in (allowed or ())}
     if set(om) != set(n_by_old):
         add = sorted(set(n_by_old) - set(om))
         gone = sorted(set(om) - set(n_by_old))
-        return ("the edit adds or removes a struct declaration (%s); a `Struct` export is a record of its own and "
-                "a text edit compiles an existing struct's modifiers and member records, not the set "
-                "(docs/COMPILE.md)"
-                % (", ".join(["+" + x for x in add] + ["-" + x for x in gone]) or "?"))
+        # A struct declaration the run's `--add`/`--drop` names (`struct:NAME`) or one declared inline on a
+        # `var` the run names (`var:NAME`) writes or cuts its own `Struct` export in the add/drop pass; the
+        # text edit only compiles an existing struct's modifiers and member records.
+        if all(x in allow for x in add) and all(x in allow for x in gone):
+            for x in add:
+                n_by_old.pop(x, None)
+            for x in gone:
+                om.pop(x, None)
+        else:
+            return ("the edit adds or removes a struct declaration (%s); a `Struct` export is a record of its own and "
+                    "a text edit compiles an existing struct's modifiers and member records, not the set "
+                    "(docs/COMPILE.md)"
+                    % (", ".join(["+" + x for x in add] + ["-" + x for x in gone]) or "?"))
     tr = dict(renames or {})
     for o, nd in sren.items():
         tr.setdefault(o, nd["name"])
@@ -222,12 +282,23 @@ def struct_edit_problem(old, new, renames=None):
         am = {d["name"].lower(): d for d in a["members"]}
         bm = {d["name"].lower(): d for d in b["members"]}
         if set(am) != set(bm):
-            add = sorted(set(bm) - set(am))
-            gone = sorted(set(am) - set(bm))
-            return ("the edit adds or removes a member of struct %s (%s); a member is a property record of its "
-                    "own, written by --add/--drop, not by editing the block (docs/COMPILE.md)"
-                    % (b["name"], (", ".join(["+" + x for x in add] + ["-" + x for x in gone]))[:160]))
-        for mn in sorted(am):
+            for mname in sorted(set(bm) - set(am)):
+                if bm[mname].get("inline") and bm[mname]["inline"].get("kind") not in ("enum", "struct"):
+                    return ("the edit adds struct %s's member %r with an inline `%s`; an inline type is an "
+                            "export of its own and only an inline `enum` or `struct` member is built here "
+                            "(docs/COMPILE.md)" % (b["name"], bm[mname]["name"], bm[mname]["inline"].get("kind")))
+                badm = uv.unfitted(bm[mname]["modifiers"])
+                if badm:
+                    return ("the added member %s.%s carries a modifier whose bit is not measured (%s); the "
+                            "writer refuses it rather than guessing a `PropertyFlags` word (docs/COMPILE.md)"
+                            % (b["name"], bm[mname]["name"], ", ".join(sorted(set(badm)))))
+            for mname in sorted(set(am) - set(bm)):
+                if am[mname].get("inline") and am[mname]["inline"].get("kind") not in ("enum", "struct"):
+                    return ("the edit removes struct %s's member %r that declares an inline `%s`; an inline "
+                            "type is an export of its own and only an inline `enum` or `struct` member is "
+                            "built here (docs/COMPILE.md)"
+                            % (b["name"], am[mname]["name"], am[mname]["inline"].get("kind")))
+        for mn in sorted(set(am) & set(bm)):
             da, db = am[mn], bm[mn]
             ia, ib = da.get("inline"), db.get("inline")
             if ia or ib:
@@ -244,10 +315,11 @@ def struct_edit_problem(old, new, renames=None):
             ta, _da_dim = uv.var_signature(da)
             tb, _db_dim = uv.var_signature(db)
             if ta != tb and not uv.type_renamed(da.get("type"), db.get("type"), tr) \
-                    and not uv.prim_type_edit(da, db) and not uv.ref_type_edit(da, db) \
-                    and not uv.array_type_edit(da, db):
+                    and not uv.type_edit(da, db) and not uv.array_type_edit(da, db) \
+                    and not uv.scalar_array_edit(da, db):
                 return ("the edit changes the type of struct %s's member %r to a type this writer does not "
-                        "compile (%s -> %s); a primitive type change compiles, any other type change is "
+                        "compile (%s -> %s); a scalar type change (primitive, named, pointer), an `array<>` "
+                        "element change and a scalar <-> `array<>` change compile, any other type change is "
                         "refused by name (docs/COMPILE.md)"
                         % (b["name"], da["name"], "/".join(uv.var_signature(da)),
                            "/".join(uv.var_signature(db))))
@@ -444,6 +516,53 @@ def write_csv(path, rows):
     return path
 
 
+TYPE_WORD_COLUMNS = ["package", "class", "property", "record", "declared_type", "flags",
+                     "type_word", "rule_word", "match"]
+
+
+def type_word_rows():
+    """One row per class-level `StructProperty` record: its type word against the struct-closure rule.
+
+    The record's type word is its flags minus the declaration's modifier/editable bits and the two bits the
+    replication block owns (`0x20`, `0x80000`), which is the `residual_bits` column's value without those;
+    the rule is `tools/uscript-package.py`'s `struct_type_word` (0x400000 iff the struct's own or nested
+    members declare a `string` or an `array<...>`). Measured over `inventory/class_var_records.csv`: 1,006 of
+    1,006 class-level StructProperty records agree.
+    """
+    usp = _module("usp_tw", "uscript-package.py")
+    path = os.path.join(ROOT, "inventory", "class_var_records.csv")
+    if not os.path.exists(path):
+        print("FAIL uscript-structs: inventory/class_var_records.csv is missing")
+        return None
+    rows = []
+    with open(path, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if r.get("kind") != "StructProperty":
+                continue
+            flags = int(r["flags"], 16)
+            tw = flags & ~(int(r.get("decl_bits") or "0", 16) | int(r.get("editable_bits") or "0", 16)
+                           | 0x20 | 0x80000) & 0xFFFFFFFF
+            rw = usp.struct_type_word(r.get("declared_type"))
+            rows.append({"package": r["package"], "class": r["class"], "property": r["property"],
+                         "record": r["record"], "declared_type": r["declared_type"], "flags": r["flags"],
+                         "type_word": "0x%x" % tw, "rule_word": "0x%x" % rw,
+                         "match": "yes" if tw == rw else "no"})
+    return rows
+
+
+def write_type_words(path):
+    rows = type_word_rows()
+    if rows is None:
+        return None, 1
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=TYPE_WORD_COLUMNS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    bad = sum(1 for r in rows if r["match"] != "yes")
+    return rows, bad
+
+
 def check(path):
     """Drive the parser, the flags rule and the edit rule synthetically, then validate the committed CSV."""
     base = ("class Probe extends Actor;\r\n"
@@ -473,6 +592,16 @@ def check(path):
     if any(d["problems"] for d in decls):
         print("FAIL uscript-structs: synthetic declarations carry a parse problem")
         return 1
+    oneline = ("class Probe extends Actor;\r\n"
+               "var() struct Outer { var int A; var() struct Inner { var int B; } In; } O;\r\n")
+    sods = {d["name"]: d for d in parse_struct_decls(oneline)}
+    if sorted(sods) != ["Inner", "Outer"] or any(d["problems"] for d in sods.values()) \
+            or [m["name"] for m in sods["Outer"]["members"]] != ["A", "In"] \
+            or not sods["Outer"]["members"][1].get("inline") \
+            or sods["Outer"]["members"][1]["inline"]["name"] != "Inner" \
+            or [m["name"] for m in sods["Inner"]["members"]] != ["B"]:
+        print("FAIL uscript-structs: a one-line nested inline struct reads %r" % (sods,))
+        return 1
     if len(struct_spans(base)) != 4:
         print("FAIL uscript-structs: synthetic class yields %d struct spans (want 4)" % len(struct_spans(base)))
         return 1
@@ -489,24 +618,52 @@ def check(path):
              "struct base"),
             ("\tvar() byte B;", "\tvar() config byte B;", "second member modifier"),
             ("\tvar() float X, Y;", "\tvar() float X[4], Y;", "member dimension change"),
-            ("\tvar() float X, Y;", "\tvar() byte X, Y;", "primitive member type change")):
+            ("\tvar() float X, Y;", "\tvar() byte X, Y;", "primitive member type change"),
+            ("\tvar() float X, Y;", "\tvar() actor X, Y;", "named member type change"),
+            ("\tvar() float X, Y;", "\tvar() array<actor> X, Y;", "member scalar->array"),
+            ("\tvar() array<byte> B;", "\tvar() byte B;", "member array->scalar"),
+            ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() byte E;", "member added"),
+            ("\tvar() byte B;\r\n", "", "member removed"),
+            ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() enum ENew { E1 } F;",
+             "inline-enum member added"),
+            ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() struct Inner { var int N; } G;",
+             "inline-struct member added")):
         why = struct_edit_problem(base, base.replace(old, new, 1))
         if why is not None:
             print("FAIL uscript-structs: a %s edit was refused: %r" % (label, why))
             return 1
-    # an inline enum on a struct member is the Enum rule's edit (enums are scored by uscript-enums), so a
-    # change inside it is not refused here; a member's own signature or set is.
+    # an inline enum on a struct member is the member's own Enum export (built by the writer); an inline
+    # struct member is still refused by name, and a change inside an inline enum is the Enum rule's edit.
     for old, new, label in (
-            ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() byte E;", "member added"),
-            ("\tvar() float X, Y;", "\tvar() actor X, Y;", "non-primitive member type change"),
+            ("\tvar() byte B;", "\tvar() byte B;\r\n\tvar() repnotify byte E;", "unfitted added member modifier"),
+            ("\tvar() byte B;", "\tvar() delegate<OnDone> B;", "delegate member type change"),
             ("\tvar() byte B;", "\tvar() repnotify byte B;", "unfitted member modifier"),
             ("struct Plain\r\n", "struct abstract Plain\r\n", "unfitted struct modifier")):
         why = struct_edit_problem(base, base.replace(old, new, 1))
         if why is None:
             print("FAIL uscript-structs: a %s was not refused" % label)
             return 1
+    inl = ("class Probe extends Actor;\r\n"
+           "struct WithInline\r\n{\r\n\tvar() byte B;\r\n\tvar() enum EIn { A } F;\r\n};\r\n")
+    if struct_edit_problem(inl, inl.replace("\tvar() enum EIn { A } F;\r\n", "")) is not None:
+        print("FAIL uscript-structs: removing a member that declares an inline enum was refused")
+        return 1
+    inl2 = ("class Probe extends Actor;\r\n"
+            "struct WithInline\r\n{\r\n\tvar() byte B;\r\n"
+            "\tvar() struct In2 { var int N; } G;\r\n};\r\n")
+    if struct_edit_problem(inl2, inl2.replace("\tvar() struct In2 { var int N; } G;\r\n", "")) is not None:
+        print("FAIL uscript-structs: removing a member that declares an inline struct was refused")
+        return 1
     if struct_edit_problem(base, base + "struct Extra\r\n{\r\n\tvar() byte Q;\r\n};\r\n") is None:
         print("FAIL uscript-structs: an added struct declaration was not refused")
+        return 1
+    extra_s = base + "struct Extra\r\n{\r\n\tvar() byte Q;\r\n};\r\n"
+    if struct_edit_problem(base, extra_s, allowed=("Extra",)) is not None:
+        print("FAIL uscript-structs: an inline struct add the run names was refused: %r"
+              % struct_edit_problem(base, extra_s, allowed=("Extra",)))
+        return 1
+    if struct_edit_problem(base, extra_s, allowed=("Other",)) is None:
+        print("FAIL uscript-structs: an inline struct add the run does not name was admitted")
         return 1
     renamed = base.replace("struct Plain\r\n", "struct Plain2\r\n", 1)
     if struct_edit_problem(base, renamed) is not None:
@@ -557,9 +714,34 @@ def check(path):
                 print("FAIL uscript-structs: %s.%s member ArrayDim %s of %s records follow their [n]"
                       % (row["package"], row["struct"], row["dim_ok"], row["dim_total"]))
                 return 1
+    tw_path = os.path.join(ROOT, "inventory", "struct_type_words.csv")
+    if not os.path.exists(tw_path):
+        print("FAIL uscript-structs: inventory/struct_type_words.csv is missing (run make struct-type-words)")
+        return 1
+    want_rows = type_word_rows()
+    if want_rows is None:
+        return 1
+    with open(tw_path, newline="", encoding="utf-8") as fh:
+        rd = csv.DictReader(fh)
+        if rd.fieldnames != TYPE_WORD_COLUMNS:
+            print("FAIL uscript-structs: struct_type_words.csv header is %r" % (rd.fieldnames,))
+            return 1
+        got_rows = list(rd)
+    if got_rows != want_rows:
+        bad = sum(1 for r in want_rows if r.get("match") != "yes")
+        print("FAIL uscript-structs: struct_type_words.csv is stale (%d rows vs %d recomputed, %d disagree)"
+              % (len(got_rows), len(want_rows), bad))
+        return 1
+    if any(r["match"] != "yes" for r in got_rows):
+        print("FAIL uscript-structs: %d struct type word(s) disagree with the struct-closure rule"
+              % sum(1 for r in got_rows if r["match"] != "yes"))
+        return 1
+    ntw = len(got_rows)
     print("ok   uscript-structs: %d Struct export(s) agree with their class text's declaration; the parser reads "
           "4 synthetic structs (a base, an inline one, native/export/init) and the StructFlags rule reads "
           "native|export=3" % n)
+    print("ok   uscript-structs: %d of %d StructProperty type words follow the struct-closure rule"
+          % (ntw, ntw))
     return 0
 
 
@@ -568,6 +750,9 @@ def main():
     ap.add_argument("--census", metavar="SYSTEM", help="the dump's System directory to walk")
     ap.add_argument("-o", "--out", default="inventory")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--type-words", action="store_true",
+                    help="write inventory/struct_type_words.csv: the class-level StructProperty type "
+                         "word against the struct-closure rule (from committed CSVs, no dump)")
     args = ap.parse_args()
     path = os.path.join(args.out, "struct_exports.csv") if args.out else os.path.join(ROOT, "inventory",
                                                                                       "struct_exports.csv")
@@ -575,8 +760,16 @@ def main():
         if not os.path.isabs(path):
             path = os.path.join(ROOT, path)
         return check(path)
+    if args.type_words:
+        tw_path = os.path.join(args.out, "struct_type_words.csv")
+        rows, bad = write_type_words(tw_path)
+        if rows is None:
+            return 1
+        print("%d of %d StructProperty type words match the struct-closure rule; wrote %s"
+              % (len(rows) - bad, len(rows), tw_path))
+        return 0 if bad == 0 else 1
     if not args.census:
-        print("FAIL uscript-structs: --census SYSTEM or --check is required")
+        print("FAIL uscript-structs: --census SYSTEM, --type-words or --check is required")
         return 2
     rows, st = census(args.census)
     write_csv(path, rows)
