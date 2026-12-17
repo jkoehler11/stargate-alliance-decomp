@@ -2254,3 +2254,50 @@ and `extends`/`within` changes stay refused.
 latin-1 convention compiles: `Engine/CacheManager` from a raw latin-1 file (one byte 0xA9) with
 `editinlinenew` added gives `Engine.u` 3,090,635 -> **3,090,650**, `ClassFlags` 0x11A -> 0x111A at the
 unchanged 95-byte class payload, every stage PASS, nothing boots.
+
+
+## A class declaration's `safereplace` and `instanced` words write their inherited `ClassFlags` bits (measured 2026-12-17)
+
+Two class modifier words are inherited bits, measured over the 2,204 located class records
+(`inventory/class_flags_rule.csv`): `safereplace` 0x40 (its one declaring class, `Engine.Texture`, and all
+**12** classes of its subtree -- 4 `Engine`, 7 `Fire` -- carry it), and `instanced` 0x200000 (`GUI.GUI` and
+all **236** classes of its subtree -- 139 `GUI`, 97 `StargateMenus`). `dontcollapsecategories` is modelled only
+as `collapsecategories`'s negation (clears 0x2000): `Engine.Texture` declares both it and `safereplace`, so a
+0x40 attribution is ambiguous by measurement. The mask is **0xCE07F5B**; the rule agrees on **2,204 of 2,204**
+located records (0 bad), and the census reproduces its two artifacts byte for byte.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest 17 identical + 1
+expected edit, nothing boots): `Engine/Texture` -`safereplace` gives `Engine.u` 3,090,635 -> **3,090,621**
+(`ClassFlags` 0x152 -> 0x112, text 2,871 -> 2,857), and `Engine/Material` +`dontcollapsecategories` gives
+**3,090,660** (`ClassFlags` 0x2112 unchanged -- the positive word is read first; text 2,240 -> 2,265, 4 pairs
+moved by exactly the text's length). The Texture build moved only the edited class's dword; its 11 descendants
+kept 0x40, so the writer now refuses that edit by name (the section below).
+
+## The closing group locates on 1,657 classes and a `config(...)` word is added or removed (measured 2026-12-17)
+
+The declaration rule (`tools/uscript-classgroup.py --census`) locates the class record's closing group on **673
+more** classes (984 tail-run + 673 = **1,657** of 2,319), each span ending exactly on `block_start` with the
+class's own dependency packages, `ConfigName` and categories list; 0 ambiguous. The record's `ConfigName`
+follows `class_config_expected` (nearest `config(NAME)` in the chain, else `System`) on **1,657 of 1,657**, and
+the categories list follows `class_categories` on **1,657 of 1,657**; 348 classes declare a `config(NAME)` word
+(348 of 348 agree case-insensitively). The writer now adds or removes a `config(...)` word (moving the record's
+name to the new expectation) and reads spans from the artifact's 1,657 rows.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest 17 identical + 1
+expected edit, nothing boots): `Engine/Player` removing `config(User)` gives `Engine.u` 3,090,635 ->
+**3,090,619** (`ConfigName` `User` -> `System`, class payload 109 -> 108, text 1,630 -> 1,615);
+`Engine/PlayerInput` (a declaration-rule row) `config(User)` -> `config(System)` gives **3,090,636** (payload
+258 -> 257, text 12,038 -> 12,040); `Engine/LevelInfo` (a declaration-rule row declaring none) adding
+`config(ProbeCfg)` gives **3,090,670** (`probecfg` appended, names 10,406 -> 10,407, class payload 868 -> 870,
+text 20,385 -> 20,404, 31 pairs moved by exactly the text's length). 662 classes stay without a located group
+and still refuse these edits by name.
+
+## An inherited modifier word's change is refused while it would move a descendant's `ClassFlags` (measured 2026-12-17)
+
+An inherited word's change moves every descendant that does not spell the word itself, and the descendants can
+be in another package (`Engine.Texture` 11: 4 `Engine`, 7 `Fire`; `Engine.TexModifier` 1: `TexMatrix`;
+`GUI.GUI` 235: 139 `GUI`, 96? ...). The writer rewrites only the edited class and the change loop compiles
+only the package the edit names, so `changed_flag_descendants` enumerates the descendants whose expectation
+moves and `apply_class_flag_edits` refuses the edit by name (`Engine/Texture` -`safereplace`: 11 descendant
+classes named, stage 6 FAIL). `--check` drives the helper on a synthetic chain: a descendant that spells the
+word itself and an own-bit change do not move. Nothing boots; the cascade is not written.

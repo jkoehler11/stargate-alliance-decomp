@@ -1,15 +1,29 @@
 #!/usr/bin/env python3
 """The class record's closing group against the class declaration: `ConfigName`, the categories list, `Within`.
 
-`UClass::Serialize` ends a class record with a closing group -- a names array, a reference, one name and a
-second names array (`tools/class-tail-run.py`, `inventory/class_tail_run.csv`). This tool parses that group on
-the **984** classes whose row verdict is `names-ref-name-list` (`last_unit + 8` .. `block_start`) and scores
-three record fields against the class's own `ScriptText` declaration:
+`UClass::Serialize` ends a class record with a closing group -- a names array (the class's dependency
+packages), a reference, one name and a second names array (`tools/class-tail-run.py`,
+`inventory/class_tail_run.csv`). This tool parses that group and scores three record fields against the
+class's own `ScriptText` declaration:
 
-* **`ConfigName`** -- the group's name field against a declared `config(NAME)` word (case-insensitive);
+* **`ConfigName`** -- the group's name field against `uscript-package.class_config_expected` (the nearest
+  `config(NAME)` in the class chain, else `System`);
 * **the categories list** -- the group's second array against the chain rule `uscript-package.class_categories`
   (ancestors root-first: an own `showcategories(...)` removes a name, an own `hidecategories(...)` appends);
-* **`Within`** -- the group's reference against a declared `within X` (the `Object` import/export otherwise).
+* **`Within`** -- the group's reference against a declared `within X`, else the nearest ancestor's
+  declaration (`class_within` inheritance), else the `Object` import/export.
+
+A span comes from two places (`located_by`):
+
+* **`tail-run`** -- the **984** rows of `inventory/class_tail_run.csv` whose verdict is `names-ref-name-list`
+  (`last_unit + 8` .. `block_start`);
+* **`declaration-rule`** -- the class's own declaration locates the group on a record `class_tail_run.csv`
+  calls `no-parse`: scan `[last_unit + 8, block_start)` for the starts whose group ends exactly on
+  `block_start`, carries a duplicate-free dependency names array including the class's own package and only
+  package names, and whose `ConfigName` and categories list equal the declaration rules above. Measured:
+  **673 of the 1,152 no-parse rows** have exactly one such start (479 none, 0 ambiguous); on the 984
+  tail-run rows the same scan selects the row's own start on **984 of 984**, and a deliberately wrong
+  `ConfigName` expectation matched 0 of 300. The writer's `class_group_tables` reads this artifact's spans.
 
 `inventory/class_group_rule.csv` records one row per located class and the verdict of each field, so the
 writer's rule and the census's measurement are the same function (`tools/uscript-package.py`).
@@ -18,8 +32,9 @@ writer's rule and the census's measurement are the same function (`tools/uscript
     python3 tools/uscript-classgroup.py --check        # dump-free, writes nothing: `make ci`
 
 `--check` validates the committed artifact's shape and its verdict columns, drives `parse_class_group` /
-`class_group_bytes` round trips and the chain rule on synthetic rows, and refuses an artifact with a
-disagreeing row (the writer would then be rewriting on a rule the corpus does not support).
+`class_group_bytes` round trips, `class_config_expected`, the chain rule and the locator on synthetic rows,
+and refuses an artifact with a disagreeing row (the writer would then be rewriting on a rule the corpus does
+not support).
 """
 import argparse
 import collections
@@ -53,11 +68,13 @@ def _pkgmod():
 
 ARTIFACT = "class_group_rule.csv"
 COLUMNS = ["package", "class", "start", "stop", "names", "cfg_decl", "cfg_record", "cfg_ok",
-           "hide_decl", "show_decl", "list_record", "list_ok", "within_decl", "ref_name", "within_ok"]
+           "hide_decl", "show_decl", "list_record", "list_ok", "within_decl", "ref_name", "within_expected",
+           "within_ok", "located_by"]
+LOCATED_BY = ("tail-run", "declaration-rule")
 
 
 def located(rows):
-    """`{(package_lower, class_lower): row}` of `class_tail_run.csv` rows whose closing group parses."""
+    """`{(package_lower, class_lower): (start, stop)}` of the rows whose closing group parses at its run."""
     out = {}
     for r in rows:
         if r.get("verdict") != "names-ref-name-list":
@@ -71,14 +88,107 @@ def located(rows):
     return out
 
 
+def no_parse_runs(rows):
+    """`{(package_lower, class_lower): (start, stop)}` of the rows whose group does not parse at its run."""
+    out = {}
+    for r in rows:
+        if r.get("verdict") != "no-parse":
+            continue
+        try:
+            start = int(r["last_unit"]) + 8
+            stop = int(r["block_start"])
+        except (TypeError, ValueError):
+            continue
+        if start < stop:
+            out[(r["package"].lower(), r["class"].lower())] = (start, stop)
+    return out
+
+
+def ancestor_keys(pkg, cls, sup, cap=64):
+    """The superclass chain of `(pkg, cls)` from `classes.csv`'s super map, nearest first."""
+    out, cur, seen = [], (pkg.lower(), cls.lower()), {(pkg.lower(), cls.lower())}
+    while len(out) < cap:
+        nxt = sup.get(cur)
+        if not nxt or not nxt[1] or nxt in seen:
+            break
+        seen.add(nxt)
+        out.append(nxt)
+        cur = nxt
+    return out
+
+
+def within_expected(own_within, key, withins, sup):
+    """The record's `Within` reference name: own `within X`, else the nearest ancestor's, else `Object`.
+
+    Measured on the 1,657 located class records: 1,656 carry `Object` or their own declared within and
+    Engine.XBoxPlayerInput the ancestor `PlayerInput`'s `within PlayerController` (it declares none itself).
+    """
+    if own_within:
+        return own_within
+    for a in ancestor_keys(key[0], key[1], sup):
+        w = withins.get(a)
+        if w:
+            return w
+    return "Object"
+
+
+def locate_by_declaration(pay, s0, stop, nnames, pkg, exp_cfg, exp_list, own_pkg, all_pkgs):
+    """The unique offset in `[s0, stop)` whose closing group parses to the declaration rules, or `None`.
+
+    A candidate must end exactly on `stop` (`uscript-package.parse_class_group`), carry a duplicate-free
+    dependency names array naming only packages and the class's own package, and match the declaration's
+    `ConfigName` (`class_config_expected`) and categories list (`class_categories`). Two such starts are
+    ambiguous and refused (`None`).
+    """
+    usp = _usp()
+    hits = []
+    for s in range(s0, stop):
+        g = usp.parse_class_group(pay, s, stop, nnames)
+        if g is None:
+            continue
+        nm = [pkg.name(v).lower() for v in g["names"]]
+        if len(set(nm)) != len(nm) or own_pkg not in nm or any(x not in all_pkgs for x in nm):
+            continue
+        if pkg.name(g["cfg"]).lower() != str(exp_cfg).lower():
+            continue
+        if [pkg.name(v).lower() for v in g["list"]] != [str(x).lower() for x in exp_list]:
+            continue
+        hits.append(s)
+        if len(hits) > 1:
+            return None
+    return hits[0] if hits else None
+
+
 def census(system_dir, outdir):
     usp = _usp()
     Package = _pkgmod().Package
     tpath = os.path.join(ROOT, "inventory", "class_tail_run.csv")
     with open(tpath, newline="", encoding="utf-8") as fh:
-        loc = located(csv.DictReader(fh))
+        trows = list(csv.DictReader(fh))
+    loc = located(trows)
+    nop = no_parse_runs(trows)
     words, _pos = usp.class_flag_tables()
     sup = usp.class_super_map()
+    all_pkgs = {f[:-2].lower() for f in os.listdir(system_dir) if f.lower().endswith(".u")}
+    withins = {}
+    for fn in sorted(f for f in os.listdir(system_dir) if f.lower().endswith(".u")):
+        pkg1 = Package(os.path.join(system_dir, fn))
+        pkg1.read_names()
+        pkg1.read_imports()
+        pkg1.read_exports()
+        t1 = usp.class_texts(pkg1)
+        for e in pkg1.exports:
+            if pkg1.class_name_of(e) != "Class":
+                continue
+            cls1 = pkg1.name(e["name"])
+            txt1 = ""
+            for k, v in t1.items():
+                if k.lower() == cls1.lower():
+                    txt1 = v[0] if isinstance(v, tuple) else v
+                    break
+            cd1 = usp.class_declaration(txt1) if txt1 else None
+            if cd1 is not None and cd1[2]:
+                withins[(fn[:-2].lower(), cls1.lower())] = cd1[2]
     rows = []
     stats = collections.Counter()
     for fn in sorted(f for f in os.listdir(system_dir) if f.lower().endswith(".u")):
@@ -94,22 +204,6 @@ def census(system_dir, outdir):
                 continue
             cls = pkg.name(e["name"])
             key = (pname.lower(), cls.lower())
-            pos = loc.get(key)
-            if pos is None:
-                stats["not_located"] += 1
-                continue
-            start, stop = pos
-            pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
-            g = usp.parse_class_group(pay, start, stop, nnames)
-            row = {"package": pname, "class": cls, "start": start, "stop": stop, "names": "", "cfg_decl": "",
-                   "cfg_record": "", "cfg_ok": "n/a", "hide_decl": "", "show_decl": "", "list_record": "",
-                   "list_ok": "n/a", "within_decl": "", "ref_name": "", "within_ok": "n/a"}
-            if g is None:
-                row["cfg_ok"] = row["list_ok"] = row["within_ok"] = "no-parse"
-                rows.append(row)
-                stats["not_parsed"] += 1
-                continue
-            stats["located"] += 1
             txt = ""
             for k, v in texts.items():
                 if k.lower() == cls.lower():
@@ -118,8 +212,38 @@ def census(system_dir, outdir):
             cd = usp.class_declaration(txt) if txt else None
             mods = cd[3] if cd is not None else ()
             within = cd[2] if cd is not None else ""
-            cfg, hide, show = usp.class_group_words(mods)
             anc = usp.class_ancestor_words(key[0], key[1], words=words, sup=sup)
+            pos = loc.get(key)
+            by = "tail-run"
+            if pos is None:
+                run = nop.get(key)
+                if run is None:
+                    stats["not_located"] += 1
+                    continue
+                pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
+                s = locate_by_declaration(pay, run[0], run[1], nnames, pkg,
+                                          usp.class_config_expected(mods, anc),
+                                          usp.class_categories(mods, anc), pname.lower(), all_pkgs)
+                if s is None:
+                    stats["no_parse"] += 1
+                    continue
+                pos = (s, run[1])
+                by = "declaration-rule"
+                stats["located_declaration"] += 1
+            start, stop = pos
+            pay = pkg.data[e["offset"]:e["offset"] + e["size"]]
+            g = usp.parse_class_group(pay, start, stop, nnames)
+            row = {"package": pname, "class": cls, "start": start, "stop": stop, "names": "", "cfg_decl": "",
+                   "cfg_record": "", "cfg_ok": "n/a", "hide_decl": "", "show_decl": "", "list_record": "",
+                   "list_ok": "n/a", "within_decl": "", "ref_name": "", "within_expected": "",
+                   "within_ok": "n/a", "located_by": by}
+            if g is None:
+                row["cfg_ok"] = row["list_ok"] = row["within_ok"] = "no-parse"
+                rows.append(row)
+                stats["not_parsed"] += 1
+                continue
+            stats["located"] += 1
+            cfg, hide, show = usp.class_group_words(mods)
             rec_cfg = pkg.name(g["cfg"])
             rec_list = [pkg.name(v) for v in g["list"]]
             rec_names = [pkg.name(v) for v in g["names"]]
@@ -131,15 +255,15 @@ def census(system_dir, outdir):
             else:
                 ref_name = ""
             exp_list = usp.class_categories(mods, anc)
+            exp_within = within_expected(within, key, withins, sup)
             row.update({
                 "names": " ".join(rec_names), "cfg_decl": cfg or "", "cfg_record": rec_cfg,
-                "cfg_ok": ("yes" if rec_cfg.lower() == cfg else "no") if cfg else "n/a",
+                "cfg_ok": ("yes" if rec_cfg.lower() == cfg.lower() else "no") if cfg else "n/a",
                 "hide_decl": ",".join(hide), "show_decl": ",".join(show),
                 "list_record": ",".join(rec_list),
                 "list_ok": "yes" if [x.lower() for x in rec_list] == [x.lower() for x in exp_list] else "no",
-                "within_decl": within, "ref_name": ref_name,
-                "within_ok": ("yes" if ref_name.lower() == within.lower() else "no") if within
-                             else ("yes" if ref_name.lower() == "object" else "no"),
+                "within_decl": within, "ref_name": ref_name, "within_expected": exp_within,
+                "within_ok": "yes" if ref_name.lower() == exp_within.lower() else "no",
             })
             if row["cfg_ok"] == "yes":
                 stats["cfg_yes"] += 1
@@ -160,9 +284,10 @@ def census(system_dir, outdir):
         w = csv.DictWriter(fh, fieldnames=COLUMNS, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
-    print("wrote %s: %d row(s) (%d located, %d not located, %d not parsed); cfg yes %d no %d; "
-          "list yes %d no %d; within yes %d no %d"
-          % (path, len(rows), stats["located"], stats["not_located"], stats["not_parsed"],
+    print("wrote %s: %d row(s) (%d tail-run, %d declaration-rule located, %d not located, %d no-parse); "
+          "cfg yes %d no %d; list yes %d no %d; within yes %d no %d"
+          % (path, len(rows), stats["located"] - stats["located_declaration"],
+             stats["located_declaration"], stats["not_located"], stats["no_parse"],
              stats["cfg_yes"], stats["cfg_no"], stats["list_yes"], stats["list_no"],
              stats["within_yes"], stats["within_no"]))
     return 0 if stats["cfg_no"] == 0 and stats["list_no"] == 0 and stats["within_no"] == 0 else 1
@@ -184,7 +309,20 @@ def check():
     if not rows or list(rows[0].keys()) != COLUMNS:
         print("FAIL uscript-classgroup: %s shape is %r" % (ARTIFACT, list(rows[0].keys()) if rows else None))
         return 1
+    by_kind = collections.Counter()
     for row in rows:
+        if row["located_by"] not in LOCATED_BY:
+            print("FAIL uscript-classgroup: %s.%s located_by %r"
+                  % (row["package"], row["class"], row["located_by"]))
+            return 1
+        try:
+            if not (0 <= int(row["start"]) < int(row["stop"])):
+                raise ValueError
+        except (TypeError, ValueError):
+            print("FAIL uscript-classgroup: %s.%s span %r..%r"
+                  % (row["package"], row["class"], row["start"], row["stop"]))
+            return 1
+        by_kind[row["located_by"]] += 1
         if row["cfg_ok"] not in ("yes", "n/a", "no-parse"):
             print("FAIL uscript-classgroup: %s.%s cfg_ok %r" % (row["package"], row["class"], row["cfg_ok"]))
             return 1
@@ -195,6 +333,15 @@ def check():
             print("FAIL uscript-classgroup: %s.%s within_ok %r"
                   % (row["package"], row["class"], row["within_ok"]))
             return 1
+        if row["within_ok"] != "no-parse" and \
+                row["within_ok"] != ("yes" if row["ref_name"].lower() == row["within_expected"].lower()
+                                     else "no"):
+            print("FAIL uscript-classgroup: %s.%s within_ok disagrees with ref_name/within_expected"
+                  % (row["package"], row["class"]))
+            return 1
+    if not by_kind["tail-run"] or not by_kind["declaration-rule"]:
+        print("FAIL uscript-classgroup: %s carries %r located_by rows" % (ARTIFACT, dict(by_kind)))
+        return 1
     # The writer's group words are the declaration words the census scored.
     assert usp.CLASS_GROUP_WORDS == frozenset(("config", "hidecategories", "showcategories"))
     # Synthetic probes: the codec round-trips, and the chain rule removes then appends.
@@ -217,9 +364,52 @@ def check():
     if cw({"hidecategories(object)", "showcategories(object)"}, ()) != ["object"]:
         print("FAIL uscript-classgroup: the chain rule does not append an own hidecategories after its showcategories")
         return 1
+    # ConfigName: own declaration wins, else the nearest ancestor, else System.
+    cce = usp.class_config_expected
+    if (cce({"config(probe)"}, ({"config(ucmenu)"},)) != "probe"
+            or cce((), ({"config(ucmenu)"},)) != "ucmenu"
+            or cce((), ({"native"},)) != "System"):
+        print("FAIL uscript-classgroup: class_config_expected does not follow the chain rule")
+        return 1
+    # Within inherits: own declaration wins, else the nearest ancestor, else Object.
+    _wsup = {("p", "c"): ("p", "b"), ("p", "b"): ("p", "a"), ("p", "a"): ("core", "object")}
+    _ws = {("p", "b"): "PlayerController", ("p", "a"): "Controller"}
+    if (within_expected("Own", ("p", "c"), _ws, _wsup) != "Own"
+            or within_expected("", ("p", "c"), _ws, _wsup) != "PlayerController"
+            or within_expected("", ("p", "z"), _ws, _wsup) != "Object"):
+        print("FAIL uscript-classgroup: within_expected does not follow the chain rule")
+        return 1
+    # The locator: a synthetic group at 2 is found; a wrong ConfigName expectation is not; a duplicate name
+    # array (or one without the class's own package) is not a candidate.
+    class _P:
+        def __init__(self, names):
+            self.names = names
+
+        def name(self, i):
+            return self.names[i]
+    pkg = _P(["Engine", "Core", "System", "Probe", "MyPkg", "Other"])
+    body = bytearray(b"\xaa" * 6)
+    grp = usp.class_group_bytes([4, 0], -2, 2, [0])
+    pay = bytes(body) + grp
+    if locate_by_declaration(pay, 2, len(pay), len(pkg.names), pkg, "system", ["engine"],
+                             "mypkg", {"engine", "core", "mypkg"}) != 6:
+        print("FAIL uscript-classgroup: locate_by_declaration did not find the synthetic group at 6")
+        return 1
+    if locate_by_declaration(pay, 2, len(pay), len(pkg.names), pkg, "user", ["engine"],
+                             "mypkg", {"engine", "core", "mypkg"}) is not None:
+        print("FAIL uscript-classgroup: locate_by_declaration admitted a wrong ConfigName expectation")
+        return 1
+    dup = usp.class_group_bytes([4, 4], -2, 2, [0])
+    pay2 = bytes(body) + dup
+    if locate_by_declaration(pay2, 2, len(pay2), len(pkg.names), pkg, "system", ["engine"],
+                             "mypkg", {"engine", "core", "mypkg"}) is not None:
+        print("FAIL uscript-classgroup: locate_by_declaration admitted a duplicated dependency name")
+        return 1
     n_yes = sum(1 for r in rows if r["cfg_ok"] == "yes")
-    print("ok   uscript-classgroup: %d located class record(s), cfg agreed %d, list agreed %d, within agreed %d"
-          % (len(rows), n_yes, sum(1 for r in rows if r["list_ok"] == "yes"),
+    print("ok   uscript-classgroup: %d located class record(s) (%d tail-run, %d declaration-rule), "
+          "cfg agreed %d, list agreed %d, within agreed %d"
+          % (len(rows), by_kind["tail-run"], by_kind["declaration-rule"], n_yes,
+             sum(1 for r in rows if r["list_ok"] == "yes"),
              sum(1 for r in rows if r["within_ok"] == "yes")))
     return 0
 

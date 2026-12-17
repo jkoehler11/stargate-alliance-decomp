@@ -11,14 +11,19 @@ it. For every `Class` export of the 18 packages it reads the class's `ScriptText
   0x100, `nativereplication` 0x800, `exportstructs` 0x4000, `cacheexempt` 0x800000, `hidedropdown` 0x400000;
 * **inherited bits** -- the nearest declaration in the class chain (own first, then ancestors) decides, a
   positive word sets the bit and its negating word clears it: `native` 0x12, `transient` 0x8,
-  `dontcollapsecategories` 0x40, `placeable` 0x200 (negated by `notplaceable`), `perobjectconfig` 0x400,
-  `editinlinenew` 0x1000 (negated by `noteditinlinenew`), `collapsecategories` 0x2000 (negated by
-  `dontcollapsecategories`), `allowsavegame` 0x4000000 (negated by `dontsavegame`), `forcecleanup`
+  `safereplace` 0x40, `placeable` 0x200 (negated by `notplaceable`), `perobjectconfig` 0x400,
+  `editinlinenew` 0x1000 (negated by `noteditinlinenew`), `instanced` 0x200000, `collapsecategories` 0x2000
+  (negated by `dontcollapsecategories`), `allowsavegame` 0x4000000 (negated by `dontsavegame`), `forcecleanup`
   0x8000000. `native` is on every class because `Core.Object` declares it; `abstract` is not inherited.
+  `safereplace` and `instanced` are attributed to UELib's ClassFlags names: Engine.Texture declares both
+  `safereplace` and `dontcollapsecategories` (the only class declaring either, so 0x40 is ambiguous by
+  measurement), and its 0x40 is inherited by 12 of 12 classes under it; `dontcollapsecategories` is modelled
+  only as the negation of `collapsecategories`. GUI.GUI declares `instanced` and 236 of 236 classes under it
+  carry 0x200000, 0 elsewhere.
 
 The dword sits 20 bytes before the end of the class record's 42-byte tail and is followed by sixteen zero
 bytes (`inventory/class_record_chain.csv` places the tail on the located rows). `--census` checks the rule
-against `ClassFlags & 0xCC07F5B` on every located row and finds the dword on the classes the chain file does
+against `ClassFlags & 0xCE07F5B` on every located row and finds the dword on the classes the chain file does
 not locate by the same witness: a candidate position whose following sixteen bytes are zero and whose masked
 dword equals the rule's expectation. `inventory/class_decl_words.csv` carries the words and the dword's
 payload offset per class (the writer reads it for the ancestor walk and the offset), and
@@ -292,6 +297,13 @@ def check():
             or exp({"perobjectconfig"}, ()) != 0x400
             or exp((), ({"perobjectconfig"},)) != 0x400
             or exp((), ({"dontsavegame"}, {"allowsavegame"})) != 0
+            or exp({"safereplace"}, ()) != 0x40
+            or exp((), ({"safereplace"},)) != 0x40
+            or exp({"instanced"}, ()) != 0x200000
+            or exp((), ({"instanced"},)) != 0x200000
+            or exp({"dontcollapsecategories"}, ()) != 0
+            or exp({"dontcollapsecategories"}, ({"collapsecategories"},)) != 0
+            or exp({"collapsecategories"}, ()) != 0x2000
             or exp({"forcecleanup"}, ()) != 0x8000000):
         print("FAIL uscript-classflags: the expected-bits rule probe reads wrong")
         return 1
