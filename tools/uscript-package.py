@@ -2143,20 +2143,27 @@ _MOD_TOKENS = frozenset(("exec", "protected", "private", "public", "simulated", 
 
 # The `ClassFlags` dword bits a class declaration's modelled modifier words set, measured over the **2,204**
 # located class records by `tools/uscript-classflags.py --census` (`inventory/class_decl_words.csv`,
-# `inventory/class_flags_rule.csv`): `ClassFlags & 0xCC07F5B` equals the rule on 2,204 of 2,204 rows. An
+# `inventory/class_flags_rule.csv`): `ClassFlags & 0xCE07F5B` equals the rule on 2,204 of 2,204 rows. An
 # **own** bit is set exactly when the class's own declaration spells the word; an **inherited** bit follows
 # the nearest declaration in the class chain (`inventory/classes.csv`), own first then ancestors -- a positive
 # word sets it, its negating word (`noteditinlinenew`, `notplaceable`, `dontsavegame`,
 # `dontcollapsecategories`) clears it, and a class that spells neither keeps its parent's answer -- which is
-# why `native` is on every class (Core.Object declares it) and `abstract` is not inherited.
+# why `native` is on every class (Core.Object declares it) and `abstract` is not inherited. `safereplace`
+# (0x40) and `instanced` (0x200000) are inherited: the two classes declaring them, Engine.Texture and
+# GUI.GUI, carry their bit on their whole subtree (12 of 12 and 236 of 236, 0 elsewhere in the 2,204 located
+# records; UELib's ClassFlags enum names 0x40 SafeReplace and 0x200000 Instanced). `dontcollapsecategories`
+# has no bit of its own: the one class declaring it (Engine.Texture) also declares `safereplace`, so the
+# 0x40 attribution is ambiguous by measurement and the word is modelled as the negation of
+# `collapsecategories` (clears 0x2000) only.
 CLASS_OWN_BITS = {"abstract": 0x1, "noexport": 0x100, "nativereplication": 0x800, "exportstructs": 0x4000,
                   "cacheexempt": 0x800000, "hidedropdown": 0x400000}
 CLASS_INHERITED_BITS = {"native": (0x12, None), "transient": (0x8, None),
-                        "dontcollapsecategories": (0x40, None), "placeable": (0x200, "notplaceable"),
+                        "safereplace": (0x40, None), "placeable": (0x200, "notplaceable"),
                         "perobjectconfig": (0x400, None), "editinlinenew": (0x1000, "noteditinlinenew"),
+                        "instanced": (0x200000, None),
                         "collapsecategories": (0x2000, "dontcollapsecategories"),
                         "allowsavegame": (0x4000000, "dontsavegame"), "forcecleanup": (0x8000000, None)}
-CLASS_FLAG_MASK = 0xCC07F5B
+CLASS_FLAG_MASK = 0xCC07F5B | 0x200000
 CLASS_FLAG_WORDS = (frozenset(CLASS_OWN_BITS) | frozenset(CLASS_INHERITED_BITS)
                     | frozenset(n for _m, n in CLASS_INHERITED_BITS.values() if n))
 
@@ -2206,6 +2213,24 @@ def class_categories(own_mods, ancestors):
         low = {x.lower() for x in sh}
         base = [x for x in base if x.lower() not in low]
     return base + h
+
+
+DEFAULT_CONFIG_NAME = "System"
+
+
+def class_config_expected(own_mods, ancestors):
+    """The class record's `ConfigName`: the nearest `config(NAME)` in the class chain, else `System`.
+
+    Measured on the 984 located class records (`inventory/class_group_rule.csv`, `tools/uscript-classgroup.py`):
+    the 164 declaring `config(NAME)` carry their own name; the other 820 carry the nearest ancestor's
+    declaration (58 `UCMenu`, 20 `User`, 6 `Tweak_*`) or `System` where no ancestor declares one (736),
+    0 disagreeing on all 984. The writer and the census call this function.
+    """
+    for mods in [own_mods] + list(ancestors or ()):
+        cfg, _h, _sh = class_group_words(mods)
+        if cfg:
+            return cfg
+    return DEFAULT_CONFIG_NAME
 
 
 def parse_class_group(pay, start, stop, nnames):
@@ -2277,24 +2302,24 @@ _GROUP_POS = None
 def class_group_tables():
     """`(package_lower, class_lower) -> (start, stop)` of the class record's closing group.
 
-    From `inventory/class_tail_run.csv`'s located rows (verdict `names-ref-name-list`): the group opens at the
-    last record unit's end (`last_unit + 8`) and closes on `block_start`.
+    Every row of `inventory/class_group_rule.csv` carries its span: 984 from `inventory/class_tail_run.csv`'s
+    located rows (`last_unit + 8` .. `block_start`) and the rows `tools/uscript-classgroup.py` located by the
+    class's own `ConfigName`/categories declaration rules (`located_by` column).
     """
     global _GROUP_POS
     if _GROUP_POS is None:
         _GROUP_POS = {}
-        cpath = os.path.join(ROOT, "inventory", "class_tail_run.csv")
+        cpath = os.path.join(ROOT, "inventory", "class_group_rule.csv")
         if os.path.exists(cpath):
             with open(cpath, newline="", encoding="utf-8") as fh:
                 for row in csv.DictReader(fh):
-                    if row.get("verdict") != "names-ref-name-list":
-                        continue
                     try:
-                        start = int(row["last_unit"]) + 8
-                        stop = int(row["block_start"])
+                        start = int(row["start"])
+                        stop = int(row["stop"])
                     except (TypeError, ValueError):
                         continue
-                    _GROUP_POS[(row["package"].lower(), row["class"].lower())] = (start, stop)
+                    if start < stop:
+                        _GROUP_POS[(row["package"].lower(), row["class"].lower())] = (start, stop)
     return _GROUP_POS
 
 
@@ -6586,15 +6611,16 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
     """`problems`: write a class declaration's `config(NAME)` and `hidecategories`/`showcategories` edit.
 
     The record's closing group (`class_group_tables`, `parse_class_group`) carries the class's `ConfigName` and
-    its categories list. On the 984 classes whose group parses (`inventory/class_group_rule.csv`): every
-    declared `config(NAME)` agrees with the record name case-insensitively (164 of 164), and the list follows
-    `class_categories` on 984 of 984. The writer checks the shipped bytes against the old declaration before
-    rewriting, writes the new name index (appending a name the table lacks case-insensitively matched, else as
-    spelled) and the new list, and re-lays the group in place. Adding or removing a `config(...)` word is
-    refused by name: the record's `ConfigName` for a class that declares none (`System`, `User`, ...) is not a
-    function of any declared word. A group the census does not locate is refused by name. The `ClassFlags`
-    dword is left as it is: the 407 classes declaring `config(...)` split 406/1 on bit 0x4 while 1,155
-    classes declaring no `config` also carry it, so no bit is attributed to these words.
+    its categories list. On the located classes (`inventory/class_group_rule.csv`): every declared
+    `config(NAME)` agrees with the record name case-insensitively (164 of 164), the classes declaring none
+    carry `class_config_expected` (nearest ancestor's declaration, else `System`) on 820 of 820, and the list
+    follows `class_categories` on 984 of 984. The writer checks the shipped bytes against the old declaration
+    before rewriting, writes the new name index (a name the table lacks is appended case-insensitively
+    matched, else as spelled) and the new list, and re-lays the group in place; adding or removing a
+    `config(...)` word moves the record name to the new chain's expectation. A group the census does not
+    locate is refused by name. The `ClassFlags` dword is left as it is: the 407 classes declaring `config(...)`
+    split 406/1 on bit 0x4 while 1,155 classes declaring no `config` also carry it, so no bit is attributed to
+    these words.
     """
     co, cn = class_declaration(old), class_declaration(new)
     if co is None or cn is None:
@@ -6608,7 +6634,7 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
     key = (pname, cls.lower())
     pos = class_group_tables().get(key)
     if pos is None:
-        return ["%s: the class record's closing group is not located (inventory/class_tail_run.csv); a "
+        return ["%s: the class record's closing group is not located (inventory/class_group_rule.csv); a "
                 "config/hidecategories/showcategories edit compiles only where the group parses" % cls]
     start, stop = pos
     pay = blobs[hit["index"]]
@@ -6617,20 +6643,19 @@ def apply_class_group_edits(pkg, kinds, hit, old, new, blobs, st):
         return ["%s: the class record's closing group at %d..%d does not parse" % (cls, start, stop)]
     words, _posmap = class_flag_tables()
     anc = class_ancestor_words(key[0], key[1], words=words)
-    if oc is not None and pkg.name(g["cfg"]).lower() != oc:
-        return ["%s: the record's ConfigName %r does not match the declaration's config(%s)"
-                % (cls, pkg.name(g["cfg"]), oc)]
+    exp_old_cfg = class_config_expected(co[3], anc)
+    if pkg.name(g["cfg"]).lower() != exp_old_cfg.lower():
+        return ["%s: the record's ConfigName %r does not match the declaration rule (%s)"
+                % (cls, pkg.name(g["cfg"]), exp_old_cfg)]
     rec_list = [pkg.name(v) for v in g["list"]]
     exp_old = class_categories(co[3], anc)
     if [x.lower() for x in rec_list] != [x.lower() for x in exp_old]:
         return ["%s: the record's categories %s do not follow the declaration rule (%s)"
                 % (cls, rec_list, exp_old)]
-    if (oc is None) != (nc is None):
-        return ["%s: adding or removing a config(...) word has no measured record rule (only a config name "
-                "change compiles; docs/COMPILE.md)" % cls]
     cfg_idx = g["cfg"]
-    if nc != oc:
-        cfg_idx = class_group_name_index(pkg, st, nc)
+    exp_new_cfg = class_config_expected(cn[3], anc)
+    if exp_new_cfg.lower() != pkg.name(g["cfg"]).lower():
+        cfg_idx = class_group_name_index(pkg, st, exp_new_cfg)
     list_idx = list(g["list"])
     if ([x.lower() for x in oh] != [x.lower() for x in nh]
             or [x.lower() for x in osh] != [x.lower() for x in nsh]):
@@ -11948,7 +11973,14 @@ def check(_args):
     _cd = class_declaration("// abstract\r\n/* noexport */ class Probe extends Actor abstract config(Engine);\r\n")
     if _cd is None or _cd[0] != "Probe" or _cd[1] != "Actor" or _cd[3] != {"abstract", "config(engine)"} \
             or class_flag_expected({"abstract", "exportstructs"}, ()) != 0x4001 \
-            or CLASS_FLAG_MASK != 0xCC07F5B \
+            or CLASS_FLAG_MASK != 0xCE07F5B \
+            or class_flag_expected({"safereplace"}, ()) != 0x40 \
+            or class_flag_expected((), ({"safereplace"},)) != 0x40 \
+            or class_flag_expected({"instanced"}, ()) != 0x200000 \
+            or class_flag_expected((), ({"instanced"},)) != 0x200000 \
+            or class_flag_expected({"dontcollapsecategories"}, ()) != 0 \
+            or class_flag_expected({"dontcollapsecategories"}, ({"collapsecategories"},)) != 0 \
+            or class_flag_expected({"collapsecategories"}, ()) != 0x2000 \
             or class_flag_expected({"native"}, ()) != 0x12 \
             or class_flag_expected((), ({"placeable"},)) != 0x200 \
             or class_flag_expected({"notplaceable"}, ({"placeable"},)) != 0 \
@@ -11973,14 +12005,16 @@ def check(_args):
                          ("class Probe extends Actor native transient;", "two inherited words"),
                          ("class Probe extends Actor config(Engine);", "config(arg)"),
                          ("class Probe extends Actor hidecategories(object);", "hidecategories"),
-                         ("class Probe extends Actor showcategories(object);", "showcategories")):
+                         ("class Probe extends Actor showcategories(object);", "showcategories"),
+                         ("class Probe extends Actor safereplace;", "safereplace"),
+                         ("class Probe extends Actor instanced;", "instanced"),
+                         ("class Probe extends Actor dontcollapsecategories;", "dontcollapsecategories")):
         _cb2 = _cbase_t.replace("class Probe extends Actor;", new_t, 1)
         if uncompiled_edit_problem(_cbase_t, _cb2) is not None:
             print("FAIL uscript-package: a class declaration %s edit was refused: %r"
                   % (label, uncompiled_edit_problem(_cbase_t, _cb2)))
             return 1
-    for new_t, label in (("class Probe extends Actor instanced;", "unmodelled word"),
-                         ("class Probe extends Actor safereplace;", "unmodelled record word"),
+    for new_t, label in (("class Probe extends Actor dependsOn(Engine);", "unmodelled word"),
                          ("class Probe extends Pawn;", "extends"),
                          ("class Other extends Actor;", "name")):
         _cb2 = _cbase_t.replace("class Probe extends Actor;", new_t, 1)
@@ -11995,6 +12029,11 @@ def check(_args):
     if class_categories({"showcategories(movement)", "hidecategories(new)"},
                         ({"hidecategories(movement,lighting)"},)) != ["lighting", "new"]:
         print("FAIL uscript-package: class_categories does not follow the record list rule")
+        return 1
+    if (class_config_expected({"config(probe)"}, ({"config(ucmenu)"},)) != "probe"
+            or class_config_expected((), ({"config(ucmenu)"},)) != "ucmenu"
+            or class_config_expected((), ({"native"},)) != "System"):
+        print("FAIL uscript-package: class_config_expected does not follow the chain rule")
         return 1
     _gb = class_group_bytes([1, 2], -3, 2, [1])
     _gp = parse_class_group(_gb, 0, len(_gb), 5)
