@@ -2141,6 +2141,84 @@ _MOD_TOKENS = frozenset(("exec", "protected", "private", "public", "simulated", 
                          "iterator", "singular", "native"))
 
 
+# The `ClassFlags` dword bits a class declaration's own modifier words set, measured over the **2,204** located
+# class records of `inventory/class_record_chain.csv`: each bit is set exactly when the declaration carries the
+# word and no class without the word carries it (abstract 105 vs 0, noexport 35 vs 0, perobjectconfig 2 vs 0,
+# exportstructs 7 vs 0). `transient`/`placeable` propagate through `CLASS_Inherit` and `editinlinenew`/
+# `collapsecategories` have non-declaring carriers in the corpus, so those stay refused rather than guessed.
+CLASS_FLAG_BITS = {"abstract": 0x1, "noexport": 0x100, "perobjectconfig": 0x400, "exportstructs": 0x4000}
+CLASS_FLAG_MASK = 0x1 | 0x100 | 0x400 | 0x4000
+
+
+def class_flag_word(mods):
+    """The `ClassFlags` bits the class declaration's modelled modifier word(s) set."""
+    return sum(bit for word, bit in CLASS_FLAG_BITS.items() if word in (mods or ()))
+
+
+def class_declaration(text):
+    """`(name, base, within, mods, span)` for a class text's `class ...;` declaration, or None.
+
+    `mods` is the set of normalised modifier tokens between `extends`/`within` and the `;` (a word with its
+    parenthesised argument kept, e.g. `config(engine)`), read from the active text with comments and strings
+    blanked (`ffr.live_text` + the lexer), so a commented `// abstract` is not a modifier. `span` is the
+    declaration's `(start, end)` char span, excluded from the edit canon when a modifier word compiles.
+    """
+    live = ffr.live_text(text)
+    lx = _module("uscript_lex", "uscript-lex.py")
+    toks, bad = lx.lex(live)
+    if bad is not None:
+        raise ValueError("the lexer could not classify the byte at %d" % bad)
+    code = [(k, s, e) for k, s, e in toks if k not in ("space", "comment", "string")]
+    for i, (k, s, e) in enumerate(code):
+        if k != "keyword" or live[s:e].lower() != "class":
+            continue
+        if i + 1 >= len(code) or code[i + 1][0] != "ident":
+            continue
+        name = live[code[i + 1][1]:code[i + 1][2]]
+        base = within = ""
+        mods, j, end = set(), i + 2, None
+        while j < len(code):
+            kk, ss, ee = code[j]
+            tok = live[ss:ee]
+            low = tok.lower()
+            if kk == "op" and tok == ";":
+                end = ee
+                break
+            if kk == "keyword" and low == "extends" and j + 1 < len(code):
+                base = live[code[j + 1][1]:code[j + 1][2]]
+                j += 2
+                continue
+            if kk == "keyword" and low == "within" and j + 1 < len(code):
+                within = live[code[j + 1][1]:code[j + 1][2]]
+                j += 2
+                continue
+            if kk in ("keyword", "ident"):
+                if j + 1 < len(code) and live[code[j + 1][1]:code[j + 1][2]] == "(":
+                    depth, stop = 0, j + 1
+                    while stop < len(code):
+                        t = live[code[stop][1]:code[stop][2]]
+                        if t == "(":
+                            depth += 1
+                        elif t == ")":
+                            depth -= 1
+                            if depth == 0:
+                                stop += 1
+                                break
+                        stop += 1
+                    endtok = code[stop - 1][2] if stop - 1 >= j else ee
+                    mods.add(re.sub(r"\s+", "", live[ss:endtok]).lower())
+                    j = max(stop, j + 1)
+                    continue
+                mods.add(low)
+                j += 1
+                continue
+            j += 1
+        if end is None:
+            continue
+        return name, base, within, mods, (s, end)
+    return None
+
+
 def _decl_info(text):
     """`(spans, headers, masked, code)` for every active function/event declaration in a class text.
 
@@ -4496,8 +4574,25 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False, script_ok=Fals
     try:
         o_spans, o_hdr, o_mask, o_code = _decl_info(old)
         n_spans, n_hdr, n_mask, n_code = _decl_info(new)
+        c_old = class_declaration(old)
+        c_new = class_declaration(new)
     except (ValueError, IndexError, AttributeError) as exc:
         return "the text cannot be read for the edit check (%s)" % exc
+    c_extra = []
+    if c_old is not None and c_new is not None:
+        if c_old[0].lower() != c_new[0].lower():
+            return ("the edit renames the class (%s -> %s); a class declaration's name is not compiled"
+                    % (c_old[0], c_new[0]))
+        if (c_old[1].lower(), c_old[2].lower()) != (c_new[1].lower(), c_new[2].lower()):
+            return ("the edit changes the class declaration's extends/within (%s within %s -> %s within %s); "
+                    "only its modifier words compile into ClassFlags (docs/COMPILE.md)"
+                    % (c_old[1], c_old[2], c_new[1], c_new[2]))
+        bad_cls = [w for w in sorted(c_old[3] ^ c_new[3]) if w.split("(", 1)[0] not in CLASS_FLAG_BITS]
+        if bad_cls:
+            return ("the edit changes class modifier word(s) %s that have no measured ClassFlags bit "
+                    "(the rule covers %s); refused by name (docs/COMPILE.md)"
+                    % (", ".join(bad_cls), ", ".join(sorted(CLASS_FLAG_BITS))))
+        c_extra = [c_old[4], c_new[4]]
     allow = {str(a).lower() for a in (allowed or ())}
     enum_allow = {d["inline"]["name"].lower() for d in uv.parse_class_vars(old, masked=o_mask)[0]
                   if d.get("inline") and ("var:" + d["name"].lower()) in allow}
@@ -4543,10 +4638,12 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False, script_ok=Fals
     n_del = [(s, e) for n_d, s, e in _delegate_spans(new) if n_d.lower() in allow_del]
     o_extra = (list(_state_code_spans(o_mask) if state_ok else ())
                + [d["span"] for d in o_vars]
-               + ue.enum_spans(old) + ust.struct_spans(old) + _replication_regions(o_mask) + o_del)
+               + ue.enum_spans(old) + ust.struct_spans(old) + _replication_regions(o_mask) + o_del
+               + ([c_old[4]] if c_extra else []))
     n_extra = (list(_state_code_spans(n_mask) if state_ok else ())
                + [d["span"] for d in n_vars]
-               + ue.enum_spans(new) + ust.struct_spans(new) + _replication_regions(n_mask) + n_del)
+               + ue.enum_spans(new) + ust.struct_spans(new) + _replication_regions(n_mask) + n_del
+               + ([c_new[4]] if c_extra else []))
     o_bodyless = _edit_canon(o_mask, o_code, o_spans, o_extra)
     n_bodyless = _edit_canon(n_mask, n_code, n_spans, n_extra)
     if o_bodyless != n_bodyless:
@@ -6062,6 +6159,70 @@ def _chain_rows():
     return _CHAIN_ROWS
 
 
+_CHAIN_ALL = None
+
+
+def _chain_all_rows():
+    """`(package, class) -> row` of every located row in `inventory/class_record_chain.csv`."""
+    global _CHAIN_ALL
+    if _CHAIN_ALL is None:
+        _CHAIN_ALL = {}
+        cpath = os.path.join(ROOT, "inventory", "class_record_chain.csv")
+        if os.path.exists(cpath):
+            with open(cpath, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    _CHAIN_ALL[(row["package"].lower(), row["class"].lower())] = row
+    return _CHAIN_ALL
+
+
+def rewrite_class_flags(pay, row, old_mods, new_mods):
+    """`(new_pay, None)` or `(None, problem)`: replace the `ClassFlags` dword beside the class `Script`.
+
+    `inventory/class_record_chain.csv` places the class record's 42-byte tail: for a class that stores a
+    Script, `store_head` (relative to `prefix_end`) is the tail's end; for a class with none, `front_len` is.
+    The tail is 22 state bytes, `ClassFlags`, then sixteen zero bytes, so the dword is at `tail_end - 20`
+    and the sixteen zeros are its witness. Measured over the **2,204** located rows (`docs/COMPILE.md`):
+    the tail reads on 2,204 of 2,204, the dword equals `store_flags` on all 62 rows that carry it, and the
+    modelled words' bits follow the class's own declaration two-sided (abstract 105 vs 0, noexport 35 vs 0,
+    perobjectconfig 2 vs 0, exportstructs 7 vs 0).
+    """
+    pe = int(row["prefix_end"])
+    fl = int(row["store_head"]) if row.get("store_head") not in ("", None, "0") else int(row["front_len"])
+    pos = pe + fl - 20
+    if pos < pe or pos + 4 > len(pay):
+        return None, "the class record's flags position %d is outside the payload" % pos
+    if pay[pe + fl - 16:pe + fl] != b"\x00" * 16:
+        return None, "the sixteen zero bytes after ClassFlags do not read at %d" % (pe + fl - 16)
+    have = struct.unpack_from("<I", pay, pos)[0]
+    want_old = class_flag_word(old_mods)
+    if (have & CLASS_FLAG_MASK) != want_old:
+        return None, ("the shipped ClassFlags 0x%08X do not follow the declaration (the rule gives 0x%X)"
+                      % (have, want_old))
+    new_flags = (have & ~CLASS_FLAG_MASK) | class_flag_word(new_mods)
+    return pay[:pos] + struct.pack("<I", new_flags & 0xFFFFFFFF) + pay[pos + 4:], None
+
+
+def apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st):
+    """`problems`: write a class declaration's modifier-word edit into its `ClassFlags` dword."""
+    co, cn = class_declaration(old), class_declaration(new)
+    if co is None or cn is None or co[3] == cn[3]:
+        return []
+    cls = pkg.name(hit["name"])
+    bad = [w for w in sorted(co[3] ^ cn[3]) if w.split("(", 1)[0] not in CLASS_FLAG_BITS]
+    if bad:
+        return ["%s: class modifier(s) %s have no measured ClassFlags bit" % (cls, ", ".join(bad))]
+    row = _chain_all_rows().get((getattr(pkg, "package_name", "").lower(), cls.lower()))
+    if row is None:
+        return ["%s: the class record is not located (inventory/class_record_chain.csv)" % cls]
+    pay = blobs[hit["index"]]
+    new_pay, why = rewrite_class_flags(pay, row, co[3], cn[3])
+    if why:
+        return ["%s: %s" % (cls, why)]
+    blobs[hit["index"]] = new_pay
+    st["class_flags"] = st.get("class_flags", 0) + 1
+    return []
+
+
 def class_script_starts(pkg, ce, cls):
     """Expanded offsets of a class `Script`'s condition expressions, or `None` when the class has no located one.
 
@@ -6461,6 +6622,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     cprobs = apply_class_script_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes)
                     if cprobs:
                         problems.extend("%s: %s" % (pname, x) for x in cprobs)
+                        continue
+                    flprobs = apply_class_flag_edits(pkg, kinds, hit, old, new, blobs, st)
+                    if flprobs:
+                        problems.extend("%s: %s" % (pname, x) for x in flprobs)
                         continue
                     gprobs = apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes,
                                                    book=book, names=names)
@@ -11351,6 +11516,52 @@ def check(_args):
             or element_spec(_dpkg, _dk, load_type_words(), "delegate<OnDone>") \
             != ("DelegateProperty", "OnDone", 0x400000, 0, 2):
         print("FAIL uscript-package: the delegate property rule does not resolve its Function export")
+        return 1
+    # A class declaration's modelled modifier words compile into its `ClassFlags` dword; the word set is
+    # exact two-sided on the corpus, and a comment word / config(arg) / extends change read as what they are.
+    _cd = class_declaration("// abstract\r\n/* noexport */ class Probe extends Actor abstract config(Engine);\r\n")
+    if _cd is None or _cd[0] != "Probe" or _cd[1] != "Actor" or _cd[3] != {"abstract", "config(engine)"} \
+            or class_flag_word({"abstract", "exportstructs"}) != 0x4001 or CLASS_FLAG_MASK != 0x4501:
+        print("FAIL uscript-package: class_declaration reads %r" % (_cd,))
+        return 1
+    _cbase_t = "class Probe extends Actor;\r\nvar int Count;\r\n"
+    for new_t, label in (("class Probe extends Actor abstract;", "abstract"),
+                         ("class Probe extends Actor noexport;", "noexport"),
+                         ("class Probe extends Actor abstract exportstructs;", "two words")):
+        _cb2 = _cbase_t.replace("class Probe extends Actor;", new_t, 1)
+        if uncompiled_edit_problem(_cbase_t, _cb2) is not None:
+            print("FAIL uscript-package: a class declaration %s edit was refused: %r"
+                  % (label, uncompiled_edit_problem(_cbase_t, _cb2)))
+            return 1
+    for new_t, label in (("class Probe extends Actor transient;", "transient"),
+                         ("class Probe extends Actor editinlinenew;", "editinlinenew"),
+                         ("class Probe extends Actor config(Engine);", "config(arg)"),
+                         ("class Probe extends Actor config(Physics);", "config argument"),
+                         ("class Probe extends Pawn;", "extends"),
+                         ("class Other extends Actor;", "name")):
+        _cb2 = _cbase_t.replace("class Probe extends Actor;", new_t, 1)
+        if uncompiled_edit_problem(_cbase_t, _cb2) is None:
+            print("FAIL uscript-package: a class declaration %s edit was not refused" % label)
+            return 1
+    _fpay = bytearray(b"\xaa" * 80)
+    _fpay[40:44] = struct.pack("<I", 0x12 | 0x1 | 0x8)
+    _fpay[44:60] = b"\x00" * 16
+    _frow = {"prefix_end": "5", "store_head": "", "front_len": "55"}
+    _fnew, _fwhy = rewrite_class_flags(bytes(_fpay), _frow, {"abstract"}, {"abstract", "noexport"})
+    if _fwhy or struct.unpack_from("<I", _fnew, 40)[0] != 0x11B:
+        print("FAIL uscript-package: rewrite_class_flags did not write the dword (%r %r)" % (_fwhy, _fnew))
+        return 1
+    if rewrite_class_flags(bytes(_fpay), _frow, {"noexport"}, set())[1] is None:
+        print("FAIL uscript-package: rewrite_class_flags accepted a shipped word that disagrees")
+        return 1
+    _fpay2 = bytearray(b"\xaa" * 60)
+    _fpay2[30:34] = struct.pack("<I", 0x12 | 0x400)
+    _fpay2[34:50] = b"\x00" * 16
+    _fnew2, _fwhy2 = rewrite_class_flags(bytes(_fpay2), {"prefix_end": "5", "store_head": "45",
+                                                         "front_len": "999"}, {"perobjectconfig"}, set())
+    if _fwhy2 or struct.unpack_from("<I", _fnew2, 30)[0] != 0x12:
+        print("FAIL uscript-package: rewrite_class_flags did not use the store_head tail (%r %r)"
+              % (_fwhy2, _fnew2))
         return 1
     if uv.simple_type_text("pointer") != "pointer" or uv.simple_type_text("array<byte>") is not None \
             or uv.simple_type_text("delegate<OnDone>") is not None \
