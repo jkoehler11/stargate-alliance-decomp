@@ -3349,4 +3349,8 @@ edit**, nothing boots):
 | `--add UWindow/UWindowDialogControl.var:ProbeArrWin=FILE` (`var() array<int> ProbeArrWin;`) | `UWindow.u` 652,275 -> **652,412** bytes, imports 97 -> **98** (import -98 `ArrayProperty` Class Core outer -1), names 1,388 -> **1,390**, exports 3,446 -> **3,448** (export 3,447 `ArrayProperty` outer the class referencing `Inner` 3,448 `IntProperty`), 715 pairs exact / 0 differ |
 | `--add UWindow/UWindowDialogControl.var:ProbeRange=FILE` (`var() Range ProbeRange;`) `--default-edit UWindow/UWindowDialogControl.ProbeRange=(Min=1.0,Max=2.0)` | `UWindow.u` 652,275 -> **652,389** bytes, imports 97 -> **98** (-98 `Range` Struct Core outer -9 the `Object` class import), names -> **1,390** (`ProbeRange` 1,388, `Range` 1,389), exports -> **3,447** (export 3,447 `StructProperty ProbeRange` referencing -98, 15 bytes), the class's defaults stream 1 class resized (0 scalar blocks, 1 struct block), 715 pairs exact / 0 differ |
 
+Both the `Range` build and the cut-plus-drop build write the same sha256 on a second independent run
+(`dea9b3df5ae4c90eb51c13c937e7291235b64bb3f450c264a579b5925f486974` and
+`ca08639193851296c1a09f25d6f147446a789eca8bb3242a0d0a9b89e2b5c6f3`).
+
 **What it does not prove.** Nothing boots; the edited packages are the disc experiment's input.
