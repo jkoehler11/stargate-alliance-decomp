@@ -59,8 +59,9 @@ something this repository can hold.
   UELib ships for this game — confirmed by loading `Core.u`, which reports `Build:SG1_TA`.
 - Assert strings embed the studio's tree: `\alienbrainWork\Stargate-sg1\Game\GameXBOX\<Module>\Src\<File>.cpp`,
   154 translation units across 12 modules (see `inventory/xbe_modules.csv`).
-- Script compiler was itself an Xbox executable (`D:\uc.xbe`), and `Pawn.ucpp`-style artefacts show
-  Perception compiled hot script classes to C++ — recorded as a known trap in `PLAN.md` §4.4.
+- `Pawn.ucpp`-style artefacts show Perception compiled hot script classes to C++ — recorded as a known trap
+  in `PLAN.md` §4.4. (`D:\uc.xbe` was once read as that compiler's path; it is the `RELAUNCH` console command's
+  `XLaunchNewImageA` target, `docs/ENGINE_LINEAGE.md` §5.)
 
 ## How to reproduce
 

@@ -16,8 +16,9 @@ and documented native-code reconstruction of `default.xbe`, and a full asset/lev
 verified against the original build, not just "looks right".
 
 **Target:** Hidden Palace / CVLT OF OSIRIS release, 2019-05-06 — 968.46 MiB 7z, Xbox Debug Kit origin.
-**Engine:** Unreal Engine 2.5 fork (Perception internal codename appears to be *"Warfare"*;
-network protocol reports `unreal://unreal/0.30.6.0/`).
+**Engine:** Unreal Engine 2.5 fork: the UT2004 code base from Epic's licensee code drop, build 3323 or later, stamped
+`Version: 4236 (130.4)` (`docs/ENGINE_LINEAGE.md`; *"Warfare"* in the setup files is Epic's name, not Perception's);
+network protocol reports `unreal://unreal/0.30.6.0/`.
 
 ---
 
@@ -32,7 +33,7 @@ These facts came from actually downloading and inspecting the dump; the task lis
 | Extracted tree | 4,081 entries, ~2.2 GB |
 | Executable | `default.xbe`, 6,209,536 bytes, image base `0x00010000`, no embedded PDB (`RSDS` absent) |
 | Assert-path source map | 154 distinct `.cpp` paths, 12 modules (Engine 104, Core 13, IpDrv 10, stargatevehicles 7, Gui 5, D3DDrv 5, stargategame 3, XboxDrv 2, XboxAudio 2, XboxLive 1, Gameplay 1, Fire 1) |
-| UnrealScript packages | 18 `.u` files, package versions 128/129/130, licensee 4 |
+| UnrealScript packages | 18 `.u` files: 17 at package version 130, `UPreview.u` at 128, all licensee 4 |
 | Biggest packages | `Engine.u` 3.09 MB (17,980 exports), `StargateGame.u` 3.03 MB (13,425 exports), `StargateContent.u` 1.74 MB (7,732 exports) |
 | Maps | 73 `.unr` (M00…M12A missions + DM/CTF multiplayer maps) |
 | Assets | 3,287 `.wav`, 170 `.utx`, 91 `.usx`, 83 `.ukx`, 55 `.uax` |
@@ -45,8 +46,9 @@ Fork-specific notes worth carrying into every later task:
 - The build's `Pawn.cpp` / `Pawn.ucpp` show Perception compiled hot UnrealScript classes to C++
   with an in-house "ucpp compiler" (PS2/EE-oriented, `#ifdef __PSX2_EE__`). Expect native copies of
   script classes inside the XBE, so script decompilation alone will not explain all behaviour.
-- Assertion strings leak the original tree layout: `alienbrainWork\Stargate-sg1\Game\GameXBOX\<Module>\Src\<File>.cpp`,
-  plus `D:\uc.xbe` — i.e. their script compiler was itself an Xbox executable.
+- Assertion strings leak the original tree layout: `alienbrainWork\Stargate-sg1\Game\GameXBOX\<Module>\Src\<File>.cpp`.
+  (`D:\uc.xbe`, once read here as the script compiler's path, is the `RELAUNCH` console command's
+  `XLaunchNewImageA` target: `docs/ENGINE_LINEAGE.md` §5.)
 
 ---
 

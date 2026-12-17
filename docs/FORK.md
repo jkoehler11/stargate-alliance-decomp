@@ -2,7 +2,8 @@
 
 Status: **first half measured** — the fork's own deltas, each with the evidence that establishes it. The
 second half (a diff against stock UE2.5 source) needs stock sources this project does not hold, so what
-is here is what the build itself shows, not a comparison against a reference tree.
+is here is what the build itself shows, not a comparison against a reference tree. *Which* stock engine is
+measured: the UT2004 code base, build 3323 or later (`docs/ENGINE_LINEAGE.md`).
 
 Two things are easy to confuse and are kept apart below: what this **build** does differently from the
 engine it forked, and what changed **between this build (Dec 2005) and the later studio source (Jun
@@ -10,8 +11,10 @@ engine it forked, and what changed **between this build (Dec 2005) and the later
 
 ## 1. The script-to-C++ pipeline (`ucpp`)
 
-Perception compiled hot UnrealScript classes to C++ with an in-house compiler, and it runs at build
-time as an Xbox executable — the image carries the string `D:\uc.xbe`.
+Perception compiled hot UnrealScript classes to C++ with an in-house compiler. (This section used to add
+that the compiler ran as an Xbox executable, on the strength of the string `D:\uc.xbe`. That string is the
+`RELAUNCH` console command's `XLaunchNewImageA` target in `Core`, not a compiler path:
+`docs/ENGINE_LINEAGE.md` §5.)
 
 | measurement | value | where |
 |---|---|---|
@@ -63,7 +66,7 @@ this repository:
 |---|---|---|
 | `XLevel` skipped silently | property walk `0x0003bdc0` | a level-side property the engine refuses to serialise |
 | `DecoHack: skipping property %s` | `0x0003a220`, binary struct-property path | a Perception-specific tolerance, the only `DecoHack` string in the image |
-| `D:\uc.xbe` | script compiler path | the compiler ran as an Xbox executable (§1) |
+| `D:\uc.xbe` | `FUN_0007ef20` (`Core` console commands), into `_XLaunchNewImageA@8` | the `RELAUNCH` command's reboot target, likely inherited from Epic's Xbox port; not a compiler (`docs/ENGINE_LINEAGE.md` §5) |
 | `\alienbrainWork\Stargate-sg1\Game\GameXBOX\<Module>\Src\<File>.cpp` | 154 assert paths, 167 strings | the source tree layout, and the module map the native track is built on (PLAN 2.3) |
 
 ## 5. Drift against the later studio source (not a fork delta)
@@ -94,4 +97,4 @@ the leak is the engine fork, not the game (the rule in `docs/CUT_CONTENT.md`).
   (`docs/IMPORTS.md`); the device caps are a runtime probe (U11). Nothing about the renderer's deltas
   is claimed here.
 - **Memory/cache and the script-compiler hooks.** Not measured. The compiler's own existence is (the
-  `D:\uc.xbe` string and the registration scheme), its behaviour is not.
+  registration scheme), its behaviour is not.

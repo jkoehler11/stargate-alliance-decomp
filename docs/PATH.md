@@ -59,6 +59,11 @@ lineage (the engine portions are largely stock) and treating the fork's own clas
 `inventory/fork_surface.csv` — as the real target, is a tractable project. Reconstructing 15,000 functions one at a
 time is not.
 
+**The lineage is measured** (`docs/ENGINE_LINEAGE.md`, 2026-12-16): the UT2004 code base from Epic's licensee drop,
+build 3323 or later, stamped `Version: 4236 (130.4)`. No source for that line is public, so "by lineage" means
+matching against the line's public Windows binaries, whose `Core.dll`/`Engine.dll` export their C++ names (the UE2
+Runtime 2226 pair alone exports 8,417). That run has not been made, so it has no measured yield yet.
+
 ## The critical path, in order
 
 1. ~~**Close the seven contradicted defaults parses**~~ — **measured, and there is nothing to close.** Every one of

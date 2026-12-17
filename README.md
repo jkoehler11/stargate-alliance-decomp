@@ -27,8 +27,10 @@ cancelled in 2006. Two builds survive: a PC-derived build and this Xbox prototyp
 from an Xbox Debug Kit and released by CVLT OF OSIRIS through [Hidden Palace](https://hiddenpalace.org/Stargate_SG-1:_The_Alliance_(Dec_15,_2005_prototype))
 on 2019-05-06.
 
-The game runs on a Perception-modified Unreal Engine 2.5 (their internal engine fork is "Warfare" — the
-shipped config files still carry `SetupWarfareXbox.int` and friends). Like most Unreal-era titles, most game
+The game runs on a Perception-modified Unreal Engine 2.5: the UT2004 code base from Epic's licensee code drop,
+cut no earlier than build 3323, which the image stamps `Version: 4236 (130.4)`. The `SetupWarfareXbox.int` family
+in `System/` are Epic's code-drop setup files ("Warfare" was Epic's engine name, not Perception's), as
+[docs/ENGINE_LINEAGE.md](docs/ENGINE_LINEAGE.md) shows. Like most Unreal-era titles, most game
 logic lives in UnrealScript compiled into `.u` packages, sitting on top of a native engine.
 
 A "decompilation" here means reconstructing that in four layers, each with its own pass criterion:
@@ -93,7 +95,7 @@ The recon it is built on was done against the real release, not guessed:
 | Extracted size | 4,081 files, ~2.2 GB |
 | Executable | `default.xbe`, 6,209,536 bytes, image base `0x00010000` |
 | Source paths in asserts | 154 `.cpp` files across 12 modules (Engine, Core, IpDrv, Gui, D3DDrv, XboxDrv, XboxAudio, XboxLive, Gameplay, Fire, stargategame, stargatevehicles) |
-| UnrealScript packages | 18 `.u` files at package versions 128/129/130, licensee 4 |
+| UnrealScript packages | 18 `.u` files: 17 at package version 130, `UPreview.u` at 128, all licensee 4 |
 | Content | 73 maps, 3,287 `.wav`, 170 `.utx`, 91 `.usx`, 83 `.ukx`, 55 `.uax` |
 
 Verify your own copy against that SHA-256 before reporting anything about the build.
