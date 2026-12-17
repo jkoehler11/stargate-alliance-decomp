@@ -8913,3 +8913,22 @@ drops' chain relink (`chain_successors` before the cascade is popped) and the mi
 emitter's body, `FunctionFlags` `0x120002`, its pair the first body token):
 `Engine/PlayerController.delegate:DialogStreamFinishDelegate`, `GUI/GUIComponent.delegate:OnKeyType` and
 `GetHoverControl` round-trip byte for byte.
+
+## U74. Which Epic build the engine was cut from, and what `ENGINE_VERSION` 4236 counts — open (measured 2026-12-16)
+
+**Observed.** The start-up log site `0x0005ac42` pushes `4236`, `130` and `4` into `Version: %i (%i.%i)`, so the
+build stamps itself `Version: 4236 (130.4)` (`docs/ENGINE_LINEAGE.md`, `inventory/engine_lineage.csv`). The image
+is the UT2004 code base, and the features its module run names put the drop at build 3323 or later. SpeedTree, which
+UnrealWiki dates to 3369, is absent. Epic's published UE2 and UE2.5 builds end at 3369, so 4236 is not a build
+Epic published. `UPreview.u` is 128 / licensee 4 and the other seventeen packages are 130 / licensee 4, which
+suggests the package-version step happened under Perception's licensee number. That reading is an inference.
+
+**Not known.** Which Epic build the drop is (3323, 3339, 3369 or an unpublished licensee build between them). Whether
+4236 is Epic's counter or Perception's own. Whether the 128-to-130 step was Perception's or arrived with a later Epic
+merge.
+
+**What would settle it.** Function-level matching of the image against UT2004's Windows binaries at more than one
+patch level (3339 and 3369 are public). The build that matches the most stock bodies identically brackets the drop,
+and the same run is the naming channel `docs/ENGINE_LINEAGE.md` proposes. Failing that, the `ENGINE_VERSION`
+definition in the privately held 2006 studio tree's `Core` headers, if the tree carries them. That is the same kind
+of question U17 asks about the compiler sources.
