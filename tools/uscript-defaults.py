@@ -286,6 +286,13 @@ class View:
         self.pending = []
         self.pending_ok = set()
 
+    def begin_class(self):
+        """Start one class: reset the class's own pending-name allowance and return the package counter's
+        position before it. The counter itself spans the package -- a per-class reset gave two classes' added
+        properties the same next index and the writer appended them one after another."""
+        self.pending_ok = set()
+        return len(self.pending)
+
     def _pending(self, text):
         idx = len(self.pkg.names or []) + len(self.pending)
         self.names[text] = [idx]
@@ -1179,8 +1186,10 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
             got, _reason = locate(de, pkg, cls, supers, declared_all)
             lines, subs = None, []
             own_meta = {}
-            view.pending = []
-            view.pending_ok = set()
+            # A pending name takes the next slot at the end of the package's name table. The counter spans
+            # the whole package (a per-class reset gave two classes' added properties the same index and the
+            # writer appended them one after the other); `pending_start` remembers what this class added.
+            pending_start = view.begin_class()
             if tree is not None:
                 path = os.path.join(tree, pname, cls + ".uc")
                 if os.path.isfile(path):
@@ -1286,7 +1295,7 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                             edited_written.add((pname.lower(), cls.lower()))
                             if enc != shipped:
                                 row["edited"] = 1
-                        for nm, nidx in view.pending:
+                        for nm, nidx in view.pending[pending_start:]:
                             manifest_pending.append([pname, cls, nm, nidx])
                         manifest.append([pname, cls, got["start"], len(enc), len(shipped), rel,
                                          hashlib.sha256(enc).hexdigest()])
@@ -1324,7 +1333,7 @@ def sweep(system_dir, tree=None, write_dir=None, edits=None, outdir=None, show=N
                             fh.write(enc2)
                         row["streams_written"] += 1
                         edited_written.add((pname.lower(), cls.lower()))
-                        for nm, nidx in view.pending:
+                        for nm, nidx in view.pending[pending_start:]:
                             manifest_pending.append([pname, cls, nm, nidx])
                         manifest.append([pname, cls, start, len(enc2), 0, rel,
                                          hashlib.sha256(enc2).hexdigest()])
@@ -1831,6 +1840,16 @@ def check(_args=None):
         problems.append("pending name tag %r" % enc)
     if pview.pending != [("ProbeVal", 21)]:
         problems.append("pending names %r" % pview.pending)
+    # A second class's added property takes the next slot at the table's end, not the one the first took:
+    # `begin_class` keeps the package-wide counter and only resets the class's allowance.
+    if pview.begin_class() != 1:
+        problems.append("begin_class restarted the pending counter")
+    pview.pending_ok = {"probetwo"}
+    enc, _n = compile_text(ctx, pview, ["ProbeTwo=9"], lambda n: ("UIntProperty", "int") if n == "ProbeTwo" else None)
+    if enc != encode_tag(22, 2, struct.pack("<i", 9), 4) + write_index(0):
+        problems.append("second pending name tag %r" % enc)
+    if pview.pending != [("ProbeVal", 21), ("ProbeTwo", 22)]:
+        problems.append("pending names across classes %r" % pview.pending)
     tm = tree_var_meta("class A;\nvar int ProbeVal;\nvar array<float> Arr;\nvar bool Flag;\n"
                        "var enum EDamageType Dmg;\nvar Range R;\nvar Actor Who;\n", ctx)
     want_tm = {"probeval": ("UIntProperty", "int"), "arr": ("UArrayProperty", "array<float>"),

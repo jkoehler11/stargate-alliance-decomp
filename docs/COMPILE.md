@@ -3083,10 +3083,11 @@ edit**, 1 class stream written, 0 refused; `pending.csv` row `UWindowDialogContr
 new record is export 3446 `IntProperty`, outer the class export, name index 1388. Without the change the same
 command failed at `defaults-streams` with `refused undeclared`.
 
-**What this does not prove.** Nothing boots. The pending index assumes the added property is the next name the
-writer appends: any other name appended ahead of it is caught by `pending_problem` as a refusal, which a build
-with two appended names has not exercised; a non-scalar default goes through the same encoder the shipped
-blocks do and was not built.
+**What this does not prove.** Nothing boots. The pending index assumed the added property was the next name
+the writer appends; that held for one class's properties and failed across two classes until `View.begin_class`
+made the counter package-wide and `append_pending_names` made the writer's appends match it (the section at the
+end of this page measures two classes and a non-scalar default; a struct type name or an array element line the
+package's name table lacks and a new `name` value stay refused).
 
 ## A struct member is added or removed by an `--edit` (measured 2026-12-16)
 
@@ -3117,8 +3118,8 @@ added or removed member refused; an unfitted added-member modifier refused) and 
 --check` moves its `struct member add` fixture to the admitted list and adds the inline and unfitted refusals.
 
 **What this does not prove.** Nothing boots. An added or removed member that declares an inline type is
-refused by name, a removal beside `--drop`/`--add` is refused by the existing `allow_cut` rule, and a member
-removal together with another cut in the same package was not built.
+refused by name and a removal beside `--drop`/`--add` is refused by the existing `allow_cut` rule; a member
+removal together with a signature cut in one package compiles since the end of this page.
 
 ## Several removal cuts compile in one package (measured 2026-12-16)
 
@@ -3135,5 +3136,64 @@ refused, 68 pairs exact / 0 differ, 7 state pairs exact). Before the change the 
 removal cut per package is compiled here`.
 
 **What this does not prove.** Nothing boots; a second cut in the same package that is itself a struct member
-removal (both calls go through `cut_export_records`) was not built, and a cut beside `--drop`/`--add` stays
-refused.
+removal now compiles in the section at the end of this page, and a cut beside `--drop`/`--add` stays refused.
+
+
+## A pending name takes a package-wide index, across classes (measured 2026-12-16)
+
+`tools/uscript-defaults.py` allocated a pending name at `len(pkg.names) + len(view.pending)`, but `sweep`
+reset `view.pending = []` for every class. Two classes in one package therefore each got the next shipped
+index: `UWindow/UWindowDialogControl.var:ProbeText` and `UWindow/UWindowBase.var:ProbeTwo` both wrote
+`pending.csv` index **1388** and the writer appended `ProbeText` at 1388, so stage 6 refused with `ProbeTwo:
+the compiled defaults stream names the added property 'ProbeTwo' at name index 1388, the written table carries
+'ProbeText' there`. `View.begin_class()` now keeps the package-wide counter (only the class's own
+`pending_ok` resets), and `sweep` records the rows a class added from the counter's `pending_start`. On the
+writer side `append_pending_names()` appends the `pending.csv` rows at their recorded indices, in index order,
+before any other edit can append a name ahead of them, so the add path finds each name already at its slot;
+`pending_problem` still checks the final table.
+
+Measured through `tools/build.sh --target hybrid --emit` with the two adds and defaults (`ProbeText="Hi"`,
+`ProbeTwo=22`) on `UWindow`: every stage PASS, manifest **17 identical + 1 expected edit**, `pending.csv`
+rows `ProbeText,1388` and `ProbeTwo,1389`, `UWindow.u` 652,275 -> **652,422** bytes (2 classes' defaults
+streams resized, 6 payloads changed length, 21 pairs shifted), nothing boots. Before the change the same run
+failed at `repack` with the 1388 refusal above. Two pending names in one class already worked (`ProbeFlag`
+1388, `ProbeRatio` 1389: 652,275 -> 652,419).
+
+## A non-scalar default compiles for an added `var` (measured 2026-12-16)
+
+`--add PACKAGE/CLASS.var:NAME=FILE` plus `--default-edit PACKAGE/CLASS.NAME=VALUE` now builds every
+non-scalar value shape the shipped encoder reads, not only a scalar int. Each run goes through
+`tools/build.sh --target hybrid --emit` with every stage PASS, manifest **17 identical + 1 expected edit**,
+nothing boots; the written package re-read cleanly:
+
+| added `var` and default | package | result |
+|---|---|---|
+| `var() string ProbeText;` `ProbeText="Hello World"` | `UWindow/UWindowDialogControl` | 652,275 -> **652,362**, pending `ProbeText,1388` |
+| `var bool ProbeFlag;` + `var float ProbeRatio;` `True`, `1.5` | `UWindow/UWindowDialogControl` | 652,275 -> **652,419**, pending 1388/1389 |
+| `var Vector ProbeVec;` `(X=1.0,Y=2.0,Z=3.0)` | `UWindow/UWindowDialogControl` | 652,275 -> **652,590** (with the next three) |
+| `var name ProbeName;` `UWindowWindow` | `UWindow/UWindowDialogControl` | existing name; pending `ProbeName,1389` |
+| `var UWindowWindow ProbeRef;` `None` | `UWindow/UWindowDialogControl` | object reference 0 |
+| `var class<UWindowWindow> ProbeCls;` `class'UWindowWindow'` | `UWindow/UWindowDialogControl` | class reference resolves in-package |
+| `var Range ProbeRange;` `(Min=1.0,Max=2.0)` | `StargateGame/GravCrane` | 3,031,678 -> **3,031,766**, tagged struct block |
+| `var EScriptFollow ProbeEnum;` `2` | `StargateGame/GravCrane` | 3,031,678 -> **3,031,760**, pending `ProbeEnum,8029` |
+
+The boundaries measured in the same runs: a `name` default the package's name table does not hold is refused
+`no-such-name` (only property names get pending indices); a non-atomic struct whose type name the package has
+never spelled is refused `struct-name` (`var Range` in `UWindow`); an array element line for a new array
+property is refused `edit-index-absent` (`--default-edit UdpLink.ProbeArr(0)=3`; `apply_edit` rewrites an
+existing indexed line and does not add one) and a package without an `ArrayProperty` import refuses the add
+itself (`UWindow`'s `no ArrayProperty record class`).
+
+## A struct member removal and a signature cut compile in one package (measured 2026-12-16)
+
+In one `tools/build.sh --target hybrid --emit --edit` run on `IpDrv`, `MasterServerClient` loses the struct
+member `QueryData.Value` (`var() string Value;` cut) and `BufferedTCPLink.GotMatch(int MatchData)` becomes
+`GotMatch()` with its two call sites in `DoBufferQueueIO` edited to `GotMatch();` (the emitter refuses a call
+arities mismatch as a missing callee). Every stage PASS, manifest **17 identical + 1 expected edit**, nothing
+boots: `IpDrv.u` 83,120 -> **82,998** bytes, 2 records cut (`MatchData`, `Value`), 83 bodies emitted / 28
+carried, 4 payloads resized, 65 pairs exact / 18 shifted. Two failures on the way were real: the edited body of
+`DoBufferQueueIO` changes its reference operand count, and `verify_ref_identity` compared it with the shipped
+body (`bufferedtcplink.dobufferqueueio: 41 reference operand(s), was 43`). `rebuild_package` now records every
+function whose emitted body differs from the shipped bytes (`st["body_edited_funcs"]`) and `verify_ref_identity`
+skips those alongside the signature-edited functions, while an unchanged body still has every operand checked.
+A cut beside `--drop`/`--add` stays refused (`book["allow_cut"]`).

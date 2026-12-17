@@ -2031,3 +2031,27 @@ emitted, nothing boots): `AmbientCreatures.u` 73,342 -> **73,249** bytes, 3 payl
 0 differ, 7 state pairs exact. Before the change the same run failed at `repack` with `FishBase.animend:
 another class in this package already removes a signature record; one removal cut per package is compiled
 here`.
+
+
+## Pending added names and non-scalar defaults compile (measured 2026-12-16)
+
+Two classes in one package each adding a `var` with a default got the same pending name index under the old
+per-class reset of `View.pending`: `UWindowDialogControl.ProbeText` and `UWindowBase.ProbeTwo` both named
+1388, and `repack` failed `the compiled defaults stream names the added property 'ProbeTwo' at name index
+1388, the written table carries 'ProbeText' there`. `View.begin_class()` keeps the counter across the package
+and `append_pending_names()` appends the `pending.csv` rows at their indices before other edits; the same run
+now gives `ProbeText,1388` and `ProbeTwo,1389`, `UWindow.u` 652,275 -> **652,422** bytes, every stage PASS.
+Non-scalar defaults for an added `var` also build: `string` 652,275 -> **652,362**; `bool` + `float` -> **652,419**;
+`Vector` + existing `name` + object `None` + `class'UWindowWindow'` -> **652,590**; `Range` (tagged struct)
+3,031,678 -> **3,031,766** and enum `EScriptFollow` -> **3,031,760** on `StargateGame/GravCrane`. Still refused
+by name: a new `name` value absent from the table, a struct type name the package never spells, and an array
+element line for a new array property (`edit-index-absent`). Nothing boots.
+
+## A struct member removal beside a signature cut in one package (measured 2026-12-16)
+
+`IpDrv` in one run: `MasterServerClient.QueryData.Value` removed and `BufferedTCPLink.GotMatch(int MatchData)`
+cut to `GotMatch()` (two call sites in `DoBufferQueueIO` updated) passes every stage, manifest **17 identical +
+1 expected edit**: `IpDrv.u` 83,120 -> **82,998** bytes, 2 records cut, 83 bodies emitted, 4 payloads resized,
+65 pairs exact / 18 shifted. The combination exposed that a body edit's reference operand count legitimately
+changes; `st["body_edited_funcs"]` now lets `verify_ref_identity` skip emitted bodies that differ from the
+shipped ones while unchanged bodies keep every operand checked. Nothing boots.

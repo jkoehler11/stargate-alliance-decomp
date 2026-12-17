@@ -8775,8 +8775,11 @@ identical + 1 expected edit, nothing boots): removal 73,342 -> 73,294 (367 -> 36
 3,090,635 -> 3,090,717 (17,980 -> 17,981 exports, names 10,406 -> 10,408); scalar -> array 3,090,635 ->
 3,090,674 (Inner appended at export 17,981); array -> scalar 3,090,635 -> 3,090,597 (exports 17,980 -> 17,979).
 
-**What remains open.** One signature cut per package per run and a cut beside `--drop`/`--add` are refused by
-name; nothing boots the edited packages (the disc experiment belongs to the runtime stream).
+**What remains open.** Several cuts in one package now compile (`book["cuts"]`), and a struct member removal
+beside a signature cut compiles (measured 2026-12-16, `IpDrv.u` 83,120 -> 82,998; an emitted body that
+differs from the shipped one is skipped by `verify_ref_identity` through `body_edited_funcs`), while a cut
+beside `--drop`/`--add` is still refused by name; nothing boots the edited packages (the disc experiment
+belongs to the runtime stream).
 
 ## U70. A class-level `var` declaration is a property record, and the change loop edits the set both ways — answered: `PACKAGE/CLASS.var:NAME` on `--drop`/`--add` (measured 2026-12-16)
 
@@ -8901,7 +8904,12 @@ another record still names it. Measured: `Editor/BrushBuilder.var:ToolTip` `Edit
 `var` added back with a default value writes its tag when the run also passes `--default-edit` for it -- the
 defaults compiler types the new property from the merged tree (`tree_var_meta`) and gives its name a pending
 index (`pending.csv`), the writer checking the index its own append landed on (`UWindow.u` 652,275 -> 652,337);
-a non-scalar default was not built. **Updated 2026-12-16:** an inline `enum` `var` is added back with its `Enum`
+a non-scalar default was not built. **Updated 2026-12-16:** a non-scalar default for an added `var` now
+compiles (`string`, `bool`, `float`, `Vector`, `Range`, `name`, object, class and enum defaults; the pending
+counter spans the package across classes and `append_pending_names` places the writer's appends at the recorded
+indices; `UWindow.u` 652,422 with two classes, 652,590 with four non-scalars, `StargateGame` 3,031,766/3,031,760),
+while a new `name` value, a struct type name the package never spells and an array element line for a new property
+stay refused. An inline `enum` `var` is added back with its `Enum`
 export and round-trips byte for byte, and an inline `struct` `var` is added back with its `Struct` export and
 member records: `IpDrv/ClientBeaconReceiver.var:Beacons` 83,120 -> 82,845 -> 83,120 and
 `Engine/TestInfo.var:ST` 3,090,635 -> 3,090,353 -> 3,090,635, drop->add and add->drop identical

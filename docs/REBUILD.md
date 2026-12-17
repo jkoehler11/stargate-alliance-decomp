@@ -633,3 +633,17 @@ own append landed there); a `struct` declaration's member set compiles (a member
 its declaration position, or relinked and cut through the middle-drop renumber; named and inline structs);
 and several signature-record removal cuts compile in one package (`book["cuts"]`, each pass renumbering the
 table as it stands). Nothing boots.
+
+
+### Added defaults across a package and edits beside a cut (measured 2026-12-16)
+
+Two classes' added `var`s with defaults now take successive pending name indices (the counter spans the
+package, and `append_pending_names` places the writer's appends at the recorded slots): `UWindow.u` 652,275 ->
+**652,422** bytes with `ProbeText,1388` and `ProbeTwo,1389`. Non-scalar defaults compile for an added `var`
+(`string`, `bool`, `float`, `Vector`, `Range`, `name`, object `None`, `class'...'`, enum: 652,275 -> 652,362 /
+652,419 / 652,590 on `UWindow`, 3,031,678 -> 3,031,766 / 3,031,760 on `StargateGame`). A struct member removal
+(`MasterServerClient.QueryData.Value`) and a signature cut (`BufferedTCPLink.GotMatch(int MatchData)` ->
+`GotMatch()`, call sites updated) now compile in one package: `IpDrv.u` 83,120 -> **82,998** bytes, 4 payloads
+resized, and an edited body is skipped by `verify_ref_identity` (`body_edited_funcs`) while unchanged bodies
+still compare. Every run: every stage PASS, manifest 17 identical + 1 expected edit, nothing boots. A cut
+beside `--drop`/`--add` stays refused.

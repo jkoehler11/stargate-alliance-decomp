@@ -24634,5 +24634,39 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **The rules.** `tools/uscript-defaults.py`: `tree_var_meta` (a class-level `var` in the merged tree gives the `(kind, friendly_type)` a shipped inventory with no row lacks), `meta_for(..., own)` fallback, `View.pending`/`pending_ok` (a property name the shipped table lacks allocates `len(names) + k` and is recorded), `pending.csv` beside `manifest.csv`. `tools/uscript-package.py`: `pending_names`/`pending_problem` (the table at the pending index must spell the property); `apply_struct_edits` now writes a member added by an `--edit` (a property record appended with the `add_struct_export` rule -- type word, modifier bits, `0x80000` member bit, its `Inner` record -- and linked by `link_member` at its declaration position) and cuts a removed one after relinking the surviving chain (`cut_export_records`); `tools/uscript-structs.py`'s `struct_edit_problem` admits a member-set change and refuses an inline-typed member and an unfitted added-member modifier. `book["cut_used"]` became the count `book["cuts"]` in `cut_export_records` and `apply_signature_edits`, so a second removal cut renumbers the table as it stands.
 - **Measured** (`tools/build.sh --target hybrid --emit`, every stage PASS, manifest **17 identical + 1 expected edit**, nothing boots): `--add UWindow/UWindowDialogControl.var:ProbeVal=decl_probeval.uc --default-edit UWindow/UWindowDialogControl.ProbeVal=7` `UWindow.u` 652,275 -> **652,337**, `pending.csv` `ProbeVal,1388`, read back tag `ProbeVal` Int size 4 naming 1388 with `names[1388] == "ProbeVal"`, record 3446 `IntProperty` (the same run failed at `defaults-streams` `refused undeclared` before); `--edit IpDrv/MasterServerClient` adding `var() int ProbeField;` to `struct QueryData` 83,120 -> **83,190** (exports 534 -> 535, chain `Key -> Value -> QueryType -> ProbeField -> 0`), adding `var(ProbeCat) array<int> ProbeArr;` -> **83,247** (exports 534 -> 536, `ArrayProperty` flags `0x480001`, `Inner` 536 `IntProperty`, names 445 -> 447), removing `var() string Value;` -> **83,069** (exports 534 -> 533, record 500 cut, `QueryType` 501 -> 500, 77 pairs exact / 0 differ); inline `struct BeaconInfo` in `IpDrv/ClientBeaconReceiver` adding `var int ProbeTag;` -> **83,184**; two `--edit`s on `AmbientCreatures` (`FishBase.AnimEnd(int Channel)` -> `AnimEnd()`, `HerdAnimal.NotifyPhysicsVolumeChange(PhysicsVolume NewVolume)` -> `NotifyPhysicsVolumeChange()`) **73,342 -> 73,249**, 97 bodies, 3 payloads resized (before: refused at `repack`, `another class in this package already removes a signature record`).
 - **Docs.** `docs/COMPILE.md` (three new sections at the end, stale refusal sentences corrected in place), `docs/L1_READINESS.md` (three new sections), `docs/REBUILD.md` (new subsection), `docs/UNKNOWNS.md` U62/U63/U68/U69/U72 updated in place, this note. No new artifact and no Makefile change.
-- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); a changed, added or removed replication condition, a delegate type change, a middle removal from the name table, a member that declares its own inline `enum`/`struct`, a cut beside `--drop`/`--add` and a pending index behind another appended name stay refused by name; a non-scalar default for an added `var` was not built.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); a changed, added or removed replication condition, a delegate type change, a middle removal from the name table, a member that declares its own inline `enum`/`struct`, a cut beside `--drop`/`--add` and a pending index behind another appended name stay refused by name; a non-scalar default for an added `var` was not built. *(Corrected in the next note: pending indices span the package, non-scalar added defaults compile, and a struct member removal composes with a signature cut.)*
 - **Gates.** `make ci` (`uscript-defaults --check` drives `tree_var_meta` and a pending-name tag; `uscript-package --check` drives `pending_names`/`pending_problem`, the admitted struct member-set fixtures and the inline/unfitted refusals; `uscript-structs --check` admits the member-set edit and refuses the inline-typed member), `sh -n tools/build.sh`, the six measured builds above (and the two refusals before the fixes), the artifact index/hashes loop (unchanged).
+
+
+### Execution notes (2026-12-16, pending names across classes, non-scalar added defaults, and a member removal beside a cut)
+
+- **Task.** PLAN 6.1's compile stage and the change loop: the open lines in `docs/COMPILE.md` and
+  `docs/UNKNOWNS.md` U69/U72 -- a pending index behind another appended name, a non-scalar default for an added
+  `var`, and a struct member removal together with another cut in one package.
+- **The rules.** `tools/uscript-defaults.py`: `View.begin_class()` returns the package counter's position and
+  resets only `pending_ok`, so `_pending` allocates `len(names) + k` across classes; `sweep` records a class's new
+  rows from `view.pending[pending_start:]`. `tools/uscript-package.py`: `append_pending_names()` appends the
+  `pending.csv` rows at their recorded indices in index order before any other edit can append a name, called at
+  the top of `rebuild_package`; `st["body_edited_funcs"]` records functions whose emitted body differs from the
+  shipped bytes and `verify_ref_identity` skips them alongside `sig_edited_funcs`.
+- **Measured** (`tools/build.sh --target hybrid --emit`, every stage PASS, manifest **17 identical + 1 expected
+  edit**, nothing boots): cross-class pending before the fix wrote `ProbeText,1388` and `ProbeTwo,1388` and failed
+  at `repack` (`'ProbeTwo' at name index 1388, the written table carries 'ProbeText' there`); after, `ProbeText,1388`
+  and `ProbeTwo,1389`, `UWindow.u` 652,275 -> **652,422** (2 classes' streams, 6 payloads changed length); non-scalar
+  defaults on `UWindow/UWindowDialogControl`: string 652,275 -> **652,362**, bool+float -> **652,419**,
+  Vector+name+object None+`class'UWindowWindow'` -> **652,590** (pending 1388..1391), on `StargateGame/GravCrane`:
+  Range -> **3,031,766**, enum `EScriptFollow` -> **3,031,760** (`ProbeEnum,8029`); boundaries: `var Range` in
+  `UWindow` refused `struct-name`, `ProbeArr(0)=3` refused `edit-index-absent`, `UWindow` array add refused no
+  `ArrayProperty` import. Composition: `IpDrv` `MasterServerClient.QueryData.Value` removed and
+  `BufferedTCPLink.GotMatch(int MatchData)` -> `GotMatch()` (two call sites edited) gives 83,120 -> **82,998**,
+  2 records cut (`MatchData`, `Value`), 83 bodies / 4 payloads resized, 65 pairs exact / 18 shifted; without the
+  body-skip fix `repack` refused `bufferedtcplink.dobufferqueueio: 41 reference operand(s), was 43`.
+- **Docs and gates.** `docs/COMPILE.md` (three new sections, stale refusal sentences corrected), `docs/L1_READINESS.md`
+  (two new sections), `docs/REBUILD.md` (new subsection), `docs/UNKNOWNS.md` U69/U72 updated in place, this note.
+  `tools/uscript-defaults.py --check` drives `begin_class` with two pending names; `tools/uscript-package.py --check`
+  drives `append_pending_names`; `make ci`, the measured builds and the index/hashes loop (unchanged). No new artifact
+  and no Makefile change.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream). Still refused by name: a
+  new `name` default value, a struct type name the package never spells, an array element line for a new array
+  property, a cut beside `--drop`/`--add`, a changed replication condition, a delegate type change, a middle name-table
+  removal and a member that declares its own inline `enum`/`struct`.
