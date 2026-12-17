@@ -11575,6 +11575,21 @@ def check(_args):
     if not why or "changes replication condition" not in why:
         print("FAIL uscript-package: a changed replication condition was not refused: %r" % why)
         return 1
+    if uncompiled_edit_problem(rbase, rbase.replace("Role < ROLE_Authority", "Role != ROLE_Authority", 1),
+                               script_ok=True) is not None:
+        print("FAIL uscript-package: a changed replication condition the emitter compiled was refused")
+        return 1
+    import tempfile as _tf
+    with _tf.TemporaryDirectory() as _td:
+        with open(os.path.join(_td, "class_script_emit.csv"), "w", newline="", encoding="utf-8") as _fh:
+            _fh.write("package,class,conditions,starts,ours,theirs,size_ours,size_theirs,verdict,reason\n")
+            _fh.write('(census),,1,,,,"1","1",modelled/identical,"identical 1"\n')
+            _fh.write("Engine.u,Actor,2,0+12,9a4700,9a4700,3,3,identical,\n")
+            _fh.write("Engine.u,Camera,1,,,,,,unlocated,no row\n")
+        _got = emit_class_scripts(_td)
+    if _got != {("engine", "actor"): (bytes.fromhex("9a4700"), 3, [0, 12])}:
+        print("FAIL uscript-package: emit_class_scripts reads %r" % (_got,))
+        return 1
     if _replication_regions(rbase) != [(rbase.index("replication"), rbase.index("}\r\n") + 1),
                                        (rbase.index("persistent"), rbase.index("Count;\r\nfunction") + 6)]:
         print("FAIL uscript-package: _replication_regions does not span the block and the persistent list")

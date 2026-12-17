@@ -9702,6 +9702,38 @@ def check(args):
                 print("FAIL uscript-emit: state %s.%s reads %s against its own bytes"
                       % (r["class"], r["state"], r["verdict"]))
                 return 1
+    car = os.path.join(ROOT, "inventory", "class_script_emit.csv")
+    if os.path.exists(car):
+        with open(car, newline="", encoding="utf-8") as fh:
+            crows = list(csv.DictReader(fh))
+        ccensus = [r for r in crows if r["package"] == "(census)"]
+        cbody = [r for r in crows if r["package"] != "(census)"]
+        if len(ccensus) != 1:
+            print("FAIL uscript-emit: class_script_emit.csv carries %d census rows" % len(ccensus))
+            return 1
+        cidd = sum(1 for r in cbody if r["verdict"] == "identical")
+        if int(ccensus[0]["ours"]) != cidd or int(ccensus[0]["theirs"]) != len(cbody):
+            print("FAIL uscript-emit: class_script_emit.csv reads %d identical of %d against census %s/%s"
+                  % (cidd, len(cbody), ccensus[0]["ours"], ccensus[0]["theirs"]))
+            return 1
+        for r in cbody:
+            if r["verdict"] == "identical" and (r["ours"] != r["theirs"]
+                                               or r["size_ours"] != r["size_theirs"]):
+                print("FAIL uscript-emit: class %s.%s reads identical against different bytes"
+                      % (r["class"], r["package"]))
+                return 1
+    # a class text's replication conditions are read as token lists, and the compiled stream is the
+    # expression bytes plus the `0x47` marker (synthetic: a constant `true` is `27`).
+    ctext = ("class Probe extends Object;\r\nreplication\r\n{\r\n\treliable if (Role == ROLE_Authority)\r\n"
+             "\t\tFoo;\r\n\t// unreliable if (bComment) Bar;\r\n}\r\n")
+    _cs = class_conditions(ctext)
+    if len(_cs) != 1 or "".join(v for _k, v in _cs[0]) != "Role==ROLE_Authority":
+        print("FAIL uscript-emit: class_conditions reads %r" % (_cs,))
+        return 1
+    _stream, _size, _starts, _models = emit_class_script([[("keyword", "true")]], {"names": {}})
+    if _stream != b"\x27\x47" or _size != 2 or _starts != [0]:
+        print("FAIL uscript-emit: emit_class_script on `true` gives %r %r %r" % (_stream, _size, _starts))
+        return 1
     if not os.path.exists(ARTIFACT):
         print("ok uscript-emit: %d synthetic bodies, no artifact to check" % len(WANT))
         return 0
