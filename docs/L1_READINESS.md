@@ -2569,3 +2569,31 @@ each with the same sha256):
 | `GUI/GUI` -> `GUIClassTmpX` (append mode) | `GUI.u` 658,290 -> **658,131** (`1aba6058...`), `StargateMenus.u` 285,884 -> **285,903** (`66736255...`), manifest **16 + 2** |
 
 Nothing boots; the edited packages are the disc experiment's input.
+
+
+## A shared name index rename compiles (measured 2026-12-18)
+
+The class-rename cascade now carries the **73 targets** the previous section left refused: a name-table
+entry shared with an unrelated site whose importer text also spells the class. `tools/uscript-package.py`'s
+`_class_ref_marks` classifies each token by position -- types, `extends`/`within`, `array<X>`/`class<X>`, a
+one-argument cast, `class'X'`, `X'Name'`, `X.default`/`X.static` are class references and rewritten; a
+member access (`.X`), a same-spelled variable/parameter/member, a multi-argument or same-named one-parameter
+call, a quoted state/name string and an inline enum/struct name are left alone. `apply_class_name_edits`
+also lets an owner package keep its old name entry for another export or import while the class itself
+appends. `tools/rename-cascade-census.py` (`inventory/rename_cascade_census.csv`) reads **503 of 503 targets
+writable -- 428 inplace, 28 append, 47 mixed, 0 refused**, with **9,545 class tokens** rewritten and **9,298
+unrelated tokens** untouched across the importers' texts and **2,050** owner texts carrying class
+references (52 owner packages share the old entry).
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **16 identical +
+2 expected**, nothing boots): `Engine/Speech` -> `SpeechX` gives `Engine.u` 3,090,635 -> **3,090,651**
+(names 10,406 -> 10,407; Class export `SpeechX`, Function `Speech` kept) and `StargateGame.u` 3,031,678 ->
+**3,031,717** (import 43 moved, `ObjectProperty Speech` exports kept, two texts +9 and +17 tokens);
+`Engine/AmbientSound` -> `AmbientSoundX` gives `Engine.u` 3,090,635 -> **3,090,657** (export 150
+`ObjectProperty AmbientSound` kept, Class 17,710 renamed) and `GamePlay.u` 334,722 -> **334,750** (import 27
+moved, import 77 kept, two texts +2 and +7 tokens); `Engine/SVehicle` -> `SVehicleX` (mixed: owner rewrite,
+one append importer and one in-place importer) gives `Engine.u` 3,090,635 -> **3,090,656**, `StargateGame.u`
+3,031,678 -> **3,031,700** (import 194 moved, 4 texts +7 tokens) and `StargateVehicles.u` 498,874 ->
+**498,875** (import 69 renamed in place, 0 text changes). The remaining tokens spelling the old identifier
+in those texts are all member/variable uses. Nothing boots; the edited packages are the disc experiment's
+input.
