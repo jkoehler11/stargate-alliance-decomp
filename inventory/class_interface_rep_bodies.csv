@@ -679,8 +679,8 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052352c,0x0052352c,13,0x002783d0,FUN_002783d0,6,stub,,,,,,,stub
 0x0052352c,0x0052352c,14,0x002aaee0,,,gap,body,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,0,0x002b5b10,D3DDrv_D3DRenderInterface,266,mapped,,yes,appAssertFailed,,,,mapped-named
-0x0052bbf8,0x0052bbf8,1,0x002b7d50,,,gap,body,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,2,0x002b8310,,,gap,body,,,,,,gap-head
+0x0052bbf8,0x0052bbf8,1,0x002b7d50,FD3DRenderInterface_PopState,1168,mapped,,yes,FUN_000574d0 FUN_002bb740 FUN_002bb7f0 FUN_002bb770 FUN_002bb790 FUN_002bb7b0,FUN D3DDrv,PopState stack underflow,,mapped-named
+0x0052bbf8,0x0052bbf8,2,0x002b8310,FD3DRenderInterface_SetRenderTarget,463,mapped,,yes,FUN_002ae2d0 FUN_002be490 D3DDrv_D3DResource _D3DDevice_SetRenderTarget@8,FUN D3DDrv,FD3DTexture,,mapped-named
 0x0052bbf8,0x0052bbf8,3,0x002b81e0,,,gap,body,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,4,0x002bb120,,,outside,,,,,,,outside
 0x0052bbf8,0x0052bbf8,5,0x002bb140,,,outside,,,,,,,outside
@@ -691,15 +691,15 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052bbf8,0x0052bbf8,10,0x002b5a90,,,gap,body,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,11,0x002b84e0,,,gap,no-close,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,12,0x002b8780,D3DDrv_D3DRenderInterface,829,mapped,,yes,appAssertFailed _D3DDevice_GetRenderTarget2@0 _D3DSurface_LockRect@16 _D3DResource_Release@4,,,,mapped-named
-0x0052bbf8,0x0052bbf8,13,0x002b5450,,,gap,body,,,,,,gap-head
+0x0052bbf8,0x0052bbf8,13,0x002b5450,FD3DRenderInterface_SetCullMode,74,mapped,,yes,FUN_002bb740,FUN,,,mapped-named
 0x0052bbf8,0x0052bbf8,14,0x002b54a0,,,gap,body,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,15,0x002b5b00,,,gap,island,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,16,0x002b54d0,,,gap,body,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,17,0x002b9cc0,FUN_002b9cc0,176,mapped,,no,FUN_002b98a0 FUN_002bb740,FUN,,,mapped-unnamed
-0x0052bbf8,0x0052bbf8,18,0x002b6390,,,outside,,,,,,,outside
-0x0052bbf8,0x0052bbf8,19,0x002b6ac0,,,gap,body,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,20,0x002b6b20,FUN_002b6b20,310,mapped,,no,FUN_002bb740,FUN,,,mapped-unnamed
-0x0052bbf8,0x0052bbf8,21,0x002b5550,,,gap,body,,,,,,gap-head
+0x0052bbf8,0x0052bbf8,16,0x002b54d0,FD3DRenderInterface_SetAmbientLight,42,mapped,,yes,FUN_002bb740,FUN,,,mapped-named
+0x0052bbf8,0x0052bbf8,17,0x002b9cc0,FD3DRenderInterface_EnableLighting,176,mapped,,yes,FUN_002b98a0 FUN_002bb740,FUN,,,mapped-named
+0x0052bbf8,0x0052bbf8,18,0x002b6390,FD3DRenderInterface_SetLight,1838,mapped,,yes,FUN_003e78e0 FUN_002b5500 FUN_0004eb40 FUN_002bb860,FUN,,,mapped-named
+0x0052bbf8,0x0052bbf8,19,0x002b6ac0,FD3DRenderInterface_SetNPatchTesselation,96,mapped,,yes,FUN_002bb740,FUN,,,mapped-named
+0x0052bbf8,0x0052bbf8,20,0x002b6b20,FD3DRenderInterface_SetDistanceFog,310,mapped,,yes,FUN_002bb740,FUN,,,mapped-named
+0x0052bbf8,0x0052bbf8,21,0x002b5550,FD3DRenderInterface_SetGlobalColor,46,mapped,,yes,FUN_002bb740,FUN,,,mapped-named
 0x0052bbf8,0x0052bbf8,22,0x002b5580,,,gap,body,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,23,0x002b9d70,,,gap,no-close,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,24,0x002b95e0,FUN_002b95e0,202,mapped,,no,FUN_00178df0 FUN_002aa5b0,FUN,,,mapped-unnamed
@@ -707,13 +707,13 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052bbf8,0x0052bbf8,26,0x002b5620,,,gap,body,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,27,0x002b5650,,,gap,body,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,28,0x002b57b0,,,gap,island,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,29,0x002b5680,,,gap,body,,,,,,gap-head
+0x0052bbf8,0x0052bbf8,29,0x002b5680,FD3DRenderInterface_SetStencilOp,285,mapped,,yes,FUN_002bb740,FUN,,,mapped-named
 0x0052bbf8,0x0052bbf8,30,0x002b57a0,,,gap,body,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,31,0x002b6c60,,,gap,body,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,32,0x002b6cc0,,,gap,body,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,33,0x002b6f70,,,gap,body,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,34,0x002b71e0,FUN_002b71e0,445,mapped,,no,FUN_002ae2d0 FUN_002c04d0 D3DDrv_D3DResource FUN_002bb7b0,FUN D3DDrv,new,,mapped-unnamed
-0x0052bbf8,0x0052bbf8,35,0x002b73a0,,,gap,body,,,,,,gap-head
+0x0052bbf8,0x0052bbf8,31,0x002b6c60,FD3DRenderInterface_SetZBias,85,mapped,,yes,FUN_002bb740,FUN,,,mapped-named
+0x0052bbf8,0x0052bbf8,32,0x002b6cc0,FD3DRenderInterface_SetVertexStreams,686,mapped,,yes,FUN_002bb790 FUN_002ae4e0 FUN_002bb770 FUN_002ae2d0 FUN_002bf900 D3DDrv_D3DResource,FUN D3DDrv,FD3DVertexStream,,mapped-named
+0x0052bbf8,0x0052bbf8,33,0x002b6f70,FD3DRenderInterface_SetDynamicStream,618,mapped,,yes,FUN_002c1090 D3DDrv_D3DResource FUN_002bb790 FUN_002ae4e0 FUN_002bb770,FUN D3DDrv,new,,mapped-named
+0x0052bbf8,0x0052bbf8,34,0x002b71e0,FD3DRenderInterface_SetIndexBuffer,445,mapped,,yes,FUN_002ae2d0 FUN_002c04d0 D3DDrv_D3DResource FUN_002bb7b0,FUN D3DDrv,new,,mapped-named
+0x0052bbf8,0x0052bbf8,35,0x002b73a0,FD3DRenderInterface_SetDynamicIndexBuffer,441,mapped,,yes,FUN_002c1100 D3DDrv_D3DResource FUN_002bb7b0,FUN D3DDrv,new,,mapped-named
 0x0052bbf8,0x0052bbf8,36,0x002b7560,D3DDrv_D3DRenderInterface,1334,mapped,,yes,appAssertFailed FUN_002b5c20 FUN_002bb740 D3DDrv_D3DRenderState FUN_002bc350 _D3DDevice_DrawIndexedVertices@12,FUN D3DDrv,,,mapped-named
 0x0052bbf8,0x0052bbf8,37,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
 0x0052bbf8,0x0052bbf8,38,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
@@ -904,4 +904,4 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x00564dbc,0x00564dbc,8,0x00386710,FUN_00386710,1,stub,,,,,,,stub
 0x0057534c,0x0057534c,0,0x003e65d8,FUN_003e65d8,28,mapped,,no,??1exception@@UAE@XZ ??3@YAXPAX@Z,,,,mapped-unnamed
 0x0057534c,0x0057534c,1,0x003e65cb,?what@exception@@UBEPBDXZ,13,mapped,,yes,,,,,mapped-named
-census,,905,,,,census,,,,,,140 distinct mapped body(ies); 16 held by two or more representatives,"the 86 owed representatives: gap 323, mapped 163, outside 83, pure 38, stub 298"
+census,,905,,,,census,,,,,,152 distinct mapped body(ies); 16 held by two or more representatives,"the 86 owed representatives: gap 312, mapped 175, outside 82, pure 38, stub 298"

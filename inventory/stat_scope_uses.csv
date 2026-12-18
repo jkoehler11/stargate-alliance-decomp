@@ -316,9 +316,20 @@ scope-site,0x002b5c0b,0x002b5c09,0x002b5b10,D3DDrv_D3DRenderInterface,D3DDrv,fie
 scope-site,0x002b5c44,0x002b5c43,0x002b5c20,FUN_002b5c20,(unnamed),field 0x5514c of ecx,,sub tsc,
 scope-site,0x002b626c,0x002b626a,0x002b5c20,FUN_002b5c20,(unnamed),field 0x5514c of eax,,add tsc,
 scope-site,0x002b6298,0x002b6297,0x002b5c20,FUN_002b5c20,(unnamed),field 0x55148 of ecx,,inc by 1,
-scope-site,0x002b71fa,0x002b71f8,0x002b71e0,FUN_002b71e0,(unnamed),unread,,read only,
-scope-site,0x002b732d,0x002b732b,0x002b71e0,FUN_002b71e0,(unnamed),field 0x55164 of eax,,add tsc,
-scope-site,0x002b7359,0x002b7358,0x002b71e0,FUN_002b71e0,(unnamed),field 0x55160 of ecx,,inc by 1,
+scope-site,0x002b6cc2,0x002b6cc0,0x002b6cc0,FD3DRenderInterface_SetVertexStreams,(other named),unread,,read only,
+scope-site,0x002b6f27,0x002b6f25,0x002b6cc0,FD3DRenderInterface_SetVertexStreams,(other named),field 0x55154 of eax,,add tsc,
+scope-site,0x002b6f53,0x002b6f52,0x002b6cc0,FD3DRenderInterface_SetVertexStreams,(other named),field 0x55150 of ecx,,inc by 1,
+scope-site,0x002b6f7a,0x002b6f78,0x002b6f70,FD3DRenderInterface_SetDynamicStream,(other named),unread,,sub tsc,
+scope-site,0x002b716a,0x002b7169,0x002b6f70,FD3DRenderInterface_SetDynamicStream,(other named),field 0x5515c of ecx,,add tsc,
+scope-site,0x002b7198,0x002b7196,0x002b6f70,FD3DRenderInterface_SetDynamicStream,(other named),field 0x55158 of eax,,inc by 1,
+scope-site,0x002b71ac,0x002b71aa,0x002b6f70,FD3DRenderInterface_SetDynamicStream,(other named),field 0x55198 of eax,,add delta,
+scope-site,0x002b71fa,0x002b71f8,0x002b71e0,FD3DRenderInterface_SetIndexBuffer,(other named),unread,,read only,
+scope-site,0x002b732d,0x002b732b,0x002b71e0,FD3DRenderInterface_SetIndexBuffer,(other named),field 0x55164 of eax,,add tsc,
+scope-site,0x002b7359,0x002b7358,0x002b71e0,FD3DRenderInterface_SetIndexBuffer,(other named),field 0x55160 of ecx,,inc by 1,
+scope-site,0x002b73a8,0x002b73a6,0x002b73a0,FD3DRenderInterface_SetDynamicIndexBuffer,(other named),unread,,read only,
+scope-site,0x002b74ec,0x002b74eb,0x002b73a0,FD3DRenderInterface_SetDynamicIndexBuffer,(other named),field 0x5516c of ecx,,add tsc,
+scope-site,0x002b751a,0x002b7518,0x002b73a0,FD3DRenderInterface_SetDynamicIndexBuffer,(other named),field 0x55168 of eax,,inc by 1,
+scope-site,0x002b752e,0x002b752c,0x002b73a0,FD3DRenderInterface_SetDynamicIndexBuffer,(other named),field 0x5519c of eax,,add delta,
 scope-site,0x002b76e7,0x002b76e5,0x002b7560,D3DDrv_D3DRenderInterface,D3DDrv,field 0x55178 of eax,,add delta,
 scope-site,0x002b76fb,0x002b76f9,0x002b7560,D3DDrv_D3DRenderInterface,D3DDrv,field 0x55174 of eax,,sub tsc,
 scope-site,0x002b776c,0x002b776a,0x002b7560,D3DDrv_D3DRenderInterface,D3DDrv,field 0x5517c of edx,,read only,
@@ -333,6 +344,12 @@ scope-site,0x002b79a7,0x002b79a5,0x002b7560,D3DDrv_D3DRenderInterface,D3DDrv,fie
 scope-site,0x002b79d1,0x002b79cf,0x002b7560,D3DDrv_D3DRenderInterface,D3DDrv,field 0x5517c of eax,,add delta,
 scope-site,0x002b79fd,0x002b79fb,0x002b7560,D3DDrv_D3DRenderInterface,D3DDrv,field 0x55174 of eax,,add tsc,
 scope-site,0x002b7a80,0x002b7a7e,0x002b7560,D3DDrv_D3DRenderInterface,D3DDrv,field 0x55170 of edx,,inc by 1,
+scope-site,0x002b7d53,0x002b7d51,0x002b7d50,FD3DRenderInterface_PopState,(other named),unread,,sub tsc,
+scope-site,0x002b81a0,0x002b819e,0x002b7d50,FD3DRenderInterface_PopState,(other named),field 0x55134 of edx,,add tsc,
+scope-site,0x002b81ce,0x002b81cc,0x002b7d50,FD3DRenderInterface_PopState,(other named),field 0x55130 of eax,,inc by 1,
+scope-site,0x002b8312,0x002b8310,0x002b8310,FD3DRenderInterface_SetRenderTarget,(other named),unread,,read only,
+scope-site,0x002b8497,0x002b8495,0x002b8310,FD3DRenderInterface_SetRenderTarget,(other named),field 0x5513c of eax,,add tsc,
+scope-site,0x002b84c3,0x002b84c2,0x002b8310,FD3DRenderInterface_SetRenderTarget,(other named),field 0x55138 of ecx,,inc by 1,
 scope-site,0x002b9a91,0x002b9a8f,0x002b9a60,FUN_002b9a60,(unnamed),field 0x5520c of eax,,sub tsc,
 scope-site,0x002b9b0e,0x002b9b0d,0x002b9a60,FUN_002b9a60,(unnamed),field 0x55210 of ecx,,sub tsc,
 scope-site,0x002b9b4a,0x002b9b49,0x002b9a60,FUN_002b9a60,(unnamed),field 0x55210 of ecx,,add tsc,
@@ -388,27 +405,10 @@ scope-site,0x00247f8c,0x00247f8a,,(no body),,global 0x007b6010,,read only,outsid
 scope-site,0x002b62b2,0x002b62b0,,(no body),,field 0x551f0 of eax,,read only,outside every map body
 scope-site,0x002b6347,0x002b6345,,(no body),,field 0x551f0 of eax,,read only,outside every map body
 scope-site,0x002b6373,0x002b6372,,(no body),,field 0x551ec of ecx,,inc by 1,outside every map body
-scope-site,0x002b6cc2,0x002b6cc0,,(no body),,unread,,read only,outside every map body
-scope-site,0x002b6f27,0x002b6f25,,(no body),,field 0x55154 of eax,,read only,outside every map body
-scope-site,0x002b6f53,0x002b6f52,,(no body),,field 0x55150 of ecx,,inc by 1,outside every map body
-scope-site,0x002b6f7a,0x002b6f78,,(no body),,unread,,read only,outside every map body
-scope-site,0x002b716a,0x002b7169,,(no body),,field 0x5515c of ecx,,read only,outside every map body
-scope-site,0x002b7198,0x002b7196,,(no body),,field 0x55158 of eax,,inc by 1,outside every map body
-scope-site,0x002b71ac,0x002b71aa,,(no body),,field 0x55198 of eax,,add delta,outside every map body
-scope-site,0x002b73a8,0x002b73a6,,(no body),,unread,,read only,outside every map body
-scope-site,0x002b74ec,0x002b74eb,,(no body),,field 0x5516c of ecx,,read only,outside every map body
-scope-site,0x002b751a,0x002b7518,,(no body),,field 0x55168 of eax,,inc by 1,outside every map body
-scope-site,0x002b752e,0x002b752c,,(no body),,field 0x5519c of eax,,add delta,outside every map body
-scope-site,0x002b7d53,0x002b7d51,,(no body),,unread,,read only,outside every map body
-scope-site,0x002b81a0,0x002b819e,,(no body),,field 0x55134 of edx,,read only,outside every map body
-scope-site,0x002b81ce,0x002b81cc,,(no body),,field 0x55130 of eax,,inc by 1,outside every map body
 scope-site,0x002b81e2,0x002b81e0,,(no body),,unread,,read only,outside every map body
 scope-site,0x002b82ca,0x002b82c8,,(no body),,field 0x5513c of eax,,read only,outside every map body
 scope-site,0x002b82f6,0x002b82f5,,(no body),,field 0x5513c of ecx,,inc by 1,outside every map body
-scope-site,0x002b8312,0x002b8310,,(no body),,unread,,read only,outside every map body
-scope-site,0x002b84c3,0x002b84c2,,(no body),,field 0x55138 of ecx,,inc by 1,outside every map body
 scope-site,0x002b9d7a,0x002b9d78,,(no body),,unread,,read only,outside every map body
-not-a-boundary,0x002b8497,,,,,,,,"the dword sits inside an instruction's displacement, not at an instruction boundary"
 id,0x00000188,,,PlaySound,,3 site(s),PlaySound,used,
 id,0x0000018c,,,Update,,2 site(s),Update,used,
 id,0x00000190,,,Occlusion,,8 site(s),Occlusion,used,
@@ -417,4 +417,4 @@ id,0x00000198,,,Occlusion,,1 site(s),Occlusion,used,
 id,0x0000019c,,,Streaming,,1 site(s),Streaming,used,
 id,0x000001a0,,,Regular,,1 site(s),Regular,used,
 id,0x000001a4,,,StoppedSounds,,1 site(s),StoppedSounds,used,
-census,0x007b5dfc,,,409 site(s) over 111 bodies,,8 id(s) used of 8,,,"410 reference(s) total, 41 outside every map body, 1 not-a-boundary, 24 with no resolved index source; block base +0x184 read from the device body"
+census,0x007b5dfc,,,410 site(s) over 116 bodies,,8 id(s) used of 8,,,"410 reference(s) total, 25 outside every map body, 0 not-a-boundary, 24 with no resolved index source; block base +0x184 read from the device body"

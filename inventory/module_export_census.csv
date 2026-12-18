@@ -5202,7 +5202,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002b59b0,D3DDrv_D3DRenderInterface,D3DDrv,.text,174,0,0,0,4,2,0,0,0,2,src,D3DDrv,cpp
 0x002b5b10,D3DDrv_D3DRenderInterface,D3DDrv,.text,266,0,0,1,2,1,0,0,0,1,src,D3DDrv,cpp
 0x002b5c20,FUN_002b5c20,D3DDrv,.text,1676,10,1,0,1,0,0,1,0,0,config,,
-0x002b71e0,FUN_002b71e0,D3DDrv,.text,445,4,0,1,0,0,0,0,0,0,silent,,
+0x002b71e0,FD3DRenderInterface_SetIndexBuffer,D3DDrv,.text,445,4,0,1,0,0,0,0,0,0,silent,,
 0x002b7560,D3DDrv_D3DRenderInterface,D3DDrv,.text,1324,3,0,1,4,2,0,0,0,2,src,D3DDrv,cpp
 0x002b8505,D3DDrv_D3DRenderInterface,D3DDrv,.text,615,1,0,0,4,2,0,0,0,2,src,D3DDrv,cpp
 0x002b8780,D3DDrv_D3DRenderInterface,D3DDrv,.text,829,0,0,1,2,1,0,0,0,1,src,D3DDrv,cpp
@@ -5211,7 +5211,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002b98a0,FUN_002b98a0,Core,.text,363,9,8,0,1,0,0,0,0,1,text,,
 0x002b9a60,FUN_002b9a60,Core,.text,328,3,0,1,2,0,0,0,0,2,text,,
 0x002b9bb0,FUN_002b9bb0,Core,.text,264,3,1,0,0,0,0,0,0,0,silent,,
-0x002b9cc0,FUN_002b9cc0,Core,.text,176,3,0,1,0,0,0,0,0,0,silent,,
+0x002b9cc0,FD3DRenderInterface_EnableLighting,Core,.text,176,3,0,1,0,0,0,0,0,0,silent,,
 0x002b9e70,Core_UnClass,Core,.text,1607,25,0,0,0,0,0,0,0,0,silent,,
 0x002ba4d0,FUN_002ba4d0,D3DDrv,.text,85,2,2,0,1,0,0,0,0,1,text,,
 0x002ba530,FUN_002ba530,D3DDrv,.text,85,2,2,0,1,0,0,0,0,1,text,,

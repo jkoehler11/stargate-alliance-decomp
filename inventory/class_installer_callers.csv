@@ -571,7 +571,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x0051fda8,named,ctor-and-dtor,123,TerrainInfo,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_TerrainInfo
 0x0051ffd8,plain-only,installed-by-ctor,18,,1,7,15,7,0x0027bba0 0x0027bbd0 0x0027bc00,0/1,Texture,ctor,Texture,0x004cfba0,,,second-table,"its only caller class is Texture, whose own table is 0x004cfba0"
 0x00520248,plain-only,installed-by-ctor,15,,1,1,1,0,,0/1,Cubemap,ctor,Cubemap,0x005205c8,,,second-table,"its only caller class is Cubemap, whose own table is 0x005205c8"
-0x00520288,named,ctor-and-dtor,30,Palette,2,9,10,1,0x002e8dd0,0/2,,,,,,,callers-unnamed,"callers FireTexture_vt50, Fire_UnFractal, FluidTexture_vt50"
+0x00520288,named,ctor-and-dtor,30,Palette,2,10,10,0,,0/2,,,,,,,callers-unnamed,"callers FireTexture_vt50, Fire_UnFractal, FluidTexture_vt50"
 0x005205c8,named,ctor-and-dtor,58,Cubemap,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_Cubemap
 0x0052075c,plain-only,installed-by-ctor,5,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers TrailEmitter_vt39
 0x005207a4,plain-only,installed-by-ctor,9,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers TrailEmitter_vt39
@@ -601,11 +601,11 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x0052bdb8,plain-only,installed-by-ctor,16,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers D3DDrv_D3DRenderDevice
 0x0052be38,plain-only,ctor-and-dtor,12,,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers D3DRenderDevice_vt46, FUN_002c12b0"
 0x0052be68,plain-only,ctor-and-dtor,5,,2,7,7,0,,0/2,,,,,,,callers-unnamed,"callers FUN_002be490, FUN_002be4d0, FUN_002bf900"
-0x0052be7c,plain-only,ctor-and-dtor,5,,2,2,3,1,0x002b8310,0/2,,,,,,,callers-unnamed,"callers FUN_002b98a0, FUN_002c1310"
-0x0052c2b8,plain-only,ctor-and-dtor,5,,3,2,3,1,0x002b6cc0,0/3,,,,,,,callers-unnamed,"callers FUN_002c1340, FUN_002c1370"
-0x0052c498,plain-only,ctor-and-dtor,5,,3,3,3,0,,0/3,,,,,,,callers-unnamed,"callers FUN_002b71e0, FUN_002c13d0, FUN_002c1400"
-0x0052c76c,plain-only,installed-by-ctor,5,,1,0,1,1,0x002b6f70,0/1,,,,,,,caller-gap,"1 direct `E8` caller(s) at 0x002b6fe8, every one inside a body the symbol map does not cover; 0x002b6f70 is a body the gap census decoded"
-0x0052c780,plain-only,installed-by-ctor,5,,1,0,2,2,0x002b73a0,0/1,,,,,,,caller-gap,"2 direct `E8` caller(s) at 0x002b742b, 0x002b7486, every one inside a body the symbol map does not cover; 0x002b73a0 is a body the gap census decoded"
+0x0052be7c,plain-only,ctor-and-dtor,5,,2,3,3,0,,0/2,,,,,,,callers-unnamed,"callers FD3DRenderInterface_SetRenderTarget, FUN_002b98a0, FUN_002c1310"
+0x0052c2b8,plain-only,ctor-and-dtor,5,,3,3,3,0,,0/3,,,,,,,callers-unnamed,"callers FD3DRenderInterface_SetVertexStreams, FUN_002c1340, FUN_002c1370"
+0x0052c498,plain-only,ctor-and-dtor,5,,3,3,3,0,,0/3,,,,,,,callers-unnamed,"callers FD3DRenderInterface_SetIndexBuffer, FUN_002c13d0, FUN_002c1400"
+0x0052c76c,plain-only,installed-by-ctor,5,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FD3DRenderInterface_SetDynamicStream
+0x0052c780,plain-only,installed-by-ctor,5,,1,1,2,0,,0/1,,,,,,,callers-unnamed,callers FD3DRenderInterface_SetDynamicIndexBuffer
 0x0052cb00,named,ctor-and-dtor,36,HTTPDownload,2,1,1,0,,1/2,,,,,,,callers-unnamed,callers deleting_dtor_HTTPDownload
 0x0052cc50,plain-only,dtor-only,22,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers FUN_002c6450, FUN_002c6e90"
 0x0052cefc,plain-only,ctor-and-dtor,7,,4,4,4,0,,0/4,,,,,,,callers-unnamed,"callers FUN_002cbc80, FUN_002ccd60, FUN_002ccdb0"

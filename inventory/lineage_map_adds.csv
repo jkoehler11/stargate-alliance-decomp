@@ -1,0 +1,136 @@
+source,address,size,table,slot,stock_slot,paired_by,name,verdict
+class table,0x00018110,5,FractalTexture,18,18,alignment,UFractalTexture_PostEditChange,added
+class table,0x00038e80,16,Struct,30,28,alignment,UStruct_AddCppProperty,added
+class table,0x0003bbc0,5,Function,36,34,alignment,UFunction_Link,added
+class table,0x000624e0,1,Object,17,17,alignment,UObject_ShutdownAfterError,added
+class table,0x00066d00,5,Package,11,11,alignment,UPackage_Serialize,added
+class table,0x00066d10,5,Package,10,10,alignment,UPackage_Destroy,added
+class table,0x00077750,32,Property,45,43,alignment,UProperty_CopySingleValue,added
+class table,0x00077a40,52,ByteProperty,46,44,alignment,UByteProperty_CopyCompleteValue,added
+class table,0x00078090,75,BoolProperty,42,40,alignment,UBoolProperty_ExportTextItem,added
+class table,0x00078310,18,BoolProperty,47,45,alignment,UBoolProperty_ClearValue,added
+class table,0x000786e0,33,ObjectProperty,39,37,alignment,UObjectProperty_ExportCppItem,added
+class table,0x00078920,5,StrProperty,11,11,alignment,UStrProperty_Serialize,added
+class table,0x00079680,33,StructProperty,39,37,alignment,UStructProperty_ExportCppItem,added
+class table,0x0007a5e0,90,NameProperty,42,40,alignment,UNameProperty_ExportTextItem,added
+class table,0x0007a7e0,135,StrProperty,42,40,alignment,UStrProperty_ExportTextItem,added
+class table,0x0007dbb0,3,ClassProperty,51,49,alignment,UClassProperty_GetID,added
+class table,0x00082ea0,32,xEmitter,18,18,alignment,AxEmitter_PostEditChange,added
+class table,0x0008b2f0,5,xWeatherEffect,73,70,alignment,AxWeatherEffect_SetZone,added
+class table,0x0008b300,5,xWeatherEffect,10,10,alignment,AxWeatherEffect_Destroy,added
+class table,0x000a0cd0,8,KVehicle,65,62,alignment,AKVehicle_TickSimulated,added
+class table,0x000c4d70,36,Mover,41,40,alignment,AMover_PreNetReceive,added
+class table,0x000c7c40,5,Brush,9,9,alignment,ABrush_PostLoad,added
+class table,0x000d1140,18,ReplicationInfo,30,28,alignment,AReplicationInfo_GetOptimizedRepList,added
+class table,0x000e18c0,5,Sound,9,9,alignment,USound_PostLoad,added
+class table,0x000e18d0,3,Sound,31,29,alignment,USound_IsValid,added
+class table,0x000e18e0,4,Sound,32,30,alignment,USound_GetData,added
+class table,0x000e18f0,12,Sound,33,31,alignment,USound_GetFileType,added
+class table,0x000e1950,7,Sound,41,39,alignment,USound_GetRadius,added
+class table,0x000e1960,7,Sound,42,40,alignment,USound_GetVelocityScale,added
+class table,0x000e1de0,5,ProceduralSound,10,10,alignment,UProceduralSound_Destroy,added
+class table,0x000e1df0,5,ProceduralSound,9,9,alignment,UProceduralSound_PostLoad,added
+class table,0x000e20b0,5,SoundGroup,10,10,alignment,USoundGroup_Destroy,added
+class table,0x000e3d80,28,Sound,40,38,alignment,USound_GetDuration,added
+class table,0x000e6160,14,Sound,45,43,alignment,USound_Load,added
+class table,0x000e8d10,974,BeamEmitter,37,35,alignment,UBeamEmitter_UpdateParticles,added
+class table,0x000fcd40,15,Client,10,10,alignment,UClient_Destroy,added
+class table,0x000fe630,60,Canvas,50,47,alignment,UCanvas_SetClip,refused: inside another body
+class table,0x001080a0,8,Channel,31,29,alignment,UChannel_SetClosingFlag,added
+class table,0x001085f0,5,ActorChannel,36,34,alignment,UActorChannel_Tick,added
+class table,0x00129380,5,FluidSurfacePrimitive,11,11,alignment,UFluidSurfacePrimitive_Serialize,added
+class table,0x00129580,5,FluidSurfaceInfo,10,10,alignment,AFluidSurfaceInfo_Destroy,added
+class table,0x0012c350,5,FluidSurfaceInfo,36,35,alignment,AFluidSurfaceInfo_PostEditMove,added
+class table,0x00155b60,48,LevelInfo,73,70,alignment,ALevelInfo_SetZone,added
+class table,0x00167ef0,9,MeshInstance,55,53,alignment,UMeshInstance_AnimGetRate,added
+class table,0x00167f00,9,MeshInstance,57,55,alignment,UMeshInstance_AnimGetNotifyTime,added
+class table,0x00167f60,3,MeshInstance,80,78,alignment,UMeshInstance_InitSkeletalPhysics,added
+class table,0x00167f70,5,MeshInstance,81,79,alignment,UMeshInstance_TickSkeletalPhysics,added
+class table,0x00167f80,15,MeshInstance,30,28,alignment,UMeshInstance_PointCheck,added
+class table,0x00167f90,15,MeshInstance,31,29,alignment,UMeshInstance_LineCheck,added
+class table,0x00167fa0,35,MeshInstance,32,30,alignment,UMeshInstance_GetRenderBoundingBox,added
+class table,0x00167fd0,35,MeshInstance,33,31,alignment,UMeshInstance_GetRenderBoundingSphere,added
+class table,0x00168000,35,MeshInstance,84,82,alignment,UMeshInstance_GetCollisionBoundingBox,added
+class table,0x00169e50,39,Shader,36,34,alignment,UShader_RequiresSorting,added
+class table,0x00169f30,8,Shader,37,35,alignment,UShader_IsTransparent,added
+class table,0x0016ac70,,TexEnvMap,46,40,alignment,UTexEnvMap_GetMatrix,refused: the end is not certain
+class table,0x0016ad60,36,FinalBlend,36,34,alignment,UFinalBlend_RequiresSorting,added
+class table,0x0016ad90,8,FinalBlend,37,35,alignment,UFinalBlend_IsTransparent,added
+class table,0x0016afd0,5,BackBufferTexture,10,10,alignment,UBackBufferTexture_Destroy,refused: inside another body
+class table,0x0016b6a0,115,TexPannerTriggered,46,40,alignment,UTexPannerTriggered_GetMatrix,added
+class table,0x0016bad0,132,TexOscillatorTriggered,46,40,alignment,UTexOscillatorTriggered_GetMatrix,added
+class table,0x00170020,12,ConstantColor,46,40,alignment,UConstantColor_GetColor,added
+class table,0x001703b0,6,TexMatrix,46,40,alignment,UTexMatrix_GetMatrix,added
+class table,0x00171120,50,MultiPassMaterial,34,32,alignment,UMultiPassMaterial_MaterialUSize,added
+class table,0x00171160,50,MultiPassMaterial,35,33,alignment,UMultiPassMaterial_MaterialVSize,added
+class table,0x0017cbd0,8,MovieTexture,18,18,alignment,UMovieTexture_PostEditChange,added
+class table,0x0017dd20,54,Door,112,103,alignment,ADoor_PostPath,added
+class table,0x0017e1e0,43,FlyingPathNode,136,127,alignment,AFlyingPathNode_BigAnchor,added
+class table,0x0017e220,30,Triggers,99,92,alignment,ATriggers_ReachedBy,added
+class table,0x0017e240,30,Teleporter,99,92,alignment,ATeleporter_ReachedBy,added
+class table,0x0017e260,28,Teleporter,100,93,alignment,ATeleporter_NoReachDistance,added
+class table,0x0017f210,147,Door,125,116,alignment,ADoor_PostaddReachSpecs,added
+class table,0x00180600,3078,FlyingPathNode,124,115,alignment,AFlyingPathNode_addReachSpecs,added
+class table,0x0018dae0,155,Emitter,125,116,alignment,AEmitter_Kill,added
+class table,0x001b9d10,5,PSMotionBlurMaterial,10,10,alignment,UPSMotionBlurMaterial_Destroy,added
+class table,0x001b9dd0,5,PSDistortionBaseMaterial,10,10,alignment,UPSDistortionBaseMaterial_Destroy,added
+class table,0x001bd540,23,PSWater,34,32,alignment,UPSWater_MaterialUSize,added
+class table,0x001bd560,23,PSWater,35,33,alignment,UPSWater_MaterialVSize,added
+class table,0x001c04f0,5,StatsWrite,10,10,alignment,UStatsWrite_Destroy,added
+class table,0x001cb730,15,ProjectorPrimitive,10,10,alignment,UProjectorPrimitive_Destroy,added
+class table,0x001ce610,73,Projector,54,52,alignment,AProjector_GetPrimitive,refused: inside another body
+class table,0x001d0d30,20,Projector,66,63,alignment,AProjector_TickSpecial,added
+class table,0x00203f80,5,MatAction,18,18,alignment,UMatAction_PostEditChange,added
+class table,0x00203fe0,5,InterpolationPoint,18,18,alignment,AInterpolationPoint_PostEditChange,added
+class table,0x00220ce0,36,SkeletalMesh,32,30,alignment,USkeletalMesh_GetRenderBoundingBox,added
+class table,0x00220d10,36,SkeletalMesh,33,31,alignment,USkeletalMesh_GetRenderBoundingSphere,added
+class table,0x00220d40,33,SkeletalMeshInstance,32,30,alignment,USkeletalMeshInstance_GetRenderBoundingBox,added
+class table,0x00220d70,50,SkeletalMeshInstance,33,31,alignment,USkeletalMeshInstance_GetRenderBoundingSphere,added
+class table,0x00221bc0,147,SkeletalMeshInstance,89,87,alignment,USkeletalMeshInstance_SetScale,added
+class table,0x00224ae0,38,SkeletalMeshInstance,97,95,alignment,USkeletalMeshInstance_ActiveVertStreamSize,added
+class table,0x0023cdf0,49,MeshAnimation,30,28,alignment,UMeshAnimation_GetAnimSeq,added
+class table,0x00245b00,5,SpriteEmitter,31,29,alignment,USpriteEmitter_CleanUp,added
+class table,0x00263df0,5,TerrainSector,9,9,alignment,UTerrainSector_PostLoad,added
+class table,0x0026a6b0,44,TerrainMaterial,45,39,alignment,UTerrainMaterial_HasFallback,added
+class table,0x0028a4f0,17,VertMeshInstance,48,46,alignment,UVertMeshInstance_GetAnimCount,added
+class table,0x0028a550,36,VertMesh,32,30,alignment,UVertMesh_GetRenderBoundingBox,added
+class table,0x0028a580,36,VertMesh,33,31,alignment,UVertMesh_GetRenderBoundingSphere,added
+class table,0x0028a5b0,50,VertMeshInstance,33,31,alignment,UVertMeshInstance_GetRenderBoundingSphere,added
+class table,0x0028b380,34,VertMeshInstance,49,47,alignment,UVertMeshInstance_GetAnimIndexed,added
+class table,0x0028b610,147,VertMeshInstance,89,87,alignment,UVertMeshInstance_SetScale,added
+class table,0x00294270,47,StreamInteraction,10,10,alignment,UStreamInteraction_Destroy,added
+class table,0x002ae2c0,5,D3DRenderDevice,10,10,alignment,UD3DRenderDevice_Destroy,added
+class table,0x002e1990,5,IceTexture,49,43,alignment,UIceTexture_Clear,added
+class table,0x002e19a0,110,IceTexture,53,47,alignment,UIceTexture_MousePosition,added
+class table,0x002e1a20,5,IceTexture,10,10,alignment,UIceTexture_Destroy,added
+class table,0x002e8dd0,503,WaveTexture,50,44,alignment,UWaveTexture_Init,added
+class table,0x003070f0,13,UIXInteraction,32,30,alignment,UUIXInteraction_NativeKeyEvent,added
+class table,0x0030d7c0,17,DeathGlider,82,75,alignment,ADeathGlider_performPhysics,added
+class table,0x0030e440,3039,DeathGlider,139,126,alignment,ADeathGlider_UpdateVehicle,added
+class table,0x00311080,1173,StargateCar,139,126,alignment,AStargateCar_UpdateVehicle,added
+class table,0x00313150,17,StargateCopter,82,75,alignment,AStargateCopter_performPhysics,added
+class table,0x003132b0,2395,StargateCopter,139,126,alignment,AStargateCopter_UpdateVehicle,added
+class table,0x00314690,2070,StargateHover,139,126,alignment,AStargateHover_UpdateVehicle,added
+class table,0x00316ff0,5,SGScreenRadialBlur,10,10,alignment,USGScreenRadialBlur_Destroy,added
+class table,0x0032c280,5,XboxClient,18,18,alignment,UXboxClient_PostEditChange,added
+class table,0x0032cdc0,5,XboxViewport,10,10,alignment,UXboxViewport_Destroy,added
+class table,0x0032cdd0,5,XboxViewport,17,17,alignment,UXboxViewport_ShutdownAfterError,added
+render interface,0x002b5b10,266,0x0052bbf8,0,0,string,FD3DRenderInterface_PushState,already named
+render interface,0x002b7d50,1168,0x0052bbf8,1,1,string,FD3DRenderInterface_PopState,added
+render interface,0x002b8310,463,0x0052bbf8,2,2,string,FD3DRenderInterface_SetRenderTarget,added
+render interface,0x002b8780,829,0x0052bbf8,12,5,string,UD3DRenderDevice_PushHit,refused: two methods in the stock body
+render interface,0x002b5450,74,0x0052bbf8,13,7,state numbers,FD3DRenderInterface_SetCullMode,added
+render interface,0x002b54d0,42,0x0052bbf8,16,8,state numbers,FD3DRenderInterface_SetAmbientLight,added
+render interface,0x002b9cc0,176,0x0052bbf8,17,9,state numbers,FD3DRenderInterface_EnableLighting,named in the map
+render interface,0x002b6390,1838,0x0052bbf8,18,10,position,FD3DRenderInterface_SetLight,added
+render interface,0x002b6ac0,96,0x0052bbf8,19,11,state numbers,FD3DRenderInterface_SetNPatchTesselation,added
+render interface,0x002b6b20,310,0x0052bbf8,20,12,state numbers,FD3DRenderInterface_SetDistanceFog,named in the map
+render interface,0x002b5550,46,0x0052bbf8,21,13,state numbers,FD3DRenderInterface_SetGlobalColor,added
+render interface,0x002b5680,285,0x0052bbf8,29,16,state numbers,FD3DRenderInterface_SetStencilOp,added
+render interface,0x002b57a0,13,0x0052bbf8,30,17,position,,refused: no label
+render interface,0x002b6c60,85,0x0052bbf8,31,18,position,FD3DRenderInterface_SetZBias,added
+render interface,0x002b6cc0,686,0x0052bbf8,32,19,string,FD3DRenderInterface_SetVertexStreams,added
+render interface,0x002b6f70,618,0x0052bbf8,33,20,position,FD3DRenderInterface_SetDynamicStream,added
+render interface,0x002b71e0,445,0x0052bbf8,34,21,position,FD3DRenderInterface_SetIndexBuffer,named in the map
+render interface,0x002b73a0,441,0x0052bbf8,35,22,position,FD3DRenderInterface_SetDynamicIndexBuffer,added
+render interface,0x002b7560,1334,0x0052bbf8,36,23,string,FD3DRenderInterface_DrawPrimitive,already named

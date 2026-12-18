@@ -35,23 +35,23 @@ and it claims no matching tier. Each override row's evidence starts with `inferr
 <!-- generated:lineage-vtable-names -->
 | verdict | bodies |
 |---|---:|
-| named | 558 |
+| named | 656 |
 | refused: stock slot not exported | 500 |
 | slot placeholder in the map | 462 |
-| not in the function map | 100 |
 | already named | 74 |
-| refused: posterior | 46 |
+| refused: posterior | 44 |
 | refused: folded across methods | 19 |
 | refused: folded across classes | 6 |
 | refused: thunk | 5 |
+| not in the function map | 4 |
 | refused: name claimed twice | 2 |
 | refused: literal disagrees | 1 |
 | **all rows** | **1773** |
 
 | kind of named body | bodies |
 |---|---:|
-| stock method | 430 |
-| fork-class override | 107 |
+| stock method | 495 |
+| fork-class override | 140 |
 | fork override | 21 |
 
 | alignment shifted by | literal agrees | literal disagrees |
@@ -100,7 +100,7 @@ Tool: `tools/lineage-body-names.py` (`make lineage-body-names`), artifact `inven
 | literal | already named | 106 |
 | literal | refused: no exported name | 60 |
 | literal | named by its registration | 35 |
-| literal | refused: instruction counts differ | 32 |
+| literal | refused: instruction counts differ | 33 |
 | literal | refused: literals point at two functions | 3 |
 | literal | refused: another rule disagrees | 1 |
 | registration | named | 605 |
@@ -132,21 +132,21 @@ they differ on 5 bodies, all 3 to 5 bytes long and shared by several methods, wh
 <!-- generated:lineage-ut2004-names -->
 | rule | verdict | bodies |
 |---|---|---:|
-| class table | named | 671 |
+| class table | named | 783 |
 | class table | slot placeholder in the map | 549 |
 | class table | refused: stock slot not exported | 494 |
-| class table | not in the function map | 116 |
 | class table | already named | 92 |
 | class table | refused: posterior | 41 |
 | class table | refused: folded across methods | 21 |
 | class table | refused: folded across classes | 6 |
 | class table | refused: name claimed twice | 6 |
 | class table | refused: thunk | 5 |
+| class table | not in the function map | 4 |
 | literal | refused: no exported name | 391 |
-| literal | named | 203 |
+| literal | named | 204 |
 | literal | already named | 143 |
 | literal | named by its registration | 88 |
-| literal | refused: instruction counts differ | 30 |
+| literal | refused: instruction counts differ | 31 |
 | literal | refused: name claimed twice | 6 |
 | literal | refused: two bodies point at the function | 4 |
 | literal | refused: another rule disagrees | 1 |
@@ -155,14 +155,14 @@ they differ on 5 bodies, all 3 to 5 bytes long and shared by several methods, wh
 
 | control | agree | disagree |
 |---|---:|---:|
-| class table: the same body against UE2 Runtime 2226 | 1216 | 5 |
-| literal: the same body against UE2 Runtime 2226 | 308 | 3 |
+| class table: the same body against UE2 Runtime 2226 | 1218 | 5 |
+| literal: the same body against UE2 Runtime 2226 | 309 | 3 |
 | literal: the 2226 class tables or a registration record | 189 | 1 |
-| class table: literals, alignment shifted by 0 | 138 | 0 |
-| class table: literals, alignment shifted by -2 | 0 | 138 |
-| class table: literals, alignment shifted by -1 | 0 | 138 |
-| class table: literals, alignment shifted by 1 | 0 | 130 |
-| class table: literals, alignment shifted by 2 | 0 | 121 |
+| class table: literals, alignment shifted by 0 | 139 | 0 |
+| class table: literals, alignment shifted by -2 | 0 | 139 |
+| class table: literals, alignment shifted by -1 | 0 | 139 |
+| class table: literals, alignment shifted by 1 | 0 | 131 |
+| class table: literals, alignment shifted by 2 | 0 | 122 |
 <!-- /generated:lineage-ut2004-names -->
 
 ## Functions without an export: their exception labels
@@ -178,8 +178,8 @@ export's name, are refused. The labels that still miss are mostly near spellings
 <!-- generated:lineage-label-names -->
 | verdict | bodies |
 |---|---:|
-| named | 32 |
-| already named | 13 |
+| named | 33 |
+| already named | 14 |
 | refused: instruction counts differ | 1 |
 | refused: literals point at two functions | 1 |
 | refused: name already used | 1 |
@@ -189,6 +189,64 @@ export's name, are refused. The labels that still miss are mostly near spellings
 | 3236 | 267 | 1851 | 53 |
 | 3369 | 271 | 1855 | 54 |
 <!-- /generated:lineage-label-names -->
+
+## Functions the map lacked
+
+The class tables also point at functions the map had no row for, mostly because nothing calls them directly.
+`tools/lineage-map-adds.py` (`make lineage-map-adds`) measures such a body and adds it under its stock name.
+
+It also reads the render interface. The game's table at `0x0052bbf8` belongs to no registered class, so its 65 slots were
+unnamed. UT2004's `D3DDrv.dll` has the same table, and its methods carry labels. The slots are paired by unique strings and by the
+render-state numbers each method uses. **Every state number is one higher in the game than in 3236**, so Perception's renderer has
+one more cached state before the first of them. No other shift pairs a single method.
+
+Where a run between two pairs has as many slots on both sides, its slots are paired by position.
+
+<!-- generated:lineage-map-adds -->
+| table | verdict | bodies |
+|---|---|---:|
+| class table | added | 112 |
+| class table | refused: inside another body | 3 |
+| class table | refused: the end is not certain | 1 |
+| render interface | added | 12 |
+| render interface | named in the map | 3 |
+| render interface | already named | 2 |
+| render interface | refused: no label | 1 |
+| render interface | refused: two methods in the stock body | 1 |
+
+| control | count |
+|---|---:|
+| state numbers shifted by -2 | 0 |
+| state numbers shifted by -1 | 0 |
+| state numbers shifted by +0 | 0 |
+| state numbers shifted by +1 | 7 |
+| state numbers shifted by +2 | 0 |
+| state numbers shifted by +3 | 0 |
+| mapped bodies measured, same size | 14876 |
+| mapped bodies measured, other size | 53 |
+| mapped bodies left undecided | 1980 |
+
+| slot | slot in 3236 | paired by | method | address |
+|---:|---:|---|---|---|
+| 0 | 0 | string | `FD3DRenderInterface_PushState` | `0x002b5b10` |
+| 1 | 1 | string | `FD3DRenderInterface_PopState` | `0x002b7d50` |
+| 2 | 2 | string | `FD3DRenderInterface_SetRenderTarget` | `0x002b8310` |
+| 12 | 5 | string | `UD3DRenderDevice_PushHit` | `0x002b8780` |
+| 13 | 7 | state numbers | `FD3DRenderInterface_SetCullMode` | `0x002b5450` |
+| 16 | 8 | state numbers | `FD3DRenderInterface_SetAmbientLight` | `0x002b54d0` |
+| 17 | 9 | state numbers | `FD3DRenderInterface_EnableLighting` | `0x002b9cc0` |
+| 18 | 10 | position | `FD3DRenderInterface_SetLight` | `0x002b6390` |
+| 19 | 11 | state numbers | `FD3DRenderInterface_SetNPatchTesselation` | `0x002b6ac0` |
+| 20 | 12 | state numbers | `FD3DRenderInterface_SetDistanceFog` | `0x002b6b20` |
+| 21 | 13 | state numbers | `FD3DRenderInterface_SetGlobalColor` | `0x002b5550` |
+| 29 | 16 | state numbers | `FD3DRenderInterface_SetStencilOp` | `0x002b5680` |
+| 31 | 18 | position | `FD3DRenderInterface_SetZBias` | `0x002b6c60` |
+| 32 | 19 | string | `FD3DRenderInterface_SetVertexStreams` | `0x002b6cc0` |
+| 33 | 20 | position | `FD3DRenderInterface_SetDynamicStream` | `0x002b6f70` |
+| 34 | 21 | position | `FD3DRenderInterface_SetIndexBuffer` | `0x002b71e0` |
+| 35 | 22 | position | `FD3DRenderInterface_SetDynamicIndexBuffer` | `0x002b73a0` |
+| 36 | 23 | string | `FD3DRenderInterface_DrawPrimitive` | `0x002b7560` |
+<!-- /generated:lineage-map-adds -->
 
 ## What the verdicts mean
 
