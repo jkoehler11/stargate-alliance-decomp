@@ -25301,3 +25301,43 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   refused.
 - **Gates.** `make ci` (`uscript-package.py --check` covers the new helpers and the gate admission, `sh -n
   tools/build.sh`, the two measured builds; no artifact moved so the index/hashes fixed point is unchanged).
+
+
+### Execution notes (2026-12-17, the cascade plan takes a spec per edit, and multi-edit change-loop builds)
+
+- **Task.** PLAN 6.1's compile stage and the change loop: the `--flag-cascade-plan` call added with the
+  cross-package cascade (`tools/build.sh`) passed every `--edit` spec to one occurrence of an
+  `action="append"` option, so any run with two `--edit` flags failed at the plan step before any stage.
+- **The change.** `tools/build.sh`: `cascade_specs=$(for e in $edits; do printf -- '--flag-cascade-plan %s '
+  "$e"; done)` and one invocation with `$cascade_specs`; the plan now takes the specs the way `--edit`
+  names them.
+- **Measured** (`tools/build.sh --target hybrid --emit`, every stage PASS, nothing boots; before the fix the
+  two-edit run answered `unrecognized arguments` and `FAIL flag-cascade-plan refused the edit` rc 2):
+  * `--edit StargateMenus/MainMenu` + `--edit IpDrv/MasterServerClient` (`QueryData` +`var() int ProbeTwo;`):
+    16 identical + 2 expected, `StargateMenus.u` 285,884 -> **285,886** (`be637e55`), `IpDrv.u` 83,120 ->
+    **83,186** (`8a7f6c48`), 39 s.
+  * `--edit Engine/Texture` (`-safereplace`) + `--edit StargateMenus/MainMenu`: 15 identical + 3 expected,
+    plan names `Engine Fire`, `Engine.u` 3,090,635 -> **3,090,621**, `Fire.u` 15,474 -> 15,474
+    (`7a10f914`), `StargateMenus.u` 285,886, 267 s.
+  * two `--edit` in one package (`MainMenu` + `ChapterList` `i=0` -> `i=2`): 17 identical + 1 expected,
+    `StargateMenus.u` 285,884 -> **285,887** (`b87076b6`), 36 s.
+  * `--edit StargateMenus/MainMenu` + `--drop Engine/Pawn.var:HitFxTicker`: 16 identical + 2 expected,
+    `Engine.u` 3,090,635 -> **3,090,554**, `StargateMenus.u` 285,886, 270 s.
+  * `--add IpDrv/MasterServerUplink.var:ProbeA` + `--add StargateMenus/ChapterList.var:ProbeB`: 16 + 2,
+    `IpDrv.u` 83,179 (`c6a20c51`), `StargateMenus.u` 285,884 -> **285,942**; both adds in `IpDrv`
+    (`MasterServerUplink.var:ProbeA`, `ServerQueryClient.var:ProbeB`): 17 + 1, `IpDrv.u` **83,238**.
+  * two `--drop` in two packages (`IpDrv/MasterServerUplink.enum:EServerToMaster`,
+    `StargateMenus/SinglePlayerNewGame.DoNo`): 16 + 2, `IpDrv.u` **82,932**, `StargateMenus.u` **285,782**;
+    `--add IpDrv/MasterServerUplink.var:ProbeA` + `--drop StargateMenus/SinglePlayerNewGame.DoNo`: 16 + 2,
+    `IpDrv.u` 83,179, `StargateMenus.u` 285,782.
+  * `--edit StargateMenus/MainMenu` + `--default-edit IpDrv/MasterServerUplink.MSUPropText="Advertise
+    Server X"`: 16 + 2, `StargateMenus.u` 285,886 (`be637e55`), `IpDrv.u` 83,120 -> **83,122**
+    (`6aad968f`), 38 s.
+  * Composition independence: `MainMenu`'s `StargateMenus.u` sha `be637e55...` in the one-edit build and
+    three multi-edit runs; `ProbeA`'s `IpDrv.u` sha `c6a20c51...` in three.
+- **Docs.** `docs/COMPILE.md` (new section with the table), `docs/REBUILD.md` (the "names one package"
+  sentence, the stale "cascade is not written" paragraph corrected, new section), this note.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); a middle removal
+  from the name table and a cross-package rename stay refused (U77); a `dependsOn` target declared in two
+  packages with neither in the chain stays refused.
+- **Gates.** `sh -n tools/build.sh`, `make ci`, the nine measured builds above.
