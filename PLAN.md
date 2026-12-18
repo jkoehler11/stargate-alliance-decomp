@@ -3595,6 +3595,14 @@ report cites file-level evidence for each claim.
       parses (`parse_class_vars` no longer needs `var` at a line start; census 11,416 of 11,416 identical,
       `MasterServerClient` 83,120 -> 83,483, exports 534 -> 540). `docs/COMPILE.md`, `docs/L1_READINESS.md`,
       `docs/UNKNOWNS.md` U62/U63/U67; nothing boots.
+      **A class rename cascades to an importing package that names it only in an import row (2026-12-17):**
+      `tools/uscript-package.py`'s `plan_rename_cascade`/`apply_import_renames` (in `tools/build.sh`'s plan
+      step; `--rename-cascade`) rewrite the importer's name-table entry in place when its texts never spell
+      the class and the import row is the entry's only site -- **99 of 503** foreign class-import targets
+      (394 refused for a spelling text, 10 for 2-15 other sites); `Sharpeffects/SE_HOL_BurnLoop` builds with
+      `StargateContent.u` 1,743,988 -> 1,743,989 (index 3649 renamed in place, payloads identical) and
+      `Sharpeffects.u` 365,841 -> 365,864, manifest 16 identical + 2 expected, two runs the same sha256
+      (`docs/COMPILE.md`, `docs/L1_READINESS.md`, `docs/UNKNOWNS.md` U77); nothing boots.
 - [~] 6.3 Ensure deterministic output (fixed timestamps, sorted names) so rebuilt packages diff cleanly between runs.
       **Measured for generated payloads (2026-11-30), still not claimed for a compiler.** Payloads are no longer
       only copied: stage 5-6 writes them from the emitter's output, and **two independent emit runs of the same
@@ -25375,3 +25383,36 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   from the name table and a cross-package rename stay refused (U77); a `dependsOn` target declared in two
   packages with neither in the chain stays refused.
 - **Gates.** `sh -n tools/build.sh`, `make ci`, the nine measured builds above.
+
+
+### Execution notes (2026-12-17, a class rename cascades to an importing package that names it only in an import row)
+
+- **Task.** PLAN 6.1's compile stage / U77's residue: `apply_class_name_edits` refused a class rename when an
+  import row named the old spelling, so any class another package imports could not be renamed.
+- **The change.** `tools/uscript-package.py`: `plan_rename_cascade` (`--rename-cascade-plan`,
+  `--rename-cascade-out`, `--dump`) names the importer packages and writes `(package, owner, old, new)` rows --
+  an importer joins when its class texts never spell the old identifier and the import row is the only site
+  naming the name-table entry (`collect_name_sites`); `apply_import_renames` (`--rename-cascade`, stage 6)
+  replaces the entry's string **in place** (index and flags word stand, so the import table and payloads need
+  no write). `tools/build.sh`: the plan step passes `--rename-cascade-out` and `--dump "$system"`, the
+  importers join `cascade_pkgs` -> `--only` and the expected-diff list, stage 6 receives `--rename-cascade`.
+  `--check` drives `apply_import_renames` on a synthetic package (in-place rewrite, a second import row naming
+  the entry, a duplicate spelling).
+- **Measured** (`tools/build.sh --target hybrid --emit --edit Sharpeffects/SE_HOL_BurnLoop=FILE`,
+  `class SE_HOL_BurnLoop` -> `class SE_HOL_BurnLoopX`; every stage PASS, manifest **16 identical + 2 expected**,
+  nothing boots): `StargateContent.u` 1,743,988 -> **1,743,989** (name index 3649 renamed in place, flags
+  458,768 unchanged, names 6,970 / imports 2,796 identical, every export offset +1, payloads and 1,834 pairs
+  identical); `Sharpeffects.u` 365,841 -> **365,864** (names 856 -> 857, `SE_HOL_BurnLoopX` at index 856 flags
+  0x70010, export 355 `Class SE_HOL_BurnLoopX`; old entry at 349 stays -- prune skipped, class-group unread);
+  two runs the same sha256 (`4da84416...`, `1d2a6a6d...`). Census: 503 foreign class-import targets, 394
+  refused (an importer text spells the class), 109 text-silent, **99** written, 10 refused for 2-15 other sites
+  on the entry. `Engine.Actor` refused by name listing 12 importer packages.
+- **Docs.** `docs/COMPILE.md` (new closing section), `docs/L1_READINESS.md` (section), `docs/UNKNOWNS.md` U77
+  update, `docs/REBUILD.md` (stale "cross-package rename stays refused" corrected), this note.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); an importer text that
+  spells the old identifier (text rewrite + compiled name operands); the renamed package's old name entry
+  (prune after a rename leaves a class-group unread, and enabling the group key exposed that a prune shift over
+  a stored-script name operand or a written defaults stream fails the read-back -- both are named in
+  `docs/COMPILE.md`); a shift that changes a compact index's width.
+- **Gates.** `make ci`, `tools/uscript-package.py --check`, `sh -n tools/build.sh`, the two measured builds
+  (determinism), the census script, the `Engine.Actor` refusal.

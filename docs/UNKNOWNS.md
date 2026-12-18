@@ -9236,3 +9236,18 @@ name index 283, 381 export name indices moved); removing `MD5UpdateData.Guid` by
 **83,061** (index 233 removed, a defaults tag 248 -> 247). What still stays refused: a shift that would change a
 compact index's width, and cross-package importers or texts of a renamed class. `docs/COMPILE.md`'s closing
 section and `docs/L1_READINESS.md` carry the tables.
+
+
+**2026-12-17: a class rename cascades to an importing package that names it only in an import row.** Another
+package that imports the class holds the old spelling in its own name table (the class import's `name` field).
+`tools/uscript-package.py`'s `plan_rename_cascade` (`--rename-cascade-plan`, in `tools/build.sh`'s plan step)
+and `apply_import_renames` (`--rename-cascade`, stage 6) replace that entry in place when the importer's class
+texts never spell the identifier and the import row is the entry's only site: **99 of 503** foreign
+class-import targets (394 refused for an importer text that spells it, 10 for 2-15 other sites on the entry).
+Measured through `tools/build.sh --target hybrid --emit --edit Sharpeffects/SE_HOL_BurnLoop=FILE`: every stage
+PASS, manifest 16 identical + 2 expected edits, `StargateContent.u` 1,743,988 -> 1,743,989 (index 3649 renamed
+in place, imports and payloads identical, every export offset +1), `Sharpeffects.u` 365,841 -> 365,864, two runs
+the same sha256; `Engine.Actor` refused naming 12 importer packages. Still refused: an importer text that spells
+the old identifier (text rewrite + compiled name operands), and the renamed package keeps its old name entry
+(the prune walk cannot key a renamed class's closing group). `docs/COMPILE.md`'s closing section carries the
+tables.
