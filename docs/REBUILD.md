@@ -767,5 +767,7 @@ compositions), and `MasterServerUplink.var:ProbeA`'s `IpDrv.u` is `c6a20c51...` 
 middle removal from the name table compiles since the prune section, and a class rename cascades to
 an importing package that names it in an import row (99 of 503 targets) or in a class text token (110 more
 targets: the text rewrite plus the old name entry's prune; `docs/COMPILE.md`, `docs/UNKNOWNS.md` U77). An
-owner package whose own other class text names the class, a double-quoted string, or another name-index
-site stays refused.
+owner package's own other class texts are rewritten too (an owner row, no importer needed:
+`Editor/BrushBuilder` -> `BrushBuilderX`; `Fire/FractalTexture` -> `FractalTextureX` and back to the shipped
+bytes), and a prune that would move a name index across a compact width keeps the entry instead of
+refusing; a double-quoted string, another name-index site and `Engine.Actor` stay refused.
