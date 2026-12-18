@@ -151,13 +151,23 @@ class Runtime:
                 a = r
             else:
                 a += 1
-        starts = sorted(set(self.jump.values()))
+        starts = sorted(set(self.jump.values()) or self._aligned_starts())
         self.size = {}
         for s, e in zip(starts, starts[1:] + [self.hi]):
             while e > s and self.mem[e - 1] == 0xCC:
                 e -= 1
             self.size[s] = e - s
         self.symbol = {self.jump.get(r, r): n for r, n in self.exports.items() if self.lo <= r < self.hi}
+
+    def _aligned_starts(self):
+        """A release link (UT2004 3369) has no jump table, but starts every function on a 16-byte boundary.
+
+        A start is an export, a relocated pointer into the code, a direct call's target, or the end of padding."""
+        near = {a + 5 + struct.unpack_from("<i", self.mem, a + 1)[0]
+                for a in range(self.lo, self.hi - 5) if self.mem[a] == 0xE8}
+        known = near | set(self.exports) | {self.u32(r) - self.base for r in self.relocs}
+        return {a for a in range(self.lo + 15 & ~15, self.hi, 16)
+                if self.mem[a] != 0xCC and (a in known or self.mem[a - 1] == 0xCC)}
 
     def slot_name(self, va):
         rva = va - self.base

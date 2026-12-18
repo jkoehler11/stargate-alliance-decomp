@@ -47,11 +47,11 @@ access,0x0003e90f,UPackageMap_GetClassNetCache,"dword mov ecx,[eax+0x498]",align
 access,0x0003ea48,UPackageMap_GetClassNetCache,"dword mov ecx,[eax+0x498]",aligned
 access,0x00046fb8,UObject_execLocalVariable,"dword test [edx+0x498],0x10000",aligned
 access,0x00047033,UObject_execInstanceVariable,"dword test [edx+0x498],0x10000",aligned
-access,0x000490a1,FUN_00048e90,"dword test [eax+0x498],0x4000000",aligned
+access,0x000490a1,UObject_GotoState,"dword test [eax+0x498],0x4000000",aligned
 access,0x0004eb06,FUN_0004eae0,"dword test [ecx+0x498],edi",aligned
 access,0x00062535,FUN_00062520,"dword test [edx+0x498],0x4000000",aligned
 access,0x00062fd6,FUN_00062fc0,"dword test [ecx+0x498],0x80000",aligned
-access,0x0006301c,FUN_00062ff0,"dword test [ecx+0x498],0x80000",aligned
+access,0x0006301c,UObject_FindFunctionChecked,"dword test [ecx+0x498],0x80000",aligned
 access,0x000630e2,FUN_000630b0,"dword test [edx+0x498],0x40000",aligned
 access,0x0006482c,UObject_ScriptConsoleExec,"dword test [ecx+0x498],0x80000",aligned
 access,0x00064f04,FUN_00064f00,"byte test [esi+0x498],0x20",aligned
@@ -60,7 +60,7 @@ access,0x0006a293,FUN_0006a260,"byte test [eax+0x498],0x4",aligned
 access,0x0006a2dd,Core_UnObj,"byte test [esi+0x498],0x4",aligned
 access,0x0006aab0,Core_UnObj,"dword mov eax,[ecx+0x498]",aligned
 access,0x0006bab8,Core_UnClass,"dword mov eax,[ecx+0x498]",aligned
-access,0x0006c132,FUN_0006c100,"dword mov eax,[edi+0x498]",aligned
+access,0x0006c132,UObject_ClearConfig,"dword mov eax,[edi+0x498]",aligned
 access,0x0006c803,FUN_0006c750,"byte mov ecx8,[eax+0x498]",aligned
 access,0x0006c96b,Core_UnObj,"byte test [edi+0x498],0x1",aligned
 access,0x0006ca8b,Core_UnObj,"dword test [edi+0x498],0x4000000",aligned
@@ -134,7 +134,7 @@ access,0x00212b82,execPlaySound,"dword test [eax+0x498],0x80000",aligned
 access,0x002188a3,FUN_00218680,"dword test [eax+0x498],ebx",aligned
 access,0x00245ac1,SpriteEmitter_vt30,"byte mov ecx8,[esi+0x498]",aligned
 access,0x00246286,SpriteEmitter_vt40,"byte mov eax8,[ebp+0x498]",aligned
-access,0x002840a6,FUN_002840a0,"byte cmp [esi+0x498],0x1",aligned
+access,0x002840a6,UTrailEmitter_SetInitialPointColor,"byte cmp [esi+0x498],0x1",aligned
 access,0x0028fe40,dtor_VoiceChatReplicationInfo,"address lea ecx,[esi+0x498]",aligned
 access,0x002974a4,FUN_00296720,"address lea ecx,[esi+0x498]",aligned
 access,0x0029ae5d,Core_UnClass,"dword mov esi,[esi+0x498]",aligned

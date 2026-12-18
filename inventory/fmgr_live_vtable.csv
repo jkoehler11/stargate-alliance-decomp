@@ -2,12 +2,12 @@ slot,dispatch,static,static_name,live,live_name,verdict
 0,+0x0,0x00031e70,FUN_00031e70,0x00031e70,FUN_00031e70,same
 1,+0x4,0x000341a0,FFileManagerError_CreateFileReader,0x0001d290,FUN_0001d290,differs
 2,+0x8,0x000341c0,FFileManagerError_CreateFileWriter,0x0001d6d0,FUN_0001d6d0,differs
-3,+0xc,0x000341e0,FUN_000341e0,0x0001ddc0,FUN_0001ddc0,differs
+3,+0xc,0x000341e0,UMeshInstance_MatchRefBone,0x0001ddc0,FUN_0001ddc0,differs
 4,+0x10,0x00018bc0,FUN_00018bc0,0x0001e8f0,FUN_0001e8f0,differs
 5,+0x14,0x00018b70,FUN_00018b70,0x0001a870,FUN_0001a870,differs
 6,+0x18,0x000341f0,FUN_000341f0,0x0001e100,FUN_0001e100,differs
 7,+0x1c,0x00167f40,FUN_00167f40,0x0001ec10,FUN_0001ec10,differs
-8,+0x20,0x00034200,,0x00034200,,same
+8,+0x20,0x00034200,NullRenderDevice_member_0xb8_vt24,0x00034200,NullRenderDevice_member_0xb8_vt24,same
 9,+0x24,0x00018b70,FUN_00018b70,0x00018b70,FUN_00018b70,same
 10,+0x28,0x00018bb0,FUN_00018bb0,0x0001f2a0,FUN_0001f2a0,differs
 11,+0x2c,0x00018bc0,FUN_00018bc0,0x00024c80,FUN_00024c80,differs

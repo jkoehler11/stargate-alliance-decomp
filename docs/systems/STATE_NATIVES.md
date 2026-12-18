@@ -239,8 +239,8 @@ uses, so a row's evidence is an instruction and a body that stops matching the s
 | --- | --- | --- | --- |
 | `execGotoState` | `0x04880d` | cmp | `cmp edx,0x2b2` |
 | `execGotoState` | `0x0488d1` | cmp | `cmp edx,0x2b2` |
-| `FUN_00048e90` | `0x048ec9` | cmp | `cmp ebp,0x2b2` |
-| `FUN_00048e90` | `0x048f43` | cmp | `cmp ebp,0x2b2` |
+| `UObject_GotoState` | `0x048ec9` | cmp | `cmp ebp,0x2b2` |
+| `UObject_GotoState` | `0x048f43` | cmp | `cmp ebp,0x2b2` |
 | `Core_UnName` | `0x05e938` | seed-store | `mov DWORD PTR [ebp+0x0],0x2b2` |
 
 The last two writes are the correction this read carries: the two-byte field is at **`+0x94`**, the four-byte one at **`+0x90`** -- the order the label lookup and the setter read them in.

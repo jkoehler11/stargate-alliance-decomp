@@ -333,6 +333,6 @@ LIPSincAnimEnd,slot,MasterServerGameStats,0x0052ef78,59,0xec,,,0x000c4ba0,32,cla
 LIPSincAnimEnd,slot,MasterServerUplink,0x0052f4a0,59,0xec,,,0x000c4ba0,32,class table at 0x0052f4a0
 LIPSincAnimEnd,slot,TcpLink,0x00530000,59,0xec,,,0x000c4ba0,32,class table at 0x00530000
 LIPSincAnimEnd,slot,UdpLink,0x00531c40,59,0xec,,,0x000c4ba0,32,class table at 0x00531c40
-LIPSincAnimEnd,read-eax,,,,,0x000c4ba0,FUN_000c4ba0,,,read-eax of the LIPSincAnimEnd global
-LIPSincAnimEnd,read-eax,,,,,0x001952d4,FUN_001952c0,,,read-eax of the LIPSincAnimEnd global
-LIPSincAnimEnd,read-ecx,,,,,0x001952ec,FUN_001952c0,,,read-ecx of the LIPSincAnimEnd global
+LIPSincAnimEnd,read-eax,,,,,0x000c4ba0,AActor_NotifyLIPSincAnimEnd,,,read-eax of the LIPSincAnimEnd global
+LIPSincAnimEnd,read-eax,,,,,0x001952d4,APawn_NotifyLIPSincAnimEnd,,,read-eax of the LIPSincAnimEnd global
+LIPSincAnimEnd,read-ecx,,,,,0x001952ec,APawn_NotifyLIPSincAnimEnd,,,read-ecx of the LIPSincAnimEnd global

@@ -1,5 +1,5 @@
 kind,at,name,detail,evidence
-census,-,-,population=19702;map=16909;pad=2793;dead_map=3198;dead_pad=554;seeds=3331;closure=3752;named=2822;named_lib=2549;named_file=71;named_other=202;aligned=1847;runs=416;entry=0x33f317,"edges: 63168 call, 9549 jmp, 106046 data dword, 2373 immediate"
+census,-,-,population=19702;map=16909;pad=2793;dead_map=3198;dead_pad=554;seeds=3331;closure=3752;named=2824;named_lib=2549;named_file=71;named_other=204;aligned=1847;runs=416;entry=0x33f317,"edges: 63168 call, 9549 jmp, 106046 data dword, 2373 immediate"
 run,0x49f360,-,bodies=359;aligned=113;extent=0x49f360-0x4aa5d8,unreachable bodies within 0x400 of each other
 run,0x4878c1,-,bodies=221;aligned=52;extent=0x4878c1-0x48dcf4,unreachable bodies within 0x400 of each other
 run,0x4be0ef,-,bodies=205;aligned=49;extent=0x4be0ef-0x4c6925,unreachable bodies within 0x400 of each other
@@ -710,7 +710,7 @@ body,0x0b47f0,FUN_000b47f0,start=map size=0xed in=1 self=0 aligned=yes,0x0b785e 
 body,0x0b4cf0,FUN_000b4cf0,start=map size=0x14b in=0 self=0 aligned=yes,no edge in any section
 body,0x0b4fa0,-,start=pad size=0x160 in=0 self=0 aligned=yes,no edge in any section
 body,0x0b53b0,FUN_000b53b0,start=map size=0x147 in=0 self=0 aligned=yes,no edge in any section
-body,0x0b55f0,FUN_000b55f0,start=map size=0x5cd in=0 self=0 aligned=yes,no edge in any section
+body,0x0b55f0,TLIPSincPhonemeMap_SaveToDisk,start=map size=0x5cd in=0 self=0 aligned=yes,no edge in any section
 body,0x0b5bc0,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any section
 body,0x0b5d30,-,start=pad size=0x70 in=0 self=0 aligned=yes,no edge in any section
 body,0x0b5da0,-,start=pad size=0x70 in=0 self=0 aligned=yes,no edge in any section
@@ -1081,7 +1081,7 @@ body,0x2926a0,-,start=pad size=0x20 in=0 self=0 aligned=yes,no edge in any secti
 body,0x2926c0,-,start=pad size=0x20 in=0 self=0 aligned=yes,no edge in any section
 body,0x2929b0,-,start=pad size=0x70 in=0 self=0 aligned=yes,no edge in any section
 body,0x293570,FUN_00293570,start=map size=0xc4 in=0 self=0 aligned=yes,no edge in any section
-body,0x2942e0,FUN_002942e0,start=map size=0x234 in=0 self=0 aligned=yes,no edge in any section
+body,0x2942e0,ctor_FFilePath,start=map size=0x234 in=0 self=0 aligned=yes,no edge in any section
 body,0x294520,FUN_00294520,start=map size=0x1af in=0 self=0 aligned=yes,no edge in any section
 body,0x2946d0,FUN_002946d0,start=map size=0x82 in=0 self=0 aligned=yes,no edge in any section
 body,0x2954a0,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section

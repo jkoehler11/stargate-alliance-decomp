@@ -25857,3 +25857,20 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Left.** 13 slots (66, 67, 68, 302, 333, 384, 385, 501, 503, 509, 511, 528, 561) have no registration record and stay.
 - **The score does not move.** `Native_<index>` already counted as a name, so the map stays at 10,527 of 16,909 (62.26%).
   The 70 names state a class, so direct module evidence covers two more bodies: 9,012 functions have a module (53.30%).
+
+### Execution notes (2026-12-18, 157 names from UT2004 3369, and what it says about the engine drop)
+
+- **Task.** PLAN 4.8's naming against the nearer stock build, and the first measurement for `docs/UNKNOWNS.md` U76.
+- **The reference.** Epic's free Windows patch 3369, unpacked with `7z` and never run. Eight of its DLLs are read.
+  `tools/lineage-vtable-names.py` finds function starts in a release link now, by 16-byte alignment; its output for UE2
+  Runtime 2226 is unchanged byte for byte.
+- **The change.** `tools/lineage-ut2004-names.py` (`make lineage-ut2004-names`, `APPLY=1` renames) runs the class-table and
+  unique-literal rules and refuses a body the two references name differently.
+- **Measured.** **157** bodies renamed: 109 by class table, 46 by literal, 2 by both. `make class-ctors` then names one more
+  constructor. 10,527 -> **10,685 of 16,909 (63.19%)**, and 9,051 functions have a module.
+- **Controls.** Class tables: the two references agree on 1,216 of 1,221 bodies; the five are folded stubs of 3 to 5 bytes, refused
+  by the folding rule. Literals: 289 of 292 agree. Shifted alignments agree with the literals on 0 bodies.
+- **U76.** 3369's class tables leave 28 of the image's 439 declared slots unexplained, 2226's leave 93. Only
+  `AActor::DoCleanup` is in 3369 and has no slot here. The missing SpeedTree is withdrawn as a dating clue: 3369 does not
+  contain it either. Stock 3369 packages are 128 / licensee 29.
+- **Not in this change.** Other patch levels: the mirror used here carries 3369 only, so the drop is not bracketed from below.

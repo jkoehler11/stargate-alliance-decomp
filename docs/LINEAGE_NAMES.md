@@ -112,6 +112,60 @@ Tool: `tools/lineage-body-names.py` (`make lineage-body-names`), artifact `inven
 | literal | 122 | 1 |
 <!-- /generated:lineage-body-names -->
 
+## A second reference: UT2004 3369
+
+`tools/lineage-ut2004-names.py` (`make lineage-ut2004-names`) runs the class-table alignment and the unique-literal rule
+against the Windows DLLs of UT2004 patch 3369. The image is the UT2004 code base (`docs/ENGINE_LINEAGE.md`), so this
+reference has what UE2 Runtime 2226 lacks: vehicles, the LIPSinc runtime, the map cache and the GUI classes.
+
+The source is Epic's free patch `ut2004-winpatch3369.exe` (13,323,776 bytes, SHA-256
+`9786e8e0f7c4227a4d74ecedfb71500a1f16a2db8ccbc04a923ec0cd2642952e`,
+[Unreal Archive](https://unrealarchive.org/unreal-tournament-2004/patches-updates/patches/patch-7-3369/index.html)). It is a
+zip with an installer in front, so `7z x` unpacks it and nothing has to run. No file from it is in this repository.
+
+These DLLs are a release link: there is no jump table, but every exported function starts on a 16-byte boundary and has an
+address of its own, so no stock name is ambiguous.
+
+**The two references check each other.** A body that both name must get the same name, or it is refused. In the class tables
+they differ on 5 bodies, all 3 to 5 bytes long and shared by several methods, which the folding rule refuses anyway.
+
+<!-- generated:lineage-ut2004-names -->
+| rule | verdict | bodies |
+|---|---|---:|
+| class table | named | 669 |
+| class table | slot placeholder in the map | 549 |
+| class table | refused: stock slot not exported | 494 |
+| class table | not in the function map | 116 |
+| class table | already named | 91 |
+| class table | refused: posterior | 41 |
+| class table | refused: folded across methods | 21 |
+| class table | refused: folded across classes | 6 |
+| class table | refused: name claimed twice | 6 |
+| class table | refused: thunk | 5 |
+| class table | refused: literal disagrees | 3 |
+| literal | refused: no exported name | 395 |
+| literal | named | 179 |
+| literal | already named | 135 |
+| literal | named by its registration | 82 |
+| literal | refused: literals point at two functions | 35 |
+| literal | refused: instruction counts differ | 32 |
+| literal | refused: name claimed twice | 6 |
+| literal | refused: two bodies point at the function | 2 |
+| literal | refused: another rule disagrees | 1 |
+| literal | refused: the references disagree | 1 |
+
+| control | agree | disagree |
+|---|---:|---:|
+| class table: the same body against UE2 Runtime 2226 | 1216 | 5 |
+| literal: the same body against UE2 Runtime 2226 | 289 | 3 |
+| literal: the 2226 class tables or a registration record | 178 | 1 |
+| class table: literals, alignment shifted by 0 | 135 | 3 |
+| class table: literals, alignment shifted by -2 | 0 | 138 |
+| class table: literals, alignment shifted by -1 | 0 | 138 |
+| class table: literals, alignment shifted by 1 | 0 | 130 |
+| class table: literals, alignment shifted by 2 | 0 | 121 |
+<!-- /generated:lineage-ut2004-names -->
+
 ## What the verdicts mean
 
 - `slot placeholder in the map`: the map already calls the body `<Class>_vt<slot>`. The row carries the method's name,
@@ -125,8 +179,6 @@ Tool: `tools/lineage-body-names.py` (`make lineage-body-names`), artifact `inven
 
 - **Non-virtual functions that share no unique literal.** Pairing the calls of two matched bodies in order was tried on
   bodies with equal call counts. It agreed with a known name on 12 of 17 callees, so it names nothing.
-- **UT2004 3369 for Windows**, which is this build's own line. A closer table should leave fewer insertions to place.
-  It is also what U76 needs.
 - **Whether any named body is stock.** That needs a comparison per body (`docs/systems/NATIVE_BODY.md`).
 
 Reproduce:
@@ -134,4 +186,5 @@ Reproduce:
 ```sh
 make lineage-vtable-names SG1_DUMP=<dump root> UE2RT=<unpacked UE2 Runtime 2226>            # artifacts and this page
 make lineage-vtable-names SG1_DUMP=<dump root> UE2RT=<unpacked UE2 Runtime 2226> APPLY=1    # and the names
+make lineage-ut2004-names SG1_DUMP=<dump root> UT2004=<unpacked patch>/UT2004-Patch APPLY=1
 ```

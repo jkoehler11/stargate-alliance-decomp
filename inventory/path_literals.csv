@@ -78,11 +78,11 @@ defaultdevice,0x00508cd4,26,0x0013482c 0x00134dc5 0x00134e2b 0x001363d3 0x001364
 http://,0x0050a7ec,2,0x00139daa 0x0013af3c,UGameEngine_Exec
 Bringing %s up for play (%i) appSeconds: %f...GlobalMem: %d/%d,0x0050aa80,1,0x001470b4,Core_UnClass
 Engine C++/UnrealScript class size mismatch,0x0050ac80,1,0x00145de9,Core_UnClass
-..\USerMovies\%s,0x0050df00,1,0x0015fdf4,FUN_0015ef40
-..\UserMovies,0x0050dfe4,1,0x0015fc4d,FUN_0015ef40
-..\Demos\%s,0x0050e0cc,2,0x0015f9d2 0x0015fd08,FUN_0015ef40
-..\Demos\%s.demo4,0x0050e164,1,0x0015f6a0,FUN_0015ef40
-..\Demos,0x0050e1c4,1,0x0015efd5,FUN_0015ef40
+..\USerMovies\%s,0x0050df00,1,0x0015fdf4,ULevel_Exec
+..\UserMovies,0x0050dfe4,1,0x0015fc4d,ULevel_Exec
+..\Demos\%s,0x0050e0cc,2,0x0015f9d2 0x0015fd08,ULevel_Exec
+..\Demos\%s.demo4,0x0050e164,1,0x0015f6a0,ULevel_Exec
+..\Demos,0x0050e1c4,1,0x0015efd5,ULevel_Exec
 r=%i cli=%i act=%03.1f (%i) net=%03.1f pv/c=%i rep/c=%i rpc/c=%i,0x0050eb90,1,0x001679d3,no committed function
 ..\Movies\,0x00511424,2,0x0017d0de 0x0017d31a,UMovie_execPlay MovieTexture_vt58
 Profiles,0x00515650,1,0x001be3bf,FUN_001be350

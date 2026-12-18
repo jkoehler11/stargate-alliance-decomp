@@ -2,7 +2,7 @@ slot,target,name,size,literals
 0x00,0x00031e70,FUN_00031e70,3,
 0x04,0x000341a0,FFileManagerError_CreateFileReader,24,Called FFileManagerError::CreateFileReader
 0x08,0x000341c0,FFileManagerError_CreateFileWriter,24,Called FFileManagerError::CreateFileWriter
-0x0c,0x000341e0,FUN_000341e0,6,
+0x0c,0x000341e0,UMeshInstance_MatchRefBone,6,
 0x10,0x00018bc0,FUN_00018bc0,5,
 0x14,0x00018b70,FUN_00018b70,5,
 0x18,0x000341f0,FUN_000341f0,8,

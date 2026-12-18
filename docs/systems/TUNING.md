@@ -648,7 +648,7 @@ below is 14 of 14 sites at the body's arity instead of 13.
 | recursion | `0x0006a831` | `Core_UnObj+0x563` | 7 | none (zero) |
 | recursion | `0x0006a97d` | `Core_UnObj+0x6af` | 7 | none (zero) |
 | entry | `0x0006c0e7` | `Core_UnClass+0x647` | 7 | data (reg:edx) |
-| entry | `0x0006c57c` | `FUN_0006c100+0x47c` | 7 | stack (reg:eax) |
+| entry | `0x0006c57c` | `UObject_ClearConfig+0x47c` | 7 | stack (reg:eax) |
 | entry | `0x0006ce42` | `Core_UnObj+0x5a2` | 7 | none (zero) |
 | entry | `0x0006d449` | `Core_UnClass+0x519` | 7 | empty (reg:eax) |
 | entry | `0x0014e45f` | `Core_UnClass+0x37f` | 7 | none (reg:ebx) |

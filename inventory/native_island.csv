@@ -1532,7 +1532,7 @@ stub_va,size,kind,target,operand,operand_kind,store_va,store_name,callers,instal
 0x003f6b32,10,eh-handler,0x003e559e,0x0057bf40,funcinfo,0x0006a262,FUN_0006a260,0,,no,,,,
 0x003f6b3c,11,other,0x0001fce0,,,,,0,,no,,,,
 0x003f6b47,11,other,0x0001b310,,,,,0,,no,,,,
-0x003f6b52,10,eh-handler,0x003e559e,0x0057bf6c,funcinfo,0x0006c102,FUN_0006c100,0,,no,,,,
+0x003f6b52,10,eh-handler,0x003e559e,0x0057bf6c,funcinfo,0x0006c102,UObject_ClearConfig,0,,no,,,,
 0x003f6b5c,8,other,0x0001b310,,,,,0,,no,,,,
 0x003f6b64,8,other,0x0001b310,,,,,0,,no,,,,
 0x003f6b6c,8,other,0x0001fce0,,,,,0,,no,,,,

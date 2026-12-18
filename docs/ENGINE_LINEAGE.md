@@ -102,9 +102,23 @@ them, and the image is silent on a fourth:
 | Impersonator lip-sync (`ImpersonatorLib_rd`) | 3323 | named in the module run |
 | SpeedTreeRT | 3369 | **0** occurrences, case-insensitive, narrow or wide |
 
-So the drop is **3323 or later**. The missing SpeedTree points to a drop before 3369, but only weakly: a licensee
-could leave SpeedTree out, and an Xbox title had reason to. The bracket rests on UnrealWiki's feature table,
-which is community-maintained. It is not measured against a stock binary (U76).
+So the drop is **3323 or later**. The bracket rests on UnrealWiki's feature table, which is community-maintained.
+
+**The missing SpeedTree does not date the drop.** An earlier version of this page read it as a weak sign of a drop before
+3369. Epic's own 3369 Windows patch does not contain the string either, in any of its 243 files (2026-12-18).
+
+**The class tables put the drop close to 3369.** `tools/lineage-ut2004-names.py --compare` aligns the image's class tables with
+both stock builds over the 245 classes all three have:
+
+| stock build | its declared methods with a slot in the image | image slots the build has nothing for |
+|---|---:|---:|
+| UE2 Runtime 2226 | 329 of 332 | 93 of 439 |
+| UT2004 3369 | 391 of 394 | **28 of 439** |
+
+Of the three 3369 methods without a slot, two (`UCanvas::DrawIcon`, `UCanvas::DrawPattern`) are there after all: 2226
+declares them too, its alignment places them, and the image has two unplaced slots at that point. The third,
+**`AActor::DoCleanup`**, is the only virtual method of 3369 this comparison finds no slot for. 2226 does not have it. So
+either the drop predates that method or Perception removed it, and the tables cannot say which.
 
 `MSVCR71` in the run also says what UT2004's Windows build linked against: the Visual C++ 7.1 runtime. The image
 was built against XDK 1.0.5849 (`docs/IMPORTS.md`). The UE2 Runtime 2226 DLLs report linker **7.10**. The
@@ -170,9 +184,8 @@ Body matching is still open for the functions no class table holds.
 ## What is not measured
 
 - **Which Epic build the drop was cut from**, beyond the ≥3323 bracket, and what 4236 counts (U76).
-- **Stock UT2004's own package version.** No UT2004 install was on the measuring machine. UEViewer says 128 /
-  licensee 29. `docs/COMPILER.md` (before this page) and `docs/EXTERNAL_REDIAL.md` say 129. The first 8 bytes of
-  any UT2004 3369 `.u` settle it.
+- **Stock UT2004's own package version** is measured now: the 28 `.u` files of Epic's 3369 Windows patch are all
+  **128 / licensee 29**, as UEViewer says.
 - **Whether any particular engine function is stock.** That is a per-body comparison
   (`docs/systems/NATIVE_BODY.md` has one: `AActor::PlayAnim`, stock). This page only identifies what to compare
   against.

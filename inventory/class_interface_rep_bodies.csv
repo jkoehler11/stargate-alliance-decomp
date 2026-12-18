@@ -296,7 +296,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x00516fa8,0x00516fa8,9,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x00516fd4,0x00516fd4,0,0x001ddd80,FUN_001ddd80,33,mapped,,no,FUN_001d4cf0,FUN,,,mapped-unnamed
 0x00516fd4,0x00516fd4,1,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
-0x00516fd4,0x00516fd4,2,0x001d9fa0,FUN_001d9fa0,1880,mapped,,no,Engine_UnMaterial FUN_0016d990 Core_UnObjBas FUN_00085ea0 FUN_001f4450 FUN_00086c50,Engine FUN Core FStatGraph,Engine,,mapped-unnamed
+0x00516fd4,0x00516fd4,2,0x001d9fa0,FUN_001d9fa0,1880,mapped,,no,Engine_UnMaterial FUN_0016d990 Core_UnObjBas FUN_00085ea0 FUN_001f4450 FUN_00086c50,Engine FUN Core UObject,Engine,,mapped-unnamed
 0x00516fd4,0x00516fd4,3,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
 0x00516fd4,0x00516fd4,4,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x00516fd4,0x00516fd4,5,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
@@ -783,7 +783,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052cefc,0x0052cefc,1,0x002c3db0,FUN_002c3db0,12,mapped,,no,,,,0x0052d3e8 0x0052ef14,mapped-unnamed
 0x0052cefc,0x0052cefc,2,0x002c7000,FUN_002c7000,62,mapped,,no,_closesocket@4,,,,mapped-unnamed
 0x0052cefc,0x0052cefc,3,0x002c4f10,FUdpLink_BindPort,12,mapped,,yes,,,,0x0052ef14,mapped-named
-0x0052cefc,0x0052cefc,4,0x002c50b0,FUN_002c50b0,207,mapped,,no,__chkstk FUN_0041931d thunk__GetLastError@0 FUN_000574d0 FUN_002d8480,FUN thunk,RecvFrom returned SOCKET_ERROR %d,0x0052ef14,mapped-unnamed
+0x0052cefc,0x0052cefc,4,0x002c50b0,FUdpLink_Poll,207,mapped,,yes,__chkstk FUN_0041931d thunk__GetLastError@0 FUN_000574d0 FUN_002d8480,FUN thunk,RecvFrom returned SOCKET_ERROR %d,0x0052ef14,mapped-named
 0x0052cefc,0x0052cefc,5,0x002c6590,,,gap,body,,,,,,gap-head
 0x0052cefc,0x0052cefc,6,0x003e5501,__purecall,20,pure,,,,,,,pure
 0x0052d3e8,0x0052d3e8,0,0x002c7250,,,gap,body,,,,,,gap-head
@@ -839,7 +839,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052ef14,0x0052ef14,1,0x002c3db0,FUN_002c3db0,12,mapped,,no,,,,0x0052cefc 0x0052d3e8,mapped-unnamed
 0x0052ef14,0x0052ef14,2,0x002cdc00,FUN_002cdc00,33,mapped,,no,thunk_FUN_002c4ee0,thunk,,,mapped-unnamed
 0x0052ef14,0x0052ef14,3,0x002c4f10,FUdpLink_BindPort,12,mapped,,yes,,,,0x0052cefc,mapped-named
-0x0052ef14,0x0052ef14,4,0x002c50b0,FUN_002c50b0,207,mapped,,no,__chkstk FUN_0041931d thunk__GetLastError@0 FUN_000574d0 FUN_002d8480,FUN thunk,RecvFrom returned SOCKET_ERROR %d,0x0052cefc,mapped-unnamed
+0x0052ef14,0x0052ef14,4,0x002c50b0,FUdpLink_Poll,207,mapped,,yes,__chkstk FUN_0041931d thunk__GetLastError@0 FUN_000574d0 FUN_002d8480,FUN thunk,RecvFrom returned SOCKET_ERROR %d,0x0052cefc,mapped-named
 0x0052ef14,0x0052ef14,5,0x002c6590,,,gap,body,,,,,,gap-head
 0x0052ef14,0x0052ef14,6,0x000bd380,LodMeshInstance_vt91,3,stub,,,,,,,stub
 0x0052ef14,0x0052ef14,7,0x002cdc30,FUN_002cdc30,130,mapped,,no,FUN_002c6670 FUN_00037040 FUN_00037110 FUN_002c6760 Core_UnTemplate,FUN Core,,,mapped-unnamed
@@ -871,8 +871,8 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0053d7fc,0x0053d7fc,3,0x0032a340,,,gap,body,,,,,,gap-head
 0x0053e3dc,0x0053e3dc,0,0x0032a910,FUN_0032a910,33,mapped,,no,FUN_0032a940,FUN,,,mapped-unnamed
 0x0053e3dc,0x0053e3dc,1,0x00329c70,FUN_00329c70,10,mapped,,no,_XOnlineTaskContinue@4,,,0x0053d590 0x0053d73c 0x0053d7fc 0x0053ec54,mapped-unnamed
-0x0053e3dc,0x0053e3dc,2,0x00326910,XboxLive_XboxLiveMatchMaking,726,mapped,,yes,FUN_0042c072 FUN_00324d60 FUN_000574d0 appAssertFailed FUN_00057440 FUN_00062ff0,FUN,StatsQueryTask::Finished -- XOnlineStatReadGetResult() faile,,mapped-named
-0x0053e3dc,0x0053e3dc,3,0x0032a840,Core_UnTemplate,204,mapped,,yes,FUN_00062ff0 appAssertFailed FUN_00055f00 FUN_001c0470,FUN,,,mapped-named
+0x0053e3dc,0x0053e3dc,2,0x00326910,XboxLive_XboxLiveMatchMaking,726,mapped,,yes,FUN_0042c072 FUN_00324d60 FUN_000574d0 appAssertFailed FUN_00057440 UObject_FindFunctionChecked,FUN UObject,StatsQueryTask::Finished -- XOnlineStatReadGetResult() faile,,mapped-named
+0x0053e3dc,0x0053e3dc,3,0x0032a840,Core_UnTemplate,204,mapped,,yes,UObject_FindFunctionChecked appAssertFailed FUN_00055f00 FUN_001c0470,UObject FUN,,,mapped-named
 0x0053ec54,0x0053ec54,0,0x0032adb0,FUN_0032adb0,33,mapped,,no,FUN_0032ade0,FUN,,,mapped-unnamed
 0x0053ec54,0x0053ec54,1,0x00329c70,FUN_00329c70,10,mapped,,no,_XOnlineTaskContinue@4,,,0x0053d590 0x0053d73c 0x0053d7fc 0x0053e3dc,mapped-unnamed
 0x0053ec54,0x0053ec54,2,0x00329ab0,,,gap,body,,,,,,gap-head

@@ -33,7 +33,7 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4b0,0x0006a1dc,FUN_0006a150,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x0006aaf9,Core_UnObj,,,plain,field,ebx,,"cmp eax,[ebx+0x4b0]",2,eax,4,0x0006ab1d,"mov esi,[eax+edx*4]",1105,,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x0006bb08,Core_UnClass,,,plain,field,ecx,,"cmp eax,[ecx+0x4b0]",2,eax,4,0x0006bb23,"mov eax,[ecx+eax*4]",457,,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
-0x4b0,0x0006c17d,FUN_0006c100,,,plain,field,edi,,"cmp ecx,[edi+0x4b0]",2,ecx,,,,338,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
+0x4b0,0x0006c17d,UObject_ClearConfig,,,plain,field,edi,,"cmp ecx,[edi+0x4b0]",2,ecx,,,,338,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x0006c8cc,Core_UnObj,,,plain,field,edi,,"mov eax,[edi+0x4b0]",2,eax,,,,469,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x0006ca0d,Core_UnObj,,,plain,field,edi,,"mov ecx,[edi+0x4b0]",2,ecx,,,,363,no indexed use in 12,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
 0x4b0,0x000779ac,FUN_00077920,,,plain,store,eax,,"mov [eax+0x4b0],ecx",2,,,,,32,store,LevelInfo SparkEmitter VoiceChatReplicationInfo,SparkEmitter=32
@@ -546,7 +546,7 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4b4,0x0003b065,FUN_0003af60,,,plain,store,esi,,"mov [esi+0x4b4],ecx",2,,,,,3,store,TrailEmitter,TrailEmitter=28
 0x4b4,0x0006ab22,Core_UnObj,,,plain,field,ecx,,"mov ecx,[ecx+0x4b4]",2,ecx,4,0x0006ab2d,"mov esi,[eax+ecx*4]",1091,,TrailEmitter,TrailEmitter=28
 0x4b4,0x0006bb39,Core_UnClass,,,plain,field,ecx,,"mov edx,[ecx+0x4b4]",2,edx,4,0x0006bb44,"mov eax,[eax+edx*4]",442,,TrailEmitter,TrailEmitter=28
-0x4b4,0x0006c1ae,FUN_0006c100,,,plain,field,edi,,"mov eax,[edi+0x4b4]",2,eax,4,0x0006c1ba,"mov ebp,[ecx+eax*4]",326,,TrailEmitter,TrailEmitter=28
+0x4b4,0x0006c1ae,UObject_ClearConfig,,,plain,field,edi,,"mov eax,[edi+0x4b4]",2,eax,4,0x0006c1ba,"mov ebp,[ecx+eax*4]",326,,TrailEmitter,TrailEmitter=28
 0x4b4,0x0012a9d7,FUN_0012a8c0,,,plain,field,ecx,,"mov ebp,[ecx+0x4b4]",2,ebp,,,,50,no indexed use in 12,TrailEmitter,TrailEmitter=28
 0x4b4,0x0012aa22,FUN_0012a8c0,,,plain,field,ecx,,"mov ebp,[ecx+0x4b4]",2,ebp,,,,33,no indexed use in 12,TrailEmitter,TrailEmitter=28
 0x4b4,0x0020be03,ctor_SceneManager,,,plain,store,esi,,"mov [esi+0x4b4],eax",2,,,,,18,store,TrailEmitter,TrailEmitter=28

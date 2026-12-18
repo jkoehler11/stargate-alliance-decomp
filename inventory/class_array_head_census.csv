@@ -23,8 +23,8 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4c4,0x001b2fe1,Core_UnClass,,Pawn@85,table,lea-field,esi,,"lea ecx,[esi+0x4c4]",2,ecx,,,,211,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001b3900,FUN_001b3550,,,plain,lea-field,esi,,"lea eax,[esi+0x4c4]",2,eax,,,,383,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001b47a8,FUN_001b4780,,,plain,lea-field,esi,,"lea edi,[esi+0x4c4]",2,edi,,,,1023,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x001b5c23,FUN_001b5890,,Pawn@87,table,lea-field,esi,,"lea eax,[esi+0x4c4]",2,eax,,,,1150,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x001b6532,FUN_001b5890,,Pawn@87,table,lea-field,esi,,"lea ebx,[esi+0x4c4]",2,ebx,,,,659,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x001b5c23,APawn_physWalking,,Pawn@87,table,lea-field,esi,,"lea eax,[esi+0x4c4]",2,eax,,,,1150,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x001b6532,APawn_physWalking,,Pawn@87,table,lea-field,esi,,"lea ebx,[esi+0x4c4]",2,ebx,,,,659,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001fcfed,FUN_001fc630,,,plain,field,ecx,,"mov eax,[ecx+0x4c4]",2,eax,,,,604,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001fd005,FUN_001fc630,,,plain,store,ecx,,"mov [ecx+0x4c4],imm",2,,,,,597,store,Class GameReplicationInfo,Class=4
 0x4c4,0x001fd018,FUN_001fc630,,,plain,field,ecx,,"mov eax,[ecx+0x4c4]",2,eax,,,,594,no indexed use in 12,Class GameReplicationInfo,Class=4

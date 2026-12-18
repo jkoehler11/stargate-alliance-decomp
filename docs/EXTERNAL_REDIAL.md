@@ -66,7 +66,7 @@ SGShim -> SGEngine -> SGGUI -> SGBase -> Stargateeffects -> StargateMenus
 ```
 
 The important part is what it does **not** do: it never asks `UCC` to load the 130/4
-packages. It compiles the extracted source text against UT2004's stock 129 packages plus
+packages. It compiles the extracted source text against UT2004's stock 128 packages plus
 four compatibility packages (`SGShim`, `SGEngine`, `SGGUI`, `SGBase`). That is why the
 `SerializeExpr` token-grammar gap measured in [COMPILER.md](COMPILER.md) does not stop
 it.
