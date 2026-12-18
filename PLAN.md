@@ -25920,3 +25920,12 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Controls.** Wrong pairs: 13 agree, 877 differ. Unchanged stock code: no `differs`. Changed stock code: the rule sees 11 to 37 functions
   of a thousand or more, so `agrees` is not evidence of stock code.
 - **Not in this change.** The renderer and the 1,348 pairs without constants. There is no stock image made by the Xbox compiler.
+
+### Execution notes (2026-12-18, names from exception labels: 27 bodies the DLLs do not export)
+
+- **Task.** The unique-literal rule refuses a match when the stock function has no export. The renderer exports next to nothing.
+- **The change.** `tools/lineage-label-names.py` (`make lineage-label-names`, `APPLY=1` renames) reads the `Class::Method` label that a
+  function's exception handler passes to `appUnwindf`, in 3236 and 3369, and gives it to the same rule.
+- **Measured.** 32 bodies qualify and 5 had that name already, so **27** are new: 10,692 -> **10,719 of 16,909 (63.39%)**.
+- **Controls.** Of the exported functions with such a label, 1,851 of 1,904 carry their own name (3236). Most of the rest are near spellings.
+  The two builds name the same bodies the same way.
