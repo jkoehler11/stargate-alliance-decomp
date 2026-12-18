@@ -9389,3 +9389,14 @@ sha256s. The 30 `refused:no-export` targets (25 `owner_decl` `import`, 5 `none`)
 (the call `tools/build.sh`'s `--flag-cascade-plan` makes) all 30 raise `<pkg>/<class> names no shipped
 class in inventory/class_decl_words.csv`; none is admitted. Fourteen of the 473 writable targets are built
 across the page's sections now; the census is still the planner's admission.
+
+**2026-12-18 (later): the planner admits every census target, row for row.** `tools/rename-cascade-census.py
+--plan-sweep` (`make rename-cascade-plan`, `inventory/rename_cascade_plan.csv`, `--check` in `make ci`) hands
+all 503 census targets to the build's own plan step with a real declaration edit: **473 of 473 writable
+targets admitted**, planned mode, importer count and owner-text count equal to the census row on **503 of 503**
+rows; **30 of 30 refused** raise at `plan_class_edits` naming `no shipped class in inventory/class_decl_words.csv`.
+None of the 30 names is a `Class` export in any package (`inventory/classes.csv`, 0 of 30); 25 sit as owner
+`Class` import rows with `package=-1`/`outer=-1` (engine-native names), 5 in neither table. The planner caches
+its per-package name-site walk and class texts and pre-filters importer texts, so a full sweep is ~2 minutes.
+The census is now an admission the planner actually makes; 14 of the 473 built end to end remain the built
+subset.

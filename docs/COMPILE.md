@@ -2656,7 +2656,9 @@ delegate-type change compiles too (the section at the end of this page).
    carry something other than a defaults stream, and two of the seven had no located start at all. The state is
    `no-block` in `inventory/defaults_no_block.csv`; a rebuild writes nothing there and readiness is 2,319 of 2,319.
 3. **A bytecode comparator** (3.7) before any rebuild is *trusted*: matching source text is not matching
-   compilation, and `ScriptText` has already been through the retail compiler.
+   compilation, and `ScriptText` has already been through the retail compiler. **Updated 2026-12-18:** the
+   comparator exists (`tools/uscript-dis.py --compare`, `docs/BYTECODE.md`'s L2/L3 comparator); what it lacks
+   is a rebuilt package to score (3.8 `[~]`).
 
 ## Not measured
 
@@ -2672,8 +2674,11 @@ delegate-type change compiles too (the section at the end of this page).
 * ~~Whether the classes that are ready would produce byte-identical bytecode.~~ **The text-only half is
   measured**: an edit that adds a comment and no statement leaves **11,671 of 11,689** bodies byte-identical, and
   the 18 that move are the bodies carrying an `assert`, whose operand the compiler writes from the text's position
-  (`tools/uscript-invariance.py`, `make edit-invariance`, `docs/L1_READINESS.md`). What is still open is a body
-  whose *statements* differ -- the 3.7 comparator -- not the layout.
+  (`tools/uscript-invariance.py`, `make edit-invariance`, `docs/L1_READINESS.md`). A body whose *statements*
+  differ is measured too: `inventory/uscript_boolflip.csv` flips every bool literal and scores **3,624
+  differing bodies, all pure `0x27`/`0x28` swaps (0 mismatch)**; the two-package comparator is
+  `tools/uscript-dis.py --compare` (`docs/BYTECODE.md`). What is still open is a construct the corpus never
+  spells (`docs/UNKNOWNS.md` U52).
 * ~~Whether the 317 one-tag blocks are *complete* for their classes.~~ **Measured, with two named rows.** The
   block's own extent cannot answer it (a parse that ends on the payload's last byte has no room *after* it, but a
   wrong start could have skipped a tag in front), so the same every-offset scan `tools/defaults-no-block.py` uses
@@ -4664,3 +4669,31 @@ runs.
 census row is still the planner's admission, not a build of all 473 targets -- fourteen are built across
 this page's sections now (ten before this one plus these four); the 30 refused are refused at the plan step,
 not built.
+
+## Every census target goes through the planner, and the planner agrees with the census (measured 2026-12-18)
+
+`inventory/rename_cascade_census.csv` predicted a mode per foreign class-import target but a census row was
+not a planner admission: 14 of the 473 writable targets had been built end to end. `tools/rename-cascade-census.py`
+`--plan-sweep` (`make rename-cascade-plan`, artifact `inventory/rename_cascade_plan.csv`) now hands **every one
+of the 503 targets** to the build's own plan step -- `plan_class_edits` on a real edit file (the class's own
+text with only its declaration's name renamed) and then `plan_rename_cascade` over the System directory --
+and records what came back:
+
+| measurement | result |
+|---|---:|
+| census targets | 503 |
+| writable targets admitted by `plan_class_edits` and given importer rows | **473 of 473** |
+| rows where planned mode, importer count and owner-text count equal the census row | **503 of 503** (`agree=1`) |
+| `refused:no-export` targets admitted | **0 of 30** |
+| refused targets whose `plan_class_edits` raise names `no shipped class in inventory/class_decl_words.csv` | **30 of 30** |
+
+None of the 30 refused names is a `Class` export in any of the 18 packages (`inventory/classes.csv`, 0 of 30);
+in the owner packages 25 sit as `Class` import rows with `package=-1`/`outer=-1` (engine-native names) and 5 in
+neither table, so there is no declaration to rename. The sweep also made the planner scale: `plan_rename_cascade`
+caches each loaded package's name-site walk and class texts (`_pkg_name_sites`, `_pkg_class_texts`) and
+pre-filters importer texts on the class name, and the full 503-target sweep runs in ~2 minutes. `--check` ties
+`inventory/rename_cascade_plan.csv` to the census row for row (corrupt one `agree` to 0: `FAIL ... 1 row ...`
+names it).
+
+**What this does not prove.** A planner admission is not a build: 14 of the 473 writable targets are built
+end to end across this page's sections; nothing boots (the disc experiment is the runtime stream's instrument).

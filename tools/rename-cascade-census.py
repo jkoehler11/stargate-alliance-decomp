@@ -39,17 +39,27 @@ target, plus each target's owner-package side:
 `--check` also prints the 11 non-empty `(width_cross, owner_shared, mode)` cells the writable rows fall in,
 and fails a writable row whose `width_cross`/`owner_shared` is outside 0/1.
 
-    python3 tools/rename-cascade-census.py "$SYSTEM_DIR" -o inventory
+`--plan-sweep` takes the census one step further than a row: it runs **the planner the build calls**
+(`tools/uscript-package.py`'s `plan_class_edits` and then `plan_rename_cascade`) over every target and writes
+`inventory/rename_cascade_plan.csv` -- one row per census target with whether the plan step admits the rename,
+the importer rows' own mode, importer count and owner-text count against the census, and whether each agrees;
+a refused target records the raise from `plan_class_edits`. A census row is then an admission the planner
+actually makes rather than the census's own prediction.
+
+    python3 tools/rename-cascade-census.py --plan-sweep "$SYSTEM_DIR" -o inventory
     python3 tools/rename-cascade-census.py --check          # shape-only, no dump, no writes (make ci)
 
-Entry `inventory/rename_cascade_census.csv` is game-data-free (names and counts only) and is committed.
+Entries `inventory/rename_cascade_census.csv` and `inventory/rename_cascade_plan.csv` are game-data-free
+(names and counts only) and are committed.
 """
 import argparse
 import collections
 import csv
 import importlib.util
 import os
+import re
 import sys
+import tempfile
 
 ROOT = os.environ.get("SG1_ROOT") or (os.getcwd() if os.path.exists(os.path.join(os.getcwd(), "tools", "ue2pkg.py"))
                                       else os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -59,6 +69,8 @@ if TOOLS not in sys.path:
 COLUMNS = ["package", "class", "importers", "mode", "owner_decl", "unrelated_sites", "unrelated_families",
            "class_tokens", "other_tokens", "owner_texts", "owner_shared", "old_index", "width_cross"]
 MODE_ORDER = ("inplace", "append", "mixed")
+PLAN_COLUMNS = ["package", "class", "census_mode", "admitted", "plan_mode", "plan_importers",
+                "plan_owner_texts", "agree", "detail"]
 
 
 def _load_up():
@@ -290,10 +302,224 @@ def write_csv(rows, outdir):
     return path
 
 
+def _plan_edit_text(up, text, old, new):
+    """`text` with its class declaration's own name token renamed (never a leading `// class Old` banner)."""
+    cd = up.class_declaration(text)
+    if cd is None:
+        raise ValueError("no class declaration in the class text")
+    s, e = cd[4]
+    decl = text[s:e]
+    decl2, n = re.subn(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(old), new, decl, count=1,
+                       flags=re.IGNORECASE)
+    if n != 1:
+        raise ValueError("the declaration span carries no %s token" % old)
+    return text[:s] + decl2 + text[e:]
+
+
+def _plan_accepts(up, specs):
+    """`{spec: error}` for specs the build's `plan_class_edits` refuses; `{}` when it admits every one."""
+    try:
+        up.plan_class_edits(specs)
+        return {}
+    except (ValueError, OSError):
+        bad = {}
+        for sp in specs:
+            try:
+                up.plan_class_edits([sp])
+            except (ValueError, OSError) as exc:
+                bad[sp] = str(exc)
+        return bad
+
+
+def _plan_rename_rows(up, specs, system, chunk=100):
+    """`({spec: rows}, {spec: error})`: `plan_rename_cascade` per spec, split to isolate a refusal."""
+    rows, errs = {}, {}
+    for ci in range(0, len(specs), chunk):
+        part = specs[ci:ci + chunk]
+        try:
+            _pk, rr = up.plan_rename_cascade(part, system)
+            for sp in part:
+                rows[sp] = rr
+            print("plan sweep chunk %d/%d ok (%d specs)" % (ci // chunk + 1,
+                  (len(specs) + chunk - 1) // chunk, len(part)), flush=True)
+        except (ValueError, OSError) as exc:
+            for sp in part:
+                try:
+                    _pk, rr = up.plan_rename_cascade([sp], system)
+                    rows[sp] = rr
+                except (ValueError, OSError) as exc2:
+                    errs[sp] = str(exc2)
+            print("plan sweep chunk %d/%d split (%s)" % (ci // chunk + 1,
+                  (len(specs) + chunk - 1) // chunk, str(exc)[:120]), flush=True)
+    return rows, errs
+
+
+def plan_sweep(system, census_rows=None, out="inventory"):
+    """Run the build's planner over every census target and write `rename_cascade_plan.csv`."""
+    up = _load_up()
+    rows = census_rows if census_rows is not None else compute(system)
+    files = {f[:-2].lower(): f for f in os.listdir(system) if f.lower().endswith(".u")}
+    pkgs = {}
+
+    def pkg(n):
+        n = n.lower()
+        if n not in pkgs:
+            pkgs[n] = _package(os.path.join(system, files[n]))
+        return pkgs[n]
+
+    tmp = tempfile.mkdtemp(prefix="rename-cascade-plan-")
+    specs, spec_key, make_err = {}, {}, {}
+    for r in rows:
+        key = (r["package"], r["class"])
+        if r["mode"] not in MODE_ORDER:
+            stub = os.path.join(tmp, "stub__%s__%s.uc" % key)
+            with open(stub, "w", encoding="utf-8") as fh:
+                fh.write("class %sX extends Object;\n" % r["class"])
+            specs[key] = "%s/%s=%s" % (r["package"], r["class"], stub)
+            continue
+        p = pkg(r["package"])
+        texts = up.class_texts(p)
+        hit = next((c for c in texts if c.lower() == r["class"]), None)
+        if hit is None:
+            make_err[key] = "the owner package has no class text for %s" % r["class"]
+            continue
+        v = texts[hit]
+        tx = v[0] if isinstance(v, (tuple, list)) else v
+        new = hit + "X"
+        try:
+            ntx = _plan_edit_text(up, tx, hit, new)
+        except ValueError as exc:
+            make_err[key] = str(exc)
+            continue
+        path = os.path.join(tmp, "%s__%s.uc" % (r["package"], hit))
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(ntx)
+        sp = "%s/%s=%s" % (r["package"], hit, path)
+        specs[key] = sp
+        spec_key[sp] = key
+
+    writable_keys = [k for k in ((r["package"], r["class"]) for r in rows if r["mode"] in MODE_ORDER)]
+    w_specs = [specs[k] for k in writable_keys if k in specs]
+    bad_cls = _plan_accepts(up, w_specs) if w_specs else {}
+    ok_specs = [sp for sp in w_specs if sp not in bad_cls]
+    rowmap, rename_err = _plan_rename_rows(up, ok_specs, system)
+    # The 30 refused targets: the plan step raises before the rename planner is reached.
+    ref_keys = [(r["package"], r["class"]) for r in rows if r["mode"] not in MODE_ORDER]
+    ref_bad = {}
+    for k in ref_keys:
+        sp = specs.get(k)
+        if sp is None:
+            ref_bad[k] = "no stub spec"
+            continue
+        try:
+            up.plan_class_edits([sp])
+            ref_bad[k] = ""
+        except (ValueError, OSError) as exc:
+            ref_bad[k] = str(exc)
+
+    out_rows = []
+    n_admit = n_agree = 0
+    for r in rows:
+        key = (r["package"], r["class"])
+        base = {"package": r["package"], "class": r["class"], "census_mode": r["mode"],
+                "admitted": "0", "plan_mode": "", "plan_importers": "0", "plan_owner_texts": "0",
+                "agree": "0", "detail": ""}
+        if r["mode"] in MODE_ORDER:
+            sp = specs.get(key)
+            if key in make_err:
+                base["detail"] = make_err[key]
+            elif sp in bad_cls:
+                base["detail"] = bad_cls[sp]
+            elif sp in rename_err:
+                base["detail"] = rename_err[sp]
+            elif sp in rowmap:
+                rr = rowmap[sp]
+                imp = [x for x in rr if (x[1] or "").lower() == key[0] and (x[2] or "").lower() == key[1]
+                       and (x[0] or "").lower() != key[0]]
+                own = [x for x in rr if (x[0] or "").lower() == key[0] and (x[1] or "").lower() == key[0]
+                       and (x[2] or "").lower() == key[1]]
+                modes = sorted(set((x[5] or "").lower() for x in imp))
+                pmode = modes[0] if len(modes) == 1 else ("mixed" if len(modes) > 1 else "")
+                own_texts = own[0][4] if own else 0
+                base.update({"admitted": "1", "plan_mode": pmode, "plan_importers": str(len(imp)),
+                             "plan_owner_texts": str(own_texts)})
+                why = []
+                if pmode != r["mode"]:
+                    why.append("mode %s != %s" % (pmode, r["mode"]))
+                if str(len(imp)) != str(r["importers"]):
+                    why.append("importers %d != %s" % (len(imp), r["importers"]))
+                if str(own_texts) != str(r["owner_texts"]):
+                    why.append("owner_texts %d != %s" % (own_texts, r["owner_texts"]))
+                base["agree"] = "0" if why else "1"
+                base["detail"] = "; ".join(why)
+            else:
+                base["detail"] = "the planner returned no rows"
+        else:
+            err = ref_bad.get(key, "")
+            base["admitted"] = "1" if not err else "0"
+            base["agree"] = "1" if err else "0"
+            base["detail"] = err or "plan_class_edits admitted a no-export target"
+        if base["admitted"] == "1":
+            n_admit += 1
+        if base["agree"] == "1":
+            n_agree += 1
+        out_rows.append(base)
+
+    path = os.path.join(out, "rename_cascade_plan.csv")
+    os.makedirs(out, exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=PLAN_COLUMNS, lineterminator="\n")
+        w.writeheader()
+        for r in out_rows:
+            w.writerow(r)
+    bad = [r for r in out_rows if r["agree"] != "1"]
+    print("wrote %s: %d targets, %d admitted, %d agree" % (path, len(out_rows), n_admit, n_agree))
+    for r in bad[:10]:
+        print("  DISAGREE %s/%s: %s (census %s, %s) %s" % (
+            r["package"], r["class"], r["detail"], r["census_mode"], r["plan_mode"], r["admitted"]))
+    return 0
+
+
+def _plan_check(census_path):
+    """Problems tying `inventory/rename_cascade_plan.csv` to the census row for row (dump-free)."""
+    import checkcsv
+    path = os.path.join(ROOT, "inventory", "rename_cascade_plan.csv")
+    problems = checkcsv.shape(path, PLAN_COLUMNS, rows_min=500, key="agree")
+    if problems:
+        return problems
+    have = list(csv.DictReader(open(census_path, newline="", encoding="utf-8")))
+    plan = list(csv.DictReader(open(path, newline="", encoding="utf-8")))
+    by = {(r["package"], r["class"]): r for r in have}
+    out = []
+    if len(plan) != len(have):
+        out.append("plan has %d rows, census %d" % (len(plan), len(have)))
+    seen = set()
+    for p in plan:
+        key = (p["package"], p["class"])
+        seen.add(key)
+        c = by.get(key)
+        if c is None:
+            out.append("plan row %s/%s is not a census row" % key)
+            continue
+        if p["census_mode"] != c["mode"]:
+            out.append("%s/%s: census_mode %s != census %s" % (key[0], key[1], p["census_mode"], c["mode"]))
+        elif c["mode"] in MODE_ORDER:
+            want = (p["admitted"], p["agree"], p["plan_mode"], p["plan_importers"], p["plan_owner_texts"])
+            got = ("1", "1", c["mode"], c["importers"], c["owner_texts"])
+            if want != got:
+                out.append("%s/%s: admitted/agree/mode/importers/owner_texts %r != %r" % (key[0], key[1], want, got))
+        elif p["admitted"] != "0" or p["agree"] != "1":
+            out.append("%s/%s: refused row admitted=%s agree=%s" % (key[0], key[1], p["admitted"], p["agree"]))
+    if seen != set(by):
+        out.append("%d census rows have no plan row" % len(set(by) - seen))
+    return out[:5]
+
+
 def check(system=None):
     import checkcsv
     path = os.path.join(ROOT, "inventory", "rename_cascade_census.csv")
     problems = checkcsv.shape(path, COLUMNS, rows_min=400, key="mode") + _self_check()
+    problems += _plan_check(path)
     if system and not problems:
         rows = compute(system)
         have = list(csv.DictReader(open(path, newline="", encoding="utf-8")))
@@ -333,13 +559,18 @@ def check(system=None):
     cells = collections.Counter((r["width_cross"], r["owner_shared"], r["mode"])
                                 for r in have if r["mode"] in MODE_ORDER)
     cell_txt = ", ".join("%s/%s/%s=%d" % (k[0], k[1], k[2], v) for k, v in sorted(cells.items()))
+    pl = list(csv.DictReader(open(os.path.join(ROOT, "inventory", "rename_cascade_plan.csv"),
+                                  newline="", encoding="utf-8")))
+    padm = sum(1 for r in pl if r.get("admitted") == "1")
+    pagree = sum(1 for r in pl if r.get("agree") == "1")
     return checkcsv.report("rename-cascade-census", [],
                            "%d targets: %d writable (%d inplace, %d append, %d mixed), %d refused "
                            "(%d owner Class import row, %d no declaration); "
                            "%d with a width-crossing old name entry (%d also shared by another owner site); "
-                           "%d owner_shared; cells (width_cross/owner_shared/mode): %s"
+                           "%d owner_shared; plan sweep admits %d of %d and agrees %d; "
+                           "cells (width_cross/owner_shared/mode): %s"
                            % (len(have), writable, inplace, append, mixed, len(have) - writable,
-                              oimp, onone, wcross, wshared, oshared, cell_txt))
+                              oimp, onone, wcross, wshared, oshared, padm, pagree, len(pl), cell_txt))
 
 
 def main():
@@ -348,6 +579,8 @@ def main():
     ap.add_argument("-o", "--out", default="inventory", help="output directory")
     ap.add_argument("--check", nargs="?", const="", default=None,
                     help="shape-check the committed artifact (no dump); with a SYSTEM path, also recompute")
+    ap.add_argument("--plan-sweep", action="store_true",
+                    help="run the build's planner over every target and write rename_cascade_plan.csv (dump)")
     args = ap.parse_args()
     if args.check is not None:
         return check(args.check or None)
@@ -356,6 +589,8 @@ def main():
         print("FAIL rename-cascade-census: needs the System directory (or --check)")
         return 2
     rows = compute(args.system)
+    if args.plan_sweep:
+        return plan_sweep(args.system, rows, args.out)
     path = write_csv(rows, args.out)
     modes = collections.Counter(r["mode"].split(":")[0] for r in rows)
     print("wrote %s: %d targets, %s" % (path, len(rows), ", ".join("%s %d" % kv for kv in sorted(modes.items()))))

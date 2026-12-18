@@ -105,6 +105,7 @@ help:
 	@echo "  subobject-refs   the default-subobject payload blocks and the object references they carry (needs the dump)"
 	@echo "  package-carried the 785 Function payloads a whole-package emit carries: scriptless + operator, joined to the census (no dump)"
 	@echo "  rename-cascade-census  the 503 foreign class-import targets: modes, shared sites, class vs other text tokens (needs the dump)"
+	@echo "  rename-cascade-plan     the build's plan step over all 503 census targets: admission, mode, agree (needs the dump)"
 	@echo "  package-defaults-edit an edited default at a new stream length: compiled, spliced, re-laid and read back (needs the dump)"
 	@echo "  edit-invariance  a text-only edit (a comment in every body) recompiled over the corpus: every body has to stay the shipped bytes (needs the dump)"
 	@echo "  bool-flip  every bool literal in a function body flipped and the corpus recompiled: each differing byte must be a bool swap the source predicts (needs the dump)"
@@ -3654,3 +3655,11 @@ rename-cascade-census:
 	@test -n "$(SG1_DUMP)" || { echo "set SG1_DUMP to the dump root (…/Stargate_SG-1_-_The_Alliance-2005-12-15), not its System directory"; exit 2; }
 	@$(PYTHON) tools/rename-cascade-census.py "$(SYSTEM_DIR)" -o inventory
 	@echo "wrote inventory/rename_cascade_census.csv"
+
+# The planner's answer over the same 503 targets: plan_class_edits then plan_rename_cascade on a real edit file,
+# recorded per target against the census row (admitted, planned mode, importer and owner-text counts, agree).
+.PHONY: rename-cascade-plan
+rename-cascade-plan:
+	@test -n "$(SG1_DUMP)" || { echo "set SG1_DUMP to the dump root (…/Stargate_SG-1_-_The_Alliance-2005-12-15), not its System directory"; exit 2; }
+	@$(PYTHON) tools/rename-cascade-census.py --plan-sweep "$(SYSTEM_DIR)" -o inventory
+	@echo "wrote inventory/rename_cascade_plan.csv"
