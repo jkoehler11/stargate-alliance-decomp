@@ -199,7 +199,9 @@ and the boot of a disc this pipeline writes. A
 reference to it, so a `Function` can go from anywhere in a table (1,809 -> 1,806 exports on the `make
 package-midremove` sample, all surviving records, body operands, property type references and defaults tags naming
 the same object, `docs/COMPILE.md`);
-a middle removal from the **name** table is still refused, because a name is an index in every payload. The cascade's **inverse** is written: `--add` builds a new declaration's parameter, return-value and **`local`** records from the declaration (`inventory/local_records.csv`: 6,428 locals over 2,940 functions, chain order, kind, word and `ArrayDim` scored on all of them), and **twelve of twelve** sampled declarations drop and add back byte for byte -- several carrying `local`s — including one whose base is two levels up a chain that leaves the package (`SGPageBase.ChangeHint`, `docs/COMPILE.md`). The last two closed when the insertion anchor became the cut's own offset (`InGameMenu.ButtonClick`) and when the drop stopped resolving a relinked member's owner through a list the cascade had already shortened (`CoopPlayerPanel.Timer`).
+a middle removal from the **name** table compiles since 2026-12-17 (`collect_name_sites`/`prune_names`
+prune a released entry wherever it sits and shift every later name index, `docs/UNKNOWNS.md` U77; an
+inline-struct member add-then-remove round trip gives back the shipped `IpDrv.u` byte for byte). The cascade's **inverse** is written: `--add` builds a new declaration's parameter, return-value and **`local`** records from the declaration (`inventory/local_records.csv`: 6,428 locals over 2,940 functions, chain order, kind, word and `ArrayDim` scored on all of them), and **twelve of twelve** sampled declarations drop and add back byte for byte -- several carrying `local`s — including one whose base is two levels up a chain that leaves the package (`SGPageBase.ChangeHint`, `docs/COMPILE.md`). The last two closed when the insertion anchor became the cut's own offset (`InGameMenu.ButtonClick`) and when the drop stopped resolving a relinked member's owner through a list the cascade had already shortened (`CoopPlayerPanel.Timer`).
 
 ## A class `var` declaration's modifiers compile into its record (measured 2026-12-16)
 
@@ -574,8 +576,8 @@ inverse of the `--drop ...enum:`/`--drop ...delegate:` cuts and round-trip byte 
 `IpDrv.u` 83,120 -> 83,211 bytes and `GUI/GUIComponent.delegate:OnProbe` gives `GUI.u` 658,290 -> 658,498 bytes.
 **Updated 2026-12-16:** an inline `enum` `var`, a body-bearing `delegate` and a replicated `var` are added
 back in the subsections below, and an inline `struct` `var` is added back in the subsection at the end;
-a struct's member set compiles since the end of this page; a middle name-table removal stays refused; nothing
-boots.
+a struct's member set compiles since the end of this page, and a middle name-table removal and a changed
+replication condition compile since 2026-12-17 (`prune_names`, `docs/UNKNOWNS.md` U77); nothing boots.
 
 
 ### An inline `enum` `var`, a body-bearing `delegate` and a replicated `var` are added back (measured 2026-12-16)
@@ -589,8 +591,9 @@ body-bearing delegate with the emitter's body, `FunctionFlags` `0x120002` and th
 3,090,635). Through `tools/build.sh --target hybrid --emit --add Engine/LevelInfo.var:LevelProbe=decl` (every
 stage PASS, manifest 17 identical + 1 expected edit) `Engine.u` is 3,090,635 -> **3,090,814** bytes, sha
 `9a54334485024c7d...`. An inline `struct` `var` is added back in the subsection at the end; a struct's member
-set, a default tag on an added `var` and a middle name-table removal stay refused (a changed replication
-condition compiles since 2026-12-17, subsection at the end); nothing boots.
+set and a default tag on an added `var` stay refused (a changed replication condition compiles since
+2026-12-17, subsection at the end, and a middle name-table removal since the same day -- `prune_names`,
+`docs/UNKNOWNS.md` U77); nothing boots.
 
 
 ### An inline `struct` `var` adds back, and a `StructProperty` type word is its closure (measured 2026-12-16)
@@ -810,3 +813,11 @@ each carry one build (`GamePlay/Drowned`, `Stargateeffects/BloodHit`, `StargateM
 14 + 4, 16 + 2, 16 + 2), each repeated with the same sha256s. The 30 `refused:no-export` targets all refuse
 at `plan_class_edits` naming `no shipped class in inventory/class_decl_words.csv`. Nothing boots
 (`docs/COMPILE.md`).
+
+**2026-12-18 (later): the census is a planner admission, not a prediction.** `tools/rename-cascade-census.py
+--plan-sweep` (`make rename-cascade-plan`, `inventory/rename_cascade_plan.csv`) runs the build's plan step
+(`plan_class_edits` then `plan_rename_cascade`) over all 503 foreign class-import targets on a real declaration
+edit: **473 of 473 writable admitted**, planned mode, importer count and owner-text count agreeing with the
+census row for row (**503 of 503 `agree=1`**); the 30 `refused:no-export` all raise at `plan_class_edits` and
+none of the 30 names is a `Class` export in any package. `--check` ties the artifact to the census; the planner
+caches its per-package name-site walk and class texts. Nothing boots (`docs/COMPILE.md`).

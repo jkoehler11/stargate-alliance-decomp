@@ -25680,3 +25680,31 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   the plan step.
 - **Gates.** `make ci` (`rename-cascade-census.py --check`, `sh -n tools/build.sh`), the four builds and
   their repeats.
+
+### Execution notes (2026-12-18, every census target goes through the planner, and the planner agrees with the census)
+
+- **Task.** U77's residue: the 503-target rename census predicted an admission the build's plan step never made
+  (14 of 473 built), and `plan_rename_cascade` re-walked each package's 228,443 name sites per target.
+- **The change.** `tools/rename-cascade-census.py` gains `--plan-sweep` (`make rename-cascade-plan`,
+  `inventory/rename_cascade_plan.csv`, tied to the census row for row in `--check`);
+  `tools/uscript-package.py`'s `plan_rename_cascade` caches `collect_name_sites`/`class_texts` per loaded
+  Package and pre-filters importer texts on the class name (`_pkg_name_sites`, `_pkg_class_texts`); `Makefile`
+  target and help.
+- **Measured** (`--plan-sweep` over the dump's 18 packages, ~2 minutes; rerun gives the same CSV): **503
+  targets, 473 of 473 writable admitted, agree=1 on 503 of 503 rows** (planned mode, importer count and
+  owner-text count equal the census row for row); **30 of 30 refused targets raise** at `plan_class_edits`
+  naming `no shipped class in inventory/class_decl_words.csv`. None of the 30 names is a `Class` export in any
+  package (`inventory/classes.csv`, 0 of 30); 25 sit as owner `Class` import rows with `package=-1`,
+  `outer=-1`, 5 in neither table. `--check` names a corrupted row (`agree` set to 0 -> `FAIL`).
+- **Also corrected in place:** `docs/REBUILD.md`'s "a middle name-table removal is still refused" (compiles
+  since 2026-12-17, U77), its two later "stays refused" sentences, and `docs/COMPILE.md`'s Not measured "what
+  is still open is a body whose statements differ -- the 3.7 comparator" (statement-differing bodies are
+  `inventory/uscript_boolflip.csv`'s 3,624 pure swaps, 0 mismatch; the comparator is `tools/uscript-dis.py
+  --compare`) and its 3.7 comparator bullet.
+- **Docs.** `docs/COMPILE.md` and `docs/L1_READINESS.md` closing sections, `docs/UNKNOWNS.md` U77,
+  `docs/REBUILD.md` tail, this note; `inventory/rename_cascade_plan.csv`, `inventory/artifact_hashes.csv`,
+  `docs/ARTIFACTS.md`.
+- **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument); the remaining
+  459 writable targets are admissions, not builds (14 measured end to end).
+- **Gates.** `make ci` (`rename-cascade-census.py --check`, `sh -n tools/build.sh`, `uscript-package.py --check`),
+  the sweep rerun.

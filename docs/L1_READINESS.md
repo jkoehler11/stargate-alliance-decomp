@@ -2678,3 +2678,18 @@ The 30 `refused:no-export` targets (25 `owner_decl` `import`, 5 `none`) handed t
 call `tools/build.sh`'s `--flag-cascade-plan` makes -- all 30 raise `<pkg>/<class> names no shipped class
 in inventory/class_decl_words.csv`; none is admitted. Nothing boots: the edited packages are the disc
 experiment's input, and a census row remains the planner's admission, not a build of all 473 targets.
+
+## Every census target plans through the planner, and the 30 no-export names are engine-native (measured 2026-12-18)
+
+`tools/rename-cascade-census.py --plan-sweep` (`make rename-cascade-plan`, artifact
+`inventory/rename_cascade_plan.csv`) takes the census's 503 foreign class-import targets through the build's own
+plan step instead of predicting their mode: `plan_class_edits` on a real edit file (the class text with only its
+declaration's name renamed) and then `plan_rename_cascade` over the System directory. **473 of 473 writable
+targets are admitted**, and the planned mode (inplace/append/mixed), importer count and owner-text count equal
+the census row on **503 of 503** rows (`agree=1`) -- the census is now a measured planner admission, with the
+fourteen end-to-end builds above as the built subset. The **30 `refused:no-export` targets all raise** at
+`plan_class_edits` naming `no shipped class in inventory/class_decl_words.csv`; none of the 30 names is a `Class`
+export in any of the 18 packages (`inventory/classes.csv`), and 25 of the 30 sit as owner `Class` import rows
+with `package=-1`/`outer=-1` (the engine-native class names; 5 in neither table), so no declaration exists to
+rename. The planner now caches its per-package site walk and class texts and pre-filters importer texts, so the
+full sweep runs in about two minutes. Nothing boots.

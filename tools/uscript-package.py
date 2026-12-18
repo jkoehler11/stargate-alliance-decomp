@@ -2109,6 +2109,15 @@ def class_texts(pkg):
     return hr.class_texts(pkg)
 
 
+def _pkg_class_texts(pkg):
+    """`class_texts(pkg)` cached on the loaded Package: the planner reads it once per target otherwise."""
+    cached = getattr(pkg, "_class_texts_cache", None)
+    if cached is None:
+        cached = class_texts(pkg)
+        pkg._class_texts_cache = cached
+    return cached
+
+
 def name_unreferenced(pkg, name_index, texts):
     """True when nothing in the package would still name `name_index` once its export has gone.
 
@@ -2903,6 +2912,21 @@ def split_import_name_sites(pk, owner_low, k, class_rows, psites, tsites, groups
     return class_refs, unrelated
 
 
+def _pkg_name_sites(pkg):
+    """`collect_name_sites(pkg, ...)` with its export kinds and blobs, computed once per loaded Package.
+
+    `collect_name_sites` is read-only over the package, so the planner reuses it across every rename
+    target that imports from the same package instead of building 17,980 payload blobs per target.
+    """
+    cached = getattr(pkg, "_name_sites_cache", None)
+    if cached is None:
+        kinds = {i + 1: pkg.class_name_of(e) for i, e in enumerate(pkg.exports)}
+        blobs = {e["index"]: pkg.data[e["offset"]:e["offset"] + e["size"]] for e in pkg.exports}
+        cached = collect_name_sites(pkg, kinds, blobs)
+        pkg._name_sites_cache = cached
+    return cached
+
+
 def plan_rename_cascade(specs, system=None, out=None):
     """`(packages, rows)` for `PACKAGE/CLASS=FILE` edits that rename a class another package imports.
 
@@ -2959,7 +2983,7 @@ def plan_rename_cascade(specs, system=None, out=None):
                 loaded[ownf[:-2]] = opk
             pat_o = re.compile(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(cls), re.I)
             named_own = []
-            for c, v in class_texts(opk).items():
+            for c, v in _pkg_class_texts(opk).items():
                 if c.lower() == cls.lower():
                     continue
                 tx = v[0] if isinstance(v, (tuple, list)) else v
@@ -3005,9 +3029,9 @@ def plan_rename_cascade(specs, system=None, out=None):
                 probs.append("%s imports %s in %d rows" % (pn, cls, len(hits)))
                 continue
             named = []
-            for c, v in class_texts(pk).items():
+            for c, v in _pkg_class_texts(pk).items():
                 tx = v[0] if isinstance(v, (tuple, list)) else v
-                if not tx:
+                if not tx or not pat_o.search(tx):
                     continue
                 try:
                     _new, rep = rewrite_rename_text(tx, [(cls, newname)])
@@ -3016,9 +3040,7 @@ def plan_rename_cascade(specs, system=None, out=None):
                     continue
                 if rep:
                     named.append(c)
-            kinds = {i + 1: pk.class_name_of(e) for i, e in enumerate(pk.exports)}
-            blobs = {e["index"]: pk.data[e["offset"]:e["offset"] + e["size"]] for e in pk.exports}
-            psites, tsites, groups, unread = collect_name_sites(pk, kinds, blobs)
+            psites, tsites, groups, unread = _pkg_name_sites(pk)
             k = pk.imports[hits[0]]["name"]
             if unread:
                 probs.append("%s: the name-site walk left %d region(s) unread" % (pn, sum(unread.values())))
