@@ -8750,6 +8750,14 @@ the four `ServerGravMove*` functions' Net pair and `RepOffset` 24 dropped; `docs
 `store_flags`; `Engine/LevelInfo` +`noexport` gives 0x4000836 -> 0x4000936, `Engine.u` 3,090,635 -> 3,090,644);
 **Updated later 2026-12-17:** the inherited class modifier words compile too -- own bits are `abstract`, `noexport`, `nativereplication` 0x800, `exportstructs`, `cacheexempt` 0x800000 and `hidedropdown` 0x400000, and inherited bits follow the nearest declaration in the class chain (own first then ancestors, a negating word clears): `native` 0x12, `transient` 0x8, `dontcollapsecategories` 0x40, `placeable` 0x200 (`notplaceable` clears), `perobjectconfig` 0x400, `editinlinenew` 0x1000 (`noteditinlinenew` clears), `collapsecategories` 0x2000 (`dontcollapsecategories` clears), `allowsavegame` 0x4000000 (`dontsavegame` clears), `forcecleanup` 0x8000000. The rule reproduces `ClassFlags & 0xCC07F5B` on **2,204 of 2,204** located records (`tools/uscript-classflags.py`, `inventory/class_flags_rule.csv`, 0 bad); the sixteen-zero witness places the dword on the **115 of 2,319** classes `class_record_chain.csv` does not locate (115 of 115 unique, `inventory/class_decl_words.csv`); and builds wrote it: `Engine/LevelInfo` +`transient` 0x4000836 -> 0x400083E, `Engine/TexModifier` -`noteditinlinenew` 0x2012 -> 0x3012, unlocated `Engine/CacheManager` +`editinlinenew` 0x11A -> 0x111A (every stage PASS, 17 identical + 1 expected edit). `instanced` and `safereplace` write their inherited bits since the updates below; `extends`/`within` compile since U74's last update (`config(...)`, `hidecategories(...)` and `showcategories(...)` compile into the record's closing group, U74, `docs/COMPILE.md`).
 
+**Updated 2026-12-17 (later):** `Engine.Powerups`, the one class whose record `inventory/class_record_chain.csv`
+did not place (U67's own "unlocated" row), is located through `class_prefixes.csv`'s `prefix_end` and
+`class_group_rule.csv`'s closing-group `stop`: the chain covers all 2,319 classes and Powerups carries
+`script_len` 36 / `script_store` 29 at payload offset 25 (`store_head` 91). `class_script_emit.csv` reads **63 of
+63 identical** (was 62 + 1 unlocated) and `rep_conditions.csv` **318 of 318 agree, 0 unlocated** (was 315 + 3);
+`Role==ROLE_Authority` -> `!=` and a longer `&& bHidden` condition build through `tools/build.sh --target hybrid
+--emit --edit` (manifest 17 identical + 1 expected edit; `docs/COMPILE.md`, `docs/L1_READINESS.md`).
+
 ## U68. A declaration's signature was refused — answered: the parameter, return and local records are a scored rule, and a same-arity signature edit compiles (measured 2026-12-16)
 
 **Observed.** `uncompiled_edit_problem` compared the header tokens (keyword through the parameter list) and
@@ -9155,6 +9163,8 @@ edits**, deterministic across two runs, nothing boots) rewrites `GUI.GUI` `Class
 removed line; its 5 class-level Functions after it shift line -1 and pair -12; 795 pairs exact / 0 differ),
 `StargateMenus.u` 285,884 -> **285,884** bytes; the built-vs-shipped diff is exactly the 139 + 97 Class
 payloads, the 5 Functions and `GUI`'s `ScriptText`. `extends` compiles in U74's last update.
+
+**Updated 2026-12-17 (later):** the class record chain now places all 2,319 classes (the 115 it lacked are read from `class_prefixes.csv`'s `prefix_end` and `class_group_rule.csv`'s closing-group `stop`), so the modifier-word rule and the sixteen-zero witness cover **2,319 of 2,319** located records (`class_decl_words.csv` every `flags_ok` yes, witness unique 2,319; `docs/COMPILE.md`, U67).
 
 ## U76. Which Epic build the engine was cut from, and what `ENGINE_VERSION` 4236 counts — open (measured 2026-12-16)
 

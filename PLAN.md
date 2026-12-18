@@ -25218,3 +25218,42 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Gates.** `make ci` (`uscript-package --check` with the new synthetic `class_base_key` /
   `class_group_expect_v` / `plan_class_edits` / `load_group_cascade` fixtures, `sh -n tools/build.sh`, the
   five measured builds above), artifact index/hashes unchanged (no artifact moved).
+
+### Execution notes (2026-12-17, the class record chain places all 2,319 classes and Engine.Powerups's class Script compiles)
+
+- **Task.** PLAN 6.1's compile stage: the last unlocated class Script (`Engine.Powerups`, `docs/UNKNOWNS.md` U67),
+  the 3 unlocated replicated-property condition fields in `inventory/rep_conditions.csv`, and the 115 classes
+  `inventory/class_record_bound.csv` has no row for that kept `class_record_chain.csv` at 2,204 rows while
+  `inventory/class_group_rule.csv` and `inventory/class_prefixes.csv` already covered all 2,319.
+- **The change.** `tools/class-record-chain.py`'s `load_artifacts` extends the bound with the classes the bound
+  lacks: `prefix_end` from `class_prefixes.csv` (agrees with the bound on 2,204 of 2,204 rows) and `block_start`
+  from `class_group_rule.csv`'s closing-group `stop` (equal to the per-class defaults start on the `defaults-start`
+  rows and `payload - 1` on 338 of 338 `payload-terminator` rows). `fill_bound` is a pure helper with a synthetic
+  `--check` fixture (a row the bound has is never moved; an empty prefix or stop is skipped).
+- **Measured** (`tools/class-record-chain.py --sweep`, `make class-script-expand`, `make
+  class-defaults-chain-join`, `make class-flags`, `make rep-conditions`, `make l1-ready`):
+  * `inventory/class_record_chain.csv` 2,204 -> **2,319** rows, all closing; the 2,204 existing rows are
+    byte-identical; the 115 added are 89 `payload-terminator` + 26 `defaults-start`, 114 with `script_len` 0 and one
+    (`Engine.Powerups`) with `script_len` 36, `script_store` 29, `store_head` 91 (29 stored Script bytes at
+    payload offset 25).
+  * `inventory/class_script_expand.csv` 62 -> **63** rows, 63 of 63 exact; `inventory/class_script_emit.csv`
+    62 + 1 unlocated -> **63 of 63 identical**; `inventory/rep_conditions.csv` 315 + 3 unlocated -> **318 of 318
+    agree, 0 unlocated**; `inventory/class_decl_words.csv` 2,204 located -> **2,319 located, every `flags_ok`
+    yes** (`witness located unique 2,319`); `inventory/class_flags_rule.csv` located equals classes on all 16
+    words (was partial on 10); `inventory/class_defaults_chain_join.csv` 2,204 -> **2,319** rows (agree 1,981,
+    empty-block 244, withheld 89, disagree 5); `make l1-ready` 445 s with `uscript_emit.csv` unchanged (11,689
+    identical, the control).
+  * builds (`tools/build.sh --target hybrid --emit --edit Engine/Powerups=FILE`, every stage PASS, manifest
+    **17 identical + 1 expected edit**, nothing boots): `(Role==ROLE_Authority)` -> `(Role!=ROLE_Authority)` gives
+    `Engine.u` 3,090,635 -> **3,090,635** (2 payloads differ: the Class payload byte `9a` -> `9b` at payload
+    offset 42 and its `ScriptText`; the 3 `0x20` property fields stay 0), and the same condition with `&& bHidden`
+    (+11 characters) gives `Engine.u` 3,090,635 -> **3,090,655**, Class payload 331 -> **340** (declared script
+    size 36 -> **47**, stored 29 -> **38**), `ScriptText` 3,730 -> **3,741**, 15 Function/State pairs +11.
+- **Docs.** `docs/COMPILE.md` (in-place corrections + new section), `docs/L1_READINESS.md` (in-place corrections +
+  new section), `docs/UNKNOWNS.md` U67 update, `docs/CLASS_DEFAULTS.md` and `docs/NATIVE_VM.md` dated notes on the
+  chain counts, `Makefile` help lines for `class-flags` and `class-defaults-chain-join`, this note.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); a middle removal from
+  the name table and a class rename stay refused; a `dependsOn` target declared in two packages with neither in
+  the chain is refused by name.
+- **Gates.** `make ci` green (`class-record-chain.py --check` with the `fill_bound` fixture, `uscript-classflags
+  --check`, `artifact-hashes` and `inventory-index` fixed point after the moved artifacts).

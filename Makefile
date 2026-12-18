@@ -88,7 +88,7 @@ help:
 	@echo "  enum-exports    the `Enum` export payload [0][0][Next][count][entries] against the class text declaration, 222 of 222 (needs the dump)"
 	@echo "  struct-exports  the `Struct` export: six-value front, StructFlags (native/export/init), one property record per member, 178 of 178, dimensions 854 of 854 (needs the dump)"
 	@echo "  struct-type-words  the StructProperty type word: 0x400000 iff the struct's closure holds a string or array, 1,006 of 1,006 (no dump)"
-	@echo "  class-flags class-group     a class declaration's modifier words -> the ClassFlags dword (own and inherited bits, nearest declaration wins), 2,204 of 2,204, flags position for 115 unlocated classes (no dump for --check)"
+	@echo "  class-flags class-group     a class declaration's modifier words -> the ClassFlags dword (own and inherited bits, nearest declaration wins), 2,319 of 2,319, flags position on every class (the chain locates all 2,319; no dump for --check)"
 	@echo "  class-group     the class record closing group: ConfigName, categories list, Within, dependency packages against the declaration (1,657 located classes, no dump for --check)"
 	@echo "  replication-blocks  a class text's `replication { }` and `persistent` list -> property 0x20/0x80000 and the Net/NetReliable pair, 152 classes (needs the dump)"
 	@echo "  rep-conditions  a class's own Script is its compiled replication conditions, and a Net function's RepOffset is an expanded offset in it; 342 Net functions (needs the dump)"
@@ -214,7 +214,7 @@ help:
 	@echo "  class-defaults-promoted  both orderings over the same candidates: 0 promoted of 2,319, and the 4 starts the type rule moves are shifts inside one parse (needs the dump)"
 	@echo "  class-defaults-contradictions  every published start on a withheld class: 313 of 319 hold one tag, and 5 tags of 330 contradict their declared kind (needs the dump)"
 	@echo "  class-defaults-nostream  the 334 classes with no start: 281 hold not one declared property name, and their payloads name packages 155x their base rate (needs the dump)"
-	@echo "  class-defaults-chain-join  the published start against the record's closing group: 1,955 of 2,204 agree, 244 are empty blocks, 5 disagree (no dump)"
+	@echo "  class-defaults-chain-join  the published start against the record's closing group: 1,981 of 2,319 agree, 244 are empty blocks, 5 disagree, 89 withheld (no dump)"
 	@echo "  class-defaults-recordend  the 334 with no start: the record closing group ends on the payload terminator on 331 of 334, so no defaults buffer follows (needs the dump)"
 	@echo "  class-record-front    the 3-5 byte front against four readings and three controls, the same front read in the writer's field order, and the state header and class flags it carries (needs the dump)"
 	@echo "  state-mask-readers    every operand at `UState`'s mask block in the image: the one site that combines"
@@ -3627,9 +3627,9 @@ struct-widths:
 	@echo "  --check and --check-doc are the dump-free gates in make ci"
 
 # A class declaration's modifier words -> its `ClassFlags` dword bits: own bits and inherited bits (the
-# nearest declaration in the class chain wins, a negating word clears it), scored over the 2,204 located
-# class records; `class_decl_words.csv` also places the dword on the 115 classes the chain file does not
-# locate (the sixteen-zero witness + masked dword) so the change loop writes any class's modifier edit.
+# nearest declaration in the class chain wins, a negating word clears it), scored over all 2,319 located
+# class records (`class_record_chain.csv` places every class through the prefix/closing-group fallback);
+# `class_decl_words.csv`'s sixteen-zero witness is the control on every row (2,319 unique).
 .PHONY: class-flags
 class-flags:
 	@$(PYTHON) tools/uscript-classflags.py --census "$(GAME_DIR)/System" -o inventory

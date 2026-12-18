@@ -2454,7 +2454,7 @@ scored on the same 62 classes). `tools/uscript-repconditions.py` (`make rep-cond
 | measure | answer |
 |---|---|
 | classes with a `replication { }` entry or a replicated function | **81** (80 `agree`, 1 `unlocated`) |
-| classes whose block is conditional (`if` entries) | **63**; **62** have a `Script` located in `inventory/class_record_chain.csv` and all 62 expand to the declared length, with one condition start per `if` entry |
+| classes whose block is conditional (`if` entries) | **63**; **62** have a `Script` located in `inventory/class_record_chain.csv` and all 62 expand to the declared length, with one condition start per `if` entry (**updated 2026-12-17:** all 63, `Engine.Powerups` located by the chain fallback, section at the end of this page) |
 | entries without an `if` in the corpus | **0** |
 | class-level Net functions carrying a condition offset | **204**; every one equals the expanded start of the condition of the entry that names it (**204 of 204**) |
 | class-level Net functions carrying `0xffff` | **26** -- every one an override of an ancestor declaration (the consumer walks `Super` to the base-most function, which carries the offset) |
@@ -2462,7 +2462,7 @@ scored on the same 62 classes). `tools/uscript-repconditions.py` (`make rep-cond
 | total Net `Function` records | **342** = 204 + 26 + 112 |
 
 The one `unlocated` class is `Engine.Powerups`: it carries a conditional entry and no Net function, and
-`class_record_chain.csv` never placed its class record (`unlocated` is recorded, not folded into `agree`). The
+`class_record_chain.csv` never placed its class record (`unlocated` is recorded, not folded into `agree`). **Updated 2026-12-17:** the chain places it and `class_script_emit.csv` reads 63 of 63 identical (section at the end of this page). The
 condition starts come from the serialised stream itself: `sd.parse` returns its top-level expressions in order,
 a root `0x01` immediately after a `0x2d` is the operand of a bare bool variable (`2d 01 <index>`) and not a new
 start, and `--check` drives both shapes synthetically.
@@ -2731,7 +2731,7 @@ its type reference(s) (`property_tail()`), and `tools/uscript-repconditions.py` 
 naming the property -- the same expanded offsets `RepOffset` uses (`docs/UNKNOWNS.md` U67). The census columns
 `net_props` / `net_prop_agree` / `net_prop_differ` / `net_prop_unlocated` read **318** records over 56 classes:
 **315 agree**, **0 differ**, and the **3 unlocated** are `Engine.Powerups`, whose class record the chain does not
-place. On every agreeing row the property is named by one conditional entry.
+place. **Updated 2026-12-17:** the chain places it and the census reads **318 agree, 0 differ, 0 unlocated** (section at the end of this page). On every agreeing row the property is named by one conditional entry.
 
 The writer (`tools/uscript-package.py`, `docs/UNKNOWNS.md` U71):
 
@@ -3556,7 +3556,7 @@ drives `class_declaration` (a commented `// abstract` is not a modifier), the ga
 and `rewrite_class_flags` on both the `front_len` and `store_head` tail shapes.
 
 **What it does not prove.** Nothing boots. A class not located in `class_record_chain.csv` (115 of 2,319) is
-located by the sixteen-zero witness (the section at the end of this page) and its dword written; an `extends` change, a `within X` change and `dependsOn(...)` compile since the sections at the end of this
+located by the sixteen-zero witness (the section at the end of this page) and its dword written (**updated 2026-12-17:** the chain places all 2,319 classes, so every class's dword is located by the chain, last section); an `extends` change, a `within X` change and `dependsOn(...)` compile since the sections at the end of this
 page, and an inherited word whose change moves a descendant's bits
 is written across every moved descendant's package since the cascade section at the end of this page,
 and `config(...)`/`hidecategories(...)`/`showcategories(...)` compile their own record fields instead of a
@@ -3641,7 +3641,7 @@ file's own offset (**2,204 of 2,204**), and on the **115 unlocated** classes it 
 each (**115 of 115**, 0 missing, 0 ambiguous). `inventory/class_decl_words.csv` records per class the own mods,
 whether the chain file located it, the dword's payload offset (`flags_pos`), the witness candidate count and
 `flags_ok`; `rewrite_class_flags` reads `flags_pos` and still requires the sixteen zero bytes as its witness.
-The `Engine/CacheManager` build in the table above is the unlocated case (payload offset 48).
+The `Engine/CacheManager` build in the table above is the unlocated case (payload offset 48). **Updated 2026-12-17:** after the chain fallback `class_record_chain.csv` places all 2,319 classes, the witness is unique and equal to the chain's own offset on every row (2,319 of 2,319; last section).
 
 **What it does not prove.** A candidate is a position, not a class-wide proof: the measurement is the 115 of
 115 unique answers plus the 2,204-of-2,204 agreement against the independent chain file. Nothing boots.
@@ -3762,7 +3762,7 @@ raw convention too. `uscript-defaults.py --split-edit-source` still reads an `--
 
 ## A class declaration's `safereplace` and `instanced` words write their inherited `ClassFlags` bits (measured 2026-12-17)
 
-Two more class modifier words are inherited bits, measured over the 2,204 located class records
+Two more class modifier words are inherited bits, measured over the 2,204 located class records (**updated 2026-12-17:** all 2,319, last section)
 (`tools/uscript-classflags.py --census`, `make class-flags`, `inventory/class_flags_rule.csv`):
 
 * **`safereplace` 0x40** -- `Engine.Texture` is the one class that declares it, and all **12** classes of its
@@ -3773,7 +3773,7 @@ Two more class modifier words are inherited bits, measured over the 2,204 locate
 `dontcollapsecategories` was previously modelled as an own bit 0x40 from its one declaring class; that class
 (`Engine.Texture`) also declares `safereplace`, so the attribution is ambiguous by measurement and the word is
 now `collapsecategories`'s negation only (clears 0x2000). The union mask is **0xCE07F5B** and
-`ClassFlags & 0xCE07F5B` equals the rule on **2,204 of 2,204** located records (0 bad), 16 words.
+`ClassFlags & 0xCE07F5B` equals the rule on **2,204 of 2,204** located records (0 bad), 16 words (**updated 2026-12-17:** 2,319 of 2,319, last section).
 `tools/uscript-classflags.py --census` reproduces `inventory/class_decl_words.csv` and
 `inventory/class_flags_rule.csv` byte for byte.
 
@@ -4067,3 +4067,41 @@ that would make a body resolve a different member is compiled by the emitter aga
 refused by name if the body no longer resolves; a `dependsOn` target declared in two packages with neither in
 the chain is refused by name; a middle removal from the name table, a class rename and `--add`/`--drop` of a
 declaration stay as before.
+
+## The class record chain places all 2,319 classes, and the last class Script compiles (measured 2026-12-17)
+
+`inventory/class_record_bound.csv` bounds 2,204 classes; the other 115 had no row, so `class_record_chain.csv` did
+not walk them and `class_script_emit.csv`, `rep_conditions.csv` and `uscript-classflags.py` all carried the same
+hole. `tools/class-record-chain.py`'s `load_artifacts` now extends the bound from two committed artifacts:
+`class_prefixes.csv`'s `prefix_end` (agrees with the bound's own on **2,204 of 2,204** rows the bound has) and
+`class_group_rule.csv`'s closing-group `stop` as the block start (equal to the per-class defaults start on the
+`defaults-start` rows and to the payload's lone `None` byte `payload - 1` on **338 of 338** `payload-terminator`
+rows). `fill_bound` is a pure helper driven synthetically by `--check` (a row the bound has is never moved; an
+empty prefix or stop is skipped).
+
+| measure | before | after |
+|---|---:|---:|
+| `inventory/class_record_chain.csv` rows, all closing | 2,204 | **2,319** (the 2,204 existing rows are byte-identical) |
+| the 115 added: `payload-terminator` / `defaults-start` | -- | 89 / 26; **114 carry no Script** (`script_len` 0), one (`Engine.Powerups`) has `script_len` 36, `script_store` 29, `store_head` 91 |
+| `inventory/class_script_expand.csv` rows (exact) | 62 | **63** (63 of 63) |
+| `inventory/class_script_emit.csv` (class `Script` byte-identical) | 62 of 63, 1 unlocated | **63 of 63**, 0 unlocated |
+| `inventory/rep_conditions.csv` property condition fields | 315 agree, 3 unlocated | **318 of 318 agree**, 0 unlocated |
+| `inventory/class_decl_words.csv` located | 2,204 yes / 115 no | **2,319 yes**, every `flags_ok` yes (witness located unique 2,319) |
+| `inventory/class_flags_rule.csv`, per word (located / classes) | partial on 10 words | **located equals classes on all 16 words**, mask 0xCE07F5B, 0 bad |
+| `inventory/class_defaults_chain_join.csv` rows | 2,204 | **2,319** (agree 1,981, empty-block 244, withheld 89, disagree 5 -- the five `no-block` classes whose co-located start was a coincidental parse) |
+
+`Engine.Powerups`'s class `Script` is the 29 stored bytes `82 82 2d 01 6a 04 18 07 00 2d 01 74 01 16 18 0e 00 9a 39
+3a 01 15 39 3a 24 04 16 16 47` at payload offset 25 (the declared expanded size 36 sits at 25 - 4), its
+`ClassFlags` dword at offset 76. `make l1-ready` re-ran the whole emit cascade (445 s) with `uscript_emit.csv`
+unchanged (11,689 identical -- the control).
+
+Measured through `tools/build.sh --target hybrid --emit --edit Engine/Powerups=FILE` (every stage PASS, manifest
+**17 identical + 1 expected edit**, nothing boots):
+
+| edit (the one conditional `replication { }` entry) | result |
+|---|---|
+| `(Role==ROLE_Authority)` -> `(Role!=ROLE_Authority)` (same length, 270 s) | `Engine.u` 3,090,635 -> **3,090,635**, sha `8f059c3f...`; **2 payloads differ**: the `Class` (331 bytes, one byte at payload offset 42: `9a` -> `9b`, the stored Script's first token) and `ScriptText` (3,730 bytes); the 3 `0x20` property fields stay 0 |
+| the same condition gains `&& bHidden` (+11 characters, 269 s) | `Engine.u` 3,090,635 -> **3,090,655** (+20), sha `2646f10c...`; the `Class` payload 331 -> **340** (declared script size 36 -> **47**, stored 29 -> **38**), `ScriptText` 3,730 -> **3,741**, and **15 `Function`/`State` pairs move by the text's +11** |
+
+**What it does not prove.** Nothing boots (the built packages are the disc experiment's input); a middle removal
+from the name table, a class rename and `--add`/`--drop` of a declaration stay as before.

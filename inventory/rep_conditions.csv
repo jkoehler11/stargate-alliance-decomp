@@ -15,7 +15,7 @@ Engine,Ammunition,1,1,0,29,36,2,36,1,0,0,0,0,0,0,0,0,0,1,1,0,0,agree
 Engine,VoiceChatReplicationInfo,5,5,0,150,187,6,187,1,0,0,0,0,0,0,0,0,0,6,6,0,0,agree
 Engine,TeamInfo,2,2,0,39,49,3,49,1,0,0,0,0,0,0,0,0,0,7,7,0,0,agree
 Engine,IMusicActor,1,1,0,20,25,2,25,1,0,0,0,0,0,0,0,0,0,2,2,0,0,agree
-Engine,Powerups,1,1,0,,,,,0,0,0,0,0,0,0,0,0,0,3,0,0,3,unlocated
+Engine,Powerups,1,1,0,29,36,2,36,1,0,0,0,0,0,0,0,0,0,3,3,0,0,agree
 Engine,WeaponAttachment,1,1,0,31,38,2,38,1,0,0,0,0,0,0,0,0,0,3,3,0,0,agree
 Engine,Teleporter,2,2,0,30,38,3,38,1,0,0,0,0,0,0,0,0,0,8,8,0,0,agree
 Engine,MissionObjective,2,2,0,39,49,3,49,1,0,0,0,0,0,0,0,0,0,9,9,0,0,agree

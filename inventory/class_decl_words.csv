@@ -17,15 +17,15 @@ AmbientCreatures,Carp,,yes,46,1,yes,yes
 AmbientCreatures,WaterAmbientCreatures,,yes,45,1,yes,yes
 AmbientCreatures,OpenTerrainAmbientCreatures,,yes,45,1,yes,yes
 AmbientCreatures,FishSpawner,,yes,45,1,yes,yes
-Core,Object,native noexport,no,45,1,yes,n/a
+Core,Object,native noexport,yes,45,1,yes,yes
 Core,Commandlet,abstract native noexport transient,yes,44,1,yes,yes
 Core,Time,transient,yes,45,1,yes,yes
 Core,SimpleCommandlet,,yes,46,1,yes,yes
-Core,Locale,transient,no,45,1,yes,n/a
+Core,Locale,transient,yes,45,1,yes,yes
 Core,HelloWorldCommandlet,,yes,46,1,yes,yes
-Core,Subsystem,native noexport,no,46,1,yes,n/a
+Core,Subsystem,native noexport,yes,46,1,yes,yes
 Editor,BrushBuilder,abstract native,yes,44,1,yes,yes
-Editor,MaterialFactory,abstract native,no,46,1,yes,n/a
+Editor,MaterialFactory,abstract native,yes,46,1,yes,yes
 Editor,VolumetricBuilder,,yes,45,1,yes,yes
 Editor,TetrahedronBuilder,,yes,45,1,yes,yes
 Editor,TerrainBuilder,,yes,45,1,yes,yes
@@ -39,7 +39,7 @@ Editor,CurvedStairBuilder,,yes,45,1,yes,yes
 Editor,CubeBuilder,,yes,45,1,yes,yes
 Editor,ConeBuilder,,yes,45,1,yes,yes
 Editor,EditorEngine,native noexport transient,yes,46,1,yes,yes
-Editor,AnimNotifyProps,collapsecategories hidecategories(object) native,no,46,1,yes,n/a
+Editor,AnimNotifyProps,collapsecategories hidecategories(object) native,yes,46,1,yes,yes
 Engine,Pawn,abstract allowsavegame config(user) exportstructs native nativereplication placeable,yes,270,1,yes,yes
 Engine,Actor,abstract native nativereplication,yes,1422,1,yes,yes
 Engine,LevelInfo,allowsavegame native nativereplication notplaceable,yes,88,1,yes,yes
@@ -82,22 +82,22 @@ Engine,GameProfile,native,yes,48,1,yes,yes
 Engine,AccessControl,config,yes,48,1,yes,yes
 Engine,GameRules,,yes,48,1,yes,yes
 Engine,VoiceChatReplicationInfo,abstract config native nativereplication notplaceable,yes,199,1,yes,yes
-Engine,direction,abstract,no,49,1,yes,n/a
+Engine,direction,abstract,yes,49,1,yes,yes
 Engine,Emitter,native placeable,yes,48,1,yes,yes
-Engine,xAdminGroup,,no,49,1,yes,n/a
+Engine,xAdminGroup,,yes,49,1,yes,yes
 Engine,TeamInfo,native nativereplication,yes,88,1,yes,yes
-Engine,xAdminUserList,,no,49,1,yes,n/a
+Engine,xAdminUserList,,yes,49,1,yes,yes
 Engine,ScriptEvent,,yes,48,1,yes,yes
-Engine,Surface,,no,48,1,yes,n/a
+Engine,Surface,,yes,48,1,yes,yes
 Engine,PixelShaderMaterial,native noteditinlinenew,yes,49,1,yes,yes
 Engine,PlayerProfile,config(playerprofile) native,yes,48,1,yes,yes
-Engine,MatchInfo,,no,47,1,yes,n/a
+Engine,MatchInfo,,yes,47,1,yes,yes
 Engine,LocalMessage,,yes,47,1,yes,yes
 Engine,Stream,native,yes,49,1,yes,yes
-Engine,Armor,abstract,no,49,1,yes,n/a
+Engine,Armor,abstract,yes,49,1,yes,yes
 Engine,ParticleEmitter,abstract editinlinenew native,yes,48,1,yes,yes
 Engine,ZoneInfo,native placeable,yes,47,1,yes,yes
-Engine,ScriptScene,,no,48,1,yes,n/a
+Engine,ScriptScene,,yes,48,1,yes,yes
 Engine,MaplistManagerBase,abstract native notplaceable,yes,47,1,yes,yes
 Engine,BroadcastHandler,config,yes,48,1,yes,yes
 Engine,IMusicActor,native placeable,yes,68,1,yes,yes
@@ -106,7 +106,7 @@ Engine,TestInfo,,yes,48,1,yes,yes
 Engine,MatSubAction,abstract editinlinenew native,yes,49,1,yes,yes
 Engine,xAdminUser,,yes,49,1,yes,yes
 Engine,Volume,native,yes,49,1,yes,yes
-Engine,Powerups,abstract native nativereplication,no,76,1,yes,n/a
+Engine,Powerups,abstract native nativereplication,yes,76,1,yes,yes
 Engine,TexModifier,native noteditinlinenew,yes,48,1,yes,yes
 Engine,ShadowProjector,native,yes,49,1,yes,yes
 Engine,Ladder,native placeable,yes,49,1,yes,yes
@@ -122,14 +122,14 @@ Engine,Keypoint,abstract native placeable,yes,46,1,yes,yes
 Engine,LogEntry,native,yes,48,1,yes,yes
 Engine,Trigger,native,yes,47,1,yes,yes
 Engine,SVehicleTrigger,native notplaceable,yes,49,1,yes,yes
-Engine,StreamInterface,native,no,49,1,yes,n/a
+Engine,StreamInterface,native,yes,49,1,yes,yes
 Engine,SmallNavigationPoint,abstract native,yes,46,1,yes,yes
 Engine,StatsQuery,native noexport,yes,48,1,yes,yes
 Engine,RenderedMaterial,native noexport,yes,47,1,yes,yes
 Engine,SceneManager,native placeable,yes,48,1,yes,yes
 Engine,Screenplay,abstract,yes,48,1,yes,yes
 Engine,AnimNotify,abstract collapsecategories editinlinenew hidecategories(object) native,yes,48,1,yes,yes
-Engine,StreamBase,abstract native,no,47,1,yes,n/a
+Engine,StreamBase,abstract native,yes,47,1,yes,yes
 Engine,ReplicationInfo,abstract allowsavegame native,yes,46,1,yes,yes
 Engine,GameStats,config native,yes,48,1,yes,yes
 Engine,StreamPlaylistManager,config(uplaylists),yes,49,1,yes,yes
@@ -138,10 +138,10 @@ Engine,ScoreBoard,,yes,48,1,yes,yes
 Engine,AIScript,native placeable,yes,49,1,yes,yes
 Engine,Shader,editinlinenew native,yes,49,1,yes,yes
 Engine,WeaponAttachment,native nativereplication,yes,80,1,yes,yes
-Engine,Modifier,abstract editinlinenew hidecategories(material) native,no,47,1,yes,n/a
-Engine,CacheManager,native noexport transient,no,48,1,yes,n/a
+Engine,Modifier,abstract editinlinenew hidecategories(material) native,yes,47,1,yes,yes
+Engine,CacheManager,native noexport transient,yes,48,1,yes,yes
 Engine,PlaylistParserBase,,yes,49,1,yes,yes
-Engine,ReachSpec,native,no,48,1,yes,n/a
+Engine,ReachSpec,native,yes,48,1,yes,yes
 Engine,AbstractUIXInteraction,native,yes,48,1,yes,yes
 Engine,Effects,,yes,46,1,yes,yes
 Engine,Teleporter,allowsavegame native placeable,yes,79,1,yes,yes
@@ -157,7 +157,7 @@ Engine,InventorySpot,native,yes,49,1,yes,yes
 Engine,PlayerStart,native placeable,yes,49,1,yes,yes
 Engine,MissionObjective,config(tweak_misc_stargatehud) placeable,yes,87,1,yes,yes
 Engine,LadderInfo,abstract,yes,48,1,yes,yes
-Engine,XAdminBase,abstract,no,46,1,yes,n/a
+Engine,XAdminBase,abstract,yes,46,1,yes,yes
 Engine,BitmapMaterial,abstract native noexport,yes,48,1,yes,yes
 Engine,SkyZoneInfo,native,yes,47,1,yes,yes
 Engine,LiftExit,native placeable,yes,48,1,yes,yes
@@ -172,17 +172,17 @@ Engine,KConstraint,abstract native placeable,yes,49,1,yes,yes
 Engine,ConstantColor,editinlinenew native,yes,48,1,yes,yes
 Engine,WarpZoneInfo,native,yes,60,1,yes,yes
 Engine,SceneReplicationInfo,native nativereplication,yes,59,1,yes,yes
-Engine,TestObj,,no,48,1,yes,n/a
+Engine,TestObj,,yes,48,1,yes,yes
 Engine,KVehicle,abstract native,yes,48,1,yes,yes
 Engine,VotingHandler,,yes,48,1,yes,yes
 Engine,CheatManager,native,yes,48,1,yes,yes
 Engine,KarmaParams,editinlinenew native,yes,49,1,yes,yes
 Engine,RandomVolume,,yes,49,1,yes,yes
-Engine,StatsWrite,native noexport,no,47,1,yes,n/a
+Engine,StatsWrite,native noexport,yes,47,1,yes,yes
 Engine,ChatRoomMessage,,yes,49,1,yes,yes
 Engine,ActionMoveCamera,native,yes,49,1,yes,yes
 Engine,MultiLayerSound,,yes,49,1,yes,yes
-Engine,Palette,native noexport,no,48,1,yes,n/a
+Engine,Palette,native noexport,yes,48,1,yes,yes
 Engine,HudOverlay,,yes,48,1,yes,yes
 Engine,Decoration,abstract native placeable,yes,48,1,yes,yes
 Engine,SVehicleFactory,native placeable,yes,47,1,yes,yes
@@ -191,7 +191,7 @@ Engine,PathNode,native placeable,yes,46,1,yes,yes
 Engine,VoicePack,abstract,yes,48,1,yes,yes
 Engine,PSBlendedDistortionMaterial,abstract native,yes,49,1,yes,yes
 Engine,Shield,,yes,49,1,yes,yes
-Engine,RandomPlay,,no,49,1,yes,n/a
+Engine,RandomPlay,,yes,49,1,yes,yes
 Engine,RandomPitch,,yes,49,1,yes,yes
 Engine,ObjectPool,,yes,48,1,yes,yes
 Engine,Fragment,,yes,49,1,yes,yes
@@ -199,14 +199,14 @@ Engine,fell,abstract,yes,46,1,yes,yes
 Engine,AnnouncerQueueManager,,yes,48,1,yes,yes
 Engine,FileLog,native,yes,47,1,yes,yes
 Engine,InteractionMaster,native transient,yes,49,1,yes,yes
-Engine,Movie,native noexport,no,47,1,yes,n/a
+Engine,Movie,native noexport,yes,47,1,yes,yes
 Engine,MovieTexture,native,yes,48,1,yes,yes
-Engine,MatActionWaitForEvent,native,no,48,1,yes,n/a
+Engine,MatActionWaitForEvent,native,yes,48,1,yes,yes
 Engine,SubActionOrientation,native,yes,48,1,yes,yes
 Engine,SVehicle,abstract native,yes,48,1,yes,yes
 Engine,Interactions,abstract native,yes,48,1,yes,yes
 Engine,Security,native,yes,69,1,yes,yes
-Engine,MatObject,abstract native,no,47,1,yes,n/a
+Engine,MatObject,abstract native,yes,47,1,yes,yes
 Engine,PSBumpSpecular,hidecategories(pixelshadermaterial) native,yes,49,1,yes,yes
 Engine,PSBump,hidecategories(pixelshadermaterial) native,yes,49,1,yes,yes
 Engine,PSDistortionBaseMaterial,abstract editinlinenew hidecategories(pixelshadermaterial) native,yes,49,1,yes,yes
@@ -217,11 +217,11 @@ Engine,Door,native placeable,yes,48,1,yes,yes
 Engine,Light,native placeable,yes,48,1,yes,yes
 Engine,KActor,allowsavegame native placeable,yes,48,1,yes,yes
 Engine,xPickUpBase,abstract native placeable,yes,48,1,yes,yes
-Engine,ScriptObject,abstract,no,48,1,yes,n/a
+Engine,ScriptObject,abstract,yes,48,1,yes,yes
 Engine,VolumeTimer,,yes,48,1,yes,yes
 Engine,VotingReplicationInfoBase,abstract notplaceable,yes,70,1,yes,yes
 Engine,XBoxPlayerInput,config(user) transient,yes,48,1,yes,yes
-Engine,ZoneTrigger,,no,49,1,yes,n/a
+Engine,ZoneTrigger,,yes,49,1,yes,yes
 Engine,Suicided,abstract,yes,46,1,yes,yes
 Engine,FailedConnect,abstract,yes,49,1,yes,yes
 Engine,DamRanOver,abstract,yes,46,1,yes,yes
@@ -231,8 +231,8 @@ Engine,AntiPortalActor,native placeable,yes,48,1,yes,yes
 Engine,InterpolationPoint,native,yes,47,1,yes,yes
 Engine,Brush,native,yes,48,1,yes,yes
 Engine,ScriptedTexture,native,yes,49,1,yes,yes
-Engine,xPrivilegeBase,abstract,no,48,1,yes,n/a
-Engine,MessagingSpectator,abstract,no,48,1,yes,n/a
+Engine,xPrivilegeBase,abstract,yes,48,1,yes,yes
+Engine,MessagingSpectator,abstract,yes,48,1,yes,yes
 Engine,SceneSubtitles,native placeable,yes,48,1,yes,yes
 Engine,xEmitter,native placeable,yes,59,1,yes,yes
 Engine,KBSJoint,native placeable,yes,47,1,yes,yes
@@ -240,18 +240,18 @@ Engine,AIMarker,native,yes,49,1,yes,yes
 Engine,LinkedReplicationInfo,abstract native,yes,69,1,yes,yes
 Engine,Ammo,abstract native,yes,48,1,yes,yes
 Engine,PotentialClimbWatcher,native,yes,48,1,yes,yes
-Engine,Manifest,native,no,48,1,yes,n/a
-Engine,MapVolumeViewPoint,native,no,49,1,yes,n/a
+Engine,Manifest,native,yes,48,1,yes,yes
+Engine,MapVolumeViewPoint,native,yes,49,1,yes,yes
 Engine,Combiner,editinlinenew native,yes,48,1,yes,yes
-Engine,TexPanner,editinlinenew native,no,49,1,yes,n/a
+Engine,TexPanner,editinlinenew native,yes,49,1,yes,yes
 Engine,TexOscillator,editinlinenew native,yes,49,1,yes,yes
-Engine,TexMatrix,native,no,49,1,yes,n/a
+Engine,TexMatrix,native,yes,49,1,yes,yes
 Engine,FinalBlend,native showcategories(material),yes,49,1,yes,yes
 Engine,ActionPause,native,yes,49,1,yes,yes
 Engine,AnimNotify_Scripted,abstract native,yes,48,1,yes,yes
 Engine,DecoCollideActor,native,yes,46,1,yes,yes
 Engine,TerrainInfo,"native noexport placeable showcategories(movement,collision,lighting,lightcolor,karma,force)",yes,48,1,yes,yes
-Engine,Order,editinlinenew native placeable,no,48,1,yes,n/a
+Engine,Order,editinlinenew native placeable,yes,48,1,yes,yes
 Engine,Engine,native noexport transient,yes,48,1,yes,yes
 Engine,StaticMeshActor,native placeable,yes,48,1,yes,yes
 Engine,WaterSceneManager,native,yes,46,1,yes,yes
@@ -259,7 +259,7 @@ Engine,ParticleMaterial,native noteditinlinenew,yes,49,1,yes,yes
 Engine,FluidSurfaceOscillator,native placeable,yes,48,1,yes,yes
 Engine,FluidSurfaceInfo,"native noexport placeable showcategories(movement,collision,lighting,lightcolor,karma,force)",yes,47,1,yes,yes
 Engine,DefaultPhysicsVolume,native notplaceable,yes,48,1,yes,yes
-Engine,LevelSummary,native,no,48,1,yes,n/a
+Engine,LevelSummary,native,yes,48,1,yes,yes
 Engine,KRepulsor,allowsavegame native,yes,48,1,yes,yes
 Engine,KCarWheelJoint,native placeable,yes,49,1,yes,yes
 Engine,Admin,,yes,49,1,yes,yes
@@ -269,21 +269,21 @@ Engine,Exploded,abstract,yes,46,1,yes,yes
 Engine,FellLava,abstract,yes,47,1,yes,yes
 Engine,Gibbed,abstract,yes,46,1,yes,yes
 Engine,MaplistManager,dependson(cachemanager) dependson(maplistrecord) notplaceable,yes,49,1,yes,yes
-Engine,DecorationList,native placeable,no,49,1,yes,n/a
-Engine,xMaterialTrigger,,no,46,1,yes,n/a
+Engine,DecorationList,native placeable,yes,49,1,yes,yes
+Engine,xMaterialTrigger,,yes,46,1,yes,yes
 Engine,xMaterialController,placeable,yes,48,1,yes,yes
 Engine,xAdminConfigBase,,yes,49,1,yes,yes
 Engine,WeaponTurret,,yes,48,1,yes,yes
 Engine,WayBeacon,notplaceable,yes,47,1,yes,yes
 Engine,VehicleTriggerMarker,notplaceable,yes,47,1,yes,yes
 Engine,UseTrigger,,yes,49,1,yes,yes
-Engine,UseStaticTrigger,,no,49,1,yes,n/a
+Engine,UseStaticTrigger,,yes,49,1,yes,yes
 Engine,TriggeredProjector,placeable,yes,49,1,yes,yes
 Engine,StreamCommandlet,,yes,49,1,yes,yes
-Engine,StatGraphics,,no,46,1,yes,n/a
+Engine,StatGraphics,,yes,46,1,yes,yes
 Engine,Speech,notplaceable,yes,47,1,yes,yes
 Engine,SGUseTrigger,,yes,49,1,yes,yes
-Engine,Resource,abstract,no,46,1,yes,n/a
+Engine,Resource,abstract,yes,46,1,yes,yes
 Engine,PotShotAttackPoint,placeable,yes,46,1,yes,yes
 Engine,PLSParser,,yes,49,1,yes,yes
 Engine,MusicTrigger,,yes,49,1,yes,yes
@@ -291,14 +291,14 @@ Engine,MaterialTrigger,,yes,49,1,yes,yes
 Engine,M3UParser,,yes,49,1,yes,yes
 Engine,Localizer,abstract,yes,48,1,yes,yes
 Engine,LevelGravityChange,placeable,yes,48,1,yes,yes
-Engine,KVehicleFactory,placeable,no,49,1,yes,n/a
+Engine,KVehicleFactory,placeable,yes,49,1,yes,yes
 Engine,KBSTriggeredJoint,placeable,yes,49,1,yes,yes
 Engine,DynamicProjector,,yes,49,1,yes,yes
 Engine,DynamicLight,placeable,yes,47,1,yes,yes
 Engine,DemoRecSpectator,,yes,48,1,yes,yes
-Engine,Decal,,no,46,1,yes,n/a
+Engine,Decal,,yes,46,1,yes,yes
 Engine,ClientMover,,yes,48,1,yes,yes
-Engine,Bitmap,,no,46,1,yes,n/a
+Engine,Bitmap,,yes,46,1,yes,yes
 Engine,B4SParser,,yes,49,1,yes,yes
 Engine,ArmorPickup,abstract,yes,48,1,yes,yes
 Engine,AnimNotify_Trigger,,yes,49,1,yes,yes
@@ -322,7 +322,7 @@ Engine,AvoidanceWaypoint,native,yes,46,1,yes,yes
 Engine,Scout,native notplaceable,yes,48,1,yes,yes
 Engine,WarpZoneMarker,native,yes,49,1,yes,yes
 Engine,InternetInfo,native transient,yes,48,1,yes,yes
-Engine,VehiclePart,abstract native placeable,no,48,1,yes,n/a
+Engine,VehiclePart,abstract native placeable,yes,48,1,yes,yes
 Engine,LineOfSightTrigger,native,yes,49,1,yes,yes
 Engine,BlockingVolume,native,yes,49,1,yes,yes
 Engine,AutoLadder,native notplaceable,yes,47,1,yes,yes
@@ -338,25 +338,25 @@ Engine,ProceduralSound,hidecategories(object) native noexport,yes,48,1,yes,yes
 Engine,SoundGroup,hidecategories(object) native noexport,yes,48,1,yes,yes
 Engine,BeamEmitter,native,yes,49,1,yes,yes
 Engine,SubActionCameraEffect,collapsecategories native noexport,yes,49,1,yes,yes
-Engine,MotionBlur,collapsecategories editinlinenew native noexport,no,49,1,yes,n/a
-Engine,CameraOverlay,collapsecategories editinlinenew native noexport,no,49,1,yes,n/a
+Engine,MotionBlur,collapsecategories editinlinenew native noexport,yes,49,1,yes,yes
+Engine,CameraOverlay,collapsecategories editinlinenew native noexport,yes,49,1,yes,yes
 Engine,GameEngine,native noexport transient,yes,49,1,yes,yes
 Engine,CrosshairPack,abstract cacheexempt native notplaceable,yes,48,1,yes,yes
-Engine,PrecacheHack,native,no,48,1,yes,n/a
+Engine,PrecacheHack,native,yes,48,1,yes,yes
 Engine,ColorModifier,native noteditinlinenew,yes,48,1,yes,yes
 Engine,MultiPassMaterial,editinlinenew native,yes,48,1,yes,yes
 Engine,FadeColor,editinlinenew native,yes,49,1,yes,yes
 Engine,TexPannerTriggered,native,yes,49,1,yes,yes
-Engine,VariableTexPanner,editinlinenew native,no,49,1,yes,n/a
+Engine,VariableTexPanner,editinlinenew native,yes,49,1,yes,yes
 Engine,TexScaler,editinlinenew native,yes,49,1,yes,yes
-Engine,TexRotator,editinlinenew native,no,49,1,yes,n/a
+Engine,TexRotator,editinlinenew native,yes,49,1,yes,yes
 Engine,TexOscillatorTriggered,native,yes,49,1,yes,yes
 Engine,TexEnvMap,editinlinenew native,yes,49,1,yes,yes
-Engine,TexCoordSource,collapsecategories editinlinenew native,no,49,1,yes,n/a
+Engine,TexCoordSource,collapsecategories editinlinenew native,yes,49,1,yes,yes
 Engine,VertexColor,editinlinenew native,yes,47,1,yes,yes
-Engine,MaterialSwitch,editinlinenew hidecategories(modifier) native,no,49,1,yes,n/a
-Engine,MaterialSequence,editinlinenew hidecategories(modifier) native showcategories(material),no,49,1,yes,n/a
-Engine,OpacityModifier,native noteditinlinenew,no,49,1,yes,n/a
+Engine,MaterialSwitch,editinlinenew hidecategories(modifier) native,yes,49,1,yes,yes
+Engine,MaterialSequence,editinlinenew hidecategories(modifier) native showcategories(material),yes,49,1,yes,yes
+Engine,OpacityModifier,native noteditinlinenew,yes,49,1,yes,yes
 Engine,BackBufferTexture,native noexport,yes,48,1,yes,yes
 Engine,MeshEmitter,native,yes,49,1,yes,yes
 Engine,PSDepthOfFieldMaterial,native noteditinlinenew,yes,49,1,yes,yes
@@ -367,21 +367,21 @@ Engine,PSUseTexIndexMaterial,native,yes,49,1,yes,yes
 Engine,PSBlurMaterial,editinlinenew native,yes,48,1,yes,yes
 Engine,PSRefractionMaterial,native,yes,49,1,yes,yes
 Engine,PSBackBufferEffect,native,yes,48,1,yes,yes
-Engine,PSEmissiveConstColor,editinlinenew hidecategories(pixelshadermaterial) native,no,49,1,yes,n/a
+Engine,PSEmissiveConstColor,editinlinenew hidecategories(pixelshadermaterial) native,yes,49,1,yes,yes
 Engine,PSEmissiveShader,native,yes,48,1,yes,yes
 Engine,PSSimple,hidecategories(pixelshadermaterial) native,yes,49,1,yes,yes
 Engine,PSBumpBSP,hidecategories(pixelshadermaterial) native,yes,47,1,yes,yes
-Engine,PSBumpSpecularBSP,hidecategories(pixelshadermaterial) native,no,47,1,yes,n/a
-Engine,PSDistortionMaterial,native,no,49,1,yes,n/a
-Engine,PSModulatedDistortionMaterial,native,no,47,1,yes,n/a
-Engine,PSAdditiveDistortion,native,no,47,1,yes,n/a
-Engine,PSSubtractiveDistortion,native,no,47,1,yes,n/a
+Engine,PSBumpSpecularBSP,hidecategories(pixelshadermaterial) native,yes,47,1,yes,yes
+Engine,PSDistortionMaterial,native,yes,49,1,yes,yes
+Engine,PSModulatedDistortionMaterial,native,yes,47,1,yes,yes
+Engine,PSAdditiveDistortion,native,yes,47,1,yes,yes
+Engine,PSSubtractiveDistortion,native,yes,47,1,yes,yes
 Engine,PSVDM,hidecategories(pixelshadermaterial) native,yes,47,1,yes,yes
 Engine,PSReplicatorVision,hidecategories(pixelshadermaterial) native,yes,47,1,yes,yes
 Engine,PSShieldMaterial,hidecategories(pixelshadermaterial) native,yes,49,1,yes,yes
 Engine,PSWater,hidecategories(pixelshadermaterial) native,yes,49,1,yes,yes
 Engine,ProjectorMaterial,native noteditinlinenew,yes,49,1,yes,yes
-Engine,MeshObject,abstract native,no,48,1,yes,n/a
+Engine,MeshObject,abstract native,yes,48,1,yes,yes
 Engine,MatDemoActor,native,yes,46,1,yes,yes
 Engine,SubActionFade,native,yes,49,1,yes,yes
 Engine,SubActionTrigger,native,yes,49,1,yes,yes
@@ -405,7 +405,7 @@ Engine,TerrainMaterial,native noteditinlinenew,yes,49,1,yes,yes
 Engine,Cubemap,native noexport,yes,48,1,yes,yes
 Engine,TrailEmitter,native,yes,49,1,yes,yes
 Engine,DecoVolumeObject,native,yes,46,1,yes,yes
-Engine,Spline,native,no,48,1,yes,n/a
+Engine,Spline,native,yes,48,1,yes,yes
 Engine,StreamInteraction,config(user) native,yes,48,1,yes,yes
 Fire,FractalTexture,abstract native noexport,yes,43,1,yes,yes
 Fire,WaterTexture,abstract native noexport,yes,43,1,yes,yes
@@ -438,10 +438,10 @@ GUI,GUIListBox,native,yes,47,1,yes,yes
 GUI,GUIMessageBox,,yes,45,1,yes,yes
 GUI,ControllerButton,,yes,46,1,yes,yes
 GUI,UIXInteraction,native noexport transient,yes,46,1,yes,yes
-GUI,GUI,abstract editinlinenew instanced native,no,45,1,yes,n/a
+GUI,GUI,abstract editinlinenew instanced native,yes,45,1,yes,yes
 GUI,GUISlider,,yes,46,1,yes,yes
 GUI,STY_SquareButton,,yes,45,1,yes,yes
-GUI,StatsManager,native,no,46,1,yes,n/a
+GUI,StatsManager,native,yes,46,1,yes,yes
 GUI,GUIMultiColumnList,native,yes,45,1,yes,yes
 GUI,GUISpinnerButton,native,yes,46,1,yes,yes
 GUI,GUINumericEdit,native,yes,46,1,yes,yes
@@ -462,7 +462,7 @@ GUI,STY_ListBox,,yes,46,1,yes,yes
 GUI,STY_OnScreenKeyboardButton,,yes,45,1,yes,yes
 GUI,GUIHorzScrollZone,native,yes,46,1,yes,yes
 GUI,GUIHorzScrollBar,native,yes,46,1,yes,yes
-GUI,XboxLiveInterface,native transient,no,46,1,yes,n/a
+GUI,XboxLiveInterface,native transient,yes,46,1,yes,yes
 GUI,GUIMultiColumnListHeader,native,yes,46,1,yes,yes
 GUI,moTextOption,,yes,47,1,yes,yes
 GUI,GUIHorzList,native,yes,46,1,yes,yes
@@ -560,7 +560,7 @@ GUI,fntDefaultFont,,yes,45,1,yes,yes
 GUI,ExtendedConsole,,yes,46,1,yes,yes
 GUI,GUITitleBar,native,yes,46,1,yes,yes
 GUI,GUIProgressBar,native,yes,46,1,yes,yes
-GUI,PropertyManagerBase,abstract native,no,46,1,yes,n/a
+GUI,PropertyManagerBase,abstract native,yes,46,1,yes,yes
 GUI,GUIMultiColumnListBox,native,yes,47,1,yes,yes
 GamePlay,ScriptedController,native,yes,46,1,yes,yes
 GamePlay,ScriptedAction,abstract collapsecategories editinlinenew hidecategories(object) native,yes,46,1,yes,yes
@@ -742,7 +742,7 @@ GamePlay,Spotlight,,yes,46,1,yes,yes
 GamePlay,CameraTextureClient,placeable,yes,47,1,yes,yes
 GamePlay,SP_IntVar,,yes,47,1,yes,yes
 GamePlay,BumpSpecularShader,,yes,46,1,yes,yes
-GamePlay,BumpShader,,no,46,1,yes,n/a
+GamePlay,BumpShader,,yes,46,1,yes,yes
 GamePlay,BlockPlayer,,yes,46,1,yes,yes
 GamePlay,BlockMonsters,,yes,46,1,yes,yes
 GamePlay,BlockedPath,placeable,yes,46,1,yes,yes
@@ -841,7 +841,7 @@ IpDrv,MasterServerClient,native,yes,47,1,yes,yes
 Sharpeffects,SE_BarrelHit,,yes,45,1,yes,yes
 Sharpeffects,Barrel_Explode,,yes,45,1,yes,yes
 Sharpeffects,barrel_damage,,yes,45,1,yes,yes
-Sharpeffects,SE_RandomSpawn,placeable,no,46,1,yes,n/a
+Sharpeffects,SE_RandomSpawn,placeable,yes,46,1,yes,yes
 Sharpeffects,SE_RandomTrigger,placeable,yes,46,1,yes,yes
 Sharpeffects,SE_RibbonDeviceMuzzleEmitter,,yes,45,1,yes,yes
 Sharpeffects,SE_RockImpact,,yes,45,1,yes,yes
@@ -1154,7 +1154,7 @@ StargateContent,ACTION_SquadMoveToPlayer,,yes,47,1,yes,yes
 StargateContent,AlarmLight,,yes,47,1,yes,yes
 StargateContent,AttachmentP90Weap,config(tweak_weapons_p90),yes,47,1,yes,yes
 StargateContent,BigReplicator,,yes,45,1,yes,yes
-StargateContent,BotScarab,config(tweak_pawns_scarab),no,47,1,yes,n/a
+StargateContent,BotScarab,config(tweak_pawns_scarab),yes,47,1,yes,yes
 StargateContent,C4Pickup,config(tweak_weapons_c4weapon),yes,46,1,yes,yes
 StargateContent,CaptainStaffWeaponDamage,,yes,46,1,yes,yes
 StargateContent,DemoSGTeamRoster,,yes,46,1,yes,yes
@@ -1176,7 +1176,7 @@ StargateContent,Jacob_Selmak,config(tweak_pawns_jacobselmak),yes,45,1,yes,yes
 StargateContent,StargateAmmoPickup,,yes,46,1,yes,yes
 StargateContent,MediumGreenReplicator,,yes,45,1,yes,yes
 StargateContent,MediumPurpleReplicator,,yes,45,1,yes,yes
-StargateContent,PickupMessagePlus_Weapon,,no,47,1,yes,n/a
+StargateContent,PickupMessagePlus_Weapon,,yes,47,1,yes,yes
 StargateContent,PteroBossBot,config(tweak_pawns_pteroboss),yes,47,1,yes,yes
 StargateContent,ReetouMeleeAttack,config(tweak_weapons_reetoumelee),yes,46,1,yes,yes
 StargateContent,ReetouWeaponDamage,,yes,46,1,yes,yes
@@ -1279,7 +1279,7 @@ StargateContent,ReplicatorQueen,config(tweak_pawns_replicatorqueen),yes,46,1,yes
 StargateContent,ReetouWeaponProjectile,config(tweak_weapons_reetouweapon),yes,46,1,yes,yes
 StargateContent,ReetouWeaponAttachment,,yes,46,1,yes,yes
 StargateContent,ReetouVoicePack,notplaceable,yes,46,1,yes,yes
-StargateContent,ReetouSuperMeleeAmmo,config(tweak_weapons_reetoudevice),no,46,1,yes,n/a
+StargateContent,ReetouSuperMeleeAmmo,config(tweak_weapons_reetoudevice),yes,46,1,yes,yes
 StargateContent,ZatGunAmmo_JaffaCaptain,config(tweak_weapons_zatgunjaffacaptain),yes,46,1,yes,yes
 StargateContent,ZatGunAmmo_Weak,config(tweak_weapons_zatgunweak),yes,46,1,yes,yes
 StargateContent,ReetouDeviceSpray,config(tweak_weapons_reetoudevice),yes,47,1,yes,yes
@@ -1293,9 +1293,9 @@ StargateContent,PistolPickup,config(tweak_weapons_pistol),yes,45,1,yes,yes
 StargateContent,PistolMeleeAmmo,config(tweak_weapons_pistol),yes,46,1,yes,yes
 StargateContent,PistolAttachment,config(tweak_weapons_pistol),yes,46,1,yes,yes
 StargateContent,PistolAmmo,config(tweak_weapons_pistol),yes,46,1,yes,yes
-StargateContent,ZatPulse_JaffaCaptain,config(tweak_weapons_zatgunjaffacaptain),no,46,1,yes,n/a
+StargateContent,ZatPulse_JaffaCaptain,config(tweak_weapons_zatgunjaffacaptain),yes,46,1,yes,yes
 StargateContent,P90Torch,config(tweak_weapons_p90torch),yes,46,1,yes,yes
-StargateContent,ZatPulse_Weak,config(tweak_weapons_zatgunweak),no,46,1,yes,n/a
+StargateContent,ZatPulse_Weak,config(tweak_weapons_zatgunweak),yes,46,1,yes,yes
 StargateContent,P90Ammo,config(tweak_weapons_p90),yes,45,1,yes,yes
 StargateContent,ONeillVoicePack,notplaceable,yes,46,1,yes,yes
 StargateContent,Oma,config(tweak_pawns_oma),yes,45,1,yes,yes
@@ -1311,7 +1311,7 @@ StargateContent,Jonas,config(tweak_pawns_jonas),yes,45,1,yes,yes
 StargateContent,JaffaSerpentM,config(tweak_pawns_jaffabase),yes,46,1,yes,yes
 StargateContent,JaffaSerpentH,config(tweak_pawns_jaffabase),yes,46,1,yes,yes
 StargateContent,JaffaMVoicePack,notplaceable,yes,46,1,yes,yes
-StargateContent,JaffaKreeStaffWeaponProjectile,config(tweak_weapons_jaffakreestaffweapon),no,46,1,yes,n/a
+StargateContent,JaffaKreeStaffWeaponProjectile,config(tweak_weapons_jaffakreestaffweapon),yes,46,1,yes,yes
 StargateContent,JaffaKreeStaffWeaponMeleeAmmo,config(tweak_weapons_jaffakreestaffweapon),yes,46,1,yes,yes
 StargateContent,JaffaKreeStaffWeaponAmmo,config(tweak_weapons_jaffakreestaffweapon),yes,46,1,yes,yes
 StargateContent,JaffaJackalM,config(tweak_pawns_jaffabase),yes,46,1,yes,yes
@@ -1320,20 +1320,20 @@ StargateContent,JaffaHorusM,config(tweak_pawns_jaffabase),yes,46,1,yes,yes
 StargateContent,JaffaHorusH,config(tweak_pawns_jaffabase),yes,46,1,yes,yes
 StargateContent,JaffaHelmetAttachment,,yes,47,1,yes,yes
 StargateContent,JaffaGrunt,config(tweak_pawns_jaffagrunt),yes,46,1,yes,yes
-StargateContent,JaffaCaptainVoicePack,notplaceable,no,46,1,yes,n/a
+StargateContent,JaffaCaptainVoicePack,notplaceable,yes,46,1,yes,yes
 StargateContent,JacksonVoicePack,notplaceable,yes,46,1,yes,yes
 StargateContent,HandOfLightMeleeAmmo,config(tweak_weapons_handoflight),yes,45,1,yes,yes
 StargateContent,HandOfLightAttachment,,yes,46,1,yes,yes
 StargateContent,HandOfLightAmmo,config(tweak_weapons_handoflight),yes,45,1,yes,yes
 StargateContent,HANDOFLIGHT,config(tweak_weapons_handoflight),yes,46,1,yes,yes
-StargateContent,HaakenWeaponProjectile_Bot,config(tweak_weapons_haakenweaponbot),no,46,1,yes,n/a
+StargateContent,HaakenWeaponProjectile_Bot,config(tweak_weapons_haakenweaponbot),yes,46,1,yes,yes
 StargateContent,HaakenWeaponAmmo_Bot,config(tweak_weapons_haakenweaponbot),yes,46,1,yes,yes
-StargateContent,HaakenWarriorVoicePack,notplaceable,no,46,1,yes,n/a
+StargateContent,HaakenWarriorVoicePack,notplaceable,yes,46,1,yes,yes
 StargateContent,HaakenSwordDamage,,yes,46,1,yes,yes
 StargateContent,HaakenMK2WeaponPickup,config(tweak_weapons_haakenweapon),yes,45,1,yes,yes
 StargateContent,HaakenMK2WeaponAttachment,,yes,46,1,yes,yes
 StargateContent,HaakenMK1WeaponPickup,config(tweak_weapons_haakenweapon),yes,45,1,yes,yes
-StargateContent,HaakenLeaderVoicePack,notplaceable,no,46,1,yes,n/a
+StargateContent,HaakenLeaderVoicePack,notplaceable,yes,46,1,yes,yes
 StargateContent,HaakenLeader,config(tweak_pawns_haakenleader),yes,46,1,yes,yes
 StargateContent,GrenadeMeleeAmmo,config(tweak_weapons_grenade),yes,45,1,yes,yes
 StargateContent,GrahamCoulder,config(tweak_pawns_grahamcoulder),yes,45,1,yes,yes
@@ -1347,7 +1347,7 @@ StargateContent,GoaDropTurretProjectile,config(tweak_weapons_goadropturretgun),y
 StargateContent,GoaDropTurretGunAmmo,config(tweak_weapons_goadropturretgun),yes,45,1,yes,yes
 StargateContent,GoaDropTurretGun,config(tweak_weapons_goadropturretgun),yes,46,1,yes,yes
 StargateContent,GoaAutoTurretMK3GunProjectile,config(tweak_weapons_goaautoturretmk3gun),yes,46,1,yes,yes
-StargateContent,GoaAutoTurretMk3GunDamage,,no,46,1,yes,n/a
+StargateContent,GoaAutoTurretMk3GunDamage,,yes,46,1,yes,yes
 StargateContent,GoaAutoTurretMK3GunAmmo,config(tweak_weapons_goaautoturretmk3gun),yes,46,1,yes,yes
 StargateContent,GoaAutoTurretMK3Gun,config(tweak_weapons_goaautoturretmk3gun),yes,46,1,yes,yes
 StargateContent,GoaAutoTurretGunProjectile,config(tweak_weapons_goaautoturretgun),yes,46,1,yes,yes
@@ -1358,8 +1358,8 @@ StargateContent,FragGrenadeProjectile,config(tweak_weapons_fraggrenade),yes,47,1
 StargateContent,FragGrenadeAttachment,,yes,46,1,yes,yes
 StargateContent,FragGrenadeAmmo,config(tweak_weapons_fraggrenade),yes,46,1,yes,yes
 StargateContent,FemaleDoctor,config(tweak_pawns_femaledoctor),yes,45,1,yes,yes
-StargateContent,ExtreniteWeaponProjectile_Enemy,config(tweak_weapons_extreniteweaponbot),no,45,1,yes,n/a
-StargateContent,ExtreniteWeaponProjectileAlt_Enemy,config(tweak_weapons_extreniteweaponbot),no,45,1,yes,n/a
+StargateContent,ExtreniteWeaponProjectile_Enemy,config(tweak_weapons_extreniteweaponbot),yes,45,1,yes,yes
+StargateContent,ExtreniteWeaponProjectileAlt_Enemy,config(tweak_weapons_extreniteweaponbot),yes,45,1,yes,yes
 StargateContent,ExtreniteWeaponProjectileAlt,config(tweak_weapons_extreniteweapon),yes,46,1,yes,yes
 StargateContent,ExtreniteWeaponProjectile,config(tweak_weapons_extreniteweapon),yes,46,1,yes,yes
 StargateContent,ExtreniteWeaponPickup,config(tweak_weapons_extreniteweapon),yes,45,1,yes,yes
@@ -1466,7 +1466,7 @@ StargateContent,SQUAD_DropTurret_Horus,,yes,45,1,yes,yes
 StargateContent,SQUAD_BloodyGrahamCoulder,,yes,45,1,yes,yes
 StargateContent,SQUAD_Anubis,,yes,45,1,yes,yes
 StargateContent,SniperTrail,,yes,45,1,yes,yes
-StargateContent,SniperRifleProjectile,,no,45,1,yes,n/a
+StargateContent,SniperRifleProjectile,,yes,45,1,yes,yes
 StargateContent,SniperRifleDamage,,yes,46,1,yes,yes
 StargateContent,ShieldPickup,,yes,47,1,yes,yes
 StargateContent,SGTeamRoster,,yes,46,1,yes,yes
@@ -1504,7 +1504,7 @@ StargateContent,InteractionHands,config(tweak_weapons_interactionhands),yes,46,1
 StargateContent,HealthPickup,,yes,47,1,yes,yes
 StargateContent,HackingPawn,,yes,46,1,yes,yes
 StargateContent,HackingPanel,,yes,46,1,yes,yes
-StargateContent,HaakenWeaponProjectileFull_Bot,config(tweak_weapons_haakenweaponbot),no,46,1,yes,n/a
+StargateContent,HaakenWeaponProjectileFull_Bot,config(tweak_weapons_haakenweaponbot),yes,46,1,yes,yes
 StargateContent,HaakenMK2Weapon_Bot,config(tweak_weapons_haakenweaponbot),yes,46,1,yes,yes
 StargateContent,GrenadeSand,,yes,46,1,yes,yes
 StargateContent,GoaAutoTurretMK3Pawn,config(tweak_pawns_goaautoturret),yes,45,1,yes,yes
@@ -1584,9 +1584,9 @@ StargateGame,UITextBox,config(tweak_misc_stargatehud),yes,48,1,yes,yes
 StargateGame,SquadAISG,config(tweak_misc_botbase),yes,48,1,yes,yes
 StargateGame,StargateVehiclePassenger,notplaceable,yes,89,1,yes,yes
 StargateGame,UnrealScriptedSequence,native,yes,49,1,yes,yes
-StargateGame,GameMenu,,no,48,1,yes,n/a
+StargateGame,GameMenu,,yes,48,1,yes,yes
 StargateGame,ShieldBelt,config(tweak_misc_shieldbelt),yes,49,1,yes,yes
-StargateGame,VoiceSet,notplaceable,no,48,1,yes,n/a
+StargateGame,VoiceSet,notplaceable,yes,48,1,yes,yes
 StargateGame,StargateVoicePack,notplaceable,yes,49,1,yes,yes
 StargateGame,TeamAI,allowsavegame,yes,49,1,yes,yes
 StargateGame,StoryModeGame,,yes,48,1,yes,yes
@@ -1642,12 +1642,12 @@ StargateGame,VehicleWeapon,,yes,60,1,yes,yes
 StargateGame,SGScreenBloom,collapsecategories editinlinenew native noexport,yes,49,1,yes,yes
 StargateGame,NotificationManager,config(tweak_misc_stargatehud),yes,48,1,yes,yes
 StargateGame,RechargingAmmo,,yes,48,1,yes,yes
-StargateGame,StringMessagePlus,,no,48,1,yes,n/a
+StargateGame,StringMessagePlus,,yes,48,1,yes,yes
 StargateGame,SGFontInfo,native,yes,49,1,yes,yes
 StargateGame,SayMessagePlus,,yes,49,1,yes,yes
 StargateGame,ExplosiveMeshActor,notplaceable,yes,49,1,yes,yes
 StargateGame,TeamSayMessagePlus,,yes,49,1,yes,yes
-StargateGame,TeamMemberStatusIcon,config(tweak_misc_stargatehud),no,48,1,yes,n/a
+StargateGame,TeamMemberStatusIcon,config(tweak_misc_stargatehud),yes,48,1,yes,yes
 StargateGame,GravCraneCorner,,yes,69,1,yes,yes
 StargateGame,StaticMenuPane,,yes,48,1,yes,yes
 StargateGame,TeamDeathMatch,,yes,49,1,yes,yes
@@ -1664,7 +1664,7 @@ StargateGame,HitEffectManager,,yes,48,1,yes,yes
 StargateGame,GravCraneConsoleScreen,,yes,49,1,yes,yes
 StargateGame,ShadowManager,native notplaceable,yes,48,1,yes,yes
 StargateGame,AutosaveCheckpoint,placeable,yes,49,1,yes,yes
-StargateGame,WarpZoneInfoTimed,,no,49,1,yes,n/a
+StargateGame,WarpZoneInfoTimed,,yes,49,1,yes,yes
 StargateGame,GoauldConsoleTrigger,placeable,yes,49,1,yes,yes
 StargateGame,GravCraneConsole,,yes,69,1,yes,yes
 StargateGame,Influence,,yes,49,1,yes,yes
@@ -1707,14 +1707,14 @@ StargateGame,WaterSurface,config(tweak_surfaces_watersurface),yes,47,1,yes,yes
 StargateGame,VictimMessage,,yes,49,1,yes,yes
 StargateGame,VentSurface,config(tweak_surfaces_ventsurface),yes,47,1,yes,yes
 StargateGame,VehicleWaypoint,,yes,47,1,yes,yes
-StargateGame,TeamScoreboard,,no,49,1,yes,n/a
+StargateGame,TeamScoreboard,,yes,49,1,yes,yes
 StargateGame,StartupMessage,,yes,49,1,yes,yes
 StargateGame,StargateGameReplicationInfo,,yes,46,1,yes,yes
 StargateGame,StargateDeathMessage,,yes,49,1,yes,yes
 StargateGame,StargateDamageType,abstract,yes,47,1,yes,yes
 StargateGame,SnowSurface,config(tweak_surfaces_snowsurface),yes,47,1,yes,yes
 StargateGame,SGTeamAI,,yes,46,1,yes,yes
-StargateGame,SGPlayerInput,,no,49,1,yes,n/a
+StargateGame,SGPlayerInput,,yes,49,1,yes,yes
 StargateGame,SG1ShieldBelt,config(tweak_misc_sg1shieldbelt),yes,48,1,yes,yes
 StargateGame,SG1HealthRegenerator,config(tweak_misc_botbase),yes,47,1,yes,yes
 StargateGame,SandSurface,config(tweak_surfaces_sandsurface),yes,47,1,yes,yes
@@ -1772,7 +1772,7 @@ StargateGame,StargateTeamHUD,,yes,48,1,yes,yes
 StargateGame,StargateRechargeWeapons,,yes,60,1,yes,yes
 StargateGame,StargateProjectile,,yes,49,1,yes,yes
 StargateGame,StargatePassengerTrigger,notplaceable,yes,49,1,yes,yes
-StargateGame,StargateMutator,,no,49,1,yes,n/a
+StargateGame,StargateMutator,,yes,49,1,yes,yes
 StargateGame,StargateLockedObjective,placeable,yes,47,1,yes,yes
 StargateGame,StargateDestroyableObjective,placeable,yes,47,1,yes,yes
 StargateGame,StargateArmor,,yes,49,1,yes,yes
@@ -1781,7 +1781,7 @@ StargateGame,SkinSwapUseTrigger,placeable,yes,49,1,yes,yes
 StargateGame,SGVoicePackExtended,notplaceable,yes,48,1,yes,yes
 StargateGame,SGServerLoading,config(user),yes,49,1,yes,yes
 StargateGame,SGScreenComboFlash,collapsecategories editinlinenew,yes,47,1,yes,yes
-StargateGame,SGSceneManager,,no,49,1,yes,n/a
+StargateGame,SGSceneManager,,yes,49,1,yes,yes
 StargateGame,SGPlayerOrders,,yes,48,1,yes,yes
 StargateGame,SGOrderUse,editinlinenew,yes,47,1,yes,yes
 StargateGame,SGOrderTakePoint,editinlinenew,yes,47,1,yes,yes
@@ -1804,7 +1804,7 @@ StargateGame,ReplicatorHUD,config,yes,48,1,yes,yes
 StargateGame,RepAcidHitsWall,,yes,49,1,yes,yes
 StargateGame,RefractionCamera,,yes,49,1,yes,yes
 StargateGame,RedFlagBase,placeable,yes,47,1,yes,yes
-StargateGame,MultiSkyZoneInfo,,no,49,1,yes,n/a
+StargateGame,MultiSkyZoneInfo,,yes,49,1,yes,yes
 StargateGame,MetalImpact,,yes,47,1,yes,yes
 StargateGame,LinkedTacticalTarget,,yes,47,1,yes,yes
 StargateGame,LimitationVolume,,yes,49,1,yes,yes
@@ -1812,7 +1812,7 @@ StargateGame,LastManTeamGame,,yes,49,1,yes,yes
 StargateGame,LastManStandingGame,,yes,49,1,yes,yes
 StargateGame,LastManScoreboard,,yes,49,1,yes,yes
 StargateGame,KarmaTowActor,allowsavegame placeable,yes,69,1,yes,yes
-StargateGame,ItemMessagePlus,,no,47,1,yes,n/a
+StargateGame,ItemMessagePlus,,yes,47,1,yes,yes
 StargateGame,HOLScreenEffect,,yes,46,1,yes,yes
 StargateGame,HOLEffect,,yes,47,1,yes,yes
 StargateGame,HighlightStaticMeshActor,,yes,47,1,yes,yes
@@ -1821,7 +1821,7 @@ StargateGame,FORMATION_4_Line,,yes,46,1,yes,yes
 StargateGame,FORMATION_4_Diamond,,yes,46,1,yes,yes
 StargateGame,FadeScreenEffect,,yes,46,1,yes,yes
 StargateGame,DustStormVolume,,yes,49,1,yes,yes
-StargateGame,DMMapList,config,no,47,1,yes,n/a
+StargateGame,DMMapList,config,yes,47,1,yes,yes
 StargateGame,DisplayActor,,yes,46,1,yes,yes
 StargateGame,DirtWheel,,yes,47,1,yes,yes
 StargateGame,DirtImpact,,yes,47,1,yes,yes
@@ -1829,7 +1829,7 @@ StargateGame,CTFScoreboard,,yes,49,1,yes,yes
 StargateGame,CTFGame,,yes,49,1,yes,yes
 StargateGame,CTFFlagMesh,placeable,yes,48,1,yes,yes
 StargateGame,Constructions,,yes,46,1,yes,yes
-StargateGame,BotRep,,no,48,1,yes,n/a
+StargateGame,BotRep,,yes,48,1,yes,yes
 StargateGame,BotLite,,yes,48,1,yes,yes
 StargateGame,BotLeader,,yes,46,1,yes,yes
 StargateGame,BlueFlagBase,placeable,yes,47,1,yes,yes
@@ -1871,7 +1871,7 @@ StargateGame,FarClipChange,native placeable,yes,48,1,yes,yes
 StargateGame,SubActionDepthOfField,collapsecategories native,yes,49,1,yes,yes
 StargateMenus,SGPageBase,,yes,46,1,yes,yes
 StargateMenus,RightLockingMenuPanel,,yes,46,1,yes,yes
-StargateMenus,SavedGameInfo,,no,46,1,yes,n/a
+StargateMenus,SavedGameInfo,,yes,46,1,yes,yes
 StargateMenus,RightLockingPanel,,yes,46,1,yes,yes
 StargateMenus,SaveGamePanel,,yes,46,1,yes,yes
 StargateMenus,CharacterSelectionPanel,,yes,46,1,yes,yes
@@ -1888,8 +1888,8 @@ StargateMenus,GameModeSelectionPanel,,yes,46,1,yes,yes
 StargateMenus,SelectPawnPanel,config(tweak_mp_gamemodes),yes,46,1,yes,yes
 StargateMenus,VirtualKeyboardPanel,,yes,46,1,yes,yes
 StargateMenus,InGameMenu,,yes,46,1,yes,yes
-StargateMenus,FullSlidingPanel,,no,45,1,yes,n/a
-StargateMenus,ProfileList,,no,46,1,yes,n/a
+StargateMenus,FullSlidingPanel,,yes,45,1,yes,yes
+StargateMenus,ProfileList,,yes,46,1,yes,yes
 StargateMenus,OptionsEditBase,,yes,46,1,yes,yes
 StargateMenus,SavedGameList,,yes,46,1,yes,yes
 StargateMenus,VirtualKeyboardPage,,yes,46,1,yes,yes
@@ -1932,29 +1932,29 @@ StargateMenus,XBoxLiveServerSelectionPanel,,yes,45,1,yes,yes
 StargateMenus,SaveGameMenu,,yes,46,1,yes,yes
 StargateMenus,NotYetImplementedPage,,yes,46,1,yes,yes
 StargateMenus,NoMatchFoundPage,,yes,46,1,yes,yes
-StargateMenus,MultiplayerServerPanel,,no,46,1,yes,n/a
+StargateMenus,MultiplayerServerPanel,,yes,46,1,yes,yes
 StargateMenus,MultiplayerMapFileList,,yes,46,1,yes,yes
 StargateMenus,MapFileList,,yes,47,1,yes,yes
 StargateMenus,InGameScoreboard,,yes,46,1,yes,yes
 StargateMenus,HintScreen,,yes,46,1,yes,yes
 StargateMenus,XBoxLiveServerSelect,,yes,46,1,yes,yes
-StargateMenus,XBoxLiveBackDrop,,no,45,1,yes,n/a
+StargateMenus,XBoxLiveBackDrop,,yes,45,1,yes,yes
 StargateMenus,WaitingForPlayers,,yes,46,1,yes,yes
 StargateMenus,SinglePlayerNewGame,,yes,47,1,yes,yes
 StargateMenus,SinglePlayerMenu,,yes,46,1,yes,yes
-StargateMenus,SinglePlayerLoadGame,,no,46,1,yes,n/a
+StargateMenus,SinglePlayerLoadGame,,yes,46,1,yes,yes
 StargateMenus,SelectTeamPage,config(tweak_mp_gamemodes),yes,46,1,yes,yes
-StargateMenus,SelectTeamListBox,,no,45,1,yes,n/a
+StargateMenus,SelectTeamListBox,,yes,45,1,yes,yes
 StargateMenus,SelectPawnPage,config(tweak_mp_gamemodes),yes,46,1,yes,yes
 StargateMenus,ReturnToMainPage,,yes,46,1,yes,yes
 StargateMenus,QuickLoadMapTempPage,,yes,46,1,yes,yes
 StargateMenus,OverwriteSavedGamePage,,yes,47,1,yes,yes
 StargateMenus,OptionsPage,,yes,47,1,yes,yes
 StargateMenus,OptionsEditVideo,,yes,47,1,yes,yes
-StargateMenus,OptionsEditControls,,no,45,1,yes,n/a
+StargateMenus,OptionsEditControls,,yes,45,1,yes,yes
 StargateMenus,OptionsEditAudio,,yes,47,1,yes,yes
 StargateMenus,OptionsEditAppearance,,yes,47,1,yes,yes
-StargateMenus,MultiplayerSelectProfile,,no,47,1,yes,n/a
+StargateMenus,MultiplayerSelectProfile,,yes,47,1,yes,yes
 StargateMenus,MultiplayerMapSelectionPanel,,yes,47,1,yes,yes
 StargateMenus,MultiplayerMapSelect,,yes,47,1,yes,yes
 StargateMenus,MultiplayerGameSelect,,yes,46,1,yes,yes
@@ -1962,10 +1962,10 @@ StargateMenus,MultiplayerCharSelect,,yes,46,1,yes,yes
 StargateMenus,InGameInfoScreen,,yes,46,1,yes,yes
 StargateMenus,ExtrasPage,,yes,46,1,yes,yes
 StargateMenus,ErrorPage,,yes,46,1,yes,yes
-StargateMenus,EnterProfileNamePage,,no,47,1,yes,n/a
-StargateMenus,EnterFriendNamePage,,no,47,1,yes,n/a
+StargateMenus,EnterProfileNamePage,,yes,47,1,yes,yes
+StargateMenus,EnterFriendNamePage,,yes,47,1,yes,yes
 StargateMenus,CreditsPage,,yes,46,1,yes,yes
-StargateMenus,CreateNewProfile,,no,47,1,yes,n/a
+StargateMenus,CreateNewProfile,,yes,47,1,yes,yes
 StargateMenus,ConnectPanel,,yes,46,1,yes,yes
 StargateVehicles,AlkeshBomber,config(tweak_vehicles_alkeshbomber) native,yes,46,1,yes,yes
 StargateVehicles,GoauldDrone,config(tweak_vehicles_goaulddrone) native,yes,45,1,yes,yes
@@ -1996,7 +1996,7 @@ StargateVehicles,DeathGliderBot,config(tweak_vehicles_deathglider) native,yes,46
 StargateVehicles,GatlingGunAttachment,config(tweak_weapons_hummveegatlinggun),yes,47,1,yes,yes
 StargateVehicles,APCM60Gun,config(tweak_weapons_apcm60gun),yes,46,1,yes,yes
 StargateVehicles,SemektetMortarGunProjectile,config(tweak_vehicles_semektet),yes,46,1,yes,yes
-StargateVehicles,AirborneTurretController,,no,47,1,yes,n/a
+StargateVehicles,AirborneTurretController,,yes,47,1,yes,yes
 StargateVehicles,HummveeTurretRear,abstract,yes,47,1,yes,yes
 StargateVehicles,VehicleRemoteTurret,abstract,yes,46,1,yes,yes
 StargateVehicles,SemektetAttachment,,yes,47,1,yes,yes
@@ -2137,8 +2137,8 @@ Stargateeffects,Pock,,yes,45,1,yes,yes
 Stargateeffects,Pot_2_Smash,,yes,45,1,yes,yes
 Stargateeffects,Pot_Smash,,yes,45,1,yes,yes
 Stargateeffects,ReetouWeaponProjectileEmitter,,yes,45,1,yes,yes
-Stargateeffects,RepChip,,no,46,1,yes,n/a
-Stargateeffects,RepChipEmitter,,no,46,1,yes,n/a
+Stargateeffects,RepChip,,yes,46,1,yes,yes
+Stargateeffects,RepChipEmitter,,yes,46,1,yes,yes
 Stargateeffects,RepQueenEnergyProjectileEmitter,,yes,45,1,yes,yes
 Stargateeffects,RepScarProjSmallest,,yes,45,1,yes,yes
 Stargateeffects,RingTransportEmitter,,yes,46,1,yes,yes
@@ -2189,7 +2189,7 @@ Stargateeffects,AlkeshBombEmitter,,yes,45,1,yes,yes
 UDebugMenu,UDebugMapList,,yes,47,1,yes,yes
 UDebugMenu,UDebugMapListBox,,yes,47,1,yes,yes
 UDebugMenu,UDebugMenuBar,,yes,46,1,yes,yes
-UDebugMenu,UDebugMapListCW,,no,46,1,yes,n/a
+UDebugMenu,UDebugMapListCW,,yes,46,1,yes,yes
 UDebugMenu,UDebugMapListWindow,,yes,46,1,yes,yes
 UDebugMenu,UDebugSmallLoadMapButton,,yes,47,1,yes,yes
 UDebugMenu,UDebugGraphWindow,,yes,46,1,yes,yes
@@ -2220,8 +2220,8 @@ UDebugMenu,UGraphBSPPage,config(bspoptions),yes,46,1,yes,yes
 UDebugMenu,UGraphBatchPage,config(batchoptions),yes,46,1,yes,yes
 UDebugMenu,UDebugVideoWindow,,yes,45,1,yes,yes
 UDebugMenu,UDebugVideoClient,,yes,46,1,yes,yes
-UDebugMenu,UDebugGraphCW,config(graphoptions),no,46,1,yes,n/a
-UDebugMenu,UDebugGraphClientScroll,,no,47,1,yes,n/a
+UDebugMenu,UDebugGraphCW,config(graphoptions),yes,46,1,yes,yes
+UDebugMenu,UDebugGraphClientScroll,,yes,47,1,yes,yes
 UDebugMenu,UDebugRootWindow,,yes,46,1,yes,yes
 UDebugMenu,UDebugBlueLookAndFeel,,yes,45,1,yes,yes
 UPreview,UPreviewMapListClient,,yes,45,1,yes,yes
@@ -2314,7 +2314,7 @@ UnrealEd,MeshEditProps,hidecategories(object) native,yes,43,1,yes,yes
 UnrealEd,NotifyProperties,collapsecategories hidecategories(object) native,yes,43,1,yes,yes
 UnrealEd,SequEditProps,hidecategories(object) native,yes,44,1,yes,yes
 UnrealEd,SkelPrefsEditProps,collapsecategories hidecategories(object) native,yes,44,1,yes,yes
-UnrealEd,UnrealEdEngine,native noexport transient,no,43,1,yes,n/a
+UnrealEd,UnrealEdEngine,native noexport transient,yes,43,1,yes,yes
 UnrealEd,BlendEditProps,hidecategories(object) native,yes,44,1,yes,yes
 UnrealEd,AnimEditProps,hidecategories(object) native,yes,44,1,yes,yes
 UnrealEd,AnimBrowserMesh,native,yes,43,1,yes,yes
