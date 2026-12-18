@@ -2883,6 +2883,29 @@ def plan_rename_cascade(specs, system=None, out=None):
     for pkgname, cls, newname in renames:
         probs = []
         low_owner = pkgname.lower()
+        ownf = next((f for f in sorted(os.listdir(system))
+                     if f.lower().endswith(".u") and f[:-2].lower() == low_owner), None)
+        if ownf is None:
+            probs.append("%s: the System directory carries no %s.u" % (pkgname, pkgname))
+        else:
+            opk = loaded.get(ownf[:-2])
+            if opk is None:
+                opk = Package(os.path.join(system, ownf))
+                opk.read_names()
+                opk.read_imports()
+                opk.read_exports()
+                loaded[ownf[:-2]] = opk
+            pat_o = re.compile(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(cls), re.I)
+            named_own = []
+            for c, v in class_texts(opk).items():
+                if c.lower() == cls.lower():
+                    continue
+                tx = v[0] if isinstance(v, (tuple, list)) else v
+                if tx and pat_o.search(tx):
+                    named_own.append(c)
+            if named_own:
+                probs.append("%s's own class text names %s: %s"
+                             % (pkgname, cls, ", ".join(sorted(named_own)[:3])))
         for f in sorted(os.listdir(system)):
             if not f.lower().endswith(".u"):
                 continue
