@@ -584,6 +584,30 @@ def search_end(data, pe, block, nexp, nimp, nnames, name_index, walked):
     return hits[0][0], hits[0][1], len(hits)
 
 
+def fill_bound(bound, prefixes, groups):
+    """Add the classes `class_record_bound.csv` has no row for, from two committed artifacts.
+
+    `class_prefixes.csv` carries every class's `prefix_end` (it agrees with the bound's `prefix_end` on all
+    2,204 rows the bound has, and its `block_start` is empty on the 110 classes that ship no defaults buffer),
+    and `class_group_rule.csv`'s closing-group `stop` is the block start for the rest: equal to the per-class
+    defaults start on the `defaults-start` rows and to the payload's lone `None` byte (`payload - 1`) on the
+    `payload-terminator` rows (338 of 338). A row is added only when both a `prefix_end` and a `stop` exist.
+    Mutates `bound` in place; returns the number of rows added.
+    """
+    added = 0
+    for r in prefixes:
+        key = (r["package"], r["class"])
+        if key in bound or not r.get("prefix_end"):
+            continue
+        g = groups.get(key)
+        if not g or not g.get("stop"):
+            continue
+        bound[key] = {"package": r["package"], "class": r["class"],
+                      "prefix_end": r["prefix_end"], "block_start": g["stop"]}
+        added += 1
+    return added
+
+
 def load_artifacts():
     def rows(name):
         with open(os.path.join(ROOT, "inventory", name), newline="", encoding="utf-8") as fh:
@@ -592,6 +616,10 @@ def load_artifacts():
     bound = {(r["package"], r["class"]): r for r in rows("class_record_" "bound.csv")
              if r["prefix_end"] and r["block_start"]}
     anchor = {(r["package"], r["class"]): r for r in rows("class_record_group_" "anchor.csv")}
+    # the 115 classes the bound has no row for: their prefix is in `class_prefixes.csv` and the closing
+    # group's `stop` (`class_group_rule.csv`) is the block start, so the record walks on all 2,319 classes
+    fill_bound(bound, rows("class_prefixes.csv"),
+               {(r["package"], r["class"]): r for r in rows("class_group_rule.csv")})
     return bound, anchor
 
 
@@ -1031,6 +1059,19 @@ def self_check():
     broken[pe + len(over) - FRONT_TAIL + 9] = 0x00          # `+0x88`'s second byte
     gotB = chain(bytes(broken), pe, pe + len(over) + 25, 9, 9, names_n, 1, stub)
     assert gotB["store_hits"] == 0, gotB
+    # the bound fallback: a class the bound file has no row for gets its prefix from `class_prefixes.csv`
+    # and its block from the closing group's `stop`; a row the bound already has is never moved, and a class
+    # whose prefix or stop is empty is skipped
+    bnd = {("P", "Kept"): {"package": "P", "class": "Kept", "prefix_end": "5", "block_start": "9"}}
+    added = fill_bound(bnd, [{"package": "P", "class": "Kept", "prefix_end": "5", "block_start": "9"},
+                             {"package": "P", "class": "New", "prefix_end": "4", "block_start": ""},
+                             {"package": "P", "class": "NoStop", "prefix_end": "4", "block_start": ""},
+                             {"package": "P", "class": "NoPrefix", "prefix_end": "", "block_start": ""}],
+                       {("P", "New"): {"stop": "88"}, ("P", "Kept"): {"stop": "9"},
+                        ("P", "NoPrefix"): {"stop": "77"}})
+    assert added == 1 and bnd[("P", "Kept")]["block_start"] == "9", (added, bnd)
+    assert bnd[("P", "New")] == {"package": "P", "class": "New", "prefix_end": "4", "block_start": "88"}, bnd
+    assert ("P", "NoStop") not in bnd and ("P", "NoPrefix") not in bnd, bnd
     print("ok   class-record-chain: the front, array and group close on a synthetic payload; a wrong name, an "
           "out-of-table reference, an out-of-grammar count and a short block all refuse; a block inside the group "
           "closes on the group's end and says the tag stream is unwitnessed; a nine-element array closes with its "

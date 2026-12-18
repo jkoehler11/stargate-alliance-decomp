@@ -19,8 +19,12 @@ AmbientCreatures,WanderingBirds,92,92,0,on-group-end,close,,,,,group-end,agree,1
 AmbientCreatures,WaterAmbientCreatures,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Core,Commandlet,88,88,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Core,HelloWorldCommandlet,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Core,Locale,,90,,no-start,close,,,,,group-end,withheld,0.0,0
+Core,Object,,80,,no-start,close,,,,,group-end,withheld,0.0,0
 Core,SimpleCommandlet,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Core,Subsystem,,91,,no-start,close,,,,,group-end,withheld,0.0,0
 Core,Time,,90,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Editor,AnimNotifyProps,,94,,no-start,close,,,,,group-end,withheld,0.0,0
 Editor,BrushBuilder,89,89,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Editor,ConeBuilder,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Editor,CubeBuilder,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -29,6 +33,7 @@ Editor,CylinderBuilder,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Editor,EditorEngine,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Editor,FractalTextureFactory,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Editor,LinearStairBuilder,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Editor,MaterialFactory,,92,,no-start,close,,,,,group-end,withheld,0.0,0
 Editor,RawMaterialFactory,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Editor,SheetBuilder,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Editor,SpiralStairBuilder,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -62,6 +67,7 @@ Engine,AnimNotify_Trigger,,107,,no-start,close (empty block),0,,1,0,empty,empty-
 Engine,AnnouncerQueueManager,200,200,0,on-group-end,close (group end),1,GapTime,8,0,one-tag,agree,1.0,0
 Engine,AnnouncerVoice,163,163,0,on-group-end,close (group end),1,AlternateFallbackSoundPackage,23,0,one-tag,agree,1.0,0
 Engine,AntiPortalActor,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Armor,,256,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,ArmorPickup,68,234,-166,early,close (empty block),0,,1,0,empty,disagree,0.5,0
 Engine,AutoDoor,99,99,0,on-group-end,close (group end),1,bCollideWhenPlacing,5,0,one-tag,agree,1.0,0
 Engine,AutoLadder,99,99,0,on-group-end,close (group end),1,bCollideWhenPlacing,5,0,one-tag,agree,1.0,0
@@ -71,12 +77,15 @@ Engine,B4SParser,,98,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,
 Engine,BackBufferTexture,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 Engine,BaseGUIController,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,BeamEmitter,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Bitmap,,93,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,BitmapMaterial,96,96,0,on-group-end,close (group end),1,MaterialType,7,0,one-tag,agree,1.0,0
 Engine,BlockingVolume,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,BroadcastHandler,763,763,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,Brush,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,CacheManager,,94,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,Camera,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,CameraEffect,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,CameraOverlay,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,0
 Engine,Canvas,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,ChatRoomMessage,111,111,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,CheatManager,,1984,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
@@ -95,9 +104,11 @@ Engine,Cubemap,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 Engine,DamRanOver,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,DamTypeTelefragged,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,DamageType,182,182,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Decal,,93,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,DecoCollideActor,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,DecoVolumeObject,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,Decoration,268,268,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,DecorationList,,97,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,DefaultPhysicsVolume,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,DemoRecSpectator,312,312,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,Door,470,470,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -151,6 +162,7 @@ Engine,KHinge,151,151,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,KRepulsor,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,KTire,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,KVehicle,626,626,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,KVehicleFactory,,107,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,KarmaParams,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,KarmaParamsCollision,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,KarmaParamsRBFull,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -162,6 +174,7 @@ Engine,LadderVolume,462,462,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,LevelGravityChange,131,131,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,LevelInfo,402,402,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,LevelLoadingView,99,99,0,on-group-end,close (group end),1,bDirectional,5,0,one-tag,agree,1.0,0
+Engine,LevelSummary,,94,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,LiftCenter,353,353,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,LiftExit,630,630,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,Light,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -172,19 +185,31 @@ Engine,Localizer,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,LogEntry,164,164,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,LookTarget,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,M3UParser,,108,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,Manifest,,94,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,MapList,,292,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 Engine,MapVolume,115,115,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,MapVolumeViewPoint,,96,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,MaplistManager,638,638,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,MaplistManagerBase,,99,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 Engine,MaplistRecord,,129,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 Engine,MatAction,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,MatActionWaitForEvent,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,0
 Engine,MatDemoActor,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,MatObject,,93,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,MatSubAction,96,96,0,on-group-end,close (group end),1,Desc,10,0,one-tag,agree,1.0,0
+Engine,MatchInfo,,93,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,Material,112,112,0,on-group-end,close (group end),1,DefaultMaterial,6,0,one-tag,agree,1.0,0
+Engine,MaterialSequence,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,0
+Engine,MaterialSwitch,,138,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,MaterialTrigger,115,115,0,on-group-end,close (group end),1,bCollideActors,5,0,one-tag,agree,1.0,0
 Engine,MeshEmitter,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,MeshObject,,95,,no-start,close,,,,,group-end,withheld,0.0,0
+Engine,MessagingSpectator,,140,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,MissionObjective,273,273,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Modifier,132,132,0,on-group-end,close,,,,,group-end,agree,1.0,0
+Engine,MotionBlur,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,0
 Engine,Mover,1085,1085,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Movie,,93,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,MovieTexture,95,95,0,on-group-end,close (group end),1,FrameRate,8,0,one-tag,agree,1.0,0
 Engine,MultiLayerSound,,156,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 Engine,MultiPassMaterial,106,106,0,on-group-end,close (group end),1,MaterialType,7,0,one-tag,agree,1.0,0
@@ -193,7 +218,10 @@ Engine,Mutator,568,568,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,NavigationPoint,225,225,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,Note,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,ObjectPool,,103,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,OpacityModifier,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,0
+Engine,Order,,94,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,PLSParser,,98,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,PSAdditiveDistortion,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,0
 Engine,PSBackBufferEffect,97,97,0,on-group-end,close (group end),1,PixelShaderType,5,0,one-tag,agree,1.0,0
 Engine,PSBlendedDistortionMaterial,99,99,0,on-group-end,close (group end),1,MaterialType,7,0,one-tag,agree,1.0,0
 Engine,PSBloomSelectMaterial,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -201,18 +229,24 @@ Engine,PSBlurMaterial,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,PSBump,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,PSBumpBSP,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,PSBumpSpecular,101,101,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PSBumpSpecularBSP,102,102,0,on-group-end,close,,,,,group-end,agree,1.0,0
 Engine,PSDepthOfFieldMaterial,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,PSDistortionBaseMaterial,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PSDistortionMaterial,,100,,no-start,close,,,,,group-end,withheld,0.0,0
+Engine,PSEmissiveConstColor,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,0
 Engine,PSEmissiveShader,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,PSLuminanceTexIndexMaterial,96,96,0,on-group-end,close (group end),1,PixelShaderType,5,0,one-tag,agree,1.0,0
+Engine,PSModulatedDistortionMaterial,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,0
 Engine,PSMotionBlurMaterial,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,PSRefractionMaterial,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,PSReplicatorVision,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,PSShieldMaterial,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,PSSimple,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,PSSubtractiveDistortion,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,0
 Engine,PSUseTexIndexMaterial,98,98,0,on-group-end,close (group end),1,PixelShaderType,5,0,one-tag,agree,1.0,0
 Engine,PSVDM,102,102,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,PSWater,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Palette,,94,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,ParticleEmitter,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,ParticleMaterial,97,97,0,on-group-end,close (group end),1,MaterialType,7,0,one-tag,agree,1.0,0
 Engine,PathNode,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -234,15 +268,20 @@ Engine,PlaylistParserBase,127,127,0,on-group-end,close (group end),1,SpecialChar
 Engine,PolyMarker,95,95,0,on-group-end,close (group end),1,bEdShouldSnap,5,0,one-tag,agree,1.0,0
 Engine,PotShotAttackPoint,97,97,0,on-group-end,close (group end),1,CollisionRadius,7,0,one-tag,agree,1.0,0
 Engine,PotentialClimbWatcher,,165,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,Powerups,,330,,no-start,close,,,,,group-end,withheld,0.0,0
+Engine,PrecacheHack,,95,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,ProceduralSound,,97,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 Engine,Projectile,755,755,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,Projector,148,148,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,ProjectorMaterial,98,98,0,on-group-end,close (group end),1,MaterialType,7,0,one-tag,agree,1.0,0
 Engine,RandomPitch,116,116,0,on-group-end,close (group end),1,PitchRange,19,0,one-tag,agree,1.0,0
+Engine,RandomPlay,,156,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,RandomVolume,116,116,0,on-group-end,close (group end),1,VolumeRange,19,0,one-tag,agree,1.0,0
+Engine,ReachSpec,,94,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,RenderedMaterial,,94,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 Engine,ReplicationInfo,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,ReplicatorPathNode,101,101,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Resource,,93,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,RoadPathNode,101,101,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,SGInteraction,148,148,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,SGUseTrigger,206,206,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -258,6 +297,8 @@ Engine,ScoreBoard,496,496,0,on-group-end,close (group end),1,HudClass,5,0,one-ta
 Engine,Scout,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,Screenplay,779,779,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,ScriptEvent,,224,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,ScriptObject,,94,,no-start,close,,,,,group-end,withheld,0.0,0
+Engine,ScriptScene,,324,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,ScriptedTexture,,97,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 Engine,Security,,130,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 Engine,Shader,241,241,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -272,13 +313,18 @@ Engine,SoundModifier,,123,,no-start,close (empty block),0,,1,0,empty,empty-block
 Engine,SoundTrigger,114,114,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,SparkEmitter,97,97,0,on-group-end,close (group end),1,LineSegmentsRange,19,0,one-tag,agree,1.0,0
 Engine,Speech,139,139,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Spline,,95,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,SpriteEmitter,97,97,0,on-group-end,close (group end),1,ProjectionNormal,17,0,one-tag,agree,1.0,0
+Engine,StatGraphics,,93,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,StaticMeshActor,164,164,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,StationaryWeapons,142,142,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,StatsQuery,,104,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,StatsWrite,,93,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,Stream,136,136,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,StreamBase,,93,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,StreamCommandlet,,97,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 Engine,StreamInteraction,394,394,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,StreamInterface,,96,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,StreamPlaylist,267,267,0,on-group-end,close (group end),1,bNeedSave,5,0,one-tag,agree,1.0,0
 Engine,StreamPlaylistManager,477,477,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,StreamTag,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
@@ -294,17 +340,23 @@ Engine,SubActionShowText,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,SubActionSubTitle,97,97,0,on-group-end,close (group end),1,Desc,15,0,one-tag,agree,1.0,0
 Engine,SubActionTrigger,97,97,0,on-group-end,close (group end),1,Desc,14,0,one-tag,agree,1.0,0
 Engine,Suicided,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,Surface,,775,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,SurfaceInfo,824,824,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,TeamInfo,466,466,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,Teleporter,683,683,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,TerrainInfo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,TerrainMaterial,,98,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 Engine,TestInfo,422,422,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,TestObj,,94,,no-start,close,,,,,group-end,withheld,0.0,0
+Engine,TexCoordSource,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,0
 Engine,TexEnvMap,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,TexMatrix,,99,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,TexModifier,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,TexOscillator,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,TexOscillatorTriggered,136,136,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,TexPanner,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,0
 Engine,TexPannerTriggered,136,136,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,TexRotator,,100,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,TexScaler,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,TextToSpeechAlias,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,Texture,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -314,8 +366,11 @@ Engine,Trigger,455,455,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,TriggeredProjector,97,97,0,on-group-end,close (group end),1,bStatic,5,0,one-tag,agree,1.0,0
 Engine,Triggers,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,USoundEmitter,132,132,0,on-group-end,close (group end),1,SoundLayers,32,0,one-tag,agree,1.0,0
+Engine,UseStaticTrigger,,124,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,UseTrigger,,115,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,VariableTexPanner,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,0
 Engine,Vehicle,3410,3410,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,VehiclePart,,95,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,VehicleTriggerMarker,,99,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 Engine,VertexColor,96,96,0,on-group-end,close (group end),1,MaterialType,7,0,one-tag,agree,1.0,0
 Engine,Vignette,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -334,15 +389,22 @@ Engine,Weapon,2580,2580,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,WeaponAttachment,136,136,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,WeaponPickup,590,590,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,WeaponTurret,,421,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,XAdminBase,,92,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,XBoxPlayerInput,123,123,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,ZoneInfo,156,156,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,ZoneTrigger,,172,,no-start,close,,,,,group-end,withheld,0.0,0
+Engine,direction,,96,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,fell,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,xAdminConfigBase,,97,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,xAdminGroup,,226,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,xAdminGroupList,,126,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 Engine,xAdminUser,,636,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+Engine,xAdminUserList,,116,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,xEmitter,186,186,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,xMaterialController,257,257,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,xMaterialTrigger,,93,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,xPickUpBase,232,232,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Engine,xPrivilegeBase,,94,,no-start,close,,,,,group-end,withheld,0.0,0
 Engine,xProcMesh,122,122,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Engine,xWeatherEffect,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Fire,FireTexture,,91,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
@@ -354,6 +416,7 @@ Fire,WaveTexture,,91,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,
 Fire,WetTexture,,92,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 GUI,ControllerButton,173,173,0,on-group-end,close,,,,,group-end,agree,1.0,1
 GUI,ExtendedConsole,427,427,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,GUI,,91,,no-start,close,,,,,group-end,withheld,0.0,0
 GUI,GUIArrowScrollPanel,490,490,0,on-group-end,close,,,,,group-end,agree,1.0,1
 GUI,GUIButton,100,100,0,on-group-end,close,,,,,group-end,agree,1.0,1
 GUI,GUICheckBoxButton,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -408,6 +471,7 @@ GUI,GUIVertScrollZone,101,101,0,on-group-end,close,,,,,group-end,agree,1.0,1
 GUI,GameStartInfo,148,148,0,on-group-end,close (group end),1,Map,15,0,one-tag,agree,1.0,0
 GUI,ListObjectPropsCommandlet,149,149,0,on-group-end,close,,,,,group-end,agree,1.0,1
 GUI,MenuItemOverlay,568,568,0,on-group-end,close (group end),20,img_Overlay,161,0,tags,agree,1.0,1
+GUI,PropertyManagerBase,,92,,no-start,close,,,,,group-end,withheld,0.0,0
 GUI,SGLabel,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
 GUI,SGListBox,112,112,0,on-group-end,close,,,,,group-end,agree,1.0,1
 GUI,SGScrollTextBox,130,130,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -475,7 +539,9 @@ GUI,STY_TextButton,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
 GUI,STY_TextLabel,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
 GUI,STY_XBoxButton,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
 GUI,SpinnyWeap,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,StatsManager,,92,,no-start,close,,,,,group-end,withheld,0.0,0
 GUI,UIXInteraction,199,199,0,on-group-end,close,,,,,group-end,agree,1.0,1
+GUI,XboxLiveInterface,,92,,no-start,close,,,,,group-end,withheld,0.0,0
 GUI,fntDefaultFont,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
 GUI,fntHeaderFont,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
 GUI,fntHugeFont,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -567,6 +633,7 @@ GamePlay,BlockAll,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 GamePlay,BlockMonsters,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 GamePlay,BlockPlayer,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 GamePlay,BlockedPath,97,97,0,on-group-end,close (group end),1,bBlocked,5,0,one-tag,agree,1.0,0
+GamePlay,BumpShader,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,0
 GamePlay,BumpSpecularShader,99,99,0,on-group-end,close (group end),1,Normalizer,6,0,one-tag,agree,1.0,0
 GamePlay,Burned,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
 GamePlay,CameraTextureClient,164,164,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -845,6 +912,7 @@ Sharpeffects,SE_Monitor_Explode,92,92,0,on-group-end,close,,,,,group-end,agree,1
 Sharpeffects,SE_Monitor_Smoke,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Sharpeffects,SE_P90MuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Sharpeffects,SE_PistolMuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Sharpeffects,SE_RandomSpawn,,102,,no-start,close,,,,,group-end,withheld,0.0,0
 Sharpeffects,SE_RandomTrigger,,93,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 Sharpeffects,SE_RibbonDeviceMuzzleEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Sharpeffects,SE_RockImpact,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -965,6 +1033,7 @@ StargateContent,Binoculars,1111,1111,0,on-group-end,close,,,,,group-end,agree,1.
 StargateContent,BloodyGrahamCoulder,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,BodySwapTrigger,564,564,0,on-group-end,close (group end),1,SquadMessage,51,0,one-tag,agree,1.0,0
 StargateContent,BotGoauld,215,215,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,BotScarab,,391,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateContent,C4Ammo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,C4Mission,266,266,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,C4Pickup,104,104,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1036,6 +1105,8 @@ StargateContent,ExtreniteWeaponDamage,95,95,0,on-group-end,close,,,,,group-end,a
 StargateContent,ExtreniteWeaponPickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,ExtreniteWeaponProjectile,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,ExtreniteWeaponProjectileAlt,248,248,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ExtreniteWeaponProjectileAlt_Enemy,,94,,no-start,close,,,,,group-end,withheld,0.0,0
+StargateContent,ExtreniteWeaponProjectile_Enemy,,94,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateContent,ExtreniteWeapon_Enemy,96,96,0,on-group-end,close (group end),1,AmmoName,6,0,one-tag,agree,1.0,0
 StargateContent,FORMATION_2Column,107,107,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,FORMATION_HaakenPod,107,107,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1075,6 +1146,7 @@ StargateContent,GoaAutoTurretMK3Gun,96,96,0,on-group-end,close,,,,,group-end,agr
 StargateContent,GoaAutoTurretMK3GunAmmo,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,GoaAutoTurretMK3GunProjectile,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,GoaAutoTurretMK3Pawn,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,GoaAutoTurretMk3GunDamage,,95,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateContent,GoaDropTurret,259,259,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,GoaDropTurretBase,122,122,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,GoaDropTurretGun,132,132,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1100,6 +1172,7 @@ StargateContent,HaakenBot,604,604,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,HaakenGrunt,167,167,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,HaakenLeader,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,HaakenLeaderBot,740,740,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenLeaderVoicePack,,107,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateContent,HaakenMK1Weapon,317,317,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,HaakenMK1WeaponPickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,HaakenMK1Weapon_Bot,96,96,0,on-group-end,close (group end),1,AmmoName,6,0,one-tag,agree,1.0,0
@@ -1113,12 +1186,15 @@ StargateContent,HaakenPunchDamage,,95,,no-start,close (empty block),0,,1,0,empty
 StargateContent,HaakenSwordDamage,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 StargateContent,HaakenVoicePack,107,107,0,on-group-end,close (group end),1,VoiceSets,13,0,one-tag,agree,1.0,0
 StargateContent,HaakenWarrior,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenWarriorVoicePack,,107,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateContent,HaakenWeaponAmmo,104,104,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,HaakenWeaponAmmo_Bot,96,96,0,on-group-end,close (group end),1,ProjectileClass,6,0,one-tag,agree,1.0,0
 StargateContent,HaakenWeaponAttachment,95,95,0,on-group-end,close (group end),1,Mesh,5,0,one-tag,agree,1.0,0
 StargateContent,HaakenWeaponDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,HaakenWeaponProjectile,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,HaakenWeaponProjectileFull,279,279,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,HaakenWeaponProjectileFull_Bot,,96,,no-start,close,,,,,group-end,withheld,0.0,0
+StargateContent,HaakenWeaponProjectile_Bot,,96,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateContent,HaakenWeaponShield,240,240,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,HaakenWeaponShieldEffect,201,201,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,HackableObject,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1149,6 +1225,7 @@ StargateContent,JaffaBotHeavy,869,869,0,on-group-end,close,,,,,group-end,agree,1
 StargateContent,JaffaBotLight,910,910,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,JaffaBotMedium,431,431,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,JaffaCaptain,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,JaffaCaptainVoicePack,,107,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateContent,JaffaGrunt,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,JaffaHVoicePack,107,107,0,on-group-end,close (group end),1,VoiceSets,18,0,one-tag,agree,1.0,0
 StargateContent,JaffaHelmetAttachment,114,114,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1161,6 +1238,7 @@ StargateContent,JaffaJackalM,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,
 StargateContent,JaffaKreeStaffWeapon,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,JaffaKreeStaffWeaponAmmo,96,96,0,on-group-end,close (group end),1,ProjectileClass,6,0,one-tag,agree,1.0,0
 StargateContent,JaffaKreeStaffWeaponMeleeAmmo,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,JaffaKreeStaffWeaponProjectile,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,0
 StargateContent,JaffaLVoicePack,107,107,0,on-group-end,close (group end),1,VoiceSets,20,0,one-tag,agree,1.0,0
 StargateContent,JaffaMVoicePack,107,107,0,on-group-end,close (group end),1,VoiceSets,20,0,one-tag,agree,1.0,0
 StargateContent,JaffaSerpentH,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1209,6 +1287,7 @@ StargateContent,P90Pickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,P90Prototype,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,P90Torch,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 StargateContent,P90TorchPickup,95,95,0,on-group-end,close (group end),1,InventoryType,6,0,one-tag,agree,1.0,0
+StargateContent,PickupMessagePlus_Weapon,,251,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateContent,PistolAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,PistolAttachment,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,PistolMeleeAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1236,6 +1315,7 @@ StargateContent,ReetouMeleeAmmo,186,186,0,on-group-end,close,,,,,group-end,agree
 StargateContent,ReetouMeleeAttack,194,194,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,ReetouProtector,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,ReetouProtectorBot,,394,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateContent,ReetouSuperMeleeAmmo,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,0
 StargateContent,ReetouSuperMeleeAttack,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,ReetouVoicePack,107,107,0,on-group-end,close (group end),1,VoiceSets,10,0,one-tag,agree,1.0,0
 StargateContent,ReetouWeapon,178,178,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1411,6 +1491,7 @@ StargateContent,SniperRifleAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1
 StargateContent,SniperRifleAttachment,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,SniperRifleDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,SniperRiflePickup,93,93,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,SniperRifleProjectile,,93,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateContent,SniperTrail,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,StaffCannon,172,172,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,StaffCannonAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1479,6 +1560,8 @@ StargateContent,ZatGun_JaffaCaptain,96,96,0,on-group-end,close (group end),1,Amm
 StargateContent,ZatGun_Weak,96,96,0,on-group-end,close (group end),1,AmmoName,6,0,one-tag,agree,1.0,0
 StargateContent,ZatMeleeAmmo,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateContent,ZatPulse,171,171,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateContent,ZatPulse_JaffaCaptain,,96,,no-start,close,,,,,group-end,withheld,0.0,0
+StargateContent,ZatPulse_Weak,,96,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateContent,ZatRayEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,ACTION_ActivateHelmet,108,108,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,ACTION_ChangeBotWeapon,,162,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
@@ -1529,6 +1612,7 @@ StargateGame,BotEnemy,11508,11508,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,BotGuide,,566,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 StargateGame,BotLeader,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 StargateGame,BotLite,,793,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,BotRep,,1395,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateGame,BotSG,5674,5674,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,CTFBase,367,367,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,CTFFlag,823,823,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1541,6 +1625,7 @@ StargateGame,CommandInterface,2464,2464,0,on-group-end,close (group end),1,bVisi
 StargateGame,ConcreteSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,Constructions,,94,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 StargateGame,CoverInfo,253,253,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,DMMapList,,102,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateGame,DMMutator,186,186,0,on-group-end,close (group end),1,AirControl,8,0,one-tag,agree,1.0,0
 StargateGame,DMRoster,,146,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 StargateGame,DeathMatch,2708,2708,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1568,6 +1653,7 @@ StargateGame,FirstPersonHandsAttachment,93,93,0,on-group-end,close,,,,,group-end
 StargateGame,FleshSurface,96,96,0,on-group-end,close (group end),1,ImpactSounds,8,0,one-tag,agree,1.0,0
 StargateGame,FontInfo,103,103,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,GameHud,4476,4476,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,GameMenu,,354,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateGame,GameObject,627,627,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,GameObjective,468,468,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,GlassSurface,96,96,0,on-group-end,close (group end),1,ImpactSounds,8,0,one-tag,agree,1.0,0
@@ -1601,6 +1687,7 @@ StargateGame,HoldSpot,,96,,no-start,close (empty block),0,,1,0,empty,empty-block
 StargateGame,IceSurface,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 StargateGame,Influence,112,112,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,IntelligentSpawner,323,323,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,ItemMessagePlus,,103,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateGame,KarmaTowActor,327,327,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,KeyInventory,,115,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 StargateGame,KeyPickup,116,116,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1623,6 +1710,7 @@ StargateGame,MetalSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,MobileShield,95,95,0,on-group-end,close (group end),1,Health,8,0,one-tag,agree,1.0,0
 StargateGame,MovementMarker,135,135,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,MudSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,MultiSkyZoneInfo,,104,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateGame,MuzzleFlashAttachment,106,106,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,NotificationManager,158,158,0,on-group-end,close (group end),1,NotificationLifeTime,8,0,one-tag,agree,1.0,0
 StargateGame,PickupMessagePlus,123,123,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1668,7 +1756,9 @@ StargateGame,SGOrderMission,96,96,0,on-group-end,close (group end),1,Description
 StargateGame,SGOrderOpenFire,269,269,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,SGOrderTakePoint,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,SGOrderUse,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,SGPlayerInput,,125,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateGame,SGPlayerOrders,,95,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,SGSceneManager,,104,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateGame,SGScreenBloom,97,97,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,SGScreenBlur,,98,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 StargateGame,SGScreenComboFlash,,96,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
@@ -1712,6 +1802,7 @@ StargateGame,StargateDestroyableObjective,,100,,no-start,close (empty block),0,,
 StargateGame,StargateGameReplicationInfo,99,99,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,StargateHUD,3528,3528,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,StargateLockedObjective,,100,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateGame,StargateMutator,,134,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateGame,StargatePassengerTrigger,,107,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 StargateGame,StargatePawn,4587,4587,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,StargatePlayer,5503,5503,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1733,12 +1824,15 @@ StargateGame,StartupMessage,374,374,0,on-group-end,close,,,,,group-end,agree,1.0
 StargateGame,StaticMenuPane,248,248,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,StoryModeGame,5444,5444,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,StoryModeScoreboard,419,419,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,StringMessagePlus,,103,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateGame,SubActionDepthOfField,98,98,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,TacticalTarget,374,374,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,TeamAI,1678,1678,0,on-group-end,close (group end),1,SquadType,5,0,one-tag,agree,1.0,0
 StargateGame,TeamDeathMatch,1547,1547,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,TeamMemberStatusIcon,,455,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateGame,TeamPlayerReplicationInfo,,112,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 StargateGame,TeamSayMessagePlus,266,266,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,TeamScoreboard,,553,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateGame,TeamScriptedSequence,96,96,0,on-group-end,close (group end),1,TeamIndex,8,0,one-tag,agree,1.0,0
 StargateGame,TeamStartToggleTrigger,,201,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 StargateGame,TeamTeleporter,176,176,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1762,7 +1856,9 @@ StargateGame,VehicleWeaponAttachment,124,124,0,on-group-end,close,,,,,group-end,
 StargateGame,VentSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,VictimMessage,122,122,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,VoiceSelector,580,580,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateGame,VoiceSet,,241,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateGame,WarpPortalTrigger,254,254,0,on-group-end,close (group end),1,Delay,8,0,one-tag,agree,1.0,0
+StargateGame,WarpZoneInfoTimed,,103,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateGame,WaterSurface,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateGame,WaterVolumeMovable,97,97,0,on-group-end,close (group end),1,bStatic,5,0,one-tag,agree,1.0,0
 StargateGame,WaterWheel,96,96,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1779,6 +1875,7 @@ StargateMenus,CharacterSelectionList,183,183,0,on-group-end,close (group end),1,
 StargateMenus,CharacterSelectionPanel,92,92,0,on-group-end,close (group end),1,CharList,6,0,one-tag,agree,1.0,0
 StargateMenus,ConnectPanel,102,102,0,on-group-end,close (group end),1,MessageDisplay,6,0,one-tag,agree,1.0,0
 StargateMenus,CoopPlayerPanel,573,573,0,on-group-end,close (group end),1,PlayerListBox,6,0,one-tag,agree,1.0,0
+StargateMenus,CreateNewProfile,185,185,0,on-group-end,close,,,,,group-end,agree,1.0,0
 StargateMenus,CreditsPage,93,93,0,on-group-end,close (group end),2,TempLB,18,0,tags,agree,1.0,1
 StargateMenus,CurrentChapterPanel,140,140,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,CurrentCharPanel,130,130,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1786,8 +1883,11 @@ StargateMenus,CurrentGameModePanel,131,131,0,on-group-end,close,,,,,group-end,ag
 StargateMenus,CurrentProfilePanel,158,158,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,DeleteProfilePage,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,DeleteSavedGamePage,138,138,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,EnterFriendNamePage,141,141,0,on-group-end,close,,,,,group-end,agree,1.0,0
+StargateMenus,EnterProfileNamePage,114,114,0,on-group-end,close,,,,,group-end,agree,1.0,0
 StargateMenus,ErrorPage,138,138,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,ExtrasPage,93,93,0,on-group-end,close (group end),2,TempLB,17,0,tags,agree,1.0,1
+StargateMenus,FullSlidingPanel,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,0
 StargateMenus,GameModeList,157,157,0,on-group-end,close (group end),1,Hint,34,0,one-tag,agree,1.0,0
 StargateMenus,GameModeSelectionPanel,103,103,0,on-group-end,close (group end),1,ModeList,6,0,one-tag,agree,1.0,0
 StargateMenus,HintScreen,186,186,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1808,6 +1908,8 @@ StargateMenus,MultiplayerMapFileList,87,95,-8,early,close (empty block),0,,1,0,e
 StargateMenus,MultiplayerMapSelect,113,113,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,MultiplayerMapSelectionPanel,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,MultiplayerMenu,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,MultiplayerSelectProfile,122,122,0,on-group-end,close,,,,,group-end,agree,1.0,0
+StargateMenus,MultiplayerServerPanel,,93,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateMenus,MultiplayerServerSelect,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,NoMatchFoundPage,102,102,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,NotYetImplementedPage,102,102,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1815,10 +1917,12 @@ StargateMenus,ObjectivesPanel,771,771,0,on-group-end,close,,,,,group-end,agree,1
 StargateMenus,OptionsEditAppearance,230,230,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,OptionsEditAudio,221,221,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,OptionsEditBase,165,165,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,OptionsEditControls,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,0
 StargateMenus,OptionsEditProfile,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,OptionsEditVideo,329,329,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,OptionsPage,176,176,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,OverwriteSavedGamePage,140,140,0,on-group-end,close (group end),1,Desc,6,0,one-tag,agree,1.0,0
+StargateMenus,ProfileList,147,147,0,on-group-end,close,,,,,group-end,agree,1.0,0
 StargateMenus,ProfilePanel,132,132,0,on-group-end,close (group end),1,ProfileList,6,0,one-tag,agree,1.0,0
 StargateMenus,QuestionPage,129,129,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,QuickLoadMapTempPage,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1830,9 +1934,11 @@ StargateMenus,RightLockingPanel,92,92,0,on-group-end,close,,,,,group-end,agree,1
 StargateMenus,SGPageBase,299,299,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,SaveGameMenu,246,246,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,SaveGamePanel,132,132,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,SavedGameInfo,,217,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateMenus,SavedGameList,,275,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 StargateMenus,SelectPawnPage,207,207,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,SelectPawnPanel,148,148,0,on-group-end,close (group end),1,PawnListBox,6,0,one-tag,agree,1.0,0
+StargateMenus,SelectTeamListBox,,92,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateMenus,SelectTeamPage,161,161,0,on-group-end,close (group end),6,SelTeamPanel,40,0,tags,agree,1.0,1
 StargateMenus,SelectTeamPanel,238,238,0,on-group-end,close (group end),1,TeamListBox,6,0,one-tag,agree,1.0,0
 StargateMenus,ServerList,156,156,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1841,6 +1947,7 @@ StargateMenus,ServerSelectionPage,177,177,0,on-group-end,close,,,,,group-end,agr
 StargateMenus,ServerSelectionPanel,114,114,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,SinglePlayerChapterSelect,190,190,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,SinglePlayerInGame,122,122,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,SinglePlayerLoadGame,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,0
 StargateMenus,SinglePlayerMenu,138,138,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,SinglePlayerNewGame,132,132,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,SinglePlayerSelectProfile,231,231,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1851,6 +1958,7 @@ StargateMenus,VSMainMenu,202,202,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,VirtualKeyboardPage,186,186,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,VirtualKeyboardPanel,1121,1121,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,WaitingForPlayers,246,246,0,on-group-end,close,,,,,group-end,agree,1.0,1
+StargateMenus,XBoxLiveBackDrop,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,0
 StargateMenus,XBoxLiveFindGameMenu,354,354,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,XBoxLiveFriendsMenu,273,273,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateMenus,XBoxLiveMenu,552,552,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -1872,6 +1980,7 @@ StargateVehicles,APCM60GunDamage,95,95,0,on-group-end,close,,,,,group-end,agree,
 StargateVehicles,APCM60GunMuzzleFlash,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateVehicles,APCM60Turret,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateVehicles,AirborneTurret,,115,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
+StargateVehicles,AirborneTurretController,,269,,no-start,close,,,,,group-end,withheld,0.0,0
 StargateVehicles,AlkeshBomb,149,149,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateVehicles,AlkeshBombAmmo,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
 StargateVehicles,AlkeshBombDamage,95,95,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -2049,6 +2158,8 @@ Stargateeffects,Pock,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Stargateeffects,Pot_2_Smash,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Stargateeffects,Pot_Smash,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Stargateeffects,ReetouWeaponProjectileEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
+Stargateeffects,RepChip,,93,,no-start,close,,,,,group-end,withheld,0.0,0
+Stargateeffects,RepChipEmitter,,237,,no-start,close,,,,,group-end,withheld,0.0,0
 Stargateeffects,RepQueenEnergyProjectileEmitter,92,92,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Stargateeffects,RepScarProjSmall,91,91,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Stargateeffects,RepScarProjSmallest,92,92,0,on-group-end,close (group end),1,EndScale,8,0,one-tag,agree,1.0,0
@@ -2076,9 +2187,12 @@ Stargateeffects,burnProjector,92,92,0,on-group-end,close,,,,,group-end,agree,1.0
 Stargateeffects,pclSGAssaultRifleShells,120,120,0,on-group-end,close,,,,,group-end,agree,1.0,1
 Stargateeffects,scaleWall,,93,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 UDebugMenu,UDebugBlueLookAndFeel,5273,5273,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UDebugGraphCW,,347,,no-start,close,,,,,group-end,withheld,0.0,0
+UDebugMenu,UDebugGraphClientScroll,,96,,no-start,close,,,,,group-end,withheld,0.0,0
 UDebugMenu,UDebugGraphWindow,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 UDebugMenu,UDebugMapList,,140,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 UDebugMenu,UDebugMapListBox,158,158,0,on-group-end,close,,,,,group-end,agree,1.0,1
+UDebugMenu,UDebugMapListCW,,614,,no-start,close,,,,,group-end,withheld,0.0,0
 UDebugMenu,UDebugMapListWindow,94,94,0,on-group-end,close,,,,,group-end,agree,1.0,1
 UDebugMenu,UDebugMenuBar,,1683,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 UDebugMenu,UDebugOpenCW,639,639,0,on-group-end,close,,,,,group-end,agree,1.0,1
@@ -2203,3 +2317,4 @@ UnrealEd,MeshEditProps,90,90,0,on-group-end,close,,,,,group-end,agree,1.0,1
 UnrealEd,NotifyProperties,,89,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 UnrealEd,SequEditProps,,91,,no-start,close (empty block),0,,1,0,empty,empty-block,0.0,0
 UnrealEd,SkelPrefsEditProps,91,91,0,on-group-end,close (group end),1,AnimSlomo,7,0,one-tag,agree,1.0,0
+UnrealEd,UnrealEdEngine,,90,,no-start,close,,,,,group-end,withheld,0.0,0

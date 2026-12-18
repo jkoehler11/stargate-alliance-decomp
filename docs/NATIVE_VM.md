@@ -4311,7 +4311,7 @@ close (5 on an empty block, 1 on the group's end, 2 on an empty block past the g
 the artifact diff is those eight rows and the five new columns, with the three controls identical before and after
 (one byte later closes 524, the group aimed two bytes past the array parses 0, the array at the modal front closes
 805). The chain is **2,204 of 2,204**: 1,660 on the located block, 295 on the group's own end, 249 on an empty
-block, and the export half is recorded per row in `group_ref`, `group_ref_kind` and `group_object`.
+block, and the export half is recorded per row in `group_ref`, `group_ref_kind` and `group_object`. **Updated 2026-12-17:** the chain now walks all 2,319 classes (the prefix and closing-group fallback in `tools/class-record-chain.py`; the 2,204 rows are unchanged).
 
 **The chooser's guard keeps the import half, and that is the measurement rather than an omission.** The two-half
 test is a witness at a *known* position, not a filter over a scan. Applied at every offset it parses 0-1 groups per

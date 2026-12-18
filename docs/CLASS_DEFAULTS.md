@@ -1489,7 +1489,7 @@ so that section's open half ("the 132 whose record has not been walked to an emp
 grammar's permissive one-byte parse is the record's terminator on nearly the whole population.
 
 **The 115 classes the record does not close keep the tag grammar alone.** They are in
-`class_defaults_per_class.csv` and not in the chain; 26 publish a start, and nothing here moves them.
+`class_defaults_per_class.csv` and not in the chain; 26 publish a start, and nothing here moves them. **Updated 2026-12-17:** the chain now closes all 2,319 classes (`class_prefixes.csv` prefix + `class_group_rule.csv` stop for the 115); `class_defaults_chain_join.csv` reads 2,319 rows -- agree 1,981, empty-block 244, withheld 89, disagree 5 -- so no class keeps the tag grammar alone.
 
 ## The emitter takes the guard, and the file it gains is the block at the record's end
 

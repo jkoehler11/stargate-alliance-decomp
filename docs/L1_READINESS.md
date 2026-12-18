@@ -1815,7 +1815,7 @@ at this section's commit. Nothing boots the edited packages; they are the disc e
 `tools/uscript-repconditions.py` (`inventory/rep_conditions.csv`) now reads the two-byte field a `0x20`
 class-level property record carries after its Category (`net_props` / `net_prop_agree` / `net_prop_differ` /
 `net_prop_unlocated`): **318** records over 56 classes, **315 agree**, **0 differ**, **3 unlocated**
-(`Engine.Powerups`). The change loop writes it and both directions of a `var` a `replication { }` entry or the
+(`Engine.Powerups`). **Updated 2026-12-17:** the chain places it and the census reads 318 agree, 0 differ, 0 unlocated (section at the end of this page). The change loop writes it and both directions of a `var` a `replication { }` entry or the
 `persistent` list names: `--drop PACKAGE/CLASS.var:NAME` cuts the name from the entry's comma list or the
 `persistent` list (refusing a sole name beside its `if` condition, which would drop a condition from the class's
 `Script`), `--add ...var:NAME=DECL` writes `0x20` and the condition start; a `Net` flip on an overriding
@@ -2119,7 +2119,7 @@ stage PASS, manifest 17 identical + 1 expected edit, nothing boots.
 
 `inventory/class_script_emit.csv` is the emitter's third code region: **63 classes carry a conditional
 `replication { }` entry (156 conditions); 62 compile byte-identically to the shipped class `Script` (declared
-size equal too), the one unlocated is `Engine.Powerups`**. `tools/uscript-package.py` splices a changed
+size equal too), the one unlocated is `Engine.Powerups`**. **Updated 2026-12-17:** all 63 compile identically (`Engine.Powerups` located by the chain fallback, section at the end of this page). `tools/uscript-package.py` splices a changed
 condition expression into the Class payload and moves the `RepOffset`/`0x20` condition offsets
 (`StargateGame/GameObject` `==` -> `!=`, `StargateGame.u` 3,031,678 -> 3,031,678; `Engine/Actor` a longer
 condition, `Engine.u` 3,090,635 -> 3,090,657, declared size 1,652 -> 1,663, 49 property fields and one
@@ -2204,7 +2204,7 @@ the class chain wins, a negating word clears: `native`, `transient`, `placeable`
 `allowsavegame`/`dontsavegame`, `forcecleanup`, `perobjectconfig`, `dontcollapsecategories`). The union mask is
 0xCC07F5B and `ClassFlags & 0xCC07F5B` equals the rule on **2,204 of 2,204** located class records. The
 sixteen-zero witness places the dword on the **115 of 2,319** classes `class_record_chain.csv` does not locate
-(115 of 115 unique). Three builds wrote it: `Engine/LevelInfo` +`transient` 0x4000836 -> 0x400083E (`Engine.u`
+(115 of 115 unique). **Updated 2026-12-17:** the chain now places all 2,319 classes, so the rule reads 2,319 of 2,319 and the witness is the control on every row (section at the end of this page). Three builds wrote it: `Engine/LevelInfo` +`transient` 0x4000836 -> 0x400083E (`Engine.u`
 3,090,635 -> 3,090,645), `Engine/TexModifier` -`noteditinlinenew` 0x2012 -> 0x3012 (3,090,635 -> 3,090,616), and
 the unlocated `Engine/CacheManager` +`editinlinenew` 0x11A -> 0x111A (3,090,635 -> **3,090,649**); every stage
 PASS, manifest 17 identical + 1 expected edit, nothing boots (`docs/COMPILE.md`).
@@ -2265,12 +2265,12 @@ unchanged 95-byte class payload, every stage PASS, nothing boots.
 ## A class declaration's `safereplace` and `instanced` words write their inherited `ClassFlags` bits (measured 2026-12-17)
 
 Two class modifier words are inherited bits, measured over the 2,204 located class records
-(`inventory/class_flags_rule.csv`): `safereplace` 0x40 (its one declaring class, `Engine.Texture`, and all
+(`inventory/class_flags_rule.csv`) (**updated 2026-12-17:** all 2,319, section at the end of this page): `safereplace` 0x40 (its one declaring class, `Engine.Texture`, and all
 **12** classes of its subtree -- 4 `Engine`, 7 `Fire` -- carry it), and `instanced` 0x200000 (`GUI.GUI` and
 all **236** classes of its subtree -- 139 `GUI`, 97 `StargateMenus`). `dontcollapsecategories` is modelled only
 as `collapsecategories`'s negation (clears 0x2000): `Engine.Texture` declares both it and `safereplace`, so a
 0x40 attribution is ambiguous by measurement. The mask is **0xCE07F5B**; the rule agrees on **2,204 of 2,204**
-located records (0 bad), and the census reproduces its two artifacts byte for byte.
+located records (0 bad), and the census reproduces its two artifacts byte for byte (**updated 2026-12-17:** 2,319 of 2,319, last section).
 
 Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest 17 identical + 1
 expected edit, nothing boots): `Engine/Texture` -`safereplace` gives `Engine.u` 3,090,635 -> **3,090,621**
@@ -2428,3 +2428,21 @@ the dependency array.
 `docs/COMPILE.md` carries the tables, the `--check` fixtures and the limits (a base change that leaves a body
 unresolved is refused by the emitter; a middle name-table removal, a class rename and `--add`/`--drop` stay as
 before). Nothing boots: the whole-package disc remains the runtime stream's instrument.
+
+## The class record chain places all 2,319 classes and the last class Script compiles (measured 2026-12-17)
+
+`inventory/class_record_chain.csv` walked 2,204 classes; the 115 `class_record_bound.csv` has no row for are now
+read from `class_prefixes.csv`'s `prefix_end` (2,204 of 2,204 agree with the bound) and `class_group_rule.csv`'s
+closing-group `stop` as the block start (`payload - 1` on 338 of 338 `payload-terminator` rows). All 2,319 classes
+close and the 2,204 existing rows are byte-identical. 114 of the 115 carry no `Script` (`script_len` 0); the last
+unlocated one, `Engine.Powerups`, has its 29 stored Script bytes at payload offset 25 (declared size 36, dword at
+offset 76). The downstream census closes with it: `class_script_emit.csv` **63 of 63 identical** (was 62 + 1
+unlocated), `class_script_expand.csv` 63 rows exact (was 62), `rep_conditions.csv` **318 of 318 agree, 0
+unlocated** (was 315 + 3), `class_decl_words.csv` **2,319 located** (was 2,204, witness unique 2,319),
+`class_flags_rule.csv` located equals classes on all 16 words, `class_defaults_chain_join.csv` 2,319 rows (agree
+1,981, empty-block 244, withheld 89, disagree 5). Built through `tools/build.sh --target hybrid --emit --edit`:
+`(Role==ROLE_Authority)` -> `(Role!=ROLE_Authority)` gives `Engine.u` 3,090,635 -> **3,090,635** (2 payloads
+differ: the Class payload's stored Script byte `9a` -> `9b` at offset 42 and its `ScriptText`; manifest 17
+identical + 1 expected edit); with `&& bHidden` the `Class` payload 331 -> **340** (declared script size 36 -> **47**,
+stored 29 -> **38**), `ScriptText` 3,730 -> **3,741**, 15 Function/State pairs +11, `Engine.u` -> **3,090,655**
+(17 identical + 1 expected edit). Nothing boots.

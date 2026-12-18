@@ -13,6 +13,7 @@ Engine,Pawn,4473,26,222,278,130,23,36,1+1+1+2+2+1+2+1+2+2+1+2+1+2+2+1+2+2+1+2+2+
 Engine,PhysicsVolume,713,26,20,25,12,2,3,1+2,25,0,47,exact
 Engine,PlayerController,14205,26,310,399,186,33,43,1+1+1+1+1+1+1+1+1+1+2+1+2+2+2+1+2+1+2+1+1+1+1+2+1+1+1+1+1+2+1+2+2,399,0,47,exact
 Engine,PlayerReplicationInfo,1013,26,136,169,80,14,23,1+2+1+2+2+2+1+2+2+2+1+2+1+2,169,0,47,exact
+Engine,Powerups,331,25,29,36,17,3,5,1+2+2,36,0,47,exact
 Engine,SceneReplicationInfo,120,26,11,14,7,1,1,1,14,0,47,exact
 Engine,Security,131,26,21,27,13,2,2,1+1,27,0,47,exact
 Engine,StationaryWeapons,199,26,11,14,7,1,1,1,14,0,47,exact
