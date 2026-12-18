@@ -7839,6 +7839,10 @@ by nothing in a located block, an array element or an import Outer. The render i
 
 ## U50. The defaults stream writer closes 1,981 of 1,981 blocks, with nothing refused and nothing differing
 
+**Updated 2026-12-18:** the readiness split now equals this ledger's 1,981 `clean` blocks
+(`inventory/compile_readiness.csv`: 1,981 `read`, 331 `empty`, 7 `no-block`, 0 `not-applicable`; see
+`docs/COMPILE.md`, *The readiness closure walks packages*).
+
 **Measured (2026-11-30).** `tools/uscript-defaults.py` compiles **1,981 of 1,981** located blocks from the merged
 tree's rendered `defaultproperties` and re-encodes **1,986 of 1,986** from their own parse (15,853 tags, 0
 differing). The 451 blocks this entry opened with were **four grammars, not one**, and all four are now written -- the 661 refusing properties:
@@ -8075,9 +8079,12 @@ surviving payloads name an export by the same 1-based compact index:
 * **Class payload defaults streams** — the rewrite used `prop-stream.find_block` (the map-actor locator, 64-byte
   window, no declared-name test) on a class payload and agreed with the located defaults start on **none** of
   StargateMenus's 98 classes (63 other starts, 33 none, 2 with no located block). It now locates with
-  `defaults-emit.block_of`, the declared-property locator: **1,986** blocks (all 1,197 `read` classes; the 333
-  classes without one are 246 `empty`, 85 `not-applicable` and 2 `no-block` states, so there is no stream to
-  rewrite). Those blocks carry **2,311** object references: `Object`/`Class` tags at top level and in struct fields,
+  `defaults-emit.block_of`, the declared-property locator: **1,986** blocks (the 1,981 `read` classes plus
+  five `no-block` classes whose located parse is a coincidence; the 333 classes without one are 331 `empty`
+  and 2 `no-block`). **Corrected 2026-12-18:** the state split this sentence first carried (1,197 read, 85
+  not-applicable, 246 empty) came from a closure walk that stopped after one hop; the located-block count
+  1,986 and its 2,311 object references are unchanged (`docs/COMPILE.md`, *The readiness closure walks
+  packages*). Those blocks carry **2,311** object references: `Object`/`Class` tags at top level and in struct fields,
   and the elements of **513 array tags**, walked by the declared inner type (`inventory/class_properties.csv`'s
   `friendly_type`): 301 object, 10 `Class<X>`, 103 `name`, 27 `string`, 27 atomic struct, 4 primitive, 29
   tagged-struct (element blocks walked recursively).
