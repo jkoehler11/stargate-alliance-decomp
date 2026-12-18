@@ -5,7 +5,8 @@ Tool: `tools/lineage-vtable-names.py` (`make lineage-vtable-names`; `--check` an
 
 `docs/ENGINE_LINEAGE.md` §6 finds one public source of C++ names for this engine: the export tables of Epic's own
 Windows DLLs. This page is the first run against them. It uses the UE2 Runtime 2226 `Core.dll` and `Engine.dll`, the
-older 126 line from 2003, and it names **virtual methods only**.
+older 126 line from 2003. Class tables name virtual methods, and three more rules below name natives,
+destructors and functions no table holds.
 
 ## Why tables and not bodies
 
@@ -74,6 +75,43 @@ and it claims no matching tier. Each override row's evidence starts with `inferr
 - **`AActor::NotifyAnimEnd`** is the name given to `0x000c4b50`. `inventory/animation_event_sites.csv` had already
   found the `AnimEnd` event site inside that body.
 
+## Registered natives, destructors and unique literals
+
+Tool: `tools/lineage-body-names.py` (`make lineage-body-names`), artifact `inventory/lineage_function_names.csv`.
+
+- **A native's registration record names its body.** The record pairs `int<Class>exec<Function>` with an address
+  (`inventory/native_targets.csv`, `docs/SYMBOLS.md`). The map had never taken those names, only the dispatch-table ones.
+  These rows are stated by the image, so their evidence starts with `registered:` and not `inferred:`.
+- **Slot 3 is the deleting destructor** in every class table. Its scalar shape calls the class's destructor, tests the
+  flag and frees, so the slot names two bodies: `deleting_dtor_<Class>` and the `dtor_<Class>` it calls. This rule
+  needs no stock binary. Its control is the callees that already had a name, which must be `dtor_` plus the same class.
+  The vector-shaped bodies are refused by shape; the map calls them `<Class>_vt3`.
+- **A literal in exactly one body on each side** pairs an image body with a DLL function. The control is the names other
+  evidence gives: the aligned virtual methods and the registered natives. A pair is refused when the instruction counts differ by more than 2.5 times, because a literal can travel with an
+  inlined callee.
+
+<!-- generated:lineage-body-names -->
+| rule | verdict | bodies |
+|---|---|---:|
+| destructor | named | 453 |
+| destructor | refused: not the scalar shape | 62 |
+| literal | refused: two bodies point at the function | 213 |
+| literal | named | 135 |
+| literal | already named | 106 |
+| literal | refused: no exported name | 60 |
+| literal | named by its registration | 35 |
+| literal | refused: instruction counts differ | 32 |
+| literal | refused: literals point at two functions | 3 |
+| literal | refused: another rule disagrees | 1 |
+| registration | named | 535 |
+| registration | already named | 348 |
+
+| control | agree | disagree |
+|---|---:|---:|
+| destructor | 406 | 0 |
+| literal | 122 | 1 |
+<!-- /generated:lineage-body-names -->
+
 ## What the verdicts mean
 
 - `slot placeholder in the map`: the map already calls the body `<Class>_vt<slot>`. The row carries the method's name,
@@ -85,8 +123,8 @@ and it claims no matching tier. Each override row's evidence starts with `inferr
 
 ## What is not measured
 
-- **Non-virtual functions.** Nothing here reaches them. The DLLs export those names too, and literals and call edges
-  from the bodies named here are the next channel.
+- **Non-virtual functions that share no unique literal.** Pairing the calls of two matched bodies in order was tried on
+  bodies with equal call counts. It agreed with a known name on 12 of 17 callees, so it names nothing.
 - **UT2004 3369 for Windows**, which is this build's own line. A closer table should leave fewer insertions to place.
   It is also what U76 needs.
 - **Whether any named body is stock.** That needs a comparison per body (`docs/systems/NATIVE_BODY.md`).
