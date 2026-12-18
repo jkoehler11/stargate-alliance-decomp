@@ -7,9 +7,9 @@ result is not that it runs: it is *which* stages run. All seven run today — th
 walk over the corpus. `boot` is the one stage that stays SKIP, because it needs a disc and the runtime instrument,
 not another tool here.
 
-A change loop (`--edit`/`--drop`/`--add`/`--default-edit`) does not pay that walk: it names one package, so stages 5-6 run with
-`--only` over just that package and the run takes **32 seconds** against ~11 minutes, writing the same bytes the
-full walk does (measured 2026-12-15, the section *the change loop compiles only the package it edited*). A class declaration's **name** is an edit too: `--edit` rewrites the export record's `name` and the
+A change loop (`--edit`/`--drop`/`--add`/`--default-edit`) does not pay that walk: it names one package, or a few, so stages 5-6 run with
+`--only` over those packages alone and the run takes **32 seconds** for one package against ~11 minutes, writing the same bytes the
+full walk does (a run of several edits is measured at the end)  (measured 2026-12-15, the section *the change loop compiles only the package it edited*). A class declaration's **name** is an edit too: `--edit` rewrites the export record's `name` and the
 Class payload front's Name slot (and reuses or appends a name-table entry with the old entry's flags word);
 an add-then-remove of a member is byte-identical to the shipped package, and a rename back to the shipped name
 is too (`docs/COMPILE.md`).
@@ -730,6 +730,39 @@ declaration rule) and follow `class_config_expected` (the nearest `config(NAME)`
 `config(System)` 3,090,636 and `Engine/LevelInfo` +`config(ProbeCfg)` 3,090,670 (names 10,406 -> 10,407),
 every stage PASS, manifest 17 identical + 1 expected edit, nothing boots. `safereplace`/`instanced` are
 inherited `ClassFlags` words (`Engine.Texture` 12-class subtree, `GUI.GUI` 236-class subtree; mask
-0xCE07F5B); an edit that would move a descendant's bits in another package is refused by name until the
-cascade is written (`Engine/Texture` -`safereplace` fails stage 6 `repack` rc=1 naming 11 descendants in
-engine, fire). `docs/COMPILE.md` and `docs/UNKNOWNS.md` U74/U75 carry the rules and the builds.
+0xCE07F5B); **Updated 2026-12-17:** the cascade is written and `GUI.GUI` -`instanced` rewrites 235 descendants
+across `GUI` and `StargateMenus`; `extends`, `dependsOn`, `within`, the closing-group cascade and a
+class rename compile too (`docs/COMPILE.md`; the section at the end of this page).
+
+
+## Several edits in one run, and the cascade written (measured 2026-12-17)
+
+The cross-package work of 2026-12-17 landed: `--flag-cascade-plan` / `--group-cascade` / `--super-edits`
+(`tools/uscript-package.py`, driven by `tools/build.sh`) plan and write an inherited class-modifier word's
+move across packages (`Engine/Texture` -`safereplace`: `Engine.u` 3,090,635 -> 3,090,621, `Fire.u` 15,474
+-> 15,474 with 7 descendants moved; `GUI.GUI` -`instanced`: 235 descendants in `GUI` and `StargateMenus`),
+an `extends` / `dependsOn` / `within` / `config(...)` / category edit with its closing-group cascade, and a
+class declaration's rename with the name-table tail pop; `docs/COMPILE.md` carries the measurements.
+
+That plan call had a list bug: `tools/build.sh` passed every `--edit` spec to one `--flag-cascade-plan`
+although the option is `action="append"`, so a run with two `--edit` flags died at the plan step with
+`unrecognized arguments` before the first stage. It now passes one `--flag-cascade-plan` per `--edit`, and
+nine multi-edit builds pass every stage, naming only the touched packages as expected diffs:
+
+| run of several edits (`--target hybrid --emit`) | identical + expected | built |
+|---|---:|---|
+| two `--edit` in two packages (`MainMenu`, `MasterServerClient` `QueryData` member) | 16 + 2 | `StargateMenus.u` 285,886 (`be637e55`), `IpDrv.u` 83,186 |
+| `Engine/Texture` -`safereplace` (cascade `Engine Fire`) + `MainMenu` | 15 + 3 | `Engine.u` 3,090,621, `Fire.u` 15,474, `StargateMenus.u` 285,886 |
+| two `--edit` in one package (`MainMenu` + `ChapterList`) | 17 + 1 | `StargateMenus.u` 285,887 |
+| `--edit` + `--drop` across packages (`MainMenu` + `Engine/Pawn.var:HitFxTicker`) | 16 + 2 | `Engine.u` 3,090,554, `StargateMenus.u` 285,886 |
+| two `--add` (`MasterServerUplink.var:ProbeA`, `ChapterList.var:ProbeB`) | 16 + 2 | `IpDrv.u` 83,179 (`c6a20c51`), `StargateMenus.u` 285,942 |
+| two `--add` in one package (`MasterServerUplink.var:ProbeA`, `ServerQueryClient.var:ProbeB`) | 17 + 1 | `IpDrv.u` 83,238 |
+| two `--drop` in two packages (`MasterServerUplink.enum:EServerToMaster`, `SinglePlayerNewGame.DoNo`) | 16 + 2 | `IpDrv.u` 82,932, `StargateMenus.u` 285,782 |
+| `--add` + `--drop` (`MasterServerUplink.var:ProbeA` + `SinglePlayerNewGame.DoNo`) | 16 + 2 | `IpDrv.u` 83,179 (`c6a20c51`), `StargateMenus.u` 285,782 |
+| `--edit` + `--default-edit` across packages (`MainMenu` + `MasterServerUplink.MSUPropText`) | 16 + 2 | `StargateMenus.u` 285,886, `IpDrv.u` 83,122 (`6aad968f`) |
+
+The same package written in different compositions has the same sha256: `MainMenu`'s `StargateMenus.u` is
+`be637e55c4d3fda31eee9026555ef987b2dd46793b38ae2b659159e46850ad4f` in four runs (one-edit and three
+compositions), and `MasterServerUplink.var:ProbeA`'s `IpDrv.u` is `c6a20c51...` in three. Nothing boots; a
+middle removal from the name table and a cross-package rename stay refused (`docs/COMPILE.md`,
+`docs/UNKNOWNS.md` U77).

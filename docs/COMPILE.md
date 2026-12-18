@@ -4146,3 +4146,38 @@ unreferenced tail name pops, a non-removed tail entry stays).
 **What it does not prove.** Nothing boots; a middle removal from the name table stays refused (only the tail
 can go without renumbering every later name index), and a rename of a class another package imports or whose
 name another package's text spells does not rewrite that package.
+
+## More than one edit in one run: the cascade plan takes a spec per edit (measured 2026-12-17)
+
+A run of several edits was broken by the cross-package cascade plan: `--flag-cascade-plan` is
+`action="append"` in `tools/uscript-package.py`, and `tools/build.sh` passed every `--edit` spec to one
+occurrence (`--flag-cascade-plan $edits`), so any invocation with two `--edit` flags died at the plan step
+before the first stage (measured: `--edit StargateMenus/MainMenu=... --edit IpDrv/MasterServerClient=...`
+answers `uscript-package.py: error: unrecognized arguments: IpDrv/...` and `FAIL flag-cascade-plan refused
+the edit`, rc 2). The plan now gets one `--flag-cascade-plan` per spec (`cascade_specs=$(for e in $edits; do
+printf -- '--flag-cascade-plan %s ' "$e"; done)`), and the same command builds. Every multi-edit run below
+passes every stage and names only the touched packages as expected diffs at `package-check` and the
+manifest.
+
+| run (`tools/build.sh --target hybrid --emit`) | identical + expected | files written (source -> built, sha prefix) | seconds |
+|---|---:|---|---:|
+| `--edit StargateMenus/MainMenu` + `--edit IpDrv/MasterServerClient` (`QueryData` +`var() int ProbeTwo;`) | 16 + 2 | `StargateMenus.u` 285,884 -> 285,886 (`be637e55`), `IpDrv.u` 83,120 -> 83,186 (`8a7f6c48`) | 39 |
+| `--edit Engine/Texture` (`-safereplace`; plan names `Engine Fire`) + `--edit StargateMenus/MainMenu` | 15 + 3 | `Engine.u` 3,090,635 -> 3,090,621 (`d21420e4`), `Fire.u` 15,474 -> 15,474 (`7a10f914`), `StargateMenus.u` 285,884 -> 285,886 | 267 |
+| `--edit StargateMenus/MainMenu` + `--edit StargateMenus/ChapterList` (`i=0` -> `i=2`) | 17 + 1 | `StargateMenus.u` 285,884 -> 285,887 (`b87076b6`) | 36 |
+| `--edit StargateMenus/MainMenu` + `--drop Engine/Pawn.var:HitFxTicker` | 16 + 2 | `StargateMenus.u` 285,886, `Engine.u` 3,090,635 -> 3,090,554 (`3e0adb8b`) | 270 |
+| `--add IpDrv/MasterServerUplink.var:ProbeA` + `--add StargateMenus/ChapterList.var:ProbeB` | 16 + 2 | `IpDrv.u` 83,120 -> 83,179 (`c6a20c51`), `StargateMenus.u` 285,884 -> 285,942 (`8482ccaa`) | 37 |
+| `--add IpDrv/MasterServerUplink.var:ProbeA` + `--add IpDrv/ServerQueryClient.var:ProbeB` | 17 + 1 | `IpDrv.u` 83,120 -> 83,238 (`98555c27`) | 32 |
+| `--drop IpDrv/MasterServerUplink.enum:EServerToMaster` + `--drop StargateMenus/SinglePlayerNewGame.DoNo` | 16 + 2 | `IpDrv.u` 83,120 -> 82,932 (`ddd85950`), `StargateMenus.u` 285,884 -> 285,782 (`39a93cf5`) | 37 |
+| `--add IpDrv/MasterServerUplink.var:ProbeA` + `--drop StargateMenus/SinglePlayerNewGame.DoNo` | 16 + 2 | `IpDrv.u` 83,179 (`c6a20c51`), `StargateMenus.u` 285,782 (`39a93cf5`) | 38 |
+| `--edit StargateMenus/MainMenu` + `--default-edit IpDrv/MasterServerUplink.MSUPropText="Advertise Server X"` | 16 + 2 | `StargateMenus.u` 285,886 (`be637e55`), `IpDrv.u` 83,120 -> 83,122 (`6aad968f`) | 38 |
+
+**The bytes do not depend on which edits share the run.** `StargateMenus/MainMenu`'s `StargateMenus.u` is sha
+`be637e55c4d3fda31eee9026555ef987b2dd46793b38ae2b659159e46850ad4f` in three different multi-edit
+compositions and in the one-edit build of the section above, and `IpDrv/MasterServerUplink.var:ProbeA`'s
+`IpDrv.u` is `c6a20c51...` beside a second add in `StargateMenus`, beside two adds in `IpDrv`, and beside a
+drop in `StargateMenus`. The cascade + edit run is the one that exercises the fixed plan with a non-empty
+cascade: `Engine/Texture` -`safereplace` still plans `Engine Fire` (11 descendants; `Engine.u` 3,090,621
+matches the single-edit build) while the second edit adds `StargateMenus` to `--only`.
+
+**What it does not prove.** Nothing boots (the edited packages are the disc experiment's input); a middle
+removal from the name table and a cross-package rename stay refused (the section above).
