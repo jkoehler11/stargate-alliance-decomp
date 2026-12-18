@@ -639,26 +639,26 @@ twice over, so this section states both readings and the measurement that settle
 | measure | value |
 |---|---|
 | hole (the symbol-map gap holding the most unmapped installer tail jumps) | `0x003f28b8`..`0x003f6d70` |
-| installer tail jumps, all sites | 85 (1 inside a mapped body, 84 not) |
-| ...of the unmapped ones, in this gap / in other gaps | 23 / 61 |
+| installer tail jumps, all sites | 73 (1 inside a mapped body, 72 not) |
+| ...of the unmapped ones, in this gap / in other gaps | 18 / 54 |
 | stub rows in the artifact | 1589 (this census row is not one) |
 | stubs in the hole | 1589 |
 | stub sizes | 1..29 bytes, median 8 |
 | `eh-handler` (`mov imm` + `jmp`) | 325 |
 | ...whose immediate is a `FuncInfo` (first dword `0x19930520`) | 325 |
 | bare `jmp` tail jumps | 0 |
-| ...holding a jump or call into the 24 orphan installers | 22 over 13 installers |
+| ...holding a jump or call into the 24 orphan installers | 18 over 10 installers |
 | `mov reg,[ebp+d]` + `jmp` forwarders | 200 |
 | other / undecoded | 1064 / 0 |
 | stubs with bytes the subset could not read | 220 |
-| stubs whose address a body stores | 325 (315 in a named body) |
+| stubs whose address a body stores | 325 (317 in a named body) |
 | stubs an `E8` calls | 0 |
 
 
-The references run `0x00576d0c`..`0x00579b38`, 22 of them inside that 11824-byte span.
-Installer-thunk reachability: 22 stubs, 22 with a dword reference outside `.text` (.rdata); 0 of those references land in a class-table slot.
+The references run `0x00576d0c`..`0x00579b38`, 18 of them inside that 11824-byte span.
+Installer-thunk reachability: 18 stubs, 18 with a dword reference outside `.text` (.rdata); 0 of those references land in a class-table slot.
 
-Installer tail jumps, per installer: `0x0002c8a0` x5, `0x00017050` x3, `0x0001cb70` x2, `0x00025ff0` x2, `0x00031830` x2, `0x0001cd10` x1, `0x0001cc10` x1, `0x00017f70` x1, `0x000172a0` x1, `0x000257d0` x1, `0x00025f30` x1, `0x000321f0` x1
+Installer tail jumps, per installer: `0x0002c8a0` x5, `0x00017050` x3, `0x0001cb70` x2, `0x00031830` x2, `0x0001cd10` x1, `0x00017f70` x1, `0x000172a0` x1, `0x000257d0` x1, `0x000321f0` x1, `0x00035c70` x1
 
 The `FuncInfo` immediates run `0x00576210`..`0x0057c358` and every record read is `.rdata`.
 
@@ -680,12 +680,12 @@ Stubs a store names (the body each handler/thunk belongs to):
 | `0x003f2a8b` | eh-handler | `0x003e559e` | `0x00576c9c` | `0x0001cab2` | `FUN_0001cab0+5` |
 | `0x003f2ab3` | eh-handler | `0x003e559e` | `0x00576cec` | `0x0001cb72` | `FUN_0001cb70` |
 | `0x003f2ae4` | eh-handler | `0x003e559e` | `0x00576d20` | `0x0001cc12` | `FUN_0001cc10` |
+| `0x003f2af8` | eh-handler | `0x003e559e` | `0x00576d44` | `0x0001cc98` | `XboxViewport_vt51` |
 | `0x003f2b23` | eh-handler | `0x003e559e` | `0x00576d70` | `0x0001cd12` | `FUN_0001cd10` |
 | `0x003f2b38` | eh-handler | `0x003e559e` | `0x00576db8` | `0x0001cda2` | `dtor_XboxClient` |
 | `0x003f2b58` | eh-handler | `0x003e559e` | `0x00576ddc` | `0x0001ce52` | `dtor_XboxViewport` |
 | `0x003f2bc1` | eh-handler | `0x003e559e` | `0x00576e38` | `0x0001d092` | `FUN_0001d090` |
 | `0x003f2c5a` | eh-handler | `0x003e559e` | `0x00576ebc` | `0x0001d295` | `FUN_0001d290` |
-| `0x003f2cf2` | eh-handler | `0x003e559e` | `0x00576f38` | `0x0001d6d5` | `FUN_0001d6d0` |
 <!-- /generated:native-island -->
 
 What the census cannot say: the `other` and `partial` rows are the stubs the bounded opcode subset
@@ -828,18 +828,18 @@ deepest common ancestor of those classes over `classes.csv`'s script supers plus
 <!-- generated:class-installer-callers -->
 | population | tables | installer body called directly (`E8`) | of those, only from a body the map does not cover | a caller class names the owner | no `E8` caller | no installer body |
 |---|---|---|---|---|---|---|
-| named | 478 | 478 | 0 | 105 | 0 | 0 |
-| at-least | 37 | 36 | 0 | 9 | 1 | 0 |
-| plain-only | 205 | 197 | 20 | 15 | 8 | 0 |
-| no-store | 4 | 0 | 0 | 0 | 0 | 4 |
+| named | 478 | 478 | 0 | 109 | 0 | 0 |
+| at-least | 37 | 36 | 0 | 12 | 1 | 0 |
+| plain-only | 205 | 197 | 18 | 29 | 8 | 0 |
+| no-store | 4 | 0 | 0 | 0 | 1 | 3 |
 
-**The control: on the 478 named tables the callers are the derived classes, and their deepest common ancestor is the table's class on 66, one of its descendants on 38 and an unrelated class on 5.** 369 named tables are called only from bodies with no `ctor_`/`dtor_` symbol, and 0 have no `E8` caller at all.
+**The control: on the 478 named tables the callers are the derived classes, and their deepest common ancestor is the table's class on 70, one of its descendants on 39 and an unrelated class on 0.** 369 named tables are called only from bodies with no `ctor_`/`dtor_` symbol, and 0 have no `E8` caller at all.
 
-**Of the 242 nameless tables, 41 are built inside a class's own constructor -- 19 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 22 by a single class whose own table is a different address, a second table that class builds. 172 are called only from bodies with no class symbol, 20 are called from a body inside a map gap and 9 have no `E8` caller at all.**
+**Of the 242 nameless tables, 28 are built inside a class's own constructor -- 10 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 18 by a single class whose own table is a different address, a second table that class builds. 174 are called only from bodies with no class symbol, 18 are called from a body inside a map gap and 9 have no `E8` caller at all.**
 
-**9 tables have no `E8` caller. On 1 of them the installer body is also absent from the reachability fixpoint (`inventory/native_unreachable.csv`: no `E8`, `E9` or dword in any section names it), so the table and its constructor are an isolated pair; on the other 8 a dword the `E8` scan cannot see still names the body.**
+**10 tables have no `E8` caller. On 1 of them the installer body is also absent from the reachability fixpoint (`inventory/native_unreachable.csv`: no `E8`, `E9` or dword in any section names it), so the table and its constructor are an isolated pair; on the other 9 a dword the `E8` scan cannot see still names the body.**
 
-**55 tables have a direct `E8` caller inside a body the symbol map does not cover, and for 20 of them that is the only caller. The gap census names the enclosing body of 4 of those 20 (3 distinct heads: `0x002952d0`, `0x002b6f70`, `0x002b73a0`), and the other 16 sites land in gaps the pad-and-prologue rule leaves open.**
+**45 tables have a direct `E8` caller inside a body the symbol map does not cover, and for 18 of them that is the only caller. The gap census names the enclosing body of 4 of those 18 (3 distinct heads: `0x002952d0`, `0x002b6f70`, `0x002b73a0`), and the other 14 sites land in gaps the pad-and-prologue rule leaves open.**
 
 **Of the 58 tables whose installer is destructor-shaped or neither, 10 have callers that carry a `ctor_`/`dtor_` class symbol, and there the callers are the sibling destructors that reset the pointer to this table; 35 are called only from bodies with no class symbol, 7 from a body inside a map gap, 6 have no `E8` caller and 0 have no installer body.**
 <!-- /generated:class-installer-callers -->
@@ -954,7 +954,7 @@ has a measured size. What none of the three is, is a class name: they say which 
 | population | tables | an array element | a static object | a pointer field | a walked pointer | two ways (member + temporary) | unresolved | no receiver |
 |---|---|---|---|---|---|---|---|---|
 | mixed | 109 | 21 | 3 | 10 | -- | 74 | 1 | -- |
-| no direct caller | 21 | -- | -- | -- | -- | -- | -- | 21 |
+| no direct caller | 21 | -- | -- | -- | -- | 2 | -- | 19 |
 
 **21 of the 109 mixed tables construct their object inside a dynamic array, and the element's size is in the stride.** The build's shape is `mov eax,[esi]` (the array's data pointer), `imul edi,edi,<size>` (or `shl edi,<n>`), `add edi,eax`, `mov ecx,edi`, `call <installer>` -- so `ecx` is the new element itself and the stride is the element's size: a struct of that size inside a `TArray`. The head is the pointer the data pointer was loaded from -- the caller's own object at `this+0`, a frame slot holding the `TArray`, or a global -- so the array is the caller's member or local, and the element is the object this table belongs to. The one-level read reported that receiver as one opaque `indexed` or `?`.
 
@@ -984,9 +984,9 @@ has a measured size. What none of the three is, is a class name: they say which 
 
 **3 are a fixed object in `.data` and 10 a pointer loaded out of a field, so neither is an unnamed temporary.** `mov ecx,0x7ab94c` hands the installer the address of a module singleton: 0x0051707c -> 0x7b53c8, 0x00518080 -> 0x6e7a48, 0x0052352c -> 0x7b74c0. A `mov ecx,[esi+0x1c]` is the pointer *stored* in that field rather than the field itself (the field itself is reached with `lea`, which is how a table installed into an embedded member reads), and 10 tables are installed into an object a field points at.
 
-**A temporary's size is the argument the allocating call is handed, and on the control it is the class's registered `object_size`.** The receiver of an installation into a fresh object is read as `new(<arg>:<callee>)` -- the immediate pushed before the call that returns it -- and joined against `inventory/class_registrations.csv` it agrees on **11 and differs on 0** of the tables whose class a registration names, so the argument is a size. The 74 tables constructed both as a member and as a temporary are a fact about their callers, not a residue, and the size is what separates two classes with the same shape: 0x004c7800 0x30, 0x004c8410 0x8064, 0x004c84d0 0x86c, 0x004c9738 0x84, 0x004c9b50 0x58, 0x004d0470 0x4fb4, 0x004d0474 0x4fb4, 0x004d0480 0x4fb4 and 32 more.
+**A temporary's size is the argument the allocating call is handed, and on the control it is the class's registered `object_size`.** The receiver of an installation into a fresh object is read as `new(<arg>:<callee>)` -- the immediate pushed before the call that returns it -- and joined against `inventory/class_registrations.csv` it agrees on **11 and differs on 0** of the tables whose class a registration names, so the argument is a size. The 76 tables constructed both as a member and as a temporary are a fact about their callers, not a residue, and the size is what separates two classes with the same shape: 0x004c7800 0x30, 0x004c8410 0x8064, 0x004c84d0 0x86c, 0x004c9738 0x84, 0x004c9b50 0x58, 0x004d0470 0x4fb4, 0x004d0474 0x4fb4, 0x004d0480 0x4fb4 and 32 more.
 
-**The 21 `no-direct-call` tables have a channel that is not a call, and a call for most of them.** An installer is also reached by a tail jump (`E9`) or by a dword that holds its address -- a class-table slot, or a `.data` pointer: 9 of 21 have one of the three and 12 have none, which is a statement about *this* scan and not about the image, because a direct `E8` call is a fourth channel it never reads. `inventory/class_installer_callers.csv` scans for it and finds **14 of the 21 called, 13 of them only from a body inside a map gap, 7 with no `E8` and 0 with no installer body at all**. By channel: 6 by a class-table slot (0x004d0d80 slot:0x5045e0+30, 0x004f7070 slot:0x4d1f88+36, 0x0051d300 slot:0x51d260+39, 0x0051d444 slot:0x51d3a0+39); 1 by a tail jump (0x004eaf68 tail:0xbd578); 4 by a dword pointer (0x0051a810 ptr:DOLBY+0x36e0, 0x0051a810 ptr:DOLBY+0x3718, 0x0051a810 ptr:DOLBY+0x3760, 0x00523008 ptr:.rdata+0xf6).
+**The 21 `no-direct-call` tables have a channel that is not a call, and a call for most of them.** An installer is also reached by a tail jump (`E9`) or by a dword that holds its address -- a class-table slot, or a `.data` pointer: 8 of 21 have one of the three and 13 have none, which is a statement about *this* scan and not about the image, because a direct `E8` call is a fourth channel it never reads. `inventory/class_installer_callers.csv` scans for it and finds **14 of the 21 called, 11 of them only from a body inside a map gap, 7 with no `E8` and 0 with no installer body at all**. By channel: 6 by a class-table slot (0x004d0d80 slot:0x5045e0+30, 0x004f7070 slot:0x4d1f88+36, 0x0051d300 slot:0x51d260+39, 0x0051d444 slot:0x51d3a0+39); 1 by a tail jump (0x004eaf68 tail:0xbd578); 1 by a dword pointer (0x00523008 ptr:.rdata+0xf6).
 
 **1 stays unresolved** (0x0051b0cc): the instruction that defines the receiver is not a copy, an address, a load or a scaled add, and the artifact names its mnemonic.
 <!-- /generated:class-receiver-reads -->
@@ -1816,12 +1816,12 @@ it.
 | what a representative's slot holds | slots | distinct bodies |
 |---|---|---|
 | `mapped` | 163 | 140 |
-| `gap` | 322 | 289 |
-| `outside` | 84 | 81 |
+| `gap` | 323 | 290 |
+| `outside` | 83 | 80 |
 | `stub` | 298 | 33 |
 | `pure` | 38 | 1 |
 
-**The 86 owed representatives hold 905 slots: 163 mapped over 140 distinct bodies, 322 U40 gap heads, 84 outside the map, 298 stubs and 38 purecalls; 32 mapped slots carry a name the map holds and 16 bodies are held by two or more representatives.**
+**The 86 owed representatives hold 905 slots: 163 mapped over 140 distinct bodies, 323 U40 gap heads, 83 outside the map, 298 stubs and 38 purecalls; 32 mapped slots carry a name the map holds and 16 bodies are held by two or more representatives.**
 
 | body | name | representatives that hold it |
 |---|---|---|
@@ -2228,18 +2228,25 @@ because a read is only owed where there is a body. A default slot is still code,
 | `0x00016f50` | 4 | `return-field` | 2 | `0x004d2e58` `0x0052d7d0` |
 | `0x00018bc0` | 5 | `return-zero` | 2 | `0x004c85b0` `0x004c8db8` |
 | `0x00018bd0` | 5 | `return-zero` | 2 | `0x004c85b0` `0x004c8db8` |
+| `0x000bd380` | 3 | `bare-return` | 2 | `0x0051a810` `0x0052ef14` |
 | `0x001271f0` | 3 | `bare-return` | 2 | `0x005113b0` `0x0051a810` |
 | `0x001d4d00` | 8 | `return-const` | 2 | `0x00516fd4` `0x005170f4` |
 | `0x0023a2d0` | 3 | `bare-return` | 2 | `0x0051b0cc` `0x0051bc70` |
+| `0x002c12a0` | 4 | `return-field` | 2 | `0x00510eb8` `0x0052bdb8` |
+| `0x00034200` | 7 | `other` | 1 | `0x004c8db8` |
+| `0x0003f9b0` | 4 | `return-field` | 1 | `0x00510f00` |
+| `0x000bd360` | 3 | `bare-return` | 1 | `0x0052d3e8` |
+| `0x000bd370` | 3 | `bare-return` | 1 | `0x0051a810` |
 | `0x00179aa0` | 4 | `return-field` | 1 | `0x00510eb8` |
 | `0x0024e1b0` | 6 | `return-const` | 1 | `0x004e3520` |
 | `0x0024e2a0` | 6 | `return-const` | 1 | `0x0051d7e8` |
+| `0x002c1290` | 4 | `return-field` | 1 | `0x0052bdb8` |
 | `0x00331304` | 5 | `return-zero` | 1 | `0x0053f6d8` |
 | `0x003479e6` | 1 | `bare-return` | 1 | `0x0053f6d8` |
 
-**The owed representatives' 327 default slots are 27 distinct bodies in 8 shapes: `purecall` 1, `return-zero` 6, `bare-return` 7, `return-this` 2, `return-field` 3, `return-pair` 1, `return-const` 6, `return-minus-one` 1.** The largest is `0x000171c0` (`xor eax,eax; ret`, 3 bytes) filling 116 slots, and the only body that traps is `__purecall` itself (38 slots over 6 tables), so an unoverridden interface method answers rather than refuses: it returns zero, `this`, a field, a constant or nothing at all.
+**The owed representatives' 336 default slots are 34 distinct bodies in 9 shapes: `purecall` 1, `return-zero` 6, `bare-return` 10, `return-this` 2, `return-field` 6, `return-pair` 1, `return-const` 6, `return-minus-one` 1, `other` 1.** The largest is `0x000171c0` (`xor eax,eax; ret`, 3 bytes) filling 116 slots, and the only body that traps is `__purecall` itself (38 slots over 6 tables), so an unoverridden interface method answers rather than refuses: it returns zero, `this`, a field, a constant or nothing at all.
 
-**The constants a default returns are `0x1`, `0x2`, `0x4`, `0x8`, `0x18`** (`mov eax,<n>; ret`), and the fields one reads are `+0xc`, `+0x10`, `+0x2c`, `+0x48` -- a default getter is a field of `this` at a fixed offset, which is the object layout an unoverridden interface method assumes.
+**The constants a default returns are `0x1`, `0x2`, `0x4`, `0x8`, `0x18`** (`mov eax,<n>; ret`), and the fields one reads are `+0xc`, `+0x10`, `+0x2c`, `+0x34`, `+0x3c`, `+0x48`, `+0x68` -- a default getter is a field of `this` at a fixed offset, which is the object layout an unoverridden interface method assumes.
 <!-- /generated:class-interface-defaults -->
 
 **What this settles.** An unoverridden interface method is not a hole: it returns a value. **116 of the 327
@@ -2326,12 +2333,11 @@ and the fourth is a `push-imm` gap head of 73 bytes.
 <!-- generated:class-interface-nosite -->
 | the table | slots | store | the body it is stored in | bytes | its immediate stores |
 |---|---:|---|---|---:|---|
-| `0x004f70a0` | 2 | `0x000e1704` | hole `0x000e1700` | 24 | `+0x0=vtable 0x004f70a0` |
-| `0x005172ec` | 5 | `0x001df51c` | hole `0x001df4f0` | 106 | `+0x0=vtable 0x005172ec` |
-| `0x005181dc` | 3 | `0x00200604` | hole `0x00200600` | 17 | `+0x0=vtable 0x005181dc` |
-| `0x0053f7c4` | 5 | `0x003313cc` | head `0x003313ad` | 73 | `+0x0=vtable 0x0053f7c4` |
+| `0x004f70a0` | 2 | `0x000e1704` | head `0x000e1700` | 24 | `+0x0=vtable 0x004f70a0` |
+| `0x005172ec` | 5 | `0x001df51c` | head `0x001df4f0` | 106 | `+0x0=vtable 0x005172ec` |
+| `0x005181dc` | 3 | `0x00200604` | head `0x00200600` | 17 | `+0x0=vtable 0x005181dc` |
 
-**All 4 tables are stored: 3 by a constructor no map row and no gap head starts, and 1 by a gap head**, each a `mov [<reg>+disp], imm32` writing the table into the object's dword 0 before the first field write. The 3 unlisted constructors are 17/24/106 bytes and open `mov eax,ecx`; 1 of the 4 tables leaves `0xdeaddead` in a field beside the vftable, which is the layout a fresh object is built with.
+**All 3 tables are stored: 0 by a constructor no map row and no gap head starts, and 3 by a gap head**, each a `mov [<reg>+disp], imm32` writing the table into the object's dword 0 before the first field write. The 0 unlisted constructors are - bytes and open `mov eax,ecx`; 1 of the 3 tables leaves `0xdeaddead` in a field beside the vftable, which is the layout a fresh object is built with.
 <!-- /generated:class-interface-nosite -->
 
 **What this settles.** "No install site" was a limit of the census's body list, not a property of the four
@@ -2366,30 +2372,12 @@ break: a derived class's table is never shorter than its parent's.
 <!-- generated:class-ladder-rungs -->
 | parent (unnamed) | slots | children | replaced | added | most slots in a child | verdicts |
 |---|---|---|---|---|---|---|
-| `0x004c78c0` | 31 | 7 | 7 | 93 | 56 | extends 6 identical 1 |
-| `0x004c9348` | 31 | 2 | 6 | 36 | 56 | extends 2 |
-| `0x004c93d0` | 56 | 1 | 14 | 1 | 57 | extends 1 |
-| `0x004c94b0` | 43 | 1 | 15 | 0 | 43 | extends 1 |
-| `0x004d0318` | 40 | 3 | 16 | 1 | 41 | extends 3 |
-| `0x004d03c8` | 42 | 3 | 14 | 0 | 42 | extends 3 |
-| `0x004d1468` | 35 | 4 | 9 | 25 | 53 | extends 4 |
-| `0x004d17a8` | 53 | 13 | 157 | 0 | 53 | extends 13 |
-| `0x004d2400` | 37 | 1 | 7 | 0 | 37 | extends 1 |
-| `0x004d34d8` | 32 | 1 | 1 | 0 | 32 | extends 1 |
-| `0x004d3af0` | 33 | 1 | 1 | 0 | 33 | extends 1 |
-| `0x004eaea8` | 47 | 2 | 30 | 4 | 50 | extends 2 |
-| `0x004fa390` | 37 | 4 | 21 | 0 | 37 | extends 4 |
-| `0x004fc4f0` | 30 | 2 | 3 | 45 | 71 | extends 2 |
-| `0x004fc588` | 34 | 2 | 7 | 0 | 34 | extends 2 |
-| `0x004fcfe0` | 36 | 2 | 9 | 0 | 36 | extends 2 |
-| `0x00517860` | 30 | 3 | 3 | 2 | 32 | extends 3 |
-| `0x005178d8` | 32 | 5 | 15 | 0 | 32 | extends 5 |
 
 **490 of the 490 measured parent edges read as rungs -- 362 `extends`, 128 `identical`, 0 `shorter`.** A child's table is never shorter than its parent's, so a `shorter` row is the parent link or the slot count, not the rule: none does.
 
-**57 of the 490 edges land in a parent no registration names, over 18 distinct heads**, and every one of those heads is a class with no script row, so this is the only override census the 88 edges have: the remaining 433 are the script-linked population the control is read on.
+**0 of the 490 edges land in a parent no registration names, over 0 distinct heads**, and every one of those heads is a class with no script row, so this is the only override census the 88 edges have: the remaining 490 are the script-linked population the control is read on.
 
-**Control: the 377 script-linked edges this read reaches reproduce `class_virtual_overrides.csv` on 377, 0 disagreeing.** Same slot vectors and the same slot-3 exclusion, so a count on a row that has no published answer is the same measurement.
+**Control: the 380 script-linked edges this read reaches reproduce `class_virtual_overrides.csv` on 380, 0 disagreeing.** Same slot vectors and the same slot-3 exclusion, so a count on a row that has no published answer is the same measurement.
 <!-- /generated:class-ladder-rungs -->
 
 **The control is what makes the rest a measurement, and finding it wrong first was this run's third stale

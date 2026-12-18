@@ -165,9 +165,9 @@ AnimEnd,slot,MasterServerUplink,0x0052f4a0,58,0xe8,,,0x000c4b50,69,class table a
 AnimEnd,slot,TcpLink,0x00530000,58,0xe8,,,0x000c4b50,69,class table at 0x00530000
 AnimEnd,slot,UdpLink,0x00531c40,58,0xe8,,,0x000c4b50,69,class table at 0x00531c40
 AnimEnd,read-edx,,,,,0x000c3c98,FUN_000c3c80,,,read-edx of the AnimEnd global
-AnimEnd,read-edx,,,,,0x000c4b68,FUN_000c4b50,,,read-edx of the AnimEnd global
+AnimEnd,read-edx,,,,,0x000c4b68,AActor_NotifyAnimEnd,,,read-edx of the AnimEnd global
 AnimEnd,store-eax,,,,,0x0012283d,FUN_001226a0,,,store-eax of the AnimEnd global
-AnimEnd,read-eax,,,,,0x0019528f,FUN_001951e0,,,read-eax of the AnimEnd global
+AnimEnd,read-eax,,,,,0x0019528f,APawn_NotifyAnimEnd,,,read-eax of the AnimEnd global
 LIPSincAnimEnd,slot,Actor,0x004c9c60,59,0xec,,,0x000c4ba0,32,class table at 0x004c9c60
 LIPSincAnimEnd,slot,Keypoint,0x004c9e58,59,0xec,,,0x000c4ba0,32,class table at 0x004c9e58
 LIPSincAnimEnd,slot,AIScript,0x004ca048,59,0xec,,,0x000c4ba0,32,class table at 0x004ca048

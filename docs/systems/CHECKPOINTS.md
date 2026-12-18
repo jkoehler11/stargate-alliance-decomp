@@ -679,7 +679,7 @@ remains is whether the package loader itself resolves a root-relative name; that
 | `0x14` | `0x00018b70` | FUN_00018b70 | 5 | - |
 | `0x18` | `0x000341f0` | FUN_000341f0 | 8 | - |
 | `0x1c` | `0x00167f40` | FUN_00167f40 | 5 | - |
-| `0x20` | `0x00034200` | - | - | - |
+| `0x20` | `0x00034200` | NullRenderDevice_member_0xb8_vt24 | 7 | - |
 | `0x24` | `0x00018b70` | FUN_00018b70 | 5 | - |
 | `0x28` | `0x00018bb0` | FUN_00018bb0 | 5 | - |
 | `0x2c` | `0x00018bc0` | FUN_00018bc0 | 5 | - |
@@ -745,25 +745,25 @@ the next read, and it is a store census of one local, not another boot.
 | slot | target | name | size | answers | sites | at | in |
 |---|---|---|---|---|---|---|---|
 | `0x00` | `0x00031e70` | FUN_00031e70 | 3 | `ret    0x4` | 1 | 0x0005aa87 | Core_UnMisc |
-| `0x04` | `0x000341a0` | FFileManagerError_CreateFileReader | 24 | `logs "Called FFileManagerError::CreateFileReader"` | 20 | 0x000121df 0x000167e1 0x0001c01b 0x00051ff5 0x00052965 0x0005967f | FUN_00012110 Core_UnObjBas no committed function FUN_00059650 |
+| `0x04` | `0x000341a0` | FFileManagerError_CreateFileReader | 24 | `logs "Called FFileManagerError::CreateFileReader"` | 20 | 0x000121df 0x000167e1 0x0001c01b 0x00051ff5 0x00052965 0x0005967f | FUN_00012110 Core_UnObjBas no committed function LinkerLoadGame_vt31 |
 | `0x08` | `0x000341c0` | FFileManagerError_CreateFileWriter | 24 | `logs "Called FFileManagerError::CreateFileWriter"` | 10 | 0x00053298 0x00057106 0x0005a49d 0x0005a938 0x00072ac6 0x0008070e | FUN_00053190 no committed function FUN_0005a020 FUN_00070cb0 |
 | `0x0c` | `0x000341e0` | FUN_000341e0 | 6 | `or     eax,0xffffffff ret    0x4` | 28 | 0x00028a13 0x0002e2db 0x0004e099 0x000572a6 0x0005a113 0x0005a38a | FUN_000287d0 XboxAudio_XboxAudioSubsystem FUN_0004de60 FUN_00057270 |
 | `0x10` | `0x00018bc0` | FUN_00018bc0 | 5 | `xor    eax,eax ret    0xc` | 19 | 0x00029eae 0x0005abce 0x0006f36f 0x0006f45e 0x0007095f 0x00070a4f | no committed function Core_UnMisc Core_UnObj Core_UnObjBas |
 | `0x14` | `0x00018b70` | FUN_00018b70 | 5 | `xor    eax,eax ret    0x4` | 7 | 0x0003529d 0x000352ed 0x00035555 0x000355c2 0x000c0d55 0x000ee343 | Core_UExporter Engine_UExportCacheCommandlet FUN_000ee2c0 FUN_00295570 |
-| `0x18` | `0x000341f0` | FUN_000341f0 | 8 | `mov    eax,0x1 ret    0x1c` | 4 | 0x0011d28d 0x0011f38f 0x002d6615 0x002d6ab6 | FUN_0011ccd0 no committed function FUN_002d64a0 FUN_002d68e0 |
-| `0x1c` | `0x00167f40` | FUN_00167f40 | 5 | `xor    eax,eax ret    0x14` | 8 | 0x0006f446 0x00070a35 0x00080232 0x000806eb 0x0011f352 0x0011f4bf | Core_UnObj Core_UnObjBas FUN_000801e0 no committed function |
-| `0x20` | `0x00034200` | - | - | `xor    eax,eax xor    edx,edx ret    0x4` | 0 | - | - |
+| `0x18` | `0x000341f0` | FUN_000341f0 | 8 | `mov    eax,0x1 ret    0x1c` | 4 | 0x0011d28d 0x0011f38f 0x002d6615 0x002d6ab6 | FUN_0011ccd0 Download_vt35 UDecompressCommandlet_Main UCompressCommandlet_Main |
+| `0x1c` | `0x00167f40` | FUN_00167f40 | 5 | `xor    eax,eax ret    0x14` | 8 | 0x0006f446 0x00070a35 0x00080232 0x000806eb 0x0011f352 0x0011f4bf | Core_UnObj Core_UnObjBas FUN_000801e0 FUN_00080260 |
+| `0x20` | `0x00034200` | NullRenderDevice_member_0xb8_vt24 | 7 | `xor    eax,eax xor    edx,edx ret    0x4` | 0 | - | - |
 | `0x24` | `0x00018b70` | FUN_00018b70 | 5 | `xor    eax,eax ret    0x4` | 0 | - | - |
-| `0x28` | `0x00018bb0` | FUN_00018bb0 | 5 | `xor    eax,eax ret    0x8` | 15 | 0x000803bf 0x000fa64e 0x0011eab7 0x00138a5c 0x0015efda 0x0015fc5a | no committed function Engine_UnCamera FUN_00138680 FUN_0015ef40 |
+| `0x28` | `0x00018bb0` | FUN_00018bb0 | 5 | `xor    eax,eax ret    0x8` | 15 | 0x000803bf 0x000fa64e 0x0011eab7 0x00138a5c 0x0015efda 0x0015fc5a | FUN_00080260 Engine_UnCamera Download_vt32 FUN_00138680 |
 | `0x2c` | `0x00018bc0` | FUN_00018bc0 | 5 | `xor    eax,eax ret    0xc` | 2 | 0x001be975 0x002932a5 | FUN_001be920 FUN_00293220 |
 | `0x30` | `0x00034570` | FUN_00034570 | 22 | `push   ecx mov    eax,DWORD PTR [esp+0x8] xor    ecx,ecx` | 28 | 0x0005a6ed 0x00068c23 0x00068fe4 0x0007f32d 0x0007f34b 0x000b1268 | FUN_0005a020 FUN_00068b20 FUN_0007ef20 FUN_000b0f20 |
-| `0x34` | `0x00018b70` | FUN_00018b70 | 5 | `xor    eax,eax ret    0x4` | 4 | 0x0029304d 0x002930b6 0x002933de 0x00293401 | no committed function FUN_00293300 |
-| `0x38` | `0x00034210` | FUN_00034210 | 33 | `push   ecx push   esi mov    esi,DWORD PTR [esp+0xc]` | 3 | 0x001be3a7 0x00293039 0x00293061 | FUN_001be350 no committed function |
+| `0x34` | `0x00018b70` | FUN_00018b70 | 5 | `xor    eax,eax ret    0x4` | 4 | 0x0029304d 0x002930b6 0x002933de 0x00293401 | FUN_00292ff0 FUN_00293300 |
+| `0x38` | `0x00034210` | FUN_00034210 | 33 | `push   ecx push   esi mov    esi,DWORD PTR [esp+0xc]` | 3 | 0x001be3a7 0x00293039 0x00293061 | FUN_001be350 FUN_00292ff0 |
 | `0x3c` | `0x00034240` | FUN_00034240 | 531 | `push   0xffffffff push   0x3f4bb9 mov    eax,fs:0x0` | 1 | 0x002931dd | FUN_00293100 |
 | `0x40` | `0x00018bb0` | FUN_00018bb0 | 5 | `xor    eax,eax ret    0x8` | 0 | - | - |
 | `0x44` | `0x00018b60` | - | - | `jmp    0x7e800` | 0 | - | - |
 | `0x48` | `0x00018b70` | FUN_00018b70 | 5 | `xor    eax,eax ret    0x4` | 1 | 0x00294810 | FUN_00294760 |
-| `0x4c` | `0x002783d0` | FUN_002783d0 | 6 | `mov    eax,0x1 ret` | 1 | 0x0029270c | no committed function |
+| `0x4c` | `0x002783d0` | FUN_002783d0 | 6 | `mov    eax,0x1 ret` | 1 | 0x0029270c | FUN_002926e0 |
 | `0x50` | `0x00018b80` | - | - | `xor    eax,eax ret    0x1c` | 0 | - | - |
 | `0x54` | `0x00018b90` | FUN_00018b90 | 22 | `mov    edx,DWORD PTR [esp+0x4] mov    eax,DWORD PTR [ecx] push   edx` | 5 | 0x001be306 0x001be318 0x001bea11 0x001bf889 0x001bfaf2 | no committed function FUN_001be9c0 FUN_001bf7b0 |
 | `0x58` | `0x00018bb0` | FUN_00018bb0 | 5 | `xor    eax,eax ret    0x8` | 0 | - | - |
@@ -932,10 +932,10 @@ table: the field belongs to the class, and the object is whatever the record nam
 | `0x00051b48` | FUN_00051ad0 | address 0x006c2188 | `mov ecx,0x006c2188` |
 | `0x00051ec2` | Core_UnTemplate | read 0x006c2188 | `mov edx,ds:0x006c2188` |
 | `0x00051f2a` | Core_UnTemplate | address 0x006c2188 | `mov ecx,0x006c2188` |
-| `0x0005282e` | - | address 0x006c2188 | `mov ecx,0x006c2188` |
-| `0x0005283e` | - | read 0x006c2188 | `mov eax,ds:0x006c2188` |
-| `0x0005310e` | - | address 0x006c2188 | `mov ecx,0x006c2188` |
-| `0x0005311e` | - | read 0x006c2188 | `mov eax,ds:0x006c2188` |
+| `0x0005282e` | LinkerLoadGame_vt31 | address 0x006c2188 | `mov ecx,0x006c2188` |
+| `0x0005283e` | LinkerLoadGame_vt31 | read 0x006c2188 | `mov eax,ds:0x006c2188` |
+| `0x0005310e` | LinkerLoad_vt31 | address 0x006c2188 | `mov ecx,0x006c2188` |
+| `0x0005311e` | LinkerLoad_vt31 | read 0x006c2188 | `mov eax,ds:0x006c2188` |
 | `0x000635a6` | FUN_000635a0 | read 0x006c2188 | `mov ecx,ds:0x006c2188` |
 | `0x00066431` | Core_UnObj | read 0x006c2188 | `mov eax,ds:0x006c2188` |
 | `0x00066612` | Core_UnObj | read 0x006c2188 | `mov ecx,ds:0x006c2188` |
@@ -948,20 +948,20 @@ table: the field belongs to the class, and the object is whatever the record nam
 | `0x00148257` | FUN_00148250 | address 0x006c2188 | `push 0x006c2188` |
 | `0x00413cf1` | - | address 0x006c2188 | `mov ecx,0x006c2188` |
 | `0x00418d51` | FUN_00418d50 | address 0x006c2188 | `mov ecx,0x006c2188` |
-| `0x0003e45f` | FUN_0003e3b0 | read 0x006c218c | `mov ecx,ds:0x006c218c` |
-| `0x0003e4bd` | FUN_0003e3b0 | read 0x006c218c | `mov ecx,ds:0x006c218c` |
+| `0x0003e45f` | UPackageMap_AddLinker | read 0x006c218c | `mov ecx,ds:0x006c218c` |
+| `0x0003e4bd` | UPackageMap_AddLinker | read 0x006c218c | `mov ecx,ds:0x006c218c` |
 | `0x00051ea5` | Core_UnTemplate | read 0x006c218c | `mov eax,ds:0x006c218c` |
 | `0x00051ee8` | Core_UnTemplate | read 0x006c218c | `cmp esi,ds:0x006c218c` |
 | `0x00051f07` | Core_UnTemplate | read 0x006c218c | `cmp edi,ds:0x006c218c` |
 | `0x00051f36` | Core_UnTemplate | read 0x006c218c | `mov eax,ds:0x006c218c` |
-| `0x0005201c` | - | read 0x006c218c | `mov eax,ds:0x006c218c` |
-| `0x00052067` | - | read 0x006c218c | `mov eax,ds:0x006c218c` |
-| `0x00052805` | - | read 0x006c218c | `mov ecx,ds:0x006c218c` |
-| `0x00052815` | - | write 0x006c218c | `mov ds:0x006c218c,ecx` |
-| `0x0005298c` | - | read 0x006c218c | `mov eax,ds:0x006c218c` |
-| `0x000529d7` | - | read 0x006c218c | `mov eax,ds:0x006c218c` |
-| `0x000530e5` | - | read 0x006c218c | `mov ecx,ds:0x006c218c` |
-| `0x000530f5` | - | write 0x006c218c | `mov ds:0x006c218c,ecx` |
+| `0x0005201c` | LinkerLoadGame_vt31 | read 0x006c218c | `mov eax,ds:0x006c218c` |
+| `0x00052067` | LinkerLoadGame_vt31 | read 0x006c218c | `mov eax,ds:0x006c218c` |
+| `0x00052805` | LinkerLoadGame_vt31 | read 0x006c218c | `mov ecx,ds:0x006c218c` |
+| `0x00052815` | LinkerLoadGame_vt31 | write 0x006c218c | `mov ds:0x006c218c,ecx` |
+| `0x0005298c` | LinkerLoad_vt31 | read 0x006c218c | `mov eax,ds:0x006c218c` |
+| `0x000529d7` | LinkerLoad_vt31 | read 0x006c218c | `mov eax,ds:0x006c218c` |
+| `0x000530e5` | LinkerLoad_vt31 | read 0x006c218c | `mov ecx,ds:0x006c218c` |
+| `0x000530f5` | LinkerLoad_vt31 | write 0x006c218c | `mov ds:0x006c218c,ecx` |
 | `0x00066421` | Core_UnObj | read 0x006c218c | `mov eax,ds:0x006c218c` |
 | `0x0006645a` | Core_UnObj | read 0x006c218c | `mov eax,ds:0x006c218c` |
 | `0x00066602` | Core_UnObj | read 0x006c218c | `cmp esi,ds:0x006c218c` |
@@ -972,10 +972,10 @@ table: the field belongs to the class, and the object is whatever the record nam
 | `0x0007234a` | FUN_00070cb0 | read 0x006c218c | `mov ecx,ds:0x006c218c` |
 | `0x00072bc2` | Core_UnObj | read 0x006c218c | `mov esi,ds:0x006c218c` |
 | `0x00072e4a` | Core_UnObj | read 0x006c218c | `mov esi,ds:0x006c218c` |
-| `0x0005280a` | - | read 0x006c2190 | `mov eax,ds:0x006c2190` |
-| `0x00052834` | - | write 0x006c2190 | `mov ds:0x006c2190,edx` |
-| `0x000530ea` | - | read 0x006c2190 | `mov eax,ds:0x006c2190` |
-| `0x00053114` | - | write 0x006c2190 | `mov ds:0x006c2190,edx` |
+| `0x0005280a` | LinkerLoadGame_vt31 | read 0x006c2190 | `mov eax,ds:0x006c2190` |
+| `0x00052834` | LinkerLoadGame_vt31 | write 0x006c2190 | `mov ds:0x006c2190,edx` |
+| `0x000530ea` | LinkerLoad_vt31 | read 0x006c2190 | `mov eax,ds:0x006c2190` |
+| `0x00053114` | LinkerLoad_vt31 | write 0x006c2190 | `mov ds:0x006c2190,edx` |
 | `0x00069c3e` | Core_UnObj | write 0x006c2190 | `mov ds:0x006c2190,esi` |
 
 **The per-element call cannot substitute an object.** `0x77210` answers its own argument on every path -- 1 ret; before it: mov    eax,edi. So the question the last reading left open (which element the file layer gets) has no second answer to find: the purge can only ever see the element it took out of the array, and the only thing that call changes is whether it logs the literal at `0x4d43dc` first.
@@ -1075,7 +1075,7 @@ almost never lost between a class and its super, while the bits it leaves out ar
 | 0x40000000 | PerObjectLocalized |  | 3 | 3 | 1 | `UPreviewRootWindow` |
 | 0x80000000 | HasCrossLevelRefs |  | 3 | 2 | 0 | `UPreviewMapListClient` |
 
-**The image names the displacement 109 times: 101 sit inside a mapped function and 101 of those are instruction boundaries; 8 are outside the symbol map.** 11 are byte-wide, and 31 carry one immediate -- the readers. A reader's immediate is the clearest evidence for what a bit means: `Core_UnTemplate` tests `0x20` (a localised template), `Core_UnObj` tests `0x4` and `0x8`, `Engine_UnLevAct` tests `0x1`.
+**The image names the displacement 109 times: 106 sit inside a mapped function and 106 of those are instruction boundaries; 3 are outside the symbol map.** 11 are byte-wide, and 31 carry one immediate -- the readers. A reader's immediate is the clearest evidence for what a bit means: `Core_UnTemplate` tests `0x20` (a localised template), `Core_UnObj` tests `0x4` and `0x8`, `Engine_UnLevAct` tests `0x1`.
 
 | mask | name | at | in |
 |---:|---|---|---|
@@ -1096,7 +1096,7 @@ almost never lost between a class and its super, while the bits it leaves out ar
 | `0x80000` | unnamed | `0x0010ac92` | Engine_UnChan |
 | `0x80000` | unnamed | `0x00062fd6` | FUN_00062fc0 |
 | `0x80000` | unnamed | `0x0006301c` | FUN_00062ff0 |
-| `0x80000` | unnamed | `0x0006482c` | FUN_00064770 |
+| `0x80000` | unnamed | `0x0006482c` | UObject_ScriptConsoleExec |
 | `0x80000` | unnamed | `0x00212b82` | execPlaySound |
 | `0x200000` | Instanced | `0x00078742` | Core_UnProp |
 | `0x200000` | Instanced | `0x000786b2` | ObjectProperty_vt11 |
@@ -1157,7 +1157,7 @@ at all. The bits that matter are carried by three UPreview windows and thirteen 
 rebuild has to reproduce them from those classes' own declarations rather than from a default.
 
 <!-- generated:class-flag-readers -->
-**13 of the 32 bits are read somewhere in the image; 18 are carried by a shipped class and read nowhere, and 1 is read and carried by no class.** Every masked test of `[x+0x498]` in the code sections is in `inventory/class_flag_readers.csv` -- one row per site with the operand width, the branch that consumes the flags and what each edge does (`zeroes` = it clears `eax`, `returns` = it leaves the function, `calls` = it calls out); this table aggregates them per bit. The `set`/`clear` columns say which edge the bit's value selects, so a reader whose set edge `zeroes` is a reader that needs the bit **clear**.
+**14 of the 32 bits are read somewhere in the image; 17 are carried by a shipped class and read nowhere, and 1 is read and carried by no class.** Every masked test of `[x+0x498]` in the code sections is in `inventory/class_flag_readers.csv` -- one row per site with the operand width, the branch that consumes the flags and what each edge does (`zeroes` = it clears `eax`, `returns` = it leaves the function, `calls` = it calls out); this table aggregates them per bit. The `set`/`clear` columns say which edge the bit's value selects, so a reader whose set edge `zeroes` is a reader that needs the bit **clear**.
 
 | bit | name in the reader | in mask | classes carrying | readers | set edge | clear edge |
 |---:|---|---:|---:|---:|---|---|
@@ -1170,7 +1170,8 @@ rebuild has to reproduce them from those classes' own declarations rather than f
 | `0x20000` | unnamed | yes | 2 class(es), e.g. UPreviewMapListClient | 2 | continues 2 | calls 1, continues 1 |
 | `0x40000` | unnamed | yes | 2 class(es), e.g. UPreviewMapListClient | 1 | returns 1 | zeroes 1 |
 | `0x80000` | unnamed | yes | 0 class(es) | 5 | branches 2, calls 1, returns 2 | branches 1, calls 2, zeroes 2 |
-| `0x200000` | Instanced |  | 237 class(es), e.g. ChapterList | 1 | calls 1 | calls 1 |
+| `0x200000` | Instanced |  | 237 class(es), e.g. ChapterList | 2 | calls 2 | calls 2 |
+| `0x400000` | HideDropDown |  | 2 class(es), e.g. GameInfo | 1 | returns 1 | returns 1 |
 | `0x1000000` | ParseConfig |  | 1 class(es), e.g. UPreviewSkinnedDialogClientWindow | 1 | continues 1 | branches 1 |
 | `0x4000000` | Exported | yes | 591 class(es), e.g. AIController | 6 | branches 4, calls 1, continues 1 | branches 2, continues 1, returns 3 |
 | `0x8000000` | unnamed | yes | 13 class(es), e.g. AIMSG_Cloak | 1 | calls 1 | branches 1 |
@@ -1188,7 +1189,7 @@ question the other way round: the store named there is dead code, and the bit ar
 registration, which does not filter the flags word its caller hands it.
 
 <!-- generated:class-flag-stores -->
-**136 instructions in the code sections name the word at a `0x498` displacement, and 13 of them write it.** The scan is by displacement, so it also covers the forms a `modrm`-only pattern misses (a `[reg+index*4+0x498]` operand, a two-byte `0f` opcode, a read-modify-write `or [x+0x498],imm`); each row in `inventory/class_flag_stores.csv` carries the instruction text and the proof that an instruction starts there. 3 of the writes compose a word -- a mask over the super's own word, or an immediate `or`ed into an argument -- 1 copy a word unchanged, 2 are read-modify-writes of the same field, 7 store a constant and 0 leave the source unresolved. The displacement alone does not make a field the class flag word, so the census keeps every one of them and the table says which body installs a class table.
+**137 instructions in the code sections name the word at a `0x498` displacement, and 13 of them write it.** The scan is by displacement, so it also covers the forms a `modrm`-only pattern misses (a `[reg+index*4+0x498]` operand, a two-byte `0f` opcode, a read-modify-write `or [x+0x498],imm`); each row in `inventory/class_flag_stores.csv` carries the instruction text and the proof that an instruction starts there. 3 of the writes compose a word -- a mask over the super's own word, or an immediate `or`ed into an argument -- 1 copy a word unchanged, 2 are read-modify-writes of the same field, 7 store a constant and 0 leave the source unresolved. The displacement alone does not make a field the class flag word, so the census keeps every one of them and the table says which body installs a class table.
 
 | at | body | boundary | class table | what the write stores | introduced |
 |---|---|---|---|---|---:|
@@ -1196,7 +1197,7 @@ registration, which does not filter the flags word its caller hands it.
 | `0x0003af99` | `FUN_0003af60` | map | `0x004d4870` | argument (slot 0x14) | `0x12` |
 | `0x0003c49d` | unmapped | pad | `0x004d4870` | argument (slot 0x14) | `0x12` |
 | `0x0006ce62` | `Core_UnObj` | map | - | argument (slot 0xc) | `0x0` |
-| `0x000e69e7` | unmapped | pad | - | read-modify-write | `0x0` |
+| `0x000e69e7` | `BeamEmitter_vt33` | map | - | read-modify-write | `0x0` |
 | `0x001b721f` | `FUN_001b6f90` | map | - | read-modify-write | `0x0` |
 | `0x002345b1` | `Core_UnObjBas` | map | - | immediate | `0x3` |
 | `0x002348a8` | `Core_UnObjBas` | map | - | immediate | `0x4` |
@@ -1218,7 +1219,7 @@ registration, which does not filter the flags word its caller hands it.
 | `0x0003af60` | map | 493 | 0 |
 | `0x0003c430` | pad | 0 | 0 |
 | `0x0006c8a0` | map | 52 | 0 |
-| `0x000e6940` | pad | 0 | 1 |
+| `0x000e6940` | map | 0 | 1 |
 | `0x001b6f90` | map | 0 | 13 |
 | `0x00231a10` | map | 0 | 1 |
 
@@ -1604,7 +1605,7 @@ tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
 
 | site | function | module | form | width | immediate | instruction |
 |---|---|---|---|---:|---|---|
-| `0x0004c2f4` | FUN_0004bf20 | (unnamed) | store | 4 | - | `mov [ebx+0xa0],esi` |
+| `0x0004c2f4` | UObject_CallFunction | (other named) | store | 4 | - | `mov [ebx+0xa0],esi` |
 | `0x000672af` | FUN_00067280 | (unnamed) | store | 4 | - | `mov [edx+0xa0],esi` |
 | `0x0007604c` | ctor_Linker | (other named) | store | 4 | - | `mov [esi+0xa0],edi` |
 | `0x000c6bfd` | FUN_000c6bf0 | (unnamed) | store | 4 | - | `mov [esi+0xa0],eax` |
@@ -1623,7 +1624,7 @@ tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
 | `0x0028f121` | ctor_VertMeshInstance | (other named) | store | 4 | - | `mov [esi+0xa0],eax` |
 | `0x00297d4c` | ctor_StreamTag | (other named) | store | 4 | - | `mov [esi+0xa0],ebx` |
 | `0x002b116b` | FUN_002b0770 | (unnamed) | store | 4 | - | `mov [esi+0xa0],eax` |
-| `0x002e58e6` | FUN_002e58b0 | (unnamed) | store | 1 | - | `mov byte [esi+0xa0],eax` |
+| `0x002e58e6` | UFractalTexture_Prime | (other named) | store | 1 | - | `mov byte [esi+0xa0],eax` |
 | `0x0031b2bd` | SGScreenDOF_vt31 | stargategame | store | 4 | - | `mov [ecx+0xa0],edx` |
 | `0x00349a13` | ?OutputProcess@CNetworkQueue@XHVNamespace@@QAEJPAEPAK@Z | (other named) | store | 4 | 0x1 | `mov [ebx+0xa0],imm` |
 | `0x00349a6b` | ?OutputProcess@CNetworkQueue@XHVNamespace@@QAEJPAEPAK@Z | (other named) | store | 4 | 0x0 | `and [ebx+0xa0],imm` |
@@ -1649,15 +1650,15 @@ tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
 |---|---|---|---|---:|---|---|
 | `0x00082b9d` | FUN_00082a20 | (unnamed) | store | 4 | - | `inc [edi+0x548]` |
 | `0x00082f58` | FUN_00082f40 | (unnamed) | store | 4 | - | `mov [esi+0x548],ebx` |
-| `0x000852b0` | FUN_000850e0 | (unnamed) | test | 4 | 0xa | `cmp [esi+0x548],imm` |
-| `0x000853c3` | FUN_000850e0 | (unnamed) | load | 4 | - | `mov eax,[esi+0x548]` |
-| `0x000853df` | FUN_000850e0 | (unnamed) | store | 4 | - | `mov [esi+0x548],ebx` |
-| `0x000854b3` | FUN_000850e0 | (unnamed) | store | 4 | - | `inc [esi+0x548]` |
-| `0x00085612` | FUN_00085600 | (unnamed) | test | 1 | 0x8 | `test [eax+0x548]` |
+| `0x000852b0` | AxEmitter_Tick | (other named) | test | 4 | 0xa | `cmp [esi+0x548],imm` |
+| `0x000853c3` | AxEmitter_Tick | (other named) | load | 4 | - | `mov eax,[esi+0x548]` |
+| `0x000853df` | AxEmitter_Tick | (other named) | store | 4 | - | `mov [esi+0x548],ebx` |
+| `0x000854b3` | AxEmitter_Tick | (other named) | store | 4 | - | `inc [esi+0x548]` |
+| `0x00085612` | AxEmitter_PostBeginPlay | (other named) | test | 1 | 0x8 | `test [eax+0x548]` |
 | `0x0008f644` | FUN_0008f610 | (unnamed) | test | 1 | 0x20 | `test [edx+0x548]` |
-| `0x000c4f3a` | FUN_000c4f30 | (unnamed) | test | 1 | 0x8 | `test [eax+0x548]` |
-| `0x000dad1d` | FUN_000d92f0 | (unnamed) | load | 4 | - | `mov edx,[ecx+0x548]` |
-| `0x000dad27` | FUN_000d92f0 | (unnamed) | test | 4 | - | `cmp edx,[ecx+0x548]` |
+| `0x000c4f3a` | AActor_ProcessEvent | (other named) | test | 1 | 0x8 | `test [eax+0x548]` |
+| `0x000dad1d` | AGameReplicationInfo_GetOptimizedRepList | (other named) | load | 4 | - | `mov edx,[ecx+0x548]` |
+| `0x000dad27` | AGameReplicationInfo_GetOptimizedRepList | (other named) | test | 4 | - | `cmp edx,[ecx+0x548]` |
 | `0x000e7e47` | BeamEmitter_vt36 | Engine | other | - | - | `0f 10 [esi+0x548]` |
 | `0x00146ff0` | Core_UnClass | Core | test | 1 | 0x8 | `test [edi+0x548]` |
 | `0x001472e1` | Core_UnClass | Core | store | 4 | 0x8 | `or [eax+0x548],imm` |
@@ -1672,7 +1673,7 @@ tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
 |---|---|---|---|---:|---|---|
 | `0x0006679d` | FUN_00066750 | (unnamed) | store | 4 | 0x1 | `mov [0x005fe12c],imm` |
 | `0x0006693e` | FUN_00066750 | (unnamed) | store | 4 | 0x0 | `mov [0x005fe12c],imm` |
-| `0x000c4f43` | FUN_000c4f30 | (unnamed) | load | - | - | `mov eax,[0x005fe12c]` |
+| `0x000c4f43` | AActor_ProcessEvent | (other named) | load | - | - | `mov eax,[0x005fe12c]` |
 | `0x00226030` | SkeletalMesh_vt10 | Engine | load | - | - | `mov eax,[0x005fe12c]` |
 <!-- /generated:gate-operands -->
 

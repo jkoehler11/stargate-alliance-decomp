@@ -752,6 +752,12 @@ def main(argv=None):
                 "pops": {"bits": {0x80000: {"classes": 0}}},
                 "flags": flags, "unknown": {}, "sites": counts.get("sites", len([r for r in rows if r["kind"] == "site"])),
                 "resolved": counts.get("calls_resolved"), "calls": counts.get("calls_total")}
+    if args.write_doc:
+        new = splice(args.write_doc, render(measured))
+        with open(args.write_doc, "w") as fh:
+            fh.write(new)
+        print("wrote %s" % args.write_doc)
+        return 0
     if args.check_doc:
         want = render(measured).strip()
         with open(args.check_doc) as fh:
@@ -765,7 +771,7 @@ def main(argv=None):
             sys.exit("FAIL %s: generated block does not match the committed CSV" % args.check_doc)
         print("class-flag-stores: %s matches the committed CSV" % args.check_doc)
         return 0
-    sys.exit("nothing to do: give --xbe, --check or --check-doc")
+    sys.exit("nothing to do: give --xbe, --check, --write-doc or --check-doc")
 
 
 if __name__ == "__main__":

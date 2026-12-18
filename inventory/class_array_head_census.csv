@@ -1,33 +1,37 @@
 disp,site_va,function,module,function_class,function_route,form,base,index,insn,chain,loaded_reg,stride,stride_va,stride_insn,window,note,owner_classes,member_elem_size
-0x4c4,0x0003a675,FUN_0003a670,,Class@10,table,lea-field,esi,,"lea ecx,[esi+0x4c4]",2,ecx,,,,39,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x0003a675,UClass_Destroy,,Class@10,table,lea-field,esi,,"lea ecx,[esi+0x4c4]",2,ecx,,,,39,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x0003ad98,ctor_Class,,,plain,store,esi,,"mov [esi+0x4c4],edi",2,,,,,26,store,Class GameReplicationInfo,Class=4
 0x4c4,0x0003aea1,FUN_0003ae30,,,plain,store,esi,,"mov [esi+0x4c4],edi",2,,,,,39,store,Class GameReplicationInfo,Class=4
 0x4c4,0x0003afda,FUN_0003af60,,,plain,store,esi,,"mov [esi+0x4c4],edi",2,,,,,27,store,Class GameReplicationInfo,Class=4
 0x4c4,0x0003dc60,dtor_Class,,,plain,lea-field,esi,,"lea ecx,[esi+0x4c4]",2,ecx,,,,13,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x000c7be7,FUN_000c7bd0,,Pawn@57,table,lea-field,esi,,"lea eax,[esi+0x4c4]",2,eax,,,,30,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x000d3ba5,FUN_000d3990,,Controller@30,table,field,esi,,"mov edi,[esi+0x4c4]",2,edi,,,,178,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x000c7be7,APawn_SetBase,,Pawn@57,table,lea-field,esi,,"lea eax,[esi+0x4c4]",2,eax,,,,30,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x000d13e5,VoiceChatReplicationInfo_vt30,,VoiceChatReplicationInfo@30,table,field,esi,,"mov edx,[esi+0x4c4]",2,edx,,,,28,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x000d13eb,VoiceChatReplicationInfo_vt30,,VoiceChatReplicationInfo@30,table,field,ebx,,"cmp edx,[ebx+0x4c4]",2,edx,,,,27,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x000d3ba5,AController_GetOptimizedRepList,,Controller@30,table,field,esi,,"mov edi,[esi+0x4c4]",2,edi,,,,178,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x000d8e5d,PlayerReplicationInfo_vt30,,PlayerReplicationInfo@30,table,other,edi,,"cmp [edi+0x4c4],eax",2,,,,,215,store or no destination,Class GameReplicationInfo,Class=4
 0x4c4,0x000dcc4e,ctor_GameReplicationInfo,,,plain,lea-field,esi,,"lea eax,[esi+0x4c4]",2,eax,,,,17,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x000dcd13,dtor_GameReplicationInfo,,,plain,lea-field,esi,,"lea ecx,[esi+0x4c4]",2,ecx,,,,47,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x0012b490,FUN_0012aab0,,,plain,field,ecx,,"mov edi,[ecx+0x4c4]",2,edi,,,,223,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x0012b490,FUN_0012aab0,,,plain,field,ecx,,"mov edi,[ecx+0x4c4]",2,edi,,,,241,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x0012c2bf,FUN_0012c0b0,,,plain,field,esi,,"mov eax,[esi+0x4c4]",2,eax,,,,28,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x001958ef,FUN_00195830,,,plain,field,ebx,,"mov edi,[ebx+0x4c4]",2,edi,,,,1326,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x0019f2ca,FUN_0019e700,,Pawn@124,table,lea-field,esi,,"lea ebp,[esi+0x4c4]",2,ebp,,,,1052,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x001958ef,FUN_00195830,,,plain,field,ebx,,"mov edi,[ebx+0x4c4]",2,edi,,,,1152,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x0019f2ca,APawn_moveToward,,Pawn@124,table,lea-field,esi,,"lea ebp,[esi+0x4c4]",2,ebp,,,,1052,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001a3056,FUN_001a2e10,,,plain,lea-field,esi,,"lea ebp,[esi+0x4c4]",2,ebp,,,,387,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001a7f2d,FUN_001a7f20,,,plain,lea-field,esi,,"lea edi,[esi+0x4c4]",2,edi,,,,715,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x001a9308,FUN_001a92e0,,Pawn@89,table,lea-field,ecx,,"lea eax,[ecx+0x4c4]",2,eax,,,,62,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x001a9308,APawn_FindSlopeRotation,,Pawn@89,table,lea-field,ecx,,"lea eax,[ecx+0x4c4]",2,eax,,,,62,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001ae93c,FUN_001ae3a0,,Pawn@88,table,lea-field,esi,,"lea ecx,[esi+0x4c4]",2,ecx,,,,324,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001aee18,FUN_001ae3a0,,Pawn@88,table,lea-field,esi,,"lea eax,[esi+0x4c4]",2,eax,,,,8,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001b2fe1,Core_UnClass,,Pawn@85,table,lea-field,esi,,"lea ecx,[esi+0x4c4]",2,ecx,,,,211,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001b3900,FUN_001b3550,,,plain,lea-field,esi,,"lea eax,[esi+0x4c4]",2,eax,,,,383,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x001b47a8,FUN_001b4780,,,plain,lea-field,esi,,"lea edi,[esi+0x4c4]",2,edi,,,,1022,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x001b5c23,FUN_001b5890,,Pawn@87,table,lea-field,esi,,"lea eax,[esi+0x4c4]",2,eax,,,,1149,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x001b6532,FUN_001b5890,,Pawn@87,table,lea-field,esi,,"lea ebx,[esi+0x4c4]",2,ebx,,,,658,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x001fcfed,FUN_001fc630,,,plain,field,ecx,,"mov eax,[ecx+0x4c4]",2,eax,,,,597,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x001fd005,FUN_001fc630,,,plain,store,ecx,,"mov [ecx+0x4c4],imm",2,,,,,590,store,Class GameReplicationInfo,Class=4
-0x4c4,0x001fd018,FUN_001fc630,,,plain,field,ecx,,"mov eax,[ecx+0x4c4]",2,eax,,,,587,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x001b47a8,FUN_001b4780,,,plain,lea-field,esi,,"lea edi,[esi+0x4c4]",2,edi,,,,1023,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x001b5c23,FUN_001b5890,,Pawn@87,table,lea-field,esi,,"lea eax,[esi+0x4c4]",2,eax,,,,1150,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x001b6532,FUN_001b5890,,Pawn@87,table,lea-field,esi,,"lea ebx,[esi+0x4c4]",2,ebx,,,,659,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x001fcfed,FUN_001fc630,,,plain,field,ecx,,"mov eax,[ecx+0x4c4]",2,eax,,,,604,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x001fd005,FUN_001fc630,,,plain,store,ecx,,"mov [ecx+0x4c4],imm",2,,,,,597,store,Class GameReplicationInfo,Class=4
+0x4c4,0x001fd018,FUN_001fc630,,,plain,field,ecx,,"mov eax,[ecx+0x4c4]",2,eax,,,,594,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x0020be21,ctor_SceneManager,,,plain,store,esi,,"mov [esi+0x4c4],eax",2,,,,,13,store,Class GameReplicationInfo,Class=4
-0x4c4,0x00245602,FUN_002455f0,,SparkEmitter@47,table,field,eax,,"mov ebx,[eax+0x4c4]",2,ebx,,,,169,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x00245872,FUN_002455f0,,SparkEmitter@47,table,field,eax,,"mov ebx,[eax+0x4c4]",1,ebx,,,,16,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x00244d5f,SparkEmitter_vt30,,SparkEmitter@30,table,store,esi,,"mov [esi+0x4c4],eax",2,,,,,21,store,Class GameReplicationInfo,Class=4
+0x4c4,0x00245602,FUN_002455f0,,,plain,field,eax,,"mov ebx,[eax+0x4c4]",2,ebx,,,,173,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x00245872,FUN_002455f0,,,plain,field,eax,,"mov ebx,[eax+0x4c4]",1,ebx,,,,20,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c8,0x0003ad9e,ctor_Class,,,plain,store,esi,,"mov [esi+0x4c8],edi",2,,,,,25,store,PlayerReplicationInfo,
 0x4c8,0x0003aea7,FUN_0003ae30,,,plain,store,esi,,"mov [esi+0x4c8],edi",2,,,,,38,store,PlayerReplicationInfo,
 0x4c8,0x0003afe0,FUN_0003af60,,,plain,store,esi,,"mov [esi+0x4c8],edi",2,,,,,26,store,PlayerReplicationInfo,
@@ -40,22 +44,23 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4c8,0x0012a995,FUN_0012a8c0,,,plain,field,ecx,,"mov ebp,[ecx+0x4c8]",2,ebp,,,,65,no indexed use in 12,PlayerReplicationInfo,
 0x4c8,0x0012a9e0,FUN_0012a8c0,,,plain,field,ecx,,"mov ebp,[ecx+0x4c8]",2,ebp,,,,48,no indexed use in 12,PlayerReplicationInfo,
 0x4c8,0x0012aa2e,FUN_0012a8c0,,,plain,field,ecx,,"mov ebp,[ecx+0x4c8]",2,ebp,,,,30,no indexed use in 12,PlayerReplicationInfo,
-0x4c8,0x0012ac75,FUN_0012aab0,,,plain,field,ecx,,"mov edi,[ecx+0x4c8]",2,edi,,,,690,no indexed use in 12,PlayerReplicationInfo,
-0x4c8,0x0012ad47,FUN_0012aab0,,,plain,field,ecx,,"mov esi,[ecx+0x4c8]",2,esi,,,,645,no indexed use in 12,PlayerReplicationInfo,
-0x4c8,0x0012afdc,FUN_0012aab0,,,plain,field,ecx,,"mov esi,[ecx+0x4c8]",2,esi,,,,498,no indexed use in 12,PlayerReplicationInfo,
-0x4c8,0x0012b00b,FUN_0012aab0,,,plain,field,ecx,,"mov esi,[ecx+0x4c8]",2,esi,,,,487,no indexed use in 12,PlayerReplicationInfo,
-0x4c8,0x0012b287,FUN_0012aab0,,,plain,field,ecx,,"mov esi,[ecx+0x4c8]",2,esi,,,,341,no indexed use in 12,PlayerReplicationInfo,
-0x4c8,0x0012b339,FUN_0012aab0,,,plain,field,ecx,,"mov edi,[ecx+0x4c8]",2,edi,,,,298,no indexed use in 12,PlayerReplicationInfo,
-0x4c8,0x0012b3c5,FUN_0012aab0,,,plain,field,ecx,,"mov edi,[ecx+0x4c8]",2,edi,,,,267,no indexed use in 12,PlayerReplicationInfo,
-0x4c8,0x0012b499,FUN_0012aab0,,,plain,field,ecx,,"mov edi,[ecx+0x4c8]",2,edi,,,,221,no indexed use in 12,PlayerReplicationInfo,
-0x4c8,0x0012b554,FUN_0012aab0,,,plain,field,ecx,,"mov esi,[ecx+0x4c8]",2,esi,,,,179,no indexed use in 12,PlayerReplicationInfo,
-0x4c8,0x0012b75b,FUN_0012aab0,,,plain,field,ecx,,"mov esi,[ecx+0x4c8]",2,esi,,,,57,no indexed use in 12,PlayerReplicationInfo,
-0x4c8,0x0012b800,FUN_0012aab0,,,plain,field,ecx,,"mov edi,[ecx+0x4c8]",2,edi,,,,20,no indexed use in 12,PlayerReplicationInfo,
+0x4c8,0x0012ac75,FUN_0012aab0,,,plain,field,ecx,,"mov edi,[ecx+0x4c8]",2,edi,,,,708,no indexed use in 12,PlayerReplicationInfo,
+0x4c8,0x0012ad47,FUN_0012aab0,,,plain,field,ecx,,"mov esi,[ecx+0x4c8]",2,esi,,,,663,no indexed use in 12,PlayerReplicationInfo,
+0x4c8,0x0012afdc,FUN_0012aab0,,,plain,field,ecx,,"mov esi,[ecx+0x4c8]",2,esi,,,,516,no indexed use in 12,PlayerReplicationInfo,
+0x4c8,0x0012b00b,FUN_0012aab0,,,plain,field,ecx,,"mov esi,[ecx+0x4c8]",2,esi,,,,505,no indexed use in 12,PlayerReplicationInfo,
+0x4c8,0x0012b287,FUN_0012aab0,,,plain,field,ecx,,"mov esi,[ecx+0x4c8]",2,esi,,,,359,no indexed use in 12,PlayerReplicationInfo,
+0x4c8,0x0012b339,FUN_0012aab0,,,plain,field,ecx,,"mov edi,[ecx+0x4c8]",2,edi,,,,316,no indexed use in 12,PlayerReplicationInfo,
+0x4c8,0x0012b3c5,FUN_0012aab0,,,plain,field,ecx,,"mov edi,[ecx+0x4c8]",2,edi,,,,285,no indexed use in 12,PlayerReplicationInfo,
+0x4c8,0x0012b499,FUN_0012aab0,,,plain,field,ecx,,"mov edi,[ecx+0x4c8]",2,edi,,,,239,no indexed use in 12,PlayerReplicationInfo,
+0x4c8,0x0012b554,FUN_0012aab0,,,plain,field,ecx,,"mov esi,[ecx+0x4c8]",2,esi,,,,197,no indexed use in 12,PlayerReplicationInfo,
+0x4c8,0x0012b75b,FUN_0012aab0,,,plain,field,ecx,,"mov esi,[ecx+0x4c8]",2,esi,,,,75,no indexed use in 12,PlayerReplicationInfo,
+0x4c8,0x0012b800,FUN_0012aab0,,,plain,field,ecx,,"mov edi,[ecx+0x4c8]",2,edi,,,,38,no indexed use in 12,PlayerReplicationInfo,
 0x4c8,0x0012c2b9,FUN_0012c0b0,,,plain,field,esi,,"mov ecx,[esi+0x4c8]",2,ecx,,,,29,no indexed use in 12,PlayerReplicationInfo,
-0x4c8,0x0017f1f3,FUN_0017f0b0,,Ladder@126,table,field,eax,,"mov ecx,[eax+0x4c8]",1,ecx,,,,2,no indexed use in 12,PlayerReplicationInfo,
-0x4c8,0x0017f1ff,FUN_0017f0b0,,Ladder@126,table,store,eax,,"mov [eax+0x4c8],edi",2,,,,,0,store,PlayerReplicationInfo,
-0x4c8,0x0018225b,FUN_00182220,,Ladder@128,table,store,eax,,"mov [eax+0x4c8],edi",2,,,,,5,store,PlayerReplicationInfo,
-0x4c8,0x001958f5,FUN_00195830,,,plain,field,ebx,,"mov ebp,[ebx+0x4c8]",2,ebp,,,,1325,no indexed use in 12,PlayerReplicationInfo,
+0x4c8,0x0017f1f3,ALadder_InitForPathFinding,,Ladder@126,table,field,eax,,"mov ecx,[eax+0x4c8]",1,ecx,,,,8,no indexed use in 12,PlayerReplicationInfo,
+0x4c8,0x0017f1ff,ALadder_InitForPathFinding,,Ladder@126,table,store,eax,,"mov [eax+0x4c8],edi",2,,,,,6,store,PlayerReplicationInfo,
+0x4c8,0x0018225b,ALadder_ClearPaths,,Ladder@128,table,store,eax,,"mov [eax+0x4c8],edi",2,,,,,5,store,PlayerReplicationInfo,
+0x4c8,0x001958f5,FUN_00195830,,,plain,field,ebx,,"mov ebp,[ebx+0x4c8]",2,ebp,,,,1151,no indexed use in 12,PlayerReplicationInfo,
+0x4c8,0x00244d4d,SparkEmitter_vt30,,SparkEmitter@30,table,store,esi,,"mov [esi+0x4c8],ecx",2,,,,,24,store,PlayerReplicationInfo,
 0x4c8,0x0030800a,Gui_UnUIXInteraction,,,plain,lea-field,esi,,"lea ebx,[esi+0x4c8]",2,ebx,,,,143,no indexed use in 12,PlayerReplicationInfo,
 0x4c8,0x00308110,Gui_UnUIXInteraction,,,plain,field,esi,,"mov ecx,[esi+0x4c8]",2,ecx,,,,58,no indexed use in 12,PlayerReplicationInfo,
 0x4cc,0x0003ada4,ctor_Class,,,plain,store,esi,,"mov [esi+0x4cc],edi",2,,,,,24,store,LevelInfo,
@@ -64,7 +69,8 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4cc,0x00082f6a,FUN_00082f40,,,plain,store,esi,,"mov [esi+0x4cc],eax",2,,,,,13,store,LevelInfo,
 0x4cc,0x000db344,FUN_000db2e0,,,plain,field,esi,,"mov ecx,[esi+0x4cc]",2,ecx,,,,40,no indexed use in 12,LevelInfo,
 0x4cc,0x000e02c0,dtor_LevelInfo,,,plain,lea-field,esi,,"lea ecx,[esi+0x4cc]",2,ecx,,,,19,no indexed use in 12,LevelInfo,
-0x4cc,0x001958e9,FUN_00195830,,,plain,field,ebx,,"mov ecx,[ebx+0x4cc]",2,ecx,,,,1327,no indexed use in 12,LevelInfo,
+0x4cc,0x001958e9,FUN_00195830,,,plain,field,ebx,,"mov ecx,[ebx+0x4cc]",2,ecx,,,,1153,no indexed use in 12,LevelInfo,
+0x4cc,0x00244d53,SparkEmitter_vt30,,SparkEmitter@30,table,store,esi,,"mov [esi+0x4cc],ecx",2,,,,,23,store,LevelInfo,
 0x4cc,0x00308002,Gui_UnUIXInteraction,,,plain,field,esi,,"mov eax,[esi+0x4cc]",2,eax,,,,145,no indexed use in 12,LevelInfo,
 0x4cc,0x003080bc,Gui_UnUIXInteraction,,,plain,field,esi,,"mov eax,[esi+0x4cc]",2,eax,,,,85,no indexed use in 12,LevelInfo,
 0x4cc,0x00308106,Gui_UnUIXInteraction,,,plain,field,esi,,"mov ecx,[esi+0x4cc]",2,ecx,,,,61,no indexed use in 12,LevelInfo,

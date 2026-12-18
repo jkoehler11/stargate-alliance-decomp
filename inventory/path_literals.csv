@@ -29,26 +29,26 @@ D:\default.xbe,0x004d1144,12,0x0001696f 0x00016984 0x000169ac 0x000169b7 0x00016
 D:\splash.raw,0x004d1320,1,0x00012ba3,Core_UnObjBas
 \m_hWriteFile = %i,0x004d1b9e,0,,
 d:\,0x004d1e44,1,0x0002e24b,XboxAudio_XboxAudioSubsystem
-"Received new client/server viewport, requesting registration",0x004d2820,1,0x000329e2,no committed function
+"Received new client/server viewport, requesting registration",0x004d2820,1,0x000329e2,XHVVoiceSubsystem_vt35
 ../,0x004d3104,1,0x0003433d,FUN_00034240
 ..\,0x004d310c,1,0x00034329,FUN_00034240
 Create %08x.%08X failed: Size=%i Pad=%i Align=%i NumLocked=%i BytesLocked=%i/%i,0x004d4008,1,0x00038972,Core_UnCache
 Property %s of %s struct type mismatch %s/%s,0x004d4ac0,1,0x0003c0c2,Core_UnClass
 Array bounds in %s of %s: %i/%i,0x004d4b20,1,0x0003c051,Core_UnClass
 Accessed array '%s' out of bounds (%i/%i),0x004d96c0,2,0x00047273 0x000473ba,Native_26 Native_16
-Bad name index when loading from file %i/%i,0x004da7f8,1,0x0005394f,no committed function
-Loaded Package: %s GlobalMem: %d/%d,0x004da928,1,0x00053168,no committed function
+Bad name index when loading from file %i/%i,0x004da7f8,1,0x0005394f,LinkerLoad_member_0xb8_vt7
+Loaded Package: %s GlobalMem: %d/%d,0x004da928,1,0x00053168,LinkerLoad_vt31
 ..%s%s,0x004db374,1,0x0005aff5,Core_UnMisc
 "Hash: %i names, %i/%i hash bins",0x004db638,1,0x0005bd8e,FUN_0005bd50
 Auto,0x004dc798,5,0x0005e91b 0x0005e948 0x00134dbb 0x00138740 0x00139c2f,Core_UnName FUN_00134d40 FUN_00138680 Engine_UnGame
-Cache,0x004dca50,6,0x0005e0af 0x0005e0cf 0x0011f5f7 0x0014b27f 0x0014b568 0x0014bfc8,Core_UnName no committed function FUN_0014b0f0 FUN_0014b430
+Cache,0x004dca50,6,0x0005e0af 0x0005e0cf 0x0011f5f7 0x0014b27f 0x0014b568 0x0014bfc8,Core_UnName Download_vt35 FUN_0014b0f0 FUN_0014b430
                                                         Function      usec/tick   calls/tick,0x004de2b0,1,0x00066fe5,FUN_00066fb0
 %s (%s): Names=%i (%iK/%iK) Imports=%i (%iK) Exports=%i (%iK) Gen=%i Lazy=%i,0x004dfcb0,1,0x00072339,FUN_00070cb0
 %i Objects (%.3fM / %.3fM),0x004dfdbc,1,0x00072124,FUN_00070cb0
 SavePath,0x004e1c9c,1,0x0007e9a6,no committed function
 Memory available: Phys=%iK/%iK Pagef=%iK/%iK Virt=%iK/%iK,0x004e1f80,1,0x0007efa3,FUN_0007ef20
-..\UserLogs\,0x004e2470,2,0x000803ce 0x00080408,no committed function
-..\UserLogs,0x004e248c,1,0x000803ba,no committed function
+..\UserLogs\,0x004e2470,2,0x000803ce 0x00080408,FUN_00080260
+..\UserLogs,0x004e248c,1,0x000803ba,FUN_00080260
 [SDS-KUtils.cpp] can't open .ka file!!! - put it in the \resources Directory,0x004e9d08,1,0x000b15db,FUN_000b0f20
 ../%s/resources/*.ka,0x004e9f04,1,0x000b1066,FUN_000b0f20
 ../resources/*.ka,0x004e9f30,1,0x000b1033,FUN_000b0f20
@@ -58,14 +58,14 @@ Memory available: Phys=%iK/%iK Pagef=%iK/%iK Virt=%iK/%iK,0x004e1f80,1,0x0007efa
 %s\%s,0x004f9338,1,0x000faa20,Engine_UnCamera
 ..\ScreenShots,0x004f93f8,1,0x000fa627,Engine_UnCamera
 Close Anomaly %i / %i,0x004fa784,1,0x00108b59,FUN_00108ac0
-"File='%s', %s=%i/%i ",0x004fa8b4,1,0x00109751,FUN_001096b0
+"File='%s', %s=%i/%i ",0x004fa8b4,1,0x00109751,UFileChannel_Describe
 New actor channel received non-open packet: %i/%i/%i,0x004fade0,1,0x0010a771,Engine_UnChan
 Bunch data overflowed (%i %i+%i/%i),0x004fb738,1,0x0010f328,Engine_UnConn
 ..\Benchmark\Logs\ut2004-%s.log,0x004fc9c0,1,0x0011d24f,FUN_0011ccd0
 ..\Benchmark\Results\avgfps-%s.log,0x004fca20,1,0x0011d158,FUN_0011ccd0
 ..\Benchmark\benchmark.log,0x004fcb08,2,0x0011cfa2 0x0011d015,FUN_0011ccd0
-%s\cache.ini,0x004fd210,3,0x0011f554 0x0014b258 0x0014b533,no committed function FUN_0014b0f0 FUN_0014b430
-%s\%s-%i.uxx,0x004fd264,1,0x0011f237,no committed function
+%s\cache.ini,0x004fd210,3,0x0011f554 0x0014b258 0x0014b533,Download_vt35 FUN_0014b0f0 FUN_0014b430
+%s\%s-%i.uxx,0x004fd264,1,0x0011f237,Download_vt35
 ..\MD5\%s\,0x00506cec,1,0x00125d6c,Core_UnObjBas
 ..\MD5\*.*,0x00506d04,1,0x00125cfb,Core_UnObjBas
 ..\%s\,0x00506d1c,1,0x00125c54,Core_UnObjBas
@@ -84,12 +84,12 @@ Engine C++/UnrealScript class size mismatch,0x0050ac80,1,0x00145de9,Core_UnClass
 ..\Demos\%s.demo4,0x0050e164,1,0x0015f6a0,FUN_0015ef40
 ..\Demos,0x0050e1c4,1,0x0015efd5,FUN_0015ef40
 r=%i cli=%i act=%03.1f (%i) net=%03.1f pv/c=%i rep/c=%i rpc/c=%i,0x0050eb90,1,0x001679d3,no committed function
-..\Movies\,0x00511424,2,0x0017d0de 0x0017d31a,FUN_0017ce50 no committed function
+..\Movies\,0x00511424,2,0x0017d0de 0x0017d31a,FUN_0017ce50 MovieTexture_vt58
 Profiles,0x00515650,1,0x001be3bf,FUN_001be350
-New shadow texture %d x %d GlobalMem: %d/%d,0x0051aa70,1,0x0021e480,FUN_0021e478
-Creating temp shadow target %d x %d GlobalMem: %d/%d,0x0051aac8,1,0x0021e2bd,no committed function
+New shadow texture %d x %d GlobalMem: %d/%d,0x0051aa70,1,0x0021e480,ShadowBitmapMaterial_vt47
+Creating temp shadow target %d x %d GlobalMem: %d/%d,0x0051aac8,1,0x0021e2bd,ShadowBitmapMaterial_vt47
 BoneCollisionBoxModels/BoneCollisionBoxes Number Mismatch.,0x0051ca18,2,0x0023e05f 0x0023e6c8,Engine_UnSkeletalMeshCollision
-..\Music,0x00522220,1,0x00293044,no committed function
+..\Music,0x00522220,1,0x00293044,FUN_00292ff0
 Software/Hardware and settings used for encoding,0x00522280,1,0x0029760f,FUN_00296720
 Track number/Position in set,0x005224c0,1,0x0029733f,FUN_00296720
 Conductor/performer refinement,0x005225ec,1,0x002971af,FUN_00296720
@@ -107,21 +107,21 @@ Album/Movie/Show title,0x00522c6c,1,0x00296768,FUN_00296720
 Creating new BLUR vertex shader...GlobalMem: %d/%d,0x00528418,1,0x002aec0e,FUN_002ae4e0
 Creating new 1P BUMPSPEC vertex shader ...GlobalMem: %d/%d,0x00528658,1,0x002ae957,FUN_002ae4e0
 %s/%s,0x0052a8f6,0,,
-[SDS - created PixelShader!! GlobalMem: %d/%d,0x0052c5e0,1,0x002c0ac8,FUN_002c0910
+[SDS - created PixelShader!! GlobalMem: %d/%d,0x0052c5e0,1,0x002c0ac8,ShaderCompilePixel
 GET %s HTTP/1.1,0x0052c8f0,1,0x002c20de,Core_UnTemplate
 ....,0x0052e90c,1,0x002ca481,FUN_002c95a0
 %s: Socket queue %i / %i,0x005305b4,2,0x002d24f0 0x002d45f7,FUN_002d2300 FUN_002d4330
 IpDrv C++/UnrealScript class size mismatch,0x00532550,1,0x002d8b3e,IpDrv_UnSocket
-%0.0f/%0.0f,0x0053662c,1,0x002ed87a,no committed function
+%0.0f/%0.0f,0x0053662c,1,0x002ed87a,GUIProgressBar_vt31
 /UGUIController,0x00538df6,0,,
 /UGUIListBase,0x005398b2,0,,
 [VL:XBOXLIVEINIT]: Setup Logon/Friends/Players,0x0053a348,1,0x00307e76,UUIXInteraction_InitUIX
-New Horizontal bloom target %f x %f...GlobalMem: %d/%d,0x0053b7b0,1,0x00317a77,FUN_00317800
-New vertical bloom target %f x %f...GlobalMem: %d/%d,0x0053b820,1,0x003179bd,FUN_00317800
-New select target %f x %f ...GlobalMem: %d/%d,0x0053b890,1,0x003178de,FUN_00317800
+New Horizontal bloom target %f x %f...GlobalMem: %d/%d,0x0053b7b0,1,0x00317a77,USGScreenBloom_PreRender
+New vertical bloom target %f x %f...GlobalMem: %d/%d,0x0053b820,1,0x003179bd,USGScreenBloom_PreRender
+New select target %f x %f ...GlobalMem: %d/%d,0x0053b890,1,0x003178de,USGScreenBloom_PreRender
 ...,0x0053eda0,1,0x0032bd9c,FUN_0032baa0
-" !)'./?""%:;]}",0x0053f620,1,0x0033007b,FUN_0033004f
-"""'.(/[{$\",0x0053f698,1,0x00330055,FUN_0033004f
+" !)'./?""%:;]}",0x0053f620,1,0x0033007b,?IsBreakChar@CLiveEngine@UIXNamespace@@AAEHG@Z
+"""'.(/[{$\",0x0053f698,1,0x00330055,?IsBreakChar@CLiveEngine@UIXNamespace@@AAEHG@Z
  !#%')+-/13579;=?ACEGIKMOQSUWY[]_acegikmoqsuwy{},0x005592b2,0,,
 """&*/5",0x0055e868,0,,
 |\;,0x0055eade,0,,
