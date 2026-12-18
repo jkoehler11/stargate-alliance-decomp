@@ -28,7 +28,7 @@ from an Xbox Debug Kit and released by CVLT OF OSIRIS through [Hidden Palace](ht
 on 2019-05-06.
 
 The game runs on a Perception-modified Unreal Engine 2.5: the UT2004 code base from Epic's licensee code drop,
-cut no earlier than build 3323, which the image stamps `Version: 4236 (130.4)`. The `SetupWarfareXbox.int` family
+cut at build 3236 or just after (before 3270), which the image stamps `Version: 4236 (130.4)`. The `SetupWarfareXbox.int` family
 in `System/` are Epic's code-drop setup files ("Warfare" was Epic's engine name, not Perception's), as
 [docs/ENGINE_LINEAGE.md](docs/ENGINE_LINEAGE.md) shows. Like most Unreal-era titles, most game
 logic lives in UnrealScript compiled into `.u` packages, sitting on top of a native engine.

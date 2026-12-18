@@ -16,7 +16,7 @@ and documented native-code reconstruction of `default.xbe`, and a full asset/lev
 verified against the original build, not just "looks right".
 
 **Target:** Hidden Palace / CVLT OF OSIRIS release, 2019-05-06 — 968.46 MiB 7z, Xbox Debug Kit origin.
-**Engine:** Unreal Engine 2.5 fork: the UT2004 code base from Epic's licensee code drop, build 3323 or later, stamped
+**Engine:** Unreal Engine 2.5 fork: the UT2004 code base from Epic's licensee code drop, build 3236 or just after (before 3270), stamped
 `Version: 4236 (130.4)` (`docs/ENGINE_LINEAGE.md`; *"Warfare"* in the setup files is Epic's name, not Perception's);
 network protocol reports `unreal://unreal/0.30.6.0/`.
 
@@ -25874,3 +25874,15 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   `AActor::DoCleanup` is in 3369 and has no slot here. The missing SpeedTree is withdrawn as a dating clue: 3369 does not
   contain it either. Stock 3369 packages are 128 / licensee 29.
 - **Not in this change.** Other patch levels: the mirror used here carries 3369 only, so the drop is not bracketed from below.
+
+### Execution notes (2026-12-18, U76: the engine was cut at UT2004 3236 or just after, not 3323 or later)
+
+- **Task.** `docs/UNKNOWNS.md` U76. Seven Windows patches (3204, 3236, 3270, 3323, 3339, 3355, 3369), unpacked and never run.
+- **The change.** `tools/lineage-build-bracket.py` (`make lineage-build-bracket`) counts, for every step between two patches, how
+  much of what it added and removed is in the game. The artifact holds counts only.
+- **Measured.** 3204 -> 3236: 9 of 16 added strings and 37 of 50 added package names are in the game, 0 of 12 removed strings. 3236 ->
+  3270: **0 of 22** added strings. Later steps agree, with one exception (`PROFILESCRIPT`, 3339).
+- **Corrected.** "3323 or later" in `README.md`, this file's header and `docs/ENGINE_LINEAGE.md`. It rested on UnrealWiki's date for
+  the Impersonator library, which ships in the 3204 patch. The earlier note above says the drop is close to 3369; the
+  class tables cannot tell 3323 to 3369 apart, and the strings and names put it earlier.
+- **Naming.** The 3236 DLLs give one name 3369 does not (`UObject_DumpProfilingData`), so no second naming run is added.

@@ -55,7 +55,7 @@ UT2004_MARKERS = ["UT2004.ini", "ut2004.log", "UT2K4MOD.ini", "Is2004Content", "
 MODULE_RUN_ANCHOR = "ImpersonatorLib_rd"
 MODULE_TOKENS = ["ImpersonatorLib_rd", "D3D9Drv", "PixoDrv", "UTV2004", "MSVCR71", "Onslaught", "XGame",
                  "XInterface", "GUIDesigner", "MasterServer"]
-# Absent strings are findings too: SpeedTree is the feature UnrealWiki dates to the 3369 licensee builds.
+# Absent strings are findings too. This one dates nothing: stock UT2004 3369 does not carry it either.
 ABSENT_PROBES = ["SpeedTree"]
 UC_XBE = b"D:\\uc.xbe\x00"
 CALL_WINDOW = 16  # bytes after the push searched for the call that takes it (the site has one rep movs between)

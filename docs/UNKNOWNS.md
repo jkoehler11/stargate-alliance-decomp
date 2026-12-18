@@ -9183,29 +9183,23 @@ payloads, the 5 Functions and `GUI`'s `ScriptText`. `extends` compiles in U74's 
 
 **Updated 2026-12-17 (later):** the class record chain now places all 2,319 classes (the 115 it lacked are read from `class_prefixes.csv`'s `prefix_end` and `class_group_rule.csv`'s closing-group `stop`), so the modifier-word rule and the sixteen-zero witness cover **2,319 of 2,319** located records (`class_decl_words.csv` every `flags_ok` yes, witness unique 2,319; `docs/COMPILE.md`, U67).
 
-## U76. Which Epic build the engine was cut from, and what `ENGINE_VERSION` 4236 counts — open (measured 2026-12-16)
+## U76. Which Epic build the engine was cut from, and what `ENGINE_VERSION` 4236 counts — answered: 3236 or just after, before 3270; 4236 is most likely 3236 + 1000 (measured 2026-12-18)
 
-**Observed.** The start-up log site `0x0005ac42` pushes `4236`, `130` and `4` into `Version: %i (%i.%i)`, so the
-build stamps itself `Version: 4236 (130.4)` (`docs/ENGINE_LINEAGE.md`, `inventory/engine_lineage.csv`). The image
-is the UT2004 code base, and the features its module run names put the drop at build 3323 or later. SpeedTree, which
-UnrealWiki dates to 3369, is absent. Epic's published UE2 and UE2.5 builds end at 3369, so 4236 is not a build
-Epic published. `UPreview.u` is 128 / licensee 4 and the other seventeen packages are 130 / licensee 4, which
-suggests the package-version step happened under Perception's licensee number. That reading is an inference.
+**The question.** The start-up log site `0x0005ac42` pushes `4236`, `130` and `4` into `Version: %i (%i.%i)`
+(`inventory/engine_lineage.csv`). Epic's published UE2 and UE2.5 builds end at 3369, so 4236 is not one of them. The page
+used to bracket the drop at 3323 or later, from UnrealWiki's feature dates.
 
-**Added 2026-12-18.** Epic's 3369 Windows patch is measured (`docs/ENGINE_LINEAGE.md` §3). Its 243 files do not contain
-SpeedTree either, so that absence dates nothing. Its class tables explain all but 28 of the image's 439 declared slots,
-against 93 for UE2 Runtime 2226, and only `AActor::DoCleanup` has no slot in the image. Its `.u` files are 128 / licensee 29,
-so the last build Epic published still wrote 128.
+**The answer.** Seven consecutive Windows patches of UT2004 were compared with the game (`tools/lineage-build-bracket.py`,
+`inventory/lineage_build_bracket.csv`, `docs/ENGINE_LINEAGE.md` §3). The game has 9 of the 16 strings and 37 of the 50 package
+names 3236 added, and nothing 3236 removed. It has 0 of the 22 strings 3270 added. So the drop contains 3236 and not 3270.
+The old bracket is withdrawn: the library it was dated by ships in the 3204 patch already.
 
-**Not known.** Which Epic build the drop is (3323, 3339, 3369 or an unpublished licensee build between them). Whether
-4236 is Epic's counter or Perception's own. Whether the 128-to-130 step was Perception's or arrived with a later Epic
-merge.
+**What stays inferred.** That 4236 is 3236 plus a licensee offset of 1,000: the arithmetic fits and no source states it. The
+drop may also be an unpublished build between the two patches.
 
-**What would settle it.** Function-level matching of the image against UT2004's Windows binaries at more than one
-patch level (3339 and 3369 are public). The build that matches the most stock bodies identically brackets the drop,
-and the same run is the naming channel `docs/ENGINE_LINEAGE.md` proposes. Failing that, the `ENGINE_VERSION`
-definition in the privately held 2006 studio tree's `Core` headers, if the tree carries them. That is the same kind
-of question U17 asks about the compiler sources.
+**Package versions.** The `.u` files of 3236 and 3270 are version 127, and those of 3323 to 3355 are 128. The game's are 128 / 4
+(`UPreview.u`) and 130 / 4 (the other seventeen). A drop that wrote 127 makes both steps Perception's own, which
+is an inference from the bracket.
 
 ## U77. A class declaration's name, the name-table tail and a carried scriptless pair — answered: a class rename compiles and an edit round trip is byte-identical (measured 2026-12-17)
 

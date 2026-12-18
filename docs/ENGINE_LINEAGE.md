@@ -6,9 +6,10 @@ Artifact: `inventory/engine_lineage.csv`. Tool: `tools/engine-lineage.py` (`make
 
 `docs/PATH.md` says Goal B becomes tractable only by reconstructing "from a matching UE2.5 source lineage", and
 `docs/FORK.md` says the stock half of the fork diff needs a stock reference. Both need to know which stock engine
-comes first. The build answers that itself:
+comes first. The build and Epic's own patches answer that:
 
-**The engine is Epic's UE2.5 licensee code drop, which is the UT2004 code base, cut no earlier than build 3323.
+**The engine is Epic's UE2.5 licensee code drop, which is the UT2004 code base, cut at build 3236 or just after it and
+before 3270 (June to July 2004).
 Its Xbox support descends from Epic's own Xbox line. The image stamps itself `Version: 4236 (130.4)`, and 4236 is
 not a build Epic published.** No source for this line has ever been public. The public stand-in is the line's
 Windows binaries, whose DLLs export their C++ names (§6).
@@ -72,7 +73,7 @@ No package is 129, although `README.md` and `PLAN.md` §0 used to say 128/129/13
 Epic's published UE2 and UE2.5 builds end at **3369**: UT2004 is 2500–3369 and Unreal Championship 2 is
 3357–3363 ([UnrealWiki](https://beyondunrealwiki.github.io/pages/unreal-engine-versions-2.html),
 [UE2.5](https://beyondunrealwiki.github.io/pages/unreal-engine-versions-2-5.html)). So 4236 does not identify an
-Epic build, and what it counts is open (`docs/UNKNOWNS.md` U76). Licensee 4 is Perception's own number. The 128/4
+Epic build. It is most likely 3236 + 1000 (§3). Licensee 4 is Perception's own number. The 128/4
 `UPreview.u` shows that their toolchain once wrote 128 under that number, which suggests the step from 128 to 130
 happened in Perception's tree rather than in Epic's. That is an inference, not a measurement. UEViewer's
 game-detection table puts UT2003 and UT2004 packages at versions 121–128 with licensee 29
@@ -92,34 +93,69 @@ modules exist on an Xbox. The list was carried over with the code, which makes i
 
 ## 3. Dating the drop
 
-UnrealWiki records the build at which each of these features entered the engine. The run in §2 names three of
-them, and the image is silent on a fourth:
+`tools/lineage-build-bracket.py` (`make lineage-build-bracket`) compares seven consecutive Windows patches of UT2004 with the
+game. An engine cut after a patch carries what that patch added and lacks what it removed. **strings** are the DLLs' wide
+strings against the XBE. **names** are the stock `.u` name tables against the game's package of the same name.
 
-| feature | first build (UnrealWiki) | in this image |
-|---|---:|---|
-| Pixomatic software renderer (`PixoDrv`) | 3186 | named in the module run, and `GIsPixomatic` is in an assert |
-| Direct3D 9 (`D3D9Drv`) | 3236 | named in the module run |
-| Impersonator lip-sync (`ImpersonatorLib_rd`) | 3323 | named in the module run |
-| SpeedTreeRT | 3369 | **0** occurrences, case-insensitive, narrow or wide |
+<!-- generated:lineage-build-bracket -->
+| step | evidence | added | of them in the game | removed | of them still in the game |
+|---|---|---:|---:|---:|---:|
+| 3204 -> 3236 | strings | 16 | **9** | 12 | 0 |
+| 3204 -> 3236 | names | 50 | **37** | 3 | 0 |
+| 3236 -> 3270 | strings | 22 | **0** | 1 | 0 |
+| 3236 -> 3270 | names | 16 | **2** | 0 | 0 |
+| 3270 -> 3323 | strings | 30 | **0** | 6 | 3 |
+| 3270 -> 3323 | names | 41 | **1** | 0 | 0 |
+| 3323 -> 3339 | strings | 13 | **1** | 18 | 16 |
+| 3323 -> 3339 | names | 6 | **0** | 0 | 0 |
+| 3339 -> 3355 | strings | 7 | **0** | 22 | 21 |
+| 3339 -> 3355 | names | 6 | **0** | 0 | 0 |
+| 3355 -> 3369 | strings | 10 | **0** | 5 | 2 |
+<!-- /generated:lineage-build-bracket -->
 
-So the drop is **3323 or later**. The bracket rests on UnrealWiki's feature table, which is community-maintained.
+**The drop contains 3236 and not 3270.** Most of what 3236 added is in the game, among it the save-game hooks `PreSaveGame`
+and `PostLoadSavedGame`, and none of what it removed. None of the 22 strings 3270 added is in the image, and the two names the
+game shares with it are `cx` and `cy`. Every later step looks the same from the far side: what it added is absent, and much
+of what it removed is still here. The exceptions are one package name, `reachspec`, which is the engine's own word for a
+path link, and the string `PROFILESCRIPT`, first in the 3339 DLLs. The image
+also keeps the profiler commands 3339 removed, so it was built with a profiler Epic's releases toggled.
 
-**The missing SpeedTree does not date the drop.** An earlier version of this page read it as a weak sign of a drop before
-3369. Epic's own 3369 Windows patch does not contain the string either, in any of its 243 files (2026-12-18).
+The DLLs are dated 11 June 2004 in the 3236 patch and 27 July 2004 in the 3270 patch. An unpublished licensee build between the
+two would read the same here.
 
-**The class tables put the drop close to 3369.** `tools/lineage-ut2004-names.py --compare` aligns the image's class tables with
-both stock builds over the 245 classes all three have:
+**4236 is most likely 3236 + 1000.** The image stamps itself 4236, and the only public build in the bracket is 3236. An
+offset of exactly 1,000 fits a licensee keeping its own count apart from Epic's. No source says so, so it is an inference.
+
+**What this replaces.** This page used to say 3323 or later, from UnrealWiki's date for the Impersonator lip-sync library.
+That date is wrong: `ImpersonatorLib_rd.dll` is already in the 3204 patch. It also read the missing SpeedTree as a sign of a
+drop before 3369, but Epic's 3369 patch does not contain the string in any of its 243 files.
+
+**The class tables agree with the line but cannot pick the build.** `tools/lineage-ut2004-names.py --compare` aligns the image's
+class tables with a stock build over the 245 classes that the image, UE2 Runtime 2226 and the build all have:
 
 | stock build | its declared methods with a slot in the image | image slots the build has nothing for |
 |---|---:|---:|
 | UE2 Runtime 2226 | 329 of 332 | 93 of 439 |
-| UT2004 3369 | 391 of 394 | **28 of 439** |
+| UT2004 3270 | 389 of 392 | 30 of 439 |
+| UT2004 3323, 3339, 3355 and 3369 | 391 of 394 | **28 of 439** |
 
 Of the three 3369 methods without a slot, two (`UCanvas::DrawIcon`, `UCanvas::DrawPattern`) are there after all: 2226
-declares them too, its alignment places them, and the image has two unplaced slots at that point. The third,
-**`AActor::DoCleanup`**, is the only virtual method of 3369 this comparison finds no slot for. 2226 does not have it. So
-either the drop predates that method or Perception removed it, and the tables cannot say which.
+declares them too, its alignment places them, and the image has two unplaced slots at that point. The third is
+**`AActor::DoCleanup`**. The 3204 DLLs already export it, so it was removed on the licensee side.
 
+The patches come from [The Unreal Admin Page](https://downloads.unrealadmin.org/UT2004/Patches/Windows/), and each file matches the
+MD5 listed there. That server puts the client's user-agent line in front of some files; without it they match. `7z x` unpacks them
+into `w<build>/` and nothing is run. No file from a patch is in this repository.
+
+| patch | bytes | SHA-256 |
+|---|---:|---|
+| 3204 | 12,694,016 | `83e920d3a91c35dd3cf33df95225cafa2baa02acfa15f8d1df4e291a1de60019` |
+| 3236 | 12,458,496 | `713a96adcdced4235c495e5331330388216257fceaf52ca109f8660d456c7226` |
+| 3270 | 12,599,808 | `bc975d6503727e6e9a51a70ce429c2b1087bf07861169e29006d6a4e14046f52` |
+| 3323 | 12,781,568 | `c8539fa4bdc522a4deaeb59cd7e72727a4c682a157802c6386acbb8348ae43d4` |
+| 3339 | 13,244,928 | `223f4fd952a79ef2ed4a5336da103d277a9d3109f7f1811ce9c0da898f973bb4` |
+| 3355 | 13,262,848 | `7b14ba68c961986df0e5198509b637bff26203ddf675bee06d43a76156ee8192` |
+| 3369 | 13,323,776 | `9786e8e0f7c4227a4d74ecedfb71500a1f16a2db8ccbc04a923ec0cd2642952e` |
 `MSVCR71` in the run also says what UT2004's Windows build linked against: the Visual C++ 7.1 runtime. The image
 was built against XDK 1.0.5849 (`docs/IMPORTS.md`). The UE2 Runtime 2226 DLLs report linker **7.10**. The
 public binaries of this line therefore come from the same compiler generation as the image (§6).
@@ -183,7 +219,7 @@ Body matching is still open for the functions no class table holds.
 
 ## What is not measured
 
-- **Which Epic build the drop was cut from**, beyond the ≥3323 bracket, and what 4236 counts (U76).
+- **Whether the drop is 3236 itself** or an unpublished build between 3236 and 3270, and a source for 4236 = 3236 + 1000 (U76).
 - **Stock UT2004's own package version** is measured now: the 28 `.u` files of Epic's 3369 Windows patch are all
   **128 / licensee 29**, as UEViewer says.
 - **Whether any particular engine function is stock.** That is a per-body comparison
