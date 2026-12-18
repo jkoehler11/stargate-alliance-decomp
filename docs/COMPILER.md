@@ -62,9 +62,8 @@ History: SerializeExpr <- (03) <- SerializeExpr <- (04) <- SerializeExpr <- (6C)
 `SerializeExpr` is `UStruct`'s default-property expression stream, and version 126's reader does not know this
 build's token number is 3. So the failure is in the **token grammar**, not in a version guard: patching the version
 constant in the binary cannot fix it, and neither can a newer-but-still-UE2.5 compiler — this build is 130, every
-public UE2.5 release is 129 or earlier, and **nothing newer is obtainable**. (This page had "UT2004 is 129";
-UEViewer's game-detection table puts UT2004 at 128 / licensee 29. Neither is measured here:
-`docs/ENGINE_LINEAGE.md`.)
+public UE2.5 release is 129 or earlier, and **nothing newer is obtainable**. (This page had "UT2004 is 129". The `.u`
+files of Epic's 3369 patch are 128 / licensee 29, measured 2026-12-18: `docs/ENGINE_LINEAGE.md`.)
 
 One detail from the dump is worth recording because it points the other way: `UPreview.u` is **128/4** while the
 other seventeen packages are **130/4**. The build's own compiler wrote a 128 package two versions before its

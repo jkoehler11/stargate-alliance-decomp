@@ -9192,6 +9192,11 @@ UnrealWiki dates to 3369, is absent. Epic's published UE2 and UE2.5 builds end a
 Epic published. `UPreview.u` is 128 / licensee 4 and the other seventeen packages are 130 / licensee 4, which
 suggests the package-version step happened under Perception's licensee number. That reading is an inference.
 
+**Added 2026-12-18.** Epic's 3369 Windows patch is measured (`docs/ENGINE_LINEAGE.md` §3). Its 243 files do not contain
+SpeedTree either, so that absence dates nothing. Its class tables explain all but 28 of the image's 439 declared slots,
+against 93 for UE2 Runtime 2226, and only `AActor::DoCleanup` has no slot in the image. Its `.u` files are 128 / licensee 29,
+so the last build Epic published still wrote 128.
+
 **Not known.** Which Epic build the drop is (3323, 3339, 3369 or an unpublished licensee build between them). Whether
 4236 is Epic's counter or Perception's own. Whether the 128-to-130 step was Perception's or arrived with a later Epic
 merge.
