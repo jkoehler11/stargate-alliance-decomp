@@ -2000,6 +2000,7 @@ class table,0x0032cb00,229,XboxClient,36,UClient,34,0.5892,fork-class override,_
 class table,0x0032cdc0,5,XboxViewport,10,UObject,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,UXboxViewport_Destroy,agree,named
 class table,0x0032cdd0,5,XboxViewport,17,UObject,17,1.0000,fork-class override,?ShutdownAfterError@UObject@@UAEXXZ,,,,UXboxViewport_ShutdownAfterError,agree,named
 class table,0x003e5501,20,Channel,34,UChannel,32,1.0000,stock method,_purecall,,,,,,refused: folded across methods
+literal,0x00012620,18384,,,,,,,sub_D3DDrv_5ccb0,1,102.46,,,,refused: two bodies point at the function
 literal,0x00019a90,268,,,,,,,?SafeString@FName@@SAPBGW4EName@@@Z,1,7.17,,FName_SafeString,agree,refused: instruction counts differ
 literal,0x00027320,567,,,,,,,sub_Engine_10e8c0,1,1.16,,,,refused: no exported name
 literal,0x00027fb0,100,,,,,,,sub_Engine_10d8c0,2,0.64,,,,refused: no exported name
@@ -2765,6 +2766,29 @@ literal,0x00295570,614,,,,,,,?CreateStream@UStreamInterface@@AAEPAVUStream@@AAVF
 literal,0x00296720,4116,,,,,,,sub_Engine_22e800,98,1.00,,,,refused: no exported name
 literal,0x002980b0,303,,,,,,,?DumpFrame@FID3V2Frame@@QAEXXZ,3,1.16,,FID3V2Frame_DumpFrame,,already named
 literal,0x00299970,97,,,,,,,sub_Engine_234700,1,1.03,,,,refused: no exported name
+literal,0x002a2c70,7664,,,,,,,sub_D3DDrv_5f90,12,0.94,,,,refused: no exported name
+literal,0x002a4a80,1608,,,,,,,sub_D3DDrv_7e80,1,0.88,,,,refused: no exported name
+literal,0x002a50d0,3180,,,,,,,sub_D3DDrv_8530,2,0.92,,,,refused: no exported name
+literal,0x002a5d40,6530,,,,,,,sub_D3DDrv_4730,8,0.97,,,,refused: no exported name
+literal,0x002a9c60,1630,,,,,,,sub_D3DDrv_a040,2,1.47,,,,refused: no exported name
+literal,0x002ac8e0,127,,,,,,,sub_D3DDrv_d860,1,0.91,,,,refused: no exported name
+literal,0x002acb90,4788,,,,,,,sub_D3DDrv_c410,15,0.92,,,,refused: no exported name
+literal,0x002b04f0,247,,,,,,,?UnSetRes@UD3DRenderDevice@@QAEHPBGJH@Z,3,0.85,,UD3DRenderDevice_UnSetRes,,named
+literal,0x002b0770,4294,,,,,,,sub_D3DDrv_f7f0,34,1.09,,,,refused: no exported name
+literal,0x002b1970,3705,,,,,,,?Init@UD3DRenderDevice@@UAEHXZ,65,0.85,,UD3DRenderDevice_Init,,already named
+literal,0x002b27f0,2522,,,,,,,?SetRes@UD3DRenderDevice@@UAEHPAVUViewport@@HHHHH@Z,17,0.67,,UD3DRenderDevice_SetRes,,already named
+literal,0x002b31d0,1556,,,,,,,?Exec@UD3DRenderDevice@@UAEHPBGAAVFOutputDevice@@@Z,18,1.05,,UD3DRenderDevice_Exec,,named
+literal,0x002b3810,290,,,,,,,?SetEmulationMode@UD3DRenderDevice@@UAEXW4EHardwareEmulationMode@@@Z,1,0.67,,UD3DRenderDevice_SetEmulationMode,,already named
+literal,0x002b3940,491,,,,,,,?Flush@UD3DRenderDevice@@UAEXPAVUViewport@@@Z,1,0.80,,UD3DRenderDevice_Flush,,already named
+literal,0x002b3c80,180,,,,,,,sub_D3DDrv_5ccb0,1,1.39,,,,refused: two bodies point at the function
+literal,0x002b6cc0,686,,,,,,,sub_D3DDrv_16890,1,0.92,,,,refused: no exported name
+literal,0x002b7d50,1168,,,,,,,sub_D3DDrv_17770,1,0.88,,,,refused: no exported name
+literal,0x002b8ad0,325,,,,,,,sub_D3DDrv_13de0,3,1.01,,,,refused: no exported name
+literal,0x002b8c20,2416,,,,,,,sub_D3DDrv_13f30,11,1.14,,,,refused: no exported name
+literal,0x002b9e70,1625,,,,,,,sub_D3DDrv_17f00,1,0.87,,,,refused: no exported name
+literal,0x002be570,4909,,,,,,,sub_D3DDrv_1cf10,11,0.92,,,,refused: no exported name
+literal,0x002c01e0,541,,,,,,,sub_D3DDrv_1cc20,2,1.04,,,,refused: literals point at two functions
+literal,0x002c0650,239,,,,,,,sub_D3DDrv_1c7f0,1,0.52,,,,refused: no exported name
 literal,0x002c1460,153,,,,,,,sub_IpDrv_18a0,1,1.12,,,,refused: no exported name
 literal,0x002c1600,94,,,,,,,sub_IpDrv_1670,1,0.64,,,,refused: no exported name
 literal,0x002c17a0,240,,,,,,,sub_IpDrv_1540,1,0.90,,,,refused: no exported name

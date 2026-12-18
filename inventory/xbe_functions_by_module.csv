@@ -1,5 +1,5 @@
 module,functions,named_from_asserts,bytes,mean_size
-(unnamed),6212,0,1575513,253.6
+(unnamed),6210,0,1573710,253.4
 (other named),5585,5585,1020783,182.8
 Engine,2925,2925,912838,312.1
 Core,1037,1037,452500,436.4
@@ -11,7 +11,7 @@ stargatevehicles,76,76,28166,370.6
 Fire,67,67,10064,150.2
 XboxAudio,54,54,18323,339.3
 Gameplay,38,38,4001,105.3
+D3DDrv,38,38,23098,607.8
 XboxDrv,36,36,2470,68.6
-D3DDrv,36,36,21295,591.5
 XboxLive,21,21,10312,491.0
 (dispatch: slot only),13,13,2702,207.8

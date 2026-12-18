@@ -14,7 +14,8 @@ Verdicts: `emptied` (only returns here, has a body there), `filled` (the reverse
 only), `agrees` (the same strings and floats and at least one, or the same pushed and compared integers and at least one
 push), `no evidence` (nothing to compare). `differs` is evidence of a change. `agrees` is not proof of no change.
 
-Pairs come from registration records, class-table alignment and unique names, so a pair is as good as its name.
+Pairs come from registration records, class-table alignment, exception labels, the render interface, unique strings and unique
+names, so a pair is as good as its name.
 
 Controls, in stock_native_control.csv: the same rule with each image body against the stock body next to its own in size, and
 with every other stock build given. Stock 3236 against the other stock builds shows what the rule sees of a known change
@@ -48,12 +49,13 @@ lv = bn.lv
 DOC = os.path.join(ROOT, "docs", "systems", "FORK_NATIVE.md")
 MARK = ("<!-- generated:stock-native-diff -->", "<!-- /generated:stock-native-diff -->")
 BASE = "3236"
-MODULES = ("Core", "Engine", "IpDrv", "Fire", "XInterface")
+MODULES = ("Core", "Engine", "IpDrv", "Fire", "XInterface", "D3DDrv")
 VERDICTS = ("agrees", "differs", "emptied", "filled", "no evidence")
 FIELDS = ["address", "name", "paired_by", "verdict", "instructions", "instructions_stock", "strings_shared", "strings_here",
           "strings_stock", "floats_shared", "floats_here", "floats_stock"]
 CONTROL_FIELDS = ["against"] + [v.replace(" ", "_") for v in VERDICTS]
 GUARD = re.compile(r"^([A-Z]\w*(<.*>)?::~?[\w ]+(::\w+)?|\(%s.*\))$")
+LABEL = re.compile(r"^([A-Z]\w*)::(\w+)$")
 PATH = re.compile(r"[\\/]([\w]+\.(?:cpp|h))$", re.I)
 PACKAGES = {"Core", "Engine", "Fire", "IpDrv", "XInterface", "GUI", "Gui", "None"}
 SHARED = 6
@@ -208,7 +210,21 @@ def stock_build(directory):
                 by_name[name].append((m, va))
         imports[m] = {va: bn.plain(symbol) for va, symbol in dll.imports.items()}
     single = {n: keys[0] for n, keys in by_name.items() if len(keys) == 1}
+    single.update(labelled(single, by_va))
     return single, by_va, imports
+
+
+def labelled(exported, by_va):
+    """{name: key} for functions without an export, by the exception label only they have (tools/lineage-label-names.py).
+
+    Constructors are left out: the overloads of one class share a label."""
+    has, owners = set(exported.values()), collections.defaultdict(list)
+    for key, f in by_va.items():
+        names = {m.groups() for m in map(LABEL.match, f.labels) if m}
+        if len(names) == 1:
+            owners[next(iter(names))].append(key)
+    return {"%s_%s" % t: keys[0] for t, keys in owners.items()
+            if len(keys) == 1 and t[0] != t[1] and keys[0] not in has and "%s_%s" % t not in exported}
 
 
 def image_build(path, functions):
@@ -241,6 +257,16 @@ def pair(functions, single):
             if r["kind"] == "stock method" and float(r["posterior"]) >= 0.99 and r["name"] \
                     and "folded" not in r["verdict"] and "disagree" not in r["verdict"]:
                 add(int(r["address"], 16), r["name"], "class table")
+    for r in lv.read_csv(os.path.join(ROOT, "inventory", "lineage_label_names.csv")):
+        if not r["verdict"].startswith("refused"):
+            add(int(r["address"], 16), r["name"], "exception label")
+    for r in lv.read_csv(os.path.join(ROOT, "inventory", "lineage_map_adds.csv")):
+        if not r["verdict"].startswith("refused"):
+            add(int(r["address"], 16), r["name"], r["source"])
+    for path in (os.path.join(ROOT, "inventory", "lineage_ut2004_names.csv"), bn.OUT):
+        for r in lv.read_csv(path):
+            if r["rule"] == "literal" and r["name"] and not r["verdict"].startswith("refused"):
+                add(int(r["address"], 16), r["name"], "unique string")
     held = collections.Counter(n for n, _s in functions.values())
     for va, (name, _size) in functions.items():
         if held[name] == 1:

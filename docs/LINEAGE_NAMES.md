@@ -142,15 +142,15 @@ they differ on 5 bodies, all 3 to 5 bytes long and shared by several methods, wh
 | class table | refused: name claimed twice | 6 |
 | class table | refused: thunk | 5 |
 | class table | not in the function map | 4 |
-| literal | refused: no exported name | 391 |
-| literal | named | 204 |
-| literal | already named | 143 |
+| literal | refused: no exported name | 406 |
+| literal | named | 206 |
+| literal | already named | 147 |
 | literal | named by its registration | 88 |
 | literal | refused: instruction counts differ | 31 |
 | literal | refused: name claimed twice | 6 |
-| literal | refused: two bodies point at the function | 4 |
+| literal | refused: two bodies point at the function | 6 |
+| literal | refused: literals point at two functions | 2 |
 | literal | refused: another rule disagrees | 1 |
-| literal | refused: literals point at two functions | 1 |
 | literal | refused: the references disagree | 1 |
 
 | control | agree | disagree |
@@ -178,16 +178,14 @@ export's name, are refused. The labels that still miss are mostly near spellings
 <!-- generated:lineage-label-names -->
 | verdict | bodies |
 |---|---:|
-| named | 33 |
-| already named | 14 |
-| refused: instruction counts differ | 1 |
+| already named | 1 |
 | refused: literals point at two functions | 1 |
 | refused: name already used | 1 |
 
 | build | functions named only by a label | exports whose label is their name | exports whose label is not |
 |---|---:|---:|---:|
-| 3236 | 267 | 1851 | 53 |
-| 3369 | 271 | 1855 | 54 |
+| 3236 | 53 | 2059 | 66 |
+| 3369 | 53 | 2057 | 78 |
 <!-- /generated:lineage-label-names -->
 
 ## Functions the map lacked
