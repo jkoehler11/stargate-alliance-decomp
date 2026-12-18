@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""The class-rename cascade census: every foreign class import, its sites and text tokens.
+
+The compile stage renames a class declaration by writing its export record and `Class` payload front. Another
+package that imports the class holds the old spelling in its own name table through a `Class` import row, and
+`tools/uscript-package.py`'s `plan_rename_cascade` moves it **in place** when every site naming that entry is a
+class reference, or **appends** the new spelling and moves only the class references when an unrelated site
+(e.g. an imported `ObjectProperty` or an exported member) shares the entry. A package's own class **texts**
+spell the class in its class positions too: `class'X'`, `extends`/`within`, a type (`var`/`local`/parameter/
+return, `array<X>`/`class<X>`), a one-argument cast, an object literal or `X.default`/`X.static`; those
+tokens are rewritten with the class, while a same-spelled member access, variable, function call or quoted
+state/name string is left alone.
+
+This tool measures that whole population from the 18 shipped packages -- one row per foreign class-import
+target, plus each target's owner-package side:
+
+  * `importers` -- packages importing the class from another package;
+  * `mode` -- `inplace` (all class references only), `append` (an unrelated site shares the entry) or
+    `mixed` (importers of the target differ), or `refused:<reason>`;
+  * `unrelated_sites` / `unrelated_families` -- the non-class sites sharing the name entry;
+  * `class_tokens` / `other_tokens` -- tokens spelling the class in the importers' class texts, split by
+    whether the token is a class reference (rewritten) or an unrelated identifier (left alone);
+  * `owner_texts` -- the owner package's other class texts carrying a class reference to the renamed class;
+  * `owner_shared` -- 1 when the owner package itself has another export/import naming the class's old name
+    entry (the class then appends and the old entry stays for the shared site).
+
+    python3 tools/rename-cascade-census.py "$SYSTEM_DIR" -o inventory
+    python3 tools/rename-cascade-census.py --check          # shape-only, no dump, no writes (make ci)
+
+Entry `inventory/rename_cascade_census.csv` is game-data-free (names and counts only) and is committed.
+"""
+import argparse
+import collections
+import csv
+import importlib.util
+import os
+import sys
+
+ROOT = os.environ.get("SG1_ROOT") or (os.getcwd() if os.path.exists(os.path.join(os.getcwd(), "tools", "ue2pkg.py"))
+                                      else os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+TOOLS = os.path.join(ROOT, "tools")
+if TOOLS not in sys.path:
+    sys.path.insert(0, TOOLS)
+COLUMNS = ["package", "class", "importers", "mode", "unrelated_sites", "unrelated_families",
+           "class_tokens", "other_tokens", "owner_texts", "owner_shared"]
+MODE_ORDER = ("inplace", "append", "mixed")
+
+
+def _load_up():
+    spec = importlib.util.spec_from_file_location("uscript_package", os.path.join(TOOLS, "uscript-package.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _package(path):
+    from ue2pkg import Package
+    p = Package(path)
+    p.read_names()
+    p.read_imports()
+    p.read_exports()
+    return p
+
+
+def _text_stats(up, texts):
+    """`(class_tokens, other_tokens, class_texts)` for one package's class texts.
+
+    `class_tokens[spelling]` counts tokens in a class-reference position (`_class_ref_marks(want=None)`),
+    `other_tokens[spelling]` counts same-spelled ident/quoted occurrences outside one, and `class_texts[spelling]`
+    is the set of class names whose text carries at least one class-reference token of that spelling.
+    """
+    ct = collections.Counter()
+    ot = collections.Counter()
+    ctexts = collections.defaultdict(set)
+    for cls, v in texts.items():
+        tx = v[0] if isinstance(v, (tuple, list)) else v
+        if not tx:
+            continue
+        toks, bad = up.ulx.lex(tx)
+        if bad is not None:
+            continue
+        code = [(k, a, b) for k, a, b in toks if k not in ("space", "comment")]
+        words = [tx[a:b].lower() for k, a, b in code]
+        segs = [tx[a:b] for k, a, b in code]
+        marks = up._class_ref_marks(code, words, segs, None)
+        for i, (k, a, b) in enumerate(code):
+            if i in marks:
+                if k == "quoted":
+                    seg = segs[i]
+                    if len(seg) >= 3 and seg[0] == "'" and seg[-1] == "'":
+                        sp = seg[1:-1].lower()
+                    else:
+                        continue
+                else:
+                    sp = words[i]
+                ct[sp] += 1
+                ctexts[sp].add(cls.lower())
+            elif k == "ident":
+                ot[words[i]] += 1
+            elif k == "quoted":
+                seg = segs[i]
+                if len(seg) >= 3 and seg[0] == "'" and seg[-1] == "'":
+                    ot[seg[1:-1].lower()] += 1
+    return ct, ot, ctexts
+
+
+def compute(system):
+    up = _load_up()
+    pkgs = {}
+    texts = {}
+    stats = {}
+    sites = {}
+    names = sorted(f for f in os.listdir(system) if f.lower().endswith(".u"))
+    for f in names:
+        pn = f[:-2].lower()
+        p = _package(os.path.join(system, f))
+        pkgs[pn] = p
+        texts[pn] = up.class_texts(p)
+        stats[pn] = _text_stats(up, texts[pn])
+    for pn, p in pkgs.items():
+        kinds = {i + 1: p.class_name_of(e) for i, e in enumerate(p.exports)}
+        blobs = {e["index"]: p.data[e["offset"]:e["offset"] + e["size"]] for e in p.exports}
+        sites[pn] = up.collect_name_sites(p, kinds, blobs)
+    targets = collections.defaultdict(lambda: collections.defaultdict(list))
+    for pn, p in pkgs.items():
+        for i, im in enumerate(p.imports or ()):
+            if p.name(im["class"]) != "Class":
+                continue
+            own = (p.owner_of(-(i + 1)) or "").lower()
+            if own == pn:
+                continue
+            targets[(own, p.name(im["name"]).lower())][pn].append(i)
+    rows = []
+    for (own, cl), impd in sorted(targets.items()):
+        modes = []
+        refused = []
+        unrel = collections.Counter()
+        class_tokens = other_tokens = unrelated_sites = 0
+        for pn, rows_i in sorted(impd.items()):
+            p = pkgs[pn]
+            if len(rows_i) != 1:
+                refused.append("multi-import-row")
+                continue
+            k = p.imports[rows_i[0]]["name"]
+            psites, tsites, groups, unread = sites[pn]
+            if unread:
+                refused.append("unread")
+                continue
+            cr, un = up.split_import_name_sites(p, own, k, rows_i, psites, tsites, groups)
+            if cr == 0:
+                refused.append("no-class-ref")
+                continue
+            new_held = any((p.name(i) or "").lower() == (cl + "x") for i in range(len(p.names or [])))
+            modes.append("append" if (un or new_held) else "inplace")
+            unrel.update(un)
+            unrelated_sites += sum(un.values())
+            class_tokens += stats[pn][0].get(cl, 0)
+            other_tokens += stats[pn][1].get(cl, 0)
+        if refused:
+            mode = "refused:" + sorted(set(refused))[0]
+        elif not modes:
+            mode = "refused:no-importer"
+        elif len(set(modes)) == 1:
+            mode = modes[0]
+        else:
+            mode = "mixed"
+        # owner package side
+        op = pkgs.get(own)
+        owner_texts = 0
+        owner_shared = 0
+        if op is not None:
+            owner_texts = len(stats[own][2].get(cl, set()) - {cl})
+            kinds = {i + 1: op.class_name_of(e) for i, e in enumerate(op.exports)}
+            hit = next((e for e in op.exports if kinds.get(e["index"] + 1) == "Class"
+                        and (op.name(e["name"]) or "").lower() == cl), None)
+            if hit is not None:
+                old = hit["name"]
+                owner_shared = int(any(e["index"] != hit["index"] and e["name"] == old for e in op.exports)
+                                   or any(old in (im["name"], im["class"], im["class_package"])
+                                          for im in op.imports or []))
+        fams = ";".join("%s=%d" % (k, v) for k, v in sorted(unrel.items()))
+        rows.append({
+            "package": own, "class": cl, "importers": len(impd), "mode": mode,
+            "unrelated_sites": unrelated_sites, "unrelated_families": fams,
+            "class_tokens": class_tokens, "other_tokens": other_tokens,
+            "owner_texts": owner_texts, "owner_shared": owner_shared,
+        })
+    return rows
+
+
+def write_csv(rows, outdir):
+    os.makedirs(outdir, exist_ok=True)
+    path = os.path.join(outdir, "rename_cascade_census.csv")
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=COLUMNS, lineterminator="\n")
+        w.writeheader()
+        for r in rows:
+            w.writerow(r)
+    return path
+
+
+def check(system=None):
+    import checkcsv
+    path = os.path.join(ROOT, "inventory", "rename_cascade_census.csv")
+    problems = checkcsv.shape(path, COLUMNS, rows_min=400, key="mode")
+    if system and not problems:
+        rows = compute(system)
+        have = list(csv.DictReader(open(path, newline="", encoding="utf-8")))
+        if len(have) != len(rows):
+            problems.append("has %d rows, computed %d" % (len(have), len(rows)))
+        else:
+            for a, b in zip(have, rows):
+                if [a.get(c, "") for c in COLUMNS] != [str(b.get(c, "")) for c in COLUMNS]:
+                    problems.append("row %s/%s differs" % (b["package"], b["class"]))
+                    break
+    if problems:
+        return checkcsv.report("rename-cascade-census", problems, "")
+    have = list(csv.DictReader(open(path, newline="", encoding="utf-8")))
+    writable = sum(1 for r in have if r["mode"] in MODE_ORDER)
+    inplace = sum(1 for r in have if r["mode"] == "inplace")
+    append = sum(1 for r in have if r["mode"] == "append")
+    mixed = sum(1 for r in have if r["mode"] == "mixed")
+    return checkcsv.report("rename-cascade-census", [],
+                           "%d targets: %d writable (%d inplace, %d append, %d mixed), %d refused"
+                           % (len(have), writable, inplace, append, mixed, len(have) - writable))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("system", nargs="?", help="the dump's System directory (18 .u packages)")
+    ap.add_argument("-o", "--out", default="inventory", help="output directory")
+    ap.add_argument("--check", nargs="?", const="", default=None,
+                    help="shape-check the committed artifact (no dump); with a SYSTEM path, also recompute")
+    args = ap.parse_args()
+    if args.check is not None:
+        return check(args.check or None)
+    if not args.system:
+        ap.print_usage()
+        print("FAIL rename-cascade-census: needs the System directory (or --check)")
+        return 2
+    rows = compute(args.system)
+    path = write_csv(rows, args.out)
+    modes = collections.Counter(r["mode"].split(":")[0] for r in rows)
+    print("wrote %s: %d targets, %s" % (path, len(rows), ", ".join("%s %d" % kv for kv in sorted(modes.items()))))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
