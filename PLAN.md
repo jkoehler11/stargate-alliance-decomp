@@ -25708,3 +25708,38 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   459 writable targets are admissions, not builds (14 measured end to end).
 - **Gates.** `make ci` (`rename-cascade-census.py --check`, `sh -n tools/build.sh`, `uscript-package.py --check`),
   the sweep rerun.
+
+### Execution notes (2026-12-18, every census target is applied by the writer and re-read)
+
+- **Task.** The rename cascade's residue: `inventory/rename_cascade_plan.csv` showed the planner admits all 473
+  writable census targets, but only fourteen of them had been built end to end -- a census row was still an
+  admission, not a write.
+- **The change.** `tools/rename-cascade-census.py --apply-sweep` (`make rename-cascade-apply`,
+  `inventory/rename_cascade_apply.csv`, `--check` in `make ci` via the census tool's own check): for every census
+  row it writes the class declaration's name (`Old` -> `OldX`) into a private copy of the shipped text tree, runs
+  the build's plan step (`--flag-cascade-plan ... --rename-cascade-out`) and the stage-6 writer (`--only` the
+  owner and every package the plan names, `--emit-dir` an emitter output for the shipped tree, `--text-dir` /
+  `--compile-tree` the worker's tree, `--write` a scratch `System` directory), then re-reads every written
+  package. `--jobs N` runs targets in parallel, `--emit-dir` reuses an emitter output, and a partial artifact is
+  resumed by `(package, class)` key; `Makefile` target, help line and `.PHONY` entry added.
+- **Measured** (`--apply-sweep` over the dump's 18 packages, 28 workers, ~45 min; `--emit-dir` the emitter's own
+  7-minute output on the shipped tree): **503 rows -- 473 plan_ok, 473 applied** (406 inplace, 26 append, 41
+  mixed), 0 writable rows not applied; the **30 `refused:no-export` rows raise at the plan step** and apply
+  nothing (the message `inventory/rename_cascade_plan.csv` records); **1,300 packages written, all 1,300
+  differing from the shipped bytes**, each re-parsed with the shipped export count, the owner's `Class` export
+  and every importer's `Class` import row named `OldX` (`owner_ok=1`/`importers_ok=1` on all 473). Byte totals
+  over the 1,300 writes 1,928,554,056 -> 1,928,576,806; largest run 18 packages (`Core/Object`,
+  12,657,346 -> 12,657,677 bytes), `Engine/Actor` 13 (10,967,719 -> 10,969,183) with its 12 importers' texts.
+  Three end-to-end builds re-derived from the
+  sweep's own inputs reproduce their builds' sha256s (`GamePlay/Drowned` `aa88111c...`/`e69fb05a...`,
+  `GamePlay/TriggerLight` `62d622ff...`/`07ac0103...`, `Engine/SVehicle` `8e1cf158...`/`72f319c7...`/`873e8e37...`).
+- **Docs.** `docs/COMPILE.md`'s closing section (table), `docs/L1_READINESS.md` closing section,
+  `docs/UNKNOWNS.md` U77, this note; `inventory/rename_cascade_apply.csv`, `inventory/artifact_hashes.csv`,
+  `docs/ARTIFACTS.md`.
+- **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument); the sweep is a
+  writer run per target, not a `tools/build.sh` run -- the fourteen end-to-end builds remain the pipeline's
+  control; a rename whose prune crosses a compact width still keeps the old name entry (171 `width_cross`
+  targets); the 30 no-export targets have no declaration to rename.
+- **Gates.** `make ci` (`rename-cascade-census.py --check` ties the 503 apply rows to the census and fails a
+  corrupted row, a missing detail or a refused row that applied; `tool-check-contract`), `make -n
+  rename-cascade-apply`.

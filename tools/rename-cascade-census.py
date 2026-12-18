@@ -695,9 +695,18 @@ def apply_sweep(system, out="inventory", jobs=8, emit_dir=None, limit=None):
         trees.put(t)
     results = {}
     lock = threading.Lock()
-    done = [0]
     path = os.path.join(out, "rename_cascade_apply.csv")
     os.makedirs(out, exist_ok=True)
+    if os.path.exists(path):
+        # resuming from a partial artifact: every row keyed (package, class) already answered is kept
+        have = {(r["package"], r["class"]): r for r in csv.DictReader(open(path, newline="", encoding="utf-8"))}
+        for idx, row in enumerate(rows):
+            got = have.get((row["package"], row["class"]))
+            if got is not None:
+                results[idx] = {k: got.get(k, "") for k in APPLY_COLUMNS}
+        if results:
+            print("resuming from %s: %d of %d rows already answered" % (path, len(results), len(rows)), flush=True)
+    done = [len(results)]
 
     def flush():
         with lock:
@@ -731,8 +740,9 @@ def apply_sweep(system, out="inventory", jobs=8, emit_dir=None, limit=None):
         return res
 
     from concurrent.futures import ThreadPoolExecutor
+    pending = [(i, r) for i, r in enumerate(rows) if i not in results]
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as ex:
-        list(ex.map(job, list(enumerate(rows))))
+        list(ex.map(job, pending))
     flush()
     shutil.rmtree(tmp, ignore_errors=True)
     got = list(results.values())

@@ -2693,3 +2693,14 @@ export in any of the 18 packages (`inventory/classes.csv`), and 25 of the 30 sit
 with `package=-1`/`outer=-1` (the engine-native class names; 5 in neither table), so no declaration exists to
 rename. The planner now caches its per-package site walk and class texts and pre-filters importer texts, so the
 full sweep runs in about two minutes. Nothing boots.
+
+
+## The apply sweep writes every census target and re-reads it (measured 2026-12-18)
+
+`tools/rename-cascade-census.py --apply-sweep` (`make rename-cascade-apply`, `inventory/rename_cascade_apply.csv`)
+runs the plan step and the stage-6 writer for each of the 503 census targets on a private copy of the shipped tree
+with that class renamed: **473 of 473 writable targets applied** (406 inplace, 26 append, 41 mixed), 1,300 packages
+written and every one re-parsed with the shipped export count, the owner's `Class` export named `OldX` and every
+importer's `Class` row named `OldX`; the 30 `refused:no-export` targets raise at the plan step (the raise
+`inventory/rename_cascade_plan.csv` records). Nothing boots: the written packages are the disc experiment's input
+(`docs/COMPILE.md`'s closing section carries the table).

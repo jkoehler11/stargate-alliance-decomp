@@ -9400,3 +9400,18 @@ None of the 30 names is a `Class` export in any package (`inventory/classes.csv`
 its per-package name-site walk and class texts and pre-filters importer texts, so a full sweep is ~2 minutes.
 The census is now an admission the planner actually makes; 14 of the 473 built end to end remain the built
 subset.
+
+
+**2026-12-18 (later): every census target is applied by the writer, not only planned.** The plan sweep admitted
+473 of 473 writable targets but only fourteen had been built end to end. `tools/rename-cascade-census.py
+--apply-sweep` (`make rename-cascade-apply`, `inventory/rename_cascade_apply.csv`, tied to the census row for row
+by `--check` in `make ci`) runs the plan step then the stage-6 writer for every census row on a private copy of
+the shipped text tree with that class declaration renamed (`class Old` -> `class OldX`): **473 of 473 writable
+targets applied** (406 inplace, 26 append, 41 mixed), **1,300 packages written and changed**, every written
+package re-parsed with the same export count as the shipped file, the owner exporting a `Class` named `OldX` and
+every importer carrying a `Class` import row named `OldX` (`owner_ok`/`importers_ok` on all 473); the 30
+`refused:no-export` rows raise at the plan step (`names no shipped class in inventory/class_decl_words.csv`) and
+apply nothing. Byte totals over the 1,300 package writes: 1,928,554,056 -> 1,928,576,806. Three of the fourteen
+end-to-end builds were re-derived from the sweep's own inputs and reproduce the same sha256s. Nothing boots; the
+written packages are the disc experiment's input, and the sweep is a writer run per target, not a
+`tools/build.sh` run (`docs/COMPILE.md` closing section).
