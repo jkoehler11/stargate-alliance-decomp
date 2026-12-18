@@ -25782,3 +25782,32 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument); the located
   defaults parses (1,986 blocks / 2,311 object references) and the 11,689 emitted bodies are unchanged.
 - **Gates.** `make ci` green (rc 0), `make -n compile-readiness`, the check-bite restores above.
+
+### Execution notes (2026-12-18, the first names from the engine's own lineage: 556 virtual methods)
+
+- **Task.** PLAN 4.8's naming channel from `docs/ENGINE_LINEAGE.md` §6, which had not been run: the UE2 Runtime 2226
+  `Core.dll`/`Engine.dll` export their C++ names.
+- **The change.** `tools/lineage-vtable-names.py` (`make lineage-vtable-names`, `APPLY=1` renames) aligns class tables
+  rather than bodies, because SSE, direct globals and scheduling make the bodies differ while a table keeps its
+  declaration order. A pair HMM scores `ret N`, body shape and override pattern, and refuses a posterior under 0.99.
+  `tools/native-summary.py` counts these names apart from Ghidra's.
+- **Measured** (`make lineage-vtable-names SG1_DUMP=... UE2RT=...`): 246 classes are in both, all 492 image tables
+  inherit a slot map, 1,773 bodies get a row: **558 named** (430 stock methods, 107 overrides in fork-only classes, 21
+  fork overrides of stock classes), 500 refused because the stock slot is not exported (492 of them slot 3, the
+  deleting destructor), 462 already carrying a `<Class>_vt<slot>` placeholder, 100 not in the function map, 74 already
+  named, 79 refused for other reasons. Two of the 558 already had the same name, so **556** rows are renamed:
+  8,884 -> **9,440 of 16,909 (55.83%)**. Three jump thunks take their target's new name through
+  `symbols/xbe_boundaries.csv`.
+- **Held-out check** (`inventory/lineage_vtable_control.csv`): string literals are not in the score. Where one sits in
+  exactly one body on each side, the alignment agrees on **99 of 100**; shifted by one or two slots it agrees on 0 of
+  381. `0x000c4b50` comes out as `AActor::NotifyAnimEnd`, and `animation_event_sites.csv` had already found the
+  `AnimEnd` site inside it.
+- **Regenerated.** Every artifact that prints a function name, through its own target. The same targets were run on an
+  unmodified checkout for comparison: 31 artifacts had already drifted from the current map, and that drift is repaired
+  here too. Against that baseline the rename moves names, the `(unnamed)` -> `(other named)` bucket and its run
+  numbers, and no module assignment. `inventory/body_names.csv` is left alone: it reads the module export under
+  `$(WORK)`, which is older than the map, and a rerun loses rows.
+- **Fixed on the way.** `make class-flag-stores` always ended in an error: its second line asks for `--write-doc` from the
+  committed CSV, and the tool only wrote the page together with `--xbe`.
+- **Not in this change.** Non-virtual functions, the `_vt<slot>` placeholders, and UT2004 3369 (U76). No name here claims
+  a matching tier.

@@ -941,11 +941,11 @@ rendered from the artifact by `tools/class-tree-docs.py` (`make class-tree-docs`
 | measurement | value |
 |---|---|
 | tables / named | 492 / 492 |
-| parent pairs resolved through `inventory/classes.csv` | 378 |
-| classes that override a parent slot | 238 (802 slots) |
-| slots a child adds past its parent's table | 327 (in 53 classes) |
-| busiest slots | 30 (74 classes), 10 (53 classes), 31 (51 classes), 18 (41 classes), 35 (37 classes) |
-| `Serialize` (slot 11) overridden by | 11 classes: `Actor`, `FireTexture`, `GameEngine`, `Material`, `MaterialSequence`, `Palette`, `ProceduralSound`, `Sound`, `SoundGroup`, `TerrainInfo`, `Texture` |
+| parent pairs resolved through `inventory/classes.csv` | 381 |
+| classes that override a parent slot | 240 (807 slots) |
+| slots a child adds past its parent's table | 354 (in 56 classes) |
+| busiest slots | 30 (75 classes), 10 (55 classes), 31 (51 classes), 18 (41 classes), 35 (37 classes) |
+| `Serialize` (slot 11) overridden by | 13 classes: `Actor`, `Engine`, `FireTexture`, `GameEngine`, `Material`, `MaterialSequence`, `Palette`, `Player`, `ProceduralSound`, `Sound`, `SoundGroup`, `TerrainInfo`, `Texture` |
 <!-- /generated:class-overrides -->
 
 The negative is the useful half: **a script override never reaches the table.** `Engine.Console` (`0x0050cb80`) and
