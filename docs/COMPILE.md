@@ -4697,3 +4697,47 @@ names it).
 
 **What this does not prove.** A planner admission is not a build: 14 of the 473 writable targets are built
 end to end across this page's sections; nothing boots (the disc experiment is the runtime stream's instrument).
+
+
+## Every census target is applied by the writer: 473 of 473 writable targets write, re-parse and name-check (measured 2026-12-18)
+
+`inventory/rename_cascade_plan.csv` recorded the planner's admission of the 503 census targets while only fourteen
+of the 473 writable ones had been built end to end. `tools/rename-cascade-census.py --apply-sweep`
+(`make rename-cascade-apply`, `inventory/rename_cascade_apply.csv`, tied to the census row for row by `--check`
+in `make ci`) now hands **every** census row to the build's own plan step and stage-6 writer instead of a
+prediction: the plan step (`--flag-cascade-plan ... --rename-cascade-out`) on the owner class's text with its
+declaration renamed (`class Old` -> `class OldX`), then the writer (`--emit-dir` an emitter output for the shipped
+tree, `--only` the owner and every package the plan names, `--text-dir`/`--compile-tree` a private copy of the
+shipped tree with that one class replaced, `--write` a scratch `System` directory, the plan's `--flag-cascade`,
+`--group-cascade` and `--rename-cascade` CSVs). Every written package is re-read and checked: it parses, its
+export count equals the shipped file's, the owner exports a `Class` named `OldX`, every importer carries a `Class`
+import row named `OldX`, and at least one package differs from the shipped bytes. `--emit-dir` reuses the
+emitter's output on the shipped tree (`tools/uscript-emit.py --tree <merged tree> --dump SYSTEM -o DIR
+--residue-out DIR/res`, ~7 min); `--jobs N` runs the targets in parallel (28 workers here) and a partial artifact
+is resumed by `(package, class)` key.
+
+| measurement (`--apply-sweep` over the dump's 18 packages) | result |
+|---|---:|
+| census targets | 503 |
+| plan step admitted (`plan_ok=1`) | **473 of 503** |
+| writable targets the writer applied and every check passed on | **473 of 473** (406 inplace, 26 append, 41 mixed) |
+| writable targets with `applied=0` | 0 |
+| `refused:no-export` targets refused at the plan step, not applied | 30 of 30 |
+| packages written across the 473 runs | 1,300 |
+| packages whose bytes differ from the shipped file | 1,300 of 1,300 |
+| bytes over those package writes (shipped -> written) | 1,928,554,056 -> 1,928,576,806 |
+
+The 30 refused rows' `detail` is the plan step's own raise (`<pkg>/<class> names no shipped class in
+inventory/class_decl_words.csv`), the message `inventory/rename_cascade_plan.csv` records. Every row reports the
+owner's `Class` export (`owner_ok=1`) and the importers' `Class` import rows (`importers_ok=1`) named `OldX` after
+re-reading the written bytes. The widest run touched 18 packages (`Core/Object`, 12,657,346 -> 12,657,677 bytes);
+`Engine/Actor` touched 13 (its 12 importers) and `Engine/LevelInfo`, `Engine/PlayerController` 13 each.
+
+**What it does not prove.** Nothing boots: the written packages are the disc experiment's input. A target the
+writer applied is still a writer run, not a `tools/build.sh` run; the fourteen end-to-end builds of the sections
+above remain the pipeline's control, and three of them were re-derived through this sweep's own inputs (a
+baseline text tree plus one emitter output) and reproduce the build's sha256s (`GamePlay/Drowned`
+`aa88111c...`/`e69fb05a...`, `GamePlay/TriggerLight` `62d622ff...`/`07ac0103...`, `Engine/SVehicle`
+`8e1cf158...`/`72f319c7...`/`873e8e37...`). The 30 `refused:no-export` targets still have no declaration to
+rename, and a rename whose prune crosses a compact width still keeps the old name entry (the census's 171
+`width_cross` targets).
