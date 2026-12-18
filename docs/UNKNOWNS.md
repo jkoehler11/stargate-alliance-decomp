@@ -9274,3 +9274,20 @@ targets, 452 importer-target pairs spell in tokens (3,363 tokens), 334 targets s
 of 181 writable. Still refused: an owner's other class text, a double-quoted string, another name-index site,
 a width-changing shift, `Engine.Actor`. `docs/COMPILE.md` carries the tables and the `--check` fixtures;
 nothing boots.
+
+
+**2026-12-17 (later): an owner package rewrites its own other class texts on a rename, and a width-crossing
+prune keeps the entry.** `plan_rename_cascade` writes an owner row (`package == owner`) when the renamed
+class's own package's other texts spell it and they rewrite cleanly (`rewrite_rename_text`; a double-quoted
+string naming the class refuses, 87 import targets); `apply_import_text_rewrites` rewrites the owner's other
+texts at stage 6 and leaves the renamed class's own text as the edit wrote it; `apply_class_name_edits`
+admits them (`allow_text_rewrite`). `prune_names` now keeps a candidate whose removal would move a later name
+index across a compact-index width boundary (63/64, 8191/8192) instead of refusing the whole prune
+(`name_prune_kept_width`). Measured: `Fire/FractalTexture` -> `FractalTextureX` gives `Fire.u` 15,474 ->
+**15,502** (old entry 27 kept -- a site holds 64; `FractalTextureX` at 173; the three subclass texts
+rewritten) and `Editor.u` 457,514 -> **457,516**; two runs the same sha256; renaming back returns the
+shipped **15,474** / **457,514** bytes (`df7a73d4...`, `b2c2608b...`); `Editor/BrushBuilder` -> `BrushBuilderX`
+(owner row only) gives 457,514 -> **457,547** with 10 subclass texts rewritten. Census: 2,319 classes, 866
+own-package other texts name a class, **801** rewriteable; of 503 import targets **383** are writable (was
+181; 202 newly), 363 still refused for another name-index site, 87 for an owner string, 27 for an importer
+string. `docs/COMPILE.md` carries the tables and `--check` fixtures; nothing boots.

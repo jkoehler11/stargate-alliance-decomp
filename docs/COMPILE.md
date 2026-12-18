@@ -4274,9 +4274,10 @@ close that residue.
 `quoted` tokens whose inner spelling is exactly it (`class'Old'`, `IsA('Old')`) change; comments and
 double-quoted strings stay as they are (a compiler does not rewrite them). `rename_stray_strings` refuses a
 text whose **double-quoted** string still names the class rather than leaving it stale. `plan_rename_cascade`
-now admits a spelling importer (rows carry a `texts` count) and refuses an owner package whose **own**
-other class text names the class (a base rename whose same-package descendants still spell it, e.g.
-`Fire.FractalTexture`'s `FireTexture`/`IceTexture`/`WaterTexture`). `apply_import_text_rewrites` runs after
+now admits a spelling importer (rows carry a `texts` count) and refused an owner package whose **own**
+other class text named the class (a base rename whose same-package descendants still spell it, e.g.
+`Fire.FractalTexture`'s `FireTexture`/`IceTexture`/`WaterTexture`; **updated 2026-12-17:** the closing section
+of this page rewrites those texts instead). `apply_import_text_rewrites` runs after
 the tree's text pass: it writes the rewritten `ScriptText` payload and sets `new_texts`, so the Function and
 State pair loops move their declarations' `(line, character)` pairs exactly as an `--edit` would. The
 importer's name-table entry is still renamed **in place** (`apply_import_renames`), so every compiled name
@@ -4319,8 +4320,64 @@ old entry kept): names 856 (old `SE_HOL_BurnLoop` at 349 removed, `SE_HOL_BurnLo
 355 `Class SE_HOL_BurnLoopX`, all 40 functions and 158 texts written, and `StargateContent.u` 1,743,989 sha
 `1d2a6a6d...` unchanged; every stage PASS, manifest 16 identical + 2 expected.
 
-**What stays refused.** An owner package whose own other class text names the class (`Fire.FractalTexture`:
-`Fire's own class text names FractalTexture: FireTexture, IceTexture, WaterTexture`); a double-quoted string
-naming it (27 pairs); a name index another site names (363 pairs, which includes compiled name operands); a
-shift that would change a compact index's width; and `Engine.Actor`'s rename (12 importer packages, refused
-on the first two counts). Nothing boots: the edited packages are the disc experiment's input.
+**What stays refused** (updated 2026-12-17: the closing section of this page rewrites an owner's own other
+texts and keeps a width-changing name entry). A double-quoted string naming it (27 pairs); a name index
+another site names (363 pairs, which includes compiled name operands); `Engine.Actor`'s rename (12 importer
+packages). An owner package's own other class text no longer refuses, and a shift that would change a compact
+index's width no longer refuses either -- the prune keeps that entry. Nothing boots: the edited packages are
+the disc experiment's input.
+
+## An owner package rewrites its own other class texts on a class rename (measured 2026-12-17)
+
+The last rename refusal on this page was an owner package whose own other class text names the renamed
+class -- `Fire.FractalTexture`, spelled by its three subclasses `FireTexture`, `IceTexture`, `WaterTexture`.
+`plan_rename_cascade` now tests the owner's other texts with the same `rewrite_rename_text` it applies to an
+importer (no double-quoted string naming the class, a clean lex) and writes an **owner row** (`package ==
+owner`); `apply_import_text_rewrites` rewrites those texts at stage 6, the renamed class's own text is left
+as the `--edit` wrote it (a `var(Old)` category or a quoted name in it is the edit's own text, and the
+name-index sites it compiles to keep the old entry the prune would drop), and `apply_class_name_edits`
+admits the other texts it is going to have rewritten. `apply_import_text_rewrites` no longer takes the
+owner's `texts` lookup by a lowercased key in a map keyed by the shipped spelling, so the rewritten texts are
+counted again (`texts_changed` / `texts_resized`).
+
+A second change was needed to let the rename finish. `prune_names` used to **refuse** whenever removing a
+released name would move a later site across a compact-index width boundary (63/64, 8191/8192). In `Fire.u`
+(173 names) releasing `FractalTexture` at index 27 shifts a site holding index 64 to 63, which is 2 bytes ->
+1 (`sd.write_index(64)` is 2 bytes, `63` is 1). The prune now **keeps** a candidate whose removal would change
+any site's width (`name_prune_kept_width`) and removes the rest; `Fire`'s old entry stays at 27 unreferenced
+and `FractalTextureX` is appended at 173.
+
+| census over the 18 packages (`$WORK/census_owner.py`) | count |
+|---|---:|
+| classes | 2,319 |
+| whose own package's other class texts name it (a token) | 866 |
+| rewriteable (no double-quoted string naming it) | 801 |
+| ... also carrying a double-quoted string naming it | 65 |
+| foreign class-import targets (`Class` import whose owner is another package) | 503 |
+| writable after this change | **383** (was 181) |
+| newly writable through the owner's own texts | **202** |
+| still refused: a name index another site names | 363 |
+| still refused: an owner text carries a string literal naming the class | 87 |
+| still refused: an importer text carries a string literal | 27 |
+
+Measured through `tools/build.sh --target hybrid --emit --edit Fire/FractalTexture=$WORK/ren/FractalTextureX.uc`
+(plan rows `Fire` owner texts 3, `Editor` importer texts 1; every stage PASS, manifest **16 identical + 2
+expected edits**, nothing boots):
+
+| result | measurement |
+|---|---|
+| `Fire.u` | 15,474 -> **15,502** bytes; names 173 -> 174 (old `FractalTexture` at 27 kept by the width rule, `FractalTextureX` at 173); 7 texts: **4 changed / 4 resized** (the edited class's text +1 and `FireTexture`/`IceTexture`/`WaterTexture` `extends FractalTextureX` +1 each); 5 payloads resized (4 texts + the Class front: its Name index 27 -> 173, 1 byte -> 2) |
+| `Editor.u` | 457,514 -> **457,516**; 1 text rewritten (token), 1 payload resized, pairs shifted 1 |
+| determinism | two runs the same sha256: `Fire.u` `5c57a70c...`, `Editor.u` `330e90da...` |
+| rename back (`Fire/FractalTextureX` -> `FractalTexture` on the built files as the base) | `Fire.u` **15,474** sha256 `df7a73d4857dd21e...` and `Editor.u` **457,514** sha256 `b2c2608b5ab47f65...` = the shipped files byte for byte; plan rows Fire owner texts 3 + Editor importer texts 1 |
+| `Editor/BrushBuilder` -> `BrushBuilderX` (owner row only, no importer) | `Editor.u` 457,514 -> **457,547** (+33); names 299 -> 300 (old `BrushBuilder` at 49 **kept** -- its two property-category sites name it; `BrushBuilderX` appended at 299); **10** subclasses' texts rewritten (`extends BrushBuilderX`), 11 texts changed/resized, 12 payloads resized, 33 pairs shifted; the renamed class's own text keeps its `var(BrushBuilder)` categories |
+
+`tools/uscript-package.py --check` drives the new rules synthetically: `apply_class_name_edits` admits a
+rename whose other text names the class with `allow_text_rewrite=True` (and refuses one whose double-quoted
+string names it), and `prune_names` keeps a candidate whose removal would move a site holding 64 to 63.
+
+**What stays refused.** An owner text with a double-quoted string naming the class (87 targets); a name index
+another site names (363 targets); an importer text with a string literal (27 pairs); `Engine.Actor`. A name
+entry the width rule keeps (or a `var(Old)` category names) stays in the table as an unreferenced/renamed
+survivor -- the prune never renumbers across a compact width. Nothing boots: the edited packages are the disc
+experiment's input.

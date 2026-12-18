@@ -25453,3 +25453,45 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   `Engine.Actor` (12 importer packages).
 - **Gates.** `make ci`, `tools/uscript-package.py --check`, the measured builds above (determinism), the
   census script, the `Engine.Actor` and `Fire.FractalTexture` refusals.
+
+
+### Execution notes (2026-12-17, an owner package's own other class texts rewrite on a rename, and the prune keeps a name a width shift would resize)
+
+- **Task.** PLAN 6.1's compile stage / U77's last refusal: a class rename was refused when its own package's
+  other class texts named it (`Fire.FractalTexture`: FireTexture, IceTexture, WaterTexture), and `prune_names`
+  refused whenever removing a released name entry would move a later name instrument across a compact width
+  boundary (a `var`/`enum` drop releasing a low index in a package with an index-64 site could not prune).
+- **The change.** `tools/uscript-package.py`:
+  * `plan_rename_cascade`: the owner's own other texts are tested with `rewrite_rename_text` / `rename_stray_strings`
+    and an **owner row** (`package == owner`, `texts` = count rewritten) is written; only a double-quoted string
+    naming the class refuses now.
+  * `load_rename_cascade` carries the role; `rebuild_package` splits owner rows from importer rows
+    (`apply_import_renames` only for importers).
+  * `apply_class_name_edits(..., allow_text_rewrite=bool(owner rows))` admits the other texts it will have
+    rewritten and records `st["renamed_exports"]`; `apply_import_text_rewrites` rewrites the owner's other
+    texts, skips the renamed export's own (edited) text, and looks the shipped text up by a lowercased key
+    (`low_texts`), so `texts_changed` / `texts_resized` are counted again (Fire had reported 1/1, now 4/4).
+  * `prune_names`: a candidate whose removal would change any site's compact width is kept
+    (`name_prune_kept_width`); the prune removes only what it can without a width change.
+  * `--check`: `apply_class_name_edits` admits/refuses the rewritten text cases; `prune_names` keeps a
+    candidate over a site holding 64.
+- **Measured** (`tools/build.sh --target hybrid --emit`, every stage PASS, nothing boots):
+  * `--edit Fire/FractalTexture=ren/FractalTextureX.uc`: plan rows Fire owner (texts 3) + Editor importer
+    (texts 1); `Fire.u` 15,474 -> **15,502** (names 173 -> 174; old `FractalTexture` at 27 kept by the width
+    rule, `FractalTextureX` at 173; 4 texts changed/resized; 5 payloads resized) and `Editor.u` 457,514 ->
+    **457,516**; two runs the same sha256 (`5c57a70c...`, `330e90da...`).
+  * rename back against the built files as the base: `Fire.u` **15,474** sha `df7a73d4857dd21e...`,
+    `Editor.u` **457,514** sha `b2c2608b5ab47f65...` = the shipped files byte for byte.
+  * `--edit Editor/BrushBuilder=ren/BrushBuilderX.uc` (owner row only, no importer): `Editor.u` 457,514 ->
+    **457,547** (+33); 10 subclass texts rewritten, 11 texts changed/resized, 12 payloads resized, 33 pairs
+    shifted; old `BrushBuilder` at 49 kept (two `var(BrushBuilder)` category sites name it).
+  * census (`$WORK/census_owner.py`, 2m12s): 2,319 classes, 866 named by an own-package other text, **801**
+    rewriteable (65 also carry a string literal); 503 import targets **383** writable (was 181; 202 newly),
+    still refused: 363 another name-index site, 87 owner string, 27 importer string.
+- **Docs.** `docs/COMPILE.md` (new closing section + in-place corrections), `docs/L1_READINESS.md` (section +
+  pointer), `docs/UNKNOWNS.md` U77, `docs/REBUILD.md`, this note. `Makefile` unchanged.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); a double-quoted
+  string naming the class, a name index another site names, and `Engine.Actor` stay refused; a rename whose
+  own class text keeps `var(Old)` categories leaves that text as edited (measured on BrushBuilder).
+- **Gates.** `make ci` green, `tools/uscript-package.py --check`, the measured builds above (determinism, the
+  round trip), the census.

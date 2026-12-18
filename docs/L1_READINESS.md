@@ -2520,4 +2520,26 @@ now gives `Sharpeffects.u` 365,841 -> **365,843** (old name entry at 349 gone, n
 token (3,363 tokens), 27 refused for a double-quoted string, 363 for another site, 275 silent; 334 targets
 spell, **110 newly writable** (181 writable in all). What stays refused: another class text in the owner
 package (`Fire.FractalTexture`'s three subclasses), a double-quoted string, another name-index site, a
-width-changing shift, and `Engine.Actor` (12 importers). Nothing boots; `docs/COMPILE.md` carries the tables.
+width-changing shift, and `Engine.Actor` (12 importers). **Updated 2026-12-17:** the owner's own other class
+texts are rewritten now and the prune keeps a name whose removal would cross a compact width (section at the
+end of this page; `Fire.FractalTexture` builds through to 383 of 503 targets). Nothing boots; `docs/COMPILE.md`
+carries the tables.
+
+## An owner package writes its own other class texts on a class rename (measured 2026-12-17)
+
+`plan_rename_cascade` writes an **owner row** (`package == owner`) when the renamed class's own package's
+other class texts spell it, and `apply_import_text_rewrites` rewrites those texts at stage 6 through
+`rewrite_rename_text` (token-aware; a double-quoted string still refuses). `apply_class_name_edits` admits
+the texts it will have rewritten (`allow_text_rewrite`), the renamed class's own text stays the `--edit`'s
+(the `var(Old)` categories in `Editor.BrushBuilder` are the edit's own text), and `prune_names` keeps a
+candidate whose removal would move a later name index across a compact width boundary instead of refusing
+(`name_prune_kept_width`) -- `Fire`'s old name entry 27 stays because one site holds 64.
+
+Measured (`tools/build.sh --target hybrid --emit`, nothing boots): `Fire/FractalTexture` -> `FractalTextureX`
+gives `Fire.u` 15,474 -> **15,502** (4 texts changed/resized, 5 payloads resized, 174 names) and `Editor.u`
+457,514 -> **457,516**; two runs the same sha256 (`5c57a70c...`, `330e90da...`); renaming back against the
+built files returns **15,474** / **457,514** = the shipped bytes (`df7a73d4...`, `b2c2608b...`). A rename with
+no importer at all, `Editor/BrushBuilder` -> `BrushBuilderX`, gives `Editor.u` 457,514 -> **457,547** (10
+subclass texts rewritten, 11 texts changed, names 299 -> 300, 33 pairs shifted). Census: 2,319 classes, 866
+have an own-package other text naming them, **801** rewriteable; 503 import targets now **383** writable (202
+newly), 363 refused for another name-index site, 87 for an owner string literal, 27 for an importer string.
