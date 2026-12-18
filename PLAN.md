@@ -2178,7 +2178,7 @@ other 38 rows.
       — but 230 of them add no functions and no properties (data-only renames such as the 21 `Surface` subclasses), so
       the behavioural surface is 237 classes and only **6** carry ucpp natives (`SGOrder` 4, `Electrocutor` 2,
       `FarClipChange` 2, `SGFontInfo` 1, `ShadowManager` 1, `StargateHUD` 1). The paired C++ functions are compared by
-      their constants (`docs/systems/FORK_NATIVE.md`): 110 of 2,037 differ. Remaining: the renderer, and the 1,348 pairs without constants. **The export's population is now classified** (`docs/MODULE_CENSUS.md`,
+      their constants (`docs/systems/FORK_NATIVE.md`): 145 of 2,267 differ. Remaining: the 1,441 pairs without constants, and the unnamed renderer bodies. **The export's population is now classified** (`docs/MODULE_CENSUS.md`,
       `inventory/module_export_census.csv`, `make module-census`): 6,147 of the 6,150 attributed bodies are exported
       and every one is a function entry in `.text`, 1,436 sit in a vtable or data table, **147 are not analysis
       targets** (133 `ret`-only slots, 14 thunks), 1,309 declare their own source path and **848 of the 858 whose path
@@ -25942,3 +25942,14 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   shift of one for 7 methods, and with no other shift for any.
 - **Found.** The game's renderer numbers every cached render state one higher than 3236 does.
 - **Not in this change.** Three slots point inside a mapped body. `PushHit` and `PopHit` are one body to the stock reader.
+
+### Execution notes (2026-12-18, PLAN 4.8: the renderer against UT2004 3236's D3DDrv)
+
+- **Task.** `docs/systems/FORK_NATIVE.md` left the renderer out, because its DLL exports next to nothing.
+- **The change.** `tools/stock-native-diff.py` also pairs by exception labels, by the render interface's slots and by unique strings. The
+  3369 naming run reads `D3DDrv` as well, which names two bodies (`UnSetRes`, `Exec`): **10,848 of 17,033 (63.69%)**.
+- **Measured.** 2,267 pairs (2,037 before): **137** differ, 8 are emptied, 681 agree, 1,441 hold no evidence. Renderer: 27 pairs, 10 agree,
+  8 differ, 9 without evidence.
+- **Found.** The render interface has 65 slots for 3236's 33. `AController_SetRouteCache` has 1,875 for 900, which is
+  three quarters of the path distance in both builds (2,500 and 1,200).
+- **Controls.** 3236 still fits best of seven builds. Wrong pairs: 13 agree, 1,032 differ. Unchanged stock code: no `differs`.

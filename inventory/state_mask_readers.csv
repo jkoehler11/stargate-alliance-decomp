@@ -724,8 +724,8 @@ site,0x000dafbe,TeamInfo_vt30,0x90,DWORD,mov,store,"mov DWORD PTR [eax+0x90],0x1
 site,0x000db280,AZoneInfo_PostEditChange,0x84,DWORD,call,vtable,call DWORD PTR [edx+0x84]  (ProbeMask.hi),aligned
 site,0x000db63e,Core_UnClass,0x88,DWORD,call,vtable,call DWORD PTR [eax+0x88]  (IgnoreMask.lo),aligned
 site,0x000e15fe,-,0x94,DWORD,mov,store,"mov DWORD PTR [eax+0x94],ecx  (LabelTableOffset)",unmapped
-site,0x000e1950,-,0x88,DWORD,fld,float,fld DWORD PTR [ecx+0x88]  (IgnoreMask.lo),unmapped
-site,0x000e1960,-,0x8c,DWORD,fld,float,fld DWORD PTR [ecx+0x8c]  (IgnoreMask.hi),unmapped
+site,0x000e1950,USound_GetRadius,0x88,DWORD,fld,float,fld DWORD PTR [ecx+0x88]  (IgnoreMask.lo),aligned
+site,0x000e1960,USound_GetVelocityScale,0x8c,DWORD,fld,float,fld DWORD PTR [ecx+0x8c]  (IgnoreMask.hi),aligned
 site,0x000e1a90,ProceduralSound_vt31,0x90,DWORD,mov,load,"mov eax,DWORD PTR [ecx+0x90]  (StateFlags)",aligned
 site,0x000e1ae3,Engine_UnAudio,0x90,DWORD,mov,load,"mov ecx,DWORD PTR [esi+0x90]  (StateFlags)",aligned
 site,0x000e1aec,Engine_UnAudio,0x80,DWORD,jmp,vtable,jmp DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
@@ -779,7 +779,7 @@ site,0x000e50ff,FUN_000e4f00,0x90,DWORD,call,vtable,call DWORD PTR [edx+0x90]  (
 site,0x000e53ff,UAudioSubsystem_PlayMusic,0x90,DWORD,call,vtable,call DWORD PTR [edx+0x90]  (StateFlags),aligned
 site,0x000e5ca8,USoundGroup_PostLoad,0x94,DWORD,mov,load,"mov eax,DWORD PTR [esi+0x94]  (LabelTableOffset)",aligned
 site,0x000e5cb0,USoundGroup_PostLoad,0x90,-,lea,address,"lea ecx,[esi+0x90]  (StateFlags)",aligned
-site,0x000e6162,-,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),unmapped
+site,0x000e6162,USound_Load,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
 site,0x000e6460,dtor_SoundGroup,0x90,-,lea,address,"lea ecx,[esi+0x90]  (StateFlags)",aligned
 site,0x000e7f28,BeamEmitter_vt36,0x90,DWORD,call,vtable,call DWORD PTR [eax+0x90]  (StateFlags),aligned
 site,0x000e9fe5,BeamEmitter_vt39,0x84,DWORD,call,vtable,call DWORD PTR [edx+0x84]  (ProbeMask.hi),aligned
@@ -1981,9 +1981,9 @@ site,0x001675dc,FUN_00166d10,0x90,DWORD,call,vtable,call DWORD PTR [edx+0x90]  (
 site,0x0016771a,-,0x8c,DWORD,mov,store,"mov DWORD PTR [eax+0x8c],0x1  (IgnoreMask.hi)",unmapped
 site,0x001677c0,-,0x8c,DWORD,mov,store,"mov DWORD PTR [edx+0x8c],0x1  (IgnoreMask.hi)",unmapped
 site,0x00167811,-,0x90,DWORD,call,vtable,call DWORD PTR [edx+0x90]  (StateFlags),unmapped
-site,0x00167fb7,-,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),unmapped
-site,0x00167fe7,-,0x84,DWORD,call,vtable,call DWORD PTR [edx+0x84]  (ProbeMask.hi),unmapped
-site,0x00168017,-,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),unmapped
+site,0x00167fb7,UMeshInstance_GetRenderBoundingBox,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
+site,0x00167fe7,UMeshInstance_GetRenderBoundingSphere,0x84,DWORD,call,vtable,call DWORD PTR [edx+0x84]  (ProbeMask.hi),aligned
+site,0x00168017,UMeshInstance_GetCollisionBoundingBox,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
 site,0x001685c4,ULodMesh_Serialize,0x84,-,lea,address,"lea ebx,[esi+0x84]  (ProbeMask.hi)",aligned
 site,0x001685ee,ULodMesh_Serialize,0x90,-,lea,address,"lea ebp,[esi+0x90]  (StateFlags)",aligned
 site,0x0016971b,UModifier_RequiresSorting,0x90,DWORD,jmp,vtable,jmp DWORD PTR [eax+0x90]  (StateFlags),aligned
@@ -1993,7 +1993,7 @@ site,0x0016979b,Modifier_vt35,0x8c,DWORD,jmp,vtable,jmp DWORD PTR [eax+0x8c]  (I
 site,0x001697c5,UModifier_PreSetMaterial,0x84,DWORD,jmp,vtable,jmp DWORD PTR [edx+0x84]  (ProbeMask.hi),aligned
 site,0x00169a07,UMaterial_execMaterialUSize,0x88,DWORD,call,vtable,call DWORD PTR [eax+0x88]  (IgnoreMask.lo),aligned
 site,0x00169a47,UMaterial_execMaterialVSize,0x8c,DWORD,call,vtable,call DWORD PTR [eax+0x8c]  (IgnoreMask.hi),aligned
-site,0x00169f32,-,0x90,DWORD,jmp,vtable,jmp DWORD PTR [eax+0x90]  (StateFlags),unmapped
+site,0x00169f32,UShader_IsTransparent,0x90,DWORD,jmp,vtable,jmp DWORD PTR [eax+0x90]  (StateFlags),aligned
 site,0x00169f4b,Shader_vt34,0x88,DWORD,jmp,vtable,jmp DWORD PTR [eax+0x88]  (IgnoreMask.lo),aligned
 site,0x00169f5c,Shader_vt34,0x88,DWORD,jmp,vtable,jmp DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
 site,0x00169f7b,Shader_vt35,0x8c,DWORD,jmp,vtable,jmp DWORD PTR [eax+0x8c]  (IgnoreMask.hi),aligned
@@ -2027,7 +2027,7 @@ site,0x0016ace4,-,0x80,DWORD,movss,float,"movss DWORD PTR [edx+0x80],xmm0  (Prob
 site,0x0016acec,-,0x84,DWORD,movss,float,"movss DWORD PTR [edx+0x84],xmm0  (ProbeMask.hi)",unmapped
 site,0x0016ad34,-,0x80,DWORD,movss,float,"movss DWORD PTR [edx+0x80],xmm0  (ProbeMask.lo)",unmapped
 site,0x0016ad3c,-,0x84,DWORD,movss,float,"movss DWORD PTR [edx+0x84],xmm0  (ProbeMask.hi)",unmapped
-site,0x0016ad92,-,0x90,DWORD,jmp,vtable,jmp DWORD PTR [eax+0x90]  (StateFlags),unmapped
+site,0x0016ad92,UFinalBlend_IsTransparent,0x90,DWORD,jmp,vtable,jmp DWORD PTR [eax+0x90]  (StateFlags),aligned
 site,0x0016ae3b,FinalBlend_vt32,0x80,DWORD,jmp,vtable,jmp DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
 site,0x0016b729,TexRotator_vt46,0x8c,BYTE,movzx,load,"movzx eax,BYTE PTR [ebx+0x8c]  (IgnoreMask.hi)",aligned
 site,0x0016b73d,TexRotator_vt46,0x90,-,lea,address,"lea eax,[ebx+0x90]  (StateFlags)",aligned
@@ -2046,8 +2046,8 @@ site,0x00170a4f,UCombiner_MaterialUSize,0x88,DWORD,call,vtable,call DWORD PTR [e
 site,0x00170a66,UCombiner_MaterialUSize,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
 site,0x00170a8f,UCombiner_MaterialVSize,0x8c,DWORD,call,vtable,call DWORD PTR [eax+0x8c]  (IgnoreMask.hi),aligned
 site,0x00170aa6,UCombiner_MaterialVSize,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
-site,0x0017114c,-,0x88,DWORD,jmp,vtable,jmp DWORD PTR [edx+0x88]  (IgnoreMask.lo),unmapped
-site,0x0017118c,-,0x8c,DWORD,jmp,vtable,jmp DWORD PTR [edx+0x8c]  (IgnoreMask.hi),unmapped
+site,0x0017114c,UMultiPassMaterial_MaterialUSize,0x88,DWORD,jmp,vtable,jmp DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
+site,0x0017118c,UMultiPassMaterial_MaterialVSize,0x8c,DWORD,jmp,vtable,jmp DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
 site,0x0017199e,FUN_00171980,0x88,BYTE,movzx,load,"movzx eax,BYTE PTR [eax+0x88]  (IgnoreMask.lo)",aligned
 site,0x00172f2b,Core_UnClass,0x88,DWORD,call,vtable,call DWORD PTR [eax+0x88]  (IgnoreMask.lo),aligned
 site,0x001738cf,MeshEmitter_vt39,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
@@ -2316,10 +2316,10 @@ site,0x001bc739,ctor_PSRefractionMaterial,0x94,DWORD,movss,float,"movss DWORD PT
 site,0x001bc791,ctor_PSRefractionMaterial,0x80,DWORD,movss,float,"movss DWORD PTR [esi+0x80],xmm0  (ProbeMask.lo)",aligned
 site,0x001bc799,ctor_PSRefractionMaterial,0x8c,DWORD,movss,float,"movss DWORD PTR [esi+0x8c],xmm0  (IgnoreMask.hi)",aligned
 site,0x001bc7ae,ctor_PSRefractionMaterial,0x90,DWORD,movss,float,"movss DWORD PTR [esi+0x90],xmm0  (StateFlags)",aligned
-site,0x001bd540,-,0x90,DWORD,mov,load,"mov edx,DWORD PTR [ecx+0x90]  (StateFlags)",unmapped
-site,0x001bd550,-,0x88,DWORD,jmp,vtable,jmp DWORD PTR [eax+0x88]  (IgnoreMask.lo),unmapped
-site,0x001bd560,-,0x90,DWORD,mov,load,"mov edx,DWORD PTR [ecx+0x90]  (StateFlags)",unmapped
-site,0x001bd570,-,0x8c,DWORD,jmp,vtable,jmp DWORD PTR [eax+0x8c]  (IgnoreMask.hi),unmapped
+site,0x001bd540,UPSWater_MaterialUSize,0x90,DWORD,mov,load,"mov edx,DWORD PTR [ecx+0x90]  (StateFlags)",aligned
+site,0x001bd550,UPSWater_MaterialUSize,0x88,DWORD,jmp,vtable,jmp DWORD PTR [eax+0x88]  (IgnoreMask.lo),aligned
+site,0x001bd560,UPSWater_MaterialVSize,0x90,DWORD,mov,load,"mov edx,DWORD PTR [ecx+0x90]  (StateFlags)",aligned
+site,0x001bd570,UPSWater_MaterialVSize,0x8c,DWORD,jmp,vtable,jmp DWORD PTR [eax+0x8c]  (IgnoreMask.hi),aligned
 site,0x001bf3aa,Engine_UnPlayerProfile,0x84,DWORD,call,vtable,call DWORD PTR [edx+0x84]  (ProbeMask.hi),aligned
 site,0x001c6eaa,execAddSetting,0x88,DWORD,call,vtable,call DWORD PTR [eax+0x88]  (IgnoreMask.lo),aligned
 site,0x001c7044,execAddSetting,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
@@ -2335,7 +2335,7 @@ site,0x001cea7a,AProjector_Attach,0x94,DWORD,mov,load,"mov ecx,DWORD PTR [eax+0x
 site,0x001ceab9,AProjector_Attach,0x94,DWORD,mov,load,"mov ecx,DWORD PTR [edx+0x94]  (LabelTableOffset)",aligned
 site,0x001cffaf,ProjectorPrimitive_vt37,0x88,DWORD,call,vtable,call DWORD PTR [eax+0x88]  (IgnoreMask.lo),aligned
 site,0x001d000f,UProjectorPrimitive_GetEncroachCenter,0x88,DWORD,call,vtable,call DWORD PTR [eax+0x88]  (IgnoreMask.lo),aligned
-site,0x001d0d30,-,0x80,BYTE,cmp,compare,"cmp BYTE PTR [ecx+0x80],0x5  (ProbeMask.lo)",unmapped
+site,0x001d0d30,AProjector_TickSpecial,0x80,BYTE,cmp,compare,"cmp BYTE PTR [ecx+0x80],0x5  (ProbeMask.lo)",aligned
 site,0x001d108b,Core_UnClass,0x88,DWORD,movss,float,"movss xmm0,DWORD PTR [eax+0x88]  (IgnoreMask.lo)",aligned
 site,0x001d10c2,Core_UnClass,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
 site,0x001d1ae8,Core_UnClass,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
@@ -2754,11 +2754,11 @@ site,0x0021ec45,-,0x88,DWORD,jmp,vtable,jmp DWORD PTR [eax+0x88]  (IgnoreMask.lo
 site,0x0021ec55,-,0x8c,DWORD,jmp,vtable,jmp DWORD PTR [eax+0x8c]  (IgnoreMask.hi),unmapped
 site,0x0021ec65,-,0x90,DWORD,jmp,vtable,jmp DWORD PTR [eax+0x90]  (StateFlags),unmapped
 site,0x0021fe47,FUN_0021fd30,0x94,-,lea,address,"lea edx,[edi+0x94]  (LabelTableOffset)",aligned
-site,0x00220cf8,-,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),unmapped
-site,0x00220d28,-,0x84,DWORD,call,vtable,call DWORD PTR [edx+0x84]  (ProbeMask.hi),unmapped
+site,0x00220cf8,USkeletalMesh_GetRenderBoundingBox,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
+site,0x00220d28,USkeletalMesh_GetRenderBoundingSphere,0x84,DWORD,call,vtable,call DWORD PTR [edx+0x84]  (ProbeMask.hi),aligned
 site,0x00220f70,FUN_00220f10,0x80,DWORD,movss,float,"movss xmm3,DWORD PTR [ebx+0x80]  (ProbeMask.lo)",aligned
 site,0x0022125b,FUN_00221210,0x90,DWORD,mov,load,"mov eax,DWORD PTR [esi+0x90]  (StateFlags)",aligned
-site,0x00221be5,-,0x80,DWORD,movss,float,"movss xmm1,DWORD PTR [eax+0x80]  (ProbeMask.lo)",unmapped
+site,0x00221be5,USkeletalMeshInstance_SetScale,0x80,DWORD,movss,float,"movss xmm1,DWORD PTR [eax+0x80]  (ProbeMask.lo)",aligned
 site,0x00222df7,SkeletalMeshInstance_vt70,0x94,DWORD,mov,store,"mov DWORD PTR [ecx+0x94],eax  (LabelTableOffset)",aligned
 site,0x002259b3,UAnimNotify_Sound_Notify,0x90,DWORD,call,vtable,call DWORD PTR [edx+0x90]  (StateFlags),aligned
 site,0x00226715,FUN_002266a0,0x84,BYTE,test,bit-test,"test BYTE PTR [edi+0x84],0x3  (ProbeMask.hi)",aligned
@@ -3432,10 +3432,10 @@ site,0x00289e2e,AVehicle_PostRender,0x80,DWORD,call,vtable,call DWORD PTR [eax+0
 site,0x00289fd9,AVehicle_PostRender,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
 site,0x0028a1f2,AVehicle_PostRender,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
 site,0x0028a2be,AVehicle_PostRender,0x90,DWORD,mov,load,"mov eax,DWORD PTR [ecx+0x90]  (StateFlags)",aligned
-site,0x0028a568,-,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),unmapped
-site,0x0028a598,-,0x84,DWORD,call,vtable,call DWORD PTR [edx+0x84]  (ProbeMask.hi),unmapped
+site,0x0028a568,UVertMesh_GetRenderBoundingBox,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
+site,0x0028a598,UVertMesh_GetRenderBoundingSphere,0x84,DWORD,call,vtable,call DWORD PTR [edx+0x84]  (ProbeMask.hi),aligned
 site,0x0028a89b,FUN_0028a850,0x90,DWORD,mov,load,"mov eax,DWORD PTR [esi+0x90]  (StateFlags)",aligned
-site,0x0028b635,-,0x80,DWORD,movss,float,"movss xmm1,DWORD PTR [eax+0x80]  (ProbeMask.lo)",unmapped
+site,0x0028b635,UVertMeshInstance_SetScale,0x80,DWORD,movss,float,"movss xmm1,DWORD PTR [eax+0x80]  (ProbeMask.lo)",aligned
 site,0x0028b88f,VertMeshInstance_vt87,0x90,-,lea,address,"lea eax,[esi+0x90]  (StateFlags)",aligned
 site,0x0028b905,VertMeshInstance_vt87,0x80,DWORD,movss,float,"movss xmm0,DWORD PTR [esi+0x80]  (ProbeMask.lo)",aligned
 site,0x0028b9c4,VertMeshInstance_vt87,0x88,DWORD,subss,float,"subss xmm3,DWORD PTR [ebx+0x88]  (IgnoreMask.lo)",aligned
@@ -3597,8 +3597,8 @@ site,0x002b162d,FD3DStats_Init,0x90,DWORD,mov,store,"mov DWORD PTR [esi+0x90],ea
 site,0x002b286f,D3DDrv_D3DRenderDevice,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
 site,0x002b3146,D3DDrv_D3DRenderDevice,0x90,DWORD,call,vtable,call DWORD PTR [edx+0x90]  (StateFlags),aligned
 site,0x002b3176,D3DDrv_D3DRenderDevice,0x94,DWORD,call,vtable,call DWORD PTR [eax+0x94]  (LabelTableOffset),aligned
-site,0x002b329c,FUN_002b31d0,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
-site,0x002b34b3,FUN_002b31d0,0x94,DWORD,mov,load,"mov edi,DWORD PTR [edi+0x94]  (LabelTableOffset)",aligned
+site,0x002b329c,UD3DRenderDevice_Exec,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
+site,0x002b34b3,UD3DRenderDevice_Exec,0x94,DWORD,mov,load,"mov edi,DWORD PTR [edi+0x94]  (LabelTableOffset)",aligned
 site,0x002b4d1c,FUN_002b4cf0,0x88,DWORD,mov,store,"mov DWORD PTR [edx+0x88],0x1  (IgnoreMask.lo)",aligned
 site,0x002b52ca,D3DDrv_D3DRenderInterface,0x8c,DWORD,mov,load,"mov edx,DWORD PTR [eax+0x8c]  (IgnoreMask.hi)",aligned
 site,0x002b52dc,D3DDrv_D3DRenderInterface,0x90,DWORD,mov,load,"mov edx,DWORD PTR [eax+0x90]  (StateFlags)",aligned
@@ -4005,8 +4005,8 @@ site,0x00308f65,Gui_UnUIXInteraction,0x8c,DWORD,call,vtable,call DWORD PTR [eax+
 site,0x0030ccdb,AAlkeshBomber_Tick,0x82,BYTE,cmp,compare,"cmp BYTE PTR [esi+0x82],0x4  (?)",aligned
 site,0x0030e35a,ADeathGlider_Tick,0x82,BYTE,cmp,compare,"cmp BYTE PTR [esi+0x82],0x4  (?)",aligned
 site,0x0030f73f,DeathGlider_vt124,0x80,BYTE,cmp,compare,"cmp BYTE PTR [esi+0x80],0xd  (ProbeMask.lo)",aligned
-site,0x0031146c,-,0x88,DWORD,movss,float,"movss xmm0,DWORD PTR [edi+0x88]  (IgnoreMask.lo)",unmapped
-site,0x0031147e,-,0x84,DWORD,movss,float,"movss xmm0,DWORD PTR [edi+0x84]  (ProbeMask.hi)",unmapped
+site,0x0031146c,AStargateCar_UpdateVehicle,0x88,DWORD,movss,float,"movss xmm0,DWORD PTR [edi+0x88]  (IgnoreMask.lo)",aligned
+site,0x0031147e,AStargateCar_UpdateVehicle,0x84,DWORD,movss,float,"movss xmm0,DWORD PTR [edi+0x84]  (ProbeMask.hi)",aligned
 site,0x003115d8,stargatevehicles_StargateCar,0x82,BYTE,mov,load,"mov al,BYTE PTR [esi+0x82]  (?)",aligned
 site,0x00311df3,StargateCar_vt124,0x80,BYTE,cmp,compare,"cmp BYTE PTR [esi+0x80],0xd  (ProbeMask.lo)",aligned
 site,0x00313c5a,AStargateCopter_Tick,0x82,BYTE,cmp,compare,"cmp BYTE PTR [esi+0x82],0x4  (?)",aligned
