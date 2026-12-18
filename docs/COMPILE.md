@@ -4215,4 +4215,48 @@ gone.
 
 **What it does not prove.** Nothing boots (the edited packages are the disc experiment's input); a shift that
 would change a compact index's width (64 or 16,384 boundary) refuses the prune by name, and cross-package
-importers or texts of a renamed class stay refused.
+importers or texts of a renamed class stay refused -- the import-row-only case above is
+written now.
+
+
+## A class rename cascades to an importing package that names it only in an import row (measured 2026-12-17)
+
+The rename section above stopped at the package border: another package that imports the class names the old
+spelling in **its own** name table (a `Class` import's `name` field is an index into the importer's table and
+its owner package is the class's package). `tools/uscript-package.py` gains `plan_rename_cascade`
+(`--rename-cascade-plan PACKAGE/CLASS=FILE --rename-cascade-out CSV`, run by `tools/build.sh` from its existing
+plan step with `--dump SYSTEM`; its package line now carries the importers into `--only` and the expected-diff
+list) and `apply_import_renames` (`--rename-cascade CSV`, stage 6). An importer joins the cascade when its class
+texts never spell the old identifier and the import row is the only site naming that name-table entry
+(`collect_name_sites`); the entry's string is then replaced **in place** and its index and flags word stand, so
+the import table and every payload need no write. A text that still spells the identifier, a second site naming
+the entry, a second import row, or a table that already holds the new spelling refuses by name.
+
+| census over the 18 packages | count |
+|---|---:|
+| foreign class-import targets (`Class` import whose owner package is not the importer) | 503 |
+| at least one importer's class text names the class (refused by name, the texts listed) | 394 |
+| importer texts silent | 109 |
+| of those, the import row is the entry's only site -- written by the cascade | **99** |
+| importer texts silent, the entry named by 2-15 other sites -- refused | 10 |
+
+Measured through `tools/build.sh --target hybrid --emit --edit Sharpeffects/SE_HOL_BurnLoop=FILE` (`class
+SE_HOL_BurnLoop` -> `class SE_HOL_BurnLoopX`; `StargateContent` is its only importer, its texts are silent and
+name index 3649 is the entry's only site; every stage PASS, manifest **16 identical + 2 expected edits**,
+nothing boots):
+
+| result | measurement |
+|---|---|
+| `Sharpeffects.u` | 365,841 -> **365,864** bytes; names 856 -> **857** (`SE_HOL_BurnLoopX` appended at index 856 with the entry's flags `0x70010`, read back on export 355's record and its Class front, the class now `Class SE_HOL_BurnLoopX`); the old entry at 349 **stays** -- the prune walk cannot key a renamed class's closing group (`name_prune_unread {'class-group': 1}`) |
+| `StargateContent.u` | 1,743,988 -> **1,743,989** bytes: exactly one name entry, index **3649** `SE_HOL_BurnLoop` -> `SE_HOL_BurnLoopX`, flags 458,768 unchanged; names 6,970 and imports 2,796 identical, every export's record offset +1 (the table one byte longer), all payloads and pairs identical (1,834 pairs exact) |
+| determinism | two runs of the same command: `Sharpeffects.u` sha256 `4da84416...`, `StargateContent.u` `1d2a6a6d...` both times |
+
+What stays refused is measured: renaming `Engine.Actor` fails the plan naming 12 importer packages and a text
+that spells it in each (`AmbientCreatures`, `GUI`, `GamePlay`, `IpDrv`, `Sharpeffects`, `StargateContent`,
+`StargateGame`, `StargateMenus`, `StargateVehicles`, `Stargateeffects`, `UWindow`, `UnrealEd`); an importer
+whose entry 2-15 other sites name refuses on the site count.
+
+**What it does not prove.** Nothing boots (the edited packages are the disc experiment's input). An importer's
+class text that spells the old identifier needs that text rewritten and its compiled name operands moved, which
+is not done here (394 of 503 targets). The renamed package's old name entry stays in the table (above), and a
+shift that would change a compact index's width refuses the prune by name.

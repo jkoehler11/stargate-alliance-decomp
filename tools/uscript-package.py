@@ -2811,6 +2811,7 @@ def class_declaration(text):
 
 
 _FLAG_CASCADE = None                 # {(pkg_lower, class_lower): (old_bits, new_bits)} from --flag-cascade CSV
+_RENAME_CASCADE = None               # {pkg_lower: [(old, new), ...]} from --rename-cascade CSV
 
 
 def load_flag_cascade(path):
@@ -2824,6 +2825,125 @@ def load_flag_cascade(path):
                 continue
             rows[(r["package"].lower(), r["class"].lower())] = (int(r["old_bits"], 0), int(r["new_bits"], 0))
     return rows
+
+
+def load_rename_cascade(path):
+    """`{package_lower: [(old, new), ...]}` from a `--rename-cascade-plan` CSV, or `{}`."""
+    rows = {}
+    if not path:
+        return rows
+    with open(path, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if not r.get("old"):
+                continue
+            rows.setdefault(r["package"].lower(), []).append((r["old"], r["new"]))
+    return rows
+
+
+def _write_rename_rows(path, rows):
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(["package", "owner", "old", "new"])
+        for row in rows:
+            w.writerow(list(row))
+
+
+def plan_rename_cascade(specs, system=None, out=None):
+    """`(packages, rows)` for `PACKAGE/CLASS=FILE` edits that rename a class another package imports.
+
+    A class rename is the declaration's own name (`class Old` -> `class New`). Another package that
+    imports the class names the old spelling in its own name table through an import row (`Class` whose
+    owner package is the class's). The rename stopped at that border. When the importer's class texts
+    never spell the old identifier and the import row is the only site naming that table entry, the
+    rename is written into the importer **in place**: `apply_import_renames` replaces the entry's string
+    and every index stands, so a rename back is the shipped file byte for byte. A text that still spells
+    the identifier, a second site naming the entry, or a table that already holds the new spelling
+    refuses by name. Rows are `(package, owner, old, new)`; `packages` are the importers to write.
+    """
+    rows, pkgs = [], []
+    renames = []
+    for spec in specs:
+        if "=" not in spec or "/" not in spec.split("=", 1)[0]:
+            raise ValueError("--rename-cascade-plan takes PACKAGE/CLASS=FILE, got %r" % (spec,))
+        dest, fname = spec.split("=", 1)
+        pkg, cls = dest.split("/", 1)
+        cd = _edit_declaration(fname)
+        if not cd[0] or (cd[0] or "").lower() == cls.lower():
+            continue
+        renames.append((pkg, cls, cd[0]))
+    if not renames:
+        if out:
+            _write_rename_rows(out, rows)
+        return [], []
+    if not system or not os.path.isdir(system):
+        raise ValueError("a class rename cascade needs the System directory (--dump)")
+    loaded = {}
+    for pkgname, cls, newname in renames:
+        probs = []
+        low_owner = pkgname.lower()
+        for f in sorted(os.listdir(system)):
+            if not f.lower().endswith(".u"):
+                continue
+            pn = f[:-2]
+            if pn.lower() == low_owner:
+                continue
+            pk = loaded.get(pn)
+            if pk is None:
+                pk = Package(os.path.join(system, f))
+                pk.read_names()
+                pk.read_imports()
+                pk.read_exports()
+                loaded[pn] = pk
+            hits = []
+            for i, im in enumerate(pk.imports or ()):
+                if pk.name(im["class"]) != "Class":
+                    continue
+                if (pk.owner_of(-(i + 1)) or "").lower() != low_owner:
+                    continue
+                if pk.name(im["name"]).lower() == cls.lower():
+                    hits.append(im)
+            if not hits:
+                continue
+            if len(hits) != 1:
+                probs.append("%s imports %s in %d rows" % (pn, cls, len(hits)))
+                continue
+            pat = re.compile(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(cls), re.I)
+            named = []
+            for c, v in class_texts(pk).items():
+                tx = v[0] if isinstance(v, (tuple, list)) else v
+                if tx and pat.search(tx):
+                    named.append(c)
+            if named:
+                probs.append("%s imports %s and %s's text names it"
+                             % (pn, cls, ", ".join(sorted(named)[:3])))
+                continue
+            if any(pk.name(i).lower() == newname.lower() for i in range(len(pk.names or []))):
+                probs.append("%s's name table already holds %r" % (pn, newname))
+                continue
+            kinds = {i + 1: pk.class_name_of(e) for i, e in enumerate(pk.exports)}
+            blobs = {e["index"]: pk.data[e["offset"]:e["offset"] + e["size"]] for e in pk.exports}
+            psites, tsites, groups, unread = collect_name_sites(pk, kinds, blobs)
+            k = hits[0]["name"]
+            sites = sum(1 for lst in psites.values() for _o, v, _kind in lst if v == k)
+            sites += sum(1 for rec, fld in tsites if rec[fld] == k)
+            sites += sum(1 for (_s, _e, g) in groups.values()
+                         if k in list(g.get("names") or ()) + list(g.get("list") or ()) + [g.get("cfg")])
+            if unread:
+                probs.append("%s: the name-site walk left %d region(s) unread" % (pn, sum(unread.values())))
+                continue
+            if sites != 1:
+                probs.append("%s: name index %d (%r) is named by %d sites, not the import row alone"
+                             % (pn, k, cls, sites))
+                continue
+            rows.append((pn, pkgname, pk.name(k), newname))
+            if pn not in pkgs:
+                pkgs.append(pn)
+        if probs:
+            raise ValueError("the rename cascade is refused: " + "; ".join(probs))
+    if out:
+        _write_rename_rows(out, rows)
+    return pkgs, rows
 
 
 def _edit_declaration(fname):
@@ -2936,8 +3056,8 @@ def plan_flag_cascade(specs, words=None, sup=None, withins=None, pkgs_map=None):
     return plan["pkgs"], plan["flag_rows"]
 
 
-def run_flag_cascade_plan(specs, out, group_out=None, super_out=None):
-    """Print the cascade's packages and write its rows to the three CSVs; 0 on success."""
+def run_flag_cascade_plan(specs, out, group_out=None, super_out=None, rename_out=None, system=None):
+    """Print the cascade's packages and write its rows to the CSVs; 0 on success."""
     try:
         plan = plan_class_edits(specs)
     except (ValueError, OSError) as exc:
@@ -2964,6 +3084,15 @@ def run_flag_cascade_plan(specs, out, group_out=None, super_out=None):
             w.writerow(["package", "class", "base_package", "base_class"])
             for mp, mc, bp, bc in plan["super_rows"]:
                 w.writerow([mp, mc, bp, bc])
+    if rename_out is not None:
+        try:
+            rpkgs, _rrows = plan_rename_cascade(specs, system, rename_out)
+        except (ValueError, OSError) as exc:
+            print("FAIL uscript-package: %s" % exc)
+            return 2
+        for rp in rpkgs:
+            if rp not in plan["pkgs"]:
+                plan["pkgs"].append(rp)
     if plan["pkgs"]:
         print(" ".join(plan["pkgs"]))
     return 0
@@ -7549,6 +7678,39 @@ def rewrite_class_flags(pay, pos, old_bits, new_bits, mask=None):
     return pay[:pos] + struct.pack("<I", new_flags & 0xFFFFFFFF) + pay[pos + 4:], None
 
 
+def apply_import_renames(pkg, rows, st):
+    """`problems`: rename an imported class's name entry in place, for a class rename's importers.
+
+    The importer's name table holds the old spelling at one index that only the class import's `name`
+    field names (`--rename-cascade-plan` proved the site count is one). Replacing the entry's string where
+    it sits keeps every index and the table's length rule, so the import table needs no write (it encodes
+    that index) and a rename back restores the shipped file byte for byte. Another import row naming the
+    entry, or a table that already holds the new spelling, refuses by name.
+    """
+    probs = []
+    for old, new in rows or ():
+        hit = [im for im in (pkg.imports or []) if pkg.name(im["name"]).lower() == old.lower()]
+        if len(hit) != 1:
+            probs.append("%d import row(s) name %r; the cascade expected one" % (len(hit), old))
+            continue
+        k = hit[0]["name"]
+        if not (0 <= k < len(pkg.names or [])):
+            probs.append("the import's name index %d is outside the name table" % k)
+            continue
+        if any(im is not hit[0] and k in (im["name"], im["class"], im["class_package"])
+               for im in (pkg.imports or [])):
+            probs.append("name index %d (%r) is also named by another import row" % (k, old))
+            continue
+        if any(pkg.name(i).lower() == new.lower() for i in range(len(pkg.names or []))):
+            probs.append("the name table already holds %r; the in-place rename would duplicate it" % new)
+            continue
+        entry = pkg.names[k]
+        flags = entry[1] if isinstance(entry, (tuple, list)) and len(entry) > 1 else NAME_FLAGS
+        pkg.names[k] = (new, flags)
+        st["names_renamed"] = st.get("names_renamed", 0) + 1
+    return probs
+
+
 def apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=None):
     """`problems`: write a class declaration's new name into its export record and the Class payload front.
 
@@ -8187,7 +8349,8 @@ def ancestor_declares(pkg, ce, fname, directory):
 def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, text_dir=None, defaults=None,
                     drops=None, adds=None, flags_given=None, body_given=None, name_flags=None, at=None,
                     repare=None, link=None, name_floor=None, relax_gone=False, sub_defaults=None,
-                    keep_sizes=False, state_code=None, repl=None, pending=None, class_scripts=None):
+                    keep_sizes=False, state_code=None, repl=None, pending=None, class_scripts=None,
+                    rename_rows=None):
     """Write every modelled `Function` payload from `bodies` and re-lay the file.
 
     A `class_scripts` map (`emit_class_scripts`) sets `_COMPILED_SCRIPTS` for this package, so an edited
@@ -8236,6 +8399,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     # predicted (`pending.csv`). Append those names first, in their recorded order, so no other edit that
     # appends a name can push the add path past the predicted slot; the add path then finds the name there.
     problems.extend(append_pending_names(pkg, pending, st, pname))
+    if rename_rows:
+        rproblems = apply_import_renames(pkg, rename_rows, st)
+        if rproblems:
+            st["problems"] = ["%s: %s" % (pname, x) for x in rproblems][:6]
+            return None, st
     drops = drops or []
     if shifts or refresh_pairs or text_dir or drops or adds:
         texts = class_texts(pkg)
@@ -11535,9 +11703,10 @@ def run(args):
     bodies, conflicts, counts = emit_bodies(args.emit_dir)
     state_codes = emit_state_codes(args.emit_dir)
     class_scripts = emit_class_scripts(args.emit_dir)
-    global _FLAG_CASCADE, _GROUP_CASCADE
+    global _FLAG_CASCADE, _GROUP_CASCADE, _RENAME_CASCADE
     _FLAG_CASCADE = load_flag_cascade(getattr(args, "flag_cascade", None)) or None
     _GROUP_CASCADE = load_group_cascade(getattr(args, "group_cascade", None)) or None
+    _RENAME_CASCADE = load_rename_cascade(getattr(args, "rename_cascade", None)) or None
     if counts.get("bad-hex"):
         print("FAIL uscript-package: %d row(s) in the emitter's output are not hex" % counts["bad-hex"])
         return 1
@@ -11687,7 +11856,8 @@ def run(args):
                                     int(args.name_flags, 0) if args.name_flags else None, at, repare, link,
                                     sub_defaults=sub_defaults, keep_sizes=args.keep_payload_sizes,
                                     state_code=state_codes, pending=pending,
-                                    class_scripts=class_scripts)
+                                    class_scripts=class_scripts,
+                                    rename_rows=(_RENAME_CASCADE or {}).get(pname[:-2].lower()))
         if compiled:
             st["add_emitted"] = len(compiled)
             st["add_emitted_stubs"] = sum(1 for b in compiled.values() if b == PLACEHOLDER)
@@ -13459,6 +13629,35 @@ def check(_args):
         if not _rprobs2 or _rp2.exports[0]["name"] != 1:
             print("FAIL uscript-package: a class rename another class text names was not refused")
             return 1
+        # A renamed class another package imports: the importer's name entry is rewritten in place, so
+        # its index and flags stand; a second import row naming the entry, or a table already holding the
+        # new spelling, refuses by name.
+        class _ImpPkg:
+            def __init__(self, names, imports):
+                self.names = [list(x) for x in names]
+                self.imports = imports
+
+            def name(self, i):
+                return self.names[i][0] if 0 <= i < len(self.names) else "?"
+
+        _ip_names = [("None", 0), ("Probe", 0x70010), ("ProbeNew", 0x70010), ("Actor", 0x70010)]
+        _ip = _ImpPkg(_ip_names, [{"name": 1, "class": 0, "class_package": 0, "outer": -1}])
+        _ist = Stats()
+        _ipr = apply_import_renames(_ip, [("Probe", "ProbeRenamed")], _ist)
+        if (_ipr or _ip.names[1] != ("ProbeRenamed", 0x70010) or _ist.get("names_renamed") != 1
+                or _ip.imports[0]["name"] != 1):
+            print("FAIL uscript-package: apply_import_renames wrote %r / %r / %r"
+                  % (_ipr, _ip.names[1], _ist.get("names_renamed")))
+            return 1
+        _ip_dup = _ImpPkg(_ip_names, [{"name": 1, "class": 0, "class_package": 0, "outer": -1},
+                                      {"name": 1, "class": 0, "class_package": 0, "outer": -1}])
+        if not apply_import_renames(_ip_dup, [("Probe", "ProbeRenamed")], Stats()):
+            print("FAIL uscript-package: apply_import_renames admitted an entry two import rows name")
+            return 1
+        _ip_col = _ImpPkg(_ip_names, [{"name": 1, "class": 0, "class_package": 0, "outer": -1}])
+        if not apply_import_renames(_ip_col, [("Probe", "ProbeNew")], Stats()):
+            print("FAIL uscript-package: apply_import_renames admitted a duplicate name-table spelling")
+            return 1
         # pop_names_removed records an edit's removed tokens; a token appended this run is pruned only when
         # unreferenced, and a shipped entry below `name_count0` is never a token candidate.
         _pp = types.SimpleNamespace(names=[["None", 0], ["Kept", 0], ["ProbeField", 0]],
@@ -14522,14 +14721,25 @@ def main():
     ap.add_argument("--flag-cascade", metavar="FILE",
                     help="apply a --flag-cascade-plan CSV when writing the named packages: rewrite each descendant's "
                          "ClassFlags from its old expectation to the new one (docs/COMPILE.md)")
+    ap.add_argument("--rename-cascade-plan", action="append", metavar="PACKAGE/CLASS=FILE",
+                    help="with --rename-cascade-out: name the packages that import a class a --edit "
+                         "renames (and pass --dump), for a cascade written in place")
+    ap.add_argument("--rename-cascade-out", metavar="FILE",
+                    help="the CSV --rename-cascade-plan writes (package,owner,old,new)")
+    ap.add_argument("--rename-cascade", metavar="FILE",
+                    help="apply a --rename-cascade-out CSV: rename the imported class's name entry in "
+                         "place in the named importer packages")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     if not args.compile_tree and args.text_dir:
         args.compile_tree = args.text_dir
-    if args.flag_cascade_plan:
-        return run_flag_cascade_plan(args.flag_cascade_plan, args.flag_cascade_out,
+    if args.flag_cascade_plan or args.rename_cascade_plan:
+        return run_flag_cascade_plan(args.flag_cascade_plan or args.rename_cascade_plan,
+                                     args.flag_cascade_out,
                                      getattr(args, "group_cascade_out", None),
-                                     getattr(args, "super_edits_out", None))
+                                     getattr(args, "super_edits_out", None),
+                                     getattr(args, "rename_cascade_out", None),
+                                     args.dump)
     if args.check:
         return check(args)
     if args.tree_drop or args.tree_add:

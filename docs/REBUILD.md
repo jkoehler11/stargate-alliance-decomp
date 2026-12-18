@@ -764,5 +764,6 @@ nine multi-edit builds pass every stage, naming only the touched packages as exp
 The same package written in different compositions has the same sha256: `MainMenu`'s `StargateMenus.u` is
 `be637e55c4d3fda31eee9026555ef987b2dd46793b38ae2b659159e46850ad4f` in four runs (one-edit and three
 compositions), and `MasterServerUplink.var:ProbeA`'s `IpDrv.u` is `c6a20c51...` in three. Nothing boots; a
-middle removal from the name table and a cross-package rename stay refused (`docs/COMPILE.md`,
-`docs/UNKNOWNS.md` U77).
+middle removal from the name table compiles since the prune section, and a class rename cascades to
+an importing package that names it only in an import row (99 of 503 import targets); an importer whose
+text spells the old identifier stays refused (`docs/COMPILE.md`, `docs/UNKNOWNS.md` U77).

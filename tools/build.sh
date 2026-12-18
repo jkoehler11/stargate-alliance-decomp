@@ -202,13 +202,16 @@ fi
 cascade_plan="$out/flag-cascade.csv"
 group_plan="$out/group-cascade.csv"
 super_edits="$out/super-edits.csv"
+rename_plan="$out/rename-cascade.csv"
 cascade_pkgs=""
+system="${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System"
 if [ -n "$edits" ]; then
     # shellcheck disable=SC2086
     cascade_specs=$(for e in $edits; do printf -- '--flag-cascade-plan %s ' "$e"; done)
     cascade_pkgs=$(python3 tools/uscript-package.py $cascade_specs \
         --flag-cascade-out "$cascade_plan" --group-cascade-out "$group_plan" \
-        --super-edits-out "$super_edits") || {
+        --super-edits-out "$super_edits" --rename-cascade-out "$rename_plan" \
+        --dump "$system") || {
         echo "FAIL  flag-cascade-plan refused the edit"
         exit 2
     }
@@ -270,7 +273,7 @@ if [ -s "$default_edits" ]; then
 fi
 for pkg in $cascade_pkgs; do
     add_edited "$pkg"
-    say "CASCADE $pkg  (an edited class declaration moves inherited fields in $pkg.u; expected to differ)"
+    say "CASCADE $pkg  (an edited class declaration moves an inherited field or an imported class name in $pkg.u; expected to differ)"
 done
 
 stage() {  # stage NAME COMMAND...
@@ -332,8 +335,6 @@ say "python $(python3 -V 2>&1 | cut -d' ' -f2)"
 say "dump ${SG1_DUMP:-<unset>}"
 say "compiler this project's front end (tools/uscript-emit.py)"
 say ""
-
-system="${SG1_DUMP:-$HOME/sg1/dump}/Stargate_SG-1_-_The_Alliance-2005-12-15/System"
 
 # 1. The container format. Proven by a round trip, not by inspection: every package is re-laid through the
 #    writer's own placement path and must come back byte-identical.
@@ -494,6 +495,8 @@ elif [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
     [ -s "$group_plan" ] && group_flag="--group-cascade $group_plan"
     super_flag=""
     [ -s "$super_edits" ] && super_flag="--super-edits $super_edits"
+    rename_flag=""
+    [ -s "$rename_plan" ] && rename_flag="--rename-cascade $rename_plan"
     if [ -n "$only_arg" ]; then
         # The change loop: one package's bodies are compiled (the walk over the whole tree is ~8 minutes, over one
         # package ~12 seconds), the other seventeen are placed from the shipped payloads by the writer's own
@@ -504,13 +507,13 @@ elif [ "$emit" = 1 ] && [ -d "$out/source-tree" ] && [ -d "$system" ]; then
         stage place-others python3 tools/pkg-write.py "$system" --rebuild --write "$out/workdir/System"
         stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" --only "$only_arg" \
             --write "$out/workdir/System" --text-dir "$out/text-tree" --compile-tree "$out/text-tree" \
-            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag $keep_flag $cascade_flag $group_flag
+            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag $keep_flag $cascade_flag $group_flag $rename_flag
     else
         stage compile python3 tools/uscript-emit.py --tree "$out/source-tree" --dump "$system" \
             -o "$out/emit" --residue-out "$out/emit/res" $super_flag
         stage repack python3 tools/uscript-package.py --dump "$system" --emit-dir "$out/emit" \
             --write "$out/workdir/System" --text-dir "$out/text-tree" --compile-tree "$out/text-tree" \
-            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag $keep_flag $cascade_flag $group_flag
+            --csv "$out/package_emit.csv" --defaults-dir "$out/defaults-streams" $drop_flags $add_flags $body_flag $keep_flag $cascade_flag $group_flag $rename_flag
     fi
 elif [ "$emit" = 1 ]; then
     skip compile "--emit needs the dump and a source tree (stage 3)"

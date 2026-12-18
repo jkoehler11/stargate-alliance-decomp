@@ -2479,3 +2479,20 @@ unread over the 18 packages): an inline-struct member added and removed again gi
 byte for byte (83,120, sha256 `669c831b...`), `SendFIFO`'s drop removes its name at index 283 and moves 381
 export name indices, and removing `MD5UpdateData.Guid` removes index 233 and moves a defaults tag from 248 to
 247. Nothing boots; `docs/COMPILE.md`'s closing section carries the tables and the width-change refusal.
+
+
+## A class rename cascades to an importing package whose text stays silent (measured 2026-12-17)
+
+A class rename is the declaration's own name; another package that imports the class holds the old spelling in
+its own name table through the class import's `name` field. `tools/uscript-package.py`'s `plan_rename_cascade`
+(`--rename-cascade-plan`, in `tools/build.sh`'s plan step) and `apply_import_renames` (`--rename-cascade`, stage
+6) rewrite that entry **in place** when the importer's class texts never spell the identifier and the import
+row is the entry's only site: **99 of 503** foreign class-import targets over the 18 packages (394 refused for
+an importer text that spells it, 10 for 2-15 other sites on the entry). Measured through `tools/build.sh
+--target hybrid --emit --edit Sharpeffects/SE_HOL_BurnLoop=FILE` (`class SE_HOL_BurnLoop` ->
+`class SE_HOL_BurnLoopX`; `StargateContent` its only importer): every stage PASS, manifest **16 identical + 2
+expected edits**; `StargateContent.u` 1,743,988 -> **1,743,989** bytes with one name entry changed (index 3649,
+the entry's only site), imports and payloads identical and every export offset +1; `Sharpeffects.u` 365,841 ->
+**365,864** (`SE_HOL_BurnLoopX` appended at index 856, old entry at 349 stays because the prune walk cannot key
+a renamed class's closing group); two runs give the same sha256 (`4da84416...`, `1d2a6a6d...`). `Engine.Actor`'s
+rename is refused by name with 12 importer packages listed. Nothing boots.
