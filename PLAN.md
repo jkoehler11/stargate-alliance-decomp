@@ -25495,3 +25495,40 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   own class text keeps `var(Old)` categories leaves that text as edited (measured on BrushBuilder).
 - **Gates.** `make ci` green, `tools/uscript-package.py --check`, the measured builds above (determinism, the
   round trip), the census.
+
+
+### Execution notes (2026-12-18, a class rename leaves string literals alone and rewrites a shared name index by its class references)
+
+- **Task.** PLAN 6.1's compile stage / U77's residue: a class rename cascade refused a double-quoted string
+  naming the class in an owner or importer text (87 / 27 pairs) and any name index another site also named
+  (363 pairs, `Engine.Actor`). A string literal is not a name-index site in this build's bytecode, and a
+  shared entry can hold both class references and unrelated identifiers.
+- **The change.** `tools/uscript-package.py`: `rename_stray_strings` no longer blocks a rename (strings left
+  as a compiler leaves them; bytecode `str` operand not a name index); `split_import_name_sites` classifies
+  the sites naming the imported class's entry into class references (the class import row's `name`, another
+  import row's `class` field whose `class_package` is the owner package) and unrelated sites (another import
+  row's `name` of another class, `export.name`, category/closing-group/defaults-tag/script-name sites);
+  `plan_rename_cascade` chooses `inplace` when every site is a class reference or `append` when an unrelated
+  site shares the entry and the importer's texts never spell the old identifier, writes the `mode` column
+  (CSV now `package,owner,old,new,texts,mode`), and refuses (`... is shared by ... and ...'s text spells
+  it`) otherwise; `apply_import_renames` rewrites class references (import `name` / `class` fields) in place
+  or to an appended/reused new entry, records the released index as a prune candidate and leaves unrelated
+  sites on the old entry; `load_rename_cascade` carries owner+mode; rebuild_package passes full rows to
+  `apply_import_renames` and pairs to the text rewrite. `--check` drives the split, the shared-index refusal,
+  the append rewrite and the admitted string fixture.
+- **Measured** (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, nothing boots, two runs
+  each the same sha256): `GamePlay/SP_Trigger` -> `SP_TriggerTmpX` (string refusal lifted) gives
+  `GamePlay.u` 334,722 -> **334,670** (`31e5ed69...`) and `StargateContent.u` 1,743,988 -> **1,744,012**
+  (`e0c9e93e...`), manifest 16 identical + 2 expected; `Engine/Combiner` -> `CombinerTmpX` (2 shared sites,
+  both class refs) gives `Engine.u` 3,090,635 -> **3,090,635** (`9f5c89f7...`) and `StargateGame.u`
+  3,031,678 -> **3,031,690** (`05396e2c...`), 16 + 2; `GUI/GUI` -> `GUIClassTmpX` (append) gives `GUI.u`
+  658,290 -> **658,131** (`1aba6058...`) and `StargateMenus.u` 285,884 -> **285,903** (`66736255...`),
+  16 + 2. Census: 503 foreign class-import targets, **430 writable** (428 in place, 2 append), 73 refused
+  (`Engine.Actor` among them).
+- **Docs.** `docs/COMPILE.md` (new closing section + corrected stale refusal paragraphs), `docs/L1_READINESS.md`
+  (new section + corrected refusal paragraph), `docs/UNKNOWNS.md` U77, `docs/REBUILD.md` tail, this note.
+  `Makefile` unchanged.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); the 73 targets whose
+  shared index's importer text spells the old identifier stay refused; a width-crossing prune keeps the entry;
+  `Engine.Actor`.
+- **Gates.** `make ci`, `python3 tools/uscript-package.py --check`, the three measured builds twice each.
