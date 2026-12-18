@@ -3028,11 +3028,6 @@ def plan_rename_cascade(specs, system=None, out=None):
                 probs.append("%s: name index %d (%r) is named by no class reference" % (pn, k, cls))
                 continue
             new_held = any(pk.name(i).lower() == newname.lower() for i in range(len(pk.names or [])))
-            if unrelated and named:
-                probs.append("%s: name index %d (%r) is shared by %s and %s's text spells it"
-                             % (pn, k, cls, ", ".join("%s %d" % kv for kv in sorted(unrelated.items())[:3]),
-                                ", ".join(sorted(named)[:3])))
-                continue
             mode = "append" if (unrelated or new_held) else "inplace"
             rows.append((pn, pkgname, pk.name(k), newname, len(named), mode))
             if pn not in pkgs:
@@ -7824,34 +7819,271 @@ def rewrite_class_flags(pay, pos, old_bits, new_bits, mask=None):
     return pay[:pos] + struct.pack("<I", new_flags & 0xFFFFFFFF) + pay[pos + 4:], None
 
 
-def rewrite_rename_text(text, pairs):
-    """`(new_text, replaced)`: rename a class identifier inside one class's text, token-aware.
+_CLASS_TYPE_MODS = frozenset((
+    "optional", "out", "coerce", "const", "input", "init", "private", "protected", "public", "config",
+    "native", "editinline", "export", "deprecated", "localized", "transient", "abstract", "static", "final",
+    "simulated", "singular", "reliable", "unreliable", "exec", "latent", "iterator", "global", "repnotify"))
+_CLASS_DECL_WORDS = ("function", "event", "delegate", "operator")
 
-    Only `ident` tokens equal to an old spelling (UnrealScript is case-insensitive) and `quoted` tokens
-    whose inner spelling is exactly it (`class'Old'`, `IsA('Old')`) are rewritten; comments and
-    double-quoted strings are left as they are, which is what a compiler would do. A double-quoted string
-    that still spells the old class is left untouched, never a blocker (`docs/COMPILE.md`): the shipped
-    strings are a `str` operand in the script bytes, not a name-table index.
+
+def _class_ref_marks(code, words, segs, want, one_param=()):
+    """`{token index: rule}` for the tokens in one class text that name class `want`.
+
+    A class rename edits a shared name-table entry only where the text means the **class**: a type
+    (`var`/`local`/parameter/return, `extends`/`within`, `array<X>`/`class<X>`), a cast (`X(x)` with one
+    argument, the compiler's own shape rule), a class literal (`class'X'`), an object literal (`X'Name'`)
+    or a bare class default/static reference (`X.default.p`, `X.static.f()`). Member/member-name uses
+    (`x.X`), a same-spelled variable or function, a quoted name/state string and an inline enum/struct's
+    own name are **not** class references and stay untouched. UnrealScript is case-insensitive throughout.
     """
-    toks, bad = ulx.lex(text)
-    if bad is not None:
-        raise ValueError("the text lexes no further than byte %d" % bad)
-    lows = {old.lower(): new for old, new in pairs}
+    n = len(code)
+    mark = {}
+    declared = {}                                 # name -> set of parameter counts in this text
+
+    def mark_type(j, reason):
+        while j < n and words[j] in _CLASS_TYPE_MODS:
+            j += 1
+        if j >= n or words[j] in ("enum", "struct"):
+            return
+        _mark_generic(j, reason)
+
+    def _mark_generic(j, reason):
+        if j >= n:
+            return
+        if words[j] in ("class", "array") and j + 1 < n and segs[j + 1] == "<":
+            k = j + 2
+            while k < n and segs[k] != ">":
+                if want is None or words[k] == want:
+                    mark.setdefault(k, reason)
+                k += 1
+            return
+        if code[j][0] in ("ident", "keyword") and (want is None or words[j] == want):
+            mark.setdefault(j, reason)
+
+    # declared functions in this text and their parameter counts
+    for i, w in enumerate(words):
+        if w not in _CLASS_DECL_WORDS:
+            continue
+        j = i + 1
+        if w == "operator" and j < n and segs[j] == "(":
+            d = 0
+            while j < n:
+                if segs[j] == "(":
+                    d += 1
+                elif segs[j] == ")":
+                    d -= 1
+                    if d == 0:
+                        j += 1
+                        break
+                j += 1
+        while j < n and segs[j] not in ("(", ";", "{", "}"):
+            j += 1
+        if j < n and segs[j] == "(" and j - 1 > i and code[j - 1][0] in ("ident", "keyword"):
+            fname = words[j - 1]
+            d = 0
+            k = j
+            close = None
+            while k < n:
+                if segs[k] == "(":
+                    d += 1
+                elif segs[k] == ")":
+                    d -= 1
+                    if d == 0:
+                        close = k
+                        break
+                k += 1
+            cnt = 0
+            if close is not None and close > j + 1:
+                cnt = 1
+                d = 0
+                for t in range(j + 1, close):
+                    if segs[t] == "(":
+                        d += 1
+                    elif segs[t] == ")":
+                        d -= 1
+                    elif segs[t] == "," and d == 0:
+                        cnt += 1
+            declared.setdefault(fname, set()).add(cnt)
+
+    # array<X> / class<X> anywhere
+    for i in range(n - 2):
+        if words[i] in ("class", "array") and segs[i + 1] == "<":
+            k = i + 2
+            while k < n and segs[k] != ">":
+                if want is None or words[k] == want:
+                    mark.setdefault(k, "generic")
+                k += 1
+
+    for i in range(n):
+        w = words[i]
+        if w == "within":
+            mark_type(i + 1, "within")
+        elif w == "extends":
+            k = i - 1
+            kind = "class"
+            while k >= 0 and segs[k] not in (";", "{", "}"):
+                if words[k] in ("class", "state"):
+                    kind = words[k]
+                    break
+                k -= 1
+            if kind == "class":
+                mark_type(i + 1, "extends")
+        elif w in ("var", "local"):
+            j = i + 1
+            if j < n and segs[j] == "(":
+                d = 0
+                while j < n:
+                    if segs[j] == "(":
+                        d += 1
+                    elif segs[j] == ")":
+                        d -= 1
+                        if d == 0:
+                            j += 1
+                            break
+                    j += 1
+            mark_type(j, w)
+        elif w in _CLASS_DECL_WORDS:
+            j = i + 1
+            if w == "operator" and j < n and segs[j] == "(":
+                d = 0
+                while j < n:
+                    if segs[j] == "(":
+                        d += 1
+                    elif segs[j] == ")":
+                        d -= 1
+                        if d == 0:
+                            j += 1
+                            break
+                    j += 1
+            while j < n and segs[j] not in ("(", ";", "{", "}"):
+                j += 1
+            if j < n and segs[j] == "(":
+                end = j - 2
+                if end >= i + 1 and words[j - 1] != "":
+                    if segs[end] == ">":
+                        d = 0
+                        t = end
+                        while t >= i + 1:
+                            if segs[t] == ">":
+                                d += 1
+                            elif segs[t] == "<":
+                                d -= 1
+                                if d == 0:
+                                    _mark_generic(t - 1, "ret")
+                                    break
+                            t -= 1
+                    elif code[end][0] in ("ident", "keyword") and words[end] not in _CLASS_TYPE_MODS:
+                        mark_type(end, "ret")
+                d = 0
+                k = j
+                close = None
+                while k < n:
+                    if segs[k] == "(":
+                        d += 1
+                    elif segs[k] == ")":
+                        d -= 1
+                        if d == 0:
+                            close = k
+                            break
+                    k += 1
+                if close is not None:
+                    s = j + 1
+                    d = 0
+                    k = s
+                    while k <= close:
+                        t = segs[k] if k < close else ","
+                        if t == "(":
+                            d += 1
+                        elif t == ")":
+                            d -= 1
+                        if t == "," and d == 0:
+                            p = s
+                            while p < k and words[p] in _CLASS_TYPE_MODS:
+                                p += 1
+                            if p < k:
+                                mark_type(p, "param")
+                            s = k + 1
+                        k += 1
+        elif code[i][0] == "quoted":
+            seg = segs[i]
+            prev = words[i - 1] if i > 0 else ""
+            if (prev == "class" and len(seg) >= 3 and seg[0] == "'" and seg[-1] == "'"
+                    and (want is None or seg[1:-1].lower() == want)):
+                mark.setdefault(i, "class-literal")
+        elif code[i][0] in ("ident", "keyword") and (want is None or w == want):
+            if i + 1 < n and code[i + 1][0] == "quoted":
+                mark.setdefault(i, "objlit")
+            if i + 2 < n and segs[i + 1] == "." and words[i + 2] in ("default", "static", "defaultproperties"):
+                mark.setdefault(i, "bare-class")
+            if (i + 1 < n and segs[i + 1] == "(" and not (i > 0 and segs[i - 1] == ".")
+                    and 1 not in declared.get(w, ()) and w not in one_param):
+                d = 0
+                k = i + 1
+                close = None
+                commas = 0
+                inner = 0
+                while k < n:
+                    if segs[k] == "(":
+                        d += 1
+                    elif segs[k] == ")":
+                        d -= 1
+                        if d == 0:
+                            close = k
+                            break
+                    elif d == 1:
+                        inner += 1
+                        if segs[k] == ",":
+                            commas += 1
+                    k += 1
+                if close is not None and commas == 0 and inner > 0:
+                    mark.setdefault(i, "cast")
+    return mark
+
+
+def rewrite_rename_text(text, pairs, one_param=()):
+    """`(new_text, replaced)`: rename a class identifier inside one class's text at class references only.
+
+    `_class_ref_marks` decides which tokens mean the class (types, extends/within, one-argument casts,
+    `class'X'` literals, `X'Name'` object literals, `X.default`/`X.static`); a member access, variable,
+    function call, inline type name or quoted state/name string sharing the spelling is left alone, so a
+    **shared** name-table entry can be appended and only its class references moved (`docs/COMPILE.md`).
+    Comments and double-quoted strings are left as is, which is what a compiler does. `one_param` names
+    functions declared with one parameter outside this text (a call, not a cast, in the emitter's rule).
+    """
+    if not pairs:
+        return text, 0
+    tokenized = {}
     parts, last, rep = [], 0, 0
-    for kind, a, b in toks:
-        seg = text[a:b]
-        new = None
-        if kind == "ident":
-            new = lows.get(seg.lower())
-        elif kind == "quoted" and len(seg) >= 3 and seg[0] == "'" and seg[-1] == "'":
-            hit = lows.get(seg[1:-1].lower())
-            if hit is not None:
-                new = "'" + hit + "'"
-        if new is not None and new != seg:
-            parts.append(text[last:a])
-            parts.append(new)
-            last = b
-            rep += 1
+    for old, new in pairs:
+        low = old.lower()
+        if low not in tokenized:
+            toks, bad = ulx.lex(text)
+            if bad is not None:
+                raise ValueError("the text lexes no further than byte %d" % bad)
+            code = [(k, a, b) for k, a, b in toks if k not in ("space", "comment")]
+            words = [text[a:b].lower() for k, a, b in code]
+            segs = [text[a:b] for k, a, b in code]
+            tokenized[low] = (code, words, segs)
+        code, words, segs = tokenized[low]
+        mark = _class_ref_marks(code, words, segs, low, one_param=one_param)
+        for i in sorted(mark):
+            kind, a, b = code[i]
+            seg = segs[i]
+            if kind in ("ident", "keyword"):
+                if words[i] != low:
+                    continue
+                repl = new
+            elif kind == "quoted" and len(seg) >= 3 and seg[0] == "'" and seg[-1] == "'":
+                if seg[1:-1].lower() != low:
+                    continue
+                repl = "'" + new + "'"
+            else:
+                continue
+            if repl != seg and a >= last:
+                parts.append(text[last:a])
+                parts.append(repl)
+                last = b
+                rep += 1
     if not rep:
         return text, 0
     parts.append(text[last:])
@@ -8078,21 +8310,18 @@ def apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=None, all
     for k, txt in texts.items():
         if k == low or not txt or not pat_old.search(txt):
             continue
-        if not allow_text_rewrite:
-            return ["%s: the edit renames the class but %s's text still names it; a class rename is one "
-                    "class's text (docs/COMPILE.md)" % (cls, k)]
         try:
             _rw, rep = rewrite_rename_text(txt, [(cls, cn[0])])
         except ValueError as exc:
             return ["%s: %s's text cannot be rewritten (%s)" % (cls, k, exc)]
         if not rep:
-            continue                                # only a comment or string named it; a compiler leaves both
-    for e in pkg.exports:
-        if e["index"] != hit["index"] and e["name"] == old_idx:
-            return ["%s: another export still carries the class's name index %d" % (cls, old_idx)]
-    for im in pkg.imports or []:
-        if old_idx in (im["name"], im["class"], im["class_package"]):
-            return ["%s: an import row still names the class's name index %d" % (cls, old_idx)]
+            continue                                # only a comment, a string or a non-class identifier spelled it
+        if not allow_text_rewrite:
+            return ["%s: the edit renames the class but %s's text still names it; a class rename is one "
+                    "class's text (docs/COMPILE.md)" % (cls, k)]
+    shared_old = any(e["index"] != hit["index"] and e["name"] == old_idx for e in pkg.exports)
+    shared_old = shared_old or any(old_idx in (im["name"], im["class"], im["class_package"])
+                                    for im in pkg.imports or [])
     new_idx = next((i for i in range(len(pkg.names or [])) if pkg.name(i).lower() == cn[0].lower()), None)
     old_entry = pkg.names[old_idx]
     flags = old_entry[1] if isinstance(old_entry, (tuple, list)) and len(old_entry) > 1 else NAME_FLAGS
@@ -8125,7 +8354,13 @@ def apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=None, all
     # records), and the tree texts are keyed that way too: body and text lookups use the shipped name.
     st.setdefault("class_name_alias", {})[cn[0].lower()] = cls
     st.setdefault("renamed_exports", set()).add(hit["index"])
-    pop_name_tail(pkg, texts, old_idx, None, st)
+    if shared_old:
+        # Another export/import in the owner package shares the class's old name entry: the class takes
+        # the new entry and the unrelated sites keep the old one (recorded as a prune candidate so a
+        # later drop may release it, and `prune_names` keeps it while any site still names it).
+        st.setdefault("name_cand_idx", set()).add(old_idx)
+    else:
+        pop_name_tail(pkg, texts, old_idx, None, st)
     return []
 
 
@@ -14058,6 +14293,29 @@ def check(_args):
                 or rename_stray_strings("function F() { log(\"Base\"); }", [("Base", "BaseX")]) != {"base"}
                 or rewrite_rename_text("class Probe;", [("Base", "BaseX")])[1] != 0):
             print("FAIL uscript-package: rewrite_rename_text wrote %d tokens: %r" % (_rrep, _rnew))
+            return 1
+        # A shared name-table entry: only the **class** tokens in a text are rewritten -- a type,
+        # extends/within, a one-argument cast, `class'X'`, `X'Name'`, `X.default`/`X.static`; a member
+        # access (`.X`), a variable called X, a 2-argument call, a quoted state/name string and an
+        # inline `enum X` name are not. A same-named one-parameter function makes `X(v)` a call.
+        _sh_txt = ("class C extends Probe;\r\nvar array<Probe> Items;\r\n"
+                   "function void F(Probe P)\r\n{\r\n\tlocal Probe L;\r\n\tL = Probe(P);\r\n"
+                   "\tX = Probe.default.Y;\r\n\tX = Probe'Obj';\r\n\tX = class'Probe';\r\n"
+                   "\tA.Probe = A.Probe;\r\n\tGotoState('Probe');\r\n}\r\n")
+        _sh_new, _sh_rep = rewrite_rename_text(_sh_txt, [("Probe", "ProbeX")])
+        if (_sh_rep != 8 or _sh_new.count("ProbeX") != 8 or "A.Probe = A.Probe;" not in _sh_new
+                or "GotoState('Probe')" not in _sh_new):
+            print("FAIL uscript-package: a shared class rename rewrote %d tokens: %r" % (_sh_rep, _sh_new))
+            return 1
+        _sh2, _sh2_rep = rewrite_rename_text(
+            "class C;\r\nfunction Probe Probe(int X) { return Probe(X); }\r\n", [("Probe", "ProbeX")])
+        if (_sh2_rep != 1 or "function ProbeX Probe(int X)" not in _sh2 or "return Probe(X);" not in _sh2):
+            print("FAIL uscript-package: a one-argument call to a same-named one-param function was rewritten: %r" % (_sh2,))
+            return 1
+        _sh3, _sh3_rep = rewrite_rename_text(
+            "class C;\r\nvar() enum Probe { PA } ProbeMode;\r\nvar Probe X;\r\n", [("Probe", "ProbeX")])
+        if _sh3_rep != 1 or "enum Probe {" not in _sh3 or "var ProbeX X;" not in _sh3:
+            print("FAIL uscript-package: an inline enum name was rewritten or a var type missed: %r" % (_sh3,))
             return 1
         _ip_dup = _ImpPkg(_ip_names, [{"name": 1, "class": 0, "class_package": 0, "outer": -1},
                                       {"name": 1, "class": 0, "class_package": 0, "outer": -1}])

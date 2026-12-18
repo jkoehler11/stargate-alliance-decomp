@@ -773,4 +773,11 @@ bytes), and a prune that would move a name index across a compact width keeps th
 refusing. Updated 2026-12-18: a double-quoted string literal is left alone (not a name-index site) and a
 shared name index is split into class references (in place) and unrelated sites (append mode when the
 importer text is silent) -- 430 of 503 targets writable, 73 refused for a shared index whose importer text
-spells the old identifier (`Engine.Actor` among them; `docs/COMPILE.md`).
+spells the old identifier (`Engine.Actor` among them; `docs/COMPILE.md`). **Updated later 2026-12-18:**
+`_class_ref_marks` classifies the tokens in that text (types, extends/within, one-argument casts, class and
+object literals, `X.default`/`X.static`) and rewrites only class references, so a shared entry appends even
+when the importer's text spells it; an owner package may share its own old entry too. The census
+(`inventory/rename_cascade_census.csv`, `make rename-cascade-census`) reads **503 of 503 targets writable
+-- 428 inplace, 28 append, 47 mixed, 0 refused**; `Engine/Speech`, `Engine/AmbientSound` and the mixed
+`Engine/SVehicle` build through the cascade (every stage PASS, manifest 16 identical + 2 expected, 3
+expected on SVehicle) and nothing boots (`docs/COMPILE.md`, `docs/UNKNOWNS.md` U77).

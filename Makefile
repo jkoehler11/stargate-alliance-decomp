@@ -104,6 +104,7 @@ help:
 	@echo "  operator-pairs   the type pairs the operator table holds and the pairs it lacks, with the rule the emitter used (needs the tree)"
 	@echo "  subobject-refs   the default-subobject payload blocks and the object references they carry (needs the dump)"
 	@echo "  package-carried the 785 Function payloads a whole-package emit carries: scriptless + operator, joined to the census (no dump)"
+	@echo "  rename-cascade-census  the 503 foreign class-import targets: modes, shared sites, class vs other text tokens (needs the dump)"
 	@echo "  package-defaults-edit an edited default at a new stream length: compiled, spliced, re-laid and read back (needs the dump)"
 	@echo "  edit-invariance  a text-only edit (a comment in every body) recompiled over the corpus: every body has to stay the shipped bytes (needs the dump)"
 	@echo "  bool-flip  every bool literal in a function body flipped and the corpus recompiled: each differing byte must be a bool swap the source predicts (needs the dump)"
@@ -3644,3 +3645,12 @@ class-group:
 	@$(PYTHON) tools/uscript-classgroup.py --census "$(SYSTEM_DIR)" -o inventory
 	@echo "wrote inventory/class_group_rule.csv"
 	@echo "  --check is the dump-free gate in make ci"
+
+# The class-rename cascade over all 503 foreign class-import targets: in-place vs appended name entries, the
+# unrelated sites sharing an entry, and the tokens spelling the class in the importers' (and owner's) class
+# texts split into class references (rewritten) and unrelated identifiers (left alone).
+.PHONY: rename-cascade-census
+rename-cascade-census:
+	@test -n "$(SG1_DUMP)" || { echo "set SG1_DUMP to the dump root (…/Stargate_SG-1_-_The_Alliance-2005-12-15), not its System directory"; exit 2; }
+	@$(PYTHON) tools/rename-cascade-census.py "$(SYSTEM_DIR)" -o inventory
+	@echo "wrote inventory/rename_cascade_census.csv"

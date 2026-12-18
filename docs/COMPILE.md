@@ -4425,8 +4425,54 @@ with the same sha256):
 | `Engine/Combiner` -> `CombinerTmpX` (the importer's name index had 2 sites, both class references) | `Engine.u` 3,090,635 -> **3,090,635** (`9f5c89f7...`), `StargateGame.u` 3,031,678 -> **3,031,690** (`05396e2c...`); manifest **16 + 2**; both runs equal |
 | `GUI/GUI` -> `GUIClassTmpX` (append mode: `StargateMenus` shares `GUI` with category sites and an `import.name(Package)` row and spells it in no text) | `GUI.u` 658,290 -> **658,131** (`1aba6058...`), `StargateMenus.u` 285,884 -> **285,903** (`66736255...`); manifest **16 + 2**; both runs equal |
 
-**What stays refused.** A shared name index whose importer text spells the old identifier (73 targets; the
-text rewrite would have to tell a class token from a same-named property/function/category token and no rule
-does), a rename that takes the width of a compact index across a boundary (prune keeps the entry), and
-`Engine.Actor` (among the 73: an owner package's own other texts name it while its importers share the
-index). Nothing boots: the edited packages are the disc experiment's input.
+**What was refused at this point.** A shared name index whose importer text spelled the old identifier (73
+targets) was refused because the text rewrite could not tell a class token from a same-named
+property/function/category token; the closing section classifies those positions and makes all 503 targets
+plan. A rename that takes the width of a compact index across a boundary still keeps the name entry (the
+prune never renumbers across a compact width). Nothing boots: the edited packages are the disc experiment's
+input.
+
+
+## A shared name index appends and rewrites only class tokens (measured 2026-12-18)
+
+The section above left **73 of 503** foreign class-import targets refused: the name entry they import was
+also named by an unrelated site (an imported property, an export's name, a category, a defaults tag, a
+script operand or a class-group value) **and** the importer's class text spelled the old identifier. The
+refusal was about the text, not the container: `rewrite_rename_text` rewrote every ident or quoted token
+with the spelling, so a shared entry could not append without also changing a member, variable, state name
+or function that only shares the spelling.
+
+`tools/uscript-package.py`'s `_class_ref_marks` now classifies the tokens of a class text by position: a
+class **reference** is `extends`/`within`, a type (`var`/`local`/parameter/return, `array<X>`/`class<X>`), a
+one-argument cast (the emitter's own arity rule; a same-named one-parameter function makes it a call), a
+`class'X'` literal, an `X'Name'` object literal, or `X.default`/`X.static`. A member access (`.X`), a
+local/parameter/property called `X`, a multi-argument call, an inline `enum X` or `struct X` name, a quoted
+state/name string and anything in a comment or double-quoted string are not class references and stay as
+written. `rewrite_rename_text` rewrites only the marked tokens, and `apply_class_name_edits` likewise lets
+an **owner** package share its renamed class's old name entry: the class takes the new entry, the unrelated
+export/import keeps the old one, and the old index is recorded as a prune candidate (the prune keeps it
+while any site names it).
+
+`tools/rename-cascade-census.py` (`make rename-cascade-census`, `inventory/rename_cascade_census.csv`)
+measures the whole population from the 18 packages: **503 targets, 0 refused -- 428 inplace, 28 append and
+47 mixed** (several importers, some sharing an entry and some not); **75 targets** share a name entry with an
+unrelated site (the 2 already in append mode plus the 73 refused), the importers' texts carry **9,545 class
+tokens** (rewritten) beside **9,298 unrelated tokens** (left alone), the owner packages' other texts carry
+class references in **2,050 class texts**, and **52** owner packages share the old entry with another export
+or import.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **16 identical +
+2 expected**, nothing boots):
+
+| edit | result |
+|---|---|
+| `Engine/Speech` -> `SpeechX` | `Engine.u` 3,090,635 -> **3,090,651** (names 10,406 -> 10,407; export 16,589 `Class SpeechX`, export 11,588 `Function Speech` kept); `StargateGame.u` 3,031,678 -> **3,031,717** (import 43 `Class Speech` -> `SpeechX`, its `ObjectProperty Speech` exports kept; `SGVoicePackExtended` +9 and `StargateVoicePack` +17 tokens, including one `class'Speech'` literal; the 31 and 51 remaining `Speech` tokens are parameter/member uses) |
+| `Engine/AmbientSound` -> `AmbientSoundX` | `Engine.u` 3,090,635 -> **3,090,657** (export 150 `ObjectProperty AmbientSound` kept, export 17,710 `Class AmbientSoundX`, names +1); `GamePlay.u` 334,722 -> **334,750** (import 27 moved, import 77 `ObjectProperty AmbientSound` kept; `ACTION_FadeOutAmbientSound` +2 and `ACTION_PlayAmbientSound` +7; the 1 and 6 remaining old tokens are `.AmbientSound`, `var sound AmbientSound` and `@AmbientSound`) |
+| `Engine/SVehicle` -> `SVehicleX` (a mixed target: owner rewrite + one importer appending + one in-place) | `Engine.u` 3,090,635 -> **3,090,656** (names 10,406 -> 10,407; export 2,026 `Class SVehicleX`; `CheatManager` +2 and `Pawn` +1 tokens); `StargateGame.u` 3,031,678 -> **3,031,700** (import 194 moved; 4 texts +3/+1/+2/+1; 1 remaining old token is a variable use); `StargateVehicles.u` 498,874 -> **498,875** (import 69 renamed in place, 0 text changes, names 1,848 unchanged) |
+
+**What it does not prove.** Nothing boots; the edited packages are the disc experiment's input. A census row
+is the planner's admission (`_class_ref_marks` + `split_import_name_sites`), not a build of each of the 503
+targets; three targets are built above (two single-importer append-mode and one mixed with an owner-text
+rewrite, an appended importer and an in-place importer). A rename whose prune would move a compact width
+still keeps the old name entry, and an importer's bodies resolve class references by object record, so the
+importer's rewritten text moves only its `ScriptText` payload and its `(line, character)` pairs.

@@ -9310,3 +9310,23 @@ the writer appends or reuses the new spelling and moves only the class reference
 class-import targets, **430 writable** (428 in place, 2 append), 73 refused for a shared name index whose
 importer text spells the old identifier (`Engine.Actor` among them); a width-crossing prune still keeps the
 entry. `docs/COMPILE.md` carries the tables and `--check` fixtures.
+
+
+**2026-12-18 (later): a shared name index whose importing text spells the old identifier compiles too.**
+The refusal was a token-classification gap, not a format one: `tools/uscript-package.py`'s
+`_class_ref_marks` marks only class references in a text (a type in `var`/`local`/parameter/return,
+`array<X>`/`class<X>`, `extends`/`within`, a one-argument cast by the emitter's own arity rule, `class'X'`,
+`X'Name'`, `X.default`/`X.static`) and `rewrite_rename_text` rewrites only those; member accesses,
+same-spelled variables/members/calls, quoted state/name strings, inline enum/struct names and comments or
+strings stay as written. An owner package that shares its own class's old name entry now appends the class's
+new entry and leaves the old one for the other export/import, recording it as a prune candidate. The census
+(`tools/rename-cascade-census.py`, `inventory/rename_cascade_census.csv`: **503 targets, 0 refused -- 428
+inplace, 28 append, 47 mixed**; 75 targets share an entry, 9,545 class tokens rewritten beside 9,298
+unrelated tokens, 52 owner packages share the old entry) replaces the 430/73 split. Measured through
+`tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest 16 identical + 2 expected,
+nothing boots): `Engine/Speech` -> `SpeechX` (`Engine.u` 3,090,635 -> 3,090,651, `StargateGame.u` 3,031,678
+-> 3,031,717), `Engine/AmbientSound` -> `AmbientSoundX` (`Engine.u` 3,090,635 -> 3,090,657, `GamePlay.u`
+334,722 -> 334,750) and the mixed `Engine/SVehicle` -> `SVehicleX` (`Engine.u` 3,090,635 -> 3,090,656,
+`StargateGame.u` 3,031,678 -> 3,031,700, `StargateVehicles.u` 498,874 -> 498,875; manifest 16 identical + 2
+expected, 3 expected on SVehicle). The prune still keeps a name entry whose removal would change a compact
+index width, and a census row is the planner's admission, not a build of each target.

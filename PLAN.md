@@ -25532,3 +25532,47 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   shared index's importer text spells the old identifier stay refused; a width-crossing prune keeps the entry;
   `Engine.Actor`.
 - **Gates.** `make ci`, `python3 tools/uscript-package.py --check`, the three measured builds twice each.
+
+
+### Execution notes (2026-12-18, a shared name index rename appends and rewrites only class tokens)
+
+- **Task.** PLAN 6.1's compile stage / U77's last refusal: a class rename was refused when the name-table
+  entry was shared with an unrelated site (an imported property, an export's name, a category, a defaults
+  tag, a script operand or a class-group value) **and** the importer's class text spelled the old
+  identifier (73 of 503 foreign class-import targets).
+- **The change.** `tools/uscript-package.py`: `_class_ref_marks` classifies a class text's tokens by
+  position (a type in `var`/`local`/parameter/return, `array<X>`/`class<X>`, `extends`/`within`, a
+  one-argument cast by the emitter's arity rule, `class'X'` literal, `X'Name'` object literal,
+  `X.default`/`X.static`; member accesses, same-spelled variables/members/calls, inline enum/struct names,
+  quoted state/name strings and comments/double-quoted strings stay); `rewrite_rename_text` rewrites only
+  the marked tokens; `plan_rename_cascade` accepts a shared entry whose text spells it;
+  `apply_class_name_edits` lets an owner package keep its old name entry for another export/import (the
+  class appends, the old index becomes a prune candidate). `--check` fixtures cover a shared text, a
+  same-named one-parameter function call and an inline enum name. New `tools/rename-cascade-census.py` +
+  `inventory/rename_cascade_census.csv` (`make rename-cascade-census`, `--check` shape gate in `make ci`).
+- **Measured** (`make rename-cascade-census`: **503 targets, 0 refused -- 428 inplace, 28 append, 47
+  mixed**; 75 targets share an entry; 9,545 class tokens rewritten beside 9,298 unrelated tokens untouched;
+  2,050 owner texts; 52 owner packages share the old entry). `tools/build.sh --target hybrid --emit
+  --edit`, every stage PASS, nothing boots:
+  * `Engine/Speech` -> `SpeechX`: `Engine.u` 3,090,635 -> **3,090,651** (names 10,406 -> 10,407; Class
+    export 16,589 `SpeechX`, Function 11,588 `Speech` kept); `StargateGame.u` 3,031,678 -> **3,031,717**
+    (import 43 moved, `ObjectProperty Speech` exports kept, `SGVoicePackExtended` +9 and
+    `StargateVoicePack` +17 tokens including one `class'Speech'`; remaining old tokens 31 and 51 all
+    parameter/member); manifest **16 identical + 2 expected**.
+  * `Engine/AmbientSound` -> `AmbientSoundX`: `Engine.u` 3,090,635 -> **3,090,657** (export 150
+    `ObjectProperty AmbientSound` kept, Class 17,710 `AmbientSoundX`); `GamePlay.u` 334,722 -> **334,750**
+    (import 27 moved, import 77 kept; `ACTION_FadeOutAmbientSound` +2 and `ACTION_PlayAmbientSound` +7;
+    remaining old tokens 1 and 6 are member/variable uses); manifest **16 + 2**.
+  * `Engine/SVehicle` -> `SVehicleX` (mixed: owner rewrite + `StargateGame` append + `StargateVehicles`
+    inplace): `Engine.u` 3,090,635 -> **3,090,656** (Class export 2,026 renamed; `CheatManager` +2 and
+    `Pawn` +1 tokens), `StargateGame.u` 3,031,678 -> **3,031,700** (import 194 moved, 4 texts +7 tokens,
+    1 remaining old token is a variable), `StargateVehicles.u` 498,874 -> **498,875** (import 69 renamed
+    in place, 0 text changes); manifest **16 identical + 3 expected**.
+- **Docs.** `docs/COMPILE.md` closing section + corrected prior refusal paragraph; `docs/L1_READINESS.md`
+  section; `docs/UNKNOWNS.md` U77; `docs/REBUILD.md` tail; this note. `Makefile` `rename-cascade-census`
+  target; index/hashes regenerated.
+- **Not in this PR.** Nothing boots (the edited packages are the disc experiment's input); a census row is
+  the planner's admission, not a build of each of the 503 targets; a prune whose removal would cross a
+  compact index width still keeps the old name entry.
+- **Gates.** `make ci`, `python3 tools/uscript-package.py --check`, `tools/rename-cascade-census.py
+  --check`, the three measured builds above.
