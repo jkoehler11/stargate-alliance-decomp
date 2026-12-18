@@ -1492,6 +1492,7 @@ literal,0x00077b30,17,UByteProperty_ExportCppItem,,?ExportCppItem@UByteProperty@
 literal,0x00077f50,17,UDelegateProperty_ExportCppItem,,?ExportCppItem@UDelegateProperty@@UBEXAAVFOutputDevice@@H@Z,1,0.09,,refused: instruction counts differ
 literal,0x00078070,17,UBoolProperty_ExportCppItem,,?ExportCppItem@UBoolProperty@@UBEXAAVFOutputDevice@@H@Z,1,0.09,,refused: instruction counts differ
 literal,0x00078400,17,UFloatProperty_ExportCppItem,,?ExportCppItem@UFloatProperty@@UBEXAAVFOutputDevice@@H@Z,1,0.09,,refused: instruction counts differ
+literal,0x000786e0,33,UObjectProperty_ExportCppItem,,?ExportCppItem@UObjectProperty@@UBEXAAVFOutputDevice@@H@Z,1,0.20,,refused: instruction counts differ
 literal,0x00078860,17,UNameProperty_ExportCppItem,,?ExportCppItem@UNameProperty@@UBEXAAVFOutputDevice@@H@Z,1,0.09,,refused: instruction counts differ
 literal,0x00078930,17,UStrProperty_ExportCppItem,,?ExportCppItem@UStrProperty@@UBEXAAVFOutputDevice@@H@Z,1,0.09,,refused: instruction counts differ
 literal,0x00078f70,66,UArrayProperty_ExportCppItem,,?ExportCppItem@UArrayProperty@@UBEXAAVFOutputDevice@@H@Z,2,0.38,,refused: instruction counts differ
@@ -1821,7 +1822,7 @@ literal,0x0017f850,496,ANavigationPoint_CanReach,,?CanReach@ANavigationPoint@@QA
 literal,0x0017fa40,783,ANavigationPoint_ReviewPath,,?ReviewPath@ANavigationPoint@@UAEHPAVAPawn@@@Z,2,1.19,agree,named
 literal,0x0017fd50,140,AJumpDest_ReviewPath,,?ReviewPath@AJumpDest@@UAEHPAVAPawn@@@Z,1,0.68,agree,already named
 literal,0x0017fe30,379,APathNode_CheckSymmetry,,?CheckSymmetry@APathNode@@UAEXPAVANavigationPoint@@@Z,1,1.05,agree,already named
-literal,0x001800d0,1328,ANavigationPoint_addReachSpecs,,?addReachSpecs@ANavigationPoint@@UAEXPAVAPawn@@H@Z,5,1.21,agree,named
+literal,0x001800d0,1328,ANavigationPoint_addReachSpecs,,?addReachSpecs@ANavigationPoint@@UAEXPAVAPawn@@H@Z,3,1.21,agree,named
 literal,0x00181210,1542,ALiftCenter_addReachSpecs,,?addReachSpecs@ALiftCenter@@UAEXPAVAPawn@@H@Z,5,1.16,agree,already named
 literal,0x00181c70,115,APlayerStart_addReachSpecs,,?addReachSpecs@APlayerStart@@UAEXPAVAPawn@@H@Z,1,0.61,agree,already named
 literal,0x00181f60,589,AJumpPad_addReachSpecs,,?addReachSpecs@AJumpPad@@UAEXPAVAPawn@@H@Z,1,1.06,agree,already named

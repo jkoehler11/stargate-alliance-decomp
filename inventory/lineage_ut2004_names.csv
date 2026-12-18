@@ -12,7 +12,7 @@ class table,0x00017420,33,Order,3,UObject,3,1.0000,fork-class override,sub_Core_
 class table,0x00017e50,33,MatObject,3,UMatObject,3,1.0000,stock method,sub_Engine_19600,,,,,,refused: stock slot not exported
 class table,0x00017fc0,33,CameraEffect,3,UCameraEffect,3,1.0000,stock method,sub_Engine_209d0,,,,,,refused: stock slot not exported
 class table,0x00017ff0,38,SkeletalMesh,39,USkeletalMesh,37,1.0000,stock method,?MeshGetInstanceClass@USkeletalMesh@@UAEPAVUClass@@XZ,,,,USkeletalMesh_MeshGetInstanceClass,agree,named
-class table,0x00018110,,FractalTexture,18,UFractalTexture,18,1.0000,stock method,?PostEditChange@UFractalTexture@@UAEXXZ,,,,UFractalTexture_PostEditChange,agree,not in the function map
+class table,0x00018110,5,FractalTexture,18,UFractalTexture,18,1.0000,stock method,?PostEditChange@UFractalTexture@@UAEXXZ,,,,UFractalTexture_PostEditChange,agree,named
 class table,0x00018430,90,SGScreenSniperOverlay,3,UCameraEffect,3,1.0000,fork-class override,sub_Engine_209d0,,,,,,refused: stock slot not exported
 class table,0x00018500,90,SGScreenMenuPause,3,UCameraEffect,3,1.0000,fork-class override,sub_Engine_209d0,,,,,,refused: stock slot not exported
 class table,0x000185d0,90,SGScreenBlur,3,UCameraEffect,3,1.0000,fork-class override,sub_Engine_209d0,,,,,,refused: stock slot not exported
@@ -120,7 +120,7 @@ class table,0x000269b0,93,UnrealPlayer,3,APlayerController,3,1.0000,fork-class o
 class table,0x00026a90,93,StargatePlayer,3,APlayerController,3,1.0000,fork-class override,sub_Engine_76ed0,,,,,,refused: stock slot not exported
 class table,0x0002c8f0,33,Field,3,UField,3,1.0000,stock method,sub_Core_3570,,,,,,refused: stock slot not exported
 class table,0x0002cb90,20,XBoxAudioSubsystem,18,UObject,18,1.0000,fork-class override,?PostEditChange@UObject@@UAEXXZ,,,,UXBoxAudioSubsystem_PostEditChange,agree,slot placeholder in the map
-class table,0x0002cbb0,56,XBoxAudioSubsystem,17,UObject,17,0.9995,fork-class override,?ShutdownAfterError@UObject@@UAEXXZ,,,,UXBoxAudioSubsystem_ShutdownAfterError,agree,named
+class table,0x0002cbb0,56,XBoxAudioSubsystem,17,UObject,17,1.0000,fork-class override,?ShutdownAfterError@UObject@@UAEXXZ,,,,UXBoxAudioSubsystem_ShutdownAfterError,agree,named
 class table,0x0002d0c0,85,XBoxAudioSubsystem,11,UObject,11,1.0000,fork-class override,?Serialize@UObject@@UAEXAAVFArchive@@@Z,,,,UXBoxAudioSubsystem_Serialize,agree,slot placeholder in the map
 class table,0x0002ebc0,347,XBoxAudioSubsystem,10,UObject,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,UXBoxAudioSubsystem_Destroy,agree,already named
 class table,0x00031890,33,Property,3,UProperty,3,1.0000,stock method,sub_Core_12e60,,,,,,refused: stock slot not exported
@@ -151,7 +151,7 @@ class table,0x00038e20,3,Field,34,UField,32,1.0000,stock method,?GetPropertiesSi
 class table,0x00038e30,6,Field,31,UField,29,1.0000,stock method,?MergeBools@UField@@UAEHXZ,,,,UField_MergeBools,agree,named
 class table,0x00038e40,22,Field,30,UField,28,1.0000,stock method,?AddCppProperty@UField@@UAEXPAVUProperty@@@Z,,,agree,UField_AddCppProperty,agree,named
 class table,0x00038e60,22,Field,23,UField,23,1.0000,stock method,?Register@UField@@UAEXXZ,,,,UField_Register,agree,named
-class table,0x00038e80,,Struct,30,UStruct,28,1.0000,stock method,?AddCppProperty@UStruct@@UAEXPAVUProperty@@@Z,,,,UStruct_AddCppProperty,agree,not in the function map
+class table,0x00038e80,16,Struct,30,UStruct,28,1.0000,stock method,?AddCppProperty@UStruct@@UAEXPAVUProperty@@@Z,,,,UStruct_AddCppProperty,agree,named
 class table,0x00038e90,28,Struct,23,UStruct,23,1.0000,stock method,?Register@UStruct@@UAEXXZ,,,,UStruct_Register,agree,named
 class table,0x00038fc0,447,Class,32,UClass,30,1.0000,stock method,?Bind@UClass@@UAEXXZ,,,agree,UClass_Bind,agree,already named
 class table,0x00039230,19,Struct,9,UStruct,9,1.0000,stock method,?PostLoad@UStruct@@UAEXXZ,,,,UStruct_PostLoad,agree,named
@@ -171,7 +171,7 @@ class table,0x0003a530,159,Struct,39,UStruct,37,0.9999,stock method,?CleanupDest
 class table,0x0003a670,143,Class,10,UClass,10,1.0000,stock method,?Destroy@UClass@@UAEXXZ,,,,UClass_Destroy,agree,named
 class table,0x0003a800,1310,Class,11,UClass,11,1.0000,stock method,?Serialize@UClass@@UAEXAAVFArchive@@@Z,,,,UClass_Serialize,agree,already named
 class table,0x0003b500,1536,Struct,36,UStruct,34,1.0000,stock method,?Link@UStruct@@UAEXAAVFArchive@@H@Z,,,,UStruct_Link,agree,already named
-class table,0x0003bbc0,,Function,36,UFunction,34,1.0000,stock method,?Link@UFunction@@UAEXAAVFArchive@@H@Z,,,,UFunction_Link,agree,not in the function map
+class table,0x0003bbc0,5,Function,36,UFunction,34,1.0000,stock method,?Link@UFunction@@UAEXAAVFArchive@@H@Z,,,,UFunction_Link,agree,named
 class table,0x0003bbd0,65,Field,33,UField,31,0.9998,stock method,?GetOwnerClass@UField@@UAEPAVUClass@@XZ,,,,UField_GetOwnerClass,agree,named
 class table,0x0003bdc0,1550,Struct,38,UStruct,36,1.0000,stock method,?SerializeTaggedProperties@UStruct@@UAEXAAVFArchive@@PAEPAVUClass@@@Z,,,agree,UStruct_SerializeTaggedProperties,agree,already named
 class table,0x0003c8b0,180,State,36,UState,34,1.0000,stock method,?Link@UState@@UAEXAAVFArchive@@H@Z,,,,UState_Link,agree,named
@@ -216,7 +216,7 @@ class table,0x000539c0,33,LinkerLoad,3,ULinker,3,1.0000,fork-class override,sub_
 class table,0x00053b00,33,LinkerSave,3,ULinker,3,1.0000,fork-class override,sub_Core_16ce0,,,,,,refused: stock slot not exported
 class table,0x00053b40,33,LinkerSaveGame,3,ULinker,3,1.0000,fork-class override,sub_Core_16ce0,,,,,,refused: stock slot not exported
 class table,0x00053be0,33,LinkerLoadGame,3,ULinker,3,1.0000,fork-class override,sub_Core_16ce0,,,,,,refused: stock slot not exported
-class table,0x000624e0,,Object,17,UObject,17,0.9995,stock method,?ShutdownAfterError@UObject@@UAEXXZ,,,,UObject_ShutdownAfterError,agree,not in the function map
+class table,0x000624e0,1,Object,17,UObject,17,1.0000,stock method,?ShutdownAfterError@UObject@@UAEXXZ,,,,UObject_ShutdownAfterError,agree,named
 class table,0x000624f0,5,Object,18,UObject,18,1.0000,stock method,?PostEditChange@UObject@@UAEXXZ,,,,UObject_PostEditChange,agree,named
 class table,0x00062500,23,Object,8,UObject,8,0.9996,stock method,?Modify@UObject@@UAEXXZ,,,,UObject_Modify,agree,named
 class table,0x00062570,107,Object,16,UObject,16,0.9999,stock method,?InitExecution@UObject@@UAEXXZ,,,,UObject_InitExecution,agree,already named
@@ -230,8 +230,8 @@ class table,0x00064770,777,Object,22,UObject,22,0.9999,stock method,?ScriptConso
 class table,0x00065250,5,Object,24,UObject,24,0.9989,stock method,?LanguageChange@UObject@@UAEXXZ,,,,UObject_LanguageChange,agree,refused: thunk
 class table,0x00066a40,58,TextBuffer,11,UObject,11,1.0000,fork-class override,?Serialize@UObject@@UAEXAAVFArchive@@@Z,,,,UTextBuffer_Serialize,agree,slot placeholder in the map
 class table,0x00066a80,32,Enum,11,UEnum,11,1.0000,stock method,?Serialize@UEnum@@UAEXAAVFArchive@@@Z,,,,UEnum_Serialize,agree,slot placeholder in the map
-class table,0x00066d00,,Package,11,UPackage,11,1.0000,stock method,?Serialize@UPackage@@UAEXAAVFArchive@@@Z,,,,UPackage_Serialize,agree,not in the function map
-class table,0x00066d10,,Package,10,UPackage,10,1.0000,stock method,?Destroy@UPackage@@UAEXXZ,,,,UPackage_Destroy,agree,not in the function map
+class table,0x00066d00,5,Package,11,UPackage,11,1.0000,stock method,?Serialize@UPackage@@UAEXAAVFArchive@@@Z,,,,UPackage_Serialize,agree,named
+class table,0x00066d10,5,Package,10,UPackage,10,1.0000,stock method,?Destroy@UPackage@@UAEXXZ,,,,UPackage_Destroy,agree,named
 class table,0x00066de0,462,Object,9,UObject,9,1.0000,stock method,?PostLoad@UObject@@UAEXXZ,,,,UObject_PostLoad,agree,named
 class table,0x000680f0,135,Commandlet,30,UCommandlet,28,0.9999,stock method,?Main@UCommandlet@@UAEHPBG@Z,,,,UCommandlet_Main,agree,named
 class table,0x00070aa0,137,TextBufferFactory,30,UTextBufferFactory,28,1.0000,stock method,?FactoryCreateText@UTextBufferFactory@@UAEPAVUObject@@PAVULevel@@PAVUClass@@PAV2@VFName@@K2PBGAAPBG4PAVFFeedbackContext@@@Z,,,,UTextBufferFactory_FactoryCreateText,agree,slot placeholder in the map
@@ -245,16 +245,16 @@ class table,0x00076e10,33,TextBufferFactory,3,UTextBufferFactory,3,1.0000,stock 
 class table,0x00077620,3,Property,35,UProperty,33,1.0000,stock method,?CleanupDestroyed@UProperty@@UBEXPAE@Z,,,,UProperty_CleanupDestroyed,agree,named
 class table,0x00077630,112,Property,11,UProperty,11,1.0000,stock method,?Serialize@UProperty@@UAEXAAVFArchive@@@Z,,,,UProperty_Serialize,agree,named
 class table,0x000776a0,169,Property,44,UProperty,42,1.0000,stock method,?ExportText@UProperty@@UBEHHPAGPAE1H@Z,,,,UProperty_ExportText,agree,named
-class table,0x00077750,,Property,45,UProperty,43,1.0000,stock method,?CopySingleValue@UProperty@@UBEXPAX0PAVUObject@@H@Z,,,,UProperty_CopySingleValue,agree,not in the function map
+class table,0x00077750,32,Property,45,UProperty,43,1.0000,stock method,?CopySingleValue@UProperty@@UBEXPAX0PAVUObject@@H@Z,,,,UProperty_CopySingleValue,agree,named
 class table,0x00077770,3,Property,48,UProperty,46,1.0000,stock method,?DestroyValue@UProperty@@UBEXPAX@Z,,,,UProperty_DestroyValue,agree,named
 class table,0x00077780,28,Property,41,UProperty,39,1.0000,stock method,?NetSerializeItem@UProperty@@UBEHAAVFArchive@@PAVUPackageMap@@PAX@Z,,,,UProperty_NetSerializeItem,agree,slot placeholder in the map
 class table,0x000777a0,9,Property,52,UProperty,50,1.0000,stock method,?IsLocalized@UProperty@@UBEHXZ,,,,UProperty_IsLocalized,,named
 class table,0x000777b0,53,Property,50,UProperty,48,0.9999,stock method,?Port@UProperty@@UBEHXZ,,,,UProperty_Port,agree,named
-class table,0x000777f0,7,Property,51,UProperty,49,1.0000,stock method,?GetID@UProperty@@UBEEXZ,,,,UProperty_GetID,,named
+class table,0x000777f0,7,Property,51,UProperty,49,1.0000,stock method,?GetID@UProperty@@UBEEXZ,,,,UProperty_GetID,agree,named
 class table,0x00077800,79,Property,46,UProperty,44,1.0000,stock method,?CopyCompleteValue@UProperty@@UBEXPAX0PAVUObject@@H@Z,,,,UProperty_CopyCompleteValue,,named
 class table,0x00077850,3,Property,36,UProperty,34,1.0000,stock method,?Link@UProperty@@UAEXAAVFArchive@@PAV1@@Z,,,,UProperty_Link,agree,slot placeholder in the map
 class table,0x00077a30,15,ByteProperty,45,UByteProperty,43,1.0000,stock method,?CopySingleValue@UByteProperty@@UBEXPAX0PAVUObject@@H@Z,,,,UByteProperty_CopySingleValue,agree,slot placeholder in the map
-class table,0x00077a40,,ByteProperty,46,UByteProperty,44,1.0000,stock method,?CopyCompleteValue@UByteProperty@@UBEXPAX0PAVUObject@@H@Z,,,,UByteProperty_CopyCompleteValue,,not in the function map
+class table,0x00077a40,52,ByteProperty,46,UByteProperty,44,1.0000,stock method,?CopyCompleteValue@UByteProperty@@UBEXPAX0PAVUObject@@H@Z,,,,UByteProperty_CopyCompleteValue,,named
 class table,0x00077a80,47,ByteProperty,37,UByteProperty,35,1.0000,stock method,?Identical@UByteProperty@@UBEHPBX0@Z,,,,UByteProperty_Identical,agree,slot placeholder in the map
 class table,0x00077ab0,21,ByteProperty,40,UByteProperty,38,1.0000,stock method,?SerializeItem@UByteProperty@@UBEXAAVFArchive@@PAXH@Z,,,,UByteProperty_SerializeItem,agree,slot placeholder in the map
 class table,0x00077ad0,52,ByteProperty,41,UByteProperty,39,1.0000,stock method,?NetSerializeItem@UByteProperty@@UBEHAAVFArchive@@PAVUPackageMap@@PAX@Z,,,,UByteProperty_NetSerializeItem,agree,slot placeholder in the map
@@ -293,14 +293,14 @@ class table,0x00078000,29,DelegateProperty,49,UDelegateProperty,47,1.0000,stock 
 class table,0x00078020,20,DelegateProperty,47,UDelegateProperty,45,1.0000,stock method,?ClearValue@UDelegateProperty@@UBEXPAE@Z,,,,UDelegateProperty_ClearValue,,slot placeholder in the map
 class table,0x00078040,46,BoolProperty,11,UBoolProperty,11,1.0000,stock method,?Serialize@UBoolProperty@@UAEXAAVFArchive@@@Z,,,,UBoolProperty_Serialize,agree,named
 class table,0x00078070,17,BoolProperty,39,UBoolProperty,37,1.0000,stock method,?ExportCppItem@UBoolProperty@@UBEXAAVFOutputDevice@@H@Z,,,agree,UBoolProperty_ExportCppItem,agree,slot placeholder in the map
-class table,0x00078090,,BoolProperty,42,UBoolProperty,40,1.0000,stock method,?ExportTextItem@UBoolProperty@@UBEXPAGPAE1H@Z,,,,UBoolProperty_ExportTextItem,agree,not in the function map
+class table,0x00078090,75,BoolProperty,42,UBoolProperty,40,1.0000,stock method,?ExportTextItem@UBoolProperty@@UBEXPAGPAE1H@Z,,,,UBoolProperty_ExportTextItem,agree,named
 class table,0x000780e0,257,BoolProperty,43,UBoolProperty,41,1.0000,stock method,?ImportText@UBoolProperty@@UBEPBGPBGPAEH@Z,,,,UBoolProperty_ImportText,agree,slot placeholder in the map
 class table,0x000781f0,50,BoolProperty,37,UBoolProperty,35,1.0000,stock method,?Identical@UBoolProperty@@UBEHPBX0@Z,,,,UBoolProperty_Identical,agree,slot placeholder in the map
 class table,0x00078230,74,BoolProperty,40,UBoolProperty,38,1.0000,stock method,?SerializeItem@UBoolProperty@@UBEXAAVFArchive@@PAXH@Z,,,,UBoolProperty_SerializeItem,agree,named
 class table,0x00078280,82,BoolProperty,41,UBoolProperty,39,1.0000,stock method,?NetSerializeItem@UBoolProperty@@UBEHAAVFArchive@@PAVUPackageMap@@PAX@Z,,,,UBoolProperty_NetSerializeItem,agree,named
 class table,0x000782e0,32,BoolProperty,45,UBoolProperty,43,1.0000,stock method,?CopySingleValue@UBoolProperty@@UBEXPAX0PAVUObject@@H@Z,,,,UBoolProperty_CopySingleValue,agree,slot placeholder in the map
 class table,0x00078300,12,BoolProperty,49,UBoolProperty,47,1.0000,stock method,?HasValue@UBoolProperty@@UBEHPBE@Z,,,,UBoolProperty_HasValue,,slot placeholder in the map
-class table,0x00078310,,BoolProperty,47,UBoolProperty,45,1.0000,stock method,?ClearValue@UBoolProperty@@UBEXPAE@Z,,,,UBoolProperty_ClearValue,,not in the function map
+class table,0x00078310,18,BoolProperty,47,UBoolProperty,45,1.0000,stock method,?ClearValue@UBoolProperty@@UBEXPAE@Z,,,,UBoolProperty_ClearValue,,named
 class table,0x00078330,15,FloatProperty,45,UFloatProperty,43,1.0000,stock method,?CopySingleValue@UFloatProperty@@UBEXPAX0PAVUObject@@H@Z,,,,UFloatProperty_CopySingleValue,agree,slot placeholder in the map
 class table,0x00078340,69,FloatProperty,46,UFloatProperty,44,1.0000,stock method,?CopyCompleteValue@UFloatProperty@@UBEXPAX0PAVUObject@@H@Z,,,,UFloatProperty_CopyCompleteValue,,slot placeholder in the map
 class table,0x00078390,47,FloatProperty,37,UFloatProperty,35,1.0000,stock method,?Identical@UFloatProperty@@UBEHPBX0@Z,,,,UFloatProperty_Identical,agree,slot placeholder in the map
@@ -318,7 +318,7 @@ class table,0x00078620,52,ObjectProperty,37,UObjectProperty,35,1.0000,stock meth
 class table,0x00078660,17,ObjectProperty,40,UObjectProperty,38,1.0000,stock method,?SerializeItem@UObjectProperty@@UBEXAAVFArchive@@PAXH@Z,,,,UObjectProperty_SerializeItem,agree,slot placeholder in the map
 class table,0x00078680,30,ObjectProperty,41,UObjectProperty,39,1.0000,stock method,?NetSerializeItem@UObjectProperty@@UBEHAAVFArchive@@PAVUPackageMap@@PAX@Z,,,,UObjectProperty_NetSerializeItem,agree,named
 class table,0x000786a0,61,ObjectProperty,11,UObjectProperty,11,1.0000,stock method,?Serialize@UObjectProperty@@UAEXAAVFArchive@@@Z,,,,UObjectProperty_Serialize,agree,slot placeholder in the map
-class table,0x000786e0,,ObjectProperty,39,UObjectProperty,37,1.0000,stock method,?ExportCppItem@UObjectProperty@@UBEXAAVFOutputDevice@@H@Z,,,agree,UObjectProperty_ExportCppItem,agree,not in the function map
+class table,0x000786e0,33,ObjectProperty,39,UObjectProperty,37,1.0000,stock method,?ExportCppItem@UObjectProperty@@UBEXAAVFOutputDevice@@H@Z,,,agree,UObjectProperty_ExportCppItem,agree,named
 class table,0x00078710,16,ObjectProperty,49,UObjectProperty,47,1.0000,stock method,?HasValue@UObjectProperty@@UBEHPBE@Z,,,,UObjectProperty_HasValue,,slot placeholder in the map
 class table,0x00078720,13,ObjectProperty,47,UObjectProperty,45,1.0000,stock method,?ClearValue@UObjectProperty@@UBEXPAE@Z,,,,UObjectProperty_ClearValue,,slot placeholder in the map
 class table,0x00078730,100,ClassProperty,11,UClassProperty,11,1.0000,stock method,?Serialize@UClassProperty@@UAEXAAVFArchive@@@Z,,,,UClassProperty_Serialize,agree,already named
@@ -333,7 +333,7 @@ class table,0x00078880,87,NameProperty,43,UNameProperty,41,1.0000,stock method,?
 class table,0x000788e0,16,NameProperty,49,UNameProperty,47,1.0000,stock method,?HasValue@UNameProperty@@UBEHPBE@Z,,,,UNameProperty_HasValue,,slot placeholder in the map
 class table,0x000788f0,13,NameProperty,47,UNameProperty,45,1.0000,stock method,?ClearValue@UNameProperty@@UBEXPAE@Z,,,,UNameProperty_ClearValue,,slot placeholder in the map
 class table,0x00078900,21,StrProperty,40,UStrProperty,38,1.0000,stock method,?SerializeItem@UStrProperty@@UBEXAAVFArchive@@PAXH@Z,,,,UStrProperty_SerializeItem,agree,slot placeholder in the map
-class table,0x00078920,,StrProperty,11,UStrProperty,11,1.0000,stock method,?Serialize@UStrProperty@@UAEXAAVFArchive@@@Z,,,,UStrProperty_Serialize,agree,not in the function map
+class table,0x00078920,5,StrProperty,11,UStrProperty,11,1.0000,stock method,?Serialize@UStrProperty@@UAEXAAVFArchive@@@Z,,,,UStrProperty_Serialize,agree,named
 class table,0x00078930,17,StrProperty,39,UStrProperty,37,1.0000,stock method,?ExportCppItem@UStrProperty@@UBEXAAVFOutputDevice@@H@Z,,,agree,UStrProperty_ExportCppItem,agree,slot placeholder in the map
 class table,0x00078950,38,StrProperty,49,UStrProperty,47,1.0000,stock method,?HasValue@UStrProperty@@UBEHPBE@Z,,,,UStrProperty_HasValue,,slot placeholder in the map
 class table,0x00078980,56,FixedArrayProperty,35,UFixedArrayProperty,33,1.0000,stock method,?CleanupDestroyed@UFixedArrayProperty@@UBEXPAE@Z,,,,UFixedArrayProperty_CleanupDestroyed,agree,named
@@ -374,7 +374,7 @@ class table,0x000795a0,5,MapProperty,49,UMapProperty,47,1.0000,stock method,?Has
 class table,0x000795b0,52,StructProperty,35,UStructProperty,33,1.0000,stock method,?CleanupDestroyed@UStructProperty@@UBEXPAE@Z,,,,UStructProperty_CleanupDestroyed,agree,named
 class table,0x000795f0,111,StructProperty,40,UStructProperty,38,1.0000,stock method,?SerializeItem@UStructProperty@@UBEXAAVFArchive@@PAXH@Z,,,,UStructProperty_SerializeItem,agree,named
 class table,0x00079660,30,StructProperty,11,UStructProperty,11,1.0000,stock method,?Serialize@UStructProperty@@UAEXAAVFArchive@@@Z,,,,UStructProperty_Serialize,agree,slot placeholder in the map
-class table,0x00079680,,StructProperty,39,UStructProperty,37,1.0000,stock method,?ExportCppItem@UStructProperty@@UBEXAAVFOutputDevice@@H@Z,,,,UStructProperty_ExportCppItem,agree,not in the function map
+class table,0x00079680,33,StructProperty,39,UStructProperty,37,1.0000,stock method,?ExportCppItem@UStructProperty@@UBEXAAVFOutputDevice@@H@Z,,,,UStructProperty_ExportCppItem,agree,named
 class table,0x000796b0,142,StructProperty,48,UStructProperty,46,1.0000,stock method,?DestroyValue@UStructProperty@@UBEXPAX@Z,,,agree,UStructProperty_DestroyValue,agree,named
 class table,0x00079740,28,ByteProperty,36,UByteProperty,34,1.0000,stock method,?Link@UByteProperty@@UAEXAAVFArchive@@PAVUProperty@@@Z,,,,UByteProperty_Link,agree,named
 class table,0x00079760,115,ByteProperty,42,UByteProperty,40,1.0000,stock method,?ExportTextItem@UByteProperty@@UBEXPAGPAE1H@Z,,,agree,UByteProperty_ExportTextItem,agree,slot placeholder in the map
@@ -389,10 +389,10 @@ class table,0x0007a180,83,ObjectProperty,42,UObjectProperty,40,1.0000,stock meth
 class table,0x0007a1e0,572,ObjectProperty,43,UObjectProperty,41,1.0000,stock method,?ImportText@UObjectProperty@@UBEPBGPBGPAEH@Z,,,agree,UObjectProperty_ImportText,agree,named
 class table,0x0007a530,121,ClassProperty,43,UClassProperty,41,1.0000,stock method,?ImportText@UClassProperty@@UBEPBGPBGPAEH@Z,,,,UClassProperty_ImportText,agree,slot placeholder in the map
 class table,0x0007a5b0,34,NameProperty,36,UNameProperty,34,1.0000,stock method,?Link@UNameProperty@@UAEXAAVFArchive@@PAVUProperty@@@Z,,,,UNameProperty_Link,agree,named
-class table,0x0007a5e0,,NameProperty,42,UNameProperty,40,1.0000,stock method,?ExportTextItem@UNameProperty@@UBEXPAGPAE1H@Z,,,,UNameProperty_ExportTextItem,agree,not in the function map
+class table,0x0007a5e0,90,NameProperty,42,UNameProperty,40,1.0000,stock method,?ExportTextItem@UNameProperty@@UBEXPAGPAE1H@Z,,,,UNameProperty_ExportTextItem,agree,named
 class table,0x0007a750,50,StrProperty,36,UStrProperty,34,1.0000,stock method,?Link@UStrProperty@@UAEXAAVFArchive@@PAVUProperty@@@Z,,,,UStrProperty_Link,agree,named
 class table,0x0007a790,78,StrProperty,37,UStrProperty,35,1.0000,stock method,?Identical@UStrProperty@@UBEHPBX0@Z,,,,UStrProperty_Identical,agree,slot placeholder in the map
-class table,0x0007a7e0,,StrProperty,42,UStrProperty,40,1.0000,stock method,?ExportTextItem@UStrProperty@@UBEXPAGPAE1H@Z,,,,UStrProperty_ExportTextItem,agree,not in the function map
+class table,0x0007a7e0,135,StrProperty,42,UStrProperty,40,1.0000,stock method,?ExportTextItem@UStrProperty@@UBEXPAGPAE1H@Z,,,,UStrProperty_ExportTextItem,agree,named
 class table,0x0007a870,89,StrProperty,43,UStrProperty,41,1.0000,stock method,?ImportText@UStrProperty@@UBEPBGPBGPAEH@Z,,,,UStrProperty_ImportText,agree,named
 class table,0x0007a8d0,25,StrProperty,47,UStrProperty,45,1.0000,stock method,?ClearValue@UStrProperty@@UBEXPAE@Z,,,,UStrProperty_ClearValue,,slot placeholder in the map
 class table,0x0007aa00,96,FixedArrayProperty,36,UFixedArrayProperty,34,1.0000,stock method,?Link@UFixedArrayProperty@@UAEXAAVFArchive@@PAVUProperty@@@Z,,,,UFixedArrayProperty_Link,agree,named
@@ -417,7 +417,7 @@ class table,0x0007d670,112,BoolProperty,36,UBoolProperty,34,1.0000,stock method,
 class table,0x0007d8a0,33,ObjectProperty,3,UObjectProperty,3,1.0000,stock method,sub_Core_136d0,,,,,,refused: stock slot not exported
 class table,0x0007d990,33,ByteProperty,3,UByteProperty,3,1.0000,stock method,sub_Core_12fd0,,,,,,refused: stock slot not exported
 class table,0x0007da70,33,PointerProperty,3,UPointerProperty,3,1.0000,stock method,sub_Core_13290,,,,,,refused: stock slot not exported
-class table,0x0007dbb0,,ClassProperty,51,UClassProperty,49,1.0000,stock method,?GetID@UClassProperty@@UBEEXZ,,,,UClassProperty_GetID,,not in the function map
+class table,0x0007dbb0,3,ClassProperty,51,UClassProperty,49,1.0000,stock method,?GetID@UClassProperty@@UBEEXZ,,,,UClassProperty_GetID,agree,named
 class table,0x0007dbc0,33,ClassProperty,3,UClassProperty,3,1.0000,stock method,sub_Core_13860,,,,,,refused: stock slot not exported
 class table,0x0007dc70,33,NameProperty,3,UNameProperty,3,1.0000,stock method,sub_Core_139c0,,,,,,refused: stock slot not exported
 class table,0x0007dd20,33,FixedArrayProperty,3,UFixedArrayProperty,3,1.0000,stock method,sub_Core_13ca0,,,,,,refused: stock slot not exported
@@ -429,7 +429,7 @@ class table,0x00080250,16,FileLog,10,AFileLog,10,1.0000,stock method,?Destroy@AF
 class table,0x00080a20,33,FileLog,3,AFileLog,3,1.0000,stock method,sub_Engine_679d0,,,,,,refused: stock slot not exported
 class table,0x00081000,33,GameStats,3,AGameStats,3,1.0000,stock method,sub_Engine_67770,,,,,,refused: stock slot not exported
 class table,0x00081320,33,SceneSubtitles,3,ASceneSubtitles,3,1.0000,stock method,sub_Engine_674a0,,,,,,refused: stock slot not exported
-class table,0x00082ea0,,xEmitter,18,AxEmitter,18,1.0000,stock method,?PostEditChange@AxEmitter@@UAEXXZ,,,,AxEmitter_PostEditChange,agree,not in the function map
+class table,0x00082ea0,32,xEmitter,18,AxEmitter,18,1.0000,stock method,?PostEditChange@AxEmitter@@UAEXXZ,,,,AxEmitter_PostEditChange,agree,named
 class table,0x00082ec0,126,xEmitter,10,AxEmitter,10,1.0000,stock method,?Destroy@AxEmitter@@UAEXXZ,,,,AxEmitter_Destroy,agree,named
 class table,0x00084e10,707,xEmitter,40,AxEmitter,39,1.0000,stock method,?Spawned@AxEmitter@@UAEXXZ,,,agree,AxEmitter_Spawned,agree,named
 class table,0x000850e0,1307,xEmitter,35,AxEmitter,34,1.0000,stock method,?Tick@AxEmitter@@UAEHMW4ELevelTick@@@Z,,,,AxEmitter_Tick,agree,named
@@ -446,8 +446,8 @@ class table,0x0008a820,16,xProcMesh,18,AxProcMesh,18,1.0000,stock method,?PostEd
 class table,0x0008a8f0,42,xProcMesh,10,AxProcMesh,10,1.0000,stock method,?Destroy@AxProcMesh@@UAEXXZ,,,,AxProcMesh_Destroy,agree,named
 class table,0x0008a940,13,MeshInstance,51,UMeshInstance,49,1.0000,stock method,?AnimGetName@UMeshInstance@@UAE?AVFName@@PAX@Z,,,,UMeshInstance_AnimGetName,agree,refused: folded across methods
 class table,0x0008b180,33,xProcMesh,3,AxProcMesh,3,1.0000,stock method,sub_Engine_7c9c0,,,,,,refused: stock slot not exported
-class table,0x0008b2f0,,xWeatherEffect,73,AxWeatherEffect,70,1.0000,stock method,?SetZone@AxWeatherEffect@@UAEXHH@Z,,,,AxWeatherEffect_SetZone,agree,not in the function map
-class table,0x0008b300,,xWeatherEffect,10,AxWeatherEffect,10,1.0000,stock method,?Destroy@AxWeatherEffect@@UAEXXZ,,,,AxWeatherEffect_Destroy,agree,not in the function map
+class table,0x0008b2f0,5,xWeatherEffect,73,AxWeatherEffect,70,1.0000,stock method,?SetZone@AxWeatherEffect@@UAEXHH@Z,,,,AxWeatherEffect_SetZone,agree,named
+class table,0x0008b300,5,xWeatherEffect,10,AxWeatherEffect,10,1.0000,stock method,?Destroy@AxWeatherEffect@@UAEXXZ,,,,AxWeatherEffect_Destroy,agree,named
 class table,0x0008b8b0,1877,xWeatherEffect,35,AxWeatherEffect,34,1.0000,stock method,?Tick@AxWeatherEffect@@UAEHMW4ELevelTick@@@Z,,,,AxWeatherEffect_Tick,agree,slot placeholder in the map
 class table,0x0008c590,30,xWeatherEffect,37,AxWeatherEffect,36,1.0000,stock method,?PostEditLoad@AxWeatherEffect@@UAEXXZ,,,,AxWeatherEffect_PostEditLoad,agree,named
 class table,0x0008c5b0,31,xWeatherEffect,18,AxWeatherEffect,18,1.0000,stock method,?PostEditChange@AxWeatherEffect@@UAEXXZ,,,,AxWeatherEffect_PostEditChange,agree,named
@@ -478,7 +478,7 @@ class table,0x000a0b40,67,KRepulsor,10,AKRepulsor,10,1.0000,stock method,?Destro
 class table,0x000a0b90,39,KVehicle,42,AKVehicle,41,1.0000,stock method,?PostNetReceive@AKVehicle@@UAEXXZ,,,,AKVehicle_PostNetReceive,agree,named
 class table,0x000a0bc0,39,KVehicle,18,AKVehicle,18,1.0000,stock method,?PostEditChange@AKVehicle@@UAEXXZ,,,,AKVehicle_PostEditChange,agree,named
 class table,0x000a0bf0,213,KVehicle,64,AKVehicle,61,1.0000,stock method,?TickAuthoritative@AKVehicle@@UAEXM@Z,,,,AKVehicle_TickAuthoritative,agree,already named
-class table,0x000a0cd0,,KVehicle,65,AKVehicle,62,1.0000,stock method,?TickSimulated@AKVehicle@@UAEXM@Z,,,,AKVehicle_TickSimulated,agree,not in the function map
+class table,0x000a0cd0,8,KVehicle,65,AKVehicle,62,1.0000,stock method,?TickSimulated@AKVehicle@@UAEXM@Z,,,,AKVehicle_TickSimulated,agree,named
 class table,0x000a1140,734,KarmaParams,18,UKarmaParams,18,1.0000,stock method,?PostEditChange@UKarmaParams@@UAEXXZ,,,,UKarmaParams_PostEditChange,agree,named
 class table,0x000a1420,117,KarmaParams,10,UKarmaParams,10,1.0000,stock method,?Destroy@UKarmaParams@@UAEXXZ,,,,UKarmaParams_Destroy,agree,slot placeholder in the map
 class table,0x000a14a0,942,Actor,95,AActor,88,1.0000,stock method,?preKarmaStep@AActor@@UAEXM@Z,,,agree,AActor_preKarmaStep,agree,already named
@@ -512,7 +512,7 @@ class table,0x000c4b50,69,Actor,58,AActor,55,1.0000,stock method,?NotifyAnimEnd@
 class table,0x000c4ba0,32,Actor,59,AActor,56,1.0000,stock method,?NotifyLIPSincAnimEnd@AActor@@UAEXXZ,,,,AActor_NotifyLIPSincAnimEnd,,named
 class table,0x000c4bc0,343,Actor,41,AActor,40,1.0000,stock method,?PreNetReceive@AActor@@UAEXXZ,,,,AActor_PreNetReceive,agree,named
 class table,0x000c4d20,71,Pawn,41,APawn,40,1.0000,stock method,?PreNetReceive@APawn@@UAEXXZ,,,,APawn_PreNetReceive,agree,named
-class table,0x000c4d70,,Mover,41,AMover,40,1.0000,stock method,?PreNetReceive@AMover@@UAEXXZ,,,,AMover_PreNetReceive,agree,not in the function map
+class table,0x000c4d70,36,Mover,41,AMover,40,1.0000,stock method,?PreNetReceive@AMover@@UAEXXZ,,,,AMover_PreNetReceive,agree,named
 class table,0x000c4da0,21,LevelInfo,41,ALevelInfo,40,1.0000,stock method,?PreNetReceive@ALevelInfo@@UAEXXZ,,,,ALevelInfo_PreNetReceive,agree,slot placeholder in the map
 class table,0x000c4dc0,59,Actor,43,AActor,42,1.0000,stock method,?PostNetReceiveLocation@AActor@@UAEXXZ,,,,AActor_PostNetReceiveLocation,agree,named
 class table,0x000c4f30,36,Actor,4,AActor,4,1.0000,stock method,?ProcessEvent@AActor@@UAEXPAVUFunction@@PAX1@Z,,,,AActor_ProcessEvent,agree,named
@@ -536,14 +536,14 @@ class table,0x000c6bf0,270,Actor,15,AActor,15,1.0000,stock method,?ScriptInit@AA
 class table,0x000c6d00,69,Actor,20,AActor,20,1.0000,stock method,?PostEditUndo@AActor@@UAEXXZ,,,,AActor_PostEditUndo,agree,named
 class table,0x000c7860,874,Actor,57,AActor,54,1.0000,stock method,?SetBase@AActor@@UAEXPAV1@VFVector@@H@Z,,,,AActor_SetBase,agree,named
 class table,0x000c7bd0,108,Pawn,57,APawn,54,1.0000,stock method,?SetBase@APawn@@UAEXPAVAActor@@VFVector@@H@Z,,,,APawn_SetBase,agree,named
-class table,0x000c7c40,,Brush,9,ABrush,9,1.0000,stock method,?PostLoad@ABrush@@UAEXXZ,,,,ABrush_PostLoad,agree,not in the function map
+class table,0x000c7c40,5,Brush,9,ABrush,9,1.0000,stock method,?PostLoad@ABrush@@UAEXXZ,,,,ABrush_PostLoad,agree,named
 class table,0x000c7fa0,110,Actor,11,AActor,11,1.0000,stock method,?Serialize@AActor@@UAEXAAVFArchive@@@Z,,,,AActor_Serialize,agree,named
 class table,0x000cbbd0,470,Actor,10,AActor,10,1.0000,stock method,?Destroy@AActor@@UAEXXZ,,,agree,AActor_Destroy,agree,already named
 class table,0x000cd640,7185,Actor,30,AActor,28,1.0000,stock method,?GetOptimizedRepList@AActor@@UAEPAHPAEPAUFPropertyRetirement@@PAHPAVUPackageMap@@PAVUActorChannel@@@Z,,,agree,AActor_GetOptimizedRepList,agree,named
 class table,0x000cf260,5926,Pawn,30,APawn,28,1.0000,stock method,?GetOptimizedRepList@APawn@@UAEPAHPAEPAUFPropertyRetirement@@PAHPAVUPackageMap@@PAVUActorChannel@@@Z,,,agree,APawn_GetOptimizedRepList,agree,named
 class table,0x000d0990,887,Vehicle,30,AVehicle,28,1.0000,stock method,?GetOptimizedRepList@AVehicle@@UAEPAHPAEPAUFPropertyRetirement@@PAHPAVUPackageMap@@PAVUActorChannel@@@Z,,,agree,AVehicle_GetOptimizedRepList,agree,named
 class table,0x000d0d10,1066,Mover,30,AMover,28,1.0000,stock method,?GetOptimizedRepList@AMover@@UAEPAHPAEPAUFPropertyRetirement@@PAHPAVUPackageMap@@PAVUActorChannel@@@Z,,,agree,AMover_GetOptimizedRepList,agree,slot placeholder in the map
-class table,0x000d1140,,ReplicationInfo,30,AReplicationInfo,28,1.0000,stock method,?GetOptimizedRepList@AReplicationInfo@@UAEPAHPAEPAUFPropertyRetirement@@PAHPAVUPackageMap@@PAVUActorChannel@@@Z,,,,AReplicationInfo_GetOptimizedRepList,agree,not in the function map
+class table,0x000d1140,18,ReplicationInfo,30,AReplicationInfo,28,1.0000,stock method,?GetOptimizedRepList@AReplicationInfo@@UAEPAHPAEPAUFPropertyRetirement@@PAHPAVUPackageMap@@PAVUActorChannel@@@Z,,,,AReplicationInfo_GetOptimizedRepList,agree,named
 class table,0x000d1160,751,VoiceChatReplicationInfo,30,AVoiceChatReplicationInfo,28,1.0000,stock method,?GetOptimizedRepList@AVoiceChatReplicationInfo@@UAEPAHPAEPAUFPropertyRetirement@@PAHPAVUPackageMap@@PAVUActorChannel@@@Z,,,agree,AVoiceChatReplicationInfo_GetOptimizedRepList,agree,slot placeholder in the map
 class table,0x000d1450,123,PlayerController,10,APlayerController,10,1.0000,fork override,?Destroy@AActor@@UAEXXZ,,,,APlayerController_Destroy,agree,named
 class table,0x000d14d0,60,PlayerReplicationInfo,10,APlayerReplicationInfo,10,1.0000,fork override,?Destroy@AActor@@UAEXXZ,,,,APlayerReplicationInfo_Destroy,agree,named
@@ -662,20 +662,20 @@ class table,0x000e1180,33,I3DL2Listener,3,UI3DL2Listener,3,1.0000,stock method,s
 class table,0x000e1880,5,Sound,30,USound,28,1.0000,stock method,?RenderSoundPlay@USound@@UAEPAV1@PAM0@Z,,,,USound_RenderSoundPlay,,slot placeholder in the map
 class table,0x000e1890,14,Sound,43,USound,41,1.0000,stock method,?SetDuration@USound@@UAEXM@Z,,,,USound_SetDuration,,slot placeholder in the map
 class table,0x000e18a0,30,Sound,10,USound,10,1.0000,stock method,?Destroy@USound@@UAEXXZ,,,,USound_Destroy,agree,named
-class table,0x000e18c0,,Sound,9,USound,9,1.0000,stock method,?PostLoad@USound@@UAEXXZ,,,,USound_PostLoad,agree,not in the function map
-class table,0x000e18d0,,Sound,31,USound,29,0.9998,stock method,?IsValid@USound@@UAE_NXZ,,,,USound_IsValid,,not in the function map
-class table,0x000e18e0,,Sound,32,USound,30,0.9998,stock method,?GetData@USound@@UAEAAVFSoundData@@XZ,,,,USound_GetData,,not in the function map
-class table,0x000e18f0,,Sound,33,USound,31,1.0000,stock method,?GetFileType@USound@@UAE?AVFName@@XZ,,,,USound_GetFileType,,not in the function map
+class table,0x000e18c0,5,Sound,9,USound,9,1.0000,stock method,?PostLoad@USound@@UAEXXZ,,,,USound_PostLoad,agree,named
+class table,0x000e18d0,3,Sound,31,USound,29,1.0000,stock method,?IsValid@USound@@UAE_NXZ,,,,USound_IsValid,,named
+class table,0x000e18e0,4,Sound,32,USound,30,1.0000,stock method,?GetData@USound@@UAEAAVFSoundData@@XZ,,,,USound_GetData,,named
+class table,0x000e18f0,12,Sound,33,USound,31,1.0000,stock method,?GetFileType@USound@@UAE?AVFName@@XZ,,,,USound_GetFileType,,named
 class table,0x000e1900,10,Sound,34,USound,32,1.0000,stock method,?SetFileType@USound@@UAEXVFName@@@Z,,,,USound_SetFileType,,slot placeholder in the map
 class table,0x000e1910,4,Sound,36,USound,34,1.0000,stock method,?GetOriginalSize@USound@@UAEHXZ,,,,USound_GetOriginalSize,,slot placeholder in the map
 class table,0x000e1920,4,Sound,37,USound,35,1.0000,stock method,?GetHandle@USound@@UAEPAXXZ,,,,USound_GetHandle,,slot placeholder in the map
 class table,0x000e1930,10,Sound,38,USound,36,1.0000,stock method,?SetHandle@USound@@UAEXPAX@Z,,,,USound_SetHandle,,slot placeholder in the map
 class table,0x000e1940,4,Sound,39,USound,37,1.0000,stock method,?GetFlags@USound@@UAEHXZ,,,,USound_GetFlags,,slot placeholder in the map
-class table,0x000e1950,,Sound,41,USound,39,0.9998,stock method,?GetRadius@USound@@UAEMXZ,,,,USound_GetRadius,,not in the function map
-class table,0x000e1960,,Sound,42,USound,40,0.9999,stock method,?GetVelocityScale@USound@@UAEMXZ,,,,USound_GetVelocityScale,,not in the function map
+class table,0x000e1950,7,Sound,41,USound,39,1.0000,stock method,?GetRadius@USound@@UAEMXZ,,,,USound_GetRadius,,named
+class table,0x000e1960,7,Sound,42,USound,40,1.0000,stock method,?GetVelocityScale@USound@@UAEMXZ,,,,USound_GetVelocityScale,,named
 class table,0x000e1970,1,Sound,44,USound,42,1.0000,stock method,?PS2Convert@USound@@UAEXXZ,,,,USound_PS2Convert,,slot placeholder in the map
-class table,0x000e1a90,34,ProceduralSound,31,UProceduralSound,29,0.9998,stock method,?IsValid@UProceduralSound@@UAE_NXZ,,,,UProceduralSound_IsValid,,slot placeholder in the map
-class table,0x000e1ac0,50,ProceduralSound,32,UProceduralSound,30,0.9998,stock method,?GetData@UProceduralSound@@UAEAAVFSoundData@@XZ,,,,UProceduralSound_GetData,,already named
+class table,0x000e1a90,34,ProceduralSound,31,UProceduralSound,29,1.0000,stock method,?IsValid@UProceduralSound@@UAE_NXZ,,,,UProceduralSound_IsValid,,slot placeholder in the map
+class table,0x000e1ac0,50,ProceduralSound,32,UProceduralSound,30,1.0000,stock method,?GetData@UProceduralSound@@UAEAAVFSoundData@@XZ,,,,UProceduralSound_GetData,,already named
 class table,0x000e1b00,60,ProceduralSound,33,UProceduralSound,31,1.0000,stock method,?GetFileType@UProceduralSound@@UAE?AVFName@@XZ,,,,UProceduralSound_GetFileType,,already named
 class table,0x000e1b40,50,ProceduralSound,34,UProceduralSound,32,1.0000,stock method,?SetFileType@UProceduralSound@@UAEXVFName@@@Z,,,,UProceduralSound_SetFileType,,already named
 class table,0x000e1b80,50,ProceduralSound,35,UProceduralSound,33,1.0000,stock method,?GetFilename@UProceduralSound@@UAEPBGXZ,,,,UProceduralSound_GetFilename,,already named
@@ -683,18 +683,18 @@ class table,0x000e1bc0,31,ProceduralSound,36,UProceduralSound,34,1.0000,stock me
 class table,0x000e1be0,31,ProceduralSound,37,UProceduralSound,35,1.0000,stock method,?GetHandle@UProceduralSound@@UAEPAXXZ,,,,UProceduralSound_GetHandle,,named
 class table,0x000e1c00,50,ProceduralSound,38,UProceduralSound,36,1.0000,stock method,?SetHandle@UProceduralSound@@UAEXPAX@Z,,,,UProceduralSound_SetHandle,,already named
 class table,0x000e1c40,50,ProceduralSound,39,UProceduralSound,37,1.0000,stock method,?GetFlags@UProceduralSound@@UAEHXZ,,,,UProceduralSound_GetFlags,,already named
-class table,0x000e1c80,50,ProceduralSound,40,UProceduralSound,38,0.9999,stock method,?GetDuration@UProceduralSound@@UAEMXZ,,,,UProceduralSound_GetDuration,,named
-class table,0x000e1cc0,35,ProceduralSound,41,UProceduralSound,39,0.9998,stock method,?GetRadius@UProceduralSound@@UAEMXZ,,,,UProceduralSound_GetRadius,,named
-class table,0x000e1cf0,35,ProceduralSound,42,UProceduralSound,40,0.9999,stock method,?GetVelocityScale@UProceduralSound@@UAEMXZ,,,,UProceduralSound_GetVelocityScale,,named
+class table,0x000e1c80,50,ProceduralSound,40,UProceduralSound,38,1.0000,stock method,?GetDuration@UProceduralSound@@UAEMXZ,,,,UProceduralSound_GetDuration,,named
+class table,0x000e1cc0,35,ProceduralSound,41,UProceduralSound,39,1.0000,stock method,?GetRadius@UProceduralSound@@UAEMXZ,,,,UProceduralSound_GetRadius,,named
+class table,0x000e1cf0,35,ProceduralSound,42,UProceduralSound,40,1.0000,stock method,?GetVelocityScale@UProceduralSound@@UAEMXZ,,,,UProceduralSound_GetVelocityScale,,named
 class table,0x000e1d20,31,ProceduralSound,43,UProceduralSound,41,1.0000,stock method,?SetDuration@UProceduralSound@@UAEXM@Z,,,,UProceduralSound_SetDuration,,named
 class table,0x000e1d40,1,ProceduralSound,44,UProceduralSound,42,1.0000,stock method,?PS2Convert@UProceduralSound@@UAEXXZ,,,,UProceduralSound_PS2Convert,,slot placeholder in the map
 class table,0x000e1d50,29,ProceduralSound,45,UProceduralSound,43,1.0000,stock method,?Load@UProceduralSound@@UAEXXZ,,,,UProceduralSound_Load,,named
 class table,0x000e1d70,108,ProceduralSound,11,UProceduralSound,11,1.0000,stock method,?Serialize@UProceduralSound@@UAEXAAVFArchive@@@Z,,,,UProceduralSound_Serialize,agree,named
-class table,0x000e1de0,,ProceduralSound,10,UProceduralSound,10,1.0000,stock method,?Destroy@UProceduralSound@@UAEXXZ,,,,UProceduralSound_Destroy,agree,not in the function map
-class table,0x000e1df0,,ProceduralSound,9,UProceduralSound,9,1.0000,stock method,?PostLoad@UProceduralSound@@UAEXXZ,,,,UProceduralSound_PostLoad,agree,not in the function map
+class table,0x000e1de0,5,ProceduralSound,10,UProceduralSound,10,1.0000,stock method,?Destroy@UProceduralSound@@UAEXXZ,,,,UProceduralSound_Destroy,agree,named
+class table,0x000e1df0,5,ProceduralSound,9,UProceduralSound,9,1.0000,stock method,?PostLoad@UProceduralSound@@UAEXXZ,,,,UProceduralSound_PostLoad,agree,named
 class table,0x000e1e00,122,ProceduralSound,18,UProceduralSound,18,1.0000,stock method,?PostEditChange@UProceduralSound@@UAEXXZ,,,,UProceduralSound_PostEditChange,agree,named
-class table,0x000e1e80,30,SoundGroup,31,USoundGroup,29,0.9998,stock method,?IsValid@USoundGroup@@UAE_NXZ,,,,USoundGroup_IsValid,,slot placeholder in the map
-class table,0x000e1ea0,51,SoundGroup,32,USoundGroup,30,0.9998,stock method,?GetData@USoundGroup@@UAEAAVFSoundData@@XZ,,,,USoundGroup_GetData,,already named
+class table,0x000e1e80,30,SoundGroup,31,USoundGroup,29,1.0000,stock method,?IsValid@USoundGroup@@UAE_NXZ,,,,USoundGroup_IsValid,,slot placeholder in the map
+class table,0x000e1ea0,51,SoundGroup,32,USoundGroup,30,1.0000,stock method,?GetData@USoundGroup@@UAEAAVFSoundData@@XZ,,,,USoundGroup_GetData,,already named
 class table,0x000e1ee0,61,SoundGroup,33,USoundGroup,31,1.0000,stock method,?GetFileType@USoundGroup@@UAE?AVFName@@XZ,,,,USoundGroup_GetFileType,,already named
 class table,0x000e1f20,51,SoundGroup,34,USoundGroup,32,1.0000,stock method,?SetFileType@USoundGroup@@UAEXVFName@@@Z,,,,USoundGroup_SetFileType,,already named
 class table,0x000e1f60,51,SoundGroup,35,USoundGroup,33,1.0000,stock method,?GetFilename@USoundGroup@@UAEPBGXZ,,,,USoundGroup_GetFilename,,already named
@@ -704,22 +704,22 @@ class table,0x000e1fe0,51,SoundGroup,38,USoundGroup,36,1.0000,stock method,?SetH
 class table,0x000e2020,51,SoundGroup,39,USoundGroup,37,1.0000,stock method,?GetFlags@USoundGroup@@UAEHXZ,,,,USoundGroup_GetFlags,,already named
 class table,0x000e2060,51,SoundGroup,43,USoundGroup,41,1.0000,stock method,?SetDuration@USoundGroup@@UAEXM@Z,,,,USoundGroup_SetDuration,,already named
 class table,0x000e20a0,1,SoundGroup,44,USoundGroup,42,1.0000,stock method,?PS2Convert@USoundGroup@@UAEXXZ,,,,USoundGroup_PS2Convert,,slot placeholder in the map
-class table,0x000e20b0,,SoundGroup,10,USoundGroup,10,1.0000,stock method,?Destroy@USoundGroup@@UAEXXZ,,,,USoundGroup_Destroy,agree,not in the function map
+class table,0x000e20b0,5,SoundGroup,10,USoundGroup,10,1.0000,stock method,?Destroy@USoundGroup@@UAEXXZ,,,,USoundGroup_Destroy,agree,named
 class table,0x000e2690,20,I3DL2Listener,18,UI3DL2Listener,18,1.0000,stock method,?PostEditChange@UI3DL2Listener@@UAEXXZ,,,,UI3DL2Listener_PostEditChange,agree,named
 class table,0x000e2dd0,17,Sound,35,USound,33,1.0000,stock method,?GetFilename@USound@@UAEPBGXZ,,,,USound_GetFilename,,slot placeholder in the map
 class table,0x000e2df0,115,ProceduralSound,30,UProceduralSound,28,1.0000,stock method,?RenderSoundPlay@UProceduralSound@@UAEPAVUSound@@PAM0@Z,,,,UProceduralSound_RenderSoundPlay,,slot placeholder in the map
 class table,0x000e2e70,204,SoundGroup,30,USoundGroup,28,1.0000,stock method,?RenderSoundPlay@USoundGroup@@UAEPAVUSound@@PAM0@Z,,,,USoundGroup_RenderSoundPlay,,slot placeholder in the map
-class table,0x000e2f40,87,SoundGroup,40,USoundGroup,38,0.9999,stock method,?GetDuration@USoundGroup@@UAEMXZ,,,,USoundGroup_GetDuration,,already named
-class table,0x000e2fa0,57,SoundGroup,41,USoundGroup,39,0.9998,stock method,?GetRadius@USoundGroup@@UAEMXZ,,,,USoundGroup_GetRadius,,slot placeholder in the map
-class table,0x000e2fe0,57,SoundGroup,42,USoundGroup,40,0.9999,stock method,?GetVelocityScale@USoundGroup@@UAEMXZ,,,,USoundGroup_GetVelocityScale,,slot placeholder in the map
+class table,0x000e2f40,87,SoundGroup,40,USoundGroup,38,1.0000,stock method,?GetDuration@USoundGroup@@UAEMXZ,,,,USoundGroup_GetDuration,,already named
+class table,0x000e2fa0,57,SoundGroup,41,USoundGroup,39,1.0000,stock method,?GetRadius@USoundGroup@@UAEMXZ,,,,USoundGroup_GetRadius,,slot placeholder in the map
+class table,0x000e2fe0,57,SoundGroup,42,USoundGroup,40,1.0000,stock method,?GetVelocityScale@USoundGroup@@UAEMXZ,,,,USoundGroup_GetVelocityScale,,slot placeholder in the map
 class table,0x000e3020,47,SoundGroup,45,USoundGroup,43,1.0000,stock method,?Load@USoundGroup@@UAEXXZ,,,,USoundGroup_Load,,named
-class table,0x000e3d80,,Sound,40,USound,38,0.9999,stock method,?GetDuration@USound@@UAEMXZ,,,,USound_GetDuration,,not in the function map
+class table,0x000e3d80,28,Sound,40,USound,38,1.0000,stock method,?GetDuration@USound@@UAEMXZ,,,,USound_GetDuration,,named
 class table,0x000e3da0,130,Sound,11,USound,11,1.0000,stock method,?Serialize@USound@@UAEXAAVFArchive@@@Z,,,,USound_Serialize,agree,named
 class table,0x000e4e60,158,SoundGroup,11,USoundGroup,11,1.0000,stock method,?Serialize@USoundGroup@@UAEXAAVFArchive@@@Z,,,,USoundGroup_Serialize,agree,named
 class table,0x000e5850,182,AudioSubsystem,18,UObject,18,1.0000,fork-class override,?PostEditChange@UObject@@UAEXXZ,,,,UAudioSubsystem_PostEditChange,agree,slot placeholder in the map
 class table,0x000e5a50,19,SoundGroup,18,USoundGroup,18,1.0000,stock method,?PostEditChange@USoundGroup@@UAEXXZ,,,,USoundGroup_PostEditChange,agree,named
 class table,0x000e5ca0,37,SoundGroup,9,USoundGroup,9,1.0000,stock method,?PostLoad@USoundGroup@@UAEXXZ,,,,USoundGroup_PostLoad,agree,named
-class table,0x000e6160,,Sound,45,USound,43,1.0000,stock method,?Load@USound@@UAEXXZ,,,,USound_Load,,not in the function map
+class table,0x000e6160,14,Sound,45,USound,43,1.0000,stock method,?Load@USound@@UAEXXZ,,,,USound_Load,,named
 class table,0x000e62d0,33,Sound,3,USound,3,1.0000,stock method,sub_Engine_43060,,,,,,refused: stock slot not exported
 class table,0x000e6300,33,ProceduralSound,3,UProceduralSound,3,1.0000,stock method,sub_Engine_43230,,,,,,refused: stock slot not exported
 class table,0x000e63f0,33,SoundGroup,3,USoundGroup,3,1.0000,stock method,sub_Engine_57540,,,,,,refused: stock slot not exported
@@ -728,7 +728,7 @@ class table,0x000e6850,225,BeamEmitter,30,UBeamEmitter,28,1.0000,stock method,?I
 class table,0x000e6940,439,BeamEmitter,33,UBeamEmitter,31,1.0000,stock method,?Scale@UBeamEmitter@@UAEXM@Z,,,,UBeamEmitter_Scale,agree,slot placeholder in the map
 class table,0x000e6b00,5427,BeamEmitter,36,UBeamEmitter,34,1.0000,stock method,?SpawnParticle@UBeamEmitter@@UAEXHMHHABVFVector@@@Z,,,agree,UBeamEmitter_SpawnParticle,agree,slot placeholder in the map
 class table,0x000e8060,3240,BeamEmitter,41,UBeamEmitter,39,0.9999,stock method,?UpdateBeamLength@UBeamEmitter@@UAEXM@Z,,,,UBeamEmitter_UpdateBeamLength,,named
-class table,0x000e8d10,,BeamEmitter,37,UBeamEmitter,35,1.0000,stock method,?UpdateParticles@UBeamEmitter@@UAEHM@Z,,,,UBeamEmitter_UpdateParticles,agree,not in the function map
+class table,0x000e8d10,974,BeamEmitter,37,UBeamEmitter,35,1.0000,stock method,?UpdateParticles@UBeamEmitter@@UAEHM@Z,,,,UBeamEmitter_UpdateParticles,agree,named
 class table,0x000e90e0,53,BeamEmitter,31,UBeamEmitter,29,1.0000,stock method,?CleanUp@UBeamEmitter@@UAEXXZ,,,,UBeamEmitter_CleanUp,agree,named
 class table,0x000e9120,251,BeamEmitter,40,UBeamEmitter,38,0.9999,stock method,?UpdateActorHitList@UBeamEmitter@@UAEXXZ,,,,UBeamEmitter_UpdateActorHitList,agree,named
 class table,0x000e9220,3725,BeamEmitter,39,UBeamEmitter,37,1.0000,stock method,?RenderParticles@UBeamEmitter@@UAEHPAVFDynamicActor@@PAVFLevelSceneNode@@PAV?$TList@PAVFDynamicLight@@@@PAVFRenderInterface@@@Z,,,,UBeamEmitter_RenderParticles,agree,slot placeholder in the map
@@ -748,7 +748,7 @@ class table,0x000fc4f0,59,MotionBlur,10,UMotionBlur,10,1.0000,stock method,?Dest
 class table,0x000fc5e0,33,SubActionCameraEffect,31,USubActionCameraEffect,29,1.0000,stock method,?GetStatString@USubActionCameraEffect@@UAE?AVFString@@XZ,,,,USubActionCameraEffect_GetStatString,agree,slot placeholder in the map
 class table,0x000fc610,975,MotionBlur,31,UMotionBlur,29,1.0000,stock method,?PostRender@UMotionBlur@@UAEXPAVUViewport@@PAVFRenderInterface@@@Z,,,,UMotionBlur_PostRender,agree,slot placeholder in the map
 class table,0x000fcab0,33,MotionBlur,3,UMotionBlur,3,1.0000,stock method,sub_Engine_20c50,,,,,,refused: stock slot not exported
-class table,0x000fcd40,,Client,10,UClient,10,1.0000,stock method,?Destroy@UClient@@UAEXXZ,,,,UClient_Destroy,agree,not in the function map
+class table,0x000fcd40,15,Client,10,UClient,10,1.0000,stock method,?Destroy@UClient@@UAEXXZ,,,,UClient_Destroy,agree,named
 class table,0x000fcee0,156,Client,18,UClient,18,1.0000,stock method,?PostEditChange@UClient@@UAEXXZ,,,,UClient_PostEditChange,agree,named
 class table,0x000fcf80,60,Client,31,UClient,29,0.9991,stock method,?Flush@UClient@@UAEXH@Z,,,,UClient_Flush,agree,named
 class table,0x000fcfc0,58,Client,32,UClient,30,0.9626,stock method,?UpdateGamma@UClient@@UAEXXZ,,,,UClient_UpdateGamma,,refused: posterior
@@ -776,12 +776,12 @@ class table,0x00105460,121,Canvas,37,UCanvas,35,0.9928,stock method,?WrappedPrin
 class table,0x00106eb0,33,Canvas,3,UCanvas,3,1.0000,stock method,sub_Engine_20190,,,,,,refused: stock slot not exported
 class table,0x00107db0,33,Channel,3,UChannel,3,1.0000,stock method,sub_Engine_8e180,,,,,,refused: stock slot not exported
 class table,0x00108030,40,Channel,30,UChannel,28,1.0000,stock method,?Init@UChannel@@UAEXPAVUNetConnection@@HH@Z,,,,UChannel_Init,agree,slot placeholder in the map
-class table,0x001080a0,,Channel,31,UChannel,29,0.9999,stock method,?SetClosingFlag@UChannel@@UAEXXZ,,,,UChannel_SetClosingFlag,agree,not in the function map
+class table,0x001080a0,8,Channel,31,UChannel,29,1.0000,stock method,?SetClosingFlag@UChannel@@UAEXXZ,,,,UChannel_SetClosingFlag,agree,named
 class table,0x00108180,187,Channel,36,UChannel,34,1.0000,stock method,?Tick@UChannel@@UAEXXZ,,,agree,UChannel_Tick,agree,already named
 class table,0x001082d0,118,Channel,35,UChannel,33,1.0000,stock method,?ReceivedNak@UChannel@@UAEXH@Z,,,agree,UChannel_ReceivedNak,agree,already named
 class table,0x00108540,40,ControlChannel,30,UChannel,28,1.0000,fork-class override,?Init@UChannel@@UAEXPAVUNetConnection@@HH@Z,,,,UControlChannel_Init,agree,slot placeholder in the map
 class table,0x00108570,126,ActorChannel,30,UActorChannel,28,1.0000,stock method,?Init@UActorChannel@@UAEXPAVUNetConnection@@HH@Z,,,,UActorChannel_Init,agree,slot placeholder in the map
-class table,0x001085f0,,ActorChannel,36,UActorChannel,34,1.0000,stock method,?Tick@UActorChannel@@UAEXXZ,,,,UActorChannel_Tick,agree,not in the function map
+class table,0x001085f0,5,ActorChannel,36,UActorChannel,34,1.0000,stock method,?Tick@UActorChannel@@UAEXXZ,,,,UActorChannel_Tick,agree,named
 class table,0x00108620,40,FileChannel,30,UFileChannel,28,1.0000,stock method,?Init@UFileChannel@@UAEXPAVUNetConnection@@HH@Z,,,,UFileChannel_Init,agree,slot placeholder in the map
 class table,0x001086b0,44,VoiceChannel,30,UVoiceChannel,28,1.0000,stock method,?Init@UVoiceChannel@@UAEXPAVUNetConnection@@HH@Z,,,,UVoiceChannel_Init,agree,slot placeholder in the map
 class table,0x001086e0,82,VoiceChannel,11,UVoiceChannel,11,1.0000,stock method,?Serialize@UVoiceChannel@@UAEXAAVFArchive@@@Z,,,,UVoiceChannel_Serialize,agree,already named
@@ -793,15 +793,15 @@ class table,0x00109570,307,ActorChannel,33,UActorChannel,31,1.0000,stock method,
 class table,0x001096b0,334,FileChannel,33,UFileChannel,31,1.0000,stock method,?Describe@UFileChannel@@UAE?AVFString@@XZ,,,agree,UFileChannel_Describe,agree,named
 class table,0x001098c0,356,Channel,10,UChannel,10,1.0000,stock method,?Destroy@UChannel@@UAEXXZ,,,,UChannel_Destroy,agree,already named
 class table,0x00109a30,117,ControlChannel,10,UChannel,10,1.0000,fork-class override,?Destroy@UChannel@@UAEXXZ,,,,UControlChannel_Destroy,agree,already named
-class table,0x00109b10,37,ActorChannel,31,UActorChannel,29,0.9999,stock method,?SetClosingFlag@UActorChannel@@UAEXXZ,,,,UActorChannel_SetClosingFlag,agree,named
+class table,0x00109b10,37,ActorChannel,31,UActorChannel,29,1.0000,stock method,?SetClosingFlag@UActorChannel@@UAEXXZ,,,,UActorChannel_SetClosingFlag,agree,named
 class table,0x00109b40,519,ActorChannel,10,UActorChannel,10,1.0000,stock method,?Destroy@UActorChannel@@UAEXXZ,,,,UActorChannel_Destroy,agree,already named
 class table,0x00109d50,173,FileChannel,10,UFileChannel,10,1.0000,stock method,?Destroy@UFileChannel@@UAEXXZ,,,,UFileChannel_Destroy,agree,already named
 class table,0x0010a700,2458,ActorChannel,34,UActorChannel,32,1.0000,stock method,?ReceivedBunch@UActorChannel@@UAEXAAVFInBunch@@@Z,,,agree,UActorChannel_ReceivedBunch,agree,already named
 class table,0x0010bc30,522,FileChannel,36,UFileChannel,34,1.0000,stock method,?Tick@UFileChannel@@UAEXXZ,,,,UFileChannel_Tick,agree,already named
 class table,0x0010c3c0,527,VoiceChannel,10,UVoiceChannel,10,1.0000,stock method,?Destroy@UVoiceChannel@@UAEXXZ,,,,UVoiceChannel_Destroy,agree,already named
 class table,0x0010c5d0,887,VoiceChannel,34,UVoiceChannel,32,1.0000,stock method,?ReceivedBunch@UVoiceChannel@@UAEXAAVFInBunch@@@Z,,,,UVoiceChannel_ReceivedBunch,,already named
-class table,0x0010c950,251,Channel,32,UChannel,30,0.9999,stock method,?Close@UChannel@@UAEXXZ,,,,UChannel_Close,agree,already named
-class table,0x0010ca50,17,ActorChannel,32,UActorChannel,30,0.9999,stock method,?Close@UActorChannel@@UAEXXZ,,,,UActorChannel_Close,agree,named
+class table,0x0010c950,251,Channel,32,UChannel,30,1.0000,stock method,?Close@UChannel@@UAEXXZ,,,,UChannel_Close,agree,already named
+class table,0x0010ca50,17,ActorChannel,32,UActorChannel,30,1.0000,stock method,?Close@UActorChannel@@UAEXXZ,,,,UActorChannel_Close,agree,named
 class table,0x0010ca70,987,FileChannel,34,UFileChannel,32,1.0000,stock method,?ReceivedBunch@UFileChannel@@UAEXAAVFInBunch@@@Z,,,agree,UFileChannel_ReceivedBunch,agree,already named
 class table,0x0010ce50,33,ControlChannel,3,UChannel,3,1.0000,fork-class override,sub_Engine_8e180,,,,,,refused: stock slot not exported
 class table,0x0010cee0,33,FileChannel,3,UFileChannel,3,1.0000,stock method,sub_Engine_8e240,,,,,,refused: stock slot not exported
@@ -886,15 +886,15 @@ class table,0x00128ef0,51,PhysicsVolume,110,APhysicsVolume,101,1.0000,stock meth
 class table,0x00129300,29,FluidSurfacePrimitive,32,UFluidSurfacePrimitive,30,1.0000,stock method,?GetRenderBoundingBox@UFluidSurfacePrimitive@@UAE?AVFBox@@PBVAActor@@@Z,,,,UFluidSurfacePrimitive_GetRenderBoundingBox,agree,slot placeholder in the map
 class table,0x00129320,65,FluidSurfacePrimitive,33,UFluidSurfacePrimitive,31,1.0000,stock method,?GetRenderBoundingSphere@UFluidSurfacePrimitive@@UAE?AVFSphere@@PBVAActor@@@Z,,,,UFluidSurfacePrimitive_GetRenderBoundingSphere,agree,slot placeholder in the map
 class table,0x00129370,5,FluidSurfacePrimitive,35,UFluidSurfacePrimitive,33,1.0000,stock method,?UseCylinderCollision@UFluidSurfacePrimitive@@UAEHPBVAActor@@@Z,,,,UFluidSurfacePrimitive_UseCylinderCollision,agree,slot placeholder in the map
-class table,0x00129380,,FluidSurfacePrimitive,11,UFluidSurfacePrimitive,11,1.0000,stock method,?Serialize@UFluidSurfacePrimitive@@UAEXAAVFArchive@@@Z,,,,UFluidSurfacePrimitive_Serialize,agree,not in the function map
-class table,0x00129580,,FluidSurfaceInfo,10,AFluidSurfaceInfo,10,1.0000,stock method,?Destroy@AFluidSurfaceInfo@@UAEXXZ,,,,AFluidSurfaceInfo_Destroy,agree,not in the function map
+class table,0x00129380,5,FluidSurfacePrimitive,11,UFluidSurfacePrimitive,11,1.0000,stock method,?Serialize@UFluidSurfacePrimitive@@UAEXAAVFArchive@@@Z,,,,UFluidSurfacePrimitive_Serialize,agree,named
+class table,0x00129580,5,FluidSurfaceInfo,10,AFluidSurfaceInfo,10,1.0000,stock method,?Destroy@AFluidSurfaceInfo@@UAEXXZ,,,,AFluidSurfaceInfo_Destroy,agree,named
 class table,0x001298a0,53,FluidSurfaceInfo,53,AFluidSurfaceInfo,51,1.0000,stock method,?ShouldTrace@AFluidSurfaceInfo@@UAEHPAVAActor@@K@Z,,,,AFluidSurfaceInfo_ShouldTrace,agree,slot placeholder in the map
 class table,0x001298e0,1285,FluidSurfacePrimitive,31,UFluidSurfacePrimitive,29,1.0000,stock method,?LineCheck@UFluidSurfacePrimitive@@UAEHAAUFCheckResult@@PAVAActor@@ABVFVector@@22KK@Z,,,,UFluidSurfacePrimitive_LineCheck,agree,already named
 class table,0x00129df0,475,FluidSurfacePrimitive,30,UFluidSurfacePrimitive,28,1.0000,stock method,?PointCheck@UFluidSurfacePrimitive@@UAEHAAUFCheckResult@@PAVAActor@@ABVFVector@@2K@Z,,,,UFluidSurfacePrimitive_PointCheck,agree,slot placeholder in the map
 class table,0x00129fd0,54,FluidSurfacePrimitive,34,UFluidSurfacePrimitive,32,1.0000,stock method,?GetCollisionBoundingBox@UFluidSurfacePrimitive@@UBE?AVFBox@@PBVAActor@@@Z,,,,UFluidSurfacePrimitive_GetCollisionBoundingBox,agree,named
 class table,0x0012c330,16,FluidSurfaceInfo,9,AFluidSurfaceInfo,9,1.0000,stock method,?PostLoad@AFluidSurfaceInfo@@UAEXXZ,,,,AFluidSurfaceInfo_PostLoad,agree,named
 class table,0x0012c340,16,FluidSurfaceInfo,18,AFluidSurfaceInfo,18,1.0000,stock method,?PostEditChange@AFluidSurfaceInfo@@UAEXXZ,,,,AFluidSurfaceInfo_PostEditChange,agree,named
-class table,0x0012c350,,FluidSurfaceInfo,36,AFluidSurfaceInfo,35,1.0000,stock method,?PostEditMove@AFluidSurfaceInfo@@UAEXXZ,,,,AFluidSurfaceInfo_PostEditMove,agree,not in the function map
+class table,0x0012c350,5,FluidSurfaceInfo,36,AFluidSurfaceInfo,35,1.0000,stock method,?PostEditMove@AFluidSurfaceInfo@@UAEXXZ,,,,AFluidSurfaceInfo_PostEditMove,agree,named
 class table,0x0012c360,20,FluidSurfaceInfo,40,AFluidSurfaceInfo,39,1.0000,stock method,?Spawned@AFluidSurfaceInfo@@UAEXXZ,,,,AFluidSurfaceInfo_Spawned,agree,named
 class table,0x0012c460,44,FluidSurfaceOscillator,10,AFluidSurfaceOscillator,10,1.0000,stock method,?Destroy@AFluidSurfaceOscillator@@UAEXXZ,,,,AFluidSurfaceOscillator_Destroy,agree,slot placeholder in the map
 class table,0x0012c490,93,FluidSurfaceInfo,54,AFluidSurfaceInfo,52,1.0000,stock method,?GetPrimitive@AFluidSurfaceInfo@@UAEPAVUPrimitive@@XZ,,,,AFluidSurfaceInfo_GetPrimitive,agree,named
@@ -930,7 +930,7 @@ class table,0x00150cc0,33,InteractionMaster,3,UInteractionMaster,3,1.0000,stock 
 class table,0x001557d0,69,Actor,56,AActor,53,0.9998,stock method,?NotifyBump@AActor@@UAEXPAV1@@Z,,,,AActor_NotifyBump,agree,named
 class table,0x00155820,89,Pawn,56,APawn,53,0.9998,stock method,?NotifyBump@APawn@@UAEXPAVAActor@@@Z,,,,APawn_NotifyBump,agree,named
 class table,0x00155a70,240,PhysicsVolume,73,APhysicsVolume,70,1.0000,stock method,?SetZone@APhysicsVolume@@UAEXHH@Z,,,,APhysicsVolume_SetZone,agree,named
-class table,0x00155b60,,LevelInfo,73,ALevelInfo,70,1.0000,stock method,?SetZone@ALevelInfo@@UAEXHH@Z,,,,ALevelInfo_SetZone,agree,not in the function map
+class table,0x00155b60,48,LevelInfo,73,ALevelInfo,70,1.0000,stock method,?SetZone@ALevelInfo@@UAEXHH@Z,,,,ALevelInfo_SetZone,agree,named
 class table,0x00155b90,1,Actor,76,AActor,73,1.0000,stock method,?PostBeginPlay@AActor@@UAEXXZ,,,,AActor_PostBeginPlay,agree,named
 class table,0x00155ba0,1,Volume,74,AVolume,71,1.0000,stock method,?SetVolumes@AVolume@@UAEXXZ,,,,AVolume_SetVolumes,agree,slot placeholder in the map
 class table,0x00155bb0,3,Volume,75,AVolume,72,1.0000,stock method,?SetVolumes@AVolume@@UAEXABV?$TArray@PAVAVolume@@@@@Z,,,,AVolume_SetVolumes,,slot placeholder in the map
@@ -964,20 +964,20 @@ class table,0x001650d0,766,Pawn,68,APawn,65,1.0000,stock method,?IsNetRelevantFo
 class table,0x001653d0,653,Vehicle,68,AVehicle,65,1.0000,stock method,?IsNetRelevantFor@AVehicle@@UAEHPAVAPlayerController@@PAVAActor@@VFVector@@@Z,,,,AVehicle_IsNetRelevantFor,agree,named
 class table,0x00165740,742,LineOfSightTrigger,64,ALineOfSightTrigger,61,1.0000,stock method,?TickAuthoritative@ALineOfSightTrigger@@UAEXM@Z,,,,ALineOfSightTrigger_TickAuthoritative,agree,slot placeholder in the map
 class table,0x00167e70,33,Mesh,3,UMesh,3,1.0000,stock method,sub_Engine_22e30,,,,,,refused: stock slot not exported
-class table,0x00167ef0,,MeshInstance,55,UMeshInstance,53,1.0000,stock method,?AnimGetRate@UMeshInstance@@UAEMPAX@Z,,,,UMeshInstance_AnimGetRate,agree,not in the function map
-class table,0x00167f00,,MeshInstance,57,UMeshInstance,55,1.0000,stock method,?AnimGetNotifyTime@UMeshInstance@@UAEMPAXH@Z,,,,UMeshInstance_AnimGetNotifyTime,agree,not in the function map
+class table,0x00167ef0,9,MeshInstance,55,UMeshInstance,53,1.0000,stock method,?AnimGetRate@UMeshInstance@@UAEMPAX@Z,,,,UMeshInstance_AnimGetRate,agree,named
+class table,0x00167f00,9,MeshInstance,57,UMeshInstance,55,1.0000,stock method,?AnimGetNotifyTime@UMeshInstance@@UAEMPAXH@Z,,,,UMeshInstance_AnimGetNotifyTime,agree,named
 class table,0x00167f10,8,MeshInstance,58,UMeshInstance,56,1.0000,stock method,?AnimGetNotifyText@UMeshInstance@@UAEPBGPAXH@Z,,,,UMeshInstance_AnimGetNotifyText,agree,slot placeholder in the map
 class table,0x00167f20,,MeshInstance,54,UMeshInstance,52,1.0000,stock method,?AnimGetFrameCount@UMeshInstance@@UAEMPAX@Z,,,,UMeshInstance_AnimGetFrameCount,agree,refused: folded across methods
 class table,0x00167f30,8,MeshInstance,70,UMeshInstance,68,1.0000,stock method,?SetBlendParams@UMeshInstance@@UAEHHMMMVFName@@H@Z,,,,UMeshInstance_SetBlendParams,,slot placeholder in the map
 class table,0x00167f40,5,MeshInstance,47,UMeshInstance,45,1.0000,stock method,?PlayAnim@UMeshInstance@@UAEHHVFName@@MMH@Z,,,,UMeshInstance_PlayAnim,agree,refused: folded across methods
 class table,0x00167f50,5,Factory,32,UFactory,30,1.0000,stock method,?FactoryCreateNew@UFactory@@UAEPAVUObject@@PAVUClass@@PAV2@VFName@@K1PAVFFeedbackContext@@@Z,,,,UFactory_FactoryCreateNew,agree,refused: folded across methods
-class table,0x00167f60,,MeshInstance,80,UMeshInstance,78,0.9958,stock method,?InitSkeletalPhysics@UMeshInstance@@UAE_NXZ,,,,UMeshInstance_InitSkeletalPhysics,,not in the function map
-class table,0x00167f70,,MeshInstance,81,UMeshInstance,79,0.9958,stock method,?TickSkeletalPhysics@UMeshInstance@@UAE_NM@Z,,,,UMeshInstance_TickSkeletalPhysics,,not in the function map
-class table,0x00167f80,,MeshInstance,30,UMeshInstance,28,1.0000,stock method,?PointCheck@UMeshInstance@@UAEHAAUFCheckResult@@PAVAActor@@ABVFVector@@2K@Z,,,,UMeshInstance_PointCheck,agree,not in the function map
-class table,0x00167f90,,MeshInstance,31,UMeshInstance,29,1.0000,stock method,?LineCheck@UMeshInstance@@UAEHAAUFCheckResult@@PAVAActor@@ABVFVector@@22KK@Z,,,,UMeshInstance_LineCheck,agree,not in the function map
-class table,0x00167fa0,,MeshInstance,32,UMeshInstance,30,1.0000,stock method,?GetRenderBoundingBox@UMeshInstance@@UAE?AVFBox@@PBVAActor@@@Z,,,,UMeshInstance_GetRenderBoundingBox,agree,not in the function map
-class table,0x00167fd0,,MeshInstance,33,UMeshInstance,31,1.0000,stock method,?GetRenderBoundingSphere@UMeshInstance@@UAE?AVFSphere@@PBVAActor@@@Z,,,,UMeshInstance_GetRenderBoundingSphere,agree,not in the function map
-class table,0x00168000,,MeshInstance,84,UMeshInstance,82,1.0000,stock method,?GetCollisionBoundingBox@UMeshInstance@@UAE?AVFBox@@PBVAActor@@@Z,,,,UMeshInstance_GetCollisionBoundingBox,agree,not in the function map
+class table,0x00167f60,3,MeshInstance,80,UMeshInstance,78,1.0000,stock method,?InitSkeletalPhysics@UMeshInstance@@UAE_NXZ,,,,UMeshInstance_InitSkeletalPhysics,,named
+class table,0x00167f70,5,MeshInstance,81,UMeshInstance,79,1.0000,stock method,?TickSkeletalPhysics@UMeshInstance@@UAE_NM@Z,,,,UMeshInstance_TickSkeletalPhysics,,named
+class table,0x00167f80,15,MeshInstance,30,UMeshInstance,28,1.0000,stock method,?PointCheck@UMeshInstance@@UAEHAAUFCheckResult@@PAVAActor@@ABVFVector@@2K@Z,,,,UMeshInstance_PointCheck,agree,named
+class table,0x00167f90,15,MeshInstance,31,UMeshInstance,29,1.0000,stock method,?LineCheck@UMeshInstance@@UAEHAAUFCheckResult@@PAVAActor@@ABVFVector@@22KK@Z,,,,UMeshInstance_LineCheck,agree,named
+class table,0x00167fa0,35,MeshInstance,32,UMeshInstance,30,1.0000,stock method,?GetRenderBoundingBox@UMeshInstance@@UAE?AVFBox@@PBVAActor@@@Z,,,,UMeshInstance_GetRenderBoundingBox,agree,named
+class table,0x00167fd0,35,MeshInstance,33,UMeshInstance,31,1.0000,stock method,?GetRenderBoundingSphere@UMeshInstance@@UAE?AVFSphere@@PBVAActor@@@Z,,,,UMeshInstance_GetRenderBoundingSphere,agree,named
+class table,0x00168000,35,MeshInstance,84,UMeshInstance,82,1.0000,stock method,?GetCollisionBoundingBox@UMeshInstance@@UAE?AVFBox@@PBVAActor@@@Z,,,,UMeshInstance_GetCollisionBoundingBox,agree,named
 class table,0x00168030,35,MeshInstance,87,UMeshInstance,85,1.0000,stock method,?MeshToWorld@UMeshInstance@@UAE?AVFMatrix@@XZ,,,,UMeshInstance_MeshToWorld,agree,named
 class table,0x00168060,33,MeshInstance,3,UMeshInstance,3,1.0000,stock method,sub_Engine_23490,,,,,,refused: stock slot not exported
 class table,0x00168440,5,LodMeshInstance,11,ULodMeshInstance,11,1.0000,stock method,?Serialize@ULodMeshInstance@@UAEXAAVFArchive@@@Z,,,,ULodMeshInstance_Serialize,agree,refused: thunk
@@ -1005,9 +1005,9 @@ class table,0x00169950,33,TexPanner,3,UTexPanner,3,1.0000,stock method,sub_Engin
 class table,0x001699a0,17,Material,11,UMaterial,11,1.0000,stock method,?Serialize@UMaterial@@UAEXAAVFArchive@@@Z,,,,UMaterial_Serialize,agree,named
 class table,0x001699c0,27,Material,44,UMaterial,38,0.9940,stock method,?CheckFallback@UMaterial@@UAEPAV1@XZ,,,,UMaterial_CheckFallback,agree,named
 class table,0x00169db0,147,Shader,38,UShader,36,1.0000,stock method,?RequiredUVStreams@UShader@@UAEEXZ,,,,UShader_RequiredUVStreams,agree,named
-class table,0x00169e50,,Shader,36,UShader,34,1.0000,stock method,?RequiresSorting@UShader@@UAEHXZ,,,,UShader_RequiresSorting,agree,not in the function map
+class table,0x00169e50,39,Shader,36,UShader,34,1.0000,stock method,?RequiresSorting@UShader@@UAEHXZ,,,,UShader_RequiresSorting,agree,named
 class table,0x00169e80,161,Shader,39,UShader,37,1.0000,stock method,?RequiresNormal@UShader@@UAEHXZ,,,,UShader_RequiresNormal,,named
-class table,0x00169f30,,Shader,37,UShader,35,1.0000,stock method,?IsTransparent@UShader@@UAEHXZ,,,,UShader_IsTransparent,agree,not in the function map
+class table,0x00169f30,8,Shader,37,UShader,35,1.0000,stock method,?IsTransparent@UShader@@UAEHXZ,,,,UShader_IsTransparent,agree,named
 class table,0x00169f40,37,Shader,34,UShader,32,1.0000,stock method,?MaterialUSize@UShader@@UAEHXZ,,,,UShader_MaterialUSize,agree,slot placeholder in the map
 class table,0x00169f70,37,Shader,35,UShader,33,1.0000,stock method,?MaterialVSize@UShader@@UAEHXZ,,,,UShader_MaterialVSize,agree,slot placeholder in the map
 class table,0x00169fa0,111,Shader,18,UShader,18,1.0000,stock method,?PostEditChange@UShader@@UAEXXZ,,,,UShader_PostEditChange,agree,named
@@ -1029,8 +1029,8 @@ class table,0x0016a610,222,TexScaler,46,UTexScaler,40,1.0000,stock method,?GetMa
 class table,0x0016a6f0,29,TexOscillator,18,UTexOscillator,18,1.0000,stock method,?PostEditChange@UTexOscillator@@UAEXXZ,,,,UTexOscillator_PostEditChange,agree,named
 class table,0x0016a710,1335,TexOscillator,46,UTexOscillator,40,1.0000,stock method,?GetMatrix@UTexOscillator@@UAEPAVFMatrix@@M@Z,,,,UTexOscillator_GetMatrix,agree,named
 class table,0x0016ac70,,TexEnvMap,46,UTexEnvMap,40,1.0000,stock method,?GetMatrix@UTexEnvMap@@UAEPAVFMatrix@@M@Z,,,,UTexEnvMap_GetMatrix,agree,not in the function map
-class table,0x0016ad60,,FinalBlend,36,UFinalBlend,34,1.0000,stock method,?RequiresSorting@UFinalBlend@@UAEHXZ,,,,UFinalBlend_RequiresSorting,agree,not in the function map
-class table,0x0016ad90,,FinalBlend,37,UFinalBlend,35,1.0000,stock method,?IsTransparent@UFinalBlend@@UAEHXZ,,,,UFinalBlend_IsTransparent,agree,not in the function map
+class table,0x0016ad60,36,FinalBlend,36,UFinalBlend,34,1.0000,stock method,?RequiresSorting@UFinalBlend@@UAEHXZ,,,,UFinalBlend_RequiresSorting,agree,named
+class table,0x0016ad90,8,FinalBlend,37,UFinalBlend,35,1.0000,stock method,?IsTransparent@UFinalBlend@@UAEHXZ,,,,UFinalBlend_IsTransparent,agree,named
 class table,0x0016ada0,111,FinalBlend,18,UFinalBlend,18,1.0000,stock method,?PostEditChange@UFinalBlend@@UAEXXZ,,,,UFinalBlend_PostEditChange,agree,named
 class table,0x0016ae10,20,FinalBlend,31,UFinalBlend,29,1.0000,stock method,?GetValidated@UFinalBlend@@UAEHXZ,,,,UFinalBlend_GetValidated,agree,slot placeholder in the map
 class table,0x0016ae30,20,FinalBlend,32,UFinalBlend,30,1.0000,stock method,?SetValidated@UFinalBlend@@UAEXH@Z,,,,UFinalBlend_SetValidated,agree,slot placeholder in the map
@@ -1038,9 +1038,9 @@ class table,0x0016ae50,39,MaterialSequence,11,UMaterialSequence,11,1.0000,stock 
 class table,0x0016af90,69,BackBufferTexture,47,UTexture,41,1.0000,fork-class override,?Get@UTexture@@UAEPAVUBitmapMaterial@@NPAVUViewport@@@Z,,,,UBackBufferTexture_Get,agree,slot placeholder in the map
 class table,0x0016afd0,,BackBufferTexture,10,UTexture,10,1.0000,fork-class override,?Destroy@UTexture@@UAEXXZ,,,,UBackBufferTexture_Destroy,agree,not in the function map
 class table,0x0016b310,628,FadeColor,46,UFadeColor,40,1.0000,stock method,?GetColor@UFadeColor@@UAE?AVFColor@@M@Z,,,,UFadeColor_GetColor,agree,named
-class table,0x0016b6a0,,TexPannerTriggered,46,UTexPannerTriggered,40,1.0000,stock method,?GetMatrix@UTexPannerTriggered@@UAEPAVFMatrix@@M@Z,,,,UTexPannerTriggered_GetMatrix,agree,not in the function map
+class table,0x0016b6a0,115,TexPannerTriggered,46,UTexPannerTriggered,40,1.0000,stock method,?GetMatrix@UTexPannerTriggered@@UAEPAVFMatrix@@M@Z,,,,UTexPannerTriggered_GetMatrix,agree,named
 class table,0x0016b720,938,TexRotator,46,UTexRotator,40,1.0000,stock method,?GetMatrix@UTexRotator@@UAEPAVFMatrix@@M@Z,,,,UTexRotator_GetMatrix,agree,slot placeholder in the map
-class table,0x0016bad0,,TexOscillatorTriggered,46,UTexOscillatorTriggered,40,1.0000,stock method,?GetMatrix@UTexOscillatorTriggered@@UAEPAVFMatrix@@M@Z,,,,UTexOscillatorTriggered_GetMatrix,agree,not in the function map
+class table,0x0016bad0,132,TexOscillatorTriggered,46,UTexOscillatorTriggered,40,1.0000,stock method,?GetMatrix@UTexOscillatorTriggered@@UAEPAVFMatrix@@M@Z,,,,UTexOscillatorTriggered_GetMatrix,agree,named
 class table,0x0016bb60,43,TexCoordSource,18,UTexCoordSource,18,1.0000,stock method,?PostEditChange@UTexCoordSource@@UAEXXZ,,,,UTexCoordSource_PostEditChange,agree,named
 class table,0x0016bb90,38,MaterialSwitch,18,UMaterialSwitch,18,1.0000,stock method,?PostEditChange@UMaterialSwitch@@UAEXXZ,,,,UMaterialSwitch_PostEditChange,agree,named
 class table,0x0016bbc0,75,MaterialSequence,18,UMaterialSequence,18,1.0000,stock method,?PostEditChange@UMaterialSequence@@UAEXXZ,,,,UMaterialSequence_PostEditChange,agree,named
@@ -1057,13 +1057,13 @@ class table,0x0016fe00,20,TexCoordMaterial,35,UTexCoordMaterial,33,1.0000,stock 
 class table,0x0016fe20,33,TexCoordMaterial,3,UTexCoordMaterial,3,1.0000,stock method,sub_Engine_4fa0,,,,,,refused: stock slot not exported
 class table,0x0016fec0,33,VertexColor,3,UVertexColor,3,1.0000,stock method,sub_Engine_13e20,,,,,,refused: stock slot not exported
 class table,0x0016ff80,33,FadeColor,3,UFadeColor,3,1.0000,stock method,sub_Engine_142c0,,,,,,refused: stock slot not exported
-class table,0x00170020,,ConstantColor,46,UConstantColor,40,1.0000,stock method,?GetColor@UConstantColor@@UAE?AVFColor@@M@Z,,,,UConstantColor_GetColor,agree,not in the function map
+class table,0x00170020,12,ConstantColor,46,UConstantColor,40,1.0000,stock method,?GetColor@UConstantColor@@UAE?AVFColor@@M@Z,,,,UConstantColor_GetColor,agree,named
 class table,0x00170030,33,ConstantColor,3,UConstantColor,3,1.0000,stock method,sub_Engine_144f0,,,,,,refused: stock slot not exported
 class table,0x001700f0,33,Shader,3,UShader,3,1.0000,stock method,sub_Engine_14800,,,,,,refused: stock slot not exported
 class table,0x001701b0,33,OpacityModifier,3,UOpacityModifier,3,1.0000,stock method,sub_Engine_14d80,,,,,,refused: stock slot not exported
 class table,0x00170250,33,FinalBlend,3,UFinalBlend,3,1.0000,stock method,sub_Engine_151e0,,,,,,refused: stock slot not exported
 class table,0x00170310,33,TexCoordSource,3,UTexCoordSource,3,1.0000,stock method,sub_Engine_156c0,,,,,,refused: stock slot not exported
-class table,0x001703b0,,TexMatrix,46,UTexMatrix,40,1.0000,stock method,?GetMatrix@UTexMatrix@@UAEPAVFMatrix@@M@Z,,,,UTexMatrix_GetMatrix,agree,not in the function map
+class table,0x001703b0,6,TexMatrix,46,UTexMatrix,40,1.0000,stock method,?GetMatrix@UTexMatrix@@UAEPAVFMatrix@@M@Z,,,,UTexMatrix_GetMatrix,agree,named
 class table,0x001703c0,33,TexMatrix,3,UTexMatrix,3,1.0000,stock method,sub_Engine_15960,,,,,,refused: stock slot not exported
 class table,0x00170460,33,TexEnvMap,3,UTexEnvMap,3,1.0000,stock method,sub_Engine_15be0,,,,,,refused: stock slot not exported
 class table,0x00170520,33,TexOscillatorTriggered,3,UTexOscillatorTriggered,3,1.0000,stock method,sub_Engine_16220,,,,,,refused: stock slot not exported
@@ -1083,8 +1083,8 @@ class table,0x00170e10,5,BitmapMaterial,47,UBitmapMaterial,41,1.0000,stock metho
 class table,0x00170e20,33,ProxyBitmapMaterial,3,UProxyBitmapMaterial,3,1.0000,stock method,sub_Engine_4d20,,,,,,refused: stock slot not exported
 class table,0x00170fc0,33,MaterialSequence,3,UMaterialSequence,3,1.0000,stock method,sub_Engine_7fb40,,,,,,refused: stock slot not exported
 class table,0x00171070,33,MaterialSwitch,3,UMaterialSwitch,3,1.0000,stock method,sub_Engine_52e70,,,,,,refused: stock slot not exported
-class table,0x00171120,,MultiPassMaterial,34,UMaterial,32,1.0000,fork-class override,?MaterialUSize@UMaterial@@UAEHXZ,,,,UMultiPassMaterial_MaterialUSize,agree,not in the function map
-class table,0x00171160,,MultiPassMaterial,35,UMaterial,33,1.0000,fork-class override,?MaterialVSize@UMaterial@@UAEHXZ,,,,UMultiPassMaterial_MaterialVSize,agree,not in the function map
+class table,0x00171120,50,MultiPassMaterial,34,UMaterial,32,1.0000,fork-class override,?MaterialUSize@UMaterial@@UAEHXZ,,,,UMultiPassMaterial_MaterialUSize,agree,named
+class table,0x00171160,50,MultiPassMaterial,35,UMaterial,33,1.0000,fork-class override,?MaterialVSize@UMaterial@@UAEHXZ,,,,UMultiPassMaterial_MaterialVSize,agree,named
 class table,0x001711a0,33,MultiPassMaterial,3,UMaterial,3,1.0000,fork-class override,sub_Engine_4520,,,,,,refused: stock slot not exported
 class table,0x001712e0,7,BackBufferTexture,46,UTexture,40,1.0000,fork-class override,?GetRenderInterface@UTexture@@UAEPAVFBaseTexture@@XZ,,,,UBackBufferTexture_GetRenderInterface,agree,slot placeholder in the map
 class table,0x001712f0,33,BackBufferTexture,3,UTexture,3,1.0000,fork-class override,sub_Engine_83e70,,,,,,refused: stock slot not exported
@@ -1113,7 +1113,7 @@ class table,0x0017bea0,261,Mover,124,AMover,115,0.9997,stock method,?SetBrushRay
 class table,0x0017c260,10,Mover,53,AMover,51,1.0000,stock method,?ShouldTrace@AMover@@UAEHPAVAActor@@K@Z,,,,AMover_ShouldTrace,agree,slot placeholder in the map
 class table,0x0017c270,33,Mover,3,AMover,3,1.0000,stock method,sub_Engine_6d860,,,,,,refused: stock slot not exported
 class table,0x0017cba0,47,MovieTexture,10,UTexture,10,1.0000,fork-class override,?Destroy@UTexture@@UAEXXZ,,,,UMovieTexture_Destroy,agree,named
-class table,0x0017cbd0,,MovieTexture,18,UTexture,18,1.0000,fork-class override,?PostEditChange@UTexture@@UAEXXZ,,,,UMovieTexture_PostEditChange,agree,not in the function map
+class table,0x0017cbd0,8,MovieTexture,18,UTexture,18,1.0000,fork-class override,?PostEditChange@UTexture@@UAEXXZ,,,,UMovieTexture_PostEditChange,agree,named
 class table,0x0017ccd0,66,MovieTexture,52,UTexture,46,1.0000,fork-class override,?ConstantTimeTick@UTexture@@UAEXXZ,,,,UMovieTexture_ConstantTimeTick,agree,slot placeholder in the map
 class table,0x0017d530,33,Movie,3,UObject,3,1.0000,fork-class override,sub_Core_55630,,,,,,refused: stock slot not exported
 class table,0x0017d710,33,MovieTexture,3,UTexture,3,1.0000,fork-class override,sub_Engine_83e70,,,,,,refused: stock slot not exported
@@ -1139,23 +1139,23 @@ class table,0x0017dc60,39,WarpZoneMarker,131,AWarpZoneMarker,122,1.0000,stock me
 class table,0x0017dc90,36,NavigationPoint,130,ANavigationPoint,121,1.0000,stock method,?ShouldBeBased@ANavigationPoint@@UAEHXZ,,,,ANavigationPoint_ShouldBeBased,,named
 class table,0x0017dcc0,3,FlyingPathNode,130,AFlyingPathNode,121,1.0000,stock method,?ShouldBeBased@AFlyingPathNode@@UAEHXZ,,,,AFlyingPathNode_ShouldBeBased,,slot placeholder in the map
 class table,0x0017dcd0,67,Door,111,ADoor,102,1.0000,stock method,?PrePath@ADoor@@UAEXXZ,,,,ADoor_PrePath,agree,named
-class table,0x0017dd20,,Door,112,ADoor,103,1.0000,stock method,?PostPath@ADoor@@UAEXXZ,,,,ADoor_PostPath,agree,not in the function map
+class table,0x0017dd20,54,Door,112,ADoor,103,1.0000,stock method,?PostPath@ADoor@@UAEXXZ,,,,ADoor_PostPath,agree,named
 class table,0x0017dd60,439,JumpDest,127,AJumpDest,118,1.0000,stock method,?SetupForcedPath@AJumpDest@@UAEXPAVAPawn@@PAVUReachSpec@@@Z,,,agree,AJumpDest_SetupForcedPath,agree,named
 class table,0x0017df20,91,NavigationPoint,134,ANavigationPoint,125,0.9999,stock method,?ClearForPathFinding@ANavigationPoint@@UAEXXZ,,,,ANavigationPoint_ClearForPathFinding,agree,named
 class table,0x0017df80,531,NavigationPoint,129,ANavigationPoint,120,1.0000,stock method,?FindBase@ANavigationPoint@@UAEXXZ,,,,ANavigationPoint_FindBase,agree,named
 class table,0x0017e1a0,40,Door,129,ADoor,120,1.0000,stock method,?FindBase@ADoor@@UAEXXZ,,,,ADoor_FindBase,agree,slot placeholder in the map
 class table,0x0017e1d0,14,FlyingPathNode,100,AFlyingPathNode,93,1.0000,stock method,?NoReachDistance@AFlyingPathNode@@UAEHXZ,,,,AFlyingPathNode_NoReachDistance,,slot placeholder in the map
-class table,0x0017e1e0,,FlyingPathNode,136,AFlyingPathNode,127,1.0000,stock method,?BigAnchor@AFlyingPathNode@@UAEHPAVAPawn@@VFVector@@@Z,,,,AFlyingPathNode_BigAnchor,,not in the function map
+class table,0x0017e1e0,43,FlyingPathNode,136,AFlyingPathNode,127,1.0000,stock method,?BigAnchor@AFlyingPathNode@@UAEHPAVAPawn@@VFVector@@@Z,,,,AFlyingPathNode_BigAnchor,,named
 class table,0x0017e210,6,Ladder,100,ALadder,93,1.0000,stock method,?NoReachDistance@ALadder@@UAEHXZ,,,,ALadder_NoReachDistance,,slot placeholder in the map
-class table,0x0017e220,,Triggers,99,ATriggers,92,1.0000,stock method,?ReachedBy@ATriggers@@UAEHPAVAPawn@@VFVector@@@Z,,,,ATriggers_ReachedBy,,not in the function map
-class table,0x0017e240,,Teleporter,99,ATeleporter,92,1.0000,stock method,?ReachedBy@ATeleporter@@UAEHPAVAPawn@@VFVector@@@Z,,,,ATeleporter_ReachedBy,,not in the function map
-class table,0x0017e260,,Teleporter,100,ATeleporter,93,1.0000,stock method,?NoReachDistance@ATeleporter@@UAEHXZ,,,,ATeleporter_NoReachDistance,,not in the function map
+class table,0x0017e220,30,Triggers,99,ATriggers,92,1.0000,stock method,?ReachedBy@ATriggers@@UAEHPAVAPawn@@VFVector@@@Z,,,,ATriggers_ReachedBy,,named
+class table,0x0017e240,30,Teleporter,99,ATeleporter,92,1.0000,stock method,?ReachedBy@ATeleporter@@UAEHPAVAPawn@@VFVector@@@Z,,,,ATeleporter_ReachedBy,,named
+class table,0x0017e260,28,Teleporter,100,ATeleporter,93,1.0000,stock method,?NoReachDistance@ATeleporter@@UAEHXZ,,,,ATeleporter_NoReachDistance,,named
 class table,0x0017e350,343,RoadPathNode,123,ARoadPathNode,114,1.0000,stock method,?ProscribedPathTo@ARoadPathNode@@UAEHPAVANavigationPoint@@@Z,,,,ARoadPathNode_ProscribedPathTo,agree,named
 class table,0x0017e4f0,58,Ladder,123,ALadder,114,1.0000,stock method,?ProscribedPathTo@ALadder@@UAEHPAVANavigationPoint@@@Z,,,,ALadder_ProscribedPathTo,agree,slot placeholder in the map
 class table,0x0017e530,2586,FlyingPathNode,126,AFlyingPathNode,117,1.0000,stock method,?InitForPathFinding@AFlyingPathNode@@UAEXXZ,,,,AFlyingPathNode_InitForPathFinding,agree,named
 class table,0x0017ef50,338,Door,126,ADoor,117,1.0000,stock method,?InitForPathFinding@ADoor@@UAEXXZ,,,agree,ADoor_InitForPathFinding,agree,slot placeholder in the map
 class table,0x0017f0b0,349,Ladder,126,ALadder,117,1.0000,stock method,?InitForPathFinding@ALadder@@UAEXXZ,,,agree,ALadder_InitForPathFinding,agree,named
-class table,0x0017f210,,Door,125,ADoor,116,1.0000,stock method,?PostaddReachSpecs@ADoor@@UAEXPAVAPawn@@@Z,,,,ADoor_PostaddReachSpecs,agree,not in the function map
+class table,0x0017f210,147,Door,125,ADoor,116,1.0000,stock method,?PostaddReachSpecs@ADoor@@UAEXPAVAPawn@@@Z,,,,ADoor_PostaddReachSpecs,agree,named
 class table,0x0017f2b0,399,LiftCenter,129,ALiftCenter,120,1.0000,stock method,?FindBase@ALiftCenter@@UAEXXZ,,,agree,ALiftCenter_FindBase,agree,slot placeholder in the map
 class table,0x0017f6c0,149,FlyingPathNode,99,AFlyingPathNode,92,1.0000,stock method,?ReachedBy@AFlyingPathNode@@UAEHPAVAPawn@@VFVector@@@Z,,,,AFlyingPathNode_ReachedBy,,slot placeholder in the map
 class table,0x0017f760,137,Ladder,99,ALadder,92,1.0000,stock method,?ReachedBy@ALadder@@UAEHPAVAPawn@@VFVector@@@Z,,,,ALadder_ReachedBy,,slot placeholder in the map
@@ -1164,7 +1164,7 @@ class table,0x0017fd50,140,JumpDest,132,AJumpDest,123,1.0000,stock method,?Revie
 class table,0x0017fde0,79,PathNode,132,APathNode,123,1.0000,stock method,?ReviewPath@APathNode@@UAEHPAVAPawn@@@Z,,,,APathNode_ReviewPath,agree,named
 class table,0x0017fe30,379,PathNode,133,APathNode,124,1.0000,stock method,?CheckSymmetry@APathNode@@UAEXPAVANavigationPoint@@@Z,,,agree,APathNode_CheckSymmetry,agree,slot placeholder in the map
 class table,0x001800d0,1328,NavigationPoint,124,ANavigationPoint,115,1.0000,stock method,?addReachSpecs@ANavigationPoint@@UAEXPAVAPawn@@H@Z,,,agree,ANavigationPoint_addReachSpecs,agree,named
-class table,0x00180600,,FlyingPathNode,124,AFlyingPathNode,115,1.0000,stock method,?addReachSpecs@AFlyingPathNode@@UAEXPAVAPawn@@H@Z,,,,AFlyingPathNode_addReachSpecs,agree,not in the function map
+class table,0x00180600,3078,FlyingPathNode,124,AFlyingPathNode,115,1.0000,stock method,?addReachSpecs@AFlyingPathNode@@UAEXPAVAPawn@@H@Z,,,agree,AFlyingPathNode_addReachSpecs,agree,named
 class table,0x00181210,1542,LiftCenter,124,ALiftCenter,115,1.0000,stock method,?addReachSpecs@ALiftCenter@@UAEXPAVAPawn@@H@Z,,,agree,ALiftCenter_addReachSpecs,agree,already named
 class table,0x00181820,592,Ladder,124,ALadder,115,1.0000,stock method,?addReachSpecs@ALadder@@UAEXPAVAPawn@@H@Z,,,,ALadder_addReachSpecs,agree,named
 class table,0x00181a70,508,Teleporter,124,ATeleporter,115,1.0000,stock method,?addReachSpecs@ATeleporter@@UAEXPAVAPawn@@H@Z,,,,ATeleporter_addReachSpecs,agree,slot placeholder in the map
@@ -1198,7 +1198,7 @@ class table,0x0018a900,11156,ParticleEmitter,37,UParticleEmitter,35,1.0000,stock
 class table,0x0018d8a0,353,Emitter,124,AEmitter,115,0.9996,stock method,?CheckForProjectors@AEmitter@@UAEHXZ,,,,AEmitter_CheckForProjectors,agree,named
 class table,0x0018da10,85,Emitter,40,AEmitter,39,1.0000,stock method,?Spawned@AEmitter@@UAEXXZ,,,,AEmitter_Spawned,agree,named
 class table,0x0018da70,106,Emitter,51,AEmitter,49,1.0000,stock method,?PostScriptDestroyed@AEmitter@@UAEXXZ,,,,AEmitter_PostScriptDestroyed,,named
-class table,0x0018dae0,,Emitter,125,AEmitter,116,0.9998,stock method,?Kill@AEmitter@@UAEXXZ,,,,AEmitter_Kill,agree,not in the function map
+class table,0x0018dae0,155,Emitter,125,AEmitter,116,0.9998,stock method,?Kill@AEmitter@@UAEXXZ,,,,AEmitter_Kill,agree,named
 class table,0x0018db80,2758,Emitter,35,AEmitter,34,1.0000,stock method,?Tick@AEmitter@@UAEHMW4ELevelTick@@@Z,,,,AEmitter_Tick,agree,slot placeholder in the map
 class table,0x0018e970,957,Emitter,123,AEmitter,114,0.9997,stock method,?Initialize@AEmitter@@UAEXXZ,,,,AEmitter_Initialize,agree,named
 class table,0x0018ef70,33,ParticleMaterial,3,UParticleMaterial,3,1.0000,stock method,sub_Engine_32330,,,,,,refused: stock slot not exported
@@ -1287,11 +1287,11 @@ class table,0x001b97f0,33,PSUseTexIndexMaterial,3,URenderedMaterial,3,1.0000,for
 class table,0x001b9890,33,PSLuminanceTexIndexMaterial,3,URenderedMaterial,3,1.0000,fork-class override,sub_Engine_4780,,,,,,refused: stock slot not exported
 class table,0x001b9930,33,PSBloomSelectMaterial,3,URenderedMaterial,3,1.0000,fork-class override,sub_Engine_4780,,,,,,refused: stock slot not exported
 class table,0x001b9cc0,38,PSDepthOfFieldMaterial,10,URenderedMaterial,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,UPSDepthOfFieldMaterial_Destroy,agree,named
-class table,0x001b9d10,,PSMotionBlurMaterial,10,URenderedMaterial,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,UPSMotionBlurMaterial_Destroy,agree,not in the function map
+class table,0x001b9d10,5,PSMotionBlurMaterial,10,URenderedMaterial,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,UPSMotionBlurMaterial_Destroy,agree,named
 class table,0x001b9d60,31,PSRefractionMaterial,10,URenderedMaterial,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,UPSRefractionMaterial_Destroy,agree,named
-class table,0x001b9dd0,,PSDistortionBaseMaterial,10,URenderedMaterial,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,UPSDistortionBaseMaterial_Destroy,agree,not in the function map
-class table,0x001bd540,,PSWater,34,URenderedMaterial,32,1.0000,fork-class override,?MaterialUSize@UMaterial@@UAEHXZ,,,,UPSWater_MaterialUSize,agree,not in the function map
-class table,0x001bd560,,PSWater,35,URenderedMaterial,33,1.0000,fork-class override,?MaterialVSize@UMaterial@@UAEHXZ,,,,UPSWater_MaterialVSize,agree,not in the function map
+class table,0x001b9dd0,5,PSDistortionBaseMaterial,10,URenderedMaterial,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,UPSDistortionBaseMaterial_Destroy,agree,named
+class table,0x001bd540,23,PSWater,34,URenderedMaterial,32,1.0000,fork-class override,?MaterialUSize@UMaterial@@UAEHXZ,,,,UPSWater_MaterialUSize,agree,named
+class table,0x001bd560,23,PSWater,35,URenderedMaterial,33,1.0000,fork-class override,?MaterialVSize@UMaterial@@UAEHXZ,,,,UPSWater_MaterialVSize,agree,named
 class table,0x001bd580,33,PSWater,3,URenderedMaterial,3,1.0000,fork-class override,sub_Engine_4780,,,,,,refused: stock slot not exported
 class table,0x001bd600,33,PSMotionBlurMaterial,3,URenderedMaterial,3,1.0000,fork-class override,sub_Engine_4780,,,,,,refused: stock slot not exported
 class table,0x001bd710,33,PSVDM,3,URenderedMaterial,3,1.0000,fork-class override,sub_Engine_4780,,,,,,refused: stock slot not exported
@@ -1304,7 +1304,7 @@ class table,0x001bdcd0,23,Player,11,UObject,11,1.0000,fork-class override,?Seria
 class table,0x001bdcf0,92,Player,10,UObject,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,UPlayer_Destroy,agree,named
 class table,0x001bfe80,33,PlayerProfile,3,UObject,3,1.0000,fork-class override,sub_Core_55630,,,,,,refused: stock slot not exported
 class table,0x001c0450,27,StatsQuery,10,UObject,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,UStatsQuery_Destroy,agree,named
-class table,0x001c04f0,,StatsWrite,10,UObject,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,UStatsWrite_Destroy,agree,not in the function map
+class table,0x001c04f0,5,StatsWrite,10,UObject,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,UStatsWrite_Destroy,agree,named
 class table,0x001c5fa0,33,PlayerStats,3,UObject,3,1.0000,fork-class override,sub_Core_55630,,,,,,refused: stock slot not exported
 class table,0x001c6030,33,StatsQuery,3,UObject,3,1.0000,fork-class override,sub_Core_55630,,,,,,refused: stock slot not exported
 class table,0x001c60f0,33,StatsWrite,3,UObject,3,1.0000,fork-class override,sub_Core_55630,,,,,,refused: stock slot not exported
@@ -1322,7 +1322,7 @@ class table,0x001cac90,1741,Primitive,31,UPrimitive,29,1.0000,stock method,?Line
 class table,0x001cb660,33,ProjectorMaterial,3,UProjectorMaterial,3,1.0000,stock method,sub_Engine_13970,,,,,,refused: stock slot not exported
 class table,0x001cb700,5,ProjectorPrimitive,35,UProjectorPrimitive,33,1.0000,stock method,?UseCylinderCollision@UProjectorPrimitive@@UAEHPBVAActor@@@Z,,,,UProjectorPrimitive_UseCylinderCollision,agree,slot placeholder in the map
 class table,0x001cb710,30,ProjectorPrimitive,34,UProjectorPrimitive,32,1.0000,stock method,?GetCollisionBoundingBox@UProjectorPrimitive@@UBE?AVFBox@@PBVAActor@@@Z,,,,UProjectorPrimitive_GetCollisionBoundingBox,agree,slot placeholder in the map
-class table,0x001cb730,,ProjectorPrimitive,10,UProjectorPrimitive,10,1.0000,stock method,?Destroy@UProjectorPrimitive@@UAEXXZ,,,,UProjectorPrimitive_Destroy,agree,not in the function map
+class table,0x001cb730,15,ProjectorPrimitive,10,UProjectorPrimitive,10,1.0000,stock method,?Destroy@UProjectorPrimitive@@UAEXXZ,,,,UProjectorPrimitive_Destroy,agree,named
 class table,0x001cbb90,26,Projector,53,AProjector,51,1.0000,stock method,?ShouldTrace@AProjector@@UAEHPAVAActor@@K@Z,,,,AProjector_ShouldTrace,agree,slot placeholder in the map
 class table,0x001cc3b0,93,Projector,127,AProjector,118,1.0000,stock method,?UpdateParticleMaterial@AProjector@@UAEXPAVUParticleMaterial@@H@Z,,,,AProjector_UpdateParticleMaterial,agree,slot placeholder in the map
 class table,0x001cc410,7004,Projector,126,AProjector,117,0.9999,stock method,?CalcMatrix@AProjector@@UAEXXZ,,,,AProjector_CalcMatrix,agree,slot placeholder in the map
@@ -1339,7 +1339,7 @@ class table,0x001d0c60,34,Projector,18,AProjector,18,1.0000,stock method,?PostEd
 class table,0x001d0c90,29,Projector,37,AProjector,36,1.0000,stock method,?PostEditLoad@AProjector@@UAEXXZ,,,,AProjector_PostEditLoad,agree,named
 class table,0x001d0cb0,92,Projector,36,AProjector,35,1.0000,stock method,?PostEditMove@AProjector@@UAEXXZ,,,,AProjector_PostEditMove,agree,named
 class table,0x001d0d10,21,Projector,10,AProjector,10,1.0000,stock method,?Destroy@AProjector@@UAEXXZ,,,,AProjector_Destroy,agree,named
-class table,0x001d0d30,,Projector,66,AProjector,63,1.0000,stock method,?TickSpecial@AProjector@@UAEXM@Z,,,,AProjector_TickSpecial,agree,not in the function map
+class table,0x001d0d30,20,Projector,66,AProjector,63,1.0000,stock method,?TickSpecial@AProjector@@UAEXM@Z,,,,AProjector_TickSpecial,agree,named
 class table,0x001d0d50,33,Projector,3,AProjector,3,1.0000,stock method,sub_Engine_6c780,,,,,,refused: stock slot not exported
 class table,0x001d9f20,50,Emitter,70,AEmitter,67,1.0000,stock method,?RenderEditorInfo@AEmitter@@UAEXPAVFLevelSceneNode@@PAVFRenderInterface@@PAVFDynamicActor@@@Z,,,,AEmitter_RenderEditorInfo,agree,slot placeholder in the map
 class table,0x001d9f60,50,FluidSurfaceInfo,70,AFluidSurfaceInfo,67,1.0000,stock method,?RenderEditorInfo@AFluidSurfaceInfo@@UAEXPAVFLevelSceneNode@@PAVFRenderInterface@@PAVFDynamicActor@@@Z,,,,AFluidSurfaceInfo_RenderEditorInfo,agree,slot placeholder in the map
@@ -1378,11 +1378,11 @@ class table,0x001ecee0,32,VertexStreamPosNormTex,11,UVertexStreamPosNormTex,11,1
 class table,0x001ed040,33,VertexStreamPosNormTex,3,UVertexStreamPosNormTex,3,1.0000,stock method,sub_Engine_4f120,,,,,,refused: stock slot not exported
 class table,0x001ed0f0,33,SkinVertexBuffer,3,USkinVertexBuffer,3,1.0000,stock method,sub_Engine_4f300,,,,,,refused: stock slot not exported
 class table,0x00203810,33,MeshObject,3,UMeshObject,3,1.0000,stock method,sub_Engine_1b330,,,,,,refused: stock slot not exported
-class table,0x00203f80,,MatAction,18,UMatAction,18,1.0000,stock method,?PostEditChange@UMatAction@@UAEXXZ,,,,UMatAction_PostEditChange,agree,not in the function map
+class table,0x00203f80,5,MatAction,18,UMatAction,18,1.0000,stock method,?PostEditChange@UMatAction@@UAEXXZ,,,,UMatAction_PostEditChange,agree,named
 class table,0x00203f90,30,MatAction,9,UMatAction,9,1.0000,stock method,?PostLoad@UMatAction@@UAEXXZ,,,,UMatAction_PostLoad,agree,named
 class table,0x00203fb0,30,SubActionOrientation,9,USubActionOrientation,9,1.0000,stock method,?PostLoad@USubActionOrientation@@UAEXXZ,,,,USubActionOrientation_PostLoad,agree,named
 class table,0x00203fd0,5,MatSubAction,18,UMatSubAction,18,1.0000,stock method,?PostEditChange@UMatSubAction@@UAEXXZ,,,,UMatSubAction_PostEditChange,agree,refused: thunk
-class table,0x00203fe0,,InterpolationPoint,18,AInterpolationPoint,18,1.0000,stock method,?PostEditChange@AInterpolationPoint@@UAEXXZ,,,,AInterpolationPoint_PostEditChange,agree,not in the function map
+class table,0x00203fe0,5,InterpolationPoint,18,AInterpolationPoint,18,1.0000,stock method,?PostEditChange@AInterpolationPoint@@UAEXXZ,,,,AInterpolationPoint_PostEditChange,agree,named
 class table,0x00203ff0,1,InterpolationPoint,36,AInterpolationPoint,35,1.0000,stock method,?PostEditMove@AInterpolationPoint@@UAEXXZ,,,,AInterpolationPoint_PostEditMove,agree,slot placeholder in the map
 class table,0x00204180,181,MatSubAction,30,UMatSubAction,28,1.0000,stock method,?Update@UMatSubAction@@UAEHMPAVASceneManager@@@Z,,,,UMatSubAction_Update,agree,named
 class table,0x00204240,20,MatSubAction,32,UMatSubAction,30,1.0000,stock method,?IsRunning@UMatSubAction@@UAEHXZ,,,,UMatSubAction_IsRunning,agree,named
@@ -1471,10 +1471,10 @@ class table,0x00220c60,32,SkeletalMeshInstance,51,USkeletalMeshInstance,49,1.000
 class table,0x00220c80,23,SkeletalMeshInstance,54,USkeletalMeshInstance,52,1.0000,stock method,?AnimGetFrameCount@USkeletalMeshInstance@@UAEMPAX@Z,,,,USkeletalMeshInstance_AnimGetFrameCount,agree,slot placeholder in the map
 class table,0x00220ca0,23,SkeletalMeshInstance,55,USkeletalMeshInstance,53,1.0000,stock method,?AnimGetRate@USkeletalMeshInstance@@UAEMPAX@Z,,,,USkeletalMeshInstance_AnimGetRate,agree,slot placeholder in the map
 class table,0x00220cc0,19,SkeletalMeshInstance,56,USkeletalMeshInstance,54,1.0000,stock method,?AnimGetNotifyCount@USkeletalMeshInstance@@UAEHPAX@Z,,,,USkeletalMeshInstance_AnimGetNotifyCount,agree,slot placeholder in the map
-class table,0x00220ce0,,SkeletalMesh,32,USkeletalMesh,30,1.0000,stock method,?GetRenderBoundingBox@USkeletalMesh@@UAE?AVFBox@@PBVAActor@@@Z,,,,USkeletalMesh_GetRenderBoundingBox,agree,not in the function map
-class table,0x00220d10,,SkeletalMesh,33,USkeletalMesh,31,1.0000,stock method,?GetRenderBoundingSphere@USkeletalMesh@@UAE?AVFSphere@@PBVAActor@@@Z,,,,USkeletalMesh_GetRenderBoundingSphere,agree,not in the function map
-class table,0x00220d40,,SkeletalMeshInstance,32,USkeletalMeshInstance,30,1.0000,stock method,?GetRenderBoundingBox@USkeletalMeshInstance@@UAE?AVFBox@@PBVAActor@@@Z,,,,USkeletalMeshInstance_GetRenderBoundingBox,agree,not in the function map
-class table,0x00220d70,,SkeletalMeshInstance,33,USkeletalMeshInstance,31,1.0000,stock method,?GetRenderBoundingSphere@USkeletalMeshInstance@@UAE?AVFSphere@@PBVAActor@@@Z,,,,USkeletalMeshInstance_GetRenderBoundingSphere,agree,not in the function map
+class table,0x00220ce0,36,SkeletalMesh,32,USkeletalMesh,30,1.0000,stock method,?GetRenderBoundingBox@USkeletalMesh@@UAE?AVFBox@@PBVAActor@@@Z,,,,USkeletalMesh_GetRenderBoundingBox,agree,named
+class table,0x00220d10,36,SkeletalMesh,33,USkeletalMesh,31,1.0000,stock method,?GetRenderBoundingSphere@USkeletalMesh@@UAE?AVFSphere@@PBVAActor@@@Z,,,,USkeletalMesh_GetRenderBoundingSphere,agree,named
+class table,0x00220d40,33,SkeletalMeshInstance,32,USkeletalMeshInstance,30,1.0000,stock method,?GetRenderBoundingBox@USkeletalMeshInstance@@UAE?AVFBox@@PBVAActor@@@Z,,,,USkeletalMeshInstance_GetRenderBoundingBox,agree,named
+class table,0x00220d70,50,SkeletalMeshInstance,33,USkeletalMeshInstance,31,1.0000,stock method,?GetRenderBoundingSphere@USkeletalMeshInstance@@UAE?AVFSphere@@PBVAActor@@@Z,,,,USkeletalMeshInstance_GetRenderBoundingSphere,agree,named
 class table,0x002212e0,4,AnimNotify,18,UAnimNotify,18,1.0000,stock method,?PostEditChange@UAnimNotify@@UAEXXZ,,,,UAnimNotify_PostEditChange,agree,named
 class table,0x00221400,54,AnimNotify_Script,30,UAnimNotify_Script,28,1.0000,stock method,?Notify@UAnimNotify_Script@@UAEXPAVUMeshInstance@@PAVAActor@@@Z,,,,UAnimNotify_Script_Notify,agree,named
 class table,0x00221440,57,AnimNotify_Scripted,30,UAnimNotify_Scripted,28,1.0000,stock method,?Notify@UAnimNotify_Scripted@@UAEXPAVUMeshInstance@@PAVAActor@@@Z,,,,UAnimNotify_Scripted_Notify,agree,slot placeholder in the map
@@ -1483,7 +1483,7 @@ class table,0x00221510,113,MeshAnimation,35,UMeshAnimation,33,0.9999,stock metho
 class table,0x00221590,71,MeshAnimation,36,UMeshAnimation,34,0.9999,stock method,?SequenceMemFootprint@UMeshAnimation@@UAEHVFName@@@Z,,,,UMeshAnimation_SequenceMemFootprint,agree,named
 class table,0x002215e0,757,MeshAnimation,33,UMeshAnimation,31,1.0000,stock method,?AdjustMovement@UMeshAnimation@@UAEHVFName@@VFCoords@@@Z,,,,UMeshAnimation_AdjustMovement,agree,slot placeholder in the map
 class table,0x00221b50,106,SkeletalMeshInstance,78,USkeletalMeshInstance,76,1.0000,stock method,?MatchRefBone@USkeletalMeshInstance@@UAEHVFName@@@Z,,,,USkeletalMeshInstance_MatchRefBone,,named
-class table,0x00221bc0,,SkeletalMeshInstance,89,USkeletalMeshInstance,87,1.0000,stock method,?SetScale@USkeletalMeshInstance@@UAEXVFVector@@@Z,,,,USkeletalMeshInstance_SetScale,agree,not in the function map
+class table,0x00221bc0,147,SkeletalMeshInstance,89,USkeletalMeshInstance,87,1.0000,stock method,?SetScale@USkeletalMeshInstance@@UAEXVFVector@@@Z,,,,USkeletalMeshInstance_SetScale,agree,named
 class table,0x00221cd0,91,SkeletalMeshInstance,60,USkeletalMeshInstance,58,1.0000,stock method,?IsAnimating@USkeletalMeshInstance@@UAEHH@Z,,,,USkeletalMeshInstance_IsAnimating,agree,slot placeholder in the map
 class table,0x00221d30,179,SkeletalMeshInstance,62,USkeletalMeshInstance,60,1.0000,stock method,?FreezeAnimAt@USkeletalMeshInstance@@UAEHMH@Z,,,,USkeletalMeshInstance_FreezeAnimAt,agree,slot placeholder in the map
 class table,0x00221df0,72,SkeletalMeshInstance,63,USkeletalMeshInstance,61,1.0000,stock method,?IsAnimTweening@USkeletalMeshInstance@@UAEHH@Z,,,,USkeletalMeshInstance_IsAnimTweening,agree,slot placeholder in the map
@@ -1499,7 +1499,7 @@ class table,0x00222190,261,SkeletalMeshInstance,76,USkeletalMeshInstance,74,1.00
 class table,0x00222620,1501,SkeletalMeshInstance,47,USkeletalMeshInstance,45,1.0000,stock method,?PlayAnim@USkeletalMeshInstance@@UAEHHVFName@@MMH@Z,,,,USkeletalMeshInstance_PlayAnim,agree,named
 class table,0x00222c00,125,SkeletalMeshInstance,92,USkeletalMeshInstance,90,0.9999,stock method,?ActualizeAnimLinkups@USkeletalMeshInstance@@UAEXXZ,,,,USkeletalMeshInstance_ActualizeAnimLinkups,agree,slot placeholder in the map
 class table,0x00222d60,193,SkeletalMeshInstance,70,USkeletalMeshInstance,68,1.0000,stock method,?SetBlendParams@USkeletalMeshInstance@@UAEHHMMMVFName@@H@Z,,,agree,USkeletalMeshInstance_SetBlendParams,,slot placeholder in the map
-class table,0x00222e30,113,SkeletalMeshInstance,95,USkeletalMeshInstance,93,0.9997,stock method,?CurrentSkelAnim@USkeletalMeshInstance@@UAEPAVUMeshAnimation@@H@Z,,,,USkeletalMeshInstance_CurrentSkelAnim,agree,named
+class table,0x00222e30,113,SkeletalMeshInstance,95,USkeletalMeshInstance,93,0.9998,stock method,?CurrentSkelAnim@USkeletalMeshInstance@@UAEPAVUMeshAnimation@@H@Z,,,,USkeletalMeshInstance_CurrentSkelAnim,agree,named
 class table,0x00222eb0,49,SkeletalMeshInstance,48,USkeletalMeshInstance,46,1.0000,stock method,?GetAnimCount@USkeletalMeshInstance@@UAEHXZ,,,,USkeletalMeshInstance_GetAnimCount,agree,named
 class table,0x00222ef0,83,SkeletalMeshInstance,49,USkeletalMeshInstance,47,1.0000,stock method,?GetAnimIndexed@USkeletalMeshInstance@@UAEPAXH@Z,,,,USkeletalMeshInstance_GetAnimIndexed,agree,named
 class table,0x00222f50,122,SkeletalMeshInstance,50,USkeletalMeshInstance,48,1.0000,stock method,?GetAnimNamed@USkeletalMeshInstance@@UAEPAXVFName@@@Z,,,,USkeletalMeshInstance_GetAnimNamed,agree,slot placeholder in the map
@@ -1509,7 +1509,7 @@ class table,0x00223030,41,SkeletalMeshInstance,58,USkeletalMeshInstance,56,1.000
 class table,0x00223060,30,SkeletalMeshInstance,59,USkeletalMeshInstance,57,1.0000,stock method,?AnimGetNotifyObject@USkeletalMeshInstance@@UAEPAVUAnimNotify@@PAXH@Z,,,,USkeletalMeshInstance_AnimGetNotifyObject,agree,slot placeholder in the map
 class table,0x00223080,98,SkeletalMeshInstance,93,USkeletalMeshInstance,91,0.9999,stock method,?FindAnimObjectForSequence@USkeletalMeshInstance@@UAEPAVUMeshAnimation@@VFName@@@Z,,,,USkeletalMeshInstance_FindAnimObjectForSequence,agree,named
 class table,0x002230f0,436,SkeletalMeshInstance,83,USkeletalMeshInstance,81,1.0000,stock method,?AnimForcePose@USkeletalMeshInstance@@UAEHVFName@@MMH@Z,,,,USkeletalMeshInstance_AnimForcePose,agree,named
-class table,0x00224ae0,,SkeletalMeshInstance,97,USkeletalMeshInstance,95,0.9989,stock method,?ActiveVertStreamSize@USkeletalMeshInstance@@UAEHXZ,,,,USkeletalMeshInstance_ActiveVertStreamSize,agree,not in the function map
+class table,0x00224ae0,38,SkeletalMeshInstance,97,USkeletalMeshInstance,95,0.9999,stock method,?ActiveVertStreamSize@USkeletalMeshInstance@@UAEHXZ,,,,USkeletalMeshInstance_ActiveVertStreamSize,agree,named
 class table,0x00224b50,1332,SkeletalMeshInstance,87,USkeletalMeshInstance,85,1.0000,stock method,?MeshToWorld@USkeletalMeshInstance@@UAE?AVFMatrix@@XZ,,,,USkeletalMeshInstance_MeshToWorld,agree,slot placeholder in the map
 class table,0x00225390,137,SkeletalMeshInstance,82,USkeletalMeshInstance,80,1.0000,stock method,?SetAnimFrame@USkeletalMeshInstance@@UAEXHMH@Z,,,,USkeletalMeshInstance_SetAnimFrame,agree,slot placeholder in the map
 class table,0x00225750,122,AnimNotify_DestroyEffect,30,UAnimNotify_DestroyEffect,28,1.0000,stock method,?Notify@UAnimNotify_DestroyEffect@@UAEXPAVUMeshInstance@@PAVAActor@@@Z,,,,UAnimNotify_DestroyEffect_Notify,agree,named
@@ -1521,7 +1521,7 @@ class table,0x002264d0,43,SkeletalMeshInstance,53,USkeletalMeshInstance,51,1.000
 class table,0x002284f0,298,AnimNotify_MatSubAction,30,UAnimNotify_MatSubAction,28,1.0000,stock method,?Notify@UAnimNotify_MatSubAction@@UAEXPAVUMeshInstance@@PAVAActor@@@Z,,,agree,UAnimNotify_MatSubAction_Notify,agree,slot placeholder in the map
 class table,0x0022c680,245,SkeletalMeshInstance,11,USkeletalMeshInstance,11,1.0000,stock method,?Serialize@USkeletalMeshInstance@@UAEXAAVFArchive@@@Z,,,,USkeletalMeshInstance_Serialize,agree,named
 class table,0x0022c810,342,SkeletalMeshInstance,91,USkeletalMeshInstance,89,1.0000,stock method,?GetMeshVerts@USkeletalMeshInstance@@UAEXPAVAActor@@PAVFVector@@HAAH@Z,,,agree,USkeletalMeshInstance_GetMeshVerts,agree,slot placeholder in the map
-class table,0x0022c970,59,SkeletalMeshInstance,96,USkeletalMeshInstance,94,0.9996,stock method,?MeshSkinVertsCallback@USkeletalMeshInstance@@UAEXPAX@Z,,,,USkeletalMeshInstance_MeshSkinVertsCallback,agree,named
+class table,0x0022c970,59,SkeletalMeshInstance,96,USkeletalMeshInstance,94,0.9998,stock method,?MeshSkinVertsCallback@USkeletalMeshInstance@@UAEXPAX@Z,,,,USkeletalMeshInstance_MeshSkinVertsCallback,agree,named
 class table,0x0022cab0,2545,MeshAnimation,34,UMeshAnimation,32,1.0000,stock method,?ConformBones@UMeshAnimation@@UAEXPAV1@PAVUSkeletalMesh@@@Z,,,agree,UMeshAnimation_ConformBones,agree,named
 class table,0x0022d4b0,805,SkeletalMesh,11,USkeletalMesh,11,1.0000,stock method,?Serialize@USkeletalMesh@@UAEXAAVFArchive@@@Z,,,,USkeletalMesh_Serialize,agree,slot placeholder in the map
 class table,0x0022d7e0,132,MeshAnimation,11,UMeshAnimation,11,1.0000,stock method,?Serialize@UMeshAnimation@@UAEXAAVFArchive@@@Z,,,,UMeshAnimation_Serialize,agree,named
@@ -1532,7 +1532,7 @@ class table,0x00236ef0,742,AnimNotify_Effect,30,UAnimNotify_Effect,28,1.0000,sto
 class table,0x002371e0,126,AnimNotify_LIPSinc,30,UAnimNotify_LIPSinc,28,1.0000,stock method,?Notify@UAnimNotify_LIPSinc@@UAEXPAVUMeshInstance@@PAVAActor@@@Z,,,agree,UAnimNotify_LIPSinc_Notify,agree,slot placeholder in the map
 class table,0x0023a2d0,3,MeshInstance,79,UMeshInstance,77,1.0000,stock method,?DrawVolume@UMeshInstance@@UAEXPAVAActor@@PAVFRenderInterface@@VFVector@@@Z,,,,UMeshInstance_DrawVolume,disagree,refused: folded across methods
 class table,0x0023bb50,33,AnimNotify_Sound,3,UAnimNotify_Sound,3,1.0000,stock method,sub_Engine_18e20,,,,,,refused: stock slot not exported
-class table,0x0023cdf0,,MeshAnimation,30,UMeshAnimation,28,0.9999,stock method,?GetAnimSeq@UMeshAnimation@@UAEPAUFMeshAnimSeq@@VFName@@@Z,,,,UMeshAnimation_GetAnimSeq,agree,not in the function map
+class table,0x0023cdf0,49,MeshAnimation,30,UMeshAnimation,28,0.9999,stock method,?GetAnimSeq@UMeshAnimation@@UAEPAUFMeshAnimSeq@@VFName@@@Z,,,,UMeshAnimation_GetAnimSeq,agree,named
 class table,0x0023ce30,50,MeshAnimation,32,UMeshAnimation,30,0.9999,stock method,?GetMovement@UMeshAnimation@@UAEPAVMotionChunk@@VFName@@@Z,,,,UMeshAnimation_GetMovement,agree,slot placeholder in the map
 class table,0x0023ce70,142,MeshAnimation,31,UMeshAnimation,29,0.9999,stock method,?InitForDigestion@UMeshAnimation@@UAEXXZ,,,,UMeshAnimation_InitForDigestion,agree,named
 class table,0x0023cf40,33,MeshAnimation,3,UMeshAnimation,3,1.0000,stock method,sub_Engine_8be50,,,,,,refused: stock slot not exported
@@ -1556,7 +1556,7 @@ class table,0x00244ed0,935,SparkEmitter,39,USparkEmitter,37,1.0000,stock method,
 class table,0x00245540,33,SparkEmitter,3,USparkEmitter,3,1.0000,stock method,sub_Engine_7f0c0,,,,,,refused: stock slot not exported
 class table,0x002459e0,31,SpriteEmitter,18,USpriteEmitter,18,1.0000,stock method,?PostEditChange@USpriteEmitter@@UAEXXZ,,,,USpriteEmitter_PostEditChange,agree,named
 class table,0x00245a00,247,SpriteEmitter,30,USpriteEmitter,28,1.0000,stock method,?Initialize@USpriteEmitter@@UAEXH@Z,,,,USpriteEmitter_Initialize,agree,slot placeholder in the map
-class table,0x00245b00,,SpriteEmitter,31,USpriteEmitter,29,1.0000,stock method,?CleanUp@USpriteEmitter@@UAEXXZ,,,,USpriteEmitter_CleanUp,agree,not in the function map
+class table,0x00245b00,5,SpriteEmitter,31,USpriteEmitter,29,1.0000,stock method,?CleanUp@USpriteEmitter@@UAEXXZ,,,,USpriteEmitter_CleanUp,agree,named
 class table,0x00245b10,309,SpriteEmitter,37,USpriteEmitter,35,1.0000,stock method,?UpdateParticles@USpriteEmitter@@UAEHM@Z,,,,USpriteEmitter_UpdateParticles,agree,slot placeholder in the map
 class table,0x00245c50,7160,SpriteEmitter,40,USpriteEmitter,38,1.0000,stock method,?FillVertexBuffer@USpriteEmitter@@UAEHPAVFSpriteParticleVertex@@PAVFLevelSceneNode@@@Z,,,,USpriteEmitter_FillVertexBuffer,agree,slot placeholder in the map
 class table,0x00247870,927,SpriteEmitter,39,USpriteEmitter,37,1.0000,stock method,?RenderParticles@USpriteEmitter@@UAEHPAVFDynamicActor@@PAVFLevelSceneNode@@PAV?$TList@PAVFDynamicLight@@@@PAVFRenderInterface@@@Z,,,,USpriteEmitter_RenderParticles,agree,slot placeholder in the map
@@ -1594,11 +1594,11 @@ class table,0x00261310,1112,SVehicle,94,ASVehicle,87,1.0000,stock method,?physKa
 class table,0x002618e0,5256,SVehicle,97,ASVehicle,90,1.0000,stock method,?preContactUpdate@ASVehicle@@UAEXXZ,,,,ASVehicle_preContactUpdate,agree,already named
 class table,0x00262d70,2066,SVehicle,76,ASVehicle,73,1.0000,stock method,?PostBeginPlay@ASVehicle@@UAEXXZ,,,agree,ASVehicle_PostBeginPlay,agree,already named
 class table,0x00263ab0,33,SVehicleWheel,3,USVehicleWheel,3,1.0000,stock method,sub_Engine_18020,,,,,,refused: stock slot not exported
-class table,0x00263df0,,TerrainSector,9,UTerrainSector,9,1.0000,stock method,?PostLoad@UTerrainSector@@UAEXXZ,,,,UTerrainSector_PostLoad,agree,not in the function map
+class table,0x00263df0,5,TerrainSector,9,UTerrainSector,9,1.0000,stock method,?PostLoad@UTerrainSector@@UAEXXZ,,,,UTerrainSector_PostLoad,agree,named
 class table,0x002640e0,3,TerrainPrimitive,36,UTerrainPrimitive,34,1.0000,stock method,?Illuminate@UTerrainPrimitive@@UAEXPAVAActor@@H@Z,,,,UTerrainPrimitive_Illuminate,agree,slot placeholder in the map
 class table,0x002640f0,30,TerrainPrimitive,11,UTerrainPrimitive,11,1.0000,stock method,?Serialize@UTerrainPrimitive@@UAEXAAVFArchive@@@Z,,,,UTerrainPrimitive_Serialize,agree,slot placeholder in the map
 class table,0x002646f0,3,TerrainMaterial,44,UTerrainMaterial,38,0.9940,stock method,?CheckFallback@UTerrainMaterial@@UAEPAVUMaterial@@XZ,,,,UTerrainMaterial_CheckFallback,agree,slot placeholder in the map
-class table,0x0026a6b0,,TerrainMaterial,45,UTerrainMaterial,39,0.9998,stock method,?HasFallback@UTerrainMaterial@@UAEHXZ,,,,UTerrainMaterial_HasFallback,agree,not in the function map
+class table,0x0026a6b0,44,TerrainMaterial,45,UTerrainMaterial,39,0.9998,stock method,?HasFallback@UTerrainMaterial@@UAEHXZ,,,,UTerrainMaterial_HasFallback,agree,named
 class table,0x0026b250,74,TerrainPrimitive,31,UTerrainPrimitive,29,1.0000,stock method,?LineCheck@UTerrainPrimitive@@UAEHAAUFCheckResult@@PAVAActor@@ABVFVector@@22KK@Z,,,,UTerrainPrimitive_LineCheck,agree,already named
 class table,0x0026b2a0,64,TerrainPrimitive,30,UTerrainPrimitive,28,1.0000,stock method,?PointCheck@UTerrainPrimitive@@UAEHAAUFCheckResult@@PAVAActor@@ABVFVector@@2K@Z,,,,UTerrainPrimitive_PointCheck,agree,already named
 class table,0x0026b7d0,1474,TerrainInfo,9,ATerrainInfo,9,1.0000,stock method,?PostLoad@ATerrainInfo@@UAEXXZ,,,agree,ATerrainInfo_PostLoad,agree,named
@@ -1656,14 +1656,14 @@ class table,0x00287d40,221,Vehicle,123,AVehicle,114,1.0000,stock method,?setMove
 class table,0x00287e20,3528,Vehicle,124,AVehicle,115,1.0000,stock method,?moveToward@AVehicle@@UAEHABVFVector@@PAVAActor@@@Z,,,,AVehicle_moveToward,agree,named
 class table,0x00288bf0,6003,Vehicle,117,AVehicle,108,1.0000,stock method,?PostRender@AVehicle@@UAEXPAVFLevelSceneNode@@PAVFRenderInterface@@@Z,,,,AVehicle_PostRender,,named
 class table,0x0028a480,111,VertMeshInstance,82,UVertMeshInstance,80,1.0000,stock method,?SetAnimFrame@UVertMeshInstance@@UAEXHMH@Z,,,,UVertMeshInstance_SetAnimFrame,agree,slot placeholder in the map
-class table,0x0028a4f0,,VertMeshInstance,48,UVertMeshInstance,46,1.0000,stock method,?GetAnimCount@UVertMeshInstance@@UAEHXZ,,,,UVertMeshInstance_GetAnimCount,agree,not in the function map
+class table,0x0028a4f0,17,VertMeshInstance,48,UVertMeshInstance,46,1.0000,stock method,?GetAnimCount@UVertMeshInstance@@UAEHXZ,,,,UVertMeshInstance_GetAnimCount,agree,named
 class table,0x0028a510,15,VertMeshInstance,51,UVertMeshInstance,49,1.0000,stock method,?AnimGetName@UVertMeshInstance@@UAE?AVFName@@PAX@Z,,,,UVertMeshInstance_AnimGetName,agree,slot placeholder in the map
 class table,0x0028a520,10,VertMeshInstance,54,UVertMeshInstance,52,1.0000,stock method,?AnimGetFrameCount@UVertMeshInstance@@UAEMPAX@Z,,,,UVertMeshInstance_AnimGetFrameCount,agree,slot placeholder in the map
 class table,0x0028a530,10,VertMeshInstance,55,UVertMeshInstance,53,1.0000,stock method,?AnimGetRate@UVertMeshInstance@@UAEMPAX@Z,,,,UVertMeshInstance_AnimGetRate,agree,slot placeholder in the map
 class table,0x0028a540,10,VertMeshInstance,56,UVertMeshInstance,54,1.0000,stock method,?AnimGetNotifyCount@UVertMeshInstance@@UAEHPAX@Z,,,,UVertMeshInstance_AnimGetNotifyCount,agree,slot placeholder in the map
-class table,0x0028a550,,VertMesh,32,UVertMesh,30,1.0000,stock method,?GetRenderBoundingBox@UVertMesh@@UAE?AVFBox@@PBVAActor@@@Z,,,,UVertMesh_GetRenderBoundingBox,agree,not in the function map
-class table,0x0028a580,,VertMesh,33,UVertMesh,31,1.0000,stock method,?GetRenderBoundingSphere@UVertMesh@@UAE?AVFSphere@@PBVAActor@@@Z,,,,UVertMesh_GetRenderBoundingSphere,agree,not in the function map
-class table,0x0028a5b0,,VertMeshInstance,33,UVertMeshInstance,31,1.0000,stock method,?GetRenderBoundingSphere@UVertMeshInstance@@UAE?AVFSphere@@PBVAActor@@@Z,,,,UVertMeshInstance_GetRenderBoundingSphere,agree,not in the function map
+class table,0x0028a550,36,VertMesh,32,UVertMesh,30,1.0000,stock method,?GetRenderBoundingBox@UVertMesh@@UAE?AVFBox@@PBVAActor@@@Z,,,,UVertMesh_GetRenderBoundingBox,agree,named
+class table,0x0028a580,36,VertMesh,33,UVertMesh,31,1.0000,stock method,?GetRenderBoundingSphere@UVertMesh@@UAE?AVFSphere@@PBVAActor@@@Z,,,,UVertMesh_GetRenderBoundingSphere,agree,named
+class table,0x0028a5b0,50,VertMeshInstance,33,UVertMeshInstance,31,1.0000,stock method,?GetRenderBoundingSphere@UVertMeshInstance@@UAE?AVFSphere@@PBVAActor@@@Z,,,,UVertMeshInstance_GetRenderBoundingSphere,agree,named
 class table,0x0028a5f0,88,VertMeshInstance,60,UVertMeshInstance,58,1.0000,stock method,?IsAnimating@UVertMeshInstance@@UAEHH@Z,,,,UVertMeshInstance_IsAnimating,agree,slot placeholder in the map
 class table,0x0028a650,45,VertMeshInstance,61,UVertMeshInstance,59,1.0000,stock method,?StopAnimating@UVertMeshInstance@@UAEHXZ,,,,UVertMeshInstance_StopAnimating,agree,slot placeholder in the map
 class table,0x0028a680,5,VertMeshInstance,63,UVertMeshInstance,61,1.0000,stock method,?IsAnimTweening@UVertMeshInstance@@UAEHH@Z,,,,UVertMeshInstance_IsAnimTweening,agree,slot placeholder in the map
@@ -1676,7 +1676,7 @@ class table,0x0028a720,26,VertMeshInstance,69,UVertMeshInstance,67,1.0000,stock 
 class table,0x0028a8d0,67,VertMesh,9,UVertMesh,9,1.0000,stock method,?PostLoad@UVertMesh@@UAEXXZ,,,,UVertMesh_PostLoad,agree,named
 class table,0x0028a970,991,VertMeshInstance,46,UVertMeshInstance,44,1.0000,stock method,?UpdateAnimation@UVertMeshInstance@@UAEHM@Z,,,,UVertMeshInstance_UpdateAnimation,agree,named
 class table,0x0028ad50,1571,VertMeshInstance,47,UVertMeshInstance,45,1.0000,stock method,?PlayAnim@UVertMeshInstance@@UAEHHVFName@@MMH@Z,,,,UVertMeshInstance_PlayAnim,agree,slot placeholder in the map
-class table,0x0028b380,,VertMeshInstance,49,UVertMeshInstance,47,1.0000,stock method,?GetAnimIndexed@UVertMeshInstance@@UAEPAXH@Z,,,,UVertMeshInstance_GetAnimIndexed,agree,not in the function map
+class table,0x0028b380,34,VertMeshInstance,49,UVertMeshInstance,47,1.0000,stock method,?GetAnimIndexed@UVertMeshInstance@@UAEPAXH@Z,,,,UVertMeshInstance_GetAnimIndexed,agree,named
 class table,0x0028b3b0,133,VertMeshInstance,50,UVertMeshInstance,48,1.0000,stock method,?GetAnimNamed@UVertMeshInstance@@UAEPAXVFName@@@Z,,,,UVertMeshInstance_GetAnimNamed,agree,named
 class table,0x0028b440,38,VertMeshInstance,52,UVertMeshInstance,50,1.0000,stock method,?AnimGetGroup@UVertMeshInstance@@UAE?AVFName@@PAX@Z,,,,UVertMeshInstance_AnimGetGroup,agree,slot placeholder in the map
 class table,0x0028b470,20,VertMeshInstance,57,UVertMeshInstance,55,1.0000,stock method,?AnimGetNotifyTime@UVertMeshInstance@@UAEMPAXH@Z,,,,UVertMeshInstance_AnimGetNotifyTime,agree,slot placeholder in the map
@@ -1684,7 +1684,7 @@ class table,0x0028b490,33,VertMeshInstance,58,UVertMeshInstance,56,1.0000,stock 
 class table,0x0028b4c0,21,VertMeshInstance,59,UVertMeshInstance,57,1.0000,stock method,?AnimGetNotifyObject@UVertMeshInstance@@UAEPAVUAnimNotify@@PAXH@Z,,,,UVertMeshInstance_AnimGetNotifyObject,agree,slot placeholder in the map
 class table,0x0028b4e0,82,VertMeshInstance,83,UVertMeshInstance,81,1.0000,stock method,?AnimForcePose@UVertMeshInstance@@UAEHVFName@@MMH@Z,,,,UVertMeshInstance_AnimForcePose,agree,slot placeholder in the map
 class table,0x0028b540,199,VertMeshInstance,32,UVertMeshInstance,30,1.0000,stock method,?GetRenderBoundingBox@UVertMeshInstance@@UAE?AVFBox@@PBVAActor@@@Z,,,,UVertMeshInstance_GetRenderBoundingBox,agree,named
-class table,0x0028b610,,VertMeshInstance,89,UVertMeshInstance,87,1.0000,stock method,?SetScale@UVertMeshInstance@@UAEXVFVector@@@Z,,,,UVertMeshInstance_SetScale,agree,not in the function map
+class table,0x0028b610,147,VertMeshInstance,89,UVertMeshInstance,87,1.0000,stock method,?SetScale@UVertMeshInstance@@UAEXVFVector@@@Z,,,,UVertMeshInstance_SetScale,agree,named
 class table,0x0028b6b0,1027,VertMeshInstance,87,UVertMeshInstance,85,1.0000,stock method,?MeshToWorld@UVertMeshInstance@@UAE?AVFMatrix@@XZ,,,,UVertMeshInstance_MeshToWorld,agree,slot placeholder in the map
 class table,0x0028bac0,34,VertMeshInstance,53,UVertMeshInstance,51,1.0000,stock method,?AnimIsInGroup@UVertMeshInstance@@UAEHPAXVFName@@@Z,,,,UVertMeshInstance_AnimIsInGroup,agree,slot placeholder in the map
 class table,0x0028baf0,5420,VertMeshInstance,86,UVertMeshInstance,84,1.0000,stock method,?GetFrame@UVertMeshInstance@@UAEXPAVAActor@@PAVFLevelSceneNode@@PAVFVector@@HAAHK@Z,,,agree,UVertMeshInstance_GetFrame,agree,named
@@ -1705,13 +1705,13 @@ class table,0x00290b30,33,DecorationList,3,ADecorationList,3,1.0000,stock method
 class table,0x00290dd0,33,Spline,3,USpline,3,1.0000,stock method,sub_Engine_7fc0,,,,,,refused: stock slot not exported
 class table,0x00292360,33,StreamBase,3,UStreamBase,3,1.0000,stock method,sub_Engine_60a0,,,,,,refused: stock slot not exported
 class table,0x00293840,293,StreamInterface,30,UStreamInterface,28,1.0000,stock method,?LoadPlaylist@UStreamInterface@@UBEXAAVFString@@AAV?$TArray@VFString@@@@H@Z,,,agree,UStreamInterface_LoadPlaylist,,named
-class table,0x00294270,,StreamInteraction,10,UStreamInteraction,10,1.0000,stock method,?Destroy@UStreamInteraction@@UAEXXZ,,,,UStreamInteraction_Destroy,agree,not in the function map
+class table,0x00294270,47,StreamInteraction,10,UStreamInteraction,10,1.0000,stock method,?Destroy@UStreamInteraction@@UAEXXZ,,,,UStreamInteraction_Destroy,agree,named
 class table,0x00295ea0,33,StreamInterface,3,UStreamInterface,3,1.0000,stock method,sub_Engine_66f0,,,,,,refused: stock slot not exported
 class table,0x00295f50,33,StreamInteraction,3,UStreamInteraction,3,1.0000,stock method,sub_Engine_70d0,,,,,,refused: stock slot not exported
 class table,0x00297980,33,Stream,3,UStream,3,1.0000,stock method,sub_Engine_50a50,,,,,,refused: stock slot not exported
 class table,0x00297ee0,33,StreamTag,3,UStreamTag,3,1.0000,stock method,sub_Engine_5c470,,,,,,refused: stock slot not exported
 class table,0x002aa730,4,Struct,35,UStruct,33,1.0000,stock method,?GetInheritanceSuper@UStruct@@UAEPAV1@XZ,,,,UStruct_GetInheritanceSuper,agree,slot placeholder in the map
-class table,0x002ae2c0,,D3DRenderDevice,10,UObject,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,UD3DRenderDevice_Destroy,agree,not in the function map
+class table,0x002ae2c0,5,D3DRenderDevice,10,UObject,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,UD3DRenderDevice_Destroy,agree,named
 class table,0x002b4eb0,33,D3DRenderDevice,3,UObject,3,1.0000,fork-class override,sub_Core_55630,,,,,,refused: stock slot not exported
 class table,0x002c1600,94,HTTPDownload,30,UDownload,28,1.0000,fork-class override,?TrySkipFile@UDownload@@UAEHXZ,,,,UHTTPDownload_TrySkipFile,agree,slot placeholder in the map
 class table,0x002c1660,38,HTTPDownload,10,UDownload,10,1.0000,fork-class override,?Destroy@UDownload@@UAEXXZ,,,,UHTTPDownload_Destroy,agree,named
@@ -1757,10 +1757,10 @@ class table,0x002e1820,95,WaveTexture,49,UWaveTexture,43,1.0000,stock method,?Cl
 class table,0x002e1890,95,FluidTexture,49,UFluidTexture,43,1.0000,stock method,?Clear@UFluidTexture@@UAEXK@Z,,,,UFluidTexture_Clear,agree,named
 class table,0x002e18f0,95,WetTexture,49,UWetTexture,43,1.0000,stock method,?Clear@UWetTexture@@UAEXK@Z,,,,UWetTexture_Clear,agree,named
 class table,0x002e1950,55,WetTexture,10,UWetTexture,10,1.0000,stock method,?Destroy@UWetTexture@@UAEXXZ,,,,UWetTexture_Destroy,agree,named
-class table,0x002e1990,,IceTexture,49,UIceTexture,43,1.0000,stock method,?Clear@UIceTexture@@UAEXK@Z,,,,UIceTexture_Clear,agree,not in the function map
-class table,0x002e19a0,,IceTexture,53,UIceTexture,47,1.0000,stock method,?MousePosition@UIceTexture@@UAEXKMM@Z,,,,UIceTexture_MousePosition,agree,not in the function map
+class table,0x002e1990,5,IceTexture,49,UIceTexture,43,1.0000,stock method,?Clear@UIceTexture@@UAEXK@Z,,,,UIceTexture_Clear,agree,named
+class table,0x002e19a0,110,IceTexture,53,UIceTexture,47,1.0000,stock method,?MousePosition@UIceTexture@@UAEXKMM@Z,,,,UIceTexture_MousePosition,agree,named
 class table,0x002e1a10,3,IceTexture,54,UIceTexture,48,1.0000,stock method,?Click@UIceTexture@@UAEXKMM@Z,,,,UIceTexture_Click,agree,slot placeholder in the map
-class table,0x002e1a20,,IceTexture,10,UIceTexture,10,1.0000,stock method,?Destroy@UIceTexture@@UAEXXZ,,,,UIceTexture_Destroy,agree,not in the function map
+class table,0x002e1a20,5,IceTexture,10,UIceTexture,10,1.0000,stock method,?Destroy@UIceTexture@@UAEXXZ,,,,UIceTexture_Destroy,agree,named
 class table,0x002e58b0,132,FractalTexture,56,UFractalTexture,50,1.0000,stock method,?Prime@UFractalTexture@@UAEXXZ,,,,UFractalTexture_Prime,agree,named
 class table,0x002e5940,43,FireTexture,58,UFireTexture,52,1.0000,stock method,?TouchTexture@UFireTexture@@UAEXHHM@Z,,,,UFireTexture_TouchTexture,,slot placeholder in the map
 class table,0x002e5970,136,FireTexture,52,UFireTexture,46,1.0000,stock method,?ConstantTimeTick@UFireTexture@@UAEXXZ,,,,UFireTexture_ConstantTimeTick,agree,slot placeholder in the map
@@ -1784,7 +1784,7 @@ class table,0x002e80c0,39,IceTexture,51,UIceTexture,45,1.0000,stock method,?Tick
 class table,0x002e80f0,188,FireTexture,11,UFireTexture,11,1.0000,stock method,?Serialize@UFireTexture@@UAEXAAVFArchive@@@Z,,,,UFireTexture_Serialize,agree,named
 class table,0x002e87b0,605,FireTexture,50,UFireTexture,44,1.0000,stock method,?Init@UFireTexture@@UAEXHH@Z,,,agree,UFireTexture_Init,agree,slot placeholder in the map
 class table,0x002e8a10,960,FireTexture,9,UFireTexture,9,1.0000,stock method,?PostLoad@UFireTexture@@UAEXXZ,,,,UFireTexture_PostLoad,agree,already named
-class table,0x002e8dd0,,WaveTexture,50,UWaveTexture,44,1.0000,stock method,?Init@UWaveTexture@@UAEXHH@Z,,,,UWaveTexture_Init,agree,not in the function map
+class table,0x002e8dd0,503,WaveTexture,50,UWaveTexture,44,1.0000,stock method,?Init@UWaveTexture@@UAEXHH@Z,,,,UWaveTexture_Init,agree,named
 class table,0x002e8fd0,475,FluidTexture,50,UFluidTexture,44,1.0000,stock method,?Init@UFluidTexture@@UAEXHH@Z,,,,UFluidTexture_Init,agree,slot placeholder in the map
 class table,0x002ea9b0,33,GUI,3,UGUI,3,1.0000,stock method,sub_XInterface_36c0,,,,,,refused: stock slot not exported
 class table,0x002eabe0,33,StatsManager,3,UObject,3,1.0000,fork-class override,sub_Core_55630,,,,,,refused: stock slot not exported
@@ -1918,7 +1918,7 @@ class table,0x00306690,33,GUIMultiColumnList,3,UGUIMultiColumnList,3,1.0000,stoc
 class table,0x00306780,33,GUIMultiColumnListBox,3,UGUIMultiColumnListBox,3,1.0000,stock method,sub_XInterface_17ed0,,,,,,refused: stock slot not exported
 class table,0x00306980,33,UIXInteraction,3,UInteraction,3,1.0000,fork-class override,sub_Engine_6c30,,,,,,refused: stock slot not exported
 class table,0x003070e0,5,UIXInteraction,31,UInteraction,29,1.0000,fork-class override,?NativeKeyType@UInteraction@@UAEHAAEG@Z,,,,UUIXInteraction_NativeKeyType,agree,slot placeholder in the map
-class table,0x003070f0,,UIXInteraction,32,UInteraction,30,1.0000,fork-class override,?NativeKeyEvent@UInteraction@@UAEHAAE0M@Z,,,,UUIXInteraction_NativeKeyEvent,agree,not in the function map
+class table,0x003070f0,13,UIXInteraction,32,UInteraction,30,1.0000,fork-class override,?NativeKeyEvent@UInteraction@@UAEHAAE0M@Z,,,,UUIXInteraction_NativeKeyEvent,agree,named
 class table,0x00307100,3,UIXInteraction,34,UInteraction,32,1.0000,fork-class override,?NativePreRender@UInteraction@@UAEXPAVUCanvas@@@Z,,,,UUIXInteraction_NativePreRender,agree,slot placeholder in the map
 class table,0x00307110,50,UIXInteraction,35,UInteraction,33,1.0000,fork-class override,?NativePostRender@UInteraction@@UAEXPAVUCanvas@@@Z,,,,UUIXInteraction_NativePostRender,agree,slot placeholder in the map
 class table,0x00307c80,79,UIXInteraction,30,UInteraction,28,1.0000,fork-class override,?NativeMessage@UInteraction@@UAEXVFString@@M@Z,,,,UUIXInteraction_NativeMessage,agree,slot placeholder in the map
@@ -1930,25 +1930,25 @@ class table,0x0030ccb0,304,AlkeshBomber,35,ASVehicle,34,1.0000,fork-class overri
 class table,0x0030d5b0,203,DeathGlider,42,ASVehicle,41,1.0000,fork-class override,?PostNetReceive@ASVehicle@@UAEXXZ,,,,ADeathGlider_PostNetReceive,agree,named
 class table,0x0030d680,266,DeathGlider,135,ASVehicle,125,0.9640,fork-class override,?AdjustFlight@AVehicle@@UAEHMHMPAVAActor@@@Z,,,,ADeathGlider_AdjustFlight,,refused: posterior
 class table,0x0030d790,3,DeathGlider,125,ASVehicle,116,1.0000,fork-class override,?rotateToward@AVehicle@@UAEXPAVAActor@@VFVector@@@Z,,,,ADeathGlider_rotateToward,agree,slot placeholder in the map
-class table,0x0030d7c0,,DeathGlider,82,ASVehicle,75,1.0000,fork-class override,?performPhysics@AVehicle@@UAEXM@Z,,,,ADeathGlider_performPhysics,agree,not in the function map
+class table,0x0030d7c0,17,DeathGlider,82,ASVehicle,75,1.0000,fork-class override,?performPhysics@AVehicle@@UAEXM@Z,,,,ADeathGlider_performPhysics,agree,named
 class table,0x0030e310,303,DeathGlider,35,ASVehicle,34,1.0000,fork-class override,?Tick@AVehicle@@UAEHMW4ELevelTick@@@Z,,,,ADeathGlider_Tick,agree,named
-class table,0x0030e440,,DeathGlider,139,ASVehicle,126,0.9988,fork-class override,?UpdateVehicle@ASVehicle@@UAEXM@Z,,,,ADeathGlider_UpdateVehicle,agree,not in the function map
+class table,0x0030e440,3039,DeathGlider,139,ASVehicle,126,0.9988,fork-class override,?UpdateVehicle@ASVehicle@@UAEXM@Z,,,,ADeathGlider_UpdateVehicle,agree,named
 class table,0x0030f020,3492,DeathGlider,124,ASVehicle,115,1.0000,fork-class override,?moveToward@AVehicle@@UAEHABVFVector@@PAVAActor@@@Z,,,,ADeathGlider_moveToward,agree,slot placeholder in the map
 class table,0x003102b0,996,GoauldDrone,124,APawn,115,1.0000,fork-class override,?moveToward@APawn@@UAEHABVFVector@@PAVAActor@@@Z,,,,AGoauldDrone_moveToward,agree,named
 class table,0x003106a0,263,GoauldDrone,123,APawn,114,1.0000,fork-class override,?setMoveTimer@APawn@@UAEXVFVector@@@Z,,,,AGoauldDrone_setMoveTimer,,named
 class table,0x00310cf0,245,StargateCar,42,ASVehicle,41,1.0000,fork-class override,?PostNetReceive@ASVehicle@@UAEXXZ,,,,AStargateCar_PostNetReceive,agree,named
 class table,0x00310fa0,212,StargateCar,125,ASVehicle,116,1.0000,fork-class override,?rotateToward@AVehicle@@UAEXPAVAActor@@VFVector@@@Z,,,,AStargateCar_rotateToward,agree,slot placeholder in the map
-class table,0x00311080,,StargateCar,139,ASVehicle,126,0.9988,fork-class override,?UpdateVehicle@ASVehicle@@UAEXM@Z,,,,AStargateCar_UpdateVehicle,agree,not in the function map
+class table,0x00311080,1173,StargateCar,139,ASVehicle,126,0.9988,fork-class override,?UpdateVehicle@ASVehicle@@UAEXM@Z,,,,AStargateCar_UpdateVehicle,agree,named
 class table,0x00311520,541,StargateCar,35,ASVehicle,34,1.0000,fork-class override,?Tick@AVehicle@@UAEHMW4ELevelTick@@@Z,,,,AStargateCar_Tick,agree,already named
 class table,0x00311960,2801,StargateCar,124,ASVehicle,115,1.0000,fork-class override,?moveToward@AVehicle@@UAEHABVFVector@@PAVAActor@@@Z,,,,AStargateCar_moveToward,agree,slot placeholder in the map
 class table,0x00312460,1189,StargateCar,135,ASVehicle,125,0.9640,fork-class override,?AdjustFlight@AVehicle@@UAEHMHMPAVAActor@@@Z,,,,AStargateCar_AdjustFlight,,refused: posterior
 class table,0x00313080,203,StargateCopter,42,ASVehicle,41,1.0000,fork-class override,?PostNetReceive@ASVehicle@@UAEXXZ,,,,AStargateCopter_PostNetReceive,agree,named
-class table,0x00313150,,StargateCopter,82,ASVehicle,75,1.0000,fork-class override,?performPhysics@AVehicle@@UAEXM@Z,,,,AStargateCopter_performPhysics,agree,not in the function map
-class table,0x003132b0,,StargateCopter,139,ASVehicle,126,0.9988,fork-class override,?UpdateVehicle@ASVehicle@@UAEXM@Z,,,,AStargateCopter_UpdateVehicle,agree,not in the function map
+class table,0x00313150,17,StargateCopter,82,ASVehicle,75,1.0000,fork-class override,?performPhysics@AVehicle@@UAEXM@Z,,,,AStargateCopter_performPhysics,agree,named
+class table,0x003132b0,2395,StargateCopter,139,ASVehicle,126,0.9988,fork-class override,?UpdateVehicle@ASVehicle@@UAEXM@Z,,,,AStargateCopter_UpdateVehicle,agree,named
 class table,0x00313c10,197,StargateCopter,35,ASVehicle,34,1.0000,fork-class override,?Tick@AVehicle@@UAEHMW4ELevelTick@@@Z,,,,AStargateCopter_Tick,agree,named
 class table,0x00314370,412,StargateHover,35,ASVehicle,34,1.0000,fork-class override,?Tick@AVehicle@@UAEHMW4ELevelTick@@@Z,,,,AStargateHover_Tick,agree,slot placeholder in the map
 class table,0x003145d0,191,StargateHover,42,ASVehicle,41,1.0000,fork-class override,?PostNetReceive@ASVehicle@@UAEXXZ,,,,AStargateHover_PostNetReceive,agree,named
-class table,0x00314690,,StargateHover,139,ASVehicle,126,0.9988,fork-class override,?UpdateVehicle@ASVehicle@@UAEXM@Z,,,,AStargateHover_UpdateVehicle,agree,not in the function map
+class table,0x00314690,2070,StargateHover,139,ASVehicle,126,0.9988,fork-class override,?UpdateVehicle@ASVehicle@@UAEXM@Z,,,,AStargateHover_UpdateVehicle,agree,named
 class table,0x003158c0,338,Teltak,125,ASVehicle,116,1.0000,fork-class override,?rotateToward@AVehicle@@UAEXPAVAActor@@VFVector@@@Z,,,,ATeltak_rotateToward,agree,named
 class table,0x00315a20,1173,Teltak,124,ASVehicle,115,1.0000,fork-class override,?moveToward@AVehicle@@UAEHABVFVector@@PAVAActor@@@Z,,,,ATeltak_moveToward,agree,named
 class table,0x00316040,304,Teltak,35,ASVehicle,34,1.0000,fork-class override,?Tick@AVehicle@@UAEHMW4ELevelTick@@@Z,,,,ATeltak_Tick,agree,named
@@ -1956,7 +1956,7 @@ class table,0x00316b00,15,SGScreenBlur,30,UCameraEffect,28,1.0000,fork-class ove
 class table,0x00316b10,88,SGScreenDOF,10,UCameraEffect,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,USGScreenDOF_Destroy,agree,already named
 class table,0x00316f10,19,SGScreenMotionBlur,10,UCameraEffect,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,USGScreenMotionBlur_Destroy,agree,named
 class table,0x00316f50,156,SGScreenMotionBlur,30,UCameraEffect,28,1.0000,fork-class override,?PreRender@UCameraEffect@@UAEXPAVUViewport@@PAVFRenderInterface@@@Z,,,,USGScreenMotionBlur_PreRender,agree,slot placeholder in the map
-class table,0x00316ff0,,SGScreenRadialBlur,10,UCameraEffect,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,USGScreenRadialBlur_Destroy,agree,not in the function map
+class table,0x00316ff0,5,SGScreenRadialBlur,10,UCameraEffect,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,USGScreenRadialBlur_Destroy,agree,named
 class table,0x00317000,15,SGScreenRadialBlur,30,UCameraEffect,28,1.0000,fork-class override,?PreRender@UCameraEffect@@UAEXPAVUViewport@@PAVFRenderInterface@@@Z,,,,USGScreenRadialBlur_PreRender,agree,slot placeholder in the map
 class table,0x00317010,19,SGScreenEmissive,10,UCameraEffect,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,USGScreenEmissive_Destroy,agree,named
 class table,0x00317050,52,SGScreenEmissiveWithBloom,10,UCameraEffect,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,USGScreenEmissiveWithBloom_Destroy,agree,named
@@ -1987,18 +1987,18 @@ class table,0x00323ad0,493,Ambushpoint,137,ANavigationPoint,128,0.9997,fork-clas
 class table,0x00324670,161,Ambushpoint,40,ANavigationPoint,39,1.0000,fork-class override,?Spawned@ANavigationPoint@@UAEXXZ,,,,AAmbushpoint_Spawned,agree,named
 class table,0x0032c180,109,XboxClient,30,UClient,28,0.9992,fork-class override,_purecall,,,,,,refused: stock slot not exported
 class table,0x0032c1f0,35,XboxClient,10,UClient,10,1.0000,fork-class override,?Destroy@UClient@@UAEXXZ,,,,UXboxClient_Destroy,agree,slot placeholder in the map
-class table,0x0032c280,,XboxClient,18,UClient,18,1.0000,fork-class override,?PostEditChange@UClient@@UAEXXZ,,,,UXboxClient_PostEditChange,agree,not in the function map
+class table,0x0032c280,5,XboxClient,18,UClient,18,1.0000,fork-class override,?PostEditChange@UClient@@UAEXXZ,,,,UXboxClient_PostEditChange,agree,named
 class table,0x0032c290,3,XboxClient,35,UClient,33,0.6954,fork-class override,_purecall,,,,,,refused: posterior
 class table,0x0032c2a0,3,XboxClient,34,UClient,32,0.8052,fork-class override,_purecall,,,,,,refused: posterior
 class table,0x0032c2b0,3,XboxClient,39,UClient,36,0.5565,fork-class override,_purecall,,,,,,refused: posterior
 class table,0x0032c2c0,3,XboxClient,40,UClient,37,0.6618,fork-class override,_purecall,,,,,,refused: posterior
 class table,0x0032c2d0,21,XboxClient,42,UClient,39,0.8833,fork-class override,_purecall,,,,,,refused: posterior
-class table,0x0032c2f0,87,XboxClient,17,UClient,17,0.9995,fork-class override,?ShutdownAfterError@UObject@@UAEXXZ,,,,UXboxClient_ShutdownAfterError,agree,slot placeholder in the map
+class table,0x0032c2f0,87,XboxClient,17,UClient,17,1.0000,fork-class override,?ShutdownAfterError@UObject@@UAEXXZ,,,,UXboxClient_ShutdownAfterError,agree,slot placeholder in the map
 class table,0x0032c350,37,XboxClient,32,UClient,30,0.9626,fork-class override,?UpdateGamma@UClient@@UAEXXZ,,,,UXboxClient_UpdateGamma,,refused: posterior
 class table,0x0032c380,28,XboxClient,33,UClient,31,0.9188,fork-class override,?RestoreGamma@UClient@@UAEXXZ,,,,UXboxClient_RestoreGamma,,refused: posterior
 class table,0x0032cb00,229,XboxClient,36,UClient,34,0.5892,fork-class override,_purecall,,,,,,refused: posterior
-class table,0x0032cdc0,,XboxViewport,10,UObject,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,UXboxViewport_Destroy,agree,not in the function map
-class table,0x0032cdd0,,XboxViewport,17,UObject,17,0.9995,fork-class override,?ShutdownAfterError@UObject@@UAEXXZ,,,,UXboxViewport_ShutdownAfterError,agree,not in the function map
+class table,0x0032cdc0,5,XboxViewport,10,UObject,10,1.0000,fork-class override,?Destroy@UObject@@UAEXXZ,,,,UXboxViewport_Destroy,agree,named
+class table,0x0032cdd0,5,XboxViewport,17,UObject,17,1.0000,fork-class override,?ShutdownAfterError@UObject@@UAEXXZ,,,,UXboxViewport_ShutdownAfterError,agree,named
 class table,0x003e5501,20,Channel,34,UChannel,32,1.0000,stock method,_purecall,,,,,,refused: folded across methods
 literal,0x00019a90,268,,,,,,,?SafeString@FName@@SAPBGW4EName@@@Z,1,7.17,,FName_SafeString,agree,refused: instruction counts differ
 literal,0x00027320,567,,,,,,,sub_Engine_10e8c0,1,1.16,,,,refused: no exported name
@@ -2112,6 +2112,7 @@ literal,0x00077e00,17,,,,,,,?ExportCppItem@UPointerProperty@@UBEXAAVFOutputDevic
 literal,0x00077f50,17,,,,,,,?ExportCppItem@UDelegateProperty@@UBEXAAVFOutputDevice@@H@Z,1,0.09,,UDelegateProperty_ExportCppItem,agree,refused: instruction counts differ
 literal,0x00078070,17,,,,,,,?ExportCppItem@UBoolProperty@@UBEXAAVFOutputDevice@@H@Z,1,0.09,,UBoolProperty_ExportCppItem,agree,refused: instruction counts differ
 literal,0x00078400,17,,,,,,,?ExportCppItem@UFloatProperty@@UBEXAAVFOutputDevice@@H@Z,1,0.09,,UFloatProperty_ExportCppItem,agree,refused: instruction counts differ
+literal,0x000786e0,33,,,,,,,?ExportCppItem@UObjectProperty@@UBEXAAVFOutputDevice@@H@Z,1,0.20,,UObjectProperty_ExportCppItem,agree,refused: instruction counts differ
 literal,0x00078860,17,,,,,,,?ExportCppItem@UNameProperty@@UBEXAAVFOutputDevice@@H@Z,1,0.09,,UNameProperty_ExportCppItem,agree,refused: instruction counts differ
 literal,0x00078930,17,,,,,,,?ExportCppItem@UStrProperty@@UBEXAAVFOutputDevice@@H@Z,1,0.09,,UStrProperty_ExportCppItem,agree,refused: instruction counts differ
 literal,0x00078cf0,98,,,,,,,?DestroyValue@UFixedArrayProperty@@UBEXPAX@Z,1,1.00,agree,UFixedArrayProperty_DestroyValue,,already named
@@ -2546,6 +2547,7 @@ literal,0x0017fa40,783,,,,,,,?ReviewPath@ANavigationPoint@@UAEHPAVAPawn@@@Z,2,1.
 literal,0x0017fd50,140,,,,,,,?ReviewPath@AJumpDest@@UAEHPAVAPawn@@@Z,1,0.68,agree,AJumpDest_ReviewPath,agree,already named
 literal,0x0017fe30,379,,,,,,,?CheckSymmetry@APathNode@@UAEXPAVANavigationPoint@@@Z,1,0.95,agree,APathNode_CheckSymmetry,agree,already named
 literal,0x001800d0,1328,,,,,,,?addReachSpecs@ANavigationPoint@@UAEXPAVAPawn@@H@Z,3,1.08,agree,ANavigationPoint_addReachSpecs,agree,named
+literal,0x00180600,3078,,,,,,,?addReachSpecs@AFlyingPathNode@@UAEXPAVAPawn@@H@Z,1,0.98,,AFlyingPathNode_addReachSpecs,,named
 literal,0x00181210,1542,,,,,,,?addReachSpecs@ALiftCenter@@UAEXPAVAPawn@@H@Z,5,1.12,agree,ALiftCenter_addReachSpecs,agree,already named
 literal,0x00181c70,115,,,,,,,?addReachSpecs@APlayerStart@@UAEXPAVAPawn@@H@Z,1,0.61,agree,APlayerStart_addReachSpecs,agree,already named
 literal,0x00181f60,589,,,,,,,?addReachSpecs@AJumpPad@@UAEXPAVAPawn@@H@Z,1,0.90,agree,AJumpPad_addReachSpecs,agree,already named

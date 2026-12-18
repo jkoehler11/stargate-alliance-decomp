@@ -1,0 +1,10 @@
+control,count
+state numbers shifted by -2,0
+state numbers shifted by -1,0
+state numbers shifted by +0,0
+state numbers shifted by +1,7
+state numbers shifted by +2,0
+state numbers shifted by +3,0
+"mapped bodies measured, same size",14876
+"mapped bodies measured, other size",53
+mapped bodies left undecided,1980

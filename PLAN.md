@@ -25929,3 +25929,16 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Measured.** 32 bodies qualify and 5 had that name already, so **27** are new: 10,692 -> **10,719 of 16,909 (63.39%)**.
 - **Controls.** Of the exported functions with such a label, 1,851 of 1,904 carry their own name (3236). Most of the rest are near spellings.
   The two builds name the same bodies the same way.
+
+### Execution notes (2026-12-18, 124 functions the map lacked, and the render interface's slots)
+
+- **Task.** 116 bodies had a stock name from a class table and no row in the function map. The renderer's interface table at `0x0052bbf8`
+  belongs to no registered class, so its 65 slots had no names.
+- **The change.** `tools/lineage-map-adds.py` (`make lineage-map-adds`, `APPLY=1` writes) measures such a body and adds it, and pairs the
+  interface with the one in UT2004 3236's `D3DDrv.dll`.
+- **Measured.** **124** bodies added (112 from class tables, 12 from the interface) and 3 named: 10,719 of 16,909 -> **10,846 of 17,033 (63.68%)**.
+  Among them are the `UpdateVehicle` bodies of the death glider, the copter, the hover vehicle and the car.
+- **Controls.** The bounds rule gives the map's own size for 14,876 of 14,929 bodies it decides. The render-state numbers match with a
+  shift of one for 7 methods, and with no other shift for any.
+- **Found.** The game's renderer numbers every cached render state one higher than 3236 does.
+- **Not in this change.** Three slots point inside a mapped body. `PushHit` and `PopHit` are one body to the stock reader.

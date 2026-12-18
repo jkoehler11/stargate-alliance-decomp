@@ -37,6 +37,8 @@ address,size,name,module,literals,ratio,builds,verdict
 0x002a5d40,6530,FD3DRenderInterface_SetProjectorMaterial,D3DDrv,8,0.97,3236 3369,named
 0x002a9c60,1630,FD3DRenderInterface_ApplyTexModifier,D3DDrv,2,1.47,3236 3369,named
 0x002b0770,4294,FD3DStats_Init,D3DDrv,34,1.09,3236 3369,named
+0x002b6cc0,686,FD3DRenderInterface_SetVertexStreams,D3DDrv,1,0.92,3236 3369,named
+0x002b7d50,1168,F3DRenderInterface_PopState,D3DDrv,1,0.88,3236 3369,already named
 0x002c01e0,541,ctor_FD3DPixelShader,D3DDrv,2,1.04,3236 3369,refused: literals point at two functions
 0x002c0650,239,FD3DDynamicIndexBuffer_Reallocate,D3DDrv,1,0.52,3236 3369,already named
 0x002c1600,94,UHTTPDownload_TrySkipFile,IpDrv,1,0.64,3236 3369,already named
