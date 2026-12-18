@@ -1,15 +1,15 @@
 table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,absolute,other,other_ops,loads_into,dispatch,dispatch_slots,dispatch_functions,load_sites,absolute_slots,absolute_sites,install_sites,install_bodies,shared_classes
 0x004c7800,21,21,,no,,4,4,0,0,0,0,0,,,,,,,,,0x00016df2 0x0001921a 0x00027c32 0x0002a213,- FUN_00027c10 FUN_0002a1b0,
-0x004c7854,2,2,,no,,3,3,0,0,0,0,0,,,,,,,,,0x00066a04 0x0010852b 0x001be14b,FUN_000669e0 FUN_001be140 ctor_ControlChannel,0x004c9348:Player 0x004ddf78:TextBuffer 0x004fa5b0:ControlChannel
-0x004c7860,22,22,,no,,41,41,0,0,0,0,0,,,,,,,,,0x00016f6b 0x00016fca 0x00018228 0x0001a13f 0x0001a39b 0x0001b6f3 0x0001dda4 0x0001fbf6 0x000260ca 0x000260ed 0x00026ceb 0x00035875 0x00037bf3 0x0003966a 0x0003b86d 0x0003ba3b 0x000528c6 0x000531d2 0x000538e4 0x00053a54 0x0006741a 0x0006e4e0 0x0006fa89 0x00071804 0x00071c34 0x00071f4b 0x00073dd2 0x00074e43 0x00074e9d 0x000760b6 0x00076176 0x00076de5 0x000eac43 0x0010a50c 0x0010be19 0x0014e105 0x0024b079 0x00260320 0x002c64e3 0x002c73a3 0x002c7553,- Core_UnClass Core_UnObj Core_UnObjBas Engine_UnChan FUN_00016f60 FUN_00018220 FUN_0001a120 FUN_0001a340 FUN_0001b6c0 FUN_0001dd60 FUN_0001fbc0 FUN_00025ff0 FUN_00026cd0 FUN_00035840 FUN_00037bc0 FUN_00052870 FUN_00053190 FUN_00070cb0 FUN_00073dd0 FUN_00074e10 FUN_00074e60 FUN_00076c60 FUN_000eac10 FUN_0024af30 FUN_002602e0 FUN_002c64a0 FUN_002c7370 FUN_002c7520 ctor_LinkerLoad ctor_LinkerSave dtor_LinkerLoad dtor_LinkerSave,0x004d03c8:NetConnection 0x004d1958:BoolProperty 0x004d32a0:StrProperty 0x004d3378:ArrayProperty 0x004da778:LinkerLoad 0x004da8a8:LinkerSave 0x004dd2a8:Object 0x004e0b40:ObjectProperty 0x004e1348:NameProperty 0x004e15d0:StructProperty
-0x004c78b8,1,1,,no,,1,1,0,0,0,0,0,,,,,,,,,0x00017076,FUN_00017050,0x004c78c0:Subsystem
-0x004c78c0,31,31,,yes,Subsystem,1,1,0,0,0,0,0,,,,,,,,,0x0001706f,FUN_00017050,
-0x004c7958,46,46,,yes,Material,2,2,0,0,0,0,0,,,,,,,,,0x0001715f 0x0016998a,FUN_00017140 FUN_00169980,
-0x004c7a10,46,46,,yes,RenderedMaterial,1,1,0,0,0,0,0,,,,,,,,,0x0001723f,FUN_00017220,
-0x004c7ac8,48,48,,yes,BitmapMaterial,1,1,0,0,0,0,0,,,,,,,,,0x000172bf,FUN_000172a0,
+0x004c7854,2,2,,no,,3,3,0,0,0,0,0,,,,,,,,,0x00066a04 0x0010852b 0x001be14b,FUN_000669e0 ctor_ControlChannel ctor_Player,0x004c9348:Player 0x004ddf78:TextBuffer 0x004fa5b0:ControlChannel
+0x004c7860,22,22,,no,,41,41,0,0,0,0,0,,,,,,,,,0x00016f6b 0x00016fca 0x00018228 0x0001a13f 0x0001a39b 0x0001b6f3 0x0001dda4 0x0001fbf6 0x000260ca 0x000260ed 0x00026ceb 0x00035875 0x00037bf3 0x0003966a 0x0003b86d 0x0003ba3b 0x000528c6 0x000531d2 0x000538e4 0x00053a54 0x0006741a 0x0006e4e0 0x0006fa89 0x00071804 0x00071c34 0x00071f4b 0x00073dd2 0x00074e43 0x00074e9d 0x000760b6 0x00076176 0x00076de5 0x000eac43 0x0010a50c 0x0010be19 0x0014e105 0x0024b079 0x00260320 0x002c64e3 0x002c73a3 0x002c7553,- Core_UnClass Core_UnObj Core_UnObjBas Engine_UnChan FUN_00016f60 FUN_00018220 FUN_0001a120 FUN_0001a340 FUN_0001b6c0 FUN_0001dd60 FUN_0001fbc0 FUN_00026cd0 FUN_00035840 FUN_00037bc0 FUN_00052870 FUN_00053190 FUN_00073dd0 FUN_00074e10 FUN_00074e60 FUN_00076c60 FUN_000eac10 FUN_002602e0 FUN_002c64a0 FUN_002c7370 FUN_002c7520 UObject_StaticExec UStaticMesh_StaticConstructor ctor_LinkerLoad ctor_LinkerSave dtor_LinkerLoad dtor_LinkerSave dtor_NetConnection,0x004d03c8:NetConnection 0x004d1958:BoolProperty 0x004d32a0:StrProperty 0x004d3378:ArrayProperty 0x004da778:LinkerLoad 0x004da8a8:LinkerSave 0x004dd2a8:Object 0x004e0b40:ObjectProperty 0x004e1348:NameProperty 0x004e15d0:StructProperty
+0x004c78b8,1,1,,no,,1,1,0,0,0,0,0,,,,,,,,,0x00017076,dtor_Subsystem,0x004c78c0:Subsystem
+0x004c78c0,31,31,,yes,Subsystem,1,1,0,0,0,0,0,,,,,,,,,0x0001706f,dtor_Subsystem,
+0x004c7958,46,46,,yes,Material,2,2,0,0,0,0,0,,,,,,,,,0x0001715f 0x0016998a,ctor_Material dtor_Material,
+0x004c7a10,46,46,,yes,RenderedMaterial,1,1,0,0,0,0,0,,,,,,,,,0x0001723f,dtor_RenderedMaterial,
+0x004c7ac8,48,48,,yes,BitmapMaterial,1,1,0,0,0,0,0,,,,,,,,,0x000172bf,dtor_BitmapMaterial,
 0x004c7b88,30,30,,yes,Order,2,2,0,0,0,0,0,,,,,,,,,0x000173cf 0x0001740a,ctor_Order dtor_Order,
 0x004c7c00,30,30,,yes,MatObject,2,2,0,0,0,0,0,,,,,,,,,0x00017dff 0x00017e3a,ctor_MatObject dtor_MatObject,
-0x004c7c78,32,33,0x00330044,yes,CameraEffect,1,1,0,0,0,0,0,,,,,,,,,0x00017f8f,FUN_00017f70,
+0x004c7c78,32,33,0x00330044,yes,CameraEffect,1,1,0,0,0,0,0,,,,,,,,,0x00017f8f,dtor_CameraEffect,
 0x004c7d98,32,32,,yes,SGScreenSniperOverlay,2,2,0,0,0,0,0,,,,,,,,,0x000183df 0x0001841a,ctor_SGScreenSniperOverlay dtor_SGScreenSniperOverlay,
 0x004c7e18,32,32,,yes,SGScreenMenuPause,2,2,0,0,0,0,0,,,,,,,,,0x000184af 0x000184ea,ctor_SGScreenMenuPause dtor_SGScreenMenuPause,
 0x004c7e98,32,32,,yes,SGScreenBlur,2,2,0,0,0,0,0,,,,,,,,,0x0001857f 0x000185ba,ctor_SGScreenBlur dtor_SGScreenBlur,
@@ -29,13 +29,13 @@ table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,
 0x004c9180,30,30,,yes,LatentScriptedAction,2,2,0,0,0,0,0,,,,,,,,,0x0001b9df 0x0001ba1a,ctor_LatentScriptedAction dtor_LatentScriptedAction,
 0x004c91f8,30,30,,yes,ACTION_WaitForEvent,2,2,0,0,0,0,0,,,,,,,,,0x0001baaf 0x0001baea,ctor_ACTION_WaitForEvent dtor_ACTION_WaitForEvent,
 0x004c9270,33,33,,yes,SubActionDepthOfField,2,2,0,0,0,0,0,,,,,,,,,0x0001bb7f 0x0001bbba,ctor_SubActionDepthOfField dtor_SubActionDepthOfField,
-0x004c9338,1,1,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0001cb9d 0x001be174,FUN_0001cb70 FUN_001be140,0x004c9348:Player
-0x004c933c,2,2,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0001cb96 0x001be16d,FUN_0001cb70 FUN_001be140,0x004c9348:Player
-0x004c9348,31,31,,yes,Player,2,2,0,0,0,0,0,,,,,,,,,0x0001cb8f 0x001be166,FUN_0001cb70 FUN_001be140,
-0x004c93c4,1,1,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0001cc3d 0x000f9d24,FUN_0001cc10 FUN_000f9ce0,0x004c93d0:Viewport
-0x004c93c8,2,2,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0001cc36 0x000f9d1d,FUN_0001cc10 FUN_000f9ce0,0x004c93d0:Viewport
-0x004c93d0,56,56,,yes,Viewport,2,2,0,0,0,0,0,,,,,,,,,0x0001cc2f 0x000f9d16,FUN_0001cc10 FUN_000f9ce0,
-0x004c94b0,43,43,,yes,Client,2,2,0,0,0,0,0,,,,,,,,,0x0001cd2f 0x000fd9ba,FUN_0001cd10 FUN_000fd9b0,
+0x004c9338,1,1,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0001cb9d 0x001be174,ctor_Player dtor_Player,0x004c9348:Player
+0x004c933c,2,2,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0001cb96 0x001be16d,ctor_Player dtor_Player,0x004c9348:Player
+0x004c9348,31,31,,yes,Player,2,2,0,0,0,0,0,,,,,,,,,0x0001cb8f 0x001be166,ctor_Player dtor_Player,
+0x004c93c4,1,1,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0001cc3d 0x000f9d24,ctor_Viewport dtor_Viewport,0x004c93d0:Viewport
+0x004c93c8,2,2,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0001cc36 0x000f9d1d,ctor_Viewport dtor_Viewport,0x004c93d0:Viewport
+0x004c93d0,56,56,,yes,Viewport,2,2,0,0,0,0,0,,,,,,,,,0x0001cc2f 0x000f9d16,ctor_Viewport dtor_Viewport,
+0x004c94b0,43,43,,yes,Client,2,2,0,0,0,0,0,,,,,,,,,0x0001cd2f 0x000fd9ba,ctor_Client dtor_Client,
 0x004c9560,43,43,,yes,XboxClient,2,2,0,0,0,0,0,,,,,,,,,0x0001cdbf 0x0032c91a,ctor_XboxClient dtor_XboxClient,
 0x004c960c,1,1,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0001ce7d 0x0032d92a,ctor_XboxViewport dtor_XboxViewport,0x004c9618:XboxViewport
 0x004c9610,2,2,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0001ce76 0x0032d923,ctor_XboxViewport dtor_XboxViewport,0x004c9618:XboxViewport
@@ -95,18 +95,18 @@ table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,
 0x004cf760,133,133,,yes,DeathGliderBot,2,2,0,0,0,0,0,,,,,,,,,0x0002453f 0x0002457a,ctor_DeathGliderBot dtor_DeathGliderBot,
 0x004cf978,133,133,,yes,AlkeshBomberBot,2,2,0,0,0,0,0,,,,,,,,,0x0002460f 0x0002465a,ctor_AlkeshBomberBot dtor_AlkeshBomberBot,
 0x004cfba0,58,58,,yes,Texture,2,2,0,0,0,0,0,,,,,,,,,0x0002556f 0x0027e3d7,ctor_Texture dtor_Texture,
-0x004cfc88,59,59,,yes,FractalTexture,5,5,0,0,0,0,0,,,,,,,,,0x0002567f 0x002e81c3 0x002e8203 0x002e8276 0x002e8383,FUN_002e81b0 FUN_002e8260 ctor_FireTexture ctor_IceTexture dtor_FractalTexture,0x004cfd78:FireTexture 0x004cfe68:WaterTexture 0x004d0228:IceTexture
+0x004cfc88,59,59,,yes,FractalTexture,5,5,0,0,0,0,0,,,,,,,,,0x0002567f 0x002e81c3 0x002e8203 0x002e8276 0x002e8383,FUN_002e81b0 ctor_FireTexture ctor_IceTexture ctor_WaterTexture dtor_FractalTexture,0x004cfd78:FireTexture 0x004cfe68:WaterTexture 0x004d0228:IceTexture
 0x004cfd78,59,59,,yes,FireTexture,2,2,0,0,0,0,0,,,,,,,,,0x0002572f 0x002e8222,ctor_FireTexture dtor_FireTexture,0x004cfc88:FractalTexture
-0x004cfe68,59,59,,yes,WaterTexture,2,2,0,0,0,0,0,,,,,,,,,0x000257ef 0x002e82a2,FUN_000257d0 FUN_002e8260,0x004cfc88:FractalTexture
+0x004cfe68,59,59,,yes,WaterTexture,2,2,0,0,0,0,0,,,,,,,,,0x000257ef 0x002e82a2,ctor_WaterTexture dtor_WaterTexture,0x004cfc88:FractalTexture
 0x004cff58,59,59,,yes,WaveTexture,2,2,0,0,0,0,0,,,,,,,,,0x0002589f 0x002e831a,ctor_WaveTexture dtor_WaveTexture,
 0x004d0048,59,59,,yes,FluidTexture,2,2,0,0,0,0,0,,,,,,,,,0x0002594f 0x002e833a,ctor_FluidTexture dtor_FluidTexture,
 0x004d0138,59,59,,yes,WetTexture,2,2,0,0,0,0,0,,,,,,,,,0x000259ff 0x002e8368,ctor_WetTexture dtor_WetTexture,
 0x004d0228,59,59,,yes,IceTexture,2,2,0,0,0,0,0,,,,,,,,,0x00025aaf 0x002e83c0,ctor_IceTexture dtor_IceTexture,0x004cfc88:FractalTexture
-0x004d0314,1,1,,no,,2,2,0,0,0,0,0,,,,,,,,,0x00025f56 0x00183768,FUN_00025f30 FUN_00183730,0x004d0318:NetDriver
-0x004d0318,40,40,,yes,NetDriver,2,2,0,0,0,0,0,,,,,,,,,0x00025f4f 0x00183761,FUN_00025f30 FUN_00183730,
-0x004d03b8,1,1,,no,,3,3,0,0,0,0,0,,,,,,,,,0x00026020 0x0010ffdf 0x0011016b,FUN_00025ff0 FUN_0010ffa0 FUN_00110120,0x004d03c8:NetConnection 0x004fb9b8:PackageMapLevel
-0x004d03bc,2,2,,no,,3,3,0,0,0,0,0,,,,,,,,,0x00026019 0x0010ffd8 0x00110164,FUN_00025ff0 FUN_0010ffa0 FUN_00110120,0x004d03c8:NetConnection 0x004fb9b8:PackageMapLevel
-0x004d03c8,42,42,,yes,NetConnection,3,3,0,0,0,0,0,,,,,,,,,0x00026012 0x0010ffd1 0x0011015d,FUN_00025ff0 FUN_0010ffa0 FUN_00110120,0x004fb9b8:PackageMapLevel
+0x004d0314,1,1,,no,,2,2,0,0,0,0,0,,,,,,,,,0x00025f56 0x00183768,ctor_NetDriver dtor_NetDriver,0x004d0318:NetDriver
+0x004d0318,40,40,,yes,NetDriver,2,2,0,0,0,0,0,,,,,,,,,0x00025f4f 0x00183761,ctor_NetDriver dtor_NetDriver,
+0x004d03b8,1,1,,no,,3,3,0,0,0,0,0,,,,,,,,,0x00026020 0x0010ffdf 0x0011016b,FUN_0010ffa0 ctor_NetConnection dtor_NetConnection,0x004d03c8:NetConnection 0x004fb9b8:PackageMapLevel
+0x004d03bc,2,2,,no,,3,3,0,0,0,0,0,,,,,,,,,0x00026019 0x0010ffd8 0x00110164,FUN_0010ffa0 ctor_NetConnection dtor_NetConnection,0x004d03c8:NetConnection 0x004fb9b8:PackageMapLevel
+0x004d03c8,42,42,,yes,NetConnection,3,3,0,0,0,0,0,,,,,,,,,0x00026012 0x0010ffd1 0x0011015d,FUN_0010ffa0 ctor_NetConnection dtor_NetConnection,0x004fb9b8:PackageMapLevel
 0x004d0470,1,1,,no,,3,3,0,0,0,0,0,,,,,,,,,0x000261cd 0x00026218 0x002d2901,FUN_002d2890 ctor_TcpipConnection dtor_TcpipConnection,0x004d0480:TcpipConnection
 0x004d0474,2,2,,no,,3,3,0,0,0,0,0,,,,,,,,,0x000261c6 0x00026211 0x002d28fa,FUN_002d2890 ctor_TcpipConnection dtor_TcpipConnection,0x004d0480:TcpipConnection
 0x004d0480,42,42,,yes,TcpipConnection,3,3,0,0,0,0,0,,,,,,,,,0x000261bf 0x0002620a 0x002d28f3,FUN_002d2890 ctor_TcpipConnection dtor_TcpipConnection,
@@ -125,14 +125,14 @@ table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,
 0x004d0ec8,21,21,,no,,2,2,0,0,0,0,0,,,,,,,,,0x00027c65 0x0002a1d1,FUN_00027c10 FUN_0002a1b0,
 0x004d1430,2,2,,no,,3,3,0,0,0,0,0,,,,,,,,,0x0002bff5 0x0002c2c9 0x0002c3e1,FUN_0002bff0 FUN_0002c2a0 FUN_0002c3b0,
 0x004d1438,2,2,,no,,3,3,0,0,0,0,0,,,,,,,,,0x0002c3a0 0x0002c42f 0x003e54b5,- FUN_0002c340 FUN_003e547f,
-0x004d1468,35,35,,yes,Field,4,4,0,0,0,0,0,,,,,,,,,0x0002c8bf 0x00038d06 0x00038d4d 0x00038d81,- FUN_0002c8a0 FUN_00038d70,
-0x004d17a8,53,53,,yes,Property,3,3,0,0,0,0,0,,,,,,,,,0x0003184f 0x0007b0d1 0x0007b12a,FUN_00031830 FUN_0007b0c0 FUN_0007b0f0,
+0x004d1468,35,35,,yes,Field,4,4,0,0,0,0,0,,,,,,,,,0x0002c8bf 0x00038d06 0x00038d4d 0x00038d81,- ctor_Field dtor_Field,
+0x004d17a8,53,53,,yes,Property,3,3,0,0,0,0,0,,,,,,,,,0x0003184f 0x0007b0d1 0x0007b12a,FUN_0007b0c0 FUN_0007b0f0 dtor_Property,
 0x004d1880,53,53,,yes,IntProperty,3,3,0,0,0,0,0,,,,,,,,,0x000318dd 0x0003193f 0x0007da32,FUN_000318c0 ctor_IntProperty dtor_IntProperty,
-0x004d1958,53,53,,yes,BoolProperty,8,8,0,0,0,0,0,,,,,,,,,0x0003198d 0x000319ef 0x0007db12 0x0024afc9 0x0024b000 0x0024b037 0x0024b06e 0x0024b187,FUN_00031970 FUN_0024af30 ctor_BoolProperty dtor_BoolProperty,0x004d3378:ArrayProperty 0x004e0b40:ObjectProperty 0x004e15d0:StructProperty
+0x004d1958,53,53,,yes,BoolProperty,8,8,0,0,0,0,0,,,,,,,,,0x0003198d 0x000319ef 0x0007db12 0x0024afc9 0x0024b000 0x0024b037 0x0024b06e 0x0024b187,FUN_00031970 UStaticMesh_StaticConstructor ctor_BoolProperty dtor_BoolProperty,0x004d3378:ArrayProperty 0x004e0b40:ObjectProperty 0x004e15d0:StructProperty
 0x004d1a30,53,53,,yes,FloatProperty,3,3,0,0,0,0,0,,,,,,,,,0x00031a3d 0x00031a9f 0x0007db42,FUN_00031a20 ctor_FloatProperty dtor_FloatProperty,
 0x004d1f88,54,54,,yes,AudioSubsystem,2,2,0,0,0,0,0,,,,,,,,,0x00031e1f 0x00031ebd,ctor_AudioSubsystem dtor_AudioSubsystem,
 0x004d21f8,54,54,,yes,XBoxAudioSubsystem,2,2,0,0,0,0,0,,,,,,,,,0x0002fca6 0x000320df,ctor_XBoxAudioSubsystem dtor_XBoxAudioSubsystem,
-0x004d2400,37,37,,yes,VoiceSubsystem,1,1,0,0,0,0,0,,,,,,,,,0x0003220f,FUN_000321f0,
+0x004d2400,37,37,,yes,VoiceSubsystem,1,1,0,0,0,0,0,,,,,,,,,0x0003220f,dtor_VoiceSubsystem,
 0x004d2abc,6,6,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0003346f 0x00033fed,ctor_XHVVoiceSubsystem dtor_XHVVoiceSubsystem,0x004d2ad8:XHVVoiceSubsystem
 0x004d2ad4,1,1,,no,,2,2,0,0,0,0,0,,,,,,,,,0x00033468 0x00033fe6,ctor_XHVVoiceSubsystem dtor_XHVVoiceSubsystem,0x004d2ad8:XHVVoiceSubsystem
 0x004d2ad8,37,37,,yes,XHVVoiceSubsystem,2,2,0,0,0,0,0,,,,,,,,,0x00033461 0x00033fdf,ctor_XHVVoiceSubsystem dtor_XHVVoiceSubsystem,
@@ -140,10 +140,10 @@ table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,
 0x004d3118,22,22,,no,,1,1,0,0,0,0,0,,,,,,,,,0x00034613,FUN_000345c0,
 0x004d3248,22,22,,no,,1,1,0,0,0,0,0,,,,,,,,,0x00035472,Core_UExporter,
 0x004d32a0,53,53,,yes,StrProperty,5,5,0,0,0,0,0,,,,,,,,,0x0003589a 0x000358ff 0x0003691d 0x0014e212 0x0014e3a8,Core_UnClass FUN_00036900 ctor_StrProperty dtor_StrProperty,0x004e1348:NameProperty 0x004e15d0:StructProperty
-0x004d3378,53,53,,yes,ArrayProperty,4,4,0,0,0,0,0,,,,,,,,,0x0003594d 0x000359af 0x0007ddc2 0x0024b1db,FUN_00035930 FUN_0024af30 ctor_ArrayProperty dtor_ArrayProperty,0x004d1958:BoolProperty 0x004e0b40:ObjectProperty 0x004e15d0:StructProperty
-0x004d34d8,32,32,,yes,Exporter,2,2,0,0,0,0,0,,,,,,,,,0x00034bca 0x00035c8f,FUN_00034bc0 FUN_00035c70,
+0x004d3378,53,53,,yes,ArrayProperty,4,4,0,0,0,0,0,,,,,,,,,0x0003594d 0x000359af 0x0007ddc2 0x0024b1db,FUN_00035930 UStaticMesh_StaticConstructor ctor_ArrayProperty dtor_ArrayProperty,0x004d1958:BoolProperty 0x004e0b40:ObjectProperty 0x004e15d0:StructProperty
+0x004d34d8,32,32,,yes,Exporter,2,2,0,0,0,0,0,,,,,,,,,0x00034bca 0x00035c8f,ctor_Exporter dtor_Exporter,
 0x004d3828,32,32,,yes,ObjectExporterT3D,2,2,0,0,0,0,0,,,,,,,,,0x00035d0a 0x00035d6f,ctor_ObjectExporterT3D dtor_ObjectExporterT3D,
-0x004d3af0,33,33,,yes,Factory,2,2,0,0,0,0,0,,,,,,,,,0x0003671c 0x00036adf,FUN_00036710 FUN_00036ac0,
+0x004d3af0,33,33,,yes,Factory,2,2,0,0,0,0,0,,,,,,,,,0x0003671c 0x00036adf,ctor_Factory dtor_Factory,
 0x004d3ba0,22,22,,no,,2,2,0,0,0,0,0,,,,,,,,,0x00037b13 0x0010d219,FUN_00037aa0 FUN_0010d1e0,
 0x004d40d0,22,22,,no,,1,1,0,0,0,0,0,,,,,,,,,0x00038ba5,FUN_00038b50,
 0x004d4418,42,43,0x00250046,yes,Struct,5,5,0,0,0,0,0,,,,,,,,,0x0003a182 0x0003a1e4 0x0003bd8c 0x0003d4df 0x0003d56c,- FUN_0003a1b0 FUN_0003bd30 ctor_Struct dtor_Struct,
@@ -178,14 +178,14 @@ table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,
 0x004de3c0,22,22,,no,,1,1,0,0,0,0,0,,,,,,,,,0x00075a73,Core_UnObjBas,
 0x004de558,22,22,,no,,1,1,0,0,0,0,0,,,,,,,,,0x000762c5,Core_UnObjBas,
 0x004de7a0,33,33,,yes,TextBufferFactory,2,2,0,0,0,0,0,,,,,,,,,0x00069a4a 0x00076e5f,ctor_TextBufferFactory dtor_TextBufferFactory,
-0x004e0b40,53,53,,yes,ObjectProperty,3,3,0,0,0,0,0,,,,,,,,,0x0007d86f 0x0007db72 0x0024b155,FUN_0024af30 ctor_ObjectProperty dtor_ObjectProperty,0x004d1958:BoolProperty 0x004d3378:ArrayProperty 0x004e15d0:StructProperty
+0x004e0b40,53,53,,yes,ObjectProperty,3,3,0,0,0,0,0,,,,,,,,,0x0007d86f 0x0007db72 0x0024b155,UStaticMesh_StaticConstructor ctor_ObjectProperty dtor_ObjectProperty,0x004d1958:BoolProperty 0x004d3378:ArrayProperty 0x004e15d0:StructProperty
 0x004e10c0,53,53,,yes,ByteProperty,3,3,0,0,0,0,0,,,,,,,,,0x0007d982 0x0007d9df 0x000fde54,FUN_000fde30 ctor_ByteProperty dtor_ByteProperty,
 0x004e1198,53,53,,yes,PointerProperty,2,2,0,0,0,0,0,,,,,,,,,0x0007da62 0x0007dabf,ctor_PointerProperty dtor_PointerProperty,
 0x004e1270,53,53,,yes,ClassProperty,2,2,0,0,0,0,0,,,,,,,,,0x0007dba2 0x0007dc0f,ctor_ClassProperty dtor_ClassProperty,
 0x004e1348,53,53,,yes,NameProperty,3,3,0,0,0,0,0,,,,,,,,,0x0007dc62 0x0007dcbf 0x0014e1e0,Core_UnClass ctor_NameProperty dtor_NameProperty,0x004d32a0:StrProperty 0x004e15d0:StructProperty
 0x004e1420,53,53,,yes,FixedArrayProperty,2,2,0,0,0,0,0,,,,,,,,,0x0007dd12 0x0007dd6f,ctor_FixedArrayProperty dtor_FixedArrayProperty,
 0x004e14f8,53,53,,yes,MapProperty,2,2,0,0,0,0,0,,,,,,,,,0x0007ddf2 0x0007de4f,ctor_MapProperty dtor_MapProperty,
-0x004e15d0,53,53,,yes,StructProperty,4,4,0,0,0,0,0,,,,,,,,,0x0007dea2 0x0007deff 0x0014e279 0x0024b217,Core_UnClass FUN_0024af30 ctor_StructProperty dtor_StructProperty,0x004d1958:BoolProperty 0x004d32a0:StrProperty 0x004d3378:ArrayProperty 0x004e0b40:ObjectProperty 0x004e1348:NameProperty
+0x004e15d0,53,53,,yes,StructProperty,4,4,0,0,0,0,0,,,,,,,,,0x0007dea2 0x0007deff 0x0014e279 0x0024b217,Core_UnClass UStaticMesh_StaticConstructor ctor_StructProperty dtor_StructProperty,0x004d1958:BoolProperty 0x004d32a0:StrProperty 0x004d3378:ArrayProperty 0x004e0b40:ObjectProperty 0x004e1348:NameProperty
 0x004e16a8,53,53,,yes,DelegateProperty,2,2,0,0,0,0,0,,,,,,,,,0x0007df52 0x0007dfaf,ctor_DelegateProperty dtor_DelegateProperty,
 0x004e1ce8,31,32,0x0025005b,yes,new,2,2,0,0,0,0,0,,,,,,,,,0x0007ef01 0x0007ffbf,ctor_new dtor_new,
 0x004e24a8,123,123,,yes,FileLog,2,2,0,0,0,0,0,,,,,,,,,0x00080a0a 0x00080a6f,ctor_FileLog dtor_FileLog,
@@ -210,7 +210,7 @@ table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,
 0x004e8090,30,30,,yes,KarmaParamsSkel,2,2,0,0,0,0,0,,,,,,,,,0x000a717a 0x000a71df,ctor_KarmaParamsSkel dtor_KarmaParamsSkel,
 0x004e8108,30,30,,yes,KarmaParamsRBFull,2,2,0,0,0,0,0,,,,,,,,,0x000a722a 0x000a728f,ctor_KarmaParamsRBFull dtor_KarmaParamsRBFull,
 0x004e8440,30,30,,yes,KMeshProps,2,2,0,0,0,0,0,,,,,,,,,0x000a738d 0x000a7bff,ctor_KMeshProps dtor_KMeshProps,
-0x004eaea8,47,47,,yes,RenderDevice,1,1,0,0,0,0,0,,,,,,,,,0x000bd04f,FUN_000bd030,
+0x004eaea8,47,47,,yes,RenderDevice,1,1,0,0,0,0,0,,,,,,,,,0x000bd04f,dtor_RenderDevice,
 0x004eaf68,62,62,,no,,1,1,0,0,0,0,0,,,,,,,,,0x000bd3e2,ctor_NullRenderDevice,0x004eb0a8:NullRenderDevice
 0x004eb0a8,48,48,,yes,NullRenderDevice,2,2,0,0,0,0,0,,,,,,,,,0x000bd3d1 0x000bd51f,ctor_NullRenderDevice dtor_NullRenderDevice,
 0x004eb2b0,58,58,,yes,TextureEditable,2,2,0,0,0,0,0,,,,,,,,,0x000c039a 0x000c03ff,ctor_TextureEditable dtor_TextureEditable,
@@ -310,13 +310,13 @@ table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,
 0x004f9618,32,32,,yes,CameraOverlay,2,2,0,0,0,0,0,,,,,,,,,0x000fbb2a 0x000fbb8f,ctor_CameraOverlay dtor_CameraOverlay,
 0x004f9728,32,32,,yes,MotionBlur,2,2,0,0,0,0,0,,,,,,,,,0x000fca9a 0x000fcaff,ctor_MotionBlur dtor_MotionBlur,
 0x004fa110,51,51,,yes,Canvas,2,2,0,0,0,0,0,,,,,,,,,0x00106e9a 0x00106eff,ctor_Canvas dtor_Canvas,
-0x004fa390,37,37,,yes,Channel,2,2,0,0,0,0,0,,,,,,,,,0x00107d7f 0x0010801a,FUN_00107d60 FUN_00108010,
+0x004fa390,37,37,,yes,Channel,2,2,0,0,0,0,0,,,,,,,,,0x00107d7f 0x0010801a,ctor_Channel dtor_Channel,
 0x004fa5a8,2,2,,no,,2,2,0,0,0,0,0,,,,,,,,,0x00108538 0x0010cea6,ctor_ControlChannel dtor_ControlChannel,0x004fa5b0:ControlChannel
 0x004fa5b0,37,37,,yes,ControlChannel,2,2,0,0,0,0,0,,,,,,,,,0x00108531 0x0010ce9f,ctor_ControlChannel dtor_ControlChannel,
 0x004fa650,37,37,,yes,FileChannel,2,2,0,0,0,0,0,,,,,,,,,0x0010860a 0x0010cf2f,ctor_FileChannel dtor_FileChannel,
 0x004fa6f0,37,37,,yes,VoiceChannel,2,2,0,0,0,0,0,,,,,,,,,0x0010d09a 0x0010d0ff,ctor_VoiceChannel dtor_VoiceChannel,
 0x004fa958,37,37,,yes,ActorChannel,2,2,0,0,0,0,0,,,,,,,,,0x00109abc 0x0010d41f,ctor_ActorChannel dtor_ActorChannel,
-0x004fb9b8,40,40,,yes,PackageMapLevel,3,3,0,0,0,0,0,,,,,,,,,0x00110493 0x00110b9f 0x001839da,FUN_00110120 ctor_PackageMapLevel dtor_PackageMapLevel,0x004d03c8:NetConnection
+0x004fb9b8,40,40,,yes,PackageMapLevel,3,3,0,0,0,0,0,,,,,,,,,0x00110493 0x00110b9f 0x001839da,ctor_NetConnection ctor_PackageMapLevel dtor_PackageMapLevel,0x004d03c8:NetConnection
 0x004fbb30,30,30,,yes,PlayerInput,2,2,0,0,0,0,0,,,,,,,,,0x00110f5a 0x00110fbf,ctor_PlayerInput dtor_PlayerInput,
 0x004fbba8,30,30,,yes,CheatManager,2,2,0,0,0,0,0,,,,,,,,,0x00110ffa 0x0011105f,ctor_CheatManager dtor_CheatManager,
 0x004fc060,30,30,,yes,AdminBase,2,2,0,0,0,0,0,,,,,,,,,0x00119eba 0x00119f1f,ctor_AdminBase dtor_AdminBase,
@@ -324,10 +324,10 @@ table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,
 0x004fc1b0,39,39,,yes,Primitive,2,2,0,0,0,0,0,,,,,,,,,0x0011a35f 0x0011b0a2,ctor_Primitive dtor_Primitive,
 0x004fc250,39,39,,yes,ConvexVolume,2,2,0,0,0,0,0,,,,,,,,,0x0011ab5c 0x0011b65f,ctor_ConvexVolume dtor_ConvexVolume,
 0x004fc35c,8,8,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0011bfb6 0x001617f7,FUN_0011bf90 FUN_001617d0,0x004fc4f0:LevelBase
-0x004fc4cc,8,8,,no,,3,3,0,0,0,0,0,,,,,,,,,0x0011bf46 0x0011bfc6 0x00161809,FUN_0011bf20 FUN_0011bf90 FUN_001617d0,0x004fc4f0:LevelBase
-0x004fc4f0,30,30,,yes,LevelBase,3,3,0,0,0,0,0,,,,,,,,,0x0011bf3f 0x0011bfbf 0x00161802,FUN_0011bf20 FUN_0011bf90 FUN_001617d0,
-0x004fc568,8,8,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0011c076 0x001a57cf,FUN_0011c050 FUN_001a57b0,0x004fc588:PendingLevel
-0x004fc588,34,34,,yes,PendingLevel,2,2,0,0,0,0,0,,,,,,,,,0x0011c06f 0x001a57c8,FUN_0011c050 FUN_001a57b0,
+0x004fc4cc,8,8,,no,,3,3,0,0,0,0,0,,,,,,,,,0x0011bf46 0x0011bfc6 0x00161809,FUN_0011bf90 FUN_001617d0 dtor_LevelBase,0x004fc4f0:LevelBase
+0x004fc4f0,30,30,,yes,LevelBase,3,3,0,0,0,0,0,,,,,,,,,0x0011bf3f 0x0011bfbf 0x00161802,FUN_0011bf90 FUN_001617d0 dtor_LevelBase,
+0x004fc568,8,8,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0011c076 0x001a57cf,ctor_PendingLevel dtor_PendingLevel,0x004fc588:PendingLevel
+0x004fc588,34,34,,yes,PendingLevel,2,2,0,0,0,0,0,,,,,,,,,0x0011c06f 0x001a57c8,ctor_PendingLevel dtor_PendingLevel,
 0x004fc610,8,8,,no,,3,3,0,0,0,0,0,,,,,,,,,0x0011bd1a 0x0011c115 0x0011c186,FUN_0011bce0 ctor_DemoPlayPendingLevel dtor_DemoPlayPendingLevel,0x004fc630:DemoPlayPendingLevel
 0x004fc630,34,34,,yes,DemoPlayPendingLevel,3,3,0,0,0,0,0,,,,,,,,,0x0011bd14 0x0011c10e 0x0011c17f,FUN_0011bce0 ctor_DemoPlayPendingLevel dtor_DemoPlayPendingLevel,
 0x004fcc08,1,1,,no,,3,3,0,0,0,0,0,,,,,,,,,0x0011d484 0x0011e528 0x0011e58d,FUN_0011d460 ctor_DemoRecConnection dtor_DemoRecConnection,0x004fcc18:DemoRecConnection
@@ -335,10 +335,10 @@ table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,
 0x004fcc18,42,42,,yes,DemoRecConnection,3,3,0,0,0,0,0,,,,,,,,,0x0011d476 0x0011e51a 0x0011e57f,FUN_0011d460 ctor_DemoRecConnection dtor_DemoRecConnection,
 0x004fccc0,1,1,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0011d4dd 0x0011e616,ctor_DemoRecDriver dtor_DemoRecDriver,0x004fccc8:DemoRecDriver
 0x004fccc8,40,40,,yes,DemoRecDriver,2,2,0,0,0,0,0,,,,,,,,,0x0011d4d6 0x0011e60f,ctor_DemoRecDriver dtor_DemoRecDriver,
-0x004fcfe0,36,36,,yes,Download,1,1,0,0,0,0,0,,,,,,,,,0x0011f6df,FUN_0011f6c0,
+0x004fcfe0,36,36,,yes,Download,1,1,0,0,0,0,0,,,,,,,,,0x0011f6df,dtor_Download,
 0x004fd070,36,36,,yes,ChannelDownload,2,2,0,0,0,0,0,,,,,,,,,0x0011f765 0x0011f7bf,ctor_ChannelDownload dtor_ChannelDownload,
-0x005040cc,1,1,,no,,2,2,0,0,0,0,0,,,,,,,,,0x00121309 0x00127256,FUN_001212e0 FUN_00127230,0x005040d0:Engine
-0x005040d0,56,56,,yes,Engine,2,2,0,0,0,0,0,,,,,,,,,0x00121302 0x0012724f,FUN_001212e0 FUN_00127230,
+0x005040cc,1,1,,no,,2,2,0,0,0,0,0,,,,,,,,,0x00121309 0x00127256,ctor_Engine dtor_Engine,0x005040d0:Engine
+0x005040d0,56,56,,yes,Engine,2,2,0,0,0,0,0,,,,,,,,,0x00121302 0x0012724f,ctor_Engine dtor_Engine,
 0x00504560,31,31,,yes,ServerCommandlet,2,2,0,0,0,0,0,,,,,,,,,0x00127ada 0x00127b3f,ctor_ServerCommandlet dtor_ServerCommandlet,
 0x005045e0,31,31,,yes,UModUnpackCommandlet,2,2,0,0,0,0,0,,,,,,,,,0x00127b7a 0x00127bdf,ctor_UModUnpackCommandlet dtor_UModUnpackCommandlet,
 0x00504660,31,31,,yes,MasterMD5Commandlet,2,2,0,0,0,0,0,,,,,,,,,0x00127c1c 0x00127c8f,ctor_MasterMD5Commandlet dtor_MasterMD5Commandlet,
@@ -407,7 +407,7 @@ table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,
 0x00511380,12,12,,no,,4,4,0,0,0,0,0,,,,,,,,,0x0017c632 0x0017c65d 0x0017cd40 0x0017d5ca,- FUN_0017c650 FUN_0017cd20,
 0x005113b0,12,12,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0017c657 0x0017cdff,FUN_0017c650 FUN_0017cd90,
 0x00511538,59,59,,yes,MovieTexture,2,2,0,0,0,0,0,,,,,,,,,0x0017d45a 0x0017d75f,ctor_MovieTexture dtor_MovieTexture,
-0x005124a4,12,12,,no,,2,2,0,0,0,0,0,,,,,,,,,0x00186760 0x00186c80,FUN_00186740 FUN_00186c60,
+0x005124a4,12,12,,no,,2,2,0,0,0,0,0,,,,,,,,,0x00186760 0x00186c80,FUN_00186c60 ctor_FCollisionOctree,
 0x00512798,31,31,,yes,PackageCheckInfo,2,2,0,0,0,0,0,,,,,,,,,0x0018740c 0x0018747f,ctor_PackageCheckInfo dtor_PackageCheckInfo,
 0x00512938,46,46,,yes,ParticleMaterial,2,2,0,0,0,0,0,,,,,,,,,0x0018ef4e 0x0018efbf,ctor_ParticleMaterial dtor_ParticleMaterial,
 0x005139f4,8,8,,no,,3,3,0,0,0,0,0,,,,,,,,,0x001a5847 0x001a6c65 0x001a6cc6,FUN_001a57f0 ctor_NetPendingLevel dtor_NetPendingLevel,0x00513a18:NetPendingLevel
@@ -471,8 +471,8 @@ table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,
 0x005174a8,18,18,,no,,2,2,0,0,0,0,0,,,,,,,,,0x001e051c 0x001e0895,FUN_001e04e0 FUN_001e0840,
 0x00517588,18,18,,no,,2,2,0,0,0,0,0,,,,,,,,,0x001e057d 0x001e08f6,FUN_001e04e0 FUN_001e0840,
 0x00517778,9,9,,no,,4,4,0,0,0,0,0,,,,,,,,,0x001eaa49 0x001eab9a 0x001ead1d 0x00418e83,FUN_001eaa40 FUN_001eab90 FUN_001eacc0 FUN_00418e70,
-0x00517860,30,30,,yes,RenderResource,1,1,0,0,0,0,0,,,,,,,,,0x001ead7f,FUN_001ead60,
-0x005178d8,32,32,,yes,VertexStreamBase,1,1,0,0,0,0,0,,,,,,,,,0x001eadff,FUN_001eade0,
+0x00517860,30,30,,yes,RenderResource,1,1,0,0,0,0,0,,,,,,,,,0x001ead7f,dtor_RenderResource,
+0x005178d8,32,32,,yes,VertexStreamBase,1,1,0,0,0,0,0,,,,,,,,,0x001eadff,dtor_VertexStreamBase,
 0x00517a18,30,30,,yes,IndexBuffer,2,2,0,0,0,0,0,,,,,,,,,0x001ec2ac 0x001ec30f,ctor_IndexBuffer dtor_IndexBuffer,
 0x00517a90,32,32,,yes,VertexBuffer,2,2,0,0,0,0,0,,,,,,,,,0x001ec7dd 0x001ec9ef,ctor_VertexBuffer dtor_VertexBuffer,
 0x00517b10,32,32,,yes,VertexStreamVECTOR,2,2,0,0,0,0,0,,,,,,,,,0x001eca4d 0x001ecadf,ctor_VertexStreamVECTOR dtor_VertexStreamVECTOR,
@@ -550,7 +550,7 @@ table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,
 0x0051d3a0,41,41,,yes,SpriteEmitter,2,2,0,0,0,0,0,,,,,,,,,0x00247eba 0x00247f1f,ctor_SpriteEmitter dtor_SpriteEmitter,
 0x0051d444,9,9,,no,,1,1,0,0,0,0,0,,,,,,,,,0x002478eb,SpriteEmitter_vt39,
 0x0051d7c4,9,9,,no,,1,1,0,0,0,0,0,,,,,,,,,0x0024e14a,FUN_0024e140,
-0x0051d7e8,9,9,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0024e23a 0x002505c5,FUN_0024e230 FUN_002501d0,
+0x0051d7e8,9,9,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0024e23a 0x002505c5,FUN_0024e230 UStaticMesh_Build,
 0x0051d80c,9,9,,no,,1,1,0,0,0,0,0,,,,,,,,,0x0024e33a,FUN_0024e330,
 0x0051d830,9,9,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0024b4e2 0x0024b4fa,ctor_StaticMesh,0x0051dd28:StaticMesh
 0x0051d854,2,2,,no,,2,2,0,0,0,0,0,,,,,,,,,0x0024b5a4 0x0024e4f1,FUN_0024e4d0 ctor_StaticMesh,0x0051dd28:StaticMesh

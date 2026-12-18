@@ -18,8 +18,8 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4c4,0x001a3056,FUN_001a2e10,,,plain,lea-field,esi,,"lea ebp,[esi+0x4c4]",2,ebp,,,,387,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001a7f2d,FUN_001a7f20,,,plain,lea-field,esi,,"lea edi,[esi+0x4c4]",2,edi,,,,715,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001a9308,APawn_FindSlopeRotation,,Pawn@89,table,lea-field,ecx,,"lea eax,[ecx+0x4c4]",2,eax,,,,62,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x001ae93c,FUN_001ae3a0,,Pawn@88,table,lea-field,esi,,"lea ecx,[esi+0x4c4]",2,ecx,,,,324,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x001aee18,FUN_001ae3a0,,Pawn@88,table,lea-field,esi,,"lea eax,[esi+0x4c4]",2,eax,,,,8,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x001ae93c,APawn_physFlying,,Pawn@88,table,lea-field,esi,,"lea ecx,[esi+0x4c4]",2,ecx,,,,324,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x001aee18,APawn_physFlying,,Pawn@88,table,lea-field,esi,,"lea eax,[esi+0x4c4]",2,eax,,,,8,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001b2fe1,Core_UnClass,,Pawn@85,table,lea-field,esi,,"lea ecx,[esi+0x4c4]",2,ecx,,,,211,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001b3900,FUN_001b3550,,,plain,lea-field,esi,,"lea eax,[esi+0x4c4]",2,eax,,,,383,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001b47a8,FUN_001b4780,,,plain,lea-field,esi,,"lea edi,[esi+0x4c4]",2,edi,,,,1023,no indexed use in 12,Class GameReplicationInfo,Class=4

@@ -59,7 +59,7 @@ reader,0x00020000,0x0010ae4b,Engine_UnChan,dword test 0x20000 -> jne 0x0010ae64;
 reader,0x00010000,0x0010b553,Engine_UnChan,dword test 0x10000 -> jne 0x0010b567; taken_on=set taken=branches else=branches,aligned; requires ?
 reader,0x00000001,0x0015975f,Engine_UnLevAct,byte test 0x1 -> je 0x0015979d; taken_on=clear taken=calls else=continues,aligned; requires ?
 reader,0x04000000,0x001598ad,Engine_UnLevAct,dword test 0x4000000 -> jne 0x001598d2; taken_on=set taken=branches else=branches,aligned; requires ?
-reader,0x00400000,0x0020c3f0,FUN_0020c3c0,dword test 0x400000 -> je 0x0020c403; taken_on=clear taken=returns else=returns,aligned; requires ?
+reader,0x00400000,0x0020c3f0,AActor_execShouldBeHidden,dword test 0x400000 -> je 0x0020c403; taken_on=clear taken=returns else=returns,aligned; requires ?
 reader,0x00080000,0x00212b82,execPlaySound,dword test 0x80000 -> jne 0x00212b90; taken_on=set taken=branches else=branches,aligned; requires ?
 reader,0x00000001,0x002840a6,FUN_002840a0,byte test 0x1 -> jne 0x00284166; taken_on=set taken=returns else=calls,aligned; requires ?
 store,-,0x0003965b,Core_UnClass,"dword mov [esi+0x498],ecx",aligned

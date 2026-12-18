@@ -26,9 +26,9 @@ module_run:GUIDesigner,1,present in the run
 module_run:MasterServer,1,present in the run
 absent:SpeedTree,0,"case-insensitive occurrences, narrow plus wide"
 uc_xbe_sites,1,push sites of D:\uc.xbe (string at 0x004e1ec8)
-uc_xbe_site,0x0007f133,"in FUN_0007ef20 (0x0007ef20, 1459 bytes), module Core by propagated"
+uc_xbe_site,0x0007f133,"in USystem_Exec (0x0007ef20, 1459 bytes), module Core by propagated"
 uc_xbe_call,0x0033dc3d,"first call after the push, at 0x0007f13a: _XLaunchNewImageA@8"
-uc_xbe_function_literals,24,literals pushed by FUN_0007ef20
+uc_xbe_function_literals,24,literals pushed by USystem_Exec
 uc_xbe_literal-2,0x0007f0b9,RELAUNCH
 uc_xbe_literal-1,0x0007f0d8,Relaunch: %s
 uc_xbe_literal+1,0x0007f147,appRequestExit(%i)

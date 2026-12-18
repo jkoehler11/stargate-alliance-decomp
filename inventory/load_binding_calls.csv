@@ -51,7 +51,7 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00134d40,FUN_00134d40,call,0x001351f6,0x00055ed0,FUN_00055ed0,unnamed,
 0x00134d40,FUN_00134d40,call,0x0013527a,0x00055ed0,FUN_00055ed0,unnamed,
 0x00134d40,FUN_00134d40,call,0x00135300,0x00055ed0,FUN_00055ed0,unnamed,
-0x00134d40,FUN_00134d40,call,0x00135337,0x00063cb0,FUN_00063cb0,unnamed,
+0x00134d40,FUN_00134d40,call,0x00135337,0x00063cb0,UObject_IsValid,-,
 0x00134d40,FUN_00134d40,global_read,0x00135340,0x005bf500,,,unnamed global
 0x00134d40,FUN_00134d40,literal,0x00135347,0x00508e38,,,[VL:LOADSAVE]: Invalid reference to actor: %d
 0x00134d40,FUN_00134d40,call,0x0013534d,0x000574d0,FUN_000574d0,unnamed,
@@ -96,15 +96,15 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00134d40,FUN_00134d40,literal,0x001356d4,0x00508d70,,,Disconnect
 0x00134d40,FUN_00134d40,slot,0x001356d9,,,,[edx]
 0x00134d40,FUN_00134d40,global_write,0x001356e7,0x00000000,,,unnamed global
-0x00149370,FUN_00149370,global_read,0x00149377,0x00000000,,,unnamed global
-0x00149370,FUN_00149370,global_write,0x0014937e,0x00000000,,,unnamed global
-0x00149370,FUN_00149370,slot,0x001493b6,,,,[ebp+0x6313e8]
-0x00149370,FUN_00149370,slot,0x001493d4,,,,[0x006314f0]
-0x00149370,FUN_00149370,call,0x001493e4,0x0011e3b0,FUN_0011e3b0,unnamed,
-0x00149370,FUN_00149370,call,0x00149402,0x00134d40,FUN_00134d40,unnamed,
-0x00149370,FUN_00149370,call,0x00149433,0x00055ed0,FUN_00055ed0,unnamed,
-0x00149370,FUN_00149370,call,0x00149444,0x0001a920,Core_UnTemplate,Core,
-0x00149370,FUN_00149370,global_write,0x00149450,0x00000000,,,unnamed global
+0x00149370,AGameInfo_execLoadSaveGame,global_read,0x00149377,0x00000000,,,unnamed global
+0x00149370,AGameInfo_execLoadSaveGame,global_write,0x0014937e,0x00000000,,,unnamed global
+0x00149370,AGameInfo_execLoadSaveGame,slot,0x001493b6,,,,[ebp+0x6313e8]
+0x00149370,AGameInfo_execLoadSaveGame,slot,0x001493d4,,,,[0x006314f0]
+0x00149370,AGameInfo_execLoadSaveGame,call,0x001493e4,0x0011e3b0,FUN_0011e3b0,unnamed,
+0x00149370,AGameInfo_execLoadSaveGame,call,0x00149402,0x00134d40,FUN_00134d40,unnamed,
+0x00149370,AGameInfo_execLoadSaveGame,call,0x00149433,0x00055ed0,FUN_00055ed0,unnamed,
+0x00149370,AGameInfo_execLoadSaveGame,call,0x00149444,0x0001a920,Core_UnTemplate,Core,
+0x00149370,AGameInfo_execLoadSaveGame,global_write,0x00149450,0x00000000,,,unnamed global
 0x001347d0,FUN_001347d0,global_read,0x001347d0,0x00000000,,,unnamed global
 0x001347d0,FUN_001347d0,global_write,0x001347de,0x00000000,,,unnamed global
 0x001347d0,FUN_001347d0,call,0x00134827,0x0001b260,FUN_0001b260,unnamed,
@@ -179,37 +179,37 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00062ff0,FUN_00062ff0,global_read,0x0006308a,0x005bf504,,,unnamed global
 0x00062ff0,FUN_00062ff0,literal,0x00063094,0x004dd7d8,,,Failed to find function %s in %s
 0x00062ff0,FUN_00062ff0,call,0x0006309a,0x000574d0,FUN_000574d0,unnamed,
-0x00063cb0,FUN_00063cb0,global_read,0x00063cb7,0x005bf500,,,unnamed global
-0x00063cb0,FUN_00063cb0,literal,0x00063cbc,0x004ddbbc,,,NULL object
-0x00063cb0,FUN_00063cb0,call,0x00063cc7,0x00057440,FUN_00057440,unnamed,
-0x00063cb0,FUN_00063cb0,global_read,0x00063ce2,0x005bf500,,,unnamed global
-0x00063cb0,FUN_00063cb0,literal,0x00063cea,0x004ddb8c,,,Invalid object index %i
-0x00063cb0,FUN_00063cb0,call,0x00063cf5,0x00057440,FUN_00057440,unnamed,
-0x00063cb0,FUN_00063cb0,call,0x00063cfa,0x00056060,FUN_00056060,unnamed,
-0x00063cb0,FUN_00063cb0,global_read,0x00063d02,0x006be0d8,,,unnamed global
-0x00063cb0,FUN_00063cb0,call,0x00063d1a,0x00036c90,FUN_00036c90,unnamed,
-0x00063cb0,FUN_00063cb0,call,0x00063d20,0x00036cb0,thunk__wcslen,-,
-0x00063cb0,FUN_00063cb0,call,0x00063d30,0x00062d90,FUN_00062d90,unnamed,
-0x00063cb0,FUN_00063cb0,global_read,0x00063d35,0x005bf500,,,unnamed global
-0x00063cb0,FUN_00063cb0,literal,0x00063d3c,0x004ddb74,,,This is: %s
-0x00063cb0,FUN_00063cb0,call,0x00063d47,0x00057440,FUN_00057440,unnamed,
-0x00063cb0,FUN_00063cb0,global_read,0x00063d54,0x006c21b0,,,unnamed global
-0x00063cb0,FUN_00063cb0,global_read,0x00063d61,0x005bf500,,,unnamed global
-0x00063cb0,FUN_00063cb0,literal,0x00063d66,0x004ddb5c,,,Empty slot
-0x00063cb0,FUN_00063cb0,call,0x00063d71,0x00057440,FUN_00057440,unnamed,
-0x00063cb0,FUN_00063cb0,call,0x00063d7d,0x00062e20,FUN_00062e20,unnamed,
-0x00063cb0,FUN_00063cb0,global_read,0x00063d82,0x005bf500,,,unnamed global
-0x00063cb0,FUN_00063cb0,literal,0x00063d89,0x004ddb74,,,This is: %s
-0x00063cb0,FUN_00063cb0,call,0x00063d94,0x00057440,FUN_00057440,unnamed,
-0x00063cb0,FUN_00063cb0,global_read,0x00063da4,0x005bf500,,,unnamed global
-0x00063cb0,FUN_00063cb0,literal,0x00063daa,0x004ddb30,,,Other object in slot
-0x00063cb0,FUN_00063cb0,call,0x00063db5,0x00057440,FUN_00057440,unnamed,
-0x00063cb0,FUN_00063cb0,global_read,0x00063dbd,0x006c21b0,,,unnamed global
-0x00063cb0,FUN_00063cb0,call,0x00063dcb,0x00062e20,FUN_00062e20,unnamed,
-0x00063cb0,FUN_00063cb0,global_read,0x00063dd0,0x005bf500,,,unnamed global
-0x00063cb0,FUN_00063cb0,literal,0x00063dd7,0x004ddb14,,,Other is: %s
-0x00063cb0,FUN_00063cb0,call,0x00063de2,0x00057440,FUN_00057440,unnamed,
-0x00063cb0,FUN_00063cb0,call,0x00063dee,0x00062e20,FUN_00062e20,unnamed,
-0x00063cb0,FUN_00063cb0,global_read,0x00063df4,0x005bf500,,,unnamed global
-0x00063cb0,FUN_00063cb0,literal,0x00063df9,0x004ddb74,,,This is: %s
-0x00063cb0,FUN_00063cb0,call,0x00063e04,0x00057440,FUN_00057440,unnamed,
+0x00063cb0,UObject_IsValid,global_read,0x00063cb7,0x005bf500,,,unnamed global
+0x00063cb0,UObject_IsValid,literal,0x00063cbc,0x004ddbbc,,,NULL object
+0x00063cb0,UObject_IsValid,call,0x00063cc7,0x00057440,FUN_00057440,unnamed,
+0x00063cb0,UObject_IsValid,global_read,0x00063ce2,0x005bf500,,,unnamed global
+0x00063cb0,UObject_IsValid,literal,0x00063cea,0x004ddb8c,,,Invalid object index %i
+0x00063cb0,UObject_IsValid,call,0x00063cf5,0x00057440,FUN_00057440,unnamed,
+0x00063cb0,UObject_IsValid,call,0x00063cfa,0x00056060,FUN_00056060,unnamed,
+0x00063cb0,UObject_IsValid,global_read,0x00063d02,0x006be0d8,,,unnamed global
+0x00063cb0,UObject_IsValid,call,0x00063d1a,0x00036c90,FUN_00036c90,unnamed,
+0x00063cb0,UObject_IsValid,call,0x00063d20,0x00036cb0,thunk__wcslen,-,
+0x00063cb0,UObject_IsValid,call,0x00063d30,0x00062d90,FUN_00062d90,unnamed,
+0x00063cb0,UObject_IsValid,global_read,0x00063d35,0x005bf500,,,unnamed global
+0x00063cb0,UObject_IsValid,literal,0x00063d3c,0x004ddb74,,,This is: %s
+0x00063cb0,UObject_IsValid,call,0x00063d47,0x00057440,FUN_00057440,unnamed,
+0x00063cb0,UObject_IsValid,global_read,0x00063d54,0x006c21b0,,,unnamed global
+0x00063cb0,UObject_IsValid,global_read,0x00063d61,0x005bf500,,,unnamed global
+0x00063cb0,UObject_IsValid,literal,0x00063d66,0x004ddb5c,,,Empty slot
+0x00063cb0,UObject_IsValid,call,0x00063d71,0x00057440,FUN_00057440,unnamed,
+0x00063cb0,UObject_IsValid,call,0x00063d7d,0x00062e20,FUN_00062e20,unnamed,
+0x00063cb0,UObject_IsValid,global_read,0x00063d82,0x005bf500,,,unnamed global
+0x00063cb0,UObject_IsValid,literal,0x00063d89,0x004ddb74,,,This is: %s
+0x00063cb0,UObject_IsValid,call,0x00063d94,0x00057440,FUN_00057440,unnamed,
+0x00063cb0,UObject_IsValid,global_read,0x00063da4,0x005bf500,,,unnamed global
+0x00063cb0,UObject_IsValid,literal,0x00063daa,0x004ddb30,,,Other object in slot
+0x00063cb0,UObject_IsValid,call,0x00063db5,0x00057440,FUN_00057440,unnamed,
+0x00063cb0,UObject_IsValid,global_read,0x00063dbd,0x006c21b0,,,unnamed global
+0x00063cb0,UObject_IsValid,call,0x00063dcb,0x00062e20,FUN_00062e20,unnamed,
+0x00063cb0,UObject_IsValid,global_read,0x00063dd0,0x005bf500,,,unnamed global
+0x00063cb0,UObject_IsValid,literal,0x00063dd7,0x004ddb14,,,Other is: %s
+0x00063cb0,UObject_IsValid,call,0x00063de2,0x00057440,FUN_00057440,unnamed,
+0x00063cb0,UObject_IsValid,call,0x00063dee,0x00062e20,FUN_00062e20,unnamed,
+0x00063cb0,UObject_IsValid,global_read,0x00063df4,0x005bf500,,,unnamed global
+0x00063cb0,UObject_IsValid,literal,0x00063df9,0x004ddb74,,,This is: %s
+0x00063cb0,UObject_IsValid,call,0x00063e04,0x00057440,FUN_00057440,unnamed,

@@ -1,17 +1,17 @@
 table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x004c7800,21,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00027c10, FUN_0002a1b0); shared family - (0)"
-0x004c7854,2,3,FUN_000669e0|ctor_ControlChannel,at-least-TextBuffer,,at-least,"ctor 1, installer 1, plain 1; stores by 3 bodies (FUN_000669e0, FUN_001be140, ctor_ControlChannel); shared family - (0)"
-0x004c7860,22,36,FUN_00025ff0|FUN_00052870|FUN_00053190|ctor_LinkerLoad|ctor_LinkerSave|dtor_LinkerLoad|dtor_LinkerSave,at-least-NetConnection,,at-least,"ctor 4, installer 3, plain 29; stores by 36 bodies (Core_UnClass, Core_UnClass, Core_UnClass, Core_UnObj); shared family - (0)"
-0x004c78b8,1,1,FUN_00017050,at-least-Subsystem,,at-least,installer 1; stores by 1 bod (FUN_00017050); shared family - (0)
+0x004c7854,2,3,FUN_000669e0|ctor_ControlChannel|ctor_Player,at-least-TextBuffer,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_000669e0, ctor_ControlChannel, ctor_Player); shared family - (0)"
+0x004c7860,22,36,FUN_00052870|FUN_00053190|ctor_LinkerLoad|ctor_LinkerSave|dtor_LinkerLoad|dtor_LinkerSave|dtor_NetConnection,at-least-NetConnection,,at-least,"ctor 5, installer 2, plain 29; stores by 36 bodies (Core_UnClass, Core_UnClass, Core_UnClass, Core_UnObj); shared family - (0)"
+0x004c78b8,1,1,dtor_Subsystem,at-least-Subsystem,,at-least,ctor 1; stores by 1 bod (dtor_Subsystem); shared family - (0)
 0x004c8410,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00018be0, FUN_0001a120); shared family - (0)"
 0x004c84d0,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00018da0, FUN_0001a340); shared family - (0)"
 0x004c85b0,25,1,,,,plain-only,plain 1; stores by 1 bod (Core_UnObjBas); shared family - (0)
 0x004c8db8,25,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0001a3b0); shared family - (0)
 0x004c9038,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0001b770, FUN_000379b0); shared family - (0)"
-0x004c9338,1,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0001cb70, FUN_001be140); shared family - (0)"
-0x004c933c,2,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0001cb70, FUN_001be140); shared family - (0)"
-0x004c93c4,1,2,FUN_0001cc10|FUN_000f9ce0,at-least-Viewport,,at-least,"installer 2; stores by 2 bodies (FUN_0001cc10, FUN_000f9ce0); shared family - (0)"
-0x004c93c8,2,2,FUN_0001cc10|FUN_000f9ce0,at-least-Viewport,,at-least,"installer 2; stores by 2 bodies (FUN_0001cc10, FUN_000f9ce0); shared family - (0)"
+0x004c9338,1,2,ctor_Player|dtor_Player,at-least-Player,,at-least,"ctor 2; stores by 2 bodies (ctor_Player, dtor_Player); shared family - (0)"
+0x004c933c,2,2,ctor_Player|dtor_Player,at-least-Player,,at-least,"ctor 2; stores by 2 bodies (ctor_Player, dtor_Player); shared family - (0)"
+0x004c93c4,1,2,ctor_Viewport|dtor_Viewport,at-least-Viewport,,at-least,"ctor 2; stores by 2 bodies (ctor_Viewport, dtor_Viewport); shared family - (0)"
+0x004c93c8,2,2,ctor_Viewport|dtor_Viewport,at-least-Viewport,,at-least,"ctor 2; stores by 2 bodies (ctor_Viewport, dtor_Viewport); shared family - (0)"
 0x004c960c,1,2,ctor_XboxViewport|dtor_XboxViewport,at-least-XboxViewport,,at-least,"ctor 2; stores by 2 bodies (ctor_XboxViewport, dtor_XboxViewport); shared family - (0)"
 0x004c9610,2,2,ctor_XboxViewport|dtor_XboxViewport,at-least-XboxViewport,,at-least,"ctor 2; stores by 2 bodies (ctor_XboxViewport, dtor_XboxViewport); shared family - (0)"
 0x004c96fc,15,1,,,,plain-only,plain 1; stores by 1 bod (FUN_000fb890); shared family - (0)
@@ -19,9 +19,9 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x004c9858,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0001d6d0, FUN_0001dd60); shared family - (0)"
 0x004c9a98,22,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0001f5c0); shared family - (0)
 0x004c9b50,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0001f880, FUN_0001fbc0); shared family - (0)"
-0x004d0314,1,2,FUN_00025f30|FUN_00183730,at-least-NetDriver,,at-least,"installer 2; stores by 2 bodies (FUN_00025f30, FUN_00183730); shared family - (0)"
-0x004d03b8,1,3,FUN_00025ff0|FUN_0010ffa0|FUN_00110120,at-least-NetConnection,,at-least,"installer 3; stores by 3 bodies (FUN_00025ff0, FUN_0010ffa0, FUN_00110120); shared family - (0)"
-0x004d03bc,2,3,FUN_00025ff0|FUN_0010ffa0|FUN_00110120,at-least-NetConnection,,at-least,"installer 3; stores by 3 bodies (FUN_00025ff0, FUN_0010ffa0, FUN_00110120); shared family - (0)"
+0x004d0314,1,2,ctor_NetDriver|dtor_NetDriver,at-least-NetDriver,,at-least,"ctor 2; stores by 2 bodies (ctor_NetDriver, dtor_NetDriver); shared family - (0)"
+0x004d03b8,1,3,FUN_0010ffa0|ctor_NetConnection|dtor_NetConnection,at-least-NetConnection,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_0010ffa0, ctor_NetConnection, dtor_NetConnection); shared family - (0)"
+0x004d03bc,2,3,FUN_0010ffa0|ctor_NetConnection|dtor_NetConnection,at-least-NetConnection,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_0010ffa0, ctor_NetConnection, dtor_NetConnection); shared family - (0)"
 0x004d0470,1,3,FUN_002d2890|ctor_TcpipConnection|dtor_TcpipConnection,at-least-TcpipConnection,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_002d2890, ctor_TcpipConnection, dtor_TcpipConnection); shared family - (0)"
 0x004d0474,2,3,FUN_002d2890|ctor_TcpipConnection|dtor_TcpipConnection,at-least-TcpipConnection,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_002d2890, ctor_TcpipConnection, dtor_TcpipConnection); shared family - (0)"
 0x004d0528,1,2,ctor_TcpNetDriver|dtor_TcpNetDriver,at-least-TcpNetDriver,,at-least,"ctor 2; stores by 2 bodies (ctor_TcpNetDriver, dtor_TcpNetDriver); shared family - (0)"
@@ -65,14 +65,14 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x004f7690,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_000ea6a0); shared family - (0)
 0x004f7868,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_000eab70, FUN_0010d370); shared family - (0)"
 0x004fa5a8,2,2,ctor_ControlChannel|dtor_ControlChannel,at-least-ControlChannel,,at-least,"ctor 2; stores by 2 bodies (ctor_ControlChannel, dtor_ControlChannel); shared family - (0)"
-0x004fc35c,8,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0011bf90, FUN_001617d0); shared family - (0)"
-0x004fc4cc,8,3,,,,plain-only,"plain 3; stores by 3 bodies (FUN_0011bf20, FUN_0011bf90, FUN_001617d0); shared family - (0)"
-0x004fc568,8,2,FUN_0011c050|FUN_001a57b0,at-least-PendingLevel,,at-least,"installer 2; stores by 2 bodies (FUN_0011c050, FUN_001a57b0); shared family - (0)"
+0x004fc35c,8,2,FUN_0011bf90|FUN_001617d0,at-least-LevelBase,,at-least,"installer 2; stores by 2 bodies (FUN_0011bf90, FUN_001617d0); shared family - (0)"
+0x004fc4cc,8,3,FUN_0011bf90|FUN_001617d0|dtor_LevelBase,at-least-LevelBase,,at-least,"ctor 1, installer 2; stores by 3 bodies (FUN_0011bf90, FUN_001617d0, dtor_LevelBase); shared family - (0)"
+0x004fc568,8,2,ctor_PendingLevel|dtor_PendingLevel,at-least-PendingLevel,,at-least,"ctor 2; stores by 2 bodies (ctor_PendingLevel, dtor_PendingLevel); shared family - (0)"
 0x004fc610,8,3,FUN_0011bce0|ctor_DemoPlayPendingLevel|dtor_DemoPlayPendingLevel,at-least-DemoPlayPendingLevel,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_0011bce0, ctor_DemoPlayPendingLevel, dtor_DemoPlayPendingLevel); shared family - (0)"
 0x004fcc08,1,3,FUN_0011d460|ctor_DemoRecConnection|dtor_DemoRecConnection,at-least-DemoRecConnection,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_0011d460, ctor_DemoRecConnection, dtor_DemoRecConnection); shared family - (0)"
 0x004fcc0c,2,3,FUN_0011d460|ctor_DemoRecConnection|dtor_DemoRecConnection,at-least-DemoRecConnection,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_0011d460, ctor_DemoRecConnection, dtor_DemoRecConnection); shared family - (0)"
 0x004fccc0,1,2,ctor_DemoRecDriver|dtor_DemoRecDriver,at-least-DemoRecDriver,,at-least,"ctor 2; stores by 2 bodies (ctor_DemoRecDriver, dtor_DemoRecDriver); shared family - (0)"
-0x005040cc,1,2,FUN_001212e0|FUN_00127230,at-least-Engine,,at-least,"installer 2; stores by 2 bodies (FUN_001212e0, FUN_00127230); shared family - (0)"
+0x005040cc,1,2,ctor_Engine|dtor_Engine,at-least-Engine,,at-least,"ctor 2; stores by 2 bodies (ctor_Engine, dtor_Engine); shared family - (0)"
 0x00507bb8,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00128f70); shared family - (0)
 0x00507c7c,5,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0012d750); shared family - (0)
 0x0050c314,1,2,ctor_Input|dtor_Input,at-least-Input,,at-least,"ctor 2; stores by 2 bodies (ctor_Input, dtor_Input); shared family - (0)"
@@ -84,7 +84,7 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x00510f78,18,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0017a780); shared family - (0)
 0x00511380,12,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0017c650, FUN_0017cd20); shared family - (0)"
 0x005113b0,12,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0017c650, FUN_0017cd90); shared family - (0)"
-0x005124a4,12,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00186740, FUN_00186c60); shared family - (0)"
+0x005124a4,12,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00186c60, ctor_FCollisionOctree); shared family - (0)"
 0x005139f4,8,3,FUN_001a57f0|ctor_NetPendingLevel|dtor_NetPendingLevel,at-least-NetPendingLevel,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_001a57f0, ctor_NetPendingLevel, dtor_NetPendingLevel); shared family - (0)"
 0x00516fa8,10,5,,,,plain-only,"plain 5; stores by 5 bodies (FUN_001d3f70, FUN_001d4070, FUN_001d4cf0, FUN_001d4d10); shared family - (0)"
 0x00516fd4,14,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_001d47f0, FUN_001d48b0); shared family - (0)"
@@ -143,7 +143,7 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x0051d37c,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00247d90); shared family - (0)
 0x0051d444,9,1,,,,plain-only,plain 1; stores by 1 bod (SpriteEmitter_vt39); shared family - (0)
 0x0051d7c4,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0024e140); shared family - (0)
-0x0051d7e8,9,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0024e230, FUN_002501d0); shared family - (0)"
+0x0051d7e8,9,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_0024e230, UStaticMesh_Build); shared family - (0)"
 0x0051d80c,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0024e330); shared family - (0)
 0x0051d830,9,1,ctor_StaticMesh,at-least-StaticMesh,,at-least,ctor 1; stores by 1 bod (ctor_StaticMesh); shared family - (0)
 0x0051d854,2,2,ctor_StaticMesh,at-least-StaticMesh,,at-least,"ctor 1, plain 1; stores by 2 bodies (FUN_0024e4d0, ctor_StaticMesh); shared family - (0)"

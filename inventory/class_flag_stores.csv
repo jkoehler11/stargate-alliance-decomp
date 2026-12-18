@@ -106,14 +106,14 @@ site,0x00173910,MeshEmitter_vt39,"load over `mov edi,DWORD PTR [ebp+0x498]`",bou
 site,0x00174477,MeshEmitter_vt39,"load over `mov edx,DWORD PTR [ebp+0x498]`",boundary=map
 site,0x00180180,ANavigationPoint_addReachSpecs,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x001802ce,ANavigationPoint_addReachSpecs,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
-site,0x0018fe7d,FUN_0018fdc0,"load over `mov eax,DWORD PTR [ebp+0x498]`",boundary=map
+site,0x0018fe7d,FPathBuilder_undefinePaths,"load over `mov eax,DWORD PTR [ebp+0x498]`",boundary=map
 site,0x00190022,FUN_0018fef0,"load over `mov eax,DWORD PTR [ebx+0x498]`",boundary=map
 site,0x00192a08,-,"load over `mov eax,DWORD PTR [edx+0x498]`",boundary=pad
-site,0x001b721f,FUN_001b6f90,write over `fsub DWORD PTR [esi+0x498]`,boundary=map
-site,0x001b7973,FUN_001b6f90,"load over `subss xmm1,DWORD PTR [esi+0x498]`",boundary=map
-site,0x001b7aaf,FUN_001b6f90,"load over `movss xmm0,DWORD PTR [esi+0x498]`",boundary=map
+site,0x001b721f,APawn_physFalling,write over `fsub DWORD PTR [esi+0x498]`,boundary=map
+site,0x001b7973,APawn_physFalling,"load over `subss xmm1,DWORD PTR [esi+0x498]`",boundary=map
+site,0x001b7aaf,APawn_physFalling,"load over `movss xmm0,DWORD PTR [esi+0x498]`",boundary=map
 site,0x001d8f08,Core_UnClass,"load over `mov edi,DWORD PTR [edi+0x498]`",boundary=map
-site,0x0020c3f0,FUN_0020c3c0,"reader over `test DWORD PTR [ecx+0x498],0x400000`",boundary=map
+site,0x0020c3f0,AActor_execShouldBeHidden,"reader over `test DWORD PTR [ecx+0x498],0x400000`",boundary=map
 site,0x00212b82,execPlaySound,"reader over `test DWORD PTR [eax+0x498],0x80000`",boundary=map
 site,0x002188a3,FUN_00218680,"reader over `test DWORD PTR [eax+0x498],ebx`",boundary=map
 site,0x002345b1,Core_UnObjBas,"store over `mov BYTE PTR [esp+0x498],0x3`",boundary=map
@@ -141,7 +141,7 @@ store,0x0003af99,FUN_0003af60,"writes `mov DWORD PTR [esi+0x498],ecx`; source=ar
 store,0x0003c49d,-,"writes `mov DWORD PTR [esi+0x498],eax`; source=argument imm=0x12 slot=0x14",boundary=pad; introduced=0x12; table=0x004d4870
 store,0x0006ce62,Core_UnObj,"writes `mov DWORD PTR [ebp+0x498],eax`; source=argument slot=0xc",boundary=map; introduced=0x0; table=-
 store,0x000e69e7,BeamEmitter_vt33,"writes `movss DWORD PTR [esi+0x498],xmm1`; source=read-modify-write",boundary=map; introduced=0x0; table=-
-store,0x001b721f,FUN_001b6f90,writes `fsub DWORD PTR [esi+0x498]`; source=read-modify-write,boundary=map; introduced=0x0; table=-
+store,0x001b721f,APawn_physFalling,writes `fsub DWORD PTR [esi+0x498]`; source=read-modify-write,boundary=map; introduced=0x0; table=-
 store,0x002345b1,Core_UnObjBas,"writes `mov BYTE PTR [esp+0x498],0x3`; source=immediate imm=0x3",boundary=map; introduced=0x3; table=-
 store,0x002348a8,Core_UnObjBas,"writes `mov BYTE PTR [esp+0x498],0x4`; source=immediate imm=0x4",boundary=map; introduced=0x4; table=-
 store,0x00235e06,Core_UnObjBas,"writes `mov BYTE PTR [esp+0x498],0x7`; source=immediate imm=0x7",boundary=map; introduced=0x7; table=-
@@ -154,7 +154,7 @@ reach,0x0003af60,FUN_0003af60,"493 direct call site(s), 0 dword reference(s)",bo
 reach,0x0003c430,-,"0 direct call site(s), 0 dword reference(s)",boundary=pad
 reach,0x0006c8a0,Core_UnObj,"52 direct call site(s), 0 dword reference(s)",boundary=map
 reach,0x000e6940,BeamEmitter_vt33,"0 direct call site(s), 1 dword reference(s)",boundary=map
-reach,0x001b6f90,FUN_001b6f90,"0 direct call site(s), 13 dword reference(s)",boundary=map
+reach,0x001b6f90,APawn_physFalling,"0 direct call site(s), 13 dword reference(s)",boundary=map
 reach,0x00231a10,Core_UnObjBas,"0 direct call site(s), 1 dword reference(s)",boundary=map
 call,0x000313f9,FUN_0003af60,flags argument 0x4,literal
 call,0x000349e6,FUN_0003af60,flags argument 0x1,literal

@@ -43,14 +43,14 @@ the numbers are least encouraging:
 | what it needs | measured state |
 |---|---|
 | functions to reconstruct | **16,909** — the function map's entries (`symbols/xbox_functions.csv`); the registration table's 883 distinct native bodies are inside it (`inventory/native_census.csv`, `docs/NATIVE_CLASSES.md`) |
-| functions carrying any name at all | **9,440 of 16,909 (55.83%)** (`symbols/xbox_functions.csv`, the figure `docs/STATUS.md` prints) |
+| functions carrying any name at all | **10,527 of 16,909 (62.26%)** (`symbols/xbox_functions.csv`, the figure `docs/STATUS.md` prints) |
 | functions with reconstructed C | **0** — `src/Native/` is empty |
 | class tables named | **492 of 492** (`inventory/xbe_class_table_names.csv`) |
 | classes agreeing with the 2006 source | 204 of 291 (`inventory/oracle_diff.csv`) |
 | assets indexed | 73 maps, 1,923 music cues, 55 `.uax` packages / 3,047 sounds |
 
 At the rate this page recorded — a handful of measured chunks per session, ~19 new native names per session —
-naming the remaining 7,469 functions is on the order of **390 sessions**, before a single line of reconstructed C.
+naming the remaining 6,382 functions is on the order of **340 sessions**, before a single line of reconstructed C.
 Reconstruction is slower than naming. A realistic statement is **years, not months**, and the honest framing is
 that Goal B does not get there by continuing this pace function by function.
 
@@ -64,7 +64,8 @@ build 3323 or later, stamped `Version: 4236 (130.4)`. No source for that line is
 matching against the line's public Windows binaries, whose `Core.dll`/`Engine.dll` export their C++ names (the UE2
 Runtime 2226 pair alone exports 8,417). The first run
 (`docs/LINEAGE_NAMES.md`, 2026-12-18) aligns class tables against those two DLLs and names **556** bodies in one
-pass, about thirty sessions at the pace above. It reaches virtual methods only.
+pass, about thirty sessions at the pace above. Three more rules on the same page (native registration records, destructor slots,
+unique literals) and the constructors they unlock add **1,087**.
 
 ## The critical path, in order
 

@@ -37,6 +37,8 @@ site,0x001bfbce,push,`FUN_001bf7b0`
 site,0x001bfc0b,mov,`FUN_001bf7b0`
 site,0x001bfd4f,push,`FUN_001bfd00`
 site,0x001bfd8a,mov,`FUN_001bfd00`
+file,lbcddnyzq.sgp,System/Profiles/lbcddnyzq/lbcddnyzq.sgp,347 bytes; loader composes `\Profiles\lbcddnyzq\lbcddnyzq.sgp`
+file,sean.sgp,System/Profiles/sean/sean.sgp,347 bytes; loader composes `\Profiles\sean\sean.sgp`
 file,C_M02A_Drillsite.sgs,System/Profiles/DefaultProfile/C_M02A_Drillsite.sgs,44927 bytes; loader composes `\Profiles\DefaultProfile\C_M02A_Drillsite.sgs`
 file,C_M02A_Firstsymbol.sgs,System/Profiles/DefaultProfile/C_M02A_Firstsymbol.sgs,42291 bytes; loader composes `\Profiles\DefaultProfile\C_M02A_Firstsymbol.sgs`
 file,C_M02B_Secondpositioningdevice.sgs,System/Profiles/DefaultProfile/C_M02B_Secondpositioningdevice.sgs,38643 bytes; loader composes `\Profiles\DefaultProfile\C_M02B_Secondpositioningdevice.sgs`
@@ -47,8 +49,6 @@ file,C_M04b_Ruins approach.sgs,System/Profiles/DefaultProfile/C_M04b_Ruins appro
 file,C_M10B_EnteringtheDepot..sgs,System/Profiles/DefaultProfile/C_M10B_EnteringtheDepot..sgs,47813 bytes; loader composes `\Profiles\DefaultProfile\C_M10B_EnteringtheDepot..sgs`
 file,C_M12A_Mission 12 - Checkpoint 1.sgs,System/Profiles/DefaultProfile/C_M12A_Mission 12 - Checkpoint 1.sgs,57154 bytes; loader composes `\Profiles\DefaultProfile\C_M12A_Mission 12 - Checkpoint 1.sgs`
 file,DefaultProfile.sgp,System/Profiles/DefaultProfile/DefaultProfile.sgp,8902 bytes; loader composes `\Profiles\DefaultProfile\DefaultProfile.sgp`
-file,lbcddnyzq.sgp,System/Profiles/lbcddnyzq/lbcddnyzq.sgp,347 bytes; loader composes `\Profiles\lbcddnyzq\lbcddnyzq.sgp`
-file,sean.sgp,System/Profiles/sean/sean.sgp,347 bytes; loader composes `\Profiles\sean\sean.sgp`
 profile,DefaultProfile,System/Profiles/DefaultProfile,loader composes `\Profiles\DefaultProfile\`
 profile,lbcddnyzq,System/Profiles/lbcddnyzq,loader composes `\Profiles\lbcddnyzq\`
 profile,sean,System/Profiles/sean,loader composes `\Profiles\sean\`

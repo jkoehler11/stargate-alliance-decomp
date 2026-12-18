@@ -140,9 +140,11 @@ def main():
     gnative_slot = sum(1 for r in rows if r["kind"] == "gnatives_slot")
     # Inferred names say so in their override's evidence (docs/LINEAGE_NAMES.md): counted apart from Ghidra's.
     lineage = [r for r in rows if overrides.get(r["address"].lower(), {}).get("evidence", "")
-               .startswith("inferred: class table slot")]
+               .startswith("inferred: ")]
+    registered = [r for r in rows if overrides.get(r["address"].lower(), {}).get("evidence", "")
+                  .startswith("registered: ")]
     other_named = sum(1 for r in rows if not r["unknown"] and not r["module"]
-                      and r["kind"] == "other") - sum(1 for r in lineage if not r["module"])
+                      and r["kind"] == "other") - sum(1 for r in lineage + registered if not r["module"])
 
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "xbe_functions_by_module.csv"), "w", newline="",
@@ -163,8 +165,9 @@ def main():
              f"`<Class>_vt<slot>` name's class is declared in, {override_named:,} by an evidence "
              f"override — {assert_named / len(rows):.1%} of the binary by assert); {gnative_named:,} are "
              f"named from the runtime native dispatch table (`GNatives`, PLAN 4.4) and {gnative_slot:,} "
-             f"are dispatch slots no shipped package declares; {len(lineage):,} are inferred from a class table "
-             f"aligned with the stock engine's (`docs/LINEAGE_NAMES.md`); {other_named:,} carry a name from Ghidra's "
+             f"are dispatch slots no shipped package declares; {len(registered):,} "
+             f"are named by their native registration record and {len(lineage):,} are inferred from the stock "
+             f"engine's binaries or a class table's destructor slot (`docs/LINEAGE_NAMES.md`); {other_named:,} carry a name from Ghidra's "
              f"own analysis (thunks, runtime helpers), the rest are `FUN_*`", "",
              "## Functions by module", "",
              "| module | functions | named | bytes | mean size |", "|---|---|---|---|---|"]

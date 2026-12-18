@@ -422,17 +422,20 @@ def wide(read, va):
     return None
 
 
+def literal_index(bodies, read):
+    """{literal: {bodies}} over the wide strings a body's operands address."""
+    where = collections.defaultdict(set)
+    for key, body in bodies.items():
+        for va in body.operands:
+            text = wide(lambda v, k=key: read(k, v), va)
+            if text:
+                where[text].add(key)
+    return where
+
+
 def literal_votes(ibody, iread, sbody, sread):
     """{image body: {stock symbols}} over literals that sit in exactly one body on each side."""
-    def index(bodies, read):
-        where = collections.defaultdict(set)
-        for key, body in bodies.items():
-            for va in body.operands:
-                text = wide(lambda v, k=key: read(k, v), va)
-                if text:
-                    where[text].add(key)
-        return where
-    left, right = index(ibody, iread), index(sbody, sread)
+    left, right = literal_index(ibody, iread), literal_index(sbody, sread)
     votes = collections.defaultdict(set)
     for text, owners in left.items():
         if len(owners) == 1 and len(right.get(text, ())) == 1:
@@ -546,17 +549,36 @@ def generate(args):
     return rows
 
 
-def apply_names(rows, functions, overrides):
-    """Append to the override file and rename FUN_* rows in the map; nothing else in either file moves."""
-    have = {r["address"].lower() for r in read_csv(overrides)}
+def apply_names(rows, functions, overrides, evidence=None):
+    """Append to the override file and rename FUN_* rows in the map; nothing else in either file moves.
+
+    `rows` carry address, name and verdict; `evidence(row)` is the override's evidence cell."""
+    evidence = evidence or slot_evidence
     named = {r["address"]: r for r in rows if r["verdict"] == NAMED}
+    old = read_csv(overrides)
+    have = {r["address"].lower() for r in old}
+    with open(overrides, newline="") as fh:
+        text = fh.read()
+    # A row that only put a body in the map still says FUN_*: it takes the name and keeps its own evidence.
+    placed = 0
+    for r in old:
+        hit = named.get(r["address"].lower())
+        if hit and r["name"].startswith("FUN_"):
+            head = "%s,%s," % (r["address"], r["name"])
+            quote = '"' if text[text.index(head) + len(head)] == '"' else ""
+            lead = evidence(hit)
+            if not quote and "," in lead:
+                sys.exit("%s: the evidence needs quoting" % r["address"])
+            text = text.replace(head + quote, "%s,%s,%s%s; " % (r["address"], hit["name"], quote, lead), 1)
+            placed += 1
+    with open(overrides, "w", newline="") as fh:
+        fh.write(text)
     added = 0
     with open(overrides, "a", newline="") as fh:
         w = csv.writer(fh, lineterminator="\r\n")
         for a, r in sorted(named.items()):
             if a not in have:
-                w.writerow([a, r["name"], "inferred: class table slot %s of %s aligns with stock slot %s (%s)" % (
-                    r["slot"], r["class"], r["runtime_slot"], r["kind"]), "", "", "", "", "", "", ""])
+                w.writerow([a, r["name"], evidence(r), "", "", "", "", "", "", ""])
                 added += 1
     with open(functions, newline="") as fh:
         lines = fh.readlines()
@@ -569,7 +591,12 @@ def apply_names(rows, functions, overrides):
             renamed += 1
     with open(functions, "w", newline="") as fh:
         fh.writelines(lines)
-    print("overrides: +%d rows; function map: %d renamed" % (added, renamed))
+    print("overrides: +%d rows, %d placeholders named; function map: %d renamed" % (added, placed, renamed))
+
+
+def slot_evidence(r):
+    return "inferred: class table slot %s of %s aligns with stock slot %s (%s)" % (
+        r["slot"], r["class"], r["runtime_slot"], r["kind"])
 
 
 def report(rows, ctrl):
@@ -584,15 +611,15 @@ def report(rows, ctrl):
     return "\n".join(out)
 
 
-def doc_block(path, text=None):
+def doc_block(path, text=None, mark=DOC_MARK):
     with open(path, encoding="utf-8") as fh:
         page = fh.read()
-    head, rest = page.split(DOC_MARK[0], 1)
-    body, tail = rest.split(DOC_MARK[1], 1)
+    head, rest = page.split(mark[0], 1)
+    body, tail = rest.split(mark[1], 1)
     if text is None:
         return body.strip()
     with open(path, "w", encoding="utf-8") as fh:
-        fh.write("%s%s\n%s\n%s%s" % (head, DOC_MARK[0], text, DOC_MARK[1], tail))
+        fh.write("%s%s\n%s\n%s%s" % (head, mark[0], text, mark[1], tail))
     return None
 
 
