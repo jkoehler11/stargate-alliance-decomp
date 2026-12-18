@@ -9,7 +9,10 @@ not another tool here.
 
 A change loop (`--edit`/`--drop`/`--add`/`--default-edit`) does not pay that walk: it names one package, so stages 5-6 run with
 `--only` over just that package and the run takes **32 seconds** against ~11 minutes, writing the same bytes the
-full walk does (measured 2026-12-15, the section *the change loop compiles only the package it edited*).
+full walk does (measured 2026-12-15, the section *the change loop compiles only the package it edited*). A class declaration's **name** is an edit too: `--edit` rewrites the export record's `name` and the
+Class payload front's Name slot (and reuses or appends a name-table entry with the old entry's flags word);
+an add-then-remove of a member is byte-identical to the shipped package, and a rename back to the shipped name
+is too (`docs/COMPILE.md`).
 
     tools/build.sh --dry-run                                  # every stage that needs no compiler
     SG1_DUMP=~/sg1/dump tools/build.sh                        # + the dump-side stages (target `full`)

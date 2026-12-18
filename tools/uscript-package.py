@@ -5415,11 +5415,12 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False, script_ok=Fals
     type, modifier word, dimension or name, a return type, a parameter **added** or a return value **gained**
     (an appended child record), a **removal** (a parameter or a return value dropped -- the child record is
     cut and renumbered like a middle declaration drop), and an `array<>` element-type change or an `array<>`
-    <-> scalar change (the `Inner` record beside it). A declaration added or removed is still refused here
-    and written by `--drop`/`--add` (a declaration's name is a rename, compiled by the enum/struct rules). An
-    edit that changes any of that would leave the package's records and the class text disagreeing, so it is
-    refused by name instead of written green. `allowed` is the set of declaration names this run's
-    `--drop`/`--add` specs own.
+    <-> scalar change (the `Inner` record beside it). A **class declaration's name** compiles into its export
+    record and the Class payload front's Name slot (`apply_class_name_edits`). A declaration added or removed
+    is still refused here and written by `--drop`/`--add` (a declaration's name is a rename, compiled by the
+    enum/struct rules). An edit that changes any of that would leave the package's records and the class text
+    disagreeing, so it is refused by name instead of written green. `allowed` is the set of declaration names
+    this run's `--drop`/`--add` specs own.
     """
     try:
         o_spans, o_hdr, o_mask, o_code = _decl_info(old)
@@ -5430,9 +5431,6 @@ def uncompiled_edit_problem(old, new, allowed=(), state_ok=False, script_ok=Fals
         return "the text cannot be read for the edit check (%s)" % exc
     c_extra = []
     if c_old is not None and c_new is not None:
-        if c_old[0].lower() != c_new[0].lower():
-            return ("the edit renames the class (%s -> %s); a class declaration's name is not compiled"
-                    % (c_old[0], c_new[0]))
         changed_cls = {w for w in (c_old[3] ^ c_new[3])
                        if w.split("(", 1)[0] not in CLASS_DEPENDS_WORDS}
         bad_cls = [w for w in sorted(changed_cls)
@@ -6967,6 +6965,38 @@ def pop_name_tail(pkg, after, gone_name, name_floor, st):
         st["names_removed"] += 1
 
 
+_NAME_TOKEN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def removed_name_tokens(old, new):
+    """Identifiers present in `old` and absent from `new`, lowercased -- the edit's removed text tokens."""
+    a = {m.group(0).lower() for m in _NAME_TOKEN.finditer(old or "")}
+    if not a:
+        return set()
+    b = {m.group(0).lower() for m in _NAME_TOKEN.finditer(new or "")}
+    return a - b
+
+
+def pop_names_removed(pkg, texts, names_low, st):
+    """Drop the unreferenced name-table tail entries an `--edit` removed from the class text.
+
+    An `--edit` member or declaration removal cuts the export records but used to leave the names an earlier
+    `--edit` had appended at the table's tail: the add-then-remove round trip stood 42 bytes above the shipped
+    `IpDrv.u` (`docs/COMPILE.md`). Each popped entry must be a token the edit removed from the text -- a
+    pending defaults name never appears in the class text and is never a candidate -- and
+    `name_unreferenced` must agree no record, import or class text names it. Only the tail can go: an entry
+    in the middle would renumber every later name index, which this writer still refuses.
+    """
+    while pkg.names and len(pkg.names) > 1:
+        last = len(pkg.names) - 1
+        if pkg.name(last).lower() not in names_low:
+            break
+        if not name_unreferenced(pkg, last, texts):
+            break
+        pkg.names.pop()
+        st["names_removed"] = st.get("names_removed", 0) + 1
+
+
 def shift_defaults_refs(payload, start, props, gones, meta_of, ctx, pkg=None):
     """Rewrite the references a *compiled* defaults stream carries from the shipped table to the one with
     `gones` removed: `(payload, moved, problems)`.
@@ -7052,6 +7082,73 @@ def rewrite_class_flags(pay, pos, old_bits, new_bits, mask=None):
                       % (have, old_bits & mask))
     new_flags = (have & ~mask) | (new_bits & mask)
     return pay[:pos] + struct.pack("<I", new_flags & 0xFFFFFFFF) + pay[pos + 4:], None
+
+
+def apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=None):
+    """`problems`: write a class declaration's new name into its export record and the Class payload front.
+
+    The name is two places beside the text: the export record's `name` index and the fifth (last) value of the
+    Class payload's front `[Super][0][ScriptText][Children][Name]` (measured: the Class front ends on the
+    record's own name on every located Class). A spelling the package's name table already holds reuses its
+    index; otherwise one entry is appended carrying the old name entry's flags word (package-owned names set
+    bits the modal `0x70010` does not -- `Fire`'s seven class names read `0x4070010`). The old entry is popped
+    when it is the table's tail and nothing names it any more (`pop_name_tail`), so a rename back is a round
+    trip. Another class's text or an import row that still names the old spelling refuses the rename by name:
+    a class rename is one class's text and record, as an enum/struct rename is (`docs/COMPILE.md`).
+    """
+    co, cn = class_declaration(old), class_declaration(new)
+    if co is None or cn is None or co[0] == cn[0]:
+        return []
+    cls = co[0]
+    old_idx = hit["name"]
+    if pkg.name(old_idx).lower() != cls.lower():
+        return ["%s: the class export's name %r is not the declaration's %r; not renaming it"
+                % (cls, pkg.name(old_idx), cls)]
+    texts = {}
+    for k, v in class_texts(pkg).items():
+        texts[k.lower()] = v[0] if isinstance(v, (tuple, list)) else v
+    texts[cls.lower()] = new
+    low = cls.lower()
+    for k, txt in texts.items():
+        if k == low or not txt:
+            continue
+        if re.search(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(cls), txt, re.I):
+            return ["%s: the edit renames the class but %s's text still names it; a class rename is one "
+                    "class's text (docs/COMPILE.md)" % (cls, k)]
+    for e in pkg.exports:
+        if e["index"] != hit["index"] and e["name"] == old_idx:
+            return ["%s: another export still carries the class's name index %d" % (cls, old_idx)]
+    for im in pkg.imports or []:
+        if old_idx in (im["name"], im["class"], im["class_package"]):
+            return ["%s: an import row still names the class's name index %d" % (cls, old_idx)]
+    new_idx = next((i for i in range(len(pkg.names or [])) if pkg.name(i).lower() == cn[0].lower()), None)
+    old_entry = pkg.names[old_idx]
+    flags = old_entry[1] if isinstance(old_entry, (tuple, list)) and len(old_entry) > 1 else NAME_FLAGS
+    if new_idx is None:
+        new_idx = len(pkg.names)
+        pkg.names.append((cn[0], flags))
+        st["add_names"] = st.get("add_names", 0) + 1
+    pay = blobs[hit["index"]]
+    try:
+        vals, old_off = front_at(pay, old_idx, nfront=5)
+    except (ValueError, IndexError, struct.error) as exc:
+        return ["%s: the Class payload's front does not read (%s)" % (cls, exc)]
+    if vals[4] != old_idx:
+        return ["%s: the Class front's Name %r is not the record's %r; not renaming it"
+                % (cls, vals[4], old_idx)]
+    try:
+        new_pay = set_front(pay, old_idx, {4: new_idx}, nfront=5)
+    except ValueError as exc:
+        return ["%s: the Class front cannot be rewritten (%s)" % (cls, exc)]
+    blobs[hit["index"]] = new_pay
+    hit["name"] = new_idx
+    names = names if names is not None else {}
+    names[hit["index"] + 1] = cn[0]
+    if len(new_pay) != len(pay):
+        st["resized"] += 1
+    st["class_renamed"] = st.get("class_renamed", 0) + 1
+    pop_name_tail(pkg, texts, old_idx, None, st)
+    return []
 
 
 def apply_class_base_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False):
@@ -7661,6 +7758,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     texts = None
     new_texts = None
     text_written = {}
+    edited_texts = {}
     # The shipped-index map a signature record cut needs: `cur_to_shipped[i]` is the 0-based shipped export
     # index of `pkg.exports[i]` as the table stands now, so the cut can report its gone set in the shipped
     # numbering `verify_identity`/`verify_ref_identity` compare against. Several cuts may run in one package
@@ -7820,6 +7918,16 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     if gprobs:
                         problems.extend("%s: %s" % (pname, x) for x in gprobs)
                         continue
+                    nprobs = apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=names)
+                    if nprobs:
+                        problems.extend("%s: %s" % (pname, x) for x in nprobs)
+                        continue
+                    edited_texts[cls_name.lower()] = new
+                    after_e = {}
+                    for k, v in (texts or {}).items():
+                        after_e[k.lower()] = v[0] if isinstance(v, tuple) else v
+                    after_e.update(edited_texts)
+                    pop_names_removed(pkg, after_e, removed_name_tokens(old, new), st)
                 if len(blobs[kid["index"]]) != len(raw):
                     st["texts_resized"] += 1
                 text_written[kid["index"]] = new
@@ -9902,6 +10010,32 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 status = "placed"
                 is_symbol = bool(placed.get("symbol_front"))
             else:
+                # A carried payload keeps its body, but its class-text pair still moves with an edit or a table
+                # cut that shifted the text: `--drop` disables `place_payload`, so the 28 scriptless `Function`
+                # payloads of a package were carried with the old text position (`IpDrv`'s `Stop` /
+                # `LaunchAutoUpdate` after an add/remove round trip, docs/COMPILE.md). Read the front off the
+                # current blob (a renumber may have rewritten it) and write the pair derived from the new text.
+                if texts and e["index"] in blobs:
+                    c2 = sd.owner_class(pkg.exports, kinds, names, e["outer"])
+                    o2 = pkg.exports[e["outer"] - 1]
+                    s2 = pkg.name(o2["name"]) if pkg.class_name_of(o2) == "State" else ""
+                    f2 = pkg.name(e["name"])
+                    ot = texts.get(c2, ("", 0))[0]
+                    nt = (new_texts.get(c2.lower(), ot) if new_texts is not None
+                          else shifted.get(c2, (ot, ot))[1])
+                    if nt != ot:
+                        pay = blobs[e["index"]]
+                        _lc, _b2, _s2, _e3, ne, fr = sd.locate(
+                            {"offset": 0, "size": len(pay), "name": e["name"]}, pay)
+                        if len(fr) == 6 and ne:
+                            cnw = hr.candidates(hr.compiler_text(nt), f2)
+                            pos2, _rule2 = (hr.derive(nt, f2, s2, None, None, scripted=True, cands=cnw)
+                                            if cnw else (None, "none"))
+                            if pos2 is not None:
+                                nw1, nw2 = hr.line_of(nt, pos2), pos2
+                                if (nw1, nw2) != pair_at(pay, ne):
+                                    blobs[e["index"]] = set_pair(pay, ne, nw1, nw2)
+                                    st["carried_pairs_moved"] = st.get("carried_pairs_moved", 0) + 1
                 st["carried:" + str(status)] += 1
                 st["carried"] += 1
                 continue
@@ -12780,18 +12914,80 @@ def check(_args):
                          ("class Probe extends Actor dontcollapsecategories;", "dontcollapsecategories"),
                          ("class Probe extends Actor within Actor;", "within"),
                          ("class Probe extends Actor dependsOn(Actor);", "dependsOn"),
-                         ("class Probe extends Actor within Actor dependsOn(Actor);", "within+dependsOn")):
+                         ("class Probe extends Actor within Actor dependsOn(Actor);", "within+dependsOn"),
+                         ("class Renamed extends Actor;", "rename")):
         _cb2 = _cbase_t.replace("class Probe extends Actor;", new_t, 1)
         if uncompiled_edit_problem(_cbase_t, _cb2) is not None:
             print("FAIL uscript-package: a class declaration %s edit was refused: %r"
                   % (label, uncompiled_edit_problem(_cbase_t, _cb2)))
             return 1
     for new_t, label in (("class Probe extends Actor editinline;", "unmodelled word"),
-                         ("class Other extends Actor;", "name")):
+                         ("class Probe extends Actor editinline abstract;", "rename+unmodelled word")):
         _cb2 = _cbase_t.replace("class Probe extends Actor;", new_t, 1)
         if uncompiled_edit_problem(_cbase_t, _cb2) is None:
             print("FAIL uscript-package: a class declaration %s edit was not refused" % label)
             return 1
+    # A class declaration's rename writes its export record and Class front (reusing a name the table holds
+    # or appending it with the old entry's flags word), refuses another class's text naming it, and pops the
+    # old name when the table's tail: driven synthetically so `--check` stays dump-free.
+    _orig_ct = globals()["class_texts"]
+    try:
+        _rn_names = [("None", 0), ("Probe", 0x4070010), ("Other", 0x4070010), ("Count", 0),
+                     ("Class", 0), ("Actor", 0)]
+
+        class _RnPkg:
+            def __init__(self, other_text="class Other extends Actor;\r\n"):
+                self.names = [list(x) for x in _rn_names]
+                self.exports = [
+                    {"index": 0, "class": 0, "super": 0, "outer": 0, "name": 1},
+                    {"index": 1, "class": 0, "super": 0, "outer": 0, "name": 2},
+                ]
+                self.imports = []
+                self.texts = {"Probe": "class Probe extends Actor;\r\nvar int Count;\r\n",
+                              "Other": other_text}
+
+            def name(self, i):
+                return self.names[i][0] if 0 <= i < len(self.names) else "?"
+
+        globals()["class_texts"] = lambda p: p.texts
+        _rp = _RnPkg()
+        _rblobs = {0: front([0, 0, 0, 0, 1]) + b"\x00" * 4, 1: front([0, 0, 0, 0, 2]) + b"\x00" * 4}
+        _rst = Stats()
+        _rnames = {1: "Probe", 2: "Other"}
+        _rp_old = _rp.texts["Probe"]
+        _rp_new = _rp_old.replace("class Probe ", "class ProbeRenamed ", 1)
+        _rprobs = apply_class_name_edits(_rp, {1: "Class", 2: "Class"}, _rp.exports[0], _rp_old,
+                                         _rp_new, _rblobs, _rst, names=_rnames)
+        if (_rprobs or _rp.exports[0]["name"] != 6 or _rp.names[6] != ("ProbeRenamed", 0x4070010)
+                or front_at(_rblobs[0], 6, 5)[0][4] != 6 or _rst.get("class_renamed") != 1
+                or _rnames.get(1) != "ProbeRenamed"):
+            print("FAIL uscript-package: a class rename wrote %r / %r / %r"
+                  % (_rprobs, _rp.exports[0]["name"], _rp.names[6:]))
+            return 1
+        _rp2 = _RnPkg("class Other extends Probe;\r\n")
+        _rprobs2 = apply_class_name_edits(_rp2, {1: "Class", 2: "Class"}, _rp2.exports[0], _rp_old,
+                                         _rp_new, {0: front([0, 0, 0, 0, 1]) + b"\x00" * 4}, Stats())
+        if not _rprobs2 or _rp2.exports[0]["name"] != 1:
+            print("FAIL uscript-package: a class rename another class text names was not refused")
+            return 1
+        # The name-table tail an `--edit` removal released: only a removed token that is unreferenced pops.
+        _pp = types.SimpleNamespace(names=[["None", 0], ["Kept", 0], ["ProbeField", 0]],
+                                    exports=[{"index": 0, "name": 1}], imports=[],
+                                    name=lambda i, _n=[["None", 0], ["Kept", 0], ["ProbeField", 0]]: _n[i][0])
+        _pst = Stats()
+        pop_names_removed(_pp, {"Probe": "class Probe; // Kept\r\n"}, {"probefield"}, _pst)
+        if len(_pp.names) != 2 or _pst.get("names_removed") != 1:
+            print("FAIL uscript-package: pop_names_removed did not take the removed tail name")
+            return 1
+        _pp2 = types.SimpleNamespace(
+            names=[["None", 0], ["Kept", 0], ["Pending", 0]], exports=[{"index": 0, "name": 1}],
+            imports=[], name=lambda i, _n=[["None", 0], ["Kept", 0], ["Pending", 0]]: _n[i][0])
+        pop_names_removed(_pp2, {"Probe": "class Probe; // Kept r\n"}, {"kept"}, Stats())
+        if len(_pp2.names) != 3:
+            print("FAIL uscript-package: pop_names_removed popped a non-removed/pending tail name")
+            return 1
+    finally:
+        globals()["class_texts"] = _orig_ct
     _gw = class_group_words({"config(probe)", "hidecategories(object, lighting)",
                              "showcategories(x)"})
     if _gw != ("probe", ["object", "lighting"], ["x"]):
