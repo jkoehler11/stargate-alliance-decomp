@@ -123,7 +123,7 @@ def coverage(aligner, common):
 def compare(args):
     """Both builds against the image over the classes all three have (docs/UNKNOWNS.md U76). Writes nothing."""
     aligners, propose = {}, lv.propose
-    for label, runtime in (("UE2 Runtime 2226", args.compare), ("UT2004 3369", args.runtime)):
+    for label, runtime in (("UE2 Runtime 2226", args.compare), ("the --runtime build", args.runtime)):
         def keep(aligner, *rest, _label=label):
             aligners[_label] = aligner
             return propose(aligner, *rest)

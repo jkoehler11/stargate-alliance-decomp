@@ -1,0 +1,12 @@
+from,to,evidence,added,added_in_game,removed,removed_in_game
+3204,3236,strings,16,9,12,0
+3204,3236,names,50,37,3,0
+3236,3270,strings,22,0,1,0
+3236,3270,names,16,2,0,0
+3270,3323,strings,30,0,6,3
+3270,3323,names,41,1,0,0
+3323,3339,strings,13,1,18,16
+3323,3339,names,6,0,0,0
+3339,3355,strings,7,0,22,21
+3339,3355,names,6,0,0,0
+3355,3369,strings,10,0,5,2
