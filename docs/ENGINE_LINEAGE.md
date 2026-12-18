@@ -151,7 +151,7 @@ The `ucpp` pipeline itself is unaffected. Its evidence in `docs/FORK.md` §1 is 
   any build of this line. This project uses no leaked engine source, and `AGENTS.md` excludes it.
 - **UnrealScript: public.** UT2004's 3339 and 3374 script trees, with the UE2 Runtime's 126 tree, are already the
   stock references for `make stock-decl-diff` (`docs/COMPILER_UT2004.md`).
-- **Binaries with symbols: public, and not yet used for naming.** Epic's Windows DLLs export their C++ methods
+- **Binaries with symbols: public.** The UE2 Runtime pair is used for naming since 2026-12-18 (`docs/LINEAGE_NAMES.md`). Epic's Windows DLLs export their C++ methods
   (`CORE_API`/`ENGINE_API`) under their mangled names. The UE2 Runtime 2226 build (`docs/COMPILER.md`) exports
   **2,365** names from `Core.dll` and **6,052** from `Engine.dll`, linked with 7.10. It is the older 126 line from
   2003. UT2004 3369 for Windows (OldUnreal's installers, `docs/EXTERNAL_REDIAL.md`) is this build's own line;
@@ -164,7 +164,8 @@ The `ucpp` pipeline itself is unaffected. Its evidence in `docs/FORK.md` §1 is 
 matching of those bodies against the exported symbols in §6 is the channel this page opens: Ghidra Version
 Tracking or BSim, first against the UE2 Runtime DLLs already on disk, then against UT2004 3369. Every name such a
 run produces is tool-inferred and has to be marked as such (`AGENTS.md`). **No match rate is claimed here.** The
-first run is the measurement, and the PLAN change that adopts it belongs in its own pull request.
+first run took neither tool: it aligns class tables instead of bodies, and `docs/LINEAGE_NAMES.md` has its numbers.
+Body matching is still open for the functions no class table holds.
 
 ## What is not measured
 
