@@ -9291,3 +9291,22 @@ shipped **15,474** / **457,514** bytes (`df7a73d4...`, `b2c2608b...`); `Editor/B
 own-package other texts name a class, **801** rewriteable; of 503 import targets **383** are writable (was
 181; 202 newly), 363 still refused for another name-index site, 87 for an owner string, 27 for an importer
 string. `docs/COMPILE.md` carries the tables and `--check` fixtures; nothing boots.
+
+
+**2026-12-18 (later): string literals are left alone and a shared name index is split into class references
+and an append.** A double-quoted string is a NUL-terminated `str` operand in the shipped script bytecode
+(`tools/uscript-dis.py` `_spans_with_op`), not a name-table entry, and a compiler leaves strings alone, so
+`rename_stray_strings` no longer blocks an owner or importer rename (the `--check` fixture `log("Probe")` is
+admitted with the string unchanged). `split_import_name_sites` classifies the sites naming an importer's
+class entry: the class import row's `name` and another import row's `class` field whose `class_package` is
+the owner are **class references** and are renamed in place when they are every site (`Engine.Combiner`:
+`Engine.u` 3,090,635 -> 3,090,635, `StargateGame.u` 3,031,678 -> 3,031,690, manifest 16 + 2); an export
+name, category, closing-group value, defaults tag, script operand or an import `name` of another class is
+**unrelated**. When unrelated sites share the entry and the importer text never spells the old identifier,
+the writer appends or reuses the new spelling and moves only the class references (`GUI.GUI` ->
+`GUIClassTmpX`: `GUI.u` 658,290 -> 658,131, `StargateMenus.u` 285,884 -> 285,903, append mode, 16 + 2;
+`GamePlay.SP_Trigger` -> `SP_TriggerTmpX`: `GamePlay.u` 334,722 -> 334,670, `StargateContent.u` 1,743,988
+-> 1,744,012, 16 + 2); every build PASS, nothing boots, two runs the same sha256. Census: 503 foreign
+class-import targets, **430 writable** (428 in place, 2 append), 73 refused for a shared name index whose
+importer text spells the old identifier (`Engine.Actor` among them); a width-crossing prune still keeps the
+entry. `docs/COMPILE.md` carries the tables and `--check` fixtures.

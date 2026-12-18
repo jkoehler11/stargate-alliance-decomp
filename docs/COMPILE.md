@@ -4273,7 +4273,9 @@ close that residue.
 `tools/uscript-lex.py`: `ident` tokens equal to the old spelling (UnrealScript is case-insensitive) and
 `quoted` tokens whose inner spelling is exactly it (`class'Old'`, `IsA('Old')`) change; comments and
 double-quoted strings stay as they are (a compiler does not rewrite them). `rename_stray_strings` refuses a
-text whose **double-quoted** string still names the class rather than leaving it stale. `plan_rename_cascade`
+text whose **double-quoted** string still names the class rather than leaving it stale (**updated
+2026-12-18:** no longer a blocker -- the closing section admits it with the string left unchanged).
+`plan_rename_cascade`
 now admits a spelling importer (rows carry a `texts` count) and refused an owner package whose **own**
 other class text named the class (a base rename whose same-package descendants still spell it, e.g.
 `Fire.FractalTexture`'s `FireTexture`/`IceTexture`/`WaterTexture`; **updated 2026-12-17:** the closing section
@@ -4321,11 +4323,12 @@ old entry kept): names 856 (old `SE_HOL_BurnLoop` at 349 removed, `SE_HOL_BurnLo
 `1d2a6a6d...` unchanged; every stage PASS, manifest 16 identical + 2 expected.
 
 **What stays refused** (updated 2026-12-17: the closing section of this page rewrites an owner's own other
-texts and keeps a width-changing name entry). A double-quoted string naming it (27 pairs); a name index
-another site names (363 pairs, which includes compiled name operands); `Engine.Actor`'s rename (12 importer
-packages). An owner package's own other class text no longer refuses, and a shift that would change a compact
-index's width no longer refuses either -- the prune keeps that entry. Nothing boots: the edited packages are
-the disc experiment's input.
+texts and keeps a width-changing name entry; **updated 2026-12-18:** a double-quoted string is left alone and
+a name index another site names is split into class references and unrelated sites, see the closing section
+-- 430 of 503 targets writable). `Engine.Actor`'s rename (12 importer packages). A shared index whose importer
+text spells the old identifier stays refused there. An owner package's own other class text no longer
+refuses, and a shift that would change a compact index's width no longer refuses either -- the prune keeps
+that entry. Nothing boots: the edited packages are the disc experiment's input.
 
 ## An owner package rewrites its own other class texts on a class rename (measured 2026-12-17)
 
@@ -4376,8 +4379,54 @@ expected edits**, nothing boots):
 rename whose other text names the class with `allow_text_rewrite=True` (and refuses one whose double-quoted
 string names it), and `prune_names` keeps a candidate whose removal would move a site holding 64 to 63.
 
-**What stays refused.** An owner text with a double-quoted string naming the class (87 targets); a name index
-another site names (363 targets); an importer text with a string literal (27 pairs); `Engine.Actor`. A name
-entry the width rule keeps (or a `var(Old)` category names) stays in the table as an unreferenced/renamed
-survivor -- the prune never renumbers across a compact width. Nothing boots: the edited packages are the disc
-experiment's input.
+**What stays refused** *(updated 2026-12-18: double-quoted strings no longer block, and a shared name index
+is split into class references and unrelated sites; see the closing section)*: a shared name index whose
+importer text spells the old identifier (73 targets, `Engine.Actor` among them). A name entry the width rule
+keeps (or a `var(Old)` category names) stays in the table as an unreferenced/renamed survivor -- the prune
+never renumbers across a compact width. Nothing boots: the edited packages are the disc experiment's input.
+
+
+## A class rename's string literal and shared name index: the append mode and the split (measured 2026-12-18)
+
+The last two refusals on this page's rename cascade were a double-quoted string literal and a name index
+another site also names. Both are settled by reading the site rather than the spelling:
+
+* **A double-quoted string is not a name-index site.** The shipped script stores a string literal as a
+  NUL-terminated `str` operand in the bytecode (`tools/uscript-dis.py`'s `_spans_with_op` pattern `str`),
+  not in the name table, and a compiler leaves strings alone. `rewrite_rename_text` already leaves string
+  tokens untouched, and `rename_stray_strings` no longer blocks a rename (it remains a census helper).
+  The `class Other ... log("Probe")` `--check` fixture is admitted with its string unchanged.
+* **The other name-index sites are classified, not counted.** `split_import_name_sites` separates a site
+  that names the class (the class import row's `name`, another import row's `class` field whose
+  `class_package` is the owner package) from an unrelated identifier sharing the spelling (another
+  import row's `name` of a non-`Class` type, an export's name, a property Category, a closing-group
+  value, a defaults tag, a script operand). Where every site is a class reference the importer's entry
+  is still renamed **in place**; `Engine/Combiner` was the one-site-count refusal that case uncovered.
+* **An unrelated sharing site takes the append mode.** When the table also holds an unrelated identifier
+  with the same spelling and the importer's texts never spell the old identifier, the writer appends
+  the new spelling (reusing an entry that already holds it) and moves only the class references to the
+  new index, leaving the old entry for the unrelated sites; the released index is recorded as a prune
+  candidate (`name_cand_idx`).
+
+Census over the 18 packages (from the shipped System directory): **430 of 503** foreign class-import
+targets are now writable -- the previous rule's 383, rescored without colliding with an existing `OldX`
+name, reads 373; **57 newly writable** -- **428 by in-place** and **2 by append** (`Core.State`,
+`GUI.GUI`), with **73 refused** because a name index is shared by an unrelated site *and* an importer text
+spells the old identifier. The 73 keep the named refusal (`... is shared by ... and ...'s text spells
+it`); top families are `import.name(ObjectProperty)` (a property named like the class), `export.name`,
+`payload:script-name`, `payload:property-category` and `class-group`.
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, nothing boots, two runs
+with the same sha256):
+
+| edit (what it exercises) | result |
+|---|---|
+| `GamePlay/SP_Trigger` -> `SP_TriggerTmpX` (the importer was refused for a string literal in `StargateContent`'s text) | `GamePlay.u` 334,722 -> **334,670** (`31e5ed69...`), `StargateContent.u` 1,743,988 -> **1,744,012** (`e0c9e93e...`); manifest **16 identical + 2 expected**; both runs equal |
+| `Engine/Combiner` -> `CombinerTmpX` (the importer's name index had 2 sites, both class references) | `Engine.u` 3,090,635 -> **3,090,635** (`9f5c89f7...`), `StargateGame.u` 3,031,678 -> **3,031,690** (`05396e2c...`); manifest **16 + 2**; both runs equal |
+| `GUI/GUI` -> `GUIClassTmpX` (append mode: `StargateMenus` shares `GUI` with category sites and an `import.name(Package)` row and spells it in no text) | `GUI.u` 658,290 -> **658,131** (`1aba6058...`), `StargateMenus.u` 285,884 -> **285,903** (`66736255...`); manifest **16 + 2**; both runs equal |
+
+**What stays refused.** A shared name index whose importer text spells the old identifier (73 targets; the
+text rewrite would have to tell a class token from a same-named property/function/category token and no rule
+does), a rename that takes the width of a compact index across a boundary (prune keeps the entry), and
+`Engine.Actor` (among the 73: an owner package's own other texts name it while its importers share the
+index). Nothing boots: the edited packages are the disc experiment's input.

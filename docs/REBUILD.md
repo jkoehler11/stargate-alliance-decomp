@@ -770,4 +770,7 @@ targets: the text rewrite plus the old name entry's prune; `docs/COMPILE.md`, `d
 owner package's own other class texts are rewritten too (an owner row, no importer needed:
 `Editor/BrushBuilder` -> `BrushBuilderX`; `Fire/FractalTexture` -> `FractalTextureX` and back to the shipped
 bytes), and a prune that would move a name index across a compact width keeps the entry instead of
-refusing; a double-quoted string, another name-index site and `Engine.Actor` stay refused.
+refusing. Updated 2026-12-18: a double-quoted string literal is left alone (not a name-index site) and a
+shared name index is split into class references (in place) and unrelated sites (append mode when the
+importer text is silent) -- 430 of 503 targets writable, 73 refused for a shared index whose importer text
+spells the old identifier (`Engine.Actor` among them; `docs/COMPILE.md`).

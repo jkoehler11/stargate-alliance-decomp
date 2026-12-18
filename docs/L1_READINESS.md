@@ -2522,14 +2522,15 @@ spell, **110 newly writable** (181 writable in all). What stays refused: another
 package (`Fire.FractalTexture`'s three subclasses), a double-quoted string, another name-index site, a
 width-changing shift, and `Engine.Actor` (12 importers). **Updated 2026-12-17:** the owner's own other class
 texts are rewritten now and the prune keeps a name whose removal would cross a compact width (section at the
-end of this page; `Fire.FractalTexture` builds through to 383 of 503 targets). Nothing boots; `docs/COMPILE.md`
-carries the tables.
+end of this page; `Fire.FractalTexture` builds through to 383 of 503 targets). **Updated 2026-12-18:** string
+literals no longer block and a shared name index is split into class references and unrelated sites (430 of
+503 targets writable; the closing section). Nothing boots; `docs/COMPILE.md` carries the tables.
 
 ## An owner package writes its own other class texts on a class rename (measured 2026-12-17)
 
 `plan_rename_cascade` writes an **owner row** (`package == owner`) when the renamed class's own package's
 other class texts spell it, and `apply_import_text_rewrites` rewrites those texts at stage 6 through
-`rewrite_rename_text` (token-aware; a double-quoted string still refuses). `apply_class_name_edits` admits
+`rewrite_rename_text` (token-aware; a double-quoted string is left alone since 2026-12-18). `apply_class_name_edits` admits
 the texts it will have rewritten (`allow_text_rewrite`), the renamed class's own text stays the `--edit`'s
 (the `var(Old)` categories in `Editor.BrushBuilder` are the edit's own text), and `prune_names` keeps a
 candidate whose removal would move a later name index across a compact width boundary instead of refusing
@@ -2543,3 +2544,28 @@ no importer at all, `Editor/BrushBuilder` -> `BrushBuilderX`, gives `Editor.u` 4
 subclass texts rewritten, 11 texts changed, names 299 -> 300, 33 pairs shifted). Census: 2,319 classes, 866
 have an own-package other text naming them, **801** rewriteable; 503 import targets now **383** writable (202
 newly), 363 refused for another name-index site, 87 for an owner string literal, 27 for an importer string.
+**Updated 2026-12-18:** strings no longer block and a shared name index is split (430 of 503 writable); the
+closing section carries the census and the three measured builds.
+
+
+## A class rename leaves strings alone and splits a shared name index; 430 of 503 targets writable (measured 2026-12-18)
+
+`tools/uscript-package.py`'s `plan_rename_cascade` and `apply_import_renames` now leave double-quoted
+strings untouched (the shipped string is a `str` operand in the bytecode, not a name-table index) and split
+an importer's name-index sites with `split_import_name_sites` into class references (renamed **in place**)
+and unrelated identifiers sharing the spelling (when the importer's texts never spell the old identifier,
+an **append** row writes/reuses the new spelling and moves only the class references, leaving the old entry
+for the unrelated sites and recording it as a prune candidate). Census over the 18 packages: **430 of 503**
+foreign class-import targets writable -- 428 in place and 2 by append (`Core.State`, `GUI.GUI`) -- with 73
+refused because the shared index's importer text spells the old identifier (`Engine.Actor` among them).
+
+Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, nothing boots, two runs
+each with the same sha256):
+
+| edit | result |
+|---|---|
+| `GamePlay/SP_Trigger` -> `SP_TriggerTmpX` (string refusal lifted) | `GamePlay.u` 334,722 -> **334,670** (`31e5ed69...`), `StargateContent.u` 1,743,988 -> **1,744,012** (`e0c9e93e...`), manifest **16 identical + 2 expected** |
+| `Engine/Combiner` -> `CombinerTmpX` (the 2 shared sites are class references) | `Engine.u` 3,090,635 -> **3,090,635** (`9f5c89f7...`), `StargateGame.u` 3,031,678 -> **3,031,690** (`05396e2c...`), manifest **16 + 2** |
+| `GUI/GUI` -> `GUIClassTmpX` (append mode) | `GUI.u` 658,290 -> **658,131** (`1aba6058...`), `StargateMenus.u` 285,884 -> **285,903** (`66736255...`), manifest **16 + 2** |
+
+Nothing boots; the edited packages are the disc experiment's input.
