@@ -8487,6 +8487,8 @@ position, or cut through the middle-drop renumber (`docs/COMPILE.md`, `IpDrv.u` 
 `int` member and -> 83,069 for a removed `string` member); a member that declares an inline `enum` is
 built with its `Enum` export and one that declares an inline `struct` since 2026-12-17 (`docs/COMPILE.md`).
 
+**Updated 2026-12-17:** a delegate declaration's type change compiles (its `DelegateProperty` record resolves the delegate's `Function` export through the owning class chain, `delegate_function_ref`; `docs/COMPILE.md`).
+
 ## U62. A class text's `enum` declaration was refused — answered: it compiles to its `Enum` export payload, 222 of 222 (measured 2026-12-16)
 
 **Observed.** `tools/uscript-package.py`'s change loop compiled function bodies, a `State` payload's own
@@ -8531,6 +8533,8 @@ closes byte for byte on `IpDrv/MasterServerUplink.enum:EServerToMaster`, `EMaste
 and `tools/build.sh --target hybrid --emit --add ...enum:EProbe` gives `IpDrv.u` 83,120 -> **83,211** bytes, exports
 534 -> **535**, names 445 -> **448**, every stage PASS and 17 identical + 1 expected edit; nothing boots.
 **Still open:** a middle removal from the name table (a struct's member set compiles since 2026-12-16, U63; **updated 2026-12-17:** a nested inline `struct` member written on one line compiles too -- `parse_class_vars` matches a depth-0 `var` on any line, the census reproduces 11,416 of 11,416 rows byte for byte, and `--edit IpDrv/MasterServerClient` with `var() struct ProbeOne { var int A; var() struct ProbeNest { var int C; } Deep; } ProbeField;` on one line gives `IpDrv.u` 83,120 -> 83,483, exports 534 -> 540; every stage PASS, 17 identical + 1 expected edit, `docs/COMPILE.md`).
+
+**Updated 2026-12-17:** the tail of the name table an `--edit` removal releases is popped when the name is a token the edit removed and nothing names it (`pop_names_removed`), so an add-then-remove round trip is byte-identical (`IpDrv.u` 83,120 -> 83,186 -> 83,120, sha `669c831b...`); a **middle** entry still stays refused, because it would renumber every later name index. A class rename compiles (U77).
 
 ## U63. A class text's `struct` declaration was refused — answered: 178 of 178 exports and 854 of 854 member records agree (measured 2026-12-16)
 
@@ -8602,7 +8606,7 @@ bytes with the appended names left). A struct named by another record is still r
 with `ProbeInner { var int A; var() struct ProbeDeep { var int C; } Deep; var delegate<OnQueryFinished> Cb; }`:
 `IpDrv.u` 83,120 -> 83,584, exports 534 -> 541; `docs/COMPILE.md`).
 
-
+**Updated 2026-12-17:** the add-then-remove round trip is now byte-identical: the three names the inline struct appended pop off the table's tail (`pop_names_removed`) and the carried scriptless `Function` pairs move with the text, giving `IpDrv.u` 83,120 byte for byte (U77, `docs/COMPILE.md`).
 
 ## U64. A class's `defaultproperties` block could not be edited through `--edit` — answered: the block compiles from the source file (measured 2026-12-16)
 
@@ -8947,6 +8951,7 @@ later:** a `replication { }` / `persistent` name a drop cut is restored by the r
 slice and offset, and each relinked predecessor's `link_keys` entry carries the removed member's `kind:name`,
 so `Engine/Actor.var:LightType` (inline enum + replicated) round-trips byte for byte.
 
+**Updated 2026-12-17:** a changed, added or removed replication condition compiles into the class `Script` (62 located classes, 156 conditions; an entry added or removed too, `align_conditions` pairs surviving entries) and an inline `struct` `var` is added back; nothing boots (`docs/COMPILE.md`).
 
 ## U72. A dropped `var`'s defaults tag and inline `Enum` export were not dropped -- answered: the tag by an `@DROP` edit, the enum in the cascade (measured 2026-12-16)
 
@@ -8979,6 +8984,8 @@ never spells stays refused. **Updated 2026-12-17:** a struct type name the packa
 `UWindow`) and an `array<int>` on a package with no `ArrayProperty` import now compile by appending the import
 row (`docs/COMPILE.md`).
 
+**Updated 2026-12-17 (later):** a middle name-table removal stays refused while the tail an edit releases now pops (`pop_names_removed`, U77); the struct type name the package never spelled compiles through the appended import row (`docs/COMPILE.md`).
+
 ## U73. A `delegate` declaration is two class-chain records -- answered: `--drop PKG/CLASS.delegate:NAME` drops the `Function` and its holder (measured 2026-12-16)
 
 A `delegate` declaration makes the compiler write a callable `Function` (with its parameter and return records)
@@ -9004,6 +9011,8 @@ emitter's body, `FunctionFlags` `0x120002`, its pair the first body token):
 reference resolves to the delegate's `Function` export (`delegate_function_ref`), so such a property is added
 (`--add ...var:NAME`) and retyped like any other reference; the drop of the delegate declaration still refuses
 while a `var delegate<X>` record references its `Function`.
+
+**Updated 2026-12-17:** a delegate type change compiles and the delegate-typed property's record resolves its `Function` export (`delegate_function_ref`); the drop refusal while a `var delegate<X>` record names the Function stays (no shipped class text spells `var delegate<X>`, `docs/COMPILE.md`).
 
 ## U74. A class declaration's `config(NAME)`, `hidecategories(...)` and `showcategories(...)` were refused — answered: the class record's closing group carries `ConfigName` and the categories list (measured 2026-12-17)
 
@@ -9114,8 +9123,9 @@ gives names 10,406 -> **10,407**, deps `Engine Core` -> `Engine Core stargategam
 descendants (`StargateGame.u` 3,031,678 -> **3,031,696**, names 8,029 -> 8,030, exactly 8 Class payloads
 differ; `Engine.u` -> **3,090,648**; manifest **16 identical + 2 expected edits**), and `Engine/PlayerStats`
 `config(Stats)` -> `config(User)` now rewrites its descendant `PlayerStatCache` to `User` as well (`Engine.u`
-3,090,634). Remaining refused: a middle removal from the name table, a class rename, `--add`/`--drop` of a
-declaration (all as before), and a `dependsOn` target in two packages with neither in the chain.
+3,090,634). Remaining refused: a middle removal from the name table (an appended tail name an `--edit` removal releases
+now pops, U77), a `dependsOn` target in two packages with neither in the chain; a class rename compiles and
+an add-then-remove returns the shipped package byte for byte (U77, measured 2026-12-17).
 
 ## U75. An inherited class modifier word's change -- answered: the rule reproduces 2,204 of 2,204 and the cascade is written (measured 2026-12-17)
 
@@ -9184,3 +9194,32 @@ patch level (3339 and 3369 are public). The build that matches the most stock bo
 and the same run is the naming channel `docs/ENGINE_LINEAGE.md` proposes. Failing that, the `ENGINE_VERSION`
 definition in the privately held 2006 studio tree's `Core` headers, if the tree carries them. That is the same kind
 of question U17 asks about the compiler sources.
+
+## U77. A class declaration's name, the name-table tail and a carried scriptless pair — answered: a class rename compiles and an edit round trip is byte-identical (measured 2026-12-17)
+
+**The question.** The change loop refused a class rename, a middle removal from the name table stayed refused,
+and an add-then-remove round trip left the appended names in the table (the inline-`struct` row stood 42 bytes
+above the shipped `IpDrv.u` with 448 names) and, once the names were popped, two carried `Function` payloads
+kept the edited line's text position.
+
+**The answer.** `tools/uscript-package.py`'s `apply_class_name_edits` writes the export record's `name` index
+and the fifth (last) value of the Class payload front `[Super][0][ScriptText][Children][Name]`; the new
+spelling reuses a name-table entry or is appended with the **old entry's flags word** (`Fire` class names read
+`0x4070010`, not the modal `0x70010`), and another class's text or an import row naming the old spelling
+refuses the rename by name. `pop_names_removed` pops the table's tail while each entry is a token the edit
+removed from the class text and `name_unreferenced` still agrees nothing records, imports or texts it (pending
+defaults names never appear in the text and are never candidates); only the tail can go -- a middle entry
+would renumber every later name index and stays refused. The carried branch of the Function loop now rewrites
+the `(line, character)` pair from the new text for the `scriptless` payloads a `--drop`/cut carries (their
+`place_payload` path is disabled by `dropped_set`).
+
+| measurement (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, nothing boots) | result |
+|---|---|
+| `Fire/IceTexture` `class IceTexture` -> `class IceTextureX` | `Fire.u` 15,474 -> **15,495**, names 173 -> **174**, export 81 name index 19 -> **173**, Class payload 92 -> **93**, 2 payloads differ (`Class` 81, `ScriptText` 11), manifest 17 identical + 1 expected edit |
+| renamed back against the built file as base | **15,474**, sha256 `df7a73d4...` = the shipped `Fire.u` byte for byte |
+| `IpDrv/MasterServerClient` `QueryData` +`var() int ProbeZed;` then removed on the built file | 83,120 -> **83,186** (names 446, exports 535) -> **83,120** (names 445, exports 534), sha256 `669c831b...` = the shipped `IpDrv.u` byte for byte |
+| `IpDrv` `Stop` / `LaunchAutoUpdate` pair after the round trip | (76, 1373) / (77, 1410) -> the shipped (75, 1351) / (76, 1388) |
+
+**What stays refused.** A middle name-table removal, and cross-package importers or texts that name a renamed
+class (the 18 packages import only `Core`, `Engine` and `Gameplay`, measured, so `Fire` and `IpDrv` classes
+have no importer). `docs/COMPILE.md` and `docs/L1_READINESS.md` carry the tables and the `--check` fixtures.

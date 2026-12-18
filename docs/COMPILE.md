@@ -1992,8 +1992,8 @@ The refusal gate no longer treats a state code-block edit as uncompiled: `uncomp
 state-scope token spans when the emitter's State-code artifact is present (`state_ok`), while a `var` line's
 modifiers or category compile into its property record and an enum declaration's members into its `Enum`
 export payload (the two sections below), and a function declaration's **signature** compiles at the same
-arity (`apply_signature_edits`, the signature section below); only a parameter added or removed or a
-return value gained or dropped is still refused by name (its **modifier words** compile into the
+arity (`apply_signature_edits`, the signature section below); a parameter added or removed and a
+return value gained or dropped compile too (the appended or cut child record; its **modifier words** compile into the
 `FunctionFlags` dword, and a modifier-carrying declaration is inside its span -- the section below).
 `uscript-emit.py --check` drives the
 synthetic label/table/padding case and the extractor's declaration skipping, and its artifact check holds the
@@ -2398,8 +2398,9 @@ The previous section left four shapes of a signature refused. Three of them are 
   **73,375**; both in one class with a state parameter added too (`Landed(vector, int)`) gives **73,435** with
   3 payloads resized -- each every stage PASS, manifest **17 identical + 1 expected edit**.
 
-**What is still refused.** A second class in the same package that also removes a signature record, and an
-edit whose shipped record does not follow the old declaration's rule are refused by name; a signature-record cut
+**What is still refused.** An edit whose shipped record does not follow the old declaration's rule is
+refused by name (a second class in the same package that also removes a signature record compiles since the
+`sig_cut` count below); a signature-record cut
 beside `--drop`/`--add` composes since the section at the end of this page; a whole declaration added or removed
 is still `--drop`/`--add`'s.
 `docs/UNKNOWNS.md` U67's `RepOffset` is measured in the class-script section above (a Net flip compiles).
@@ -2713,7 +2714,7 @@ delegate-type change compiles too (the section at the end of this page).
   state-nested functions carry `0xffff` (accounting for all 342), and the writer compiles a `Net` flip when the
   condition list is unchanged. What was still open was compiling a **changed condition** into new class `Script`
   bytes -- **updated 2026-12-17:** it compiles from the emitter's class-script emission (section at the end of
-  this page); an entry added or removed is still refused.
+  this page); an entry added or removed compiles since the section at the end of this page.
 * ~~What a delegate default's two indices mean as a name.~~ **Measured and written**: the pair is `{class export,
   handler name}`, 39 of 42 class-level values bind the class itself (`inventory/delegate_defaults.csv`), 155 of 194
   subobject ones bind the subobject and 39 the container class, and the writer compiles an edited delegate from the
@@ -2807,7 +2808,7 @@ operand still names the removed export 1295`.
 **What it does not prove.** Nothing boots; **updated 2026-12-16:** an inline `enum` `var` and a body-bearing
 `delegate` are added back at the end of this page, and an inline `struct` `var` is added back there too; a
 `var` added back with a default value also writes its tag since the end of this page (a `--default-edit`
-after the `--add`); a middle removal from the name table stays refused.
+after the `--add`); a middle removal from the name table stays refused (an appended tail name an `--edit` removal releases now pops, last section).
 
 ## A standalone `enum` declaration drops, and its `Enum` export goes with it (measured 2026-12-16)
 
@@ -2829,8 +2830,8 @@ Measured through `tools/build.sh --target hybrid --emit --drop IpDrv/MasterServe
 |---|---|
 | `IpDrv/MasterServerUplink.enum:EServerToMaster` | export 430 cut, `IpDrv.u` 83,120 -> **82,932**, exports 534 -> **533**; text 4,301 -> **4,146** characters (-155, -10 lines); 166 export fields and 93 payload fronts renumbered, 1 property record's reference moved, 0 body operands, 0 defaults references; 77 pairs exact / 0 differ, 83 bodies emitted |
 
-**What it does not prove.** Nothing boots; adding a standalone `enum` declaration stays refused by name (a struct member set edit compiles
-since the end of this page); a middle removal from the name table is still refused.
+**What it does not prove.** Nothing boots; adding a standalone `enum` declaration compiles since the section below (a struct member set edit compiles
+since the end of this page); a middle removal from the name table is still refused (an appended tail name an `--edit` removal releases now pops, last section).
 
 
 ## A standalone `enum` declaration is added back with its `Enum` export (measured 2026-12-16)
@@ -2874,7 +2875,7 @@ through `tools/build.sh --target hybrid --emit --add GUI/GUIComponent.delegate:O
 **What neither section proves.** Nothing boots: the edited packages are the disc experiment's input (the
 runtime stream owns it). **Updated 2026-12-16:** an inline `enum` `var` and a body-bearing `delegate` are
 added back in the sections at the end of this page, and an inline `struct` `var` is added back there too; a
-struct's member set compiles since the end of this page; a middle removal from the name table stays refused.
+struct's member set compiles since the end of this page; a middle removal from the name table stays refused (an appended tail name an `--edit` removal releases now pops, last section).
 
 ## The chain relink and the `Enum`/`Const`/`PointerProperty` fronts (corrected 2026-12-16)
 
@@ -2942,7 +2943,7 @@ the removed member's `kind:name`, so an inline-enum `var`'s two records (`Enum:E
 is not ordered by text alone (`ELightType` is the class's chain tail). Measured: `Engine/Actor.var:LightType`
 3,090,635 -> 3,090,320 -> 3,090,635, drop->add and add->drop byte-identical (`--roundtrip`). A `var` added
 with a default writes its tag since the section *An added `var` with a default edit* above; a changed
-`replication` condition expression stays refused by name (U67); nothing boots.
+`replication` condition expression compiles since the section at the end of this page; nothing boots.
 
 
 ## A named reference type and an `array<>` element type change compile (measured 2026-12-16)
@@ -3041,7 +3042,7 @@ record (kind, type word, `ArrayDim` 1, references), writes the scalar record and
 `cut_export_records` (the middle-drop renumber; several cuts may run in one package, the end of this page).
 The earlier
 `rewrite_ref_type` helper is replaced by `rewrite_simple_type`; an `array<X>` element change still goes
-through `array_inner_rewrite`; a delegate declaration type change is still refused by name.
+through `array_inner_rewrite`; a delegate declaration type change compiles since the section at the end of this page (its `DelegateProperty` reference resolves through the owning class chain).
 
 Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **17 identical +
 1 expected edit**, nothing boots), with the written package read back:
@@ -3098,8 +3099,8 @@ command failed at `defaults-streams` with `refused undeclared`.
 the writer appends; that held for one class's properties and failed across two classes until `View.begin_class`
 made the counter package-wide and `append_pending_names` made the writer's appends match it (the section at the
 end of this page measures two classes and a non-scalar default; a struct type name the package's name table
-lacks is still refused, while a new `name` default value and an array element line for a new array property
-compile in the sections at the end of this page).
+lacks is written as an import row since the end of this page, and a new `name` default value and an array element
+line for a new array property compile there).
 
 ## A struct member is added or removed by an `--edit` (measured 2026-12-16)
 
@@ -3231,7 +3232,7 @@ identical + 1 expected edit**, nothing boots): `pending.csv` rows `ProbeNewName,
 Read back from the written package: `pkg.names[1388] == "ProbeNewName"`, `pkg.names[1389] == "ProbeFreshName"`,
 and the compiled block carries the tag `ProbeNewName` of type `Name` size 2 whose value index is 1389 beside
 the shipped `TextColor` tag. A `name` value the run does not name in an edit is still refused; a struct type
-name the package never spells stays refused.
+name the package never spells compiles since the section at the end of this page.
 
 ## An array element line is added for a new array property (measured 2026-12-17)
 
@@ -3333,8 +3334,7 @@ stale `kinds` map from the first drop's renumber), and an unmapped second drop d
 record 426. A dropped property whose class defaults block names it still needs the `@DROP` defaults stream,
 unchanged.
 
-**What it does not prove.** Nothing boots; the edited packages are the disc experiment's input. A middle removal
-from the name table stays refused by name; a changed replication condition, an inline-`struct` member and a
+**What it does not prove.** Nothing boots; the edited packages are the disc experiment's input. A middle removal from the name table stays refused (an appended tail name an `--edit` removal releases now pops, last section); a changed replication condition, an inline-`struct` member and a
 delegate-type change compile since later on 2026-12-17 (sections at the end of this page).
 
 ## A missing record-class import and a cross-package struct type are written as import rows (measured 2026-12-17)
@@ -3471,8 +3471,7 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 `uscript-package.py --check` drives the script-ok gate on an added condition entry and `apply_replication_edits`
 on synthetic payloads (field inserted, moved, dropped). **What it does not prove.** Nothing boots; the class
 flags dword beside the `Script` is left as shipped for a replication edit and written for a class declaration
-modifier word edit (the section at the end of this page), and a middle removal from the name table stays
-refused.
+modifier word edit (the section at the end of this page), and a middle removal from the name table stays refused (an appended tail name an `--edit` removal releases now pops, last section).
 
 
 ## A struct member's inline struct member that is an `array<>` is exported with its `Inner` record (measured 2026-12-17)
@@ -4065,8 +4064,8 @@ the PLAN note.
 **What it does not prove.** Nothing boots (the disc experiment belongs to the runtime stream); a base change
 that would make a body resolve a different member is compiled by the emitter against the new chain and
 refused by name if the body no longer resolves; a `dependsOn` target declared in two packages with neither in
-the chain is refused by name; a middle removal from the name table, a class rename and `--add`/`--drop` of a
-declaration stay as before.
+the chain is refused by name; a middle removal from the name table is still refused (an appended tail name an `--edit` removal releases now pops), a
+`--add`/`--drop` of a declaration is still `--add`/`--drop`'s, and a **class rename compiles** in the section below.
 
 ## The class record chain places all 2,319 classes, and the last class Script compiles (measured 2026-12-17)
 
@@ -4103,5 +4102,47 @@ Measured through `tools/build.sh --target hybrid --emit --edit Engine/Powerups=F
 | `(Role==ROLE_Authority)` -> `(Role!=ROLE_Authority)` (same length, 270 s) | `Engine.u` 3,090,635 -> **3,090,635**, sha `8f059c3f...`; **2 payloads differ**: the `Class` (331 bytes, one byte at payload offset 42: `9a` -> `9b`, the stored Script's first token) and `ScriptText` (3,730 bytes); the 3 `0x20` property fields stay 0 |
 | the same condition gains `&& bHidden` (+11 characters, 269 s) | `Engine.u` 3,090,635 -> **3,090,655** (+20), sha `2646f10c...`; the `Class` payload 331 -> **340** (declared script size 36 -> **47**, stored 29 -> **38**), `ScriptText` 3,730 -> **3,741**, and **15 `Function`/`State` pairs move by the text's +11** |
 
-**What it does not prove.** Nothing boots (the built packages are the disc experiment's input); a middle removal
-from the name table, a class rename and `--add`/`--drop` of a declaration stay as before.
+**What it does not prove.** Nothing boots (the built packages are the disc experiment's input); a middle removal from the name table is still refused (an appended tail name an `--edit` removal releases now pops), a
+`--add`/`--drop` of a declaration is still `--add`/`--drop`'s, and a **class rename compiles** in the section below.
+
+
+## A class rename compiles, and an edit removal gives back the shipped package byte for byte (measured 2026-12-17)
+
+`tools/uscript-package.py`'s `uncompiled_edit_problem` admits a class declaration's **name** change and
+`apply_class_name_edits` writes it: the export record's `name` index and the fifth (last) value of the Class
+payload front `[Super][0][ScriptText][Children][Name]` are rewritten together, the new spelling reuses a
+name-table entry when the table holds it or is appended carrying the **old entry's flags word** (package-owned
+names set bits the modal `0x70010` does not: `Fire`'s seven class names read `0x4070010`), and the old entry
+pops when it is the table's tail (`pop_name_tail`). Another class's text or an import row that still names the
+old spelling refuses the rename by name -- a class rename is one class's text and record, as an enum/struct
+rename is; cross-package imports are not rewritten (the 18 packages import only `Core`, `Engine` and `Gameplay`,
+measured over their import tables, so a `Fire` or `IpDrv` class has no importer).
+
+| edit (`tools/build.sh --target hybrid --emit --edit Fire/IceTexture=FILE`) | result |
+|---|---|
+| `class IceTexture` -> `class IceTextureX` | `Fire.u` 15,474 -> **15,495**, names 173 -> **174** (`IceTextureX` at 173 with flags **0x4070010**), export 81's name index 19 -> **173**, Class payload 92 -> **93** (the front's Name index widens 1 -> 2 bytes), exactly **2 payloads differ** (`Class` 81 and `ScriptText` 11, 1,531 -> 1,532); manifest **17 identical + 1 expected edit**, every stage PASS |
+| the same package renamed back against the built 15,495-byte file as the base (`--text-dir`) | 15,495 -> **15,474**, sha256 `df7a73d4...` = the shipped `Fire.u` **byte for byte** (2 payloads resized, 7 texts written, 1 changed) |
+
+**The name-table tail an `--edit` removal released is popped** (`pop_names_removed`): a removed member or
+parameter name that is a token the edit removed from the class text, unreferenced by any export, import or
+class text (`name_unreferenced`), and at the table's tail comes off -- a pending defaults name never appears in
+the class text and is never a candidate. Measured add-then-remove on `IpDrv/MasterServerClient`'s `QueryData`:
+`--edit` adding `var() int ProbeZed;` builds `IpDrv.u` 83,120 -> **83,186** (names 445 -> **446**, exports
+534 -> **535**); removing it with the built package as the base gives **83,120**, names **445**, exports
+**534**, sha256 `669c831b...` = the shipped `IpDrv.u` byte for byte. The earlier inline-`struct` row of this
+page stood 42 bytes above the shipped file with the three appended names still in the table; the add-then-remove
+round trip below, with the tail pop and the carried-pair fix, is exact.
+
+**A carried scriptless `Function` payload's pair moves with the text too.** The round trip exposed it: a
+`--drop` or cut sets `dropped_set`, which disables `place_payload`, so the **28** `Function` payloads `locate`
+calls `scriptless` in `IpDrv` (the `0b 47` bodies a relay names) were carried with the old `(line, character)`
+pair -- `IpDrv`'s `Stop` (76, 1373) and `LaunchAutoUpdate` (77, 1410) kept the added line's positions after
+the line was removed. The carried branch now reads the six-value front off the current blob and writes the
+pair `hr.derive` gives for the new text: both move to (75, 1351) and (76, 1388), the shipped values, and the
+round trip's file is exact. `--check` drives `apply_class_name_edits` on a synthetic class (record name, Class
+front, appended flags, the refusal when another class's text names it) and `pop_names_removed` (a removed
+unreferenced tail name pops, a non-removed tail entry stays).
+
+**What it does not prove.** Nothing boots; a middle removal from the name table stays refused (only the tail
+can go without renumbering every later name index), and a rename of a class another package imports or whose
+name another package's text spells does not rewrite that package.

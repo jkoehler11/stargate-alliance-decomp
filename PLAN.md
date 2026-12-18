@@ -25257,3 +25257,47 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   the chain is refused by name.
 - **Gates.** `make ci` green (`class-record-chain.py --check` with the `fill_bound` fixture, `uscript-classflags
   --check`, `artifact-hashes` and `inventory-index` fixed point after the moved artifacts).
+
+### Execution notes (2026-12-17, a class rename compiles, the name-table tail pops, and a carried scriptless pair moves)
+
+- **Task.** PLAN 6.1's compile stage: the last named refusals on `docs/COMPILE.md` and `docs/UNKNOWNS.md` U74/U75
+  -- a class rename, the name-table tail an `--edit` removal released (the inline-`struct` round trip stood 42
+  bytes above the shipped `IpDrv.u`), and the carried `Function` pairs the add-then-remove round trip exposed.
+- **The change.** `tools/uscript-package.py`:
+  * `uncompiled_edit_problem` admits a class declaration's name change; `apply_class_name_edits` writes the
+    export record's `name` index and the Class payload front's fifth (Name) slot, reuses a name-table entry or
+    appends the new spelling with the **old entry's flags word** (`Fire` class names carry `0x4070010`), pops
+    the old name at the tail, and refuses by name when another class's text or an import row still names it.
+  * `removed_name_tokens` + `pop_names_removed` pop the unreferenced name-table tail entries an `--edit`
+    removal released: the entry must be a token the edit removed from the class text (a pending defaults name
+    never is) and `name_unreferenced` must agree no record, import or class text names it.
+  * the carried branch of the Function loop (a `--drop`/cut sets `dropped_set`, which disables `place_payload`)
+    now reads the six-value front off the current blob and writes the `(line, character)` pair `hr.derive`
+    gives for the new text, so the 28 scriptless `Function` payloads a package carries no longer keep the old
+    text's pair.
+  * `--check` drives `apply_class_name_edits` and `pop_names_removed` on synthetic packages and admits a class
+    rename at the gate (keeping the unmodelled-word refusals).
+- **Measured** (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, nothing boots):
+  * `Fire/IceTexture` `class IceTexture` -> `class IceTextureX`: `Fire.u` 15,474 -> **15,495**, names 173 ->
+    **174** (`IceTextureX` flags 0x4070010), export 81 name index 19 -> **173**, Class payload 92 -> **93**,
+    exactly 2 payloads differ (`Class` 81 and `ScriptText` 11, 1,531 -> 1,532), manifest **17 identical + 1
+    expected edit**.
+  * renamed back against the built 15,495-byte file as the base: **15,474** bytes, sha256
+    `df7a73d4857dd21e...` = the shipped `Fire.u` byte for byte.
+  * `IpDrv/MasterServerClient` `QueryData` +`var() int ProbeZed;`: `IpDrv.u` 83,120 -> **83,186** (names 445 ->
+    446, exports 534 -> 535); removing it on the built package as the base and re-laying gives **83,120**,
+    names 445, exports 534, sha256 `669c831bcdc0b4dd...` = the shipped `IpDrv.u` byte for byte. The removal's
+    carried scriptless pairs move to the shipped values: `Stop` (76, 1373) -> (75, 1351), `LaunchAutoUpdate`
+    (77, 1410) -> (76, 1388).
+- **Docs.** `docs/COMPILE.md` (new section; 15 stale refusal claims corrected in place against the
+  sections that superseded them), `docs/L1_READINESS.md` (new section; 8 stale refusal claims corrected in
+  place), `docs/UNKNOWNS.md` (U61/U62/U63/U71/U72/U73 updated, U74's remaining-refused line corrected, new
+  U77), `docs/REBUILD.md` (class rename / exact round trip in the change-loop paragraph), this note.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); a middle removal from
+  the name table stays refused (only the tail can go without renumbering every later name index); a class
+  another package imports or whose name another package's text spells is not rewritten (measured: the 18
+  packages import only `Core`, `Engine` and `Gameplay`); `--add`/`--drop` of a declaration remains
+  `--add`/`--drop`'s, and a `dependsOn` target declared in two packages with neither in the chain stays
+  refused.
+- **Gates.** `make ci` (`uscript-package.py --check` covers the new helpers and the gate admission, `sh -n
+  tools/build.sh`, the two measured builds; no artifact moved so the index/hashes fixed point is unchanged).
