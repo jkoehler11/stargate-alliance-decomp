@@ -16,13 +16,18 @@ target, plus each target's owner-package side:
 
   * `importers` -- packages importing the class from another package;
   * `mode` -- `inplace` (all class references only), `append` (an unrelated site shares the entry) or
-    `mixed` (importers of the target differ), or `refused:<reason>`;
+    `mixed` (importers of the target differ), or `refused:<reason>` (`no-export` when the owner package
+    exports no `Class` of that name -- a native-only class such as `Core.ArrayProperty` that packages
+    import by name but whose package carries no class declaration to rename);
   * `unrelated_sites` / `unrelated_families` -- the non-class sites sharing the name entry;
   * `class_tokens` / `other_tokens` -- tokens spelling the class in the importers' class texts, split by
     whether the token is a class reference (rewritten) or an unrelated identifier (left alone);
   * `owner_texts` -- the owner package's other class texts carrying a class reference to the renamed class;
   * `owner_shared` -- 1 when the owner package itself has another export/import naming the class's old name
-    entry (the class then appends and the old entry stays for the shared site).
+    entry (the class then appends and the old entry stays for the shared site);
+  * `old_index` -- the index the owner package's name table gives the class; `width_cross` -- 1 when removing
+    that entry would change the compact encoding width of a site in the owner package (`prune_names` keeps
+    such an entry: `name_prune_kept_width`, the width residue a class rename leaves).
 
     python3 tools/rename-cascade-census.py "$SYSTEM_DIR" -o inventory
     python3 tools/rename-cascade-census.py --check          # shape-only, no dump, no writes (make ci)
@@ -42,7 +47,7 @@ TOOLS = os.path.join(ROOT, "tools")
 if TOOLS not in sys.path:
     sys.path.insert(0, TOOLS)
 COLUMNS = ["package", "class", "importers", "mode", "unrelated_sites", "unrelated_families",
-           "class_tokens", "other_tokens", "owner_texts", "owner_shared"]
+           "class_tokens", "other_tokens", "owner_texts", "owner_shared", "old_index", "width_cross"]
 MODE_ORDER = ("inplace", "append", "mixed")
 
 
@@ -121,6 +126,25 @@ def compute(system):
         kinds = {i + 1: p.class_name_of(e) for i, e in enumerate(p.exports)}
         blobs = {e["index"]: p.data[e["offset"]:e["offset"] + e["size"]] for e in p.exports}
         sites[pn] = up.collect_name_sites(p, kinds, blobs)
+    # `_site_values[package]` -- every name index a site in the package holds (`prune_names`' own set): a
+    # removal shifts each later value down by one and a compact index's width changes at its 6-bit bounds
+    # (63/64, 8191/8192).
+    _site_values = {}
+    for pn in pkgs:
+        _ps, _ts, _gs, _un = sites[pn]
+        _sv = set()
+        for _rec, _fld in _ts:
+            if _rec.get(_fld):
+                _sv.add(_rec[_fld])
+        for _lst in _ps.values():
+            for _o, _v, _k in _lst:
+                if _v:
+                    _sv.add(_v)
+        for _s0, _e0, _g in _gs.values():
+            for _v in list(_g.get("names") or ()) + list(_g.get("list") or ()) + [_g.get("cfg")]:
+                if _v:
+                    _sv.add(_v)
+        _site_values[pn] = _sv
     targets = collections.defaultdict(lambda: collections.defaultdict(list))
     for pn, p in pkgs.items():
         for i, im in enumerate(p.imports or ()):
@@ -156,18 +180,13 @@ def compute(system):
             unrelated_sites += sum(un.values())
             class_tokens += stats[pn][0].get(cl, 0)
             other_tokens += stats[pn][1].get(cl, 0)
-        if refused:
-            mode = "refused:" + sorted(set(refused))[0]
-        elif not modes:
-            mode = "refused:no-importer"
-        elif len(set(modes)) == 1:
-            mode = modes[0]
-        else:
-            mode = "mixed"
         # owner package side
         op = pkgs.get(own)
         owner_texts = 0
         owner_shared = 0
+        old_index = 0
+        width_cross = 0
+        hit = None
         if op is not None:
             owner_texts = len(stats[own][2].get(cl, set()) - {cl})
             kinds = {i + 1: op.class_name_of(e) for i, e in enumerate(op.exports)}
@@ -175,15 +194,30 @@ def compute(system):
                         and (op.name(e["name"]) or "").lower() == cl), None)
             if hit is not None:
                 old = hit["name"]
+                old_index = old
                 owner_shared = int(any(e["index"] != hit["index"] and e["name"] == old for e in op.exports)
                                    or any(old in (im["name"], im["class"], im["class_package"])
                                           for im in op.imports or []))
+                wi = up.sd.write_index
+                width_cross = int(any(len(wi(v - 1)) != len(wi(v))
+                                      for v in _site_values.get(own, ()) if v > old))
+        if refused:
+            mode = "refused:" + sorted(set(refused))[0]
+        elif not modes:
+            mode = "refused:no-importer"
+        elif hit is None:
+            mode = "refused:no-export"
+        elif len(set(modes)) == 1:
+            mode = modes[0]
+        else:
+            mode = "mixed"
         fams = ";".join("%s=%d" % (k, v) for k, v in sorted(unrel.items()))
         rows.append({
             "package": own, "class": cl, "importers": len(impd), "mode": mode,
             "unrelated_sites": unrelated_sites, "unrelated_families": fams,
             "class_tokens": class_tokens, "other_tokens": other_tokens,
             "owner_texts": owner_texts, "owner_shared": owner_shared,
+            "old_index": old_index, "width_cross": width_cross,
         })
     return rows
 
@@ -220,9 +254,11 @@ def check(system=None):
     inplace = sum(1 for r in have if r["mode"] == "inplace")
     append = sum(1 for r in have if r["mode"] == "append")
     mixed = sum(1 for r in have if r["mode"] == "mixed")
+    wcross = sum(1 for r in have if str(r.get("width_cross")) == "1")
     return checkcsv.report("rename-cascade-census", [],
-                           "%d targets: %d writable (%d inplace, %d append, %d mixed), %d refused"
-                           % (len(have), writable, inplace, append, mixed, len(have) - writable))
+                           "%d targets: %d writable (%d inplace, %d append, %d mixed), %d refused; "
+                           "%d with a width-crossing old name entry"
+                           % (len(have), writable, inplace, append, mixed, len(have) - writable, wcross))
 
 
 def main():

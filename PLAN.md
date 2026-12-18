@@ -25551,7 +25551,9 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   same-named one-parameter function call and an inline enum name. New `tools/rename-cascade-census.py` +
   `inventory/rename_cascade_census.csv` (`make rename-cascade-census`, `--check` shape gate in `make ci`).
 - **Measured** (`make rename-cascade-census`: **503 targets, 0 refused -- 428 inplace, 28 append, 47
-  mixed**; 75 targets share an entry; 9,545 class tokens rewritten beside 9,298 unrelated tokens untouched;
+  mixed** *(corrected in the next note: 30 of the 503 name a class the owner exports no `Class` for --
+  `Core.ArrayProperty`, `Engine.Font` ... -- and are refused `no-export`: 473 writable, 406 inplace, 26
+  append, 41 mixed, and `Engine.Actor` builds there)*; 75 targets share an entry; 9,545 class tokens rewritten beside 9,298 unrelated tokens untouched;
   2,050 owner texts; 52 owner packages share the old entry). `tools/build.sh --target hybrid --emit
   --edit`, every stage PASS, nothing boots:
   * `Engine/Speech` -> `SpeechX`: `Engine.u` 3,090,635 -> **3,090,651** (names 10,406 -> 10,407; Class
@@ -25576,3 +25578,33 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   compact index width still keeps the old name entry.
 - **Gates.** `make ci`, `python3 tools/uscript-package.py --check`, `tools/rename-cascade-census.py
   --check`, the three measured builds above.
+
+
+### Execution notes (2026-12-18, the census refuses 30 imports with no class export, the width residue is 171 targets, and Engine.Actor builds)
+
+- **Task.** PLAN 6.1's compile stage / U77's residue: the census read `503 of 503 targets writable, 0
+  refused`, but 30 of those imports name a class the owner package exports none of; the prune's width rule
+  (`name_prune_kept_width`) was a rule without a count; and `Engine.Actor`, the refusal every earlier rename
+  section named, was a planner admission only.
+- **The change.** `tools/rename-cascade-census.py`: a target whose owner package has no `Class` export of
+  that name is `mode=refused:no-export` (was planned writable from its import rows); new columns `old_index`
+  (the owner's name index for the class) and `width_cross` (1 when removing it would change a site's compact
+  index width -- `prune_names`' predicate over the sites `collect_name_sites` walks); `--check` prints both.
+  `inventory/rename_cascade_census.csv` regenerated (503 rows, 12 columns). Docs propagated: COMPILE.md,
+  L1_READINESS.md, UNKNOWNS.md U77, REBUILD.md.
+- **Measured.** `make rename-cascade-census`: **503 targets, 473 writable (406 inplace, 26 append, 41
+  mixed), 30 refused:no-export** (Core 21, Engine 9), 171 targets `width_cross` 1, 124 of them
+  `owner_shared` 0. `tools/build.sh --target hybrid --emit --edit Engine/Actor=FILE` (`class Actor` ->
+  `class ActorX`): every stage PASS, manifest **5 identical + 13 expected**, nothing boots; 13 packages
+  written (449 texts rewritten: 129 owner + 320 importer), `Engine.u` 3,090,635 -> **3,091,179**, every
+  pair a text-length shift; a second run the same eighteen sha256s (`85aa2a89...` for `Engine.u`).
+  `Fire/WetTexture` -> `WetTextureX` (`width_cross` 1, old index 22): `Fire.u` 15,474 -> **15,495** (names
+  173 -> 174, old entry 22 kept, `WetTextureX` at 173), `Editor.u` 457,514 -> **457,515** (import row in
+  place, no payload differs), manifest 16 identical + 2 expected. Contrast: `UWindow/UWindowListBox`
+  (`width_cross` 0, old index 438) prunes the old entry (names 1388 -> 1388).
+- **Docs.** `docs/COMPILE.md` new closing section + corrected refusal/census paragraphs, `docs/L1_READINESS.md`,
+  `docs/UNKNOWNS.md` U77, `docs/REBUILD.md` tail, this note.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); a census row is
+  still the planner's admission, not a build of each of the 473 writable targets (seven are built across
+  these sections now); 47 of the 171 `width_cross` targets are `owner_shared` 1 and not a clean width test.
+- **Gates.** `make ci`, `python3 tools/rename-cascade-census.py --check`, the three measured builds above.

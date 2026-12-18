@@ -780,4 +780,9 @@ when the importer's text spells it; an owner package may share its own old entry
 (`inventory/rename_cascade_census.csv`, `make rename-cascade-census`) reads **503 of 503 targets writable
 -- 428 inplace, 28 append, 47 mixed, 0 refused**; `Engine/Speech`, `Engine/AmbientSound` and the mixed
 `Engine/SVehicle` build through the cascade (every stage PASS, manifest 16 identical + 2 expected, 3
-expected on SVehicle) and nothing boots (`docs/COMPILE.md`, `docs/UNKNOWNS.md` U77).
+ **Corrected 2026-12-18 (later):** the census now reads **503 targets, 473 writable (406 inplace, 26
+append, 41 mixed), 30 refused `no-export`** -- those 30 name a `Class` the owner package exports none of
+(`Core.ArrayProperty`, `Engine.Font` ...) and carry no declaration to rename -- and adds `old_index` /
+`width_cross` (171 targets' old entry crosses a compact width, 124 of them with no other site naming it);
+`Engine/Actor` builds through the cascade (5 identical + 13 expected, every stage PASS) and so does the
+width-kept `Fire/WetTexture` (`docs/COMPILE.md`).
