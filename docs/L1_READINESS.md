@@ -2586,13 +2586,14 @@ also lets an owner package keep its old name entry for another export or import 
 appends. `tools/rename-cascade-census.py` (`inventory/rename_cascade_census.csv`) reads **503 targets --
 473 writable (406 inplace, 26 append, 41 mixed), 30 refused `no-export`**, with **9,545 class tokens**
 rewritten and **9,298 unrelated tokens** untouched across the importers' texts and **2,050** owner texts
-carrying class references (52 owner packages share the old entry). **Corrected 2026-12-18 (later):** the 30
+carrying class references (52 owner packages share the old entry; corrected in the last section: 170
+when payload and group sites are counted). **Corrected 2026-12-18 (later):** the 30
 are `Class` imports' rows naming a class the owner package exports none of -- Core's 21 native class names
 (`ArrayProperty`, `BoolProperty`, `Class`, `Enum`, `State`, `Struct`, `TextBuffer` ...) and Engine's 9
 (`Font`, `Level`, `Mesh`, `MeshAnimation`, `Model`, `NetConnection`, `StaticMesh`, `VertMesh`, `Viewport`) --
 which have no `Class` export and so no declaration to rename; the census now refuses them `no-export` and
 adds `old_index` / `width_cross` (171 targets' old name entry sits where removing it crosses a compact
-width, 124 with no other site naming it).
+width, 124 with no other site naming it; corrected in the last section: 122 shared, 49 clean).
 
 Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **16 identical +
 2 expected**, nothing boots): `Engine/Speech` -> `SpeechX` gives `Engine.u` 3,090,635 -> **3,090,651**
@@ -2617,7 +2618,7 @@ name a class the owner package exports none of (Core's 21 native class names -- 
 census now refuses them `no-export` and reads **503 targets, 473 writable (406 inplace, 26 append, 41
 mixed), 30 refused**, with `old_index` and `width_cross` columns showing **171** targets whose old name
 entry would cross a compact-index width if removed (124 of them with no other site naming it -- the entries
-the prune keeps).
+the prune keeps; corrected in the last section: 122 shared, 49 clean).
 
 `Engine.Actor` renames (`tools/build.sh --target hybrid --emit --edit Engine/Actor=FILE`, every stage PASS,
 manifest **5 identical + 13 expected**, nothing boots, a repeat the same eighteen sha256s):
@@ -2627,3 +2628,31 @@ packages written (3,842 functions and 1,023 exact pairs on `Engine.u`, 2,819 shi
 15,495, names 173 -> 174, old index 22 stays; `Editor.u` 457,514 -> 457,515) where `width_cross` is 1, and
 `UWindow/UWindowListBox` (`width_cross` 0) pruned its old entry (names 1388 -> 1388). Nothing boots; the
 edited packages are the disc experiment's input.
+
+
+## Three more rename cells build and owner_shared counts every owner site (measured 2026-12-18)
+
+`tools/rename-cascade-census.py`'s `owner_shared` was defined as another export or import naming the old
+entry (52 owners); `StargateGame/TransportRings` (`owner_shared` 0, `width_cross` 0) failed to prune when
+built: `StargateGame.u` 3,031,678 -> **3,031,705**, names 8,029 -> **8,030**, old entry 342 kept for seven
+property-Category payload sites (`Height`, `SpawnRoster`, `bEnabled`, `bEmergeFromGround`, `SpawnScript`,
+`TeamIndex`, `ToggleTag`) plus its Class front, `TransportRingsX` appended at 8,029 on export 11,950. The
+column now walks the owner's whole `collect_name_sites` set (table fields, payload sites, class groups)
+except the renamed export's own `name` field and Class-front value: **170 owner_shared (118 flip 0 ->
+1)**; of **171** width-crossing targets **122** are shared and **49** clean (`Fire/WetTexture` and
+`Engine/PathNode` in the 49, `Engine/MapList` in the 122). A new `owner_decl` column splits the 30 refused
+into **25** with an owner `Class` import row (Core 17, Engine 8 native classes) and **5** with no
+declaration in the owner (Core `DelegateProperty`, `Package`, `Property`, `State`; Engine `VertMesh`);
+`--check` ties it to `mode` and has four `_owner_shared` fixtures.
+
+`tools/build.sh --target hybrid --emit --edit Engine/MapList=FILE --edit Engine/PathNode=FILE --edit
+StargateGame/TransportRings=FILE`: every stage PASS, manifest **14 identical + 4 expected**, nothing boots.
+`Engine.u` 3,090,635 -> **3,090,684** (names 10,406 -> 10,408; MapList 1665 kept for `Function MapList`,
+MapListX 10,406; PathNode 5,215 kept, PathNodeX 10,407; 7 texts, 3,604 pairs exact / 238 shifted),
+`StargateGame.u` 3,031,678 -> **3,031,705** (names 8,029 -> 8,030; TransportRings 342 kept, TransportRingsX
+8,029; import entries 7,907/5,337 in place; 3 texts, 3,236 exact / 37 shifted), `StargateVehicles.u`
+498,874 -> **498,919** (names 1,848 -> 1,850; PathNode 1,773 kept for an `ObjectProperty`, PathNodeX 1,848;
+TransportRings 1,199 kept for two, TransportRingsX 1,849; 5 texts, 366 exact / 183 shifted), and
+`StargateContent.u` 1,743,988 -> **1,743,991** (names 6,970 unchanged; TransportRings 4,207 renamed in
+place; 1 text, 1,811 exact / 23 shifted). Nothing boots; ten of the 473 writable targets are built across
+this page's sections.

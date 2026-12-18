@@ -783,6 +783,20 @@ when the importer's text spells it; an owner package may share its own old entry
  **Corrected 2026-12-18 (later):** the census now reads **503 targets, 473 writable (406 inplace, 26
 append, 41 mixed), 30 refused `no-export`** -- those 30 name a `Class` the owner package exports none of
 (`Core.ArrayProperty`, `Engine.Font` ...) and carry no declaration to rename -- and adds `old_index` /
-`width_cross` (171 targets' old entry crosses a compact width, 124 of them with no other site naming it);
+`width_cross` (171 targets' old entry crosses a compact width, 124 of them with no other site naming it;
+corrected below: owner_shared counts every owner name site, so 122 are shared and 49 clean);
 `Engine/Actor` builds through the cascade (5 identical + 13 expected, every stage PASS) and so does the
 width-kept `Fire/WetTexture` (`docs/COMPILE.md`).
+
+
+**2026-12-18 (later): three more rename cells build, and owner_shared counts every owner name site.**
+`owner_shared` had counted only another export/import naming the old entry (52 targets); a built
+`StargateGame/TransportRings` rename kept old index 342 for seven property-Category payload sites in the
+owner package and appended `TransportRingsX` at 8,029 (names 8,029 -> 8,030), so the column now walks all of
+`collect_name_sites` except the renamed class's own export name and Class-front value: **170 owner_shared
+(118 flip 0 -> 1)**, and of 171 width-crossing targets 122 are shared and 49 clean. The census adds
+`owner_decl` (473 writable `export`; 30 refused = 25 owner `Class` import row + 5 no declaration) and
+`--check` ties it to `mode` with fixtures. A three-rename build (`Engine/MapList`, `Engine/PathNode`,
+`StargateGame/TransportRings`) passes every stage, manifest 14 identical + 4 expected: `Engine.u` 3,090,635
+-> 3,090,684, `StargateGame.u` 3,031,678 -> 3,031,705, `StargateVehicles.u` 498,874 -> 498,919,
+`StargateContent.u` 1,743,988 -> 1,743,991; nothing boots (`docs/COMPILE.md`).

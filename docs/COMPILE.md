@@ -4475,7 +4475,9 @@ imports of a `Class` the owner package exports none of** -- Core's 21 native cla
 `Class` export and so no declaration to rename; the census now refuses them `no-export` instead of planning
 their import rows, and adds `old_index` (the owner's name index for the class) and `width_cross` (1 when
 removing that entry would shift a site across a compact-index width): **171 of the 503 targets** carry a
-width-crossing old entry, **124** of them with no other site naming it (the entries the prune keeps).
+width-crossing old entry, **124** of them with no other site naming it (the entries the prune keeps)
+*(corrected in the next section: with `owner_shared` counting every owner name site, 122 of the 171 are
+shared and 49 are the clean width-only bucket; owner_shared is 170, not 52)*.
 
 Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **16 identical +
 2 expected**, nothing boots):
@@ -4540,7 +4542,9 @@ mixed -- 30 refused**. Beside `mode` it now carries `old_index` (the owner packa
 class) and `width_cross` (1 when removing that entry would change a site's compact-index width over the
 sites `collect_name_sites` walks -- `prune_names`' own predicate): **171 of the 503 targets** have
 `width_cross` 1, and **124** of those have no other owner site naming the entry (`owner_shared` 0), so the
-prune keeps the old class-name entry instead of renumbering across the width.
+prune keeps the old class-name entry instead of renumbering across the width *(corrected in the next
+section: **122** are shared and **49** have no other owner site once the field counts every owner name
+site, not just export/import names)*.
 
 **The width-kept prune builds.** `Fire/WetTexture` -> `WetTextureX` (census row
 `fire,wettexture,1,inplace,0,,0,0,0,0,22,1`: one import row, no texts spell it, old index 22 and
@@ -4557,4 +4561,60 @@ is still the planner's admission, not a build of each of the 473 writable target
 this page's sections now (`Engine/Speech`, `Engine/AmbientSound`, `Engine/SVehicle`, `Engine/Actor`,
 `Fire/FractalTexture`, `Fire/WetTexture`, `UWindow/UWindowListBox`); the 30 refused are refused by the owner
 lookup, not attempted; and 47 of the 171 `width_cross` targets are `owner_shared` 1 (their old entry is also
-named by another site), so they are not a clean width test.
+named by another site), so they are not a clean width test *(corrected in the next section: 122 of the 171
+are shared once payload and group sites are counted, and the clean width-only bucket is 49)*.
+
+
+## Three more rename cells build, and `owner_shared` was counting only export/import names (measured 2026-12-18)
+
+The previous section's census described `owner_shared` as another export or import naming the old entry and
+read **52** owners sharing it; it also built three of its cells. One multi-edit run now builds three more
+cells and shows the column is too narrow: `StargateGame/TransportRings` was planned `owner_shared` 0 and
+`width_cross` 0 (a clean prune like `UWindowListBox`), but the built `StargateGame.u` keeps the old name
+index **342** and appends `TransportRingsX` at **8,029** (names 8,029 -> **8,030**). `collect_name_sites`
+finds seven property-Category payload sites in the owner package naming 342 (`Height`, `SpawnRoster`,
+`bEnabled`, `bEmergeFromGround`, `SpawnScript`, `TeamIndex`, `ToggleTag`, exports 589, 3,120, 3,121, 4,480,
+6,343, 6,352, 6,385) plus its own Class front, which `prune_names` keeps. `_owner_shared` now counts every
+site in the owner's `collect_name_sites` walk (table fields, payload sites, class-group values) except the
+renamed `Class` export's own `name` field and its own Class-front last value; `--check` drives four
+fixtures. Recounted: **owner_shared 1 on 170 targets (was 52; 118 flip 0 -> 1)**; of the **171** targets
+with `width_cross` 1, **122** are also `owner_shared` and **49** have no other site naming the old entry --
+so the clean width-only bucket is 49, not 124, and the shared count the previous section called 47 of 171
+is 122 (that section's numbers are superseded here). `Fire/WetTexture` and `Engine/PathNode` remain in the
+49; `Engine/MapList` is in the 122; `TransportRings` is the first built target of the 48 `width_cross` 0,
+`owner_shared` 1 rows.
+
+`tools/rename-cascade-census.py` also adds `owner_decl`: `export` on all 473 writable rows; of the 30
+refused, **25** name a class in the owner's own `Class` import rows (Core's 17: `ArrayProperty`,
+`BoolProperty`, `ByteProperty`, `Class`, `ClassProperty`, `Const`, `Enum`, `FloatProperty`, `Function`,
+`IntProperty`, `NameProperty`, `ObjectProperty`, `PointerProperty`, `StrProperty`, `Struct`, `StructProperty`,
+`TextBuffer`; Engine's 8: `Font`, `Level`, `Mesh`, `MeshAnimation`, `Model`, `NetConnection`, `StaticMesh`,
+`Viewport`) and **5** name it in neither table (Core `DelegateProperty`, `Package`, `Property`, `State`;
+Engine `VertMesh`). `--check` ties `owner_decl` to `mode` and fails a corrupted row by name.
+
+The run: `tools/build.sh --target hybrid --emit --edit Engine/MapList=FILE --edit Engine/PathNode=FILE
+--edit StargateGame/TransportRings=FILE` (every stage PASS, manifest **14 identical + 4 expected**, nothing
+boots; plan rows: owner `Engine` texts 2 for MapList, `StargateGame` inplace; owner 3 for PathNode,
+`StargateGame` inplace, `StargateVehicles` append; `StargateContent` inplace and `StargateVehicles` append
+for TransportRings):
+
+| edit | census cell (`width_cross`,`owner_shared`,mode) | result |
+|---|---|---|
+| `Engine/MapList` -> `MapListX` | (1,1,inplace) | `Engine.u` 3,090,635 -> **3,090,684**, names 10,406 -> **10,408**: old 1665 kept for export 16,295 `Function MapList`, `MapListX` appended 10,406 on export 303 `Class`; `PathNode` old 5,215 kept, `PathNodeX` 10,407 on export 1,445; 7 texts changed/resized, 3,604 pairs exact and 238 shifted (0 differ). `StargateGame.u` 3,031,678 -> **3,031,705**, names 8,029 -> 8,030: import entries 7,907 and 5,337 renamed in place, `TransportRings` old 342 kept, `TransportRingsX` 8,029 on export 11,950; 3 texts, 3,236 pairs exact and 37 shifted |
+| `Engine/PathNode` -> `PathNodeX` | (1,0,mixed) | `Engine.u` (above) and `StargateVehicles.u` 498,874 -> **498,919**, names 1,848 -> **1,850**: `PathNode` old 1,773 kept for export 402 `ObjectProperty`, `PathNodeX` 1,848 appended; `TransportRings` old 1,199 kept for exports 11 and 12, `TransportRingsX` 1,849 appended; 5 texts, 366 pairs exact and 183 shifted (0 differ) |
+| `StargateGame/TransportRings` -> `TransportRingsX` | (0,1,mixed) | `StargateGame.u` (above) and `StargateContent.u` 1,743,988 -> **1,743,991**, names 6,970 unchanged (`TransportRings` entry 4,207 renamed `TransportRingsX` in place); 1 text, 1,811 pairs exact and 23 shifted (0 differ) |
+
+Three renames in three owners compose in one run; every expected package is named and the plan rows match
+the census modes and importer sets. `python3 tools/rename-cascade-census.py --check` reads **503 targets,
+473 writable (406 inplace, 26 append, 41 mixed), 30 refused (25 owner Class import row, 5 no declaration);
+171 with a width-crossing old name entry (122 also shared by another owner site); 170 owner_shared**.
+`--check $SYSTEM` recomputes the CSV byte-for-byte. The run was not repeated (earlier bundles cover
+determinism; this bundle's 4 packages are the same writer path).
+
+**What it does not prove.** Nothing boots; the edited packages are the disc experiment's input. Ten of the
+473 writable targets are built across this page's sections now (`Engine/Speech`, `Engine/AmbientSound`,
+`Engine/SVehicle`, `Engine/Actor`, `Engine/MapList`, `Engine/PathNode`, `Fire/FractalTexture`,
+`Fire/WetTexture`, `UWindow/UWindowListBox`, `StargateGame/TransportRings`); a census row is still the
+planner's admission, not a build of all 473; the 30 refused are unattempted; of the 49 clean width-only
+rows 2 are built (`Fire/WetTexture`, `Engine/PathNode`), of the 122 width+shared rows 1 (`Engine/MapList`),
+of the 48 shared-no-width rows 1 (`TransportRings`).

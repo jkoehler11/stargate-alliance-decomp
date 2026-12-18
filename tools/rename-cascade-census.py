@@ -19,12 +19,19 @@ target, plus each target's owner-package side:
     `mixed` (importers of the target differ), or `refused:<reason>` (`no-export` when the owner package
     exports no `Class` of that name -- a native-only class such as `Core.ArrayProperty` that packages
     import by name but whose package carries no class declaration to rename);
+  * `owner_decl` -- `export` when the owner package exports the `Class` (every writable target), `import`
+    when it declares the name only in its own `Class` import rows (a native class: `Core`'s 17,
+    `Engine`'s 8 -> 25 of the 30 refused), or `none` when the owner names it in neither table (`Core`
+    `DelegateProperty`, `Package`, `Property`, `State`; `Engine` `VertMesh` -> 5 of the 30);
   * `unrelated_sites` / `unrelated_families` -- the non-class sites sharing the name entry;
   * `class_tokens` / `other_tokens` -- tokens spelling the class in the importers' class texts, split by
     whether the token is a class reference (rewritten) or an unrelated identifier (left alone);
   * `owner_texts` -- the owner package's other class texts carrying a class reference to the renamed class;
-  * `owner_shared` -- 1 when the owner package itself has another export/import naming the class's old name
-    entry (the class then appends and the old entry stays for the shared site);
+  * `owner_shared` -- 1 when the owner package itself has another name-index site naming the class's old
+    name entry -- any table field (another export's name, an import's three names), any payload site
+    (`collect_name_sites`: a property Category, a defaults tag, a stored script operand, a front value)
+    or a class-closing-group value -- the entry `prune_names` keeps; the renamed `Class` export's own
+    name field and its own front Name value are not counted, because the rename moves them;
   * `old_index` -- the index the owner package's name table gives the class; `width_cross` -- 1 when removing
     that entry would change the compact encoding width of a site in the owner package (`prune_names` keeps
     such an entry: `name_prune_kept_width`, the width residue a class rename leaves).
@@ -46,7 +53,7 @@ ROOT = os.environ.get("SG1_ROOT") or (os.getcwd() if os.path.exists(os.path.join
 TOOLS = os.path.join(ROOT, "tools")
 if TOOLS not in sys.path:
     sys.path.insert(0, TOOLS)
-COLUMNS = ["package", "class", "importers", "mode", "unrelated_sites", "unrelated_families",
+COLUMNS = ["package", "class", "importers", "mode", "owner_decl", "unrelated_sites", "unrelated_families",
            "class_tokens", "other_tokens", "owner_texts", "owner_shared", "old_index", "width_cross"]
 MODE_ORDER = ("inplace", "append", "mixed")
 
@@ -107,6 +114,49 @@ def _text_stats(up, texts):
                 if len(seg) >= 3 and seg[0] == "'" and seg[-1] == "'":
                     ot[seg[1:-1].lower()] += 1
     return ct, ot, ctexts
+
+
+def _owner_shared(hit, old, own_sites):
+    """1 when another site in the owner package names the class's old name entry (the `prune_names` test).
+
+    Every table field, payload site and class-group value counts except the two sites a class rename itself
+    moves: the hit export's `name` field and its own Class-front last value.
+    """
+    psites, tsites, groups, _unread = own_sites
+    hit_idx = hit["index"]
+    for rec, fld in tsites:
+        if rec.get(fld) == old and not (rec is hit and fld == "name"):
+            return 1
+    for idx, lst in psites.items():
+        for _o, v, k in lst:
+            if v == old and not (idx == hit_idx and k == "front"):
+                return 1
+    for _idx, (_s, _e, g) in groups.items():
+        vals = list(g.get("names") or ()) + list(g.get("list") or ()) + [g.get("cfg")]
+        if old in vals:
+            return 1
+    return 0
+
+
+def _self_check():
+    """Fixtures for `_owner_shared` (dump-free, driven by `--check`)."""
+    hit = {"index": 0, "name": 5}
+    cases = [
+        ("own export name and own front alone are not shared", 0,
+         ({0: [(8, 5, "front")]}, [(hit, "name")], {}, {})),
+        ("another export's name field counts", 1,
+         ({0: [(8, 5, "front")]}, [(hit, "name"), ({"index": 1, "name": 5}, "name")], {}, {})),
+        ("a payload property Category counts", 1,
+         ({0: [(8, 5, "front")], 1: [(12, 5, "property-category")]}, [(hit, "name")], {}, {})),
+        ("a class-group value counts", 1,
+         ({}, [(hit, "name")], {0: (0, 1, {"cfg": 5})}, {})),
+    ]
+    out = []
+    for name, want, sites in cases:
+        got = _owner_shared(hit, 5, sites)
+        if got != want:
+            out.append("owner_shared fixture failed (%s): got %d expected %d" % (name, got, want))
+    return out
 
 
 def compute(system):
@@ -186,6 +236,7 @@ def compute(system):
         owner_shared = 0
         old_index = 0
         width_cross = 0
+        owner_decl = "none"
         hit = None
         if op is not None:
             owner_texts = len(stats[own][2].get(cl, set()) - {cl})
@@ -193,14 +244,16 @@ def compute(system):
             hit = next((e for e in op.exports if kinds.get(e["index"] + 1) == "Class"
                         and (op.name(e["name"]) or "").lower() == cl), None)
             if hit is not None:
+                owner_decl = "export"
                 old = hit["name"]
                 old_index = old
-                owner_shared = int(any(e["index"] != hit["index"] and e["name"] == old for e in op.exports)
-                                   or any(old in (im["name"], im["class"], im["class_package"])
-                                          for im in op.imports or []))
+                owner_shared = _owner_shared(hit, old, sites[own])
                 wi = up.sd.write_index
                 width_cross = int(any(len(wi(v - 1)) != len(wi(v))
                                       for v in _site_values.get(own, ()) if v > old))
+            elif any(op.name(im["class"]) == "Class"
+                     and (op.name(im["name"]) or "").lower() == cl for im in op.imports or ()):
+                owner_decl = "import"
         if refused:
             mode = "refused:" + sorted(set(refused))[0]
         elif not modes:
@@ -214,6 +267,7 @@ def compute(system):
         fams = ";".join("%s=%d" % (k, v) for k, v in sorted(unrel.items()))
         rows.append({
             "package": own, "class": cl, "importers": len(impd), "mode": mode,
+            "owner_decl": owner_decl,
             "unrelated_sites": unrelated_sites, "unrelated_families": fams,
             "class_tokens": class_tokens, "other_tokens": other_tokens,
             "owner_texts": owner_texts, "owner_shared": owner_shared,
@@ -236,7 +290,7 @@ def write_csv(rows, outdir):
 def check(system=None):
     import checkcsv
     path = os.path.join(ROOT, "inventory", "rename_cascade_census.csv")
-    problems = checkcsv.shape(path, COLUMNS, rows_min=400, key="mode")
+    problems = checkcsv.shape(path, COLUMNS, rows_min=400, key="mode") + _self_check()
     if system and not problems:
         rows = compute(system)
         have = list(csv.DictReader(open(path, newline="", encoding="utf-8")))
@@ -250,15 +304,30 @@ def check(system=None):
     if problems:
         return checkcsv.report("rename-cascade-census", problems, "")
     have = list(csv.DictReader(open(path, newline="", encoding="utf-8")))
+    bad = [r for r in have
+           if (r.get("owner_decl") == "export") != (r["mode"] in MODE_ORDER)
+           or (r["mode"] not in MODE_ORDER and r.get("owner_decl") not in ("import", "none"))]
+    if bad:
+        return checkcsv.report("rename-cascade-census",
+                               ["%d row(s) have owner_decl disagreeing with mode (e.g. %s/%s)"
+                                % (len(bad), bad[0].get("package"), bad[0].get("class"))], "")
     writable = sum(1 for r in have if r["mode"] in MODE_ORDER)
     inplace = sum(1 for r in have if r["mode"] == "inplace")
     append = sum(1 for r in have if r["mode"] == "append")
     mixed = sum(1 for r in have if r["mode"] == "mixed")
     wcross = sum(1 for r in have if str(r.get("width_cross")) == "1")
+    wshared = sum(1 for r in have if str(r.get("width_cross")) == "1"
+                  and str(r.get("owner_shared")) == "1")
+    oshared = sum(1 for r in have if str(r.get("owner_shared")) == "1")
+    oimp = sum(1 for r in have if r.get("owner_decl") == "import")
+    onone = sum(1 for r in have if r.get("owner_decl") == "none")
     return checkcsv.report("rename-cascade-census", [],
-                           "%d targets: %d writable (%d inplace, %d append, %d mixed), %d refused; "
-                           "%d with a width-crossing old name entry"
-                           % (len(have), writable, inplace, append, mixed, len(have) - writable, wcross))
+                           "%d targets: %d writable (%d inplace, %d append, %d mixed), %d refused "
+                           "(%d owner Class import row, %d no declaration); "
+                           "%d with a width-crossing old name entry (%d also shared by another owner site); "
+                           "%d owner_shared"
+                           % (len(have), writable, inplace, append, mixed, len(have) - writable,
+                              oimp, onone, wcross, wshared, oshared))
 
 
 def main():
