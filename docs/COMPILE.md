@@ -24,26 +24,26 @@ Per class, four things a compiler would need:
 
 | `defaults_state` | classes | evidence | blocks the compile loop? |
 |---|---:|---|---|
-| `read` — a block the renderer writes, every tag a property the class declares | 1,197 | `clean` in the emit ledger | no |
-| `not-applicable` — no properties anywhere in its ancestry | 869 | nothing to set | no |
-| `empty` — the record closes on the payload's terminator: no defaults buffer | 246 | `empty-block` in the misses ledger | no |
+| `read` — a block the renderer writes, every tag a property the class declares | 1,981 | `clean` in the emit ledger | no |
+| `not-applicable` — no properties anywhere in its ancestry (none: every class inherits `Core.Object`'s 5) | 0 | nothing to set | no |
+| `empty` — the record closes on the payload's terminator: no defaults buffer | 331 | `empty-block` in the misses ledger | no |
 | `no-block` — a located parse contradicts the class and no offset of the payload carries a block that names only declared properties | 7 | `no-block` in `inventory/defaults_no_block.csv`, control 40 of 40 recovered | no |
 | `contradicted` — a located parse the class cannot account for | 0 | `type-contradiction`, `single-property` or `trailer-over-64` | yes |
 
 | package | classes | ready | empty | no-block | contradicted |
 |---|---:|---:|---:|---:|---:|
-| `StargateContent` | 567 | 100.0% | 10 | 0 | 0 |
-| `Engine` | 367 | 100.0% | 83 | 2 | 0 |
-| `StargateGame` | 306 | 100.0% | 43 | 0 | 0 |
-| `GamePlay` | 262 | 100.0% | 22 | 1 | 0 |
+| `StargateContent` | 567 | 100.0% | 46 | 0 | 0 |
+| `Engine` | 367 | 100.0% | 98 | 2 | 0 |
+| `StargateGame` | 306 | 100.0% | 64 | 0 | 0 |
+| `GamePlay` | 262 | 100.0% | 26 | 1 | 0 |
 | `Sharpeffects` | 158 | 100.0% | 2 | 0 | 0 |
-| `GUI` | 148 | 100.0% | 5 | 0 | 0 |
-| `StargateVehicles` | 142 | 100.0% | 4 | 1 | 0 |
-| `StargateMenus` | 98 | 100.0% | 3 | 1 | 0 |
-| `UWindow` | 78 | 100.0% | 44 | 0 | 0 |
-| `Stargateeffects` | 77 | 100.0% | 3 | 0 | 0 |
-| `UDebugMenu` | 38 | 100.0% | 4 | 0 | 0 |
-| `AmbientCreatures` | 18 | 100.0% | 1 | 0 | 0 |
+| `GUI` | 148 | 100.0% | 6 | 0 | 0 |
+| `StargateVehicles` | 142 | 100.0% | 5 | 1 | 0 |
+| `StargateMenus` | 98 | 100.0% | 4 | 1 | 0 |
+| `UWindow` | 78 | 100.0% | 45 | 0 | 0 |
+| `Stargateeffects` | 77 | 100.0% | 5 | 0 | 0 |
+| `UDebugMenu` | 38 | 100.0% | 6 | 0 | 0 |
+| `AmbientCreatures` | 18 | 100.0% | 2 | 0 | 0 |
 | `Editor` | 16 | 100.0% | 2 | 0 | 0 |
 | `IpDrv` | 14 | 100.0% | 3 | 2 | 0 |
 | `UnrealEd` | 12 | 100.0% | 6 | 0 | 0 |
@@ -55,20 +55,34 @@ Blockers across the tree: none.
 
 <!-- /generated -->
 
-`StargateContent`, `Sharpeffects` and `Stargateeffects` sit at 100%; `IpDrv` (85.7%) is the worst package, and the
-state column says why rather than which package is hard. **The number moved because the join moved, not because a
-byte changed.** This page used to read the locator's floor-of-two verdict in `class_defaults_per_class.csv`, and
-that counted two measured populations as gaps: the **317 one-tag blocks** the renderer writes (exactly the 317
-starts the class record's closing group ends on, `origin=group-end`), and the **331 classes that carry no defaults
-buffer at all** — their record's group ends on the payload's terminator, so the class ships an empty property
-stream and a rebuild writes nothing (`empty-block` in `inventory/class_defaults_misses.csv`,
-`docs/CLASS_DEFAULTS.md` *The record ends on the payload's terminator*). Both are inputs the compile loop has, and
-counting them is what moves readiness from 1,824 to 2,312. The seven that used to remain are **not** a class whose
-block a type rule would find: `tools/defaults-no-block.py` scans *every* offset of each payload for a parse that
-names only declared properties, reaches a terminator and ends on the payload's last byte, and finds **none of the
-seven** — while the same scan recovers the block of **40 of 40** control classes at exactly its located start
-(`inventory/defaults_no_block.csv`, `make defaults-no-block`). So those seven payloads carry no block, which is a
-`no-block` state beside the `empty` one, and readiness is **2,319 of 2,319**.
+Every package reads 100.0%; the state column now splits each one into its `read`, `empty` and `no-block`
+inputs, none of which blocks a compile. **The number moved because the join moved, not because a byte changed.**
+This page used to read the locator's floor-of-two verdict in `class_defaults_per_class.csv`, and that counted two
+measured populations as gaps: the **317 one-tag blocks** the renderer writes (exactly the 317 starts the class
+record's closing group ends on, `origin=group-end`), and the **331 classes that carry no defaults buffer at all** —
+their record's group ends on the payload's terminator, so the class ships an empty property stream and a rebuild
+writes nothing (`empty-block` in `inventory/class_defaults_misses.csv`, `docs/CLASS_DEFAULTS.md` *The record ends
+on the payload's terminator*). Both are inputs the compile loop has, and counting them is what moves readiness
+from 1,824 to 2,312. The seven that used to remain are **not** a class whose block a type rule would find:
+`tools/defaults-no-block.py` scans *every* offset of each payload for a parse that names only declared properties,
+reaches a terminator and ends on the payload's last byte, and finds **none of the seven** — while the same scan
+recovers the block of **40 of 40** control classes at exactly its located start (`inventory/defaults_no_block.csv`,
+`make defaults-no-block`). So those seven payloads carry no block, which is a `no-block` state beside the `empty`
+one, and readiness is **2,319 of 2,319**.
+
+**Corrected 2026-12-18: the closure is a closure, and the split now equals the renderer's own ledger.** The
+`not-applicable` row read 869 classes because its walk added the class's own properties and its direct super's in
+the *same* package (`cur = r["super"]` read the same row again), so it stopped after one hop; every one of those
+869 inherits properties — 1,215 classes declare nothing and inherit everything. Walking `package_of_super`
+case-insensitively to the root makes the closure at least `Core.Object`'s five properties for every class: 1,981
+`read` equals the emit ledger's 1,981 `clean` blocks, 331 `empty` equals the misses ledger's 331 `empty-block`
+rows, 7 `no-block` equals `inventory/defaults_no_block.csv`'s seven class rows, `not-applicable` 0 and
+`contradicted` 0. The seven `no-block` rows also stop reporting 15 phantom `defaults`/`defaults_written` tags
+from their coincidental parses (both columns are 0 outside `read`). `tools/compile-readiness.py --selftest`
+drives a synthetic cross-package chain, a case-folded package and a cycle (and `--check` runs the same fixture
+before comparing), and `tools/defaults-no-block.py --check`
+now ties the seven class rows to the readiness state (it had selected `contradicted` rows, so a rerun would have
+rewritten the artifact with only 40 controls).
 
 **`read` therefore means a block the class accounts for, not a block with every declared property in it.** The
 test has always been that every property *the block names* is declared by the class, and the 317 one-tag blocks
@@ -136,7 +150,8 @@ them against the cut:
   class, `DelegateProperty`'s function, and none for the primitive kinds -- 0 unread);
 * every `Class` payload's defaults stream: the `Object`/`Class` tags (top-level and inside struct fields) and the
   elements of its array-valued tags, located with `defaults-emit.block_of`, the declared-property locator (1,986
-  blocks -- every `read` class; the 333 classes without one are `empty`/`not-applicable`/`no-block` states). An
+  blocks -- the 1,981 `read` classes plus five `no-block` classes whose located parse is a coincidence; the 333
+  classes without one are 331 `empty` and 2 `no-block`). An
   array tag is walked by its declared inner type (`inventory/class_properties.csv`'s `friendly_type`): an object or
   `Class<X>` element is a compact reference to shift, a `name` one does not move, primitives, FStrings and atomic
   structs have known widths, and a tagged struct element is a block of its own. The 1,986 blocks carry 2,311 object
@@ -2646,7 +2661,8 @@ delegate-type change compiles too (the section at the end of this page).
    declaration that carries modifier words is inside the gate's span (3,679 of 12,062 were not); a **signature** compiles for a state-nested declaration and for an `array<X>` -> `array<Y>` element
    type too, and the record set is edited both ways -- a parameter or return value added, cut and renumbered,
    and an `array<X>` <-> scalar change writes or drops the `Inner` record -- the three sections above.
-2. ~~**A block for the seven contradicted classes.**~~ **Settled -- they carry none.** `Engine.Armor`,
+2. ~~**A block for the seven contradicted classes**~~ (the state is named `no-block` now). **Settled -- they
+   carry none.** `Engine.Armor`,
    `Engine.ArmorPickup`, `GamePlay.SP_Timer`, `IpDrv.ClientBeaconReceiver`, `IpDrv.MasterServerClient`,
    `StargateMenus.MultiplayerMapFileList` and `StargateVehicles.VehicleRemoteTurret` were the page's last data gap,
    read as "a type the grammar gets wrong". Scanning every offset of each payload finds no parse that names only
@@ -3918,7 +3934,7 @@ compile since the last section, and the inherited-word `ClassFlags` cascade is w
   `class_record_bound.csv`'s stop fell 3-19 bytes short of the block; the group ends exactly on that start;
 * **`payload-terminator`** (338) -- no defaults buffer: the class payload's last byte is the `00` tag-block
   terminator, and the group ends one byte before it. Those 338 are the 331 `empty-block` misses of
-  `class_defaults_misses.csv` plus all 7 classes `inventory/compile_readiness.csv` calls `contradicted`
+  `class_defaults_misses.csv` plus all 7 classes `inventory/compile_readiness.csv` calls `no-block`
   (`type-contradiction` 5, `Engine.Armor` `single-property`, `VehicleRemoteTurret` `trailer-over-64`): the
   7 were a defaults start the locator had placed on a payload that has no block, and their class record
   group parses 4/4 at the terminator.
@@ -4741,3 +4757,39 @@ baseline text tree plus one emitter output) and reproduce the build's sha256s (`
 `8e1cf158...`/`72f319c7...`/`873e8e37...`). The 30 `refused:no-export` targets still have no declaration to
 rename, and a rename whose prune crosses a compact width still keeps the old name entry (the census's 171
 `width_cross` targets).
+
+
+## The readiness closure walks packages, and the split equals the renderer's ledger (measured 2026-12-18)
+
+`tools/compile-readiness.py`'s state test is the inherited property closure, and the walk was
+`cur = r["super"]` against the *same* row: it added the class's own properties and its direct super's only when
+that super sat in the same package (`props.get((r["package"], cur))`). Every class lost its ancestors past one
+hop; `Engine.WayBeacon` (`Keypoint` -> `Actor` -> `Core.Object`) read `properties_inherited` 0 and state
+`not-applicable`, while the renderer had already written its clean one-tag block. `class_closure()`/`super_key()`
+now follow `package_of_super` case-insensitively across packages to the root, stop on a cycle, and find every
+one of the 2,318 non-root supers uniquely; the minimum closure is **5** (`Core.Object`'s own native properties),
+so no class is `not-applicable`.
+
+| `defaults_state` | before | after | the ledger it now equals |
+|---|---:|---:|---|
+| `read` | 1,197 | **1,981** | `class_defaults_emit_classes.csv` `clean` blocks = 1,981 |
+| `empty` | 246 | **331** | `class_defaults_misses.csv` `empty-block` rows = 331 |
+| `no-block` | 7 | **7** | `defaults_no_block.csv` class rows = 7 |
+| `not-applicable` | 869 | **0** | every class inherits `Core.Object`'s 5 properties |
+| `contradicted` | 0 | **0** | — |
+| ready | 2,319 of 2,319 | **2,319 of 2,319** | unchanged: every state except `contradicted` is an input |
+
+**2,314 of 2,319 `properties_inherited` values move**; the five that stay are `Core.Object` and its four
+one-hop `Core` children (`Commandlet`, `Locale`, `Subsystem`, `Time`), whose chain was already inside one
+package. `properties_inherited` is the closure total: own plus every ancestor's declared properties. The seven
+`no-block` rows also stop reporting the 15 tags of their coincidental located parses as
+`defaults`/`defaults_written` (both columns are 0 outside `read`). `--selftest` drives a synthetic three-level
+cross-package chain, a case-folded `package_of_super` and a cycle, and `--check` runs the same fixture before
+comparing (so `make ci` runs it through the tool-check contract); the one-hop walk fails it.
+
+`tools/defaults-no-block.py`'s `todo` still selected `defaults_state == "contradicted"` — empty since the state
+was named `no-block` — so a rerun would have written 40 controls and one census row and dropped the seven class
+rows. It selects `no-block`/`contradicted` now and its `--check` ties its class rows and census count to
+`inventory/compile_readiness.csv`. Rerun on the dump: **7 no-block classes, 7 with no clean block at any offset,
+control 40/40 recovered** (`inventory/defaults_no_block.csv`, 48 rows; the control sample is drawn from the
+corrected 1,981 `read` classes).

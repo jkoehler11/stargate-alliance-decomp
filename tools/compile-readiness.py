@@ -7,24 +7,30 @@ whether each class's *inputs* are present. This joins the four things a class ne
 them is missing:
 
 * **source** — the class's shipped `ScriptText` (2,319 of 2,319, `inventory/package_script_text.csv`)
-* **defaults** — the default-property bytes the class carries, read from the two artifacts that located them:
-  `inventory/class_defaults_emit_classes.csv` (the renderer's per-class verdict) and
-  `inventory/class_defaults_misses.csv` (the verdict rule's reason). Three states are inputs rather than gaps:
-  a block the renderer writes whose every tag the class declares (`read`), no block at all because the class has
-  no properties anywhere in its ancestry (`not-applicable`), and no defaults buffer in the payload because the
-  class record's closing group ends on the payload's terminator (`empty` — `docs/CLASS_DEFAULTS.md`, *The record
-  ends on the payload's terminator*). A class whose only located parse contradicts its own declaration
-  (`contradicted`) is the one that blocks.
+* **defaults** — the default-property bytes the class carries, read from the artifacts that located them:
+  `inventory/class_defaults_emit_classes.csv` (the renderer's per-class verdict),
+  `inventory/class_defaults_misses.csv` (the verdict rule's reason) and `inventory/defaults_no_block.csv`
+  (the every-offset scan of the classes with no block). Four states are inputs rather than gaps: a block the
+  renderer writes whose every tag the class declares (`read`), no block at all because the class has no
+  properties anywhere in its ancestry (`not-applicable` -- none here, because every class inherits
+  `Core.Object`'s five), no defaults buffer in the payload because the class record's closing group ends on
+  the payload's terminator (`empty` — `docs/CLASS_DEFAULTS.md`, *The record ends on the payload's
+  terminator*), and a payload that carries no block at any offset (`no-block`). A class whose only located
+  parse contradicts its own declaration (`contradicted`) is the one that blocks.
 * **ancestry** — the superclass is known, so the tree can be ordered for compiling
   (`inventory/classes.csv`)
 * **declarations** — the class's own function and native counts, which say whether `ucc` would have C++ to
   bind to (`inventory/classes.csv`)
 
 The state test is the *inherited closure*, not the class's own property list — 1,215 classes declare nothing
-themselves and inherit everything they have (`inventory/class_properties.csv`).
+themselves and inherit everything they have (`inventory/class_properties.csv`). The closure walks the super
+chain across packages (`package_of_super`, matched case-insensitively: `classes.csv` spells `Gameplay`
+where the package is `GamePlay`); a walk that used only the class's own package stopped after one hop and
+counted 869 classes as `not-applicable` whose clean defaults blocks the renderer writes.
 
     python3 tools/compile-readiness.py -o inventory
     python3 tools/compile-readiness.py --check
+    python3 tools/compile-readiness.py --selftest
 """
 import argparse
 import collections
@@ -49,6 +55,74 @@ STATES = ("read", "not-applicable", "empty", "no-block", "contradicted")
 READY = ("read", "not-applicable", "empty", "no-block")
 
 
+def class_index(classes):
+    """Class rows keyed case-insensitively; the inventory spells package names two ways."""
+    return {(r["package"].lower(), r["class"].lower()): r for r in classes}
+
+
+def super_key(key, by_class):
+    """The row key of `key`'s super across packages, or None -- the same join `classes.csv` carries."""
+    row = by_class.get(key)
+    if not row or not (row.get("super") or "").strip():
+        return None
+    sup = row["super"].strip().lower()
+    pkg = (row.get("package_of_super") or "").strip().lower()
+    if pkg and (pkg, sup) in by_class:
+        return (pkg, sup)
+    if (key[0], sup) in by_class:
+        return (key[0], sup)
+    return None
+
+
+def class_closure(key, by_class, props):
+    """Own plus every ancestor's declared properties; the walk crosses packages and stops on a cycle."""
+    total, seen, cur = 0, set(), key
+    while cur and cur not in seen:
+        seen.add(cur)
+        total += props.get(cur, 0)
+        cur = super_key(cur, by_class)
+    return total
+
+
+def selftest_problems():
+    """A synthetic cross-package chain: the old one-hop walk counted only own + direct super."""
+    by_class = {k: {"package": k[0], "class": k[1], "super": s, "package_of_super": p} for k, s, p in (
+        (("core", "object"), "", ""),
+        (("engine", "actor"), "Object", "core"),
+        (("engine", "keypoint"), "actor", "Engine"),
+        (("engine", "waybeacon"), "Keypoint", "ENGINE"),
+        (("engine", "cyclea"), "CycleB", "Engine"),
+        (("engine", "cycleb"), "CycleA", "Engine"),
+        (("engine", "orphan"), "Nowhere", "Engine"),
+    )}
+    props = collections.Counter({("core", "object"): 5, ("engine", "actor"): 261,
+                                 ("engine", "cyclea"): 2, ("engine", "cycleb"): 3,
+                                 ("engine", "orphan"): 7})
+    bad = []
+    for key, want, why in (
+            (("core", "object"), 5, "root"),
+            (("engine", "actor"), 266, "one cross-package hop, lowercased package_of_super"),
+            (("engine", "waybeacon"), 266, "three-level chain; one hop gives 0"),
+            (("engine", "cyclea"), 5, "cycle stops at the seen set"),
+            (("engine", "orphan"), 7, "an absent super stops the walk")):
+        got = class_closure(key, by_class, props)
+        if got != want:
+            bad.append("%s closure %d, want %d (%s)" % (".".join(key), got, want, why))
+    # the old rule read own + direct same-package super: WayBeacon would be 0 and Actor 261
+    return bad
+
+
+def selftest():
+    bad = selftest_problems()
+    if bad:
+        for b in bad:
+            print("FAIL compile-readiness --selftest: %s" % b)
+        return 1
+    print("ok   compile-readiness --selftest: a cross-package chain, a case-folded package and a cycle "
+          "walk to their closure")
+    return 0
+
+
 def report_block(per_class, by_package, totals):
     """The part of docs/COMPILE.md that is a measurement, generated so it cannot be hand-edited stale."""
     total = len(per_class)
@@ -61,7 +135,8 @@ def report_block(per_class, by_package, totals):
     blocks = {"read": "no", "not-applicable": "no", "empty": "no", "no-block": "no",
               "contradicted": "yes"}
     label = {"read": "`read` — a block the renderer writes, every tag a property the class declares",
-             "not-applicable": "`not-applicable` — no properties anywhere in its ancestry",
+             "not-applicable": "`not-applicable` — no properties anywhere in its ancestry (none: every "
+                               "class inherits `Core.Object`'s 5)",
              "empty": "`empty` — the record closes on the payload's terminator: no defaults buffer",
              "no-block": "`no-block` — a located parse contradicts the class and no offset of the payload "
                          "carries a block that names only declared properties",
@@ -118,10 +193,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("-o", "--out", help="directory for the rollup CSV (default: inventory/)")
     ap.add_argument("--check", action="store_true", help="fail if the committed artifacts disagree")
+    ap.add_argument("--selftest", action="store_true", help="synthetic cross-package closure fixture (no dump)")
     ap.add_argument("--report", action="store_true", help="print the markdown block docs/COMPILE.md carries")
     ap.add_argument("--write-doc", metavar="PATH", help="splice that block into a document between its markers")
     ap.add_argument("--check-doc", metavar="PATH", help="fail if the document's block is stale (in `make ci`)")
     args = ap.parse_args()
+    if args.selftest:
+        return selftest()
+    if args.check:
+        bad = selftest_problems()
+        if bad:
+            for b in bad:
+                print("FAIL compile-readiness: selftest: %s" % b)
+            return 1
     outdir = args.out or os.path.join(ROOT, "inventory")
 
     classes = rows("classes.csv")
@@ -132,11 +216,12 @@ def main():
     misses = {(r["package"], r["class"]): r for r in rows("class_defaults_misses.csv")}
     no_block = {(r["package"], r["class"]): r for r in rows("defaults_no_block.csv")
                 if r.get("kind") == "class"}
-    props = collections.Counter((r["package"], r["class"]) for r in rows("class_properties.csv"))
+    props = collections.Counter((r["package"].lower(), r["class"].lower()) for r in rows("class_properties.csv"))
     source = {r["package"]: int(r["script_text_exports"]) for r in rows("package_script_text.csv")}
     # package names in the inventory are not case-consistent (`GamePlay` vs `package_of_super=Gameplay`),
     # so ancestry is matched case-insensitively -- otherwise 70 classes look orphaned when they are not.
     known = {(r["package"].lower(), r["class"].lower()) for r in classes}
+    by_class = class_index(classes)
     package_classes = collections.Counter(r["package"] for r in classes)
 
     if not emitted:
@@ -149,14 +234,11 @@ def main():
     disagree = []
     for r in classes:
         key = (r["package"], r["class"])
+        lkey = (r["package"].lower(), r["class"].lower())
         d, e, m = defaults.get(key), emitted.get(key), misses.get(key)
-        declared_props = props.get(key, 0)
+        declared_props = props.get(lkey, 0)
         # the closure any defaults block could legitimately set: own properties plus every ancestor's
-        closure, cur, seen = 0, r["class"], set()
-        while cur and cur not in seen:
-            seen.add(cur)
-            closure += props.get((r["package"], cur), 0)
-            cur = r["super"]
+        closure = class_closure(lkey, by_class, props)
         blockers = []
         has_source = package_classes[r["package"]] > 0 and source.get(r["package"], 0) > 0
         if not has_source:
@@ -207,9 +289,13 @@ def main():
         by_package[r["package"]]["classes"] += 1
         by_package[r["package"]]["ready"] += 1 if ready else 0
         by_package[r["package"]]["state-" + defaults_state] += 1
+        # A block is written only in the `read` state; a `no-block` row's located parse is a coincidence of
+        # name indexes and carries no stream, so neither column counts its tags.
+        defaults_located = int(d["defaults"]) if d and defaults_state == "read" else 0
+        defaults_written = int(e["properties"]) if e and defaults_state == "read" else 0
         per_class.append([r["package"], r["class"], r["functions"], r["native_functions"],
-                          declared_props, closure, d["defaults"] if d else 0,
-                          e["properties"] if e else 0, defaults_state, evidence, ";".join(blockers)])
+                          declared_props, closure, defaults_located,
+                          defaults_written, defaults_state, evidence, ";".join(blockers)])
 
     per_class.sort()
     if disagree:

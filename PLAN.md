@@ -25743,3 +25743,42 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Gates.** `make ci` (`rename-cascade-census.py --check` ties the 503 apply rows to the census and fails a
   corrupted row, a missing detail or a refused row that applied; `tool-check-contract`), `make -n
   rename-cascade-apply`.
+
+### Execution notes (2026-12-18, the readiness closure walks packages and the defaults split equals the renderer's ledger)
+
+- **Task.** PLAN 6.1's compile-readiness inputs: the state table placed 869 classes in `not-applicable` ("nothing
+  to set") while `class_defaults_emit_classes.csv` had written a clean block for 784 of them; the seven
+  `no-block` rows carried 15 phantom `defaults`/`defaults_written` tags from their coincidental parses; and
+  `tools/defaults-no-block.py` still selected `defaults_state == "contradicted"`, so `make defaults-no-block`
+  would have rewritten its artifact with 40 controls and dropped the seven class rows.
+- **The change.** `tools/compile-readiness.py`: `class_index`/`super_key`/`class_closure` walk `package_of_super`
+  case-insensitively across packages to the root with a cycle guard (the old loop read `cur = r["super"]` from the
+  same row, so it stopped after one hop and never left the package); `properties_inherited` is that closure;
+  `defaults`/`defaults_written` are 0 outside `read`; a synthetic `selftest_problems()` fixture (cross-package
+  chain, case-folded package, cycle, absent super) runs under `--selftest` and at the start of `--check`
+  (`make ci` through the tool-check contract); docstring/labels updated.
+  `tools/defaults-no-block.py`: selector reads `no-block`/`contradicted`; `--check` now ties its class rows and
+  census count to `inventory/compile_readiness.csv`, and prints `no-block` class(es).
+- **Measured** (`make compile-readiness`, no dump; before -> after in `inventory/compile_readiness.csv`):
+  **`read` 1,197 -> 1,981** (equals `class_defaults_emit_classes.csv` `clean` = 1,981), `not-applicable`
+  869 -> **0**, `empty` 246 -> **331** (equals `class_defaults_misses.csv` `empty-block` = 331), `no-block`
+  7 -> 7 (equals `defaults_no_block.csv` class rows = 7), `contradicted` 0; readiness stays **2,319 of 2,319**.
+  `properties_inherited` moves on **2,314 of 2,319** rows; the five unchanged are `Core.Object`,
+  `Core.Commandlet`, `Core.Locale`, `Core.Subsystem` and `Core.Time`; minimum closure **5** (`Core.Object`'s
+  own native properties). The seven `no-block` rows' `defaults`/`defaults_written` go 2,2,5,4,2 and 0,0 to all
+  0. `make defaults-no-block SG1_DUMP=~/nfs/sg1-dump`: **7 no-block classes, 7 with no clean block at any
+  offset, control 40/40 recovered** -> `inventory/defaults_no_block.csv` 48 rows (control sample drawn from the
+  corrected 1,981 `read` classes). `compile-readiness.py --check` / `--selftest` / `--check-doc`,
+  `compile-manifest.py --check` / `--check-doc`, `defaults-no-block.py --check` all pass.
+- **Check proof.** Corrupting `properties_inherited` on one row -> `FAIL compile-readiness:
+  compile_readiness.csv (2 of 2320 rows differ); compile_readiness_by_package.csv (1 of 19 rows differ)`; deleting
+  the `SP_Timer` class row -> `FAIL defaults-no-block: GamePlay.SP_Timer is no-block in compile_readiness.csv but
+  has no class row` and `census names 7 class row(s), artifact has 6`; both restored pass.
+- **Docs.** `docs/COMPILE.md`: generated readiness block regenerated; corrected the stale `IpDrv (85.7%)`
+  sentence and the 1,986-block state parenthetical, renamed the seven-classes `contradicted` wording, new
+  section *The readiness closure walks packages*; `docs/PATH.md` defaults row now 1,981 + 331 + 7 / 0
+  contradicted / 0 not-applicable; `docs/UNKNOWNS.md` U50 and U53 corrected in place; `make inventory-index` +
+  `make artifact-hashes` loop; this note.
+- **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument); the located
+  defaults parses (1,986 blocks / 2,311 object references) and the 11,689 emitted bodies are unchanged.
+- **Gates.** `make ci` green (rc 0), `make -n compile-readiness`, the check-bite restores above.

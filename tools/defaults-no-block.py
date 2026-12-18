@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Is there a defaults block anywhere in a class payload? -- the question the seven contradicted classes pose.
+"""Is there a defaults block anywhere in a class payload? -- the question the seven no-block classes pose.
 
-`tools/compile-readiness.py` calls seven classes `contradicted`: a located parse names one of their declared
+`tools/compile-readiness.py` calls seven classes `no-block`: a located parse names one of their declared
 properties and types it as something its kind forbids (`GamePlay.SP_Timer.bBlockPlayers` read as a `Byte`,
 `IpDrv.ClientBeaconReceiver.bAlwaysTick` as a `Class`, `Engine.ArmorPickup.bDirectional` as an `Invalid`), or the
 class's located start is missing altogether (`Engine.Armor`, `StargateVehicles.VehicleRemoteTurret`). Read as a
 data gap, that is PATH's critical-path item 1, and the fix would be a type-correction rule in the value grammar.
 
 This tool tests the other reading: **the payload carries no defaults block at all**, and the located parse is a
-coincidence of name indexes. It scans *every* offset of each contradicted class's payload for a parse that
+coincidence of name indexes. It scans *every* offset of each no-block class's payload for a parse that
 
   * reaches a property terminator (`read_block` answers `None` as its terminator reason),
   * names only properties the class or an ancestor declares, and
@@ -20,8 +20,11 @@ own located start has to be recovered, or the negative on the seven means nothin
     python3 tools/defaults-no-block.py --system DUMP/System -o inventory/defaults_no_block.csv
     python3 tools/defaults-no-block.py --check        # dump-free: the scan on a synthetic payload
 
-Rows are `kind,package,class,payload,located_start,clean_starts,verdict`, with `kind` one of `class` (a contradicted
-class), `control` (a clean class the scan must recover) and `census` (the run's totals, on one row).
+Rows are `kind,package,class,payload,located_start,clean_starts,verdict`, with `kind` one of `class` (a no-block
+class), `control` (a clean class the scan must recover) and `census` (the run's totals, on one row). The
+`--check` compares the committed artifact's class rows against the `no-block` state of
+`inventory/compile_readiness.csv`, so a target whose selector names no state (or a different state) fails
+instead of rewriting an artifact with only controls.
 """
 import argparse
 import collections
@@ -87,7 +90,8 @@ def scan(system_dir, control=40):
     rows = list(csv.DictReader(open(os.path.join(ROOT, "inventory", "compile_readiness.csv"), newline="")))
     emitted = {(r["package"], r["class"]): r for r in
                csv.DictReader(open(os.path.join(ROOT, "inventory", "class_defaults_emit_classes.csv"), newline=""))}
-    todo = [("class", r["package"], r["class"]) for r in rows if r["defaults_state"] == "contradicted"]
+    todo = [("class", r["package"], r["class"]) for r in rows
+            if r["defaults_state"] in ("no-block", "contradicted")]
     # A control every k-th class the renderer reads cleanly: the same scan, on payloads whose block is known.
     clean = [r for r in rows if r["defaults_state"] == "read"]
     step = max(1, len(clean) // max(1, control))
@@ -181,6 +185,23 @@ def check(rows=None):
             if r["kind"] == "class" and r["verdict"] == "no-block" and int(r["clean_starts"]):
                 problems.append("%s.%s says no-block with %s clean start(s)"
                                 % (r["package"], r["class"], r["clean_starts"]))
+        # The class rows must be the state this tool is meant to scan: drift between the two artifacts means
+        # the selector missed a rename again (`contradicted` -> `no-block`) and only controls were rewritten.
+        ready_path = os.path.join(ROOT, "inventory", "compile_readiness.csv")
+        if os.path.isfile(ready_path):
+            want = {(r["package"], r["class"]) for r in csv.DictReader(open(ready_path, newline=""))
+                    if r["defaults_state"] in ("no-block", "contradicted")}
+            have = {(r["package"], r["class"]) for r in rows if r["kind"] == "class"}
+            for pkg, cls in sorted(want - have):
+                problems.append("%s.%s is no-block in compile_readiness.csv but has no class row" % (pkg, cls))
+            for pkg, cls in sorted(have - want):
+                problems.append("%s.%s has a class row but is not no-block in compile_readiness.csv" % (pkg, cls))
+            census = [r for r in rows if r["kind"] == "census"]
+            if len(census) != 1:
+                problems.append("want one census row, found %d" % len(census))
+            elif str(census[0]["payload"]) != str(len(have)):
+                problems.append("census names %s class row(s), artifact has %d"
+                                % (census[0]["payload"], len(have)))
     for p in problems:
         print("FAIL defaults-no-block: %s" % p)
     if not problems:
@@ -204,7 +225,7 @@ def main():
         sys.exit("defaults-no-block: --system is required unless --check (the corpus is game-derived)")
     rows, census = scan(args.system, args.control)
     write(args.out, rows)
-    print("defaults-no-block: %d contradicted class(es), %d with no clean block at any offset; control %d/%d "
+    print("defaults-no-block: %d no-block class(es), %d with no clean block at any offset; control %d/%d "
           "recovered -> %s" % (census["contradicted"], census["no_block"], census["control_recovered"],
                                census["control"], args.out))
     return check(rows)
