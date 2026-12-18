@@ -1,8 +1,29 @@
 # Module attribution beyond the asserts (PLAN 4.5)
 
 Status: **measured, with a rule that scores 89.9% on held-out labels** -- **95.7%** where both neighbours agree and **68.8%** where they disagree, which is the split a reader needs (`--holdout 400`, 2026-11-10).
-Artifact: `inventory/function_module_attribution.csv` (16,375 rows, 7,370 of them with a module).
+Artifact: `inventory/function_module_attribution.csv`. The scores and counts below are dated; the current ones are in
+*Re-measured 2026-12-18*, next.
 Tool: `tools/module-attribution.py` (`make module-attribution`; `--check` in `make ci`).
+
+## Re-measured 2026-12-18: a class in a name is direct evidence
+
+A name that states a class states a module, because the package census knows which package declares the class. The rule
+used to read only `<Class>_vt<slot>`. It now reads `ctor_`, `dtor_` and `deleting_dtor_<Class>` and `A|U<Class>_<method>`
+too (`class_of` in `tools/module-split.py`), which is how the names of `docs/LINEAGE_NAMES.md` are spelled.
+
+| | before | after |
+|---|---:|---:|
+| functions with direct evidence | 2,173 | **4,616** |
+| functions with a module, locality included | 7,928 (46.89%) | **9,010 (53.29%)** |
+| `--holdout 400`, locality at the default `0x800` | 345 of 380 (90.8%) | **376 of 389 (96.7%)** |
+
+**Check.** 67 aligned virtual methods also carry an assert. Class and assert give the same module on 56. The other 11 all
+assert in a `Core` header or base file (`UnTemplate`, `UnClass`, `UnObj`, `UnObjBas`) from a method of another module's
+class, which is what an inlined `Core` helper looks like. An assert still wins over a class, so those 11 rows keep `Core`.
+
+**The held-out score flatters the rule.** 1,891 functions that had a locality label now have direct evidence. The old label
+was right on **1,372 (72.6%)**, far under the 90.8% the holdout gave it. A held-out label sits among other labelled
+functions, and the functions the rule is used on do not. Read the 96.7% with that in mind.
 
 ## The gap this closes
 

@@ -25829,3 +25829,21 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Regenerated** in dependency order. The 274 `add` rows of `symbols/xbe_boundaries.csv` take the new names, because
   `make boundaries` refuses a row that disagrees with the map. `inventory/body_names.csv` is left alone, as before.
 - **Not in this change.** The 70 `Native_<index>` and the `<Class>_vt<slot>` placeholders, and UT2004 3369 (U76).
+
+### Execution notes (2026-12-18, the class in a name gives its module: direct module evidence 2,173 -> 4,616)
+
+- **Task.** PLAN 4.5's attribution after the naming passes: about 1,600 new names state a class, and the module rule read
+  a class only from the `<Class>_vt<slot>` spelling.
+- **The change.** `class_of` in `tools/module-split.py` and `tools/native-summary.py` reads constructor, destructor and
+  `A|U<Class>_<method>` names against the package census, longest class first.
+- **Measured** (`make module-split module-attribution SG1_DUMP=...`): direct evidence 2,173 -> **4,616**; functions with a
+  module 7,928 -> **9,010 of 16,909 (53.29%)**. `--holdout 400` at the default gap 90.8% -> **96.7%**. Of 1,891 old
+  locality labels that now have direct evidence, 1,372 were right and **519 are corrected**.
+- **Check.** Class and assert agree on 56 of 67 bodies that have both; the other 11 assert in an inlined `Core` helper
+  (`docs/MODULE_ATTRIBUTION.md`). A second run of both targets is byte-identical, so the packages the rule reads do not
+  depend on its own output.
+- **Decided against.** Renaming the `<Class>_vt<slot>` rows to their method names: `tools/class-slot-declarers.py` uses that
+  spelling as its control. The method names stay in `inventory/lineage_vtable_names.csv`.
+- **The export census.** `inventory/module_export_census.csv` keeps the module each body had when it was exported. On 669 of
+  its rows that was a locality label, and a class name now contradicts it. `tools/module-export-census.py --check` counts
+  those as moved, as it does for other locality labels, and still fails on an assert, an override or a `_vt<slot>` row.

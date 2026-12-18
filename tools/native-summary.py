@@ -20,6 +20,8 @@ NATIVE_SLOT = re.compile(r"^Native_\d+$")
 # in Engine.package (`inventory/classes.csv`). The package names differ in case from the module labels
 # the asserts give (`StargateGame` vs `stargategame`), so the match is case-insensitive.
 CLASS_VT = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)_vt\d+$")
+# A constructor or destructor names its class too (`tools/class-ctors.py`, docs/LINEAGE_NAMES.md).
+CLASS_LIFE = re.compile(r"^(?:deleting_)?[cd]tor_([A-Za-z_][A-Za-z0-9_]*)$")
 # The 12 modules that assert somewhere in this binary; a name is only attributed to a module when
 # its prefix is one of these, otherwise an MSVC-mangled symbol would invent a module of its own.
 KNOWN_MODULES = {"Engine", "Core", "IpDrv", "Gui", "D3DDrv", "XboxDrv", "XboxAudio", "XboxLive",
@@ -47,12 +49,24 @@ def class_packages(path="inventory/classes.csv", native="inventory/native_class_
     return out
 
 
+def class_of(name, packages):
+    """The class a name states: `<Class>_vt<slot>`, `[deleting_]ctor|dtor_<Class>` or `A|U<Class>_<method>`.
+
+    Only a class the package census knows counts, longest first: `UACTION_TriggerEvent_Serialize` is not `ACTION`.
+    """
+    m = CLASS_VT.match(name) or CLASS_LIFE.match(name)
+    if m:
+        return m.group(1)
+    parts = name[1:].split("_") if name[:1] in ("A", "U") else []
+    for k in range(len(parts) - 1, 0, -1):
+        if "_".join(parts[:k]).lower() in packages:
+            return "_".join(parts[:k])
+    return ""
+
+
 def class_module(name, packages):
-    """The module a `<Class>_vt<slot>` name resolves to through its class's package, or ""."""
-    m = CLASS_VT.match(name)
-    if not m:
-        return ""
-    pkg = packages.get(m.group(1).lower(), "")
+    """The module a name resolves to through its class's package, or ""."""
+    pkg = packages.get(class_of(name, packages).lower(), "")
     for module in KNOWN_MODULES:
         if module.lower() == pkg.lower():
             return module
@@ -161,8 +175,8 @@ def main():
              f"- {len(rows):,} functions discovered, {total:,} bytes of code, median function "
              f"{median} bytes",
              f"- {assert_named + class_named + override_named:,} functions attributed to a module "
-             f"({assert_named:,} by the assert string they reference, {class_named:,} by the package a "
-             f"`<Class>_vt<slot>` name's class is declared in, {override_named:,} by an evidence "
+             f"({assert_named:,} by the assert string they reference, {class_named:,} by the package the "
+             f"class in its name is declared in, {override_named:,} by an evidence "
              f"override — {assert_named / len(rows):.1%} of the binary by assert); {gnative_named:,} are "
              f"named from the runtime native dispatch table (`GNatives`, PLAN 4.4) and {gnative_slot:,} "
              f"are dispatch slots no shipped package declares; {len(registered):,} "
