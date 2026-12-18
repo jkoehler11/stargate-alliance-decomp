@@ -2,9 +2,9 @@ site_va,section,slot,disp,reg,function_va,function
 0x0001daf6,.text,19,0x4c,eax,0x0001daf0,FUN_0001daf0
 0x0001db55,.text,19,0x4c,eax,0x0001db50,FUN_0001db50
 0x0001dbf3,.text,19,0x4c,eax,0x0001db50,FUN_0001db50+0xa3
-0x0007f097,.text,19,0x4c,edx,0x0007ef20,FUN_0007ef20
+0x0007f097,.text,19,0x4c,edx,0x0007ef20,USystem_Exec
 0x0023292a,.text,19,0x4c,edx,0x00231a10,Core_UnObjBas
-0x0029270c,.text,19,0x4c,eax,0x002926e0,FUN_002926e0
+0x0029270c,.text,19,0x4c,eax,0x002926e0,UStreamBase_execIsCaseSensitive
 0x002c4924,.text,19,0x4c,eax,0x002c48e0,FUN_002c48e0
 0x002c9827,.text,19,0x4c,eax,0x002c95a0,FUN_002c95a0
 0x002c9cb1,.text,19,0x4c,eax,0x002c95a0,FUN_002c95a0
@@ -43,7 +43,7 @@ site_va,section,slot,disp,reg,function_va,function
 0x0001fa28,.text,20,0x50,edx,0x0001f9d0,FUN_0001f9d0
 0x0003c211,.text,20,0x50,ecx,0x0003bdc0,Core_UnClass
 0x00047654,.text,20,0x50,ecx,0x00047540,Native_65
-0x00058670,.text,20,0x50,edx,0x00058580,FUN_00058580
+0x00058670,.text,20,0x50,edx,0x00058580,appExit
 0x00058dd2,.text,20,0x50,eax,0x00058d60,FUN_00058d60
 0x000592eb,.text,20,0x50,eax,0x00059250,Core_UnTemplate
 0x000596bb,.text,20,0x50,edx,0x00059650,FUN_00059650
@@ -59,7 +59,7 @@ site_va,section,slot,disp,reg,function_va,function
 0x001f473a,.text,20,0x50,edx,0x001f4700,FUN_001f4700
 0x002a21a1,.text,20,0x50,ebx,0x002a1b70,FUN_002a1b70
 0x002c48c5,.text,20,0x50,edx,0x002c46f0,IpDrv_InternetLink+0x1d5
-0x002d0d6e,.text,20,0x50,edx,0x002d0c70,FUN_002d0c70
+0x002d0d6e,.text,20,0x50,edx,0x002d0c70,ATcpLink_execReadText
 0x002d1126,.text,20,0x50,edx,0x002d1030,FUN_002d1030
 0x002d113c,.text,20,0x50,ecx,0x002d1030,FUN_002d1030
 0x002d1191,.text,20,0x50,edx,0x002d1030,FUN_002d1030

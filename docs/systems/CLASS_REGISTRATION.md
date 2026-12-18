@@ -21,11 +21,11 @@ inbound edge comes from a body that is itself unreachable goes too, so the answe
 not a single in-degree count -- which is what makes `0x0003bd30` dead although it has two callers.
 
 <!-- generated:native-unreachable -->
-**3773 of the image's 19617 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 16375 bodies `symbols/xbox_functions.csv` names plus the 3242 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3335 bodies have no outside edge at all, and 438 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3773 in total (3101 the map names, 672 found only by padding), in 426 runs, 2702 of them carrying a real name and 1858 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
+**3752 of the image's 19702 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 16909 bodies `symbols/xbox_functions.csv` names plus the 2793 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3331 bodies have no outside edge at all, and 421 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3752 in total (3198 the map names, 554 found only by padding), in 416 runs, 2822 of them carrying a real name and 1847 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
 
-**The 2702 named dead bodies split by what the name is: 2550 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 78 a `<Module>_<File>` assert token and 74 another identifier -- and the 672 padding-only bodies carry no name at all, because they have no map row.**
+**The 2822 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 71 a `<Module>_<File>` assert token and 202 another identifier -- and the 554 padding-only bodies carry no name at all, because they have no map row.**
 
-**The unreachable bodies are not scattered: they form 426 runs, and the biggest single run is 362 bodies over 0x49f360-0x4aa5d8, of which 114 start on a 4-byte boundary.** A run is a set of unreachable bodies no more than `0x400` apart; a run that starts and ends inside live code is what a dropped translation unit looks like, and a run whose starts are mostly off a 4-byte boundary is more likely the map's own definitions over data -- which is why each run row carries both numbers.
+**The unreachable bodies are not scattered: they form 416 runs, and the biggest single run is 359 bodies over 0x49f360-0x4aa5d8, of which 113 start on a 4-byte boundary.** A run is a set of unreachable bodies no more than `0x400` apart; a run that starts and ends inside live code is what a dropped translation unit looks like, and a run whose starts are mostly off a 4-byte boundary is more likely the map's own definitions over data -- which is why each run row carries both numbers.
 
 **The nominated pair is a second compilation of the class constructor family, with the State constructor inlined into it.** Read from the bodies themselves:
 
@@ -121,9 +121,9 @@ below).
 
 | body | name | stores in body order | own table | own table class | row whose table is a base |
 |---|---|---|---|---|---|
-| 0x00110120 | FUN_00110120 | 0x004d03c8 -> 0x004fb9b8 | 0x004fb9b8 | PackageMapLevel | NetConnection |
+| 0x00110120 | ctor_NetConnection | 0x004d03c8 -> 0x004fb9b8 | 0x004fb9b8 | PackageMapLevel | NetConnection |
 | 0x002e81f0 | ctor_FireTexture | 0x004cfc88 -> 0x004cfd78 | 0x004cfd78 | FireTexture | FractalTexture |
-| 0x002e8260 | FUN_002e8260 | 0x004cfc88 -> 0x004cfe68 | 0x004cfe68 | WaterTexture | FractalTexture |
+| 0x002e8260 | ctor_WaterTexture | 0x004cfc88 -> 0x004cfe68 | 0x004cfe68 | WaterTexture | FractalTexture |
 | 0x002e8370 | ctor_IceTexture | 0x004cfc88 -> 0x004d0228 | 0x004d0228 | IceTexture | FractalTexture |
 
 **The registration side agrees on every site it can join.** 491 of the 493 sites record the last store of the body their thunk resolves to; 2 cannot be joined because the census has no constructor row for the body their thunk resolves to (`TextBuffer`, `HTTPDownload`).
@@ -374,7 +374,7 @@ caller-rule answer for the same table, joined in so the two readings sit side by
 <!-- generated:class-orphan-tables -->
 | table | slots | proposed class | store sites | installing bodies | registration thunk | callers | verdict | named classes whose constructor calls it |
 |---|---|---|---|---|---|---|---|---|
-| `0x004c78c0` | 31 | -- | 1 | 1 | no | 17 | dtor+wrapper+stub | NetDriver, AudioSubsystem, table:0x004d2400, new +3 |
+| `0x004c78c0` | 31 | -- | 1 | 1 | no | 17 | dtor+wrapper+stub | NetDriver, AudioSubsystem, VoiceSubsystem, new +3 |
 | `0x004c7958` | 46 | Material | 2 | 2 | no | 40 | ctor, dtor+wrapper+stub | RenderedMaterial, Modifier, Combiner, MultiPassMaterial +32 |
 | `0x004c7a10` | 46 | RenderedMaterial | 1 | 1 | no | 17 | dtor+wrapper+stub | BitmapMaterial, ConstantMaterial, TexCoordMaterial, VertexColor +5 |
 | `0x004c7ac8` | 48 | BitmapMaterial | 1 | 1 | no | 10 | dtor+wrapper+stub | Texture, ProxyBitmapMaterial, ScriptedTexture, ShadowBitmapMaterial |
@@ -382,24 +382,24 @@ caller-rule answer for the same table, joined in so the two readings sit side by
 | `0x004c9348` | 31 | -- | 2 | 2 | no | 11 | ctor, dtor+wrapper+stub | Viewport, NetConnection |
 | `0x004c94b0` | 43 | -- | 2 | 2 | no | 4 | ctor, dtor+wrapper+stub | XboxClient |
 | `0x004cfe68` | 59 | WaterTexture | 2 | 2 | no | 8 | ctor, dtor+code+stub | WaveTexture, FluidTexture, WetTexture |
-| `0x004d1468` | 35 | -- | 4 | 2 | no | 28 | ctor, dtor+wrapper+stub, no-body | table:0x004d17a8, Struct, Const, Enum +13 |
+| `0x004d1468` | 35 | -- | 4 | 2 | no | 28 | ctor, dtor+wrapper+stub, no-body | Property, Struct, Const, Enum +13 |
 | `0x004d17a8` | 53 | -- | 3 | 3 | no | 36 | ctor, dtor+wrapper+stub | IntProperty, BoolProperty, FloatProperty, StrProperty +9 |
 | `0x004d2400` | 37 | -- | 1 | 1 | no | 3 | dtor+wrapper+stub | XHVVoiceSubsystem |
 | `0x004d34d8` | 32 | -- | 2 | 2 | no | 3 | dtor+wrapper+stub, no-caller | ObjectExporterT3D |
 | `0x004d3af0` | 33 | -- | 2 | 2 | no | 4 | ctor, dtor+wrapper+stub | TextBufferFactory |
 | `0x004eaea8` | 47 | -- | 1 | 1 | no | 6 | dtor+wrapper+stub | NullRenderDevice, D3DRenderDevice |
-| `0x004fc4f0` | 30 | -- | 3 | 3 | no | 13 | ctor, dtor+wrapper+stub | table:0x004fc588, Level, DemoPlayPendingLevel, NetPendingLevel |
+| `0x004fc4f0` | 30 | -- | 3 | 3 | no | 13 | ctor, dtor+wrapper+stub | PendingLevel, Level, DemoPlayPendingLevel, NetPendingLevel |
 | `0x004fc588` | 34 | -- | 2 | 2 | no | 8 | ctor, dtor+wrapper+stub | DemoPlayPendingLevel, NetPendingLevel |
 | `0x004fcfe0` | 36 | -- | 1 | 1 | no | 6 | dtor+wrapper+stub | ChannelDownload, HTTPDownload |
 | `0x005040d0` | 56 | Engine | 2 | 2 | no | 5 | ctor, dtor+wrapper+stub | GameEngine |
-| `0x00517860` | 30 | -- | 1 | 1 | no | 7 | dtor+wrapper+stub | table:0x005178d8, IndexBuffer, SkinVertexBuffer |
+| `0x00517860` | 30 | -- | 1 | 1 | no | 7 | dtor+wrapper+stub | VertexStreamBase, IndexBuffer, SkinVertexBuffer |
 | `0x005178d8` | 32 | -- | 1 | 1 | no | 11 | dtor+wrapper+stub | VertexBuffer, VertexStreamVECTOR, VertexStreamCOLOR, VertexStreamUV +1 |
 
 **20 tables, 35 store sites in 33 bodies, 2 of the sites in no symbol-map body.** None of the bodies that install one of these tables is a registration thunk target, and one body stores 1 table more than once.
 
 **6 of the 20 tables carry a name from the caller rule**, the join in the `proposed class` column and not this sweep's measurement; the rest are that tool's `constrained` verdict (a caller set whose common ancestor is not one class), its name-clash case, or a table with no named caller at all.
 
-**32 of the 33 installing bodies are reached, and the shape is a base class, not isolated code: 12 are called from a class constructor (10 of the 20 tables have at least one) and 20 from a class destructor.** 98 named classes call an installer body from their own constructor. The other edges are 19 forwarder wrappers (a body whose first call targets the installer), 73 tail jumps of which 72 come from code the symbol map does not cover, and 0 calls from no map body at all; 1 bodies have no inbound edge.
+**32 of the 33 installing bodies are reached, and the shape is a base class, not isolated code: 12 are called from a class constructor (10 of the 20 tables have at least one) and 20 from a class destructor.** 103 named classes call an installer body from their own constructor. The other edges are 19 forwarder wrappers (a body whose first call targets the installer), 73 tail jumps of which 72 come from code the symbol map does not cover, and 0 calls from no map body at all; 1 bodies have no inbound edge.
 <!-- /generated:class-orphan-tables -->
 
 ## The 246 tables no registration reaches: 37 a constructor bounds, 205 only unnamed bodies store
@@ -426,23 +426,25 @@ which is why no name is written from it: the six names the tree can carry are al
 <!-- generated:class-table-installers -->
 | the tables no name reaches | tables |
 | --- | --- |
-| stored by a class constructor (so an ancestor of that class) | 42 |
-| stored only by bodies no class names | 187 |
+| stored by a class constructor (so an ancestor of that class) | 46 |
+| stored only by bodies no class names | 183 |
 | stored by nothing | 3 |
 | **total** | **232** |
 
-The constructor-stored tables carry a bound, not a name: 28 distinct classes, and a table a constructor stores is its base's, never its own. 0 of the population share a prefix with a mapped table (``), which is the family the shared census already recorded.
+The constructor-stored tables carry a bound, not a name: 30 distinct classes, and a table a constructor stores is its base's, never its own. 0 of the population share a prefix with a mapped table (``), which is the family the shared census already recorded.
 
 | class whose constructor stores it | tables it bounds |
 | --- | --- |
 | `SkeletalMesh` | 5 |
 | `NetConnection` | 3 |
 | `TextBuffer` | 2 |
+| `Player` | 2 |
 | `Viewport` | 2 |
 | `XboxViewport` | 2 |
 | `TcpipConnection` | 2 |
 | `TcpipConnectionXbox` | 2 |
 | `XHVVoiceSubsystem` | 2 |
+| `LevelBase` | 2 |
 | `DemoRecConnection` | 2 |
 | `StaticMesh` | 2 |
 | `Subsystem` | 1 |
@@ -678,10 +680,10 @@ Stubs a store names (the body each handler/thunk belongs to):
 | `0x003f29f8` | eh-handler | `0x003e559e` | `0x005765fc` | `0x0001bc35` | `FUN_0001bc30` |
 | `0x003f2a68` | eh-handler | `0x003e559e` | `0x00576c78` | `0x0001ca62` | `FUN_0001ca60` |
 | `0x003f2a8b` | eh-handler | `0x003e559e` | `0x00576c9c` | `0x0001cab2` | `FUN_0001cab0+5` |
-| `0x003f2ab3` | eh-handler | `0x003e559e` | `0x00576cec` | `0x0001cb72` | `FUN_0001cb70` |
-| `0x003f2ae4` | eh-handler | `0x003e559e` | `0x00576d20` | `0x0001cc12` | `FUN_0001cc10` |
+| `0x003f2ab3` | eh-handler | `0x003e559e` | `0x00576cec` | `0x0001cb72` | `dtor_Player` |
+| `0x003f2ae4` | eh-handler | `0x003e559e` | `0x00576d20` | `0x0001cc12` | `dtor_Viewport` |
 | `0x003f2af8` | eh-handler | `0x003e559e` | `0x00576d44` | `0x0001cc98` | `XboxViewport_vt51` |
-| `0x003f2b23` | eh-handler | `0x003e559e` | `0x00576d70` | `0x0001cd12` | `FUN_0001cd10` |
+| `0x003f2b23` | eh-handler | `0x003e559e` | `0x00576d70` | `0x0001cd12` | `dtor_Client` |
 | `0x003f2b38` | eh-handler | `0x003e559e` | `0x00576db8` | `0x0001cda2` | `dtor_XboxClient` |
 | `0x003f2b58` | eh-handler | `0x003e559e` | `0x00576ddc` | `0x0001ce52` | `dtor_XboxViewport` |
 | `0x003f2bc1` | eh-handler | `0x003e559e` | `0x00576e38` | `0x0001d092` | `FUN_0001d090` |
@@ -829,13 +831,13 @@ deepest common ancestor of those classes over `classes.csv`'s script supers plus
 | population | tables | installer body called directly (`E8`) | of those, only from a body the map does not cover | a caller class names the owner | no `E8` caller | no installer body |
 |---|---|---|---|---|---|---|
 | named | 478 | 478 | 0 | 109 | 0 | 0 |
-| at-least | 37 | 36 | 0 | 12 | 1 | 0 |
-| plain-only | 205 | 197 | 18 | 29 | 8 | 0 |
+| at-least | 37 | 36 | 0 | 13 | 1 | 0 |
+| plain-only | 205 | 197 | 18 | 35 | 8 | 0 |
 | no-store | 4 | 0 | 0 | 0 | 1 | 3 |
 
-**The control: on the 478 named tables the callers are the derived classes, and their deepest common ancestor is the table's class on 70, one of its descendants on 39 and an unrelated class on 0.** 369 named tables are called only from bodies with no `ctor_`/`dtor_` symbol, and 0 have no `E8` caller at all.
+**The control: on the 478 named tables the callers are the derived classes, and their deepest common ancestor is the table's class on 70, one of its descendants on 38 and an unrelated class on 0.** 369 named tables are called only from bodies with no `ctor_`/`dtor_` symbol, and 0 have no `E8` caller at all.
 
-**Of the 242 nameless tables, 28 are built inside a class's own constructor -- 10 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 18 by a single class whose own table is a different address, a second table that class builds. 174 are called only from bodies with no class symbol, 18 are called from a body inside a map gap and 9 have no `E8` caller at all.**
+**Of the 242 nameless tables, 34 are built inside a class's own constructor -- 13 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 21 by a single class whose own table is a different address, a second table that class builds. 167 are called only from bodies with no class symbol, 18 are called from a body inside a map gap and 9 have no `E8` caller at all.**
 
 **10 tables have no `E8` caller. On 1 of them the installer body is also absent from the reachability fixpoint (`inventory/native_unreachable.csv`: no `E8`, `E9` or dword in any section names it), so the table and its constructor are an isolated pair; on the other 9 a dword the `E8` scan cannot see still names the body.**
 
@@ -1730,13 +1732,13 @@ than building it.
 <!-- generated:class-interface-installers -->
 | verdict | tables | anonymous | of the 86 representatives | what it means |
 |---|---|---|---|---|
-| `ctor-holder` | 65 | 3 | 2 | the store itself sits in a body that installs a class table |
-| `ctor-caller` | 16 | 12 | 8 | the store body is called by a body that installs a class table, and a ctor is one |
+| `ctor-holder` | 69 | 3 | 2 | the store itself sits in a body that installs a class table |
+| `ctor-caller` | 12 | 12 | 8 | the store body is called by a body that installs a class table, and a ctor is one |
 | `dtor-caller` | 0 | 0 | 0 | only destructors call the store body: the teardown path, not the build |
 | `unnamed-holder` | 148 | 145 | 73 | neither the store body nor any caller installs a class table |
 | `no-site` | 3 | 3 | 3 | the provenance census names no store site |
 
-**65 of the 232 interface tables are stored inside a class constructor and 42 of those are the member-held tables the field already names, so that channel is the member-field channel read end to end; 16 more are stored by a body a constructor calls, 12 of them anonymous and 8 owed a per-body read.**
+**69 of the 232 interface tables are stored inside a class constructor and 46 of those are the member-held tables the field already names, so that channel is the member-field channel read end to end; 12 more are stored by a body a constructor calls, 12 of them anonymous and 8 owed a per-body read.**
 
 | table | slots | how it is stored | the class that builds it | what the constructor puts in `ecx` |
 |---|---|---|---|---|
@@ -1821,7 +1823,7 @@ it.
 | `stub` | 298 | 33 |
 | `pure` | 38 | 1 |
 
-**The 86 owed representatives hold 905 slots: 163 mapped over 140 distinct bodies, 323 U40 gap heads, 83 outside the map, 298 stubs and 38 purecalls; 32 mapped slots carry a name the map holds and 16 bodies are held by two or more representatives.**
+**The 86 owed representatives hold 905 slots: 163 mapped over 140 distinct bodies, 323 U40 gap heads, 83 outside the map, 298 stubs and 38 purecalls; 33 mapped slots carry a name the map holds and 16 bodies are held by two or more representatives.**
 
 | body | name | representatives that hold it |
 |---|---|---|

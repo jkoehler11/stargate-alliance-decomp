@@ -12,7 +12,7 @@ array,0x00066612,Core_UnObj,read 0x006c2188,"mov ecx,ds:0x006c2188"
 array,0x00069c32,Core_UnObj,address 0x006c2188,"mov ecx,0x006c2188"
 array,0x0006c772,FUN_0006c750,read 0x006c2188,"mov ecx,ds:0x006c2188"
 array,0x0006c862,FUN_0006c750,read 0x006c2188,"mov ecx,ds:0x006c2188"
-array,0x00072272,FUN_00070cb0,read 0x006c2188,"mov ecx,ds:0x006c2188"
+array,0x00072272,UObject_StaticExec,read 0x006c2188,"mov ecx,ds:0x006c2188"
 array,0x00072bce,Core_UnObj,read 0x006c2188,"mov edx,ds:0x006c2188"
 array,0x00072e50,Core_UnObj,read 0x006c2188,"mov edx,ds:0x006c2188"
 array,0x00148257,FUN_00148250,address 0x006c2188,push 0x006c2188
@@ -38,8 +38,8 @@ array,0x00066602,Core_UnObj,read 0x006c218c,"cmp esi,ds:0x006c218c"
 array,0x00069c38,Core_UnObj,write 0x006c218c,"mov ds:0x006c218c,esi"
 array,0x0006c752,FUN_0006c750,read 0x006c218c,"mov eax,ds:0x006c218c"
 array,0x0006c850,FUN_0006c750,read 0x006c218c,"mov esi,ds:0x006c218c"
-array,0x0007224d,FUN_00070cb0,read 0x006c218c,"mov eax,ds:0x006c218c"
-array,0x0007234a,FUN_00070cb0,read 0x006c218c,"mov ecx,ds:0x006c218c"
+array,0x0007224d,UObject_StaticExec,read 0x006c218c,"mov eax,ds:0x006c218c"
+array,0x0007234a,UObject_StaticExec,read 0x006c218c,"mov ecx,ds:0x006c218c"
 array,0x00072bc2,Core_UnObj,read 0x006c218c,"mov esi,ds:0x006c218c"
 array,0x00072e4a,Core_UnObj,read 0x006c218c,"mov esi,ds:0x006c218c"
 array,0x0005280a,LinkerLoadGame_vt31,read 0x006c2190,"mov eax,ds:0x006c2190"
@@ -139,11 +139,11 @@ flag,0x00174477,MeshEmitter_vt39,dword,opcode 8b 95 disp32 0x498
 flag,0x00180180,ANavigationPoint_addReachSpecs,dword,opcode 8b 88 disp32 0x498
 flag,0x001802ce,ANavigationPoint_addReachSpecs,dword,opcode 8b 88 disp32 0x498
 flag,0x001807cf,-,dword,opcode 8b 88 disp32 0x498
-flag,0x0018fe7d,FUN_0018fdc0,dword,opcode 8b 85 disp32 0x498
+flag,0x0018fe7d,FPathBuilder_undefinePaths,dword,opcode 8b 85 disp32 0x498
 flag,0x00190022,FUN_0018fef0,dword,opcode 8b 83 disp32 0x498
 flag,0x00192a08,-,dword,opcode 8b 82 disp32 0x498
 flag,0x001d8f08,Core_UnClass,dword,opcode 8b bf disp32 0x498
-flag,0x0020c3f0,FUN_0020c3c0,dword,opcode f7 81 disp32 0x498
+flag,0x0020c3f0,AActor_execShouldBeHidden,dword,opcode f7 81 disp32 0x498
 flag,0x00212b82,execPlaySound,dword,opcode f7 80 disp32 0x498
 flag,0x00245ac1,SpriteEmitter_vt30,byte,opcode 8a 8e disp32 0x498
 flag,0x00246286,SpriteEmitter_vt40,byte,opcode 8a 85 disp32 0x498

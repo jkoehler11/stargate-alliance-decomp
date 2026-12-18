@@ -125,11 +125,11 @@ access,0x00174477,MeshEmitter_vt39,"dword mov edx,[ebp+0x498]",aligned
 access,0x00180180,ANavigationPoint_addReachSpecs,"dword mov ecx,[eax+0x498]",aligned
 access,0x001802ce,ANavigationPoint_addReachSpecs,"dword mov ecx,[eax+0x498]",aligned
 access,0x001807cf,-,"dword mov ecx,[eax+0x498]",unmapped
-access,0x0018fe7d,FUN_0018fdc0,"dword mov eax,[ebp+0x498]",aligned
+access,0x0018fe7d,FPathBuilder_undefinePaths,"dword mov eax,[ebp+0x498]",aligned
 access,0x00190022,FUN_0018fef0,"dword mov eax,[ebx+0x498]",aligned
 access,0x00192a08,-,"dword mov eax,[edx+0x498]",unmapped
 access,0x001d8f08,Core_UnClass,"dword mov edi,[edi+0x498]",aligned
-access,0x0020c3f0,FUN_0020c3c0,"dword test [ecx+0x498],0x400000",aligned
+access,0x0020c3f0,AActor_execShouldBeHidden,"dword test [ecx+0x498],0x400000",aligned
 access,0x00212b82,execPlaySound,"dword test [eax+0x498],0x80000",aligned
 access,0x002188a3,FUN_00218680,"dword test [eax+0x498],ebx",aligned
 access,0x00245ac1,SpriteEmitter_vt30,"byte mov ecx8,[esi+0x498]",aligned

@@ -163,9 +163,9 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x004ebb00,0x004ebb00,2,0x000c33d0,,,gap,no-close,,,,,,gap-head
 0x004ebb00,0x004ebb00,3,0x000c1d50,Engine_UnActCol,597,mapped,,yes,appAssertFailed FUN_00062e20 FUN_000574d0 FUN_000c1cc0 FUN_0007e450,FUN,%s moved without proper hashing,,mapped-named
 0x004ebb00,0x004ebb00,4,0x000c2a30,,,gap,body,,,,,,gap-head
-0x004ebb00,0x004ebb00,5,0x000c1fb0,Engine_UnActCol,878,mapped,,yes,FUN_000c3880 appAssertFailed FUN_00055df0,FUN,,,mapped-named
-0x004ebb00,0x004ebb00,6,0x000c2320,FUN_000c2320,846,mapped,,no,FUN_000c3880 FUN_00055df0,FUN,,,mapped-unnamed
-0x004ebb00,0x004ebb00,7,0x000c2670,Engine_UnActCol,947,mapped,,yes,appAssertFailed FUN_000c1cc0 FUN_000c1b60 FUN_00055df0,FUN,,,mapped-named
+0x004ebb00,0x004ebb00,5,0x000c1fb0,Engine_UnActCol,878,mapped,,yes,FUN_000c3880 appAssertFailed FMemStack_AllocateNewChunk,FUN FMemStack,,,mapped-named
+0x004ebb00,0x004ebb00,6,0x000c2320,FUN_000c2320,846,mapped,,no,FUN_000c3880 FMemStack_AllocateNewChunk,FUN FMemStack,,,mapped-unnamed
+0x004ebb00,0x004ebb00,7,0x000c2670,Engine_UnActCol,947,mapped,,yes,appAssertFailed FUN_000c1cc0 FUN_000c1b60 FMemStack_AllocateNewChunk,FUN FMemStack,,,mapped-named
 0x004ebb00,0x004ebb00,8,0x000c1c20,,,gap,island,,,,,,gap-head
 0x004ebb00,0x004ebb00,9,0x000c1c90,,,gap,island,,,,,,gap-head
 0x004ebb00,0x004ebb00,10,0x000c1ca0,,,gap,island,,,,,,gap-head
@@ -257,7 +257,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x00510f78,0x00510f78,12,0x002783d0,FUN_002783d0,6,stub,,,,,,,stub
 0x00510f78,0x00510f78,13,0x002783d0,FUN_002783d0,6,stub,,,,,,,stub
 0x00510f78,0x00510f78,14,0x00018b70,FUN_00018b70,5,stub,,,,,,,stub
-0x00510f78,0x00510f78,15,0x001e9a30,FUN_001e9a30,2075,mapped,,no,__allmul FUN_0014e5e0 Core_UnCache FUN_00279fd0 FUN_0008abb0 FUN_000c50f0,FUN Core Engine,,,mapped-unnamed
+0x00510f78,0x00510f78,15,0x001e9a30,FUN_001e9a30,2075,mapped,,no,__allmul FUN_0014e5e0 Core_UnCache FUN_00279fd0 FUN_0008abb0 FUN_000c50f0,FUN Core Engine FMemStack,,,mapped-unnamed
 0x00510f78,0x00510f78,16,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
 0x00510f78,0x00510f78,17,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x005113b0,0x005113b0,0,0x0017d5f0,FUN_0017d5f0,33,mapped,,no,FUN_0017c650,FUN,,,mapped-unnamed
@@ -283,7 +283,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x005124a4,0x005124a4,8,0x00185dc0,,,gap,body,,,,,,gap-head
 0x005124a4,0x005124a4,9,0x00183fc0,,,gap,island,,,,,,gap-head
 0x005124a4,0x005124a4,10,0x00185e20,,,outside,,,,,,,outside
-0x005124a4,0x005124a4,11,0x00186a10,FUN_00186a10,294,mapped,,no,FUN_00185eb0 FUN_00185e30 FUN_000574d0 Core_UnTemplate,FUN Core,Octree Warning: Actor %s not in sync with Octree.,,mapped-unnamed
+0x005124a4,0x005124a4,11,0x00186a10,FCollisionOctree_CheckActorLocations,294,mapped,,yes,FUN_00185eb0 FUN_00185e30 FUN_000574d0 Core_UnTemplate,FUN Core,Octree Warning: Actor %s not in sync with Octree.,,mapped-named
 0x00516fa8,0x00516fa8,0,0x001ddd50,FUN_001ddd50,33,mapped,,no,FUN_001d4070,FUN,,,mapped-unnamed
 0x00516fa8,0x00516fa8,1,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
 0x00516fa8,0x00516fa8,2,0x003e5501,__purecall,20,pure,,,,,,,pure
@@ -296,7 +296,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x00516fa8,0x00516fa8,9,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x00516fd4,0x00516fd4,0,0x001ddd80,FUN_001ddd80,33,mapped,,no,FUN_001d4cf0,FUN,,,mapped-unnamed
 0x00516fd4,0x00516fd4,1,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
-0x00516fd4,0x00516fd4,2,0x001d9fa0,FUN_001d9fa0,1880,mapped,,no,Engine_UnMaterial FUN_0016d990 Core_UnObjBas FUN_00085ea0 FUN_001f4450 FUN_00086c50,Engine FUN Core,Engine,,mapped-unnamed
+0x00516fd4,0x00516fd4,2,0x001d9fa0,FUN_001d9fa0,1880,mapped,,no,Engine_UnMaterial FUN_0016d990 Core_UnObjBas FUN_00085ea0 FUN_001f4450 FUN_00086c50,Engine FUN Core FStatGraph,Engine,,mapped-unnamed
 0x00516fd4,0x00516fd4,3,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
 0x00516fd4,0x00516fd4,4,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x00516fd4,0x00516fd4,5,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub

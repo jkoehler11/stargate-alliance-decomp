@@ -21,11 +21,11 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x002f6033,0x002f6020,FUN_002f6020,(unnamed),object-head,field,"mov eax,[ecx]",+0x268,,,,,,,field-of-holder+0x268,
 0x002f6061,0x002f6050,FUN_002f6050,(unnamed),object-head,field,"mov eax,[ecx]",+0x268,,,,,,,field-of-holder+0x268,
 0x002f60d1,0x002f60c0,UGUIController_Destroy,(other named),object-head,field,"mov eax,[ecx]",+0x268,GUIController,0x00538d50,0x002f7e10,UGUIController_NativeKeyType,,,field-of-holder+0x268,
-0x002f7cc1,0x002f7c90,FUN_002f7c90,(unnamed),object-head,field,"mov eax,[ecx]",+0x268,,,,,,,field-of-holder+0x268,
+0x002f7cc1,0x002f7c90,UGUIController_execResetDesigner,(other named),object-head,field,"mov eax,[ecx]",+0x268,,,,,,,field-of-holder+0x268,
 0x002f98ef,0x002f98c0,FUN_002f98c0,(unnamed),object-head,field,"mov eax,[ecx]",+0x268,,,,,,,field-of-holder+0x268,
 0x002ed1a7,0x002ecfb0,FUN_002ecfb0,(unnamed),object-head,field,"mov edx,[ecx]",+0x284,GUITabControl,0x00536e30,0x002ecfb0,FUN_002ecfb0,,,field-of-holder+0x284,
 0x0023dcbd,0x0023dbe0,Engine_UnSkeletalMeshCollision,Engine,object-head,field,"mov edx,[edi]",+0x334,SkeletalMesh,0x0051c310,0x0023dbe0,Engine_UnSkeletalMeshCollision,,,field-of-holder+0x334,
-0x0021665f,0x00216600,FUN_00216600,(unnamed),object-head,field,"mov eax,[ecx]",+0x38,,,,,,,field-of-holder+0x38,
+0x0021665f,0x00216600,APlayerController_execGetServerNetworkAddress,(other named),object-head,field,"mov eax,[ecx]",+0x38,,,,,,,field-of-holder+0x38,
 0x00317b66,0x00317b40,USGScreenEmissiveWithBloom_PostRender,(other named),object-head,field,"mov eax,[ecx]",+0x3c,SGScreenEmissiveWithBloom,0x004c80a8,0x00317b40,USGScreenEmissiveWithBloom_PostRender,,,field-of-holder+0x3c,
 0x003197d3,0x003197a0,USGScreenSniperOverlay_PostRender,(other named),object-head,field,"mov edx,[ecx]",+0x3c,SGScreenSniperOverlay,0x004c7d98,0x003197a0,USGScreenSniperOverlay_PostRender,,,field-of-holder+0x3c,
 0x000d431c,0x000d41e0,FUN_000d41e0,(unnamed),object-head,field,"mov edx,[ecx]",+0x4,,,,,,,field-of-holder+0x4,
@@ -55,8 +55,8 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x00139174,0x00139030,Engine_UnGame,Engine,object-head,call-result,"mov edx,[eax]",,GameEngine,0x00509438,0x00020f00,FUN_00020f00,yes,,receiver-call-result,yes
 0x001843b6,0x00184270,FUN_00184270,(unnamed),object-head,call-result,"mov edx,[eax]",+0xd8,,,,,,,receiver-call-result,
 0x00184a32,0x001848e0,FUN_001848e0,(unnamed),object-head,call-result,"mov edx,[eax]",+0xd8,,,,,,,receiver-call-result,
-0x0020fbba,0x0020fa10,FUN_0020fa10,(unnamed),object-head,call-result,"mov edx,[eax]",+0xd8,,,,,,,receiver-call-result,
-0x002165a8,0x00216500,FUN_00216500,(unnamed),object-head,call-result,"mov edx,[eax]",,,,,,,,receiver-call-result,
+0x0020fbba,0x0020fa10,AActor_execTraceThisActor,(other named),object-head,call-result,"mov edx,[eax]",+0xd8,,,,,,,receiver-call-result,
+0x002165a8,0x00216500,APlayerController_execGetPlayerNetworkAddress,(other named),object-head,call-result,"mov edx,[eax]",,,,,,,,receiver-call-result,
 0x0030787b,0x003077c0,FUN_003077c0,(unnamed),object-head,call-result,"mov eax,[edi]",,,,,,,,receiver-call-result,
 0x00308f53,0x00308cc0,Gui_UnUIXInteraction,Gui,object-head,call-result,"mov edx,[esi]",,,,,,,,receiver-call-result,
 0x000365d2,0x000360b0,Core_UFactory,Core,stack,frame,"mov eax,[esp+0x30]",,,,,,,,receiver-frame,yes
@@ -79,9 +79,9 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x0023df80,0x0023dbe0,Engine_UnSkeletalMeshCollision,Engine,object-head,stack,"mov edx,[ecx]",+0x40,SkeletalMesh,0x0051c310,0x0023dbe0,Engine_UnSkeletalMeshCollision,,,receiver-stack,
 0x002f73de,0x002f7360,FUN_002f7360,(unnamed),object-head,stack,"mov eax,[esi]",+0x10,GUIMultiComponent,0x00536730,0x002f71a0,FUN_002f71a0,,,receiver-stack,
 0x0010a2a9,0x00109fa0,Engine_UnChan,Engine,object-head,this,"mov edx,[esi]",,,,,,,,receiver-this,
-0x0020e9f2,0x0020e9a0,FUN_0020e9a0,(unnamed),object-head,this,"mov edx,[edi]",,,,,,,,receiver-this,
-0x002eca56,0x002ec9e0,FUN_002ec9e0,(unnamed),object-head,this,"mov edx,[edi]",,,,,,,,receiver-this,
-0x002f2d55,0x002f2cb0,FUN_002f2cb0,(unnamed),object-head,this,"mov eax,[edi]",,,,,,,,receiver-this,
+0x0020e9f2,0x0020e9a0,AActor_execIsJoinedTo,(other named),object-head,this,"mov edx,[edi]",,,,,,,,receiver-this,
+0x002eca56,0x002ec9e0,UGUIScrollingPanel_execRender,(other named),object-head,this,"mov edx,[edi]",,,,,,,,receiver-this,
+0x002f2d55,0x002f2cb0,UGUIMenuOption_execDraw,(other named),object-head,this,"mov eax,[edi]",,,,,,,,receiver-this,
 0x001583ce,0x00156ee0,Engine_UnLevAct,Engine,object-head,unknown,"mov edx,[ebx]",+0x0,Level,0x0050e8b0,0x0015cf20,Level_vt31,,,receiver-unknown,
 0x001f001e,0x001ee690,Core_UnTemplate,Core,object-head,unknown,"mov eax,[ebx]",+0x0,,,,,,,receiver-unknown,yes
 0x001f029f,0x001ee690,Core_UnTemplate,Core,object-head,unknown,"mov edx,[ebx]",+0x0,,,,,,,receiver-unknown,yes

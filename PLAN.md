@@ -25811,3 +25811,21 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   committed CSV, and the tool only wrote the page together with `--xbe`.
 - **Not in this change.** Non-virtual functions, the `_vt<slot>` placeholders, and UT2004 3369 (U76). No name here claims
   a matching tier.
+
+### Execution notes (2026-12-18, 1,087 more names: registration records, destructor slots and unique literals)
+
+- **Task.** PLAN 4.8's naming after the class-table pass: the bodies a table's stock twin cannot name.
+- **The change.** `tools/lineage-body-names.py` (`make lineage-body-names`, `APPLY=1` renames) adds three rules.
+  **registration**: a native's record pairs `int<Class>exec<Function>` with its body, so the image states the name;
+  531 registered natives were still `FUN_*`. **destructor**: slot 3 of a class table is the deleting destructor, and its
+  scalar shape calls the destructor. **literal**: a wide string in exactly one body on each side pairs the two.
+  Overrides say `registered:` or `inferred:`, and `tools/native-summary.py` counts the two apart.
+- **Measured** (`make lineage-body-names SG1_DUMP=... UE2RT=... APPLY=1`): 1,076 rows renamed. `make class-ctors` then
+  names 11 constructors whose bases now have names. 9,440 -> **10,527 of 16,909 (62.26%)**.
+- **Controls.** Destructor: the called body already had a destructor name on 406 of 430, and it is `dtor_` plus the same class on all
+  406. Literal: 122 of 123 agree with a name from another rule (class tables or registration records). The one that does
+  not is refused.
+- **Tried and dropped.** Pairing the calls of two matched bodies in order agrees with a known name on 12 of 17 callees.
+- **Regenerated** in dependency order. The 274 `add` rows of `symbols/xbe_boundaries.csv` take the new names, because
+  `make boundaries` refuses a row that disagrees with the map. `inventory/body_names.csv` is left alone, as before.
+- **Not in this change.** The 70 `Native_<index>` and the `<Class>_vt<slot>` placeholders, and UT2004 3369 (U76).
