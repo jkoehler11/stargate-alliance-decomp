@@ -132,34 +132,33 @@ they differ on 5 bodies, all 3 to 5 bytes long and shared by several methods, wh
 <!-- generated:lineage-ut2004-names -->
 | rule | verdict | bodies |
 |---|---|---:|
-| class table | named | 669 |
+| class table | named | 671 |
 | class table | slot placeholder in the map | 549 |
 | class table | refused: stock slot not exported | 494 |
 | class table | not in the function map | 116 |
-| class table | already named | 91 |
+| class table | already named | 92 |
 | class table | refused: posterior | 41 |
 | class table | refused: folded across methods | 21 |
 | class table | refused: folded across classes | 6 |
 | class table | refused: name claimed twice | 6 |
 | class table | refused: thunk | 5 |
-| class table | refused: literal disagrees | 3 |
-| literal | refused: no exported name | 395 |
-| literal | named | 179 |
-| literal | already named | 135 |
-| literal | named by its registration | 82 |
-| literal | refused: literals point at two functions | 35 |
-| literal | refused: instruction counts differ | 32 |
+| literal | refused: no exported name | 391 |
+| literal | named | 203 |
+| literal | already named | 143 |
+| literal | named by its registration | 88 |
+| literal | refused: instruction counts differ | 30 |
 | literal | refused: name claimed twice | 6 |
-| literal | refused: two bodies point at the function | 2 |
+| literal | refused: two bodies point at the function | 4 |
 | literal | refused: another rule disagrees | 1 |
+| literal | refused: literals point at two functions | 1 |
 | literal | refused: the references disagree | 1 |
 
 | control | agree | disagree |
 |---|---:|---:|
 | class table: the same body against UE2 Runtime 2226 | 1216 | 5 |
-| literal: the same body against UE2 Runtime 2226 | 289 | 3 |
-| literal: the 2226 class tables or a registration record | 178 | 1 |
-| class table: literals, alignment shifted by 0 | 135 | 3 |
+| literal: the same body against UE2 Runtime 2226 | 308 | 3 |
+| literal: the 2226 class tables or a registration record | 189 | 1 |
+| class table: literals, alignment shifted by 0 | 138 | 0 |
 | class table: literals, alignment shifted by -2 | 0 | 138 |
 | class table: literals, alignment shifted by -1 | 0 | 138 |
 | class table: literals, alignment shifted by 1 | 0 | 130 |

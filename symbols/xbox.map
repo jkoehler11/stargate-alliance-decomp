@@ -2658,7 +2658,7 @@
 0x000b2ce0 FUN_000b2ce0                                   36 
 0x000b2d70 FUN_000b2d70                                  828 
 0x000b30b0 FUN_000b30b0                                 1995 
-0x000b3880 FUN_000b3880                                 1281 
+0x000b3880 TLIPSincController_FinalBlend                1281 
 0x000b3db0 FUN_000b3db0                                   54 
 0x000b3df0 TLIPSincTalkerList_Remove                     107 
 0x000b3e60 FUN_000b3e60                                   56 
@@ -4485,7 +4485,7 @@
 0x00132a80 GameEngine_vt39                               141 
 0x00132b10 UGameEngine_AddMD5                            852 
 0x00132e70 FUN_00132e70                                  979 
-0x00133250 FUN_00133250                                 4457 
+0x00133250 UGameEngine_Draw                             4457 
 0x001343c0 FUN_001343c0                                  518 
 0x001345d0 Engine_UnGame                                 188 
 0x00134690 UGameEngine_CheckForRogues                    311 
@@ -7338,7 +7338,7 @@
 0x002530f0 FUN_002530f0                                  893 
 0x00253470 FStats_UpdateString                           860 
 0x002537d0 FUN_002537d0                                  376 
-0x00253950 FUN_00253950                                10542 
+0x00253950 FEngineStats_Init                           10542 
 0x00256280 FStats_Render                               38723 
 0x0025fa20 FUN_0025fa20                                  314 
 0x0025fb60 FUN_0025fb60                                  304 
@@ -8366,7 +8366,7 @@
 0x002d1030 FUN_002d1030                                 1081 
 0x002d1480 ctor_TcpLink                                   25 
 0x002d14a0 IpDrv_TcpLink                                 180 
-0x002d1560 FUN_002d1560                                  708 
+0x002d1560 ATcpLink_CheckConnectionQueue                 708 
 0x002d1830 TcpLink_vt35                                  415 
 0x002d1a00 FUN_002d1a00                                  220 
 0x002d1ae0 FUN_002d1ae0                                  220 
@@ -8381,7 +8381,7 @@
 0x002d2190 TcpipConnection_vt31                           58 
 0x002d21d0 UTcpipConnection_LowLevelDescribe             252 
 0x002d22d0 TcpNetDriver_vt32                              39 
-0x002d2300 FUN_002d2300                                  943 
+0x002d2300 UTcpNetDriver_InitBase                        943 
 0x002d27b0 TcpNetDriver_vt35                             221 
 0x002d2890 FUN_002d2890                                  407 
 0x002d2a30 IpDrv_TcpNetDriver                            183 
@@ -8673,7 +8673,7 @@
 0x002ec5b0 UGUITabButton_MousePressed                    228 
 0x002ec6a0 UGUITabButton_MouseReleased                    75 
 0x002ec6f0 UGUITabPanel_PreDraw                           52 
-0x002ec730 FUN_002ec730                                  321 
+0x002ec730 UGUITitleBar_PreDraw                          321 
 0x002ec880 Gui_UnGUI                                     176 
 0x002ec930 Gui_UnGUI                                     176 
 0x002ec9e0 UGUIScrollingPanel_execRender                 146 
@@ -8982,8 +8982,8 @@
 0x002fb120 UGUIComponent_execGetReferencedObjects        215 
 0x002fb200 GUIMultiComponent_vt48                        118 
 0x002fb280 UGUIMultiComponent_SpecialHit                  96 
-0x002fb2e0 FUN_002fb2e0                                 5223 
-0x002fc750 FUN_002fc750                                 3429 
+0x002fb2e0 UGUIController_RenderDesignMode              5223 
+0x002fc750 UGUIController_DesignKeyEvent                3429 
 0x002fd640 GUIController_vt32                           1601 
 0x002fdcf0 GUIController_vt35                           1800 
 0x002fe400 UGUIController_execSetMoveControl             101 

@@ -46,7 +46,7 @@ address,size,name,evidence,callers
 0x000d8110,950,ALevelInfo_GetOptimizedRepList,KarmaGravScale | KarmaTimeScale,
 0x0013be80,48307,Core_UnClass,UKarmaParams | UKarmaParamsCollision | UKarmaParamsRBFull | UKarmaParamsSkel,
 0x0024af30,809,UStaticMesh_StaticConstructor,UseSimpleKarmaCollision,
-0x00253950,10542,FUN_00253950,  PostKarmaStep |   PreKarmaStep | Karma | physKarma,0x001226a0
+0x00253950,10542,FEngineStats_Init,  PostKarmaStep |   PreKarmaStep | Karma | physKarma,0x001226a0
 0x00256280,38723,FStats_Render,- Karma --------,0x001daed0
 0x00260b90,94,Engine_UnSVehicle,Physics == PHYS_Karma || Physics == PHYS_None,
 0x00260bf0,269,Engine_UnSVehicle,Physics == PHYS_Karma || Physics == PHYS_None,

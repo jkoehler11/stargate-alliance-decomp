@@ -341,9 +341,9 @@ slot31,0x00121350,Engine_UnEngine_InitAudio,316,Engine,.text,0x001213c4,call [ed
 slot31,0x00000000,,0,,.text,0x0012a753,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x001323c0,GameEngine_vt61,284,Engine,.text,0x0013243b,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x001323c0,GameEngine_vt61,284,Engine,.text,0x0013244b,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x00133250,FUN_00133250,4457,,.text,0x0013352e,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
-slot31,0x00133250,FUN_00133250,4457,,.text,0x0013389e,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
-slot31,0x00133250,FUN_00133250,4457,,.text,0x00133a31,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
+slot31,0x00133250,UGameEngine_Draw,4457,Engine,.text,0x0013352e,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
+slot31,0x00133250,UGameEngine_Draw,4457,Engine,.text,0x0013389e,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
+slot31,0x00133250,UGameEngine_Draw,4457,Engine,.text,0x00133a31,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
 slot31,0x00136e60,Engine_UnGame,2410,Engine,.text,0x001375b5,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00139030,Engine_UnGame,3348,Engine,.text,0x00139174,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
 slot31,0x00139030,Engine_UnGame,3348,Engine,.text,0x00139b3c,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88

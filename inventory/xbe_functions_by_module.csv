@@ -1,12 +1,12 @@
 module,functions,named_from_asserts,bytes,mean_size
-(unnamed),6250,0,1640313,262.5
-(other named),5543,5543,966059,174.3
-Engine,2843,2843,901737,317.2
+(unnamed),6242,0,1613409,258.5
+(other named),5545,5545,977882,176.4
+Engine,2844,2844,906194,318.6
 Core,1022,1022,451664,441.9
-Gui,359,359,68739,191.5
+Gui,362,362,77712,214.7
 (dispatch: declared),273,273,84397,309.1
 stargategame,165,165,34022,206.2
-IpDrv,128,128,30028,234.6
+IpDrv,130,130,31679,243.7
 stargatevehicles,70,70,19455,277.9
 Fire,62,62,9436,152.2
 XboxAudio,54,54,18323,339.3

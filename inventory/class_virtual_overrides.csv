@@ -549,7 +549,7 @@ override,GUITabControl,GUI,0x00536e30,63,GUIMultiComponent,0x00536730,63,53,0x00
 class-slot,GUITabPanel,GUI,0x00536a30,63,GUIPanel,0x00536830,63,3,0x002f4040,0x002f3f20,deleting_dtor_GUITabPanel,deleting_dtor_GUIPanel,33
 override,GUITabPanel,GUI,0x00536a30,63,GUIPanel,0x00536830,63,30,0x002ec6f0,0x002fab10,UGUITabPanel_PreDraw,UGUIMultiComponent_PreDraw,52
 class-slot,GUITitleBar,GUI,0x00537418,58,GUIComponent,0x00536648,58,3,0x002f4740,0x002f3dc0,deleting_dtor_GUITitleBar,deleting_dtor_GUIComponent,33
-override,GUITitleBar,GUI,0x00537418,58,GUIComponent,0x00536648,58,30,0x002ec730,0x002f9e20,FUN_002ec730,Core_UnTemplate,321
+override,GUITitleBar,GUI,0x00537418,58,GUIComponent,0x00536648,58,30,0x002ec730,0x002f9e20,UGUITitleBar_PreDraw,Core_UnTemplate,321
 override,GUITitleBar,GUI,0x00537418,58,GUIComponent,0x00536648,58,31,0x002ed320,0x002f6420,UGUITitleBar_Draw,UGUIComponent_Draw,251
 class-slot,GUIVertGripButton,GUI,0x005378a0,58,GUIButton,0x00537500,58,3,0x002f4a80,0x002f4830,deleting_dtor_GUIVertGripButton,deleting_dtor_GUIButton,33
 class-slot,GUIVertList,GUI,0x005393d8,59,GUIListBase,0x005392e8,59,3,0x00306450,0x003063b0,deleting_dtor_GUIVertList,deleting_dtor_GUIListBase,33
@@ -565,7 +565,7 @@ override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,10,0x001321e0,0x00
 override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,11,0x00132240,0x00120c80,GameEngine_vt11,UEngine_Serialize,61
 override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,30,0x0013b040,0x003e5501,UGameEngine_Tick,__purecall,3472
 override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,32,0x00139030,0x001226a0,Engine_UnGame,UEngine_Init,3348
-override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,38,0x00133250,0x003e5501,FUN_00133250,__purecall,4457
+override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,38,0x00133250,0x003e5501,UGameEngine_Draw,__purecall,4457
 override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,39,0x00132a80,0x003e5501,GameEngine_vt39,__purecall,141
 override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,40,0x00132370,0x003e5501,GameEngine_vt40,__purecall,33
 override,GameEngine,Engine,0x00509438,66,Engine,0x005040d0,56,41,0x00132360,0x003e5501,GameEngine_vt41,__purecall,3

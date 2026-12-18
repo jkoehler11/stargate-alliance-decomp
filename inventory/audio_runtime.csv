@@ -22,7 +22,7 @@ register,0x0002eb90,Audio/StoppedSounds,the group and the name are pushed as wid
 register-body,0x0002e900,XboxAudio_RegisterCounters (691 bytes),"8 registrations, two literals each; counter block 0x007b5dd8"
 cache,0x007b5df4,"0x007b5df4, 0x007b5ec8, 0x007b5ecc","the .data globals the body reads in its own right: the once-only flag, and on the second-instance path the cached ids and their count"
 counter-ref,0x007b5dd8,FUN_002b0770@0x002b0770 (20 sites),"FUN_002b0770 (4294 bytes, (unnamed)): 20 reference(s), first at 0x002b08e4 `mov    ecx,0x7b5dd8`"
-counter-ref,0x007b5dd8,FUN_00253950@0x00253950 (12 sites),"FUN_00253950 (10542 bytes, (unnamed)): 12 reference(s), first at 0x00253aa0 `mov    ecx,0x7b5dd8`"
+counter-ref,0x007b5dd8,FEngineStats_Init@0x00253950 (12 sites),"FEngineStats_Init (10542 bytes, (other named)): 12 reference(s), first at 0x00253aa0 `mov    ecx,0x7b5dd8`"
 counter-ref,0x007b5dd8,XboxAudio_RegisterCounters@0x0002e900 (2 sites),"XboxAudio_RegisterCounters (691 bytes, XboxAudio): 2 reference(s), first at 0x0002ea74 `mov    ecx,0x7b5dd8`"
 counter-ref,0x007b5dd8,FUN_000e38e0@0x000e38e0 (1 site),"FUN_000e38e0 (484 bytes, (unnamed)): 1 reference(s), first at 0x000e3a54 `mov    ecx,0x7b5dd8`"
 counter-ref,0x007b5dfc,FUN_002bc350@0x002bc350 (6 sites),"FUN_002bc350 (5022 bytes, (unnamed)): 6 reference(s), first at 0x002bc358 `mov    edx,DWORD PTR ds:0x7b5dfc`"

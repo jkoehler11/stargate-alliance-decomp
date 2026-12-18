@@ -163,7 +163,7 @@ class table,0x000394a0,29,State,10,UState,10,1.0000,stock method,?Destroy@UState
 class table,0x000394c0,83,State,11,UState,11,1.0000,stock method,?Serialize@UState@@UAEXAAVFArchive@@@Z,,,,UState_Serialize,agree,named
 class table,0x00039520,644,Class,23,UClass,23,1.0000,stock method,?Register@UClass@@UAEXXZ,,,,UClass_Register,agree,already named
 class table,0x000397b0,67,Class,9,UClass,9,1.0000,stock method,?PostLoad@UClass@@UAEXXZ,,,,UClass_PostLoad,agree,already named
-class table,0x000398e0,1380,Struct,40,UStruct,38,0.9997,stock method,?SerializeExpr@UStruct@@UAE?AW4EExprToken@@AAHAAVFArchive@@@Z,,,disagree,UStruct_SerializeExpr,agree,refused: literal disagrees
+class table,0x000398e0,1380,Struct,40,UStruct,38,1.0000,stock method,?SerializeExpr@UStruct@@UAE?AW4EExprToken@@AAHAAVFArchive@@@Z,,,agree,UStruct_SerializeExpr,agree,already named
 class table,0x00039f10,283,Function,11,UFunction,11,1.0000,stock method,?Serialize@UFunction@@UAEXAAVFArchive@@@Z,,,,UFunction_Serialize,agree,named
 class table,0x0003a030,283,Function,32,UFunction,30,1.0000,stock method,?Bind@UFunction@@UAEXXZ,,,agree,UFunction_Bind,agree,already named
 class table,0x0003a220,466,Struct,37,UStruct,35,1.0000,stock method,?SerializeBin@UStruct@@UAEXAAVFArchive@@PAEH@Z,,,agree,UStruct_SerializeBin,agree,named
@@ -727,7 +727,7 @@ class table,0x000e6800,75,BeamEmitter,18,UBeamEmitter,18,1.0000,stock method,?Po
 class table,0x000e6850,225,BeamEmitter,30,UBeamEmitter,28,1.0000,stock method,?Initialize@UBeamEmitter@@UAEXH@Z,,,,UBeamEmitter_Initialize,agree,named
 class table,0x000e6940,439,BeamEmitter,33,UBeamEmitter,31,1.0000,stock method,?Scale@UBeamEmitter@@UAEXM@Z,,,,UBeamEmitter_Scale,agree,slot placeholder in the map
 class table,0x000e6b00,5427,BeamEmitter,36,UBeamEmitter,34,1.0000,stock method,?SpawnParticle@UBeamEmitter@@UAEXHMHHABVFVector@@@Z,,,agree,UBeamEmitter_SpawnParticle,agree,slot placeholder in the map
-class table,0x000e8060,3240,BeamEmitter,41,UBeamEmitter,39,0.9998,stock method,?UpdateBeamLength@UBeamEmitter@@UAEXM@Z,,,,UBeamEmitter_UpdateBeamLength,,named
+class table,0x000e8060,3240,BeamEmitter,41,UBeamEmitter,39,0.9999,stock method,?UpdateBeamLength@UBeamEmitter@@UAEXM@Z,,,,UBeamEmitter_UpdateBeamLength,,named
 class table,0x000e8d10,,BeamEmitter,37,UBeamEmitter,35,1.0000,stock method,?UpdateParticles@UBeamEmitter@@UAEHM@Z,,,,UBeamEmitter_UpdateParticles,agree,not in the function map
 class table,0x000e90e0,53,BeamEmitter,31,UBeamEmitter,29,1.0000,stock method,?CleanUp@UBeamEmitter@@UAEXXZ,,,,UBeamEmitter_CleanUp,agree,named
 class table,0x000e9120,251,BeamEmitter,40,UBeamEmitter,38,0.9999,stock method,?UpdateActorHitList@UBeamEmitter@@UAEXXZ,,,,UBeamEmitter_UpdateActorHitList,agree,named
@@ -754,11 +754,11 @@ class table,0x000fcf80,60,Client,31,UClient,29,0.9991,stock method,?Flush@UClien
 class table,0x000fcfc0,58,Client,32,UClient,30,0.9626,stock method,?UpdateGamma@UClient@@UAEXXZ,,,,UClient_UpdateGamma,,refused: posterior
 class table,0x000fd000,48,Client,33,UClient,31,0.9188,stock method,?RestoreGamma@UClient@@UAEXXZ,,,,UClient_RestoreGamma,,refused: posterior
 class table,0x000fde10,32,Client,11,UClient,11,1.0000,stock method,?Serialize@UClient@@UAEXAAVFArchive@@@Z,,,,UClient_Serialize,agree,slot placeholder in the map
-class table,0x000fe480,256,Canvas,34,UCanvas,30,0.5031,stock method,?DrawTile@UCanvas@@UAEXPAVUMaterial@@MMMMMMMMMVFPlane@@1@Z,,,,UCanvas_DrawTile,,refused: posterior
+class table,0x000fe480,256,Canvas,34,UCanvas,30,0.5223,stock method,?DrawTile@UCanvas@@UAEXPAVUMaterial@@MMMMMMMMMVFPlane@@1@Z,,,,UCanvas_DrawTile,,refused: posterior
 class table,0x000fe630,,Canvas,50,UCanvas,47,0.9999,stock method,?SetClip@UCanvas@@UAEXHHHH@Z,,,,UCanvas_SetClip,agree,not in the function map
-class table,0x000fe670,1225,Canvas,31,UCanvas,29,0.9431,stock method,?Update@UCanvas@@UAEXXZ,,,,UCanvas_Update,,refused: posterior
+class table,0x000fe670,1225,Canvas,31,UCanvas,29,0.9409,stock method,?Update@UCanvas@@UAEXXZ,,,,UCanvas_Update,,refused: posterior
 class table,0x000ffda0,1994,Canvas,42,UCanvas,40,1.0000,stock method,?DrawTileStretched@UCanvas@@UAEXPAVUMaterial@@MMMM@Z,,,agree,UCanvas_DrawTileStretched,agree,slot placeholder in the map
-class table,0x00100570,1956,Canvas,47,UCanvas,45,0.9997,stock method,?DrawTileStretchedOrScaled@UCanvas@@UAEXPAVUMaterial@@MMMMMM@Z,,,agree,UCanvas_DrawTileStretchedOrScaled,,slot placeholder in the map
+class table,0x00100570,1956,Canvas,47,UCanvas,45,0.9998,stock method,?DrawTileStretchedOrScaled@UCanvas@@UAEXPAVUMaterial@@MMMMMM@Z,,,agree,UCanvas_DrawTileStretchedOrScaled,,slot placeholder in the map
 class table,0x00100de0,195,Canvas,44,UCanvas,42,1.0000,stock method,?DrawTileBound@UCanvas@@UAEXPAVUMaterial@@MMMM@Z,,,agree,UCanvas_DrawTileBound,agree,slot placeholder in the map
 class table,0x00100eb0,245,Canvas,46,UCanvas,44,1.0000,stock method,?DrawTileScaleBound@UCanvas@@UAEXPAVUMaterial@@MMMM@Z,,,agree,UCanvas_DrawTileScaleBound,agree,slot placeholder in the map
 class table,0x00101090,666,Canvas,45,UCanvas,43,1.0000,stock method,?DrawTileJustified@UCanvas@@UAEXPAVUMaterial@@MMMME@Z,,,agree,UCanvas_DrawTileJustified,agree,named
@@ -769,10 +769,10 @@ class table,0x001019c0,52,Canvas,10,UCanvas,10,1.0000,stock method,?Destroy@UCan
 class table,0x00103c30,260,Canvas,40,UCanvas,38,1.0000,stock method,?ClippedStrLen@UCanvas@@UAEXPAVUFont@@MMAAM1PBG@Z,,,,UCanvas_ClippedStrLen,agree,named
 class table,0x00103d40,162,Canvas,41,UCanvas,39,1.0000,stock method,?ClippedPrint@UCanvas@@UAEXPAVUFont@@MMHPBG@Z,,,,UCanvas_ClippedPrint,agree,named
 class table,0x00104a30,1296,Canvas,39,UCanvas,37,1.0000,stock method,?WrapStringToArray@UCanvas@@UAEXPBGPAV?$TArray@VFString@@@@MPAVUFont@@G@Z,,,,UCanvas_WrapStringToArray,agree,already named
-class table,0x00105300,105,Canvas,36,UCanvas,34,0.9896,stock method,?WrappedStrLenf@UCanvas@@UAAXPAVUFont@@AAH1PBGZZ,,,,UCanvas_WrappedStrLenf,,refused: posterior
-class table,0x00105370,115,Canvas,38,UCanvas,36,0.9962,stock method,?WrappedPrintf@UCanvas@@UAAXPAVUFont@@HPBGZZ,,,,UCanvas_WrappedPrintf,agree,named
-class table,0x001053f0,111,Canvas,35,UCanvas,33,0.9825,stock method,?WrappedStrLenf@UCanvas@@UAAXPAVUFont@@MMAAH1PBGZZ,,,,UCanvas_WrappedStrLenf,,refused: posterior
-class table,0x00105460,121,Canvas,37,UCanvas,35,0.9929,stock method,?WrappedPrintf@UCanvas@@UAAXPAVUFont@@MMHPBGZZ,,,,UCanvas_WrappedPrintf,agree,slot placeholder in the map
+class table,0x00105300,105,Canvas,36,UCanvas,34,0.9894,stock method,?WrappedStrLenf@UCanvas@@UAAXPAVUFont@@AAH1PBGZZ,,,,UCanvas_WrappedStrLenf,,refused: posterior
+class table,0x00105370,115,Canvas,38,UCanvas,36,0.9961,stock method,?WrappedPrintf@UCanvas@@UAAXPAVUFont@@HPBGZZ,,,,UCanvas_WrappedPrintf,agree,named
+class table,0x001053f0,111,Canvas,35,UCanvas,33,0.9822,stock method,?WrappedStrLenf@UCanvas@@UAAXPAVUFont@@MMAAH1PBGZZ,,,,UCanvas_WrappedStrLenf,,refused: posterior
+class table,0x00105460,121,Canvas,37,UCanvas,35,0.9928,stock method,?WrappedPrintf@UCanvas@@UAAXPAVUFont@@MMHPBGZZ,,,,UCanvas_WrappedPrintf,agree,slot placeholder in the map
 class table,0x00106eb0,33,Canvas,3,UCanvas,3,1.0000,stock method,sub_Engine_20190,,,,,,refused: stock slot not exported
 class table,0x00107db0,33,Channel,3,UChannel,3,1.0000,stock method,sub_Engine_8e180,,,,,,refused: stock slot not exported
 class table,0x00108030,40,Channel,30,UChannel,28,1.0000,stock method,?Init@UChannel@@UAEXPAVUNetConnection@@HH@Z,,,,UChannel_Init,agree,slot placeholder in the map
@@ -1223,9 +1223,9 @@ class table,0x00196f60,5,Scout,131,AScout,121,1.0000,stock method,?HurtByVolume@
 class table,0x00198af0,432,Pawn,33,APawn,32,1.0000,stock method,?GetNetPriority@APawn@@UAEMAAVFVector@@0PAVAActor@@MM@Z,,,,APawn_GetNetPriority,agree,named
 class table,0x001992b0,62,Pawn,72,APawn,69,1.0000,stock method,?GetAmbientVolume@APawn@@UAEMM@Z,,,,APawn_GetAmbientVolume,agree,named
 class table,0x001992f0,31,Pawn,128,APawn,118,0.9988,stock method,?SharingVehicleWith@APawn@@UAEHPAV1@@Z,,,,APawn_SharingVehicleWith,,named
-class table,0x00199310,59,Pawn,127,APawn,117,0.7261,stock method,?ReachedDesiredRotation@APawn@@UAEHXZ,,,,APawn_ReachedDesiredRotation,,refused: posterior
+class table,0x00199310,59,Pawn,127,APawn,117,0.7242,stock method,?ReachedDesiredRotation@APawn@@UAEHXZ,,,,APawn_ReachedDesiredRotation,,refused: posterior
 class table,0x00199690,284,Pawn,123,APawn,114,1.0000,stock method,?setMoveTimer@APawn@@UAEXVFVector@@@Z,,,,APawn_setMoveTimer,,named
-class table,0x00199a30,2030,Pawn,125,APawn,116,0.9928,stock method,?rotateToward@APawn@@UAEXPAVAActor@@VFVector@@@Z,,,,APawn_rotateToward,agree,named
+class table,0x00199a30,2030,Pawn,125,APawn,116,1.0000,stock method,?rotateToward@APawn@@UAEXPAVAActor@@VFVector@@@Z,,,,APawn_rotateToward,agree,named
 class table,0x0019a220,163,Pawn,131,APawn,121,1.0000,stock method,?HurtByVolume@APawn@@UAEHPAVAActor@@@Z,,,,APawn_HurtByVolume,agree,named
 class table,0x0019a980,127,SVehicleTrigger,99,ASVehicleTrigger,92,1.0000,stock method,?ReachedBy@ASVehicleTrigger@@UAEHPAVAPawn@@VFVector@@@Z,,,,ASVehicleTrigger_ReachedBy,,slot placeholder in the map
 class table,0x0019e700,7329,Pawn,124,APawn,115,1.0000,stock method,?moveToward@APawn@@UAEHABVFVector@@PAVAActor@@@Z,,,,APawn_moveToward,agree,named
@@ -1241,7 +1241,7 @@ class table,0x001a8f00,38,Actor,90,AActor,83,1.0000,stock method,?SmoothHitWall@
 class table,0x001a8f30,105,Pawn,90,APawn,83,1.0000,stock method,?SmoothHitWall@APawn@@UAEXVFVector@@PAVAActor@@@Z,,,,APawn_SmoothHitWall,agree,named
 class table,0x001a90c0,533,Actor,89,AActor,82,1.0000,stock method,?FindSlopeRotation@AActor@@UAE?AVFRotator@@VFVector@@V2@@Z,,,,AActor_FindSlopeRotation,agree,named
 class table,0x001a92e0,279,Pawn,89,APawn,82,1.0000,stock method,?FindSlopeRotation@APawn@@UAE?AVFRotator@@VFVector@@V2@@Z,,,,APawn_FindSlopeRotation,agree,named
-class table,0x001a9400,1868,Pawn,132,APawn,122,0.9997,stock method,?physicsRotation@APawn@@UAEXMVFVector@@@Z,,,,APawn_physicsRotation,agree,named
+class table,0x001a9400,1868,Pawn,132,APawn,122,1.0000,stock method,?physicsRotation@APawn@@UAEXMVFVector@@@Z,,,,APawn_physicsRotation,agree,named
 class table,0x001ab170,1931,Pawn,91,APawn,84,1.0000,stock method,?stepUp@APawn@@UAEXVFVector@@00AAUFCheckResult@@@Z,,,,APawn_stepUp,agree,named
 class table,0x001ab900,1588,Actor,91,AActor,84,1.0000,stock method,?stepUp@AActor@@UAEXVFVector@@00AAUFCheckResult@@@Z,,,,AActor_stepUp,agree,named
 class table,0x001abf40,80,Actor,84,AActor,77,1.0000,stock method,?processHitWall@AActor@@UAEXVFVector@@PAV1@@Z,,,,AActor_processHitWall,agree,named
@@ -1251,15 +1251,15 @@ class table,0x001acb30,655,Actor,85,AActor,78,1.0000,stock method,?processLanded
 class table,0x001acdc0,1714,Decoration,85,ADecoration,78,1.0000,stock method,?processLanded@ADecoration@@UAEXVFVector@@PAVAActor@@MH@Z,,,,ADecoration_processLanded,agree,slot placeholder in the map
 class table,0x001ad580,3615,Actor,86,AActor,79,1.0000,stock method,?physFalling@AActor@@UAEXMH@Z,,,agree,AActor_physFalling,,named
 class table,0x001ae3a0,2719,Pawn,88,APawn,81,1.0000,stock method,?physFlying@APawn@@UAEXMH@Z,,,,APawn_physFlying,,named
-class table,0x001af0b0,1436,Actor,87,AActor,80,0.9999,stock method,?physWalking@AActor@@UAEXMH@Z,,,,AActor_physWalking,,named
+class table,0x001af0b0,1436,Actor,87,AActor,80,1.0000,stock method,?physWalking@AActor@@UAEXMH@Z,,,,AActor_physWalking,,named
 class table,0x001af650,896,Actor,88,AActor,81,1.0000,stock method,?physFlying@AActor@@UAEXMH@Z,,,,AActor_physFlying,,named
 class table,0x001b2640,658,Actor,81,AActor,74,1.0000,stock method,?setPhysics@AActor@@UAEXEPAV1@VFVector@@@Z,,,,AActor_setPhysics,agree,named
 class table,0x001b28e0,419,Mover,82,AMover,75,1.0000,stock method,?performPhysics@AMover@@UAEXM@Z,,,,AMover_performPhysics,agree,slot placeholder in the map
 class table,0x001b2ab0,363,Actor,82,AActor,75,1.0000,stock method,?performPhysics@AActor@@UAEXM@Z,,,,AActor_performPhysics,agree,named
 class table,0x001b2d50,1469,Pawn,85,APawn,78,1.0000,stock method,?processLanded@APawn@@UAEXVFVector@@PAVAActor@@MH@Z,,,,APawn_processLanded,agree,already named
 class table,0x001b3ef0,1080,Pawn,82,APawn,75,1.0000,stock method,?performPhysics@APawn@@UAEXM@Z,,,agree,APawn_performPhysics,agree,named
-class table,0x001b5890,5878,Pawn,87,APawn,80,0.9999,stock method,?physWalking@APawn@@UAEXMH@Z,,,,APawn_physWalking,,named
-class table,0x001b6f90,6308,Pawn,86,APawn,79,1.0000,stock method,?physFalling@APawn@@UAEXMH@Z,,,disagree,APawn_physFalling,,refused: literal disagrees
+class table,0x001b5890,5878,Pawn,87,APawn,80,1.0000,stock method,?physWalking@APawn@@UAEXMH@Z,,,,APawn_physWalking,,named
+class table,0x001b6f90,6308,Pawn,86,APawn,79,1.0000,stock method,?physFalling@APawn@@UAEXMH@Z,,,agree,APawn_physFalling,,named
 class table,0x001b8d30,33,PixelShaderMaterial,3,URenderedMaterial,3,1.0000,fork-class override,sub_Engine_4780,,,,,,refused: stock slot not exported
 class table,0x001b8da0,33,PSShieldMaterial,3,URenderedMaterial,3,1.0000,fork-class override,sub_Engine_4780,,,,,,refused: stock slot not exported
 class table,0x001b8e40,33,PSReplicatorVision,3,URenderedMaterial,3,1.0000,fork-class override,sub_Engine_4780,,,,,,refused: stock slot not exported
@@ -1325,11 +1325,11 @@ class table,0x001cb710,30,ProjectorPrimitive,34,UProjectorPrimitive,32,1.0000,st
 class table,0x001cb730,,ProjectorPrimitive,10,UProjectorPrimitive,10,1.0000,stock method,?Destroy@UProjectorPrimitive@@UAEXXZ,,,,UProjectorPrimitive_Destroy,agree,not in the function map
 class table,0x001cbb90,26,Projector,53,AProjector,51,1.0000,stock method,?ShouldTrace@AProjector@@UAEHPAVAActor@@K@Z,,,,AProjector_ShouldTrace,agree,slot placeholder in the map
 class table,0x001cc3b0,93,Projector,127,AProjector,118,1.0000,stock method,?UpdateParticleMaterial@AProjector@@UAEXPAVUParticleMaterial@@H@Z,,,,AProjector_UpdateParticleMaterial,agree,slot placeholder in the map
-class table,0x001cc410,7004,Projector,126,AProjector,117,0.9997,stock method,?CalcMatrix@AProjector@@UAEXXZ,,,,AProjector_CalcMatrix,agree,slot placeholder in the map
+class table,0x001cc410,7004,Projector,126,AProjector,117,0.9999,stock method,?CalcMatrix@AProjector@@UAEXXZ,,,,AProjector_CalcMatrix,agree,slot placeholder in the map
 class table,0x001cdf70,146,Projector,124,AProjector,115,0.9999,stock method,?Detach@AProjector@@UAEXH@Z,,,,AProjector_Detach,agree,slot placeholder in the map
 class table,0x001ce010,63,Projector,125,AProjector,116,0.9999,stock method,?Abandon@AProjector@@UAEXXZ,,,,AProjector_Abandon,agree,slot placeholder in the map
 class table,0x001ce610,,Projector,54,AProjector,52,1.0000,stock method,?GetPrimitive@AProjector@@UAEPAVUPrimitive@@XZ,,,,AProjector_GetPrimitive,agree,not in the function map
-class table,0x001ce660,1617,Projector,123,AProjector,114,0.9998,stock method,?Attach@AProjector@@UAEXM@Z,,,agree,AProjector_Attach,,named
+class table,0x001ce660,1617,Projector,123,AProjector,114,0.9999,stock method,?Attach@AProjector@@UAEXM@Z,,,agree,AProjector_Attach,,named
 class table,0x001ced80,921,ProjectorPrimitive,30,UProjectorPrimitive,28,1.0000,stock method,?PointCheck@UProjectorPrimitive@@UAEHAAUFCheckResult@@PAVAActor@@ABVFVector@@2K@Z,,,,UProjectorPrimitive_PointCheck,agree,slot placeholder in the map
 class table,0x001cf120,3662,ProjectorPrimitive,31,UProjectorPrimitive,29,1.0000,stock method,?LineCheck@UProjectorPrimitive@@UAEHAAUFCheckResult@@PAVAActor@@ABVFVector@@22KK@Z,,,,UProjectorPrimitive_LineCheck,agree,already named
 class table,0x001cffa0,94,ProjectorPrimitive,37,UProjectorPrimitive,35,1.0000,stock method,?GetEncroachExtent@UProjectorPrimitive@@UAE?AVFVector@@PAVAActor@@@Z,,,,UProjectorPrimitive_GetEncroachExtent,agree,slot placeholder in the map
@@ -1558,7 +1558,7 @@ class table,0x002459e0,31,SpriteEmitter,18,USpriteEmitter,18,1.0000,stock method
 class table,0x00245a00,247,SpriteEmitter,30,USpriteEmitter,28,1.0000,stock method,?Initialize@USpriteEmitter@@UAEXH@Z,,,,USpriteEmitter_Initialize,agree,slot placeholder in the map
 class table,0x00245b00,,SpriteEmitter,31,USpriteEmitter,29,1.0000,stock method,?CleanUp@USpriteEmitter@@UAEXXZ,,,,USpriteEmitter_CleanUp,agree,not in the function map
 class table,0x00245b10,309,SpriteEmitter,37,USpriteEmitter,35,1.0000,stock method,?UpdateParticles@USpriteEmitter@@UAEHM@Z,,,,USpriteEmitter_UpdateParticles,agree,slot placeholder in the map
-class table,0x00245c50,7160,SpriteEmitter,40,USpriteEmitter,38,0.9996,stock method,?FillVertexBuffer@USpriteEmitter@@UAEHPAVFSpriteParticleVertex@@PAVFLevelSceneNode@@@Z,,,,USpriteEmitter_FillVertexBuffer,agree,slot placeholder in the map
+class table,0x00245c50,7160,SpriteEmitter,40,USpriteEmitter,38,1.0000,stock method,?FillVertexBuffer@USpriteEmitter@@UAEHPAVFSpriteParticleVertex@@PAVFLevelSceneNode@@@Z,,,,USpriteEmitter_FillVertexBuffer,agree,slot placeholder in the map
 class table,0x00247870,927,SpriteEmitter,39,USpriteEmitter,37,1.0000,stock method,?RenderParticles@USpriteEmitter@@UAEHPAVFDynamicActor@@PAVFLevelSceneNode@@PAV?$TList@PAVFDynamicLight@@@@PAVFRenderInterface@@@Z,,,,USpriteEmitter_RenderParticles,agree,slot placeholder in the map
 class table,0x00247ed0,33,SpriteEmitter,3,USpriteEmitter,3,1.0000,stock method,sub_Engine_7ee80,,,,,,refused: stock slot not exported
 class table,0x00249fd0,17,StaticMesh,10,UStaticMesh,10,1.0000,stock method,?Destroy@UStaticMesh@@UAEXXZ,,,,UStaticMesh_Destroy,agree,named
@@ -1650,7 +1650,7 @@ class table,0x00286d30,21,Vehicle,41,AVehicle,40,1.0000,stock method,?PreNetRece
 class table,0x00286d50,200,Vehicle,42,AVehicle,41,1.0000,stock method,?PostNetReceive@AVehicle@@UAEXXZ,,,,AVehicle_PostNetReceive,agree,named
 class table,0x00286e20,152,Vehicle,134,AVehicle,124,0.9976,stock method,?IsStuck@AVehicle@@UAEHXZ,,,,AVehicle_IsStuck,,named
 class table,0x00286ec0,2285,Vehicle,135,AVehicle,125,0.9640,stock method,?AdjustFlight@AVehicle@@UAEHMHMPAVAActor@@@Z,,,,AVehicle_AdjustFlight,,refused: posterior
-class table,0x002877b0,943,Vehicle,125,AVehicle,116,0.9928,stock method,?rotateToward@AVehicle@@UAEXPAVAActor@@VFVector@@@Z,,,,AVehicle_rotateToward,agree,named
+class table,0x002877b0,943,Vehicle,125,AVehicle,116,1.0000,stock method,?rotateToward@AVehicle@@UAEXPAVAActor@@VFVector@@@Z,,,,AVehicle_rotateToward,agree,named
 class table,0x00287c80,178,Vehicle,82,AVehicle,75,1.0000,stock method,?performPhysics@AVehicle@@UAEXM@Z,,,,AVehicle_performPhysics,agree,named
 class table,0x00287d40,221,Vehicle,123,AVehicle,114,1.0000,stock method,?setMoveTimer@AVehicle@@UAEXVFVector@@@Z,,,,AVehicle_setMoveTimer,,named
 class table,0x00287e20,3528,Vehicle,124,AVehicle,115,1.0000,stock method,?moveToward@AVehicle@@UAEHABVFVector@@PAVAActor@@@Z,,,,AVehicle_moveToward,agree,named
@@ -1795,7 +1795,7 @@ class table,0x002ec560,75,GUITabControl,53,UGUITabControl,48,0.9965,stock method
 class table,0x002ec5b0,228,GUITabButton,45,UGUITabButton,38,1.0000,stock method,?MousePressed@UGUITabButton@@UAEHH@Z,,,,UGUITabButton_MousePressed,,named
 class table,0x002ec6a0,75,GUITabButton,46,UGUITabButton,39,1.0000,stock method,?MouseReleased@UGUITabButton@@UAEHXZ,,,,UGUITabButton_MouseReleased,,named
 class table,0x002ec6f0,52,GUITabPanel,30,UGUITabPanel,30,1.0000,fork override,?PreDraw@UGUIMultiComponent@@UAEXPAVUCanvas@@@Z,,,,UGUITabPanel_PreDraw,,named
-class table,0x002ec730,321,GUITitleBar,30,UGUITitleBar,30,1.0000,stock method,?PreDraw@UGUITitleBar@@UAEXPAVUCanvas@@@Z,,,disagree,UGUITitleBar_PreDraw,,refused: literal disagrees
+class table,0x002ec730,321,GUITitleBar,30,UGUITitleBar,30,1.0000,stock method,?PreDraw@UGUITitleBar@@UAEXPAVUCanvas@@@Z,,,agree,UGUITitleBar_PreDraw,,named
 class table,0x002eca80,1324,GUITabControl,30,UGUITabControl,30,1.0000,stock method,?PreDraw@UGUITabControl@@UAEXPAVUCanvas@@@Z,,,,UGUITabControl_PreDraw,,named
 class table,0x002ecfb0,553,GUITabControl,31,UGUITabControl,31,1.0000,stock method,?Draw@UGUITabControl@@UAEXPAVUCanvas@@@Z,,,,UGUITabControl_Draw,,named
 class table,0x002ed1e0,141,GUITabControl,43,UGUITabControl,34,0.7748,stock method,?UnderCursor@UGUITabControl@@UAEPAVUGUIComponent@@MM@Z,,,,UGUITabControl_UnderCursor,,refused: posterior
@@ -1924,12 +1924,12 @@ class table,0x00307110,50,UIXInteraction,35,UInteraction,33,1.0000,fork-class ov
 class table,0x00307c80,79,UIXInteraction,30,UInteraction,28,1.0000,fork-class override,?NativeMessage@UInteraction@@UAEXVFString@@M@Z,,,,UUIXInteraction_NativeMessage,agree,slot placeholder in the map
 class table,0x00309c90,78,UIXInteraction,33,UInteraction,31,1.0000,fork-class override,?NativeTick@UInteraction@@UAEXM@Z,,,,UUIXInteraction_NativeTick,agree,named
 class table,0x0030bba0,33,XboxLiveInterface,3,UObject,3,1.0000,fork-class override,sub_Core_55630,,,,,,refused: stock slot not exported
-class table,0x0030c2e0,338,AlkeshBomber,125,ASVehicle,116,0.9928,fork-class override,?rotateToward@AVehicle@@UAEXPAVAActor@@VFVector@@@Z,,,,AAlkeshBomber_rotateToward,agree,named
+class table,0x0030c2e0,338,AlkeshBomber,125,ASVehicle,116,1.0000,fork-class override,?rotateToward@AVehicle@@UAEXPAVAActor@@VFVector@@@Z,,,,AAlkeshBomber_rotateToward,agree,named
 class table,0x0030c5d0,1173,AlkeshBomber,124,ASVehicle,115,1.0000,fork-class override,?moveToward@AVehicle@@UAEHABVFVector@@PAVAActor@@@Z,,,,AAlkeshBomber_moveToward,agree,named
 class table,0x0030ccb0,304,AlkeshBomber,35,ASVehicle,34,1.0000,fork-class override,?Tick@AVehicle@@UAEHMW4ELevelTick@@@Z,,,,AAlkeshBomber_Tick,agree,named
 class table,0x0030d5b0,203,DeathGlider,42,ASVehicle,41,1.0000,fork-class override,?PostNetReceive@ASVehicle@@UAEXXZ,,,,ADeathGlider_PostNetReceive,agree,named
 class table,0x0030d680,266,DeathGlider,135,ASVehicle,125,0.9640,fork-class override,?AdjustFlight@AVehicle@@UAEHMHMPAVAActor@@@Z,,,,ADeathGlider_AdjustFlight,,refused: posterior
-class table,0x0030d790,3,DeathGlider,125,ASVehicle,116,0.9928,fork-class override,?rotateToward@AVehicle@@UAEXPAVAActor@@VFVector@@@Z,,,,ADeathGlider_rotateToward,agree,slot placeholder in the map
+class table,0x0030d790,3,DeathGlider,125,ASVehicle,116,1.0000,fork-class override,?rotateToward@AVehicle@@UAEXPAVAActor@@VFVector@@@Z,,,,ADeathGlider_rotateToward,agree,slot placeholder in the map
 class table,0x0030d7c0,,DeathGlider,82,ASVehicle,75,1.0000,fork-class override,?performPhysics@AVehicle@@UAEXM@Z,,,,ADeathGlider_performPhysics,agree,not in the function map
 class table,0x0030e310,303,DeathGlider,35,ASVehicle,34,1.0000,fork-class override,?Tick@AVehicle@@UAEHMW4ELevelTick@@@Z,,,,ADeathGlider_Tick,agree,named
 class table,0x0030e440,,DeathGlider,139,ASVehicle,126,0.9988,fork-class override,?UpdateVehicle@ASVehicle@@UAEXM@Z,,,,ADeathGlider_UpdateVehicle,agree,not in the function map
@@ -1937,7 +1937,7 @@ class table,0x0030f020,3492,DeathGlider,124,ASVehicle,115,1.0000,fork-class over
 class table,0x003102b0,996,GoauldDrone,124,APawn,115,1.0000,fork-class override,?moveToward@APawn@@UAEHABVFVector@@PAVAActor@@@Z,,,,AGoauldDrone_moveToward,agree,named
 class table,0x003106a0,263,GoauldDrone,123,APawn,114,1.0000,fork-class override,?setMoveTimer@APawn@@UAEXVFVector@@@Z,,,,AGoauldDrone_setMoveTimer,,named
 class table,0x00310cf0,245,StargateCar,42,ASVehicle,41,1.0000,fork-class override,?PostNetReceive@ASVehicle@@UAEXXZ,,,,AStargateCar_PostNetReceive,agree,named
-class table,0x00310fa0,212,StargateCar,125,ASVehicle,116,0.9928,fork-class override,?rotateToward@AVehicle@@UAEXPAVAActor@@VFVector@@@Z,,,,AStargateCar_rotateToward,agree,slot placeholder in the map
+class table,0x00310fa0,212,StargateCar,125,ASVehicle,116,1.0000,fork-class override,?rotateToward@AVehicle@@UAEXPAVAActor@@VFVector@@@Z,,,,AStargateCar_rotateToward,agree,slot placeholder in the map
 class table,0x00311080,,StargateCar,139,ASVehicle,126,0.9988,fork-class override,?UpdateVehicle@ASVehicle@@UAEXM@Z,,,,AStargateCar_UpdateVehicle,agree,not in the function map
 class table,0x00311520,541,StargateCar,35,ASVehicle,34,1.0000,fork-class override,?Tick@AVehicle@@UAEHMW4ELevelTick@@@Z,,,,AStargateCar_Tick,agree,already named
 class table,0x00311960,2801,StargateCar,124,ASVehicle,115,1.0000,fork-class override,?moveToward@AVehicle@@UAEHABVFVector@@PAVAActor@@@Z,,,,AStargateCar_moveToward,agree,slot placeholder in the map
@@ -1949,7 +1949,7 @@ class table,0x00313c10,197,StargateCopter,35,ASVehicle,34,1.0000,fork-class over
 class table,0x00314370,412,StargateHover,35,ASVehicle,34,1.0000,fork-class override,?Tick@AVehicle@@UAEHMW4ELevelTick@@@Z,,,,AStargateHover_Tick,agree,slot placeholder in the map
 class table,0x003145d0,191,StargateHover,42,ASVehicle,41,1.0000,fork-class override,?PostNetReceive@ASVehicle@@UAEXXZ,,,,AStargateHover_PostNetReceive,agree,named
 class table,0x00314690,,StargateHover,139,ASVehicle,126,0.9988,fork-class override,?UpdateVehicle@ASVehicle@@UAEXM@Z,,,,AStargateHover_UpdateVehicle,agree,not in the function map
-class table,0x003158c0,338,Teltak,125,ASVehicle,116,0.9928,fork-class override,?rotateToward@AVehicle@@UAEXPAVAActor@@VFVector@@@Z,,,,ATeltak_rotateToward,agree,named
+class table,0x003158c0,338,Teltak,125,ASVehicle,116,1.0000,fork-class override,?rotateToward@AVehicle@@UAEXPAVAActor@@VFVector@@@Z,,,,ATeltak_rotateToward,agree,named
 class table,0x00315a20,1173,Teltak,124,ASVehicle,115,1.0000,fork-class override,?moveToward@AVehicle@@UAEHABVFVector@@PAVAActor@@@Z,,,,ATeltak_moveToward,agree,named
 class table,0x00316040,304,Teltak,35,ASVehicle,34,1.0000,fork-class override,?Tick@AVehicle@@UAEHMW4ELevelTick@@@Z,,,,ATeltak_Tick,agree,named
 class table,0x00316b00,15,SGScreenBlur,30,UCameraEffect,28,1.0000,fork-class override,?PreRender@UCameraEffect@@UAEXPAVUViewport@@PAVFRenderInterface@@@Z,,,,USGScreenBlur_PreRender,agree,slot placeholder in the map
@@ -2024,7 +2024,7 @@ literal,0x00038790,838,,,,,,,?Create@FMemCache@@QAEPAE_KAAPAVFCacheItem@1@HHH@Z,
 literal,0x00038e40,22,,,,,,,?AddCppProperty@UField@@UAEXPAVUProperty@@@Z,1,0.15,,UField_AddCppProperty,agree,refused: instruction counts differ
 literal,0x00038fc0,447,,,,,,,?Bind@UClass@@UAEXXZ,2,0.95,agree,UClass_Bind,agree,already named
 literal,0x000392b0,486,,,,,,,?Serialize@UStruct@@UAEXAAVFArchive@@@Z,1,0.96,agree,UStruct_Serialize,agree,already named
-literal,0x000398e0,1380,,,,,,,sub_Core_1dc00,1,1.69,,,,refused: no exported name
+literal,0x000398e0,1380,,,,,,,?SerializeExpr@UStruct@@UAE?AW4EExprToken@@AAHAAVFArchive@@@Z,1,0.77,agree,UStruct_SerializeExpr,agree,already named
 literal,0x0003a030,283,,,,,,,?Bind@UFunction@@UAEXXZ,1,0.66,agree,UFunction_Bind,agree,already named
 literal,0x0003a220,466,,,,,,,?SerializeBin@UStruct@@UAEXAAVFArchive@@PAEH@Z,5,0.79,agree,UStruct_SerializeBin,agree,named
 literal,0x0003bdc0,1550,,,,,,,?SerializeTaggedProperties@UStruct@@UAEXAAVFArchive@@PAEPAVUClass@@@Z,9,0.74,agree,UStruct_SerializeTaggedProperties,agree,already named
@@ -2036,11 +2036,11 @@ literal,0x000406a0,22,,,,,,,?execEndOfScript@UObject@@QAEXAAUFFrame@@QAX@Z,1,1.0
 literal,0x000407b0,102,,,,,,,?execAssert@UObject@@QAEXAAUFFrame@@QAX@Z,1,1.00,agree,UObject_execAssert,agree,named by its registration
 literal,0x000469b0,241,,,,,,,?execStopWatch@UObject@@QAEXAAUFFrame@@QAX@Z,1,1.00,agree,UObject_execStopWatch,,named by its registration
 literal,0x000470c0,293,,,,,,,?execClassContext@UObject@@QAEXAAUFFrame@@QAX@Z,2,0.68,agree,UObject_execClassContext,agree,named by its registration
-literal,0x00047410,298,,,,,,,sub_Core_2bb70,2,0.96,,,,refused: no exported name
+literal,0x00047410,298,,,,,,,?execDynArrayInsert@UObject@@QAEXAAUFFrame@@QAX@Z,2,0.91,agree,UObject_execDynArrayInsert,,named by its registration
 literal,0x00047540,411,,,,,,,?execDynArrayRemove@UObject@@QAEXAAUFFrame@@QAX@Z,3,0.95,agree,UObject_execDynArrayRemove,,named by its registration
 literal,0x00047850,101,,,,,,,?execGotoLabel@UObject@@QAEXAAUFFrame@@QAX@Z,1,1.00,agree,UObject_execGotoLabel,agree,named by its registration
 literal,0x000478c0,431,,,,,,,?execLet@UObject@@QAEXAAUFFrame@@QAX@Z,2,1.09,agree,UObject_execLet,agree,named by its registration
-literal,0x00047a70,256,,,,,,,sub_Core_2c0c0,2,2.51,,,,refused: no exported name
+literal,0x00047a70,256,,,,,,,?execContext@UObject@@QAEXAAUFFrame@@QAX@Z,2,1.00,agree,UObject_execContext,agree,named by its registration
 literal,0x000486f0,518,,,,,,,?execGotoState@UObject@@QAEXAAUFFrame@@QAX@Z,1,1.37,agree,UObject_execGotoState,agree,named by its registration
 literal,0x00048bf0,449,,,,,,,?ProcessInternal@UObject@@QAEXAAUFFrame@@QAX@Z,1,1.21,,UObject_ProcessInternal,agree,named
 literal,0x00049500,169,,,,,,,?execFloatToString@UObject@@QAEXAAUFFrame@@QAX@Z,1,0.65,agree,UObject_execFloatToString,agree,named by its registration
@@ -2049,9 +2049,9 @@ literal,0x00049cc0,183,,,,,,,?execRotatorToString@UObject@@QAEXAAUFFrame@@QAX@Z,
 literal,0x0004b810,429,,,,,,,?execNew@UObject@@QAEXAAUFFrame@@QAX@Z,1,1.15,agree,UObject_execNew,agree,named by its registration
 literal,0x0004bcf0,314,,,,,,,?execDynamicLoadObject@UObject@@QAEXAAUFFrame@@QAX@Z,1,1.00,agree,UObject_execDynamicLoadObject,,named by its registration
 literal,0x0004d8b0,738,,,,,,,?execLog@UObject@@QAEXAAUFFrame@@QAX@Z,1,1.04,agree,UObject_execLog,,named by its registration
-literal,0x0004fc50,453,,,,,,,sub_Core_335a0,1,0.73,,,,refused: no exported name
+literal,0x0004fc50,453,,,,,,,sub_Core_335a0,1,0.70,,,,refused: no exported name
 literal,0x0004fe20,401,,,,,,,sub_Core_338d0,3,0.84,,,,refused: no exported name
-literal,0x00050ad0,1801,,,,,,,sub_Core_346f0,5,1.04,,,,refused: no exported name
+literal,0x00050ad0,1801,,,,,,,sub_Core_346f0,5,0.76,,,,refused: no exported name
 literal,0x000514a0,122,,,,,,,sub_Core_35000,1,0.61,,,,refused: no exported name
 literal,0x00051520,164,,,,,,,sub_Core_350e0,2,0.60,,,,refused: no exported name
 literal,0x00051da0,136,,,,,,,sub_Core_35ab0,1,0.61,,,,refused: no exported name
@@ -2068,14 +2068,14 @@ literal,0x0005b9b0,919,,,,,,,sub_Core_40040,1,0.57,,,,refused: no exported name
 literal,0x0005bd50,78,,,,,,,?DisplayHash@FName@@SAXAAVFOutputDevice@@@Z,1,0.51,,FName_DisplayHash,agree,named
 literal,0x0005be10,192,,,,,,,?Hardcode@FName@@SAXPAUFNameEntry@@@Z,1,0.94,,FName_Hardcode,agree,named
 literal,0x0005bed0,432,,,,,,,??0FName@@QAE@PBGW4EFindName@@@Z,1,1.02,,ctor_FName,agree,already named
-literal,0x0005c080,24266,,,,,,,?StaticInit@FName@@SAXXZ,102,3.95,,FName_StaticInit,agree,refused: literals point at two functions
+literal,0x0005c080,24266,,,,,,,?StaticInit@FName@@SAXXZ,180,2.17,,FName_StaticInit,agree,already named
 literal,0x00061f50,163,,,,,,,?StaticExit@FName@@SAXXZ,1,0.65,,FName_StaticExit,agree,already named
 literal,0x00062000,266,,,,,,,?DeleteEntry@FName@@SAXH@Z,1,0.83,,FName_DeleteEntry,agree,already named
 literal,0x00062840,92,,,,,,,?StaticTick@UObject@@SAXXZ,2,0.45,,UObject_StaticTick,agree,already named
 literal,0x00062e90,85,,,,,,,?ConditionalDestroy@UObject@@QAEHXZ,1,0.40,,UObject_ConditionalDestroy,agree,named
 literal,0x00062f40,117,,,,,,,?ConditionalPostLoad@UObject@@QAEXXZ,1,0.85,,UObject_ConditionalPostLoad,agree,named
 literal,0x00062ff0,187,,,,,,,?FindFunctionChecked@UObject@@QAEPAVUFunction@@VFName@@H@Z,1,1.84,,UObject_FindFunctionChecked,agree,named
-literal,0x00063410,173,,,,,,,?StaticShutdownAfterError@UObject@@SAXXZ,2,1.00,,UObject_StaticShutdownAfterError,agree,named
+literal,0x00063410,173,,,,,,,?StaticShutdownAfterError@UObject@@SAXXZ,2,0.78,,UObject_StaticShutdownAfterError,agree,named
 literal,0x000637e0,440,,,,,,,??6@YAAAVFArchive@@AAV0@AAVFCompactIndex@@@Z,1,0.83,,,,refused: no exported name
 literal,0x000639a0,190,,,,,,,?GetDllExport@UPackage@@QAEPAXPBGH@Z,3,0.57,,UPackage_GetDllExport,agree,named
 literal,0x00063a60,198,,,,,,,??0UObject@@QAE@ABV0@@Z,1,1.06,,ctor_Object,agree,already named
@@ -2086,22 +2086,22 @@ literal,0x00063e20,191,,,,,,,?Destroy@UObject@@UAEXXZ,1,0.80,agree,UObject_Destr
 literal,0x00063f70,661,,,,,,,?Serialize@UObject@@UAEXAAVFArchive@@@Z,1,0.88,agree,UObject_Serialize,agree,already named
 literal,0x00064210,1365,,,,,,,?ExportProperties@UObject@@SAXAAVFOutputDevice@@PAVUClass@@PAEH12@Z,2,1.04,,UObject_ExportProperties,,already named
 literal,0x00064770,777,,,,,,,?ScriptConsoleExec@UObject@@UAEHPBGAAVFOutputDevice@@PAV1@@Z,1,0.93,agree,UObject_ScriptConsoleExec,agree,named
-literal,0x00064b40,945,,,,,,,sub_Core_47590,1,1.36,,,,refused: no exported name
+literal,0x00064b40,945,,,,,,,sub_Core_47590,1,1.09,,,,refused: no exported name
 literal,0x00066470,496,,,,,,,?EndLoad@UObject@@SAXXZ,1,0.86,,UObject_EndLoad,agree,already named
-literal,0x00066750,624,,,,,,,?PurgeGarbage@UObject@@CAXXZ,3,1.64,,UObject_PurgeGarbage,agree,refused: literals point at two functions
+literal,0x00066750,624,,,,,,,?PurgeGarbage@UObject@@CAXXZ,5,0.78,,UObject_PurgeGarbage,agree,named
 literal,0x00067450,846,,,,,,,sub_Core_49fa0,1,1.24,,,,refused: no exported name
 literal,0x00068180,183,,,,,,,sub_Core_6d7c0,1,1.84,,,,refused: no exported name
 literal,0x00068b20,2286,,,,,,,?CacheDrivers@UObject@@CAXH@Z,11,0.97,,UObject_CacheDrivers,agree,named
 literal,0x00069a60,766,,,,,,,?StaticExit@UObject@@SAXXZ,1,0.90,,UObject_StaticExit,agree,already named
-literal,0x0006a2ce,6098,,,,,,,?LoadConfig@UObject@@QAEXHPAVUClass@@PBGHHHPAVUProperty@@@Z,16,0.97,,UObject_LoadConfig,,already named
+literal,0x0006a2ce,6098,,,,,,,?LoadConfig@UObject@@QAEXHPAVUClass@@PBGHHHPAVUProperty@@@Z,16,0.96,,UObject_LoadConfig,,already named
 literal,0x0006baa0,1621,,,,,,,?SaveConfig@UObject@@QAEXKPBG@Z,2,1.14,,UObject_SaveConfig,,already named
 literal,0x0006c100,1282,,,,,,,?ClearConfig@UObject@@QAEXPAVUClass@@PBG@Z,4,1.10,,UObject_ClearConfig,,named
 literal,0x0006c8a0,1505,,,,,,,?StaticAllocateObject@UObject@@SAPAV1@PAVUClass@@PAV1@VFName@@K1PAVFOutputDevice@@11@Z,7,0.99,,UObject_StaticAllocateObject,agree,already named
 literal,0x0006cf30,1513,,,,,,,?ResetConfig@UObject@@SAXPAVUClass@@PBG@Z,4,1.06,,UObject_ResetConfig,,already named
 literal,0x0006d520,1605,,,,,,,?StaticInit@UObject@@SAXXZ,5,3.13,,UObject_StaticInit,agree,refused: instruction counts differ
-literal,0x0006dbf0,770,,,,,,,?ResolveName@UObject@@CAHAAPAV1@AAPBGHH@Z,4,0.92,,UObject_ResolveName,agree,already named
-literal,0x00070b30,382,,,,,,,?Register@UObject@@UAEXXZ,3,1.28,agree,UObject_Register,agree,already named
-literal,0x00070cb0,7866,,,,,,,sub_Core_4e280,59,1.36,,,,refused: literals point at two functions
+literal,0x0006dbf0,770,,,,,,,?ResolveName@UObject@@CAHAAPAV1@AAPBGHH@Z,4,0.90,,UObject_ResolveName,agree,already named
+literal,0x00070b30,382,,,,,,,?Register@UObject@@UAEXXZ,3,1.20,agree,UObject_Register,agree,already named
+literal,0x00070cb0,7866,,,,,,,?StaticExec@UObject@@SAHPBGAAVFOutputDevice@@@Z,69,1.09,,UObject_StaticExec,agree,named
 literal,0x00072b70,1529,,,,,,,?GetPackageLinker@UObject@@SAPAVULinkerLoad@@PAV1@PBGKPAVUPackageMap@@PAVFGuid@@H@Z,6,1.16,,UObject_GetPackageLinker,agree,already named
 literal,0x00073250,694,,,,,,,?StaticLoadObject@UObject@@SAPAV1@PAVUClass@@PAV1@PBG2KPAVUPackageMap@@@Z,1,1.68,,UObject_StaticLoadObject,,already named
 literal,0x000738d0,379,,,,,,,?StaticLoadClass@UObject@@SAPAVUClass@@PAV2@PAV1@PBG2KPAVUPackageMap@@@Z,1,1.21,,UObject_StaticLoadClass,agree,already named
@@ -2121,21 +2121,21 @@ literal,0x00079570,44,,,,,,,?DestroyValue@UMapProperty@@UBEXPAX@Z,1,1.00,agree,U
 literal,0x000796b0,142,,,,,,,?DestroyValue@UStructProperty@@UBEXPAX@Z,1,1.00,agree,UStructProperty_DestroyValue,,named
 literal,0x00079760,115,,,,,,,?ExportTextItem@UByteProperty@@UBEXPAGPAE1H@Z,1,0.53,agree,UByteProperty_ExportTextItem,agree,already named
 literal,0x0007a180,83,,,,,,,?ExportTextItem@UObjectProperty@@UBEXPAGPAE1H@Z,1,0.38,,UObjectProperty_ExportTextItem,agree,refused: instruction counts differ
-literal,0x0007a1e0,572,,,,,,,?ImportText@UObjectProperty@@UBEPBGPBGPAEH@Z,3,1.03,agree,UObjectProperty_ImportText,agree,named
+literal,0x0007a1e0,572,,,,,,,?ImportText@UObjectProperty@@UBEPBGPBGPAEH@Z,3,0.95,agree,UObjectProperty_ImportText,agree,named
 literal,0x0007abd0,222,,,,,,,?DestroyValue@UArrayProperty@@UBEXPAX@Z,1,1.22,agree,UArrayProperty_DestroyValue,,already named
 literal,0x0007bc10,461,,,,,,,?ExportTextItem@UStructProperty@@UBEXPAGPAE1H@Z,2,0.81,agree,UStructProperty_ExportTextItem,agree,already named
 literal,0x0007be00,1173,,,,,,,?ImportText@UStructProperty@@UBEPBGPBGPAEH@Z,11,1.02,agree,UStructProperty_ImportText,agree,already named
 literal,0x0007c750,91,,,,,,,?DestroyValue@UStrProperty@@UBEXPAX@Z,1,1.00,agree,UStrProperty_DestroyValue,,named
 literal,0x0007d230,812,,,,,,,?ExportCpp@UProperty@@UBEXAAVFOutputDevice@@HHHH@Z,7,1.10,agree,UProperty_ExportCpp,agree,named
 literal,0x0007e4a0,73,,,,,,,?appGetLastError@@YAXXZ,1,0.41,,appGetLastError,agree,named
-literal,0x0007ef20,1459,,,,,,,sub_Core_5fa40,17,0.99,,,,refused: literals point at two functions
-literal,0x0007f5a0,2370,,,,,,,sub_Core_60820,13,4.30,,,,refused: literals point at two functions
+literal,0x0007ef20,1459,,,,,,,?Exec@USystem@@UAEHPBGAAVFOutputDevice@@@Z,18,0.94,,USystem_Exec,agree,named
+literal,0x0007f5a0,2370,,,,,,,sub_Core_603e0,25,0.79,,,,refused: no exported name
 literal,0x00080260,1352,,,,,,,?execOpenLog@AFileLog@@QAEXAAUFFrame@@QAX@Z,5,1.36,agree,AFileLog_execOpenLog,agree,named by its registration
 literal,0x00080940,180,,,,,,,sub_Engine_3056c0,1,1.39,,,,refused: no exported name
 literal,0x00080c20,562,,,,,,,?execGetStatsIdentifier@AGameStats@@QAEXAAUFFrame@@QAX@Z,1,0.82,agree,AGameStats_execGetStatsIdentifier,,named by its registration
 literal,0x00080e60,180,,,,,,,sub_Engine_305760,1,1.39,,,,refused: no exported name
 literal,0x00081240,180,,,,,,,sub_Engine_305800,1,1.39,,,,refused: no exported name
-literal,0x00082a20,1120,,,,,,,?Render@AxEmitter@@QAEXPAVFLevelSceneNode@@PAVFRenderInterface@@@Z,1,1.34,,AxEmitter_Render,,named
+literal,0x00082a20,1120,,,,,,,?Render@AxEmitter@@QAEXPAVFLevelSceneNode@@PAVFRenderInterface@@@Z,1,0.87,,AxEmitter_Render,,named
 literal,0x000849a0,183,,,,,,,sub_Engine_305910,1,1.39,,,,refused: no exported name
 literal,0x00084e10,707,,,,,,,?Spawned@AxEmitter@@UAEXXZ,1,0.75,,AxEmitter_Spawned,,named
 literal,0x000868d0,180,,,,,,,sub_Engine_3059b0,1,1.39,,,,refused: no exported name
@@ -2144,16 +2144,16 @@ literal,0x0008a830,180,,,,,,,sub_Engine_305a50,1,1.39,,,,refused: no exported na
 literal,0x0008c9e0,183,,,,,,,sub_Engine_305b60,1,1.39,,,,refused: no exported name
 literal,0x0008de20,163,,,,,,,sub_Engine_9bcf0,5,1.02,,,,refused: no exported name
 literal,0x0008ded0,860,,,,,,,sub_Engine_9bd90,10,0.69,,,,refused: no exported name
-literal,0x0008e230,3518,,,,,,,sub_Engine_9c740,6,2.65,,,,refused: literals point at two functions
+literal,0x0008e230,3518,,,,,,,sub_Engine_9c740,8,0.94,,,,refused: no exported name
 literal,0x0008eff0,1267,,,,,,,sub_Engine_9d400,7,1.03,,,,refused: no exported name
-literal,0x0008f4f0,285,,,,,,,sub_Engine_9d850,3,0.93,,,,refused: no exported name
-literal,0x0008f610,1120,,,,,,,sub_Engine_9d970,4,0.91,,,,refused: no exported name
+literal,0x0008f4f0,285,,,,,,,sub_Engine_9d850,3,0.21,,,,refused: two bodies point at the function
+literal,0x0008f610,1120,,,,,,,sub_Engine_9d850,4,0.70,,,,refused: two bodies point at the function
 literal,0x0008fa70,514,,,,,,,?KTermGameKarma@@YAXXZ,7,0.63,,KTermGameKarma,agree,named
 literal,0x00090030,978,,,,,,,sub_Engine_9e720,8,0.80,,,,refused: no exported name
 literal,0x00090420,1512,,,,,,,sub_Engine_9f340,7,1.03,,,,refused: no exported name
-literal,0x00090a10,555,,,,,,,sub_Engine_9f860,3,0.85,,,,refused: no exported name
+literal,0x00090a10,555,,,,,,,sub_Engine_9f860,3,0.73,,,,refused: no exported name
 literal,0x00090c40,134,,,,,,,sub_Engine_9ecb0,2,0.52,,,,refused: no exported name
-literal,0x00090f10,796,,,,,,,sub_Engine_9ef00,3,0.84,,,,refused: literals point at two functions
+literal,0x00090f10,796,,,,,,,sub_Engine_9ef00,4,0.73,,,,refused: no exported name
 literal,0x000920d0,122,,,,,,,sub_Engine_9ff30,1,0.51,,,,refused: no exported name
 literal,0x00092ca0,108,,,,,,,?CheckForErrors@AKConstraint@@UAEXXZ,2,0.51,agree,AKConstraint_CheckForErrors,agree,named
 literal,0x000932d0,180,,,,,,,sub_Engine_305c70,1,1.39,,,,refused: no exported name
@@ -2161,19 +2161,19 @@ literal,0x00093390,180,,,,,,,sub_Engine_305d10,1,1.39,,,,refused: no exported na
 literal,0x00093450,180,,,,,,,sub_Engine_305db0,1,1.39,,,,refused: no exported name
 literal,0x00093510,180,,,,,,,sub_Engine_305e50,1,1.39,,,,refused: no exported name
 literal,0x000935d0,180,,,,,,,sub_Engine_305ef0,1,1.39,,,,refused: no exported name
-literal,0x00093ad0,1796,,,,,,,sub_Engine_a1510,10,0.98,,,,refused: no exported name
+literal,0x00093ad0,1796,,,,,,,sub_Engine_a1510,10,0.96,,,,refused: no exported name
 literal,0x0009a320,1771,,,,,,,sub_Engine_a64c0,2,1.62,,,,refused: no exported name
-literal,0x0009abc0,3532,,,,,,,sub_Engine_a6df0,1,0.99,,,,refused: no exported name
-literal,0x0009c5e0,610,,,,,,,sub_Engine_a83b0,4,2.03,,,,refused: no exported name
-literal,0x0009c900,827,,,,,,,sub_Engine_a87d0,1,1.10,,,,refused: no exported name
-literal,0x0009d840,1327,,,,,,,sub_Engine_aa170,1,0.95,,,,refused: no exported name
+literal,0x0009abc0,3532,,,,,,,sub_Engine_a6df0,1,0.94,,,,refused: no exported name
+literal,0x0009c5e0,610,,,,,,,sub_Engine_a83b0,4,0.84,,,,refused: no exported name
+literal,0x0009c900,827,,,,,,,sub_Engine_a87d0,1,0.89,,,,refused: no exported name
+literal,0x0009d840,1327,,,,,,,sub_Engine_aa170,1,0.93,,,,refused: no exported name
 literal,0x000a0ce0,431,,,,,,,?KFreezeRagdoll@AActor@@QAEXXZ,2,0.96,,AActor_KFreezeRagdoll,agree,named
 literal,0x000a14a0,942,,,,,,,?preKarmaStep@AActor@@UAEXM@Z,1,1.36,agree,AActor_preKarmaStep,agree,already named
 literal,0x000a1980,1645,,,,,,,?postKarmaStep@AActor@@UAEXXZ,3,0.94,agree,AActor_postKarmaStep,agree,named
 literal,0x000a1ff0,87,,,,,,,?setPhysics@AKVehicle@@UAEXEPAVAActor@@VFVector@@@Z,1,0.46,agree,AKVehicle_setPhysics,agree,already named
 literal,0x000a2f00,1984,,,,,,,?physKarma_internal@AActor@@QAEXM@Z,3,1.01,,AActor_physKarma_internal,agree,already named
 literal,0x000a4820,176,,,,,,,sub_Engine_306030,1,1.36,,,,refused: no exported name
-literal,0x000a48d0,336,,,,,,,?execKSetSkelVel@AActor@@QAEXAAUFFrame@@QAX@Z,1,0.83,agree,AActor_execKSetSkelVel,agree,named by its registration
+literal,0x000a48d0,336,,,,,,,?execKSetSkelVel@AActor@@QAEXAAUFFrame@@QAX@Z,1,0.78,agree,AActor_execKSetSkelVel,agree,named by its registration
 literal,0x000a4a20,337,,,,,,,?execKGetSkelMass@AActor@@QAEXAAUFFrame@@QAX@Z,3,0.93,agree,AActor_execKGetSkelMass,agree,named by its registration
 literal,0x000a4c90,179,,,,,,,sub_Engine_3060d0,1,1.39,,,,refused: no exported name
 literal,0x000a4d50,179,,,,,,,sub_Engine_306170,1,1.39,,,,refused: no exported name
@@ -2184,31 +2184,31 @@ literal,0x000a5050,180,,,,,,,sub_Engine_3063f0,1,1.39,,,,refused: no exported na
 literal,0x000a5110,180,,,,,,,sub_Engine_306490,1,1.39,,,,refused: no exported name
 literal,0x000a51d0,708,,,,,,,?execKAddBoneLifter@AActor@@QAEXAAUFFrame@@QAX@Z,5,1.04,agree,AActor_execKAddBoneLifter,agree,named by its registration
 literal,0x000a57d0,176,,,,,,,sub_Engine_305f90,1,1.36,,,,refused: no exported name
-literal,0x000a5880,1945,,,,,,,?preContactUpdate@AActor@@UAEXXZ,1,2.64,,AActor_preContactUpdate,agree,refused: instruction counts differ
+literal,0x000a5880,1945,,,,,,,?preContactUpdate@AActor@@UAEXXZ,1,0.93,agree,AActor_preContactUpdate,agree,already named
 literal,0x000a63e0,387,,,,,,,?execKRemoveLifterFromBone@AActor@@QAEXAAUFFrame@@QAX@Z,2,0.94,agree,AActor_execKRemoveLifterFromBone,agree,named by its registration
 literal,0x000a6570,274,,,,,,,?execKRemoveAllBoneLifters@AActor@@QAEXAAUFFrame@@QAX@Z,1,0.72,agree,AActor_execKRemoveAllBoneLifters,agree,named by its registration
 literal,0x000a6bb0,347,,,,,,,?execKMakeRagdollAvailable@AActor@@QAEXAAUFFrame@@QAX@Z,1,0.81,agree,AActor_execKMakeRagdollAvailable,agree,named by its registration
 literal,0x000a8560,600,,,,,,,sub_Engine_b3120,2,0.96,,,,refused: no exported name
-literal,0x000a87c0,569,,,,,,,?preKarmaStep_skeletal@AActor@@QAEXM@Z,3,1.60,,AActor_preKarmaStep_skeletal,agree,named
-literal,0x000a8a00,2058,,,,,,,?postKarmaStep_skeletal@AActor@@QAEXXZ,1,0.87,,AActor_postKarmaStep_skeletal,agree,named
+literal,0x000a87c0,569,,,,,,,?preKarmaStep_skeletal@AActor@@QAEXM@Z,3,0.95,,AActor_preKarmaStep_skeletal,agree,named
+literal,0x000a8a00,2058,,,,,,,?postKarmaStep_skeletal@AActor@@QAEXXZ,1,0.85,,AActor_postKarmaStep_skeletal,agree,named
 literal,0x000a93b0,1160,,,,,,,sub_Engine_b3fb0,4,1.02,,,,refused: no exported name
-literal,0x000a9840,2667,,,,,,,sub_Engine_b4430,7,1.61,,,,refused: literals point at two functions
-literal,0x000aa3c0,1543,,,,,,,sub_Engine_b5880,4,1.07,,,,refused: literals point at two functions
-literal,0x000aaac0,1620,,,,,,,?physKarmaRagDoll_internal@AActor@@QAEXM@Z,2,1.05,,AActor_physKarmaRagDoll_internal,agree,already named
+literal,0x000a9840,2667,,,,,,,sub_Engine_b4430,9,0.90,,,,refused: no exported name
+literal,0x000aa3c0,1543,,,,,,,sub_Engine_b5670,7,0.71,,,,refused: no exported name
+literal,0x000aaac0,1620,,,,,,,?physKarmaRagDoll_internal@AActor@@QAEXM@Z,2,0.89,,AActor_physKarmaRagDoll_internal,agree,already named
 literal,0x000ae030,872,,,,,,,sub_Engine_b83e0,17,0.87,,,,refused: no exported name
 literal,0x000aeaf0,1854,,,,,,,?KAggregateGeomInstance@@YAPAU_McdGeometry@@PAVFKAggregateGeom@@VFVector@@PAUMcdGeomMan@@PBG@Z,2,1.06,,KAggregateGeomInstance,agree,named
-literal,0x000af2b0,334,,,,,,,?KUpdateMassProps@@YAXPAVUKMeshProps@@@Z,1,1.75,,KUpdateMassProps,agree,named
+literal,0x000af2b0,334,,,,,,,?KUpdateMassProps@@YAXPAVUKMeshProps@@@Z,1,0.80,,KUpdateMassProps,agree,named
 literal,0x000af760,805,,,,,,,?KCopyMassPropsToClipboard@@YAXPAVUKMeshProps@@@Z,7,1.59,,KCopyMassPropsToClipboard,agree,named
 literal,0x000b0f20,2120,,,,,,,sub_Engine_ba640,10,1.60,,,,refused: no exported name
 literal,0x000b24f0,235,,,,,,,?ValuesAtTime@TLIPSincAnimation@@QAEHNAAV?$TArray@N@@@Z,1,0.92,,TLIPSincAnimation_ValuesAtTime,,named
-literal,0x000b3880,1281,,,,,,,sub_Engine_beef0,2,1.33,,,,refused: literals point at two functions
+literal,0x000b3880,1281,,,,,,,?FinalBlend@TLIPSincController@@QAEXAAV?$TArray@VTLIPSincIndexedBone@@@@@Z,3,0.98,,TLIPSincController_FinalBlend,,named
 literal,0x000b3df0,107,,,,,,,?Remove@TLIPSincTalkerList@@QAEXPAVUSkeletalMeshInstance@@@Z,1,0.49,,TLIPSincTalkerList_Remove,,named
 literal,0x000b4930,614,,,,,,,?BuildBoneMap@TLIPSincBonePoseInfo@@QAEHPAVUSkeletalMesh@@PAV?$TArray@VFString@@@@@Z,2,1.29,,TLIPSincBonePoseInfo_BuildBoneMap,,named
-literal,0x000b55f0,1485,,,,,,,?SaveToDisk@TLIPSincPhonemeMap@@QAEXVFString@@0@Z,5,2.07,,TLIPSincPhonemeMap_SaveToDisk,,named
+literal,0x000b55f0,1485,,,,,,,?SaveToDisk@TLIPSincPhonemeMap@@QAEXVFString@@0@Z,5,2.00,,TLIPSincPhonemeMap_SaveToDisk,,named
 literal,0x000b6de0,275,,,,,,,??0TLIPSincAnimation@@QAE@XZ,1,1.16,,ctor_TLIPSincAnimation,,named
-literal,0x000b7260,4313,,,,,,,sub_Engine_c1a10,2,2.85,,,,refused: literals point at two functions
+literal,0x000b7260,4313,,,,,,,?Parse@TLIPSincLBPFileParser@@QAEHVFString@@PAVTLIPSincBonePoseInfo@@PAVTLIPSincPhonemeMap@@PAVTLIPSincLookAtInfo@@PAVUSkeletalMesh@@PAV?$TArray@VFString@@@@@Z,4,1.54,,TLIPSincLBPFileParser_Parse,,already named
 literal,0x000b8340,4980,,,,,,,?Parse@TLIPSincLTFFileParser@@QAEHVFString@@PAVTLIPSincAnimation@@PAVUSkeletalMesh@@@Z,4,1.46,,TLIPSincLTFFileParser_Parse,,already named
-literal,0x000b9e90,1015,,,,,,,?LoadLIPSincDBFromDisk@TLIPSincDB@@QAEXAAV?$TArray@VFString@@@@@Z,2,2.22,,TLIPSincDB_LoadLIPSincDBFromDisk,,already named
+literal,0x000b9e90,1015,,,,,,,?LoadLIPSincDBFromDisk@TLIPSincDB@@QAEXAAV?$TArray@VFString@@@@@Z,2,2.01,,TLIPSincDB_LoadLIPSincDBFromDisk,,already named
 literal,0x000ba290,563,,,,,,,?GLIPSincInitGame@@YAXXZ,1,1.56,,GLIPSincInitGame,,already named
 literal,0x000ba520,370,,,,,,,?GLIPSincShutdownLevel@@YAXXZ,1,2.40,,GLIPSincShutdownLevel,,already named
 literal,0x000ba720,39,,,,,,,?GLIPSincShutdownGame@@YAXXZ,1,0.27,,GLIPSincShutdownGame,,refused: instruction counts differ
@@ -2217,8 +2217,8 @@ literal,0x000bd1f0,156,,,,,,,sub_Engine_c3bf0,1,1.28,,,,refused: no exported nam
 literal,0x000bd290,180,,,,,,,sub_Engine_306570,1,1.43,,,,refused: no exported name
 literal,0x000c0570,183,,,,,,,sub_Engine_306610,1,1.30,,,,refused: no exported name
 literal,0x000c0630,4524,,,,,,,sub_Engine_c4260,15,1.48,,,,refused: no exported name
-literal,0x000c1bd0,34,,,,,,,?GNewCollisionHash@@YAPAVFCollisionHashBase@@XZ,1,0.24,,GNewCollisionHash,agree,refused: instruction counts differ
-literal,0x000c1d50,597,,,,,,,?RemoveActor@FCollisionHash@@UAEXPAVAActor@@@Z,2,1.05,,FCollisionHash_RemoveActor,agree,already named
+literal,0x000c1bd0,34,,,,,,,?GNewCollisionHash@@YAPAVFCollisionHashBase@@XZ,1,0.21,,GNewCollisionHash,agree,refused: instruction counts differ
+literal,0x000c1d50,597,,,,,,,?RemoveActor@FCollisionHash@@UAEXPAVAActor@@@Z,2,1.01,,FCollisionHash_RemoveActor,agree,already named
 literal,0x000c33e4,620,,,,,,,?AddActor@FCollisionHash@@UAEXPAVAActor@@@Z,1,1.08,,FCollisionHash_AddActor,agree,already named
 literal,0x000c59a0,179,,,,,,,sub_Engine_307010,1,1.36,,,,refused: no exported name
 literal,0x000c62a0,1270,,,,,,,?IsOverlapping@AActor@@QAEHPAV1@PAUFCheckResult@@@Z,1,1.14,,AActor_IsOverlapping,,named
@@ -2294,17 +2294,17 @@ literal,0x000d7a00,842,,,,,,,?GetOptimizedRepList@APlayerController@@UAEPAHPAEPA
 literal,0x000d7d50,952,,,,,,,?GetOptimizedRepList@APhysicsVolume@@UAEPAHPAEPAUFPropertyRetirement@@PAHPAVUPackageMap@@PAVUActorChannel@@@Z,1,0.98,agree,APhysicsVolume_GetOptimizedRepList,agree,already named
 literal,0x000d8110,950,,,,,,,?GetOptimizedRepList@ALevelInfo@@UAEPAHPAEPAUFPropertyRetirement@@PAHPAVUPackageMap@@PAVUActorChannel@@@Z,6,1.21,agree,ALevelInfo_GetOptimizedRepList,agree,named
 literal,0x000d84d0,3291,,,,,,,?GetOptimizedRepList@APlayerReplicationInfo@@UAEPAHPAEPAUFPropertyRetirement@@PAHPAVUPackageMap@@PAVUActorChannel@@@Z,23,1.11,agree,APlayerReplicationInfo_GetOptimizedRepList,agree,already named
-literal,0x000d92f0,7091,,,,,,,?GetOptimizedRepList@AGameReplicationInfo@@UAEPAHPAEPAUFPropertyRetirement@@PAHPAVUPackageMap@@PAVUActorChannel@@@Z,30,1.83,,AGameReplicationInfo_GetOptimizedRepList,agree,refused: literals point at two functions
+literal,0x000d92f0,7091,,,,,,,?GetOptimizedRepList@AGameReplicationInfo@@UAEPAHPAEPAUFPropertyRetirement@@PAHPAVUPackageMap@@PAVUActorChannel@@@Z,31,1.75,agree,AGameReplicationInfo_GetOptimizedRepList,agree,named
 literal,0x000daeb0,808,,,,,,,?GetOptimizedRepList@ATeamInfo@@UAEPAHPAEPAUFPropertyRetirement@@PAHPAVUPackageMap@@PAVUActorChannel@@@Z,4,1.05,agree,ATeamInfo_GetOptimizedRepList,agree,already named
 literal,0x000db530,180,,,,,,,sub_Engine_306c50,1,1.36,,,,refused: no exported name
 literal,0x000dbc70,79,,,,,,,?PostLoad@ULevelSummary@@UAEXXZ,1,0.46,agree,ULevelSummary_PostLoad,agree,named
-literal,0x000e3050,398,,,,,,,?ReadWaveInfo@FWaveModInfo@@QAEHAAV?$TArray@E@@@Z,1,1.15,,FWaveModInfo_ReadWaveInfo,,named
+literal,0x000e3050,398,,,,,,,?ReadWaveInfo@FWaveModInfo@@QAEHAAV?$TArray@E@@@Z,1,0.91,,FWaveModInfo_ReadWaveInfo,,named
 literal,0x000e3380,182,,,,,,,sub_Engine_309e00,1,1.36,,,,refused: no exported name
 literal,0x000e38e0,484,,,,,,,sub_Engine_d6210,3,0.91,,,,refused: no exported name
 literal,0x000e5160,812,,,,,,,?PlayMusic@UAudioSubsystem@@QAEHVFString@@M@Z,1,0.94,,UAudioSubsystem_PlayMusic,,named
 literal,0x000e5790,183,,,,,,,sub_Engine_309d60,1,1.39,,,,refused: no exported name
 literal,0x000e5a70,559,,,,,,,?RefreshGroup@USoundGroup@@QAEXABVFString@@@Z,3,0.93,,USoundGroup_RefreshGroup,,named
-literal,0x000e6b00,5427,,,,,,,?SpawnParticle@UBeamEmitter@@UAEXHMHHABVFVector@@@Z,1,2.83,,UBeamEmitter_SpawnParticle,agree,refused: instruction counts differ
+literal,0x000e6b00,5427,,,,,,,?SpawnParticle@UBeamEmitter@@UAEXHMHHABVFVector@@@Z,1,0.93,agree,UBeamEmitter_SpawnParticle,agree,already named
 literal,0x000ea0b0,179,,,,,,,sub_Engine_309ea0,1,1.39,,,,refused: no exported name
 literal,0x000eb430,358,,,,,,,?CreatePackageEntry@UCacheManager@@ABEHPBVUCrosshairPack@@AAVFString@@@Z,1,0.99,,UCacheManager_CreatePackageEntry,,refused: name claimed twice
 literal,0x000eb5a0,663,,,,,,,?CreatePackageEntry@UCacheManager@@ABEHPBVAWeapon@@AAVFString@@@Z,4,0.97,,UCacheManager_CreatePackageEntry,,refused: name claimed twice
@@ -2314,10 +2314,10 @@ literal,0x000ebe60,666,,,,,,,?CreatePackageEntry@UCacheManager@@ABEHPBVAAnnounce
 literal,0x000ec3d0,410,,,,,,,?ParseCrosshair@UCacheManager@@IAEHPBG@Z,2,0.93,,UCacheManager_ParseCrosshair,,named
 literal,0x000ec6a0,1173,,,,,,,?CreateMapEntry@UCacheManager@@ABEHPBVULevelSummary@@AAVFString@@@Z,9,1.46,,UCacheManager_CreateMapEntry,,named
 literal,0x000ecb40,1597,,,,,,,?CreatePackageEntry@UCacheManager@@ABEHPBVAGameInfo@@AAVFString@@@Z,8,1.37,,UCacheManager_CreatePackageEntry,,refused: name claimed twice
-literal,0x000ed2c0,298,,,,,,,sub_Engine_de5a0,2,0.82,,,,refused: no exported name
+literal,0x000ed2c0,298,,,,,,,sub_Engine_de5a0,2,0.50,,,,refused: no exported name
 literal,0x000ed540,458,,,,,,,sub_Engine_de870,1,1.14,,,,refused: no exported name
 literal,0x000edac0,417,,,,,,,sub_Engine_debe0,1,1.20,,,,refused: no exported name
-literal,0x000ee2c0,381,,,,,,,sub_Engine_e0ad0,2,1.03,,,,refused: no exported name
+literal,0x000ee2c0,381,,,,,,,sub_Engine_e0ad0,2,0.91,,,,refused: no exported name
 literal,0x000ee5f0,283,,,,,,,sub_Engine_e0e80,1,0.89,,,,refused: no exported name
 literal,0x000ee710,745,,,,,,,?execGetTeamSymbolList@UCacheManager@@QAEXAAUFFrame@@QAX@Z,2,1.17,agree,UCacheManager_execGetTeamSymbolList,,named by its registration
 literal,0x000ef3c0,345,,,,,,,sub_Engine_e2440,2,0.97,,,,refused: no exported name
@@ -2326,14 +2326,14 @@ literal,0x000ef9b0,811,,,,,,,?ParseMutator@UCacheManager@@IAEHPBG@Z,3,1.01,,UCac
 literal,0x000efce0,1144,,,,,,,?ParseGame@UCacheManager@@IAEHPBG@Z,8,0.95,,UCacheManager_ParseGame,,named
 literal,0x000f0160,772,,,,,,,?ParseWeapon@UCacheManager@@IAEHPBG@Z,2,1.02,,UCacheManager_ParseWeapon,,named
 literal,0x000f0780,584,,,,,,,?ParseAnnouncer@UCacheManager@@IAEHPBG@Z,3,0.97,,UCacheManager_ParseAnnouncer,,named
-literal,0x000f13c0,945,,,,,,,?ExportCachePackages@UCacheManager@@IBEXABVFString@@PBGAAV?$TArray@VFString@@@@@Z,1,1.25,,UCacheManager_ExportCachePackages,,named
+literal,0x000f13c0,945,,,,,,,?ExportCachePackages@UCacheManager@@IBEXABVFString@@PBGAAV?$TArray@VFString@@@@@Z,1,1.13,,UCacheManager_ExportCachePackages,,named
 literal,0x000f1d70,180,,,,,,,sub_Engine_309f40,1,1.36,,,,refused: no exported name
 literal,0x000f25b0,1484,,,,,,,?SaveNewPackages@UCacheManager@@QAEXPAVFCacheTracker@@PAVFCacheFileManager@@PBGPBVFString@@@Z,1,1.28,,UCacheManager_SaveNewPackages,,already named
 literal,0x000f4a60,109,,,,,,,?execInitCache@UCacheManager@@QAEXAAUFFrame@@QAX@Z,1,0.38,,UCacheManager_execInitCache,,refused: instruction counts differ
 literal,0x000f4ad0,347,,,,,,,?execGetGameTypeList@UCacheManager@@QAEXAAUFFrame@@QAX@Z,1,0.69,agree,UCacheManager_execGetGameTypeList,,named by its registration
 literal,0x000f4c30,355,,,,,,,?execGetMutatorList@UCacheManager@@QAEXAAUFFrame@@QAX@Z,1,0.69,agree,UCacheManager_execGetMutatorList,,named by its registration
-literal,0x000f4da0,607,,,,,,,?execGetMapList@UCacheManager@@QAEXAAUFFrame@@QAX@Z,1,1.07,agree,UCacheManager_execGetMapList,,named by its registration
-literal,0x000f5000,357,,,,,,,?execGetWeaponList@UCacheManager@@QAEXAAUFFrame@@QAX@Z,1,0.82,agree,UCacheManager_execGetWeaponList,,named by its registration
+literal,0x000f4da0,607,,,,,,,?execGetMapList@UCacheManager@@QAEXAAUFFrame@@QAX@Z,1,0.94,agree,UCacheManager_execGetMapList,,named by its registration
+literal,0x000f5000,357,,,,,,,?execGetWeaponList@UCacheManager@@QAEXAAUFFrame@@QAX@Z,1,0.69,agree,UCacheManager_execGetWeaponList,,named by its registration
 literal,0x000f52e0,368,,,,,,,?execGetCrosshairList@UCacheManager@@QAEXAAUFFrame@@QAX@Z,2,0.70,agree,UCacheManager_execGetCrosshairList,,named by its registration
 literal,0x000f9250,180,,,,,,,sub_Engine_30a240,1,1.58,,,,refused: no exported name
 literal,0x000f9830,294,,,,,,,?ExecMacro@UViewport@@QAEXPBGAAVFOutputDevice@@@Z,1,0.82,,UViewport_ExecMacro,agree,named
@@ -2347,14 +2347,14 @@ literal,0x000fc530,176,,,,,,,sub_Engine_30a410,1,1.39,,,,refused: no exported na
 literal,0x000fc9e0,176,,,,,,,sub_Engine_30a2d0,1,1.39,,,,refused: no exported name
 literal,0x000fd9e0,1068,,,,,,,?Exec@UClient@@UAEHPBGAAVFOutputDevice@@@Z,6,1.01,,UClient_Exec,agree,named
 literal,0x000ffda0,1994,,,,,,,?DrawTileStretched@UCanvas@@UAEXPAVUMaterial@@MMMM@Z,1,1.18,agree,UCanvas_DrawTileStretched,,already named
-literal,0x00100570,1956,,,,,,,?DrawTileStretchedOrScaled@UCanvas@@UAEXPAVUMaterial@@MMMMMM@Z,1,1.29,,UCanvas_DrawTileStretchedOrScaled,,already named
+literal,0x00100570,1956,,,,,,,?DrawTileStretchedOrScaled@UCanvas@@UAEXPAVUMaterial@@MMMMMM@Z,1,1.14,,UCanvas_DrawTileStretchedOrScaled,,already named
 literal,0x00100de0,195,,,,,,,?DrawTileBound@UCanvas@@UAEXPAVUMaterial@@MMMM@Z,1,0.77,agree,UCanvas_DrawTileBound,agree,already named
 literal,0x00100eb0,245,,,,,,,?DrawTileScaleBound@UCanvas@@UAEXPAVUMaterial@@MMMM@Z,1,0.82,agree,UCanvas_DrawTileScaleBound,,already named
-literal,0x00101090,666,,,,,,,?DrawTileJustified@UCanvas@@UAEXPAVUMaterial@@MMMME@Z,1,0.98,agree,UCanvas_DrawTileJustified,,named
+literal,0x00101090,666,,,,,,,?DrawTileJustified@UCanvas@@UAEXPAVUMaterial@@MMMME@Z,1,0.92,agree,UCanvas_DrawTileJustified,,named
 literal,0x00101330,273,,,,,,,?DrawTileScaled@UCanvas@@UAEXPAVUMaterial@@MMMM@Z,1,0.79,agree,UCanvas_DrawTileScaled,,already named
 literal,0x00101740,629,,,,,,,?Init@UCanvas@@UAEXPAVUViewport@@@Z,3,1.10,agree,UCanvas_Init,agree,already named
-literal,0x00101a00,571,,,,,,,?execDrawTile@UCanvas@@QAEXAAUFFrame@@QAX@Z,1,0.93,agree,UCanvas_execDrawTile,,named by its registration
-literal,0x001026d0,855,,,,,,,?execDrawTileClipped@UCanvas@@QAEXAAUFFrame@@QAX@Z,1,0.89,agree,UCanvas_execDrawTileClipped,agree,named by its registration
+literal,0x00101a00,571,,,,,,,?execDrawTile@UCanvas@@QAEXAAUFFrame@@QAX@Z,1,0.82,agree,UCanvas_execDrawTile,,named by its registration
+literal,0x001026d0,855,,,,,,,?execDrawTileClipped@UCanvas@@QAEXAAUFFrame@@QAX@Z,1,0.82,agree,UCanvas_execDrawTileClipped,agree,named by its registration
 literal,0x00104470,366,,,,,,,?execDrawTextClipped@UCanvas@@QAEXAAUFFrame@@QAX@Z,1,0.79,agree,UCanvas_execDrawTextClipped,agree,named by its registration
 literal,0x001046c0,376,,,,,,,?execTextSize@UCanvas@@QAEXAAUFFrame@@QAX@Z,1,0.76,agree,UCanvas_execTextSize,agree,named by its registration
 literal,0x00105590,353,,,,,,,?execDrawText@UCanvas@@QAEXAAUFFrame@@QAX@Z,1,0.71,agree,UCanvas_execDrawText,agree,named by its registration
@@ -2379,11 +2379,11 @@ literal,0x0010bb70,183,,,,,,,sub_Engine_30aac0,1,1.43,,,,refused: no exported na
 literal,0x0010ca70,987,,,,,,,?ReceivedBunch@UFileChannel@@UAEXAAVFInBunch@@@Z,2,0.91,agree,UFileChannel_ReceivedBunch,agree,already named
 literal,0x0010d630,183,,,,,,,sub_Engine_30aca0,1,1.54,,,,refused: no exported name
 literal,0x0010d800,174,,,,,,,?PreSend@UNetConnection@@QAEXH@Z,1,0.62,,UNetConnection_PreSend,agree,already named
-literal,0x0010d910,142,,,,,,,?Exec@UNetConnection@@UAEHPBGAAVFOutputDevice@@@Z,1,0.54,,UNetConnection_Exec,agree,already named
+literal,0x0010d910,142,,,,,,,?Exec@UNetConnection@@UAEHPBGAAVFOutputDevice@@@Z,1,0.50,,UNetConnection_Exec,agree,already named
 literal,0x0010de40,463,,,,,,,?HandleClientPlayer@UNetConnection@@UAEXPAVAPlayerController@@@Z,2,0.91,,UNetConnection_HandleClientPlayer,agree,already named
 literal,0x0010e010,302,,,,,,,?ReceiveFile@UNetConnection@@QAEXHH@Z,1,0.75,,UNetConnection_ReceiveFile,,already named
 literal,0x0010e4a0,1932,,,,,,,?SendPackageMap@UNetConnection@@QAEXPAVULevel@@@Z,2,1.69,,UNetConnection_SendPackageMap,agree,already named
-literal,0x0010ecc0,1743,,,,,,,?ReceivedPacket@UNetConnection@@QAEXAAUFBitReader@@@Z,5,2.20,,UNetConnection_ReceivedPacket,agree,refused: literals point at two functions
+literal,0x0010ecc0,1743,,,,,,,?ReceivedPacket@UNetConnection@@QAEXAAUFBitReader@@@Z,9,0.70,,UNetConnection_ReceivedPacket,agree,already named
 literal,0x0010f390,286,,,,,,,?ReceivedRawPacket@UNetConnection@@QAEXPAXH@Z,3,0.78,,UNetConnection_ReceivedRawPacket,agree,named
 literal,0x00110120,1485,,,,,,,??0UNetConnection@@QAE@PAVUNetDriver@@ABVFURL@@@Z,7,1.40,,ctor_NetConnection,agree,named
 literal,0x00112f70,176,,,,,,,sub_Engine_30ad30,1,1.36,,,,refused: no exported name
@@ -2397,19 +2397,19 @@ literal,0x001195e0,179,,,,,,,sub_Engine_30ae70,1,1.36,,,,refused: no exported na
 literal,0x0011abc0,179,,,,,,,sub_Engine_30afb0,1,1.39,,,,refused: no exported name
 literal,0x0011b8b0,1064,,,,,,,sub_Engine_1081e0,1,0.95,,,,refused: no exported name
 literal,0x0011bdd0,183,,,,,,,sub_Engine_30b050,1,1.39,,,,refused: no exported name
-literal,0x0011c3a0,50,,,,,,,?LowLevelDestroy@UDemoRecDriver@@UAEXXZ,1,0.38,,UDemoRecDriver_LowLevelDestroy,agree,refused: instruction counts differ
+literal,0x0011c3a0,50,,,,,,,?LowLevelDestroy@UDemoRecDriver@@UAEXXZ,1,0.28,,UDemoRecDriver_LowLevelDestroy,agree,refused: instruction counts differ
 literal,0x0011c7b0,350,,,,,,,?Exec@UDemoRecDriver@@UAEHPBGAAVFOutputDevice@@@Z,4,0.89,,UDemoRecDriver_Exec,agree,named
 literal,0x0011c940,33,,,,,,,?LowLevelDescribe@UDemoRecConnection@@UAE?AVFString@@XZ,1,0.28,,UDemoRecConnection_LowLevelDescribe,agree,refused: instruction counts differ
-literal,0x0011ccd0,1935,,,,,,,sub_Engine_109820,8,1.87,,,,refused: literals point at two functions
+literal,0x0011ccd0,1935,,,,,,,?TickDispatch@UDemoRecDriver@@UAEXM@Z,13,1.01,,UDemoRecDriver_TickDispatch,agree,named
 literal,0x0011d520,180,,,,,,,sub_Engine_30b0f0,1,1.63,,,,refused: no exported name
 literal,0x0011d5e0,183,,,,,,,sub_Engine_30b180,1,1.43,,,,refused: no exported name
-literal,0x0011d6a0,883,,,,,,,?InitConnect@UDemoRecDriver@@UAEHPAVFNetworkNotify@@AAVFURL@@AAVFString@@@Z,4,1.17,,UDemoRecDriver_InitConnect,agree,already named
-literal,0x0011da20,2436,,,,,,,?InitListen@UDemoRecDriver@@UAEHPAVFNetworkNotify@@AAVFURL@@AAVFString@@@Z,6,1.17,,UDemoRecDriver_InitListen,agree,already named
+literal,0x0011d6a0,883,,,,,,,?InitConnect@UDemoRecDriver@@UAEHPAVFNetworkNotify@@AAVFURL@@AAVFString@@@Z,4,1.02,,UDemoRecDriver_InitConnect,agree,already named
+literal,0x0011da20,2436,,,,,,,?InitListen@UDemoRecDriver@@UAEHPAVFNetworkNotify@@AAVFURL@@AAVFString@@@Z,6,1.15,,UDemoRecDriver_InitListen,agree,already named
 literal,0x0011e960,183,,,,,,,sub_Engine_30b220,1,1.36,,,,refused: no exported name
 literal,0x0011ea30,605,,,,,,,?ReceiveData@UDownload@@UAEXPAEH@Z,5,0.88,agree,UDownload_ReceiveData,agree,already named
 literal,0x0011eea0,372,,,,,,,?ReceiveFile@UChannelDownload@@UAEXPAVUNetConnection@@HPBGHH@Z,1,1.02,disagree,UChannelDownload_ReceiveFile,agree,refused: another rule disagrees
 literal,0x0011f020,183,,,,,,,sub_Engine_30b2c0,1,1.43,,,,refused: no exported name
-literal,0x0011f0e0,1499,,,,,,,?DownloadDone@UDownload@@UAEXXZ,8,1.09,agree,UDownload_DownloadDone,agree,already named
+literal,0x0011f0e0,1499,,,,,,,?DownloadDone@UDownload@@UAEXXZ,8,1.06,agree,UDownload_DownloadDone,agree,already named
 literal,0x00121030,136,,,,,,,sub_Engine_110120,2,0.66,,,,refused: no exported name
 literal,0x00121350,316,,,,,,,?InitAudio@UEngine@@QAEXXZ,3,1.19,,UEngine_InitAudio,agree,already named
 literal,0x00121490,670,,,,,,,sub_Engine_1122e0,5,0.98,,,,refused: no exported name
@@ -2421,10 +2421,10 @@ literal,0x00122370,183,,,,,,,sub_Engine_30ede0,1,1.39,,,,refused: no exported na
 literal,0x00122430,235,,,,,,,sub_Engine_111600,1,0.77,,,,refused: no exported name
 literal,0x00122520,183,,,,,,,sub_Engine_30ee80,1,1.39,,,,refused: no exported name
 literal,0x001225e0,180,,,,,,,sub_Engine_30ef20,1,1.36,,,,refused: no exported name
-literal,0x001226a0,7486,,,,,,,sub_Engine_1139f0,134,1.46,,,,refused: literals point at two functions
-literal,0x001243e0,3342,,,,,,,sub_Engine_115240,10,5.99,,,,refused: literals point at two functions
+literal,0x001226a0,7486,,,,,,,?Init@UEngine@@UAEXXZ,185,1.08,,UEngine_Init,agree,named
+literal,0x001243e0,3342,,,,,,,?Exec@UEngine@@UAEHPBGAAVFOutputDevice@@@Z,33,1.18,,UEngine_Exec,agree,named
 literal,0x00125310,1913,,,,,,,sub_Engine_111940,5,1.47,,,,refused: no exported name
-literal,0x00125a90,1561,,,,,,,sub_Engine_112000,8,2.25,,,,refused: literals point at two functions
+literal,0x00125a90,1561,,,,,,,sub_Engine_111e40,12,1.28,,,,refused: no exported name
 literal,0x001260b0,1012,,,,,,,sub_Engine_112790,4,1.27,,,,refused: no exported name
 literal,0x001264b0,929,,,,,,,sub_Engine_112a70,4,1.28,,,,refused: no exported name
 literal,0x00126860,717,,,,,,,sub_Engine_112d20,1,0.93,,,,refused: no exported name
@@ -2436,16 +2436,16 @@ literal,0x00128910,361,,,,,,,?CheckForErrors@ATerrainInfo@@UAEXXZ,2,0.77,agree,A
 literal,0x00128a80,360,,,,,,,?CheckForErrors@AxPickUpBase@@UAEXXZ,1,0.90,,AxPickUpBase_CheckForErrors,,named
 literal,0x00128bf0,109,,,,,,,?CheckForErrors@APawn@@UAEXXZ,1,0.45,agree,APawn_CheckForErrors,agree,named
 literal,0x00128c60,257,,,,,,,?CheckForErrors@ANavigationPoint@@UAEXXZ,3,0.76,agree,ANavigationPoint_CheckForErrors,agree,named
-literal,0x00128d70,370,,,,,,,?CheckForErrors@APickup@@UAEXXZ,2,1.07,agree,APickup_CheckForErrors,agree,named
+literal,0x00128d70,370,,,,,,,?CheckForErrors@APickup@@UAEXXZ,2,0.95,agree,APickup_CheckForErrors,agree,named
 literal,0x00128ef0,51,,,,,,,?CheckForErrors@APhysicsVolume@@UAEXXZ,1,0.32,,APhysicsVolume_CheckForErrors,,refused: instruction counts differ
 literal,0x0012b8a0,176,,,,,,,sub_Engine_30f060,1,1.39,,,,refused: no exported name
 literal,0x0012c4f0,179,,,,,,,sub_Engine_30efc0,1,1.39,,,,refused: no exported name
 literal,0x0012c5b0,180,,,,,,,sub_Engine_30f100,1,1.39,,,,refused: no exported name
 literal,0x0012e040,176,,,,,,,sub_Engine_30f1c0,1,1.36,,,,refused: no exported name
 literal,0x0012ed30,269,,,,,,,?Fix@FPoly@@QAEHXZ,1,0.91,,FPoly_Fix,agree,named
-literal,0x0012ef70,2210,,,,,,,?SplitWithPlane@FPoly@@QBEHABVFVector@@0PAV1@1H@Z,3,1.26,,FPoly_SplitWithPlane,agree,already named
+literal,0x0012ef70,2210,,,,,,,?SplitWithPlane@FPoly@@QBEHABVFVector@@0PAV1@1H@Z,3,1.24,,FPoly_SplitWithPlane,agree,already named
 literal,0x0012fd80,239,,,,,,,?SplitInHalf@FPoly@@QAEXPAV1@@Z,1,0.79,,FPoly_SplitInHalf,agree,named
-literal,0x0012fe70,437,,,,,,,?CalcNormal@FPoly@@QAEHH@Z,1,1.01,,FPoly_CalcNormal,agree,named
+literal,0x0012fe70,437,,,,,,,?CalcNormal@FPoly@@QAEHH@Z,1,0.72,,FPoly_CalcNormal,agree,named
 literal,0x00130700,1089,,,,,,,?Finalize@FPoly@@QAEHH@Z,2,0.90,,FPoly_Finalize,agree,named
 literal,0x00131720,183,,,,,,,sub_Engine_30f260,1,1.36,,,,refused: no exported name
 literal,0x001321e0,90,,,,,,,?Destroy@UGameEngine@@UAEXXZ,1,0.39,,UGameEngine_Destroy,agree,refused: instruction counts differ
@@ -2453,7 +2453,7 @@ literal,0x00132300,80,,,,,,,?SaveMD5Database@UGameEngine@@QAEXXZ,2,0.39,,UGameEn
 literal,0x001324e0,359,,,,,,,?UpdateConnectingMessage@UGameEngine@@UAEXXZ,2,0.88,,UGameEngine_UpdateConnectingMessage,agree,already named
 literal,0x00132650,479,,,,,,,?BuildServerMasterMap@UGameEngine@@UAEXPAVUNetDriver@@PAVULevel@@@Z,2,0.85,,UGameEngine_BuildServerMasterMap,agree,already named
 literal,0x00132b10,852,,,,,,,?AddMD5@UGameEngine@@QAEXPBG0H@Z,3,1.24,,UGameEngine_AddMD5,agree,named
-literal,0x00133250,4457,,,,,,,?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z,3,1.69,,UGameEngine_Draw,agree,refused: literals point at two functions
+literal,0x00133250,4457,,,,,,,?Draw@UGameEngine@@UAEXPAVUViewport@@HPAEPAH@Z,4,1.13,,UGameEngine_Draw,agree,named
 literal,0x001343c0,518,,,,,,,sub_Engine_123df0,3,0.88,,,,refused: no exported name
 literal,0x00134690,311,,,,,,,?CheckForRogues@UGameEngine@@QAEHXZ,1,0.96,,UGameEngine_CheckForRogues,agree,named
 literal,0x00135700,817,,,,,,,sub_Engine_120d20,3,1.52,,,,refused: no exported name
@@ -2461,17 +2461,17 @@ literal,0x00136190,180,,,,,,,sub_Engine_30f440,1,1.39,,,,refused: no exported na
 literal,0x00136250,180,,,,,,,sub_Engine_30f4e0,1,1.39,,,,refused: no exported name
 literal,0x00136e60,2410,,,,,,,?Browse@UGameEngine@@UAEHVFURL@@PBV?$TMap@VFString@@V1@@@AAVFString@@@Z,16,0.70,,UGameEngine_Browse,agree,already named
 literal,0x001377d0,1814,,,,,,,?AdjustNetConnection@UGameEngine@@QAEXPAVULevel@@@Z,2,1.65,,UGameEngine_AdjustNetConnection,,named
-literal,0x00139030,3348,,,,,,,?Init@UGameEngine@@UAEXXZ,15,1.18,,UGameEngine_Init,agree,already named
-literal,0x00139d50,4839,,,,,,,sub_Engine_126500,24,1.67,,,,refused: literals point at two functions
-literal,0x0013b040,3472,,,,,,,?Tick@UGameEngine@@UAEXM@Z,5,1.29,,UGameEngine_Tick,agree,named
+literal,0x00139030,3348,,,,,,,?Init@UGameEngine@@UAEXXZ,15,1.17,,UGameEngine_Init,agree,already named
+literal,0x00139d50,4839,,,,,,,?Exec@UGameEngine@@UAEHPBGAAVFOutputDevice@@@Z,35,1.09,,UGameEngine_Exec,agree,named
+literal,0x0013b040,3472,,,,,,,?Tick@UGameEngine@@UAEXM@Z,5,0.96,,UGameEngine_Tick,agree,named
 literal,0x0013bdd0,176,,,,,,,sub_Engine_30f3a0,1,1.36,,,,refused: no exported name
-literal,0x0013be80,48307,,,,,,,sub_Engine_1299d0,153,3.29,,,,refused: literals point at two functions
-literal,0x0014b430,3162,,,,,,,sub_Engine_131310,1,3.34,,,,refused: literals point at two functions
+literal,0x0013be80,48307,,,,,,,?LoadMap@UGameEngine@@UAEPAVULevel@@ABVFURL@@PAVUPendingLevel@@PBV?$TMap@VFString@@V1@@@AAVFString@@@Z,237,1.69,,UGameEngine_LoadMap,agree,already named
+literal,0x0014b430,3162,,,,,,,?execMoveCacheEntry@AActor@@QAEXAAUFFrame@@QAX@Z,2,1.67,agree,AActor_execMoveCacheEntry,agree,named by its registration
 literal,0x0014c540,349,,,,,,,?GetLocalizedKeyName@UInput@@UBEPBGW4EInputKey@@@Z,2,0.75,,UInput_GetLocalizedKeyName,agree,named
 literal,0x0014c6a0,86,,,,,,,?Init@UInput@@UAEXPAVUViewport@@@Z,1,0.43,,UInput_Init,agree,already named
 literal,0x0014cae0,403,,,,,,,?ExecInputCommands@UInput@@MAEXPBGAAVFOutputDevice@@@Z,3,0.88,,UInput_ExecInputCommands,agree,already named
 literal,0x0014cff0,105,,,,,,,?FindKeyName@UInput@@UBEHPBGAAW4EInputKey@@@Z,1,0.44,,UInput_FindKeyName,agree,already named
-literal,0x0014d120,2661,,,,,,,?Exec@UInput@@UAEHPBGAAVFOutputDevice@@@Z,24,1.04,,UInput_Exec,agree,named
+literal,0x0014d120,2661,,,,,,,?Exec@UInput@@UAEHPBGAAVFOutputDevice@@@Z,24,1.00,,UInput_Exec,agree,named
 literal,0x0014db90,1348,,,,,,,?DirectAxis@UInput@@UAEXW4EInputKey@@MM@Z,9,1.17,,UInput_DirectAxis,agree,named
 literal,0x0014e0e0,917,,,,,,,?StaticInitInput@UInput@@SAXXZ,4,1.44,,UInput_StaticInitInput,agree,already named
 literal,0x0014ec60,176,,,,,,,sub_Engine_30f610,1,1.39,,,,refused: no exported name
@@ -2481,13 +2481,13 @@ literal,0x0014fe10,176,,,,,,,sub_Engine_30f7f0,1,1.36,,,,refused: no exported na
 literal,0x001500c0,177,,,,,,,sub_Engine_30f890,1,1.39,,,,refused: no exported name
 literal,0x00159720,1579,,,,,,,?SpawnActor@ULevel@@UAEPAVAActor@@PAVUClass@@VFName@@VFVector@@VFRotator@@PAV2@HH4PAVAPawn@@H@Z,4,1.11,,ULevel_SpawnActor,agree,already named
 literal,0x0015b5b0,191,,,,,,,?CompactActors@ULevel@@UAEXXZ,1,0.72,,ULevel_CompactActors,agree,already named
-literal,0x0015b670,3123,,,,,,,sub_Engine_13e560,4,1.91,,,,refused: literals point at two functions
+literal,0x0015b670,3123,,,,,,,?SpawnPlayActor@ULevel@@UAEPAVAPlayerController@@PAVUPlayer@@W4ENetRole@@ABVFURL@@AAVFString@@@Z,5,1.32,,ULevel_SpawnPlayActor,agree,named
 literal,0x0015c3d0,67,,,,,,,?GetActorIndex@ULevel@@QAEHPAVAActor@@@Z,1,0.49,,ULevel_GetActorIndex,agree,named
 literal,0x0015c910,180,,,,,,,sub_Engine_30f930,1,1.33,,,,refused: no exported name
 literal,0x0015cb40,321,,,,,,,?NotifyAcceptingChannel@ULevel@@UAEHPAVUChannel@@@Z,4,0.72,,ULevel_NotifyAcceptingChannel,agree,already named
 literal,0x0015cca0,22,,,,,,,?NotifyReceivedFile@ULevel@@UAEXPAVUNetConnection@@HPBGHH@Z,1,0.15,,ULevel_NotifyReceivedFile,agree,refused: instruction counts differ
 literal,0x0015ccc0,73,,,,,,,?NotifySendingFile@ULevel@@UAEHPAVUNetConnection@@VFGuid@@@Z,2,0.32,,ULevel_NotifySendingFile,agree,refused: instruction counts differ
-literal,0x0015d280,763,,,,,,,?ReconcileActors@ULevel@@UAEXXZ,1,1.14,,ULevel_ReconcileActors,agree,already named
+literal,0x0015d280,763,,,,,,,?ReconcileActors@ULevel@@UAEXXZ,1,1.03,,ULevel_ReconcileActors,agree,already named
 literal,0x0015d830,214,,,,,,,?NotifyAcceptingConnection@ULevel@@UAE?AW4EAcceptConnection@@XZ,3,0.77,,ULevel_NotifyAcceptingConnection,agree,already named
 literal,0x0015d910,263,,,,,,,?WelcomePlayer@ULevel@@UAEXPAVUNetConnection@@PAG@Z,2,0.80,,ULevel_WelcomePlayer,,named
 literal,0x0015dad0,1128,,,,,,,?Listen@ULevel@@UAEHAAVFString@@@Z,4,1.11,,ULevel_Listen,agree,named
@@ -2497,7 +2497,7 @@ literal,0x0015e720,2061,,,,,,,?BuildRenderData@ULevel@@UAEXXZ,2,1.37,,ULevel_Bui
 literal,0x0015ef40,4678,,,,,,,?Exec@ULevel@@UAEHPBGAAVFOutputDevice@@@Z,24,1.17,,ULevel_Exec,agree,named
 literal,0x00160190,5695,,,,,,,?NotifyReceivedText@ULevel@@UAEXPAVUNetConnection@@PBG@Z,37,1.26,,ULevel_NotifyReceivedText,agree,already named
 literal,0x00162690,465,,,,,,,?HexValue@FString@@QAEHXZ,1,1.01,,FString_HexValue,,named
-literal,0x00165a30,498,,,,,,,?TickNetClient@ULevel@@UAEXM@Z,1,0.96,,ULevel_TickNetClient,,already named
+literal,0x00165a30,498,,,,,,,?TickNetClient@ULevel@@UAEXM@Z,1,0.92,,ULevel_TickNetClient,,already named
 literal,0x00168450,177,,,,,,,sub_Engine_30fa70,1,1.39,,,,refused: no exported name
 literal,0x00169c30,177,,,,,,,sub_Engine_30fc90,1,1.36,,,,refused: no exported name
 literal,0x00169cf0,177,,,,,,,sub_Engine_30fdd0,1,1.36,,,,refused: no exported name
@@ -2540,7 +2540,7 @@ literal,0x0017c0e0,186,,,,,,,sub_Engine_311030,1,1.39,,,,refused: no exported na
 literal,0x0017dd60,439,,,,,,,?SetupForcedPath@AJumpDest@@UAEXPAVAPawn@@PAVUReachSpec@@@Z,1,0.83,agree,AJumpDest_SetupForcedPath,agree,named
 literal,0x0017ef50,338,,,,,,,?InitForPathFinding@ADoor@@UAEXXZ,2,0.58,agree,ADoor_InitForPathFinding,agree,already named
 literal,0x0017f0b0,349,,,,,,,?InitForPathFinding@ALadder@@UAEXXZ,1,0.96,agree,ALadder_InitForPathFinding,agree,named
-literal,0x0017f2b0,399,,,,,,,?FindBase@ALiftCenter@@UAEXXZ,1,0.80,agree,ALiftCenter_FindBase,agree,already named
+literal,0x0017f2b0,399,,,,,,,?FindBase@ALiftCenter@@UAEXXZ,1,0.77,agree,ALiftCenter_FindBase,agree,already named
 literal,0x0017f850,496,,,,,,,?CanReach@ANavigationPoint@@QAEHPAV1@MH@Z,2,1.06,,ANavigationPoint_CanReach,agree,named
 literal,0x0017fa40,783,,,,,,,?ReviewPath@ANavigationPoint@@UAEHPAVAPawn@@@Z,2,1.04,agree,ANavigationPoint_ReviewPath,agree,named
 literal,0x0017fd50,140,,,,,,,?ReviewPath@AJumpDest@@UAEHPAVAPawn@@@Z,1,0.68,agree,AJumpDest_ReviewPath,agree,already named
@@ -2559,7 +2559,7 @@ literal,0x00184190,104,,,,,,,?CheckIsEmpty@FOctreeNode@@QAEXXZ,1,0.58,,FOctreeNo
 literal,0x00184200,108,,,,,,,?CheckActorNotReferenced@FOctreeNode@@QAEXPAVAActor@@@Z,1,0.63,,FOctreeNode_CheckActorNotReferenced,agree,named
 literal,0x001864d0,156,,,,,,,?RemoveAllActors@FOctreeNode@@QAEXPAVFCollisionOctree@@@Z,1,0.74,,FOctreeNode_RemoveAllActors,agree,named
 literal,0x00186570,452,,,,,,,?StoreActor@FOctreeNode@@AAEXPAVAActor@@PAVFCollisionOctree@@PBVFPlane@@@Z,1,0.96,,FOctreeNode_StoreActor,agree,named
-literal,0x00186740,329,,,,,,,??0FCollisionOctree@@QAE@XZ,1,1.17,,ctor_FCollisionOctree,agree,named
+literal,0x00186740,329,,,,,,,??0FCollisionOctree@@QAE@XZ,1,0.75,,ctor_FCollisionOctree,agree,named
 literal,0x00186890,372,,,,,,,?RemoveActor@FCollisionOctree@@UAEXPAVAActor@@@Z,2,0.75,,FCollisionOctree_RemoveActor,agree,already named
 literal,0x00186a10,294,,,,,,,?CheckActorLocations@FCollisionOctree@@UAEXPAVULevel@@@Z,1,0.92,,FCollisionOctree_CheckActorLocations,agree,named
 literal,0x00186cd0,660,,,,,,,?AddActor@FCollisionOctree@@UAEXPAVAActor@@@Z,3,0.90,,FCollisionOctree_AddActor,agree,already named
@@ -2570,32 +2570,32 @@ literal,0x0018e8b0,179,,,,,,,sub_Engine_3113f0,1,1.39,,,,refused: no exported na
 literal,0x0018ed30,180,,,,,,,sub_Engine_311350,1,1.39,,,,refused: no exported name
 literal,0x0018f420,868,,,,,,,?findStart@AScout@@QAEHVFVector@@@Z,1,0.79,,AScout_findStart,agree,named
 literal,0x0018fdc0,293,,,,,,,?undefinePaths@FPathBuilder@@QAEXPAVULevel@@@Z,1,0.86,,FPathBuilder_undefinePaths,agree,named
-literal,0x00190780,531,,,,,,,?AddMyMarker@ASVehicleFactory@@UAEHPAVAActor@@@Z,1,1.10,,ASVehicleFactory_AddMyMarker,,named
+literal,0x00190780,531,,,,,,,?AddMyMarker@ASVehicleFactory@@UAEHPAVAActor@@@Z,1,0.80,,ASVehicleFactory_AddMyMarker,,named
 literal,0x00190fd0,287,,,,,,,?newPath@FPathBuilder@@AAEPAVANavigationPoint@@VFVector@@@Z,2,0.74,,FPathBuilder_newPath,agree,named
-literal,0x00191310,5146,,,,,,,sub_Engine_16fee0,6,1.23,,,,refused: literals point at two functions
+literal,0x00191310,5146,,,,,,,?Pass2From@FPathBuilder@@AAEXVFVector@@0M@Z,8,1.00,,FPathBuilder_Pass2From,agree,named
 literal,0x00193aa0,4362,,,,,,,?createPaths@FPathBuilder@@AAEHXZ,14,1.05,,FPathBuilder_createPaths,agree,named
 literal,0x001a5160,180,,,,,,,sub_Engine_311530,1,1.33,,,,refused: no exported name
-literal,0x001a53a0,42,,,,,,,sub_Engine_17cf80,1,0.29,,,,refused: no exported name
+literal,0x001a53a0,42,,,,,,,sub_Engine_17cf80,1,0.26,,,,refused: no exported name
 literal,0x001a5630,382,,,,,,,sub_Engine_17d370,1,0.93,,,,refused: no exported name
-literal,0x001a57f0,308,,,,,,,sub_Engine_17e200,1,0.91,,,,refused: no exported name
-literal,0x001a5930,3945,,,,,,,sub_Engine_17d510,17,1.16,,,,refused: no exported name
+literal,0x001a57f0,308,,,,,,,sub_Engine_17e200,1,0.86,,,,refused: no exported name
+literal,0x001a5930,3945,,,,,,,sub_Engine_17d510,17,1.15,,,,refused: no exported name
 literal,0x001a68a0,183,,,,,,,sub_Engine_3115d0,1,1.39,,,,refused: no exported name
-literal,0x001ad580,3615,,,,,,,?physFalling@AActor@@UAEXMH@Z,1,0.89,,AActor_physFalling,agree,named
-literal,0x001b1210,773,,,,,,,?physRootMotion@AActor@@QAEXM@Z,1,0.84,,AActor_physRootMotion,,named
+literal,0x001ad580,3615,,,,,,,?physFalling@AActor@@UAEXMH@Z,1,0.86,,AActor_physFalling,agree,named
+literal,0x001b1210,773,,,,,,,?physRootMotion@AActor@@QAEXM@Z,1,0.82,,AActor_physRootMotion,,named
 literal,0x001b3ef0,1080,,,,,,,?performPhysics@APawn@@UAEXM@Z,1,1.03,agree,APawn_performPhysics,agree,named
-literal,0x001b6f90,6308,,,,,,,sub_Engine_18dd50,1,2.64,,,,refused: no exported name
+literal,0x001b6f90,6308,,,,,,,?physFalling@APawn@@UAEXMH@Z,1,0.95,,APawn_physFalling,agree,named
 literal,0x001c66f0,592,,,,,,,?execAddClass@UPlayInfo@@QAEXAAUFFrame@@QAX@Z,3,1.37,agree,UPlayInfo_execAddClass,,named by its registration
 literal,0x001c6940,236,,,,,,,?execPopClass@UPlayInfo@@QAEXAAUFFrame@@QAX@Z,2,0.99,agree,UPlayInfo_execPopClass,,named by its registration
 literal,0x001c6a30,4737,,,,,,,?execAddSetting@UPlayInfo@@QAEXAAUFFrame@@QAX@Z,17,1.37,agree,UPlayInfo_execAddSetting,disagree,named by its registration
 literal,0x001c82e0,817,,,,,,,?execRemoveClass@UPlayInfo@@QAEXAAUFFrame@@QAX@Z,1,1.00,agree,UPlayInfo_execRemoveClass,,named by its registration
-literal,0x001c8b40,2594,,,,,,,?ValidateRange@UPlayInfo@@QBEHPBVUProperty@@AAVFString@@1@Z,1,1.67,,UPlayInfo_ValidateRange,,named
+literal,0x001c8b40,2594,,,,,,,?ValidateRange@UPlayInfo@@QBEHPBVUProperty@@AAVFString@@1@Z,1,1.51,,UPlayInfo_ValidateRange,,named
 literal,0x001c9570,812,,,,,,,?execStoreSetting@UPlayInfo@@QAEXAAUFFrame@@QAX@Z,3,1.17,agree,UPlayInfo_execStoreSetting,,named by its registration
 literal,0x001c98b0,176,,,,,,,sub_Engine_311710,1,1.36,,,,refused: no exported name
 literal,0x001cb360,176,,,,,,,sub_Engine_3117b0,1,1.36,,,,refused: no exported name
 literal,0x001ce050,182,,,,,,,sub_Engine_311990,1,1.39,,,,refused: no exported name
 literal,0x001ce110,179,,,,,,,sub_Engine_311850,1,1.39,,,,refused: no exported name
-literal,0x001ce660,1617,,,,,,,?Attach@AProjector@@UAEXM@Z,1,2.15,,AProjector_Attach,agree,named
-literal,0x001d0de0,4210,,,,,,,sub_Engine_196b20,1,1.45,,,,refused: no exported name
+literal,0x001ce660,1617,,,,,,,?Attach@AProjector@@UAEXM@Z,1,0.97,,AProjector_Attach,agree,named
+literal,0x001d0de0,4210,,,,,,,sub_Engine_196940,1,1.24,,,,refused: no exported name
 literal,0x001d2e20,221,,,,,,,?defineFor@UReachSpec@@QAEHPAVANavigationPoint@@0PAVAPawn@@@Z,1,0.73,,UReachSpec_defineFor,agree,named
 literal,0x001e57a0,2244,,,,,,,?RenderEditorInfo@AActor@@UAEXPAVFLevelSceneNode@@PAVFRenderInterface@@PAVFDynamicActor@@@Z,3,1.15,agree,AActor_RenderEditorInfo,agree,named
 literal,0x001eac10,161,,,,,,,sub_Engine_1ac950,1,0.83,,,,refused: no exported name
@@ -2610,7 +2610,7 @@ literal,0x001ec0f0,176,,,,,,,sub_Engine_311e30,1,1.39,,,,refused: no exported na
 literal,0x001ec1a0,176,,,,,,,sub_Engine_311f70,1,1.39,,,,refused: no exported name
 literal,0x001ee690,10145,,,,,,,sub_Engine_1ae830,2,1.27,,,,refused: no exported name
 literal,0x00201810,954,,,,,,,?SetRouteCache@AController@@QAEXPAVANavigationPoint@@MM@Z,1,0.66,,AController_SetRouteCache,,already named
-literal,0x00201bd0,1089,,,,,,,sub_Engine_1bd5d0,1,1.03,,,,refused: no exported name
+literal,0x00201bd0,1089,,,,,,,?breadthPathTo@APawn@@QAEPAVANavigationPoint@@P6AMPAV2@PAV1@M@Z0HPAMH@Z,1,0.90,,APawn_breadthPathTo,,already named
 literal,0x002043f0,176,,,,,,,sub_Engine_3120c0,1,1.36,,,,refused: no exported name
 literal,0x002044a0,176,,,,,,,sub_Engine_312160,1,1.36,,,,refused: no exported name
 literal,0x00205110,144,,,,,,,?GetStatusDesc@UMatSubAction@@QAE?AVFString@@XZ,4,1.00,,UMatSubAction_GetStatusDesc,agree,named
@@ -2633,9 +2633,9 @@ literal,0x00207280,180,,,,,,,sub_Engine_3122a0,1,1.39,,,,refused: no exported na
 literal,0x00207340,179,,,,,,,sub_Engine_312340,1,1.39,,,,refused: no exported name
 literal,0x002074c0,180,,,,,,,sub_Engine_3123e0,1,1.39,,,,refused: no exported name
 literal,0x00207580,180,,,,,,,sub_Engine_312a20,1,1.39,,,,refused: no exported name
-literal,0x002079f0,4609,,,,,,,?InitializePreviewActors@ASceneManager@@QAEXXZ,12,2.09,,ASceneManager_InitializePreviewActors,agree,already named
+literal,0x002079f0,4609,,,,,,,?InitializePreviewActors@ASceneManager@@QAEXXZ,12,1.70,,ASceneManager_InitializePreviewActors,agree,already named
 literal,0x002095d0,189,,,,,,,?GetActionPctFromScenePct@ASceneManager@@QAEMM@Z,1,0.52,,ASceneManager_GetActionPctFromScenePct,,named
-literal,0x0020ab60,1396,,,,,,,?Tick@ASceneManager@@UAEHMW4ELevelTick@@@Z,2,1.99,agree,ASceneManager_Tick,,named
+literal,0x0020ab60,1396,,,,,,,?Tick@ASceneManager@@UAEHMW4ELevelTick@@@Z,2,1.44,agree,ASceneManager_Tick,,named
 literal,0x0020d1a0,151,,,,,,,?execHasAnim@AActor@@QAEXAAUFFrame@@QAX@Z,1,0.93,agree,AActor_execHasAnim,agree,named by its registration
 literal,0x0020d650,337,,,,,,,?execGetBoneRotation@AActor@@QAEXAAUFFrame@@QAX@Z,1,1.11,agree,AActor_execGetBoneRotation,agree,named by its registration
 literal,0x002100d0,98,,,,,,,?ExecutingBadStateCode@AActor@@UAEXAAUFFrame@@@Z,2,0.46,,AActor_ExecutingBadStateCode,,named
@@ -2648,7 +2648,7 @@ literal,0x00211560,190,,,,,,,?execStopLIPSincAnim@AActor@@QAEXAAUFFrame@@QAX@Z,1
 literal,0x002116c0,290,,,,,,,?execLinkSkelAnim@AActor@@QAEXAAUFFrame@@QAX@Z,1,1.12,agree,AActor_execLinkSkelAnim,agree,named by its registration
 literal,0x002119f0,187,,,,,,,?execBoneRefresh@AActor@@QAEXAAUFFrame@@QAX@Z,1,1.30,agree,AActor_execBoneRefresh,agree,named by its registration
 literal,0x00215d20,598,,,,,,,?execAddToPackageMap@AActor@@QAEXAAUFFrame@@QAX@Z,2,0.90,agree,AActor_execAddToPackageMap,,named by its registration
-literal,0x00215f80,635,,,,,,,?execCopyObjectToClipboard@AActor@@QAEXAAUFFrame@@QAX@Z,6,1.18,,AActor_execCopyObjectToClipboard,,refused: literals point at two functions
+literal,0x00215f80,635,,,,,,,?execCopyObjectToClipboard@AActor@@QAEXAAUFFrame@@QAX@Z,8,0.79,agree,AActor_execCopyObjectToClipboard,,named by its registration
 literal,0x00216990,192,,,,,,,?execGetAddressURL@ALevelInfo@@QAEXAAUFFrame@@QAX@Z,1,1.20,agree,ALevelInfo_execGetAddressURL,agree,named by its registration
 literal,0x00216b10,284,,,,,,,?execCurrentLIPSincAnim@AActor@@QAEXAAUFFrame@@QAX@Z,1,0.75,agree,AActor_execCurrentLIPSincAnim,,named by its registration
 literal,0x00216ed0,278,,,,,,,?execPlayMusic@AActor@@QAEXAAUFFrame@@QAX@Z,1,1.05,agree,AActor_execPlayMusic,agree,named by its registration
@@ -2657,14 +2657,14 @@ literal,0x00218680,818,,,,,,,sub_Engine_1cedd0,2,0.98,,,,refused: no exported na
 literal,0x00219eb0,176,,,,,,,sub_Engine_312b20,1,1.39,,,,refused: no exported name
 literal,0x00219f60,630,,,,,,,?Get@UScriptedTexture@@UAEPAVUBitmapMaterial@@NPAVUViewport@@@Z,1,0.92,agree,UScriptedTexture_Get,agree,already named
 literal,0x0021a1e0,421,,,,,,,?execDrawText@UScriptedTexture@@QAEXAAUFFrame@@QAX@Z,1,0.76,agree,UScriptedTexture_execDrawText,agree,named by its registration
-literal,0x0021a390,511,,,,,,,?execTextSize@UScriptedTexture@@QAEXAAUFFrame@@QAX@Z,1,0.79,agree,UScriptedTexture_execTextSize,agree,named by its registration
-literal,0x0021ada0,2091,,,,,,,?execNativePerform@ASecurity@@QAEXAAUFFrame@@QAX@Z,2,1.40,agree,ASecurity_execNativePerform,agree,named by its registration
-literal,0x0021b5f0,3903,,,,,,,sub_Engine_1d2290,2,2.94,,,,refused: no exported name
+literal,0x0021a390,511,,,,,,,?execTextSize@UScriptedTexture@@QAEXAAUFFrame@@QAX@Z,1,0.76,agree,UScriptedTexture_execTextSize,agree,named by its registration
+literal,0x0021ada0,2091,,,,,,,?execNativePerform@ASecurity@@QAEXAAUFFrame@@QAX@Z,3,1.03,agree,ASecurity_execNativePerform,agree,named by its registration
+literal,0x0021b5f0,3903,,,,,,,?execLocalPerform@ASecurity@@QAEXAAUFFrame@@QAX@Z,2,1.10,agree,ASecurity_execLocalPerform,,named by its registration
 literal,0x0021c550,180,,,,,,,sub_Engine_312bc0,1,1.39,,,,refused: no exported name
 literal,0x0021dac0,179,,,,,,,sub_Engine_312c60,1,1.39,,,,refused: no exported name
 literal,0x002218e0,180,,,,,,,sub_Engine_312da0,1,1.36,,,,refused: no exported name
 literal,0x002223d0,269,,,,,,,sub_Engine_1daa10,1,1.09,,,,refused: no exported name
-literal,0x002224e0,269,,,,,,,sub_Engine_1dab20,1,0.81,,,,refused: no exported name
+literal,0x002224e0,269,,,,,,,sub_Engine_1dab20,1,0.77,,,,refused: no exported name
 literal,0x00222d60,193,,,,,,,?SetBlendParams@USkeletalMeshInstance@@UAEHHMMMVFName@@H@Z,1,0.91,,USkeletalMeshInstance_SetBlendParams,agree,already named
 literal,0x002255d0,179,,,,,,,sub_Engine_312f80,1,1.36,,,,refused: no exported name
 literal,0x00225690,179,,,,,,,sub_Engine_313020,1,1.39,,,,refused: no exported name
@@ -2675,9 +2675,9 @@ literal,0x00225b50,179,,,,,,,sub_Engine_313340,1,1.39,,,,refused: no exported na
 literal,0x00225c10,179,,,,,,,sub_Engine_3133e0,1,1.39,,,,refused: no exported name
 literal,0x00225cd0,164,,,,,,,?PostLoad@USkeletalMesh@@UAEXXZ,1,0.40,,USkeletalMesh_PostLoad,,refused: two bodies point at the function
 literal,0x00225d80,497,,,,,,,?PostLoad@USkeletalMesh@@UAEXXZ,1,1.33,,USkeletalMesh_PostLoad,agree,refused: two bodies point at the function
-literal,0x002260b0,590,,,,,,,?ConformSkeletonTo@USkeletalMesh@@QAEHPAV1@H@Z,4,1.03,,USkeletalMesh_ConformSkeletonTo,agree,named
+literal,0x002260b0,590,,,,,,,?ConformSkeletonTo@USkeletalMesh@@QAEHPAV1@H@Z,4,0.99,,USkeletalMesh_ConformSkeletonTo,agree,named
 literal,0x00227ac0,966,,,,,,,?SetAttachmentLocation@USkeletalMesh@@QAEHPAVAActor@@0@Z,1,1.11,,USkeletalMesh_SetAttachmentLocation,,named
-literal,0x002284f0,298,,,,,,,?Notify@UAnimNotify_MatSubAction@@UAEXPAVUMeshInstance@@PAVAActor@@@Z,1,0.89,agree,UAnimNotify_MatSubAction_Notify,agree,already named
+literal,0x002284f0,298,,,,,,,?Notify@UAnimNotify_MatSubAction@@UAEXPAVUMeshInstance@@PAVAActor@@@Z,1,0.83,agree,UAnimNotify_MatSubAction_Notify,agree,already named
 literal,0x00228730,521,,,,,,,?PlayLIPSincAnim@USkeletalMeshInstance@@QAEXVFName@@MMM@Z,4,0.86,,USkeletalMeshInstance_PlayLIPSincAnim,,already named
 literal,0x0022c810,342,,,,,,,?GetMeshVerts@USkeletalMeshInstance@@UAEXPAVAActor@@PAVFVector@@HAAH@Z,1,0.95,agree,USkeletalMeshInstance_GetMeshVerts,agree,already named
 literal,0x0022c9b0,179,,,,,,,sub_Engine_313160,1,1.39,,,,refused: no exported name
@@ -2688,26 +2688,26 @@ literal,0x0022d9f0,183,,,,,,,sub_Engine_312ee0,1,1.39,,,,refused: no exported na
 literal,0x0022e090,14705,,,,,,,?GetFrame@USkeletalMeshInstance@@UAEXPAVAActor@@PAVFLevelSceneNode@@PAVFVector@@HAAHK@Z,8,1.30,agree,USkeletalMeshInstance_GetFrame,,named
 literal,0x00231a10,21713,,,,,,,?Render@USkeletalMeshInstance@@UAEXPAVFDynamicActor@@PAVFLevelSceneNode@@PAV?$TList@PAVFDynamicLight@@@@PAV?$TList@PAUFProjectorRenderInfo@@@@PAVFRenderInterface@@@Z,3,1.24,agree,USkeletalMeshInstance_Render,agree,already named
 literal,0x00236ef0,742,,,,,,,?Notify@UAnimNotify_Effect@@UAEXPAVUMeshInstance@@PAVAActor@@@Z,1,0.71,agree,UAnimNotify_Effect_Notify,agree,already named
-literal,0x002371e0,126,,,,,,,?Notify@UAnimNotify_LIPSinc@@UAEXPAVUMeshInstance@@PAVAActor@@@Z,1,0.54,,UAnimNotify_LIPSinc_Notify,,already named
+literal,0x002371e0,126,,,,,,,?Notify@UAnimNotify_LIPSinc@@UAEXPAVUMeshInstance@@PAVAActor@@@Z,1,0.17,,UAnimNotify_LIPSinc_Notify,,refused: instruction counts differ
 literal,0x002402b0,648,,,,,,,?MeshBuildBounds@USkeletalMeshInstance@@UAEXXZ,1,0.99,agree,USkeletalMeshInstance_MeshBuildBounds,agree,named
 literal,0x00240540,1009,,,,,,,sub_Engine_1ec180,1,1.31,,,,refused: no exported name
 literal,0x00240940,1748,,,,,,,sub_Engine_1ec490,2,1.23,,,,refused: no exported name
 literal,0x00241020,2433,,,,,,,sub_Engine_1eca30,3,1.56,,,,refused: no exported name
-literal,0x00241e70,2184,,,,,,,sub_Engine_1ebb70,2,2.10,,,,refused: literals point at two functions
+literal,0x00241e70,2184,,,,,,,?ReconstructRawMesh@USkeletalMesh@@QAEXXZ,3,1.30,,USkeletalMesh_ReconstructRawMesh,agree,named
 literal,0x00242700,1358,,,,,,,?GenerateLodModel@USkeletalMesh@@QAEXHMMHH@Z,1,1.11,,USkeletalMesh_GenerateLodModel,agree,named
 literal,0x00242e30,3785,,,,,,,?ExtractRigidParts@USkeletalMesh@@QAEXHHHH@Z,5,1.43,,USkeletalMesh_ExtractRigidParts,agree,already named
 literal,0x00245280,179,,,,,,,sub_Engine_313480,1,1.39,,,,refused: no exported name
 literal,0x00247c10,179,,,,,,,sub_Engine_313520,1,1.39,,,,refused: no exported name
-literal,0x00248230,652,,,,,,,sub_Engine_1f1900,10,1.42,,,,refused: literals point at two functions
-literal,0x002488d0,2412,,,,,,,?Render@FStatGraph@@QAEXPAVUViewport@@PAVFRenderInterface@@@Z,1,1.07,,FStatGraph_Render,agree,named
+literal,0x00248230,652,,,,,,,?Exec@FStatGraph@@QAEHPBGAAVFOutputDevice@@@Z,11,1.05,,FStatGraph_Exec,agree,named
+literal,0x002488d0,2412,,,,,,,?Render@FStatGraph@@QAEXPAVUViewport@@PAVFRenderInterface@@@Z,1,1.03,,FStatGraph_Render,agree,named
 literal,0x0024ace0,587,,,,,,,?CheckForErrors@UStaticMesh@@UAEXXZ,2,1.64,,UStaticMesh_CheckForErrors,,named
-literal,0x0024af30,809,,,,,,,?StaticConstructor@UStaticMesh@@QAEXXZ,5,2.02,,UStaticMesh_StaticConstructor,agree,refused: literals point at two functions
+literal,0x0024af30,809,,,,,,,?StaticConstructor@UStaticMesh@@QAEXXZ,8,1.06,,UStaticMesh_StaticConstructor,agree,named
 literal,0x0024b3e0,176,,,,,,,sub_Engine_313660,1,1.36,,,,refused: no exported name
 literal,0x002501d0,6422,,,,,,,?Build@UStaticMesh@@QAEXHPAVFVector@@@Z,4,1.46,,UStaticMesh_Build,agree,named
 literal,0x00253470,860,,,,,,,?UpdateString@FStats@@QAEXAAVFString@@H@Z,2,1.21,,FStats_UpdateString,agree,named
-literal,0x00253950,10542,,,,,,,sub_Engine_200ee0,15,8.62,,,,refused: literals point at two functions
-literal,0x00256280,38723,,,,,,,sub_Engine_1fa530,10,3.25,,,,refused: literals point at two functions
-literal,0x00261310,1112,,,,,,,?physKarma@ASVehicle@@UAEXM@Z,2,1.17,agree,ASVehicle_physKarma,,named
+literal,0x00253950,10542,,,,,,,?Init@FEngineStats@@QAEXXZ,97,1.09,,FEngineStats_Init,agree,named
+literal,0x00256280,38723,,,,,,,?Render@FStats@@QAEXPAVUViewport@@PAVUEngine@@@Z,28,1.35,,FStats_Render,agree,named
+literal,0x00261310,1112,,,,,,,?physKarma@ASVehicle@@UAEXM@Z,2,0.80,agree,ASVehicle_physKarma,,named
 literal,0x00262d70,2066,,,,,,,?PostBeginPlay@ASVehicle@@UAEXXZ,2,0.97,agree,ASVehicle_PostBeginPlay,,already named
 literal,0x00263590,180,,,,,,,sub_Engine_3137d0,1,1.39,,,,refused: no exported name
 literal,0x00263930,179,,,,,,,sub_Engine_313870,1,1.36,,,,refused: no exported name
@@ -2717,22 +2717,22 @@ literal,0x0026b7d0,1474,,,,,,,?PostLoad@ATerrainInfo@@UAEXXZ,4,1.12,agree,ATerra
 literal,0x0026d6a0,2236,,,,,,,?SmoothColors@ATerrainInfo@@QAEXXZ,4,1.12,,ATerrainInfo_SmoothColors,,named
 literal,0x002716c0,182,,,,,,,sub_Engine_313910,1,1.36,,,,refused: no exported name
 literal,0x00271aa0,179,,,,,,,sub_Engine_313af0,1,1.39,,,,refused: no exported name
-literal,0x002726f0,4662,,,,,,,?AttachProjector@UTerrainSector@@QAEXPAVAProjector@@PAUFProjectorRenderInfo@@HHHH@Z,1,2.74,,UTerrainSector_AttachProjector,agree,refused: instruction counts differ
+literal,0x002726f0,4662,,,,,,,?AttachProjector@UTerrainSector@@QAEXPAVAProjector@@PAUFProjectorRenderInfo@@HHHH@Z,1,2.16,,UTerrainSector_AttachProjector,agree,named
 literal,0x002741d0,182,,,,,,,sub_Engine_313a50,1,1.39,,,,refused: no exported name
 literal,0x0027b370,1882,,,,,,,?GetTextureData@FStaticTexture@@UAEXHPAXHW4ETextureFormat@@H@Z,2,0.94,,FStaticTexture_GetTextureData,agree,already named
 literal,0x0027bc30,97,,,,,,,sub_Engine_218e60,1,0.94,,,,refused: no exported name
 literal,0x0027c530,337,,,,,,,?ConvertDXT@UTexture@@QAE?AW4ETextureFormat@@HHHPAPAE@Z,1,0.78,,UTexture_ConvertDXT,agree,named
-literal,0x0027cba0,3752,,,,,,,sub_Engine_21ab70,2,0.95,,,,refused: no exported name
+literal,0x0027cba0,3752,,,,,,,?CreateMips@UTexture@@QAEXHHHVFColor@@@Z,2,0.90,,UTexture_CreateMips,agree,already named
 literal,0x0027e2f0,180,,,,,,,sub_Engine_313c50,1,1.36,,,,refused: no exported name
 literal,0x0027e8d0,270,,,,,,,?ReplaceWithExisting@UPalette@@QAEPAV1@XZ,1,0.82,,UPalette_ReplaceWithExisting,agree,named
 literal,0x0027e9e0,183,,,,,,,sub_Engine_313cf0,1,1.39,,,,refused: no exported name
-literal,0x0027ecc0,366,,,,,,,?GetFormatDesc@UTexture@@QAE?AVFString@@XZ,4,1.30,,UTexture_GetFormatDesc,agree,named
+literal,0x0027ecc0,366,,,,,,,?GetFormatDesc@UTexture@@QAE?AVFString@@XZ,4,1.04,,UTexture_GetFormatDesc,agree,named
 literal,0x00283b60,179,,,,,,,sub_Engine_313d90,1,1.39,,,,refused: no exported name
 literal,0x00284d50,378,,,,,,,?StaticInit@FURL@@SAXXZ,9,0.70,,FURL_StaticInit,agree,named
 literal,0x00285280,1001,,,,,,,?String@FURL@@QBE?AVFString@@HH@Z,3,1.35,,FURL_String,,named
 literal,0x00285c40,3782,,,,,,,??0FURL@@QAE@PAV0@PBGW4ETravelType@@@Z,10,1.45,,ctor_FURL,agree,already named
 literal,0x0028baf0,5420,,,,,,,?GetFrame@UVertMeshInstance@@UAEXPAVAActor@@PAVFLevelSceneNode@@PAVFVector@@HAAHK@Z,1,1.59,agree,UVertMeshInstance_GetFrame,disagree,refused: the references disagree
-literal,0x0028d0b0,757,,,,,,,sub_Engine_22a550,1,1.91,,,,refused: literals point at two functions
+literal,0x0028d0b0,757,,,,,,,?MeshBuildBounds@UVertMeshInstance@@UAEXXZ,2,1.08,agree,UVertMeshInstance_MeshBuildBounds,agree,named
 literal,0x0028d7d0,182,,,,,,,sub_Engine_314010,1,1.39,,,,refused: no exported name
 literal,0x0028d890,405,,,,,,,?RenderPreProcess@UVertMesh@@QAEHXZ,1,0.93,,UVertMesh_RenderPreProcess,agree,named
 literal,0x0028eec0,179,,,,,,,sub_Engine_313f70,1,1.39,,,,refused: no exported name
@@ -2742,8 +2742,8 @@ literal,0x0028f8c0,183,,,,,,,sub_Engine_3140b0,1,1.39,,,,refused: no exported na
 literal,0x00290100,180,,,,,,,sub_Engine_314290,1,1.39,,,,refused: no exported name
 literal,0x002901c0,180,,,,,,,sub_Engine_314330,1,1.39,,,,refused: no exported name
 literal,0x00290ef0,905,,,,,,,?execInitSplinePath@USpline@@QAEXAAUFFrame@@QAX@Z,1,0.79,agree,USpline_execInitSplinePath,,named by its registration
-literal,0x00291280,885,,,,,,,?execInitSplineRot@USpline@@QAEXAAUFFrame@@QAX@Z,1,1.71,agree,USpline_execInitSplineRot,,named by its registration
-literal,0x00291710,1338,,,,,,,?execNextSplinePos@USpline@@QAEXAAUFFrame@@QAX@Z,2,1.13,,USpline_execNextSplinePos,,refused: literals point at two functions
+literal,0x00291280,885,,,,,,,?execInitSplineRot@USpline@@QAEXAAUFFrame@@QAX@Z,1,0.79,agree,USpline_execInitSplineRot,,named by its registration
+literal,0x00291710,1338,,,,,,,?execNextSplinePos@USpline@@QAEXAAUFFrame@@QAX@Z,3,0.85,agree,USpline_execNextSplinePos,,named by its registration
 literal,0x00291c50,1473,,,,,,,?execNextSplineRot@USpline@@QAEXAAUFFrame@@QAX@Z,3,0.97,agree,USpline_execNextSplineRot,,named by its registration
 literal,0x00292220,182,,,,,,,sub_Engine_3143d0,1,1.36,,,,refused: no exported name
 literal,0x002928c0,176,,,,,,,sub_Engine_314470,1,1.30,,,,refused: no exported name
@@ -2767,8 +2767,8 @@ literal,0x002c1460,153,,,,,,,sub_IpDrv_18a0,1,1.12,,,,refused: no exported name
 literal,0x002c1600,94,,,,,,,sub_IpDrv_1670,1,0.64,,,,refused: no exported name
 literal,0x002c17a0,240,,,,,,,sub_IpDrv_1540,1,0.90,,,,refused: no exported name
 literal,0x002c1960,600,,,,,,,sub_IpDrv_11b0,1,1.58,,,,refused: no exported name
-literal,0x002c1bc0,2677,,,,,,,sub_IpDrv_2b00,7,0.74,,,,refused: no exported name
-literal,0x002c2780,5091,,,,,,,sub_IpDrv_1f20,4,3.51,,,,refused: literals point at two functions
+literal,0x002c1bc0,2677,,,,,,,sub_IpDrv_2b00,7,0.68,,,,refused: no exported name
+literal,0x002c2780,5091,,,,,,,sub_IpDrv_1f20,7,1.82,,,,refused: no exported name
 literal,0x002c46f0,235,,,,,,,?Listen@FTcpLink@@UAEXH@Z,3,0.69,,FTcpLink_Listen,,already named
 literal,0x002c4d20,337,,,,,,,?Connect@FTcpLink@@UAEXUFIpAddr@@@Z,2,0.78,,FTcpLink_Connect,,already named
 literal,0x002c4f1c,401,,,,,,,?BindPort@FUdpLink@@UAEHH@Z,5,0.86,,FUdpLink_BindPort,,named
@@ -2779,7 +2779,7 @@ literal,0x002c5970,374,,,,,,,?Tick@AInternetLink@@UAEHMW4ELevelTick@@@Z,1,0.86,,
 literal,0x002c5af0,365,,,,,,,?execResolve@AInternetLink@@QAEXAAUFFrame@@QAX@Z,2,0.81,agree,AInternetLink_execResolve,,named by its registration
 literal,0x002c5c60,226,,,,,,,?execIpAddrToString@AInternetLink@@QAEXAAUFFrame@@QAX@Z,1,0.63,agree,AInternetLink_execIpAddrToString,,named by its registration
 literal,0x002c69d0,180,,,,,,,sub_IpDrv_1ae00,1,1.36,,,,refused: no exported name
-literal,0x002c7050,482,,,,,,,sub_IpDrv_1a60,3,0.67,,,,refused: no exported name
+literal,0x002c7050,482,,,,,,,sub_IpDrv_1a60,3,0.62,,,,refused: no exported name
 literal,0x002c7aa0,110,,,,,,,?execLaunchAutoUpdate@AMasterServerClient@@QAEXAAUFFrame@@QAX@Z,3,0.43,agree,AMasterServerClient_execLaunchAutoUpdate,,named by its registration
 literal,0x002c7b10,183,,,,,,,sub_IpDrv_1b3f0,1,1.39,,,,refused: no exported name
 literal,0x002c7bd0,183,,,,,,,sub_IpDrv_1b490,1,1.36,,,,refused: no exported name
@@ -2787,48 +2787,48 @@ literal,0x002c7c90,183,,,,,,,sub_IpDrv_1b530,1,1.39,,,,refused: no exported name
 literal,0x002c7df0,496,,,,,,,?execPingServer@AServerQueryClient@@QAEXAAUFFrame@@QAX@Z,1,1.05,agree,AServerQueryClient_execPingServer,,named by its registration
 literal,0x002c84f0,89,,,,,,,sub_IpDrv_c080,1,1.11,,,,refused: no exported name
 literal,0x002c8550,200,,,,,,,sub_IpDrv_ba70,1,1.30,,,,refused: no exported name
-literal,0x002c95a0,5183,,,,,,,sub_IpDrv_c440,18,1.04,,,,refused: no exported name
+literal,0x002c95a0,5183,,,,,,,sub_IpDrv_c440,18,0.94,,,,refused: no exported name
 literal,0x002cbe70,3377,,,,,,,sub_IpDrv_dea0,4,1.66,,,,refused: no exported name
 literal,0x002cd3a0,226,,,,,,,?execReconnect@AMasterServerUplink@@QAEXAAUFFrame@@QAX@Z,1,0.95,agree,AMasterServerUplink_execReconnect,,named by its registration
 literal,0x002cd5a0,183,,,,,,,sub_IpDrv_1b670,1,1.36,,,,refused: no exported name
-literal,0x002cd7c0,594,,,,,,,sub_IpDrv_10410,1,5.24,,,,refused: no exported name
+literal,0x002cd7c0,594,,,,,,,sub_IpDrv_10330,1,1.50,,,,refused: no exported name
 literal,0x002cda30,183,,,,,,,sub_IpDrv_1b5d0,1,1.39,,,,refused: no exported name
 literal,0x002ce060,73,,,,,,,sub_IpDrv_10130,1,1.17,,,,refused: no exported name
 literal,0x002ce0e0,73,,,,,,,sub_IpDrv_101b0,1,1.17,,,,refused: no exported name
 literal,0x002ce130,212,,,,,,,sub_IpDrv_10080,1,1.28,,,,refused: no exported name
-literal,0x002cf290,379,,,,,,,sub_IpDrv_116a0,2,0.75,,,,refused: no exported name
+literal,0x002cf290,379,,,,,,,sub_IpDrv_116a0,2,0.59,,,,refused: no exported name
 literal,0x002d0370,155,,,,,,,?CheckConnectionAttempt@ATcpLink@@QAEXXZ,1,0.58,,ATcpLink_CheckConnectionAttempt,,named
 literal,0x002d04a0,161,,,,,,,?ShutdownConnection@ATcpLink@@QAEXXZ,2,0.59,,ATcpLink_ShutdownConnection,,named
-literal,0x002d0550,343,,,,,,,?execReadBinary@ATcpLink@@QAEXAAUFFrame@@QAX@Z,1,0.76,agree,ATcpLink_execReadBinary,,named by its registration
+literal,0x002d0550,343,,,,,,,?execReadBinary@ATcpLink@@QAEXAAUFFrame@@QAX@Z,1,0.64,agree,ATcpLink_execReadBinary,,named by its registration
 literal,0x002d06b0,439,,,,,,,?execBindPort@ATcpLink@@QAEXAAUFFrame@@QAX@Z,1,0.70,agree,ATcpLink_execBindPort,,named by its registration
 literal,0x002d0870,195,,,,,,,?execListen@ATcpLink@@QAEXAAUFFrame@@QAX@Z,1,0.47,agree,ATcpLink_execListen,,named by its registration
 literal,0x002d0940,266,,,,,,,?execOpen@ATcpLink@@QAEXAAUFFrame@@QAX@Z,1,0.58,agree,ATcpLink_execOpen,,named by its registration
 literal,0x002d14a0,180,,,,,,,sub_IpDrv_1b710,1,1.39,,,,refused: no exported name
-literal,0x002d1560,708,,,,,,,sub_IpDrv_13b60,3,1.68,,,,refused: literals point at two functions
+literal,0x002d1560,708,,,,,,,?CheckConnectionQueue@ATcpLink@@QAEXXZ,6,0.93,,ATcpLink_CheckConnectionQueue,,named
 literal,0x002d1de0,90,,,,,,,?LowLevelDestroy@UTcpNetDriver@@UAEXXZ,2,0.44,,UTcpNetDriver_LowLevelDestroy,,named
 literal,0x002d21d0,252,,,,,,,?LowLevelDescribe@UTcpipConnection@@UAE?AVFString@@XZ,1,0.94,,UTcpipConnection_LowLevelDescribe,,named
-literal,0x002d2300,943,,,,,,,?InitBase@UTcpNetDriver@@QAEHHPAVFNetworkNotify@@AAVFURL@@AAVFString@@@Z,1,6.67,,UTcpNetDriver_InitBase,,refused: instruction counts differ
+literal,0x002d2300,943,,,,,,,?InitBase@UTcpNetDriver@@QAEHHPAVFNetworkNotify@@AAVFURL@@AAVFString@@@Z,1,1.13,,UTcpNetDriver_InitBase,,named
 literal,0x002d27b0,221,,,,,,,?InitListen@UTcpNetDriver@@UAEHPAVFNetworkNotify@@AAVFURL@@AAVFString@@@Z,1,0.80,,UTcpNetDriver_InitListen,,already named
 literal,0x002d2a30,183,,,,,,,sub_IpDrv_1b7b0,1,1.36,,,,refused: no exported name
 literal,0x002d2af0,183,,,,,,,sub_IpDrv_1b850,1,1.39,,,,refused: no exported name
 literal,0x002d64a0,695,,,,,,,sub_IpDrv_15b40,6,1.13,,,,refused: no exported name
 literal,0x002d6760,180,,,,,,,sub_IpDrv_1b8f0,1,1.36,,,,refused: no exported name
 literal,0x002d6820,180,,,,,,,sub_IpDrv_1b990,1,1.36,,,,refused: no exported name
-literal,0x002d68e0,1022,,,,,,,sub_IpDrv_15eb0,5,1.83,,,,refused: no exported name
+literal,0x002d68e0,1022,,,,,,,sub_IpDrv_15db0,5,1.25,,,,refused: no exported name
 literal,0x002d6f70,321,,,,,,,?execSendBinary@AUdpLink@@QAEXAAUFFrame@@QAX@Z,1,0.73,agree,AUdpLink_execSendBinary,,named by its registration
 literal,0x002d7130,472,,,,,,,?execBindPort@AUdpLink@@QAEXAAUFFrame@@QAX@Z,2,0.78,agree,AUdpLink_execBindPort,,named by its registration
 literal,0x002d7310,440,,,,,,,?execReadBinary@AUdpLink@@QAEXAAUFFrame@@QAX@Z,1,0.67,agree,AUdpLink_execReadBinary,,named by its registration
 literal,0x002d74d0,382,,,,,,,?execSendText@AUdpLink@@QAEXAAUFFrame@@QAX@Z,1,0.84,agree,AUdpLink_execSendText,,named by its registration
 literal,0x002d7c80,180,,,,,,,sub_IpDrv_1ba30,1,1.39,,,,refused: no exported name
-literal,0x002d7ff0,525,,,,,,,sub_IpDrv_17020,27,1.58,,,,refused: literals point at two functions
-literal,0x002d8510,1954,,,,,,,sub_IpDrv_177d0,27,1.27,,,,refused: no exported name
+literal,0x002d7ff0,525,,,,,,,sub_IpDrv_17020,35,1.36,,,,refused: literals point at two functions
+literal,0x002d8510,1954,,,,,,,sub_IpDrv_177d0,27,0.56,,,,refused: no exported name
 literal,0x002d8cc0,283,,,,,,,sub_IpDrv_17400,1,1.10,,,,refused: no exported name
 literal,0x002e7720,333,,,,,,,?Init@UFractalTexture@@UAEXHH@Z,1,1.11,,UFractalTexture_Init,,already named
 literal,0x002e7870,350,,,,,,,?Init@UWaterTexture@@UAEXHH@Z,1,0.93,,UWaterTexture_Init,,named
 literal,0x002e8570,182,,,,,,,sub_Fire_d160,1,1.36,,,,refused: no exported name
 literal,0x002e87b0,605,,,,,,,?Init@UFireTexture@@UAEXHH@Z,1,1.18,,UFireTexture_Init,,already named
 literal,0x002e9c90,3174,,,,,,,sub_XInterface_3f2d0,64,0.92,,,,refused: no exported name
-literal,0x002ec730,321,,,,,,,sub_XInterface_26da0,1,0.45,,,,refused: no exported name
+literal,0x002ec730,321,,,,,,,?PreDraw@UGUITitleBar@@UAEXPAVUCanvas@@@Z,1,0.36,,UGUITitleBar_PreDraw,,refused: instruction counts differ
 literal,0x002ec880,176,,,,,,,sub_XInterface_46d70,1,1.30,,,,refused: no exported name
 literal,0x002ed580,180,,,,,,,sub_XInterface_46bc0,1,1.36,,,,refused: no exported name
 literal,0x002edaa0,180,,,,,,,sub_XInterface_459b0,1,1.36,,,,refused: no exported name
@@ -2851,8 +2851,8 @@ literal,0x002eed60,180,,,,,,,sub_XInterface_467c0,1,1.36,,,,refused: no exported
 literal,0x002eeff0,176,,,,,,,sub_XInterface_46b30,1,1.36,,,,refused: no exported name
 literal,0x002f8090,403,,,,,,,?execGetFont@UGUIFont@@QAEXAAUFFrame@@QAX@Z,1,0.79,agree,UGUIFont_execGetFont,,named by its registration
 literal,0x002f9810,176,,,,,,,?CreatePropertyWindow@UGUIController@@QAEXXZ,1,0.62,,UGUIController_CreatePropertyWindow,,named
-literal,0x002fb2e0,5223,,,,,,,sub_XInterface_38cc0,5,0.98,,,,refused: literals point at two functions
-literal,0x002fc750,3429,,,,,,,sub_XInterface_3c100,1,2.80,,,,refused: no exported name
+literal,0x002fb2e0,5223,,,,,,,?RenderDesignMode@UGUIController@@QAEXPAVUCanvas@@@Z,6,0.91,,UGUIController_RenderDesignMode,,named
+literal,0x002fc750,3429,,,,,,,?DesignKeyEvent@UGUIController@@QAEHEEM@Z,1,0.89,,UGUIController_DesignKeyEvent,,named
 literal,0x002fdcf0,1800,,,,,,,?NativePostRender@UGUIController@@UAEXPAVUCanvas@@@Z,1,1.07,,UGUIController_NativePostRender,,already named
 literal,0x002fe470,180,,,,,,,sub_XInterface_46c50,1,1.36,,,,refused: no exported name
 literal,0x002fe530,180,,,,,,,sub_XInterface_46ce0,1,1.36,,,,refused: no exported name
