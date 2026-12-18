@@ -2829,7 +2829,7 @@ def load_flag_cascade(path):
 
 
 def load_rename_cascade(path):
-    """`{package_lower: [(old, new, role), ...]}` from a `--rename-cascade-plan` CSV, or `{}`."""
+    """`{package_lower: [(old, new, role, owner, mode), ...]}` from a `--rename-cascade-plan` CSV, or `{}`."""
 
     rows = {}
     if not path:
@@ -2839,7 +2839,9 @@ def load_rename_cascade(path):
             if not r.get("old"):
                 continue
             role = "owner" if (r.get("owner") or "").lower() == r["package"].lower() else "importer"
-            rows.setdefault(r["package"].lower(), []).append((r["old"], r["new"], role))
+            mode = (r.get("mode") or "inplace").lower()
+            rows.setdefault(r["package"].lower(), []).append(
+                (r["old"], r["new"], role, r.get("owner") or "", mode))
     return rows
 
 
@@ -2847,9 +2849,58 @@ def _write_rename_rows(path, rows):
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh, lineterminator="\n")
-        w.writerow(["package", "owner", "old", "new", "texts"])
+        w.writerow(["package", "owner", "old", "new", "texts", "mode"])
         for row in rows:
             w.writerow(list(row))
+
+
+def split_import_name_sites(pk, owner_low, k, class_rows, psites, tsites, groups):
+    """`(class_refs, unrelated)`: the sites naming name index `k` in one importer package.
+
+    A site that names the imported **class** is either a class import row's `name` (the row that
+    imports the class itself, or a duplicate class import) or another import row's `class` field whose
+    `class_package` is the owner package -- an imported object whose class is the renamed class. Every
+    other site is an unrelated identifier that happens to share the spelling: another import row's
+    `name` (a property or object named the same), an export's name, a property Category, a closing-group
+    package/category/config, a defaults tag or a stored-script name operand. `collect_name_sites` keys
+    sites from tables, payloads and groups; this split is the rule a class rename needs.
+    """
+    class_refs = 0
+    unrelated = collections.Counter()
+    class_rows = set(class_rows)
+    for j, im in enumerate(pk.imports or ()):
+        for fld in ("name", "class", "class_package"):
+            if im.get(fld) != k:
+                continue
+            if fld == "name":
+                if j in class_rows:
+                    class_refs += 1
+                else:
+                    unrelated["import.name(%s)" % pk.name(im["class"])] += 1
+            elif fld == "class":
+                if pk.name(im["class_package"]).lower() == owner_low:
+                    class_refs += 1
+                else:
+                    unrelated["import.class(%s)" % pk.name(im["class_package"]).lower()] += 1
+            else:
+                unrelated["import.class_package"] += 1
+    for lst in psites.values():
+        for _o, v, kind in lst:
+            if v == k:
+                unrelated["payload:" + kind] += 1
+    for (_s, _e, g) in groups.values():
+        if k in list(g.get("names") or ()) + list(g.get("list") or ()) + [g.get("cfg")]:
+            unrelated["class-group"] += 1
+    for rec, fld in tsites:
+        if rec[fld] != k:
+            continue
+        if "offset" in rec:
+            unrelated["export." + fld] += 1
+        elif "class" in rec and "class_package" in rec:
+            pass                                   # an import row, counted above
+        else:
+            unrelated["table." + fld] += 1
+    return class_refs, unrelated
 
 
 def plan_rename_cascade(specs, system=None, out=None):
@@ -2857,15 +2908,21 @@ def plan_rename_cascade(specs, system=None, out=None):
 
     A class rename is the declaration's own name (`class Old` -> `class New`). Another package that
     imports the class names the old spelling in its own name table through an import row (`Class` whose
-    owner package is the class's). The rename stopped at that border. When the importer's class texts
-    never spell the old identifier and the import row is the only site naming that table entry, the
-    rename is written into the importer **in place**: `apply_import_renames` replaces the entry's string
-    and every index stands, so a rename back is the shipped file byte for byte. A text that still spells
-    the identifier, a second site naming the entry, or a table that already holds the new spelling
-    refuses by name. The **owner's** own other class texts are rewritten at stage 6 when they spell the
-    identifier and carry no double-quoted string naming it; the owner row is `(package == owner)` and its
-    `texts` column is the count of texts rewritten. Rows are `(package, owner, old, new, texts)`;
-    `packages` are the importers and any owner whose own texts are rewritten.
+    owner package is the class's). When every site naming that table entry is a **class reference**
+    (`split_import_name_sites`: the class import row and other import rows whose `class` is the renamed
+    class), the rename is written into the importer **in place**: `apply_import_renames` replaces the
+    entry's string and every index stands, so a rename back is the shipped file byte for byte. When the
+    table also names an unrelated identifier with the same spelling (`import.name` of an object of another
+    class, an export's name, a Category, a closing-group value, a defaults tag, a script operand) and the
+    importer's class texts do not spell the old identifier (`named` is empty), the rename is **appended**:
+    a new entry is written (or the one already holding the new spelling reused) and only the class
+    references move to it, leaving the old entry for the unrelated sites. A double-quoted string literal
+    naming the class is left untouched, never a blocker: a compiler leaves strings alone and the shipped
+    strings live in the script bytes (a `str` operand), not in the name table. The **owner's** own other
+    class texts are rewritten at stage 6 when they spell the identifier; the owner row is
+    `(package == owner)` and its `texts` column is the count of texts rewritten. Rows are
+    `(package, owner, old, new, texts, mode)` with `mode` `owner`, `inplace` or `append`; `packages` are
+    the importers and any owner whose own texts are rewritten.
     """
     rows, pkgs = [], []
     renames = []
@@ -2901,7 +2958,7 @@ def plan_rename_cascade(specs, system=None, out=None):
                 opk.read_exports()
                 loaded[ownf[:-2]] = opk
             pat_o = re.compile(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(cls), re.I)
-            named_own, stray_own = [], []
+            named_own = []
             for c, v in class_texts(opk).items():
                 if c.lower() == cls.lower():
                     continue
@@ -2909,22 +2966,16 @@ def plan_rename_cascade(specs, system=None, out=None):
                 if not tx or not pat_o.search(tx):
                     continue
                 try:
-                    if rename_stray_strings(tx, [(cls, newname)]):
-                        stray_own.append(c)
-                        continue
                     _nn, rep = rewrite_rename_text(tx, [(cls, newname)])
                 except ValueError as exc:
                     probs.append("%s: %s's text %s" % (pkgname, c, exc))
                     continue
                 if rep:
                     named_own.append(c)
-            if stray_own:
-                probs.append("%s's own class text names %s in a string literal: %s"
-                             % (pkgname, cls, ", ".join(sorted(stray_own)[:3])))
             if named_own:
                 # The owner's own other class texts are rewritten at stage 6 (`apply_import_text_rewrites`
                 # with the owner role); row package == owner marks it.
-                rows.append((pkgname, pkgname, cls, newname, len(named_own)))
+                rows.append((pkgname, pkgname, cls, newname, len(named_own), "owner"))
                 if pkgname not in pkgs:
                     pkgs.append(pkgname)
         for f in sorted(os.listdir(system)):
@@ -2947,51 +2998,43 @@ def plan_rename_cascade(specs, system=None, out=None):
                 if (pk.owner_of(-(i + 1)) or "").lower() != low_owner:
                     continue
                 if pk.name(im["name"]).lower() == cls.lower():
-                    hits.append(im)
+                    hits.append(i)
             if not hits:
                 continue
             if len(hits) != 1:
                 probs.append("%s imports %s in %d rows" % (pn, cls, len(hits)))
                 continue
-            named, stray = [], []
+            named = []
             for c, v in class_texts(pk).items():
                 tx = v[0] if isinstance(v, (tuple, list)) else v
                 if not tx:
                     continue
                 try:
-                    bad_str = rename_stray_strings(tx, [(cls, newname)])
-                    if bad_str:
-                        stray.append(c)
-                        continue
                     _new, rep = rewrite_rename_text(tx, [(cls, newname)])
                 except ValueError as exc:
                     probs.append("%s: %s's text %s" % (pn, c, exc))
                     continue
                 if rep:
                     named.append(c)
-            if stray:
-                probs.append("%s imports %s and %s's text names it in a string literal"
-                             % (pn, cls, ", ".join(sorted(stray)[:3])))
-                continue
-            if any(pk.name(i).lower() == newname.lower() for i in range(len(pk.names or []))):
-                probs.append("%s's name table already holds %r" % (pn, newname))
-                continue
             kinds = {i + 1: pk.class_name_of(e) for i, e in enumerate(pk.exports)}
             blobs = {e["index"]: pk.data[e["offset"]:e["offset"] + e["size"]] for e in pk.exports}
             psites, tsites, groups, unread = collect_name_sites(pk, kinds, blobs)
-            k = hits[0]["name"]
-            sites = sum(1 for lst in psites.values() for _o, v, _kind in lst if v == k)
-            sites += sum(1 for rec, fld in tsites if rec[fld] == k)
-            sites += sum(1 for (_s, _e, g) in groups.values()
-                         if k in list(g.get("names") or ()) + list(g.get("list") or ()) + [g.get("cfg")])
+            k = pk.imports[hits[0]]["name"]
             if unread:
                 probs.append("%s: the name-site walk left %d region(s) unread" % (pn, sum(unread.values())))
                 continue
-            if sites != 1:
-                probs.append("%s: name index %d (%r) is named by %d sites, not the import row alone"
-                             % (pn, k, cls, sites))
+            class_refs, unrelated = split_import_name_sites(pk, low_owner, k, hits, psites, tsites, groups)
+            if class_refs == 0:
+                probs.append("%s: name index %d (%r) is named by no class reference" % (pn, k, cls))
                 continue
-            rows.append((pn, pkgname, pk.name(k), newname, len(named)))
+            new_held = any(pk.name(i).lower() == newname.lower() for i in range(len(pk.names or [])))
+            if unrelated and named:
+                probs.append("%s: name index %d (%r) is shared by %s and %s's text spells it"
+                             % (pn, k, cls, ", ".join("%s %d" % kv for kv in sorted(unrelated.items())[:3]),
+                                ", ".join(sorted(named)[:3])))
+                continue
+            mode = "append" if (unrelated or new_held) else "inplace"
+            rows.append((pn, pkgname, pk.name(k), newname, len(named), mode))
             if pn not in pkgs:
                 pkgs.append(pn)
         if probs:
@@ -7787,8 +7830,8 @@ def rewrite_rename_text(text, pairs):
     Only `ident` tokens equal to an old spelling (UnrealScript is case-insensitive) and `quoted` tokens
     whose inner spelling is exactly it (`class'Old'`, `IsA('Old')`) are rewritten; comments and
     double-quoted strings are left as they are, which is what a compiler would do. A double-quoted string
-    that still spells the old class is refused by the caller (`rename_stray_strings`) instead of silently
-    left stale.
+    that still spells the old class is left untouched, never a blocker (`docs/COMPILE.md`): the shipped
+    strings are a `str` operand in the script bytes, not a name-table index.
     """
     toks, bad = ulx.lex(text)
     if bad is not None:
@@ -7870,11 +7913,6 @@ def apply_import_text_rewrites(pkg, kinds, rows, blobs, st, text_written, new_te
             continue
         cur = new_texts.get(cls_name.lower(), old)
         try:
-            stray = rename_stray_strings(cur, pairs)
-            if stray:
-                problems.append("%s: a string literal still names %s; a rename leaves strings alone"
-                                % (cls_name, ", ".join(sorted(stray))))
-                continue
             new, rep = rewrite_rename_text(cur, pairs)
         except ValueError as exc:
             problems.append("%s: %s" % (cls_name, exc))
@@ -7907,29 +7945,97 @@ def apply_import_text_rewrites(pkg, kinds, rows, blobs, st, text_written, new_te
 
 
 def apply_import_renames(pkg, rows, st):
-    """`problems`: rename an imported class's name entry in place, for a class rename's importers.
+    """`problems`: rewrite an importer's name table for a class rename (`--rename-cascade-plan`).
 
-    The importer's name table holds the old spelling at one index that only the class import's `name`
-    field names (`--rename-cascade-plan` proved the site count is one). Replacing the entry's string where
-    it sits keeps every index and the table's length rule, so the import table needs no write (it encodes
-    that index) and a rename back restores the shipped file byte for byte. Another import row naming the
-    entry, or a table that already holds the new spelling, refuses by name.
+    Two modes from `split_import_name_sites`:
+    * `inplace` -- every site naming the class's table entry `k` is a class reference (the class import
+      row's `name`, a duplicate class import, or another import row's `class` field whose `class_package`
+      is the owner). The entry's string is replaced where it sits, so every index and the flags word
+      stand and a rename back is the shipped file byte for byte.
+    * `append` -- the table also names an unrelated identifier with the same spelling (an export's name,
+      a category, a defaults tag, a script operand, another class's property). A new entry is written
+      (or the index already holding the new spelling reused) and only the class references move to it;
+      the old entry stays for the unrelated sites and is recorded as a prune candidate (kept while any
+      site still names it, popped at the tail when a rename back releases it).
+
+    A row is `(old, new, role, owner, mode)` as `load_rename_cascade` returns it. A legacy two-field row
+    `(old, new)` is an owner-unknown in-place rename (the `--check` fixtures) with the old single-row
+    rule.
     """
     probs = []
-    for old, new in rows or ():
-        hit = [im for im in (pkg.imports or []) if pkg.name(im["name"]).lower() == old.lower()]
-        if len(hit) != 1:
-            probs.append("%d import row(s) name %r; the cascade expected one" % (len(hit), old))
+    ins = pkg.imports or []
+    for row in rows or ():
+        old, new = row[0], row[1]
+        owner = (row[3] if len(row) > 3 else "") or ""
+        mode = ((row[4] if len(row) > 4 else "") or "inplace").lower()
+        if owner:
+            row_idx = []
+            for i, im in enumerate(ins):
+                if pkg.name(im["class"]) != "Class":
+                    continue
+                if hasattr(pkg, "owner_of"):
+                    own = pkg.owner_of(-(i + 1))
+                else:
+                    own = pkg.name(im["class_package"])
+                if (own or "").lower() != owner.lower():
+                    continue
+                if (pkg.name(im["name"]) or "").lower() != old.lower():
+                    continue
+                row_idx.append(i)
+        else:
+            row_idx = [i for i, im in enumerate(ins)
+                       if (pkg.name(im["name"]) or "").lower() == old.lower()]
+        if not row_idx:
+            probs.append("no Class import of %r from %r" % (old, owner or "?"))
             continue
-        k = hit[0]["name"]
+        if len({ins[i]["name"] for i in row_idx}) != 1:
+            probs.append("the %r import rows name %d different name indices"
+                         % (old, len({ins[i]["name"] for i in row_idx})))
+            continue
+        k = ins[row_idx[0]]["name"]
         if not (0 <= k < len(pkg.names or [])):
             probs.append("the import's name index %d is outside the name table" % k)
             continue
-        if any(im is not hit[0] and k in (im["name"], im["class"], im["class_package"])
-               for im in (pkg.imports or [])):
+        if (pkg.name(k) or "").lower() != old.lower():
+            probs.append("name index %d reads %r, not %r" % (k, pkg.name(k), old))
+            continue
+        if mode == "append":
+            new_idx = next((i for i in range(len(pkg.names or []))
+                            if (pkg.name(i) or "").lower() == new.lower()), None)
+            if new_idx is None:
+                old_entry = pkg.names[k]
+                flags = old_entry[1] if isinstance(old_entry, (tuple, list)) and len(old_entry) > 1 else NAME_FLAGS
+                new_idx = len(pkg.names)
+                pkg.names.append((new, flags))
+                st["names_appended"] = st.get("names_appended", 0) + 1
+            for i in row_idx:
+                ins[i]["name"] = new_idx
+            for im in ins:
+                if im["class"] == k and (pkg.name(im["class_package"]) or "").lower() == owner.lower():
+                    im["class"] = new_idx
+            st.setdefault("name_cand_idx", set()).add(k)
+            st["names_renamed"] = st.get("names_renamed", 0) + 1
+            continue
+        if owner:
+            bad = []
+            for j, im in enumerate(ins):
+                for fld in ("name", "class", "class_package"):
+                    if im.get(fld) != k:
+                        continue
+                    if fld == "name" and j in row_idx:
+                        continue
+                    if fld == "class" and (pkg.name(im["class_package"]) or "").lower() == owner.lower():
+                        continue
+                    bad.append("import %d %s" % (j + 1, fld))
+            if bad:
+                probs.append("name index %d (%r) is also named by %s"
+                             % (k, old, ", ".join(bad[:3])))
+                continue
+        elif any(im is not ins[row_idx[0]] and k in (im["name"], im["class"], im["class_package"])
+                 for im in ins):
             probs.append("name index %d (%r) is also named by another import row" % (k, old))
             continue
-        if any(pkg.name(i).lower() == new.lower() for i in range(len(pkg.names or []))):
+        if any((pkg.name(i) or "").lower() == new.lower() for i in range(len(pkg.names or []))):
             probs.append("the name table already holds %r; the in-place rename would duplicate it" % new)
             continue
         entry = pkg.names[k]
@@ -7951,9 +8057,9 @@ def apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=None, all
     trip. Another class's text or an import row that still names the old spelling refuses the rename by name:
     a class rename is one class's text and record, as an enum/struct rename is (`docs/COMPILE.md`), unless
     `allow_text_rewrite` is set (the owner package's own other texts are rewritten by
-    `apply_import_text_rewrites`): then each naming text must rewrite cleanly and carry no double-quoted
-    string naming the class. The renamed export is recorded in `st["renamed_exports"]` so the text rewrite
-    leaves its edited text alone.
+    `apply_import_text_rewrites`): then each naming text must rewrite cleanly (a double-quoted string
+    literal is left alone, as a compiler leaves it). The renamed export is recorded in
+    `st["renamed_exports"]` so the text rewrite leaves its edited text alone.
     """
     co, cn = class_declaration(old), class_declaration(new)
     if co is None or cn is None or co[0] == cn[0]:
@@ -7976,15 +8082,11 @@ def apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=None, all
             return ["%s: the edit renames the class but %s's text still names it; a class rename is one "
                     "class's text (docs/COMPILE.md)" % (cls, k)]
         try:
-            stray = rename_stray_strings(txt, [(cls, cn[0])])
             _rw, rep = rewrite_rename_text(txt, [(cls, cn[0])])
         except ValueError as exc:
             return ["%s: %s's text cannot be rewritten (%s)" % (cls, k, exc)]
-        if stray:
-            return ["%s: %s's text names the class in a double-quoted string; a rename leaves strings alone"
-                    % (cls, k)]
         if not rep:
-            return ["%s: %s's text names the class but no token rewrites" % (cls, k)]
+            continue                                # only a comment or string named it; a compiler leaves both
     for e in pkg.exports:
         if e["index"] != hit["index"] and e["name"] == old_idx:
             return ["%s: another export still carries the class's name index %d" % (cls, old_idx)]
@@ -8648,9 +8750,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     # predicted (`pending.csv`). Append those names first, in their recorded order, so no other edit that
     # appends a name can push the add path past the predicted slot; the add path then finds the name there.
     problems.extend(append_pending_names(pkg, pending, st, pname))
-    _rename_owner = [(r[0], r[1]) for r in (rename_rows or ()) if len(r) > 2 and r[2] == "owner"]
-    _rename_import = [(r[0], r[1]) for r in (rename_rows or ()) if not (len(r) > 2 and r[2] == "owner")]
-    _rename_pairs = _rename_owner + _rename_import
+    _ren_rows = list(rename_rows or ())
+    _rename_owner = [(r[0], r[1]) for r in _ren_rows if len(r) > 2 and r[2] == "owner"]
+    _rename_import = [r for r in _ren_rows if not (len(r) > 2 and r[2] == "owner")]
+    _rename_pairs = [(r[0], r[1]) for r in _ren_rows]
     if _rename_import:
         rproblems = apply_import_renames(pkg, _rename_import, st)
         if rproblems:
@@ -13918,10 +14021,14 @@ def check(_args):
                   % (_rprobs3, _rp3.exports[0]["name"]))
             return 1
         _rp4 = _RnPkg('class Other extends Probe;\r\nfunction F() { log("Probe"); }\r\n')
-        if not apply_class_name_edits(_rp4, {1: "Class", 2: "Class"}, _rp4.exports[0], _rp_old,
-                                      _rp_new, {0: front([0, 0, 0, 0, 1]) + b"\x00" * 4}, Stats(),
-                                      allow_text_rewrite=True):
-            print("FAIL uscript-package: an owner text naming the class in a string was admitted")
+        _rst4 = Stats()
+        _rprobs4 = apply_class_name_edits(_rp4, {1: "Class", 2: "Class"}, _rp4.exports[0], _rp_old,
+                                           _rp_new, {0: front([0, 0, 0, 0, 1]) + b"\x00" * 4}, _rst4,
+                                           allow_text_rewrite=True)
+        if (_rprobs4 or _rp4.exports[0]["name"] != 6
+                or 'log("Probe")' not in _rp4.texts["Other"]):
+            print("FAIL uscript-package: an owner text naming the class in a string was refused or moved (%r)"
+                  % (_rprobs4,))
             return 1
         # A renamed class another package imports: the importer's name entry is rewritten in place, so
         # its index and flags stand; a second import row naming the entry, or a table already holding the
@@ -13960,6 +14067,49 @@ def check(_args):
         _ip_col = _ImpPkg(_ip_names, [{"name": 1, "class": 0, "class_package": 0, "outer": -1}])
         if not apply_import_renames(_ip_col, [("Probe", "ProbeNew")], Stats()):
             print("FAIL uscript-package: apply_import_renames admitted a duplicate name-table spelling")
+            return 1
+        # Name-index site split (`split_import_name_sites`): the class import row's name and an imported
+        # object's `class` field from the owner package are class references; a same-spelled import name of
+        # another class, an export name, a category or a script operand is unrelated. An importer with an
+        # unrelated site is renamed by appending (or reusing) the new spelling and moving only the class
+        # references; the in-place mode refuses that shape by name.
+        _sp_names = [("None", 0), ("Probe", 0x70010), ("ObjectProperty", 0x70010), ("Class", 0x70010),
+                     ("Core", 0x70010), ("Obj", 0x70010), ("ProbeNew", 0x70010)]
+        _sp_imports = [
+            {"name": 1, "class": 3, "class_package": 4, "outer": -5},
+            {"name": 5, "class": 1, "class_package": 4, "outer": -5},
+            {"name": 1, "class": 2, "class_package": 4, "outer": -5},
+        ]
+        _spk = _ImpPkg(_sp_names, _sp_imports)
+        _crefs, _unrel = split_import_name_sites(_spk, "core", 1, [0], {}, [], {})
+        if _crefs != 2 or dict(_unrel) != {"import.name(ObjectProperty)": 1}:
+            print("FAIL uscript-package: split_import_name_sites read %d refs / %r"
+                  % (_crefs, dict(_unrel)))
+            return 1
+        if not apply_import_renames(_spk, [("Probe", "ProbeRenamed", "importer", "Core", "inplace")],
+                                    Stats()):
+            print("FAIL uscript-package: an in-place import rename admitted a shared name index")
+            return 1
+        _spst = Stats()
+        _sp_prob = apply_import_renames(_spk, [("Probe", "ProbeRenamed", "importer", "Core", "append")], _spst)
+        if (_sp_prob or _spk.names[7] != ("ProbeRenamed", 0x70010)
+                or _spk.imports[0]["name"] != 7 or _spk.imports[1]["class"] != 7
+                or _spk.imports[2]["name"] != 1 or _spk.imports[2]["class"] != 2
+                or _spst.get("names_appended") != 1 or 1 not in (_spst.get("name_cand_idx") or ())):
+            print("FAIL uscript-package: an appended import rename wrote %r / %r / %r"
+                  % (_sp_prob, _spk.names, _spk.imports))
+            return 1
+        _sp_ok = _ImpPkg(_sp_names, [
+            {"name": 1, "class": 3, "class_package": 4, "outer": -5},
+            {"name": 5, "class": 1, "class_package": 4, "outer": -5},
+        ])
+        _spst2 = Stats()
+        _sp_prob2 = apply_import_renames(_sp_ok, [("Probe", "ProbeRenamed", "importer", "Core", "inplace")],
+                                         _spst2)
+        if (_sp_prob2 or _sp_ok.names[1][0] != "ProbeRenamed" or _sp_ok.imports[0]["name"] != 1
+                or _spst2.get("names_renamed") != 1):
+            print("FAIL uscript-package: a class-refs-only in-place import rename wrote %r / %r"
+                  % (_sp_prob2, _sp_ok.names))
             return 1
         # pop_names_removed records an edit's removed tokens; a token appended this run is pruned only when
         # unreferenced, and a shipped entry below `name_count0` is never a token candidate.
@@ -15028,7 +15178,7 @@ def main():
                     help="with --rename-cascade-out: name the packages that import a class a --edit "
                          "renames (and pass --dump), for a cascade written in place")
     ap.add_argument("--rename-cascade-out", metavar="FILE",
-                    help="the CSV --rename-cascade-plan writes (package,owner,old,new)")
+                    help="the CSV --rename-cascade-plan writes (package,owner,old,new,texts,mode)")
     ap.add_argument("--rename-cascade", metavar="FILE",
                     help="apply a --rename-cascade-out CSV: rename the imported class's name entry in "
                          "place in the named importer packages")
