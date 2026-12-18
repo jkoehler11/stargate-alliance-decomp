@@ -1867,7 +1867,7 @@ exports 534 -> **533**, text 4,301 -> **4,146** characters, 166 export fields an
 renumbered with 0 body operands moved, 77 pairs exact / 0 differ, every stage PASS and manifest **17
 identical + 1 expected edit**. Nothing boots: the edited package is the disc experiment's input. An `enum`
 declaration was not added by `--add` then -- **updated the same day: `--add PACKAGE/CLASS.enum:NAME=FILE`
-writes it (the section at the end)** -- and a middle removal from the name table stays refused (an appended tail name an `--edit` removal releases now pops, last section).
+writes it (the section at the end)** -- and a middle removal from the name table compiles since the last section of `docs/COMPILE.md` (an appended tail name an `--edit` removal releases now pops).
 
 
 
@@ -1921,7 +1921,7 @@ Measured through `tools/build.sh --target hybrid --emit --add Engine/LevelInfo.v
 3 payloads resized, 367 texts written / 1 changed, 31 pairs shifted by the declaration added at the class
 body's end. **What it does not prove.** Nothing boots (the disc experiment belongs to the runtime stream); an
 inline `struct` `var` is added back in the section at the end; a body the emitter's output does not carry
-(refused by name) and a middle name-table removal stays refused (an appended tail name an `--edit` removal releases now pops, last section); a `var` added back with a default value and a
+(refused by name) and a middle name-table removal compiles since the last section of `docs/COMPILE.md` (an appended tail name an `--edit` removal releases now pops); a `var` added back with a default value and a
 struct's member set compile since the end of this page.
 
 
@@ -1962,7 +1962,7 @@ writer consults the same rule for a struct-typed `var`/member, a struct type cha
 element; `--add IpDrv/MasterServerClient.var:QueryProbe=decl_arrayquery.uc` (`var(Query) array<QueryData>
 QueryProbe;`) passes every stage, `IpDrv.u` 83,120 -> **83,239**, exports 534 -> **536**, the `Inner`
 `StructProperty` carrying flags **0x400000**. Nothing boots; a struct's member set and a `var` added back with
-a default value compile since the end of this page; a middle name-table removal stays refused (an appended tail name an `--edit` removal releases now pops, last section).
+a default value compile since the end of this page; a middle name-table removal compiles since the last section of `docs/COMPILE.md` (an appended tail name an `--edit` removal releases now pops).
 
 
 ## Every scalar type change compiles, and a scalar <-> `array<>` writes or drops its `Inner` (measured 2026-12-16)
@@ -2425,7 +2425,7 @@ the dependency array.
 | `Engine/PlayerStats` `config(Stats)` -> `config(User)` | `Engine.u` 3,090,635 -> **3,090,634**; `PlayerStatCache`, which inherits from `PlayerStats`, now reads `ConfigName` `User` too (the earlier build of this edit left it at `Stats`) |
 
 `docs/COMPILE.md` carries the tables, the `--check` fixtures and the limits (a base change that leaves a body
-unresolved is refused by the emitter; a middle name-table removal stays refused (an appended tail name an `--edit` removal releases now pops), a class
+unresolved is refused by the emitter; a middle name-table removal compiles since the last section of `docs/COMPILE.md` (an appended tail name an `--edit` removal releases now pops), a class
 rename compiles, and `--add`/`--drop` of a declaration stay `--add`/`--drop`'s; the last section measures the
 rename and the exact add-then-remove round trip). Nothing boots: the whole-package disc remains the runtime stream's instrument.
 
@@ -2470,3 +2470,12 @@ to the shipped (75, 1351)/(76, 1388). Even after this every class that carries a
 byte-identically (`docs/COMPILE.md` carries the tables, the `--check` fixtures and the limits: a middle
 name-table removal stays refused, and cross-package importers of a renamed class are not rewritten).
 Nothing boots: the edited packages are the disc experiment's input.
+
+## A released name entry is pruned wherever it sits (measured 2026-12-17)
+
+`tools/uscript-package.py`'s `collect_name_sites`/`prune_names` now remove the name-table entries a drop or an
+edit released wherever they sit, shifting every later name index through the 228,443 sites the walk finds (0
+unread over the 18 packages): an inline-struct member added and removed again gives back the shipped `IpDrv.u`
+byte for byte (83,120, sha256 `669c831b...`), `SendFIFO`'s drop removes its name at index 283 and moves 381
+export name indices, and removing `MD5UpdateData.Guid` removes index 233 and moves a defaults tag from 248 to
+247. Nothing boots; `docs/COMPILE.md`'s closing section carries the tables and the width-change refusal.

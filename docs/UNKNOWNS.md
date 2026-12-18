@@ -9223,3 +9223,16 @@ the `(line, character)` pair from the new text for the `scriptless` payloads a `
 **What stays refused.** A middle name-table removal, and cross-package importers or texts that name a renamed
 class (the 18 packages import only `Core`, `Engine` and `Gameplay`, measured, so `Fire` and `IpDrv` classes
 have no importer). `docs/COMPILE.md` and `docs/L1_READINESS.md` carry the tables and the `--check` fixtures.
+
+**2026-12-17: a middle name-table removal compiles.** `tools/uscript-package.py`'s `collect_name_sites` walks every
+name-index site a package carries (tables, fronts, property Categories, class closing groups, `Enum` entries,
+defaults tags/struct names/`Name` array elements, stored-script name operands, state label tables; **228,443
+sites over the 18 packages, 0 unread**), and `prune_names` removes the unreferenced names a drop or edit
+released wherever they sit, shifting every later name index through that walk. Measured through
+`tools/build.sh --target hybrid --emit` (every stage PASS, manifest 17 identical + 1 expected edit, nothing
+boots): the inline-struct member add-then-remove round trip returns the shipped `IpDrv.u` **byte for byte**
+(83,120 bytes, sha256 `669c831b...`); `--drop IpDrv/TcpLink.var:SendFIFO` gives 83,120 -> **83,014** (removed
+name index 283, 381 export name indices moved); removing `MD5UpdateData.Guid` by `--edit` gives 83,120 ->
+**83,061** (index 233 removed, a defaults tag 248 -> 247). What still stays refused: a shift that would change a
+compact index's width, and cross-package importers or texts of a renamed class. `docs/COMPILE.md`'s closing
+section and `docs/L1_READINESS.md` carry the tables.
