@@ -35,7 +35,7 @@ d:\,0x004d1e44,1,0x0002e24b,XboxAudio_XboxAudioSubsystem
 Create %08x.%08X failed: Size=%i Pad=%i Align=%i NumLocked=%i BytesLocked=%i/%i,0x004d4008,1,0x00038972,Core_UnCache
 Property %s of %s struct type mismatch %s/%s,0x004d4ac0,1,0x0003c0c2,Core_UnClass
 Array bounds in %s of %s: %i/%i,0x004d4b20,1,0x0003c051,Core_UnClass
-Accessed array '%s' out of bounds (%i/%i),0x004d96c0,2,0x00047273 0x000473ba,Native_26 Native_16
+Accessed array '%s' out of bounds (%i/%i),0x004d96c0,2,0x00047273 0x000473ba,UObject_execArrayElement UObject_execDynArrayElement
 Bad name index when loading from file %i/%i,0x004da7f8,1,0x0005394f,LinkerLoad_member_0xb8_vt7
 Loaded Package: %s GlobalMem: %d/%d,0x004da928,1,0x00053168,LinkerLoad_vt31
 ..%s%s,0x004db374,1,0x0005aff5,Core_UnMisc

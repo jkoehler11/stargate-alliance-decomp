@@ -99,7 +99,7 @@ index,token,opcode,operand,pattern,slot_name,body,symbol,symbol_size,record_name
 537,0x62 0x19,0x62,0x19,"bytes:1,parms",execClearConfig,0x0004bac0,execClearConfig,244,intUObjectexecClearConfig,1,Core.Object.ClearConfig,4,4,0,intUObjectexecClearConfig,exact,exact,both,,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 539,0x62 0x1b,0x62,0x1b,"bytes:1,parms",execGetMapName,0x00149460,execGetMapName,2237,intAActorexecGetMapName,1,Engine.Actor.GetMapName,3,1,2,intAActorexecGetMapName,exact,exact,both,playercontroller:2,2,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 540,0x62 0x1c,0x62,0x1c,"bytes:1,parms",execFindBestInventoryPath,0x001137c0,execFindBestInventoryPath,536,intAControllerexecFindBestInventoryPath,1,Engine.Controller.FindBestInventoryPath,0,0,0,,,exact,both,,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-543,0x62 0x1f,0x62,0x1f,"bytes:1,parms",,0x0004b9c0,Native_543,245,intUObjectexecResetConfig,0,,0,0,0,,,,registered,,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+543,0x62 0x1f,0x62,0x1f,"bytes:1,parms",,0x0004b9c0,UObject_execResetConfig,245,intUObjectexecResetConfig,0,,0,0,0,,,,registered,,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 544,0x62 0x20,0x62,0x20,"bytes:1,parms",execResetKeyboard,0x00113720,execResetKeyboard,79,intAPlayerControllerexecResetKeyboard,1,Engine.PlayerController.ResetKeyboard,0,0,0,,,exact,both,,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 545,0x62 0x21,0x62,0x21,"bytes:1,parms",execGetNextSkin,0x0014ac60,execGetNextSkin,1154,intAActorexecGetNextSkin,1,Engine.Actor.GetNextSkin,0,0,0,,,exact,both,,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 547,0x62 0x23,0x62,0x23,"bytes:1,parms",execGetURLMap,0x00149280,execGetURLMap,228,intAActorexecGetURLMap,1,Engine.Actor.GetURLMap,3,2,1,intAActorexecGetURLMap,exact,exact,both,PlayerController:1,1,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
@@ -148,4 +148,4 @@ index,token,opcode,operand,pattern,slot_name,body,symbol,symbol_size,record_name
 3969,0x6f 0x81,0x6f,0x81,"bytes:1,parms",execMoveSmooth,0x001b25b0,execMoveSmooth,131,intAActorexecMoveSmooth,1,Engine.Actor.MoveSmooth,1,1,0,intAActorexecMoveSmooth,exact,exact,both,,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 3970,0x6f 0x82,0x6f,0x82,"bytes:1,parms",execSetPhysics,0x001a6e50,execSetPhysics,151,intAActorexecSetPhysics,1,Engine.Actor.SetPhysics,157,153,4,intAActorexecSetPhysics,exact,exact,both,Pawn:3;pawn:1,4,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 3971,0x6f 0x83,0x6f,0x83,"bytes:1,parms",execAutonomousPhysics,0x001a6ef0,execAutonomousPhysics,217,intAActorexecAutonomousPhysics,1,Engine.Actor.AutonomousPhysics,7,7,0,intAActorexecAutonomousPhysics,exact,exact,both,,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-149,census,,,,,,,,,,,,,,,,,,,,,138,138,11,0,0,84,4,65,54,149,138,10,135,3,0,84,0,0,4289,3399,890,890,874,890,0,42,41,149,0,60211,25,4737,11,302;333;384..385;501;503;509;511;528;543;561
+149,census,,,,,,,,,,,,,,,,,,,,,138,138,11,0,0,84,4,65,54,149,138,10,135,3,0,84,0,0,4289,3399,890,890,874,890,0,42,41,149,0,60211,25,4737,10,302;333;384..385;501;503;509;511;528;543;561

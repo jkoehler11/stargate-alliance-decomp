@@ -1338,7 +1338,7 @@ executable sections and finds **106** sites in `.text` at the two displacements 
 `+0x4c`, 75 at `+0x50`, through edx 37, eax 30, ecx 15, edi 12, ebx 8, esi 4 — plus 35 in the statically linked
 library sections, 33 of those at `+0x50`, which is the control that marks `+0x50` as the noisy displacement.
 Fourteen `.text` sites sit inside a named body and every one of them is the object layer (`Core_UnObjBas` 5,
-`Core_UnTemplate` 2, `Core_UnClass`, `Core_UnObj`, `Native_65`, two `MasterServerUplink` destructors,
+`Core_UnTemplate` 2, `Core_UnClass`, `Core_UnObj`, `UObject_execDynArrayRemove`, two `MasterServerUplink` destructors,
 `IpDrv_InternetLink`, `Engine_UnActCol`), so the pair is dispatched by object/class machinery rather than by
 gameplay. The runtime half is started and not finished: a breakpoint on both bodies armed `OK` at a loaded `M00`
 and recorded **0 stops in 30 s**, and the arm that would sit *before* a level loads is refused — the front end
