@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What supplies the primitive-cast index: one byte of the bytecode stream, read and stepped by the handler.
 
-`GNatives[57]` is `0x00040be0`, the 28-byte body the symbol map names `Native_57` and the record block names
+`GNatives[57]` is `0x00040be0`, the 28-byte body the symbol map named `Native_57` and the record block names
 `intUObjectexecPrimitiveCast`. The previous two rounds found the 33 conversions, the 306-entry array they are read
 from and the second table (`0x00630fe0`, 255 entries, same stub fill) they are installed into; the open half was
 *what supplies the index* at that table's only dispatch site, `jmp dword [reg*4+0x630fe0]`. This tool answers it,

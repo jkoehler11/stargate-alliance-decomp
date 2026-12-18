@@ -549,8 +549,12 @@ def generate(args):
     return rows
 
 
+# `Native_<index>` says a dispatch slot is filled, not by what; only a registration record may replace it.
+PLACEHOLDERS = ("FUN_", "Native_")
+
+
 def apply_names(rows, functions, overrides, evidence=None):
-    """Append to the override file and rename FUN_* rows in the map; nothing else in either file moves.
+    """Append to the override file and rename placeholder rows in the map; nothing else in either file moves.
 
     `rows` carry address, name and verdict; `evidence(row)` is the override's evidence cell."""
     evidence = evidence or slot_evidence
@@ -586,7 +590,7 @@ def apply_names(rows, functions, overrides, evidence=None):
     for k, line in enumerate(lines):
         a, _, rest = line.partition(",")
         hit = named.get(a.lower())
-        if hit and rest.startswith("FUN_"):
+        if hit and rest.startswith(PLACEHOLDERS):
             lines[k] = "%s,%s,%s" % (a, hit["name"], rest.partition(",")[2])
             renamed += 1
     with open(functions, "w", newline="") as fh:

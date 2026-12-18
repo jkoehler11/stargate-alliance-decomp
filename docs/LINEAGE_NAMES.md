@@ -103,8 +103,8 @@ Tool: `tools/lineage-body-names.py` (`make lineage-body-names`), artifact `inven
 | literal | refused: instruction counts differ | 32 |
 | literal | refused: literals point at two functions | 3 |
 | literal | refused: another rule disagrees | 1 |
-| registration | named | 535 |
-| registration | already named | 348 |
+| registration | named | 605 |
+| registration | already named | 278 |
 
 | control | agree | disagree |
 |---|---:|---:|

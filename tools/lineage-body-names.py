@@ -2,7 +2,8 @@
 """Three more naming rules beside the class-table alignment (docs/LINEAGE_NAMES.md, PLAN 4.8).
 
 **registration** -- every native's registration record pairs the string `int<Class>exec<Function>` with the body's
-address (`inventory/native_targets.csv`). The image states the name, so nothing is inferred.
+address (`inventory/native_targets.csv`). The image states the name, so nothing is inferred, and it also replaces a
+`Native_<index>` label, which says only that a dispatch slot is filled.
 
 **destructor** -- slot 3 of every class table is the compiler's deleting destructor, in one of two fixed shapes. The
 scalar shape is 12 instructions: call the destructor, test the flag, free, return `this`. So the body in slot 3 of
@@ -65,7 +66,7 @@ def registration_rows(registered, names):
         was, size = names[va]
         row = {"rule": "registration", "address": "0x%08x" % va, "size": size, "name": sorted(known)[0]}
         row["verdict"] = "refused: two records disagree" if len(known) > 1 else \
-            NAMED if was.startswith("FUN_") or was == row["name"] else "already named"
+            NAMED if was.startswith(lv.PLACEHOLDERS) or was == row["name"] else "already named"
         rows.append(row)
     return rows
 
