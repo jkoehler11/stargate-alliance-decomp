@@ -36,6 +36,9 @@ target, plus each target's owner-package side:
     that entry would change the compact encoding width of a site in the owner package (`prune_names` keeps
     such an entry: `name_prune_kept_width`, the width residue a class rename leaves).
 
+`--check` also prints the 11 non-empty `(width_cross, owner_shared, mode)` cells the writable rows fall in,
+and fails a writable row whose `width_cross`/`owner_shared` is outside 0/1.
+
     python3 tools/rename-cascade-census.py "$SYSTEM_DIR" -o inventory
     python3 tools/rename-cascade-census.py --check          # shape-only, no dump, no writes (make ci)
 
@@ -311,6 +314,12 @@ def check(system=None):
         return checkcsv.report("rename-cascade-census",
                                ["%d row(s) have owner_decl disagreeing with mode (e.g. %s/%s)"
                                 % (len(bad), bad[0].get("package"), bad[0].get("class"))], "")
+    bad_cell = [r for r in have if r["mode"] in MODE_ORDER
+                and (r.get("width_cross") not in ("0", "1") or r.get("owner_shared") not in ("0", "1"))]
+    if bad_cell:
+        return checkcsv.report("rename-cascade-census",
+                               ["%d writable row(s) with a width_cross/owner_shared outside 0/1 (e.g. %s/%s)"
+                                % (len(bad_cell), bad_cell[0].get("package"), bad_cell[0].get("class"))], "")
     writable = sum(1 for r in have if r["mode"] in MODE_ORDER)
     inplace = sum(1 for r in have if r["mode"] == "inplace")
     append = sum(1 for r in have if r["mode"] == "append")
@@ -321,13 +330,16 @@ def check(system=None):
     oshared = sum(1 for r in have if str(r.get("owner_shared")) == "1")
     oimp = sum(1 for r in have if r.get("owner_decl") == "import")
     onone = sum(1 for r in have if r.get("owner_decl") == "none")
+    cells = collections.Counter((r["width_cross"], r["owner_shared"], r["mode"])
+                                for r in have if r["mode"] in MODE_ORDER)
+    cell_txt = ", ".join("%s/%s/%s=%d" % (k[0], k[1], k[2], v) for k, v in sorted(cells.items()))
     return checkcsv.report("rename-cascade-census", [],
                            "%d targets: %d writable (%d inplace, %d append, %d mixed), %d refused "
                            "(%d owner Class import row, %d no declaration); "
                            "%d with a width-crossing old name entry (%d also shared by another owner site); "
-                           "%d owner_shared"
+                           "%d owner_shared; cells (width_cross/owner_shared/mode): %s"
                            % (len(have), writable, inplace, append, mixed, len(have) - writable,
-                              oimp, onone, wcross, wshared, oshared))
+                              oimp, onone, wcross, wshared, oshared, cell_txt))
 
 
 def main():

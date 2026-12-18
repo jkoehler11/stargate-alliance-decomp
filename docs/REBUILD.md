@@ -780,7 +780,7 @@ when the importer's text spells it; an owner package may share its own old entry
 (`inventory/rename_cascade_census.csv`, `make rename-cascade-census`) reads **503 of 503 targets writable
 -- 428 inplace, 28 append, 47 mixed, 0 refused**; `Engine/Speech`, `Engine/AmbientSound` and the mixed
 `Engine/SVehicle` build through the cascade (every stage PASS, manifest 16 identical + 2 expected, 3
- **Corrected 2026-12-18 (later):** the census now reads **503 targets, 473 writable (406 inplace, 26
+expected on SVehicle). **Corrected 2026-12-18 (later):** the census now reads **503 targets, 473 writable (406 inplace, 26
 append, 41 mixed), 30 refused `no-export`** -- those 30 name a `Class` the owner package exports none of
 (`Core.ArrayProperty`, `Engine.Font` ...) and carry no declaration to rename -- and adds `old_index` /
 `width_cross` (171 targets' old entry crosses a compact width, 124 of them with no other site naming it;
@@ -800,3 +800,13 @@ owner package and appended `TransportRingsX` at 8,029 (names 8,029 -> 8,030), so
 `StargateGame/TransportRings`) passes every stage, manifest 14 identical + 4 expected: `Engine.u` 3,090,635
 -> 3,090,684, `StargateGame.u` 3,031,678 -> 3,031,705, `StargateVehicles.u` 498,874 -> 498,919,
 `StargateContent.u` 1,743,988 -> 1,743,991; nothing boots (`docs/COMPILE.md`).
+
+
+**2026-12-18 (later): all eleven rename cells build, and the 30 refused targets refuse through the planner.**
+The four cells with no measured build (`0/0/append`, `0/0/mixed`, `0/1/append`, `0/1/inplace` of the
+`(width_cross, owner_shared, mode)` census matrix printed by `tools/rename-cascade-census.py --check`) now
+each carry one build (`GamePlay/Drowned`, `Stargateeffects/BloodHit`, `StargateMenus/InGameScoreboard`,
+`GamePlay/TriggerLight`), every stage PASS, every other package of the 18 the source's own bytes (16 + 2,
+14 + 4, 16 + 2, 16 + 2), each repeated with the same sha256s. The 30 `refused:no-export` targets all refuse
+at `plan_class_edits` naming `no shipped class in inventory/class_decl_words.csv`. Nothing boots
+(`docs/COMPILE.md`).

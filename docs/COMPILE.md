@@ -4618,3 +4618,49 @@ determinism; this bundle's 4 packages are the same writer path).
 planner's admission, not a build of all 473; the 30 refused are unattempted; of the 49 clean width-only
 rows 2 are built (`Fire/WetTexture`, `Engine/PathNode`), of the 122 width+shared rows 1 (`Engine/MapList`),
 of the 48 shared-no-width rows 1 (`TransportRings`).
+
+
+## All eleven rename cells build, and the 30 refused targets refuse through the planner (measured 2026-12-18)
+
+`inventory/rename_cascade_census.csv` sorts the 473 writable foreign `Class` import targets into eleven
+non-empty `(width_cross, owner_shared, mode)` cells; ten targets were built across the sections above and
+four cells had no measured build (`0/0/append`, `0/0/mixed`, `0/1/append`, `0/1/inplace`).
+`tools/rename-cascade-census.py --check` now prints the cell matrix and fails a writable row whose
+`width_cross`/`owner_shared` is outside 0/1 (a corrupted row reads `FAIL ... 1 writable row(s) ... (e.g.
+core/commandlet)`; restored passes):
+
+| cell (`width_cross`/`owner_shared`/`mode`) | targets |
+|---|---:|
+| `0/0/inplace` | 251 |
+| `0/0/append` | 2 |
+| `0/0/mixed` | 1 |
+| `0/1/inplace` | 41 |
+| `0/1/append` | 1 |
+| `0/1/mixed` | 6 |
+| `1/0/inplace` | 44 |
+| `1/0/mixed` | 5 |
+| `1/1/inplace` | 70 |
+| `1/1/append` | 23 |
+| `1/1/mixed` | 29 |
+
+One build per missing cell (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, nothing boots;
+each repeated with the same sha256s):
+
+| edit (`class Old` -> `class New`) | cell | plan rows | result |
+|---|---|---|---|
+| `GamePlay/Drowned` -> `DrownedX` | `0/0/append` | `StargateGame` append, 1 text | `GamePlay.u` 334,722 -> **334,724** (`aa88111c...`), `StargateGame.u` 3,031,678 -> **3,031,693** (`e69fb05a...`); manifest **16 identical + 2 expected** |
+| `Stargateeffects/BloodHit` -> `BloodHitX` | `0/0/mixed` | `StargateContent` inplace, `StargateGame` append, `StargateVehicles` inplace, 0 texts | `Stargateeffects.u` 131,482 -> **131,484** (`b561826e...`), `StargateContent.u` 1,743,988 -> **1,743,989** (`37aa7f36...`), `StargateGame.u` 3,031,678 -> **3,031,693** (`22b3c06d...`), `StargateVehicles.u` 498,874 -> **498,875** (`e93b4dc8...`); manifest **14 identical + 4 expected** |
+| `StargateMenus/InGameScoreboard` -> `InGameScoreboardX` | `0/1/append` | `StargateGame` append, 1 text | `StargateMenus.u` 285,884 -> **285,908** (`df0cfe8f...`), `StargateGame.u` 3,031,678 -> **3,031,703** (`39a3bb6b...`); manifest **16 identical + 2 expected** |
+| `GamePlay/TriggerLight` -> `TriggerLightX` | `0/1/inplace` | `StargateContent` inplace, 1 text | `GamePlay.u` 334,722 -> **334,742** (`62d622ff...`), `StargateContent.u` 1,743,988 -> **1,743,990** (`07ac0103...`); manifest **16 identical + 2 expected** |
+
+The 30 targets the census refuses (`refused:no-export`: 25 whose owner package names the class only in a
+`Class` import row, 5 in neither table) were each handed to the build's own plan step
+(`tools/uscript-package.py`'s `plan_class_edits`, the call `tools/build.sh`'s `--flag-cascade-plan` makes)
+with a synthetic `class ProbeX extends Object;` edit file: **30 of 30 raise** `<pkg>/<class> names no
+shipped class in inventory/class_decl_words.csv`, none is admitted, and the plan refuses before any stage
+runs.
+
+**What it does not prove.** Nothing boots (the disc experiment is the runtime stream's instrument); a
+census row is still the planner's admission, not a build of all 473 targets -- fourteen are built across
+this page's sections now (ten before this one plus these four); the 30 refused are refused at the plan step,
+not built.

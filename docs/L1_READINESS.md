@@ -2656,3 +2656,25 @@ TransportRings 1,199 kept for two, TransportRingsX 1,849; 5 texts, 366 exact / 1
 `StargateContent.u` 1,743,988 -> **1,743,991** (names 6,970 unchanged; TransportRings 4,207 renamed in
 place; 1 text, 1,811 exact / 23 shifted). Nothing boots; ten of the 473 writable targets are built across
 this page's sections.
+
+
+## All eleven rename cells build, and the 30 refused targets refuse through the planner (measured 2026-12-18)
+
+`tools/rename-cascade-census.py --check` now prints the eleven `(width_cross, owner_shared, mode)` cells
+its 473 writable rows fall in (251 `0/0/inplace`, 2 `0/0/append`, 1 `0/0/mixed`, 41 `0/1/inplace`, 1
+`0/1/append`, 6 `0/1/mixed`, 44 `1/0/inplace`, 5 `1/0/mixed`, 70 `1/1/inplace`, 23 `1/1/append`, 29
+`1/1/mixed`) and fails a writable row whose `width_cross`/`owner_shared` is outside 0/1. Four cells had no
+measured build; one `tools/build.sh --target hybrid --emit --edit` build per cell closes them, every stage
+PASS, nothing boots, each repeated with the same sha256s:
+
+| edit | cell | result |
+|---|---|---|
+| `GamePlay/Drowned` -> `DrownedX` | `0/0/append` | `GamePlay.u` 334,722 -> **334,724**, `StargateGame.u` 3,031,678 -> **3,031,693**; 16 identical + 2 expected |
+| `Stargateeffects/BloodHit` -> `BloodHitX` | `0/0/mixed` | `Stargateeffects.u` 131,482 -> **131,484**, `StargateContent.u` 1,743,988 -> **1,743,989**, `StargateGame.u` 3,031,678 -> **3,031,693**, `StargateVehicles.u` 498,874 -> **498,875**; 14 identical + 4 expected |
+| `StargateMenus/InGameScoreboard` -> `InGameScoreboardX` | `0/1/append` | `StargateMenus.u` 285,884 -> **285,908**, `StargateGame.u` 3,031,678 -> **3,031,703**; 16 identical + 2 expected |
+| `GamePlay/TriggerLight` -> `TriggerLightX` | `0/1/inplace` | `GamePlay.u` 334,722 -> **334,742**, `StargateContent.u` 1,743,988 -> **1,743,990**; 16 identical + 2 expected |
+
+The 30 `refused:no-export` targets (25 `owner_decl` `import`, 5 `none`) handed to `plan_class_edits` -- the
+call `tools/build.sh`'s `--flag-cascade-plan` makes -- all 30 raise `<pkg>/<class> names no shipped class
+in inventory/class_decl_words.csv`; none is admitted. Nothing boots: the edited packages are the disc
+experiment's input, and a census row remains the planner's admission, not a build of all 473 targets.
