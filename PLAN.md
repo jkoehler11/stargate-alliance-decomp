@@ -25608,3 +25608,37 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   still the planner's admission, not a build of each of the 473 writable targets (seven are built across
   these sections now); 47 of the 171 `width_cross` targets are `owner_shared` 1 and not a clean width test.
 - **Gates.** `make ci`, `python3 tools/rename-cascade-census.py --check`, the three measured builds above.
+
+
+### Execution notes (2026-12-18, three rename cells build, owner_shared counts every owner site, and owner_decl splits the 30 refused)
+
+- **Task.** PLAN 6.1's compile stage / U77's residue: the census had built 7 of its 473 writable rename
+  targets across unbuilt `(width_cross, owner_shared, mode)` cells; `owner_shared` (another export/import
+  naming the old entry) and the 30 `refused:no-export` targets were unmeasured in detail.
+- **The change.** `tools/rename-cascade-census.py`: `owner_shared` is now `_owner_shared` over the owner's
+  whole `collect_name_sites` walk (table fields, payload sites, class groups) excluding the renamed Class
+  export's own `name` and Class-front values, with four `--check` fixtures; new `owner_decl` column
+  (`export`/`import`/`none`) tied to `mode` in `--check`; check summary prints the new counts.
+  `inventory/rename_cascade_census.csv` regenerated (503 rows, 13 columns). `docs/COMPILE.md`,
+  `docs/L1_READINESS.md`, `docs/REBUILD.md` tail, `docs/UNKNOWNS.md` U77, this note; `docs/ARTIFACTS.md`
+  and `inventory/artifact_hashes.csv` regenerated.
+- **Measured.** `make rename-cascade-census`: **503 targets, 473 writable (406 inplace, 26 append, 41
+  mixed), 30 refused (25 owner `Class` import row, 5 no declaration); 170 owner_shared (was 52; 118 flip
+  0 -> 1); 171 width-crossing (122 also shared, 49 clean)**. `tools/build.sh --target hybrid --emit`
+  with `--edit Engine/MapList=FILE --edit Engine/PathNode=FILE --edit
+  StargateGame/TransportRings=FILE` (every stage PASS, manifest **14 identical + 4 expected**, nothing
+  boots): `Engine.u` 3,090,635 -> **3,090,684** (names 10,406 -> 10,408; old MapList 1665 kept for export
+  16,295, MapListX 10,406 on export 303; old PathNode 5,215 kept, PathNodeX 10,407 on export 1,445; 7
+  texts, 3,604 pairs exact / 238 shifted), `StargateGame.u` 3,031,678 -> **3,031,705** (names 8,029 ->
+  8,030; old TransportRings 342 kept for seven property-Category payload sites, TransportRingsX 8,029 on
+  export 11,950; entries 7,907/5,337 in place; 3 texts, 3,236 exact / 37 shifted), `StargateVehicles.u`
+  498,874 -> **498,919** (names 1,848 -> 1,850; old PathNode 1,773 and TransportRings 1,199 kept for their
+  `ObjectProperty` exports, new 1,848/1,849; 5 texts, 366 exact / 183 shifted), `StargateContent.u`
+  1,743,988 -> **1,743,991** (names 6,970 unchanged, entry 4,207 renamed in place; 1 text, 1,811 exact /
+  23 shifted); 0 pairs differ. A corrupted `owner_decl` row fails `--check` by name; restored passes.
+- **Docs.** `docs/COMPILE.md` new closing section + corrected 124/52/47 pointers; `docs/L1_READINESS.md`
+  new section + corrections; `docs/REBUILD.md` tail; `docs/UNKNOWNS.md` U77; this note.
+- **Not in this PR.** Nothing boots (the disc experiment is the other stream's instrument); 10 of 473
+  writable targets are built; the 30 refused are unattempted; clean width-only 2 of 49 built, width+shared
+  1 of 122, shared-no-width 1 of 48; the three-rename run was not repeated.
+- **Gates.** `make ci`; `python3 tools/rename-cascade-census.py --check`; the measured build above.

@@ -9322,7 +9322,8 @@ strings stay as written. An owner package that shares its own class's old name e
 new entry and leaves the old one for the other export/import, recording it as a prune candidate. The census
 (`tools/rename-cascade-census.py`, `inventory/rename_cascade_census.csv`: **503 targets, 0 refused -- 428
 inplace, 28 append, 47 mixed**; 75 targets share an entry, 9,545 class tokens rewritten beside 9,298
-unrelated tokens, 52 owner packages share the old entry) replaces the 430/73 split. Measured through
+unrelated tokens, 52 owner packages share the old entry; corrected below: 170 when payload and group
+sites count) replaces the 430/73 split. Measured through
 `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest 16 identical + 2 expected,
 nothing boots): `Engine/Speech` -> `SpeechX` (`Engine.u` 3,090,635 -> 3,090,651, `StargateGame.u` 3,031,678
 -> 3,031,717), `Engine/AmbientSound` -> `AmbientSoundX` (`Engine.u` 3,090,635 -> 3,090,657, `GamePlay.u`
@@ -9340,9 +9341,32 @@ all of them `Class` imports whose import row was planned writable before; they a
 so the census reads **503 targets, 473 writable (406 inplace, 26 append, 41 mixed), 30 refused**. It also
 records `old_index` (the owner's name index for the class) and `width_cross` (1 when removing that entry
 would change a site's compact-index width): **171 targets** carry a width-crossing old entry, **124** of
-them with no other site naming it (the entries `prune_names` keeps, `name_prune_kept_width`). `Engine/Actor`
+them with no other site naming it (the entries `prune_names` keeps, `name_prune_kept_width`; corrected
+below: 122 shared, 49 clean). `Engine/Actor`
 -- the refusal every earlier section named (12 importers, 852 class tokens, 129 Engine texts, its name entry
 shared) -- builds through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest 5
 identical + 13 expected, nothing boots). The census is still the planner's admission, not a build of each
 target.
 index width, and a census row is the planner's admission, not a build of each target.
+
+
+**2026-12-18 (later): three more rename cells build, both blind spots of the census fixed.** A built
+`StargateGame/TransportRings` -> `TransportRingsX` rename (`StargateGame.u` 3,031,678 -> **3,031,705**, names
+8,029 -> **8,030**) kept the old name entry 342 for seven property-Category payload sites in the owner
+package (`Height`, `SpawnRoster`, `bEnabled`, `bEmergeFromGround`, `SpawnScript`, `TeamIndex`, `ToggleTag`)
+and appended `TransportRingsX` at 8,029, although `owner_shared` read 0 and `width_cross` 0. `_owner_shared`
+now counts every site in the owner's `collect_name_sites` walk except the renamed `Class` export's own
+`name` field and its own Class-front value (`--check` has four fixtures): **owner_shared 170 (was 52; 118
+targets flip 0 -> 1)**; of the 171 width-crossing targets **122** are also shared and **49** have no other
+site naming the old entry (the clean width-only bucket is 49, not 124; the previous note's 47 of 171 is
+122). A new `owner_decl` column ties each row to the owner's declaration: `export` on all 473 writable rows;
+the 30 refused split **25** with an owner `Class` import row (Core's 17 native classes, Engine's 8:
+`Font`, `Level`, `Mesh`, `MeshAnimation`, `Model`, `NetConnection`, `StaticMesh`, `Viewport`) and **5**
+named in neither table (Core `DelegateProperty`, `Package`, `Property`, `State`; Engine `VertMesh`).
+Three renames in one `tools/build.sh --target hybrid --emit` run (`Engine/MapList`, `Engine/PathNode`,
+`StargateGame/TransportRings`) pass every stage, manifest **14 identical + 4 expected**: `Engine.u`
+3,090,635 -> **3,090,684** (names 10,406 -> 10,408; old MapList 1665 kept for `Function MapList`, MapListX
+10,406; PathNode 5,215 kept, PathNodeX 10,407), `StargateVehicles.u` 498,874 -> **498,919** (names 1,848 ->
+1,850; old PathNode 1,773 and TransportRings 1,199 kept for their `ObjectProperty` exports; new entries
+1,848 and 1,849), `StargateContent.u` 1,743,988 -> **1,743,991** (names 6,970 unchanged; entry 4,207 renamed
+in place); nothing boots. Ten of the 473 writable targets are built across the page's sections.
