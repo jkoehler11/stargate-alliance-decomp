@@ -111,6 +111,7 @@ strings against the XBE. **names** are the stock `.u` name tables against the ga
 | 3339 -> 3355 | strings | 7 | **0** | 22 | 21 |
 | 3339 -> 3355 | names | 6 | **0** | 0 | 0 |
 | 3355 -> 3369 | strings | 10 | **0** | 5 | 2 |
+| 3355 -> 3369 | names | 0 | **0** | 0 | 0 |
 <!-- /generated:lineage-build-bracket -->
 
 **The drop contains 3236 and not 3270.** Most of what 3236 added is in the game, among it the save-game hooks `PreSaveGame`
