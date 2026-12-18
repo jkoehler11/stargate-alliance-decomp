@@ -1070,49 +1070,49 @@ address,name,size,module,attributed_by,run
 0x000404b0,Native_66,92,(dispatch: slot only),GNatives slot,1
 0x00040510,UObject_execSetUTracing,119,Core,class package,138
 0x00040590,UObject_execIsUTracing,61,Core,class package,139
-0x000405d0,Native_55,81,(dispatch: slot only),GNatives slot,2
-0x00040630,Native_45,92,(dispatch: slot only),GNatives slot,3
-0x00040690,Native_11,3,(dispatch: slot only),GNatives slot,4
-0x000406a0,Native_71,22,(dispatch: slot only),GNatives slot,5
-0x000406c0,Native_41,76,(dispatch: slot only),GNatives slot,6
-0x00040710,Native_22,20,(dispatch: slot only),GNatives slot,7
-0x00040730,Native_8,14,(dispatch: slot only),GNatives slot,8
-0x00040740,Native_10,105,(dispatch: slot only),GNatives slot,9
-0x000407b0,Native_9,102,(dispatch: slot only),GNatives slot,10
-0x00040820,Native_20,196,(dispatch: slot only),GNatives slot,11
-0x000408f0,Native_23,9,(dispatch: slot only),GNatives slot,12
-0x00040900,Native_27,50,(dispatch: slot only),GNatives slot,13
-0x00040940,Native_28,32,(dispatch: slot only),GNatives slot,14
-0x00040960,Native_56,50,(dispatch: slot only),GNatives slot,14
-0x000409a0,Native_67,131,(dispatch: slot only),GNatives slot,15
-0x00040a30,Native_68,35,(dispatch: slot only),GNatives slot,16
-0x00040a60,Native_29,24,(dispatch: slot only),GNatives slot,17
-0x00040a80,Native_30,28,(dispatch: slot only),GNatives slot,18
-0x00040aa0,Native_32,24,(dispatch: slot only),GNatives slot,19
-0x00040ac0,Native_33,24,(dispatch: slot only),GNatives slot,20
-0x00040ae0,Native_36,21,(dispatch: slot only),GNatives slot,21
-0x00040b00,Native_37,13,(dispatch: slot only),GNatives slot,22
-0x00040b10,Native_38,13,(dispatch: slot only),GNatives slot,23
-0x00040b20,Native_39,13,(dispatch: slot only),GNatives slot,24
-0x00040b30,Native_40,13,(dispatch: slot only),GNatives slot,25
-0x00040b40,Native_42,13,(dispatch: slot only),GNatives slot,26
-0x00040b50,Native_44,22,(dispatch: slot only),GNatives slot,27
-0x00040b70,Native_46,108,(dispatch: slot only),GNatives slot,28
-0x00040be0,Native_57,28,(dispatch: slot only),GNatives slot,29
-0x00040c00,UObject_execByteToInt,51,Core,class package,140
-0x00040c40,UObject_execByteToBool,57,Core,class package,141
-0x00040c80,UObject_execByteToFloat,57,Core,class package,142
-0x00040cc0,UObject_execIntToByte,50,Core,class package,143
-0x00040d00,UObject_execIntToBool,57,Core,class package,144
-0x00040d40,UObject_execIntToFloat,54,Core,class package,145
-0x00040d80,UObject_execBoolToByte,53,Core,class package,146
-0x00040dc0,UObject_execBoolToInt,53,Core,class package,147
-0x00040e00,UObject_execBoolToFloat,59,Core,class package,148
-0x00040e40,UObject_execFloatToByte,55,Core,class package,149
-0x00040e80,UObject_execFloatToInt,53,Core,class package,150
-0x00040ec0,UObject_execFloatToBool,83,Core,class package,151
-0x00040f20,UObject_execObjectToBool,57,Core,class package,152
-0x00040f60,UObject_execNameToBool,57,Core,class package,153
+0x000405d0,UObject_execDynArrayLength,81,Core,class package,140
+0x00040630,UObject_execBoolVariable,92,Core,class package,141
+0x00040690,UObject_execNothing,3,Core,class package,142
+0x000406a0,UObject_execEndOfScript,22,Core,class package,143
+0x000406c0,UObject_execNativeParm,76,Core,class package,144
+0x00040710,UObject_execEndFunctionParms,20,Core,class package,145
+0x00040730,UObject_execStop,14,Core,class package,146
+0x00040740,UObject_execCase,105,Core,class package,147
+0x000407b0,UObject_execAssert,102,Core,class package,148
+0x00040820,UObject_execLetBool,196,Core,class package,149
+0x000408f0,UObject_execSelf,9,Core,class package,150
+0x00040900,UObject_execVirtualFunction,50,Core,class package,151
+0x00040940,UObject_execFinalFunction,32,Core,class package,152
+0x00040960,UObject_execGlobalFunction,50,Core,class package,152
+0x000409a0,Native_67,131,(dispatch: slot only),GNatives slot,2
+0x00040a30,Native_68,35,(dispatch: slot only),GNatives slot,3
+0x00040a60,UObject_execIntConst,24,Core,class package,153
+0x00040a80,UObject_execFloatConst,28,Core,class package,154
+0x00040aa0,UObject_execObjectConst,24,Core,class package,155
+0x00040ac0,UObject_execNameConst,24,Core,class package,156
+0x00040ae0,UObject_execByteConst,21,Core,class package,157
+0x00040b00,UObject_execIntZero,13,Core,class package,158
+0x00040b10,UObject_execIntOne,13,Core,class package,159
+0x00040b20,UObject_execTrue,13,Core,class package,160
+0x00040b30,UObject_execFalse,13,Core,class package,161
+0x00040b40,UObject_execNoObject,13,Core,class package,162
+0x00040b50,UObject_execIntConstByte,22,Core,class package,163
+0x00040b70,UObject_execDynamicCast,108,Core,class package,164
+0x00040be0,UObject_execPrimitiveCast,28,Core,class package,165
+0x00040c00,UObject_execByteToInt,51,Core,class package,166
+0x00040c40,UObject_execByteToBool,57,Core,class package,167
+0x00040c80,UObject_execByteToFloat,57,Core,class package,168
+0x00040cc0,UObject_execIntToByte,50,Core,class package,169
+0x00040d00,UObject_execIntToBool,57,Core,class package,170
+0x00040d40,UObject_execIntToFloat,54,Core,class package,171
+0x00040d80,UObject_execBoolToByte,53,Core,class package,172
+0x00040dc0,UObject_execBoolToInt,53,Core,class package,173
+0x00040e00,UObject_execBoolToFloat,59,Core,class package,174
+0x00040e40,UObject_execFloatToByte,55,Core,class package,175
+0x00040e80,UObject_execFloatToInt,53,Core,class package,176
+0x00040ec0,UObject_execFloatToBool,83,Core,class package,177
+0x00040f20,UObject_execObjectToBool,57,Core,class package,178
+0x00040f60,UObject_execNameToBool,57,Core,class package,179
 0x00040fa0,execNot_PreBool,92,(dispatch: declared),dispatch name,1
 0x00041000,execEqualEqual_BoolBool,144,(dispatch: declared),dispatch name,2
 0x00041090,execNotEqual_BoolBool,144,(dispatch: declared),dispatch name,2
@@ -1172,9 +1172,9 @@ address,name,size,module,attributed_by,run
 0x00042fd0,execAddEqual_FloatFloat,181,(dispatch: declared),dispatch name,55
 0x00043090,execSubtractEqual_FloatFloat,181,(dispatch: declared),dispatch name,56
 0x00043150,execSin,88,(dispatch: declared),dispatch name,57
-0x000431b0,UObject_execAsin,91,Core,class package,154
+0x000431b0,UObject_execAsin,91,Core,class package,180
 0x00043210,execCos,88,(dispatch: declared),dispatch name,58
-0x00043270,UObject_execAcos,91,Core,class package,155
+0x00043270,UObject_execAcos,91,Core,class package,181
 0x000432d0,execTan,90,(dispatch: declared),dispatch name,59
 0x00043330,execAtan,127,(dispatch: declared),dispatch name,60
 0x000433b0,execExp,108,(dispatch: declared),dispatch name,61
@@ -1184,12 +1184,12 @@ address,name,size,module,attributed_by,run
 0x00043520,execSmerp,222,(dispatch: declared),dispatch name,65
 0x00043600,execCeil,111,(dispatch: declared),dispatch name,66
 0x00043670,execRound,117,(dispatch: declared),dispatch name,67
-0x000436f0,Native_34,54,(dispatch: slot only),GNatives slot,30
-0x00043730,Native_35,36,(dispatch: slot only),GNatives slot,31
-0x00043760,UObject_execVectorToBool,144,Core,class package,156
-0x000437f0,UObject_execVectorToRotator,92,Core,class package,156
-0x00043850,UObject_execRotatorToBool,124,Core,class package,157
-0x000438d0,UObject_execRotatorToVector,123,Core,class package,158
+0x000436f0,UObject_execRotationConst,54,Core,class package,182
+0x00043730,UObject_execVectorConst,36,Core,class package,183
+0x00043760,UObject_execVectorToBool,144,Core,class package,184
+0x000437f0,UObject_execVectorToRotator,92,Core,class package,184
+0x00043850,UObject_execRotatorToBool,124,Core,class package,185
+0x000438d0,UObject_execRotatorToVector,123,Core,class package,186
 0x00043950,execSubtract_PreVector,140,(dispatch: declared),dispatch name,68
 0x000439e0,execMultiply_VectorFloat,184,(dispatch: declared),dispatch name,69
 0x00043aa0,execMultiply_FloatVector,184,(dispatch: declared),dispatch name,70
@@ -1227,81 +1227,81 @@ address,name,size,module,attributed_by,run
 0x000453d0,execSubtractEqual_RotatorRotator,198,(dispatch: declared),dispatch name,102
 0x000454a0,execGetAxes,405,(dispatch: declared),dispatch name,103
 0x00045640,execGetUnAxes,405,(dispatch: declared),dispatch name,104
-0x000457e0,UObject_execOrthoRotation,274,Core,class package,159
-0x00045900,UObject_execSpiderOrthoRotation,274,Core,class package,160
-0x00045a20,UObject_execNormalize,152,Core,class package,161
-0x00045ac0,UObject_execQuatProduct,356,Core,class package,162
-0x00045c30,UObject_execQuatInvert,159,Core,class package,163
-0x00045cd0,UObject_execQuatRotateVector,156,Core,class package,164
-0x00045d70,UObject_execQuatFindBetween,441,Core,class package,165
-0x00045f30,UObject_execQuatFromAxisAndAngle,318,Core,class package,166
-0x00046070,UObject_execQuatFromRotator,111,Core,class package,167
-0x000460e0,UObject_execQuatToRotator,105,Core,class package,168
-0x00046150,UObject_execQuatSlerp,186,Core,class package,169
+0x000457e0,UObject_execOrthoRotation,274,Core,class package,187
+0x00045900,UObject_execSpiderOrthoRotation,274,Core,class package,188
+0x00045a20,UObject_execNormalize,152,Core,class package,189
+0x00045ac0,UObject_execQuatProduct,356,Core,class package,190
+0x00045c30,UObject_execQuatInvert,159,Core,class package,191
+0x00045cd0,UObject_execQuatRotateVector,156,Core,class package,192
+0x00045d70,UObject_execQuatFindBetween,441,Core,class package,193
+0x00045f30,UObject_execQuatFromAxisAndAngle,318,Core,class package,194
+0x00046070,UObject_execQuatFromRotator,111,Core,class package,195
+0x000460e0,UObject_execQuatToRotator,105,Core,class package,196
+0x00046150,UObject_execQuatSlerp,186,Core,class package,197
 0x00046210,execEqualEqual_NameName,130,(dispatch: declared),dispatch name,105
 0x000462a0,execNotEqual_NameName,130,(dispatch: declared),dispatch name,106
 0x00046330,execEqualEqual_ObjectObject,192,(dispatch: declared),dispatch name,107
 0x000463f0,execNotEqual_ObjectObject,192,(dispatch: declared),dispatch name,107
-0x000464b0,UObject_execListLogFilters,3,Core,class package,170
-0x000464c0,UObject_execSetLogFilter,3,Core,class package,171
-0x000464d0,UObject_execClearLogFilter,3,Core,class package,172
-0x000464e0,UObject_execEmptyLogFilters,3,Core,class package,173
-0x000464f0,Native_96,38,(dispatch: slot only),GNatives slot,32
-0x00046520,Native_97,38,(dispatch: slot only),GNatives slot,33
-0x00046550,Native_98,38,(dispatch: slot only),GNatives slot,34
-0x00046580,Native_99,38,(dispatch: slot only),GNatives slot,35
-0x000465b0,Native_100,38,(dispatch: slot only),GNatives slot,36
-0x000465e0,Native_101,38,(dispatch: slot only),GNatives slot,37
-0x00046610,Native_102,38,(dispatch: slot only),GNatives slot,38
-0x00046640,Native_103,38,(dispatch: slot only),GNatives slot,39
-0x00046670,Native_104,38,(dispatch: slot only),GNatives slot,40
-0x000466a0,Native_105,38,(dispatch: slot only),GNatives slot,41
-0x000466d0,Native_106,38,(dispatch: slot only),GNatives slot,42
-0x00046700,Native_107,38,(dispatch: slot only),GNatives slot,43
-0x00046730,Native_108,38,(dispatch: slot only),GNatives slot,44
-0x00046760,Native_109,38,(dispatch: slot only),GNatives slot,45
-0x00046790,Native_110,38,(dispatch: slot only),GNatives slot,46
-0x000467c0,Native_111,38,(dispatch: slot only),GNatives slot,47
+0x000464b0,UObject_execListLogFilters,3,Core,class package,198
+0x000464c0,UObject_execSetLogFilter,3,Core,class package,199
+0x000464d0,UObject_execClearLogFilter,3,Core,class package,200
+0x000464e0,UObject_execEmptyLogFilters,3,Core,class package,201
+0x000464f0,UObject_execHighNative0,38,Core,class package,202
+0x00046520,UObject_execHighNative1,38,Core,class package,203
+0x00046550,UObject_execHighNative2,38,Core,class package,204
+0x00046580,UObject_execHighNative3,38,Core,class package,205
+0x000465b0,UObject_execHighNative4,38,Core,class package,206
+0x000465e0,UObject_execHighNative5,38,Core,class package,207
+0x00046610,UObject_execHighNative6,38,Core,class package,208
+0x00046640,UObject_execHighNative7,38,Core,class package,209
+0x00046670,UObject_execHighNative8,38,Core,class package,210
+0x000466a0,UObject_execHighNative9,38,Core,class package,211
+0x000466d0,UObject_execHighNative10,38,Core,class package,212
+0x00046700,UObject_execHighNative11,38,Core,class package,213
+0x00046730,UObject_execHighNative12,38,Core,class package,214
+0x00046760,UObject_execHighNative13,38,Core,class package,215
+0x00046790,UObject_execHighNative14,38,Core,class package,216
+0x000467c0,UObject_execHighNative15,38,Core,class package,217
 0x000467f0,execSaveConfig,53,(dispatch: declared),dispatch name,108
 0x00046830,execIsInState,136,(dispatch: declared),dispatch name,109
 0x000468c0,execGetStateName,95,(dispatch: declared),dispatch name,110
 0x00046920,execIsA,114,(dispatch: declared),dispatch name,111
-0x000469a0,Native_47,3,(dispatch: slot only),GNatives slot,48
+0x000469a0,UObject_execIterator,3,Core,class package,218
 0x000469b0,execStopWatch,241,(dispatch: declared),dispatch name,112
-0x00046ab0,UObject_execIsOnConsole,46,Core,class package,174
-0x00046ae0,UObject_execPlatformIsMacOS,58,Core,class package,175
-0x00046b20,UObject_execPlatformIsUnix,58,Core,class package,176
-0x00046b60,UObject_execPlatformIsWindows,58,Core,class package,177
-0x00046ba0,UObject_execPlatformIs64Bit,58,Core,class package,178
-0x00046be0,UObject_execIsSoaking,61,Core,class package,179
-0x00046c20,UObject_execMarkForSaveGame,60,Core,class package,180
+0x00046ab0,UObject_execIsOnConsole,46,Core,class package,219
+0x00046ae0,UObject_execPlatformIsMacOS,58,Core,class package,220
+0x00046b20,UObject_execPlatformIsUnix,58,Core,class package,221
+0x00046b60,UObject_execPlatformIsWindows,58,Core,class package,222
+0x00046ba0,UObject_execPlatformIs64Bit,58,Core,class package,223
+0x00046be0,UObject_execIsSoaking,61,Core,class package,224
+0x00046c20,UObject_execMarkForSaveGame,60,Core,class package,225
 0x00046c60,FUN_00046c60,92,(unnamed),unattributed,507
-0x00046d20,UObject_ProcessDelegate,113,Core,class package,181
-0x00046da0,UObject_ProcessState,3,Core,class package,182
-0x00046db0,UObject_ProcessRemoteFunction,5,Core,class package,183
-0x00046dc0,UObject_execDeleteObject,99,Core,class package,184
+0x00046d20,UObject_ProcessDelegate,113,Core,class package,226
+0x00046da0,UObject_ProcessState,3,Core,class package,227
+0x00046db0,UObject_ProcessRemoteFunction,5,Core,class package,228
+0x00046dc0,UObject_execDeleteObject,99,Core,class package,229
 0x00046e30,FUN_00046e30,53,(unnamed),unattributed,508
 0x00046f00,FUN_00046f00,124,(unnamed),unattributed,509
-0x00046f80,Native_0,114,(dispatch: slot only),GNatives slot,49
-0x00047000,Native_1,109,(dispatch: slot only),GNatives slot,50
-0x00047070,Native_2,79,(dispatch: slot only),GNatives slot,51
-0x000470c0,Native_18,293,(dispatch: slot only),GNatives slot,52
-0x000471f0,Native_26,230,(dispatch: slot only),GNatives slot,53
-0x000472e0,Native_16,295,(dispatch: slot only),GNatives slot,54
-0x00047410,Native_64,298,(dispatch: slot only),GNatives slot,55
-0x00047540,Native_65,411,(dispatch: slot only),GNatives slot,56
-0x000476e0,Native_6,189,(dispatch: slot only),GNatives slot,57
-0x000477a0,Native_7,167,(dispatch: slot only),GNatives slot,58
-0x00047850,Native_13,101,(dispatch: slot only),GNatives slot,59
-0x000478c0,Native_15,431,(dispatch: slot only),GNatives slot,60
-0x00047a70,Native_25,256,(dispatch: slot only),GNatives slot,61
-0x00047b70,Native_69,119,(dispatch: slot only),GNatives slot,61
-0x00047bf0,Native_31,69,(dispatch: slot only),GNatives slot,62
-0x00047c40,Native_52,81,(dispatch: slot only),GNatives slot,63
-0x00047ca0,Native_19,169,(dispatch: slot only),GNatives slot,64
-0x00047d50,UObject_execBoolToString,68,Core,class package,185
-0x00047da0,UObject_execObjectToString,86,Core,class package,186
-0x00047e00,UObject_execNameToString,65,Core,class package,187
+0x00046f80,UObject_execLocalVariable,114,Core,class package,230
+0x00047000,UObject_execInstanceVariable,109,Core,class package,231
+0x00047070,UObject_execDefaultVariable,79,Core,class package,232
+0x000470c0,UObject_execClassContext,293,Core,class package,233
+0x000471f0,UObject_execArrayElement,230,Core,class package,234
+0x000472e0,UObject_execDynArrayElement,295,Core,class package,235
+0x00047410,UObject_execDynArrayInsert,298,Core,class package,236
+0x00047540,UObject_execDynArrayRemove,411,Core,class package,237
+0x000476e0,UObject_execJump,189,Core,class package,238
+0x000477a0,UObject_execJumpIfNot,167,Core,class package,239
+0x00047850,UObject_execGotoLabel,101,Core,class package,240
+0x000478c0,UObject_execLet,431,Core,class package,241
+0x00047a70,UObject_execContext,256,Core,class package,242
+0x00047b70,UObject_execLetDelegate,119,Core,class package,242
+0x00047bf0,UObject_execStringConst,69,Core,class package,243
+0x00047c40,UObject_execUnicodeStringConst,81,Core,class package,244
+0x00047ca0,UObject_execMetaCast,169,Core,class package,245
+0x00047d50,UObject_execBoolToString,68,Core,class package,246
+0x00047da0,UObject_execObjectToString,86,Core,class package,247
+0x00047e00,UObject_execNameToString,65,Core,class package,248
 0x00047e50,execMin,137,(dispatch: declared),dispatch name,113
 0x00047ee0,execMax,137,(dispatch: declared),dispatch name,114
 0x00047f70,execClamp,185,(dispatch: declared),dispatch name,115
@@ -1312,34 +1312,34 @@ address,name,size,module,attributed_by,run
 0x00048280,execFMax,151,(dispatch: declared),dispatch name,120
 0x00048320,execFClamp,220,(dispatch: declared),dispatch name,121
 0x00048400,execLerp,281,(dispatch: declared),dispatch name,122
-0x00048520,UObject_execClockwiseFrom_IntInt,174,Core,class package,188
+0x00048520,UObject_execClockwiseFrom_IntInt,174,Core,class package,249
 0x000485d0,execChr,106,(dispatch: declared),dispatch name,123
 0x00048640,execClassIsChildOf,168,(dispatch: declared),dispatch name,124
 0x000486f0,execGotoState,518,(dispatch: declared),dispatch name,125
 0x00048900,execEnable,232,(dispatch: declared),dispatch name,126
 0x000489f0,execDisable,180,(dispatch: declared),dispatch name,127
-0x00048ab0,UObject_execStaticSaveConfig,107,Core,class package,189
-0x00048b20,UObject_execGetEnum,197,Core,class package,190
-0x00048bf0,UObject_ProcessInternal,449,Core,class package,191
-0x00048dc0,Core_UnCorSc,132,Core,name prefix,192
+0x00048ab0,UObject_execStaticSaveConfig,107,Core,class package,250
+0x00048b20,UObject_execGetEnum,197,Core,class package,251
+0x00048bf0,UObject_ProcessInternal,449,Core,class package,252
+0x00048dc0,Core_UnCorSc,132,Core,name prefix,253
 0x00048e50,FUN_00048e50,58,(unnamed),unattributed,510
 0x00048e90,FUN_00048e90,578,(unnamed),unattributed,511
-0x000490e0,Native_54,243,(dispatch: slot only),GNatives slot,65
-0x000491e0,Native_50,219,(dispatch: slot only),GNatives slot,66
-0x000492c0,Native_51,224,(dispatch: slot only),GNatives slot,67
-0x000493a0,UObject_execByteToString,163,Core,class package,193
-0x00049450,UObject_execIntToString,162,Core,class package,194
-0x00049500,UObject_execFloatToString,169,Core,class package,195
-0x000495b0,UObject_execStringToByte,167,Core,class package,196
-0x00049660,UObject_execStringToInt,167,Core,class package,197
-0x00049710,UObject_execStringToBool,329,Core,class package,198
-0x00049860,UObject_execStringToFloat,167,Core,class package,199
-0x00049910,UObject_execStringToName,210,Core,class package,200
-0x000499f0,UObject_execStringToVector,268,Core,class package,201
-0x00049b00,UObject_execStringToRotator,249,Core,class package,202
-0x00049c00,UObject_execVectorToString,177,Core,class package,203
-0x00049cc0,UObject_execRotatorToString,183,Core,class package,204
-0x00049d80,Native_14,134,(dispatch: slot only),GNatives slot,68
+0x000490e0,UObject_execStructMember,243,Core,class package,254
+0x000491e0,UObject_execStructCmpEq,219,Core,class package,255
+0x000492c0,UObject_execStructCmpNe,224,Core,class package,256
+0x000493a0,UObject_execByteToString,163,Core,class package,256
+0x00049450,UObject_execIntToString,162,Core,class package,257
+0x00049500,UObject_execFloatToString,169,Core,class package,258
+0x000495b0,UObject_execStringToByte,167,Core,class package,259
+0x00049660,UObject_execStringToInt,167,Core,class package,260
+0x00049710,UObject_execStringToBool,329,Core,class package,261
+0x00049860,UObject_execStringToFloat,167,Core,class package,262
+0x00049910,UObject_execStringToName,210,Core,class package,263
+0x000499f0,UObject_execStringToVector,268,Core,class package,264
+0x00049b00,UObject_execStringToRotator,249,Core,class package,265
+0x00049c00,UObject_execVectorToString,177,Core,class package,266
+0x00049cc0,UObject_execRotatorToString,183,Core,class package,267
+0x00049d80,UObject_execEatString,134,Core,class package,268
 0x00049e10,execConcat_StrStr,318,(dispatch: declared),dispatch name,128
 0x00049f50,execConcatEqual_StrStr,323,(dispatch: declared),dispatch name,129
 0x0004a0a0,execAt_StrStr,378,(dispatch: declared),dispatch name,130
@@ -1361,31 +1361,31 @@ address,name,size,module,attributed_by,run
 0x0004b400,execAsc,190,(dispatch: declared),dispatch name,146
 0x0004b4c0,execRemoveWhitespace,232,(dispatch: declared),dispatch name,147
 0x0004b5b0,execWarn,201,(dispatch: declared),dispatch name,148
-0x0004b680,UObject_execLocalize,395,Core,class package,205
-0x0004b810,Native_17,429,(dispatch: slot only),GNatives slot,69
-0x0004b9c0,Native_543,245,(dispatch: slot only),GNatives slot,70
+0x0004b680,UObject_execLocalize,395,Core,class package,269
+0x0004b810,UObject_execNew,429,Core,class package,270
+0x0004b9c0,UObject_execResetConfig,245,Core,class package,271
 0x0004bac0,execClearConfig,244,(dispatch: declared),dispatch name,149
-0x0004bbc0,Core_UnClass,302,Core,name prefix,206
-0x0004bcf0,UObject_execDynamicLoadObject,314,Core,class package,207
-0x0004be30,UObject_execFindObject,233,Core,class package,208
-0x0004bf20,UObject_CallFunction,1405,Core,class package,209
-0x0004c4a0,UObject_ProcessEvent,847,Core,class package,210
-0x0004c7f0,Core_UnCorSc,560,Core,name prefix,211
-0x0004ca20,Native_5,356,(dispatch: slot only),GNatives slot,71
+0x0004bbc0,Core_UnClass,302,Core,name prefix,272
+0x0004bcf0,UObject_execDynamicLoadObject,314,Core,class package,273
+0x0004be30,UObject_execFindObject,233,Core,class package,274
+0x0004bf20,UObject_CallFunction,1405,Core,class package,275
+0x0004c4a0,UObject_ProcessEvent,847,Core,class package,276
+0x0004c7f0,Core_UnCorSc,560,Core,name prefix,277
+0x0004ca20,UObject_execSwitch,356,Core,class package,277
 0x0004cb90,execSubtractEqual_StrStr,734,(dispatch: declared),dispatch name,150
 0x0004ce70,execMid,306,(dispatch: declared),dispatch name,151
 0x0004cfb0,execLeft,267,(dispatch: declared),dispatch name,152
 0x0004d0c0,execRepl,1497,(dispatch: declared),dispatch name,153
 0x0004d6a0,execDivide,518,(dispatch: declared),dispatch name,154
 0x0004d8b0,execLog,738,(dispatch: declared),dispatch name,155
-0x0004dba0,UObject_execGetPropertyText,342,Core,class package,212
-0x0004dd00,UObject_execSetPropertyText,346,Core,class package,213
-0x0004de60,UObject_execGetPerObjectNames,1232,Core,class package,214
+0x0004dba0,UObject_execGetPropertyText,342,Core,class package,278
+0x0004dd00,UObject_execSetPropertyText,346,Core,class package,279
+0x0004de60,UObject_execGetPerObjectNames,1232,Core,class package,280
 0x0004e330,execAllObjects,457,(dispatch: declared),dispatch name,156
 0x0004e500,execSplit,386,(dispatch: declared),dispatch name,157
-0x0004e690,UObject_execInterpCurveGetInputDomain,416,Core,class package,215
-0x0004e830,UObject_execInterpCurveGetOutputRange,418,Core,class package,215
-0x0004e9e0,UObject_execInterpCurveEval,192,Core,class package,216
+0x0004e690,UObject_execInterpCurveGetInputDomain,416,Core,class package,281
+0x0004e830,UObject_execInterpCurveGetOutputRange,418,Core,class package,281
+0x0004e9e0,UObject_execInterpCurveEval,192,Core,class package,282
 0x0004eaa0,FUN_0004eaa0,53,(unnamed),unattributed,512
 0x0004eae0,FUN_0004eae0,88,(unnamed),unattributed,513
 0x0004eb40,FUN_0004eb40,40,(unnamed),unattributed,514
@@ -1406,73 +1406,73 @@ address,name,size,module,attributed_by,run
 0x0004f210,FUN_0004f210,79,(unnamed),unattributed,528
 0x0004f260,FUN_0004f260,164,(unnamed),unattributed,529
 0x0004f310,FUN_0004f310,57,(unnamed),unattributed,530
-0x0004f380,Core_UnTemplate,171,Core,name prefix,217
-0x0004f430,Core_UnObjBas,87,Core,name prefix,218
-0x0004f490,Core_UnObjBas,87,Core,name prefix,219
+0x0004f380,Core_UnTemplate,171,Core,name prefix,283
+0x0004f430,Core_UnObjBas,87,Core,name prefix,284
+0x0004f490,Core_UnObjBas,87,Core,name prefix,285
 0x0004f4f0,FUN_0004f4f0,125,(unnamed),unattributed,531
 0x0004f580,FUN_0004f580,245,(unnamed),unattributed,532
-0x0004f680,Core_UnTemplate,622,Core,name prefix,220
+0x0004f680,Core_UnTemplate,622,Core,name prefix,286
 0x0004f900,FUN_0004f900,26,(unnamed),unattributed,533
 0x0004f970,FUN_0004f970,83,(unnamed),unattributed,534
 0x0004f9d0,FUN_0004f9d0,100,(unnamed),unattributed,535
 0x0004fa50,FUN_0004fa50,61,(unnamed),unattributed,536
 0x0004fa90,FUN_0004fa90,79,(unnamed),unattributed,537
 0x0004fae0,FUN_0004fae0,18,(unnamed),unattributed,538
-0x0004fb00,Linker_vt30,3,Core,class package,221
+0x0004fb00,Linker_vt30,3,Core,class package,287
 0x0004fb50,ULinkerSave_Destroy,37,(other named),name only,78
-0x0004fc50,Core_UnLinker,453,Core,name prefix,222
-0x0004fe20,Core_UnLinker,401,Core,name prefix,223
-0x0004ffc0,LinkerLoad_vt30,15,Core,class package,224
+0x0004fc50,Core_UnLinker,453,Core,name prefix,288
+0x0004fe20,Core_UnLinker,401,Core,name prefix,289
+0x0004ffc0,LinkerLoad_vt30,15,Core,class package,290
 0x0004ffcf,FUN_0004ffcf,79,(unnamed),unattributed,539
 0x00050020,LinkerSave_member_0xb8_vt8,15,(other named),name only,79
 0x00050030,LinkerSave_member_0xb8_vt9,25,(other named),name only,80
-0x00050050,ULinker_Serialize,228,Core,class package,225
+0x00050050,ULinker_Serialize,228,Core,class package,291
 0x00050140,FUN_00050140,973,(unnamed),unattributed,540
 0x00050510,FUN_00050510,1157,(unnamed),unattributed,541
 0x000509a0,FUN_000509a0,292,(unnamed),unattributed,542
-0x00050ad0,Core_UnLinker,1801,Core,name prefix,226
-0x000511e0,Core_UnLinker,689,Core,name prefix,227
+0x00050ad0,Core_UnLinker,1801,Core,name prefix,292
+0x000511e0,Core_UnLinker,689,Core,name prefix,293
 0x000514a0,FUN_000514a0,122,(unnamed),unattributed,543
 0x00051520,FUN_00051520,164,(unnamed),unattributed,544
-0x000515d0,LinkerLoad_vt11,46,Core,class package,228
+0x000515d0,LinkerLoad_vt11,46,Core,class package,294
 0x00051600,FUN_00051600,101,(unnamed),unattributed,545
 0x00051670,FUN_00051670,100,(unnamed),unattributed,546
 0x000516e0,FUN_000516e0,51,(unnamed),unattributed,547
 0x00051720,FUN_00051720,614,(unnamed),unattributed,548
-0x00051990,Core_UnLinker,311,Core,name prefix,229
+0x00051990,Core_UnLinker,311,Core,name prefix,295
 0x00051ad0,FUN_00051ad0,179,(unnamed),unattributed,549
 0x00051b90,FUN_00051b90,35,(unnamed),unattributed,550
 0x00051bc0,FUN_00051bc0,476,(unnamed),unattributed,551
 0x00051da0,FUN_00051da0,136,(unnamed),unattributed,552
-0x00051e30,Core_UnTemplate,308,Core,name prefix,230
+0x00051e30,Core_UnTemplate,308,Core,name prefix,296
 0x00051f70,FUN_00051f70,85,(unnamed),unattributed,553
-0x00051fd0,LinkerLoadGame_vt31,2205,Core,class package,231
+0x00051fd0,LinkerLoadGame_vt31,2205,Core,class package,297
 0x00052870,FUN_00052870,205,(unnamed),unattributed,554
-0x00052940,LinkerLoad_vt31,2120,Core,class package,232
+0x00052940,LinkerLoad_vt31,2120,Core,class package,298
 0x00053190,FUN_00053190,476,(unnamed),unattributed,555
 0x00053370,FUN_00053370,52,(unnamed),unattributed,556
 0x000533b0,FUN_000533b0,57,(unnamed),unattributed,557
 0x000533f0,FUN_000533f0,85,(unnamed),unattributed,558
 0x00053450,FUN_00053450,62,(unnamed),unattributed,559
 0x00053490,FUN_00053490,85,(unnamed),unattributed,560
-0x000534f0,Core_UnTemplate,171,Core,name prefix,233
-0x000535a0,Core_UnTemplate,171,Core,name prefix,234
-0x00053650,Core_UnTemplate,171,Core,name prefix,235
-0x00053700,Core_UnTemplate,171,Core,name prefix,236
-0x000537c0,dtor_Linker,150,Core,class package,237
-0x00053860,deleting_dtor_Linker,33,Core,class package,238
-0x00053890,dtor_LinkerLoad,117,Core,class package,239
+0x000534f0,Core_UnTemplate,171,Core,name prefix,299
+0x000535a0,Core_UnTemplate,171,Core,name prefix,300
+0x00053650,Core_UnTemplate,171,Core,name prefix,301
+0x00053700,Core_UnTemplate,171,Core,name prefix,302
+0x000537c0,dtor_Linker,150,Core,class package,303
+0x00053860,deleting_dtor_Linker,33,Core,class package,304
+0x00053890,dtor_LinkerLoad,117,Core,class package,305
 0x00053920,LinkerLoad_member_0xb8_vt7,94,(other named),name only,81
 0x00053980,LinkerLoad_member_0xb8_vt6,63,(other named),name only,82
-0x000539c0,deleting_dtor_LinkerLoad,33,Core,class package,240
+0x000539c0,deleting_dtor_LinkerLoad,33,Core,class package,306
 0x000539f0,dtor_LinkerSave,133,(other named),name only,83
 0x00053a90,LinkerSave_member_0xb8_vt7,45,(other named),name only,84
 0x00053ac0,LinkerSave_member_0xb8_vt6,62,(other named),name only,85
 0x00053b00,deleting_dtor_LinkerSave,33,(other named),name only,86
 0x00053b40,deleting_dtor_LinkerSaveGame,33,(other named),name only,87
 0x00053b70,dtor_LinkerSaveGame,89,(other named),name only,88
-0x00053be0,deleting_dtor_LinkerLoadGame,33,Core,class package,241
-0x00053c10,dtor_LinkerLoadGame,89,Core,class package,242
+0x00053be0,deleting_dtor_LinkerLoadGame,33,Core,class package,307
+0x00053c10,dtor_LinkerLoadGame,89,Core,class package,308
 0x00053c70,FUN_00053c70,571,(unnamed),unattributed,561
 0x00053eb0,FUN_00053eb0,102,(unnamed),unattributed,562
 0x00053f20,FUN_00053f20,380,(unnamed),unattributed,563
@@ -1485,12 +1485,12 @@ address,name,size,module,attributed_by,run
 0x00054c60,FUN_00054c60,309,(unnamed),unattributed,570
 0x00054da0,FUN_00054da0,920,(unnamed),unattributed,571
 0x000552d0,FUN_000552d0,151,(unnamed),unattributed,572
-0x00055370,Core_UnMath,307,Core,name prefix,243
+0x00055370,Core_UnMath,307,Core,name prefix,309
 0x000554b0,FUN_000554b0,515,(unnamed),unattributed,573
 0x000556c0,FUN_000556c0,247,(unnamed),unattributed,574
 0x000557c0,FUN_000557c0,75,(unnamed),unattributed,575
 0x00055810,FUN_00055810,140,(unnamed),unattributed,576
-0x000558a0,Core_UnMath,202,Core,name prefix,244
+0x000558a0,Core_UnMath,202,Core,name prefix,310
 0x00055970,FUN_00055970,657,(unnamed),unattributed,577
 0x00055c10,FUN_00055c10,40,(unnamed),unattributed,578
 0x00055c40,FUN_00055c40,208,(unnamed),unattributed,579
@@ -1555,7 +1555,7 @@ address,name,size,module,attributed_by,run
 0x000586b0,FUN_000586b0,137,(unnamed),unattributed,632
 0x00058740,FUN_00058740,127,(unnamed),unattributed,633
 0x00058850,FUN_00058850,478,(unnamed),unattributed,634
-0x00058a30,appAssertFailed,67,Core,override,245
+0x00058a30,appAssertFailed,67,Core,override,311
 0x00058a80,FUN_00058a80,187,(unnamed),unattributed,635
 0x00058b40,FUN_00058b40,178,(unnamed),unattributed,636
 0x00058ca0,FUN_00058ca0,44,(unnamed),unattributed,637
@@ -1566,16 +1566,16 @@ address,name,size,module,attributed_by,run
 0x00058e80,FUN_00058e80,315,(unnamed),unattributed,642
 0x00058fc0,FUN_00058fc0,315,(unnamed),unattributed,643
 0x00059180,FUN_00059180,82,(unnamed),unattributed,644
-0x00059250,Core_UnTemplate,557,Core,name prefix,246
+0x00059250,Core_UnTemplate,557,Core,name prefix,312
 0x00059480,FUN_00059480,464,(unnamed),unattributed,645
 0x00059650,FUN_00059650,211,(unnamed),unattributed,645
 0x000597f0,FUN_000597f0,367,(unnamed),unattributed,646
 0x000599e0,FUN_000599e0,1591,(unnamed),unattributed,647
 0x0005a020,appFindPackageFile,2411,(other named),name only,92
-0x0005a990,Core_UnMisc,3190,Core,name prefix,247
+0x0005a990,Core_UnMisc,3190,Core,name prefix,313
 0x0005b610,FUN_0005b610,67,(unnamed),unattributed,648
 0x0005b660,FUN_0005b660,202,(unnamed),unattributed,649
-0x0005b730,Core_UnTemplate,248,Core,name prefix,248
+0x0005b730,Core_UnTemplate,248,Core,name prefix,314
 0x0005b830,FUN_0005b830,110,(unnamed),unattributed,650
 0x0005b8a0,FUN_0005b8a0,181,(unnamed),unattributed,651
 0x0005b960,FUN_0005b960,76,(unnamed),unattributed,652
@@ -1584,73 +1584,73 @@ address,name,size,module,attributed_by,run
 0x0005bda0,FUN_0005bda0,21,(unnamed),unattributed,654
 0x0005bdc0,FUN_0005bdc0,80,(unnamed),unattributed,655
 0x0005be10,FName_Hardcode,192,(other named),name only,94
-0x0005bed0,Core_UnName,432,Core,name prefix,249
-0x0005c080,Core_UnName,24266,Core,name prefix,249
-0x00061f50,Core_UnName,163,Core,name prefix,250
-0x00062000,Core_UnName,266,Core,name prefix,251
-0x00062110,Core_UnName,303,Core,name prefix,252
-0x00062240,Core_UnTemplate,171,Core,name prefix,253
+0x0005bed0,Core_UnName,432,Core,name prefix,315
+0x0005c080,Core_UnName,24266,Core,name prefix,315
+0x00061f50,Core_UnName,163,Core,name prefix,316
+0x00062000,Core_UnName,266,Core,name prefix,317
+0x00062110,Core_UnName,303,Core,name prefix,318
+0x00062240,Core_UnTemplate,171,Core,name prefix,319
 0x000622f0,FUN_000622f0,45,(unnamed),unattributed,656
 0x00062320,FUN_00062320,74,(unnamed),unattributed,657
 0x00062370,FUN_00062370,149,(unnamed),unattributed,658
 0x00062430,FUN_00062430,52,(unnamed),unattributed,659
 0x00062470,FUN_00062470,83,(unnamed),unattributed,660
-0x000624f0,UObject_PostEditChange,5,Core,class package,254
-0x00062500,UObject_Modify,23,Core,class package,255
+0x000624f0,UObject_PostEditChange,5,Core,class package,320
+0x00062500,UObject_Modify,23,Core,class package,321
 0x00062520,FUN_00062520,73,(unnamed),unattributed,661
-0x00062570,Core_UnObj,107,Core,name prefix,256
+0x00062570,Core_UnObj,107,Core,name prefix,322
 0x000625e0,FUN_000625e0,99,(unnamed),unattributed,662
-0x00062650,UObject_QueryInterface,15,Core,class package,257
-0x00062660,UObject_AddRef,5,Core,class package,258
-0x00062670,UObject_Release,5,Core,class package,259
+0x00062650,UObject_QueryInterface,15,Core,class package,323
+0x00062660,UObject_AddRef,5,Core,class package,324
+0x00062670,UObject_Release,5,Core,class package,325
 0x00062680,FUN_00062680,227,(unnamed),unattributed,663
 0x00062770,FUN_00062770,43,(unnamed),unattributed,664
-0x00062840,Core_UnObj,92,Core,name prefix,260
+0x00062840,Core_UnObj,92,Core,name prefix,326
 0x000628a0,FUN_000628a0,78,(unnamed),unattributed,665
 0x00062a00,FUN_00062a00,9,(unnamed),unattributed,666
 0x00062af0,FUN_00062af0,6,(unnamed),unattributed,667
 0x00062b00,FUN_00062b00,6,(unnamed),unattributed,668
-0x00062b30,Core_UnObj,115,Core,name prefix,261
+0x00062b30,Core_UnObj,115,Core,name prefix,327
 0x00062bb0,FUN_00062bb0,15,(unnamed),unattributed,669
 0x00062bc0,FUN_00062bc0,264,(unnamed),unattributed,670
 0x00062cd0,FUN_00062cd0,6,(unnamed),unattributed,671
-0x00062ce0,ctor_Object,9,Core,class package,262
-0x00062cf0,Core_UnObj,160,Core,name prefix,263
+0x00062ce0,ctor_Object,9,Core,class package,328
+0x00062cf0,Core_UnObj,160,Core,name prefix,329
 0x00062d90,FUN_00062d90,144,(unnamed),unattributed,672
 0x00062e20,FUN_00062e20,103,(unnamed),unattributed,672
-0x00062e90,UObject_ConditionalDestroy,85,Core,class package,264
-0x00062ef0,Core_UnObj,79,Core,name prefix,265
-0x00062f40,UObject_ConditionalPostLoad,117,Core,class package,266
+0x00062e90,UObject_ConditionalDestroy,85,Core,class package,330
+0x00062ef0,Core_UnObj,79,Core,name prefix,331
+0x00062f40,UObject_ConditionalPostLoad,117,Core,class package,332
 0x00062fc0,FUN_00062fc0,39,(unnamed),unattributed,673
 0x00062ff0,FUN_00062ff0,187,(unnamed),unattributed,674
 0x000630b0,FUN_000630b0,67,(unnamed),unattributed,675
 0x00063100,FUN_00063100,174,(unnamed),unattributed,676
 0x00063230,FUN_00063230,29,(unnamed),unattributed,677
 0x00063250,FUN_00063250,131,(unnamed),unattributed,678
-0x000632e0,Core_UnObj,294,Core,name prefix,267
-0x00063410,UObject_StaticShutdownAfterError,173,Core,override,268
+0x000632e0,Core_UnObj,294,Core,name prefix,333
+0x00063410,UObject_StaticShutdownAfterError,173,Core,override,334
 0x000634c0,FUN_000634c0,135,(unnamed),unattributed,679
 0x000635a0,FUN_000635a0,14,(unnamed),unattributed,680
 0x000635b0,FUN_000635b0,85,(unnamed),unattributed,681
-0x00063610,Core_UnObj,298,Core,name prefix,269
+0x00063610,Core_UnObj,298,Core,name prefix,335
 0x00063740,FUN_00063740,85,(unnamed),unattributed,682
 0x000637a0,FUN_000637a0,45,(unnamed),unattributed,683
 0x000637d0,TextBuffer_member_0x28_vt0,16,(other named),name only,95
 0x000637e0,FUN_000637e0,440,(unnamed),unattributed,684
 0x000639a0,UPackage_GetDllExport,190,(other named),name only,96
-0x00063a60,Core_UnObj,198,Core,name prefix,270
-0x00063b30,Core_UnObj,195,Core,name prefix,271
-0x00063c00,UObject_Rename,163,Core,class package,272
-0x00063cb0,UObject_IsValid,359,Core,class package,273
-0x00063e20,UObject_Destroy,191,Core,class package,274
-0x00063ee0,Core_UnObj,144,Core,name prefix,275
-0x00063f70,Core_UnObj,661,Core,name prefix,275
-0x00064210,Core_UnObj,1365,Core,name prefix,276
-0x00064770,UObject_ScriptConsoleExec,777,Core,class package,277
-0x00064a80,Core_UnObj,180,Core,name prefix,278
+0x00063a60,Core_UnObj,198,Core,name prefix,336
+0x00063b30,Core_UnObj,195,Core,name prefix,337
+0x00063c00,UObject_Rename,163,Core,class package,338
+0x00063cb0,UObject_IsValid,359,Core,class package,339
+0x00063e20,UObject_Destroy,191,Core,class package,340
+0x00063ee0,Core_UnObj,144,Core,name prefix,341
+0x00063f70,Core_UnObj,661,Core,name prefix,341
+0x00064210,Core_UnObj,1365,Core,name prefix,342
+0x00064770,UObject_ScriptConsoleExec,777,Core,class package,343
+0x00064a80,Core_UnObj,180,Core,name prefix,344
 0x00064b40,FUN_00064b40,945,(unnamed),unattributed,685
 0x00064f00,FUN_00064f00,201,(unnamed),unattributed,686
-0x00064fd0,Core_UnObj,534,Core,name prefix,279
+0x00064fd0,Core_UnObj,534,Core,name prefix,345
 0x000651f0,FUN_000651f0,89,(unnamed),unattributed,687
 0x00065250,thunk_FUN_00064f00,5,(unnamed),unattributed,688
 0x00065260,FUN_00065260,562,(unnamed),unattributed,689
@@ -1661,81 +1661,81 @@ address,name,size,module,attributed_by,run
 0x00065d60,FUN_00065d60,551,(unnamed),unattributed,694
 0x00065f90,FUN_00065f90,551,(unnamed),unattributed,695
 0x000661c0,FUN_000661c0,551,(unnamed),unattributed,696
-0x000663f0,Core_UnObj,117,Core,name prefix,280
-0x00066470,Core_UnObj,496,Core,name prefix,281
+0x000663f0,Core_UnObj,117,Core,name prefix,346
+0x00066470,Core_UnObj,496,Core,name prefix,347
 0x00066680,FUN_00066680,20,(unnamed),unattributed,697
-0x000666a0,Core_UnObj,170,Core,name prefix,282
-0x00066750,UObject_PurgeGarbage,624,Core,class package,283
+0x000666a0,Core_UnObj,170,Core,name prefix,348
+0x00066750,UObject_PurgeGarbage,624,Core,class package,349
 0x000669e0,FUN_000669e0,90,(unnamed),unattributed,698
-0x00066a40,TextBuffer_vt11,58,Core,class package,284
-0x00066a80,Enum_vt11,32,Core,class package,285
-0x00066aa0,Core_UnObj,180,Core,name prefix,285
-0x00066b60,ctor_Commandlet,120,Core,class package,286
-0x00066be0,UCommandlet_execMain,199,Core,class package,287
+0x00066a40,TextBuffer_vt11,58,Core,class package,350
+0x00066a80,Enum_vt11,32,Core,class package,351
+0x00066aa0,Core_UnObj,180,Core,name prefix,351
+0x00066b60,ctor_Commandlet,120,Core,class package,352
+0x00066be0,UCommandlet_execMain,199,Core,class package,353
 0x00066cb0,ctor_Package,77,(other named),name only,97
-0x00066d20,Core_UnObj,180,Core,name prefix,288
-0x00066de0,UObject_PostLoad,462,Core,class package,289
+0x00066d20,Core_UnObj,180,Core,name prefix,354
+0x00066de0,UObject_PostLoad,462,Core,class package,355
 0x00066fb0,FUN_00066fb0,715,(unnamed),unattributed,699
 0x00067280,FUN_00067280,140,(unnamed),unattributed,700
-0x00067310,Core_UnObjBas,306,Core,name prefix,290
+0x00067310,Core_UnObjBas,306,Core,name prefix,356
 0x00067450,FUN_00067450,846,(unnamed),unattributed,701
 0x000677a0,FUN_000677a0,136,(unnamed),unattributed,702
-0x00067830,Core_UnObjBas,206,Core,name prefix,291
+0x00067830,Core_UnObjBas,206,Core,name prefix,357
 0x00067900,FUN_00067900,186,(unnamed),unattributed,703
 0x00067ac0,FUN_00067ac0,520,(unnamed),unattributed,704
-0x00067cd0,Core_UnObj,179,Core,name prefix,292
+0x00067cd0,Core_UnObj,179,Core,name prefix,358
 0x00067d90,FUN_00067d90,264,(unnamed),unattributed,705
 0x00067ea0,FUN_00067ea0,36,(unnamed),unattributed,706
 0x00067ed0,FUN_00067ed0,264,(unnamed),unattributed,707
 0x00067fe0,FUN_00067fe0,264,(unnamed),unattributed,708
-0x000680f0,UCommandlet_Main,135,Core,class package,293
-0x00068180,Core_UnObj,183,Core,name prefix,294
+0x000680f0,UCommandlet_Main,135,Core,class package,359
+0x00068180,Core_UnObj,183,Core,name prefix,360
 0x00068240,FUN_00068240,264,(unnamed),unattributed,709
-0x00068350,Core_UnObj,179,Core,name prefix,295
+0x00068350,Core_UnObj,179,Core,name prefix,361
 0x00068410,FUN_00068410,264,(unnamed),unattributed,710
 0x00068520,FUN_00068520,264,(unnamed),unattributed,711
-0x00068630,Core_UnObjBas,328,Core,name prefix,296
+0x00068630,Core_UnObjBas,328,Core,name prefix,362
 0x00068780,FUN_00068780,264,(unnamed),unattributed,712
-0x00068890,UObject_execGetReferencers,227,Core,class package,297
-0x00068980,Core_UnObj,179,Core,name prefix,298
-0x00068b20,UObject_CacheDrivers,2286,Core,class package,299
-0x00069410,Core_UnObj,419,Core,name prefix,300
-0x00069680,Core_UnObj,183,Core,name prefix,301
-0x00069740,Core_UnObj,183,Core,name prefix,302
-0x00069800,Core_UnObj,183,Core,name prefix,303
-0x000698c0,Core_UnObj,183,Core,name prefix,304
-0x00069980,Core_UnObj,183,Core,name prefix,305
-0x00069a40,ctor_TextBufferFactory,18,Core,class package,306
-0x00069a60,Core_UnObj,766,Core,name prefix,307
+0x00068890,UObject_execGetReferencers,227,Core,class package,363
+0x00068980,Core_UnObj,179,Core,name prefix,364
+0x00068b20,UObject_CacheDrivers,2286,Core,class package,365
+0x00069410,Core_UnObj,419,Core,name prefix,366
+0x00069680,Core_UnObj,183,Core,name prefix,367
+0x00069740,Core_UnObj,183,Core,name prefix,368
+0x00069800,Core_UnObj,183,Core,name prefix,369
+0x000698c0,Core_UnObj,183,Core,name prefix,370
+0x00069980,Core_UnObj,183,Core,name prefix,371
+0x00069a40,ctor_TextBufferFactory,18,Core,class package,372
+0x00069a60,Core_UnObj,766,Core,name prefix,373
 0x00069d60,FUN_00069d60,264,(unnamed),unattributed,713
 0x00069e70,FUN_00069e70,264,(unnamed),unattributed,714
-0x00069f80,Core_UnObj,179,Core,name prefix,308
+0x00069f80,Core_UnObj,179,Core,name prefix,374
 0x0006a040,FUN_0006a040,264,(unnamed),unattributed,715
 0x0006a150,FUN_0006a150,264,(unnamed),unattributed,716
 0x0006a260,FUN_0006a260,110,(unnamed),unattributed,717
-0x0006a2ce,Core_UnObj,6098,Core,name prefix,309
-0x0006baa0,Core_UnClass,1621,Core,name prefix,309
+0x0006a2ce,Core_UnObj,6098,Core,name prefix,375
+0x0006baa0,Core_UnClass,1621,Core,name prefix,375
 0x0006c100,FUN_0006c100,1282,(unnamed),unattributed,718
-0x0006c610,Core_UnObjBas,316,Core,name prefix,310
+0x0006c610,Core_UnObjBas,316,Core,name prefix,376
 0x0006c750,FUN_0006c750,326,(unnamed),unattributed,719
-0x0006c8a0,Core_UnObj,1505,Core,name prefix,311
-0x0006ce90,Core_UnObj,95,Core,name prefix,312
-0x0006cf30,Core_UnClass,1513,Core,name prefix,313
+0x0006c8a0,Core_UnObj,1505,Core,name prefix,377
+0x0006ce90,Core_UnObj,95,Core,name prefix,378
+0x0006cf30,Core_UnClass,1513,Core,name prefix,379
 0x0006d520,FUN_0006d520,1605,(unnamed),unattributed,720
 0x0006db70,FUN_0006db70,125,(unnamed),unattributed,721
-0x0006dbf0,Core_UnObj,770,Core,name prefix,314
-0x0006df00,Core_UnObj,5548,Core,name prefix,315
-0x0006f4b0,Core_UnObjBas,5612,Core,name prefix,316
-0x00070aa0,TextBufferFactory_vt30,137,Core,class package,317
-0x00070b30,Core_UnObj,382,Core,name prefix,318
-0x00070cb0,UObject_StaticExec,7866,Core,class package,319
-0x00072b70,Core_UnObj,1529,Core,name prefix,320
-0x00073250,Core_UnObj,694,Core,name prefix,321
+0x0006dbf0,Core_UnObj,770,Core,name prefix,380
+0x0006df00,Core_UnObj,5548,Core,name prefix,381
+0x0006f4b0,Core_UnObjBas,5612,Core,name prefix,382
+0x00070aa0,TextBufferFactory_vt30,137,Core,class package,383
+0x00070b30,Core_UnObj,382,Core,name prefix,384
+0x00070cb0,UObject_StaticExec,7866,Core,class package,385
+0x00072b70,Core_UnObj,1529,Core,name prefix,386
+0x00073250,Core_UnObj,694,Core,name prefix,387
 0x00073550,FUN_00073550,183,(unnamed),unattributed,722
 0x00073660,FUN_00073660,197,(unnamed),unattributed,723
-0x00073780,Core_UnObj,135,Core,name prefix,322
-0x00073810,Core_UnObj,178,Core,name prefix,323
-0x000738d0,Core_UnObj,379,Core,name prefix,324
+0x00073780,Core_UnObj,135,Core,name prefix,388
+0x00073810,Core_UnObj,178,Core,name prefix,389
+0x000738d0,Core_UnObj,379,Core,name prefix,390
 0x00073a80,FUN_00073a80,170,(unnamed),unattributed,724
 0x00073b30,FUN_00073b30,153,(unnamed),unattributed,725
 0x00073bf0,FUN_00073bf0,34,(unnamed),unattributed,726
@@ -1747,8 +1747,8 @@ address,name,size,module,attributed_by,run
 0x00073ed0,FUN_00073ed0,68,(unnamed),unattributed,732
 0x00073f20,FUN_00073f20,26,(unnamed),unattributed,733
 0x00074070,FUN_00074070,177,(unnamed),unattributed,734
-0x00074170,Core_UnObj,330,Core,name prefix,325
-0x000742c0,Core_UnTemplate,59,Core,name prefix,326
+0x00074170,Core_UnObj,330,Core,name prefix,391
+0x000742c0,Core_UnTemplate,59,Core,name prefix,392
 0x00074300,FUN_00074300,200,(unnamed),unattributed,735
 0x000743d0,FUN_000743d0,72,(unnamed),unattributed,736
 0x000744b0,FUN_000744b0,79,(unnamed),unattributed,737
@@ -1768,9 +1768,9 @@ address,name,size,module,attributed_by,run
 0x00075020,FUN_00075020,247,(unnamed),unattributed,750
 0x00075120,FUN_00075120,215,(unnamed),unattributed,751
 0x00075200,FUN_00075200,50,(unnamed),unattributed,752
-0x00075240,Core_UnTemplate,171,Core,name prefix,327
-0x000752f0,Core_UnTemplate,171,Core,name prefix,328
-0x000753a0,Core_UnObjBas,87,Core,name prefix,329
+0x00075240,Core_UnTemplate,171,Core,name prefix,393
+0x000752f0,Core_UnTemplate,171,Core,name prefix,394
+0x000753a0,Core_UnObjBas,87,Core,name prefix,395
 0x00075400,FUN_00075400,89,(unnamed),unattributed,753
 0x00075460,FUN_00075460,115,(unnamed),unattributed,754
 0x000754e0,FUN_000754e0,31,(unnamed),unattributed,755
@@ -1780,32 +1780,32 @@ address,name,size,module,attributed_by,run
 0x000755b0,deleting_dtor_Package,33,(other named),name only,98
 0x000755e0,dtor_Package,79,(other named),name only,99
 0x00075640,FUN_00075640,231,(unnamed),unattributed,759
-0x00075730,deleting_dtor_Commandlet,33,Core,class package,330
-0x00075760,dtor_Commandlet,180,Core,class package,331
-0x00075840,deleting_dtor_TextBuffer,33,Core,class package,332
-0x00075870,dtor_TextBuffer,99,Core,class package,333
-0x000758e0,ctor_Enum,20,Core,class package,334
-0x00075900,deleting_dtor_Enum,33,Core,class package,335
-0x00075930,dtor_Enum,92,Core,class package,336
-0x00075990,deleting_dtor_Object,33,Core,class package,337
+0x00075730,deleting_dtor_Commandlet,33,Core,class package,396
+0x00075760,dtor_Commandlet,180,Core,class package,397
+0x00075840,deleting_dtor_TextBuffer,33,Core,class package,398
+0x00075870,dtor_TextBuffer,99,Core,class package,399
+0x000758e0,ctor_Enum,20,Core,class package,400
+0x00075900,deleting_dtor_Enum,33,Core,class package,401
+0x00075930,dtor_Enum,92,Core,class package,402
+0x00075990,deleting_dtor_Object,33,Core,class package,403
 0x000759c0,FUN_000759c0,33,(unnamed),unattributed,760
-0x000759f0,Core_UnObjBas,369,Core,name prefix,338
+0x000759f0,Core_UnObjBas,369,Core,name prefix,404
 0x00075b70,FUN_00075b70,106,(unnamed),unattributed,761
 0x00075c00,FUN_00075c00,33,(unnamed),unattributed,762
 0x00075c30,FUN_00075c30,101,(unnamed),unattributed,763
 0x00075ca0,FUN_00075ca0,101,(unnamed),unattributed,764
-0x00075d10,Core_UnTemplate,150,Core,name prefix,339
-0x00075db0,Core_UnTemplate,150,Core,name prefix,340
+0x00075d10,Core_UnTemplate,150,Core,name prefix,405
+0x00075db0,Core_UnTemplate,150,Core,name prefix,406
 0x00075e50,FUN_00075e50,142,(unnamed),unattributed,765
 0x00075ee0,FUN_00075ee0,165,(unnamed),unattributed,766
 0x00075f90,FUN_00075f90,62,(unnamed),unattributed,767
-0x00075fe0,ctor_Linker,129,Core,class package,341
-0x00076070,ctor_LinkerLoad,181,Core,class package,342
+0x00075fe0,ctor_Linker,129,Core,class package,407
+0x00076070,ctor_LinkerLoad,181,Core,class package,408
 0x00076130,ctor_LinkerSave,199,(other named),name only,100
 0x00076200,ctor_LinkerSaveGame,28,(other named),name only,101
-0x00076220,ctor_LinkerLoadGame,28,Core,class package,343
+0x00076220,ctor_LinkerLoadGame,28,Core,class package,409
 0x00076240,thunk_FUN_00075c30,5,(unnamed),unattributed,768
-0x00076250,Core_UnObjBas,459,Core,name prefix,344
+0x00076250,Core_UnObjBas,459,Core,name prefix,410
 0x00076420,FUN_00076420,132,(unnamed),unattributed,769
 0x000764b0,FUN_000764b0,121,(unnamed),unattributed,770
 0x00076530,FUN_00076530,124,(unnamed),unattributed,771
@@ -1817,12 +1817,12 @@ address,name,size,module,attributed_by,run
 0x00076880,FUN_00076880,174,(unnamed),unattributed,777
 0x00076930,FUN_00076930,190,(unnamed),unattributed,778
 0x000769f0,FUN_000769f0,140,(unnamed),unattributed,779
-0x00076a80,Core_UnTemplate,150,Core,name prefix,345
-0x00076b20,Core_UnTemplate,150,Core,name prefix,346
+0x00076a80,Core_UnTemplate,150,Core,name prefix,411
+0x00076b20,Core_UnTemplate,150,Core,name prefix,412
 0x00076bc0,FUN_00076bc0,68,(unnamed),unattributed,780
 0x00076c60,FUN_00076c60,430,(unnamed),unattributed,781
-0x00076e10,deleting_dtor_TextBufferFactory,33,Core,class package,347
-0x00076e40,dtor_TextBufferFactory,79,Core,class package,348
+0x00076e10,deleting_dtor_TextBufferFactory,33,Core,class package,413
+0x00076e40,dtor_TextBufferFactory,79,Core,class package,414
 0x00076e90,FUN_00076e90,169,(unnamed),unattributed,782
 0x00076f40,FUN_00076f40,135,(unnamed),unattributed,783
 0x00076fd0,FUN_00076fd0,110,(unnamed),unattributed,784
@@ -1834,237 +1834,237 @@ address,name,size,module,attributed_by,run
 0x00077300,FUN_00077300,85,(unnamed),unattributed,790
 0x00077360,FUN_00077360,94,(unnamed),unattributed,791
 0x00077400,FUN_00077400,538,(unnamed),unattributed,792
-0x00077620,UProperty_CleanupDestroyed,3,Core,class package,349
-0x00077630,UProperty_Serialize,112,Core,class package,350
-0x000776a0,UProperty_ExportText,169,Core,class package,350
-0x00077770,UProperty_DestroyValue,3,Core,class package,351
-0x00077780,StrProperty_vt41,28,Core,class package,352
+0x00077620,UProperty_CleanupDestroyed,3,Core,class package,415
+0x00077630,UProperty_Serialize,112,Core,class package,416
+0x000776a0,UProperty_ExportText,169,Core,class package,416
+0x00077770,UProperty_DestroyValue,3,Core,class package,417
+0x00077780,StrProperty_vt41,28,Core,class package,418
 0x000777a0,FUN_000777a0,9,(unnamed),unattributed,793
-0x000777b0,UProperty_Port,53,Core,class package,353
+0x000777b0,UProperty_Port,53,Core,class package,419
 0x000777f0,FUN_000777f0,7,(unnamed),unattributed,794
 0x00077800,FUN_00077800,79,(unnamed),unattributed,795
-0x00077850,Property_vt36,3,Core,class package,354
-0x00077860,Core_UnProp,183,Core,name prefix,355
+0x00077850,Property_vt36,3,Core,class package,420
+0x00077860,Core_UnProp,183,Core,name prefix,421
 0x00077920,FUN_00077920,264,(unnamed),unattributed,796
-0x00077a30,ByteProperty_vt45,15,Core,class package,356
-0x00077a80,ByteProperty_vt37,47,Core,class package,357
-0x00077ab0,ByteProperty_vt40,21,Core,class package,358
-0x00077ad0,ByteProperty_vt41,52,Core,class package,359
-0x00077b10,ByteProperty_vt11,30,Core,class package,360
-0x00077b30,ByteProperty_vt39,17,Core,class package,361
-0x00077b50,ByteProperty_vt49,16,Core,class package,362
-0x00077b60,Core_UnProp,39,Core,name prefix,362
-0x00077b90,IntProperty_vt45,15,Core,class package,363
-0x00077ba0,IntProperty_vt46,69,Core,class package,364
-0x00077bf0,IntProperty_vt37,52,Core,class package,365
-0x00077c30,IntProperty_vt40,21,Core,class package,366
-0x00077c50,IntProperty_vt41,26,Core,class package,367
-0x00077c70,IntProperty_vt39,17,Core,class package,368
-0x00077c90,IntProperty_vt42,28,Core,class package,369
-0x00077cb0,UIntProperty_ImportText,80,Core,class package,370
-0x00077d00,IntProperty_vt49,16,Core,class package,370
-0x00077d10,IntProperty_vt47,13,Core,class package,370
-0x00077d20,PointerProperty_vt45,15,Core,class package,371
-0x00077d30,PointerProperty_vt46,69,Core,class package,372
-0x00077d80,PointerProperty_vt37,52,Core,class package,373
-0x00077dc0,PointerProperty_vt40,21,Core,class package,374
-0x00077de0,PointerProperty_vt41,26,Core,class package,375
-0x00077e00,PointerProperty_vt39,17,Core,class package,376
-0x00077e20,PointerProperty_vt42,28,Core,class package,377
+0x00077a30,ByteProperty_vt45,15,Core,class package,422
+0x00077a80,ByteProperty_vt37,47,Core,class package,423
+0x00077ab0,ByteProperty_vt40,21,Core,class package,424
+0x00077ad0,ByteProperty_vt41,52,Core,class package,425
+0x00077b10,ByteProperty_vt11,30,Core,class package,426
+0x00077b30,ByteProperty_vt39,17,Core,class package,427
+0x00077b50,ByteProperty_vt49,16,Core,class package,428
+0x00077b60,Core_UnProp,39,Core,name prefix,428
+0x00077b90,IntProperty_vt45,15,Core,class package,429
+0x00077ba0,IntProperty_vt46,69,Core,class package,430
+0x00077bf0,IntProperty_vt37,52,Core,class package,431
+0x00077c30,IntProperty_vt40,21,Core,class package,432
+0x00077c50,IntProperty_vt41,26,Core,class package,433
+0x00077c70,IntProperty_vt39,17,Core,class package,434
+0x00077c90,IntProperty_vt42,28,Core,class package,435
+0x00077cb0,UIntProperty_ImportText,80,Core,class package,436
+0x00077d00,IntProperty_vt49,16,Core,class package,436
+0x00077d10,IntProperty_vt47,13,Core,class package,436
+0x00077d20,PointerProperty_vt45,15,Core,class package,437
+0x00077d30,PointerProperty_vt46,69,Core,class package,438
+0x00077d80,PointerProperty_vt37,52,Core,class package,439
+0x00077dc0,PointerProperty_vt40,21,Core,class package,440
+0x00077de0,PointerProperty_vt41,26,Core,class package,441
+0x00077e00,PointerProperty_vt39,17,Core,class package,442
+0x00077e20,PointerProperty_vt42,28,Core,class package,443
 0x00077e40,FUN_00077e40,80,(unnamed),unattributed,797
-0x00077e90,PointerProperty_vt49,16,Core,class package,378
-0x00077ea0,PointerProperty_vt47,13,Core,class package,378
-0x00077eb0,DelegateProperty_vt45,21,Core,class package,379
-0x00077ed0,DelegateProperty_vt37,48,Core,class package,380
-0x00077f00,DelegateProperty_vt40,30,Core,class package,380
-0x00077f20,DelegateProperty_vt41,35,Core,class package,381
-0x00077f50,DelegateProperty_vt39,17,Core,class package,382
-0x00077f70,DelegateProperty_vt11,30,Core,class package,383
-0x00077f90,Core_UnProp,112,Core,name prefix,384
-0x00078000,DelegateProperty_vt49,29,Core,class package,384
-0x00078020,DelegateProperty_vt47,20,Core,class package,385
-0x00078040,UBoolProperty_Serialize,46,Core,class package,386
-0x00078070,BoolProperty_vt39,17,Core,class package,387
-0x000780e0,BoolProperty_vt43,257,Core,class package,388
-0x000781f0,BoolProperty_vt37,50,Core,class package,389
-0x00078230,UBoolProperty_SerializeItem,74,Core,class package,390
-0x00078280,UBoolProperty_NetSerializeItem,82,Core,class package,391
-0x000782e0,BoolProperty_vt45,32,Core,class package,392
-0x00078300,BoolProperty_vt49,12,Core,class package,392
-0x00078330,FloatProperty_vt45,15,Core,class package,393
-0x00078340,FloatProperty_vt46,69,Core,class package,394
-0x00078390,FloatProperty_vt37,47,Core,class package,395
-0x000783c0,FloatProperty_vt40,21,Core,class package,396
-0x000783e0,FloatProperty_vt41,26,Core,class package,397
-0x00078400,FloatProperty_vt39,17,Core,class package,398
-0x00078420,FloatProperty_vt42,33,Core,class package,399
-0x00078450,UFloatProperty_ImportText,74,Core,class package,400
-0x000784a0,FloatProperty_vt49,34,Core,class package,401
-0x000784d0,FloatProperty_vt47,14,Core,class package,402
-0x000784e0,Core_UnProp,105,Core,name prefix,403
-0x00078550,ObjectProperty_vt45,15,Core,class package,404
-0x00078560,ObjectProperty_vt46,183,Core,class package,405
-0x00078620,ObjectProperty_vt37,52,Core,class package,406
-0x00078660,ObjectProperty_vt40,17,Core,class package,407
-0x00078680,UObjectProperty_NetSerializeItem,30,Core,class package,408
-0x000786a0,ObjectProperty_vt11,61,Core,class package,409
-0x00078710,ObjectProperty_vt49,16,Core,class package,410
-0x00078720,ObjectProperty_vt47,13,Core,class package,410
-0x00078730,Core_UnProp,100,Core,name prefix,411
-0x000787a0,ClassProperty_vt49,16,Core,class package,412
-0x000787b0,ClassProperty_vt47,13,Core,class package,412
-0x000787c0,NameProperty_vt45,15,Core,class package,413
-0x000787d0,NameProperty_vt46,69,Core,class package,414
-0x00078820,NameProperty_vt37,32,Core,class package,415
-0x00078840,NameProperty_vt40,17,Core,class package,415
-0x00078860,NameProperty_vt39,17,Core,class package,416
-0x00078880,NameProperty_vt43,87,Core,class package,417
-0x000788e0,NameProperty_vt49,16,Core,class package,418
-0x000788f0,NameProperty_vt47,13,Core,class package,418
-0x00078900,StrProperty_vt40,21,Core,class package,419
-0x00078930,StrProperty_vt39,17,Core,class package,420
-0x00078950,StrProperty_vt49,38,Core,class package,421
-0x00078980,UFixedArrayProperty_CleanupDestroyed,56,Core,class package,422
-0x000789c0,UFixedArrayProperty_Identical,96,Core,class package,423
-0x00078a20,UFixedArrayProperty_SerializeItem,75,Core,class package,423
-0x00078a70,FixedArrayProperty_vt41,8,Core,class package,424
-0x00078a80,FixedArrayProperty_vt11,43,Core,class package,425
-0x00078ab0,FixedArrayProperty_vt39,45,Core,class package,426
-0x00078ae0,FixedArrayProperty_vt42,157,Core,class package,427
-0x00078b80,FixedArrayProperty_vt43,160,Core,class package,428
-0x00078c20,Core_UnProp,109,Core,name prefix,428
-0x00078c90,UFixedArrayProperty_CopySingleValue,82,Core,class package,429
-0x00078cf0,FixedArrayProperty_vt48,98,Core,class package,430
-0x00078d60,FixedArrayProperty_vt49,5,Core,class package,431
-0x00078d70,FixedArrayProperty_vt47,3,Core,class package,432
-0x00078d80,UArrayProperty_CleanupDestroyed,85,Core,class package,433
-0x00078de0,UArrayProperty_Identical,186,Core,class package,434
-0x00078ea0,UArrayProperty_SerializeItem,147,Core,class package,435
-0x00078f40,ArrayProperty_vt41,8,Core,class package,436
-0x00078f50,ArrayProperty_vt11,30,Core,class package,437
-0x00078f70,ArrayProperty_vt39,66,Core,class package,438
-0x00078fc0,UArrayProperty_ExportTextItem,277,Core,class package,439
-0x000790e0,UArrayProperty_ImportText,486,Core,class package,440
-0x000792d0,Core_UnProp,73,Core,name prefix,441
-0x00079320,ArrayProperty_vt46,251,Core,class package,442
-0x00079420,ArrayProperty_vt47,24,Core,class package,443
-0x00079440,ArrayProperty_vt49,17,Core,class package,444
+0x00077e90,PointerProperty_vt49,16,Core,class package,444
+0x00077ea0,PointerProperty_vt47,13,Core,class package,444
+0x00077eb0,DelegateProperty_vt45,21,Core,class package,445
+0x00077ed0,DelegateProperty_vt37,48,Core,class package,446
+0x00077f00,DelegateProperty_vt40,30,Core,class package,446
+0x00077f20,DelegateProperty_vt41,35,Core,class package,447
+0x00077f50,DelegateProperty_vt39,17,Core,class package,448
+0x00077f70,DelegateProperty_vt11,30,Core,class package,449
+0x00077f90,Core_UnProp,112,Core,name prefix,450
+0x00078000,DelegateProperty_vt49,29,Core,class package,450
+0x00078020,DelegateProperty_vt47,20,Core,class package,451
+0x00078040,UBoolProperty_Serialize,46,Core,class package,452
+0x00078070,BoolProperty_vt39,17,Core,class package,453
+0x000780e0,BoolProperty_vt43,257,Core,class package,454
+0x000781f0,BoolProperty_vt37,50,Core,class package,455
+0x00078230,UBoolProperty_SerializeItem,74,Core,class package,456
+0x00078280,UBoolProperty_NetSerializeItem,82,Core,class package,457
+0x000782e0,BoolProperty_vt45,32,Core,class package,458
+0x00078300,BoolProperty_vt49,12,Core,class package,458
+0x00078330,FloatProperty_vt45,15,Core,class package,459
+0x00078340,FloatProperty_vt46,69,Core,class package,460
+0x00078390,FloatProperty_vt37,47,Core,class package,461
+0x000783c0,FloatProperty_vt40,21,Core,class package,462
+0x000783e0,FloatProperty_vt41,26,Core,class package,463
+0x00078400,FloatProperty_vt39,17,Core,class package,464
+0x00078420,FloatProperty_vt42,33,Core,class package,465
+0x00078450,UFloatProperty_ImportText,74,Core,class package,466
+0x000784a0,FloatProperty_vt49,34,Core,class package,467
+0x000784d0,FloatProperty_vt47,14,Core,class package,468
+0x000784e0,Core_UnProp,105,Core,name prefix,469
+0x00078550,ObjectProperty_vt45,15,Core,class package,470
+0x00078560,ObjectProperty_vt46,183,Core,class package,471
+0x00078620,ObjectProperty_vt37,52,Core,class package,472
+0x00078660,ObjectProperty_vt40,17,Core,class package,473
+0x00078680,UObjectProperty_NetSerializeItem,30,Core,class package,474
+0x000786a0,ObjectProperty_vt11,61,Core,class package,475
+0x00078710,ObjectProperty_vt49,16,Core,class package,476
+0x00078720,ObjectProperty_vt47,13,Core,class package,476
+0x00078730,Core_UnProp,100,Core,name prefix,477
+0x000787a0,ClassProperty_vt49,16,Core,class package,478
+0x000787b0,ClassProperty_vt47,13,Core,class package,478
+0x000787c0,NameProperty_vt45,15,Core,class package,479
+0x000787d0,NameProperty_vt46,69,Core,class package,480
+0x00078820,NameProperty_vt37,32,Core,class package,481
+0x00078840,NameProperty_vt40,17,Core,class package,481
+0x00078860,NameProperty_vt39,17,Core,class package,482
+0x00078880,NameProperty_vt43,87,Core,class package,483
+0x000788e0,NameProperty_vt49,16,Core,class package,484
+0x000788f0,NameProperty_vt47,13,Core,class package,484
+0x00078900,StrProperty_vt40,21,Core,class package,485
+0x00078930,StrProperty_vt39,17,Core,class package,486
+0x00078950,StrProperty_vt49,38,Core,class package,487
+0x00078980,UFixedArrayProperty_CleanupDestroyed,56,Core,class package,488
+0x000789c0,UFixedArrayProperty_Identical,96,Core,class package,489
+0x00078a20,UFixedArrayProperty_SerializeItem,75,Core,class package,489
+0x00078a70,FixedArrayProperty_vt41,8,Core,class package,490
+0x00078a80,FixedArrayProperty_vt11,43,Core,class package,491
+0x00078ab0,FixedArrayProperty_vt39,45,Core,class package,492
+0x00078ae0,FixedArrayProperty_vt42,157,Core,class package,493
+0x00078b80,FixedArrayProperty_vt43,160,Core,class package,494
+0x00078c20,Core_UnProp,109,Core,name prefix,494
+0x00078c90,UFixedArrayProperty_CopySingleValue,82,Core,class package,495
+0x00078cf0,FixedArrayProperty_vt48,98,Core,class package,496
+0x00078d60,FixedArrayProperty_vt49,5,Core,class package,497
+0x00078d70,FixedArrayProperty_vt47,3,Core,class package,498
+0x00078d80,UArrayProperty_CleanupDestroyed,85,Core,class package,499
+0x00078de0,UArrayProperty_Identical,186,Core,class package,500
+0x00078ea0,UArrayProperty_SerializeItem,147,Core,class package,501
+0x00078f40,ArrayProperty_vt41,8,Core,class package,502
+0x00078f50,ArrayProperty_vt11,30,Core,class package,503
+0x00078f70,ArrayProperty_vt39,66,Core,class package,504
+0x00078fc0,UArrayProperty_ExportTextItem,277,Core,class package,505
+0x000790e0,UArrayProperty_ImportText,486,Core,class package,506
+0x000792d0,Core_UnProp,73,Core,name prefix,507
+0x00079320,ArrayProperty_vt46,251,Core,class package,508
+0x00079420,ArrayProperty_vt47,24,Core,class package,509
+0x00079440,ArrayProperty_vt49,17,Core,class package,510
 0x00079460,FUN_00079460,35,(unnamed),unattributed,798
-0x00079490,MapProperty_vt37,8,Core,class package,445
-0x000794a0,MapProperty_vt40,3,Core,class package,446
-0x000794b0,MapProperty_vt41,8,Core,class package,447
-0x000794c0,MapProperty_vt11,41,Core,class package,448
-0x000794f0,UMapProperty_ExportCppItem,77,Core,class package,449
-0x00079540,MapProperty_vt42,3,Core,class package,450
-0x00079550,MapProperty_vt43,7,Core,class package,451
-0x00079560,MapProperty_vt45,3,Core,class package,452
-0x00079570,MapProperty_vt48,44,Core,class package,453
-0x000795a0,MapProperty_vt49,5,Core,class package,454
-0x000795b0,UStructProperty_CleanupDestroyed,52,Core,class package,455
-0x000795f0,UStructProperty_SerializeItem,111,Core,class package,456
-0x00079660,StructProperty_vt11,30,Core,class package,457
-0x000796b0,UStructProperty_DestroyValue,142,Core,class package,458
-0x00079740,UByteProperty_Link,28,Core,class package,459
-0x00079760,ByteProperty_vt42,115,Core,class package,460
+0x00079490,MapProperty_vt37,8,Core,class package,511
+0x000794a0,MapProperty_vt40,3,Core,class package,512
+0x000794b0,MapProperty_vt41,8,Core,class package,513
+0x000794c0,MapProperty_vt11,41,Core,class package,514
+0x000794f0,UMapProperty_ExportCppItem,77,Core,class package,515
+0x00079540,MapProperty_vt42,3,Core,class package,516
+0x00079550,MapProperty_vt43,7,Core,class package,517
+0x00079560,MapProperty_vt45,3,Core,class package,518
+0x00079570,MapProperty_vt48,44,Core,class package,519
+0x000795a0,MapProperty_vt49,5,Core,class package,520
+0x000795b0,UStructProperty_CleanupDestroyed,52,Core,class package,521
+0x000795f0,UStructProperty_SerializeItem,111,Core,class package,522
+0x00079660,StructProperty_vt11,30,Core,class package,523
+0x000796b0,UStructProperty_DestroyValue,142,Core,class package,524
+0x00079740,UByteProperty_Link,28,Core,class package,525
+0x00079760,ByteProperty_vt42,115,Core,class package,526
 0x000797e0,FUN_000797e0,264,(unnamed),unattributed,799
-0x000798f0,UIntProperty_Link,34,Core,class package,461
+0x000798f0,UIntProperty_Link,34,Core,class package,527
 0x00079920,FUN_00079920,264,(unnamed),unattributed,800
-0x00079a30,UPointerProperty_Link,41,Core,class package,462
+0x00079a30,UPointerProperty_Link,41,Core,class package,528
 0x00079a60,FUN_00079a60,264,(unnamed),unattributed,801
-0x00079b70,UDelegateProperty_Link,41,Core,class package,463
-0x00079ba0,DelegateProperty_vt46,485,Core,class package,464
-0x00079d90,DelegateProperty_vt42,65,Core,class package,465
+0x00079b70,UDelegateProperty_Link,41,Core,class package,529
+0x00079ba0,DelegateProperty_vt46,485,Core,class package,530
+0x00079d90,DelegateProperty_vt42,65,Core,class package,531
 0x00079de0,FUN_00079de0,264,(unnamed),unattributed,802
 0x00079ef0,FUN_00079ef0,264,(unnamed),unattributed,803
-0x0007a000,UFloatProperty_Link,34,Core,class package,466
+0x0007a000,UFloatProperty_Link,34,Core,class package,532
 0x0007a030,FUN_0007a030,264,(unnamed),unattributed,804
-0x0007a140,UObjectProperty_Link,60,Core,class package,467
-0x0007a180,ObjectProperty_vt42,83,Core,class package,468
-0x0007a1e0,UObjectProperty_ImportText,572,Core,class package,469
+0x0007a140,UObjectProperty_Link,60,Core,class package,533
+0x0007a180,ObjectProperty_vt42,83,Core,class package,534
+0x0007a1e0,UObjectProperty_ImportText,572,Core,class package,535
 0x0007a420,FUN_0007a420,264,(unnamed),unattributed,805
-0x0007a530,ClassProperty_vt43,121,Core,class package,470
-0x0007a5b0,UNameProperty_Link,34,Core,class package,471
+0x0007a530,ClassProperty_vt43,121,Core,class package,536
+0x0007a5b0,UNameProperty_Link,34,Core,class package,537
 0x0007a640,FUN_0007a640,264,(unnamed),unattributed,806
-0x0007a750,UStrProperty_Link,50,Core,class package,472
-0x0007a790,StrProperty_vt37,78,Core,class package,473
-0x0007a870,UStrProperty_ImportText,89,Core,class package,474
-0x0007a8d0,StrProperty_vt47,25,Core,class package,475
+0x0007a750,UStrProperty_Link,50,Core,class package,538
+0x0007a790,StrProperty_vt37,78,Core,class package,539
+0x0007a870,UStrProperty_ImportText,89,Core,class package,540
+0x0007a8d0,StrProperty_vt47,25,Core,class package,541
 0x0007a8f0,FUN_0007a8f0,264,(unnamed),unattributed,807
-0x0007aa00,UFixedArrayProperty_Link,96,Core,class package,476
+0x0007aa00,UFixedArrayProperty_Link,96,Core,class package,542
 0x0007aa60,FUN_0007aa60,264,(unnamed),unattributed,808
-0x0007ab70,UArrayProperty_Link,81,Core,class package,477
-0x0007abd0,ArrayProperty_vt48,222,Core,class package,478
+0x0007ab70,UArrayProperty_Link,81,Core,class package,543
+0x0007abd0,ArrayProperty_vt48,222,Core,class package,544
 0x0007acb0,FUN_0007acb0,264,(unnamed),unattributed,809
-0x0007adc0,UMapProperty_Link,106,Core,class package,479
+0x0007adc0,UMapProperty_Link,106,Core,class package,545
 0x0007ae30,FUN_0007ae30,264,(unnamed),unattributed,810
-0x0007af40,UStructProperty_Link,102,Core,class package,480
+0x0007af40,UStructProperty_Link,102,Core,class package,546
 0x0007afb0,FUN_0007afb0,264,(unnamed),unattributed,811
 0x0007b0c0,FUN_0007b0c0,42,(unnamed),unattributed,812
 0x0007b0f0,FUN_0007b0f0,131,(unnamed),unattributed,813
-0x0007b180,ByteProperty_vt43,320,Core,class package,481
-0x0007b2c0,StrProperty_vt45,17,Core,class package,481
-0x0007b2e0,UStructProperty_Identical,179,Core,class package,482
-0x0007b3a0,UStructProperty_NetSerializeItem,2156,Core,class package,483
-0x0007bc10,StructProperty_vt42,461,Core,class package,484
-0x0007be00,StructProperty_vt43,1173,Core,class package,485
-0x0007c2a0,UStructProperty_CopySingleValue,124,Core,class package,486
+0x0007b180,ByteProperty_vt43,320,Core,class package,547
+0x0007b2c0,StrProperty_vt45,17,Core,class package,547
+0x0007b2e0,UStructProperty_Identical,179,Core,class package,548
+0x0007b3a0,UStructProperty_NetSerializeItem,2156,Core,class package,549
+0x0007bc10,StructProperty_vt42,461,Core,class package,550
+0x0007be00,StructProperty_vt43,1173,Core,class package,551
+0x0007c2a0,UStructProperty_CopySingleValue,124,Core,class package,552
 0x0007c320,FUN_0007c320,101,(unnamed),unattributed,814
 0x0007c390,FUN_0007c390,120,(unnamed),unattributed,815
 0x0007c410,FUN_0007c410,115,(unnamed),unattributed,816
-0x0007c490,Core_UnProp,693,Core,name prefix,487
-0x0007c750,UStrProperty_DestroyValue,91,Core,class package,488
-0x0007c7b0,Core_UnProp,183,Core,name prefix,489
-0x0007c870,Core_UnProp,183,Core,name prefix,490
-0x0007c930,Core_UnProp,183,Core,name prefix,491
-0x0007c9f0,Core_UnProp,183,Core,name prefix,492
-0x0007cab0,Core_UnProp,183,Core,name prefix,493
-0x0007cb70,Core_UnProp,183,Core,name prefix,494
-0x0007cc30,Core_UnProp,183,Core,name prefix,495
-0x0007ccf0,Core_UnProp,179,Core,name prefix,496
-0x0007cdb0,Core_UnProp,183,Core,name prefix,497
-0x0007ce70,Core_UnProp,183,Core,name prefix,498
-0x0007cf30,Core_UnProp,183,Core,name prefix,499
-0x0007cff0,Core_UnProp,183,Core,name prefix,500
-0x0007d0b0,Core_UnProp,183,Core,name prefix,501
-0x0007d170,Core_UnProp,183,Core,name prefix,502
-0x0007d230,UProperty_ExportCpp,812,Core,class package,503
+0x0007c490,Core_UnProp,693,Core,name prefix,553
+0x0007c750,UStrProperty_DestroyValue,91,Core,class package,554
+0x0007c7b0,Core_UnProp,183,Core,name prefix,555
+0x0007c870,Core_UnProp,183,Core,name prefix,556
+0x0007c930,Core_UnProp,183,Core,name prefix,557
+0x0007c9f0,Core_UnProp,183,Core,name prefix,558
+0x0007cab0,Core_UnProp,183,Core,name prefix,559
+0x0007cb70,Core_UnProp,183,Core,name prefix,560
+0x0007cc30,Core_UnProp,183,Core,name prefix,561
+0x0007ccf0,Core_UnProp,179,Core,name prefix,562
+0x0007cdb0,Core_UnProp,183,Core,name prefix,563
+0x0007ce70,Core_UnProp,183,Core,name prefix,564
+0x0007cf30,Core_UnProp,183,Core,name prefix,565
+0x0007cff0,Core_UnProp,183,Core,name prefix,566
+0x0007d0b0,Core_UnProp,183,Core,name prefix,567
+0x0007d170,Core_UnProp,183,Core,name prefix,568
+0x0007d230,UProperty_ExportCpp,812,Core,class package,569
 0x0007d560,FUN_0007d560,264,(unnamed),unattributed,817
-0x0007d670,UBoolProperty_Link,112,Core,class package,504
+0x0007d670,UBoolProperty_Link,112,Core,class package,570
 0x0007d6e0,FUN_0007d6e0,126,(unnamed),unattributed,818
 0x0007d760,FUN_0007d760,59,(unnamed),unattributed,819
 0x0007d7a0,FUN_0007d7a0,174,(unnamed),unattributed,820
-0x0007d850,dtor_ObjectProperty,79,Core,class package,505
-0x0007d8a0,deleting_dtor_ObjectProperty,33,Core,class package,506
+0x0007d850,dtor_ObjectProperty,79,Core,class package,571
+0x0007d8a0,deleting_dtor_ObjectProperty,33,Core,class package,572
 0x0007d8d0,FUN_0007d8d0,125,(unnamed),unattributed,821
-0x0007d960,ctor_ByteProperty,42,Core,class package,507
-0x0007d990,deleting_dtor_ByteProperty,33,Core,class package,508
-0x0007d9c0,dtor_ByteProperty,79,Core,class package,509
-0x0007da10,ctor_IntProperty,42,Core,class package,510
-0x0007da40,ctor_PointerProperty,42,Core,class package,511
-0x0007da70,deleting_dtor_PointerProperty,33,Core,class package,512
-0x0007daa0,dtor_PointerProperty,79,Core,class package,513
-0x0007daf0,ctor_BoolProperty,42,Core,class package,514
-0x0007db20,ctor_FloatProperty,42,Core,class package,515
-0x0007db50,ctor_ObjectProperty,42,Core,class package,516
-0x0007db80,ctor_ClassProperty,42,Core,class package,517
-0x0007dbc0,deleting_dtor_ClassProperty,33,Core,class package,518
-0x0007dbf0,dtor_ClassProperty,79,Core,class package,519
-0x0007dc40,ctor_NameProperty,42,Core,class package,520
-0x0007dc70,deleting_dtor_NameProperty,33,Core,class package,521
-0x0007dca0,dtor_NameProperty,79,Core,class package,522
-0x0007dcf0,ctor_FixedArrayProperty,42,Core,class package,523
-0x0007dd20,deleting_dtor_FixedArrayProperty,33,Core,class package,524
-0x0007dd50,dtor_FixedArrayProperty,79,Core,class package,525
-0x0007dda0,ctor_ArrayProperty,42,Core,class package,526
-0x0007ddd0,ctor_MapProperty,42,Core,class package,527
-0x0007de00,deleting_dtor_MapProperty,33,Core,class package,528
-0x0007de30,dtor_MapProperty,79,Core,class package,529
-0x0007de80,ctor_StructProperty,42,Core,class package,530
-0x0007deb0,deleting_dtor_StructProperty,33,Core,class package,531
-0x0007dee0,dtor_StructProperty,79,Core,class package,532
-0x0007df30,ctor_DelegateProperty,42,Core,class package,533
-0x0007df60,deleting_dtor_DelegateProperty,33,Core,class package,534
-0x0007df90,dtor_DelegateProperty,79,Core,class package,535
+0x0007d960,ctor_ByteProperty,42,Core,class package,573
+0x0007d990,deleting_dtor_ByteProperty,33,Core,class package,574
+0x0007d9c0,dtor_ByteProperty,79,Core,class package,575
+0x0007da10,ctor_IntProperty,42,Core,class package,576
+0x0007da40,ctor_PointerProperty,42,Core,class package,577
+0x0007da70,deleting_dtor_PointerProperty,33,Core,class package,578
+0x0007daa0,dtor_PointerProperty,79,Core,class package,579
+0x0007daf0,ctor_BoolProperty,42,Core,class package,580
+0x0007db20,ctor_FloatProperty,42,Core,class package,581
+0x0007db50,ctor_ObjectProperty,42,Core,class package,582
+0x0007db80,ctor_ClassProperty,42,Core,class package,583
+0x0007dbc0,deleting_dtor_ClassProperty,33,Core,class package,584
+0x0007dbf0,dtor_ClassProperty,79,Core,class package,585
+0x0007dc40,ctor_NameProperty,42,Core,class package,586
+0x0007dc70,deleting_dtor_NameProperty,33,Core,class package,587
+0x0007dca0,dtor_NameProperty,79,Core,class package,588
+0x0007dcf0,ctor_FixedArrayProperty,42,Core,class package,589
+0x0007dd20,deleting_dtor_FixedArrayProperty,33,Core,class package,590
+0x0007dd50,dtor_FixedArrayProperty,79,Core,class package,591
+0x0007dda0,ctor_ArrayProperty,42,Core,class package,592
+0x0007ddd0,ctor_MapProperty,42,Core,class package,593
+0x0007de00,deleting_dtor_MapProperty,33,Core,class package,594
+0x0007de30,dtor_MapProperty,79,Core,class package,595
+0x0007de80,ctor_StructProperty,42,Core,class package,596
+0x0007deb0,deleting_dtor_StructProperty,33,Core,class package,597
+0x0007dee0,dtor_StructProperty,79,Core,class package,598
+0x0007df30,ctor_DelegateProperty,42,Core,class package,599
+0x0007df60,deleting_dtor_DelegateProperty,33,Core,class package,600
+0x0007df90,dtor_DelegateProperty,79,Core,class package,601
 0x0007e0c0,FUN_0007e0c0,94,(unnamed),unattributed,822
 0x0007e120,FUN_0007e120,49,(unnamed),unattributed,823
 0x0007e160,FUN_0007e160,25,(unnamed),unattributed,824
@@ -2074,9 +2074,9 @@ address,name,size,module,attributed_by,run
 0x0007e220,FUN_0007e220,6,(unnamed),unattributed,828
 0x0007e240,FUN_0007e240,264,(unnamed),unattributed,829
 0x0007e350,FUN_0007e350,1,(unnamed),unattributed,830
-0x0007e360,Core_UnVcWin32,37,Core,name prefix,536
-0x0007e390,Core_UnVcWin32,32,Core,name prefix,537
-0x0007e3b0,Core_UnVcWin32,65,Core,name prefix,537
+0x0007e360,Core_UnVcWin32,37,Core,name prefix,602
+0x0007e390,Core_UnVcWin32,32,Core,name prefix,603
+0x0007e3b0,Core_UnVcWin32,65,Core,name prefix,603
 0x0007e400,FUN_0007e400,70,(unnamed),unattributed,831
 0x0007e450,FUN_0007e450,75,(unnamed),unattributed,832
 0x0007e4a0,appGetLastError,73,(other named),name only,102
@@ -2106,7 +2106,7 @@ address,name,size,module,attributed_by,run
 0x0007ec80,FUN_0007ec80,602,(unnamed),unattributed,853
 0x0007eef0,ctor_new,39,(other named),name only,103
 0x0007ef20,USystem_Exec,1459,(other named),name only,104
-0x0007f4e0,Core_UnVcWin32,183,Core,name prefix,538
+0x0007f4e0,Core_UnVcWin32,183,Core,name prefix,604
 0x0007f5a0,FUN_0007f5a0,2370,(unnamed),unattributed,854
 0x0007ff00,FUN_0007ff00,24,(unnamed),unattributed,855
 0x0007ff20,FUN_0007ff20,65,(unnamed),unattributed,856
@@ -2179,12 +2179,12 @@ address,name,size,module,attributed_by,run
 0x00085c70,FUN_00085c70,133,(unnamed),unattributed,895
 0x00085d00,FUN_00085d00,66,(unnamed),unattributed,896
 0x00085d50,FUN_00085d50,192,(unnamed),unattributed,897
-0x00085e10,Core_UnObjBas,131,Core,name prefix,539
+0x00085e10,Core_UnObjBas,131,Core,name prefix,605
 0x00085ea0,FUN_00085ea0,77,(unnamed),unattributed,898
-0x00085ef0,Core_UnTemplate,171,Core,name prefix,540
-0x00085fa0,Core_UnTemplate,171,Core,name prefix,541
+0x00085ef0,Core_UnTemplate,171,Core,name prefix,606
+0x00085fa0,Core_UnTemplate,171,Core,name prefix,607
 0x00086050,FUN_00086050,225,(unnamed),unattributed,899
-0x00086140,Core_UnTemplate,171,Core,name prefix,542
+0x00086140,Core_UnTemplate,171,Core,name prefix,608
 0x000861f0,FUN_000861f0,554,(unnamed),unattributed,900
 0x00086420,FUN_00086420,109,(unnamed),unattributed,901
 0x00086490,ctor_xEmitter,18,Engine,class package,122
@@ -2226,12 +2226,12 @@ address,name,size,module,attributed_by,run
 0x0008a940,FUN_0008a940,13,(unnamed),unattributed,918
 0x0008a950,FUN_0008a950,605,(unnamed),unattributed,919
 0x0008abb0,FUN_0008abb0,225,(unnamed),unattributed,920
-0x0008ace0,Core_UnObjBas,131,Core,name prefix,543
-0x0008ad70,Core_UnTemplate,171,Core,name prefix,544
-0x0008ae20,Core_UnTemplate,171,Core,name prefix,545
-0x0008aed0,Core_UnTemplate,171,Core,name prefix,546
-0x0008af80,Core_UnTemplate,171,Core,name prefix,547
-0x0008b030,Core_UnTemplate,171,Core,name prefix,548
+0x0008ace0,Core_UnObjBas,131,Core,name prefix,609
+0x0008ad70,Core_UnTemplate,171,Core,name prefix,610
+0x0008ae20,Core_UnTemplate,171,Core,name prefix,611
+0x0008aed0,Core_UnTemplate,171,Core,name prefix,612
+0x0008af80,Core_UnTemplate,171,Core,name prefix,613
+0x0008b030,Core_UnTemplate,171,Core,name prefix,614
 0x0008b0f0,FUN_0008b0f0,102,(unnamed),unattributed,921
 0x0008b160,ctor_xProcMesh,18,Engine,class package,140
 0x0008b180,deleting_dtor_xProcMesh,33,Engine,class package,141
@@ -2250,8 +2250,8 @@ address,name,size,module,attributed_by,run
 0x0008c5e0,xWeatherEffect_vt40,1016,Engine,class package,146
 0x0008c9e0,Engine_AxWeatherEffect,183,Engine,name prefix,147
 0x0008caa0,FUN_0008caa0,2992,(unnamed),unattributed,929
-0x0008d650,Core_UnTemplate,171,Core,name prefix,549
-0x0008d700,Core_UnTemplate,171,Core,name prefix,550
+0x0008d650,Core_UnTemplate,171,Core,name prefix,615
+0x0008d700,Core_UnTemplate,171,Core,name prefix,616
 0x0008d7d0,ctor_xWeatherEffect,18,Engine,class package,148
 0x0008d7f0,deleting_dtor_xWeatherEffect,33,Engine,class package,149
 0x0008d820,dtor_xWeatherEffect,111,Engine,class package,150
@@ -2286,15 +2286,15 @@ address,name,size,module,attributed_by,run
 0x00091510,FUN_00091510,85,(unnamed),unattributed,953
 0x00091570,FUN_00091570,126,(unnamed),unattributed,954
 0x000915f0,FUN_000915f0,83,(unnamed),unattributed,955
-0x00091650,Core_UnObjBas,131,Core,name prefix,551
-0x000916e0,Core_UnTemplate,171,Core,name prefix,552
-0x00091790,Core_UnTemplate,171,Core,name prefix,553
-0x00091840,Core_UnTemplate,171,Core,name prefix,554
-0x000918f0,Core_UnTemplate,171,Core,name prefix,555
-0x000919a0,Core_UnTemplate,171,Core,name prefix,556
+0x00091650,Core_UnObjBas,131,Core,name prefix,617
+0x000916e0,Core_UnTemplate,171,Core,name prefix,618
+0x00091790,Core_UnTemplate,171,Core,name prefix,619
+0x00091840,Core_UnTemplate,171,Core,name prefix,620
+0x000918f0,Core_UnTemplate,171,Core,name prefix,621
+0x000919a0,Core_UnTemplate,171,Core,name prefix,622
 0x00091a50,FUN_00091a50,77,(unnamed),unattributed,956
 0x00091aa0,FUN_00091aa0,90,(unnamed),unattributed,957
-0x00091b00,Core_UnTemplate,150,Core,name prefix,557
+0x00091b00,Core_UnTemplate,150,Core,name prefix,623
 0x00091ba0,FUN_00091ba0,110,(unnamed),unattributed,958
 0x00091c10,FUN_00091c10,102,(unnamed),unattributed,959
 0x00091c80,FUN_00091c80,70,(unnamed),unattributed,960
@@ -2402,12 +2402,12 @@ address,name,size,module,attributed_by,run
 0x0009dd70,FUN_0009dd70,85,(unnamed),unattributed,1004
 0x0009ddd0,FUN_0009ddd0,88,(unnamed),unattributed,1005
 0x0009de30,FUN_0009de30,155,(unnamed),unattributed,1006
-0x0009ded0,Core_UnTemplate,118,Core,name prefix,558
+0x0009ded0,Core_UnTemplate,118,Core,name prefix,624
 0x0009df50,FUN_0009df50,134,(unnamed),unattributed,1007
 0x0009dfe0,FUN_0009dfe0,61,(unnamed),unattributed,1008
 0x0009e020,FUN_0009e020,125,(unnamed),unattributed,1009
 0x0009e0a0,FUN_0009e0a0,149,(unnamed),unattributed,1010
-0x0009e140,Core_UnTemplate,171,Core,name prefix,559
+0x0009e140,Core_UnTemplate,171,Core,name prefix,625
 0x0009e1f0,FUN_0009e1f0,101,(unnamed),unattributed,1011
 0x0009e270,FUN_0009e270,76,(unnamed),unattributed,1012
 0x0009e670,FUN_0009e670,95,(unnamed),unattributed,1013
@@ -2450,7 +2450,7 @@ address,name,size,module,attributed_by,run
 0x000a2c90,FUN_000a2c90,85,(unnamed),unattributed,1033
 0x000a2cf0,FUN_000a2cf0,85,(unnamed),unattributed,1034
 0x000a2d50,FUN_000a2d50,190,(unnamed),unattributed,1035
-0x000a2e10,Core_UnObjBas,131,Core,name prefix,560
+0x000a2e10,Core_UnObjBas,131,Core,name prefix,626
 0x000a2ea0,FUN_000a2ea0,92,(unnamed),unattributed,1036
 0x000a2f00,Engine_KPhysic,1984,Engine,name prefix,227
 0x000a36c0,dtor_KarmaParamsCollision,79,Engine,class package,227
@@ -2520,7 +2520,7 @@ address,name,size,module,attributed_by,run
 0x000a6d10,FUN_000a6d10,85,(unnamed),unattributed,1046
 0x000a6d70,FUN_000a6d70,85,(unnamed),unattributed,1047
 0x000a6dd0,FUN_000a6dd0,61,(unnamed),unattributed,1048
-0x000a6e20,Core_UnTemplate,171,Core,name prefix,561
+0x000a6e20,Core_UnTemplate,171,Core,name prefix,627
 0x000a6ee0,ctor_KVehicle,18,Engine,class package,277
 0x000a6f00,deleting_dtor_KVehicle,33,Engine,class package,278
 0x000a6f30,dtor_KVehicle,79,Engine,class package,279
@@ -2557,7 +2557,7 @@ address,name,size,module,attributed_by,run
 0x000a7b60,FUN_000a7b60,65,(unnamed),unattributed,1062
 0x000a7bb0,deleting_dtor_KMeshProps,33,Engine,class package,297
 0x000a7be0,dtor_KMeshProps,92,Engine,class package,298
-0x000a7c40,Core_UnTemplate,150,Core,name prefix,562
+0x000a7c40,Core_UnTemplate,150,Core,name prefix,628
 0x000a7ce0,FUN_000a7ce0,65,(unnamed),unattributed,1063
 0x000a7d40,FUN_000a7d40,85,(unnamed),unattributed,1064
 0x000a7ee0,FUN_000a7ee0,148,(unnamed),unattributed,1065
@@ -2577,7 +2577,7 @@ address,name,size,module,attributed_by,run
 0x000aa3c0,Engine_KSkeletal,1543,Engine,name prefix,302
 0x000aa9d0,FUN_000aa9d0,32,(unnamed),unattributed,1076
 0x000aa9f0,FUN_000aa9f0,32,(unnamed),unattributed,1076
-0x000aaa10,Core_UnTemplate,171,Core,name prefix,563
+0x000aaa10,Core_UnTemplate,171,Core,name prefix,629
 0x000aaac0,Engine_KSkeletal,1620,Engine,name prefix,303
 0x000ab120,FUN_000ab120,183,(unnamed),unattributed,1077
 0x000ab1e0,FUN_000ab1e0,349,(unnamed),unattributed,1078
@@ -2585,7 +2585,7 @@ address,name,size,module,attributed_by,run
 0x000ab810,FUN_000ab810,155,(unnamed),unattributed,1080
 0x000ab8b0,Engine_KTriListGen,1280,Engine,name prefix,304
 0x000abdb0,FUN_000abdb0,945,(unnamed),unattributed,1081
-0x000ac170,Core_UnClass,4607,Core,name prefix,564
+0x000ac170,Core_UnClass,4607,Core,name prefix,630
 0x000ad444,Engine_KTriListGen,190,Engine,name prefix,305
 0x000ad510,FUN_000ad510,18,(unnamed),unattributed,1082
 0x000ad530,FUN_000ad530,32,(unnamed),unattributed,1083
@@ -2660,7 +2660,7 @@ address,name,size,module,attributed_by,run
 0x000b3df0,FUN_000b3df0,107,(unnamed),unattributed,1143
 0x000b3e60,FUN_000b3e60,56,(unnamed),unattributed,1144
 0x000b3ea0,FUN_000b3ea0,253,(unnamed),unattributed,1145
-0x000b3fc0,Core_UnTemplate,569,Core,name prefix,565
+0x000b3fc0,Core_UnTemplate,569,Core,name prefix,631
 0x000b4200,FUN_000b4200,469,(unnamed),unattributed,1146
 0x000b43e0,FUN_000b43e0,469,(unnamed),unattributed,1147
 0x000b45c0,FUN_000b45c0,329,(unnamed),unattributed,1148
@@ -2684,7 +2684,7 @@ address,name,size,module,attributed_by,run
 0x000b5e50,FUN_000b5e50,82,(unnamed),unattributed,1166
 0x000b5f10,FUN_000b5f10,1244,(unnamed),unattributed,1167
 0x000b63f0,FUN_000b63f0,1411,(unnamed),unattributed,1168
-0x000b6980,Core_UnTemplate,775,Core,name prefix,566
+0x000b6980,Core_UnTemplate,775,Core,name prefix,632
 0x000b6c90,FUN_000b6c90,330,(unnamed),unattributed,1169
 0x000b6de0,FUN_000b6de0,275,(unnamed),unattributed,1170
 0x000b6f00,FUN_000b6f00,141,(unnamed),unattributed,1171
@@ -2698,7 +2698,7 @@ address,name,size,module,attributed_by,run
 0x000b96c0,FUN_000b96c0,115,(unnamed),unattributed,1177
 0x000b97a0,FUN_000b97a0,280,(unnamed),unattributed,1178
 0x000b98c0,FUN_000b98c0,56,(unnamed),unattributed,1179
-0x000b9900,Core_UnTemplate,630,Core,name prefix,567
+0x000b9900,Core_UnTemplate,630,Core,name prefix,633
 0x000b9c10,FUN_000b9c10,147,(unnamed),unattributed,1180
 0x000b9d50,FUN_000b9d50,205,(unnamed),unattributed,1181
 0x000b9e90,LIPSincLoadDBFromDisk,1015,Engine,override,310
@@ -2721,17 +2721,17 @@ address,name,size,module,attributed_by,run
 0x000bb390,FUN_000bb390,175,(unnamed),unattributed,1190
 0x000bb440,FUN_000bb440,175,(unnamed),unattributed,1191
 0x000bb4f0,FUN_000bb4f0,175,(unnamed),unattributed,1192
-0x000bb5a0,Core_UnTemplate,171,Core,name prefix,568
+0x000bb5a0,Core_UnTemplate,171,Core,name prefix,634
 0x000bb650,FUN_000bb650,348,(unnamed),unattributed,1193
-0x000bb7b0,Core_UnTemplate,171,Core,name prefix,569
+0x000bb7b0,Core_UnTemplate,171,Core,name prefix,635
 0x000bb860,FUN_000bb860,246,(unnamed),unattributed,1194
 0x000bb960,FUN_000bb960,140,(unnamed),unattributed,1195
 0x000bb9f0,FUN_000bb9f0,189,(unnamed),unattributed,1196
 0x000bbab0,FUN_000bbab0,82,(unnamed),unattributed,1197
-0x000bbb10,Core_UnTemplate,150,Core,name prefix,570
+0x000bbb10,Core_UnTemplate,150,Core,name prefix,636
 0x000bbbb0,FUN_000bbbb0,208,(unnamed),unattributed,1198
-0x000bbc80,Core_UnTemplate,150,Core,name prefix,571
-0x000bbd20,Core_UnTemplate,150,Core,name prefix,572
+0x000bbc80,Core_UnTemplate,150,Core,name prefix,637
+0x000bbd20,Core_UnTemplate,150,Core,name prefix,638
 0x000bbdc0,FUN_000bbdc0,110,(unnamed),unattributed,1199
 0x000bbe30,FUN_000bbe30,65,(unnamed),unattributed,1200
 0x000bbe80,FUN_000bbe80,146,(unnamed),unattributed,1201
@@ -2746,16 +2746,16 @@ address,name,size,module,attributed_by,run
 0x000bc470,FUN_000bc470,276,(unnamed),unattributed,1210
 0x000bc590,FUN_000bc590,135,(unnamed),unattributed,1211
 0x000bc620,FUN_000bc620,114,(unnamed),unattributed,1212
-0x000bc700,Core_UnTemplate,150,Core,name prefix,573
+0x000bc700,Core_UnTemplate,150,Core,name prefix,639
 0x000bc7a0,FUN_000bc7a0,65,(unnamed),unattributed,1213
-0x000bc890,Core_UnTemplate,150,Core,name prefix,574
+0x000bc890,Core_UnTemplate,150,Core,name prefix,640
 0x000bc930,FUN_000bc930,65,(unnamed),unattributed,1214
 0x000bcaf0,FUN_000bcaf0,110,(unnamed),unattributed,1215
 0x000bcb60,FUN_000bcb60,337,(unnamed),unattributed,1216
 0x000bccc0,FUN_000bccc0,110,(unnamed),unattributed,1217
 0x000bcd30,FUN_000bcd30,265,(unnamed),unattributed,1218
 0x000bce40,FUN_000bce40,140,(unnamed),unattributed,1219
-0x000bced0,Core_UnTemplate,158,Core,name prefix,575
+0x000bced0,Core_UnTemplate,158,Core,name prefix,641
 0x000bcf70,FUN_000bcf70,71,(unnamed),unattributed,1220
 0x000bcfc0,FUN_000bcfc0,110,(unnamed),unattributed,1221
 0x000bd030,dtor_RenderDevice,86,(other named),name only,113
@@ -2818,7 +2818,7 @@ address,name,size,module,attributed_by,run
 0x000c37b0,FUN_000c37b0,135,(unnamed),unattributed,1248
 0x000c3840,FUN_000c3840,53,(unnamed),unattributed,1249
 0x000c3880,FUN_000c3880,220,(unnamed),unattributed,1250
-0x000c3960,Core_UnTemplate,171,Core,name prefix,576
+0x000c3960,Core_UnTemplate,171,Core,name prefix,642
 0x000c3a10,FUN_000c3a10,33,(unnamed),unattributed,1251
 0x000c3a40,FUN_000c3a40,39,(unnamed),unattributed,1252
 0x000c3a70,FUN_000c3a70,284,(unnamed),unattributed,1253
@@ -2898,7 +2898,7 @@ address,name,size,module,attributed_by,run
 0x000c67a0,FUN_000c67a0,542,(unnamed),unattributed,1298
 0x000c69c0,PhysicsVolume_vt55,68,Engine,class package,359
 0x000c6a10,FUN_000c6a10,183,(unnamed),unattributed,1299
-0x000c6ad0,Core_UnTemplate,281,Core,name prefix,577
+0x000c6ad0,Core_UnTemplate,281,Core,name prefix,643
 0x000c6bf0,FUN_000c6bf0,270,(unnamed),unattributed,1300
 0x000c6d00,AActor_PostEditUndo,69,Engine,class package,360
 0x000c6d50,Engine_UnActor,281,Engine,name prefix,361
@@ -3120,12 +3120,12 @@ address,name,size,module,attributed_by,run
 0x000db3e0,AVolume_ShouldTrace,179,Engine,class package,486
 0x000db4a0,ABlockingVolume_ShouldTrace,134,Engine,class package,487
 0x000db530,Engine_UnActor,180,Engine,name prefix,488
-0x000db5f0,Core_UnClass,746,Core,name prefix,578
+0x000db5f0,Core_UnClass,746,Core,name prefix,644
 0x000db8e0,FUN_000db8e0,164,(unnamed),unattributed,1391
 0x000db990,Engine_UnActor,183,Engine,name prefix,489
 0x000dba50,FUN_000dba50,59,(unnamed),unattributed,1392
 0x000dbaa0,FUN_000dbaa0,62,(unnamed),unattributed,1393
-0x000dbae0,Core_UnClass,44,Core,name prefix,579
+0x000dbae0,Core_UnClass,44,Core,name prefix,645
 0x000dbb20,FUN_000dbb20,97,(unnamed),unattributed,1394
 0x000dbb90,ctor_LogEntry,18,Engine,class package,490
 0x000dbbb0,deleting_dtor_LogEntry,33,Engine,class package,491
@@ -3139,13 +3139,13 @@ address,name,size,module,attributed_by,run
 0x000dbef0,FUN_000dbef0,171,(unnamed),unattributed,1397
 0x000dc030,FUN_000dc030,289,(unnamed),unattributed,1398
 0x000dc160,FUN_000dc160,262,(unnamed),unattributed,1399
-0x000dc270,Core_UnTemplate,171,Core,name prefix,580
-0x000dc320,Core_UnTemplate,171,Core,name prefix,581
-0x000dc3d0,Core_UnTemplate,171,Core,name prefix,582
-0x000dc480,Core_UnTemplate,171,Core,name prefix,583
-0x000dc530,Core_UnTemplate,171,Core,name prefix,584
-0x000dc5e0,Core_UnTemplate,171,Core,name prefix,585
-0x000dc690,Core_UnObjBas,87,Core,name prefix,586
+0x000dc270,Core_UnTemplate,171,Core,name prefix,646
+0x000dc320,Core_UnTemplate,171,Core,name prefix,647
+0x000dc3d0,Core_UnTemplate,171,Core,name prefix,648
+0x000dc480,Core_UnTemplate,171,Core,name prefix,649
+0x000dc530,Core_UnTemplate,171,Core,name prefix,650
+0x000dc5e0,Core_UnTemplate,171,Core,name prefix,651
+0x000dc690,Core_UnObjBas,87,Core,name prefix,652
 0x000dc750,FUN_000dc750,90,(unnamed),unattributed,1400
 0x000dc7b0,FUN_000dc7b0,11,(unnamed),unattributed,1401
 0x000dc7c0,dtor_InterpolationPoint,79,Engine,class package,497
@@ -3359,7 +3359,7 @@ address,name,size,module,attributed_by,run
 0x000dfe50,ctor_Light,18,Engine,class package,702
 0x000dfe70,deleting_dtor_Light,33,Engine,class package,703
 0x000dfea0,dtor_Light,79,Engine,class package,704
-0x000dfef0,Core_UnTemplate,150,Core,name prefix,587
+0x000dfef0,Core_UnTemplate,150,Core,name prefix,653
 0x000e0100,ctor_LevelInfo,18,Engine,class package,705
 0x000e0120,deleting_dtor_LevelInfo,33,Engine,class package,706
 0x000e0150,dtor_LevelInfo,463,Engine,class package,707
@@ -3375,12 +3375,12 @@ address,name,size,module,attributed_by,run
 0x000e0b60,ctor_Camera,18,Engine,class package,713
 0x000e0b80,deleting_dtor_Camera,33,Engine,class package,714
 0x000e0bb0,dtor_Camera,79,Engine,class package,715
-0x000e0c00,Core_UnTemplate,150,Core,name prefix,588
+0x000e0c00,Core_UnTemplate,150,Core,name prefix,654
 0x000e0ca0,FUN_000e0ca0,76,(unnamed),unattributed,1405
 0x000e0cf0,FUN_000e0cf0,85,(unnamed),unattributed,1406
 0x000e0d70,FUN_000e0d70,110,(unnamed),unattributed,1407
 0x000e0de0,ABrush_PostEditChange,25,Engine,class package,716
-0x000e0e10,Core_UnTemplate,150,Core,name prefix,589
+0x000e0e10,Core_UnTemplate,150,Core,name prefix,655
 0x000e0eb0,ctor_TextToSpeechAlias,18,Engine,class package,717
 0x000e0ed0,deleting_dtor_TextToSpeechAlias,33,Engine,class package,718
 0x000e0f00,dtor_TextToSpeechAlias,105,Engine,class package,719
@@ -3521,14 +3521,14 @@ address,name,size,module,attributed_by,run
 0x000e9120,UBeamEmitter_UpdateActorHitList,251,Engine,class package,796
 0x000e9220,BeamEmitter_vt39,3725,Engine,class package,797
 0x000ea0b0,Engine_UnBeamEmitter,179,Engine,name prefix,798
-0x000ea170,Core_UnTemplate,118,Core,name prefix,590
+0x000ea170,Core_UnTemplate,118,Core,name prefix,656
 0x000ea1f0,FUN_000ea1f0,8,(unnamed),unattributed,1464
-0x000ea200,Core_UnTemplate,171,Core,name prefix,591
-0x000ea2b0,Core_UnTemplate,171,Core,name prefix,592
-0x000ea360,Core_UnTemplate,171,Core,name prefix,593
-0x000ea410,Core_UnTemplate,174,Core,name prefix,594
-0x000ea4c0,Core_UnTemplate,171,Core,name prefix,595
-0x000ea570,Core_UnTemplate,171,Core,name prefix,596
+0x000ea200,Core_UnTemplate,171,Core,name prefix,657
+0x000ea2b0,Core_UnTemplate,171,Core,name prefix,658
+0x000ea360,Core_UnTemplate,171,Core,name prefix,659
+0x000ea410,Core_UnTemplate,174,Core,name prefix,660
+0x000ea4c0,Core_UnTemplate,171,Core,name prefix,661
+0x000ea570,Core_UnTemplate,171,Core,name prefix,662
 0x000ea6a0,FUN_000ea6a0,96,(unnamed),unattributed,1465
 0x000ea700,dtor_ParticleEmitter,236,Engine,class package,799
 0x000ea7f0,FUN_000ea7f0,3,(unnamed),unattributed,1466
@@ -3620,20 +3620,20 @@ address,name,size,module,attributed_by,run
 0x000f1d40,UCacheManager_Destroy,34,Engine,class package,808
 0x000f1d70,Engine_UnCacheManager,180,Engine,name prefix,809
 0x000f1e30,FUN_000f1e30,136,(unnamed),unattributed,1534
-0x000f1ec0,Core_UnClass,208,Core,name prefix,597
-0x000f1f90,Core_UnClass,310,Core,name prefix,597
-0x000f20d0,Core_UnClass,187,Core,name prefix,598
-0x000f2190,Core_UnClass,1052,Core,name prefix,599
-0x000f25b0,Core_UnClass,1484,Core,name prefix,600
-0x000f2b80,Core_UnClass,1426,Core,name prefix,601
-0x000f3120,Core_UnClass,90,Core,name prefix,602
-0x000f3180,Core_UnClass,994,Core,name prefix,603
+0x000f1ec0,Core_UnClass,208,Core,name prefix,663
+0x000f1f90,Core_UnClass,310,Core,name prefix,663
+0x000f20d0,Core_UnClass,187,Core,name prefix,664
+0x000f2190,Core_UnClass,1052,Core,name prefix,665
+0x000f25b0,Core_UnClass,1484,Core,name prefix,666
+0x000f2b80,Core_UnClass,1426,Core,name prefix,667
+0x000f3120,Core_UnClass,90,Core,name prefix,668
+0x000f3180,Core_UnClass,994,Core,name prefix,669
 0x000f3570,Engine_UnCacheManager,270,Engine,name prefix,810
 0x000f3680,Engine_UnCacheManager,270,Engine,name prefix,811
 0x000f3790,Engine_UnCacheManager,270,Engine,name prefix,812
 0x000f38a0,Engine_UnCacheManager,270,Engine,name prefix,813
-0x000f39b0,Core_UnClass,271,Core,name prefix,604
-0x000f3ac0,Core_UnClass,261,Core,name prefix,605
+0x000f39b0,Core_UnClass,271,Core,name prefix,670
+0x000f3ac0,Core_UnClass,261,Core,name prefix,671
 0x000f3bd0,FUN_000f3bd0,565,(unnamed),unattributed,1535
 0x000f3e10,FUN_000f3e10,910,(unnamed),unattributed,1536
 0x000f41a0,FUN_000f41a0,872,(unnamed),unattributed,1537
@@ -3666,7 +3666,7 @@ address,name,size,module,attributed_by,run
 0x000f6770,FUN_000f6770,85,(unnamed),unattributed,1550
 0x000f67d0,FUN_000f67d0,85,(unnamed),unattributed,1551
 0x000f6830,FUN_000f6830,130,(unnamed),unattributed,1552
-0x000f68c0,Core_UnTemplate,151,Core,name prefix,606
+0x000f68c0,Core_UnTemplate,151,Core,name prefix,672
 0x000f6960,FUN_000f6960,68,(unnamed),unattributed,1553
 0x000f69b0,FUN_000f69b0,123,(unnamed),unattributed,1554
 0x000f6a30,FUN_000f6a30,163,(unnamed),unattributed,1555
@@ -3689,12 +3689,12 @@ address,name,size,module,attributed_by,run
 0x000f7640,FUN_000f7640,82,(unnamed),unattributed,1571
 0x000f76a0,FUN_000f76a0,699,(unnamed),unattributed,1572
 0x000f7960,FUN_000f7960,320,(unnamed),unattributed,1573
-0x000f7aa0,Core_UnTemplate,150,Core,name prefix,607
-0x000f7b40,Core_UnTemplate,150,Core,name prefix,608
-0x000f7be0,Core_UnTemplate,150,Core,name prefix,609
-0x000f7c80,Core_UnTemplate,150,Core,name prefix,610
-0x000f7d20,Core_UnTemplate,158,Core,name prefix,611
-0x000f7dc0,Core_UnTemplate,150,Core,name prefix,612
+0x000f7aa0,Core_UnTemplate,150,Core,name prefix,673
+0x000f7b40,Core_UnTemplate,150,Core,name prefix,674
+0x000f7be0,Core_UnTemplate,150,Core,name prefix,675
+0x000f7c80,Core_UnTemplate,150,Core,name prefix,676
+0x000f7d20,Core_UnTemplate,158,Core,name prefix,677
+0x000f7dc0,Core_UnTemplate,150,Core,name prefix,678
 0x000f7e60,FUN_000f7e60,238,(unnamed),unattributed,1574
 0x000f7f50,FUN_000f7f50,317,(unnamed),unattributed,1575
 0x000f8090,FUN_000f8090,179,(unnamed),unattributed,1576
@@ -3724,7 +3724,7 @@ address,name,size,module,attributed_by,run
 0x000f8e10,FUN_000f8e10,189,(unnamed),unattributed,1600
 0x000f8ed0,FUN_000f8ed0,33,(unnamed),unattributed,1601
 0x000f8f10,FUN_000f8f10,76,(unnamed),unattributed,1602
-0x000f8f60,Core_UnTemplate,150,Core,name prefix,613
+0x000f8f60,Core_UnTemplate,150,Core,name prefix,679
 0x000f9000,FUN_000f9000,110,(unnamed),unattributed,1603
 0x000f9080,ctor_CacheManager,89,Engine,class package,814
 0x000f90e0,deleting_dtor_CacheManager,33,Engine,class package,815
@@ -3778,8 +3778,8 @@ address,name,size,module,attributed_by,run
 0x000fca90,ctor_MotionBlur,18,Engine,class package,843
 0x000fcab0,deleting_dtor_MotionBlur,33,Engine,class package,844
 0x000fcae0,dtor_MotionBlur,79,Engine,class package,845
-0x000fcb40,Core_UnObjBas,131,Core,name prefix,614
-0x000fcbd0,Core_UnObjBas,131,Core,name prefix,615
+0x000fcb40,Core_UnObjBas,131,Core,name prefix,680
+0x000fcbd0,Core_UnObjBas,131,Core,name prefix,681
 0x000fcc80,FUN_000fcc80,94,(unnamed),unattributed,1618
 0x000fcce0,FUN_000fcce0,94,(unnamed),unattributed,1619
 0x000fcd50,FUN_000fcd50,10,(unnamed),unattributed,1620
@@ -3844,7 +3844,7 @@ address,name,size,module,attributed_by,run
 0x00103c30,UCanvas_ClippedStrLen,260,Engine,class package,884
 0x00103d40,UCanvas_ClippedPrint,162,Engine,class package,885
 0x00103df0,execStrLen,468,(dispatch: declared),dispatch name,180
-0x00103fd0,Core_UnClass,1076,Core,name prefix,616
+0x00103fd0,Core_UnClass,1076,Core,name prefix,682
 0x00104470,execDrawTextClipped,366,(dispatch: declared),dispatch name,181
 0x001045e0,FUN_001045e0,219,(unnamed),unattributed,1636
 0x001046c0,execTextSize,376,(dispatch: declared),dispatch name,182
@@ -3958,7 +3958,7 @@ address,name,size,module,attributed_by,run
 0x0010d130,FUN_0010d130,155,(unnamed),unattributed,1671
 0x0010d1e0,FUN_0010d1e0,99,(unnamed),unattributed,1672
 0x0010d250,FUN_0010d250,110,(unnamed),unattributed,1673
-0x0010d2c0,Core_UnTemplate,171,Core,name prefix,617
+0x0010d2c0,Core_UnTemplate,171,Core,name prefix,683
 0x0010d370,FUN_0010d370,81,(unnamed),unattributed,1674
 0x0010d3d0,deleting_dtor_ActorChannel,33,Engine,class package,951
 0x0010d400,dtor_ActorChannel,143,Engine,class package,952
@@ -3982,7 +3982,7 @@ address,name,size,module,attributed_by,run
 0x0010e010,Engine_UnConn,302,Engine,name prefix,962
 0x0010e140,FUN_0010e140,490,(unnamed),unattributed,1680
 0x0010e330,Engine_UnConn,368,Engine,name prefix,963
-0x0010e4a0,Core_UnClass,1932,Core,name prefix,618
+0x0010e4a0,Core_UnClass,1932,Core,name prefix,684
 0x0010ec30,FUN_0010ec30,129,(unnamed),unattributed,1681
 0x0010ecc0,Engine_UnConn,1743,Engine,name prefix,964
 0x0010f390,UNetConnection_ReceivedRawPacket,286,Engine,class package,965
@@ -3991,8 +3991,8 @@ address,name,size,module,attributed_by,run
 0x0010ffa0,FUN_0010ffa0,373,(unnamed),unattributed,1683
 0x00110120,ctor_NetConnection,1485,Engine,class package,967
 0x001106f0,FUN_001106f0,174,(unnamed),unattributed,1684
-0x001107a0,Core_UnObjBas,131,Core,name prefix,619
-0x00110830,Core_UnObjBas,131,Core,name prefix,620
+0x001107a0,Core_UnObjBas,131,Core,name prefix,685
+0x00110830,Core_UnObjBas,131,Core,name prefix,686
 0x001108c0,FUN_001108c0,102,(unnamed),unattributed,1685
 0x00110930,FUN_00110930,543,(unnamed),unattributed,1686
 0x00110b50,deleting_dtor_PackageMapLevel,33,Engine,class package,968
@@ -4041,19 +4041,19 @@ address,name,size,module,attributed_by,run
 0x001120e0,execAddController,63,(dispatch: declared),dispatch name,184
 0x00112120,execRemoveController,116,(dispatch: declared),dispatch name,185
 0x001121a0,execWaitForLanding,84,(dispatch: declared),dispatch name,186
-0x00112200,Native_528,102,(dispatch: slot only),GNatives slot,72
+0x00112200,Native_528,102,(dispatch: slot only),GNatives slot,4
 0x00112270,AActor_execSuggestFallVelocity,266,Engine,class package,993
 0x00112380,execEAdjustJump,249,(dispatch: declared),dispatch name,187
 0x00112480,execWaitToSeeEnemy,185,(dispatch: declared),dispatch name,188
-0x00112540,Native_511,100,(dispatch: slot only),GNatives slot,73
+0x00112540,Native_511,100,(dispatch: slot only),GNatives slot,5
 0x001125b0,execMoveTo,554,(dispatch: declared),dispatch name,189
 0x001127e0,AController_execInLatentExecution,102,Engine,class package,994
 0x00112850,FUN_00112850,33,(unnamed),unattributed,1704
 0x00112880,FUN_00112880,69,(unnamed),unattributed,1705
 0x001128d0,execFinishRotation,63,(dispatch: declared),dispatch name,190
-0x00112910,Native_509,41,(dispatch: slot only),GNatives slot,74
+0x00112910,Native_509,41,(dispatch: slot only),GNatives slot,6
 0x00112940,execStopMoving,63,(dispatch: declared),dispatch name,191
-0x00112980,Native_561,41,(dispatch: slot only),GNatives slot,75
+0x00112980,Native_561,41,(dispatch: slot only),GNatives slot,7
 0x001129b0,AController_GetViewTarget,13,Engine,class package,995
 0x001129c0,APlayerController_GetViewTarget,255,Engine,class package,996
 0x00112ac0,FUN_00112ac0,514,(unnamed),unattributed,1706
@@ -4094,7 +4094,7 @@ address,name,size,module,attributed_by,run
 0x00115e60,AController_execEndClimbLadder,171,Engine,class package,1011
 0x00115f10,AController_execCanMakePathTo,882,Engine,class package,1012
 0x00116290,execMoveToward,3015,(dispatch: declared),dispatch name,202
-0x00116e60,Native_503,1778,(dispatch: slot only),GNatives slot,76
+0x00116e60,Native_503,1778,(dispatch: slot only),GNatives slot,8
 0x00117560,FUN_00117560,2200,(unnamed),unattributed,1715
 0x00117e00,FUN_00117e00,1258,(unnamed),unattributed,1716
 0x001182f0,FUN_001182f0,897,(unnamed),unattributed,1717
@@ -4103,7 +4103,7 @@ address,name,size,module,attributed_by,run
 0x00118770,AAIController_AdjustFromWall,340,Engine,class package,1015
 0x001188d0,execPickAnyTarget,639,(dispatch: declared),dispatch name,203
 0x00118b50,execLineOfSightTo,99,(dispatch: declared),dispatch name,204
-0x00118bc0,Native_501,171,(dispatch: slot only),GNatives slot,77
+0x00118bc0,Native_501,171,(dispatch: slot only),GNatives slot,9
 0x00118c70,FUN_00118c70,1073,(unnamed),unattributed,1718
 0x001190b0,FUN_001190b0,277,(unnamed),unattributed,1719
 0x001191d0,FUN_001191d0,342,(unnamed),unattributed,1720
@@ -4121,7 +4121,7 @@ address,name,size,module,attributed_by,run
 0x00119eb0,ctor_AdminBase,18,Engine,class package,1021
 0x00119ed0,deleting_dtor_AdminBase,33,Engine,class package,1022
 0x00119f00,dtor_AdminBase,458,Engine,class package,1023
-0x0011a0d0,Core_UnTemplate,171,Core,name prefix,621
+0x0011a0d0,Core_UnTemplate,171,Core,name prefix,687
 0x0011a1a0,ctor_AIMsgManager,18,Engine,class package,1024
 0x0011a1c0,deleting_dtor_AIMsgManager,33,Engine,class package,1025
 0x0011a1f0,dtor_AIMsgManager,131,Engine,class package,1026
@@ -4140,11 +4140,11 @@ address,name,size,module,attributed_by,run
 0x0011ae80,FUN_0011ae80,459,(unnamed),unattributed,1731
 0x0011b050,FUN_0011b050,62,(unnamed),unattributed,1732
 0x0011b090,ctor_Primitive,111,Engine,class package,1033
-0x0011b100,Core_UnTemplate,171,Core,name prefix,622
+0x0011b100,Core_UnTemplate,171,Core,name prefix,688
 0x0011b1b0,FUN_0011b1b0,322,(unnamed),unattributed,1733
 0x0011b300,FUN_0011b300,8,(unnamed),unattributed,1734
 0x0011b310,FUN_0011b310,14,(unnamed),unattributed,1735
-0x0011b320,Core_UnTemplate,150,Core,name prefix,623
+0x0011b320,Core_UnTemplate,150,Core,name prefix,689
 0x0011b3c0,FUN_0011b3c0,65,(unnamed),unattributed,1736
 0x0011b410,FUN_0011b410,110,(unnamed),unattributed,1737
 0x0011b480,FUN_0011b480,362,(unnamed),unattributed,1738
@@ -4158,7 +4158,7 @@ address,name,size,module,attributed_by,run
 0x0011b8b0,DemoPlayPendingLevel_member_0x28_vt4,1064,(other named),name only,127
 0x0011bce0,FUN_0011bce0,236,(unnamed),unattributed,1740
 0x0011bdd0,Engine_UnDemoPenLev,183,Engine,name prefix,1039
-0x0011be90,Core_UnObjBas,131,Core,name prefix,624
+0x0011be90,Core_UnObjBas,131,Core,name prefix,690
 0x0011bf20,dtor_LevelBase,112,(other named),name only,128
 0x0011bf90,FUN_0011bf90,132,(unnamed),unattributed,1741
 0x0011c020,deleting_dtor_LevelBase,33,(other named),name only,129
@@ -4291,8 +4291,8 @@ address,name,size,module,attributed_by,run
 0x001211d0,FUN_001211d0,264,(unnamed),unattributed,1761
 0x001212e0,ctor_Engine,49,Engine,class package,1094
 0x00121350,Engine_UnEngine_InitAudio,316,Engine,override,1095
-0x00121490,Core_UnObjBas,670,Core,name prefix,625
-0x00121730,Core_UnObjBas,479,Core,name prefix,626
+0x00121490,Core_UnObjBas,670,Core,name prefix,691
+0x00121730,Core_UnObjBas,479,Core,name prefix,692
 0x00121910,Engine_UnEngine,180,Engine,name prefix,1096
 0x001219d0,FUN_001219d0,791,(unnamed),unattributed,1762
 0x00121cf0,FUN_00121cf0,993,(unnamed),unattributed,1763
@@ -4307,7 +4307,7 @@ address,name,size,module,attributed_by,run
 0x001243e0,UEngine_Exec,3342,Engine,class package,1102
 0x001250f0,UServerCommandlet_Main,537,(other named),name only,182
 0x00125310,FUN_00125310,1913,(unnamed),unattributed,1766
-0x00125a90,Core_UnObjBas,1561,Core,name prefix,627
+0x00125a90,Core_UnObjBas,1561,Core,name prefix,693
 0x001260b0,FUN_001260b0,1012,(unnamed),unattributed,1767
 0x001264b0,FUN_001264b0,929,(unnamed),unattributed,1768
 0x00126860,UMasterMD5Commandlet_Main,717,(other named),name only,183
@@ -4317,15 +4317,15 @@ address,name,size,module,attributed_by,run
 0x00127200,deleting_dtor_Engine,33,Engine,class package,1103
 0x00127230,dtor_Engine,86,Engine,class package,1104
 0x00127290,FUN_00127290,73,(unnamed),unattributed,1771
-0x001272e0,Core_UnObjBas,131,Core,name prefix,628
-0x00127370,Core_UnObjBas,131,Core,name prefix,629
+0x001272e0,Core_UnObjBas,131,Core,name prefix,694
+0x00127370,Core_UnObjBas,131,Core,name prefix,695
 0x00127400,FUN_00127400,395,(unnamed),unattributed,1772
-0x00127590,Core_UnObjBas,131,Core,name prefix,630
-0x00127620,Core_UnTemplate,171,Core,name prefix,631
-0x001276d0,Core_UnObjBas,87,Core,name prefix,632
-0x00127730,Core_UnObjBas,87,Core,name prefix,633
-0x00127790,Core_UnTemplate,171,Core,name prefix,634
-0x00127840,Core_UnObjBas,87,Core,name prefix,635
+0x00127590,Core_UnObjBas,131,Core,name prefix,696
+0x00127620,Core_UnTemplate,171,Core,name prefix,697
+0x001276d0,Core_UnObjBas,87,Core,name prefix,698
+0x00127730,Core_UnObjBas,87,Core,name prefix,699
+0x00127790,Core_UnTemplate,171,Core,name prefix,700
+0x00127840,Core_UnObjBas,87,Core,name prefix,701
 0x001278a0,FUN_001278a0,232,(unnamed),unattributed,1773
 0x00127990,FUN_00127990,305,(unnamed),unattributed,1774
 0x00127ad0,ctor_ServerCommandlet,18,(other named),name only,185
@@ -4345,7 +4345,7 @@ address,name,size,module,attributed_by,run
 0x00127ea0,FUN_00127ea0,85,(unnamed),unattributed,1775
 0x00127f00,Engine_UnLevel,120,Engine,name prefix,1110
 0x00127f80,LevelInfo_vt110,511,Engine,class package,1111
-0x00128180,Core_UnClass,1616,Core,name prefix,636
+0x00128180,Core_UnClass,1616,Core,name prefix,702
 0x001287d0,ANote_CheckForErrors,49,Engine,class package,1112
 0x00128810,ABrush_CheckForErrors,245,Engine,class package,1113
 0x00128910,ATerrainInfo_CheckForErrors,361,Engine,class package,1114
@@ -4396,8 +4396,8 @@ address,name,size,module,attributed_by,run
 0x0012d710,FUN_0012d710,56,(unnamed),unattributed,1794
 0x0012d750,FUN_0012d750,84,(unnamed),unattributed,1795
 0x0012d7b0,FUN_0012d7b0,42,(unnamed),unattributed,1796
-0x0012d7f0,Core_UnTemplate,171,Core,name prefix,637
-0x0012d8b0,Core_UnObjBas,131,Core,name prefix,638
+0x0012d7f0,Core_UnTemplate,171,Core,name prefix,703
+0x0012d8b0,Core_UnObjBas,131,Core,name prefix,704
 0x0012d940,ctor_FluidSurfaceOscillator,18,Engine,class package,1140
 0x0012d960,deleting_dtor_FluidSurfaceOscillator,33,Engine,class package,1141
 0x0012d990,dtor_FluidSurfaceOscillator,79,Engine,class package,1142
@@ -4411,15 +4411,15 @@ address,name,size,module,attributed_by,run
 0x0012dd50,UFont_Serialize,742,(other named),name only,195
 0x0012e040,Engine_UnFont,176,Engine,name prefix,1146
 0x0012e0f0,FUN_0012e0f0,121,(unnamed),unattributed,1800
-0x0012e170,Core_UnTemplate,171,Core,name prefix,639
+0x0012e170,Core_UnTemplate,171,Core,name prefix,705
 0x0012e220,FUN_0012e220,366,(unnamed),unattributed,1801
-0x0012e390,Core_UnTemplate,171,Core,name prefix,640
-0x0012e440,Core_UnTemplate,171,Core,name prefix,641
+0x0012e390,Core_UnTemplate,171,Core,name prefix,706
+0x0012e440,Core_UnTemplate,171,Core,name prefix,707
 0x0012e4f0,FUN_0012e4f0,257,(unnamed),unattributed,1802
-0x0012e600,Core_UnTemplate,171,Core,name prefix,642
+0x0012e600,Core_UnTemplate,171,Core,name prefix,708
 0x0012e6b0,FUN_0012e6b0,8,(unnamed),unattributed,1803
 0x0012e6c0,FUN_0012e6c0,101,(unnamed),unattributed,1804
-0x0012e740,Core_UnTemplate,150,Core,name prefix,643
+0x0012e740,Core_UnTemplate,150,Core,name prefix,709
 0x0012e7e0,FUN_0012e7e0,65,(unnamed),unattributed,1805
 0x0012e830,deleting_dtor_Font,33,(other named),name only,196
 0x0012e860,dtor_Font,118,(other named),name only,197
@@ -4442,7 +4442,7 @@ address,name,size,module,attributed_by,run
 0x00131290,FUN_00131290,380,(unnamed),unattributed,1817
 0x00131590,Engine_UnFPoly,390,Engine,name prefix,1149
 0x00131720,Engine_UnFPoly,183,Engine,name prefix,1150
-0x001317e0,Core_UnTemplate,174,Core,name prefix,644
+0x001317e0,Core_UnTemplate,174,Core,name prefix,710
 0x001318a0,ctor_Polys,92,(other named),name only,201
 0x00131900,UPolys_Serialize,248,(other named),name only,202
 0x00131a00,FUN_00131a00,69,(unnamed),unattributed,1818
@@ -4508,7 +4508,7 @@ address,name,size,module,attributed_by,run
 0x00139d50,UGameEngine_Exec,4839,Engine,class package,1174
 0x0013b040,UGameEngine_Tick,3472,Engine,class package,1175
 0x0013bdd0,Engine_UnGame,176,Engine,name prefix,1175
-0x0013be80,Core_UnClass,48307,Core,name prefix,645
+0x0013be80,Core_UnClass,48307,Core,name prefix,711
 0x00147b40,FUN_00147b40,85,(unnamed),unattributed,1848
 0x00147ba0,FUN_00147ba0,85,(unnamed),unattributed,1849
 0x00147c00,FUN_00147c00,85,(unnamed),unattributed,1850
@@ -4518,19 +4518,19 @@ address,name,size,module,attributed_by,run
 0x00147d80,FUN_00147d80,85,(unnamed),unattributed,1854
 0x00147de0,FUN_00147de0,85,(unnamed),unattributed,1855
 0x00147e40,FUN_00147e40,70,(unnamed),unattributed,1856
-0x00147e90,Core_UnObjBas,131,Core,name prefix,646
-0x00147f20,Core_UnObjBas,131,Core,name prefix,647
-0x00147fb0,Core_UnObjBas,131,Core,name prefix,648
+0x00147e90,Core_UnObjBas,131,Core,name prefix,712
+0x00147f20,Core_UnObjBas,131,Core,name prefix,713
+0x00147fb0,Core_UnObjBas,131,Core,name prefix,714
 0x00148040,FUN_00148040,174,(unnamed),unattributed,1857
 0x001480f0,FUN_001480f0,174,(unnamed),unattributed,1858
 0x001481a0,FUN_001481a0,174,(unnamed),unattributed,1859
 0x00148250,FUN_00148250,31,(unnamed),unattributed,1860
 0x00148270,FUN_00148270,76,(unnamed),unattributed,1861
 0x001482c0,FUN_001482c0,89,(unnamed),unattributed,1862
-0x00148320,Core_UnObjBas,87,Core,name prefix,649
-0x00148380,Core_UnObjBas,87,Core,name prefix,650
-0x001483e0,Core_UnObjBas,87,Core,name prefix,651
-0x00148440,Core_UnObjBas,87,Core,name prefix,652
+0x00148320,Core_UnObjBas,87,Core,name prefix,715
+0x00148380,Core_UnObjBas,87,Core,name prefix,716
+0x001483e0,Core_UnObjBas,87,Core,name prefix,717
+0x00148440,Core_UnObjBas,87,Core,name prefix,718
 0x001484a0,FUN_001484a0,381,(unnamed),unattributed,1863
 0x00148620,FUN_00148620,252,(unnamed),unattributed,1864
 0x00148720,FUN_00148720,235,(unnamed),unattributed,1865
@@ -4591,7 +4591,7 @@ address,name,size,module,attributed_by,run
 0x0014d060,Engine_UnIn,180,Engine,name prefix,1214
 0x0014d120,UInput_Exec,2661,Engine,class package,1215
 0x0014db90,FUN_0014db90,1348,(unnamed),unattributed,1878
-0x0014e0e0,Core_UnClass,917,Core,name prefix,653
+0x0014e0e0,Core_UnClass,917,Core,name prefix,719
 0x0014e480,FUN_0014e480,126,(unnamed),unattributed,1879
 0x0014e500,FUN_0014e500,126,(unnamed),unattributed,1880
 0x0014e580,FUN_0014e580,85,(unnamed),unattributed,1881
@@ -4670,9 +4670,9 @@ address,name,size,module,attributed_by,run
 0x00152bb0,FUN_00152bb0,228,(unnamed),unattributed,1915
 0x00152ca0,FUN_00152ca0,306,(unnamed),unattributed,1916
 0x00152de0,FUN_00152de0,86,(unnamed),unattributed,1917
-0x00152e40,Core_UnClass,2403,Core,name prefix,654
-0x001537b0,Core_UnClass,1920,Core,name prefix,655
-0x00153f30,Core_UnClass,917,Core,name prefix,655
+0x00152e40,Core_UnClass,2403,Core,name prefix,720
+0x001537b0,Core_UnClass,1920,Core,name prefix,721
+0x00153f30,Core_UnClass,917,Core,name prefix,721
 0x001542d0,FUN_001542d0,512,(unnamed),unattributed,1918
 0x001544d0,FUN_001544d0,656,(unnamed),unattributed,1918
 0x00154760,FUN_00154760,152,(unnamed),unattributed,1918
@@ -4738,7 +4738,7 @@ address,name,size,module,attributed_by,run
 0x0015c420,FUN_0015c420,89,(unnamed),unattributed,1948
 0x0015c480,FUN_0015c480,454,(unnamed),unattributed,1949
 0x0015c650,FUN_0015c650,77,(unnamed),unattributed,1950
-0x0015c6a0,Core_UnTemplate,150,Core,name prefix,656
+0x0015c6a0,Core_UnTemplate,150,Core,name prefix,722
 0x0015c740,FUN_0015c740,110,(unnamed),unattributed,1951
 0x0015c7b0,FUN_0015c7b0,94,(unnamed),unattributed,1952
 0x0015c810,FUN_0015c810,99,(unnamed),unattributed,1953
@@ -4767,12 +4767,12 @@ address,name,size,module,attributed_by,run
 0x0015da60,Level_vt32,112,Engine,class package,1289
 0x0015dad0,ULevel_Listen,1128,Engine,class package,1289
 0x0015df40,Engine_UnLevel,245,Engine,name prefix,1290
-0x0015e040,Core_UnClass,384,Core,name prefix,657
+0x0015e040,Core_UnClass,384,Core,name prefix,723
 0x0015e1c0,Level_vt9,155,Engine,class package,1291
 0x0015e260,FUN_0015e260,299,(unnamed),unattributed,1962
-0x0015e390,Core_UnObjBas,670,Core,name prefix,658
+0x0015e390,Core_UnObjBas,670,Core,name prefix,724
 0x0015e630,ULevelBase_Serialize,226,(other named),name only,208
-0x0015e720,Core_UnClass,2061,Core,name prefix,659
+0x0015e720,Core_UnClass,2061,Core,name prefix,725
 0x0015ef40,FUN_0015ef40,4678,(unnamed),unattributed,1963
 0x00160190,Engine_UnLevel,5695,Engine,name prefix,1292
 0x001617d0,FUN_001617d0,138,(unnamed),unattributed,1964
@@ -4789,20 +4789,20 @@ address,name,size,module,attributed_by,run
 0x00162120,FUN_00162120,174,(unnamed),unattributed,1972
 0x001621d0,FUN_001621d0,115,(unnamed),unattributed,1973
 0x00162250,FUN_00162250,95,(unnamed),unattributed,1974
-0x001622b0,Core_UnTemplate,171,Core,name prefix,660
-0x00162360,Core_UnTemplate,171,Core,name prefix,661
+0x001622b0,Core_UnTemplate,171,Core,name prefix,726
+0x00162360,Core_UnTemplate,171,Core,name prefix,727
 0x00162410,FUN_00162410,249,(unnamed),unattributed,1975
-0x00162510,Core_UnTemplate,171,Core,name prefix,662
-0x001625c0,Core_UnTemplate,171,Core,name prefix,663
+0x00162510,Core_UnTemplate,171,Core,name prefix,728
+0x001625c0,Core_UnTemplate,171,Core,name prefix,729
 0x00162670,FUN_00162670,23,(unnamed),unattributed,1976
 0x00162690,FUN_00162690,465,(unnamed),unattributed,1977
 0x00162870,FUN_00162870,698,(unnamed),unattributed,1978
 0x00162b30,FUN_00162b30,101,(unnamed),unattributed,1979
 0x00162ba0,FUN_00162ba0,8,(unnamed),unattributed,1980
-0x00162bc0,Core_UnTemplate,150,Core,name prefix,664
+0x00162bc0,Core_UnTemplate,150,Core,name prefix,730
 0x00162c60,FUN_00162c60,110,(unnamed),unattributed,1981
 0x00162cd0,FUN_00162cd0,283,(unnamed),unattributed,1982
-0x00162df0,Core_UnTemplate,150,Core,name prefix,665
+0x00162df0,Core_UnTemplate,150,Core,name prefix,731
 0x00162e90,FUN_00162e90,110,(unnamed),unattributed,1983
 0x00162f10,ctor_Level,333,Engine,class package,1296
 0x00163060,deleting_dtor_Level,33,Engine,class package,1297
@@ -4825,7 +4825,7 @@ address,name,size,module,attributed_by,run
 0x00163d60,FUN_00163d60,125,(unnamed),unattributed,1988
 0x00163de0,PlayerController_vt68,14,Engine,class package,1305
 0x00163df0,FUN_00163df0,74,(unnamed),unattributed,1989
-0x00163e40,Core_UnClass,435,Core,name prefix,666
+0x00163e40,Core_UnClass,435,Core,name prefix,732
 0x00164000,APawn_TickSpecial,882,Engine,class package,1306
 0x00164380,FUN_00164380,236,(unnamed),unattributed,1990
 0x00164470,AActor_Tick,382,Engine,class package,1307
@@ -4839,7 +4839,7 @@ address,name,size,module,attributed_by,run
 0x00165740,LineOfSightTrigger_vt64,742,Engine,class package,1315
 0x00165a30,Engine_UnLevTic,498,Engine,name prefix,1316
 0x00165c30,Engine_UnLevTic,3648,Engine,name prefix,1317
-0x00166aa0,Core_UnClass,620,Core,name prefix,667
+0x00166aa0,Core_UnClass,620,Core,name prefix,733
 0x00166d10,FUN_00166d10,2464,(unnamed),unattributed,1991
 0x00167c00,FUN_00167c00,85,(unnamed),unattributed,1992
 0x00167c60,FUN_00167c60,78,(unnamed),unattributed,1993
@@ -4871,14 +4871,14 @@ address,name,size,module,attributed_by,run
 0x001688c0,deleting_dtor_LodMeshInstance,33,Engine,class package,1331
 0x001688f0,dtor_LodMeshInstance,79,Engine,class package,1332
 0x00168940,FUN_00168940,222,(unnamed),unattributed,2001
-0x00168a30,Core_UnTemplate,171,Core,name prefix,668
+0x00168a30,Core_UnTemplate,171,Core,name prefix,734
 0x00168ae0,FUN_00168ae0,222,(unnamed),unattributed,2002
-0x00168bc0,Core_UnTemplate,171,Core,name prefix,669
+0x00168bc0,Core_UnTemplate,171,Core,name prefix,735
 0x00168c70,FUN_00168c70,318,(unnamed),unattributed,2003
-0x00168db0,Core_UnTemplate,171,Core,name prefix,670
+0x00168db0,Core_UnTemplate,171,Core,name prefix,736
 0x00168e60,FUN_00168e60,332,(unnamed),unattributed,2004
 0x00168fb0,FUN_00168fb0,251,(unnamed),unattributed,2005
-0x001690b0,Core_UnTemplate,171,Core,name prefix,671
+0x001690b0,Core_UnTemplate,171,Core,name prefix,737
 0x00169160,FUN_00169160,265,(unnamed),unattributed,2006
 0x00169270,ctor_LodMesh,131,Engine,class package,1333
 0x00169300,LodMesh_vt39,38,Engine,class package,1334
@@ -5078,15 +5078,15 @@ address,name,size,module,attributed_by,run
 0x001709f0,dtor_Combiner,79,Engine,class package,1490
 0x00170a40,UCombiner_MaterialUSize,57,Engine,class package,1491
 0x00170a80,UCombiner_MaterialVSize,57,Engine,class package,1492
-0x00170c20,Core_UnTemplate,171,Core,name prefix,672
-0x00170cd0,Core_UnTemplate,171,Core,name prefix,673
-0x00170d80,Core_UnObjBas,87,Core,name prefix,674
+0x00170c20,Core_UnTemplate,171,Core,name prefix,738
+0x00170cd0,Core_UnTemplate,171,Core,name prefix,739
+0x00170d80,Core_UnObjBas,87,Core,name prefix,740
 0x00170de0,ctor_ProxyBitmapMaterial,18,(other named),name only,213
 0x00170e00,FUN_00170e00,4,(unnamed),unattributed,2044
 0x00170e10,BitmapMaterial_vt47,5,Engine,class package,1493
 0x00170e20,deleting_dtor_ProxyBitmapMaterial,33,(other named),name only,214
 0x00170e50,dtor_ProxyBitmapMaterial,79,(other named),name only,215
-0x00170ec0,Core_UnObjBas,131,Core,name prefix,675
+0x00170ec0,Core_UnObjBas,131,Core,name prefix,741
 0x00170f50,FUN_00170f50,62,(unnamed),unattributed,2045
 0x00170fa0,ctor_MaterialSequence,18,Engine,class package,1494
 0x00170fc0,deleting_dtor_MaterialSequence,33,Engine,class package,1495
@@ -5097,13 +5097,13 @@ address,name,size,module,attributed_by,run
 0x00171100,ctor_MultiPassMaterial,18,Engine,class package,1500
 0x001711a0,deleting_dtor_MultiPassMaterial,33,Engine,class package,1501
 0x001711d0,dtor_MultiPassMaterial,92,Engine,class package,1502
-0x00171230,Core_UnObjBas,131,Core,name prefix,676
+0x00171230,Core_UnObjBas,131,Core,name prefix,742
 0x001712c0,ctor_BackBufferTexture,18,Engine,class package,1503
 0x001712e0,BackBufferTexture_vt46,7,Engine,class package,1504
 0x001712f0,deleting_dtor_BackBufferTexture,33,Engine,class package,1505
 0x00171320,dtor_BackBufferTexture,79,Engine,class package,1506
 0x001713a0,FUN_001713a0,62,(unnamed),unattributed,2046
-0x001713e0,Core_UnObjBas,131,Core,name prefix,677
+0x001713e0,Core_UnObjBas,131,Core,name prefix,743
 0x001714c0,FUN_001714c0,85,(unnamed),unattributed,2047
 0x00171520,FUN_00171520,85,(unnamed),unattributed,2048
 0x00171580,Engine_UnMatineeTools,803,Engine,name prefix,1507
@@ -5115,9 +5115,9 @@ address,name,size,module,attributed_by,run
 0x001722a0,FUN_001722a0,14,(unnamed),unattributed,2053
 0x001722b0,FUN_001722b0,47,(unnamed),unattributed,2054
 0x001722e0,FUN_001722e0,1253,(unnamed),unattributed,2055
-0x001727d0,Core_UnTemplate,171,Core,name prefix,678
+0x001727d0,Core_UnTemplate,171,Core,name prefix,744
 0x00172880,FUN_00172880,8,(unnamed),unattributed,2056
-0x00172890,Core_UnTemplate,150,Core,name prefix,679
+0x00172890,Core_UnTemplate,150,Core,name prefix,745
 0x00172930,FUN_00172930,110,(unnamed),unattributed,2057
 0x001729a0,FUN_001729a0,33,(unnamed),unattributed,2058
 0x001729d0,FUN_001729d0,264,(unnamed),unattributed,2059
@@ -5126,9 +5126,9 @@ address,name,size,module,attributed_by,run
 0x00172c70,Engine_UnMesh,176,Engine,name prefix,1508
 0x00172d20,Engine_UnMesh,176,Engine,name prefix,1508
 0x00172dd0,FUN_00172dd0,137,(unnamed),unattributed,2061
-0x00172e60,Core_UnClass,316,Core,name prefix,680
+0x00172e60,Core_UnClass,316,Core,name prefix,746
 0x00172fa0,FUN_00172fa0,115,(unnamed),unattributed,2062
-0x00173020,Core_UnObjBas,131,Core,name prefix,681
+0x00173020,Core_UnObjBas,131,Core,name prefix,747
 0x001730d0,FUN_001730d0,376,(unnamed),unattributed,2063
 0x00173250,FUN_00173250,264,(unnamed),unattributed,2064
 0x00173360,UMeshEmitter_PostEditChange,31,Engine,class package,1509
@@ -5137,7 +5137,7 @@ address,name,size,module,attributed_by,run
 0x00173700,MeshEmitter_vt39,3493,Engine,class package,1512
 0x001744b0,Engine_UnMeshEmitter,179,Engine,name prefix,1513
 0x00174570,FUN_00174570,85,(unnamed),unattributed,2065
-0x001745d0,Core_UnObjBas,131,Core,name prefix,682
+0x001745d0,Core_UnObjBas,131,Core,name prefix,748
 0x00174660,ctor_MeshEmitter,18,Engine,class package,1514
 0x00174680,deleting_dtor_MeshEmitter,33,Engine,class package,1515
 0x001746b0,dtor_MeshEmitter,79,Engine,class package,1516
@@ -5158,14 +5158,14 @@ address,name,size,module,attributed_by,run
 0x00175a00,Engine_UnModel,3536,Engine,name prefix,1520
 0x001767d0,FUN_001767d0,481,(unnamed),unattributed,2076
 0x001769c0,FUN_001769c0,492,(unnamed),unattributed,2077
-0x00176bb0,Core_UnTemplate,2740,Core,name prefix,683
+0x00176bb0,Core_UnTemplate,2740,Core,name prefix,749
 0x00177670,FUN_00177670,131,(unnamed),unattributed,2078
 0x00177700,FUN_00177700,47,(unnamed),unattributed,2079
 0x00177730,FUN_00177730,78,(unnamed),unattributed,2080
-0x00177780,Core_UnTemplate,256,Core,name prefix,684
+0x00177780,Core_UnTemplate,256,Core,name prefix,750
 0x00177880,FUN_00177880,204,(unnamed),unattributed,2081
-0x00177950,Core_UnClass,2138,Core,name prefix,685
-0x001781b0,Core_UnTemplate,1122,Core,name prefix,686
+0x00177950,Core_UnClass,2138,Core,name prefix,751
+0x001781b0,Core_UnTemplate,1122,Core,name prefix,752
 0x00178620,FUN_00178620,419,(unnamed),unattributed,2082
 0x001787d0,Model_vt11,910,Engine,class package,1521
 0x00178b60,Engine_UnModel,182,Engine,name prefix,1522
@@ -5183,11 +5183,11 @@ address,name,size,module,attributed_by,run
 0x00178ff0,FUN_00178ff0,87,(unnamed),unattributed,2094
 0x00179060,FUN_00179060,86,(unnamed),unattributed,2095
 0x001790c0,FUN_001790c0,249,(unnamed),unattributed,2096
-0x001791c0,Core_UnTemplate,171,Core,name prefix,687
+0x001791c0,Core_UnTemplate,171,Core,name prefix,753
 0x00179270,FUN_00179270,265,(unnamed),unattributed,2097
-0x00179380,Core_UnTemplate,171,Core,name prefix,688
-0x00179430,Core_UnTemplate,171,Core,name prefix,689
-0x001794e0,Core_UnTemplate,171,Core,name prefix,690
+0x00179380,Core_UnTemplate,171,Core,name prefix,754
+0x00179430,Core_UnTemplate,171,Core,name prefix,755
+0x001794e0,Core_UnTemplate,171,Core,name prefix,756
 0x00179590,FUN_00179590,336,(unnamed),unattributed,2098
 0x001796e0,FUN_001796e0,87,(unnamed),unattributed,2098
 0x00179740,FUN_00179740,251,(unnamed),unattributed,2099
@@ -5202,14 +5202,14 @@ address,name,size,module,attributed_by,run
 0x00179b20,FUN_00179b20,120,(unnamed),unattributed,2107
 0x00179ba0,FUN_00179ba0,8,(unnamed),unattributed,2108
 0x00179bd0,FUN_00179bd0,32,(unnamed),unattributed,2109
-0x00179bf0,Core_UnTemplate,174,Core,name prefix,691
+0x00179bf0,Core_UnTemplate,174,Core,name prefix,757
 0x00179ca0,FUN_00179ca0,284,(unnamed),unattributed,2110
 0x00179dc0,FUN_00179dc0,77,(unnamed),unattributed,2111
-0x00179e10,Core_UnTemplate,150,Core,name prefix,692
+0x00179e10,Core_UnTemplate,150,Core,name prefix,758
 0x00179eb0,FUN_00179eb0,65,(unnamed),unattributed,2112
-0x00179f20,Core_UnTemplate,150,Core,name prefix,693
+0x00179f20,Core_UnTemplate,150,Core,name prefix,759
 0x00179fc0,FUN_00179fc0,65,(unnamed),unattributed,2113
-0x0017a010,Core_UnTemplate,150,Core,name prefix,694
+0x0017a010,Core_UnTemplate,150,Core,name prefix,760
 0x0017a0b0,FUN_0017a0b0,41,(unnamed),unattributed,2114
 0x0017a0e0,FUN_0017a0e0,110,(unnamed),unattributed,2115
 0x0017a150,FUN_0017a150,251,(unnamed),unattributed,2116
@@ -5217,11 +5217,11 @@ address,name,size,module,attributed_by,run
 0x0017a2c0,FUN_0017a2c0,110,(unnamed),unattributed,2118
 0x0017a330,FUN_0017a330,65,(unnamed),unattributed,2119
 0x0017a380,FUN_0017a380,99,(unnamed),unattributed,2120
-0x0017a400,Core_UnTemplate,150,Core,name prefix,695
+0x0017a400,Core_UnTemplate,150,Core,name prefix,761
 0x0017a4a0,FUN_0017a4a0,65,(unnamed),unattributed,2121
 0x0017a4f0,FUN_0017a4f0,251,(unnamed),unattributed,2122
-0x0017a5f0,Core_UnTemplate,150,Core,name prefix,696
-0x0017a690,Core_UnTemplate,150,Core,name prefix,697
+0x0017a5f0,Core_UnTemplate,150,Core,name prefix,762
+0x0017a690,Core_UnTemplate,150,Core,name prefix,763
 0x0017a730,FUN_0017a730,65,(unnamed),unattributed,2123
 0x0017a780,FUN_0017a780,65,(unnamed),unattributed,2124
 0x0017a7f0,FUN_0017a7f0,360,(unnamed),unattributed,2125
@@ -5233,7 +5233,7 @@ address,name,size,module,attributed_by,run
 0x0017aba0,FUN_0017aba0,110,(unnamed),unattributed,2131
 0x0017ac10,FUN_0017ac10,283,(unnamed),unattributed,2132
 0x0017ad30,FUN_0017ad30,251,(unnamed),unattributed,2133
-0x0017ae30,Core_UnTemplate,158,Core,name prefix,698
+0x0017ae30,Core_UnTemplate,158,Core,name prefix,764
 0x0017aee0,FUN_0017aee0,251,(unnamed),unattributed,2134
 0x0017afe0,FUN_0017afe0,110,(unnamed),unattributed,2135
 0x0017b050,FUN_0017b050,71,(unnamed),unattributed,2136
@@ -5255,7 +5255,7 @@ address,name,size,module,attributed_by,run
 0x0017bfb0,FUN_0017bfb0,259,(unnamed),unattributed,2140
 0x0017c0c0,ctor_Mover,18,Engine,class package,1535
 0x0017c0e0,Engine_UnMover,186,Engine,name prefix,1536
-0x0017c1a0,Core_UnTemplate,171,Core,name prefix,699
+0x0017c1a0,Core_UnTemplate,171,Core,name prefix,765
 0x0017c260,Mover_vt53,10,Engine,class package,1537
 0x0017c270,deleting_dtor_Mover,33,Engine,class package,1538
 0x0017c2a0,dtor_Mover,95,Engine,class package,1539
@@ -5287,8 +5287,8 @@ address,name,size,module,attributed_by,run
 0x0017d530,deleting_dtor_Movie,33,Engine,class package,1554
 0x0017d560,dtor_Movie,79,Engine,class package,1555
 0x0017d5f0,FUN_0017d5f0,33,(unnamed),unattributed,2150
-0x0017d620,Core_UnObjBas,87,Core,name prefix,700
-0x0017d680,Core_UnObjBas,131,Core,name prefix,701
+0x0017d620,Core_UnObjBas,87,Core,name prefix,766
+0x0017d680,Core_UnObjBas,131,Core,name prefix,767
 0x0017d710,deleting_dtor_MovieTexture,33,Engine,class package,1556
 0x0017d740,dtor_MovieTexture,95,Engine,class package,1557
 0x0017d7b0,FUN_0017d7b0,81,(unnamed),unattributed,2151
@@ -5339,7 +5339,7 @@ address,name,size,module,attributed_by,run
 0x0017fe30,PathNode_vt133,379,Engine,class package,1595
 0x0017ffb0,FUN_0017ffb0,85,(unnamed),unattributed,2158
 0x001800d0,ANavigationPoint_addReachSpecs,1328,Engine,class package,1596
-0x00181210,Core_UnClass,1542,Core,name prefix,702
+0x00181210,Core_UnClass,1542,Core,name prefix,768
 0x00181820,ALadder_addReachSpecs,592,Engine,class package,1597
 0x00181a70,Teleporter_vt124,508,Engine,class package,1597
 0x00181c70,PlayerStart_vt124,115,Engine,class package,1598
@@ -5356,7 +5356,7 @@ address,name,size,module,attributed_by,run
 0x00182760,FUN_00182760,85,(unnamed),unattributed,2161
 0x001827c0,FUN_001827c0,85,(unnamed),unattributed,2162
 0x00182820,FUN_00182820,85,(unnamed),unattributed,2163
-0x001828e0,Core_UnObjBas,131,Core,name prefix,703
+0x001828e0,Core_UnObjBas,131,Core,name prefix,769
 0x00182970,FUN_00182970,264,(unnamed),unattributed,2164
 0x00182a80,NetDriver_vt33,1,Engine,class package,1606
 0x00182a90,FUN_00182a90,18,(unnamed),unattributed,2165
@@ -5405,7 +5405,7 @@ address,name,size,module,attributed_by,run
 0x00186b40,FUN_00186b40,286,(unnamed),unattributed,2186
 0x00186c60,FUN_00186c60,102,(unnamed),unattributed,2187
 0x00186cd0,Engine_UnOctree,660,Engine,name prefix,1620
-0x00186f70,Core_UnTemplate,171,Core,name prefix,704
+0x00186f70,Core_UnTemplate,171,Core,name prefix,770
 0x00187020,FUN_00187020,33,(unnamed),unattributed,2188
 0x00187050,FUN_00187050,264,(unnamed),unattributed,2189
 0x00187160,PackageCheckInfo_vt30,247,Engine,class package,1621
@@ -5435,10 +5435,10 @@ address,name,size,module,attributed_by,run
 0x0018a490,UParticleEmitter_HandleActorForce,705,Engine,class package,1635
 0x0018a760,UParticleEmitter_Initialize,340,Engine,class package,1636
 0x0018a8c0,UParticleEmitter_CleanUp,58,Engine,class package,1637
-0x0018a900,Core_UnTemplate,11156,Core,name prefix,705
+0x0018a900,Core_UnTemplate,11156,Core,name prefix,771
 0x0018d4a0,Engine_UnParticleEmitter,179,Engine,name prefix,1638
 0x0018d560,FUN_0018d560,53,(unnamed),unattributed,2196
-0x0018d5a0,Core_UnTemplate,136,Core,name prefix,706
+0x0018d5a0,Core_UnTemplate,136,Core,name prefix,772
 0x0018d640,FUN_0018d640,264,(unnamed),unattributed,2197
 0x0018d750,FUN_0018d750,264,(unnamed),unattributed,2198
 0x0018d860,AEmitter_execKill,49,Engine,class package,1639
@@ -5455,7 +5455,7 @@ address,name,size,module,attributed_by,run
 0x0018ef10,ctor_ParticleMaterial,89,Engine,class package,1646
 0x0018ef70,deleting_dtor_ParticleMaterial,33,Engine,class package,1647
 0x0018efa0,dtor_ParticleMaterial,102,Engine,class package,1648
-0x0018f020,Core_UnObjBas,131,Core,name prefix,707
+0x0018f020,Core_UnObjBas,131,Core,name prefix,773
 0x0018f0c0,ANavigationPoint_AddMyMarker,8,Engine,class package,1649
 0x0018f0d0,PathNode_vt101,21,Engine,class package,1650
 0x0018f0f0,Pickup_vt104,29,Engine,class package,1651
@@ -5485,8 +5485,8 @@ address,name,size,module,attributed_by,run
 0x00190fd0,FPathBuilder_newPath,287,(other named),name only,227
 0x001910f0,FUN_001910f0,540,(unnamed),unattributed,2210
 0x00191310,FPathBuilder_Pass2From,5146,(other named),name only,228
-0x00192a80,Core_UnTemplate,1559,Core,name prefix,708
-0x001930a0,Core_UnTemplate,1720,Core,name prefix,709
+0x00192a80,Core_UnTemplate,1559,Core,name prefix,774
+0x001930a0,Core_UnTemplate,1720,Core,name prefix,775
 0x00193760,FUN_00193760,565,(unnamed),unattributed,2211
 0x001939a0,FUN_001939a0,251,(unnamed),unattributed,2212
 0x00193aa0,FPathBuilder_createPaths,4362,(other named),name only,229
@@ -5541,10 +5541,10 @@ address,name,size,module,attributed_by,run
 0x001997b0,FUN_001997b0,630,(unnamed),unattributed,2245
 0x00199a30,APawn_rotateToward,2030,Engine,class package,1673
 0x0019a220,APawn_HurtByVolume,163,Engine,class package,1674
-0x0019a2d0,Core_UnClass,868,Core,name prefix,710
-0x0019a640,Core_UnClass,826,Core,name prefix,711
+0x0019a2d0,Core_UnClass,868,Core,name prefix,776
+0x0019a640,Core_UnClass,826,Core,name prefix,777
 0x0019a980,SVehicleTrigger_vt99,127,Engine,class package,1675
-0x0019aa00,Core_UnClass,3041,Core,name prefix,712
+0x0019aa00,Core_UnClass,3041,Core,name prefix,778
 0x0019b5f0,FUN_0019b5f0,1339,(unnamed),unattributed,2246
 0x0019bb30,FUN_0019bb30,1514,(unnamed),unattributed,2247
 0x0019c120,FUN_0019c120,555,(unnamed),unattributed,2248
@@ -5597,7 +5597,7 @@ address,name,size,module,attributed_by,run
 0x001a57f0,FUN_001a57f0,308,(unnamed),unattributed,2274
 0x001a5930,Engine_UnPenLev,3945,Engine,name prefix,1689
 0x001a68a0,Engine_UnPenLev,183,Engine,name prefix,1690
-0x001a6960,Core_UnObjBas,131,Core,name prefix,713
+0x001a6960,Core_UnObjBas,131,Core,name prefix,779
 0x001a69f0,FUN_001a69f0,174,(unnamed),unattributed,2275
 0x001a6aa0,FUN_001a6aa0,76,(unnamed),unattributed,2276
 0x001a6af0,FUN_001a6af0,326,(unnamed),unattributed,2277
@@ -5644,7 +5644,7 @@ address,name,size,module,attributed_by,run
 0x001aee40,FUN_001aee40,622,(unnamed),unattributed,2295
 0x001af0b0,FUN_001af0b0,1436,(unnamed),unattributed,2296
 0x001af650,FUN_001af650,896,(unnamed),unattributed,2297
-0x001af9d0,Core_UnClass,1130,Core,name prefix,714
+0x001af9d0,Core_UnClass,1130,Core,name prefix,780
 0x001afe40,FUN_001afe40,4168,(unnamed),unattributed,2298
 0x001b0e90,FUN_001b0e90,892,(unnamed),unattributed,2299
 0x001b1210,FUN_001b1210,773,(unnamed),unattributed,2300
@@ -5654,7 +5654,7 @@ address,name,size,module,attributed_by,run
 0x001b28e0,Mover_vt82,419,Engine,class package,1711
 0x001b2ab0,AActor_performPhysics,363,Engine,class package,1712
 0x001b2c60,FUN_001b2c60,171,(unnamed),unattributed,2302
-0x001b2d50,Core_UnClass,1469,Core,name prefix,715
+0x001b2d50,Core_UnClass,1469,Core,name prefix,781
 0x001b3310,FUN_001b3310,567,(unnamed),unattributed,2303
 0x001b3550,FUN_001b3550,2464,(unnamed),unattributed,2304
 0x001b3ef0,APawn_performPhysics,1080,Engine,class package,1713
@@ -5825,8 +5825,8 @@ address,name,size,module,attributed_by,run
 0x001bd830,ctor_PSBumpBSP,18,Engine,class package,1827
 0x001bd850,deleting_dtor_PSBumpBSP,33,Engine,class package,1828
 0x001bd880,dtor_PSBumpBSP,79,Engine,class package,1829
-0x001bd9c0,Core_UnObjBas,131,Core,name prefix,716
-0x001bda50,Core_UnObjBas,131,Core,name prefix,717
+0x001bd9c0,Core_UnObjBas,131,Core,name prefix,782
+0x001bda50,Core_UnObjBas,131,Core,name prefix,783
 0x001bdb20,deleting_dtor_PSDepthOfFieldMaterial,33,Engine,class package,1830
 0x001bdb50,dtor_PSDepthOfFieldMaterial,79,Engine,class package,1831
 0x001bdba0,deleting_dtor_PSRefractionMaterial,33,Engine,class package,1832
@@ -5920,7 +5920,7 @@ address,name,size,module,attributed_by,run
 0x001c3fa0,FUN_001c3fa0,46,(unnamed),unattributed,2387
 0x001c3fd0,FUN_001c3fd0,46,(unnamed),unattributed,2388
 0x001c4000,FUN_001c4000,46,(unnamed),unattributed,2389
-0x001c4030,Core_UnTemplate,717,Core,name prefix,718
+0x001c4030,Core_UnTemplate,717,Core,name prefix,784
 0x001c4300,UStatsQuery_execAddGeneralStats,46,Engine,class package,1878
 0x001c4330,UStatsQuery_execAddMap,126,Engine,class package,1879
 0x001c43b0,UStatsQuery_execAddCharacter,126,Engine,class package,1880
@@ -5948,15 +5948,15 @@ address,name,size,module,attributed_by,run
 0x001c5170,FUN_001c5170,111,(unnamed),unattributed,2401
 0x001c51e0,FUN_001c51e0,121,(unnamed),unattributed,2402
 0x001c5260,FUN_001c5260,108,(unnamed),unattributed,2403
-0x001c52d0,Core_UnTemplate,171,Core,name prefix,719
-0x001c5380,Core_UnTemplate,171,Core,name prefix,720
-0x001c5430,Core_UnTemplate,171,Core,name prefix,721
-0x001c54e0,Core_UnTemplate,174,Core,name prefix,722
-0x001c5590,Core_UnTemplate,171,Core,name prefix,723
-0x001c5640,Core_UnTemplate,171,Core,name prefix,724
-0x001c56f0,Core_UnTemplate,691,Core,name prefix,725
-0x001c59b0,Core_UnTemplate,673,Core,name prefix,726
-0x001c5c60,Core_UnTemplate,676,Core,name prefix,727
+0x001c52d0,Core_UnTemplate,171,Core,name prefix,785
+0x001c5380,Core_UnTemplate,171,Core,name prefix,786
+0x001c5430,Core_UnTemplate,171,Core,name prefix,787
+0x001c54e0,Core_UnTemplate,174,Core,name prefix,788
+0x001c5590,Core_UnTemplate,171,Core,name prefix,789
+0x001c5640,Core_UnTemplate,171,Core,name prefix,790
+0x001c56f0,Core_UnTemplate,691,Core,name prefix,791
+0x001c59b0,Core_UnTemplate,673,Core,name prefix,792
+0x001c5c60,Core_UnTemplate,676,Core,name prefix,793
 0x001c5f10,dtor_PlayerStats,144,Engine,class package,1891
 0x001c5fa0,deleting_dtor_PlayerStats,33,Engine,class package,1891
 0x001c5fd0,ctor_PlayerStats,38,Engine,class package,1892
@@ -5997,7 +5997,7 @@ address,name,size,module,attributed_by,run
 0x001c9e80,FUN_001c9e80,109,(unnamed),unattributed,2418
 0x001c9ef0,FUN_001c9ef0,320,(unnamed),unattributed,2419
 0x001ca030,FUN_001ca030,230,(unnamed),unattributed,2419
-0x001ca120,Core_UnTemplate,150,Core,name prefix,728
+0x001ca120,Core_UnTemplate,150,Core,name prefix,794
 0x001ca1c0,FUN_001ca1c0,65,(unnamed),unattributed,2420
 0x001ca210,FUN_001ca210,494,(unnamed),unattributed,2421
 0x001ca400,FUN_001ca400,110,(unnamed),unattributed,2422
@@ -6052,11 +6052,11 @@ address,name,size,module,attributed_by,run
 0x001d00b0,dtor_ProjectorPrimitive,79,Engine,class package,1941
 0x001d0110,FUN_001d0110,1057,(unnamed),unattributed,2432
 0x001d0570,FUN_001d0570,998,(unnamed),unattributed,2433
-0x001d0960,Core_UnTemplate,171,Core,name prefix,729
-0x001d0a10,Core_UnTemplate,171,Core,name prefix,730
-0x001d0ac0,Core_UnObjBas,131,Core,name prefix,731
+0x001d0960,Core_UnTemplate,171,Core,name prefix,795
+0x001d0a10,Core_UnTemplate,171,Core,name prefix,796
+0x001d0ac0,Core_UnObjBas,131,Core,name prefix,797
 0x001d0b50,FUN_001d0b50,90,(unnamed),unattributed,2434
-0x001d0bb0,Core_UnObjBas,131,Core,name prefix,732
+0x001d0bb0,Core_UnObjBas,131,Core,name prefix,798
 0x001d0c40,ctor_Projector,18,Engine,class package,1942
 0x001d0c60,AProjector_PostEditChange,34,Engine,class package,1943
 0x001d0c90,AProjector_PostEditLoad,29,Engine,class package,1944
@@ -6064,7 +6064,7 @@ address,name,size,module,attributed_by,run
 0x001d0d10,AProjector_Destroy,21,Engine,class package,1946
 0x001d0d50,deleting_dtor_Projector,33,Engine,class package,1947
 0x001d0d80,dtor_Projector,79,Engine,class package,1948
-0x001d0de0,Core_UnClass,4210,Core,name prefix,733
+0x001d0de0,Core_UnClass,4210,Core,name prefix,799
 0x001d1e60,FUN_001d1e60,36,(unnamed),unattributed,2435
 0x001d2160,FUN_001d2160,68,(unnamed),unattributed,2436
 0x001d21b0,FUN_001d21b0,1128,(unnamed),unattributed,2437
@@ -6081,7 +6081,7 @@ address,name,size,module,attributed_by,run
 0x001d37d0,FUN_001d37d0,793,(unnamed),unattributed,2446
 0x001d3af0,FUN_001d3af0,79,(unnamed),unattributed,2447
 0x001d3b40,FUN_001d3b40,118,(unnamed),unattributed,2448
-0x001d3bc0,Core_UnTemplate,150,Core,name prefix,734
+0x001d3bc0,Core_UnTemplate,150,Core,name prefix,800
 0x001d3c60,FUN_001d3c60,65,(unnamed),unattributed,2449
 0x001d3cb0,FUN_001d3cb0,248,(unnamed),unattributed,2450
 0x001d3db0,FUN_001d3db0,110,(unnamed),unattributed,2451
@@ -6113,12 +6113,12 @@ address,name,size,module,attributed_by,run
 0x001d6b60,FUN_001d6b60,667,(unnamed),unattributed,2476
 0x001d6e00,FUN_001d6e00,5119,(unnamed),unattributed,2477
 0x001d8200,FUN_001d8200,2005,(unnamed),unattributed,2478
-0x001d89e0,Core_UnClass,549,Core,name prefix,735
-0x001d8c10,Core_UnClass,1076,Core,name prefix,736
-0x001d9050,Core_UnClass,492,Core,name prefix,737
+0x001d89e0,Core_UnClass,549,Core,name prefix,801
+0x001d8c10,Core_UnClass,1076,Core,name prefix,802
+0x001d9050,Core_UnClass,492,Core,name prefix,803
 0x001d9240,FUN_001d9240,90,(unnamed),unattributed,2479
 0x001d92a0,FUN_001d92a0,90,(unnamed),unattributed,2480
-0x001d9300,Core_UnClass,488,Core,name prefix,738
+0x001d9300,Core_UnClass,488,Core,name prefix,804
 0x001d94f0,FUN_001d94f0,1407,(unnamed),unattributed,2481
 0x001d9a70,FUN_001d9a70,1067,(unnamed),unattributed,2482
 0x001d9ea0,FUN_001d9ea0,113,(unnamed),unattributed,2483
@@ -6131,7 +6131,7 @@ address,name,size,module,attributed_by,run
 0x001daed0,Engine_UnRender,4081,Engine,name prefix,1953
 0x001dbed0,FUN_001dbed0,102,(unnamed),unattributed,2488
 0x001dbf40,FUN_001dbf40,143,(unnamed),unattributed,2489
-0x001dbfd0,Core_UnClass,5076,Core,name prefix,739
+0x001dbfd0,Core_UnClass,5076,Core,name prefix,805
 0x001dd3b0,Engine_UnRender,1597,Engine,name prefix,1954
 0x001dd9f0,FUN_001dd9f0,99,(unnamed),unattributed,2490
 0x001dda60,FUN_001dda60,85,(unnamed),unattributed,2491
@@ -6200,7 +6200,7 @@ address,name,size,module,attributed_by,run
 0x001ea360,FUN_001ea360,51,(unnamed),unattributed,2534
 0x001ea3a0,FUN_001ea3a0,149,(unnamed),unattributed,2535
 0x001ea4a0,FUN_001ea4a0,92,(unnamed),unattributed,2536
-0x001ea500,Core_UnClass,118,Core,name prefix,740
+0x001ea500,Core_UnClass,118,Core,name prefix,806
 0x001ea580,FUN_001ea580,274,(unnamed),unattributed,2537
 0x001ea6a0,Engine_UnRenderLight,916,Engine,name prefix,1969
 0x001eaa40,FUN_001eaa40,112,(unnamed),unattributed,2538
@@ -6249,11 +6249,11 @@ address,name,size,module,attributed_by,run
 0x001ec2a0,ctor_IndexBuffer,29,Engine,class package,1985
 0x001ec2c0,deleting_dtor_IndexBuffer,33,Engine,class package,1986
 0x001ec2f0,dtor_IndexBuffer,92,Engine,class package,1987
-0x001ec350,Core_UnTemplate,171,Core,name prefix,741
-0x001ec400,Core_UnTemplate,171,Core,name prefix,742
-0x001ec4b0,Core_UnTemplate,171,Core,name prefix,743
-0x001ec560,Core_UnTemplate,171,Core,name prefix,744
-0x001ec610,Core_UnTemplate,171,Core,name prefix,745
+0x001ec350,Core_UnTemplate,171,Core,name prefix,807
+0x001ec400,Core_UnTemplate,171,Core,name prefix,808
+0x001ec4b0,Core_UnTemplate,171,Core,name prefix,809
+0x001ec560,Core_UnTemplate,171,Core,name prefix,810
+0x001ec610,Core_UnTemplate,171,Core,name prefix,811
 0x001ec6c0,FUN_001ec6c0,249,(unnamed),unattributed,2557
 0x001ec7c0,ctor_VertexBuffer,46,Engine,class package,1988
 0x001ec7f0,VertexBuffer_vt31,7,Engine,class package,1989
@@ -6295,12 +6295,12 @@ address,name,size,module,attributed_by,run
 0x001ed510,FUN_001ed510,1305,(unnamed),unattributed,2566
 0x001eda30,FUN_001eda30,1705,(unnamed),unattributed,2567
 0x001ee0e0,FUN_001ee0e0,1456,(unnamed),unattributed,2568
-0x001ee690,Core_UnTemplate,10145,Core,name prefix,746
-0x001f0e60,Core_UnObjBas,131,Core,name prefix,747
+0x001ee690,Core_UnTemplate,10145,Core,name prefix,812
+0x001f0e60,Core_UnObjBas,131,Core,name prefix,813
 0x001f0ef0,FUN_001f0ef0,576,(unnamed),unattributed,2569
 0x001f1130,FUN_001f1130,619,(unnamed),unattributed,2569
 0x001f13a0,FUN_001f13a0,152,(unnamed),unattributed,2570
-0x001f1440,Core_UnTemplate,150,Core,name prefix,748
+0x001f1440,Core_UnTemplate,150,Core,name prefix,814
 0x001f14e0,FUN_001f14e0,487,(unnamed),unattributed,2571
 0x001f16d0,FUN_001f16d0,110,(unnamed),unattributed,2572
 0x001f1740,FUN_001f1740,13,(unnamed),unattributed,2573
@@ -6335,8 +6335,8 @@ address,name,size,module,attributed_by,run
 0x001f5eb0,FUN_001f5eb0,35,(unnamed),unattributed,2599
 0x001f5ee0,FUN_001f5ee0,88,(unnamed),unattributed,2600
 0x001f5f70,FUN_001f5f70,133,(unnamed),unattributed,2601
-0x001f6000,Core_UnTemplate,666,Core,name prefix,749
-0x001f6313,Core_UnTemplate,774,Core,name prefix,750
+0x001f6000,Core_UnTemplate,666,Core,name prefix,815
+0x001f6313,Core_UnTemplate,774,Core,name prefix,816
 0x001f6620,Engine_UnRenderUtil,2598,Engine,name prefix,2018
 0x001f7050,FUN_001f7050,112,(unnamed),unattributed,2602
 0x001f70c0,FUN_001f70c0,82,(unnamed),unattributed,2602
@@ -6347,26 +6347,26 @@ address,name,size,module,attributed_by,run
 0x001f76b0,FUN_001f76b0,912,(unnamed),unattributed,2606
 0x001f7a70,FUN_001f7a70,339,(unnamed),unattributed,2607
 0x001f7bd0,FUN_001f7bd0,222,(unnamed),unattributed,2608
-0x001f7cb0,Core_UnObjBas,131,Core,name prefix,751
-0x001f7d40,Core_UnTemplate,171,Core,name prefix,752
+0x001f7cb0,Core_UnObjBas,131,Core,name prefix,817
+0x001f7d40,Core_UnTemplate,171,Core,name prefix,818
 0x001f7df0,FUN_001f7df0,308,(unnamed),unattributed,2609
-0x001f7f30,Core_UnTemplate,171,Core,name prefix,753
-0x001f7fe0,Core_UnTemplate,171,Core,name prefix,754
+0x001f7f30,Core_UnTemplate,171,Core,name prefix,819
+0x001f7fe0,Core_UnTemplate,171,Core,name prefix,820
 0x001f8090,FUN_001f8090,32,(unnamed),unattributed,2610
-0x001f80e0,Core_UnMath,732,Core,name prefix,755
+0x001f80e0,Core_UnMath,732,Core,name prefix,821
 0x001f83c0,FUN_001f83c0,66,(unnamed),unattributed,2611
 0x001f8440,FUN_001f8440,125,(unnamed),unattributed,2612
-0x001f84c0,Core_UnMath,812,Core,name prefix,756
+0x001f84c0,Core_UnMath,812,Core,name prefix,822
 0x001f87f0,FUN_001f87f0,1184,(unnamed),unattributed,2613
-0x001f8c90,Core_UnMath,1161,Core,name prefix,757
+0x001f8c90,Core_UnMath,1161,Core,name prefix,823
 0x001f9120,FUN_001f9120,664,(unnamed),unattributed,2614
 0x001f93c0,FUN_001f93c0,977,(unnamed),unattributed,2615
 0x001f97a0,FUN_001f97a0,602,(unnamed),unattributed,2616
 0x001f9a00,Engine_UnRenderVisibility,3235,Engine,name prefix,2019
 0x001fa6b0,Engine_UnRenderVisibility,2000,Engine,name prefix,2020
-0x001fae80,Core_UnMath,6055,Core,name prefix,758
+0x001fae80,Core_UnMath,6055,Core,name prefix,824
 0x001fc630,FUN_001fc630,4633,(unnamed),unattributed,2617
-0x001fd850,Core_UnMath,11368,Core,name prefix,759
+0x001fd850,Core_UnMath,11368,Core,name prefix,825
 0x002004c0,FUN_002004c0,7,(unnamed),unattributed,2618
 0x002004f0,FUN_002004f0,85,(unnamed),unattributed,2619
 0x00200550,FUN_00200550,70,(unnamed),unattributed,2620
@@ -6376,8 +6376,8 @@ address,name,size,module,attributed_by,run
 0x002007a0,FUN_002007a0,33,(unnamed),unattributed,2624
 0x002007d0,FUN_002007d0,357,(unnamed),unattributed,2625
 0x00200940,FUN_00200940,676,(unnamed),unattributed,2626
-0x00200bf0,Core_UnTemplate,171,Core,name prefix,760
-0x00200ca0,Core_UnTemplate,171,Core,name prefix,761
+0x00200bf0,Core_UnTemplate,171,Core,name prefix,826
+0x00200ca0,Core_UnTemplate,171,Core,name prefix,827
 0x00200d50,FUN_00200d50,78,(unnamed),unattributed,2627
 0x00200da0,FUN_00200da0,73,(unnamed),unattributed,2628
 0x00200df0,FUN_00200df0,66,(unnamed),unattributed,2629
@@ -6387,7 +6387,7 @@ address,name,size,module,attributed_by,run
 0x00201550,FUN_00201550,269,(unnamed),unattributed,2633
 0x00201660,FUN_00201660,418,(unnamed),unattributed,2634
 0x00201810,Engine_UnRoute,954,Engine,name prefix,2021
-0x00201bd0,Core_UnClass,1089,Core,name prefix,762
+0x00201bd0,Core_UnClass,1089,Core,name prefix,828
 0x00202020,FUN_00202020,5708,(unnamed),unattributed,2635
 0x00203670,FUN_00203670,187,(unnamed),unattributed,2636
 0x00203730,FUN_00203730,48,(unnamed),unattributed,2637
@@ -6476,7 +6476,7 @@ address,name,size,module,attributed_by,run
 0x00207640,FUN_00207640,392,(unnamed),unattributed,2661
 0x002077d0,FUN_002077d0,264,(unnamed),unattributed,2662
 0x002078e0,FUN_002078e0,264,(unnamed),unattributed,2663
-0x002079f0,Core_UnObjBas,4609,Core,name prefix,763
+0x002079f0,Core_UnObjBas,4609,Core,name prefix,829
 0x00208c10,FUN_00208c10,1090,(unnamed),unattributed,2664
 0x00209130,FUN_00209130,264,(unnamed),unattributed,2665
 0x00209240,FUN_00209240,157,(unnamed),unattributed,2666
@@ -6524,8 +6524,8 @@ address,name,size,module,attributed_by,run
 0x0020b8d0,ctor_SubActionFade,18,Engine,class package,2094
 0x0020b8f0,deleting_dtor_SubActionFade,33,Engine,class package,2095
 0x0020b920,dtor_SubActionFade,79,Engine,class package,2096
-0x0020b970,Core_UnTemplate,171,Core,name prefix,764
-0x0020ba20,Core_UnTemplate,171,Core,name prefix,765
+0x0020b970,Core_UnTemplate,171,Core,name prefix,830
+0x0020ba20,Core_UnTemplate,171,Core,name prefix,831
 0x0020bb90,dtor_MatAction,118,Engine,class package,2097
 0x0020bc10,deleting_dtor_MatAction,33,Engine,class package,2098
 0x0020bc40,dtor_ActionPause,79,Engine,class package,2099
@@ -6554,7 +6554,7 @@ address,name,size,module,attributed_by,run
 0x0020c300,FUN_0020c300,128,(unnamed),unattributed,2681
 0x0020c380,AActor_execResetStaticFilterState,54,Engine,class package,2118
 0x0020c3c0,AActor_execShouldBeHidden,70,Engine,class package,2119
-0x0020c410,Core_UnObj,5,Core,name prefix,766
+0x0020c410,Core_UnObj,5,Core,name prefix,832
 0x0020c420,ALevelInfo_execDetailChange,96,Engine,class package,2120
 0x0020c480,ALevelInfo_execUpdateDistanceFogLOD,92,Engine,class package,2120
 0x0020c4e0,ALevelInfo_execIsDemoBuild,58,Engine,class package,2121
@@ -6569,9 +6569,9 @@ address,name,size,module,attributed_by,run
 0x0020ca60,AActor_CheckAnimFinished,88,Engine,class package,2128
 0x0020cac0,AController_CheckAnimFinished,108,Engine,class package,2129
 0x0020cb30,execFinishInterpolation,63,(dispatch: declared),dispatch name,225
-0x0020cb70,Native_384,73,(dispatch: slot only),GNatives slot,78
-0x0020cbc0,Native_385,40,(dispatch: slot only),GNatives slot,79
-0x0020cbf0,Native_302,25,(dispatch: slot only),GNatives slot,80
+0x0020cb70,Native_384,73,(dispatch: slot only),GNatives slot,10
+0x0020cbc0,Native_385,40,(dispatch: slot only),GNatives slot,11
+0x0020cbf0,Native_302,25,(dispatch: slot only),GNatives slot,12
 0x0020cc10,execPlayAnim,230,(dispatch: declared),dispatch name,226
 0x0020cd00,execLoopAnim,230,(dispatch: declared),dispatch name,227
 0x0020cdf0,execTweenAnim,187,(dispatch: declared),dispatch name,228
@@ -6734,7 +6734,7 @@ address,name,size,module,attributed_by,run
 0x00219440,ctor_HUD,411,Engine,class package,2234
 0x002195e0,FUN_002195e0,155,(unnamed),unattributed,2690
 0x00219680,FUN_00219680,133,(unnamed),unattributed,2691
-0x00219710,Core_UnObjBas,131,Core,name prefix,767
+0x00219710,Core_UnObjBas,131,Core,name prefix,833
 0x002197a0,FUN_002197a0,105,(unnamed),unattributed,2692
 0x00219810,FUN_00219810,258,(unnamed),unattributed,2693
 0x00219920,FUN_00219920,220,(unnamed),unattributed,2694
@@ -6760,7 +6760,7 @@ address,name,size,module,attributed_by,run
 0x0021ada0,ASecurity_execNativePerform,2091,Engine,class package,2247
 0x0021b5f0,ASecurity_execLocalPerform,3903,Engine,class package,2248
 0x0021c550,Engine_UnSecurity,180,Engine,name prefix,2249
-0x0021c610,Core_UnObjBas,87,Core,name prefix,768
+0x0021c610,Core_UnObjBas,87,Core,name prefix,834
 0x0021c670,FUN_0021c670,197,(unnamed),unattributed,2700
 0x0021c740,ctor_Security,92,Engine,class package,2250
 0x0021c7a0,deleting_dtor_Security,33,Engine,class package,2251
@@ -6978,7 +6978,7 @@ address,name,size,module,attributed_by,run
 0x0022d9f0,Engine_UnSkeletalMesh,183,Engine,name prefix,2359
 0x0022dab0,USkeletalMeshInstance_UpdateAnimation,1489,Engine,class package,2360
 0x0022e090,USkeletalMeshInstance_GetFrame,14705,Engine,class package,2361
-0x00231a10,Core_UnObjBas,21713,Core,name prefix,769
+0x00231a10,Core_UnObjBas,21713,Core,name prefix,835
 0x00236ef0,AnimNotify_Effect_vt30,742,Engine,class package,2362
 0x002371e0,AnimNotify_LIPSinc_vt30,126,Engine,class package,2363
 0x00237260,FUN_00237260,78,(unnamed),unattributed,2800
@@ -6995,13 +6995,13 @@ address,name,size,module,attributed_by,run
 0x00237710,FUN_00237710,347,(unnamed),unattributed,2811
 0x00237870,FUN_00237870,8,(unnamed),unattributed,2812
 0x00237880,FUN_00237880,203,(unnamed),unattributed,2813
-0x00237950,Core_UnTemplate,191,Core,name prefix,770
-0x00237a10,Core_UnTemplate,5,Core,name prefix,771
+0x00237950,Core_UnTemplate,191,Core,name prefix,836
+0x00237a10,Core_UnTemplate,5,Core,name prefix,837
 0x00237a20,FUN_00237a20,222,(unnamed),unattributed,2814
 0x00237b00,FUN_00237b00,249,(unnamed),unattributed,2815
-0x00237c00,Core_UnTemplate,171,Core,name prefix,772
+0x00237c00,Core_UnTemplate,171,Core,name prefix,838
 0x00237cb0,FUN_00237cb0,249,(unnamed),unattributed,2816
-0x00237db0,Core_UnTemplate,171,Core,name prefix,773
+0x00237db0,Core_UnTemplate,171,Core,name prefix,839
 0x00237e60,FUN_00237e60,322,(unnamed),unattributed,2817
 0x00237fb0,FUN_00237fb0,110,(unnamed),unattributed,2818
 0x00238020,FUN_00238020,100,(unnamed),unattributed,2819
@@ -7012,35 +7012,35 @@ address,name,size,module,attributed_by,run
 0x00238380,FUN_00238380,90,(unnamed),unattributed,2824
 0x002383e0,FUN_002383e0,69,(unnamed),unattributed,2825
 0x00238430,FUN_00238430,350,(unnamed),unattributed,2826
-0x00238590,Core_UnTemplate,171,Core,name prefix,774
+0x00238590,Core_UnTemplate,171,Core,name prefix,840
 0x00238640,FUN_00238640,265,(unnamed),unattributed,2827
-0x00238750,Core_UnTemplate,174,Core,name prefix,775
+0x00238750,Core_UnTemplate,174,Core,name prefix,841
 0x00238800,FUN_00238800,268,(unnamed),unattributed,2828
-0x00238910,Core_UnTemplate,171,Core,name prefix,776
+0x00238910,Core_UnTemplate,171,Core,name prefix,842
 0x002389c0,FUN_002389c0,334,(unnamed),unattributed,2829
-0x00238b10,Core_UnTemplate,171,Core,name prefix,777
+0x00238b10,Core_UnTemplate,171,Core,name prefix,843
 0x00238bc0,FUN_00238bc0,249,(unnamed),unattributed,2830
-0x00238cc0,Core_UnTemplate,171,Core,name prefix,778
+0x00238cc0,Core_UnTemplate,171,Core,name prefix,844
 0x00238d70,FUN_00238d70,222,(unnamed),unattributed,2831
 0x00238e50,FUN_00238e50,348,(unnamed),unattributed,2832
-0x00238fb0,Core_UnTemplate,171,Core,name prefix,779
+0x00238fb0,Core_UnTemplate,171,Core,name prefix,845
 0x00239060,FUN_00239060,251,(unnamed),unattributed,2833
 0x00239160,FUN_00239160,249,(unnamed),unattributed,2834
-0x00239260,Core_UnTemplate,171,Core,name prefix,780
+0x00239260,Core_UnTemplate,171,Core,name prefix,846
 0x00239310,FUN_00239310,249,(unnamed),unattributed,2835
-0x00239410,Core_UnTemplate,171,Core,name prefix,781
+0x00239410,Core_UnTemplate,171,Core,name prefix,847
 0x002394c0,FUN_002394c0,265,(unnamed),unattributed,2836
 0x002395d0,FUN_002395d0,306,(unnamed),unattributed,2837
-0x00239710,Core_UnTemplate,171,Core,name prefix,782
+0x00239710,Core_UnTemplate,171,Core,name prefix,848
 0x002397c0,FUN_002397c0,32,(unnamed),unattributed,2838
 0x002397e0,FUN_002397e0,108,(unnamed),unattributed,2838
-0x00239850,Core_UnTemplate,171,Core,name prefix,783
+0x00239850,Core_UnTemplate,171,Core,name prefix,849
 0x00239900,FUN_00239900,265,(unnamed),unattributed,2839
-0x00239a10,Core_UnTemplate,171,Core,name prefix,784
-0x00239ac0,Core_UnTemplate,171,Core,name prefix,785
+0x00239a10,Core_UnTemplate,171,Core,name prefix,850
+0x00239ac0,Core_UnTemplate,171,Core,name prefix,851
 0x00239b70,FUN_00239b70,279,(unnamed),unattributed,2840
 0x00239c90,FUN_00239c90,90,(unnamed),unattributed,2841
-0x00239cf0,Core_UnTemplate,150,Core,name prefix,786
+0x00239cf0,Core_UnTemplate,150,Core,name prefix,852
 0x00239d90,FUN_00239d90,77,(unnamed),unattributed,2842
 0x00239de0,FUN_00239de0,52,(unnamed),unattributed,2843
 0x00239e20,FUN_00239e20,97,(unnamed),unattributed,2844
@@ -7084,8 +7084,8 @@ address,name,size,module,attributed_by,run
 0x0023b550,FUN_0023b550,350,(unnamed),unattributed,2880
 0x0023b6b0,FUN_0023b6b0,71,(unnamed),unattributed,2881
 0x0023b700,FUN_0023b700,343,(unnamed),unattributed,2882
-0x0023b860,Core_UnTemplate,150,Core,name prefix,787
-0x0023b900,Core_UnTemplate,150,Core,name prefix,788
+0x0023b860,Core_UnTemplate,150,Core,name prefix,853
+0x0023b900,Core_UnTemplate,150,Core,name prefix,854
 0x0023b9a0,FUN_0023b9a0,65,(unnamed),unattributed,2883
 0x0023b9f0,FUN_0023b9f0,77,(unnamed),unattributed,2884
 0x0023ba40,FUN_0023ba40,234,(unnamed),unattributed,2885
@@ -7099,7 +7099,7 @@ address,name,size,module,attributed_by,run
 0x0023be40,FUN_0023be40,110,(unnamed),unattributed,2890
 0x0023beb0,FUN_0023beb0,277,(unnamed),unattributed,2891
 0x0023bfd0,FUN_0023bfd0,59,(unnamed),unattributed,2892
-0x0023c010,Core_UnTemplate,150,Core,name prefix,789
+0x0023c010,Core_UnTemplate,150,Core,name prefix,855
 0x0023c0b0,FUN_0023c0b0,65,(unnamed),unattributed,2893
 0x0023c110,FUN_0023c110,284,(unnamed),unattributed,2894
 0x0023c230,FUN_0023c230,249,(unnamed),unattributed,2895
@@ -7107,11 +7107,11 @@ address,name,size,module,attributed_by,run
 0x0023c3b0,FUN_0023c3b0,353,(unnamed),unattributed,2897
 0x0023c520,FUN_0023c520,110,(unnamed),unattributed,2898
 0x0023c590,FUN_0023c590,251,(unnamed),unattributed,2899
-0x0023c690,Core_UnTemplate,150,Core,name prefix,790
+0x0023c690,Core_UnTemplate,150,Core,name prefix,856
 0x0023c730,FUN_0023c730,65,(unnamed),unattributed,2900
-0x0023c780,Core_UnTemplate,158,Core,name prefix,791
+0x0023c780,Core_UnTemplate,158,Core,name prefix,857
 0x0023c820,FUN_0023c820,71,(unnamed),unattributed,2901
-0x0023c870,Core_UnTemplate,150,Core,name prefix,792
+0x0023c870,Core_UnTemplate,150,Core,name prefix,858
 0x0023c910,FUN_0023c910,189,(unnamed),unattributed,2902
 0x0023c9d0,FUN_0023c9d0,110,(unnamed),unattributed,2903
 0x0023ca40,FUN_0023ca40,251,(unnamed),unattributed,2904
@@ -7149,14 +7149,14 @@ address,name,size,module,attributed_by,run
 0x00240000,FUN_00240000,688,(unnamed),unattributed,2920
 0x002402b0,USkeletalMeshInstance_MeshBuildBounds,648,Engine,class package,2383
 0x00240540,FUN_00240540,1009,(unnamed),unattributed,2921
-0x00240940,Core_UnTemplate,1748,Core,name prefix,793
+0x00240940,Core_UnTemplate,1748,Core,name prefix,859
 0x00241020,FUN_00241020,2433,(unnamed),unattributed,2922
 0x002419e0,FUN_002419e0,229,(unnamed),unattributed,2923
 0x00241ad0,FUN_00241ad0,924,(unnamed),unattributed,2924
 0x00241e70,USkeletalMesh_ReconstructRawMesh,2184,Engine,class package,2384
 0x00242700,USkeletalMesh_GenerateLodModel,1358,Engine,class package,2385
 0x00242c50,MeshAnimation_vt38,468,Engine,class package,2386
-0x00242e30,Core_UnTemplate,3785,Core,name prefix,794
+0x00242e30,Core_UnTemplate,3785,Core,name prefix,860
 0x00243d00,MeshAnimation_vt37,891,Engine,class package,2387
 0x00244080,FUN_00244080,53,(unnamed),unattributed,2925
 0x002440c0,FUN_002440c0,94,(unnamed),unattributed,2926
@@ -7164,15 +7164,15 @@ address,name,size,module,attributed_by,run
 0x002441f0,FUN_002441f0,67,(unnamed),unattributed,2928
 0x00244240,FUN_00244240,49,(unnamed),unattributed,2929
 0x00244280,FUN_00244280,507,(unnamed),unattributed,2930
-0x00244480,Core_UnTemplate,171,Core,name prefix,795
+0x00244480,Core_UnTemplate,171,Core,name prefix,861
 0x00244530,FUN_00244530,8,(unnamed),unattributed,2931
 0x00244540,FUN_00244540,670,(unnamed),unattributed,2932
 0x002447e0,FUN_002447e0,115,(unnamed),unattributed,2933
 0x00244860,FUN_00244860,115,(unnamed),unattributed,2934
-0x002448e0,Core_UnTemplate,5,Core,name prefix,796
-0x002448f0,Core_UnTemplate,150,Core,name prefix,797
+0x002448e0,Core_UnTemplate,5,Core,name prefix,862
+0x002448f0,Core_UnTemplate,150,Core,name prefix,863
 0x00244990,FUN_00244990,110,(unnamed),unattributed,2935
-0x00244a00,Core_UnTemplate,150,Core,name prefix,798
+0x00244a00,Core_UnTemplate,150,Core,name prefix,864
 0x00244aa0,FUN_00244aa0,110,(unnamed),unattributed,2936
 0x00244b10,FUN_00244b10,264,(unnamed),unattributed,2937
 0x00244c20,USparkEmitter_PostEditChange,31,Engine,class package,2388
@@ -7182,8 +7182,8 @@ address,name,size,module,attributed_by,run
 0x00244eb0,USparkEmitter_CleanUp,31,Engine,class package,2392
 0x00244ed0,SparkEmitter_vt39,935,Engine,class package,2393
 0x00245280,Engine_UnSparkEmitter,179,Engine,name prefix,2394
-0x00245340,Core_UnTemplate,171,Core,name prefix,799
-0x002453f0,Core_UnTemplate,171,Core,name prefix,800
+0x00245340,Core_UnTemplate,171,Core,name prefix,865
+0x002453f0,Core_UnTemplate,171,Core,name prefix,866
 0x002454c0,FUN_002454c0,96,(unnamed),unattributed,2938
 0x00245520,ctor_SparkEmitter,18,Engine,class package,2395
 0x00245540,deleting_dtor_SparkEmitter,33,Engine,class package,2396
@@ -7196,7 +7196,7 @@ address,name,size,module,attributed_by,run
 0x00245c50,SpriteEmitter_vt40,7160,Engine,class package,2401
 0x00247870,SpriteEmitter_vt39,927,Engine,class package,2402
 0x00247c10,Engine_UnSpriteEmitter,179,Engine,name prefix,2403
-0x00247cd0,Core_UnTemplate,171,Core,name prefix,801
+0x00247cd0,Core_UnTemplate,171,Core,name prefix,867
 0x00247d90,FUN_00247d90,96,(unnamed),unattributed,2941
 0x00247e20,FUN_00247e20,50,(unnamed),unattributed,2942
 0x00247eb0,ctor_SpriteEmitter,18,Engine,class package,2404
@@ -7214,11 +7214,11 @@ address,name,size,module,attributed_by,run
 0x00249300,FUN_00249300,254,(unnamed),unattributed,2948
 0x00249400,FUN_00249400,178,(unnamed),unattributed,2949
 0x002494c0,FUN_002494c0,77,(unnamed),unattributed,2950
-0x00249510,Core_UnTemplate,150,Core,name prefix,802
+0x00249510,Core_UnTemplate,150,Core,name prefix,868
 0x002495b0,FUN_002495b0,110,(unnamed),unattributed,2951
 0x00249620,FUN_00249620,65,(unnamed),unattributed,2952
 0x00249670,FUN_00249670,65,(unnamed),unattributed,2953
-0x002496c0,Core_UnTemplate,150,Core,name prefix,803
+0x002496c0,Core_UnTemplate,150,Core,name prefix,869
 0x00249760,FUN_00249760,110,(unnamed),unattributed,2954
 0x002497d0,FUN_002497d0,101,(unnamed),unattributed,2955
 0x00249840,FUN_00249840,94,(unnamed),unattributed,2956
@@ -7258,24 +7258,24 @@ address,name,size,module,attributed_by,run
 0x0024cba0,FUN_0024cba0,209,(unnamed),unattributed,2972
 0x0024cc80,FUN_0024cc80,16,(unnamed),unattributed,2973
 0x0024cc90,FUN_0024cc90,409,(unnamed),unattributed,2973
-0x0024ce30,Core_UnTemplate,171,Core,name prefix,804
+0x0024ce30,Core_UnTemplate,171,Core,name prefix,870
 0x0024cee0,FUN_0024cee0,265,(unnamed),unattributed,2974
 0x0024cff0,FUN_0024cff0,251,(unnamed),unattributed,2975
-0x0024d0f0,Core_UnTemplate,171,Core,name prefix,805
+0x0024d0f0,Core_UnTemplate,171,Core,name prefix,871
 0x0024d1a0,FUN_0024d1a0,265,(unnamed),unattributed,2976
-0x0024d2b0,Core_UnTemplate,171,Core,name prefix,806
+0x0024d2b0,Core_UnTemplate,171,Core,name prefix,872
 0x0024d360,FUN_0024d360,464,(unnamed),unattributed,2977
-0x0024d530,Core_UnTemplate,171,Core,name prefix,807
+0x0024d530,Core_UnTemplate,171,Core,name prefix,873
 0x0024d5e0,FUN_0024d5e0,340,(unnamed),unattributed,2978
-0x0024d740,Core_UnTemplate,174,Core,name prefix,808
+0x0024d740,Core_UnTemplate,174,Core,name prefix,874
 0x0024d7f0,FUN_0024d7f0,268,(unnamed),unattributed,2979
-0x0024d900,Core_UnTemplate,171,Core,name prefix,809
+0x0024d900,Core_UnTemplate,171,Core,name prefix,875
 0x0024d9b0,FUN_0024d9b0,249,(unnamed),unattributed,2980
-0x0024dab0,Core_UnTemplate,171,Core,name prefix,810
+0x0024dab0,Core_UnTemplate,171,Core,name prefix,876
 0x0024db60,FUN_0024db60,349,(unnamed),unattributed,2981
-0x0024dcc0,Core_UnTemplate,171,Core,name prefix,811
+0x0024dcc0,Core_UnTemplate,171,Core,name prefix,877
 0x0024dd70,FUN_0024dd70,322,(unnamed),unattributed,2982
-0x0024dec0,Core_UnTemplate,171,Core,name prefix,812
+0x0024dec0,Core_UnTemplate,171,Core,name prefix,878
 0x0024df70,FUN_0024df70,366,(unnamed),unattributed,2983
 0x0024e0e0,FUN_0024e0e0,65,(unnamed),unattributed,2984
 0x0024e130,FUN_0024e130,8,(unnamed),unattributed,2985
@@ -7291,7 +7291,7 @@ address,name,size,module,attributed_by,run
 0x0024e530,FUN_0024e530,69,(unnamed),unattributed,2995
 0x0024e580,FUN_0024e580,352,(unnamed),unattributed,2996
 0x0024e6e0,FUN_0024e6e0,313,(unnamed),unattributed,2996
-0x0024e820,Core_UnTemplate,150,Core,name prefix,813
+0x0024e820,Core_UnTemplate,150,Core,name prefix,879
 0x0024e8c0,FUN_0024e8c0,65,(unnamed),unattributed,2997
 0x0024e910,ctor_DecoCollideActor,18,Engine,class package,2425
 0x0024e930,deleting_dtor_DecoCollideActor,33,Engine,class package,2426
@@ -7302,9 +7302,9 @@ address,name,size,module,attributed_by,run
 0x0024ea50,FUN_0024ea50,110,(unnamed),unattributed,2998
 0x0024eac0,FUN_0024eac0,110,(unnamed),unattributed,2999
 0x0024eb30,FUN_0024eb30,265,(unnamed),unattributed,3000
-0x0024ec40,Core_UnTemplate,150,Core,name prefix,814
+0x0024ec40,Core_UnTemplate,150,Core,name prefix,880
 0x0024ece0,FUN_0024ece0,65,(unnamed),unattributed,3001
-0x0024ed30,Core_UnTemplate,150,Core,name prefix,815
+0x0024ed30,Core_UnTemplate,150,Core,name prefix,881
 0x0024edd0,FUN_0024edd0,65,(unnamed),unattributed,3002
 0x0024ee40,ctor_StaticMeshInstance,86,Engine,class package,2431
 0x0024eea0,deleting_dtor_StaticMeshInstance,33,Engine,class package,2432
@@ -7322,10 +7322,10 @@ address,name,size,module,attributed_by,run
 0x0024f9d0,Engine_UnStaticMeshBuild,1331,Engine,name prefix,2437
 0x0024ff10,FUN_0024ff10,703,(unnamed),unattributed,3010
 0x002501d0,UStaticMesh_Build,6422,Engine,class package,2438
-0x00251b10,Core_UnTemplate,171,Core,name prefix,816
-0x00251bc0,Core_UnTemplate,171,Core,name prefix,817
-0x00251c70,Core_UnTemplate,171,Core,name prefix,818
-0x00251d20,Core_UnTemplate,150,Core,name prefix,819
+0x00251b10,Core_UnTemplate,171,Core,name prefix,882
+0x00251bc0,Core_UnTemplate,171,Core,name prefix,883
+0x00251c70,Core_UnTemplate,171,Core,name prefix,884
+0x00251d20,Core_UnTemplate,150,Core,name prefix,885
 0x00251dc0,FUN_00251dc0,110,(unnamed),unattributed,3011
 0x00251e30,StaticMesh_vt35,19,Engine,class package,2439
 0x00251e50,StaticMesh_vt34,315,Engine,class package,2440
@@ -7340,12 +7340,12 @@ address,name,size,module,attributed_by,run
 0x0025fa20,FUN_0025fa20,314,(unnamed),unattributed,3016
 0x0025fb60,FUN_0025fb60,304,(unnamed),unattributed,3017
 0x0025fc90,FUN_0025fc90,8,(unnamed),unattributed,3017
-0x0025fca0,Core_UnTemplate,171,Core,name prefix,820
-0x0025fd50,Core_UnObjBas,480,Core,name prefix,821
+0x0025fca0,Core_UnTemplate,171,Core,name prefix,886
+0x0025fd50,Core_UnObjBas,480,Core,name prefix,887
 0x0025ff30,FUN_0025ff30,5,(unnamed),unattributed,3018
 0x0025ff40,FUN_0025ff40,536,(unnamed),unattributed,3019
 0x00260160,FUN_00260160,161,(unnamed),unattributed,3020
-0x00260210,Core_UnTemplate,150,Core,name prefix,822
+0x00260210,Core_UnTemplate,150,Core,name prefix,888
 0x002602b0,FUN_002602b0,33,(unnamed),unattributed,3021
 0x002602e0,FUN_002602e0,80,(unnamed),unattributed,3022
 0x00260330,FUN_00260330,110,(unnamed),unattributed,3022
@@ -7374,7 +7374,7 @@ address,name,size,module,attributed_by,run
 0x00263590,Engine_UnSVehicle,180,Engine,name prefix,2456
 0x00263650,FUN_00263650,731,(unnamed),unattributed,3031
 0x00263930,Engine_UnSVehicle,179,Engine,name prefix,2457
-0x002639f0,Core_UnObjBas,131,Core,name prefix,823
+0x002639f0,Core_UnObjBas,131,Core,name prefix,889
 0x00263a90,ctor_SVehicleWheel,18,Engine,class package,2458
 0x00263ab0,deleting_dtor_SVehicleWheel,33,Engine,class package,2459
 0x00263ae0,dtor_SVehicleWheel,111,Engine,class package,2460
@@ -7433,7 +7433,7 @@ address,name,size,module,attributed_by,run
 0x0026c980,FUN_0026c980,682,(unnamed),unattributed,3070
 0x0026cc30,FUN_0026cc30,598,(unnamed),unattributed,3071
 0x0026ce90,FUN_0026ce90,160,(unnamed),unattributed,3072
-0x0026cf30,Core_UnObjBas,1894,Core,name prefix,824
+0x0026cf30,Core_UnObjBas,1894,Core,name prefix,890
 0x0026d6a0,FUN_0026d6a0,2236,(unnamed),unattributed,3073
 0x0026df60,FUN_0026df60,279,(unnamed),unattributed,3074
 0x0026e080,FUN_0026e080,5110,(unnamed),unattributed,3075
@@ -7460,7 +7460,7 @@ address,name,size,module,attributed_by,run
 0x00273e20,ATerrainInfo_PostEditChange,86,Engine,class package,2481
 0x00273e80,TerrainInfo_vt11,836,Engine,class package,2482
 0x002741d0,Engine_UnTerrain,182,Engine,name prefix,2483
-0x00274290,Core_UnObjBas,7133,Core,name prefix,825
+0x00274290,Core_UnObjBas,7133,Core,name prefix,891
 0x00275ed0,FUN_00275ed0,6,(unnamed),unattributed,3086
 0x00275ee0,FUN_00275ee0,110,(unnamed),unattributed,3087
 0x00275f50,ctor_TerrainPrimitive,18,Engine,class package,2484
@@ -7468,8 +7468,8 @@ address,name,size,module,attributed_by,run
 0x00275fa0,dtor_TerrainPrimitive,79,Engine,class package,2486
 0x00276080,FUN_00276080,2593,(unnamed),unattributed,3088
 0x00276ab0,FUN_00276ab0,8,(unnamed),unattributed,3089
-0x00276ac0,Core_UnTemplate,171,Core,name prefix,826
-0x00276b70,Core_UnTemplate,5,Core,name prefix,827
+0x00276ac0,Core_UnTemplate,171,Core,name prefix,892
+0x00276b70,Core_UnTemplate,5,Core,name prefix,893
 0x00276b80,FUN_00276b80,174,(unnamed),unattributed,3090
 0x00276c30,FUN_00276c30,814,(unnamed),unattributed,3091
 0x00276f60,FUN_00276f60,382,(unnamed),unattributed,3092
@@ -7478,34 +7478,34 @@ address,name,size,module,attributed_by,run
 0x002773b0,FUN_002773b0,87,(unnamed),unattributed,3095
 0x00277420,Engine_UnTerrain,1059,Engine,name prefix,2487
 0x00277850,FUN_00277850,13,(unnamed),unattributed,3096
-0x00277860,Core_UnTemplate,118,Core,name prefix,828
-0x002778e0,Core_UnTemplate,171,Core,name prefix,829
+0x00277860,Core_UnTemplate,118,Core,name prefix,894
+0x002778e0,Core_UnTemplate,171,Core,name prefix,895
 0x00277990,FUN_00277990,265,(unnamed),unattributed,3097
 0x00277aa0,FUN_00277aa0,249,(unnamed),unattributed,3098
 0x00277ba0,FUN_00277ba0,272,(unnamed),unattributed,3099
-0x00277cb0,Core_UnTemplate,174,Core,name prefix,830
-0x00277d60,Core_UnTemplate,171,Core,name prefix,831
-0x00277e10,Core_UnTemplate,171,Core,name prefix,832
+0x00277cb0,Core_UnTemplate,174,Core,name prefix,896
+0x00277d60,Core_UnTemplate,171,Core,name prefix,897
+0x00277e10,Core_UnTemplate,171,Core,name prefix,898
 0x00277ec0,FUN_00277ec0,265,(unnamed),unattributed,3100
-0x00277fd0,Core_UnTemplate,171,Core,name prefix,833
+0x00277fd0,Core_UnTemplate,171,Core,name prefix,899
 0x00278080,FUN_00278080,366,(unnamed),unattributed,3101
 0x002781f0,FUN_002781f0,8,(unnamed),unattributed,3102
-0x00278200,Core_UnTemplate,150,Core,name prefix,834
-0x002782a0,Core_UnTemplate,150,Core,name prefix,835
+0x00278200,Core_UnTemplate,150,Core,name prefix,900
+0x002782a0,Core_UnTemplate,150,Core,name prefix,901
 0x00278340,FUN_00278340,130,(unnamed),unattributed,3103
 0x002783d0,FUN_002783d0,6,(unnamed),unattributed,3104
 0x00278450,FUN_00278450,88,(unnamed),unattributed,3105
 0x00278510,FUN_00278510,8,(unnamed),unattributed,3106
-0x00278520,Core_UnTemplate,171,Core,name prefix,836
-0x002785d0,Core_UnTemplate,150,Core,name prefix,837
+0x00278520,Core_UnTemplate,171,Core,name prefix,902
+0x002785d0,Core_UnTemplate,150,Core,name prefix,903
 0x00278670,FUN_00278670,65,(unnamed),unattributed,3107
 0x002786c0,FUN_002786c0,110,(unnamed),unattributed,3108
 0x00278730,FUN_00278730,65,(unnamed),unattributed,3109
 0x00278780,FUN_00278780,110,(unnamed),unattributed,3110
 0x002787f0,FUN_002787f0,65,(unnamed),unattributed,3111
-0x00278840,Core_UnTemplate,150,Core,name prefix,838
+0x00278840,Core_UnTemplate,150,Core,name prefix,904
 0x002788e0,FUN_002788e0,65,(unnamed),unattributed,3112
-0x00278930,Core_UnTemplate,150,Core,name prefix,839
+0x00278930,Core_UnTemplate,150,Core,name prefix,905
 0x002789d0,FUN_002789d0,406,(unnamed),unattributed,3113
 0x00278b80,FUN_00278b80,374,(unnamed),unattributed,3114
 0x00278d00,FUN_00278d00,110,(unnamed),unattributed,3115
@@ -7523,7 +7523,7 @@ address,name,size,module,attributed_by,run
 0x00279340,deleting_dtor_TerrainSector,33,Engine,class package,2492
 0x00279370,dtor_TerrainSector,137,Engine,class package,2493
 0x00279400,FUN_00279400,283,(unnamed),unattributed,3123
-0x00279520,Core_UnTemplate,150,Core,name prefix,840
+0x00279520,Core_UnTemplate,150,Core,name prefix,906
 0x002795e0,FUN_002795e0,110,(unnamed),unattributed,3124
 0x00279650,FUN_00279650,65,(unnamed),unattributed,3125
 0x002796a0,ATerrainInfo_GetPrimitive,130,Engine,class package,2494
@@ -7588,7 +7588,7 @@ address,name,size,module,attributed_by,run
 0x0027ef40,FUN_0027ef40,75,(unnamed),unattributed,3150
 0x0027ef90,deleting_dtor_Cubemap,33,Engine,class package,2529
 0x0027efc0,dtor_Cubemap,79,Engine,class package,2530
-0x0027f010,Core_UnObjBas,87,Core,name prefix,841
+0x0027f010,Core_UnObjBas,87,Core,name prefix,907
 0x0027f090,Model_vt35,5,Engine,class package,2531
 0x0027f0a0,Model_vt32,23,Engine,class package,2532
 0x0027f0c0,Model_vt37,94,Engine,class package,2533
@@ -7602,7 +7602,7 @@ address,name,size,module,attributed_by,run
 0x002805c0,Engine_UnTrace,304,Engine,name prefix,2538
 0x002806f0,FUN_002806f0,646,(unnamed),unattributed,3154
 0x00280a80,FUN_00280a80,586,(unnamed),unattributed,3155
-0x00280cd0,Core_UnTemplate,680,Core,name prefix,842
+0x00280cd0,Core_UnTemplate,680,Core,name prefix,908
 0x00280f80,FUN_00280f80,419,(unnamed),unattributed,3156
 0x00281130,FUN_00281130,390,(unnamed),unattributed,3157
 0x002812c0,FUN_002812c0,594,(unnamed),unattributed,3158
@@ -7623,9 +7623,9 @@ address,name,size,module,attributed_by,run
 0x00283b60,Engine_UnTrailEmitter,179,Engine,name prefix,2546
 0x00283c20,FUN_00283c20,91,(unnamed),unattributed,3165
 0x00283c90,FUN_00283c90,322,(unnamed),unattributed,3166
-0x00283de0,Core_UnTemplate,171,Core,name prefix,843
-0x00283e90,Core_UnTemplate,171,Core,name prefix,844
-0x00283f40,Core_UnTemplate,171,Core,name prefix,845
+0x00283de0,Core_UnTemplate,171,Core,name prefix,909
+0x00283e90,Core_UnTemplate,171,Core,name prefix,910
+0x00283f40,Core_UnTemplate,171,Core,name prefix,911
 0x00284020,FUN_00284020,96,(unnamed),unattributed,3167
 0x00284080,ctor_TrailEmitter,18,Engine,class package,2547
 0x002840a0,FUN_002840a0,215,(unnamed),unattributed,3168
@@ -7709,7 +7709,7 @@ address,name,size,module,attributed_by,run
 0x0028f740,Engine_UnVoiceChat,180,Engine,name prefix,2596
 0x0028f800,Engine_UnVoiceChat,180,Engine,name prefix,2597
 0x0028f8c0,Engine_UnVoiceChat,183,Engine,name prefix,2598
-0x0028f980,Core_UnTemplate,171,Core,name prefix,846
+0x0028f980,Core_UnTemplate,171,Core,name prefix,912
 0x0028fa30,FUN_0028fa30,89,(unnamed),unattributed,3196
 0x0028faa0,ctor_PlayerChatManager,18,Engine,class package,2599
 0x0028fac0,deleting_dtor_PlayerChatManager,33,Engine,class package,2600
@@ -7717,7 +7717,7 @@ address,name,size,module,attributed_by,run
 0x0028fb40,ctor_VoiceChatRoom,18,Engine,class package,2602
 0x0028fb60,deleting_dtor_VoiceChatRoom,33,Engine,class package,2603
 0x0028fb90,dtor_VoiceChatRoom,111,Engine,class package,2604
-0x0028fc00,Core_UnTemplate,150,Core,name prefix,847
+0x0028fc00,Core_UnTemplate,150,Core,name prefix,913
 0x0028fcc0,FUN_0028fcc0,110,(unnamed),unattributed,3197
 0x0028fd40,ctor_VoiceChatReplicationInfo,128,Engine,class package,2605
 0x0028fdc0,deleting_dtor_VoiceChatReplicationInfo,33,Engine,class package,2605
@@ -7727,7 +7727,7 @@ address,name,size,module,attributed_by,run
 0x00290100,Engine_UnVolume,180,Engine,name prefix,2607
 0x002901c0,Engine_UnVolume,180,Engine,name prefix,2608
 0x00290280,Volume_vt76,1839,Engine,class package,2609
-0x002909b0,Core_UnTemplate,171,Core,name prefix,848
+0x002909b0,Core_UnTemplate,171,Core,name prefix,914
 0x00290a70,ctor_DecoVolumeObject,18,Engine,class package,2610
 0x00290a90,deleting_dtor_DecoVolumeObject,33,Engine,class package,2611
 0x00290ac0,dtor_DecoVolumeObject,79,Engine,class package,2612
@@ -7816,7 +7816,7 @@ address,name,size,module,attributed_by,run
 0x002964a0,FUN_002964a0,194,(unnamed),unattributed,3236
 0x00296570,FUN_00296570,397,(unnamed),unattributed,3237
 0x00296720,FUN_00296720,4116,(unnamed),unattributed,3238
-0x00297740,Core_UnTemplate,150,Core,name prefix,849
+0x00297740,Core_UnTemplate,150,Core,name prefix,915
 0x002977e0,FUN_002977e0,115,(unnamed),unattributed,3239
 0x00297860,FUN_00297860,110,(unnamed),unattributed,3240
 0x002978d0,FUN_002978d0,76,(unnamed),unattributed,3241
@@ -7858,8 +7858,8 @@ address,name,size,module,attributed_by,run
 0x002999e0,FUN_002999e0,214,(unnamed),unattributed,3263
 0x00299ac0,FUN_00299ac0,600,(unnamed),unattributed,3264
 0x00299d30,FUN_00299d30,516,(unnamed),unattributed,3265
-0x0029adc0,Core_UnClass,4482,Core,name prefix,850
-0x0029bf50,Core_UnClass,5689,Core,name prefix,851
+0x0029adc0,Core_UnClass,4482,Core,name prefix,916
+0x0029bf50,Core_UnClass,5689,Core,name prefix,917
 0x0029e970,FUN_0029e970,337,(unnamed),unattributed,3266
 0x0029ead0,FUN_0029ead0,421,(unnamed),unattributed,3267
 0x0029ec80,FUN_0029ec80,417,(unnamed),unattributed,3268
@@ -7868,8 +7868,8 @@ address,name,size,module,attributed_by,run
 0x002a002a,FUN_002a002a,4521,(unnamed),unattributed,3271
 0x002a11e0,FUN_002a11e0,107,(unnamed),unattributed,3272
 0x002a1260,FUN_002a1260,47,(unnamed),unattributed,3273
-0x002a1290,Core_UnClass,237,Core,name prefix,852
-0x002a1380,Core_UnObjBas,131,Core,name prefix,853
+0x002a1290,Core_UnClass,237,Core,name prefix,918
+0x002a1380,Core_UnObjBas,131,Core,name prefix,919
 0x002a1460,FUN_002a1460,1798,(unnamed),unattributed,3274
 0x002a1b70,FUN_002a1b70,1622,(unnamed),unattributed,3275
 0x002a21d0,FUN_002a21d0,95,(unnamed),unattributed,3276
@@ -7906,11 +7906,11 @@ address,name,size,module,attributed_by,run
 0x002aa610,FUN_002aa610,85,(unnamed),unattributed,3306
 0x002aa670,FUN_002aa670,85,(unnamed),unattributed,3307
 0x002aa6d0,FUN_002aa6d0,85,(unnamed),unattributed,3308
-0x002aa730,Struct_vt35,4,Core,class package,854
+0x002aa730,Struct_vt35,4,Core,class package,920
 0x002aa740,D3DDrv_D3DMaterialState,781,D3DDrv,name prefix,1
-0x002aaa50,Core_UnObjBas,131,Core,name prefix,855
+0x002aaa50,Core_UnObjBas,131,Core,name prefix,921
 0x002aaae0,FUN_002aaae0,971,(unnamed),unattributed,3309
-0x002aaf40,Core_UnTemplate,171,Core,name prefix,856
+0x002aaf40,Core_UnTemplate,171,Core,name prefix,922
 0x002aaff0,FUN_002aaff0,899,(unnamed),unattributed,3310
 0x002ab380,FUN_002ab380,899,(unnamed),unattributed,3311
 0x002ab710,FUN_002ab710,899,(unnamed),unattributed,3312
@@ -7918,7 +7918,7 @@ address,name,size,module,attributed_by,run
 0x002abe30,FUN_002abe30,902,(unnamed),unattributed,3314
 0x002ac1c0,FUN_002ac1c0,899,(unnamed),unattributed,3315
 0x002ac550,FUN_002ac550,899,(unnamed),unattributed,3316
-0x002ac8e0,Core_UnTemplate,127,Core,name prefix,857
+0x002ac8e0,Core_UnTemplate,127,Core,name prefix,923
 0x002ac960,FUN_002ac960,546,(unnamed),unattributed,3317
 0x002acb90,FUN_002acb90,4788,(unnamed),unattributed,3318
 0x002ae130,FUN_002ae130,46,(unnamed),unattributed,3319
@@ -8015,11 +8015,11 @@ address,name,size,module,attributed_by,run
 0x002b46b0,FUN_002b46b0,72,(unnamed),unattributed,3395
 0x002b4700,FUN_002b4700,125,(unnamed),unattributed,3396
 0x002b4780,FUN_002b4780,496,(unnamed),unattributed,3397
-0x002b4970,Core_UnObjBas,87,Core,name prefix,858
-0x002b49d0,Core_UnTemplate,171,Core,name prefix,859
-0x002b4a80,Core_UnTemplate,171,Core,name prefix,860
-0x002b4b30,Core_UnTemplate,174,Core,name prefix,861
-0x002b4be0,Core_UnTemplate,171,Core,name prefix,862
+0x002b4970,Core_UnObjBas,87,Core,name prefix,924
+0x002b49d0,Core_UnTemplate,171,Core,name prefix,925
+0x002b4a80,Core_UnTemplate,171,Core,name prefix,926
+0x002b4b30,Core_UnTemplate,174,Core,name prefix,927
+0x002b4be0,Core_UnTemplate,171,Core,name prefix,928
 0x002b4c90,FUN_002b4c90,86,(unnamed),unattributed,3398
 0x002b4cf0,FUN_002b4cf0,75,(unnamed),unattributed,3399
 0x002b4d40,FUN_002b4d40,105,(unnamed),unattributed,3400
@@ -8047,7 +8047,7 @@ address,name,size,module,attributed_by,run
 0x002b9a60,FUN_002b9a60,328,(unnamed),unattributed,3412
 0x002b9bb0,FUN_002b9bb0,264,(unnamed),unattributed,3413
 0x002b9cc0,FUN_002b9cc0,176,(unnamed),unattributed,3414
-0x002b9e70,Core_UnClass,1625,Core,name prefix,863
+0x002b9e70,Core_UnClass,1625,Core,name prefix,929
 0x002ba4d0,FUN_002ba4d0,85,(unnamed),unattributed,3415
 0x002ba530,FUN_002ba530,85,(unnamed),unattributed,3416
 0x002ba590,FUN_002ba590,85,(unnamed),unattributed,3417
@@ -8131,7 +8131,7 @@ address,name,size,module,attributed_by,run
 0x002c1690,FUN_002c1690,264,(unnamed),unattributed,3478
 0x002c17a0,FUN_002c17a0,240,(unnamed),unattributed,3479
 0x002c1960,FUN_002c1960,600,(unnamed),unattributed,3480
-0x002c1bc0,Core_UnTemplate,2677,Core,name prefix,864
+0x002c1bc0,Core_UnTemplate,2677,Core,name prefix,930
 0x002c2675,FUN_002c2675,183,(unnamed),unattributed,3481
 0x002c2730,HTTPDownload_vt11,67,IpDrv,class package,15
 0x002c2780,UHTTPDownload_ReceiveFile,5091,IpDrv,class package,16
@@ -8160,8 +8160,8 @@ address,name,size,module,attributed_by,run
 0x002c50b0,FUN_002c50b0,207,(unnamed),unattributed,3493
 0x002c5180,FUN_002c5180,152,(unnamed),unattributed,3494
 0x002c5270,FUN_002c5270,11,(unnamed),unattributed,3495
-0x002c5430,Core_UnTemplate,450,Core,name prefix,865
-0x002c563b,Core_UnTemplate,70,Core,name prefix,866
+0x002c5430,Core_UnTemplate,450,Core,name prefix,931
+0x002c563b,Core_UnTemplate,70,Core,name prefix,932
 0x002c56b0,FUN_002c56b0,280,(unnamed),unattributed,3496
 0x002c57f0,FUN_002c57f0,144,(unnamed),unattributed,3497
 0x002c5880,FUN_002c5880,100,(unnamed),unattributed,3497
@@ -8238,12 +8238,12 @@ address,name,size,module,attributed_by,run
 0x002c8900,FUN_002c8900,76,(unnamed),unattributed,3536
 0x002c8950,FUN_002c8950,65,(unnamed),unattributed,3537
 0x002c89a0,FUN_002c89a0,65,(unnamed),unattributed,3538
-0x002c89f0,Core_UnTemplate,150,Core,name prefix,867
+0x002c89f0,Core_UnTemplate,150,Core,name prefix,933
 0x002c8a90,FUN_002c8a90,159,(unnamed),unattributed,3539
 0x002c8b30,FUN_002c8b30,146,(unnamed),unattributed,3540
-0x002c8bd0,Core_UnTemplate,150,Core,name prefix,868
+0x002c8bd0,Core_UnTemplate,150,Core,name prefix,934
 0x002c8c70,FUN_002c8c70,65,(unnamed),unattributed,3541
-0x002c8cc0,Core_UnTemplate,150,Core,name prefix,869
+0x002c8cc0,Core_UnTemplate,150,Core,name prefix,935
 0x002c8d60,FUN_002c8d60,110,(unnamed),unattributed,3542
 0x002c8dd0,FUN_002c8dd0,110,(unnamed),unattributed,3543
 0x002c8e40,FUN_002c8e40,110,(unnamed),unattributed,3544
@@ -8281,7 +8281,7 @@ address,name,size,module,attributed_by,run
 0x002cb850,FUN_002cb850,189,(unnamed),unattributed,3567
 0x002cb910,FUN_002cb910,273,(unnamed),unattributed,3568
 0x002cba30,FUN_002cba30,166,(unnamed),unattributed,3569
-0x002cbaf0,Core_UnTemplate,156,Core,name prefix,870
+0x002cbaf0,Core_UnTemplate,156,Core,name prefix,936
 0x002cbb90,FUN_002cbb90,71,(unnamed),unattributed,3570
 0x002cbc10,FUN_002cbc10,110,(unnamed),unattributed,3571
 0x002cbc80,FUN_002cbc80,99,(unnamed),unattributed,3572
@@ -8335,7 +8335,7 @@ address,name,size,module,attributed_by,run
 0x002cf410,FUN_002cf410,299,(unnamed),unattributed,3604
 0x002cf540,FUN_002cf540,76,(unnamed),unattributed,3605
 0x002cf590,FUN_002cf590,88,(unnamed),unattributed,3606
-0x002cf5f0,Core_UnTemplate,150,Core,name prefix,871
+0x002cf5f0,Core_UnTemplate,150,Core,name prefix,937
 0x002cf690,FUN_002cf690,110,(unnamed),unattributed,3607
 0x002cf700,FUN_002cf700,250,(unnamed),unattributed,3608
 0x002cf800,FUN_002cf800,22,(unnamed),unattributed,3609
@@ -8356,7 +8356,7 @@ address,name,size,module,attributed_by,run
 0x002d06b0,ATcpLink_execBindPort,439,IpDrv,class package,75
 0x002d0870,ATcpLink_execListen,195,IpDrv,class package,76
 0x002d0940,ATcpLink_execOpen,266,IpDrv,class package,77
-0x002d0a50,Core_UnTemplate,222,Core,name prefix,872
+0x002d0a50,Core_UnTemplate,222,Core,name prefix,938
 0x002d0b30,ATcpLink_execSendBinary,310,IpDrv,class package,78
 0x002d0c70,ATcpLink_execReadText,467,IpDrv,class package,79
 0x002d0e50,ATcpLink_execSendText,450,IpDrv,class package,80
@@ -8393,7 +8393,7 @@ address,name,size,module,attributed_by,run
 0x002d3770,FUN_002d3770,15,(unnamed),unattributed,3638
 0x002d3780,FUN_002d3780,7,(unnamed),unattributed,3639
 0x002d37d0,FUN_002d37d0,264,(unnamed),unattributed,3640
-0x002d3960,Core_UnClass,103,Core,name prefix,873
+0x002d3960,Core_UnClass,103,Core,name prefix,939
 0x002d39d0,FUN_002d39d0,354,(unnamed),unattributed,3641
 0x002d3b40,UTcpipConnectionXbox_Destroy,118,IpDrv,class package,94
 0x002d3bc0,IpDrv_TcpNetDriverXbox,966,IpDrv,name prefix,95
@@ -8403,10 +8403,10 @@ address,name,size,module,attributed_by,run
 0x002d4200,FUN_002d4200,293,(unnamed),unattributed,3643
 0x002d4330,FUN_002d4330,1174,(unnamed),unattributed,3644
 0x002d47d0,IpDrv_TcpNetDriverXbox,378,IpDrv,name prefix,98
-0x002d4950,Core_UnClass,300,Core,name prefix,874
+0x002d4950,Core_UnClass,300,Core,name prefix,940
 0x002d4a80,FUN_002d4a80,388,(unnamed),unattributed,3645
 0x002d4c10,TcpNetDriverXbox_vt35,681,IpDrv,class package,99
-0x002d4ec0,Core_UnClass,142,Core,name prefix,875
+0x002d4ec0,Core_UnClass,142,Core,name prefix,941
 0x002d4f60,FUN_002d4f60,1077,(unnamed),unattributed,3646
 0x002d53a0,TcpNetDriverXbox_member_0x28_vt0,592,(other named),name only,254
 0x002d55f0,FUN_002d55f0,434,(unnamed),unattributed,3647
@@ -8662,7 +8662,7 @@ address,name,size,module,attributed_by,run
 0x002ebf10,FUN_002ebf10,264,(unnamed),unattributed,3787
 0x002ec020,UGUIPage_ProcessState,347,Gui,class package,10
 0x002ec180,execGUIPage_Sleep,104,(dispatch: declared),dispatch name,265
-0x002ec1f0,Native_333,73,(dispatch: slot only),GNatives slot,81
+0x002ec1f0,Native_333,73,(dispatch: slot only),GNatives slot,13
 0x002ec240,UGUIPage_execInitExecution,46,Gui,class package,11
 0x002ec270,GUINumericEdit_vt31,590,Gui,class package,12
 0x002ec4c0,FUN_002ec4c0,151,(unnamed),unattributed,3788
@@ -8747,13 +8747,13 @@ address,name,size,module,attributed_by,run
 0x002f34b0,GUIScrollingPanel_vt31,212,Gui,class package,52
 0x002f3590,FUN_002f3590,42,(unnamed),unattributed,3826
 0x002f35c0,Gui_UnGUI,176,Gui,name prefix,53
-0x002f3690,Core_UnTemplate,118,Core,name prefix,876
+0x002f3690,Core_UnTemplate,118,Core,name prefix,942
 0x002f3710,FUN_002f3710,77,(unnamed),unattributed,3827
 0x002f3760,ctor_GUIStyles,97,Gui,class package,54
 0x002f37d0,deleting_dtor_GUIStyles,33,Gui,class package,55
 0x002f3800,dtor_GUIStyles,118,Gui,class package,56
-0x002f3880,Core_UnTemplate,171,Core,name prefix,877
-0x002f3930,Core_UnTemplate,171,Core,name prefix,878
+0x002f3880,Core_UnTemplate,171,Core,name prefix,943
+0x002f3930,Core_UnTemplate,171,Core,name prefix,944
 0x002f39e0,FUN_002f39e0,76,(unnamed),unattributed,3828
 0x002f3a30,FUN_002f3a30,333,(unnamed),unattributed,3829
 0x002f3b80,FUN_002f3b80,230,(unnamed),unattributed,3830
@@ -8845,7 +8845,7 @@ address,name,size,module,attributed_by,run
 0x002f5040,ctor_GUIImage,18,Gui,class package,141
 0x002f5060,deleting_dtor_GUIImage,33,Gui,class package,142
 0x002f5090,dtor_GUIImage,79,Gui,class package,143
-0x002f50e0,Core_UnTemplate,150,Core,name prefix,879
+0x002f50e0,Core_UnTemplate,150,Core,name prefix,945
 0x002f5330,ctor_GUIFont,18,Gui,class package,144
 0x002f5350,deleting_dtor_GUIFont,33,Gui,class package,145
 0x002f5380,dtor_GUIFont,118,Gui,class package,146
@@ -8964,7 +8964,7 @@ address,name,size,module,attributed_by,run
 0x002f9920,UGUIStyles_execDraw,303,Gui,class package,184
 0x002f9a50,UGUIStyles_execDrawImage,513,Gui,class package,185
 0x002f9c60,UGUIStyles_execTextSize,433,Gui,class package,186
-0x002f9e20,Core_UnTemplate,2042,Core,name prefix,880
+0x002f9e20,Core_UnTemplate,2042,Core,name prefix,946
 0x002fa620,UGUIComponent_execGetMenuPath,127,Gui,class package,187
 0x002fa6a0,UGUIComponent_execSetTimer,290,Gui,class package,188
 0x002fa7d0,UGUIComponent_execGetProfileCharacterName,166,Gui,class package,189
@@ -9001,10 +9001,10 @@ address,name,size,module,attributed_by,run
 0x002ffd70,FUN_002ffd70,71,(unnamed),unattributed,3913
 0x002ffdc0,FUN_002ffdc0,73,(unnamed),unattributed,3914
 0x002ffe10,FUN_002ffe10,203,(unnamed),unattributed,3915
-0x002ffef0,Core_UnObjBas,131,Core,name prefix,881
+0x002ffef0,Core_UnObjBas,131,Core,name prefix,947
 0x002fff80,FUN_002fff80,8,(unnamed),unattributed,3916
 0x002fff90,FUN_002fff90,76,(unnamed),unattributed,3917
-0x002ffff0,Core_UnTemplate,171,Core,name prefix,882
+0x002ffff0,Core_UnTemplate,171,Core,name prefix,948
 0x003000a0,FUN_003000a0,77,(unnamed),unattributed,3918
 0x003000f0,FUN_003000f0,102,(unnamed),unattributed,3919
 0x00300160,FUN_00300160,89,(unnamed),unattributed,3920
@@ -9012,18 +9012,18 @@ address,name,size,module,attributed_by,run
 0x00300220,FUN_00300220,217,(unnamed),unattributed,3922
 0x00300300,FUN_00300300,272,(unnamed),unattributed,3923
 0x00300410,FUN_00300410,65,(unnamed),unattributed,3923
-0x00300460,Core_UnTemplate,150,Core,name prefix,883
+0x00300460,Core_UnTemplate,150,Core,name prefix,949
 0x00300500,FUN_00300500,110,(unnamed),unattributed,3924
-0x00300570,Core_UnTemplate,150,Core,name prefix,884
-0x00300610,Core_UnTemplate,150,Core,name prefix,885
-0x003006b0,Core_UnTemplate,150,Core,name prefix,886
-0x00300750,Core_UnTemplate,150,Core,name prefix,887
+0x00300570,Core_UnTemplate,150,Core,name prefix,950
+0x00300610,Core_UnTemplate,150,Core,name prefix,951
+0x003006b0,Core_UnTemplate,150,Core,name prefix,952
+0x00300750,Core_UnTemplate,150,Core,name prefix,953
 0x00300810,FUN_00300810,110,(unnamed),unattributed,3925
 0x00300880,FUN_00300880,110,(unnamed),unattributed,3926
 0x003008f0,FUN_003008f0,110,(unnamed),unattributed,3927
 0x00300960,FUN_00300960,110,(unnamed),unattributed,3928
 0x003009d0,FUN_003009d0,8,(unnamed),unattributed,3929
-0x00300a20,Core_UnTemplate,150,Core,name prefix,888
+0x00300a20,Core_UnTemplate,150,Core,name prefix,954
 0x00300ac0,FUN_00300ac0,85,(unnamed),unattributed,3930
 0x00300b20,FUN_00300b20,110,(unnamed),unattributed,3931
 0x00300ba0,ctor_GUIController,128,Gui,class package,204
@@ -9087,10 +9087,10 @@ address,name,size,module,attributed_by,run
 0x00305280,FUN_00305280,120,(unnamed),unattributed,3960
 0x00305300,FUN_00305300,180,(unnamed),unattributed,3961
 0x003053c0,FUN_003053c0,100,(unnamed),unattributed,3962
-0x00305430,Core_UnTemplate,171,Core,name prefix,889
+0x00305430,Core_UnTemplate,171,Core,name prefix,955
 0x003054e0,FUN_003054e0,247,(unnamed),unattributed,3963
 0x003055e0,FUN_003055e0,187,(unnamed),unattributed,3964
-0x003056a0,Core_UnTemplate,150,Core,name prefix,890
+0x003056a0,Core_UnTemplate,150,Core,name prefix,956
 0x00305740,FUN_00305740,101,(unnamed),unattributed,3965
 0x003057b0,FUN_003057b0,459,(unnamed),unattributed,3966
 0x00305980,ctor_GUIMultiColumnListHeader,18,Gui,class package,231
@@ -9169,7 +9169,7 @@ address,name,size,module,attributed_by,run
 0x003077c0,FUN_003077c0,228,(unnamed),unattributed,3991
 0x003078b0,FUN_003078b0,51,(unnamed),unattributed,3992
 0x003078f0,UUIXInteraction_execgetGamerTag,294,Gui,class package,278
-0x00307a20,Core_UnTemplate,414,Core,name prefix,891
+0x00307a20,Core_UnTemplate,414,Core,name prefix,957
 0x00307bc0,UUIXInteraction_execDestroyed,73,Gui,class package,279
 0x00307c10,UUIXInteraction_execfindGUIController,52,Gui,class package,280
 0x00307c50,UUIXInteraction_execRebootXbox,46,Gui,class package,281
@@ -9181,8 +9181,8 @@ address,name,size,module,attributed_by,run
 0x00308460,UUIXInteraction_execStartSignOut,190,Gui,class package,286
 0x00308520,FUN_00308520,799,(unnamed),unattributed,3994
 0x00308840,UUIXInteraction_execUnregisterPlayerOnline,96,Gui,class package,287
-0x003088a0,Core_UnTemplate,437,Core,name prefix,892
-0x00308a60,UIXInteraction_StartSignIn,601,Core,override,893
+0x003088a0,Core_UnTemplate,437,Core,name prefix,958
+0x00308a60,UIXInteraction_StartSignIn,601,Core,override,959
 0x00308cc0,Gui_UnUIXInteraction,701,Gui,name prefix,288
 0x00308f80,FUN_00308f80,143,(unnamed),unattributed,3995
 0x003090a0,UUIXInteraction_RegisterPlayer,414,Gui,override,289
@@ -9198,7 +9198,7 @@ address,name,size,module,attributed_by,run
 0x00309e40,FUN_00309e40,85,(unnamed),unattributed,4000
 0x00309ea0,FUN_00309ea0,76,(unnamed),unattributed,4001
 0x00309ef0,FUN_00309ef0,206,(unnamed),unattributed,4002
-0x00309fd0,Core_UnTemplate,171,Core,name prefix,894
+0x00309fd0,Core_UnTemplate,171,Core,name prefix,960
 0x0030a080,FUN_0030a080,220,(unnamed),unattributed,4003
 0x0030a160,FUN_0030a160,326,(unnamed),unattributed,4004
 0x0030a2b0,FUN_0030a2b0,241,(unnamed),unattributed,4005
@@ -9217,10 +9217,10 @@ address,name,size,module,attributed_by,run
 0x0030b4b0,FUN_0030b4b0,473,(unnamed),unattributed,4009
 0x0030b690,Gui_UnXBoxLive,177,Gui,name prefix,304
 0x0030b750,UStatsManager_execBeginLadderQuery,230,Gui,class package,305
-0x0030b840,Core_UnObjBas,131,Core,name prefix,895
+0x0030b840,Core_UnObjBas,131,Core,name prefix,961
 0x0030b8d0,FUN_0030b8d0,128,(unnamed),unattributed,4010
 0x0030b950,FUN_0030b950,192,(unnamed),unattributed,4010
-0x0030ba10,Core_UnTemplate,150,Core,name prefix,896
+0x0030ba10,Core_UnTemplate,150,Core,name prefix,962
 0x0030bab0,FUN_0030bab0,110,(unnamed),unattributed,4011
 0x0030bb20,FUN_0030bb20,65,(unnamed),unattributed,4012
 0x0030bb80,ctor_XboxLiveInterface,18,Gui,class package,306
@@ -9452,15 +9452,15 @@ address,name,size,module,attributed_by,run
 0x0031aca0,FUN_0031aca0,264,(unnamed),unattributed,4063
 0x0031adb0,SGScreenDOF_vt31,2045,stargategame,class package,112
 0x0031b5b0,USGScreenSniperOverlay_PreRender,203,stargategame,class package,113
-0x0031b680,Core_UnObjBas,131,Core,name prefix,897
-0x0031b710,Core_UnObjBas,131,Core,name prefix,898
-0x0031b7a0,Core_UnObjBas,131,Core,name prefix,899
-0x0031b830,Core_UnObjBas,131,Core,name prefix,900
-0x0031b8c0,Core_UnObjBas,131,Core,name prefix,901
-0x0031b950,Core_UnObjBas,131,Core,name prefix,902
-0x0031b9e0,Core_UnTemplate,171,Core,name prefix,903
-0x0031baa0,Core_UnObjBas,131,Core,name prefix,904
-0x0031bb30,Core_UnObjBas,131,Core,name prefix,905
+0x0031b680,Core_UnObjBas,131,Core,name prefix,963
+0x0031b710,Core_UnObjBas,131,Core,name prefix,964
+0x0031b7a0,Core_UnObjBas,131,Core,name prefix,965
+0x0031b830,Core_UnObjBas,131,Core,name prefix,966
+0x0031b8c0,Core_UnObjBas,131,Core,name prefix,967
+0x0031b950,Core_UnObjBas,131,Core,name prefix,968
+0x0031b9e0,Core_UnTemplate,171,Core,name prefix,969
+0x0031baa0,Core_UnObjBas,131,Core,name prefix,970
+0x0031bb30,Core_UnObjBas,131,Core,name prefix,971
 0x0031bbc0,ShadowManager_lookup_11,78,(other named),name only,380
 0x0031bc10,FarClipChange_lookup_11,78,(other named),name only,381
 0x0031bc60,BotBase_lookup_11,78,(other named),name only,382
@@ -9617,13 +9617,13 @@ address,name,size,module,attributed_by,run
 0x00328840,FUN_00328840,71,(unnamed),unattributed,4127
 0x00328af0,StatsEnumerateTask_Finished,754,XboxLive,override,18
 0x00328e00,XBoxLiveManager_ConnectTo,864,XboxLive,override,19
-0x00329160,XboxLiveManager_StartStatsQuery,311,Core,override,906
-0x003292a0,XboxLiveManager_StartNewSession,634,Core,override,907
-0x00329520,SessionQueryTask_Finshed,257,Core,override,908
+0x00329160,XboxLiveManager_StartStatsQuery,311,Core,override,972
+0x003292a0,XboxLiveManager_StartNewSession,634,Core,override,973
+0x00329520,SessionQueryTask_Finshed,257,Core,override,974
 0x00329630,FUN_00329630,615,(unnamed),unattributed,4128
-0x00329960,XboxLiveManager_StartStatsLadderRead,331,Core,override,909
+0x00329960,XboxLiveManager_StartStatsLadderRead,331,Core,override,975
 0x00329b90,FUN_00329b90,43,(unnamed),unattributed,4129
-0x00329bc0,Core_UnTemplate,171,Core,name prefix,910
+0x00329bc0,Core_UnTemplate,171,Core,name prefix,976
 0x00329c70,FUN_00329c70,10,(unnamed),unattributed,4130
 0x00329c80,FUN_00329c80,133,(unnamed),unattributed,4131
 0x00329d10,FUN_00329d10,119,(unnamed),unattributed,4132
@@ -9642,16 +9642,16 @@ address,name,size,module,attributed_by,run
 0x0032a410,FUN_0032a410,119,(unnamed),unattributed,4145
 0x0032a490,FUN_0032a490,33,(unnamed),unattributed,4146
 0x0032a4c0,FUN_0032a4c0,24,(unnamed),unattributed,4147
-0x0032a4e0,Core_UnTemplate,171,Core,name prefix,911
-0x0032a590,Core_UnTemplate,171,Core,name prefix,912
+0x0032a4e0,Core_UnTemplate,171,Core,name prefix,977
+0x0032a590,Core_UnTemplate,171,Core,name prefix,978
 0x0032a640,FUN_0032a640,104,(unnamed),unattributed,4148
 0x0032a6b0,FUN_0032a6b0,241,(unnamed),unattributed,4149
 0x0032a7b0,FUN_0032a7b0,137,(unnamed),unattributed,4150
-0x0032a840,Core_UnTemplate,204,Core,name prefix,913
+0x0032a840,Core_UnTemplate,204,Core,name prefix,979
 0x0032a910,FUN_0032a910,33,(unnamed),unattributed,4151
 0x0032a940,FUN_0032a940,109,(unnamed),unattributed,4152
 0x0032a9b0,FUN_0032a9b0,103,(unnamed),unattributed,4153
-0x0032aa20,XboxLiveManager_UpdateTask,333,Core,override,914
+0x0032aa20,XboxLiveManager_UpdateTask,333,Core,override,980
 0x0032ab70,FUN_0032ab70,189,(unnamed),unattributed,4154
 0x0032ac30,FUN_0032ac30,65,(unnamed),unattributed,4155
 0x0032ac80,FUN_0032ac80,146,(unnamed),unattributed,4156

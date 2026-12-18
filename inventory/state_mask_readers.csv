@@ -219,7 +219,7 @@ site,0x0003e8e7,UPackageMap_GetClassNetCache,0x84,DWORD,call,vtable,call DWORD P
 site,0x0003e927,UPackageMap_GetClassNetCache,0x84,DWORD,call,vtable,call DWORD PTR [edx+0x84]  (ProbeMask.hi),aligned
 site,0x0003ea42,UPackageMap_GetClassNetCache,0x84,DWORD,call,vtable,call DWORD PTR [eax+0x84]  (ProbeMask.hi),aligned
 site,0x00046f22,FUN_00046f00,0x94,WORD,mov,load,"mov ax,WORD PTR [esi+0x94]  (LabelTableOffset)",aligned
-site,0x000470fe,Native_18,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
+site,0x000470fe,UObject_execClassContext,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
 site,0x00048949,execEnable,0x80,DWORD,mov,load,"mov ebx,DWORD PTR [edx+0x80]  (ProbeMask.lo)",aligned
 site,0x00048956,execEnable,0x80,DWORD,or,load,"or ebx,DWORD PTR [eax+0x80]  (ProbeMask.lo)",aligned
 site,0x0004895c,execEnable,0x84,DWORD,mov,load,"mov ebp,DWORD PTR [edx+0x84]  (ProbeMask.hi)",aligned

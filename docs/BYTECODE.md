@@ -892,10 +892,10 @@ Two checks say the join is the naming rather than a plausible one, and both are 
 | 509 | `0x61 0xfd` | `Native_509` 41 B | - | 0 |
 | 511 | `0x61 0xff` | `Native_511` 100 B | - | 0 |
 | 528 | `0x62 0x10` | `Native_528` 102 B | - | 0 |
-| 543 | `0x62 0x1f` | `Native_543` 245 B | intUObjectexecResetConfig | 0 |
+| 543 | `0x62 0x1f` | `UObject_execResetConfig` 245 B | intUObjectexecResetConfig | 0 |
 | 561 | `0x62 0x31` | `Native_561` 41 B | - | 0 |
 
-**None of the 11 is a hole in the image.** Every slot's body is a decoded function in `symbols/xbox_functions.csv` -- 149 of 149 mapped, 25 to 4,737 bytes, 60,211 in total -- so they are implemented and only the shipped text lacks them (the largest is 1,778 bytes). The map's `Native_<n>` label is `tools/native-names.py`'s fallback for a slot with no record name and 11 rows carry it, so it is not evidence of identity; the byte count is, and it is the one column here that does not come from the `GNatives` join.
+**None of the 11 is a hole in the image.** Every slot's body is a decoded function in `symbols/xbox_functions.csv` -- 149 of 149 mapped, 25 to 4,737 bytes, 60,211 in total -- so they are implemented and only the shipped text lacks them (the largest is 1,778 bytes). The map's `Native_<n>` label is `tools/native-names.py`'s fallback for a slot with no record name and 10 rows carry it, so it is not evidence of identity; the byte count is, and it is the one column here that does not come from the `GNatives` join.
 
 3,399 of the 4,289 high-band sites name a declaration on **their own class's chain** -- the artifact's `resolved` column -- and the other 890 write an index whose declaration sits in a class the caller does not inherit: 890 of those sites write an index only one class declares, so the index still names the native even where the receiver's class is not the caller's. The column answers a different question from `body_name`: a call site names the body it dispatches on whether or not the caller's class declares that native, and reading the two columns as one would turn a narrower lookup into a disagreement.
 
@@ -1424,7 +1424,7 @@ The comparator is now the part that does not wait.
 The `0x05` byte was the last unnamed operand on this page, and it is not a case count: it is **the number of bytes
 the case comparison reads**, with **zero meaning the value is a wide string**. Two independent readings agree.
 
-**The image's interpreter.** `GNatives` slot 5 holds the switch's own body (`0x0004ca20`, 348 bytes, `Native_5` in
+**The image's interpreter.** `GNatives` slot 5 holds the switch's own body (`0x0004ca20`, 348 bytes, `UObject_execSwitch` in
 the symbol map) and it reads the operand itself instead of letting the walker hide it: one byte, then the switch
 expression evaluated into a 12-byte result buffer, then per case a 16-bit offset, a case value expression into a
 second buffer, and a comparison. That comparison is `FUN_00036bd0` -- `repz cmpsb` over its third argument, no

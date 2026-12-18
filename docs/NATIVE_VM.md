@@ -639,7 +639,7 @@ diagnostic `0x6353ec` -- and that is the whole difference between them.
   the setter's fill (`0x0046cd5`), the setter's busy test (`cmp [eax*4+0x630fe0],0x404a0` at `0x0046cfd`), the
   setter's store (`0x0046d15`), and **`jmp dword [reg*4+0x630fe0]` at `0x0040bf8`** -- the only place the table is
   read as a table. So the conversions are dispatched through one jump whose index arrives from the VM, inside a
-  28-byte function the symbol map names `Native_57`; that name is the map's, not a claim about which declaration it
+  28-byte function the symbol map named `Native_57` (since 2026-12-18 `UObject_execPrimitiveCast`, from its record); that name is the map's, not a claim about which declaration it
   serves.
 
 So the three channels are now each a measured mechanism rather than a count: **opcodes** through `GNatives` set by
@@ -744,7 +744,7 @@ slot 31 (0x1f): slot-only
   store       0x0040d962 -> 0x00047bf0
   .data record intUObjectexecStringConst at 0x005c1b70
   declarers   none -- an engine-internal exec
-  body 0x00047bf0: 69 byte(s), extent from symbols/xbox_functions.csv, map name Native_31
+  body 0x00047bf0: 69 byte(s), extent from symbols/xbox_functions.csv, map name UObject_execStringConst
   00047bf0  56              push esi
   00047bf1  8b 74 24 08     mov esi,[esp+0x8]          ; FFrame&
   00047bf5  8b 46 0c        mov eax,[esi+0xc]          ; FFrame::Code

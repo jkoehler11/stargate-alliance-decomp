@@ -1089,8 +1089,8 @@ almost never lost between a class and its super, while the bits it leaves out ar
 | `0x20` | Localized | `0x00064f04` | FUN_00064f00 |
 | `0x8000` | unnamed | `0x00067641` | FUN_00067450 |
 | `0x10000` | unnamed | `0x0010b553` | Engine_UnChan |
-| `0x10000` | unnamed | `0x00046fb8` | Native_0 |
-| `0x10000` | unnamed | `0x00047033` | Native_1 |
+| `0x10000` | unnamed | `0x00047033` | UObject_execInstanceVariable |
+| `0x10000` | unnamed | `0x00046fb8` | UObject_execLocalVariable |
 | `0x20000` | unnamed | `0x0010a5ef`, `0x0010ae4b` | Engine_UnChan |
 | `0x40000` | unnamed | `0x000630e2` | FUN_000630b0 |
 | `0x80000` | unnamed | `0x0010ac92` | Engine_UnChan |

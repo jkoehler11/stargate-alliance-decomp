@@ -32,8 +32,8 @@ bit,0x20000000,0x20000000,NativeOnly,0 reader(s) in 0 function(s),not inherited;
 bit,0x40000000,0x40000000,PerObjectLocalized,0 reader(s) in 0 function(s),"not inherited; 3 class(es), e.g. UPreviewRootWindow"
 bit,0x80000000,0x80000000,HasCrossLevelRefs,0 reader(s) in 0 function(s),"not inherited; 3 class(es), e.g. UPreviewMapListClient"
 reader,0x01000000,0x0003aaba,Core_UnClass,dword test 0x1000000 -> je 0x0003ab93; taken_on=clear taken=branches else=continues,aligned; requires ?
-reader,0x00010000,0x00046fb8,Native_0,dword test 0x10000 -> je 0x00046fe0; taken_on=clear taken=calls else=branches,aligned; requires ?
-reader,0x00010000,0x00047033,Native_1,dword test 0x10000 -> je 0x0004705b; taken_on=clear taken=calls else=branches,aligned; requires ?
+reader,0x00010000,0x00046fb8,UObject_execLocalVariable,dword test 0x10000 -> je 0x00046fe0; taken_on=clear taken=calls else=branches,aligned; requires ?
+reader,0x00010000,0x00047033,UObject_execInstanceVariable,dword test 0x10000 -> je 0x0004705b; taken_on=clear taken=calls else=branches,aligned; requires ?
 reader,0x04000000,0x000490a1,FUN_00048e90,dword test 0x4000000 -> je 0x000490b7; taken_on=clear taken=continues else=calls,aligned; requires ?
 reader,0x04000000,0x00062535,FUN_00062520,dword test 0x4000000 -> je 0x00062566; taken_on=clear taken=returns else=branches,aligned; requires ?
 reader,0x00080000,0x00062fd6,FUN_00062fc0,dword test 0x80000 -> jne 0x00062fe4; taken_on=set taken=returns else=zeroes,aligned; requires set

@@ -25847,3 +25847,13 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **The export census.** `inventory/module_export_census.csv` keeps the module each body had when it was exported. On 669 of
   its rows that was a locality label, and a class name now contradicts it. `tools/module-export-census.py --check` counts
   those as moved, as it does for other locality labels, and still fails on an assert, an override or a `_vt<slot>` row.
+
+### Execution notes (2026-12-18, 70 dispatch slots take their registered names)
+
+- **Task.** The follow-up named in the note on registration records: 83 bodies were `Native_<index>`, a label that says a
+  dispatch slot is filled and not by what.
+- **The change.** The **registration** rule of `tools/lineage-body-names.py` now replaces that label too. **70** bodies are
+  renamed, each by one record. `symbols/xbe_dispatch.csv` is the slot record and keeps its own spelling.
+- **Left.** 13 slots (66, 67, 68, 302, 333, 384, 385, 501, 503, 509, 511, 528, 561) have no registration record and stay.
+- **The score does not move.** `Native_<index>` already counted as a name, so the map stays at 10,527 of 16,909 (62.26%).
+  The 70 names state a class, so direct module evidence covers two more bodies: 9,012 functions have a module (53.30%).

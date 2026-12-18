@@ -132,7 +132,7 @@ bodies**, and the 42 new ones are not the object layer: they are the ACELP speec
 (`_prvExEBlockHypProcess`, `_acbglobalsearch`, `_fcbsrch_one_pulse`), the XHV engine and the Xbox Live
 voice-mail UI (`?VoiceMailForPlayReady@CPlayersScreen`, `?PlaySound@CLiveEngine`, `?XkerbBuildAsRequest`,
 `?SockWaitForEvent@CXnSock`). The object-layer population is unchanged at **14 sites in 9 bodies** —
-`Core_UnObjBas` 5, `Core_UnTemplate` 2, `Core_UnClass`, `Core_UnObj`, `Native_65`, two
+`Core_UnObjBas` 5, `Core_UnTemplate` 2, `Core_UnClass`, `Core_UnObj`, `UObject_execDynArrayRemove`, two
 `MasterServerUplink` destructors, plus offsets into `Engine_UnActCol` and `IpDrv_InternetLink` — and those
 14 are what still places the pair in the object/class layer. What the other 42 add is the opposite reading:
 `+0x50` is a struct field in the speech codec and in the Live stack as well, so a slot-20 hit names nothing

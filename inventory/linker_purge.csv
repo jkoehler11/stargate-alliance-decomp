@@ -70,8 +70,8 @@ flag,0x0003af99,FUN_0003af60,dword,opcode 89 8e disp32 0x498
 flag,0x0003c49d,-,dword,opcode 89 86 disp32 0x498
 flag,0x0003e90f,UPackageMap_GetClassNetCache,dword,opcode 8b 88 disp32 0x498
 flag,0x0003ea48,UPackageMap_GetClassNetCache,dword,opcode 8b 88 disp32 0x498
-flag,0x00046fb8,Native_0,dword,opcode f7 82 disp32 0x498
-flag,0x00047033,Native_1,dword,opcode f7 82 disp32 0x498
+flag,0x00046fb8,UObject_execLocalVariable,dword,opcode f7 82 disp32 0x498
+flag,0x00047033,UObject_execInstanceVariable,dword,opcode f7 82 disp32 0x498
 flag,0x000490a1,FUN_00048e90,dword,opcode f7 80 disp32 0x498
 flag,0x00062535,FUN_00062520,dword,opcode f7 82 disp32 0x498
 flag,0x00062fd6,FUN_00062fc0,dword,opcode f7 81 disp32 0x498
