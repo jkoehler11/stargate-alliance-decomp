@@ -25303,6 +25303,40 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   tools/build.sh`, the two measured builds; no artifact moved so the index/hashes fixed point is unchanged).
 
 
+### Execution notes (2026-12-17, a released name entry is removed wherever it sits, and every name index moves)
+
+- **Task.** PLAN 6.1's compile stage / U77's residue: a released name-table entry could be taken back only at
+  the table's tail, so the inline-struct member add-then-remove round trip stood 42 bytes above the shipped
+  `IpDrv.u` (8 bytes at this head, the entry `A` blocked by the old case-insensitive text check) and a dropped
+  `var` kept its name entry in the table.
+- **The change.** `tools/uscript-package.py`: `collect_name_sites` enumerates every name-index site a package
+  carries (table fields, fronts, property Categories, class closing groups, enum entries, defaults tags /
+  struct type names / `Name` array elements, stored-script name operands, state label tables); **228,443 sites
+  over the 18 packages, 0 unread**. `prune_names` removes the unreferenced names this run released
+  (`_note_cut_names` at every export cut; `pop_name_tail`/`pop_names_removed` record candidates) wherever they
+  sit at the end of `rebuild_package`, shifting every later name index and refusing a compact-width change
+  rather than resizing a payload. `--check` drives it synthetically (front shift, referenced name kept,
+  `name_floor`).
+- **Measured** (`tools/build.sh --target hybrid --emit`, every stage PASS, manifest 17 identical + 1 expected
+  edit, nothing boots):
+  * `--edit IpDrv/MasterServerClient` inline-struct member add then remove on the built file: `IpDrv.u`
+    83,120 bytes, sha256 `669c831b...` = the shipped file **byte for byte** (was 83,128 at this head; the
+    documented 42-byte residue closed).
+  * `--drop IpDrv/TcpLink.var:SendFIFO`: 83,120 -> **83,014** (was 83,029): `SendFIFO`'s name index 283
+    removed, 381 surviving exports' name indices moved down, imports unchanged, surviving export names align
+    with the shipped table minus the two cut records.
+  * `--edit IpDrv/MasterServerUplink` (`var string Guid;` removed from struct `MD5UpdateData`): 83,120 ->
+    **83,061**; `Guid` index 233 removed and payload name sites above it shifted (a defaults tag 248 -> 247),
+    unread 0; name table equals the shipped table minus `Guid`.
+  * Census command over 18 packages: 228,443 sites (80,249 table fields, 15,522 fronts, 4,239 property
+    Categories, 10,796 class-group fields, 1,626 enum entries, 81,732 defaults tags, 15,767 struct names, 184
+    Name array elements, 18,002 script name operands, 326 state label entries), unread 0.
+- **Docs.** `docs/COMPILE.md` closing section + stale "middle removal stays refused" clauses corrected;
+  `docs/UNKNOWNS.md` U77; `docs/L1_READINESS.md` section.
+- **Not in this PR.** Nothing boots (the edited packages are the disc experiment's input); a name shift that
+  changes a compact index's width refuses the prune; cross-package rename/importers stay refused.
+- **Gates.** `make ci` green; `tools/uscript-package.py --check`; the three builds above plus the census.
+
 ### Execution notes (2026-12-17, the cascade plan takes a spec per edit, and multi-edit change-loop builds)
 
 - **Task.** PLAN 6.1's compile stage and the change loop: the `--flag-cascade-plan` call added with the

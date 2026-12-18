@@ -3642,6 +3642,7 @@ def cut_export_records(pkg, kinds, blobs, st, book, names, cut, edited_cur):
     cut_names = sorted(pkg.name(e["name"]) for e in pkg.exports if e["index"] + 1 in cut)
     pre_ft = set(st.get("fronts_touched") or ())
     st.setdefault("exports_before", len(pkg.exports))
+    _note_cut_names(pkg, cut, st)
     pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cut]
     for g in cut:
         blobs.pop(g - 1, None)
@@ -5359,6 +5360,7 @@ def apply_signature_edits(pkg, kinds, hit, old, new, blobs, st, keep_sizes=False
         cut_names = sorted(pkg.name(e["name"]) for e in pkg.exports if e["index"] + 1 in cut)
         pre_ft = set(st.get("fronts_touched") or ())
         st.setdefault("exports_before", len(pkg.exports))
+        _note_cut_names(pkg, cut, st)
         pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cut]
         for g in cut:
             blobs.pop(g - 1, None)
@@ -6944,25 +6946,497 @@ class Stats(collections.Counter):
     dropped_records = {}
 
 
-def pop_name_tail(pkg, after, gone_name, name_floor, st):
-    """Take back the name entries a drop released, down the table's tail, never below `name_floor`.
+_STATE_CODE = None
+_STATE_TABLE = None
 
-    A name entry is a position like any other, so only the table's **last** entry can go without moving every
-    index in the package. Without a floor that is the dropped declaration's own name when it is the last one and
-    nothing in the package still names it. A new declaration that takes arguments appended one name per parameter
-    and per local *after* its own, so the round trip passes the table length it started from (`name_floor`) and
-    the pop runs down the tail while each entry is unreferenced since the cut -- bounded by the floor so a shipped
-    table's own unused tail is never swept up.
+
+def _state_code_mod():
+    global _STATE_CODE
+    if _STATE_CODE is None:
+        _STATE_CODE = _module("state_code", "state-code.py")
+    return _STATE_CODE
+
+
+def _state_table():
+    global _STATE_TABLE
+    if _STATE_TABLE is None:
+        _STATE_TABLE = sd.Table()
+    return _STATE_TABLE
+
+
+def _walk_array_names(pay, pkg, off, size, inner, out, meta_of, ctx, st, struct, depth=0):
+    """Name-table index sites inside an `Array`/`FixedArray` value: `(offset, value, kind)` triples.
+
+    Mirrors `walk_array_refs`'s element dispatch: a `name` element is a compact name index and a struct
+    element is a tagged block of its own, walked by `_walk_block_names`. Every other element shape carries
+    no name index; a shape the dispatch does not know is counted in `st["name_unread"]`."""
+    de, _supers, _declared, _props_meta, classes, structs = ctx
+    if not isinstance(inner, str):
+        st["name_unread"] += 1
+        return
+    end = off + size
+    low = inner.lower()
+    try:
+        count, cur = ps.read_index(pay, off)
+    except IndexError:
+        st["name_unread"] += 1
+        return
+    if count < 0 or count > 65536:
+        st["name_unread"] += 1
+        return
+    if low.startswith("class<") and low.endswith(">"):
+        kind = "ref"
+    elif low in classes:
+        kind = "ref"
+    elif low == "name":
+        kind = "name"
+    elif low in _ARRAY_PRIM:
+        kind = "prim"
+    elif low in ("string", "str"):
+        kind = "string"
+    elif low in _ARRAY_ATOMIC:
+        kind = "atomic"
+    elif low in structs:
+        kind = "struct"
+    else:
+        st["name_unread"] += 1
+        return
+    for _ in range(count):
+        try:
+            if kind == "ref":
+                _v, cur = ps.read_index(pay, cur)
+            elif kind == "prim":
+                cur += _ARRAY_PRIM[low]
+            elif kind == "name":
+                at = cur
+                v, cur = ps.read_index(pay, cur)
+                out.append((at, v, "defaults-array-name"))
+            elif kind == "string":
+                n, cur = ps.read_index(pay, cur)
+                cur += n
+            elif kind == "atomic":
+                cur += _ARRAY_ATOMIC[low]
+            else:
+                fields, rel_end, why = ps.read_block(pay[cur:end], pkg, True)
+                if why != "None":
+                    raise IndexError(why)
+                _walk_block_names(pay, pkg, fields, cur, out, meta_of, ctx, st, low, depth + 1)
+                cur += rel_end
+        except (IndexError, ValueError):
+            st["name_unread"] += 1
+            return
+        if cur > end:
+            st["name_unread"] += 1
+            return
+    if cur != end:
+        st["name_unread"] += 1
+
+
+def _walk_block_names(pay, pkg, props, base, out, meta_of, ctx, st, struct=None, depth=0):
+    """`out` gains `(offset, value, kind)` for every name index a property block's tags carry.
+
+    `props` is `prop_stream.read_block`'s parse of the block starting at payload offset `base`; a tag's name
+    and a struct tag's type name are compact name indices, and the walk recurses into a tagged struct value
+    and into an array whose declared element type carries a name index."""
+    if depth > 6:
+        st["name_unread"] += 1
+        return
+    de = ctx[0]
+    cursor = 0
+    for pr in props:
+        try:
+            nm, after = sd.read_index(pay, base + cursor)
+        except IndexError:
+            st["name_unread"] += 1
+            return
+        if pkg.name(nm) != pr.get("name"):
+            st["name_unread"] += 1
+            return
+        out.append((base + cursor, nm, "defaults-tag"))
+        t = pr.get("type_byte", 0) & 0x0F
+        if t == 10:
+            try:
+                sidx, _send = sd.read_index(pay, after + 1)
+            except IndexError:
+                st["name_unread"] += 1
+                return
+            out.append((after + 1, sidx, "defaults-struct"))
+            if pr.get("fields") is not None:
+                _walk_block_names(pay, pkg, pr["fields"], base + pr.get("value_offset", 0), out,
+                                  meta_of, ctx, st, (pr.get("struct") or "").lower() or struct, depth + 1)
+        elif pr.get("type") in ("Array", "FixedArray"):
+            inner = None
+            if meta_of is not None:
+                inner = de.inner_type(meta_of(pr.get("name")))
+            if inner is None and struct:
+                declared = struct_member_types().get(struct, {}).get((pr.get("name") or "").lower())
+                if declared:
+                    inner = de.inner_type((None, declared))
+            _walk_array_names(pay, pkg, base + pr.get("value_offset", 0), pr.get("size", 0), inner,
+                              out, meta_of, ctx, st, struct, depth + 1)
+        cursor = pr.get("value_offset", 0) + pr.get("size", 0)
+
+
+_SCRIPT_OPAQUE_KINDS = frozenset(("Texture", "Palette", "VertMesh", "StaticMesh", "Sound", "Font"))
+
+
+def _script_name_sites(pay, off, start, end, pkg, out, st, label):
+    """Collect name-index operands of a stored script `pay[start:end]` (bytecode compact operands)."""
+    script = pay[start:end]
+    try:
+        spans = sd._spans_with_op(script, _state_table())
+    except Exception:                                      # noqa: BLE001
+        st["name_unread"] += 1
+        return
+    seen43 = 0
+    for a, b, kind, op in spans:
+        if kind == "index":
+            is_ref = op in sd.OBJECT_REF_OPS
+            if op == 0x43:
+                is_ref = (seen43 % 2 == 0)
+                seen43 += 1
+            if is_ref:
+                continue
+            try:
+                v, _q = sd.read_index(script, a)
+            except IndexError:
+                st["name_unread"] += 1
+                continue
+            out.append((start + a, v, label))
+        elif op == 0x0C and kind == "fixed":
+            p = a
+            while p < b:
+                try:
+                    v, q = sd.read_index(script, p)
+                except IndexError:
+                    st["name_unread"] += 1
+                    break
+                if v == 0:
+                    break
+                out.append((start + p, v, "state-label"))
+                p = q + 4
+
+
+def collect_name_sites(pkg, kinds, blobs, st=None):
+    """Every name-table index site a package carries: `(payload_sites, table_sites, groups, unread)`.
+
+    `payload_sites` maps an export index to `[(payload_offset, value, kind)]` (`offset` None for a class
+    closing-group value, which `prune_names` re-encodes whole); `table_sites` lists `(record, field)` on
+    `pkg.exports` / `pkg.imports`; `groups` maps a class export index to `(start, stop, parsed_group)`;
+    `unread` is a Counter of regions the walk could not account for. `st` supplies the front-width delta an
+    edit may have left (`_front_delta`), read only for the class group position.
     """
-    if gone_name == len(pkg.names) - 1 and name_unreferenced(pkg, gone_name, after):
-        pkg.names.pop()
-        st["names_removed"] += 1
-    while name_floor is not None and len(pkg.names) > name_floor:
-        last = len(pkg.names) - 1
-        if not name_unreferenced(pkg, last, after):
-            break
-        pkg.names.pop()
-        st["names_removed"] += 1
+    payload_sites = collections.defaultdict(list)
+    table_sites = []
+    groups = {}
+    unread = collections.Counter()
+    walkst = collections.Counter()
+    for e in pkg.exports:
+        table_sites.append((e, "name"))
+    for im in pkg.imports or ():
+        for f in ("name", "class", "class_package"):
+            table_sites.append((im, f))
+    stem = os.path.splitext(os.path.basename(getattr(pkg, "path", "") or ""))[0].lower()
+    ctx = None
+    for e in pkg.exports:
+        idx = e["index"]
+        pay = blobs.get(idx)
+        if pay is None:
+            continue
+        k = kinds.get(idx + 1)
+        if k in FRONT_LEN:
+            nf = FRONT_LEN[k]
+            off, last_off, last = 0, 0, None
+            ok = True
+            try:
+                for _ in range(nf):
+                    last_off = off
+                    last, off = sd.read_index(pay, off)
+            except IndexError:
+                ok = False
+            if not ok:
+                unread["front"] += 1
+            elif last is not None:
+                payload_sites[idx].append((last_off, last, "front"))
+        if k in PROPERTY_KINDS or k == "PointerProperty":
+            try:
+                _vals, end = prop_front(pay)
+                tail = property_tail(pay, end)
+            except Exception:                              # noqa: BLE001
+                tail = None
+            if tail is None:
+                unread["property"] += 1
+            elif tail[0]:
+                payload_sites[idx].append((end + 8, tail[0], "property-category"))
+        elif k == "Enum":
+            vals, offs, off = [], [], 0
+            ok = True
+            try:
+                while off < len(pay):
+                    offs.append(off)
+                    v, off = sd.read_index(pay, off)
+                    vals.append(v)
+            except IndexError:
+                ok = False
+            if not ok or len(vals) < 4 or vals[0] != 0 or vals[1] != 0 or vals[3] != len(vals) - 4:
+                unread["enum"] += 1
+            else:
+                for i in range(4, len(vals)):
+                    payload_sites[idx].append((offs[i], vals[i], "enum-entry"))
+        if k == "Class":
+            key = (stem, pkg.name(e["name"]).lower())
+            pos = class_group_tables().get(key)
+            g = None
+            if pos is not None and 0 <= pos[0] < pos[1] <= len(pay):
+                g = parse_class_group(pay, pos[0], pos[1], len(pkg.names or ()))
+            if g is None and pos is not None and st is not None and st.get("_front_delta"):
+                d = st.get("_front_delta")
+                s2, t2 = pos[0] + d, pos[1] + d
+                if 0 <= s2 < t2 <= len(pay):
+                    g2 = parse_class_group(pay, s2, t2, len(pkg.names or ()))
+                    if g2 is not None:
+                        pos, g = (s2, t2), g2
+            if pos is None or g is None:
+                unread["class-group"] += 1
+            else:
+                groups[idx] = (pos[0], pos[1], g)
+                for v in list(g["names"]) + list(g["list"]) + [g["cfg"]]:
+                    payload_sites[idx].append((None, v, "class-group"))
+    for e in pkg.exports:
+        idx = e["index"]
+        pay = blobs.get(idx)
+        if not pay:
+            continue
+        k = kinds.get(idx + 1)
+        if k == "Class":
+            if ctx is None:
+                ctx = class_defaults_ctx()
+            de, supers, declared, props_meta, _classes, _structs = ctx
+            cls = pkg.name(e["name"])
+            try:
+                res = de.block_of(pkg, cls, supers, declared)
+            except Exception:                              # noqa: BLE001
+                res = None
+            if res and res[0] is not None:
+                props, start, _trailer = res[0]
+                orig = pkg.data[e["offset"]:e["offset"] + e["size"]]
+                start = len(pay) - (len(orig) - start)
+                if 0 <= start < len(pay):
+                    meta_of = de.prop_meta_for(cls, supers, props_meta)
+                    out = []
+                    before = walkst["name_unread"]
+                    _walk_block_names(pay, pkg, props, start, out, meta_of, ctx, walkst)
+                    if walkst["name_unread"] > before:
+                        unread["defaults"] += walkst["name_unread"] - before
+                    else:
+                        payload_sites[idx].extend(out)
+        elif k == "Function":
+            n = len(pay)
+            off = 0
+            try:
+                for _ in range(FRONT_LEN["Function"]):
+                    _v, off = sd.read_index(pay, off)
+            except IndexError:
+                unread["function-front"] += 1
+                continue
+            if n >= 10 and pay[n - 10:n - 7] == b"\x04\x0b\x47":
+                end = n - 7
+            elif n >= 12 and pay[n - 12:n - 9] == b"\x04\x0b\x47":
+                end = n - 9
+            else:
+                continue                                   # a native relay carries no script
+            start = off + 16
+            if start < end:
+                out = []
+                before = walkst["name_unread"]
+                _script_name_sites(pay, off, start, end, pkg, out, walkst, "name-const" if False else "script-name")
+                if walkst["name_unread"] > before:
+                    unread["script"] += walkst["name_unread"] - before
+                else:
+                    payload_sites[idx].extend(out)
+        elif k == "State":
+            n = len(pay)
+            off = 0
+            try:
+                for _ in range(FRONT_LEN["State"]):
+                    _v, off = sd.read_index(pay, off)
+            except IndexError:
+                unread["state-front"] += 1
+                continue
+            if n < off + 16 + 23 or pay[n - 23] != 0x47:
+                unread["state-shape"] += 1
+                continue
+            start = off + 16
+            end = n - 22
+            out = []
+            before = walkst["name_unread"]
+            _script_name_sites(pay, off, start, end, pkg, out, walkst, "script-name")
+            if walkst["name_unread"] > before:
+                unread["state-script"] += walkst["name_unread"] - before
+            else:
+                payload_sites[idx].extend(out)
+        elif (k in ("TextBuffer", "Struct", "Enum", "Const") or k in PROPERTY_KINDS
+              or k == "PointerProperty" or k in _SCRIPT_OPAQUE_KINDS):
+            continue
+        else:
+            if e.get("size", len(pay)) > SUBOBJECT_BLOCK_LIMIT:
+                unread["subobject-large"] += 1
+                continue
+            if pay in (b"", b"\x00"):
+                continue
+            if ctx is None:
+                ctx = class_defaults_ctx()
+            de, supers, declared, props_meta, _classes, _structs = ctx
+            try:
+                got, _why = subobject_block(pkg, e, k, de, supers, declared)
+            except Exception:                              # noqa: BLE001
+                got = None
+            if got is None or not got[2]:
+                unread["subobject"] += 1
+                continue
+            props, bstart, _clean = got
+            orig = pkg.data[e["offset"]:e["offset"] + e["size"]]
+            bstart = len(pay) - (len(orig) - bstart)
+            if not (0 <= bstart < len(pay)):
+                unread["subobject"] += 1
+                continue
+            meta_of = de.prop_meta_for(k, supers, props_meta)
+            out = []
+            before = walkst["name_unread"]
+            _walk_block_names(pay, pkg, props, bstart, out, meta_of, ctx, walkst)
+            if walkst["name_unread"] > before:
+                unread["subobject"] += walkst["name_unread"] - before
+            else:
+                payload_sites[idx].extend(out)
+    return payload_sites, table_sites, groups, unread
+
+
+def prune_names(pkg, kinds, blobs, st, protected=()):
+    """Remove the name-table entries this run released, wherever they sit, renumbering every name index.
+
+    The name table is a position like every other index, so a removed entry moves every later name index:
+    every table field (`export.name`, an import's three names), a `Class`/`Function`/`State`/`Struct` front's
+    last value, a property record's Category, an `Enum`'s entries, the class closing group's dependency /
+    `ConfigName` / category names, a defaults block's tag and struct names and `Name` array elements, a
+    state's `GotoLabel` operand and label-table entries, and the name operands of any stored script. The
+    candidates are the names this run cut or removed from a class text; an entry any surviving site still
+    names stays. A site whose compact encoding would change width refuses the whole prune rather than
+    rewriting a payload's lengths. When the walk cannot account for a payload the prune is skipped and the
+    reason is recorded (`name_unread`)."""
+    problems = []
+    names = pkg.names or []
+    if not names:
+        return problems
+    cand = set(st.get("name_cand_idx") or ())
+    toks = st.get("name_tokens_removed") or set()
+    n0 = st.get("name_count0", len(names))
+    floor = st.get("name_floor")
+    protected = set(protected or ())
+    for i in range(1, len(names)):
+        if i in cand or i in protected:
+            continue
+        if i >= n0 and pkg.name(i).lower() in toks:
+            if floor is None or i >= floor:
+                cand.add(i)
+    cand = {i for i in cand if 0 < i < len(names) and i not in protected}
+    if not cand:
+        return problems
+    k2 = {}
+    for e in pkg.exports:
+        k2[e["index"] + 1] = (pkg.class_name_of(e) if getattr(pkg, "class_name_of", None) else kinds.get(e["index"] + 1))
+    sites, table_sites, groups, unread = collect_name_sites(pkg, k2, blobs, st)
+    if unread:
+        st["name_prune_unread"] = dict(unread)
+        return problems
+    referenced = {rec[field] for rec, field in table_sites if rec[field]}
+    for lst in sites.values():
+        for _o, v, _k in lst:
+            if v:
+                referenced.add(v)
+    removable = sorted(i for i in cand if i not in referenced)
+    if not removable:
+        return problems
+    removed = set(removable)
+
+    def nv(v):
+        if v <= 0:
+            return v
+        return v - sum(1 for r in removed if r < v)
+
+    new_payloads = {}
+    for idx, lst in sites.items():
+        pay = blobs.get(idx)
+        if pay is None:
+            continue
+        edits = sorted(((o, v, k) for (o, v, k) in lst if o is not None and o >= 0),
+                       key=lambda t: t[0], reverse=True)
+        buf = bytearray(pay)
+        last = len(buf) + 1
+        for o, v, k in edits:
+            if o >= last:
+                problems.append("%s: overlapping name-index sites at %d (%s)"
+                                % (os.path.basename(getattr(pkg, "path", "") or "?"), o, k))
+                return problems
+            nval = nv(v)
+            last = o
+            if nval == v:
+                continue
+            enc = sd.write_index(nval)
+            if len(enc) != len(sd.write_index(v)):
+                problems.append("%s: name index %d -> %d at %s changes its compact width"
+                                % (os.path.basename(getattr(pkg, "path", "") or "?"), v, nval, k))
+                return problems
+            buf[o:o + len(enc)] = enc
+        new_payloads[idx] = bytes(buf)
+    for idx, (start, stop, g) in groups.items():
+        pay = new_payloads.get(idx, blobs.get(idx))
+        if pay is None:
+            continue
+        if not any(nv(v) != v for v in list(g["names"]) + list(g["list"]) + [g["cfg"]]):
+            continue
+        ng = class_group_bytes([nv(v) for v in g["names"]], g["ref"], nv(g["cfg"]),
+                               [nv(v) for v in g["list"]])
+        if len(ng) != stop - start:
+            problems.append("%s: the class closing group changes width under a name shift"
+                            % os.path.basename(getattr(pkg, "path", "") or "?"))
+            return problems
+        new_payloads[idx] = pay[:start] + ng + pay[stop:]
+    for rec, field in table_sites:
+        v = rec[field]
+        if v in removed:
+            problems.append("%s: a table record still names the removed name index %d"
+                            % (os.path.basename(getattr(pkg, "path", "") or "?"), v))
+            return problems
+        nval = nv(v)
+        if nval != v:
+            rec[field] = nval
+    for idx, pay in new_payloads.items():
+        blobs[idx] = pay
+    pkg.names[:] = [n for i, n in enumerate(names) if i not in removed]
+    st["names_removed"] = st.get("names_removed", 0) + len(removed)
+    return problems
+
+
+def _note_cut_names(pkg, cut, st):
+    """Remember the name indices of the export records about to be cut, so `prune_names` considers them."""
+    cut = set(cut)
+    add = {e["name"] for e in pkg.exports if e["index"] + 1 in cut}
+    if add:
+        st.setdefault("name_cand_idx", set()).update(add)
+
+
+def pop_name_tail(pkg, after, gone_name, name_floor, st):
+    """Record a released name entry as a removal candidate; `prune_names` removes it at the end of the build.
+
+    The table is a position like every other index, so the pop cannot happen in the middle of a rebuild
+    without rewriting every later name index; it is deferred to `prune_names`, which removes every
+    unreferenced candidate wherever it sits. `name_floor` bounds the candidates an add appended -- a shipped
+    table's own unused tail is never swept up."""
+    if gone_name is not None:
+        st.setdefault("name_cand_idx", set()).add(gone_name)
+    if name_floor is not None:
+        prev = st.get("name_floor")
+        st["name_floor"] = name_floor if prev is None else min(prev, name_floor)
 
 
 _NAME_TOKEN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
@@ -6978,23 +7452,14 @@ def removed_name_tokens(old, new):
 
 
 def pop_names_removed(pkg, texts, names_low, st):
-    """Drop the unreferenced name-table tail entries an `--edit` removed from the class text.
+    """Record the name tokens an `--edit` removed from the class text as removal candidates.
 
-    An `--edit` member or declaration removal cuts the export records but used to leave the names an earlier
-    `--edit` had appended at the table's tail: the add-then-remove round trip stood 42 bytes above the shipped
-    `IpDrv.u` (`docs/COMPILE.md`). Each popped entry must be a token the edit removed from the text -- a
-    pending defaults name never appears in the class text and is never a candidate -- and
-    `name_unreferenced` must agree no record, import or class text names it. Only the tail can go: an entry
-    in the middle would renumber every later name index, which this writer still refuses.
-    """
-    while pkg.names and len(pkg.names) > 1:
-        last = len(pkg.names) - 1
-        if pkg.name(last).lower() not in names_low:
-            break
-        if not name_unreferenced(pkg, last, texts):
-            break
-        pkg.names.pop()
-        st["names_removed"] = st.get("names_removed", 0) + 1
+    The removal itself is deferred to `prune_names` (the table is a position like every other index);
+    `texts` is kept in the signature for the callers and the name floor keeps a shipped tail name safe."""
+    if names_low:
+        st.setdefault("name_tokens_removed", set()).update(names_low)
+
+
 
 
 def shift_defaults_refs(payload, start, props, gones, meta_of, ctx, pkg=None):
@@ -7746,6 +8211,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     export_count0 = len(pkg.exports)
     st = Stats()
     st["package"] = pname
+    st["name_count0"] = name_count0
     if relax_gone:
         st["relax_gone"] = 1
     kinds = {i + 1: pkg.class_name_of(e) for i, e in enumerate(pkg.exports)}
@@ -8147,6 +8613,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             # belongs to the `Enum` and which to the property.
             cascade_tag = {e["index"] + 1: (kinds.get(e["index"] + 1) or "") + ":" + pkg.name(e["name"])
                            for e in pkg.exports if e["index"] + 1 in cascade}
+            _note_cut_names(pkg, cascade, st)
             pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cascade]
             for g in cascade:
                 blobs.pop(g - 1, None)
@@ -8317,6 +8784,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["override_keys"] = []
             owner_names = owner_map(pkg.exports, lambda e: pkg.name(e["name"]))
             removed_next = chain_successors(pkg, kinds, blobs, cascade)
+            _note_cut_names(pkg, cascade, st)
             pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cascade]
             for g in cascade:
                 blobs.pop(g - 1, None)
@@ -8471,6 +8939,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["override_keys"] = []
             owner_names = owner_map(pkg.exports, lambda e: pkg.name(e["name"]))
             removed_next = chain_successors(pkg, kinds, blobs, cascade)
+            _note_cut_names(pkg, cascade, st)
             pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cascade]
             for g in cascade:
                 blobs.pop(g - 1, None)
@@ -8626,6 +9095,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["override_keys"] = []
             owner_names = owner_map(pkg.exports, lambda e: pkg.name(e["name"]))
             removed_next = chain_successors(pkg, kinds, blobs, cascade)
+            _note_cut_names(pkg, cascade, st)
             pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cascade]
             for g in cascade:
                 blobs.pop(g - 1, None)
@@ -8814,6 +9284,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         # sit below the class -- so the add's lookup missed, the chain was rebuilt from text position instead, and
         # three `Next` links rotated.
         owner_names = owner_map(pkg.exports, lambda e: pkg.name(e["name"]))
+        _note_cut_names(pkg, cascade, st)
         pkg.exports = [e for e in pkg.exports if e["index"] + 1 not in cascade]
         for g in cascade:
             blobs.pop(g - 1, None)
@@ -10620,6 +11091,9 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         expect_all = True
     else:
         expect_all = False
+    if not problems:
+        problems.extend(prune_names(pkg, {e["index"] + 1: kinds.get(e["index"] + 1) for e in pkg.exports},
+                                     blobs, st, protected=[r[2] for r in (pending or ())]))
     if problems:
         st["problems"] = problems[:6]
         return None, st
@@ -12110,43 +12584,58 @@ def check(_args):
             return 1
         print("ok   uscript-package: a state declaration anchors inside its own state body, braced or not")
 
-        # A drop takes back the name entries it released down the table's tail, and `name_floor` bounds that run to
-        # the entries an add appended: the function's own name is not last when its parameters and locals follow it.
+        # Name-table removal is deferred to `prune_names`: the pop helpers record a candidate and the
+        # prune removes the unreferenced ones wherever they sit, shifting every name-index site.
         import types as _types
 
-        def _fake(names):
-            obj = _types.SimpleNamespace(names=list(names), exports=[], imports=[])
-            obj.name = lambda i: obj.names[i]
-            return obj
+        class _NPk(_types.SimpleNamespace):
+            def name(self, i):
+                return self.names[i][0] if 0 <= i < len(self.names) else "?"
 
-        fake = _fake(["kept", "dostuff", "count", "tag"])
+            def class_name_of(self, e):
+                return getattr(self, "_kinds", {}).get(e["index"] + 1)
+
+        def _np(names, front_vals):
+            ns = _NPk(names=[(n, 0) for n in names],
+                      exports=[{"index": 0, "name": front_vals[-1], "offset": 0, "size": 20}],
+                      imports=[], path="probe.u", data=b"")
+            ns._kinds = {1: "Function"}
+            pay = b"".join(pw.write_index(v) for v in front_vals) + b"\x00" * 4
+            return ns, {0: pay}
+
         st_t = Stats()
-        pop_name_tail(fake, {"c": "class C;"}, 1, 1, st_t)
-        if fake.names != ["kept"] or st_t["names_removed"] != 3:
-            print("FAIL uscript-package: the name-floor pop left %r (%d removed), want ['kept'] and 3"
-                  % (fake.names, st_t["names_removed"]))
+        st_t["name_count0"] = 5
+        fake, fblobs = _np(["None", "Kept", "Dostuff", "Count", "Tag"], [0, 0, 0, 0, 0, 4])
+        pop_name_tail(fake, {"c": "class C;"}, 2, None, st_t)
+        _pr = prune_names(fake, {1: "Function"}, fblobs, st_t)
+        if (_pr or [n[0] for n in fake.names] != ["None", "Kept", "Count", "Tag"]
+                or sd.read_index(fblobs[0], 5)[0] != 3 or st_t.get("names_removed") != 1):
+            print("FAIL uscript-package: prune_names left %r / %r / %r"
+                  % (_pr, fake.names, fblobs[0].hex()))
             return 1
-        fake = _fake(["kept", "dostuff", "count", "tag"])
         st_t = Stats()
-        pop_name_tail(fake, {"c": "class C;"}, 1, 2, st_t)
-        if fake.names != ["kept", "dostuff"] or st_t["names_removed"] != 2:
-            print("FAIL uscript-package: the name-floor pop went below its floor: %r (%d)"
-                  % (fake.names, st_t["names_removed"]))
+        st_t["name_count0"] = 5
+        fake, fblobs = _np(["None", "Kept", "Dostuff", "Count", "Tag"], [0, 0, 0, 0, 0, 2])
+        pop_name_tail(fake, {"c": "class C;"}, 2, None, st_t)
+        _pr = prune_names(fake, {1: "Function"}, fblobs, st_t)
+        if _pr or len(fake.names) != 5:
+            print("FAIL uscript-package: prune_names removed a name a front still names")
             return 1
-        fake = _fake(["kept", "dostuff", "count", "tag"])
         st_t = Stats()
-        pop_name_tail(fake, {"c": "class C; // Count"}, 1, 1, st_t)
-        if fake.names != ["kept", "dostuff", "count"] or st_t["names_removed"] != 1:
-            print("FAIL uscript-package: a name the text still spells was popped: %r (%d)"
-                  % (fake.names, st_t["names_removed"]))
+        st_t["name_count0"] = 1
+        st_t["name_tokens_removed"] = {"count"}
+        st_t["name_floor"] = 4
+        fake, fblobs = _np(["None", "Kept", "Dostuff", "Count", "Tag"], [0, 0, 0, 0, 0, 4])
+        _pr = prune_names(fake, {1: "Function"}, fblobs, st_t)
+        if _pr or len(fake.names) != 5:
+            print("FAIL uscript-package: prune_names went below the add's name floor: %r" % (fake.names,))
             return 1
-        fake = _fake(["kept", "dostuff"])
-        st_t = Stats()
-        pop_name_tail(fake, {"c": "class C;"}, 1, None, st_t)
-        if fake.names != ["kept"] or st_t["names_removed"] != 1:
-            print("FAIL uscript-package: a drop without a floor did not take its own last name back")
+        del st_t["name_floor"]
+        _pr = prune_names(fake, {1: "Function"}, fblobs, st_t)
+        if _pr or [n[0] for n in fake.names] != ["None", "Kept", "Dostuff", "Tag"]:
+            print("FAIL uscript-package: prune_names kept an unreferenced removed-token name")
             return 1
-        print("ok   uscript-package: a drop pops the tail names it released, bounded by the add's name floor")
+        print("ok   uscript-package: a drop's released name is pruned wherever it sits, renumbering every site")
 
         # The cascade's arithmetic, on a synthetic table: a `Function` at export 3 owns exports 4 and 5, a record
         # above the cut (7) is named by another front, and two records sit **below** it (1, 2) so the shift is not
@@ -12970,21 +13459,29 @@ def check(_args):
         if not _rprobs2 or _rp2.exports[0]["name"] != 1:
             print("FAIL uscript-package: a class rename another class text names was not refused")
             return 1
-        # The name-table tail an `--edit` removal released: only a removed token that is unreferenced pops.
+        # pop_names_removed records an edit's removed tokens; a token appended this run is pruned only when
+        # unreferenced, and a shipped entry below `name_count0` is never a token candidate.
         _pp = types.SimpleNamespace(names=[["None", 0], ["Kept", 0], ["ProbeField", 0]],
                                     exports=[{"index": 0, "name": 1}], imports=[],
                                     name=lambda i, _n=[["None", 0], ["Kept", 0], ["ProbeField", 0]]: _n[i][0])
         _pst = Stats()
+        _pst["name_count0"] = 2
         pop_names_removed(_pp, {"Probe": "class Probe; // Kept\r\n"}, {"probefield"}, _pst)
-        if len(_pp.names) != 2 or _pst.get("names_removed") != 1:
-            print("FAIL uscript-package: pop_names_removed did not take the removed tail name")
+        _pr = prune_names(_pp, {1: "TextBuffer"}, {}, _pst)
+        if _pr or len(_pp.names) != 2 or _pst.get("names_removed") != 1:
+            print("FAIL uscript-package: pop_names_removed / prune_names left %r (%s)"
+                  % (_pp.names, _pst.get("names_removed")))
             return 1
         _pp2 = types.SimpleNamespace(
             names=[["None", 0], ["Kept", 0], ["Pending", 0]], exports=[{"index": 0, "name": 1}],
             imports=[], name=lambda i, _n=[["None", 0], ["Kept", 0], ["Pending", 0]]: _n[i][0])
-        pop_names_removed(_pp2, {"Probe": "class Probe; // Kept r\n"}, {"kept"}, Stats())
-        if len(_pp2.names) != 3:
-            print("FAIL uscript-package: pop_names_removed popped a non-removed/pending tail name")
+        _pst2 = Stats()
+        _pst2["name_count0"] = 2
+        pop_names_removed(_pp2, {"Probe": "class Probe; // Kept r\n"}, {"kept"}, _pst2)
+        _pr = prune_names(_pp2, {1: "TextBuffer"}, {}, _pst2)
+        if _pr or len(_pp2.names) != 3:
+            print("FAIL uscript-package: prune_names popped a shipped or pending tail name")
+            return 1
             return 1
     finally:
         globals()["class_texts"] = _orig_ct

@@ -2808,7 +2808,7 @@ operand still names the removed export 1295`.
 **What it does not prove.** Nothing boots; **updated 2026-12-16:** an inline `enum` `var` and a body-bearing
 `delegate` are added back at the end of this page, and an inline `struct` `var` is added back there too; a
 `var` added back with a default value also writes its tag since the end of this page (a `--default-edit`
-after the `--add`); a middle removal from the name table stays refused (an appended tail name an `--edit` removal releases now pops, last section).
+after the `--add`); a middle removal from the name table compiles since the last section of `docs/COMPILE.md` (an appended tail name an `--edit` removal releases now pops).
 
 ## A standalone `enum` declaration drops, and its `Enum` export goes with it (measured 2026-12-16)
 
@@ -2831,7 +2831,7 @@ Measured through `tools/build.sh --target hybrid --emit --drop IpDrv/MasterServe
 | `IpDrv/MasterServerUplink.enum:EServerToMaster` | export 430 cut, `IpDrv.u` 83,120 -> **82,932**, exports 534 -> **533**; text 4,301 -> **4,146** characters (-155, -10 lines); 166 export fields and 93 payload fronts renumbered, 1 property record's reference moved, 0 body operands, 0 defaults references; 77 pairs exact / 0 differ, 83 bodies emitted |
 
 **What it does not prove.** Nothing boots; adding a standalone `enum` declaration compiles since the section below (a struct member set edit compiles
-since the end of this page); a middle removal from the name table is still refused (an appended tail name an `--edit` removal releases now pops, last section).
+since the end of this page); a middle removal from the name table compiles since the last section of `docs/COMPILE.md`.
 
 
 ## A standalone `enum` declaration is added back with its `Enum` export (measured 2026-12-16)
@@ -2875,7 +2875,7 @@ through `tools/build.sh --target hybrid --emit --add GUI/GUIComponent.delegate:O
 **What neither section proves.** Nothing boots: the edited packages are the disc experiment's input (the
 runtime stream owns it). **Updated 2026-12-16:** an inline `enum` `var` and a body-bearing `delegate` are
 added back in the sections at the end of this page, and an inline `struct` `var` is added back there too; a
-struct's member set compiles since the end of this page; a middle removal from the name table stays refused (an appended tail name an `--edit` removal releases now pops, last section).
+struct's member set compiles since the end of this page; a middle removal from the name table compiles since the last section of `docs/COMPILE.md` (an appended tail name an `--edit` removal releases now pops).
 
 ## The chain relink and the `Enum`/`Const`/`PointerProperty` fronts (corrected 2026-12-16)
 
@@ -3022,7 +3022,7 @@ a struct with no census row.
 
 **What this does not prove.** Nothing boots (the disc experiment belongs to the runtime stream); a struct member
 set edit and a `var` added back with a default value now compile (the sections at the end of this page); a
-middle removal from the name table stays refused.
+middle removal from the name table compiles since the last section of this page.
 
 
 ## Every scalar type change compiles, and a scalar <-> `array<>` writes or drops its `Inner` (measured 2026-12-16)
@@ -3334,7 +3334,7 @@ stale `kinds` map from the first drop's renumber), and an unmapped second drop d
 record 426. A dropped property whose class defaults block names it still needs the `@DROP` defaults stream,
 unchanged.
 
-**What it does not prove.** Nothing boots; the edited packages are the disc experiment's input. A middle removal from the name table stays refused (an appended tail name an `--edit` removal releases now pops, last section); a changed replication condition, an inline-`struct` member and a
+**What it does not prove.** Nothing boots; the edited packages are the disc experiment's input. A middle removal from the name table compiles since the last section of this page (an appended tail name an `--edit` removal releases now pops); a changed replication condition, an inline-`struct` member and a
 delegate-type change compile since later on 2026-12-17 (sections at the end of this page).
 
 ## A missing record-class import and a cross-package struct type are written as import rows (measured 2026-12-17)
@@ -3433,7 +3433,7 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 | edit | result |
 |---|---|
 | `IpDrv/MasterServerClient` struct `QueryData`: add `var() struct ProbeInner { var int A; var() float B; } ProbeField;` | `IpDrv.u` 83,120 -> **83,370** bytes, exports 534 -> **538**, names 445 -> **448**; chain `Key -> Value -> QueryType -> ProbeInner` (535) `-> ProbeField` (538) `-> 0`; `ProbeInner`'s own chain `A` (536) `-> B` (537), `Children` 536; the struct payload `00 00 5a 08 00 58 08 <name> 00000000` + 12 zero bytes; `ProbeField`'s `StructProperty` reference **535** |
-| removing that member from the written package (the built `IpDrv.u` as the dump's base) | `IpDrv.u` 83,370 -> **83,162**, exports 538 -> **534**, chain `Key -> Value -> QueryType -> 0`; the removed names stay in the name table (445 -> 448), so the file is 42 bytes above the shipped one -- the middle name-table removal, still refused |
+| removing that member from the written package (the built `IpDrv.u` as the dump's base) | `IpDrv.u` 83,370 -> **83,162**, exports 538 -> **534**, chain `Key -> Value -> QueryType -> 0`; the removed names stay in the name table (445 -> 448), so the file is 42 bytes above the shipped one -- the middle name-table removal, still refused then; the closing section of this page removes it and gives back the shipped file byte for byte then; the closing section of this page removes it and gives back the shipped file byte for byte |
 
 `tools/uscript-structs.py --check` and `tools/uscript-package.py --check` drive the inline-struct member add
 and remove; `--check` still refuses an unfitted member modifier; a delegate member and a nested inline
@@ -3471,7 +3471,7 @@ Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PAS
 `uscript-package.py --check` drives the script-ok gate on an added condition entry and `apply_replication_edits`
 on synthetic payloads (field inserted, moved, dropped). **What it does not prove.** Nothing boots; the class
 flags dword beside the `Script` is left as shipped for a replication edit and written for a class declaration
-modifier word edit (the section at the end of this page), and a middle removal from the name table stays refused (an appended tail name an `--edit` removal releases now pops, last section).
+modifier word edit (the section at the end of this page), and a middle removal from the name table compiles since the last section of `docs/COMPILE.md` (an appended tail name an `--edit` removal releases now pops).
 
 
 ## A struct member's inline struct member that is an `array<>` is exported with its `Inner` record (measured 2026-12-17)
@@ -4064,7 +4064,7 @@ the PLAN note.
 **What it does not prove.** Nothing boots (the disc experiment belongs to the runtime stream); a base change
 that would make a body resolve a different member is compiled by the emitter against the new chain and
 refused by name if the body no longer resolves; a `dependsOn` target declared in two packages with neither in
-the chain is refused by name; a middle removal from the name table is still refused (an appended tail name an `--edit` removal releases now pops), a
+the chain is refused by name; a middle removal from the name table compiles since the last section of `docs/COMPILE.md`, a
 `--add`/`--drop` of a declaration is still `--add`/`--drop`'s, and a **class rename compiles** in the section below.
 
 ## The class record chain places all 2,319 classes, and the last class Script compiles (measured 2026-12-17)
@@ -4102,7 +4102,7 @@ Measured through `tools/build.sh --target hybrid --emit --edit Engine/Powerups=F
 | `(Role==ROLE_Authority)` -> `(Role!=ROLE_Authority)` (same length, 270 s) | `Engine.u` 3,090,635 -> **3,090,635**, sha `8f059c3f...`; **2 payloads differ**: the `Class` (331 bytes, one byte at payload offset 42: `9a` -> `9b`, the stored Script's first token) and `ScriptText` (3,730 bytes); the 3 `0x20` property fields stay 0 |
 | the same condition gains `&& bHidden` (+11 characters, 269 s) | `Engine.u` 3,090,635 -> **3,090,655** (+20), sha `2646f10c...`; the `Class` payload 331 -> **340** (declared script size 36 -> **47**, stored 29 -> **38**), `ScriptText` 3,730 -> **3,741**, and **15 `Function`/`State` pairs move by the text's +11** |
 
-**What it does not prove.** Nothing boots (the built packages are the disc experiment's input); a middle removal from the name table is still refused (an appended tail name an `--edit` removal releases now pops), a
+**What it does not prove.** Nothing boots (the built packages are the disc experiment's input); a middle removal from the name table compiles since the last section of `docs/COMPILE.md`, a
 `--add`/`--drop` of a declaration is still `--add`/`--drop`'s, and a **class rename compiles** in the section below.
 
 
@@ -4143,8 +4143,7 @@ round trip's file is exact. `--check` drives `apply_class_name_edits` on a synth
 front, appended flags, the refusal when another class's text names it) and `pop_names_removed` (a removed
 unreferenced tail name pops, a non-removed tail entry stays).
 
-**What it does not prove.** Nothing boots; a middle removal from the name table stays refused (only the tail
-can go without renumbering every later name index), and a rename of a class another package imports or whose
+**What it does not prove.** Nothing boots; a middle removal from the name table compiles since the last section of `docs/COMPILE.md`, and a rename of a class another package imports or whose
 name another package's text spells does not rewrite that package.
 
 ## More than one edit in one run: the cascade plan takes a spec per edit (measured 2026-12-17)
@@ -4181,3 +4180,39 @@ matches the single-edit build) while the second edit adds `StargateMenus` to `--
 
 **What it does not prove.** Nothing boots (the edited packages are the disc experiment's input); a middle
 removal from the name table and a cross-package rename stay refused (the section above).
+
+## A released name entry is removed wherever it sits, and every name index moves with it (measured 2026-12-17)
+
+The name table is a position like every other index, so a drop or an edit could take a name entry back only at
+the table's tail (`pop_names_removed`/`pop_name_tail`): the inline-struct add-then-remove round trip stood **42
+bytes** above the shipped `IpDrv.u` in the section above (8 bytes at this head -- the entry `A` survived because
+the old text check matched the English article "a" case-insensitively). `tools/uscript-package.py` now records
+every released name as a candidate (`_note_cut_names` for the export records a cut removes, and
+`pop_name_tail`/`pop_names_removed` for the rest) and `prune_names` removes the unreferenced ones **wherever they
+sit** at the end of `rebuild_package`, shifting every later name index.
+
+`collect_name_sites` walks every name-index site a package carries and counts a region it cannot parse rather
+than guessing: **228,443 sites over the 18 packages, 0 unread** -- 80,249 table fields (export names and an
+import's three names), 15,522 fronts, 4,239 property Categories, 10,796 class closing-group fields, 1,626
+`Enum` entries, 81,732 defaults tags + 15,767 struct type names + 184 `Name` array elements (class and
+subobject blocks), 18,002 stored-script name operands (`VirtualFunction`, `NameConst`, `GlobalFunction`, the
+second `DelegateFunction` operand) and 326 state label-table / `GotoLabel` entries. A name any surviving site
+still names is kept; a name index whose compact encoding would change width refuses the whole prune rather than
+resizing a payload.
+
+Measured through `tools/build.sh --target hybrid --emit` (every stage PASS, manifest 17 identical + 1 expected
+edit, nothing boots):
+
+| build | result |
+|---|---|
+| `--edit IpDrv/MasterServerClient`: add the inline-struct member (83,370), then remove it on that built file | **`IpDrv.u` 83,120 bytes, sha256 `669c831b...` = the shipped file byte for byte** (names 448 -> 445 removed in one prune; was 83,128 at this head), the 42-byte residue row above closed |
+| `--drop IpDrv/TcpLink.var:SendFIFO` | `IpDrv.u` 83,120 -> **83,014** (was 83,029): name entry `SendFIFO` removed at index **283**, **381** surviving exports' name indices moved down; imports unchanged, surviving export names align with the shipped table minus the two cut records |
+| `--edit IpDrv/MasterServerUplink` (remove `var string Guid;` from struct `MD5UpdateData`) | `IpDrv.u` 83,120 -> **83,061**; `Guid` **index 233** removed and payload name sites above it shifted (a defaults tag 248 -> 247), unread 0; the name table equals the shipped table minus `Guid` |
+
+`tools/uscript-package.py --check` drives `prune_names` on a synthetic package: a front-shifting removal, a
+name a front still names kept, an add's `name_floor`-bounded token candidate and its removal once the floor is
+gone.
+
+**What it does not prove.** Nothing boots (the edited packages are the disc experiment's input); a shift that
+would change a compact index's width (64 or 16,384 boundary) refuses the prune by name, and cross-package
+importers or texts of a renamed class stay refused.
