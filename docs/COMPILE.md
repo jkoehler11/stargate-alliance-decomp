@@ -4257,6 +4257,70 @@ that spells it in each (`AmbientCreatures`, `GUI`, `GamePlay`, `IpDrv`, `Sharpef
 whose entry 2-15 other sites name refuses on the site count.
 
 **What it does not prove.** Nothing boots (the edited packages are the disc experiment's input). An importer's
-class text that spells the old identifier needs that text rewritten and its compiled name operands moved, which
-is not done here (394 of 503 targets). The renamed package's old name entry stays in the table (above), and a
-shift that would change a compact index's width refuses the prune by name.
+class text that spells the old identifier was refused here; the next section writes that case, the renamed
+package's old name entry is pruned there, and a shift that would change a compact index's width still refuses
+the prune by name.
+
+
+## A class rename rewrites the importing texts, prunes the old name entry, and fixes the prune read-back (measured 2026-12-17)
+
+A rename is the declaration's own name, and the previous section stopped wherever anything else spelled it:
+an importer whose class text named the old identifier was refused, and the renamed package kept its old
+name-table entry because `collect_name_sites` could not key a renamed class's closing group. Three changes
+close that residue.
+
+`tools/uscript-package.py`'s `rewrite_rename_text` rewrites a class text **token-aware** through
+`tools/uscript-lex.py`: `ident` tokens equal to the old spelling (UnrealScript is case-insensitive) and
+`quoted` tokens whose inner spelling is exactly it (`class'Old'`, `IsA('Old')`) change; comments and
+double-quoted strings stay as they are (a compiler does not rewrite them). `rename_stray_strings` refuses a
+text whose **double-quoted** string still names the class rather than leaving it stale. `plan_rename_cascade`
+now admits a spelling importer (rows carry a `texts` count) and refuses an owner package whose **own**
+other class text names the class (a base rename whose same-package descendants still spell it, e.g.
+`Fire.FractalTexture`'s `FireTexture`/`IceTexture`/`WaterTexture`). `apply_import_text_rewrites` runs after
+the tree's text pass: it writes the rewritten `ScriptText` payload and sets `new_texts`, so the Function and
+State pair loops move their declarations' `(line, character)` pairs exactly as an `--edit` would. The
+importer's name-table entry is still renamed **in place** (`apply_import_renames`), so every compiled name
+index in its bodies resolves to the new spelling without moving -- body bytes stay the emitter's.
+
+`apply_class_name_edits` records the renamed class's shipped spelling (`class_group_alias`), which
+`collect_name_sites` uses to key its closing group, so `prune_names` now drops the old name entry. It also
+records `class_name_alias`: the emitter's rows and the tree texts are keyed by the **shipped** class name, so
+the body lookup and the pair-loop text lookup use that name for the renamed class (a renamed class with
+functions failed `no emitted body for X` without it). And `prune_names` now refreshes the recorded bodies and
+defaults streams it shifted (`st["written"]` / `st["defaults_written"]`, handed to it before the prune):
+previously the read-back compared a shifted script/defaults stream against the pre-shift bytes it recorded
+(`export 545 reads back 87 bytes, wrote 87`, two defaults streams reported missing at their offsets).
+
+| census over the 18 packages (`$WORK/census_rename.py`) | count |
+|---|---:|
+| foreign class-import targets (`Class` import whose owner is another package; 1,117 import rows) | 503 |
+| importer-target pairs whose text spells the class in a token (rewritten) | 452 (3,363 tokens) |
+| pairs refused because a double-quoted string names it | 27 |
+| pairs refused because another site names the name index (`collect_name_sites` count != 1) | 363 |
+| pairs text-silent (the previous section's case) | 275 |
+| targets with at least one token-spelling importer | 334 |
+| targets newly writable (every importer pair good, no owner other-text spelling) | 110 |
+| all writable targets (including the silent case) | 181 |
+
+Measured through `tools/build.sh --target hybrid --emit --edit UWindow/UWindowListBox=$WORK/ren/UWindowListBoxX.uc`
+(`class UWindowListBox` -> `class UWindowListBoxX`; plan rows `UDebugMenu` texts=1, `UPreview` texts=1;
+every stage PASS, manifest **15 identical + 3 expected**, two runs the same sha256, nothing boots):
+
+| result | measurement |
+|---|---|
+| `UWindow.u` | 652,275 -> **652,277** bytes; names 1388 -> 1388 (old index 438 removed, `UWindowListBoxX` appended at 1387), export 218 `Class UWindowListBoxX`, 731 functions written, 78 texts (1 changed, 1 resized), pairs 712 exact + 19 shifted by the text's +1 |
+| `UDebugMenu.u` | 402,839 -> **402,841** bytes; `UDebugMapListBox`'s text `extends UWindowListBox;` -> `extends UWindowListBoxX;` (1,445 chars), 157 functions written, pairs 156 exact + 1 shifted |
+| `UPreview.u` | 734,635 -> **734,639** bytes; `UPreviewMapListClient`'s text (`var UWindowListBox MyMaps;`, `UWindowListBox(CreateControl(class'UwindowListBox',...))`) -> `UWindowListBoxX` (3,291 chars, the quoted literal by its token), 13 functions written, pairs 9 exact + 4 shifted (+3 by the text's length, 1 otherwise) |
+| determinism | two runs of the same command: `UWindow.u` sha256 `110a34c5...`, `UDebugMenu.u` `225804fe...`, `UPreview.u` `a7921b92...` both times |
+
+The rename that exposed the prune read-back (`--edit Sharpeffects/SE_HOL_BurnLoop=FILE`, `StargateContent`
+its only text-silent importer) now writes `Sharpeffects.u` 365,841 -> **365,843** bytes (was 365,864 with the
+old entry kept): names 856 (old `SE_HOL_BurnLoop` at 349 removed, `SE_HOL_BurnLoopX` appended at 855), export
+355 `Class SE_HOL_BurnLoopX`, all 40 functions and 158 texts written, and `StargateContent.u` 1,743,989 sha
+`1d2a6a6d...` unchanged; every stage PASS, manifest 16 identical + 2 expected.
+
+**What stays refused.** An owner package whose own other class text names the class (`Fire.FractalTexture`:
+`Fire's own class text names FractalTexture: FireTexture, IceTexture, WaterTexture`); a double-quoted string
+naming it (27 pairs); a name index another site names (363 pairs, which includes compiled name operands); a
+shift that would change a compact index's width; and `Engine.Actor`'s rename (12 importer packages, refused
+on the first two counts). Nothing boots: the edited packages are the disc experiment's input.

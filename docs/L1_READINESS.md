@@ -2494,5 +2494,30 @@ an importer text that spells it, 10 for 2-15 other sites on the entry). Measured
 expected edits**; `StargateContent.u` 1,743,988 -> **1,743,989** bytes with one name entry changed (index 3649,
 the entry's only site), imports and payloads identical and every export offset +1; `Sharpeffects.u` 365,841 ->
 **365,864** (`SE_HOL_BurnLoopX` appended at index 856, old entry at 349 stays because the prune walk cannot key
-a renamed class's closing group); two runs give the same sha256 (`4da84416...`, `1d2a6a6d...`). `Engine.Actor`'s
+a renamed class's closing group) -- **updated 2026-12-17, next section: the old entry is pruned and the file
+is 365,843**; two runs give the same sha256 (`4da84416...`, `1d2a6a6d...`). `Engine.Actor`'s
 rename is refused by name with 12 importer packages listed. Nothing boots.
+
+
+## A class rename rewrites the importing texts and prunes the old name entry (measured 2026-12-17)
+
+The previous section left three things open; all three are closed. `rewrite_rename_text` (token-aware through
+`uscript-lex.py`: `ident` and `quoted` tokens equal to the old spelling, comments and double-quoted strings
+left) lets a rename whose importer's text spells the class compile; `apply_import_text_rewrites` writes the
+rewritten `ScriptText` and feeds `new_texts` so Function/State pairs rederive. The old name entry is pruned
+because `class_group_alias` keys the renamed class's closing group by its shipped spelling, and the prune's
+read-back now passes because `prune_names` refreshes the recorded bodies/defaults streams it shifted. The
+body and pair text lookups for the renamed package itself use its shipped class name (`class_name_alias`).
+
+Measured through `tools/build.sh --target hybrid --emit --edit UWindow/UWindowListBox=$WORK/ren/UWindowListBoxX.uc`
+(every stage PASS, manifest **15 identical + 3 expected**, nothing boots): `UWindow.u` 652,275 ->
+**652,277**, names 1388 -> 1388 (old index 438 removed, `UWindowListBoxX` at 1387, export 218), 19 pairs
+shifted; `UDebugMenu.u` 402,839 -> **402,841** (`extends UWindowListBox;` -> `extends UWindowListBoxX;`);
+`UPreview.u` 734,635 -> **734,639** (var type, cast and quoted literal rewritten); two runs the same
+sha256 (`110a34c5...`, `225804fe...`, `a7921b92...`). `Sharpeffects/SE_HOL_BurnLoop` -> `SE_HOL_BurnLoopX`
+now gives `Sharpeffects.u` 365,841 -> **365,843** (old name entry at 349 gone, new at 855) and
+`StargateContent.u` 1,743,989 sha `1d2a6a6d...`. Census: 503 targets, 452 importer-target pairs spell in a
+token (3,363 tokens), 27 refused for a double-quoted string, 363 for another site, 275 silent; 334 targets
+spell, **110 newly writable** (181 writable in all). What stays refused: another class text in the owner
+package (`Fire.FractalTexture`'s three subclasses), a double-quoted string, another name-index site, a
+width-changing shift, and `Engine.Actor` (12 importers). Nothing boots; `docs/COMPILE.md` carries the tables.

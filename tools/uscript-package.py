@@ -135,6 +135,7 @@ uv = _module("uscript_vars", "uscript-vars.py")
 ue = _module("uscript_enums", "uscript-enums.py")
 ust = _module("uscript_structs", "uscript-structs.py")
 urep = _module("uscript_replication", "uscript-replication.py")
+ulx = _module("uscript_lex", "uscript-lex.py")
 
 TRAILER = getattr(sd, "TRAILER", b"\x0b\x47")
 
@@ -2844,7 +2845,7 @@ def _write_rename_rows(path, rows):
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh, lineterminator="\n")
-        w.writerow(["package", "owner", "old", "new"])
+        w.writerow(["package", "owner", "old", "new", "texts"])
         for row in rows:
             w.writerow(list(row))
 
@@ -2882,6 +2883,29 @@ def plan_rename_cascade(specs, system=None, out=None):
     for pkgname, cls, newname in renames:
         probs = []
         low_owner = pkgname.lower()
+        ownf = next((f for f in sorted(os.listdir(system))
+                     if f.lower().endswith(".u") and f[:-2].lower() == low_owner), None)
+        if ownf is None:
+            probs.append("%s: the System directory carries no %s.u" % (pkgname, pkgname))
+        else:
+            opk = loaded.get(ownf[:-2])
+            if opk is None:
+                opk = Package(os.path.join(system, ownf))
+                opk.read_names()
+                opk.read_imports()
+                opk.read_exports()
+                loaded[ownf[:-2]] = opk
+            pat_o = re.compile(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(cls), re.I)
+            named_own = []
+            for c, v in class_texts(opk).items():
+                if c.lower() == cls.lower():
+                    continue
+                tx = v[0] if isinstance(v, (tuple, list)) else v
+                if tx and pat_o.search(tx):
+                    named_own.append(c)
+            if named_own:
+                probs.append("%s's own class text names %s: %s"
+                             % (pkgname, cls, ", ".join(sorted(named_own)[:3])))
         for f in sorted(os.listdir(system)):
             if not f.lower().endswith(".u"):
                 continue
@@ -2908,15 +2932,25 @@ def plan_rename_cascade(specs, system=None, out=None):
             if len(hits) != 1:
                 probs.append("%s imports %s in %d rows" % (pn, cls, len(hits)))
                 continue
-            pat = re.compile(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(cls), re.I)
-            named = []
+            named, stray = [], []
             for c, v in class_texts(pk).items():
                 tx = v[0] if isinstance(v, (tuple, list)) else v
-                if tx and pat.search(tx):
+                if not tx:
+                    continue
+                try:
+                    bad_str = rename_stray_strings(tx, [(cls, newname)])
+                    if bad_str:
+                        stray.append(c)
+                        continue
+                    _new, rep = rewrite_rename_text(tx, [(cls, newname)])
+                except ValueError as exc:
+                    probs.append("%s: %s's text %s" % (pn, c, exc))
+                    continue
+                if rep:
                     named.append(c)
-            if named:
-                probs.append("%s imports %s and %s's text names it"
-                             % (pn, cls, ", ".join(sorted(named)[:3])))
+            if stray:
+                probs.append("%s imports %s and %s's text names it in a string literal"
+                             % (pn, cls, ", ".join(sorted(stray)[:3])))
                 continue
             if any(pk.name(i).lower() == newname.lower() for i in range(len(pk.names or []))):
                 probs.append("%s's name table already holds %r" % (pn, newname))
@@ -2936,7 +2970,7 @@ def plan_rename_cascade(specs, system=None, out=None):
                 probs.append("%s: name index %d (%r) is named by %d sites, not the import row alone"
                              % (pn, k, cls, sites))
                 continue
-            rows.append((pn, pkgname, pk.name(k), newname))
+            rows.append((pn, pkgname, pk.name(k), newname, len(named)))
             if pn not in pkgs:
                 pkgs.append(pn)
         if probs:
@@ -7315,6 +7349,10 @@ def collect_name_sites(pkg, kinds, blobs, st=None):
         if k == "Class":
             key = (stem, pkg.name(e["name"]).lower())
             pos = class_group_tables().get(key)
+            if pos is None and st is not None:
+                alias = (st.get("class_group_alias") or {}).get(key)
+                if alias is not None:
+                    pos = class_group_tables().get((stem, alias))
             g = None
             if pos is not None and 0 <= pos[0] < pos[1] <= len(pay):
                 g = parse_class_group(pay, pos[0], pos[1], len(pkg.names or ()))
@@ -7541,6 +7579,28 @@ def prune_names(pkg, kinds, blobs, st, protected=()):
             rec[field] = nval
     for idx, pay in new_payloads.items():
         blobs[idx] = pay
+    # A prune renumbers name indices inside scripts and defaults streams the writer recorded for the
+    # read-back: refresh the recorded bytes from the shifted payloads, or `verify` compares the written
+    # body against itself before the shift and reports a mismatch the prune introduced.
+    ws = st.get("written")
+    dws = st.get("defaults_written")
+    if ws is not None or dws is not None:
+        recs = {e["index"]: e for e in pkg.exports}
+        for idx, pay in new_payloads.items():
+            rec = recs.get(idx)
+            if rec is None:
+                continue
+            if ws is not None and idx in ws:
+                stub = {"offset": 0, "size": len(pay), "name": rec["name"]}
+                status, script, *_rest = sd.locate(stub, pay)
+                if status != "ok" or script is None:
+                    placed = sd.place_payload(stub, pay)
+                    script = placed["body"] if placed is not None else script
+                if script is not None:
+                    ws[idx] = script
+            if dws is not None and idx in dws:
+                start, stream = dws[idx]
+                dws[idx] = (start, pay[start:start + len(stream)])
     pkg.names[:] = [n for i, n in enumerate(names) if i not in removed]
     st["names_removed"] = st.get("names_removed", 0) + len(removed)
     return problems
@@ -7678,6 +7738,121 @@ def rewrite_class_flags(pay, pos, old_bits, new_bits, mask=None):
     return pay[:pos] + struct.pack("<I", new_flags & 0xFFFFFFFF) + pay[pos + 4:], None
 
 
+def rewrite_rename_text(text, pairs):
+    """`(new_text, replaced)`: rename a class identifier inside one class's text, token-aware.
+
+    Only `ident` tokens equal to an old spelling (UnrealScript is case-insensitive) and `quoted` tokens
+    whose inner spelling is exactly it (`class'Old'`, `IsA('Old')`) are rewritten; comments and
+    double-quoted strings are left as they are, which is what a compiler would do. A double-quoted string
+    that still spells the old class is refused by the caller (`rename_stray_strings`) instead of silently
+    left stale.
+    """
+    toks, bad = ulx.lex(text)
+    if bad is not None:
+        raise ValueError("the text lexes no further than byte %d" % bad)
+    lows = {old.lower(): new for old, new in pairs}
+    parts, last, rep = [], 0, 0
+    for kind, a, b in toks:
+        seg = text[a:b]
+        new = None
+        if kind == "ident":
+            new = lows.get(seg.lower())
+        elif kind == "quoted" and len(seg) >= 3 and seg[0] == "'" and seg[-1] == "'":
+            hit = lows.get(seg[1:-1].lower())
+            if hit is not None:
+                new = "'" + hit + "'"
+        if new is not None and new != seg:
+            parts.append(text[last:a])
+            parts.append(new)
+            last = b
+            rep += 1
+    if not rep:
+        return text, 0
+    parts.append(text[last:])
+    return "".join(parts), rep
+
+
+def rename_stray_strings(text, pairs):
+    """The old spellings a double-quoted string literal in `text` still names (a compiler leaves strings)."""
+    toks, bad = ulx.lex(text)
+    if bad is not None:
+        raise ValueError("the text lexes no further than byte %d" % bad)
+    out = set()
+    for kind, a, b in toks:
+        if kind != "string":
+            continue
+        seg = text[a:b]
+        for old, _new in pairs:
+            if re.search(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(old), seg, re.I):
+                out.add(old.lower())
+    return out
+
+
+def apply_import_text_rewrites(pkg, kinds, rows, blobs, st, text_written, new_texts, texts, pname):
+    """`(problems, new_texts)`: rewrite the class texts an import rename's spelling appears in.
+
+    Runs after the tree's own text pass: the current text (the tree's when one was given, else the
+    shipped text) is rewritten token by token (`rewrite_rename_text`) and written into the class's
+    `ScriptText` payload. `new_texts` is the map the Function/State pair loop reads, so a rewritten text
+    moves its declarations' `(line, character)` pairs exactly as an `--edit` would.
+    """
+    problems = []
+    if not rows:
+        return problems, new_texts
+    if new_texts is None:
+        new_texts = {}
+    pairs = [(old, new) for old, new in rows]
+    for e in pkg.exports:
+        if kinds.get(e["index"] + 1) != "Class":
+            continue
+        cls_name = pkg.name(e["name"])
+        kid = child_text_export(pkg, e)
+        if kid is None:
+            continue
+        raw = blobs[kid["index"]]
+        try:
+            old = ue2pkg.text_buffer(raw, "%s.%s" % (pname, cls_name))
+        except ValueError as exc:
+            problems.append("%s: %s" % (cls_name, exc))
+            continue
+        cur = new_texts.get(cls_name.lower(), old)
+        try:
+            stray = rename_stray_strings(cur, pairs)
+            if stray:
+                problems.append("%s: a string literal still names %s; a rename leaves strings alone"
+                                % (cls_name, ", ".join(sorted(stray))))
+                continue
+            new, rep = rewrite_rename_text(cur, pairs)
+        except ValueError as exc:
+            problems.append("%s: %s" % (cls_name, exc))
+            continue
+        if not rep:
+            continue
+        try:
+            blobs[kid["index"]] = text_payload(raw, new)
+        except (ValueError, UnicodeEncodeError) as exc:
+            problems.append("%s: %s" % (cls_name, exc))
+            continue
+        counted = kid["index"] in text_written
+        new_texts[cls_name.lower()] = new
+        text_written[kid["index"]] = new
+        st["rename_text_tokens"] = st.get("rename_text_tokens", 0) + rep
+        st["rename_texts"] = st.get("rename_texts", 0) + 1
+        if not counted:
+            st["texts"] += 1
+            st["texts_changed"] += 1
+            if len(blobs[kid["index"]]) != len(raw):
+                st["texts_resized"] += 1
+        else:
+            ship = texts.get(cls_name.lower()) if texts else None
+            ship_t = ship[0] if isinstance(ship, (tuple, list)) else ship
+            if ship_t is not None and new != ship_t:
+                st["texts_changed"] += 1
+                if len(blobs[kid["index"]]) != len(pkg.data[kid["offset"]:kid["offset"] + kid["size"]]):
+                    st["texts_resized"] += 1
+    return problems, new_texts
+
+
 def apply_import_renames(pkg, rows, st):
     """`problems`: rename an imported class's name entry in place, for a class rename's importers.
 
@@ -7774,6 +7949,11 @@ def apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=None):
     if len(new_pay) != len(pay):
         st["resized"] += 1
     st["class_renamed"] = st.get("class_renamed", 0) + 1
+    pkey = os.path.splitext(os.path.basename(getattr(pkg, "path", "") or ""))[0].lower()
+    st.setdefault("class_group_alias", {})[(pkey, cn[0].lower())] = cls.lower()
+    # The emitter's output is keyed by the record's shipped class name (it walks the shipped export
+    # records), and the tree texts are keyed that way too: body and text lookups use the shipped name.
+    st.setdefault("class_name_alias", {})[cn[0].lower()] = cls
     pop_name_tail(pkg, texts, old_idx, None, st)
     return []
 
@@ -8405,7 +8585,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             st["problems"] = ["%s: %s" % (pname, x) for x in rproblems][:6]
             return None, st
     drops = drops or []
-    if shifts or refresh_pairs or text_dir or drops or adds:
+    if shifts or refresh_pairs or text_dir or drops or adds or rename_rows:
         texts = class_texts(pkg)
     shifts = shifts or {}
 
@@ -8568,6 +8748,14 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 st["texts"] += 1
                 if cls_name in {k.lower() for k in shifted}:
                     problems.append("%s: %s is both shifted and written from the tree" % (pname, cls_name))
+
+    if rename_rows:
+        tprobs, new_texts = apply_import_text_rewrites(pkg, kinds, rename_rows, blobs, st, text_written,
+                                                       new_texts, texts, pname)
+        if tprobs:
+            problems.extend("%s: %s" % (pname, x) for x in tprobs)
+            st["problems"] = problems[:6]
+            return None, st
 
     # A text edit that adds or removes a *declaration* changes the export table, not only a payload. The drop is
     # the removal half: the class's text loses the declaration (derived here, or taken from the tree when one is
@@ -10656,12 +10844,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 # current blob (a renumber may have rewritten it) and write the pair derived from the new text.
                 if texts and e["index"] in blobs:
                     c2 = sd.owner_class(pkg.exports, kinds, names, e["outer"])
+                    c2k = (st.get("class_name_alias") or {}).get(c2.lower(), c2)
                     o2 = pkg.exports[e["outer"] - 1]
                     s2 = pkg.name(o2["name"]) if pkg.class_name_of(o2) == "State" else ""
                     f2 = pkg.name(e["name"])
-                    ot = texts.get(c2, ("", 0))[0]
-                    nt = (new_texts.get(c2.lower(), ot) if new_texts is not None
-                          else shifted.get(c2, (ot, ot))[1])
+                    ot = texts.get(c2k, ("", 0))[0]
+                    nt = (new_texts.get(c2k.lower(), ot) if new_texts is not None
+                          else shifted.get(c2k, (ot, ot))[1])
                     if nt != ot:
                         pay = blobs[e["index"]]
                         _lc, _b2, _s2, _e3, ne, fr = sd.locate(
@@ -10679,10 +10868,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 st["carried"] += 1
                 continue
         cls = sd.owner_class(pkg.exports, kinds, names, e["outer"])
+        alias_cls = (st.get("class_name_alias") or {}).get(cls.lower(), cls)
         outer = pkg.exports[e["outer"] - 1]
         state = pkg.name(outer["name"]) if pkg.class_name_of(outer) == "State" else ""
         fname = pkg.name(e["name"])
-        key = (pname.lower(), cls.lower(), state.lower(), fname.lower())
+        key = (pname.lower(), alias_cls.lower(), state.lower(), fname.lower())
         if key in conflicts:
             problems.append("two bodies for %s.%s (%s)" % (cls, fname, state or "class"))
             continue
@@ -10774,13 +10964,13 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
         new_payload = bytearray(payload[:start] + body + payload[end:])
         struct.pack_into("<I", new_payload, name_end + 12, want)
         if texts and (shifted or refresh_pairs or new_texts is not None):
-            old_text = texts.get(cls, ("", 0))[0]
+            old_text = texts.get(alias_cls, ("", 0))[0]
             if new_texts is not None:
                 # The tree's text is the class's source whether or not it changed; `shifted` is the stand-in and
                 # the two never apply to one class (the text-dir block refuses that).
-                new_text = new_texts.get(cls.lower(), old_text)
+                new_text = new_texts.get(alias_cls.lower(), old_text)
             else:
-                new_text = shifted.get(cls, (old_text, old_text))[1]
+                new_text = shifted.get(alias_cls, (old_text, old_text))[1]
             text_moved = new_text != old_text
             if text_moved and new_text:
                 mk = ("mods", cls)
@@ -10960,6 +11150,7 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             if outer is None or kinds.get(outer["index"] + 1) != "Class":
                 continue
             cls = pkg.name(outer["name"])
+            cls_k = (st.get("class_name_alias") or {}).get(cls.lower(), cls)
             state = pkg.name(e["name"])
             payload = blobs[idx]
             try:
@@ -10968,11 +11159,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
             except (ValueError, IndexError, struct.error) as exc:
                 problems.append("%s.%s: the State payload's front reads %s" % (cls, state, exc))
                 continue
-            old_text = texts.get(cls, ("", 0))[0]
+            old_text = texts.get(cls_k, ("", 0))[0]
             if new_texts is not None:
-                new_text = new_texts.get(cls.lower(), old_text)
+                new_text = new_texts.get(cls_k.lower(), old_text)
             else:
-                new_text = shifted.get(cls, (old_text, old_text))[1]
+                new_text = shifted.get(cls_k, (old_text, old_text))[1]
             text_moved = new_text != old_text
             pos, rule = hr.state_derive(new_text, state) if new_text else (None, "none")
             if pos is None:
@@ -11260,6 +11451,10 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     else:
         expect_all = False
     if not problems:
+        # The prune shifts name indices inside scripts and defaults streams: hand it the writer's
+        # recorded bodies so it can refresh them after the shift (`verify` compares read-back to them).
+        st["written"] = written
+        st["defaults_written"] = defaults_written
         problems.extend(prune_names(pkg, {e["index"] + 1: kinds.get(e["index"] + 1) for e in pkg.exports},
                                      blobs, st, protected=[r[2] for r in (pending or ())]))
     if problems:
@@ -13648,6 +13843,15 @@ def check(_args):
                 or _ip.imports[0]["name"] != 1):
             print("FAIL uscript-package: apply_import_renames wrote %r / %r / %r"
                   % (_ipr, _ip.names[1], _ist.get("names_renamed")))
+            return 1
+        _rtxt = ("class Probe extends Base; // Base stays\r\n"
+                 "var() class<Base> Owner;\r\n"
+                 "function F() { local Base X; X = new class'Base'; }\r\n")
+        _rnew, _rrep = rewrite_rename_text(_rtxt, [("Base", "BaseX")])
+        if (_rrep != 4 or _rnew.count("BaseX") != 4 or "// Base stays" not in _rnew
+                or rename_stray_strings("function F() { log(\"Base\"); }", [("Base", "BaseX")]) != {"base"}
+                or rewrite_rename_text("class Probe;", [("Base", "BaseX")])[1] != 0):
+            print("FAIL uscript-package: rewrite_rename_text wrote %d tokens: %r" % (_rrep, _rnew))
             return 1
         _ip_dup = _ImpPkg(_ip_names, [{"name": 1, "class": 0, "class_package": 0, "outer": -1},
                                       {"name": 1, "class": 0, "class_package": 0, "outer": -1}])
