@@ -165,6 +165,31 @@ they differ on 5 bodies, all 3 to 5 bytes long and shared by several methods, wh
 | class table: literals, alignment shifted by 2 | 0 | 121 |
 <!-- /generated:lineage-ut2004-names -->
 
+## Functions without an export: their exception labels
+
+Most engine functions end in a handler that passes their own `Class::Method` to `appUnwindf`, and the Windows DLLs keep it. So a
+stock function that is not exported can still be named. `tools/lineage-label-names.py` (`make lineage-label-names`) gives those
+names to the unique-literal rule, for 3236 and 3369, and adds the renderer (`D3DDrv`).
+
+The control is the exports, where label and name are both known. Labels that another function shares, or that repeat an
+export's name, are refused. The labels that still miss are mostly near spellings by Epic's programmers (`Shrink` for
+`ShrinkLevel`), so a name from this rule can be slightly off.
+
+<!-- generated:lineage-label-names -->
+| verdict | bodies |
+|---|---:|
+| named | 32 |
+| already named | 13 |
+| refused: instruction counts differ | 1 |
+| refused: literals point at two functions | 1 |
+| refused: name already used | 1 |
+
+| build | functions named only by a label | exports whose label is their name | exports whose label is not |
+|---|---:|---:|---:|
+| 3236 | 267 | 1851 | 53 |
+| 3369 | 271 | 1855 | 54 |
+<!-- /generated:lineage-label-names -->
+
 ## What the verdicts mean
 
 - `slot placeholder in the map`: the map already calls the body `<Class>_vt<slot>`. The row carries the method's name,

@@ -173,7 +173,7 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4e8,0x002a12f2,Core_UnClass,,,plain,field,esi,,"mov edx,[esi+0x4e8]",2,edx,,,,34,no indexed use in 12,Class Weapon,Class=1
 0x4e8,0x002b9e87,Core_UnClass,,,plain,field,edi,,"mov ecx,[edi+0x4e8]",2,ecx,,,,427,no indexed use in 12,Class Weapon,Class=1
 0x4e8,0x002ba31b,Core_UnClass,,,plain,field,edi,,"mov ecx,[edi+0x4e8]",2,ecx,,,,101,no indexed use in 12,Class Weapon,Class=1
-0x4e8,0x002c17de,FUN_002c17a0,,,plain,field,esi,,"mov eax,[esi+0x4e8]",2,eax,,,,58,no indexed use in 12,Class Weapon,Class=1
+0x4e8,0x002c17de,UHTTPDownload_FetchData,,,plain,field,esi,,"mov eax,[esi+0x4e8]",2,eax,,,,58,no indexed use in 12,Class Weapon,Class=1
 0x4e8,0x002c26a7,FUN_002c2675,,,plain,store,esi,,"mov [esi+0x4e8],ebx",2,,,,,30,store,Class Weapon,Class=1
 0x4e8,0x002d3990,Core_UnClass,,,plain,field,esi,,"mov esi,[esi+0x4e8]",2,esi,,,,15,no indexed use in 12,Class Weapon,Class=1
 0x4e8,0x002d4983,Core_UnClass,,,plain,field,esi,,"mov esi,[esi+0x4e8]",2,esi,,,,68,no indexed use in 12,Class Weapon,Class=1

@@ -19,7 +19,7 @@ site_va,section,slot,disp,reg,function_va,function
 0x002ce6a4,.text,19,0x4c,eax,0x002ce3d0,dtor_MasterServerUplink+0x2d4
 0x002cf045,.text,19,0x4c,edx,0x002ce3d0,dtor_MasterServerUplink+0xc75
 0x002cf14b,.text,19,0x4c,eax,0x002cf100,FUN_002cf100
-0x002cf3e2,.text,19,0x4c,edx,0x002cf290,FUN_002cf290
+0x002cf3e2,.text,19,0x4c,edx,0x002cf290,FMasterServerUplinkLink_ClientAuthFailed
 0x002cf95b,.text,19,0x4c,eax,0x002cf900,FUN_002cf900
 0x002cfaa6,.text,19,0x4c,edx,0x002cf970,FUN_002cf970
 0x002cff9b,.text,19,0x4c,edx,0x002cfc20,FUN_002cfc20
@@ -42,7 +42,7 @@ site_va,section,slot,disp,reg,function_va,function
 0x0001f772,.text,20,0x50,eax,0x0001f5c0,FUN_0001f5c0+0x1b2
 0x0001fa28,.text,20,0x50,edx,0x0001f9d0,FUN_0001f9d0
 0x0003c211,.text,20,0x50,ecx,0x0003bdc0,Core_UnClass
-0x00047654,.text,20,0x50,ecx,0x00047540,Native_65
+0x00047654,.text,20,0x50,ecx,0x00047540,UObject_execDynArrayRemove
 0x00058670,.text,20,0x50,edx,0x00058580,appExit
 0x00058dd2,.text,20,0x50,eax,0x00058d60,FUN_00058d60
 0x000592eb,.text,20,0x50,eax,0x00059250,Core_UnTemplate

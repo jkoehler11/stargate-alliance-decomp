@@ -659,7 +659,7 @@ remains is whether the package loader itself resolves a root-relative name; that
 | `System\` | `0x004c9790` | 8 | 0x0001d221 0x00027382 0x000c09c0 0x000f22e8 0x000f247e 0x00149602 | FUN_0001d090 FUN_00027320 Engine_UExportCacheCommandlet Core_UnClass |
 | `System` | `0x004d0e90` | 496 | 0x00026efe 0x00029f9c 0x000313d0 0x00033d70 0x000349c0 0x000356d0 | FUN_00026ea0 no committed function XboxAudio_XboxAudioSubsystem XboxAudio_XHVVoiceSubsystem |
 | `System/` | `0x004d0ea0` | 1 | 0x000273c3 | FUN_00027320 |
-| `D:\System\` | `0x004d0ff8` | 1 | 0x000288fb | FUN_000287d0 |
+| `D:\System\` | `0x004d0ff8` | 1 | 0x000288fb | FConfigCacheIni_Find |
 | `..\System\LIPSincData\Controllers\` | `0x004eab18` | 4 | 0x000ba371 0x000ba3af 0x000ba880 0x000ba8b9 | LIPSincInitGame LIPSincInitLevel |
 | `..\System\LIPSincData\Controllers\*.lad` | `0x004eab98` | 1 | 0x000ba2ef | LIPSincInitGame |
 | `../System/` | `0x004f8298` | 1 | 0x000ed2ed | FUN_000ed2c0 |
@@ -747,9 +747,9 @@ the next read, and it is a store census of one local, not another boot.
 | `0x00` | `0x00031e70` | FUN_00031e70 | 3 | `ret    0x4` | 1 | 0x0005aa87 | Core_UnMisc |
 | `0x04` | `0x000341a0` | FFileManagerError_CreateFileReader | 24 | `logs "Called FFileManagerError::CreateFileReader"` | 20 | 0x000121df 0x000167e1 0x0001c01b 0x00051ff5 0x00052965 0x0005967f | FUN_00012110 Core_UnObjBas no committed function LinkerLoadGame_vt31 |
 | `0x08` | `0x000341c0` | FFileManagerError_CreateFileWriter | 24 | `logs "Called FFileManagerError::CreateFileWriter"` | 10 | 0x00053298 0x00057106 0x0005a49d 0x0005a938 0x00072ac6 0x0008070e | FUN_00053190 no committed function appFindPackageFile UObject_StaticExec |
-| `0x0c` | `0x000341e0` | UMeshInstance_MatchRefBone | 6 | `or     eax,0xffffffff ret    0x4` | 28 | 0x00028a13 0x0002e2db 0x0004e099 0x000572a6 0x0005a113 0x0005a38a | FUN_000287d0 XboxAudio_XboxAudioSubsystem UObject_execGetPerObjectNames appCreateTempFilename |
+| `0x0c` | `0x000341e0` | UMeshInstance_MatchRefBone | 6 | `or     eax,0xffffffff ret    0x4` | 28 | 0x00028a13 0x0002e2db 0x0004e099 0x000572a6 0x0005a113 0x0005a38a | FConfigCacheIni_Find XboxAudio_XboxAudioSubsystem UObject_execGetPerObjectNames appCreateTempFilename |
 | `0x10` | `0x00018bc0` | FUN_00018bc0 | 5 | `xor    eax,eax ret    0xc` | 19 | 0x00029eae 0x0005abce 0x0006f36f 0x0006f45e 0x0007095f 0x00070a4f | no committed function Core_UnMisc Core_UnObj Core_UnObjBas |
-| `0x14` | `0x00018b70` | FUN_00018b70 | 5 | `xor    eax,eax ret    0x4` | 7 | 0x0003529d 0x000352ed 0x00035555 0x000355c2 0x000c0d55 0x000ee343 | Core_UExporter Engine_UExportCacheCommandlet FUN_000ee2c0 UStreamInterface_CreateStream |
+| `0x14` | `0x00018b70` | FUN_00018b70 | 5 | `xor    eax,eax ret    0x4` | 7 | 0x0003529d 0x000352ed 0x00035555 0x000355c2 0x000c0d55 0x000ee343 | Core_UExporter Engine_UExportCacheCommandlet FCacheFile_SaveData UStreamInterface_CreateStream |
 | `0x18` | `0x000341f0` | FUN_000341f0 | 8 | `mov    eax,0x1 ret    0x1c` | 4 | 0x0011d28d 0x0011f38f 0x002d6615 0x002d6ab6 | UDemoRecDriver_TickDispatch Download_vt35 UDecompressCommandlet_Main UCompressCommandlet_Main |
 | `0x1c` | `0x00167f40` | FUN_00167f40 | 5 | `xor    eax,eax ret    0x14` | 8 | 0x0006f446 0x00070a35 0x00080232 0x000806eb 0x0011f352 0x0011f4bf | Core_UnObj Core_UnObjBas FUN_000801e0 AFileLog_execOpenLog |
 | `0x20` | `0x00034200` | NullRenderDevice_member_0xb8_vt24 | 7 | `xor    eax,eax xor    edx,edx ret    0x4` | 0 | - | - |
@@ -1623,7 +1623,7 @@ tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
 | `0x0028bc54` | UVertMeshInstance_GetFrame | Engine | store | 4 | - | `mov [ebx+0xa0],eax` |
 | `0x0028f121` | ctor_VertMeshInstance | Engine | store | 4 | - | `mov [esi+0xa0],eax` |
 | `0x00297d4c` | ctor_StreamTag | Engine | store | 4 | - | `mov [esi+0xa0],ebx` |
-| `0x002b116b` | FUN_002b0770 | (unnamed) | store | 4 | - | `mov [esi+0xa0],eax` |
+| `0x002b116b` | FD3DStats_Init | (other named) | store | 4 | - | `mov [esi+0xa0],eax` |
 | `0x002e58e6` | UFractalTexture_Prime | Fire | store | 1 | - | `mov byte [esi+0xa0],eax` |
 | `0x0031b2bd` | SGScreenDOF_vt31 | stargategame | store | 4 | - | `mov [ecx+0xa0],edx` |
 | `0x00349a13` | ?OutputProcess@CNetworkQueue@XHVNamespace@@QAEJPAEPAK@Z | (other named) | store | 4 | 0x1 | `mov [ebx+0xa0],imm` |

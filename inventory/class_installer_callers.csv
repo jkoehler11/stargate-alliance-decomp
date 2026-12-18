@@ -594,7 +594,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x00523008,plain-only,installed-by-ctor,1,,1,0,1,1,0x002952d0,0/1,,,,,,,caller-gap,"1 direct `E8` caller(s) at 0x00295351, every one inside a body the symbol map does not cover; 0x002952d0 is a body the gap census decoded"
 0x00523340,plain-only,installed-by-ctor,9,,1,0,1,1,,0/1,,,,,,,caller-gap,"1 direct `E8` caller(s) at 0x00417a35, every one inside a body the symbol map does not cover"
 0x00523394,plain-only,installed-by-ctor,9,,1,0,1,1,,0/1,,,,,,,caller-gap,"1 direct `E8` caller(s) at 0x00417a55, every one inside a body the symbol map does not cover"
-0x0052352c,plain-only,installed-by-ctor,15,,1,1,1,0,,1/1,,,,,,,callers-unnamed,callers FUN_002a5d40
+0x0052352c,plain-only,installed-by-ctor,15,,1,1,1,0,,1/1,,,,,,,callers-unnamed,callers FD3DRenderInterface_SetProjectorMaterial
 0x0052b45c,at-least,ctor-and-dtor,1,,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_D3DRenderDevice
 0x0052b460,named,ctor-and-dtor,50,D3DRenderDevice,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_D3DRenderDevice
 0x0052bbf8,plain-only,installed-by-ctor,65,,1,1,1,0,,0/1,D3DRenderDevice,ctor,D3DRenderDevice,0x0052b460,,,second-table,"its only caller class is D3DRenderDevice, whose own table is 0x0052b460"
@@ -609,7 +609,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x0052cb00,named,ctor-and-dtor,36,HTTPDownload,2,1,1,0,,1/2,,,,,,,callers-unnamed,callers deleting_dtor_HTTPDownload
 0x0052cc50,plain-only,dtor-only,22,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers FUN_002c6450, FUN_002c6e90"
 0x0052cefc,plain-only,ctor-and-dtor,7,,4,4,4,0,,0/4,,,,,,,callers-unnamed,"callers FUN_002cbc80, FUN_002ccd60, FUN_002ccdb0"
-0x0052d1a0,plain-only,dtor-only,22,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers FUN_002cbe70, FUN_002cd7c0"
+0x0052d1a0,plain-only,dtor-only,22,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers FServerQueryLink_OnReceivedData, FUN_002cd7c0"
 0x0052d3e8,plain-only,ctor-and-dtor,25,,2,5,5,0,,0/2,,,,,,,callers-unnamed,"callers FUN_002c72e0, FUN_002c83b0, FUN_002c8900"
 0x0052d498,plain-only,dtor-only,22,,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers FUN_002c6ed0, FUN_002c7310"
 0x0052d528,plain-only,installed-by-ctor,22,,1,5,5,0,,0/1,,,,,,,callers-unnamed,"callers FUN_002c91c0, FUN_002cbcf0, FUN_002cd2e0"

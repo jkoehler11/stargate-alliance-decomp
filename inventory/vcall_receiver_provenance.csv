@@ -2,9 +2,9 @@ site_va,slot,function,function_va,origin,origin_va,producer,global,interface,vta
 0x0001daf6,19,FUN_0001daf0,0x0001daf0,this,,,,this,0x004c9858,22,WindowsFileWriter,no,,,,"the containing body is a slot of the native vtable `0x004c9858`, which no class table names"
 0x0001db55,19,FUN_0001db50,0x0001db50,this,,,,this,0x004c9858,22,WindowsFileWriter,no,,,,"the containing body is a slot of the native vtable `0x004c9858`, which no class table names"
 0x0001dbf3,19,FUN_0001db50+0xa3,0x0001db50,field,0x0001db8d,,,untyped-field,,,,,,,,
-0x0007f097,19,FUN_0007ef20,0x0007ef20,global,0x0007f08b,,0x005fbed4,config-object,,,,,,,,"the global's only store is 0x0005b3c1, and the body it sits in formats `%s%ssystem%s%s.%s` and reads a property through slot `+0x10` into a 0x400 buffer (docs/UNKNOWNS.md U5, the save chain's config read)"
+0x0007f097,19,USystem_Exec,0x0007ef20,global,0x0007f08b,,0x005fbed4,config-object,,,,,,,,"the global's only store is 0x0005b3c1, and the body it sits in formats `%s%ssystem%s%s.%s` and reads a property through slot `+0x10` into a 0x400 buffer (docs/UNKNOWNS.md U5, the save chain's config read)"
 0x0023292a,19,Core_UnObjBas,0x00231a10,argument,0x00232166,,,untyped-argument,,,,,,,,
-0x0029270c,19,FUN_002926e0,0x002926e0,global,0x00292700,,0x005bf514,file-manager,0x004d2fd0,,,,0x002783d0,FUN_002783d0,"mov    eax,0x1 ret",the site itself dispatches the error file manager's slot `0x4c` (`fmgr_dispatch.csv`)
+0x0029270c,19,UStreamBase_execIsCaseSensitive,0x002926e0,global,0x00292700,,0x005bf514,file-manager,0x004d2fd0,,,,0x002783d0,FUN_002783d0,"mov    eax,0x1 ret",the site itself dispatches the error file manager's slot `0x4c` (`fmgr_dispatch.csv`)
 0x002c4924,19,FUN_002c48e0,0x002c48e0,this,,,,this,,,,,,,,
 0x002c9827,19,FUN_002c95a0,0x002c95a0,field,0x002c981f,,,untyped-field,,,,,,,,
 0x002c9cb1,19,FUN_002c95a0,0x002c95a0,field,0x002c9ca9,,,untyped-field,,,,,,,,
@@ -19,7 +19,7 @@ site_va,slot,function,function_va,origin,origin_va,producer,global,interface,vta
 0x002ce6a4,19,dtor_MasterServerUplink+0x2d4,0x002ce3d0,field,0x002ce69c,,,untyped-field,,,,,,,,
 0x002cf045,19,dtor_MasterServerUplink+0xc75,0x002ce3d0,field,0x002cf03d,,,untyped-field,,,,,,,,
 0x002cf14b,19,FUN_002cf100,0x002cf100,field,0x002cf143,,,untyped-field,,,,,,,,
-0x002cf3e2,19,FUN_002cf290,0x002cf290,field,0x002cf3da,,,untyped-field,,,,,,,,
+0x002cf3e2,19,FMasterServerUplinkLink_ClientAuthFailed,0x002cf290,field,0x002cf3da,,,untyped-field,,,,,,,,
 0x002cf95b,19,FUN_002cf900,0x002cf900,field,0x002cf953,,,untyped-field,,,,,,,,
 0x002cfaa6,19,FUN_002cf970,0x002cf970,field,0x002cfa9e,,,untyped-field,,,,,,,,
 0x002cff9b,19,FUN_002cfc20,0x002cfc20,field,0x002cff93,,,untyped-field,,,,,,,,
@@ -39,7 +39,7 @@ site_va,slot,function,function_va,origin,origin_va,producer,global,interface,vta
 0x0001f766,20,FUN_0001f5c0+0x1a6,0x0001f5c0,field,0x0001f757,,,untyped-field,,,,,,,,
 0x0001f772,20,FUN_0001f5c0+0x1b2,0x0001f5c0,field,0x0001f76d,,,untyped-field,,,,,,,,
 0x0001fa28,20,FUN_0001f9d0,0x0001f9d0,field,0x0001fa1c,,,untyped-field,,,,,,,,
-0x00058670,20,FUN_00058580,0x00058580,global,0x00058662,,0x005fbed4,config-object,,,,,,,,"the global's only store is 0x0005b3c1, and the body it sits in formats `%s%ssystem%s%s.%s` and reads a property through slot `+0x10` into a 0x400 buffer (docs/UNKNOWNS.md U5, the save chain's config read)"
+0x00058670,20,appExit,0x00058580,global,0x00058662,,0x005fbed4,config-object,,,,,,,,"the global's only store is 0x0005b3c1, and the body it sits in formats `%s%ssystem%s%s.%s` and reads a property through slot `+0x10` into a 0x400 buffer (docs/UNKNOWNS.md U5, the save chain's config read)"
 0x00058dd2,20,FUN_00058d60,0x00058d60,stack,0x00058d8f,,,untyped-stack,,,,,,,,
 0x000592eb,20,Core_UnTemplate,0x00059250,stack,0x00059297,,,untyped-stack,,,,,,,,
 0x000596bb,20,FUN_00059650,0x00059650,stack,0x00059688,,,untyped-stack,,,,,,,,

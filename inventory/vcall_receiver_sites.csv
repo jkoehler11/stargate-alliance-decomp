@@ -2,9 +2,9 @@ site_va,slot,reg,function,function_va,defining_va,bytes,form,source,base,disp,va
 0x0001daf6,19,eax,FUN_0001daf0,0x0001daf0,0x0001daf3,8b 06,"mov eax,[esi]",object-head,esi,,,,0,4,yes,agree,call   DWORD PTR [eax+0x4c],this,,esi<-ecx
 0x0001db55,19,eax,FUN_0001db50,0x0001db50,0x0001db53,8b 06,"mov eax,[esi]",object-head,esi,,,,0,3,yes,agree,call   DWORD PTR [eax+0x4c],this,,esi<-ecx
 0x0001dbf3,19,eax,FUN_0001db50+0xa3,0x0001db50,0x0001dbeb,8b 03,"mov eax,[ebx]",object-head,ebx,,,,0,67,yes,agree,call   DWORD PTR [eax+0x4c],field,0x0001db8d,ebx<-ecx
-0x0007f097,19,edx,FUN_0007ef20,0x0007ef20,0x0007f094,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,124,yes,agree,call   DWORD PTR [edx+0x4c],global,0x0007f08b,ecx
+0x0007f097,19,edx,USystem_Exec,0x0007ef20,0x0007f094,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,124,yes,agree,call   DWORD PTR [edx+0x4c],global,0x0007f08b,ecx
 0x0023292a,19,edx,Core_UnObjBas,0x00231a10,0x00232925,8b 13,"mov edx,[ebx]",object-head,ebx,,,,0,1036,yes,agree,call   DWORD PTR [edx+0x4c],argument,0x00232166,ebx
-0x0029270c,19,eax,FUN_002926e0,0x002926e0,0x0029270a,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,16,yes,agree,call   DWORD PTR [eax+0x4c],global,0x00292700,ecx
+0x0029270c,19,eax,UStreamBase_execIsCaseSensitive,0x002926e0,0x0029270a,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,16,yes,agree,call   DWORD PTR [eax+0x4c],global,0x00292700,ecx
 0x002c4924,19,eax,FUN_002c48e0,0x002c48e0,0x002c491d,8b 06,"mov eax,[esi]",object-head,esi,,,,0,24,yes,agree,call   DWORD PTR [eax+0x4c],this,,esi<-ecx
 0x002c9827,19,eax,FUN_002c95a0,0x002c95a0,0x002c9822,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,149,yes,agree,call   DWORD PTR [eax+0x4c],field,0x002c981f,ecx
 0x002c9cb1,19,eax,FUN_002c95a0,0x002c95a0,0x002c9cac,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,444,yes,agree,call   DWORD PTR [eax+0x4c],field,0x002c9ca9,ecx
@@ -19,7 +19,7 @@ site_va,slot,reg,function,function_va,defining_va,bytes,form,source,base,disp,va
 0x002ce6a4,19,eax,dtor_MasterServerUplink+0x2d4,0x002ce3d0,0x002ce69f,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,182,yes,agree,call   DWORD PTR [eax+0x4c],field,0x002ce69c,ecx
 0x002cf045,19,edx,dtor_MasterServerUplink+0xc75,0x002ce3d0,0x002cf040,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,805,yes,agree,call   DWORD PTR [edx+0x4c],field,0x002cf03d,ecx
 0x002cf14b,19,eax,FUN_002cf100,0x002cf100,0x002cf146,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,26,yes,agree,call   DWORD PTR [eax+0x4c],field,0x002cf143,ecx
-0x002cf3e2,19,edx,FUN_002cf290,0x002cf290,0x002cf3dd,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,102,yes,agree,call   DWORD PTR [edx+0x4c],field,0x002cf3da,ecx
+0x002cf3e2,19,edx,FMasterServerUplinkLink_ClientAuthFailed,0x002cf290,0x002cf3dd,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,102,yes,agree,call   DWORD PTR [edx+0x4c],field,0x002cf3da,ecx
 0x002cf95b,19,eax,FUN_002cf900,0x002cf900,0x002cf956,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,29,yes,agree,call   DWORD PTR [eax+0x4c],field,0x002cf953,ecx
 0x002cfaa6,19,edx,FUN_002cf970,0x002cf970,0x002cfaa1,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,100,yes,agree,call   DWORD PTR [edx+0x4c],field,0x002cfa9e,ecx
 0x002cff9b,19,edx,FUN_002cfc20,0x002cfc20,0x002cff96,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,259,yes,agree,call   DWORD PTR [edx+0x4c],field,0x002cff93,ecx
@@ -40,8 +40,8 @@ site_va,slot,reg,function,function_va,defining_va,bytes,form,source,base,disp,va
 0x0001f772,20,eax,FUN_0001f5c0+0x1b2,0x0001f5c0,0x0001f770,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,135,yes,agree,call   DWORD PTR [eax+0x50],field,0x0001f76d,ecx
 0x0001fa28,20,edx,FUN_0001f9d0,0x0001f9d0,0x0001fa26,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,28,yes,agree,call   DWORD PTR [edx+0x50],field,0x0001fa1c,ecx
 0x0003c211,20,ecx,Core_UnClass,0x0003bdc0,0x0003c20c,0f 84 25 fc ff ff,je     0x3be37,not-a-boundary,,,,,0,0,no,spans,je     0x3be37,,,
-0x00047654,20,ecx,Native_65,0x00047540,0x00047651,8d 4c 01 ff,"lea    ecx,[ecx+eax*1-0x1]",not-a-boundary,,,,,0,0,no,spans,"lea    ecx,[ecx+eax*1-0x1]",,,
-0x00058670,20,edx,FUN_00058580,0x00058580,0x0005866c,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,76,yes,agree,call   DWORD PTR [edx+0x50],global,0x00058662,ecx
+0x00047654,20,ecx,UObject_execDynArrayRemove,0x00047540,0x00047651,8d 4c 01 ff,"lea    ecx,[ecx+eax*1-0x1]",not-a-boundary,,,,,0,0,no,spans,"lea    ecx,[ecx+eax*1-0x1]",,,
+0x00058670,20,edx,appExit,0x00058580,0x0005866c,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,76,yes,agree,call   DWORD PTR [edx+0x50],global,0x00058662,ecx
 0x00058dd2,20,eax,FUN_00058d60,0x00058d60,0x00058dce,8b 06,"mov eax,[esi]",object-head,esi,,,,0,48,yes,agree,call   DWORD PTR [eax+0x50],stack,0x00058d8f,esi
 0x000592eb,20,eax,Core_UnTemplate,0x00059250,0x000592e7,8b 06,"mov eax,[esi]",object-head,esi,,,,0,58,yes,agree,call   DWORD PTR [eax+0x50],stack,0x00059297,esi
 0x000596bb,20,edx,FUN_00059650,0x00059650,0x000596b4,8b 16,"mov edx,[esi]",object-head,esi,,,,0,33,yes,agree,call   DWORD PTR [edx+0x50],stack,0x00059688,esi
@@ -57,7 +57,7 @@ site_va,slot,reg,function,function_va,defining_va,bytes,form,source,base,disp,va
 0x001f473a,20,edx,FUN_001f4700,0x001f4700,0x001f471f,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,23,yes,agree,call   DWORD PTR [edx+0x50],field,0x001f471c,ecx
 0x002a21a1,20,ebx,FUN_002a1b70,0x002a1b70,0x002a21a0,6a ff,push   0xffffffff,not-a-boundary,,,,,0,0,no,spans,push   0xffffffff,,,
 0x002c48c5,20,edx,IpDrv_InternetLink+0x1d5,0x002c46f0,0x002c489b,8b 16,"mov edx,[esi]",object-head,esi,,,,0,151,yes,agree,call   DWORD PTR [edx+0x50],stack,0x002c488d,esi
-0x002d0d6e,20,edx,FUN_002d0c70,0x002d0c70,0x002d0d69,8d 95 e8 fb ff ff,"lea    edx,[ebp-0x418]",not-a-boundary,,,,,0,0,no,spans,"lea    edx,[ebp-0x418]",,,
+0x002d0d6e,20,edx,ATcpLink_execReadText,0x002d0c70,0x002d0d69,8d 95 e8 fb ff ff,"lea    edx,[ebp-0x418]",not-a-boundary,,,,,0,0,no,spans,"lea    edx,[ebp-0x418]",,,
 0x002d1126,20,edx,FUN_002d1030,0x002d1030,0x002d1121,8d 95 a4 fe ff ff,"lea    edx,[ebp-0x15c]",not-a-boundary,,,,,0,0,no,spans,"lea    edx,[ebp-0x15c]",,,
 0x002d113c,20,ecx,FUN_002d1030,0x002d1030,0x002d1137,8d 8d a4 fe ff ff,"lea    ecx,[ebp-0x15c]",not-a-boundary,,,,,0,0,no,spans,"lea    ecx,[ebp-0x15c]",,,
 0x002d1191,20,edx,FUN_002d1030,0x002d1030,0x002d118c,8d 95 b8 fa ff ff,"lea    edx,[ebp-0x548]",not-a-boundary,,,,,0,0,no,spans,"lea    edx,[ebp-0x548]",,,

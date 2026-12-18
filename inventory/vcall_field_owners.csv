@@ -7,7 +7,7 @@ site_va,slot,function,field_va,field_bytes,field_form,field_base,field_offset,or
 0x002ce6a4,19,dtor_MasterServerUplink+0x2d4,0x002ce69c,8b 4e 4c,"mov ecx,[esi+0x4c]",esi,0x4c,ecx,IpDrv,yes,,,0x2ce3a3,,,,function is no table slot; no caller is a table slot,stack,0x2ce473,"mov    ecx,DWORD PTR [esp+0x8]",,,,,,
 0x002cf045,19,dtor_MasterServerUplink+0xc75,0x002cf03d,8b 4e 4c,"mov ecx,[esi+0x4c]",esi,0x4c,ecx,IpDrv,yes,,,0x2ce3a3,,,,function is no table slot; no caller is a table slot,stack,0x2ce473,"mov    ecx,DWORD PTR [esp+0x8]",,,,,,
 0x002cf14b,19,FUN_002cf100,0x002cf143,8b 4e 4c,"mov ecx,[esi+0x4c]",esi,0x4c,ecx,Core,yes,,,0x2ce780,,,,function is no table slot; no caller is a table slot,this,,,,,,,,
-0x002cf3e2,19,FUN_002cf290,0x002cf3da,8b 4e 4c,"mov ecx,[esi+0x4c]",esi,0x4c,ecx,Core,yes,,,0x2ceb73;0x2cebe8;0x2cec97,,,,function is no table slot; no caller is a table slot,stack,0x2cf384,pop    esi,,,,,,
+0x002cf3e2,19,FMasterServerUplinkLink_ClientAuthFailed,0x002cf3da,8b 4e 4c,"mov ecx,[esi+0x4c]",esi,0x4c,ecx,(other named),yes,,,0x2ceb73;0x2cebe8;0x2cec97,,,,function is no table slot; no caller is a table slot,stack,0x2cf384,pop    esi,,,,,,
 0x002cf95b,19,FUN_002cf900,0x002cf953,8b 4e 4c,"mov ecx,[esi+0x4c]",esi,0x4c,ecx,Core,yes,,,0x2cf873,,,,function is no table slot; no caller is a table slot,this,,,,,,,,
 0x002cfaa6,19,FUN_002cf970,0x002cfa9e,8b 4b 4c,"mov ecx,[ebx+0x4c]",ebx,0x4c,ecx,Core,yes,,,0x2cf87a;0x2cfb52,,,,function is no table slot; no caller is a table slot,this,,,,,,,,
 0x002cff9b,19,FUN_002cfc20,0x002cff93,8b 4e 4c,"mov ecx,[esi+0x4c]",esi,0x4c,ecx,Core,yes,,,0x2cfb4b,,,,function is no table slot; no caller is a table slot,stack,0x2cff3b,"mov    esi,DWORD PTR [esp+0x20]",,,,,,

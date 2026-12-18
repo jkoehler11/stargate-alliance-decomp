@@ -89,7 +89,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x004d0ec8,0x004d0ec8,1,0x00027cd0,,,gap,body,,,,,,gap-head
 0x004d0ec8,0x004d0ec8,2,0x00027d30,,,gap,body,,,,,,gap-head
 0x004d0ec8,0x004d0ec8,3,0x00027f20,FUN_00027f20,96,mapped,,no,__chkstk FUN_000dbcc0,FUN,,,mapped-unnamed
-0x004d0ec8,0x004d0ec8,4,0x00029800,FUN_00029800,243,mapped,,no,FUN_000287d0 FUN_0001b260 FUN_00028dc0 FUN_0001b310 FUN_00029900 FUN_00036c60,FUN,,,mapped-unnamed
+0x004d0ec8,0x004d0ec8,4,0x00029800,FUN_00029800,243,mapped,,no,FConfigCacheIni_Find FUN_0001b260 FUN_00028dc0 FUN_0001b310 FUN_00029900 FUN_00036c60,FConfigCacheIni FUN,,,mapped-unnamed
 0x004d0ec8,0x004d0ec8,5,0x00027ca0,FUN_00027ca0,46,mapped,,no,FUN_00056060,FUN,,,mapped-unnamed
 0x004d0ec8,0x004d0ec8,6,0x000299a0,,,gap,body,,,,,,gap-head
 0x004d0ec8,0x004d0ec8,7,0x00029b10,,,gap,body,,,,,,gap-head
@@ -98,7 +98,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x004d0ec8,0x004d0ec8,10,0x00027ec0,,,gap,body,,,,,,gap-head
 0x004d0ec8,0x004d0ec8,11,0x00027e20,,,gap,body,,,,,,gap-head
 0x004d0ec8,0x004d0ec8,12,0x00027e70,,,gap,body,,,,,,gap-head
-0x004d0ec8,0x004d0ec8,13,0x00029c00,FUN_00029c00,375,mapped,,no,FUN_000287d0 FUN_0001b260 FUN_00028dc0 FUN_00055ed0 Core_UnTemplate FUN_00028f40,FUN Core,,,mapped-unnamed
+0x004d0ec8,0x004d0ec8,13,0x00029c00,FUN_00029c00,375,mapped,,no,FConfigCacheIni_Find FUN_0001b260 FUN_00028dc0 FUN_00055ed0 Core_UnTemplate FUN_00028f40,FConfigCacheIni FUN Core,,,mapped-unnamed
 0x004d0ec8,0x004d0ec8,14,0x00028020,FUN_00028020,429,mapped,,no,__wcsicmp FUN_000281d0 FUN_00027560 FUN_00055ed0 Core_UnTemplate FUN_000282c0,FUN Core,,,mapped-unnamed
 0x004d0ec8,0x004d0ec8,15,0x000287a0,,,gap,body,,,,,,gap-head
 0x004d0ec8,0x004d0ec8,16,0x000297e0,,,gap,body,,,,,,gap-head

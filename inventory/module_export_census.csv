@@ -214,7 +214,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00027c10,FUN_00027c10,Core,.text,122,2,4,0,0,0,0,0,0,0,silent,,
 0x00027ca0,FUN_00027ca0,Core,.text,46,2,0,1,0,0,0,0,0,0,silent,,
 0x00027f20,FUN_00027f20,Core,.text,96,2,0,1,0,0,0,0,0,0,silent,,
-0x00027fb0,FUN_00027fb0,Core,.text,100,2,1,0,2,0,0,0,2,0,format,,
+0x00027fb0,TMapBase_Dump,Core,.text,100,2,1,0,2,0,0,0,2,0,format,,
 0x00028020,FUN_00028020,Core,.text,429,8,1,1,0,0,0,0,0,0,silent,,
 0x000281d0,FUN_000281d0,Core,.text,167,1,59,0,1,0,0,0,0,0,silent,,
 0x00029c00,FUN_00029c00,XboxAudio,.text,375,12,2,1,1,0,0,0,0,0,silent,,
@@ -693,7 +693,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000509a0,FUN_000509a0,Core,.text,292,4,7,0,1,0,0,0,1,0,format,,
 0x00050ad0,Core_UnLinker,Core,.text,1771,12,3,0,17,3,0,0,3,11,src,Core,cpp
 0x000511e0,Core_UnLinker,Core,.text,689,8,5,0,7,3,0,0,0,4,src,Core,cpp
-0x000514a0,FUN_000514a0,Core,.text,122,3,1,0,1,0,0,0,1,0,format,,
+0x000514a0,ULinkerLoad_CreateImport,Core,.text,122,3,1,0,1,0,0,0,1,0,format,,
 0x00051520,FUN_00051520,Core,.text,164,4,5,0,4,0,0,0,0,4,text,,
 0x00051600,FUN_00051600,Core,.text,101,2,0,2,0,0,0,0,0,0,silent,,
 0x00051670,FUN_00051670,Core,.text,89,2,2,0,0,0,0,0,0,0,silent,,
@@ -703,9 +703,9 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00051ad0,FUN_00051ad0,Core,.text,139,2,2,0,0,0,0,0,0,0,silent,,
 0x00051b90,FUN_00051b90,Core,.text,35,1,2,0,0,0,0,0,0,0,silent,,
 0x00051bc0,FUN_00051bc0,Core,.text,476,3,1,0,3,0,0,0,0,3,text,,
-0x00051da0,FUN_00051da0,Core,.text,136,4,1,0,2,0,0,0,0,2,text,,
+0x00051da0,ULinkerLoad_Create,Core,.text,136,4,1,0,2,0,0,0,0,2,text,,
 0x00051e30,Core_UnTemplate,Core,.text,302,6,0,2,7,3,0,0,1,3,src,Core,h
-0x00051f70,FUN_00051f70,Core,.text,85,3,0,2,1,0,0,0,1,0,format,,
+0x00051f70,ULinkerLoad_DetachLazyLoader,Core,.text,85,3,0,2,1,0,0,0,1,0,format,,
 0x00053190,FUN_00053190,Core,.text,476,5,2,0,2,0,0,0,0,2,text,,
 0x00053370,FUN_00053370,Core,.text,52,2,1,0,0,0,0,0,0,0,silent,,
 0x000533b0,FUN_000533b0,Core,.text,57,2,1,0,0,0,0,0,0,0,silent,,
@@ -785,7 +785,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x0005b830,FUN_0005b830,Core,.text,110,1,2,0,0,0,0,0,0,0,silent,,
 0x0005b8a0,FUN_0005b8a0,Core,.text,181,2,2,0,0,0,0,0,0,0,silent,,
 0x0005b960,FUN_0005b960,Core,.text,76,2,1,0,0,0,0,0,0,0,silent,,
-0x0005b9b0,FUN_0005b9b0,Core,.text,919,13,2,0,3,0,0,0,1,0,format,,
+0x0005b9b0,FConfigFile_Combine,Core,.text,919,13,2,0,3,0,0,0,1,0,format,,
 0x0005bd50,FName_DisplayHash,Core,.text,71,2,1,0,1,0,0,0,1,0,format,,
 0x0005bda0,FUN_0005bda0,Core,.text,21,1,3,0,0,0,0,0,0,0,silent,,
 0x0005bdc0,FUN_0005bdc0,Core,.text,80,1,16,0,1,0,0,0,0,1,text,,
@@ -2164,7 +2164,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000e32c0,FUN_000e32c0,Engine,.text,183,1,0,0,0,0,0,0,0,0,silent,,
 0x000e3380,Engine_UnAudio,Engine,.text,182,1,3,0,4,1,0,0,0,3,src,Engine,cpp
 0x000e3720,FUN_000e3720,Engine,.text,70,1,0,2,0,0,0,0,0,0,silent,,
-0x000e38e0,FUN_000e38e0,Engine,.text,484,3,1,0,5,0,0,0,0,5,text,,
+0x000e38e0,FAudioStats_Init,Engine,.text,484,3,1,0,5,0,0,0,0,5,text,,
 0x000e3ad0,FUN_000e3ad0,Engine,.text,179,3,3,0,0,0,0,0,0,0,silent,,
 0x000e3b90,ctor_Sound,Engine,.text,152,1,2,0,0,0,0,0,0,0,silent,,
 0x000e3c30,FUN_000e3c30,Engine,.text,150,2,1,0,0,0,0,0,0,0,silent,,
@@ -2235,9 +2235,9 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000ec570,FUN_000ec570,Engine,.text,299,3,2,0,0,0,0,0,0,0,silent,,
 0x000ec6a0,UCacheManager_CreateMapEntry,Engine,.text,1173,9,2,0,18,0,0,0,8,2,format,,
 0x000ee220,FUN_000ee220,Engine,.text,160,3,1,0,0,0,0,0,0,0,silent,,
-0x000ee2c0,FUN_000ee2c0,Engine,.text,381,7,4,0,2,0,0,0,2,0,format,,
+0x000ee2c0,FCacheFile_SaveData,Engine,.text,381,7,4,0,2,0,0,0,2,0,format,,
 0x000ee500,FUN_000ee500,Engine,.text,229,7,1,0,1,0,0,0,1,0,format,,
-0x000ee5f0,FUN_000ee5f0,Engine,.text,283,7,1,0,1,0,0,0,1,0,format,,
+0x000ee5f0,FCacheFile_RemoveItem,Engine,.text,283,7,1,0,1,0,0,0,1,0,format,,
 0x000ee710,execGetTeamSymbolList,Engine,.text,745,4,0,2,1,0,0,0,0,1,text,,
 0x000eea20,Engine_UnCacheManager,Engine,.text,87,1,4,0,3,2,0,0,0,1,src,Engine,cpp
 0x000eea80,FUN_000eea80,Engine,.text,114,3,1,0,0,0,0,0,0,0,silent,,
@@ -2696,7 +2696,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00120c80,UEngine_Serialize,Engine,.text,63,1,1,1,0,0,0,0,0,0,silent,,
 0x00120df0,FUN_00120df0,Engine,.text,264,5,1,0,5,0,0,0,0,5,text,,
 0x00120f10,FUN_00120f10,Engine,.text,264,5,1,0,5,0,0,0,0,5,text,,
-0x00121030,FUN_00121030,Engine,.text,136,2,1,0,3,0,0,0,3,0,format,,
+0x00121030,UMasterMD5Commandlet_LinksTo,Engine,.text,136,2,1,0,3,0,0,0,3,0,format,,
 0x001210c0,FUN_001210c0,Engine,.text,264,5,2,0,5,0,0,0,0,5,text,,
 0x001211d0,FUN_001211d0,Engine,.text,264,4,2,0,5,0,0,0,0,5,text,,
 0x001212e0,ctor_Engine,Engine,.text,49,1,1,0,0,0,0,0,0,0,silent,,
@@ -2704,17 +2704,17 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x00121490,Core_UnObjBas,Core,.text,670,4,1,0,13,1,0,0,5,7,src,Core,h
 0x00121730,Core_UnObjBas,Core,.text,479,4,1,0,13,1,0,0,2,10,src,Core,h
 0x00121910,Engine_UnEngine,Engine,.text,180,1,11,0,4,1,0,0,0,3,src,Engine,cpp
-0x001219d0,FUN_001219d0,Engine,.text,791,12,1,0,7,0,0,0,7,0,format,,
+0x001219d0,UMasterMD5Commandlet_FullMD5,Engine,.text,791,12,1,0,7,0,0,0,7,0,format,,
 0x00121cf0,FUN_00121cf0,Engine,.text,993,15,6,0,3,0,0,0,3,0,format,,
-0x001220e0,FUN_001220e0,Engine,.text,307,6,1,0,4,0,0,0,4,0,format,,
+0x001220e0,UMasterMD5Commandlet_ShowGUID,Engine,.text,307,6,1,0,4,0,0,0,4,0,format,,
 0x00122220,UEngine_Destroy,Engine,.text,144,9,0,1,1,0,0,0,0,1,text,,
 0x001222b0,Engine_UnEngine,Engine,.text,183,1,1,0,4,1,0,0,0,3,src,Engine,cpp
 0x00122370,Engine_UnEngine,Engine,.text,183,1,1,0,4,1,0,0,0,3,src,Engine,cpp
-0x00122430,FUN_00122430,Engine,.text,235,4,1,0,2,0,0,0,2,0,format,,
+0x00122430,UMasterMD5Commandlet_QuickMD5,Engine,.text,235,4,1,0,2,0,0,0,2,0,format,,
 0x00122520,Engine_UnEngine,Engine,.text,183,1,2,0,4,1,0,0,0,3,src,Engine,cpp
 0x001225e0,Engine_UnEngine,Engine,.text,180,1,2,0,4,1,0,0,0,3,src,Engine,cpp
 0x001226a0,UEngine_Init,Engine,.text,7486,13,1,1,293,0,0,0,0,293,text,,
-0x00125310,FUN_00125310,Core,.text,1913,7,2,0,7,0,0,0,4,1,format,,
+0x00125310,UMasterMD5Commandlet_ProcessDirectory,Core,.text,1913,7,2,0,7,0,0,0,4,1,format,,
 0x00125a90,Core_UnObjBas,Core,.text,1542,12,2,0,2,0,0,0,0,2,text,,
 0x001260b0,FUN_001260b0,Core,.text,1012,8,1,0,8,0,0,0,3,3,format,,
 0x00126b30,UUModUnpackCommandlet_Main,Core,.text,1497,10,0,1,10,0,2,0,4,4,asset,,
@@ -5279,7 +5279,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002c15e0,FUN_002c15e0,Core,.text,20,2,1,0,0,0,0,0,0,0,silent,,
 0x002c1660,UHTTPDownload_Destroy,Core,.text,38,2,0,1,0,0,0,0,0,0,silent,,
 0x002c1690,FUN_002c1690,Core,.text,264,5,1,0,5,0,0,0,0,5,text,,
-0x002c17a0,FUN_002c17a0,Core,.text,240,5,3,0,3,0,0,0,0,3,text,,
+0x002c17a0,UHTTPDownload_FetchData,Core,.text,240,5,3,0,3,0,0,0,0,3,text,,
 0x002c1960,FUN_002c1960,Core,.text,594,6,2,0,1,0,0,0,1,0,format,,
 0x002c1bc0,Core_UnTemplate,Core,.text,2674,29,0,1,24,3,0,0,2,18,src,IpDrv,cpp
 0x002c3b70,IpDrv_HTTPDownload,IpDrv,.text,183,1,1,0,4,1,0,0,0,3,src,IpDrv,cpp
@@ -5398,7 +5398,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002cbc10,FUN_002cbc10,Core,.text,110,1,1,0,0,0,0,0,0,0,silent,,
 0x002cbc80,FUN_002cbc80,Core,.text,99,2,2,0,0,0,0,0,0,0,silent,,
 0x002cbcf0,FUN_002cbcf0,Core,.text,369,7,0,1,0,0,0,0,0,0,silent,,
-0x002cbe70,FUN_002cbe70,Core,.text,3365,26,0,1,12,0,0,1,7,3,config,,
+0x002cbe70,FServerQueryLink_OnReceivedData,Core,.text,3365,26,0,1,12,0,0,1,7,3,config,,
 0x002ccdb0,FUN_002ccdb0,IpDrv,.text,75,2,2,0,0,0,0,0,0,0,silent,,
 0x002cce00,thunk_FUN_002c4ee0,IpDrv,.text,5,0,1,0,0,0,0,0,0,0,ret-stub,,
 0x002cce10,FUN_002cce10,IpDrv,.text,88,2,2,0,0,0,0,0,0,0,silent,,
@@ -5436,7 +5436,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002cf100,FUN_002cf100,Core,.text,83,2,1,0,0,0,0,0,0,0,silent,,
 0x002cf160,FUN_002cf160,Core,.text,67,4,1,0,0,0,0,0,0,0,silent,,
 0x002cf1b0,FUN_002cf1b0,Core,.text,217,2,2,0,1,0,0,0,0,0,silent,,
-0x002cf290,FUN_002cf290,Core,.text,379,10,3,0,2,0,0,0,2,0,format,,
+0x002cf290,FMasterServerUplinkLink_ClientAuthFailed,Core,.text,379,10,3,0,2,0,0,0,2,0,format,,
 0x002cf410,FUN_002cf410,Core,.text,299,4,1,0,0,0,0,0,0,0,silent,,
 0x002cf540,FUN_002cf540,Core,.text,76,2,2,0,0,0,0,0,0,0,silent,,
 0x002cf590,FUN_002cf590,Core,.text,88,2,1,0,0,0,0,0,0,0,silent,,

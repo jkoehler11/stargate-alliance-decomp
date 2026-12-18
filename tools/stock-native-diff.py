@@ -61,7 +61,7 @@ EVERYWHERE = {0.0, 0.5, 1.0, 2.0, 0.0039216, 4295000000.0}
 NOT_LOADS = {"fst", "fstp", "fist", "fistp", "fnstcw", "fldcw", "fild", "fiadd", "fimul", "fidiv", "fisub"}
 EMPTY, BODY = 3, 12
 
-Facts = collections.namedtuple("Facts", "count strings floats ints calls returns immediates code")
+Facts = collections.namedtuple("Facts", "count strings floats ints calls returns immediates code labels")
 
 
 # -- reading bodies ----------------------------------------------------------
@@ -138,7 +138,7 @@ def facts(insns, va, read, section, unwinds=lambda va: False):
     code = hash(tuple((op, "" if op == "call" else "%x" % (goes(args, base) - va) if goes(args, base) is not None and op[0] == "j"
                        else re.sub(r"0x[0-9a-f]{7,8}", lambda m: "data" if section(int(m.group(0), 16)) else m.group(0), args))
                       for op, args, _at, base in insns))
-    strings, floats, ints, calls, immediates, recent = set(), set(), set(), set(), set(), set()
+    strings, floats, ints, calls, immediates, recent, labels = (set() for _ in range(7))
     for i, (op, args, _at, base) in enumerate(insns):
         direct = re.match(r"0x([0-9a-f]+)$", args)
         if op in ("call", "jmp"):
@@ -146,12 +146,10 @@ def facts(insns, va, read, section, unwinds=lambda va: False):
             if target is not None:
                 calls.add(target & 0xFFFFFFFF)
             if op == "call":
-                if i not in guards:
-                    strings |= recent
+                (labels if i in guards else strings).update(recent)
                 recent = set()
             elif direct:
-                if not reaches(target - va):
-                    strings |= recent
+                (labels if reaches(target - va) else strings).update(recent)
                 recent = set()
             continue
         tail = re.search(r"(?:^|,)0x([0-9a-f]{5,8})$", args)
@@ -176,7 +174,7 @@ def facts(insns, va, read, section, unwinds=lambda va: False):
                 floats.add(real(struct.unpack("<d" if wide else "<f", data)[0]))
     heads = [i[0] for i in insns]
     quiet = bool(heads) and heads[-1] == "ret" and all(h in ("ret", "xor", "mov", "or") for h in heads)
-    return Facts(len(insns), strings | recent, floats - {None}, ints, calls, quiet, immediates - {None}, code)
+    return Facts(len(insns), strings | recent, floats - {None}, ints, calls, quiet, immediates - {None}, code, labels)
 
 
 def stock_build(directory):
@@ -411,7 +409,7 @@ def check(args):
     bad = []
 
     def f(count=40, strings=(), floats=(), ints=(), returns=False, immediates=()):
-        return Facts(count, set(strings), set(floats), set(ints), set(), returns, set(immediates), 0)
+        return Facts(count, set(strings), set(floats), set(ints), set(), returns, set(immediates), 0, set())
     cases = [
         ("agrees", f(strings=["Bad link", "x\\src\\UnFoo.cpp"]), f(strings=["Bad link", ".\\UnFoo.cpp", "AFoo::Bar"]), [], []),
         ("differs", f(floats=[6250000.0]), f(floats=[1440000.0]), [], []),
@@ -433,7 +431,7 @@ def check(args):
             ("jmp", "0xa", 25, 0), ("ret", "", 27, 0)]
     got = facts([(o, a.replace("x3", "x103").replace("x2", "x102"), n, b) for o, a, n, b in code], 0,
                 lambda va, _n: text[va - 0x100000], lambda va: "const" if va > 0x100000 else "", lambda va: va == 0x60)
-    if got.strings != {"Text"}:
+    if got.strings != {"Text"} or got.labels != {"Label"}:
         bad.append("guard labels are not told from strings: %s" % sorted(got.strings))
     rows, control = load(args.out)
     for key in ("address", "name"):

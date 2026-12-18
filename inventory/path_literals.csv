@@ -24,7 +24,7 @@ D:\,0x004c8e1c,86,0x0001a3ba 0x0001d2b1 0x0001d2ed 0x0001d335 0x0001d349 0x0001d
 System\,0x004c9790,8,0x0001d221 0x00027382 0x000c09c0 0x000f22e8 0x000f247e 0x00149602,FUN_0001d090 FUN_00027320 Engine_UExportCacheCommandlet Core_UnClass
 System,0x004d0e90,496,0x00026efe 0x00029f9c 0x000313d0 0x00033d70 0x000349c0 0x000356d0,FUN_00026ea0 no committed function XboxAudio_XboxAudioSubsystem XboxAudio_XHVVoiceSubsystem
 System/,0x004d0ea0,1,0x000273c3,FUN_00027320
-D:\System\,0x004d0ff8,1,0x000288fb,FUN_000287d0
+D:\System\,0x004d0ff8,1,0x000288fb,FConfigCacheIni_Find
 D:\default.xbe,0x004d1144,12,0x0001696f 0x00016984 0x000169ac 0x000169b7 0x00016cdd 0x00016cff,Core_UnObjBas FUN_002b31d0
 D:\splash.raw,0x004d1320,1,0x00012ba3,Core_UnObjBas
 \m_hWriteFile = %i,0x004d1b9e,0,,

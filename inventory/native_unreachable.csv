@@ -1,5 +1,5 @@
 kind,at,name,detail,evidence
-census,-,-,population=19702;map=16909;pad=2793;dead_map=3198;dead_pad=554;seeds=3331;closure=3752;named=2824;named_lib=2549;named_file=71;named_other=204;aligned=1847;runs=416;entry=0x33f317,"edges: 63168 call, 9549 jmp, 106046 data dword, 2373 immediate"
+census,-,-,population=19702;map=16909;pad=2793;dead_map=3198;dead_pad=554;seeds=3331;closure=3752;named=2827;named_lib=2549;named_file=71;named_other=207;aligned=1847;runs=416;entry=0x33f317,"edges: 63168 call, 9549 jmp, 106046 data dword, 2373 immediate"
 run,0x49f360,-,bodies=359;aligned=113;extent=0x49f360-0x4aa5d8,unreachable bodies within 0x400 of each other
 run,0x4878c1,-,bodies=221;aligned=52;extent=0x4878c1-0x48dcf4,unreachable bodies within 0x400 of each other
 run,0x4be0ef,-,bodies=205;aligned=49;extent=0x4be0ef-0x4c6925,unreachable bodies within 0x400 of each other
@@ -1097,9 +1097,9 @@ body,0x2998b0,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any secti
 body,0x2998c0,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x2a23a0,-,start=pad size=0x70 in=0 self=0 aligned=yes,no edge in any section
 body,0x2a2580,FUN_002a2580,start=map size=0x6d in=1 self=0 aligned=yes,0x2b9fe2 call from 0x2b9e70
-body,0x2a4a80,FUN_002a4a80,start=map size=0x648 in=1 self=0 aligned=yes,0x2ba155 call from 0x2b9e70
-body,0x2a50d0,FUN_002a50d0,start=map size=0xc6c in=1 self=0 aligned=yes,0x2ba1ca call from 0x2b9e70
-body,0x2a5d40,FUN_002a5d40,start=map size=0x1982 in=1 self=0 aligned=yes,0x2ba25d call from 0x2b9e70
+body,0x2a4a80,FD3DRenderInterface_SetSimpleMaterial,start=map size=0x648 in=1 self=0 aligned=yes,0x2ba155 call from 0x2b9e70
+body,0x2a50d0,FD3DRenderInterface_SetTerrainMaterial,start=map size=0xc6c in=1 self=0 aligned=yes,0x2ba1ca call from 0x2b9e70
+body,0x2a5d40,FD3DRenderInterface_SetProjectorMaterial,start=map size=0x1982 in=1 self=0 aligned=yes,0x2ba25d call from 0x2b9e70
 body,0x2a8dd0,FUN_002a8dd0,start=map size=0x893 in=1 self=0 aligned=yes,0x2ba213 call from 0x2b9e70
 body,0x2a9720,FUN_002a9720,start=map size=0x51 in=1 self=0 aligned=yes,0x2a2593 call from 0x2a2580
 body,0x2aaa50,Core_UnObjBas,start=map size=0x83 in=1 self=0 aligned=yes,0x2a5438 call from 0x2a50d0
