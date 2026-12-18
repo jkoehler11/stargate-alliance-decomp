@@ -2829,7 +2829,8 @@ def load_flag_cascade(path):
 
 
 def load_rename_cascade(path):
-    """`{package_lower: [(old, new), ...]}` from a `--rename-cascade-plan` CSV, or `{}`."""
+    """`{package_lower: [(old, new, role), ...]}` from a `--rename-cascade-plan` CSV, or `{}`."""
+
     rows = {}
     if not path:
         return rows
@@ -2837,7 +2838,8 @@ def load_rename_cascade(path):
         for r in csv.DictReader(fh):
             if not r.get("old"):
                 continue
-            rows.setdefault(r["package"].lower(), []).append((r["old"], r["new"]))
+            role = "owner" if (r.get("owner") or "").lower() == r["package"].lower() else "importer"
+            rows.setdefault(r["package"].lower(), []).append((r["old"], r["new"], role))
     return rows
 
 
@@ -2860,7 +2862,10 @@ def plan_rename_cascade(specs, system=None, out=None):
     rename is written into the importer **in place**: `apply_import_renames` replaces the entry's string
     and every index stands, so a rename back is the shipped file byte for byte. A text that still spells
     the identifier, a second site naming the entry, or a table that already holds the new spelling
-    refuses by name. Rows are `(package, owner, old, new)`; `packages` are the importers to write.
+    refuses by name. The **owner's** own other class texts are rewritten at stage 6 when they spell the
+    identifier and carry no double-quoted string naming it; the owner row is `(package == owner)` and its
+    `texts` column is the count of texts rewritten. Rows are `(package, owner, old, new, texts)`;
+    `packages` are the importers and any owner whose own texts are rewritten.
     """
     rows, pkgs = [], []
     renames = []
@@ -2896,16 +2901,32 @@ def plan_rename_cascade(specs, system=None, out=None):
                 opk.read_exports()
                 loaded[ownf[:-2]] = opk
             pat_o = re.compile(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(cls), re.I)
-            named_own = []
+            named_own, stray_own = [], []
             for c, v in class_texts(opk).items():
                 if c.lower() == cls.lower():
                     continue
                 tx = v[0] if isinstance(v, (tuple, list)) else v
-                if tx and pat_o.search(tx):
+                if not tx or not pat_o.search(tx):
+                    continue
+                try:
+                    if rename_stray_strings(tx, [(cls, newname)]):
+                        stray_own.append(c)
+                        continue
+                    _nn, rep = rewrite_rename_text(tx, [(cls, newname)])
+                except ValueError as exc:
+                    probs.append("%s: %s's text %s" % (pkgname, c, exc))
+                    continue
+                if rep:
                     named_own.append(c)
+            if stray_own:
+                probs.append("%s's own class text names %s in a string literal: %s"
+                             % (pkgname, cls, ", ".join(sorted(stray_own)[:3])))
             if named_own:
-                probs.append("%s's own class text names %s: %s"
-                             % (pkgname, cls, ", ".join(sorted(named_own)[:3])))
+                # The owner's own other class texts are rewritten at stage 6 (`apply_import_text_rewrites`
+                # with the owner role); row package == owner marks it.
+                rows.append((pkgname, pkgname, cls, newname, len(named_own)))
+                if pkgname not in pkgs:
+                    pkgs.append(pkgname)
         for f in sorted(os.listdir(system)):
             if not f.lower().endswith(".u"):
                 continue
@@ -7487,9 +7508,9 @@ def prune_names(pkg, kinds, blobs, st, protected=()):
     `ConfigName` / category names, a defaults block's tag and struct names and `Name` array elements, a
     state's `GotoLabel` operand and label-table entries, and the name operands of any stored script. The
     candidates are the names this run cut or removed from a class text; an entry any surviving site still
-    names stays. A site whose compact encoding would change width refuses the whole prune rather than
-    rewriting a payload's lengths. When the walk cannot account for a payload the prune is skipped and the
-    reason is recorded (`name_unread`)."""
+    names stays. A candidate whose removal would change any site's compact encoding width is **kept** (the
+    entry stays unreferenced; `name_prune_kept_width`) rather than rewriting a payload's lengths. When the
+    walk cannot account for a payload the prune is skipped and the reason is recorded (`name_unread`)."""
     problems = []
     names = pkg.names or []
     if not names:
@@ -7521,6 +7542,28 @@ def prune_names(pkg, kinds, blobs, st, protected=()):
             if v:
                 referenced.add(v)
     removable = sorted(i for i in cand if i not in referenced)
+    if not removable:
+        return problems
+    # A removal shifts every later name index down by one, and a compact index's encoding changes width at
+    # its 6-bit boundaries (63/64, 8191/8192): an entry whose removal would change any site's width stays
+    # in the table (unreferenced) and only the removable ones go, since a width change would resize the
+    # payload that carries the site.
+    _sv = [rec[field] for rec, field in table_sites if rec and rec[field]]
+    for _lst in sites.values():
+        _sv.extend(v for _o, v, _k in _lst if v)
+    for _s, _e, g in groups.values():
+        _sv.extend(v for v in list(g.get("names") or ()) + list(g.get("list") or ()) + [g.get("cfg")] if v)
+    _accepted, _kept = [], []
+    for _c in removable:
+        _trial = _accepted + [_c]
+        if any(len(sd.write_index(_v - sum(1 for _r in _trial if _r < _v))) != len(sd.write_index(_v))
+               for _v in _sv):
+            _kept.append(_c)
+            continue
+        _accepted.append(_c)
+    if _kept:
+        st["name_prune_kept_width"] = st.get("name_prune_kept_width", 0) + len(_kept)
+    removable = _accepted
     if not removable:
         return problems
     removed = set(removable)
@@ -7794,7 +7837,10 @@ def apply_import_text_rewrites(pkg, kinds, rows, blobs, st, text_written, new_te
     Runs after the tree's own text pass: the current text (the tree's when one was given, else the
     shipped text) is rewritten token by token (`rewrite_rename_text`) and written into the class's
     `ScriptText` payload. `new_texts` is the map the Function/State pair loop reads, so a rewritten text
-    moves its declarations' `(line, character)` pairs exactly as an `--edit` would.
+    moves its declarations' `(line, character)` pairs exactly as an `--edit` would. A row's package may be
+    the **owner** of the renamed class (a `--rename-cascade-plan` row whose package equals its owner): the
+    owner's own other class texts that spell the identifier are rewritten here, and the renamed class's own
+    edited text (`st["renamed_exports"]`) is skipped but must not still spell the old name.
     """
     problems = []
     if not rows:
@@ -7802,6 +7848,7 @@ def apply_import_text_rewrites(pkg, kinds, rows, blobs, st, text_written, new_te
     if new_texts is None:
         new_texts = {}
     pairs = [(old, new) for old, new in rows]
+    low_texts = {k.lower(): v for k, v in (texts or {}).items()} if texts else None
     for e in pkg.exports:
         if kinds.get(e["index"] + 1) != "Class":
             continue
@@ -7810,6 +7857,19 @@ def apply_import_text_rewrites(pkg, kinds, rows, blobs, st, text_written, new_te
         if kid is None:
             continue
         raw = blobs[kid["index"]]
+        if e["index"] in (st.get("renamed_exports") or ()):
+            # The renamed class's text is the --edit's own (written from the tree before this pass): it must
+            # not still spell the old name, and rewriting it from the shipped text would undo the edit.
+            try:
+                own_t = ue2pkg.text_buffer(raw, "%s.%s" % (pname, cls_name))
+                _own_stray = rename_stray_strings(own_t, pairs)
+                _own_new, _own_rep = rewrite_rename_text(own_t, pairs)
+            except ValueError as exc:
+                problems.append("%s: %s" % (cls_name, exc))
+                continue
+            if _own_stray or _own_rep:
+                problems.append("%s: the renamed class's own text still names the old spelling" % cls_name)
+            continue
         try:
             old = ue2pkg.text_buffer(raw, "%s.%s" % (pname, cls_name))
         except ValueError as exc:
@@ -7844,7 +7904,7 @@ def apply_import_text_rewrites(pkg, kinds, rows, blobs, st, text_written, new_te
             if len(blobs[kid["index"]]) != len(raw):
                 st["texts_resized"] += 1
         else:
-            ship = texts.get(cls_name.lower()) if texts else None
+            ship = low_texts.get(cls_name.lower()) if low_texts is not None else None
             ship_t = ship[0] if isinstance(ship, (tuple, list)) else ship
             if ship_t is not None and new != ship_t:
                 st["texts_changed"] += 1
@@ -7886,7 +7946,7 @@ def apply_import_renames(pkg, rows, st):
     return probs
 
 
-def apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=None):
+def apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=None, allow_text_rewrite=False):
     """`problems`: write a class declaration's new name into its export record and the Class payload front.
 
     The name is two places beside the text: the export record's `name` index and the fifth (last) value of the
@@ -7896,7 +7956,11 @@ def apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=None):
     bits the modal `0x70010` does not -- `Fire`'s seven class names read `0x4070010`). The old entry is popped
     when it is the table's tail and nothing names it any more (`pop_name_tail`), so a rename back is a round
     trip. Another class's text or an import row that still names the old spelling refuses the rename by name:
-    a class rename is one class's text and record, as an enum/struct rename is (`docs/COMPILE.md`).
+    a class rename is one class's text and record, as an enum/struct rename is (`docs/COMPILE.md`), unless
+    `allow_text_rewrite` is set (the owner package's own other texts are rewritten by
+    `apply_import_text_rewrites`): then each naming text must rewrite cleanly and carry no double-quoted
+    string naming the class. The renamed export is recorded in `st["renamed_exports"]` so the text rewrite
+    leaves its edited text alone.
     """
     co, cn = class_declaration(old), class_declaration(new)
     if co is None or cn is None or co[0] == cn[0]:
@@ -7911,12 +7975,23 @@ def apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=None):
         texts[k.lower()] = v[0] if isinstance(v, (tuple, list)) else v
     texts[cls.lower()] = new
     low = cls.lower()
+    pat_old = re.compile(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(cls), re.I)
     for k, txt in texts.items():
-        if k == low or not txt:
+        if k == low or not txt or not pat_old.search(txt):
             continue
-        if re.search(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(cls), txt, re.I):
+        if not allow_text_rewrite:
             return ["%s: the edit renames the class but %s's text still names it; a class rename is one "
                     "class's text (docs/COMPILE.md)" % (cls, k)]
+        try:
+            stray = rename_stray_strings(txt, [(cls, cn[0])])
+            _rw, rep = rewrite_rename_text(txt, [(cls, cn[0])])
+        except ValueError as exc:
+            return ["%s: %s's text cannot be rewritten (%s)" % (cls, k, exc)]
+        if stray:
+            return ["%s: %s's text names the class in a double-quoted string; a rename leaves strings alone"
+                    % (cls, k)]
+        if not rep:
+            return ["%s: %s's text names the class but no token rewrites" % (cls, k)]
     for e in pkg.exports:
         if e["index"] != hit["index"] and e["name"] == old_idx:
             return ["%s: another export still carries the class's name index %d" % (cls, old_idx)]
@@ -7954,6 +8029,7 @@ def apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=None):
     # The emitter's output is keyed by the record's shipped class name (it walks the shipped export
     # records), and the tree texts are keyed that way too: body and text lookups use the shipped name.
     st.setdefault("class_name_alias", {})[cn[0].lower()] = cls
+    st.setdefault("renamed_exports", set()).add(hit["index"])
     pop_name_tail(pkg, texts, old_idx, None, st)
     return []
 
@@ -8579,8 +8655,11 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
     # predicted (`pending.csv`). Append those names first, in their recorded order, so no other edit that
     # appends a name can push the add path past the predicted slot; the add path then finds the name there.
     problems.extend(append_pending_names(pkg, pending, st, pname))
-    if rename_rows:
-        rproblems = apply_import_renames(pkg, rename_rows, st)
+    _rename_owner = [(r[0], r[1]) for r in (rename_rows or ()) if len(r) > 2 and r[2] == "owner"]
+    _rename_import = [(r[0], r[1]) for r in (rename_rows or ()) if not (len(r) > 2 and r[2] == "owner")]
+    _rename_pairs = _rename_owner + _rename_import
+    if _rename_import:
+        rproblems = apply_import_renames(pkg, _rename_import, st)
         if rproblems:
             st["problems"] = ["%s: %s" % (pname, x) for x in rproblems][:6]
             return None, st
@@ -8732,7 +8811,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                     if gprobs:
                         problems.extend("%s: %s" % (pname, x) for x in gprobs)
                         continue
-                    nprobs = apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=names)
+                    nprobs = apply_class_name_edits(pkg, kinds, hit, old, new, blobs, st, names=names,
+                                                    allow_text_rewrite=bool(_rename_owner))
                     if nprobs:
                         problems.extend("%s: %s" % (pname, x) for x in nprobs)
                         continue
@@ -8749,8 +8829,8 @@ def rebuild_package(path, bodies, conflicts, shifts=None, refresh_pairs=False, t
                 if cls_name in {k.lower() for k in shifted}:
                     problems.append("%s: %s is both shifted and written from the tree" % (pname, cls_name))
 
-    if rename_rows:
-        tprobs, new_texts = apply_import_text_rewrites(pkg, kinds, rename_rows, blobs, st, text_written,
+    if _rename_pairs:
+        tprobs, new_texts = apply_import_text_rewrites(pkg, kinds, _rename_pairs, blobs, st, text_written,
                                                        new_texts, texts, pname)
         if tprobs:
             problems.extend("%s: %s" % (pname, x) for x in tprobs)
@@ -13001,6 +13081,16 @@ def check(_args):
             print("FAIL uscript-package: prune_names kept an unreferenced removed-token name")
             return 1
         print("ok   uscript-package: a drop's released name is pruned wherever it sits, renumbering every site")
+        st_t = Stats()
+        st_t["name_count0"] = 5
+        fake, fblobs = _np(["None", "Kept", "Dostuff", "Count", "Tag"], [0, 0, 0, 0, 0, 64])
+        pop_name_tail(fake, {"c": "class C;"}, 2, None, st_t)
+        _pr = prune_names(fake, {1: "Function"}, fblobs, st_t)
+        if (_pr or len(fake.names) != 5 or st_t.get("name_prune_kept_width") != 1
+                or sd.read_index(fblobs[0], 5)[0] != 64):
+            print("FAIL uscript-package: prune_names crossed a compact width: %r / %r / %s"
+                  % (_pr, fake.names, st_t.get("name_prune_kept_width")))
+            return 1
 
         # The cascade's arithmetic, on a synthetic table: a `Function` at export 3 owns exports 4 and 5, a record
         # above the cut (7) is named by another front, and two records sit **below** it (1, 2) so the shift is not
@@ -13823,6 +13913,22 @@ def check(_args):
                                          _rp_new, {0: front([0, 0, 0, 0, 1]) + b"\x00" * 4}, Stats())
         if not _rprobs2 or _rp2.exports[0]["name"] != 1:
             print("FAIL uscript-package: a class rename another class text names was not refused")
+            return 1
+        _rp3 = _RnPkg("class Other extends Probe;\r\n")
+        _rst3 = Stats()
+        _rprobs3 = apply_class_name_edits(_rp3, {1: "Class", 2: "Class"}, _rp3.exports[0], _rp_old,
+                                          _rp_new, {0: front([0, 0, 0, 0, 1]) + b"\x00" * 4}, _rst3,
+                                          allow_text_rewrite=True)
+        if (_rprobs3 or _rp3.exports[0]["name"] != 6 or _rst3.get("renamed_exports") != {0}
+                or rewrite_rename_text(_rp3.texts["Other"], [("Probe", "ProbeRenamed")])[1] != 1):
+            print("FAIL uscript-package: an owner text rewrite was refused (%r / %r)"
+                  % (_rprobs3, _rp3.exports[0]["name"]))
+            return 1
+        _rp4 = _RnPkg('class Other extends Probe;\r\nfunction F() { log("Probe"); }\r\n')
+        if not apply_class_name_edits(_rp4, {1: "Class", 2: "Class"}, _rp4.exports[0], _rp_old,
+                                      _rp_new, {0: front([0, 0, 0, 0, 1]) + b"\x00" * 4}, Stats(),
+                                      allow_text_rewrite=True):
+            print("FAIL uscript-package: an owner text naming the class in a string was admitted")
             return 1
         # A renamed class another package imports: the importer's name entry is rewritten in place, so
         # its index and flags stand; a second import row naming the entry, or a table already holding the
