@@ -80,6 +80,7 @@ CLASSES = ["failed", "ret-stub", "src", "asset", "config", "format", "text", "si
 HEADER = re.compile(r"^// (\S+) @ 0x([0-9a-fA-F]+)\s+size=(\d+)")
 LITERAL = re.compile(r'L?"((?:[^"\\]|\\.)*)"')
 FUN_CALL = re.compile(r"\bFUN_([0-9a-f]{8})\b")
+SLOT_NAME = re.compile(r"_vt\d+$")
 THUNK = re.compile(r"^thunk_FUN_([0-9a-f]{8})$")
 HEXNAME = re.compile(r"\b(?:FUN|Native|LAB|DAT|UNK|SUB)_[0-9a-fA-F]{3,8}\b")
 SRC_PATH = re.compile(r"[A-Za-z]:\\[^\"\n]*?\\[A-Za-z0-9_.]+\\(?:Src|Inc)\\[^\"\n]*?\.(?:cpp|cxx|c|h|hpp)\b"
@@ -425,7 +426,10 @@ def check(path=CSV_PATH):
             # when a new assert lands between a function and its old neighbour -- measured 2026-11-10, when the
             # store seeds named 13 functions and flipped 6 of the 1,668 disputed labels. Count those, do not fail
             # on them: they are a fact about the export round, not a disagreement about a name.
-            if method.get(r["address"]) == "assert":
+            # A name that gained a class after the export round (docs/MODULE_ATTRIBUTION.md, 2026-12-18) replaced
+            # such a guess too, so it counts as moved. Asserts, overrides and `_vt<slot>` rows are still held.
+            late = k["attributed_by"] == "class package" and not SLOT_NAME.search(k["name"])
+            if method.get(r["address"]) == "assert" and not late:
                 bad.append("%s: module %r != function_module_attribution.csv %r"
                            % (r["address"], r["module"], want))
             else:

@@ -1605,26 +1605,26 @@ tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
 
 | site | function | module | form | width | immediate | instruction |
 |---|---|---|---|---:|---|---|
-| `0x0004c2f4` | UObject_CallFunction | (other named) | store | 4 | - | `mov [ebx+0xa0],esi` |
+| `0x0004c2f4` | UObject_CallFunction | Core | store | 4 | - | `mov [ebx+0xa0],esi` |
 | `0x000672af` | FUN_00067280 | (unnamed) | store | 4 | - | `mov [edx+0xa0],esi` |
-| `0x0007604c` | ctor_Linker | (other named) | store | 4 | - | `mov [esi+0xa0],edi` |
+| `0x0007604c` | ctor_Linker | Core | store | 4 | - | `mov [esi+0xa0],edi` |
 | `0x000c6bfd` | FUN_000c6bf0 | (unnamed) | store | 4 | - | `mov [esi+0xa0],eax` |
 | `0x000f9548` | Engine_UnCamera | Engine | store | 4 | - | `inc [esi+0xa0]` |
-| `0x00109acc` | ctor_ActorChannel | (other named) | store | 4 | - | `mov [esi+0xa0],eax` |
+| `0x00109acc` | ctor_ActorChannel | Engine | store | 4 | - | `mov [esi+0xa0],eax` |
 | `0x00127933` | FUN_001278a0 | (unnamed) | store | 4 | - | `mov [eax+0xa0],ecx` |
 | `0x00159a1b` | Engine_UnLevAct | Engine | store | 4 | - | `mov [esi+0xa0],edx` |
-| `0x0016929b` | ctor_LodMesh | (other named) | store | 4 | - | `mov [esi+0xa0],eax` |
+| `0x0016929b` | ctor_LodMesh | Engine | store | 4 | - | `mov [esi+0xa0],eax` |
 | `0x0017a7a8` | FUN_0017a780 | (unnamed) | store | 4 | - | `mov [eax+0xa0],ecx` |
 | `0x001f6cae` | Engine_UnRenderUtil | Engine | store | 4 | - | `mov [edx+0xa0],ecx` |
-| `0x00216065` | AActor_execCopyObjectToClipboard | (other named) | store | 4 | - | `mov [esi+0xa0],ebx` |
-| `0x00216122` | AActor_execCopyObjectToClipboard | (other named) | store | 4 | - | `mov [esi+0xa0],edx` |
+| `0x00216065` | AActor_execCopyObjectToClipboard | Engine | store | 4 | - | `mov [esi+0xa0],ebx` |
+| `0x00216122` | AActor_execCopyObjectToClipboard | Engine | store | 4 | - | `mov [esi+0xa0],edx` |
 | `0x00253faf` | FUN_00253950 | (unnamed) | store | 4 | - | `mov [esi+0xa0],eax` |
 | `0x0025fabf` | FUN_0025fa20 | (unnamed) | store | 4 | - | `mov [esi+0xa0],edi` |
 | `0x0028bc54` | FUN_0028baf0 | (unnamed) | store | 4 | - | `mov [ebx+0xa0],eax` |
-| `0x0028f121` | ctor_VertMeshInstance | (other named) | store | 4 | - | `mov [esi+0xa0],eax` |
-| `0x00297d4c` | ctor_StreamTag | (other named) | store | 4 | - | `mov [esi+0xa0],ebx` |
+| `0x0028f121` | ctor_VertMeshInstance | Engine | store | 4 | - | `mov [esi+0xa0],eax` |
+| `0x00297d4c` | ctor_StreamTag | Engine | store | 4 | - | `mov [esi+0xa0],ebx` |
 | `0x002b116b` | FUN_002b0770 | (unnamed) | store | 4 | - | `mov [esi+0xa0],eax` |
-| `0x002e58e6` | UFractalTexture_Prime | (other named) | store | 1 | - | `mov byte [esi+0xa0],eax` |
+| `0x002e58e6` | UFractalTexture_Prime | Fire | store | 1 | - | `mov byte [esi+0xa0],eax` |
 | `0x0031b2bd` | SGScreenDOF_vt31 | stargategame | store | 4 | - | `mov [ecx+0xa0],edx` |
 | `0x00349a13` | ?OutputProcess@CNetworkQueue@XHVNamespace@@QAEJPAEPAK@Z | (other named) | store | 4 | 0x1 | `mov [ebx+0xa0],imm` |
 | `0x00349a6b` | ?OutputProcess@CNetworkQueue@XHVNamespace@@QAEJPAEPAK@Z | (other named) | store | 4 | 0x0 | `and [ebx+0xa0],imm` |
@@ -1650,15 +1650,15 @@ tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
 |---|---|---|---|---:|---|---|
 | `0x00082b9d` | FUN_00082a20 | (unnamed) | store | 4 | - | `inc [edi+0x548]` |
 | `0x00082f58` | FUN_00082f40 | (unnamed) | store | 4 | - | `mov [esi+0x548],ebx` |
-| `0x000852b0` | AxEmitter_Tick | (other named) | test | 4 | 0xa | `cmp [esi+0x548],imm` |
-| `0x000853c3` | AxEmitter_Tick | (other named) | load | 4 | - | `mov eax,[esi+0x548]` |
-| `0x000853df` | AxEmitter_Tick | (other named) | store | 4 | - | `mov [esi+0x548],ebx` |
-| `0x000854b3` | AxEmitter_Tick | (other named) | store | 4 | - | `inc [esi+0x548]` |
-| `0x00085612` | AxEmitter_PostBeginPlay | (other named) | test | 1 | 0x8 | `test [eax+0x548]` |
+| `0x000852b0` | AxEmitter_Tick | Engine | test | 4 | 0xa | `cmp [esi+0x548],imm` |
+| `0x000853c3` | AxEmitter_Tick | Engine | load | 4 | - | `mov eax,[esi+0x548]` |
+| `0x000853df` | AxEmitter_Tick | Engine | store | 4 | - | `mov [esi+0x548],ebx` |
+| `0x000854b3` | AxEmitter_Tick | Engine | store | 4 | - | `inc [esi+0x548]` |
+| `0x00085612` | AxEmitter_PostBeginPlay | Engine | test | 1 | 0x8 | `test [eax+0x548]` |
 | `0x0008f644` | FUN_0008f610 | (unnamed) | test | 1 | 0x20 | `test [edx+0x548]` |
-| `0x000c4f3a` | AActor_ProcessEvent | (other named) | test | 1 | 0x8 | `test [eax+0x548]` |
-| `0x000dad1d` | AGameReplicationInfo_GetOptimizedRepList | (other named) | load | 4 | - | `mov edx,[ecx+0x548]` |
-| `0x000dad27` | AGameReplicationInfo_GetOptimizedRepList | (other named) | test | 4 | - | `cmp edx,[ecx+0x548]` |
+| `0x000c4f3a` | AActor_ProcessEvent | Engine | test | 1 | 0x8 | `test [eax+0x548]` |
+| `0x000dad1d` | AGameReplicationInfo_GetOptimizedRepList | Engine | load | 4 | - | `mov edx,[ecx+0x548]` |
+| `0x000dad27` | AGameReplicationInfo_GetOptimizedRepList | Engine | test | 4 | - | `cmp edx,[ecx+0x548]` |
 | `0x000e7e47` | BeamEmitter_vt36 | Engine | other | - | - | `0f 10 [esi+0x548]` |
 | `0x00146ff0` | Core_UnClass | Core | test | 1 | 0x8 | `test [edi+0x548]` |
 | `0x001472e1` | Core_UnClass | Core | store | 4 | 0x8 | `or [eax+0x548],imm` |
@@ -1671,9 +1671,9 @@ tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
 
 | site | function | module | form | width | immediate | instruction |
 |---|---|---|---|---:|---|---|
-| `0x0006679d` | UObject_PurgeGarbage | (other named) | store | 4 | 0x1 | `mov [0x005fe12c],imm` |
-| `0x0006693e` | UObject_PurgeGarbage | (other named) | store | 4 | 0x0 | `mov [0x005fe12c],imm` |
-| `0x000c4f43` | AActor_ProcessEvent | (other named) | load | - | - | `mov eax,[0x005fe12c]` |
+| `0x0006679d` | UObject_PurgeGarbage | Core | store | 4 | 0x1 | `mov [0x005fe12c],imm` |
+| `0x0006693e` | UObject_PurgeGarbage | Core | store | 4 | 0x0 | `mov [0x005fe12c],imm` |
+| `0x000c4f43` | AActor_ProcessEvent | Engine | load | - | - | `mov eax,[0x005fe12c]` |
 | `0x00226030` | SkeletalMesh_vt10 | Engine | load | - | - | `mov eax,[0x005fe12c]` |
 <!-- /generated:gate-operands -->
 

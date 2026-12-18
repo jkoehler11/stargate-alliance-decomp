@@ -37,6 +37,8 @@ NATIVE_SLOT = re.compile(r"^Native_\d+$")
 # evidence (`inventory/classes.csv`). Same rule, same case-insensitive package match, as
 # `tools/native-summary.py` -- the two artifacts reconcile by module, so the rules cannot drift.
 CLASS_VT = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)_vt\d+$")
+# A constructor or destructor names its class too (`tools/class-ctors.py`, docs/LINEAGE_NAMES.md).
+CLASS_LIFE = re.compile(r"^(?:deleting_)?[cd]tor_([A-Za-z_][A-Za-z0-9_]*)$")
 KNOWN_MODULES = {"Engine", "Core", "IpDrv", "Gui", "D3DDrv", "XboxDrv", "XboxAudio", "XboxLive",
                  "Gameplay", "Fire", "stargategame", "stargatevehicles"}
 COLUMNS = ["address", "name", "size", "module", "attributed_by", "run"]
@@ -64,12 +66,24 @@ def class_packages(path="inventory/classes.csv", native="inventory/native_class_
     return out
 
 
+def class_of(name, packages):
+    """The class a name states: `<Class>_vt<slot>`, `[deleting_]ctor|dtor_<Class>` or `A|U<Class>_<method>`.
+
+    Only a class the package census knows counts, longest first: `UACTION_TriggerEvent_Serialize` is not `ACTION`.
+    """
+    m = CLASS_VT.match(name) or CLASS_LIFE.match(name)
+    if m:
+        return m.group(1)
+    parts = name[1:].split("_") if name[:1] in ("A", "U") else []
+    for k in range(len(parts) - 1, 0, -1):
+        if "_".join(parts[:k]).lower() in packages:
+            return "_".join(parts[:k])
+    return ""
+
+
 def class_module(name, packages):
-    """The module a `<Class>_vt<slot>` name resolves to through its class's package, or ""."""
-    m = CLASS_VT.match(name)
-    if not m:
-        return ""
-    pkg = packages.get(m.group(1).lower(), "")
+    """The module a name resolves to through its class's package, or ""."""
+    pkg = packages.get(class_of(name, packages).lower(), "")
     for module in KNOWN_MODULES:
         if module.lower() == pkg.lower():
             return module
