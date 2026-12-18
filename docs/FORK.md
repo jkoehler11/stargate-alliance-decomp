@@ -1,9 +1,8 @@
 # What Perception changed (PLAN 4.8)
 
 Status: **first half measured** — the fork's own deltas, each with the evidence that establishes it. The
-second half (a diff against stock UE2.5 source) needs stock sources this project does not hold, so what
-is here is what the build itself shows, not a comparison against a reference tree. *Which* stock engine is
-measured: the UT2004 code base, build 3323 or later (`docs/ENGINE_LINEAGE.md`).
+second half, a diff against the stock engine, is measured for the scripts: the engine was cut at UT2004 3236
+(`docs/ENGINE_LINEAGE.md` §3), and `docs/systems/FORK_BODIES.md` compares every function with that build. The native half is open.
 
 Two things are easy to confuse and are kept apart below: what this **build** does differently from the
 engine it forked, and what changed **between this build (Dec 2005) and the later studio source (Jun
@@ -90,9 +89,8 @@ the leak is the engine fork, not the game (the rule in `docs/CUT_CONTENT.md`).
 
 ## 6. What is still open
 
-- **A diff against stock UE2.5.** The deltas above are described from this build alone; saying "this
-  differs from stock" needs stock source, which the project does not carry. Until then each item is
-  phrased as "this build does X", not "Perception changed X from Y".
+- **A native diff against stock UE2.5.** The script half is done (`docs/systems/FORK_BODIES.md`). For the C++ side each item above
+  is still phrased as "this build does X", not "Perception changed X from Y".
 - **Renderer-side fork work.** The `D3D`/`D3DX`/`XGRPH` sections hold 1,323 functions, 7 of them named
   (`docs/IMPORTS.md`); the device caps are a runtime probe (U11). Nothing about the renderer's deltas
   is claimed here.

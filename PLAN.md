@@ -25886,3 +25886,15 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   the Impersonator library, which ships in the 3204 patch. The earlier note above says the drop is close to 3369; the
   class tables cannot tell 3323 to 3369 apart, and the strings and names put it earlier.
 - **Naming.** The 3236 DLLs give one name 3369 does not (`UObject_DumpProfilingData`), so no second naming run is added.
+
+### Execution notes (2026-12-18, PLAN 4.8: the engine's scripts against UT2004 3236, function by function)
+
+- **Task.** PLAN 4.8 asks what Perception changed. The script half had name-level diffs against builds later than the drop.
+- **The change.** `tools/stock-body-diff.py` (`make stock-body-diff`) compares the tokens of every function with 3236, and with
+  seven other stock builds as a control. Page: `docs/systems/FORK_BODIES.md`.
+- **Measured.** 363 of the 516 shared engine classes have the same text. Functions: **3,060** same, 341 changed, 435 added, 79 removed, 85 from
+  another stock build.
+- **Control.** 3236 fits best of eight builds, and the fit falls on both sides (3,023 for 3204, 3,052 for 3270, 3,023 for 3369). That is
+  a second route to the answer of U76.
+- **Found.** The weapon system is UE2 Runtime's, not UT2004's: no `WeaponFire`, and 74 of `Weapon`'s 158 bodies are 2226's.
+- **Corrected.** `FORK_SURFACE.md` read the drift rows as a build newer than UT2004's.

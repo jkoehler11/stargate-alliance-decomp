@@ -1,0 +1,834 @@
+package,class,base,verdict,functions_same,functions_other_stock,functions_changed,functions_added,functions_removed,other_same,other_added,other_removed
+Core,Commandlet,3236,same,1,0,0,0,0,12,0,0
+Core,HelloWorldCommandlet,3236,only in 126,0,0,0,1,0,0,3,0
+Core,Locale,3236,same,0,0,0,0,0,1,0,0
+Core,Object,3236,differs,199,0,0,11,0,61,4,0
+Core,SimpleCommandlet,3236,only in 126,0,0,0,2,0,0,2,0
+Core,Subsystem,3236,same,0,0,0,0,0,2,0,0
+Core,Time,3236,same,0,0,0,0,0,1,0,0
+Editor,AnimNotifyProps,3236,same,0,0,0,0,0,2,0,0
+Editor,BrushBuilder,3236,same,14,0,0,0,0,9,0,0
+Editor,ConeBuilder,3236,same,2,0,0,0,0,5,0,0
+Editor,CubeBuilder,3236,same,2,0,0,0,0,6,0,0
+Editor,CurvedStairBuilder,3236,same,2,0,0,0,0,4,0,0
+Editor,CylinderBuilder,3236,same,2,0,0,0,0,5,0,0
+Editor,EditorEngine,3236,differs,0,0,0,0,0,41,6,1
+Editor,FractalTextureFactory,3236,same,1,0,0,0,0,5,0,0
+Editor,LinearStairBuilder,3236,same,1,0,0,0,0,3,0,0
+Editor,MaterialFactory,3236,same,2,0,0,0,0,2,0,0
+Editor,RawMaterialFactory,3236,same,1,0,0,0,0,2,0,0
+Editor,SheetBuilder,3236,same,1,0,0,0,0,5,0,0
+Editor,SpiralStairBuilder,3236,same,2,0,0,0,0,4,0,0
+Editor,TerrainBuilder,3236,same,2,0,0,0,0,4,0,0
+Editor,TetrahedronBuilder,3236,same,3,0,0,0,0,4,0,0
+Editor,VolumetricBuilder,3236,same,2,0,0,0,0,4,0,0
+Engine,AbstractUIXInteraction,3236,no stock class,0,0,0,19,0,0,1,0
+Engine,AccessControl,3236,same,31,0,0,0,0,31,0,0
+Engine,ActionMoveCamera,3236,differs,0,0,0,0,0,3,6,0
+Engine,ActionPause,3236,differs,0,0,0,3,0,1,2,0
+Engine,Actor,3236,differs,255,0,12,24,0,277,74,9
+Engine,Admin,3236,same,2,0,0,0,0,1,0,0
+Engine,AdminBase,3236,same,23,0,0,0,0,28,0,0
+Engine,AIController,3236,differs,16,0,4,0,0,6,4,0
+Engine,AIMarker,3236,same,0,0,0,0,0,2,0,0
+Engine,AIMessage,3236,no stock class,0,0,0,33,0,0,15,0
+Engine,AIMsgManager,3236,no stock class,0,0,0,39,0,0,14,0
+Engine,AIScript,3236,differs,1,0,2,0,0,5,0,0
+Engine,AmbientSound,3236,differs,0,0,0,0,0,3,6,2
+Engine,Ammo,3236,differs,3,0,1,3,0,1,3,1
+Engine,Ammunition,3236,differs,3,3,2,2,0,9,8,11
+Engine,AnimNotify,3236,same,0,0,0,0,0,2,0,0
+Engine,AnimNotify_DestroyEffect,3236,same,0,0,0,0,0,3,0,0
+Engine,AnimNotify_Effect,3236,same,0,0,0,0,0,10,0,0
+Engine,AnimNotify_LIPSinc,3236,same,0,0,0,0,0,5,0,0
+Engine,AnimNotify_MatSubAction,3236,same,0,0,0,0,0,2,0,0
+Engine,AnimNotify_Script,3236,same,0,0,0,0,0,2,0,0
+Engine,AnimNotify_Scripted,3236,same,1,0,0,0,0,1,0,0
+Engine,AnimNotify_Sound,3236,differs,0,0,0,0,0,2,3,2
+Engine,AnimNotify_Trigger,3236,same,1,0,0,0,0,2,0,0
+Engine,AnnouncerQueueManager,3236,same,9,0,0,0,0,9,0,0
+Engine,AnnouncerVoice,3236,same,4,0,0,0,0,11,0,0
+Engine,AntiPortalActor,3236,same,3,0,0,0,0,3,0,0
+Engine,Armor,3236,same,6,0,0,0,0,6,0,0
+Engine,ArmorPickup,3236,same,1,0,0,0,0,1,0,0
+Engine,AutoDoor,3236,same,0,0,0,0,0,1,0,0
+Engine,AutoLadder,3236,same,0,0,0,0,0,1,0,0
+Engine,AvoidanceWaypoint,3236,no stock class,0,0,0,0,0,0,1,0
+Engine,AvoidMarker,3236,same,3,0,0,0,0,2,0,0
+Engine,B4SParser,3236,same,1,0,0,0,0,1,0,0
+Engine,BackBufferTexture,3236,no stock class,0,0,0,0,0,0,2,0
+Engine,BaseGUIController,3236,differs,9,0,1,8,0,3,4,1
+Engine,BeamEmitter,3236,differs,0,0,0,0,0,43,2,2
+Engine,Bitmap,3236,same,0,0,0,0,0,1,0,0
+Engine,BitmapMaterial,3236,differs,0,0,0,0,0,7,1,1
+Engine,BlockingVolume,3236,same,0,0,0,0,0,4,0,0
+Engine,BroadcastHandler,3236,same,16,0,0,0,0,9,0,0
+Engine,Brush,3236,same,0,0,0,0,0,11,0,0
+Engine,CacheManager,3236,same,19,0,0,0,0,27,0,0
+Engine,Camera,3236,same,0,0,0,0,0,1,0,0
+Engine,CameraEffect,3236,differs,0,0,0,1,0,4,3,0
+Engine,CameraOverlay,3236,same,0,0,0,0,0,3,0,0
+Engine,Canvas,3236,differs,30,2,5,9,0,22,9,0
+Engine,ChatRoomMessage,3236,same,2,0,0,0,0,3,0,0
+Engine,CheatManager,3236,differs,44,0,10,21,0,3,0,0
+Engine,ClientMover,3236,same,1,0,0,0,0,2,0,0
+Engine,ClipMarker,3236,same,0,0,0,0,0,1,0,0
+Engine,ColorModifier,3236,differs,0,0,0,0,0,4,11,0
+Engine,Combiner,3236,same,0,0,0,0,0,14,0,0
+Engine,Condition,3236,no stock class,0,0,0,10,0,0,5,0
+Engine,Console,3236,differs,27,0,1,0,0,20,0,0
+Engine,ConstantColor,3236,same,0,0,0,0,0,2,0,0
+Engine,ConstantMaterial,3236,same,0,0,0,0,0,1,0,0
+Engine,Controller,3236,differs,116,0,15,33,0,87,20,3
+Engine,CrosshairPack,3236,differs,0,0,0,0,0,3,1,1
+Engine,Crushed,3236,same,0,0,0,0,0,1,0,0
+Engine,Cubemap,3236,differs,0,0,0,0,0,2,1,1
+Engine,DamageType,3236,same,10,0,0,0,0,57,0,0
+Engine,DamRanOver,3236,same,0,0,0,0,0,1,0,0
+Engine,DamTypeTelefragged,3236,same,0,0,0,0,0,1,0,0
+Engine,Decal,3236,same,0,0,0,0,0,1,0,0
+Engine,DecoCollideActor,3236,no stock class,0,0,0,0,0,0,1,0
+Engine,Decoration,3236,same,12,0,0,0,0,17,0,0
+Engine,DecorationList,3236,same,0,0,0,0,0,4,0,0
+Engine,DecoVolumeObject,3236,same,0,0,0,0,0,1,0,0
+Engine,DefaultPhysicsVolume,3236,same,1,0,0,0,0,1,0,0
+Engine,DemoRecSpectator,3236,only in 126,0,0,0,8,0,0,4,0
+Engine,direction,3236,no stock class,0,0,0,7,0,0,2,0
+Engine,Door,3236,differs,2,0,4,2,0,9,1,0
+Engine,DynamicLight,3236,no stock class,0,0,0,0,0,0,1,0
+Engine,DynamicProjector,3236,differs,0,0,1,2,0,1,1,0
+Engine,EFFECT_WaterVolume,3236,same,0,0,0,0,0,1,0,0
+Engine,Effects,3236,same,0,0,0,0,0,1,0,0
+Engine,Emitter,3236,differs,4,0,1,0,0,19,1,0
+Engine,Engine,3236,differs,0,0,0,0,0,25,6,0
+Engine,Exploded,3236,no stock class,0,0,0,0,0,0,1,0
+Engine,FadeColor,3236,same,0,0,0,0,0,8,0,0
+Engine,FailedConnect,3236,same,2,0,0,0,0,2,0,0
+Engine,fell,3236,same,0,0,0,0,0,1,0,0
+Engine,FellLava,3236,same,0,0,0,0,0,1,0,0
+Engine,FileLog,3236,same,3,0,0,0,0,4,0,0
+Engine,FinalBlend,3236,differs,0,0,0,0,0,8,5,1
+Engine,FluidSurfaceInfo,3236,differs,2,0,1,0,0,50,0,0
+Engine,FluidSurfaceOscillator,3236,same,0,0,0,0,0,7,0,0
+Engine,FlyingPathNode,3236,same,0,0,0,0,0,1,0,0
+Engine,Fragment,3236,same,10,0,0,0,0,8,0,0
+Engine,GameEngine,3236,differs,0,0,0,0,0,22,5,1
+Engine,GameInfo,3236,differs,133,0,17,22,2,109,21,4
+Engine,GameMessage,3236,same,1,0,0,0,0,22,0,0
+Engine,GameProfile,3236,same,21,0,0,0,0,36,0,0
+Engine,GameReplicationInfo,3236,differs,10,0,2,0,0,39,8,3
+Engine,GameRules,3236,differs,13,0,1,0,0,2,0,0
+Engine,GameStats,3236,same,24,0,0,0,0,7,0,0
+Engine,Gibbed,3236,same,0,0,0,0,0,1,0,0
+Engine,HUD,3236,differs,51,1,7,8,0,62,12,0
+Engine,HudOverlay,3236,same,2,0,0,0,0,1,0,0
+Engine,I3DL2Listener,3236,same,0,0,0,0,0,33,0,0
+Engine,IMusicActor,3236,no stock class,0,0,0,20,0,0,24,0
+Engine,IMusicController,3236,no stock class,0,0,0,11,0,0,7,0
+Engine,Info,3236,same,5,0,0,0,0,2,0,0
+Engine,Interaction,3236,differs,15,0,0,1,0,7,10,0
+Engine,InteractionMaster,3236,differs,1,0,10,1,0,6,2,0
+Engine,Interactions,3236,differs,1,0,0,0,0,5,2,2
+Engine,InternetInfo,3236,same,3,0,0,0,0,1,0,0
+Engine,InterpolationPoint,3236,same,0,0,0,0,0,1,0,0
+Engine,Inventory,3236,differs,19,0,3,2,0,13,4,4
+Engine,InventoryAttachment,3236,differs,1,0,0,0,0,2,1,1
+Engine,InventorySpot,3236,same,2,0,0,0,0,4,0,0
+Engine,JumpDest,3236,differs,1,0,3,0,0,6,1,1
+Engine,JumpPad,3236,same,4,0,0,0,0,5,0,0
+Engine,KActor,3236,differs,3,0,0,6,0,7,6,1
+Engine,KarmaParams,3236,differs,0,0,0,0,0,27,1,0
+Engine,KarmaParamsCollision,3236,differs,1,0,0,0,0,12,2,1
+Engine,KarmaParamsRBFull,3236,differs,0,0,0,0,0,3,1,0
+Engine,KarmaParamsSkel,3236,differs,0,0,0,0,0,9,1,0
+Engine,KBSJoint,3236,same,0,0,0,0,0,1,0,0
+Engine,KBSTriggeredJoint,3236,no stock class,0,0,0,2,0,0,3,0
+Engine,KCarWheelJoint,3236,same,0,0,0,0,0,15,0,0
+Engine,KConeLimit,3236,same,0,0,0,0,0,4,0,0
+Engine,KConstraint,3236,differs,4,0,0,0,0,14,1,1
+Engine,Keypoint,3236,same,0,0,0,0,0,1,0,0
+Engine,KHinge,3236,same,6,0,0,0,0,21,0,0
+Engine,KRepulsor,3236,differs,0,0,0,0,0,9,2,1
+Engine,KTire,3236,same,2,0,0,0,0,19,0,0
+Engine,KVehicle,3236,differs,9,0,3,0,0,8,0,0
+Engine,KVehicleFactory,3236,same,1,0,0,0,0,2,0,0
+Engine,Ladder,3236,same,1,0,0,0,0,3,0,0
+Engine,LadderInfo,3236,same,6,0,0,0,0,14,0,0
+Engine,LadderVolume,3236,same,5,0,0,0,0,10,0,0
+Engine,LevelGravityChange,3236,no stock class,0,0,0,1,0,0,6,0
+Engine,LevelInfo,3236,differs,20,0,2,9,0,114,32,2
+Engine,LevelLoadingView,3236,no stock class,0,0,0,0,0,0,1,0
+Engine,LevelSummary,3236,same,0,0,0,0,0,12,0,0
+Engine,LiftCenter,3236,differs,3,0,1,0,0,6,1,1
+Engine,LiftExit,3236,differs,2,0,1,0,0,7,0,0
+Engine,Light,3236,differs,0,0,0,0,0,6,3,0
+Engine,LineOfSightTrigger,3236,same,3,0,0,0,0,9,0,0
+Engine,LinkedReplicationInfo,3236,same,0,0,0,0,0,3,0,0
+Engine,Localizer,3236,no stock class,0,0,0,0,0,0,40,0
+Engine,LocalMessage,3236,differs,10,0,1,1,0,17,0,0
+Engine,LogEntry,3236,differs,2,0,0,1,1,4,0,0
+Engine,LookTarget,3236,same,0,0,0,0,0,1,0,0
+Engine,M3UParser,3236,same,3,0,0,0,0,2,0,0
+Engine,Manifest,3236,differs,0,0,0,0,0,1,2,1
+Engine,MapList,3236,same,11,0,0,0,0,4,0,0
+Engine,MaplistManager,3236,same,55,0,0,0,0,14,0,0
+Engine,MaplistManagerBase,3236,same,29,0,0,0,0,1,0,0
+Engine,MaplistRecord,3236,same,47,0,0,0,0,13,0,0
+Engine,MapVolume,3236,no stock class,0,0,0,1,0,0,6,0
+Engine,MapVolumeViewPoint,3236,no stock class,0,0,0,0,0,0,2,0
+Engine,MatAction,3236,same,0,0,0,0,0,15,0,0
+Engine,MatActionWaitForEvent,3236,no stock class,0,0,0,0,0,0,4,0
+Engine,MatchInfo,3236,same,0,0,0,0,0,12,0,0
+Engine,MatDemoActor,3236,same,0,0,0,0,0,1,0,0
+Engine,Material,3236,differs,4,0,0,0,0,7,1,1
+Engine,MaterialSequence,3236,same,2,0,0,0,0,14,0,0
+Engine,MaterialSwitch,3236,same,2,0,0,0,0,3,0,0
+Engine,MaterialTrigger,3236,same,2,0,0,0,0,2,0,0
+Engine,MatObject,3236,differs,0,0,0,0,0,2,1,1
+Engine,MatSubAction,3236,differs,0,0,0,2,0,11,0,0
+Engine,MeshEmitter,3236,differs,0,0,0,0,0,6,1,0
+Engine,MeshObject,3236,differs,0,0,0,0,0,9,6,0
+Engine,MessagingSpectator,3236,same,2,0,0,0,0,2,0,0
+Engine,MissionObjective,3236,no stock class,0,0,0,10,0,0,16,0
+Engine,Modifier,3236,same,2,0,0,0,0,2,0,0
+Engine,MotionBlur,3236,same,0,0,0,0,0,4,0,0
+Engine,Mover,3236,differs,80,0,8,2,0,96,6,4
+Engine,Movie,3236,no stock class,0,0,0,8,0,0,2,0
+Engine,MovieTexture,3236,no stock class,0,0,0,1,0,0,4,0
+Engine,MultiLayerSound,3236,no stock class,0,0,0,3,0,0,2,0
+Engine,MultiPassMaterial,3236,no stock class,0,0,0,1,0,0,4,0
+Engine,MusicTrigger,3236,same,1,0,0,0,0,7,0,0
+Engine,Mutator,3236,differs,29,0,1,0,0,11,0,0
+Engine,NavigationPoint,3236,differs,11,0,0,0,0,47,2,0
+Engine,Note,3236,same,0,0,0,0,0,2,0,0
+Engine,ObjectPool,3236,same,3,0,0,0,0,2,0,0
+Engine,OpacityModifier,3236,same,0,0,0,0,0,3,0,0
+Engine,Order,3236,no stock class,0,0,0,2,0,0,1,0
+Engine,Palette,3236,same,0,0,0,0,0,2,0,0
+Engine,ParticleEmitter,3236,differs,2,0,1,0,0,195,13,4
+Engine,ParticleMaterial,3236,differs,0,0,0,0,0,14,2,2
+Engine,PathNode,3236,same,0,0,0,0,0,1,0,0
+Engine,Pawn,3236,differs,172,0,39,36,1,203,120,32
+Engine,PhysicsVolume,3236,differs,16,0,1,0,0,36,1,0
+Engine,Pickup,3236,differs,39,0,4,3,1,26,5,0
+Engine,PixelShaderMaterial,3236,no stock class,0,0,0,1,0,0,18,0
+Engine,Player,3236,differs,0,0,0,0,0,23,0,1
+Engine,PlayerChatManager,3236,same,19,0,0,0,0,2,0,0
+Engine,PlayerController,3236,differs,371,2,40,78,1,248,62,11
+Engine,PlayerInput,3236,differs,11,1,0,2,0,20,2,1
+Engine,PlayerProfile,3236,no stock class,0,0,0,49,0,0,23,0
+Engine,PlayerReplicationInfo,3236,differs,18,0,4,16,0,43,10,1
+Engine,PlayerStart,3236,differs,0,0,0,0,0,6,2,0
+Engine,PlayerStatCache,3236,no stock class,0,0,0,10,0,0,3,0
+Engine,PlayerStats,3236,no stock class,0,0,0,29,0,0,22,0
+Engine,PlayInfo,3236,same,14,0,0,0,0,10,0,0
+Engine,PlaylistParserBase,3236,same,8,0,0,0,0,8,0,0
+Engine,PLSParser,3236,same,1,0,0,0,0,1,0,0
+Engine,PolyMarker,3236,same,0,0,0,0,0,1,0,0
+Engine,PotentialClimbWatcher,3236,same,1,0,0,0,0,1,0,0
+Engine,PotShotAttackPoint,3236,no stock class,0,0,0,0,0,0,1,0
+Engine,Powerups,3236,differs,12,0,0,2,0,10,0,0
+Engine,PrecacheHack,3236,same,0,0,0,0,0,2,0,0
+Engine,ProceduralSound,3236,same,0,0,0,0,0,8,0,0
+Engine,Projectile,3236,differs,8,0,8,3,0,13,13,7
+Engine,Projector,3236,differs,9,0,0,0,0,31,3,2
+Engine,ProjectorMaterial,3236,same,0,0,0,0,0,6,0,0
+Engine,PSAdditiveDistortion,3236,no stock class,0,0,0,0,0,0,1,0
+Engine,PSBackBufferEffect,3236,no stock class,0,0,0,0,0,0,5,0
+Engine,PSBlendedDistortionMaterial,3236,no stock class,0,0,0,0,0,0,2,0
+Engine,PSBloomSelectMaterial,3236,no stock class,0,0,0,0,0,0,4,0
+Engine,PSBlurMaterial,3236,no stock class,0,0,0,0,0,0,13,0
+Engine,PSBump,3236,no stock class,0,0,0,0,0,0,11,0
+Engine,PSBumpBSP,3236,no stock class,0,0,0,0,0,0,1,0
+Engine,PSBumpSpecular,3236,no stock class,0,0,0,0,0,0,3,0
+Engine,PSBumpSpecularBSP,3236,no stock class,0,0,0,0,0,0,1,0
+Engine,PSDepthOfFieldMaterial,3236,no stock class,0,0,0,1,0,0,10,0
+Engine,PSDistortionBaseMaterial,3236,no stock class,0,0,0,0,0,0,6,0
+Engine,PSDistortionMaterial,3236,no stock class,0,0,0,0,0,0,2,0
+Engine,PSEmissiveConstColor,3236,no stock class,0,0,0,0,0,0,2,0
+Engine,PSEmissiveShader,3236,no stock class,0,0,0,0,0,0,11,0
+Engine,PSLuminanceTexIndexMaterial,3236,no stock class,0,0,0,0,0,0,1,0
+Engine,PSModulatedDistortionMaterial,3236,no stock class,0,0,0,0,0,0,1,0
+Engine,PSMotionBlurMaterial,3236,no stock class,0,0,0,0,0,0,5,0
+Engine,PSRefractionMaterial,3236,no stock class,0,0,0,0,0,0,4,0
+Engine,PSReplicatorVision,3236,no stock class,0,0,0,0,0,0,1,0
+Engine,PSShieldMaterial,3236,no stock class,0,0,0,0,0,0,4,0
+Engine,PSSimple,3236,no stock class,0,0,0,0,0,0,3,0
+Engine,PSSubtractiveDistortion,3236,no stock class,0,0,0,0,0,0,1,0
+Engine,PSUseTexIndexMaterial,3236,no stock class,0,0,0,0,0,0,3,0
+Engine,PSVDM,3236,no stock class,0,0,0,0,0,0,1,0
+Engine,PSWater,3236,no stock class,0,0,0,0,0,0,14,0
+Engine,RandomPitch,3236,no stock class,0,0,0,2,0,0,2,0
+Engine,RandomPlay,3236,no stock class,0,0,0,2,0,0,1,0
+Engine,RandomVolume,3236,no stock class,0,0,0,2,0,0,2,0
+Engine,ReachSpec,3236,same,0,0,0,0,0,10,0,0
+Engine,RenderedMaterial,3236,differs,0,0,0,1,0,2,0,0
+Engine,ReplicationInfo,3236,differs,0,0,0,0,0,0,1,1
+Engine,ReplicatorPathNode,3236,no stock class,0,0,0,0,0,0,2,0
+Engine,Resource,3236,same,0,0,0,0,0,1,0,0
+Engine,RoadPathNode,3236,same,0,0,0,0,0,2,0,0
+Engine,SavedMove,3236,same,6,0,0,0,0,12,0,0
+Engine,SceneManager,3236,differs,2,0,4,3,0,31,5,2
+Engine,SceneReplicationInfo,3236,no stock class,0,0,0,0,0,0,3,0
+Engine,SceneSubtitles,3236,same,3,0,0,0,0,5,0,0
+Engine,ScoreBoard,3236,differs,13,0,1,2,0,4,0,0
+Engine,Scout,3236,same,1,0,0,0,0,2,0,0
+Engine,Screenplay,3236,no stock class,0,0,0,48,0,0,17,0
+Engine,ScriptedTexture,3236,differs,4,0,1,0,0,7,0,0
+Engine,ScriptEvent,3236,no stock class,0,0,0,17,0,0,13,0
+Engine,ScriptObject,3236,no stock class,0,0,0,8,0,0,5,0
+Engine,ScriptScene,3236,no stock class,0,0,0,21,0,0,8,0
+Engine,Security,3236,same,8,0,0,0,0,5,0,0
+Engine,SGInteraction,3236,no stock class,0,0,0,5,0,0,15,0
+Engine,SGUseTrigger,3236,no stock class,0,0,0,7,0,0,5,0
+Engine,Shader,3236,differs,0,0,2,0,0,16,2,0
+Engine,ShadowBitmapMaterial,3236,same,0,0,0,0,0,9,0,0
+Engine,ShadowProjector,3236,differs,2,0,2,2,1,6,9,2
+Engine,Shield,3236,no stock class,0,0,0,1,0,0,2,0
+Engine,SkyZoneInfo,3236,same,0,0,0,0,0,1,0,0
+Engine,SmallNavigationPoint,3236,same,0,0,0,0,0,1,0,0
+Engine,Sound,3236,differs,0,0,0,0,0,13,2,0
+Engine,SoundGroup,3236,same,0,0,0,0,0,5,0,0
+Engine,SoundModifier,3236,no stock class,0,0,0,3,0,0,1,0
+Engine,SoundTrigger,3236,no stock class,0,0,0,1,0,0,8,0
+Engine,SparkEmitter,3236,same,0,0,0,0,0,13,0,0
+Engine,Speech,3236,no stock class,0,0,0,8,0,0,21,0
+Engine,Spline,3236,same,4,0,0,0,0,12,0,0
+Engine,SpriteEmitter,3236,same,0,0,0,0,0,6,0,0
+Engine,StatGraphics,3236,no stock class,0,0,0,0,0,0,1,0
+Engine,StaticMeshActor,3236,differs,0,0,0,3,0,1,3,1
+Engine,StationaryWeapons,3236,only in 126,0,0,0,9,0,0,8,0
+Engine,StatsQuery,3236,no stock class,0,0,0,8,0,0,6,0
+Engine,StatsWrite,3236,no stock class,0,0,0,2,0,0,2,0
+Engine,Stream,3236,same,15,0,0,0,0,7,0,0
+Engine,StreamBase,3236,same,15,0,0,0,0,9,0,0
+Engine,StreamCommandlet,3236,same,3,0,0,0,0,1,0,0
+Engine,StreamInteraction,3236,differs,31,0,1,0,0,15,0,0
+Engine,StreamInterface,3236,same,12,0,0,0,0,2,0,0
+Engine,StreamPlaylist,3236,same,35,0,0,0,0,8,0,0
+Engine,StreamPlaylistManager,3236,same,42,0,0,0,0,12,0,0
+Engine,StreamTag,3236,same,3,0,0,0,0,11,0,0
+Engine,SubActionCameraEffect,3236,same,0,0,0,0,0,4,0,0
+Engine,SubActionCameraShake,3236,same,0,0,0,0,0,2,0,0
+Engine,SubActionFade,3236,same,0,0,0,0,0,3,0,0
+Engine,SubActionFOV,3236,same,0,0,0,0,0,2,0,0
+Engine,SubActionGameSpeed,3236,same,0,0,0,0,0,2,0,0
+Engine,SubActionOrientation,3236,same,0,0,0,0,0,2,0,0
+Engine,SubActionPlayMovie,3236,no stock class,0,0,0,0,0,0,2,0
+Engine,SubActionSceneSpeed,3236,same,0,0,0,0,0,2,0,0
+Engine,SubActionShowText,3236,no stock class,0,0,0,0,0,0,6,0
+Engine,SubActionSubTitle,3236,same,0,0,0,0,0,2,0,0
+Engine,SubActionTrigger,3236,same,0,0,0,0,0,2,0,0
+Engine,Suicided,3236,same,0,0,0,0,0,1,0,0
+Engine,Surface,3236,no stock class,0,0,0,3,0,0,18,0
+Engine,SurfaceInfo,3236,no stock class,0,0,0,14,0,0,12,0
+Engine,SVehicle,3236,differs,7,0,3,0,0,7,9,1
+Engine,SVehicleFactory,3236,same,5,0,0,0,0,5,0,0
+Engine,SVehicleTrigger,3236,differs,3,0,1,1,0,5,0,0
+Engine,SVehicleWheel,3236,differs,0,0,0,0,0,47,1,0
+Engine,TeamInfo,3236,differs,4,1,2,1,0,9,2,1
+Engine,Teleporter,3236,differs,5,0,2,1,0,12,4,2
+Engine,TerrainInfo,3236,differs,1,0,0,0,0,47,7,3
+Engine,TerrainMaterial,3236,same,0,0,0,0,0,6,0,0
+Engine,TestInfo,3236,only in 126,0,0,0,26,0,0,23,0
+Engine,TestObj,3236,only in 126,0,0,0,1,0,0,1,0
+Engine,TexCoordSource,3236,same,0,0,0,0,0,2,0,0
+Engine,TexEnvMap,3236,differs,0,0,0,0,0,2,2,1
+Engine,TexMatrix,3236,same,0,0,0,0,0,2,0,0
+Engine,TexModifier,3236,differs,0,0,0,0,0,6,1,1
+Engine,TexOscillator,3236,same,0,0,0,0,0,18,0,0
+Engine,TexOscillatorTriggered,3236,same,2,0,0,0,0,8,0,0
+Engine,TexPanner,3236,same,0,0,0,0,0,4,0,0
+Engine,TexPannerTriggered,3236,same,2,0,0,0,0,6,0,0
+Engine,TexRotator,3236,same,0,0,0,0,0,12,0,0
+Engine,TexScaler,3236,same,0,0,0,0,0,6,0,0
+Engine,TextToSpeechAlias,3236,same,0,0,0,0,0,5,0,0
+Engine,Texture,3236,same,0,0,0,0,0,38,0,0
+Engine,TextureEditable,3236,no stock class,0,0,0,3,0,0,4,0
+Engine,TrailEmitter,3236,differs,1,0,0,0,0,22,3,1
+Engine,Trigger,3236,differs,14,0,3,3,0,19,1,0
+Engine,TriggeredProjector,3236,no stock class,0,0,0,6,0,0,3,0
+Engine,Triggers,3236,differs,0,0,0,1,0,0,2,1
+Engine,UseStaticTrigger,3236,no stock class,0,0,0,4,0,0,2,0
+Engine,UseTrigger,3236,same,3,0,0,0,0,2,0,0
+Engine,USoundEmitter,3236,no stock class,0,0,0,5,0,0,12,0
+Engine,VariableTexPanner,3236,same,0,0,0,0,0,6,0,0
+Engine,Vehicle,3236,differs,94,0,15,3,1,116,35,11
+Engine,VehiclePart,3236,same,2,0,0,0,0,2,0,0
+Engine,VehicleTriggerMarker,3236,same,0,0,0,0,0,1,0,0
+Engine,VertexColor,3236,same,0,0,0,0,0,1,0,0
+Engine,Vignette,3236,same,2,0,0,0,0,3,0,0
+Engine,VoiceChatReplicationInfo,3236,same,38,0,0,0,0,23,0,0
+Engine,VoiceChatRoom,3236,same,23,0,0,0,0,11,0,0
+Engine,VoicePack,3236,same,4,0,0,0,0,3,0,0
+Engine,Volume,3236,differs,6,0,0,0,0,7,1,0
+Engine,VolumeTimer,3236,differs,0,1,1,0,0,1,1,2
+Engine,VotingHandler,3236,same,13,0,0,0,0,15,0,0
+Engine,VotingReplicationInfoBase,3236,same,8,0,0,0,0,2,0,0
+Engine,WarpZoneInfo,3236,same,9,0,0,0,0,12,0,0
+Engine,WarpZoneMarker,3236,same,3,0,0,0,0,4,0,0
+Engine,WaterSceneManager,3236,no stock class,0,0,0,0,0,0,1,0
+Engine,WayBeacon,3236,only in 126,0,0,0,0,0,0,1,0
+Engine,Weapon,3236,differs,14,66,25,53,55,7,102,69
+Engine,WeaponAttachment,3236,differs,1,1,0,2,1,4,3,7
+Engine,WeaponPickup,3236,differs,6,1,3,2,1,3,3,2
+Engine,WeaponTurret,3236,no stock class,0,0,0,6,0,0,9,0
+Engine,XAdminBase,3236,same,0,0,0,0,0,1,0,0
+Engine,xAdminConfigBase,3236,same,2,0,0,0,0,1,0,0
+Engine,xAdminGroup,3236,same,7,0,0,0,0,7,0,0
+Engine,xAdminGroupList,3236,same,9,0,0,0,0,2,0,0
+Engine,xAdminUser,3236,same,20,0,0,0,0,8,0,0
+Engine,xAdminUserList,3236,same,8,0,0,0,0,2,0,0
+Engine,XBoxPlayerInput,3236,same,7,0,0,0,0,27,0,0
+Engine,xEmitter,3236,same,6,0,0,0,0,96,0,0
+Engine,xMaterialController,3236,same,7,0,0,0,0,13,0,0
+Engine,xMaterialTrigger,3236,same,0,0,0,0,0,1,0,0
+Engine,xPickUpBase,3236,same,5,0,0,0,0,12,0,0
+Engine,xPrivilegeBase,3236,same,1,0,0,0,0,5,0,0
+Engine,xProcMesh,3236,same,3,0,0,0,0,29,0,0
+Engine,xWeatherEffect,3236,same,0,0,0,0,0,32,0,0
+Engine,ZoneInfo,3236,differs,5,0,0,0,0,25,7,0
+Engine,ZoneTrigger,3236,same,2,0,0,0,0,1,0,0
+Fire,FireTexture,3236,same,0,0,0,0,0,27,0,0
+Fire,FluidTexture,3236,same,0,0,0,0,0,1,0,0
+Fire,FractalTexture,3236,same,0,0,0,0,0,8,0,0
+Fire,IceTexture,3236,same,0,0,0,0,0,26,0,0
+Fire,WaterTexture,3236,same,0,0,0,0,0,22,0,0
+Fire,WaveTexture,3236,same,0,0,0,0,0,5,0,0
+Fire,WetTexture,3236,same,0,0,0,0,0,4,0,0
+GamePlay,ACTION_____________NONE,3236,no stock class,0,0,0,1,0,0,1,0
+GamePlay,ACTION_ChangeLevel,3236,differs,1,0,1,0,0,3,1,0
+GamePlay,ACTION_ChangeScript,3236,same,2,0,0,0,0,3,0,0
+GamePlay,ACTION_ChangeTeam,3236,differs,0,0,1,0,0,1,1,1
+GamePlay,ACTION_ChangeWeapon,3236,same,1,0,0,0,0,2,0,0
+GamePlay,ACTION_ConsoleCommand,3236,same,2,0,0,0,0,2,0,0
+GamePlay,ACTION_CounterAdd,3236,no stock class,0,0,0,2,0,0,3,0
+GamePlay,ACTION_Crouch,3236,differs,0,0,1,0,0,1,0,0
+GamePlay,ACTION_DamageInstigator,3236,same,2,0,0,0,0,3,0,0
+GamePlay,ACTION_DestroyActor,3236,differs,0,1,1,0,0,2,0,0
+GamePlay,ACTION_DestroyPawn,3236,differs,0,0,1,0,0,1,0,0
+GamePlay,ACTION_DisplayMessage,3236,differs,1,1,0,0,0,3,1,1
+GamePlay,ACTION_EndSection,3236,same,2,0,0,0,0,1,0,0
+GamePlay,ACTION_FadeOutAmbientSound,3236,no stock class,0,0,0,2,0,0,3,0
+GamePlay,ACTION_FadeView,3236,differs,2,0,2,0,0,3,0,0
+GamePlay,ACTION_FinishRotation,3236,differs,1,0,0,1,0,1,0,0
+GamePlay,ACTION_ForceMoveToPoint,3236,differs,0,0,1,0,0,4,0,0
+GamePlay,ACTION_Freeze,3236,same,1,0,0,0,0,1,0,0
+GamePlay,ACTION_FreezeOnAnimEnd,3236,differs,2,0,1,0,0,1,0,0
+GamePlay,ACTION_GotoAction,3236,differs,2,0,0,1,0,2,0,0
+GamePlay,ACTION_IfCondition,3236,differs,2,1,0,0,0,3,0,0
+GamePlay,ACTION_IfRandomPct,3236,same,2,0,0,0,0,2,0,0
+GamePlay,ACTION_KeepCurrentRotation,3236,only in 126,0,0,0,1,0,0,1,0
+GamePlay,ACTION_KillActor,3236,no stock class,0,0,0,2,0,0,3,0
+GamePlay,ACTION_Killinstigator,3236,same,2,0,0,0,0,2,0,0
+GamePlay,ACTION_LeaveSequence,3236,same,1,0,0,0,0,1,0,0
+GamePlay,ACTION_MoveToPlayer,3236,differs,1,0,1,4,0,1,0,0
+GamePlay,ACTION_MoveToPoint,3236,differs,2,0,1,4,0,3,0,0
+GamePlay,ACTION_PlayAmbientSound,3236,differs,1,0,1,0,0,5,2,0
+GamePlay,Action_PLAYANIM,3236,differs,2,0,2,0,0,8,0,0
+GamePlay,ACTION_PlayLocalSound,3236,differs,1,0,1,0,0,2,0,0
+GamePlay,ACTION_PlayMusic,3236,differs,1,0,1,0,0,4,0,0
+GamePlay,ACTION_PlaySound,3236,differs,1,0,1,0,0,5,1,0
+GamePlay,ACTION_Run,3236,differs,0,0,1,0,0,1,0,0
+GamePlay,ACTION_SetAlertness,3236,differs,1,0,1,0,0,4,1,0
+GamePlay,ACTION_SetGodMode,3236,no stock class,0,0,0,2,0,0,3,0
+GamePlay,ACTION_SetHidden,3236,differs,0,1,0,0,1,3,0,1
+GamePlay,ACTION_SetIMusic,3236,no stock class,0,0,0,2,0,0,5,0
+GamePlay,ACTION_SetIMusicState,3236,no stock class,0,0,0,2,0,0,2,0
+GamePlay,ACTION_SetPhysics,3236,same,2,0,0,0,0,2,0,0
+GamePlay,ACTION_SetStance,3236,no stock class,0,0,0,2,0,0,2,0
+GamePlay,ACTION_SetViewTarget,3236,differs,0,0,2,0,0,2,0,1
+GamePlay,ACTION_ShootTarget,3236,differs,0,0,1,0,0,4,1,0
+GamePlay,ACTION_SpawnActor,3236,differs,1,0,1,0,0,6,0,0
+GamePlay,ACTION_SpecialMove,3236,no stock class,0,0,0,1,0,0,3,0
+GamePlay,ACTION_Sprint,3236,no stock class,0,0,0,1,0,0,1,0
+GamePlay,ACTION_StopAnimation,3236,same,1,0,0,0,0,1,0,0
+GamePlay,ACTION_StopShooting,3236,same,1,0,0,0,0,1,0,0
+GamePlay,ACTION_TeleportSpecificPawn,3236,no stock class,0,0,0,1,0,0,7,0
+GamePlay,ACTION_TeleportToPoint,3236,differs,0,0,1,0,0,4,1,0
+GamePlay,ACTION_ThrowWeapon,3236,same,1,0,0,0,0,2,0,0
+GamePlay,ACTION_TriggerEvent,3236,differs,2,0,0,0,0,1,1,1
+GamePlay,ACTION_TriggerMatinee,3236,no stock class,0,0,0,2,0,0,3,0
+GamePlay,ACTION_TriggerStaticEvent,3236,no stock class,0,0,0,2,0,0,3,0
+GamePlay,ACTION_TurnTowardPlayer,3236,same,3,0,0,0,0,1,0,0
+GamePlay,ACTION_UseActor,3236,no stock class,0,0,0,1,0,0,3,0
+GamePlay,ACTION_UseScriptRotation,3236,no stock class,0,0,0,1,0,0,1,0
+GamePlay,ACTION_WaitForAnimEnd,3236,same,1,0,0,0,0,2,0,0
+GamePlay,ACTION_WaitForConditions,3236,no stock class,0,0,0,3,0,0,4,0
+GamePlay,ACTION_WaitForEvent,3236,differs,2,0,1,1,0,2,2,1
+GamePlay,ACTION_WaitForPlayer,3236,differs,2,0,1,0,0,2,1,0
+GamePlay,ACTION_WaitForTimer,3236,differs,3,0,1,0,0,2,0,0
+GamePlay,ACTION_Walk,3236,differs,0,0,1,0,0,1,0,0
+GamePlay,AlternatePath,3236,only in 126,0,0,0,0,0,0,4,0
+GamePlay,AmbushInfo,3236,no stock class,0,0,0,5,0,0,2,0
+GamePlay,Ambushpoint,3236,only in 126,0,0,0,1,0,0,4,0
+GamePlay,AnimNotify_FireWeapon,3236,differs,0,0,1,0,0,1,0,0
+GamePlay,BlockAll,3236,only in 126,0,0,0,0,0,0,1,0
+GamePlay,BlockedPath,3236,differs,1,0,0,0,2,1,0,1
+GamePlay,BlockMonsters,3236,only in 126,0,0,0,0,0,0,1,0
+GamePlay,BlockPlayer,3236,only in 126,0,0,0,0,0,0,1,0
+GamePlay,BumpShader,3236,no stock class,0,0,0,0,0,0,1,0
+GamePlay,BumpSpecularShader,3236,no stock class,0,0,0,0,0,0,1,0
+GamePlay,Burned,3236,same,0,0,0,0,0,1,0,0
+GamePlay,CameraTextureClient,3236,same,3,0,0,0,0,6,0,0
+GamePlay,Corroded,3236,same,1,0,0,0,0,1,0,0
+GamePlay,counter,3236,differs,2,1,0,0,0,6,0,0
+GamePlay,CountTrigger,3236,no stock class,0,0,0,2,0,0,6,0
+GamePlay,CriticalEventLowPlus,3236,only in 126,0,0,0,0,0,0,1,0
+GamePlay,CriticalEventPlus,3236,same,0,0,0,0,0,1,0,0
+GamePlay,CriticalStringPlus,3236,only in 126,0,0,0,0,0,0,1,0
+GamePlay,DecisionTrigger,3236,only in 126,0,0,0,0,0,0,1,0
+GamePlay,DefensePoint,3236,only in 126,0,0,0,0,0,0,4,0
+GamePlay,Depressurized,3236,same,0,0,0,0,0,1,0,0
+GamePlay,Dispatcher,3236,only in 126,0,0,0,1,0,0,6,0
+GamePlay,Drowned,3236,same,1,0,0,0,0,1,0,0
+GamePlay,EFFECT_Alley,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Arena,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Auditorium,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Bathroom,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_CarpetedHallway,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_CASTLE_ALCOVE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_CASTLE_COURTYARD,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_CASTLE_CUPBOARD,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_CASTLE_HALL,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_CASTLE_LARGEROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_CASTLE_LONGPASSAGE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_CASTLE_MEDIUMROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_CASTLE_SHORTPASSAGE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_CASTLE_SMALLROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Cave,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_CHAPEL,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_City,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_CITY_ABANDONED,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_CITY_LIBRARY,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_CITY_MUSEUM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_CITY_STREETS,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_CITY_SUBWAY,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_CITY_UNDERPASS,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_ConcertHall,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Dizzy,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_DOME_SAINTPAULS,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_DOME_TOMB,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_DRIVING_COMMENTATOR,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_DRIVING_EMPTYGRANDSTAND,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_DRIVING_FULLGRANDSTAND,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_DRIVING_INCAR_LUXURY,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_DRIVING_INCAR_RACER,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_DRIVING_INCAR_SPORTS,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_DRIVING_PITGARAGE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_DRIVING_TUNNEL,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Drugged,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_DUSTYROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_FACTORY_ALCOVE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_FACTORY_COURTYARD,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_FACTORY_CUPBOARD,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_FACTORY_HALL,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_FACTORY_LARGEROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_FACTORY_LONGPASSAGE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_FACTORY_MEDIUMROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_FACTORY_SHORTPASSAGE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_FACTORY_SMALLROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Forest,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Hallway,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Hangar,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_ICEPALACE_ALCOVE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_ICEPALACE_COURTYARD,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_ICEPALACE_CUPBOARD,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_ICEPALACE_HALL,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_ICEPALACE_LARGEROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_ICEPALACE_LONGPASSAGE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_ICEPALACE_MEDIUMROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_ICEPALACE_SHORTPASSAGE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_ICEPALACE_SMALLROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Livingroom,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_MOOD_HEAVEN,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_MOOD_HELL,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_MOOD_MEMORY,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Mountains,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_None,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_OUTDOORS_BACKYARD,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_OUTDOORS_CREEK,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_OUTDOORS_DEEPCANYON,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_OUTDOORS_ROLLINGPLAINS,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_OUTDOORS_VALLEY,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_PaddedCell,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Parkinglot,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_PIPE_LARGE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_PIPE_LONGTHIN,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_PIPE_RESONANT,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_PIPE_SMALL,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_PREFAB_CARAVAN,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_PREFAB_OUTHOUSE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_PREFAB_PRACTISEROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_PREFAB_SCHOOLROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_PREFAB_WORKSHOP,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Psychotic,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Quarry,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Room,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Sewerpipe,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_SMALLWATERROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_SPACESTATION_ALCOVE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_SPACESTATION_CUPBOARD,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_SPACESTATION_HALL,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_SPACESTATION_LARGEROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_SPACESTATION_LONGPASSAGE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_SPACESTATION_MEDIUMROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_SPACESTATION_SHORTPASSAGE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_SPACESTATION_SMALLROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_SPORT_EMPTYSTADIUM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_SPORT_FULLSTADIUM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_SPORT_GYMNASIUM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_SPORT_SMALLSWIMMINGPOOL,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_SPORT_SQUASHCOURT,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_SPORT_STADIUMTANNOY,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_StoneCorridor,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Stoneroom,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_Underwater,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_WOODEN_ALCOVE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_WOODEN_COURTYARD,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_WOODEN_CUPBOARD,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_WOODEN_HALL,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_WOODEN_LARGEROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_WOODEN_LONGPASSAGE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_WOODEN_MEDIUMROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_WOODEN_SHORTPASSAGE,3236,same,0,0,0,0,0,1,0,0
+GamePlay,EFFECT_WOODEN_SMALLROOM,3236,same,0,0,0,0,0,1,0,0
+GamePlay,ENGAGE_ORDER_Investigate,3236,no stock class,0,0,0,0,0,0,1,0
+GamePlay,ENGAGE_ORDER_ShootOnSight,3236,no stock class,0,0,0,0,0,0,1,0
+GamePlay,ENGAGE_ORDER_WaitUntilDamaged,3236,no stock class,0,0,0,1,0,0,1,0
+GamePlay,EngagementOrder,3236,no stock class,0,0,0,3,0,0,3,0
+GamePlay,FadeViewTrigger,3236,only in 126,0,0,0,2,0,0,8,0
+GamePlay,FearSpot,3236,differs,0,0,1,0,1,1,2,1
+GamePlay,Impact,3236,only in 126,0,0,0,0,0,0,1,0
+GamePlay,LatentScriptedAction,3236,differs,12,0,1,1,0,0,1,1
+GamePlay,LavaVolume,3236,only in 126,0,0,0,0,0,0,1,0
+GamePlay,LavaZone,3236,only in 126,0,0,0,0,0,0,1,0
+GamePlay,LevelChange,3236,only in 126,0,0,0,1,0,0,2,0
+GamePlay,LocalMessagePlus,3236,no stock class,0,0,0,0,0,0,1,0
+GamePlay,MessageTextureClient,3236,same,4,0,0,0,0,8,0,0
+GamePlay,MOVE_ORDER_Advance,3236,no stock class,0,0,0,4,0,0,2,0
+GamePlay,MOVE_ORDER_Charge,3236,no stock class,0,0,0,4,0,0,1,0
+GamePlay,MOVE_ORDER_Fallback,3236,no stock class,0,0,0,3,0,0,2,0
+GamePlay,MOVE_ORDER_Flee,3236,no stock class,0,0,0,5,0,0,2,0
+GamePlay,MOVE_ORDER_HoldPosition,3236,no stock class,0,0,0,3,0,0,2,0
+GamePlay,MOVE_ORDER_MaintainCover,3236,no stock class,0,0,0,2,0,0,2,0
+GamePlay,MoveOrder,3236,no stock class,0,0,0,10,0,0,6,0
+GamePlay,MusicEvent,3236,only in 126,0,0,0,2,0,0,6,0
+GamePlay,PawnTouchTrigger,3236,no stock class,0,0,0,2,0,0,2,0
+GamePlay,PressureVolume,3236,same,4,0,0,0,0,11,0,0
+GamePlay,PressureZone,3236,only in 126,0,0,0,0,0,0,1,0
+GamePlay,PuzzleMover,3236,no stock class,0,0,0,7,0,0,7,0
+GamePlay,PuzzleTrigger,3236,no stock class,0,0,0,11,0,0,17,0
+GamePlay,RedirectionTrigger,3236,same,1,0,0,0,0,2,0,0
+GamePlay,RockingSkyZoneInfo,3236,differs,0,1,0,0,0,0,1,1
+GamePlay,RoundRobin,3236,only in 126,0,0,0,1,0,0,4,0
+GamePlay,ScaledSprite,3236,same,0,0,0,0,0,1,0,0
+GamePlay,ScriptedAction,3236,differs,7,0,3,2,0,2,1,1
+GamePlay,ScriptedController,3236,differs,14,0,16,29,2,18,31,8
+GamePlay,ScriptedSequence,3236,differs,2,0,3,0,2,2,2,1
+GamePlay,ScriptedTrigger,3236,differs,1,0,1,0,3,1,1,1
+GamePlay,ScriptedTriggerController,3236,differs,6,0,2,0,2,1,2,4
+GamePlay,SHOOT_ORDER_Burst,3236,no stock class,0,0,0,1,0,0,2,0
+GamePlay,SHOOT_ORDER_Charge,3236,no stock class,0,0,0,1,0,0,2,0
+GamePlay,SHOOT_ORDER_Continuous,3236,no stock class,0,0,0,1,0,0,1,0
+GamePlay,SHOOT_ORDER_Single,3236,no stock class,0,0,0,0,0,0,1,0
+GamePlay,SHOOT_ORDER_Snipe,3236,no stock class,0,0,0,1,0,0,3,0
+GamePlay,ShootOrder,3236,no stock class,0,0,0,3,0,0,4,0
+GamePlay,SlimeVolume,3236,only in 126,0,0,0,0,0,0,1,0
+GamePlay,SlimeZone,3236,only in 126,0,0,0,0,0,0,1,0
+GamePlay,SP_IntVar,3236,no stock class,0,0,0,2,0,0,2,0
+GamePlay,SP_TargetList,3236,no stock class,0,0,0,2,0,0,2,0
+GamePlay,SP_Timer,3236,no stock class,0,0,0,3,0,0,2,0
+GamePlay,SP_Trigger,3236,no stock class,0,0,0,6,0,0,4,0
+GamePlay,SpecialEvent,3236,only in 126,0,0,0,0,0,0,1,0
+GamePlay,SpecialEventTrigger,3236,only in 126,0,0,0,1,0,0,13,0
+GamePlay,SpectatorCam,3236,same,0,0,0,0,0,3,0,0
+GamePlay,Spotlight,3236,same,0,0,0,0,0,1,0,0
+GamePlay,Sunlight,3236,same,0,0,0,0,0,1,0,0
+GamePlay,TeamTrigger,3236,same,4,0,0,0,0,3,0,0
+GamePlay,TimedTrigger,3236,only in 126,0,0,0,2,0,0,3,0
+GamePlay,TournamentConsole,3236,no stock class,0,0,0,5,0,0,6,0
+GamePlay,TriggeredCondition,3236,differs,3,0,0,0,1,4,1,1
+GamePlay,TriggeredPlayerStart,3236,same,1,0,0,0,0,1,0,0
+GamePlay,TriggeredScript,3236,no stock class,0,0,0,18,0,0,20,0
+GamePlay,TriggerLight,3236,same,9,0,0,0,0,14,0,0
+GamePlay,VacuumVolume,3236,only in 126,0,0,0,0,0,0,1,0
+GamePlay,VacuumZone,3236,only in 126,0,0,0,0,0,0,1,0
+GamePlay,ViewShaker,3236,differs,0,0,1,0,0,8,0,0
+GamePlay,VisibleTeleporter,3236,only in 126,0,0,0,0,0,0,1,0
+GamePlay,WaterVolume,3236,differs,0,0,1,0,0,2,1,0
+GamePlay,WaterZone,3236,only in 126,0,0,0,0,0,0,1,0
+GUI,ControllerButton,126,no stock class,0,0,0,4,0,0,4,0
+GUI,ExtendedConsole,126,differs,13,1,2,0,0,22,0,0
+GUI,fntDefaultFont,126,same,0,0,0,0,0,1,0,0
+GUI,fntHeaderFont,126,same,0,0,0,0,0,1,0,0
+GUI,fntHugeFont,126,no stock class,0,0,0,0,0,0,1,0
+GUI,fntLargeFont,126,same,0,0,0,0,0,1,0,0
+GUI,fntMediumFont,126,no stock class,0,0,0,0,0,0,1,0
+GUI,fntMediumLargeFont,126,no stock class,0,0,0,0,0,0,1,0
+GUI,fntMenuFont,126,same,0,0,0,0,0,1,0,0
+GUI,fntSmallestFont,126,no stock class,0,0,0,0,0,0,1,0
+GUI,fntSmallFont,126,same,0,0,0,0,0,1,0,0
+GUI,fntSmallHeaderFont,126,same,0,0,0,0,0,1,0,0
+GUI,fntSmallMediumFont,126,no stock class,0,0,0,0,0,0,1,0
+GUI,fntXboxSymbols,126,no stock class,0,0,0,0,0,0,1,0
+GUI,GameStartInfo,126,no stock class,0,0,0,8,0,0,12,0
+GUI,GUI,126,differs,0,0,0,5,0,31,15,5
+GUI,GUIArrowScrollPanel,126,no stock class,0,0,0,3,0,0,1,0
+GUI,GUIButton,126,differs,3,0,2,1,0,1,7,1
+GUI,GUICheckBoxButton,126,differs,0,0,0,2,2,0,2,1
+GUI,GUIComboBox,126,differs,1,0,23,2,2,10,1,1
+GUI,GUIComboButton,126,same,0,0,0,0,0,1,0,0
+GUI,GUIComponent,126,differs,25,3,30,64,6,4,82,40
+GUI,GUIController,126,differs,7,4,14,73,3,37,80,21
+GUI,GUIEditBox,126,differs,1,0,6,0,2,19,1,0
+GUI,GUIFont,126,differs,0,0,3,0,0,5,0,0
+GUI,GUIHorzGripButton,126,differs,1,0,0,0,0,0,1,1
+GUI,GUIHorzList,126,differs,0,0,9,2,4,1,2,0
+GUI,GUIHorzScrollBar,126,differs,2,0,8,0,0,7,0,0
+GUI,GUIHorzScrollButton,126,differs,0,0,1,0,0,1,2,1
+GUI,GUIHorzScrollZone,126,same,3,0,0,0,0,1,0,0
+GUI,GUIImage,126,differs,0,0,0,0,0,1,5,6
+GUI,GUIImageList,126,differs,0,0,8,31,1,0,24,5
+GUI,GUIImageListMap,126,no stock class,0,0,0,2,0,0,1,0
+GUI,GUILabel,126,differs,0,0,0,2,0,1,15,9
+GUI,GUILabelButton,126,no stock class,0,0,0,2,0,0,2,0
+GUI,GUIListBase,126,differs,1,0,6,27,0,0,19,12
+GUI,GUIListBox,126,differs,1,0,3,2,0,1,1,1
+GUI,GUIListBoxBase,126,differs,0,0,2,1,0,2,8,2
+GUI,GUIMenuOption,126,differs,0,2,1,12,0,1,17,14
+GUI,GUIMessageBox,126,no stock class,0,0,0,13,0,0,15,0
+GUI,GUIMultiColumnList,126,differs,1,8,6,6,1,1,10,13
+GUI,GUIMultiColumnListBox,126,differs,0,0,1,1,0,3,5,1
+GUI,GUIMultiColumnListHeader,126,same,0,0,0,0,0,4,0,0
+GUI,GUIMultiComponent,126,differs,4,2,12,24,9,1,7,4
+GUI,GUINumericEdit,126,differs,7,0,1,0,0,9,0,0
+GUI,GUIPage,126,differs,4,4,4,14,8,1,15,15
+GUI,GUIPanel,126,differs,0,0,1,4,1,1,5,1
+GUI,GUIProgressBar,126,same,0,0,0,0,0,19,0,0
+GUI,GUIScrollBar,126,no stock class,0,0,0,23,0,0,23,0
+GUI,GUIScrollBarBase,126,differs,3,0,1,0,0,2,0,0
+GUI,GUIScrollingPanel,126,no stock class,0,0,0,3,0,0,4,0
+GUI,GUIScrollText,126,differs,4,1,6,2,1,3,18,18
+GUI,GUIScrollTextBox,126,differs,0,0,8,0,0,2,8,8
+GUI,GUISectionBackground,126,only in 3204;3236;3270;3323;3339;3355;3369,0,0,0,0,0,0,2,0
+GUI,GUISlider,126,differs,0,0,1,6,10,0,12,7
+GUI,GUISpinnerButton,126,differs,1,0,0,0,0,1,1,1
+GUI,GUIStyles,126,differs,2,0,3,2,0,1,13,10
+GUI,GUITabButton,126,same,4,0,0,0,0,4,0,0
+GUI,GUITabControl,126,differs,8,0,7,3,2,9,0,0
+GUI,GUITabPanel,126,same,4,0,0,0,0,3,0,0
+GUI,GUITitleBar,126,same,0,0,0,0,0,7,0,0
+GUI,GUIUserKeyBinding,126,same,0,0,0,0,0,4,0,0
+GUI,GUIVertGripButton,126,differs,0,0,0,0,1,0,1,1
+GUI,GUIVertList,126,differs,1,0,11,0,1,1,1,0
+GUI,GUIVertScrollBar,126,differs,2,0,9,0,0,8,0,0
+GUI,GUIVertScrollButton,126,differs,0,0,1,0,0,1,2,1
+GUI,GUIVertScrollZone,126,same,3,0,0,0,0,1,0,0
+GUI,ListObjectPropsCommandlet,126,no stock class,0,0,0,3,0,0,4,0
+GUI,MenuItemOverlay,126,no stock class,0,0,0,7,0,0,13,0
+GUI,moCheckBox,126,differs,0,1,2,4,1,2,0,1
+GUI,moComboBox,126,differs,0,0,1,4,13,2,0,1
+GUI,moEditBox,126,differs,0,0,2,4,5,2,0,1
+GUI,moImageListMap,126,no stock class,0,0,0,8,0,0,9,0
+GUI,moListEditBox,126,no stock class,0,0,0,14,0,0,4,0
+GUI,moNumericEdit,126,same,4,0,0,0,0,3,0,0
+GUI,moSlider,126,only in 3204;3236;3270;3323;3339;3355;3369,0,0,0,10,0,0,4,0
+GUI,moTextOption,126,no stock class,0,0,0,24,0,0,7,0
+GUI,PropertyManagerBase,126,only in 3204;3236;3270;3323;3339;3355;3369,0,0,0,0,0,0,2,0
+GUI,SGLabel,126,no stock class,0,0,0,1,0,0,1,0
+GUI,SGListBox,126,no stock class,0,0,0,2,0,0,1,0
+GUI,SGScrollTextBox,126,no stock class,0,0,0,3,0,0,1,0
+GUI,SGVertScrollBar,126,no stock class,0,0,0,0,0,0,1,0
+GUI,SpinnyWeap,126,same,2,0,0,0,0,7,0,0
+GUI,StatsManager,126,no stock class,0,0,0,3,0,0,1,0
+GUI,STY_ArrowScrollPanel,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_AvarisButton,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_BigText,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_CharacterButton,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_CheckboxButton,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_ComboListBox,126,same,0,0,0,0,0,1,0,0
+GUI,STY_ControllerButtons,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_Footer,126,same,0,0,0,0,0,1,0,0
+GUI,STY_GroupingBox,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_Header,126,same,0,0,0,0,0,1,0,0
+GUI,STY_ImageListCursor,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_ImageListItem,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_ImageStyle_13816BFF,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_ListBox,126,same,0,0,0,0,0,1,0,0
+GUI,STY_ListBoxHeader,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_ListBoxItem,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_LockedCharacterButton,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_MainMenu,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_MessageBox,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_MessageBoxButton,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_NoBackground,126,same,0,0,0,0,0,1,0,0
+GUI,STY_OnScreenKeyboardButton,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_OnScreenKeyboardButtonPressed,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_ProfileList,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_ProfileListItem,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_RoundButton,126,same,0,0,0,0,0,1,0,0
+GUI,STY_RoundScaledButton,126,same,0,0,0,0,0,1,0,0
+GUI,STY_ScrollBox,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_ScrollZone,126,same,0,0,0,0,0,1,0,0
+GUI,STY_SectionPanel,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_ServerList,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_ServerListItem,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_SGCentralPanel,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_SGDialogBox,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_SGDialogue,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_SGHeader,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_SGLabel,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_SGListBox,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_SGListBoxItem,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_SGMenuButton,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_SGObjectiveListItem,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_SGScrollBox,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_SGScrollBoxItem,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_SGScrollButton,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_SGServerListItem,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_SliderCaption,126,same,0,0,0,0,0,1,0,0
+GUI,STY_SmallListItem,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_SmallText,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_SmallTextNoBorder,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_SquareBar,126,same,0,0,0,0,0,1,0,0
+GUI,STY_SquareButton,126,same,0,0,0,0,0,1,0,0
+GUI,STY_Sui12pt_C8C8C8FF,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_Sui18pt_C8C8C8FF,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_Sui18pt_FF9C00FF,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_Sui18pt_FFFFFFFF,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_Sui20pt_C8C8C87F,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_Sui24pt_C8C8C8FF,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_Sui28pt_C8C8C8FF,126,no stock class,0,0,0,0,0,0,1,0
+GUI,STY_TabButton,126,same,0,0,0,0,0,1,0,0
+GUI,STY_TextButton,126,same,0,0,0,0,0,1,0,0
+GUI,STY_TextLabel,126,same,0,0,0,0,0,1,0,0
+GUI,STY_XBoxButton,126,no stock class,0,0,0,0,0,0,1,0
+GUI,UIXInteraction,126,no stock class,0,0,0,25,0,0,18,0
+GUI,XboxLiveInterface,126,no stock class,0,0,0,11,0,0,9,0
+IpDrv,BufferedTCPLink,3236,same,12,0,0,0,0,12,0,0
+IpDrv,ClientBeaconReceiver,3236,only in 126,0,0,0,7,0,0,3,0
+IpDrv,InternetLink,3236,differs,11,0,0,0,0,14,3,0
+IpDrv,LANQueryClient,3236,same,0,0,0,0,0,1,0,0
+IpDrv,MasterServerClient,3236,same,8,0,0,0,0,17,0,0
+IpDrv,MasterServerGameStats,3236,same,2,0,0,0,0,2,0,0
+IpDrv,MasterServerLink,3236,same,3,0,0,0,0,7,0,0
+IpDrv,MasterServerUplink,3236,same,8,0,0,0,0,26,0,0
+IpDrv,ServerQueryClient,3236,same,6,0,0,0,0,6,0,0
+IpDrv,TcpLink,3236,same,15,0,0,0,0,7,0,0
+IpDrv,UdpBeacon,3236,only in 126,0,0,0,5,0,0,8,0
+IpDrv,UdpGamespyQuery,3236,same,16,0,0,0,0,8,0,0
+IpDrv,UdpGamespyUplink,3236,same,10,0,0,0,0,10,0,0
+IpDrv,UdpLink,3236,same,8,0,0,0,0,3,0,0
+UnrealEd,AnimBrowserMesh,3236,same,0,0,0,0,0,1,0,0
+UnrealEd,AnimEditProps,3236,differs,0,0,0,0,0,3,4,0
+UnrealEd,BlendEditProps,3236,no stock class,0,0,0,0,0,0,11,0
+UnrealEd,BoneWeighting,3236,no stock class,0,0,0,0,0,0,3,0
+UnrealEd,LIPSincAnimProps,3236,same,0,0,0,0,0,6,0,0
+UnrealEd,LIPSincControllerProps,3236,same,0,0,0,0,0,2,0,0
+UnrealEd,LIPSincPrefsProps,3236,same,0,0,0,0,0,2,0,0
+UnrealEd,MeshEditProps,3236,same,0,0,0,0,0,42,0,0
+UnrealEd,NotifyProperties,3236,differs,0,0,0,0,0,5,1,1
+UnrealEd,SequEditProps,3236,differs,0,0,0,0,0,7,1,1
+UnrealEd,SkelPrefsEditProps,3236,differs,0,0,0,0,0,2,3,1
+UnrealEd,UnrealEdEngine,3236,same,0,0,0,0,0,3,0,0

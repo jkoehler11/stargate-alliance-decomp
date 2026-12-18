@@ -173,7 +173,8 @@ least one declaration no stock line has -- **857** in total, concentrated in `En
 `Core.Object`'s additions are the 2005 log surface (`ClearLogFilter`, `ListLogFilters`, `MarkForSaveGame`,
 `PadString`, `struct LiveUser`), `Engine.Actor`'s are the `MSGT_*`/`MSGC_*` message constants, and
 `Editor.EditorEngine`'s are editor switches (`UseOldInterface`, `UseClassicMoveActors`, `DontUseArcball`). The
-shape is a build newer than UT2004's rather than a class edited by hand. All 39 `fork` rows land in `none`, which
+shape was read here as a build newer than UT2004's. That reading is withdrawn: the engine was cut at 3236, older than
+both UT2004 trees above (`docs/ENGINE_LINEAGE.md` §3), and `docs/systems/FORK_BODIES.md` compares with that build. All 39 `fork` rows land in `none`, which
 is the control: a class the stocks agree on and the fork differs from cannot equal a line.
 
 `inventory/stock_decl_lineage_names.csv` carries the 3,096 declarations that decide these verdicts, each with its
