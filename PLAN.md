@@ -2177,8 +2177,8 @@ other 38 rows.
       across the seven fork packages insert directly onto 83 stock base classes — 200 `Emitter`, 58 `Actor`, 12 `Pawn`
       — but 230 of them add no functions and no properties (data-only renames such as the 21 `Surface` subclasses), so
       the behavioural surface is 237 classes and only **6** carry ucpp natives (`SGOrder` 4, `Electrocutor` 2,
-      `FarClipChange` 2, `SGFontInfo` 1, `ShadowManager` 1, `StargateHUD` 1). Remaining: the native half (renderer,
-      memory, compiler behaviour). **The export's population is now classified** (`docs/MODULE_CENSUS.md`,
+      `FarClipChange` 2, `SGFontInfo` 1, `ShadowManager` 1, `StargateHUD` 1). The paired C++ functions are compared by
+      their constants (`docs/systems/FORK_NATIVE.md`): 110 of 2,037 differ. Remaining: the renderer, and the 1,348 pairs without constants. **The export's population is now classified** (`docs/MODULE_CENSUS.md`,
       `inventory/module_export_census.csv`, `make module-census`): 6,147 of the 6,150 attributed bodies are exported
       and every one is a function entry in `.text`, 1,436 sit in a vtable or data table, **147 are not analysis
       targets** (133 `ret`-only slots, 14 thunks), 1,309 declare their own source path and **848 of the 858 whose path
@@ -25909,3 +25909,14 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Measured.** Against 3369, 39 bodies are newly matched by a literal and 3 by class table, and one literal match is now refused. Most had
   the same name already; **8** are new to the map: 10,684 -> **10,692 of 16,909 (63.23%)**.
 - **Controls.** Class tables against literals: 138 of 138 agree (135 of 138 before). Literals against 2226: 308 of 311.
+
+### Execution notes (2026-12-18, PLAN 4.8: the paired C++ functions against UT2004 3236)
+
+- **Task.** The native half of PLAN 4.8. Compilers and targets differ, so the bodies cannot be compared as code.
+- **The change.** `tools/stock-native-diff.py` (`make stock-native-diff`) compares the strings, floats and integers of 2,037 paired
+  functions. Page: `docs/systems/FORK_NATIVE.md`.
+- **Measured.** **102** differ, **8** are emptied, 579 agree, 1,348 hold no evidence.
+- **Found.** Pathfinding works with 2,500 units where 3236 has 1,200, in seven functions. Navigation markers use 30 for 26.
+- **Controls.** Wrong pairs: 13 agree, 877 differ. Unchanged stock code: no `differs`. Changed stock code: the rule sees 11 to 37 functions
+  of a thousand or more, so `agrees` is not evidence of stock code.
+- **Not in this change.** The renderer and the 1,348 pairs without constants. There is no stock image made by the Xbox compiler.

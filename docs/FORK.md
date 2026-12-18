@@ -2,7 +2,8 @@
 
 Status: **first half measured** — the fork's own deltas, each with the evidence that establishes it. The
 second half, a diff against the stock engine, is measured for the scripts: the engine was cut at UT2004 3236
-(`docs/ENGINE_LINEAGE.md` §3), and `docs/systems/FORK_BODIES.md` compares every function with that build. The native half is open.
+(`docs/ENGINE_LINEAGE.md` §3), and `docs/systems/FORK_BODIES.md` compares every function with that build. For the C++ code `docs/systems/FORK_NATIVE.md` compares the
+2,037 functions that can be paired, by their constants.
 
 Two things are easy to confuse and are kept apart below: what this **build** does differently from the
 engine it forked, and what changed **between this build (Dec 2005) and the later studio source (Jun
@@ -89,8 +90,8 @@ the leak is the engine fork, not the game (the rule in `docs/CUT_CONTENT.md`).
 
 ## 6. What is still open
 
-- **A native diff against stock UE2.5.** The script half is done (`docs/systems/FORK_BODIES.md`). For the C++ side each item above
-  is still phrased as "this build does X", not "Perception changed X from Y".
+- **The rest of the native diff.** `docs/systems/FORK_NATIVE.md` finds 110 changed functions by their strings and floats. 1,348 pairs hold
+  no such evidence, and an agreement there is no proof that a body is stock.
 - **Renderer-side fork work.** The `D3D`/`D3DX`/`XGRPH` sections hold 1,323 functions, 7 of them named
   (`docs/IMPORTS.md`); the device caps are a runtime probe (U11). Nothing about the renderer's deltas
   is claimed here.
