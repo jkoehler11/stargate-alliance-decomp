@@ -205,7 +205,8 @@ super_edits="$out/super-edits.csv"
 cascade_pkgs=""
 if [ -n "$edits" ]; then
     # shellcheck disable=SC2086
-    cascade_pkgs=$(python3 tools/uscript-package.py --flag-cascade-plan $edits \
+    cascade_specs=$(for e in $edits; do printf -- '--flag-cascade-plan %s ' "$e"; done)
+    cascade_pkgs=$(python3 tools/uscript-package.py $cascade_specs \
         --flag-cascade-out "$cascade_plan" --group-cascade-out "$group_plan" \
         --super-edits-out "$super_edits") || {
         echo "FAIL  flag-cascade-plan refused the edit"
