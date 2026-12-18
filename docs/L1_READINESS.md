@@ -2496,7 +2496,8 @@ the entry's only site), imports and payloads identical and every export offset +
 **365,864** (`SE_HOL_BurnLoopX` appended at index 856, old entry at 349 stays because the prune walk cannot key
 a renamed class's closing group) -- **updated 2026-12-17, next section: the old entry is pruned and the file
 is 365,843**; two runs give the same sha256 (`4da84416...`, `1d2a6a6d...`). `Engine.Actor`'s
-rename is refused by name with 12 importer packages listed. Nothing boots.
+rename is refused by name with 12 importer packages listed. **Updated 2026-12-18:** the census reads 473 of
+503 targets writable (30 refused `no-export`) and `Engine.Actor` builds (the closing section). Nothing boots.
 
 
 ## A class rename rewrites the importing texts and prunes the old name entry (measured 2026-12-17)
@@ -2524,7 +2525,9 @@ width-changing shift, and `Engine.Actor` (12 importers). **Updated 2026-12-17:**
 texts are rewritten now and the prune keeps a name whose removal would cross a compact width (section at the
 end of this page; `Fire.FractalTexture` builds through to 383 of 503 targets). **Updated 2026-12-18:** string
 literals no longer block and a shared name index is split into class references and unrelated sites (430 of
-503 targets writable; the closing section). Nothing boots; `docs/COMPILE.md` carries the tables.
+503 targets writable; the closing section). **Updated 2026-12-18 (later):** 473 of 503 writable, 30 refused
+`no-export` -- imports naming a class the owner package exports none of -- and `Engine.Actor` builds. Nothing
+boots; `docs/COMPILE.md` carries the tables.
 
 ## An owner package writes its own other class texts on a class rename (measured 2026-12-17)
 
@@ -2580,10 +2583,16 @@ one-argument cast, `class'X'`, `X'Name'`, `X.default`/`X.static` are class refer
 member access (`.X`), a same-spelled variable/parameter/member, a multi-argument or same-named one-parameter
 call, a quoted state/name string and an inline enum/struct name are left alone. `apply_class_name_edits`
 also lets an owner package keep its old name entry for another export or import while the class itself
-appends. `tools/rename-cascade-census.py` (`inventory/rename_cascade_census.csv`) reads **503 of 503 targets
-writable -- 428 inplace, 28 append, 47 mixed, 0 refused**, with **9,545 class tokens** rewritten and **9,298
-unrelated tokens** untouched across the importers' texts and **2,050** owner texts carrying class
-references (52 owner packages share the old entry).
+appends. `tools/rename-cascade-census.py` (`inventory/rename_cascade_census.csv`) reads **503 targets --
+473 writable (406 inplace, 26 append, 41 mixed), 30 refused `no-export`**, with **9,545 class tokens**
+rewritten and **9,298 unrelated tokens** untouched across the importers' texts and **2,050** owner texts
+carrying class references (52 owner packages share the old entry). **Corrected 2026-12-18 (later):** the 30
+are `Class` imports' rows naming a class the owner package exports none of -- Core's 21 native class names
+(`ArrayProperty`, `BoolProperty`, `Class`, `Enum`, `State`, `Struct`, `TextBuffer` ...) and Engine's 9
+(`Font`, `Level`, `Mesh`, `MeshAnimation`, `Model`, `NetConnection`, `StaticMesh`, `VertMesh`, `Viewport`) --
+which have no `Class` export and so no declaration to rename; the census now refuses them `no-export` and
+adds `old_index` / `width_cross` (171 targets' old name entry sits where removing it crosses a compact
+width, 124 with no other site naming it).
 
 Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **16 identical +
 2 expected**, nothing boots): `Engine/Speech` -> `SpeechX` gives `Engine.u` 3,090,635 -> **3,090,651**
@@ -2597,3 +2606,24 @@ one append importer and one in-place importer) gives `Engine.u` 3,090,635 -> **3
 **498,875** (import 69 renamed in place, 0 text changes). The remaining tokens spelling the old identifier
 in those texts are all member/variable uses. Nothing boots; the edited packages are the disc experiment's
 input.
+
+
+## Engine.Actor renames, the census refuses 30 no-export imports, and the width residue is 171 (measured 2026-12-18)
+
+The class-rename census read `503 of 503 targets writable` in the section above; 30 of those `Class` imports
+name a class the owner package exports none of (Core's 21 native class names -- `ArrayProperty`, `Class`,
+`Enum`, `Struct`, `TextBuffer` ... -- and Engine's 9: `Font`, `Level`, `Mesh`, `MeshAnimation`, `Model`,
+`NetConnection`, `StaticMesh`, `VertMesh`, `Viewport`), so there is no class declaration to rename; the
+census now refuses them `no-export` and reads **503 targets, 473 writable (406 inplace, 26 append, 41
+mixed), 30 refused**, with `old_index` and `width_cross` columns showing **171** targets whose old name
+entry would cross a compact-index width if removed (124 of them with no other site naming it -- the entries
+the prune keeps).
+
+`Engine.Actor` renames (`tools/build.sh --target hybrid --emit --edit Engine/Actor=FILE`, every stage PASS,
+manifest **5 identical + 13 expected**, nothing boots, a repeat the same eighteen sha256s):
+`Engine.u` 3,090,635 -> **3,091,179**, 13
+packages written (3,842 functions and 1,023 exact pairs on `Engine.u`, 2,819 shifted), 449 texts rewritten
+(129 owner + 320 importer: 7 inplace and 5 append importers), 852 class tokens; `Fire/WetTexture` -> `WetTextureX` builds with the old name entry **kept** (`Fire.u` 15,474 ->
+15,495, names 173 -> 174, old index 22 stays; `Editor.u` 457,514 -> 457,515) where `width_cross` is 1, and
+`UWindow/UWindowListBox` (`width_cross` 0) pruned its old entry (names 1388 -> 1388). Nothing boots; the
+edited packages are the disc experiment's input.

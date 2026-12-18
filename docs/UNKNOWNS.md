@@ -9329,4 +9329,20 @@ nothing boots): `Engine/Speech` -> `SpeechX` (`Engine.u` 3,090,635 -> 3,090,651,
 334,722 -> 334,750) and the mixed `Engine/SVehicle` -> `SVehicleX` (`Engine.u` 3,090,635 -> 3,090,656,
 `StargateGame.u` 3,031,678 -> 3,031,700, `StargateVehicles.u` 498,874 -> 498,875; manifest 16 identical + 2
 expected, 3 expected on SVehicle). The prune still keeps a name entry whose removal would change a compact
+
+
+**2026-12-18 (later): 30 of the 503 imports name a class the owner does not export, the width residue is
+171 targets, and Engine.Actor builds.**`tools/rename-cascade-census.py`'s `hit` lookup showed **30 of the
+503 targets** name a `Class` the owner package carries no export of -- Core's 21 native class names
+(`ArrayProperty`, `BoolProperty`, `Class`, `Enum`, `State`, `Struct`, `TextBuffer` ...) and Engine's 9
+(`Font`, `Level`, `Mesh`, `MeshAnimation`, `Model`, `NetConnection`, `StaticMesh`, `VertMesh`, `Viewport`),
+all of them `Class` imports whose import row was planned writable before; they are now `refused:no-export`,
+so the census reads **503 targets, 473 writable (406 inplace, 26 append, 41 mixed), 30 refused**. It also
+records `old_index` (the owner's name index for the class) and `width_cross` (1 when removing that entry
+would change a site's compact-index width): **171 targets** carry a width-crossing old entry, **124** of
+them with no other site naming it (the entries `prune_names` keeps, `name_prune_kept_width`). `Engine/Actor`
+-- the refusal every earlier section named (12 importers, 852 class tokens, 129 Engine texts, its name entry
+shared) -- builds through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest 5
+identical + 13 expected, nothing boots). The census is still the planner's admission, not a build of each
+target.
 index width, and a census row is the planner's admission, not a build of each target.

@@ -4254,7 +4254,10 @@ nothing boots):
 What stays refused is measured: renaming `Engine.Actor` fails the plan naming 12 importer packages and a text
 that spells it in each (`AmbientCreatures`, `GUI`, `GamePlay`, `IpDrv`, `Sharpeffects`, `StargateContent`,
 `StargateGame`, `StargateMenus`, `StargateVehicles`, `Stargateeffects`, `UWindow`, `UnrealEd`); an importer
-whose entry 2-15 other sites name refuses on the site count.
+whose entry 2-15 other sites name refuses on the site count. **Updated 2026-12-18:** the closing section
+rewrites an importer's class text at its class references and splits a shared entry; the census now reads
+**473 of 503** targets writable (`tools/rename-cascade-census.py`), the 30 left naming classes the owner
+package exports no `Class` for (`refused:no-export`), and `Engine.Actor` builds there.
 
 **What it does not prove.** Nothing boots (the edited packages are the disc experiment's input). An importer's
 class text that spells the old identifier was refused here; the next section writes that case, the renamed
@@ -4325,10 +4328,12 @@ old entry kept): names 856 (old `SE_HOL_BurnLoop` at 349 removed, `SE_HOL_BurnLo
 **What stays refused** (updated 2026-12-17: the closing section of this page rewrites an owner's own other
 texts and keeps a width-changing name entry; **updated 2026-12-18:** a double-quoted string is left alone and
 a name index another site names is split into class references and unrelated sites, see the closing section
--- 430 of 503 targets writable). `Engine.Actor`'s rename (12 importer packages). A shared index whose importer
-text spells the old identifier stays refused there. An owner package's own other class text no longer
-refuses, and a shift that would change a compact index's width no longer refuses either -- the prune keeps
-that entry. Nothing boots: the edited packages are the disc experiment's input.
+-- 430 of 503 targets writable; **updated later 2026-12-18:** 473 of 503, the 30 refused being imports with no
+owner `Class` export, and `Engine.Actor` builds there). `Engine.Actor`'s rename (12 importer packages). A
+shared index whose importer text spells the old identifier stays refused there. An owner package's own other
+class text no longer refuses, and a shift that would change a compact index's width no longer refuses
+either -- the prune keeps that entry (124 of the 503 targets). Nothing boots: the edited packages are the
+disc experiment's input.
 
 ## An owner package rewrites its own other class texts on a class rename (measured 2026-12-17)
 
@@ -4381,9 +4386,13 @@ string names it), and `prune_names` keeps a candidate whose removal would move a
 
 **What stays refused** *(updated 2026-12-18: double-quoted strings no longer block, and a shared name index
 is split into class references and unrelated sites; see the closing section)*: a shared name index whose
-importer text spells the old identifier (73 targets, `Engine.Actor` among them). A name entry the width rule
+importer text spells the old identifier (73 targets, `Engine.Actor` among them; **updated later 2026-12-18:**
+none -- the closing sections read 473 of 503 targets writable and `Engine.Actor` builds, the 30 refused being
+imports with no owner `Class` export). A name entry the width rule
 keeps (or a `var(Old)` category names) stays in the table as an unreferenced/renamed survivor -- the prune
-never renumbers across a compact width. Nothing boots: the edited packages are the disc experiment's input.
+never renumbers across a compact width (171 targets' old name entry sits where removing it crosses a compact
+width, 124 of them with no other site naming it). Nothing boots: the edited packages are the disc
+experiment's input.
 
 
 ## A class rename's string literal and shared name index: the append mode and the split (measured 2026-12-18)
@@ -4454,12 +4463,19 @@ export/import keeps the old one, and the old index is recorded as a prune candid
 while any site names it).
 
 `tools/rename-cascade-census.py` (`make rename-cascade-census`, `inventory/rename_cascade_census.csv`)
-measures the whole population from the 18 packages: **503 targets, 0 refused -- 428 inplace, 28 append and
-47 mixed** (several importers, some sharing an entry and some not); **75 targets** share a name entry with an
-unrelated site (the 2 already in append mode plus the 73 refused), the importers' texts carry **9,545 class
-tokens** (rewritten) beside **9,298 unrelated tokens** (left alone), the owner packages' other texts carry
-class references in **2,050 class texts**, and **52** owner packages share the old entry with another export
-or import.
+measures the whole population from the 18 packages: **503 targets -- 473 writable (406 inplace, 26 append,
+41 mixed), 30 refused `no-export`** (several importers, some sharing an entry and some not); **75 targets**
+share a name entry with an unrelated site (the 2 already in append mode plus the 73 refused), the importers'
+texts carry **9,545 class tokens** (rewritten) beside **9,298 unrelated tokens** (left alone), the owner
+packages' other texts carry class references in **2,050 class texts**, and **52** owner packages share the
+old entry with another export or import. **Corrected 2026-12-18 (later):** the 503 rows included **30
+imports of a `Class` the owner package exports none of** -- Core's 21 native class names (`ArrayProperty`,
+`BoolProperty`, `Class`, `Enum`, `State`, `Struct`, `TextBuffer` ...) and Engine's 9 (`Font`, `Level`,
+`Mesh`, `MeshAnimation`, `Model`, `NetConnection`, `StaticMesh`, `VertMesh`, `Viewport`) -- which carry no
+`Class` export and so no declaration to rename; the census now refuses them `no-export` instead of planning
+their import rows, and adds `old_index` (the owner's name index for the class) and `width_cross` (1 when
+removing that entry would shift a site across a compact-index width): **171 of the 503 targets** carry a
+width-crossing old entry, **124** of them with no other site naming it (the entries the prune keeps).
 
 Measured through `tools/build.sh --target hybrid --emit --edit` (every stage PASS, manifest **16 identical +
 2 expected**, nothing boots):
@@ -4476,3 +4492,69 @@ targets; three targets are built above (two single-importer append-mode and one 
 rewrite, an appended importer and an in-place importer). A rename whose prune would move a compact width
 still keeps the old name entry, and an importer's bodies resolve class references by object record, so the
 importer's rewritten text moves only its `ScriptText` payload and its `(line, character)` pairs.
+
+
+## Engine.Actor renames, the census refuses 30 imports with no class export, and the width residue is 171 (measured 2026-12-18)
+
+`Engine.Actor` was the refusal every earlier rename section on this page named: 12 importer packages, 852
+class-reference tokens in their class texts, 129 `Engine` texts naming it and its `Engine` name entry shared
+with another export. It builds through `tools/build.sh --target hybrid --emit --edit Engine/Actor=FILE`
+(`class Actor` -> `class ActorX`, the edit being the shipped text with its declaration line rewritten;
+every stage PASS, nothing boots): manifest **5 identical + 13 expected** (`Core`, `Editor`, `Fire`,
+`UDebugMenu`, `UPreview`). The plan (`rename-cascade.csv`, 13 rows) is the owner row (`Engine`, 129 texts)
+and twelve importer rows -- seven **inplace** (`AmbientCreatures` 7 texts, `IpDrv` 1, `Sharpeffects` 7,
+`StargateMenus` 2, `StargateVehicles` 23, `Stargateeffects` 6, `UnrealEd` 1) and five **append** (`GUI` 1,
+`GamePlay` 55, `StargateContent` 101, `StargateGame` 115, `UWindow` 1): **449 texts** rewritten, 0 functions
+missing or carried.
+
+| package | bytes | written | pairs |
+|---|---:|---|---|
+| `Engine.u` | 3,090,635 -> **3,091,179** | 3,842 functions, 3,398 emitted, 130 texts changed/resized, 131 payloads resized | 1,023 exact, 2,819 shifted |
+| `StargateGame.u` | 3,031,678 -> **3,032,061** | 3,273 functions, 3,256 emitted, 115 texts, 115 resized | 460 exact, 2,813 shifted |
+| `StargateContent.u` | 1,743,988 -> **1,744,256** | 1,834 functions, 1,834 emitted, 101 texts, 101 resized | 648 exact, 1,186 shifted |
+| `UWindow.u` | 652,275 -> **652,288** | 731 functions, 1 text, 1 resized | 628 exact, 103 shifted |
+| `StargateVehicles.u` | 498,874 -> **498,929** | 549 functions, 545 emitted, 23 texts, 23 resized | 211 exact, 338 shifted |
+| `GamePlay.u` | 334,722 -> **334,860** | 382 functions, 55 texts, 55 resized | 137 exact, 245 shifted |
+| `Sharpeffects.u` | 365,841 -> **365,854** | 40 functions, 7 texts, 7 resized | 12 exact, 28 shifted |
+| `AmbientCreatures.u` | 73,342 -> **73,357** | 97 functions, 7 texts, 7 resized | 22 exact, 75 shifted |
+| `Stargateeffects.u` | 131,482 -> **131,495** | 58 functions, 6 texts, 6 resized | 37 exact, 21 shifted |
+| `IpDrv.u` | 83,120 -> **83,122** | 111 functions, 83 emitted, 1 text, 1 resized | 95 exact, 16 shifted |
+| `StargateMenus.u` | 285,884 -> **285,889** | 334 functions, 2 texts, 2 resized | 327 exact, 7 shifted |
+| `GUI.u` | 658,290 -> **658,303** | 800 functions, 719 emitted, 1 text, 1 resized | 798 exact, 2 shifted |
+| `UnrealEd.u` | 17,588 -> **17,590** | 0 functions, 1 text, 1 resized | 0 |
+
+A repeat of the same command (618 s) wrote the same eighteen sha256s (5 identical, 13 expected);
+`Engine.u` was `85aa2a89c5e35aa62e928a720f16f96ad0596ed5d5fddcfc872fbb3b3445ec2f`, 3,091,179 bytes, twice.
+
+**The census was over-counting by 30.** `tools/rename-cascade-census.py` read **503 targets, 0 refused** in
+the section above; its owner lookup (the owner package's `Class` export for the target's name) failed on
+**30 of the 503**. They are Core's 21 native class names (`ArrayProperty`, `BoolProperty`, `Class`,
+`ClassProperty`, `Const`, `DelegateProperty`, `Enum`, `FloatProperty`, `Function`, `IntProperty`,
+`NameProperty`, `ObjectProperty`, `Package`, `PointerProperty`, `Property`, `State`, `StrProperty`, `Struct`,
+`StructProperty`, `TextBuffer`) and Engine's 9 (`Font`, `Level`, `Mesh`, `MeshAnimation`, `Model`,
+`NetConnection`, `StaticMesh`, `VertMesh`, `Viewport`): `Class` imports whose owner package carries no export
+of that name (Core's `Class` exports are its 7: `Object`, `Commandlet`, `Time`, `SimpleCommandlet`,
+`Locale`, `HelloWorldCommandlet`, `Subsystem`), so there is no class declaration to rename. The census now
+records them `mode=refused:no-export` and reads **503 targets, 473 writable -- 406 inplace, 26 append, 41
+mixed -- 30 refused**. Beside `mode` it now carries `old_index` (the owner package's name index for the
+class) and `width_cross` (1 when removing that entry would change a site's compact-index width over the
+sites `collect_name_sites` walks -- `prune_names`' own predicate): **171 of the 503 targets** have
+`width_cross` 1, and **124** of those have no other owner site naming the entry (`owner_shared` 0), so the
+prune keeps the old class-name entry instead of renumbering across the width.
+
+**The width-kept prune builds.** `Fire/WetTexture` -> `WetTextureX` (census row
+`fire,wettexture,1,inplace,0,,0,0,0,0,22,1`: one import row, no texts spell it, old index 22 and
+`width_cross` 1; every stage PASS, manifest **16 identical + 2 expected**, nothing boots): `Fire.u` 15,474
+-> **15,495** bytes -- names 173 -> **174** (`WetTexture` **stays** at 22, `WetTextureX` appended at 173),
+export 78 `Class WetTextureX` (name index 22 -> 173, Class payload 93 -> 94), one text changed/resized --
+and `Editor.u` 457,514 -> **457,515**: import 41 `WetTexture` -> `WetTextureX` renamed in place (name index
+170 stands), names 299 -> 299 (the one-byte longer string), **no payload differs**, 37 functions and 37
+pairs exact. A rename with `width_cross` 0 prunes the old entry instead (the earlier `UWindow/UWindowListBox`
+build: names 1388 -> 1388, old index 438 removed, `uwindow,uwindowlistbox,...,438,0`).
+
+**What it does not prove.** Nothing boots; the edited packages are the disc experiment's input. A census row
+is still the planner's admission, not a build of each of the 473 writable targets -- seven are built across
+this page's sections now (`Engine/Speech`, `Engine/AmbientSound`, `Engine/SVehicle`, `Engine/Actor`,
+`Fire/FractalTexture`, `Fire/WetTexture`, `UWindow/UWindowListBox`); the 30 refused are refused by the owner
+lookup, not attempted; and 47 of the 171 `width_cross` targets are `owner_shared` 1 (their old entry is also
+named by another site), so they are not a clean width test.
