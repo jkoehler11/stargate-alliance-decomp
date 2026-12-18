@@ -179,7 +179,7 @@ body_va,size,prologue,terminator,string_head,text_sites,site_kind,owner_kind,own
 0x000b2660,28,arg-load,ret-imm,,0,,,,,,,,,silent,TLIPSincAnimation_ValuesAtTime,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x000b2680,50,push-reg,ret-imm,,0,,,,,,,,,silent,TLIPSincAnimation_ValuesAtTime,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x000b26f0,15,arg-load,ret-imm,,0,,,,,,,,,silent,TLIPSincAnimation_ValuesAtTime,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-0x000b3d90,32,arg-load,ret-imm,,0,,,,,,,,,silent,FUN_000b3880,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+0x000b3d90,32,arg-load,ret-imm,,0,,,,,,,,,silent,TLIPSincController_FinalBlend,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x000b3fa0,18,arg-load,ret-imm,,0,,,,,,,,,silent,FUN_000b3ea0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x000b4fa0,349,push-imm,ret,,0,,,,,,,,,silent,FUN_000b4e40,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x000b5bc0,50,self-return,ret,,0,,,,,,,,,silent,TLIPSincPhonemeMap_SaveToDisk,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,

@@ -162,12 +162,21 @@ class Runtime:
     def _aligned_starts(self):
         """A release link (UT2004 3369) has no jump table, but starts every function on a 16-byte boundary.
 
-        A start is an export, a relocated pointer into the code, a direct call's target, or the end of padding."""
+        A start is an export, the end of padding, or a direct call's or pointer's target that follows a `ret`. The
+        last rule needs the `ret`: any 0xE8 byte reads as a call, and a target inside a body would cut it short. Padding
+        is a 0xCC that is no part of a relocated address, two of them or one after a `ret`."""
         near = {a + 5 + struct.unpack_from("<i", self.mem, a + 1)[0]
                 for a in range(self.lo, self.hi - 5) if self.mem[a] == 0xE8}
-        known = near | set(self.exports) | {self.u32(r) - self.base for r in self.relocs}
+        near |= {self.u32(r) - self.base for r in self.relocs}
+
+        def after_ret(a):
+            return self.mem[a - 1] == 0xC3 or (self.mem[a - 3] == 0xC2 and self.mem[a - 1] == 0)
+
+        def padded(a):
+            return self.mem[a - 1] == 0xCC and not any(a - k in self.relocs for k in range(1, 5)) and \
+                (self.mem[a - 2] == 0xCC or after_ret(a - 1))
         return {a for a in range(self.lo + 15 & ~15, self.hi, 16)
-                if self.mem[a] != 0xCC and (a in known or self.mem[a - 1] == 0xCC)}
+                if self.mem[a] != 0xCC and (padded(a) or a in self.exports or (a in near and after_ret(a)))}
 
     def slot_name(self, va):
         rva = va - self.base

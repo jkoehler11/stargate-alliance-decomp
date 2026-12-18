@@ -2655,7 +2655,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x000b2ce0,FUN_000b2ce0,36,(unnamed),(unnamed),none,,,,,
 0x000b2d70,FUN_000b2d70,828,(unnamed),(unnamed),none,,,,,
 0x000b30b0,FUN_000b30b0,1995,(unnamed),(unnamed),none,,,,,
-0x000b3880,FUN_000b3880,1281,(unnamed),Core,propagated,locality,1,1.00,0.500,0x000b3fc0
+0x000b3880,TLIPSincController_FinalBlend,1281,(other named),Core,propagated,locality,1,1.00,0.500,0x000b3fc0
 0x000b3db0,FUN_000b3db0,54,(unnamed),Core,propagated,locality,1,1.00,0.500,0x000b3fc0
 0x000b3df0,TLIPSincTalkerList_Remove,107,(other named),Core,propagated,locality,1,1.00,0.500,0x000b3fc0
 0x000b3e60,FUN_000b3e60,56,(unnamed),Core,propagated,locality,1,1.00,0.500,0x000b3fc0
@@ -4482,7 +4482,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00132a80,GameEngine_vt39,141,Engine,Engine,assert,,0,,,
 0x00132b10,UGameEngine_AddMD5,852,Engine,Engine,assert,,0,,,
 0x00132e70,FUN_00132e70,979,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00132b10
-0x00133250,FUN_00133250,4457,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00132b10
+0x00133250,UGameEngine_Draw,4457,Engine,Engine,assert,,0,,,
 0x001343c0,FUN_001343c0,518,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x001345d0
 0x001345d0,Engine_UnGame,188,Engine,Engine,assert,,0,,,
 0x00134690,UGameEngine_CheckForRogues,311,Engine,Engine,assert,,0,,,
@@ -7335,7 +7335,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002530f0,FUN_002530f0,893,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x00252af0
 0x00253470,FStats_UpdateString,860,(other named),(other named),none,,,,,
 0x002537d0,FUN_002537d0,376,(unnamed),(unnamed),none,,,,,
-0x00253950,FUN_00253950,10542,(unnamed),(unnamed),none,,,,,
+0x00253950,FEngineStats_Init,10542,(other named),(other named),none,,,,,
 0x00256280,FStats_Render,38723,(other named),(other named),none,,,,,
 0x0025fa20,FUN_0025fa20,314,(unnamed),Core,propagated,locality,1,1.00,0.500,0x0025fca0
 0x0025fb60,FUN_0025fb60,304,(unnamed),Core,propagated,locality,1,1.00,0.500,0x0025fca0
@@ -8363,7 +8363,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002d1030,FUN_002d1030,1081,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002d0e50
 0x002d1480,ctor_TcpLink,25,IpDrv,IpDrv,assert,,0,,,
 0x002d14a0,IpDrv_TcpLink,180,IpDrv,IpDrv,assert,,0,,,
-0x002d1560,FUN_002d1560,708,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002d14a0
+0x002d1560,ATcpLink_CheckConnectionQueue,708,IpDrv,IpDrv,assert,,0,,,
 0x002d1830,TcpLink_vt35,415,IpDrv,IpDrv,assert,,0,,,
 0x002d1a00,FUN_002d1a00,220,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002d1bc0
 0x002d1ae0,FUN_002d1ae0,220,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002d1bc0
@@ -8378,7 +8378,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002d2190,TcpipConnection_vt31,58,IpDrv,IpDrv,assert,,0,,,
 0x002d21d0,UTcpipConnection_LowLevelDescribe,252,IpDrv,IpDrv,assert,,0,,,
 0x002d22d0,TcpNetDriver_vt32,39,IpDrv,IpDrv,assert,,0,,,
-0x002d2300,FUN_002d2300,943,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002d22d0
+0x002d2300,UTcpNetDriver_InitBase,943,IpDrv,IpDrv,assert,,0,,,
 0x002d27b0,TcpNetDriver_vt35,221,IpDrv,IpDrv,assert,,0,,,
 0x002d2890,FUN_002d2890,407,(unnamed),IpDrv,propagated,locality,1,2.00,1.000,0x002d27b0
 0x002d2a30,IpDrv_TcpNetDriver,183,IpDrv,IpDrv,assert,,0,,,
@@ -8670,7 +8670,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002ec5b0,UGUITabButton_MousePressed,228,Gui,Gui,assert,,0,,,
 0x002ec6a0,UGUITabButton_MouseReleased,75,Gui,Gui,assert,,0,,,
 0x002ec6f0,UGUITabPanel_PreDraw,52,Gui,Gui,assert,,0,,,
-0x002ec730,FUN_002ec730,321,(unnamed),Gui,propagated,locality,1,2.00,1.000,0x002ec6f0
+0x002ec730,UGUITitleBar_PreDraw,321,Gui,Gui,assert,,0,,,
 0x002ec880,Gui_UnGUI,176,Gui,Gui,assert,,0,,,
 0x002ec930,Gui_UnGUI,176,Gui,Gui,assert,,0,,,
 0x002ec9e0,UGUIScrollingPanel_execRender,146,Gui,Gui,assert,,0,,,
@@ -8979,8 +8979,8 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002fb120,UGUIComponent_execGetReferencedObjects,215,Gui,Gui,assert,,0,,,
 0x002fb200,GUIMultiComponent_vt48,118,Gui,Gui,assert,,0,,,
 0x002fb280,UGUIMultiComponent_SpecialHit,96,Gui,Gui,assert,,0,,,
-0x002fb2e0,FUN_002fb2e0,5223,(unnamed),Gui,propagated,locality,1,2.00,1.000,0x002fb280
-0x002fc750,FUN_002fc750,3429,(unnamed),(unnamed),none,,,,,
+0x002fb2e0,UGUIController_RenderDesignMode,5223,Gui,Gui,assert,,0,,,
+0x002fc750,UGUIController_DesignKeyEvent,3429,Gui,Gui,assert,,0,,,
 0x002fd640,GUIController_vt32,1601,Gui,Gui,assert,,0,,,
 0x002fdcf0,GUIController_vt35,1800,Gui,Gui,assert,,0,,,
 0x002fe400,UGUIController_execSetMoveControl,101,Gui,Gui,assert,,0,,,

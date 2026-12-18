@@ -1591,7 +1591,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000b24f0,TLIPSincAnimation_ValuesAtTime,Engine,.text,235,2,2,0,1,0,0,1,0,0,config,,
 0x000b2700,FUN_000b2700,Engine,.text,662,3,2,0,3,0,0,3,0,0,config,,
 0x000b29a0,FUN_000b29a0,Engine,.text,766,3,2,0,3,0,0,3,0,0,config,,
-0x000b3880,FUN_000b3880,Core,.text,1278,3,2,0,4,0,0,4,0,0,config,,
+0x000b3880,TLIPSincController_FinalBlend,Core,.text,1278,3,2,0,4,0,0,4,0,0,config,,
 0x000b3db0,FUN_000b3db0,Core,.text,54,1,1,0,0,0,0,0,0,0,silent,,
 0x000b3df0,TLIPSincTalkerList_Remove,Core,.text,107,2,1,0,1,0,0,1,0,0,config,,
 0x000b3e60,FUN_000b3e60,Core,.text,56,4,1,0,0,0,0,0,0,0,silent,,
@@ -5465,13 +5465,13 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002d1030,FUN_002d1030,IpDrv,.text,1081,15,3,0,1,0,0,0,1,0,format,,
 0x002d1480,ctor_TcpLink,IpDrv,.text,25,0,0,0,0,0,0,0,0,0,silent,,
 0x002d14a0,IpDrv_TcpLink,IpDrv,.text,180,1,5,0,4,1,0,0,0,3,src,IpDrv,cpp
-0x002d1560,FUN_002d1560,IpDrv,.text,708,9,1,0,7,0,0,0,3,4,format,,
+0x002d1560,ATcpLink_CheckConnectionQueue,IpDrv,.text,708,9,1,0,7,0,0,0,3,4,format,,
 0x002d1a00,FUN_002d1a00,IpDrv,.text,220,3,1,0,0,0,0,0,0,0,silent,,
 0x002d1ae0,FUN_002d1ae0,IpDrv,.text,220,3,1,0,0,0,0,0,0,0,silent,,
 0x002d1bc0,deleting_dtor_TcpLink,IpDrv,.text,33,1,0,1,0,0,0,0,0,0,silent,,
 0x002d1bf0,dtor_TcpLink,IpDrv,.text,111,2,1,0,0,0,0,0,0,0,silent,,
 0x002d1c70,FUN_002d1c70,IpDrv,.text,85,2,1,0,1,0,0,0,0,1,text,,
-0x002d2300,FUN_002d2300,IpDrv,.text,943,16,2,0,22,0,0,0,5,17,format,,
+0x002d2300,UTcpNetDriver_InitBase,IpDrv,.text,943,16,2,0,22,0,0,0,5,17,format,,
 0x002d2890,FUN_002d2890,IpDrv,.text,407,6,2,0,1,0,0,0,0,0,silent,,
 0x002d2a30,IpDrv_TcpNetDriver,IpDrv,.text,183,1,3,0,4,1,0,0,0,3,src,IpDrv,cpp
 0x002d2af0,IpDrv_TcpNetDriver,IpDrv,.text,183,1,1,0,4,1,0,0,0,3,src,IpDrv,cpp
@@ -5582,7 +5582,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002ec5b0,UGUITabButton_MousePressed,Gui,.text,228,2,0,1,0,0,0,0,0,0,silent,,
 0x002ec6a0,UGUITabButton_MouseReleased,Gui,.text,75,2,0,1,0,0,0,0,0,0,silent,,
 0x002ec6f0,UGUITabPanel_PreDraw,Gui,.text,52,2,0,1,0,0,0,0,0,0,silent,,
-0x002ec730,FUN_002ec730,Gui,.text,321,2,0,1,1,0,0,0,0,1,text,,
+0x002ec730,UGUITitleBar_PreDraw,Gui,.text,321,2,0,1,1,0,0,0,0,1,text,,
 0x002ec880,Gui_UnGUI,Gui,.text,176,1,3,0,4,1,0,0,0,3,src,Gui,cpp
 0x002ec930,Gui_UnGUI,Gui,.text,176,1,3,0,4,1,0,0,0,3,src,Gui,cpp
 0x002eca80,UGUITabControl_PreDraw,Gui,.text,1318,3,0,1,0,0,0,0,0,0,silent,,
@@ -5759,7 +5759,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002faef0,Gui_UnGUICore,Gui,.text,549,7,2,0,3,2,0,0,0,1,src,Gui,cpp
 0x002fb120,UGUIComponent_execGetReferencedObjects,Gui,.text,215,2,0,2,0,0,0,0,0,0,silent,,
 0x002fb280,UGUIMultiComponent_SpecialHit,Gui,.text,88,2,0,15,0,0,0,0,0,0,silent,,
-0x002fb2e0,FUN_002fb2e0,Gui,.text,5204,10,1,0,4,0,0,0,2,2,format,,
+0x002fb2e0,UGUIController_RenderDesignMode,Gui,.text,5204,10,1,0,4,0,0,0,2,2,format,,
 0x002fe470,Gui_UnGUICore,Gui,.text,180,1,25,0,4,1,0,0,0,3,src,Gui,cpp
 0x002fe530,Gui_UnGUICore,Gui,.text,180,1,16,0,4,1,0,0,0,3,src,Gui,cpp
 0x002fe5f0,UGUIController_execGetMapList,Gui,.text,1256,9,0,2,6,0,0,0,2,1,format,,

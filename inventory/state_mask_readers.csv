@@ -44,7 +44,7 @@ block,0x001bc680,ctor_PSRefractionMaterial,all four,-,-,names,names +0x80/+0x84/
 block,0x001f6620,Engine_UnRenderUtil,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,2598 byte(s)
 block,0x0020b600,ctor_SubActionOrientation,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,104 byte(s)
 block,0x0022e090,USkeletalMeshInstance_GetFrame,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,14705 byte(s)
-block,0x00253950,FUN_00253950,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,10542 byte(s)
+block,0x00253950,FEngineStats_Init,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,10542 byte(s)
 block,0x0025fa20,FUN_0025fa20,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,314 byte(s)
 block,0x002710e0,FUN_002710e0,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,163 byte(s)
 block,0x00274290,Core_UnObjBas,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,7133 byte(s)
@@ -58,7 +58,7 @@ block,0x002a76d0,FUN_002a76d0,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,4
 block,0x002b0770,FUN_002b0770,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,4294 byte(s)
 block,0x002c9060,FUN_002c9060,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,113 byte(s)
 block,0x002f0200,UGUIPanel_Draw,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,596 byte(s)
-block,0x002fb2e0,FUN_002fb2e0,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,5223 byte(s)
+block,0x002fb2e0,UGUIController_RenderDesignMode,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,5223 byte(s)
 block,0x002fdcf0,GUIController_vt35,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,1800 byte(s)
 block,0x00332739,?ReceivedVoiceMailOptionsMessage@CVoiceMailScreen@UIXNamespace@@QAEXPAUPopupScreenReturn@CPopupScreen@2@@Z,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,547 byte(s)
 block,0x00332dee,??0CVoiceMailScreen@UIXNamespace@@QAE@XZ,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,105 byte(s)
@@ -1154,19 +1154,19 @@ site,0x00132810,Engine_UnGame,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  
 site,0x0013281e,Engine_UnGame,0x90,DWORD,call,vtable,call DWORD PTR [edx+0x90]  (StateFlags),aligned
 site,0x001328db,FUN_00132870,0x90,DWORD,mov,load,"mov edx,DWORD PTR [ecx+0x90]  (StateFlags)",aligned
 site,0x00132ab0,GameEngine_vt39,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
-site,0x00133414,FUN_00133250,0x88,DWORD,cmp,compare,"cmp DWORD PTR [eax+0x88],edi  (IgnoreMask.lo)",aligned
-site,0x00133452,FUN_00133250,0x84,DWORD,call,vtable,call DWORD PTR [edx+0x84]  (ProbeMask.hi),aligned
-site,0x0013369e,FUN_00133250,0x84,DWORD,mov,load,"mov ecx,DWORD PTR [edi+0x84]  (ProbeMask.hi)",aligned
-site,0x0013370d,FUN_00133250,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
-site,0x00133724,FUN_00133250,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
-site,0x00133817,FUN_00133250,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
-site,0x001339ac,FUN_00133250,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
-site,0x00133f68,FUN_00133250,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
-site,0x00133f91,FUN_00133250,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
-site,0x00134081,FUN_00133250,0x84,DWORD,mov,load,"mov ecx,DWORD PTR [edi+0x84]  (ProbeMask.hi)",aligned
-site,0x001340ed,FUN_00133250,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
-site,0x00134104,FUN_00133250,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
-site,0x00134263,FUN_00133250,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
+site,0x00133414,UGameEngine_Draw,0x88,DWORD,cmp,compare,"cmp DWORD PTR [eax+0x88],edi  (IgnoreMask.lo)",aligned
+site,0x00133452,UGameEngine_Draw,0x84,DWORD,call,vtable,call DWORD PTR [edx+0x84]  (ProbeMask.hi),aligned
+site,0x0013369e,UGameEngine_Draw,0x84,DWORD,mov,load,"mov ecx,DWORD PTR [edi+0x84]  (ProbeMask.hi)",aligned
+site,0x0013370d,UGameEngine_Draw,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
+site,0x00133724,UGameEngine_Draw,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
+site,0x00133817,UGameEngine_Draw,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
+site,0x001339ac,UGameEngine_Draw,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
+site,0x00133f68,UGameEngine_Draw,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
+site,0x00133f91,UGameEngine_Draw,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
+site,0x00134081,UGameEngine_Draw,0x84,DWORD,mov,load,"mov ecx,DWORD PTR [edi+0x84]  (ProbeMask.hi)",aligned
+site,0x001340ed,UGameEngine_Draw,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
+site,0x00134104,UGameEngine_Draw,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
+site,0x00134263,UGameEngine_Draw,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
 site,0x0013460a,Engine_UnGame,0x94,DWORD,call,vtable,call DWORD PTR [eax+0x94]  (LabelTableOffset),aligned
 site,0x001355a9,FUN_00134d40,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
 site,0x001355cb,FUN_00134d40,0x90,DWORD,call,vtable,call DWORD PTR [edx+0x90]  (StateFlags),aligned
@@ -2844,12 +2844,12 @@ site,0x00253864,FUN_002537d0,0x88,DWORD,mov,load,"mov ecx,DWORD PTR [ebx+0x88]  
 site,0x002538d4,FUN_002537d0,0x88,DWORD,mov,load,"mov eax,DWORD PTR [ebx+0x88]  (IgnoreMask.lo)",aligned
 site,0x002538e4,FUN_002537d0,0x84,DWORD,mov,load,"mov edi,DWORD PTR [ebx+0x84]  (ProbeMask.hi)",aligned
 site,0x0025392e,FUN_002537d0,0x88,DWORD,mov,load,"mov ecx,DWORD PTR [ebx+0x88]  (IgnoreMask.lo)",aligned
-site,0x00253d6f,FUN_00253950,0x80,DWORD,mov,store,"mov DWORD PTR [esi+0x80],eax  (ProbeMask.lo)",aligned
-site,0x00253db7,FUN_00253950,0x84,DWORD,mov,store,"mov DWORD PTR [esi+0x84],eax  (ProbeMask.hi)",aligned
-site,0x00253dff,FUN_00253950,0x88,DWORD,mov,store,"mov DWORD PTR [esi+0x88],eax  (IgnoreMask.lo)",aligned
-site,0x00253e47,FUN_00253950,0x8c,DWORD,mov,store,"mov DWORD PTR [esi+0x8c],eax  (IgnoreMask.hi)",aligned
-site,0x00253e8f,FUN_00253950,0x90,DWORD,mov,store,"mov DWORD PTR [esi+0x90],eax  (StateFlags)",aligned
-site,0x00253ed7,FUN_00253950,0x94,DWORD,mov,store,"mov DWORD PTR [esi+0x94],eax  (LabelTableOffset)",aligned
+site,0x00253d6f,FEngineStats_Init,0x80,DWORD,mov,store,"mov DWORD PTR [esi+0x80],eax  (ProbeMask.lo)",aligned
+site,0x00253db7,FEngineStats_Init,0x84,DWORD,mov,store,"mov DWORD PTR [esi+0x84],eax  (ProbeMask.hi)",aligned
+site,0x00253dff,FEngineStats_Init,0x88,DWORD,mov,store,"mov DWORD PTR [esi+0x88],eax  (IgnoreMask.lo)",aligned
+site,0x00253e47,FEngineStats_Init,0x8c,DWORD,mov,store,"mov DWORD PTR [esi+0x8c],eax  (IgnoreMask.hi)",aligned
+site,0x00253e8f,FEngineStats_Init,0x90,DWORD,mov,store,"mov DWORD PTR [esi+0x90],eax  (StateFlags)",aligned
+site,0x00253ed7,FEngineStats_Init,0x94,DWORD,mov,store,"mov DWORD PTR [esi+0x94],eax  (LabelTableOffset)",aligned
 site,0x002563bd,FStats_Render,0x94,DWORD,mov,load,"mov edx,DWORD PTR [esi+0x94]  (LabelTableOffset)",aligned
 site,0x002563ca,FStats_Render,0x90,DWORD,call,vtable,call DWORD PTR [ecx+0x90]  (StateFlags),aligned
 site,0x00256436,FStats_Render,0x94,DWORD,mov,load,"mov eax,DWORD PTR [esi+0x94]  (LabelTableOffset)",aligned
@@ -3654,7 +3654,7 @@ site,0x002cfaf8,-,0x8c,DWORD,mov,load,"mov eax,DWORD PTR [esi+0x8c]  (IgnoreMask
 site,0x002cfb08,-,0x90,DWORD,mov,load,"mov ebp,DWORD PTR [esi+0x90]  (StateFlags)",unmapped
 site,0x002cfb38,-,0x8c,DWORD,mov,store,"mov DWORD PTR [esi+0x8c],0x0  (IgnoreMask.hi)",unmapped
 site,0x002cfb9b,FUN_002cfb70,0x94,DWORD,mov,load,"mov eax,DWORD PTR [esi+0x94]  (LabelTableOffset)",aligned
-site,0x002d16d2,FUN_002d1560,0x94,DWORD,mov,load,"mov edx,DWORD PTR [esi+0x94]  (LabelTableOffset)",aligned
+site,0x002d16d2,ATcpLink_CheckConnectionQueue,0x94,DWORD,mov,load,"mov edx,DWORD PTR [esi+0x94]  (LabelTableOffset)",aligned
 site,0x002d225c,UTcpipConnection_LowLevelDescribe,0x84,DWORD,cmp,compare,"cmp DWORD PTR [esi+0x84],ebx  (ProbeMask.hi)",aligned
 site,0x002d2264,UTcpipConnection_LowLevelDescribe,0x80,DWORD,mov,load,"mov esi,DWORD PTR [esi+0x80]  (ProbeMask.lo)",aligned
 site,0x002d3170,FUN_002d2cd0,0x80,-,lea,address,"lea edi,[ebx+0x80]  (ProbeMask.lo)",aligned
@@ -3746,10 +3746,10 @@ site,0x002ec6c9,UGUITabButton_MouseReleased,0x94,BYTE,mov,load,"mov bl,BYTE PTR 
 site,0x002ec6d1,UGUITabButton_MouseReleased,0x94,BYTE,mov,store,"mov BYTE PTR [esi+0x94],0x0  (LabelTableOffset)",aligned
 site,0x002ec6dd,UGUITabButton_MouseReleased,0x94,BYTE,mov,store,"mov BYTE PTR [esi+0x94],bl  (LabelTableOffset)",aligned
 site,0x002ec708,UGUITabPanel_PreDraw,0x90,DWORD,call,vtable,call DWORD PTR [eax+0x90]  (StateFlags),aligned
-site,0x002ec7c4,FUN_002ec730,0x90,DWORD,call,vtable,call DWORD PTR [edx+0x90]  (StateFlags),aligned
-site,0x002ec7ec,FUN_002ec730,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
-site,0x002ec813,FUN_002ec730,0x94,DWORD,call,vtable,call DWORD PTR [edx+0x94]  (LabelTableOffset),aligned
-site,0x002ec84d,FUN_002ec730,0x90,DWORD,call,vtable,call DWORD PTR [eax+0x90]  (StateFlags),aligned
+site,0x002ec7c4,UGUITitleBar_PreDraw,0x90,DWORD,call,vtable,call DWORD PTR [edx+0x90]  (StateFlags),aligned
+site,0x002ec7ec,UGUITitleBar_PreDraw,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
+site,0x002ec813,UGUITitleBar_PreDraw,0x94,DWORD,call,vtable,call DWORD PTR [edx+0x94]  (LabelTableOffset),aligned
+site,0x002ec84d,UGUITitleBar_PreDraw,0x90,DWORD,call,vtable,call DWORD PTR [eax+0x90]  (StateFlags),aligned
 site,0x002ecab9,UGUITabControl_PreDraw,0x90,DWORD,cvtsi2ss,float,"cvtsi2ss xmm1,DWORD PTR [edx+0x90]  (StateFlags)",aligned
 site,0x002ecad7,UGUITabControl_PreDraw,0x94,DWORD,call,vtable,call DWORD PTR [eax+0x94]  (LabelTableOffset),aligned
 site,0x002ecd1e,UGUITabControl_PreDraw,0x90,DWORD,call,vtable,call DWORD PTR [eax+0x90]  (StateFlags),aligned
@@ -3908,34 +3908,34 @@ site,0x002f9f12,Core_UnTemplate,0x90,DWORD,call,vtable,call DWORD PTR [edx+0x90]
 site,0x002fa072,Core_UnTemplate,0x97,BYTE,movzx,load,"movzx eax,BYTE PTR [esi+0x97]  (?)",aligned
 site,0x002fa1c9,Core_UnTemplate,0x94,DWORD,call,vtable,call DWORD PTR [edx+0x94]  (LabelTableOffset),aligned
 site,0x002fa60a,Core_UnTemplate,0x84,DWORD,call,vtable,call DWORD PTR [edx+0x84]  (ProbeMask.hi),aligned
-site,0x002fb538,FUN_002fb2e0,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
-site,0x002fb5de,FUN_002fb2e0,0x88,DWORD,call,vtable,call DWORD PTR [eax+0x88]  (IgnoreMask.lo),aligned
-site,0x002fb6a8,FUN_002fb2e0,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
-site,0x002fb7cf,FUN_002fb2e0,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
-site,0x002fb8ba,FUN_002fb2e0,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
-site,0x002fb91d,FUN_002fb2e0,0x84,DWORD,mov,load,"mov edx,DWORD PTR [esi+0x84]  (ProbeMask.hi)",aligned
-site,0x002fba96,FUN_002fb2e0,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
-site,0x002fbbde,FUN_002fb2e0,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
-site,0x002fbc73,FUN_002fb2e0,0x84,DWORD,mov,load,"mov ecx,DWORD PTR [ecx+0x84]  (ProbeMask.hi)",aligned
-site,0x002fbcba,FUN_002fb2e0,0x94,DWORD,call,vtable,call DWORD PTR [edx+0x94]  (LabelTableOffset),aligned
-site,0x002fbccf,FUN_002fb2e0,0x90,DWORD,call,vtable,call DWORD PTR [eax+0x90]  (StateFlags),aligned
-site,0x002fbce4,FUN_002fb2e0,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
-site,0x002fbe5b,FUN_002fb2e0,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
-site,0x002fbfa0,FUN_002fb2e0,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
-site,0x002fc00f,FUN_002fb2e0,0x94,DWORD,call,vtable,call DWORD PTR [eax+0x94]  (LabelTableOffset),aligned
-site,0x002fc024,FUN_002fb2e0,0x90,DWORD,call,vtable,call DWORD PTR [edx+0x90]  (StateFlags),aligned
-site,0x002fc039,FUN_002fb2e0,0x8c,DWORD,call,vtable,call DWORD PTR [eax+0x8c]  (IgnoreMask.hi),aligned
-site,0x002fc236,FUN_002fb2e0,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
-site,0x002fc475,FUN_002fb2e0,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
-site,0x002fc4a0,FUN_002fb2e0,0x84,DWORD,mov,load,"mov ecx,DWORD PTR [esi+0x84]  (ProbeMask.hi)",aligned
-site,0x002fc8af,FUN_002fc750,0x88,DWORD,call,vtable,call DWORD PTR [eax+0x88]  (IgnoreMask.lo),aligned
-site,0x002fcacb,FUN_002fc750,0x8c,DWORD,call,vtable,call DWORD PTR [eax+0x8c]  (IgnoreMask.hi),aligned
-site,0x002fcae2,FUN_002fc750,0x90,DWORD,call,vtable,call DWORD PTR [edx+0x90]  (StateFlags),aligned
-site,0x002fcaf9,FUN_002fc750,0x94,DWORD,call,vtable,call DWORD PTR [eax+0x94]  (LabelTableOffset),aligned
-site,0x002fcd97,FUN_002fc750,0x96,BYTE,mov,store,"mov BYTE PTR [eax+0x96],0x3  (LabelTableOffset.hi)",aligned
-site,0x002fcda4,FUN_002fc750,0x95,BYTE,mov,store,"mov BYTE PTR [ecx+0x95],0x3  (?)",aligned
-site,0x002fcf1f,FUN_002fc750,0x96,BYTE,mov,store,"mov BYTE PTR [eax+0x96],0x3  (LabelTableOffset.hi)",aligned
-site,0x002fcf2c,FUN_002fc750,0x95,BYTE,mov,store,"mov BYTE PTR [ecx+0x95],0x3  (?)",aligned
+site,0x002fb538,UGUIController_RenderDesignMode,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
+site,0x002fb5de,UGUIController_RenderDesignMode,0x88,DWORD,call,vtable,call DWORD PTR [eax+0x88]  (IgnoreMask.lo),aligned
+site,0x002fb6a8,UGUIController_RenderDesignMode,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
+site,0x002fb7cf,UGUIController_RenderDesignMode,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
+site,0x002fb8ba,UGUIController_RenderDesignMode,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
+site,0x002fb91d,UGUIController_RenderDesignMode,0x84,DWORD,mov,load,"mov edx,DWORD PTR [esi+0x84]  (ProbeMask.hi)",aligned
+site,0x002fba96,UGUIController_RenderDesignMode,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
+site,0x002fbbde,UGUIController_RenderDesignMode,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
+site,0x002fbc73,UGUIController_RenderDesignMode,0x84,DWORD,mov,load,"mov ecx,DWORD PTR [ecx+0x84]  (ProbeMask.hi)",aligned
+site,0x002fbcba,UGUIController_RenderDesignMode,0x94,DWORD,call,vtable,call DWORD PTR [edx+0x94]  (LabelTableOffset),aligned
+site,0x002fbccf,UGUIController_RenderDesignMode,0x90,DWORD,call,vtable,call DWORD PTR [eax+0x90]  (StateFlags),aligned
+site,0x002fbce4,UGUIController_RenderDesignMode,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
+site,0x002fbe5b,UGUIController_RenderDesignMode,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
+site,0x002fbfa0,UGUIController_RenderDesignMode,0x80,DWORD,call,vtable,call DWORD PTR [edx+0x80]  (ProbeMask.lo),aligned
+site,0x002fc00f,UGUIController_RenderDesignMode,0x94,DWORD,call,vtable,call DWORD PTR [eax+0x94]  (LabelTableOffset),aligned
+site,0x002fc024,UGUIController_RenderDesignMode,0x90,DWORD,call,vtable,call DWORD PTR [edx+0x90]  (StateFlags),aligned
+site,0x002fc039,UGUIController_RenderDesignMode,0x8c,DWORD,call,vtable,call DWORD PTR [eax+0x8c]  (IgnoreMask.hi),aligned
+site,0x002fc236,UGUIController_RenderDesignMode,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
+site,0x002fc475,UGUIController_RenderDesignMode,0x80,DWORD,call,vtable,call DWORD PTR [eax+0x80]  (ProbeMask.lo),aligned
+site,0x002fc4a0,UGUIController_RenderDesignMode,0x84,DWORD,mov,load,"mov ecx,DWORD PTR [esi+0x84]  (ProbeMask.hi)",aligned
+site,0x002fc8af,UGUIController_DesignKeyEvent,0x88,DWORD,call,vtable,call DWORD PTR [eax+0x88]  (IgnoreMask.lo),aligned
+site,0x002fcacb,UGUIController_DesignKeyEvent,0x8c,DWORD,call,vtable,call DWORD PTR [eax+0x8c]  (IgnoreMask.hi),aligned
+site,0x002fcae2,UGUIController_DesignKeyEvent,0x90,DWORD,call,vtable,call DWORD PTR [edx+0x90]  (StateFlags),aligned
+site,0x002fcaf9,UGUIController_DesignKeyEvent,0x94,DWORD,call,vtable,call DWORD PTR [eax+0x94]  (LabelTableOffset),aligned
+site,0x002fcd97,UGUIController_DesignKeyEvent,0x96,BYTE,mov,store,"mov BYTE PTR [eax+0x96],0x3  (LabelTableOffset.hi)",aligned
+site,0x002fcda4,UGUIController_DesignKeyEvent,0x95,BYTE,mov,store,"mov BYTE PTR [ecx+0x95],0x3  (?)",aligned
+site,0x002fcf1f,UGUIController_DesignKeyEvent,0x96,BYTE,mov,store,"mov BYTE PTR [eax+0x96],0x3  (LabelTableOffset.hi)",aligned
+site,0x002fcf2c,UGUIController_DesignKeyEvent,0x95,BYTE,mov,store,"mov BYTE PTR [ecx+0x95],0x3  (?)",aligned
 site,0x002fd6ae,GUIController_vt32,0x94,BYTE,mov,load,"mov al,BYTE PTR [ecx+0x94]  (LabelTableOffset)",aligned
 site,0x002fde1f,GUIController_vt35,0x84,DWORD,movss,float,"movss xmm0,DWORD PTR [esi+0x84]  (ProbeMask.hi)",aligned
 site,0x002fde36,GUIController_vt35,0x84,DWORD,mulss,float,"mulss xmm0,DWORD PTR [esi+0x84]  (ProbeMask.hi)",aligned

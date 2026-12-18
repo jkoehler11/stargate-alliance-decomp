@@ -25898,3 +25898,14 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   a second route to the answer of U76.
 - **Found.** The weapon system is UE2 Runtime's, not UT2004's: no `WeaponFire`, and 74 of `Weapon`'s 158 bodies are 2226's.
 - **Corrected.** `FORK_SURFACE.md` read the drift rows as a build newer than UT2004's.
+
+### Execution notes (2026-12-18, the release-link reader ended functions early; eight more names)
+
+- **Task.** A comparison of native bodies with 3236 showed `UObject_execAddEqual_VectorVector` as 15 instructions there and 66 in 3369.
+- **The fault.** `tools/lineage-vtable-names.py` took any 0xCC before an aligned address as padding, also one inside an operand
+  (`0x101ad1cc`), and any aligned target of a stray 0xE8 byte as a function start. Both cut bodies short, so literals went to two
+  functions or to none.
+- **The change.** Padding must not overlap a relocated address, and a call target starts a function only after a `ret`.
+- **Measured.** Against 3369, 39 bodies are newly matched by a literal and 3 by class table, and one literal match is now refused. Most had
+  the same name already; **8** are new to the map: 10,684 -> **10,692 of 16,909 (63.23%)**.
+- **Controls.** Class tables against literals: 138 of 138 agree (135 of 138 before). Literals against 2226: 308 of 311.

@@ -1618,7 +1618,7 @@ tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
 | `0x001f6cae` | Engine_UnRenderUtil | Engine | store | 4 | - | `mov [edx+0xa0],ecx` |
 | `0x00216065` | AActor_execCopyObjectToClipboard | Engine | store | 4 | - | `mov [esi+0xa0],ebx` |
 | `0x00216122` | AActor_execCopyObjectToClipboard | Engine | store | 4 | - | `mov [esi+0xa0],edx` |
-| `0x00253faf` | FUN_00253950 | (unnamed) | store | 4 | - | `mov [esi+0xa0],eax` |
+| `0x00253faf` | FEngineStats_Init | (other named) | store | 4 | - | `mov [esi+0xa0],eax` |
 | `0x0025fabf` | FUN_0025fa20 | (unnamed) | store | 4 | - | `mov [esi+0xa0],edi` |
 | `0x0028bc54` | UVertMeshInstance_GetFrame | Engine | store | 4 | - | `mov [ebx+0xa0],eax` |
 | `0x0028f121` | ctor_VertMeshInstance | Engine | store | 4 | - | `mov [esi+0xa0],eax` |
