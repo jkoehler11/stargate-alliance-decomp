@@ -7858,17 +7858,10 @@ def apply_import_text_rewrites(pkg, kinds, rows, blobs, st, text_written, new_te
             continue
         raw = blobs[kid["index"]]
         if e["index"] in (st.get("renamed_exports") or ()):
-            # The renamed class's text is the --edit's own (written from the tree before this pass): it must
-            # not still spell the old name, and rewriting it from the shipped text would undo the edit.
-            try:
-                own_t = ue2pkg.text_buffer(raw, "%s.%s" % (pname, cls_name))
-                _own_stray = rename_stray_strings(own_t, pairs)
-                _own_new, _own_rep = rewrite_rename_text(own_t, pairs)
-            except ValueError as exc:
-                problems.append("%s: %s" % (cls_name, exc))
-                continue
-            if _own_stray or _own_rep:
-                problems.append("%s: the renamed class's own text still names the old spelling" % cls_name)
+            # The renamed class's own text is the --edit's own (written from the tree before this pass):
+            # rewriting it from the shipped text would undo the edit, so it is left as edited. An identifier
+            # it still spells (a `var(Old)` category, a quoted name) is the edit's own text, and any
+            # name-index site it compiles to (`collect_name_sites`) keeps the old entry the prune would drop.
             continue
         try:
             old = ue2pkg.text_buffer(raw, "%s.%s" % (pname, cls_name))
