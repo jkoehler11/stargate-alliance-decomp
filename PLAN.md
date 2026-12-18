@@ -25416,3 +25416,40 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   `docs/COMPILE.md`); a shift that changes a compact index's width.
 - **Gates.** `make ci`, `tools/uscript-package.py --check`, `sh -n tools/build.sh`, the two measured builds
   (determinism), the census script, the `Engine.Actor` refusal.
+
+
+### Execution notes (2026-12-17, a renamed class's importing texts rewritten and its old name entry pruned)
+
+- **Task.** PLAN 6.1's compile stage / U77's residue: a class rename refused when an importer's class text
+  spelled the old identifier (394 of 503 targets refused before), left the renamed package's old name-table
+  entry behind (the prune walk could not key a renamed class's closing group), and enabling that key made a
+  prune shift over a stored-script name operand or a written defaults stream fail the read-back.
+- **The change.** `tools/uscript-package.py`: `rewrite_rename_text` / `rename_stray_strings` /
+  `apply_import_text_rewrites` rewrite the spelling in importer class texts token-aware (ident and quoted
+  tokens; comments and double-quoted strings left; a double-quoted string naming it refuses), write the
+  `ScriptText` payload and feed `new_texts` so pairs rederive; `plan_rename_cascade` admits spelling importers
+  (rows carry `texts`) and refuses an owner package whose own other class text names the class;
+  `class_group_alias` keys a renamed class's closing group for the prune so the old name entry is removed;
+  `class_name_alias` makes the renamed package's own body/text lookups use its shipped class name;
+  `prune_names` refreshes `st["written"]`/`st["defaults_written"]` after shifting (handed to it before the
+  prune) so the read-back compares post-shift bytes. `--check` drives `rewrite_rename_text` /
+  `rename_stray_strings` on a synthetic class.
+- **Measured** (`tools/build.sh --target hybrid --emit --edit UWindow/UWindowListBox=$WORK/ren/UWindowListBoxX.uc`,
+  every stage PASS, manifest **15 identical + 3 expected**, two runs the same sha256, nothing boots):
+  `UWindow.u` 652,275 -> **652,277** (names 1388 -> 1388, old index 438 removed, `UWindowListBoxX` at 1387,
+  export 218, 19 pairs shifted); `UDebugMenu.u` 402,839 -> **402,841** (`extends UWindowListBoxX;`);
+  `UPreview.u` 734,635 -> **734,639** (var, cast and quoted literal, pairs 4 shifted); determinism
+  `110a34c5...`, `225804fe...`, `a7921b92...`. The text-silent rename measurement now gives
+  `Sharpeffects.u` 365,841 -> **365,843** (old entry at 349 gone, new at 855), `StargateContent.u`
+  1,743,989 sha `1d2a6a6d...`. Census: 503 foreign class-import targets (1,117 import rows), 452
+  importer-target pairs spell in tokens (3,363 tokens), 27 refused for a double-quoted string, 363 for
+  another site, 275 silent; 334 targets spell, **110 newly writable** of 181 writable.
+- **Docs.** `docs/COMPILE.md` (new closing section + corrected last paragraph), `docs/L1_READINESS.md`
+  (section + pointer in the previous one), `docs/REBUILD.md` (stale "text spells the old identifier stays
+  refused" corrected), `docs/UNKNOWNS.md` U77, this note, `Makefile` unchanged.
+- **Not in this PR.** Nothing boots (the disc experiment belongs to the runtime stream); an owner package
+  whose own other class text names the class (the `Fire.FractalTexture` subclasses), a double-quoted string
+  naming it (27 pairs), another name-index site (363 pairs), a shift that changes a compact index's width,
+  `Engine.Actor` (12 importer packages).
+- **Gates.** `make ci`, `tools/uscript-package.py --check`, the measured builds above (determinism), the
+  census script, the `Engine.Actor` and `Fire.FractalTexture` refusals.

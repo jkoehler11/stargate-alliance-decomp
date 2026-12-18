@@ -9251,3 +9251,26 @@ the same sha256; `Engine.Actor` refused naming 12 importer packages. Still refus
 the old identifier (text rewrite + compiled name operands), and the renamed package keeps its old name entry
 (the prune walk cannot key a renamed class's closing group). `docs/COMPILE.md`'s closing section carries the
 tables.
+
+
+**2026-12-17 (later): an importer's class text that spells the class is rewritten, and the old name entry is
+pruned.** `rewrite_rename_text` (through `tools/uscript-lex.py`) rewrites `ident` tokens equal to the old
+spelling and `quoted` tokens (`class'Old'`, `IsA('Old')`) in the importer's class texts; double-quoted strings
+are refused (`rename_stray_strings`, 27 importer-target pairs) and another name-index site refuses (363
+pairs); `apply_import_text_rewrites` writes the text payload and feeds `new_texts` so pairs rederive, while
+the in-place import rename keeps compiled name indices resolving. `plan_rename_cascade` refuses an owner
+package whose own other class text names the class (`Fire.FractalTexture`: its three subclasses).
+`class_group_alias` lets `collect_name_sites` key a renamed class's closing group, so the old name entry is
+pruned, and `prune_names` refreshes the recorded `written` bodies and `defaults_written` streams it shifted
+(the read-back previously rejected a shifted stored-script operand and two shifted defaults streams).
+`class_name_alias` makes the renamed package's own body and text lookups use its shipped class name.
+Measured (`tools/build.sh --target hybrid --emit --edit UWindow/UWindowListBox=$WORK/ren/UWindowListBoxX.uc`,
+every stage PASS, manifest 15 identical + 3 expected, two runs the same sha256): `UWindow.u` 652,275 ->
+**652,277** (names 1388 -> 1388, old index 438 removed, export 218), `UDebugMenu.u` 402,839 -> **402,841**
+(`extends UWindowListBox;` -> `extends UWindowListBoxX;`), `UPreview.u` 734,635 -> **734,639** (var, cast and
+quoted literal); `Sharpeffects/SE_HOL_BurnLoop` -> `SE_HOL_BurnLoopX` now gives `Sharpeffects.u` 365,841 ->
+**365,843** (old entry at 349 gone, new at 855) with `StargateContent.u` 1,743,989 unchanged. Census: 503
+targets, 452 importer-target pairs spell in tokens (3,363 tokens), 334 targets spell, **110 newly writable**
+of 181 writable. Still refused: an owner's other class text, a double-quoted string, another name-index site,
+a width-changing shift, `Engine.Actor`. `docs/COMPILE.md` carries the tables and the `--check` fixtures;
+nothing boots.
