@@ -41,7 +41,7 @@ NAMED = lv.NAMED
 OUT = os.path.join(lv.ROOT, "inventory", "lineage_ut2004_names.csv")
 CONTROL = os.path.join(lv.ROOT, "inventory", "lineage_ut2004_control.csv")
 DOC_MARK = ("<!-- generated:lineage-ut2004-names -->", "<!-- /generated:lineage-ut2004-names -->")
-MODULES = ("Core", "Engine", "IpDrv", "Fire", "XInterface", "XGame", "UWeb", "Onslaught")
+MODULES = ("Core", "Engine", "IpDrv", "Fire", "XInterface", "XGame", "UWeb", "Onslaught", "D3DDrv")
 COLUMNS = ["rule", "address", "size", "class", "slot", "runtime_class", "runtime_slot", "posterior", "kind",
            "runtime_symbol", "literals", "ratio", "control", "name", "other_reference", "verdict"]
 CLASHES = ("refused: the references disagree", "refused: the two rules disagree", "refused: name claimed twice")
