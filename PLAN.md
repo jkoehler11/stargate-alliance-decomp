@@ -25642,3 +25642,41 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   writable targets are built; the 30 refused are unattempted; clean width-only 2 of 49 built, width+shared
   1 of 122, shared-no-width 1 of 48; the three-rename run was not repeated.
 - **Gates.** `make ci`; `python3 tools/rename-cascade-census.py --check`; the measured build above.
+
+
+### Execution notes (2026-12-18, all eleven rename cells build, and the 30 refused targets refuse through the planner)
+
+- **Task.** PLAN 6.1's compile stage / U77's residue: ten rename targets were built across the census's
+  eleven `(width_cross, owner_shared, mode)` cells with four cells unbuilt, the 30 `refused:no-export`
+  targets were unattempted, and the census did not print the cell matrix its doc quotes.
+- **The change.** `tools/rename-cascade-census.py`: `--check` prints the 11 cells and fails a writable row
+  whose `width_cross`/`owner_shared` is outside 0/1 (corrupt one to `2`: `FAIL ... 1 writable row(s) ... (e.g.
+  core/commandlet)`; restored passes). No artifact moved. `docs/REBUILD.md`'s splice seam is repaired
+  (`3 expected on SVehicle`).
+- **Measured** (`tools/build.sh --target hybrid --emit --edit`, every stage PASS, nothing boots):
+  * `GamePlay/Drowned` -> `DrownedX` (cell 0/0/append): `StargateGame` append 1 text; `GamePlay.u` 334,722 ->
+    **334,724** (`aa88111c...`), `StargateGame.u` 3,031,678 -> **3,031,693** (`e69fb05a...`); manifest 16
+    identical + 2 expected. A second run the same two sha256s.
+  * `Stargateeffects/BloodHit` -> `BloodHitX` (0/0/mixed): `StargateContent` inplace, `StargateGame` append,
+    `StargateVehicles` inplace, 0 texts; `Stargateeffects.u` 131,482 -> **131,484** (`b561826e...`),
+    `StargateContent.u` 1,743,988 -> **1,743,989** (`37aa7f36...`), `StargateGame.u` 3,031,678 -> **3,031,693**
+    (`22b3c06d...`), `StargateVehicles.u` 498,874 -> **498,875** (`e93b4dc8...`); manifest 14 identical + 4
+    expected. A second run the same four sha256s.
+  * `StargateMenus/InGameScoreboard` -> `InGameScoreboardX` (0/1/append): `StargateGame` append 1 text;
+    `StargateMenus.u` 285,884 -> **285,908** (`df0cfe8f...`), `StargateGame.u` 3,031,678 -> **3,031,703**
+    (`39a3bb6b...`); manifest 16 identical + 2 expected. A second run the same two sha256s.
+  * `GamePlay/TriggerLight` -> `TriggerLightX` (0/1/inplace): `StargateContent` inplace 1 text; `GamePlay.u`
+    334,722 -> **334,742** (`62d622ff...`), `StargateContent.u` 1,743,988 -> **1,743,990** (`07ac0103...`);
+    manifest 16 identical + 2 expected. A second run the same two sha256s.
+  * cell matrix from `--check`: 0/0/append=2, 0/0/inplace=251, 0/0/mixed=1, 0/1/append=1, 0/1/inplace=41,
+    0/1/mixed=6, 1/0/inplace=44, 1/0/mixed=5, 1/1/append=23, 1/1/inplace=70, 1/1/mixed=29 (473 writable).
+  * the 30 refused targets: each handed to `plan_class_edits` with a synthetic `class ProbeX extends
+    Object;` edit file, all 30 raise `<pkg>/<class> names no shipped class in inventory/class_decl_words.csv`
+    (25 `owner_decl` import, 5 none), 0 admitted.
+- **Docs.** `docs/COMPILE.md` (new closing section), `docs/L1_READINESS.md` (new section + pointer),
+  `docs/UNKNOWNS.md` U77 update, `docs/REBUILD.md` (seam repaired + tail), this note.
+- **Not in this PR.** Nothing boots (the disc experiment is the runtime stream's instrument); a census row
+  is the planner's admission, not a build of all 473 (fourteen are built now); the 30 refused are refused at
+  the plan step.
+- **Gates.** `make ci` (`rename-cascade-census.py --check`, `sh -n tools/build.sh`), the four builds and
+  their repeats.
