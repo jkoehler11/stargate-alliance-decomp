@@ -21,9 +21,9 @@ inbound edge comes from a body that is itself unreachable goes too, so the answe
 not a single in-degree count -- which is what makes `0x0003bd30` dead although it has two callers.
 
 <!-- generated:native-unreachable -->
-**3752 of the image's 19702 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 16909 bodies `symbols/xbox_functions.csv` names plus the 2793 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3331 bodies have no outside edge at all, and 421 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3752 in total (3198 the map names, 554 found only by padding), in 416 runs, 2822 of them carrying a real name and 1847 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
+**3752 of the image's 19702 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 16909 bodies `symbols/xbox_functions.csv` names plus the 2793 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3331 bodies have no outside edge at all, and 421 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3752 in total (3198 the map names, 554 found only by padding), in 416 runs, 2824 of them carrying a real name and 1847 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
 
-**The 2822 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 71 a `<Module>_<File>` assert token and 202 another identifier -- and the 554 padding-only bodies carry no name at all, because they have no map row.**
+**The 2824 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 71 a `<Module>_<File>` assert token and 204 another identifier -- and the 554 padding-only bodies carry no name at all, because they have no map row.**
 
 **The unreachable bodies are not scattered: they form 416 runs, and the biggest single run is 359 bodies over 0x49f360-0x4aa5d8, of which 113 start on a 4-byte boundary.** A run is a set of unreachable bodies no more than `0x400` apart; a run that starts and ends inside live code is what a dropped translation unit looks like, and a run whose starts are mostly off a 4-byte boundary is more likely the map's own definitions over data -- which is why each run row carries both numbers.
 
@@ -1631,20 +1631,20 @@ before it is a question.
 | what the slot bodies are | tables | slots |
 |---|---|---|
 | `callee-file` | 41 | 525 |
-| `assert-only` | 13 | 172 |
-| `mapped-no-name` | 128 | 1400 |
+| `assert-only` | 12 | 160 |
+| `mapped-no-name` | 129 | 1412 |
 | `unmapped-only` | 42 | 372 |
 | `no-body` | 8 | 50 |
 
-**182 of the 232 interface tables hold at least one body the map decodes (757 slots), 163 call something, and 41 name the file they call; 42 tables' only body is an undecoded gap head and 8 hold no body at all.** The 510 interface slots outside the function map are 510 `tools/gap-heads.py` heads over 367 distinct bodies, so they are U40's work and not a fourth channel: 301 of the 367 sit in exactly one table and 66 in two or more -- and of the shared ones 57 sit at the same slot index in both tables and 9 at different indices, so the twin families share bodies and an add would have to name one body from two tables for those.
+**182 of the 232 interface tables hold at least one body the map decodes (757 slots), 163 call something, and 41 name the file they call; 42 tables' only body is an undecoded gap head and 8 hold no body at all.** The 511 interface slots outside the function map are 511 `tools/gap-heads.py` heads over 368 distinct bodies, so they are U40's work and not a fourth channel: 302 of the 368 sit in exactly one table and 66 in two or more -- and of the shared ones 57 sit at the same slot index in both tables and 9 at different indices, so the twin families share bodies and an add would have to name one body from two tables for those.
 
 **The 9 cross-index heads `0x0001f9b0` at `0x004c8410` slot 11 and `0x004c84d0` slot 11 and `0x004c9b50` slot 10 and `0x004d0de8` slot 11; `0x00179930` at `0x00510e6c` slot 1 and `0x00510e90` slot 1 and `0x00517260` slot 2 and `0x0051d7c4` slot 1 and `0x0051d80c` slot 1 and `0x0051faa0` slot 1; `0x0017a7d0` at `0x00510f78` slot 7 and `0x0051bc20` slot 1 and `0x0051d7e8` slot 1; `0x001ddf20` at `0x004f7070` slot 8 and `0x00517214` slot 3 and `0x00517238` slot 2; `0x001df4e0` at `0x004e3520` slot 1 and `0x00507bb8` slot 1 and `0x0051724c` slot 2 and `0x00517260` slot 3 and `0x00523340` slot 3; `0x001df570` at `0x00510f78` slot 1 and `0x005172ec` slot 2; `0x001ec800` at `0x00510eb8` slot 7 and `0x0052bdb8` slot 8; `0x002a1250` at `0x0051bc4c` slot 1 and `0x00523340` slot 2 and `0x00523394` slot 1; `0x002c7240` at `0x00510f78` slot 8 and `0x0052d3e8` slot 2 and `0x0052e0c8` slot 2 and `0x0052f1c0` slot 2** -- one body two tables place at different slots, which is an interface implemented at a different offset rather than two interfaces, so the row that names it has to carry both indices.
 
 | the 86 representatives | families |
 |---|---|
 | `callee-file` | 10 |
-| `assert-only` | 9 |
-| `mapped-no-name` | 35 |
+| `assert-only` | 8 |
+| `mapped-no-name` | 36 |
 | `unmapped-only` | 29 |
 | `no-body` | 3 |
 
@@ -1652,7 +1652,7 @@ before it is a question.
 
 | representative | slots | the file its slots call | callee class | the slot's own token | agree |
 |---|---|---|---|---|---|
-| `0x004c8db8` | 25 | UnTemplate:21 | - | - | one-side |
+| `0x004c8db8` | 25 | UnTemplate:21 FFileManagerGeneric:2 | - | - | one-side |
 | `0x004d0ec8` | 21 | UnTemplate:2 | - | - | one-side |
 | `0x00510f78` | 18 | UnCache:2 UnRenderLight:2 | - | - | one-side |
 | `0x005124a4` | 12 | UnTemplate:2 | - | UnOctree | no |
@@ -1823,7 +1823,7 @@ it.
 | `stub` | 298 | 33 |
 | `pure` | 38 | 1 |
 
-**The 86 owed representatives hold 905 slots: 163 mapped over 140 distinct bodies, 323 U40 gap heads, 83 outside the map, 298 stubs and 38 purecalls; 33 mapped slots carry a name the map holds and 16 bodies are held by two or more representatives.**
+**The 86 owed representatives hold 905 slots: 163 mapped over 140 distinct bodies, 323 U40 gap heads, 83 outside the map, 298 stubs and 38 purecalls; 35 mapped slots carry a name the map holds and 16 bodies are held by two or more representatives.**
 
 | body | name | representatives that hold it |
 |---|---|---|
@@ -1840,7 +1840,7 @@ it.
 | `0x001d63a0` | FUN_001d63a0 | `0x00516fd4` `0x005170f4` |
 | `0x002c3db0` | FUN_002c3db0 | `0x0052cefc` `0x0052d3e8` `0x0052ef14` |
 | `0x002c4f10` | FUdpLink_BindPort | `0x0052cefc` `0x0052ef14` |
-| `0x002c50b0` | FUN_002c50b0 | `0x0052cefc` `0x0052ef14` |
+| `0x002c50b0` | FUdpLink_Poll | `0x0052cefc` `0x0052ef14` |
 | `0x00329c70` | FUN_00329c70 | `0x0053d590` `0x0053d73c` `0x0053d7fc` `0x0053e3dc` `0x0053ec54` |
 | `0x0032a490` | FUN_0032a490 | `0x0053d590` `0x0053d660` `0x0053d6fc` `0x0053d73c` |
 <!-- /generated:class-interface-rep-bodies -->

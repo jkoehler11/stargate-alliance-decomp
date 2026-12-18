@@ -5,7 +5,7 @@ StargateHUD,10,0x00210780,code,2,AHUD_Destroy,568bf18b86200400
 Electrocutor,3,0x00023270,code,1,Electrocutor_vt3,538a5c2408f6c302
 Electrocutor,35,0x0018db80,code,3,Emitter_vt35,81ec00010000538b
 Electrocutor,40,0x0018da10,code,3,AEmitter_Spawned,568bf18b066a016a
-Electrocutor,51,0x0018da70,code,2,FUN_0018da70,578bf9f687100400
+Electrocutor,51,0x0018da70,code,2,AEmitter_PostScriptDestroyed,578bf9f687100400
 Electrocutor,70,0x001d9f20,code,3,Emitter_vt70,8b44240c538b5c24
 Electrocutor,123,0x0018e970,code,3,AEmitter_Initialize,83ec3853558be98b
 Electrocutor,124,0x0018d8a0,code,3,AEmitter_CheckForProjectors,83ec1855568bf18b

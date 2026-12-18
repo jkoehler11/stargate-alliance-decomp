@@ -37,14 +37,14 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00134d40,FUN_00134d40,call,0x00135017,0x000d1ac0,FUN_000d1ac0,unnamed,
 0x00134d40,FUN_00134d40,global_read,0x0013501c,0x007aa50c,,,unnamed global
 0x00134d40,FUN_00134d40,global_read,0x00135064,0x007ab180,LoadSaveGameInfo,,
-0x00134d40,FUN_00134d40,call,0x0013507c,0x00062ff0,FUN_00062ff0,unnamed,
+0x00134d40,FUN_00134d40,call,0x0013507c,0x00062ff0,UObject_FindFunctionChecked,-,
 0x00134d40,FUN_00134d40,slot,0x00135084,,,,[ebx+0x10]
 0x00134d40,FUN_00134d40,slot,0x00135092,,,,[eax+0xb8]
 0x00134d40,FUN_00134d40,slot,0x001350a0,,,,[edx+0xe8]
 0x00134d40,FUN_00134d40,slot,0x001350c5,,,,[edx+0x3c]
 0x00134d40,FUN_00134d40,call,0x001350da,0x000c4a50,FUN_000c4a50,unnamed,
 0x00134d40,FUN_00134d40,global_read,0x001350df,0x007aafd8,PostLoadSavedGame,,
-0x00134d40,FUN_00134d40,call,0x001350ef,0x00062ff0,FUN_00062ff0,unnamed,
+0x00134d40,FUN_00134d40,call,0x001350ef,0x00062ff0,UObject_FindFunctionChecked,-,
 0x00134d40,FUN_00134d40,slot,0x001350f7,,,,[ebx+0x10]
 0x00134d40,FUN_00134d40,call,0x0013514b,0x00055ed0,FUN_00055ed0,unnamed,
 0x00134d40,FUN_00134d40,call,0x00135191,0x00055ed0,FUN_00055ed0,unnamed,
@@ -166,19 +166,19 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00073660,FUN_00073660,call,0x00073705,0x00051b90,FUN_00051b90,unnamed,
 0x00073660,FUN_00073660,call,0x0007370d,0x00066470,Core_UnObj,Core,
 0x00073660,FUN_00073660,global_write,0x00073717,0x00000000,,,unnamed global
-0x00062ff0,FUN_00062ff0,global_read,0x00062ff0,0x005fe104,,,unnamed global
-0x00062ff0,FUN_00062ff0,call,0x00063010,0x000625e0,FUN_000625e0,unnamed,
-0x00062ff0,FUN_00062ff0,call,0x00063033,0x00056060,FUN_00056060,unnamed,
-0x00062ff0,FUN_00062ff0,global_read,0x00063044,0x006be0d8,,,unnamed global
-0x00062ff0,FUN_00062ff0,call,0x00063057,0x00036c90,FUN_00036c90,unnamed,
-0x00062ff0,FUN_00062ff0,call,0x0006305d,0x00036cb0,thunk__wcslen,-,
-0x00062ff0,FUN_00062ff0,call,0x0006306c,0x00062d90,FUN_00062d90,unnamed,
-0x00062ff0,FUN_00062ff0,literal,0x00063073,0x004d9bf8,,,None
-0x00062ff0,FUN_00062ff0,call,0x00063079,0x00036d10,thunk__wcscpy,-,
-0x00062ff0,FUN_00062ff0,global_read,0x00063081,0x006be0d8,,,unnamed global
-0x00062ff0,FUN_00062ff0,global_read,0x0006308a,0x005bf504,,,unnamed global
-0x00062ff0,FUN_00062ff0,literal,0x00063094,0x004dd7d8,,,Failed to find function %s in %s
-0x00062ff0,FUN_00062ff0,call,0x0006309a,0x000574d0,FUN_000574d0,unnamed,
+0x00062ff0,UObject_FindFunctionChecked,global_read,0x00062ff0,0x005fe104,,,unnamed global
+0x00062ff0,UObject_FindFunctionChecked,call,0x00063010,0x000625e0,FUN_000625e0,unnamed,
+0x00062ff0,UObject_FindFunctionChecked,call,0x00063033,0x00056060,FUN_00056060,unnamed,
+0x00062ff0,UObject_FindFunctionChecked,global_read,0x00063044,0x006be0d8,,,unnamed global
+0x00062ff0,UObject_FindFunctionChecked,call,0x00063057,0x00036c90,FUN_00036c90,unnamed,
+0x00062ff0,UObject_FindFunctionChecked,call,0x0006305d,0x00036cb0,thunk__wcslen,-,
+0x00062ff0,UObject_FindFunctionChecked,call,0x0006306c,0x00062d90,FUN_00062d90,unnamed,
+0x00062ff0,UObject_FindFunctionChecked,literal,0x00063073,0x004d9bf8,,,None
+0x00062ff0,UObject_FindFunctionChecked,call,0x00063079,0x00036d10,thunk__wcscpy,-,
+0x00062ff0,UObject_FindFunctionChecked,global_read,0x00063081,0x006be0d8,,,unnamed global
+0x00062ff0,UObject_FindFunctionChecked,global_read,0x0006308a,0x005bf504,,,unnamed global
+0x00062ff0,UObject_FindFunctionChecked,literal,0x00063094,0x004dd7d8,,,Failed to find function %s in %s
+0x00062ff0,UObject_FindFunctionChecked,call,0x0006309a,0x000574d0,FUN_000574d0,unnamed,
 0x00063cb0,UObject_IsValid,global_read,0x00063cb7,0x005bf500,,,unnamed global
 0x00063cb0,UObject_IsValid,literal,0x00063cbc,0x004ddbbc,,,NULL object
 0x00063cb0,UObject_IsValid,call,0x00063cc7,0x00057440,FUN_00057440,unnamed,

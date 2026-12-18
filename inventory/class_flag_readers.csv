@@ -34,10 +34,10 @@ bit,0x80000000,0x80000000,HasCrossLevelRefs,0 reader(s) in 0 function(s),"not in
 reader,0x01000000,0x0003aaba,Core_UnClass,dword test 0x1000000 -> je 0x0003ab93; taken_on=clear taken=branches else=continues,aligned; requires ?
 reader,0x00010000,0x00046fb8,UObject_execLocalVariable,dword test 0x10000 -> je 0x00046fe0; taken_on=clear taken=calls else=branches,aligned; requires ?
 reader,0x00010000,0x00047033,UObject_execInstanceVariable,dword test 0x10000 -> je 0x0004705b; taken_on=clear taken=calls else=branches,aligned; requires ?
-reader,0x04000000,0x000490a1,FUN_00048e90,dword test 0x4000000 -> je 0x000490b7; taken_on=clear taken=continues else=calls,aligned; requires ?
+reader,0x04000000,0x000490a1,UObject_GotoState,dword test 0x4000000 -> je 0x000490b7; taken_on=clear taken=continues else=calls,aligned; requires ?
 reader,0x04000000,0x00062535,FUN_00062520,dword test 0x4000000 -> je 0x00062566; taken_on=clear taken=returns else=branches,aligned; requires ?
 reader,0x00080000,0x00062fd6,FUN_00062fc0,dword test 0x80000 -> jne 0x00062fe4; taken_on=set taken=returns else=zeroes,aligned; requires set
-reader,0x00080000,0x0006301c,FUN_00062ff0,dword test 0x80000 -> je 0x00063030; taken_on=clear taken=calls else=returns,aligned; requires ?
+reader,0x00080000,0x0006301c,UObject_FindFunctionChecked,dword test 0x80000 -> je 0x00063030; taken_on=clear taken=calls else=returns,aligned; requires ?
 reader,0x00040000,0x000630e2,FUN_000630b0,dword test 0x40000 -> jne 0x000630f0; taken_on=set taken=returns else=zeroes,aligned; requires set
 reader,0x00080000,0x0006482c,UObject_ScriptConsoleExec,dword test 0x80000 -> je 0x0006480c; taken_on=clear taken=zeroes else=branches,aligned; requires set
 reader,0x00000020,0x00064f04,FUN_00064f00,byte test 0x20 -> je 0x00064fc7; taken_on=clear taken=returns else=branches,aligned; requires ?
@@ -61,7 +61,7 @@ reader,0x00000001,0x0015975f,Engine_UnLevAct,byte test 0x1 -> je 0x0015979d; tak
 reader,0x04000000,0x001598ad,Engine_UnLevAct,dword test 0x4000000 -> jne 0x001598d2; taken_on=set taken=branches else=branches,aligned; requires ?
 reader,0x00400000,0x0020c3f0,AActor_execShouldBeHidden,dword test 0x400000 -> je 0x0020c403; taken_on=clear taken=returns else=returns,aligned; requires ?
 reader,0x00080000,0x00212b82,execPlaySound,dword test 0x80000 -> jne 0x00212b90; taken_on=set taken=branches else=branches,aligned; requires ?
-reader,0x00000001,0x002840a6,FUN_002840a0,byte test 0x1 -> jne 0x00284166; taken_on=set taken=returns else=calls,aligned; requires ?
+reader,0x00000001,0x002840a6,UTrailEmitter_SetInitialPointColor,byte test 0x1 -> jne 0x00284166; taken_on=set taken=returns else=calls,aligned; requires ?
 store,-,0x0003965b,Core_UnClass,"dword mov [esi+0x498],ecx",aligned
 store,-,0x0003af99,FUN_0003af60,"dword mov [esi+0x498],ecx",aligned
 store,-,0x0003c49d,-,"dword mov [esi+0x498],eax",unmapped

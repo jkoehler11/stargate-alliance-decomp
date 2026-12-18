@@ -139,7 +139,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x004d2e58,plain-only,dtor-only,29,,1,0,1,1,,0/1,,,,,,,caller-gap,"1 direct `E8` caller(s) at 0x0040ca65, every one inside a body the symbol map does not cover"
 0x004d3118,plain-only,dtor-only,22,,1,1,1,0,,1/1,,,,,,,callers-unnamed,callers Core_UExporter
 0x004d3248,plain-only,installed-by-ctor,22,,1,3,5,0,,0/1,,,,,,,callers-unnamed,"callers Core_UExporter, FUN_00034ab0, FUN_0006d520"
-0x004d32a0,named,ctor-and-dtor,53,StrProperty,4,10,33,19,0x00035f10 0x0007e970 0x00182f30 0x002c1890 0x002d4100,0/4,,,,,,,callers-unnamed,"callers APawn_moveToward, Core_UnClass, Core_UnObj"
+0x004d32a0,named,ctor-and-dtor,53,StrProperty,4,10,33,19,0x00035f10 0x0007e970 0x00182f30 0x002c1890 0x002d4100,0/4,,,,,,,callers-unnamed,"callers AAIController_AirSteering, APawn_moveToward, Core_UnClass"
 0x004d3378,named,ctor-and-dtor,53,ArrayProperty,4,1,9,8,0x00035f10 0x0007e970 0x00182f30,0/4,,,,,,,callers-unnamed,callers deleting_dtor_ArrayProperty
 0x004d34d8,plain-only,ctor-and-dtor,32,Exporter,2,2,2,0,,1/2,ObjectExporterT3D,dtor,ObjectExporterT3D,0x004d3828,,descendant,control-descendant,"1 caller class(es), dca ObjectExporterT3D"
 0x004d3828,named,ctor-and-dtor,32,ObjectExporterT3D,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_ObjectExporterT3D
@@ -182,10 +182,10 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x004e10c0,named,ctor-and-dtor,53,ByteProperty,3,1,8,7,0x000fd030,0/3,,,,,,,callers-unnamed,callers deleting_dtor_ByteProperty
 0x004e1198,named,ctor-and-dtor,53,PointerProperty,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_PointerProperty
 0x004e1270,named,ctor-and-dtor,53,ClassProperty,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_ClassProperty
-0x004e1348,named,ctor-and-dtor,53,NameProperty,3,10,15,1,0x0007e970,0/3,,,,,,,callers-unnamed,"callers APawn_moveToward, Core_UnClass, Core_UnObj"
+0x004e1348,named,ctor-and-dtor,53,NameProperty,3,10,15,1,0x0007e970,0/3,,,,,,,callers-unnamed,"callers AAIController_AirSteering, APawn_moveToward, Core_UnClass"
 0x004e1420,named,ctor-and-dtor,53,FixedArrayProperty,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_FixedArrayProperty
 0x004e14f8,named,ctor-and-dtor,53,MapProperty,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_MapProperty
-0x004e15d0,named,ctor-and-dtor,53,StructProperty,4,10,14,0,,0/4,,,,,,,callers-unnamed,"callers APawn_moveToward, Core_UnClass, Core_UnObj"
+0x004e15d0,named,ctor-and-dtor,53,StructProperty,4,10,14,0,,0/4,,,,,,,callers-unnamed,"callers AAIController_AirSteering, APawn_moveToward, Core_UnClass"
 0x004e16a8,named,ctor-and-dtor,53,DelegateProperty,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_DelegateProperty
 0x004e1ce8,named,ctor-and-dtor,31,new,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers FUN_0007f5a0, deleting_dtor_new"
 0x004e24a8,named,ctor-and-dtor,123,FileLog,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_FileLog
@@ -328,8 +328,8 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x004fc4f0,plain-only,ctor-and-dtor,30,LevelBase,3,9,9,0,,0/3,DemoPlayPendingLevel|Level|NetPendingLevel|PendingLevel,ctor+dtor,LevelBase,0x004fc4f0,,class,control-class,"4 caller class(es), dca LevelBase"
 0x004fc568,plain-only,ctor-and-dtor,8,,2,4,4,0,,0/2,DemoPlayPendingLevel|NetPendingLevel,dtor,PendingLevel,0x004fc588,,,base-of-group,"2 caller classes (DemoPlayPendingLevel, NetPendingLevel), deepest common ancestor PendingLevel"
 0x004fc588,plain-only,ctor-and-dtor,34,PendingLevel,2,4,4,0,,0/2,DemoPlayPendingLevel|NetPendingLevel,dtor,PendingLevel,0x004fc588,,class,control-class,"2 caller class(es), dca PendingLevel"
-0x004fc610,at-least,ctor-and-dtor,8,,3,2,3,0,,0/3,,,,,,,callers-unnamed,"callers FUN_0015ef40, deleting_dtor_DemoPlayPendingLevel"
-0x004fc630,named,ctor-and-dtor,34,DemoPlayPendingLevel,3,2,3,0,,0/3,,,,,,,callers-unnamed,"callers FUN_0015ef40, deleting_dtor_DemoPlayPendingLevel"
+0x004fc610,at-least,ctor-and-dtor,8,,3,2,3,0,,0/3,,,,,,,callers-unnamed,"callers ULevel_Exec, deleting_dtor_DemoPlayPendingLevel"
+0x004fc630,named,ctor-and-dtor,34,DemoPlayPendingLevel,3,2,3,0,,0/3,,,,,,,callers-unnamed,"callers ULevel_Exec, deleting_dtor_DemoPlayPendingLevel"
 0x004fcc08,at-least,ctor-and-dtor,1,,3,3,3,0,,0/3,,,,,,,callers-unnamed,"callers DemoRecDriver_vt34, Engine_UnDemoRec, deleting_dtor_DemoRecConnection"
 0x004fcc0c,at-least,ctor-and-dtor,2,,3,3,3,0,,0/3,,,,,,,callers-unnamed,"callers DemoRecDriver_vt34, Engine_UnDemoRec, deleting_dtor_DemoRecConnection"
 0x004fcc18,named,ctor-and-dtor,42,DemoRecConnection,3,3,3,0,,0/3,,,,,,,callers-unnamed,"callers DemoRecDriver_vt34, Engine_UnDemoRec, deleting_dtor_DemoRecConnection"

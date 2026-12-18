@@ -119,7 +119,7 @@ GUICheckBoxButton,0x00537c40,0x00063f70,Core_UnObj,0x002f8880,FUN_002f8880
 GUIComboBox,0x00536d30,0x00063f70,Core_UnObj,0x002f8880,FUN_002f8880
 GUIComboButton,0x00537a70,0x00063f70,Core_UnObj,0x002f8880,FUN_002f8880
 GUIComponent,0x00536648,0x00063f70,Core_UnObj,0x002f8880,FUN_002f8880
-GUIController,0x00538d50,0x00063f70,Core_UnObj,0x002f7eb0,FUN_002f7eb0
+GUIController,0x00538d50,0x00063f70,Core_UnObj,0x002f7eb0,UGUIController_MousePressed
 GUIEditBox,0x00537b58,0x00063f70,Core_UnObj,0x002f8880,FUN_002f8880
 GUIFont,0x005381b0,0x00063f70,Core_UnObj,,
 GUIHorzGripButton,0x005376d0,0x00063f70,Core_UnObj,0x002f8880,FUN_002f8880
@@ -320,7 +320,7 @@ PotentialClimbWatcher,0x004ed718,0x000c7fa0,AActor_Serialize,0x00020f10,AActor_S
 Powerups,0x004f3ae8,0x000c7fa0,AActor_Serialize,0x00020f10,AActor_Spawned
 PrecacheHack,0x00509200,0x000c7fa0,AActor_Serialize,0x00020f10,AActor_Spawned
 Primitive,0x004fc1b0,0x001ca680,UPrimitive_Serialize,,
-ProceduralSound,0x004f7380,0x000e1d70,UProceduralSound_Serialize,0x000e1c80,FUN_000e1c80
+ProceduralSound,0x004f7380,0x000e1d70,UProceduralSound_Serialize,0x000e1c80,UProceduralSound_GetDuration
 Projectile,0x004f3ec8,0x000c7fa0,AActor_Serialize,0x00020f10,AActor_Spawned
 Projector,0x00516be8,0x000c7fa0,AActor_Serialize,0x00020f10,AActor_Spawned
 ProjectorMaterial,0x005169b0,0x001699a0,UMaterial_Serialize,0x000171c0,FUN_000171c0
@@ -444,7 +444,7 @@ TextBufferFactory,0x004de7a0,0x00035db0,UFactory_Serialize,,
 TextToSpeechAlias,0x004f6d38,0x00063f70,Core_UnObj,,
 Texture,0x004cfba0,0x0027e4a0,Engine_UnTex,0x000171c0,FUN_000171c0
 TextureEditable,0x004eb2b0,0x0027e4a0,Engine_UnTex,0x000171c0,FUN_000171c0
-TrailEmitter,0x005207c8,0x00063f70,Core_UnObj,0x002840a0,FUN_002840a0
+TrailEmitter,0x005207c8,0x00063f70,Core_UnObj,0x002840a0,UTrailEmitter_SetInitialPointColor
 Trigger,0x004f23a8,0x000c7fa0,AActor_Serialize,0x00020f10,AActor_Spawned
 TriggeredCondition,0x004cbeb8,0x000c7fa0,AActor_Serialize,0x00020f10,AActor_Spawned
 Triggers,0x004cb0a0,0x000c7fa0,AActor_Serialize,0x00020f10,AActor_Spawned

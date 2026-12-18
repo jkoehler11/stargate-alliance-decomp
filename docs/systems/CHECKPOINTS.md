@@ -674,7 +674,7 @@ remains is whether the package loader itself resolves a root-relative name; that
 | `0x00` | `0x00031e70` | FUN_00031e70 | 3 | - |
 | `0x04` | `0x000341a0` | FFileManagerError_CreateFileReader | 24 | `Called FFileManagerError::CreateFileReader` |
 | `0x08` | `0x000341c0` | FFileManagerError_CreateFileWriter | 24 | `Called FFileManagerError::CreateFileWriter` |
-| `0x0c` | `0x000341e0` | FUN_000341e0 | 6 | - |
+| `0x0c` | `0x000341e0` | UMeshInstance_MatchRefBone | 6 | - |
 | `0x10` | `0x00018bc0` | FUN_00018bc0 | 5 | - |
 | `0x14` | `0x00018b70` | FUN_00018b70 | 5 | - |
 | `0x18` | `0x000341f0` | FUN_000341f0 | 8 | - |
@@ -747,9 +747,9 @@ the next read, and it is a store census of one local, not another boot.
 | `0x00` | `0x00031e70` | FUN_00031e70 | 3 | `ret    0x4` | 1 | 0x0005aa87 | Core_UnMisc |
 | `0x04` | `0x000341a0` | FFileManagerError_CreateFileReader | 24 | `logs "Called FFileManagerError::CreateFileReader"` | 20 | 0x000121df 0x000167e1 0x0001c01b 0x00051ff5 0x00052965 0x0005967f | FUN_00012110 Core_UnObjBas no committed function LinkerLoadGame_vt31 |
 | `0x08` | `0x000341c0` | FFileManagerError_CreateFileWriter | 24 | `logs "Called FFileManagerError::CreateFileWriter"` | 10 | 0x00053298 0x00057106 0x0005a49d 0x0005a938 0x00072ac6 0x0008070e | FUN_00053190 no committed function appFindPackageFile UObject_StaticExec |
-| `0x0c` | `0x000341e0` | FUN_000341e0 | 6 | `or     eax,0xffffffff ret    0x4` | 28 | 0x00028a13 0x0002e2db 0x0004e099 0x000572a6 0x0005a113 0x0005a38a | FUN_000287d0 XboxAudio_XboxAudioSubsystem UObject_execGetPerObjectNames appCreateTempFilename |
+| `0x0c` | `0x000341e0` | UMeshInstance_MatchRefBone | 6 | `or     eax,0xffffffff ret    0x4` | 28 | 0x00028a13 0x0002e2db 0x0004e099 0x000572a6 0x0005a113 0x0005a38a | FUN_000287d0 XboxAudio_XboxAudioSubsystem UObject_execGetPerObjectNames appCreateTempFilename |
 | `0x10` | `0x00018bc0` | FUN_00018bc0 | 5 | `xor    eax,eax ret    0xc` | 19 | 0x00029eae 0x0005abce 0x0006f36f 0x0006f45e 0x0007095f 0x00070a4f | no committed function Core_UnMisc Core_UnObj Core_UnObjBas |
-| `0x14` | `0x00018b70` | FUN_00018b70 | 5 | `xor    eax,eax ret    0x4` | 7 | 0x0003529d 0x000352ed 0x00035555 0x000355c2 0x000c0d55 0x000ee343 | Core_UExporter Engine_UExportCacheCommandlet FUN_000ee2c0 FUN_00295570 |
+| `0x14` | `0x00018b70` | FUN_00018b70 | 5 | `xor    eax,eax ret    0x4` | 7 | 0x0003529d 0x000352ed 0x00035555 0x000355c2 0x000c0d55 0x000ee343 | Core_UExporter Engine_UExportCacheCommandlet FUN_000ee2c0 UStreamInterface_CreateStream |
 | `0x18` | `0x000341f0` | FUN_000341f0 | 8 | `mov    eax,0x1 ret    0x1c` | 4 | 0x0011d28d 0x0011f38f 0x002d6615 0x002d6ab6 | UDemoRecDriver_TickDispatch Download_vt35 UDecompressCommandlet_Main UCompressCommandlet_Main |
 | `0x1c` | `0x00167f40` | FUN_00167f40 | 5 | `xor    eax,eax ret    0x14` | 8 | 0x0006f446 0x00070a35 0x00080232 0x000806eb 0x0011f352 0x0011f4bf | Core_UnObj Core_UnObjBas FUN_000801e0 AFileLog_execOpenLog |
 | `0x20` | `0x00034200` | NullRenderDevice_member_0xb8_vt24 | 7 | `xor    eax,eax xor    edx,edx ret    0x4` | 0 | - | - |
@@ -816,7 +816,7 @@ next read.
 | global | object | gap | vtable | names | table .text | table other | sites | reads | writes | value | source | slot | origin |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `0x005bf500` | `0x005c1a14` | 4 | `0x004d2e3c` | FUN_000ea7f0 FUN_00020f00 | 0 | 1 | 0x0001136d 0x000113a3 0x00011d80 0x00012410 0x00012420 0x00012431 | 1518 | 1 | `0x0005aa58 ecx` | `0x0005aa58 incoming` | - | 0x0005aa58 arg4 0x005bf3ec in Core_UnMisc @0x00012b7d |
-| `0x005bf504` | `0x005c1a10` | 4 | `0x004d30e8` | FUN_000ea7f0 FUN_00020f00 | 0 | 1 | 0x00012a36 0x000166dd 0x000181f0 0x00018330 0x00018c60 0x00018d2f | 336 | 1 | `0x0005aa65 edx` | `0x0005aa65 incoming` | - | 0x0005aa65 arg5 0x005bf3f0 in Core_UnMisc @0x00012b7d |
+| `0x005bf504` | `0x005c1a10` | 4 | `0x004d30e8` | FUN_000ea7f0 FUN_00020f00 GUIPage_vt55 | 0 | 1 | 0x00012a36 0x000166dd 0x000181f0 0x00018330 0x00018c60 0x00018d2f | 336 | 1 | `0x0005aa65 edx` | `0x0005aa65 incoming` | - | 0x0005aa65 arg5 0x005bf3f0 in Core_UnMisc @0x00012b7d |
 | `0x005bf508` | `0x005c1a1c` | - | `0x004d2e4c` | FUN_000ea7f0 FUN_00020f00 FUN_000357a0 | 0 | 1 | 0x000121ca 0x000167c8 0x0001c012 0x0001c056 0x000275cf 0x0003bea9 | 60 | 0 | - | - | - | - |
 | `0x005bf50c` | `0x005c1a18` | 4 | `0x004d2e44` | FUN_00020f00 FUN_000ea7f0 FUN_000357a0 | 0 | 1 | 0x0005327f | 1 | 0 | - | - | - | - |
 | `0x005bf510` | `0x005c1a08` | 4 | `0x004d2eb0` | appMallocBeforeInit FUN_000340e0 FUN_00034100 | 0 | 1 | 0x00012746 0x00016d85 0x00016dca 0x00016e80 0x00016ea0 0x00016fd0 | 2445 | 2 | `0x00012746 0x59ed68 ; 0x0005aa70 ecx` | `0x00012746 immediate ; 0x0005aa70 incoming` | - | 0x0005aa70 arg3 0x0059ed68 in Core_UnMisc @0x00012b7d |
@@ -887,8 +887,8 @@ and the serializer `0x0006f4b0` three times; `main` itself reads it once, at `0x
 | store | at | in | fn size | rets | callers | kind | value | slot | builder | table | builder stores | builder globals | phase | slot refs |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `image` | image | - | - | - | - | data-initializer | `0x005c1a0c` | - | - | 0x004d2fd0 | - | - | pre-main | - |
-| `0x0005a9b2` | 0x00012b7d call | Core_UnMisc | 3181 | - | 0x00012b7d | incoming | `eax` | - | - | - | - | - | - | - |
-| `0x000169e3` | 0x000169e3 own body | Core_UnObjBas | 18359 | 0x00016cfe | 0x0033f2ff | frame | `ecx` | ebp-b0 | 0x000169d2 -> call 0x0006c750 | none | none | 0x006c218c 0x006c2188 | 0x169f1 Starting Engine | 0x00012927 write 0x000169d2 read |
+| `0x0005a9b2` | 0x00012b7d call | Core_UnMisc | 3190 | 0x0005b605 | 0x00012b7d | incoming | `eax` | - | - | - | - | - | - | - |
+| `0x000169e3` | 0x000169e3 own body | Core_UnObjBas | 18384 | 0x00016cfe 0x00016def | 0x0033f2ff | frame | `ecx` | ebp-b0 | 0x000169d2 -> call 0x0006c750 | none | none | 0x006c218c 0x006c2188 | 0x169f1 Starting Engine | 0x00012927 write 0x000169d2 read |
 
 **What the columns decide.** A `frame` value means the object lives in the containing function's own frame, so whether it can be dispatched through depends on that frame outliving the reader: the `rets` column is the function's whole exit set, and a store that precedes every one of them leaves the frame alive only as long as the function does. The `callers` column says how that function is entered -- one site outside every mapped function is the CRT's call into `main`. `table` is `none` when the call the slot is handed to stores no immediate at `[this]`, which is the difference between an install and a pointer to scratch, and `builder stores` is the `[ecx]`-relative write census of the call the slot was handed to: a constructor writes its table there, a function that only walks a global array (`builder globals`) does not. A `-` in `rets` is a body whose decoded sweep has no `ret` at all -- it leaves through a jump, so its exit set is not this column's to state.
 <!-- /generated:fmgr-installs -->
@@ -1081,7 +1081,7 @@ almost never lost between a class and its super, while the bits it leaves out ar
 |---:|---|---|---|
 | `0x1` | Abstract | `0x0006c96b` | Core_UnObj |
 | `0x1` | Abstract | `0x0015975f` | Engine_UnLevAct |
-| `0x1` | Abstract | `0x002840a6` | FUN_002840a0 |
+| `0x1` | Abstract | `0x002840a6` | UTrailEmitter_SetInitialPointColor |
 | `0x4` | Config | `0x0006a2dd` | Core_UnObj |
 | `0x4` | Config | `0x0006a293` | FUN_0006a260 |
 | `0x8` | Transient | `0x0006cd5f` | Core_UnObj |
@@ -1095,7 +1095,7 @@ almost never lost between a class and its super, while the bits it leaves out ar
 | `0x40000` | unnamed | `0x000630e2` | FUN_000630b0 |
 | `0x80000` | unnamed | `0x0010ac92` | Engine_UnChan |
 | `0x80000` | unnamed | `0x00062fd6` | FUN_00062fc0 |
-| `0x80000` | unnamed | `0x0006301c` | FUN_00062ff0 |
+| `0x80000` | unnamed | `0x0006301c` | UObject_FindFunctionChecked |
 | `0x80000` | unnamed | `0x0006482c` | UObject_ScriptConsoleExec |
 | `0x80000` | unnamed | `0x00212b82` | execPlaySound |
 | `0x200000` | Instanced | `0x00078742` | Core_UnProp |
@@ -1104,10 +1104,10 @@ almost never lost between a class and its super, while the bits it leaves out ar
 | `0x1000000` | ParseConfig | `0x0003aaba` | Core_UnClass |
 | `0x4000000` | Exported | `0x0006ca8b` | Core_UnObj |
 | `0x4000000` | Exported | `0x001598ad` | Engine_UnLevAct |
-| `0x4000000` | Exported | `0x000490a1` | FUN_00048e90 |
 | `0x4000000` | Exported | `0x00062535` | FUN_00062520 |
 | `0x4000000` | Exported | `0x00073d3a` | FUN_00073cf0 |
 | `0x4000000` | Exported | `0x00076660` | FUN_000765c0 |
+| `0x4000000` | Exported | `0x000490a1` | UObject_GotoState |
 | `0x8000000` | unnamed | `0x0006ce14` | Core_UnObj |
 
 <!-- /generated:class-flag-word -->
@@ -1464,12 +1464,12 @@ asserts belong to where the map does.
 | `0x001347d0` `FUN_001347d0` | 11 | 1 | 6 | 3 |
 | `0x00134960` `FUN_00134960` | 11 | 11 | 7 | 0 |
 | `0x00073660` `FUN_00073660` | 6 | 0 | 5 | 0 |
-| `0x00062ff0` `FUN_00062ff0` | 7 | 0 | 4 | 2 |
+| `0x00062ff0` `UObject_FindFunctionChecked` | 7 | 0 | 4 | 2 |
 | `0x00063cb0` `UObject_IsValid` | 15 | 0 | 11 | 8 |
 
 `FUN_00134d40` (`0x00134d40`)
 
-* calls (46): `__wcsnicmp`, `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b310`, `FUN_00036c90`, `FUN_000574d0`, `FUN_00090e50`, `Engine_KarmaSupport`, `FUN_00073660`, `FUN_000574d0`, `FUN_00090030`, `FUN_00090cd0`, `Engine_UnActor`, `FUN_000d1ac0`, `FUN_00062ff0`, `FUN_000c4a50`, `FUN_00062ff0`, `FUN_00055ed0`, `FUN_00055ed0`, `FUN_00055ed0`, `FUN_00055ed0`, `FUN_00055ed0`, `UObject_IsValid`, `FUN_000574d0`, `FUN_00055ed0`, `FUN_00055ed0`, `FUN_00055ed0`, `Engine_UnActor`, `FUN_000cd2a0`, `FUN_00055ed0`, `FUN_00067280`, `FUN_000574d0`, `FUN_0006c750`, `Core_UnTemplate`, `FUN_00055ed0`, `Core_UnTemplate`, `FUN_000574d0`, `FUN_0001b310`, `FUN_000574d0`
+* calls (46): `__wcsnicmp`, `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b310`, `FUN_00036c90`, `FUN_000574d0`, `FUN_00090e50`, `Engine_KarmaSupport`, `FUN_00073660`, `FUN_000574d0`, `FUN_00090030`, `FUN_00090cd0`, `Engine_UnActor`, `FUN_000d1ac0`, `UObject_FindFunctionChecked`, `FUN_000c4a50`, `UObject_FindFunctionChecked`, `FUN_00055ed0`, `FUN_00055ed0`, `FUN_00055ed0`, `FUN_00055ed0`, `FUN_00055ed0`, `UObject_IsValid`, `FUN_000574d0`, `FUN_00055ed0`, `FUN_00055ed0`, `FUN_00055ed0`, `Engine_UnActor`, `FUN_000cd2a0`, `FUN_00055ed0`, `FUN_00067280`, `FUN_000574d0`, `FUN_0006c750`, `Core_UnTemplate`, `FUN_00055ed0`, `Core_UnTemplate`, `FUN_000574d0`, `FUN_0001b310`, `FUN_000574d0`
 * globals: `LoadSaveGameInfo` at `0x00135064`, `PostLoadSavedGame` at `0x001350df`
 * literals (13): `TRAVEL_`, `Auto`, `defaultdevice`, `defaultdevice`, `%s%s`, `[VL:LOADGAME]: Loading save game: %s`, `[VL:LOADGAME]: Loading save game: POST LOAD INIT`, `[VL:LOADSAVE]: Invalid reference to actor: %d`, `[VL:LOADGAME]: Loading save game: COMPLETE`, `[VL:LOADGAME]: Loading save game: FAILED`, `Disconnect`, `[VL:LOADGAME]: Loading save game: FAILED because` (+1 more)
 * slots (16): `[ebx+0x10]` x2, `[edx+0x4]` x2, `[edx]` x2, `[edx+0xc]` x1, `[eax+0xb8]` x1, `[edx+0xe8]` x1, `[edx+0x3c]` x1, `[edx+0x8]` x1
@@ -1494,7 +1494,7 @@ asserts belong to where the map does.
 
 * calls (6): `thunk__wcslen`, `Core_UnObj`, `Core_UnObj`, `FUN_00077300`, `FUN_00051b90`, `Core_UnObj`
 
-`FUN_00062ff0` (`0x00062ff0`)
+`UObject_FindFunctionChecked` (`0x00062ff0`)
 
 * calls (7): `FUN_000625e0`, `FUN_00056060`, `FUN_00036c90`, `thunk__wcslen`, `FUN_00062d90`, `thunk__wcscpy`, `FUN_000574d0`
 * literals (2): `None`, `Failed to find function %s in %s`
@@ -1608,7 +1608,7 @@ tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
 | `0x0004c2f4` | UObject_CallFunction | Core | store | 4 | - | `mov [ebx+0xa0],esi` |
 | `0x000672af` | FUN_00067280 | (unnamed) | store | 4 | - | `mov [edx+0xa0],esi` |
 | `0x0007604c` | ctor_Linker | Core | store | 4 | - | `mov [esi+0xa0],edi` |
-| `0x000c6bfd` | FUN_000c6bf0 | (unnamed) | store | 4 | - | `mov [esi+0xa0],eax` |
+| `0x000c6bfd` | AActor_ScriptInit | Engine | store | 4 | - | `mov [esi+0xa0],eax` |
 | `0x000f9548` | Engine_UnCamera | Engine | store | 4 | - | `inc [esi+0xa0]` |
 | `0x00109acc` | ctor_ActorChannel | Engine | store | 4 | - | `mov [esi+0xa0],eax` |
 | `0x00127933` | FUN_001278a0 | (unnamed) | store | 4 | - | `mov [eax+0xa0],ecx` |
@@ -1620,7 +1620,7 @@ tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
 | `0x00216122` | AActor_execCopyObjectToClipboard | Engine | store | 4 | - | `mov [esi+0xa0],edx` |
 | `0x00253faf` | FUN_00253950 | (unnamed) | store | 4 | - | `mov [esi+0xa0],eax` |
 | `0x0025fabf` | FUN_0025fa20 | (unnamed) | store | 4 | - | `mov [esi+0xa0],edi` |
-| `0x0028bc54` | FUN_0028baf0 | (unnamed) | store | 4 | - | `mov [ebx+0xa0],eax` |
+| `0x0028bc54` | UVertMeshInstance_GetFrame | Engine | store | 4 | - | `mov [ebx+0xa0],eax` |
 | `0x0028f121` | ctor_VertMeshInstance | Engine | store | 4 | - | `mov [esi+0xa0],eax` |
 | `0x00297d4c` | ctor_StreamTag | Engine | store | 4 | - | `mov [esi+0xa0],ebx` |
 | `0x002b116b` | FUN_002b0770 | (unnamed) | store | 4 | - | `mov [esi+0xa0],eax` |
@@ -1648,7 +1648,7 @@ tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
 
 | site | function | module | form | width | immediate | instruction |
 |---|---|---|---|---:|---|---|
-| `0x00082b9d` | FUN_00082a20 | (unnamed) | store | 4 | - | `inc [edi+0x548]` |
+| `0x00082b9d` | AxEmitter_Render | Engine | store | 4 | - | `inc [edi+0x548]` |
 | `0x00082f58` | FUN_00082f40 | (unnamed) | store | 4 | - | `mov [esi+0x548],ebx` |
 | `0x000852b0` | AxEmitter_Tick | Engine | test | 4 | 0xa | `cmp [esi+0x548],imm` |
 | `0x000853c3` | AxEmitter_Tick | Engine | load | 4 | - | `mov eax,[esi+0x548]` |
@@ -1662,8 +1662,8 @@ tail jump at `0x000c4f4c` lands on the two-argument `ProcessEvent` `0x0004c4a0`.
 | `0x000e7e47` | BeamEmitter_vt36 | Engine | other | - | - | `0f 10 [esi+0x548]` |
 | `0x00146ff0` | Core_UnClass | Core | test | 1 | 0x8 | `test [edi+0x548]` |
 | `0x001472e1` | Core_UnClass | Core | store | 4 | 0x8 | `or [eax+0x548],imm` |
-| `0x0015d969` | FUN_0015d910 | (unnamed) | load | 4 | - | `mov ecx,[edx+0x548]` |
-| `0x0015d9d5` | FUN_0015d910 | (unnamed) | load | 4 | - | `mov ecx,[edx+0x548]` |
+| `0x0015d969` | ULevel_WelcomePlayer | Engine | load | 4 | - | `mov ecx,[edx+0x548]` |
+| `0x0015d9d5` | ULevel_WelcomePlayer | Engine | load | 4 | - | `mov ecx,[edx+0x548]` |
 | `0x00166ed1` | FUN_00166d10 | (unnamed) | test | 1 | 0x10 | `test [esi+0x548]` |
 | `0x00186eb5` | Engine_UnOctree | Engine | test | 1 | 0x8 | `test [eax+0x548]` |
 

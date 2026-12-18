@@ -11,11 +11,11 @@ site,0x0003e90f,UPackageMap_GetClassNetCache,"load over `mov ecx,DWORD PTR [eax+
 site,0x0003ea48,UPackageMap_GetClassNetCache,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x00046fb8,UObject_execLocalVariable,"reader over `test DWORD PTR [edx+0x498],0x10000`",boundary=map
 site,0x00047033,UObject_execInstanceVariable,"reader over `test DWORD PTR [edx+0x498],0x10000`",boundary=map
-site,0x000490a1,FUN_00048e90,"reader over `test DWORD PTR [eax+0x498],0x4000000`",boundary=map
+site,0x000490a1,UObject_GotoState,"reader over `test DWORD PTR [eax+0x498],0x4000000`",boundary=map
 site,0x0004eb06,FUN_0004eae0,"reader over `test DWORD PTR [ecx+0x498],edi`",boundary=map
 site,0x00062535,FUN_00062520,"reader over `test DWORD PTR [edx+0x498],0x4000000`",boundary=map
 site,0x00062fd6,FUN_00062fc0,"reader over `test DWORD PTR [ecx+0x498],0x80000`",boundary=map
-site,0x0006301c,FUN_00062ff0,"reader over `test DWORD PTR [ecx+0x498],0x80000`",boundary=map
+site,0x0006301c,UObject_FindFunctionChecked,"reader over `test DWORD PTR [ecx+0x498],0x80000`",boundary=map
 site,0x000630e2,FUN_000630b0,"reader over `test DWORD PTR [edx+0x498],0x40000`",boundary=map
 site,0x0006482c,UObject_ScriptConsoleExec,"reader over `test DWORD PTR [ecx+0x498],0x80000`",boundary=map
 site,0x00064f04,FUN_00064f00,"reader over `test BYTE PTR [esi+0x498],0x20`",boundary=map
@@ -24,7 +24,7 @@ site,0x0006a293,FUN_0006a260,"reader over `test BYTE PTR [eax+0x498],0x4`",bound
 site,0x0006a2dd,Core_UnObj,"reader over `test BYTE PTR [esi+0x498],0x4`",boundary=map
 site,0x0006aab0,Core_UnObj,"load over `mov eax,DWORD PTR [ecx+0x498]`",boundary=map
 site,0x0006bab8,Core_UnClass,"load over `mov eax,DWORD PTR [ecx+0x498]`",boundary=map
-site,0x0006c132,FUN_0006c100,"load over `mov eax,DWORD PTR [edi+0x498]`",boundary=map
+site,0x0006c132,UObject_ClearConfig,"load over `mov eax,DWORD PTR [edi+0x498]`",boundary=map
 site,0x0006c803,FUN_0006c750,"load over `mov cl,BYTE PTR [eax+0x498]`",boundary=map
 site,0x0006c96b,Core_UnObj,"reader over `test BYTE PTR [edi+0x498],0x1`",boundary=map
 site,0x0006ca8b,Core_UnObj,"reader over `test DWORD PTR [edi+0x498],0x4000000`",boundary=map
@@ -67,7 +67,7 @@ site,0x000e69db,BeamEmitter_vt33,"load over `movss xmm1,DWORD PTR [esi+0x498]`",
 site,0x000e69e7,BeamEmitter_vt33,"write over `movss DWORD PTR [esi+0x498],xmm1`",boundary=map
 site,0x000e6cfd,BeamEmitter_vt36,"load over `movss xmm1,DWORD PTR [esi+0x498]`",boundary=map
 site,0x000e6dc0,BeamEmitter_vt36,"load over `movss xmm1,DWORD PTR [esi+0x498]`",boundary=map
-site,0x000e810e,FUN_000e8060,"load over `movss xmm1,DWORD PTR [esi+0x498]`",boundary=map
+site,0x000e810e,UBeamEmitter_UpdateBeamLength,"load over `movss xmm1,DWORD PTR [esi+0x498]`",boundary=map
 site,0x000edef7,FUN_000edd60,"load over `mov eax,DWORD PTR [esi+0x498]`",boundary=map
 site,0x000edf75,FUN_000edd60,"load over `mov eax,DWORD PTR [esi+0x498]`",boundary=map
 site,0x000edff4,FUN_000edd60,"load over `mov eax,DWORD PTR [esi+0x498]`",boundary=map
@@ -126,7 +126,7 @@ site,0x00236e24,Core_UnObjBas,"store over `mov BYTE PTR [esp+0x498],0x10`",bound
 site,0x00244d26,SparkEmitter_vt30,"load over `movss xmm1,DWORD PTR [esi+0x498]`",boundary=map
 site,0x00245ac1,SpriteEmitter_vt30,"load over `mov cl,BYTE PTR [esi+0x498]`",boundary=map
 site,0x00246286,SpriteEmitter_vt40,"load over `mov al,BYTE PTR [ebp+0x498]`",boundary=map
-site,0x002840a6,FUN_002840a0,"reader over `cmp BYTE PTR [esi+0x498],0x1`",boundary=map
+site,0x002840a6,UTrailEmitter_SetInitialPointColor,"reader over `cmp BYTE PTR [esi+0x498],0x1`",boundary=map
 site,0x0028fe40,dtor_VoiceChatReplicationInfo,"address over `lea ecx,[esi+0x498]`",boundary=map
 site,0x002974a4,FUN_00296720,"address over `lea ecx,[esi+0x498]`",boundary=map
 site,0x0029ae5d,Core_UnClass,"load over `mov esi,DWORD PTR [esi+0x498]`",boundary=map
