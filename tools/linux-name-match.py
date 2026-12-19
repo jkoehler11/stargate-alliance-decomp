@@ -439,7 +439,7 @@ def check(args):
     rows, names = lv.read_csv(args.out), lv.function_names(args.functions)
     bad = [r["address"] for r in rows if r["verdict"].startswith(NAMED) and names.get(int(r["address"], 16), ("",))[0] != r["name"]]
     bad += [n for n, k in collections.Counter(r["name"] for r in rows if r["verdict"].startswith(NAMED)).items() if k > 1]
-    for symbol, want in (("Trace__6AActorP6AActor", "AActor_Trace"), ("_._5UPawn", "dtor_Pawn"), ("__10FOutBunchP8UChannel", "ctor_FOutBunch"),
+    for symbol, want in (("Trace__6AActorP6AActor", "AActor_Trace"), ("_._5UPawn", "dtor_Pawn"), ("__9FOutBunchP8UChannel", "ctor_FOutBunch"),
                          ("McdModelCreate", "McdModelCreate"), ("appSin__Fd", "appSin"), ("Empty__t6TArray1Z4FooBari", None)):
         text = old_mangling(symbol)
         if (text and short_name(text)) != want:
