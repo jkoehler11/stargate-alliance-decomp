@@ -15,6 +15,8 @@ uelib-decompiler    ==8236c39     github.com/EliotVU/Unreal-Library  Eliot.UELib
 ghidra              ==12.2        ghidra_12.2_PUBLIC           Phase 4.1; --headless only
 jdk                 >=25          temurin 25.0.5+8             Ghidra 12.2 refuses JDK 21 and older (java.min=25)
 capstone            >=5.0         pypi                         tools/class-table-names.py reads three instruction shapes
+unicorn             >=2.1         pypi                         tools/vehicle-forces.py runs vehicle bodies in it; only for
+                                                               regenerating, `make ci` does not need it
 as                  >=2.38        binutils                     make symbols assembles symbols/xbox.sym.s
 xbox-sigs           none          --                           Phase 4.2 blocked: signature databases come from MS SDK
                                                                output (docs/UNKNOWNS.md U9). Supply locally; never commit.

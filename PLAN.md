@@ -26016,3 +26016,14 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Found.** A loading bar drawn while packages are read, arrays that grow by 4 spare elements for 32, and a `CanSee` that takes any actor.
 - **Names.** 30 more: **10,993 of 17,033 (64.54%)**.
 - **Controls.** With the known partners hidden the links are right 66 times and wrong 0 times; 15 of 15 C library functions agree.
+
+### Execution notes (2026-12-19, PLAN 4.8: the forces of the vehicles)
+
+- **Task.** `docs/systems/VEHICLES.md` named the classes the vehicles come from, not how they drive.
+- **The change.** `tools/vehicle-forces.py` has the five native force functions as formulas and tests them by running the machine code in an
+  emulator on random numbers, for the game and for UT2004 3236.
+- **Measured.** Every formula gives the code's result in all 500 runs, for five functions of the game and three of 3236. The other build's
+  formula fails.
+- **Found.** The glider's brake pushes at the throttle it flies with, its throttle depends on the frame rate, and the hover vehicles' front
+  and rear reach jumps where it was meant to blend.
+- **Corrected.** The vehicles come from Epic's sample vehicles for UE2 build 2226, as a script comment says. Onslaught's are their successors.
