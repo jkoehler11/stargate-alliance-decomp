@@ -1,19 +1,31 @@
 address,name,site,kind
 0x00020f10,AActor_Spawned,0x00020f16,forced
+0x0003bdc0,Core_UnClass,0x0003be7c,persistent only
+0x0003bdc0,Core_UnClass,0x0003c34a,persistent only
 0x00040820,UObject_execLetBool,0x0004089d,persistent
 0x00046c20,UObject_execMarkForSaveGame,0x00046c4b,forced
 0x000478c0,UObject_execLet,0x00047999,persistent
 0x00048e90,UObject_GotoState,0x000490b4,forced
 0x0004bf20,UObject_CallFunction,0x0004c1fc,persistent
+0x00063f70,Core_UnObj,0x00063f76,unmarked objects
 0x00066470,Core_UnObj,0x000665bb,forced
 0x00084e10,AxEmitter_Spawned,0x00084e1d,forced
 0x0008a7f0,AxProcMesh_Spawned,0x0008a7f9,forced
 0x0008c5e0,xWeatherEffect_vt40,0x0008c5f1,forced
 0x00090cd0,FUN_00090cd0,0x00090d41,forced
+0x000a73f0,KMeshProps_vt11,0x000a73f6,whole class
+0x000e1d70,UProceduralSound_Serialize,0x000e1d75,whole class
+0x000e3da0,USound_Serialize,0x000e3da5,whole class
+0x000e4e60,USoundGroup_Serialize,0x000e4e65,whole class
+0x000f91e0,Viewport_vt11,0x000f91e6,whole class
 0x001118d0,AController_Spawned,0x001118d9,forced
 0x0012c360,AFluidSurfaceInfo_Spawned,0x0012c369,forced
+0x00131900,UPolys_Serialize,0x00131908,whole class
+0x00172ae0,UMesh_Serialize,0x00172ae5,whole class
 0x0017b4b0,AMover_Spawned,0x0017b4b9,forced
 0x0018da10,AEmitter_Spawned,0x0018da19,forced
+0x001bdcd0,UPlayer_Serialize,0x001bdcd4,whole class
+0x001ca680,UPrimitive_Serialize,0x001ca686,whole class
 0x0020e6c0,execSetCollision,0x0020e76c,forced
 0x0020e840,execSetCollisionSize,0x0020e8b5,forced
 0x0020e8e0,execSetBase,0x0020e96a,forced
@@ -25,3 +37,7 @@ address,name,site,kind
 0x0020f5f0,execSetRotation,0x0020f63e,forced
 0x0020f870,execSetOwner,0x0020f8c1,forced
 0x002130a0,AActor_execSetRelativeRotation,0x002130f5,forced
+0x00271190,TerrainSector_vt11,0x002711ad,whole class
+0x0027bf80,UPalette_Serialize,0x0027bf85,whole class
+0x0028d020,UVertMeshInstance_Serialize,0x0028d025,whole class
+0x0028ed60,VertMesh_vt11,0x0028ed66,whole class

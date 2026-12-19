@@ -246,9 +246,9 @@ of the two bodies calls.
 unequal still show real changes when read:
 
 * An animation channel takes 160 bytes; in 3236 it takes 112 (`USkeletalMeshInstance_IsAnimLooping`, `_AnimStopLooping`).
-* `UPlayer_Serialize` and `UMesh_Serialize` do nothing when the archive has a flag set that 3236 does not test.
+* `UPlayer_Serialize` and `UMesh_Serialize` write nothing to a save-game archive, which 3236 does not have (`CHECKPOINTS.md`).
 * `UVertexStreamUV_Serialize` cannot read the format of packages older than version 75 any more.
-* `AActor_Spawned` is empty in 3236. Here it calls a method of `UObject` that 3236 does not have.
+* `AActor_Spawned` is empty in 3236. Here it marks the object for the checkpoint.
 
 **It names functions.** A body that does the same calls the same functions, so a call to a function without a partner gives it one.
 220 functions were linked this way and 111 of them have a name from it, among them `FOutputDevice_Log`, `UObject_FindFunction`,

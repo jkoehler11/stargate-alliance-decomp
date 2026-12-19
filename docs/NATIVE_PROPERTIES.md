@@ -149,10 +149,10 @@ at `[archive+0x10]` and `[archive+0x14]`. It then walks the struct's children fr
 and, for each property whose flags are clear and whose count is positive, computes the element
 address and calls `SerializeItem`. Two branches matter:
 
-- **Nested structs are recursed into only in the text path**, or for a property flagged `0x80000`:
-  `if ((archive[0xf] == 0) || ((property[0xf] & 0x80000) != 0))`. The archive flag at `+0x3c`
-  therefore selects between the tagged (text) property stream and the binary one, and this is the
-  same routine for both.
+- **A save-game archive writes only `persistent` properties** (`0x80000`; corrected 2026-12-18, see
+  `docs/systems/CHECKPOINTS.md`, *What a checkpoint holds*):
+  `if ((archive[0xf] == 0) || ((property[0xf] & 0x80000) != 0))`. The archive field at `+0x3c` is set by
+  the two save-game linkers. It does not select between a text and a binary stream.
 - The tagged path **resolves the tag's name against the struct**: `Core_UnClass("Core")` lazily
   fetches the `Class` class object, the walk tests membership by climbing a chain from
   `[this+0x24]` via `+0x28`, and a name read is compared with `__wcsicmp`. That is where

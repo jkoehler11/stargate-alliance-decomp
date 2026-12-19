@@ -25999,3 +25999,10 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Measured.** `tools/save-marking.py`: 25 calls in the engine, besides the script function's own. 22 always mark, 3 for a `persistent` property.
 - **Corrected.** `docs/UNKNOWNS.md` called saving opt-in.
 - **Names.** `UObject_MarkForSaveGame`: **10,963 of 17,033 (64.36%)**.
+
+### Execution notes (2026-12-18, checkpoints: what is written)
+
+- **Found.** The archive field `+0x3c` means a save-game archive. Objects without the mark are written with size 0, and only `persistent`
+  properties are written.
+- **Checked.** All 1,576 pairs of a class and a property in the nine shipped checkpoints are `persistent`.
+- **Corrected.** `docs/NATIVE_PROPERTIES.md` read the field as a switch between a text and a binary stream.

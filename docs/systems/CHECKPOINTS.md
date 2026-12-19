@@ -2882,7 +2882,7 @@ dword scan of the three slots answer both without a boot.
 - **Both post-load virtuals resolve by table, and neither is named by a string.** Read out of every class table
   (`inventory/xbe_class_tables.csv`, 492 of them): slot `0x6c` holds one body everywhere -- `0x00062520`, 70 bytes,
   `ret 8`, which sets `ObjectFlags` bit `0x8000` when the class word `+0x498` carries `0x4000000` and the flags lack
-  `0x8000`/`0x0200` (what the script function `MarkForSaveGame` calls, see *What marks an object for the checkpoint*); slot `0x3c` holds `0x00031e70` (a one-instruction `ret 4`) in 327 tables and `0x000c6bf0` in the
+  `0x8000`/`0x0200` (what the script function `MarkForSaveGame` calls, see *What a checkpoint holds*); slot `0x3c` holds `0x00031e70` (a one-instruction `ret 4`) in 327 tables and `0x000c6bf0` in the
   other 165; slot `0x24`, the dispatch's callee, holds `0x00066de0` in 270 and `Core_UnTemplate` (`0x000c6ad0`) in
   153. The *share* is the evidence: a slot with a single implementation across all 492 tables is a base-class
   virtual, and no assert or log string in the image names it. `0x6c` has its name from the script function since 2026-12-18.
@@ -2891,7 +2891,7 @@ dword scan of the three slots answer both without a boot.
   `0x66635` (the `+0x10` store) and `tail-reset` `0x66641` (clears the counter). Each is verified against the
   instruction at its site, so the body that moves fails `make loadgame-endload` instead of leaving a stale row.
 
-## What marks an object for the checkpoint (2026-12-18)
+## What a checkpoint holds: marked objects, persistent properties (2026-12-18)
 
 `UObject_MarkForSaveGame` (`0x00062520`, slot `0x6c` of every class table) sets `ObjectFlags` `0x8000` when the class word `+0x498` has
 `0x4000000`. The script function `MarkForSaveGame` does nothing else than call it. It takes a property and a force argument:
@@ -2902,7 +2902,22 @@ dword scan of the three slots answer both without a boot.
 
 So a script does not have to ask for it. The engine marks an object that is spawned, changes its state, gets a new value in a
 `persistent` variable, or is moved, turned, scaled or attached by a script. UT2004 3236 does not have this method, which is why several
-of these functions come out unequal in `FORK_NATIVE.md`. Not traced: the code that reads the mark when a checkpoint is written.
+of these functions come out unequal in `FORK_NATIVE.md`.
+
+**The writing side.** The writer calls the serializer `0x0006f4b0` with no object flags, so it starts from the level and follows
+references to objects of classes with `0x4000000`. The constructors of the save-game linkers set the archive field `+0x3c` (`0x00053394`
+for the saver, `0x000533d9` for the loader). The field has these effects:
+
+* `UObject::Serialize` (`0x00063f70`) returns at once for an object without the mark. The object is still in the export table, with size 0.
+  The loader skips `Serialize` for an export of size 0 (`0x0004fd6c`).
+* The property writer (`0x0003bdc0`) leaves out every property that is not `persistent`.
+* Some classes write nothing at all: sounds, meshes, palettes, primitives, players.
+
+**Against the nine shipped files.** 1,576 pairs of a class and a property occur in them, and every one is `persistent`; `--check` tests this.
+316 of the 1,776 exports have size 0. That fits the rule but does not prove it, because the stored flags do not include the mark.
+
+The bit `0x8000` has a second use: the linker sets it on an object while it loads its data, and clears it after (`0x0004fd7c`,
+`0x0004fd92`).
 
 `inventory/save_marking.csv`, `tools/save-marking.py` (`make save-marking`).
 
@@ -2936,6 +2951,25 @@ of these functions come out unequal in `FORK_NATIVE.md`. Not traced: the code th
 | `0x0020f63e` | `execSetRotation` | always |
 | `0x0020f8c1` | `execSetOwner` | always |
 | `0x002130f5` | `AActor_execSetRelativeRotation` | always |
+
+| site | function | a save-game archive leaves out |
+|---|---|---|
+| `0x0003be7c` | `Core_UnClass` | a property that is not `persistent` |
+| `0x0003c34a` | `Core_UnClass` | a property that is not `persistent` |
+| `0x00063f76` | `Core_UnObj` | an object without the mark |
+| `0x000a73f6` | `KMeshProps_vt11` | everything |
+| `0x000e1d75` | `UProceduralSound_Serialize` | everything |
+| `0x000e3da5` | `USound_Serialize` | everything |
+| `0x000e4e65` | `USoundGroup_Serialize` | everything |
+| `0x000f91e6` | `Viewport_vt11` | everything |
+| `0x00131908` | `UPolys_Serialize` | everything |
+| `0x00172ae5` | `UMesh_Serialize` | everything |
+| `0x001bdcd4` | `UPlayer_Serialize` | everything |
+| `0x001ca686` | `UPrimitive_Serialize` | everything |
+| `0x002711ad` | `TerrainSector_vt11` | everything |
+| `0x0027bf85` | `UPalette_Serialize` | everything |
+| `0x0028d025` | `UVertMeshInstance_Serialize` | everything |
+| `0x0028ed66` | `VertMesh_vt11` | everything |
 <!-- /generated:save-marking -->
 
 ## The arm sets are checked against the image before a boot spends them (2026-11-30)

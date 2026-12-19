@@ -555,7 +555,7 @@ raised through `Actor`'s gated `+0x10` slot, so a class the gate refuses loses i
 `bIsSaveGame` is set it calls `LoadSaveGame(SaveGameFileName)` for the filename a console command left pending.
 Eligibility is per class, but not opt-in (corrected 2026-12-18): scripts call `MarkForSaveGame` from six places, and the engine's own
 code calls the same method from 25, for spawning, state changes, `persistent` variables and the setters of an actor
-(`docs/systems/CHECKPOINTS.md`, *What marks an object for the checkpoint*).
+(`docs/systems/CHECKPOINTS.md`, *What a checkpoint holds*).
 
 **Measured 2026-11-12: the exec route to a checkpoint does not load, and it costs the guest.** From a loaded
 `M00`, `checkpointload c_m02a_drillsite.sgs` (`exec function CheckpointLoad(Filename)` ->

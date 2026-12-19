@@ -110,7 +110,7 @@ help:
 	@echo "  class-layout     the memory offset of every class property, checked against the registered class sizes (needs the dump)"
 	@echo "  stock-field-diff  the paired C++ functions against UT2004 3236, by the fields they use (needs the dump and UT2004_PATCHES=...)"
 	@echo "  stock-logic-match  which paired C++ functions do the same as in UT2004 3236, path by path (needs the dump and UT2004_PATCHES=...; APPLY=1 renames)"
-	@echo "  save-marking  where the engine marks an object for the checkpoint (needs the dump)"
+	@echo "  save-marking  what a checkpoint holds: where the engine marks an object, what the archive leaves out (needs the dump)"
 	@echo "  vehicle-origin   which Onslaught class each native vehicle class comes from (needs the dump and UT2004_PATCHES=...; APPLY=1 renames)"
 	@echo "  uscript-constructs the constructs the corpus never spells, counted, and what the emitter answers for each (needs the tree)"
 	@echo "  operator-rows    the operator rows the engine declares and the corpus never dispatches, and what the emitter writes for each (needs the tree)"
