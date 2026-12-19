@@ -25953,3 +25953,14 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Found.** The render interface has 65 slots for 3236's 33. `AController_SetRouteCache` has 1,875 for 900, which is
   three quarters of the path distance in both builds (2,500 and 1,200).
 - **Controls.** 3236 still fits best of seven builds. Wrong pairs: 13 agree, 1,032 differ. Unchanged stock code: no `differs`.
+
+### Execution notes (2026-12-18, PLAN 4.8: the fields native functions use)
+
+- **Task.** 1,441 paired functions have no string or number to compare with 3236.
+- **The change.** `tools/class-layout.py` computes the memory offset of all 11,493 class properties (`docs/CLASS_LAYOUT.md`).
+  `tools/stock-field-diff.py` follows `this` through a body in both builds and compares the properties it uses.
+- **Measured.** 1,581 pairs: 714 use the same fields, 198 do not, 669 show none. Of the 1,441 open pairs, 425 agree and 91 differ; 925 stay open.
+- **Found.** New movement states in `APawn_performPhysics`, a GUI without 3236's drag and drop and context menus, an attract mode,
+  ambient sounds that fade out. `Sound` has a hand-written header in another order than its script.
+- **Controls.** 371 of 374 registered class sizes are exact, and the three others are `noexport`. The wrong function of a class agrees on three or more
+  fields in 18 cases, the right one in 292.

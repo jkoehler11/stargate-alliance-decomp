@@ -90,8 +90,8 @@ the leak is the engine fork, not the game (the rule in `docs/CUT_CONTENT.md`).
 
 ## 6. What is still open
 
-- **The rest of the native diff.** `docs/systems/FORK_NATIVE.md` finds 145 changed functions by their strings and floats. 1,441 pairs hold
-  no such evidence, and an agreement there is no proof that a body is stock.
+- **The rest of the native diff.** `docs/systems/FORK_NATIVE.md` finds 145 changed functions by their strings and floats, and 198 by the
+  object fields they use (the two overlap). 925 pairs hold neither kind of evidence, and an agreement is no proof that a body is stock.
 - **Renderer-side fork work.** The `D3D`/`D3DX`/`XGRPH` sections hold 1,323 functions, 7 of them named
   (`docs/IMPORTS.md`); the device caps are a runtime probe (U11). Nothing about the renderer's deltas
   is claimed here.
