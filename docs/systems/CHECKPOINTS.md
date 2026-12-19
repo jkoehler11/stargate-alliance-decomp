@@ -1104,10 +1104,10 @@ almost never lost between a class and its super, while the bits it leaves out ar
 | `0x1000000` | ParseConfig | `0x0003aaba` | Core_UnClass |
 | `0x4000000` | Exported | `0x0006ca8b` | Core_UnObj |
 | `0x4000000` | Exported | `0x001598ad` | Engine_UnLevAct |
-| `0x4000000` | Exported | `0x00062535` | FUN_00062520 |
 | `0x4000000` | Exported | `0x00073d3a` | FUN_00073cf0 |
 | `0x4000000` | Exported | `0x00076660` | FUN_000765c0 |
 | `0x4000000` | Exported | `0x000490a1` | UObject_GotoState |
+| `0x4000000` | Exported | `0x00062535` | UObject_MarkForSaveGame |
 | `0x8000000` | unnamed | `0x0006ce14` | Core_UnObj |
 
 <!-- /generated:class-flag-word -->
@@ -2882,14 +2882,61 @@ dword scan of the three slots answer both without a boot.
 - **Both post-load virtuals resolve by table, and neither is named by a string.** Read out of every class table
   (`inventory/xbe_class_tables.csv`, 492 of them): slot `0x6c` holds one body everywhere -- `0x00062520`, 70 bytes,
   `ret 8`, which sets `ObjectFlags` bit `0x8000` when the class word `+0x498` carries `0x4000000` and the flags lack
-  `0x8000`/`0x0200`; slot `0x3c` holds `0x00031e70` (a one-instruction `ret 4`) in 327 tables and `0x000c6bf0` in the
+  `0x8000`/`0x0200` (what the script function `MarkForSaveGame` calls, see *What marks an object for the checkpoint*); slot `0x3c` holds `0x00031e70` (a one-instruction `ret 4`) in 327 tables and `0x000c6bf0` in the
   other 165; slot `0x24`, the dispatch's callee, holds `0x00066de0` in 270 and `Core_UnTemplate` (`0x000c6ad0`) in
   153. The *share* is the evidence: a slot with a single implementation across all 492 tables is a base-class
-  virtual, and no assert or log string in the image names it. Recorded as resolved-by-table, not named.
+  virtual, and no assert or log string in the image names it. `0x6c` has its name from the script function since 2026-12-18.
 - **The six new arms.** `tail-gate` `0x665f1` (reads `0x6c2100`), `package-head` `0x66610` (reads the package array),
   `package-count` `0x66619` (`[ecx+0x80]`), `package-stride` `0x66623` (`imul ...,0x1c`), `package-slot-clear`
   `0x66635` (the `+0x10` store) and `tail-reset` `0x66641` (clears the counter). Each is verified against the
   instruction at its site, so the body that moves fails `make loadgame-endload` instead of leaving a stale row.
+
+## What marks an object for the checkpoint (2026-12-18)
+
+`UObject_MarkForSaveGame` (`0x00062520`, slot `0x6c` of every class table) sets `ObjectFlags` `0x8000` when the class word `+0x498` has
+`0x4000000`. The script function `MarkForSaveGame` does nothing else than call it. It takes a property and a force argument:
+
+* **Forced**, it marks the object, also while a map loads.
+* **With a property**, it marks the object when that property is `persistent` (`PropertyFlags` `0x80000`), and not while a map loads
+  (`0x5fe14c` is 1 then).
+
+So a script does not have to ask for it. The engine marks an object that is spawned, changes its state, gets a new value in a
+`persistent` variable, or is moved, turned, scaled or attached by a script. UT2004 3236 does not have this method, which is why several
+of these functions come out unequal in `FORK_NATIVE.md`. Not traced: the code that reads the mark when a checkpoint is written.
+
+`inventory/save_marking.csv`, `tools/save-marking.py` (`make save-marking`).
+
+<!-- generated:save-marking -->
+25 calls in the engine mark an object, besides the script function's own.
+
+| site | function | marks |
+|---|---|---|
+| `0x00020f16` | `AActor_Spawned` | always |
+| `0x0004089d` | `UObject_execLetBool` | for a `persistent` property |
+| `0x00047999` | `UObject_execLet` | for a `persistent` property |
+| `0x000490b4` | `UObject_GotoState` | always |
+| `0x0004c1fc` | `UObject_CallFunction` | for a `persistent` property |
+| `0x000665bb` | `Core_UnObj` | always |
+| `0x00084e1d` | `AxEmitter_Spawned` | always |
+| `0x0008a7f9` | `AxProcMesh_Spawned` | always |
+| `0x0008c5f1` | `xWeatherEffect_vt40` | always |
+| `0x00090d41` | `FUN_00090cd0` | always |
+| `0x001118d9` | `AController_Spawned` | always |
+| `0x0012c369` | `AFluidSurfaceInfo_Spawned` | always |
+| `0x0017b4b9` | `AMover_Spawned` | always |
+| `0x0018da19` | `AEmitter_Spawned` | always |
+| `0x0020e76c` | `execSetCollision` | always |
+| `0x0020e8b5` | `execSetCollisionSize` | always |
+| `0x0020e96a` | `execSetBase` | always |
+| `0x0020ea62` | `AActor_execSetDrawScale` | always |
+| `0x0020eb8b` | `AActor_execSetDrawScale3D` | always |
+| `0x0020f23b` | `execSetLocation` | always |
+| `0x0020f2cb` | `AActor_execSetLocationNoCollision` | always |
+| `0x0020f382` | `AActor_execSetRelativeLocation` | always |
+| `0x0020f63e` | `execSetRotation` | always |
+| `0x0020f8c1` | `execSetOwner` | always |
+| `0x002130f5` | `AActor_execSetRelativeRotation` | always |
+<!-- /generated:save-marking -->
 
 ## The arm sets are checked against the image before a boot spends them (2026-11-30)
 

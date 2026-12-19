@@ -2759,3 +2759,4 @@ address,action,target,size,evidence
 0x002b73a0,add,FD3DRenderInterface_SetDynamicIndexBuffer,441,a body the map has no row for and a stock method table names: slot 35 of the render interface table 0x0052bbf8 paired by position with slot 22 of UT2004 3236's; 441 bytes to the return or jump no branch passes
 0x00065250,rename,thunk_UObject_LoadLocalized,,"`jmp 0x00064f00` in 5 bytes, no fall-through; the map names the target UObject_LoadLocalized, so the row spells its address instead of its name"
 0x00163d50,rename,thunk_APawn_IsLocallyControlled,,"`jmp 0x00195150` in 5 bytes, no fall-through; the map names the target APawn_IsLocallyControlled, so the row spells its address instead of its name"
+0x00062520,rename,UObject_MarkForSaveGame,,"the script function MarkForSaveGame only calls this method (slot 0x6c) on its object; see docs/systems/CHECKPOINTS.md"

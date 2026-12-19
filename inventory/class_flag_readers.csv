@@ -35,7 +35,7 @@ reader,0x01000000,0x0003aaba,Core_UnClass,dword test 0x1000000 -> je 0x0003ab93;
 reader,0x00010000,0x00046fb8,UObject_execLocalVariable,dword test 0x10000 -> je 0x00046fe0; taken_on=clear taken=calls else=branches,aligned; requires ?
 reader,0x00010000,0x00047033,UObject_execInstanceVariable,dword test 0x10000 -> je 0x0004705b; taken_on=clear taken=calls else=branches,aligned; requires ?
 reader,0x04000000,0x000490a1,UObject_GotoState,dword test 0x4000000 -> je 0x000490b7; taken_on=clear taken=continues else=calls,aligned; requires ?
-reader,0x04000000,0x00062535,FUN_00062520,dword test 0x4000000 -> je 0x00062566; taken_on=clear taken=returns else=branches,aligned; requires ?
+reader,0x04000000,0x00062535,UObject_MarkForSaveGame,dword test 0x4000000 -> je 0x00062566; taken_on=clear taken=returns else=branches,aligned; requires ?
 reader,0x00080000,0x00062fd6,UObject_FindFunction,dword test 0x80000 -> jne 0x00062fe4; taken_on=set taken=returns else=zeroes,aligned; requires set
 reader,0x00080000,0x0006301c,UObject_FindFunctionChecked,dword test 0x80000 -> je 0x00063030; taken_on=clear taken=calls else=returns,aligned; requires ?
 reader,0x00040000,0x000630e2,FUN_000630b0,dword test 0x40000 -> jne 0x000630f0; taken_on=set taken=returns else=zeroes,aligned; requires set

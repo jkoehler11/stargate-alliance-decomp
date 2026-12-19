@@ -1601,7 +1601,7 @@ address,name,size,module
 0x000624e0,UObject_ShutdownAfterError,1,
 0x000624f0,UObject_PostEditChange,5,
 0x00062500,UObject_Modify,23,
-0x00062520,FUN_00062520,73,
+0x00062520,UObject_MarkForSaveGame,73,
 0x00062570,Core_UnObj,107,
 0x000625e0,FUN_000625e0,99,
 0x00062650,UObject_QueryInterface,15,

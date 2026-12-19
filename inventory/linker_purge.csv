@@ -73,7 +73,7 @@ flag,0x0003ea48,UPackageMap_GetClassNetCache,dword,opcode 8b 88 disp32 0x498
 flag,0x00046fb8,UObject_execLocalVariable,dword,opcode f7 82 disp32 0x498
 flag,0x00047033,UObject_execInstanceVariable,dword,opcode f7 82 disp32 0x498
 flag,0x000490a1,UObject_GotoState,dword,opcode f7 80 disp32 0x498
-flag,0x00062535,FUN_00062520,dword,opcode f7 82 disp32 0x498
+flag,0x00062535,UObject_MarkForSaveGame,dword,opcode f7 82 disp32 0x498
 flag,0x00062fd6,UObject_FindFunction,dword,opcode f7 81 disp32 0x498
 flag,0x0006301c,UObject_FindFunctionChecked,dword,opcode f7 81 disp32 0x498
 flag,0x000630e2,FUN_000630b0,dword,opcode f7 82 disp32 0x498
