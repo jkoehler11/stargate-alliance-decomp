@@ -1,0 +1,193 @@
+address,size,package,event,popped,class,parameters,name,stock,known_as,verdict
+0x00018980,52,StargateVehicles,NotifyAboveMoveTarget,4,DeathGliderBot,Float,ADeathGliderBot_eventNotifyAboveMoveTarget,,FUN_00018980,named
+0x000189c0,32,StargateVehicles,NotifyCloseToGround,0,DeathGliderBot,,ADeathGliderBot_eventNotifyCloseToGround,,FUN_000189c0,named
+0x00091570,126,Engine,KImpact,40,Actor,"Object, Struct, Struct, Struct",AActor_eventKImpact,yes,FUN_00091570,named
+0x000941e0,52,Engine,KForceExceed,4,KConstraint,Float,AKConstraint_eventKForceExceed,yes,FUN_000941e0,named
+0x000a0b90,39,Engine,VehicleStateReceived,0,,,,,AKVehicle_PostNetReceive,refused: a virtual method
+0x000a0bc0,39,Engine,KVehicleUpdateParams,0,,,,,AKVehicle_PostEditChange,refused: a virtual method
+0x000a2c10,48,Engine,FellOutOfWorld,4,Actor,Byte,AActor_eventFellOutOfWorld,yes,FUN_000a2c10,named
+0x000a2c40,71,Engine,Tick,4,Actor,Float,AActor_eventTick,yes,FUN_000a2c40,named
+0x000a2d50,190,Engine,KApplyForce,12,Actor,"out Struct, out Struct, out Struct",AActor_eventKApplyForce,yes,FUN_000a2d50,named
+0x000a2ea0,92,Engine,KUpdateState,4,Actor,"out Struct, returns Bool",AActor_eventKUpdateState,yes,FUN_000a2ea0,named
+0x000aa9d0,32,Engine,KSkelConvulse,0,Actor,,AActor_eventKSkelConvulse,yes,FUN_000aa9d0,named
+0x000aa9f0,32,Engine,KVelDropBelow,0,Actor,,AActor_eventKVelDropBelow,yes,FUN_000aa9f0,named
+0x000c3b90,69,Engine,Bump,4,Actor,Object,AActor_eventBump,yes,FUN_000c3b90,named
+0x000c3be0,69,Engine,UnTouch,4,Actor,Object,AActor_eventUnTouch,yes,FUN_000c3be0,named
+0x000c3c30,69,Engine,Touch,4,Actor,Object,AActor_eventTouch,yes,FUN_000c3c30,named
+0x000c3c80,69,Engine,AnimEnd,4,Actor,Int,AActor_eventAnimEnd,yes,FUN_000c3c80,named
+0x000c3cf0,52,Engine,SetHeadScale,4,Pawn,Float,APawn_eventSetHeadScale,yes,FUN_000c3cf0,named
+0x000c3d30,32,Engine,ThirdPersonEffects,0,WeaponAttachment,,AWeaponAttachment_eventThirdPersonEffects,yes,FUN_000c3d30,named
+0x000c3d50,32,Engine,InitInputSystem,0,PlayerController,,APlayerController_eventInitInputSystem,yes,FUN_000c3d50,named
+0x000c4b50,69,Engine,AnimEnd,4,,,,,AActor_NotifyAnimEnd,refused: a virtual method
+0x000c4ba0,32,Engine,LIPSincAnimEnd,0,,,,,AActor_NotifyLIPSincAnimEnd,refused: a virtual method
+0x000c61a0,219,Engine,InitInputSystem,4,,,,,Engine_UnActor,refused: does more than call the event
+0x000c6d50,281,Engine,Touch,0,,,,,Engine_UnActor,refused: does more than call the event
+0x000c6ea0,213,Engine,UnTouch,8,,,,,Engine_UnActor,refused: does more than call the event
+0x000d7280,231,Engine,NotifySceneStarted,0,,,,,APlayerController_PostNetReceive,refused: a virtual method
+0x000dba50,59,Engine,InitPlayerStatCache,8,,,,,FUN_000dba50,refused: the parameters differ
+0x000dbdf0,233,Engine,InitPlayerStatCache,20,,,,,FUN_000dbdf0,refused: does more than call the event
+0x000e66a0,80,Engine,Trigger,8,Actor,"Object, Object",AActor_eventTrigger,yes,FUN_000e66a0,named
+0x000fb730,162,Engine,PlayerCalcView,12,PlayerController,"out Object, out Struct, out Struct",APlayerController_eventPlayerCalcView,yes,FUN_000fb730,named
+0x000fbaa0,48,Engine,RemoveCameraEffect,4,PlayerController,Object,APlayerController_eventRemoveCameraEffect,yes,APlayerController_eventRemoveCameraEffect,known before
+0x000fbad0,68,Engine,AddCameraEffect,8,PlayerController,"Object, Bool",APlayerController_eventAddCameraEffect,yes,APlayerController_eventAddCameraEffect,known before
+0x000fde60,228,Engine,ClientMessage,8,,,,,FUN_000fde60,refused: two classes declare it
+0x00107c80,32,Engine,PostNetBeginPlay,0,Actor,,AActor_eventPostNetBeginPlay,yes,FUN_00107c80,named
+0x00107ca0,32,Engine,TornOff,0,Actor,,AActor_eventTornOff,yes,FUN_00107ca0,named
+0x00107cc0,66,Engine,AcceptVoice,4,PlayerChatManager,"Object, returns Bool",APlayerChatManager_eventAcceptVoice,yes,FUN_00107cc0,named
+0x00107d10,80,Engine,IsMember,8,VoiceChatRoom,"Object, Bool, returns Bool",AVoiceChatRoom_eventIsMember,yes,FUN_00107d10,named
+0x00110930,543,Engine,OverrideDownload,16,Mutator,"Str, Str, Str, out Str, returns Bool",AMutator_eventOverrideDownload,yes,FUN_00110930,named
+0x00110bd0,86,Engine,SpecialHandling,4,Actor,"Object, returns Object",AActor_eventSpecialHandling,yes,FUN_00110bd0,named
+0x00110c30,55,Engine,SetWalking,4,Pawn,Bool,APawn_eventSetWalking,yes,FUN_00110c30,named
+0x00110c70,66,Engine,SuggestMovePreparation,4,NavigationPoint,"Object, returns Bool",ANavigationPoint_eventSuggestMovePreparation,yes,FUN_00110c70,named
+0x00110cc0,56,Engine,EnemyNotVisible,0,Controller,,AController_eventEnemyNotVisible,yes,FUN_00110cc0,named
+0x00110d00,70,Engine,SeeMonster,4,Controller,Object,AController_eventSeeMonster,yes,FUN_00110d00,named
+0x00110d50,70,Engine,SeePlayer,4,Controller,Object,AController_eventSeePlayer,yes,FUN_00110d50,named
+0x00110da0,88,Engine,HearNoise,8,Controller,"Float, Object",AController_eventHearNoise,yes,FUN_00110da0,named
+0x00110e00,66,Engine,SuperDesireability,4,Controller,"Object, returns Float",AController_eventSuperDesireability,yes,FUN_00110e00,named
+0x00110e50,66,Engine,Desireability,4,Controller,"Object, returns Float",AController_eventDesireability,yes,FUN_00110e50,named
+0x00110ea0,83,Engine,PrepareForMove,8,Controller,"Object, Object",AController_eventPrepareForMove,yes,FUN_00110ea0,named
+0x00110f00,32,Engine,MayDodgeToMoveTarget,0,Controller,,AController_eventMayDodgeToMoveTarget,yes,FUN_00110f00,named
+0x00110f20,48,Engine,ClientSetViewTarget,4,PlayerController,Object,APlayerController_eventClientSetViewTarget,yes,APlayerController_eventClientSetViewTarget,known before
+0x00112200,102,Engine,LongFall,8,,,,,Native_528,refused: a virtual method
+0x001191d0,342,Engine,NotifyVehicleIncoming,0,,,,,FUN_001191d0,refused: does more than call the event
+0x00119e40,78,Engine,NotifyHitMover,16,Controller,"Struct, Object",AController_eventNotifyHitMover,yes,FUN_00119e40,named
+0x00131b50,32,Engine,SetInitialState,0,Actor,,AActor_eventSetInitialState,yes,FUN_00131b50,named
+0x00131b70,56,Engine,PostBeginPlay,0,Actor,,AActor_eventPostBeginPlay,yes,FUN_00131b70,named
+0x00131bb0,56,Engine,PreBeginPlay,0,Actor,,AActor_eventPreBeginPlay,yes,FUN_00131bb0,named
+0x00131bf0,56,Engine,BeginPlay,0,Actor,,AActor_eventBeginPlay,yes,FUN_00131bf0,named
+0x00131c30,32,Engine,GameEnding,0,GameInfo,,AGameInfo_eventGameEnding,yes,FUN_00131c30,named
+0x00131c50,52,Engine,SetProgressTime,4,PlayerController,Float,APlayerController_eventSetProgressTime,yes,FUN_00131c50,named
+0x00131c90,32,Engine,PreClientTravel,0,PlayerController,,APlayerController_eventPreClientTravel,yes,FUN_00131c90,named
+0x00131cb0,66,Engine,DrawVignette,8,Vignette,"Object, Float",AVignette_eventDrawVignette,yes,FUN_00131cb0,named
+0x00131d00,32,Engine,Init,0,Vignette,,AVignette_eventInit,yes,FUN_00131d00,named
+0x001484a0,381,Engine,OpenMenu,12,BaseGUIController,"Str, Str, Str, returns Bool",UBaseGUIController_eventOpenMenu,yes,FUN_001484a0,named
+0x00148620,252,Engine,AddInteraction,12,InteractionMaster,"Str, Object, Bool, returns Object",UInteractionMaster_eventAddInteraction,yes,FUN_00148620,named
+0x00148720,235,Engine,ServerTravel,8,LevelInfo,"Str, Bool",ALevelInfo_eventServerTravel,yes,FUN_00148720,named
+0x00148810,205,Engine,Broadcast,12,GameInfo,"Object, Str, Name",AGameInfo_eventBroadcast,yes,FUN_00148810,named
+0x001488e0,405,Engine,InitGame,8,GameInfo,"Str, out Str",AGameInfo_eventInitGame,yes,FUN_001488e0,named
+0x00148a80,205,Engine,SetProgressMessage,12,PlayerController,"Int, Str, Struct",APlayerController_eventSetProgressMessage,yes,FUN_00148a80,named
+0x00148b50,371,Engine,ProgressCommand,12,PlayerController,"Str, Str, Str",APlayerController_eventProgressCommand,yes,FUN_00148b50,named
+0x00148cd0,145,Engine,NotifyLevelChange,12,InteractionMaster,Array,UInteractionMaster_eventNotifyLevelChange,yes,FUN_00148cd0,named
+0x0014ec10,68,Engine,InitializeController,0,,,,,FUN_0014ec10,refused: a virtual method
+0x001507c0,287,Engine,Process_Message,20,InteractionMaster,"Str, Float, Array",UInteractionMaster_eventProcess_Message,yes,FUN_001507c0,named
+0x001508e0,157,Engine,Process_Tick,16,InteractionMaster,"Array, Float",UInteractionMaster_eventProcess_Tick,yes,FUN_001508e0,named
+0x00150980,152,Engine,Process_PostRender,16,InteractionMaster,"Array, Object",UInteractionMaster_eventProcess_PostRender,yes,FUN_00150980,named
+0x00150a20,152,Engine,Process_PreRender,16,InteractionMaster,"Array, Object",UInteractionMaster_eventProcess_PreRender,yes,FUN_00150a20,named
+0x00150ac0,205,Engine,Process_KeyEvent,24,InteractionMaster,"Array, out Byte, out Byte, Float, returns Bool",UInteractionMaster_eventProcess_KeyEvent,yes,FUN_00150ac0,named
+0x00150b90,281,Engine,Process_KeyType,20,InteractionMaster,"Array, out Byte, Str, returns Bool",UInteractionMaster_eventProcess_KeyType,yes,FUN_00150b90,named
+0x001552d0,86,Engine,EncroachingOn,4,Actor,"Object, returns Bool",AActor_eventEncroachingOn,yes,FUN_001552d0,named
+0x00155330,69,Engine,PhysicsVolumeChange,4,Actor,Object,AActor_eventPhysicsVolumeChange,yes,FUN_00155330,named
+0x00155380,69,Engine,ZoneChange,4,Actor,Object,AActor_eventZoneChange,yes,AActor_eventZoneChange,known before
+0x001553d0,69,Engine,ActorLeaving,4,ZoneInfo,Object,AZoneInfo_eventActorLeaving,yes,AZoneInfo_eventActorLeaving,known before
+0x00155420,69,Engine,ActorEntered,4,ZoneInfo,Object,AZoneInfo_eventActorEntered,yes,AZoneInfo_eventActorEntered,known before
+0x00155470,69,Engine,HeadVolumeChange,4,Pawn,Object,APawn_eventHeadVolumeChange,yes,FUN_00155470,named
+0x001554c0,67,Engine,PawnLeavingVolume,4,PhysicsVolume,Object,APhysicsVolume_eventPawnLeavingVolume,yes,FUN_001554c0,named
+0x00155510,67,Engine,PawnEnteredVolume,4,PhysicsVolume,Object,APhysicsVolume_eventPawnEnteredVolume,yes,FUN_00155510,named
+0x00155560,70,Engine,ActorLeavingVolume,4,PhysicsVolume,Object,APhysicsVolume_eventActorLeavingVolume,yes,FUN_00155560,named
+0x001555b0,70,Engine,ActorEnteredVolume,4,PhysicsVolume,Object,APhysicsVolume_eventActorEnteredVolume,yes,FUN_001555b0,named
+0x00155600,86,Engine,NotifyBump,4,Controller,"Object, returns Bool",AController_eventNotifyBump,yes,FUN_00155600,named
+0x00155660,86,Engine,NotifyHeadVolumeChange,4,Controller,"Object, returns Bool",AController_eventNotifyHeadVolumeChange,yes,FUN_00155660,named
+0x001556c0,86,Engine,NotifyPhysicsVolumeChange,4,Controller,"Object, returns Bool",AController_eventNotifyPhysicsVolumeChange,yes,FUN_001556c0,named
+0x001557d0,69,Engine,Bump,4,,,,,AActor_NotifyBump,refused: a virtual method
+0x00155820,89,Engine,Bump,4,,,,,APawn_NotifyBump,refused: a virtual method
+0x0015c480,454,Engine,Login,12,GameInfo,"Str, Str, out Str, returns Object",AGameInfo_eventLogin,yes,FUN_0015c480,named
+0x00162870,698,Engine,PreLogin,20,GameInfo,"Str, Str, Str, out Str, out Str",AGameInfo_eventPreLogin,yes,FUN_00162870,named
+0x001631b0,55,Engine,Timer,0,Actor,,AActor_eventTimer,yes,FUN_001631b0,named
+0x001631f0,48,Engine,KickIdler,4,GameInfo,Object,AGameInfo_eventKickIdler,yes,FUN_001631f0,named
+0x00163220,48,Engine,PlayerSeesMe,4,LineOfSightTrigger,Object,ALineOfSightTrigger_eventPlayerSeesMe,yes,FUN_00163220,named
+0x00163250,32,Engine,MonitoredPawnAlert,0,Controller,,AController_eventMonitoredPawnAlert,yes,FUN_00163250,named
+0x00163270,32,Engine,DelayedWarning,0,Controller,,AController_eventDelayedWarning,yes,FUN_00163270,named
+0x00163290,71,Engine,PlayerTick,4,PlayerController,Float,APlayerController_eventPlayerTick,yes,FUN_00163290,named
+0x001632e0,32,Engine,KickWarning,0,PlayerController,,APlayerController_eventKickWarning,yes,FUN_001632e0,named
+0x00167c60,78,Engine,PlayDying,16,Pawn,"Class, Struct",APawn_eventPlayDying,yes,FUN_00167c60,named
+0x00194e80,55,Engine,Falling,0,Actor,,AActor_eventFalling,yes,FUN_00194e80,named
+0x00194ec0,52,Engine,PlayLandingAnimation,4,Pawn,Float,APawn_eventPlayLandingAnimation,yes,FUN_00194ec0,named
+0x00194f00,32,Engine,PlayFalling,0,Pawn,,APawn_eventPlayFalling,yes,FUN_00194f00,named
+0x00194f20,32,Engine,PlayJump,0,Pawn,,APawn_eventPlayJump,yes,FUN_00194f20,named
+0x00194f40,32,Engine,ChangeAnimation,0,Pawn,,APawn_eventChangeAnimation,yes,FUN_00194f40,named
+0x00194f60,78,Engine,PostRender2D,12,Pawn,"Object, Float, Float",APawn_eventPostRender2D,yes,FUN_00194f60,named
+0x00194fb0,32,Engine,NotifyApproachingDestination,0,Controller,,AController_eventNotifyApproachingDestination,,FUN_00194fb0,named
+0x00194fd0,32,Engine,NotifyMissedJump,0,Controller,,AController_eventNotifyMissedJump,yes,FUN_00194fd0,named
+0x001a4f90,213,Engine,GetNameCallSign,4,PlayerReplicationInfo,returns Str,APlayerReplicationInfo_eventGetNameCallSign,yes,FUN_001a4f90,named
+0x001a6af0,326,Engine,ConnectFailure,8,,,,,FUN_001a6af0,refused: two classes declare it
+0x001a6d10,55,Engine,EndedRotation,0,Actor,,AActor_eventEndedRotation,yes,FUN_001a6d10,named
+0x001a6d50,69,Engine,PostTouch,4,Actor,Object,AActor_eventPostTouch,yes,FUN_001a6d50,named
+0x001a6da0,70,Engine,PhysicsChangedFor,4,PhysicsVolume,Object,APhysicsVolume_eventPhysicsChangedFor,yes,FUN_001a6da0,named
+0x001a6df0,32,Engine,MissedDodge,0,Controller,,AController_eventMissedDodge,yes,FUN_001a6df0,named
+0x001a6e10,53,Engine,MayFall,0,Controller,,AController_eventMayFall,yes,FUN_001a6e10,named
+0x001b8a70,91,Engine,Landed,12,Actor,Struct,AActor_eventLanded,yes,FUN_001b8a70,named
+0x001b8ad0,99,Engine,HitWall,16,Actor,"Struct, Object",AActor_eventHitWall,yes,AActor_eventHitWall,known before
+0x001b8b40,101,Engine,ModifyVelocity,16,Pawn,"Float, Struct",APawn_eventModifyVelocity,yes,FUN_001b8b40,named
+0x001b8bb0,78,Engine,NotifyFallingHitWall,16,Controller,"Struct, Object",AController_eventNotifyFallingHitWall,yes,FUN_001b8bb0,named
+0x001b8c00,110,Engine,NotifyHitWall,16,Controller,"Struct, Object, returns Bool",AController_eventNotifyHitWall,yes,AController_eventNotifyHitWall,known before
+0x001b8c70,102,Engine,NotifyLanded,12,Controller,"Struct, returns Bool",AController_eventNotifyLanded,yes,FUN_001b8c70,named
+0x001c9ef0,320,Engine,GetDescriptionText,8,Info,"Str, returns Str",AInfo_eventGetDescriptionText,yes,FUN_001c9ef0,named
+0x001ca030,230,Engine,AcceptPlayInfoProperty,4,Info,"Str, returns Bool",AInfo_eventAcceptPlayInfoProperty,yes,FUN_001ca030,named
+0x001f8090,32,Engine,Generate,0,WarpZoneInfo,,AWarpZoneInfo_eventGenerate,yes,FUN_001f8090,named
+0x00200d50,78,Engine,DetourWeight,8,NavigationPoint,"Object, Float, returns Float",ANavigationPoint_eventDetourWeight,yes,FUN_00200d50,named
+0x00200da0,73,Engine,SpecialCost,8,NavigationPoint,"Object, Object, returns Int",ANavigationPoint_eventSpecialCost,yes,FUN_00200da0,named
+0x00200df0,66,Engine,AllowDetourTo,4,Controller,"Object, returns Bool",AController_eventAllowDetourTo,yes,FUN_00200df0,named
+0x00203730,48,Engine,BeginSubAction,4,MatSubAction,Object,UMatSubAction_eventBeginSubAction,,FUN_00203730,named
+0x00203760,48,Engine,EndAction,4,ActionPause,Object,UActionPause_eventEndAction,,FUN_00203760,named
+0x00203790,48,Engine,UpdateAction,4,ActionPause,Object,UActionPause_eventUpdateAction,,FUN_00203790,named
+0x002037c0,48,Engine,BeginAction,4,ActionPause,Object,UActionPause_eventBeginAction,,FUN_002037c0,named
+0x002092e0,168,Engine,SceneEnded,0,,,,,FUN_002092e0,refused: does more than call the event
+0x0020a7d0,308,Engine,SceneStarted,0,,,,,FUN_0020a7d0,refused: does more than call the event
+0x0020b160,70,Engine,TriggerEvent,12,Actor,"Name, Object, Object",AActor_eventTriggerEvent,yes,FUN_0020b160,named
+0x0020c2e0,32,Engine,RecoverFromBadStateCode,0,Actor,,AActor_eventRecoverFromBadStateCode,yes,FUN_0020c2e0,named
+0x0020c300,128,Engine,DemoPlaySound,28,Actor,"Object, Byte, Float, Bool, Float, Float, Bool",AActor_eventDemoPlaySound,yes,FUN_0020c300,named
+0x002195e0,155,Engine,AIHearSound,40,Controller,"Object, Int, Object, Struct, Struct, Bool",AController_eventAIHearSound,yes,FUN_002195e0,named
+0x00219680,133,Engine,ClientHearSound,40,PlayerController,"Object, Int, Object, Struct, Struct, Bool",APlayerController_eventClientHearSound,yes,APlayerController_eventClientHearSound,known before
+0x00219920,220,Engine,ServerValidationResponse,4,PlayerController,Str,APlayerController_eventServerValidationResponse,yes,FUN_00219920,named
+0x00219a00,48,Engine,RenderTexture,4,Actor,Object,AActor_eventRenderTexture,yes,FUN_00219a00,named
+0x0021c670,197,Engine,ServerCallback,8,Security,"Int, Str",ASecurity_eventServerCallback,yes,FUN_0021c670,named
+0x00221440,57,Engine,Notify,8,,,,,AnimNotify_Scripted_vt30,refused: a virtual method
+0x00260b20,39,Engine,VehicleStateReceived,0,,,,,ASVehicle_PostNetReceive,refused: a virtual method
+0x00260b60,39,Engine,SVehicleUpdateParams,0,,,,,ASVehicle_PostEditChange,refused: a virtual method
+0x002963b0,236,Engine,ConvertToFileType,4,StreamBase,"Str, returns Byte",UStreamBase_eventConvertToFileType,yes,FUN_002963b0,named
+0x002964a0,194,Engine,ConvertToFileExtension,8,StreamBase,"Byte, returns Str",UStreamBase_eventConvertToFileExtension,yes,FUN_002964a0,named
+0x00296570,397,Engine,ParseExtension,8,StreamBase,"out Str, returns Str",UStreamBase_eventParseExtension,yes,FUN_00296570,named
+0x00297a20,589,Engine,ParsePath,8,StreamBase,"Str, out Struct, returns Bool",UStreamBase_eventParsePath,yes,FUN_00297a20,named
+0x002c6fc0,61,IpDrv,Resolved,8,InternetLink,Struct,AInternetLink_eventResolved,,FUN_002c6fc0,named
+0x002c8790,311,IpDrv,GetMasterServer,8,MasterServerLink,"out Str, out Int",AMasterServerLink_eventGetMasterServer,,FUN_002c8790,named
+0x002cd2e0,184,IpDrv,Refresh,12,,,,,FUN_002cd2e0,refused: does more than call the event
+0x002cf410,299,Engine,ClientNetworkMessage,8,PlayerController,"Str, Str",APlayerController_eventClientNetworkMessage,yes,FUN_002cf410,named
+0x002d00d0,81,IpDrv,ReceivedBinary,8,TcpLink,"Int, Byte",ATcpLink_eventReceivedBinary,,FUN_002d00d0,named
+0x002d0370,155,IpDrv,Opened,0,,,,,ATcpLink_CheckConnectionAttempt,refused: does more than call the event
+0x002d1a00,220,IpDrv,ReceivedLine,4,TcpLink,Str,ATcpLink_eventReceivedLine,,FUN_002d1a00,named
+0x002d1ae0,220,IpDrv,ReceivedText,4,TcpLink,Str,ATcpLink_eventReceivedText,,FUN_002d1ae0,named
+0x002d7d40,95,IpDrv,ReceivedBinary,16,UdpLink,"Struct, Int, Byte",AUdpLink_eventReceivedBinary,,FUN_002d7d40,named
+0x002d7da0,207,IpDrv,ReceivedLine,12,UdpLink,"Struct, Str",AUdpLink_eventReceivedLine,,FUN_002d7da0,named
+0x002d7e70,207,IpDrv,ReceivedText,12,UdpLink,"Struct, Str",AUdpLink_eventReceivedText,,FUN_002d7e70,named
+0x002ea900,52,GUI,GetFocusedControl,0,,,,,FUN_002ea900,refused: two classes declare it
+0x002ea9e0,48,GUI,SetFocus,4,GUIComponent,Object,UGUIComponent_eventSetFocus,,FUN_002ea9e0,named
+0x002eaa10,48,GUI,MenuStateChange,4,GUIComponent,Byte,UGUIComponent_eventMenuStateChange,,FUN_002eaa10,named
+0x002eab70,66,GUI,GetFont,4,GUIFont,"Int, returns Object",UGUIFont_eventGetFont,,FUN_002eab70,named
+0x002ed420,338,GUI,Timer,4,,,,,FUN_002ed420,refused: the parameters differ
+0x002f3a30,333,Engine,CloseMenu,16,BaseGUIController,"Bool, Bool, Str, Str, returns Bool",UBaseGUIController_eventCloseMenu,yes,FUN_002f3a30,named
+0x002f3b80,230,GUI,GetMenuFont,4,GUIController,"Str, returns Object",UGUIController_eventGetMenuFont,,FUN_002f3b80,named
+0x002f5580,121,GUI,MoveFocused,32,GUIController,"Object, Int, Int, Int, Int, Float, Float, Float",UGUIController_eventMoveFocused,,FUN_002f5580,named
+0x002f5600,32,GUI,ClearDeleteStack,0,GUIController,,UGUIController_eventClearDeleteStack,,FUN_002f5600,named
+0x002f5620,52,GUI,ShowingTeaser,0,GUIController,returns Bool,UGUIController_eventShowingTeaser,,FUN_002f5620,named
+0x002f5660,32,GUI,EndTeaser,0,GUIController,,UGUIController_eventEndTeaser,,FUN_002f5660,named
+0x002f56c0,48,GUI,PlayAction,4,GUIComponent,Byte,UGUIComponent_eventPlayAction,,FUN_002f56c0,named
+0x002f56f0,61,GUI,EndAnimation,8,GUIComponent,"Object, Byte",UGUIComponent_eventEndAnimation,,FUN_002f56f0,named
+0x002f5730,52,GUI,PrevPage,0,GUIComponent,returns Bool,UGUIComponent_eventPrevPage,,FUN_002f5730,named
+0x002f5770,52,GUI,NextPage,0,GUIComponent,returns Bool,UGUIComponent_eventNextPage,,FUN_002f5770,named
+0x002f57b0,66,GUI,PrevControl,4,GUIComponent,"Object, returns Bool",UGUIComponent_eventPrevControl,,FUN_002f57b0,named
+0x002f5800,66,GUI,NextControl,4,GUIComponent,"Object, returns Bool",UGUIComponent_eventNextControl,,FUN_002f5800,named
+0x002f5850,73,GUI,DistributeXControllerEvent,8,GUIComponent,"Byte, Byte, returns Bool",UGUIComponent_eventDistributeXControllerEvent,,FUN_002f5850,named
+0x002f5ad0,71,GUI,Tick,4,GUIPage,Float,UGUIPage_eventTick,,FUN_002f5ad0,named
+0x00300e60,55,GUI,SetVisibility,4,GUIComponent,Bool,UGUIComponent_eventSetVisibility,,FUN_00300e60,named
+0x00300ea0,52,GUI,ItemCount,0,GUIListBase,returns Int,UGUIListBase_eventItemCount,,FUN_00300ea0,named
+0x00300f60,48,GUI,InitializeColumns,4,GUIMultiColumnList,Object,UGUIMultiColumnList_eventInitializeColumns,,FUN_00300f60,named
+0x00300f90,32,GUI,AlignThumb,0,GUIScrollBarBase,,UGUIScrollBarBase_eventAlignThumb,,FUN_00300f90,named
+0x00306840,142,Engine,ServerSetXUID,48,PlayerReplicationInfo,"Byte, Byte, Byte, Byte, Byte, Byte, Byte, Byte, Byte, Byte, Byte, Byte",APlayerReplicationInfo_eventServerSetXUID,,FUN_00306840,named
+0x003068d0,76,Engine,BeginFullQuery,4,PlayerStatCache,"out Object, returns Bool",UPlayerStatCache_eventBeginFullQuery,,FUN_003068d0,named
+0x00306920,52,GUI,getGameStart,0,GUIController,returns Object,UGUIController_eventgetGameStart,,FUN_00306920,named
+0x0030a080,220,Engine,ServerSetGamerTag,4,PlayerReplicationInfo,Str,APlayerReplicationInfo_eventServerSetGamerTag,,FUN_0030a080,named
+0x0030a160,326,GUI,setURLKeyValue,8,GameStartInfo,"Str, Str",UGameStartInfo_eventsetURLKeyValue,,FUN_0030a160,named
+0x00322f60,94,Engine,issueOrder,24,Order,"Object, Struct, Object, Object",UOrder_eventissueOrder,,FUN_00322f60,named
+0x00328e00,864,GUI,getGameStart,4,,,,,XBoxLiveManager_ConnectTo,refused: does more than call the event
+0x0032ae50,145,GUI,LadderQueryComplete,12,GUIController,Array,UGUIController_eventLadderQueryComplete,,FUN_0032ae50,named
+0x0032c6e0,112,GUI,AllowsControllerJoin,0,,,,,XboxDrv_XboxClient,refused: does more than call the event
