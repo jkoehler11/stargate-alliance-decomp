@@ -82,22 +82,22 @@ exception label, from a slot of the render interface, from a call in a proven bo
 | verdict | functions |
 |---|---:|
 | agrees | 734 |
-| differs | 144 |
+| differs | 145 |
 | emptied | 8 |
 | filled | 0 |
-| no evidence | 1934 |
-| **paired** | **2820** |
+| no evidence | 1935 |
+| **paired** | **2822** |
 
 | compared | agrees | differs | emptied | filled | no evidence |
 |---|---:|---:|---:|---:|---:|
-| the game against 3204 | 730 | 146 | 8 | 0 | 1932 |
-| the game against 3236 | 732 | 144 | 8 | 0 | 1932 |
-| the game against 3270 | 730 | 148 | 8 | 0 | 1930 |
-| the game against 3323 | 726 | 151 | 8 | 0 | 1931 |
-| the game against 3339 | 723 | 154 | 8 | 0 | 1931 |
-| the game against 3355 | 722 | 155 | 8 | 0 | 1931 |
-| the game against 3369 | 721 | 156 | 8 | 0 | 1931 |
-| the game against 3236, the function next in size | 14 | 1097 | 8 | 1 | 1699 |
+| the game against 3204 | 730 | 147 | 8 | 0 | 1933 |
+| the game against 3236 | 732 | 145 | 8 | 0 | 1933 |
+| the game against 3270 | 730 | 149 | 8 | 0 | 1931 |
+| the game against 3323 | 726 | 152 | 8 | 0 | 1932 |
+| the game against 3339 | 723 | 155 | 8 | 0 | 1932 |
+| the game against 3355 | 722 | 156 | 8 | 0 | 1932 |
+| the game against 3369 | 721 | 157 | 8 | 0 | 1932 |
+| the game against 3236, the function next in size | 14 | 1099 | 8 | 1 | 1699 |
 | stock 3236 against 3204, changed code | 1140 | 13 | 0 | 0 | 1186 |
 | stock 3236 against 3204, unchanged code | 460 | 0 | 0 | 0 | 3003 |
 | stock 3236 against 3270, changed code | 1090 | 11 | 0 | 0 | 1123 |
@@ -113,7 +113,7 @@ exception label, from a slot of the render interface, from a call in a proven bo
 
 | `differs` by | on both sides | only in the game | only in 3236 |
 |---|---:|---:|---:|
-| string | 27 | 57 | 22 |
+| string | 27 | 58 | 22 |
 | float | 22 | 17 | 9 |
 
 | floats in 3236 | floats here | functions |
@@ -288,11 +288,11 @@ Controls:
 | before this | same | same, loops for two rounds | same, other layout | not shown |
 |---|---:|---:|---:|---:|
 | constants agree | 119 | 23 | 5 | 587 |
-| constants differ | 2 | 0 | 0 | 150 |
+| constants differ | 2 | 0 | 0 | 151 |
 | no constants, fields agree | 225 | 48 | 4 | 188 |
 | no constants, fields differ | 1 | 1 | 1 | 85 |
-| neither | 1093 | 54 | 26 | 208 |
-| **all** | 1440 | 126 | 36 | 1218 |
+| neither | 1093 | 54 | 26 | 209 |
+| **all** | 1440 | 126 | 36 | 1220 |
 
 | not shown because | pairs |
 |---|---:|
@@ -300,15 +300,15 @@ Controls:
 | too many paths | 288 |
 | stack not followed | 183 |
 | instruction not modelled | 47 |
-| switch | 25 |
+| switch | 27 |
 
 | control | right | wrong | not shown |
 |---|---:|---:|---:|
 | links with the known partners hidden | 66 | 0 |  |
 | the next function of the class, over three steps |  | 7 |  |
-| the next function of the class, three steps or fewer |  | 36 | 2243 |
+| the next function of the class, three steps or fewer |  | 36 | 2245 |
 | of these two, only with another layout |  | 4 |  |
-| pairs whose constants differ |  | 1 | 145 |
+| pairs whose constants differ |  | 1 | 146 |
 | linked C library functions, against their signature | 15 | 0 |  |
 
 | functions linked by a call from a proven body | 622 |

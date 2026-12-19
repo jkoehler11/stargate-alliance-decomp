@@ -45,7 +45,7 @@ Cache,0x004dca50,6,0x0005e0af 0x0005e0cf 0x0011f5f7 0x0014b27f 0x0014b568 0x0014
                                                         Function      usec/tick   calls/tick,0x004de2b0,1,0x00066fe5,FUN_00066fb0
 %s (%s): Names=%i (%iK/%iK) Imports=%i (%iK) Exports=%i (%iK) Gen=%i Lazy=%i,0x004dfcb0,1,0x00072339,UObject_StaticExec
 %i Objects (%.3fM / %.3fM),0x004dfdbc,1,0x00072124,UObject_StaticExec
-SavePath,0x004e1c9c,1,0x0007e9a6,no committed function
+SavePath,0x004e1c9c,1,0x0007e9a6,USystem_StaticConstructor
 Memory available: Phys=%iK/%iK Pagef=%iK/%iK Virt=%iK/%iK,0x004e1f80,1,0x0007efa3,USystem_Exec
 ..\UserLogs\,0x004e2470,2,0x000803ce 0x00080408,AFileLog_execOpenLog
 ..\UserLogs,0x004e248c,1,0x000803ba,AFileLog_execOpenLog
@@ -104,8 +104,8 @@ Title/songname/content description,0x00522940,1,0x00296cff,FUN_00296720
 Lyricist/Text writer,0x00522a00,1,0x00296bbf,FUN_00296720
 Album/Movie/Show title,0x00522c6c,1,0x00296768,FUN_00296720
 ..\Saves\,0x00523374,1,0x002989f9,AGameInfo_execDeletePackage
-Creating new BLUR vertex shader...GlobalMem: %d/%d,0x00528418,1,0x002aec0e,FUN_002ae4e0
-Creating new 1P BUMPSPEC vertex shader ...GlobalMem: %d/%d,0x00528658,1,0x002ae957,FUN_002ae4e0
+Creating new BLUR vertex shader...GlobalMem: %d/%d,0x00528418,1,0x002aec0e,UD3DRenderDevice_GetVertexShader
+Creating new 1P BUMPSPEC vertex shader ...GlobalMem: %d/%d,0x00528658,1,0x002ae957,UD3DRenderDevice_GetVertexShader
 %s/%s,0x0052a8f6,0,,
 [SDS - created PixelShader!! GlobalMem: %d/%d,0x0052c5e0,1,0x002c0ac8,ShaderCompilePixel
 GET %s HTTP/1.1,0x0052c8f0,1,0x002c20de,Core_UnTemplate

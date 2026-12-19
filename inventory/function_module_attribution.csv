@@ -8456,13 +8456,13 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002ae340,D3DRenderDevice_vt33,15,D3DDrv,D3DDrv,assert,,0,,,
 0x002ae350,D3DRenderDevice_vt38,108,D3DDrv,D3DDrv,assert,,0,,,
 0x002ae3e0,D3DRenderDevice_vt49,83,D3DDrv,D3DDrv,assert,,0,,,
-0x002ae4e0,FUN_002ae4e0,2309,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002ae3e0
+0x002ae4e0,UD3DRenderDevice_GetVertexShader,2309,D3DDrv,D3DDrv,assert,,0,,,
 0x002aee30,D3DRenderDevice_vt47,13,D3DDrv,D3DDrv,assert,,0,,,
 0x002aee40,D3DRenderDevice_vt36,57,D3DDrv,D3DDrv,assert,,0,,,
 0x002aee80,FUN_002aee80,292,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002aee40
 0x002aefb0,D3DDrv_D3DRenderDevice,434,D3DDrv,D3DDrv,assert,,0,,,
-0x002af170,FUN_002af170,189,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002aefb0
-0x002af230,FUN_002af230,2711,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002aefb0
+0x002af170,FUN_002af170,189,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002af230
+0x002af230,UD3DRenderDevice_GetPixelShader,2711,D3DDrv,D3DDrv,assert,,0,,,
 0x002afda0,FUN_002afda0,564,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002b0050
 0x002b0050,UD3DRenderDevice_StaticConstructor,1169,D3DDrv,D3DDrv,assert,,0,,,
 0x002b04f0,UD3DRenderDevice_UnSetRes,247,D3DDrv,D3DDrv,assert,,0,,,
@@ -8479,68 +8479,68 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002b3b30,ctor_D3DRenderDevice,324,D3DDrv,D3DDrv,assert,,0,,,
 0x002b3c80,D3DDrv_D3DRenderDevice,180,D3DDrv,D3DDrv,assert,,0,,,
 0x002b3d40,FUN_002b3d40,60,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3d80,FUN_002b3d80,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3da0,FUN_002b3da0,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3dc0,FUN_002b3dc0,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3de0,FUN_002b3de0,41,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3e10,FUN_002b3e10,41,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3e40,FUN_002b3e40,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3e60,FUN_002b3e60,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3e80,FUN_002b3e80,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3ea0,FUN_002b3ea0,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3ec0,FUN_002b3ec0,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3ee0,FUN_002b3ee0,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3f00,FUN_002b3f00,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3f20,FUN_002b3f20,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3f40,FUN_002b3f40,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3f60,FUN_002b3f60,41,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3f90,FUN_002b3f90,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3fb0,FUN_002b3fb0,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b3fd0,FUN_002b3fd0,41,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b4000,FUN_002b4000,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b4020,FUN_002b4020,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b4040,FUN_002b4040,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b4060,FUN_002b4060,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b4080,FUN_002b4080,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b40a0,FUN_002b40a0,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b40c0,FUN_002b40c0,41,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b40f0,FUN_002b40f0,41,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b4120,FUN_002b4120,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b4140,FUN_002b4140,41,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b4170,FUN_002b4170,41,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b41a0,FUN_002b41a0,41,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b41d0,FUN_002b41d0,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b41f0,FUN_002b41f0,41,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b4220,FUN_002b4220,41,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b4250,FUN_002b4250,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b4270,FUN_002b4270,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b4290,FUN_002b4290,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b42b0,FUN_002b42b0,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b42d0,FUN_002b42d0,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b42f0,FUN_002b42f0,28,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
-0x002b4310,FUN_002b4310,28,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b4330,FUN_002b4330,28,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b4350,FUN_002b4350,28,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b4370,FUN_002b4370,28,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b4390,FUN_002b4390,41,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b43c0,FUN_002b43c0,41,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b43f0,FUN_002b43f0,28,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b4410,FUN_002b4410,41,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b4440,FUN_002b4440,41,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b4470,FUN_002b4470,28,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b4490,FUN_002b4490,41,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b44c0,FUN_002b44c0,28,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b44e0,FUN_002b44e0,28,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b4500,FUN_002b4500,28,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b4520,FUN_002b4520,28,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b4540,FUN_002b4540,28,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b4560,FUN_002b4560,28,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b4580,FUN_002b4580,28,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b45a0,FUN_002b45a0,28,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b45c0,FUN_002b45c0,28,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b45e0,FUN_002b45e0,28,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b4600,FUN_002b4600,116,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
-0x002b4680,FUN_002b4680,41,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b3d80,FD3DPixelShader_Terrain3Layer,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b3da0,FD3DPixelShader_Terrain3Layer_ps14,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b3dc0,FD3DPixelShader_Terrain4Layer,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b3de0,FD3DVertexShader_Slum,41,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b3e10,FD3DVertexShader_Blur,41,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b3e40,FD3DPixelShader_Blur,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b3e60,FD3DPixelShader_ShadowBlur,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b3e80,FD3DPixelShader_BloomSelect,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b3ea0,FD3DPixelShader_EmissiveSelect,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b3ec0,FD3DPixelShader_EmissiveSelectBlur,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b3ee0,FD3DPixelShader_LuminanceTransform,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b3f00,FD3DPixelShader_Mask,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b3f20,FD3DPixelShader_MaskedOpacity,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b3f40,FD3DPixelShader_MotionBlur,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b3f60,FD3DVertexShader_Refraction,41,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b3f90,FD3DPixelShader_AnisotropicBump,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b3fb0,FD3DPixelShader_Anisotropic,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b3fd0,FD3DVertexShader_Distortion,41,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b4000,FD3DPixelShader_Distortion,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b4020,FD3DPixelShader_Distortion_ps14,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b4040,FD3DPixelShader_AdditiveDistortion,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b4060,FD3DPixelShader_SubtractiveDistortion,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b4080,FD3DPixelShader_ModulatedDistortion,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b40a0,FD3DPixelShader_Simple,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b40c0,FD3DVertexShader_Bump_fallback_dir,41,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b40f0,FD3DVertexShader_Bump_fallback_point,41,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b4120,FD3DPixelShader_Bump,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b4140,FD3DVertexShader_Bump_4P,41,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b4170,FD3DVertexShader_Bump_2D_2P,41,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b41a0,FD3DVertexShader_Bump_1D_3P,41,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b41d0,FD3DPixelShader_Bump_ps14,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b41f0,FD3DVertexShader_BumpSpecular_1P,41,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b4220,FD3DVertexShader_BumpSpecular_1D,41,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b4250,FD3DPixelShader_BumpSpecular16_ps14,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b4270,FD3DPixelShader_BumpSpecular32_ps14,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b4290,FD3DPixelShader_BumpSpecular64_ps14,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b42b0,FD3DPixelShader_BumpSpecular128_ps14,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b42d0,FD3DPixelShader_BumpSpecular256_ps14,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b42f0,FD3DPixelShader_BumpSpecular16,28,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
+0x002b4310,FD3DPixelShader_BumpSpecular32,28,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b4330,FD3DPixelShader_BumpSpecular64,28,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b4350,FD3DPixelShader_BumpSpecular128,28,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b4370,FD3DPixelShader_BumpSpecular256,28,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b4390,FD3DVertexShader_BumpBSP_1P,41,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b43c0,FD3DVertexShader_BumpBSP_3P,41,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b43f0,FD3DPixelShader_BumpBSP,28,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b4410,FD3DVertexShader_BSPLightmap_col,41,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b4440,FD3DVertexShader_BSPLightmap,41,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b4470,FD3DPixelShader_BSPLightmap,28,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b4490,FD3DVertexShader_BumpSpecularBSP,41,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b44c0,FD3DPixelShader_BumpSpecularBSP16_ps14,28,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b44e0,FD3DPixelShader_BumpSpecularBSP32_ps14,28,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b4500,FD3DPixelShader_BumpSpecularBSP64_ps14,28,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b4520,FD3DPixelShader_BumpSpecularBSP128_ps14,28,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b4540,FD3DPixelShader_BumpSpecularBSP256_ps14,28,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b4560,FD3DPixelShader_BumpSpecularBSP16,28,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b4580,FD3DPixelShader_BumpSpecularBSP32,28,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b45a0,FD3DPixelShader_BumpSpecularBSP64,28,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b45c0,FD3DPixelShader_BumpSpecularBSP128,28,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b45e0,FD3DPixelShader_BumpSpecularBSP256,28,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b4600,FD3DVertexShader_Shield,116,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
+0x002b4680,FD3DVertexShader_ShadowPass,41,(other named),Core,propagated,locality,1,1.00,0.500,0x002b4970
 0x002b46b0,FUN_002b46b0,72,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
 0x002b4700,FUN_002b4700,125,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970
 0x002b4780,FUN_002b4780,496,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4970

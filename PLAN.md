@@ -26043,3 +26043,18 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **The renderer's settings.** `UD3DRenderDevice_StaticConstructor` is in the map now, and against 3236 it registers two more options:
   `UseXBoxFSAA` and `UseMiniCommit` (`docs/systems/FORK_NATIVE.md`, *The renderer*).
 - **Measured.** **12,233 of 17,530 (69.78%)** named. 2,820 pairs with 3236, 1,602 of them proven the same.
+
+### Execution notes (2026-12-19, the renderer's shaders have names)
+
+- **Task.** About 70 of the renderer's unnamed bodies each compile one shader text, and nothing said which shader is which.
+- **Found.** The script class `PixelShaderMaterial` declares the enums `EPixelShader` and `EUniqueVertexShader`, and the renderer's two shader
+  lookups switch on exactly those values. So every case has its name in the shipped `Engine.u`.
+- **The change.** `tools/shader-names.py` names 62 constructors and the two lookups, `UD3DRenderDevice_GetPixelShader` and
+  `UD3DRenderDevice_GetVertexShader`. Table and reading: `docs/systems/RENDERER.md`, *The shaders, by name*.
+- **Dead code.** 22 of the 62 need pixel shader 1.4, and the console has 1.1. Five types, three of the blended distortions among them, have no other
+  program and draw without a pixel shader.
+- **Corrected.** The image holds 63 shader programs, not 60. The scan missed the three terrain programs, and `docs/NATIVE_NOTES.md` had read
+  that gap as two ids without a program.
+- **Controls.** Blend operations, highlight powers and log lines agree with the enum names, and the terrain programs are the three in UT2004's
+  own `D3DDrv.dll`. None disagrees.
+- **Measured.** **12,297 of 17,530 (70.15%)** named.

@@ -710,8 +710,8 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052bbf8,0x0052bbf8,29,0x002b5680,FD3DRenderInterface_SetStencilOp,285,mapped,,yes,FUN_002bb740,FUN,,,mapped-named
 0x0052bbf8,0x0052bbf8,30,0x002b57a0,,,gap,body,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,31,0x002b6c60,FD3DRenderInterface_SetZBias,85,mapped,,yes,FUN_002bb740,FUN,,,mapped-named
-0x0052bbf8,0x0052bbf8,32,0x002b6cc0,FD3DRenderInterface_SetVertexStreams,686,mapped,,yes,FUN_002bb790 FUN_002ae4e0 FUN_002bb770 FUN_002ae2d0 FUN_002bf900 D3DDrv_D3DResource,FUN D3DDrv,FD3DVertexStream,,mapped-named
-0x0052bbf8,0x0052bbf8,33,0x002b6f70,FD3DRenderInterface_SetDynamicStream,618,mapped,,yes,FUN_002c1090 D3DDrv_D3DResource FUN_002bb790 FUN_002ae4e0 FUN_002bb770,FUN D3DDrv,new,,mapped-named
+0x0052bbf8,0x0052bbf8,32,0x002b6cc0,FD3DRenderInterface_SetVertexStreams,686,mapped,,yes,FUN_002bb790 UD3DRenderDevice_GetVertexShader FUN_002bb770 FUN_002ae2d0 FUN_002bf900 D3DDrv_D3DResource,FUN UD3DRenderDevice D3DDrv,FD3DVertexStream,,mapped-named
+0x0052bbf8,0x0052bbf8,33,0x002b6f70,FD3DRenderInterface_SetDynamicStream,618,mapped,,yes,FUN_002c1090 D3DDrv_D3DResource FUN_002bb790 UD3DRenderDevice_GetVertexShader FUN_002bb770,FUN D3DDrv UD3DRenderDevice,new,,mapped-named
 0x0052bbf8,0x0052bbf8,34,0x002b71e0,FD3DRenderInterface_SetIndexBuffer,445,mapped,,yes,FUN_002ae2d0 FUN_002c04d0 D3DDrv_D3DResource FUN_002bb7b0,FUN D3DDrv,new,,mapped-named
 0x0052bbf8,0x0052bbf8,35,0x002b73a0,FD3DRenderInterface_SetDynamicIndexBuffer,441,mapped,,yes,FUN_002c1100 D3DDrv_D3DResource FUN_002bb7b0,FUN D3DDrv,new,,mapped-named
 0x0052bbf8,0x0052bbf8,36,0x002b7560,D3DDrv_D3DRenderInterface,1334,mapped,,yes,appAssertFailed FUN_002b5c20 FUN_002bb740 D3DDrv_D3DRenderState FUN_002bc350 _D3DDevice_DrawIndexedVertices@12,FUN D3DDrv,,,mapped-named
