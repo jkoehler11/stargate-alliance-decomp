@@ -127,7 +127,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x004d2e58,0x004d2e58,16,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
 0x004d2e58,0x004d2e58,17,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
 0x004d2e58,0x004d2e58,18,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
-0x004d2e58,0x004d2e58,19,0x00020f00,FUN_00020f00,1,stub,,,,,,,stub
+0x004d2e58,0x004d2e58,19,0x00020f00,UNullRenderDevice_StaticConstructor,1,stub,,,,,,,stub
 0x004d2e58,0x004d2e58,20,0x00016f40,FUN_00016f40,11,mapped,,no,,,,0x0052d7d0,mapped-unnamed
 0x004d2e58,0x004d2e58,21,0x00016f50,FUN_00016f50,4,stub,,,,,,,stub
 0x004d2e58,0x004d2e58,22,0x000340c0,appMallocBeforeInit,29,mapped,,yes,FUN_000574d0,FUN,appMalloc,,mapped-named
@@ -180,9 +180,9 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x004f7070,0x004f7070,1,0x00018b70,FUN_00018b70,5,stub,,,,,,,stub
 0x004f7070,0x004f7070,2,0x000e2770,FUN_000e2770,555,mapped,,no,Engine_UnTrace FUN_000ad530,Engine FUN,,,mapped-unnamed
 0x004f7070,0x004f7070,3,0x000e29a0,,,gap,body,,,,,,gap-head
-0x004f7070,0x004f7070,4,0x00020f00,FUN_00020f00,1,stub,,,,,,,stub
-0x004f7070,0x004f7070,5,0x00020f00,FUN_00020f00,1,stub,,,,,,,stub
-0x004f7070,0x004f7070,6,0x00020f00,FUN_00020f00,1,stub,,,,,,,stub
+0x004f7070,0x004f7070,4,0x00020f00,UNullRenderDevice_StaticConstructor,1,stub,,,,,,,stub
+0x004f7070,0x004f7070,5,0x00020f00,UNullRenderDevice_StaticConstructor,1,stub,,,,,,,stub
+0x004f7070,0x004f7070,6,0x00020f00,UNullRenderDevice_StaticConstructor,1,stub,,,,,,,stub
 0x004f7070,0x004f7070,7,0x000e60f0,,,gap,body,,,,,,gap-head
 0x004f7070,0x004f7070,8,0x001ddf20,,,gap,island,,,,,,gap-head
 0x004f7070,0x004f7070,9,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
@@ -296,7 +296,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x00516fa8,0x00516fa8,9,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x00516fd4,0x00516fd4,0,0x001ddd80,FUN_001ddd80,33,mapped,,no,FUN_001d4cf0,FUN,,,mapped-unnamed
 0x00516fd4,0x00516fd4,1,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
-0x00516fd4,0x00516fd4,2,0x001d9fa0,FUN_001d9fa0,1880,mapped,,no,Engine_UnMaterial FUN_0016d990 Core_UnObjBas FUN_00085ea0 ctor_FSolidColorTexture FUN_00086c50,Engine FUN Core ctor,Engine,,mapped-unnamed
+0x00516fd4,0x00516fd4,2,0x001d9fa0,FUN_001d9fa0,1880,mapped,,no,Engine_UnMaterial UProxyBitmapMaterial_InitializePrivateStaticClass Core_UnObjBas FUN_00085ea0 ctor_FSolidColorTexture FUN_00086c50,Engine UProxyBitmapMaterial Core FUN,Engine,,mapped-unnamed
 0x00516fd4,0x00516fd4,3,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
 0x00516fd4,0x00516fd4,4,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x00516fd4,0x00516fd4,5,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
@@ -305,12 +305,12 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x00516fd4,0x00516fd4,8,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x00516fd4,0x00516fd4,9,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x00516fd4,0x00516fd4,10,0x001d5510,FUN_001d5510,2854,mapped,,no,FUN_001f1740 FUN_000ab120 FUN_001d41b0 FUN_001cb420 FUN_001dd9f0 FUN_000f9470,FUN,,0x005170f4,mapped-unnamed
-0x00516fd4,0x00516fd4,11,0x001d6040,FUN_001d6040,862,mapped,,no,FUN_000c8010 Engine_UnParticleSystem FUN_0018d640 Engine_UnActor FUN_000cd080 Engine_UnFluidSurface,FUN Engine,Engine,0x005170f4,mapped-unnamed
+0x00516fd4,0x00516fd4,11,0x001d6040,FUN_001d6040,862,mapped,,no,FUN_000c8010 Engine_UnParticleSystem AEmitter_InitializePrivateStaticClass Engine_UnActor ABrush_InitializePrivateStaticClass Engine_UnFluidSurface,FUN Engine AEmitter ABrush,Engine,0x005170f4,mapped-unnamed
 0x00516fd4,0x00516fd4,12,0x001d4d00,FUN_001d4d00,8,stub,,,,,,,stub
 0x00516fd4,0x00516fd4,13,0x001d63a0,FUN_001d63a0,296,mapped,,no,FUN_000f9470,FUN,,0x005170f4,mapped-unnamed
 0x005170f4,0x005170f4,0,0x001dddf0,FUN_001dddf0,33,mapped,,no,FUN_001d4d10,FUN,,,mapped-unnamed
 0x005170f4,0x005170f4,1,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
-0x005170f4,0x005170f4,2,0x001da840,FUN_001da840,1573,mapped,,no,FUN_000f9470 FUN_001d9fa0 Engine_UnMaterial FUN_0016d990 Core_UnObjBas FUN_00085ea0,FUN Engine Core ctor,Engine,,mapped-unnamed
+0x005170f4,0x005170f4,2,0x001da840,FUN_001da840,1573,mapped,,no,FUN_000f9470 FUN_001d9fa0 Engine_UnMaterial UProxyBitmapMaterial_InitializePrivateStaticClass Core_UnObjBas FUN_00085ea0,FUN Engine UProxyBitmapMaterial Core,Engine,,mapped-unnamed
 0x005170f4,0x005170f4,3,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
 0x005170f4,0x005170f4,4,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
 0x005170f4,0x005170f4,5,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
@@ -319,7 +319,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x005170f4,0x005170f4,8,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x005170f4,0x005170f4,9,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x005170f4,0x005170f4,10,0x001d5510,FUN_001d5510,2854,mapped,,no,FUN_001f1740 FUN_000ab120 FUN_001d41b0 FUN_001cb420 FUN_001dd9f0 FUN_000f9470,FUN,,0x00516fd4,mapped-unnamed
-0x005170f4,0x005170f4,11,0x001d6040,FUN_001d6040,862,mapped,,no,FUN_000c8010 Engine_UnParticleSystem FUN_0018d640 Engine_UnActor FUN_000cd080 Engine_UnFluidSurface,FUN Engine,Engine,0x00516fd4,mapped-unnamed
+0x005170f4,0x005170f4,11,0x001d6040,FUN_001d6040,862,mapped,,no,FUN_000c8010 Engine_UnParticleSystem AEmitter_InitializePrivateStaticClass Engine_UnActor ABrush_InitializePrivateStaticClass Engine_UnFluidSurface,FUN Engine AEmitter ABrush,Engine,0x00516fd4,mapped-unnamed
 0x005170f4,0x005170f4,12,0x001d4d00,FUN_001d4d00,8,stub,,,,,,,stub
 0x005170f4,0x005170f4,13,0x001d63a0,FUN_001d63a0,296,mapped,,no,FUN_000f9470,FUN,,0x00516fd4,mapped-unnamed
 0x005170f4,0x005170f4,14,0x001d64d0,FUN_001d64d0,1665,mapped,,no,FUN_00021540 FUN_000215c0 FUN_00021130 FUN_000fdf50 FUN_001d3ec0 FUN_001d3e20,FUN,,,mapped-unnamed
@@ -517,8 +517,8 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0051a810,0x0051a810,47,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x0051a810,0x0051a810,48,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x0051a810,0x0051a810,49,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
-0x0051a810,0x0051a810,50,0x00020f00,FUN_00020f00,1,stub,,,,,,,stub
-0x0051a810,0x0051a810,51,0x00020f00,FUN_00020f00,1,stub,,,,,,,stub
+0x0051a810,0x0051a810,50,0x00020f00,UNullRenderDevice_StaticConstructor,1,stub,,,,,,,stub
+0x0051a810,0x0051a810,51,0x00020f00,UNullRenderDevice_StaticConstructor,1,stub,,,,,,,stub
 0x0051a810,0x0051a810,52,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x0051a810,0x0051a810,53,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x0051a810,0x0051a810,54,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
@@ -634,7 +634,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0051ffd8,0x0051ffd8,12,0x00279dc0,,,gap,body,,,,,,gap-head
 0x0051ffd8,0x0051ffd8,13,0x00279dd0,,,gap,body,,,,,,gap-head
 0x0051ffd8,0x0051ffd8,14,0x0027b300,FUN_0027b300,60,mapped,,no,,,,,mapped-unnamed
-0x0051ffd8,0x0051ffd8,15,0x0027b370,Engine_UnTex,1882,mapped,,yes,UObject_GetPathName FUN_000574d0 FUN_00161e90 FUN_0011f800 appAssertFailed,UObject FUN,WARNING: Texture [%s] is corrupted.,,mapped-named
+0x0051ffd8,0x0051ffd8,15,0x0027b370,Engine_UnTex,1882,mapped,,yes,UObject_GetPathName FUN_000574d0 Cast_UGameEngine FUN_0011f800 appAssertFailed,UObject FUN Cast,WARNING: Texture [%s] is corrupted.,,mapped-named
 0x0051ffd8,0x0051ffd8,16,0x0027b340,,,gap,body,,,,,,gap-head
 0x0051ffd8,0x0051ffd8,17,0x00279de0,,,gap,island,,,,,,gap-head
 0x00520248,0x00520248,0,0x00279e40,,,gap,body,,,,,,gap-head
@@ -702,7 +702,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052bbf8,0x0052bbf8,21,0x002b5550,FD3DRenderInterface_SetGlobalColor,46,mapped,,yes,FUN_002bb740,FUN,,,mapped-named
 0x0052bbf8,0x0052bbf8,22,0x002b5580,,,gap,body,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,23,0x002b9d70,,,gap,no-close,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,24,0x002b95e0,FUN_002b95e0,202,mapped,,no,FUN_00178df0 FUN_002aa5b0,FUN,,,mapped-unnamed
+0x0052bbf8,0x0052bbf8,24,0x002b95e0,FUN_002b95e0,202,mapped,,no,Cast_UPixelShaderMaterial Cast_UModifier,Cast,,,mapped-unnamed
 0x0052bbf8,0x0052bbf8,25,0x002b5390,,,outside,,,,,,,outside
 0x0052bbf8,0x0052bbf8,26,0x002b5620,,,gap,body,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,27,0x002b5650,,,gap,body,,,,,,gap-head
@@ -805,12 +805,12 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052d3e8,0x0052d3e8,16,0x002c4c20,,,gap,body,,,,,,gap-head
 0x0052d3e8,0x0052d3e8,17,0x002c4c60,,,gap,body,,,,,,gap-head
 0x0052d3e8,0x0052d3e8,18,0x000ea7f0,FUN_000ea7f0,3,stub,,,,,,,stub
-0x0052d3e8,0x0052d3e8,19,0x00020f00,FUN_00020f00,1,stub,,,,,,,stub
+0x0052d3e8,0x0052d3e8,19,0x00020f00,UNullRenderDevice_StaticConstructor,1,stub,,,,,,,stub
 0x0052d3e8,0x0052d3e8,20,0x000bd360,MeshInstance_vt86,3,stub,,,,,,,stub
-0x0052d3e8,0x0052d3e8,21,0x00020f00,FUN_00020f00,1,stub,,,,,,,stub
-0x0052d3e8,0x0052d3e8,22,0x00020f00,FUN_00020f00,1,stub,,,,,,,stub
-0x0052d3e8,0x0052d3e8,23,0x00020f00,FUN_00020f00,1,stub,,,,,,,stub
-0x0052d3e8,0x0052d3e8,24,0x00020f00,FUN_00020f00,1,stub,,,,,,,stub
+0x0052d3e8,0x0052d3e8,21,0x00020f00,UNullRenderDevice_StaticConstructor,1,stub,,,,,,,stub
+0x0052d3e8,0x0052d3e8,22,0x00020f00,UNullRenderDevice_StaticConstructor,1,stub,,,,,,,stub
+0x0052d3e8,0x0052d3e8,23,0x00020f00,UNullRenderDevice_StaticConstructor,1,stub,,,,,,,stub
+0x0052d3e8,0x0052d3e8,24,0x00020f00,UNullRenderDevice_StaticConstructor,1,stub,,,,,,,stub
 0x0052d7d0,0x0052d7d0,0,0x002c74f0,FUN_002c74f0,33,mapped,,no,FUN_002c7520,FUN,,,mapped-unnamed
 0x0052d7d0,0x0052d7d0,1,0x002c6930,,,gap,body,,,,,,gap-head
 0x0052d7d0,0x0052d7d0,2,0x00019240,FUN_00019240,78,mapped,,no,,,,0x004d2e58,mapped-unnamed
@@ -830,7 +830,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052d7d0,0x0052d7d0,16,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
 0x0052d7d0,0x0052d7d0,17,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
 0x0052d7d0,0x0052d7d0,18,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
-0x0052d7d0,0x0052d7d0,19,0x00020f00,FUN_00020f00,1,stub,,,,,,,stub
+0x0052d7d0,0x0052d7d0,19,0x00020f00,UNullRenderDevice_StaticConstructor,1,stub,,,,,,,stub
 0x0052d7d0,0x0052d7d0,20,0x00016f40,FUN_00016f40,11,mapped,,no,,,,0x004d2e58,mapped-unnamed
 0x0052d7d0,0x0052d7d0,21,0x00016f50,FUN_00016f50,4,stub,,,,,,,stub
 0x0052d7d0,0x0052d7d0,22,0x002c56b0,FUN_002c56b0,280,mapped,,no,FArray_Realloc,FArray,,,mapped-unnamed

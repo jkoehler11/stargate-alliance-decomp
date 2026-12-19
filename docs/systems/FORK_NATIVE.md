@@ -11,15 +11,15 @@ A third, of what the bodies do, is in [the section after it](#which-bodies-do-th
 
 ## The result
 
-2,398 functions of the game have a known counterpart in 3236. Three comparisons look at them, each at what the one before cannot see:
+2,820 functions of the game have a known counterpart in 3236. Three comparisons look at them, each at what the one before cannot see:
 
-* **Constants.** 872 hold something to compare. 142 differ in a string or a float, 8 are emptied (they only return here and
-  have a body in 3236), 722 agree.
-* **Fields.** Of the 1,526 without a constant, 465 use the same object fields and 88 do not.
-* **Logic.** 1,195 functions do the same as in 3236 on every path that was followed. That settles 767 of the 973 that neither constants nor
+* **Constants.** 886 hold something to compare. 144 differ in a string or a float, 8 are emptied (they only return here and
+  have a body in 3236), 734 agree.
+* **Fields.** Of the 1,934 without a constant, 465 use the same object fields and 88 do not.
+* **Logic.** 1,602 functions do the same as in 3236 on every path that was followed, 410 of them made by the class macros. That settles 1,173 of the 1,381 that neither constants nor
   fields could decide.
 
-**206 stay open.** They have no constants, no fields and no proof.
+**208 stay open.** They have no constants, no fields and no proof.
 
 **`agrees` does not mean unchanged; only `same` in the logic comparison says that.** Between two stock builds the rule sees 11 to 43 functions out of two thousand or more whose
 instructions differ, so most changes leave these constants alone. A `differs` is worth reading; an `agrees` is not a licence to
@@ -43,7 +43,7 @@ copy the stock body.
 
 ## The renderer
 
-`D3DDrv` is 3236's renderer, built for the Xbox. 27 of its functions have a counterpart: 10 agree, 8 differ and 9 hold no evidence.
+`D3DDrv` is 3236's renderer, built for the Xbox. 30 of its functions have a counterpart: 10 agree, 9 differ and 11 hold no evidence.
 
 * The material setup for shader, simple, terrain and projector materials agrees, and so do vertex streams and index buffers.
 * The interface the engine draws through has 65 slots. 3236's has 33. The 3236 methods keep their order, with new ones between
@@ -51,6 +51,13 @@ copy the stock body.
 * Every cached render state has a number one higher than in 3236, so the game caches one more state before the first of them.
 * The statistics count back-buffer copies and commits, which 3236 does not have.
 * The device's console commands can list and launch maps.
+
+**Perception added two settings to the renderer.** `UD3DRenderDevice_StaticConstructor` (`0x002b0050`) registers the options of the render device.
+It has the 21 of 3236 and two more:
+
+* `UseXBoxFSAA` is edge smoothing. The device is then created with multisample type `0x1121` in place of `0x11`. The shipped `Default.ini` turns it off.
+* `UseMiniCommit` gives a draw a shorter update of the render state (`0x002bd6f0`) when two counters of the renderer are equal and not zero.
+  No shipped `.ini` file turns it on.
 
 ## How bodies are compared
 
@@ -74,23 +81,23 @@ exception label, from a slot of the render interface, from a call in a proven bo
 <!-- generated:stock-native-diff -->
 | verdict | functions |
 |---|---:|
-| agrees | 722 |
-| differs | 142 |
+| agrees | 734 |
+| differs | 144 |
 | emptied | 8 |
 | filled | 0 |
-| no evidence | 1526 |
-| **paired** | **2398** |
+| no evidence | 1934 |
+| **paired** | **2820** |
 
 | compared | agrees | differs | emptied | filled | no evidence |
 |---|---:|---:|---:|---:|---:|
-| the game against 3204 | 719 | 143 | 8 | 0 | 1524 |
-| the game against 3236 | 720 | 142 | 8 | 0 | 1524 |
-| the game against 3270 | 718 | 146 | 8 | 0 | 1522 |
-| the game against 3323 | 714 | 149 | 8 | 0 | 1523 |
-| the game against 3339 | 711 | 152 | 8 | 0 | 1523 |
-| the game against 3355 | 710 | 153 | 8 | 0 | 1523 |
-| the game against 3369 | 709 | 154 | 8 | 0 | 1523 |
-| the game against 3236, the function next in size | 14 | 1078 | 8 | 1 | 1296 |
+| the game against 3204 | 730 | 146 | 8 | 0 | 1932 |
+| the game against 3236 | 732 | 144 | 8 | 0 | 1932 |
+| the game against 3270 | 730 | 148 | 8 | 0 | 1930 |
+| the game against 3323 | 726 | 151 | 8 | 0 | 1931 |
+| the game against 3339 | 723 | 154 | 8 | 0 | 1931 |
+| the game against 3355 | 722 | 155 | 8 | 0 | 1931 |
+| the game against 3369 | 721 | 156 | 8 | 0 | 1931 |
+| the game against 3236, the function next in size | 14 | 1097 | 8 | 1 | 1699 |
 | stock 3236 against 3204, changed code | 1140 | 13 | 0 | 0 | 1186 |
 | stock 3236 against 3204, unchanged code | 460 | 0 | 0 | 0 | 3003 |
 | stock 3236 against 3270, changed code | 1090 | 11 | 0 | 0 | 1123 |
@@ -106,7 +113,7 @@ exception label, from a slot of the render interface, from a call in a proven bo
 
 | `differs` by | on both sides | only in the game | only in 3236 |
 |---|---:|---:|---:|
-| string | 27 | 56 | 21 |
+| string | 27 | 57 | 22 |
 | float | 22 | 17 | 9 |
 
 | floats in 3236 | floats here | functions |
@@ -135,7 +142,7 @@ Filled: none.
 
 Most bodies have no constant of their own, but nearly all touch their object. `tools/stock-field-diff.py` follows `this` through a body
 and names every offset it reads or writes (`docs/CLASS_LAYOUT.md`), in each build with that build's own layout. A field that moved
-keeps its name. 1,666 of the pairs are methods of a class both builds lay out: **779 use the same fields, 196 do not, 691 show none.**
+keeps its name. 1,983 of the pairs are methods of a class both builds lay out: **779 use the same fields, 196 do not, 1,008 show none.**
 
 What it adds to the list above:
 
@@ -159,19 +166,19 @@ that is the same in two builds almost never differs. This comparison cannot tell
 <!-- generated:stock-field-diff -->
 | by constants | fields agree | fields differ | no field evidence |
 |---|---:|---:|---:|
-| agrees | 281 | 63 | 104 |
-| differs | 33 | 41 | 24 |
+| agrees | 281 | 63 | 105 |
+| differs | 33 | 41 | 25 |
 | emptied | 0 | 4 | 1 |
-| no evidence | 465 | 88 | 562 |
-| **all** | **779** | **196** | **691** |
+| no evidence | 465 | 88 | 877 |
+| **all** | **779** | **196** | **1008** |
 
 | compared | agrees | of them on 3 fields or more | differs | no evidence |
 |---|---:|---:|---:|---:|
-| the game against 3204 | 778 | 336 | 197 | 689 |
-| the game against 3236 | 779 | 336 | 196 | 689 |
-| the game against 3270 | 779 | 336 | 196 | 689 |
-| the game against 3369 | 776 | 333 | 199 | 689 |
-| the game against 3236, the next function of the class | 193 | 26 | 649 | 639 |
+| the game against 3204 | 778 | 336 | 197 | 1006 |
+| the game against 3236 | 779 | 336 | 196 | 1006 |
+| the game against 3270 | 779 | 336 | 196 | 1006 |
+| the game against 3369 | 776 | 333 | 199 | 1006 |
+| the game against 3236, the next function of the class | 192 | 26 | 805 | 730 |
 | stock 3236 against 3204, changed code | 43 | 32 | 19 | 7 |
 | stock 3236 against 3204, unchanged code | 1435 | 699 | 2 | 1825 |
 | stock 3236 against 3270, changed code | 32 | 22 | 7 | 6 |
@@ -262,8 +269,8 @@ So the proofs measure layouts that no script shows: an animation channel takes 1
 sequence 100 for 88, and `UNetConnection` is about 4 KB larger. The table below has them all.
 
 **It names functions.** A body that does the same calls the same functions, so a call to a function without a partner gives it one.
-277 functions were linked this way and 141 of them have a name from it, among them `FOutputDevice_Log`, `UObject_FindFunction`,
-`AController_LineOfSightTo` and `APawn_PickWallAdjust`. 113 have no plain name in 3236: operators, destructors and internal functions.
+622 functions were linked this way and 482 of them have their name confirmed or given by it, among them `FOutputDevice_Log`, `UObject_FindFunction`,
+`AController_LineOfSightTo` and `APawn_PickWallAdjust`. 115 have no plain name in 3236: operators, destructors and internal functions.
 
 Limits: loops are compared for two rounds. A store through one pointer is taken not to change what another reads before the next call.
 A local that is passed by address is compared by its first word.
@@ -280,36 +287,36 @@ Controls:
 <!-- generated:stock-logic-match -->
 | before this | same | same, loops for two rounds | same, other layout | not shown |
 |---|---:|---:|---:|---:|
-| constants agree | 118 | 23 | 5 | 576 |
-| constants differ | 2 | 0 | 0 | 148 |
+| constants agree | 119 | 23 | 5 | 587 |
+| constants differ | 2 | 0 | 0 | 150 |
 | no constants, fields agree | 225 | 48 | 4 | 188 |
 | no constants, fields differ | 1 | 1 | 1 | 85 |
-| neither | 687 | 54 | 26 | 206 |
-| **all** | 1033 | 126 | 36 | 1203 |
+| neither | 1093 | 54 | 26 | 208 |
+| **all** | 1440 | 126 | 36 | 1218 |
 
 | not shown because | pairs |
 |---|---:|
-| unequal | 666 |
-| too many paths | 283 |
+| unequal | 675 |
+| too many paths | 288 |
 | stack not followed | 183 |
-| instruction not modelled | 46 |
+| instruction not modelled | 47 |
 | switch | 25 |
 
 | control | right | wrong | not shown |
 |---|---:|---:|---:|
 | links with the known partners hidden | 66 | 0 |  |
 | the next function of the class, over three steps |  | 7 |  |
-| the next function of the class, three steps or fewer |  | 34 | 1901 |
+| the next function of the class, three steps or fewer |  | 36 | 2243 |
 | of these two, only with another layout |  | 4 |  |
-| pairs whose constants differ |  | 1 | 144 |
+| pairs whose constants differ |  | 1 | 145 |
 | linked C library functions, against their signature | 15 | 0 |  |
 
-| functions linked by a call from a proven body | 277 |
+| functions linked by a call from a proven body | 622 |
 |---|---:|
-| named | 141 |
-| no stock name | 113 |
-| keeps its label | 15 |
-| refused: name taken | 8 |
+| named | 482 |
+| no stock name | 115 |
+| keeps its label | 16 |
+| refused: name taken | 9 |
 
 | what | class | the game | 3236 | bodies |
 |---|---|---:|---:|---:|
@@ -359,7 +366,7 @@ The logic comparison leaves the counter out, because it would hide everything be
 
 ## What is left
 
-* 206 pairs have no constants, no fields and no proof. 171 came out unequal. Many are string functions, where one compiler has the
+* 208 pairs have no constants, no fields and no proof. 172 came out unequal. Many are string functions, where one compiler has the
   string's own helpers in place.
 * Functions without a stock name are not in the table. Perception's own functions are among them.
 * Most of the renderer's own functions: `D3DDrv.dll` labels few of the functions below the interface, such as the pixel-shader and

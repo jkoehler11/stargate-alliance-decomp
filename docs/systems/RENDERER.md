@@ -174,8 +174,9 @@ MaxVertexIndex=%u`, `D3D Driver: MaxStreams=%u`. Mapped through the struct base 
 names as well as on the SDK's order. Six queries about the fixed-function budget and the index limit, and not one
 about a shader: the module checks the caps it is going to *depend* on and nothing else.
 
-**Still unnamed.** The `MultiSampleType` value `0x11` in the present-params block stays a literal for the same
-reason as `D3DFORMAT` 30/42: the header that would name it is not in this repository.
+**The multisample type.** `0x11` in the present-params block is the value without edge smoothing. With the setting `UseXBoxFSAA` on, the same
+code (`0x002b2c39`) writes `0x1121` instead (`docs/systems/FORK_NATIVE.md`). Both stay literals, like `D3DFORMAT` 30/42: the header that
+would name them is not in this repository.
 
 ## What this settles, and what it does not
 

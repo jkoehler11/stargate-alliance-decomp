@@ -16,13 +16,13 @@ dispatch,0x00121484,+0x80,slot 32 of the object built into +0x3c
 clear,0x001213f1,+0x34,the field is zeroed on the failure path
 call,0x0012137d,FUN_000572b0,6 bytes
 call,0x00121383,ParseParam,83 bytes
-call,0x00121399,FUN_00018050,38 bytes
+call,0x00121399,UAudioSubsystem_StaticClass,38 bytes
 call,0x0012139f,Core_UnObj,379 bytes
 call,0x001213b5,Core_UnObjBas,131 bytes
 call,0x001213db,FUN_00057440,135 bytes
 call,0x0012140f,FUN_00057440,135 bytes
 call,0x0012142c,Engine_UnAudio,180 bytes
-call,0x00121439,FUN_000e2470,264 bytes
+call,0x00121439,UVoiceSubsystem_InitializePrivateStaticClass,264 bytes
 call,0x00121452,Core_UnObj,379 bytes
 call,0x00121468,Core_UnObjBas,131 bytes
 caller,0x00139ac5,Engine_UnGame,the engine's own body: it calls the init and then uses its product

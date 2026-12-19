@@ -1,6 +1,6 @@
 table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_bodies,unreached,caller_classes,caller_kinds,owner_candidate,owner_table,owner_shared,relation,verdict,evidence
 0x004c7800,plain-only,installed-by-ctor,21,,2,5,11,0,,0/2,,,,,,,callers-unnamed,"callers AActor_execGetCacheEntry, AActor_execMoveCacheEntry, Download_vt35"
-0x004c7854,at-least,installed-by-ctor,2,,3,4,5,1,0x00075820,0/3,NetConnection|Viewport,ctor,Player,0x004c9348,,,base-of-group,"2 caller classes (NetConnection, Viewport), deepest common ancestor Player"
+0x004c7854,at-least,installed-by-ctor,2,,3,5,5,0,,0/3,NetConnection|Viewport,ctor,Player,0x004c9348,,,base-of-group,"2 caller classes (NetConnection, Viewport), deepest common ancestor Player"
 0x004c7860,at-least,ctor-and-dtor,22,,32,52,64,2,0x00068ac0,0/32,DemoRecConnection|LinkerLoadGame|LinkerSaveGame|TcpipConnection|TcpipConnectionXbox,ctor+dtor,Object,0x004dd2a8,,,base-of-group,"5 caller classes (DemoRecConnection, LinkerLoadGame, LinkerSaveGame, TcpipConnection), deepest common ancestor Object"
 0x004c78b8,plain-only,dtor-only,1,,1,8,8,0,,0/1,AudioSubsystem|Engine|Input|NetDriver|RenderDevice|VoiceSubsystem,dtor,Subsystem,0x004c78c0,,,base-of-group,"7 caller classes (AudioSubsystem, Engine, Input, NetDriver), deepest common ancestor Subsystem"
 0x004c78c0,plain-only,dtor-only,31,Subsystem,1,8,8,0,,0/1,AudioSubsystem|Engine|Input|NetDriver|RenderDevice|VoiceSubsystem,dtor,Subsystem,0x004c78c0,,class,control-class,"7 caller class(es), dca Subsystem"
@@ -127,9 +127,9 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x004d1438,plain-only,unclassified,2,,2,3,3,0,,0/2,,,,,,,callers-unnamed,"callers FUN_0002c060, FUN_0002c180, FUN_0002c440"
 0x004d1468,plain-only,ctor-and-dtor,35,Field,2,21,21,0,,0/2,ArrayProperty|BoolProperty|ByteProperty|ClassProperty|Const|DelegateProperty,ctor+dtor,Field,0x004d1468,,class,control-class,"17 caller class(es), dca Field"
 0x004d17a8,plain-only,ctor-and-dtor,53,Property,3,23,33,0,,0/3,ArrayProperty|BoolProperty|ByteProperty|DelegateProperty|FixedArrayProperty|FloatProperty,ctor+dtor,Property,0x004d17a8,,class,control-class,"13 caller class(es), dca Property"
-0x004d1880,named,ctor-and-dtor,53,IntProperty,3,1,22,21,0x0002d600 0x0007e970 0x000f9990 0x000fd030 0x00182f30 0x002b0050 0x002c1890 0x002d26b0,0/3,,,,,,,callers-unnamed,callers deleting_dtor_IntProperty
-0x004d1958,named,ctor-and-dtor,53,BoolProperty,4,1,49,48,0x0002d600 0x000e3440 0x000f9990 0x000fd030 0x00182f30 0x002b0050 0x002c1890 0x002d26b0 0x002d4100,0/4,,,,,,,callers-unnamed,callers deleting_dtor_BoolProperty
-0x004d1a30,named,ctor-and-dtor,53,FloatProperty,3,1,25,24,0x0002d600 0x000e3440 0x000fd030 0x00182f30 0x002b0050,0/3,,,,,,,callers-unnamed,callers deleting_dtor_FloatProperty
+0x004d1880,named,ctor-and-dtor,53,IntProperty,3,10,22,0,,0/3,,,,,,,callers-unnamed,"callers UClient_StaticConstructor, UD3DRenderDevice_StaticConstructor, UEngine_StaticConstructor"
+0x004d1958,named,ctor-and-dtor,53,BoolProperty,4,10,49,0,,0/4,,,,,,,callers-unnamed,"callers UAudioSubsystem_StaticConstructor, UClient_StaticConstructor, UD3DRenderDevice_StaticConstructor"
+0x004d1a30,named,ctor-and-dtor,53,FloatProperty,3,6,25,0,,0/3,,,,,,,callers-unnamed,"callers UAudioSubsystem_StaticConstructor, UClient_StaticConstructor, UD3DRenderDevice_StaticConstructor"
 0x004d1f88,named,ctor-and-dtor,54,AudioSubsystem,2,3,3,0,,0/2,XBoxAudioSubsystem,ctor+dtor,XBoxAudioSubsystem,0x004d21f8,,descendant,control-descendant,"1 caller class(es), dca XBoxAudioSubsystem"
 0x004d21f8,named,ctor-and-dtor,54,XBoxAudioSubsystem,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_XBoxAudioSubsystem
 0x004d2400,plain-only,dtor-only,37,VoiceSubsystem,1,2,2,0,,0/1,XHVVoiceSubsystem,dtor,XHVVoiceSubsystem,0x004d2ad8,,descendant,control-descendant,"1 caller class(es), dca XHVVoiceSubsystem"
@@ -138,9 +138,9 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x004d2ad8,named,ctor-and-dtor,37,XHVVoiceSubsystem,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_XHVVoiceSubsystem
 0x004d2e58,plain-only,dtor-only,29,,1,0,1,1,,0/1,,,,,,,caller-gap,"1 direct `E8` caller(s) at 0x0040ca65, every one inside a body the symbol map does not cover"
 0x004d3118,plain-only,dtor-only,22,,1,1,1,0,,1/1,,,,,,,callers-unnamed,callers Core_UExporter
-0x004d3248,plain-only,installed-by-ctor,22,,1,3,5,0,,0/1,,,,,,,callers-unnamed,"callers Core_UExporter, FUN_00034ab0, FUN_0006d520"
-0x004d32a0,named,ctor-and-dtor,53,StrProperty,4,10,33,19,0x00035f10 0x0007e970 0x00182f30 0x002c1890 0x002d4100,0/4,,,,,,,callers-unnamed,"callers AAIController_AirSteering, APawn_moveToward, Core_UnClass"
-0x004d3378,named,ctor-and-dtor,53,ArrayProperty,4,1,9,8,0x00035f10 0x0007e970 0x00182f30,0/4,,,,,,,callers-unnamed,callers deleting_dtor_ArrayProperty
+0x004d3248,plain-only,installed-by-ctor,22,,1,3,5,0,,0/1,,,,,,,callers-unnamed,"callers Core_UExporter, FUN_0006d520, UObjectExporterT3D_InitializePrivateStaticClass"
+0x004d32a0,named,ctor-and-dtor,53,StrProperty,4,17,33,0,,0/4,,,,,,,callers-unnamed,"callers AAIController_AirSteering, APawn_moveToward, Core_UnClass"
+0x004d3378,named,ctor-and-dtor,53,ArrayProperty,4,5,9,0,,0/4,,,,,,,callers-unnamed,"callers UExporter_StaticConstructor, UFactory_StaticConstructor, UNetDriver_StaticConstructor"
 0x004d34d8,plain-only,ctor-and-dtor,32,Exporter,2,2,2,0,,1/2,ObjectExporterT3D,dtor,ObjectExporterT3D,0x004d3828,,descendant,control-descendant,"1 caller class(es), dca ObjectExporterT3D"
 0x004d3828,named,ctor-and-dtor,32,ObjectExporterT3D,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_ObjectExporterT3D
 0x004d3af0,plain-only,ctor-and-dtor,33,Factory,2,3,3,0,,0/2,TextBufferFactory,ctor+dtor,TextBufferFactory,0x004de7a0,,descendant,control-descendant,"1 caller class(es), dca TextBufferFactory"
@@ -162,7 +162,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x004daa48,at-least,ctor-and-dtor,22,,3,2,2,0,,0/3,,,,,,,callers-unnamed,"callers Core_UnObj, deleting_dtor_LinkerLoadGame"
 0x004daaa0,named,ctor-and-dtor,32,LinkerLoadGame,3,2,2,0,,0/3,,,,,,,callers-unnamed,"callers Core_UnObj, deleting_dtor_LinkerLoadGame"
 0x004dd250,plain-only,installed-by-ctor,22,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers UObject_StaticExec
-0x004dd2a8,named,ctor-and-dtor,30,Object,3,365,368,3,0x00038d30 0x0003a150,0/3,ACTION_TriggerEvent|ACTION_WaitForEvent|AIController|AIMarker|AIMsgManager|AIScript,ctor,Object,0x004dd2a8,,class,control-class,"354 caller class(es), dca Object"
+0x004dd2a8,named,ctor-and-dtor,30,Object,3,366,368,2,0x00038d30 0x0003a150,0/3,ACTION_TriggerEvent|ACTION_WaitForEvent|AIController|AIMarker|AIMsgManager|AIScript,ctor,Object,0x004dd2a8,,class,control-class,"355 caller class(es), dca Object"
 0x004dd488,plain-only,installed-by-ctor,22,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers UObject_StaticExec
 0x004dd4e0,plain-only,installed-by-ctor,22,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers Core_UnObjBas, UObject_StaticExec"
 0x004dd538,plain-only,unclassified,22,,1,0,0,0,,0/1,,,,,,,no-call,no `E8` in .text targets its 1 installer body(ies)
@@ -170,19 +170,19 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x004dd5e8,plain-only,unclassified,22,,1,0,1,1,,0/1,,,,,,,caller-gap,"1 direct `E8` caller(s) at 0x0033f2ff, every one inside a body the symbol map does not cover"
 0x004dd640,plain-only,unclassified,22,,1,0,0,0,,0/1,,,,,,,no-call,no `E8` in .text targets its 1 installer body(ies)
 0x004ddd50,plain-only,installed-by-ctor,22,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_00067450
-0x004ddf70,at-least,ctor-and-dtor,2,,2,2,3,1,0x00075820,0/2,,,,,,,callers-unnamed,"callers TextBufferFactory_vt30, deleting_dtor_TextBuffer"
-0x004ddf78,named,ctor-and-dtor,30,TextBuffer,2,2,3,1,0x00075820,0/2,,,,,,,callers-unnamed,"callers TextBufferFactory_vt30, deleting_dtor_TextBuffer"
+0x004ddf70,at-least,ctor-and-dtor,2,,2,3,3,0,,0/2,,,,,,,callers-unnamed,"callers TextBufferFactory_vt30, UTextBuffer_InternalConstructor, deleting_dtor_TextBuffer"
+0x004ddf78,named,ctor-and-dtor,30,TextBuffer,2,3,3,0,,0/2,,,,,,,callers-unnamed,"callers TextBufferFactory_vt30, UTextBuffer_InternalConstructor, deleting_dtor_TextBuffer"
 0x004de008,named,ctor-and-dtor,31,Commandlet,2,13,13,0,,0/2,CompressCommandlet|DecompressCommandlet|ExportCacheCommandlet|MasterMD5Commandlet|ServerCommandlet|UModUnpackCommandlet,ctor+dtor,Commandlet,0x004de008,,class,control-class,"6 caller class(es), dca Commandlet"
 0x004de088,named,ctor-and-dtor,30,Package,3,2,2,0,,0/3,,,,,,,callers-unnamed,"callers Core_UnMisc, deleting_dtor_Package"
-0x004de118,named,ctor-and-dtor,35,Enum,3,1,2,1,0x000fd030,0/3,,,,,,,callers-unnamed,callers deleting_dtor_Enum
+0x004de118,named,ctor-and-dtor,35,Enum,3,2,2,0,,0/3,,,,,,,callers-unnamed,"callers UClient_StaticConstructor, deleting_dtor_Enum"
 0x004de3c0,plain-only,installed-by-ctor,22,,1,0,1,1,,0/1,,,,,,,caller-gap,"1 direct `E8` caller(s) at 0x0033f2ff, every one inside a body the symbol map does not cover"
 0x004de558,plain-only,installed-by-ctor,22,,1,0,1,1,,0/1,,,,,,,caller-gap,"1 direct `E8` caller(s) at 0x0033f2ff, every one inside a body the symbol map does not cover"
 0x004de7a0,named,ctor-and-dtor,33,TextBufferFactory,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_TextBufferFactory
 0x004e0b40,named,ctor-and-dtor,53,ObjectProperty,3,2,2,0,,0/3,ClassProperty,dtor,ClassProperty,0x004e1270,,descendant,control-descendant,"1 caller class(es), dca ClassProperty"
-0x004e10c0,named,ctor-and-dtor,53,ByteProperty,3,1,8,7,0x000fd030,0/3,,,,,,,callers-unnamed,callers deleting_dtor_ByteProperty
+0x004e10c0,named,ctor-and-dtor,53,ByteProperty,3,2,8,0,,0/3,,,,,,,callers-unnamed,"callers UClient_StaticConstructor, deleting_dtor_ByteProperty"
 0x004e1198,named,ctor-and-dtor,53,PointerProperty,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_PointerProperty
 0x004e1270,named,ctor-and-dtor,53,ClassProperty,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_ClassProperty
-0x004e1348,named,ctor-and-dtor,53,NameProperty,3,10,15,1,0x0007e970,0/3,,,,,,,callers-unnamed,"callers AAIController_AirSteering, APawn_moveToward, Core_UnClass"
+0x004e1348,named,ctor-and-dtor,53,NameProperty,3,11,15,0,,0/3,,,,,,,callers-unnamed,"callers AAIController_AirSteering, APawn_moveToward, Core_UnClass"
 0x004e1420,named,ctor-and-dtor,53,FixedArrayProperty,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_FixedArrayProperty
 0x004e14f8,named,ctor-and-dtor,53,MapProperty,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_MapProperty
 0x004e15d0,named,ctor-and-dtor,53,StructProperty,4,10,14,0,,0/4,,,,,,,callers-unnamed,"callers AAIController_AirSteering, APawn_moveToward, Core_UnClass"
@@ -606,7 +606,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x0052c498,plain-only,ctor-and-dtor,5,,3,3,3,0,,0/3,,,,,,,callers-unnamed,"callers FD3DRenderInterface_SetIndexBuffer, FUN_002c13d0, FUN_002c1400"
 0x0052c76c,plain-only,installed-by-ctor,5,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FD3DRenderInterface_SetDynamicStream
 0x0052c780,plain-only,installed-by-ctor,5,,1,1,2,0,,0/1,,,,,,,callers-unnamed,callers FD3DRenderInterface_SetDynamicIndexBuffer
-0x0052cb00,named,ctor-and-dtor,36,HTTPDownload,2,1,1,0,,1/2,,,,,,,callers-unnamed,callers deleting_dtor_HTTPDownload
+0x0052cb00,named,ctor-and-dtor,36,HTTPDownload,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_HTTPDownload
 0x0052cc50,plain-only,dtor-only,22,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers FUN_002c6450, FUN_002c6e90"
 0x0052cefc,plain-only,ctor-and-dtor,7,,4,4,4,0,,0/4,,,,,,,callers-unnamed,"callers FUN_002cbc80, FUN_002ccd60, FUN_002ccdb0"
 0x0052d1a0,plain-only,dtor-only,22,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers FServerQueryLink_OnReceivedData, FUN_002cd7c0"

@@ -815,10 +815,10 @@ next read.
 
 | global | object | gap | vtable | names | table .text | table other | sites | reads | writes | value | source | slot | origin |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `0x005bf500` | `0x005c1a14` | 4 | `0x004d2e3c` | FUN_000ea7f0 FUN_00020f00 | 0 | 1 | 0x0001136d 0x000113a3 0x00011d80 0x00012410 0x00012420 0x00012431 | 1518 | 1 | `0x0005aa58 ecx` | `0x0005aa58 incoming` | - | 0x0005aa58 arg4 0x005bf3ec in Core_UnMisc @0x00012b7d |
-| `0x005bf504` | `0x005c1a10` | 4 | `0x004d30e8` | FUN_000ea7f0 FUN_00020f00 GUIPage_vt55 | 0 | 1 | 0x00012a36 0x000166dd 0x000181f0 0x00018330 0x00018c60 0x00018d2f | 336 | 1 | `0x0005aa65 edx` | `0x0005aa65 incoming` | - | 0x0005aa65 arg5 0x005bf3f0 in Core_UnMisc @0x00012b7d |
-| `0x005bf508` | `0x005c1a1c` | - | `0x004d2e4c` | FUN_000ea7f0 FUN_00020f00 FUN_000357a0 | 0 | 1 | 0x000121ca 0x000167c8 0x0001c012 0x0001c056 0x000275cf 0x0003bea9 | 60 | 0 | - | - | - | - |
-| `0x005bf50c` | `0x005c1a18` | 4 | `0x004d2e44` | FUN_00020f00 FUN_000ea7f0 FUN_000357a0 | 0 | 1 | 0x0005327f | 1 | 0 | - | - | - | - |
+| `0x005bf500` | `0x005c1a14` | 4 | `0x004d2e3c` | FUN_000ea7f0 UNullRenderDevice_StaticConstructor | 0 | 1 | 0x0001136d 0x000113a3 0x00011d80 0x00012410 0x00012420 0x00012431 | 1518 | 1 | `0x0005aa58 ecx` | `0x0005aa58 incoming` | - | 0x0005aa58 arg4 0x005bf3ec in Core_UnMisc @0x00012b7d |
+| `0x005bf504` | `0x005c1a10` | 4 | `0x004d30e8` | FUN_000ea7f0 UNullRenderDevice_StaticConstructor GUIPage_vt55 | 0 | 1 | 0x00012a36 0x000166dd 0x000181f0 0x00018330 0x00018c60 0x00018d2f | 336 | 1 | `0x0005aa65 edx` | `0x0005aa65 incoming` | - | 0x0005aa65 arg5 0x005bf3f0 in Core_UnMisc @0x00012b7d |
+| `0x005bf508` | `0x005c1a1c` | - | `0x004d2e4c` | FUN_000ea7f0 UNullRenderDevice_StaticConstructor FUN_000357a0 | 0 | 1 | 0x000121ca 0x000167c8 0x0001c012 0x0001c056 0x000275cf 0x0003bea9 | 60 | 0 | - | - | - | - |
+| `0x005bf50c` | `0x005c1a18` | 4 | `0x004d2e44` | UNullRenderDevice_StaticConstructor FUN_000ea7f0 FUN_000357a0 | 0 | 1 | 0x0005327f | 1 | 0 | - | - | - | - |
 | `0x005bf510` | `0x005c1a08` | 4 | `0x004d2eb0` | appMallocBeforeInit FUN_000340e0 FUN_00034100 | 0 | 1 | 0x00012746 0x00016d85 0x00016dca 0x00016e80 0x00016ea0 0x00016fd0 | 2445 | 2 | `0x00012746 0x59ed68 ; 0x0005aa70 ecx` | `0x00012746 immediate ; 0x0005aa70 incoming` | - | 0x0005aa70 arg3 0x0059ed68 in Core_UnMisc @0x00012b7d |
 | `0x005bf514` | `0x005c1a0c` | 4 | `0x004d2fd0` | FUN_00031e70 FFileManagerError_CreateFileReader FFileManagerError_CreateFileWriter | 0 | 1 | 0x000121cf 0x000167cd 0x000169e3 0x0001c009 0x0001c04d 0x000284f5 | 194 | 2 | `0x000169e3 ecx ; 0x0005a9b2 eax` | `0x000169e3 frame ebp-b0 ; 0x0005a9b2 incoming` | 0x000169e3: 0x00012927 write 0x000169d2 read | 0x0005a9b2 arg7 [ebp-0x954] in Core_UnMisc @0x00012b7d |
 
@@ -1469,14 +1469,14 @@ asserts belong to where the map does.
 
 `FUN_00134d40` (`0x00134d40`)
 
-* calls (46): `__wcsnicmp`, `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b310`, `appSprintf`, `FUN_000574d0`, `FUN_00090e50`, `Engine_KarmaSupport`, `FUN_00073660`, `FUN_000574d0`, `FUN_00090030`, `FUN_00090cd0`, `Engine_UnActor`, `FUN_000d1ac0`, `UObject_FindFunctionChecked`, `FUN_000c4a50`, `UObject_FindFunctionChecked`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `UObject_IsValid`, `FUN_000574d0`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `Engine_UnActor`, `FUN_000cd2a0`, `FArray_Realloc`, `FUN_00067280`, `FUN_000574d0`, `FUN_0006c750`, `Core_UnTemplate`, `FArray_Realloc`, `Core_UnTemplate`, `FUN_000574d0`, `FUN_0001b310`, `FUN_000574d0`
+* calls (46): `__wcsnicmp`, `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b310`, `appSprintf`, `FUN_000574d0`, `FUN_00090e50`, `Engine_KarmaSupport`, `FUN_00073660`, `FUN_000574d0`, `FUN_00090030`, `FUN_00090cd0`, `Engine_UnActor`, `AGameInfo_InitializePrivateStaticClass`, `UObject_FindFunctionChecked`, `FUN_000c4a50`, `UObject_FindFunctionChecked`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `UObject_IsValid`, `FUN_000574d0`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `Engine_UnActor`, `AAntiPortalActor_InitializePrivateStaticClass`, `FArray_Realloc`, `FUN_00067280`, `FUN_000574d0`, `FUN_0006c750`, `Core_UnTemplate`, `FArray_Realloc`, `Core_UnTemplate`, `FUN_000574d0`, `FUN_0001b310`, `FUN_000574d0`
 * globals: `LoadSaveGameInfo` at `0x00135064`, `PostLoadSavedGame` at `0x001350df`
 * literals (13): `TRAVEL_`, `Auto`, `defaultdevice`, `defaultdevice`, `%s%s`, `[VL:LOADGAME]: Loading save game: %s`, `[VL:LOADGAME]: Loading save game: POST LOAD INIT`, `[VL:LOADSAVE]: Invalid reference to actor: %d`, `[VL:LOADGAME]: Loading save game: COMPLETE`, `[VL:LOADGAME]: Loading save game: FAILED`, `Disconnect`, `[VL:LOADGAME]: Loading save game: FAILED because` (+1 more)
 * slots (16): `[ebx+0x10]` x2, `[edx+0x4]` x2, `[edx]` x2, `[edx+0xc]` x1, `[eax+0xb8]` x1, `[edx+0xe8]` x1, `[edx+0x3c]` x1, `[edx+0x8]` x1
 
 `AGameInfo_execLoadSaveGame` (`0x00149370`)
 
-* calls (4): `FUN_0011e3b0`, `FUN_00134d40`, `FArray_Realloc`, `Core_UnTemplate`
+* calls (4): `CastChecked_UGameEngine`, `FUN_00134d40`, `FArray_Realloc`, `Core_UnTemplate`
 * slots (2): `[ebp+0x6313e8]` x1, `[0x006314f0]` x1
 
 `FUN_001347d0` (`0x001347d0`)
@@ -1492,7 +1492,7 @@ asserts belong to where the map does.
 
 `FUN_00073660` (`0x00073660`)
 
-* calls (6): `thunk__wcslen`, `Core_UnObj`, `Core_UnObj`, `FUN_00077300`, `FUN_00051b90`, `Core_UnObj`
+* calls (6): `thunk__wcslen`, `Core_UnObj`, `Core_UnObj`, `Cast_ULinkerLoadGame`, `FUN_00051b90`, `Core_UnObj`
 
 `UObject_FindFunctionChecked` (`0x00062ff0`)
 
@@ -2515,7 +2515,7 @@ separate the two answers on the guest.
 | `name-fallback` | wrapper | `0x0736a5` | reads `[ebp+0x8]` |
 | `flags-or` | wrapper | `0x0736c8` | reads `0x1088` |
 | `resolver-call` | wrapper | `0x0736d4` | calls `Core_UnObj` |
-| `post-call` | wrapper | `0x0736dd` | calls `FUN_00077300` |
+| `post-call` | wrapper | `0x0736dd` | calls `Cast_ULinkerLoadGame` |
 | `post-test` | wrapper | `0x0736e7` | reads `test esi,esi` |
 | `null-return` | wrapper | `0x0736eb` | reads `xor eax,eax` |
 | `object-return` | wrapper | `0x07370a` | reads `[esi+0x28]` |

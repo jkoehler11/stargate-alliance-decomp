@@ -26028,3 +26028,18 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   and rear reach jumps where it was meant to blend.
 - **Corrected.** The vehicles come from Epic's sample vehicles for UE2 build 2226, as a script comment says. Onslaught's are their successors.
 - **Names.** The glider's stall turn was missing from the function map, and `AActor_KAddForces` has its name: **10,995 of 17,034 (64.55%)**.
+
+### Execution notes (2026-12-19, names for what the class macros make)
+
+- **Task.** The renderer's unnamed bodies come in repeated shapes. One of them, `Cast<T>`, is all over the image.
+- **Found.** The function that builds a native class's object passes the class's C++ name, and 493 classes have one. Their other macro-made
+  functions follow from it by reference.
+- **The change.** `tools/class-macro-names.py` names 733 bodies and adds 496 the map lacked. 519 more keep their source label, because the
+  module attribution reads it; their real name is in `inventory/class_macro_names.csv`.
+- **Controls.** 355 class names with their prefix match 3236's exports, and 492 class pointers and 463 constructors match the names found earlier. None disagrees,
+  except that the earlier readers call `USystem` `new`, which `docs/NATIVE_CLASS_TREE.md` already says.
+- **Knock-on.** The logic comparison names nine more functions from the new ones, and the row at `0x002c2675` was the second half of
+  `UHTTPDownload`'s constructor.
+- **The renderer's settings.** `UD3DRenderDevice_StaticConstructor` is in the map now, and against 3236 it registers two more options:
+  `UseXBoxFSAA` and `UseMiniCommit` (`docs/systems/FORK_NATIVE.md`, *The renderer*).
+- **Measured.** **12,233 of 17,530 (69.78%)** named. 2,820 pairs with 3236, 1,602 of them proven the same.
