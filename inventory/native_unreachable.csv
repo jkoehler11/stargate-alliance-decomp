@@ -1,5 +1,5 @@
 kind,at,name,detail,evidence
-census,-,-,population=19788;map=17553;pad=2235;dead_map=3178;dead_pad=553;seeds=3328;closure=3731;named=2825;named_lib=2549;named_file=68;named_other=208;aligned=1828;runs=404;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106074 data dword, 2442 immediate"
+census,-,-,population=19788;map=17553;pad=2235;dead_map=3178;dead_pad=553;seeds=3328;closure=3731;named=2826;named_lib=2549;named_file=68;named_other=209;aligned=1828;runs=404;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106074 data dword, 2442 immediate"
 run,0x49f360,-,bodies=359;aligned=113;extent=0x49f360-0x4aa5d8,unreachable bodies within 0x400 of each other
 run,0x4878c1,-,bodies=221;aligned=52;extent=0x4878c1-0x48dcf4,unreachable bodies within 0x400 of each other
 run,0x4be0ef,-,bodies=205;aligned=49;extent=0x4be0ef-0x4c6925,unreachable bodies within 0x400 of each other
@@ -1184,7 +1184,7 @@ body,0x2f6050,FUN_002f6050,start=map size=0x41 in=0 self=0 aligned=yes,no edge i
 body,0x2f6150,-,start=pad size=0x20 in=0 self=0 aligned=yes,no edge in any section
 body,0x3026c0,-,start=pad size=0x50 in=0 self=0 aligned=yes,no edge in any section
 body,0x302710,-,start=pad size=0x40 in=0 self=0 aligned=yes,no edge in any section
-body,0x3068d0,FUN_003068d0,start=map size=0x4c in=1 self=0 aligned=yes,0x30734b call from 0x307320
+body,0x3068d0,UPlayerStatCache_eventBeginFullQuery,start=map size=0x4c in=1 self=0 aligned=yes,0x30734b call from 0x307320
 body,0x306ab0,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any section
 body,0x3071e0,FUN_003071e0,start=map size=0x20 in=0 self=0 aligned=yes,no edge in any section
 body,0x307310,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section

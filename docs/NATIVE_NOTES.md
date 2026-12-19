@@ -1696,3 +1696,40 @@ honest about the three.
   remaining engine-side naming work is the `ProcessEvent`/property machinery (PLAN 4.3).
 - The `ucpp` registration table doubles as a class inventory with layout sizes, which is what PLAN
   3.9/4.7 need to match script classes to their native copies.
+
+## The functions that call a script event
+
+When native code runs a script event, it goes through a small function made from the script class, `AActor::eventTouch` for example. It
+packs the parameters, finds the event by name and runs it. The names are global variables that each package fills once at start-up, from
+plain text, so each of these functions says which event it calls (`tools/event-stub-names.py`, `inventory/event_stub_names.csv`,
+`make event-stub-names`).
+
+* **Where the names are.** `UEngine::Init` fills 290 of them for `Engine`, `0x002e9c90` 134 for `GUI`, `0x002d8510` 19 for `IpDrv` and
+  `0x003152e0` 2 for `StargateVehicles`.
+* **The class** is the first in the package to declare the event, with no ancestor declaring it.
+* **The check.** The parameters that class declares must take exactly the bytes the function pops when it returns. Strings go by reference,
+  arrays and structs by value.
+* **Refused.** A body in a method table is a virtual method with the event call copied into it, such as `AActor::NotifyBump`. A body that
+  calls anything beyond string and array copying does more than run the event. `ClientMessage`, `ConnectFailure` and `GetFocusedControl`
+  are declared by two unrelated classes with the same parameters, and the code does not say which one it is.
+
+Control: the nine stubs that other tools had named before get the same names here. UT2004 3236 was not used to find any name. It exports
+most of the same class and event pairs, as the table shows.
+
+<!-- generated:event-stub-names -->
+| verdict | functions |
+|---|---:|
+| named | 155 |
+| refused: a virtual method | 12 |
+| refused: does more than call the event | 11 |
+| known before | 9 |
+| refused: two classes declare it | 3 |
+| refused: the parameters differ | 2 |
+
+| package | named | event is also in UT2004 3236's exports |
+|---|---:|---:|
+| Engine | 122 | 113 |
+| GUI | 23 | not compared |
+| IpDrv | 8 | not compared |
+| StargateVehicles | 2 | not compared |
+<!-- /generated:event-stub-names -->

@@ -3,7 +3,6 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x00017e30,,??0UMatObject@@IAE@XZ,ctor_MatObject,UMatObject_InternalConstructor,same,named
 0x0001a920,Core_UnTemplate,??1?$TArray@G@@QAE@XZ,,UObject_execStringToByte,same,no stock name
 0x0001ab60,,Engine+0x33420,,0x00244860,"same, two rounds",no stock name
-0x0001aca0,,Engine+0x34a00,,0x002441f0,not shown,no stock name
 0x0001b120,Core_UnTemplate,Engine+0x8df10,,0x0010d250,same,no stock name
 0x0001b260,,??0FString@@QAE@PBG@Z,ctor_FString,UCommandlet_Main,same,refused: name taken
 0x0001b310,,??1FString@@QAE@XZ,,UObject_execSwitch,same,no stock name
@@ -11,8 +10,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x0001b600,,??0UMatSubAction@@QAE@XZ,ctor_MatSubAction,UMatSubAction_InternalConstructor,same,named
 0x0001b6a0,,??0USubActionCameraEffect@@QAE@XZ,ctor_SubActionCameraEffect,USubActionCameraEffect_InternalConstructor,same,named
 0x0001b710,,??0FString@@QAE@ABV0@@Z,ctor_FString,AActor_execPlayMusic,same,refused: name taken
-0x0001c6c0,,Engine+0x33520,,0x002441f0,not shown,no stock name
-0x0001c750,Core_UnTemplate,Core+0xf070,,UObject_execGetReferencers,same,no stock name
+0x0001c6c0,,Engine+0x458a0,,UInteractionMaster_eventNotifyLevelChange,not shown,no stock name
 0x0001c8b0,Core_UnTemplate,Core+0x14b40,,UObject_execInterpCurveEval,same,no stock name
 0x0001c9c0,Core_UnTemplate,Core+0x16c30,,0x0001fce0,"same, two rounds",no stock name
 0x0001cb00,,?Mid@FString@@QBE?AV1@HH@Z,FString_Mid,FString_Split,same,named
@@ -468,6 +466,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x00223da0,,?EnableChannelNotify@USkeletalMeshInstance@@QAEHHH@Z,USkeletalMeshInstance_EnableChannelNotify,AActor_execEnableChannelNotify,"same, other layout",named
 0x00225580,,?BlendToAlpha@USkeletalMeshInstance@@QAEXHMM@Z,USkeletalMeshInstance_BlendToAlpha,AActor_execAnimBlendToAlpha,"same, other layout",named
 0x0022ca70,,??0UMeshAnimation@@QAE@XZ,ctor_MeshAnimation,UMeshAnimation_InternalConstructor,not shown,named
+0x00239850,Core_UnTemplate,Engine+0x44f00,,0x00239d90,same,no stock name
 0x00239d90,,Engine+0x4d910,,UMeshAnimation_MoveSequenceByIndex,same,no stock name
 0x00239e20,,??0FAnimMeshVertexStream@@QAE@XZ,ctor_FAnimMeshVertexStream,ctor_VertMesh,not shown,named
 0x0023bb30,,??0UAnimNotify_Sound@@QAE@XZ,ctor_AnimNotify_Sound,UAnimNotify_Sound_InternalConstructor,same,named
@@ -478,7 +477,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x0023d170,,??0USkeletalMeshInstance@@QAE@XZ,ctor_SkeletalMeshInstance,USkeletalMeshInstance_InternalConstructor,not shown,named
 0x0023d650,,??0USkeletalMesh@@QAE@XZ,ctor_SkeletalMesh,USkeletalMesh_InternalConstructor,not shown,named
 0x00244120,,Engine+0x3a7a0,,0x00244860,not shown,no stock name
-0x002441f0,,Engine+0x42430,,UMeshAnimation_MoveSequenceByIndex,same,no stock name
+0x002441f0,,Engine+0x42430,,UMeshAnimation_MoveSequenceByIndex,not shown,no stock name
 0x00244240,,Engine+0x1e79c0,,UMeshAnimation_MoveSequenceByIndex,not shown,no stock name
 0x00244860,,Engine+0x4c6a0,,UMeshAnimation_MoveSequenceByIndex,same,no stock name
 0x00245520,,??0USparkEmitter@@QAE@XZ,ctor_SparkEmitter,USparkEmitter_InternalConstructor,same,named

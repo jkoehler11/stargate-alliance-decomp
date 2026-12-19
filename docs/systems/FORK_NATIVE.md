@@ -11,15 +11,15 @@ A third, of what the bodies do, is in [the section after it](#which-bodies-do-th
 
 ## The result
 
-2,845 functions of the game have a known counterpart in 3236. Three comparisons look at them, each at what the one before cannot see:
+2,978 functions of the game have a known counterpart in 3236. Three comparisons look at them, each at what the one before cannot see:
 
 * **Constants.** 900 hold something to compare. 155 differ in a string or a float, 8 are emptied (they only return here and
   have a body in 3236), 737 agree.
-* **Fields.** Of the 1,945 without a constant, 465 use the same object fields and 88 do not.
-* **Logic.** 1,604 functions do the same as in 3236 on every path that was followed, 410 of them made by the class macros. That settles 1,175 of the 1,392 that neither constants nor
+* **Fields.** Of the 2,078 without a constant, 465 use the same object fields and 88 do not.
+* **Logic.** 1,711 functions do the same as in 3236 on every path that was followed, 410 of them made by the class macros. That settles 1,281 of the 1,525 that neither constants nor
   fields could decide.
 
-**217 stay open.** They have no constants, no fields and no proof.
+**244 stay open.** They have no constants, no fields and no proof.
 
 **`agrees` does not mean unchanged; only `same` in the logic comparison says that.** Between two stock builds the rule sees 11 to 43 functions out of two thousand or more whose
 instructions differ, so most changes leave these constants alone. A `differs` is worth reading; an `agrees` is not a licence to
@@ -85,19 +85,19 @@ exception label, from a slot of the render interface, from a call in a proven bo
 | differs | 155 |
 | emptied | 8 |
 | filled | 0 |
-| no evidence | 1945 |
-| **paired** | **2845** |
+| no evidence | 2078 |
+| **paired** | **2978** |
 
 | compared | agrees | differs | emptied | filled | no evidence |
 |---|---:|---:|---:|---:|---:|
-| the game against 3204 | 733 | 157 | 8 | 0 | 1943 |
-| the game against 3236 | 735 | 155 | 8 | 0 | 1943 |
-| the game against 3270 | 733 | 159 | 8 | 0 | 1941 |
-| the game against 3323 | 729 | 162 | 8 | 0 | 1942 |
-| the game against 3339 | 726 | 165 | 8 | 0 | 1942 |
-| the game against 3355 | 725 | 166 | 8 | 0 | 1942 |
-| the game against 3369 | 724 | 167 | 8 | 0 | 1942 |
-| the game against 3236, the function next in size | 14 | 1114 | 8 | 1 | 1707 |
+| the game against 3204 | 733 | 157 | 8 | 0 | 2076 |
+| the game against 3236 | 735 | 155 | 8 | 0 | 2076 |
+| the game against 3270 | 733 | 159 | 8 | 0 | 2074 |
+| the game against 3323 | 729 | 162 | 8 | 0 | 2075 |
+| the game against 3339 | 726 | 165 | 8 | 0 | 2075 |
+| the game against 3355 | 725 | 166 | 8 | 0 | 2075 |
+| the game against 3369 | 724 | 167 | 8 | 0 | 2075 |
+| the game against 3236, the function next in size | 14 | 1115 | 8 | 1 | 1839 |
 | stock 3236 against 3204, changed code | 1140 | 13 | 0 | 0 | 1186 |
 | stock 3236 against 3204, unchanged code | 460 | 0 | 0 | 0 | 3003 |
 | stock 3236 against 3270, changed code | 1090 | 11 | 0 | 0 | 1123 |
@@ -170,16 +170,16 @@ that is the same in two builds almost never differs. This comparison cannot tell
 | agrees | 281 | 63 | 105 |
 | differs | 33 | 41 | 25 |
 | emptied | 0 | 4 | 1 |
-| no evidence | 465 | 88 | 877 |
-| **all** | **779** | **196** | **1008** |
+| no evidence | 465 | 88 | 1010 |
+| **all** | **779** | **196** | **1141** |
 
 | compared | agrees | of them on 3 fields or more | differs | no evidence |
 |---|---:|---:|---:|---:|
-| the game against 3204 | 778 | 336 | 197 | 1006 |
-| the game against 3236 | 779 | 336 | 196 | 1006 |
-| the game against 3270 | 779 | 336 | 196 | 1006 |
-| the game against 3369 | 776 | 333 | 199 | 1006 |
-| the game against 3236, the next function of the class | 192 | 26 | 805 | 730 |
+| the game against 3204 | 778 | 336 | 197 | 1139 |
+| the game against 3236 | 779 | 336 | 196 | 1139 |
+| the game against 3270 | 779 | 336 | 196 | 1139 |
+| the game against 3369 | 776 | 333 | 199 | 1139 |
+| the game against 3236, the next function of the class | 192 | 26 | 824 | 844 |
 | stock 3236 against 3204, changed code | 43 | 32 | 19 | 7 |
 | stock 3236 against 3204, unchanged code | 1435 | 699 | 2 | 1825 |
 | stock 3236 against 3270, changed code | 32 | 22 | 7 | 6 |
@@ -290,32 +290,32 @@ Controls:
 |---|---:|---:|---:|---:|
 | constants agree | 119 | 23 | 5 | 590 |
 | constants differ | 2 | 0 | 0 | 161 |
-| no constants, fields agree | 225 | 48 | 4 | 188 |
+| no constants, fields agree | 226 | 48 | 4 | 187 |
 | no constants, fields differ | 1 | 1 | 1 | 85 |
-| neither | 1095 | 54 | 26 | 217 |
-| **all** | 1442 | 126 | 36 | 1241 |
+| neither | 1201 | 54 | 26 | 244 |
+| **all** | 1549 | 126 | 36 | 1267 |
 
 | not shown because | pairs |
 |---|---:|
-| unequal | 686 |
-| too many paths | 292 |
-| stack not followed | 184 |
+| unequal | 708 |
+| too many paths | 294 |
+| stack not followed | 186 |
 | instruction not modelled | 48 |
 | switch | 31 |
 
 | control | right | wrong | not shown |
 |---|---:|---:|---:|
 | links with the known partners hidden | 67 | 0 |  |
-| the next function of the class, over three steps |  | 7 |  |
-| the next function of the class, three steps or fewer |  | 36 | 2265 |
+| the next function of the class, over three steps |  | 10 |  |
+| the next function of the class, three steps or fewer |  | 45 | 2386 |
 | of these two, only with another layout |  | 4 |  |
 | pairs whose constants differ |  | 1 | 156 |
 | linked C library functions, against their signature | 15 | 0 |  |
 
-| functions linked by a call from a proven body | 622 |
+| functions linked by a call from a proven body | 621 |
 |---|---:|
 | named | 482 |
-| no stock name | 115 |
+| no stock name | 114 |
 | keeps its label | 16 |
 | refused: name taken | 9 |
 
@@ -367,7 +367,7 @@ The logic comparison leaves the counter out, because it would hide everything be
 
 ## What is left
 
-* 217 pairs have no constants, no fields and no proof. 177 came out unequal. Many are string functions, where one compiler has the
+* 244 pairs have no constants, no fields and no proof. 200 came out unequal. Many are string functions, where one compiler has the
   string's own helpers in place.
 * Functions without a stock name are not in the table. Perception's own functions are among them.
 * Most of the renderer's own functions: `D3DDrv.dll` labels few of the functions below the interface, such as the pixel-shader and

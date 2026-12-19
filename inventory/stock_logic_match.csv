@@ -804,6 +804,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0008c5e0,AxWeatherEffect_Spawned,class table,agrees,agrees,not shown,too many paths,
 0x0008d890,AxWeatherEffect_InternalConstructor,name,no evidence,no evidence,same,,4
 0x0008fa70,KTermGameKarma,unique string,agrees,,not shown,unequal,
+0x00091570,AActor_eventKImpact,name,no evidence,no evidence,same,,3
 0x00092150,AKCarWheelJoint_preKarmaStep,class table,agrees,agrees,not shown,unequal,
 0x000923d0,AKHinge_preKarmaStep,class table,agrees,agrees,not shown,stack not followed,
 0x00092480,AKConstraint_CheckOwnerUpdated,class table,agrees,agrees,not shown,unequal,
@@ -820,6 +821,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00092f20,AKHinge_KUpdateConstraintParams,class table,agrees,agrees,not shown,unequal,
 0x00093050,AKCarWheelJoint_KUpdateConstraintParams,class table,no evidence,agrees,not shown,unequal,
 0x000930c0,AKConstraint_physKarma,class table,no evidence,agrees,not shown,stack not followed,
+0x000941e0,AKConstraint_eventKForceExceed,name,no evidence,no evidence,same,,3
 0x000945f0,AKConstraint_InternalConstructor,name,no evidence,no evidence,same,,4
 0x00094600,AKCarWheelJoint_InternalConstructor,name,no evidence,no evidence,same,,4
 0x00094610,AKConeLimit_InternalConstructor,name,no evidence,no evidence,same,,4
@@ -849,6 +851,10 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000a25f0,AKVehicle_execGraphData,registration,agrees,no evidence,not shown,unequal,
 0x000a2760,UKarmaParamsCollision_CalcContactRegion,call from a proven body,agrees,agrees,not shown,too many paths,
 0x000a2be0,UKarmaParamsCollision_execCalcContactRegion,registration,no evidence,no evidence,same,,8
+0x000a2c10,AActor_eventFellOutOfWorld,name,no evidence,no evidence,same,,3
+0x000a2c40,AActor_eventTick,name,no evidence,no evidence,same,,9
+0x000a2d50,AActor_eventKApplyForce,name,no evidence,no evidence,not shown,unequal,
+0x000a2ea0,AActor_eventKUpdateState,name,no evidence,no evidence,same,,16
 0x000a2f00,AActor_physKarma_internal,unique string,agrees,agrees,not shown,instruction not modelled,
 0x000a3cb0,AActor_execKGetSimParams,registration,no evidence,no evidence,same,,79
 0x000a3d40,AActor_execKSetSimParams,registration,no evidence,no evidence,same,,27
@@ -906,6 +912,8 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000a87c0,AActor_preKarmaStep_skeletal,unique string,agrees,agrees,not shown,stack not followed,
 0x000a8a00,AActor_postKarmaStep_skeletal,unique string,agrees,agrees,not shown,stack not followed,
 0x000a9310,AActor_execKScaleJointLimits,registration,no evidence,agrees,not shown,unequal,
+0x000aa9d0,AActor_eventKSkelConvulse,name,no evidence,no evidence,same,,3
+0x000aa9f0,AActor_eventKVelDropBelow,name,no evidence,no evidence,same,,3
 0x000aaac0,AActor_physKarmaRagDoll_internal,unique string,differs,differs,not shown,too many paths,
 0x000aeaf0,KAggregateGeomInstance,unique string,agrees,,not shown,stack not followed,
 0x000af2b0,KUpdateMassProps,unique string,agrees,,not shown,unequal,
@@ -925,6 +933,13 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000bd570,UNullRenderDevice_InternalConstructor,name,no evidence,,same,,4
 0x000c1d50,FCollisionHash_RemoveActor,unique string,agrees,,not shown,too many paths,
 0x000c33e4,FCollisionHash_AddActor,unique string,agrees,,not shown,stack not followed,
+0x000c3b90,AActor_eventBump,name,no evidence,no evidence,same,,9
+0x000c3be0,AActor_eventUnTouch,name,no evidence,no evidence,same,,9
+0x000c3c30,AActor_eventTouch,name,no evidence,no evidence,same,,9
+0x000c3c80,AActor_eventAnimEnd,name,no evidence,no evidence,same,,9
+0x000c3cf0,APawn_eventSetHeadScale,name,no evidence,no evidence,same,,3
+0x000c3d30,AWeaponAttachment_eventThirdPersonEffects,name,no evidence,no evidence,same,,3
+0x000c3d50,APlayerController_eventInitInputSystem,name,no evidence,no evidence,same,,3
 0x000c3d70,AHUD_InternalConstructor,name,no evidence,no evidence,same,,4
 0x000c3f90,AActor_GetAmbientVolume,class table,agrees,agrees,same,,3
 0x000c4a30,AActor_NetDirty,class table,no evidence,agrees,not shown,unequal,
@@ -1157,6 +1172,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000e6380,UAudioSubsystem_InternalConstructor,name,no evidence,,same,,4
 0x000e63e0,UProceduralSound_InternalConstructor,name,no evidence,no evidence,same,,4
 0x000e6490,USoundGroup_InternalConstructor,name,no evidence,no evidence,same,,4
+0x000e66a0,AActor_eventTrigger,name,no evidence,no evidence,same,,9
 0x000e6800,UBeamEmitter_PostEditChange,class table,no evidence,agrees,same,,21
 0x000e6850,UBeamEmitter_Initialize,class table,agrees,agrees,not shown,unequal,
 0x000e6940,UBeamEmitter_Scale,class table,no evidence,agrees,not shown,unequal,
@@ -1205,6 +1221,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000f9830,UViewport_ExecMacro,unique string,agrees,,not shown,unequal,
 0x000f9990,URenderDevice_StaticConstructor,name,agrees,,not shown,too many paths,
 0x000fa040,UViewport_Exec,unique string,differs,,not shown,stack not followed,
+0x000fb730,APlayerController_eventPlayerCalcView,name,no evidence,no evidence,same,,10
 0x000fb900,FString_Replace,unique string,agrees,,not shown,unequal,
 0x000fbaa0,APlayerController_eventRemoveCameraEffect,call from a proven body,no evidence,no evidence,same,,3
 0x000fbad0,APlayerController_eventAddCameraEffect,call from a proven body,no evidence,no evidence,same,,3
@@ -1261,6 +1278,10 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x001066a0,UCanvas_execWrapText,registration,agrees,no evidence,not shown,too many paths,
 0x00106aa0,UCanvas_execWrapStringToArray,registration,no evidence,no evidence,not shown,unequal,
 0x00106f60,UCanvas_InternalConstructor,name,no evidence,no evidence,same,,4
+0x00107c80,AActor_eventPostNetBeginPlay,name,no evidence,no evidence,same,,3
+0x00107ca0,AActor_eventTornOff,name,no evidence,no evidence,same,,3
+0x00107cc0,APlayerChatManager_eventAcceptVoice,name,no evidence,no evidence,same,,3
+0x00107d10,AVoiceChatRoom_eventIsMember,name,no evidence,no evidence,same,,3
 0x00107de0,UControlChannel_StaticConstructor,name,no evidence,,same,,3
 0x00107e30,UActorChannel_StaticConstructor,name,no evidence,,same,,3
 0x00107e80,UFileChannel_StaticConstructor,name,no evidence,,same,,3
@@ -1306,6 +1327,18 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0010e4a0,UNetConnection_SendPackageMap,unique string,agrees,,not shown,too many paths,
 0x0010ecc0,UNetConnection_ReceivedPacket,unique string,differs,,not shown,stack not followed,
 0x0010f390,UNetConnection_ReceivedRawPacket,unique string,agrees,,not shown,unequal,
+0x00110930,AMutator_eventOverrideDownload,name,no evidence,no evidence,not shown,too many paths,
+0x00110bd0,AActor_eventSpecialHandling,name,no evidence,no evidence,same,,9
+0x00110c30,APawn_eventSetWalking,name,no evidence,no evidence,same,,3
+0x00110c70,ANavigationPoint_eventSuggestMovePreparation,name,no evidence,no evidence,same,,3
+0x00110cc0,AController_eventEnemyNotVisible,name,no evidence,no evidence,same,,9
+0x00110d00,AController_eventSeeMonster,name,no evidence,no evidence,same,,9
+0x00110d50,AController_eventSeePlayer,name,no evidence,no evidence,same,,9
+0x00110da0,AController_eventHearNoise,name,no evidence,no evidence,same,,9
+0x00110e00,AController_eventSuperDesireability,name,no evidence,no evidence,same,,3
+0x00110e50,AController_eventDesireability,name,no evidence,no evidence,same,,3
+0x00110ea0,AController_eventPrepareForMove,name,no evidence,no evidence,same,,9
+0x00110f00,AController_eventMayDodgeToMoveTarget,name,no evidence,no evidence,same,,3
 0x00110f20,APlayerController_eventClientSetViewTarget,call from a proven body,no evidence,no evidence,same,,3
 0x00111510,APlayerController_execCheckSpeedHack,registration,differs,differs,not shown,instruction not modelled,
 0x001118d0,AController_Spawned,class table,no evidence,agrees,not shown,unequal,
@@ -1370,6 +1403,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00119890,AController_execCanSee,registration,no evidence,no evidence,not shown,unequal,
 0x00119960,APlayerController_execGetDefaultURL,registration,agrees,no evidence,not shown,unequal,
 0x00119c30,APlayerController_PostRender,class table,agrees,agrees,not shown,unequal,
+0x00119e40,AController_eventNotifyHitMover,name,no evidence,no evidence,same,,3
 0x00119e90,UPlayerInput_InternalConstructor,name,no evidence,no evidence,same,,4
 0x00119ea0,UCheatManager_InternalConstructor,name,no evidence,no evidence,same,,4
 0x0011a190,UAdminBase_InternalConstructor,name,no evidence,no evidence,same,,4
@@ -1458,6 +1492,15 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00130700,FPoly_Finalize,unique string,agrees,,not shown,too many paths,
 0x00131900,UPolys_Serialize,class table,no evidence,,not shown,unequal,
 0x00131b40,UPolys_InternalConstructor,name,no evidence,,same,,4
+0x00131b50,AActor_eventSetInitialState,name,no evidence,no evidence,same,,3
+0x00131b70,AActor_eventPostBeginPlay,name,no evidence,no evidence,same,,9
+0x00131bb0,AActor_eventPreBeginPlay,name,no evidence,no evidence,same,,9
+0x00131bf0,AActor_eventBeginPlay,name,no evidence,no evidence,same,,9
+0x00131c30,AGameInfo_eventGameEnding,name,no evidence,no evidence,same,,3
+0x00131c50,APlayerController_eventSetProgressTime,name,no evidence,no evidence,same,,3
+0x00131c90,APlayerController_eventPreClientTravel,name,no evidence,no evidence,same,,3
+0x00131cb0,AVignette_eventDrawVignette,name,no evidence,no evidence,same,,3
+0x00131d00,AVignette_eventInit,name,no evidence,no evidence,same,,3
 0x001321e0,UGameEngine_Destroy,name,agrees,agrees,not shown,unequal,
 0x001324e0,UGameEngine_UpdateConnectingMessage,unique string,agrees,agrees,not shown,unequal,
 0x00132650,UGameEngine_BuildServerMasterMap,unique string,agrees,agrees,not shown,too many paths,
@@ -1471,6 +1514,14 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00139d50,UGameEngine_Exec,unique string,differs,agrees,not shown,stack not followed,
 0x0013b040,UGameEngine_Tick,unique string,agrees,agrees,not shown,instruction not modelled,
 0x0013be80,UGameEngine_LoadMap,unique string,differs,no evidence,not shown,too many paths,
+0x001484a0,UBaseGUIController_eventOpenMenu,name,no evidence,no evidence,not shown,unequal,
+0x00148620,UInteractionMaster_eventAddInteraction,name,no evidence,no evidence,not shown,unequal,
+0x00148720,ALevelInfo_eventServerTravel,name,no evidence,no evidence,not shown,unequal,
+0x00148810,AGameInfo_eventBroadcast,name,no evidence,no evidence,same,,94
+0x001488e0,AGameInfo_eventInitGame,name,no evidence,no evidence,not shown,unequal,
+0x00148a80,APlayerController_eventSetProgressMessage,name,no evidence,no evidence,same,,94
+0x00148b50,APlayerController_eventProgressCommand,name,no evidence,no evidence,not shown,unequal,
+0x00148cd0,UInteractionMaster_eventNotifyLevelChange,name,no evidence,no evidence,same,,6
 0x00148fa0,AMaplistManagerBase_InternalConstructor,name,no evidence,no evidence,same,,4
 0x00148fb0,APrecacheHack_InternalConstructor,name,no evidence,no evidence,same,,4
 0x00149180,UGameEngine_InternalConstructor,name,no evidence,no evidence,same,,4
@@ -1509,10 +1560,26 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0014fce0,UConsole_InternalConstructor,name,no evidence,no evidence,same,,4
 0x0014fff0,UInteractionMaster_execTravel,registration,no evidence,agrees,not shown,unequal,
 0x001506f0,UInteractions_InternalConstructor,name,no evidence,no evidence,same,,4
+0x001507c0,UInteractionMaster_eventProcess_Message,name,no evidence,no evidence,not shown,unequal,
+0x001508e0,UInteractionMaster_eventProcess_Tick,name,no evidence,no evidence,same,,6
+0x00150980,UInteractionMaster_eventProcess_PostRender,name,no evidence,no evidence,same,,6
+0x00150a20,UInteractionMaster_eventProcess_PreRender,name,no evidence,no evidence,same,,6
+0x00150ac0,UInteractionMaster_eventProcess_KeyEvent,name,no evidence,no evidence,not shown,unequal,
+0x00150b90,UInteractionMaster_eventProcess_KeyType,name,no evidence,no evidence,not shown,unequal,
 0x00150cb0,UInteractionMaster_InternalConstructor,name,no evidence,no evidence,same,,4
+0x001552d0,AActor_eventEncroachingOn,name,no evidence,no evidence,same,,9
+0x00155330,AActor_eventPhysicsVolumeChange,name,no evidence,no evidence,same,,9
 0x00155380,AActor_eventZoneChange,call from a proven body,no evidence,no evidence,same,,9
 0x001553d0,AZoneInfo_eventActorLeaving,call from a proven body,no evidence,no evidence,same,,9
 0x00155420,AZoneInfo_eventActorEntered,call from a proven body,no evidence,no evidence,same,,9
+0x00155470,APawn_eventHeadVolumeChange,name,no evidence,no evidence,same,,9
+0x001554c0,APhysicsVolume_eventPawnLeavingVolume,name,no evidence,no evidence,same,,9
+0x00155510,APhysicsVolume_eventPawnEnteredVolume,name,no evidence,no evidence,same,,9
+0x00155560,APhysicsVolume_eventActorLeavingVolume,name,no evidence,no evidence,same,,9
+0x001555b0,APhysicsVolume_eventActorEnteredVolume,name,no evidence,no evidence,same,,9
+0x00155600,AController_eventNotifyBump,name,no evidence,no evidence,same,,9
+0x00155660,AController_eventNotifyHeadVolumeChange,name,no evidence,no evidence,same,,9
+0x001556c0,AController_eventNotifyPhysicsVolumeChange,name,no evidence,no evidence,same,,9
 0x001557d0,AActor_NotifyBump,class table,no evidence,no evidence,same,,9
 0x00155820,APawn_NotifyBump,class table,no evidence,agrees,not shown,unequal,
 0x00155a70,APhysicsVolume_SetZone,class table,no evidence,agrees,same,,48
@@ -1527,6 +1594,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0015b5b0,ULevel_CompactActors,unique string,agrees,,"same, other layout",,934
 0x0015b670,ULevel_SpawnPlayActor,unique string,agrees,,not shown,stack not followed,
 0x0015c3d0,ULevel_GetActorIndex,unique string,agrees,,not shown,unequal,
+0x0015c480,AGameInfo_eventLogin,name,no evidence,no evidence,not shown,unequal,
 0x0015c8d0,ULevelBase_Destroy,name,no evidence,,same,,18
 0x0015cb40,ULevel_NotifyAcceptingChannel,unique string,agrees,,not shown,unequal,
 0x0015d040,ULevel_Destroy,name,no evidence,,not shown,unequal,
@@ -1542,7 +1610,15 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0015ef40,ULevel_Exec,unique string,agrees,,not shown,too many paths,
 0x00160190,ULevel_NotifyReceivedText,unique string,differs,,not shown,stack not followed,
 0x00162690,FString_HexValue,unique string,agrees,,not shown,too many paths,
+0x00162870,AGameInfo_eventPreLogin,name,no evidence,no evidence,not shown,too many paths,
 0x001631a0,ULevel_InternalConstructor,name,no evidence,,same,,4
+0x001631b0,AActor_eventTimer,name,no evidence,no evidence,same,,9
+0x001631f0,AGameInfo_eventKickIdler,name,no evidence,no evidence,same,,3
+0x00163220,ALineOfSightTrigger_eventPlayerSeesMe,name,no evidence,no evidence,same,,3
+0x00163250,AController_eventMonitoredPawnAlert,name,no evidence,no evidence,same,,3
+0x00163270,AController_eventDelayedWarning,name,no evidence,no evidence,same,,3
+0x00163290,APlayerController_eventPlayerTick,name,no evidence,no evidence,same,,9
+0x001632e0,APlayerController_eventKickWarning,name,no evidence,no evidence,same,,3
 0x00163700,AActor_CheckOwnerUpdated,class table,agrees,agrees,not shown,unequal,
 0x00163780,APawn_CheckOwnerUpdated,class table,agrees,agrees,not shown,unequal,
 0x00163870,AActor_TickSimulated,class table,no evidence,no evidence,same,,2
@@ -1561,6 +1637,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x001653d0,AVehicle_IsNetRelevantFor,class table,agrees,differs,not shown,stack not followed,
 0x00165740,ALineOfSightTrigger_TickAuthoritative,class table,agrees,agrees,not shown,stack not followed,
 0x00165a30,ULevel_TickNetClient,unique string,differs,,not shown,unequal,
+0x00167c60,APawn_eventPlayDying,name,no evidence,no evidence,same,,3
 0x00167ef0,UMeshInstance_AnimGetRate,class table,agrees,,same,,1
 0x00167f00,UMeshInstance_AnimGetNotifyTime,class table,no evidence,,same,,1
 0x00167f10,UMeshInstance_AnimGetNotifyText,class table,no evidence,,same,,1
@@ -1820,6 +1897,13 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00190fd0,FPathBuilder_newPath,unique string,differs,,not shown,stack not followed,
 0x00191310,FPathBuilder_Pass2From,unique string,differs,,not shown,stack not followed,
 0x00193aa0,FPathBuilder_createPaths,unique string,differs,,not shown,stack not followed,
+0x00194e80,AActor_eventFalling,name,no evidence,no evidence,same,,9
+0x00194ec0,APawn_eventPlayLandingAnimation,name,no evidence,no evidence,same,,3
+0x00194f00,APawn_eventPlayFalling,name,no evidence,no evidence,same,,3
+0x00194f20,APawn_eventPlayJump,name,no evidence,no evidence,same,,3
+0x00194f40,APawn_eventChangeAnimation,name,no evidence,no evidence,same,,3
+0x00194f60,APawn_eventPostRender2D,name,no evidence,no evidence,same,,3
+0x00194fd0,AController_eventNotifyMissedJump,name,no evidence,no evidence,same,,3
 0x00195150,APawn_IsLocallyControlled,call from a proven body,no evidence,agrees,same,,6
 0x001951b0,APawn_DelayScriptReplication,class table,no evidence,agrees,same,,3
 0x001951e0,APawn_NotifyAnimEnd,class table,no evidence,differs,not shown,unequal,
@@ -1846,8 +1930,14 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x001a11d0,APawn_PostRender,class table,agrees,differs,not shown,instruction not modelled,
 0x001a4260,APawn_actorReachable,class table,differs,agrees,not shown,stack not followed,
 0x001a4da0,APawn_pointReachable,class table,differs,agrees,not shown,stack not followed,
+0x001a4f90,APlayerReplicationInfo_eventGetNameCallSign,name,no evidence,no evidence,not shown,unequal,
 0x001a5070,APawn_ShouldTrace,class table,no evidence,agrees,not shown,too many paths,
 0x001a5150,APawn_InternalConstructor,name,no evidence,no evidence,same,,4
+0x001a6d10,AActor_eventEndedRotation,name,no evidence,no evidence,same,,9
+0x001a6d50,AActor_eventPostTouch,name,no evidence,no evidence,same,,9
+0x001a6da0,APhysicsVolume_eventPhysicsChangedFor,name,no evidence,no evidence,same,,9
+0x001a6df0,AController_eventMissedDodge,name,no evidence,no evidence,same,,3
+0x001a6e10,AController_eventMayFall,name,no evidence,no evidence,same,,9
 0x001a6e50,AActor_execSetPhysics,registration,no evidence,no evidence,not shown,stack not followed,
 0x001a6ef0,AActor_execAutonomousPhysics,registration,agrees,agrees,same,,27
 0x001a7350,AActor_ShrinkCollision,class table,no evidence,no evidence,same,,1
@@ -1879,8 +1969,12 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x001b3ef0,APawn_performPhysics,class table,agrees,differs,not shown,stack not followed,
 0x001b5890,APawn_physWalking,class table,agrees,differs,not shown,stack not followed,
 0x001b6f90,APawn_physFalling,class table,agrees,differs,not shown,stack not followed,
+0x001b8a70,AActor_eventLanded,name,no evidence,no evidence,same,,9
 0x001b8ad0,AActor_eventHitWall,call from a proven body,no evidence,no evidence,same,,9
+0x001b8b40,APawn_eventModifyVelocity,name,no evidence,no evidence,same,,9
+0x001b8bb0,AController_eventNotifyFallingHitWall,name,no evidence,no evidence,same,,3
 0x001b8c00,AController_eventNotifyHitWall,call from a proven body,no evidence,no evidence,same,,9
+0x001b8c70,AController_eventNotifyLanded,name,no evidence,no evidence,same,,9
 0x001bdcd0,UPlayer_Serialize,name,no evidence,no evidence,not shown,unequal,
 0x001bdcf0,UPlayer_Destroy,name,no evidence,agrees,not shown,unequal,
 0x001c66f0,UPlayInfo_execAddClass,registration,agrees,agrees,not shown,unequal,
@@ -1894,6 +1988,8 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x001c8a10,UPlayInfo_execGetSettings,registration,no evidence,no evidence,not shown,unequal,
 0x001c8b40,UPlayInfo_ValidateRange,unique string,agrees,no evidence,not shown,too many paths,
 0x001c9570,UPlayInfo_execStoreSetting,registration,agrees,differs,not shown,switch,
+0x001c9ef0,AInfo_eventGetDescriptionText,name,no evidence,no evidence,not shown,unequal,
+0x001ca030,AInfo_eventAcceptPlayInfoProperty,name,no evidence,no evidence,not shown,unequal,
 0x001ca560,UPlayInfo_InternalConstructor,name,no evidence,no evidence,same,,4
 0x001ca680,UPrimitive_Serialize,class table,no evidence,,not shown,unequal,
 0x001ca6c0,UPrimitive_UseCylinderCollision,class table,no evidence,,same,,1
@@ -1966,6 +2062,10 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x001ed1c0,UVertexStreamUV_InternalConstructor,name,no evidence,,same,,4
 0x001ed1d0,UVertexStreamPosNormTex_InternalConstructor,name,no evidence,,same,,4
 0x001ed1e0,USkinVertexBuffer_InternalConstructor,name,no evidence,,same,,4
+0x001f8090,AWarpZoneInfo_eventGenerate,name,no evidence,no evidence,same,,3
+0x00200d50,ANavigationPoint_eventDetourWeight,name,no evidence,no evidence,same,,3
+0x00200da0,ANavigationPoint_eventSpecialCost,name,no evidence,no evidence,same,,3
+0x00200df0,AController_eventAllowDetourTo,name,no evidence,no evidence,same,,3
 0x00201810,AController_SetRouteCache,unique string,differs,agrees,not shown,too many paths,
 0x00201bd0,APawn_breadthPathTo,unique string,agrees,differs,not shown,too many paths,
 0x00203f80,UMatAction_PostEditChange,class table,no evidence,no evidence,not shown,unequal,
@@ -2006,6 +2106,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0020a7c0,ASceneManager_PostEditChange,class table,no evidence,no evidence,same,,3
 0x0020a910,ASceneManager_PostBeginPlay,class table,no evidence,no evidence,same,,2
 0x0020ab60,ASceneManager_Tick,class table,agrees,differs,not shown,too many paths,
+0x0020b160,AActor_eventTriggerEvent,name,no evidence,no evidence,same,,3
 0x0020b1b0,UMatObject_InternalConstructor,name,no evidence,no evidence,same,,4
 0x0020b1c0,UMeshObject_InternalConstructor,name,no evidence,no evidence,same,,4
 0x0020bae0,UMatSubAction_InternalConstructor,name,no evidence,no evidence,same,,4
@@ -2023,6 +2124,8 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0020c180,UMatAction_InternalConstructor,name,no evidence,no evidence,same,,4
 0x0020c190,UActionPause_InternalConstructor,name,no evidence,no evidence,same,,4
 0x0020c1b0,UActionMoveCamera_InternalConstructor,name,no evidence,no evidence,same,,4
+0x0020c2e0,AActor_eventRecoverFromBadStateCode,name,no evidence,no evidence,same,,3
+0x0020c300,AActor_eventDemoPlaySound,name,no evidence,no evidence,same,,3
 0x0020c380,AActor_execResetStaticFilterState,registration,no evidence,agrees,same,,8
 0x0020c3c0,AActor_execShouldBeHidden,registration,no evidence,no evidence,same,,15
 0x0020c410,AActor_InitExecution,class table,no evidence,no evidence,same,,2
@@ -2157,7 +2260,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00216990,ALevelInfo_execGetAddressURL,registration,agrees,agrees,not shown,unequal,
 0x00216a50,AActor_execGetMeshName,registration,no evidence,agrees,not shown,unequal,
 0x00216b10,AActor_execCurrentLIPSincAnim,registration,agrees,agrees,not shown,unequal,
-0x00216c30,AController_CheckHearSound,class table,no evidence,agrees,not shown,unequal,
+0x00216c30,AController_CheckHearSound,class table,no evidence,agrees,same,,15
 0x00216cf0,AActor_execPlayStream,registration,no evidence,agrees,not shown,stack not followed,
 0x00216ed0,AActor_execPlayMusic,registration,agrees,agrees,same,,36
 0x00217130,AGameInfo_execGetNetworkNumber,registration,no evidence,agrees,same,,23
@@ -2179,7 +2282,10 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00218fc0,AActor_execForceFeedbackSupported,registration,no evidence,no evidence,not shown,unequal,
 0x00219090,APlayerController_execClientValidate,registration,no evidence,no evidence,not shown,unequal,
 0x00219290,AActor_ProcessRemoteFunction,class table,no evidence,agrees,not shown,unequal,
+0x002195e0,AController_eventAIHearSound,name,no evidence,no evidence,same,,9
 0x00219680,APlayerController_eventClientHearSound,call from a proven body,no evidence,no evidence,same,,3
+0x00219920,APlayerController_eventServerValidationResponse,name,no evidence,no evidence,not shown,unequal,
+0x00219a00,AActor_eventRenderTexture,name,no evidence,no evidence,same,,3
 0x00219b40,UScriptedTexture_GetRenderInterface,class table,no evidence,agrees,same,,1
 0x00219b50,UScriptedTexture_Destroy,class table,no evidence,agrees,same,,5
 0x00219b70,UScriptedTexture_PostEditChange,class table,no evidence,agrees,same,,5
@@ -2192,6 +2298,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0021ab80,UScriptedTexture_InternalConstructor,name,no evidence,no evidence,same,,4
 0x0021ada0,ASecurity_execNativePerform,registration,agrees,no evidence,not shown,switch,
 0x0021b5f0,ASecurity_execLocalPerform,registration,agrees,agrees,not shown,switch,
+0x0021c670,ASecurity_eventServerCallback,name,no evidence,no evidence,same,,94
 0x0021c840,ASecurity_InternalConstructor,name,no evidence,no evidence,same,,4
 0x0021ca70,UShadowBitmapMaterial_GetRenderInterface,class table,no evidence,agrees,same,,9
 0x0021da70,UShadowBitmapMaterial_Destroy,class table,no evidence,agrees,same,,21
@@ -2514,8 +2621,12 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00295820,UStream_execSaveID3Tag,registration,no evidence,no evidence,same,,17
 0x00295880,UStreamInterface_execCreateStream,registration,no evidence,no evidence,not shown,unequal,
 0x002959a0,UStreamBase_InternalConstructor,name,no evidence,no evidence,same,,4
+0x002963b0,UStreamBase_eventConvertToFileType,name,no evidence,no evidence,not shown,unequal,
+0x002964a0,UStreamBase_eventConvertToFileExtension,name,no evidence,no evidence,same,,50
+0x00296570,UStreamBase_eventParseExtension,name,no evidence,no evidence,not shown,unequal,
 0x00296700,UStreamInterface_InternalConstructor,name,no evidence,no evidence,same,,4
 0x00296710,UStreamInteraction_InternalConstructor,name,no evidence,no evidence,same,,4
+0x00297a20,UStreamBase_eventParsePath,name,no evidence,no evidence,not shown,unequal,
 0x00297ff0,UStream_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002980b0,FID3V2Frame_DumpFrame,unique string,agrees,,not shown,unequal,
 0x002981e0,UStreamTag_InternalConstructor,name,no evidence,no evidence,same,,4
@@ -2599,6 +2710,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002c5f10,AInternetLink_execGameSpyValidate,registration,agrees,no evidence,not shown,unequal,
 0x002c6050,AInternetLink_execGetLocalIP,registration,no evidence,no evidence,not shown,unequal,
 0x002c6a90,AInternetLink_execParseURL,registration,no evidence,no evidence,not shown,too many paths,
+0x002c6fc0,AInternetLink_eventResolved,name,no evidence,no evidence,same,,3
 0x002c74e0,AInternetLink_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002c77a0,AServerQueryClient_Poll,class table,no evidence,agrees,same,,4
 0x002c77c0,AServerQueryClient_Destroy,class table,no evidence,agrees,same,,8
@@ -2614,6 +2726,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002c7fe0,AServerQueryClient_execNetworkError,registration,no evidence,agrees,same,,12
 0x002c8030,AServerQueryClient_execCancelPings,registration,no evidence,agrees,not shown,unequal,
 0x002c8200,AMasterServerClient_execStartQuery,registration,no evidence,agrees,not shown,unequal,
+0x002c8790,AMasterServerLink_eventGetMasterServer,name,no evidence,no evidence,not shown,unequal,
 0x002cbbe0,AMasterServerLink_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002cbbf0,AServerQueryClient_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002cbc00,AMasterServerClient_InternalConstructor,name,no evidence,no evidence,same,,4
@@ -2625,7 +2738,9 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002cd490,AMasterServerUplink_execLogStatLine,registration,agrees,agrees,not shown,unequal,
 0x002cddc0,AMasterServerGameStats_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002cf290,FMasterServerUplinkLink_ClientAuthFailed,name,agrees,,not shown,unequal,
+0x002cf410,APlayerController_eventClientNetworkMessage,name,no evidence,no evidence,not shown,unequal,
 0x002d00c0,AMasterServerUplink_InternalConstructor,name,no evidence,no evidence,same,,4
+0x002d00d0,ATcpLink_eventReceivedBinary,name,no evidence,no evidence,not shown,stack not followed,
 0x002d0240,ATcpLink_PostScriptDestroyed,class table,no evidence,agrees,same,,10
 0x002d0270,ATcpLink_execIsConnected,registration,no evidence,agrees,same,,104
 0x002d0370,ATcpLink_CheckConnectionAttempt,unique string,agrees,agrees,not shown,unequal,
@@ -2640,6 +2755,8 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002d0e50,ATcpLink_execSendText,registration,no evidence,agrees,not shown,switch,
 0x002d1560,ATcpLink_CheckConnectionQueue,unique string,agrees,differs,not shown,stack not followed,
 0x002d1830,ATcpLink_Tick,class table,no evidence,agrees,not shown,switch,
+0x002d1a00,ATcpLink_eventReceivedLine,name,no evidence,no evidence,not shown,unequal,
+0x002d1ae0,ATcpLink_eventReceivedText,name,no evidence,no evidence,not shown,unequal,
 0x002d1c60,ATcpLink_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002d1de0,UTcpNetDriver_LowLevelDestroy,unique string,agrees,,not shown,unequal,
 0x002d21d0,UTcpipConnection_LowLevelDescribe,unique string,agrees,,not shown,unequal,
@@ -2655,6 +2772,9 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002d74d0,AUdpLink_execSendText,registration,agrees,differs,not shown,switch,
 0x002d7660,AUdpLink_execReadText,registration,agrees,no evidence,not shown,stack not followed,
 0x002d7850,AUdpLink_Tick,class table,no evidence,no evidence,not shown,instruction not modelled,
+0x002d7d40,AUdpLink_eventReceivedBinary,name,no evidence,no evidence,not shown,stack not followed,
+0x002d7da0,AUdpLink_eventReceivedLine,name,no evidence,no evidence,same,,94
+0x002d7e70,AUdpLink_eventReceivedText,name,no evidence,no evidence,same,,94
 0x002d7fd0,AUdpLink_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002e05e0,UIceTexture_MoveIcePosition,call from a proven body,agrees,agrees,not shown,stack not followed,
 0x002e08b0,UWaterTexture_WaterRedrawDrops,call from a proven body,no evidence,agrees,not shown,switch,
@@ -2712,6 +2832,9 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002e8a10,UFireTexture_PostLoad,class table,agrees,agrees,not shown,too many paths,
 0x002e8dd0,UWaveTexture_Init,class table,agrees,agrees,not shown,too many paths,
 0x002e8fd0,UFluidTexture_Init,class table,agrees,agrees,not shown,too many paths,
+0x002ea9e0,UGUIComponent_eventSetFocus,name,no evidence,no evidence,same,,3
+0x002eaa10,UGUIComponent_eventMenuStateChange,name,no evidence,no evidence,same,,3
+0x002eab70,UGUIFont_eventGetFont,name,no evidence,no evidence,same,,3
 0x002ec560,UGUITabControl_SpecialHit,class table,no evidence,agrees,same,,9
 0x002ec5b0,UGUITabButton_MousePressed,class table,no evidence,no evidence,not shown,unequal,
 0x002ec6a0,UGUITabButton_MouseReleased,class table,no evidence,differs,not shown,unequal,
@@ -2732,6 +2855,8 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002f1ab0,UGUIEditBox_Draw,class table,no evidence,differs,not shown,stack not followed,
 0x002f3590,UGUITabButton_Draw,class table,no evidence,differs,not shown,unequal,
 0x002f3680,UPropertyManagerBase_InternalConstructor,name,no evidence,no evidence,same,,4
+0x002f3a30,UBaseGUIController_eventCloseMenu,name,no evidence,no evidence,not shown,unequal,
+0x002f3b80,UGUIController_eventGetMenuFont,name,no evidence,no evidence,not shown,unequal,
 0x002f3c80,UGUIStyles_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002f5180,UGUIPanel_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002f51a0,UGUITabPanel_InternalConstructor,name,no evidence,no evidence,same,,4
@@ -2751,6 +2876,12 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002f5310,UGUILabel_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002f5320,UGUIImage_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002f5470,UGUIFont_InternalConstructor,name,no evidence,no evidence,same,,4
+0x002f5580,UGUIController_eventMoveFocused,name,no evidence,no evidence,same,,3
+0x002f56f0,UGUIComponent_eventEndAnimation,name,no evidence,no evidence,same,,3
+0x002f5730,UGUIComponent_eventPrevPage,name,no evidence,no evidence,same,,3
+0x002f5770,UGUIComponent_eventNextPage,name,no evidence,no evidence,same,,3
+0x002f57b0,UGUIComponent_eventPrevControl,name,no evidence,no evidence,same,,3
+0x002f5800,UGUIComponent_eventNextControl,name,no evidence,no evidence,same,,3
 0x002f60c0,UGUIController_Destroy,class table,no evidence,agrees,same,,14
 0x002f6110,UGUIController_execResetInput,registration,no evidence,no evidence,"same, other layout",,8
 0x002f6170,UGUIController_LookUnderCursor,class table,no evidence,differs,not shown,unequal,
@@ -2816,6 +2947,8 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x003007f0,UGUIComponent_InternalConstructor,name,no evidence,no evidence,same,,4
 0x00300800,UGUIMultiComponent_InternalConstructor,name,no evidence,no evidence,same,,4
 0x00300df0,UGUIController_InternalConstructor,name,no evidence,no evidence,same,,4
+0x00300e60,UGUIComponent_eventSetVisibility,name,no evidence,no evidence,same,,3
+0x00300f60,UGUIMultiColumnList_eventInitializeColumns,name,no evidence,no evidence,same,,3
 0x003013c0,UGUIVertList_PreDraw,class table,differs,differs,not shown,unequal,
 0x00301540,UGUIMultiColumnListHeader_PreDraw,class table,agrees,differs,not shown,unequal,
 0x00301590,UGUIMultiColumnListHeader_MouseReleased,class table,no evidence,differs,not shown,unequal,

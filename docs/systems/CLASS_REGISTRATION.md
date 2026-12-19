@@ -21,9 +21,9 @@ inbound edge comes from a body that is itself unreachable goes too, so the answe
 not a single in-degree count -- which is what makes `0x0003bd30` dead although it has two callers.
 
 <!-- generated:native-unreachable -->
-**3731 of the image's 19788 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 17553 bodies `symbols/xbox_functions.csv` names plus the 2235 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3328 bodies have no outside edge at all, and 403 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3731 in total (3178 the map names, 553 found only by padding), in 404 runs, 2825 of them carrying a real name and 1828 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
+**3731 of the image's 19788 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 17553 bodies `symbols/xbox_functions.csv` names plus the 2235 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3328 bodies have no outside edge at all, and 403 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3731 in total (3178 the map names, 553 found only by padding), in 404 runs, 2826 of them carrying a real name and 1828 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
 
-**The 2825 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 68 a `<Module>_<File>` assert token and 208 another identifier -- and the 553 padding-only bodies carry no name at all, because they have no map row.**
+**The 2826 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 68 a `<Module>_<File>` assert token and 209 another identifier -- and the 553 padding-only bodies carry no name at all, because they have no map row.**
 
 **The unreachable bodies are not scattered: they form 404 runs, and the biggest single run is 359 bodies over 0x49f360-0x4aa5d8, of which 113 start on a 4-byte boundary.** A run is a set of unreachable bodies no more than `0x400` apart; a run that starts and ends inside live code is what a dropped translation unit looks like, and a run whose starts are mostly off a 4-byte boundary is more likely the map's own definitions over data -- which is why each run row carries both numbers.
 
@@ -2242,13 +2242,18 @@ because a read is only owed where there is a body. A default slot is still code,
 | `0x00179aa0` | 4 | `return-field` | 1 | `0x00510eb8` |
 | `0x0024e1b0` | 6 | `return-const` | 1 | `0x004e3520` |
 | `0x0024e2a0` | 6 | `return-const` | 1 | `0x0051d7e8` |
+| `0x002b57b0` | 7 | `return-field` | 1 | `0x0052bbf8` |
+| `0x002bb150` | 7 | `return-field` | 1 | `0x0052bbf8` |
+| `0x002bb180` | 7 | `return-field` | 1 | `0x0052bbf8` |
+| `0x002be000` | 4 | `return-field` | 1 | `0x0052c2b8` |
+| `0x002be010` | 4 | `return-field` | 1 | `0x0052c498` |
 | `0x002c1290` | 4 | `return-field` | 1 | `0x0052bdb8` |
 | `0x00331304` | 5 | `return-zero` | 1 | `0x0053f6d8` |
 | `0x003479e6` | 1 | `bare-return` | 1 | `0x0053f6d8` |
 
-**The owed representatives' 336 default slots are 34 distinct bodies in 9 shapes: `purecall` 1, `return-zero` 6, `bare-return` 10, `return-this` 2, `return-field` 6, `return-pair` 1, `return-const` 6, `return-minus-one` 1, `other` 1.** The largest is `0x000171c0` (`xor eax,eax; ret`, 3 bytes) filling 116 slots, and the only body that traps is `__purecall` itself (38 slots over 6 tables), so an unoverridden interface method answers rather than refuses: it returns zero, `this`, a field, a constant or nothing at all.
+**The owed representatives' 341 default slots are 39 distinct bodies in 9 shapes: `purecall` 1, `return-zero` 6, `bare-return` 10, `return-this` 2, `return-field` 11, `return-pair` 1, `return-const` 6, `return-minus-one` 1, `other` 1.** The largest is `0x000171c0` (`xor eax,eax; ret`, 3 bytes) filling 116 slots, and the only body that traps is `__purecall` itself (38 slots over 6 tables), so an unoverridden interface method answers rather than refuses: it returns zero, `this`, a field, a constant or nothing at all.
 
-**The constants a default returns are `0x1`, `0x2`, `0x4`, `0x8`, `0x18`** (`mov eax,<n>; ret`), and the fields one reads are `+0xc`, `+0x10`, `+0x2c`, `+0x34`, `+0x3c`, `+0x48`, `+0x68` -- a default getter is a field of `this` at a fixed offset, which is the object layout an unoverridden interface method assumes.
+**The constants a default returns are `0x1`, `0x2`, `0x4`, `0x8`, `0x18`** (`mov eax,<n>; ret`), and the fields one reads are `+0xc`, `+0x10`, `+0x2c`, `+0x34`, `+0x3c`, `+0x48`, `+0x68`, `+0x4edc8`, `+0x4eee4`, `+0x4eee8` -- a default getter is a field of `this` at a fixed offset, which is the object layout an unoverridden interface method assumes.
 <!-- /generated:class-interface-defaults -->
 
 **What this settles.** An unoverridden interface method is not a hole: it returns a value. **116 of the 327
