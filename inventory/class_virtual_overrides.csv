@@ -371,7 +371,7 @@ override,FinalBlend,Engine,0x0050fa78,46,Modifier,0x0050f238,46,37,0x0016ad90,0x
 class-slot,FireTexture,Fire,0x004cfd78,59,FractalTexture,0x004cfc88,59,3,0x00025770,0x000256b0,FireTexture_vt3,FractalTexture_vt3,93
 override,FireTexture,Fire,0x004cfd78,59,FractalTexture,0x004cfc88,59,9,0x002e8a10,0x002e13f0,Fire_UnFractal,UFractalTexture_PostLoad,960
 override,FireTexture,Fire,0x004cfd78,59,FractalTexture,0x004cfc88,59,11,0x002e80f0,0x0027e4a0,UFireTexture_Serialize,Engine_UnTex,188
-override,FireTexture,Fire,0x004cfd78,59,FractalTexture,0x004cfc88,59,49,0x002e15e0,0x0027a420,UFireTexture_Clear,FUN_0027a420,38
+override,FireTexture,Fire,0x004cfd78,59,FractalTexture,0x004cfc88,59,49,0x002e15e0,0x0027a420,UFireTexture_Clear,UTexture_Clear,38
 override,FireTexture,Fire,0x004cfd78,59,FractalTexture,0x004cfc88,59,50,0x002e87b0,0x002e7720,FireTexture_vt50,Fire_UnFractal,605
 override,FireTexture,Fire,0x004cfd78,59,FractalTexture,0x004cfc88,59,52,0x002e5970,0x00279a80,FireTexture_vt52,Texture_vt52,136
 override,FireTexture,Fire,0x004cfd78,59,FractalTexture,0x004cfc88,59,53,0x002e5a00,0x001271f0,FireTexture_vt53,FUN_001271f0,242
@@ -606,7 +606,7 @@ added,IMusicActor,Engine,0x004f6dd8,127,Actor,0x004c9c60,123,126,0x0014c2b0,,IMu
 class-slot,IceTexture,Fire,0x004d0228,59,FractalTexture,0x004cfc88,59,3,0x00025ae0,0x000256b0,IceTexture_vt3,FractalTexture_vt3,93
 override,IceTexture,Fire,0x004d0228,59,FractalTexture,0x004cfc88,59,9,0x002e7350,0x002e13f0,UIceTexture_PostLoad,UFractalTexture_PostLoad,448
 override,IceTexture,Fire,0x004d0228,59,FractalTexture,0x004cfc88,59,10,0x002e1a20,0x00279ab0,UIceTexture_Destroy,UTexture_Destroy,5
-override,IceTexture,Fire,0x004d0228,59,FractalTexture,0x004cfc88,59,49,0x002e1990,0x0027a420,UIceTexture_Clear,FUN_0027a420,5
+override,IceTexture,Fire,0x004d0228,59,FractalTexture,0x004cfc88,59,49,0x002e1990,0x0027a420,UIceTexture_Clear,UTexture_Clear,5
 override,IceTexture,Fire,0x004d0228,59,FractalTexture,0x004cfc88,59,50,0x002e7f80,0x002e7720,IceTexture_vt50,Fire_UnFractal,282
 override,IceTexture,Fire,0x004d0228,59,FractalTexture,0x004cfc88,59,51,0x002e80c0,0x0027a210,IceTexture_vt51,UTexture_Tick,39
 override,IceTexture,Fire,0x004d0228,59,FractalTexture,0x004cfc88,59,52,0x002e80a0,0x00279a80,IceTexture_vt52,Texture_vt52,27
@@ -960,7 +960,7 @@ override,Pawn,Engine,0x004ca618,134,Actor,0x004c9c60,123,59,0x001952c0,0x000c4ba
 override,Pawn,Engine,0x004ca618,134,Actor,0x004c9c60,123,63,0x00163780,0x00163700,APawn_CheckOwnerUpdated,AActor_CheckOwnerUpdated,233
 override,Pawn,Engine,0x004ca618,134,Actor,0x004c9c60,123,65,0x00163880,0x00163870,APawn_TickSimulated,AActor_TickSimulated,1186
 override,Pawn,Engine,0x004ca618,134,Actor,0x004c9c60,123,66,0x00164000,0x00163d30,APawn_TickSpecial,AActor_TickSpecial,882
-override,Pawn,Engine,0x004ca618,134,Actor,0x004c9c60,123,67,0x00163d50,0x00163d40,thunk_FUN_00195150,AActor_PlayerControlled,5
+override,Pawn,Engine,0x004ca618,134,Actor,0x004c9c60,123,67,0x00163d50,0x00163d40,thunk_APawn_IsLocallyControlled,AActor_PlayerControlled,5
 override,Pawn,Engine,0x004ca618,134,Actor,0x004c9c60,123,68,0x001650d0,0x00164ed0,APawn_IsNetRelevantFor,AActor_IsNetRelevantFor,766
 override,Pawn,Engine,0x004ca618,134,Actor,0x004c9c60,123,69,0x001951b0,0x00018b70,APawn_DelayScriptReplication,FUN_00018b70,38
 override,Pawn,Engine,0x004ca618,134,Actor,0x004c9c60,123,71,0x001e5690,0x001e3fb0,APawn_RenderEditorSelected,AActor_RenderEditorSelected,272
@@ -1416,7 +1416,7 @@ override,Texture,Engine,0x004cfba0,58,BitmapMaterial,0x004c7ac8,48,37,0x00025600
 override,Texture,Engine,0x004cfba0,58,BitmapMaterial,0x004c7ac8,48,46,0x000255b0,0x003e5501,UTexture_GetRenderInterface,__purecall,7
 override,Texture,Engine,0x004cfba0,58,BitmapMaterial,0x004c7ac8,48,47,0x000255c0,0x00170e10,UTexture_Get,BitmapMaterial_vt47,37
 added,Texture,Engine,0x004cfba0,58,BitmapMaterial,0x004c7ac8,48,48,0x0027a490,,FUN_0027a490,,60
-added,Texture,Engine,0x004cfba0,58,BitmapMaterial,0x004c7ac8,48,49,0x0027a420,,FUN_0027a420,,102
+added,Texture,Engine,0x004cfba0,58,BitmapMaterial,0x004c7ac8,48,49,0x0027a420,,UTexture_Clear,,102
 added,Texture,Engine,0x004cfba0,58,BitmapMaterial,0x004c7ac8,48,50,0x0027ca40,,Engine_UnTex,,350
 added,Texture,Engine,0x004cfba0,58,BitmapMaterial,0x004c7ac8,48,51,0x0027a210,,UTexture_Tick,,254
 added,Texture,Engine,0x004cfba0,58,BitmapMaterial,0x004c7ac8,48,52,0x00279a80,,Texture_vt52,,45
@@ -1490,7 +1490,7 @@ class-slot,WaterSceneManager,Engine,0x005153a0,123,Info,0x004ca238,123,3,0x001bd
 class-slot,WaterTexture,Fire,0x004cfe68,59,FractalTexture,0x004cfc88,59,3,0x00025820,0x000256b0,WaterTexture_vt3,FractalTexture_vt3,93
 override,WaterTexture,Fire,0x004cfe68,59,FractalTexture,0x004cfc88,59,9,0x002e1610,0x002e13f0,UWaterTexture_PostLoad,UFractalTexture_PostLoad,125
 override,WaterTexture,Fire,0x004cfe68,59,FractalTexture,0x004cfc88,59,10,0x002e16d0,0x00279ab0,UWaterTexture_Destroy,UTexture_Destroy,33
-override,WaterTexture,Fire,0x004cfe68,59,FractalTexture,0x004cfc88,59,49,0x002e1700,0x0027a420,UWaterTexture_Clear,FUN_0027a420,95
+override,WaterTexture,Fire,0x004cfe68,59,FractalTexture,0x004cfc88,59,49,0x002e1700,0x0027a420,UWaterTexture_Clear,UTexture_Clear,95
 override,WaterTexture,Fire,0x004cfe68,59,FractalTexture,0x004cfc88,59,50,0x002e7870,0x002e7720,UWaterTexture_Init,Fire_UnFractal,350
 override,WaterTexture,Fire,0x004cfe68,59,FractalTexture,0x004cfc88,59,53,0x002e5d30,0x001271f0,WaterTexture_vt53,FUN_001271f0,87
 override,WaterTexture,Fire,0x004cfe68,59,FractalTexture,0x004cfc88,59,54,0x002e5d90,0x001271f0,WaterTexture_vt54,FUN_001271f0,57

@@ -36,11 +36,11 @@ reader,0x00010000,0x00046fb8,UObject_execLocalVariable,dword test 0x10000 -> je 
 reader,0x00010000,0x00047033,UObject_execInstanceVariable,dword test 0x10000 -> je 0x0004705b; taken_on=clear taken=calls else=branches,aligned; requires ?
 reader,0x04000000,0x000490a1,UObject_GotoState,dword test 0x4000000 -> je 0x000490b7; taken_on=clear taken=continues else=calls,aligned; requires ?
 reader,0x04000000,0x00062535,FUN_00062520,dword test 0x4000000 -> je 0x00062566; taken_on=clear taken=returns else=branches,aligned; requires ?
-reader,0x00080000,0x00062fd6,FUN_00062fc0,dword test 0x80000 -> jne 0x00062fe4; taken_on=set taken=returns else=zeroes,aligned; requires set
+reader,0x00080000,0x00062fd6,UObject_FindFunction,dword test 0x80000 -> jne 0x00062fe4; taken_on=set taken=returns else=zeroes,aligned; requires set
 reader,0x00080000,0x0006301c,UObject_FindFunctionChecked,dword test 0x80000 -> je 0x00063030; taken_on=clear taken=calls else=returns,aligned; requires ?
 reader,0x00040000,0x000630e2,FUN_000630b0,dword test 0x40000 -> jne 0x000630f0; taken_on=set taken=returns else=zeroes,aligned; requires set
 reader,0x00080000,0x0006482c,UObject_ScriptConsoleExec,dword test 0x80000 -> je 0x0006480c; taken_on=clear taken=zeroes else=branches,aligned; requires set
-reader,0x00000020,0x00064f04,FUN_00064f00,byte test 0x20 -> je 0x00064fc7; taken_on=clear taken=returns else=branches,aligned; requires ?
+reader,0x00000020,0x00064f04,UObject_LoadLocalized,byte test 0x20 -> je 0x00064fc7; taken_on=clear taken=returns else=branches,aligned; requires ?
 reader,0x00008000,0x00067641,FUN_00067450,dword test 0x8000 -> jne 0x000676e7; taken_on=set taken=branches else=branches,aligned; requires ?
 reader,0x00000004,0x0006a293,FUN_0006a260,byte test 0x4 -> jne 0x0006a2ce; taken_on=set taken=continues else=branches,aligned; requires ?
 reader,0x00000004,0x0006a2dd,Core_UnObj,byte test 0x4 -> je 0x0006a736; taken_on=clear taken=branches else=branches,aligned; requires ?

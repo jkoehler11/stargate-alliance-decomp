@@ -1,6 +1,6 @@
 table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x004c7800,21,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00027c10, FUN_0002a1b0); shared family - (0)"
-0x004c7854,2,3,FUN_000669e0|ctor_ControlChannel|ctor_Player,at-least-TextBuffer,,at-least,"ctor 2, installer 1; stores by 3 bodies (FUN_000669e0, ctor_ControlChannel, ctor_Player); shared family - (0)"
+0x004c7854,2,3,ctor_ControlChannel|ctor_Player|ctor_TextBuffer,at-least-TextBuffer,,at-least,"ctor 3; stores by 3 bodies (ctor_ControlChannel, ctor_Player, ctor_TextBuffer); shared family - (0)"
 0x004c7860,22,36,FUN_00052870|FUN_00053190|ctor_LinkerLoad|ctor_LinkerSave|dtor_LinkerLoad|dtor_LinkerSave|dtor_NetConnection,at-least-NetConnection,,at-least,"ctor 5, installer 2, plain 29; stores by 36 bodies (Core_UnClass, Core_UnClass, Core_UnClass, Core_UnObj); shared family - (0)"
 0x004c78b8,1,1,dtor_Subsystem,at-least-Subsystem,,at-least,ctor 1; stores by 1 bod (dtor_Subsystem); shared family - (0)
 0x004c8410,22,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_00018be0, FUN_0001a120); shared family - (0)"
@@ -52,7 +52,7 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x004dd5e8,22,1,,,,plain-only,plain 1; stores by 1 bod (Core_UnObjBas); shared family - (0)
 0x004dd640,22,1,,,,plain-only,plain 1; stores by 1 bod (Core_UnObj); shared family - (0)
 0x004ddd50,22,1,,,,plain-only,plain 1; stores by 1 bod (FUN_00074d10); shared family - (0)
-0x004ddf70,2,2,FUN_000669e0|dtor_TextBuffer,at-least-TextBuffer,,at-least,"ctor 1, installer 1; stores by 2 bodies (FUN_000669e0, dtor_TextBuffer); shared family - (0)"
+0x004ddf70,2,2,ctor_TextBuffer|dtor_TextBuffer,at-least-TextBuffer,,at-least,"ctor 2; stores by 2 bodies (ctor_TextBuffer, dtor_TextBuffer); shared family - (0)"
 0x004de3c0,22,1,,,,plain-only,plain 1; stores by 1 bod (Core_UnObjBas); shared family - (0)
 0x004de558,22,1,,,,plain-only,plain 1; stores by 1 bod (Core_UnObjBas); shared family - (0)
 0x004e3520,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_0008b280); shared family - (0)
@@ -111,7 +111,7 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x00517778,9,4,,,,plain-only,"plain 4; stores by 4 bodies (FUN_001eaa40, FUN_001eab90, FUN_001eacc0, FUN_00418e70); shared family - (0)"
 0x00517e88,5,2,,,,plain-only,"plain 2; stores by 2 bodies (Core_UnTemplate, FUN_001ed2e0); shared family - (0)"
 0x00517ff0,9,5,,,,plain-only,"plain 5; stores by 5 bodies (Engine_UnRenderUtil, FUN_001f1f10, FUN_001f42c0, FUN_001f4330); shared family - (0)"
-0x00518080,18,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001f4450); shared family - (0)
+0x00518080,18,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FSolidColorTexture); shared family - (0)
 0x005180c8,15,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_001f44b0, FUN_001f5f70); shared family - (0)"
 0x00518104,7,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001f5e50); shared family - (0)
 0x00518120,5,1,,,,plain-only,plain 1; stores by 1 bod (FUN_001f5ee0); shared family - (0)

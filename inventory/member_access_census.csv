@@ -30,7 +30,7 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4c4,0x000dcc4e,ctor_GameReplicationInfo,,,plain,lea-field,esi,,"lea eax,[esi+0x4c4]",2,eax,,,,17,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x000dcd13,dtor_GameReplicationInfo,,,plain,lea-field,esi,,"lea ecx,[esi+0x4c4]",2,ecx,,,,47,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x0012b490,FUN_0012aab0,,,plain,field,ecx,,"mov edi,[ecx+0x4c4]",2,edi,,,,241,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x0012c2bf,FUN_0012c0b0,,,plain,field,esi,,"mov eax,[esi+0x4c4]",2,eax,,,,28,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x0012c2bf,AFluidSurfaceInfo_Init,,,plain,field,esi,,"mov eax,[esi+0x4c4]",2,eax,,,,28,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001958ef,FUN_00195830,,,plain,field,ebx,,"mov edi,[ebx+0x4c4]",2,edi,,,,1152,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x0019f2ca,APawn_moveToward,,Pawn@124,table,lea-field,esi,,"lea ebp,[esi+0x4c4]",2,ebp,,,,1052,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001a3056,FUN_001a2e10,,,plain,lea-field,esi,,"lea ebp,[esi+0x4c4]",2,ebp,,,,387,no indexed use in 12,Class GameReplicationInfo,Class=4
@@ -198,6 +198,7 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4f4,0x000e8713,UBeamEmitter_UpdateBeamLength,,BeamEmitter@41,table,field,esi,,"mov edi,[esi+0x4f4]",2,edi,,,,294,no indexed use in 12,Class GameReplicationInfo Weapon,Class=4
 0x4f4,0x000e873a,UBeamEmitter_UpdateBeamLength,,BeamEmitter@41,table,field,esi,,"mov eax,[esi+0x4f4]",2,eax,,,,281,no indexed use in 12,Class GameReplicationInfo Weapon,Class=4
 0x4f4,0x000e8cc6,UBeamEmitter_UpdateBeamLength,,BeamEmitter@41,table,field,esi,,"mov ecx,[esi+0x4f4]",2,ecx,,,,20,no indexed use in 12,Class GameReplicationInfo Weapon,Class=4
+0x4f4,0x000e8e50,UBeamEmitter_UpdateParticles,,BeamEmitter@37,table,field,esi,,"mov edx,[esi+0x4f4]",2,edx,,,,158,no indexed use in 12,Class GameReplicationInfo Weapon,Class=4
 0x4f4,0x00101d5c,FUN_00101c40,,,plain,lea-field,esi,,"lea edi,[esi+0x4f4]",2,edi,,,,87,no indexed use in 12,Class GameReplicationInfo Weapon,Class=4
 0x4f4,0x0010219b,FUN_00101ea0,,,plain,store,esi,ecx,"mov [esi+ecx+0x4f4],edx",2,,,,,23,store,Class GameReplicationInfo Weapon,Class=4
 0x4f4,0x0015b245,APawn_SetZone,,Pawn@73,table,field,esi,,"cmp ebp,[esi+0x4f4]",2,ebp,,,,20,no indexed use in 12,Class GameReplicationInfo Weapon,Class=4

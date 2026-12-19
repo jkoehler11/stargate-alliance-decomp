@@ -50,11 +50,11 @@ access,0x00047033,UObject_execInstanceVariable,"dword test [edx+0x498],0x10000",
 access,0x000490a1,UObject_GotoState,"dword test [eax+0x498],0x4000000",aligned
 access,0x0004eb06,FUN_0004eae0,"dword test [ecx+0x498],edi",aligned
 access,0x00062535,FUN_00062520,"dword test [edx+0x498],0x4000000",aligned
-access,0x00062fd6,FUN_00062fc0,"dword test [ecx+0x498],0x80000",aligned
+access,0x00062fd6,UObject_FindFunction,"dword test [ecx+0x498],0x80000",aligned
 access,0x0006301c,UObject_FindFunctionChecked,"dword test [ecx+0x498],0x80000",aligned
 access,0x000630e2,FUN_000630b0,"dword test [edx+0x498],0x40000",aligned
 access,0x0006482c,UObject_ScriptConsoleExec,"dword test [ecx+0x498],0x80000",aligned
-access,0x00064f04,FUN_00064f00,"byte test [esi+0x498],0x20",aligned
+access,0x00064f04,UObject_LoadLocalized,"byte test [esi+0x498],0x20",aligned
 access,0x00067641,FUN_00067450,"dword test [eax+0x498],0x8000",aligned
 access,0x0006a293,FUN_0006a260,"byte test [eax+0x498],0x4",aligned
 access,0x0006a2dd,Core_UnObj,"byte test [esi+0x498],0x4",aligned
@@ -124,7 +124,7 @@ access,0x00173910,MeshEmitter_vt39,"dword mov edi,[ebp+0x498]",aligned
 access,0x00174477,MeshEmitter_vt39,"dword mov edx,[ebp+0x498]",aligned
 access,0x00180180,ANavigationPoint_addReachSpecs,"dword mov ecx,[eax+0x498]",aligned
 access,0x001802ce,ANavigationPoint_addReachSpecs,"dword mov ecx,[eax+0x498]",aligned
-access,0x001807cf,-,"dword mov ecx,[eax+0x498]",unmapped
+access,0x001807cf,AFlyingPathNode_addReachSpecs,"dword mov ecx,[eax+0x498]",aligned
 access,0x0018fe7d,FPathBuilder_undefinePaths,"dword mov eax,[ebp+0x498]",aligned
 access,0x00190022,FUN_0018fef0,"dword mov eax,[ebx+0x498]",aligned
 access,0x00192a08,-,"dword mov eax,[edx+0x498]",unmapped
