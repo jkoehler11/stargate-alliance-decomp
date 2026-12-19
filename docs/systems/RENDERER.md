@@ -264,6 +264,163 @@ No case in the vertex switch (5): `VS_Anisotropic`, `VS_AnisotropicBump`, `VS_VD
 | the terrain programs are the pixel programs of UT2004's own `D3DDrv.dll` | 3 | 0 |
 <!-- /generated:shader-names -->
 
+## The renderer's own functions
+
+UT2004 3236 exports little of its renderer, but its exception handlers still hold the names of most methods. Read side by side with
+the game's code, they name the device, the render interface, the deferred state and the resource classes
+(`tools/renderer-names.py`, `inventory/renderer_names.csv`, `make renderer-names`). Names marked `epic` are in 3236. Names marked
+`ours` are in no stock build and say what the body does. Every row lists facts (calls, callers, table slots, constants), and a run
+checks them against the image.
+
+**The device** (`0x0052b460`) has 3236's methods two slots further on, `Init` at 31 to `GetRenderCaps` at 44. Perception put four
+methods in front of the last one, `SupportsTextureFormat` at 49. One of them, slot 47, sets the render state up again.
+
+**The render interface** (`0x0052bbf8`) has 65 slots where 3236 has 24. What Perception added and could be read:
+
+* A stack of render targets. `SetRenderTarget` pushes, slot 3 pops and restores the target before it, and two queries read the top.
+* A copy of the back buffer. An effect asks for it (slot 51), slot 50 makes the copy into the target that slots 46 to 49 manage, and
+  slot 53 returns a material that shows the back buffer itself.
+* Direct access that skips the deferred state: one render state (slot 9) or a vertex shader constant (slot 10), set at once.
+
+**State is written first and sent later**, as in UT2004. The `FD3DDeferredState_` setters only store a value. `DrawPrimitive` calls
+`SetMaterialBlending` for each pass and then `FD3DInternalState::Commit`, which sends what changed. With the setting `UseMiniCommit`
+it calls the shorter `0x002bd6f0` instead, which Perception added.
+
+`SetPixelShaderMaterial` (`0x002a76d0`) is the entry to everything in *The shaders, by name*. `SetMaterial` finds the kind of
+material with ten copies of one template that walks down the modifiers, and each kind has its own method.
+
+Two bodies were in the map without their first bytes: `SetMaterial` began at `0x002b9e70` instead of `0x002b9d70`, and `PushHit` at
+`0x002b8505` instead of `0x002b84e0`. Both are whole now.
+
+<!-- generated:renderer-names -->
+| address | name | origin | in the map |
+|---|---|---|---|
+| `0x002a25f0` | `FD3DRenderInterface_SetMaterialVertexShader` | ours | named |
+| `0x002a76d0` | `FD3DRenderInterface_SetPixelShaderMaterial` | ours | named |
+| `0x002a8dd0` | `FD3DRenderInterface_SetParticleMaterial` | epic | named |
+| `0x002a9890` | `FD3DRenderInterface_SetStageTexture` | ours | named |
+| `0x002a9960` | `FD3DRenderInterface_ApplyFinalBlend` | epic | named |
+| `0x002aaff0` | `FindBaseMaterial_UVertexColor` | ours | named |
+| `0x002ab380` | `FindBaseMaterial_UConstantMaterial` | ours | named |
+| `0x002ab710` | `FindBaseMaterial_UBitmapMaterial` | ours | named |
+| `0x002abaa0` | `FindBaseMaterial_UCombiner` | ours | named |
+| `0x002abe30` | `FindBaseMaterial_UPixelShaderMaterial` | ours | named |
+| `0x002ac1c0` | `FindBaseMaterial_UTexture` | ours | named |
+| `0x002ac550` | `FindBaseMaterial_UShader` | ours | named |
+| `0x002acb90` | `FD3DRenderInterface_HandleCombinedMaterial` | epic | named |
+| `0x002ae130` | `D3DRenderDevice_GetFormatBits` | ours | named |
+| `0x002ae2d0` | `UD3DRenderDevice_GetCachedResource` | epic | named |
+| `0x002ae320` | `UD3DRenderDevice_FlushResource` | epic | named |
+| `0x002ae340` | `UD3DRenderDevice_Exit` | epic | named |
+| `0x002ae350` | `UD3DRenderDevice_RestoreGamma` | epic | named |
+| `0x002ae3e0` | `UD3DRenderDevice_SupportsTextureFormat` | epic | named |
+| `0x002ae460` | `UD3DRenderDevice_GetRenderCaps` | epic | added |
+| `0x002aee30` | `UD3DRenderDevice_InitRenderState` | ours | named |
+| `0x002aee40` | `UD3DRenderDevice_ResourceCached` | epic | named |
+| `0x002aee80` | `UD3DRenderDevice_UpdateGamma` | epic | named |
+| `0x002aefb0` | `UD3DRenderDevice_Unlock` | epic | keeps its label |
+| `0x002af170` | `UD3DRenderDevice_Present` | epic | named |
+| `0x002afda0` | `D3DRenderDevice_D3DError` | ours | named |
+| `0x002b05f0` | `UD3DRenderDevice_Lock` | epic | named |
+| `0x002b06e0` | `UD3DRenderDevice_ReadPixels` | epic | named |
+| `0x002b1970` | `UD3DRenderDevice_Init` | epic | named |
+| `0x002b27f0` | `UD3DRenderDevice_SetRes` | epic | keeps its label |
+| `0x002b3810` | `UD3DRenderDevice_SetEmulationMode` | epic | named |
+| `0x002b3940` | `UD3DRenderDevice_Flush` | epic | named |
+| `0x002b4db0` | `dtor_FD3DRenderInterface` | ours | named |
+| `0x002b5250` | `FD3DRenderInterface_Locked` | epic | keeps its label |
+| `0x002b5330` | `FD3DRenderInterface_Unlocked` | epic | keeps its label |
+| `0x002b5390` | `FD3DRenderInterface_IsTargetBackBuffer` | ours | added |
+| `0x002b53b0` | `FD3DRenderInterface_SetViewport` | epic | added |
+| `0x002b5580` | `FD3DRenderInterface_SetTransform` | epic | added |
+| `0x002b5620` | `FD3DRenderInterface_EnableStencil` | ours | added |
+| `0x002b5650` | `FD3DRenderInterface_EnableZ` | ours | added |
+| `0x002b57a0` | `FD3DRenderInterface_SetPrecacheMode` | ours | added |
+| `0x002b57b0` | `FD3DRenderInterface_GetPrecacheMode` | ours | added |
+| `0x002b57c0` | `FD3DRenderInterface_GetStagesUsed` | ours | added |
+| `0x002b57f0` | `FD3DRenderInterface_AddVertexShaderFlags` | ours | added |
+| `0x002b5a80` | `FD3DRenderInterface_SetRenderStateNow` | ours | added |
+| `0x002b5a90` | `FD3DRenderInterface_SetVertexShaderConstant` | ours | added |
+| `0x002b5c20` | `FD3DRenderInterface_SetMaterialBlending` | epic | named |
+| `0x002b62b0` | `FD3DRenderInterface_Clear` | epic | added |
+| `0x002b7aa0` | `D3DRenderInterface_D3DError` | ours | named |
+| `0x002b81e0` | `FD3DRenderInterface_PopRenderTarget` | ours | added |
+| `0x002b84e0` | `FD3DRenderInterface_PushHit` | epic | added |
+| `0x002b8ad0` | `D3DRenderInterface_DescribeStageArg` | ours | named |
+| `0x002b8c20` | `D3DRenderInterface_DescribeStageOp` | ours | named |
+| `0x002b9750` | `FD3DRenderInterface_GetBackBufferMaterial` | ours | added |
+| `0x002b98a0` | `FD3DRenderInterface_CacheTexture` | epic | named |
+| `0x002b9a60` | `FD3DRenderInterface_CopyBackBuffer` | ours | named |
+| `0x002b9bb0` | `ctor_FD3DRenderInterface` | ours | named |
+| `0x002b9d70` | `FD3DRenderInterface_SetMaterial` | epic | added |
+| `0x002ba670` | `FindBaseMaterial_UTerrainMaterial` | ours | named |
+| `0x002baa00` | `FindBaseMaterial_UParticleMaterial` | ours | named |
+| `0x002bad90` | `FindBaseMaterial_UProjectorMaterial` | ours | named |
+| `0x002bb120` | `FD3DRenderInterface_GetRenderTarget` | ours | added |
+| `0x002bb150` | `FD3DRenderInterface_GetCopyTarget` | ours | added |
+| `0x002bb160` | `FD3DRenderInterface_SetCopyTarget` | ours | added |
+| `0x002bb170` | `FD3DRenderInterface_RequestBackBufferCopy` | ours | added |
+| `0x002bb180` | `FD3DRenderInterface_IsBackBufferCopyRequested` | ours | added |
+| `0x002bb190` | `FD3DRenderInterface_CreateCopyTarget` | ours | named |
+| `0x002bb740` | `FD3DDeferredState_SetRenderState` | ours | named |
+| `0x002bb750` | `FD3DDeferredState_SetTextureStageState` | ours | named |
+| `0x002bb770` | `FD3DDeferredState_SetVertexShader` | ours | named |
+| `0x002bb780` | `FD3DDeferredState_SetPixelShader` | ours | named |
+| `0x002bb790` | `FD3DDeferredState_SetStreamSource` | ours | named |
+| `0x002bb7b0` | `FD3DDeferredState_SetIndices` | ours | named |
+| `0x002bb7d0` | `FD3DDeferredState_SetTexture` | ours | named |
+| `0x002bb7f0` | `FD3DDeferredState_SetTransform` | ours | named |
+| `0x002bb860` | `FD3DDeferredState_EnableLight` | ours | named |
+| `0x002bb890` | `FD3DDeferredState_DisableLights` | ours | named |
+| `0x002bb8c0` | `FD3DDeferredState_SetRenderStateNow` | ours | named |
+| `0x002bbb60` | `FD3DDeferredState_Init` | epic | named |
+| `0x002bc2f0` | `FD3DInternalState_CommitStreams` | ours | named |
+| `0x002bc350` | `FD3DInternalState_Commit` | epic | named |
+| `0x002bd6f0` | `FD3DInternalState_MiniCommit` | ours | keeps its label |
+| `0x002bd9c0` | `FD3DDeferredState_ReleaseStream` | ours | named |
+| `0x002bdcd0` | `FD3DDeferredState_DeleteVertexShader` | ours | named |
+| `0x002bdd10` | `FD3DDeferredState_DeletePixelShader` | ours | named |
+| `0x002bdda0` | `D3DResource_GetFormatBits` | ours | named |
+| `0x002bde20` | `FD3DTexture_ReleaseTexture` | ours | named |
+| `0x002bde40` | `FD3DTexture_ReleaseCubeTexture` | ours | named |
+| `0x002bde60` | `FD3DTexture_GetSize` | ours | added |
+| `0x002be000` | `FD3DVertexStream_GetSize` | ours | added |
+| `0x002be010` | `FD3DIndexBuffer_GetSize` | ours | added |
+| `0x002be040` | `dtor_FD3DPixelShader` | epic | named |
+| `0x002be080` | `D3DResource_D3DError` | ours | named |
+| `0x002be330` | `ctor_FD3DResource` | epic | named |
+| `0x002be3f0` | `dtor_FD3DResource` | ours | named |
+| `0x002be490` | `ctor_FD3DTexture` | ours | named |
+| `0x002be4d0` | `dtor_FD3DTexture` | ours | named |
+| `0x002be570` | `FD3DTexture_Cache` | epic | keeps its label |
+| `0x002bf900` | `ctor_FD3DVertexStream` | ours | named |
+| `0x002bf930` | `dtor_FD3DVertexStream` | ours | named |
+| `0x002bf960` | `FD3DVertexStream_Cache` | epic | keeps its label |
+| `0x002bfaf0` | `FD3DDynamicVertexStream_Reallocate` | epic | named |
+| `0x002bfbc0` | `FD3DDynamicVertexStream_AddVertices` | epic | keeps its label |
+| `0x002c0400` | `dtor_FD3DVertexShader` | epic | named |
+| `0x002c04d0` | `ctor_FD3DIndexBuffer` | ours | named |
+| `0x002c0500` | `dtor_FD3DIndexBuffer` | ours | named |
+| `0x002c0530` | `FD3DIndexBuffer_Cache` | epic | keeps its label |
+| `0x002c0650` | `FD3DDynamicIndexBuffer_Reallocate` | epic | keeps its label |
+| `0x002c0740` | `FD3DDynamicIndexBuffer_AddIndices` | epic | keeps its label |
+| `0x002c1090` | `ctor_FD3DDynamicVertexStream` | epic | named |
+| `0x002c1100` | `ctor_FD3DDynamicIndexBuffer` | epic | named |
+| `0x002c12e0` | `deleting_dtor_FD3DResource` | ours | named |
+| `0x002c1310` | `deleting_dtor_FD3DTexture` | ours | named |
+| `0x002c1340` | `deleting_dtor_FD3DVertexStream` | ours | named |
+| `0x002c1370` | `deleting_dtor_FD3DDynamicVertexStream` | ours | named |
+| `0x002c13a0` | `dtor_FD3DDynamicVertexStream` | ours | named |
+| `0x002c13d0` | `deleting_dtor_FD3DIndexBuffer` | ours | named |
+| `0x002c1400` | `deleting_dtor_FD3DDynamicIndexBuffer` | ours | named |
+| `0x002c1430` | `dtor_FD3DDynamicIndexBuffer` | ours | named |
+
+| origin | named | added | keeps its label |
+|---|---:|---:|---:|
+| epic | 26 | 6 | 10 |
+| ours | 57 | 19 | 1 |
+<!-- /generated:renderer-names -->
+
 ## What this settles, and what it does not
 
 **Settled.** 4.8's renderer question has a shape: the renderer in this image is the engine's D3D8 render
