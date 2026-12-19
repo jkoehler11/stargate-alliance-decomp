@@ -26058,3 +26058,14 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Controls.** Blend operations, highlight powers and log lines agree with the enum names, and the terrain programs are the three in UT2004's
   own `D3DDrv.dll`. None disagrees.
 - **Measured.** **12,297 of 17,530 (70.15%)** named.
+
+### Execution notes (2026-12-19, the renderer's own functions)
+
+- **Task.** Name the rest of the renderer: device, render interface, deferred state and resource classes.
+- **Found.** 3236's `D3DDrv.dll` exports little, but its exception labels name most methods, and both builds call each other's counterparts the
+  same way. The game's render interface has 65 slots where 3236 has 24.
+- **The change.** `tools/renderer-names.py` holds 119 names, each with facts (calls, callers, table slots, constants) that a run checks against
+  the image. 42 names are 3236's. The other 77 are descriptive and marked so. 25 bodies are new in the map, and 11 keep their source label.
+- **Corrected.** `SetMaterial` and `PushHit` were in the map without their first bytes.
+- **Control.** Six facts changed on purpose were all reported.
+- **Measured.** **12,394 of 17,553 (70.61%)** named.

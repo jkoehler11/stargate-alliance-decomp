@@ -1,0 +1,120 @@
+address,size,name,origin,facts,verdict
+0x002a25f0,1663,FD3DRenderInterface_SetMaterialVertexShader,ours,from 0x2a76d0; calls UD3DRenderDevice_GetVertexShader; uses +0x51,named
+0x002a76d0,4368,FD3DRenderInterface_SetPixelShaderMaterial,ours,from 0x2b9d70; calls Cast_UPSBump; calls Cast_UPSSimple,named
+0x002a8dd0,2195,FD3DRenderInterface_SetParticleMaterial,epic,from 0x2b9d70; calls 0x2b98a0,named
+0x002a9890,194,FD3DRenderInterface_SetStageTexture,ours,calls 0x2b98a0; from FD3DRenderInterface_SetTerrainMaterial,named
+0x002a9960,726,FD3DRenderInterface_ApplyFinalBlend,epic,from FD3DRenderInterface_SetShaderMaterial; from FD3DRenderInterface_SetSimpleMaterial; uses +0x48,named
+0x002aaff0,899,FindBaseMaterial_UVertexColor,ours,calls Cast_UModifier; calls Cast_UTexModifier; calls Cast_UVertexColor,named
+0x002ab380,899,FindBaseMaterial_UConstantMaterial,ours,calls Cast_UModifier; calls Cast_UTexModifier; calls Cast_UConstantMaterial,named
+0x002ab710,899,FindBaseMaterial_UBitmapMaterial,ours,calls Cast_UModifier; calls Cast_UTexModifier; calls Cast_UBitmapMaterial,named
+0x002abaa0,899,FindBaseMaterial_UCombiner,ours,calls Cast_UModifier; calls Cast_UTexModifier; calls Cast_UCombiner,named
+0x002abe30,902,FindBaseMaterial_UPixelShaderMaterial,ours,calls Cast_UModifier; calls Cast_UTexModifier; calls Cast_UPixelShaderMaterial,named
+0x002ac1c0,899,FindBaseMaterial_UTexture,ours,calls Cast_UModifier; calls Cast_UTexModifier; calls Cast_UTexture,named
+0x002ac550,899,FindBaseMaterial_UShader,ours,calls Cast_UModifier; calls Cast_UTexModifier; calls Cast_UShader,named
+0x002acb90,4788,FD3DRenderInterface_HandleCombinedMaterial,epic,calls 0x2acb90; calls 0x2abaa0; from FD3DRenderInterface_SetSimpleMaterial,named
+0x002ae130,46,D3DRenderDevice_GetFormatBits,ours,from 0x2b27f0,named
+0x002ae2d0,77,UD3DRenderDevice_GetCachedResource,epic,from 0x2ae320; from 0x2aee40; from 0x2b98a0,named
+0x002ae320,30,UD3DRenderDevice_FlushResource,epic,dev 35; calls 0x2ae2d0,named
+0x002ae340,15,UD3DRenderDevice_Exit,epic,dev 33; calls _D3DDevice_PersistDisplay@0,named
+0x002ae350,108,UD3DRenderDevice_RestoreGamma,epic,dev 38; calls _D3DDevice_SetGammaRamp@8,named
+0x002ae3e0,83,UD3DRenderDevice_SupportsTextureFormat,epic,dev 49,named
+0x002ae460,67,UD3DRenderDevice_GetRenderCaps,epic,dev 44; uses +0x46c4,added
+0x002aee30,13,UD3DRenderDevice_InitRenderState,ours,dev 47; calls 0x2bbb60,named
+0x002aee40,57,UD3DRenderDevice_ResourceCached,epic,dev 36; calls 0x2ae2d0,named
+0x002aee80,292,UD3DRenderDevice_UpdateGamma,epic,dev 37; calls _D3DDevice_SetGammaRamp@8,named
+0x002aefb0,434,UD3DRenderDevice_Unlock,epic,dev 40; calls 0x2b5330,keeps its label
+0x002af170,189,UD3DRenderDevice_Present,epic,dev 41; calls 0x451b20,named
+0x002afda0,564,D3DRenderDevice_D3DError,ours,calls FString_Printf; from 0x2b1970,named
+0x002b05f0,240,UD3DRenderDevice_Lock,epic,dev 39; calls 0x2b5250,named
+0x002b06e0,134,UD3DRenderDevice_ReadPixels,epic,dev 42; calls _D3DDevice_GetBackBuffer2@4,named
+0x002b1970,3705,UD3DRenderDevice_Init,epic,dev 31; calls _Direct3D_GetAdapterIdentifier@12,named
+0x002b27f0,2522,UD3DRenderDevice_SetRes,epic,dev 32; calls UD3DRenderDevice_UnSetRes,keeps its label
+0x002b3810,290,UD3DRenderDevice_SetEmulationMode,epic,dev 43; calls _Direct3D_GetDeviceCaps@12,named
+0x002b3940,491,UD3DRenderDevice_Flush,epic,dev 34; calls 0x2be040,named
+0x002b4db0,128,dtor_FD3DRenderInterface,ours,from dtor_D3DRenderDevice; calls ??_M@YGXPAXIHP6EX0@Z@Z,named
+0x002b5250,212,FD3DRenderInterface_Locked,epic,from 0x2b05f0,keeps its label
+0x002b5330,96,FD3DRenderInterface_Unlocked,epic,from 0x2aefb0,keeps its label
+0x002b5390,32,FD3DRenderInterface_IsTargetBackBuffer,ours,ri 25; uses +0x40d0,added
+0x002b53b0,123,FD3DRenderInterface_SetViewport,epic,ri 6; calls _D3DDevice_SetViewport@4,added
+0x002b5580,153,FD3DRenderInterface_SetTransform,epic,ri 22; calls 0x2bb7f0,added
+0x002b5620,38,FD3DRenderInterface_EnableStencil,ours,ri 26; calls 0x2bb740; uses 0x10,added
+0x002b5650,47,FD3DRenderInterface_EnableZ,ours,ri 27; calls 0x2bb740; uses 0x2,added
+0x002b57a0,13,FD3DRenderInterface_SetPrecacheMode,ours,ri 30; uses +0x4edc8,added
+0x002b57b0,7,FD3DRenderInterface_GetPrecacheMode,ours,ri 28; uses +0x4edc8,added
+0x002b57c0,41,FD3DRenderInterface_GetStagesUsed,ours,ri 45; uses +0x48,added
+0x002b57f0,42,FD3DRenderInterface_AddVertexShaderFlags,ours,ri 62; uses +0x54158,added
+0x002b5a80,14,FD3DRenderInterface_SetRenderStateNow,ours,ri 9; calls 0x2bb8c0,added
+0x002b5a90,40,FD3DRenderInterface_SetVertexShaderConstant,ours,ri 10; calls @D3DDevice_SetVertexShaderConstant1Fast@8,added
+0x002b5c20,1676,FD3DRenderInterface_SetMaterialBlending,epic,from 0x2b7560; calls UD3DRenderDevice_GetPixelShader,named
+0x002b62b0,212,FD3DRenderInterface_Clear,epic,ri 7; calls _D3DDevice_Clear@24,added
+0x002b7aa0,564,D3DRenderInterface_D3DError,ours,calls FString_Printf,named
+0x002b81e0,295,FD3DRenderInterface_PopRenderTarget,ours,ri 3; uses +0x4e7b8,added
+0x002b84e0,658,FD3DRenderInterface_PushHit,epic,ri 11; calls FArray_Realloc,added
+0x002b8ad0,325,D3DRenderInterface_DescribeStageArg,ours,calls 0x2b8c20,named
+0x002b8c20,2416,D3DRenderInterface_DescribeStageOp,ours,calls 0x2b8ad0,named
+0x002b9750,325,FD3DRenderInterface_GetBackBufferMaterial,ours,ri 53; uses +0x40d0,added
+0x002b98a0,363,FD3DRenderInterface_CacheTexture,epic,calls 0x2be490; calls 0x2be570; from FD3DRenderInterface_EnableLighting,named
+0x002b9a60,328,FD3DRenderInterface_CopyBackBuffer,ours,ri 50; calls _D3DDevice_CopyRects@20; uses +0x4eee8,named
+0x002b9bb0,264,ctor_FD3DRenderInterface,ours,uses 0x52bbf8; from ctor_D3DRenderDevice,named
+0x002b9d70,1881,FD3DRenderInterface_SetMaterial,epic,ri 23; calls FD3DRenderInterface_SetShaderMaterial; calls FD3DRenderInterface_SetTerrainMaterial,added
+0x002ba670,899,FindBaseMaterial_UTerrainMaterial,ours,calls Cast_UModifier; calls Cast_UTexModifier; calls Cast_UTerrainMaterial,named
+0x002baa00,899,FindBaseMaterial_UParticleMaterial,ours,calls Cast_UModifier; calls Cast_UTexModifier; calls Cast_UParticleMaterial,named
+0x002bad90,899,FindBaseMaterial_UProjectorMaterial,ours,calls Cast_UModifier; calls Cast_UTexModifier; calls Cast_UProjectorMaterial,named
+0x002bb120,18,FD3DRenderInterface_GetRenderTarget,ours,ri 4; uses +0x4e7b8,added
+0x002bb150,7,FD3DRenderInterface_GetCopyTarget,ours,ri 48; uses +0x4eee8,added
+0x002bb160,13,FD3DRenderInterface_SetCopyTarget,ours,ri 49; uses +0x4eee8,added
+0x002bb170,11,FD3DRenderInterface_RequestBackBufferCopy,ours,ri 51; uses +0x4eee4,added
+0x002bb180,7,FD3DRenderInterface_IsBackBufferCopyRequested,ours,ri 52; uses +0x4eee4,added
+0x002bb190,126,FD3DRenderInterface_CreateCopyTarget,ours,ri 46; calls 0x2b98a0; uses +0x4eee8,named
+0x002bb740,15,FD3DDeferredState_SetRenderState,ours,from FD3DRenderInterface_SetCullMode; uses +0x4,named
+0x002bb750,27,FD3DDeferredState_SetTextureStageState,ours,from 0x2b5c20; uses +0x80,named
+0x002bb770,13,FD3DDeferredState_SetVertexShader,ours,from FD3DRenderInterface_SetVertexStreams; uses +0xafc,named
+0x002bb780,13,FD3DDeferredState_SetPixelShader,ours,from 0x2b5c20; uses +0xb00,named
+0x002bb790,29,FD3DDeferredState_SetStreamSource,ours,from FD3DRenderInterface_SetVertexStreams; uses +0xb14,named
+0x002bb7b0,23,FD3DDeferredState_SetIndices,ours,from FD3DRenderInterface_SetIndexBuffer; uses +0xb94,named
+0x002bb7d0,18,FD3DDeferredState_SetTexture,ours,from 0x2b5c20; uses +0xb9c,named
+0x002bb7f0,75,FD3DDeferredState_SetTransform,ours,from 0x2b5c20; uses +0x3a0,named
+0x002bb860,45,FD3DDeferredState_EnableLight,ours,from FD3DRenderInterface_SetLight; uses +0xbbc,named
+0x002bb890,37,FD3DDeferredState_DisableLights,ours,calls _D3DDevice_LightEnable@8; uses +0xbbc,named
+0x002bb8c0,658,FD3DDeferredState_SetRenderStateNow,ours,calls _D3DDevice_SetRenderState_PSTextureModes@4,named
+0x002bbb60,1930,FD3DDeferredState_Init,epic,calls _D3DDevice_SetRenderState_ZEnable@4; calls _D3DDevice_SetIndices@8,named
+0x002bc2f0,93,FD3DInternalState_CommitStreams,ours,calls _D3DDevice_SetStreamSource@12,named
+0x002bc350,5022,FD3DInternalState_Commit,epic,from 0x2b7560; calls _D3DDevice_SetPixelShader@4,named
+0x002bd6f0,713,FD3DInternalState_MiniCommit,ours,from 0x2b7560; calls 0x2bc2f0,keeps its label
+0x002bd9c0,94,FD3DDeferredState_ReleaseStream,ours,calls _D3DDevice_SetStreamSource@12; from 0x2bfaf0,named
+0x002bdcd0,62,FD3DDeferredState_DeleteVertexShader,ours,calls _D3DDevice_DeleteVertexShader@4; from 0x2c0400,named
+0x002bdd10,42,FD3DDeferredState_DeletePixelShader,ours,calls _D3DDevice_DeletePixelShader@4; from 0x2be040,named
+0x002bdda0,46,D3DResource_GetFormatBits,ours,from 0x2c0c50; from 0x2bde60,named
+0x002bde20,25,FD3DTexture_ReleaseTexture,ours,from 0x2be570; uses +0x38,named
+0x002bde40,25,FD3DTexture_ReleaseCubeTexture,ours,from 0x2be570; uses +0x3c,named
+0x002bde60,79,FD3DTexture_GetSize,ours,in 0x52be7c 4; calls 0x2bdda0,added
+0x002be000,4,FD3DVertexStream_GetSize,ours,in 0x52c2b8 4; in 0x52c76c 4; uses +0x34,added
+0x002be010,4,FD3DIndexBuffer_GetSize,ours,in 0x52c498 4; in 0x52c780 4; uses +0x34,added
+0x002be040,34,dtor_FD3DPixelShader,epic,from 0x2b3940; calls 0x2bdd10,named
+0x002be080,564,D3DResource_D3DError,ours,calls FString_Printf; from 0x2be570,named
+0x002be330,186,ctor_FD3DResource,epic,uses 0x52be68; from 0x2be490; from 0x2bf900; from 0x2c04d0,named
+0x002be3f0,150,dtor_FD3DResource,ours,uses 0x52be68; from 0x2be4d0,named
+0x002be490,60,ctor_FD3DTexture,ours,uses 0x52be7c; calls 0x2be330,named
+0x002be4d0,148,dtor_FD3DTexture,ours,uses 0x52be7c; calls 0x2be3f0,named
+0x002be570,4909,FD3DTexture_Cache,epic,from 0x2b98a0; from FD3DRenderInterface_SetRenderTarget,keeps its label
+0x002bf900,45,ctor_FD3DVertexStream,ours,uses 0x52c2b8; from FD3DRenderInterface_SetVertexStreams,named
+0x002bf930,37,dtor_FD3DVertexStream,ours,uses 0x52c2b8; calls 0x2be3f0,named
+0x002bf960,391,FD3DVertexStream_Cache,epic,from FD3DRenderInterface_SetVertexStreams; calls _D3DDevice_CreateVertexBuffer2@4,keeps its label
+0x002bfaf0,208,FD3DDynamicVertexStream_Reallocate,epic,calls _D3DDevice_CreateVertexBuffer2@4; from 0x2bfbc0,named
+0x002bfbc0,772,FD3DDynamicVertexStream_AddVertices,epic,from FD3DRenderInterface_SetDynamicStream; calls _D3DVertexBuffer_Lock2@8,keeps its label
+0x002c0400,197,dtor_FD3DVertexShader,epic,from 0x2b3940; calls 0x2bdcd0; uses +0x40c0,named
+0x002c04d0,44,ctor_FD3DIndexBuffer,ours,uses 0x52c498; from FD3DRenderInterface_SetIndexBuffer,named
+0x002c0500,37,dtor_FD3DIndexBuffer,ours,uses 0x52c498; calls 0x2be3f0,named
+0x002c0530,279,FD3DIndexBuffer_Cache,epic,from FD3DRenderInterface_SetIndexBuffer; calls _D3DDevice_CreateIndexBuffer2@4,keeps its label
+0x002c0650,239,FD3DDynamicIndexBuffer_Reallocate,epic,calls _D3DDevice_CreateIndexBuffer2@4; from 0x2c0740,keeps its label
+0x002c0740,449,FD3DDynamicIndexBuffer_AddIndices,epic,from FD3DRenderInterface_SetDynamicIndexBuffer,keeps its label
+0x002c1090,103,ctor_FD3DDynamicVertexStream,epic,uses 0x52c76c; calls 0x2bfaf0; from FD3DRenderInterface_SetDynamicStream,named
+0x002c1100,103,ctor_FD3DDynamicIndexBuffer,epic,uses 0x52c780; calls 0x2c0650; from FD3DRenderInterface_SetDynamicIndexBuffer,named
+0x002c12e0,33,deleting_dtor_FD3DResource,ours,in 0x52be68; calls 0x2be3f0,named
+0x002c1310,33,deleting_dtor_FD3DTexture,ours,in 0x52be7c; calls 0x2be4d0,named
+0x002c1340,33,deleting_dtor_FD3DVertexStream,ours,in 0x52c2b8; calls 0x2bf930,named
+0x002c1370,33,deleting_dtor_FD3DDynamicVertexStream,ours,in 0x52c76c; calls 0x2c13a0,named
+0x002c13a0,37,dtor_FD3DDynamicVertexStream,ours,calls 0x2be3f0; from 0x2c1370,named
+0x002c13d0,33,deleting_dtor_FD3DIndexBuffer,ours,in 0x52c498; calls 0x2c0500,named
+0x002c1400,33,deleting_dtor_FD3DDynamicIndexBuffer,ours,in 0x52c780; calls 0x2c1430,named
+0x002c1430,37,dtor_FD3DDynamicIndexBuffer,ours,calls 0x2be3f0; from 0x2c1400,named

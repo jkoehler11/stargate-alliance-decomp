@@ -11,15 +11,15 @@ A third, of what the bodies do, is in [the section after it](#which-bodies-do-th
 
 ## The result
 
-2,820 functions of the game have a known counterpart in 3236. Three comparisons look at them, each at what the one before cannot see:
+2,845 functions of the game have a known counterpart in 3236. Three comparisons look at them, each at what the one before cannot see:
 
-* **Constants.** 886 hold something to compare. 144 differ in a string or a float, 8 are emptied (they only return here and
-  have a body in 3236), 734 agree.
-* **Fields.** Of the 1,934 without a constant, 465 use the same object fields and 88 do not.
-* **Logic.** 1,602 functions do the same as in 3236 on every path that was followed, 410 of them made by the class macros. That settles 1,173 of the 1,381 that neither constants nor
+* **Constants.** 900 hold something to compare. 155 differ in a string or a float, 8 are emptied (they only return here and
+  have a body in 3236), 737 agree.
+* **Fields.** Of the 1,945 without a constant, 465 use the same object fields and 88 do not.
+* **Logic.** 1,604 functions do the same as in 3236 on every path that was followed, 410 of them made by the class macros. That settles 1,175 of the 1,392 that neither constants nor
   fields could decide.
 
-**208 stay open.** They have no constants, no fields and no proof.
+**217 stay open.** They have no constants, no fields and no proof.
 
 **`agrees` does not mean unchanged; only `same` in the logic comparison says that.** Between two stock builds the rule sees 11 to 43 functions out of two thousand or more whose
 instructions differ, so most changes leave these constants alone. A `differs` is worth reading; an `agrees` is not a licence to
@@ -81,23 +81,23 @@ exception label, from a slot of the render interface, from a call in a proven bo
 <!-- generated:stock-native-diff -->
 | verdict | functions |
 |---|---:|
-| agrees | 734 |
-| differs | 145 |
+| agrees | 737 |
+| differs | 155 |
 | emptied | 8 |
 | filled | 0 |
-| no evidence | 1935 |
-| **paired** | **2822** |
+| no evidence | 1945 |
+| **paired** | **2845** |
 
 | compared | agrees | differs | emptied | filled | no evidence |
 |---|---:|---:|---:|---:|---:|
-| the game against 3204 | 730 | 147 | 8 | 0 | 1933 |
-| the game against 3236 | 732 | 145 | 8 | 0 | 1933 |
-| the game against 3270 | 730 | 149 | 8 | 0 | 1931 |
-| the game against 3323 | 726 | 152 | 8 | 0 | 1932 |
-| the game against 3339 | 723 | 155 | 8 | 0 | 1932 |
-| the game against 3355 | 722 | 156 | 8 | 0 | 1932 |
-| the game against 3369 | 721 | 157 | 8 | 0 | 1932 |
-| the game against 3236, the function next in size | 14 | 1099 | 8 | 1 | 1699 |
+| the game against 3204 | 733 | 157 | 8 | 0 | 1943 |
+| the game against 3236 | 735 | 155 | 8 | 0 | 1943 |
+| the game against 3270 | 733 | 159 | 8 | 0 | 1941 |
+| the game against 3323 | 729 | 162 | 8 | 0 | 1942 |
+| the game against 3339 | 726 | 165 | 8 | 0 | 1942 |
+| the game against 3355 | 725 | 166 | 8 | 0 | 1942 |
+| the game against 3369 | 724 | 167 | 8 | 0 | 1942 |
+| the game against 3236, the function next in size | 14 | 1114 | 8 | 1 | 1707 |
 | stock 3236 against 3204, changed code | 1140 | 13 | 0 | 0 | 1186 |
 | stock 3236 against 3204, unchanged code | 460 | 0 | 0 | 0 | 3003 |
 | stock 3236 against 3270, changed code | 1090 | 11 | 0 | 0 | 1123 |
@@ -113,8 +113,8 @@ exception label, from a slot of the render interface, from a call in a proven bo
 
 | `differs` by | on both sides | only in the game | only in 3236 |
 |---|---:|---:|---:|
-| string | 27 | 58 | 22 |
-| float | 22 | 17 | 9 |
+| string | 27 | 62 | 26 |
+| float | 23 | 18 | 9 |
 
 | floats in 3236 | floats here | functions |
 |---|---|---|
@@ -129,6 +129,7 @@ exception label, from a slot of the render interface, from a call in a proven bo
 | 0.51, 200 | 0.6, 300, 999 | `APawn_moveToward` |
 | 0.0001, 100 | 1e-06 | `ASceneManager_GetActionPctFromScenePct` |
 | 80 | 25 | `FPathBuilder_newPath` |
+| 16384, 32768, 65535 | 64.5, 128, 255 | `UD3DRenderDevice_UpdateGamma` |
 | 1.5 | 0.0078125 | `UShadowBitmapMaterial_Get` |
 | 6 | 0.1 | `USkeletalMeshInstance_GetFrame` |
 | 0.35 | 6 | `USkeletalMeshInstance_Render` |
@@ -287,28 +288,28 @@ Controls:
 <!-- generated:stock-logic-match -->
 | before this | same | same, loops for two rounds | same, other layout | not shown |
 |---|---:|---:|---:|---:|
-| constants agree | 119 | 23 | 5 | 587 |
-| constants differ | 2 | 0 | 0 | 151 |
+| constants agree | 119 | 23 | 5 | 590 |
+| constants differ | 2 | 0 | 0 | 161 |
 | no constants, fields agree | 225 | 48 | 4 | 188 |
 | no constants, fields differ | 1 | 1 | 1 | 85 |
-| neither | 1093 | 54 | 26 | 209 |
-| **all** | 1440 | 126 | 36 | 1220 |
+| neither | 1095 | 54 | 26 | 217 |
+| **all** | 1442 | 126 | 36 | 1241 |
 
 | not shown because | pairs |
 |---|---:|
-| unequal | 675 |
-| too many paths | 288 |
-| stack not followed | 183 |
-| instruction not modelled | 47 |
-| switch | 27 |
+| unequal | 686 |
+| too many paths | 292 |
+| stack not followed | 184 |
+| instruction not modelled | 48 |
+| switch | 31 |
 
 | control | right | wrong | not shown |
 |---|---:|---:|---:|
-| links with the known partners hidden | 66 | 0 |  |
+| links with the known partners hidden | 67 | 0 |  |
 | the next function of the class, over three steps |  | 7 |  |
-| the next function of the class, three steps or fewer |  | 36 | 2245 |
+| the next function of the class, three steps or fewer |  | 36 | 2265 |
 | of these two, only with another layout |  | 4 |  |
-| pairs whose constants differ |  | 1 | 146 |
+| pairs whose constants differ |  | 1 | 156 |
 | linked C library functions, against their signature | 15 | 0 |  |
 
 | functions linked by a call from a proven body | 622 |
@@ -366,7 +367,7 @@ The logic comparison leaves the counter out, because it would hide everything be
 
 ## What is left
 
-* 208 pairs have no constants, no fields and no proof. 172 came out unequal. Many are string functions, where one compiler has the
+* 217 pairs have no constants, no fields and no proof. 177 came out unequal. Many are string functions, where one compiler has the
   string's own helpers in place.
 * Functions without a stock name are not in the table. Perception's own functions are among them.
 * Most of the renderer's own functions: `D3DDrv.dll` labels few of the functions below the interface, such as the pixel-shader and

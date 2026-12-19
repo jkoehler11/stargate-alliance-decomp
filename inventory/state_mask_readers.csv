@@ -54,7 +54,7 @@ block,0x0028f0f0,ctor_VertMeshInstance,all four,-,-,names,names +0x80/+0x84/+0x8
 block,0x00291c50,USpline_execNextSplineRot,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,1473 byte(s)
 block,0x00297c70,ctor_StreamTag,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,624 byte(s)
 block,0x002a2280,FUN_002a2280,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,109 byte(s)
-block,0x002a76d0,FUN_002a76d0,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,4368 byte(s)
+block,0x002a76d0,FD3DRenderInterface_SetPixelShaderMaterial,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,4368 byte(s)
 block,0x002b0770,FD3DStats_Init,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,4294 byte(s)
 block,0x002c9060,FUN_002c9060,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,113 byte(s)
 block,0x002f0200,UGUIPanel_Draw,all four,-,-,names,names +0x80/+0x84/+0x88/+0x8c,596 byte(s)
@@ -3556,27 +3556,27 @@ site,0x002a52e5,FD3DRenderInterface_SetTerrainMaterial,0x94,DWORD,call,vtable,ca
 site,0x002a5793,FD3DRenderInterface_SetTerrainMaterial,0x90,DWORD,mov,load,"mov edx,DWORD PTR [eax+0x90]  (StateFlags)",aligned
 site,0x002a5db5,FD3DRenderInterface_SetProjectorMaterial,0x84,BYTE,test,bit-test,"test BYTE PTR [eax+0x84],0x3  (ProbeMask.hi)",aligned
 site,0x002a6a75,FD3DRenderInterface_SetProjectorMaterial,0x90,-,lea,address,"lea ecx,[esi+0x90]  (StateFlags)",aligned
-site,0x002a7b3a,FUN_002a76d0,0x88,BYTE,test,bit-test,"test BYTE PTR [eax+0x88],0x10  (IgnoreMask.lo)",aligned
-site,0x002a7bfd,FUN_002a76d0,0x84,DWORD,mov,load,"mov eax,DWORD PTR [edi+0x84]  (ProbeMask.hi)",aligned
-site,0x002a7cae,FUN_002a76d0,0x84,DWORD,mov,load,"mov eax,DWORD PTR [edx+0x84]  (ProbeMask.hi)",aligned
-site,0x002a7d62,FUN_002a76d0,0x94,DWORD,call,vtable,call DWORD PTR [eax+0x94]  (LabelTableOffset),aligned
-site,0x002a7d6c,FUN_002a76d0,0x83,BYTE,cmp,compare,"cmp BYTE PTR [edi+0x83],0xff  (?)",aligned
-site,0x002a7d88,FUN_002a76d0,0x88,DWORD,mov,load,"mov ecx,DWORD PTR [edi+0x88]  (IgnoreMask.lo)",aligned
-site,0x002a7df1,FUN_002a76d0,0x88,DWORD,mov,load,"mov ecx,DWORD PTR [edi+0x88]  (IgnoreMask.lo)",aligned
-site,0x002a7e3d,FUN_002a76d0,0x88,BYTE,test,bit-test,"test BYTE PTR [edi+0x88],0x1  (IgnoreMask.lo)",aligned
-site,0x002a7eed,FUN_002a76d0,0x92,-,lea,address,"lea ecx,[eax+0x92]  (?)",aligned
-site,0x002a7fae,FUN_002a76d0,0x92,-,lea,address,"lea ecx,[eax+0x92]  (?)",aligned
-site,0x002a8013,FUN_002a76d0,0x92,-,lea,address,"lea esi,[eax+0x92]  (?)",aligned
-site,0x002a8183,FUN_002a76d0,0x94,DWORD,call,vtable,call DWORD PTR [edx+0x94]  (LabelTableOffset),aligned
-site,0x002a81ab,FUN_002a76d0,0x88,BYTE,test,bit-test,"test BYTE PTR [esi+0x88],0x10  (IgnoreMask.lo)",aligned
-site,0x002a826e,FUN_002a76d0,0x8c,-,lea,address,"lea esi,[eax+0x8c]  (IgnoreMask.hi)",aligned
-site,0x002a8393,FUN_002a76d0,0x80,DWORD,mov,load,"mov ecx,DWORD PTR [edi+0x80]  (ProbeMask.lo)",aligned
-site,0x002a83d5,FUN_002a76d0,0x86,BYTE,movzx,load,"movzx edx,BYTE PTR [edi+0x86]  (?)",aligned
-site,0x002a83dc,FUN_002a76d0,0x85,BYTE,movzx,load,"movzx eax,BYTE PTR [edi+0x85]  (?)",aligned
-site,0x002a83eb,FUN_002a76d0,0x84,BYTE,movzx,load,"movzx ecx,BYTE PTR [edi+0x84]  (ProbeMask.hi)",aligned
-site,0x002a83f6,FUN_002a76d0,0x87,BYTE,movzx,load,"movzx edx,BYTE PTR [edi+0x87]  (?)",aligned
-site,0x002a9121,FUN_002a8dd0,0x80,DWORD,mov,store,"mov DWORD PTR [ecx+0x80],eax  (ProbeMask.lo)",aligned
-site,0x002a913e,FUN_002a8dd0,0x80,DWORD,mov,store,"mov DWORD PTR [edx+0x80],edi  (ProbeMask.lo)",aligned
+site,0x002a7b3a,FD3DRenderInterface_SetPixelShaderMaterial,0x88,BYTE,test,bit-test,"test BYTE PTR [eax+0x88],0x10  (IgnoreMask.lo)",aligned
+site,0x002a7bfd,FD3DRenderInterface_SetPixelShaderMaterial,0x84,DWORD,mov,load,"mov eax,DWORD PTR [edi+0x84]  (ProbeMask.hi)",aligned
+site,0x002a7cae,FD3DRenderInterface_SetPixelShaderMaterial,0x84,DWORD,mov,load,"mov eax,DWORD PTR [edx+0x84]  (ProbeMask.hi)",aligned
+site,0x002a7d62,FD3DRenderInterface_SetPixelShaderMaterial,0x94,DWORD,call,vtable,call DWORD PTR [eax+0x94]  (LabelTableOffset),aligned
+site,0x002a7d6c,FD3DRenderInterface_SetPixelShaderMaterial,0x83,BYTE,cmp,compare,"cmp BYTE PTR [edi+0x83],0xff  (?)",aligned
+site,0x002a7d88,FD3DRenderInterface_SetPixelShaderMaterial,0x88,DWORD,mov,load,"mov ecx,DWORD PTR [edi+0x88]  (IgnoreMask.lo)",aligned
+site,0x002a7df1,FD3DRenderInterface_SetPixelShaderMaterial,0x88,DWORD,mov,load,"mov ecx,DWORD PTR [edi+0x88]  (IgnoreMask.lo)",aligned
+site,0x002a7e3d,FD3DRenderInterface_SetPixelShaderMaterial,0x88,BYTE,test,bit-test,"test BYTE PTR [edi+0x88],0x1  (IgnoreMask.lo)",aligned
+site,0x002a7eed,FD3DRenderInterface_SetPixelShaderMaterial,0x92,-,lea,address,"lea ecx,[eax+0x92]  (?)",aligned
+site,0x002a7fae,FD3DRenderInterface_SetPixelShaderMaterial,0x92,-,lea,address,"lea ecx,[eax+0x92]  (?)",aligned
+site,0x002a8013,FD3DRenderInterface_SetPixelShaderMaterial,0x92,-,lea,address,"lea esi,[eax+0x92]  (?)",aligned
+site,0x002a8183,FD3DRenderInterface_SetPixelShaderMaterial,0x94,DWORD,call,vtable,call DWORD PTR [edx+0x94]  (LabelTableOffset),aligned
+site,0x002a81ab,FD3DRenderInterface_SetPixelShaderMaterial,0x88,BYTE,test,bit-test,"test BYTE PTR [esi+0x88],0x10  (IgnoreMask.lo)",aligned
+site,0x002a826e,FD3DRenderInterface_SetPixelShaderMaterial,0x8c,-,lea,address,"lea esi,[eax+0x8c]  (IgnoreMask.hi)",aligned
+site,0x002a8393,FD3DRenderInterface_SetPixelShaderMaterial,0x80,DWORD,mov,load,"mov ecx,DWORD PTR [edi+0x80]  (ProbeMask.lo)",aligned
+site,0x002a83d5,FD3DRenderInterface_SetPixelShaderMaterial,0x86,BYTE,movzx,load,"movzx edx,BYTE PTR [edi+0x86]  (?)",aligned
+site,0x002a83dc,FD3DRenderInterface_SetPixelShaderMaterial,0x85,BYTE,movzx,load,"movzx eax,BYTE PTR [edi+0x85]  (?)",aligned
+site,0x002a83eb,FD3DRenderInterface_SetPixelShaderMaterial,0x84,BYTE,movzx,load,"movzx ecx,BYTE PTR [edi+0x84]  (ProbeMask.hi)",aligned
+site,0x002a83f6,FD3DRenderInterface_SetPixelShaderMaterial,0x87,BYTE,movzx,load,"movzx edx,BYTE PTR [edi+0x87]  (?)",aligned
+site,0x002a9121,FD3DRenderInterface_SetParticleMaterial,0x80,DWORD,mov,store,"mov DWORD PTR [ecx+0x80],eax  (ProbeMask.lo)",aligned
+site,0x002a913e,FD3DRenderInterface_SetParticleMaterial,0x80,DWORD,mov,store,"mov DWORD PTR [edx+0x80],edi  (ProbeMask.lo)",aligned
 site,0x002a9f15,FD3DRenderInterface_ApplyTexModifier,0x88,DWORD,movss,float,"movss xmm3,DWORD PTR [edi+0x88]  (IgnoreMask.lo)",aligned
 site,0x002a9f23,FD3DRenderInterface_ApplyTexModifier,0x90,DWORD,movss,float,"movss xmm5,DWORD PTR [edi+0x90]  (StateFlags)",aligned
 site,0x002a9f35,FD3DRenderInterface_ApplyTexModifier,0x8c,DWORD,movss,float,"movss xmm4,DWORD PTR [edi+0x8c]  (IgnoreMask.hi)",aligned
@@ -3584,10 +3584,10 @@ site,0x002aac76,FUN_002aaae0,0x84,DWORD,mov,store,"mov DWORD PTR [esi+0x84],eax 
 site,0x002aacaa,FUN_002aaae0,0x8c,-,lea,address,"lea edx,[esi+0x8c]  (IgnoreMask.hi)",aligned
 site,0x002aad24,FUN_002aaae0,0x88,DWORD,mov,store,"mov DWORD PTR [esi+0x88],ecx  (IgnoreMask.lo)",aligned
 site,0x002aaf02,-,0x88,-,lea,address,"lea eax,[ecx+0x88]  (IgnoreMask.lo)",unmapped
-site,0x002aeeb0,FUN_002aee80,0x84,DWORD,movss,float,"movss xmm2,DWORD PTR [eax+0x84]  (ProbeMask.hi)",aligned
-site,0x002aeebd,FUN_002aee80,0x80,DWORD,movss,float,"movss xmm1,DWORD PTR [eax+0x80]  (ProbeMask.lo)",aligned
-site,0x002b0628,FUN_002b05f0,0x8c,DWORD,mov,load,"mov ecx,DWORD PTR [edi+0x8c]  (IgnoreMask.hi)",aligned
-site,0x002b062e,FUN_002b05f0,0x90,DWORD,mov,load,"mov edx,DWORD PTR [edi+0x90]  (StateFlags)",aligned
+site,0x002aeeb0,UD3DRenderDevice_UpdateGamma,0x84,DWORD,movss,float,"movss xmm2,DWORD PTR [eax+0x84]  (ProbeMask.hi)",aligned
+site,0x002aeebd,UD3DRenderDevice_UpdateGamma,0x80,DWORD,movss,float,"movss xmm1,DWORD PTR [eax+0x80]  (ProbeMask.lo)",aligned
+site,0x002b0628,UD3DRenderDevice_Lock,0x8c,DWORD,mov,load,"mov ecx,DWORD PTR [edi+0x8c]  (IgnoreMask.hi)",aligned
+site,0x002b062e,UD3DRenderDevice_Lock,0x90,DWORD,mov,load,"mov edx,DWORD PTR [edi+0x90]  (StateFlags)",aligned
 site,0x002b08f6,FD3DStats_Init,0x80,DWORD,mov,store,"mov DWORD PTR [esi+0x80],eax  (ProbeMask.lo)",aligned
 site,0x002b1093,FD3DStats_Init,0x94,DWORD,mov,store,"mov DWORD PTR [esi+0x94],eax  (LabelTableOffset)",aligned
 site,0x002b1555,FD3DStats_Init,0x84,DWORD,mov,store,"mov DWORD PTR [esi+0x84],eax  (ProbeMask.hi)",aligned
@@ -3602,10 +3602,10 @@ site,0x002b34b3,UD3DRenderDevice_Exec,0x94,DWORD,mov,load,"mov edi,DWORD PTR [ed
 site,0x002b4d1c,FUN_002b4cf0,0x88,DWORD,mov,store,"mov DWORD PTR [edx+0x88],0x1  (IgnoreMask.lo)",aligned
 site,0x002b52ca,D3DDrv_D3DRenderInterface,0x8c,DWORD,mov,load,"mov edx,DWORD PTR [eax+0x8c]  (IgnoreMask.hi)",aligned
 site,0x002b52dc,D3DDrv_D3DRenderInterface,0x90,DWORD,mov,load,"mov edx,DWORD PTR [eax+0x90]  (StateFlags)",aligned
-site,0x002b9e66,-,0x88,DWORD,call,vtable,call DWORD PTR [eax+0x88]  (IgnoreMask.lo),unmapped
-site,0x002ba027,Core_UnClass,0x84,BYTE,test,bit-test,"test BYTE PTR [eax+0x84],0x3  (ProbeMask.hi)",aligned
-site,0x002ba07a,Core_UnClass,0x84,DWORD,call,vtable,call DWORD PTR [edx+0x84]  (ProbeMask.hi),aligned
-site,0x002ba2fa,Core_UnClass,0x88,DWORD,call,vtable,call DWORD PTR [eax+0x88]  (IgnoreMask.lo),aligned
+site,0x002b9e66,FD3DRenderInterface_SetMaterial,0x88,DWORD,call,vtable,call DWORD PTR [eax+0x88]  (IgnoreMask.lo),aligned
+site,0x002ba027,FD3DRenderInterface_SetMaterial,0x84,BYTE,test,bit-test,"test BYTE PTR [eax+0x84],0x3  (ProbeMask.hi)",aligned
+site,0x002ba07a,FD3DRenderInterface_SetMaterial,0x84,DWORD,call,vtable,call DWORD PTR [edx+0x84]  (ProbeMask.hi),aligned
+site,0x002ba2fa,FD3DRenderInterface_SetMaterial,0x88,DWORD,call,vtable,call DWORD PTR [eax+0x88]  (IgnoreMask.lo),aligned
 site,0x002c1877,UHTTPDownload_FetchData,0x88,DWORD,call,vtable,call DWORD PTR [edi+0x88]  (IgnoreMask.lo),aligned
 site,0x002c1cc1,Core_UnTemplate,0x88,DWORD,call,vtable,call DWORD PTR [edx+0x88]  (IgnoreMask.lo),aligned
 site,0x002c1f4e,Core_UnTemplate,0x88,DWORD,call,vtable,call DWORD PTR [ebx+0x88]  (IgnoreMask.lo),aligned

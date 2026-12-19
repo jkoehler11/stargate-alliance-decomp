@@ -21,11 +21,11 @@ inbound edge comes from a body that is itself unreachable goes too, so the answe
 not a single in-degree count -- which is what makes `0x0003bd30` dead although it has two callers.
 
 <!-- generated:native-unreachable -->
-**3751 of the image's 19784 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 17530 bodies `symbols/xbox_functions.csv` names plus the 2254 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3330 bodies have no outside edge at all, and 421 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3751 in total (3197 the map names, 554 found only by padding), in 415 runs, 2834 of them carrying a real name and 1847 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
+**3731 of the image's 19788 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 17553 bodies `symbols/xbox_functions.csv` names plus the 2235 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3328 bodies have no outside edge at all, and 403 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3731 in total (3178 the map names, 553 found only by padding), in 404 runs, 2825 of them carrying a real name and 1828 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
 
-**The 2834 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 71 a `<Module>_<File>` assert token and 214 another identifier -- and the 554 padding-only bodies carry no name at all, because they have no map row.**
+**The 2825 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 68 a `<Module>_<File>` assert token and 208 another identifier -- and the 553 padding-only bodies carry no name at all, because they have no map row.**
 
-**The unreachable bodies are not scattered: they form 415 runs, and the biggest single run is 359 bodies over 0x49f360-0x4aa5d8, of which 113 start on a 4-byte boundary.** A run is a set of unreachable bodies no more than `0x400` apart; a run that starts and ends inside live code is what a dropped translation unit looks like, and a run whose starts are mostly off a 4-byte boundary is more likely the map's own definitions over data -- which is why each run row carries both numbers.
+**The unreachable bodies are not scattered: they form 404 runs, and the biggest single run is 359 bodies over 0x49f360-0x4aa5d8, of which 113 start on a 4-byte boundary.** A run is a set of unreachable bodies no more than `0x400` apart; a run that starts and ends inside live code is what a dropped translation unit looks like, and a run whose starts are mostly off a 4-byte boundary is more likely the map's own definitions over data -- which is why each run row carries both numbers.
 
 **The nominated pair is a second compilation of the class constructor family, with the State constructor inlined into it.** Read from the bodies themselves:
 
@@ -837,7 +837,7 @@ deepest common ancestor of those classes over `classes.csv`'s script supers plus
 
 **The control: on the 478 named tables the callers are the derived classes, and their deepest common ancestor is the table's class on 70, one of its descendants on 38 and an unrelated class on 0.** 369 named tables are called only from bodies with no `ctor_`/`dtor_` symbol, and 0 have no `E8` caller at all.
 
-**Of the 242 nameless tables, 34 are built inside a class's own constructor -- 13 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 21 by a single class whose own table is a different address, a second table that class builds. 169 are called only from bodies with no class symbol, 16 are called from a body inside a map gap and 9 have no `E8` caller at all.**
+**Of the 242 nameless tables, 35 are built inside a class's own constructor -- 14 by a group of sibling classes, so the table is the base their constructors and destructors reset to, and 21 by a single class whose own table is a different address, a second table that class builds. 168 are called only from bodies with no class symbol, 16 are called from a body inside a map gap and 9 have no `E8` caller at all.**
 
 **10 tables have no `E8` caller. On 1 of them the installer body is also absent from the reachability fixpoint (`inventory/native_unreachable.csv`: no `E8`, `E9` or dword in any section names it), so the table and its constructor are an isolated pair; on the other 9 a dword the `E8` scan cannot see still names the body.**
 
@@ -1636,7 +1636,7 @@ before it is a question.
 | `unmapped-only` | 42 | 372 |
 | `no-body` | 8 | 50 |
 
-**182 of the 232 interface tables hold at least one body the map decodes (769 slots), 163 call something, and 41 name the file they call; 42 tables' only body is an undecoded gap head and 8 hold no body at all.** The 500 interface slots outside the function map are 500 `tools/gap-heads.py` heads over 357 distinct bodies, so they are U40's work and not a fourth channel: 291 of the 357 sit in exactly one table and 66 in two or more -- and of the shared ones 57 sit at the same slot index in both tables and 9 at different indices, so the twin families share bodies and an add would have to name one body from two tables for those.
+**182 of the 232 interface tables hold at least one body the map decodes (788 slots), 163 call something, and 41 name the file they call; 42 tables' only body is an undecoded gap head and 8 hold no body at all.** The 480 interface slots outside the function map are 480 `tools/gap-heads.py` heads over 339 distinct bodies, so they are U40's work and not a fourth channel: 275 of the 339 sit in exactly one table and 64 in two or more -- and of the shared ones 55 sit at the same slot index in both tables and 9 at different indices, so the twin families share bodies and an add would have to name one body from two tables for those.
 
 **The 9 cross-index heads `0x0001f9b0` at `0x004c8410` slot 11 and `0x004c84d0` slot 11 and `0x004c9b50` slot 10 and `0x004d0de8` slot 11; `0x00179930` at `0x00510e6c` slot 1 and `0x00510e90` slot 1 and `0x00517260` slot 2 and `0x0051d7c4` slot 1 and `0x0051d80c` slot 1 and `0x0051faa0` slot 1; `0x0017a7d0` at `0x00510f78` slot 7 and `0x0051bc20` slot 1 and `0x0051d7e8` slot 1; `0x001ddf20` at `0x004f7070` slot 8 and `0x00517214` slot 3 and `0x00517238` slot 2; `0x001df4e0` at `0x004e3520` slot 1 and `0x00507bb8` slot 1 and `0x0051724c` slot 2 and `0x00517260` slot 3 and `0x00523340` slot 3; `0x001df570` at `0x00510f78` slot 1 and `0x005172ec` slot 2; `0x001ec800` at `0x00510eb8` slot 7 and `0x0052bdb8` slot 8; `0x002a1250` at `0x0051bc4c` slot 1 and `0x00523340` slot 2 and `0x00523394` slot 1; `0x002c7240` at `0x00510f78` slot 8 and `0x0052d3e8` slot 2 and `0x0052e0c8` slot 2 and `0x0052f1c0` slot 2** -- one body two tables place at different slots, which is an interface implemented at a different offset rather than two interfaces, so the row that names it has to carry both indices.
 
@@ -1659,7 +1659,7 @@ before it is a question.
 | `0x004f7070` | 12 | UnTrace:1 | - | - | one-side |
 | `0x00516fd4` | 14 | UnActor:2 UnMaterial:2 UnObjBas:2 UnFluidSurface:1 UnMath:1 UnParticleSystem:1 | - | - | one-side |
 | `0x005170f4` | 15 | UnActor:2 UnMaterial:2 UnObjBas:2 UnFluidSurface:1 UnParticleSystem:1 | - | - | one-side |
-| `0x0052bbf8` | 65 | D3DResource:5 D3DRenderInterface:1 D3DRenderState:1 | - | D3DRenderInterface | no |
+| `0x0052bbf8` | 65 | D3DResource:5 D3DRenderInterface:4 UnMaterial:4 UnTemplate:3 UnObjBas:2 D3DRenderState:1 | - | D3DRenderInterface | no |
 | `0x0052ef14` | 8 | UnTemplate:1 | - | - | one-side |
 | `0x0053d58c` | 1 | UnTemplate:1 XboxLiveMatchMaking:1 | - | - | one-side |
 
@@ -1817,13 +1817,13 @@ it.
 <!-- generated:class-interface-rep-bodies -->
 | what a representative's slot holds | slots | distinct bodies |
 |---|---|---|
-| `mapped` | 175 | 152 |
-| `gap` | 312 | 279 |
-| `outside` | 82 | 79 |
-| `stub` | 298 | 33 |
+| `mapped` | 194 | 171 |
+| `gap` | 294 | 261 |
+| `outside` | 76 | 73 |
+| `stub` | 303 | 38 |
 | `pure` | 38 | 1 |
 
-**The 86 owed representatives hold 905 slots: 175 mapped over 152 distinct bodies, 312 U40 gap heads, 82 outside the map, 298 stubs and 38 purecalls; 50 mapped slots carry a name the map holds and 16 bodies are held by two or more representatives.**
+**The 86 owed representatives hold 905 slots: 194 mapped over 171 distinct bodies, 294 U40 gap heads, 76 outside the map, 303 stubs and 38 purecalls; 75 mapped slots carry a name the map holds and 16 bodies are held by two or more representatives.**
 
 | body | name | representatives that hold it |
 |---|---|---|
@@ -2478,11 +2478,11 @@ than inferred.
 | two independent declarations of one body | 3 | 1% | none (a conflict) |
 | a member table (a constructor stores it into a field) | 2 | 1% | `<Class>_member_<field>_vt<slot>` |
 | a class table the class map leaves unnamed | 0 | 0% | none (no class) |
-| interface tables only | 349 | 97% | none (an interface name) |
+| interface tables only | 331 | 97% | none (an interface name) |
 
-**The 360 bodies are 520 slot sit-ins over 724 tables, and a declared body sits in every descendant table that does not override the slot.** The census reads the 724 tables the project knows -- 492 class tables (492 with a class) and 232 interface tables -- and indexes every slot, because `inventory/gap_heads.csv`'s `slot_table` is the *first* table a reference happened to land in, not a declaration. 20 sit-ins are class-table slots and 500 are interface slots; the widest fan-out is **7 tables for one body**, so "the first table that holds it" is a choice among a subtree. The declarer is the highest class in the `extends` chain whose slot at that index still holds the body.
+**The 342 bodies are 500 slot sit-ins over 724 tables, and a declared body sits in every descendant table that does not override the slot.** The census reads the 724 tables the project knows -- 492 class tables (492 with a class) and 232 interface tables -- and indexes every slot, because `inventory/gap_heads.csv`'s `slot_table` is the *first* table a reference happened to land in, not a declaration. 20 sit-ins are class-table slots and 480 are interface slots; the widest fan-out is **7 tables for one body**, so "the first table that holds it" is a choice among a subtree. The declarer is the highest class in the `extends` chain whose slot at that index still holds the body.
 
-**The control is the map's own names: 542 of 549 agree, 7 name a class that inherits the body, 0 could not be resolved.** Every `<Class>_vt<slot>` row in `symbols/xbox_functions.csv` is run through the same walk against its own class's table. The 7 derived rows are `XboxViewport_vt51`, `StrProperty_vt41`, `XboxViewport_vt54`, `TcpipConnection_vt39`, `GameEngine_vt33`, `GameEngine_vt54`, `GameEngine_vt55`: their class's table holds the body at that slot, and so does an ancestor's, so the name is a holder's and not the declarer's.
+**The control is the map's own names: 533 of 540 agree, 7 name a class that inherits the body, 0 could not be resolved.** Every `<Class>_vt<slot>` row in `symbols/xbox_functions.csv` is run through the same walk against its own class's table. The 7 derived rows are `XboxViewport_vt51`, `StrProperty_vt41`, `XboxViewport_vt54`, `TcpipConnection_vt39`, `GameEngine_vt33`, `GameEngine_vt54`, `GameEngine_vt55`: their class's table holds the body at that slot, and so does an ancestor's, so the name is a holder's and not the declarer's.
 
 **The gap census's own slot names survive the walk: 1 of 3 name the declarer, 0 name someone else, and 2 have no declarer to agree with.** The first-hit table agrees with the declaration walk where the subtree's root is the table the reference landed in, which is the common case; the artifact is what makes the difference checkable rather than assumed.
 
@@ -2490,7 +2490,7 @@ than inferred.
 
 **The 3 conflicts are one body two independent classes both declare** -- the two tables point at the same address, and `tools/declarer-residue.py` reads them as the linker's identical-code folds (one shortest shape held at two or more indices of classes that are neither ancestor nor descendant): `0x001b9040` at slot 34; `0x001b9060` at slot 35; `0x001ec800` at slots 7/8/30.
 
-**What the walk did with its names.** 283 of these bodies are map rows now -- 245 named `<Class>_vt<slot>` from the declaration (a class table's subtree or an interface table's own name), 38 a member's method -- 30129 bytes, each through `symbols/xbe_boundaries.csv` with the `xbe_overrides.csv` creation row a fresh import needs, and each named after its **declarer**, never the first table that held the pointer. 0 bodies earn a name the decode cannot carry, because a name is not a size. What is left is a name, not a read: 349 are an interface's method, 5 are a method several named interfaces hold at one index (their base's, which no table in the image names), and 0 sit in a class table whose class the class map has not named.
+**What the walk did with its names.** 283 of these bodies are map rows now -- 245 named `<Class>_vt<slot>` from the declaration (a class table's subtree or an interface table's own name), 38 a member's method -- 30129 bytes, each through `symbols/xbe_boundaries.csv` with the `xbe_overrides.csv` creation row a fresh import needs, and each named after its **declarer**, never the first table that held the pointer. 0 bodies earn a name the decode cannot carry, because a name is not a size. What is left is a name, not a read: 331 are an interface's method, 5 are a method several named interfaces hold at one index (their base's, which no table in the image names), and 0 sit in a class table whose class the class map has not named.
 
 <!-- /generated:class-slot-declarers -->
 
@@ -3336,7 +3336,7 @@ the map's `<Module>_<File>` names are built from.
 | `table-in-gap` | 1 | 535 | a data word in a gap and inside no body at all |
 | `silent` | 416 | 47053 | nothing in `.text` spells the address |
 
-The modules the `operand-in-row` owners belong to: ?=52 Core=2 head=2 XboxAudio=1 gap=1 (the `?` entries are owners the map has no name for, and the two `head`/`gap` entries are the other two families).
+The modules the `operand-in-row` owners belong to: ?=53 head=2 XboxAudio=1 Core=1 gap=1 (the `?` entries are owners the map has no name for, and the two `head`/`gap` entries are the other two families).
 
 **The 199 names this read derived are rows of the symbol map, and the record outlives the population.** The add (`--apply-symbols`) wrote them into `symbols/xbox_functions.csv` at the census's own address and size, and `inventory/gap_walker_names.csv` is that add's own record. The census re-read after the add no longer sees these bodies -- they are map rows, not gap heads, so they have left this population -- which is why the `derived_name` column above now reads empty while the class each copy binds is still on the record. `--check-symbols` is the dump-free gate in `make ci`: a recorded name that leaves the map, or an address the map holds under another name or size, fails the build.
 
@@ -3367,7 +3367,7 @@ The modules the `operand-in-row` owners belong to: ?=52 Core=2 head=2 XboxAudio=
 | `0x002d7a34` | 535 | `table-in-gap` | UdpLink_vt35 | - |
 | `0x003aa9f0` | 531 | `operand-in-row` | FUN_003aac10 | - |
 | `0x003a66b0` | 500 | `operand-in-row` | FUN_003a68b0 | - |
-| `0x00055140` | 391 | `operand-in-row` | Core_UnClass | - |
+| `0x00055140` | 391 | `operand-in-row` | FD3DRenderInterface_SetMaterial | - |
 | `0x003e38d0` | 384 | `operand-in-row` | FUN_003e3a50 | - |
 | `0x003a6f30` | 242 | `operand-in-row` | FUN_003a85c0 | - |
 | `0x003b3470` | 185 | `operand-in-row` | FUN_003b3590 | - |
@@ -3386,9 +3386,9 @@ The modules the `operand-in-row` owners belong to: ?=52 Core=2 head=2 XboxAudio=
 | `0x000ad920` | 41 | `operand-in-row` | FUN_0008ded0 | - |
 | ... | | | 434 more | |
 
-**Of the 1614 decoded heads, 474 bodies and 99332 bytes nothing names -- and 71 islands besides.** The census's pointer channel looks for a dword *outside* the section, so a switch table laid behind a body and a `mov eax,<fn>` that hands a pointer to a caller are invisible to it by construction. Read inside, **58** of the 474 are referenced from `.text` -- **54** by an instruction that carries the address and **6** by a data word -- and **416** (47053 bytes) are spelled nowhere in the section at all.
+**Of the 1598 decoded heads, 474 bodies and 99332 bytes nothing names -- and 71 islands besides.** The census's pointer channel looks for a dword *outside* the section, so a switch table laid behind a body and a `mov eax,<fn>` that hands a pointer to a caller are invisible to it by construction. Read inside, **58** of the 474 are referenced from `.text` -- **54** by an instruction that carries the address and **6** by a data word -- and **416** (47053 bytes) are spelled nowhere in the section at all.
 
-**The control is the map's own rows: 963 of its 17530 bodies are spelled inside `.text`, 792 by an operand and 194 by a table word** (2 of them by an operand inside their own span, which is recursion or a self-laid table and counted apart). A row is in the map because something names it -- a symbol, a slot, a `push` -- and half of them also handle their own address in code, so the channel is a floor on this population too. A random gap byte's address is spelled in `.text` **23 of 2000** times (1.1%), and no family below is smaller than that rate.
+**The control is the map's own rows: 964 of its 17553 bodies are spelled inside `.text`, 792 by an operand and 195 by a table word** (2 of them by an operand inside their own span, which is recursion or a self-laid table and counted apart). A row is in the map because something names it -- a symbol, a slot, a `push` -- and half of them also handle their own address in code, so the channel is a floor on this population too. A random gap byte's address is spelled in `.text` **23 of 2000** times (1.1%), and no family below is smaller than that rate.
 
 **11 of the silent bodies are 13 bytes or shorter**, and the heads' own prologue column says what they open on: a `ret`, a `xor eax,eax; ret`, a `mov eax,[ecx+d]`. A short body with no reference anywhere is the shape of a virtual method an unregistered class's table holds, or of a CRT stub reached through a pointer the image spells in a form these four channels do not read.
 
@@ -3880,7 +3880,7 @@ references has no owner to take a name from.
 
 **0 are the continuation of the named row above them**: no padding between the two and the row's last instruction is not a terminator, so the extents are one function's code and the map's size column stops short (0 bytes of it). **74 are a second address of a body the artifacts already hold** -- 20 byte-identical groups of at least 8 bytes, from a 10-address body down to pairs -- and **342 (42418 bytes) are unique**: no twin, no padding-free predecessor, and nothing anywhere in the image that spells their address.
 
-**The population is unreachable by any absolute reference, and the control says the channel works**: the address of **0 of 416** of the population occurs somewhere outside `.text`, against **5236 of 17530** map rows (29.9%) -- and the same read finds a resolving section-relative table entry for **20** of the population against **520 of 17530** map rows (3.0%), of which **0** sit in a run of three consecutive entries resolving into one function. So a relative `switch` table is not the missing channel either: one resolving dword among unrelated bytes is the base rate, not a table.
+**The population is unreachable by any absolute reference, and the control says the channel works**: the address of **0 of 416** of the population occurs somewhere outside `.text`, against **5261 of 17553** map rows (30.0%) -- and the same read finds a resolving section-relative table entry for **20** of the population against **521 of 17553** map rows (3.0%), of which **0** sit in a run of three consecutive entries resolving into one function. So a relative `switch` table is not the missing channel either: one resolving dword among unrelated bytes is the base rate, not a table.
 
 | bytes | what the body does | bodies here | addresses each | one of them |
 |---:|---|---:|---:|---|
