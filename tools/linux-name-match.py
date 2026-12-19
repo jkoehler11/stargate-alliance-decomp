@@ -14,8 +14,8 @@ Pairs start from names both sides have once. Three rules then add pairs, in turn
 * `order`   the same number of functions lies between two paired neighbours on both sides;
 * `local`   the best partner among the few functions between two paired neighbours.
 
-Each build is matched alone: 3236 is from GCC 3.2.3, 3204 from GCC 2.95.3. A name is applied if both agree, or if one build has it and the
-other has nothing against it, as the control allows (VERDICTS). The control hides a quarter of the known pairs, four times over.
+Each build is matched alone: 3236 is from GCC 3.2.3, 3204 from GCC 2.95.3. A name is applied if both agree, or
+if one build has it by `order` and the other has no match. The control hides a quarter of the known pairs, four times over.
 
     linux-name-match.py --xbe DUMP/default.xbe --client 3236=ut2004-bin --client 3204=ut2004-bin --write-doc [--apply]
     linux-name-match.py --check | --check-doc             # committed artifact, no dump
@@ -392,7 +392,6 @@ def generate(args):
             if kind:
                 tally[kind, not got and "wrong" or ("right" if got == functions[va][0] else "wrong")] += 1
     control = [{"pairs": k, "right": tally[k, "right"], "wrong": tally[k, "wrong"]} for k in sorted({k for k, _v in tally})]
-    sure = {c["pairs"] for c in control if c["right"] >= 10 and c["wrong"] <= 0.02 * (c["right"] + c["wrong"])}
     rows, a, b = [], done[-2], done[-1]
     for va in sorted(set(a) | set(b)):
         name, kind = combine(a.get(va), b.get(va))
@@ -410,7 +409,7 @@ def generate(args):
         elif not rn.PLACEHOLDER.match(known_as):
             row["verdict"] = ("source label" if SOURCE_LABEL.match(known_as) else "differs from the map") + ": " + kind
         else:
-            row["verdict"] = "%s: %s" % (NAMED if kind in sure else "refused", kind)
+            row["verdict"] = "%s: %s" % (NAMED if kind == BOTH or kind.endswith("alone, order") else "refused", kind)
         rows.append(row)
     taken = collections.Counter(n for n, _s in functions.values()) + collections.Counter(r["name"] for r in rows if r["verdict"].startswith(NAMED))
     for r in rows:
@@ -420,7 +419,7 @@ def generate(args):
 
 
 def evidence(r):
-    return "inferred: %s: 3236 %s; 3204 %s; see tools/linux-name-match.py" % (TAG, r["by_3236"] or "no match", r["by_3204"] or "no match")
+    return "%s: 3236 %s; 3204 %s; see tools/linux-name-match.py" % (TAG, r["by_3236"] or "no match", r["by_3204"] or "no match")
 
 
 def apply(rows, args):

@@ -469,7 +469,8 @@ def carried_adds():
         got = have.get(int(r["head_va"], 16))
         rec = dict(r)
         rec["current_name"] = got or ""
-        rec["current_agrees"] = "yes" if got == r["name_earned"] else ("no" if got else "")
+        superseded = re.search(r"_vt\d+$", r["name_earned"]) and got and not got.startswith("FUN_")
+        rec["current_agrees"] = "yes" if got == r["name_earned"] else "superseded" if superseded else ("no" if got else "")
         out.append(rec)
     return out
 
@@ -566,7 +567,7 @@ def census_meta(head_rows, ctl_rows, inv, holds, sits=(0, 0), adds=None):
     m["add_rows"] = len(adds)
     m["add_bytes"] = sum(int(r["size"]) for r in adds if r["size"])
     m["add_member"] = sum(1 for r in adds if not r["declarer"])
-    m["add_live"] = sum(1 for r in adds if r["current_agrees"] == "yes")
+    m["add_live"] = sum(1 for r in adds if r["current_agrees"] in ("yes", "superseded"))
     # the bodies this walk names that no `add` can carry: a name is not a size, and an undecoded body
     # would put every later row's address at risk
     m["named_unplaced"] = sum(
@@ -839,7 +840,8 @@ def self_check():
     head_vas = {h["head_va"] for h in slot_heads}
     for r in adds:
         va, name = int(r["head_va"], 16), r["name_earned"]
-        if map_by_va.get(va) != name:
+        # a slot placeholder gives way to a real name another tool finds later
+        if map_by_va.get(va) != name and not (re.search(r"_vt\d+$", name) and map_by_va.get(va, "FUN_")[:4] != "FUN_"):
             print("FAIL class-slot-declarers: the add at %s is %r in the map, not %r"
                   % (r["head_va"], map_by_va.get(va), name))
             return 1

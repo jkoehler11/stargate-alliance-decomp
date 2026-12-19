@@ -764,7 +764,7 @@ def generate(args):
                        "called_from": rows[callers[0]]["name"] if callers[0] in rows else plain.get(callers[0], "") or "0x%08x" % callers[0],
                        "bodies": results.get(a, ("",))[0], "verdict": verdict})
     # the C library was identified by its own signatures (symbols/xbox_functions.csv), so its names are a test
-    library = [(r["known_as"].strip("_").removesuffix("_default").replace("wtol", "wtoi"), r["stock"].strip("_")) for r in linked
+    library = [(re.sub(r"@\d+$", "", r["known_as"]).strip("_").removesuffix("_default").replace("wtol", "wtoi"), r["stock"].strip("_")) for r in linked
                if r["known_as"].startswith("_") and re.match(r"^_*[a-zA-Z]+$", r["stock"])]
     control.append({"control": "linked C library functions, against their signature", "right": sum(a == b for a, b in library),
                     "wrong": sum(a != b for a, b in library), "not_shown": ""})
