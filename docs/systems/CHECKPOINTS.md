@@ -1487,7 +1487,7 @@ asserts belong to where the map does.
 
 `FUN_00134960` (`0x00134960`)
 
-* calls (11): `FUN_0001b260`, `FUN_000564b0`, `FUN_00058a80`, `FUN_00058b40`, `FUN_00059180`, `FUN_000192a0`, `FArray_Realloc`, `Core_UnTemplate`, `FArray_Realloc`, `FArray_Realloc`, `Core_UnTemplate`
+* calls (11): `FUN_0001b260`, `FUN_000564b0`, `FUN_00058a80`, `FUN_00058b40`, `FString_Printf`, `FUN_000192a0`, `FArray_Realloc`, `Core_UnTemplate`, `FArray_Realloc`, `FArray_Realloc`, `Core_UnTemplate`
 * slots (11): `[edx+0x2c]` x3, `[eax+0x28]` x3, `[eax]` x2, `[eax+0x4]` x1, `[edx+0x4]` x1, `[edx+0x8]` x1
 
 `FUN_00073660` (`0x00073660`)
@@ -1496,7 +1496,7 @@ asserts belong to where the map does.
 
 `UObject_FindFunctionChecked` (`0x00062ff0`)
 
-* calls (7): `FUN_000625e0`, `FUN_00056060`, `appSprintf`, `thunk__wcslen`, `UObject_GetPathName`, `thunk__wcscpy`, `FUN_000574d0`
+* calls (7): `UObject_FindObjectField`, `FUN_00056060`, `appSprintf`, `thunk__wcslen`, `UObject_GetPathName`, `thunk__wcscpy`, `FUN_000574d0`
 * literals (2): `None`, `Failed to find function %s in %s`
 
 `UObject_IsValid` (`0x00063cb0`)

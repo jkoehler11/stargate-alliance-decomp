@@ -48,7 +48,7 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x0013bffb,0x0013be80,Core_UnClass,Core,object-head,argument,"mov edx,[edi]",+0xc,GameEngine,0x00509438,0x00020f00,FUN_00020f00,yes,,receiver-argument,yes
 0x0013c8f0,0x0013be80,Core_UnClass,Core,object-head,argument,"mov edx,[ecx]",+0xc,GameEngine,0x00509438,0x00020f00,FUN_00020f00,yes,,receiver-argument,yes
 0x00160b82,0x00160190,Engine_UnLevel,Engine,object-head,argument,"mov edx,[esi]",+0x8,,,,,,,receiver-argument,
-0x00232be1,0x00231a10,Core_UnObjBas,Core,object-head,argument,"mov eax,[ebx]",+0x18,SkeletalMeshInstance,0x0051c188,0x00167f90,,,,receiver-argument,yes
+0x00232be1,0x00231a10,Core_UnObjBas,Core,object-head,argument,"mov eax,[ebx]",+0x18,SkeletalMeshInstance,0x0051c188,0x00167f90,UMeshInstance_LineCheck,,,receiver-argument,yes
 0x0010e134,0x0010e010,Engine_UnConn,Engine,object-head,call-result,"mov edi,[eax]",,,,,,,,receiver-call-result,
 0x00116a62,0x00116290,execMoveToward,(dispatch: declared),object-head,call-result,"mov edx,[eax]",+0xd8,,,,,,,receiver-call-result,
 0x001213c4,0x00121350,Engine_UnEngine_InitAudio,Engine,object-head,call-result,"mov edx,[eax]",,,,,,,,receiver-call-result,
@@ -62,9 +62,9 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x000365d2,0x000360b0,Core_UFactory,Core,stack,frame,"mov eax,[esp+0x30]",,,,,,,,receiver-frame,yes
 0x000aa05e,0x000a9840,Engine_KSkeletal,Engine,stack,frame,"mov edx,[ebp]",,,,,,,,receiver-frame,
 0x000c6326,0x000c62a0,AActor_IsOverlapping,Engine,stack,frame,"mov edx,[ebp]",,Actor,0x004c9c60,0x000c53c0,AActor_IsJoinedTo,,,receiver-frame,
-0x0013352e,0x00133250,FUN_00133250,(unnamed),stack,frame,"mov edx,[ebp]",,GameEngine,0x00509438,0x00020f00,FUN_00020f00,yes,,receiver-frame,yes
-0x0013389e,0x00133250,FUN_00133250,(unnamed),stack,frame,"mov edx,[ebp]",,GameEngine,0x00509438,0x00020f00,FUN_00020f00,yes,,receiver-frame,yes
-0x00133a31,0x00133250,FUN_00133250,(unnamed),stack,frame,"mov edx,[ebp]",,GameEngine,0x00509438,0x00020f00,FUN_00020f00,yes,,receiver-frame,yes
+0x0013352e,0x00133250,UGameEngine_Draw,Engine,stack,frame,"mov edx,[ebp]",,GameEngine,0x00509438,0x00020f00,FUN_00020f00,yes,,receiver-frame,yes
+0x0013389e,0x00133250,UGameEngine_Draw,Engine,stack,frame,"mov edx,[ebp]",,GameEngine,0x00509438,0x00020f00,FUN_00020f00,yes,,receiver-frame,yes
+0x00133a31,0x00133250,UGameEngine_Draw,Engine,stack,frame,"mov edx,[ebp]",,GameEngine,0x00509438,0x00020f00,FUN_00020f00,yes,,receiver-frame,yes
 0x000dbf79,0x000dbef0,FUN_000dbef0,(unnamed),object-head,global,"mov edx,[ecx]",,,,,,,,receiver-global,
 0x000dbfd7,0x00000000,,(unnamed),object-head,object-head,"mov eax,[ecx]",,,,,,,,receiver-object-head,
 0x0018f3ef,0x00000000,,(unnamed),object-head,object-head,"mov edx,[eax]",,,,,,,,receiver-object-head,
@@ -86,7 +86,7 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x001f001e,0x001ee690,Core_UnTemplate,Core,object-head,unknown,"mov eax,[ebx]",+0x0,,,,,,,receiver-unknown,yes
 0x001f029f,0x001ee690,Core_UnTemplate,Core,object-head,unknown,"mov edx,[ebx]",+0x0,,,,,,,receiver-unknown,yes
 0x001f0331,0x001ee690,Core_UnTemplate,Core,object-head,unknown,"mov edx,[ebx]",+0x0,,,,,,,receiver-unknown,yes
-0x00233690,0x00231a10,Core_UnObjBas,Core,object-head,unknown,"mov eax,[ebx]",+0x0,SkeletalMeshInstance,0x0051c188,0x00167f90,,,,receiver-unknown,yes
+0x00233690,0x00231a10,Core_UnObjBas,Core,object-head,unknown,"mov eax,[ebx]",+0x0,SkeletalMeshInstance,0x0051c188,0x00167f90,UMeshInstance_LineCheck,,,receiver-unknown,yes
 0x000eaa3d,0x00000000,,(unnamed),unread,unread,,,,,,,,,receiver-unread,
 0x000730f6,0x00072b70,Core_UnObj,Core,object-head,zero,"mov edx,[eax]",,,,,,,,receiver-zero,
 0x000c6315,0x000c62a0,AActor_IsOverlapping,Engine,object-head,this,"mov eax,[ebx]",,Actor,0x004c9c60,0x000c53c0,AActor_IsJoinedTo,,Actor,typed-slot31-other,
@@ -112,5 +112,5 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x00187cc5,0x00187cc0,UParticleEmitter_Destroy,Engine,object-head,this,"mov eax,[esi]",,ParticleEmitter,0x004f76b8,0x0018a8c0,UParticleEmitter_CleanUp,,ParticleEmitter,typed-slot31-other,
 0x0018816e,0x00188150,UParticleEmitter_PostEditChange,Engine,object-head,this,"mov edx,[esi]",,ParticleEmitter,0x004f76b8,0x0018a8c0,UParticleEmitter_CleanUp,,ParticleEmitter,typed-slot31-other,
 0x00244c2c,0x00244c20,USparkEmitter_PostEditChange,Engine,object-head,this,"mov eax,[esi]",,SparkEmitter,0x0051d260,0x00244eb0,USparkEmitter_CleanUp,,SparkEmitter,typed-slot31-other,
-0x002459ec,0x002459e0,USpriteEmitter_PostEditChange,Engine,object-head,this,"mov eax,[esi]",,SpriteEmitter,0x0051d3a0,0x00245b00,,,SpriteEmitter,typed-slot31-other,
+0x002459ec,0x002459e0,USpriteEmitter_PostEditChange,Engine,object-head,this,"mov eax,[esi]",,SpriteEmitter,0x0051d3a0,0x00245b00,USpriteEmitter_CleanUp,,SpriteEmitter,typed-slot31-other,
 0x002836fd,0x002836a0,UTrailEmitter_PostEditChange,Engine,object-head,this,"mov eax,[esi]",,TrailEmitter,0x005207c8,0x002837e0,UTrailEmitter_CleanUp,,TrailEmitter,typed-slot31-other,

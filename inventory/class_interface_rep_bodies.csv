@@ -257,7 +257,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x00510f78,0x00510f78,12,0x002783d0,FUN_002783d0,6,stub,,,,,,,stub
 0x00510f78,0x00510f78,13,0x002783d0,FUN_002783d0,6,stub,,,,,,,stub
 0x00510f78,0x00510f78,14,0x00018b70,FUN_00018b70,5,stub,,,,,,,stub
-0x00510f78,0x00510f78,15,0x001e9a30,FUN_001e9a30,2075,mapped,,no,__allmul FUN_0014e5e0 Core_UnCache FUN_00279fd0 FUN_0008abb0 FUN_000c50f0,FUN Core Engine FMemStack,,,mapped-unnamed
+0x00510f78,0x00510f78,15,0x001e9a30,FUN_001e9a30,2075,mapped,,no,__allmul FUN_0014e5e0 Core_UnCache FGetHSV FUN_0008abb0 FUN_000c50f0,FUN Core Engine FMemStack,,,mapped-unnamed
 0x00510f78,0x00510f78,16,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
 0x00510f78,0x00510f78,17,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x005113b0,0x005113b0,0,0x0017d5f0,FUN_0017d5f0,33,mapped,,no,FUN_0017c650,FUN,,,mapped-unnamed
@@ -871,8 +871,8 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0053d7fc,0x0053d7fc,3,0x0032a340,,,gap,body,,,,,,gap-head
 0x0053e3dc,0x0053e3dc,0,0x0032a910,FUN_0032a910,33,mapped,,no,FUN_0032a940,FUN,,,mapped-unnamed
 0x0053e3dc,0x0053e3dc,1,0x00329c70,FUN_00329c70,10,mapped,,no,_XOnlineTaskContinue@4,,,0x0053d590 0x0053d73c 0x0053d7fc 0x0053ec54,mapped-unnamed
-0x0053e3dc,0x0053e3dc,2,0x00326910,XboxLive_XboxLiveMatchMaking,726,mapped,,yes,FUN_0042c072 FUN_00324d60 FUN_000574d0 appAssertFailed FUN_00057440 UObject_FindFunctionChecked,FUN UObject,StatsQueryTask::Finished -- XOnlineStatReadGetResult() faile,,mapped-named
-0x0053e3dc,0x0053e3dc,3,0x0032a840,Core_UnTemplate,204,mapped,,yes,UObject_FindFunctionChecked appAssertFailed FUN_00055f00 FUN_001c0470,UObject FUN,,,mapped-named
+0x0053e3dc,0x0053e3dc,2,0x00326910,XboxLive_XboxLiveMatchMaking,726,mapped,,yes,FUN_0042c072 FUN_00324d60 FUN_000574d0 appAssertFailed FUN_00057440 UObject_FindFunctionChecked,FUN UObject FArray,StatsQueryTask::Finished -- XOnlineStatReadGetResult() faile,,mapped-named
+0x0053e3dc,0x0053e3dc,3,0x0032a840,Core_UnTemplate,204,mapped,,yes,UObject_FindFunctionChecked appAssertFailed FArray_Remove FUN_001c0470,UObject FArray FUN,,,mapped-named
 0x0053ec54,0x0053ec54,0,0x0032adb0,FUN_0032adb0,33,mapped,,no,FUN_0032ade0,FUN,,,mapped-unnamed
 0x0053ec54,0x0053ec54,1,0x00329c70,FUN_00329c70,10,mapped,,no,_XOnlineTaskContinue@4,,,0x0053d590 0x0053d73c 0x0053d7fc 0x0053e3dc,mapped-unnamed
 0x0053ec54,0x0053ec54,2,0x00329ab0,,,gap,body,,,,,,gap-head

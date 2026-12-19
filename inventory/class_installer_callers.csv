@@ -448,7 +448,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x005169b0,named,ctor-and-dtor,46,ProjectorMaterial,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_ProjectorMaterial
 0x00516ac8,named,ctor-and-dtor,39,ProjectorPrimitive,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_ProjectorPrimitive
 0x00516be8,named,ctor-and-dtor,128,Projector,2,2,2,0,,0/2,ShadowProjector,dtor,ShadowProjector,0x0051ab38,,descendant,control-descendant,"1 caller class(es), dca ShadowProjector"
-0x00516fa8,plain-only,ctor-and-dtor,10,,5,16,19,0,,0/5,,,,,,,callers-unnamed,"callers FUN_00101c40, FUN_00101ea0, FUN_00102ed0"
+0x00516fa8,plain-only,ctor-and-dtor,10,,5,16,19,0,,0/5,,,,,,,callers-unnamed,"callers FUN_00101c40, FUN_00101ea0, FUN_001d48b0"
 0x00516fd4,plain-only,installed-by-ctor,14,,2,4,4,0,,0/2,,,,,,,callers-unnamed,"callers FUN_001d5050, FUN_001d50d0, FUN_001d6b60"
 0x0051700c,plain-only,installed-by-ctor,14,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_001fc630
 0x00517044,plain-only,installed-by-ctor,14,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_001fc630
@@ -456,7 +456,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x005170a8,plain-only,installed-by-ctor,14,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_001fc630
 0x005170f4,plain-only,installed-by-ctor,15,,1,7,7,0,,0/1,,,,,,,callers-unnamed,"callers FUN_001dae70, FUN_001dbed0, FUN_0021aa80"
 0x00517134,plain-only,installed-by-ctor,15,,1,1,4,0,,0/1,,,,,,,callers-unnamed,callers UGameEngine_Draw
-0x005171b4,plain-only,installed-by-ctor,15,,1,5,5,0,,0/1,,,,,,,callers-unnamed,"callers FUN_00101c40, FUN_00101ea0, FUN_00102ed0"
+0x005171b4,plain-only,installed-by-ctor,15,,1,5,5,0,,0/1,,,,,,,callers-unnamed,"callers FUN_00101c40, FUN_00101ea0, FUN_0021ee40"
 0x00517214,plain-only,unclassified,9,,1,1,3,0,,0/1,,,,,,,callers-unnamed,callers Core_UnMath
 0x00517238,plain-only,unclassified,5,,1,1,3,0,,0/1,,,,,,,callers-unnamed,callers Core_UnMath
 0x0051724c,plain-only,installed-by-ctor,5,,2,1,1,0,,1/2,,,,,,,callers-unnamed,callers Core_UnClass

@@ -882,7 +882,7 @@ stub_va,size,kind,target,operand,operand_kind,store_va,store_name,callers,instal
 0x003f5308,24,other,0x0001b310,,,,,0,,no,,,,
 0x003f5320,1,other,,,,,,0,,no,,,,
 0x003f5321,8,other,0x0001a920,,,,,0,,no,,,,
-0x003f5329,10,eh-handler,0x003e559e,0x00579f98,funcinfo,0x0004ee92,FUN_0004ee90+1,0,,no,,,,
+0x003f5329,10,eh-handler,0x003e559e,0x00579f98,funcinfo,0x0004ee92,FString_Caps+1,0,,no,,,,
 0x003f5340,8,other,0x0001a920,,,,,0,,no,,,,
 0x003f5348,10,eh-handler,0x003e559e,0x00579fbc,funcinfo,0x0004f092,FUN_0004f090,0,,no,,,,
 0x003f5360,8,forward,0x0001c750,,,,,0,,no,,,,

@@ -33,7 +33,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00016f40,FUN_00016f40,11,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00017050
 0x00016f50,FUN_00016f50,4,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00017050
 0x00016f60,FUN_00016f60,83,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00017050
-0x00016ff0,FUN_00016ff0,27,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00017050
+0x00016ff0,FArray_Empty,27,(other named),Core,propagated,locality,1,2.00,1.000,0x00017050
 0x00017010,FUN_00017010,43,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00017050
 0x00017040,FUN_00017040,11,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00017050
 0x00017050,dtor_Subsystem,86,Core,Core,assert,,0,,,
@@ -1400,14 +1400,14 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x0004ed20,FUN_0004ed20,44,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0004e9e0
 0x0004ed50,FUN_0004ed50,174,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0004e9e0
 0x0004ee00,FUN_0004ee00,48,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0004e9e0
-0x0004ee30,FUN_0004ee30,88,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0004e9e0
-0x0004ee90,FUN_0004ee90,250,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0004e9e0
-0x0004ef90,FUN_0004ef90,250,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0004f380
-0x0004f090,FUN_0004f090,200,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0004f380
-0x0004f160,FUN_0004f160,76,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0004f380
-0x0004f1b0,FUN_0004f1b0,81,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0004f380
-0x0004f210,FUN_0004f210,79,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0004f380
-0x0004f260,FUN_0004f260,164,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0004f380
+0x0004ee30,FUN_0004ee30,88,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0004f260
+0x0004ee90,FString_Caps,250,(other named),Core,propagated,locality,1,2.00,1.000,0x0004f260
+0x0004ef90,FString_Locs,250,(other named),Core,propagated,locality,1,2.00,1.000,0x0004f260
+0x0004f090,FUN_0004f090,200,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0004f260
+0x0004f160,FUN_0004f160,76,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0004f260
+0x0004f1b0,FUN_0004f1b0,81,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0004f260
+0x0004f210,FUN_0004f210,79,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0004f260
+0x0004f260,UStruct_StructCompare,164,Core,Core,assert,,0,,,
 0x0004f310,FUN_0004f310,57,(unnamed),Core,propagated,locality,1,2.00,1.000,0x0004f380
 0x0004f380,Core_UnTemplate,171,Core,Core,assert,,0,,,
 0x0004f430,Core_UnObjBas,87,Core,Core,assert,,0,,,
@@ -1505,10 +1505,10 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00055e60,FUN_00055e60,50,(unnamed),Core,propagated,locality,1,2.00,1.000,0x000558a0
 0x00055ea0,FUN_00055ea0,47,(unnamed),Core,propagated,locality,1,2.00,1.000,0x000558a0
 0x00055ed0,FArray_Realloc,37,(other named),Core,propagated,locality,1,2.00,1.000,0x000558a0
-0x00055f00,FUN_00055f00,138,(unnamed),Core,propagated,locality,1,2.00,1.000,0x000558a0
+0x00055f00,FArray_Remove,138,(other named),Core,propagated,locality,1,2.00,1.000,0x000558a0
 0x00055fc0,FUN_00055fc0,154,(unnamed),Core,propagated,locality,1,2.00,1.000,0x000558a0
 0x00056060,FUN_00056060,34,(unnamed),Core,propagated,locality,1,2.00,1.000,0x000558a0
-0x00056100,FUN_00056100,180,(unnamed),(unnamed),none,,,,,
+0x00056100,appStrfind,180,(other named),(other named),none,,,,,
 0x000561c0,FUN_000561c0,71,(unnamed),(unnamed),none,,,,,
 0x00056260,FUN_00056260,86,(unnamed),(unnamed),none,,,,,
 0x000562c0,FUN_000562c0,106,(unnamed),(unnamed),none,,,,,
@@ -1527,7 +1527,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00056c20,FUN_00056c20,61,(unnamed),(unnamed),none,,,,,
 0x00056c60,FUN_00056c60,156,(unnamed),(unnamed),none,,,,,
 0x00056d00,FUN_00056d00,198,(unnamed),(unnamed),none,,,,,
-0x00056dd0,FUN_00056dd0,171,(unnamed),(unnamed),none,,,,,
+0x00056dd0,ParseCommand,171,(other named),(other named),none,,,,,
 0x00056e80,FUN_00056e80,81,(unnamed),(unnamed),none,,,,,
 0x00056ee0,FUN_00056ee0,239,(unnamed),(unnamed),none,,,,,
 0x00056fd0,FUN_00056fd0,247,(unnamed),(unnamed),none,,,,,
@@ -1568,7 +1568,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00058e30,FUN_00058e30,21,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00058a30
 0x00058e80,FUN_00058e80,315,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00059250
 0x00058fc0,FUN_00058fc0,315,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00059250
-0x00059180,FUN_00059180,82,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00059250
+0x00059180,FString_Printf,82,(other named),Core,propagated,locality,1,2.00,1.000,0x00059250
 0x00059250,Core_UnTemplate,557,Core,Core,assert,,0,,,
 0x00059480,FUN_00059480,464,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00059250
 0x00059650,FUN_00059650,211,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00059250
@@ -1594,7 +1594,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00062110,Core_UnName,303,Core,Core,assert,,0,,,
 0x00062240,Core_UnTemplate,171,Core,Core,assert,,0,,,
 0x000622f0,FUN_000622f0,45,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00062240
-0x00062320,FUN_00062320,74,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00062240
+0x00062320,ctor_FStateFrame,74,(other named),Core,propagated,locality,1,2.00,1.000,0x00062240
 0x00062370,FUN_00062370,149,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00062240
 0x00062430,FUN_00062430,52,(unnamed),Core,propagated,locality,1,2.00,1.000,0x000624e0
 0x00062470,FUN_00062470,83,(unnamed),Core,propagated,locality,1,2.00,1.000,0x000624e0
@@ -1603,7 +1603,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00062500,UObject_Modify,23,Core,Core,assert,,0,,,
 0x00062520,UObject_MarkForSaveGame,73,Core,Core,assert,,0,,,
 0x00062570,Core_UnObj,107,Core,Core,assert,,0,,,
-0x000625e0,FUN_000625e0,99,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00062570
+0x000625e0,UObject_FindObjectField,99,Core,Core,assert,,0,,,
 0x00062650,UObject_QueryInterface,15,Core,Core,assert,,0,,,
 0x00062660,UObject_AddRef,5,Core,Core,assert,,0,,,
 0x00062670,UObject_Release,5,Core,Core,assert,,0,,,
@@ -2460,7 +2460,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x000a1980,AActor_postKarmaStep,1645,Engine,Engine,assert,,0,,,
 0x000a1ff0,Engine_KPhysic,87,Engine,Engine,assert,,0,,,
 0x000a2050,AKActor_Spawned,155,Engine,Engine,assert,,0,,,
-0x000a20f0,FUN_000a20f0,1171,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000a2050
+0x000a20f0,AActor_KDrawRigidBodyState,1171,Engine,Engine,assert,,0,,,
 0x000a2590,AActor_physKarma,91,Engine,Engine,assert,,0,,,
 0x000a25f0,AKVehicle_execGraphData,363,Engine,Engine,assert,,0,,,
 0x000a2760,UKarmaParamsCollision_CalcContactRegion,1143,Engine,Engine,assert,,0,,,
@@ -2925,7 +2925,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x000c6d50,Engine_UnActor,281,Engine,Engine,assert,,0,,,
 0x000c6e70,FUN_000c6e70,37,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000c6ea0
 0x000c6ea0,Engine_UnActor,213,Engine,Engine,assert,,0,,,
-0x000c6f80,FUN_000c6f80,118,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000c7000
+0x000c6f80,AActor_ClearRenderData,118,Engine,Engine,assert,,0,,,
 0x000c7000,Engine_UnActor,2140,Engine,Engine,assert,,0,,,
 0x000c7860,AActor_SetBase,874,Engine,Engine,assert,,0,,,
 0x000c7bd0,APawn_SetBase,108,Engine,Engine,assert,,0,,,
@@ -3088,7 +3088,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x000d3e70,APickup_GetOptimizedRepList,405,Engine,Engine,assert,,0,,,
 0x000d4010,AInventory_GetOptimizedRepList,363,Engine,Engine,assert,,0,,,
 0x000d4180,AInventoryAttachment_GetOptimizedRepList,87,Engine,Engine,assert,,0,,,
-0x000d41e0,FUN_000d41e0,505,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000d4180
+0x000d41e0,AActor_SetCollision,505,Engine,Engine,assert,,0,,,
 0x000d43e0,FUN_000d43e0,264,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000d44f0
 0x000d44f0,Engine_UnActor,183,Engine,Engine,assert,,0,,,
 0x000d45b0,FUN_000d45b0,264,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000d44f0
@@ -3784,14 +3784,14 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x000f9ce0,ctor_Viewport,685,Engine,Engine,assert,,0,,,
 0x000f9f90,Viewport_vt10,170,Engine,Engine,assert,,0,,,
 0x000fa040,Engine_UnCamera,5715,Engine,Engine,assert,,0,,,
-0x000fb6a0,FUN_000fb6a0,44,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000fbb20
-0x000fb6d0,FUN_000fb6d0,93,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000fbb20
-0x000fb730,FUN_000fb730,162,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000fbb20
-0x000fb7e0,FUN_000fb7e0,174,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000fbb20
-0x000fb890,FUN_000fb890,112,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000fbb20
-0x000fb900,FString_Replace,413,(other named),Engine,propagated,locality,1,2.00,1.000,0x000fbb20
-0x000fbaa0,FUN_000fbaa0,48,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000fbb20
-0x000fbad0,FUN_000fbad0,68,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000fbb20
+0x000fb6a0,FUN_000fb6a0,44,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000fbaa0
+0x000fb6d0,FUN_000fb6d0,93,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000fbaa0
+0x000fb730,FUN_000fb730,162,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000fbaa0
+0x000fb7e0,FUN_000fb7e0,174,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000fbaa0
+0x000fb890,FUN_000fb890,112,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000fbaa0
+0x000fb900,FString_Replace,413,(other named),Engine,propagated,locality,1,2.00,1.000,0x000fbaa0
+0x000fbaa0,APlayerController_eventRemoveCameraEffect,48,Engine,Engine,assert,,0,,,
+0x000fbad0,APlayerController_eventAddCameraEffect,68,Engine,Engine,assert,,0,,,
 0x000fbb20,ctor_CameraOverlay,18,Engine,Engine,assert,,0,,,
 0x000fbb40,deleting_dtor_CameraOverlay,33,Engine,Engine,assert,,0,,,
 0x000fbb70,dtor_CameraOverlay,79,Engine,Engine,assert,,0,,,
@@ -3845,7 +3845,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x000ff1d0,UCanvas_execDrawTextWindow,469,Engine,Engine,assert,,0,,,
 0x000ff3b0,UCanvas_execScrollTextWindow,404,Engine,Engine,assert,,0,,,
 0x000ff550,execDrawPortal,864,(dispatch: declared),Engine,propagated,locality,1,2.00,1.000,0x000ff3b0
-0x000ff8b0,FUN_000ff8b0,235,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000ff9a0
+0x000ff8b0,UCanvas_SetScreenLight,235,Engine,Engine,assert,,0,,,
 0x000ff9a0,UCanvas_execSetScreenLight,197,Engine,Engine,assert,,0,,,
 0x000ffa70,UCanvas_execSetScreenProjector,200,Engine,Engine,assert,,0,,,
 0x000ffb40,UCanvas_execClear,193,Engine,Engine,assert,,0,,,
@@ -3872,7 +3872,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x001026d0,execDrawTileClipped,855,(dispatch: declared),Engine,propagated,locality,1,2.00,1.000,0x00102a30
 0x00102a30,UCanvas_execWorldToScreen,741,Engine,Engine,assert,,0,,,
 0x00102d20,UCanvas_execGetCameraLocation,424,Engine,Engine,assert,,0,,,
-0x00102ed0,FUN_00102ed0,1074,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00102d20
+0x00102ed0,UCanvas_DrawScreenActor,1074,Engine,Engine,assert,,0,,,
 0x00103310,UCanvas_execDrawScreenActor,227,Engine,Engine,assert,,0,,,
 0x00103400,Canvas_vt32,712,Engine,Engine,assert,,0,,,
 0x001036e0,FUN_001036e0,1219,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00103400
@@ -4041,12 +4041,12 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00110cc0,FUN_00110cc0,56,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00110b80
 0x00110d00,FUN_00110d00,70,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00110b80
 0x00110d50,FUN_00110d50,70,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00110b80
-0x00110da0,FUN_00110da0,88,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00110f50
-0x00110e00,FUN_00110e00,66,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00110f50
-0x00110e50,FUN_00110e50,66,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00110f50
-0x00110ea0,FUN_00110ea0,83,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00110f50
-0x00110f00,FUN_00110f00,32,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00110f50
-0x00110f20,FUN_00110f20,48,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00110f50
+0x00110da0,FUN_00110da0,88,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00110f20
+0x00110e00,FUN_00110e00,66,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00110f20
+0x00110e50,FUN_00110e50,66,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00110f20
+0x00110ea0,FUN_00110ea0,83,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00110f20
+0x00110f00,FUN_00110f00,32,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00110f20
+0x00110f20,APlayerController_eventClientSetViewTarget,48,Engine,Engine,assert,,0,,,
 0x00110f50,ctor_PlayerInput,18,Engine,Engine,assert,,0,,,
 0x00110f70,deleting_dtor_PlayerInput,33,Engine,Engine,assert,,0,,,
 0x00110fa0,dtor_PlayerInput,79,Engine,Engine,assert,,0,,,
@@ -4426,8 +4426,8 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x0012c4f0,Engine_UnFluidSurface,179,Engine,Engine,assert,,0,,,
 0x0012c5b0,Engine_UnFluidSurface,180,Engine,Engine,assert,,0,,,
 0x0012c670,FUN_0012c670,276,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x0012c5b0
-0x0012c790,FUN_0012c790,185,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x0012c5b0
-0x0012c850,FUN_0012c850,2451,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x0012c5b0
+0x0012c790,AFluidSurfaceInfo_UpdateOscillatorList,185,Engine,Engine,assert,,0,,,
+0x0012c850,AFluidSurfaceInfo_UpdateSimulation,2451,Engine,Engine,assert,,0,,,
 0x0012d1f0,AFluidSurfaceInfo_Tick,343,Engine,Engine,assert,,0,,,
 0x0012d350,FluidSurfaceOscillator_vt18,239,Engine,Engine,assert,,0,,,
 0x0012d440,FUN_0012d440,559,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x0012d350
@@ -5170,8 +5170,8 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00171580,Engine_UnMatineeTools,803,Engine,Engine,assert,,0,,,
 0x00171980,FUN_00171980,44,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x00171580
 0x001719b0,FUN_001719b0,79,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x00171580
-0x00171ac0,FUN_00171ac0,77,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x00171580
-0x00171cf0,FUN_00171cf0,1191,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x00171580
+0x00171ac0,FMatineeTools_GetPrevAction,77,(other named),Engine,propagated,locality,1,1.00,0.500,0x00171580
+0x00171cf0,FMatineeTools_GetSamples,1191,(other named),Engine,propagated,locality,1,1.00,0.500,0x00171580
 0x001721a0,FMatineeTools_GetOrientationDesc,248,(other named),Core,propagated,locality,1,1.00,0.500,0x001727d0
 0x001722a0,FUN_001722a0,14,(unnamed),Core,propagated,locality,1,1.00,0.500,0x001727d0
 0x001722b0,FUN_001722b0,47,(unnamed),Core,propagated,locality,1,1.00,0.500,0x001727d0
@@ -6556,11 +6556,11 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002077d0,FUN_002077d0,264,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002079f0
 0x002078e0,FUN_002078e0,264,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002079f0
 0x002079f0,Core_UnObjBas,4609,Core,Core,assert,,0,,,
-0x00208c10,FUN_00208c10,1090,(unnamed),(unnamed),none,,,,,
-0x00209130,FUN_00209130,264,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x002095d0
-0x00209240,FUN_00209240,157,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x002095d0
-0x002092e0,FUN_002092e0,168,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x002095d0
-0x00209390,FUN_00209390,571,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x002095d0
+0x00208c10,FUN_00208c10,1090,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x00209390
+0x00209130,FUN_00209130,264,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x00209390
+0x00209240,FUN_00209240,157,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x00209390
+0x002092e0,FUN_002092e0,168,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x00209390
+0x00209390,ASceneManager_SetSceneStartTime,571,Engine,Engine,assert,,0,,,
 0x002095d0,ASceneManager_GetActionPctFromScenePct,189,Engine,Engine,assert,,0,,,
 0x00209690,FUN_00209690,978,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x002095d0
 0x00209a70,FUN_00209a70,3141,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x002095d0
@@ -6954,7 +6954,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00221b00,FUN_00221b00,77,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00221b50
 0x00221b50,USkeletalMeshInstance_MatchRefBone,106,Engine,Engine,assert,,0,,,
 0x00221bc0,USkeletalMeshInstance_SetScale,147,Engine,Engine,assert,,0,,,
-0x00221c60,FUN_00221c60,98,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00221cd0
+0x00221c60,USkeletalMeshInstance_ValidateAnimChannel,98,Engine,Engine,assert,,0,,,
 0x00221cd0,SkeletalMeshInstance_vt60,91,Engine,Engine,assert,,0,,,
 0x00221d30,SkeletalMeshInstance_vt62,179,Engine,Engine,assert,,0,,,
 0x00221df0,SkeletalMeshInstance_vt63,72,Engine,Engine,assert,,0,,,
@@ -6967,7 +6967,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00221f90,USkeletalMeshInstance_SetBoneScale,251,Engine,Engine,assert,,0,,,
 0x00222090,SkeletalMeshInstance_vt75,251,Engine,Engine,assert,,0,,,
 0x00222190,SkeletalMeshInstance_vt76,261,Engine,Engine,assert,,0,,,
-0x002222a0,FUN_002222a0,295,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00222190
+0x002222a0,USkeletalMeshInstance_SetBoneDirection,295,Engine,Engine,assert,,0,,,
 0x002223d0,FUN_002223d0,269,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x002224e0
 0x002224e0,USkeletalMeshInstance_LinkMeshBonesToMesh,269,Engine,Engine,assert,,0,,,
 0x002225f0,FUN_002225f0,37,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00222620
@@ -7498,10 +7498,10 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002656e0,Engine_UnTerrain,14557,Engine,Engine,assert,,0,,,
 0x00268fc0,FUN_00268fc0,551,(unnamed),(unnamed),none,,,,,
 0x002691f0,FUN_002691f0,1605,(unnamed),(unnamed),none,,,,,
-0x00269840,FUN_00269840,505,(unnamed),(unnamed),none,,,,,
-0x00269a40,FUN_00269a40,2522,(unnamed),(unnamed),none,,,,,
-0x0026a420,FUN_0026a420,192,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x0026a6b0
-0x0026a4e0,FUN_0026a4e0,217,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x0026a6b0
+0x00269840,FUN_00269840,505,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00269a40
+0x00269a40,ATerrainInfo_LineCheck,2522,Engine,Engine,assert,,0,,,
+0x0026a420,ATerrainInfo_PointCheck,192,Engine,Engine,assert,,0,,,
+0x0026a4e0,FUN_0026a4e0,217,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x0026a420
 0x0026a5c0,FUN_0026a5c0,226,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x0026a6b0
 0x0026a6b0,UTerrainMaterial_HasFallback,44,Engine,Engine,assert,,0,,,
 0x0026a6e0,FUN_0026a6e0,381,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x0026a6b0
@@ -7629,7 +7629,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00279c30,FUN_00279c30,264,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00279b00
 0x00279f50,Cubemap_vt46,7,Engine,Engine,assert,,0,,,
 0x00279f60,UCubemap_Destroy,101,Engine,Engine,assert,,0,,,
-0x00279fd0,FUN_00279fd0,427,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x00279f60
+0x00279fd0,FGetHSV,427,(other named),Engine,propagated,locality,1,2.00,1.000,0x00279f60
 0x0027a180,FUN_0027a180,135,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x0027a210
 0x0027a210,UTexture_Tick,254,Engine,Engine,assert,,0,,,
 0x0027a420,UTexture_Clear,102,Engine,Engine,assert,,0,,,
@@ -8684,7 +8684,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002e6100,UFluidTexture_CalculateFluid,4437,Fire,Fire,assert,,0,,,
 0x002e7260,FluidTexture_vt52,53,Fire,Fire,assert,,0,,,
 0x002e72a0,WetTexture_vt52,68,Fire,Fire,assert,,0,,,
-0x002e72f0,FUN_002e72f0,93,(unnamed),Fire,propagated,locality,1,2.00,1.000,0x002e72a0
+0x002e72f0,UWetTexture_SetRefractionTable,93,Fire,Fire,assert,,0,,,
 0x002e7350,UIceTexture_PostLoad,448,Fire,Fire,assert,,0,,,
 0x002e7510,UIceTexture_RenderIce,246,Fire,Fire,assert,,0,,,
 0x002e7610,FUN_002e7610,264,(unnamed),Fire,propagated,locality,1,2.00,1.000,0x002e7510
@@ -9073,7 +9073,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002f9550,UGUIController_execGetMenuFont,339,Gui,Gui,assert,,0,,,
 0x002f96b0,UGUIController_execGetStyle,339,Gui,Gui,assert,,0,,,
 0x002f9810,UGUIController_CreatePropertyWindow,176,Gui,Gui,assert,,0,,,
-0x002f98c0,FUN_002f98c0,81,(unnamed),Gui,propagated,locality,1,2.00,1.000,0x002f9920
+0x002f98c0,UGUIController_ShowProperties,81,Gui,Gui,assert,,0,,,
 0x002f9920,UGUIStyles_execDraw,303,Gui,Gui,assert,,0,,,
 0x002f9a50,UGUIStyles_execDrawImage,513,Gui,Gui,assert,,0,,,
 0x002f9c60,UGUIStyles_execTextSize,433,Gui,Gui,assert,,0,,,

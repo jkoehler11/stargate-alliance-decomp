@@ -74,23 +74,23 @@ exception label, from a slot of the render interface, from a call in a proven bo
 <!-- generated:stock-native-diff -->
 | verdict | functions |
 |---|---:|
-| agrees | 713 |
-| differs | 141 |
+| agrees | 722 |
+| differs | 142 |
 | emptied | 8 |
 | filled | 0 |
-| no evidence | 1506 |
-| **paired** | **2368** |
+| no evidence | 1525 |
+| **paired** | **2397** |
 
 | compared | agrees | differs | emptied | filled | no evidence |
 |---|---:|---:|---:|---:|---:|
-| the game against 3204 | 710 | 142 | 8 | 0 | 1504 |
-| the game against 3236 | 711 | 141 | 8 | 0 | 1504 |
-| the game against 3270 | 709 | 145 | 8 | 0 | 1502 |
-| the game against 3323 | 705 | 148 | 8 | 0 | 1503 |
-| the game against 3339 | 702 | 151 | 8 | 0 | 1503 |
-| the game against 3355 | 701 | 152 | 8 | 0 | 1503 |
-| the game against 3369 | 700 | 153 | 8 | 0 | 1503 |
-| the game against 3236, the function next in size | 14 | 1067 | 8 | 1 | 1277 |
+| the game against 3204 | 719 | 143 | 8 | 0 | 1523 |
+| the game against 3236 | 720 | 142 | 8 | 0 | 1523 |
+| the game against 3270 | 718 | 146 | 8 | 0 | 1521 |
+| the game against 3323 | 714 | 149 | 8 | 0 | 1522 |
+| the game against 3339 | 711 | 152 | 8 | 0 | 1522 |
+| the game against 3355 | 710 | 153 | 8 | 0 | 1522 |
+| the game against 3369 | 709 | 154 | 8 | 0 | 1522 |
+| the game against 3236, the function next in size | 14 | 1078 | 8 | 1 | 1295 |
 | stock 3236 against 3204, changed code | 1140 | 13 | 0 | 0 | 1186 |
 | stock 3236 against 3204, unchanged code | 460 | 0 | 0 | 0 | 3003 |
 | stock 3236 against 3270, changed code | 1090 | 11 | 0 | 0 | 1123 |
@@ -107,7 +107,7 @@ exception label, from a slot of the render interface, from a call in a proven bo
 | `differs` by | on both sides | only in the game | only in 3236 |
 |---|---:|---:|---:|
 | string | 27 | 56 | 21 |
-| float | 22 | 16 | 9 |
+| float | 22 | 17 | 9 |
 
 | floats in 3236 | floats here | functions |
 |---|---|---|
@@ -159,19 +159,19 @@ that is the same in two builds almost never differs. This comparison cannot tell
 <!-- generated:stock-field-diff -->
 | by constants | fields agree | fields differ | no field evidence |
 |---|---:|---:|---:|
-| agrees | 277 | 62 | 103 |
+| agrees | 281 | 63 | 104 |
 | differs | 33 | 41 | 24 |
 | emptied | 0 | 4 | 1 |
-| no evidence | 462 | 87 | 555 |
-| **all** | **772** | **194** | **683** |
+| no evidence | 465 | 88 | 561 |
+| **all** | **779** | **196** | **690** |
 
 | compared | agrees | of them on 3 fields or more | differs | no evidence |
 |---|---:|---:|---:|---:|
-| the game against 3204 | 771 | 331 | 195 | 681 |
-| the game against 3236 | 772 | 331 | 194 | 681 |
-| the game against 3270 | 772 | 331 | 194 | 681 |
-| the game against 3369 | 769 | 328 | 197 | 681 |
-| the game against 3236, the next function of the class | 192 | 26 | 641 | 631 |
+| the game against 3204 | 778 | 336 | 197 | 688 |
+| the game against 3236 | 779 | 336 | 196 | 688 |
+| the game against 3270 | 779 | 336 | 196 | 688 |
+| the game against 3369 | 776 | 333 | 199 | 688 |
+| the game against 3236, the next function of the class | 193 | 26 | 649 | 638 |
 | stock 3236 against 3204, changed code | 43 | 32 | 19 | 7 |
 | stock 3236 against 3204, unchanged code | 1435 | 699 | 2 | 1825 |
 | stock 3236 against 3270, changed code | 32 | 22 | 7 | 6 |
@@ -179,7 +179,7 @@ that is the same in two builds almost never differs. This comparison cannot tell
 | stock 3236 against 3369, changed code | 85 | 67 | 39 | 27 |
 | stock 3236 against 3369, unchanged code | 1375 | 645 | 0 | 1807 |
 
-Fields only the game declares, in functions 3236 has: 69 fields, 40 functions.
+Fields only the game declares, in functions 3236 has: 69 fields, 41 functions.
 
 | class | fields | used in |
 |---|---|---|
@@ -190,7 +190,7 @@ Fields only the game declares, in functions 3236 has: 69 fields, 40 functions.
 | `Emitter` | `GlobalScale` | `UParticleEmitter_SpawnParticle`, `UParticleEmitter_UpdateParticles` |
 | `GUIButton` | `TextAlignment` | `UGUIButton_Draw` |
 | `GUIComponent` | `ColorFrame`, `ComponentColor`, `LoopAnimation`, `SavedCanvasStateDepth`, `bOverrideStyle`, `echoColorFrame`, `echoMotionFrame`, `echoSizeFrame` | `UGUIButton_Draw`, `UGUIComponent_PreDraw`, `UGUIController_NativePostRender`, `UGUIImage_Draw`, `UGUILabel_Draw`, `UGUIMultiComponent_Draw`, `UGUIPanel_Draw` |
-| `GUIController` | `ControllerId`, `ControllerMask`, `DeleteStack`, `IdleSeconds`, `JoyDeadZone`, `MaxIdleSeconds`, `NumRepeats`, `OverlayFadePercent`, `RestartSeconds`, `TopControl`, `bAttractEnabled`, `bHideMouseCursor` | `UGUIController_DesignKeyEvent`, `UGUIController_NativeKeyEvent`, `UGUIController_NativePostRender`, `UGUIController_NativePreRender`, `UGUIController_NativeTick` |
+| `GUIController` | `ControllerId`, `ControllerMask`, `DeleteStack`, `IdleSeconds`, `JoyDeadZone`, `MaxIdleSeconds`, `NumRepeats`, `OverlayFadePercent`, `RestartSeconds`, `TopControl`, `bAttractEnabled`, `bHideMouseCursor` | `UGUIController_DesignKeyEvent`, `UGUIController_NativeKeyEvent`, `UGUIController_NativePostRender`, `UGUIController_NativePreRender`, `UGUIController_NativeTick`, `UGUIController_ShowProperties` |
 | `GUIHorzList` | `bCenterVisibleElements` | `UGUIHorzList_Draw` |
 | `GUIImage` | `U`, `UL`, `V`, `VL` | `UGUIImage_Draw` |
 | `GUILabel` | `ActualTextFont`, `ScaleX`, `ScaleY`, `TextLinesOffset` | `UGUILabel_Draw` |
@@ -204,7 +204,7 @@ Fields only the game declares, in functions 3236 has: 69 fields, 40 functions.
 | `PlayerReplicationInfo` | `PawnName` | `APlayerReplicationInfo_GetOptimizedRepList` |
 | `SceneManager` | `bTickOneMore` | `ASceneManager_Tick` |
 
-Fields only 3236 declares, gone from functions the game has: 81 fields, 54 functions.
+Fields only 3236 declares, gone from functions the game has: 81 fields, 55 functions.
 
 | class | fields | used in |
 |---|---|---|
@@ -212,7 +212,7 @@ Fields only 3236 declares, gone from functions the game has: 81 fields, 54 funct
 | `GUICheckBoxButton` | `CheckedOverlay`, `bAllOverlay` | `UGUICheckBoxButton_Draw` |
 | `GUIComponent` | `ContextMenu`, `DropState`, `FontScale`, `LastMenuState`, `MouseOffset`, `__OnDragOver__Delegate`, `__OnEndDrag__Delegate`, `__OnHover__Delegate`, `__OnRendered__Delegate`, `bBoundToParent`, `bDropSource`, `bDropTarget`, `bNeverScale`, `bRequiresStyle`, `bScaleToParent` | `UGUIButton_Draw`, `UGUICheckBoxButton_Draw`, `UGUIComponent_Draw`, `UGUIComponent_MouseHover`, `UGUIComponent_MouseMove`, `UGUIComponent_MousePressed`, `UGUIComponent_MouseReleased`, `UGUIComponent_PreDraw`, `UGUIComponent_SetAdjustedDims`, `UGUIController_DesignKeyEvent`, `UGUIController_LookUnderCursor`, `UGUIController_MousePressed`, `UGUIController_MouseReleased`, `UGUIController_NativeKeyEvent`, `UGUIEditBox_Draw`, `UGUIHorzList_Draw`, `UGUIImage_Draw`, `UGUILabel_Draw`, `UGUIMultiColumnListHeader_Draw`, `UGUIMultiColumnListHeader_PreDraw`, `UGUIMultiComponent_PreDraw`, `UGUIPanel_Draw`, `UGUIProgressBar_Draw`, `UGUIScrollText_Draw`, `UGUIScrollText_PreDraw`, `UGUIScrollText_execGetWordUnderCursor`, `UGUITabButton_Draw`, `UGUITabControl_Draw`, `UGUITabControl_PreDraw`, `UGUITitleBar_PreDraw`, `UGUIVertList_Draw`, `UGUIVertList_PreDraw` |
 | `GUIContextMenu` | `ItemIndex`, `SelectionStyle` | `UGUIController_NativeKeyEvent` |
-| `GUIController` | `ContextMenu`, `DesignerMenu`, `DropSource`, `DropTarget`, `MouseCursorBounds`, `MouseOver`, `bFixedMouseSize`, `bModulateStackedMenus` | `UGUIComponent_MouseReleased`, `UGUIController_CreatePropertyWindow`, `UGUIController_DesignKeyEvent`, `UGUIController_LookUnderCursor`, `UGUIController_MouseReleased`, `UGUIController_NativeKeyEvent`, `UGUIController_NativePostRender`, `UGUIController_NativePreRender`, `UGUIController_NativeTick`, `UGUIPage_NativeKeyEvent` |
+| `GUIController` | `ContextMenu`, `DesignerMenu`, `DropSource`, `DropTarget`, `MouseCursorBounds`, `MouseOver`, `bFixedMouseSize`, `bModulateStackedMenus` | `UGUIComponent_MouseReleased`, `UGUIController_CreatePropertyWindow`, `UGUIController_DesignKeyEvent`, `UGUIController_LookUnderCursor`, `UGUIController_MouseReleased`, `UGUIController_NativeKeyEvent`, `UGUIController_NativePostRender`, `UGUIController_NativePreRender`, `UGUIController_NativeTick`, `UGUIController_ShowProperties`, `UGUIPage_NativeKeyEvent` |
 | `GUIFont` | `FallBackRes`, `NormalXRes`, `bScaled` | `UGUIFont_execGetFont` |
 | `GUIImage` | `DropShadow`, `DropShadowX`, `DropShadowY`, `ImageColor`, `X1`, `X2`, `X3`, `Y1`, `Y2`, `Y3` | `UGUIImage_Draw` |
 | `GUILabel` | `FocusedTextColor`, `HilightColor`, `HilightOffsetX`, `HilightOffsetY`, `ShadowColor`, `ShadowOffsetX`, `ShadowOffsetY` | `UGUILabel_Draw` |
@@ -269,19 +269,19 @@ Controls:
 <!-- generated:stock-logic-match -->
 | before this | same | same, loops for two rounds | same, other layout | not shown |
 |---|---:|---:|---:|---:|
-| constants agree | 118 | 22 | 5 | 568 |
-| constants differ | 2 | 0 | 0 | 147 |
-| no constants, fields agree | 225 | 48 | 4 | 185 |
-| no constants, fields differ | 1 | 1 | 1 | 84 |
-| neither | 681 | 49 | 25 | 202 |
-| **all** | 1027 | 120 | 35 | 1186 |
+| constants agree | 118 | 23 | 5 | 576 |
+| constants differ | 2 | 0 | 0 | 148 |
+| no constants, fields agree | 225 | 48 | 4 | 188 |
+| no constants, fields differ | 1 | 1 | 1 | 85 |
+| neither | 687 | 54 | 26 | 205 |
+| **all** | 1033 | 126 | 36 | 1202 |
 
 | not shown because | pairs |
 |---|---:|
-| unequal | 657 |
-| too many paths | 280 |
-| stack not followed | 180 |
-| instruction not modelled | 44 |
+| unequal | 665 |
+| too many paths | 283 |
+| stack not followed | 183 |
+| instruction not modelled | 46 |
 | switch | 25 |
 
 | control | right | wrong | not shown |

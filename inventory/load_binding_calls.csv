@@ -144,7 +144,7 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00134960,FUN_00134960,slot,0x00134a32,,,,[edx+0x2c]
 0x00134960,FUN_00134960,slot,0x00134a3b,,,,[eax+0x28]
 0x00134960,FUN_00134960,call,0x00134a4c,0x00058b40,FUN_00058b40,unnamed,
-0x00134960,FUN_00134960,call,0x00134a80,0x00059180,FUN_00059180,unnamed,
+0x00134960,FUN_00134960,call,0x00134a80,0x00059180,FString_Printf,-,
 0x00134960,FUN_00134960,call,0x00134aa3,0x000192a0,FUN_000192a0,unnamed,
 0x00134960,FUN_00134960,call,0x00134abe,0x00055ed0,FArray_Realloc,-,
 0x00134960,FUN_00134960,call,0x00134acf,0x0001a920,Core_UnTemplate,Core,
@@ -167,7 +167,7 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00073660,FUN_00073660,call,0x0007370d,0x00066470,Core_UnObj,Core,
 0x00073660,FUN_00073660,global_write,0x00073717,0x00000000,,,unnamed global
 0x00062ff0,UObject_FindFunctionChecked,global_read,0x00062ff0,0x005fe104,,,unnamed global
-0x00062ff0,UObject_FindFunctionChecked,call,0x00063010,0x000625e0,FUN_000625e0,unnamed,
+0x00062ff0,UObject_FindFunctionChecked,call,0x00063010,0x000625e0,UObject_FindObjectField,-,
 0x00062ff0,UObject_FindFunctionChecked,call,0x00063033,0x00056060,FUN_00056060,unnamed,
 0x00062ff0,UObject_FindFunctionChecked,global_read,0x00063044,0x006be0d8,,,unnamed global
 0x00062ff0,UObject_FindFunctionChecked,call,0x00063057,0x00036c90,appSprintf,-,
