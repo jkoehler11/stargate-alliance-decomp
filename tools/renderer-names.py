@@ -254,24 +254,58 @@ def evidence(r):
                                                      r["facts"].replace("ri ", "render interface slot ").replace("dev ", "render device slot "))
 
 
+def edit_rows(path, edit):
+    """Rewrite the lines whose first cell `edit` has an answer for; every other byte stays."""
+    with open(path, newline="") as fh:
+        lines = fh.readlines()
+    for k, line in enumerate(lines):
+        cells = line.split(",", 3)
+        new = edit(cells)
+        if new is not None:
+            lines[k] = new
+    with open(path, "w", newline="") as fh:
+        fh.writelines(lines)
+
+
 def apply(rows, tails, args):
-    """Placeholders take the name; a `_vtN` one needs a rename row, because its override already has another text."""
-    lv.apply_names([dict(r, verdict=lv.NAMED) for r in rows if r["verdict"] == NAMED], args.functions, args.overrides,
-                   lambda r: "inferred: " + evidence(r))
-    names, have = lv.function_names(args.functions), {r["address"] for r in lv.read_csv(lm.BOUNDARIES)}
+    """The map takes one repair per address. So a placeholder that a repair put there is renamed in that repair's own row, and a
+    repair of a fragment gives way to the row that drops the fragment."""
+    actions = {r["address"]: r["action"] for r in lv.read_csv(lm.BOUNDARIES)}
+    names = lv.function_names(args.functions)
+    todo = {r["address"]: r for r in rows if r["verdict"] == NAMED and names.get(int(r["address"], 16), ("",))[0] != r["name"]}
+    placed = {a: (names[int(a, 16)][0], r["name"]) for a, r in todo.items() if actions.get(a) == "add"}
+    lv.apply_names([dict(r, verdict=lv.NAMED) for a, r in todo.items() if a not in placed or placed[a][0].startswith("FUN_")],
+                   args.functions, args.overrides, lambda r: "inferred: " + evidence(r))
+    drops = {"0x%08x" % t: "0x%08x,drop,0x%08x,,the middle of the body at 0x%08x; see tools/renderer-names.py\n" % (t, h, h) for t, h in tails.items()}
+
+    def boundary(cells):
+        a = cells[0]
+        if a in drops:
+            return drops.pop(a)
+        return ",".join([a, "add", placed[a][1], cells[3]]) if a in placed else None
+
+    def override(cells):
+        old, new = placed.get(cells[0].lower(), ("", ""))
+        if not new or cells[1] != old:
+            return None
+        lead, rest = "inferred: " + evidence(todo[cells[0].lower()]), ",".join(cells[2:])
+        quote = '"' if rest.startswith('"') else ""
+        return "%s,%s,%s%s; %s" % (cells[0], new, quote, lead, rest[len(quote):])
+    edit_rows(lm.BOUNDARIES, boundary)
+    edit_rows(args.overrides, override)
+    edit_rows(args.functions, lambda c: ",".join([c[0], placed[c[0]][1]] + c[2:]) if c[1:2] == list(placed.get(c[0], ("",))[:1]) else None)
     overrides = {r["address"].lower() for r in lv.read_csv(args.overrides)}
     with open(lm.BOUNDARIES, "a", newline="") as b, open(args.overrides, "a", newline="") as o:
+        b.writelines(drops.values())
         bw, ow = csv.writer(b, lineterminator="\n"), csv.writer(o, lineterminator="\r\n")
-        for tail, head in tails.items():
-            bw.writerow(["0x%08x" % tail, "drop", "0x%08x" % head, "", "the middle of the body at %#x, which is entered only there; see tools/renderer-names.py" % head])
         for r in rows:
-            va = int(r["address"], 16)
-            if r["verdict"] == ADDED and r["address"] not in have:
+            if r["verdict"] == ADDED and r["address"] not in actions:
                 why = "%s; %s bytes to the return or jump no branch passes" % (evidence(r), r["size"])
                 bw.writerow([r["address"], "add", r["name"], r["size"], why])
                 if r["address"] not in overrides:
                     ow.writerow([r["address"], r["name"], "added to the map by symbols/xbe_boundaries.csv: " + why] + [""] * 6 + [r["size"]])
-            elif r["verdict"] == NAMED and names[va][0] != r["name"]:
+            elif r["address"] in todo and r["address"] not in actions and PLACEHOLDER.match(names[int(r["address"], 16)][0]) \
+                    and not names[int(r["address"], 16)][0].startswith("FUN_"):
                 bw.writerow([r["address"], "rename", r["name"], "", evidence(r)])
 
 
