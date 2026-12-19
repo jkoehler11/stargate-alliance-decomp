@@ -14,8 +14,8 @@ Verdicts: `emptied` (only returns here, has a body there), `filled` (the reverse
 only), `agrees` (the same strings and floats and at least one, or the same pushed and compared integers and at least one
 push), `no evidence` (nothing to compare). `differs` is evidence of a change. `agrees` is not proof of no change.
 
-Pairs come from registration records, class-table alignment, exception labels, the render interface, unique strings and unique
-names, so a pair is as good as its name.
+Pairs come from registration records, class-table alignment, exception labels, the render interface, unique strings, calls from
+proven bodies (tools/stock-logic-match.py) and unique names, so a pair is as good as its name.
 
 Controls, in stock_native_control.csv: the same rule with each image body against the stock body next to its own in size, and
 with every other stock build given. Stock 3236 against the other stock builds shows what the rule sees of a known change
@@ -59,6 +59,7 @@ LABEL = re.compile(r"^([A-Z]\w*)::(\w+)$")
 PATH = re.compile(r"[\\/]([\w]+\.(?:cpp|h))$", re.I)
 PACKAGES = {"Core", "Engine", "Fire", "IpDrv", "XInterface", "GUI", "Gui", "None"}
 SHARED = 6
+LINKED = "call from a proven body"      # tools/stock-logic-match.py
 EVERYWHERE = {0.0, 0.5, 1.0, 2.0, 0.0039216, 4295000000.0}
 NOT_LOADS = {"fst", "fstp", "fist", "fistp", "fnstcw", "fldcw", "fild", "fiadd", "fimul", "fidiv", "fisub"}
 EMPTY, BODY = 3, 12
@@ -267,6 +268,10 @@ def pair(functions, single):
         for r in lv.read_csv(path):
             if r["rule"] == "literal" and r["name"] and not r["verdict"].startswith("refused"):
                 add(int(r["address"], 16), r["name"], "unique string")
+    links = os.path.join(ROOT, "inventory", "stock_logic_links.csv")
+    for r in lv.read_csv(links) if os.path.exists(links) else ():
+        if r["verdict"] == "named":
+            add(int(r["address"], 16), r["name"], LINKED)
     held = collections.Counter(n for n, _s in functions.values())
     for va, (name, _size) in functions.items():
         if held[name] == 1:

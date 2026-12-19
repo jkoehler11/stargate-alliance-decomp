@@ -1,5 +1,4 @@
 address,known_as,stock,name,called_from,bodies,verdict
-0x00016ff0,,?Empty@FArray@@QAEXHH@Z,FArray_Empty,UGlobalTempObjects_Destroy,same,named
 0x0001a920,Core_UnTemplate,??1?$TArray@G@@QAE@XZ,,UObject_execStringToByte,not shown,no stock name
 0x0001b260,,??0FString@@QAE@PBG@Z,ctor_FString,UCommandlet_Main,not shown,refused: name taken
 0x0001b2c0,,??4FString@@QAEAAV0@ABV0@@Z,,UObject_execEval,not shown,no stock name
@@ -27,12 +26,9 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x000370e0,,??6@YAAAVFArchive@@AAV0@AAK@Z,,UProperty_Serialize,not shown,no stock name
 0x00037110,,??6@YAAAVFArchive@@AAV0@AAH@Z,,UProperty_Serialize,not shown,no stock name
 0x00037170,,??6@YAAAVFArchive@@AAV0@AAM@Z,,UFloatProperty_SerializeItem,not shown,no stock name
-0x0003cb90,,Core+0xb5d0,,UStruct_CleanupDestroyed,"same, two rounds",no stock name
+0x0003cb90,,Core+0xb5d0,,UStructProperty_Identical,"same, two rounds",no stock name
 0x0003d160,,Core+0x216b0,,UEnum_Serialize,not shown,no stock name
 0x0003edc0,,Core+0x22fe0,,UPackageMap_ObjectToIndex,"same, two rounds",no stock name
-0x0003ef60,Core_UnTemplate,Core+0x143e0,,UPackageMap_Destroy,not shown,no stock name
-0x0003f280,Core_UnTemplate,Core+0x14520,,UPackageMap_Destroy,not shown,no stock name
-0x0003f560,,Core+0x16910,,UPackageMap_Destroy,not shown,no stock name
 0x0003fb80,,??0FCoords@@QAE@ABVFVector@@000@Z,ctor_FCoords,APawn_FindSlopeRotation,same,named
 0x0003fce0,,Core+0x7900,,UObject_execLessLess_VectorRotator,same,no stock name
 0x0003fe10,,Core+0x31dd0,,UObject_execVRand,not shown,no stock name
@@ -49,10 +45,8 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x000558a0,Core_UnMath,?Eval@FInterpCurve@@QAEMM@Z,FInterpCurve_Eval,UObject_execInterpCurveEval,not shown,keeps its label
 0x00055c10,,??0FInterpCurveInit@@QAE@XZ,ctor_FInterpCurveInit,UObject_execInterpCurveEval,same,named
 0x00055ed0,,?Realloc@FArray@@IAEXH@Z,FArray_Realloc,UStruct_Destroy,same,named
-0x00056100,,?appStrfind@@YAPBGPBG0@Z,appStrfind,ParseParam,not shown,named
 0x00056460,,?appCeilLogTwo@@YAEK@Z,appCeilLogTwo,UByteProperty_NetSerializeItem,same,named
-0x000567d0,,?ParseParam@@YAHPBG0@Z,ParseParam,UObject_execJumpIfNot,"same, two rounds",named
-0x00056dd0,,?ParseCommand@@YAHPAPBGPBG@Z,ParseCommand,FMemCache_Exec,not shown,named
+0x000567d0,,?ParseParam@@YAHPBG0@Z,ParseParam,UObject_execJumpIfNot,not shown,named
 0x000570d0,,?appIsOnConsole@@YAHXZ,appIsOnConsole,UObject_execIsOnConsole,same,named
 0x00057330,,?Log@FOutputDevice@@QAEXPBG@Z,FOutputDevice_Log,UByteProperty_ExportCppItem,same,named
 0x00057440,,?Logf@FOutputDevice@@QAAXW4EName@@PBGZZ,FOutputDevice_Logf,UObject_execAssert,not shown,refused: name taken
@@ -106,10 +100,8 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x000aa3c0,Engine_KSkeletal,Engine+0xb4950,,USkeletalMeshInstance_Destroy,not shown,no stock name
 0x000c4b10,,?IsAnimating@AActor@@QBEHH@Z,AActor_IsAnimating,AActor_CheckAnimFinished,same,named
 0x000c5400,,?DetachFromBone@AActor@@QAEHPAV1@@Z,AActor_DetachFromBone,AActor_execDetachFromBone,not shown,named
-0x000c6f80,,?ClearRenderData@AActor@@QAEXXZ,AActor_ClearRenderData,AZoneInfo_PostEditChange,not shown,named
 0x000c7e40,,?SetStaticMesh@AActor@@QAEXPAVUStaticMesh@@@Z,AActor_SetStaticMesh,AActor_execSetStaticMesh,not shown,named
 0x000c7ec0,,?SetDrawType@AActor@@QAEXW4EDrawType@@@Z,AActor_SetDrawType,AActor_execSetDrawType,not shown,named
-0x000d41e0,,?SetCollision@AActor@@QAEXHH@Z,AActor_SetCollision,ADoor_PrePath,not shown,named
 0x000e1330,,?PauseStream@UAudioSubsystem@@QAEHH@Z,UAudioSubsystem_PauseStream,AActor_execPauseStream,not shown,named
 0x000e13c0,,?IsPaused@UAudioSubsystem@@QAEHH@Z,UAudioSubsystem_IsPaused,UStreamInteraction_execIsPaused,not shown,named
 0x000e1430,,?StopStream@UAudioSubsystem@@QAEXHM@Z,UAudioSubsystem_StopStream,AActor_execStopMusic,not shown,named
@@ -131,8 +123,6 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x001182f0,,?CheckNoiseHearing@AActor@@QAEXM@Z,AActor_CheckNoiseHearing,AActor_execMakeNoise,not shown,named
 0x0012b950,,?Pling@AFluidSurfaceInfo@@QAEXABVFVector@@MM@Z,AFluidSurfaceInfo_Pling,AFluidSurfaceInfo_execPling,not shown,named
 0x0012c0b0,,?Init@AFluidSurfaceInfo@@QAEXXZ,AFluidSurfaceInfo_Init,AFluidSurfaceInfo_PostLoad,not shown,named
-0x0012c790,,?UpdateOscillatorList@AFluidSurfaceInfo@@QAEXXZ,AFluidSurfaceInfo_UpdateOscillatorList,AFluidSurfaceInfo_Tick,not shown,named
-0x0012c850,,?UpdateSimulation@AFluidSurfaceInfo@@QAEXM@Z,AFluidSurfaceInfo_UpdateSimulation,AFluidSurfaceInfo_Tick,not shown,named
 0x0012d440,,?TransformBy@FBox@@QBE?AV1@ABVFCoords@@@Z,FBox_TransformBy,UFluidSurfacePrimitive_GetCollisionBoundingBox,not shown,refused: name taken
 0x0012d8b0,Core_UnObjBas,Engine+0x118240,,AFluidSurfaceInfo_GetPrimitive,not shown,no stock name
 0x00155380,,?eventZoneChange@AActor@@QAEXPAVAZoneInfo@@@Z,AActor_eventZoneChange,APhysicsVolume_SetZone,not shown,named
@@ -142,9 +132,8 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x001593a0,Engine_UnLevAct,?GetDefaultPhysicsVolume@ALevelInfo@@QAEPAVAPhysicsVolume@@XZ,ALevelInfo_GetDefaultPhysicsVolume,ALevelInfo_PostNetReceive,not shown,keeps its label
 0x00159490,,?GetPhysicsVolume@ALevelInfo@@QAEPAVAPhysicsVolume@@VFVector@@PAVAActor@@H@Z,ALevelInfo_GetPhysicsVolume,ALevelInfo_execGetPhysicsVolume,not shown,named
 0x0015e260,,?UpdateTerrainArrays@ULevel@@QAEXXZ,ULevel_UpdateTerrainArrays,ATerrainInfo_PostEditChange,not shown,named
-0x00172dd0,,Engine+0x14c330,,UMeshAnimation_PostLoad,not shown,no stock name
 0x001769c0,,?BuildBound@UModel@@QAEXXZ,UModel_BuildBound,ABrush_PostEditChange,not shown,named
-0x0017e280,,?SetBaseDistance@ANavigationPoint@@QAEXHM@Z,ANavigationPoint_SetBaseDistance,ANavigationPoint_execSetBaseDistance,"same, two rounds",named
+0x0017e280,,?SetBaseDistance@ANavigationPoint@@QAEXHM@Z,ANavigationPoint_SetBaseDistance,ANavigationPoint_execSetBaseDistance,not shown,named
 0x00195150,,?IsLocallyControlled@APawn@@QAEHXZ,APawn_IsLocallyControlled,APawn_PlayerControlled,same,named
 0x0019a2d0,Core_UnClass,?Crouch@APawn@@QAEXH@Z,APawn_Crouch,APawn_execForceCrouch,not shown,keeps its label
 0x0019aa00,Core_UnClass,?ReachedDestination@APawn@@QAEHVFVector@@PAVAActor@@@Z,APawn_ReachedDestination,APawn_execReachedDestination,not shown,keeps its label
@@ -179,7 +168,6 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x00273aa0,,?SetupSectors@ATerrainInfo@@QAEXXZ,ATerrainInfo_SetupSectors,ATerrainInfo_PostEditChange,not shown,named
 0x00278730,,Engine+0x5acb0,,ATerrainInfo_PostEditChange,not shown,no stock name
 0x00279650,,Engine+0x88fe0,,ATerrainInfo_PostEditChange,not shown,no stock name
-0x00279fd0,,?FGetHSV@@YA?AVFPlane@@EEE@Z,FGetHSV,AZoneInfo_PostEditChange,not shown,named
 0x0027a420,,?Clear@UTexture@@UAEXK@Z,UTexture_Clear,UFireTexture_Clear,not shown,named
 0x002805c0,Engine_UnTrace,?PointRegion@UModel@@QBE?AUFPointRegion@@PAVAZoneInfo@@VFVector@@@Z,UModel_PointRegion,APhysicsVolume_SetZone,not shown,keeps its label
 0x00283750,,?ResetTrail@UTrailEmitter@@QAEXXZ,UTrailEmitter_ResetTrail,UTrailEmitter_execResetTrail,not shown,named
@@ -191,7 +179,6 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x002e3fb0,,?CalculateWater@UWaterTexture@@QAEXXZ,UWaterTexture_CalculateWater,UWaveTexture_ConstantTimeTick,"same, two rounds",named
 0x002e5110,,?ApplyWetTexture@UWetTexture@@AAEXXZ,UWetTexture_ApplyWetTexture,UWetTexture_ConstantTimeTick,not shown,named
 0x002e6100,,?CalculateFluid@UFluidTexture@@QAEXXZ,UFluidTexture_CalculateFluid,UFluidTexture_ConstantTimeTick,not shown,named
-0x002e72f0,,?SetRefractionTable@UWetTexture@@AAEXXZ,UWetTexture_SetRefractionTable,UWetTexture_PostLoad,not shown,named
 0x002e7510,,?RenderIce@UIceTexture@@AAEXM@Z,UIceTexture_RenderIce,UIceTexture_ConstantTimeTick,not shown,named
 0x0033e458,_GetLastError@0,import 1071b780,,AInternetLink_execGetLastError,,no stock name
 0x00382290,,Engine+0x269800,,AKConstraint_execKGetConstraintForce,,no stock name
@@ -199,7 +186,6 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x003e5cc4,FID_conflict:?vswprintf@@YAHPA_WIPB_WPAD@Z,_vsnwprintf,,appSprintf,,no stock name
 0x003e66dd,__floor_default,floor,,appSRand,,no stock name
 0x003e67b0,_wcsncpy,wcsncpy,,appStrncpy,,no stock name
-0x003e67ed,_wcslen,wcslen,,UFixedArrayProperty_ExportTextItem,,no stock name
 0x003e6803,_wcsstr,wcsstr,,UObject_execStringToVector,,no stock name
 0x003e68ad,_wcscpy,wcscpy,,UObjectProperty_ExportTextItem,,no stock name
 0x003e68c9,_wcscmp,wcscmp,,UObject_execLess_StringString,,no stock name
