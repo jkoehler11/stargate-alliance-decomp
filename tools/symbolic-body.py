@@ -249,13 +249,13 @@ def negate(c):
 
 # -- the machine -------------------------------------------------------------
 class State:
-    __slots__ = ("regs", "xmm", "fpu", "stack", "stores", "flags", "calls", "escaped", "visits", "known", "pushes")
+    __slots__ = ("regs", "xmm", "fpu", "stack", "stores", "flags", "calls", "escaped", "visits", "known", "pushes", "frames")
 
     def copy(self):
         n = State()
         n.regs, n.xmm, n.fpu, n.stack, n.stores = dict(self.regs), dict(self.xmm), list(self.fpu), dict(self.stack), dict(self.stores)
         n.flags, n.calls, n.escaped, n.visits = self.flags, self.calls, set(self.escaped), dict(self.visits)
-        n.known, n.pushes = dict(self.known), list(self.pushes)
+        n.known, n.pushes, n.frames = dict(self.known), list(self.pushes), self.frames
         return n
 
 
@@ -265,10 +265,12 @@ class Machine:
     env.callee(operand, instruction) -> (("f", key), argument bytes or None)     env.function(value) -> ("f", key) or the value
     env.pops(target) -> argument bytes or None     env.own_pops -> the body's own, if it has a ret
     env.short(target) -> the instructions of a callee to run in place, or None     env.enter(target), env.leave(kept): whose addresses
-    env.intrinsic(target) -> "f2i" for the compiler's float conversion"""
+    env.intrinsic(target) -> "f2i" for the compiler's float conversion
+    env.open(target) -> the instructions of a callee to follow branch by branch, or None     env.inside(target or None): whose addresses"""
     def __init__(self, insns, env):
         self.insns, self.env = insns, env
-        self.where = {t[2]: i for i, t in enumerate(insns)}
+        self.where = {(None, t[2]): i for i, t in enumerate(insns)}
+        self.parts = {}
         self.sites, self.nodes = {}, 0
 
     def tree(self, tries=400):
@@ -297,7 +299,7 @@ class Machine:
         s.regs = {r: ("entry", r) for r in REG32}
         s.regs["ecx"], s.regs["esp"] = ("this",), ("sp", 0)
         s.xmm, s.fpu, s.stack, s.stores, s.flags, s.calls = {}, [], {}, {}, None, 0
-        s.escaped, s.visits, s.known, s.pushes = set(), {}, {}, []
+        s.escaped, s.visits, s.known, s.pushes, s.frames = set(), {}, {}, [], ()
         return s
 
     # operands
@@ -423,7 +425,45 @@ class Machine:
         return esp[1]
 
     # control
+    def part(self, target, body):
+        """Where the instructions of an opened callee start; they stand after the body's own."""
+        if target not in self.parts:
+            self.parts[target] = len(self.insns)
+            self.where.update({(target, t[2]): len(self.insns) + k for k, t in enumerate(body)})
+            self.insns = self.insns + list(body)
+        return self.parts[target]
+
+    def open(self, s, text, i):
+        """Step into a callee: the state keeps the way back. Answers its first instruction, or None."""
+        if len(s.frames) > 2:
+            return None
+        if re.match(r"^0x[0-9a-f]+$", text):
+            target = self.env.callee(int(text, 16), self.insns[i])[0]
+        else:
+            target = self.env.function(self.value(s, text))
+        body = self.env.open(target) if target[0] == "f" and target not in [f[0] for f in s.frames] else None
+        if not body:
+            return None
+        start = self.part(target, body)
+        s.visits = {k: n for k, n in s.visits.items() if not start <= k < start + len(body)}
+        self.push(s, ("back", i))
+        s.frames += ((target, i, self.depth(s), tuple(s.regs[r] for r in SAVED)),)
+        self.env.inside(target)
+        return start
+
+    def back(self, s, pops):
+        """Return from an opened callee to the instruction after the call."""
+        _target, i, at, saved = s.frames[-1]
+        if self.depth(s) != at or s.stack.get(at) != ("back", i) or tuple(s.regs[r] for r in SAVED) != saved:
+            raise Unbalanced("return from an opened callee")
+        s.frames = s.frames[:-1]
+        s.regs["esp"] = ("sp", at + 4 + pops)
+        s.pushes = [p for p in s.pushes if p >= at + 4 + pops]
+        self.env.inside(s.frames[-1][0] if s.frames else None)
+        return i + 1
+
     def run(self, s, i):
+        self.env.inside(s.frames[-1][0] if s.frames else None)
         while True:
             self.nodes += 1
             if self.nodes > STEPS:
@@ -431,7 +471,11 @@ class Machine:
             if i >= len(self.insns):
                 raise Unsupported("runs off the end")
             name, args, at, base = self.insns[i]
+            here = s.frames[-1][0] if s.frames else None
             if name in ("ret", "retf"):
+                if s.frames:
+                    i = self.back(s, int(args or "0", 16))
+                    continue
                 return self.leave(s, int(args or "0", 16))
             if name == "jmp":
                 if not re.match(r"^0x[0-9a-f]+$", args):
@@ -440,7 +484,7 @@ class Machine:
                     if args in REG32:
                         return self.tail(s, s.regs[args], i)
                     raise Unsupported("jmp " + args)
-                j = self.where.get(int(args, 16) - base)
+                j = self.where.get((here, int(args, 16) - base))
                 if j is None:
                     return self.tail(s, None, i)
                 if j <= i:
@@ -451,7 +495,7 @@ class Machine:
                 continue
             if name[0] == "j":
                 target = args.split()[-1]
-                j = self.where.get(int(target, 16) - base) if target.startswith("0x") else None
+                j = self.where.get((here, int(target, 16) - base)) if target.startswith("0x") else None
                 if j is None:
                     raise Unsupported("branch out of the body")
                 c = self.test(s, name[1:])
@@ -492,6 +536,10 @@ class Machine:
             if name == "call":
                 if self.inline(s, args, i):
                     i += 1
+                    continue
+                start = self.open(s, args, i)
+                if start is not None:
+                    i = start
                     continue
                 return self.call(s, args, i)
             self.step(s, name, args)
@@ -596,6 +644,8 @@ class Machine:
         return ("call", target, this, args, held, stores, pops, self.run(s, i + 1))
 
     def tail(self, s, target, i):
+        if s.frames:
+            raise Unsupported("tail call in an opened callee")
         if target is None:
             target, pops = self.env.callee(int(self.insns[i][1], 16), self.insns[i])
         else:
@@ -605,9 +655,15 @@ class Machine:
             pops = self.env.pops(target)
         if pops is None:
             pops = self.env.own_pops
-        if pops is None:
-            raise Unsupported("tail call with unknown arguments")
         at = self.depth(s)
+        if pops is None:
+            # nobody knows the arguments, but the target gets them as they came, if none was written to
+            if at != 0 or any(p > 0 and p % 4 == 0 and v != ("arg", p // 4 - 1) for p, v in s.stack.items()):
+                raise Unsupported("tail call with unknown arguments")
+            this, stores = s.regs["ecx"], self.flush(s)
+            held = self.contents(s, (this,))
+            self.after(s, (this,))
+            return ("call", target, this, (), held, stores, "as given", self.leave(s, "as given"))
         body = self.env.short(target) if target[0] == "f" else None
         if body:
             trial, kept = s.copy(), self.env.enter(target)
@@ -1013,6 +1069,7 @@ class Unifier:
     def tree(self, a, b):
         while True:
             if a[0] != b[0]:
+                self.why = "%s/%s" % (a[0], b[0])
                 return False
             if a[0] == "cut":
                 self.cut = True
