@@ -178,6 +178,92 @@ about a shader: the module checks the caps it is going to *depend* on and nothin
 code (`0x002b2c39`) writes `0x1121` instead (`docs/systems/FORK_NATIVE.md`). Both stay literals, like `D3DFORMAT` 30/42: the header that
 would name them is not in this repository.
 
+## The shaders, by name
+
+`Engine.PixelShaderMaterial` declares two script enums, `EPixelShader` (74 members) and `EUniqueVertexShader` (18), and every
+material of that family carries one value of each. The renderer's `GetPixelShader` (`0x002af230`) and `GetVertexShader`
+(`0x002ae4e0`) switch on those values. UT2004's `D3DDrv.dll` exports both functions under these names, but its pixel shaders are only
+the terrain ones; the rest of the list is Perception's. So each case number has a name, and the constructor a case calls gets it
+(`tools/shader-names.py`, `inventory/shader_names.csv`, `make shader-names`).
+
+**Twenty-two of the 62 constructors never run on the console.** Where a type has two constructors, its case compares the pixel
+shader level (`this+0x46c4`) with 14. The level is `major * 10 + minor` of the caps word `PixelShaderVersion`, `0xffff0101`, so 11, and
+the setting `MaxPixelShaderVersion` can only lower it. Following every case at both levels shows what that costs:
+
+* `PS_ModulatedDistortion`, `PS_AdditiveDistortion`, `PS_SubtractiveDistortion`, `PS_BumpBSP` and `PS_AnisotropicBump` have no other
+  program. `GetPixelShader` returns null for them, and its caller (`0x002b5c20`) then sets no pixel shader.
+* `PS_BumpSpecularBSP32` to `256` fall back to a program that only copies the texture, and `PS_BumpSpecularBSP16` to texture times second
+  texture. These types draw no highlight on the console.
+* Bump mapping gets one light per pass (`fallback dir`, `fallback point`) where the other branch takes four.
+
+`PS_Terrain4Layer` is also a 1.4 program, but its case has no level test. `SetTerrainMaterial` asks for it when one pass has four
+layers; whether terrain ever puts four in one pass was not traced.
+
+**The seven programs the game compiles in every mission** (`docs/NATIVE_NOTES.md`) are `PS_Blur`, `PS_ShadowBlur`, `PS_BloomSelect`,
+`PS_BumpSpecular16` and the vertex shaders `VS_Blur`, `VS_BumpSpecular` (one point light) and `VS_ShadowPass`: bloom, soft shadows
+and specular bump mapping. None of them is a 1.4 program.
+
+A type without a case gets no pixel shader from this switch. How those materials are drawn instead was not read.
+
+<!-- generated:shader-names -->
+| type | enum name | constructors | runs on the Xbox |
+|---:|---|---|---|
+| 1 | `PS_Terrain3Layer` | `0x002b3d80` `ps.1.1`, `0x002b3da0` `ps.1.4` | 1 of 2 |
+| 2 | `PS_Terrain4Layer` | `0x002b3dc0` `ps.1.4` | no level test |
+| 3 | `PS_Blur` | `0x002b3e40` `xps.1.1` | yes |
+| 5 | `PS_Mask` | `0x002b3f00` `ps.1.1` | yes |
+| 6 | `PS_MaskedOpacity` | `0x002b3f20` `ps.1.1` | yes |
+| 7 | `PS_MotionBlur` | `0x002b3f40` `ps.1.1` | yes |
+| 9 | `PS_BloomSelect` | `0x002b3e80` `xps.1.1` | yes |
+| 10 | `PS_EmissiveSelect` | `0x002b3ea0` `ps.1.1` | yes |
+| 11 | `PS_EmissiveSelectBlur` | `0x002b3ec0` `xps.1.1` | yes |
+| 14 | `PS_Distortion` | `0x002b4000` `xps.1.1`, `0x002b4020` `ps.1.4` | 1 of 2 |
+| 15 | `PS_ModulatedDistortion` | `0x002b4080` `ps.1.4` | never |
+| 16 | `PS_AdditiveDistortion` | `0x002b4040` `ps.1.4` | never |
+| 17 | `PS_SubtractiveDistortion` | `0x002b4060` `ps.1.4` | never |
+| 44 | `PS_ShadowBlur` | `0x002b3e60` `xps.1.1` | yes |
+| 50 | `PS_Simple` | `0x002b40a0` `ps.1.1` | yes |
+| 51 | `PS_Bump` | `0x002b4120` `ps.1.1`, `0x002b41d0` `ps.1.4` | 1 of 2 |
+| 52 | `PS_BumpSpecular16` | `0x002b4250` `ps.1.4`, `0x002b42f0` `xps.1.1` | 1 of 2 |
+| 53 | `PS_BumpSpecular32` | `0x002b4270` `ps.1.4`, `0x002b4310` `xps.1.1` | 1 of 2 |
+| 54 | `PS_BumpSpecular64` | `0x002b4290` `ps.1.4`, `0x002b4330` `xps.1.1` | 1 of 2 |
+| 55 | `PS_BumpSpecular128` | `0x002b42b0` `ps.1.4`, `0x002b4350` `xps.1.1` | 1 of 2 |
+| 56 | `PS_BumpSpecular256` | `0x002b42d0` `ps.1.4`, `0x002b4370` `xps.1.1` | 1 of 2 |
+| 57 | `PS_BumpBSP` | `0x002b43f0` `ps.1.4` | never |
+| 59 | `PS_BumpSpecularBSP16` | `0x002b44c0` `ps.1.4`, `0x002b4560` `xps.1.1` | 1 of 2 |
+| 60 | `PS_BumpSpecularBSP32` | `0x002b44e0` `ps.1.4`, `0x002b4580` `xps.1.1` | 1 of 2 |
+| 61 | `PS_BumpSpecularBSP64` | `0x002b4500` `ps.1.4`, `0x002b45a0` `xps.1.1` | 1 of 2 |
+| 62 | `PS_BumpSpecularBSP128` | `0x002b4520` `ps.1.4`, `0x002b45c0` `xps.1.1` | 1 of 2 |
+| 63 | `PS_BumpSpecularBSP256` | `0x002b4540` `ps.1.4`, `0x002b45e0` `xps.1.1` | 1 of 2 |
+| 67 | `PS_BSPLightmap` | `0x002b4470` `ps.1.1` | yes |
+| 68 | `PS_Anisotropic` | `0x002b3fb0` `ps.1.1` | yes |
+| 69 | `PS_AnisotropicBump` | `0x002b3f90` `ps.1.4` | never |
+| 73 | `PS_LuminanceTransform` | `0x002b3ee0` `ps.1.1` | yes |
+| 1 | `VS_Bump` | `0x002b40c0` `vs.1.1`, `0x002b40f0` `vs.1.1`, `0x002b4140` `vs.1.1`, `0x002b4170` `vs.1.1`, `0x002b41a0` `vs.1.1` | 2 of 5 |
+| 2 | `VS_BumpSpecular` | `0x002b41f0` `xvs.1.1`, `0x002b4220` `vs.1.1` | yes |
+| 3 | `VS_BumpBSP` | `0x002b4390` `vs.1.1`, `0x002b43c0` `vs.1.1` | 1 of 2 |
+| 4 | `VS_BumpSpecularBSP` | `0x002b4490` `vs.1.1` | yes |
+| 5 | `VS_BSPLightmap` | `0x002b4440` `vs.1.1` | yes |
+| 6 | `VS_BSPLightmap_col` | `0x002b4410` `vs.1.1` | yes |
+| 7 | `VS_Distortion` | `0x002b3fd0` `xvs.1.1` | yes |
+| 8 | `VS_Refraction` | `0x002b3f60` `vs.1.1` | yes |
+| 11 | `VS_ShadowPass` | `0x002b4680` `vs.1.1` | yes |
+| 12 | `VS_Shield` | `0x002b4600` `vs.1.1` | yes |
+| 16 | `VS_Blur` | `0x002b3e10` `vs.1.1` | yes |
+| 17 | `VS_Slum` | `0x002b3de0` `vs.1.1` | yes |
+
+No case in the pixel switch (42): `PS_DepthOfField`, `PS_Refraction`, `PS_LuminanceTexIndex`, `PS_UseTexIndex`, `PS_SkinShaderOpacity`, `PS_SkinShaderSpecLightOpacity`, `PS_TeamSkinShaderOpacity`, `PS_TeamSkinShaderSpecLightOpacity`, `PS_EmissiveSkinShader`, `PS_EmissiveSkinShaderSpecLight`, `PS_EmissiveSkinShaderSpecLightAlpha`, `PS_EmissiveShaderDiffuseOnly`, `PS_EmissiveShaderSpec`, `PS_EmissiveShaderSpecLight`, `PS_EmissiveSpecular`, `PS_EmissiveDiffuseOnly`, `PS_EmissiveConstColor`, `PS_Projector_Add_1`, `PS_Projector_Add_2`, `PS_Projector_Add_3`, `PS_Projector_AlphaBlend_1`, `PS_Projector_AlphaBlend_2`, `PS_Projector_AlphaBlend_3`, `PS_Projector_Modulate_1`, `PS_Projector_Modulate_2`, `PS_Projector_Modulate_3`, `PS_Projector_Add_Clip`, `PS_Projector_AlphaBlend_Clip`, `PS_Projector_Modulate_Clip`, `PS_MaskedLuminance`, `PS_UseTexIndexMasked`, `PS_PlayerCam`, `PS_PlayerCamNoise`, `PS_PlayerCamTwoNoise`, `PS_DiffuseOpacity`, `PS_BumpSpecularBSP`, `PS_VDM`, `PS_BumpEnv`, `PS_BumpSpecEnv`, `PS_ReplicatorVision`, `PS_Water`, `PS_WaterEnv`.
+
+No case in the vertex switch (5): `VS_Anisotropic`, `VS_AnisotropicBump`, `VS_VDM`, `VS_ReplicatorVision`, `VS_Water`.
+
+| control | right | wrong |
+|---|---:|---:|
+| the three blended distortions blend with the operation their name says | 3 | 0 |
+| each step from `PS_BumpSpecular16` to `128` squares the highlight once more | 3 | 0 |
+| the word in the vertex log line is the enum name | 7 | 0 |
+| the terrain programs are the pixel programs of UT2004's own `D3DDrv.dll` | 3 | 0 |
+<!-- /generated:shader-names -->
+
 ## What this settles, and what it does not
 
 **Settled.** 4.8's renderer question has a shape: the renderer in this image is the engine's D3D8 render

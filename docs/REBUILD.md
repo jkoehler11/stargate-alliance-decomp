@@ -328,17 +328,17 @@ offset, which is 316 of the 1,776 save exports and a byte lost at each of them (
 
 ## The shader compiles are part of the rebuild
 
-The image carries 60 shader programs as assembly source — 19 `vs.1.1`, 3 `xvs.1.1`, 9 `ps.1.1`,
-12 `xps.1.1`, 17 `ps.1.4` — plus
+The image carries 63 shader programs as assembly source — 19 `vs.1.1`, 3 `xvs.1.1`, 10 `ps.1.1`,
+12 `xps.1.1`, 19 `ps.1.4` — plus
 `#pragma screenspace`, one `#include` and two `#define`, and the SDK's own `// Xbox Shader Assembler %s`
 banner (`docs/NATIVE_NOTES.md`, "The shader toolchain"). They are not in any package: the title compiles them
 at runtime through `PreProcessor` → `d3dxasm_parse` → `XGRAPHICS::D3DTokensToUCode` → the
-`VS_GRAPH_OPTIMIZER::Instruction` graph pass, and **every one of the 60 is referenced** — 56 from per-program
+`VS_GRAPH_OPTIMIZER::Instruction` graph pass, and **every one of the 63 is referenced** — 59 from per-program
 wrappers that call `ShaderCompileVertex` or `ShaderCompilePixel`, 4 from one function's `mov` immediates
 (`inventory/shader_programs.csv`). The compile is **not** in the boot window: 1,200 EIP samples across the first
 102 s, with rendering active, hit neither dispatcher nor `_XGAssembleShader` (`docs/NATIVE_NOTES.md`, "Runtime
 sampling"). It is a map-load cost, and that is where a rebuild must reproduce it — **seven programs, and the same seven on
-each of three missions sampled** (`M00`, `M04B`, `M12F`, counted at the assembler), not all 60, and not a different
+each of three missions sampled** (`M00`, `M04B`, `M12F`, counted at the assembler), not all 63, and not a different
 set per map.
 
 That makes shaders the one part of the script/toolchain surface a rebuild cannot skip by reusing shipped
@@ -515,7 +515,7 @@ both gaps; nothing here did that.
 
 ## Bake or reproduce: the two costs, with the numbers in hand
 
-The requirement is settled — a mission compiles seven of the 60 programs, through a 50-class assembler-and-optimiser
+The requirement is settled — a mission compiles seven of the 63 programs, through a 50-class assembler-and-optimiser
 suite (`docs/NATIVE_NOTES.md`, "How many of the 60 programs a map compiles" and "Inside the assembler"). What is not
 settled is which side a rebuilt build takes, and the two sides are not close in size:
 

@@ -368,8 +368,10 @@ shader-assembly helpers, the largest single group in the graphics sections after
 
 **The pipeline is live, and the shaders are in the image.** A scan of the dump finds these tokens in
 `default.xbe` and in no package, and the bytes around them are source, not a keyword table. The count is
-**60 programs — 19 `vs.1.1`, 3 `xvs.1.1`, 9 `ps.1.1`, 12 `xps.1.1`, 17 `ps.1.4`** (`inventory/shader_programs.csv`,
-`make shader-programs`). Two earlier figures in this page were wrong in opposite directions: 63 was a substring
+**63 programs — 19 `vs.1.1`, 3 `xvs.1.1`, 10 `ps.1.1`, 12 `xps.1.1`, 19 `ps.1.4`** (`inventory/shader_programs.csv`,
+`make shader-programs`). **Corrected 2026-12-19:** this page said 60 until then, and the dated sections below still do. The scan wanted the
+line end right after the version, and the three terrain programs have tabs there. What each program is for is in
+`docs/systems/RENDERER.md`, *The shaders, by name*. Two earlier figures in this page were wrong in opposite directions: 63 was a substring
 count that included `#define` lines *containing* the token, and 45 was the same scan with an anchor that required
 the version token at the start of the string — which silently dropped the fifteen `x`-prefixed variants. A runtime
 stop at `_XGAssembleShader` was handed `0x00524d18`, whose bytes are `xps.1.1`, and that is what exposed it.
@@ -389,16 +391,16 @@ data — and the assembler's own banner, `// Xbox Shader Assembler %s`.
 So the title compiles its shaders at runtime from embedded assembly through this toolchain, and that is why
 `PreProcessor` is in the image at all. For Phase 6 it is a requirement rather than an open question: a
 rebuild either reproduces the compile path (preprocessor, yacc parser, `D3DTokensToUCode`, the `Instruction`
-optimiser) or bakes the 60 programs' microcode once and ships it. **And all 60 are used.** Each program is referenced by an immediate whose value is its address: 56 by a
+optimiser) or bakes the 63 programs' microcode once and ships it. **Every one is referenced**, by an immediate whose value is its address: 59 by a
 `push` inside a tiny per-program wrapper, 4 by `mov` immediates inside one function at `0x002b4600`. Every push
 wrapper calls one of two dispatchers, and the split follows the program's type — and its `x` variant: 17 through
-`ShaderCompileVertex` (15 `vs.1.1`, 2 `xvs.1.1`) and 38 through `ShaderCompilePixel` (9 `ps.1.1`, 12 `xps.1.1`,
-17 `ps.1.4`), so the prefix does not change which dispatcher a program reaches:
+`ShaderCompileVertex` (15 `vs.1.1`, 2 `xvs.1.1`) and 41 through `ShaderCompilePixel` (10 `ps.1.1`, 12 `xps.1.1`,
+19 `ps.1.4`), so the prefix does not change which dispatcher a program reaches:
 
 | dispatcher | programs | calls | now named |
 |---|---:|---|---|
 | `0x002c01e0` | 17 — 15 `vs.1.1`, 2 `xvs.1.1` | `_XGAssembleShader@44`, `_D3DDevice_CreateVertexShader@16` | `ShaderCompileVertex` |
-| `0x002c0910` | 38 — 9 `ps.1.1`, 12 `xps.1.1`, 17 `ps.1.4` | `_XGAssembleShader@44`, `_D3DDevice_CreatePixelShader@8`, plus `_CreateFileA`/`_ReadFile`/`_CloseHandle` and `_GlobalMemoryStatus` | `ShaderCompilePixel` |
+| `0x002c0910` | 41 — 10 `ps.1.1`, 12 `xps.1.1`, 19 `ps.1.4` | `_XGAssembleShader@44`, `_D3DDevice_CreatePixelShader@8`, plus `_CreateFileA`/`_ReadFile`/`_CloseHandle` and `_GlobalMemoryStatus` | `ShaderCompilePixel` |
 
 So the runtime path is: per-program wrapper → `ShaderCompileVertex`/`ShaderCompilePixel` → `_XGAssembleShader`
 → `Create*Shader`. Both dispatchers were `FUN_*` until this reading, and naming them is the one place 4.9 has
@@ -1536,7 +1538,9 @@ for the campaign, and a run that sits in the front-end menus with the assembler 
 
 **Limits.** "Called" is a direct `call`/`jmp` displacement counted statically, so a wrapper reached only through a
 function pointer would be missed — 60 is a floor for liveness, as the D3D8 census is a floor for the render surface. The
-two dispatchers are unnamed, and their selection logic (which program for which material) was not read.
+two dispatchers are `UD3DRenderDevice::GetVertexShader` and `GetPixelShader`, and the material's two enum values select the program
+(`docs/systems/RENDERER.md`, *The shaders, by name*). **Referenced is not the same as reachable:** 22 of the constructors stand behind a test for
+pixel shader 1.4, which this console never passes.
 
 ### How a shader is selected: an id switch for pixel, a two-key list for vertex (2026-11-19)
 
@@ -1583,8 +1587,8 @@ vertex list's entry layout beyond its two keys is unread; and the two-key compar
 
 `tools/pixel-shader-ids.py` reads that switch out of the dispatcher's own prologue — the `movzx`/`jmp` pair gives it
 both table addresses, so a build whose bytes differ fails loudly instead of reading the wrong data — and follows each
-case body's first `call` to the per-program wrapper. Output: `inventory/pixel_shader_ids.csv`, **41 rows over 29 ids**,
-reaching **38 distinct programs**.
+case body's first `call` to the per-program wrapper. Output: `inventory/pixel_shader_ids.csv`, **44 rows over 31 ids**,
+reaching **41 distinct programs**.
 
 | id | case | wrapper | program | version |
 |---:|---:|---|---|---|
@@ -1596,22 +1600,17 @@ reaching **38 distinct programs**.
 
 Three readings:
 
-1. **Most ids are one program, twelve are two.** Forty-one calls land on twenty-nine ids, and exactly twelve ids compile
+1. **Most ids are one program, thirteen are two.** Forty-four calls land on thirty-one ids, and exactly thirteen ids compile
    a pair — id 14 compiles an `xps.1.1` and a `ps.1.4` from one case body, through two different wrappers.
-2. **The two unresolved ids are not missed dispatches — they construct an object.** Ids 1 and 2 do not call a program
-   wrapper at all: each calls `??2@YAPAXI@Z` (`operator new`) with `0x18`, stores a count of 0 or 2 in the new object, and
-   then calls a 28-byte constructor at `0x002b3da0` or `0x002b3dc0`. So they are a different kind of entry in the same
-   switch — an allocated 24-byte shader *object* rather than a compiled program — and calling that gap a blind spot in
-   the scan would have been the wrong description. The scan follows direct `call`s and those two ids simply do not make
-   one to a wrapper. There is in fact **no program-level gap**: checking every pixel program against the artifact leaves
-   38 of 38 reached, which is also why the "41 programs" in the dispatcher table was a reference count — 41 references,
-   38 programs, three of them reached from two ids.
+2. **Ids 1 and 2 are the terrain shaders.** An earlier version of this page called them a different kind of entry, an
+   object without a program. That was wrong: every case allocates the same 24-byte object, and these two looked different
+   only because the program scan had missed the three terrain programs. Every pixel program is reached: 44 references,
+   41 programs, because four ids share one program.
 3. **The table is a committed artifact, not a paragraph.** `make pixel-shader-ids` regenerates it from the dump;
    `--check` validates it without one, and CI treats a missing dump as "needs the dump" rather than a failure.
 
-**Limits.** These are direct `call` edges from each case body; an indirect dispatch inside a case is invisible, and the
-three of the 41 pixel programs not reached here may be exactly that. The ids are numbers with no names attached — which
-material each represents is still unknown.
+**Limits.** These are direct `call` edges from each case body; an indirect dispatch inside a case is invisible. The ids are
+the members of the script enum `EPixelShader` (`docs/systems/RENDERER.md`, *The shaders, by name*).
 
 ### All 63 campaign indices compile the same seven programs (2026-11-19)
 

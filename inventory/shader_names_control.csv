@@ -1,0 +1,5 @@
+control,right,wrong
+the three blended distortions blend with the operation their name says,3,0
+each step from `PS_BumpSpecular16` to `128` squares the highlight once more,3,0
+the word in the vertex log line is the enum name,7,0
+the terrain programs are the pixel programs of UT2004's own `D3DDrv.dll`,3,0
