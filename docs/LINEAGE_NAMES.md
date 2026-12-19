@@ -246,6 +246,46 @@ Where a run between two pairs has as many slots on both sides, its slots are pai
 | 36 | 23 | string | `FD3DRenderInterface_DrawPrimitive` | `0x002b7560` |
 <!-- /generated:lineage-map-adds -->
 
+## What the class macros make
+
+`IMPLEMENT_CLASS` writes the same functions for every native class, and the class templates (`Cast<T>` and others) are copied
+per class. `tools/class-macro-names.py` (`make class-macro-names`) names them all from one source: the function that builds the
+class object passes the C++ name of the class. The name is passed without its first letter, but that letter (`A` or `U`) still stands in front of it.
+A callback or template gets its class from the one such function it reaches.
+
+UT2004 3236 has `StaticClass`, `InternalConstructor`, `StaticConstructor` and `operator new` under these names. It builds its class
+objects at start-up, so it has no `GetPrivateStaticClass` and no `InitializePrivateStaticClass`. The game builds them on first use, as later
+engines do, and the two names are theirs ([UE4](https://docs.unrealengine.com/4.27/API/Runtime/CoreUObject/UObject/InitializePrivateStaticClass/index.html)).
+
+A body with a source label such as `Engine_UnActor` keeps it, because the module attribution reads it. Its real name is in
+`inventory/class_macro_names.csv`.
+
+<!-- generated:class-macro-names -->
+| function | added to the map | named | has a source label | has another name | refused |
+|---|---:|---:|---:|---:|---:|
+| `Class_GetPrivateStaticClass` | 0 | 0 | 453 | 40 | 0 |
+| `Class_InitializePrivateStaticClass` | 0 | 493 | 0 | 0 | 0 |
+| `Class_InternalConstructor` | 467 | 0 | 0 | 0 | 0 |
+| `Class_StaticConstructor` | 29 | 3 | 0 | 0 | 1 |
+| `ctor_Class` | 0 | 0 | 1 | 462 | 1 |
+| `Class_StaticClass` | 0 | 76 | 0 | 3 | 0 |
+| `Cast_Class` | 0 | 118 | 0 | 0 | 0 |
+| `CastChecked_Class` | 0 | 18 | 0 | 0 | 0 |
+| `ConstructObject_Class` | 0 | 0 | 47 | 0 | 0 |
+| `FindObjectChecked_Class` | 0 | 2 | 0 | 0 | 0 |
+| `ctor_TObjectIterator_Class` | 0 | 0 | 18 | 0 | 0 |
+| `Class_new_TCHAR` | 0 | 14 | 0 | 0 | 0 |
+| `Class_new_FName` | 0 | 9 | 0 | 0 | 0 |
+| **all** | 496 | 733 | 519 | 505 | 2 |
+
+| control | right | wrong | unknown |
+|---|---:|---:|---:|
+| class name and its first letter, against 3236's exports | 355 | 0 | 138 |
+| class of a class pointer, against inventory/class_super_edges.csv | 492 | 0 | 1 |
+| constructor behind InternalConstructor, against the name it has from its class table | 462 | 0 | 2 |
+| InternalConstructor tests its argument and jumps to the constructor | 466 | 1 | 0 |
+<!-- /generated:class-macro-names -->
+
 ## What the verdicts mean
 
 - `slot placeholder in the map`: the map already calls the body `<Class>_vt<slot>`. The row carries the method's name,
