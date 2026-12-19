@@ -9371,14 +9371,14 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x0030d020,StargateHUD_lookup_2,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030ccb0
 0x0030d070,SGFontInfo_lookup_3,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030ccb0
 0x0030d0c0,SGScreenBloom_lookup_3,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030ccb0
-0x0030d110,StargateCopter_lookup_3,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030ccb0
-0x0030d160,DeathGlider_lookup_3,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d5b0
-0x0030d1b0,FUN_0030d1b0,264,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d5b0
-0x0030d2c0,FUN_0030d2c0,264,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d5b0
-0x0030d3d0,FUN_0030d3d0,42,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d5b0
-0x0030d410,FUN_0030d410,80,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d5b0
-0x0030d460,FUN_0030d460,113,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d5b0
-0x0030d4e0,FUN_0030d4e0,204,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d5b0
+0x0030d110,StargateCopter_lookup_3,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d4e0
+0x0030d160,DeathGlider_lookup_3,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d4e0
+0x0030d1b0,FUN_0030d1b0,264,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d4e0
+0x0030d2c0,FUN_0030d2c0,264,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d4e0
+0x0030d3d0,FUN_0030d3d0,42,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d4e0
+0x0030d410,FUN_0030d410,80,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d4e0
+0x0030d460,FUN_0030d460,113,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d4e0
+0x0030d4e0,ADeathGlider_PackState,204,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030d5b0,ADeathGlider_PostNetReceive,203,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030d680,FUN_0030d680,266,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d5b0
 0x0030d790,DeathGlider_vt125,3,stargatevehicles,stargatevehicles,assert,,0,,,
@@ -9420,11 +9420,11 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00310be0,FUN_00310be0,264,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x00310cf0
 0x00310cf0,AStargateCar_PostNetReceive,245,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00310df0,StargateCar_vt141,162,stargatevehicles,stargatevehicles,assert,,0,,,
-0x00310ea0,FUN_00310ea0,249,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x00310df0
+0x00310ea0,AStargateCar_PackState,249,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00310fa0,StargateCar_vt125,212,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00311080,AStargateCar_UpdateVehicle,1173,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00311520,stargatevehicles_StargateCar,541,stargatevehicles,stargatevehicles,assert,,0,,,
-0x00311740,FUN_00311740,540,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x00311520
+0x00311740,AStargateCar_ProcessCarInput,540,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00311960,StargateCar_vt124,2801,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00312460,StargateCar_vt135,1189,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00312910,ucpp_Register_StargateCar,180,stargatevehicles,stargatevehicles,assert,,0,,,
@@ -9437,13 +9437,13 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x00312bc0,BotEnemy_lookup_6,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312910
 0x00312c10,StargateHUD_lookup_4,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312910
 0x00312c60,SGFontInfo_lookup_6,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312910
-0x00312cb0,SGScreenBloom_lookup_6,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312910
-0x00312d00,StargateCopter_lookup_5,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00313080
-0x00312d50,DeathGlider_lookup_6,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00313080
-0x00312da0,FUN_00312da0,264,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x00313080
-0x00312ee0,FUN_00312ee0,80,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x00313080
-0x00312f30,FUN_00312f30,113,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x00313080
-0x00312fb0,FUN_00312fb0,204,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x00313080
+0x00312cb0,SGScreenBloom_lookup_6,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312fb0
+0x00312d00,StargateCopter_lookup_5,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312fb0
+0x00312d50,DeathGlider_lookup_6,78,(other named),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312fb0
+0x00312da0,FUN_00312da0,264,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312fb0
+0x00312ee0,FUN_00312ee0,80,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312fb0
+0x00312f30,FUN_00312f30,113,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x00312fb0
+0x00312fb0,AStargateCopter_PackState,204,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00313080,AStargateCopter_PostNetReceive,203,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00313150,AStargateCopter_performPhysics,17,stargatevehicles,stargatevehicles,assert,,0,,,
 0x00313170,FUN_00313170,39,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x00313150

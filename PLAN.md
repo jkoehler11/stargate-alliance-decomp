@@ -25973,3 +25973,4 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Found.** `StargateCar` comes from `ONSWheeledCraft`, `StargateHover` from the hover tank `ONSTreadCraft`, `StargateCopter` and
   `DeathGlider` from `ONSChopperCraft`. Both measures agree for all four.
 - **Names.** Matching by fields alone gets 14 of 14 known functions right. It adds six names; four replace an address in the map.
+  **10,852 of 17,033 functions (63.71%)** carry a name.
