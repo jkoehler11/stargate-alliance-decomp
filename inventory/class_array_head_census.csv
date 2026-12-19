@@ -12,7 +12,7 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4c4,0x000dcc4e,ctor_GameReplicationInfo,,,plain,lea-field,esi,,"lea eax,[esi+0x4c4]",2,eax,,,,17,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x000dcd13,dtor_GameReplicationInfo,,,plain,lea-field,esi,,"lea ecx,[esi+0x4c4]",2,ecx,,,,47,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x0012b490,FUN_0012aab0,,,plain,field,ecx,,"mov edi,[ecx+0x4c4]",2,edi,,,,241,no indexed use in 12,Class GameReplicationInfo,Class=4
-0x4c4,0x0012c2bf,FUN_0012c0b0,,,plain,field,esi,,"mov eax,[esi+0x4c4]",2,eax,,,,28,no indexed use in 12,Class GameReplicationInfo,Class=4
+0x4c4,0x0012c2bf,AFluidSurfaceInfo_Init,,,plain,field,esi,,"mov eax,[esi+0x4c4]",2,eax,,,,28,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001958ef,FUN_00195830,,,plain,field,ebx,,"mov edi,[ebx+0x4c4]",2,edi,,,,1152,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x0019f2ca,APawn_moveToward,,Pawn@124,table,lea-field,esi,,"lea ebp,[esi+0x4c4]",2,ebp,,,,1052,no indexed use in 12,Class GameReplicationInfo,Class=4
 0x4c4,0x001a3056,FUN_001a2e10,,,plain,lea-field,esi,,"lea ebp,[esi+0x4c4]",2,ebp,,,,387,no indexed use in 12,Class GameReplicationInfo,Class=4
@@ -55,7 +55,7 @@ disp,site_va,function,module,function_class,function_route,form,base,index,insn,
 0x4c8,0x0012b554,FUN_0012aab0,,,plain,field,ecx,,"mov esi,[ecx+0x4c8]",2,esi,,,,197,no indexed use in 12,PlayerReplicationInfo,
 0x4c8,0x0012b75b,FUN_0012aab0,,,plain,field,ecx,,"mov esi,[ecx+0x4c8]",2,esi,,,,75,no indexed use in 12,PlayerReplicationInfo,
 0x4c8,0x0012b800,FUN_0012aab0,,,plain,field,ecx,,"mov edi,[ecx+0x4c8]",2,edi,,,,38,no indexed use in 12,PlayerReplicationInfo,
-0x4c8,0x0012c2b9,FUN_0012c0b0,,,plain,field,esi,,"mov ecx,[esi+0x4c8]",2,ecx,,,,29,no indexed use in 12,PlayerReplicationInfo,
+0x4c8,0x0012c2b9,AFluidSurfaceInfo_Init,,,plain,field,esi,,"mov ecx,[esi+0x4c8]",2,ecx,,,,29,no indexed use in 12,PlayerReplicationInfo,
 0x4c8,0x0017f1f3,ALadder_InitForPathFinding,,Ladder@126,table,field,eax,,"mov ecx,[eax+0x4c8]",1,ecx,,,,8,no indexed use in 12,PlayerReplicationInfo,
 0x4c8,0x0017f1ff,ALadder_InitForPathFinding,,Ladder@126,table,store,eax,,"mov [eax+0x4c8],edi",2,,,,,6,store,PlayerReplicationInfo,
 0x4c8,0x0018225b,ALadder_ClearPaths,,Ladder@128,table,store,eax,,"mov [eax+0x4c8],edi",2,,,,,5,store,PlayerReplicationInfo,

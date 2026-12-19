@@ -2,7 +2,7 @@ class,measure,own,best,best_shared,best_own,second,second_shared
 DeathGlider,properties declared,50,ONSChopperCraft,23,36,ONSHoverCraft,21
 DeathGlider,fields in UpdateVehicle,40,ONSChopperCraft,21,34,ONSHoverCraft,19
 StargateCar,properties declared,77,ONSWheeledCraft,54,113,ONSChopperCraft,4
-StargateCar,fields in UpdateVehicle,24,ONSWheeledCraft,23,37,ONSPlaneCraft,0
+StargateCar,fields in UpdateVehicle,25,ONSWheeledCraft,24,37,ONSPlaneCraft,0
 StargateCopter,properties declared,36,ONSChopperCraft,29,36,ONSHoverCraft,25
 StargateCopter,fields in UpdateVehicle,29,ONSChopperCraft,24,34,ONSHoverCraft,21
 StargateHover,properties declared,46,ONSTreadCraft,20,30,ONSHoverCraft,10

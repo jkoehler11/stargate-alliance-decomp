@@ -751,7 +751,7 @@ the next read, and it is a store census of one local, not another boot.
 | `0x10` | `0x00018bc0` | FUN_00018bc0 | 5 | `xor    eax,eax ret    0xc` | 19 | 0x00029eae 0x0005abce 0x0006f36f 0x0006f45e 0x0007095f 0x00070a4f | no committed function Core_UnMisc Core_UnObj Core_UnObjBas |
 | `0x14` | `0x00018b70` | FUN_00018b70 | 5 | `xor    eax,eax ret    0x4` | 7 | 0x0003529d 0x000352ed 0x00035555 0x000355c2 0x000c0d55 0x000ee343 | Core_UExporter Engine_UExportCacheCommandlet FCacheFile_SaveData UStreamInterface_CreateStream |
 | `0x18` | `0x000341f0` | FUN_000341f0 | 8 | `mov    eax,0x1 ret    0x1c` | 4 | 0x0011d28d 0x0011f38f 0x002d6615 0x002d6ab6 | UDemoRecDriver_TickDispatch Download_vt35 UDecompressCommandlet_Main UCompressCommandlet_Main |
-| `0x1c` | `0x00167f40` | FUN_00167f40 | 5 | `xor    eax,eax ret    0x14` | 8 | 0x0006f446 0x00070a35 0x00080232 0x000806eb 0x0011f352 0x0011f4bf | Core_UnObj Core_UnObjBas FUN_000801e0 AFileLog_execOpenLog |
+| `0x1c` | `0x00167f40` | FUN_00167f40 | 5 | `xor    eax,eax ret    0x14` | 8 | 0x0006f446 0x00070a35 0x00080232 0x000806eb 0x0011f352 0x0011f4bf | Core_UnObj Core_UnObjBas AFileLog_FinishLog AFileLog_execOpenLog |
 | `0x20` | `0x00034200` | NullRenderDevice_member_0xb8_vt24 | 7 | `xor    eax,eax xor    edx,edx ret    0x4` | 0 | - | - |
 | `0x24` | `0x00018b70` | FUN_00018b70 | 5 | `xor    eax,eax ret    0x4` | 0 | - | - |
 | `0x28` | `0x00018bb0` | FUN_00018bb0 | 5 | `xor    eax,eax ret    0x8` | 15 | 0x000803bf 0x000fa64e 0x0011eab7 0x00138a5c 0x0015efda 0x0015fc5a | AFileLog_execOpenLog Engine_UnCamera Download_vt32 FUN_00138680 |
@@ -1075,7 +1075,7 @@ almost never lost between a class and its super, while the bits it leaves out ar
 | 0x40000000 | PerObjectLocalized |  | 3 | 3 | 1 | `UPreviewRootWindow` |
 | 0x80000000 | HasCrossLevelRefs |  | 3 | 2 | 0 | `UPreviewMapListClient` |
 
-**The image names the displacement 109 times: 106 sit inside a mapped function and 106 of those are instruction boundaries; 3 are outside the symbol map.** 11 are byte-wide, and 31 carry one immediate -- the readers. A reader's immediate is the clearest evidence for what a bit means: `Core_UnTemplate` tests `0x20` (a localised template), `Core_UnObj` tests `0x4` and `0x8`, `Engine_UnLevAct` tests `0x1`.
+**The image names the displacement 109 times: 107 sit inside a mapped function and 107 of those are instruction boundaries; 2 are outside the symbol map.** 11 are byte-wide, and 31 carry one immediate -- the readers. A reader's immediate is the clearest evidence for what a bit means: `Core_UnTemplate` tests `0x20` (a localised template), `Core_UnObj` tests `0x4` and `0x8`, `Engine_UnLevAct` tests `0x1`.
 
 | mask | name | at | in |
 |---:|---|---|---|
@@ -1086,7 +1086,7 @@ almost never lost between a class and its super, while the bits it leaves out ar
 | `0x4` | Config | `0x0006a293` | FUN_0006a260 |
 | `0x8` | Transient | `0x0006cd5f` | Core_UnObj |
 | `0x20` | Localized | `0x000c6add` | Core_UnTemplate |
-| `0x20` | Localized | `0x00064f04` | FUN_00064f00 |
+| `0x20` | Localized | `0x00064f04` | UObject_LoadLocalized |
 | `0x8000` | unnamed | `0x00067641` | FUN_00067450 |
 | `0x10000` | unnamed | `0x0010b553` | Engine_UnChan |
 | `0x10000` | unnamed | `0x00047033` | UObject_execInstanceVariable |
@@ -1094,7 +1094,7 @@ almost never lost between a class and its super, while the bits it leaves out ar
 | `0x20000` | unnamed | `0x0010a5ef`, `0x0010ae4b` | Engine_UnChan |
 | `0x40000` | unnamed | `0x000630e2` | FUN_000630b0 |
 | `0x80000` | unnamed | `0x0010ac92` | Engine_UnChan |
-| `0x80000` | unnamed | `0x00062fd6` | FUN_00062fc0 |
+| `0x80000` | unnamed | `0x00062fd6` | UObject_FindFunction |
 | `0x80000` | unnamed | `0x0006301c` | UObject_FindFunctionChecked |
 | `0x80000` | unnamed | `0x0006482c` | UObject_ScriptConsoleExec |
 | `0x80000` | unnamed | `0x00212b82` | execPlaySound |
@@ -1189,7 +1189,7 @@ question the other way round: the store named there is dead code, and the bit ar
 registration, which does not filter the flags word its caller hands it.
 
 <!-- generated:class-flag-stores -->
-**137 instructions in the code sections name the word at a `0x498` displacement, and 13 of them write it.** The scan is by displacement, so it also covers the forms a `modrm`-only pattern misses (a `[reg+index*4+0x498]` operand, a two-byte `0f` opcode, a read-modify-write `or [x+0x498],imm`); each row in `inventory/class_flag_stores.csv` carries the instruction text and the proof that an instruction starts there. 3 of the writes compose a word -- a mask over the super's own word, or an immediate `or`ed into an argument -- 1 copy a word unchanged, 2 are read-modify-writes of the same field, 7 store a constant and 0 leave the source unresolved. The displacement alone does not make a field the class flag word, so the census keeps every one of them and the table says which body installs a class table.
+**138 instructions in the code sections name the word at a `0x498` displacement, and 13 of them write it.** The scan is by displacement, so it also covers the forms a `modrm`-only pattern misses (a `[reg+index*4+0x498]` operand, a two-byte `0f` opcode, a read-modify-write `or [x+0x498],imm`); each row in `inventory/class_flag_stores.csv` carries the instruction text and the proof that an instruction starts there. 3 of the writes compose a word -- a mask over the super's own word, or an immediate `or`ed into an argument -- 1 copy a word unchanged, 2 are read-modify-writes of the same field, 7 store a constant and 0 leave the source unresolved. The displacement alone does not make a field the class flag word, so the census keeps every one of them and the table says which body installs a class table.
 
 | at | body | boundary | class table | what the write stores | introduced |
 |---|---|---|---|---|---:|
@@ -1469,25 +1469,25 @@ asserts belong to where the map does.
 
 `FUN_00134d40` (`0x00134d40`)
 
-* calls (46): `__wcsnicmp`, `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b310`, `FUN_00036c90`, `FUN_000574d0`, `FUN_00090e50`, `Engine_KarmaSupport`, `FUN_00073660`, `FUN_000574d0`, `FUN_00090030`, `FUN_00090cd0`, `Engine_UnActor`, `FUN_000d1ac0`, `UObject_FindFunctionChecked`, `FUN_000c4a50`, `UObject_FindFunctionChecked`, `FUN_00055ed0`, `FUN_00055ed0`, `FUN_00055ed0`, `FUN_00055ed0`, `FUN_00055ed0`, `UObject_IsValid`, `FUN_000574d0`, `FUN_00055ed0`, `FUN_00055ed0`, `FUN_00055ed0`, `Engine_UnActor`, `FUN_000cd2a0`, `FUN_00055ed0`, `FUN_00067280`, `FUN_000574d0`, `FUN_0006c750`, `Core_UnTemplate`, `FUN_00055ed0`, `Core_UnTemplate`, `FUN_000574d0`, `FUN_0001b310`, `FUN_000574d0`
+* calls (46): `__wcsnicmp`, `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b2c0`, `FUN_0001b310`, `FUN_0001b310`, `appSprintf`, `FUN_000574d0`, `FUN_00090e50`, `Engine_KarmaSupport`, `FUN_00073660`, `FUN_000574d0`, `FUN_00090030`, `FUN_00090cd0`, `Engine_UnActor`, `FUN_000d1ac0`, `UObject_FindFunctionChecked`, `FUN_000c4a50`, `UObject_FindFunctionChecked`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `UObject_IsValid`, `FUN_000574d0`, `FArray_Realloc`, `FArray_Realloc`, `FArray_Realloc`, `Engine_UnActor`, `FUN_000cd2a0`, `FArray_Realloc`, `FUN_00067280`, `FUN_000574d0`, `FUN_0006c750`, `Core_UnTemplate`, `FArray_Realloc`, `Core_UnTemplate`, `FUN_000574d0`, `FUN_0001b310`, `FUN_000574d0`
 * globals: `LoadSaveGameInfo` at `0x00135064`, `PostLoadSavedGame` at `0x001350df`
 * literals (13): `TRAVEL_`, `Auto`, `defaultdevice`, `defaultdevice`, `%s%s`, `[VL:LOADGAME]: Loading save game: %s`, `[VL:LOADGAME]: Loading save game: POST LOAD INIT`, `[VL:LOADSAVE]: Invalid reference to actor: %d`, `[VL:LOADGAME]: Loading save game: COMPLETE`, `[VL:LOADGAME]: Loading save game: FAILED`, `Disconnect`, `[VL:LOADGAME]: Loading save game: FAILED because` (+1 more)
 * slots (16): `[ebx+0x10]` x2, `[edx+0x4]` x2, `[edx]` x2, `[edx+0xc]` x1, `[eax+0xb8]` x1, `[edx+0xe8]` x1, `[edx+0x3c]` x1, `[edx+0x8]` x1
 
 `AGameInfo_execLoadSaveGame` (`0x00149370`)
 
-* calls (4): `FUN_0011e3b0`, `FUN_00134d40`, `FUN_00055ed0`, `Core_UnTemplate`
+* calls (4): `FUN_0011e3b0`, `FUN_00134d40`, `FArray_Realloc`, `Core_UnTemplate`
 * slots (2): `[ebp+0x6313e8]` x1, `[0x006314f0]` x1
 
 `FUN_001347d0` (`0x001347d0`)
 
-* calls (11): `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b310`, `FUN_0001b310`, `FUN_00036c90`, `FUN_000574d0`, `FUN_0001b260`, `FUN_001be7d0`, `FUN_0001b310`, `FUN_0001b310`
+* calls (11): `FUN_0001b260`, `FUN_0001b260`, `FUN_001be450`, `FUN_0001b310`, `FUN_0001b310`, `appSprintf`, `FUN_000574d0`, `FUN_0001b260`, `FUN_001be7d0`, `FUN_0001b310`, `FUN_0001b310`
 * literals (3): `defaultdevice`, `%s%s`, `[VL:DELGAME]: Deleting save game: %s`
 * slots (1): `[edx+0x10]` x1
 
 `FUN_00134960` (`0x00134960`)
 
-* calls (11): `FUN_0001b260`, `FUN_000564b0`, `FUN_00058a80`, `FUN_00058b40`, `FUN_00059180`, `FUN_000192a0`, `FUN_00055ed0`, `Core_UnTemplate`, `FUN_00055ed0`, `FUN_00055ed0`, `Core_UnTemplate`
+* calls (11): `FUN_0001b260`, `FUN_000564b0`, `FUN_00058a80`, `FUN_00058b40`, `FUN_00059180`, `FUN_000192a0`, `FArray_Realloc`, `Core_UnTemplate`, `FArray_Realloc`, `FArray_Realloc`, `Core_UnTemplate`
 * slots (11): `[edx+0x2c]` x3, `[eax+0x28]` x3, `[eax]` x2, `[eax+0x4]` x1, `[edx+0x4]` x1, `[edx+0x8]` x1
 
 `FUN_00073660` (`0x00073660`)
@@ -1496,12 +1496,12 @@ asserts belong to where the map does.
 
 `UObject_FindFunctionChecked` (`0x00062ff0`)
 
-* calls (7): `FUN_000625e0`, `FUN_00056060`, `FUN_00036c90`, `thunk__wcslen`, `FUN_00062d90`, `thunk__wcscpy`, `FUN_000574d0`
+* calls (7): `FUN_000625e0`, `FUN_00056060`, `appSprintf`, `thunk__wcslen`, `UObject_GetPathName`, `thunk__wcscpy`, `FUN_000574d0`
 * literals (2): `None`, `Failed to find function %s in %s`
 
 `UObject_IsValid` (`0x00063cb0`)
 
-* calls (15): `FUN_00057440`, `FUN_00057440`, `FUN_00056060`, `FUN_00036c90`, `thunk__wcslen`, `FUN_00062d90`, `FUN_00057440`, `FUN_00057440`, `FUN_00062e20`, `FUN_00057440`, `FUN_00057440`, `FUN_00062e20`, `FUN_00057440`, `FUN_00062e20`, `FUN_00057440`
+* calls (15): `FUN_00057440`, `FUN_00057440`, `FUN_00056060`, `appSprintf`, `thunk__wcslen`, `UObject_GetPathName`, `FUN_00057440`, `FUN_00057440`, `UObject_GetFullName`, `FUN_00057440`, `FUN_00057440`, `UObject_GetFullName`, `FUN_00057440`, `UObject_GetFullName`, `FUN_00057440`
 * literals (8): `NULL object`, `Invalid object index %i`, `This is: %s`, `Empty slot`, `This is: %s`, `Other object in slot`, `Other is: %s`, `This is: %s`
 
 **The name table.** 290 startup names are paired to their store, and the three `PLAN.md` already stated come back at their own rows: `LoadSaveGameInfo` row 118 -> `0x007ab180`, `PostLoadSavedGame` row 176 -> `0x007aafd8`, `PreSaveGame` row 189 -> `0x007ab408`.
@@ -2412,7 +2412,7 @@ diagnostic, not a refusal: both outcomes fall to the one epilogue.
 | `nowarn-gate` | `0x072c83` | reads `[ebp+0x10],0x20` |
 | `package-not-found` | `0x072cec` | pushes `PackageNotFound` |
 | `file-not-found` | `0x072d39` | pushes `FileNotFound` |
-| `name-copy` | `0x072d5f` | calls `FUN_00036c60` |
+| `name-copy` | `0x072d5f` | calls `appStrncpy` |
 | `sep-backslash` | `0x072d70` | pushes `\` |
 | `sep-backslash-scan` | `0x072d76` | calls `_wcsstr` |
 | `sep-backslash-skip` | `0x072d9f` | reads `esi,[esi+eax*2]` |
@@ -2519,7 +2519,7 @@ separate the two answers on the guest.
 | `post-test` | wrapper | `0x0736e7` | reads `test esi,esi` |
 | `null-return` | wrapper | `0x0736eb` | reads `xor eax,eax` |
 | `object-return` | wrapper | `0x07370a` | reads `[esi+0x28]` |
-| `name-copy` | filetable | `0x05a04e` | calls `FUN_00036c60` |
+| `name-copy` | filetable | `0x05a04e` | calls `appStrncpy` |
 | `dll-probe` | filetable | `0x05a053` | pushes `.dll` |
 | `dll-test` | filetable | `0x05a0a6` | reads `test eax,eax` |
 | `type-parse` | filetable | `0x05a0c2` | pushes `int` |

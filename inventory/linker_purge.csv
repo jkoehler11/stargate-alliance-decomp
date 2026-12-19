@@ -74,7 +74,7 @@ flag,0x00046fb8,UObject_execLocalVariable,dword,opcode f7 82 disp32 0x498
 flag,0x00047033,UObject_execInstanceVariable,dword,opcode f7 82 disp32 0x498
 flag,0x000490a1,UObject_GotoState,dword,opcode f7 80 disp32 0x498
 flag,0x00062535,FUN_00062520,dword,opcode f7 82 disp32 0x498
-flag,0x00062fd6,FUN_00062fc0,dword,opcode f7 81 disp32 0x498
+flag,0x00062fd6,UObject_FindFunction,dword,opcode f7 81 disp32 0x498
 flag,0x0006301c,UObject_FindFunctionChecked,dword,opcode f7 81 disp32 0x498
 flag,0x000630e2,FUN_000630b0,dword,opcode f7 82 disp32 0x498
 flag,0x0006482c,UObject_ScriptConsoleExec,dword,opcode f7 81 disp32 0x498
@@ -138,7 +138,7 @@ flag,0x00173910,MeshEmitter_vt39,dword,opcode 8b bd disp32 0x498
 flag,0x00174477,MeshEmitter_vt39,dword,opcode 8b 95 disp32 0x498
 flag,0x00180180,ANavigationPoint_addReachSpecs,dword,opcode 8b 88 disp32 0x498
 flag,0x001802ce,ANavigationPoint_addReachSpecs,dword,opcode 8b 88 disp32 0x498
-flag,0x001807cf,-,dword,opcode 8b 88 disp32 0x498
+flag,0x001807cf,AFlyingPathNode_addReachSpecs,dword,opcode 8b 88 disp32 0x498
 flag,0x0018fe7d,FPathBuilder_undefinePaths,dword,opcode 8b 85 disp32 0x498
 flag,0x00190022,FUN_0018fef0,dword,opcode 8b 83 disp32 0x498
 flag,0x00192a08,-,dword,opcode 8b 82 disp32 0x498

@@ -25974,3 +25974,13 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   `DeathGlider` from `ONSChopperCraft`. Both measures agree for all four.
 - **Names.** Matching by fields alone gets 14 of 14 known functions right. It adds six names; four replace an address in the map.
   **10,852 of 17,033 functions (63.71%)** carry a name.
+
+### Execution notes (2026-12-18, PLAN 4.8: native functions compared by what they do)
+
+- **Task.** 923 paired functions had neither constants nor fields to compare with 3236.
+- **The change.** `tools/symbolic-body.py` runs a body over symbols. `tools/stock-logic-match.py` compares the two trees of a pair and links
+  the functions they call.
+- **Measured.** 898 of 2,356 pairs do the same as in 3236. 344 have no evidence of any kind.
+- **Names.** 203 functions linked, 97 named: **10,949 of 17,033 (64.28%)**.
+- **Controls.** With the known partners hidden the links are right 50 times and wrong 0 times; 11 of 11 C library functions agree.
+- **Corrected.** The field tracer lost flags that are loaded into a byte register. Ten of the 198 pairs reported as different before were not.

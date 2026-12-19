@@ -6,18 +6,22 @@ Artifacts: `inventory/stock_native_diff.csv` (one row per pair), `inventory/stoc
 Tool: `tools/stock-native-diff.py` (`make stock-native-diff`; `--check` in `make ci`).
 A second comparison, of the object fields each body uses, is in [its own section](#which-fields-a-body-uses):
 `inventory/stock_field_diff.csv`, `inventory/stock_field_control.csv`, `tools/stock-field-diff.py` (`make stock-field-diff`).
+A third, of what the bodies do, is in [the section after it](#which-bodies-do-the-same): `inventory/stock_logic_match.csv`,
+`inventory/stock_logic_links.csv`, `inventory/stock_logic_control.csv`, `tools/stock-logic-match.py` (`make stock-logic-match`).
 
 ## The result
 
-2,267 functions of the game have a known counterpart in 3236. 826 of them hold something to compare:
+2,356 functions of the game have a known counterpart in 3236. Three comparisons look at them, each at what the one before cannot see:
 
-* **137 differ** in a string or a float that the code uses.
-* **8 are emptied**: they only return here and have a body in 3236.
-* **681 agree** in all strings and floats, or in the integers they pass and compare with.
+* **Constants.** 858 hold something to compare. 141 differ in a string or a float, 8 are emptied (they only return here and
+  have a body in 3236), 709 agree.
+* **Fields.** Of the 1,498 without a constant, 455 use the same object fields and 87 do not.
+* **Logic.** 898 functions do the same as in 3236 on every path that was followed. That settles 612 of the 956 that neither constants nor
+  fields could decide.
 
-The other 1,441 hold no constants to compare. The fields they use settle 516 of them: 425 agree and 91 differ. 925 stay open.
+**344 stay open.** They have no constants, no fields and no proof.
 
-**`agrees` does not mean unchanged.** Between two stock builds the rule sees 11 to 43 functions out of two thousand or more whose
+**`agrees` does not mean unchanged; only `same` in the logic comparison says that.** Between two stock builds the rule sees 11 to 43 functions out of two thousand or more whose
 instructions differ, so most changes leave these constants alone. A `differs` is worth reading; an `agrees` is not a licence to
 copy the stock body.
 
@@ -56,7 +60,7 @@ the exception labels that the Xbox build does not have, source paths above the f
 constant found in a function the other side calls was inlined and is no difference.
 
 A pair comes from a registration record, from class-table alignment, from a string only one body has on each side, from an
-exception label, from a slot of the render interface, or from a name only one body has. A wrong name gives a wrong pair.
+exception label, from a slot of the render interface, from a call in a proven body, or from a name only one body has. A wrong name gives a wrong pair.
 
 ## Controls
 
@@ -70,23 +74,23 @@ exception label, from a slot of the render interface, or from a name only one bo
 <!-- generated:stock-native-diff -->
 | verdict | functions |
 |---|---:|
-| agrees | 681 |
-| differs | 137 |
+| agrees | 709 |
+| differs | 141 |
 | emptied | 8 |
 | filled | 0 |
-| no evidence | 1441 |
-| **paired** | **2267** |
+| no evidence | 1498 |
+| **paired** | **2356** |
 
 | compared | agrees | differs | emptied | filled | no evidence |
 |---|---:|---:|---:|---:|---:|
-| the game against 3204 | 678 | 138 | 8 | 0 | 1439 |
-| the game against 3236 | 679 | 137 | 8 | 0 | 1439 |
-| the game against 3270 | 677 | 141 | 8 | 0 | 1437 |
-| the game against 3323 | 674 | 144 | 8 | 0 | 1437 |
-| the game against 3339 | 671 | 147 | 8 | 0 | 1437 |
-| the game against 3355 | 670 | 148 | 8 | 0 | 1437 |
-| the game against 3369 | 669 | 149 | 8 | 0 | 1437 |
-| the game against 3236, the function next in size | 13 | 1032 | 8 | 1 | 1212 |
+| the game against 3204 | 706 | 142 | 8 | 0 | 1496 |
+| the game against 3236 | 707 | 141 | 8 | 0 | 1496 |
+| the game against 3270 | 705 | 145 | 8 | 0 | 1494 |
+| the game against 3323 | 701 | 148 | 8 | 0 | 1495 |
+| the game against 3339 | 698 | 151 | 8 | 0 | 1495 |
+| the game against 3355 | 697 | 152 | 8 | 0 | 1495 |
+| the game against 3369 | 696 | 153 | 8 | 0 | 1495 |
+| the game against 3236, the function next in size | 14 | 1063 | 8 | 1 | 1269 |
 | stock 3236 against 3204, changed code | 1140 | 13 | 0 | 0 | 1186 |
 | stock 3236 against 3204, unchanged code | 460 | 0 | 0 | 0 | 3003 |
 | stock 3236 against 3270, changed code | 1090 | 11 | 0 | 0 | 1123 |
@@ -102,8 +106,8 @@ exception label, from a slot of the render interface, or from a name only one bo
 
 | `differs` by | on both sides | only in the game | only in 3236 |
 |---|---:|---:|---:|
-| string | 27 | 54 | 20 |
-| float | 22 | 15 | 9 |
+| string | 27 | 56 | 21 |
+| float | 22 | 16 | 9 |
 
 | floats in 3236 | floats here | functions |
 |---|---|---|
@@ -131,7 +135,7 @@ Filled: none.
 
 Most bodies have no constant of their own, but nearly all touch their object. `tools/stock-field-diff.py` follows `this` through a body
 and names every offset it reads or writes (`docs/CLASS_LAYOUT.md`), in each build with that build's own layout. A field that moved
-keeps its name. 1,581 of the pairs are methods of a class both builds lay out: **714 use the same fields, 198 do not, 669 show none.**
+keeps its name. 1,637 of the pairs are methods of a class both builds lay out: **762 use the same fields, 194 do not, 681 show none.**
 
 What it adds to the list above:
 
@@ -149,40 +153,40 @@ Limits: the trace loses an object that comes from an argument, a global or a cal
 without a frame pointer. `agrees` means the same fields, not the same logic. Differences in a `noexport` class are not counted, because its offsets
 are unsure.
 
-Controls: the next function of the same class agrees on three fields or more in 18 cases, the right one in 292. Stock code
+Controls: the next function of the same class agrees on three fields or more in 23 cases, the right one in 324. Stock code
 that is the same in two builds almost never differs. This comparison cannot tell the neighbouring builds apart.
 
 <!-- generated:stock-field-diff -->
 | by constants | fields agree | fields differ | no field evidence |
 |---|---:|---:|---:|
-| agrees | 257 | 63 | 102 |
-| differs | 32 | 40 | 22 |
+| agrees | 274 | 62 | 102 |
+| differs | 33 | 41 | 24 |
 | emptied | 0 | 4 | 1 |
-| no evidence | 425 | 91 | 544 |
-| **all** | **714** | **198** | **669** |
+| no evidence | 455 | 87 | 554 |
+| **all** | **762** | **194** | **681** |
 
 | compared | agrees | of them on 3 fields or more | differs | no evidence |
 |---|---:|---:|---:|---:|
-| the game against 3204 | 713 | 292 | 199 | 667 |
-| the game against 3236 | 714 | 292 | 198 | 667 |
-| the game against 3270 | 714 | 292 | 198 | 667 |
-| the game against 3369 | 711 | 289 | 201 | 667 |
-| the game against 3236, the next function of the class | 176 | 18 | 611 | 609 |
-| stock 3236 against 3204, changed code | 44 | 33 | 18 | 7 |
-| stock 3236 against 3204, unchanged code | 1432 | 691 | 2 | 1828 |
+| the game against 3204 | 761 | 324 | 195 | 679 |
+| the game against 3236 | 762 | 324 | 194 | 679 |
+| the game against 3270 | 762 | 324 | 194 | 679 |
+| the game against 3369 | 759 | 321 | 197 | 679 |
+| the game against 3236, the next function of the class | 186 | 23 | 641 | 625 |
+| stock 3236 against 3204, changed code | 43 | 32 | 19 | 7 |
+| stock 3236 against 3204, unchanged code | 1435 | 699 | 2 | 1825 |
 | stock 3236 against 3270, changed code | 32 | 22 | 7 | 6 |
-| stock 3236 against 3270, unchanged code | 1457 | 714 | 0 | 1833 |
-| stock 3236 against 3369, changed code | 86 | 68 | 38 | 27 |
-| stock 3236 against 3369, unchanged code | 1372 | 637 | 0 | 1810 |
+| stock 3236 against 3270, unchanged code | 1460 | 722 | 0 | 1830 |
+| stock 3236 against 3369, changed code | 85 | 67 | 39 | 27 |
+| stock 3236 against 3369, unchanged code | 1375 | 645 | 0 | 1807 |
 
-Fields only the game declares, in functions 3236 has: 67 fields, 38 functions.
+Fields only the game declares, in functions 3236 has: 69 fields, 40 functions.
 
 | class | fields | used in |
 |---|---|---|
 | `Actor` | `AffectType`, `bNewFall`, `bReplicateKarma` | `AActor_GetOptimizedRepList`, `AActor_PostEditChange`, `AActor_setPhysics`, `APawn_physFalling` |
 | `AmbientSound` | `FadeOutLifeTime`, `FadeOutSpentTime`, `FadeOutStartVolume`, `bFadintOutNow` | `AAmbientSound_Tick` |
 | `BaseGUIController` | `bControllerUnplugged` | `UGUIController_NativeKeyEvent`, `UGUIController_NativePostRender`, `UGUIController_NativePreRender`, `UGUIController_NativeTick` |
-| `Controller` | `AIMsgManager`, `MoveTargetOffset`, `NotifyApproachingDestinationDist` | `AController_execMoveToward`, `APawn_moveToward`, `APlayerController_CleanupSubObjects` |
+| `Controller` | `AIMsgManager`, `EnemyReacquiredTime`, `MoveTargetOffset`, `NotifyApproachingDestinationDist` | `AController_LineOfSightTo`, `AController_execMoveToward`, `APawn_moveToward`, `APlayerController_CleanupSubObjects` |
 | `Emitter` | `GlobalScale` | `UParticleEmitter_SpawnParticle`, `UParticleEmitter_UpdateParticles` |
 | `GUIButton` | `TextAlignment` | `UGUIButton_Draw` |
 | `GUIComponent` | `ColorFrame`, `ComponentColor`, `LoopAnimation`, `SavedCanvasStateDepth`, `bOverrideStyle`, `echoColorFrame`, `echoMotionFrame`, `echoSizeFrame` | `UGUIButton_Draw`, `UGUIComponent_PreDraw`, `UGUIController_NativePostRender`, `UGUIImage_Draw`, `UGUILabel_Draw`, `UGUIMultiComponent_Draw`, `UGUIPanel_Draw` |
@@ -195,7 +199,7 @@ Fields only the game declares, in functions 3236 has: 67 fields, 38 functions.
 | `GUIStyles` | `ScaleX`, `ScaleY` | `UGUIScrollText_PreDraw`, `UGUIScrollText_execGetWordUnderCursor` |
 | `LevelInfo` | `bMatineeSkipActive` | `ASceneManager_Tick` |
 | `ParticleEmitter` | `DeferredParticleLocations` | `UParticleEmitter_UpdateParticles`, `UParticleEmitter_execSpawnParticle` |
-| `Pawn` | `AnimationSetID`, `ForceCrouchTime`, `LastBaseVelocity`, `OldCurrPathVec`, `bCanSuperJump`, `bForceRotateToDesired`, `bIsPassive`, `bIsSniping`, `bIsSprinting`, `bMustCrouch`, `bMustWalk`, `bSpecificReachedDestCheck`, `bWantsToStealth` | `AController_execMoveToward`, `APawn_GetOptimizedRepList`, `APawn_SetBase`, `APawn_TickSpecial`, `APawn_moveToward`, `APawn_performPhysics`, `APawn_physFalling`, `APawn_processHitWall` |
+| `Pawn` | `AnimationSetID`, `ForceCrouchTime`, `LastBaseVelocity`, `OldCurrPathVec`, `SuperJumpZ`, `bCanSuperJump`, `bForceRotateToDesired`, `bIsPassive`, `bIsSniping`, `bIsSprinting`, `bMustCrouch`, `bMustWalk`, `bSpecificReachedDestCheck`, `bWantsToStealth` | `AController_execMoveToward`, `APawn_GetOptimizedRepList`, `APawn_SetBase`, `APawn_SuggestJumpVelocity`, `APawn_TickSpecial`, `APawn_moveToward`, `APawn_performPhysics`, `APawn_physFalling`, `APawn_processHitWall` |
 | `PlayerController` | `SceneReplicationInfo` | `APlayerController_GetOptimizedRepList` |
 | `PlayerReplicationInfo` | `PawnName` | `APlayerReplicationInfo_GetOptimizedRepList` |
 | `SceneManager` | `bTickOneMore` | `ASceneManager_Tick` |
@@ -229,9 +233,75 @@ Fields only 3236 declares, gone from functions the game has: 81 fields, 54 funct
 | `WeaponAttachment` | `SpawnHitCount`, `mHitLocation` | `AWeaponAttachment_GetOptimizedRepList` |
 <!-- /generated:stock-field-diff -->
 
+## Which bodies do the same
+
+`tools/stock-logic-match.py` runs both bodies over symbols instead of numbers (`tools/symbolic-body.py`) and compares what a caller can
+see on each path: the conditions, the calls with their arguments, the stores, the result. It translates what a build may move. A field
+goes by its property name, a method slot by the aligned class tables, and an address or a called function has one partner that it must
+keep. Registers, exception frames, SSE against x87 and the order of independent stores drop out. Short callees run in place, because
+one compiler inlines them and the other does not.
+
+**`not shown` is no evidence of a change.** The two compilers inline differently, and large bodies have too many paths. Bodies that came out
+unequal still show real changes when read:
+
+* An animation channel takes 160 bytes; in 3236 it takes 112 (`USkeletalMeshInstance_IsAnimLooping`, `_AnimStopLooping`).
+* `UPlayer_Serialize` and `UMesh_Serialize` do nothing when the archive has a flag set that 3236 does not test.
+* `UVertexStreamUV_Serialize` cannot read the format of packages older than version 75 any more.
+* `UStruct_PostLoad` calls one method more.
+
+**It names functions.** A body that does the same calls the same functions, so a call to a function without a partner gives it one.
+203 functions were linked this way and 97 of them took a name, among them `FOutputDevice_Log`, `UObject_FindFunction`,
+`AController_LineOfSightTo` and `APawn_PickWallAdjust`. 86 have no plain name in 3236: operators, destructors and internal functions.
+
+Limits: loops are compared for two rounds. A store through one pointer is taken not to change what another reads before the next call.
+A local that is passed by address is compared by its first word.
+
+Controls:
+
+* With every known partner hidden, the links find 50 of them and get none wrong.
+* 11 linked functions belong to the C library, which the map identified by signatures. All 11 agree.
+* The next function of the class comes out the same 36 times in 1,941. Those seen are functions with one body, such as
+  `execIntConst` and `execFloatConst`, and mirror images that call different helpers without a name.
+* Of 145 pairs with different constants one comes out the same, `UIceTexture_Destroy`. There the constants were wrong: the reader ran on into
+  the next function of the DLL.
+
+<!-- generated:stock-logic-match -->
+| before this | same | same, loops for two rounds | not shown |
+|---|---:|---:|---:|
+| constants agree | 69 | 11 | 629 |
+| constants differ | 2 | 0 | 147 |
+| no constants, fields agree | 188 | 15 | 252 |
+| no constants, fields differ | 1 | 0 | 86 |
+| neither | 586 | 26 | 344 |
+| **all** | 846 | 52 | 1458 |
+
+| not shown because | pairs |
+|---|---:|
+| unequal | 872 |
+| too many paths | 236 |
+| stack not followed | 193 |
+| instruction not modelled | 135 |
+| switch | 22 |
+
+| control | right | wrong | not shown |
+|---|---:|---:|---:|
+| links with the known partners hidden | 50 | 0 |  |
+| the next function of the class, over three steps |  | 6 |  |
+| the next function of the class, three steps or fewer |  | 30 | 1905 |
+| pairs whose constants differ |  | 1 | 144 |
+| linked C library functions, against their signature | 11 | 0 |  |
+
+| functions linked by a call from a proven body | 203 |
+|---|---:|
+| named | 97 |
+| no stock name | 86 |
+| keeps its label | 13 |
+| refused: name taken | 7 |
+<!-- /generated:stock-logic-match -->
+
 ## What is left
 
-* 925 pairs have neither constants nor fields to compare, and need a comparison of their logic, by reading or by matching code.
+* 344 pairs have no constants, no fields and no proof. Most came out unequal, so they have to be read one by one.
 * Functions without a stock name are not in the table. Perception's own functions are among them.
 * Most of the renderer's own functions: `D3DDrv.dll` labels few of the functions below the interface, such as the pixel-shader and
   texture-cache code.

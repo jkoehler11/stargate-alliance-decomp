@@ -6,7 +6,7 @@ slot,target,name,size,answers,sites,at,functions
 0x10,0x00018bc0,FUN_00018bc0,5,"xor    eax,eax ret    0xc",19,0x00029eae 0x0005abce 0x0006f36f 0x0006f45e 0x0007095f 0x00070a4f,no committed function Core_UnMisc Core_UnObj Core_UnObjBas
 0x14,0x00018b70,FUN_00018b70,5,"xor    eax,eax ret    0x4",7,0x0003529d 0x000352ed 0x00035555 0x000355c2 0x000c0d55 0x000ee343,Core_UExporter Engine_UExportCacheCommandlet FCacheFile_SaveData UStreamInterface_CreateStream
 0x18,0x000341f0,FUN_000341f0,8,"mov    eax,0x1 ret    0x1c",4,0x0011d28d 0x0011f38f 0x002d6615 0x002d6ab6,UDemoRecDriver_TickDispatch Download_vt35 UDecompressCommandlet_Main UCompressCommandlet_Main
-0x1c,0x00167f40,FUN_00167f40,5,"xor    eax,eax ret    0x14",8,0x0006f446 0x00070a35 0x00080232 0x000806eb 0x0011f352 0x0011f4bf,Core_UnObj Core_UnObjBas FUN_000801e0 AFileLog_execOpenLog
+0x1c,0x00167f40,FUN_00167f40,5,"xor    eax,eax ret    0x14",8,0x0006f446 0x00070a35 0x00080232 0x000806eb 0x0011f352 0x0011f4bf,Core_UnObj Core_UnObjBas AFileLog_FinishLog AFileLog_execOpenLog
 0x20,0x00034200,NullRenderDevice_member_0xb8_vt24,7,"xor    eax,eax xor    edx,edx ret    0x4",0,,
 0x24,0x00018b70,FUN_00018b70,5,"xor    eax,eax ret    0x4",0,,
 0x28,0x00018bb0,FUN_00018bb0,5,"xor    eax,eax ret    0x8",15,0x000803bf 0x000fa64e 0x0011eab7 0x00138a5c 0x0015efda 0x0015fc5a,AFileLog_execOpenLog Engine_UnCamera Download_vt32 FUN_00138680

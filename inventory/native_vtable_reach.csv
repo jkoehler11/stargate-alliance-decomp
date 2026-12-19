@@ -1,6 +1,6 @@
 table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,absolute,other,other_ops,loads_into,dispatch,dispatch_slots,dispatch_functions,load_sites,absolute_slots,absolute_sites,install_sites,install_bodies,shared_classes
 0x004c7800,21,21,,no,,4,4,0,0,0,0,0,,,,,,,,,0x00016df2 0x0001921a 0x00027c32 0x0002a213,- FUN_00027c10 FUN_0002a1b0,
-0x004c7854,2,2,,no,,3,3,0,0,0,0,0,,,,,,,,,0x00066a04 0x0010852b 0x001be14b,FUN_000669e0 ctor_ControlChannel ctor_Player,0x004c9348:Player 0x004ddf78:TextBuffer 0x004fa5b0:ControlChannel
+0x004c7854,2,2,,no,,3,3,0,0,0,0,0,,,,,,,,,0x00066a04 0x0010852b 0x001be14b,ctor_ControlChannel ctor_Player ctor_TextBuffer,0x004c9348:Player 0x004ddf78:TextBuffer 0x004fa5b0:ControlChannel
 0x004c7860,22,22,,no,,41,41,0,0,0,0,0,,,,,,,,,0x00016f6b 0x00016fca 0x00018228 0x0001a13f 0x0001a39b 0x0001b6f3 0x0001dda4 0x0001fbf6 0x000260ca 0x000260ed 0x00026ceb 0x00035875 0x00037bf3 0x0003966a 0x0003b86d 0x0003ba3b 0x000528c6 0x000531d2 0x000538e4 0x00053a54 0x0006741a 0x0006e4e0 0x0006fa89 0x00071804 0x00071c34 0x00071f4b 0x00073dd2 0x00074e43 0x00074e9d 0x000760b6 0x00076176 0x00076de5 0x000eac43 0x0010a50c 0x0010be19 0x0014e105 0x0024b079 0x00260320 0x002c64e3 0x002c73a3 0x002c7553,- Core_UnClass Core_UnObj Core_UnObjBas Engine_UnChan FUN_00016f60 FUN_00018220 FUN_0001a120 FUN_0001a340 FUN_0001b6c0 FUN_0001dd60 FUN_0001fbc0 FUN_00026cd0 FUN_00035840 FUN_00037bc0 FUN_00052870 FUN_00053190 FUN_00073dd0 FUN_00074e10 FUN_00074e60 FUN_00076c60 FUN_000eac10 FUN_002602e0 FUN_002c64a0 FUN_002c7370 FUN_002c7520 UObject_StaticExec UStaticMesh_StaticConstructor ctor_LinkerLoad ctor_LinkerSave dtor_LinkerLoad dtor_LinkerSave dtor_NetConnection,0x004d03c8:NetConnection 0x004d1958:BoolProperty 0x004d32a0:StrProperty 0x004d3378:ArrayProperty 0x004da778:LinkerLoad 0x004da8a8:LinkerSave 0x004dd2a8:Object 0x004e0b40:ObjectProperty 0x004e1348:NameProperty 0x004e15d0:StructProperty
 0x004c78b8,1,1,,no,,1,1,0,0,0,0,0,,,,,,,,,0x00017076,dtor_Subsystem,0x004c78c0:Subsystem
 0x004c78c0,31,31,,yes,Subsystem,1,1,0,0,0,0,0,,,,,,,,,0x0001706f,dtor_Subsystem,
@@ -170,8 +170,8 @@ table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,
 0x004dd5e8,22,22,,no,,1,1,0,0,0,0,0,,,,,,,,,0x0006f950,Core_UnObjBas,
 0x004dd640,22,22,,no,,1,1,0,0,0,0,0,,,,,,,,,0x0006e3a1,Core_UnObj,0x004dd2a8:Object
 0x004ddd50,22,22,,no,,1,1,0,0,0,0,0,,,,,,,,,0x00074d7d,FUN_00074d10,
-0x004ddf70,2,2,,no,,2,2,0,0,0,0,0,,,,,,,,,0x00066a1d 0x00075896,FUN_000669e0 dtor_TextBuffer,0x004ddf78:TextBuffer
-0x004ddf78,30,30,,yes,TextBuffer,2,2,0,0,0,0,0,,,,,,,,,0x00066a16 0x0007588f,FUN_000669e0 dtor_TextBuffer,
+0x004ddf70,2,2,,no,,2,2,0,0,0,0,0,,,,,,,,,0x00066a1d 0x00075896,ctor_TextBuffer dtor_TextBuffer,0x004ddf78:TextBuffer
+0x004ddf78,30,30,,yes,TextBuffer,2,2,0,0,0,0,0,,,,,,,,,0x00066a16 0x0007588f,ctor_TextBuffer dtor_TextBuffer,
 0x004de008,31,31,,yes,Commandlet,2,2,0,0,0,0,0,,,,,,,,,0x00066b87 0x0007577f,ctor_Commandlet dtor_Commandlet,
 0x004de088,30,30,,yes,Package,3,3,0,0,0,0,0,,,,,,,,,0x00066cd8 0x0006da4f 0x000755ff,FUN_0006d520 ctor_Package dtor_Package,
 0x004de118,35,36,0x00360025,yes,Enum,3,3,0,0,0,0,0,,,,,,,,,0x00067eb1 0x000758e6 0x0007594f,FUN_00067ea0 ctor_Enum dtor_Enum,
@@ -482,7 +482,7 @@ table_va,table_slots,slots_run,stop,mapped,class,refs,installs,loads,lea,pushes,
 0x00517d10,30,30,,yes,SkinVertexBuffer,2,2,0,0,0,0,0,,,,,,,,,0x001ed0dc 0x001ed13f,ctor_SkinVertexBuffer dtor_SkinVertexBuffer,
 0x00517e88,5,5,,no,,2,2,0,0,0,0,0,,,,,,,,,0x001ed45a 0x001ef567,Core_UnTemplate FUN_001ed2e0,
 0x00517ff0,9,9,,no,,5,5,0,0,0,0,0,,,,,,,,,0x001f1f16 0x001f42f4 0x001f4362 0x001f4392 0x001f7024,Engine_UnRenderUtil FUN_001f1f10 FUN_001f42c0 FUN_001f4330 FUN_001f4390,
-0x00518080,18,18,,no,,1,1,0,0,0,0,0,,,,,,,,,0x001f4460,FUN_001f4450,
+0x00518080,18,18,,no,,1,1,0,0,0,0,0,,,,,,,,,0x001f4460,ctor_FSolidColorTexture,
 0x005180c8,15,15,,no,,2,2,0,0,0,0,0,,,,,,,,,0x001f44b3 0x001f5faa,FUN_001f44b0 FUN_001f5f70,
 0x00518104,7,7,,no,,1,1,0,0,0,0,0,,,,,,,,,0x001f5e5a,FUN_001f5e50,
 0x00518120,5,5,,no,,1,1,0,0,0,0,0,,,,,,,,,0x001f5eea,FUN_001f5ee0,

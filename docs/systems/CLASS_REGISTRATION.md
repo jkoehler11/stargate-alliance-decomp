@@ -1631,8 +1631,8 @@ before it is a question.
 | what the slot bodies are | tables | slots |
 |---|---|---|
 | `callee-file` | 41 | 525 |
-| `assert-only` | 12 | 160 |
-| `mapped-no-name` | 129 | 1412 |
+| `assert-only` | 9 | 95 |
+| `mapped-no-name` | 132 | 1477 |
 | `unmapped-only` | 42 | 372 |
 | `no-body` | 8 | 50 |
 
@@ -1643,8 +1643,8 @@ before it is a question.
 | the 86 representatives | families |
 |---|---|
 | `callee-file` | 10 |
-| `assert-only` | 8 |
-| `mapped-no-name` | 36 |
+| `assert-only` | 6 |
+| `mapped-no-name` | 38 |
 | `unmapped-only` | 29 |
 | `no-body` | 3 |
 

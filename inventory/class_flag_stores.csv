@@ -14,11 +14,11 @@ site,0x00047033,UObject_execInstanceVariable,"reader over `test DWORD PTR [edx+0
 site,0x000490a1,UObject_GotoState,"reader over `test DWORD PTR [eax+0x498],0x4000000`",boundary=map
 site,0x0004eb06,FUN_0004eae0,"reader over `test DWORD PTR [ecx+0x498],edi`",boundary=map
 site,0x00062535,FUN_00062520,"reader over `test DWORD PTR [edx+0x498],0x4000000`",boundary=map
-site,0x00062fd6,FUN_00062fc0,"reader over `test DWORD PTR [ecx+0x498],0x80000`",boundary=map
+site,0x00062fd6,UObject_FindFunction,"reader over `test DWORD PTR [ecx+0x498],0x80000`",boundary=map
 site,0x0006301c,UObject_FindFunctionChecked,"reader over `test DWORD PTR [ecx+0x498],0x80000`",boundary=map
 site,0x000630e2,FUN_000630b0,"reader over `test DWORD PTR [edx+0x498],0x40000`",boundary=map
 site,0x0006482c,UObject_ScriptConsoleExec,"reader over `test DWORD PTR [ecx+0x498],0x80000`",boundary=map
-site,0x00064f04,FUN_00064f00,"reader over `test BYTE PTR [esi+0x498],0x20`",boundary=map
+site,0x00064f04,UObject_LoadLocalized,"reader over `test BYTE PTR [esi+0x498],0x20`",boundary=map
 site,0x00067641,FUN_00067450,"reader over `test DWORD PTR [eax+0x498],0x8000`",boundary=map
 site,0x0006a293,FUN_0006a260,"reader over `test BYTE PTR [eax+0x498],0x4`",boundary=map
 site,0x0006a2dd,Core_UnObj,"reader over `test BYTE PTR [esi+0x498],0x4`",boundary=map
@@ -106,6 +106,7 @@ site,0x00173910,MeshEmitter_vt39,"load over `mov edi,DWORD PTR [ebp+0x498]`",bou
 site,0x00174477,MeshEmitter_vt39,"load over `mov edx,DWORD PTR [ebp+0x498]`",boundary=map
 site,0x00180180,ANavigationPoint_addReachSpecs,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x001802ce,ANavigationPoint_addReachSpecs,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
+site,0x001807cf,AFlyingPathNode_addReachSpecs,"load over `mov ecx,DWORD PTR [eax+0x498]`",boundary=map
 site,0x0018fe7d,FPathBuilder_undefinePaths,"load over `mov eax,DWORD PTR [ebp+0x498]`",boundary=map
 site,0x00190022,FUN_0018fef0,"load over `mov eax,DWORD PTR [ebx+0x498]`",boundary=map
 site,0x00192a08,-,"load over `mov eax,DWORD PTR [edx+0x498]`",boundary=pad
@@ -473,4 +474,4 @@ call,0x00324569,FUN_0003af60,flags argument 0x4,literal
 call,0x00324629,FUN_0003af60,flags argument 0x4,literal
 call,0x0032cc69,FUN_0003af60,flags argument 0xc,literal
 call,0x0032d9d9,FUN_0003af60,flags argument 0x8,literal
-census,-,-,sites=137; stores=13; calls_resolved=317; calls_total=545,no boot; image and committed corpus
+census,-,-,sites=138; stores=13; calls_resolved=317; calls_total=545,no boot; image and committed corpus

@@ -265,7 +265,7 @@ function_va,function_name,class,table_va,object_size,form,stack_args,returns_thi
 0x00073810,Core_UnObj,Object,0x004dd2a8,40,ctor,20,yes,,0x0007382c,0x00062ce0,class table installed after a call into the base constructor; the body returns this
 0x00062470,FUN_00062470,Object,0x004dd2a8,40,dtor,16,no,,0x0006248e,0x00062ce0,class table installed before any call; the body does not return this
 0x00063ee0,Core_UnObj,Object,0x004dd2a8,40,dtor,0,no,,0x00063ee8,0x00062ce0,class table installed before any call; the body does not return this
-0x000669e0,FUN_000669e0,TextBuffer,0x004ddf78,64,ctor,4,yes,,0x00066a14,0x00075820,class table installed after a call into the base constructor; the body returns this
+0x000669e0,ctor_TextBuffer,TextBuffer,0x004ddf78,64,ctor,4,yes,,0x00066a14,0x00075820,class table installed after a call into the base constructor; the body returns this
 0x00075870,dtor_TextBuffer,TextBuffer,0x004ddf78,64,dtor,0,no,,0x0007588d,0x00075820,class table installed before any call; the body does not return this
 0x00066b60,ctor_Commandlet,Commandlet,0x004de008,476,ctor,0,yes,,0x00066b85,0x00066b60,class table installed after a call into the base constructor; the body returns this
 0x00075760,dtor_Commandlet,Commandlet,0x004de008,476,dtor,0,no,,0x0007577d,0x00066b60,class table installed before any call; the body does not return this

@@ -567,7 +567,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x0051fa7c,plain-only,unclassified,9,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FUN_0026f480
 0x0051faa0,plain-only,installed-by-ctor,9,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers FUN_0026f480, FUN_00279400"
 0x0051fc18,named,ctor-and-dtor,46,TerrainMaterial,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_TerrainMaterial
-0x0051fcd0,named,ctor-and-dtor,30,TerrainSector,3,2,2,0,,0/3,,,,,,,callers-unnamed,"callers FUN_00273aa0, deleting_dtor_TerrainSector"
+0x0051fcd0,named,ctor-and-dtor,30,TerrainSector,3,2,2,0,,0/3,,,,,,,callers-unnamed,"callers ATerrainInfo_SetupSectors, deleting_dtor_TerrainSector"
 0x0051fda8,named,ctor-and-dtor,123,TerrainInfo,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_TerrainInfo
 0x0051ffd8,plain-only,installed-by-ctor,18,,1,7,15,7,0x0027bba0 0x0027bbd0 0x0027bc00,0/1,Texture,ctor,Texture,0x004cfba0,,,second-table,"its only caller class is Texture, whose own table is 0x004cfba0"
 0x00520248,plain-only,installed-by-ctor,15,,1,1,1,0,,0/1,Cubemap,ctor,Cubemap,0x005205c8,,,second-table,"its only caller class is Cubemap, whose own table is 0x005205c8"
@@ -619,7 +619,7 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x0052e298,named,ctor-and-dtor,124,MasterServerLink,2,3,3,0,,0/2,MasterServerUplink|ServerQueryClient,dtor,MasterServerLink,0x0052e298,,class,control-class,"2 caller class(es), dca MasterServerLink"
 0x0052e488,named,ctor-and-dtor,124,ServerQueryClient,2,2,2,0,,0/2,MasterServerClient,dtor,MasterServerClient,0x0052e678,,descendant,control-descendant,"1 caller class(es), dca MasterServerClient"
 0x0052e678,named,ctor-and-dtor,124,MasterServerClient,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_MasterServerClient
-0x0052eb78,plain-only,installed-by-ctor,7,,1,1,2,0,,0/1,,,,,,,callers-unnamed,callers FUN_002c7d50
+0x0052eb78,plain-only,installed-by-ctor,7,,1,1,2,0,,0/1,,,,,,,callers-unnamed,callers AServerQueryClient_Init
 0x0052ef14,plain-only,installed-by-ctor,8,,1,1,2,0,,0/1,,,,,,,callers-unnamed,callers IpDrv_MasterServerUplink
 0x0052ef34,plain-only,installed-by-ctor,8,,1,2,2,0,,0/1,,,,,,,callers-unnamed,"callers FUN_002cd2e0, IpDrv_MasterServerUplink"
 0x0052ef54,plain-only,installed-by-ctor,8,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers IpDrv_MasterServerUplink

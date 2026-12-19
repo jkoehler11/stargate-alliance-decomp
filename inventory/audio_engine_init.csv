@@ -15,7 +15,7 @@ dispatch,0x001213ee,+0xc -> 0x00032090 deleting_dtor_XBoxAudioSubsystem,slot 3 o
 dispatch,0x00121484,+0x80,slot 32 of the object built into +0x3c
 clear,0x001213f1,+0x34,the field is zeroed on the failure path
 call,0x0012137d,FUN_000572b0,6 bytes
-call,0x00121383,FUN_000567d0,83 bytes
+call,0x00121383,ParseParam,83 bytes
 call,0x00121399,FUN_00018050,38 bytes
 call,0x0012139f,Core_UnObj,379 bytes
 call,0x001213b5,Core_UnObjBas,131 bytes
