@@ -26006,3 +26006,13 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   properties are written.
 - **Checked.** All 1,576 pairs of a class and a property in the nine shipped checkpoints are `persistent`.
 - **Corrected.** `docs/NATIVE_PROPERTIES.md` read the field as a switch between a text and a binary stream.
+
+### Execution notes (2026-12-19, PLAN 4.8: moved members, and a loading bar)
+
+- **The change.** `tools/symbolic-body.py` models inline copies of unknown length, loops tested at their other end, and bit masks that look
+  like addresses. `tools/stock-logic-match.py` has a third verdict, `same, other layout`, and writes the moves to
+  `inventory/stock_logic_layout.csv`.
+- **Measured.** 1,195 of 2,397 pairs do the same (976 of 2,368 before). 205 have no evidence of any kind (302 before).
+- **Found.** A loading bar drawn while packages are read, arrays that grow by 4 spare elements for 32, and a `CanSee` that takes any actor.
+- **Names.** 30 more: **10,993 of 17,033 (64.54%)**.
+- **Controls.** With the known partners hidden the links are right 66 times and wrong 0 times; 15 of 15 C library functions agree.

@@ -11,15 +11,15 @@ A third, of what the bodies do, is in [the section after it](#which-bodies-do-th
 
 ## The result
 
-2,368 functions of the game have a known counterpart in 3236. Three comparisons look at them, each at what the one before cannot see:
+2,397 functions of the game have a known counterpart in 3236. Three comparisons look at them, each at what the one before cannot see:
 
-* **Constants.** 862 hold something to compare. 141 differ in a string or a float, 8 are emptied (they only return here and
-  have a body in 3236), 713 agree.
-* **Fields.** Of the 1,506 without a constant, 462 use the same object fields and 87 do not.
-* **Logic.** 976 functions do the same as in 3236 on every path that was followed. That settles 655 of the 957 that neither constants nor
+* **Constants.** 872 hold something to compare. 142 differ in a string or a float, 8 are emptied (they only return here and
+  have a body in 3236), 722 agree.
+* **Fields.** Of the 1,525 without a constant, 465 use the same object fields and 88 do not.
+* **Logic.** 1,195 functions do the same as in 3236 on every path that was followed. That settles 767 of the 972 that neither constants nor
   fields could decide.
 
-**302 stay open.** They have no constants, no fields and no proof.
+**205 stay open.** They have no constants, no fields and no proof.
 
 **`agrees` does not mean unchanged; only `same` in the logic comparison says that.** Between two stock builds the rule sees 11 to 43 functions out of two thousand or more whose
 instructions differ, so most changes leave these constants alone. A `differs` is worth reading; an `agrees` is not a licence to
@@ -74,23 +74,23 @@ exception label, from a slot of the render interface, from a call in a proven bo
 <!-- generated:stock-native-diff -->
 | verdict | functions |
 |---|---:|
-| agrees | 713 |
-| differs | 141 |
+| agrees | 722 |
+| differs | 142 |
 | emptied | 8 |
 | filled | 0 |
-| no evidence | 1506 |
-| **paired** | **2368** |
+| no evidence | 1525 |
+| **paired** | **2397** |
 
 | compared | agrees | differs | emptied | filled | no evidence |
 |---|---:|---:|---:|---:|---:|
-| the game against 3204 | 710 | 142 | 8 | 0 | 1504 |
-| the game against 3236 | 711 | 141 | 8 | 0 | 1504 |
-| the game against 3270 | 709 | 145 | 8 | 0 | 1502 |
-| the game against 3323 | 705 | 148 | 8 | 0 | 1503 |
-| the game against 3339 | 702 | 151 | 8 | 0 | 1503 |
-| the game against 3355 | 701 | 152 | 8 | 0 | 1503 |
-| the game against 3369 | 700 | 153 | 8 | 0 | 1503 |
-| the game against 3236, the function next in size | 14 | 1067 | 8 | 1 | 1277 |
+| the game against 3204 | 719 | 143 | 8 | 0 | 1523 |
+| the game against 3236 | 720 | 142 | 8 | 0 | 1523 |
+| the game against 3270 | 718 | 146 | 8 | 0 | 1521 |
+| the game against 3323 | 714 | 149 | 8 | 0 | 1522 |
+| the game against 3339 | 711 | 152 | 8 | 0 | 1522 |
+| the game against 3355 | 710 | 153 | 8 | 0 | 1522 |
+| the game against 3369 | 709 | 154 | 8 | 0 | 1522 |
+| the game against 3236, the function next in size | 14 | 1078 | 8 | 1 | 1295 |
 | stock 3236 against 3204, changed code | 1140 | 13 | 0 | 0 | 1186 |
 | stock 3236 against 3204, unchanged code | 460 | 0 | 0 | 0 | 3003 |
 | stock 3236 against 3270, changed code | 1090 | 11 | 0 | 0 | 1123 |
@@ -107,7 +107,7 @@ exception label, from a slot of the render interface, from a call in a proven bo
 | `differs` by | on both sides | only in the game | only in 3236 |
 |---|---:|---:|---:|
 | string | 27 | 56 | 21 |
-| float | 22 | 16 | 9 |
+| float | 22 | 17 | 9 |
 
 | floats in 3236 | floats here | functions |
 |---|---|---|
@@ -135,7 +135,7 @@ Filled: none.
 
 Most bodies have no constant of their own, but nearly all touch their object. `tools/stock-field-diff.py` follows `this` through a body
 and names every offset it reads or writes (`docs/CLASS_LAYOUT.md`), in each build with that build's own layout. A field that moved
-keeps its name. 1,649 of the pairs are methods of a class both builds lay out: **772 use the same fields, 194 do not, 683 show none.**
+keeps its name. 1,665 of the pairs are methods of a class both builds lay out: **779 use the same fields, 196 do not, 690 show none.**
 
 What it adds to the list above:
 
@@ -153,25 +153,25 @@ Limits: the trace loses an object that comes from an argument, a global or a cal
 without a frame pointer. `agrees` means the same fields, not the same logic. Differences in a `noexport` class are not counted, because its offsets
 are unsure.
 
-Controls: the next function of the same class agrees on three fields or more in 26 cases, the right one in 331. Stock code
+Controls: the next function of the same class agrees on three fields or more in 26 cases, the right one in 336. Stock code
 that is the same in two builds almost never differs. This comparison cannot tell the neighbouring builds apart.
 
 <!-- generated:stock-field-diff -->
 | by constants | fields agree | fields differ | no field evidence |
 |---|---:|---:|---:|
-| agrees | 277 | 62 | 103 |
+| agrees | 281 | 63 | 104 |
 | differs | 33 | 41 | 24 |
 | emptied | 0 | 4 | 1 |
-| no evidence | 462 | 87 | 555 |
-| **all** | **772** | **194** | **683** |
+| no evidence | 465 | 88 | 561 |
+| **all** | **779** | **196** | **690** |
 
 | compared | agrees | of them on 3 fields or more | differs | no evidence |
 |---|---:|---:|---:|---:|
-| the game against 3204 | 771 | 331 | 195 | 681 |
-| the game against 3236 | 772 | 331 | 194 | 681 |
-| the game against 3270 | 772 | 331 | 194 | 681 |
-| the game against 3369 | 769 | 328 | 197 | 681 |
-| the game against 3236, the next function of the class | 192 | 26 | 641 | 631 |
+| the game against 3204 | 778 | 336 | 197 | 688 |
+| the game against 3236 | 779 | 336 | 196 | 688 |
+| the game against 3270 | 779 | 336 | 196 | 688 |
+| the game against 3369 | 776 | 333 | 199 | 688 |
+| the game against 3236, the next function of the class | 193 | 26 | 649 | 638 |
 | stock 3236 against 3204, changed code | 43 | 32 | 19 | 7 |
 | stock 3236 against 3204, unchanged code | 1435 | 699 | 2 | 1825 |
 | stock 3236 against 3270, changed code | 32 | 22 | 7 | 6 |
@@ -179,7 +179,7 @@ that is the same in two builds almost never differs. This comparison cannot tell
 | stock 3236 against 3369, changed code | 85 | 67 | 39 | 27 |
 | stock 3236 against 3369, unchanged code | 1375 | 645 | 0 | 1807 |
 
-Fields only the game declares, in functions 3236 has: 69 fields, 40 functions.
+Fields only the game declares, in functions 3236 has: 69 fields, 41 functions.
 
 | class | fields | used in |
 |---|---|---|
@@ -190,7 +190,7 @@ Fields only the game declares, in functions 3236 has: 69 fields, 40 functions.
 | `Emitter` | `GlobalScale` | `UParticleEmitter_SpawnParticle`, `UParticleEmitter_UpdateParticles` |
 | `GUIButton` | `TextAlignment` | `UGUIButton_Draw` |
 | `GUIComponent` | `ColorFrame`, `ComponentColor`, `LoopAnimation`, `SavedCanvasStateDepth`, `bOverrideStyle`, `echoColorFrame`, `echoMotionFrame`, `echoSizeFrame` | `UGUIButton_Draw`, `UGUIComponent_PreDraw`, `UGUIController_NativePostRender`, `UGUIImage_Draw`, `UGUILabel_Draw`, `UGUIMultiComponent_Draw`, `UGUIPanel_Draw` |
-| `GUIController` | `ControllerId`, `ControllerMask`, `DeleteStack`, `IdleSeconds`, `JoyDeadZone`, `MaxIdleSeconds`, `NumRepeats`, `OverlayFadePercent`, `RestartSeconds`, `TopControl`, `bAttractEnabled`, `bHideMouseCursor` | `UGUIController_DesignKeyEvent`, `UGUIController_NativeKeyEvent`, `UGUIController_NativePostRender`, `UGUIController_NativePreRender`, `UGUIController_NativeTick` |
+| `GUIController` | `ControllerId`, `ControllerMask`, `DeleteStack`, `IdleSeconds`, `JoyDeadZone`, `MaxIdleSeconds`, `NumRepeats`, `OverlayFadePercent`, `RestartSeconds`, `TopControl`, `bAttractEnabled`, `bHideMouseCursor` | `UGUIController_DesignKeyEvent`, `UGUIController_NativeKeyEvent`, `UGUIController_NativePostRender`, `UGUIController_NativePreRender`, `UGUIController_NativeTick`, `UGUIController_ShowProperties` |
 | `GUIHorzList` | `bCenterVisibleElements` | `UGUIHorzList_Draw` |
 | `GUIImage` | `U`, `UL`, `V`, `VL` | `UGUIImage_Draw` |
 | `GUILabel` | `ActualTextFont`, `ScaleX`, `ScaleY`, `TextLinesOffset` | `UGUILabel_Draw` |
@@ -204,7 +204,7 @@ Fields only the game declares, in functions 3236 has: 69 fields, 40 functions.
 | `PlayerReplicationInfo` | `PawnName` | `APlayerReplicationInfo_GetOptimizedRepList` |
 | `SceneManager` | `bTickOneMore` | `ASceneManager_Tick` |
 
-Fields only 3236 declares, gone from functions the game has: 81 fields, 54 functions.
+Fields only 3236 declares, gone from functions the game has: 81 fields, 55 functions.
 
 | class | fields | used in |
 |---|---|---|
@@ -212,7 +212,7 @@ Fields only 3236 declares, gone from functions the game has: 81 fields, 54 funct
 | `GUICheckBoxButton` | `CheckedOverlay`, `bAllOverlay` | `UGUICheckBoxButton_Draw` |
 | `GUIComponent` | `ContextMenu`, `DropState`, `FontScale`, `LastMenuState`, `MouseOffset`, `__OnDragOver__Delegate`, `__OnEndDrag__Delegate`, `__OnHover__Delegate`, `__OnRendered__Delegate`, `bBoundToParent`, `bDropSource`, `bDropTarget`, `bNeverScale`, `bRequiresStyle`, `bScaleToParent` | `UGUIButton_Draw`, `UGUICheckBoxButton_Draw`, `UGUIComponent_Draw`, `UGUIComponent_MouseHover`, `UGUIComponent_MouseMove`, `UGUIComponent_MousePressed`, `UGUIComponent_MouseReleased`, `UGUIComponent_PreDraw`, `UGUIComponent_SetAdjustedDims`, `UGUIController_DesignKeyEvent`, `UGUIController_LookUnderCursor`, `UGUIController_MousePressed`, `UGUIController_MouseReleased`, `UGUIController_NativeKeyEvent`, `UGUIEditBox_Draw`, `UGUIHorzList_Draw`, `UGUIImage_Draw`, `UGUILabel_Draw`, `UGUIMultiColumnListHeader_Draw`, `UGUIMultiColumnListHeader_PreDraw`, `UGUIMultiComponent_PreDraw`, `UGUIPanel_Draw`, `UGUIProgressBar_Draw`, `UGUIScrollText_Draw`, `UGUIScrollText_PreDraw`, `UGUIScrollText_execGetWordUnderCursor`, `UGUITabButton_Draw`, `UGUITabControl_Draw`, `UGUITabControl_PreDraw`, `UGUITitleBar_PreDraw`, `UGUIVertList_Draw`, `UGUIVertList_PreDraw` |
 | `GUIContextMenu` | `ItemIndex`, `SelectionStyle` | `UGUIController_NativeKeyEvent` |
-| `GUIController` | `ContextMenu`, `DesignerMenu`, `DropSource`, `DropTarget`, `MouseCursorBounds`, `MouseOver`, `bFixedMouseSize`, `bModulateStackedMenus` | `UGUIComponent_MouseReleased`, `UGUIController_CreatePropertyWindow`, `UGUIController_DesignKeyEvent`, `UGUIController_LookUnderCursor`, `UGUIController_MouseReleased`, `UGUIController_NativeKeyEvent`, `UGUIController_NativePostRender`, `UGUIController_NativePreRender`, `UGUIController_NativeTick`, `UGUIPage_NativeKeyEvent` |
+| `GUIController` | `ContextMenu`, `DesignerMenu`, `DropSource`, `DropTarget`, `MouseCursorBounds`, `MouseOver`, `bFixedMouseSize`, `bModulateStackedMenus` | `UGUIComponent_MouseReleased`, `UGUIController_CreatePropertyWindow`, `UGUIController_DesignKeyEvent`, `UGUIController_LookUnderCursor`, `UGUIController_MouseReleased`, `UGUIController_NativeKeyEvent`, `UGUIController_NativePostRender`, `UGUIController_NativePreRender`, `UGUIController_NativeTick`, `UGUIController_ShowProperties`, `UGUIPage_NativeKeyEvent` |
 | `GUIFont` | `FallBackRes`, `NormalXRes`, `bScaled` | `UGUIFont_execGetFont` |
 | `GUIImage` | `DropShadow`, `DropShadowX`, `DropShadowY`, `ImageColor`, `X1`, `X2`, `X3`, `Y1`, `Y2`, `Y3` | `UGUIImage_Draw` |
 | `GUILabel` | `FocusedTextColor`, `HilightColor`, `HilightOffsetX`, `HilightOffsetY`, `ShadowColor`, `ShadowOffsetX`, `ShadowOffsetY` | `UGUILabel_Draw` |
@@ -245,64 +245,122 @@ of the two bodies calls.
 **`not shown` is no evidence of a change.** The two compilers inline differently, and large bodies have too many paths. Bodies that came out
 unequal still show real changes when read:
 
-* An animation channel takes 160 bytes; in 3236 it takes 112 (`USkeletalMeshInstance_IsAnimLooping`, `_AnimStopLooping`).
+* **Arrays grow in smaller steps.** Both builds add three eighths when an array is full. 3236 then adds 32 elements more, the game 4.
+  The inlined growth code stands at 818 places in the game, always with 4, and at 173 places in 3236, always with 32.
+* **Every archive read is counted**, for a loading bar (next section).
+* **`Controller.CanSee` takes any actor.** A pawn goes through the sight check as in 3236, anything else through a line-of-sight check.
+* `UStructProperty_SerializeItem` stores a struct property by property from package version 118 on. 3236 asks for licensee version 28.
+* `UObject_execLetBool` marks the object for the checkpoint when the variable is `persistent` (`CHECKPOINTS.md`).
+* `UMatAction`, `UMatSubAction` and `AInterpolationPoint` do not call `ASceneManager_PreparePath` after an edit, as 3236 does.
 * `UPlayer_Serialize` and `UMesh_Serialize` write nothing to a save-game archive, which 3236 does not have (`CHECKPOINTS.md`).
 * `UVertexStreamUV_Serialize` cannot read the format of packages older than version 75 any more.
 * `AActor_Spawned` is empty in 3236. Here it marks the object for the checkpoint.
 
+**`same, other layout`** means equal once an array element has another size, or a C++ member or method slot that the scripts do not
+declare stands elsewhere. Every such move has one partner in all bodies of its class; a body that contradicts the others counts as `not shown`.
+So the proofs measure layouts that no script shows: an animation channel takes 160 bytes for 112, the movement data of a
+sequence 100 for 88, and `UNetConnection` is about 4 KB larger. The table below has them all.
+
 **It names functions.** A body that does the same calls the same functions, so a call to a function without a partner gives it one.
-220 functions were linked this way and 111 of them have a name from it, among them `FOutputDevice_Log`, `UObject_FindFunction`,
-`AController_LineOfSightTo` and `APawn_PickWallAdjust`. 89 have no plain name in 3236: operators, destructors and internal functions.
+277 functions were linked this way and 141 of them have a name from it, among them `FOutputDevice_Log`, `UObject_FindFunction`,
+`AController_LineOfSightTo` and `APawn_PickWallAdjust`. 113 have no plain name in 3236: operators, destructors and internal functions.
 
 Limits: loops are compared for two rounds. A store through one pointer is taken not to change what another reads before the next call.
 A local that is passed by address is compared by its first word.
 
 Controls:
 
-* With every known partner hidden, the links find 53 of them and get none wrong.
-* 12 linked functions belong to the C library, which the map identified by signatures. All 12 agree.
-* The next function of the class comes out the same 37 times in 1,941. Those seen are functions with one body, such as
+* With every known partner hidden, the links find 66 of them and get none wrong.
+* 15 linked functions belong to the C library, which the map identified by signatures. All 15 agree.
+* The next function of the class comes out the same 41 times in 1,941. Those seen are functions with one body, such as
   `execIntConst` and `execFloatConst`, and mirror images that call different helpers without a name.
 * Of 145 pairs with different constants one comes out the same, `UIceTexture_Destroy`. There the constants were wrong: the reader ran on into
   the next function of the DLL.
 
 <!-- generated:stock-logic-match -->
-| before this | same | same, loops for two rounds | not shown |
-|---|---:|---:|---:|
-| constants agree | 78 | 13 | 622 |
-| constants differ | 2 | 0 | 147 |
-| no constants, fields agree | 210 | 17 | 235 |
-| no constants, fields differ | 1 | 0 | 86 |
-| neither | 628 | 27 | 302 |
-| **all** | 919 | 57 | 1392 |
+| before this | same | same, loops for two rounds | same, other layout | not shown |
+|---|---:|---:|---:|---:|
+| constants agree | 118 | 23 | 5 | 576 |
+| constants differ | 2 | 0 | 0 | 148 |
+| no constants, fields agree | 225 | 48 | 4 | 188 |
+| no constants, fields differ | 1 | 1 | 1 | 85 |
+| neither | 687 | 54 | 26 | 205 |
+| **all** | 1033 | 126 | 36 | 1202 |
 
 | not shown because | pairs |
 |---|---:|
-| unequal | 816 |
-| too many paths | 236 |
-| stack not followed | 179 |
-| instruction not modelled | 137 |
-| switch | 24 |
+| unequal | 665 |
+| too many paths | 283 |
+| stack not followed | 183 |
+| instruction not modelled | 46 |
+| switch | 25 |
 
 | control | right | wrong | not shown |
 |---|---:|---:|---:|
-| links with the known partners hidden | 53 | 0 |  |
+| links with the known partners hidden | 66 | 0 |  |
 | the next function of the class, over three steps |  | 7 |  |
-| the next function of the class, three steps or fewer |  | 30 | 1904 |
+| the next function of the class, three steps or fewer |  | 34 | 1900 |
+| of these two, only with another layout |  | 4 |  |
 | pairs whose constants differ |  | 1 | 144 |
-| linked C library functions, against their signature | 12 | 0 |  |
+| linked C library functions, against their signature | 15 | 0 |  |
 
-| functions linked by a call from a proven body | 220 |
+| functions linked by a call from a proven body | 277 |
 |---|---:|
-| named | 111 |
-| no stock name | 89 |
-| keeps its label | 13 |
-| refused: name taken | 7 |
+| named | 141 |
+| no stock name | 113 |
+| keeps its label | 15 |
+| refused: name taken | 8 |
+
+| what | class | the game | 3236 | bodies |
+|---|---|---:|---:|---:|
+| element size |  | 80 | 68 | 1 |
+| element size |  | 100 | 88 | 1 |
+| element size |  | 160 | 112 | 12 |
+| member | `Level` | 268 | 260 | 1 |
+| member | `Linker` | 136 | 132 | 1 |
+| member | `Linker` | 140 | 136 | 1 |
+| member | `Linker` | 144 | 140 | 1 |
+| member | `LinkerLoad` | 1104 | 1100 | 1 |
+| member | `LinkerSave` | 256 | 248 | 1 |
+| member | `NetConnection` | 108 | 112 | 2 |
+| member | `NetConnection` | 192 | 188 | 1 |
+| member | `NetConnection` | 216 | 212 | 4 |
+| member | `NetConnection` | 20252 | 16128 | 1 |
+| member | `NetConnection` | 20276 | 16152 | 1 |
+| member | `SkeletalMeshInstance` | 460 | 444 | 1 |
+| member | `StaticMesh` | 276 | 248 | 1 |
+| member | `StaticMesh` | 280 | 252 | 1 |
+| member | `StaticMesh` | 288 | 260 | 1 |
+| slot | `actor` | 118 | 109 | 2 |
+| slot | `actor` | 119 | 110 | 2 |
+| slot | `controller` | 118 | 109 | 1 |
+| slot | `guicontroller` | 38 | 35 | 1 |
+| slot | `guimulticomponent` | 62 | 55 | 1 |
 <!-- /generated:stock-logic-match -->
+
+## The boot loading bar
+
+The game draws a loading bar from inside the code that reads packages. 3236 has nothing like it.
+
+The nine functions that read a number from an archive add its size to a counter (`0x5fbe00`). 198 functions call them, and three more bodies have
+the counter in place. After adding, they call `0x122e0` unless the low 16 bits of the counter are zero. That test looks inverted:
+it was probably meant to call once every 64 KB, and it calls almost every time.
+
+`0x122e0` counts its own calls and does nothing 4,095 times out of 4,096. The other time it
+
+1. creates a Direct3D device of 640 x 480, locks the back buffer and moves the bar's length on by one, starting over at 300,
+2. fills that many pixels in two rows, from column 93 and row 155, in dark blue,
+3. swaps, asks the console to keep the picture and releases the device.
+
+It stops for good when the byte at `0x5d65e4` is set. `LoadMap` sets it when the map `Entry` has loaded, and so does the engine's exit. So the bar
+belongs to the boot, before the engine has a renderer. Column and row come from the write address with a line of 2,560 bytes.
+
+The logic comparison leaves the counter out, because it would hide everything behind the first read of each `Serialize`.
 
 ## What is left
 
-* 302 pairs have no constants, no fields and no proof. Most came out unequal, so they have to be read one by one.
+* 205 pairs have no constants, no fields and no proof. 170 came out unequal. Many are string functions, where one compiler has the
+  string's own helpers in place.
 * Functions without a stock name are not in the table. Perception's own functions are among them.
 * Most of the renderer's own functions: `D3DDrv.dll` labels few of the functions below the interface, such as the pixel-shader and
   texture-cache code.

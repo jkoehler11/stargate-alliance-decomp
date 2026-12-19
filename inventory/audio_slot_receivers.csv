@@ -45,9 +45,9 @@ site_va,slot,reg,function,function_va,defining_va,bytes,form,source,base,disp,va
 0x0012a753,31,edx,,0x00000000,,68 f3 0f 11 44 24 5c f3 0f 11 44 24 60 f3 0f 11 44 24 64 8b 10 51 8b c8,,not-a-boundary,,,,,0,0,no,none,,,,
 0x0013243b,31,edx,GameEngine_vt61,0x001323c0,0x0013242b,8b 16,"mov edx,[esi]",object-head,esi,,,,0,33,yes,agree,call   DWORD PTR [edx+0x7c],field,0x001323df,esi
 0x0013244b,31,eax,GameEngine_vt61,0x001323c0,0x00132449,8b 01,"mov eax,[ecx]",object-head,ecx,,,,0,38,yes,agree,call   DWORD PTR [eax+0x7c],field,0x00132446,ecx
-0x0013352e,31,edx,FUN_00133250,0x00133250,0x00133527,8b 55 00,"mov edx,[ebp]",stack,ebp,+0x0,,,0,214,yes,agree,call   DWORD PTR [edx+0x7c],frame,,ebp
-0x0013389e,31,edx,FUN_00133250,0x00133250,0x00133897,8b 55 00,"mov edx,[ebp]",stack,ebp,+0x0,,,0,444,yes,agree,call   DWORD PTR [edx+0x7c],frame,,ebp
-0x00133a31,31,edx,FUN_00133250,0x00133250,0x00133a2a,8b 55 00,"mov edx,[ebp]",stack,ebp,+0x0,,,0,548,yes,agree,call   DWORD PTR [edx+0x7c],frame,,ebp
+0x0013352e,31,edx,UGameEngine_Draw,0x00133250,0x00133527,8b 55 00,"mov edx,[ebp]",stack,ebp,+0x0,,,0,214,yes,agree,call   DWORD PTR [edx+0x7c],frame,,ebp
+0x0013389e,31,edx,UGameEngine_Draw,0x00133250,0x00133897,8b 55 00,"mov edx,[ebp]",stack,ebp,+0x0,,,0,444,yes,agree,call   DWORD PTR [edx+0x7c],frame,,ebp
+0x00133a31,31,edx,UGameEngine_Draw,0x00133250,0x00133a2a,8b 55 00,"mov edx,[ebp]",stack,ebp,+0x0,,,0,548,yes,agree,call   DWORD PTR [edx+0x7c],frame,,ebp
 0x001375b5,31,edx,Engine_UnGame,0x00136e60,0x001375b1,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,491,yes,agree,call   DWORD PTR [edx+0x7c],field,0x0013759c,ecx
 0x00139174,31,edx,Engine_UnGame,0x00139030,0x0013916d,8b 10,"mov edx,[eax]",object-head,eax,,,,0,101,yes,agree,call   DWORD PTR [edx+0x7c],call-result,0x00139165,eax
 0x00139b3c,31,edx,Engine_UnGame,0x00139030,0x00139b39,8b 11,"mov edx,[ecx]",object-head,ecx,,,,0,813,yes,agree,call   DWORD PTR [edx+0x7c],field,0x00139b36,ecx

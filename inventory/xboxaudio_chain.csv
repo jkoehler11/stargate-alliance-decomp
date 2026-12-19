@@ -306,7 +306,7 @@ slot31,0x00000000,,0,,.text,0x000c2d06,call [edx+0x7c],0x004d2274,XBoxAudioSubsy
 slot31,0x00000000,,0,,.text,0x000c32c2,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x000c62a0,AActor_IsOverlapping,1270,Engine,.text,0x000c6315,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x000c62a0,AActor_IsOverlapping,1270,Engine,.text,0x000c6326,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x000d41e0,FUN_000d41e0,505,,.text,0x000d431c,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x000d41e0,AActor_SetCollision,505,Engine,.text,0x000d431c,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x000dbef0,FUN_000dbef0,171,,.text,0x000dbf79,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00000000,,0,,.text,0x000dbfd7,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x000e1a90,ProceduralSound_vt31,34,Engine,.text,0x000e1aa2,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
@@ -398,7 +398,7 @@ slot31,0x002f6050,FUN_002f6050,65,,.text,0x002f6061,call [eax+0x7c],0x004d2274,X
 slot31,0x002f60c0,UGUIController_Destroy,71,Gui,.text,0x002f60d1,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x002f7360,FUN_002f7360,232,,.text,0x002f73de,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x002f7c90,UGUIController_execResetDesigner,99,Gui,.text,0x002f7cc1,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
-slot31,0x002f98c0,FUN_002f98c0,81,,.text,0x002f98ef,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
+slot31,0x002f98c0,UGUIController_ShowProperties,81,Gui,.text,0x002f98ef,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x002fdcf0,GUIController_vt35,1800,Gui,.text,0x002fded0,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,also dispatches +0x88
 slot31,0x003077c0,FUN_003077c0,228,,.text,0x0030787b,call [eax+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,
 slot31,0x00308cc0,Gui_UnUIXInteraction,701,Gui,.text,0x00308f53,call [edx+0x7c],0x004d2274,XBoxAudioSubsystem +0x7c,outside,

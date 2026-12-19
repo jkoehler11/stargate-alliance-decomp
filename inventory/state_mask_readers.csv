@@ -258,7 +258,7 @@ site,0x0004c6b0,UObject_ProcessEvent,0x8a,WORD,movzx,load,"movzx ecx,WORD PTR [e
 site,0x0004c70c,UObject_ProcessEvent,0x80,DWORD,mov,load,"mov eax,DWORD PTR [ebx+0x80]  (ProbeMask.lo)",aligned
 site,0x0004eb1e,FUN_0004eae0,0x8c,DWORD,call,vtable,call DWORD PTR [eax+0x8c]  (IgnoreMask.hi),aligned
 site,0x0004ec35,FUN_0004ebd0,0x8c,DWORD,call,vtable,call DWORD PTR [edx+0x8c]  (IgnoreMask.hi),aligned
-site,0x0004f2bf,FUN_0004f260,0x94,DWORD,call,vtable,call DWORD PTR [edx+0x94]  (LabelTableOffset),aligned
+site,0x0004f2bf,UStruct_StructCompare,0x94,DWORD,call,vtable,call DWORD PTR [edx+0x94]  (LabelTableOffset),aligned
 site,0x0004fbb4,-,0x88,DWORD,mov,load,"mov edx,DWORD PTR [ecx+0x88]  (IgnoreMask.lo)",unmapped
 site,0x0004fc04,-,0x88,DWORD,mov,load,"mov edx,DWORD PTR [ecx+0x88]  (IgnoreMask.lo)",unmapped
 site,0x0004fe2a,Core_UnLinker,0x88,DWORD,mov,load,"mov edi,DWORD PTR [esi+0x88]  (IgnoreMask.lo)",aligned
@@ -643,7 +643,7 @@ site,0x000c5e27,APawn_PostNetReceiveLocation,0x80,BYTE,cmp,compare,"cmp BYTE PTR
 site,0x000c5e6c,APawn_PostNetReceiveLocation,0x82,BYTE,cmp,compare,"cmp BYTE PTR [esi+0x82],0x2  (?)",aligned
 site,0x000c664d,AActor_IsOverlapping,0x94,DWORD,call,vtable,call DWORD PTR [edx+0x94]  (LabelTableOffset),aligned
 site,0x000c6753,AActor_IsOverlapping,0x94,DWORD,call,vtable,call DWORD PTR [edx+0x94]  (LabelTableOffset),aligned
-site,0x000c6fc4,FUN_000c6f80,0x94,DWORD,mov,load,"mov edx,DWORD PTR [eax+0x94]  (LabelTableOffset)",aligned
+site,0x000c6fc4,AActor_ClearRenderData,0x94,DWORD,mov,load,"mov edx,DWORD PTR [eax+0x94]  (LabelTableOffset)",aligned
 site,0x000c708f,Engine_UnActor,0x8c,DWORD,movss,float,"movss xmm0,DWORD PTR [esi+0x8c]  (IgnoreMask.hi)",aligned
 site,0x000c70ac,Engine_UnActor,0x8c,DWORD,comiss,float,"comiss xmm0,DWORD PTR [esi+0x8c]  (IgnoreMask.hi)",aligned
 site,0x000c70b9,Engine_UnActor,0x90,DWORD,movss,float,"movss xmm0,DWORD PTR [esi+0x90]  (StateFlags)",aligned
@@ -698,7 +698,7 @@ site,0x000d3a41,AController_GetOptimizedRepList,0x90,DWORD,mov,store,"mov DWORD 
 site,0x000d3acd,AController_GetOptimizedRepList,0x90,DWORD,mov,store,"mov DWORD PTR [eax+0x90],0x1  (StateFlags)",aligned
 site,0x000d3d38,AController_GetOptimizedRepList,0x90,DWORD,mov,store,"mov DWORD PTR [eax+0x90],0x1  (StateFlags)",aligned
 site,0x000d408e,AInventory_GetOptimizedRepList,0x82,BYTE,cmp,compare,"cmp BYTE PTR [ebx+0x82],0x4  (?)",aligned
-site,0x000d4392,FUN_000d41e0,0x80,BYTE,mov,load,"mov cl,BYTE PTR [esi+0x80]  (ProbeMask.lo)",aligned
+site,0x000d4392,AActor_SetCollision,0x80,BYTE,mov,load,"mov cl,BYTE PTR [esi+0x80]  (ProbeMask.lo)",aligned
 site,0x000d5e60,WeaponAttachment_vt30,0x82,BYTE,cmp,compare,"cmp BYTE PTR [esi+0x82],0x4  (?)",aligned
 site,0x000d5ff6,Ammunition_vt30,0x82,BYTE,cmp,compare,"cmp BYTE PTR [esi+0x82],0x4  (?)",aligned
 site,0x000d60fe,Powerups_vt30,0x82,BYTE,cmp,compare,"cmp BYTE PTR [esi+0x82],0x4  (?)",aligned
@@ -2644,12 +2644,12 @@ site,0x00209292,FUN_00209240,0x80,DWORD,movss,float,"movss xmm1,DWORD PTR [edi+0
 site,0x002092c1,FUN_00209240,0x8c,BYTE,test,bit-test,"test BYTE PTR [eax+0x8c],0x1  (IgnoreMask.hi)",aligned
 site,0x002092ca,FUN_00209240,0x94,DWORD,mov,load,"mov edx,DWORD PTR [eax+0x94]  (LabelTableOffset)",aligned
 site,0x002092fa,FUN_002092e0,0x90,DWORD,mov,load,"mov ecx,DWORD PTR [eax+0x90]  (StateFlags)",aligned
-site,0x00209430,FUN_00209390,0x80,DWORD,movss,float,"movss DWORD PTR [edi+0x80],xmm0  (ProbeMask.lo)",aligned
-site,0x0020943e,FUN_00209390,0x84,DWORD,movss,float,"movss DWORD PTR [edi+0x84],xmm0  (ProbeMask.hi)",aligned
-site,0x00209458,FUN_00209390,0x90,DWORD,mov,store,"mov DWORD PTR [eax+0x90],ecx  (StateFlags)",aligned
-site,0x0020945e,FUN_00209390,0x8c,DWORD,and,store,"and DWORD PTR [eax+0x8c],0xfffffffe  (IgnoreMask.hi)",aligned
-site,0x0020951b,FUN_00209390,0x90,DWORD,mov,store,"mov DWORD PTR [esi+0x90],esi  (StateFlags)",aligned
-site,0x00209526,FUN_00209390,0x94,DWORD,movss,float,"movss DWORD PTR [esi+0x94],xmm1  (LabelTableOffset)",aligned
+site,0x00209430,ASceneManager_SetSceneStartTime,0x80,DWORD,movss,float,"movss DWORD PTR [edi+0x80],xmm0  (ProbeMask.lo)",aligned
+site,0x0020943e,ASceneManager_SetSceneStartTime,0x84,DWORD,movss,float,"movss DWORD PTR [edi+0x84],xmm0  (ProbeMask.hi)",aligned
+site,0x00209458,ASceneManager_SetSceneStartTime,0x90,DWORD,mov,store,"mov DWORD PTR [eax+0x90],ecx  (StateFlags)",aligned
+site,0x0020945e,ASceneManager_SetSceneStartTime,0x8c,DWORD,and,store,"and DWORD PTR [eax+0x8c],0xfffffffe  (IgnoreMask.hi)",aligned
+site,0x0020951b,ASceneManager_SetSceneStartTime,0x90,DWORD,mov,store,"mov DWORD PTR [esi+0x90],esi  (StateFlags)",aligned
+site,0x00209526,ASceneManager_SetSceneStartTime,0x94,DWORD,movss,float,"movss DWORD PTR [esi+0x94],xmm1  (LabelTableOffset)",aligned
 site,0x00209628,ASceneManager_GetActionPctFromScenePct,0x84,DWORD,movss,float,"movss xmm0,DWORD PTR [esi+0x84]  (ProbeMask.hi)",aligned
 site,0x002096cc,FUN_00209690,0x90,DWORD,mov,load,"mov ecx,DWORD PTR [esi+0x90]  (StateFlags)",aligned
 site,0x00209764,FUN_00209690,0x94,DWORD,movss,float,"movss xmm0,DWORD PTR [esi+0x94]  (LabelTableOffset)",aligned
