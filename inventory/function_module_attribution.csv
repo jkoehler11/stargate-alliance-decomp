@@ -1601,7 +1601,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x000624e0,UObject_ShutdownAfterError,1,Core,Core,assert,,0,,,
 0x000624f0,UObject_PostEditChange,5,Core,Core,assert,,0,,,
 0x00062500,UObject_Modify,23,Core,Core,assert,,0,,,
-0x00062520,FUN_00062520,73,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00062500
+0x00062520,UObject_MarkForSaveGame,73,Core,Core,assert,,0,,,
 0x00062570,Core_UnObj,107,Core,Core,assert,,0,,,
 0x000625e0,FUN_000625e0,99,(unnamed),Core,propagated,locality,1,2.00,1.000,0x00062570
 0x00062650,UObject_QueryInterface,15,Core,Core,assert,,0,,,

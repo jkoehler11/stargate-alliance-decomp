@@ -67,7 +67,7 @@ so the target is semantic and opcode-level equivalence, not identical bytes. Sco
 | Script | default properties rendered | 15,838 | 15,838 | `████████████████████████` 100.00% | 🟩 |
 | Script | subobject defaults rendered | 17,269 | 17,269 | `████████████████████████` 100.00% | 🟩 |
 | Content | classes the content or the script names | 1,438 | 2,319 | `███████████████░░░░░░░░░` 62.01% | 🟨 |
-| Native | functions carrying a name | 10,962 | 17,033 | `███████████████░░░░░░░░░` 64.36% | 🟨 |
+| Native | functions carrying a name | 10,963 | 17,033 | `███████████████░░░░░░░░░` 64.36% | 🟨 |
 | Native | functions attributed to a module | 9,215 | 17,033 | `█████████████░░░░░░░░░░░` 54.10% | 🟨 |
 | Native | class tables named | 492 | 492 | `████████████████████████` 100.00% | 🟩 |
 | Native | native declarations reconciled | 683 | 685 | `████████████████████████` 99.71% | 🟩 |

@@ -13,7 +13,7 @@ site,0x00046fb8,UObject_execLocalVariable,"reader over `test DWORD PTR [edx+0x49
 site,0x00047033,UObject_execInstanceVariable,"reader over `test DWORD PTR [edx+0x498],0x10000`",boundary=map
 site,0x000490a1,UObject_GotoState,"reader over `test DWORD PTR [eax+0x498],0x4000000`",boundary=map
 site,0x0004eb06,FUN_0004eae0,"reader over `test DWORD PTR [ecx+0x498],edi`",boundary=map
-site,0x00062535,FUN_00062520,"reader over `test DWORD PTR [edx+0x498],0x4000000`",boundary=map
+site,0x00062535,UObject_MarkForSaveGame,"reader over `test DWORD PTR [edx+0x498],0x4000000`",boundary=map
 site,0x00062fd6,UObject_FindFunction,"reader over `test DWORD PTR [ecx+0x498],0x80000`",boundary=map
 site,0x0006301c,UObject_FindFunctionChecked,"reader over `test DWORD PTR [ecx+0x498],0x80000`",boundary=map
 site,0x000630e2,FUN_000630b0,"reader over `test DWORD PTR [edx+0x498],0x40000`",boundary=map

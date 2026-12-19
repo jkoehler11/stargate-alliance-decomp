@@ -553,8 +553,9 @@ shipped `ScriptText` and resolves each class's parent: **2 declarations and 18 o
 raised through `Actor`'s gated `+0x10` slot, so a class the gate refuses loses its only post-load callback silently
 (`docs/systems/CHECKPOINTS.md`, *Who the load's two events reach*). `GameInfo.PostLogin` is the resume path: when
 `bIsSaveGame` is set it calls `LoadSaveGame(SaveGameFileName)` for the filename a console command left pending.
-Eligibility is opt-in and per-class: `MarkForSaveGame` is called from six places, four of them the engine's own
-`PreSaveGame` hook, which is consistent with the exporter's actor set rather than a bespoke selection pass.
+Eligibility is per class, but not opt-in (corrected 2026-12-18): scripts call `MarkForSaveGame` from six places, and the engine's own
+code calls the same method from 25, for spawning, state changes, `persistent` variables and the setters of an actor
+(`docs/systems/CHECKPOINTS.md`, *What marks an object for the checkpoint*).
 
 **Measured 2026-11-12: the exec route to a checkpoint does not load, and it costs the guest.** From a loaded
 `M00`, `checkpointload c_m02a_drillsite.sgs` (`exec function CheckpointLoad(Filename)` ->

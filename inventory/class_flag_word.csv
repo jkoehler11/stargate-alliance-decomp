@@ -49,7 +49,7 @@ access,0x00046fb8,UObject_execLocalVariable,"dword test [edx+0x498],0x10000",ali
 access,0x00047033,UObject_execInstanceVariable,"dword test [edx+0x498],0x10000",aligned
 access,0x000490a1,UObject_GotoState,"dword test [eax+0x498],0x4000000",aligned
 access,0x0004eb06,FUN_0004eae0,"dword test [ecx+0x498],edi",aligned
-access,0x00062535,FUN_00062520,"dword test [edx+0x498],0x4000000",aligned
+access,0x00062535,UObject_MarkForSaveGame,"dword test [edx+0x498],0x4000000",aligned
 access,0x00062fd6,UObject_FindFunction,"dword test [ecx+0x498],0x80000",aligned
 access,0x0006301c,UObject_FindFunctionChecked,"dword test [ecx+0x498],0x80000",aligned
 access,0x000630e2,FUN_000630b0,"dword test [edx+0x498],0x40000",aligned

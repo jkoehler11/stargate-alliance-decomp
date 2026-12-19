@@ -25992,3 +25992,10 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Measured.** 976 of 2,368 pairs do the same (898 of 2,356 before). 302 have no evidence of any kind (344 before).
 - **Names.** 13 more: **10,962 of 17,033 (64.36%)**.
 - **Corrected.** `UStruct_PostLoad` was listed as a real change. It is the same function with a helper inlined.
+
+### Execution notes (2026-12-18, checkpoints: what marks an object)
+
+- **Found.** `AActor_Spawned` came out unequal to 3236. The method it calls marks an object for the checkpoint.
+- **Measured.** `tools/save-marking.py`: 25 calls in the engine, besides the script function's own. 22 always mark, 3 for a `persistent` property.
+- **Corrected.** `docs/UNKNOWNS.md` called saving opt-in.
+- **Names.** `UObject_MarkForSaveGame`: **10,963 of 17,033 (64.36%)**.
