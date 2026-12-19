@@ -25964,3 +25964,13 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
   ambient sounds that fade out. `Sound` has a hand-written header in another order than its script.
 - **Controls.** 371 of 374 registered class sizes are exact, and the three others are `noexport`. The wrong function of a class agrees on three or more
   fields in 18 cases, the right one in 292.
+
+### Execution notes (2026-12-18, PLAN 4.8: where the native vehicle code comes from)
+
+- **Task.** `docs/systems/VEHICLES.md` did not say how the vehicles drive.
+- **The change.** `tools/vehicle-origin.py` compares the four native vehicle classes with UT2004 3236's `Onslaught.dll`, by declared
+  property names and by the fields their C++ bodies use.
+- **Found.** `StargateCar` comes from `ONSWheeledCraft`, `StargateHover` from the hover tank `ONSTreadCraft`, `StargateCopter` and
+  `DeathGlider` from `ONSChopperCraft`. Both measures agree for all four.
+- **Names.** Matching by fields alone gets 14 of 14 known functions right. It adds six names; four replace an address in the map.
+  **10,852 of 17,033 functions (63.71%)** carry a name.

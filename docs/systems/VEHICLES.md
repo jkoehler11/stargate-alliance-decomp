@@ -77,10 +77,72 @@ are persisted per vehicle instance, which is what a mid-mission save of an occup
 So the T3D dump (5.2) *will* answer "which vehicles does this mission have" — unlike "which bots", which
 lives in the spawner.
 
+## How the vehicles drive
+
+**Perception built its vehicles on Epic's from UT2004's Onslaught.** The C++ and the scripts say so separately: for each of the four
+native classes, the Onslaught class with the most property names in common is also the one whose `UpdateVehicle` uses the most of the same
+fields. `tools/vehicle-origin.py` (`make vehicle-origin`) measures both against UT2004 3236 and writes
+`inventory/vehicle_native_origin.csv` and `inventory/vehicle_native_functions.csv`.
+
+* **`StargateCar` is `ONSWheeledCraft`**: engine torque curve, gears, engine braking, limited-slip differential and tyre friction.
+  `UpdateVehicle` uses 23 of Epic's fields and one other, a fixed steering angle in place of a curve over speed. Epic's steering
+  in the air, jump charging and stunt points are not there. Gear changes wait for a clutch time, which Epic's do not.
+* **`StargateHover` is `ONSTreadCraft`, Epic's hover tank, and not the hover bike its name suggests.** It can also strafe, and
+  it plays idle, thrust, brake and banking animations from the drive code.
+* **`StargateCopter` is `ONSChopperCraft`**, without Epic's random buffeting and with the height above the ground.
+  It turns to its controller's desired rotation, where Epic's follows the driver's view.
+* **`DeathGlider` is `ONSChopperCraft` too, and not `ONSPlaneCraft`**: the glider flies as a helicopter, not on wings with lift and drag. Its `UpdateVehicle` uses
+  the most fields of its own, 19 of 40: a stall turn, a preferred minimum height, its enemy and its move target.
+
+The copter and Epic's hover bike are near each other as well (21 fields to 24), so the copter's margin is small.
+`moveToward`, which the AI drives with, is `AVehicle`'s own in the car and the glider, 24 and 25 of 26 fields, with additions.
+
+The rule for single functions matches bodies by fields alone, without looking at names. Functions whose name the method tables
+establish test it. A new name must also take the same number of argument bytes as the stock function.
+
+<!-- generated:vehicle-origin -->
+| class | compared | closest | shared | of own | of its | next | shared |
+|---|---|---|---:|---:|---:|---|---:|
+| `DeathGlider` | properties declared | `ONSChopperCraft` | 23 | 50 | 36 | `ONSHoverCraft` | 21 |
+| `DeathGlider` | fields in UpdateVehicle | `ONSChopperCraft` | 21 | 40 | 34 | `ONSHoverCraft` | 19 |
+| `StargateCar` | properties declared | `ONSWheeledCraft` | 54 | 77 | 113 | `ONSChopperCraft` | 4 |
+| `StargateCar` | fields in UpdateVehicle | `ONSWheeledCraft` | 23 | 24 | 37 | `ONSPlaneCraft` | 0 |
+| `StargateCopter` | properties declared | `ONSChopperCraft` | 29 | 36 | 36 | `ONSHoverCraft` | 25 |
+| `StargateCopter` | fields in UpdateVehicle | `ONSChopperCraft` | 24 | 29 | 34 | `ONSHoverCraft` | 21 |
+| `StargateHover` | properties declared | `ONSTreadCraft` | 20 | 46 | 30 | `ONSHoverCraft` | 10 |
+| `StargateHover` | fields in UpdateVehicle | `ONSTreadCraft` | 13 | 27 | 18 | `ONSHoverCraft` | 6 |
+
+The rule for single functions finds 22 pairs. On the functions with an established name it is right 14 times and wrong 0 times; 6 are new and 2 refused.
+
+| address | function | 3236 | shared | of own | of its | verdict |
+|---|---|---|---:|---:|---:|---|
+| `0x0030d4e0` | `ADeathGlider_PackState` | `AONSChopperCraft_PackState` | 3 | 4 | 10 | new |
+| `0x0030d5b0` | `ADeathGlider_PostNetReceive` | `AONSChopperCraft_PostNetReceive` | 4 | 5 | 8 | right |
+| `0x0030d810` | `ADeathGlider_rotateToward` | `AVehicle_rotateToward` | 3 | 3 | 18 | refused: name taken |
+| `0x0030e310` | `ADeathGlider_Tick` | `AONSChopperCraft_Tick` | 5 | 9 | 8 | right |
+| `0x0030e440` | `ADeathGlider_UpdateVehicle` | `AONSChopperCraft_UpdateVehicle` | 21 | 40 | 34 | right |
+| `0x0030f020` | `ADeathGlider_moveToward` | `AVehicle_moveToward` | 25 | 27 | 26 | right |
+| `0x00310cf0` | `AStargateCar_PostNetReceive` | `AONSWheeledCraft_PostNetReceive` | 6 | 6 | 10 | right |
+| `0x00310df0` | `AStargateCar_ChangeGear` | `AONSWheeledCraft_ChangeGear` | 4 | 9 | 5 | new |
+| `0x00310ea0` | `AStargateCar_PackState` | `AONSWheeledCraft_PackState` | 5 | 6 | 12 | new |
+| `0x00311080` | `AStargateCar_UpdateVehicle` | `AONSWheeledCraft_UpdateVehicle` | 23 | 24 | 37 | right |
+| `0x00311520` | `AStargateCar_Tick` | `AONSWheeledCraft_Tick` | 9 | 11 | 47 | right |
+| `0x00311740` | `AStargateCar_ProcessCarInput` | `AONSWheeledCraft_ProcessCarInput` | 6 | 13 | 10 | new |
+| `0x00311960` | `AStargateCar_moveToward` | `AVehicle_moveToward` | 24 | 32 | 26 | right |
+| `0x00312460` | `AStargateCar_SteerVehicle` | `AVehicle_SteerVehicle` | 6 | 9 | 15 | new |
+| `0x00312fb0` | `AStargateCopter_PackState` | `AONSChopperCraft_PackState` | 4 | 4 | 10 | new |
+| `0x00313080` | `AStargateCopter_PostNetReceive` | `AONSChopperCraft_PostNetReceive` | 5 | 5 | 8 | right |
+| `0x003131a0` | `AStargateCopter_rotateToward` | `AVehicle_rotateToward` | 3 | 3 | 18 | refused: arguments |
+| `0x003132b0` | `AStargateCopter_UpdateVehicle` | `AONSChopperCraft_UpdateVehicle` | 24 | 29 | 34 | right |
+| `0x00313c10` | `AStargateCopter_Tick` | `AONSChopperCraft_Tick` | 8 | 10 | 8 | right |
+| `0x00314370` | `AStargateHover_Tick` | `AONSTreadCraft_Tick` | 5 | 12 | 5 | right |
+| `0x003145d0` | `AStargateHover_PostNetReceive` | `AONSTreadCraft_PostNetReceive` | 3 | 4 | 7 | right |
+| `0x00314690` | `AStargateHover_UpdateVehicle` | `AONSTreadCraft_UpdateVehicle` | 13 | 27 | 18 | right |
+<!-- /generated:vehicle-origin -->
+
 ## Not measured
 
-* How the vehicles drive. The physics is `SVehicle`/Karma in native code; nothing here says how a hover
-  tank's parameters are set beyond the property names.
+* The numbers: the physics constants a vehicle class sets, and how the forces add up inside `UpdateVehicle`.
 * Which of the 7 natives belong to which virtual — `docs/systems/UCPP_NATIVES.md` measures why the class
   table does not answer that.
 ## Seat and turret wiring

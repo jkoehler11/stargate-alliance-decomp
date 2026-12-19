@@ -302,7 +302,7 @@ override,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,
 override,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,135,0x0030d680,0x00286ec0,FUN_0030d680,FUN_00286ec0,266
 override,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,139,0x0030e440,0x00260b00,ADeathGlider_UpdateVehicle,SVehicle_vt139,3039
 added,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,140,0x0030d920,,,,
-added,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,141,0x0030d4e0,,FUN_0030d4e0,,204
+added,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,141,0x0030d4e0,,ADeathGlider_PackState,,204
 class-slot,DeathGliderBot,StargateVehicles,0x004cf760,133,BotBase,0x004cd308,133,3,0x00024590,0x00023420,DeathGliderBot_vt3,BotBase_vt3,93
 class-slot,DecoCollideActor,Engine,0x0051d860,123,Actor,0x004c9c60,123,3,0x0024e930,0x00021960,deleting_dtor_DecoCollideActor,deleting_dtor_Actor,33
 class-slot,DecoVolumeObject,Engine,0x005216c0,123,Actor,0x004c9c60,123,3,0x00290a90,0x00021960,deleting_dtor_DecoVolumeObject,deleting_dtor_Actor,33
@@ -1279,15 +1279,15 @@ override,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,
 override,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,140,125,0x00310fa0,0x002877b0,StargateCar_vt125,AVehicle_rotateToward,212
 override,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,140,135,0x00312460,0x00286ec0,StargateCar_vt135,FUN_00286ec0,1189
 override,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,140,139,0x00311080,0x00260b00,AStargateCar_UpdateVehicle,SVehicle_vt139,1173
-added,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,140,140,0x00311740,,FUN_00311740,,540
+added,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,140,140,0x00311740,,AStargateCar_ProcessCarInput,,540
 added,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,140,141,0x00310df0,,StargateCar_vt141,,162
-added,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,140,142,0x00310ea0,,FUN_00310ea0,,249
+added,StargateCar,StargateVehicles,0x004ceeb8,143,StargateVehicle,0x004ccaf8,140,142,0x00310ea0,,AStargateCar_PackState,,249
 class-slot,StargateCopter,StargateVehicles,0x004ce5d8,141,StargateVehicle,0x004ccaf8,140,3,0x00023ec0,0x000230a0,StargateCopter_vt3,StargateVehicle_vt3,93
 override,StargateCopter,StargateVehicles,0x004ce5d8,141,StargateVehicle,0x004ccaf8,140,35,0x00313c10,0x00164470,AStargateCopter_Tick,AActor_Tick,197
 override,StargateCopter,StargateVehicles,0x004ce5d8,141,StargateVehicle,0x004ccaf8,140,42,0x00313080,0x00260b20,AStargateCopter_PostNetReceive,ASVehicle_PostNetReceive,203
 override,StargateCopter,StargateVehicles,0x004ce5d8,141,StargateVehicle,0x004ccaf8,140,82,0x00313150,0x00287c80,AStargateCopter_performPhysics,AVehicle_performPhysics,17
 override,StargateCopter,StargateVehicles,0x004ce5d8,141,StargateVehicle,0x004ccaf8,140,139,0x003132b0,0x00260b00,AStargateCopter_UpdateVehicle,SVehicle_vt139,2395
-added,StargateCopter,StargateVehicles,0x004ce5d8,141,StargateVehicle,0x004ccaf8,140,140,0x00312fb0,,FUN_00312fb0,,204
+added,StargateCopter,StargateVehicles,0x004ce5d8,141,StargateVehicle,0x004ccaf8,140,140,0x00312fb0,,AStargateCopter_PackState,,204
 class-slot,StargateHUD,StargateGame,0x004cd738,123,HUD,0x004cb6c0,123,3,0x00023770,0x00022480,StargateHUD_vt3,deleting_dtor_HUD,93
 class-slot,StargateHover,StargateVehicles,0x004cec80,142,StargateVehicle,0x004ccaf8,140,3,0x00024130,0x000230a0,StargateHover_vt3,StargateVehicle_vt3,93
 override,StargateHover,StargateVehicles,0x004cec80,142,StargateVehicle,0x004ccaf8,140,35,0x00314370,0x00164470,StargateHover_vt35,AActor_Tick,412
