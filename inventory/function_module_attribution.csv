@@ -2443,7 +2443,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x000a08c0,AActor_getKModel,15,Engine,Engine,assert,,0,,,
 0x000a08d0,AActor_KGetRigidBodyState,340,Engine,Engine,assert,,0,,,
 0x000a0a30,AActor_KIsAwake,38,Engine,Engine,assert,,0,,,
-0x000a0a60,FUN_000a0a60,71,(unnamed),Engine,propagated,locality,1,2.00,1.000,0x000a0a30
+0x000a0a60,AActor_KAddForces,71,Engine,Engine,assert,,0,,,
 0x000a0ab0,AActor_KAddAngularImpulse,141,Engine,Engine,assert,,0,,,
 0x000a0b40,AKRepulsor_Destroy,67,Engine,Engine,assert,,0,,,
 0x000a0b90,AKVehicle_PostNetReceive,39,Engine,Engine,assert,,0,,,
@@ -9384,6 +9384,7 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x0030d790,DeathGlider_vt125,3,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030d7c0,ADeathGlider_performPhysics,17,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030d810,FUN_0030d810,261,(unnamed),stargatevehicles,propagated,locality,1,2.00,1.000,0x0030d7c0
+0x0030d920,DeathGlider_vt140,2026,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030e110,ADeathGlider_execKSleep,77,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030e160,ADeathGlider_execUpdateKValuesFromActor,46,stargatevehicles,stargatevehicles,assert,,0,,,
 0x0030e190,ucpp_Register_DeathGlider,180,stargatevehicles,stargatevehicles,assert,,0,,,

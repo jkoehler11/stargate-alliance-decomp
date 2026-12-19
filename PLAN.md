@@ -26027,3 +26027,4 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Found.** The glider's brake pushes at the throttle it flies with, its throttle depends on the frame rate, and the hover vehicles' front
   and rear reach jumps where it was meant to blend.
 - **Corrected.** The vehicles come from Epic's sample vehicles for UE2 build 2226, as a script comment says. Onslaught's are their successors.
+- **Names.** The glider's stall turn was missing from the function map, and `AActor_KAddForces` has its name: **10,995 of 17,034 (64.55%)**.

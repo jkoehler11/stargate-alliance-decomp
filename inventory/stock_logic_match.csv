@@ -705,6 +705,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000a08c0,AActor_getKModel,class table,no evidence,agrees,same,,3
 0x000a08d0,AActor_KGetRigidBodyState,call from a proven body,agrees,no evidence,not shown,unequal,
 0x000a0a30,AActor_KIsAwake,call from a proven body,no evidence,no evidence,not shown,unequal,
+0x000a0a60,AActor_KAddForces,name,no evidence,no evidence,not shown,unequal,
 0x000a0ab0,AActor_KAddAngularImpulse,call from a proven body,no evidence,agrees,not shown,unequal,
 0x000a0b40,AKRepulsor_Destroy,class table,no evidence,agrees,not shown,unequal,
 0x000a0b90,AKVehicle_PostNetReceive,class table,no evidence,no evidence,same,,4

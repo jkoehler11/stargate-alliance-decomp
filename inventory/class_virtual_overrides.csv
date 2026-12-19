@@ -301,7 +301,7 @@ override,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,
 override,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,125,0x0030d790,0x002877b0,DeathGlider_vt125,AVehicle_rotateToward,3
 override,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,135,0x0030d680,0x00286ec0,FUN_0030d680,FUN_00286ec0,266
 override,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,139,0x0030e440,0x00260b00,ADeathGlider_UpdateVehicle,SVehicle_vt139,3039
-added,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,140,0x0030d920,,,,
+added,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,140,0x0030d920,,DeathGlider_vt140,,2026
 added,DeathGlider,StargateVehicles,0x004cf0f8,142,StargateVehicle,0x004ccaf8,140,141,0x0030d4e0,,ADeathGlider_PackState,,204
 class-slot,DeathGliderBot,StargateVehicles,0x004cf760,133,BotBase,0x004cd308,133,3,0x00024590,0x00023420,DeathGliderBot_vt3,BotBase_vt3,93
 class-slot,DecoCollideActor,Engine,0x0051d860,123,Actor,0x004c9c60,123,3,0x0024e930,0x00021960,deleting_dtor_DecoCollideActor,deleting_dtor_Actor,33
