@@ -270,7 +270,7 @@ class Side:
 
 
 def image_side(xbe, system, functions):
-    image = lv.Xbe(xbe) if hasattr(lv, "Xbe") else _module("xbe", "xbe.py").Xbe(xbe)
+    image = _module("xbe", "xbe.py").Xbe(xbe)
     blobs = {va: (va, image.read_va(va, size)) for va, (_n, size) in functions.items() if size}
     return Side(cl.Tree(system), sn.disassemble({va: b for va, b in blobs.items() if b[1]}), {va: n for va, (n, _s) in functions.items()})
 
