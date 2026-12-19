@@ -29,6 +29,7 @@ ROUNDS, STEPS = 2, 12000
 FLOAT2 = {"fadd": "f+", "fmul": "f*", "fsub": "f-", "fdiv": "f/", "addss": "f+", "mulss": "f*", "subss": "f-", "divss": "f/",
           "maxss": "fmax", "minss": "fmin"}
 UNSET = (None, ("this",)) + tuple(("entry", r) for r in REG32)     # a local made by pushing whatever a register held
+SOURCE = re.compile(r"\.(h|cpp|inl)$")
 COMMUTES = {"+", "*", "and", "or", "xor", "f+", "f*"}
 
 
@@ -48,6 +49,10 @@ class Ask(Exception):
 
 # -- expressions -------------------------------------------------------------
 def op(name, *args):
+    if name == "f-" and args[0] == 0:
+        return ("op", "fneg", args[1])
+    if name == "f+" and args[0] == args[1]:
+        return ("op", "f*", args[0], 0x40000000)
     return ("op", name) + args
 
 
@@ -73,7 +78,15 @@ def add(a, b):
         return add(add(a, b[1]), b[2])
     if b == neg(a) or a == neg(b):
         return 0
+    (x, j), (y, k) = scaled(a), scaled(b)
+    if x == y:                                     # x + x*4, the way to an element of 5 words
+        return mul(x, j + k & M32)
     return op("+", a, b)
+
+
+def scaled(a):
+    """(x, k) of a product x*k with a number."""
+    return (a[2], a[3]) if a[:2] == ("op", "*") and isinstance(a[3], int) else (a, 1)
 
 
 def signed(x):
@@ -95,6 +108,10 @@ def mul(a, b):
         return a * b & M32
     if b == 1:
         return a
+    if b == 0:
+        return 0
+    if isinstance(b, int) and a[0] == "sum":
+        return add(mul(a[1], b), a[2] * b)
     if isinstance(b, int) and a[:2] == ("op", "*") and isinstance(a[3], int):
         return op("*", a[2], a[3] * b & M32)
     return op("*", a, b)
@@ -146,6 +163,8 @@ def both(a, b):
             return 0
         if b == M32:
             return a
+        if b <= 0xff and a[:2] == ("op", "byte") and a[3] == 0:
+            return both(a[2], b)
         if a[0] == "mix" and b <= 0xff:
             return both(a[2], b)
         shift = 0
@@ -221,6 +240,10 @@ def condition(kind, a, b, truth=True):
                 return int(not truth)
             elif a[:2] == ("op", "neg"):
                 return condition("eq", a[2], 0, truth)
+            elif a[:2] == ("op", "+"):              # x - y == 0
+                for x, y in (a[2:], a[:1:-1]):
+                    if isinstance(y, tuple) and y[:2] == ("op", "neg"):
+                        return condition("eq", x, y[2], truth)
         if a == b:
             return int(truth)
         if a[:2] == ("op", "neg") and a[2][0] == "cond" and b == M32:
@@ -265,12 +288,12 @@ class Machine:
     env.callee(operand, instruction) -> (("f", key), argument bytes or None)     env.function(value) -> ("f", key) or the value
     env.pops(target) -> argument bytes or None     env.own_pops -> the body's own, if it has a ret
     env.short(target) -> the instructions of a callee to run in place, or None     env.enter(target), env.leave(kept): whose addresses
-    env.intrinsic(target) -> "f2i" for the compiler's float conversion
+    env.intrinsic(target) -> "f2i" for the compiler's float conversion, "shl64" for its shift of eax and edx
     env.open(target) -> the instructions of a callee to follow branch by branch, or None     env.inside(target or None): whose addresses"""
-    def __init__(self, insns, env):
-        self.insns, self.env = insns, env
+    def __init__(self, insns, env, rounds=ROUNDS):
+        self.insns, self.env, self.rounds = insns, env, rounds
         self.where = {(None, t[2]): i for i, t in enumerate(insns)}
-        self.parts = {}
+        self.parts, self.copied = {}, {}
         self.sites, self.nodes = {}, 0
 
     def tree(self, tries=400):
@@ -489,7 +512,7 @@ class Machine:
                     return self.tail(s, None, i)
                 if j <= i:
                     s.visits[j] = s.visits.get(j, 0) + 1
-                    if s.visits[j] > ROUNDS:
+                    if s.visits[j] > self.rounds:
                         return ("cut",)
                 i = j
                 continue
@@ -507,7 +530,7 @@ class Machine:
                     if c:
                         if j <= i:
                             s.visits[j] = s.visits.get(j, 0) + 1
-                            if s.visits[j] > ROUNDS:
+                            if s.visits[j] > self.rounds:
                                 return ("cut",)
                         i = j
                     else:
@@ -518,7 +541,7 @@ class Machine:
                 taken.known[positive], other.known[positive] = c[4], not c[4]
                 if j <= i:
                     taken.visits[j] = taken.visits.get(j, 0) + 1
-                a = ("cut",) if j <= i and taken.visits[j] > ROUNDS else self.run(taken, j)
+                a = ("cut",) if j <= i and taken.visits[j] > self.rounds else self.run(taken, j)
                 b = self.run(other, i + 1)
                 return ("if", positive) + ((a, b) if c[4] else (b, a))
             if name.startswith("cmov"):
@@ -542,8 +565,36 @@ class Machine:
                     i = start
                     continue
                 return self.call(s, args, i)
+            if name in ("rep", "rep movs", "rep stos") and "es:" in args and not isinstance(s.regs["ecx"], int):
+                node = self.bulk(s, name + args, i)
+                if node:
+                    return node
+                i += 1
+                continue
             self.step(s, name, args)
             i += 1
+
+    def bulk(self, s, text, i):
+        """memcpy or memset of unknown length, in place: n/4 words, then n%4 bytes. Answered as the call it stands for."""
+        count, size = s.regs["ecx"], 4 if "DWORD" in text else 1 if "BYTE" in text else 2
+        what, to = "memcpy" if "movs" in text else "memset", s.regs["edi"]
+        if size == 1 and to == ("after", what, s.calls) and count == both(self.copied.get(i), 3):
+            s.regs["ecx"] = 0
+            return None
+        rest = any(n.startswith("rep") and "BYTE" in a or n.startswith("rep") and "BYTE" in n for n, a, _t, _b in self.insns[i + 1:i + 5])
+        if size == 4 and rest and count[:2] == ("op", "shr") and count[3] == 2:
+            count = count[2]
+        else:
+            count = mul(count, size)
+        self.copied.update({k: count for k in range(i + 1, i + 5)})
+        args = (to, s.regs["esi"] if what == "memcpy" else s.regs["eax"], count)
+        held, stores, kept = self.contents(s, args + (None,)), self.flush(s), (s.regs["eax"], s.regs["edx"], s.xmm, s.fpu)
+        self.after(s, args)
+        s.regs["eax"], s.regs["edx"], s.xmm, s.fpu = kept
+        s.regs["ecx"], s.regs["edi"] = 0, ("after", what, s.calls)
+        if what == "memcpy":
+            s.regs["esi"] = ("after", "source", s.calls)
+        return ("call", ("f", what), ("lost", s.calls, "ecx"), args, held, stores, 0, self.run(s, i + 1))
 
     def outgoing(self, s, count):
         at = self.depth(s)
@@ -570,7 +621,7 @@ class Machine:
         s.xmm, s.fpu, s.flags = {}, [], None
 
     def contents(self, s, args):
-        return tuple(s.stack.get(a[1] & ~3) if isinstance(a, tuple) and a[0] == "sp" and a[1] < 0 else None for a in args)
+        return tuple(s.stack.get(a[1] & ~3) if isinstance(a, tuple) and a[0] == "sp" else None for a in args)
 
     def inline(self, s, text, i):
         """Run a short callee without branches or calls in place: one compiler inlines it, the other does not."""
@@ -584,6 +635,13 @@ class Machine:
         if what == "f2i":
             value = s.fpu.pop() if s.fpu else ("fret", s.calls - 1)
             s.regs["eax"], s.regs["edx"] = op("f2i", value), ("lost", s.calls, "edx")
+            return True
+        if what == "shl64":
+            low, high, n = s.regs["eax"], s.regs["edx"], byte(s.regs["ecx"])
+            if not all(isinstance(x, int) for x in (low, high, n)):
+                return False
+            wide = (high << 32 | low) << n if n < 64 else 0
+            s.regs["eax"], s.regs["edx"] = wide & M32, wide >> 32 & M32
             return True
         body = self.env.short(target)
         if not body:
@@ -606,8 +664,10 @@ class Machine:
             setattr(s, field, getattr(trial, field))
         return True
 
-    def call(self, s, text, i):
-        if re.match(r"^0x[0-9a-f]+$", text):
+    def call(self, s, text, i, given=None):
+        if given:
+            target, pops = given
+        elif re.match(r"^0x[0-9a-f]+$", text):
             target, pops = self.env.callee(int(text, 16), self.insns[i])
         else:
             target = self.env.function(self.value(s, text))
@@ -644,8 +704,6 @@ class Machine:
         return ("call", target, this, args, held, stores, pops, self.run(s, i + 1))
 
     def tail(self, s, target, i):
-        if s.frames:
-            raise Unsupported("tail call in an opened callee")
         if target is None:
             target, pops = self.env.callee(int(self.insns[i][1], 16), self.insns[i])
         else:
@@ -653,6 +711,11 @@ class Machine:
                 raise Unsupported("switch")
             target = self.env.function(target)
             pops = self.env.pops(target)
+        if s.frames:                                # what the opened callee's caller would call itself
+            site = s.frames[-1][1]
+            if self.back(s, 0) != site + 1:
+                raise Unsupported("tail call in an opened callee")
+            return self.call(s, None, site, (target, pops))
         if pops is None:
             pops = self.env.own_pops
         at = self.depth(s)
@@ -751,7 +814,8 @@ class Machine:
         if m and m.group(1):
             wide = WIDTH[m.group(1)]
         low = (1 << 8 * wide) - 1 if wide < 8 else M32
-        get = lambda k: self.value(s, part[k], wide)            # noqa: E731
+        plain = name in ("and", "or", "xor", "test")            # a mask is a number, whatever address it could be
+        get = lambda k: int(part[k], 16) if plain and part[k][:2] == "0x" else self.value(s, part[k], wide)     # noqa: E731
         clip = lambda v: v & low if isinstance(v, int) else v   # noqa: E731
         if name == "mov":
             v = get(1)
@@ -914,7 +978,19 @@ class Machine:
             plain = name[:4]
             f[-1 - n] = op(FLOAT2[plain], *((b, a) if name.endswith("rp") else (a, b)))
             f.pop()
-        elif name in ("fchs", "fabs", "fsqrt", "fsin", "fcos"):
+        elif name in ("fldl2e", "fldln2", "fldlg2", "fldl2t"):
+            f.append(op(name))
+        elif name == "fptan":
+            top()
+            f[-1] = op(name, f[-1])
+            f.append(0x3f800000)
+        elif name in ("fpatan", "fyl2x"):
+            b, a = top(), top(1)
+            f[-2:] = [op(name, a, b)]
+        elif name == "fscale":
+            b, a = top(), top(1)
+            f[-1] = op(name, b, a)
+        elif name in ("fchs", "fabs", "fsqrt", "fsin", "fcos", "frndint", "f2xm1"):
             top()
             f[-1] = op({"fchs": "fneg"}.get(name, name), f[-1])
         elif name == "fxch":
@@ -945,18 +1021,22 @@ class Machine:
 # -- comparing ---------------------------------------------------------------
 class Unifier:
     """Two trees, one function? `rules` knows the two builds:
-    rules.kind(side, expression) -> class key or None      rules.offset(class a, class b, offset a, offset b, width) -> bool
+    rules.kind(side, expression) -> class key or None      rules.offset(class a, class b, offset a, offset b, width) -> bool,
+    or (class,) if its members there are unknown
     rules.bit(class a, class b, bit a, bit b) -> bool       rules.slot(class a, class b, slot a, slot b) -> bool
-    rules.target(key a, key b) -> bool                      rules.globals(a, b, bindings) -> bool"""
-    def __init__(self, rules, returns="word"):
-        self.rules, self.returns = rules, returns
+    rules.target(key a, key b) -> bool                      rules.globals(a, b, bindings) -> bool
+    `resized`: an index may be scaled by another element size, and a C++ member may stand elsewhere; `sizes` then has
+    {size in the game: size in stock} and {(class, offset in the game): offset in stock}."""
+    def __init__(self, rules, returns="word", resized=False):
+        self.rules, self.returns, self.resized = rules, returns, resized
+        self.sizes, self.unsized, self.tidy = {}, {}, False
         self.locals, self.back, self.globals, self.targets, self.cut = {}, {}, {}, {}, False
 
     def snapshot(self):
-        return dict(self.locals), dict(self.back), dict(self.globals), dict(self.targets)
+        return tuple(dict(x) for x in (self.locals, self.back, self.globals, self.targets, self.sizes, self.unsized))
 
     def restore(self, kept):
-        self.locals, self.back, self.globals, self.targets = (dict(x) for x in kept)
+        self.locals, self.back, self.globals, self.targets, self.sizes, self.unsized = (dict(x) for x in kept)
 
     def attempt(self, *pairs):
         kept = self.snapshot()
@@ -991,8 +1071,18 @@ class Unifier:
         if ka == "op":
             if a[1] != b[1] or len(a) != len(b):
                 return False
+            if a[1] == "*" and self.resized and isinstance(a[3], int) and isinstance(b[3], int) and min(a[3], b[3]) >= 8:
+                # one size, one partner, both ways; an equal size too
+                return self.sizes.setdefault(a[3], b[3]) == b[3] and self.unsized.setdefault(b[3], a[3]) == a[3] and self.value(a[2], b[2])
             if a[1] in COMMUTES:
-                return self.attempt((a[2], b[2]), (a[3], b[3])) or self.attempt((a[2], b[3]), (a[3], b[2]))
+                ways = (((a[2], b[2]), (a[3], b[3])), ((a[2], b[3]), (a[3], b[2])))
+                if self.tidy:
+                    return any(self.attempt(*w) for w in ways)
+                for self.tidy in (True, False):         # first with the words of a local struct in one order
+                    if any(self.attempt(*w) for w in ways):
+                        self.tidy = False
+                        return True
+                return False
             return all(self.value(x, y) for x, y in zip(a[2:], b[2:]))
         if ka == "cond":
             return a[1] == b[1] and a[4] == b[4] and (
@@ -1004,6 +1094,10 @@ class Unifier:
     def local(self, a, b):
         if a > 0 and b > 0 and a == b:
             return True
+        if self.tidy and a not in self.locals:
+            near = max((x for x in self.locals if a - 48 <= x < a), default=None)
+            if near is not None and self.locals[near] - near != b - a:
+                return False
         if self.locals.setdefault(a, b) != b or self.back.setdefault(b, a) != a:
             return False
         return True
@@ -1012,13 +1106,23 @@ class Unifier:
     def split(addr):
         return (addr[1], addr[2]) if isinstance(addr, tuple) and addr[0] == "sum" else (addr, 0)
 
+    def moved(self, got, a, b):
+        """A member or slot the tables do not know has one partner, both ways."""
+        if not isinstance(got, tuple):
+            return got
+        return self.resized and self.sizes.setdefault(got + (a,), b) == b and self.unsized.setdefault(got + (b,), a) == a
+
     def place(self, a, b, width):
         (base_a, at_a), (base_b, at_b) = self.split(a), self.split(b)
         if isinstance(base_a, int) or isinstance(base_b, int):
             return a == b
         if not self.value(base_a, base_b):
             return False
-        return self.rules.offset(self.rules.kind(0, base_a), self.rules.kind(1, base_b), at_a, at_b, width)
+        got = self.rules.offset(self.rules.kind(0, base_a), self.rules.kind(1, base_b), at_a, at_b, width)
+        if self.moved(got, at_a, at_b):
+            return True
+        # a later element by its own offset
+        return any(at_a // m == at_b // n > 0 and at_a % m == at_b % n for m, n in self.sizes.items() if m != n and isinstance(m, int))
 
     def bits(self, a, b, bits_a, bits_b):
         (base_a, at_a), (base_b, at_b) = self.split(a), self.split(b)
@@ -1063,11 +1167,17 @@ class Unifier:
             if isinstance(ta, tuple) and isinstance(tb, tuple) and ta[0] == "ld" == tb[0] and not at_a % 4 and not at_b % 4:
                 # the table pointer of an object does not change, whenever it was read
                 if self.place(ta[1], tb[1], 4):
-                    return self.rules.slot(self.rules.kind(0, ta[1]), self.rules.kind(1, tb[1]), at_a // 4, at_b // 4)
+                    return self.moved(self.rules.slot(self.rules.kind(0, ta[1]), self.rules.kind(1, tb[1]), at_a // 4, at_b // 4),
+                                      at_a // 4, at_b // 4)
         return self.value(a, b)
 
     def tree(self, a, b):
         while True:
+            if a[0] != b[0] and "cut" in (a[0], b[0]):
+                # cut at the end of a round on one side, after the next test of the loop on the other
+                other = a if b[0] == "cut" else b
+                self.cut = other[0] == "if" and ((other[2][0] == "cut") != (other[3][0] == "cut"))
+                return self.cut
             if a[0] != b[0]:
                 self.why = "%s/%s" % (a[0], b[0])
                 return False
@@ -1095,13 +1205,27 @@ class Unifier:
             _c, target_b, this_b, args_b, held_b, stores_b, pops_b, next_b = b
             if len(args_a) != len(args_b) or pops_a != pops_b or not self.target(target_a, target_b):
                 return False
-            if not all(self.value(x, y) for x, y in zip(args_a, args_b)) or not self.stores(stores_a, stores_b):
+            if not self.arguments(args_a, args_b) or not self.stores(stores_a, stores_b):
                 return False
             if not self.rules.plain(target_a, target_b) and not self.receiver(this_a, this_b):
                 return False
             if not all(self.value(x, y) for x, y in zip(*[[None if x in UNSET else x for x in h[:-1]] for h in (held_a, held_b)])):
                 return False
             a, b = next_a, next_b
+
+    def arguments(self, a, b):
+        """An assertion gives its source file and line: the file counts by its name, the line not at all."""
+        line = False
+        for x, y in zip(a, b):
+            if isinstance(x, tuple) and isinstance(y, tuple) and x[0] == "s" == y[0]:
+                names = [re.split(r"[\\/]", t[1])[-1].lower() for t in (x, y)]
+                if names[0] == names[1] and SOURCE.search(names[0]):
+                    line = True
+                    continue
+            if not (line and isinstance(x, int) and isinstance(y, int)) and not self.value(x, y):
+                return False
+            line = False
+        return True
 
     def receiver(self, a, b):
         stale = [isinstance(x, tuple) and x[0] == "lost" for x in (a, b)]

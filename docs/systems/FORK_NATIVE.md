@@ -267,37 +267,64 @@ Controls:
   the next function of the DLL.
 
 <!-- generated:stock-logic-match -->
-| before this | same | same, loops for two rounds | not shown |
-|---|---:|---:|---:|
-| constants agree | 78 | 13 | 622 |
-| constants differ | 2 | 0 | 147 |
-| no constants, fields agree | 210 | 17 | 235 |
-| no constants, fields differ | 1 | 0 | 86 |
-| neither | 628 | 27 | 302 |
-| **all** | 919 | 57 | 1392 |
+| before this | same | same, loops for two rounds | same, other layout | not shown |
+|---|---:|---:|---:|---:|
+| constants agree | 118 | 22 | 5 | 568 |
+| constants differ | 2 | 0 | 0 | 147 |
+| no constants, fields agree | 225 | 48 | 4 | 185 |
+| no constants, fields differ | 1 | 1 | 1 | 84 |
+| neither | 681 | 49 | 25 | 202 |
+| **all** | 1027 | 120 | 35 | 1186 |
 
 | not shown because | pairs |
 |---|---:|
-| unequal | 816 |
-| too many paths | 236 |
-| stack not followed | 179 |
-| instruction not modelled | 137 |
-| switch | 24 |
+| unequal | 657 |
+| too many paths | 280 |
+| stack not followed | 180 |
+| instruction not modelled | 44 |
+| switch | 25 |
 
 | control | right | wrong | not shown |
 |---|---:|---:|---:|
-| links with the known partners hidden | 53 | 0 |  |
+| links with the known partners hidden | 66 | 0 |  |
 | the next function of the class, over three steps |  | 7 |  |
-| the next function of the class, three steps or fewer |  | 30 | 1904 |
+| the next function of the class, three steps or fewer |  | 34 | 1900 |
+| of these two, only with another layout |  | 4 |  |
 | pairs whose constants differ |  | 1 | 144 |
-| linked C library functions, against their signature | 12 | 0 |  |
+| linked C library functions, against their signature | 15 | 0 |  |
 
-| functions linked by a call from a proven body | 220 |
+| functions linked by a call from a proven body | 277 |
 |---|---:|
-| named | 111 |
-| no stock name | 89 |
-| keeps its label | 13 |
-| refused: name taken | 7 |
+| named | 141 |
+| no stock name | 113 |
+| keeps its label | 15 |
+| refused: name taken | 8 |
+
+| what | class | the game | 3236 | bodies |
+|---|---|---:|---:|---:|
+| element size |  | 80 | 68 | 1 |
+| element size |  | 100 | 88 | 1 |
+| element size |  | 160 | 112 | 12 |
+| member | `Level` | 268 | 260 | 1 |
+| member | `Linker` | 136 | 132 | 1 |
+| member | `Linker` | 140 | 136 | 1 |
+| member | `Linker` | 144 | 140 | 1 |
+| member | `LinkerLoad` | 1104 | 1100 | 1 |
+| member | `LinkerSave` | 256 | 248 | 1 |
+| member | `NetConnection` | 108 | 112 | 2 |
+| member | `NetConnection` | 192 | 188 | 1 |
+| member | `NetConnection` | 216 | 212 | 4 |
+| member | `NetConnection` | 20252 | 16128 | 1 |
+| member | `NetConnection` | 20276 | 16152 | 1 |
+| member | `SkeletalMeshInstance` | 460 | 444 | 1 |
+| member | `StaticMesh` | 276 | 248 | 1 |
+| member | `StaticMesh` | 280 | 252 | 1 |
+| member | `StaticMesh` | 288 | 260 | 1 |
+| slot | `actor` | 118 | 109 | 2 |
+| slot | `actor` | 119 | 110 | 2 |
+| slot | `controller` | 118 | 109 | 1 |
+| slot | `guicontroller` | 38 | 35 | 1 |
+| slot | `guimulticomponent` | 62 | 55 | 1 |
 <!-- /generated:stock-logic-match -->
 
 ## What is left
