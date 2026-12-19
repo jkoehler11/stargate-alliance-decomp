@@ -79,7 +79,13 @@ lives in the spawner.
 
 ## How the vehicles drive
 
-**Perception built its vehicles on Epic's from UT2004's Onslaught.** The C++ and the scripts say so separately: for each of the four
+**Perception built its vehicles on Epic's sample vehicles.** A comment in `StargateCopter`'s script names the source: `SCopter` of UE2
+build 2226. Epic's reference pages say what became of them: `SCopter` was later renamed `ONSChopperCraft` and `SCar` `ONSWheeledCraft`, in
+UT2004's Onslaught ([SCopter](https://docs.unrealengine.com/udk/Two/SCopterReference.html),
+[SCar](https://docs.unrealengine.com/udk/Two/SCarReference.html)). The samples are not in the UE2 Runtime used here, so the comparison below is with their successors
+in Onslaught. What the game lacks beside Onslaught may be Epic's later work and not Perception's cut.
+
+The C++ and the scripts give the same pairs separately: for each of the four
 native classes, the Onslaught class with the most property names in common is also the one whose `UpdateVehicle` uses the most of the same
 fields. `tools/vehicle-origin.py` (`make vehicle-origin`) measures both against UT2004 3236 and writes
 `inventory/vehicle_native_origin.csv` and `inventory/vehicle_native_functions.csv`.
@@ -140,9 +146,108 @@ The rule for single functions finds 22 pairs. On the functions with an establish
 | `0x00314690` | `AStargateHover_UpdateVehicle` | `AONSTreadCraft_UpdateVehicle` | 13 | 27 | 18 | right |
 <!-- /generated:vehicle-origin -->
 
+## The forces
+
+Every tick `UpdateVehicle` adds up one force and one torque and hands them to Karma. For the car it sets up each wheel instead. `tools/vehicle-forces.py`
+(`make vehicle-forces`) has the sums as formulas and tests them: it runs the original machine code in an emulator on random numbers and compares the results.
+All formulas hold in every run, for the game and for UT2004 3236.
+
+*ahead*, *side* and *up* are the axes of the vehicle; `clamp(x, m)` keeps x between -m and m; *off* is the angle from the nose to the wanted
+heading, divided by pi.
+
+### Copter and glider
+
+Both use the level axes: the nose's direction without its slope.
+
+| part | `StargateCopter` |
+|---|---|
+| ahead | `MaxThrustForce * OutputThrust - (1 - abs(OutputThrust)) * LongDamping * speed ahead` |
+| side | `-MaxStrafeForce * OutputStrafe - (1 - abs(OutputStrafe)) * LatDamping * speed sideways` |
+| up | `MaxRiseForce * OutputRise - (1 - abs(OutputRise)) * UpDamping * speed up` |
+| yaw | `clamp(off * TurnTorqueFactor, TurnTorqueMax) - TurnDamping * spin` |
+| roll | `clamp(RollTorqueStrafeFactor * OutputStrafe - off * RollTorqueTurnFactor, RollTorqueMax) - RollDamping * spin` |
+| pitch | `clamp(PitchTorqueFactor * OutputThrust, PitchTorqueMax) - PitchDamping * spin` |
+
+The wanted heading is `TargetHeading`, which moves to the controller's `DesiredRotation` by `MaxYawRate` per second at most. The brake
+(damping) fades out as the pedal goes down. Apart from the buffeting, Epic's version with a driver differs in one term: it brakes up and down only while `OutputRise` is 0, and then fully.
+
+**The glider's throttle is not 0 to 1 but up to 100**, and the brake term was not changed for it. Above 1, `1 - abs(OutputThrust)` is negative and the
+brake pushes: the faster the glider flies, the harder. Only Karma's own damping limits the speed. Four more things differ from the copter:
+
+* A second thrust, `RiseUnitForce * OutputThrust`, points where the controller wants to look, climb included. Downwards it is scaled with `DownwardModifier`.
+* The nose follows the wanted climb: `clamp(-climb / pi * PitchTorqueFactor, PitchTorqueMax)`.
+* It banks only above twice `PreferredMinHeight`. Below `PreferredMinHeight` and steering down, a bot gets `NotifyCloseToGround`.
+* A player's throttle is added to `OutputThrust` **once per tick**, without the length of the tick. At 60 frames per second the throttle moves
+  twice as fast as at 30. Bots take `AIPreferredThrottle`.
+
+**The stall turn** (`0x0030d920`) replaces all of this when the glider has to turn by more than 157.5 degrees and its controller's `Enemy` and `MoveTarget` are the same. Two empty ones are
+the same too, so nothing here keeps a player out of it. For three seconds it pulls
+the nose up with 1.5 times `PitchTorqueMax`, with the usual thrust along the real nose. Then the thrust stops, a force of 50 times `VehicleMass` pulls it down, and it
+turns with up to twice `TurnTorqueMax`. Within 45 degrees of the wanted heading the thrust comes back. After the three seconds it ends as soon as the glider is lower than three times
+`PreferredMinHeight`.
+
+### Hover vehicles
+
+| part | `StargateHover` |
+|---|---|
+| ahead | `MaxThrust * OutputThrust - ForwardDampFactor * speed ahead` |
+| side | `-MaxStrafeThrust * OutputStrafe - LateralDampFactor * speed sideways` |
+| yaw | `-MaxSteerTorque * OutputTurn - SteerDampFactor * spin` |
+| roll | `BankTorqueFactor * OutputTurn - BankDampFactor * spin` |
+| pitch | `PitchTorqueFactor * OutputThrust - PitchDampFactor * spin` |
+
+Here the axes are the real ones, so thrust on a slope points along the slope. Strafing is new. Epic's tank also brakes in turns, brakes
+when parked and can invert its steering in reverse. A player turns the vehicle by looking (`SteerGain`) and strafes with the steering input; a bot turns with the steering input and cannot strafe.
+
+The height comes from three Karma repulsors. While it moves forward, the front and rear ones reach their own preferred distance below 85 percent of
+`TorqueBalanceSpeed`, and as far as the middle one above `TorqueBalanceSpeed`. **The blend between the two runs backwards**: at 85 percent it begins with the middle one's reach and
+ends at their own. So the reach jumps at both ends, where it was probably meant to change smoothly.
+
+### Cars
+
+The order is engine, gearbox, wheel, tyre:
+
+* **Engine torque** is `TorqueCurve(EngineRPM) * OutputGas - (1 - OutputGas) * EngineBrakeFactor * (EngineRPM * EngineBrakeRPMScale)^2`, divided by
+  `GearRatios[Gear] * TransRatio`.
+* **Share of a wheel**: an equal part for `LSDFactor` 0. For 1, a wheel that spins faster than the others gets less.
+* **Brake**: `MaxBrakeTorque * OutputBrake` against the spin, at most what stops the wheel in this tick.
+* **Grip**: `LongFrictionFunc(slip) * WheelLongFrictionScale * TireLoad`. It becomes the drive force when the torque goes with the spin. Otherwise
+  it is a braking friction, plus `MinBrakeFriction * OutputBrake`.
+* **Spin** changes by torque less grip, over `WheelInertia + EngineInertia / gear`. It cannot go against the gear. The mean spin gives the next `EngineRPM`.
+* **Side friction** is `WheelLatFrictionScale * TireLoad`. The handbrake scales it, and the side slip, on the handbrake wheels.
+
+Both builds' curves answer 0 outside their range, so a torque curve has to reach down to the idle speed.
+
+Three terms differ from Epic's car:
+
+* **The side slip reads the wheel's spin; Epic reads the slip angle.** A tyre's hold in a bend depends on how fast the wheel turns here, not on how far the car slides.
+* The steering angle is fixed, and no torque damps the turning of the body (`TurnDamping` in Epic's).
+* A wheel in the air still turns the body against its torque.
+
+Gear changes take `ClutchWaitTime`, in which a car shifting up gets no throttle. Without a driver the car brakes fully with the handbrake on.
+
+<!-- generated:vehicle-forces -->
+| function | code | formula | same result | of |
+|---|---|---|---:|---:|
+| `StargateCopter` | game | its own | 500 | 500 |
+| `StargateCopter` | game | 3236's | 61 | 500 |
+| `DeathGlider` | game | its own | 500 | 500 |
+| `DeathGlider stall turn` | game | its own | 500 | 500 |
+| `StargateHover` | game | its own | 500 | 500 |
+| `StargateHover` | game | 3236's | 0 | 500 |
+| `StargateCar` | game | its own | 500 | 500 |
+| `StargateCar` | game | 3236's | 0 | 500 |
+| `StargateCopter` | 3236 ONSChopperCraft | its own | 500 | 500 |
+| `StargateCopter` | 3236 ONSChopperCraft | the game's | 66 | 500 |
+| `StargateHover` | 3236 ONSTreadCraft | its own | 500 | 500 |
+| `StargateHover` | 3236 ONSTreadCraft | the game's | 0 | 500 |
+| `StargateCar` | 3236 ONSWheeledCraft | its own | 500 | 500 |
+| `StargateCar` | 3236 ONSWheeledCraft | the game's | 0 | 500 |
+<!-- /generated:vehicle-forces -->
+
 ## Not measured
 
-* The numbers: the physics constants a vehicle class sets, and how the forces add up inside `UpdateVehicle`.
+* What Karma makes of the forces: mass, inertia and its own damping.
 * Which of the 7 natives belong to which virtual — `docs/systems/UCPP_NATIVES.md` measures why the class
   table does not answer that.
 ## Seat and turret wiring

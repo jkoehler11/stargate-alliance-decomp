@@ -2760,3 +2760,5 @@ address,action,target,size,evidence
 0x00065250,rename,thunk_UObject_LoadLocalized,,"`jmp 0x00064f00` in 5 bytes, no fall-through; the map names the target UObject_LoadLocalized, so the row spells its address instead of its name"
 0x00163d50,rename,thunk_APawn_IsLocallyControlled,,"`jmp 0x00195150` in 5 bytes, no fall-through; the map names the target APawn_IsLocallyControlled, so the row spells its address instead of its name"
 0x00062520,rename,UObject_MarkForSaveGame,,"the script function MarkForSaveGame only calls this method (slot 0x6c) on its object; see docs/systems/CHECKPOINTS.md"
+0x0030d920,add,DeathGlider_vt140,2026,"the glider's stall turn: slot 140 of the class table of DeathGlider, which ADeathGlider_UpdateVehicle calls while bStallTurn is set; 2026 bytes to the only return; see docs/systems/VEHICLES.md"
+0x000a0a60,rename,AActor_KAddForces,,"takes force and torque from the vehicles' UpdateVehicle bodies, where 3236's call AActor::KAddForces by import; see tools/vehicle-forces.py"

@@ -138,7 +138,7 @@ function_va,function_name,class,table_va,object_size,stack_args,store_off,stores
 0x00062ce0,ctor_Object,Object,0x004dd2a8,40,0,0x2,1,0x004dd2a8,Object,yes,0,,,,,,no-base-call,table installed before any call
 0x00063a60,Core_UnObj,Object,0x004dd2a8,40,4,0xa,1,0x004dd2a8,Object,yes,0,,,,,,no-base-call,table installed before any call
 0x00073810,Core_UnObj,Object,0x004dd2a8,40,20,0x1c,1,0x004dd2a8,Object,yes,0,,,,,,no-base-call,table installed before any call
-0x000669e0,FUN_000669e0,TextBuffer,0x004ddf78,64,4,0x34,1,0x004ddf78,TextBuffer,yes,0,,,,,,no-base-call,table installed before any call
+0x000669e0,ctor_TextBuffer,TextBuffer,0x004ddf78,64,4,0x34,1,0x004ddf78,TextBuffer,yes,0,,,,,,no-base-call,table installed before any call
 0x00066b60,ctor_Commandlet,Commandlet,0x004de008,476,0,0x25,1,0x004de008,Commandlet,yes,0,,,,,,no-base-call,table installed before any call
 0x00066cb0,ctor_Package,Package,0x004de088,56,0,0x26,1,0x004de088,Package,yes,0,,,,,,no-base-call,table installed before any call
 0x00067ea0,FUN_00067ea0,Enum,0x004de118,64,4,0xf,1,0x004de118,Enum,yes,1,0x00038d70,Field,0x00038d70,Field,ctor,base-ctor,

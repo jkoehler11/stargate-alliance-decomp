@@ -1411,7 +1411,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000a08c0,AActor_getKModel,Engine,.text,15,1,0,160,0,0,0,0,0,0,silent,,
 0x000a08d0,AActor_KGetRigidBodyState,Engine,.text,340,7,9,0,0,0,0,0,0,0,silent,,
 0x000a0a30,AActor_KIsAwake,Engine,.text,38,3,10,0,0,0,0,0,0,0,silent,,
-0x000a0a60,FUN_000a0a60,Engine,.text,71,4,4,0,0,0,0,0,0,0,silent,,
+0x000a0a60,AActor_KAddForces,Engine,.text,71,4,4,0,0,0,0,0,0,0,silent,,
 0x000a0ab0,AActor_KAddAngularImpulse,Engine,.text,141,3,1,0,0,0,0,0,0,0,silent,,
 0x000a0b40,AKRepulsor_Destroy,Engine,.text,67,5,0,1,0,0,0,0,0,0,silent,,
 0x000a0b90,AKVehicle_PostNetReceive,Engine,.text,39,3,0,1,0,0,0,0,0,0,silent,,

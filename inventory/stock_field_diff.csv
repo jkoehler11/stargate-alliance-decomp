@@ -416,6 +416,7 @@ address,name,by_constants,verdict,shared,here,stock,only_here,only_stock,undecla
 0x000a08c0,AActor_getKModel,no evidence,agrees,2,2,2,,,,
 0x000a08d0,AActor_KGetRigidBodyState,agrees,no evidence,0,0,0,,,,
 0x000a0a30,AActor_KIsAwake,no evidence,no evidence,0,0,0,,,,
+0x000a0a60,AActor_KAddForces,no evidence,no evidence,0,0,0,,,,
 0x000a0ab0,AActor_KAddAngularImpulse,no evidence,agrees,1,1,1,,,,
 0x000a0b40,AKRepulsor_Destroy,no evidence,agrees,1,1,1,,,,
 0x000a0b90,AKVehicle_PostNetReceive,no evidence,no evidence,0,0,0,,,,
