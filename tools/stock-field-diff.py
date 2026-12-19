@@ -151,7 +151,7 @@ def step(op, args, regs, tree, out):
     if full not in REGISTERS:
         return
     held = regs.get(full)
-    if held and held[0] == "bits" and len(part) == 2 and op in ("test", "and", "shr"):
+    if held and held[0] == "bits" and len(part) == 2 and op in ("test", "and", "or", "shr"):
         if HEX.match(part[1]):
             n = int(part[1], 16)
             if op == "shr":
@@ -159,7 +159,7 @@ def step(op, args, regs, tree, out):
                 return
             if n < 0x80000000:
                 touch(held, 0, n << shift + held[3])
-            if op == "and":
+            if op in ("and", "or"):
                 regs.pop(full)
             return
         if op == "test":
@@ -172,7 +172,8 @@ def step(op, args, regs, tree, out):
         n = int(part[1], 16)
         n -= (n >> 31) << 32
         value = held[:2] + (held[2] + (n if op == "add" else -n),)
-    if value and value != ("frame",) and full == part[0]:
+    # a flag loaded into al keeps its place: the bits of al are the low bits of the value
+    if value and value != ("frame",) and (full == part[0] or value[0] == "bits" and not shift):
         regs[full] = value
     else:
         regs.pop(full, None)
@@ -409,6 +410,8 @@ def check(args):
         ({"A"}, [("mov", "esi,ecx"), ("fld", "DWORD PTR [esi+0x20]"), ("ret", "")]),
         ({"Two"}, [("test", "BYTE PTR [ecx+0x24],0x2"), ("ret", "")]),
         ({"Two"}, [("mov", "eax,DWORD PTR [ecx+0x24]"), ("shr", "eax,0x1"), ("test", "al,0x1"), ("ret", "")]),
+        ({"Two"}, [("mov", "al,BYTE PTR [ecx+0x24]"), ("test", "al,0x2"), ("ret", "")]),
+        ({"One"}, [("mov", "eax,DWORD PTR [ecx+0x24]"), ("or", "eax,0x1"), ("ret", "")]),
         ({"Link", "A"}, [("mov", "eax,DWORD PTR [ecx+0x28]"), ("mov", "eax,DWORD PTR [eax+0x20]"), ("ret", "")]),
         (set(), [("call", "0x99"), ("mov", "eax,DWORD PTR [ecx+0x20]"), ("ret", "")]),
         # an early return restores the register on its own path only

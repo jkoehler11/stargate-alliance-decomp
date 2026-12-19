@@ -15,7 +15,7 @@ A second comparison, of the object fields each body uses, is in [its own section
 * **8 are emptied**: they only return here and have a body in 3236.
 * **681 agree** in all strings and floats, or in the integers they pass and compare with.
 
-The other 1,441 hold no constants to compare. The fields they use settle 516 of them: 425 agree and 91 differ. 925 stay open.
+The other 1,441 hold no constants to compare. The fields they use settle 518 of them: 434 agree and 84 differ. 923 stay open.
 
 **`agrees` does not mean unchanged.** Between two stock builds the rule sees 11 to 43 functions out of two thousand or more whose
 instructions differ, so most changes leave these constants alone. A `differs` is worth reading; an `agrees` is not a licence to
@@ -131,7 +131,7 @@ Filled: none.
 
 Most bodies have no constant of their own, but nearly all touch their object. `tools/stock-field-diff.py` follows `this` through a body
 and names every offset it reads or writes (`docs/CLASS_LAYOUT.md`), in each build with that build's own layout. A field that moved
-keeps its name. 1,581 of the pairs are methods of a class both builds lay out: **714 use the same fields, 198 do not, 669 show none.**
+keeps its name. 1,581 of the pairs are methods of a class both builds lay out: **727 use the same fields, 188 do not, 666 show none.**
 
 What it adds to the list above:
 
@@ -149,31 +149,31 @@ Limits: the trace loses an object that comes from an argument, a global or a cal
 without a frame pointer. `agrees` means the same fields, not the same logic. Differences in a `noexport` class are not counted, because its offsets
 are unsure.
 
-Controls: the next function of the same class agrees on three fields or more in 18 cases, the right one in 292. Stock code
+Controls: the next function of the same class agrees on three fields or more in 18 cases, the right one in 304. Stock code
 that is the same in two builds almost never differs. This comparison cannot tell the neighbouring builds apart.
 
 <!-- generated:stock-field-diff -->
 | by constants | fields agree | fields differ | no field evidence |
 |---|---:|---:|---:|
-| agrees | 257 | 63 | 102 |
+| agrees | 261 | 60 | 101 |
 | differs | 32 | 40 | 22 |
 | emptied | 0 | 4 | 1 |
-| no evidence | 425 | 91 | 544 |
-| **all** | **714** | **198** | **669** |
+| no evidence | 434 | 84 | 542 |
+| **all** | **727** | **188** | **666** |
 
 | compared | agrees | of them on 3 fields or more | differs | no evidence |
 |---|---:|---:|---:|---:|
-| the game against 3204 | 713 | 292 | 199 | 667 |
-| the game against 3236 | 714 | 292 | 198 | 667 |
-| the game against 3270 | 714 | 292 | 198 | 667 |
-| the game against 3369 | 711 | 289 | 201 | 667 |
-| the game against 3236, the next function of the class | 176 | 18 | 611 | 609 |
-| stock 3236 against 3204, changed code | 44 | 33 | 18 | 7 |
-| stock 3236 against 3204, unchanged code | 1432 | 691 | 2 | 1828 |
+| the game against 3204 | 726 | 304 | 189 | 664 |
+| the game against 3236 | 727 | 304 | 188 | 664 |
+| the game against 3270 | 727 | 304 | 188 | 664 |
+| the game against 3369 | 724 | 301 | 191 | 664 |
+| the game against 3236, the next function of the class | 176 | 18 | 612 | 608 |
+| stock 3236 against 3204, changed code | 43 | 32 | 19 | 7 |
+| stock 3236 against 3204, unchanged code | 1435 | 699 | 2 | 1825 |
 | stock 3236 against 3270, changed code | 32 | 22 | 7 | 6 |
-| stock 3236 against 3270, unchanged code | 1457 | 714 | 0 | 1833 |
-| stock 3236 against 3369, changed code | 86 | 68 | 38 | 27 |
-| stock 3236 against 3369, unchanged code | 1372 | 637 | 0 | 1810 |
+| stock 3236 against 3270, unchanged code | 1460 | 722 | 0 | 1830 |
+| stock 3236 against 3369, changed code | 85 | 67 | 39 | 27 |
+| stock 3236 against 3369, unchanged code | 1375 | 645 | 0 | 1807 |
 
 Fields only the game declares, in functions 3236 has: 67 fields, 38 functions.
 
@@ -231,7 +231,7 @@ Fields only 3236 declares, gone from functions the game has: 81 fields, 54 funct
 
 ## What is left
 
-* 925 pairs have neither constants nor fields to compare, and need a comparison of their logic, by reading or by matching code.
+* 923 pairs have neither constants nor fields to compare, and need a comparison of their logic, by reading or by matching code.
 * Functions without a stock name are not in the table. Perception's own functions are among them.
 * Most of the renderer's own functions: `D3DDrv.dll` labels few of the functions below the interface, such as the pixel-shader and
   texture-cache code.
