@@ -26069,3 +26069,13 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Corrected.** `SetMaterial` and `PushHit` were in the map without their first bytes.
 - **Control.** Six facts changed on purpose were all reported.
 - **Measured.** **12,394 of 17,553 (70.61%)** named.
+
+### Execution notes (2026-12-19, the functions that call a script event)
+
+- **Task.** Name the small functions that call a script event. 26 of them had one shape and no name.
+- **Found.** Four functions fill 445 global names from plain text at start-up, so a stub says which event it calls. There are far more stubs than
+  the 26, because those with parameters differ in shape.
+- **The change.** `tools/event-stub-names.py` names 155, with the class from the packages and the bytes of the parameters as the check. 28 are
+  refused, 12 of them virtual methods with the call copied in.
+- **Control.** Nine stubs named earlier get the same names. 113 of the 122 new `Engine` names are also exports of UT2004 3236.
+- **Measured.** **12,549 of 17,553 (71.49%)** named.

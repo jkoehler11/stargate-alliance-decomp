@@ -164,7 +164,7 @@ AnimEnd,slot,MasterServerGameStats,0x0052ef78,58,0xe8,,,0x000c4b50,69,class tabl
 AnimEnd,slot,MasterServerUplink,0x0052f4a0,58,0xe8,,,0x000c4b50,69,class table at 0x0052f4a0
 AnimEnd,slot,TcpLink,0x00530000,58,0xe8,,,0x000c4b50,69,class table at 0x00530000
 AnimEnd,slot,UdpLink,0x00531c40,58,0xe8,,,0x000c4b50,69,class table at 0x00531c40
-AnimEnd,read-edx,,,,,0x000c3c98,FUN_000c3c80,,,read-edx of the AnimEnd global
+AnimEnd,read-edx,,,,,0x000c3c98,AActor_eventAnimEnd,,,read-edx of the AnimEnd global
 AnimEnd,read-edx,,,,,0x000c4b68,AActor_NotifyAnimEnd,,,read-edx of the AnimEnd global
 AnimEnd,store-eax,,,,,0x0012283d,UEngine_Init,,,store-eax of the AnimEnd global
 AnimEnd,read-eax,,,,,0x0019528f,APawn_NotifyAnimEnd,,,read-eax of the AnimEnd global

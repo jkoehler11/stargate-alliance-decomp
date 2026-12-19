@@ -274,7 +274,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x005113b0,0x005113b0,11,0x001271f0,FUN_001271f0,3,stub,,,,,,,stub
 0x005124a4,0x005124a4,0,0x00187020,FUN_00187020,33,mapped,,no,FUN_00186c60,FUN,,,mapped-unnamed
 0x005124a4,0x005124a4,1,0x00183fb0,,,gap,island,,,,,,gap-head
-0x005124a4,0x005124a4,2,0x00186cd0,Engine_UnOctree,660,mapped,,yes,appAssertFailed FUN_000574d0 FUN_00081450 FUN_00081560 FUN_00183da0 FUN_00186b40,FUN,Octree Warning (AddActor): %s Has Invalid Location.,,mapped-named
+0x005124a4,0x005124a4,2,0x00186cd0,Engine_UnOctree,660,mapped,,yes,appAssertFailed FUN_000574d0 FUN_00081450 FUN_00081560 FUN_00183da0 FUN_00186b40,FUN AActor,Octree Warning (AddActor): %s Has Invalid Location.,,mapped-named
 0x005124a4,0x005124a4,3,0x00186890,Engine_UnOctree,372,mapped,,yes,appAssertFailed FUN_000574d0 Core_UnTemplate,FUN Core,Octree Warning (RemoveActor): %s has invalid ColLocation,,mapped-named
 0x005124a4,0x005124a4,4,0x00185480,FUN_00185480,1474,mapped,,no,FUN_00184270 FUN_00055c40 FUN_001848e0,FUN,,,mapped-unnamed
 0x005124a4,0x005124a4,5,0x00185a50,,,gap,body,,,,,,gap-head
