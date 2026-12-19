@@ -57,7 +57,7 @@ Class(index)  Super(index)  Outer(int32)  ObjectName(index)  Flags(u32)  SerialS
 `Outer` and `Flags` are plain 32-bit words and everything else is a compact index, exactly as in the game's
 own packages. The one save-specific rule is at the end: **an export whose serial size is 0 writes no serial
 offset at all.** A checkpoint exports actors that hold no serialised data (class defaults, `Squad` markers,
-state objects), so this is not an edge case — 316 of the 1,776 exports across the nine files are zero-size.
+state objects; an object the game did not mark for saving is written without data, see `docs/systems/CHECKPOINTS.md`), so this is not an edge case — 316 of the 1,776 exports across the nine files are zero-size.
 Assuming an offset for each of them loses one byte, which desyncs the walk part-way through the table and runs
 it off the end of the file; that is exactly what made the table look like an unknown 16.2-byte entry for a
 whole session. Entry lengths are 13/14/16/17/18 bytes depending on the compact widths, and with the rule the
