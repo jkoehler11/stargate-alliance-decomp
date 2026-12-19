@@ -2531,6 +2531,8 @@ address,name,paired_by,verdict,instructions,instructions_stock,strings_shared,st
 0x002a5d40,FD3DRenderInterface_SetProjectorMaterial,name,agrees,1533,1587,8,0,0,1,,
 0x002a9c60,FD3DRenderInterface_ApplyTexModifier,name,differs,393,268,2,0,0,0,1e-08,
 0x002aa730,UStruct_GetInheritanceSuper,class table,no evidence,2,2,0,0,0,0,,
+0x002ae4e0,UD3DRenderDevice_GetVertexShader,name,differs,687,84,0,14,0,0,,
+0x002af230,UD3DRenderDevice_GetPixelShader,name,no evidence,708,101,0,0,0,0,,
 0x002b0050,UD3DRenderDevice_StaticConstructor,name,differs,356,421,22,2,0,0,,
 0x002b04f0,UD3DRenderDevice_UnSetRes,unique string,agrees,73,86,3,0,0,0,,
 0x002b0770,FD3DStats_Init,name,differs,1104,1011,34,6,0,0,,

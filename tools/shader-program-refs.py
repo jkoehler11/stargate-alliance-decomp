@@ -29,7 +29,7 @@ from xbe import Xbe  # noqa: E402
 
 COLUMNS = ["address", "version", "bytes", "first_line", "ref_kind", "wrapper", "dispatcher",
            "dispatcher_name"]
-VERSION = re.compile(rb"(?:^|\x00)(x?)(vs\.1\.1|ps\.1\.1|ps\.1\.4)\r?\n")
+VERSION = re.compile(rb"(?:^|\x00)(x?)(vs\.1\.1|ps\.1\.1|ps\.1\.4)[ \t]*\r?\n")  # three programs pad the line with tabs
 FUNCTIONS = os.path.join("symbols", "xbox_functions.csv")
 
 
@@ -118,7 +118,7 @@ def main():
         dispatcher = call_target(wrapper[0], wrapper[1]) if (wrapper and kind == "push") else None
         out.append({
             "address": "0x%08x" % va, "version": version, "bytes": len(text),
-            "first_line": (text.splitlines()[1].strip()[:40] if text.count("\n") else ""),
+            "first_line": (text.splitlines()[1].split("//")[0].strip()[:40] if text.count("\n") else ""),
             "ref_kind": kind,
             "wrapper": "0x%08x" % wrapper[0] if wrapper else "",
             "dispatcher": "0x%08x" % dispatcher if dispatcher else "",

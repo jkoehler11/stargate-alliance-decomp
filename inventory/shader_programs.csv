@@ -1,5 +1,8 @@
 address,version,bytes,first_line,ref_kind,wrapper,dispatcher,dispatcher_name
 0x0049c450,xvs.1.1,30,#pragma screenspace,push,,,
+0x00524598,ps.1.1,636,"def c0, 1, 0, 0, 0",push,0x002b3d80,0x002c0910,ShaderCompilePixel
+0x00524818,ps.1.4,296,"texld r0, t0",push,0x002b3da0,0x002c0910,ShaderCompilePixel
+0x00524948,ps.1.4,355,"texld r0, t0",push,0x002b3dc0,0x002c0910,ShaderCompilePixel
 0x00524ab0,vs.1.1,75,"m4x4 oPos, v0, c0",push,0x002b3de0,0x002c01e0,ShaderCompileVertex
 0x00524b00,vs.1.1,217,"m4x4 oPos, v0, c0",push,0x002b3e10,0x002c01e0,ShaderCompileVertex
 0x00524be0,xps.1.1,108,tex t0,push,0x002b3e40,0x002c0910,ShaderCompilePixel

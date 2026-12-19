@@ -2531,6 +2531,8 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002a5d40,FD3DRenderInterface_SetProjectorMaterial,name,agrees,,not shown,stack not followed,
 0x002a9c60,FD3DRenderInterface_ApplyTexModifier,name,differs,,not shown,switch,
 0x002aa730,UStruct_GetInheritanceSuper,class table,no evidence,,same,,1
+0x002ae4e0,UD3DRenderDevice_GetVertexShader,name,differs,,not shown,switch,
+0x002af230,UD3DRenderDevice_GetPixelShader,name,no evidence,,not shown,switch,
 0x002b0050,UD3DRenderDevice_StaticConstructor,name,differs,,not shown,too many paths,
 0x002b04f0,UD3DRenderDevice_UnSetRes,unique string,agrees,,not shown,unequal,
 0x002b0770,FD3DStats_Init,name,differs,,not shown,unequal,
