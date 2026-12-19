@@ -26,7 +26,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/animation_natives.csv` | 7 | 7 | `make anim-natives` |
 | `inventory/archive_slots.csv` | 24 | 12 | `make archive-slots` |
 | `inventory/array_read_width.csv` | 364 | 8 | `make ci` |
-| `inventory/artifact_hashes.csv` | 597 | 3 | `make artifact-hashes` |
+| `inventory/artifact_hashes.csv` | 599 | 3 | `make artifact-hashes` |
 | `inventory/assert_operand.csv` | 72 | 14 | `make ci` |
 | `inventory/asset_classes.csv` | 13 | 2 | `make assets` |
 | `inventory/assets.csv` | 399 | 11 | `make help` |
@@ -153,7 +153,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/class_scripttext_refs.csv` | 2209 | 8 | `make class-scripttext-ref` |
 | `inventory/class_serialize_slots.csv` | 492 | 6 | `make serialize-slots` |
 | `inventory/class_size_sources.csv` | 492 | 13 | `make ci` |
-| `inventory/class_slot_declarers.csv` | 1166 | 16 | `make ci` |
+| `inventory/class_slot_declarers.csv` | 1071 | 16 | `make ci` |
 | `inventory/class_slot_tokens.csv` | 492 | 10 | `make ci` |
 | `inventory/class_store_provenance.csv` | 724 | 22 | `make ci` |
 | `inventory/class_super_edges.csv` | 986 | 7 | `make ci` |
@@ -298,6 +298,8 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/lineage_vtable_control.csv` | 5 | 3 | `make lineage-vtable-names` |
 | `inventory/lineage_vtable_names.csv` | 1773 | 12 | `make lineage-vtable-names` |
 | `inventory/linker_purge.csv` | 156 | 5 | `make linker-purge` |
+| `inventory/linux_names.csv` | 2643 | 7 | `make ci` |
+| `inventory/linux_names_control.csv` | 8 | 3 | `make ci` |
 | `inventory/lipsinc_bone_owners.csv` | 21 | 5 | `make lipsinc-bone-owners` |
 | `inventory/lipsinc_bones.csv` | 160 | 22 | `make lipsinc-bones` |
 | `inventory/lipsinc_files.csv` | 18 | 5 | `make lipsinc-index` |
@@ -359,7 +361,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/mcpx_core_methods.csv` | 18 | 9 | `make native-method-notes` |
 | `inventory/mcpx_stream_methods.csv` | 24 | 9 | `make native-method-notes` |
 | `inventory/mcpx_voice_client_methods.csv` | 27 | 9 | `make native-method-notes` |
-| `inventory/member_access_census.csv` | 237 | 19 | `make member-access-census` |
+| `inventory/member_access_census.csv` | 245 | 19 | `make member-access-census` |
 | `inventory/member_assert_names.csv` | 34 | 8 | `make member-assert-names` |
 | `inventory/menu_flow.csv` | 614 | 11 | `make ci` |
 | `inventory/mission_anchors.csv` | 45 | 8 | `make ci` |
@@ -373,7 +375,7 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/native_bodies.csv` | 789 | 13 | `make native-bodies` |
 | `inventory/native_census.csv` | 883 | 16 | `make native-census` |
 | `inventory/native_channels.csv` | 523 | 14 | `make native-channels` |
-| `inventory/native_class_packages.csv` | 115 | 8 | `make ci` |
+| `inventory/native_class_packages.csv` | 111 | 8 | `make ci` |
 | `inventory/native_code_classes.csv` | 205 | 8 | `make native-code-classes` |
 | `inventory/native_count_closure.csv` | 31 | 17 | `make ci` |
 | `inventory/native_declarations.csv` | 11 | 4 | `make package-census` |
@@ -499,13 +501,13 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/stock_decl_relocated_summary.csv` | 16 | 3 | `make stock-decl-relocated` |
 | `inventory/stock_decl_summary.csv` | 38 | 3 | `make stock-decl-diff` |
 | `inventory/stock_field_control.csv` | 11 | 5 | `make ci` |
-| `inventory/stock_field_diff.csv` | 2116 | 11 | `make ci` |
+| `inventory/stock_field_diff.csv` | 2188 | 11 | `make ci` |
 | `inventory/stock_logic_control.csv` | 6 | 4 | `make ci` |
-| `inventory/stock_logic_layout.csv` | 23 | 6 | `make ci` |
-| `inventory/stock_logic_links.csv` | 621 | 7 | `make ci` |
-| `inventory/stock_logic_match.csv` | 2978 | 8 | `make ci` |
+| `inventory/stock_logic_layout.csv` | 36 | 6 | `make ci` |
+| `inventory/stock_logic_links.csv` | 637 | 7 | `make ci` |
+| `inventory/stock_logic_match.csv` | 3212 | 8 | `make ci` |
 | `inventory/stock_native_control.csv` | 20 | 6 | `make ci` |
-| `inventory/stock_native_diff.csv` | 2978 | 12 | `make ci` |
+| `inventory/stock_native_diff.csv` | 3212 | 12 | `make ci` |
 | `inventory/stock_twin_scan.csv` | 2319 | 5 | `make stock-decl-relocated` |
 | `inventory/stock_twin_summary.csv` | 18 | 3 | `make stock-twin-scan` |
 | `inventory/stock_type_diff.csv` | 34 | 15 | `make stock-type-diff` |
@@ -597,12 +599,12 @@ Every measurement this project makes is a committed CSV. This is the map: what e
 | `inventory/xhv_engine_methods.csv` | 26 | 9 | `make native-method-notes` |
 | `inventory/xvoice_mode_vtables.csv` | 112 | 19 | `make xvoice-modes` |
 | `symbols/recovered_decls.csv` | 1 | 5 | `make ci` |
-| `symbols/xbe_boundaries.csv` | 3286 | 5 | `make boundaries` |
+| `symbols/xbe_boundaries.csv` | 3288 | 5 | `make boundaries` |
 | `symbols/xbe_dispatch.csv` | 356 | 3 | `make natives` |
-| `symbols/xbe_overrides.csv` | 10338 | 10 | `make xdk-lib-names` |
+| `symbols/xbe_overrides.csv` | 11269 | 10 | `make xdk-lib-names` |
 | `symbols/xbox_functions.csv` | 17553 | 4 | `make help` |
 
-595 artifacts, 707581 rows in total. 13 with no generator.
+597 artifacts, 711645 rows in total. 13 with no generator.
 
 ## Not regenerated by any target
 

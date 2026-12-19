@@ -35,7 +35,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x004c85b0,0x004c85b0,12,0x00025150,FUN_00025150,45,mapped,,no,,,,,mapped-unnamed
 0x004c85b0,0x004c85b0,13,0x00018ff0,,,outside,,,,,,,outside
 0x004c85b0,0x004c85b0,14,0x00027020,,,gap,body,,,,,,gap-head
-0x004c85b0,0x004c85b0,15,0x00034240,FUN_00034240,531,mapped,,no,_wcschr FUN_0001b260 FString_InStr FString_Left FUN_0001b2c0 FUN_0001b310,FUN FString,..\,0x004c8db8,mapped-unnamed
+0x004c85b0,0x004c85b0,15,0x00034240,FFileManager_ExpandPath,531,mapped,,yes,_wcschr FUN_0001b260 FString_InStr FString_Left FUN_0001b2c0 FUN_0001b310,FUN FString,..\,0x004c8db8,mapped-named
 0x004c85b0,0x004c85b0,16,0x00019000,,,outside,,,,,,,outside
 0x004c85b0,0x004c85b0,17,0x00018b60,,,outside,,,,,,,outside
 0x004c85b0,0x004c85b0,18,0x00018b70,FUN_00018b70,5,stub,,,,,,,stub
@@ -50,7 +50,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x004c8db8,0x004c8db8,2,0x0001d6d0,FUN_0001d6d0,1048,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _SetFileAttributesA@8 FUN_0001b310,FUN FArray Core,D:\,,mapped-unnamed
 0x004c8db8,0x004c8db8,3,0x0001ddc0,FUN_0001ddc0,818,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _CreateFileA@28 FArray_Realloc,FUN FArray Core,D:\,,mapped-unnamed
 0x004c8db8,0x004c8db8,4,0x0001e8f0,FUN_0001e8f0,791,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _SetFileAttributesA@8 FUN_0001b310,FUN,D:\,,mapped-unnamed
-0x004c8db8,0x004c8db8,5,0x0001a870,FUN_0001a870,171,mapped,,no,FUN_000586b0 FUN_0007e160 __chkstk FUN_0007e120 _GetFileAttributesA@4 FUN_00057440,FUN,Error reading attributes for '%s',,mapped-unnamed
+0x004c8db8,0x004c8db8,5,0x0001a870,FUN_0001a870,171,mapped,,no,appToAnsi FUN_0007e160 __chkstk FUN_0007e120 _GetFileAttributesA@4 FUN_00057440,FUN,Error reading attributes for '%s',,mapped-unnamed
 0x004c8db8,0x004c8db8,6,0x0001e100,FUN_0001e100,2024,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _SetFileAttributesA@8 FUN_0001b310,FUN FArray Core,D:\,,mapped-unnamed
 0x004c8db8,0x004c8db8,7,0x0001ec10,FUN_0001ec10,1673,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _MoveFileA@8 FArray_Realloc,FUN FArray Core,D:\,,mapped-unnamed
 0x004c8db8,0x004c8db8,8,0x00034200,NullRenderDevice_member_0xb8_vt24,7,stub,,,,,,,stub
@@ -60,7 +60,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x004c8db8,0x004c8db8,12,0x00024e70,FUN_00024e70,724,mapped,,no,FUN_0001d090 FUN_0007e160 __chkstk FUN_0007e120 _FindFirstFileA@8 FArray_Realloc,FUN FArray Core,D:\,,mapped-unnamed
 0x004c8db8,0x004c8db8,13,0x0001a7e0,,,gap,body,,,,,,gap-head
 0x004c8db8,0x004c8db8,14,0x0001c4f0,,,gap,body,,,,,,gap-head
-0x004c8db8,0x004c8db8,15,0x00034240,FUN_00034240,531,mapped,,no,_wcschr FUN_0001b260 FString_InStr FString_Left FUN_0001b2c0 FUN_0001b310,FUN FString,..\,0x004c85b0,mapped-unnamed
+0x004c8db8,0x004c8db8,15,0x00034240,FFileManager_ExpandPath,531,mapped,,yes,_wcschr FUN_0001b260 FString_InStr FString_Left FUN_0001b2c0 FUN_0001b310,FUN FString,..\,0x004c85b0,mapped-named
 0x004c8db8,0x004c8db8,16,0x0001a800,,,gap,body,,,,,,gap-head
 0x004c8db8,0x004c8db8,17,0x00018b60,,,outside,,,,,,,outside
 0x004c8db8,0x004c8db8,18,0x00018b70,FUN_00018b70,5,stub,,,,,,,stub
@@ -90,7 +90,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x004d0ec8,0x004d0ec8,2,0x00027d30,,,gap,body,,,,,,gap-head
 0x004d0ec8,0x004d0ec8,3,0x00027f20,FUN_00027f20,96,mapped,,no,__chkstk FUN_000dbcc0,FUN,,,mapped-unnamed
 0x004d0ec8,0x004d0ec8,4,0x00029800,FUN_00029800,243,mapped,,no,FConfigCacheIni_Find FUN_0001b260 FUN_00028dc0 FUN_0001b310 FUN_00029900 appStrncpy,FConfigCacheIni FUN,,,mapped-unnamed
-0x004d0ec8,0x004d0ec8,5,0x00027ca0,FUN_00027ca0,46,mapped,,no,FUN_00056060,FUN,,,mapped-unnamed
+0x004d0ec8,0x004d0ec8,5,0x00027ca0,FUN_00027ca0,46,mapped,,no,appStaticString1024,,,,mapped-unnamed
 0x004d0ec8,0x004d0ec8,6,0x000299a0,,,gap,body,,,,,,gap-head
 0x004d0ec8,0x004d0ec8,7,0x00029b10,,,gap,body,,,,,,gap-head
 0x004d0ec8,0x004d0ec8,8,0x00029d80,,,gap,body,,,,,,gap-head
@@ -131,9 +131,9 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x004d2e58,0x004d2e58,20,0x00016f40,FUN_00016f40,11,mapped,,no,,,,0x0052d7d0,mapped-unnamed
 0x004d2e58,0x004d2e58,21,0x00016f50,FUN_00016f50,4,stub,,,,,,,stub
 0x004d2e58,0x004d2e58,22,0x000340c0,appMallocBeforeInit,29,mapped,,yes,FUN_000574d0,FUN,appMalloc,,mapped-named
-0x004d2e58,0x004d2e58,23,0x000340e0,FUN_000340e0,29,mapped,,no,FUN_000574d0,FUN,appRealloc,,mapped-unnamed
-0x004d2e58,0x004d2e58,24,0x00034100,FUN_00034100,27,mapped,,no,FUN_000574d0,FUN,appFree,,mapped-unnamed
-0x004d2e58,0x004d2e58,25,0x00034120,FUN_00034120,25,mapped,,no,FUN_000574d0,FUN,appDumpAllocs,,mapped-unnamed
+0x004d2e58,0x004d2e58,23,0x000340e0,FMallocError_Realloc,29,mapped,,yes,FUN_000574d0,FUN,appRealloc,,mapped-named
+0x004d2e58,0x004d2e58,24,0x00034100,FMallocError_Free,27,mapped,,yes,FUN_000574d0,FUN,appFree,,mapped-named
+0x004d2e58,0x004d2e58,25,0x00034120,FMallocError_DumpAllocs,25,mapped,,yes,FUN_000574d0,FUN,appDumpAllocs,,mapped-named
 0x004d2e58,0x004d2e58,26,0x00034140,,,gap,body,,,,,,gap-head
 0x004d2e58,0x004d2e58,27,0x00034160,,,gap,body,,,,,,gap-head
 0x004d2e58,0x004d2e58,28,0x00034180,,,gap,body,,,,,,gap-head
@@ -144,7 +144,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x004e3520,0x004e3520,4,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x004e3520,0x004e3520,5,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x004e3520,0x004e3520,6,0x002a1260,FUN_002a1260,47,mapped,,no,,,,,mapped-unnamed
-0x004e3520,0x004e3520,7,0x0008caa0,FUN_0008caa0,2992,mapped,,no,FUN_00031480 FUN_000314b0,FUN,,,mapped-unnamed
+0x004e3520,0x004e3520,7,0x0008caa0,FWeatherQuadStream_GetStreamData,2992,mapped,,yes,FUN_00031480 FUN_000314b0,FUN,,,mapped-named
 0x004e3520,0x004e3520,8,0x0008a940,FUN_0008a940,13,mapped,,no,,,,0x00517214 0x00523340,mapped-unnamed
 0x004eb914,0x004eb914,0,0x000c1b10,,,outside,,,,,,,outside
 0x004eb914,0x004eb914,1,0x003e5501,__purecall,20,pure,,,,,,,pure
@@ -161,7 +161,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x004ebb00,0x004ebb00,0,0x000c3a10,FUN_000c3a10,33,mapped,,no,FUN_000c37b0,FUN,,,mapped-unnamed
 0x004ebb00,0x004ebb00,1,0x000c1c00,,,gap,body,,,,,,gap-head
 0x004ebb00,0x004ebb00,2,0x000c33d0,,,gap,no-close,,,,,,gap-head
-0x004ebb00,0x004ebb00,3,0x000c1d50,Engine_UnActCol,597,mapped,,yes,appAssertFailed UObject_GetFullName FUN_000574d0 FUN_000c1cc0 FUN_0007e450,UObject FUN,%s moved without proper hashing,,mapped-named
+0x004ebb00,0x004ebb00,3,0x000c1d50,Engine_UnActCol,597,mapped,,yes,appAssertFailed UObject_GetFullName FUN_000574d0 FUN_000c1cc0 appMsgf,UObject FUN,%s moved without proper hashing,,mapped-named
 0x004ebb00,0x004ebb00,4,0x000c2a30,,,gap,body,,,,,,gap-head
 0x004ebb00,0x004ebb00,5,0x000c1fb0,Engine_UnActCol,878,mapped,,yes,FUN_000c3880 appAssertFailed FMemStack_AllocateNewChunk,FUN FMemStack,,,mapped-named
 0x004ebb00,0x004ebb00,6,0x000c2320,FUN_000c2320,846,mapped,,no,FUN_000c3880 FMemStack_AllocateNewChunk,FUN FMemStack,,,mapped-unnamed
@@ -176,7 +176,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x004ebf54,0x004ebf54,3,0x000dbef0,FUN_000dbef0,171,mapped,,no,FUN_000333b0 thunk_FUN_0034451b,FUN thunk,,,mapped-unnamed
 0x004ebf54,0x004ebf54,4,0x000dc000,,,gap,body,,,,,,gap-head
 0x004ebf54,0x004ebf54,5,0x00018bb0,FUN_00018bb0,5,stub,,,,,,,stub
-0x004f7070,0x004f7070,0,0x000e1630,FUN_000e1630,195,mapped,,no,,,,,mapped-unnamed
+0x004f7070,0x004f7070,0,0x000e1630,FSoundSource_Init,195,mapped,,yes,,,,,mapped-named
 0x004f7070,0x004f7070,1,0x00018b70,FUN_00018b70,5,stub,,,,,,,stub
 0x004f7070,0x004f7070,2,0x000e2770,FUN_000e2770,555,mapped,,no,Engine_UnTrace FUN_000ad530,Engine FUN,,,mapped-unnamed
 0x004f7070,0x004f7070,3,0x000e29a0,,,gap,body,,,,,,gap-head
@@ -257,19 +257,19 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x00510f78,0x00510f78,12,0x002783d0,FUN_002783d0,6,stub,,,,,,,stub
 0x00510f78,0x00510f78,13,0x002783d0,FUN_002783d0,6,stub,,,,,,,stub
 0x00510f78,0x00510f78,14,0x00018b70,FUN_00018b70,5,stub,,,,,,,stub
-0x00510f78,0x00510f78,15,0x001e9a30,FUN_001e9a30,2075,mapped,,no,__allmul FUN_0014e5e0 Core_UnCache FGetHSV FUN_0008abb0 FUN_000c50f0,FUN Core Engine FMemStack,,,mapped-unnamed
+0x00510f78,0x00510f78,15,0x001e9a30,FLightMap_GetTextureData,2075,mapped,,yes,__allmul FUN_0014e5e0 Core_UnCache FGetHSV FUN_0008abb0 AActor_GetLightRenderData,FUN Core AActor Engine,,,mapped-named
 0x00510f78,0x00510f78,16,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
 0x00510f78,0x00510f78,17,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x005113b0,0x005113b0,0,0x0017d5f0,FUN_0017d5f0,33,mapped,,no,FUN_0017c650,FUN,,,mapped-unnamed
-0x005113b0,0x005113b0,1,0x0017c670,FUN_0017c670,103,mapped,,no,FUN_0007e510,FUN,,,mapped-unnamed
-0x005113b0,0x005113b0,2,0x0017c6e0,FUN_0017c6e0,60,mapped,,no,FUN_0007e510,FUN,,,mapped-unnamed
+0x005113b0,0x005113b0,1,0x0017c670,FUN_0017c670,103,mapped,,no,appSeconds,,,,mapped-unnamed
+0x005113b0,0x005113b0,2,0x0017c6e0,FUN_0017c6e0,60,mapped,,no,appSeconds,,,,mapped-unnamed
 0x005113b0,0x005113b0,3,0x0017c720,,,gap,island,,,,,,gap-head
 0x005113b0,0x005113b0,4,0x0017c730,,,outside,,,,,,,outside
 0x005113b0,0x005113b0,5,0x0017c740,,,outside,,,,,,,outside
 0x005113b0,0x005113b0,6,0x0017c640,,,gap,island,,,,,,gap-head
 0x005113b0,0x005113b0,7,0x0017c750,,,gap,body,,,,,,gap-head
 0x005113b0,0x005113b0,8,0x0017c770,,,gap,body,,,,,,gap-head
-0x005113b0,0x005113b0,9,0x0017c790,FUN_0017c790,104,mapped,,no,FUN_0007e510,FUN,,,mapped-unnamed
+0x005113b0,0x005113b0,9,0x0017c790,FUN_0017c790,104,mapped,,no,appSeconds,,,,mapped-unnamed
 0x005113b0,0x005113b0,10,0x0017c800,FUN_0017c800,641,mapped,,no,,,,,mapped-unnamed
 0x005113b0,0x005113b0,11,0x001271f0,FUN_001271f0,3,stub,,,,,,,stub
 0x005124a4,0x005124a4,0,0x00187020,FUN_00187020,33,mapped,,no,FUN_00186c60,FUN,,,mapped-unnamed
@@ -304,13 +304,13 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x00516fd4,0x00516fd4,7,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x00516fd4,0x00516fd4,8,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x00516fd4,0x00516fd4,9,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
-0x00516fd4,0x00516fd4,10,0x001d5510,FUN_001d5510,2854,mapped,,no,FUN_001f1740 FUN_000ab120 FUN_001d41b0 FUN_001cb420 FUN_001dd9f0 FUN_000f9470,FUN,,0x005170f4,mapped-unnamed
-0x00516fd4,0x00516fd4,11,0x001d6040,FUN_001d6040,862,mapped,,no,FUN_000c8010 Engine_UnParticleSystem AEmitter_InitializePrivateStaticClass Engine_UnActor ABrush_InitializePrivateStaticClass Engine_UnFluidSurface,FUN Engine AEmitter ABrush,Engine,0x005170f4,mapped-unnamed
+0x00516fd4,0x00516fd4,10,0x001d5510,FUN_001d5510,2854,mapped,,no,FUN_001f1740 FUN_000ab120 FUN_001d41b0 FUN_001cb420 FUN_001dd9f0 UViewport_IsWire,FUN UViewport,,0x005170f4,mapped-unnamed
+0x00516fd4,0x00516fd4,11,0x001d6040,FUN_001d6040,862,mapped,,no,AActor_GetActorRenderData Engine_UnParticleSystem AEmitter_InitializePrivateStaticClass Engine_UnActor ABrush_InitializePrivateStaticClass Engine_UnFluidSurface,AActor Engine AEmitter ABrush,Engine,0x005170f4,mapped-unnamed
 0x00516fd4,0x00516fd4,12,0x001d4d00,FUN_001d4d00,8,stub,,,,,,,stub
-0x00516fd4,0x00516fd4,13,0x001d63a0,FUN_001d63a0,296,mapped,,no,FUN_000f9470,FUN,,0x005170f4,mapped-unnamed
+0x00516fd4,0x00516fd4,13,0x001d63a0,FUN_001d63a0,296,mapped,,no,UViewport_IsWire,UViewport,,0x005170f4,mapped-unnamed
 0x005170f4,0x005170f4,0,0x001dddf0,FUN_001dddf0,33,mapped,,no,FUN_001d4d10,FUN,,,mapped-unnamed
 0x005170f4,0x005170f4,1,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
-0x005170f4,0x005170f4,2,0x001da840,FUN_001da840,1573,mapped,,no,FUN_000f9470 FUN_001d9fa0 Engine_UnMaterial UProxyBitmapMaterial_InitializePrivateStaticClass Core_UnObjBas FUN_00085ea0,FUN Engine UProxyBitmapMaterial Core,Engine,,mapped-unnamed
+0x005170f4,0x005170f4,2,0x001da840,FUN_001da840,1573,mapped,,no,UViewport_IsWire FUN_001d9fa0 Engine_UnMaterial UProxyBitmapMaterial_InitializePrivateStaticClass Core_UnObjBas FUN_00085ea0,UViewport FUN Engine UProxyBitmapMaterial,Engine,,mapped-unnamed
 0x005170f4,0x005170f4,3,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
 0x005170f4,0x005170f4,4,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
 0x005170f4,0x005170f4,5,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
@@ -318,10 +318,10 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x005170f4,0x005170f4,7,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x005170f4,0x005170f4,8,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x005170f4,0x005170f4,9,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
-0x005170f4,0x005170f4,10,0x001d5510,FUN_001d5510,2854,mapped,,no,FUN_001f1740 FUN_000ab120 FUN_001d41b0 FUN_001cb420 FUN_001dd9f0 FUN_000f9470,FUN,,0x00516fd4,mapped-unnamed
-0x005170f4,0x005170f4,11,0x001d6040,FUN_001d6040,862,mapped,,no,FUN_000c8010 Engine_UnParticleSystem AEmitter_InitializePrivateStaticClass Engine_UnActor ABrush_InitializePrivateStaticClass Engine_UnFluidSurface,FUN Engine AEmitter ABrush,Engine,0x00516fd4,mapped-unnamed
+0x005170f4,0x005170f4,10,0x001d5510,FUN_001d5510,2854,mapped,,no,FUN_001f1740 FUN_000ab120 FUN_001d41b0 FUN_001cb420 FUN_001dd9f0 UViewport_IsWire,FUN UViewport,,0x00516fd4,mapped-unnamed
+0x005170f4,0x005170f4,11,0x001d6040,FUN_001d6040,862,mapped,,no,AActor_GetActorRenderData Engine_UnParticleSystem AEmitter_InitializePrivateStaticClass Engine_UnActor ABrush_InitializePrivateStaticClass Engine_UnFluidSurface,AActor Engine AEmitter ABrush,Engine,0x00516fd4,mapped-unnamed
 0x005170f4,0x005170f4,12,0x001d4d00,FUN_001d4d00,8,stub,,,,,,,stub
-0x005170f4,0x005170f4,13,0x001d63a0,FUN_001d63a0,296,mapped,,no,FUN_000f9470,FUN,,0x00516fd4,mapped-unnamed
+0x005170f4,0x005170f4,13,0x001d63a0,FUN_001d63a0,296,mapped,,no,UViewport_IsWire,UViewport,,0x00516fd4,mapped-unnamed
 0x005170f4,0x005170f4,14,0x001d64d0,FUN_001d64d0,1665,mapped,,no,FUN_00021540 FUN_000215c0 FUN_00021130 FUN_000fdf50 FUN_001d3ec0 FUN_001d3e20,FUN,,,mapped-unnamed
 0x00517214,0x00517214,0,0x0017a7e0,,,gap,body,,,,,,gap-head
 0x00517214,0x00517214,1,0x002783d0,FUN_002783d0,6,stub,,,,,,,stub
@@ -378,7 +378,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x00517e88,0x00517e88,0,0x001ed1f0,,,gap,body,,,,,,gap-head
 0x00517e88,0x00517e88,1,0x002783d0,FUN_002783d0,6,stub,,,,,,,stub
 0x00517e88,0x00517e88,2,0x001f0e40,,,gap,body,,,,,,gap-head
-0x00517e88,0x00517e88,3,0x001f0ef0,FUN_001f0ef0,576,mapped,,no,FUN_00091c80 FUN_001f1130 FUN_00055da0,FUN,,,mapped-unnamed
+0x00517e88,0x00517e88,3,0x001f0ef0,FSortedIndexBuffer_GetContents,576,mapped,,yes,FUN_00091c80 FUN_001f1130 FMemStack_FreeChunks,FUN FMemStack,,,mapped-named
 0x00517e88,0x00517e88,4,0x00275ed0,FUN_00275ed0,6,stub,,,,,,,stub
 0x00517ff0,0x00517ff0,0,0x001f7a40,,,gap,body,,,,,,gap-head
 0x00517ff0,0x00517ff0,1,0x002783d0,FUN_002783d0,6,stub,,,,,,,stub
@@ -628,12 +628,12 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0051ffd8,0x0051ffd8,6,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x0051ffd8,0x0051ffd8,7,0x00279d80,,,gap,body,,,,,,gap-head
 0x0051ffd8,0x0051ffd8,8,0x00279d90,,,gap,body,,,,,,gap-head
-0x0051ffd8,0x0051ffd8,9,0x0027b2a0,FUN_0027b2a0,87,mapped,,no,FUN_0027a180,FUN,,,mapped-unnamed
+0x0051ffd8,0x0051ffd8,9,0x0027b2a0,FUN_0027b2a0,87,mapped,,no,UTexture_DefaultLOD,UTexture,,,mapped-unnamed
 0x0051ffd8,0x0051ffd8,10,0x00279da0,,,gap,body,,,,,,gap-head
 0x0051ffd8,0x0051ffd8,11,0x00279db0,,,gap,body,,,,,,gap-head
 0x0051ffd8,0x0051ffd8,12,0x00279dc0,,,gap,body,,,,,,gap-head
 0x0051ffd8,0x0051ffd8,13,0x00279dd0,,,gap,body,,,,,,gap-head
-0x0051ffd8,0x0051ffd8,14,0x0027b300,FUN_0027b300,60,mapped,,no,,,,,mapped-unnamed
+0x0051ffd8,0x0051ffd8,14,0x0027b300,FStaticTexture_GetRawTextureData,60,mapped,,yes,,,,,mapped-named
 0x0051ffd8,0x0051ffd8,15,0x0027b370,Engine_UnTex,1882,mapped,,yes,UObject_GetPathName FUN_000574d0 Cast_UGameEngine FUN_0011f800 appAssertFailed,UObject FUN Cast,WARNING: Texture [%s] is corrupted.,,mapped-named
 0x0051ffd8,0x0051ffd8,16,0x0027b340,,,gap,body,,,,,,gap-head
 0x0051ffd8,0x0051ffd8,17,0x00279de0,,,gap,island,,,,,,gap-head
@@ -783,7 +783,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052cefc,0x0052cefc,1,0x002c3db0,FUN_002c3db0,12,mapped,,no,,,,0x0052d3e8 0x0052ef14,mapped-unnamed
 0x0052cefc,0x0052cefc,2,0x002c7000,FUN_002c7000,62,mapped,,no,_closesocket@4,,,,mapped-unnamed
 0x0052cefc,0x0052cefc,3,0x002c4f10,FUdpLink_BindPort,12,mapped,,yes,,,,0x0052ef14,mapped-named
-0x0052cefc,0x0052cefc,4,0x002c50b0,FUdpLink_Poll,207,mapped,,yes,__chkstk FUN_0041931d thunk__GetLastError@0 FUN_000574d0 FUN_002d8480,FUN thunk,RecvFrom returned SOCKET_ERROR %d,0x0052ef14,mapped-named
+0x0052cefc,0x0052cefc,4,0x002c50b0,FUdpLink_Poll,207,mapped,,yes,__chkstk FUN_0041931d thunk__GetLastError@0 FUN_000574d0 ctor_FIpAddr,FUN thunk ctor,RecvFrom returned SOCKET_ERROR %d,0x0052ef14,mapped-named
 0x0052cefc,0x0052cefc,5,0x002c6590,,,gap,body,,,,,,gap-head
 0x0052cefc,0x0052cefc,6,0x003e5501,__purecall,20,pure,,,,,,,pure
 0x0052d3e8,0x0052d3e8,0,0x002c7250,,,gap,body,,,,,,gap-head
@@ -798,7 +798,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052d3e8,0x0052d3e8,9,0x002c6ed0,FUN_002c6ed0,239,mapped,,no,FUN_002c6450 FUN_002c6e90,FUN,new,,mapped-unnamed
 0x0052d3e8,0x0052d3e8,10,0x002c46f0,IpDrv_InternetLink,235,mapped,,yes,_socket@12 appAssertFailed FUN_002d83d0 FUN_002d8400 FUN_0041a29b FUN_002d83c0,FUN,Failed to bind listen socket,,mapped-named
 0x0052d3e8,0x0052d3e8,11,0x002c4d20,IpDrv_InternetLink,337,mapped,,yes,_closesocket@4 _socket@12 appAssertFailed FUN_002d83d0 FUN_002d83c0 FUN_0041a29b,FUN thunk,Failed to bind connect socket,,mapped-named
-0x0052d3e8,0x0052d3e8,12,0x002c48e0,FUN_002c48e0,820,mapped,,no,FUN_0041a29b FUN_002d8480 FUN_0007e570 _select@20 thunk__GetLastError@0 FUN_000574d0,FUN thunk,!! Error checking socket status: %i,,mapped-unnamed
+0x0052d3e8,0x0052d3e8,12,0x002c48e0,FTcpLink_Poll,820,mapped,,yes,FUN_0041a29b ctor_FIpAddr FUN_0007e570 _select@20 thunk__GetLastError@0 FUN_000574d0,FUN ctor thunk,!! Error checking socket status: %i,,mapped-named
 0x0052d3e8,0x0052d3e8,13,0x002c47e0,,,gap,body,,,,,,gap-head
 0x0052d3e8,0x0052d3e8,14,0x002c52d0,,,gap,body,,,,,,gap-head
 0x0052d3e8,0x0052d3e8,15,0x002c5430,Core_UnTemplate,450,mapped,,yes,FUN_0041932c __ftol2 FArray_Realloc thunk__GetLastError@0 FUN_000574d0 appAssertFailed,FUN FArray thunk,!!SendPendingData() got SOCKET_ERROR: %d,,mapped-named
@@ -839,7 +839,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052ef14,0x0052ef14,1,0x002c3db0,FUN_002c3db0,12,mapped,,no,,,,0x0052cefc 0x0052d3e8,mapped-unnamed
 0x0052ef14,0x0052ef14,2,0x002cdc00,FUN_002cdc00,33,mapped,,no,thunk_FUN_002c4ee0,thunk,,,mapped-unnamed
 0x0052ef14,0x0052ef14,3,0x002c4f10,FUdpLink_BindPort,12,mapped,,yes,,,,0x0052cefc,mapped-named
-0x0052ef14,0x0052ef14,4,0x002c50b0,FUdpLink_Poll,207,mapped,,yes,__chkstk FUN_0041931d thunk__GetLastError@0 FUN_000574d0 FUN_002d8480,FUN thunk,RecvFrom returned SOCKET_ERROR %d,0x0052cefc,mapped-named
+0x0052ef14,0x0052ef14,4,0x002c50b0,FUdpLink_Poll,207,mapped,,yes,__chkstk FUN_0041931d thunk__GetLastError@0 FUN_000574d0 ctor_FIpAddr,FUN thunk ctor,RecvFrom returned SOCKET_ERROR %d,0x0052cefc,mapped-named
 0x0052ef14,0x0052ef14,5,0x002c6590,,,gap,body,,,,,,gap-head
 0x0052ef14,0x0052ef14,6,0x000bd380,LodMeshInstance_vt91,3,stub,,,,,,,stub
 0x0052ef14,0x0052ef14,7,0x002cdc30,FUN_002cdc30,130,mapped,,no,FUN_002c6670 FUN_00037040 FUN_00037110 FUN_002c6760 Core_UnTemplate,FUN Core,,,mapped-unnamed
@@ -848,7 +848,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0053a194,0x0053a194,2,0x00309d70,,,gap,body,,,,,,gap-head
 0x0053a194,0x0053a194,3,0x00309d80,,,gap,body,,,,,,gap-head
 0x0053a194,0x0053a194,4,0x00309df0,,,gap,body,,,,,,gap-head
-0x0053d58c,0x0053d58c,0,0x00329630,FUN_00329630,615,mapped,,no,XboxLiveManager_UpdateTask FUN_0007e510 FUN_00326f60 FUN_00326d40 FUN_00057440 XboxLive_XboxLiveMatchMaking,XboxLiveManager FUN XboxLive,Unable to find matching ID,,mapped-unnamed
+0x0053d58c,0x0053d58c,0,0x00329630,FUN_00329630,615,mapped,,no,XboxLiveManager_UpdateTask appSeconds FUN_00326f60 FUN_00326d40 FUN_00057440 XboxLive_XboxLiveMatchMaking,XboxLiveManager FUN XboxLive,Unable to find matching ID,,mapped-unnamed
 0x0053d590,0x0053d590,0,0x0032a490,FUN_0032a490,33,mapped,,no,FUN_0032a200,FUN,,0x0053d660 0x0053d6fc 0x0053d73c,mapped-unnamed
 0x0053d590,0x0053d590,1,0x00329c70,FUN_00329c70,10,mapped,,no,_XOnlineTaskContinue@4,,,0x0053d73c 0x0053d7fc 0x0053e3dc 0x0053ec54,mapped-unnamed
 0x0053d590,0x0053d590,2,0x002783d0,FUN_002783d0,6,stub,,,,,,,stub
@@ -890,10 +890,10 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x00564da4,0x00564da4,0,0x00386e10,,,outside,,,,,,,outside
 0x00564da4,0x00564da4,1,0x003869e0,,,outside,,,,,,,outside
 0x00564da4,0x00564da4,2,0x003867e0,,,gap,body,,,,,,gap-head
-0x00564da4,0x00564da4,3,0x00386720,FUN_00386720,192,mapped,,no,,,,,mapped-unnamed
+0x00564da4,0x00564da4,3,0x00386720,keaFunctions_Vanilla_calculateAcceleration,192,mapped,,yes,,,,,mapped-named
 0x00564da4,0x00564da4,4,0x00386710,FUN_00386710,1,stub,,,,,,,stub
-0x00564da4,0x00564da4,5,0x003861d0,FUN_003861d0,41,mapped,,no,FUN_00385c70,FUN,,,mapped-unnamed
-0x00564dbc,0x00564dbc,0,0x00387b60,FUN_00387b60,252,mapped,,no,FUN_00385c00,FUN,,,mapped-unnamed
+0x00564da4,0x00564da4,5,0x003861d0,keaFunctions_Vanilla_allocateMemory,41,mapped,,yes,vanillaAllocateMemory,,,,mapped-named
+0x00564dbc,0x00564dbc,0,0x00387b60,keaMatrix_pcSparse_vanilla_allocate,252,mapped,,yes,keaPoolAlloc,,,,mapped-named
 0x00564dbc,0x00564dbc,1,0x003889e0,,,gap,body,,,,,,gap-head
 0x00564dbc,0x00564dbc,2,0x00387910,,,outside,,,,,,,outside
 0x00564dbc,0x00564dbc,3,0x00389080,FUN_00389080,2445,mapped,,no,__chkstk FID_conflict:_wprintf,FID,,,mapped-unnamed

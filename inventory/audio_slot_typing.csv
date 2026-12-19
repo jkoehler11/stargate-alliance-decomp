@@ -1,17 +1,17 @@
 site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder_table,holder_slot31,holder_slot31_name,slot31_is_stub,receiver_class,verdict,pump_sibling
-0x0013243b,0x001323c0,GameEngine_vt61,Engine,object-head,field,"mov edx,[esi]",,GameEngine,0x00509438,0x00020f00,UNullRenderDevice_StaticConstructor,yes,,field-of-holder,
+0x0013243b,0x001323c0,UGameEngine_PaintProgress,Engine,object-head,field,"mov edx,[esi]",,GameEngine,0x00509438,0x00020f00,UNullRenderDevice_StaticConstructor,yes,,field-of-holder,
 0x00150240,0x00150180,FUN_00150180,(unnamed),object-head,field,"mov edx,[ecx]",,,,,,,,field-of-holder,
 0x00184c10,0x00184bd0,FUN_00184bd0,(unnamed),object-head,field,"mov eax,[esi]",,,,,,,,field-of-holder,
 0x001db1f8,0x001daed0,Engine_UnRender,Engine,object-head,field,"mov eax,[ecx]",,,,,,,,field-of-holder,
 0x002cf1f4,0x002cf1b0,FUN_002cf1b0,(unnamed),object-head,field,"mov eax,[ecx]",,,,,,,,field-of-holder,
 0x002cfa2e,0x002cf970,FUN_002cf970,(unnamed),object-head,field,"mov edx,[ecx]",,,,,,,,field-of-holder,
-0x002cfc91,0x002cfc20,FUN_002cfc20,(unnamed),object-head,field,"mov edx,[ecx]",,,,,,,,field-of-holder,
+0x002cfc91,0x002cfc20,FMasterServerUplinkLink_CheckOutstandingChallenges,(other named),object-head,field,"mov edx,[ecx]",,,,,,,,field-of-holder,
 0x002ed14b,0x002ecfb0,UGUITabControl_Draw,Gui,object-head,field,"mov edx,[ecx]",,GUITabControl,0x00536e30,0x002ecfb0,UGUITabControl_Draw,,,field-of-holder,
 0x002fded0,0x002fdcf0,GUIController_vt35,Gui,object-head,field,"mov edx,[edi]",,GUIController,0x00538d50,0x002f7e10,UGUIController_NativeKeyType,,,field-of-holder,yes
 0x001375b5,0x00136e60,Engine_UnGame,Engine,object-head,field,"mov edx,[ecx]",+0x11c,GameEngine,0x00509438,0x00020f00,UNullRenderDevice_StaticConstructor,yes,,field-of-holder+0x11c,
 0x0013c59f,0x0013be80,Core_UnClass,Core,object-head,field,"mov edx,[ecx]",+0x11c,GameEngine,0x00509438,0x00020f00,UNullRenderDevice_StaticConstructor,yes,,field-of-holder+0x11c,yes
 0x001466f8,0x0013be80,Core_UnClass,Core,object-head,field,"mov edx,[ecx]",+0x11c,GameEngine,0x00509438,0x00020f00,UNullRenderDevice_StaticConstructor,yes,,field-of-holder+0x11c,yes
-0x002520b1,0x00251f90,StaticMesh_vt31,Engine,object-head,field,"mov eax,[esi]",+0x120,StaticMesh,0x0051dd28,0x00251f90,StaticMesh_vt31,,,field-of-holder+0x120,
+0x002520b1,0x00251f90,UStaticMesh_LineCheck,Engine,object-head,field,"mov eax,[esi]",+0x120,StaticMesh,0x0051dd28,0x00251f90,UStaticMesh_LineCheck,,,field-of-holder+0x120,
 0x0007d689,0x0007d670,UBoolProperty_Link,Core,object-head,field,"mov eax,[ecx]",+0x18,BoolProperty,0x004d1958,0x00038e30,UField_MergeBools,,,field-of-holder+0x18,yes
 0x0008b87f,0x0008b420,FUN_0008b420,(unnamed),object-head,field,"mov edx,[ecx]",+0x264,,,,,,,field-of-holder+0x264,
 0x0008bd5c,0x0008b8b0,xWeatherEffect_vt35,Engine,object-head,field,"mov edx,[ecx]",+0x264,xWeatherEffect,0x004e3568,0x000c53c0,AActor_IsJoinedTo,,,field-of-holder+0x264,
@@ -33,7 +33,7 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x00158da3,0x001584d0,Engine_UnLevAct,Engine,object-head,field,"mov edx,[ecx]",+0x4,Level,0x0050e8b0,0x0015cf20,Level_vt31,,,field-of-holder+0x4,
 0x00317b93,0x00317b40,USGScreenEmissiveWithBloom_PostRender,stargategame,object-head,field,"mov edx,[ecx]",+0x40,SGScreenEmissiveWithBloom,0x004c80a8,0x00317b40,USGScreenEmissiveWithBloom_PostRender,,,field-of-holder+0x40,
 0x003197dd,0x003197a0,USGScreenSniperOverlay_PostRender,stargategame,object-head,field,"mov eax,[ecx]",+0x40,SGScreenSniperOverlay,0x004c7d98,0x003197a0,USGScreenSniperOverlay_PostRender,,,field-of-holder+0x40,
-0x0013244b,0x001323c0,GameEngine_vt61,Engine,object-head,field,"mov eax,[ecx]",+0x6c,GameEngine,0x00509438,0x00020f00,UNullRenderDevice_StaticConstructor,yes,,field-of-holder+0x6c,
+0x0013244b,0x001323c0,UGameEngine_PaintProgress,Engine,object-head,field,"mov eax,[ecx]",+0x6c,GameEngine,0x00509438,0x00020f00,UNullRenderDevice_StaticConstructor,yes,,field-of-holder+0x6c,
 0x001dafa8,0x001daed0,Engine_UnRender,Engine,object-head,field,"mov edx,[ecx]",+0x6c,,,,,,,field-of-holder+0x6c,
 0x00139b3c,0x00139030,Engine_UnGame,Engine,object-head,field,"mov edx,[ecx]",+0x70,GameEngine,0x00509438,0x00020f00,UNullRenderDevice_StaticConstructor,yes,,field-of-holder+0x70,yes
 0x0032d715,0x0032d6c0,XboxDrv_XboxViewport,XboxDrv,object-head,field,"mov edx,[ecx]",+0x74,XboxViewport,0x004c9618,0x000f94e0,Engine_UnCamera,,,field-of-holder+0x74,
@@ -75,7 +75,7 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x0015dfa5,0x0015df40,Engine_UnLevel,Engine,object-head,stack,"mov edx,[ecx]",+0x20,,,,,,,receiver-stack,
 0x00160d1c,0x00160190,Engine_UnLevel,Engine,object-head,stack,"mov eax,[esi]",,,,,,,,receiver-stack,
 0x00161263,0x00160190,Engine_UnLevel,Engine,object-head,stack,"mov eax,[esi]",,,,,,,,receiver-stack,
-0x001df27c,0x001df140,FUN_001df140,(unnamed),object-head,stack,"mov edx,[esi]",+0x3c,,,,,,,receiver-stack,
+0x001df27c,0x001df140,FProjectorRenderBatch_Render,(other named),object-head,stack,"mov edx,[esi]",+0x3c,,,,,,,receiver-stack,
 0x0023df80,0x0023dbe0,Engine_UnSkeletalMeshCollision,Engine,object-head,stack,"mov edx,[ecx]",+0x40,SkeletalMesh,0x0051c310,0x0023dbe0,Engine_UnSkeletalMeshCollision,,,receiver-stack,
 0x002f73de,0x002f7360,FUN_002f7360,(unnamed),object-head,stack,"mov eax,[esi]",+0x10,GUIMultiComponent,0x00536730,0x002f71a0,UGUIMultiComponent_Draw,,,receiver-stack,
 0x0010a2a9,0x00109fa0,Engine_UnChan,Engine,object-head,this,"mov edx,[esi]",,,,,,,,receiver-this,
@@ -103,7 +103,7 @@ site_va,body,function,module,source,root,receiver,field_disp,holder_class,holder
 0x000e1cf5,0x000e1cf0,UProceduralSound_GetVelocityScale,Engine,object-head,this,"mov eax,[esi]",,ProceduralSound,0x004f7380,0x000e1a90,ProceduralSound_vt31,,ProceduralSound,typed-slot31-other,
 0x000e1d25,0x000e1d20,UProceduralSound_SetDuration,Engine,object-head,this,"mov eax,[esi]",,ProceduralSound,0x004f7380,0x000e1a90,ProceduralSound_vt31,,ProceduralSound,typed-slot31-other,
 0x000e1d55,0x000e1d50,UProceduralSound_Load,Engine,object-head,this,"mov eax,[esi]",,ProceduralSound,0x004f7380,0x000e1a90,ProceduralSound_vt31,,ProceduralSound,typed-slot31-other,
-0x000e2df6,0x000e2df0,ProceduralSound_vt30,Engine,object-head,this,"mov eax,[esi]",,ProceduralSound,0x004f7380,0x000e1a90,ProceduralSound_vt31,,ProceduralSound,typed-slot31-other,
+0x000e2df6,0x000e2df0,UProceduralSound_RenderSoundPlay,Engine,object-head,this,"mov eax,[esi]",,ProceduralSound,0x004f7380,0x000e1a90,ProceduralSound_vt31,,ProceduralSound,typed-slot31-other,
 0x000e680c,0x000e6800,UBeamEmitter_PostEditChange,Engine,object-head,this,"mov eax,[esi]",,BeamEmitter,0x004f7758,0x000e90e0,UBeamEmitter_CleanUp,,BeamEmitter,typed-slot31-other,
 0x00109bb3,0x00109b40,Engine_UnChan,Engine,object-head,this,"mov edx,[esi]",,ActorChannel,0x004fa958,0x00109b10,UActorChannel_SetClosingFlag,,ActorChannel,typed-slot31-other,
 0x0010e356,0x0010e330,Engine_UnConn,Engine,object-head,this,"mov eax,[esi]",,NetConnection,0x004d03c8,0x003e5501,__purecall,,NetConnection,typed-slot31-other,

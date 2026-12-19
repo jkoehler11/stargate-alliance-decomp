@@ -90,7 +90,7 @@ Disagreements (`attributed` -> `its own .cpp`): Core->Engine 8, Core->IpDrv 2
 | `0x002c1bc0` | `Core_UnTemplate` | `Core` | `IpDrv` | 2674 |
 | `0x002d4950` | `Core_UnClass` | `Core` | `IpDrv` | 300 |
 
-Names: `FUN_*` **2150**, module-prefixed **1321**, `ucpp_*` **40**, `Native_*` **7**, `thunk_*` **17**, other **2671** of 6206.
+Names: `FUN_*` **1941**, module-prefixed **1321**, `ucpp_*` **40**, `Native_*` **7**, `thunk_*` **17**, other **2880** of 6206.
 <!-- /generated:module-census -->
 
 ## `Core` is not mostly library code by the evidence the bodies carry

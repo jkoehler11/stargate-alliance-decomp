@@ -97,6 +97,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0002c800,FArray_AddZeroed,call from a proven body,no evidence,,not shown,unequal,
 0x0002c870,UObject_StaticClass,name,no evidence,no evidence,same,,1
 0x000341e0,UMeshInstance_MatchRefBone,class table,no evidence,,same,,1
+0x00034240,FFileManager_ExpandPath,name,agrees,,not shown,too many paths,
 0x00034650,UObject_InternalConstructor,name,no evidence,no evidence,same,,4
 0x00034660,UStrProperty_StaticClass,name,no evidence,,same,,1
 0x000346f0,UArrayProperty_StaticClass,name,no evidence,,same,,1
@@ -113,14 +114,26 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00036a80,UFactory_FactoryCreateBinary,class table,no evidence,,same,,1
 0x00036b80,appSRand,call from a proven body,no evidence,,same,,3
 0x00036c30,appMemset,call from a proven body,no evidence,,not shown,instruction not modelled,
-0x00036c60,appStrncpy,call from a proven body,no evidence,,same,,3
+0x00036c60,appStrncpy,name,no evidence,,same,,3
 0x00036c90,appSprintf,call from a proven body,agrees,,same,,2
+0x00036d50,appItoa,name,agrees,,same,,12
+0x00036f10,appStrncat,name,no evidence,,same,,6
 0x00036f50,appGetGMTRef,unique string,agrees,,not shown,instruction not modelled,
+0x00037210,FBitWriter_GetNumBits,name,no evidence,,same,,1
+0x000375f0,FBitWriter_Serialize,name,no evidence,,same,,6
+0x00037640,FBitWriter_SerializeInt,name,no evidence,,not shown,unequal,
+0x000376c0,FBitWriter_WriteInt,name,no evidence,,not shown,unequal,
+0x00037740,FBitWriter_WriteBit,name,no evidence,,not shown,unequal,
+0x00037790,FBitWriter_GetData,name,no evidence,,same,,1
+0x000377a0,FBitWriterMark_Pop,name,no evidence,,same,,10
+0x00037890,FBitReader_SerializeBits,name,no evidence,,not shown,unequal,
 0x00037c10,FMemCache_Unhash,unique string,agrees,,"same, two rounds",,73
 0x00037c90,FMemCache_FlushItem,unique string,agrees,,same,,115
+0x000382d0,FMemCache_Tick,name,no evidence,,"same, two rounds",,620
 0x00038380,FMemCache_Exec,unique string,agrees,,"same, two rounds",,320
 0x00038420,FMemCache_Status,unique string,agrees,,same,,7
 0x000384f0,FMemCache_Init,unique string,agrees,,not shown,instruction not modelled,
+0x00038750,FMemCache_Exit,name,no evidence,,same,,10
 0x00038790,FMemCache_Create,unique string,agrees,,not shown,instruction not modelled,
 0x00038b20,UPackage_StaticClass,name,no evidence,,same,,1
 0x00038d90,UField_Bind,class table,no evidence,,same,,1
@@ -146,6 +159,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00039f10,UFunction_Serialize,class table,no evidence,,not shown,too many paths,
 0x0003a030,UFunction_Bind,class table,agrees,,not shown,unequal,
 0x0003a220,UStruct_SerializeBin,class table,agrees,,not shown,too many paths,
+0x0003a400,UStruct_FunctionMD5,name,no evidence,,"same, two rounds",,56
 0x0003a530,UStruct_CleanupDestroyed,class table,no evidence,,not shown,unequal,
 0x0003a670,UClass_Destroy,class table,agrees,,not shown,unequal,
 0x0003a800,UClass_Serialize,class table,agrees,,not shown,too many paths,
@@ -166,6 +180,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0003ddb0,UStruct_StaticClass,name,no evidence,,same,,1
 0x0003df90,UPackageMap_CanSerializeObject,class table,agrees,,same,,2
 0x0003dfb0,UPackageMap_SerializeObject,class table,agrees,,same,,2
+0x0003e0e0,UPackageMap_CopyLinkers,name,no evidence,,"same, two rounds",,59
 0x0003e130,UPackageMap_SerializeName,class table,no evidence,,"same, two rounds",,61
 0x0003e1f0,UPackageMap_SupportsPackage,class table,no evidence,,"same, two rounds",,14
 0x0003e220,UPackageMap_IndexToObject,class table,no evidence,,not shown,unequal,
@@ -178,6 +193,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0003f9b0,UPackageMap_GetMaxObjectIndex,class table,no evidence,,same,,1
 0x0003fa80,UPackageMap_InternalConstructor,name,no evidence,,same,,4
 0x0003ff50,FQuat_RotateVector,call from a proven body,no evidence,,same,,4
+0x00040460,GInitRunaway,name,no evidence,,same,,3
 0x00040470,UObject_execUndefined,unique string,differs,no evidence,not shown,unequal,
 0x000405d0,UObject_execDynArrayLength,registration,no evidence,no evidence,same,,13
 0x00040630,UObject_execBoolVariable,registration,no evidence,no evidence,same,,20
@@ -486,25 +502,49 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0004fb00,ULinker_LinksToCode,class table,no evidence,,same,,1
 0x0004fb50,ULinkerSave_Destroy,name,no evidence,,"same, other layout",,8
 0x00050050,ULinker_Serialize,class table,no evidence,,"same, other layout",,80
+0x000509a0,ULinker_QuickMD5,name,no evidence,,"same, other layout",,56
 0x000514a0,ULinkerLoad_CreateImport,name,agrees,,same,,22
+0x00051670,ULinkerLoad_DetachAllLazyLoaders,name,no evidence,,not shown,unequal,
+0x00051b90,ULinkerLoad_LoadAllObjects,name,no evidence,,not shown,unequal,
+0x00051bc0,ULinkerLoad_FindExportIndex,name,agrees,,not shown,too many paths,
 0x00051da0,ULinkerLoad_Create,name,agrees,,not shown,unequal,
 0x00051f70,ULinkerLoad_DetachLazyLoader,name,agrees,,"same, other layout",,14
 0x00053eb0,FVector_Rotation,call from a proven body,agrees,,same,,4
 0x000541f0,FCoords_Inverse,call from a proven body,no evidence,,same,,29
+0x00054b20,FCoords_Matrix,name,no evidence,,same,,17
+0x000554b0,FVector_FindBestAxisVectors,name,agrees,,same,,383
 0x000556c0,FCoords_OrthoRotation,call from a proven body,agrees,,same,,5
+0x00055d10,FMemStack_Init,name,no evidence,,same,,5
+0x00055d40,FMemStack_Exit,call from a proven body,no evidence,,"same, two rounds",,14
+0x00055d70,FMemStack_GetByteCount,name,no evidence,,"same, two rounds",,19
+0x00055da0,FMemStack_FreeChunks,name,no evidence,,"same, two rounds",,56
 0x00055df0,FMemStack_AllocateNewChunk,unique string,agrees,,"same, two rounds",,85
 0x00055ed0,FArray_Realloc,call from a proven body,no evidence,,same,,3
 0x00055f00,FArray_Remove,call from a proven body,no evidence,,same,,35
+0x00055fc0,appFExt,name,no evidence,,not shown,unequal,
+0x00056060,appStaticString1024,name,no evidence,,same,,3
 0x00056100,appStrfind,call from a proven body,no evidence,,not shown,too many paths,
+0x000561c0,appSpc,name,no evidence,,not shown,instruction not modelled,
+0x00056260,appStrPrefix,name,no evidence,,not shown,too many paths,
 0x00056460,appCeilLogTwo,call from a proven body,no evidence,,same,,5
+0x000564b0,appMD5Init,name,no evidence,,same,,23
+0x000565a0,appThrowf,name,agrees,,not shown,instruction not modelled,
 0x000567d0,ParseParam,call from a proven body,no evidence,,"same, two rounds",,82
+0x00056920,ParseObject,name,agrees,,same,,12
+0x00056c60,ParseUBOOL,name,agrees,,same,,21
 0x00056dd0,ParseCommand,call from a proven body,no evidence,,not shown,unequal,
+0x00056e80,ParseNext,name,no evidence,,"same, two rounds",,848
 0x000570d0,appIsOnConsole,call from a proven body,agrees,,same,,2
 0x00057120,appCreateBitmap,unique string,agrees,,"same, two rounds",,49
 0x00057270,appCreateTempFilename,unique string,agrees,,"same, two rounds",,15
+0x000572b0,appCmdLine,name,no evidence,,same,,1
+0x000575e0,appMD5Transform,name,agrees,,not shown,instruction not modelled,
+0x00058550,appPreExit,name,agrees,,same,,4
 0x00058580,appExit,unique string,agrees,,not shown,instruction not modelled,
+0x000586b0,appToAnsi,name,no evidence,,not shown,unequal,
 0x00058740,appFromAnsi,call from a proven body,no evidence,,"same, two rounds",,86
 0x00059180,FString_Printf,call from a proven body,agrees,,not shown,stack not followed,
+0x00059480,appSaveStringToFile,name,no evidence,,not shown,unequal,
 0x0005a020,appFindPackageFile,unique string,agrees,,not shown,too many paths,
 0x0005a990,appInit,unique string,differs,,not shown,too many paths,
 0x0005b9b0,FConfigFile_Combine,name,agrees,,not shown,too many paths,
@@ -523,8 +563,12 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00062660,UObject_AddRef,class table,no evidence,no evidence,same,,1
 0x00062670,UObject_Release,class table,no evidence,no evidence,same,,1
 0x00062680,UObject_StaticFindObject,call from a proven body,no evidence,no evidence,not shown,too many paths,
+0x00062770,UObject_ExitProperties,name,no evidence,no evidence,"same, two rounds",,11
 0x00062840,UObject_StaticTick,unique string,agrees,no evidence,same,,22
 0x000628a0,UObject_ConditionalShutdownAfterError,call from a proven body,differs,no evidence,same,,5
+0x00062af0,UObject_GetInitialized,name,no evidence,no evidence,same,,1
+0x00062b00,UObject_GetTransientPackage,name,no evidence,no evidence,same,,1
+0x00062cd0,UObject_GetLanguage,name,no evidence,no evidence,same,,1
 0x00062d90,UObject_GetPathName,call from a proven body,differs,no evidence,not shown,unequal,
 0x00062e20,UObject_GetFullName,call from a proven body,no evidence,no evidence,not shown,unequal,
 0x00062e90,UObject_ConditionalDestroy,unique string,agrees,no evidence,same,,11
@@ -534,6 +578,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00063250,UObject_StaticFindObjectChecked,call from a proven body,agrees,no evidence,not shown,unequal,
 0x00063410,UObject_StaticShutdownAfterError,unique string,agrees,no evidence,"same, two rounds",,34
 0x000634c0,UObject_BindPackage,call from a proven body,differs,no evidence,not shown,unequal,
+0x000635b0,UObject_AddToRoot,name,agrees,no evidence,not shown,unequal,
 0x000639a0,UPackage_GetDllExport,unique string,differs,,not shown,unequal,
 0x00063c00,UObject_Rename,class table,agrees,no evidence,same,,58
 0x00063cb0,UObject_IsValid,unique string,agrees,no evidence,not shown,unequal,
@@ -542,6 +587,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00064210,UObject_ExportProperties,unique string,differs,no evidence,not shown,stack not followed,
 0x00064770,UObject_ScriptConsoleExec,class table,agrees,no evidence,not shown,too many paths,
 0x00064f00,UObject_LoadLocalized,call from a proven body,no evidence,no evidence,same,,31
+0x000651f0,UObject_InitClassDefaultObject,name,agrees,no evidence,not shown,unequal,
 0x00065250,UObject_LanguageChange,class table,no evidence,no evidence,same,,2
 0x00066470,UObject_EndLoad,unique string,agrees,no evidence,not shown,too many paths,
 0x00066750,UObject_PurgeGarbage,unique string,differs,no evidence,not shown,too many paths,
@@ -550,6 +596,8 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00066d00,UPackage_Serialize,class table,no evidence,,same,,2
 0x00066d10,UPackage_Destroy,class table,differs,,not shown,unequal,
 0x00066de0,UObject_PostLoad,class table,no evidence,no evidence,not shown,too many paths,
+0x00066fb0,UObject_DumpProfilingData,name,differs,no evidence,not shown,stack not followed,
+0x00067ac0,UObject_ParseParms,name,no evidence,no evidence,not shown,too many paths,
 0x000680f0,UCommandlet_Main,class table,no evidence,no evidence,same,,5
 0x00068890,UObject_execGetReferencers,registration,no evidence,no evidence,same,,49
 0x00068b20,UObject_CacheDrivers,unique string,agrees,no evidence,not shown,stack not followed,
@@ -557,14 +605,18 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0006a2ce,UObject_LoadConfig,unique string,agrees,no evidence,not shown,stack not followed,
 0x0006baa0,UObject_SaveConfig,unique string,differs,no evidence,not shown,stack not followed,
 0x0006c100,UObject_ClearConfig,unique string,agrees,no evidence,not shown,too many paths,
+0x0006c750,UObject_ResetLoaders,name,no evidence,no evidence,not shown,too many paths,
 0x0006c8a0,UObject_StaticAllocateObject,unique string,agrees,no evidence,not shown,too many paths,
 0x0006cf30,UObject_ResetConfig,unique string,agrees,no evidence,not shown,too many paths,
+0x0006d520,UObject_StaticInit,name,differs,no evidence,not shown,instruction not modelled,
+0x0006db70,UObject_CreatePackage,name,no evidence,no evidence,not shown,unequal,
 0x0006dbf0,UObject_ResolveName,unique string,agrees,no evidence,not shown,stack not followed,
 0x00070aa0,UTextBufferFactory_FactoryCreateText,class table,no evidence,,same,,7
 0x00070b30,UObject_Register,class table,agrees,no evidence,not shown,unequal,
 0x00070cb0,UObject_StaticExec,unique string,differs,no evidence,not shown,stack not followed,
 0x00072b70,UObject_GetPackageLinker,unique string,differs,no evidence,not shown,too many paths,
 0x00073250,UObject_StaticLoadObject,unique string,agrees,no evidence,not shown,unequal,
+0x00073550,UObject_LoadPackage,name,differs,no evidence,not shown,unequal,
 0x000738d0,UObject_StaticLoadClass,unique string,agrees,no evidence,not shown,unequal,
 0x000755a0,UPackage_InternalConstructor,name,no evidence,,same,,4
 0x00075630,UCommandlet_InternalConstructor,name,no evidence,no evidence,same,,4
@@ -760,8 +812,14 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0007e090,UMapProperty_InternalConstructor,name,no evidence,,same,,4
 0x0007e0a0,UStructProperty_InternalConstructor,name,no evidence,,same,,4
 0x0007e0b0,UDelegateProperty_InternalConstructor,name,no evidence,,same,,4
+0x0007e1f0,appRequestExit,name,agrees,,not shown,unequal,
+0x0007e350,appClipboardCopy,name,emptied,,not shown,stack not followed,
+0x0007e450,appMsgf,name,differs,,not shown,stack not followed,
 0x0007e4a0,appGetLastError,unique string,differs,,not shown,stack not followed,
+0x0007e510,appSeconds,name,agrees,,not shown,unequal,
+0x0007e590,appSystemTime,name,no evidence,,same,,10
 0x0007e970,USystem_StaticConstructor,name,agrees,,not shown,too many paths,
+0x0007ebd0,appClipboardPaste,name,differs,,not shown,too many paths,
 0x0007ef20,USystem_Exec,unique string,differs,,not shown,stack not followed,
 0x00080070,USystem_InternalConstructor,name,no evidence,,same,,4
 0x000801e0,AFileLog_FinishLog,call from a proven body,no evidence,agrees,same,,19
@@ -827,6 +885,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00094610,AKConeLimit_InternalConstructor,name,no evidence,no evidence,same,,4
 0x00094620,AKHinge_InternalConstructor,name,no evidence,no evidence,same,,4
 0x00094630,AKBSJoint_InternalConstructor,name,no evidence,no evidence,same,,4
+0x00096a50,UKMeshProps_Draw,name,differs,,not shown,too many paths,
 0x000a08c0,AActor_getKModel,class table,no evidence,agrees,same,,3
 0x000a08d0,AActor_KGetRigidBodyState,call from a proven body,agrees,no evidence,not shown,unequal,
 0x000a0a30,AActor_KIsAwake,call from a proven body,no evidence,no evidence,not shown,unequal,
@@ -915,6 +974,14 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000aa9d0,AActor_eventKSkelConvulse,name,no evidence,no evidence,same,,3
 0x000aa9f0,AActor_eventKVelDropBelow,name,no evidence,no evidence,same,,3
 0x000aaac0,AActor_physKarmaRagDoll_internal,unique string,differs,differs,not shown,too many paths,
+0x000ad810,KarmaTriListDataInit,name,no evidence,,same,,4
+0x000adbb0,KME2UCoords,call from a proven body,agrees,,same,,13
+0x000adcd0,KU2METransform,name,agrees,,same,,18
+0x000ade10,KME2UTransform,name,agrees,,same,,9
+0x000ade80,KU2MEPosition,name,agrees,,same,,4
+0x000adec0,KME2UPosition,name,agrees,,same,,4
+0x000adf00,KU2MEVecCopy,name,no evidence,,same,,4
+0x000adf30,KME2UVecCopy,name,no evidence,,same,,4
 0x000aeaf0,KAggregateGeomInstance,unique string,agrees,,not shown,stack not followed,
 0x000af2b0,KUpdateMassProps,unique string,agrees,,not shown,unequal,
 0x000af760,KCopyMassPropsToClipboard,unique string,agrees,,not shown,stack not followed,
@@ -931,6 +998,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000bd360,UMeshInstance_GetFrame,class table,no evidence,,same,,1
 0x000bd380,ULodMeshInstance_GetMeshVerts,class table,no evidence,,same,,1
 0x000bd570,UNullRenderDevice_InternalConstructor,name,no evidence,,same,,4
+0x000c1bd0,GNewCollisionHash,name,agrees,,same,,5
 0x000c1d50,FCollisionHash_RemoveActor,unique string,agrees,,not shown,too many paths,
 0x000c33e4,FCollisionHash_AddActor,unique string,agrees,,not shown,stack not followed,
 0x000c3b90,AActor_eventBump,name,no evidence,no evidence,same,,9
@@ -953,14 +1021,17 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000c4dc0,AActor_PostNetReceiveLocation,class table,no evidence,agrees,not shown,stack not followed,
 0x000c4f30,AActor_ProcessEvent,class table,no evidence,agrees,not shown,unequal,
 0x000c4f60,AActor_PreEditUndo,class table,no evidence,agrees,not shown,unequal,
+0x000c4f90,AActor_SetCollisionSize,name,no evidence,differs,not shown,unequal,
 0x000c50a0,AActor_GetPrimitive,class table,no evidence,agrees,same,,9
 0x000c50d0,ABrush_GetPrimitive,class table,no evidence,agrees,same,,5
+0x000c50f0,AActor_GetLightRenderData,name,no evidence,agrees,not shown,unequal,
 0x000c53c0,AActor_IsJoinedTo,class table,no evidence,agrees,"same, two rounds",,76
 0x000c5400,AActor_DetachFromBone,call from a proven body,no evidence,agrees,not shown,stack not followed,
 0x000c5490,ABrush_InitPosRotScale,class table,agrees,agrees,same,,42
 0x000c5590,AActor_CleanupSubObjects,class table,no evidence,agrees,same,,5
 0x000c5600,AAmbientSound_PostBeginPlay,class table,agrees,agrees,not shown,unequal,
 0x000c5690,AAmbientSound_Tick,class table,differs,differs,not shown,stack not followed,
+0x000c5a60,AActor_ReplicateAnim,name,agrees,differs,not shown,unequal,
 0x000c5be0,AActor_UpdateAnimation,class table,no evidence,agrees,not shown,too many paths,
 0x000c5ce0,AActor_GetRootLocation,class table,no evidence,agrees,"same, two rounds",,54
 0x000c5db0,AActor_GetSkin,class table,no evidence,agrees,same,,3
@@ -978,6 +1049,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000c7e40,AActor_SetStaticMesh,call from a proven body,no evidence,differs,not shown,unequal,
 0x000c7ec0,AActor_SetDrawType,call from a proven body,no evidence,differs,not shown,unequal,
 0x000c7fa0,AActor_Serialize,class table,no evidence,differs,not shown,unequal,
+0x000c8010,AActor_GetActorRenderData,name,no evidence,agrees,not shown,unequal,
 0x000cbbd0,AActor_Destroy,class table,agrees,differs,not shown,too many paths,
 0x000cd640,AActor_GetOptimizedRepList,class table,agrees,differs,not shown,too many paths,
 0x000cf260,APawn_GetOptimizedRepList,class table,differs,differs,not shown,too many paths,
@@ -1010,6 +1082,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000db220,AZoneInfo_PostEditChange,class table,no evidence,agrees,"same, two rounds",,56
 0x000db3e0,AVolume_ShouldTrace,class table,no evidence,differs,not shown,unequal,
 0x000db4a0,ABlockingVolume_ShouldTrace,class table,no evidence,agrees,not shown,unequal,
+0x000db8e0,AActor_TextToSpeech,name,no evidence,no evidence,same,,17
 0x000dbb10,UReachSpec_InternalConstructor,name,no evidence,no evidence,same,,4
 0x000dbc70,ULevelSummary_PostLoad,class table,agrees,agrees,same,,10
 0x000dc730,ULogEntry_InternalConstructor,name,no evidence,no evidence,same,,4
@@ -1099,8 +1172,10 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000e0ff0,UTextToSpeechAlias_InternalConstructor,name,no evidence,no evidence,same,,4
 0x000e1330,UAudioSubsystem_PauseStream,call from a proven body,no evidence,,not shown,unequal,
 0x000e13c0,UAudioSubsystem_IsPaused,call from a proven body,no evidence,,not shown,unequal,
+0x000e1420,UAudioSubsystem_AllowMusicPlayback,name,no evidence,,same,,2
 0x000e1430,UAudioSubsystem_StopStream,call from a proven body,no evidence,,not shown,unequal,
 0x000e1540,UAudioSubsystem_StopAllMusic,call from a proven body,no evidence,,not shown,unequal,
+0x000e1630,FSoundSource_Init,name,no evidence,,not shown,instruction not modelled,
 0x000e1880,USound_RenderSoundPlay,class table,no evidence,no evidence,same,,1
 0x000e1890,USound_SetDuration,class table,no evidence,agrees,same,,2
 0x000e18a0,USound_Destroy,class table,no evidence,no evidence,not shown,unequal,
@@ -1147,6 +1222,9 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000e2060,USoundGroup_SetDuration,class table,agrees,agrees,same,,6
 0x000e20a0,USoundGroup_PS2Convert,class table,no evidence,no evidence,same,,1
 0x000e20b0,USoundGroup_Destroy,class table,no evidence,no evidence,same,,2
+0x000e20c0,FWaveModInfo_HalveReduce16to8,name,no evidence,,not shown,unequal,
+0x000e2140,FWaveModInfo_Reduce16to8,name,no evidence,,"same, two rounds",,116
+0x000e21b0,FWaveModInfo_HalveData,name,no evidence,,not shown,unequal,
 0x000e2690,UI3DL2Listener_PostEditChange,class table,no evidence,agrees,same,,3
 0x000e26f0,UAudioSubsystem_SetVolume,call from a proven body,no evidence,,not shown,unequal,
 0x000e2dd0,USound_GetFilename,class table,no evidence,no evidence,same,,3
@@ -1157,13 +1235,17 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000e2fe0,USoundGroup_GetVelocityScale,class table,no evidence,agrees,not shown,unequal,
 0x000e3020,USoundGroup_Load,class table,no evidence,agrees,"same, two rounds",,11
 0x000e3050,FWaveModInfo_ReadWaveInfo,unique string,agrees,,not shown,too many paths,
+0x000e32c0,FWaveModInfo_NoiseGateFilter,name,no evidence,,not shown,instruction not modelled,
 0x000e3440,UAudioSubsystem_StaticConstructor,name,agrees,,not shown,unequal,
 0x000e38e0,FAudioStats_Init,name,agrees,,not shown,unequal,
 0x000e3ad0,FSoundData_GetPeriod,call from a proven body,agrees,,not shown,instruction not modelled,
 0x000e3d80,USound_GetDuration,class table,no evidence,agrees,same,,5
 0x000e3da0,USound_Serialize,class table,no evidence,agrees,not shown,unequal,
+0x000e3e30,UAudioSubsystem_Init,name,no evidence,,same,,4
+0x000e4bc0,FSoundData_Load,name,agrees,,not shown,unequal,
 0x000e4e60,USoundGroup_Serialize,class table,no evidence,agrees,not shown,unequal,
 0x000e5160,UAudioSubsystem_PlayMusic,unique string,agrees,,not shown,stack not followed,
+0x000e5850,UAudioSubsystem_PostEditChange,name,agrees,,not shown,unequal,
 0x000e5a50,USoundGroup_PostEditChange,class table,no evidence,no evidence,same,,3
 0x000e5ca0,USoundGroup_PostLoad,class table,no evidence,agrees,same,,7
 0x000e5d10,UI3DL2Listener_InternalConstructor,name,no evidence,no evidence,same,,4
@@ -1183,9 +1265,12 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000e9120,UBeamEmitter_UpdateActorHitList,class table,agrees,agrees,not shown,unequal,
 0x000e9220,UBeamEmitter_RenderParticles,class table,agrees,differs,not shown,stack not followed,
 0x000ea950,UBeamEmitter_InternalConstructor,name,no evidence,no evidence,same,,4
+0x000eafa0,FCacheTracker_WasDetected,name,no evidence,,"same, two rounds",,79
+0x000eb000,FCacheTracker_GetDescription,name,no evidence,,"same, two rounds",,79
 0x000eb130,UCacheManager_execIs2003Content,registration,no evidence,agrees,same,,41
 0x000eb210,UCacheManager_execIsBPContent,registration,no evidence,agrees,same,,41
 0x000eb2f0,UCacheManager_execIs2004Content,registration,no evidence,agrees,not shown,unequal,
+0x000ec210,FCacheFileManager_FindCacheFile,name,no evidence,,"same, two rounds",,79
 0x000ec3d0,UCacheManager_ParseCrosshair,unique string,agrees,agrees,not shown,unequal,
 0x000ec6a0,UCacheManager_CreateMapEntry,unique string,agrees,no evidence,not shown,too many paths,
 0x000ed540,FCacheFile_LoadData,name,agrees,,not shown,too many paths,
@@ -1194,14 +1279,18 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000ee2c0,FCacheFile_SaveData,name,agrees,,not shown,unequal,
 0x000ee5f0,FCacheFile_RemoveItem,name,agrees,,not shown,unequal,
 0x000ee710,UCacheManager_execGetTeamSymbolList,registration,agrees,no evidence,not shown,too many paths,
+0x000eef60,FCacheTracker_RegisterCacheItem,name,no evidence,,not shown,too many paths,
+0x000ef1a0,FCacheFileManager_LoadCacheFiles,name,agrees,,not shown,too many paths,
 0x000ef3c0,FCacheFileManager_AddCacheEntry,name,agrees,,not shown,unequal,
 0x000ef550,UCacheManager_ParseMap,unique string,agrees,agrees,not shown,too many paths,
 0x000ef9b0,UCacheManager_ParseMutator,unique string,agrees,agrees,not shown,too many paths,
 0x000efce0,UCacheManager_ParseGame,unique string,agrees,agrees,not shown,too many paths,
 0x000f0160,UCacheManager_ParseWeapon,unique string,agrees,agrees,not shown,too many paths,
+0x000f0470,UCacheManager_ParseVehicle,name,agrees,agrees,not shown,too many paths,
 0x000f0780,UCacheManager_ParseAnnouncer,unique string,agrees,agrees,not shown,unequal,
 0x000f1ca0,UCacheManager_Close,call from a proven body,no evidence,agrees,same,,24
 0x000f1d40,UCacheManager_Destroy,class table,no evidence,no evidence,same,,7
+0x000f1e30,UCacheManager_GetCache,name,no evidence,no evidence,same,,11
 0x000f25b0,UCacheManager_SaveNewPackages,unique string,agrees,agrees,not shown,too many paths,
 0x000f4a60,UCacheManager_execInitCache,registration,agrees,no evidence,not shown,unequal,
 0x000f4ad0,UCacheManager_execGetGameTypeList,registration,agrees,no evidence,not shown,unequal,
@@ -1211,6 +1300,12 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000f5170,UCacheManager_execGetVehicleList,registration,agrees,no evidence,not shown,unequal,
 0x000f52e0,UCacheManager_execGetCrosshairList,registration,agrees,no evidence,not shown,unequal,
 0x000f5450,UCacheManager_execGetAnnouncerList,registration,agrees,no evidence,not shown,unequal,
+0x000f55d0,UCacheManager_GetGameRecord,name,agrees,agrees,not shown,unequal,
+0x000f56c0,UCacheManager_GetMapRecord,name,agrees,agrees,not shown,unequal,
+0x000f57a0,UCacheManager_GetMutatorRecord,name,agrees,agrees,not shown,too many paths,
+0x000f5a30,UCacheManager_GetWeaponRecord,name,agrees,agrees,not shown,too many paths,
+0x000f5cd0,UCacheManager_GetVehicleRecord,name,agrees,agrees,not shown,too many paths,
+0x000f5e90,UCacheManager_GetAnnouncerRecord,name,agrees,agrees,not shown,too many paths,
 0x000f60b0,UCacheManager_execGetGameRecord,registration,no evidence,no evidence,not shown,unequal,
 0x000f6180,UCacheManager_execGetMapRecord,registration,no evidence,no evidence,not shown,unequal,
 0x000f6250,UCacheManager_execGetMutatorRecord,registration,no evidence,no evidence,not shown,unequal,
@@ -1218,6 +1313,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x000f63f0,UCacheManager_execGetWeaponRecord,registration,no evidence,no evidence,not shown,unequal,
 0x000f64c0,UCacheManager_execGetAnnouncerRecord,registration,no evidence,no evidence,not shown,unequal,
 0x000f91d0,UCacheManager_InternalConstructor,name,no evidence,no evidence,same,,4
+0x000f9470,UViewport_IsWire,name,no evidence,,same,,103
 0x000f9830,UViewport_ExecMacro,unique string,agrees,,not shown,unequal,
 0x000f9990,URenderDevice_StaticConstructor,name,agrees,,not shown,too many paths,
 0x000fa040,UViewport_Exec,unique string,differs,,not shown,stack not followed,
@@ -1256,6 +1352,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00100fb0,UCanvas_execDrawTileJustified,registration,no evidence,agrees,not shown,unequal,
 0x00101090,UCanvas_DrawTileJustified,class table,agrees,agrees,not shown,stack not followed,
 0x00101330,UCanvas_DrawTileScaled,class table,agrees,agrees,not shown,stack not followed,
+0x00101490,UCanvas_DrawTextJustified,name,agrees,no evidence,not shown,stack not followed,
 0x00101740,UCanvas_Init,class table,agrees,agrees,not shown,unequal,
 0x001019c0,UCanvas_Destroy,class table,no evidence,agrees,same,,9
 0x00101a00,UCanvas_execDrawTile,registration,agrees,agrees,not shown,stack not followed,
@@ -1278,6 +1375,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x001066a0,UCanvas_execWrapText,registration,agrees,no evidence,not shown,too many paths,
 0x00106aa0,UCanvas_execWrapStringToArray,registration,no evidence,no evidence,not shown,unequal,
 0x00106f60,UCanvas_InternalConstructor,name,no evidence,no evidence,same,,4
+0x00107970,EncryptWithCDKeyHash,name,no evidence,,not shown,too many paths,
 0x00107c80,AActor_eventPostNetBeginPlay,name,no evidence,no evidence,same,,3
 0x00107ca0,AActor_eventTornOff,name,no evidence,no evidence,same,,3
 0x00107cc0,APlayerChatManager_eventAcceptVoice,name,no evidence,no evidence,same,,3
@@ -1289,6 +1387,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00108030,UChannel_Init,class table,no evidence,,"same, other layout",,6
 0x001080a0,UChannel_SetClosingFlag,class table,no evidence,,same,,2
 0x00108180,UChannel_Tick,class table,agrees,,not shown,unequal,
+0x001082a0,UChannel_IsKnownChannelType,name,no evidence,,same,,7
 0x001082d0,UChannel_ReceivedNak,class table,agrees,,not shown,unequal,
 0x00108570,UActorChannel_Init,class table,no evidence,,"same, other layout",,14
 0x001085f0,UActorChannel_Tick,class table,no evidence,,same,,2
@@ -1311,6 +1410,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0010a700,UActorChannel_ReceivedBunch,class table,differs,,not shown,too many paths,
 0x0010b0a0,UActorChannel_ReplicateActor,unique string,agrees,,not shown,too many paths,
 0x0010bc30,UFileChannel_Tick,class table,agrees,,not shown,too many paths,
+0x0010be40,UVoiceChannel_SendVoicePacket,name,no evidence,,not shown,unequal,
 0x0010c3c0,UVoiceChannel_Destroy,class table,agrees,,not shown,too many paths,
 0x0010c5d0,UVoiceChannel_ReceivedBunch,class table,agrees,,not shown,too many paths,
 0x0010c950,UChannel_Close,class table,agrees,,not shown,unequal,
@@ -1322,11 +1422,16 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0010d490,UActorChannel_InternalConstructor,name,no evidence,,same,,4
 0x0010d800,UNetConnection_PreSend,unique string,agrees,,not shown,unequal,
 0x0010d910,UNetConnection_Exec,unique string,agrees,,not shown,unequal,
+0x0010d9a0,UNetConnection_ReceivedNak,name,no evidence,,"same, other layout",,51
+0x0010d9e0,UNetConnection_PurgeAcks,name,no evidence,,"same, other layout",,27
+0x0010da30,UNetConnection_SendAck,name,no evidence,,not shown,unequal,
 0x0010de40,UNetConnection_HandleClientPlayer,unique string,agrees,,not shown,unequal,
 0x0010e010,UNetConnection_ReceiveFile,unique string,agrees,,not shown,unequal,
+0x0010e140,UNetConnection_SecureCDKeyHash,name,agrees,,not shown,unequal,
 0x0010e4a0,UNetConnection_SendPackageMap,unique string,agrees,,not shown,too many paths,
 0x0010ecc0,UNetConnection_ReceivedPacket,unique string,differs,,not shown,stack not followed,
 0x0010f390,UNetConnection_ReceivedRawPacket,unique string,agrees,,not shown,unequal,
+0x0010f9b0,UNetConnection_Tick,name,differs,,not shown,stack not followed,
 0x00110930,AMutator_eventOverrideDownload,name,no evidence,no evidence,not shown,too many paths,
 0x00110bd0,AActor_eventSpecialHandling,name,no evidence,no evidence,same,,9
 0x00110c30,APawn_eventSetWalking,name,no evidence,no evidence,same,,3
@@ -1393,6 +1498,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00115f10,AController_execCanMakePathTo,registration,agrees,agrees,not shown,stack not followed,
 0x00116290,AController_execMoveToward,registration,agrees,differs,not shown,stack not followed,
 0x00117560,AController_LineOfSightTo,call from a proven body,agrees,differs,not shown,stack not followed,
+0x00117e00,AController_CanHear,name,agrees,differs,not shown,stack not followed,
 0x001182f0,AActor_CheckNoiseHearing,call from a proven body,agrees,agrees,not shown,too many paths,
 0x00118720,AAIController_AcceptNearbyPath,class table,no evidence,agrees,"same, other layout",,51
 0x00118770,AAIController_AdjustFromWall,class table,no evidence,differs,not shown,unequal,
@@ -1412,7 +1518,12 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0011ab80,UConvexVolume_Serialize,class table,no evidence,,not shown,unequal,
 0x0011b5f0,UConvexVolume_GetRenderBoundingBox,class table,no evidence,,same,,8
 0x0011b6b0,UConvexVolume_InternalConstructor,name,no evidence,,same,,4
+0x0011b8b0,UDemoPlayPendingLevel_NotifyReceivedText,name,differs,,not shown,too many paths,
 0x0011c1d0,UDemoRecConnection_StaticConstructor,name,no evidence,,same,,1
+0x0011c1f0,UDemoRecConnection_LowLevelSend,name,no evidence,,"same, other layout",,7
+0x0011c270,UDemoRecConnection_HandleClientPlayer,name,no evidence,,same,,3
+0x0011c3a0,UDemoRecDriver_LowLevelDestroy,name,agrees,,not shown,unequal,
+0x0011c530,UDemoRecDriver_UpdateDemoTime,name,agrees,,not shown,stack not followed,
 0x0011c7b0,UDemoRecDriver_Exec,unique string,agrees,,not shown,unequal,
 0x0011c9b0,UDemoRecDriver_StaticConstructor,name,agrees,,not shown,unequal,
 0x0011ccd0,UDemoRecDriver_TickDispatch,unique string,differs,,not shown,stack not followed,
@@ -1439,6 +1550,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00121320,UEngine_StaticConstructor,name,agrees,no evidence,not shown,unequal,
 0x00121350,UEngine_InitAudio,unique string,differs,agrees,not shown,unequal,
 0x001219d0,UMasterMD5Commandlet_FullMD5,name,agrees,,not shown,unequal,
+0x00121cf0,UMasterMD5Commandlet_DoQuickMD5,name,agrees,,not shown,too many paths,
 0x001220e0,UMasterMD5Commandlet_ShowGUID,name,agrees,,not shown,unequal,
 0x00122220,UEngine_Destroy,name,differs,agrees,not shown,unequal,
 0x00122430,UMasterMD5Commandlet_QuickMD5,name,agrees,,not shown,unequal,
@@ -1476,6 +1588,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0012c3b0,AFluidSurfaceInfo_execPling,registration,no evidence,no evidence,same,,14
 0x0012c460,AFluidSurfaceOscillator_Destroy,class table,no evidence,agrees,not shown,unequal,
 0x0012c490,AFluidSurfaceInfo_GetPrimitive,class table,no evidence,agrees,same,,6
+0x0012c670,AFluidSurfaceOscillator_UpdateOscillation,name,agrees,differs,"same, two rounds",,45
 0x0012c790,AFluidSurfaceInfo_UpdateOscillatorList,call from a proven body,no evidence,agrees,not shown,too many paths,
 0x0012c850,AFluidSurfaceInfo_UpdateSimulation,call from a proven body,agrees,agrees,not shown,instruction not modelled,
 0x0012d1f0,AFluidSurfaceInfo_Tick,class table,no evidence,agrees,"same, two rounds",,742
@@ -1485,11 +1598,17 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0012daf0,AFluidSurfaceInfo_InternalConstructor,name,no evidence,no evidence,same,,4
 0x0012dd50,UFont_Serialize,class table,no evidence,,not shown,too many paths,
 0x0012ea60,UFont_InternalConstructor,name,no evidence,,same,,4
+0x0012eb30,FPoly_Init,name,agrees,,same,,27
+0x0012ec70,FPoly_Reverse,name,no evidence,,"same, two rounds",,56
 0x0012ed30,FPoly_Fix,unique string,agrees,,not shown,too many paths,
 0x0012ef70,FPoly_SplitWithPlane,unique string,agrees,,not shown,too many paths,
+0x0012f820,FPoly_SplitWithPlaneFast,name,agrees,,not shown,too many paths,
 0x0012fd80,FPoly_SplitInHalf,unique string,agrees,,not shown,unequal,
 0x0012fe70,FPoly_CalcNormal,unique string,agrees,,not shown,unequal,
+0x00130030,FPoly_Transform,name,agrees,,not shown,unequal,
+0x00130420,FPoly_OnPoly,name,agrees,,"same, two rounds",,65
 0x00130700,FPoly_Finalize,unique string,agrees,,not shown,too many paths,
+0x00131290,FPoly_Split,name,no evidence,,not shown,unequal,
 0x00131900,UPolys_Serialize,class table,no evidence,,not shown,unequal,
 0x00131b40,UPolys_InternalConstructor,name,no evidence,,same,,4
 0x00131b50,AActor_eventSetInitialState,name,no evidence,no evidence,same,,3
@@ -1501,10 +1620,15 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00131c90,APlayerController_eventPreClientTravel,name,no evidence,no evidence,same,,3
 0x00131cb0,AVignette_eventDrawVignette,name,no evidence,no evidence,same,,3
 0x00131d00,AVignette_eventInit,name,no evidence,no evidence,same,,3
+0x001321c0,UGameEngine_ChallengeResponse,name,no evidence,no evidence,same,,1
 0x001321e0,UGameEngine_Destroy,name,agrees,agrees,not shown,unequal,
+0x00132300,UGameEngine_SaveMD5Database,name,agrees,agrees,not shown,unequal,
+0x001323c0,UGameEngine_PaintProgress,name,no evidence,differs,not shown,unequal,
 0x001324e0,UGameEngine_UpdateConnectingMessage,unique string,agrees,agrees,not shown,unequal,
 0x00132650,UGameEngine_BuildServerMasterMap,unique string,agrees,agrees,not shown,too many paths,
+0x00132870,UGameEngine_GetMaxTickRate,name,agrees,agrees,same,,171
 0x00132b10,UGameEngine_AddMD5,unique string,agrees,agrees,not shown,too many paths,
+0x00132e70,UGameEngine_ServerUpdateMD5,name,no evidence,agrees,not shown,too many paths,
 0x00133250,UGameEngine_Draw,unique string,differs,agrees,not shown,too many paths,
 0x00134690,UGameEngine_CheckForRogues,unique string,agrees,agrees,not shown,too many paths,
 0x00135700,UGameEngine_Serialize,unique string,differs,no evidence,not shown,too many paths,
@@ -1539,6 +1663,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0014c4b0,UInput_StaticConstructor,name,no evidence,,same,,1
 0x0014c540,UInput_GetLocalizedKeyName,unique string,agrees,,not shown,too many paths,
 0x0014c6a0,UInput_Init,unique string,agrees,,same,,6
+0x0014c7a0,UInput_GetKeyName,name,no evidence,,same,,8
 0x0014cae0,UInput_ExecInputCommands,unique string,agrees,,not shown,too many paths,
 0x0014cff0,UInput_FindKeyName,unique string,agrees,,not shown,unequal,
 0x0014d120,UInput_Exec,unique string,agrees,,not shown,too many paths,
@@ -1558,6 +1683,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0014faa0,UInteraction_InternalConstructor,name,no evidence,no evidence,same,,4
 0x0014fb80,UBaseGUIController_InternalConstructor,name,no evidence,no evidence,same,,4
 0x0014fce0,UConsole_InternalConstructor,name,no evidence,no evidence,same,,4
+0x0014fec0,UInteractionMaster_Exec,name,no evidence,agrees,same,,6
 0x0014fff0,UInteractionMaster_execTravel,registration,no evidence,agrees,not shown,unequal,
 0x001506f0,UInteractions_InternalConstructor,name,no evidence,no evidence,same,,4
 0x001507c0,UInteractionMaster_eventProcess_Message,name,no evidence,no evidence,not shown,unequal,
@@ -1567,6 +1693,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00150ac0,UInteractionMaster_eventProcess_KeyEvent,name,no evidence,no evidence,not shown,unequal,
 0x00150b90,UInteractionMaster_eventProcess_KeyType,name,no evidence,no evidence,not shown,unequal,
 0x00150cb0,UInteractionMaster_InternalConstructor,name,no evidence,no evidence,same,,4
+0x00154760,FkDOPTree_PointCheck,name,no evidence,,same,,14
 0x001552d0,AActor_eventEncroachingOn,name,no evidence,no evidence,same,,9
 0x00155330,AActor_eventPhysicsVolumeChange,name,no evidence,no evidence,same,,9
 0x00155380,AActor_eventZoneChange,call from a proven body,no evidence,no evidence,same,,9
@@ -1585,6 +1712,9 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00155a70,APhysicsVolume_SetZone,class table,no evidence,agrees,same,,48
 0x00155b60,ALevelInfo_SetZone,class table,no evidence,agrees,same,,6
 0x00155b90,AActor_PostBeginPlay,class table,no evidence,no evidence,same,,1
+0x00156100,ULevel_CheckSlice,name,agrees,,not shown,stack not followed,
+0x001565f0,ULevel_FindSpot,name,agrees,,not shown,stack not followed,
+0x00158e50,ULevel_SingleLineCheck,name,no evidence,,"same, two rounds",,2979
 0x001592d0,ALevelInfo_UpdateDistanceFogLOD,call from a proven body,no evidence,agrees,not shown,unequal,
 0x00159490,ALevelInfo_GetPhysicsVolume,call from a proven body,agrees,agrees,not shown,too many paths,
 0x00159720,ULevel_SpawnActor,unique string,differs,,not shown,too many paths,
@@ -1597,12 +1727,16 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0015c480,AGameInfo_eventLogin,name,no evidence,no evidence,not shown,unequal,
 0x0015c8d0,ULevelBase_Destroy,name,no evidence,,same,,18
 0x0015cb40,ULevel_NotifyAcceptingChannel,unique string,agrees,,not shown,unequal,
+0x0015ccc0,ULevel_NotifySendingFile,name,agrees,,not shown,unequal,
+0x0015cd10,ULevel_UpdateTime,name,no evidence,,same,,2
+0x0015cea0,ULevel_DetailChange,name,no evidence,,not shown,unequal,
 0x0015d040,ULevel_Destroy,name,no evidence,,not shown,unequal,
 0x0015d280,ULevel_ReconcileActors,unique string,agrees,,not shown,too many paths,
 0x0015d830,ULevel_NotifyAcceptingConnection,unique string,agrees,,not shown,unequal,
 0x0015d910,ULevel_WelcomePlayer,unique string,agrees,,not shown,unequal,
 0x0015dad0,ULevel_Listen,unique string,agrees,,not shown,stack not followed,
 0x0015df40,ULevel_NotifyAcceptedConnection,unique string,agrees,,not shown,unequal,
+0x0015e1c0,ULevel_PostLoad,name,no evidence,,not shown,too many paths,
 0x0015e260,ULevel_UpdateTerrainArrays,call from a proven body,no evidence,,not shown,unequal,
 0x0015e390,ULevel_CheckDefaultGameType,unique string,agrees,,not shown,too many paths,
 0x0015e630,ULevelBase_Serialize,name,no evidence,,not shown,unequal,
@@ -1637,6 +1771,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x001653d0,AVehicle_IsNetRelevantFor,class table,agrees,differs,not shown,stack not followed,
 0x00165740,ALineOfSightTrigger_TickAuthoritative,class table,agrees,agrees,not shown,stack not followed,
 0x00165a30,ULevel_TickNetClient,unique string,differs,,not shown,unequal,
+0x00166d10,ULevel_Tick,name,differs,,not shown,too many paths,
 0x00167c60,APawn_eventPlayDying,name,no evidence,no evidence,same,,3
 0x00167ef0,UMeshInstance_AnimGetRate,class table,agrees,,same,,1
 0x00167f00,UMeshInstance_AnimGetNotifyTime,class table,no evidence,,same,,1
@@ -1755,6 +1890,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00171cf0,FMatineeTools_GetSamples,call from a proven body,differs,,not shown,unequal,
 0x001721a0,FMatineeTools_GetOrientationDesc,unique string,agrees,,not shown,unequal,
 0x00172ae0,UMesh_Serialize,class table,no evidence,,not shown,unequal,
+0x00172dd0,FMeshAnimSeq_UpdateOldNotifies,name,no evidence,,not shown,unequal,
 0x00172e60,UMesh_MeshGetInstance,class table,no evidence,,not shown,unequal,
 0x001730b0,UMesh_InternalConstructor,name,no evidence,,same,,4
 0x001730c0,UMeshInstance_InternalConstructor,name,no evidence,,same,,4
@@ -1765,10 +1901,13 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00174700,UMeshEmitter_InternalConstructor,name,no evidence,no evidence,same,,4
 0x00175260,UModel_PostLoad,class table,agrees,,not shown,unequal,
 0x001752e0,UModel_Rename,class table,no evidence,,same,,12
+0x00175330,UModel_ShrinkModel,name,agrees,,same,,1469
+0x00175890,UModel_BoxLeaves,name,no evidence,,not shown,unequal,
 0x00175a00,UModel_Render,unique string,agrees,,not shown,stack not followed,
 0x001769c0,UModel_BuildBound,call from a proven body,agrees,,not shown,too many paths,
 0x00176bb0,UModel_AttachProjector,unique string,agrees,,not shown,too many paths,
 0x00177780,UModel_Destroy,class table,no evidence,,not shown,too many paths,
+0x00177880,UModel_ClearRenderData,name,no evidence,,not shown,unequal,
 0x001787d0,UModel_Serialize,class table,no evidence,,not shown,too many paths,
 0x00179aa0,UBitmapMaterial_MaterialUSize,class table,no evidence,agrees,same,,1
 0x0017b480,UModel_InternalConstructor,name,no evidence,,same,,4
@@ -1814,6 +1953,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0017e240,ATeleporter_ReachedBy,class table,no evidence,no evidence,same,,5
 0x0017e260,ATeleporter_NoReachDistance,class table,no evidence,no evidence,same,,5
 0x0017e280,ANavigationPoint_SetBaseDistance,call from a proven body,no evidence,agrees,"same, two rounds",,143
+0x0017e310,ANavigationPoint_GetReachSpecTo,name,no evidence,agrees,"same, two rounds",,14
 0x0017e350,ARoadPathNode_ProscribedPathTo,class table,differs,differs,not shown,unequal,
 0x0017e4f0,ALadder_ProscribedPathTo,class table,no evidence,agrees,"same, two rounds",,30
 0x0017e530,AFlyingPathNode_InitForPathFinding,class table,differs,agrees,not shown,stack not followed,
@@ -1829,6 +1969,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0017fd50,AJumpDest_ReviewPath,class table,agrees,agrees,not shown,too many paths,
 0x0017fde0,APathNode_ReviewPath,class table,no evidence,agrees,not shown,unequal,
 0x0017fe30,APathNode_CheckSymmetry,class table,agrees,agrees,not shown,unequal,
+0x0017ffb0,ANavigationPoint_CleanUpPruned,name,agrees,agrees,not shown,unequal,
 0x001800d0,ANavigationPoint_addReachSpecs,class table,differs,differs,not shown,too many paths,
 0x00180600,AFlyingPathNode_addReachSpecs,class table,differs,agrees,not shown,stack not followed,
 0x00181210,ALiftCenter_addReachSpecs,class table,agrees,differs,not shown,stack not followed,
@@ -1842,11 +1983,15 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00182220,ALadder_ClearPaths,class table,no evidence,agrees,not shown,unequal,
 0x00182270,ANavigationPoint_PrunePaths,unique string,differs,agrees,not shown,too many paths,
 0x00182540,ANavigationPoint_Destroy,class table,no evidence,agrees,not shown,too many paths,
+0x00182a90,UNetDriver_InitConnect,name,no evidence,,same,,2
+0x00182ab0,UNetDriver_InitListen,name,no evidence,,same,,2
+0x00182c20,UNetDriver_TickDispatch,name,no evidence,,not shown,unequal,
 0x00182c80,UNetDriver_Destroy,name,no evidence,,"same, two rounds",,78
 0x00182cd0,UPackageMapLevel_CanSerializeObject,class table,no evidence,,not shown,unequal,
 0x00182d20,UPackageMapLevel_SerializeObject,class table,agrees,,not shown,unequal,
 0x00182f30,UNetDriver_StaticConstructor,name,agrees,,not shown,too many paths,
 0x00183280,UNetDriver_Exec,unique string,agrees,,not shown,too many paths,
+0x001835e0,UNetDriver_Serialize,name,no evidence,,same,,7
 0x001839f0,UPackageMapLevel_InternalConstructor,name,no evidence,,same,,4
 0x00184190,FOctreeNode_CheckIsEmpty,unique string,agrees,,not shown,unequal,
 0x00184200,FOctreeNode_CheckActorNotReferenced,unique string,agrees,,not shown,unequal,
@@ -1893,9 +2038,12 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00190460,AMover_AddMyMarker,class table,differs,differs,not shown,stack not followed,
 0x001905f0,AAIScript_AddMyMarker,class table,differs,agrees,not shown,stack not followed,
 0x00190780,ASVehicleFactory_AddMyMarker,class table,differs,agrees,not shown,stack not followed,
+0x001909a0,ALadderVolume_FindCenter,name,no evidence,agrees,not shown,too many paths,
 0x00190b60,ALadderVolume_AddMyMarker,class table,agrees,agrees,not shown,stack not followed,
 0x00190fd0,FPathBuilder_newPath,unique string,differs,,not shown,stack not followed,
+0x001910f0,FPathBuilder_getScout,name,agrees,,not shown,stack not followed,
 0x00191310,FPathBuilder_Pass2From,unique string,differs,,not shown,stack not followed,
+0x00193760,FPathBuilder_testPathwithRadius,name,no evidence,,not shown,unequal,
 0x00193aa0,FPathBuilder_createPaths,unique string,differs,,not shown,stack not followed,
 0x00194e80,AActor_eventFalling,name,no evidence,no evidence,same,,9
 0x00194ec0,APawn_eventPlayLandingAnimation,name,no evidence,no evidence,same,,3
@@ -1904,12 +2052,16 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00194f40,APawn_eventChangeAnimation,name,no evidence,no evidence,same,,3
 0x00194f60,APawn_eventPostRender2D,name,no evidence,no evidence,same,,3
 0x00194fd0,AController_eventNotifyMissedJump,name,no evidence,no evidence,same,,3
+0x00195120,APawn_IsHumanControlled,name,no evidence,agrees,"same, other layout",,6
 0x00195150,APawn_IsLocallyControlled,call from a proven body,no evidence,agrees,same,,6
 0x001951b0,APawn_DelayScriptReplication,class table,no evidence,agrees,same,,3
 0x001951e0,APawn_NotifyAnimEnd,class table,no evidence,differs,not shown,unequal,
 0x001952c0,APawn_NotifyLIPSincAnimEnd,class table,no evidence,agrees,same,,7
+0x00195310,APawn_SetAnchor,name,no evidence,agrees,same,,7
 0x00195340,APawn_execSetViewPitch,registration,no evidence,agrees,same,,10
 0x00196f60,AScout_HurtByVolume,class table,no evidence,no evidence,same,,1
+0x00196f70,APawn_HitGoal,name,no evidence,no evidence,"same, two rounds",,14
+0x00196fd0,APawn_walkMove,name,agrees,agrees,not shown,stack not followed,
 0x00198af0,APawn_GetNetPriority,class table,agrees,agrees,not shown,unequal,
 0x001992b0,APawn_GetAmbientVolume,class table,agrees,agrees,same,,3
 0x001992f0,APawn_SharingVehicleWith,class table,no evidence,agrees,same,,7
@@ -1918,14 +2070,19 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00199a30,APawn_rotateToward,class table,agrees,differs,not shown,too many paths,
 0x0019a220,APawn_HurtByVolume,class table,no evidence,agrees,not shown,too many paths,
 0x0019a980,ASVehicleTrigger_ReachedBy,class table,no evidence,agrees,same,,11
+0x0019bb30,APawn_jumpLanding,name,agrees,agrees,not shown,stack not followed,
+0x0019c120,APawn_FindJumpUp,name,agrees,agrees,not shown,stack not followed,
 0x0019c350,AActor_SuggestFallVelocity,call from a proven body,agrees,agrees,not shown,unequal,
 0x0019c640,APawn_SuggestJumpVelocity,call from a proven body,differs,differs,not shown,unequal,
+0x0019c920,APawn_FindBestJump,name,no evidence,agrees,not shown,unequal,
 0x0019ca40,APawn_PickWallAdjust,call from a proven body,agrees,agrees,not shown,stack not followed,
 0x0019e430,APawn_SetTwistLook,call from a proven body,no evidence,differs,not shown,instruction not modelled,
 0x0019e510,AActor_execPlayerCanSeeMe,registration,no evidence,agrees,not shown,unequal,
 0x0019e5f0,APawn_execForceCrouch,registration,no evidence,no evidence,same,,8
 0x0019e620,APawn_execReachedDestination,registration,no evidence,agrees,same,,19
 0x0019e700,APawn_moveToward,class table,differs,differs,not shown,too many paths,
+0x001a0760,APawn_walkReachable,name,agrees,differs,not shown,stack not followed,
+0x001a0fd0,APawn_jumpReachable,name,no evidence,agrees,not shown,stack not followed,
 0x001a1080,APawn_execSetTwistLook,registration,no evidence,no evidence,same,,12
 0x001a11d0,APawn_PostRender,class table,agrees,differs,not shown,instruction not modelled,
 0x001a4260,APawn_actorReachable,class table,differs,agrees,not shown,stack not followed,
@@ -1933,6 +2090,9 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x001a4f90,APlayerReplicationInfo_eventGetNameCallSign,name,no evidence,no evidence,not shown,unequal,
 0x001a5070,APawn_ShouldTrace,class table,no evidence,agrees,not shown,too many paths,
 0x001a5150,APawn_InternalConstructor,name,no evidence,no evidence,same,,4
+0x001a53a0,UNetPendingLevel_NotifySendingFile,name,agrees,,not shown,unequal,
+0x001a53d0,UNetPendingLevel_SendJoin,name,agrees,,same,,4
+0x001a5410,UPendingLevel_ReceiveNextFile,name,no evidence,,not shown,unequal,
 0x001a6d10,AActor_eventEndedRotation,name,no evidence,no evidence,same,,9
 0x001a6d50,AActor_eventPostTouch,name,no evidence,no evidence,same,,9
 0x001a6da0,APhysicsVolume_eventPhysicsChangedFor,name,no evidence,no evidence,same,,9
@@ -1941,14 +2101,19 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x001a6e50,AActor_execSetPhysics,registration,no evidence,no evidence,not shown,stack not followed,
 0x001a6ef0,AActor_execAutonomousPhysics,registration,agrees,agrees,same,,27
 0x001a7350,AActor_ShrinkCollision,class table,no evidence,no evidence,same,,1
+0x001a7360,AActor_TwoWallAdjust,name,agrees,no evidence,not shown,unequal,
 0x001a7860,AVolume_Encompasses,call from a proven body,no evidence,agrees,same,,4
 0x001a7910,AActor_BoundProjectileVelocity,class table,agrees,agrees,same,,37
 0x001a7aa0,AProjectile_BoundProjectileVelocity,class table,agrees,agrees,same,,11
+0x001a7f20,APawn_SpiderstepUp,name,differs,agrees,not shown,stack not followed,
+0x001a8a10,AActor_moveSmooth,name,agrees,agrees,not shown,stack not followed,
 0x001a8f00,AActor_SmoothHitWall,class table,no evidence,no evidence,same,,2
 0x001a8f30,APawn_SmoothHitWall,class table,no evidence,agrees,same,,14
+0x001a8fa0,AActor_fixedTurn,name,no evidence,agrees,same,,53
 0x001a90c0,AActor_FindSlopeRotation,class table,agrees,no evidence,not shown,unequal,
 0x001a92e0,APawn_FindSlopeRotation,class table,no evidence,agrees,same,,9
 0x001a9400,APawn_physicsRotation,class table,agrees,differs,not shown,instruction not modelled,
+0x001a9d80,APawn_CheckForLedges,name,agrees,agrees,not shown,stack not followed,
 0x001ab170,APawn_stepUp,class table,agrees,agrees,not shown,stack not followed,
 0x001ab900,AActor_stepUp,class table,agrees,agrees,not shown,stack not followed,
 0x001abf40,AActor_processHitWall,class table,no evidence,agrees,not shown,unequal,
@@ -1965,8 +2130,12 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x001b2640,AActor_setPhysics,class table,no evidence,differs,not shown,too many paths,
 0x001b28e0,AMover_performPhysics,class table,no evidence,differs,not shown,switch,
 0x001b2ab0,AActor_performPhysics,class table,no evidence,agrees,not shown,switch,
+0x001b2c60,APawn_startNewPhysics,name,agrees,agrees,not shown,switch,
 0x001b2d50,APawn_processLanded,class table,agrees,agrees,not shown,stack not followed,
+0x001b3550,APawn_physSwimming,name,agrees,agrees,not shown,stack not followed,
 0x001b3ef0,APawn_performPhysics,class table,agrees,differs,not shown,stack not followed,
+0x001b4330,APawn_startSwimming,name,agrees,agrees,not shown,stack not followed,
+0x001b4780,APawn_physSpider,name,agrees,agrees,not shown,stack not followed,
 0x001b5890,APawn_physWalking,class table,agrees,differs,not shown,stack not followed,
 0x001b6f90,APawn_physFalling,class table,agrees,differs,not shown,stack not followed,
 0x001b8a70,AActor_eventLanded,name,no evidence,no evidence,same,,9
@@ -1977,6 +2146,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x001b8c70,AController_eventNotifyLanded,name,no evidence,no evidence,same,,9
 0x001bdcd0,UPlayer_Serialize,name,no evidence,no evidence,not shown,unequal,
 0x001bdcf0,UPlayer_Destroy,name,no evidence,agrees,not shown,unequal,
+0x001c65d0,UPlayInfo_NeedsValidation,name,no evidence,no evidence,"same, two rounds",,163
 0x001c66f0,UPlayInfo_execAddClass,registration,agrees,agrees,not shown,unequal,
 0x001c6940,UPlayInfo_execPopClass,registration,agrees,agrees,same,,34
 0x001c6a30,UPlayInfo_execAddSetting,registration,agrees,no evidence,not shown,too many paths,
@@ -2014,6 +2184,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x001cdf70,AProjector_Detach,class table,no evidence,agrees,same,,57
 0x001ce010,AProjector_Abandon,class table,no evidence,agrees,same,,12
 0x001ce1d0,AProjector_execDetachActor,registration,no evidence,agrees,not shown,unequal,
+0x001ce290,FProjectorRenderInfo_GetMaterial,name,no evidence,,not shown,too many paths,
 0x001ce530,AProjector_execAttachActor,registration,no evidence,agrees,not shown,stack not followed,
 0x001ce660,AProjector_Attach,class table,agrees,differs,not shown,stack not followed,
 0x001ced80,UProjectorPrimitive_PointCheck,class table,no evidence,,not shown,unequal,
@@ -2028,9 +2199,16 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x001d0d10,AProjector_Destroy,class table,no evidence,no evidence,same,,3
 0x001d0d30,AProjector_TickSpecial,class table,no evidence,agrees,same,,4
 0x001d0dd0,AProjector_InternalConstructor,name,no evidence,no evidence,same,,4
+0x001d1e60,UReachSpec_Init,name,no evidence,agrees,not shown,unequal,
 0x001d2e20,UReachSpec_defineFor,unique string,differs,agrees,not shown,unequal,
+0x001d4080,FSceneNode_Project,name,no evidence,,not shown,unequal,
+0x001d6e00,FCoronaRender_RenderCoronas,name,agrees,,not shown,instruction not modelled,
 0x001d9f20,AEmitter_RenderEditorInfo,class table,no evidence,agrees,not shown,unequal,
 0x001d9f60,AFluidSurfaceInfo_RenderEditorInfo,class table,no evidence,agrees,not shown,unequal,
+0x001de9c0,FStaticMeshBatchIndexBuffer_GetContents,name,no evidence,,not shown,too many paths,
+0x001df140,FProjectorRenderBatch_Render,name,no evidence,,not shown,instruction not modelled,
+0x001e1140,FBspDrawList_Render,name,differs,,not shown,instruction not modelled,
+0x001e2110,FBspDrawList_AddNode,name,no evidence,,not shown,too many paths,
 0x001e3db0,ACamera_RenderEditorSelected,class table,no evidence,no evidence,same,,1
 0x001e3dc0,AJumpPad_RenderEditorSelected,class table,agrees,agrees,not shown,unequal,
 0x001e3fb0,AActor_RenderEditorSelected,class table,differs,agrees,not shown,too many paths,
@@ -2041,6 +2219,9 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x001e57a0,AActor_RenderEditorInfo,class table,agrees,differs,not shown,stack not followed,
 0x001e6070,ALadderVolume_RenderEditorInfo,class table,no evidence,agrees,not shown,unequal,
 0x001e6140,ACamera_RenderEditorInfo,class table,no evidence,agrees,not shown,unequal,
+0x001e6350,FDynamicLight_Update,name,differs,,not shown,too many paths,
+0x001e6b70,FDynamicLight_SampleIntensity,name,agrees,,not shown,instruction not modelled,
+0x001e9a30,FLightMap_GetTextureData,name,agrees,,not shown,instruction not modelled,
 0x001eb1d0,URenderResource_Serialize,class table,no evidence,,same,,3
 0x001ebb40,UIndexBuffer_Serialize,class table,no evidence,,not shown,unequal,
 0x001ebe00,USkinVertexBuffer_Serialize,class table,no evidence,,not shown,unequal,
@@ -2062,6 +2243,17 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x001ed1c0,UVertexStreamUV_InternalConstructor,name,no evidence,,same,,4
 0x001ed1d0,UVertexStreamPosNormTex_InternalConstructor,name,no evidence,,same,,4
 0x001ed1e0,USkinVertexBuffer_InternalConstructor,name,no evidence,,same,,4
+0x001f0ef0,FSortedIndexBuffer_GetContents,name,agrees,,not shown,instruction not modelled,
+0x001f2b50,FLineBatcher_DrawBox,name,no evidence,,not shown,unequal,
+0x001f2d60,FLineBatcher_DrawCircle,name,agrees,,not shown,unequal,
+0x001f30f0,FLineBatcher_DrawSphere,name,agrees,,"same, two rounds",,103
+0x001f3360,FLineBatcher_DrawCylinder,name,agrees,,not shown,unequal,
+0x001f37a0,FLineBatcher_DrawDirectionalArrow,name,agrees,,not shown,unequal,
+0x001f4700,FCanvasUtil_Flush,name,no evidence,,not shown,stack not followed,
+0x001f4870,FCanvasUtil_DrawLine,name,no evidence,,not shown,too many paths,
+0x001f4b00,FCanvasUtil_DrawPoint,name,no evidence,,not shown,too many paths,
+0x001f50b0,FCanvasUtil_DrawTile,name,no evidence,,not shown,too many paths,
+0x001f5bd0,FCanvasUtil_DrawString,name,no evidence,,not shown,too many paths,
 0x001f8090,AWarpZoneInfo_eventGenerate,name,no evidence,no evidence,same,,3
 0x00200d50,ANavigationPoint_eventDetourWeight,name,no evidence,no evidence,same,,3
 0x00200da0,ANavigationPoint_eventSpecialCost,name,no evidence,no evidence,same,,3
@@ -2099,7 +2291,9 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002060b0,USubActionGameSpeed_GetStatString,class table,agrees,agrees,not shown,unequal,
 0x002061d0,USubActionSceneSpeed_GetStatString,class table,agrees,agrees,not shown,unequal,
 0x002062f0,USubActionFade_GetStatString,class table,agrees,differs,not shown,unequal,
+0x00207640,ASceneManager_CleanupPreviewActors,name,agrees,agrees,not shown,too many paths,
 0x002079f0,ASceneManager_InitializePreviewActors,unique string,differs,differs,not shown,stack not followed,
+0x00208c10,ASceneManager_UpdatePreviewActors,name,no evidence,agrees,not shown,too many paths,
 0x00209390,ASceneManager_SetSceneStartTime,call from a proven body,agrees,differs,not shown,too many paths,
 0x002095d0,ASceneManager_GetActionPctFromScenePct,unique string,differs,agrees,not shown,unequal,
 0x0020a6c0,ASceneManager_PreparePath,call from a proven body,agrees,agrees,"same, two rounds",,698
@@ -2317,6 +2511,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00220d10,USkeletalMesh_GetRenderBoundingSphere,class table,no evidence,,same,,3
 0x00220d40,USkeletalMeshInstance_GetRenderBoundingBox,class table,no evidence,,same,,9
 0x00220d70,USkeletalMeshInstance_GetRenderBoundingSphere,class table,no evidence,,same,,6
+0x00220db0,USkeletalMeshInstance_ForceGetFrame,name,no evidence,,same,,21
 0x00220e00,USkeletalMeshInstance_GetRootLocation,call from a proven body,agrees,,same,,16
 0x00220e60,USkeletalMeshInstance_GetRootRotation,call from a proven body,agrees,,"same, other layout",,16
 0x00220ec0,USkeletalMeshInstance_GetRootRotationDelta,call from a proven body,agrees,,same,,16
@@ -2359,11 +2554,13 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00223060,USkeletalMeshInstance_AnimGetNotifyObject,class table,no evidence,,same,,3
 0x00223080,USkeletalMeshInstance_FindAnimObjectForSequence,class table,no evidence,,"same, two rounds",,59
 0x002230f0,USkeletalMeshInstance_AnimForcePose,class table,agrees,,not shown,too many paths,
+0x002232b0,USkeletalMesh_MatchRefBone,name,no evidence,,"same, two rounds",,107
 0x00223360,USkeletalMeshInstance_GetBoneCoords,call from a proven body,agrees,,not shown,too many paths,
 0x00223cd0,USkeletalMeshInstance_GetRootLocationDelta,call from a proven body,agrees,,not shown,unequal,
 0x00223da0,USkeletalMeshInstance_EnableChannelNotify,call from a proven body,no evidence,,"same, other layout",,5
 0x00224ae0,USkeletalMeshInstance_ActiveVertStreamSize,class table,no evidence,,not shown,unequal,
 0x00224b50,USkeletalMeshInstance_MeshToWorld,class table,no evidence,,not shown,unequal,
+0x002251f0,USkeletalMeshInstance_CopyAnimation,name,no evidence,,"same, other layout",,25
 0x00225390,USkeletalMeshInstance_SetAnimFrame,class table,no evidence,,"same, other layout",,14
 0x00225580,USkeletalMeshInstance_BlendToAlpha,call from a proven body,no evidence,,"same, other layout",,18
 0x00225750,UAnimNotify_DestroyEffect_Notify,class table,no evidence,no evidence,not shown,unequal,
@@ -2449,7 +2646,8 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00251e30,UStaticMesh_UseCylinderCollision,class table,no evidence,,same,,1
 0x00251e50,UStaticMesh_GetCollisionBoundingBox,class table,no evidence,,not shown,unequal,
 0x00251f90,UStaticMesh_LineCheck,class table,agrees,,not shown,too many paths,
-0x00252af0,UStaticMesh_PointCheck,class table,agrees,,not shown,unequal,
+0x00252af0,UStaticMesh_PointCheck,class table,agrees,,"same, other layout",,285
+0x00252fc0,FStats_CalcMovingAverage,name,agrees,,not shown,instruction not modelled,
 0x00253470,FStats_UpdateString,unique string,agrees,,not shown,stack not followed,
 0x00253950,FEngineStats_Init,unique string,differs,,not shown,unequal,
 0x00256280,FStats_Render,unique string,differs,,not shown,stack not followed,
@@ -2474,14 +2672,18 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002640f0,UTerrainPrimitive_Serialize,class table,no evidence,,same,,3
 0x00264220,ATerrainInfo_CalcCoords,call from a proven body,agrees,agrees,same,,53
 0x002646f0,UTerrainMaterial_CheckFallback,class table,no evidence,no evidence,same,,1
+0x00264df0,ATerrainInfo_GetLayerAlpha,name,no evidence,agrees,same,,123
 0x00269a40,ATerrainInfo_LineCheck,call from a proven body,agrees,agrees,not shown,instruction not modelled,
 0x0026a420,ATerrainInfo_PointCheck,call from a proven body,no evidence,no evidence,same,,5
 0x0026a6b0,UTerrainMaterial_HasFallback,class table,no evidence,agrees,"same, two rounds",,23
+0x0026aeb0,UTerrainSector_IsSectorAll,name,no evidence,,not shown,instruction not modelled,
 0x0026b250,UTerrainPrimitive_LineCheck,class table,agrees,,same,,6
 0x0026b2a0,UTerrainPrimitive_PointCheck,class table,agrees,,same,,6
+0x0026b3a0,ATerrainInfo_PrecomputeLayerWeights,name,agrees,agrees,not shown,unequal,
 0x0026b520,ATerrainInfo_CombineLayerWeights,unique string,differs,agrees,not shown,switch,
 0x0026b7d0,ATerrainInfo_PostLoad,class table,agrees,agrees,not shown,instruction not modelled,
 0x0026d6a0,ATerrainInfo_SmoothColors,unique string,agrees,agrees,not shown,stack not followed,
+0x00270880,UTerrainSector_StaticLight,name,agrees,,not shown,too many paths,
 0x00270db0,ATerrainInfo_execPokeTerrain,registration,no evidence,agrees,not shown,stack not followed,
 0x00271190,UTerrainSector_Serialize,class table,no evidence,,not shown,unequal,
 0x002713e0,UTerrainSector_Destroy,class table,no evidence,,not shown,unequal,
@@ -2504,10 +2706,14 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00279f50,UCubemap_GetRenderInterface,class table,no evidence,agrees,same,,1
 0x00279f60,UCubemap_Destroy,class table,differs,agrees,not shown,unequal,
 0x00279fd0,FGetHSV,call from a proven body,agrees,,not shown,unequal,
+0x0027a180,UTexture_DefaultLOD,name,no evidence,agrees,same,,54
 0x0027a210,UTexture_Tick,class table,agrees,agrees,not shown,instruction not modelled,
 0x0027a4d0,UTexture_ArithOp,class table,no evidence,agrees,not shown,switch,
+0x0027a830,UPalette_BestMatch,name,no evidence,agrees,"same, two rounds",,106
+0x0027b300,FStaticTexture_GetRawTextureData,name,no evidence,,same,,4
 0x0027b370,FStaticTexture_GetTextureData,unique string,agrees,,not shown,too many paths,
 0x0027bf80,UPalette_Serialize,class table,no evidence,agrees,not shown,unequal,
+0x0027bfd0,UTexture_Decompress,name,agrees,agrees,not shown,instruction not modelled,
 0x0027ca40,UTexture_Init,class table,agrees,agrees,not shown,unequal,
 0x0027cba0,UTexture_CreateMips,unique string,differs,agrees,not shown,switch,
 0x0027e4a0,UTexture_Serialize,class table,agrees,agrees,not shown,unequal,
@@ -2523,6 +2729,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x0027f120,UModel_GetEncroachCenter,class table,no evidence,,same,,5
 0x0027f350,UModel_GetCollisionBoundingBox,class table,no evidence,,same,,19
 0x0027f3a0,UModel_PointCheck,class table,agrees,,not shown,too many paths,
+0x0027f630,UModel_FastLineCheck,name,no evidence,,same,,6
 0x0027fe10,UModel_LineCheck,class table,agrees,,not shown,stack not followed,
 0x00283690,UTrailEmitter_UpdateParticles,class table,emptied,differs,not shown,unequal,
 0x002836a0,UTrailEmitter_PostEditChange,class table,no evidence,agrees,same,,56
@@ -2536,7 +2743,14 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002840a0,UTrailEmitter_SetInitialPointColor,class table,agrees,agrees,same,,15
 0x00284ce0,UTrailEmitter_InternalConstructor,name,no evidence,no evidence,same,,4
 0x00284d50,FURL_StaticInit,unique string,agrees,,same,,24
+0x00285000,FURL_SaveURLConfig,name,agrees,,not shown,too many paths,
+0x002850d0,FURL_HasOption,name,no evidence,,not shown,unequal,
+0x00285130,FURL_GetOption,name,no evidence,,not shown,unequal,
 0x00285280,FURL_String,unique string,agrees,,not shown,too many paths,
+0x00285670,FURL_AddOption,name,agrees,,not shown,unequal,
+0x002857a0,FURL_LoadURLConfig,name,agrees,,not shown,stack not followed,
+0x00285810,FURL_OptionString,name,agrees,,not shown,too many paths,
+0x00286b10,FURL_RemoveOption,name,agrees,,not shown,too many paths,
 0x00286d30,AVehicle_PreNetReceive,class table,no evidence,agrees,same,,3
 0x00286d50,AVehicle_PostNetReceive,class table,no evidence,differs,same,,37
 0x00286e20,AVehicle_IsStuck,class table,agrees,agrees,same,,11
@@ -2593,6 +2807,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00290280,AVolume_PostBeginPlay,class table,agrees,agrees,not shown,too many paths,
 0x00290bc0,ADecoVolumeObject_InternalConstructor,name,no evidence,no evidence,same,,4
 0x00290bd0,ADecorationList_InternalConstructor,name,no evidence,no evidence,same,,4
+0x00290e60,USpline_smoothDeltaTime,name,agrees,agrees,same,,23
 0x00290ef0,USpline_execInitSplinePath,registration,agrees,agrees,not shown,unequal,
 0x00291280,USpline_execInitSplineRot,registration,agrees,agrees,not shown,unequal,
 0x00291710,USpline_execNextSplinePos,registration,agrees,agrees,not shown,too many paths,
@@ -2600,6 +2815,8 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002922e0,USpline_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002926e0,UStreamBase_execIsCaseSensitive,registration,no evidence,no evidence,same,,17
 0x00292730,UStreamInteraction_execIsPaused,registration,no evidence,agrees,same,,32
+0x002927c0,UStreamTag_HasV2Tag,name,agrees,no evidence,not shown,instruction not modelled,
+0x00292840,UStreamTag_HasV1Tag,name,agrees,no evidence,same,,15
 0x00292970,UStreamBase_execGetPathSeparator,registration,no evidence,no evidence,same,,8
 0x00292d50,UStreamBase_execMultiply_StrStr,registration,no evidence,no evidence,not shown,unequal,
 0x00292e90,UStreamBase_execMultiplyEqual_StrStr,registration,no evidence,no evidence,not shown,unequal,
@@ -2620,6 +2837,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002957e0,UStream_execLoadID3Tag,registration,no evidence,no evidence,same,,10
 0x00295820,UStream_execSaveID3Tag,registration,no evidence,no evidence,same,,17
 0x00295880,UStreamInterface_execCreateStream,registration,no evidence,no evidence,not shown,unequal,
+0x00295960,FID3TagV1_ByteToString,name,no evidence,,not shown,unequal,
 0x002959a0,UStreamBase_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002963b0,UStreamBase_eventConvertToFileType,name,no evidence,no evidence,not shown,unequal,
 0x002964a0,UStreamBase_eventConvertToFileExtension,name,no evidence,no evidence,same,,50
@@ -2636,6 +2854,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x00298980,AGameInfo_execDeletePackage,registration,agrees,no evidence,not shown,unequal,
 0x00298ac0,AGameInfo_execAllDataObjects,registration,no evidence,differs,not shown,too many paths,
 0x00298bb0,AGameInfo_execSavePackage,registration,differs,differs,not shown,unequal,
+0x0029f4a0,SpriteIterator_Draw,name,no evidence,,not shown,switch,
 0x002a2c70,FD3DRenderInterface_SetShaderMaterial,name,agrees,,not shown,stack not followed,
 0x002a4a80,FD3DRenderInterface_SetSimpleMaterial,name,agrees,,not shown,stack not followed,
 0x002a50d0,FD3DRenderInterface_SetTerrainMaterial,name,agrees,,not shown,stack not followed,
@@ -2691,6 +2910,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002bbb60,FD3DDeferredState_Init,name,differs,,not shown,instruction not modelled,
 0x002bc350,FD3DInternalState_Commit,name,differs,,not shown,too many paths,
 0x002bfaf0,FD3DDynamicVertexStream_Reallocate,name,differs,,not shown,unequal,
+0x002c1600,UHTTPDownload_TrySkipFile,name,agrees,,not shown,unequal,
 0x002c1660,UHTTPDownload_Destroy,name,no evidence,,same,,7
 0x002c17a0,UHTTPDownload_FetchData,name,agrees,,not shown,unequal,
 0x002c2780,UHTTPDownload_ReceiveFile,name,agrees,,not shown,too many paths,
@@ -2698,6 +2918,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002c4680,AInternetLink_execIsDataPending,registration,no evidence,agrees,same,,8
 0x002c46c0,AInternetLink_execGetLastError,registration,no evidence,no evidence,same,,10
 0x002c46f0,FTcpLink_Listen,unique string,agrees,,not shown,unequal,
+0x002c48e0,FTcpLink_Poll,name,agrees,,not shown,unequal,
 0x002c4d20,FTcpLink_Connect,unique string,agrees,,not shown,unequal,
 0x002c4f1c,FUdpLink_BindPort,unique string,agrees,,not shown,stack not followed,
 0x002c50b0,FUdpLink_Poll,unique string,agrees,,not shown,stack not followed,
@@ -2739,6 +2960,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002cddc0,AMasterServerGameStats_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002cf290,FMasterServerUplinkLink_ClientAuthFailed,name,agrees,,not shown,unequal,
 0x002cf410,APlayerController_eventClientNetworkMessage,name,no evidence,no evidence,not shown,unequal,
+0x002cfc20,FMasterServerUplinkLink_CheckOutstandingChallenges,name,no evidence,,not shown,too many paths,
 0x002d00c0,AMasterServerUplink_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002d00d0,ATcpLink_eventReceivedBinary,name,no evidence,no evidence,not shown,stack not followed,
 0x002d0240,ATcpLink_PostScriptDestroyed,class table,no evidence,agrees,same,,10
@@ -2759,10 +2981,14 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002d1ae0,ATcpLink_eventReceivedText,name,no evidence,no evidence,not shown,unequal,
 0x002d1c60,ATcpLink_InternalConstructor,name,no evidence,no evidence,same,,4
 0x002d1de0,UTcpNetDriver_LowLevelDestroy,unique string,agrees,,not shown,unequal,
+0x002d1fd0,UTcpipConnection_LowLevelSend,name,agrees,,not shown,unequal,
+0x002d2190,UTcpipConnection_LowLevelGetRemoteAddress,name,no evidence,,"same, other layout",,3
 0x002d21d0,UTcpipConnection_LowLevelDescribe,unique string,agrees,,not shown,unequal,
+0x002d22d0,UTcpNetDriver_LowLevelGetNetworkNumber,name,no evidence,,same,,2
 0x002d2300,UTcpNetDriver_InitBase,unique string,differs,,not shown,unequal,
 0x002d26b0,UTcpNetDriver_StaticConstructor,name,agrees,,not shown,unequal,
 0x002d27b0,UTcpNetDriver_InitListen,unique string,agrees,,not shown,unequal,
+0x002d2bb0,UTcpNetDriver_InitConnect,name,agrees,,not shown,unequal,
 0x002d64a0,UDecompressCommandlet_Main,name,agrees,,not shown,too many paths,
 0x002d68e0,UCompressCommandlet_Main,name,agrees,,not shown,too many paths,
 0x002d6f50,AUdpLink_PostScriptDestroyed,class table,no evidence,agrees,same,,4
@@ -2776,6 +3002,8 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002d7da0,AUdpLink_eventReceivedLine,name,no evidence,no evidence,same,,94
 0x002d7e70,AUdpLink_eventReceivedText,name,no evidence,no evidence,same,,94
 0x002d7fd0,AUdpLink_InternalConstructor,name,no evidence,no evidence,same,,4
+0x002d8de0,FSocketData_GetString,name,no evidence,,same,,6
+0x002d8e20,FIpAddr_GetString,name,no evidence,,same,,6
 0x002e05e0,UIceTexture_MoveIcePosition,call from a proven body,agrees,agrees,not shown,stack not followed,
 0x002e08b0,UWaterTexture_WaterRedrawDrops,call from a proven body,no evidence,agrees,not shown,switch,
 0x002e1130,UWaterTexture_AddDrop,call from a proven body,no evidence,agrees,not shown,switch,
@@ -2798,6 +3026,8 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002e24d0,UFireTexture_DeleteSparks,call from a proven body,no evidence,agrees,not shown,instruction not modelled,
 0x002e2550,UFireTexture_DrawSparkLine,call from a proven body,no evidence,no evidence,not shown,unequal,
 0x002e2670,UFireTexture_FirePaint,call from a proven body,agrees,agrees,same,,258
+0x002e27c0,UFireTexture_DrawFlashRamp,name,no evidence,agrees,not shown,too many paths,
+0x002e2a70,UFireTexture_RedrawSparks,name,no evidence,agrees,not shown,switch,
 0x002e3fb0,UWaterTexture_CalculateWater,call from a proven body,no evidence,agrees,"same, two rounds",,1267
 0x002e5110,UWetTexture_ApplyWetTexture,call from a proven body,no evidence,agrees,not shown,unequal,
 0x002e5220,UIceTexture_BlitTexIce,call from a proven body,no evidence,agrees,not shown,unequal,
@@ -2882,9 +3112,11 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002f5770,UGUIComponent_eventNextPage,name,no evidence,no evidence,same,,3
 0x002f57b0,UGUIComponent_eventPrevControl,name,no evidence,no evidence,same,,3
 0x002f5800,UGUIComponent_eventNextControl,name,no evidence,no evidence,same,,3
+0x002f5b90,GUIappSprintf,name,no evidence,,same,,2
 0x002f60c0,UGUIController_Destroy,class table,no evidence,agrees,same,,14
 0x002f6110,UGUIController_execResetInput,registration,no evidence,no evidence,"same, other layout",,8
 0x002f6170,UGUIController_LookUnderCursor,class table,no evidence,differs,not shown,unequal,
+0x002f6350,UGUIStyles_TextSize,name,no evidence,differs,not shown,unequal,
 0x002f6420,UGUIComponent_Draw,class table,no evidence,differs,not shown,unequal,
 0x002f6570,UGUIComponent_execSpecialHit,registration,no evidence,no evidence,same,,12
 0x002f68a0,UGUIComponent_execActualWidth,registration,no evidence,no evidence,not shown,unequal,
@@ -2916,6 +3148,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002f7eb0,UGUIController_MousePressed,class table,no evidence,differs,not shown,unequal,
 0x002f7f60,UGUIController_MouseReleased,class table,no evidence,differs,not shown,unequal,
 0x002f8090,UGUIFont_execGetFont,registration,agrees,differs,not shown,too many paths,
+0x002f8270,UGUIComponent_GetMenuPath,name,agrees,agrees,not shown,unequal,
 0x002f8e70,UGUIMultiComponent_MousePressed,class table,no evidence,differs,not shown,unequal,
 0x002f9070,UGUIController_NativeMessage,class table,no evidence,no evidence,same,,5
 0x002f90c0,UGUIController_NativePreRender,class table,no evidence,differs,not shown,too many paths,
@@ -2940,6 +3173,7 @@ address,name,paired_by,by_constants,by_fields,verdict,reason,steps
 0x002fdcf0,UGUIController_NativePostRender,class table,agrees,differs,not shown,instruction not modelled,
 0x002fe400,UGUIController_execSetMoveControl,registration,no evidence,no evidence,same,,19
 0x002fe5f0,UGUIController_execGetMapList,registration,differs,no evidence,not shown,stack not followed,
+0x002febf0,UGUIMultiComponent_InitializeControls,name,no evidence,differs,not shown,too many paths,
 0x002ff4a0,UGUIComponent_MouseReleased,class table,no evidence,differs,not shown,too many paths,
 0x002ff620,UGUIMultiComponent_MouseReleased,class table,no evidence,differs,not shown,unequal,
 0x002ffa80,UGUIStyles_execDrawText,registration,no evidence,no evidence,not shown,unequal,

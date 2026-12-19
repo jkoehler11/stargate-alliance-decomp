@@ -29,9 +29,9 @@ The two builds are matched separately. They come from different compilers, so a 
 ## How far to trust it
 
 The control hides a quarter of the known pairs, four times over, so that each is hidden once, and asks the tool for them. A name is applied if
-both builds agree. If only one has a match, its rule must have at least ten right answers in the control and at most 2% wrong.
+both builds agree, or if one build has it by *order* and the other has no match. The other matches of a single build are wrong too often.
 
-A name is a match and not a proof. In the control about one in 130 of the pairs both builds agree on is wrong. A wrong one usually lands on
+A name is a match and not a proof. In the control fewer than one in 100 of the pairs both builds agree on is wrong. A wrong one usually lands on
 a similar function of the same file. `symbols/xbe_overrides.csv` marks each of these names with the builds and rules behind it.
 
 Not applied:
@@ -46,20 +46,20 @@ Not applied:
 <!-- generated:linux-names -->
 | verdict | functions |
 |---|---:|
-| named: both builds | 1038 |
+| named: both builds | 1037 |
 | source label: both builds | 556 |
 | refused: a template or several names | 298 |
-| refused: 3236 alone, global | 153 |
-| refused: the builds disagree | 122 |
+| refused: 3236 alone, global | 152 |
+| refused: the builds disagree | 123 |
 | refused: 3204 alone, global | 116 |
 | differs from the map: both builds | 88 |
 | refused: 3236 alone, local | 59 |
-| known before | 26 |
+| known before | 27 |
 | source label: 3204 alone, global | 26 |
 | source label: 3236 alone, global | 26 |
 | named: 3236 alone, order | 25 |
-| refused: the name is taken | 24 |
-| named: 3204 alone, local | 22 |
+| refused: 3204 alone, local | 23 |
+| refused: the name is taken | 23 |
 | differs from the map: 3204 alone, global | 11 |
 | differs from the map: 3236 alone, global | 11 |
 | differs from the map: 3236 alone, local | 9 |
@@ -74,14 +74,14 @@ Not applied:
 
 | control: known pairs that were hidden | right | wrong |
 |---|---:|---:|
-| 3204 alone, global | 196 | 6 |
-| 3204 alone, local | 74 | 0 |
-| 3204 alone, order | 38 | 0 |
-| 3236 alone, global | 116 | 18 |
-| 3236 alone, local | 76 | 12 |
+| 3204 alone, global | 185 | 8 |
+| 3204 alone, local | 78 | 4 |
+| 3204 alone, order | 36 | 0 |
+| 3236 alone, global | 118 | 17 |
+| 3236 alone, local | 72 | 11 |
 | 3236 alone, order | 60 | 1 |
-| both builds | 775 | 6 |
-| the builds disagree | 0 | 23 |
+| both builds | 802 | 5 |
+| the builds disagree | 0 | 20 |
 <!-- /generated:linux-names -->
 
 ## Run it

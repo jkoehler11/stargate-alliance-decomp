@@ -165,7 +165,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x0003dfb0,27,PackageMap_vt31,UPackageMap_SerializeObject,UPackageMap_SerializeObject (local),,"refused: 3236 alone, local"
 0x0003e0e0,73,FUN_0003e0e0,UPackageMap_CopyLinkers,UPackageMap_CopyLinkers (global),UPackageMap_CopyLinkers (global),named: both builds
 0x0003e130,177,PackageMap_vt32,UPackageMap_SerializeName,UPackageMap_SerializeName (local),UPackageMap_SerializeName (global),named: both builds
-0x0003e1f0,47,PackageMap_vt39,UPackageMap_SupportsPackage,,UPackageMap_SupportsPackage (local),"named: 3204 alone, local"
+0x0003e1f0,47,PackageMap_vt39,UPackageMap_SupportsPackage,,UPackageMap_SupportsPackage (local),"refused: 3204 alone, local"
 0x0003e220,105,PackageMap_vt34,UPackageMap_IndexToObject,UPackageMap_IndexToObject (global),UPackageMap_IndexToObject (global),named: both builds
 0x0003e290,278,FUN_0003e290,ctor_FPackageInfo,,ctor_FPackageInfo (global),"refused: 3204 alone, global"
 0x0003e570,466,Core_UnCoreNet,UPackageMap_Compute,UPackageMap_Compute (global),UPackageMap_Compute (global),source label: both builds
@@ -209,7 +209,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x0004f4f0,125,FUN_0004f4f0,,? (global),? (global),refused: the builds disagree
 0x0004f680,622,Core_UnTemplate,,? (global),,refused: a template or several names
 0x0004f970,83,FUN_0004f970,ctor_FObjectExport,,ctor_FObjectExport (global),"refused: 3204 alone, global"
-0x0004fa50,61,FUN_0004fa50,ctor_FObjectImport,,ctor_FObjectImport (local),"named: 3204 alone, local"
+0x0004fa50,61,FUN_0004fa50,ctor_FObjectImport,,ctor_FObjectImport (local),"refused: 3204 alone, local"
 0x0004fc50,453,Core_UnLinker,ULinkerLoad_Preload,ULinkerLoad_Preload (global),ULinkerLoad_Preload (global),source label: both builds
 0x0004fe20,401,Core_UnLinker,ULinkerLoad_DetachExport,ULinkerLoad_DetachExport (global),ULinkerLoad_DetachExport (global),source label: both builds
 0x000509a0,292,FUN_000509a0,ULinker_QuickMD5,ULinker_QuickMD5 (local),ULinker_QuickMD5 (local),named: both builds
@@ -225,12 +225,13 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x000533f0,85,Cast_UPackage,,,? (global),refused: a template or several names
 0x00053450,62,FUN_00053450,,,? (global),refused: a template or several names
 0x00053490,85,Cast_UClass,,,? (global),refused: a template or several names
+0x000534f0,171,Core_UnTemplate,,? (global),dtor_FPackageFileSummary (global),refused: the builds disagree
 0x00053980,63,LinkerLoad_member_0xb8_vt6,,? (global),? (global),refused: the builds disagree
 0x00053c70,571,FUN_00053c70,ctor_FGlobalMath,,ctor_FGlobalMath (global),"refused: 3204 alone, global"
 0x00054b20,306,FUN_00054b20,FCoords_Matrix,FCoords_Matrix (global),FCoords_Matrix (global),named: both builds
 0x000554b0,515,FUN_000554b0,FVector_FindBestAxisVectors,FVector_FindBestAxisVectors (global),FVector_FindBestAxisVectors (global),named: both builds
 0x000557c0,75,FUN_000557c0,ctor_FBox,ctor_FBox (global),ctor_FBox (global),named: both builds
-0x00055810,140,FUN_00055810,FInterpCurve_AddPoint,,FInterpCurve_AddPoint (local),"named: 3204 alone, local"
+0x00055810,140,FUN_00055810,FInterpCurve_AddPoint,,FInterpCurve_AddPoint (local),"refused: 3204 alone, local"
 0x000558a0,202,Core_UnMath,FInterpCurve_Eval,FInterpCurve_Eval (global),FInterpCurve_Eval (global),source label: both builds
 0x00055d10,20,FUN_00055d10,FMemStack_Init,FMemStack_Init (global),FMemStack_Init (global),named: both builds
 0x00055d40,46,FUN_00055d40,FMemStack_Exit,FMemStack_Exit (local),,"refused: 3236 alone, local"
@@ -261,7 +262,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x00057330,57,FOutputDevice_Log,FOutputDevice_Log,FOutputDevice_Log (global),FOutputDevice_Log (global),known before
 0x00057440,135,FUN_00057440,FOutputDevice_Logf,FOutputDevice_Logf (global),FOutputDevice_Logf (global),refused: the name is taken
 0x000574d0,112,FUN_000574d0,FOutputDevice_Logf,FOutputDevice_Logf (global),FOutputDevice_Logf (global),refused: the name is taken
-0x00057540,102,FUN_00057540,FString_IsNumeric,,FString_IsNumeric (local),"named: 3204 alone, local"
+0x00057540,102,FUN_00057540,FString_IsNumeric,,FString_IsNumeric (local),"refused: 3204 alone, local"
 0x000575e0,2294,FUN_000575e0,appMD5Transform,appMD5Transform (global),appMD5Transform (global),named: both builds
 0x00057ee0,103,FUN_00057ee0,Parse,Parse (global),Parse (global),refused: the name is taken
 0x00057f60,75,FUN_00057f60,ParseToken,ParseToken (global),ParseToken (global),refused: the name is taken
@@ -282,8 +283,6 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x00058d60,132,FUN_00058d60,appLoadFileToArray,,appLoadFileToArray (global),"refused: 3204 alone, global"
 0x00059250,557,Core_UnTemplate,appLoadFileToString,appLoadFileToString (global),appLoadFileToString (global),source label: both builds
 0x00059480,464,FUN_00059480,appSaveStringToFile,appSaveStringToFile (global),appSaveStringToFile (global),named: both builds
-0x00059650,211,FUN_00059650,appCheckPackageFileGUID,appCheckPackageFileGUID (global),appCheckPackageFileGUID (global),named: both builds
-0x000597f0,367,FUN_000597f0,appGetPackageFileFlags,appGetPackageFileFlags (global),,"refused: 3236 alone, global"
 0x0005a990,3190,Core_UnMisc,appInit,appInit (global),appInit (global),source label: both builds
 0x0005b660,202,FUN_0005b660,,? (global),,refused: a template or several names
 0x0005b730,248,Core_UnTemplate,,? (global),,refused: a template or several names
@@ -306,7 +305,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x00062ce0,9,ctor_Object,ctor_Object,,ctor_Object (global),known before
 0x00062cf0,160,Core_UnObj,UObject_SetLinker,UObject_SetLinker (global),UObject_SetLinker (global),source label: both builds
 0x00062ef0,79,Core_UnObj,UObject_ConditionalRegister,UObject_ConditionalRegister (global),UObject_ConditionalRegister (global),source label: both builds
-0x000630b0,67,FUN_000630b0,UObject_FindState,,UObject_FindState (local),"named: 3204 alone, local"
+0x000630b0,67,FUN_000630b0,UObject_FindState,,UObject_FindState (local),"refused: 3204 alone, local"
 0x000632e0,294,Core_UnObj,UObject_ProcessRegistrants,UObject_ProcessRegistrants (global),UObject_ProcessRegistrants (global),source label: both builds
 0x000635a0,14,FUN_000635a0,UObject_GetLoader,UObject_GetLoader (local),,"refused: 3236 alone, local"
 0x000635b0,85,FUN_000635b0,UObject_AddToRoot,UObject_AddToRoot (global),UObject_AddToRoot (global),named: both builds
@@ -341,7 +340,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x00067900,186,FUN_00067900,UObject_CollectGarbage,UObject_CollectGarbage (global),,"refused: 3236 alone, global"
 0x00067ac0,520,FUN_00067ac0,UObject_ParseParms,UObject_ParseParms (global),UObject_ParseParms (global),named: both builds
 0x00067cd0,179,Core_UnObj,UTextBuffer_GetPrivateStaticClass,UTextBuffer_GetPrivateStaticClass (global),UTextBuffer_GetPrivateStaticClass (global),source label: both builds
-0x00067ea0,36,FUN_00067ea0,ctor_Enum,,ctor_Enum (local),refused: the name is taken
+0x00067ea0,36,FUN_00067ea0,ctor_Enum,,ctor_Enum (local),"refused: 3204 alone, local"
 0x00068180,183,Core_UnObj,UCommandlet_GetPrivateStaticClass,UCommandlet_GetPrivateStaticClass (global),UCommandlet_GetPrivateStaticClass (global),source label: both builds
 0x00068350,179,Core_UnObj,UPackage_GetPrivateStaticClass,UPackage_GetPrivateStaticClass (global),UPackage_GetPrivateStaticClass (global),source label: both builds
 0x00068630,328,Core_UnObjBas,UObject_SetLanguage,UObject_SetLanguage (global),UObject_SetLanguage (global),source label: both builds
@@ -386,6 +385,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x000758e0,20,ctor_Enum,ctor_Enum,,ctor_Enum (global),known before
 0x00075e50,142,FUN_00075e50,,? (global),,refused: a template or several names
 0x00075f90,62,FUN_00075f90,,,? (global),refused: a template or several names
+0x00075fe0,129,ctor_Linker,ctor_Linker,,ctor_Linker (global),known before
 0x00076250,459,Core_UnObjBas,,? (global),,refused: a template or several names
 0x00076420,132,FUN_00076420,,? (global),,refused: a template or several names
 0x000764b0,121,FUN_000764b0,,? (global),,refused: a template or several names
@@ -591,7 +591,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x000a7a30,259,FUN_000a7a30,,? (global),,refused: a template or several names
 0x000a7ce0,65,FUN_000a7ce0,,? (global),,refused: a template or several names
 0x000a7d40,85,Cast_UKarmaParamsSkel,,,? (global),refused: a template or several names
-0x000a8200,356,FUN_000a8200,KModelCreateFromMeFAssetPart,,KModelCreateFromMeFAssetPart (local),"named: 3204 alone, local"
+0x000a8200,356,FUN_000a8200,KModelCreateFromMeFAssetPart,,KModelCreateFromMeFAssetPart (local),"refused: 3204 alone, local"
 0x000a8370,484,FUN_000a8370,KSetSkelVel,KSetSkelVel (global),KSetSkelVel (global),named: both builds
 0x000a8560,600,FUN_000a8560,KUpdateRagdollTrilist,KUpdateRagdollTrilist (global),KUpdateRagdollTrilist (global),named: both builds
 0x000a9210,244,FUN_000a9210,KScaleJointLimits,KScaleJointLimits (global),KScaleJointLimits (global),named: both builds
@@ -781,7 +781,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x000e5a70,559,USoundGroup_RefreshGroup,USoundGroup_RefreshGroup,USoundGroup_RefreshGroup (global),USoundGroup_RefreshGroup (global),known before
 0x000e5d60,344,FUN_000e5d60,,? (global),,refused: a template or several names
 0x000e64a0,85,Cast_USoundGroup,,,? (global),refused: a template or several names
-0x000e6b00,5427,BeamEmitter_vt36,UBeamEmitter_SpawnParticle,,UBeamEmitter_SpawnParticle (local),"named: 3204 alone, local"
+0x000e6b00,5427,BeamEmitter_vt36,UBeamEmitter_SpawnParticle,,UBeamEmitter_SpawnParticle (local),"refused: 3204 alone, local"
 0x000ea0b0,179,Engine_UnBeamEmitter,UBeamEmitter_GetPrivateStaticClass,UBeamEmitter_GetPrivateStaticClass (global),UBeamEmitter_GetPrivateStaticClass (global),source label: both builds
 0x000eaab0,177,FUN_000eaab0,ctor_FOutBunch,ctor_FOutBunch (global),,"refused: 3236 alone, global"
 0x000eab70,112,FUN_000eab70,ctor_FInBunch,,ctor_FInBunch (global),"refused: 3204 alone, global"
@@ -1201,7 +1201,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x00168760,180,Engine_UnLodMesh,ULodMesh_GetPrivateStaticClass,ULodMesh_GetPrivateStaticClass (global),ULodMesh_GetPrivateStaticClass (global),source label: both builds
 0x00168940,222,FUN_00168940,,? (global),,refused: a template or several names
 0x001690b0,171,Core_UnTemplate,,? (global),,refused: a template or several names
-0x001696f0,27,Modifier_vt38,UModifier_RequiredUVStreams,,UModifier_RequiredUVStreams (local),"named: 3204 alone, local"
+0x001696f0,27,Modifier_vt38,UModifier_RequiredUVStreams,,UModifier_RequiredUVStreams (local),"refused: 3204 alone, local"
 0x00169730,20,Modifier_vt39,UModifier_RequiresNormal,UModifier_RequiresNormal (order),UModifier_RequiresNormal (order),named: both builds
 0x00169770,20,Modifier_vt34,UModifier_MaterialUSize,UModifier_MaterialUSize (order),UModifier_MaterialUSize (order),named: both builds
 0x00169790,20,Modifier_vt35,UModifier_MaterialVSize,UModifier_MaterialVSize (order),UModifier_MaterialVSize (order),named: both builds
@@ -1346,7 +1346,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x001976b0,896,FUN_001976b0,APawn_swimMove,,APawn_swimMove (global),"refused: 3204 alone, global"
 0x00197a30,4170,FUN_00197a30,APawn_Pick3DWallAdjust,,APawn_Pick3DWallAdjust (global),"refused: 3204 alone, global"
 0x0019aa00,3041,Core_UnClass,APawn_ReachedDestination,,APawn_ReachedDestination (global),"source label: 3204 alone, global"
-0x0019b5f0,1339,FUN_0019b5f0,APawn_swimReachable,,APawn_swimReachable (local),"named: 3204 alone, local"
+0x0019b5f0,1339,FUN_0019b5f0,APawn_swimReachable,,APawn_swimReachable (local),"refused: 3204 alone, local"
 0x0019bb30,1514,FUN_0019bb30,APawn_jumpLanding,APawn_jumpLanding (global),APawn_jumpLanding (global),named: both builds
 0x0019c120,555,FUN_0019c120,APawn_FindJumpUp,APawn_FindJumpUp (global),APawn_FindJumpUp (global),named: both builds
 0x0019c920,286,FUN_0019c920,APawn_FindBestJump,APawn_FindBestJump (global),APawn_FindBestJump (global),named: both builds
@@ -1431,7 +1431,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x001d3b40,118,FUN_001d3b40,ctor_FRebuildOptions,ctor_FRebuildOptions (local),,"refused: 3236 alone, local"
 0x001d3bc0,150,Core_UnTemplate,,? (local),dtor_FRebuildTools (local),refused: the builds disagree
 0x001d3c60,65,FUN_001d3c60,,? (local),,refused: a template or several names
-0x001d3cb0,248,FUN_001d3cb0,ctor_FRebuildOptions,,ctor_FRebuildOptions (local),"named: 3204 alone, local"
+0x001d3cb0,248,FUN_001d3cb0,ctor_FRebuildOptions,,ctor_FRebuildOptions (local),"refused: 3204 alone, local"
 0x001d4080,304,FUN_001d4080,FSceneNode_Project,FSceneNode_Project (global),FSceneNode_Project (global),named: both builds
 0x001d41b0,265,FUN_001d41b0,FSceneNode_Deproject,FSceneNode_Deproject (global),,"refused: 3236 alone, global"
 0x001d42c0,110,FUN_001d42c0,FCoronaRender_Reset,FCoronaRender_Reset (global),FCoronaRender_Reset (global),named: both builds
@@ -1443,7 +1443,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x001d6e00,5119,FUN_001d6e00,FCoronaRender_RenderCoronas,FCoronaRender_RenderCoronas (global),FCoronaRender_RenderCoronas (global),named: both builds
 0x001d9fa0,1880,FUN_001d9fa0,FLevelSceneNode_Render,,FLevelSceneNode_Render (global),"refused: 3204 alone, global"
 0x001da700,315,FUN_001da700,ctor_FCameraSceneNode,,ctor_FCameraSceneNode (global),"refused: 3204 alone, global"
-0x001da840,1573,FUN_001da840,FCameraSceneNode_Render,,FCameraSceneNode_Render (local),"named: 3204 alone, local"
+0x001da840,1573,FUN_001da840,FCameraSceneNode_Render,,FCameraSceneNode_Render (local),"refused: 3204 alone, local"
 0x001dae70,92,FUN_001dae70,ctor_FPlayerSceneNode,,ctor_FPlayerSceneNode (global),"refused: 3204 alone, global"
 0x001daed0,4081,Engine_UnRender,FPlayerSceneNode_Render,,FPlayerSceneNode_Render (global),"source label: 3204 alone, global"
 0x001dbed0,102,FUN_001dbed0,ctor_FActorSceneNode,,ctor_FActorSceneNode (global),"refused: 3204 alone, global"
@@ -1500,7 +1500,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x001f1440,150,Core_UnTemplate,dtor_FStaticMeshLightInfo,,dtor_FStaticMeshLightInfo (global),"source label: 3204 alone, global"
 0x001f14e0,487,FUN_001f14e0,,? (global),? (global),refused: the builds disagree
 0x001f1cd0,242,FUN_001f1cd0,FConvexVolume_ClipPolygon,,FConvexVolume_ClipPolygon (global),"refused: 3204 alone, global"
-0x001f26a0,216,FUN_001f26a0,FLineBatcher_DrawLine,,FLineBatcher_DrawLine (local),"named: 3204 alone, local"
+0x001f26a0,216,FUN_001f26a0,FLineBatcher_DrawLine,,FLineBatcher_DrawLine (local),"refused: 3204 alone, local"
 0x001f2b50,520,FUN_001f2b50,FLineBatcher_DrawBox,FLineBatcher_DrawBox (global),FLineBatcher_DrawBox (global),named: both builds
 0x001f2d60,440,FUN_001f2d60,FLineBatcher_DrawCircle,FLineBatcher_DrawCircle (global),FLineBatcher_DrawCircle (global),named: both builds
 0x001f30f0,615,FUN_001f30f0,FLineBatcher_DrawSphere,FLineBatcher_DrawSphere (global),FLineBatcher_DrawSphere (global),named: both builds
@@ -1567,7 +1567,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x0021eefb,254,FUN_0021eefb,FShadowBitmapRenderInterface_SetMaterial,FShadowBitmapRenderInterface_SetMaterial (global),,"refused: 3236 alone, global"
 0x0021f0b0,137,FUN_0021f0b0,FSheerSnap,FSheerSnap (global),,"refused: 3236 alone, global"
 0x0021f1f0,346,FUN_0021f1f0,,? (global),,refused: a template or several names
-0x00220c30,43,SkeletalMeshInstance_vt94,USkeletalMeshInstance_ForceBoneRefresh,,USkeletalMeshInstance_ForceBoneRefresh (local),"named: 3204 alone, local"
+0x00220c30,43,SkeletalMeshInstance_vt94,USkeletalMeshInstance_ForceBoneRefresh,,USkeletalMeshInstance_ForceBoneRefresh (local),"refused: 3204 alone, local"
 0x00220db0,79,FUN_00220db0,USkeletalMeshInstance_ForceGetFrame,USkeletalMeshInstance_ForceGetFrame (global),USkeletalMeshInstance_ForceGetFrame (global),named: both builds
 0x00221210,125,FUN_00221210,DrawStat,DrawStat (global),DrawStat (global),named: both builds
 0x00221480,76,FUN_00221480,MotionChunk_CalculateMemFootprint,MotionChunk_CalculateMemFootprint (global),MotionChunk_CalculateMemFootprint (global),named: both builds
@@ -1637,7 +1637,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x00249300,254,FUN_00249300,ctor_FStatGraph,,ctor_FStatGraph (global),"refused: 3204 alone, global"
 0x00249400,178,FUN_00249400,,? (global),,refused: a template or several names
 0x00249900,188,FUN_00249900,,? (global),,refused: a template or several names
-0x0024a040,94,StaticMesh_vt37,UStaticMesh_GetEncroachExtent,,UStaticMesh_GetEncroachExtent (local),"named: 3204 alone, local"
+0x0024a040,94,StaticMesh_vt37,UStaticMesh_GetEncroachExtent,,UStaticMesh_GetEncroachExtent (local),"refused: 3204 alone, local"
 0x0024a1a0,78,StaticMesh_vt25,UStaticMesh_Rename,UStaticMesh_Rename (global),,"refused: 3236 alone, global"
 0x0024a260,853,FUN_0024a260,,? (global),__ls (global),refused: the builds disagree
 0x0024b260,180,Engine_UnStaticMesh,AStaticMeshActor_GetPrivateStaticClass,AStaticMeshActor_GetPrivateStaticClass (global),AStaticMeshActor_GetPrivateStaticClass (global),source label: both builds
@@ -1719,7 +1719,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x0027e4a0,413,Engine_UnTex,UTexture_Serialize,UTexture_Serialize (global),UTexture_Serialize (global),source label: both builds
 0x0027e810,183,Engine_UnTex,UTexture_GetPrivateStaticClass,UTexture_GetPrivateStaticClass (global),UTexture_GetPrivateStaticClass (global),source label: both builds
 0x0027e9e0,183,Engine_UnTex,UCubemap_GetPrivateStaticClass,UCubemap_GetPrivateStaticClass (global),UCubemap_GetPrivateStaticClass (global),source label: both builds
-0x0027f0c0,94,Model_vt37,UModel_GetEncroachExtent,,UModel_GetEncroachExtent (local),"named: 3204 alone, local"
+0x0027f0c0,94,Model_vt37,UModel_GetEncroachExtent,,UModel_GetEncroachExtent (local),"refused: 3204 alone, local"
 0x0027f3a0,654,Engine_UnTrace,UModel_PointCheck,UModel_PointCheck (global),,"source label: 3236 alone, global"
 0x0027f630,78,FUN_0027f630,UModel_FastLineCheck,UModel_FastLineCheck (global),UModel_FastLineCheck (global),named: both builds
 0x0027fbe0,560,FUN_0027fbe0,ClipNode,ClipNode (global),,"refused: 3236 alone, global"
@@ -1778,7 +1778,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x00296360,73,FUN_00296360,,,? (global),refused: a template or several names
 0x002963b0,236,UStreamBase_eventConvertToFileType,dtor_StreamBase_eventConvertToFileType_Parms,,dtor_StreamBase_eventConvertToFileType_Parms (local),refused: the parameters of an event
 0x00296720,4116,FUN_00296720,ctor_FrameTypeList,ctor_FrameTypeList (global),ctor_FrameTypeList (global),named: both builds
-0x00298000,97,FUN_00298000,ctor_FID3TagV2,,ctor_FID3TagV2 (local),"named: 3204 alone, local"
+0x00298000,97,FUN_00298000,ctor_FID3TagV2,,ctor_FID3TagV2 (local),"refused: 3204 alone, local"
 0x002980b0,303,Engine_ID3Tag,,FID3V2Frame_DumpFrame (global),FID3TagV2_DumpTag (global),refused: the builds disagree
 0x00298250,174,CastChecked_UStream,,,? (global),refused: a template or several names
 0x00298300,174,CastChecked_UStreamTag,,? (global),? (global),refused: the builds disagree
@@ -2129,7 +2129,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x00386200,1287,FUN_00386200,MdtKeaMemoryRequired,MdtKeaMemoryRequired (global),,"refused: 3236 alone, global"
 0x00386720,192,FUN_00386720,keaFunctions_Vanilla_calculateAcceleration,keaFunctions_Vanilla_calculateAcceleration (global),keaFunctions_Vanilla_calculateAcceleration (global),named: both builds
 0x00387b60,252,FUN_00387b60,keaMatrix_pcSparse_vanilla_allocate,keaMatrix_pcSparse_vanilla_allocate (global),keaMatrix_pcSparse_vanilla_allocate (global),named: both builds
-0x00388410,1479,FUN_00388410,keaMatrix_pcSparse_vanilla_solve,,keaMatrix_pcSparse_vanilla_solve (local),"named: 3204 alone, local"
+0x00388410,1479,FUN_00388410,keaMatrix_pcSparse_vanilla_solve,,keaMatrix_pcSparse_vanilla_solve (local),"refused: 3204 alone, local"
 0x00389c10,95,FUN_00389c10,writeIntToFile,writeIntToFile (global),writeIntToFile (global),named: both builds
 0x00389c70,1427,FUN_00389c70,writeKeaInputToFile,writeKeaInputToFile (global),writeKeaInputToFile (global),named: both builds
 0x0038a210,3,FUN_0038a210,keaFunctions_keaCloseDebugDataFile,keaFunctions_keaCloseDebugDataFile (local),keaFunctions_keaCloseDebugDataFile (local),named: both builds
@@ -2434,7 +2434,7 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x003ca070,48,FUN_003ca070,qh_printallstatistics,qh_printallstatistics (global),qh_printallstatistics (global),named: both builds
 0x003ca150,315,FUN_003ca150,qh_determinant,qh_determinant (global),qh_determinant (global),named: both builds
 0x003ca290,247,FUN_003ca290,qh_detsimplex,qh_detsimplex (global),qh_detsimplex (global),named: both builds
-0x003ca390,39,FUN_003ca390,qh_distnorm,,qh_distnorm (local),"named: 3204 alone, local"
+0x003ca390,39,FUN_003ca390,qh_distnorm,,qh_distnorm (local),"refused: 3204 alone, local"
 0x003ca3c0,124,FUN_003ca3c0,qh_distround,qh_distround (global),qh_distround (global),named: both builds
 0x003ca440,182,FUN_003ca440,qh_divzero,qh_divzero (global),qh_divzero (global),named: both builds
 0x003ca500,536,FUN_003ca500,qh_facetarea_simplex,qh_facetarea_simplex (global),qh_facetarea_simplex (global),named: both builds
@@ -2584,8 +2584,8 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x003dc850,106,FUN_003dc850,MeFModelCreate,MeFModelCreate (global),,"refused: 3236 alone, global"
 0x003dc8c0,39,FUN_003dc8c0,MeFModelDestroy,MeFModelDestroy (local),,"refused: 3236 alone, local"
 0x003dc950,88,FUN_003dc950,MeFModelGetInertiaTensor,MeFModelGetInertiaTensor (local),MeFModelGetInertiaTensor (global),named: both builds
-0x003dc9b0,10,FUN_003dc9b0,MeFModelGetAngularVelocityDamping,,MeFModelGetAngularVelocityDamping (local),"named: 3204 alone, local"
-0x003dc9c0,28,FUN_003dc9c0,MeFModelGetFastSpinAxis,,MeFModelGetFastSpinAxis (local),"named: 3204 alone, local"
+0x003dc9b0,10,FUN_003dc9b0,MeFModelGetAngularVelocityDamping,,MeFModelGetAngularVelocityDamping (local),"refused: 3204 alone, local"
+0x003dc9c0,28,FUN_003dc9c0,MeFModelGetFastSpinAxis,,MeFModelGetFastSpinAxis (local),"refused: 3204 alone, local"
 0x003dca00,46,FUN_003dca00,MeFModelSetInertiaTensor,MeFModelSetInertiaTensor (global),MeFModelSetInertiaTensor (global),named: both builds
 0x003dca30,14,FUN_003dca30,MeFModelSetLinearVelocityDamping,MeFModelSetLinearVelocityDamping (order),,"named: 3236 alone, order"
 0x003dca40,14,FUN_003dca40,MeFModelSetAngularVelocityDamping,MeFModelSetAngularVelocityDamping (order),,"named: 3236 alone, order"
@@ -2602,9 +2602,9 @@ address,size,known_as,name,by_3236,by_3204,verdict
 0x003dd5e0,534,FUN_003dd5e0,MeFJointSetPerTypeDefaults,MeFJointSetPerTypeDefaults (global),,"refused: 3236 alone, global"
 0x003dd820,114,FUN_003dd820,MeFJointCreate,MeFJointCreate (global),,"refused: 3236 alone, global"
 0x003dd950,153,FUN_003dd950,MeFAssetCreate,,MeFAssetCreate (global),"refused: 3204 alone, global"
-0x003dda30,10,FUN_003dda30,MeFAssetGetModelCount,,MeFAssetGetModelCount (local),"named: 3204 alone, local"
+0x003dda30,10,FUN_003dda30,MeFAssetGetModelCount,,MeFAssetGetModelCount (local),"refused: 3204 alone, local"
 0x003dda40,10,FUN_003dda40,MeFAssetGetJointCount,MeFAssetGetJointCount (global),MeFAssetGetJointCount (global),named: both builds
-0x003dda50,10,FUN_003dda50,MeFAssetGetPartCount,,MeFAssetGetPartCount (local),"named: 3204 alone, local"
+0x003dda50,10,FUN_003dda50,MeFAssetGetPartCount,,MeFAssetGetPartCount (local),"refused: 3204 alone, local"
 0x003ddad0,21,FUN_003ddad0,MeFAssetLookupPart,MeFAssetLookupPart (global),MeFAssetLookupPart (global),named: both builds
 0x003ddbe0,71,FUN_003ddbe0,MeFAssetGetPartsSortedByName,MeFAssetGetPartsSortedByName (local),,"refused: 3236 alone, local"
 0x003ddcb0,92,FUN_003ddcb0,MeFAssetRemoveGeometry,MeFAssetRemoveGeometry (local),,"refused: 3236 alone, local"

@@ -21,7 +21,7 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00134d40,FUN_00134d40,global_read,0x00134ea7,0x005bf500,,,unnamed global
 0x00134d40,FUN_00134d40,literal,0x00134eb1,0x00508f10,,,[VL:LOADGAME]: Loading save game: %s
 0x00134d40,FUN_00134d40,call,0x00134eb7,0x000574d0,FUN_000574d0,unnamed,
-0x00134d40,FUN_00134d40,call,0x00134edb,0x00090e50,FUN_00090e50,unnamed,
+0x00134d40,FUN_00134d40,call,0x00134edb,0x00090e50,KTermActorKarma,-,
 0x00134d40,FUN_00134d40,slot,0x00134f02,,,,[edx+0xc]
 0x00134d40,FUN_00134d40,call,0x00134f30,0x00090f10,Engine_KarmaSupport,Engine,
 0x00134d40,FUN_00134d40,call,0x00134f64,0x00073660,FUN_00073660,unnamed,
@@ -29,7 +29,7 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00134d40,FUN_00134d40,literal,0x00134f7a,0x00508e98,,,[VL:LOADGAME]: Loading save game: POST LOAD INIT
 0x00134d40,FUN_00134d40,call,0x00134f80,0x000574d0,FUN_000574d0,unnamed,
 0x00134d40,FUN_00134d40,global_read,0x00134f85,0x005fe108,,,unnamed global
-0x00134d40,FUN_00134d40,call,0x00134fa6,0x00090030,FUN_00090030,unnamed,
+0x00134d40,FUN_00134d40,call,0x00134fa6,0x00090030,KInitLevelKarma,-,
 0x00134d40,FUN_00134d40,call,0x00134fcb,0x00090cd0,FUN_00090cd0,unnamed,
 0x00134d40,FUN_00134d40,global_read,0x00134ff1,0x007aa50c,,,unnamed global
 0x00134d40,FUN_00134d40,call,0x0013500a,0x000c8690,Engine_UnActor,Engine,
@@ -78,7 +78,7 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00134d40,FUN_00134d40,global_read,0x00135608,0x005bf500,,,unnamed global
 0x00134d40,FUN_00134d40,literal,0x0013560e,0x00508de0,,,[VL:LOADGAME]: Loading save game: COMPLETE
 0x00134d40,FUN_00134d40,call,0x00135614,0x000574d0,FUN_000574d0,unnamed,
-0x00134d40,FUN_00134d40,call,0x00135626,0x0006c750,FUN_0006c750,unnamed,
+0x00134d40,FUN_00134d40,call,0x00135626,0x0006c750,UObject_ResetLoaders,-,
 0x00134d40,FUN_00134d40,call,0x0013563a,0x0001c750,Core_UnTemplate,Core,
 0x00134d40,FUN_00134d40,call,0x00135658,0x00055ed0,FArray_Realloc,-,
 0x00134d40,FUN_00134d40,call,0x0013566c,0x0001a920,Core_UnTemplate,Core,
@@ -134,7 +134,7 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00134960,FUN_00134960,call,0x001349b2,0x0001b260,FUN_0001b260,unnamed,
 0x00134960,FUN_00134960,global_read,0x001349be,0x005bf510,,,unnamed global
 0x00134960,FUN_00134960,slot,0x001349d2,,,,[eax]
-0x00134960,FUN_00134960,call,0x001349db,0x000564b0,FUN_000564b0,unnamed,
+0x00134960,FUN_00134960,call,0x001349db,0x000564b0,appMD5Init,-,
 0x00134960,FUN_00134960,slot,0x001349e7,,,,[edx+0x2c]
 0x00134960,FUN_00134960,slot,0x001349f0,,,,[eax+0x28]
 0x00134960,FUN_00134960,slot,0x001349fb,,,,[edx+0x2c]
@@ -163,12 +163,12 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00073660,FUN_00073660,call,0x000736d4,0x00072b70,Core_UnObj,Core,
 0x00073660,FUN_00073660,call,0x000736dd,0x00077300,Cast_ULinkerLoadGame,-,
 0x00073660,FUN_00073660,global_write,0x000736f0,0x00000000,,,unnamed global
-0x00073660,FUN_00073660,call,0x00073705,0x00051b90,FUN_00051b90,unnamed,
+0x00073660,FUN_00073660,call,0x00073705,0x00051b90,ULinkerLoad_LoadAllObjects,-,
 0x00073660,FUN_00073660,call,0x0007370d,0x00066470,Core_UnObj,Core,
 0x00073660,FUN_00073660,global_write,0x00073717,0x00000000,,,unnamed global
 0x00062ff0,UObject_FindFunctionChecked,global_read,0x00062ff0,0x005fe104,,,unnamed global
 0x00062ff0,UObject_FindFunctionChecked,call,0x00063010,0x000625e0,UObject_FindObjectField,-,
-0x00062ff0,UObject_FindFunctionChecked,call,0x00063033,0x00056060,FUN_00056060,unnamed,
+0x00062ff0,UObject_FindFunctionChecked,call,0x00063033,0x00056060,appStaticString1024,-,
 0x00062ff0,UObject_FindFunctionChecked,global_read,0x00063044,0x006be0d8,,,unnamed global
 0x00062ff0,UObject_FindFunctionChecked,call,0x00063057,0x00036c90,appSprintf,-,
 0x00062ff0,UObject_FindFunctionChecked,call,0x0006305d,0x00036cb0,thunk__wcslen,-,
@@ -185,7 +185,7 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00063cb0,UObject_IsValid,global_read,0x00063ce2,0x005bf500,,,unnamed global
 0x00063cb0,UObject_IsValid,literal,0x00063cea,0x004ddb8c,,,Invalid object index %i
 0x00063cb0,UObject_IsValid,call,0x00063cf5,0x00057440,FUN_00057440,unnamed,
-0x00063cb0,UObject_IsValid,call,0x00063cfa,0x00056060,FUN_00056060,unnamed,
+0x00063cb0,UObject_IsValid,call,0x00063cfa,0x00056060,appStaticString1024,-,
 0x00063cb0,UObject_IsValid,global_read,0x00063d02,0x006be0d8,,,unnamed global
 0x00063cb0,UObject_IsValid,call,0x00063d1a,0x00036c90,appSprintf,-,
 0x00063cb0,UObject_IsValid,call,0x00063d20,0x00036cb0,thunk__wcslen,-,

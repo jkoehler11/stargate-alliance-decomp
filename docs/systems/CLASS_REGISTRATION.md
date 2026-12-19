@@ -21,9 +21,9 @@ inbound edge comes from a body that is itself unreachable goes too, so the answe
 not a single in-degree count -- which is what makes `0x0003bd30` dead although it has two callers.
 
 <!-- generated:native-unreachable -->
-**3731 of the image's 19788 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 17553 bodies `symbols/xbox_functions.csv` names plus the 2235 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3328 bodies have no outside edge at all, and 403 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3731 in total (3178 the map names, 553 found only by padding), in 404 runs, 2826 of them carrying a real name and 1828 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
+**3731 of the image's 19788 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 17553 bodies `symbols/xbox_functions.csv` names plus the 2235 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3328 bodies have no outside edge at all, and 403 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3731 in total (3178 the map names, 553 found only by padding), in 404 runs, 2836 of them carrying a real name and 1828 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
 
-**The 2826 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 68 a `<Module>_<File>` assert token and 209 another identifier -- and the 553 padding-only bodies carry no name at all, because they have no map row.**
+**The 2836 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 68 a `<Module>_<File>` assert token and 219 another identifier -- and the 553 padding-only bodies carry no name at all, because they have no map row.**
 
 **The unreachable bodies are not scattered: they form 404 runs, and the biggest single run is 359 bodies over 0x49f360-0x4aa5d8, of which 113 start on a 4-byte boundary.** A run is a set of unreachable bodies no more than `0x400` apart; a run that starts and ends inside live code is what a dropped translation unit looks like, and a run whose starts are mostly off a 4-byte boundary is more likely the map's own definitions over data -- which is why each run row carries both numbers.
 
@@ -677,7 +677,7 @@ Stubs a store names (the body each handler/thunk belongs to):
 | `0x003f2998` | eh-handler | `0x003e559e` | `0x0057656c` | `0x0001b8f2` | `dtor_ACTION_TriggerEvent+1` |
 | `0x003f29b8` | eh-handler | `0x003e559e` | `0x005765b4` | `0x0001ba92` | `dtor_ACTION_WaitForEvent` |
 | `0x003f29d8` | eh-handler | `0x003e559e` | `0x005765d8` | `0x0001bb62` | `dtor_SubActionDepthOfField` |
-| `0x003f29f8` | eh-handler | `0x003e559e` | `0x005765fc` | `0x0001bc35` | `FUN_0001bc30` |
+| `0x003f29f8` | eh-handler | `0x003e559e` | `0x005765fc` | `0x0001bc35` | `FFeedbackContextAnsi_Serialize` |
 | `0x003f2a68` | eh-handler | `0x003e559e` | `0x00576c78` | `0x0001ca62` | `FUN_0001ca60` |
 | `0x003f2a8b` | eh-handler | `0x003e559e` | `0x00576c9c` | `0x0001cab2` | `FUN_0001cab0+5` |
 | `0x003f2ab3` | eh-handler | `0x003e559e` | `0x00576cec` | `0x0001cb72` | `dtor_Player` |
@@ -966,10 +966,10 @@ has a measured size. What none of the three is, is a class name: they say which 
 | 0x00510f00 | -- | 0x6c | [[esp+0x14]] | FUN_00179ab0 |
 | 0x00510f78 | -- | 0xb0 | [[esp+0x14]] | FUN_0017a780 |
 | 0x0051724c | -- | 0x4c | [walk([esp+0x10]+0x111c)+0x0] | FUN_001de030 |
-| 0x00517428 | -- | 0x4 | [ebp+0x34c] | FUN_001e2110 |
+| 0x00517428 | -- | 0x4 | [ebp+0x34c] | FBspDrawList_AddNode |
 | 0x00517430 | -- | 0x4 | [esp+0x3dc] | FUN_001dfde0 |
-| 0x0051748c | -- | 0x4 | [[esp+0x14]+0x410] | FUN_001e2110 |
-| 0x005174a0 | -- | 0x4 | [ebp+0x34c] | FUN_001e2110 |
+| 0x0051748c | -- | 0x4 | [[esp+0x14]+0x410] | FBspDrawList_AddNode |
+| 0x005174a0 | -- | 0x4 | [ebp+0x34c] | FBspDrawList_AddNode |
 | 0x00517ff0 | -- | 0x4 | [0x7b940c] | FUN_001f1f10 |
 | 0x005181a8 | -- | 0x1c | [[esp+0x14]] | ctor_FRawColorStream |
 | 0x0051b0e4 | -- | 0x4 | [ebp+0x58] | FUN_0023a8f0 |
@@ -1823,7 +1823,7 @@ it.
 | `stub` | 303 | 38 |
 | `pure` | 38 | 1 |
 
-**The 86 owed representatives hold 905 slots: 194 mapped over 171 distinct bodies, 294 U40 gap heads, 76 outside the map, 303 stubs and 38 purecalls; 75 mapped slots carry a name the map holds and 16 bodies are held by two or more representatives.**
+**The 86 owed representatives hold 905 slots: 194 mapped over 171 distinct bodies, 294 U40 gap heads, 76 outside the map, 303 stubs and 38 purecalls; 89 mapped slots carry a name the map holds and 16 bodies are held by two or more representatives.**
 
 | body | name | representatives that hold it |
 |---|---|---|
@@ -1833,7 +1833,7 @@ it.
 | `0x00018b90` | FUN_00018b90 | `0x004c85b0` `0x004c8db8` |
 | `0x00019240` | FUN_00019240 | `0x004d2e58` `0x0052d7d0` |
 | `0x0001b230` | FUN_0001b230 | `0x004d2e58` `0x0052d7d0` |
-| `0x00034240` | FUN_00034240 | `0x004c85b0` `0x004c8db8` |
+| `0x00034240` | FFileManager_ExpandPath | `0x004c85b0` `0x004c8db8` |
 | `0x0008a940` | FUN_0008a940 | `0x004e3520` `0x00517214` `0x00523340` |
 | `0x001d5510` | FUN_001d5510 | `0x00516fd4` `0x005170f4` |
 | `0x001d6040` | FUN_001d6040 | `0x00516fd4` `0x005170f4` |
@@ -2487,7 +2487,7 @@ than inferred.
 
 **The 342 bodies are 500 slot sit-ins over 724 tables, and a declared body sits in every descendant table that does not override the slot.** The census reads the 724 tables the project knows -- 492 class tables (492 with a class) and 232 interface tables -- and indexes every slot, because `inventory/gap_heads.csv`'s `slot_table` is the *first* table a reference happened to land in, not a declaration. 20 sit-ins are class-table slots and 480 are interface slots; the widest fan-out is **7 tables for one body**, so "the first table that holds it" is a choice among a subtree. The declarer is the highest class in the `extends` chain whose slot at that index still holds the body.
 
-**The control is the map's own names: 533 of 540 agree, 7 name a class that inherits the body, 0 could not be resolved.** Every `<Class>_vt<slot>` row in `symbols/xbox_functions.csv` is run through the same walk against its own class's table. The 7 derived rows are `XboxViewport_vt51`, `StrProperty_vt41`, `XboxViewport_vt54`, `TcpipConnection_vt39`, `GameEngine_vt33`, `GameEngine_vt54`, `GameEngine_vt55`: their class's table holds the body at that slot, and so does an ancestor's, so the name is a holder's and not the declarer's.
+**The control is the map's own names: 439 of 445 agree, 6 name a class that inherits the body, 0 could not be resolved.** Every `<Class>_vt<slot>` row in `symbols/xbox_functions.csv` is run through the same walk against its own class's table. The 6 derived rows are `XboxViewport_vt51`, `XboxViewport_vt54`, `TcpipConnection_vt39`, `GameEngine_vt33`, `GameEngine_vt54`, `GameEngine_vt55`: their class's table holds the body at that slot, and so does an ancestor's, so the name is a holder's and not the declarer's.
 
 **The gap census's own slot names survive the walk: 1 of 3 name the declarer, 0 name someone else, and 2 have no declarer to agree with.** The first-hit table agrees with the declaration walk where the subtree's root is the table the reference landed in, which is the common case; the artifact is what makes the difference checkable rather than assumed.
 
@@ -3353,7 +3353,7 @@ The modules the `operand-in-row` owners belong to: ?=53 head=2 XboxAudio=1 Core=
 | `0x003e0a30` | 5715 | `operand-in-head` | 0x003e0a30 | PRIMITIVE / MASS_OFFSET |
 | `0x00394410` | 5022 | `operand-in-row` | FUN_003e3bd0 | - |
 | `0x0039d060` | 4064 | `operand-in-row` | FUN_0039e040 | - |
-| `0x003db740` | 3245 | `operand-in-row` | FUN_00090030 | MdtConstraintCreateFromMeFJoint: Both bo / MdtCo |
+| `0x003db740` | 3245 | `operand-in-row` | KInitLevelKarma | MdtConstraintCreateFromMeFJoint: Both bo / MdtCo |
 | `0x0039c4d0` | 2876 | `operand-in-row` | FUN_0039d010 | - |
 | `0x003aeec0` | 1420 | `operand-in-row` | FUN_003af450 | - |
 | `0x003a17d0` | 1248 | `operand-in-row` | FUN_003a1cb0 | - |
@@ -3375,20 +3375,20 @@ The modules the `operand-in-row` owners belong to: ?=53 head=2 XboxAudio=1 Core=
 | `0x00055140` | 391 | `operand-in-row` | FD3DRenderInterface_SetMaterial | - |
 | `0x003e38d0` | 384 | `operand-in-row` | FUN_003e3a50 | - |
 | `0x003a6f30` | 242 | `operand-in-row` | FUN_003a85c0 | - |
-| `0x003b3470` | 185 | `operand-in-row` | FUN_003b3590 | - |
+| `0x003b3470` | 185 | `operand-in-row` | McdPolygonSort | - |
 | `0x003da3e0` | 162 | `operand-in-row` | FUN_003da490 | - |
-| `0x003cf2d0` | 129 | `operand-in-row` | FUN_003d0af0 | %d %d %d |
+| `0x003cf2d0` | 129 | `operand-in-row` | qh_printvdiagram | %d %d %d |
 | `0x003ebf2d` | 102 | `operand-in-row` | __output | - |
 | `0x0002d2e0` | 92 | `table-in-row` | UFactory_InitializePrivateStaticClass | - |
 | `0x00382ef0` | 84 | `operand-in-row` | FUN_00382fe0 | - |
-| `0x0008ff90` | 67 | `operand-in-row` | FUN_00090030 | - |
+| `0x0008ff90` | 67 | `operand-in-row` | KInitLevelKarma | - |
 | `0x0034a161` | 67 | `operand-in-row` | ?Init@COneToOneEncoder@@UAEJXZ | - |
 | `0x0034a318` | 67 | `operand-in-row` | ?Init@COneToOneDecoder@@UAEJXZ | - |
 | `0x003b02c0` | 67 | `operand-in-row` | FUN_003ade10 | - |
 | `0x003e36f0` | 65 | `operand-in-row` | FUN_003e37a0 | - |
-| `0x000ad8c0` | 61 | `operand-in-row` | FUN_0008ded0 | - |
+| `0x000ad8c0` | 61 | `operand-in-row` | KInitGameKarma | - |
 | `0x000bdaf0` | 43 | `table-in-row` | Core_UnObjBas | - |
-| `0x000ad920` | 41 | `operand-in-row` | FUN_0008ded0 | - |
+| `0x000ad920` | 41 | `operand-in-row` | KInitGameKarma | - |
 | ... | | | 434 more | |
 
 **Of the 1598 decoded heads, 474 bodies and 99332 bytes nothing names -- and 71 islands besides.** The census's pointer channel looks for a dword *outside* the section, so a switch table laid behind a body and a `mov eax,<fn>` that hands a pointer to a caller are invisible to it by construction. Read inside, **58** of the 474 are referenced from `.text` -- **54** by an instruction that carries the address and **6** by a data word -- and **416** (47053 bytes) are spelled nowhere in the section at all.
