@@ -737,7 +737,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000557c0,FUN_000557c0,Core,.text,75,2,4,0,0,0,0,0,0,0,silent,,
 0x00055810,FUN_00055810,Core,.text,140,2,0,0,0,0,0,0,0,0,silent,,
 0x000558a0,Core_UnMath,Core,.text,202,0,6,0,2,1,0,0,0,1,src,Core,cpp
-0x00055970,FUN_00055970,Core,.text,650,2,10,0,0,0,0,0,0,0,silent,,
+0x00055970,ctor_FSphere,Core,.text,650,2,10,0,0,0,0,0,0,0,silent,,
 0x00055c10,ctor_FInterpCurveInit,Core,.text,40,1,5,0,0,0,0,0,0,0,silent,,
 0x00055c40,FUN_00055c40,Core,.text,208,1,40,0,0,0,0,0,0,0,silent,,
 0x00055d10,FUN_00055d10,Core,.text,20,1,4,0,0,0,0,0,0,0,silent,,
@@ -832,7 +832,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x000630b0,FUN_000630b0,Core,.text,67,1,1,0,0,0,0,0,0,0,silent,,
 0x00063100,FUN_00063100,Core,.text,174,2,655,0,3,0,0,0,0,3,text,,
 0x00063230,FUN_00063230,Core,.text,29,1,5,0,0,0,0,0,0,0,silent,,
-0x00063250,FUN_00063250,Core,.text,131,4,59,0,3,0,0,0,0,3,text,,
+0x00063250,UObject_StaticFindObjectChecked,Core,.text,131,4,59,0,3,0,0,0,0,3,text,,
 0x000632e0,Core_UnObj,Core,.text,294,1,2,0,4,2,0,0,0,2,src,Core,cpp
 0x00063410,UObject_StaticShutdownAfterError,Core,.text,142,2,2,0,1,0,0,0,0,1,text,,
 0x000634c0,FUN_000634c0,Core,.text,135,3,2,0,1,0,0,0,1,0,format,,
@@ -5535,7 +5535,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002d84b0,FUN_002d84b0,IpDrv,.text,76,3,1,0,0,0,0,0,0,0,silent,,
 0x002d8510,IpDrv_UnSocket,IpDrv,.text,1954,15,6,0,55,1,0,0,10,44,src,IpDrv,cpp
 0x002d8cc0,FUN_002d8cc0,IpDrv,.text,283,5,28,0,1,0,0,0,1,0,format,,
-0x002e1130,FUN_002e1130,Fire,.text,644,2,2,0,0,0,0,0,0,0,silent,,
+0x002e1130,UWaterTexture_AddDrop,Fire,.text,644,2,2,0,0,0,0,0,0,0,silent,,
 0x002e13f0,UFractalTexture_PostLoad,Fire,.text,30,2,0,1,0,0,0,0,0,0,silent,,
 0x002e1410,Fire_UnFractal,Fire,.text,183,1,9,0,4,1,0,0,0,3,src,Fire,cpp
 0x002e14d0,FUN_002e14d0,Fire,.text,264,5,9,0,5,0,0,0,0,5,text,,
@@ -5549,7 +5549,7 @@ address,name,module,section,size,callees,callers,data_refs,literals,src,asset,co
 0x002e18f0,UWetTexture_Clear,Fire,.text,86,2,0,1,0,0,0,0,0,0,silent,,
 0x002e1950,UWetTexture_Destroy,Fire,.text,55,2,0,1,0,0,0,0,0,0,silent,,
 0x002e1a80,FUN_002e1a80,Fire,.text,220,1,4,0,0,0,0,0,0,0,silent,,
-0x002e1b70,FUN_002e1b70,Fire,.text,2204,2,4,0,0,0,0,0,0,0,silent,,
+0x002e1b70,UFireTexture_AddSpark,Fire,.text,2204,2,4,0,0,0,0,0,0,0,silent,,
 0x002e72f0,FUN_002e72f0,Fire,.text,93,1,1,0,0,0,0,0,0,0,silent,,
 0x002e7350,UIceTexture_PostLoad,Fire,.text,448,2,0,1,0,0,0,0,0,0,silent,,
 0x002e7510,UIceTexture_RenderIce,Fire,.text,246,4,1,0,0,0,0,0,0,0,silent,,

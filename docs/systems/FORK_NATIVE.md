@@ -11,15 +11,15 @@ A third, of what the bodies do, is in [the section after it](#which-bodies-do-th
 
 ## The result
 
-2,356 functions of the game have a known counterpart in 3236. Three comparisons look at them, each at what the one before cannot see:
+2,368 functions of the game have a known counterpart in 3236. Three comparisons look at them, each at what the one before cannot see:
 
-* **Constants.** 858 hold something to compare. 141 differ in a string or a float, 8 are emptied (they only return here and
-  have a body in 3236), 709 agree.
-* **Fields.** Of the 1,498 without a constant, 455 use the same object fields and 87 do not.
-* **Logic.** 898 functions do the same as in 3236 on every path that was followed. That settles 612 of the 956 that neither constants nor
+* **Constants.** 862 hold something to compare. 141 differ in a string or a float, 8 are emptied (they only return here and
+  have a body in 3236), 713 agree.
+* **Fields.** Of the 1,506 without a constant, 462 use the same object fields and 87 do not.
+* **Logic.** 976 functions do the same as in 3236 on every path that was followed. That settles 655 of the 957 that neither constants nor
   fields could decide.
 
-**344 stay open.** They have no constants, no fields and no proof.
+**302 stay open.** They have no constants, no fields and no proof.
 
 **`agrees` does not mean unchanged; only `same` in the logic comparison says that.** Between two stock builds the rule sees 11 to 43 functions out of two thousand or more whose
 instructions differ, so most changes leave these constants alone. A `differs` is worth reading; an `agrees` is not a licence to
@@ -74,23 +74,23 @@ exception label, from a slot of the render interface, from a call in a proven bo
 <!-- generated:stock-native-diff -->
 | verdict | functions |
 |---|---:|
-| agrees | 709 |
+| agrees | 713 |
 | differs | 141 |
 | emptied | 8 |
 | filled | 0 |
-| no evidence | 1498 |
-| **paired** | **2356** |
+| no evidence | 1506 |
+| **paired** | **2368** |
 
 | compared | agrees | differs | emptied | filled | no evidence |
 |---|---:|---:|---:|---:|---:|
-| the game against 3204 | 706 | 142 | 8 | 0 | 1496 |
-| the game against 3236 | 707 | 141 | 8 | 0 | 1496 |
-| the game against 3270 | 705 | 145 | 8 | 0 | 1494 |
-| the game against 3323 | 701 | 148 | 8 | 0 | 1495 |
-| the game against 3339 | 698 | 151 | 8 | 0 | 1495 |
-| the game against 3355 | 697 | 152 | 8 | 0 | 1495 |
-| the game against 3369 | 696 | 153 | 8 | 0 | 1495 |
-| the game against 3236, the function next in size | 14 | 1063 | 8 | 1 | 1269 |
+| the game against 3204 | 710 | 142 | 8 | 0 | 1504 |
+| the game against 3236 | 711 | 141 | 8 | 0 | 1504 |
+| the game against 3270 | 709 | 145 | 8 | 0 | 1502 |
+| the game against 3323 | 705 | 148 | 8 | 0 | 1503 |
+| the game against 3339 | 702 | 151 | 8 | 0 | 1503 |
+| the game against 3355 | 701 | 152 | 8 | 0 | 1503 |
+| the game against 3369 | 700 | 153 | 8 | 0 | 1503 |
+| the game against 3236, the function next in size | 14 | 1067 | 8 | 1 | 1277 |
 | stock 3236 against 3204, changed code | 1140 | 13 | 0 | 0 | 1186 |
 | stock 3236 against 3204, unchanged code | 460 | 0 | 0 | 0 | 3003 |
 | stock 3236 against 3270, changed code | 1090 | 11 | 0 | 0 | 1123 |
@@ -135,7 +135,7 @@ Filled: none.
 
 Most bodies have no constant of their own, but nearly all touch their object. `tools/stock-field-diff.py` follows `this` through a body
 and names every offset it reads or writes (`docs/CLASS_LAYOUT.md`), in each build with that build's own layout. A field that moved
-keeps its name. 1,637 of the pairs are methods of a class both builds lay out: **762 use the same fields, 194 do not, 681 show none.**
+keeps its name. 1,649 of the pairs are methods of a class both builds lay out: **772 use the same fields, 194 do not, 683 show none.**
 
 What it adds to the list above:
 
@@ -153,25 +153,25 @@ Limits: the trace loses an object that comes from an argument, a global or a cal
 without a frame pointer. `agrees` means the same fields, not the same logic. Differences in a `noexport` class are not counted, because its offsets
 are unsure.
 
-Controls: the next function of the same class agrees on three fields or more in 23 cases, the right one in 324. Stock code
+Controls: the next function of the same class agrees on three fields or more in 26 cases, the right one in 331. Stock code
 that is the same in two builds almost never differs. This comparison cannot tell the neighbouring builds apart.
 
 <!-- generated:stock-field-diff -->
 | by constants | fields agree | fields differ | no field evidence |
 |---|---:|---:|---:|
-| agrees | 274 | 62 | 102 |
+| agrees | 277 | 62 | 103 |
 | differs | 33 | 41 | 24 |
 | emptied | 0 | 4 | 1 |
-| no evidence | 455 | 87 | 554 |
-| **all** | **762** | **194** | **681** |
+| no evidence | 462 | 87 | 555 |
+| **all** | **772** | **194** | **683** |
 
 | compared | agrees | of them on 3 fields or more | differs | no evidence |
 |---|---:|---:|---:|---:|
-| the game against 3204 | 761 | 324 | 195 | 679 |
-| the game against 3236 | 762 | 324 | 194 | 679 |
-| the game against 3270 | 762 | 324 | 194 | 679 |
-| the game against 3369 | 759 | 321 | 197 | 679 |
-| the game against 3236, the next function of the class | 186 | 23 | 641 | 625 |
+| the game against 3204 | 771 | 331 | 195 | 681 |
+| the game against 3236 | 772 | 331 | 194 | 681 |
+| the game against 3270 | 772 | 331 | 194 | 681 |
+| the game against 3369 | 769 | 328 | 197 | 681 |
+| the game against 3236, the next function of the class | 192 | 26 | 641 | 631 |
 | stock 3236 against 3204, changed code | 43 | 32 | 19 | 7 |
 | stock 3236 against 3204, unchanged code | 1435 | 699 | 2 | 1825 |
 | stock 3236 against 3270, changed code | 32 | 22 | 7 | 6 |
@@ -239,7 +239,8 @@ Fields only 3236 declares, gone from functions the game has: 81 fields, 54 funct
 see on each path: the conditions, the calls with their arguments, the stores, the result. It translates what a build may move. A field
 goes by its property name, a method slot by the aligned class tables, and an address or a called function has one partner that it must
 keep. Registers, exception frames, SSE against x87 and the order of independent stores drop out. Short callees run in place, because
-one compiler inlines them and the other does not.
+one compiler inlines them and the other does not. A pair that comes out unequal is compared again with the callees opened that only one
+of the two bodies calls.
 
 **`not shown` is no evidence of a change.** The two compilers inline differently, and large bodies have too many paths. Bodies that came out
 unequal still show real changes when read:
@@ -247,20 +248,20 @@ unequal still show real changes when read:
 * An animation channel takes 160 bytes; in 3236 it takes 112 (`USkeletalMeshInstance_IsAnimLooping`, `_AnimStopLooping`).
 * `UPlayer_Serialize` and `UMesh_Serialize` do nothing when the archive has a flag set that 3236 does not test.
 * `UVertexStreamUV_Serialize` cannot read the format of packages older than version 75 any more.
-* `UStruct_PostLoad` calls one method more.
+* `AActor_Spawned` is empty in 3236. Here it calls a method of `UObject` that 3236 does not have.
 
 **It names functions.** A body that does the same calls the same functions, so a call to a function without a partner gives it one.
-203 functions were linked this way and 97 of them took a name, among them `FOutputDevice_Log`, `UObject_FindFunction`,
-`AController_LineOfSightTo` and `APawn_PickWallAdjust`. 86 have no plain name in 3236: operators, destructors and internal functions.
+220 functions were linked this way and 111 of them have a name from it, among them `FOutputDevice_Log`, `UObject_FindFunction`,
+`AController_LineOfSightTo` and `APawn_PickWallAdjust`. 89 have no plain name in 3236: operators, destructors and internal functions.
 
 Limits: loops are compared for two rounds. A store through one pointer is taken not to change what another reads before the next call.
 A local that is passed by address is compared by its first word.
 
 Controls:
 
-* With every known partner hidden, the links find 50 of them and get none wrong.
-* 11 linked functions belong to the C library, which the map identified by signatures. All 11 agree.
-* The next function of the class comes out the same 36 times in 1,941. Those seen are functions with one body, such as
+* With every known partner hidden, the links find 53 of them and get none wrong.
+* 12 linked functions belong to the C library, which the map identified by signatures. All 12 agree.
+* The next function of the class comes out the same 37 times in 1,941. Those seen are functions with one body, such as
   `execIntConst` and `execFloatConst`, and mirror images that call different helpers without a name.
 * Of 145 pairs with different constants one comes out the same, `UIceTexture_Destroy`. There the constants were wrong: the reader ran on into
   the next function of the DLL.
@@ -268,40 +269,40 @@ Controls:
 <!-- generated:stock-logic-match -->
 | before this | same | same, loops for two rounds | not shown |
 |---|---:|---:|---:|
-| constants agree | 69 | 11 | 629 |
+| constants agree | 78 | 13 | 622 |
 | constants differ | 2 | 0 | 147 |
-| no constants, fields agree | 188 | 15 | 252 |
+| no constants, fields agree | 210 | 17 | 235 |
 | no constants, fields differ | 1 | 0 | 86 |
-| neither | 586 | 26 | 344 |
-| **all** | 846 | 52 | 1458 |
+| neither | 628 | 27 | 302 |
+| **all** | 919 | 57 | 1392 |
 
 | not shown because | pairs |
 |---|---:|
-| unequal | 872 |
+| unequal | 816 |
 | too many paths | 236 |
-| stack not followed | 193 |
-| instruction not modelled | 135 |
-| switch | 22 |
+| stack not followed | 179 |
+| instruction not modelled | 137 |
+| switch | 24 |
 
 | control | right | wrong | not shown |
 |---|---:|---:|---:|
-| links with the known partners hidden | 50 | 0 |  |
-| the next function of the class, over three steps |  | 6 |  |
-| the next function of the class, three steps or fewer |  | 30 | 1905 |
+| links with the known partners hidden | 53 | 0 |  |
+| the next function of the class, over three steps |  | 7 |  |
+| the next function of the class, three steps or fewer |  | 30 | 1904 |
 | pairs whose constants differ |  | 1 | 144 |
-| linked C library functions, against their signature | 11 | 0 |  |
+| linked C library functions, against their signature | 12 | 0 |  |
 
-| functions linked by a call from a proven body | 203 |
+| functions linked by a call from a proven body | 220 |
 |---|---:|
-| named | 97 |
-| no stock name | 86 |
+| named | 111 |
+| no stock name | 89 |
 | keeps its label | 13 |
 | refused: name taken | 7 |
 <!-- /generated:stock-logic-match -->
 
 ## What is left
 
-* 344 pairs have no constants, no fields and no proof. Most came out unequal, so they have to be read one by one.
+* 302 pairs have no constants, no fields and no proof. Most came out unequal, so they have to be read one by one.
 * Functions without a stock name are not in the table. Perception's own functions are among them.
 * Most of the renderer's own functions: `D3DDrv.dll` labels few of the functions below the interface, such as the pixel-shader and
   texture-cache code.

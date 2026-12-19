@@ -50,7 +50,8 @@ VERDICTS = ("same", "same, two rounds", "not shown")
 FIELDS = ["address", "name", "paired_by", "by_constants", "by_fields", "verdict", "reason", "steps"]
 LINK_FIELDS = ["address", "known_as", "stock", "name", "called_from", "bodies", "verdict"]
 CONTROL_FIELDS = ["control", "right", "wrong", "not_shown"]
-SHORT = 16                  # instructions of a callee that is run in place
+SHORT, OPENED = 16, 60
+FTOL2 = bytes.fromhex("558bec83ec2083e4f0d9c0d9542418df7c2410")      # the compiler's float conversion                  # instructions of a callee that is run in place
 HEADER = 40                 # bytes of UObject before the first property of a class
 
 
@@ -72,6 +73,14 @@ def as_float(raw):
 class Build:
     """What the executor asks about one build; subclassed for the image and for a set of DLLs."""
     own_pops = hint = None
+    opened = frozenset()
+
+    def open(self, target):
+        body = self.bodies.get(target[1]) if target[1] in self.opened else None
+        return body if body and len(body) <= OPENED else None
+
+    def inside(self, target):
+        self.here = target[1] if target else self.root
 
     def value_of(self, raw, width):
         return as_float(raw) if width == 8 else int.from_bytes(raw, "little")
@@ -90,7 +99,7 @@ class Build:
 
     def intrinsic(self, target):
         """The compiler's conversion helper: takes the x87 top, returns an integer."""
-        if target[1] in ("_ftol", "_ftol2"):
+        if target[1] in ("_ftol", "_ftol2") or self.code(target[1])[:len(FTOL2)] == FTOL2:
             return "f2i"
         b = self.bodies.get(target[1]) if not isinstance(target[1], str) else None
         return "f2i" if b and len(b) < 60 and any(o == "fistp" and "QWORD" in a for o, a, _t, _b in b) and \
@@ -106,6 +115,9 @@ class Build:
 
 
 class Image(Build):
+    def code(self, _va):
+        return b""
+
     def __init__(self, side, xbe):
         self.tree, self.bodies, self.names, self.xbe = side.tree, side.bodies, side.names, xbe
         self.ret = {va: ret_bytes(b) for va, b in self.bodies.items()}
@@ -131,7 +143,7 @@ class Image(Build):
         return {g for g in fills if not stores[g]}
 
     def view(self, va, hint=None):
-        self.here = va
+        self.here = self.root = va
         self.own_pops = hint if self.ret.get(va) is None else self.ret[va]
         return self
 
@@ -178,6 +190,13 @@ class Image(Build):
 
 
 class Stock(Build):
+    def code(self, va):
+        return b"" if isinstance(va, str) else bytes(self.dlls[va >> 28].mem[va & 0xfffffff:(va & 0xfffffff) + len(FTOL2)])
+
+    def inside(self, target):
+        super().inside(target)
+        self.module, self.dll = self.here >> 28, self.dlls[self.here >> 28]
+
     def __init__(self, directory):
         self.side, self.places = fd.stock_side(directory)
         self.tree, self.bodies = self.side.tree, self.side.bodies
@@ -206,7 +225,8 @@ class Stock(Build):
         self.module, self.dll = kept
 
     def view(self, va, _hint=None):
-        self.here, self.own_pops = va, self.ret.get(va)
+        self.here = self.root = va
+        self.own_pops = self.ret.get(va)
         self.module = va >> 28
         self.dll = self.dlls[self.module]
         return self
@@ -417,13 +437,20 @@ def slot_pairs():
     return out
 
 
+def ends(tree):
+    """The argument bytes the first path of a tree removes."""
+    while tree[0] in ("if", "call"):
+        tree = tree[2] if tree[0] == "if" else tree[7]
+    return tree[3] if tree[0] == "end" and tree[3] != "as given" else None
+
+
 class Matcher:
     def __init__(self, image, stock, partner, slots):
         self.image, self.stock, self.rules = image, stock, Rules(image, stock, partner, slots)
-        self.trees = {}
+        self.trees, self.last = {}, {}
 
     def tree(self, build, va, hint=None):
-        key = build is self.image, va
+        key = build is self.image, va, hint, build.opened
         if key not in self.trees:
             try:
                 self.trees[key] = sy.Machine(build.bodies[va], build.view(va, hint)).tree()
@@ -432,7 +459,30 @@ class Matcher:
         return self.trees[key]
 
     def __call__(self, va, place, name):
-        a, b = self.tree(self.image, va, self.stock.ret.get(place)), self.tree(self.stock, place)
+        """Compare as they are; if that fails, again with the functions opened that only one of the two calls."""
+        self.image.opened = self.stock.opened = frozenset()
+        first = _v, why, _u = self.compare(va, place, name)
+        for _ in range(3 if why == "unequal" else 0):
+            a, b = called(self.last[va]), called(self.tree(self.stock, place))
+            known = self.rules.partner
+            left = self.image.opened | {x for x in a if not isinstance(x, str) and known.get(x) not in b}
+            right = self.stock.opened | {x for x in b if not isinstance(x, str) and self.rules.back.get(x) not in a}
+            if (left, right) == (self.image.opened, self.stock.opened):
+                break
+            self.image.opened, self.stock.opened = left, right
+            again = self.compare(va, place, name)
+            if again[0] != "not shown":
+                return again
+            if again[1] != "unequal":
+                break
+        self.image.opened = self.stock.opened = frozenset()
+        return first
+
+    def compare(self, va, place, name):
+        b = self.tree(self.stock, place)
+        # a body that ends in a jump takes its argument bytes from the function it jumps to
+        pops = self.stock.ret.get(place)
+        a = self.last[va] = self.tree(self.image, va, ends(b) if pops is None and not isinstance(b, str) else pops)
         if isinstance(a, str) or isinstance(b, str):
             return "not shown", "game: " + a if isinstance(a, str) else "3236: " + b, None
         self.rules.keys = fd.class_of(name, self.image.tree), fd.class_of(name, self.stock.tree)
@@ -443,6 +493,22 @@ class Matcher:
         if u.cut and steps(a) < 3:
             return "not shown", "too many paths", None
         return "same, two rounds" if u.cut else "same", "", u
+
+
+def called(tree):
+    """The functions a tree calls by address."""
+    out, todo = set(), [tree]
+    while todo:
+        t = todo.pop()
+        while t[0] in ("if", "call"):
+            if t[0] == "if":
+                todo.append(t[2])
+                t = t[3]
+            else:
+                if t[1][0] == "f":
+                    out.add(t[1][1])
+                t = t[7]
+    return out
 
 
 def steps(tree):
@@ -519,7 +585,7 @@ def generate(args):
     for group in peers.values():
         for va, other in zip(group, group[1:]):
             v = matcher(va, pairs[other], rows[other]["name"])[0]
-            long = v != "not shown" and steps(matcher.tree(image, va)) > 3
+            long = v != "not shown" and steps(matcher.last[va]) > 3
             count["not shown" if v == "not shown" else "long" if long else "short"] += 1
     control += [{"control": "the next function of the class, over three steps", "right": "", "wrong": count["long"], "not_shown": ""},
                 {"control": "the next function of the class, three steps or fewer", "right": "", "wrong": count["short"],
@@ -532,7 +598,7 @@ def generate(args):
         v, why = results[va] if va in results else (lambda got: (got[0], reason(got[1])))(matcher(va, stock.places[r["name"]], r["name"]))
         out.append({"address": r["address"], "name": r["name"], "paired_by": r["paired_by"], "by_constants": r["verdict"],
                     "by_fields": fields.get(r["address"], ""), "verdict": v, "reason": why,
-                    "steps": steps(matcher.tree(image, va)) if v != "not shown" else ""})
+                    "steps": steps(matcher.last[va]) if v != "not shown" else ""})
     used = {n for n, _s in functions.values()}
     plain = {a: bn.plain(stock.symbols.get(b, "")) if not isinstance(b, str) else "" for a, (b, _w) in links.items()}
     twice = collections.Counter(plain.values())
@@ -549,7 +615,7 @@ def generate(args):
                        "called_from": rows[callers[0]]["name"] if callers[0] in rows else plain.get(callers[0], "") or "0x%08x" % callers[0],
                        "bodies": results.get(a, ("", ""))[0], "verdict": verdict})
     # the C library was identified by its own signatures (symbols/xbox_functions.csv), so its names are a test
-    library = [(r["known_as"].strip("_").replace("floor_default", "floor").replace("wtol", "wtoi"), r["stock"].strip("_")) for r in linked
+    library = [(r["known_as"].strip("_").removesuffix("_default").replace("wtol", "wtoi"), r["stock"].strip("_")) for r in linked
                if r["known_as"].startswith("_") and re.match(r"^_*[a-zA-Z]+$", r["stock"])]
     control.append({"control": "linked C library functions, against their signature", "right": sum(a == b for a, b in library),
                     "wrong": sum(a != b for a, b in library), "not_shown": ""})
@@ -611,7 +677,20 @@ class ToyEnv:
     def short(self, _target):
         return None
 
-    intrinsic = short
+    def inside(self, _target):
+        pass
+
+    intrinsic = open = short
+
+
+class ToyOpen(ToyEnv):
+    """0x92: return the argument if it is not 0, else 5."""
+    def callee(self, text, insn):
+        return ("f", text), 4 if text == 0x92 else super().callee(text, insn)[1]
+
+    def open(self, target):
+        lines = "mov eax,DWORD PTR [esp+0x4]; test eax,eax; jne 0x4; mov eax,0x5; ret 0x4".split("; ")
+        return [tuple((x.split(" ", 1) + [""])[:2]) + (i, 0) for i, x in enumerate(lines)] if target[1] == 0x92 else None
 
 
 class ToyRules:
@@ -637,9 +716,9 @@ class ToyRules:
         return False
 
 
-def toy(text):
+def toy(text, env=ToyEnv):
     lines = [x.strip() for x in text.split(";")]
-    return sy.Machine([tuple((x.split(" ", 1) + [""])[:2]) + (i, 0) for i, x in enumerate(lines)], ToyEnv()).tree()
+    return sy.Machine([tuple((x.split(" ", 1) + [""])[:2]) + (i, 0) for i, x in enumerate(lines)], env()).tree()
 
 
 CASES = [  # (equal?, result, game, stock)
@@ -666,12 +745,22 @@ CASES = [  # (equal?, result, game, stock)
     # a store more
     (False, "void", "mov DWORD PTR [ecx+0x8],0x1; mov DWORD PTR [ecx+0x10],0x1; ret", "mov DWORD PTR [ecx+0x4],0x1; ret"),
     # one global used twice is not two globals
+    # both hand their arguments on by a jump; one changes them first
+    (True, "word", "jmp 0x93", "jmp 0x93"),
+    (False, "word", "mov DWORD PTR [ecx+0x8],0x1; jmp 0x93", "jmp 0x93"),
     (False, "word", "mov eax,ds:0x1000; add eax,DWORD PTR ds:0x1000; ret", "mov eax,ds:0x2000; add eax,DWORD PTR ds:0x2004; ret"),
+]
+OPEN = [  # the game calls a helper with a branch, stock has it in place; with the right and with a wrong number
+    (True, "word", "push DWORD PTR [ecx+0x8]; call 0x92; ret", "mov eax,DWORD PTR [ecx+0x4]; test eax,eax; jne 0x4; mov eax,0x5; ret"),
+    (False, "word", "push DWORD PTR [ecx+0x8]; call 0x92; ret", "mov eax,DWORD PTR [ecx+0x4]; test eax,eax; jne 0x4; mov eax,0x6; ret"),
 ]
 
 
 def check(args):
     bad = []
+    for i, (want, kind, a, b) in enumerate(OPEN):
+        if sy.Unifier(ToyRules(), kind).tree(toy(a, ToyOpen), toy(b, ToyOpen)) != want:
+            bad.append("synthetic case %d of the opened callees is %s" % (i, not want))
     for i, (want, kind, a, b) in enumerate(CASES):
         if sy.Unifier(ToyRules(), kind).tree(toy(a), toy(b)) != want:
             bad.append("synthetic case %d is %s" % (i, not want))
@@ -695,7 +784,7 @@ def check(args):
         if r["verdict"] == "named" and functions.get(int(r["address"], 16), ("",))[0] != r["name"]:
             bad.append("%s does not have its name in the map" % r["address"])
     print("FAIL stock-logic-match: " + "; ".join(bad[:8]) if bad else
-          "ok   stock-logic-match: %d of %d pairs proven, %d functions linked; %d synthetic cases pass" % (proven, len(rows), len(links), len(CASES)))
+          "ok   stock-logic-match: %d of %d pairs proven, %d functions linked; %d synthetic cases pass" % (proven, len(rows), len(links), len(CASES) + len(OPEN)))
     return bool(bad)
 
 

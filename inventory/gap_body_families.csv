@@ -366,7 +366,7 @@ body_va,size,prologue,terminator,string_head,text_sites,site_kind,owner_kind,own
 0x002e0090,15,push-reg,ret,,0,,,,,,,,,silent,FUN_002e0020,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x002e00a0,241,alloc,ret,,0,,,,,,,,,silent,FUN_002e0020,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x002e1a30,66,push-reg,ret,,0,,,,,,,,,silent,UIceTexture_Destroy,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-0x002e5610,48,self-return,ret-imm,,0,,,,,,,,,silent,FUN_002e5580,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+0x002e5610,48,self-return,ret-imm,,0,,,,,,,,,silent,UWaterTexture_DeleteDrops,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x002f5dd0,40,push-reg,ret,,0,,,,,,,,,silent,FUN_002f5cc0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x002f6150,25,getter-disp32,ret-imm,,0,,,,,,,,,silent,UGUIController_execResetInput,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 0x00306ab0,41,push-reg,ret,,0,,,,,,,,,silent,FUN_00306a70,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
