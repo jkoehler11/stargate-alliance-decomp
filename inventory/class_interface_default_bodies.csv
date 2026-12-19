@@ -7,7 +7,7 @@ body_va,name,size,shape,slots,representatives,insns,verdict,evidence
 0x00018bc0,FUN_00018bc0,5,return-zero,2,0x004c85b0 0x004c8db8,"xor eax,eax ; ret 0xc",return-zero,5 byte(s); 2 slot(s) in 2 representative(s)
 0x00018bd0,FUN_00018bd0,5,return-zero,2,0x004c85b0 0x004c8db8,"xor eax,eax ; ret 0x10",return-zero,5 byte(s); 2 slot(s) in 2 representative(s)
 0x0001b520,FUN_0001b520,3,return-this,29,0x004c96fc 0x00510eb8 0x00510f00 0x00510f78 0x00516fa8 0x00516fd4 0x005170f4 0x00518080 0x005180c8 0x0051ffd8 0x00520248 0x0052352c 0x0052bdb8 0x0052be7c 0x0052c2b8 0x0052c498,"mov eax,ecx ; ret",return-this,3 byte(s); 29 slot(s) in 16 representative(s)
-0x00020f00,FUN_00020f00,1,bare-return,12,0x004d2e58 0x004f7070 0x0051a810 0x0052d3e8 0x0052d7d0,ret,bare-return,1 byte(s); 12 slot(s) in 5 representative(s)
+0x00020f00,UNullRenderDevice_StaticConstructor,1,bare-return,12,0x004d2e58 0x004f7070 0x0051a810 0x0052d3e8 0x0052d7d0,ret,bare-return,1 byte(s); 12 slot(s) in 5 representative(s)
 0x00031e70,FUN_00031e70,3,bare-return,29,0x004c8db8 0x004d2e58 0x00510f78 0x00518080 0x0051a810 0x0051b0cc 0x0052bbf8 0x0052d7d0,ret 0x4,bare-return,3 byte(s); 29 slot(s) in 8 representative(s)
 0x00034200,NullRenderDevice_member_0xb8_vt24,7,other,1,0x004c8db8,"xor eax,eax ; xor edx,edx ; ret 0x4",other,7 byte(s); 1 slot(s) in 1 representative(s)
 0x0003f9b0,PackageMap_vt37,4,return-field,1,0x00510f00,"mov eax,DWORD PTR [ecx+0x68] ; ret",return-field,4 byte(s); 1 slot(s) in 1 representative(s)

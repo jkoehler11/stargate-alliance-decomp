@@ -267,7 +267,7 @@ A body with a source label such as `Engine_UnActor` keeps it, because the module
 | `Class_InitializePrivateStaticClass` | 0 | 493 | 0 | 0 | 0 |
 | `Class_InternalConstructor` | 467 | 0 | 0 | 0 | 0 |
 | `Class_StaticConstructor` | 29 | 3 | 0 | 0 | 1 |
-| `ctor_Class` | 0 | 0 | 1 | 462 | 1 |
+| `ctor_Class` | 0 | 0 | 1 | 464 | 0 |
 | `Class_StaticClass` | 0 | 76 | 0 | 3 | 0 |
 | `Cast_Class` | 0 | 118 | 0 | 0 | 0 |
 | `CastChecked_Class` | 0 | 18 | 0 | 0 | 0 |
@@ -276,14 +276,14 @@ A body with a source label such as `Engine_UnActor` keeps it, because the module
 | `ctor_TObjectIterator_Class` | 0 | 0 | 18 | 0 | 0 |
 | `Class_new_TCHAR` | 0 | 14 | 0 | 0 | 0 |
 | `Class_new_FName` | 0 | 9 | 0 | 0 | 0 |
-| **all** | 496 | 733 | 519 | 505 | 2 |
+| **all** | 496 | 733 | 519 | 507 | 1 |
 
 | control | right | wrong | unknown |
 |---|---:|---:|---:|
 | class name and its first letter, against 3236's exports | 355 | 0 | 138 |
 | class of a class pointer, against inventory/class_super_edges.csv | 492 | 0 | 1 |
-| constructor behind InternalConstructor, against the name it has from its class table | 462 | 0 | 2 |
-| InternalConstructor tests its argument and jumps to the constructor | 466 | 1 | 0 |
+| constructor behind InternalConstructor, against the name it has from its class table | 464 | 0 | 1 |
+| InternalConstructor tests its argument and goes to one constructor | 467 | 0 | 0 |
 <!-- /generated:class-macro-names -->
 
 ## What the verdicts mean

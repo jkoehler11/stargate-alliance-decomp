@@ -34,7 +34,7 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00134d40,FUN_00134d40,global_read,0x00134ff1,0x007aa50c,,,unnamed global
 0x00134d40,FUN_00134d40,call,0x0013500a,0x000c8690,Engine_UnActor,Engine,
 0x00134d40,FUN_00134d40,global_write,0x00135012,0x007aa50c,,,unnamed global
-0x00134d40,FUN_00134d40,call,0x00135017,0x000d1ac0,FUN_000d1ac0,unnamed,
+0x00134d40,FUN_00134d40,call,0x00135017,0x000d1ac0,AGameInfo_InitializePrivateStaticClass,-,
 0x00134d40,FUN_00134d40,global_read,0x0013501c,0x007aa50c,,,unnamed global
 0x00134d40,FUN_00134d40,global_read,0x00135064,0x007ab180,LoadSaveGameInfo,,
 0x00134d40,FUN_00134d40,call,0x0013507c,0x00062ff0,UObject_FindFunctionChecked,-,
@@ -65,7 +65,7 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00134d40,FUN_00134d40,global_read,0x0013546e,0x007aa610,,,unnamed global
 0x00134d40,FUN_00134d40,call,0x0013547d,0x000cb2d0,Engine_UnActor,Engine,
 0x00134d40,FUN_00134d40,global_write,0x00135485,0x007aa610,,,unnamed global
-0x00134d40,FUN_00134d40,call,0x0013548a,0x000cd2a0,FUN_000cd2a0,unnamed,
+0x00134d40,FUN_00134d40,call,0x0013548a,0x000cd2a0,AAntiPortalActor_InitializePrivateStaticClass,-,
 0x00134d40,FUN_00134d40,global_read,0x0013548f,0x007aa610,,,unnamed global
 0x00134d40,FUN_00134d40,call,0x001354ef,0x00055ed0,FArray_Realloc,-,
 0x00134d40,FUN_00134d40,slot,0x00135527,,,,[edx+0x8]
@@ -100,7 +100,7 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00149370,AGameInfo_execLoadSaveGame,global_write,0x0014937e,0x00000000,,,unnamed global
 0x00149370,AGameInfo_execLoadSaveGame,slot,0x001493b6,,,,[ebp+0x6313e8]
 0x00149370,AGameInfo_execLoadSaveGame,slot,0x001493d4,,,,[0x006314f0]
-0x00149370,AGameInfo_execLoadSaveGame,call,0x001493e4,0x0011e3b0,FUN_0011e3b0,unnamed,
+0x00149370,AGameInfo_execLoadSaveGame,call,0x001493e4,0x0011e3b0,CastChecked_UGameEngine,-,
 0x00149370,AGameInfo_execLoadSaveGame,call,0x00149402,0x00134d40,FUN_00134d40,unnamed,
 0x00149370,AGameInfo_execLoadSaveGame,call,0x00149433,0x00055ed0,FArray_Realloc,-,
 0x00149370,AGameInfo_execLoadSaveGame,call,0x00149444,0x0001a920,Core_UnTemplate,Core,
@@ -161,7 +161,7 @@ body,body_name,kind,site,target,target_name,target_module,detail
 0x00073660,FUN_00073660,call,0x00073691,0x000663f0,Core_UnObj,Core,
 0x00073660,FUN_00073660,global_read,0x000736ab,0x006be0d8,,,unnamed global
 0x00073660,FUN_00073660,call,0x000736d4,0x00072b70,Core_UnObj,Core,
-0x00073660,FUN_00073660,call,0x000736dd,0x00077300,FUN_00077300,unnamed,
+0x00073660,FUN_00073660,call,0x000736dd,0x00077300,Cast_ULinkerLoadGame,-,
 0x00073660,FUN_00073660,global_write,0x000736f0,0x00000000,,,unnamed global
 0x00073660,FUN_00073660,call,0x00073705,0x00051b90,FUN_00051b90,unnamed,
 0x00073660,FUN_00073660,call,0x0007370d,0x00066470,Core_UnObj,Core,

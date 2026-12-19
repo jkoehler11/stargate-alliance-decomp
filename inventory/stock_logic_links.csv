@@ -1,5 +1,6 @@
 address,known_as,stock,name,called_from,bodies,verdict
 0x00016ff0,,?Empty@FArray@@QAEXHH@Z,FArray_Empty,UGlobalTempObjects_Destroy,same,named
+0x00017e30,,??0UMatObject@@IAE@XZ,ctor_MatObject,UMatObject_InternalConstructor,same,named
 0x0001a920,Core_UnTemplate,??1?$TArray@G@@QAE@XZ,,UObject_execStringToByte,same,no stock name
 0x0001ab60,,Engine+0x33420,,0x00244860,"same, two rounds",no stock name
 0x0001aca0,,Engine+0x34a00,,0x002441f0,not shown,no stock name
@@ -7,6 +8,8 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x0001b260,,??0FString@@QAE@PBG@Z,ctor_FString,UCommandlet_Main,same,refused: name taken
 0x0001b310,,??1FString@@QAE@XZ,,UObject_execSwitch,same,no stock name
 0x0001b4a0,,??0FString@@AAE@HPBG@Z,ctor_FString,FString_Mid,same,refused: name taken
+0x0001b600,,??0UMatSubAction@@QAE@XZ,ctor_MatSubAction,UMatSubAction_InternalConstructor,same,named
+0x0001b6a0,,??0USubActionCameraEffect@@QAE@XZ,ctor_SubActionCameraEffect,USubActionCameraEffect_InternalConstructor,same,named
 0x0001b710,,??0FString@@QAE@ABV0@@Z,ctor_FString,AActor_execPlayMusic,same,refused: name taken
 0x0001c6c0,,Engine+0x33520,,0x002441f0,not shown,no stock name
 0x0001c750,Core_UnTemplate,Core+0xf070,,UObject_execGetReferencers,same,no stock name
@@ -20,12 +23,33 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x00020870,,??XFCoords@@QAEAAV0@ABVFRotator@@@Z,,UObject_execGreaterGreater_VectorRotator,same,no stock name
 0x00021130,,??DFMatrix@@QBE?AV0@V0@@Z,,AActor_WorldToLocal,same,no stock name
 0x000215c0,,Engine+0x1860,,AActor_WorldToLocal,not shown,no stock name
+0x00021940,,??0AActor@@QAE@XZ,ctor_Actor,AActor_InternalConstructor,not shown,named
+0x00021a10,,??0AKeypoint@@IAE@XZ,ctor_Keypoint,AKeypoint_InternalConstructor,not shown,named
+0x00021ab0,,??0AAIScript@@QAE@XZ,ctor_AIScript,AAIScript_InternalConstructor,not shown,named
+0x00021b90,,??0AInfo@@IAE@XZ,ctor_Info,AInfo_InternalConstructor,not shown,named
+0x00021c60,,??0AReplicationInfo@@QAE@XZ,ctor_ReplicationInfo,AReplicationInfo_InternalConstructor,not shown,named
+0x00021d40,,??0APawn@@QAE@XZ,ctor_Pawn,APawn_InternalConstructor,not shown,named
+0x00021f10,,??0AVehicle@@QAE@XZ,ctor_Vehicle,AVehicle_InternalConstructor,not shown,named
+0x00022020,,??0ASVehicle@@QAE@XZ,ctor_SVehicle,ASVehicle_InternalConstructor,same,named
+0x000220d0,,??0AEmitter@@QAE@XZ,ctor_Emitter,AEmitter_InternalConstructor,not shown,named
+0x000221a0,,??0ANavigationPoint@@QAE@XZ,ctor_NavigationPoint,ANavigationPoint_InternalConstructor,not shown,named
+0x00022240,,??0ATriggers@@QAE@XZ,ctor_Triggers,ATriggers_InternalConstructor,not shown,named
+0x000222f0,,??0AController@@QAE@XZ,ctor_Controller,AController_InternalConstructor,not shown,named
+0x00022390,,??0AAIController@@QAE@XZ,ctor_AIController,AAIController_InternalConstructor,not shown,named
+0x00026200,,??0UTcpipConnection@@IAE@XZ,ctor_TcpipConnection,UTcpipConnection_InternalConstructor,same,named
+0x000262e0,,??0UTcpNetDriver@@QAE@XZ,ctor_TcpNetDriver,UTcpNetDriver_InternalConstructor,same,named
+0x00026870,,??0APlayerController@@QAE@XZ,ctor_PlayerController,APlayerController_InternalConstructor,not shown,named
 0x00027560,,?Left@FString@@QBE?AV1@H@Z,FString_Left,FString_Split,same,named
 0x000281d0,,?InStr@FString@@QBEHPBGH@Z,FString_InStr,UObject_execInStr,"same, two rounds",named
 0x0002c800,,?AddZeroed@FArray@@QAEHHH@Z,FArray_AddZeroed,UObject_execDynArrayElement,not shown,named
+0x00031e90,,??0UAudioSubsystem@@QAE@XZ,ctor_AudioSubsystem,UAudioSubsystem_InternalConstructor,same,named
+0x00035890,,??0UStrProperty@@QAE@XZ,ctor_StrProperty,UStrProperty_InternalConstructor,same,named
 0x00035b60,,Core+0x19950,,UExporter_Serialize,not shown,no stock name
+0x00035d00,,??0UObjectExporterT3D@@QAE@XZ,ctor_ObjectExporterT3D,UObjectExporterT3D_InternalConstructor,same,named
+0x00036710,,??0UFactory@@QAE@XZ,ctor_Factory,ctor_TextBufferFactory,same,named
 0x00036b80,,?appSRand@@YAMXZ,appSRand,UProceduralSound_RenderSoundPlay,same,named
 0x00036bd0,?compare@?$char_traits@D@std@@SAHPBD0I@Z,?appMemcmp@@YAHPBX0H@Z,appMemcmp,UObject_execSwitch,not shown,keeps its label
+0x00036c30,,?appMemset@@YAXPAXHH@Z,appMemset,ctor_AudioSubsystem,not shown,named
 0x00036c60,,?appStrncpy@@YAPAGPAGPBGH@Z,appStrncpy,ctor_FString,same,named
 0x00036c90,,?appSprintf@@YAHPAGPBGZZ,appSprintf,FMemCache_Status,same,named
 0x00037040,,??6@YAAAVFArchive@@AAV0@AAE@Z,,UByteProperty_SerializeItem,same,no stock name
@@ -33,19 +57,26 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x000370e0,,??6@YAAAVFArchive@@AAV0@AAK@Z,,UProperty_Serialize,same,no stock name
 0x00037110,,??6@YAAAVFArchive@@AAV0@AAH@Z,,UProperty_Serialize,same,no stock name
 0x00037170,,??6@YAAAVFArchive@@AAV0@AAM@Z,,UFloatProperty_SerializeItem,same,no stock name
+0x00038d70,,??0UField@@QAE@PAV0@@Z,ctor_Field,ctor_Property,same,named
+0x0003ad20,,??0UClass@@QAE@XZ,ctor_Class,UClass_InternalConstructor,same,named
 0x0003cb90,,Core+0xb5d0,,UStructProperty_Identical,"same, two rounds",no stock name
 0x0003d160,,Core+0x216b0,,ULinker_Serialize,not shown,no stock name
+0x0003d560,,??0UStruct@@IAE@XZ,ctor_Struct,UStruct_InternalConstructor,same,named
+0x0003d5b0,,??0UFunction@@IAE@XZ,ctor_Function,UFunction_InternalConstructor,same,named
+0x0003d6a0,,??0UState@@IAE@XZ,ctor_State,UState_InternalConstructor,same,named
+0x0003d6f0,,??0UConst@@IAE@XZ,ctor_Const,UConst_InternalConstructor,same,named
 0x0003edc0,,Core+0x22fe0,,UPackageMap_ObjectToIndex,"same, two rounds",no stock name
 0x0003ee60,,Engine+0x8dca0,,0x0010d250,"same, two rounds",no stock name
 0x0003ef60,Core_UnTemplate,Core+0x143e0,,UPackageMap_Destroy,same,no stock name
 0x0003f280,Core_UnTemplate,Core+0x14520,,UPackageMap_Destroy,same,no stock name
 0x0003f560,,Core+0x16910,,UPackageMap_Destroy,same,no stock name
+0x0003f910,,??0UPackageMap@@QAE@XZ,ctor_PackageMap,UPackageMap_InternalConstructor,not shown,named
 0x0003fb80,,??0FCoords@@QAE@ABVFVector@@000@Z,ctor_FCoords,APawn_FindSlopeRotation,same,named
 0x0003fce0,,Core+0x7900,,UObject_execLessLess_VectorRotator,same,no stock name
 0x0003fe10,,Core+0x31dd0,,UObject_execVRand,"same, two rounds",no stock name
 0x0003ff50,,?RotateVector@FQuat@@QAE?AVFVector@@V2@@Z,FQuat_RotateVector,UObject_execQuatRotateVector,same,named
 0x000400b0,,Core+0x31ea0,,UObject_execQuatSlerp,not shown,no stock name
-0x0004ed50,,Core+0x323e0,,UObject_execStructMember,not shown,no stock name
+0x0004ed50,CastChecked_UStruct,Core+0x323e0,,UObject_execStructMember,not shown,no stock name
 0x0004ee90,,?Caps@FString@@QBE?AV1@XZ,FString_Caps,UObject_execCaps,"same, two rounds",named
 0x0004ef90,,?Locs@FString@@QBE?AV1@XZ,FString_Locs,UObject_execLocs,"same, two rounds",named
 0x0004f260,,?StructCompare@UStruct@@QAEHPBX0@Z,UStruct_StructCompare,UObject_execStructCmpEq,"same, two rounds",named
@@ -86,34 +117,67 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x00062ef0,Core_UnObj,?ConditionalRegister@UObject@@QAEXXZ,UObject_ConditionalRegister,UField_Register,"same, two rounds",keeps its label
 0x00062fc0,,?FindFunction@UObject@@QAEPAVUFunction@@VFName@@H@Z,UObject_FindFunction,UAnimNotify_Script_Notify,same,named
 0x00063250,,?StaticFindObjectChecked@UObject@@SAPAV1@PAVUClass@@PAV1@PBGH@Z,UObject_StaticFindObjectChecked,AInventory_GetOptimizedRepList,not shown,named
+0x000634c0,,?BindPackage@UObject@@SAXPAVUPackage@@@Z,UObject_BindPackage,ctor_Package,not shown,named
 0x00063610,Core_UnObj,?MakeUniqueObjectName@UObject@@CA?AVFName@@PAV1@PAVUClass@@@Z,UObject_MakeUniqueObjectName,UObject_Rename,not shown,keeps its label
 0x000637e0,,??6@YAAAVFArchive@@AAV0@AAVFCompactIndex@@@Z,,UArrayProperty_SerializeItem,not shown,no stock name
 0x00064b40,,Core+0x46ba0,,UObject_LoadLocalized,not shown,no stock name
 0x00064f00,,?LoadLocalized@UObject@@QAEXXZ,UObject_LoadLocalized,UObject_LanguageChange,same,named
 0x000663f0,Core_UnObj,?BeginLoad@UObject@@SAXXZ,UObject_BeginLoad,ULinkerLoad_CreateImport,not shown,keeps its label
 0x000669e0,,??0UTextBuffer@@QAE@PBG@Z,ctor_TextBuffer,UTextBufferFactory_FactoryCreateText,same,named
+0x00066b60,,??0UCommandlet@@QAE@XZ,ctor_Commandlet,UCommandlet_InternalConstructor,same,named
+0x00066cb0,,??0UPackage@@QAE@XZ,ctor_Package,UPackage_InternalConstructor,same,named
 0x00067310,Core_UnObjBas,?GetReferencers@UObject@@SAXPAV1@AAV?$TArray@PAVUObject@@@@@Z,UObject_GetReferencers,UObject_execGetReferencers,not shown,keeps its label
+0x00069a40,,??0UTextBufferFactory@@QAE@XZ,ctor_TextBufferFactory,UTextBufferFactory_InternalConstructor,same,named
 0x0006ce90,Core_UnObj,?StaticConstructObject@UObject@@SAPAV1@PAVUClass@@PAV1@VFName@@K1PAVFOutputDevice@@1@Z,UObject_StaticConstructObject,UObjectProperty_CopyCompleteValue,same,keeps its label
 0x000745a0,,Engine+0xde0e0,,UCacheManager_execIs2003Content,"same, two rounds",no stock name
 0x00075640,,?eventMain@UCommandlet@@QAEHABVFString@@@Z,UCommandlet_eventMain,UCommandlet_Main,same,named
+0x00075fe0,,??0ULinker@@IAE@XZ,ctor_Linker,ULinker_InternalConstructor,not shown,named
 0x00077400,,Core+0x57e60,,UBoolProperty_ImportText,not shown,no stock name
+0x0007b0c0,,??0UProperty@@QAE@XZ,ctor_Property,ctor_StrProperty,same,named
 0x0007d760,,Engine+0x131880,,USkeletalMeshInstance_AnimIsInGroup,"same, two rounds",no stock name
+0x0007d960,,??0UByteProperty@@QAE@XZ,ctor_ByteProperty,UByteProperty_InternalConstructor,same,named
+0x0007da10,,??0UIntProperty@@QAE@XZ,ctor_IntProperty,UIntProperty_InternalConstructor,same,named
+0x0007da40,,??0UPointerProperty@@QAE@XZ,ctor_PointerProperty,UPointerProperty_InternalConstructor,same,named
+0x0007daf0,,??0UBoolProperty@@QAE@XZ,ctor_BoolProperty,UBoolProperty_InternalConstructor,same,named
+0x0007db20,,??0UFloatProperty@@QAE@XZ,ctor_FloatProperty,UFloatProperty_InternalConstructor,same,named
+0x0007db50,,??0UObjectProperty@@QAE@XZ,ctor_ObjectProperty,UObjectProperty_InternalConstructor,same,named
+0x0007db80,,??0UClassProperty@@QAE@XZ,ctor_ClassProperty,UClassProperty_InternalConstructor,same,named
+0x0007dc40,,??0UNameProperty@@QAE@XZ,ctor_NameProperty,UNameProperty_InternalConstructor,same,named
+0x0007dcf0,,??0UFixedArrayProperty@@QAE@XZ,ctor_FixedArrayProperty,UFixedArrayProperty_InternalConstructor,same,named
+0x0007dda0,,??0UArrayProperty@@QAE@XZ,ctor_ArrayProperty,UArrayProperty_InternalConstructor,same,named
+0x0007ddd0,,??0UMapProperty@@QAE@XZ,ctor_MapProperty,UMapProperty_InternalConstructor,same,named
+0x0007de80,,??0UStructProperty@@QAE@XZ,ctor_StructProperty,UStructProperty_InternalConstructor,same,named
+0x0007df30,,??0UDelegateProperty@@QAE@XZ,ctor_DelegateProperty,UDelegateProperty_InternalConstructor,same,named
+0x0007eef0,ctor_new,??0USystem@@QAE@XZ,ctor_System,USystem_InternalConstructor,same,keeps its label
 0x000801e0,,?FinishLog@AFileLog@@QAEXXZ,AFileLog_FinishLog,AFileLog_Destroy,same,named
+0x00080a00,,??0AFileLog@@QAE@XZ,ctor_FileLog,AFileLog_InternalConstructor,not shown,named
+0x00080fe0,,??0AGameStats@@IAE@XZ,ctor_GameStats,AGameStats_InternalConstructor,not shown,named
+0x00081300,,??0ASceneSubtitles@@QAE@XZ,ctor_SceneSubtitles,ASceneSubtitles_InternalConstructor,not shown,named
 0x00081b70,,Engine+0x90fd0,,AxEmitter_PostEditChange,not shown,no stock name
 0x00081cc0,,Engine+0x91b50,,AxEmitter_PostEditChange,not shown,no stock name
 0x000825a0,,Engine+0x91c50,,AxEmitter_Destroy,not shown,no stock name
 0x00082690,,?PreCalc@AxEmitter@@QAEXXZ,AxEmitter_PreCalc,AxEmitter_PostEditChange,not shown,named
-0x00085a30,,Engine+0x919c0,,AActor_GetRootLocation,"same, two rounds",no stock name
+0x00085a30,Cast_USkeletalMeshInstance,Engine+0x919c0,,AActor_GetRootLocation,"same, two rounds",no stock name
 0x00085ef0,Core_UnTemplate,Engine+0x92670,,AxEmitter_Destroy,same,no stock name
+0x00086490,,??0AxEmitter@@QAE@XZ,ctor_xEmitter,AxEmitter_InternalConstructor,not shown,named
+0x00086a90,,??0AxPickUpBase@@QAE@XZ,ctor_xPickUpBase,AxPickUpBase_InternalConstructor,not shown,named
 0x0008a950,,?TransformBy@FBox@@QBE?AV1@ABVFMatrix@@@Z,FBox_TransformBy,UConvexVolume_GetCollisionBoundingBox,not shown,refused: name taken
 0x0008ae20,Core_UnTemplate,Engine+0x97830,,0x0008b0f0,same,no stock name
 0x0008aed0,Core_UnTemplate,Engine+0x978c0,,0x0008b0f0,same,no stock name
 0x0008af80,Core_UnTemplate,Engine+0x97950,,0x0008b0f0,same,no stock name
 0x0008b030,Core_UnTemplate,Engine+0x979e0,,0x0008b0f0,same,no stock name
 0x0008b0f0,,Engine+0x97ae0,,AxProcMesh_Destroy,same,no stock name
+0x0008b160,,??0AxProcMesh@@QAE@XZ,ctor_xProcMesh,AxProcMesh_InternalConstructor,not shown,named
 0x0008c3b0,,?CacheBlockers@AxWeatherEffect@@QAEXXZ,AxWeatherEffect_CacheBlockers,AxWeatherEffect_PostEditLoad,not shown,named
 0x0008c4b0,,?PreCalc@AxWeatherEffect@@QAEXXZ,AxWeatherEffect_PreCalc,AxWeatherEffect_PostEditLoad,same,named
+0x0008d7d0,,??0AxWeatherEffect@@QAE@XZ,ctor_xWeatherEffect,AxWeatherEffect_InternalConstructor,not shown,named
 0x0008fc80,,Engine+0x9d970,,UStaticMesh_Destroy,not shown,no stock name
+0x000942b0,,??0AKActor@@QAE@XZ,ctor_KActor,AKActor_InternalConstructor,not shown,named
+0x00094350,,??0AKConstraint@@QAE@XZ,ctor_KConstraint,AKConstraint_InternalConstructor,not shown,named
+0x00094370,,??0AKCarWheelJoint@@QAE@XZ,ctor_KCarWheelJoint,AKCarWheelJoint_InternalConstructor,not shown,named
+0x00094410,,??0AKConeLimit@@QAE@XZ,ctor_KConeLimit,AKConeLimit_InternalConstructor,not shown,named
+0x000944b0,,??0AKHinge@@QAE@XZ,ctor_KHinge,AKHinge_InternalConstructor,not shown,named
+0x00094550,,??0AKBSJoint@@IAE@XZ,ctor_KBSJoint,AKBSJoint_InternalConstructor,not shown,named
 0x0009d550,,Engine+0xa9170,,AActor_execKEnableCollision,not shown,no stock name
 0x0009d590,,Engine+0xa9210,,AActor_execKDisableCollision,not shown,no stock name
 0x0009dfe0,,Core+0x361b0,,ULinkerLoad_DetachLazyLoader,"same, two rounds",no stock name
@@ -124,22 +188,107 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x000a0f10,,?KAddImpulse@AActor@@QAEXVFVector@@0VFName@@@Z,AActor_KAddImpulse,AActor_execKAddImpulse,not shown,named
 0x000a20f0,,?KDrawRigidBodyState@AActor@@QAEXPAU_FKRigidBodyState@@H@Z,AActor_KDrawRigidBodyState,AActor_execKDrawRigidBodyState,not shown,named
 0x000a2760,,?CalcContactRegion@UKarmaParamsCollision@@QAEXXZ,UKarmaParamsCollision_CalcContactRegion,UKarmaParamsCollision_execCalcContactRegion,not shown,named
+0x000a3740,,??0UKarmaParamsCollision@@QAE@XZ,ctor_KarmaParamsCollision,UKarmaParamsCollision_InternalConstructor,same,named
+0x000a6ee0,,??0AKVehicle@@QAE@XZ,ctor_KVehicle,AKVehicle_InternalConstructor,not shown,named
+0x000a6f80,,??0AKRepulsor@@QAE@XZ,ctor_KRepulsor,AKRepulsor_InternalConstructor,not shown,named
+0x000a7020,,??0AKTire@@QAE@XZ,ctor_KTire,AKTire_InternalConstructor,not shown,named
+0x000a7150,,??0UKarmaParams@@QAE@XZ,ctor_KarmaParams,UKarmaParams_InternalConstructor,same,named
+0x000a7170,,??0UKarmaParamsSkel@@IAE@XZ,ctor_KarmaParamsSkel,UKarmaParamsSkel_InternalConstructor,same,named
+0x000a7220,,??0UKarmaParamsRBFull@@IAE@XZ,ctor_KarmaParamsRBFull,UKarmaParamsRBFull_InternalConstructor,same,named
+0x000a7380,,??0UKMeshProps@@QAE@XZ,ctor_KMeshProps,UKMeshProps_InternalConstructor,same,named
 0x000aa3c0,Engine_KSkeletal,Engine+0xb4950,,USkeletalMeshInstance_Destroy,not shown,no stock name
+0x000bd3c0,,??0UNullRenderDevice@@QAE@XZ,ctor_NullRenderDevice,UNullRenderDevice_InternalConstructor,same,named
+0x000c3d80,,??0UReachSpec@@QAE@XZ,ctor_ReachSpec,UReachSpec_InternalConstructor,same,named
 0x000c4b10,,?IsAnimating@AActor@@QBEHH@Z,AActor_IsAnimating,AActor_StartAnimPoll,same,named
 0x000c5400,,?DetachFromBone@AActor@@QAEHPAV1@@Z,AActor_DetachFromBone,AActor_execDetachFromBone,not shown,named
 0x000c6f80,,?ClearRenderData@AActor@@QAEXXZ,AActor_ClearRenderData,AZoneInfo_PostEditChange,not shown,named
 0x000c7e40,,?SetStaticMesh@AActor@@QAEXPAVUStaticMesh@@@Z,AActor_SetStaticMesh,AActor_execSetStaticMesh,not shown,named
 0x000c7ec0,,?SetDrawType@AActor@@QAEXW4EDrawType@@@Z,AActor_SetDrawType,AActor_execSetDrawType,not shown,named
 0x000d41e0,,?SetCollision@AActor@@QAEXHH@Z,AActor_SetCollision,ADoor_PrePath,not shown,named
+0x000dbb90,,??0ULogEntry@@IAE@XZ,ctor_LogEntry,ULogEntry_InternalConstructor,same,named
+0x000dbc50,,??0ULevelSummary@@QAE@XZ,ctor_LevelSummary,ULevelSummary_InternalConstructor,same,named
+0x000dc840,,??0AInterpolationPoint@@QAE@XZ,ctor_InterpolationPoint,AInterpolationPoint_InternalConstructor,not shown,named
+0x000dc900,,??0AAmbientSound@@QAE@XZ,ctor_AmbientSound,AAmbientSound_InternalConstructor,not shown,named
+0x000dc9b0,,??0APolyMarker@@IAE@XZ,ctor_PolyMarker,APolyMarker_InternalConstructor,not shown,named
+0x000dca50,,??0AClipMarker@@IAE@XZ,ctor_ClipMarker,AClipMarker_InternalConstructor,not shown,named
+0x000dcaf0,,??0ATeamInfo@@QAE@XZ,ctor_TeamInfo,ATeamInfo_InternalConstructor,not shown,named
+0x000dcc10,,??0AGameReplicationInfo@@QAE@XZ,ctor_GameReplicationInfo,AGameReplicationInfo_InternalConstructor,not shown,named
+0x000dcec0,,??0ALinkedReplicationInfo@@IAE@XZ,ctor_LinkedReplicationInfo,ALinkedReplicationInfo_InternalConstructor,not shown,named
+0x000dcf60,,??0APlayerReplicationInfo@@QAE@XZ,ctor_PlayerReplicationInfo,APlayerReplicationInfo_InternalConstructor,not shown,named
+0x000dd0f0,,??0AAnnouncerVoice@@IAE@XZ,ctor_AnnouncerVoice,AAnnouncerVoice_InternalConstructor,not shown,named
+0x000dd1e0,,??0AMutator@@IAE@XZ,ctor_Mutator,AMutator_InternalConstructor,not shown,named
+0x000dd2e0,,??0APotentialClimbWatcher@@IAE@XZ,ctor_PotentialClimbWatcher,APotentialClimbWatcher_InternalConstructor,not shown,named
+0x000dd380,,??0AInternetInfo@@IAE@XZ,ctor_InternetInfo,AInternetInfo_InternalConstructor,not shown,named
+0x000dd420,,??0ASavedMove@@IAE@XZ,ctor_SavedMove,ASavedMove_InternalConstructor,not shown,named
+0x000dd540,,??0AZoneInfo@@QAE@XZ,ctor_ZoneInfo,AZoneInfo_InternalConstructor,not shown,named
+0x000dd590,,??0AWarpZoneInfo@@QAE@XZ,ctor_WarpZoneInfo,AWarpZoneInfo_InternalConstructor,not shown,named
+0x000dd6b0,,??0ASkyZoneInfo@@IAE@XZ,ctor_SkyZoneInfo,ASkyZoneInfo_InternalConstructor,not shown,named
+0x000dd750,,??0AGameInfo@@IAE@XZ,ctor_GameInfo,AGameInfo_InternalConstructor,not shown,named
+0x000ddb50,,??0AScout@@QAE@XZ,ctor_Scout,AScout_InternalConstructor,same,named
+0x000ddf40,,??0ABrush@@QAE@XZ,ctor_Brush,ABrush_InternalConstructor,not shown,named
+0x000de020,,??0AVolume@@QAE@XZ,ctor_Volume,AVolume_InternalConstructor,not shown,named
+0x000de0e0,,??0ABlockingVolume@@QAE@XZ,ctor_BlockingVolume,ABlockingVolume_InternalConstructor,not shown,named
+0x000de210,,??0APhysicsVolume@@QAE@XZ,ctor_PhysicsVolume,APhysicsVolume_InternalConstructor,not shown,named
+0x000de230,,??0ALadderVolume@@QAE@XZ,ctor_LadderVolume,ALadderVolume_InternalConstructor,not shown,named
+0x000de2d0,,??0ADefaultPhysicsVolume@@IAE@XZ,ctor_DefaultPhysicsVolume,ADefaultPhysicsVolume_InternalConstructor,not shown,named
+0x000de3f0,,??0APathNode@@QAE@XZ,ctor_PathNode,APathNode_InternalConstructor,not shown,named
+0x000de410,,??0ARoadPathNode@@QAE@XZ,ctor_RoadPathNode,ARoadPathNode_InternalConstructor,not shown,named
+0x000de4b0,,??0AFlyingPathNode@@QAE@XZ,ctor_FlyingPathNode,AFlyingPathNode_InternalConstructor,not shown,named
+0x000de640,,??0ASmallNavigationPoint@@IAE@XZ,ctor_SmallNavigationPoint,ASmallNavigationPoint_InternalConstructor,not shown,named
+0x000de7b0,,??0ALadder@@QAE@XZ,ctor_Ladder,ALadder_InternalConstructor,not shown,named
+0x000de7d0,,??0AAutoLadder@@QAE@XZ,ctor_AutoLadder,AAutoLadder_InternalConstructor,not shown,named
+0x000de870,,??0AWarpZoneMarker@@QAE@XZ,ctor_WarpZoneMarker,AWarpZoneMarker_InternalConstructor,not shown,named
+0x000de910,,??0AAIMarker@@QAE@XZ,ctor_AIMarker,AAIMarker_InternalConstructor,not shown,named
+0x000de9b0,,??0AInventorySpot@@QAE@XZ,ctor_InventorySpot,AInventorySpot_InternalConstructor,not shown,named
+0x000dea50,,??0APlayerStart@@QAE@XZ,ctor_PlayerStart,APlayerStart_InternalConstructor,not shown,named
+0x000deaf0,,??0ATeleporter@@QAE@XZ,ctor_Teleporter,ATeleporter_InternalConstructor,not shown,named
+0x000deba0,,??0AJumpDest@@QAE@XZ,ctor_JumpDest,AJumpDest_InternalConstructor,not shown,named
+0x000dec40,,??0AJumpPad@@QAE@XZ,ctor_JumpPad,AJumpPad_InternalConstructor,not shown,named
+0x000ded60,,??0ADoor@@QAE@XZ,ctor_Door,ADoor_InternalConstructor,not shown,named
+0x000ded80,,??0AAutoDoor@@IAE@XZ,ctor_AutoDoor,AAutoDoor_InternalConstructor,not shown,named
+0x000dee20,,??0ALiftExit@@IAE@XZ,ctor_LiftExit,ALiftExit_InternalConstructor,not shown,named
+0x000deec0,,??0ALiftCenter@@QAE@XZ,ctor_LiftCenter,ALiftCenter_InternalConstructor,not shown,named
+0x000def60,,??0AAvoidMarker@@IAE@XZ,ctor_AvoidMarker,AAvoidMarker_InternalConstructor,not shown,named
+0x000df000,,??0ALineOfSightTrigger@@QAE@XZ,ctor_LineOfSightTrigger,ALineOfSightTrigger_InternalConstructor,not shown,named
+0x000df0a0,,??0ASVehicleTrigger@@QAE@XZ,ctor_SVehicleTrigger,ASVehicleTrigger_InternalConstructor,not shown,named
+0x000df140,,??0ATrigger@@IAE@XZ,ctor_Trigger,ATrigger_InternalConstructor,not shown,named
+0x000df280,,??0APickup@@QAE@XZ,ctor_Pickup,APickup_InternalConstructor,not shown,named
+0x000df370,,??0AAmmo@@IAE@XZ,ctor_Ammo,AAmmo_InternalConstructor,not shown,named
+0x000df410,,??0AAntiPortalActor@@IAE@XZ,ctor_AntiPortalActor,AAntiPortalActor_InternalConstructor,not shown,named
+0x000df530,,??0AInventoryAttachment@@QAE@XZ,ctor_InventoryAttachment,AInventoryAttachment_InternalConstructor,not shown,named
+0x000df550,,??0AWeaponAttachment@@QAE@XZ,ctor_WeaponAttachment,AWeaponAttachment_InternalConstructor,not shown,named
+0x000df5f0,,??0ADamageType@@IAE@XZ,ctor_DamageType,ADamageType_InternalConstructor,not shown,named
+0x000df6f0,,??0ASVehicleFactory@@QAE@XZ,ctor_SVehicleFactory,ASVehicleFactory_InternalConstructor,not shown,named
+0x000df790,,??0AVehiclePart@@IAE@XZ,ctor_VehiclePart,AVehiclePart_InternalConstructor,not shown,named
+0x000df890,,??0AInventory@@QAE@XZ,ctor_Inventory,AInventory_InternalConstructor,not shown,named
+0x000df8e0,,??0AAmmunition@@QAE@XZ,ctor_Ammunition,AAmmunition_InternalConstructor,not shown,named
+0x000df980,,??0APowerups@@QAE@XZ,ctor_Powerups,APowerups_InternalConstructor,not shown,named
+0x000dfa30,,??0AWeapon@@QAE@XZ,ctor_Weapon,AWeapon_InternalConstructor,not shown,named
+0x000dfb10,,??0AProjectile@@QAE@XZ,ctor_Projectile,AProjectile_InternalConstructor,not shown,named
+0x000dfbb0,,??0ADecoration@@QAE@XZ,ctor_Decoration,ADecoration_InternalConstructor,not shown,named
+0x000dfcf0,,??0AVignette@@IAE@XZ,ctor_Vignette,AVignette_InternalConstructor,not shown,named
+0x000dfda0,,??0ANote@@QAE@XZ,ctor_Note,ANote_InternalConstructor,not shown,named
+0x000dfe50,,??0ALight@@QAE@XZ,ctor_Light,ALight_InternalConstructor,not shown,named
+0x000e0100,,??0ALevelInfo@@QAE@XZ,ctor_LevelInfo,ALevelInfo_InternalConstructor,not shown,named
+0x000e06a0,,??0UGameProfile@@IAE@XZ,ctor_GameProfile,UGameProfile_InternalConstructor,not shown,named
+0x000e0820,,??0UManifest@@QAE@XZ,ctor_Manifest,UManifest_InternalConstructor,same,named
+0x000e0b60,,??0ACamera@@QAE@XZ,ctor_Camera,ACamera_InternalConstructor,same,named
+0x000e0eb0,,??0UTextToSpeechAlias@@IAE@XZ,ctor_TextToSpeechAlias,UTextToSpeechAlias_InternalConstructor,same,named
+0x000e1160,,??0UI3DL2Listener@@QAE@XZ,ctor_I3DL2Listener,UI3DL2Listener_InternalConstructor,same,named
 0x000e1330,,?PauseStream@UAudioSubsystem@@QAEHH@Z,UAudioSubsystem_PauseStream,AActor_execPauseStream,not shown,named
 0x000e13c0,,?IsPaused@UAudioSubsystem@@QAEHH@Z,UAudioSubsystem_IsPaused,UStreamInteraction_execIsPaused,not shown,named
 0x000e1430,,?StopStream@UAudioSubsystem@@QAEXHM@Z,UAudioSubsystem_StopStream,AActor_execStopMusic,not shown,named
 0x000e1540,,?StopAllMusic@UAudioSubsystem@@QAEXM@Z,UAudioSubsystem_StopAllMusic,AActor_execStopAllMusic,not shown,named
 0x000e26f0,,?SetVolume@UAudioSubsystem@@QAEHHM@Z,UAudioSubsystem_SetVolume,AActor_execAdjustVolume,not shown,named
 0x000e3ad0,,?GetPeriod@FSoundData@@QAEMXZ,FSoundData_GetPeriod,USound_GetDuration,not shown,named
+0x000e3b90,,??0USound@@QAE@XZ,ctor_Sound,USound_InternalConstructor,same,named
+0x000e4e20,,??0UProceduralSound@@QAE@XZ,ctor_ProceduralSound,UProceduralSound_InternalConstructor,same,named
+0x000e5660,,??0USoundGroup@@QAE@XZ,ctor_SoundGroup,USoundGroup_InternalConstructor,same,named
 0x000e59d0,,?RefreshGroup@USoundGroup@@QAEXH@Z,USoundGroup_RefreshGroup,USoundGroup_PostEditChange,not shown,refused: name taken
 0x000e5a70,,?RefreshGroup@USoundGroup@@QAEXABVFString@@@Z,USoundGroup_RefreshGroup,USoundGroup_PostLoad,not shown,named
 0x000e6170,,Engine+0xecfe0,,UClient_Serialize,not shown,no stock name
+0x000ea830,,??0UParticleEmitter@@QAE@XZ,ctor_ParticleEmitter,UParticleEmitter_InternalConstructor,same,named
+0x000ea850,,??0UBeamEmitter@@QAE@XZ,ctor_BeamEmitter,UBeamEmitter_InternalConstructor,same,named
 0x000f1780,,Engine+0xe38e0,,UCacheManager_Close,not shown,no stock name
 0x000f18c0,,Engine+0xe4110,,UCacheManager_Close,not shown,no stock name
 0x000f1ca0,,?Close@UCacheManager@@IAEXXZ,UCacheManager_Close,UCacheManager_Destroy,same,named
@@ -149,20 +298,53 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x000f85e0,,Engine+0x40940,,UCacheManager_Close,"same, two rounds",no stock name
 0x000f8850,,Engine+0x40b00,,UCacheManager_Close,"same, two rounds",no stock name
 0x000f89c0,,Engine+0x40be0,,UCacheManager_Close,"same, two rounds",no stock name
+0x000f9080,,??0UCacheManager@@IAE@XZ,ctor_CacheManager,UCacheManager_InternalConstructor,same,named
 0x000fbaa0,,?eventRemoveCameraEffect@APlayerController@@QAEXPAVUCameraEffect@@@Z,APlayerController_eventRemoveCameraEffect,USubActionCameraEffect_Update,same,named
 0x000fbad0,,?eventAddCameraEffect@APlayerController@@QAEXPAVUCameraEffect@@K@Z,APlayerController_eventAddCameraEffect,USubActionCameraEffect_Update,same,named
+0x000fbb20,,??0UCameraOverlay@@QAE@XZ,ctor_CameraOverlay,UCameraOverlay_InternalConstructor,same,named
+0x000fca90,,??0UMotionBlur@@QAE@XZ,ctor_MotionBlur,UMotionBlur_InternalConstructor,same,named
 0x000ff8b0,,?SetScreenLight@UCanvas@@QAEXHABVFVector@@VFColor@@M@Z,UCanvas_SetScreenLight,UCanvas_execSetScreenLight,"same, other layout",named
 0x00102ed0,,?DrawScreenActor@UCanvas@@QAEXPAVAActor@@HHM@Z,UCanvas_DrawScreenActor,UCanvas_execDrawScreenActor,not shown,named
+0x00106e90,,??0UCanvas@@IAE@XZ,ctor_Canvas,UCanvas_InternalConstructor,same,named
+0x00108520,,??0UControlChannel@@QAE@XZ,ctor_ControlChannel,UControlChannel_InternalConstructor,same,named
+0x00108600,,??0UFileChannel@@QAE@XZ,ctor_FileChannel,UFileChannel_InternalConstructor,same,named
+0x00109ab0,,??0UActorChannel@@QAE@XZ,ctor_ActorChannel,UActorChannel_InternalConstructor,same,named
+0x0010d090,,??0UVoiceChannel@@QAE@XZ,ctor_VoiceChannel,UVoiceChannel_InternalConstructor,same,named
 0x0010d250,,Engine+0xf7dd0,,UActorChannel_SetClosingFlag,"same, two rounds",no stock name
+0x0010ffa0,,??0UNetConnection@@QAE@XZ,ctor_NetConnection,ctor_TcpipConnection,not shown,refused: name taken
 0x00110f20,,?eventClientSetViewTarget@APlayerController@@QAEXPAVAActor@@@Z,APlayerController_eventClientSetViewTarget,APlayerController_GetViewTarget,same,named
+0x00110f50,,??0UPlayerInput@@IAE@XZ,ctor_PlayerInput,UPlayerInput_InternalConstructor,same,named
+0x00110ff0,,??0UCheatManager@@IAE@XZ,ctor_CheatManager,UCheatManager_InternalConstructor,same,named
 0x00117560,,?LineOfSightTo@AController@@QAEKPAVAActor@@H@Z,AController_LineOfSightTo,AController_execLineOfSightTo,not shown,named
 0x001182f0,,?CheckNoiseHearing@AActor@@QAEXM@Z,AActor_CheckNoiseHearing,AActor_execMakeNoise,not shown,named
+0x00119eb0,,??0UAdminBase@@IAE@XZ,ctor_AdminBase,UAdminBase_InternalConstructor,same,named
+0x0011ab50,,??0UConvexVolume@@QAE@XZ,ctor_ConvexVolume,UConvexVolume_InternalConstructor,same,named
+0x0011b090,,??0UPrimitive@@QAE@XZ,ctor_Primitive,UPrimitive_InternalConstructor,same,named
+0x0011d4b0,,??0UDemoRecDriver@@QAE@XZ,ctor_DemoRecDriver,UDemoRecDriver_InternalConstructor,same,named
+0x0011e510,,??0UDemoRecConnection@@IAE@XZ,ctor_DemoRecConnection,UDemoRecConnection_InternalConstructor,same,named
+0x0011f750,,??0UChannelDownload@@IAE@XZ,ctor_ChannelDownload,UChannelDownload_InternalConstructor,same,named
 0x0012b950,,?Pling@AFluidSurfaceInfo@@QAEXABVFVector@@MM@Z,AFluidSurfaceInfo_Pling,AFluidSurfaceInfo_execPling,not shown,named
 0x0012c0b0,,?Init@AFluidSurfaceInfo@@QAEXXZ,AFluidSurfaceInfo_Init,AFluidSurfaceInfo_PostLoad,not shown,named
 0x0012c790,,?UpdateOscillatorList@AFluidSurfaceInfo@@QAEXXZ,AFluidSurfaceInfo_UpdateOscillatorList,AFluidSurfaceInfo_Tick,not shown,named
 0x0012c850,,?UpdateSimulation@AFluidSurfaceInfo@@QAEXM@Z,AFluidSurfaceInfo_UpdateSimulation,AFluidSurfaceInfo_Tick,not shown,named
 0x0012d440,,?TransformBy@FBox@@QBE?AV1@ABVFCoords@@@Z,FBox_TransformBy,UFluidSurfacePrimitive_PointCheck,not shown,refused: name taken
+0x0012d670,,??0UFluidSurfacePrimitive@@IAE@XZ,ctor_FluidSurfacePrimitive,UFluidSurfacePrimitive_InternalConstructor,same,named
 0x0012d8b0,Core_UnObjBas,Engine+0x118240,,AFluidSurfaceInfo_GetPrimitive,"same, two rounds",no stock name
+0x0012d940,,??0AFluidSurfaceOscillator@@QAE@XZ,ctor_FluidSurfaceOscillator,AFluidSurfaceOscillator_InternalConstructor,not shown,named
+0x0012d9e0,,??0AFluidSurfaceInfo@@IAE@XZ,ctor_FluidSurfaceInfo,AFluidSurfaceInfo_InternalConstructor,not shown,named
+0x0012dcd0,,??0UFont@@QAE@XZ,ctor_Font,UFont_InternalConstructor,same,named
+0x0012e0f0,,Engine+0x3a450,,ctor_Font,"same, two rounds",no stock name
+0x001318a0,,??0UPolys@@QAE@XZ,ctor_Polys,UPolys_InternalConstructor,same,named
+0x00136310,,??0UGameEngine@@QAE@XZ,ctor_GameEngine,UGameEngine_InternalConstructor,not shown,named
+0x00148d70,,??0AMaplistManagerBase@@IAE@XZ,ctor_MaplistManagerBase,AMaplistManagerBase_InternalConstructor,not shown,named
+0x00148e10,,??0APrecacheHack@@IAE@XZ,ctor_PrecacheHack,APrecacheHack_InternalConstructor,not shown,named
+0x001491c0,,??0UCrosshairPack@@IAE@XZ,ctor_CrosshairPack,UCrosshairPack_InternalConstructor,same,named
+0x0014c840,,??0UInput@@QAE@XZ,ctor_Input,UInput_InternalConstructor,not shown,named
+0x0014e8d0,,??0UInteractions@@IAE@XZ,ctor_Interactions,UInteractions_InternalConstructor,same,named
+0x0014e9a0,,??0UInteraction@@QAE@XZ,ctor_Interaction,UInteraction_InternalConstructor,same,named
+0x0014fac0,,??0UBaseGUIController@@QAE@XZ,ctor_BaseGUIController,UBaseGUIController_InternalConstructor,same,named
+0x0014fb90,,??0UConsole@@IAE@XZ,ctor_Console,UConsole_InternalConstructor,not shown,named
+0x001507a0,,??0UInteractionMaster@@QAE@XZ,ctor_InteractionMaster,UInteractionMaster_InternalConstructor,same,named
 0x00155380,,?eventZoneChange@AActor@@QAEXPAVAZoneInfo@@@Z,AActor_eventZoneChange,APhysicsVolume_SetZone,same,named
 0x001553d0,,?eventActorLeaving@AZoneInfo@@QAEXPAVAActor@@@Z,AZoneInfo_eventActorLeaving,APhysicsVolume_SetZone,same,named
 0x00155420,,?eventActorEntered@AZoneInfo@@QAEXPAVAActor@@@Z,AZoneInfo_eventActorEntered,APhysicsVolume_SetZone,same,named
@@ -170,11 +352,49 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x001593a0,Engine_UnLevAct,?GetDefaultPhysicsVolume@ALevelInfo@@QAEPAVAPhysicsVolume@@XZ,ALevelInfo_GetDefaultPhysicsVolume,ALevelInfo_PostNetReceive,not shown,keeps its label
 0x00159490,,?GetPhysicsVolume@ALevelInfo@@QAEPAVAPhysicsVolume@@VFVector@@PAVAActor@@H@Z,ALevelInfo_GetPhysicsVolume,ALevelInfo_execGetPhysicsVolume,not shown,named
 0x0015e260,,?UpdateTerrainArrays@ULevel@@QAEXXZ,ULevel_UpdateTerrainArrays,ATerrainInfo_PostEditChange,not shown,named
+0x00162f10,,??0ULevel@@IAE@XZ,ctor_Level,ULevel_InternalConstructor,not shown,named
+0x00168820,,??0UMesh@@QAE@XZ,ctor_Mesh,UMesh_InternalConstructor,same,named
+0x00168840,,??0UMeshInstance@@QAE@XZ,ctor_MeshInstance,UMeshInstance_InternalConstructor,same,named
+0x00168860,,??0ULodMeshInstance@@QAE@XZ,ctor_LodMeshInstance,ULodMeshInstance_InternalConstructor,same,named
+0x00169270,,??0ULodMesh@@QAE@XZ,ctor_LodMesh,ULodMesh_InternalConstructor,same,named
+0x00169980,,??0UMaterial@@QAE@XZ,ctor_Material,ctor_ParticleMaterial,same,named
+0x0016fdc0,,??0UTexCoordMaterial@@QAE@XZ,ctor_TexCoordMaterial,UTexCoordMaterial_InternalConstructor,same,named
+0x0016fea0,,??0UVertexColor@@IAE@XZ,ctor_VertexColor,UVertexColor_InternalConstructor,same,named
+0x0016ff40,,??0UConstantMaterial@@QAE@XZ,ctor_ConstantMaterial,UConstantMaterial_InternalConstructor,same,named
+0x0016ff60,,??0UFadeColor@@QAE@XZ,ctor_FadeColor,UFadeColor_InternalConstructor,same,named
+0x00170000,,??0UConstantColor@@QAE@XZ,ctor_ConstantColor,UConstantColor_InternalConstructor,same,named
+0x001700b0,,??0UShader@@QAE@XZ,ctor_Shader,UShader_InternalConstructor,same,named
+0x00170170,,??0UModifier@@QAE@XZ,ctor_Modifier,UModifier_InternalConstructor,same,named
+0x00170190,,??0UOpacityModifier@@IAE@XZ,ctor_OpacityModifier,UOpacityModifier_InternalConstructor,same,named
+0x00170230,,??0UFinalBlend@@QAE@XZ,ctor_FinalBlend,UFinalBlend_InternalConstructor,same,named
+0x001702d0,,??0UTexModifier@@QAE@XZ,ctor_TexModifier,UTexModifier_InternalConstructor,same,named
+0x001702f0,,??0UTexCoordSource@@QAE@XZ,ctor_TexCoordSource,UTexCoordSource_InternalConstructor,same,named
+0x00170390,,??0UTexMatrix@@QAE@XZ,ctor_TexMatrix,UTexMatrix_InternalConstructor,same,named
+0x00170440,,??0UTexEnvMap@@QAE@XZ,ctor_TexEnvMap,UTexEnvMap_InternalConstructor,same,named
+0x001704e0,,??0UTexOscillator@@QAE@XZ,ctor_TexOscillator,UTexOscillator_InternalConstructor,same,named
+0x00170500,,??0UTexOscillatorTriggered@@QAE@XZ,ctor_TexOscillatorTriggered,UTexOscillatorTriggered_InternalConstructor,same,named
+0x001705a0,,??0UTexRotator@@QAE@XZ,ctor_TexRotator,UTexRotator_InternalConstructor,same,named
+0x00170670,,??0UTexScaler@@QAE@XZ,ctor_TexScaler,UTexScaler_InternalConstructor,same,named
+0x00170710,,??0UVariableTexPanner@@QAE@XZ,ctor_VariableTexPanner,UVariableTexPanner_InternalConstructor,same,named
+0x001707b0,,??0UTexPanner@@QAE@XZ,ctor_TexPanner,UTexPanner_InternalConstructor,same,named
+0x001707d0,,??0UTexPannerTriggered@@QAE@XZ,ctor_TexPannerTriggered,UTexPannerTriggered_InternalConstructor,same,named
+0x00170870,,??0UColorModifier@@IAE@XZ,ctor_ColorModifier,UColorModifier_InternalConstructor,same,named
+0x00170910,,??0UCombiner@@QAE@XZ,ctor_Combiner,UCombiner_InternalConstructor,same,named
+0x00170de0,,??0UProxyBitmapMaterial@@QAE@XZ,ctor_ProxyBitmapMaterial,UProxyBitmapMaterial_InternalConstructor,same,named
+0x00170fa0,,??0UMaterialSequence@@QAE@XZ,ctor_MaterialSequence,UMaterialSequence_InternalConstructor,same,named
+0x00171050,,??0UMaterialSwitch@@QAE@XZ,ctor_MaterialSwitch,UMaterialSwitch_InternalConstructor,same,named
 0x00171ac0,,?GetPrevAction@FMatineeTools@@QAEPAVUMatAction@@PAVASceneManager@@PAV2@@Z,FMatineeTools_GetPrevAction,ASceneManager_PreparePath,"same, two rounds",named
 0x00171cf0,,?GetSamples@FMatineeTools@@QAEXPAVASceneManager@@PAVUMatAction@@PAV?$TArray@VFVector@@@@@Z,FMatineeTools_GetSamples,ASceneManager_PreparePath,not shown,named
 0x00172dd0,,Engine+0x14c330,,UMeshAnimation_PostLoad,not shown,no stock name
+0x00174660,,??0UMeshEmitter@@QAE@XZ,ctor_MeshEmitter,UMeshEmitter_InternalConstructor,same,named
 0x001769c0,,?BuildBound@UModel@@QAEXXZ,UModel_BuildBound,ABrush_CopyPosRotScaleFrom,not shown,named
+0x0017b300,,??0UModel@@QAE@XZ,ctor_Model,UModel_InternalConstructor,not shown,named
+0x0017c0c0,,??0AMover@@QAE@XZ,ctor_Mover,AMover_InternalConstructor,not shown,named
 0x0017e280,,?SetBaseDistance@ANavigationPoint@@QAEXHM@Z,ANavigationPoint_SetBaseDistance,ANavigationPoint_execSetBaseDistance,"same, two rounds",named
+0x00183730,,??0UNetDriver@@QAE@XZ,ctor_NetDriver,ctor_TcpNetDriver,not shown,named
+0x001839d0,,??0UPackageMapLevel@@QAE@XZ,ctor_PackageMapLevel,UPackageMapLevel_InternalConstructor,same,named
+0x00187400,,??0UPackageCheckInfo@@IAE@XZ,ctor_PackageCheckInfo,UPackageCheckInfo_InternalConstructor,same,named
+0x0018ef10,,??0UParticleMaterial@@IAE@XZ,ctor_ParticleMaterial,UParticleMaterial_InternalConstructor,same,named
 0x00195150,,?IsLocallyControlled@APawn@@QAEHXZ,APawn_IsLocallyControlled,APawn_PlayerControlled,same,named
 0x0019a2d0,Core_UnClass,?Crouch@APawn@@QAEXH@Z,APawn_Crouch,APawn_execForceCrouch,not shown,keeps its label
 0x0019aa00,Core_UnClass,?ReachedDestination@APawn@@QAEHVFVector@@PAVAActor@@@Z,APawn_ReachedDestination,APawn_execReachedDestination,not shown,keeps its label
@@ -185,15 +405,55 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x001a7860,,?Encompasses@AVolume@@QAEHVFVector@@@Z,AVolume_Encompasses,AVolume_execEncompasses,same,named
 0x001b8ad0,,?eventHitWall@AActor@@QAEXVFVector@@PAV1@@Z,AActor_eventHitWall,AActor_SmoothHitWall,same,named
 0x001b8c00,,?eventNotifyHitWall@AController@@QAEKVFVector@@PAVAActor@@@Z,AController_eventNotifyHitWall,APawn_SmoothHitWall,same,named
+0x001ca480,,??0UPlayInfo@@QAE@XZ,ctor_PlayInfo,UPlayInfo_InternalConstructor,same,named
+0x001cb640,,??0UProjectorMaterial@@IAE@XZ,ctor_ProjectorMaterial,UProjectorMaterial_InternalConstructor,same,named
 0x001cbcc0,,?RenderWireframe@AProjector@@QAEXPAVFRenderInterface@@@Z,AProjector_RenderWireframe,AProjector_RenderEditorSelected,not shown,named
+0x001cff80,,??0UProjectorPrimitive@@QAE@XZ,ctor_ProjectorPrimitive,UProjectorPrimitive_InternalConstructor,same,named
+0x001d0c40,,??0AProjector@@QAE@XZ,ctor_Projector,AProjector_InternalConstructor,not shown,named
+0x001ec2a0,,??0UIndexBuffer@@QAE@XZ,ctor_IndexBuffer,UIndexBuffer_InternalConstructor,same,named
+0x001ec7c0,,??0UVertexBuffer@@QAE@XZ,ctor_VertexBuffer,UVertexBuffer_InternalConstructor,same,named
+0x001eca30,,??0UVertexStreamVECTOR@@QAE@XZ,ctor_VertexStreamVECTOR,UVertexStreamVECTOR_InternalConstructor,same,named
+0x001ecb20,,??0UVertexStreamCOLOR@@QAE@XZ,ctor_VertexStreamCOLOR,UVertexStreamCOLOR_InternalConstructor,same,named
+0x001eccf0,,??0UVertexStreamUV@@QAE@XZ,ctor_VertexStreamUV,UVertexStreamUV_InternalConstructor,same,named
+0x001ecea0,,??0UVertexStreamPosNormTex@@QAE@XZ,ctor_VertexStreamPosNormTex,UVertexStreamPosNormTex_InternalConstructor,same,named
+0x001ed0d0,,??0USkinVertexBuffer@@QAE@XZ,ctor_SkinVertexBuffer,USkinVertexBuffer_InternalConstructor,same,named
 0x001f4450,,??0FSolidColorTexture@@QAE@VFColor@@@Z,ctor_FSolidColorTexture,UShadowBitmapMaterial_GetRenderInterface,not shown,named
 0x001f44b0,,Engine+0x1afac0,,UMotionBlur_Destroy,not shown,no stock name
+0x001f5e50,,??0FRawIndexBuffer@@QAE@XZ,ctor_FRawIndexBuffer,ctor_TerrainSector,not shown,named
 0x001f75c0,,??1FCanvasUtil@@QAE@XZ,,UCanvas_Destroy,not shown,no stock name
+0x001f7620,,??0FRawColorStream@@QAE@XZ,ctor_FRawColorStream,ctor_StaticMeshInstance,not shown,named
+0x002037f0,,??0UMeshObject@@IAE@XZ,ctor_MeshObject,UMeshObject_InternalConstructor,same,named
 0x00204650,,?GetTotalSceneTime@ASceneManager@@QAEMXZ,ASceneManager_GetTotalSceneTime,ASceneManager_execGetTotalSceneTime,not shown,named
 0x00209390,,?SetSceneStartTime@ASceneManager@@QAEXXZ,ASceneManager_SetSceneStartTime,ASceneManager_PreparePath,not shown,named
 0x0020a6c0,,?PreparePath@ASceneManager@@QAEXXZ,ASceneManager_PreparePath,ASceneManager_PostEditChange,"same, two rounds",named
+0x0020b420,,??0USubActionSubTitle@@QAE@XZ,ctor_SubActionSubTitle,USubActionSubTitle_InternalConstructor,same,named
+0x0020b4c0,,??0USubActionSceneSpeed@@QAE@XZ,ctor_SubActionSceneSpeed,USubActionSceneSpeed_InternalConstructor,same,named
+0x0020b560,,??0USubActionGameSpeed@@QAE@XZ,ctor_SubActionGameSpeed,USubActionGameSpeed_InternalConstructor,same,named
+0x0020b600,,??0USubActionOrientation@@QAE@XZ,ctor_SubActionOrientation,USubActionOrientation_InternalConstructor,not shown,named
+0x0020b6f0,,??0USubActionCameraShake@@QAE@XZ,ctor_SubActionCameraShake,USubActionCameraShake_InternalConstructor,same,named
+0x0020b790,,??0USubActionFOV@@QAE@XZ,ctor_SubActionFOV,USubActionFOV_InternalConstructor,same,named
+0x0020b830,,??0USubActionTrigger@@QAE@XZ,ctor_SubActionTrigger,USubActionTrigger_InternalConstructor,same,named
+0x0020b8d0,,??0USubActionFade@@QAE@XZ,ctor_SubActionFade,USubActionFade_InternalConstructor,same,named
+0x0020bcc0,,??0ALookTarget@@IAE@XZ,ctor_LookTarget,ALookTarget_InternalConstructor,not shown,named
+0x0020bd60,,??0ASceneManager@@QAE@XZ,ctor_SceneManager,ASceneManager_InternalConstructor,not shown,named
+0x0020bf30,,??0AMatDemoActor@@IAE@XZ,ctor_MatDemoActor,AMatDemoActor_InternalConstructor,not shown,named
+0x0020bfd0,,??0UMatAction@@QAE@XZ,ctor_MatAction,UMatAction_InternalConstructor,same,named
+0x0020bff0,,??0UActionPause@@IAE@XZ,ctor_ActionPause,UActionPause_InternalConstructor,same,named
+0x0020c0b0,,??0UActionMoveCamera@@IAE@XZ,ctor_ActionMoveCamera,UActionMoveCamera_InternalConstructor,same,named
 0x00212380,,?CanHearSound@AController@@QAEHVFVector@@PAVAActor@@M@Z,AController_CanHearSound,APlayerController_CheckHearSound,not shown,named
+0x00219440,,??0AHUD@@IAE@XZ,ctor_HUD,AHUD_InternalConstructor,not shown,named
 0x00219680,,?eventClientHearSound@APlayerController@@QAEXPAVAActor@@HPAVUSound@@VFVector@@2K@Z,APlayerController_eventClientHearSound,APlayerController_CheckHearSound,same,named
+0x0021aae0,,??0UScriptedTexture@@QAE@XZ,ctor_ScriptedTexture,UScriptedTexture_InternalConstructor,same,named
+0x0021c740,,??0ASecurity@@QAE@XZ,ctor_Security,ASecurity_InternalConstructor,not shown,named
+0x0021ece0,,??0UShadowBitmapMaterial@@QAE@XZ,ctor_ShadowBitmapMaterial,UShadowBitmapMaterial_InternalConstructor,same,named
+0x0021f690,,??0UAnimNotify@@QAE@XZ,ctor_AnimNotify,UAnimNotify_InternalConstructor,same,named
+0x0021f6b0,,??0UAnimNotify_MatSubAction@@QAE@XZ,ctor_AnimNotify_MatSubAction,UAnimNotify_MatSubAction_InternalConstructor,same,named
+0x0021f750,,??0UAnimNotify_Scripted@@QAE@XZ,ctor_AnimNotify_Scripted,UAnimNotify_Scripted_InternalConstructor,same,named
+0x0021f7f0,,??0UAnimNotify_Script@@QAE@XZ,ctor_AnimNotify_Script,UAnimNotify_Script_InternalConstructor,same,named
+0x0021f890,,??0UAnimNotify_LIPSinc@@QAE@XZ,ctor_AnimNotify_LIPSinc,UAnimNotify_LIPSinc_InternalConstructor,same,named
+0x0021f930,,??0UAnimNotify_DestroyEffect@@QAE@XZ,ctor_AnimNotify_DestroyEffect,UAnimNotify_DestroyEffect_InternalConstructor,same,named
+0x0021f9d0,,??0UAnimNotify_Effect@@QAE@XZ,ctor_AnimNotify_Effect,UAnimNotify_Effect_InternalConstructor,same,named
+0x002205e0,,??0UAnimation@@QAE@XZ,ctor_Animation,UAnimation_InternalConstructor,same,named
 0x00220e00,,?GetRootLocation@USkeletalMeshInstance@@QAE?AVFVector@@XZ,USkeletalMeshInstance_GetRootLocation,AActor_execGetRootLocation,same,named
 0x00220e60,,?GetRootRotation@USkeletalMeshInstance@@QAE?AVFRotator@@XZ,USkeletalMeshInstance_GetRootRotation,AActor_execGetRootRotation,"same, other layout",named
 0x00220ec0,,?GetRootRotationDelta@USkeletalMeshInstance@@QAE?AVFRotator@@XZ,USkeletalMeshInstance_GetRootRotationDelta,AActor_execGetRootRotationDelta,same,named
@@ -207,33 +467,78 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x00223cd0,,?GetRootLocationDelta@USkeletalMeshInstance@@QAE?AVFVector@@XZ,USkeletalMeshInstance_GetRootLocationDelta,AActor_execGetRootLocationDelta,not shown,named
 0x00223da0,,?EnableChannelNotify@USkeletalMeshInstance@@QAEHHH@Z,USkeletalMeshInstance_EnableChannelNotify,AActor_execEnableChannelNotify,"same, other layout",named
 0x00225580,,?BlendToAlpha@USkeletalMeshInstance@@QAEXHMM@Z,USkeletalMeshInstance_BlendToAlpha,AActor_execAnimBlendToAlpha,"same, other layout",named
+0x0022ca70,,??0UMeshAnimation@@QAE@XZ,ctor_MeshAnimation,UMeshAnimation_InternalConstructor,not shown,named
 0x00239d90,,Engine+0x4d910,,UMeshAnimation_MoveSequenceByIndex,same,no stock name
+0x00239e20,,??0FAnimMeshVertexStream@@QAE@XZ,ctor_FAnimMeshVertexStream,ctor_VertMesh,not shown,named
+0x0023bb30,,??0UAnimNotify_Sound@@QAE@XZ,ctor_AnimNotify_Sound,UAnimNotify_Sound_InternalConstructor,same,named
 0x0023bfd0,,Engine+0x1e47f0,,UMeshAnimation_MoveSequenceByIndex,not shown,no stock name
 0x0023c110,,Engine+0x849d0,,UMeshAnimation_MoveSequenceByIndex,not shown,no stock name
 0x0023c230,,Engine+0x1e4850,,UMeshAnimation_MoveSequenceByIndex,not shown,no stock name
 0x0023c330,,Engine+0x829f0,,UMeshAnimation_MoveSequenceByIndex,not shown,no stock name
+0x0023d170,,??0USkeletalMeshInstance@@QAE@XZ,ctor_SkeletalMeshInstance,USkeletalMeshInstance_InternalConstructor,not shown,named
+0x0023d650,,??0USkeletalMesh@@QAE@XZ,ctor_SkeletalMesh,USkeletalMesh_InternalConstructor,not shown,named
 0x00244120,,Engine+0x3a7a0,,0x00244860,not shown,no stock name
 0x002441f0,,Engine+0x42430,,UMeshAnimation_MoveSequenceByIndex,same,no stock name
 0x00244240,,Engine+0x1e79c0,,UMeshAnimation_MoveSequenceByIndex,not shown,no stock name
 0x00244860,,Engine+0x4c6a0,,UMeshAnimation_MoveSequenceByIndex,same,no stock name
+0x00245520,,??0USparkEmitter@@QAE@XZ,ctor_SparkEmitter,USparkEmitter_InternalConstructor,same,named
+0x00247eb0,,??0USpriteEmitter@@QAE@XZ,ctor_SpriteEmitter,USpriteEmitter_InternalConstructor,same,named
+0x0024b490,,??0UStaticMesh@@QAE@XZ,ctor_StaticMesh,UStaticMesh_InternalConstructor,not shown,named
+0x0024e9b0,,??0AStaticMeshActor@@IAE@XZ,ctor_StaticMeshActor,AStaticMeshActor_InternalConstructor,not shown,named
+0x0024ee40,,??0UStaticMeshInstance@@QAE@XZ,ctor_StaticMeshInstance,UStaticMeshInstance_InternalConstructor,same,named
+0x00263a90,,??0USVehicleWheel@@IAE@XZ,ctor_SVehicleWheel,USVehicleWheel_InternalConstructor,same,named
 0x00264220,,?CalcCoords@ATerrainInfo@@QAEXXZ,ATerrainInfo_CalcCoords,ATerrainInfo_PostEditChange,same,named
 0x00269a40,,?LineCheck@ATerrainInfo@@QAEHAAUFCheckResult@@ABVFVector@@11KH@Z,ATerrainInfo_LineCheck,UTerrainPrimitive_LineCheck,not shown,named
 0x0026a420,,?PointCheck@ATerrainInfo@@QAEHAAUFCheckResult@@ABVFVector@@1H@Z,ATerrainInfo_PointCheck,UTerrainPrimitive_PointCheck,same,named
 0x00271560,,?Update@ATerrainInfo@@QAEXMHHHHH@Z,ATerrainInfo_Update,ATerrainInfo_PostEditChange,not shown,named
+0x00273930,,??0ATerrainInfo@@QAE@XZ,ctor_TerrainInfo,ATerrainInfo_InternalConstructor,not shown,named
 0x00273aa0,,?SetupSectors@ATerrainInfo@@QAEXXZ,ATerrainInfo_SetupSectors,ATerrainInfo_PostEditChange,not shown,named
+0x00275f50,,??0UTerrainPrimitive@@IAE@XZ,ctor_TerrainPrimitive,UTerrainPrimitive_InternalConstructor,same,named
 0x00278730,,Engine+0x5acb0,,ATerrainInfo_PostEditChange,not shown,no stock name
+0x00279210,,??0UTerrainMaterial@@QAE@XZ,ctor_TerrainMaterial,UTerrainMaterial_InternalConstructor,same,named
+0x002792c0,,??0UTerrainSector@@IAE@XZ,ctor_TerrainSector,UTerrainSector_InternalConstructor,same,named
 0x00279650,,Engine+0x88fe0,,ATerrainInfo_PostEditChange,not shown,no stock name
 0x00279fd0,,?FGetHSV@@YA?AVFPlane@@EEE@Z,FGetHSV,AZoneInfo_PostEditChange,not shown,named
 0x0027a420,,?Clear@UTexture@@UAEXK@Z,UTexture_Clear,UFireTexture_Clear,"same, two rounds",named
+0x0027b240,,??0FStaticTexture@@QAE@PAVUTexture@@@Z,ctor_FStaticTexture,ctor_Texture,not shown,named
+0x0027bf00,,??0FStaticCubemap@@QAE@PAVUCubemap@@@Z,ctor_FStaticCubemap,ctor_Cubemap,not shown,named
+0x0027bf60,,??0UPalette@@QAE@XZ,ctor_Palette,UPalette_InternalConstructor,same,named
+0x0027e3b0,,??0UTexture@@QAE@XZ,ctor_Texture,UTexture_InternalConstructor,same,named
+0x0027e7a0,,??0UCubemap@@QAE@XZ,ctor_Cubemap,UCubemap_InternalConstructor,same,named
 0x002805c0,Engine_UnTrace,?PointRegion@UModel@@QBE?AUFPointRegion@@PAVAZoneInfo@@VFVector@@@Z,UModel_PointRegion,APhysicsVolume_SetZone,not shown,keeps its label
 0x00283750,,?ResetTrail@UTrailEmitter@@QAEXXZ,UTrailEmitter_ResetTrail,UTrailEmitter_execResetTrail,not shown,named
+0x00284080,,??0UTrailEmitter@@QAE@XZ,ctor_TrailEmitter,UTrailEmitter_InternalConstructor,same,named
+0x00285ac0,,??0FURL@@QAE@PBG@Z,ctor_FURL,ctor_DemoRecDriver,not shown,named
+0x0028f0f0,,??0UVertMeshInstance@@QAE@XZ,ctor_VertMeshInstance,UVertMeshInstance_InternalConstructor,same,named
+0x0028f1e0,,??0UVertMesh@@QAE@XZ,ctor_VertMesh,UVertMesh_InternalConstructor,same,named
+0x0028faa0,,??0APlayerChatManager@@IAE@XZ,ctor_PlayerChatManager,APlayerChatManager_InternalConstructor,not shown,named
+0x0028fb40,,??0AVoiceChatRoom@@IAE@XZ,ctor_VoiceChatRoom,AVoiceChatRoom_InternalConstructor,not shown,named
+0x0028fd40,,??0AVoiceChatReplicationInfo@@QAE@XZ,ctor_VoiceChatReplicationInfo,AVoiceChatReplicationInfo_InternalConstructor,not shown,named
+0x00290a70,,??0ADecoVolumeObject@@IAE@XZ,ctor_DecoVolumeObject,ADecoVolumeObject_InternalConstructor,not shown,named
+0x00290b10,,??0ADecorationList@@IAE@XZ,ctor_DecorationList,ADecorationList_InternalConstructor,not shown,named
+0x00290db0,,??0USpline@@QAE@XZ,ctor_Spline,USpline_InternalConstructor,same,named
+0x00292340,,??0UStreamBase@@IAE@XZ,ctor_StreamBase,UStreamBase_InternalConstructor,same,named
 0x002954b0,,?LoadID3Tag@UStream@@QAEHXZ,UStream_LoadID3Tag,UStream_execLoadID3Tag,not shown,named
+0x00295e80,,??0UStreamInterface@@QAE@XZ,ctor_StreamInterface,UStreamInterface_InternalConstructor,same,named
+0x00295f30,,??0UStreamInteraction@@QAE@XZ,ctor_StreamInteraction,UStreamInteraction_InternalConstructor,same,named
+0x00297930,,??0UStream@@QAE@XZ,ctor_Stream,UStream_InternalConstructor,same,named
+0x00297c70,,??0UStreamTag@@QAE@XZ,ctor_StreamTag,UStreamTag_InternalConstructor,same,named
+0x002b3b30,,??0UD3DRenderDevice@@QAE@XZ,ctor_D3DRenderDevice,UD3DRenderDevice_InternalConstructor,not shown,named
+0x002c6880,,??0AInternetLink@@QAE@XZ,ctor_InternetLink,AInternetLink_InternalConstructor,not shown,named
 0x002c7d50,,?Init@AServerQueryClient@@QAEXXZ,AServerQueryClient_Init,AServerQueryClient_execNetworkError,same,named
 0x002c8c70,,Engine+0x40a20,,UCacheManager_Close,"same, two rounds",no stock name
+0x002c9420,,??0AMasterServerLink@@QAE@XZ,ctor_MasterServerLink,AMasterServerLink_InternalConstructor,not shown,named
+0x002c94c0,,??0AServerQueryClient@@QAE@XZ,ctor_ServerQueryClient,AServerQueryClient_InternalConstructor,not shown,named
+0x002c94e0,,??0AMasterServerClient@@QAE@XZ,ctor_MasterServerClient,AMasterServerClient_InternalConstructor,not shown,named
 0x002cbc80,,IpDrv+0xd4c0,,AServerQueryClient_Init,not shown,no stock name
+0x002cdd20,,??0AMasterServerGameStats@@IAE@XZ,ctor_MasterServerGameStats,AMasterServerGameStats_InternalConstructor,not shown,named
+0x002ce2f0,,??0AMasterServerUplink@@QAE@XZ,ctor_MasterServerUplink,AMasterServerUplink_InternalConstructor,not shown,named
+0x002d1480,,??0ATcpLink@@QAE@XZ,ctor_TcpLink,ATcpLink_InternalConstructor,same,named
+0x002d7c60,,??0AUdpLink@@QAE@XZ,ctor_UdpLink,AUdpLink_InternalConstructor,same,named
 0x002e05e0,,?MoveIcePosition@UIceTexture@@AAEXM@Z,UIceTexture_MoveIcePosition,UIceTexture_RenderIce,not shown,named
 0x002e08b0,,?WaterRedrawDrops@UWaterTexture@@QAEXXZ,UWaterTexture_WaterRedrawDrops,UWaveTexture_ConstantTimeTick,not shown,named
 0x002e1130,,?AddDrop@UWaterTexture@@AAEXHH@Z,UWaterTexture_AddDrop,UWaterTexture_Click,not shown,named
+0x002e1a80,,Fire+0x2920,,ctor_FireTexture,not shown,no stock name
 0x002e1b70,,?AddSpark@UFireTexture@@AAEXHH@Z,UFireTexture_AddSpark,UFireTexture_FirePaint,not shown,named
 0x002e2480,,?CloseSpark@UFireTexture@@AAEXHH@Z,UFireTexture_CloseSpark,UFireTexture_FirePaint,"same, two rounds",named
 0x002e24d0,,?DeleteSparks@UFireTexture@@AAEXHHH@Z,UFireTexture_DeleteSparks,UFireTexture_FirePaint,not shown,named
@@ -248,7 +553,47 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x002e6100,,?CalculateFluid@UFluidTexture@@QAEXXZ,UFluidTexture_CalculateFluid,UFluidTexture_ConstantTimeTick,not shown,named
 0x002e72f0,,?SetRefractionTable@UWetTexture@@AAEXXZ,UWetTexture_SetRefractionTable,UWetTexture_PostLoad,"same, two rounds",named
 0x002e7510,,?RenderIce@UIceTexture@@AAEXM@Z,UIceTexture_RenderIce,UIceTexture_ConstantTimeTick,same,named
+0x002e81f0,,??0UFireTexture@@QAE@XZ,ctor_FireTexture,UFireTexture_InternalConstructor,same,named
+0x002e8260,,??0UWaterTexture@@QAE@XZ,ctor_WaterTexture,ctor_WaveTexture,not shown,named
+0x002e8310,,??0UWaveTexture@@QAE@XZ,ctor_WaveTexture,UWaveTexture_InternalConstructor,same,named
+0x002e8330,,??0UFluidTexture@@QAE@XZ,ctor_FluidTexture,UFluidTexture_InternalConstructor,same,named
+0x002e8350,,??0UWetTexture@@QAE@XZ,ctor_WetTexture,UWetTexture_InternalConstructor,same,named
+0x002e8370,,??0UIceTexture@@QAE@XZ,ctor_IceTexture,UIceTexture_InternalConstructor,same,named
+0x002ea990,,??0UGUI@@QAE@XZ,ctor_GUI,UGUI_InternalConstructor,same,named
+0x002eac60,,??0UPropertyManagerBase@@QAE@XZ,ctor_PropertyManagerBase,UPropertyManagerBase_InternalConstructor,same,named
+0x002f3760,,??0UGUIStyles@@QAE@XZ,ctor_GUIStyles,UGUIStyles_InternalConstructor,not shown,named
+0x002f3df0,,??0UGUIComponent@@QAE@XZ,ctor_GUIComponent,UGUIComponent_InternalConstructor,same,named
+0x002f3eb0,,??0UGUIMultiComponent@@QAE@XZ,ctor_GUIMultiComponent,UGUIMultiComponent_InternalConstructor,same,named
+0x002f3f50,,??0UGUIPanel@@QAE@XZ,ctor_GUIPanel,UGUIPanel_InternalConstructor,same,named
+0x002f4020,,??0UGUITabPanel@@IAE@XZ,ctor_GUITabPanel,UGUITabPanel_InternalConstructor,same,named
+0x002f40c0,,??0UGUIPage@@QAE@XZ,ctor_GUIPage,UGUIPage_InternalConstructor,same,named
+0x002f4170,,??0UGUIMenuOption@@QAE@XZ,ctor_GUIMenuOption,UGUIMenuOption_InternalConstructor,same,named
+0x002f4250,,??0UGUIComboBox@@QAE@XZ,ctor_GUIComboBox,UGUIComboBox_InternalConstructor,same,named
+0x002f4300,,??0UGUITabControl@@QAE@XZ,ctor_GUITabControl,UGUITabControl_InternalConstructor,same,named
+0x002f4410,,??0UGUIScrollBarBase@@QAE@XZ,ctor_GUIScrollBarBase,UGUIScrollBarBase_InternalConstructor,same,named
+0x002f45a0,,??0UGUINumericEdit@@QAE@XZ,ctor_GUINumericEdit,UGUINumericEdit_InternalConstructor,same,named
+0x002f4650,,??0UGUIProgressBar@@QAE@XZ,ctor_GUIProgressBar,UGUIProgressBar_InternalConstructor,same,named
+0x002f4720,,??0UGUITitleBar@@QAE@XZ,ctor_GUITitleBar,UGUITitleBar_InternalConstructor,same,named
+0x002f4860,,??0UGUIButton@@QAE@XZ,ctor_GUIButton,UGUIButton_InternalConstructor,same,named
+0x002f4880,,??0UGUITabButton@@QAE@XZ,ctor_GUITabButton,UGUITabButton_InternalConstructor,same,named
+0x002f4c40,,??0UGUIEditBox@@QAE@XZ,ctor_GUIEditBox,UGUIEditBox_InternalConstructor,same,named
+0x002f4d00,,??0UGUICheckBoxButton@@QAE@XZ,ctor_GUICheckBoxButton,UGUICheckBoxButton_InternalConstructor,same,named
+0x002f4da0,,??0UGUISpinnerButton@@QAE@XZ,ctor_GUISpinnerButton,UGUISpinnerButton_InternalConstructor,same,named
+0x002f4f80,,??0UGUILabel@@QAE@XZ,ctor_GUILabel,UGUILabel_InternalConstructor,same,named
+0x002f5040,,??0UGUIImage@@QAE@XZ,ctor_GUIImage,UGUIImage_InternalConstructor,same,named
+0x002f5330,,??0UGUIFont@@IAE@XZ,ctor_GUIFont,UGUIFont_InternalConstructor,same,named
 0x002f98c0,,?ShowProperties@UGUIController@@QAEHPAVUGUIComponent@@@Z,UGUIController_ShowProperties,UGUIController_execSetMoveControl,not shown,named
+0x00300ba0,,??0UGUIController@@QAE@XZ,ctor_GUIController,UGUIController_InternalConstructor,not shown,named
+0x00305980,,??0UGUIMultiColumnListHeader@@QAE@XZ,ctor_GUIMultiColumnListHeader,UGUIMultiColumnListHeader_InternalConstructor,same,named
+0x00305ab0,,??0UGUIListBoxBase@@QAE@XZ,ctor_GUIListBoxBase,UGUIListBoxBase_InternalConstructor,same,named
+0x00305ad0,,??0UGUIScrollTextBox@@IAE@XZ,ctor_GUIScrollTextBox,UGUIScrollTextBox_InternalConstructor,same,named
+0x00305b70,,??0UGUIListBox@@IAE@XZ,ctor_GUIListBox,UGUIListBox_InternalConstructor,same,named
+0x003063e0,,??0UGUIListBase@@QAE@XZ,ctor_GUIListBase,UGUIListBase_InternalConstructor,same,named
+0x00306480,,??0UGUIVertList@@QAE@XZ,ctor_GUIVertList,UGUIVertList_InternalConstructor,same,named
+0x003064a0,,??0UGUIScrollText@@QAE@XZ,ctor_GUIScrollText,UGUIScrollText_InternalConstructor,same,named
+0x003065a0,,??0UGUIHorzList@@QAE@XZ,ctor_GUIHorzList,UGUIHorzList_InternalConstructor,same,named
+0x00306670,,??0UGUIMultiColumnList@@QAE@XZ,ctor_GUIMultiColumnList,UGUIMultiColumnList_InternalConstructor,same,named
+0x00306760,,??0UGUIMultiColumnListBox@@QAE@XZ,ctor_GUIMultiColumnListBox,UGUIMultiColumnListBox_InternalConstructor,same,named
 0x0033e458,_GetLastError@0,import 1071b780,,AInternetLink_execGetLastError,,no stock name
 0x00382290,,Engine+0x269800,,AKConstraint_execKGetConstraintForce,,no stock name
 0x003822d0,,Engine+0x269840,,AKConstraint_execKGetConstraintTorque,,no stock name

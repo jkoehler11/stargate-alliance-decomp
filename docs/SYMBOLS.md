@@ -141,7 +141,7 @@ close. `tools/symbol-extents.py` measures the population over every `.text` row 
 `symbols/xbe_boundaries.csv` (`make symbol-extents`, then `make boundaries`).
 
 <!-- generated:symbol-extents -->
-**728 of the map's 13577 `.text` rows do not end on a terminator: 12878 close on one, and 679 of the rest leave a tail the map never counted** -- read by decoding every row at its own head and classifying its last instruction (`inventory/symbol_extents.csv`).
+**728 of the map's 14073 `.text` rows do not end on a terminator: 13374 close on one, and 679 of the rest leave a tail the map never counted** -- read by decoding every row at its own head and classifying its last instruction (`inventory/symbol_extents.csv`).
 
 **The rule.** A body does not fall out of its own end: what follows a `pop ebp` or an `add esp,0x10` is the same function's epilogue. So a row whose last instruction is not `ret`/`jmp`/`int3` is unfinished, and the tail is measured three ways. **85 rows carry a gap head at their end** -- the head rule's own sweep closes it, so the head's measured size is the tail (**6599 bytes**). **228 more have no head there**, and a decode from the row's own end reaches a terminator with nothing but fill (`0xCC`/`0x90`) between it and the next map row (**2001 bytes**). **300 rows are cut mid-instruction by a size that is a byte count rather than a boundary**: the decode is read across the cut, and the row ends where the completed instruction lands when that is a terminator itself (**9**) or where the run behind it reaches its first terminator (**287**, 3196 bytes). **1** of those cuts are invisible to the truncated decode -- objdump cannot finish the instruction the size cuts, so it re-splits the bytes and the last instruction it reports reaches the row's end -- and the row is read a second time over one more instruction to find the instruction that actually spans the cut. The first terminator closes the run when only fill follows it, when it is a `jmp` -- a tail call, its target code elsewhere -- or when it is a `ret` with a pad of two or `CC` behind it (**40 rows, 1249 bytes**), because only a run of two or more `int3` bounds a body. The code behind a close is not the body's own code, so a close with code behind it is read six ways: **14 rows** end where the next instructions are alignment padding, **6** where they open a body of their own, **5** where they read the same frame -- the shared epilogue an early return jumps into -- and the body runs on to the next close (**1172 bytes**), and **1** where the code behind the `ret` unwinds the row's **own** frame: it pops exactly the registers the row's opening pushed and adds back exactly the bytes it allocated, so the early return's `ret` is not the body's end and the read runs on to the close behind the epilogue (**29 bytes**). **1 more** end where a complete body of its own sits behind the close -- a run that closes on a terminator with fill or a pad behind it inside 64 bytes, so the code is that body's, not the row's -- and **3** where the bytes behind the close are not code at all: a run that holds an instruction no ring-3 program can execute (`in`/`out`, a system-table opcode, objdump's `(bad)`) is a table the row's size overran, and no branch of this body reaches it (**33 bytes**). Together **679 rows and 14300 bytes**: 209 of them grow by one instruction or less (a row that stops on `pop ebp`/`add esp,N` before its own `ret`), and the largest is `0x002a002a`, a 20-byte row continued by 4501 bytes.
 
@@ -170,7 +170,7 @@ close. `tools/symbol-extents.py` measures the population over every `.text` row 
 
 **A size can be too long, and the map says so wherever it runs into the next row.** **9** rows declare a size that crosses the next map row's start, so two rows claim the same bytes; each one's own decode reaches its close before that start and only fill follows it, so the row is **resized down** to where it closes (**1832 bytes** given back) -- the largest is `0x00195830`, 5845 bytes cut to 5186. **0** refuse because a close has code behind it and **0** because no close is reached at all: resizing those would cut a body the map already carries.
 
-**Rows whose next map row starts inside their own body are folds.** 3 rows read forward from their **own head** -- an instruction boundary in front of them (a `pad` or a terminator) and one of three pieces of entry evidence: a measured prologue, a name the build gave them, or a `call`/`jmp` that lands on them -- to the close that ends the body (**999 bytes** past the map's end), and every map row that starts inside that span is interior code of it: **29 rows** drop into the row above, each a `drop` row in `symbols/xbe_boundaries.csv` beside the fold's `resize`. A row inside the span blocks the fold only when **something calls it**: a body is entered by a call or a jump, never by falling through its neighbour's last instruction, so a row inside a linear decode is continuation code unless a call lands on it. **The control is the same read on rows that already close**: from its head, **361 of the 400 rows sampled** land on the map's own end (90.2%), so the read reproduces a size it was not given.
+**Rows whose next map row starts inside their own body are folds.** 3 rows read forward from their **own head** -- an instruction boundary in front of them (a `pad` or a terminator) and one of three pieces of entry evidence: a measured prologue, a name the build gave them, or a `call`/`jmp` that lands on them -- to the close that ends the body (**999 bytes** past the map's end), and every map row that starts inside that span is interior code of it: **29 rows** drop into the row above, each a `drop` row in `symbols/xbe_boundaries.csv` beside the fold's `resize`. A row inside the span blocks the fold only when **something calls it**: a body is entered by a call or a jump, never by falling through its neighbour's last instruction, so a row inside a linear decode is continuation code unless a call lands on it. **The control is the same read on rows that already close**: from its head, **342 of the 399 rows sampled** land on the map's own end (85.7%), so the read reproduces a size it was not given.
 
 **A gap that holds a fragment holds one body, and that body becomes a row.** 3 holder(s) (`0x00310010`, `0x0039ffd0`, `0x00410010`): the gap's own opening, proved by a decode from it that runs an instruction **across** the fragment's head and closes behind it, which is what separates a holder from the first non-fill byte of a hole. The repair is an `add` row at the opening (**1590 bytes**, the largest `0x0039ffd0` at 1423 bytes), a `drop` for each of the **24 map rows** inside the span it decodes to -- a body is entered by a `call` or a jump, never by falling into the middle of its neighbour's instruction stream, so a row that starts there is interior code -- and a creation row in `symbols/xbe_overrides.csv`, because that file is what `XbePost.java` builds a function from and an `add` alone is a body a fresh import cannot see (U37).
 
@@ -366,63 +366,63 @@ and 17 bytes) are heads now, at exactly those sizes, because all three open `8b 
 | measure | value |
 |---|---|
 | `.text` | `0x00011000`..`0x004190fc` (4227324 bytes) |
-| gaps between map rows / bytes they cover | 11514 / 511161 (4068 gaps under 8 bytes) |
-| heads the pad-before + prologue rule finds | 2181 |
-| ...decode to a body / are a 1-2 instruction island | 1867 / 238 |
+| gaps between map rows / bytes they cover | 12001 / 497145 (4632 gaps under 8 bytes) |
+| heads the pad-before + prologue rule finds | 1690 |
+| ...decode to a body / are a 1-2 instruction island | 1381 / 233 |
 | ...refused (`no-close` / `undecoded`) | 35 / 41 |
-| bytes the bodies cover | 248931 (49.0% of the gap bytes) |
-| runs holding an inner strong opening (a branch rejoins it, so it stays merged) | 1127 in 941 runs |
-| bodies a split ends (a terminator no branch in the run targets) | 189 |
+| bytes the bodies cover | 235156 (47.0% of the gap bytes) |
+| runs holding an inner strong opening (a branch rejoins it, so it stays merged) | 653 in 471 runs |
+| bodies a split ends (a terminator no branch in the run targets) | 187 |
 | bodies in a generated family (`register-once` / `_atexit`) | 0 / 0 |
-| named by a dword outside `.text` | 794 |
+| named by a dword outside `.text` | 782 |
 | ...of those, in a class-table slot (360 bodies; 724 tables, 2 of them class-named) | 352 |
 | named by an `E8`/`E9` branch | 65 |
-| named by a `68` push | 717 |
-| named by any channel / by none (of them bodies / islands) | 1560 / 545 (474 / 71) |
-| boundaries: the gap's start / fill / a split | 133 / 1859 / 189 |
-| heads a measured opening adds (not in the shared prologue table) / of them decode | 811 / 798 |
+| named by a `68` push | 226 |
+| named by any channel / by none (of them bodies / islands) | 1069 / 545 (474 / 71) |
+| boundaries: the gap's start / fill / a split | 124 / 1379 / 187 |
+| heads a measured opening adds (not in the shared prologue table) / of them decode | 799 / 786 |
 | ...of those, named by no channel | 211 |
-| control: map rows passing the head rule / decoding to their size | 10904 of 13577 / 13500 |
-| ...the two tests apart: both / fill only (prologue miss) / opening only (boundary miss) / neither | 10904 / 430 / 2031 / 212 |
-| ...the same four cells with the shared prologue table alone | 9278 / 2056 / 1823 / 420 |
-| ...of the no-fill rows, the successor of a terminator (what the split arm reads) / of nothing | 1954 / 289 |
-| ...rows the measured openings name that the shared table refuses: behind fill / behind code | 1626 / 208 |
+| control: map rows passing the head rule / decoding to their size | 11384 of 14073 / 13996 |
+| ...the two tests apart: both / fill only (prologue miss) / opening only (boundary miss) / neither | 11384 / 435 / 2043 / 211 |
+| ...the same four cells with the shared prologue table alone | 9746 / 2073 / 1835 / 419 |
+| ...of the no-fill rows, the successor of a terminator (what the split arm reads) / of nothing | 1965 / 289 |
+| ...rows the measured openings name that the shared table refuses: behind fill / behind code | 1638 / 208 |
 | ...whose declared span the split rule reads as two bodies: relative branches alone / with the inline tables | 107 / 28 |
 | ...split points that reading means / of those, entries of a `.text` jump table | 509 / 457 |
 | ...of the rows still cut, a class-table slot names the opening / nothing names it | 0 / 28 |
 | inline jump tables in `.text` (aligned runs of >=3 code addresses) / entries | 144 / 1510 |
 | control: the same rule over `.rdata`, `.data`, XNET, DSOUND (646 head-shaped runs, 3.3 MB of data) | 0 / 0 / 0 / 403 bodies |
-| base rate: a dword outside `.text` names a random gap byte / a map row's start | 31 of 2000 (1.6%) / 631 of 2000 (31.6%) |
+| base rate: a dword outside `.text` names a random gap byte / a map row's start | 26 of 2000 (1.3%) / 663 of 2000 (33.1%) |
 
 | gap | heads | bodies | first head |
 |---|---:|---:|---|
 | `0x004100c9`..`0x00413c40` | 182 | 182 | `0x004100d0` |
 | `0x0040c2c8`..`0x00410010` | 157 | 157 | `0x0040c2c8` |
 | `0x003f28b8`..`0x003f6d70` | 87 | 87 | `0x003f28b8` |
-| `0x000e031f`..`0x000e06a0` | 56 | 56 | `0x000e0320` |
 | `0x003fc208`..`0x00400340` | 47 | 47 | `0x003fc208` |
-| `0x00025b3d`..`0x00025d50` | 33 | 33 | `0x00025b40` |
-| `0x002f5176`..`0x002f5330` | 27 | 27 | `0x002f5180` |
-| `0x000dff86`..`0x000e0100` | 23 | 23 | `0x000dff90` |
+| `0x001f2418`..`0x001f259b` | 23 | 22 | `0x001f2420` |
+| `0x00406338`..`0x00409100` | 15 | 15 | `0x00406338` |
+| `0x00279d38`..`0x00279f50` | 13 | 13 | `0x00279d40` |
+| `0x00011d32`..`0x00012110` | 10 | 10 | `0x00011d40` |
 
 | opening this census adds | map rows it opens | pad-bounded data openings |
 |---|---:|---:|
-| `global-load-eax` | 1090 | 8 |
+| `global-load-eax` | 1091 | 8 |
 | `global-load-ecx` | 79 | 0 |
 | `global-load-edx` | 25 | 0 |
 | `self-return` | 93 | 0 |
-| `getter-disp8` | 158 | 1 |
-| `getter-disp32` | 90 | 0 |
+| `getter-disp8` | 162 | 1 |
+| `getter-disp32` | 92 | 0 |
 | `fpu-arg` | 76 | 0 |
 | `sse-load` | 59 | 0 |
 | `zero-return` | 74 | 1 |
 | `add-reg-imm8` | 26 | 0 |
 | `push-arg` | 33 | 0 |
-| `bare-ret` | 31 | 4 |
+| `bare-ret` | 36 | 4 |
 
-360 of the 1867 bodies sit in a class-table slot; 357 of those are in the 232 tables no registration names, and 545 are named by no channel at all: nothing calls them, nothing points at them, and the map has no row for them.
+360 of the 1381 bodies sit in a class-table slot; 357 of those are in the 232 tables no registration names, and 545 are named by no channel at all: nothing calls them, nothing points at them, and the map has no row for them.
 
-The split rule does not hold on the map's own rows the way it holds on the gaps: 107 rows read as two bodies with relative branches alone, and **457 of their 509 openings are entries of the 144 inline jump tables** (`switch` case blocks, reached by an indirect branch no relative read sees) -- so they are one body each, and the rule now consults the table. Over the gap population the same channel names **0 of its 189 split heads**, which is what makes the 189 splits bodies rather than case blocks.
+The split rule does not hold on the map's own rows the way it holds on the gaps: 107 rows read as two bodies with relative branches alone, and **457 of their 509 openings are entries of the 144 inline jump tables** (`switch` case blocks, reached by an indirect branch no relative read sees) -- so they are one body each, and the rule now consults the table. Over the gap population the same channel names **0 of its 187 split heads**, which is what makes the 187 splits bodies rather than case blocks.
 <!-- /generated:gap-heads -->
 
 **What is left is what no channel names.** 279 bodies still sit in a table slot -- **264 of them in the 246

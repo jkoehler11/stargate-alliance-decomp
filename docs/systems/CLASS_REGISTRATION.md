@@ -21,11 +21,11 @@ inbound edge comes from a body that is itself unreachable goes too, so the answe
 not a single in-degree count -- which is what makes `0x0003bd30` dead although it has two callers.
 
 <!-- generated:native-unreachable -->
-**3752 of the image's 19702 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 16909 bodies `symbols/xbox_functions.csv` names plus the 2793 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3331 bodies have no outside edge at all, and 421 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3752 in total (3198 the map names, 554 found only by padding), in 416 runs, 2827 of them carrying a real name and 1847 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
+**3751 of the image's 19784 bodies are unreachable, and the copy the previous note nominated is one of them.** The population is the 17530 bodies `symbols/xbox_functions.csv` names plus the 2254 that start at the image's own `int3` padding and carry no map entry; an edge is a relative `E8` call, a relative `E9` jump, or a dword in any section equal to the start. 3330 bodies have no outside edge at all, and 421 more lose theirs once bodies whose callers are all in that set are followed to a fixpoint -- **3751 in total (3197 the map names, 554 found only by padding), in 415 runs, 2834 of them carrying a real name and 1847 starting on a 4-byte boundary.** Both facts about a start are kept per row: a body the map names at an odd address that nothing references may be a definition Ghidra invented over data, and this measurement does not separate that from dead code.
 
-**The 2827 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 71 a `<Module>_<File>` assert token and 207 another identifier -- and the 554 padding-only bodies carry no name at all, because they have no map row.**
+**The 2834 named dead bodies split by what the name is: 2549 a shipped-library symbol (a C++ mangled name, an `__stdcall` decoration or a C `_name`), 71 a `<Module>_<File>` assert token and 214 another identifier -- and the 554 padding-only bodies carry no name at all, because they have no map row.**
 
-**The unreachable bodies are not scattered: they form 416 runs, and the biggest single run is 359 bodies over 0x49f360-0x4aa5d8, of which 113 start on a 4-byte boundary.** A run is a set of unreachable bodies no more than `0x400` apart; a run that starts and ends inside live code is what a dropped translation unit looks like, and a run whose starts are mostly off a 4-byte boundary is more likely the map's own definitions over data -- which is why each run row carries both numbers.
+**The unreachable bodies are not scattered: they form 415 runs, and the biggest single run is 359 bodies over 0x49f360-0x4aa5d8, of which 113 start on a 4-byte boundary.** A run is a set of unreachable bodies no more than `0x400` apart; a run that starts and ends inside live code is what a dropped translation unit looks like, and a run whose starts are mostly off a 4-byte boundary is more likely the map's own definitions over data -- which is why each run row carries both numbers.
 
 **The nominated pair is a second compilation of the class constructor family, with the State constructor inlined into it.** Read from the bodies themselves:
 
@@ -115,7 +115,7 @@ below).
 | Object | 0x00063a60 | 4 | - | - | - | no-base-call |
 | Object | 0x00073810 | 20 | - | - | - | no-base-call |
 
-522 constructors in the image: 509 read a base class off the last call before their table store (1 of those to a body the shape rule calls a destructor), 9 install the table before any call (the base was inlined), 4 end in a body that installs no class table, and 6 of the recorded calls are not the last call and so are not the base the census implied.
+522 constructors in the image: 510 read a base class off the last call before their table store (1 of those to a body the shape rule calls a destructor), 8 install the table before any call (the base was inlined), 4 end in a body that installs no class table, and 6 of the recorded calls are not the last call and so are not the base the census implied.
 
 **A body can install more than one class table, and the last store is the body's own.** 8 of the 522 rows sit in a body that stores two or more tables (4 distinct bodies). The first store is the table of a base whose constructor the compiler inlined into the derived body; the last store is the table of the class the body builds. So a row whose `table_va` differs from its body's last store (`own` = `no`) records a base class's vtable: **4 row(s)**, and those are the rows the site census cannot name from.
 
@@ -126,7 +126,7 @@ below).
 | 0x002e8260 | ctor_WaterTexture | 0x004cfc88 -> 0x004cfe68 | 0x004cfe68 | WaterTexture | FractalTexture |
 | 0x002e8370 | ctor_IceTexture | 0x004cfc88 -> 0x004d0228 | 0x004d0228 | IceTexture | FractalTexture |
 
-**The registration side agrees on every site it can join.** 491 of the 493 sites record the last store of the body their thunk resolves to; 2 cannot be joined because the census has no constructor row for the body their thunk resolves to (`TextBuffer`, `HTTPDownload`).
+**The registration side agrees on every site it can join.** 492 of the 493 sites record the last store of the body their thunk resolves to; 1 cannot be joined because the census has no constructor row for the body their thunk resolves to (`TextBuffer`).
 <!-- /generated:class-ctor-base -->
 
 ## A constructor body installs two tables, and `0x004cfc88` is neither texture class's own
@@ -841,7 +841,7 @@ deepest common ancestor of those classes over `classes.csv`'s script supers plus
 
 **10 tables have no `E8` caller. On 1 of them the installer body is also absent from the reachability fixpoint (`inventory/native_unreachable.csv`: no `E8`, `E9` or dword in any section names it), so the table and its constructor are an isolated pair; on the other 9 a dword the `E8` scan cannot see still names the body.**
 
-**40 tables have a direct `E8` caller inside a body the symbol map does not cover, and for 16 of them that is the only caller. The gap census names the enclosing body of 2 of those 16 (1 distinct heads: `0x002952d0`), and the other 14 sites land in gaps the pad-and-prologue rule leaves open.**
+**29 tables have a direct `E8` caller inside a body the symbol map does not cover, and for 16 of them that is the only caller. The gap census names the enclosing body of 2 of those 16 (1 distinct heads: `0x002952d0`), and the other 14 sites land in gaps the pad-and-prologue rule leaves open.**
 
 **Of the 58 tables whose installer is destructor-shaped or neither, 10 have callers that carry a `ctor_`/`dtor_` class symbol, and there the callers are the sibling destructors that reset the pointer to this table; 35 are called only from bodies with no class symbol, 7 from a body inside a map gap, 6 have no `E8` caller and 0 have no installer body.**
 <!-- /generated:class-installer-callers -->
@@ -971,7 +971,7 @@ has a measured size. What none of the three is, is a class name: they say which 
 | 0x0051748c | -- | 0x4 | [[esp+0x14]+0x410] | FUN_001e2110 |
 | 0x005174a0 | -- | 0x4 | [ebp+0x34c] | FUN_001e2110 |
 | 0x00517ff0 | -- | 0x4 | [0x7b940c] | FUN_001f1f10 |
-| 0x005181a8 | -- | 0x1c | [[esp+0x14]] | FUN_001f7620 |
+| 0x005181a8 | -- | 0x1c | [[esp+0x14]] | ctor_FRawColorStream |
 | 0x0051b0e4 | -- | 0x4 | [ebp+0x58] | FUN_0023a8f0 |
 | 0x0051bc08 | -- | 0x138 | [[esp+0x14]] | FUN_002382f0 |
 | 0x0051bc10 | -- | 0x138 | [[esp+0x14]] | FUN_00238380 |
@@ -986,7 +986,7 @@ has a measured size. What none of the three is, is a class name: they say which 
 
 **3 are a fixed object in `.data` and 10 a pointer loaded out of a field, so neither is an unnamed temporary.** `mov ecx,0x7ab94c` hands the installer the address of a module singleton: 0x0051707c -> 0x7b53c8, 0x00518080 -> 0x6e7a48, 0x0052352c -> 0x7b74c0. A `mov ecx,[esi+0x1c]` is the pointer *stored* in that field rather than the field itself (the field itself is reached with `lea`, which is how a table installed into an embedded member reads), and 10 tables are installed into an object a field points at.
 
-**A temporary's size is the argument the allocating call is handed, and on the control it is the class's registered `object_size`.** The receiver of an installation into a fresh object is read as `new(<arg>:<callee>)` -- the immediate pushed before the call that returns it -- and joined against `inventory/class_registrations.csv` it agrees on **11 and differs on 0** of the tables whose class a registration names, so the argument is a size. The 78 tables constructed both as a member and as a temporary are a fact about their callers, not a residue, and the size is what separates two classes with the same shape: 0x004c7800 0x30, 0x004c8410 0x8064, 0x004c84d0 0x86c, 0x004c9738 0x84, 0x004c9b50 0x58, 0x004d0470 0x4fb4, 0x004d0474 0x4fb4, 0x004d0480 0x4fb4 and 34 more.
+**A temporary's size is the argument the allocating call is handed, and on the control it is the class's registered `object_size`.** The receiver of an installation into a fresh object is read as `new(<arg>:<callee>)` -- the immediate pushed before the call that returns it -- and joined against `inventory/class_registrations.csv` it agrees on **13 and differs on 0** of the tables whose class a registration names, so the argument is a size. The 78 tables constructed both as a member and as a temporary are a fact about their callers, not a residue, and the size is what separates two classes with the same shape: 0x004c7800 0x30, 0x004c8410 0x8064, 0x004c84d0 0x86c, 0x004c9738 0x84, 0x004c9b50 0x58, 0x004d0470 0x4fb4, 0x004d0474 0x4fb4, 0x004d0480 0x4fb4 and 36 more.
 
 **The 21 `no-direct-call` tables have a channel that is not a call, and a call for most of them.** An installer is also reached by a tail jump (`E9`) or by a dword that holds its address -- a class-table slot, or a `.data` pointer: 8 of 21 have one of the three and 13 have none, which is a statement about *this* scan and not about the image, because a direct `E8` call is a fourth channel it never reads. `inventory/class_installer_callers.csv` scans for it and finds **14 of the 21 called, 9 of them only from a body inside a map gap, 7 with no `E8` and 0 with no installer body at all**. By channel: 6 by a class-table slot (0x004d0d80 slot:0x5045e0+30, 0x004f7070 slot:0x4d1f88+36, 0x0051d300 slot:0x51d260+39, 0x0051d444 slot:0x51d3a0+39); 1 by a tail jump (0x004eaf68 tail:0xbd578); 1 by a dword pointer (0x00523008 ptr:.rdata+0xf6).
 
@@ -3374,7 +3374,7 @@ The modules the `operand-in-row` owners belong to: ?=52 Core=2 head=2 XboxAudio=
 | `0x003da3e0` | 162 | `operand-in-row` | FUN_003da490 | - |
 | `0x003cf2d0` | 129 | `operand-in-row` | FUN_003d0af0 | %d %d %d |
 | `0x003ebf2d` | 102 | `operand-in-row` | __output | - |
-| `0x0002d2e0` | 92 | `table-in-row` | FUN_00035e00 | - |
+| `0x0002d2e0` | 92 | `table-in-row` | UFactory_InitializePrivateStaticClass | - |
 | `0x00382ef0` | 84 | `operand-in-row` | FUN_00382fe0 | - |
 | `0x0008ff90` | 67 | `operand-in-row` | FUN_00090030 | - |
 | `0x0034a161` | 67 | `operand-in-row` | ?Init@COneToOneEncoder@@UAEJXZ | - |
@@ -3386,9 +3386,9 @@ The modules the `operand-in-row` owners belong to: ?=52 Core=2 head=2 XboxAudio=
 | `0x000ad920` | 41 | `operand-in-row` | FUN_0008ded0 | - |
 | ... | | | 434 more | |
 
-**Of the 2105 decoded heads, 474 bodies and 99332 bytes nothing names -- and 71 islands besides.** The census's pointer channel looks for a dword *outside* the section, so a switch table laid behind a body and a `mov eax,<fn>` that hands a pointer to a caller are invisible to it by construction. Read inside, **58** of the 474 are referenced from `.text` -- **54** by an instruction that carries the address and **6** by a data word -- and **416** (47053 bytes) are spelled nowhere in the section at all.
+**Of the 1614 decoded heads, 474 bodies and 99332 bytes nothing names -- and 71 islands besides.** The census's pointer channel looks for a dword *outside* the section, so a switch table laid behind a body and a `mov eax,<fn>` that hands a pointer to a caller are invisible to it by construction. Read inside, **58** of the 474 are referenced from `.text` -- **54** by an instruction that carries the address and **6** by a data word -- and **416** (47053 bytes) are spelled nowhere in the section at all.
 
-**The control is the map's own rows: 467 of its 17034 bodies are spelled inside `.text`, 296 by an operand and 183 by a table word** (2 of them by an operand inside their own span, which is recursion or a self-laid table and counted apart). A row is in the map because something names it -- a symbol, a slot, a `push` -- and half of them also handle their own address in code, so the channel is a floor on this population too. A random gap byte's address is spelled in `.text` **23 of 2000** times (1.1%), and no family below is smaller than that rate.
+**The control is the map's own rows: 963 of its 17530 bodies are spelled inside `.text`, 792 by an operand and 194 by a table word** (2 of them by an operand inside their own span, which is recursion or a self-laid table and counted apart). A row is in the map because something names it -- a symbol, a slot, a `push` -- and half of them also handle their own address in code, so the channel is a floor on this population too. A random gap byte's address is spelled in `.text` **23 of 2000** times (1.1%), and no family below is smaller than that rate.
 
 **11 of the silent bodies are 13 bytes or shorter**, and the heads' own prologue column says what they open on: a `ret`, a `xor eax,eax; ret`, a `mov eax,[ecx+d]`. A short body with no reference anywhere is the shape of a virtual method an unregistered class's table holds, or of a CRT stub reached through a pointer the image spells in a form these four channels do not read.
 
@@ -3880,7 +3880,7 @@ references has no owner to take a name from.
 
 **0 are the continuation of the named row above them**: no padding between the two and the row's last instruction is not a terminator, so the extents are one function's code and the map's size column stops short (0 bytes of it). **74 are a second address of a body the artifacts already hold** -- 20 byte-identical groups of at least 8 bytes, from a 10-address body down to pairs -- and **342 (42418 bytes) are unique**: no twin, no padding-free predecessor, and nothing anywhere in the image that spells their address.
 
-**The population is unreachable by any absolute reference, and the control says the channel works**: the address of **0 of 416** of the population occurs somewhere outside `.text`, against **5224 of 17034** map rows (30.7%) -- and the same read finds a resolving section-relative table entry for **20** of the population against **499 of 17034** map rows (2.9%), of which **0** sit in a run of three consecutive entries resolving into one function. So a relative `switch` table is not the missing channel either: one resolving dword among unrelated bytes is the base rate, not a table.
+**The population is unreachable by any absolute reference, and the control says the channel works**: the address of **0 of 416** of the population occurs somewhere outside `.text`, against **5236 of 17530** map rows (29.9%) -- and the same read finds a resolving section-relative table entry for **20** of the population against **520 of 17530** map rows (3.0%), of which **0** sit in a run of three consecutive entries resolving into one function. So a relative `switch` table is not the missing channel either: one resolving dword among unrelated bytes is the base rate, not a table.
 
 | bytes | what the body does | bodies here | addresses each | one of them |
 |---:|---|---:|---:|---|

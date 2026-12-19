@@ -280,6 +280,7 @@ StaticConstructor,UObject,0x000624d0,1,UObject_StaticConstructor,added
 InitializePrivateStaticClass,UEnum,0x00062bc0,264,UEnum_InitializePrivateStaticClass,named
 InitializePrivateStaticClass,UObject,0x00063100,174,UObject_InitializePrivateStaticClass,named
 GetPrivateStaticClass,UObject,0x00064a80,180,UObject_GetPrivateStaticClass,keeps its label
+constructor,UTextBuffer,0x000669e0,90,ctor_UTextBuffer,keeps its name
 GetPrivateStaticClass,USubsystem,0x00066aa0,180,USubsystem_GetPrivateStaticClass,keeps its label
 constructor,UCommandlet,0x00066b60,120,ctor_UCommandlet,keeps its name
 constructor,UPackage,0x00066cb0,77,ctor_UPackage,keeps its name
@@ -1859,7 +1860,7 @@ Cast,UParticleMaterial,0x002ba530,85,Cast_UParticleMaterial,named
 Cast,UProjectorMaterial,0x002ba590,85,Cast_UProjectorMaterial,named
 InitializePrivateStaticClass,UHTTPDownload,0x002c1690,264,UHTTPDownload_InitializePrivateStaticClass,named
 StaticConstructor,UHTTPDownload,0x002c1890,195,UHTTPDownload_StaticConstructor,added
-constructor,UHTTPDownload,0x002c2650,,ctor_UHTTPDownload,refused: the end is not certain
+constructor,UHTTPDownload,0x002c2650,220,ctor_UHTTPDownload,keeps its name
 GetPrivateStaticClass,UHTTPDownload,0x002c3b70,183,UHTTPDownload_GetPrivateStaticClass,keeps its label
 InternalConstructor,UHTTPDownload,0x002c3cf0,14,UHTTPDownload_InternalConstructor,added
 InitializePrivateStaticClass,AInternetLink,0x002c4540,264,AInternetLink_InitializePrivateStaticClass,named
