@@ -1,0 +1,89 @@
+# Names from the Linux clients of UT2004
+
+The Linux patches of UT2004 contain a client that says it is stripped, but still exports its symbols: 12,178 functions in build 3236, with
+name, address and size. That includes what the Windows DLLs never export: Karma with its copy of qhull, zlib, and the ordinary methods of the
+engine. Build 3236 is also the build the game's engine was cut from (`docs/ENGINE_LINEAGE.md`).
+
+| file | build | compiler | SHA-256 |
+|---|---|---|---|
+| `ut2004-lnxpatch3236-1.tar.bz2` | 3236 | | `231cf888fe50eb99ec80b22e5a4dcc23933ef613b4ed4e8d2455e79618d7d3ce` |
+| its `System/ut2004-bin` | 3236 | GCC 3.2.3 | `abb6f679778f8ef667ad1aaa6b8397548fade29de6dd03f7472d9ef0b44722a6` |
+| `ut2004-lnxpatch3204.tar.bz2` | 3204 | | `b58a732301565824d423005914dbb3927d943b437a3e0c07057515e6af6da9b9` |
+| its `System/ut2004-bin` | 3204 | GCC 2.95.3 | `4c901720fcfc63f4f9d4dbeed7c3c21594d9a45b15397c697ea3b17117395eb6` |
+
+Both were free downloads on `0day.icculus.org/ut2004/` and are gone there. The Internet Archive has them. No file of either patch is in this
+repository. The programs are read, never run.
+
+## How a function is matched
+
+The code is GCC's and the game's is Microsoft's, so no bytes agree. `tools/linux-name-match.py` compares what both compilers keep: offsets
+into structures, numbers, float constants, strings, and which functions call which. It starts from the names both sides have exactly once and
+adds pairs by three rules:
+
+* **global**: each is the other's best partner in the whole program, well ahead of the second best;
+* **order**: the same number of functions lies between two paired neighbours on both sides, and nothing speaks against pairing them in turn;
+* **local**: each is the other's best partner among the few functions between two paired neighbours.
+
+The two builds are matched separately. They come from different compilers, so a wrong pair in one is rarely repeated in the other.
+
+## How far to trust it
+
+The control hides a quarter of the known pairs, four times over, so that each is hidden once, and asks the tool for them. A name is applied if
+both builds agree. If only one has a match, its rule must have at least ten right answers in the control and at most 2% wrong.
+
+A name is a match and not a proof. In the control about one in 130 of the pairs both builds agree on is wrong. A wrong one usually lands on
+a similar function of the same file. `symbols/xbe_overrides.csv` marks each of these names with the builds and rules behind it.
+
+Not applied:
+
+* a template, whose copies for other types look the same;
+* a name another function has, mostly because C++ allows several `Parse`;
+* a class only the Linux build has, such as `USDLClient`. The Xbox has its own class there;
+* a function with a source file label. The module attribution reads the label, so it stays, and the real name is in
+  `inventory/linux_names.csv`;
+* a name that differs from the map. Most are a missing class (`execNormal`) or the C library function a one-line `app` function calls.
+
+<!-- generated:linux-names -->
+| verdict | functions |
+|---|---:|
+| named: both builds | 1038 |
+| source label: both builds | 556 |
+| refused: a template or several names | 298 |
+| refused: 3236 alone, global | 153 |
+| refused: the builds disagree | 122 |
+| refused: 3204 alone, global | 116 |
+| differs from the map: both builds | 88 |
+| refused: 3236 alone, local | 59 |
+| known before | 26 |
+| source label: 3204 alone, global | 26 |
+| source label: 3236 alone, global | 26 |
+| named: 3236 alone, order | 25 |
+| refused: the name is taken | 24 |
+| named: 3204 alone, local | 22 |
+| differs from the map: 3204 alone, global | 11 |
+| differs from the map: 3236 alone, global | 11 |
+| differs from the map: 3236 alone, local | 9 |
+| differs from the map: 3236 alone, order | 9 |
+| refused: a class of the Linux build | 8 |
+| source label: 3236 alone, local | 5 |
+| refused: the parameters of an event | 3 |
+| source label: 3204 alone, local | 3 |
+| named: 3204 alone, order | 2 |
+| source label: 3236 alone, order | 2 |
+| differs from the map: 3204 alone, local | 1 |
+
+| control: known pairs that were hidden | right | wrong |
+|---|---:|---:|
+| 3204 alone, global | 196 | 6 |
+| 3204 alone, local | 74 | 0 |
+| 3204 alone, order | 38 | 0 |
+| 3236 alone, global | 116 | 18 |
+| 3236 alone, local | 76 | 12 |
+| 3236 alone, order | 60 | 1 |
+| both builds | 775 | 6 |
+| the builds disagree | 0 | 23 |
+<!-- /generated:linux-names -->
+
+## Run it
+
+`make linux-names SG1_DUMP=... UT2004_LINUX=...`, with each patch unpacked as `lnx<build>/UT2004-Patch`. `APPLY=1` writes the names.
