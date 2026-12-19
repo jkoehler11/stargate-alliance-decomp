@@ -164,15 +164,15 @@ table_va,slots,installers,named_bodies,bound,family,verdict,evidence
 0x00523394,9,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002a11e0); shared family - (0)
 0x0052352c,15,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002aaae0); shared family - (0)
 0x0052b45c,1,2,ctor_D3DRenderDevice|dtor_D3DRenderDevice,at-least-D3DRenderDevice,,at-least,"ctor 2; stores by 2 bodies (ctor_D3DRenderDevice, dtor_D3DRenderDevice); shared family - (0)"
-0x0052bbf8,65,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002b9bb0); shared family - (0)
+0x0052bbf8,65,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FD3DRenderInterface); shared family - (0)
 0x0052bdb8,16,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002bf8a0); shared family - (0)
 0x0052be38,12,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_002be070, FUN_002c0b80); shared family - (0)"
-0x0052be68,5,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_002be330, FUN_002be3f0); shared family - (0)"
-0x0052be7c,5,2,,,,plain-only,"plain 2; stores by 2 bodies (FUN_002be490, FUN_002be4d0); shared family - (0)"
-0x0052c2b8,5,3,,,,plain-only,"plain 3; stores by 3 bodies (FUN_002bf900, FUN_002bf930, FUN_002c13a0); shared family - (0)"
-0x0052c498,5,3,,,,plain-only,"plain 3; stores by 3 bodies (FUN_002c04d0, FUN_002c0500, FUN_002c1430); shared family - (0)"
-0x0052c76c,5,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002c1090); shared family - (0)
-0x0052c780,5,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002c1100); shared family - (0)
+0x0052be68,5,2,,,,plain-only,"plain 2; stores by 2 bodies (ctor_FD3DResource, dtor_FD3DResource); shared family - (0)"
+0x0052be7c,5,2,,,,plain-only,"plain 2; stores by 2 bodies (ctor_FD3DTexture, dtor_FD3DTexture); shared family - (0)"
+0x0052c2b8,5,3,,,,plain-only,"plain 3; stores by 3 bodies (ctor_FD3DVertexStream, dtor_FD3DDynamicVertexStream, dtor_FD3DVertexStream); shared family - (0)"
+0x0052c498,5,3,,,,plain-only,"plain 3; stores by 3 bodies (ctor_FD3DIndexBuffer, dtor_FD3DDynamicIndexBuffer, dtor_FD3DIndexBuffer); shared family - (0)"
+0x0052c76c,5,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FD3DDynamicVertexStream); shared family - (0)
+0x0052c780,5,1,,,,plain-only,plain 1; stores by 1 bod (ctor_FD3DDynamicIndexBuffer); shared family - (0)
 0x0052cc50,22,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002c3d30); shared family - (0)
 0x0052cefc,7,4,,,,plain-only,"plain 4; stores by 4 bodies (FUN_002c4e90, FUN_002c4ee0, FUN_002c6500, FUN_002c7000); shared family - (0)"
 0x0052d1a0,22,1,,,,plain-only,plain 1; stores by 1 bod (FUN_002c5180); shared family - (0)

@@ -110,10 +110,10 @@ table_va,class,population,resolution,sites,bodies,installer,callers,verdict,chan
 0x00523394,,plain-only,no-direct-call,1,1,FUN_002a11e0,0,no-caller,,,,,,,,,none,1 store site(s); 0 caller(s): -
 0x0052352c,,plain-only,mixed,1,1,FUN_002aaae0,1,static-object,static-object,static:0x7b74c0,,,0x7b74c0,,,,,1 store site(s); 1 caller(s): static:0x7b74c0
 0x0052be38,,plain-only,mixed,2,2,FUN_002be070 FUN_002c0b80,2,both-ways,allocation own-object,new(0x2c:DWORD PTR [eax]) this,,,,0x2c,,,,"2 store site(s); 2 caller(s): new(0x2c:DWORD PTR [eax]),this"
-0x0052be7c,,plain-only,mixed,2,2,FUN_002be490 FUN_002be4d0,3,both-ways,allocation own-object,new(0x60:DWORD PTR [eax]) new(0x60:DWORD PTR [edx]) this,,,,0x60,,,,"2 store site(s); 3 caller(s): new(0x60:DWORD PTR [eax]),new(0x60:DWORD PTR [edx]),this"
-0x0052c498,,plain-only,mixed,3,3,FUN_002c04d0 FUN_002c0500 FUN_002c1430,3,both-ways,allocation own-object,new(0x38:DWORD PTR [eax]) this,,,,0x38,,,,"3 store site(s); 3 caller(s): new(0x38:DWORD PTR [eax]),this"
-0x0052c76c,,plain-only,no-direct-call,1,1,FUN_002c1090,1,both-ways,allocation,new(0x40:DWORD PTR [edx]),,,,0x40,,,,1 store site(s); 1 caller(s): new(0x40:DWORD PTR [edx])
-0x0052c780,,plain-only,no-direct-call,1,1,FUN_002c1100,2,both-ways,allocation,new(0x40:DWORD PTR [edx]),,,,0x40,,,,1 store site(s); 2 caller(s): new(0x40:DWORD PTR [edx])
+0x0052be7c,,plain-only,mixed,2,2,ctor_FD3DTexture dtor_FD3DTexture,3,both-ways,allocation own-object,new(0x60:DWORD PTR [eax]) new(0x60:DWORD PTR [edx]) this,,,,0x60,,,,"2 store site(s); 3 caller(s): new(0x60:DWORD PTR [eax]),new(0x60:DWORD PTR [edx]),this"
+0x0052c498,,plain-only,mixed,3,3,ctor_FD3DIndexBuffer dtor_FD3DIndexBuffer dtor_FD3DDynamicIndexBuffer,3,both-ways,allocation own-object,new(0x38:DWORD PTR [eax]) this,,,,0x38,,,,"3 store site(s); 3 caller(s): new(0x38:DWORD PTR [eax]),this"
+0x0052c76c,,plain-only,no-direct-call,1,1,ctor_FD3DDynamicVertexStream,1,both-ways,allocation,new(0x40:DWORD PTR [edx]),,,,0x40,,,,1 store site(s); 1 caller(s): new(0x40:DWORD PTR [edx])
+0x0052c780,,plain-only,no-direct-call,1,1,ctor_FD3DDynamicIndexBuffer,2,both-ways,allocation,new(0x40:DWORD PTR [edx]),,,,0x40,,,,1 store site(s); 2 caller(s): new(0x40:DWORD PTR [edx])
 0x0052cc50,,plain-only,mixed,1,1,FUN_002c3d30,2,pointer-field,global-pointer own-object,[ebp-0x4] this,,,,,,,,"1 store site(s); 2 caller(s): [ebp-0x4],this"
 0x0052d498,,plain-only,mixed,2,2,FUN_002c6450 FUN_002c64a0,2,pointer-field,allocation global-pointer,[ebp-0x4] new(0x58:DWORD PTR [eax]),,,,0x58,,,,"2 store site(s); 2 caller(s): [ebp-0x4],new(0x58:DWORD PTR [eax])"
 0x0052ef34,,plain-only,mixed,1,1,FUN_002cce10,2,both-ways,own-object stack-object,ebp this,,,,,,,,"1 store site(s); 2 caller(s): ebp,this"

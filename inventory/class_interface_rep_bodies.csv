@@ -679,42 +679,42 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052352c,0x0052352c,13,0x002783d0,FUN_002783d0,6,stub,,,,,,,stub
 0x0052352c,0x0052352c,14,0x002aaee0,,,gap,body,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,0,0x002b5b10,D3DDrv_D3DRenderInterface,266,mapped,,yes,appAssertFailed,,,,mapped-named
-0x0052bbf8,0x0052bbf8,1,0x002b7d50,FD3DRenderInterface_PopState,1168,mapped,,yes,FUN_000574d0 FUN_002bb740 FUN_002bb7f0 FUN_002bb770 FUN_002bb790 FUN_002bb7b0,FUN D3DDrv,PopState stack underflow,,mapped-named
-0x0052bbf8,0x0052bbf8,2,0x002b8310,FD3DRenderInterface_SetRenderTarget,463,mapped,,yes,FUN_002ae2d0 FUN_002be490 D3DDrv_D3DResource _D3DDevice_SetRenderTarget@8,FUN D3DDrv,FD3DTexture,,mapped-named
-0x0052bbf8,0x0052bbf8,3,0x002b81e0,,,gap,body,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,4,0x002bb120,,,outside,,,,,,,outside
+0x0052bbf8,0x0052bbf8,1,0x002b7d50,FD3DRenderInterface_PopState,1168,mapped,,yes,FUN_000574d0 FD3DDeferredState_SetRenderState FD3DDeferredState_SetTransform FD3DDeferredState_SetVertexShader FD3DDeferredState_SetStreamSource FD3DDeferredState_SetIndices,FUN FD3DDeferredState D3DDrv,PopState stack underflow,,mapped-named
+0x0052bbf8,0x0052bbf8,2,0x002b8310,FD3DRenderInterface_SetRenderTarget,463,mapped,,yes,UD3DRenderDevice_GetCachedResource ctor_FD3DTexture D3DDrv_D3DResource _D3DDevice_SetRenderTarget@8,UD3DRenderDevice ctor D3DDrv,FD3DTexture,,mapped-named
+0x0052bbf8,0x0052bbf8,3,0x002b81e0,FD3DRenderInterface_PopRenderTarget,295,mapped,,yes,_D3DDevice_SetRenderTargetFast@12 _D3DDevice_SetRenderTarget@8,,,,mapped-named
+0x0052bbf8,0x0052bbf8,4,0x002bb120,FD3DRenderInterface_GetRenderTarget,18,mapped,,yes,,,,,mapped-named
 0x0052bbf8,0x0052bbf8,5,0x002bb140,,,outside,,,,,,,outside
-0x0052bbf8,0x0052bbf8,6,0x002b53b0,,,outside,,,,,,,outside
-0x0052bbf8,0x0052bbf8,7,0x002b62b0,,,gap,body,,,,,,gap-head
+0x0052bbf8,0x0052bbf8,6,0x002b53b0,FD3DRenderInterface_SetViewport,123,mapped,,yes,_D3DDevice_SetViewport@4,,,,mapped-named
+0x0052bbf8,0x0052bbf8,7,0x002b62b0,FD3DRenderInterface_Clear,212,mapped,,yes,_D3DDevice_Clear@24,,,,mapped-named
 0x0052bbf8,0x0052bbf8,8,0x002b5430,,,gap,body,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,9,0x002b5a80,,,outside,,,,,,,outside
-0x0052bbf8,0x0052bbf8,10,0x002b5a90,,,gap,body,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,11,0x002b84e0,,,gap,no-close,,,,,,gap-head
+0x0052bbf8,0x0052bbf8,9,0x002b5a80,FD3DRenderInterface_SetRenderStateNow,14,mapped,,yes,,,,,mapped-named
+0x0052bbf8,0x0052bbf8,10,0x002b5a90,FD3DRenderInterface_SetVertexShaderConstant,40,mapped,,yes,@D3DDevice_SetVertexShaderConstant1Fast@8 @D3DDevice_SetVertexShaderConstantNotInlineFast@12,,,,mapped-named
+0x0052bbf8,0x0052bbf8,11,0x002b84e0,FD3DRenderInterface_PushHit,658,mapped,,yes,appAssertFailed _D3DDevice_GetRenderTarget2@0 _D3DSurface_LockRect@16 FArray_Realloc _D3DResource_Release@4,FArray,,,mapped-named
 0x0052bbf8,0x0052bbf8,12,0x002b8780,D3DDrv_D3DRenderInterface,829,mapped,,yes,appAssertFailed _D3DDevice_GetRenderTarget2@0 _D3DSurface_LockRect@16 _D3DResource_Release@4,,,,mapped-named
-0x0052bbf8,0x0052bbf8,13,0x002b5450,FD3DRenderInterface_SetCullMode,74,mapped,,yes,FUN_002bb740,FUN,,,mapped-named
+0x0052bbf8,0x0052bbf8,13,0x002b5450,FD3DRenderInterface_SetCullMode,74,mapped,,yes,FD3DDeferredState_SetRenderState,FD3DDeferredState,,,mapped-named
 0x0052bbf8,0x0052bbf8,14,0x002b54a0,,,gap,body,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,15,0x002b5b00,,,gap,island,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,16,0x002b54d0,FD3DRenderInterface_SetAmbientLight,42,mapped,,yes,FUN_002bb740,FUN,,,mapped-named
-0x0052bbf8,0x0052bbf8,17,0x002b9cc0,FD3DRenderInterface_EnableLighting,176,mapped,,yes,FUN_002b98a0 FUN_002bb740,FUN,,,mapped-named
-0x0052bbf8,0x0052bbf8,18,0x002b6390,FD3DRenderInterface_SetLight,1838,mapped,,yes,FUN_003e78e0 FUN_002b5500 FUN_0004eb40 FUN_002bb860,FUN,,,mapped-named
-0x0052bbf8,0x0052bbf8,19,0x002b6ac0,FD3DRenderInterface_SetNPatchTesselation,96,mapped,,yes,FUN_002bb740,FUN,,,mapped-named
-0x0052bbf8,0x0052bbf8,20,0x002b6b20,FD3DRenderInterface_SetDistanceFog,310,mapped,,yes,FUN_002bb740,FUN,,,mapped-named
-0x0052bbf8,0x0052bbf8,21,0x002b5550,FD3DRenderInterface_SetGlobalColor,46,mapped,,yes,FUN_002bb740,FUN,,,mapped-named
-0x0052bbf8,0x0052bbf8,22,0x002b5580,,,gap,body,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,23,0x002b9d70,,,gap,no-close,,,,,,gap-head
+0x0052bbf8,0x0052bbf8,16,0x002b54d0,FD3DRenderInterface_SetAmbientLight,42,mapped,,yes,FD3DDeferredState_SetRenderState,FD3DDeferredState,,,mapped-named
+0x0052bbf8,0x0052bbf8,17,0x002b9cc0,FD3DRenderInterface_EnableLighting,176,mapped,,yes,FD3DRenderInterface_CacheTexture FD3DDeferredState_SetRenderState,FD3DRenderInterface FD3DDeferredState,,,mapped-named
+0x0052bbf8,0x0052bbf8,18,0x002b6390,FD3DRenderInterface_SetLight,1838,mapped,,yes,FUN_003e78e0 FUN_002b5500 FUN_0004eb40 FD3DDeferredState_EnableLight,FUN FD3DDeferredState,,,mapped-named
+0x0052bbf8,0x0052bbf8,19,0x002b6ac0,FD3DRenderInterface_SetNPatchTesselation,96,mapped,,yes,FD3DDeferredState_SetRenderState,FD3DDeferredState,,,mapped-named
+0x0052bbf8,0x0052bbf8,20,0x002b6b20,FD3DRenderInterface_SetDistanceFog,310,mapped,,yes,FD3DDeferredState_SetRenderState,FD3DDeferredState,,,mapped-named
+0x0052bbf8,0x0052bbf8,21,0x002b5550,FD3DRenderInterface_SetGlobalColor,46,mapped,,yes,FD3DDeferredState_SetRenderState,FD3DDeferredState,,,mapped-named
+0x0052bbf8,0x0052bbf8,22,0x002b5580,FD3DRenderInterface_SetTransform,153,mapped,,yes,FD3DDeferredState_SetTransform FUN_00463864,FD3DDeferredState FUN,,,mapped-named
+0x0052bbf8,0x0052bbf8,23,0x002b9d70,FD3DRenderInterface_SetMaterial,1881,mapped,,yes,D3DDrv_D3DRenderInterface Engine_UnMaterial UMaterial_InitializePrivateStaticClass appAssertFailed Cast_UMaterial Core_UnTemplate,D3DDrv Engine UMaterial Cast,Engine,,mapped-named
 0x0052bbf8,0x0052bbf8,24,0x002b95e0,FUN_002b95e0,202,mapped,,no,Cast_UPixelShaderMaterial Cast_UModifier,Cast,,,mapped-unnamed
-0x0052bbf8,0x0052bbf8,25,0x002b5390,,,outside,,,,,,,outside
-0x0052bbf8,0x0052bbf8,26,0x002b5620,,,gap,body,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,27,0x002b5650,,,gap,body,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,28,0x002b57b0,,,gap,island,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,29,0x002b5680,FD3DRenderInterface_SetStencilOp,285,mapped,,yes,FUN_002bb740,FUN,,,mapped-named
-0x0052bbf8,0x0052bbf8,30,0x002b57a0,,,gap,body,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,31,0x002b6c60,FD3DRenderInterface_SetZBias,85,mapped,,yes,FUN_002bb740,FUN,,,mapped-named
-0x0052bbf8,0x0052bbf8,32,0x002b6cc0,FD3DRenderInterface_SetVertexStreams,686,mapped,,yes,FUN_002bb790 UD3DRenderDevice_GetVertexShader FUN_002bb770 FUN_002ae2d0 FUN_002bf900 D3DDrv_D3DResource,FUN UD3DRenderDevice D3DDrv,FD3DVertexStream,,mapped-named
-0x0052bbf8,0x0052bbf8,33,0x002b6f70,FD3DRenderInterface_SetDynamicStream,618,mapped,,yes,FUN_002c1090 D3DDrv_D3DResource FUN_002bb790 UD3DRenderDevice_GetVertexShader FUN_002bb770,FUN D3DDrv UD3DRenderDevice,new,,mapped-named
-0x0052bbf8,0x0052bbf8,34,0x002b71e0,FD3DRenderInterface_SetIndexBuffer,445,mapped,,yes,FUN_002ae2d0 FUN_002c04d0 D3DDrv_D3DResource FUN_002bb7b0,FUN D3DDrv,new,,mapped-named
-0x0052bbf8,0x0052bbf8,35,0x002b73a0,FD3DRenderInterface_SetDynamicIndexBuffer,441,mapped,,yes,FUN_002c1100 D3DDrv_D3DResource FUN_002bb7b0,FUN D3DDrv,new,,mapped-named
-0x0052bbf8,0x0052bbf8,36,0x002b7560,D3DDrv_D3DRenderInterface,1334,mapped,,yes,appAssertFailed FUN_002b5c20 FUN_002bb740 D3DDrv_D3DRenderState FUN_002bc350 _D3DDevice_DrawIndexedVertices@12,FUN D3DDrv,,,mapped-named
+0x0052bbf8,0x0052bbf8,25,0x002b5390,FD3DRenderInterface_IsTargetBackBuffer,32,mapped,,yes,,,,,mapped-named
+0x0052bbf8,0x0052bbf8,26,0x002b5620,FD3DRenderInterface_EnableStencil,38,mapped,,yes,FD3DDeferredState_SetRenderState,FD3DDeferredState,,,mapped-named
+0x0052bbf8,0x0052bbf8,27,0x002b5650,FD3DRenderInterface_EnableZ,47,mapped,,yes,FD3DDeferredState_SetRenderState,FD3DDeferredState,,,mapped-named
+0x0052bbf8,0x0052bbf8,28,0x002b57b0,FD3DRenderInterface_GetPrecacheMode,7,stub,,,,,,,stub
+0x0052bbf8,0x0052bbf8,29,0x002b5680,FD3DRenderInterface_SetStencilOp,285,mapped,,yes,FD3DDeferredState_SetRenderState,FD3DDeferredState,,,mapped-named
+0x0052bbf8,0x0052bbf8,30,0x002b57a0,FD3DRenderInterface_SetPrecacheMode,13,mapped,,yes,,,,,mapped-named
+0x0052bbf8,0x0052bbf8,31,0x002b6c60,FD3DRenderInterface_SetZBias,85,mapped,,yes,FD3DDeferredState_SetRenderState,FD3DDeferredState,,,mapped-named
+0x0052bbf8,0x0052bbf8,32,0x002b6cc0,FD3DRenderInterface_SetVertexStreams,686,mapped,,yes,FD3DDeferredState_SetStreamSource UD3DRenderDevice_GetVertexShader FD3DDeferredState_SetVertexShader UD3DRenderDevice_GetCachedResource ctor_FD3DVertexStream D3DDrv_D3DResource,FD3DDeferredState UD3DRenderDevice ctor D3DDrv,FD3DVertexStream,,mapped-named
+0x0052bbf8,0x0052bbf8,33,0x002b6f70,FD3DRenderInterface_SetDynamicStream,618,mapped,,yes,ctor_FD3DDynamicVertexStream D3DDrv_D3DResource FD3DDeferredState_SetStreamSource UD3DRenderDevice_GetVertexShader FD3DDeferredState_SetVertexShader,ctor D3DDrv FD3DDeferredState UD3DRenderDevice,new,,mapped-named
+0x0052bbf8,0x0052bbf8,34,0x002b71e0,FD3DRenderInterface_SetIndexBuffer,445,mapped,,yes,UD3DRenderDevice_GetCachedResource ctor_FD3DIndexBuffer D3DDrv_D3DResource FD3DDeferredState_SetIndices,UD3DRenderDevice ctor D3DDrv FD3DDeferredState,new,,mapped-named
+0x0052bbf8,0x0052bbf8,35,0x002b73a0,FD3DRenderInterface_SetDynamicIndexBuffer,441,mapped,,yes,ctor_FD3DDynamicIndexBuffer D3DDrv_D3DResource FD3DDeferredState_SetIndices,ctor D3DDrv FD3DDeferredState,new,,mapped-named
+0x0052bbf8,0x0052bbf8,36,0x002b7560,D3DDrv_D3DRenderInterface,1334,mapped,,yes,appAssertFailed FD3DRenderInterface_SetMaterialBlending FD3DDeferredState_SetRenderState D3DDrv_D3DRenderState FD3DInternalState_Commit _D3DDevice_DrawIndexedVertices@12,FD3DRenderInterface FD3DDeferredState D3DDrv FD3DInternalState,,,mapped-named
 0x0052bbf8,0x0052bbf8,37,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
 0x0052bbf8,0x0052bbf8,38,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
 0x0052bbf8,0x0052bbf8,39,0x00018bb0,FUN_00018bb0,5,stub,,,,,,,stub
@@ -723,15 +723,15 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052bbf8,0x0052bbf8,42,0x002983d0,FUN_002983d0,46,mapped,,no,,,,,mapped-unnamed
 0x0052bbf8,0x0052bbf8,43,0x00298400,,,gap,body,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,44,0x002b5860,,,gap,body,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,45,0x002b57c0,,,outside,,,,,,,outside
-0x0052bbf8,0x0052bbf8,46,0x002bb190,FUN_002bb190,126,mapped,,no,FUN_000574d0 FUN_001ebb90 FUN_002b98a0,FUN,CREATING COPY TARGET - RETURNING,,mapped-unnamed
+0x0052bbf8,0x0052bbf8,45,0x002b57c0,FD3DRenderInterface_GetStagesUsed,41,mapped,,yes,,,,,mapped-named
+0x0052bbf8,0x0052bbf8,46,0x002bb190,FD3DRenderInterface_CreateCopyTarget,126,mapped,,yes,FUN_000574d0 FUN_001ebb90 FD3DRenderInterface_CacheTexture,FUN FD3DRenderInterface,CREATING COPY TARGET - RETURNING,,mapped-named
 0x0052bbf8,0x0052bbf8,47,0x002b96b0,,,gap,body,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,48,0x002bb150,,,gap,island,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,49,0x002bb160,,,gap,body,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,50,0x002b9a60,FUN_002b9a60,328,mapped,,no,FUN_000574d0 _D3DDevice_GetBackBuffer2@4 FUN_002b98a0 _D3DDevice_CopyRects@20 _D3DResource_Release@4,FUN,Backbuffer copy target doesnt exist,,mapped-unnamed
-0x0052bbf8,0x0052bbf8,51,0x002bb170,,,outside,,,,,,,outside
-0x0052bbf8,0x0052bbf8,52,0x002bb180,,,gap,island,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,53,0x002b9750,,,gap,body,,,,,,gap-head
+0x0052bbf8,0x0052bbf8,48,0x002bb150,FD3DRenderInterface_GetCopyTarget,7,stub,,,,,,,stub
+0x0052bbf8,0x0052bbf8,49,0x002bb160,FD3DRenderInterface_SetCopyTarget,13,mapped,,yes,,,,,mapped-named
+0x0052bbf8,0x0052bbf8,50,0x002b9a60,FD3DRenderInterface_CopyBackBuffer,328,mapped,,yes,FUN_000574d0 _D3DDevice_GetBackBuffer2@4 FD3DRenderInterface_CacheTexture _D3DDevice_CopyRects@20 _D3DResource_Release@4,FUN FD3DRenderInterface,Backbuffer copy target doesnt exist,,mapped-named
+0x0052bbf8,0x0052bbf8,51,0x002bb170,FD3DRenderInterface_RequestBackBufferCopy,11,mapped,,yes,,,,,mapped-named
+0x0052bbf8,0x0052bbf8,52,0x002bb180,FD3DRenderInterface_IsBackBufferCopyRequested,7,stub,,,,,,,stub
+0x0052bbf8,0x0052bbf8,53,0x002b9750,FD3DRenderInterface_GetBackBufferMaterial,325,mapped,,yes,Engine_UnMaterial UProxyBitmapMaterial_InitializePrivateStaticClass Core_UnObjBas FUN_00085ea0 FUN_00086c50 UTexMatrix_InitializePrivateStaticClass,Engine UProxyBitmapMaterial Core FUN,Engine,,mapped-named
 0x0052bbf8,0x0052bbf8,54,0x00031e70,FUN_00031e70,3,stub,,,,,,,stub
 0x0052bbf8,0x0052bbf8,55,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x0052bbf8,0x0052bbf8,56,0x002b59a0,,,outside,,,,,,,outside
@@ -740,7 +740,7 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052bbf8,0x0052bbf8,59,0x002b5ad0,,,gap,island,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,60,0x002b5ae0,,,gap,island,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,61,0x002b5a70,,,gap,island,,,,,,gap-head
-0x0052bbf8,0x0052bbf8,62,0x002b57f0,,,gap,body,,,,,,gap-head
+0x0052bbf8,0x0052bbf8,62,0x002b57f0,FD3DRenderInterface_AddVertexShaderFlags,42,mapped,,yes,,,,,mapped-named
 0x0052bbf8,0x0052bbf8,63,0x002b5880,,,gap,body,,,,,,gap-head
 0x0052bbf8,0x0052bbf8,64,0x002b5910,,,gap,body,,,,,,gap-head
 0x0052bdb8,0x0052bdb8,0,0x002bdfe0,,,outside,,,,,,,outside
@@ -759,26 +759,26 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x0052bdb8,0x0052bdb8,13,0x002783d0,FUN_002783d0,6,stub,,,,,,,stub
 0x0052bdb8,0x0052bdb8,14,0x0001b760,,,gap,body,,,,,,gap-head
 0x0052bdb8,0x0052bdb8,15,0x002bdff0,,,outside,,,,,,,outside
-0x0052be68,0x0052be68,0,0x002c12e0,FUN_002c12e0,33,mapped,,no,FUN_002be3f0,FUN,,,mapped-unnamed
+0x0052be68,0x0052be68,0,0x002c12e0,deleting_dtor_FD3DResource,33,mapped,,yes,dtor_FD3DResource,dtor,,,mapped-named
 0x0052be68,0x0052be68,1,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x0052be68,0x0052be68,2,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x0052be68,0x0052be68,3,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x0052be68,0x0052be68,4,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
-0x0052be7c,0x0052be7c,0,0x002c1310,FUN_002c1310,33,mapped,,no,FUN_002be4d0,FUN,,,mapped-unnamed
+0x0052be7c,0x0052be7c,0,0x002c1310,deleting_dtor_FD3DTexture,33,mapped,,yes,dtor_FD3DTexture,dtor,,,mapped-named
 0x0052be7c,0x0052be7c,1,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
 0x0052be7c,0x0052be7c,2,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x0052be7c,0x0052be7c,3,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
-0x0052be7c,0x0052be7c,4,0x002bde60,,,gap,body,,,,,,gap-head
-0x0052c2b8,0x0052c2b8,0,0x002c1340,FUN_002c1340,33,mapped,,no,FUN_002bf930,FUN,,,mapped-unnamed
+0x0052be7c,0x0052be7c,4,0x002bde60,FD3DTexture_GetSize,79,mapped,,yes,D3DResource_GetFormatBits,D3DResource,,,mapped-named
+0x0052c2b8,0x0052c2b8,0,0x002c1340,deleting_dtor_FD3DVertexStream,33,mapped,,yes,dtor_FD3DVertexStream,dtor,,,mapped-named
 0x0052c2b8,0x0052c2b8,1,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x0052c2b8,0x0052c2b8,2,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
 0x0052c2b8,0x0052c2b8,3,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
-0x0052c2b8,0x0052c2b8,4,0x002be000,,,gap,island,,,,,,gap-head
-0x0052c498,0x0052c498,0,0x002c13d0,FUN_002c13d0,33,mapped,,no,FUN_002c0500,FUN,,,mapped-unnamed
+0x0052c2b8,0x0052c2b8,4,0x002be000,FD3DVertexStream_GetSize,4,stub,,,,,,,stub
+0x0052c498,0x0052c498,0,0x002c13d0,deleting_dtor_FD3DIndexBuffer,33,mapped,,yes,dtor_FD3DIndexBuffer,dtor,,,mapped-named
 0x0052c498,0x0052c498,1,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x0052c498,0x0052c498,2,0x000171c0,FUN_000171c0,3,stub,,,,,,,stub
 0x0052c498,0x0052c498,3,0x0001b520,FUN_0001b520,3,stub,,,,,,,stub
-0x0052c498,0x0052c498,4,0x002be010,,,gap,island,,,,,,gap-head
+0x0052c498,0x0052c498,4,0x002be010,FD3DIndexBuffer_GetSize,4,stub,,,,,,,stub
 0x0052cefc,0x0052cefc,0,0x002c3d90,,,gap,body,,,,,,gap-head
 0x0052cefc,0x0052cefc,1,0x002c3db0,FUN_002c3db0,12,mapped,,no,,,,0x0052d3e8 0x0052ef14,mapped-unnamed
 0x0052cefc,0x0052cefc,2,0x002c7000,FUN_002c7000,62,mapped,,no,_closesocket@4,,,,mapped-unnamed
@@ -904,4 +904,4 @@ rep_va,family,slot,body_va,body_name,body_size,kind,gap_verdict,named,callees,ca
 0x00564dbc,0x00564dbc,8,0x00386710,FUN_00386710,1,stub,,,,,,,stub
 0x0057534c,0x0057534c,0,0x003e65d8,FUN_003e65d8,28,mapped,,no,??1exception@@UAE@XZ ??3@YAXPAX@Z,,,,mapped-unnamed
 0x0057534c,0x0057534c,1,0x003e65cb,?what@exception@@UBEPBDXZ,13,mapped,,yes,,,,,mapped-named
-census,,905,,,,census,,,,,,152 distinct mapped body(ies); 16 held by two or more representatives,"the 86 owed representatives: gap 312, mapped 175, outside 82, pure 38, stub 298"
+census,,905,,,,census,,,,,,171 distinct mapped body(ies); 16 held by two or more representatives,"the 86 owed representatives: gap 294, mapped 194, outside 76, pure 38, stub 303"

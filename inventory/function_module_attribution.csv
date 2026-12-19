@@ -8406,21 +8406,21 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002a2410,FUN_002a2410,221,(unnamed),(unnamed),none,,,,,
 0x002a24f0,FUN_002a24f0,142,(unnamed),(unnamed),none,,,,,
 0x002a2580,FUN_002a2580,109,(unnamed),(unnamed),none,,,,,
-0x002a25f0,FUN_002a25f0,1663,(unnamed),(unnamed),none,,,,,
+0x002a25f0,FD3DRenderInterface_SetMaterialVertexShader,1663,(other named),(other named),none,,,,,
 0x002a2c70,FD3DRenderInterface_SetShaderMaterial,7664,(other named),(other named),none,,,,,
 0x002a4a80,FD3DRenderInterface_SetSimpleMaterial,1608,(other named),(other named),none,,,,,
 0x002a50d0,FD3DRenderInterface_SetTerrainMaterial,3180,(other named),(other named),none,,,,,
 0x002a5d40,FD3DRenderInterface_SetProjectorMaterial,6530,(other named),(other named),none,,,,,
-0x002a76d0,FUN_002a76d0,4368,(unnamed),(unnamed),none,,,,,
-0x002a8dd0,FUN_002a8dd0,2195,(unnamed),(unnamed),none,,,,,
+0x002a76d0,FD3DRenderInterface_SetPixelShaderMaterial,4368,(other named),(other named),none,,,,,
+0x002a8dd0,FD3DRenderInterface_SetParticleMaterial,2195,(other named),(other named),none,,,,,
 0x002a9680,FUN_002a9680,91,(unnamed),(unnamed),none,,,,,
 0x002a96e0,FUN_002a96e0,59,(unnamed),(unnamed),none,,,,,
 0x002a9720,FUN_002a9720,81,(unnamed),(unnamed),none,,,,,
 0x002a9780,FUN_002a9780,64,(unnamed),(unnamed),none,,,,,
 0x002a97c0,FUN_002a97c0,75,(unnamed),(unnamed),none,,,,,
 0x002a9810,FUN_002a9810,119,(unnamed),(unnamed),none,,,,,
-0x002a9890,FUN_002a9890,194,(unnamed),(unnamed),none,,,,,
-0x002a9960,FUN_002a9960,726,(unnamed),(unnamed),none,,,,,
+0x002a9890,FD3DRenderInterface_SetStageTexture,194,(other named),(other named),none,,,,,
+0x002a9960,FD3DRenderInterface_ApplyFinalBlend,726,(other named),(other named),none,,,,,
 0x002a9c60,FD3DRenderInterface_ApplyTexModifier,1630,(other named),(other named),none,,,,,
 0x002aa300,FUN_002aa300,35,(unnamed),Core,propagated,locality,1,2.00,1.000,0x002aa730
 0x002aa330,FUN_002aa330,49,(unnamed),Core,propagated,locality,1,2.00,1.000,0x002aa730
@@ -8438,44 +8438,45 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002aaa50,Core_UnObjBas,131,Core,Core,assert,,0,,,
 0x002aaae0,FUN_002aaae0,971,(unnamed),Core,propagated,locality,1,2.00,1.000,0x002aaa50
 0x002aaf40,Core_UnTemplate,171,Core,Core,assert,,0,,,
-0x002aaff0,FUN_002aaff0,899,(unnamed),Core,propagated,locality,1,2.00,1.000,0x002aaf40
-0x002ab380,FUN_002ab380,899,(unnamed),Core,propagated,locality,1,2.00,1.000,0x002aaf40
-0x002ab710,FUN_002ab710,899,(unnamed),Core,propagated,locality,1,2.00,1.000,0x002aaf40
-0x002abaa0,FUN_002abaa0,899,(unnamed),(unnamed),none,,,,,
-0x002abe30,FUN_002abe30,902,(unnamed),(unnamed),none,,,,,
-0x002ac1c0,FUN_002ac1c0,899,(unnamed),Core,propagated,locality,1,2.00,1.000,0x002ac8e0
-0x002ac550,FUN_002ac550,899,(unnamed),Core,propagated,locality,1,2.00,1.000,0x002ac8e0
+0x002aaff0,FindBaseMaterial_UVertexColor,899,(other named),Core,propagated,locality,1,2.00,1.000,0x002aaf40
+0x002ab380,FindBaseMaterial_UConstantMaterial,899,(other named),Core,propagated,locality,1,2.00,1.000,0x002aaf40
+0x002ab710,FindBaseMaterial_UBitmapMaterial,899,(other named),Core,propagated,locality,1,2.00,1.000,0x002aaf40
+0x002abaa0,FindBaseMaterial_UCombiner,899,(other named),(other named),none,,,,,
+0x002abe30,FindBaseMaterial_UPixelShaderMaterial,902,(other named),(other named),none,,,,,
+0x002ac1c0,FindBaseMaterial_UTexture,899,(other named),Core,propagated,locality,1,2.00,1.000,0x002ac8e0
+0x002ac550,FindBaseMaterial_UShader,899,(other named),Core,propagated,locality,1,2.00,1.000,0x002ac8e0
 0x002ac8e0,Core_UnTemplate,127,Core,Core,assert,,0,,,
 0x002ac960,FUN_002ac960,546,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002ac8e0
-0x002acb90,FUN_002acb90,4788,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002ac8e0
-0x002ae130,FUN_002ae130,46,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002ae1b0
+0x002acb90,FD3DRenderInterface_HandleCombinedMaterial,4788,(other named),Core,propagated,locality,1,1.00,0.500,0x002ac8e0
+0x002ae130,D3DRenderDevice_GetFormatBits,46,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002ae1b0
 0x002ae1b0,UD3DRenderDevice_InitializePrivateStaticClass,264,D3DDrv,D3DDrv,assert,,0,,,
 0x002ae2c0,UD3DRenderDevice_Destroy,5,D3DDrv,D3DDrv,assert,,0,,,
-0x002ae2d0,FUN_002ae2d0,77,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002ae2c0
-0x002ae320,D3DRenderDevice_vt35,30,D3DDrv,D3DDrv,assert,,0,,,
-0x002ae340,D3DRenderDevice_vt33,15,D3DDrv,D3DDrv,assert,,0,,,
-0x002ae350,D3DRenderDevice_vt38,108,D3DDrv,D3DDrv,assert,,0,,,
-0x002ae3e0,D3DRenderDevice_vt49,83,D3DDrv,D3DDrv,assert,,0,,,
+0x002ae2d0,UD3DRenderDevice_GetCachedResource,77,D3DDrv,D3DDrv,assert,,0,,,
+0x002ae320,UD3DRenderDevice_FlushResource,30,D3DDrv,D3DDrv,assert,,0,,,
+0x002ae340,UD3DRenderDevice_Exit,15,D3DDrv,D3DDrv,assert,,0,,,
+0x002ae350,UD3DRenderDevice_RestoreGamma,108,D3DDrv,D3DDrv,assert,,0,,,
+0x002ae3e0,UD3DRenderDevice_SupportsTextureFormat,83,D3DDrv,D3DDrv,assert,,0,,,
+0x002ae460,UD3DRenderDevice_GetRenderCaps,67,D3DDrv,D3DDrv,assert,,0,,,
 0x002ae4e0,UD3DRenderDevice_GetVertexShader,2309,D3DDrv,D3DDrv,assert,,0,,,
-0x002aee30,D3DRenderDevice_vt47,13,D3DDrv,D3DDrv,assert,,0,,,
-0x002aee40,D3DRenderDevice_vt36,57,D3DDrv,D3DDrv,assert,,0,,,
-0x002aee80,FUN_002aee80,292,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002aee40
+0x002aee30,UD3DRenderDevice_InitRenderState,13,D3DDrv,D3DDrv,assert,,0,,,
+0x002aee40,UD3DRenderDevice_ResourceCached,57,D3DDrv,D3DDrv,assert,,0,,,
+0x002aee80,UD3DRenderDevice_UpdateGamma,292,D3DDrv,D3DDrv,assert,,0,,,
 0x002aefb0,D3DDrv_D3DRenderDevice,434,D3DDrv,D3DDrv,assert,,0,,,
-0x002af170,FUN_002af170,189,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002af230
+0x002af170,UD3DRenderDevice_Present,189,D3DDrv,D3DDrv,assert,,0,,,
 0x002af230,UD3DRenderDevice_GetPixelShader,2711,D3DDrv,D3DDrv,assert,,0,,,
-0x002afda0,FUN_002afda0,564,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002b0050
+0x002afda0,D3DRenderDevice_D3DError,564,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b0050
 0x002b0050,UD3DRenderDevice_StaticConstructor,1169,D3DDrv,D3DDrv,assert,,0,,,
 0x002b04f0,UD3DRenderDevice_UnSetRes,247,D3DDrv,D3DDrv,assert,,0,,,
-0x002b05f0,FUN_002b05f0,240,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002b04f0
-0x002b06e0,FUN_002b06e0,134,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002b04f0
-0x002b0770,FD3DStats_Init,4294,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b04f0
+0x002b05f0,UD3DRenderDevice_Lock,240,D3DDrv,D3DDrv,assert,,0,,,
+0x002b06e0,UD3DRenderDevice_ReadPixels,134,D3DDrv,D3DDrv,assert,,0,,,
+0x002b0770,FD3DStats_Init,4294,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b06e0
 0x002b1840,FUN_002b1840,107,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002b18b0
 0x002b18b0,D3DRenderDevice_vt46,191,D3DDrv,D3DDrv,assert,,0,,,
-0x002b1970,D3DRenderDevice_vt31,3705,D3DDrv,D3DDrv,assert,,0,,,
+0x002b1970,UD3DRenderDevice_Init,3705,D3DDrv,D3DDrv,assert,,0,,,
 0x002b27f0,D3DDrv_D3DRenderDevice,2522,D3DDrv,D3DDrv,assert,,0,,,
 0x002b31d0,UD3DRenderDevice_Exec,1556,D3DDrv,D3DDrv,assert,,0,,,
-0x002b3810,D3DRenderDevice_vt43,290,D3DDrv,D3DDrv,assert,,0,,,
-0x002b3940,D3DRenderDevice_vt34,491,D3DDrv,D3DDrv,assert,,0,,,
+0x002b3810,UD3DRenderDevice_SetEmulationMode,290,D3DDrv,D3DDrv,assert,,0,,,
+0x002b3940,UD3DRenderDevice_Flush,491,D3DDrv,D3DDrv,assert,,0,,,
 0x002b3b30,ctor_D3DRenderDevice,324,D3DDrv,D3DDrv,assert,,0,,,
 0x002b3c80,D3DDrv_D3DRenderDevice,180,D3DDrv,D3DDrv,assert,,0,,,
 0x002b3d40,FUN_002b3d40,60,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b3c80
@@ -8552,22 +8553,34 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002b4c90,FUN_002b4c90,86,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4be0
 0x002b4cf0,FUN_002b4cf0,75,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4be0
 0x002b4d40,FUN_002b4d40,105,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b4be0
-0x002b4db0,FUN_002b4db0,128,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b4eb0
+0x002b4db0,dtor_FD3DRenderInterface,128,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002b4eb0
 0x002b4e30,FUN_002b4e30,101,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b4eb0
 0x002b4eb0,deleting_dtor_D3DRenderDevice,33,D3DDrv,D3DDrv,assert,,0,,,
 0x002b4ee0,dtor_D3DRenderDevice,230,D3DDrv,D3DDrv,assert,,0,,,
 0x002b4fd0,UD3DRenderDevice_InternalConstructor,14,D3DDrv,D3DDrv,assert,,0,,,
 0x002b5250,D3DDrv_D3DRenderInterface,212,D3DDrv,D3DDrv,assert,,0,,,
 0x002b5330,D3DDrv_D3DRenderInterface,96,D3DDrv,D3DDrv,assert,,0,,,
+0x002b5390,FD3DRenderInterface_IsTargetBackBuffer,32,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b5330
+0x002b53b0,FD3DRenderInterface_SetViewport,123,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b5330
 0x002b5450,FD3DRenderInterface_SetCullMode,74,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b5330
 0x002b54d0,FD3DRenderInterface_SetAmbientLight,42,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b5330
 0x002b5500,FUN_002b5500,72,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002b5330
 0x002b5550,FD3DRenderInterface_SetGlobalColor,46,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b5330
+0x002b5580,FD3DRenderInterface_SetTransform,153,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b5330
+0x002b5620,FD3DRenderInterface_EnableStencil,38,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b5330
+0x002b5650,FD3DRenderInterface_EnableZ,47,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b5330
 0x002b5680,FD3DRenderInterface_SetStencilOp,285,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b59b0
+0x002b57a0,FD3DRenderInterface_SetPrecacheMode,13,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b59b0
+0x002b57b0,FD3DRenderInterface_GetPrecacheMode,7,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b59b0
+0x002b57c0,FD3DRenderInterface_GetStagesUsed,41,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b59b0
+0x002b57f0,FD3DRenderInterface_AddVertexShaderFlags,42,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b59b0
 0x002b5820,FUN_002b5820,63,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002b59b0
 0x002b59b0,D3DDrv_D3DRenderInterface,177,D3DDrv,D3DDrv,assert,,0,,,
+0x002b5a80,FD3DRenderInterface_SetRenderStateNow,14,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b5b10
+0x002b5a90,FD3DRenderInterface_SetVertexShaderConstant,40,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b5b10
 0x002b5b10,D3DDrv_D3DRenderInterface,266,D3DDrv,D3DDrv,assert,,0,,,
-0x002b5c20,FUN_002b5c20,1676,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002b5b10
+0x002b5c20,FD3DRenderInterface_SetMaterialBlending,1676,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b5b10
+0x002b62b0,FD3DRenderInterface_Clear,212,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b5b10
 0x002b6390,FD3DRenderInterface_SetLight,1838,(other named),(other named),none,,,,,
 0x002b6ac0,FD3DRenderInterface_SetNPatchTesselation,96,(other named),(other named),none,,,,,
 0x002b6b20,FD3DRenderInterface_SetDistanceFog,310,(other named),(other named),none,,,,,
@@ -8577,93 +8590,103 @@ address,name,size,asserted_module,module,method,rule,depth,votes,share,evidence
 0x002b71e0,FD3DRenderInterface_SetIndexBuffer,445,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b7560
 0x002b73a0,FD3DRenderInterface_SetDynamicIndexBuffer,441,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b7560
 0x002b7560,D3DDrv_D3DRenderInterface,1334,D3DDrv,D3DDrv,assert,,0,,,
-0x002b7aa0,FUN_002b7aa0,564,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002b7560
-0x002b7d50,FD3DRenderInterface_PopState,1168,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b8505
-0x002b8310,FD3DRenderInterface_SetRenderTarget,463,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b8505
-0x002b8505,D3DDrv_D3DRenderInterface,621,D3DDrv,D3DDrv,assert,,0,,,
+0x002b7aa0,D3DRenderInterface_D3DError,564,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b7560
+0x002b7d50,FD3DRenderInterface_PopState,1168,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b7560
+0x002b81e0,FD3DRenderInterface_PopRenderTarget,295,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b8780
+0x002b8310,FD3DRenderInterface_SetRenderTarget,463,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b8780
+0x002b84e0,FD3DRenderInterface_PushHit,658,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b8780
 0x002b8780,D3DDrv_D3DRenderInterface,829,D3DDrv,D3DDrv,assert,,0,,,
-0x002b8ad0,FUN_002b8ad0,325,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b8780
-0x002b8c20,FUN_002b8c20,2416,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002b8780
+0x002b8ad0,D3DRenderInterface_DescribeStageArg,325,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b8780
+0x002b8c20,D3DRenderInterface_DescribeStageOp,2416,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002b8780
 0x002b95e0,FUN_002b95e0,202,(unnamed),(unnamed),none,,,,,
-0x002b98a0,FUN_002b98a0,363,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b9e70
-0x002b9a60,FUN_002b9a60,328,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b9e70
-0x002b9bb0,FUN_002b9bb0,264,(unnamed),Core,propagated,locality,1,1.00,0.500,0x002b9e70
-0x002b9cc0,FD3DRenderInterface_EnableLighting,176,(other named),Core,propagated,locality,1,1.00,0.500,0x002b9e70
-0x002b9e70,Core_UnClass,1625,Core,Core,assert,,0,,,
-0x002ba4d0,Cast_UTerrainMaterial,85,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002ba5f0
-0x002ba530,Cast_UParticleMaterial,85,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002ba5f0
-0x002ba590,Cast_UProjectorMaterial,85,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002ba5f0
+0x002b9750,FD3DRenderInterface_GetBackBufferMaterial,325,(other named),(other named),none,,,,,
+0x002b98a0,FD3DRenderInterface_CacheTexture,363,(other named),(other named),none,,,,,
+0x002b9a60,FD3DRenderInterface_CopyBackBuffer,328,(other named),(other named),none,,,,,
+0x002b9bb0,ctor_FD3DRenderInterface,264,(other named),(other named),none,,,,,
+0x002b9cc0,FD3DRenderInterface_EnableLighting,176,(other named),(other named),none,,,,,
+0x002b9d70,FD3DRenderInterface_SetMaterial,1881,(other named),(other named),none,,,,,
+0x002ba4d0,Cast_UTerrainMaterial,85,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002ba5f0
+0x002ba530,Cast_UParticleMaterial,85,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002ba5f0
+0x002ba590,Cast_UProjectorMaterial,85,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002ba5f0
 0x002ba5f0,D3DDrv_D3DRenderInterface,122,D3DDrv,D3DDrv,assert,,0,,,
-0x002ba670,FUN_002ba670,899,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002ba5f0
-0x002baa00,FUN_002baa00,899,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002ba5f0
-0x002bad90,FUN_002bad90,899,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002ba5f0
-0x002bb190,FUN_002bb190,126,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb5a0
+0x002ba670,FindBaseMaterial_UTerrainMaterial,899,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002ba5f0
+0x002baa00,FindBaseMaterial_UParticleMaterial,899,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002ba5f0
+0x002bad90,FindBaseMaterial_UProjectorMaterial,899,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002ba5f0
+0x002bb120,FD3DRenderInterface_GetRenderTarget,18,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb5a0
+0x002bb150,FD3DRenderInterface_GetCopyTarget,7,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb5a0
+0x002bb160,FD3DRenderInterface_SetCopyTarget,13,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb5a0
+0x002bb170,FD3DRenderInterface_RequestBackBufferCopy,11,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb5a0
+0x002bb180,FD3DRenderInterface_IsBackBufferCopyRequested,7,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb5a0
+0x002bb190,FD3DRenderInterface_CreateCopyTarget,126,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb5a0
 0x002bb5a0,D3DDrv_D3DRenderState,198,D3DDrv,D3DDrv,assert,,0,,,
 0x002bb670,D3DDrv_D3DRenderState,140,D3DDrv,D3DDrv,assert,,0,,,
 0x002bb708,D3DDrv_D3DRenderState,56,D3DDrv,D3DDrv,assert,,0,,,
-0x002bb740,FUN_002bb740,15,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
-0x002bb750,FUN_002bb750,27,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
-0x002bb770,FUN_002bb770,13,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
-0x002bb780,FUN_002bb780,13,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
-0x002bb790,FUN_002bb790,29,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
-0x002bb7b0,FUN_002bb7b0,23,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
-0x002bb7d0,FUN_002bb7d0,18,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
-0x002bb7f0,FUN_002bb7f0,75,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
-0x002bb860,FUN_002bb860,45,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
-0x002bb890,FUN_002bb890,37,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
-0x002bb8c0,FUN_002bb8c0,658,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
-0x002bbb60,FUN_002bbb60,1930,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
-0x002bc2f0,FUN_002bc2f0,93,(unnamed),(unnamed),none,,,,,
-0x002bc350,FUN_002bc350,5022,(unnamed),(unnamed),none,,,,,
+0x002bb740,FD3DDeferredState_SetRenderState,15,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
+0x002bb750,FD3DDeferredState_SetTextureStageState,27,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
+0x002bb770,FD3DDeferredState_SetVertexShader,13,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
+0x002bb780,FD3DDeferredState_SetPixelShader,13,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
+0x002bb790,FD3DDeferredState_SetStreamSource,29,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
+0x002bb7b0,FD3DDeferredState_SetIndices,23,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
+0x002bb7d0,FD3DDeferredState_SetTexture,18,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
+0x002bb7f0,FD3DDeferredState_SetTransform,75,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
+0x002bb860,FD3DDeferredState_EnableLight,45,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
+0x002bb890,FD3DDeferredState_DisableLights,37,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
+0x002bb8c0,FD3DDeferredState_SetRenderStateNow,658,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
+0x002bbb60,FD3DDeferredState_Init,1930,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bb708
+0x002bc2f0,FD3DInternalState_CommitStreams,93,(other named),(other named),none,,,,,
+0x002bc350,FD3DInternalState_Commit,5022,(other named),(other named),none,,,,,
 0x002bd6f0,D3DDrv_D3DRenderState,713,D3DDrv,D3DDrv,assert,,0,,,
-0x002bd9c0,FUN_002bd9c0,94,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bd6f0
-0x002bdcd0,FUN_002bdcd0,62,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bd6f0
-0x002bdd10,FUN_002bdd10,42,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bd6f0
-0x002bdda0,FUN_002bdda0,46,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bd6f0
-0x002bde20,FUN_002bde20,25,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bd6f0
-0x002bde40,FUN_002bde40,25,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
+0x002bd9c0,FD3DDeferredState_ReleaseStream,94,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bd6f0
+0x002bdcd0,FD3DDeferredState_DeleteVertexShader,62,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bd6f0
+0x002bdd10,FD3DDeferredState_DeletePixelShader,42,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bd6f0
+0x002bdda0,D3DResource_GetFormatBits,46,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bd6f0
+0x002bde20,FD3DTexture_ReleaseTexture,25,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bd6f0
+0x002bde40,FD3DTexture_ReleaseCubeTexture,25,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
+0x002bde60,FD3DTexture_GetSize,79,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
 0x002bdeb0,FUN_002bdeb0,14,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
 0x002bdee0,FUN_002bdee0,251,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
-0x002be040,FUN_002be040,34,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
+0x002be000,FD3DVertexStream_GetSize,4,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
+0x002be010,FD3DIndexBuffer_GetSize,4,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
+0x002be040,dtor_FD3DPixelShader,34,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
 0x002be070,FUN_002be070,11,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
-0x002be080,FUN_002be080,564,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
-0x002be330,FUN_002be330,186,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
-0x002be3f0,FUN_002be3f0,150,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
-0x002be490,FUN_002be490,60,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
-0x002be4d0,FUN_002be4d0,148,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
+0x002be080,D3DResource_D3DError,564,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
+0x002be330,ctor_FD3DResource,186,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
+0x002be3f0,dtor_FD3DResource,150,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
+0x002be490,ctor_FD3DTexture,60,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
+0x002be4d0,dtor_FD3DTexture,148,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002be570
 0x002be570,D3DDrv_D3DResource,4909,D3DDrv,D3DDrv,assert,,0,,,
 0x002bf8a0,FUN_002bf8a0,82,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bf960
-0x002bf900,FUN_002bf900,45,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bf960
-0x002bf930,FUN_002bf930,37,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bf960
+0x002bf900,ctor_FD3DVertexStream,45,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bf960
+0x002bf930,dtor_FD3DVertexStream,37,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bf960
 0x002bf960,D3DDrv_D3DResource,391,D3DDrv,D3DDrv,assert,,0,,,
-0x002bfaf0,FUN_002bfaf0,208,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bfbc0
+0x002bfaf0,FD3DDynamicVertexStream_Reallocate,208,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002bfbc0
 0x002bfbc0,D3DDrv_D3DResource,772,D3DDrv,D3DDrv,assert,,0,,,
 0x002bfed0,FUN_002bfed0,781,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002bfbc0
 0x002c01e0,ShaderCompileVertex,541,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002c0530
-0x002c0400,FUN_002c0400,197,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002c0530
-0x002c04d0,FUN_002c04d0,44,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002c0530
-0x002c0500,FUN_002c0500,37,(unnamed),D3DDrv,propagated,locality,1,2.00,1.000,0x002c0530
+0x002c0400,dtor_FD3DVertexShader,197,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002c0530
+0x002c04d0,ctor_FD3DIndexBuffer,44,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002c0530
+0x002c0500,dtor_FD3DIndexBuffer,37,(other named),D3DDrv,propagated,locality,1,2.00,1.000,0x002c0530
 0x002c0530,D3DDrv_D3DResource,279,D3DDrv,D3DDrv,assert,,0,,,
 0x002c0650,D3DDrv_D3DResource,239,D3DDrv,D3DDrv,assert,,0,,,
 0x002c0740,D3DDrv_D3DResource,449,D3DDrv,D3DDrv,assert,,0,,,
 0x002c0910,ShaderCompilePixel,617,(other named),D3DDrv,propagated,locality,1,1.00,0.500,0x002c0740
 0x002c0b80,FUN_002c0b80,195,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002c0740
 0x002c0c50,FUN_002c0c50,1081,(unnamed),D3DDrv,propagated,locality,1,1.00,0.500,0x002c0740
-0x002c1090,FUN_002c1090,103,(unnamed),XboxAudio,propagated,locality,1,1.00,0.500,0x002c1290
-0x002c1100,FUN_002c1100,103,(unnamed),XboxAudio,propagated,locality,1,1.00,0.500,0x002c1290
+0x002c1090,ctor_FD3DDynamicVertexStream,103,(other named),XboxAudio,propagated,locality,1,1.00,0.500,0x002c1290
+0x002c1100,ctor_FD3DDynamicIndexBuffer,103,(other named),XboxAudio,propagated,locality,1,1.00,0.500,0x002c1290
 0x002c1170,FUN_002c1170,28,(unnamed),XboxAudio,propagated,locality,1,1.00,0.500,0x002c1290
 0x002c1190,FUN_002c1190,178,(unnamed),XboxAudio,propagated,locality,1,1.00,0.500,0x002c1290
 0x002c1290,XHVVoiceSubsystem_vt31,4,XboxAudio,XboxAudio,assert,,0,,,
 0x002c12a0,NetPendingLevel_vt31,4,Engine,Engine,assert,,0,,,
 0x002c12b0,FUN_002c12b0,33,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x002c12a0
-0x002c12e0,FUN_002c12e0,33,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x002c12a0
-0x002c1310,FUN_002c1310,33,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x002c12a0
-0x002c1340,FUN_002c1340,33,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x002c12a0
-0x002c1370,FUN_002c1370,33,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x002c12a0
-0x002c13a0,FUN_002c13a0,37,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x002c12a0
-0x002c13d0,FUN_002c13d0,33,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x002c12a0
-0x002c1400,FUN_002c1400,33,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x002c12a0
-0x002c1430,FUN_002c1430,37,(unnamed),Engine,propagated,locality,1,1.00,0.500,0x002c12a0
+0x002c12e0,deleting_dtor_FD3DResource,33,(other named),Engine,propagated,locality,1,1.00,0.500,0x002c12a0
+0x002c1310,deleting_dtor_FD3DTexture,33,(other named),Engine,propagated,locality,1,1.00,0.500,0x002c12a0
+0x002c1340,deleting_dtor_FD3DVertexStream,33,(other named),Engine,propagated,locality,1,1.00,0.500,0x002c12a0
+0x002c1370,deleting_dtor_FD3DDynamicVertexStream,33,(other named),Engine,propagated,locality,1,1.00,0.500,0x002c12a0
+0x002c13a0,dtor_FD3DDynamicVertexStream,37,(other named),Engine,propagated,locality,1,1.00,0.500,0x002c12a0
+0x002c13d0,deleting_dtor_FD3DIndexBuffer,33,(other named),Engine,propagated,locality,1,1.00,0.500,0x002c12a0
+0x002c1400,deleting_dtor_FD3DDynamicIndexBuffer,33,(other named),Engine,propagated,locality,1,1.00,0.500,0x002c12a0
+0x002c1430,dtor_FD3DDynamicIndexBuffer,37,(other named),Engine,propagated,locality,1,1.00,0.500,0x002c12a0
 0x002c1460,FUN_002c1460,153,(unnamed),IpDrv,propagated,locality,1,1.00,0.500,0x002c1600
 0x002c1500,FUN_002c1500,20,(unnamed),IpDrv,propagated,locality,1,1.00,0.500,0x002c1600
 0x002c1520,FUN_002c1520,182,(unnamed),IpDrv,propagated,locality,1,1.00,0.500,0x002c1600

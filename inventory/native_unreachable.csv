@@ -1,9 +1,9 @@
 kind,at,name,detail,evidence
-census,-,-,population=19784;map=17530;pad=2254;dead_map=3197;dead_pad=554;seeds=3330;closure=3751;named=2834;named_lib=2549;named_file=71;named_other=214;aligned=1847;runs=415;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106068 data dword, 2442 immediate"
+census,-,-,population=19788;map=17553;pad=2235;dead_map=3178;dead_pad=553;seeds=3328;closure=3731;named=2825;named_lib=2549;named_file=68;named_other=208;aligned=1828;runs=404;entry=0x33f317,"edges: 63168 call, 9550 jmp, 106074 data dword, 2442 immediate"
 run,0x49f360,-,bodies=359;aligned=113;extent=0x49f360-0x4aa5d8,unreachable bodies within 0x400 of each other
 run,0x4878c1,-,bodies=221;aligned=52;extent=0x4878c1-0x48dcf4,unreachable bodies within 0x400 of each other
 run,0x4be0ef,-,bodies=205;aligned=49;extent=0x4be0ef-0x4c6925,unreachable bodies within 0x400 of each other
-run,0x418fc0,-,bodies=149;aligned=35;extent=0x418fc0-0x41f193,unreachable bodies within 0x400 of each other
+run,0x419100,-,bodies=148;aligned=34;extent=0x419100-0x41f193,unreachable bodies within 0x400 of each other
 run,0x440dfc,-,bodies=123;aligned=38;extent=0x440dfc-0x4457ff,unreachable bodies within 0x400 of each other
 run,0x46abdd,-,bodies=122;aligned=27;extent=0x46abdd-0x4709cd,unreachable bodies within 0x400 of each other
 run,0x420666,-,bodies=115;aligned=29;extent=0x420666-0x425f0e,unreachable bodies within 0x400 of each other
@@ -99,7 +99,6 @@ run,0x183a00,-,bodies=6;aligned=6;extent=0x183a00-0x184200,unreachable bodies wi
 run,0x1874e0,-,bodies=6;aligned=6;extent=0x1874e0-0x187f40,unreachable bodies within 0x400 of each other
 run,0x1c1180,-,bodies=6;aligned=6;extent=0x1c1180-0x1c14c0,unreachable bodies within 0x400 of each other
 run,0x23ed10,-,bodies=6;aligned=6;extent=0x23ed10-0x23f1f0,unreachable bodies within 0x400 of each other
-run,0x2ba4d0,-,bodies=6;aligned=6;extent=0x2ba4d0-0x2bad90,unreachable bodies within 0x400 of each other
 run,0x2c3d00,-,bodies=6;aligned=6;extent=0x2c3d00-0x2c44a0,unreachable bodies within 0x400 of each other
 run,0x33f389,-,bodies=6;aligned=5;extent=0x33f389-0x33f5ec,unreachable bodies within 0x400 of each other
 run,0x440421,-,bodies=6;aligned=1;extent=0x440421-0x440813,unreachable bodies within 0x400 of each other
@@ -140,7 +139,6 @@ run,0x49315c,-,bodies=4;aligned=1;extent=0x49315c-0x49321e,unreachable bodies wi
 run,0x49648b,-,bodies=4;aligned=2;extent=0x49648b-0x4966b6,unreachable bodies within 0x400 of each other
 run,0x034bc0,-,bodies=3;aligned=3;extent=0x034bc0-0x0350d0,unreachable bodies within 0x400 of each other
 run,0x0391a0,-,bodies=3;aligned=3;extent=0x0391a0-0x0391e0,unreachable bodies within 0x400 of each other
-run,0x055140,-,bodies=3;aligned=3;extent=0x055140-0x055370,unreachable bodies within 0x400 of each other
 run,0x0627a0,-,bodies=3;aligned=3;extent=0x0627a0-0x062b10,unreachable bodies within 0x400 of each other
 run,0x0c4ea0,-,bodies=3;aligned=3;extent=0x0c4ea0-0x0c5480,unreachable bodies within 0x400 of each other
 run,0x0eea00,-,bodies=3;aligned=3;extent=0x0eea00-0x0eef30,unreachable bodies within 0x400 of each other
@@ -185,6 +183,7 @@ run,0x03316b,-,bodies=2;aligned=0;extent=0x03316b-0x033329,unreachable bodies wi
 run,0x038ce0,-,bodies=2;aligned=2;extent=0x038ce0-0x038d30,unreachable bodies within 0x400 of each other
 run,0x03a740,-,bodies=2;aligned=2;extent=0x03a740-0x03a7a0,unreachable bodies within 0x400 of each other
 run,0x03c3d0,-,bodies=2;aligned=2;extent=0x03c3d0-0x03c430,unreachable bodies within 0x400 of each other
+run,0x0552d0,-,bodies=2;aligned=2;extent=0x0552d0-0x055370,unreachable bodies within 0x400 of each other
 run,0x057f50,-,bodies=2;aligned=2;extent=0x057f50-0x057fb0,unreachable bodies within 0x400 of each other
 run,0x059730,-,bodies=2;aligned=2;extent=0x059730-0x0599e0,unreachable bodies within 0x400 of each other
 run,0x0631b0,-,bodies=2;aligned=2;extent=0x0631b0-0x063550,unreachable bodies within 0x400 of each other
@@ -223,8 +222,6 @@ run,0x26a4e0,-,bodies=2;aligned=2;extent=0x26a4e0-0x26a5c0,unreachable bodies wi
 run,0x284cf0,-,bodies=2;aligned=2;extent=0x284cf0-0x284d10,unreachable bodies within 0x400 of each other
 run,0x2954a0,-,bodies=2;aligned=2;extent=0x2954a0-0x295540,unreachable bodies within 0x400 of each other
 run,0x2998b0,-,bodies=2;aligned=2;extent=0x2998b0-0x2998c0,unreachable bodies within 0x400 of each other
-run,0x2a23a0,-,bodies=2;aligned=2;extent=0x2a23a0-0x2a2580,unreachable bodies within 0x400 of each other
-run,0x2aaa50,-,bodies=2;aligned=2;extent=0x2aaa50-0x2aaae0,unreachable bodies within 0x400 of each other
 run,0x2b4fe0,-,bodies=2;aligned=2;extent=0x2b4fe0-0x2b5000,unreachable bodies within 0x400 of each other
 run,0x2d1e40,-,bodies=2;aligned=2;extent=0x2d1e40-0x2d1e50,unreachable bodies within 0x400 of each other
 run,0x2d9070,-,bodies=2;aligned=2;extent=0x2d9070-0x2d91a0,unreachable bodies within 0x400 of each other
@@ -248,7 +245,6 @@ run,0x491466,-,bodies=2;aligned=0;extent=0x491466-0x49147a,unreachable bodies wi
 run,0x4979f6,-,bodies=2;aligned=0;extent=0x4979f6-0x497a29,unreachable bodies within 0x400 of each other
 run,0x011410,-,bodies=1;aligned=1;extent=0x011410-0x011410,unreachable bodies within 0x400 of each other
 run,0x011820,-,bodies=1;aligned=1;extent=0x011820-0x011820,unreachable bodies within 0x400 of each other
-run,0x017cf0,-,bodies=1;aligned=1;extent=0x017cf0-0x017cf0,unreachable bodies within 0x400 of each other
 run,0x018390,-,bodies=1;aligned=1;extent=0x018390-0x018390,unreachable bodies within 0x400 of each other
 run,0x02c770,-,bodies=1;aligned=1;extent=0x02c770-0x02c770,unreachable bodies within 0x400 of each other
 run,0x02fe80,-,bodies=1;aligned=1;extent=0x02fe80-0x02fe80,unreachable bodies within 0x400 of each other
@@ -367,16 +363,9 @@ run,0x286d10,-,bodies=1;aligned=1;extent=0x286d10-0x286d10,unreachable bodies wi
 run,0x293570,-,bodies=1;aligned=1;extent=0x293570-0x293570,unreachable bodies within 0x400 of each other
 run,0x298620,-,bodies=1;aligned=1;extent=0x298620-0x298620,unreachable bodies within 0x400 of each other
 run,0x298c90,-,bodies=1;aligned=1;extent=0x298c90-0x298c90,unreachable bodies within 0x400 of each other
-run,0x2a4a80,-,bodies=1;aligned=1;extent=0x2a4a80-0x2a4a80,unreachable bodies within 0x400 of each other
-run,0x2a50d0,-,bodies=1;aligned=1;extent=0x2a50d0-0x2a50d0,unreachable bodies within 0x400 of each other
-run,0x2a5d40,-,bodies=1;aligned=1;extent=0x2a5d40-0x2a5d40,unreachable bodies within 0x400 of each other
-run,0x2a8dd0,-,bodies=1;aligned=1;extent=0x2a8dd0-0x2a8dd0,unreachable bodies within 0x400 of each other
-run,0x2a9720,-,bodies=1;aligned=1;extent=0x2a9720-0x2a9720,unreachable bodies within 0x400 of each other
-run,0x2ac550,-,bodies=1;aligned=1;extent=0x2ac550-0x2ac550,unreachable bodies within 0x400 of each other
+run,0x2a23a0,-,bodies=1;aligned=1;extent=0x2a23a0-0x2a23a0,unreachable bodies within 0x400 of each other
 run,0x2b7aa0,-,bodies=1;aligned=1;extent=0x2b7aa0-0x2b7aa0,unreachable bodies within 0x400 of each other
-run,0x2b8505,-,bodies=1;aligned=0;extent=0x2b8505-0x2b8505,unreachable bodies within 0x400 of each other
 run,0x2b9a10,-,bodies=1;aligned=1;extent=0x2b9a10-0x2b9a10,unreachable bodies within 0x400 of each other
-run,0x2b9e70,-,bodies=1;aligned=1;extent=0x2b9e70-0x2b9e70,unreachable bodies within 0x400 of each other
 run,0x2da620,-,bodies=1;aligned=1;extent=0x2da620-0x2da620,unreachable bodies within 0x400 of each other
 run,0x2de3e0,-,bodies=1;aligned=1;extent=0x2de3e0-0x2de3e0,unreachable bodies within 0x400 of each other
 run,0x2defd0,-,bodies=1;aligned=1;extent=0x2defd0-0x2defd0,unreachable bodies within 0x400 of each other
@@ -429,7 +418,6 @@ body,0x011f10,-,start=pad size=0x30 in=0 self=0 aligned=yes,no edge in any secti
 body,0x011f40,-,start=pad size=0x120 in=0 self=0 aligned=yes,no edge in any section
 body,0x012060,-,start=pad size=0xb0 in=0 self=0 aligned=yes,no edge in any section
 body,0x012410,-,start=pad size=0xb0 in=0 self=0 aligned=yes,no edge in any section
-body,0x017cf0,UOpacityModifier_StaticClass,start=map size=0x26 in=1 self=0 aligned=yes,0x2a5432 call from 0x2a50d0
 body,0x018390,USGOrder_StaticClass,start=map size=0x26 in=1 self=0 aligned=yes,0x31fd11 call from 0x31fb10
 body,0x02a250,XboxAudio_CreateVoiceEncoder,start=map size=0x59 in=1 self=0 aligned=yes,0x02b94a call from 0x02b8c0
 body,0x02a2b0,-,start=pad size=0x20 in=1 self=0 aligned=yes,0x02a32f imm from 0x02a2f0
@@ -517,7 +505,6 @@ body,0x04fa40,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any secti
 body,0x04fbb0,-,start=pad size=0x50 in=0 self=0 aligned=yes,no edge in any section
 body,0x04ffcf,FUN_0004ffcf,start=map size=0x4f in=0 self=0 aligned=no,no edge in any section
 body,0x054c60,FUN_00054c60,start=map size=0x135 in=0 self=0 aligned=yes,no edge in any section
-body,0x055140,-,start=pad size=0x190 in=1 self=0 aligned=yes,0x2ba493 imm from 0x2b9e70
 body,0x0552d0,FUN_000552d0,start=map size=0x97 in=0 self=0 aligned=yes,no edge in any section
 body,0x055370,Core_UnMath,start=map size=0x133 in=0 self=0 aligned=yes,no edge in any section
 body,0x055810,FUN_00055810,start=map size=0x8c in=0 self=0 aligned=yes,no edge in any section
@@ -1095,15 +1082,6 @@ body,0x2992b0,-,start=pad size=0x50 in=0 self=0 aligned=yes,no edge in any secti
 body,0x2998b0,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x2998c0,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x2a23a0,-,start=pad size=0x70 in=0 self=0 aligned=yes,no edge in any section
-body,0x2a2580,FUN_002a2580,start=map size=0x6d in=1 self=0 aligned=yes,0x2b9fe2 call from 0x2b9e70
-body,0x2a4a80,FD3DRenderInterface_SetSimpleMaterial,start=map size=0x648 in=1 self=0 aligned=yes,0x2ba155 call from 0x2b9e70
-body,0x2a50d0,FD3DRenderInterface_SetTerrainMaterial,start=map size=0xc6c in=1 self=0 aligned=yes,0x2ba1ca call from 0x2b9e70
-body,0x2a5d40,FD3DRenderInterface_SetProjectorMaterial,start=map size=0x1982 in=1 self=0 aligned=yes,0x2ba25d call from 0x2b9e70
-body,0x2a8dd0,FUN_002a8dd0,start=map size=0x893 in=1 self=0 aligned=yes,0x2ba213 call from 0x2b9e70
-body,0x2a9720,FUN_002a9720,start=map size=0x51 in=1 self=0 aligned=yes,0x2a2593 call from 0x2a2580
-body,0x2aaa50,Core_UnObjBas,start=map size=0x83 in=1 self=0 aligned=yes,0x2a5438 call from 0x2a50d0
-body,0x2aaae0,FUN_002aaae0,start=map size=0x3cb in=1 self=0 aligned=yes,0x2a717c call from 0x2a5d40
-body,0x2ac550,FUN_002ac550,start=map size=0x383 in=2 self=0 aligned=yes,0x2a54a4 call from 0x2a50d0; 0x2ba0d3 call from 0x2b9e70
 body,0x2ade80,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x2ade90,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
 body,0x2adea0,-,start=pad size=0x200 in=0 self=0 aligned=yes,no edge in any section
@@ -1117,16 +1095,8 @@ body,0x2b5000,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any secti
 body,0x2b5820,FUN_002b5820,start=map size=0x3f in=0 self=0 aligned=yes,no edge in any section
 body,0x2b59b0,D3DDrv_D3DRenderInterface,start=map size=0xb1 in=0 self=0 aligned=yes,no edge in any section
 body,0x2b5af0,-,start=pad size=0x10 in=0 self=0 aligned=yes,no edge in any section
-body,0x2b7aa0,FUN_002b7aa0,start=map size=0x234 in=0 self=0 aligned=yes,no edge in any section
-body,0x2b8505,D3DDrv_D3DRenderInterface,start=map size=0x26d in=0 self=0 aligned=no,no edge in any section
+body,0x2b7aa0,D3DRenderInterface_D3DError,start=map size=0x234 in=0 self=0 aligned=yes,no edge in any section
 body,0x2b9a10,-,start=pad size=0x50 in=0 self=0 aligned=yes,no edge in any section
-body,0x2b9e70,Core_UnClass,start=map size=0x659 in=0 self=0 aligned=yes,no edge in any section
-body,0x2ba4d0,Cast_UTerrainMaterial,start=map size=0x55 in=2 self=0 aligned=yes,0x2ba6ae call from 0x2ba670; 0x2ba736 call from 0x2ba670
-body,0x2ba530,Cast_UParticleMaterial,start=map size=0x55 in=2 self=0 aligned=yes,0x2baa3e call from 0x2baa00; 0x2baac6 call from 0x2baa00
-body,0x2ba590,Cast_UProjectorMaterial,start=map size=0x55 in=2 self=0 aligned=yes,0x2badce call from 0x2bad90; 0x2bae56 call from 0x2bad90
-body,0x2ba670,FUN_002ba670,start=map size=0x383 in=1 self=0 aligned=yes,0x2ba193 call from 0x2b9e70
-body,0x2baa00,FUN_002baa00,start=map size=0x383 in=1 self=0 aligned=yes,0x2ba1dc call from 0x2b9e70
-body,0x2bad90,FUN_002bad90,start=map size=0x383 in=1 self=0 aligned=yes,0x2ba222 call from 0x2b9e70
 body,0x2bb210,-,start=pad size=0x200 in=0 self=0 aligned=yes,no edge in any section
 body,0x2bb410,-,start=pad size=0x80 in=0 self=0 aligned=yes,no edge in any section
 body,0x2bb490,-,start=pad size=0x20 in=0 self=0 aligned=yes,no edge in any section
@@ -1560,7 +1530,6 @@ body,0x3ef88b,__input,start=map size=0xc79 in=1 self=0 aligned=no,0x3e980b call 
 body,0x3f25b0,_XGetAudioFlags@0,start=map size=0x42 in=0 self=0 aligned=yes,no edge in any section
 body,0x3f25f2,_XapiDpcForCancelIo@16,start=map size=0x27 in=1 self=0 aligned=no,0x3f26b6 imm from 0x3f2619
 body,0x3f2619,_CancelIo@4,start=map size=0xc9 in=0 self=0 aligned=no,no edge in any section
-body,0x418fc0,FUN_00418fc0,start=map size=0xa in=1 self=0 aligned=yes,0x2b9eee imm from 0x2b9e70
 body,0x419100,FUN_00419100,start=map size=0x11 in=0 self=0 aligned=yes,no edge in any section
 body,0x419111,FUN_00419111,start=map size=0x11 in=0 self=0 aligned=no,no edge in any section
 body,0x419122,FUN_00419122,start=map size=0x11 in=0 self=0 aligned=no,no edge in any section

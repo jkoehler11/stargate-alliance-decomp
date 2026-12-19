@@ -594,16 +594,16 @@ table_va,population,shape,slots,class,installers,callers,e8_sites,gap_sites,gap_
 0x00523008,plain-only,installed-by-ctor,1,,1,0,1,1,0x002952d0,0/1,,,,,,,caller-gap,"1 direct `E8` caller(s) at 0x00295351, every one inside a body the symbol map does not cover; 0x002952d0 is a body the gap census decoded"
 0x00523340,plain-only,installed-by-ctor,9,,1,0,1,1,,0/1,,,,,,,caller-gap,"1 direct `E8` caller(s) at 0x00417a35, every one inside a body the symbol map does not cover"
 0x00523394,plain-only,installed-by-ctor,9,,1,0,1,1,,0/1,,,,,,,caller-gap,"1 direct `E8` caller(s) at 0x00417a55, every one inside a body the symbol map does not cover"
-0x0052352c,plain-only,installed-by-ctor,15,,1,1,1,0,,1/1,,,,,,,callers-unnamed,callers FD3DRenderInterface_SetProjectorMaterial
+0x0052352c,plain-only,installed-by-ctor,15,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FD3DRenderInterface_SetProjectorMaterial
 0x0052b45c,at-least,ctor-and-dtor,1,,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_D3DRenderDevice
 0x0052b460,named,ctor-and-dtor,50,D3DRenderDevice,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_D3DRenderDevice
 0x0052bbf8,plain-only,installed-by-ctor,65,,1,1,1,0,,0/1,D3DRenderDevice,ctor,D3DRenderDevice,0x0052b460,,,second-table,"its only caller class is D3DRenderDevice, whose own table is 0x0052b460"
 0x0052bdb8,plain-only,installed-by-ctor,16,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers D3DDrv_D3DRenderDevice
 0x0052be38,plain-only,ctor-and-dtor,12,,2,2,2,0,,0/2,,,,,,,callers-unnamed,"callers D3DRenderDevice_vt46, FUN_002c12b0"
-0x0052be68,plain-only,ctor-and-dtor,5,,2,7,7,0,,0/2,,,,,,,callers-unnamed,"callers FUN_002be490, FUN_002be4d0, FUN_002bf900"
-0x0052be7c,plain-only,ctor-and-dtor,5,,2,3,3,0,,0/2,,,,,,,callers-unnamed,"callers FD3DRenderInterface_SetRenderTarget, FUN_002b98a0, FUN_002c1310"
-0x0052c2b8,plain-only,ctor-and-dtor,5,,3,3,3,0,,0/3,,,,,,,callers-unnamed,"callers FD3DRenderInterface_SetVertexStreams, FUN_002c1340, FUN_002c1370"
-0x0052c498,plain-only,ctor-and-dtor,5,,3,3,3,0,,0/3,,,,,,,callers-unnamed,"callers FD3DRenderInterface_SetIndexBuffer, FUN_002c13d0, FUN_002c1400"
+0x0052be68,plain-only,ctor-and-dtor,5,,2,7,7,0,,0/2,FD3DDynamicIndexBuffer|FD3DDynamicVertexStream|FD3DIndexBuffer|FD3DTexture|FD3DVertexStream,ctor+dtor,,,,,base-of-group,"5 caller classes (FD3DDynamicIndexBuffer, FD3DDynamicVertexStream, FD3DIndexBuffer, FD3DTexture), deepest common ancestor -"
+0x0052be7c,plain-only,ctor-and-dtor,5,,2,3,3,0,,0/2,,,,,,,callers-unnamed,"callers FD3DRenderInterface_CacheTexture, FD3DRenderInterface_SetRenderTarget, deleting_dtor_FD3DTexture"
+0x0052c2b8,plain-only,ctor-and-dtor,5,,3,3,3,0,,0/3,,,,,,,callers-unnamed,"callers FD3DRenderInterface_SetVertexStreams, deleting_dtor_FD3DDynamicVertexStream, deleting_dtor_FD3DVertexStream"
+0x0052c498,plain-only,ctor-and-dtor,5,,3,3,3,0,,0/3,,,,,,,callers-unnamed,"callers FD3DRenderInterface_SetIndexBuffer, deleting_dtor_FD3DDynamicIndexBuffer, deleting_dtor_FD3DIndexBuffer"
 0x0052c76c,plain-only,installed-by-ctor,5,,1,1,1,0,,0/1,,,,,,,callers-unnamed,callers FD3DRenderInterface_SetDynamicStream
 0x0052c780,plain-only,installed-by-ctor,5,,1,1,2,0,,0/1,,,,,,,callers-unnamed,callers FD3DRenderInterface_SetDynamicIndexBuffer
 0x0052cb00,named,ctor-and-dtor,36,HTTPDownload,2,1,1,0,,0/2,,,,,,,callers-unnamed,callers deleting_dtor_HTTPDownload

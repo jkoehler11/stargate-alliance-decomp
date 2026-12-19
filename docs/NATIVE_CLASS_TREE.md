@@ -556,8 +556,8 @@ packages are the six the image links: `Engine` 39, `Core` 19, `IpDrv` 5, `XboxAu
 | `IpDrv` | 5 | 16 |
 | `XboxAudio` | 2 | 9 |
 | `XboxDrv` | 2 | 24 |
-| `D3DDrv` | 1 | 10 |
-| **total** | **87** | **374** |
+| `D3DDrv` | 1 | 1 |
+| **total** | **87** | **365** |
 
 87 class(es) resolve, 0 conflict, 0 land in no attributed body, 28 have no site. The rule is the registration site's body, and unanimity across a class's sites is the check.
 <!-- /generated:native-class-packages -->
