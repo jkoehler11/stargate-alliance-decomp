@@ -3704,10 +3704,10 @@ site,0x002df6d4,FUN_002df6d0,0x8c,-,lea,address,"lea eax,[edx+0x8c]  (IgnoreMask
 site,0x002df9c9,FUN_002df9c0,0x8c,-,lea,address,"lea eax,[esi+0x8c]  (IgnoreMask.hi)",aligned
 site,0x002dfe8a,FUN_002dfcd0,0x8c,-,lea,address,"lea eax,[esi+0x8c]  (IgnoreMask.hi)",aligned
 site,0x002e5145,UWetTexture_ApplyWetTexture,0x84,BYTE,test,bit-test,"test BYTE PTR [ecx+0x84],0x40  (ProbeMask.hi)",aligned
-site,0x002e522d,FUN_002e5220,0x84,BYTE,mov,load,"mov cl,BYTE PTR [eax+0x84]  (ProbeMask.hi)",aligned
-site,0x002e524c,FUN_002e5220,0x84,BYTE,test,load,"test BYTE PTR [eax+0x84],bl  (ProbeMask.hi)",aligned
-site,0x002e53dd,FUN_002e53d0,0x84,BYTE,mov,load,"mov cl,BYTE PTR [eax+0x84]  (ProbeMask.hi)",aligned
-site,0x002e53fc,FUN_002e53d0,0x84,BYTE,test,load,"test BYTE PTR [eax+0x84],bl  (ProbeMask.hi)",aligned
+site,0x002e522d,UIceTexture_BlitTexIce,0x84,BYTE,mov,load,"mov cl,BYTE PTR [eax+0x84]  (ProbeMask.hi)",aligned
+site,0x002e524c,UIceTexture_BlitTexIce,0x84,BYTE,test,load,"test BYTE PTR [eax+0x84],bl  (ProbeMask.hi)",aligned
+site,0x002e53dd,UIceTexture_BlitIceTex,0x84,BYTE,mov,load,"mov cl,BYTE PTR [eax+0x84]  (ProbeMask.hi)",aligned
+site,0x002e53fc,UIceTexture_BlitIceTex,0x84,BYTE,test,load,"test BYTE PTR [eax+0x84],bl  (ProbeMask.hi)",aligned
 site,0x002e5923,UFractalTexture_Prime,0x84,DWORD,and,store,"and DWORD PTR [esi+0x84],0xffffffdf  (ProbeMask.hi)",aligned
 site,0x002e7414,UIceTexture_PostLoad,0x84,BYTE,test,bit-test,"test BYTE PTR [eax+0x84],0x40  (ProbeMask.hi)",aligned
 site,0x002e81b8,FUN_002e81b0,0x84,DWORD,mov,load,"mov eax,DWORD PTR [esi+0x84]  (ProbeMask.hi)",aligned

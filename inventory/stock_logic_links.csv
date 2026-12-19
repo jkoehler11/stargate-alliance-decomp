@@ -11,8 +11,10 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x0001fce0,,Core+0x170c0,,UObject_execSplit,same,no stock name
 0x0001fd50,,Core+0x16cd0,,UObject_execSplit,"same, two rounds",no stock name
 0x00020280,,??_0FCoords@@QAEAAV0@ABVFRotator@@@Z,,UObject_execRotatorToVector,same,no stock name
-0x000205a0,,??XFCoords@@QAEAAV0@ABV0@@Z,,0x00020280,not shown,no stock name
+0x000205a0,,??XFCoords@@QAEAAV0@ABV0@@Z,,0x00020280,same,no stock name
 0x00020870,,??XFCoords@@QAEAAV0@ABVFRotator@@@Z,,UObject_execGreaterGreater_VectorRotator,same,no stock name
+0x00021130,,??DFMatrix@@QBE?AV0@V0@@Z,,AActor_WorldToLocal,same,no stock name
+0x000215c0,,Engine+0x1860,,AActor_WorldToLocal,not shown,no stock name
 0x00027560,,?Left@FString@@QBE?AV1@H@Z,FString_Left,FString_Split,same,named
 0x000281d0,,?InStr@FString@@QBEHPBGH@Z,FString_InStr,UObject_execInStr,"same, two rounds",named
 0x0002c800,,?AddZeroed@FArray@@QAEHHH@Z,FArray_AddZeroed,UArrayProperty_SerializeItem,not shown,named
@@ -43,6 +45,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x000541f0,,?Inverse@FCoords@@QBE?AV1@XZ,FCoords_Inverse,UObject_execInvert,not shown,named
 0x000556c0,,?OrthoRotation@FCoords@@QBE?AVFRotator@@XZ,FCoords_OrthoRotation,UObject_execOrthoRotation,not shown,named
 0x000558a0,Core_UnMath,?Eval@FInterpCurve@@QAEMM@Z,FInterpCurve_Eval,UObject_execInterpCurveEval,not shown,keeps its label
+0x00055970,,??0FSphere@@QAE@PBVFVector@@H@Z,ctor_FSphere,UFluidSurfacePrimitive_GetRenderBoundingSphere,not shown,named
 0x00055c10,,??0FInterpCurveInit@@QAE@XZ,ctor_FInterpCurveInit,UObject_execInterpCurveEval,same,named
 0x00055ed0,,?Realloc@FArray@@IAEXH@Z,FArray_Realloc,UStruct_Destroy,same,named
 0x00056460,,?appCeilLogTwo@@YAEK@Z,appCeilLogTwo,UByteProperty_NetSerializeItem,same,named
@@ -62,6 +65,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x00062e20,,?GetFullName@UObject@@QBEPBGPAG@Z,UObject_GetFullName,ULinkerLoad_CreateImport,not shown,named
 0x00062ef0,Core_UnObj,?ConditionalRegister@UObject@@QAEXXZ,UObject_ConditionalRegister,UField_Register,not shown,keeps its label
 0x00062fc0,,?FindFunction@UObject@@QAEPAVUFunction@@VFName@@H@Z,UObject_FindFunction,UAnimNotify_Script_Notify,not shown,named
+0x00063250,,?StaticFindObjectChecked@UObject@@SAPAV1@PAVUClass@@PAV1@PBGH@Z,UObject_StaticFindObjectChecked,AInventory_GetOptimizedRepList,not shown,named
 0x00063610,Core_UnObj,?MakeUniqueObjectName@UObject@@CA?AVFName@@PAV1@PAVUClass@@@Z,UObject_MakeUniqueObjectName,UObject_Rename,not shown,keeps its label
 0x000637e0,,??6@YAAAVFArchive@@AAV0@AAVFCompactIndex@@@Z,,UArrayProperty_SerializeItem,not shown,no stock name
 0x00064b40,,Core+0x46ba0,,UObject_LoadLocalized,not shown,no stock name
@@ -73,7 +77,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x00075640,,?eventMain@UCommandlet@@QAEHABVFString@@@Z,UCommandlet_eventMain,UCommandlet_Main,not shown,named
 0x00077400,,Core+0x57e60,,UBoolProperty_ImportText,not shown,no stock name
 0x0007d760,,Engine+0x131880,,USkeletalMeshInstance_AnimIsInGroup,not shown,no stock name
-0x000801e0,,?FinishLog@AFileLog@@QAEXXZ,AFileLog_FinishLog,AFileLog_Destroy,not shown,named
+0x000801e0,,?FinishLog@AFileLog@@QAEXXZ,AFileLog_FinishLog,AFileLog_Destroy,same,named
 0x00081b70,,Engine+0x90fd0,,AxEmitter_PostEditChange,not shown,no stock name
 0x00081cc0,,Engine+0x91b50,,AxEmitter_PostEditChange,not shown,no stock name
 0x000825a0,,Engine+0x91c50,,AxEmitter_Destroy,not shown,no stock name
@@ -87,7 +91,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x0008b030,Core_UnTemplate,Engine+0x979e0,,0x0008b0f0,not shown,no stock name
 0x0008b0f0,,Engine+0x97ae0,,AxProcMesh_Destroy,same,no stock name
 0x0008c3b0,,?CacheBlockers@AxWeatherEffect@@QAEXXZ,AxWeatherEffect_CacheBlockers,AxWeatherEffect_PostEditLoad,not shown,named
-0x0008c4b0,,?PreCalc@AxWeatherEffect@@QAEXXZ,AxWeatherEffect_PreCalc,AxWeatherEffect_PostEditLoad,not shown,named
+0x0008c4b0,,?PreCalc@AxWeatherEffect@@QAEXXZ,AxWeatherEffect_PreCalc,AxWeatherEffect_PostEditLoad,same,named
 0x0008fc80,,Engine+0x9d970,,UStaticMesh_Destroy,not shown,no stock name
 0x0009d550,,Engine+0xa9170,,AActor_execKEnableCollision,not shown,no stock name
 0x0009d590,,Engine+0xa9210,,AActor_execKDisableCollision,not shown,no stock name
@@ -98,7 +102,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x000a0f10,,?KAddImpulse@AActor@@QAEXVFVector@@0VFName@@@Z,AActor_KAddImpulse,AActor_execKAddImpulse,not shown,named
 0x000a2760,,?CalcContactRegion@UKarmaParamsCollision@@QAEXXZ,UKarmaParamsCollision_CalcContactRegion,UKarmaParamsCollision_execCalcContactRegion,not shown,named
 0x000aa3c0,Engine_KSkeletal,Engine+0xb4950,,USkeletalMeshInstance_Destroy,not shown,no stock name
-0x000c4b10,,?IsAnimating@AActor@@QBEHH@Z,AActor_IsAnimating,AActor_CheckAnimFinished,same,named
+0x000c4b10,,?IsAnimating@AActor@@QBEHH@Z,AActor_IsAnimating,AActor_StartAnimPoll,same,named
 0x000c5400,,?DetachFromBone@AActor@@QAEHPAV1@@Z,AActor_DetachFromBone,AActor_execDetachFromBone,not shown,named
 0x000c7e40,,?SetStaticMesh@AActor@@QAEXPAVUStaticMesh@@@Z,AActor_SetStaticMesh,AActor_execSetStaticMesh,not shown,named
 0x000c7ec0,,?SetDrawType@AActor@@QAEXW4EDrawType@@@Z,AActor_SetDrawType,AActor_execSetDrawType,not shown,named
@@ -109,21 +113,22 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x000e26f0,,?SetVolume@UAudioSubsystem@@QAEHHM@Z,UAudioSubsystem_SetVolume,AActor_execAdjustVolume,not shown,named
 0x000e3ad0,,?GetPeriod@FSoundData@@QAEMXZ,FSoundData_GetPeriod,USound_GetDuration,not shown,named
 0x000e59d0,,?RefreshGroup@USoundGroup@@QAEXH@Z,USoundGroup_RefreshGroup,USoundGroup_PostEditChange,not shown,refused: name taken
+0x000e5a70,,?RefreshGroup@USoundGroup@@QAEXABVFString@@@Z,USoundGroup_RefreshGroup,USoundGroup_PostLoad,not shown,named
 0x000e6170,,Engine+0xecfe0,,UClient_Serialize,not shown,no stock name
 0x000f1780,,Engine+0xe38e0,,UCacheManager_Close,not shown,no stock name
 0x000f18c0,,Engine+0xe4110,,UCacheManager_Close,not shown,no stock name
 0x000f1ca0,,?Close@UCacheManager@@IAEXXZ,UCacheManager_Close,UCacheManager_Destroy,same,named
-0x000f81c0,,Engine+0x406a0,,UCacheManager_Close,not shown,no stock name
-0x000f8320,,Engine+0x40780,,UCacheManager_Close,not shown,no stock name
-0x000f8480,,Engine+0x40860,,UCacheManager_Close,not shown,no stock name
-0x000f85e0,,Engine+0x40940,,UCacheManager_Close,not shown,no stock name
-0x000f8850,,Engine+0x40b00,,UCacheManager_Close,not shown,no stock name
-0x000f89c0,,Engine+0x40be0,,UCacheManager_Close,not shown,no stock name
+0x000f81c0,,Engine+0x406a0,,UCacheManager_Close,"same, two rounds",no stock name
+0x000f8320,,Engine+0x40780,,UCacheManager_Close,"same, two rounds",no stock name
+0x000f8480,,Engine+0x40860,,UCacheManager_Close,"same, two rounds",no stock name
+0x000f85e0,,Engine+0x40940,,UCacheManager_Close,"same, two rounds",no stock name
+0x000f8850,,Engine+0x40b00,,UCacheManager_Close,"same, two rounds",no stock name
+0x000f89c0,,Engine+0x40be0,,UCacheManager_Close,"same, two rounds",no stock name
 0x00117560,,?LineOfSightTo@AController@@QAEKPAVAActor@@H@Z,AController_LineOfSightTo,AController_execLineOfSightTo,not shown,named
 0x001182f0,,?CheckNoiseHearing@AActor@@QAEXM@Z,AActor_CheckNoiseHearing,AActor_execMakeNoise,not shown,named
 0x0012b950,,?Pling@AFluidSurfaceInfo@@QAEXABVFVector@@MM@Z,AFluidSurfaceInfo_Pling,AFluidSurfaceInfo_execPling,not shown,named
 0x0012c0b0,,?Init@AFluidSurfaceInfo@@QAEXXZ,AFluidSurfaceInfo_Init,AFluidSurfaceInfo_PostLoad,not shown,named
-0x0012d440,,?TransformBy@FBox@@QBE?AV1@ABVFCoords@@@Z,FBox_TransformBy,UFluidSurfacePrimitive_GetCollisionBoundingBox,not shown,refused: name taken
+0x0012d440,,?TransformBy@FBox@@QBE?AV1@ABVFCoords@@@Z,FBox_TransformBy,UFluidSurfacePrimitive_PointCheck,not shown,refused: name taken
 0x0012d8b0,Core_UnObjBas,Engine+0x118240,,AFluidSurfaceInfo_GetPrimitive,not shown,no stock name
 0x00155380,,?eventZoneChange@AActor@@QAEXPAVAZoneInfo@@@Z,AActor_eventZoneChange,APhysicsVolume_SetZone,not shown,named
 0x001553d0,,?eventActorLeaving@AZoneInfo@@QAEXPAVAActor@@@Z,AZoneInfo_eventActorLeaving,APhysicsVolume_SetZone,not shown,named
@@ -173,18 +178,29 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x00283750,,?ResetTrail@UTrailEmitter@@QAEXXZ,UTrailEmitter_ResetTrail,UTrailEmitter_execResetTrail,not shown,named
 0x002954b0,,?LoadID3Tag@UStream@@QAEHXZ,UStream_LoadID3Tag,UStream_execLoadID3Tag,not shown,named
 0x002c7d50,,?Init@AServerQueryClient@@QAEXXZ,AServerQueryClient_Init,AServerQueryClient_execNetworkError,same,named
-0x002c8c70,,Engine+0x40a20,,UCacheManager_Close,not shown,no stock name
+0x002c8c70,,Engine+0x40a20,,UCacheManager_Close,"same, two rounds",no stock name
 0x002cbc80,,IpDrv+0xd4c0,,AServerQueryClient_Init,not shown,no stock name
+0x002e05e0,,?MoveIcePosition@UIceTexture@@AAEXM@Z,UIceTexture_MoveIcePosition,UIceTexture_RenderIce,not shown,named
 0x002e08b0,,?WaterRedrawDrops@UWaterTexture@@QAEXXZ,UWaterTexture_WaterRedrawDrops,UWaveTexture_ConstantTimeTick,not shown,named
+0x002e1130,,?AddDrop@UWaterTexture@@AAEXHH@Z,UWaterTexture_AddDrop,UWaterTexture_Click,not shown,named
+0x002e1b70,,?AddSpark@UFireTexture@@AAEXHH@Z,UFireTexture_AddSpark,UFireTexture_FirePaint,not shown,named
+0x002e2480,,?CloseSpark@UFireTexture@@AAEXHH@Z,UFireTexture_CloseSpark,UFireTexture_FirePaint,"same, two rounds",named
+0x002e24d0,,?DeleteSparks@UFireTexture@@AAEXHHH@Z,UFireTexture_DeleteSparks,UFireTexture_FirePaint,not shown,named
+0x002e2550,,?DrawSparkLine@UFireTexture@@AAEXHHHHH@Z,UFireTexture_DrawSparkLine,UFireTexture_FirePaint,not shown,named
+0x002e2670,,?FirePaint@UFireTexture@@AAEXHHK@Z,UFireTexture_FirePaint,UFireTexture_MousePosition,same,named
 0x002e3fb0,,?CalculateWater@UWaterTexture@@QAEXXZ,UWaterTexture_CalculateWater,UWaveTexture_ConstantTimeTick,"same, two rounds",named
 0x002e5110,,?ApplyWetTexture@UWetTexture@@AAEXXZ,UWetTexture_ApplyWetTexture,UWetTexture_ConstantTimeTick,not shown,named
+0x002e5220,,?BlitTexIce@UIceTexture@@AAEXXZ,UIceTexture_BlitTexIce,UIceTexture_RenderIce,not shown,named
+0x002e53d0,,?BlitIceTex@UIceTexture@@AAEXXZ,UIceTexture_BlitIceTex,UIceTexture_RenderIce,not shown,named
+0x002e5580,,?DeleteDrops@UWaterTexture@@AAEXHHH@Z,UWaterTexture_DeleteDrops,UWaterTexture_Click,not shown,named
+0x002e5c90,,?WaterPaint@UWaterTexture@@AAEXHHK@Z,UWaterTexture_WaterPaint,UWaterTexture_MousePosition,same,named
 0x002e6100,,?CalculateFluid@UFluidTexture@@QAEXXZ,UFluidTexture_CalculateFluid,UFluidTexture_ConstantTimeTick,not shown,named
-0x002e7510,,?RenderIce@UIceTexture@@AAEXM@Z,UIceTexture_RenderIce,UIceTexture_ConstantTimeTick,not shown,named
+0x002e7510,,?RenderIce@UIceTexture@@AAEXM@Z,UIceTexture_RenderIce,UIceTexture_ConstantTimeTick,same,named
 0x0033e458,_GetLastError@0,import 1071b780,,AInternetLink_execGetLastError,,no stock name
 0x00382290,,Engine+0x269800,,AKConstraint_execKGetConstraintForce,,no stock name
 0x003822d0,,Engine+0x269840,,AKConstraint_execKGetConstraintTorque,,no stock name
 0x003e5cc4,FID_conflict:?vswprintf@@YAHPA_WIPB_WPAD@Z,_vsnwprintf,,appSprintf,,no stock name
-0x003e66dd,__floor_default,floor,,appSRand,,no stock name
+0x003e66dd,__floor_default,floor,,UObject_execRound,,no stock name
 0x003e67b0,_wcsncpy,wcsncpy,,appStrncpy,,no stock name
 0x003e6803,_wcsstr,wcsstr,,UObject_execStringToVector,,no stock name
 0x003e68ad,_wcscpy,wcscpy,,UObjectProperty_ExportTextItem,,no stock name
@@ -197,6 +213,7 @@ address,known_as,stock,name,called_from,bodies,verdict
 0x003e78c0,__aullshr,Core+0x60cb0,,FMemCache_FlushItem,not shown,no stock name
 0x003e78e0,,_CIacos,,UObject_execAcos,,no stock name
 0x003e79ac,__CIasin,_CIasin,,UObject_execAsin,,no stock name
+0x003e7a77,__ceil_default,ceil,,UObject_execCeil,,no stock name
 0x003e7b56,,_CIfmod,,UObject_execPercent_FloatFloat,,no stock name
 0x003e7b76,,_CIpow,,UObject_execMultiplyMultiply_FloatFloat,,no stock name
 0x003e7d90,__allshl,Core+0x60a80,,UObject_execEnable,not shown,no stock name

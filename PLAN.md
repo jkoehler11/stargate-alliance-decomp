@@ -25984,3 +25984,11 @@ Files: `docs/PATH.md`, `docs/RELEASES.md`, `docs/NATIVE_CLASSES.md`, `docs/UNKNO
 - **Names.** 203 functions linked, 97 named: **10,949 of 17,033 (64.28%)**.
 - **Controls.** With the known partners hidden the links are right 50 times and wrong 0 times; 11 of 11 C library functions agree.
 - **Corrected.** The field tracer lost flags that are loaded into a byte register. Ten of the 198 pairs reported as different before were not.
+
+### Execution notes (2026-12-18, PLAN 4.8: callees opened in the comparison)
+
+- **The change.** A pair that comes out unequal is compared again with the callees opened that only one side calls. Jumps that hand the
+  arguments on are followed, and the float conversion of the compiler is known in every DLL.
+- **Measured.** 976 of 2,368 pairs do the same (898 of 2,356 before). 302 have no evidence of any kind (344 before).
+- **Names.** 13 more: **10,962 of 17,033 (64.36%)**.
+- **Corrected.** `UStruct_PostLoad` was listed as a real change. It is the same function with a helper inlined.
