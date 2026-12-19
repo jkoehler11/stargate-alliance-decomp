@@ -90,8 +90,8 @@ the leak is the engine fork, not the game (the rule in `docs/CUT_CONTENT.md`).
 
 ## 6. What is still open
 
-- **The rest of the native diff.** `docs/systems/FORK_NATIVE.md` compares 2,368 C++ functions with 3236: 149 changed by their strings and
-  floats, 194 by the object fields they use (the two overlap), and 976 proven to do the same. 302 have no evidence of any kind.
+- **The rest of the native diff.** `docs/systems/FORK_NATIVE.md` compares 2,397 C++ functions with 3236: 150 changed by their strings and
+  floats, 196 by the object fields they use (the two overlap), and 1,195 proven to do the same. 205 have no evidence of any kind.
 - **Renderer-side fork work.** The `D3D`/`D3DX`/`XGRPH` sections hold 1,323 functions, 7 of them named
   (`docs/IMPORTS.md`); the device caps are a runtime probe (U11). Nothing about the renderer's deltas
   is claimed here.
