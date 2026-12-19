@@ -1,0 +1,12 @@
+against,agrees,differs,no_evidence,agrees_on_3
+the game against 3204,713,199,667,292
+the game against 3236,714,198,667,292
+the game against 3270,714,198,667,292
+the game against 3369,711,201,667,289
+"the game against 3236, the next function of the class",176,611,609,18
+"stock 3236 against 3204, changed code",44,18,7,33
+"stock 3236 against 3204, unchanged code",1432,2,1828,691
+"stock 3236 against 3270, changed code",32,7,6,22
+"stock 3236 against 3270, unchanged code",1457,0,1833,714
+"stock 3236 against 3369, changed code",86,38,27,68
+"stock 3236 against 3369, unchanged code",1372,0,1810,637

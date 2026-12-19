@@ -4,6 +4,8 @@ Status: **measured for the bodies that can be paired and compared** (2026-12-18)
 from (`docs/ENGINE_LINEAGE.md` §3). This is the native counterpart of `docs/systems/FORK_BODIES.md`.
 Artifacts: `inventory/stock_native_diff.csv` (one row per pair), `inventory/stock_native_control.csv`.
 Tool: `tools/stock-native-diff.py` (`make stock-native-diff`; `--check` in `make ci`).
+A second comparison, of the object fields each body uses, is in [its own section](#which-fields-a-body-uses):
+`inventory/stock_field_diff.csv`, `inventory/stock_field_control.csv`, `tools/stock-field-diff.py` (`make stock-field-diff`).
 
 ## The result
 
@@ -13,7 +15,7 @@ Tool: `tools/stock-native-diff.py` (`make stock-native-diff`; `--check` in `make
 * **8 are emptied**: they only return here and have a body in 3236.
 * **681 agree** in all strings and floats, or in the integers they pass and compare with.
 
-The other 1,441 hold no evidence either way.
+The other 1,441 hold no constants to compare. The fields they use settle 516 of them: 425 agree and 91 differ. 925 stay open.
 
 **`agrees` does not mean unchanged.** Between two stock builds the rule sees 11 to 43 functions out of two thousand or more whose
 instructions differ, so most changes leave these constants alone. A `differs` is worth reading; an `agrees` is not a licence to
@@ -125,9 +127,111 @@ Emptied: `AInterpolationPoint_PostEditMove`, `UGUIComponent_MouseHover`, `USkele
 Filled: none.
 <!-- /generated:stock-native-diff -->
 
+## Which fields a body uses
+
+Most bodies have no constant of their own, but nearly all touch their object. `tools/stock-field-diff.py` follows `this` through a body
+and names every offset it reads or writes (`docs/CLASS_LAYOUT.md`), in each build with that build's own layout. A field that moved
+keeps its name. 1,581 of the pairs are methods of a class both builds lay out: **714 use the same fields, 198 do not, 669 show none.**
+
+What it adds to the list above:
+
+* **Movement knows new states.** `APawn_performPhysics` uses sprinting, sniping, stealth, passive, forced crouch, forced walk and
+  super-jump fields that 3236 does not declare. `AController_execMoveToward` and `APawn_moveToward` have an offset to the move target and a notice
+  for getting close to it. `APawn_SetBase` and `APawn_physFalling` keep the velocity of the last base.
+* **The menus are a different branch of the GUI.** The game's GUI has no drag and drop, context menu, font scale or required style; 3236
+  uses them all over. It has its own colour and motion animation, a controller that can be unplugged, and an idle timer that starts an
+  attract mode. This does not say who removed what: 3236's GUI features may be younger than the copy the game started from.
+* **Ambient sounds fade out** in `AAmbientSound_Tick`, with four fields of their own.
+* **Cutscenes can be skipped**: `ASceneManager_Tick` reads a skip flag of the level.
+* **The save-game manifest is gone** from the five `GameInfo` data-object functions.
+
+Limits: the trace loses an object that comes from an argument, a global or a call, or that is parked on the stack in a body
+without a frame pointer. `agrees` means the same fields, not the same logic. Differences in a `noexport` class are not counted, because its offsets
+are unsure.
+
+Controls: the next function of the same class agrees on three fields or more in 18 cases, the right one in 292. Stock code
+that is the same in two builds almost never differs. This comparison cannot tell the neighbouring builds apart.
+
+<!-- generated:stock-field-diff -->
+| by constants | fields agree | fields differ | no field evidence |
+|---|---:|---:|---:|
+| agrees | 257 | 63 | 102 |
+| differs | 32 | 40 | 22 |
+| emptied | 0 | 4 | 1 |
+| no evidence | 425 | 91 | 544 |
+| **all** | **714** | **198** | **669** |
+
+| compared | agrees | of them on 3 fields or more | differs | no evidence |
+|---|---:|---:|---:|---:|
+| the game against 3204 | 713 | 292 | 199 | 667 |
+| the game against 3236 | 714 | 292 | 198 | 667 |
+| the game against 3270 | 714 | 292 | 198 | 667 |
+| the game against 3369 | 711 | 289 | 201 | 667 |
+| the game against 3236, the next function of the class | 176 | 18 | 611 | 609 |
+| stock 3236 against 3204, changed code | 44 | 33 | 18 | 7 |
+| stock 3236 against 3204, unchanged code | 1432 | 691 | 2 | 1828 |
+| stock 3236 against 3270, changed code | 32 | 22 | 7 | 6 |
+| stock 3236 against 3270, unchanged code | 1457 | 714 | 0 | 1833 |
+| stock 3236 against 3369, changed code | 86 | 68 | 38 | 27 |
+| stock 3236 against 3369, unchanged code | 1372 | 637 | 0 | 1810 |
+
+Fields only the game declares, in functions 3236 has: 67 fields, 38 functions.
+
+| class | fields | used in |
+|---|---|---|
+| `Actor` | `AffectType`, `bNewFall`, `bReplicateKarma` | `AActor_GetOptimizedRepList`, `AActor_PostEditChange`, `AActor_setPhysics`, `APawn_physFalling` |
+| `AmbientSound` | `FadeOutLifeTime`, `FadeOutSpentTime`, `FadeOutStartVolume`, `bFadintOutNow` | `AAmbientSound_Tick` |
+| `BaseGUIController` | `bControllerUnplugged` | `UGUIController_NativeKeyEvent`, `UGUIController_NativePostRender`, `UGUIController_NativePreRender`, `UGUIController_NativeTick` |
+| `Controller` | `AIMsgManager`, `MoveTargetOffset`, `NotifyApproachingDestinationDist` | `AController_execMoveToward`, `APawn_moveToward`, `APlayerController_CleanupSubObjects` |
+| `Emitter` | `GlobalScale` | `UParticleEmitter_SpawnParticle`, `UParticleEmitter_UpdateParticles` |
+| `GUIButton` | `TextAlignment` | `UGUIButton_Draw` |
+| `GUIComponent` | `ColorFrame`, `ComponentColor`, `LoopAnimation`, `SavedCanvasStateDepth`, `bOverrideStyle`, `echoColorFrame`, `echoMotionFrame`, `echoSizeFrame` | `UGUIButton_Draw`, `UGUIComponent_PreDraw`, `UGUIController_NativePostRender`, `UGUIImage_Draw`, `UGUILabel_Draw`, `UGUIMultiComponent_Draw`, `UGUIPanel_Draw` |
+| `GUIController` | `ControllerId`, `ControllerMask`, `DeleteStack`, `IdleSeconds`, `JoyDeadZone`, `MaxIdleSeconds`, `NumRepeats`, `OverlayFadePercent`, `RestartSeconds`, `TopControl`, `bAttractEnabled`, `bHideMouseCursor` | `UGUIController_DesignKeyEvent`, `UGUIController_NativeKeyEvent`, `UGUIController_NativePostRender`, `UGUIController_NativePreRender`, `UGUIController_NativeTick` |
+| `GUIHorzList` | `bCenterVisibleElements` | `UGUIHorzList_Draw` |
+| `GUIImage` | `U`, `UL`, `V`, `VL` | `UGUIImage_Draw` |
+| `GUILabel` | `ActualTextFont`, `ScaleX`, `ScaleY`, `TextLinesOffset` | `UGUILabel_Draw` |
+| `GUIListBase` | `ItemStyle`, `interItemGutter` | `UGUIHorzList_Draw`, `UGUIVertList_Draw`, `UGUIVertList_PreDraw` |
+| `GUIMultiColumnList` | `Columns`, `bNeedsSorting`, `bSortDescending` | `UGUIMultiColumnListHeader_Draw`, `UGUIMultiColumnListHeader_MousePressed`, `UGUIMultiColumnList_execSortList` |
+| `GUIStyles` | `ScaleX`, `ScaleY` | `UGUIScrollText_PreDraw`, `UGUIScrollText_execGetWordUnderCursor` |
+| `LevelInfo` | `bMatineeSkipActive` | `ASceneManager_Tick` |
+| `ParticleEmitter` | `DeferredParticleLocations` | `UParticleEmitter_UpdateParticles`, `UParticleEmitter_execSpawnParticle` |
+| `Pawn` | `AnimationSetID`, `ForceCrouchTime`, `LastBaseVelocity`, `OldCurrPathVec`, `bCanSuperJump`, `bForceRotateToDesired`, `bIsPassive`, `bIsSniping`, `bIsSprinting`, `bMustCrouch`, `bMustWalk`, `bSpecificReachedDestCheck`, `bWantsToStealth` | `AController_execMoveToward`, `APawn_GetOptimizedRepList`, `APawn_SetBase`, `APawn_TickSpecial`, `APawn_moveToward`, `APawn_performPhysics`, `APawn_physFalling`, `APawn_processHitWall` |
+| `PlayerController` | `SceneReplicationInfo` | `APlayerController_GetOptimizedRepList` |
+| `PlayerReplicationInfo` | `PawnName` | `APlayerReplicationInfo_GetOptimizedRepList` |
+| `SceneManager` | `bTickOneMore` | `ASceneManager_Tick` |
+
+Fields only 3236 declares, gone from functions the game has: 81 fields, 54 functions.
+
+| class | fields | used in |
+|---|---|---|
+| `GUIButton` | `CaptionEffectStyle`, `bAutoSize`, `bWrapCaption` | `UGUIButton_Draw` |
+| `GUICheckBoxButton` | `CheckedOverlay`, `bAllOverlay` | `UGUICheckBoxButton_Draw` |
+| `GUIComponent` | `ContextMenu`, `DropState`, `FontScale`, `LastMenuState`, `MouseOffset`, `__OnDragOver__Delegate`, `__OnEndDrag__Delegate`, `__OnHover__Delegate`, `__OnRendered__Delegate`, `bBoundToParent`, `bDropSource`, `bDropTarget`, `bNeverScale`, `bRequiresStyle`, `bScaleToParent` | `UGUIButton_Draw`, `UGUICheckBoxButton_Draw`, `UGUIComponent_Draw`, `UGUIComponent_MouseHover`, `UGUIComponent_MouseMove`, `UGUIComponent_MousePressed`, `UGUIComponent_MouseReleased`, `UGUIComponent_PreDraw`, `UGUIComponent_SetAdjustedDims`, `UGUIController_DesignKeyEvent`, `UGUIController_LookUnderCursor`, `UGUIController_MousePressed`, `UGUIController_MouseReleased`, `UGUIController_NativeKeyEvent`, `UGUIEditBox_Draw`, `UGUIHorzList_Draw`, `UGUIImage_Draw`, `UGUILabel_Draw`, `UGUIMultiColumnListHeader_Draw`, `UGUIMultiColumnListHeader_PreDraw`, `UGUIMultiComponent_PreDraw`, `UGUIPanel_Draw`, `UGUIProgressBar_Draw`, `UGUIScrollText_Draw`, `UGUIScrollText_PreDraw`, `UGUIScrollText_execGetWordUnderCursor`, `UGUITabButton_Draw`, `UGUITabControl_Draw`, `UGUITabControl_PreDraw`, `UGUITitleBar_PreDraw`, `UGUIVertList_Draw`, `UGUIVertList_PreDraw` |
+| `GUIContextMenu` | `ItemIndex`, `SelectionStyle` | `UGUIController_NativeKeyEvent` |
+| `GUIController` | `ContextMenu`, `DesignerMenu`, `DropSource`, `DropTarget`, `MouseCursorBounds`, `MouseOver`, `bFixedMouseSize`, `bModulateStackedMenus` | `UGUIComponent_MouseReleased`, `UGUIController_CreatePropertyWindow`, `UGUIController_DesignKeyEvent`, `UGUIController_LookUnderCursor`, `UGUIController_MouseReleased`, `UGUIController_NativeKeyEvent`, `UGUIController_NativePostRender`, `UGUIController_NativePreRender`, `UGUIController_NativeTick`, `UGUIPage_NativeKeyEvent` |
+| `GUIFont` | `FallBackRes`, `NormalXRes`, `bScaled` | `UGUIFont_execGetFont` |
+| `GUIImage` | `DropShadow`, `DropShadowX`, `DropShadowY`, `ImageColor`, `X1`, `X2`, `X3`, `Y1`, `Y2`, `Y3` | `UGUIImage_Draw` |
+| `GUILabel` | `FocusedTextColor`, `HilightColor`, `HilightOffsetX`, `HilightOffsetY`, `ShadowColor`, `ShadowOffsetX`, `ShadowOffsetY` | `UGUILabel_Draw` |
+| `GUIListBase` | `DropIndex`, `ItemCount`, `OutlineStyle`, `SelectedBKColor`, `SelectedImage`, `SelectedItems`, `SelectedStyle`, `__OnTrack__Delegate`, `bHotTrackSound` | `UGUIHorzList_Draw`, `UGUIMultiColumnList_execAddedItem`, `UGUIMultiColumnList_execRemovedItem`, `UGUIScrollText_Draw`, `UGUIScrollText_PreDraw`, `UGUIVertList_Draw` |
+| `GUIMultiColumnList` | `ColumnHeadingHints`, `ColumnHeadings`, `NeedsSorting`, `SortDescending` | `UGUIMultiColumnListHeader_Draw`, `UGUIMultiColumnListHeader_MouseHover`, `UGUIMultiColumnListHeader_MousePressed`, `UGUIMultiColumnList_execSortList` |
+| `GUIMultiColumnListHeader` | `BarStyle` | `UGUIMultiColumnListHeader_Draw` |
+| `GUIPage` | `InactiveFadeColor`, `bCaptureInput` | `UGUIController_MousePressed`, `UGUIController_MouseReleased`, `UGUIController_NativeKeyEvent`, `UGUIController_NativeKeyType`, `UGUIController_NativePostRender`, `UGUIPage_MousePressed`, `UGUIPage_MouseReleased` |
+| `GUIPanel` | `__OnPostDraw__Delegate` | `UGUIPanel_Draw` |
+| `GUIProgressBar` | `BarDirection` | `UGUIProgressBar_Draw` |
+| `GUIScrollText` | `StringElements`, `bReceivedNewContent` | `UGUIScrollText_Draw`, `UGUIScrollText_PreDraw`, `UGUIScrollText_execGetWordUnderCursor` |
+| `GUIStyles` | `FontBKColors` | `UGUIVertList_Draw` |
+| `GUITabControl` | `MyFooter`, `PendingTab`, `bDrawTabAbove` | `UGUITabControl_Draw`, `UGUITabControl_PreDraw` |
+| `GUITitleBar` | `DockAlign` | `UGUITitleBar_PreDraw` |
+| `GUIToolTip` | `bTrackInput` | `UGUIController_NativeKeyEvent` |
+| `GUIVertList` | `__GetItemHeight__Delegate` | `UGUIVertList_PreDraw` |
+| `GameInfo` | `SaveGameManifest` | `AGameInfo_execAllDataObjects`, `AGameInfo_execCreateDataObject`, `AGameInfo_execDeleteDataObject`, `AGameInfo_execLoadDataObject`, `AGameInfo_execSavePackage` |
+| `ParticleEmitter` | `MeshVertsAndNormals` | `UParticleEmitter_SpawnParticle`, `UParticleEmitter_UpdateParticles` |
+| `WeaponAttachment` | `SpawnHitCount`, `mHitLocation` | `AWeaponAttachment_GetOptimizedRepList` |
+<!-- /generated:stock-field-diff -->
+
 ## What is left
 
-* 1,441 pairs need a comparison of their logic, by reading or by matching code.
+* 925 pairs have neither constants nor fields to compare, and need a comparison of their logic, by reading or by matching code.
 * Functions without a stock name are not in the table. Perception's own functions are among them.
 * Most of the renderer's own functions: `D3DDrv.dll` labels few of the functions below the interface, such as the pixel-shader and
   texture-cache code.
