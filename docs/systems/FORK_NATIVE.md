@@ -81,23 +81,23 @@ exception label, from a slot of the render interface, from a call in a proven bo
 <!-- generated:stock-native-diff -->
 | verdict | functions |
 |---|---:|
-| agrees | 825 |
-| differs | 167 |
+| agrees | 889 |
+| differs | 168 |
 | emptied | 9 |
 | filled | 0 |
-| no evidence | 2211 |
-| **paired** | **3212** |
+| no evidence | 2220 |
+| **paired** | **3286** |
 
 | compared | agrees | differs | emptied | filled | no evidence |
 |---|---:|---:|---:|---:|---:|
-| the game against 3204 | 821 | 169 | 9 | 0 | 2208 |
-| the game against 3236 | 823 | 166 | 9 | 0 | 2209 |
-| the game against 3270 | 821 | 170 | 9 | 0 | 2207 |
-| the game against 3323 | 817 | 173 | 9 | 0 | 2208 |
-| the game against 3339 | 813 | 176 | 9 | 0 | 2209 |
-| the game against 3355 | 812 | 177 | 9 | 0 | 2209 |
-| the game against 3369 | 811 | 178 | 9 | 0 | 2209 |
-| the game against 3236, the function next in size | 15 | 1229 | 9 | 1 | 1957 |
+| the game against 3204 | 885 | 170 | 9 | 0 | 2217 |
+| the game against 3236 | 887 | 167 | 9 | 0 | 2218 |
+| the game against 3270 | 884 | 172 | 9 | 0 | 2216 |
+| the game against 3323 | 880 | 175 | 9 | 0 | 2217 |
+| the game against 3339 | 876 | 178 | 9 | 0 | 2218 |
+| the game against 3355 | 875 | 179 | 9 | 0 | 2218 |
+| the game against 3369 | 871 | 183 | 9 | 0 | 2218 |
+| the game against 3236, the function next in size | 15 | 1313 | 9 | 1 | 1947 |
 | stock 3236 against 3204, changed code | 1140 | 13 | 0 | 0 | 1186 |
 | stock 3236 against 3204, unchanged code | 460 | 0 | 0 | 0 | 3003 |
 | stock 3236 against 3270, changed code | 1090 | 11 | 0 | 0 | 1123 |
@@ -113,8 +113,8 @@ exception label, from a slot of the render interface, from a call in a proven bo
 
 | `differs` by | on both sides | only in the game | only in 3236 |
 |---|---:|---:|---:|
-| string | 29 | 66 | 29 |
-| float | 23 | 22 | 9 |
+| string | 29 | 66 | 30 |
+| float | 23 | 22 | 10 |
 
 | floats in 3236 | floats here | functions |
 |---|---|---|
@@ -167,19 +167,19 @@ that is the same in two builds almost never differs. This comparison cannot tell
 <!-- generated:stock-field-diff -->
 | by constants | fields agree | fields differ | no field evidence |
 |---|---:|---:|---:|
-| agrees | 305 | 67 | 111 |
-| differs | 34 | 41 | 28 |
+| agrees | 308 | 67 | 124 |
+| differs | 34 | 41 | 29 |
 | emptied | 0 | 4 | 1 |
-| no evidence | 483 | 92 | 1022 |
-| **all** | **822** | **204** | **1162** |
+| no evidence | 486 | 92 | 1026 |
+| **all** | **828** | **204** | **1180** |
 
 | compared | agrees | of them on 3 fields or more | differs | no evidence |
 |---|---:|---:|---:|---:|
-| the game against 3204 | 820 | 354 | 206 | 1159 |
-| the game against 3236 | 822 | 354 | 204 | 1159 |
-| the game against 3270 | 820 | 353 | 206 | 1159 |
-| the game against 3369 | 817 | 349 | 209 | 1159 |
-| the game against 3236, the next function of the class | 200 | 27 | 861 | 871 |
+| the game against 3204 | 826 | 358 | 206 | 1177 |
+| the game against 3236 | 828 | 358 | 204 | 1177 |
+| the game against 3270 | 826 | 357 | 206 | 1177 |
+| the game against 3369 | 823 | 353 | 209 | 1177 |
+| the game against 3236, the next function of the class | 202 | 27 | 864 | 890 |
 | stock 3236 against 3204, changed code | 43 | 32 | 19 | 7 |
 | stock 3236 against 3204, unchanged code | 1435 | 699 | 2 | 1825 |
 | stock 3236 against 3270, changed code | 32 | 22 | 7 | 6 |
@@ -289,36 +289,36 @@ Controls:
 <!-- generated:stock-logic-match -->
 | before this | same | same, loops for two rounds | same, other layout | not shown |
 |---|---:|---:|---:|---:|
-| constants agree | 136 | 26 | 6 | 657 |
-| constants differ | 2 | 0 | 0 | 174 |
-| no constants, fields agree | 231 | 50 | 5 | 197 |
+| constants agree | 144 | 31 | 10 | 704 |
+| constants differ | 2 | 0 | 0 | 175 |
+| no constants, fields agree | 231 | 51 | 5 | 199 |
 | no constants, fields differ | 1 | 1 | 1 | 89 |
-| neither | 1241 | 71 | 32 | 292 |
-| **all** | 1611 | 148 | 44 | 1409 |
+| neither | 1241 | 71 | 32 | 298 |
+| **all** | 1619 | 154 | 48 | 1465 |
 
 | not shown because | pairs |
 |---|---:|
-| unequal | 769 |
-| too many paths | 333 |
-| stack not followed | 209 |
+| unequal | 794 |
+| too many paths | 353 |
+| stack not followed | 218 |
 | instruction not modelled | 64 |
-| switch | 34 |
+| switch | 36 |
 
 | control | right | wrong | not shown |
 |---|---:|---:|---:|
-| links with the known partners hidden | 75 | 0 |  |
+| links with the known partners hidden | 90 | 0 |  |
 | the next function of the class, over three steps |  | 10 |  |
-| the next function of the class, three steps or fewer |  | 47 | 2554 |
+| the next function of the class, three steps or fewer |  | 47 | 2622 |
 | of these two, only with another layout |  | 4 |  |
-| pairs whose constants differ |  | 1 | 169 |
+| pairs whose constants differ |  | 1 | 170 |
 | linked C library functions, against their signature | 16 | 0 |  |
 
-| functions linked by a call from a proven body | 637 |
+| functions linked by a call from a proven body | 628 |
 |---|---:|
-| named | 485 |
-| no stock name | 124 |
-| keeps its label | 19 |
+| named | 487 |
+| no stock name | 125 |
 | refused: name taken | 9 |
+| keeps its label | 7 |
 
 | what | class | the game | 3236 | bodies |
 |---|---|---:|---:|---:|
@@ -333,10 +333,14 @@ Controls:
 | member | `Linker` | 168 | 164 | 1 |
 | member | `Linker` | 169 | 165 | 1 |
 | member | `Linker` | 170 | 166 | 1 |
+| member | `LinkerLoad` | 136 | 132 | 1 |
 | member | `LinkerLoad` | 1104 | 1100 | 1 |
 | member | `LinkerSave` | 256 | 248 | 1 |
-| member | `NetConnection` | 108 | 112 | 2 |
+| member | `NetConnection` | 108 | 112 | 3 |
+| member | `NetConnection` | 112 | 116 | 1 |
 | member | `NetConnection` | 192 | 188 | 1 |
+| member | `NetConnection` | 196 | 192 | 1 |
+| member | `NetConnection` | 200 | 196 | 1 |
 | member | `NetConnection` | 216 | 212 | 4 |
 | member | `NetConnection` | 20216 | 16092 | 1 |
 | member | `NetConnection` | 20220 | 16096 | 1 |
@@ -344,6 +348,7 @@ Controls:
 | member | `NetConnection` | 20228 | 16104 | 1 |
 | member | `NetConnection` | 20232 | 16108 | 1 |
 | member | `NetConnection` | 20252 | 16128 | 1 |
+| member | `NetConnection` | 20272 | 16148 | 1 |
 | member | `NetConnection` | 20276 | 16152 | 1 |
 | member | `SkeletalMeshInstance` | 460 | 444 | 1 |
 | member | `StaticMesh` | 276 | 248 | 1 |
