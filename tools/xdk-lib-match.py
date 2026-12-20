@@ -30,6 +30,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import source_labels  # noqa: E402
 from cofflib import (CoffObject, CoffError, REL_WIDTH, masked,  # noqa: E402
                      parse_archive, trim_padding)
 
@@ -284,7 +285,7 @@ def check(args):
         if rd.fieldnames != COLUMNS:
             raise SystemExit("%s columns are %r, expected %r" % (args.out, rd.fieldnames, COLUMNS))
         rows = list(rd)
-    names = {}
+    names, replaced = {}, source_labels.corrected()
     with open(args.functions, newline="") as fh:
         for row in csv.DictReader(fh):
             names[row["address"].lower()] = row["name"]
@@ -292,7 +293,7 @@ def check(args):
         addr = row["address"].lower()
         if addr not in names:
             bad.append("%s is not a function in the map" % row["address"])
-        elif names[addr] != row["name"]:
+        elif names[addr] != row["name"] and replaced.get(addr) != row["name"]:
             bad.append("%s is %s in the map, %s here" % (row["address"], names[addr], row["name"]))
         if not row["lib"] or not row["section"]:
             bad.append("%s has no library or section" % row["address"])

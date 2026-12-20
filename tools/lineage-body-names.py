@@ -32,6 +32,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+import source_labels  # noqa: E402
 _spec = importlib.util.spec_from_file_location("lineage_vtable_names", os.path.join(HERE, "lineage-vtable-names.py"))
 lv = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(lv)
@@ -265,8 +266,9 @@ def check(args):
     have = {r["address"].lower(): r["name"] for r in lv.read_csv(args.overrides)}
     seen = collections.Counter(r["name"] for r in rows if r["verdict"] == NAMED)
     bad += ["%s is claimed %d times" % kv for kv in seen.items() if kv[1] > 1]
+    replaced = source_labels.corrected(args.overrides)
     for r in rows:
-        if r["verdict"] != NAMED:
+        if r["verdict"] != NAMED or replaced.get(r["address"]) == r["name"]:
             continue
         if names.get(int(r["address"], 16), ("",))[0] != r["name"] or have.get(r["address"]) != r["name"]:
             bad.append("%s is not %s in the map and the overrides" % (r["address"], r["name"]))

@@ -39,6 +39,12 @@ def restore(names, path=OUT):
     return {**names, **{va: label for va, label in load(path).items() if va in names}}
 
 
+def corrected(overrides=OVERRIDES):
+    """{address: the name a later, better witness replaced}: overrides whose evidence starts with `corrected from <name>: `."""
+    found = ((r["address"].lower(), re.match(r"corrected from (\S+): ", r["evidence"])) for r in read_csv(overrides))
+    return {a: m[1] for a, m in found if m}
+
+
 def labels_of(functions, overrides):
     """{address: label} for the rows of the map whose name still is a source label."""
     given = {int(r["address"], 16): r["evidence"] for r in overrides}

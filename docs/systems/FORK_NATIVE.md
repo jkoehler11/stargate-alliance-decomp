@@ -11,15 +11,15 @@ A third, of what the bodies do, is in [the section after it](#which-bodies-do-th
 
 ## The result
 
-3,286 functions of the game have a known counterpart in 3236. Three comparisons look at them, each at what the one before cannot see:
+3,327 functions of the game have a known counterpart in 3236. Three comparisons look at them, each at what the one before cannot see:
 
-* **Constants.** 1,066 hold something to compare. 168 differ in a string or a float, 9 are emptied (they only return here and
-  have a body in 3236), 889 agree.
-* **Fields.** Of the 2,220 without a constant, 486 use the same object fields and 92 do not.
-* **Logic.** 1,821 functions do the same as in 3236 on every path that was followed, 410 of them made by the class macros. That settles 1,344 of the 1,642 that neither constants nor
+* **Constants.** 1,076 hold something to compare. 169 differ in a string or a float, 9 are emptied (they only return here and
+  have a body in 3236), 898 agree.
+* **Fields.** Of the 2,251 without a constant, 487 use the same object fields and 94 do not.
+* **Logic.** 1,825 functions do the same as in 3236 on every path that was followed, 410 of them made by the class macros. That settles 1,348 of the 1,670 that neither constants nor
   fields could decide.
 
-**298 stay open.** They have no constants, no fields and no proof.
+**322 stay open.** They have no constants, no fields and no proof.
 
 **`agrees` does not mean unchanged; only `same` in the logic comparison says that.** Between two stock builds the rule sees 11 to 43 functions out of two thousand or more whose
 instructions differ, so most changes leave these constants alone. A `differs` is worth reading; an `agrees` is not a licence to
@@ -386,7 +386,7 @@ The logic comparison leaves the counter out, because it would hide everything be
 
 ## What is left
 
-* 298 pairs have no constants, no fields and no proof. 231 came out unequal. Many are string functions, where one compiler has the
+* 322 pairs have no constants, no fields and no proof. 247 came out unequal. Many are string functions, where one compiler has the
   string's own helpers in place.
 * Functions without a stock name are not in the table. Perception's own functions are among them.
 * Most of the renderer's own functions: `D3DDrv.dll` labels few of the functions below the interface, such as the pixel-shader and

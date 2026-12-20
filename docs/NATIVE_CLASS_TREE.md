@@ -549,17 +549,17 @@ packages are the six the image links: `Engine` 39, `Core` 19, `IpDrv` 5, `XboxAu
 `D3DDrv` 1. `inventory/function_modules.csv` now names a module for all 538 `<Class>_vt<slot>` rows.
 
 <!-- generated:native-class-packages -->
-| the 68 native classes' package | classes | `<Class>_vt<slot>` rows |
+| the native classes' package | classes | functions named after them |
 | --- | --- | --- |
-| `Engine` | 48 | 155 |
-| `Core` | 25 | 80 |
-| `IpDrv` | 5 | 11 |
-| `XboxAudio` | 2 | 9 |
-| `XboxDrv` | 2 | 22 |
-| `D3DDrv` | 1 | 1 |
-| **total** | **83** | **278** |
+| `Engine` | 63 | 842 |
+| `Core` | 36 | 482 |
+| `IpDrv` | 7 | 69 |
+| `XboxAudio` | 2 | 22 |
+| `XboxDrv` | 2 | 36 |
+| `D3DDrv` | 1 | 27 |
+| **total** | **111** | **1478** |
 
-83 class(es) resolve, 0 conflict, 0 land in no attributed body, 27 have no site. The rule is the registration site's body, and unanimity across a class's sites is the check.
+111 class(es) resolve, 0 conflict, 0 land in no attributed body, 27 have no site. The rule is the registration site's body, and unanimity across a class's sites is the check.
 <!-- /generated:native-class-packages -->
 
 ## Status

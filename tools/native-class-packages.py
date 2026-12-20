@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The native package each `<Class>_vt<slot>` class belongs to, read from its registration site.
+"""The native package each class in a function name belongs to, read from its registration site.
 
 `inventory/function_modules.csv` attributes a `<Class>_vt<slot>` name to a module through the class's
 own package in `inventory/classes.csv` -- the package a shipped `.u` declares it in. **273 of the 538
@@ -49,6 +49,7 @@ BLOCK_MARK = ("<!-- generated:native-class-packages -->", "<!-- /generated:nativ
 COLUMNS = ("class", "package", "site_va", "site_body", "body_module", "module_source", "sites", "verdict")
 
 CLASS_VT = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)_vt\d+$")
+CLASS_LIFE = re.compile(r"^(?:deleting_)?[cd]tor_([A-Za-z_][A-Za-z0-9_]*)$")
 # The modules `tools/module-split.py` knows, in its order: a package's name is the module's name in
 # this build (`XboxAudio_XBoxAudioSubsystem` is `XboxAudio`'s TU), so one list serves both.
 KNOWN_MODULES = ("Engine", "Core", "IpDrv", "Gui", "D3DDrv", "XboxDrv", "XboxAudio", "XboxLive",
@@ -95,18 +96,26 @@ def owner(index, starts, va):
     return a, name
 
 
-def vt_classes(modules_path):
-    """{class: [names]} for every `<Class>_vt<slot>` row, from the modules artifact."""
+def named_classes(modules_path, registered):
+    """{class: [names]} for every name that states a class: `<Class>_vt<slot>`, or for a registered class `[AU]<Class>_<method>`
+    and `[deleting_]ctor|dtor_<Class>`. A class whose last slot placeholder got its real name is still here."""
     out = collections.defaultdict(list)
     for r in read(modules_path):
-        m = CLASS_VT.match(r.get("name", ""))
+        name = r.get("name", "")
+        m = CLASS_VT.match(name)
         if m:
-            out[m.group(1)].append(r["name"])
+            out[m.group(1)].append(name)
+            continue
+        m = CLASS_LIFE.match(name)
+        parts = [m.group(1)] if m else name[1:].split("_") if name[:1] in ("A", "U") else []
+        cls = next((c for k in range(len(parts), 0, -1) for c in ["_".join(parts[:k])] if c in registered and (m or k < len(parts))), "")
+        if cls:
+            out[cls].append(name)
     return out
 
 
 def build(sites_path, map_path, attrib_path, classes_path, modules_path):
-    """[(row dict)] -- one row per class that a `<Class>_vt<slot>` name needs and `classes.csv` lacks."""
+    """[(row dict)] -- one row per class that a function name states and `classes.csv` lacks."""
     declared = {r["class"].lower() for r in read(classes_path) if r.get("class")}
     index = body_index(map_path)
     starts = [a for a, _, _ in index]
@@ -122,7 +131,7 @@ def build(sites_path, map_path, attrib_path, classes_path, modules_path):
             sites[r["class"]].append(r["site_va"])
 
     rows = []
-    for cls, names in sorted(vt_classes(modules_path).items()):
+    for cls, names in sorted(named_classes(modules_path, sites).items()):
         if cls.lower() in declared:
             continue                      # `classes.csv` already answers it; this tool is the residue
         got = []
@@ -167,9 +176,9 @@ def summary(rows):
     c = collections.Counter(r["verdict"] for r in rows)
     pk = collections.Counter(r["package"] for r in rows if r["package"])
     names = sum(len(r["names"]) for r in rows if r["package"])
-    print("%d class(es) a `<Class>_vt<slot>` name needs and `classes.csv` lacks: %s"
+    print("%d class(es) a function name states and `classes.csv` lacks: %s"
           % (len(rows), ", ".join("%s %d" % (k, c[k]) for k in sorted(c))))
-    print("attributed %d class(es) = %d `<Class>_vt<slot>` rows -> %s"
+    print("attributed %d class(es) = %d functions -> %s"
           % (sum(pk.values()), names,
              ", ".join("%s %d" % (k, v) for k, v in pk.most_common())))
     for v in ("conflict", "no-module", "no-site"):
@@ -182,7 +191,7 @@ def render(rows):
     c = collections.Counter(r["verdict"] for r in rows)
     pk = collections.Counter(r["package"] for r in rows if r["package"])
     names = sum(len(r["names"]) for r in rows if r["package"])
-    out = ["| the 68 native classes' package | classes | `<Class>_vt<slot>` rows |",
+    out = ["| the native classes' package | classes | functions named after them |",
            "| --- | --- | --- |"]
     for k, v in pk.most_common():
         n = sum(len(r["names"]) for r in rows if r["package"] == k)
