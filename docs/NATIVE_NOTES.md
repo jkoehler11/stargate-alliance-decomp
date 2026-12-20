@@ -112,7 +112,7 @@ Every one of the 43 functions calls `FUN_00058a30`, and 40 call `FUN_000340c0`/`
 |---|---|---|
 | `appAssertFailed` (`0x00058a30`) | 43 | called as `(expression, file, line)` from every function. Named from the wide literal it logs, `"Assertion failed: %s [File:%s] [Line: %i]"`, and measured to log through the engine's output device and return — no break, no abort (`docs/UNKNOWNS.md` U6). |
 | `FUN_0003af60` | 40 | the class constructor used by the registration stubs: it installs the `Class` class table (`0x004d4870`, object size 1312), sets flags `\|0x12` and stores 13 arguments. Still `FUN_*`: naming it needs the caller-side evidence of PLAN 4.7. |
-| `appMallocBeforeInit` (`0x000340c0`) | 40 | logs `"Called %s before memory init"` with `"appMalloc"` and returns 0; reached through a pointer from 961 sites, i.e. the allocation entry point before `GMalloc` exists. |
+| `FMallocError_Malloc` (`0x000340c0`) | 40 | logs `"Called %s before memory init"` with `"appMalloc"` and returns 0; reached through a pointer from 961 sites, i.e. the allocation entry point before `GMalloc` exists. |
 
 ## Finding 4: the two packages' natives have no dispatch index
 
@@ -766,7 +766,7 @@ them: the module never dispatches its own device virtual. The receiver's *type* 
 by the field rather than by a guest pass: `Engine.Audio` is `+0x34` (`audio_engine_init.csv`), and **no**
 `call [reg+0x7c]` site in the image loads its receiver from that field.
 
-**A displacement is not a type, and `+0x80` is the proof.** `Engine_UnEngine_InitAudio` dispatches `+0x80` on
+**A displacement is not a type, and `+0x80` is the proof.** `UEngine_InitAudio` dispatches `+0x80` on
 the object it built from `XboxAudio.XHVVoiceSubsystem`, and that class has its **own** table (`0x004d2ad8`,
 whose slot 32 is `0x00032480`) — a different body from `XBoxAudioSubsystem`'s slot 32 (`0x2fa90`). Two classes
 that share a displacement are two classes; only the table says which body runs.
@@ -775,7 +775,7 @@ that share a displacement are two classes; only the table says which body runs.
 
 - **Ordering.** Every claim above is a call edge. The APU's register writes are inside bodies that have not
   been decompiled, so "the ISR runs before the DPC" is the SDK's structure, not this build's timing.
-- **Who re-dispatches the device slot.** Answered for the creation path only: `Engine_UnEngine_InitAudio`
+- **Who re-dispatches the device slot.** Answered for the creation path only: `UEngine_InitAudio`
   dispatches slot 31 at `0x001213c4` on the object it just built, and no site in the image loads a receiver
   from `+0x34`, so nobody reaches the device through the engine's field again. The 78 untyped receiver sites
   stay untyped, and the field group among them cannot be `Engine.Audio`.
@@ -1692,7 +1692,7 @@ not explained — it may be a simplified proxy or an older asset — and nothing
 bodies (plus `0x00318140`, outside the 43). "Zero unnamed functions in the game modules" is close, and
 honest about the three.
 - Two of the three shared helpers are named from their own strings (`appAssertFailed`,
-  `appMallocBeforeInit`); `FUN_0003af60` stays `FUN_*` until its callers are named (PLAN 4.7). The
+  `FMallocError_Malloc`); `FUN_0003af60` stays `FUN_*` until its callers are named (PLAN 4.7). The
   remaining engine-side naming work is the `ProcessEvent`/property machinery (PLAN 4.3).
 - The `ucpp` registration table doubles as a class inventory with layout sizes, which is what PLAN
   3.9/4.7 need to match script classes to their native copies.

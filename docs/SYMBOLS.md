@@ -25,7 +25,7 @@ The names are the build's own, from the same places the native track measured th
 - **native table names** from the runtime `GNatives` dump (`execAdd_IntInt`, 273) and the 83 slots no
   shipped package declares;
 - **dispatch and override names** derived from the build's data (`ucpp_Register_<Class>`, 40
-  registrations, plus `appAssertFailed` and `appMallocBeforeInit` named from the strings they log);
+  registrations, plus `appAssertFailed` and `FMallocError_Malloc` named from the strings they log);
 - **`_exp`**, a CRT intrinsic stub named from the dispatch entry it hands `__cintrindisp1`
   (`tools/crt-dispatch-names.py`; the entry's own length-prefixed name is the evidence);
 - **`Vtbl_<Class>`** for the 466 class tables named by the class registrations (`docs/NATIVE_CLASSES.md`);
